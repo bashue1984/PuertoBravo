@@ -281,6 +281,8 @@ def _rencor(p, nombre, g, que, x, y):
 
 def _reclamar(p, v, euros, quien):
     """La aseguradora sabe quién has sido: lo que vale el destrozo pasa a ser tuyo."""
+    if p.res_cubierto():
+        return                                                   # en un encargo especial, lo paga la comisaría (reserva_policia.py)
     n = int(round(max(0.0, euros) * AJ("seguro_pct") / 100.0 * factor(p)))
     if n <= 0:
         return
@@ -303,6 +305,8 @@ def _identificado(p, v, nombre, g, x, y):
 
 def _denuncia_luego(p, puntos, texto, quien=None):
     """Una llamada a la policía que llega al rato, si quien llama sigue vivo."""
+    if texto in (tr("daños a un vehículo"),) and p.res_cubierto():
+        return                                                   # en un encargo especial, la comisaría responde (reserva_policia.py)
     _rt(p)["pendientes"].append({"tipo": "denuncia", "t": p.t + AJ("llamada_segundos"), "puntos": puntos, "texto": texto, "q": quien})
 
 

@@ -63,8 +63,12 @@
     {"id": "monteferro_tranvia_8", "nombre": "Parada de tranvía de Carretera de Fuentefría, en La Ladera", "tipo": "tranvia", "bloque": [5, 4], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre Monteferro parando en todos los barrios.", "orden": 5},
     {"id": "monteferro_tren", "nombre": "Estación de tren de Monteferro", "tipo": "tren", "bloque": [3, 2], "lado": "N", "pos": 62, "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."},
     {"id": "monteferro_aeropuerto", "cajero": true, "nombre": "Aeropuerto de Monteferro", "tipo": "aeropuerto", "bloque": [0, 4], "lado": "N", "pos": 45, "precio": 180, "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."},
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     {"id": "mf_venta_carretera", "nombre": "Venta de la carretera", "tipo": "comida", "bloque": [2,0], "lado": "S", "pos": 12, "precio": 24000, "desc": "Una venta de inspiración española junto a la carretera de Villaseca. Comidas con servicio de mesa, bebidas y pedidos para llevar. La propiedad incluye solo el restaurante; el surtidor es un servicio separado.", "edificio_id": "mf_venta_carretera", "sin_conexion": true},
     {"id": "mf_venta_surtidor", "nombre": "Surtidor de la venta", "tipo": "tienda", "bloque": [2,0], "lado": "S", "pos": 60, "surtidor": true, "vende": [], "desc": "Un surtidor a pocos pasos de la venta, junto a la carretera. Permite repostar un vehículo detenido con las reglas normales del combustible y no pertenece al restaurante.", "edificio_id": "mf_venta_surtidor", "sin_conexion": true, "servicio_carretera": "surtidor"}
+=======
+    {"id": "mf_cargas", "nombre": "Central de cargas de La Fundición", "tipo": "monumento", "especial": "central_cargas", "bloque": [1, 1], "lado": "N", "pos": 36, "sonido": "lugar_estacion", "solo_sin_conexion": true, "desc": "La explanada de carga junto a la fundición: tráileres de mineral, palés y el pitido de las carretillas. Tráileres y encargos de carga."}
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
   ],
   "tren_eje": "H",
   "tren_n": 3,

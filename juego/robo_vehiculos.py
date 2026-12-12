@@ -32,6 +32,7 @@ alarmas, inmovilizadores ni localizadores. Los números, las frases, el riesgo d
 vigilados están en data/datos/foro_banda.json (robo_vehiculos, barrios_robo y aparcamientos_vigilados). El estado, en
 Jugador.foro_banda["robos"].
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -146,7 +147,7 @@ def nivel(p):
 def activo(p):
     """La opción, sin conexión y en una localidad de hoy."""
     from .mudanza import en_otra_epoca
-    return nivel(p) != "no" and not getattr(p, "en_servidor", False) and not en_otra_epoca(p)
+    return nivel(p) != "no" and contenido.permite(p, "robo_vehiculos") and not en_otra_epoca(p)
 
 
 def mejoras_de(cosa):
@@ -418,6 +419,7 @@ class RoboVehiculos:
                 self.decir(AJ.frase("frases_inmovilizador" if frustra else "frases_alarma_huye", coche=nombre))
             return None
         r = self._rb_robar(cosa, mapa, x, y, quien, seg, rng)
+        self.sis.vida_mas.al_robo_coche()                        # el seguro de coche (vida_mas.py, 1.8.6)
         if oye:
             self._rb_saber(r, AJ.frase("frases_alarma_tarde", coche=nombre))
         elif movil:

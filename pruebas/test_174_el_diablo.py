@@ -37,6 +37,9 @@ def _jugar(robot, p, nombre):
                 p.j.x, p.j.y = l.x + 30, l.y
                 robot.frames(40)
             assert p.mision.get("veh_objetivo") is not None, (nombre, "sin vehículo al que perseguir")
+        elif paso["tipo"] == "distraer":
+            assert p.mision.get("distraer") is not None, (nombre, "sin distracción montada")
+            p.limpiar_busqueda(hablar=False)
         elif paso["tipo"] == "dialogo":
             robot.saltar_dialogos()
         if p.mision and p.mision["def"]["pasos"][p.mision["paso"]] is paso:
@@ -65,6 +68,63 @@ def test_el_diablo_se_juega_entero(robot):
             assert o and "{" not in o["resumen"], c["id"]
             p.empezar_contrato_de(agencia, o)
             _jugar(robot, p, c["id"])
+
+
+def test_redada_policial_en_el_purgatorio_distraer_hasta_que_escape_el_diablo(robot):
+    from juego import menus_lugares
+    p = robot.nueva_partida()
+    p.cfg["sucesos"] = False
+    p.cfg["invulnerable"] = True
+    agencia = p.lugares["di_agencia"]
+    p.j.x, p.j.y = agencia.x, agencia.y
+    p.j.stats["contratos"] = 2
+    # con la opción en nunca no sale la urgencia al entrar, y con frecuentes sale arriba del menú de El Purgatorio
+    p.cfg["redadas_agencia"] = "nunca"
+    assert C.opciones_redada(p, agencia) == []
+    p.cfg["redadas_agencia"] = "frecuentes"
+    dia_redada = next(d for d in range(1, 30) if (setattr(p, "dia", d), C.opciones_redada(p, agencia))[1])
+    p.dia = dia_redada
+    menus_lugares.taberna(p, agencia)
+    menu = robot.app.pila[-1]
+    assert "Redada policial" in menu.opciones[0].texto and "El Diablo" in menu.opciones[0].texto
+    menu.opciones[0].accion()
+    assert p.mision and p.mision["def"]["clase_contrato"] == "di_redada"
+    ds = p.mision["distraer"]
+    assert ds["persona"] == "El Diablo" and ds["fase"] == "atraer"
+    robot.frames(3)
+    assert p.j.estrellas >= 3
+    # pegado a El Purgatorio, el tiempo de escape todavía no corre
+    robot.frames(20)
+    assert ds["t"] == 0.0 and not ds["lejos_dicho"]
+    # al alejarse más allá del radio, las patrullas dejan la puerta y empieza la cuenta para que escape El Diablo
+    p.j.x, p.j.y = agencia.x + ds["radio"] + 40, agencia.y
+    robot.frames(10)
+    assert ds["lejos_dicho"] and ds["t"] > 0.0
+    assert "El Diablo" in p.objetivo_txt() and "segundos" in p.objetivo_txt()
+    # esconderse antes de tiempo no vale: la policía seguiría encima de El Purgatorio
+    p.limpiar_busqueda(hablar=False)
+    robot.frames(3)
+    assert p.j.estrellas >= 3 and ds["fase"] == "atraer"
+    # si vuelves a la puerta antes de que escape, la cuenta se detiene
+    t_antes = ds["t"]
+    p.j.x, p.j.y = agencia.x + 10, agencia.y
+    robot.frames(10)
+    assert ds["t"] == t_antes
+    # aguantas lejos hasta que El Diablo escapa, despistas a la policía y vuelves a cobrar
+    p.j.x, p.j.y = agencia.x + ds["radio"] + 60, agencia.y
+    p.actualizar_mision(ds["total"] * 0.5)
+    assert ds["mitad"] and ds["fase"] == "atraer"
+    p.actualizar_mision(ds["total"])
+    assert ds["fase"] == "despistar" and "escapado" in p.objetivo_txt()
+    p.limpiar_busqueda(hablar=False)
+    robot.frames(3)
+    assert p.mision and p.mision["def"]["pasos"][p.mision["paso"]]["tipo"] == "ir"
+    dinero_antes, contratos_antes = p.j.dinero, p.j.stats["contratos"]
+    p.j.x, p.j.y = agencia.x, agencia.y
+    robot.frames(5)
+    assert p.mision is None and p.j.stats["contratos"] == contratos_antes + 1 and p.j.dinero > dinero_antes
+    # ese mismo día no vuelve a saltar otra redada sorpresa nada más cobrar
+    assert C.opciones_redada(p, agencia) == []
 
 
 @pytest.mark.parametrize("idioma", ["en", "pt", "vi"])

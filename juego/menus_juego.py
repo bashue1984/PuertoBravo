@@ -135,6 +135,7 @@ def pausa(p):
         app.abrir(Menu(app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"), [Opcion(tr("No, seguir jugando"), lambda: app.cerrar()), Opcion(tr("Sí, salir"), si, ayuda=tr("Vuelves al menú principal. Lo que no hayas guardado se pierde."))]))
     ops = [
         Opcion(tr("Reanudar"), lambda: app.cerrar()),
+        *p.sis.suenos_noche.opciones_pausa(lambda: app.cerrar()),      # soñando en el mundo: despertar ahora (suenos_noche.py)
         Opcion(tr("Objetivo actual"), lambda: app.decir(p.objetivo_txt(), True), ayuda=tr("Dice qué tienes que hacer ahora en la misión o el trabajo en curso, o qué misión te espera si no tienes ninguna.")),
         Opcion(tr("Guardar partida"), lambda: menu_guardar(p), ayuda=tr("Elige una de las diez ranuras para guardar la partida tal como está. Durante una misión no se puede.")),
         Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas y sigues desde ahí. Lo que no hayas guardado de esta partida se pierde.")),

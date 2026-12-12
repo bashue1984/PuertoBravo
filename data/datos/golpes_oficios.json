@@ -272,6 +272,9 @@
       "calan": [
         "el encargado",
         "la encargada"
+      ],
+      "legitimo_empleos": [
+        "transporte"
       ]
     },
     {
@@ -315,6 +318,12 @@
       "calan": [
         "la enfermera jefa",
         "el enfermero de guardia"
+      ],
+      "legitimo_empleos": [
+        "emergencias"
+      ],
+      "legitimo_titulos": [
+        "sanitario"
       ]
     },
     {
@@ -338,6 +347,9 @@
       "calan": [
         "el jefe de seguridad",
         "la jefa de seguridad"
+      ],
+      "legitimo_negocios": [
+        "seguridad"
       ]
     },
     {
@@ -361,6 +373,12 @@
       "calan": [
         "el encargado de obra",
         "la ingeniera de la obra"
+      ],
+      "legitimo_empleos": [
+        "industria"
+      ],
+      "legitimo_titulos": [
+        "oficios"
       ]
     },
     {
@@ -377,7 +395,8 @@
       "calan": [
         "un agente de verdad",
         "una agente de verdad"
-      ]
+      ],
+      "legitimo_agente": true
     }
   ],
   "duelos_navaja": [

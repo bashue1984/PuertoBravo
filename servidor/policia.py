@@ -85,6 +85,7 @@ class Policia:
             n = max(0.0, min(30.0, float(m.get("n", 0))))
         except (TypeError, ValueError):
             return
+        n = self.cn_delito(j, m.get("de"), n)                 # un delito de lo privado (contenido en línea) tiene su tope por hora
         if n > 0 and hasattr(self, "social_delito"):          # un cerco de temporada (1.8.3): la búsqueda sube antes
             n = min(30.0, self.social_delito(j, n))
         j.puntos = min(60.0, j.puntos + n)
@@ -116,7 +117,7 @@ class Policia:
                 self.agentes.clear()
             return
         ahora = time.monotonic()
-        dentro = [j for j in self.jugadores.values() if j.dentro and not j.bot and j.mapa is not None]
+        dentro = [j for j in self.jugadores.values() if j.dentro and not j.bot and j.mapa is not None and self.instancia_de(j) is None]
         for j in dentro:
             n = j.estrellas
             if n == 0:

@@ -27,6 +27,7 @@ piezas están en data/datos/joyeria.json, editables con el editor de mods.
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 
@@ -128,7 +129,7 @@ def _cfg(p, k):
 
 def activo(p):
     """¿Hay joyería? Con la opción y fuera de un servidor en línea, donde el dinero lo arbitra él."""
-    return _cfg(p, "joyeria") != "no" and not getattr(p, "en_servidor", False)
+    return _cfg(p, "joyeria") != "no" and contenido.permite(p, "joyeria")
 
 
 def grado(p):
@@ -366,6 +367,7 @@ def vender_piedra(p, uid):
         return 0
     euros = precio_venta_piedra(pd)
     d["piedras"].remove(pd)
+    contenido.ingreso(p, "joyeria", euros)                         # en un servidor con los delitos en privado, se justifica
     p.dar_dinero(euros)
     p.decir(tr("Vendes {cosa} por {e} euros.").format(cosa=piedra_txt(pd), e=euros), True)
     return euros
@@ -378,6 +380,7 @@ def vender_metal(p, mid):
         return 0
     euros = precio_venta_metal(mid, g)
     d["metales"].pop(mid, None)
+    contenido.ingreso(p, "joyeria", euros)                         # en un servidor con los delitos en privado, se justifica
     p.dar_dinero(euros)
     p.decir(tr("Vendes {cosa} por {e} euros.").format(cosa=metal_txt(mid, g), e=euros), True)
     return euros
@@ -413,6 +416,7 @@ def vender_pieza(p, l, uid, rng=random):
         return 0
     euros = precio_venta_pieza(pz)
     d["piezas"].remove(pz)
+    contenido.ingreso(p, "joyeria", euros)                         # en un servidor con los delitos en privado, se justifica
     p.dar_dinero(euros)
     p.decir(tr("Vendes {cosa} por {e} euros.").format(cosa=pieza_txt(pz, corto=True), e=euros), True)
     return euros
@@ -574,6 +578,7 @@ def turno_taller(p, pieza, metal, ratio):
     calidad = max(0.0, min(1.0, ratio * 0.7 + habilidad(p) / 100.0 * 0.3))
     euros = int((AJ("taller_paga") + AJ("taller_paga_calidad") * calidad) * p.mult_trabajo("joyero"))
     p.pasar_horas(AJ("taller_horas"))
+    contenido.ingreso(p, "joyeria", euros)                         # en un servidor con los delitos en privado, se justifica
     p.dar_dinero(euros)
     p.j.stats["joyeria_turnos"] = p.j.stats.get("joyeria_turnos", 0) + 1
     p.servicio_hecho("joyero", tr("joyer[o|a]"))
@@ -830,6 +835,7 @@ def vender_perista(p, l, uid, rng=random):
     euros = precio_perista(p, pz, l)
     d["piezas"].remove(pz)
     p.hon_negro(euros)                                           # dinero que no puedes justificar (honrado.py)
+    contenido.ingreso(p, "joyeria", euros)                         # en un servidor con los delitos en privado, se justifica
     p.dar_dinero(euros)
     p.son("receptador", cat="interfaz", vol=0.6)
     p.decir(AJ.frase("frases_perista", euros=euros, cosa=pieza_txt(pz, corto=True)), True)
@@ -864,16 +870,28 @@ def opciones(lista_p, si_no, D):
                    "tu mano sube, y con ella el valor de lo que haces. Las joyas se regalan desde la ficha de cada persona, en Regalo; el anillo de pedida ayuda a que tu pareja "
                    "diga que sí al prometeros y las alianzas se ponen en la boda; en el testamento dices quién hereda tus joyas. La joyería se puede atracar, con mucha búsqueda, "
                    "y lo robado se vende al perista de una casa de empeños. Con normal, que es lo de serie, como se ha dicho; con generosa, el doble de hallazgos y la mano sube el "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "doble; con exigente, la mitad; con no, no hay nada de esto y la joyería solo se ve por fuera. ") + servidor)),
         lista_p("joyeria_seguridad", tr("Seguridad de las joyerías"),
                 {"normal": tr("la de cada joyería"), "baja": tr("baja, menos guardias"), "alta": tr("alta, más guardias y más búsqueda")},
                 (tr("Cada joyería tiene su nivel de seguridad, de 1 a 3: cuántos guardias hay al atracarla, cuántas piezas te llevas y la búsqueda, de cuatro o cinco estrellas. "
                    "Con la de cada joyería, que es lo de serie, la de los datos; con baja, un nivel menos; con alta, un nivel más. ") + servidor),
+=======
+                   "doble; con exigente, la mitad; con no, no hay nada de esto y la joyería solo se ve por fuera. ") + servidor),
+        lista_p("joyeria_seguridad", tr("Seguridad de las joyerías"),
+                {"normal": tr("la de cada joyería"), "baja": tr("baja, menos guardias"), "alta": tr("alta, más guardias y más búsqueda")},
+                tr("Cada joyería tiene su nivel de seguridad, de 1 a 3: cuántos guardias hay al atracarla, cuántas piezas te llevas y la búsqueda, de cuatro o cinco estrellas. "
+                   "Con la de cada joyería, que es lo de serie, la de los datos; con baja, un nivel menos; con alta, un nivel más. ") + servidor,
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                 depende=D("joyeria", cuando=lambda c: c["joyeria"] != "no")),
         lista_p("joyeria_investigacion", tr("La policía investiga las joyas robadas"),
                 {"normal": tr("normal"), "poca": tr("poco"), "mucha": tr("mucho"), "nunca": tr("nunca")},
                 (tr("Cada vez que vendes una joya robada al perista, la policía puede tirar del hilo y buscarte por receptación; y si la intentas vender o tasar en una joyería, "
                    "pueden llamar a la policía. Con normal, que es lo de serie, la probabilidad de los datos; con poco, la mitad; con mucho, el doble; con nunca, no investiga. "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "Si te detienen, las joyas robadas se quedan en comisaría siempre. ") + servidor),
+=======
+                   "Si te detienen, las joyas robadas se quedan en comisaría siempre. ") + servidor,
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                 depende=D("joyeria", cuando=lambda c: c["joyeria"] != "no")),
     ]

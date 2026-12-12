@@ -6,6 +6,7 @@ import random
 
 from . import gente as G, vuelo
 from . import mundo as M
+from . import noqueo
 from .entidades import Objeto, Persona
 
 HABILIDADES = {
@@ -67,7 +68,7 @@ def misiones_por_hacer(p):
 MODELOS_ENCARGO = ["sedan", "deportivo", "todoterreno", "furgoneta", "moto", "descapotable", "pickup", "utilitario", "buggy", "limusina"]
 ARENA = "arena"                  # el pabellón de los combates del gimnasio (data/datos/mapas/arena.json)
 ARENA_RING = "arena_ring"
-SALIDA_RECINTO = {"galeria_tiro": "club_tiro"}   # a qué puerta se sale de cada recinto si no se sabe de dónde venías
+SALIDA_RECINTO = {"galeria_tiro": "club_tiro", "parque_rampas": "pb_parque_rampas"}   # a qué puerta se sale de cada recinto si no se sabe de dónde venías
 
 LOGROS = [
     ("primera", tr("De vuelta a casa"), tr("Completa tu primera misión."), lambda p: len(p.completadas) >= 1),
@@ -286,7 +287,7 @@ class Extras2:
         for p in ev.get("personas", []):
             if p in self.personas and (not p.muerto or p.tipo == "civil"):
                 p.tag = None
-                if p.tipo != "civil":
+                if p.tipo != "civil" and not noqueo.fuera_de_combate(p):      # KO o reducido, se queda en el suelo (noqueo.py)
                     self.personas.remove(p)
         o = ev.get("objeto")
         if o is not None and o in self.objetos:
@@ -329,7 +330,7 @@ class Extras2:
                 self.acoso_paso(ev, dt)
                 return
             malos = [p for p in ev.get("personas", []) if p.tipo == "enemigo"]
-            if ev.get("clase", ev["tipo"]) in ("atraco", "banda") and malos and all(p.muerto for p in malos):
+            if ev.get("clase", ev["tipo"]) in ("atraco", "banda") and malos and all(p.muerto or noqueo.fuera_de_combate(p) for p in malos):
                 self._fin_evento(s.get("gracias") or tr("Los vecinos, agradecidos, hacen una colecta para ti."), ev["premio"])
             elif ev.get("clase", ev["tipo"]) in ("objeto", "maletin") and ev["objeto"] not in self.objetos:
                 self.j.stats["eventos"] = self.j.stats.get("eventos", 0) + 1
@@ -362,7 +363,8 @@ class Extras2:
             self.empezar_acoso(s)
             return
         self.son(s.get("sonido") or "evento", cat="interfaz")
-        self.parar_paseo(tr("Dejas de caminar solo: pasa algo cerca."))      # no sigues de largo (foro 1023)
+        if self.cfg["paseo_sucesos"]:
+            self.parar_paseo(tr("Dejas de caminar solo: pasa algo cerca."))      # no sigues de largo (foro 1023); con su opción (foro 1054)
         lo, hi = _rango(s.get("premio"), 150, 400)
         aviso = str(s.get("aviso") or s.get("nombre") or "")
         if tipo == "objeto":

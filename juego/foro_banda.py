@@ -13,6 +13,7 @@ Partida, su estado guardado y sus ganchos de cada medianoche y de cada fotograma
 Cada una con su opción y sus subopciones. Los datos de todas, en data/datos/foro_banda.json; en el editor, «La banda, el
 territorio, la policía y el reloj». El estado se guarda en Jugador.foro_banda.
 """
+from . import contenido
 from .duracion_dia import DuracionDia
 from .policia_bandas import PoliciaBandas
 from .prestamo_vehiculos import PrestamoVehiculos
@@ -48,7 +49,7 @@ class ForoBanda(ProteccionBarrios, PrestamoVehiculos, ReservaPolicia, DuracionDi
     def dia_foro_banda(self):
         """A medianoche, antes de que te paguen tus barrios: lo que pasa con el precio de la protección, los que vuelven
         de un viaje con tu vehículo y las llamadas de la reserva."""
-        if getattr(self, "en_servidor", False):
+        if not contenido.permite(self, "foro_banda"):
             return
         self.dia_proteccion()
         self.dia_prestamos()
@@ -57,7 +58,7 @@ class ForoBanda(ProteccionBarrios, PrestamoVehiculos, ReservaPolicia, DuracionDi
         self.dia_policia_bandas()                                # de agente: sobornos, el compañero corrupto y las represalias (1.8.4)
 
     def actualizar_foro_banda(self, dt):
-        if getattr(self, "en_servidor", False):
+        if not contenido.permite(self, "foro_banda"):
             return
         self.actualizar_reserva(dt)
         self.actualizar_robos(dt)                                # te pueden robar el vehículo aparcado en la calle (1.8.4)

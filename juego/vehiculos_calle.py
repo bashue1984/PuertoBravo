@@ -437,7 +437,8 @@ class VehiculosCalle:
                 self.pasar_horas(horas)
                 self.j.lesion = {}
                 self.son("curar", cat="interfaz")
-                self.decir(frase("frases_hospital", lesion=x["nombre"], horas=horas), True)
+                muletas = self.sis.salud.al_escayolar() if x.get("id") == "pierna" else ""      # muletas unos días (salud.py)
+                self.decir(frase("frases_hospital", lesion=x["nombre"], horas=horas) + (" " + muletas if muletas else ""), True)
         return [Opcion(lambda: tr("Que te atiendan {lesion}: {precio} euros y {horas} horas").format(lesion=x["nombre"], precio=x["precio"], horas=horas), atender,
                        ayuda=tr("Te curan del todo la lesión del atropello: escayola para un hueso roto, puntos para una herida. Pasan unas horas en el hospital."))]
 

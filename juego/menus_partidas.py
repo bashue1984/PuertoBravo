@@ -123,9 +123,9 @@ def id_partida(p):
 def escribir_ranura(p, ranura):
     if getattr(p, "en_servidor", False):                 # en un servidor, el personaje se guarda en el servidor
         return p.sv_guardar(ya=True)
-    d = p.a_dict()
+    d = p.sis.suenos_noche.real_para_guardar() or p.a_dict()      # soñando, se guarda la partida de verdad (suenos_noche.py)
     d["fecha"] = time.strftime("%d/%m/%Y %H:%M")
-    d["resumen"] = tr('{len} misiones, {dinero} euros, día {dia}').format(len=(len(p.completadas)), dinero=(p.j.dinero), dia=(p.dia)) + (tr(", con trucos") if p.trucos_marcada() else "")
+    d["resumen"] = tr('{len} misiones, {dinero} euros, día {dia}').format(len=len(d.get("completadas") or []), dinero=d["jugador"].get("dinero", 0), dia=d.get("dia", p.dia)) + (tr(", con trucos") if p.trucos_marcada() else "")
     d["id_partida"] = id_partida(p)
     d["opciones_juego"] = opciones_dep.foto(p.cfg)           # las opciones de juego con las que se guarda (1.8.3)
     ranura = str(ranura)
@@ -233,6 +233,12 @@ def cargar(app, ranura, anterior=False):
 
 
 def autoguardar(p):
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
+=======
+    if p.sis.suenos_noche.sonando():
+        return                                                   # soñando no se guarda solo: lo de verdad ya se guardó al dormir
+    from . import guardar_escaso
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     if not guardar_escaso.permitido(p)[0]:                   # con el modo exigente, solo se guarda durmiendo (1.8.3)
         return
     if escribir_ranura(p, ranura_para(p, "auto")):
@@ -248,6 +254,10 @@ def guardado_rapido(p):
     if p.mision:
         p.app.son("error")
         p.decir(tr("No se puede guardar durante una misión."), True)
+    elif p.sis.suenos_noche.mundo_activo() is not None:
+        if escribir_ranura(p, ranura_para(p, "rapido")):         # la partida de verdad, no el sueño
+            p.app.son("guardado")
+            p.decir(p.sis.suenos_noche.aviso_guardar(), True)
     elif p.j.estrellas:
         p.app.son("error")
         p.decir(tr("No se puede guardar mientras te busca la policía."), True)
@@ -273,7 +283,7 @@ def menu_guardar(p):
             if escribir_ranura(p, r):
                 app.son("guardado")
                 app.cerrar(m)
-                app.decir(tr('Partida guardada en la ranura {r}.').format(r=(r)), True)
+                app.decir(tr('Partida guardada en la ranura {r}.').format(r=(r)) + p.sis.suenos_noche.aviso_guardar(" "), True)
             else:
                 app.son("error")
                 app.decir(tr("No se pudo guardar la partida."), True)

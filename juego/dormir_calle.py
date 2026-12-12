@@ -19,6 +19,7 @@ servidor en línea no se puede (el reloj es de todos), ni en una localidad de ot
 import math
 import random
 
+from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -77,7 +78,7 @@ def configurar(datos):
 
 def activo(p):
     from .mudanza import en_otra_epoca
-    return bool(p.cfg["dormir_calle"]) and not p.en_servidor and not en_otra_epoca(p)
+    return bool(p.cfg["dormir_calle"]) and contenido.permite(p, "dormir_calle") and not en_otra_epoca(p)
 
 
 def _riesgo_opcion(p):

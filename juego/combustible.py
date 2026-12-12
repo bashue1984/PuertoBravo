@@ -7,6 +7,7 @@ asistencia en carretera desde el móvil. Viene desactivada. En partidas locales 
 diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aeronaves conservan su queroseno y opción
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
+from . import contenido
 from .i18n import tr
 from . import infancia_pertenencias as IP
 import random
@@ -76,7 +77,7 @@ class Combustible:
     """Mixin de Partida."""
 
     def combustible_activo(self):
-        return bool(self.cfg["combustible"]) and not getattr(self, "en_servidor", False)
+        return bool(self.cfg["combustible"]) and contenido.permite(self, "combustible")
 
     def litros(self, v):
         """Los litros que lleva. Un vehículo que no se había mirado aún aparece con el depósito a medias, como en la vida."""

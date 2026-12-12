@@ -16,6 +16,7 @@ Sacarlo sube su lealtad y la de toda la banda (más si es a tiros); dejarlo tira
 va. Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y las frases están en los datos
 (foro_183.json, detenidos_banda) y en el editor de mods.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -54,7 +55,7 @@ AJ = Ajustes("detenidos_banda", {
 
 def activo(p):
     """¿Va lo de sacar a los tuyos? Con la opción y sin conexión: en un servidor la banda la lleva el servidor."""
-    return bool(p.cfg["detenidos_banda"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["detenidos_banda"]) and contenido.permite(p, "detenidos")
 
 
 def euros_txt(n):

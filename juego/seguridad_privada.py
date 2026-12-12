@@ -12,6 +12,7 @@ están en los datos (evolucion.json, secciones seguridad_privada y niveles_segur
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -54,7 +55,7 @@ class Seguridad(Subsistema):
 
     def activo(self):
         try:
-            return bool(self.p.cfg["seguridad_privada"]) and not self.p.en_servidor
+            return bool(self.p.cfg["seguridad_privada"]) and contenido.permite(self.p, "seguridad_privada")
         except (KeyError, TypeError, AttributeError):
             return True
 

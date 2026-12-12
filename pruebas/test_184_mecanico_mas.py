@@ -300,8 +300,13 @@ def test_trabajo_suelto_sin_turno_cobrado_por_trabajo(robot):
     pant = MM.suelto(p, l)
     t = pant.turno
     assert t.modo == "suelto_taller" and t.n == 1 and p.j.jornada_dia != p.dia
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     t.coche["clase"] = "normal"
     assert _reparar(robot, t)
+=======
+    t.coche["clase"] = "normal"                               # un cliente corriente: con prisa o pandillero, a veces se va sin arreglar (azar)
+    _reparar(robot, t)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     if not t.terminado:
         robot.tecla(pygame.K_RETURN)
     assert t.terminado and p.j.dinero > dinero

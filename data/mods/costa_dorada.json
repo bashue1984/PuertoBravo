@@ -3,7 +3,8 @@
   "nombre": "Costa Dorada",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Un pueblo pesquero nuevo al oeste de Puerto Bravo, con su historia en cinco misiones, trabajo honrado, armas, vehículos, un velero, un autogiro, una carrera y dos personajes. Sirve de ejemplo de todo lo que puede llevar un mod."
+  "descripcion": "Un pueblo pesquero nuevo al oeste de Puerto Bravo, con su historia en cinco misiones, trabajo honrado, armas, vehículos, un velero, un autogiro, una carrera y dos personajes. Sirve de ejemplo de todo lo que puede llevar un mod.",
+  "formato": 2
  },
  "lugares": [
   {

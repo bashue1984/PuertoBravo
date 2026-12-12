@@ -308,7 +308,7 @@
   "temporada_sucesos": [
     {
       "id": "cerco_puerto",
-      "nombre": "La Guardia Civil cerca el puerto",
+      "nombre": "La Guardia Portuaria cerca el puerto",
       "efecto": "busqueda",
       "valor": 160,
       "minutos": 60,
@@ -318,7 +318,7 @@
       "trabajos": [],
       "aporte_max": 400,
       "jugador_max": 4000,
-      "anuncio": "La Guardia Civil cerca el puerto: más controles, y la búsqueda sube antes. Si la calle se esconde, ganan ellos.",
+      "anuncio": "La Guardia Portuaria cerca el puerto: más controles, y la búsqueda sube antes. Si la calle se esconde, ganan ellos.",
       "fin_bien": "Se acaba el cerco: la calle no se ha escondido, {n} golpes durante el cerco.",
       "fin_mal": "Se acaba el cerco: la calle ha agachado la cabeza, solo {n} golpes."
     },
@@ -394,6 +394,40 @@
       "anuncio": "Huelga de autobuses: los taxis cobran la mitad más mientras dure.",
       "fin_bien": "Se acaba la huelga: {n} carreras de taxi entre todos.",
       "fin_mal": "Se acaba la huelga: solo {n} carreras. Nadie ha cogido el taxi."
+    },
+    {
+      "id": "convoy_blindado",
+      "nombre": "Un convoy blindado cruza la ciudad",
+      "efecto": "botin",
+      "valor": 6000,
+      "minutos": 40,
+      "objetivo": 1,
+      "lugares_tipo": [
+        "banco",
+        "comisaria"
+      ],
+      "trabajos": [],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "Un convoy blindado sale de {lugar} con la recaudación de la semana. Quien lo pare primero se queda la carga.",
+      "fin_bien": "{jugador} ha parado el convoy. Golpe de los que se recuerdan.",
+      "fin_mal": "El convoy ha llegado a su destino sin un rasguño."
+    },
+    {
+      "id": "policias_ladrones",
+      "nombre": "Noche de policías y ladrones",
+      "efecto": "busqueda",
+      "valor": 140,
+      "minutos": 45,
+      "objetivo": 12,
+      "mapa": "puerto_bravo",
+      "lugares_tipo": [],
+      "trabajos": [],
+      "aporte_max": 400,
+      "jugador_max": 4000,
+      "anuncio": "Esta noche la policía sale a por todo: quien tenga placa, a patrullar; quien no, a correr. Si la calle aguanta, ganan los ladrones.",
+      "fin_bien": "Amanece: los ladrones han aguantado, {n} golpes en toda la noche.",
+      "fin_mal": "Amanece: la policía se ha llevado la noche, solo {n} golpes."
     }
   ]
 }

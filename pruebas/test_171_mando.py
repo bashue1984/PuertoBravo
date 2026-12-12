@@ -12,7 +12,7 @@ import pygame
 import pytest
 
 from conftest import Robot                                               # noqa: F401
-from juego import ayuda, compra as C, gente as G, mando, menus_juego, misvehiculos as MV, mundo as M, rutas, teclado
+from juego import ayuda, compra as C, cuadro_windows, gente as G, mando, menus_juego, misvehiculos as MV, mundo as M, rutas, teclado
 from juego.entidades import Persona
 from juego.menus import Dialogo, EntradaTexto, Menu
 from test_enlinea import banco, dos, entrar, hasta, juntos               # noqa: F401  (banco y dos son fixtures)
@@ -536,7 +536,8 @@ def test_con_el_teclado_los_cuadros_de_texto_siguen_igual_y_tabulador_propone(ro
     assert hecho == ["Uno"]
     sin = EntradaTexto(app, "Sin propuestas", hecho.append)
     app.abrir(sin)
-    assert _ultimo(robot) == "Sin propuestas. Escribe y pulsa Intro. Escape cancela. Vacío"
+    f2 = " F2 abre el cuadro de texto de Windows." if cuadro_windows.disponible() else ""      # foro 1052 (1.8.6)
+    assert _ultimo(robot) == "Sin propuestas. Escribe y pulsa Intro. Escape cancela." + f2 + " Vacío"
     robot.tecla(pygame.K_ESCAPE)
 
 

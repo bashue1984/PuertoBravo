@@ -1,0 +1,23 @@
+{
+  "id": "parque_rampas",
+  "tipo": "recinto",
+  "nombre": "Parque de rampas La Colina",
+  "trafico": 0,
+  "peatones": 0,
+  "policia": false,
+  "aparcados": false,
+  "sin_sucesos": true,
+  "transporte": false,
+  "avenidas": ["Pista oeste", "Pista de los tablones", "Pista del centro", "Pista este"],
+  "calles": ["Recta de salida", "Curva del barro", "Pista del cerro", "Recta de la meta"],
+  "barrios": [
+    {"id": "parque_rampas", "nombre": "Parque de rampas La Colina", "i": [0, 2], "j": [0, 2], "ambiente": "amb_montana", "vehiculos": [],
+     "descripcion": "Un recinto de tierra en lo alto de La Colina, cerrado con vallas, con pistas de tierra y rampas de madera y de chapa. Sin tráfico ni policía."}
+  ],
+  "bloques": {"0,0": "arena", "1,0": "arena", "2,0": "arena", "0,1": "arena", "1,1": "arena", "2,1": "arena", "0,2": "arena", "1,2": "arena", "2,2": "arena"},
+  "lugares": [
+    {"id": "pr_caseta", "nombre": "Caseta del parque de rampas", "tipo": "monumento", "especial": "caseta_rampas", "sonido": "lugar_taxi", "bloque": [0, 0], "lado": "S", "pos": 60,
+     "desc": "La caseta del parque, junto a la barrera: aquí se empieza una tanda, se marca una rampa en el GPS, te dejan un buggy y se sale."}
+  ],
+  "casetes": []
+}

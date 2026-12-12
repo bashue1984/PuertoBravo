@@ -19,6 +19,7 @@ import random
 
 import pygame
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -53,7 +54,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["rituales_oficio"] != "nunca" and not p.en_servidor
+    return p.cfg["rituales_oficio"] != "nunca" and contenido.permite(p, "rituales")
 
 
 def oficio_de(clave):
@@ -350,9 +351,11 @@ class Rituales:
                 d["ganados"] += 1
                 rel += AJ.entero("rel_gana")
                 if apuesta:
+                    contenido.ingreso(self, "oficios", apuesta * 2)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                     self.dar_dinero(apuesta * 2)
                 premio = int(C.num(r.get("premio"), 0))
                 if premio:
+                    contenido.ingreso(self, "oficios", premio)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                     self.dar_dinero(premio)
                 self.cambiar_animo(AJ.entero("animo"))
                 txt = AJ.frase("frases_gana")

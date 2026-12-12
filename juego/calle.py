@@ -11,6 +11,7 @@ import random
 
 from . import gente as G
 from . import mundo as M
+from . import noqueo
 from .entidades import Objeto, Persona, Vehiculo
 from . import botin_caidos
 
@@ -132,16 +133,20 @@ class Calle:
         return defensa_propia.legitima(self, p)
 
     def en_defensa_propia(self):
-        """¿Hay cerca alguien que te ha atacado primero? Entonces disparar para defenderte no es delito."""
+        """¿Hay cerca alguien que te ha atacado primero y sigue en pie? Entonces disparar para defenderte no es delito."""
         if not self.cfg["defensa_propia"]:
             return False
         x, y = self.pos()
-        return any(getattr(p, "agresor", False) and not p.muerto and p.dist(x, y) < 80 for p in self.personas)
+        return any(getattr(p, "agresor", False) and not p.muerto and not noqueo.fuera_de_combate(p) and p.dist(x, y) < 80 for p in self.personas)
 
     def marcar_agresor(self, p):
         """Alguien te ataca sin que tú le hayas tocado antes: desde ahora, defenderte de él no cuenta como delito.
-        No vale para los enemigos de una misión ni de una guerra de barrio, que ahí el que va a buscarlos eres tú."""
-        if not self.cfg["defensa_propia"] or p.tipo in ("policia", "aliado", "perro", "civil") or p.tag not in (None, "evento"):
+        No vale para los enemigos de una misión ni de una guerra de barrio que has empezado tú, que ahí el que va a buscarlos
+        eres tú; sí para los de una banda que te atacan fuera de ella."""
+        if not self.cfg["defensa_propia"] or p.tipo in ("policia", "aliado", "perro", "civil"):
+            return
+        g = getattr(self, "guerra", None)
+        if p.tag not in (None, "evento") and not (p.tag == "guerra" and not (g and g.get("tipo") in ("conquista", "pelea"))):
             return
         if getattr(p, "provocado", False) or getattr(p, "deportivo", False) or getattr(p, "inofensivo", False):
             return
@@ -154,29 +159,47 @@ class Calle:
                            + ("" if self.sv_policia_comun() else tr(" Si llegan agentes, irán también a por él.")))
         self.pedir_auxilio()
 
-    def pedir_auxilio(self):
-        """Alguien avisa a la policía de la pelea: acude la patrulla que ande cerca o, a veces, sale una."""
+    def pedir_auxilio(self, forzado=False):
+        """Alguien avisa a la policía de la pelea: acude la patrulla que ande cerca o, a veces, sale una.
+        Con forzado (tu llamada al 112, o al reducir a alguien), sin esperas ni sorteo: la patrulla libre más cercana de todo
+        el mapa o, si no hay, una nueva (noqueo.py dice lo que contestan). Devuelve la patrulla que va, o por qué no va
+        ninguna: "sin_policia", "servidor", "buscado" o "sin_unidades"; None si nadie ha avisado."""
         j = self.j
-        if j.estrellas or self.cfg["sin_policia"] or not self.mundo.policia or self.mundo.tipo == "mar" or self.sv_policia_comun():
-            return
-        if (self.mision and self.mision["def"].get("tutorial")) or self.t - self.t_auxilio < 45:
-            return
-        if any(getattr(v, "auxilio", None) for v in self.vehiculos):      # ya hay una en camino, o con los agentes fuera
-            return
-        self.t_auxilio = self.t
+        if self.cfg["sin_policia"] or not self.mundo.policia or self.mundo.tipo == "mar":
+            return "sin_policia"
+        if self.sv_policia_comun():
+            return "servidor"
+        if j.estrellas:
+            return "buscado"
+        if self.mision and self.mision["def"].get("tutorial"):
+            return "sin_unidades"
+        if not forzado and self.t - self.t_auxilio < 45:
+            return None
+        ya = next((v for v in self.vehiculos if getattr(v, "auxilio", None) and not v.muerto), None)
+        if ya is not None:                                       # ya hay una en camino, o con los agentes fuera
+            if forzado:
+                ya.auxilio = max(ya.auxilio, self.t + self.sis.noqueo.plazo_auxilio(ya))
+            return ya
         x, y = self.pos()
-        cerca = [v for v in self.vehiculos if v.ia == "policia" and not v.muerto and not v.desplegado and v.dist(x, y) < 220]
-        if cerca:
-            v = min(cerca, key=lambda v: v.dist(x, y))
-        elif random.random() < aj("auxilio_prob") * (2 if self.hon_buena_gente() else 1) / 100.0:      # a la buena gente se le ayuda antes
-            v = self._crear_patrulla(x, y)
+        libres = [v for v in self.vehiculos if v.ia == "policia" and not v.muerto and not v.desplegado and (forzado or v.dist(x, y) < 220)]
+        if libres:
+            v = min(libres, key=lambda v: v.dist(x, y))
+        elif forzado or random.random() < aj("auxilio_prob") * (2 if self.hon_buena_gente() else 1) / 100.0:      # a la buena gente se le ayuda antes
+            v = None
+            for _ in range(noqueo.AJ.entero("intentos_patrulla") if forzado else 1):
+                v = self._crear_patrulla(x, y)
+                if v is not None:
+                    break
             if v is None:
-                return
+                return "sin_unidades" if forzado else None
         else:
-            return
-        v.auxilio = self.t + 60.0
+            return None
+        self.t_auxilio = self.t
+        v.auxilio = self.t + (self.sis.noqueo.plazo_auxilio(v) if forzado else 60.0)
         v.t_calma = 0.0
-        self.decir(tr("Alguien ha avisado a la policía: una patrulla viene hacia la pelea."))
+        if not forzado:
+            self.decir(tr("Alguien ha avisado a la policía: una patrulla viene hacia la pelea."))
+        return v
 
     def _crear_patrulla(self, x, y, ronda=False):
         pos = self._punto_llegada(x, y)
@@ -219,8 +242,13 @@ class Calle:
         px, py = self.pos()
         if self.j.estrellas > 0 and p.dist(px, py) < de:
             return False
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
+=======
+        if noqueo.indefenso(e):                                  # KO, reducido, rendido o cegado: se lo llevan, sin dispararle
+            return self.sis.noqueo.agente_detiene(p, e, dt)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         a = self.armas_d.get(p.arma or "pistola", self.armas_d["punos"])
         cuerpo = a["tipo"] == "cuerpo"
         alcance = 1.8 if cuerpo else min(a["alcance"], 28.0)

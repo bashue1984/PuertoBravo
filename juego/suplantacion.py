@@ -26,6 +26,7 @@ data/datos/policia_golpes.json, sección suplantacion, editables con el editor d
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -44,6 +45,8 @@ AJ = Ajustes("suplantacion", {
     "caza_minutos_suave": 120, "caza_minutos_normal": 240, "caza_minutos_dura": 480,
     "unidad_cada_normal": 90, "unidad_cada_dura": 50, "control_cada": 60, "caza_puntos": 4,
 }, {
+    "frases_companero": [tr("Un agente se te acerca y te reconoce: «Perdona, {nombre}, no te había reconocido de uniforme. Eres de los nuestros»."),
+                         tr("Una patrulla te ve de uniforme, te saluda con la mano y sigue su ronda: eres de los suyos.")],
     "frases_aparta": [tr("La gente se aparta a tu paso: de lejos, te toman por agente."), tr("Un par de personas se hacen a un lado al ver el uniforme.")],
     "frases_testigo": [tr("Quien lo ha visto te toma por agente y no llama a nadie."), tr("Desde lejos, con ese uniforme, nadie piensa en denunciarte.")],
     "frases_mira": [tr("Un agente de verdad se te queda mirando el uniforme. Aléjate."), tr("Notas los ojos de un agente en la gorra y en la placa de plástico.")],
@@ -92,11 +95,11 @@ def _cfg(p, k, serie):
 
 
 def disfraz_activo(p):
-    return _cfg(p, "disfraz_policia", "normal") != "no" and _cfg(p, "disfraces", "normal") != "no" and not getattr(p, "en_servidor", False)
+    return _cfg(p, "disfraz_policia", "normal") != "no" and _cfg(p, "disfraces", "normal") != "no" and contenido.permite(p, "suplantacion")
 
 
 def placa_activa(p):
-    return _cfg(p, "placa_policia", "normal") != "no" and not getattr(p, "en_servidor", False) and not _cfg(p, "sin_policia", False)
+    return _cfg(p, "placa_policia", "normal") != "no" and contenido.permite(p, "suplantacion") and not _cfg(p, "sin_policia", False)
 
 
 def _huecos(texto, g, **kw):
@@ -134,7 +137,7 @@ class Suplantacion:
         return AJ("suave") if g == "suave" else AJ("atentos") if g == "atentos" else 1.0
 
     def actualizar_suplantacion(self, dt):
-        if getattr(self, "en_servidor", False) or getattr(self, "transicion", False):
+        if not contenido.permite(self, "suplantacion") or getattr(self, "transicion", False):
             return
         self._sup_disfraz(dt)
         self._sup_placa(dt)
@@ -146,11 +149,21 @@ class Suplantacion:
             return
         j = self.j
         x, y = self.pos()
+        r = AJ("disfraz_metros")
+        if hasattr(self, "es_agente") and self.es_agente():       # eres agente de verdad: es tu uniforme, no un disfraz (foro 1073)
+            cerca = (any(q.tipo == "policia" and not q.muerto and q.dist(x, y) <= r for q in self.personas)
+                     or any(not v.muerto and self.es_patrulla(v) and v.dist(x, y) <= r for v in self.vehiculos))
+            rt["sospecha"] = 0.0
+            if cerca and not rt.get("reconocido"):
+                rt["reconocido"] = True
+                self.decir(AJ.frase("frases_companero", nombre=self.j.nombre or tr("compañero")))
+            elif not cerca:
+                rt["reconocido"] = False
+            return
         if not j.veh and not self.interior and any(l.tipo == "comisaria" and l.mapa == self.mundo.id and math.hypot(l.x - x, l.y - y) <= AJ("comisaria_metros")
                                                    for l in self.mundo.lugares.values()):
             self.sup_calado(AJ.frase("frases_comisaria"))
             return
-        r = AJ("disfraz_metros")
         agentes = [p for p in self.personas if p.tipo == "policia" and not p.muerto and p.dist(x, y) <= r]
         patrulla = [v for v in self.vehiculos if not v.muerto and self.es_patrulla(v) and v.dist(x, y) <= r]
         s = float(rt["sospecha"])
@@ -536,7 +549,11 @@ def opciones(lista_p, si_no, D, depende=None):
                    "No abre ninguna puerta, y la comisaría tampoco: en su puerta te calan en el acto. De lejos, la gente de la calle te toma por agente: se aparta "
                    "a tu paso y, si ve algo, a veces no te denuncia. Pero si un agente de verdad o un coche patrulla se te acerca, suena una sospecha que sube de tono; "
                    "si no te alejas, te cala: es un delito, suplantar a un agente, te buscan y te quitan el disfraz. Con normal, que es lo de serie, como se ha dicho; "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay disfraz. Necesita los disfraces y uniformes encendidos. " ) + SERVIDOR),
+=======
+                   "con suave, la sospecha sube más despacio; con atentos, más deprisa; con no, no hay disfraz. Necesita los disfraces y uniformes encendidos. ") + SERVIDOR,
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                 depende=CON_DISFRACES),
         lista_p("placa_policia", tr("Placa de un agente muerto"),
                 {"normal": tr("normal"), "creible": tr("creíble, la gente duda poco"), "dudosa": tr("dudosa, la gente duda a menudo"), "no": tr("no")},
@@ -545,13 +562,21 @@ def opciones(lista_p, si_no, D, depende=None):
                    "requisar el vehículo, pedir que te dejen pasar o sacarle información. A veces duda, y alguno llama a la policía. Un agente de verdad te reconoce siempre. "
                    "Pasado un rato, o antes si alguien se fija al usarla, se descubre que su dueño o su dueña está muerto, y empieza una búsqueda especial (la opción de debajo). "
                    "Arriba del móvil la puedes tirar; si te detienen, se la quedan. Con normal, que es lo de serie, la gente duda a veces; con creíble, poco; con dudosa, a menudo; "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "con no, no hay placas. " ) + SERVIDOR), depende=depende),
+=======
+                   "con no, no hay placas. ") + SERVIDOR, depende=depende),
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         lista_p("placa_busqueda", tr("Búsqueda especial por la placa robada"),
                 {"normal": tr("normal"), "suave": tr("suave"), "dura": tr("dura")},
                 (tr("Cuando se descubre que llevas la placa de un agente muerto, la policía va a por ti en serio: el nivel de búsqueda no baja de un mínimo y no te dejas despistar "
                    "hasta que tires la placa o pase su tiempo. Con normal, que es lo de serie, nivel {n} durante {mn} minutos del juego, con unidades de intervención y controles; "
                    "con suave, nivel {s} durante {ms} minutos y sin unidades ni controles; con dura, nivel {d} durante {md} minutos, con unidades más a menudo. "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                    "Las cifras se cambian en el editor de mods. " ) + SERVIDOR).format(
+=======
+                   "Las cifras se cambian en el editor de mods. ") + SERVIDOR).format(
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                     n=AJ.entero("caza_nivel_normal"), mn=AJ.entero("caza_minutos_normal"), s=AJ.entero("caza_nivel_suave"), ms=AJ.entero("caza_minutos_suave"),
                     d=AJ.entero("caza_nivel_dura"), md=AJ.entero("caza_minutos_dura")), depende=CON_PLACA),
     ]

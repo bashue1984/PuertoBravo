@@ -2,8 +2,9 @@
  "info": {
   "nombre": "El Diablo",
   "autor": "patricus",
-  "version": "1.0",
-  "descripcion": "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo."
+  "version": "1.1",
+  "descripcion": "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo.",
+  "formato": 2
  },
  "lugares": [
   {
@@ -340,6 +341,7 @@
    "precio": 4800,
    "balas": 12,
    "precio_balas": 90,
+   "epoca": "siempre",
    "desc": "Un revólver negro con silenciador y la culata de hueso. Pega como un revólver y suena como una puerta que se cierra."
   }
  ],
@@ -432,6 +434,26 @@
    "objetivo": "objetivo_contrato",
    "escolta": "guardaespaldas",
    "refuerzo": "escolta_motorizada"
+  },
+  {
+   "id": "di_redada",
+   "nombre": "El Diablo: redada en El Purgatorio",
+   "situacion": "distraer",
+   "peso": 2,
+   "desde": 1,
+   "tablones": [
+    "di_agencia"
+   ],
+   "paga": 1500,
+   "paga_escolta": 250,
+   "resumen": "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape.",
+   "personas": [
+    "El Diablo"
+   ],
+   "lugar": "di_agencia",
+   "nivel": 3,
+   "segundos": 45,
+   "radio": 85
   }
  ]
 }

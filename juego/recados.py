@@ -14,6 +14,7 @@ data/datos/golpes_oficios.json.
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -45,7 +46,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["recados_vecinos"] != "nunca" and not p.en_servidor
+    return p.cfg["recados_vecinos"] != "nunca" and contenido.permite(p, "recados")
 
 
 def vecino_de(linea):

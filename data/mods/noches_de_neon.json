@@ -3,7 +3,8 @@
   "nombre": "Noches de neón",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "La noche de Puerto Bravo: un barrio de locales nuevo con una sala de conciertos, una churrería de madrugada, un hotel, un ático, una empresa de taxis nocturnos con su taxi para trabajar, una limusina, tres misiones de chófer y portero, y, con el modo adulto, una sala de fiestas, dos personas a las que conocer, planes, regalos, un cóctel y dos historias."
+  "descripcion": "La noche de Puerto Bravo: un barrio de locales nuevo con una sala de conciertos, una churrería de madrugada, un hotel, un ático, una empresa de taxis nocturnos con su taxi para trabajar, una limusina, tres misiones de chófer y portero, y, con el modo adulto, una sala de fiestas, dos personas a las que conocer, planes, regalos, un cóctel y dos historias.",
+  "formato": 2
  },
  "lugares": [
   {
@@ -517,6 +518,7 @@
    "id": "nn_porra",
    "nombre": "Porra extensible",
    "tipo": "cuerpo",
+   "noquea": true,
    "dano": 24,
    "alcance": 2.3,
    "cadencia": 0.45,

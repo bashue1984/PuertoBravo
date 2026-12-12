@@ -14,7 +14,8 @@ de herencia, y al abrir su diario se viven sus memorias (una salida «a pie», c
 El epílogo, de vuelta en el presente, cambia según el final.
 
 El diseño completo está en DISENO.md. Las piezas: comun.py (ayudas), ciudad.py (el mapa y lo demás) e historia_*.py
-(las misiones). Solo se juega sin conexión (info.sin_conexion): en un servidor no se puede ir y la huella no cambia.
+(las misiones). No entra en la huella del mundo (info.sin_conexion), y en un servidor solo se juega si tiene encendidos los
+viajes a otras épocas (info.capacidades: epocas; juego/contenido.py), como escena privada.
 Sale con código 1 si el revisor encuentra errores; los avisos se escriben, pero no cuentan como fallo.
 """
 import os
@@ -46,12 +47,13 @@ def misiones():
 
 def new_calder():
     return {
-        "info": {"nombre": "New Calder, 1929", "autor": "Puerto Bravo", "version": "1.0", "sin_conexion": True,
+        "info": {"nombre": "New Calder, 1929", "autor": "Puerto Bravo", "version": "1.0", "sin_conexion": True, "capacidades": ["epocas"],
                  "descripcion": "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives "
                                 "sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando "
                                 "(los Varrone, los Scarano y los irlandeses de Kinnane), clubs de jazz clandestinos, coches y armas de época, y una historia larga "
                                 "con voces, tres bandos, traiciones y seis finales en los que acabas mandando en la ciudad. Lo que pase allí cambia tu herencia "
-                                "en el presente. Solo se juega sin conexión."},
+                                "en el presente. Se juega sin conexión y en un servidor que tenga encendidos los viajes a otras épocas, como escena "
+                                "privada."},
         "capitulos": CAPITULOS,
         "mapas": [C.mapa()],
         "lugares": C.lugares_fuera(),

@@ -357,6 +357,9 @@ NOMBRES_SUELTOS = {
     "motor_sonido": tr("Motor de sonido"), "sonido_marchas": tr("Cómo suena el motor al acelerar"), "sonido_holgado": tr("Búfer de sonido más grande"),
     "horarios": tr("Horarios"), "fuentes_auto": tr("Guardar las fuentes oficiales de cada versión"),
 }
+# Las de «Lo que juegas en línea, a tu medida» abren su propio menú: el recorrido de Opciones no las ve (issue 154).
+from . import contenido as _contenido
+NOMBRES_SUELTOS.update({"en_linea_" + c: tr("Lo que juegas en línea, a tu medida") + ": " + _contenido.nombre_cap(c) for c in _contenido.CAPACIDADES})
 # Cómo se dicen los valores de esas opciones sueltas que no son sí o no.
 VALORES = {"clasico": tr("clásico"), "envolvente": tr("envolvente"), "marchas": tr("con marchas"), "sin_golpe": tr("con marchas, sin golpe"),
            "continuo": tr("automático suave"), "apagado": tr("apagado"), "gente": tr("solo de la gente"), "todo": tr("la gente y los locales"),

@@ -2,7 +2,7 @@
 from .i18n import tr
 import threading
 
-from . import red
+from . import red, upnp
 from .menus import EntradaTexto, Menu, Opcion
 
 
@@ -111,7 +111,10 @@ def amigos(p):
                 ip = red.direccion_publica()
                 if ip:
                     estado["publica"] = red.direccion(ip, srv.puerto)
-                    app.decir(tr('Tu dirección para amigos de fuera es {deletrear}. Está en este menú para copiarla.').format(deletrear=(deletrear(estado['publica']))))
+                    texto = tr('Tu dirección para amigos de fuera es {deletrear}. Está en este menú para copiarla.').format(deletrear=(deletrear(estado['publica'])))
+                    if not upnp.misma_salida(getattr(p, "_upnp", None), ip):
+                        texto += " " + tr("Ojo: tu router sale a internet con otra dirección, así que entre tu router e internet hay otra red, la de tu compañía o un segundo router. Aunque el puerto esté abierto, tus amigos de fuera no llegarán hasta ti: pide a tu compañía una dirección pública propia, abre el puerto también en el otro router, o jugad en un servidor en línea.")
+                    app.decir(texto)
                 else:
                     app.decir(tr("No se pudo averiguar. Busca en internet cuál es mi IP y dásela a tu amigo, seguida de dos puntos y el puerto."))
             threading.Thread(target=hacer, daemon=True).start()

@@ -67,7 +67,7 @@ AJV = Ajustes("envejecer", {
     "edad_inicial": 32, "edad_azar": 4, "despacio_dias": 60, "normal_dias": 30, "madura": 50, "mayor": 65, "anciano": 80,
     "velocidad_mayor": 0.95, "velocidad_anciano": 0.9, "notario_precio": 300, "herencia_habilidad": 0.5, "duelo_dias": 4, "duelo_animo": 6,
     "relevo_estres": 50, "relevo_salud_max": 100, "relevo_animo": 55, "relevo_peso": 45, "relevo_peso_anio": 0.3, "relevo_forma": 50,
-    "relevo_forma_anio": 0.5, "relevo_cuerpo_azar": 6,
+    "relevo_forma_anio": 0.5, "relevo_cuerpo_azar": 6, "herencia_afinidad": 0.4, "herencia_afinidad_max": 30,
 }, {
     "lugares_notario": ["ayuntamiento"],
     "frases_cumple": [tr("Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.")],
@@ -80,7 +80,7 @@ AJV = Ajustes("envejecer", {
     "frases_duelo_pareja": [tr("{n} llora a {difunto} a su manera, en silencio.")],
     "frases_fin": [tr("{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo.")],
     "frases_fin_elegido": [tr("Aquí termina la vida de {difunto} en Puerto Bravo.")],
-}, cero=("edad_azar", "notario_precio", "herencia_habilidad", "duelo_dias", "duelo_animo", "relevo_estres", "relevo_peso_anio", "relevo_forma_anio",
+}, cero=("edad_azar", "notario_precio", "herencia_habilidad", "herencia_afinidad", "herencia_afinidad_max", "duelo_dias", "duelo_animo", "relevo_estres", "relevo_peso_anio", "relevo_forma_anio",
          "relevo_cuerpo_azar"))
 
 AJF = Ajustes("fans", {
@@ -684,6 +684,11 @@ class VidaSigue:
                 edad = self.fam_anios(h)
                 aspecto = h.get("aspecto") if isinstance(h.get("aspecto"), dict) else {}
                 self.fam()["hijos"].remove(h)
+                otro = h.get("pareja")                           # su otra madre o su otro padre, aunque ya no fuera pareja de quien murió (foro 1142)
+                r = j.relaciones.get(otro) if otro else None
+                if isinstance(r, dict) and otro != j.pareja:
+                    r["estado"] = "conocida"
+                    r["parentesco"] = "progenitor"
             if j.pareja:                                         # la pareja de quien murió es tu madre o tu padre: ya no es tu pareja
                 superviviente = self.persona_social(j.pareja)
                 r = j.relaciones.get(j.pareja)
@@ -717,6 +722,7 @@ class VidaSigue:
             for h in self.fam_hijos(pid):                        # sus hijos con quien murió ya son solo tuyos
                 h["pareja"] = ""
                 h["custodia"] = "tuya"
+        self._vs_relaciones_heredadas(difunto)
         f = self.fam()
         e = f.get("embarazo")
         if isinstance(e, dict):                                  # un embarazo de quien murió se va con quien murió; el de quien sigue, sigue
@@ -781,6 +787,26 @@ class VidaSigue:
         if superviviente:
             frase += " " + huecos(AJV.frase("frases_duelo_pareja"), superviviente, difunto=difunto)
         return frase, self.vs_quien_eres(difunto, parentesco, antes, donde)
+
+    # lo de una relación que era de quien murió y no pasa a quien sigue: el romance, las citas y la historia juntos
+    ROMANCE = ("compromiso", "compromiso_dia", "boda_dia", "pareja_dia", "ruptura_dia", "desconfia_hasta", "hoy", "citas", "contrato_boda", "sep")
+
+    def _vs_relaciones_heredadas(self, difunto):
+        """La gente que conocía quien murió no es gente tuya (foro 1142): sus exparejas no son las tuyas y su confianza con
+        ellas no pasa entera. Quedan como conocidas que te tratan por ser de su familia, con algo de la afinidad que tenían
+        (herencia_afinidad, hasta herencia_afinidad_max) y una marca para su ficha. Tu madre o tu padre, si sigue, no se toca."""
+        j = self.j
+        parte, tope = AJV("herencia_afinidad"), AJV.entero("herencia_afinidad_max")
+        for pid, r in list(j.relaciones.items()):
+            if not isinstance(r, dict) or r.get("parentesco") == "progenitor":
+                continue
+            if r.get("estado") in ("ex", "pareja"):
+                r["estado"] = "conocida"
+            for k in self.ROMANCE:
+                r.pop(k, None)
+            r["afinidad"] = int(min(tope, round(_num(r.get("afinidad"), 0) * parte)))
+            r["de_antes"] = difunto
+            r["ultimo"] = self.dia
 
     def _vs_aspecto_nuevo(self, aspecto, edad):
         """El aspecto de quien sigue: el de sus datos si los trae (pelo, barba, tatuajes, peso y forma); si no, uno coherente

@@ -19,6 +19,7 @@ datos (evolucion.json, secciones avisos_juego y retos_semana) y en el editor.
 """
 import random
 
+from . import contenido
 from . import registro
 from .i18n import tr
 from .ajustes import Ajustes
@@ -259,7 +260,7 @@ class Avisos(Subsistema):
 
     def _al_dia(self, dia):
         p, st = self.p, self.j.avisos
-        if p.en_servidor or not _cfg(p, "retos_semana", True):
+        if not contenido.permite(p, "avisos_juego") or not _cfg(p, "retos_semana", True):
             st.retos = []
             return
         for r in st.retos:

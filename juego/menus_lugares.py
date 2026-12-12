@@ -3,8 +3,9 @@ from .i18n import tr
 import math
 import random
 
-from . import epocas, ficha_vehiculo, mundo as M
+from . import contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje
 from .extras import agua_de
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from .menus import Menu, Opcion
 from . import limpieza
 from . import astillero
@@ -28,6 +29,9 @@ from . import vestuario
 from . import guardar_escaso
 from . import contratos
 from . import navegacion_interiores
+=======
+from .menus import Menu, Opcion, pedir_numero
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -102,7 +106,14 @@ def salida(p, l):
         p.son("lugar_salida", cat="interfaz")
         p.cambiar_mapa(mapa.id, x, y, d * 90.0,
                        tr('Tras {get} kilómetros de carretera llegas a {nombre}. Son las {hora_txt}. Vas hacia el {v} por {describir}.').format(get=(l.get('km', 20)), nombre=(mapa.nombre), hora_txt=(p.hora_txt()), v=(M.NOMBRE_DIR[d]), describir=(mapa.describir(x, y))))
-    m = _menu(p, l, [Opcion(tr('Tomar la carretera hasta {nombre}, {get} kilómetros').format(nombre=(mapa.nombre), get=(l.get('km', 20))), ir, ayuda=p.desc_localidad(mapa))])
+    ops = [Opcion(tr('Tomar la carretera hasta {nombre}, {get} kilómetros').format(nombre=(mapa.nombre), get=(l.get('km', 20))), ir, ayuda=p.desc_localidad(mapa))]
+    if carretera.conducible(p, j.veh):                            # conducirla de verdad, kilómetro a kilómetro (issue 156)
+        km = int(round(float(l.get("km", 20) or 20) * carretera.factor_largo(p)))
+        conducir = Opcion(tr('Conducir la carretera hasta {nombre}: {km} kilómetros al volante').format(nombre=mapa.nombre, km=km),
+                          lambda: (app.cerrar(m), carretera_viaje.empezar(p, l, dest, mapa)),
+                          ayuda=tr("Con sus carriles, sus cuestas, el tráfico y las paradas por el camino. El Tabulador pone el piloto automático y F1 lo explica todo."))
+        ops = [conducir] if p.cfg["carretera_conducir"] == "siempre" else ops + [conducir]
+    m = _menu(p, l, ops)
 
 
 def _salida_a_pie(p, l, dest, mapa, horas):
@@ -212,6 +223,9 @@ def cruzar_a_pie(p, l):
 
 def estacion(p, l):
     app = p.app
+    if p.sis.mundo_vida.huelga_transporte():                     # huelga de transporte (mundo_vida.py, 1.8.6)
+        app.son("error")
+        return app.decir(tr("{nombre}. Hoy hay huelga de transporte: no sale ningún tren.").format(nombre=l.nombre), True)
     if p.j.veh:
         if p.trabajo and p.trabajo.get("tipo") == "camion" and p.trabajo.get("veh") is p.j.veh:
             app.decir(tr('{nombre}. La carga no viaja en autobús: se lleva con el camión, por carretera. Pulsa G y el GPS te guía hasta la salida.').format(nombre=(l.nombre)), True)
@@ -365,7 +379,13 @@ def aeropuerto(p, l):
 
     def volar(dest, medio):
         def f():
-            precio = precio_de(dest, medio)
+            aviso, factor = cruces.vuelos(p)                     # el tiempo y los vuelos (cruces.py, 1.8.6)
+            if not factor:
+                app.son("error")
+                return app.decir(aviso, True)
+            precio = int(precio_de(dest, medio) * factor)
+            if aviso:
+                app.decir(aviso)
             if not p.pagar(precio):
                 return
             app.cerrar(m)
@@ -499,6 +519,8 @@ def embarcadero(p, l):
                 lista.append(Opcion(tr('Zarpar con tu barco: {get}').format(get=(b.get('nombre', b['modelo']))), con_propio(k),
                                     ayuda=tr("Sales al mar con tu barco, gratis y con el estado en que lo dejaste. Al atracar en otro muelle, queda amarrado allí.")))
         lista.append(Opcion(tr('Alquilar una lancha: {precio} euros').format(precio=(p.precio('alquiler_lancha', 60))), alquilar, ayuda=tr("La lancha de alquiler se devuelve sola al atracar en cualquier muelle.")))
+        lista += p.sis.alquileres.moto_agua(lambda modelo, nombre: (app.cerrar(m), _zarpar(p, l, modelo, nombre=nombre)))      # alquileres.py, 1.8.6
+        lista += p.sis.pesca_mas.opciones_embarcadero(l, lambda: app.cerrar(m))      # salir con turistas (pesca_mas.py, issue 144)
         lista.append(Opcion(tr("Robar una embarcación amarrada"), robar, ayuda=tr("Gratis, pero puede que te vean.")))
         lista.append(Opcion(tr("Pescar desde el muelle"), pescar, ayuda=tr("Desde tierra solo pican peces pequeños. Los grandes están mar adentro.")))
         from . import escuelas, limpieza
@@ -717,8 +739,12 @@ def banco(p, l):
                                                                           "no te lo admite y avisa a Hacienda. Ingresar poco a poco, día a día, es una manera de blanquear.")),
            Opcion(tr("Ingresar 100 euros"), mover(100, True), ayuda=AY_INGRESAR), Opcion(tr("Ingresar 500 euros"), mover(500, True), ayuda=AY_INGRESAR),
            Opcion(tr("Ingresar 1000 euros"), mover(1000, True), ayuda=AY_INGRESAR),
+           Opcion(tr("Ingresar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto ingresas? Escribe los euros y pulsa Intro"), lambda n: mover(n, True)()),
+                  ayuda=AY_INGRESAR + " " + tr("Escribes tú la cantidad.")),
            Opcion(tr("Retirar 100 euros"), mover(100, False), ayuda=AY_RETIRAR), Opcion(tr("Retirar 500 euros"), mover(500, False), ayuda=AY_RETIRAR),
            Opcion(tr("Retirar 1000 euros"), mover(1000, False), ayuda=AY_RETIRAR),
+           Opcion(tr("Retirar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto retiras? Escribe los euros y pulsa Intro"), lambda n: mover(n, False)()),
+                  ayuda=AY_RETIRAR + " " + tr("Escribes tú la cantidad.")),
            Opcion(tr("Retirar todo"), mover(None, False), ayuda=tr("Sacas todo el saldo de la cuenta y lo llevas encima, donde no está a salvo si te detienen o acabas en el hospital.")),
            Opcion(tr("Bolsa: comprar y vender acciones"), lambda: menus_extra.bolsa(p), ayuda=tr("Cinco empresas de la comarca. Los precios cambian cada medianoche.")),
            Opcion(tr("Atracar el banco"), lambda: atracar(), ayuda=tr("Necesitas un arma de fuego. Cinco vigilantes, un botín enorme y cuatro niveles de búsqueda. Una vez al día por banco."))]
@@ -726,7 +752,12 @@ def banco(p, l):
         from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
         ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
     if not p.en_servidor:
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         ops.insert(10, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
+=======
+        from . import menus_honrado as mh
+        ops.insert(12, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                              ayuda=tr("Pedir un crédito personal, ver tus cuotas y liquidarlas, y consultar lo que te van a cobrar de facturas e impuestos. "
                                    "Lo que te prestan depende de tu prestigio, de tus ingresos estables y de tus antecedentes.")))
     _menu(p, l, ops)
@@ -774,6 +805,9 @@ def pescaderia(p, l):
         if not j.pescado:
             app.decir(tr("No traes pescado. Sal al mar en barco y pulsa P para pescar."), True)
             return
+        aviso = p.sis.pesca_mas.revisar_veda()                   # lo que está en veda, si hay inspector (pesca_mas.py)
+        if aviso:
+            app.decir(aviso, True)
         total = sum(x["valor"] for x in j.pescado)
         n = len(j.pescado)
         j.pescado = []
@@ -783,6 +817,7 @@ def pescaderia(p, l):
                                     ayuda=tr("Vendes todo lo que has pescado de una vez y cobras al momento. Se pesca en barco, pulsando P, o desde un muelle.")),
                              Opcion(lambda: tr("Tus capturas: ") + (", ".join(x["nombre"] for x in j.pescado) or "ninguna"),
                                     ayuda=tr("Lo que has pescado y aún no has vendido. Desde tierra solo pican peces pequeños; los grandes están mar adentro."))]
+              + p.sis.pesca_mas.opciones_lonja(lambda: m.refrescar(False))      # la subasta y el vivero (pesca_mas.py, issue 144)
               + limpieza.opciones_lugar(p, l, lambda: m.refrescar(False)))      # el contenedor de la lonja y la limpieza del agua (issue 67)
 
 
@@ -941,7 +976,15 @@ def taberna(p, l):
            Opcion(lambda: tr('Contratar un guardaespaldas: {int} euros').format(int=(int(p.precio('guardaespaldas_taberna', 300) * p.hon_fama_factor()))), contratar, ayuda=tr("Te sigue a pie, sube contigo a los vehículos y dispara a tus enemigos. Máximo dos.")),
            Opcion(tr("Despedir a los guardaespaldas"), despedir, ayuda=tr("Se van todos los que llevas y dejan de cobrarte cada medianoche.")),
            Opcion(tr("Tablón de encargos: ver los contratos de hoy"), contrato, ayuda=tr("Tres encargos para elegir, cada uno de una manera: quitar de en medio a alguien con sus guardaespaldas, cazar a uno que huye en coche, "
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                   "entrar a buscarle a un local, seguir a su recadero hasta la guarida, dar un escarmiento sin matar, recuperar algo robado o proteger a alguien. Cada contrato cumplido hace los siguientes más difíciles y mejor pagados."))]
     ops.append(lot.opcion_en_local(p, l))
     ops[0:0] = espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: p.app.cerrar(m))
+=======
+                  "entrar a buscarle a un local, seguir a su recadero hasta la guarida, dar un escarmiento sin matar, recuperar algo robado, proteger a alguien o distraer a la policía en una redada. Cada contrato cumplido hace los siguientes más difíciles y mejor pagados."))]
+    from . import loteria as lot
+    ops.append(lot.opcion_en_local(p, l))
+    from . import espectaculos                                   # los conciertos de la taberna, si los tiene (1.8.3)
+    ops[0:0] = contratos.opciones_redada(p, l) + espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: p.app.cerrar(m))
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     m = _menu(p, l, ops)

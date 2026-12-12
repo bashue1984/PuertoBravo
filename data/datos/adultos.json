@@ -80,6 +80,10 @@
     {"id": "keta", "arquetipo": "disociativo", "nombre": "Keta", "unidad": "dosis", "precio": 40, "duracion": 80, "animo": 4, "velocidad": 0.85, "dano": 0.85, "punteria": -0.1, "deriva": 0.3, "tono": 0.03,
      "adiccion": 3, "sobredosis": 3, "bajon": {"animo": -8, "duracion": 80}, "desc": "Te deja muy torpe durante un rato corto: el sonido se vuelve hueco, te mueves lento y tambaleándote, y duelen menos los golpes."},
     {"id": "caballo", "arquetipo": "opioide", "nombre": "Caballo", "unidad": "dosis", "precio": 70, "duracion": 160, "animo": 18, "velocidad": 0.85, "dano": 0.7, "punteria": -0.06, "deriva": 0.1,
-     "adiccion": 14, "sobredosis": 2, "bajon": {"animo": -25, "salud": -10, "duracion": 160}, "desc": "Una calma pesada en la que casi no notas los golpes, pero te mueves lento. Es lo que más engancha, y a la segunda seguida acabas en el hospital."}
+     "adiccion": 14, "sobredosis": 2, "bajon": {"animo": -25, "salud": -10, "duracion": 160}, "desc": "Una calma pesada en la que casi no notas los golpes, pero te mueves lento. Es lo que más engancha, y a la segunda seguida acabas en el hospital."},
+    {"id": "niebla", "arquetipo": "anulador", "nombre": "Niebla", "unidad": "pastilla", "precio": 45, "duracion": 120, "animo": 4, "velocidad": 0.95, "punteria": -0.08, "deriva": 0.25, "tono": 0.02,
+     "adiccion": 5, "sobredosis": 3, "bajon": {"animo": -8, "duracion": 90}, "sonido": "tomar_pastillas",
+     "voluntad": {"fase": "pico", "segundos": 40, "acciones": ["vagar", "correr", "quieto", "reir", "tumbarse", "gritar", "atacar"]},
+     "desc": "Una pastilla gris, inventada en los bajos fondos de la costa. En lo más fuerte de su efecto te quita la voluntad unos segundos: tu cuerpo va solo y tú vas dentro, mirando. Luego, la cabeza como de algodón."}
   ]
 }

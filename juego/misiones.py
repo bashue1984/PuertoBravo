@@ -13,6 +13,7 @@ from . import destinos as D
 from .entidades import Objeto, Persona
 from .menus import Dialogo, Menu, Opcion
 from . import registro
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import misiones_captura
 from . import misiones_seguimiento
 from . import voces
@@ -20,6 +21,9 @@ from . import accesibilidad
 from . import menus_juego
 from . import guerras_persistentes
 from . import vozgen
+=======
+from . import contenido
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 def paso_seguro(pasos, k):
@@ -78,7 +82,7 @@ class Misiones:
                 if m["id"] not in hechas and (self.cfg["adultos"] or not m.get("adultos")) and all(r in hechas for r in m.get("requiere", []))
                 and all(any(r in hechas for r in grupo) for grupo in grupos_alguna(m.get("requiere_alguna")))
                 and m.get("lugar") in self.lugares and self.cumple_decision(m) and self.cumple_vida(m)
-                and not (self.en_servidor and m["id"] in M.solo_sin_conexion(self.datos, "misiones"))]
+                and not (self.en_servidor and m["id"] in M.solo_sin_conexion(self.datos, "misiones") and not contenido.permite_ids(self, m["id"]))]
 
     def cumple_decision(self, cosa):
         """¿Vale esta misión o este paso con lo que has decidido? Sin condición, siempre.
@@ -146,6 +150,8 @@ class Misiones:
     def objetivo_txt(self, sugerir=False):
         """Lo que toca hacer ahora. Con ``sugerir``, sin misión en curso, la siguiente se dice como consejo («Deberías
         pasarte por...»), que es como lo dice la gente del juego."""
+        if self.sis.suenos_noche.objetivo_txt():                 # soñando en el mundo (suenos_noche.py)
+            return self.sis.suenos_noche.objetivo_txt()
         if self.guerra:
             return self.guerra_txt()
         if not self.mision and self.rec_asalto_txt():            # te están asaltando un barrio: es lo urgente
@@ -176,6 +182,18 @@ class Misiones:
             if p["tipo"] == "vigilar" and vg:
                 t += (tr(' Estás en tu puesto. Te quedan {max} segundos. Si oyes pasos que se acercan, quédate quiet[o|a] o agáchate con la X.').format(max=(max(0, int(float(p.get('segundos', 45)) - vg['t']))))
                       if vg["dentro"] else tr(" Todavía no has llegado al puesto."))
+            ds = self.mision.get("distraer")
+            if p["tipo"] == "distraer" and ds:
+                l_ds = self._lugar_paso(p)
+                if ds["fase"] == "despistar":
+                    t += tr(' {capitalize} ya ha escapado. Despista a la policía.').format(capitalize=(ds['persona'].capitalize()))
+                elif ds["fase"] == "atraer" and l_ds:
+                    d_ds = int(math.hypot(l_ds.x - x, l_ds.y - y)) if l_ds.mapa == self.mundo.id else 9999
+                    t += (tr(' Estás a {d} metros de {lugar}: aléjate a más de {r} metros para llevarte a las patrullas de la puerta.').format(d=d_ds, lugar=l_ds.nombre, r=int(ds['radio']))
+                          if d_ds < ds["radio"] else
+                          tr(' Estás a {d} metros de {lugar}. Aguanta {s} segundos más para que {persona} escape.').format(d=d_ds, lugar=l_ds.nombre, s=max(1, int(round(ds['total'] - ds['t']))), persona=ds['persona']))
+                else:
+                    t += tr(" Todavía no has llegado al lugar de la redada.")
             ca = self.mision.get("carrera")
             if p["tipo"] == "carrera" and ca:
                 if ca["fase"] == "corre":
@@ -225,11 +243,17 @@ class Misiones:
         self.guerra_retirada(tr("Dejas la pelea para empezar la misión."))
         self.cancelar_gps()
         vozgen.al_jugar(self, m.get("id"))                       # con un personaje propio: las voces de esta misión, lo primero
+        if self.en_servidor and contenido.permite_ids(self, m.get("id")):      # una de las historias, en un servidor: su escena privada
+            self.sis.contenido.instancia_abrir("historia", str(m.get("id")))
         self.mision = {"def": m, "paso": -1, "veh": None, "enemigos": [], "objeto": None, "limite": None,
                        "copia": copy.deepcopy(self.j.a_dict()), "reloj": self.reloj, "dia": self.dia,
                        "generado": False, "recogido": False, "restos": None, "avisos": set(), "quedan": None, "repeticion": bool(repeticion)}
         self.app.son("notificacion")
-        self.decir(tr('Misión: {titulo}.').format(titulo=(m['titulo'])) + (tr(" La repites: no cuenta ni da recompensa.") if repeticion else ""), True)
+        if repeticion and m.get("id") in self.saltadas:           # te la saltaste sin cobrar: al hacerla de verdad, la recompensa (foro 1121)
+            aviso = tr(" Te la saltaste: si la acabas, cobras la recompensa que quedó pendiente; la historia no cambia.")
+        else:
+            aviso = tr(" La repites: no cuenta ni da recompensa.") if repeticion else ""
+        self.decir(tr('Misión: {titulo}.').format(titulo=(m['titulo'])) + aviso, True)
         self._llevar_al_tutorial(m)
         self.entrar_arena(m)                                     # un combate del gimnasio: al pabellón (extras2.py)
         if m.get("golpe"):                                       # un golpe preparado con la banda: cada uno a su puesto (golpes.py)
@@ -435,7 +459,7 @@ class Misiones:
         ms["abriendo"] = None
         if not ms["recogido"]:
             ms["objeto"] = None
-        if tipo in ("dialogo", "dar", "policia"):
+        if tipo in ("dialogo", "dar", "policia") or (tipo == "distraer" and ms.get("distraer")):
             return
         ms["pendiente"] = True
         self._materializar()
@@ -591,6 +615,8 @@ class Misiones:
                 self.gps_a_lugar(d, auto=True, callar=True)
         elif tipo == "vigilar" and l and ms.get("vigia") and not ms["vigia"]["dentro"]:
             self.gps_a_lugar(l, auto=True, callar=True)
+        elif tipo == "distraer" and l and ms.get("distraer") and ms["distraer"]["fase"] == "ir":
+            self.gps_a_lugar(l, auto=True, callar=True)
         elif tipo == "carrera" and l and (ms.get("carrera") or {}).get("fase") == "ir":
             self.gps_a_lugar(l, auto=True, callar=True)
         elif tipo == "ruta" or (tipo == "carrera" and (ms.get("carrera") or {}).get("fase") == "corre"):
@@ -615,7 +641,7 @@ class Misiones:
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
         l = self._lugar_paso(p)
-        if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar"):
+        if l is None and tipo in ("seguir", "escoltar", "perseguir", "eliminar", "distraer"):
             # un mod con un lugar que no existe: sin él este paso no se puede jugar y se quedaría colgado (1.8.3)
             registro.aviso("misiones", "Paso de misión con un lugar que no existe: se salta", mision=ms["def"].get("id"), paso=ms["paso"],
                            tipo=tipo, lugar=p.get("lugar"))
@@ -678,6 +704,21 @@ class Misiones:
                            "t_suceso": 5.0, "sucesos": 0, "visto": 0.0}
             self.gps_a_lugar(l, auto=True, callar=True)
             return
+        if tipo == "distraer" and l:
+            x, y = self.pos()
+            radio = max(25.0, float(p.get("radio") or 80))
+            nivel = max(1, min(5, int(p.get("nivel") or 3)))
+            total = max(5.0, float(p.get("segundos") or 45))
+            persona = self.txt(p.get("persona") or tr("tu contacto"))
+            aqui = l.mapa == self.mundo.id and math.hypot(l.x - x, l.y - y) <= max(45.0, radio * 0.75)
+            ms["distraer"] = {"t": 0.0, "fase": "atraer" if aqui else "ir", "t_aviso": 6.0 if aqui else 0.0,
+                              "mitad": False, "lejos_dicho": False, "nivel": nivel, "radio": radio, "total": total, "persona": persona}
+            if aqui:
+                self.poner_busqueda(nivel)
+                self.quitar_gps_auto()
+            else:
+                self.gps_a_lugar(l, auto=True, callar=True)
+            return
         if tipo == "carrera" and l:
             self._parar_rivales(ms)
             ms["carrera"] = {"fase": "ir", "t": 0.0, "rivales": [], "puesto": 0}
@@ -694,6 +735,7 @@ class Misiones:
             v = self.crear_vehiculo(p["modelo"], x, y, d, "aparcado", p.get("nombre"), "mision")
             v.cerrado = not p.get("abierto", False)
             v.con_alarma = bool(p.get("busqueda"))
+            v.prestado = bool(p.get("abierto")) and not p.get("busqueda")     # te lo dejan (el de prácticas, el de un encargo): no es robarlo (foro 1123)
             v.sirena = self.son("loc_vehiculo", bucle=True, xy=(x, y), ref=5, maxd=70)
             ms["veh"] = v
             self.fijar_gps(x, y, v.nombre, auto=True, radio=4)
@@ -889,6 +931,8 @@ class Misiones:
             self._paso_sigilo(ms, p, l, x, y, dt)
         elif tipo == "vigilar":
             self._paso_vigilar(ms, p, l, x, y, dt)
+        elif tipo == "distraer":
+            self._paso_distraer(ms, p, l, x, y, dt)
         elif tipo == "carrera":
             self._paso_carrera(ms, p, l, x, y, dt)
         elif tipo == "practica":
@@ -1410,6 +1454,64 @@ class Misiones:
                 self.decir(self.txt(p["resultado"]))
             self._paso_hecho()
 
+    def _paso_distraer(self, ms, p, l, x, y, dt):
+        """Distraer a la policía lejos de un lugar hasta que alguien escape, y después despistarla."""
+        ds = ms.get("distraer")
+        if ds is None or l is None:
+            return
+        j = self.j
+        d = math.hypot(l.x - x, l.y - y) if l.mapa == self.mundo.id else 9999.0
+        if ds["fase"] == "ir":
+            if l.mapa == self.mundo.id and d <= max(40.0, ds["radio"] * 0.6):
+                ds["fase"] = "atraer"
+                ds["t_aviso"] = 6.0
+                if self.gps:
+                    self.quitar_gps_auto()
+                self.app.son("llegada")
+                self.poner_busqueda(ds["nivel"])
+                self.decir(tr("¡Las patrullas rodean a {persona} en {lugar}! Aléjate a más de {r} metros para llevártelas detrás y aguanta {s} segundos hasta que escape.").format(
+                    persona=ds["persona"], lugar=l.nombre, r=int(ds["radio"]), s=int(round(ds["total"]))))
+            return
+        if ds["fase"] == "atraer":
+            ds["t_aviso"] = max(0.0, ds["t_aviso"] - dt)
+            if not (self.cfg["sin_policia"] or self.truco_sin_busqueda()):
+                self.t_evasion = 0.0
+                if j.estrellas == 0 and j.puntos_busqueda < 1:
+                    self.poner_busqueda(ds["nivel"])
+                    if ds["t_aviso"] <= 0:
+                        ds["t_aviso"] = 5.0
+                        self.decir(tr("¡Todavía no! Si te pierden ahora, las patrullas vuelven a {lugar}. Sigue distrayéndolas hasta que {persona} escape.").format(
+                            lugar=l.nombre, persona=ds["persona"]))
+            if not ds["lejos_dicho"]:
+                if d < ds["radio"]:
+                    if ds["t_aviso"] <= 0:
+                        ds["t_aviso"] = 8.0
+                        self.decir(tr("Sigues muy cerca de {lugar}: aléjate a más de {r} metros para apartar a la policía de la puerta.").format(
+                            lugar=l.nombre, r=int(ds["radio"])))
+                    return
+                ds["lejos_dicho"] = True
+                self.app.son("notificacion")
+                self.decir(tr("Te llevas a las patrullas lejos de {lugar}. Aguanta {s} segundos sin volver allí para que {persona} escape.").format(
+                    lugar=l.nombre, s=max(1, int(round(ds["total"] - ds["t"]))), persona=ds["persona"]))
+            if d < ds["radio"] * 0.7:
+                if ds["t_aviso"] <= 0:
+                    ds["t_aviso"] = 5.0
+                    self.decir(tr("¡No vuelvas a {lugar}! Estás llevando a la policía de vuelta a la puerta. Aléjate.").format(lugar=l.nombre))
+                return
+            ds["t"] += dt
+            if not ds["mitad"] and ds["t"] >= ds["total"] * 0.5:
+                ds["mitad"] = True
+                self.decir(tr("{capitalize} ya está saliendo. Aguanta {s} segundos más lejos de {lugar}.").format(
+                    capitalize=ds["persona"].capitalize(), s=max(1, int(round(ds["total"] - ds["t"]))), lugar=l.nombre))
+            if ds["t"] >= ds["total"]:
+                ds["fase"] = "despistar"
+                self.app.son("notificacion")
+                self.decir(self.txt(p["resultado"]) if p.get("resultado") else
+                           tr("¡{capitalize} ya ha escapado! Ahora despista a la policía.").format(capitalize=ds["persona"].capitalize()))
+            return
+        if j.estrellas == 0 and j.puntos_busqueda < 1:
+            self._paso_hecho()
+
 
     def _parar_rivales(self, ms):
         for r in (ms.get("carrera") or {}).get("rivales", []):
@@ -1665,6 +1767,22 @@ class Misiones:
         self.salir_arena(m)
         if self.gps and not self.trabajo:      # si sigues trabajando (el tutorial de los trabajos), el destino es el del trabajo
             self.quitar_gps_auto(fin=True)
+        if ms.get("repeticion") and m["id"] in self.saltadas:   # la que te saltaste, hecha al fin: se cobra lo que quedó pendiente (foro 1121)
+            self.saltadas.remove(m["id"])
+            self.fallos.pop(m["id"], None)
+            r = m.get("recompensa") or {}
+            self.app.son("mision_ok")
+            txt = tr('Misión completada: {titulo}. Ya no cuenta como saltada.').format(titulo=m['titulo'])
+            if r.get("dinero"):
+                paga = int(r["dinero"] * (0.5 if self.cfg["mod_dinero"] else 1.0))
+                self.j.dinero += paga
+                self.j.stats["dinero_ganado"] += paga
+                txt += tr(' Recompensa: {paga} euros.').format(paga=paga)
+            self.decir(txt)
+            if r.get("arma"):
+                self.dar_arma(r["arma"], r.get("balas", 0))
+            self.cambiar_animo(8)
+            return
         if ms.get("repeticion"):                               # repetir una misión ya hecha es por gusto: no cambia nada
             self.app.son("mision_ok")
             self.decir(tr('Has repetido {titulo}.').format(titulo=(m['titulo'])))
@@ -1702,8 +1820,14 @@ class Misiones:
         txt = f"{tr('Encargo cumplido') if m.get('repetible') else tr('Misión completada')}: {m['titulo']}."
         if r.get("dinero"):
             paga = int(r["dinero"] * (0.5 if self.cfg["mod_dinero"] else 1.0))
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             if ms.get("captura_prima"):
                 paga += round(paga * ms["captura_prima"])
+=======
+            if m["id"] in M.solo_sin_conexion(self.datos, "misiones"):      # una historia que en un servidor se juega en privado
+                self.sis.contenido.instancia_cerrar(0)
+                contenido.ingreso(self, "historias", paga, mision=str(m["id"])[:40])
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
             self.j.dinero += paga
             self.j.stats["dinero_ganado"] += paga
             txt += tr(' Recompensa: {paga} euros.').format(paga=(paga))
@@ -1769,6 +1893,8 @@ class Misiones:
             garajes.pop(pid, None)
 
     def fallar_mision(self, motivo):
+        if self.sis.suenos_noche.interceptar("mision_fallida", motivo):
+            return
         ms = self.mision
         if not ms:
             return
@@ -1789,7 +1915,7 @@ class Misiones:
                         [Opcion(tr("No, volver al menú anterior"), lambda: self.app.cerrar(conf),
                                 ayuda=tr("Vuelves al menú de la misión fallida sin saltarte nada.")),
                          Opcion(tr("Sí, saltarme la misión"), lambda: (self.app.cerrar(conf), saltar_ya()),
-                                ayuda=tr("La misión cuenta como hecha y la historia sigue, sin recompensa. Luego puedes repetirla desde el diario del móvil."))])
+                                ayuda=tr("La misión cuenta como hecha y la historia sigue, sin recompensa. Luego puedes hacerla desde el diario del móvil, y entonces sí la cobras."))])
             conf.margen_espacio = menu.margen_espacio
             self.app.abrir(conf)
 
@@ -1800,7 +1926,7 @@ class Misiones:
             self.saltadas.append(m["id"])
             self.fallos.pop(m["id"], None)
             self.app.son("notificacion")
-            self.decir(tr('Te saltas {titulo}. Cuenta como hecha, sin recompensa. Puedes repetirla cuando quieras desde el diario del móvil.').format(titulo=(m['titulo'])))
+            self.decir(tr('Te saltas {titulo}. Cuenta como hecha, sin recompensa. Puedes hacerla cuando quieras desde el diario del móvil, y entonces sí la cobras.').format(titulo=(m['titulo'])))
             for x in [x for x in self.misiones_disponibles() if x["id"] not in antes][:3]:
                 self.decir(tr('Nueva misión disponible: {titulo}, en {nombre_lugar}.').format(titulo=(x['titulo']), nombre_lugar=(self.nombre_lugar(self.lugares[x['lugar']]))))
             menus_juego.autoguardar(self)

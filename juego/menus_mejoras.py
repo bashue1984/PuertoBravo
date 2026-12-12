@@ -9,7 +9,7 @@
 from .i18n import tr
 
 from . import ceder as C
-from . import divorcio as D
+from . import contrato_boda, divorcio as D, menus_contrato
 from .menus import Menu, Opcion, SALIDAS
 
 
@@ -66,9 +66,11 @@ def opcion_ceder(p, l, al_ceder=None):
                            "los coches de tu taller) no lo impide: se cancela al momento al cederlo. Antes de confirmar se dice todo, también qué se cancela."))
 
 
-def _insertar(menu, extra):
-    """Añade opciones a un menú de lugar antes de la de salir, y que se queden aunque el menú se vuelva a leer."""
-    if not extra:
+def _insertar(menu, extra, cambiantes=None):
+    """Añade opciones a un menú de lugar antes de la de salir, y que se queden aunque el menú se vuelva a leer.
+    cambiantes, si se da, es una función que da otras opciones que se vuelven a calcular cada vez que se lee el menú (las
+    del juzgado: tras firmar el divorcio la de firmar ya no está, foro 1111)."""
+    if not extra and cambiantes is None:
         return
     fuente = menu._fuente
 
@@ -76,8 +78,9 @@ def _insertar(menu, extra):
         lista = list(fuente() if callable(fuente) else fuente)
         if any(o in lista for o in extra):
             return lista
+        mas = list(extra) + (list(cambiantes()) if cambiantes else [])
         pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
-        return lista[:pos] + extra + lista[pos:]
+        return lista[:pos] + mas + lista[pos:]
     menu._fuente = ops
     menu.refrescar(False)
 
@@ -93,9 +96,7 @@ def opciones_lugar(p, l, menu):
     saludo = p.ced_saludo(l)
     if saludo:
         p.decir(saludo)
-    if p.sep_es_juzgado(l):
-        extra += opciones_juzgado(p, l)
-    _insertar(menu, extra)
+    _insertar(menu, extra, (lambda: opciones_juzgado(p, l)) if p.sep_es_juzgado(l) else None)
 
 
 def tiene_menu(p, l):
@@ -135,7 +136,7 @@ def opciones_casados(p, pers, refrescar):
                   for reg in D.REGIMENES])
         app.abrir(m)
     r = p.relacion(pid)
-    return [Opcion(lambda: tr("Régimen económico: {regimen}").format(regimen=D.regimen(p.relacion(pid).get("regimen") or D.regimen_serie())["nombre"]), menu_regimen,
+    return menus_contrato.opcion_casados(p, pers) + [Opcion(lambda: tr("Régimen económico: {regimen}").format(regimen=D.regimen(p.relacion(pid).get("regimen") or D.regimen_serie())["nombre"]), menu_regimen,
                    ayuda=tr("Cómo se repartiría lo vuestro si un día os divorciáis. Se elige ante notario, con lo que cuesta. "
                             "Si rompéis, no se borra la boda: os separáis y seguís casados hasta que se firme el divorcio, y mientras tanto podéis reconciliaros."))] if r.get("compromiso") == "casados" else []
 
@@ -220,6 +221,10 @@ def opciones_juzgado(p, l):
         return []
     pers = p.persona_social(pid) or {"id": pid, "nombre": tr("tu pareja")}
     s = r["sep"]
+    if s.get("fase") == "firma" and contrato_boda.necesita_juicio(p, r):          # contencioso sin contrato, o impugnado: antes, el juicio (foro 1112)
+        return [Opcion(tr("Ir al juicio de tu divorcio con {n}").format(n=pers["nombre"]), lambda: menus_contrato.juicio(p, pid, pers), callado=True,
+                       ayuda=tr("Una escena por partes: la acusación, tu declaración, las pruebas, la oferta de última hora de la otra parte y la sentencia. "
+                                "Lo que elijas, con algo de suerte, sube o baja lo que se lleva tu pareja. Escape sale antes de la sentencia, y puedes volver mientras dure el plazo."))]
     if s.get("fase") == "firma":
         return [Opcion(tr("Firmar el divorcio con {n}").format(n=pers["nombre"]), lambda: firma(p, pid, pers), callado=True,
                        ayuda=tr("Una escena por partes: el convenio, el reparto y la firma. Escape sale antes de firmar, y puedes volver mientras dure el plazo."))]
@@ -235,6 +240,9 @@ def firma(p, pid, pers):
     app = p.app
     nombre_z, _ = p.sep_juzgado()
     r = p.relacion(pid)
+    if (r.get("sep") or {}).get("fase") != "firma":                     # ya firmado: no hay otro reparto que anunciar (foro 1111)
+        app.decir(tr("Ya no tienes ningún divorcio pendiente de firmar."), True)
+        return
     ab = D.abogado((r.get("sep") or {}).get("abogado"))
     parte, comp, pension, semanas = p.sep_reparto(r)
     hecho = {"texto": ""}

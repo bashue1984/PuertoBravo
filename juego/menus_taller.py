@@ -19,7 +19,7 @@ import pygame
 
 from . import talleres as T
 from . import taller_red as TR
-from . import mecanico_mas as MM
+from . import mecanico_mas as MM, taller_pistas as TP
 from .talleres import AJ, euros, paso_txt
 from .menus import Menu, Opcion
 from . import locales
@@ -225,7 +225,7 @@ class Turno:
             hecho = c["desmontados"] if f == "desmontar" else c["montados"]
             t = (tr("Desmontando: paso {n} de {total}.") if f == "desmontar" else tr("Montando: paso {n} de {total}.")).format(n=hecho + 1, total=len(lista))
             mano = T.herramienta(self.mano)
-            t += " " + (tr("En la mano llevas {h}.").format(h=mano["nombre"].lower()) if mano else tr("No llevas ninguna herramienta en la mano."))
+            t += " " + (tr("En la mano llevas {h}.").format(h=mano["nombre"].lower()) if mano else tr("No llevas ninguna herramienta en la mano.")) + TP.en_paso(self)
             if f == "montar":
                 pz = T.pieza(self.pieza_mano)
                 if c["averia"]["pieza"]:
@@ -332,7 +332,7 @@ class Turno:
             self.p.tlr_enviar("diagnostico", trabajo=c["red"]["trabajo"], averia=a["id"])
             self.p.app.son("menu_ok")
             return (AJ.frase("frases_diagnostico_bien", self.rng, cliente=_may(self.cliente_nombre())) + " " +
-                    tr("El precio lo ha puesto el servidor: {euros}. Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.").format(euros=euros(c["precio"])))
+                    tr("El precio lo ha puesto el servidor: {euros}. Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.").format(euros=euros(c["precio"])) + TP.al_empezar(self))
         if a["requiere"] and not self.tiene(a["requiere"]):
             m = T.maquina(a["requiere"])
             texto = tr("Es {averia}, pero aquí no se puede hacer: hace falta {maquina}. Le mandas a otro taller.").format(
@@ -344,7 +344,7 @@ class Turno:
             c["precio"] = int(self.precio_fijo)
             self.p.app.son("menu_ok")
             return (AJ.frase("frases_diagnostico_bien", self.rng, cliente=_may(self.cliente_nombre())) + " " +
-                    tr("Manos a la obra: tu caja de herramientas, tecla H, y luego Intro para cada paso."))
+                    tr("Manos a la obra: tu caja de herramientas, tecla H, y luego Intro para cada paso.") + TP.al_empezar(self))
         c["fase"] = "presupuesto"
         self.p.app.son("menu_ok")
         return AJ.frase("frases_diagnostico_bien", self.rng, cliente=_may(self.cliente_nombre())) + " " + tr("Ahora, el presupuesto: Intro.")
@@ -462,7 +462,7 @@ class Turno:
             t = AJ.frase("frases_acepta", rng)
         if acepta:
             c["fase"] = "desmontar"
-            t += " " + tr("Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.")
+            t += " " + tr("Manos a la obra: busca la herramienta en la estantería, tecla H, y luego Intro para cada paso.") + TP.al_empezar(self)
             if a["requiere"] == "elevador":
                 t += " " + tr("Este trabajo se hace con el coche en el elevador: tecla E.")
         return t
@@ -579,10 +579,10 @@ class Turno:
             self.p.app.son("error")
             self.gastar(AJ("min_herramienta"))
             if self.mano is None:
-                return AJ.frase("frases_sin_herramienta", self.rng)
+                return AJ.frase("frases_sin_herramienta", self.rng) + TP.al_fallar(self)
             c["nota"] -= AJ("nota_mala_herramienta")
             self.errores += 1
-            return AJ.frase("frases_herramienta_mal", self.rng, herramienta=T.herramienta(self.mano)["nombre"].lower())
+            return AJ.frase("frases_herramienta_mal", self.rng, herramienta=T.herramienta(self.mano)["nombre"].lower()) + TP.al_fallar(self)
         k = c["desmontados"] if c["fase"] == "desmontar" else c["montados"]
         if c["fase"] == "montar" and k == 0 and a["pieza"] and self.pieza_mano != a["pieza"]:
             self.p.app.son("error")

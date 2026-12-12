@@ -1,6 +1,6 @@
 """Menús de la vida del capo (capo.py): el cajero, blanquear en el casino y el gestor discreto."""
 from .i18n import tr
-from .menus import Menu, Opcion
+from .menus import Menu, Opcion, pedir_numero
 from .capo import AJ
 
 
@@ -63,6 +63,12 @@ def menu_cajero(p):
             lista += [Opcion(tr('Ingresar {n} euros').format(n=(n)), (lambda n=n: (_ingresar(p, n), m.refrescar(False))),
                              ayuda=tr('Pasan de lo que llevas encima al banco. El cajero admite hasta {tope} euros al día; para más, el banco. Si llevas menos, ingresas lo que lleves.').format(tope=(AJ.entero('cajero_ingreso_max'))))
                       for n in (20, 50, 100, 200, 500) if n <= AJ.entero("cajero_ingreso_max")]
+        lista.append(Opcion(tr("Sacar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto sacas? Escribe los euros y pulsa Intro"), lambda n: (_sacar(p, n), m.refrescar(False))),
+                            ayuda=tr("Escribes tú la cantidad. Si en el banco tienes menos, sacas lo que haya.")))
+        if AJ.entero("cajero_ingreso_max") > 0:
+            lista.append(Opcion(tr("Ingresar otra cantidad"), lambda: pedir_numero(app, tr("¿Cuánto ingresas? Escribe los euros y pulsa Intro"),
+                                                                                    lambda n: (_ingresar(p, n), m.refrescar(False))),
+                                ayuda=tr('Escribes tú la cantidad. El cajero admite hasta {tope} euros al día; para más, el banco.').format(tope=AJ.entero('cajero_ingreso_max'))))
         return lista + [Opcion(tr("Volver"), lambda: app.cerrar(m))]
     m = Menu(app, lambda: tr('Cajero automático. En el banco tienes {banco} euros y llevas {dinero}').format(banco=(p.j.banco), dinero=(p.j.dinero)), ops,
              intro=(tr('Se saca dinero y se ingresa poco: hasta {tope} euros al día. Para ingresar más, ve a un banco').format(tope=(AJ.entero('cajero_ingreso_max')))

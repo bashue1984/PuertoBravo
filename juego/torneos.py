@@ -11,6 +11,7 @@ Opción: torneos (Opciones, Juegos de mesa, karaoke y torneos): no, pocos, norma
 hay torneos. Lo guardado va en j.mesa["torneos"]. Todo el contenido (los torneos, los números y las frases) está en
 data/datos/ocio_mesa.json: ajustes_torneos y torneos.
 """
+from . import contenido
 from .i18n import tr
 import random
 import zlib
@@ -40,7 +41,7 @@ NOMBRE_RONDA = {1: tr("la final"), 2: tr("la semifinal"), 3: tr("los cuartos de 
 
 
 def activo(p):
-    return p.cfg["torneos"] != "no" and not p.en_servidor
+    return p.cfg["torneos"] != "no" and contenido.permite(p, "torneos")
 
 
 def lista(p):

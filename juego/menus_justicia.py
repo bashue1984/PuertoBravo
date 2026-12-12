@@ -335,6 +335,7 @@ def menu_prision(p):
         if not preso:
             return []
         lista = [
+            *p.sis.bajos_fondos.opciones_carcel(Opcion),        # motines, negocios del patio y recurrir (bajos_fondos.py, issue 143)
             Opcion(lambda: tr("Salir al patio") + _abre_txt(p, "patio"), lambda: patio(p),
                    ayuda=tr("Los demás presos, cada uno con su carácter y su banda: charlar, hacer favores, entrar en una banda y, con quien se fíe de ti, hablar de salir de aquí. A veces hay peleas.")),
             Opcion(lambda: tr("Ir al comedor") + _abre_txt(p, "comedor"), lambda: comedor(p),

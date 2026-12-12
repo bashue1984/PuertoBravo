@@ -3,7 +3,7 @@ from .i18n import tr
 import unicodedata
 
 import pygame
-from . import registro
+from . import registro, cuadro_windows
 
 
 def _dice_menu(app, texto):
@@ -22,12 +22,13 @@ def _llana(letra):
 
 
 class Opcion:
-    def __init__(self, texto, accion=None, ajuste=None, ayuda=None, callado=False):
+    def __init__(self, texto, accion=None, ajuste=None, ayuda=None, callado=False, varios=None):
         self.callado = callado    # al elegirla no suena el toque de menú: para opciones que hacen sonar algo
         self._texto = texto
         self.accion = accion
         self.ajuste = ajuste      # función(delta) para opciones que se cambian con izquierda/derecha
         self.ayuda = ayuda
+        self.varios = varios      # función(n): Mayúsculas Intro pregunta cuántos y hace eso n veces de una vez (foro 1057)
 
     @property
     def texto(self):
@@ -166,6 +167,8 @@ class Menu:
             self.app.son("menu_mover")
             self.i = max(0, len(self.opciones) - 1)
             self.leer()
+        elif k in (pygame.K_RETURN, pygame.K_KP_ENTER) and (getattr(ev, "mod", 0) & pygame.KMOD_SHIFT) and self.opciones                 and getattr(self.opciones[self.i], "varios", None) is not None:
+            pedir_numero(self.app, tr("¿Cuántos? Escribe el número y pulsa Intro"), self.opciones[self.i].varios, tope=100000)      # foro 1057
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             if not self.opciones:
                 return
@@ -234,14 +237,18 @@ class Dialogo:
 
     Seguida (1.8.4, foro; opción «Reproducir los diálogos seguidos hasta el final»): con las voces grabadas, cada frase
     empieza sola al acabar la anterior, sin el sonido de aviso de cada frase, como una película. Una frase sin grabar
-    también sigue sola si la dice la voz de Windows, porque se sabe cuándo acaba; si la lee el lector de pantalla, espera
-    a Intro, porque eso no se puede saber. Espacio para o sigue; las demás teclas hacen lo de siempre.
+    también sigue sola si la dice la voz de Windows, porque se sabe cuándo acaba. Si la lee el lector de pantalla, no se
+    puede saber cuándo acaba: se le da un rato según lo larga que es (LECTOR_BASE más LECTOR_LETRAS letras por segundo) y
+    sigue; antes esperaba a Intro y la escena no arrancaba sola aunque lo dijera (1.8.6, issue 136). Espacio para o
+    sigue; las demás teclas hacen lo de siempre.
 
     Mientras está abierta, la frase que suena es la que sale en la ventana (app.subtitulo), aunque lleguen otros mensajes
     al historial."""
     pausa_mundo = True
     PAUSA = 0.35                        # segundos de silencio entre una frase y la siguiente, seguida
     SAPI_ESPERA = 1.5                   # si la voz de Windows no ha empezado a hablar en este rato, la frase se da por dicha
+    LECTOR_BASE = 1.2                   # la frase que lee el lector, seguida: este rato más el de leerla
+    LECTOR_LETRAS = 13.0                # letras por segundo de un lector a velocidad normal, con holgura
 
     def __init__(self, app, lineas, al_terminar=None, voces=None, escena=False):
         self.app = app
@@ -257,6 +264,7 @@ class Dialogo:
         self._t = 0.0                   # tiempo desde que empezó a sonar
         self._hueco = 0.0               # silencio tras acabar, antes de la siguiente
         self._sapi_hablo = False
+        self._estimada = 0.0            # cuánto tarda el lector en leer la frase de ahora (calculado)
 
     def seguida(self):
         """¿Va sola, frase tras frase? Con la opción, y con voces grabadas o con la voz de Windows en una escena."""
@@ -317,6 +325,7 @@ class Dialogo:
                     self.app.voz.mostrar(frase)      # la voz es la grabación; el texto va al braille y al historial
                 return
         self._como = "sapi" if getattr(self.app.voz, "sapi", False) else "lector"
+        self._estimada = self.LECTOR_BASE + len(frase) / self.LECTOR_LETRAS
         self.app.decir(frase, True)
 
     def _sapi_hablando(self):
@@ -327,7 +336,7 @@ class Dialogo:
             return None
 
     def _acabada(self):
-        """¿Ha acabado de sonar la frase de ahora? None si no se puede saber (la lee el lector de pantalla)."""
+        """¿Ha acabado de sonar la frase de ahora? None si no se puede saber."""
         if self._como == "grabada":
             if self.canal is not None and self.canal.activo:
                 return False
@@ -342,7 +351,7 @@ class Dialogo:
                 self._sapi_hablo = True
                 return False
             return self._sapi_hablo or self._t >= self.SAPI_ESPERA
-        return None
+        return self._t >= self._estimada              # el lector: no se puede saber, se le da el rato de leerla
 
     def _pausar(self, decir=True):
         self.pausado = not self.pausado
@@ -420,11 +429,26 @@ class Dialogo:
             return
         self._t += dt
         acabada = self._acabada()
-        if not acabada:                          # sigue sonando, o la lee el lector y espera a Intro
+        if not acabada:                          # sigue sonando, o el lector aún está leyéndola
             return
         self._hueco += dt
         if self._hueco >= self.PAUSA:
             self._siguiente()
+
+
+def pedir_numero(app, titulo, hecho, tope=10 ** 7):
+    """Pide un número entero por teclado (o en el cuadro de Windows, con F2) y llama a hecho(n). Foro 1057 y 1058."""
+    def f(t):
+        try:
+            n = int("".join(c for c in str(t) if c.isdigit()) or "0")
+        except ValueError:
+            n = 0
+        if n <= 0 or n > tope:
+            app.son("error")
+            app.decir(tr("Esa cantidad no vale."), True)
+            return
+        hecho(n)
+    app.abrir(EntradaTexto(app, titulo, f, maximo=9))
 
 
 class EntradaTexto:
@@ -496,7 +520,31 @@ class EntradaTexto:
                     + (tr('{n} pasa por {hay} propuestas ya escritas. ').format(n=(n('x')), hay=(hay)) if hay else "") + tr('El {n} dice todos los botones.').format(n=(n('back'))))
         else:
             como = tr("Escribe y pulsa Intro. Escape cancela.") + (tr(' Tabulador pasa por {hay} propuestas ya escritas.').format(hay=(hay)) if hay else "")
+            if self._modo_windows() != "no":
+                como += " " + tr("F2 abre el cuadro de texto de Windows.")
         _dice_menu(self.app, f"{self.titulo}. {como} {self._leer()}")
+        if self._modo_windows() == "siempre" and md is None:
+            self._cuadro_windows()
+
+    def _modo_windows(self):
+        """La opción «Escribir en el cuadro de Windows» (foro 1052): f2, siempre o no. Fuera de Windows, no."""
+        if not cuadro_windows.disponible():
+            return "no"
+        try:
+            return str(self.app.cfg["cuadro_windows"])
+        except (KeyError, TypeError, AttributeError):
+            return "f2"
+
+    def _cuadro_windows(self):
+        """Abre el cuadro de edición de Windows con lo escrito. Aceptar lo da por escrito; Cancelar vuelve aquí."""
+        texto = cuadro_windows.pedir(self.titulo, self.texto, self.maximo, self.secreto, cuadro_windows.ventana_del_juego())
+        if texto is None:
+            _dice_menu(self.app, tr("Sigues en el cuadro del juego. ") + self._leer())
+            return
+        self.texto = "".join(c for c in texto if c.isprintable())[:self.maximo]
+        self.aceptado = True
+        self.app.son("menu_ok")
+        self.app.cerrar(self)
 
     def tecla(self, ev):
         with registro.privado():               # lo que se escribe y lo que se lee al escribir no se registra
@@ -565,6 +613,9 @@ class EntradaTexto:
             return
         if k == pygame.K_TAB:
             self._proponer(-1 if mod & pygame.KMOD_SHIFT else 1)
+            return
+        if k == pygame.K_F2 and self._modo_windows() != "no":         # el cuadro de texto de Windows (foro 1052)
+            self._cuadro_windows()
             return
         if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.aceptado = True

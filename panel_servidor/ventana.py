@@ -115,6 +115,12 @@ def texto_estado(estado, foto, cfg, local, ultimo_error=""):
                    tr("Mundo: versión %s del juego, huella %s, %d localidades.") % (foto.get("mundo_version"), foto.get("mundo_huella"), foto.get("localidades", 0)),
                    tr("Quién puede crear un personaje: %s.") % {"abierta": tr("cualquiera que tenga la dirección"), "clave": tr("quien sepa la contraseña de entrada"),
                                                              "invitacion": tr("quien tenga un código de invitación")}.get(foto.get("entrada"), foto.get("entrada"))]
+        cn = foto.get("contenido") or {}
+        if cn:                                                   # lo que se juega en línea y cómo va su dinero (issues 154 y 155)
+            lineas.append(tr("Contenido en línea: perfil %s, nivel %s. Liquidaciones %d, euros recortados %d, anomalías %d, cuentas marcadas %d, "
+                             "escenas privadas en marcha %d. Cada vuelta del servidor tarda %s milisegundos de media.") % (
+                cn.get("perfil"), cn.get("nivel"), cn.get("liquidaciones", 0), cn.get("recortado", 0), cn.get("anomalias", 0), cn.get("marcas", 0),
+                cn.get("instancias_activas", 0), cn.get("tic_ms_media", 0)))
     else:
         lineas += [{PARADO: tr("Servidor parado."), ARRANCANDO: tr("El servidor está arrancando. La primera vez tarda unos segundos, porque crea su certificado."),
                     PARANDO: tr("El servidor está parando y guardándolo todo.")}.get(estado, tr("Servidor parado.")),

@@ -11,6 +11,7 @@ En un servidor en línea es siempre al momento: la búsqueda la lleva el servido
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección testigos_corren).
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -48,7 +49,7 @@ NIVELES = ("corren", "momento", "no")
 def modo(p):
     """corren, momento o no. En un servidor, siempre al momento."""
     m = p.cfg["testigos"]
-    if getattr(p, "en_servidor", False) or m not in NIVELES:
+    if not contenido.permite(p, "testigos") or m not in NIVELES:
         return "momento"
     return m
 

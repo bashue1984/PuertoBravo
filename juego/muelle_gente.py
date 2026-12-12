@@ -15,6 +15,7 @@ Subsistema p.sis.muelle; lo que has hecho hoy va en j.muelle (estado_muelle.py).
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -37,7 +38,7 @@ AJ = Ajustes("muelle_gente", {
 
 
 def activo(p):
-    return not p.en_servidor and bool(p.cfg["red_social_movil"]) and bool(p.cfg["muelle_gente"])
+    return contenido.permite(p, "muelle_gente") and bool(p.cfg["red_social_movil"]) and bool(p.cfg["muelle_gente"])
 
 
 @registrar

@@ -97,6 +97,7 @@ La batería entera tarda unas dos horas. No la pases entera para un cambio peque
 | Archivo | Lo genera |
 |---|---|
 | `data/sonidos/por_defecto/*.flac` | `juego/sintesis.py` (al arrancar, o `herramientas/generar_datos.py`); se sube `VERSION_CACHE` al cambiarlos |
+| cada sonido nuevo, en los packs que no vienen con el juego | **Siempre en los tres**: Genny (`herramientas/pack_genny.py` + genny), Modelado físico (`adjuntos/pack_sintetico_realista/generador/generar.py --faltan`) y Alquimia (`adjuntos/pack_generador_extendido/generar.py <nombres>` con el Python del Generador de Sonidos Extendidos, y luego `comprobar.py` y `ficha_pack.py`). Los cuatro de `data/sonidos`, con `herramientas/crear_packs.py anadir` |
 | `data/docs/cambiar_sonidos_*.html`, `teclas_*.html`, las cifras y teclas de `manual_*.html` | `herramientas/generar_datos.py docs` |
 | `data/idiomas/<código>/textos.json` | `herramientas/i18n/fusionar.py --idioma <código> --instalar`, desde `traduccion/<código>/` |
 | `traduccion/origen.json`, `traduccion/<código>/pendientes/` | `herramientas/i18n/extraer.py` (no lo ejecutes si no te lo piden: reescribe los lotes) |

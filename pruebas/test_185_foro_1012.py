@@ -116,7 +116,7 @@ def test_el_armero_guarda_lo_que_dejas_y_cada_uno_lleva_lo_suyo(robot):
     p.j.armas["rifle"] = {"cargador": 5, "reserva": 20}
     p.sis.arsenal.menu_armero()
     m = robot.app.pila[-1]
-    next(o for o in m.opciones if "rifle" in str(o.texto).lower() and str(o.texto).startswith("Dejar")).accion()
+    next(o for o in m.opciones if "rifle" in str(o.texto).lower() and str(o.texto).startswith("Dejar en el armero tu")).accion()
     assert "rifle" not in p.j.armas and p.j.arsenal.armas["rifle"] == 1 and p.j.arsenal.municion["rifle"] == 25
     assert "rifle" in p.sis.arsenal.dar(f, "rifle")
     assert p.sis.arsenal.arma_de(f) == "rifle" and "rifle" not in p.j.arsenal.armas

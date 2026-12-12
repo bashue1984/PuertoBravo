@@ -10,6 +10,8 @@ salinas cerradas hace diez años y unos contrabandistas que usan los caños de n
 un encargo honrado, una escopeta de puesto, una fisga de anguilero, una barca de caños, una ranchera de la
 cooperativa, una carrera por los arrozales, dos comidas, dos peces y un personaje. Todo es inventado.
 
+Solo se juega sin conexión (info.sin_conexion): su mapa no está en el servidor, así que en uno no se puede ir, y la
+huella del mundo no cambia.
 Sale con código 1 si el revisor encuentra errores; los avisos se escriben, pero no cuentan como fallo.
 """
 import os
@@ -116,7 +118,7 @@ def marisma_negra():
             {"id": "mn_barra", "nombre": "Playa de la Barra", "tipo": "tesoro", "bloque": [1, 0], "xy": [40, 20], "sonido": "viento_playa",
              "desc": "Una lengua de arena entre el mar y la marisma. Las riadas dejan aquí de todo."},
             {"id": "mn_laguna", "nombre": "Orilla de la Laguna Negra", "tipo": "pesca", "bloque": [2, 0], "xy": [40, 40], "sonido": "lugar_rio",
-             "desc": "Agua oscura y quieta, y debajo, anguilas y lisas."},
+             "desc": "Agua oscura y quieta, y debajo, anguilas y lisas.", "agua": "lago"},
             {"id": "mn_observatorio", "nombre": "Observatorio de aves", "tipo": "monumento", "bloque": [2, 0], "xy": [15, 60], "sonido": "pajaro",
              "desc": "Una caseta de madera sobre pilotes con mirillas hacia la laguna. Aquí pasa los días Celia, la guarda."},
             {"id": "mn_salinas", "nombre": "Salinas de San Ginés", "tipo": "monumento", "bloque": [3, 0], "xy": [40, 30], "sonido": "viento_playa",
@@ -223,11 +225,11 @@ def marisma_negra():
          "recompensa": {"dinero": 280}},
     ]
     return {
-        "info": {"nombre": "Marisma Negra", "autor": "Puerto Bravo", "version": "1.0",
+        "info": {"nombre": "Marisma Negra", "autor": "Puerto Bravo", "version": "1.0", "sin_conexion": True,
                  "descripcion": "Un pueblo de marisma en la costa, al sureste de Puerto Bravo: arrozales, una laguna con aves, anguileros y unas salinas cerradas "
                                 "que alguien usa de noche. Cuatro misiones contra unos contrabandistas de los caños, con una decisión al final, un encargo honrado, "
                                 "una escopeta de puesto, una fisga de anguilero, una barca de caños, la ranchera de la cooperativa, una carrera por los arrozales, "
-                                "pesca en la laguna, búsqueda de tesoros y un personaje."},
+                                "pesca en la laguna, búsqueda de tesoros y un personaje. Solo se juega sin conexión."},
         "capitulos": {"47": "Marisma Negra", "48": "Marisma Negra: vida honrada"},
         "mapas": [mapa],
         "lugares": lugares,
@@ -242,7 +244,8 @@ def marisma_negra():
                            desc="Una ranchera con la caja llena de sacos de arroz y barro hasta los retrovisores. Con la tecla J haces el reparto.")],
         "carreras": [{"id": "mn_c1", "nombre": "Vuelta a los arrozales", "mapa": MAPA, "premio": 340, "tiempo": 85, "puntos": [[2, 1], [4, 1], [4, 3], [1, 3], [1, 1], [2, 1]]}],
         "comidas": [{"nombre": "Arroz de marisma con pato", "precio": 14, "salud": 46}, {"nombre": "Anguila ahumada con pan de pueblo", "precio": 8, "salud": 26}],
-        "peces": [{"nombre": "una anguila de los caños", "valor": 42, "peso": 14}, {"nombre": "una lisa de la laguna", "valor": 16, "peso": 20}],
+        "peces": [{"nombre": "una anguila de los caños", "valor": 42, "peso": 14, "aguas": ["lago", "rio"], "mapas": ["marisma_negra"]},
+                  {"nombre": "una lisa de la laguna", "valor": 16, "peso": 20, "aguas": ["lago"], "mapas": ["marisma_negra"]}],
         "personajes": [{"id": "mn_jacinta", "nombre": "Jacinta", "genero": "m", "apellido": "Juncal", "pesca": 4, "resistencia": 2, "ciudadania": 30, "arma": "mn_fisga", "dinero": 160, "botiquines": 1,
                         "desc": "Hija y nieta de anguileros de Marisma Negra. Empieza con la pesca al nivel cuatro, algo de resistencia, una fisga, ciento sesenta euros y buen nombre entre los vecinos."}],
     }

@@ -1,7 +1,7 @@
 {
  "textos": {
   "El Diablo": "El Diablo",
-  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo.": "A hitman agency in the back room of a harbor bar, El Purgatorio, and the man who runs it: El Diablo. He doesn't warn and he doesn't negotiate: he just gives names. Four missions of kills and chases, five new contracts on the job boards and a silenced revolver, the Devil's Horn.",
+  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo.": "A hitman agency in the back room of a harbor bar, El Purgatorio, and the man who runs it: El Diablo. He doesn't warn and he doesn't negotiate: he just gives names. Four missions of kills and chases, six new contracts on its board (including distracting the police when they find El Purgatorio) and a silenced revolver, the Devil's Horn.",
   "El Purgatorio, la agencia de El Diablo": "El Purgatorio, El Diablo's agency",
   "Un bar sin letrero con la persiana a medio bajar. En la trastienda, detrás de una cortina roja, El Diablo reparte nombres. En el tablón de la barra cuelgan sus contratos.": "A bar with no sign and its shutter half down. In the back room, behind a red curtain, El Diablo hands out names. His contracts hang on the board by the bar.",
   "El primer nombre": "The first name",
@@ -60,6 +60,8 @@
   "El Diablo: el rastro": "El Diablo: the trail",
   "Nadie sabe dónde duerme {quien}, pero su recadero sale de {lugar}. Síguele, y cuando llegue, termina el trabajo.": "Nobody knows where {quien} sleeps, but their runner is leaving {lugar}. Follow them, and when they get there, finish the job.",
   "El Diablo: el convoy": "El Diablo: the convoy",
-  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} is going to {lugar} with {n} bodyguards, and more of their people will drive in as soon as the first shot rings out. El Diablo pays for all of them."
+  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} is going to {lugar} with {n} bodyguards, and more of their people will drive in as soon as the first shot rings out. El Diablo pays for all of them.",
+  "El Diablo: redada en El Purgatorio": "El Diablo: raid on El Purgatorio",
+  "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape.": "The police have found El Purgatorio and are coming to arrest {persona}. Lure the patrols away from the door and keep them busy until they make a run for it."
  }
 }

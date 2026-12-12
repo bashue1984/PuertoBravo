@@ -197,3 +197,23 @@ def test_sin_muerte_permanente_todo_como_antes(robot):
     p.morir()
     assert p.j.nombre == "Dani" and p.j.pareja == "lucia" and p.persona_social("lucia") is not None
     robot.saltar_dialogos()
+
+
+def test_la_gente_de_quien_murio_no_es_la_tuya(robot):
+    """Foro 1142: al seguir con tu hija, la ex de tu padre no es tu ex y sus amigos no son de golpe los tuyos: te conocen
+    por ser de su familia, con algo de la confianza que le tenían."""
+    p = _partida(robot, muerte_permanente_relevo="heredero")
+    _con_pareja(p)
+    ex = next(x["id"] for x in p.dato_adulto("personas") if x["id"] != "lucia")
+    r = p.relacion(ex)
+    r.update(estado="ex", afinidad=70, ruptura_dia=p.dia, citas=12)
+    amiga = next(x["id"] for x in p.dato_adulto("personas") if x["id"] not in ("lucia", ex))
+    p.relacion(amiga)["afinidad"] = 90
+    _hijo_adulto(p, "Andrea", "m")
+    p.morir()
+    j = p.j
+    r = j.relaciones[ex]
+    assert r["estado"] == "conocida" and "ruptura_dia" not in r and "citas" not in r and r["de_antes"]
+    assert r["afinidad"] <= 30 and j.relaciones[amiga]["afinidad"] == 30
+    assert j.relaciones["lucia"]["parentesco"] == "progenitor"      # tu madre sigue siendo tu madre
+    robot.saltar_dialogos()

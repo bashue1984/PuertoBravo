@@ -50,6 +50,7 @@ _NUM_PAREJA = {
 }
 _FRASES_PAREJA = {
     "frases_te_ve": (tr("Te ve tu pareja"), "{n} y {quien}"),
+    "frases_en_casa": (tr("Tu pareja os encuentra en vuestra casa"), "{n} y {quien}"),
     "frases_conocido": (tr("Te ve alguien que os conoce"), "{n} y {quien}"),
     "frases_prensa": (tr("Sale en la prensa del corazón"), "{n} y {quien}"),
     "frases_detective": (tr("Lo descubre su detective"), "{n} y {quien}"),

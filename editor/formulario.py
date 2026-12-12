@@ -51,6 +51,11 @@ def _numero(texto, decimal):
     return int(valor) if valor == int(valor) else valor
 
 
+def _de_kmh(v):
+    """Kilómetros por hora escritos en el editor, a los metros por segundo de los datos."""
+    return None if v is None else round(v / 3.6, 3)
+
+
 def _texto_numero(v):
     if v is None or v == "":
         return ""
@@ -299,9 +304,11 @@ class DialogoFormulario(wx.Dialog):
         if cp.get("req"):
             ayuda = (ayuda + tr(" Obligatorio.")).strip()
         etq = con_letra(cp["e"], usadas)
-        if t in ("texto", "largo", "textos", "entero", "decimal"):
+        if t in ("texto", "largo", "textos", "entero", "decimal", "kmh"):
             if t == "textos":
                 valor = "\n".join(str(x) for x in (v or []))
+            elif t == "kmh":                                     # se ve en kilómetros por hora y se guarda en metros por segundo
+                valor = _texto_numero(round(v * 3.6, 1) if isinstance(v, (int, float)) else v)
             elif t in ("entero", "decimal"):
                 valor = _texto_numero(v)
             else:
@@ -310,6 +317,8 @@ class DialogoFormulario(wx.Dialog):
             _, ctrl = crear_campo(panel, etq + ":", wx.TextCtrl, value=valor, style=estilo, size=(560, 90 if estilo else -1), ayuda=ayuda, sizer=sizer)
             if t == "textos":
                 self.lectores[k] = lambda c=ctrl: [x.strip() for x in c.GetValue().splitlines() if x.strip()]
+            elif t == "kmh":
+                self.lectores[k] = lambda c=ctrl: _de_kmh(_numero(c.GetValue(), True))
             elif t in ("entero", "decimal"):
                 self.lectores[k] = lambda c=ctrl, dec=(t == "decimal"): _numero(c.GetValue(), dec)
             else:

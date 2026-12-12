@@ -3,7 +3,8 @@
   "nombre": "Bahía del Ocaso",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Una ciudad grande y nueva en la costa oeste: seis barrios, tres bandas, más de cincuenta lugares y una historia propia en veintiuna misiones, en una ciudad en sequía donde el agua es el contrabando. Con vida honrada, cinco vehículos, tres armas, tres carreras y dos personajes."
+  "descripcion": "Una ciudad grande y nueva en la costa oeste: seis barrios, tres bandas, más de cincuenta lugares y una historia propia en veintiuna misiones, en una ciudad en sequía donde el agua es el contrabando. Con vida honrada, cinco vehículos, tres armas, tres carreras y dos personajes.",
+  "formato": 2
  },
  "lugares": [
   {
@@ -1394,7 +1395,7 @@
       ],
       [
        "La Fundi",
-       "El blindado está cargando en la sede. Tú lo sacas y nosotros lo escondemos entre la chatarra. Te va a seguir hasta el ejército."
+       "El blindado está cargando en la sede. Tú lo sacas y nosotros lo escondemos entre la chatarra. Te va a seguir toda la policía de la ciudad."
       ]
      ]
     },
@@ -2312,6 +2313,7 @@
    "id": "oc_llave",
    "nombre": "Llave de cisterna",
    "tipo": "cuerpo",
+   "noquea": true,
    "dano": 34,
    "alcance": 2.6,
    "cadencia": 0.75,

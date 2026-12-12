@@ -238,6 +238,9 @@ def test_adultos_ligar_aventura_y_proteccion(robot, monkeypatch):
     assert not any("Coquetear" in o.texto for o in robot.app.pila[-1].opciones)
 
 
+from test_180_noches import _noche  # noqa: E402
+
+
 def test_adultos_pareja_gestos_noches_y_club(robot, monkeypatch):
     from juego import intimidad, menus_adultos
     p = robot.nueva_partida()
@@ -270,7 +273,7 @@ def test_adultos_pareja_gestos_noches_y_club(robot, monkeypatch):
         j.animo = 40.0
         menus_adultos.vida_social(p)
         _elegir(robot, "Lucía")
-        _elegir(robot, "Pasar la noche juntos")
+        _noche(robot, p)                                         # en la puerta del sitio: sin saltos desde la 1.8.6 (foro 1075)
         _elegir(robot, titulo)
         assert isinstance(robot.app.pila[-1], Dialogo) and f"{titulo} con Lucía" in robot.dicho(), tipo
         texto = robot.dicho()

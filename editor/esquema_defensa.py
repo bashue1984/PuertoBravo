@@ -131,6 +131,12 @@ def aplicar(esquemas, secciones):
                            tr("Tose, no ve y no ataca ni persigue. A quien va muy borracho o muy colocado le dura menos."), minimo=1, maximo=120, defecto=12, si=_es("defensa")))
         pos = next((k for k, cp in enumerate(arma) if cp["k"] == "donde"), len(arma) - 1) + 1
         arma.insert(pos, c("tambien_en", tr("Se vende también en"), "refs", tr("Otros tipos de local. En una tienda que dice lo que vende, tiene que estar en su lista."), ref="donde_arma"))
+        arma += [c("opcion", tr("Solo con esta opción"), "texto", tr("La clave de una opción de sí o no: con no, no se vende. Vacío: siempre.")),
+                 c("sonido_da", tr("Sonido cuando da"), "texto", tr("Uno de los sonidos del juego. Vacío: el del espray."), si=_es("defensa")),
+                 c("sin_rebote", tr("No te alcanza a ti"), "si_no", tr("Sin nube que te vuelva, como la aturdidora."), si=_es("defensa"))]
+        for k, e in (("frases_rocia", tr("Lo que se dice al dar")), ("frases_falla", tr("Al fallar")), ("frases_vacio", tr("Al estar vacía")),
+                     ("frases_quedan", tr("Las que quedan")), ("frases_ultima", tr("La última"))):
+            arma.append(c(k, e, "texto", tr("Vacío: lo del espray. Huecos: {nombre}, {n}."), si=_es("defensa")))
     suceso = esquemas["suceso"]["campos"]
     for cp in suceso:
         if cp["k"] == "clase" and not any(v == "acoso" for v, _ in cp["ops"]):

@@ -402,7 +402,8 @@ class Mesa:
 def menu_mesas(p, l, g):
     from .menus import Menu, Opcion
     app = p.app
-    mesas = [m for m in ocio.lista(p, "mesas_poquer") if l.tipo in (m.get("tipos") or []) or l.id in (m.get("lugares") or [])]
+    tipos_l = {l.tipo} | ({"casino"} if l.get("casino") else set())          # el gran casino es un negocio con mesas de casino (1.8.6)
+    mesas = [m for m in ocio.lista(p, "mesas_poquer") if tipos_l & set(m.get("tipos") or []) or l.id in (m.get("lugares") or [])]
     if not mesas:
         app.son("error")
         p.decir(tr("Aquí no hay ninguna mesa de póquer."), True)

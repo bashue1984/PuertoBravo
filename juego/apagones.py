@@ -13,6 +13,7 @@ Subsistema p.sis.apagones; el estado en j.apagones (estado_evolucion.py). Los n�
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -52,7 +53,7 @@ class Apagones(Subsistema):
         return self.p.dia * 1440 + self.p.reloj
 
     def activo(self):
-        return bool(_cfg(self.p, "apagones", True)) and not self.p.en_servidor
+        return bool(_cfg(self.p, "apagones", True)) and contenido.permite(self.p, "apagones")
 
     def en(self, mapa, barrio):
         """¿Hay apagón ahora en ese barrio de esa localidad?"""

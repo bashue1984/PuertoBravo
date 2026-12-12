@@ -36,6 +36,7 @@ Los números, las frases, sus sitios, sus dos fichas y las escenas están en vid
 import random
 import re
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .familia import huecos as _huecos
@@ -109,7 +110,7 @@ def grado(p):
 
 
 def activo(p):
-    return not getattr(p, "en_servidor", False) and grado(p) != "no" and p.vida_sentimental()
+    return contenido.permite(p, "esquiva") and grado(p) != "no" and p.vida_sentimental()
 
 
 def es_suyo(pid):

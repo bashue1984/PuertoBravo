@@ -97,16 +97,33 @@ def menu_rangos(p, Menu, Opcion):
     app.abrir(m)
 
 
+def sedes_banda_lista(p):
+    """Tus sedes en el mapa, o ninguna si van como antes."""
+    return p.sis.sedes.lista() if p.sis.sedes.activo() else []
+
+
 def menu_sede(p, Menu, Opcion, refrescar=None):
     app, j = p.app, p.j
 
     def comprar(s):
-        def f():
+        def hacer():
             ok, texto = p.bp_comprar_sede(s)
             _decir(p, texto)
             m.refrescar(False)
             if refrescar:
                 refrescar()
+
+        def f():
+            iguales = sum(1 for x in p.sis.sedes.lista() if x.get("tipo") == s["id"]) if p.sis.sedes.activo() else 0
+            if not iguales:
+                return hacer()
+            def si():                                            # ya tienes una así: se pregunta, no se compra otra con un Intro de más (foro 1066)
+                app.cerrar(c)
+                hacer()
+            c = Menu(app, tr("Ya tienes {n} así. ¿Comprar otra?").format(n=iguales), [
+                Opcion(tr("Sí, comprar otra: {e} euros").format(e=p.bp_precio_sede(s)), si, ayuda=tr("Una sede más, en otro de tus barrios si puede ser. Sus plazas se suman.")),
+                Opcion(tr("No"), lambda: app.cerrar(c), ayuda=tr("No compras nada."))])
+            app.abrir(c)
         return f
 
     def ops():
@@ -119,7 +136,9 @@ def menu_sede(p, Menu, Opcion, refrescar=None):
             if actual and s["plazas"] <= actual["plazas"] and not sedes_banda.mapa_activo(p):
                 continue                                         # en el mapa se puede tener otra más, de cualquier tamaño (sedes_banda.py)
             motivo = p.bp_sede_motivo(s)
-            texto = tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s)) + (tr(". ") + motivo if motivo else "")
+            iguales = sum(1 for x in sedes_banda_lista(p) if x.get("tipo") == s["id"])
+            texto = (tr('{sede}: tienes {n}. Otra, {k} plazas más, por {e} euros').format(sede=s["nombre"].capitalize(), n=iguales, k=s["plazas"], e=p.bp_precio_sede(s)) if iguales
+                     else tr('{sede}: {k} más, por {e} euros').format(sede=s["nombre"].capitalize(), k=s["plazas"], e=p.bp_precio_sede(s))) + (tr(". ") + motivo if motivo else "")
             lista.append(Opcion(texto, comprar(s), ayuda=s["desc"] + " " + tr('Pide {b} barrios y algo de fama. Cuesta {c} euros cada medianoche. Si ya tienes sede, te dan la mitad de lo que costó.').format(
                 b=s["barrios_min"], c=s["mantenimiento"])))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
@@ -195,7 +214,7 @@ def como_funciona(p, Menu, Opcion):
     aj = BP.AJ
     lineas = [
         tr('El tamaño. Puedes mantener a {base} más uno por cada barrio, lo que quepa en tu sede y uno más por cada {f} puntos de fama (hasta {fm}), hasta un tope de {t}. Ahora, {cupo}.').format(
-            base=aj.entero("cupo_base"), f=aj.entero("fama_por_plaza"), fm=aj.entero("fama_plazas_max"), t=BP.tope(), cupo=p.bp_cupo()),
+            base=aj.entero("cupo_base"), f=aj.entero("fama_por_plaza"), fm=aj.entero("fama_plazas_max"), t=BP.tope(p.j), cupo=p.bp_cupo()),
         tr('Contigo, pocos a la vez. Cuando llamas a los tuyos vienen como mucho {k}: primero los que tienen la tarea de acompañarte, luego los de más rango. Los que vigilan, defienden o cobran siguen a lo suyo.').format(k=aj.entero("acompanan_max")),
         tr("Los rangos. Se entra de novato y se sube a soldado, capo y lugarteniente con méritos y lealtad. Cada rango cobra más y rinde más. Si alguien se ha ganado el ascenso y no se lo das, se queja y se enfría; degradar duele mucho."),
         tr('El mando. Tú te ocupas de {k}; cada capo y el lugarteniente, de otros tantos. Quien se queda sin nadie que se ocupe de él pierde lealtad cada día.').format(k=aj.entero("jefe_a_cargo")),
@@ -282,6 +301,8 @@ def opciones_tarea(p, f, Opcion, poner):
                           ayuda=tr("Suma defensa ante un asalto y planta cara a los ataques. En la pelea puede salir herido o caer.")))
         ops.append(Opcion(tr('Cobrar protección en {b}').format(b=nombre), poner("proteccion:" + bid, tr('{n} cobrará protección a los negocios de {b}. Lo traerá a la caja.').format(n=f["n"], b=nombre)),
                           ayuda=tr("Cada medianoche deja dinero en la caja de la banda. Al barrio no le gusta, y pueden detenerle por extorsión.")))
+    ops += p.sis.banda_negocios.opciones_tarea(f, poner)        # llevar un negocio tuyo, de día o de noche (issue 140)
+    ops += p.sis.banda_tareas.opciones_tarea(f, poner)          # robar coches, seguir, cobrar, reclutar, carteles... (issue 139)
     from . import prestamo_vehiculos as PV
     if PV.activo(p) and p.modo_adulto() and p.capo_activo() and not p.pres_de(f):
         ops.append(Opcion(tr("Llevar mercancía a otra localidad en un vehículo tuyo"), lambda: PV.menu_prestar(p, f),

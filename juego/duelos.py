@@ -19,6 +19,7 @@ import random
 
 import pygame
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from . import golpes_comun as C
@@ -54,7 +55,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["duelos_navaja"] != "no" and not p.en_servidor
+    return p.cfg["duelos_navaja"] != "no" and contenido.permite(p, "duelos")
 
 
 def grado(p):

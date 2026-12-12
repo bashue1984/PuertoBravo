@@ -121,8 +121,9 @@ class Ciudad:
         return str(self.cfg.get(clave, "si")).strip().lower() in ("si", "sí", "1", "true", "yes", "s", "verdadero")
 
     def a_salvo(self, j):
-        """¿Está dentro de un edificio en mitad de una escena (una clase, un turno del museo, un partido)?"""
-        return bool(getattr(j, "escena", False)) and self._si_cfg("escenas_a_salvo")
+        """¿Está dentro de un edificio en mitad de una escena (una clase, un turno del museo, un partido), o en una escena
+        privada (instancias.py), donde no entra nadie más?"""
+        return (bool(getattr(j, "escena", False)) and self._si_cfg("escenas_a_salvo")) or self.instancia_de(j) is not None
 
     def escena_estado(self, j, quiere):
         """Su juego dice si está en una escena. Quien está en plena pelea no se libra metiéndose en una."""

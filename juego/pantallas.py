@@ -5,9 +5,13 @@ import random
 
 import pygame
 
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import mundo as M
 from . import trucos_juegos
 from . import vehicle_conversion
+=======
+from . import mundo as M, tiempo_real
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 class ExploradorMapa:
@@ -651,4 +655,4 @@ def viajar(app, segundos, al_llegar, autobus=False, destino="", vuelo=False, med
     if not app.cfg["viajes_trayecto"]:
         al_llegar()
         return
-    app.abrir(Viaje(app, segundos, al_llegar, autobus, destino, vuelo, medio))
+    app.abrir(Viaje(app, tiempo_real.segundos_viaje(app.cfg, segundos), al_llegar, autobus, destino, vuelo, medio))      # con los viajes reales, más largo

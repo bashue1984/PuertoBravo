@@ -1202,3 +1202,34 @@ def _sonidos_foro_183(S):
     voz = (_filtro(voz, 400, 3500) + 0.6 * _filtro(voz, 900, 1300)) * np.minimum(1.0, tt / 0.3) * np.minimum(1.0, (d - tt) / 0.5)
     orq = sum(_seno(f, d) * 0.15 for f in (261.6, 329.6, 392.0)) * np.minimum(1.0, tt / 0.6) * np.minimum(1.0, (d - tt) / 0.5)
     S["opera_aria"] = _norm(_eco_nave(voz + orq + 0.02 * r.standard_normal(len(tt)), r, 1.4, 0.3)[: int(SR * 5.5)], 0.55)
+
+
+def _sonidos_granja_movil(S):
+    """La vaca de la granja (mundo_vida.py) y el móvil en vibración (movil_vivo.py), 1.8.6. Semillas 19701 y 19702."""
+    r = np.random.default_rng(19701)                             # la vaca: un «mmmuuu» grave, con la boca que se abre y el aire del hocico
+    d = 1.7
+    t = _t(d)
+    x = t / d
+    f0 = 118 + 32 * np.sin(np.pi * np.minimum(1.0, x * 1.3)) - 25 * np.maximum(0.0, x - 0.7) + 2.5 * np.sin(PI2 * 5.5 * t)
+    fase = PI2 * np.cumsum(f0) / SR
+    tono = sum(np.sin(k * fase) / k ** 0.9 for k in range(1, 16))
+    abre = np.sin(np.pi * np.minimum(1.0, x * 1.15)) ** 0.7       # de la «m» con la boca cerrada a la «u» abierta
+    voz = (1.0 - abre) * _filtro(tono, 80, 450) + abre * (_filtro(tono, 180, 900) + 0.45 * _filtro(tono, 1000, 2000))
+    voz += 0.06 * _filtro(r.standard_normal(len(t)), 300, 2500) * abre
+    env = np.minimum(1.0, t / 0.12) * np.minimum(1.0, (d - t) / 0.35)
+    v = np.zeros(int(SR * 2.0))
+    _poner(v, voz * env, 0.03, 1.0)
+    S["vaca"] = _norm(_bordes(v, 8), 0.6)
+
+    r = np.random.default_rng(19702)                             # el móvil vibra: dos zumbidos cortos del motorcito, que hace temblar la mesa
+    v = np.zeros(int(SR * 1.0))
+    for t0 in (0.02, 0.5):
+        dz = 0.32
+        tz = _t(dz)
+        fz = 165 + 8 * np.sin(PI2 * 3.0 * tz)
+        fase = PI2 * np.cumsum(fz) / SR
+        zumbido = np.sin(fase) + 0.5 * np.sin(2 * fase) + 0.35 * np.sign(np.sin(3 * fase)) * 0.4
+        traqueteo = _filtro(r.standard_normal(len(tz)), 600, 3500) * (0.5 + 0.5 * np.sin(fase)) ** 4
+        env = np.minimum(1.0, tz / 0.02) * np.minimum(1.0, (dz - tz) / 0.03)
+        _poner(v, (_filtro(zumbido, 90, 1800) + 0.35 * traqueteo) * env, t0, 1.0)
+    S["movil_vibra"] = _norm(_bordes(v, 4), 0.5)

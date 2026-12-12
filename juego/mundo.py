@@ -132,7 +132,7 @@ SECCIONES_VIDA_PROT = ("vida_protagonista", "peinados", "barbas", "cuidados", "t
                        "mascotas", "mascotas_perdidas", "perro_adiestrado", "razas_perro")
 # Las mejoras del foro de la 1.8.2 (mejoras_foro.json): ceder un negocio (ceder.py), los guardias que reaccionan al robo
 # (robo_guardias.py) y la separación y el divorcio, con los regímenes del matrimonio y los abogados (divorcio.py)
-SECCIONES_MEJORAS = ("ceder_negocio", "robo_guardias", "separacion", "regimenes_matrimonio", "abogados_divorcio")
+SECCIONES_MEJORAS = ("ceder_negocio", "robo_guardias", "separacion", "regimenes_matrimonio", "abogados_divorcio", "contrato_boda")      # y el contrato prematrimonial (1.8.6)
 # Las mejoras del foro de la 1.8.3 (foro_183.json): sacar a los tuyos detenidos (detenidos.py), el astillero y sus mejoras
 # (astillero.py), el teatro y los conciertos con sus salas y su cartelera (espectaculos.py) y la funeraria (funeraria.py);
 # desde la 1.8.4, también las épocas: lo que llevas al cruzar a otra época, lo que dice la gente y los coleccionistas (epocas.py)
@@ -229,7 +229,7 @@ SECCIONES_CAOS = ("caos",)
 SECCIONES_PORTATIL = ("portatil", "modelos_portatil", "tiendas_portatil")
 # La vida de cada día (vida_cotidiana.json, 1.8.4, foro): cómo se entera tu pareja (pareja_se_entera.py), el café contra el
 # sueño (cafeina.py) y vender una casa tuya (venta_casa.py); desde la 1.8.5 (foro 976), las ventanillas (ventanillas.py) y desarmar (desarme.py)
-SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventanillas", "desarme", "votar", "bano", "muelle_gente",
+SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventanillas", "desarme", "noqueo", "votar", "bano", "muelle_gente",
                             "persona_esquiva", "perfiles_esquiva", "escenas_esquiva")   # la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
 # Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles (evolucion.json, 1.8.5): las joyas
 # que llevas puestas, el armero de tu banda, el taller de armas por modelos, los ascensos que no caben y los intereses del banco
@@ -238,10 +238,21 @@ SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "mode
                        "sedes_mapa", "seguridad_privada", "niveles_seguridad",      # las sedes, la seguridad
                        "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio",      # la vida
                        "mundo_abierto", "aperturas", "novatos", "banda_heridos",
-                       "ninera", "ropa_hijos", "prendas_hijos")         # la niñera, la guardería y la ropa de los hijos (issue 114)         # el mundo que se abre (mundo_abierto.py) y las ayudas para novatos (novatos.py) de la banda en el mapa (sedes_banda.py)
+                       "ninera", "ropa_hijos", "prendas_hijos", "clientela",
+                       "negocios_mas", "tipos_negocio_mas", "tragaperras", "maquinas_tragaperras",
+                       "banda_negocios", "banda_viva", "banda_tareas", "banda_romance", "banda_chofer", "salud_vida", "enfermedades", "movil_vivo", "fiestas_mas", "carnes", "oficios_jugados", "oficios_jugados_aj", "deportes", "metas_vida", "metas_aj", "alquileres", "familia_protagonista", "familia_prota_aj", "reglas", "robo_casas", "bajos_fondos", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas", "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "cruces", "perfiles_casa",
+                       "calle_ausencia")      # los negocios nuevos y las tragaperras (issue 135)         # la niñera, la guardería y la ropa de los hijos (issue 114)         # el mundo que se abre (mundo_abierto.py) y las ayudas para novatos (novatos.py) de la banda en el mapa (sedes_banda.py)
 # El trato con tus inquilinos (inquilinos.json, 1.8.4, foro): los números y las frases, las formas de ser, los perfiles y
 # los sucesos al llamar a la puerta de una casa tuya alquilada (inquilinos_trato.py)
 SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
+# Las carreteras entre localidades, los tráileres y el parque de rampas (carreteras.json, issue 156)
+SECCIONES_CARRETERA = ("ajuste_carretera", "ajuste_trailer", "tramos_carretera", "carreteras", "sucesos_carretera", "cargas_trailer",
+                       "ajuste_parque_rampas", "rampas_parque")
+# Los sueños al dormir, las sustancias que quitan la voluntad y el tiempo real (suenos_noche.json; suenos_noche.py, voluntad.py y tiempo_real.py)
+SECCIONES_SUENOS_NOCHE = ("ajuste_suenos_noche", "suenos_noche", "ruidos_despertar", "giros_sueno", "ajuste_voluntad", "ajuste_tiempo_real")
+# Lo que se juega en línea de lo que hay sin conexión (contenido_en_linea.json, issues 154 y 155): los sistemas con su clase,
+# su oleada y su capacidad (contenido.py los lee para el móvil y la información del servidor), y lo que nunca se juega en línea
+SECCIONES_CONTENIDO_EN_LINEA = ("contenido_en_linea", "nunca_en_linea")
 # La mente y la vida que sigue (mente_vida.json, 1.8.3): las voces interiores y los pensamientos, el estrés y cómo afrontarlo,
 # el diario, los gustos y los cumpleaños, la ropa que se mancha y el olor, envejecer y el testamento, y los fans (mente.py y vida_sigue.py)
 SECCIONES_MENTE_VIDA = ("mente", "voces_interiores", "pensamientos", "estres", "afrontar_estres", "diario", "gustos", "temas_gustos",
@@ -264,6 +275,24 @@ SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren")
 
 
 CLAVES_SIN_CONEXION = ("mapas", "lugares", "misiones", "armas", "vehiculos")
+
+
+def apuntar_capacidades(d, mod, caps):
+    """Un mod (o una historia de serie) que dice qué capacidades necesita (info.capacidades, o «capacidades» en un archivo de
+    misiones): lo suyo se aparta como lo de «solo sin conexión», y además se apunta que se juega en un servidor que tenga
+    esas capacidades encendidas (contenido.permite_ids)."""
+    caps = [str(c) for c in caps if isinstance(c, str)] if isinstance(caps, list) else []
+    if not caps:
+        return
+    req = d.setdefault("requiere_capacidades", {})
+    for clave in CLAVES_SIN_CONEXION:
+        for x in mod.get(clave, []) if isinstance(mod.get(clave), list) else []:
+            if isinstance(x, dict) and x.get("id"):
+                req[str(x["id"])] = caps
+    for m in mod.get("mapas", []) if isinstance(mod.get("mapas"), list) else []:
+        for l in m.get("lugares", []) if isinstance(m, dict) else []:
+            if isinstance(l, dict) and l.get("id"):
+                req[str(l["id"])] = caps
 
 
 def apuntar_sin_conexion(d, mod):
@@ -388,6 +417,7 @@ def cargar_datos(con_mods=True, traducir=True):
     d["capitulos"] = mis["capitulos"]
     d["errores_mods"] = []
     d["solo_sin_conexion"] = {}                                  # lo de los mods que solo se juegan sin conexión: no va al servidor ni a la huella
+    d["requiere_capacidades"] = {}                               # y lo que de eso se juega en un servidor con esas capacidades
     d["ciudad"].setdefault("id", "puerto_bravo")
     d["mapas"] = [d["ciudad"]]
     d["peces"] = arm.get("peces", [])
@@ -717,6 +747,27 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_INQUILINOS:
         v = inq.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        cel = _leer_json(os.path.join(rutas.DATOS, "contenido_en_linea.json"))
+    except (OSError, ValueError):
+        cel = {}                                               # unos datos antiguos, sin el archivo: nada más se juega en línea
+    for clave in SECCIONES_CONTENIDO_EN_LINEA:
+        v = cel.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        car = _leer_json(os.path.join(rutas.DATOS, "carreteras.json"))
+    except (OSError, ValueError):
+        car = {}                                               # unos datos antiguos, sin el archivo: las carreteras valen lo de serie
+    for clave in SECCIONES_CARRETERA:
+        v = car.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    try:
+        sno = _leer_json(os.path.join(rutas.DATOS, "suenos_noche.json"))
+    except (OSError, ValueError):
+        sno = {}                                               # unos datos antiguos, sin el archivo: sin sueños, y la voluntad y el tiempo real de serie
+    for clave in SECCIONES_SUENOS_NOCHE:
+        v = sno.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     # Las joyerías solo se juegan sin conexión (en un servidor no hay joyería): fuera de la huella del mundo, que no cambia
     # para los jugadores de la 1.8.3, y de lo que se manda al servidor (1.8.4)
     _fuera = d["solo_sin_conexion"].setdefault("lugares", [])
@@ -749,6 +800,12 @@ def cargar_datos(con_mods=True, traducir=True):
                     d["mapas"].append(_leer_json(os.path.join(carpeta_mapas, nombre)))
                 except (OSError, ValueError) as e:
                     d["errores_mods"].append(f"{nombre}: {e}")
+    # Los lugares marcados «solo_sin_conexion» (los negocios nuevos de la 1.8.6, issue 135): fuera de la huella del mundo,
+    # que no cambia para los servidores de la 1.8.5, y de lo que se manda al servidor
+    _fuera += [str(l["id"]) for c in d["mapas"] if isinstance(c, dict) for l in c.get("lugares", [])
+               if isinstance(l, dict) and l.get("solo_sin_conexion") and l.get("id") and str(l["id"]) not in _fuera]
+    _fuera_v = d["solo_sin_conexion"].setdefault("vehiculos", [])     # y los vehículos así marcados, como el tráiler (issue 156)
+    _fuera_v += [str(v["id"]) for v in d["vehiculos"] if isinstance(v, dict) and v.get("solo_sin_conexion") and v.get("id") and str(v["id"]) not in _fuera_v]
     for extra in sorted(f for f in os.listdir(rutas.DATOS) if f.startswith("misiones_") and _es_dato(f)):
         ruta_extra = os.path.join(rutas.DATOS, extra)
         if os.path.exists(ruta_extra):
@@ -757,13 +814,20 @@ def cargar_datos(con_mods=True, traducir=True):
             d["capitulos"].update(ex.get("capitulos", {}))
             if ex.get("solo_sin_conexion"):                      # una historia que no se juega en un servidor (La urna, 1.8.3):
                 apuntar_sin_conexion(d, ex)                      # fuera de la huella y de lo que se manda al servidor
+                apuntar_capacidades(d, ex, ex.get("capacidades"))     # salvo en uno que tenga sus capacidades (contenido en línea)
     pendientes = []                                              # lugares de los mods, que se colocan cuando ya están todas las localidades
     for c in d["mapas"]:
         if isinstance(c, dict) and "bloques" in c:
             c["bloques"] = normalizar_bloques(c["bloques"], d["errores_mods"], c.get("id", "?"))
     if con_mods and os.path.isdir(rutas.MODS):
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         secciones_mod = (("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C
             + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS)
+=======
+        from . import cifrado
+        secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA
+        secciones_mod += SECCIONES_SUENOS_NOCHE
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         nombres = sorted(os.listdir(rutas.MODS))
         for nombre in nombres:
             if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
@@ -795,8 +859,9 @@ def cargar_datos(con_mods=True, traducir=True):
             if problema:
                 d["errores_mods"].append(problema)
                 continue
-            if isinstance(mod.get("info"), dict) and mod["info"].get("sin_conexion"):
+            if isinstance(mod.get("info"), dict) and (mod["info"].get("sin_conexion") or mod["info"].get("capacidades")):
                 apuntar_sin_conexion(d, mod)
+                apuntar_capacidades(d, mod, mod["info"].get("capacidades"))
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
             for clave in secciones_mod:
@@ -927,7 +992,7 @@ def configurar_modulos(d):
     from . import taller_red                                   # noqa: F401  (los mecánicos entre jugadores: apunta sus ajustes al cargarse)
     from . import tactica                                      # noqa: F401  (apunta sus ajustes al cargarse)
     from . import vida_protagonista                            # noqa: F401  (apunta sus ajustes al cargarse)
-    from . import ceder, divorcio, robo_guardias               # noqa: F401  (las mejoras del foro de la 1.8.2: apuntan sus ajustes al cargarse)
+    from . import ceder, contrato_boda, divorcio, robo_guardias               # noqa: F401  (las mejoras del foro de la 1.8.2: apuntan sus ajustes al cargarse)
     from . import trucos                                       # noqa: F401  (apunta sus ajustes al cargarse)
     from . import astillero, detenidos, espectaculos, funeraria      # noqa: F401  (las mejoras del foro de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import aliento, motos, pasajeros                    # noqa: F401  (cansarse al correr, caerse de la moto y las puertas: apuntan sus ajustes al cargarse)
@@ -935,6 +1000,14 @@ def configurar_modulos(d):
     from . import agenda, ayudas_juego, baja_vision, marcadores      # noqa: F401  (la agenda, los marcadores y las ayudas de la 1.8.3: apuntan sus ajustes al cargarse)
     from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
+=======
+    from . import ventanillas, desarme                         # noqa: F401  (las ventanillas y desarmar, 1.8.5, foro 976: apuntan sus ajustes al cargarse)
+    from . import noqueo                                       # noqa: F401  (noquear, reducir y el 112: apunta sus ajustes al cargarse)
+    from . import votar, bano                                  # noqa: F401  (votar y la mesa, ir al baño: 1.8.5, issue 114)
+    from . import muelle_gente                                 # noqa: F401  (lo que publican los tuyos en El Muelle: 1.8.5, foro 979)
+    from . import esquiva                                      # noqa: F401  (la persona que no se deja conquistar: 1.8.5, foro 999 a 1001)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones, sedes_banda      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
     taller_modelos.configurar(d)                               # los modelos y las mejoras del taller de armas (1.8.5, foro 1012)
     avisos_juego.configurar(d)                                 # los retos de la semana (1.8.5)
@@ -942,9 +1015,18 @@ def configurar_modulos(d):
     from . import habilidades_mas, negocios_vida, mascotas_mas, desgaste, mercado_vivo      # noqa: F401
     habilidades_mas.configurar(d)                              # los talentos (1.8.5)
     negocios_vida.configurar(d)                                # las especialidades de los negocios (1.8.5)
-    from . import mundo_abierto, novatos                       # noqa: F401
+    from . import mundo_abierto, novatos, calle_ausencia       # noqa: F401  (calle_ausencia apunta sus ajustes al cargarse)
     mundo_abierto.configurar(d)                                # lo que abre cada localidad (1.8.5)
-    from . import banda_heridos, ninera, ropa_hijos            # noqa: F401  (foro 1047 e issue 114, 1.8.5: apuntan sus ajustes al cargarse)
+    from . import banda_heridos, ninera, ropa_hijos, carretera, parque_rampas, suenos_noche, voluntad, tiempo_real      # noqa: F401  (apuntan sus ajustes al cargarse)
+    from . import clientela, negocios_mas, tragaperras, banda_negocios, banda_viva, banda_tareas, banda_romance, banda_chofer, salud, movil_vivo, fiestas_mas, carnes, oficios_jugados, deportes, metas, alquileres, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas      # noqa: F401  (adultos_ciudad y cruces llegan con oficios_jugados)  (1.8.6: issues 134, 135, 139, 140 y 141)
+    salud.configurar(d)                                        # las enfermedades (1.8.6, issue 141)
+    oficios_jugados.configurar(d)                              # los oficios que se juegan (1.8.6, issue 141)
+    metas.configurar(d)                                        # las metas de vida (1.8.6, issue 141)
+    familia_prota.configurar(d)                                # la familia del protagonista (1.8.6, issue 141)
+    reglas.configurar(d)                                       # las reglas del mundo (1.8.6, issues 146 a 148)
+    robo_casas.configurar(d)                                   # las casas que se roban (1.8.6, issue 143)
+    negocios_mas.configurar(d)                                 # los negocios nuevos (1.8.6, issue 135)
+    tragaperras.configurar(d)                                  # las tragaperras de cada sitio (1.8.6, issue 135)
     ropa_hijos.configurar(d)                                   # la ropa de los hijos (1.8.5, issue 114)
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
     from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)

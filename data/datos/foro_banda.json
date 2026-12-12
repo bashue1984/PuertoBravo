@@ -406,6 +406,10 @@
         "La comisaría te da de baja en la reserva: con antecedentes, no puedes seguir.",
         "Te llaman para decirte que tu pase a la reserva queda anulado."
       ],
+      "frases_cubre": [
+        "Mientras dure el encargo, la comisaría responde por ti: ni multas ni denuncias por lo que pase en la persecución. Con la P pones en tu coche la luz con sirena.",
+        "La central te da cobertura: en este encargo no te multan por correr ni te denuncian por los golpes de la persecución. La P enciende la luz con sirena en el techo."
+      ],
       "frases_nivel": [
         "Central: con lo que llevas resuelto, desde hoy te pasamos avisos más duros. Y se pagan mejor.",
         "La central sube tu nivel: avisos de más riesgo, menos margen y más paga."

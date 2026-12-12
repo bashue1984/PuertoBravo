@@ -996,7 +996,7 @@ class Honrado:
         dias = self.dia - e["visto"]
         return (tr('{hon_nivel_txt}, nivel {int}. Da {ingreso_negocio} euros al día. Empleados: {emp} de {hon_max_empleados}. Su nombre entre la clientela es {nombre}. Precios {precios}, horario {horario}. ').format(hon_nivel_txt=(self.hon_nivel_txt(int(e['nivel']))), int=(int(e['nivel'])), ingreso_negocio=(self.ingreso_negocio(l)), emp=(e['emp']), hon_max_empleados=(self.hon_max_empleados(e)), nombre=(nombre), precios=(e['precios']), horario=(e['horario']))
                 + (tr("Lo has atendido hoy") if dias <= 0 else tr('Hace {dias} {v} que no pasas por aquí').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))))
-                + (tr(". Lo lleva un encargado") if e.get("encargado") else "") + (tr(". Sirve de tapadera") if e["tapadera"] else ""))
+                + (tr(". Lo lleva un encargado") if e.get("encargado") else "") + self.sis.banda_negocios.turnos_txt(l) + (tr(". Sirve de tapadera") if e["tapadera"] else ""))
 
     def hon_visitar(self, l):
         if not self.en_servidor and l.id in self.j.propiedades:
@@ -1120,7 +1120,7 @@ class Honrado:
             if e.get("dano", 0) > 0:
                 e["dano"] -= 1
             if nivel and self.dia > h["gracia"]:                 # durante el periodo de gracia, el nombre del negocio no se mueve
-                dias = 0 if e.get("encargado") else self.dia - max(e["visto"], h["gracia"])       # con encargado, nunca está abandonado
+                dias = 0 if e.get("encargado") or self.sis.banda_negocios.lleva(l) else self.dia - max(e["visto"], h["gracia"])       # con encargado o los tuyos (issue 140), nunca abandonado
                 d = {"bajos": AJ("precios_bajos_rep"), "altos": -AJ("precios_altos_rep")}.get(e["precios"], 0.0)
                 if e.get("encargado") and e["rep"] < AJ("encargado_tope"):
                     d += AJ("encargado_rep")
@@ -1135,7 +1135,7 @@ class Honrado:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
             if e["tapadera"] and h["negro"] > 0:
-                lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"])
+                lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)
                 j.dinero -= quita

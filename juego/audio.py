@@ -37,6 +37,8 @@ def apagar(x, corte=900.0):
 
 # Los sonidos que son señales de ayuda para orientarse: llevan su propio volumen, aparte del de su categoría.
 SENALES = ("baliza", "radar", "tono_", "loc_", "sonar", "lugar_", "semaforo", "cruce", "norte")
+# Los bucles que no cuentan para el tope de sonidos a la vez: muchos fuegos juntos lo llenaban (foro 1055).
+BUCLES_SIN_TOPE = ("fuego",)
 
 # Grabaciones musicales que una escena o la puerta de un local pide como interfaz o ambiente.
 # Las bocinas, las voces, las noticias y las señales conservan sus propios controles de volumen.
@@ -90,6 +92,7 @@ class Canal:
         self.grupo = ""
         self.historial_filtro = None
         self.eco = False        # que le afecte el eco del lugar aunque no sea un efecto del mundo
+        self.callar_dentro = False  # un bucle de la calle (una sirena) que se calla en un interior con el mundo en pausa
 
     def mover(self, x, y):
         self.xy = (x, y)
@@ -337,7 +340,7 @@ class Mezclador:
             c.fin = True
             return c
         registro.sonido(nombre)
-        from .acustica import grupo_sonoro, protegido
+        from .acustica import grupo_sonoro, protegido, callar_dentro
         c.senal = nombre.startswith(SENALES)
         c.protegido = c.senal or protegido(nombre)
         c.reflejo = reflejo
@@ -345,7 +348,9 @@ class Mezclador:
             importante = nombre.startswith(IMPORTANTES)
             normal_, importante_, protegido_ = self.limites[:3]
             limite = protegido_ if c.protegido else importante_ if importante else normal_
-            ocupados = sum(not v.fin for v in self.canales)
+            # Los fuegos que arden en bucle tampoco cuentan: con media ciudad ardiendo llenaban el tope y ya no sonaban
+            # los pasos ni los disparos (1.8.6, foro 1055).
+            ocupados = sum(not v.fin and not (v.bucle and v.nombre.startswith(BUCLES_SIN_TOPE)) for v in self.canales)
             # La interfaz y la música (la radio, el hilo musical, Mi música) no cuentan para el tope: el tramo siguiente de
             # una canción siempre entra (1.8.5, issue 130).
             if ocupados >= limite and not bucle and cat not in ("interfaz", "musica"):
@@ -379,6 +384,7 @@ class Mezclador:
                 c.apag = self._variante(muestra, bucle, True)
         c.rate = c.rate_obj = max(0.05, float(tono))
         c.bucle = bucle
+        c.callar_dentro = bucle and callar_dentro(nombre)
         c.vol = vol
         c.cat = cat
         c.xy = xy
@@ -467,7 +473,9 @@ class Mezclador:
 
     def pausar_canal(self, c):
         if self.puerta_interior and c.xy and c.grupo == "vehiculos":
-            return False
+            # La calle se oye desde dentro, amortiguada, aunque el mundo esté en pausa; pero entonces nada se mueve, y una
+            # sirena que pasaba se quedaría sonando fija en la puerta: esa calla hasta que el mundo vuelve a correr.
+            return self.mundo_pausado and c.callar_dentro
         return self.mundo_pausado and c.cat in ("efectos", "ambiente")
 
     def _calcular(self, c):

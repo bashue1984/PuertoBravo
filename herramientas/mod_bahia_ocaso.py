@@ -320,7 +320,7 @@ def crear(ARMAS, VEHICULOS, SUSTANCIAS, clon):
         {"id": "oc19", "titulo": "El convoy", "capitulo": 43, "contacto": F, "lugar": "oc_taberna", "requiere": ["oc18"],
          "resumen": "Arizmendi quiere sacar de la ciudad las bombas principales de la desaladora.",
          "pasos": [D((F, "La Arizmendi sabe que pierde la concesión. Si se va, se lleva las bombas grandes en un blindado, y sin ellas no hay desaladora para nadie."),
-                     (F, "El blindado está cargando en la sede. Tú lo sacas y nosotros lo escondemos entre la chatarra. Te va a seguir hasta el ejército.")),
+                     (F, "El blindado está cargando en la sede. Tú lo sacas y nosotros lo escondemos entre la chatarra. Te va a seguir toda la policía de la ciudad.")),
                    {"tipo": "robar", "lugar": "oc_sede", "modelo": "blindado", "nombre": "el blindado de las bombas", "busqueda": 4, "texto": "Hazte con el blindado que carga junto a la Sede de Aguas del Ocaso."},
                    {"tipo": "policia", "nivel": 3, "texto": "Tienes a toda la ciudad detrás. Despístalos."},
                    {"tipo": "entregar", "lugar": "oc_chatarreria", "salud_min": 25, "texto": "Esconde el blindado en la Chatarrería La Fundición."},

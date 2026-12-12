@@ -22,9 +22,15 @@ INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
 
 class Ceremonia:
     """Una escena de oído con tiempo: los momentos van pasando solos; en algunos se elige. En un servidor no se para el
-    mundo de los demás: mientras dura, quedas a salvo (enlinea.sv_estado), y se dice al empezar."""
+    mundo de los demás: mientras dura, quedas a salvo (enlinea.sv_estado), y se dice al empezar.
+
+    El momento siguiente espera al menos lo que se tarda en leer lo que se acaba de decir (LECTOR_BASE más LECTOR_LETRAS
+    letras por segundo): una explicación larga, como las de la audioguía, ya no la corta el menú siguiente (1.8.6, issue
+    136). Intro sigue pasando al momento siguiente cuando quieras."""
     pausa_mundo = True
     a_salvo = True
+    LECTOR_BASE = 0.6
+    LECTOR_LETRAS = 13.0
 
     def __init__(self, p, titulo, al_acabar=None, al_salir=None, final=None):
         self.p = p
@@ -44,6 +50,7 @@ class Ceremonia:
         self.total = 0
         self.bucles = []
         self._pendiente = None           # lo que pasa si se cierra sin elegir lo que había encima (una entrada de texto)
+        self._lectura = 0.0              # lo que se tarda en leer lo dicho en el momento de ahora
 
     # ------------------------------------------------------------------ montar
     def paso(self, seg, parte, fn):
@@ -64,6 +71,7 @@ class Ceremonia:
         texto = I.hueco(texto)
         if texto:
             self.ultimo = texto
+            self._lectura += self.LECTOR_BASE + len(texto) / self.LECTOR_LETRAS
             self.app.decir(texto, interrumpir)
 
     def son(self, nombre, **kw):
@@ -144,8 +152,9 @@ class Ceremonia:
             _, parte, fn = self.pasos.pop(0)
             self.parte = parte or self.parte
             self.hechos += 1
+            self._lectura = 0.0
             fn()
-            self.t = self.pasos[0][0] if self.pasos else 1.5
+            self.t = max(self.pasos[0][0] if self.pasos else 1.5, self._lectura)
 
     def tecla(self, ev):
         k = ev.key

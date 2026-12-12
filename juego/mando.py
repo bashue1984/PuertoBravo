@@ -315,6 +315,7 @@ MENU_ACCIONES = [
     (tr("Volver al objetivo de la misión: GPS y radar"), K.K_o, S, "ambos", None, tr("Deja cualquier desvío, marca en el GPS lo que pide la misión o el trabajo y, si está cerca, lo deja elegido en el radar."), False),
     (tr("Recuperar el último destino que quitaste del GPS"), K.K_g, C, "ambos", None, tr("El destino o el desvío que cancelaste por última vez vuelve al GPS, sin tener que buscarlo otra vez."), False),
     (tr("Lista de lugares, para marcar un destino"), K.K_l, 0, "ambos", None, None, False),
+    (tr("Oír la última notificación del móvil"), K.K_m, C, "ambos", None, tr("Sin abrir el móvil: la última que te ha llegado, con su hora, y cuántas te quedan sin leer."), False),
     (tr("Abrir el ordenador portátil"), K.K_m, S, "ambos", None,
      tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado."), False),
     (tr("Explorador de mapa"), K.K_F9, 0, "ambos", None, tr("Recorre la localidad con un cursor, cruce a cruce, sin mover al personaje."), False),

@@ -112,6 +112,7 @@ _NUM = {
         "muy_largo": (tr("Minutos reales del día muy largo"), "", 5, 1440),
         "minimo": (tr("A tu gusto, como poco"), "", 5, 1440),
         "maximo": (tr("A tu gusto, como mucho"), "", 5, 1440),
+        "tiempo_real": (tr("Minutos reales del día de tiempo real"), tr("Un día de verdad, 1440."), 5, 2880),
     },
     "robo_vehiculos": {
         "base_hora": (tr("Riesgo de robo por hora, de base"), tr("Por ciento por hora para un vehículo aparcado en la calle, antes de multiplicar por lo demás."), 0, 100),

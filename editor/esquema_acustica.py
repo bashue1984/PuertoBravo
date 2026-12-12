@@ -26,6 +26,10 @@ ESQUEMAS = {
         c("protegidos", tr("Señales que suenan siempre igual"), "refs",
           tr("Además de las señales de orientación del juego, que ya lo están: nada las tapa, las apaga ni las baja en la mezcla. Pon aquí las tuyas si sirven para orientarse."),
           ref="sonido", grupo=tr("Señales")),
+        c("callar_dentro", tr("Bucles de la calle que callan dentro de un local"), "textos",
+          tr("Uno por línea: el principio del nombre del sonido, como sirena. Desde dentro la calle se oye por la puerta, pero con un menú abierto "
+             "nada se mueve: estos bucles callan hasta que sales, para que una sirena que pasaba no se quede sonando fija en la puerta."),
+          grupo=tr("Señales")),
         c("lluvia_cabina", tr("Lluvia dentro de un vehículo cerrado"), "ref", ref="sonido", defecto="lluvia_cabina", grupo=tr("Lluvia")),
         c("lluvia_suelo_duro", tr("Lluvia sobre suelo duro"), "ref", ref="sonido", defecto="lluvia_suelo", grupo=tr("Lluvia")),
         c("lluvia_suelo_blando", tr("Lluvia sobre suelo blando"), "ref", ref="sonido", defecto="lluvia_charco", grupo=tr("Lluvia")),

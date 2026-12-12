@@ -88,10 +88,15 @@ def preparar(ruta_sesion, destino=None):
         return None
 
 
-def direccion_incidencia():
-    """La página para abrir una incidencia nueva, con el título y la plantilla; sin datos personales."""
+def direccion_incidencia(archivo=""):
+    """La página para abrir una incidencia nueva, con el título y la plantilla; sin datos personales.
+
+    Desde la 1.8.6 (issue 152) la plantilla ya no dice «Adjunto el informe» como si fuera solo: dice qué archivo hay que
+    adjuntar y cómo, porque llegaban incidencias con la plantilla vacía y sin el ZIP, y sin él no se sabe qué falló."""
     from . import VERSION
-    cuerpo = tr("Qué estaba haciendo cuando falló:\n\nQué pasó:\n\nAdjunto el informe del fallo (el archivo ZIP de la carpeta data, informes_fallo).")
+    cuerpo = tr("Qué estaba haciendo cuando falló:\n\nQué pasó:\n\nEl informe del fallo hay que adjuntarlo aquí: arrastra a este cuadro el archivo {a}, de la carpeta data, "
+                "informes_fallo, o pulsa el botón para adjuntar archivos, debajo del cuadro, y pega su ruta, que el juego ya ha copiado. "
+                "Sin el archivo no se puede saber qué falló.").format(a=archivo or "ZIP")
     return DONDE_ENVIAR + "/new?" + urllib.parse.urlencode({"title": tr("Fallo en la versión {v}").format(v=VERSION), "body": cuerpo})
 
 
@@ -124,7 +129,7 @@ def preparar_y_decir(app, ruta_sesion, abrir_web=True):
         texto += " " + tr("Su ruta está copiada: al adjuntar, pégala en el cuadro del nombre del archivo.")
     if abrir_web and not app.pruebas:
         try:
-            webbrowser.open(direccion_incidencia())
+            webbrowser.open(direccion_incidencia(os.path.basename(ruta)))
             texto += " " + tr("Se abre en tu navegador la página para contar el fallo en GitHub: cuenta qué hacías y adjunta el archivo. También vale enviarlo por Mastodon.")
         except Exception:
             pass

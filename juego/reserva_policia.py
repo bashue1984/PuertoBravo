@@ -36,6 +36,8 @@ AJ = Ajustes("reserva_policia", {
     "frases_cumplido": [tr("Encargo especial cumplido. La comisaría te ingresa {euros} euros: «Buen trabajo»."), tr("La central confirma: encargo cumplido. {euros} euros para ti.")],
     "frases_placa": [tr("El comisario te entrega {placa}. Desde hoy te pagan más por cada encargo."), tr("Te llega {placa}, con tu nombre grabado. No lo enseñes por ahí.")],
     "frases_baja": [tr("La comisaría te da de baja en la reserva: con antecedentes, no puedes seguir."), tr("Te llaman para decirte que tu pase a la reserva queda anulado.")],
+    "frases_cubre": [tr("Mientras dure el encargo, la comisaría responde por ti: ni multas ni denuncias por lo que pase en la persecución. Con la P pones en tu coche la luz con sirena."),
+                     tr("La central te da cobertura: en este encargo no te multan por correr ni te denuncian por los golpes de la persecución. La P enciende la luz con sirena en el techo.")],
     "frases_nivel": [tr("Central: con lo que llevas resuelto, desde hoy te pasamos avisos más duros. Y se pagan mejor."),
                      tr("La central sube tu nivel: avisos de más riesgo, menos margen y más paga.")],
 }, cero=("ciudadania_cumplido", "fallos_baja", "placa_bono", "prob_pocos", "prob_normal", "prob_muchos"))
@@ -178,6 +180,11 @@ class ReservaPolicia:
         if self._res_t > 0:
             return
         self._res_t = 1.0
+        v = self.j.veh
+        if self.sirena_propia and v is not None and not v.modelo.get("sirena") and not self.res_cubierto():
+            self.sirena_propia.parar()                           # acabado el encargo, la luz del techo vuelve a la guantera
+            self.sirena_propia = None
+            self.decir(tr("Encargo acabado: quitas la luz con sirena del techo."), True)
         if not self.en_reserva():
             return
         r = self.res()
@@ -208,6 +215,11 @@ class ReservaPolicia:
         quedan = max(0, int((float(p["hasta"]) - self.res_ahora()) // 60))
         return tr("Encargo especial de la comisaría: {nombre}, {euros} euros. Te quedan unas {h} horas para aceptarlo").format(
             nombre=self.txt(d.get("nombre", "")), euros=p["paga"], h=quedan)
+
+    def res_cubierto(self):
+        """¿Estás en un encargo especial con la cobertura de la comisaría? (opción «reserva_cubre», foro 1145)."""
+        return bool(self.mision and self.mision["def"].get("id") == "encargo_especial" and self.cfg["reserva_cubre"]
+                    and not getattr(self, "en_servidor", False))
 
     def res_aceptar_motivo(self):
         m = self.mundo
@@ -268,6 +280,8 @@ class ReservaPolicia:
                 self.decir(AJ.frase("frases_placa", placa=nueva))
         self._empezar_repetible({"id": "encargo_especial", "titulo": tr("Encargo especial: {nombre}").format(nombre=self.txt(d.get("nombre", ""))), "lugar": lugar.id,
                                  "contador": "encargos_especiales_mis", "al_completar": hecho, "pasos": [paso], "recompensa": {"dinero": 0}})
+        if self.res_cubierto():
+            self.decir(AJ.frase("frases_cubre"))
         return True
 
     def res_rechazar(self):
@@ -298,6 +312,16 @@ class ReservaPolicia:
             r["nivel_avisos"] = n
             self.decir(AJ.frase("frases_nivel"))
         return a
+
+
+def opciones(si_no):
+    """La opción de la cobertura, en La calle: gente, policía y bandas, con las demás de la reserva (menus_opciones.py)."""
+    return [si_no("reserva_cubre", tr("En un encargo especial, la comisaría te cubre"),
+                  tr("Con sí, que es lo de serie, mientras haces un encargo especial de la reserva vas como agente: no te multan por correr, por saltarte un semáforo "
+                     "ni por los radares, y los golpes a otros coches durante la persecución no son delito ni te los reclama la aseguradora, porque la comisaría se hace "
+                     "cargo. Con la P pones en tu coche la luz con sirena, para que el tráfico se aparte; en un seguimiento, ojo, que te delata. Atropellar a alguien o "
+                     "disparar sin motivo sí cuenta. Con no, en los encargos vas como cualquiera, con multas y denuncias. Solo jugando en solitario."),
+                  depende="agente_especial")]
 
 
 # ====================================================================== los menús

@@ -1,5 +1,5 @@
 {
-  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979). Y la persona que no se deja conquistar (juego/esquiva.py, foro 999 a 1001): sus números y frases (persona_esquiva; en «sitios», cada sitio como «lugar@desde-hasta»), sus dos fichas, mujer y hombre (perfiles_esquiva, como las personas de adultos.json) y sus escenas (escenas_esquiva: en qué fases sale cada una, de 0 a 3, y lo que suma o resta a su confianza cada reacción, con los días que deja de verse). En sus frases, {quien} es cómo la llamas, {n} su nombre y {h:él|ella} lo que cambia si es hombre o mujer.",
+  "nota": "La vida de cada día (1.8.4, foro): cómo se entera tu pareja de lo que haces a sus espaldas (juego/pareja_se_entera.py), el café, el té y las bebidas energéticas contra el sueño (juego/cafeina.py) y vender una casa tuya (juego/venta_casa.py). Los porcentajes van de 0 a 100. En las frases de la pareja, {n} es tu pareja y {quien} la persona con la que estuviste (si no se sabe su nombre, «alguien»); [o|a] cambia si eres hombre o mujer. Qué tiene cafeína lo dice cada bebida o producto en vida.json, con su campo «cafeina» (un café, 1). Desde la 1.8.5 (foro 976), las ventanillas del vehículo (juego/ventanillas.py) y desarmar con los puños (juego/desarme.py); y noquear con los puños, reducir a quien te ataca hasta que llegue la policía y lo que contesta el 112 (juego/noqueo.py, sección noqueo: en las frases, {nombre} es quien cae o reduces y {tiempo} lo que tarda la patrulla; [o|a] cambia si eres hombre o mujer). Y desde la 1.8.5 (issue 114), votar y ser miembro de mesa en las elecciones (juego/votar.py) e ir al baño (juego/bano.py), y lo que publican los tuyos en El Muelle (juego/muelle_gente.py, foro 979). Y la persona que no se deja conquistar (juego/esquiva.py, foro 999 a 1001): sus números y frases (persona_esquiva; en «sitios», cada sitio como «lugar@desde-hasta»), sus dos fichas, mujer y hombre (perfiles_esquiva, como las personas de adultos.json) y sus escenas (escenas_esquiva: en qué fases sale cada una, de 0 a 3, y lo que suma o resta a su confianza cada reacción, con los días que deja de verse). En sus frases, {quien} es cómo la llamas, {n} su nombre y {h:él|ella} lo que cambia si es hombre o mujer.",
   "pareja_se_entera": [
     {
       "id": "general",
@@ -243,6 +243,94 @@
       ],
       "frases_espera": [
         "Todavía estás recuperando el equilibrio."
+      ]
+    }
+  ],
+  "noqueo": [
+    {
+      "id": "general",
+      "ko_min": 25,
+      "ko_max": 45,
+      "ko_salud": 5,
+      "corto": 0.5,
+      "largo": 2.0,
+      "huye_segundos": 30,
+      "aviso_metros": 40,
+      "delito_civil": 2,
+      "delito_otro": 0.6,
+      "rep_banda": 2,
+      "reducir_metros": 2.5,
+      "suelta_metros": 8,
+      "detener_metros": 1.8,
+      "prestigio_detener": 1.5,
+      "vel_patrulla": 9,
+      "aviso_minimo": 60,
+      "aviso_margen": 40,
+      "intentos_patrulla": 8,
+      "aclarar_estrellas": 1,
+      "frases_ko": [
+        "{nombre} cae redondo al suelo y se queda sin sentido. Respira: está KO, no muerto.",
+        "Un golpe más y {nombre} se desploma, inconsciente. Tardará un rato en volver en sí."
+      ],
+      "frases_ko_defensa": [
+        "Te defendías: dejarle KO no es delito."
+      ],
+      "frases_ko_reducir": [
+        "Acércate y pulsa Intro para reducirle hasta que llegue la policía."
+      ],
+      "frases_ko_golpe": [
+        "{nombre} está KO: pegarle más no sirve de nada."
+      ],
+      "frases_despierta": [
+        "{nombre} vuelve en sí, se levanta como puede y se va corriendo.",
+        "{nombre} recobra el sentido, se pone en pie tambaleándose y huye."
+      ],
+      "frases_despierta_reducido": [
+        "{nombre} vuelve en sí, pero lo tienes bien sujeto contra el suelo."
+      ],
+      "frases_reduce": [
+        "Te echas sobre {nombre} y le inmovilizas contra el suelo, con un brazo a la espalda. No te alejes hasta que llegue la policía.",
+        "Le das la vuelta a {nombre} y le sujetas contra el suelo con la rodilla. No te alejes hasta que llegue la policía."
+      ],
+      "frases_suelta": [
+        "Te has alejado: {nombre} se suelta y huye."
+      ],
+      "frases_sueltas": [
+        "Sueltas a {nombre}, que se levanta y se va corriendo."
+      ],
+      "frases_detienen": [
+        "Los agentes esposan a {nombre} y se lo llevan detenido. «Buen trabajo. Gracias por la ayuda.»",
+        "Un agente le pone las esposas a {nombre} y se lo lleva al coche patrulla. «Ha hecho bien en llamarnos. Gracias.»"
+      ],
+      "frases_112_va": [
+        "Llamas al 112. «Emergencias, dígame.» Cuentas lo que pasa y dónde estás. «Una patrulla va para allá: llegará en {tiempo}.»"
+      ],
+      "frases_112_ya": [
+        "Llamas al 112 otra vez. «La patrulla ya va de camino: llegará en {tiempo}.»"
+      ],
+      "frases_112_sin_unidades": [
+        "Llamas al 112. «Ahora mismo no hay ninguna unidad libre. Póngase a salvo y vuelva a llamar en un momento.»"
+      ],
+      "frases_112_sin_policia": [
+        "Llamas al 112, pero aquí no hay policía: no va a venir nadie. Tendrás que arreglártelas sol[o|a]."
+      ],
+      "frases_112_buscado": [
+        "Llamas al 112, pero la policía te está buscando a ti: las patrullas que vengan, vendrán a por ti."
+      ],
+      "frases_112_aclaras": [
+        "Cuentas que te estabas defendiendo y te creen: ya no te buscan."
+      ],
+      "frases_112_servidor": [
+        "Llamas al 112 y das el aviso. En este servidor, la policía la llevan los agentes que ven todos los jugadores."
+      ],
+      "tiempo_segundos": [
+        "unos {n} segundos"
+      ],
+      "tiempo_minuto": [
+        "un minuto"
+      ],
+      "tiempo_minutos": [
+        "unos {n} minutos"
       ]
     }
   ],

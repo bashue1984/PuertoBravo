@@ -17,6 +17,7 @@ data/datos/golpes_oficios.json.
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -67,7 +68,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["golpe_reconocimiento"] == "si" and not p.en_servidor
+    return p.cfg["golpe_reconocimiento"] == "si" and contenido.permite(p, "reconocimiento")
 
 
 def objetivo_de(l):

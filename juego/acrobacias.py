@@ -156,7 +156,7 @@ class Acrobacias:
             return
         ahora = self.t
         self._t_rampa_toque -= dt
-        for r in rampas_de(self.mundo.id):
+        for r in rampas_de(self.mundo.id) + self.sis.parque_rampas.rampas(self.mundo.id):      # y las del parque de rampas (issue 156)
             dx, dy = M.DIRS[r["dir"]]
             a = (v.x - r["x"]) * dx + (v.y - r["y"]) * dy
             a0 = (x0 - r["x"]) * dx + (y0 - r["y"]) * dy
@@ -268,6 +268,8 @@ class Acrobacias:
         j = self.j
         self.decir(AJ.frase("frases_limpio", metros=M.metros(metros)))
         j.stats["saltos_limpios"] = j.stats.get("saltos_limpios", 0) + 1
+        if r.get("parque"):                                      # las del parque cuentan en su tanda, no en la colección (parque_rampas.py)
+            return self.sis.parque_rampas.salto_limpio(r, metros)
         if r["id"] in j.saltos:
             premio = AJ.entero("premio_repetido")
         else:

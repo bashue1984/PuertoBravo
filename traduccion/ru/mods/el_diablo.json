@@ -1,7 +1,7 @@
 {
  "textos": {
   "El Diablo": "Эль Дьябло",
-  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo.": "Агентство наёмных убийц в подсобке портового бара Эль Пургаторио и человек, который им руководит: Эль Дьябло. Он не предупреждает и не торгуется: он только даёт имена. Четыре миссии с убийствами и погонями, пять новых контрактов на досках заказов и револьвер с глушителем, Рог Дьявола.",
+  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo.": "Агентство наёмных убийц в подсобке портового бара Эль Пургаторио и человек, который им руководит: Эль Дьябло. Он не предупреждает и не торгуется: он только даёт имена. Четыре миссии с убийствами и погонями, шесть новых контрактов на его доске заказов (включая отвлечение полиции, когда та находит Эль Пургаторио) и револьвер с глушителем, Рог Дьявола.",
   "El Purgatorio, la agencia de El Diablo": "Эль Пургаторио, агентство Эль Дьябло",
   "Un bar sin letrero con la persiana a medio bajar. En la trastienda, detrás de una cortina roja, El Diablo reparte nombres. En el tablón de la barra cuelgan sus contratos.": "Бар без вывески с полуопущенными жалюзи. В подсобке, за красной занавеской, Эль Дьябло раздаёт имена. На доске у стойки висят его контракты.",
   "El primer nombre": "Первое имя",
@@ -60,6 +60,8 @@
   "El Diablo: el rastro": "Эль Дьябло: след",
   "Nadie sabe dónde duerme {quien}, pero su recadero sale de {lugar}. Síguele, y cuando llegue, termina el trabajo.": "Никто не знает, где спит {quien}, но его посыльный выходит из {lugar}. Идите за ним, а когда он придёт, закончите работу.",
   "El Diablo: el convoy": "Эль Дьябло: конвой",
-  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} едет в {lugar} с {n} охранниками, и ещё его люди подъедут на машине, как только прозвучит первый выстрел. Эль Дьябло платит за всех."
+  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} едет в {lugar} с {n} охранниками, и ещё его люди подъедут на машине, как только прозвучит первый выстрел. Эль Дьябло платит за всех.",
+  "El Diablo: redada en El Purgatorio": "Эль Дьябло: облава на Эль Пургаторио",
+  "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape.": "Полиция нашла Эль Пургаторио и едет арестовывать {persona}. Уведите патрули подальше от двери и отвлекайте их, пока не удастся сбежать."
  }
 }

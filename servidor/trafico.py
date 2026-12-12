@@ -102,7 +102,7 @@ class Trafico:
         ahora = time.monotonic()
         gente = {}
         for j in self.jugadores.values():
-            if j.dentro and not j.bot and j.mapa is not None:
+            if j.dentro and not j.bot and j.mapa is not None and self.instancia_de(j) is None:      # en una escena privada no hay tráfico
                 gente.setdefault(j.mapa, []).append(j)
         for ident, c in list(self.trafico.items()):
             x, y, _ = self.tr_pos(c)

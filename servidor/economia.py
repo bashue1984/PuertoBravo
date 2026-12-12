@@ -56,6 +56,8 @@ class Economia:
                 ajeno = min(-delta, j.descuento)              # lo que le han quitado no es un gasto suyo
                 j.descuento -= ajeno
                 j.gasto_pend += -delta - ajeno                # y por si se corta la conexión antes de que guarde el personaje
+                if getattr(j, "cn", None) is not None:        # lo gastado cuenta para la liquidación de lo privado (contenido.py)
+                    j.cn.gastado += -delta - ajeno
             j.saldo = total
             if j.prop_pend:
                 self._ver_pagos(j)

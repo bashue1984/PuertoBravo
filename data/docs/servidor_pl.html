@@ -42,6 +42,7 @@ a { color: #9fd0ff; }
 <li><a href="#grandes">Serwery z dużą liczbą ludzi</a></li>
 <li><a href="#problemas">Rozwiązywanie problemów</a></li>
 <li><a href="#privacidad">Co przechowuje serwer</a></li>
+<li><a href="#contenido">To, co jest bez połączenia, a gra się online: profil treści</a></li>
 <li><a href="#opciones">Wszystkie opcje konfiguracji</a></li>
 </ol>
 
@@ -401,6 +402,11 @@ a { color: #9fd0ff; }
 <li><code>notes (notas)</code>: notatki zostawione przez graczy; notas borrar i numer, todas albo imię gracza, usuwa je.</li>
 <li><code>market (mercado)</code>: ceny czarnego rynku; mercado boletin czyta biuletyn teraz; mercado, produkt i procent ustawia cenę.</li>
 <li><code>season (temporada)</code>: trwające wydarzenie sezonowe i lista; temporada lanzar i wydarzenie, temporada programar, wydarzenie i godzina, temporada parar i temporada quitar, które anuluje zaplanowane.</li>
+<li><code>content (contenido)</code>: to, w co gra się online: profil, każda zdolność i liczby rozliczenia; contenido preajuste i nazwa to zmienia (basico, rol_completo, pve_realista, amigos); contenido oleada i liczba włącza prywatnie zdolności do tej fali.</li>
+<li><code>settlements (liquidaciones)</code>: ostatnie rozliczenia pieniędzy i oznaczone konta; z nazwą na końcu, jej własne.</li>
+<li><code>release (liberar) imię</code>: oddaje mu to, co serwer zatrzymał za dziwne zyski, i zdejmuje oznaczenie.</li>
+<li><code>revert (revertir) nazwa euro</code>: zabiera te euro z tego, co ma przy sobie, co najwyżej tyle, ile ma; nigdy nie rusza domów, interesów ani pojazdów.</li>
+<li><code>instances (instancias)</code>: sceny prywatne w toku i te, które można odzyskać.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Nazwy graczy wpisuje się dokładnie tak, jak brzmią, ze spacjami. Na przykład <code>expulsar Ana la Rápida</code> albo <code>decir Ana la Rápida: baja la música</code>.</p>
@@ -698,11 +704,74 @@ a { color: #9fd0ff; }
 <li>Wiadomości z czatu nie są przechowywane, także te z kanałów fabularnych. Zdanie z karty, które pisze każdy gracz, jest przechowywane, razem z jego kontem, i usuwane razem z nim.</li>
 <li>Z radia w pojazdach przez serwer przechodzi tylko krótka nazwa stacji z gry, i nie jest przechowywana.</li>
 <li>Od wersji 1.8.3 ulica między graczami: notatki, zlecenia z targu zleceń z ich depozytami i oczekującymi dostawami, ceny na czarnym rynku i wydarzenia sezonowe są zapisywane w danych serwera i przetrwają ponowne uruchomienia i przerwy w zasilaniu. Każda notatka ma nazwę tego, kto ją zostawił, i usuwa się sama, gdy wygaśnie. Echa tych, którzy padają, istnieją tylko w pamięci i nie są zapisywane.</li>
+<li>Od wersji 1.8.6, przy włączonych treściach online: audyt rozliczeń każdego gracza (źródło, to, co zadeklarowano, uznano i obcięto, oraz anomalie), który sam się kasuje po upływie dni z <code>auditoria_dias</code>; a na jego koncie księga tego, co prywatne: kupione własne interesy, odebrane już misje Historii, jego anomalie i to, co zatrzymano. Sceny prywatne w toku są zapisywane, żeby można je było odzyskać po przerwie.</li>
 <li>Hasło wejścia, jeśli go używasz, jest zapisane w <code>servidor.conf</code>: nie udostępniaj tego pliku.</li>
 <li>Jeśli prowadzisz serwer otwarty dla obcych, odpowiadasz za ich dane: powiedz o tym swoim ludziom i usuń konto każdego, kto o to poprosi. Robi się to przyciskiem Usuń konto, na karcie Konta w panelu, albo poleceniem <code>borrarcuenta</code> z nazwą.</li>
 </ul>
 
-<h2 id="opciones">24. Wszystkie opcje konfiguracji</h2>
+<h2 id="contenido">24. To, co jest bez połączenia, a gra się online: profil treści</h2>
+<p>Od wersji 1.8.6 twój serwer może pozwolić grać online w dużą część tego, co gra ma bez połączenia i co dotąd na serwerze było wyłączone: własne interesy i ich klientelę, codzienne życie, zawody, w które się gra, prawdziwe wędkarstwo, przestępstwa na własną rękę, Historie miasta i Urnę, gry hazardowe, życie miasta, święta, zasady świata, bandę postaci, podróże do innych epok (także New Calder, 1929), pojazdy w szczegółach i rany. Jest pomyślane tak, żeby niczego nie zepsuć: z domyślnym profilem, podstawowym, wszystko zostaje jak dawniej.</p>
+<h3>Piętnaście bloków i ich trzy tryby</h3>
+<p>Treści są podzielone na piętnaście bloków, które nazywamy zdolnościami. Każda ma jeden z trzech trybów:</p>
+<ul>
+<li><code>no</code>: jak zawsze; nie gra się w to na twoim serwerze.</li>
+<li><code>privado</code>: symuluje to gra każdego gracza, jak bez połączenia, a serwer uzasadnia jego pieniądze od razu, sprawdza je co godzinę gry i obcina swoimi limitami.</li>
+<li><code>comun</code>: dodatkowo hostuje to albo rozsądza serwer dla wszystkich. Ma to sens tylko w siedmiu: w interesach popyt wynika z tego, co sprzedają wszyscy; we wędkarstwie cena ryby; w świętach serwer mówi wszystkim, co dziś się obchodzi; w zasadach świata ogłasza naraz zdarzenia zależne tylko od godziny, deszczu lub dnia; w grach hazardowych jackpot automatów jackpotowych jest jeden dla wszystkich; w przestępstwach włamania grupowe odbywają się w swojej scenie prywatnej; a w ranach ofiara ciosu między graczami, który już rozsądził serwer, odczuwa jego rany. W pozostałych <code>comun</code> działa jak <code>privado</code>, a serwer ostrzega o tym przy wczytywaniu konfiguracji.</li>
+</ul>
+<p>Popyt na interesy i cena ryby wahają się od 80 do 120 procent, a w każdy poniedziałek gry biuletyn miasta mówi o tym wszystkim, razem ze zmianami profilu z tego tygodnia.</p>
+<p>Zależnie od tego, co włączysz, twój serwer ogłasza się z poziomem: podstawowy, jeśli wszystko jest na <code>no</code>; mieszany, jeśli jest tylko <code>privado</code>; rozszerzony, jeśli coś jest na <code>comun</code>.</p>
+<h3>Profile</h3>
+<p>Wybiera się je opcją <code>perfil_contenido</code>, na karcie Treści online w panelu albo w <code>servidor.conf</code>. Każdy profil działa też pod swoją angielską nazwą:</p>
+<ul>
+<li><code>basico</code> (<code>core</code>): podstawowy, jak zawsze. Jest domyślny.</li>
+<li><code>rol_completo</code> (<code>full</code>): wszystko prywatnie, z wyjątkiem świąt, zasad świata i wędkarstwa, wspólnych, oraz ran, wyłączonych.</li>
+<li><code>pve_realista</code> (<code>pve</code>): jak pełna rola, a dodatkowo rany prywatnie, przeciw ludziom z gry.</li>
+<li><code>amigos</code> (<code>friends</code>): wszystko prywatnie, a rany wspólnie, także w ciosach między graczami. Tylko dla zaufanych ludzi.</li>
+<li><code>a_medida</code> (<code>custom</code>): rządzi każda z piętnastu opcji <code>cn_vida</code>, <code>cn_oficios</code>, <code>cn_negocios</code>, <code>cn_clientela</code>, <code>cn_pesca</code>, <code>cn_delitos</code>, <code>cn_historias</code>, <code>cn_azar</code>, <code>cn_ciudad</code>, <code>cn_fiestas</code>, <code>cn_reglas</code>, <code>cn_banda</code>, <code>cn_epocas</code>, <code>cn_vehiculos</code> i <code>cn_heridas</code>, każda z <code>no</code>, <code>privado</code> albo <code>comun</code>, które można też pisać <code>off</code>, <code>private</code> i <code>shared</code>. Pierwsze siedem jest na karcie Treści online, a pozostałe na karcie Treści online: więcej. Poza <code>a_medida</code> się nie liczą.</li>
+</ul>
+<p>Rany wspólnie z walką między graczami (<code>pvp</code>) i wspólną policją (<code>policia</code>) to najbardziej ryzykowne ustawienie: każdy cios między graczami zostawia rany u ofiary. Serwer ostrzega o tym przy wczytywaniu konfiguracji.</p>
+<h3>Ile się gra z każdym profilem</h3>
+<p>Cała lista tego, co jest bez połączenia, 48 systemów, jest w grze, w <code>contenido_en_linea.json</code>, każdy z klasą, falą i zdolnością. Dwóch nie gra się nigdy online: ratusza i wyborów, bo miastem wszystkich zarządza ten, kto prowadzi serwer; oraz gier ekstremalnych, stałej śmierci i długości dnia, bo postać zapisuje serwer, a zegar jest ten sam dla wszystkich. Z pozostałych 46 z <code>rol_completo</code> gra się online w 43, czyli 93,5 procent. Trzech brakujących to te z fali 5, które idą z ranami, w tym profilu wyłączonymi: rany, amunicja, tłumienie, rykoszety i wiatr; niszczenie pojazdów i reakcja ludzi; oraz wojny band na ulicy, karetki, patrole i poddawanie się. Włącza się je zdolnością ran, w <code>pve_realista</code>, w <code>amigos</code> albo na miarę.</p>
+<p>Poza tym nigdy nie gra się online, a telefon każdego gracza mówi dlaczego: tryb budowy, ratusz i polityka, klimat i długość dnia, gry ekstremalne, świat, który otwiera się powoli, więzienie i zawód policjanta, dzielnice bandy postaci, karetki, pożyczki, podatki i kredyty hipoteczne oraz zatrzymanie teraźniejszości podczas podróży do innej epoki. Sny podczas snu, substancje odbierające wolę i czas rzeczywisty z wersji 1.8.6 są tylko do gry solo.</p>
+<h3>Włączanie falami</h3>
+<p>Każda zdolność działa osobno, a są uporządkowane w pięć fal, od najprostszej do najdelikatniejszej: 1, codzienne życie i zawody; 2, interesy, klientela, wędkarstwo, przestępstwa, Historie i los; 3, miasto, święta, zasady świata i banda; 4, epoki; i 5, pojazdy w szczegółach i rany. Możesz włączyć 1 bez 2 albo 2 bez 3 i zobaczyć, jak idzie, zanim pójdziesz dalej.</p>
+<h3>Polecenia konsoli</h3>
+<p>Działają w konsoli, w panelu i, dla tego, kto administruje, na czacie z ukośnikiem na początku. Wszystkie mają angielską nazwę, w nawiasie:</p>
+<ul>
+<li><code>contenido</code> (<code>content</code>): profil, poziom, każda zdolność ze swoim trybem i liczby rozliczenia: rozliczenia, zduplikowane, odrzucone, obcięte euro, anomalie, oznaczenia, to, co zatrzymano, sceny prywatne w toku, połączenia zerwane w trakcie rozliczenia, rzuty losu sprawdzone i odrzucone oraz ile trwa każda runda serwera, średnio i najwyżej.</li>
+<li><code>contenido preajuste rol_completo</code> (<code>content preset full</code>): zmienia profil od razu, na <code>basico</code>, <code>rol_completo</code>, <code>pve_realista</code> albo <code>amigos</code>.</li>
+<li><code>contenido oleada 2</code> (<code>content wave 2</code>): przechodzi na <code>a_medida</code> i włącza prywatnie zdolności z fal od 1 do 2, a pozostałe wyłącza; to, co już było wspólne w tych falach, zostaje wspólne. Od 0 do 5.</li>
+<li><code>liquidaciones</code> (<code>settlements</code>): ostatnie rozliczenia pieniędzy i oznaczone konta; z nazwą gracza na końcu, jego własne.</li>
+<li><code>liberar nombre</code> (<code>release</code>): oddaje mu to, co serwer zatrzymał, i zdejmuje oznaczenie. Jeśli go nie ma w środku, dostaje to po ponownym wejściu.</li>
+<li><code>revertir nombre euros</code> (<code>revert</code>): zabiera te euro z pieniędzy, które ma przy sobie, co najwyżej tyle, ile ma. Nigdy nie rusza domów, interesów ani pojazdów. Jeśli go nie ma w środku, dzieje się to po ponownym wejściu.</li>
+<li><code>instancias</code> (<code>instances</code>): sceny prywatne w toku i te, które można odzyskać.</li>
+</ul>
+<p>To, co zmieniają <code>contenido preajuste</code> i <code>contenido oleada</code>, trwa do restartu serwera: żeby było na stałe, wpisz to w konfiguracji. Zmiana profilu przy działającym serwerze, z konsoli, z panelu albo przez <code>recargar</code>, działa od razu: gra każdego gracza dostaje nowy profil, a wszyscy słyszą ostrzeżenie. Powrót do <code>basico</code> wyłącza wszystko, niczego nie kasując: to, co każdy ma zapisane, i audyt zostają. Polecenie <code>estado</code> mówi też, jaki jest profil i jak idzie rozliczenie.</p>
+<h3>Pieniądze z tego, co prywatne: uzasadnianie, rozliczanie i audyt</h3>
+<p>Z <code>economia = si</code> pieniądze z tego, co prywatne, nie zostają bez kontroli:</p>
+<ul>
+<li>Za każdym razem, gdy gracz coś zarabia prywatną mechaniką, jego gra mówi o tym serwerowi, zanim to doda. Serwer uznaje to do dwóch limitów na godzinę zegarową: jednego na każde źródło (interesy, klientela, włamanie, zawód, automaty...), który wynika z tego, ile najwyżej dają dane gry w godzinę gry, razy <code>techo_pct</code>; i drugiego na całe to, co prywatne, razem, <code>privado_euros_hora</code>. To, co uznane, nie zużywa zysku na godzinę; to, co przekracza limity, nie jest uznawane i liczy się do anomalii.</li>
+<li>Co godzinę gry i przy wyjściu jego gra wysyła podsumowanie z numerem, który się nie powtarza, i podpisem jego sesji. Serwer nie daje za nie pieniędzy: porównuje je z tym, co widział, zapisuje w audycie i prowadzi rachunek anomalii, które z wolna się zapomina. Z <code>anomalias_marca</code> konto zostaje oznaczone i zapisane w rejestrze; z <code>anomalias_retener</code> to, co zarobi potem na własną rękę, zostaje zatrzymane, bez utraty, dopóki go nie zwolnisz poleceniem <code>liberar</code>. Jeśli połączenie się zerwie, obowiązuje to, co serwer zaakceptował ostatnio.</li>
+<li>Nagrody z Historii miasta i z Urny odbiera się raz na konto. Automaty proszą serwer o ziarno, który powtarza każdy nagrodzony rzut, zanim uzna nagrodę. Poszukiwanie, które podnoszą prywatne przestępstwa, ma limit na godzinę.</li>
+<li>To, co twoja gra zapisuje z tego, co prywatne, jest w postaci, z sumą kontrolną i limitem rozmiaru: jeśli ktoś ruszy to ręcznie, zostaje to, co było wcześniej, i zostaje to zapisane.</li>
+</ul>
+<h3>Sceny prywatne</h3>
+<p>Włamania do domów, ciemne interesy, półświatek, jubiler, Historie miasta i podróże do innej epoki odbywają się w scenie prywatnej: gracz, sam albo ze swoją grupą, jest bezpieczny jak w scenie w częściach (nie rani i nie jest ranny), a serwer nie umieszcza tam ruchu, ludzi ani policji; inni widzą, jak wchodzi jednymi drzwiami i znowu wychodzi. Po zakończeniu serwer uznaje najwyżej sufit tego rodzaju sceny na osobę, dzieli po równo i stosuje poszukiwanie, z jego limitem. Jeśli odejdzie ten, kto ją zaczął, scena jest porzucana bez łupu. Jeśli padnie serwer albo gra, scena jest zapisywana i można ją odzyskać po powrocie; jeśli wygaśnie, uznaje się jej ostatni punkt kontrolny, bez poszukiwania, i zostaje w audycie.</p>
+<p>Jej opcje, na karcie Rozliczenie i sceny prywatne: <code>techo_pct</code>, procent tego, co dają dane, który jest uznawany z każdego źródła (domyślnie 100); <code>privado_euros_hora</code>, euro z całego tego, co prywatne, na godzinę zegarową (60 000; z 0 nic); <code>auditoria_dias</code>, dni przechowywania audytu (30); <code>anomalias_marca</code> i <code>anomalias_retener</code> (3 i 6); <code>instancias_max</code>, sceny prywatne naraz na całym serwerze (64; z 0 żadnej, a gra się bez sceny, która je chroni); <code>instancia_minutos</code>, ile trwa scena (30); i <code>instancia_grupo_max</code>, ilu ludzi się w niej mieści (4).</p>
+<h3>Co widzą gracze</h3>
+<ul>
+<li>Przed wejściem, ze swojej listy serwerów, mogą zapytać, w co się gra na twoim i ilu jest ludzi: serwer odpowiada i zamyka połączenie, bez wchodzenia.</li>
+<li>Przy wejściu powitanie mówi o poziomie; a w telefonie, Online, Dane i zasady tego serwera, każda zdolność ze swoim stanem, limity tego, co prywatne, to, co mają zatrzymane, i to, w co nigdy nie gra się online.</li>
+<li>Każdy gracz ustawia swój własny sufit w swoich opcjach: wszystko, co ma serwer, podstawy albo na miarę. Obowiązuje niższy z dwóch.</li>
+</ul>
+<h3>Z różnymi wersjami</h3>
+<ul>
+<li>Gra starsza niż 1.8.6 na twoim serwerze gra w podstawowym, jak zawsze, i dostaje tylko ostrzeżenia tekstowe.</li>
+<li>Gra z 1.8.6 na starszym serwerze zostawia wszystko jak dawniej.</li>
+<li>Nie zmienia odcisku świata: to, co nowe, jest prywatne. Limity każdego źródła przychodzą ze światem z 1.8.6, który przynosi pierwszy gracz wchodzący z tą wersją; do tego czasu serwer używa swoich domyślnych.</li>
+</ul>
+
+<h2 id="opciones">25. Wszystkie opcje konfiguracji</h2>
 <p>Każda opcja jest w osobnym wierszu <code>servidor.conf</code>, w postaci <code>nombre = valor</code>. Wiersze zaczynające się od krzyżyka to komentarze. W panelu są w Konfiguracji, Control+P, każda grupa na swojej karcie.</p>
 <p>Większość działa przy włączonym serwerze: z panelu po zatwierdzeniu; tekstowo po poleceniu <code>recargar</code>. Niektóre zasady, na przykład ruch uliczny, policję, przechodniów, walkę, treści dla dorosłych i ceny, gra każdego gracza dostaje przy wejściu: kto już jest w środku, odczuje je w pełni po ponownym wejściu. Te, które wymagają ponownego uruchomienia serwera, mówią o tym.</p>
 <!-- OPCIONES:INICIO -->
@@ -1416,6 +1485,20 @@ a { color: #9fd0ff; }
 <li>Domyślnie: <code>si</code>.</li>
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
+<h4>Społeczność graczy: <code>comunidad_jugadores</code></h4>
+<p>Przy tak, z menu Online gracze mogą zakładać sojusze, publikować nagłówki w prasie graczy, wpłacać do funduszu wzajemnego, który pomaga temu, kto wpadnie, prosić o opiekuna lub zgłaszać się na opiekuna, zawierać kontrakty z depozytem i wystawiać na aukcję przedmioty z targu zleceń. Potrzebna jest wersja gry 1.8.6 lub nowsza. Przy nie nic z tego.</p>
+<ul>
+<li>Wartości: si albo no.</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Zasady serwera: <code>normas_servidor</code></h4>
+<p>Zasady twojego serwera, które każdy gracz może przeczytać w społeczności. Puste: brak zasad.</p>
+<ul>
+<li>Tekst do 600 liter.</li>
+<li>Domyślnie: puste.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
 <h4>Limit wypłat z targu zleceń na godzinę: <code>lonja_tope_hora</code></h4>
 <p>Najwięcej, ile gracz może pobrać na godzinę z targu zleceń, w euro. To, co przekroczy limit, nie przepada: pobierze to w następnej godzinie. Wracające depozyty się nie liczą. Przy 0 bez limitu.</p>
 <ul>
@@ -1431,10 +1514,250 @@ a { color: #9fd0ff; }
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Wydarzenia sezonowe: <code>sucesos_temporada</code></h4>
-<p>Przy tak administrator może uruchomić wydarzenie z listy w danych gry (obławę Gwardii Cywilnej, ładunek do przechwycenia, święto z premią za dostawy), od razu albo o określonej godzinie, z panelu lub poleceniem temporada. Zapowiada je pirackie radio, ma prawdziwy skutek i ogłasza się, jak się skończyło. Przy nie żadne nie jest uruchamiane, a trwające się kończy.</p>
+<p>Przy tak, administrator może uruchomić wydarzenie z listy w danych gry (obławę Straży Portowej, ładunek do przechwycenia, imprezę z premią za dostawy), od razu albo o określonej godzinie, z panelu albo poleceniem temporada. Ogłasza je pirackie radio, ma prawdziwy skutek i ogłaszane jest, jak się kończy. Przy nie żadne nie zostaje uruchomione, a trwające się kończy.</p>
 <ul>
 <li>Wartości: si albo no.</li>
 <li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h3>Treści online</h3>
+<p>W co gra się online z tego, co jest offline: cały profil albo, na miarę, życie, zawody, interesy, klienci, wędkarstwo, przestępstwa i historie.</p>
+<h4>Profil treści: <code>perfil_contenido</code></h4>
+<p>W co gra się online z tego, co gra ma offline. Z podstawowym jak zawsze: wszystko, co dawniej było wyłączone na serwerze, nadal jest wyłączone. Z pełną rolą prawie wszystko jest grane: własne interesy, klienci, codzienne życie, zawody, banda postaci, przestępstwa na własną rękę, historie, epoki i los, prywatnie (symuluje to gra każdego, a serwer uzasadnia pieniądze od razu, sprawdza co godzinę i obcina swoimi sufitami), a święta, zasady świata i wędkarstwo we wspólnym; rany wyłączone. Z realizmem bez walki między graczami jak pełna rola, a dodatkowo rany przeciw ludziom z gry. Z przyjaciółmi wszystko prywatnie, a rany także w ciosach między graczami. Z „na miarę” rządzi każda z opcji tej zakładki. Gra sprzed 1.8.6 zawsze gra w podstawowym. Powrót do podstawowego wyłącza wszystko, niczego nie kasując.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>basico</code>: podstawowy, jak zawsze (Core compatible).</li>
+<li><code>rol_completo</code>: pełna rola (Full 1.8.6 role-play).</li>
+<li><code>pve_realista</code>: realizm bez walki między graczami (PvE realism).</li>
+<li><code>amigos</code>: między przyjaciółmi (Friends only).</li>
+<li><code>a_medida</code>: na miarę, każda zdolność ze swoją opcją.</li>
+</ul></li>
+<li>Domyślnie: <code>basico</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Codzienne życie: <code>cn_vida</code></h4>
+<p>Zdrowie, telefon, rodzina, cele, wynajmy, sport, umysł i życie w związku. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Zawody do gry: <code>cn_oficios</code></h4>
+<p>Trzynaście zawodów, rytuały, detektyw i ochrona prywatna, z ich wypłatami. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Własne interesy: <code>cn_negocios</code></h4>
+<p>Nowe interesy istniejące tylko w grze każdego, stocznia, dawny właściciel i lokatorzy. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo popyt na interesy wynika z tego, co sprzedają wszyscy, i podaje go biuletyn miasta.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Klienci interesów: <code>cn_clientela</code></h4>
+<p>Klienci, którzy wchodzą, towar, personel, kontrole i opinie o twoich interesach. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Prawdziwe wędkarstwo: <code>cn_pesca</code></h4>
+<p>Wędkarstwo z aukcją na targu rybnym. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo cena ryby wynika z tego, co sprzedają wszyscy.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Przestępstwa na własną rękę: <code>cn_delitos</code></h4>
+<p>Włamania do domów, ciemne interesy, półświatek, jubiler, przebrania i pamięć zbrodni, z poszukiwaniem ograniczonym na godzinę. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo włamania grupowe odbywają się w scenie prywatnej, którą prowadzi serwer.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Historie miasta i Urna: <code>cn_historias</code></h4>
+<p>Osiem Historii miasta i siedem misji Urny, z nagrodą raz na konto. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h3>Treści online: więcej</h3>
+<p>Z profilem na miarę: los, miasto, święta, zasady świata, banda, epoki, pojazdy w szczegółach i rany.</p>
+<h4>Gry hazardowe: <code>cn_azar</code></h4>
+<p>Automaty do gry z ziarnem serwera, który sprawdza każdą nagrodę, i wyścigi konne. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo jackpot automatów jackpotowych jest jeden dla wszystkich.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Życie miasta: <code>cn_ciudad</code></h4>
+<p>Noce, awarie prądu, kronika, gazeta, audycja dyskusyjna, noc dla dorosłych i skrzyżowania systemów. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Święta z kalendarza: <code>cn_fiestas</code></h4>
+<p>Święta, sylwester i procesje, według dnia serwera, który jest wspólny dla wszystkich. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo serwer mówi wszystkim, co dziś się obchodzi.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Reguły świata: <code>cn_reglas</code></h4>
+<p>Zasady świata z danych i modów, z ich zdarzeniami. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo serwer ogłasza wszystkim naraz zdarzenia zależne tylko od godziny, deszczu lub dnia.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Banda postaci: <code>cn_banda</code></h4>
+<p>Twoja banda postaci z siedzibami, zadaniami, kierowcą, interesami, zatrzymanymi i pogrzebami. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Epoki: podróże w czasie: <code>cn_epocas</code></h4>
+<p>Broń, pojazdy i ludzie z innej epoki, kufer i kolekcjonerzy. Teraźniejszość się nie zatrzymuje: zegar jest wspólny. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Pojazdy w szczegółach: <code>cn_vehiculos</code></h4>
+<p>Biegi, ładunek, nawierzchnia, awarie, paliwo i zużycie. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze. „Wspólny” działa jak prywatny.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Rany i realistyczna walka: <code>cn_heridas</code></h4>
+<p>Rany według stref, krwotok, amunicja, tłumienie i rykoszety, przeciw ludziom z gry. Liczy się tylko z profilem na miarę. Z „nie” jak zawsze; z „prywatnym” symuluje to gra każdego gracza, a serwer uzasadnia i sprawdza jego pieniądze; ze „wspólnym” dodatkowo ofiara ciosu między graczami, który już rozsądził serwer, odczuwa jego rany. Z walką między graczami i wspólną policją jest to najbardziej ryzykowne: przemyśl to.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>no</code>: nie.</li>
+<li><code>privado</code>: prywatny.</li>
+<li><code>comun</code>: wspólny.</li>
+</ul></li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h3>Rozliczenie i sceny prywatne</h3>
+<p>Limity pieniędzy z tego, co prywatne, audyt, anomalie i sceny prywatne.</p>
+<h4>Sufit tego, co prywatne, w procentach: <code>techo_pct</code></h4>
+<p>Najwięcej, co serwer uznaje z każdego źródła pieniędzy tego, co prywatne, wynika z danych gry: tyle, ile daje najwyżej w godzinę gry. Przy 100 uznaje się to; przy 50 połowę; przy 200 podwójnie.</p>
+<ul>
+<li>Liczba całkowita od 10 do 1000.</li>
+<li>Domyślnie: <code>100</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Euro z tego, co prywatne, na godzinę: <code>privado_euros_hora</code></h4>
+<p>Najwięcej, co serwer uznaje w godzinę zegarową z całego tego, co prywatne razem, sumując wszystkie źródła, w euro. Przy 0 nic: to, co prywatne, się gra, ale jego pieniądze liczą się przeciw zyskowi na godzinę.</p>
+<ul>
+<li>Liczba całkowita od 0 do 1000000000.</li>
+<li>Domyślnie: <code>60000</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Dni przechowywania audytu: <code>auditoria_dias</code></h4>
+<p>Przez ile dni zegarowych przechowuje się rozliczenia każdego gracza, żeby przeglądać je poleceniem liquidaciones.</p>
+<ul>
+<li>Liczba całkowita od 1 do 3650.</li>
+<li>Domyślnie: <code>30</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Anomalie do oznaczenia konta: <code>anomalias_marca</code></h4>
+<p>Każde rozliczenie, które deklaruje więcej, niż uzasadniono, albo więcej, niż mogą dać dane, dodaje; to, co się dodaje, z wolna się zapomina. Po osiągnięciu tej liczby konto zostaje oznaczone i zapisane w rejestrze.</p>
+<ul>
+<li>Liczba całkowita od 1 do 100.</li>
+<li>Domyślnie: <code>3</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Anomalie do zatrzymania zysków: <code>anomalias_retener</code></h4>
+<p>Po osiągnięciu tej liczby to, co gracz zarobi potem na własną rękę, zostaje zatrzymane, bez utraty, dopóki go nie zwolnisz poleceniem liberar.</p>
+<ul>
+<li>Liczba całkowita od 1 do 100.</li>
+<li>Domyślnie: <code>6</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Sceny prywatne naraz: <code>instancias_max</code></h4>
+<p>Ile scen prywatnych (włamanie grupowe, ciemne interesy, jedna z Historii) może być naraz na całym serwerze. Z 0 żadnej: gra się tak samo, ale bez sceny, która je chroni.</p>
+<ul>
+<li>Liczba całkowita od 0 do 10000.</li>
+<li>Domyślnie: <code>64</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Minuty trwania sceny prywatnej: <code>instancia_minutos</code></h4>
+<p>Po upływie tego czasu, albo jeśli ten, kto ją zaczął, odejdzie i nie wróci w tym czasie, scena wygasa: uznaje się jej ostatni punkt kontrolny, bez poszukiwania, i zostaje w audycie.</p>
+<ul>
+<li>Liczba całkowita od 1 do 1440.</li>
+<li>Domyślnie: <code>30</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Osoby w scenie prywatnej: <code>instancia_grupo_max</code></h4>
+<p>Ilu graczy mieści się najwyżej w scenie prywatnej.</p>
+<ul>
+<li>Liczba całkowita od 1 do 16.</li>
+<li>Domyślnie: <code>4</code>.</li>
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <!-- OPCIONES:FIN -->

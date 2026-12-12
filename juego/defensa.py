@@ -23,6 +23,7 @@ import random
 
 from . import gente as G
 from . import mundo as M
+from . import noqueo
 from .ajustes import Ajustes
 from .entidades import Persona
 
@@ -113,6 +114,16 @@ def opciones(lista_p, D):
                        "y ahí el gas pimienta o darle lo que pide valen más que plantarle cara. De madrugada, más a menudo. A veces es lo de serie; a menudo, el doble; "
                        "con no, como los atracos de día. Cámbialo con las flechas izquierda y derecha."),
                     depende=D("sucesos"))]
+
+
+def frase(a, k, **kw):
+    """La frase de esa arma de defensa si la trae en sus datos (la pistola aturdidora, 1.8.6), o la del espray."""
+    propia = (a or {}).get(k)
+    if isinstance(propia, str) and propia.strip():
+        for clave, valor in kw.items():
+            propia = propia.replace("{" + clave + "}", str(valor))
+        return propia
+    return AJ.frase(k, **kw)
 
 
 def es_defensa(a):
@@ -216,7 +227,7 @@ class Defensa:
             return False
         if m.get("cargador", 0) <= 0:
             self.son("espray_vacio", vol=0.7)
-            self.decir(AJ.frase("frases_vacio", n=cargas(a)), True)
+            self.decir(frase(a, "frases_vacio", n=cargas(a)), True)
             return False
         m["cargador"] -= 1
         x, y = self.pos()
@@ -227,10 +238,18 @@ class Defensa:
         self._gas_ley(p, legitimo)  # Los testigos ven el ataque antes de quedar cegados.
         if dio:
             self.gasear(p, a)
+            self.agente_al_aturdir(p)                        # de servicio, el sospechoso rociado o aturdido se rinde (agente.py)
         else:
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             self.decir(AJ.frase("frases_falla", nombre=p.nombre))
+=======
+            self.decir(frase(a, "frases_falla", nombre=p.nombre))
+        self._gas_ley(p, legitimo)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         rebote = None
-        if d < AJ("rebote_cerca") and random.random() * 100 < AJ("rebote_cerca_pct"):
+        if a.get("sin_rebote"):                                  # la aturdidora no tiene nube que te vuelva
+            pass
+        elif d < AJ("rebote_cerca") and random.random() * 100 < AJ("rebote_cerca_pct"):
             rebote = "frases_rebote_cerca"
         elif random.random() * 100 < AJ("viento_pct"):
             rebote = "frases_rebote_viento"
@@ -238,9 +257,9 @@ class Defensa:
             self.toser_tu(rebote)
         quedan = m["cargador"]
         if quedan <= 0:
-            self.decir(AJ.frase("frases_ultima"))
+            self.decir(frase(a, "frases_ultima"))
         elif quedan <= 2:
-            self.decir(AJ.frase("frases_quedan", n=quedan))
+            self.decir(frase(a, "frases_quedan", n=quedan))
         j.stats["gas_pimienta"] = j.stats.get("gas_pimienta", 0) + 1
         return dio
 
@@ -288,16 +307,21 @@ class Defensa:
         ya = getattr(p, "t_gas", 0) > 0
         p.t_gas = max(getattr(p, "t_gas", 0), dur)
         p.t_tos = 0.0
+        p.sin_tos = bool(a.get("sin_rebote"))                   # la aturdidora no hace toser
         p.t_arresto = 0.0
         p.t_disparo = max(p.t_disparo, 1.0)
         p.amartillado = False
         if p.tipo == "civil" and p.estado in ("pasea", "huye"):
             p.estado = "quieto"
-        self.son("escozor", xy=(p.x, p.y), ref=5, maxd=40, vol=0.8, tono=p.tono)
+        self.son(a.get("sonido_da") or "escozor", xy=(p.x, p.y), ref=5, maxd=40, vol=0.8, tono=p.tono)
         if ya:
             return
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         RD.no_letal(self, p, antes=antes, jugador=True, hostil=hostil)
         texto = AJ.frase("frases_rocia", nombre=p.nombre)
+=======
+        texto = frase(a, "frases_rocia", nombre=p.nombre)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         if ebrio:
             texto += " " + AJ.frase("frases_ebrio")
         arma = p.arma if p.arma and p.arma != "punos" and p.arma in self.armas_d else None
@@ -337,7 +361,7 @@ class Defensa:
             p.t_gas -= dt
             p.t_tos = getattr(p, "t_tos", 0.0) - dt
             if p.t_gas > 0:
-                if p.t_tos <= 0:
+                if p.t_tos <= 0 and not getattr(p, "sin_tos", False):
                     p.t_tos = AJ("tos_npc_cada") * random.uniform(0.7, 1.3)
                     self.son("tos", xy=(p.x, p.y), ref=4, maxd=35, vol=0.7, tono=p.tono)
                 continue
@@ -347,6 +371,7 @@ class Defensa:
             self._t_112 -= dt
             if self._t_112 <= 0:
                 self._llega_patrulla()
+        self.sis.noqueo.paso(dt)                                 # quien está KO vuelve en sí; a quien tienes reducido no le sueltas
 
     def _se_le_pasa(self, p, x, y):
         cerca = p.dist(x, y) < 40
@@ -368,8 +393,9 @@ class Defensa:
 
     # ------------------------------------------------------------------ el 112
     def llamar_112(self):
-        """La llamada a emergencias, desde el móvil: con alguien que te sigue, viene una patrulla; si te atacan, avisan a la
-        más cercana; si ya ha pasado, lo cuentas."""
+        """La llamada a emergencias, desde el móvil: con alguien que te sigue, viene una patrulla; si te atacan o tienes a
+        alguien reducido, va la más cercana o sale una, y se dice cuánto tardará o por qué no viene nadie (noqueo.py); si ya
+        ha pasado, lo cuentas."""
         self.son("notificacion", cat="interfaz")
         ev = self.evento if getattr(self, "evento", None) and self.evento.get("clase") == "acoso" else None
         if ev is not None:
@@ -382,9 +408,9 @@ class Defensa:
             self.decir(AJ.frase("frases_112"), True)
             return
         x, y = self.pos()
-        if any(not p.muerto and p.hostil and p.tipo not in ("policia", "aliado", "perro") and p.dist(x, y) < 60 for p in self.personas):
-            self.decir(AJ.frase("frases_112_auxilio"), True)
-            self.pedir_auxilio()
+        if any(not p.muerto and p.hostil and p.tipo not in ("policia", "aliado", "perro") and p.dist(x, y) < 60 for p in self.personas) \
+                or self.sis.noqueo.hay_que_llevar(x, y):
+            self.decir(self.sis.noqueo.llamar(), True)
             return
         if self.t - getattr(self, "_t_acoso_fin", -1e9) < 600:
             self._t_acoso_fin = -1e9
@@ -446,7 +472,7 @@ class Defensa:
         x, y = self.pos()
         d = q.dist(x, y)
         fase = ev.get("fase")
-        if q.muerto:
+        if q.muerto or noqueo.fuera_de_combate(q):              # abatido, KO o reducido: se acabó (KO o reducido, se queda ahí)
             self._fin_acoso(str(s.get("gracias") or ""), premio=True)
             return
         if self.gaseado(q):                                      # le has rociado: no ve, tose, no puede seguirte

@@ -25,7 +25,7 @@ from juego import contratos             # noqa: E402
 
 ARCHIVO = os.path.join(RAIZ, "data", "mods", "el_diablo.json")
 MISIONES = ("di01", "di02", "di03", "di04")
-CONTRATOS = ("di_sin_aviso", "di_caceria", "di_puerta", "di_rastro", "di_convoy")
+CONTRATOS = ("di_sin_aviso", "di_caceria", "di_puerta", "di_rastro", "di_convoy", "di_redada")
 
 
 def comprobar(cond, texto):
@@ -72,6 +72,8 @@ def probar():
         comprobar(c["situacion"] in contratos.SITUACIONES and c["situacion"] != "intimidar", f"{ident}: situación {c['situacion']} no vale.")
         for modelo in c.get("modelos", []):
             comprobar(modelo in vehiculos, f"{ident}: el vehículo {modelo} no existe.")
+        if c.get("lugar"):
+            comprobar(c["lugar"] in todos, f"{ident}: el lugar {c['lugar']} no existe.")
     comprobar(len(tipos) > len(CONTRATOS), "Los contratos del mod han sustituido a los de serie.")
 
     # las misiones: existen, empiezan tras la primera de la historia y sus pasos apuntan a lo que existe

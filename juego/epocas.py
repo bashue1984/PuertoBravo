@@ -28,6 +28,7 @@ respeta:
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -187,15 +188,15 @@ def modo(p):
 
 
 def separa_armas(p):
-    return modo(p) in ("armas", "epoca") and not getattr(p, "en_servidor", False)
+    return modo(p) in ("armas", "epoca") and contenido.permite(p, "epocas")
 
 
 def separa_objetos(p):
-    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+    return modo(p) == "epoca" and contenido.permite(p, "epocas")
 
 
 def separa_vehiculos(p):
-    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+    return modo(p) == "epoca" and contenido.permite(p, "epocas")
 
 
 # ====================================================================== el baúl
@@ -248,7 +249,7 @@ def guardado_txt(p):
 def cruzar(p, antes, despues):
     """Cruzas de la época `antes` a `despues` (años, o None para hoy): según la opción, lo que no es de allí se queda en
     el baúl y lo de allí que habías dejado vuelve contigo. Devuelve lo que dice la voz."""
-    if antes == despues or getattr(p, "en_servidor", False):
+    if antes == despues or not contenido.permite(p, "epocas"):
         return ""
     j = p.j
     b = baul(p)
@@ -382,7 +383,7 @@ def _visible(p):
 def actualizar(p, dt):
     """De vez en cuando, alguien de la calle se fija en lo que llevas y no es de su época (opción «epoca_reacciones»)."""
     cual = p.cfg["epoca_reacciones"]
-    if cual == "no" or getattr(p, "en_servidor", False):
+    if cual == "no" or not contenido.permite(p, "epocas"):
         return
     mucho = cual == "a_menudo"
     t = getattr(p, "_ep_t", None)
@@ -415,7 +416,7 @@ def actualizar(p, dt):
 # ====================================================================== coleccionismo
 def prima_coleccion(p, d, clase="objeto"):
     """Cuánto más paga la casa de empeños del presente por una pieza de otra época (veces lo normal). 1.0 si nada."""
-    if not p.cfg["epoca_coleccion"] or actual(p) is not None or getattr(p, "en_servidor", False):
+    if not p.cfg["epoca_coleccion"] or actual(p) is not None or not contenido.permite(p, "epocas"):
         return 1.0
     e = epoca_de(d, clase)
     if e in (None, SIEMPRE):
@@ -455,7 +456,7 @@ def _casas_presente(p):
 def casa_baul(p):
     """La casa donde tienes el baúl (el lugar), o None si está en la notaría. Si ya no tienes esa casa, o la opción
     no deja tenerlo en casa, vuelve a la notaría: lo que hay dentro está siempre a salvo."""
-    if not p.cfg["epoca_baul_casa"] or getattr(p, "en_servidor", False):
+    if not p.cfg["epoca_baul_casa"] or not contenido.permite(p, "epocas"):
         return None
     cid = baul(p).get("casa") or ""
     return next((c for c in _casas_presente(p) if c.id == cid), None)
@@ -651,7 +652,7 @@ def opciones_baul(p, l, Opcion, viaje=None):
     out.append(Opcion(lambda: tr("Abrir el baúl y mirar dentro: {cosas}").format(cosas=guardado_txt(p) or tr("solo los recuerdos de la herencia")),
                       lambda: menu_dentro(p, l),
                       ayuda=tr("Los recuerdos de la herencia y lo que se quedó guardado al cruzar de época. Desde dentro sacas lo que se puede tener aquí.")))
-    if p.cfg["epoca_baul_casa"] and not getattr(p, "en_servidor", False):
+    if p.cfg["epoca_baul_casa"] and contenido.permite(p, "epocas"):
         out.append(Opcion(tr("Llevarte el baúl a casa"), lambda: _elegir_casa(p),
                           ayuda=tr("El baúl va a una de tus casas, con todo lo que tiene dentro: si tienes varias, eliges cuál. Allí se abre igual, se lee el diario y se vuelve allí "
                                    "al cerrarlo; y desde allí lo puedes devolver a la notaría. En casa lo pueden robar si entran ladrones. Sin casa, se queda aquí.")))

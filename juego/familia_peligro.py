@@ -27,6 +27,7 @@ Calder, 1929), durante una misión o en la cárcel; nunca dos a la vez y con dí
 Todo el contenido (números, frases, motivos, avisos, sitios de entrega y escondites) está en
 data/datos/familia_peligro.json (secciones familia_peligro y avisos_familia), que un mod puede cambiar con el editor.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -109,6 +110,10 @@ AJ = Ajustes("familia_peligro", {
                            tr("En casa, {n} se da una ducha larga y se queda dormid{o} en el sofá. No quiere hablar todavía.")],
     "frases_vencido": [tr("Se ha acabado el plazo. Al rato, una patrulla encuentra a {n} en un banco de {sitio}, asustad{o} pero sin un rasguño. Le soltaron sin más.")],
     "frases_vencido_fama": [tr("En la calle se dice que no protegiste a los tuyos.")],
+    "frases_retenido": [tr("{n} sigue en manos de {quien}. Quedan {horas} de plazo. Para traerle de vuelta, en el móvil: La calle y la policía, "
+                           "Los tuyos en peligro: pagar el rescate, negociar, asaltar su escondite o llamar a la policía.")],
+    "frases_casa_vacia": [tr("Nadie sale a recibirte: la casa está vacía y en silencio."), tr("La casa está en silencio. Nadie te espera dentro.")],
+    "frases_no_contesta": [tr("Llamas a {n}, pero el móvil suena apagado."), tr("El móvil de {n} da apagado, una y otra vez.")],
     "frases_te_deja": [tr("{n} no puede más: «No sé quién eres ni en qué andas metid[o|a], pero yo no vuelvo a pasar por esto.» Se ha terminado.")],
     "frases_peticion_calle": [tr("{n} te coge de las manos: «Deja la calle. Por mí, por nosotros. Prométemelo.»")],
     "frases_peticion_lejos": [tr("{n}: «No puedo seguir viviendo aquí. Vámonos lejos, a otra ciudad, donde nadie sepa quién eres.»")],
@@ -190,7 +195,7 @@ def configurar(datos):
 
 def nivel(p):
     n = p.cfg["familia_peligro"]
-    return "nunca" if getattr(p, "en_servidor", False) or n not in NIVELES else n
+    return "nunca" if not contenido.permite(p, "familia_peligro") or n not in NIVELES else n
 
 
 def activo(p):
@@ -1078,6 +1083,38 @@ class FamiliaPeligro:
     def fp_fuera(self, h=None):
         """¿Está tu familia fuera unos días?"""
         return activo(self) and self.dia <= int(self.fp()["fuera"])
+
+    def fp_retenido(self, tipo, ident=None):
+        """El secuestro si la persona de ese tipo («pareja» o «hijo») y con ese identificador (o cualquiera, sin él) está
+        en manos de quien se la llevó; None si no. Mientras tanto no está en casa, ni contigo, ni coge el móvil."""
+        s = self.fp()["secuestro"]
+        if not s or (s.get("obj") or {}).get("tipo") != tipo:
+            return None
+        return s if ident is None or s["obj"].get("id") == ident else None
+
+    def fp_retenido_txt(self, s=None):
+        """Lo que se dice de quien sigue secuestrado: con quién, el plazo que queda y dónde se decide cómo traerle."""
+        s = s or self.fp()["secuestro"]
+        if not s:
+            return ""
+        q = self.fp_quien_es(s["obj"]) or (tr("tu familiar"), "h")
+        return AJ.frase("frases_retenido", n=q[0], quien=s["quien"]["nombre"], horas=_cuantas_horas(self.fp_minutos()))
+
+    def fp_casa_vacia_txt(self, s=None):
+        """Al entrar en casa con tu pareja secuestrada: nadie te recibe."""
+        s = s or self.fp()["secuestro"]
+        if not s:
+            return ""
+        q = self.fp_quien_es(s["obj"]) or (tr("tu familiar"), "h")
+        return AJ.frase("frases_casa_vacia", n=q[0]) + " " + self.fp_retenido_txt(s)
+
+    def fp_no_contesta_txt(self, s=None):
+        """Por el móvil: no lo coge."""
+        s = s or self.fp()["secuestro"]
+        if not s:
+            return ""
+        q = self.fp_quien_es(s["obj"]) or (tr("tu familiar"), "h")
+        return AJ.frase("frases_no_contesta", n=q[0]) + " " + self.fp_retenido_txt(s)
 
     def fp_mandar_fuera(self):
         d = self.fp()

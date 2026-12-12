@@ -1,7 +1,7 @@
 {
  "textos": {
   "El Diablo": "El Diablo",
-  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo.": "Uma agência de matadores nos fundos de um bar do porto, El Purgatorio, e o homem que a comanda: El Diablo. Ele não avisa nem negocia: só dá nomes. Quatro missões de mortes e perseguições, cinco contratos novos nos quadros de empregos e um revólver com silenciador, o Chifre do Diabo.",
+  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo.": "Uma agência de matadores nos fundos de um bar do porto, El Purgatorio, e o homem que a comanda: El Diablo. Ele não avisa nem negocia: só dá nomes. Quatro missões de mortes e perseguições, seis contratos novos no seu quadro (incluindo distrair a polícia quando ela descobre El Purgatorio) e um revólver com silenciador, o Chifre do Diabo.",
   "El Purgatorio, la agencia de El Diablo": "El Purgatorio, a agência de El Diablo",
   "Un bar sin letrero con la persiana a medio bajar. En la trastienda, detrás de una cortina roja, El Diablo reparte nombres. En el tablón de la barra cuelgan sus contratos.": "Um bar sem letreiro, com a porta de aço meio abaixada. Nos fundos, atrás de uma cortina vermelha, El Diablo distribui nomes. Os contratos dele ficam pendurados no quadro do balcão.",
   "El primer nombre": "O primeiro nome",
@@ -60,6 +60,8 @@
   "El Diablo: el rastro": "El Diablo: o rastro",
   "Nadie sabe dónde duerme {quien}, pero su recadero sale de {lugar}. Síguele, y cuando llegue, termina el trabajo.": "Ninguém sabe onde {quien} dorme, mas o mensageiro sai de {lugar}. Siga-o e, quando ele chegar, termine o serviço.",
   "El Diablo: el convoy": "El Diablo: o comboio",
-  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} vai para {lugar} com {n} de escolta, e mais gente chega de carro assim que soar o primeiro tiro. El Diablo paga por todos."
+  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} vai para {lugar} com {n} de escolta, e mais gente chega de carro assim que soar o primeiro tiro. El Diablo paga por todos.",
+  "El Diablo: redada en El Purgatorio": "El Diablo: batida em El Purgatorio",
+  "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape.": "A polícia encontrou El Purgatorio e está vindo prender {persona}. Leve as viaturas para longe da porta e distraia-as até a fuga."
  }
 }

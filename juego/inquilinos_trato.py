@@ -23,6 +23,7 @@ Opción «Trato con tus inquilinos»: normal, tranquilo (la mitad de sucesos y n
 sucesos) o apagado (como antes: solo el contrato). Solo sin conexión: en un servidor no se alquila. Los números, las
 frases, las formas de ser, los perfiles y los sucesos están en data/datos/inquilinos.json.
 """
+from . import contenido
 from .i18n import tr
 import random
 import zlib
@@ -163,7 +164,7 @@ def modo(p):
 
 
 def activo(p):
-    return modo(p) != "apagado" and not getattr(p, "en_servidor", False)
+    return modo(p) != "apagado" and contenido.permite(p, "inquilinos_trato")
 
 
 def factor(p):

@@ -4,7 +4,11 @@
   "autor": "Puerto Bravo",
   "version": "1.0",
   "sin_conexion": true,
-  "descripcion": "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando (los Varrone, los Scarano y los irlandeses de Kinnane), clubs de jazz clandestinos, coches y armas de época, y una historia larga con voces, tres bandos, traiciones y seis finales en los que acabas mandando en la ciudad. Lo que pase allí cambia tu herencia en el presente. Solo se juega sin conexión."
+  "capacidades": [
+   "epocas"
+  ],
+  "descripcion": "Una herencia de Estados Unidos: el baúl de tu bisabuelo o bisabuela, que se fue de Puerto Bravo en 1929. Al abrir su diario vives sus memorias en New Calder, una ciudad portuaria en plena Ley Seca: ocho barrios, tres familias que se disputan el contrabando (los Varrone, los Scarano y los irlandeses de Kinnane), clubs de jazz clandestinos, coches y armas de época, y una historia larga con voces, tres bandos, traiciones y seis finales en los que acabas mandando en la ciudad. Lo que pase allí cambia tu herencia en el presente. Se juega sin conexión y en un servidor que tenga encendidos los viajes a otras épocas, como escena privada.",
+  "formato": 2
  },
  "lugares": [
   {

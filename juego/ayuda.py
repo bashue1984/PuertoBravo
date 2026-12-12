@@ -36,17 +36,23 @@ TECLAS = {
         (tr("Control G"), tr("recupera el último destino o desvío que quitaste con Mayúsculas G, sin tener que buscarlo otra vez. Si ahora vas a otro sitio, entra como desvío")),
         ("M", tr("abre el móvil: misiones, lugares, explorador de mapa, marcadores, servicios, habilidades, logros, propiedades y estadísticas. En Vida, reputación y consecuencias "
               "está cómo te ve la ciudad, cómo te ve la calle y qué ganas o pierdes por ello, con tus antecedentes, tu contrato, tus estudios, tus negocios y lo que te van a cobrar")),
+        (tr("Control M"), tr("oír la última notificación del móvil sin abrirlo, con su hora, y cuántas te quedan sin leer. Todas están en el móvil, en Notificaciones")),
         (tr("Mayúsculas M"), tr("abre el ordenador portátil, si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas en «Aplicaciones de tus aparatos». "
                              "Gasta batería y se carga en casa o en un sitio con enchufe. Al volante con el vehículo en marcha o corriendo, no; andando, te paras. Se compra en algunas tiendas y bazares")),
-        (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar")),
+        (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar. Junto a quien te ha atacado y está KO, cegado o rendido, le reduces contra el suelo y llamas al 112; otra vez, le sueltas")),
         ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
         ("Q", tr("recorre los objetivos; los de la misión o el trabajo activo siguen disponibles aunque estén lejos, sin aumentar el alcance de las armas. Mayúsculas Q fija a cualquiera cuando no está activo el truco local de categorías; con él activo abre su menú")),
         (tr("Inicio"), tr("cómo va el enemigo fijado: entero, tocado, malherido, a punto de caer o huyendo, y a cuántos metros está")),
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
         ("0", tr("guarda el arma que llevas en la mano y te quedas con los puños, sin perderla: así nadie te pregunta por ella al hablar. Otra pulsación la vuelve a sacar")),
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
         ("I", tr("abre el inventario: Armas para elegir qué empuñar, Tienda de campaña y las demás categorías de objetos")),
         ("P", tr("a pie, gritar o dar el alto. En el mar o con una pesca activa, lanza o recoge la caña; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, enciende la sirena")),
+=======
+        ("I", tr("abre la lista de tus armas para elegir una")),
+        ("P", tr("en el mar, lanza la caña para pescar; cuando oigas que pican, pulsa Espacio. En vehículos de emergencias, y en tu coche durante un encargo especial de la reserva, enciende la sirena")),
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         ("Z", tr("usa un botiquín. Con tu salud al máximo, cura a uno de los tuyos que tengas al lado")),
         (tr("Mayúsculas H"), tr("rendirte: con la policía buscándote y un agente cerca, levantas las manos. Los agentes dejan de disparar y vienen a detenerte; no te muevas ni ataques. "
                          "Cuanto más nivel de búsqueda, más multa y más horas de calabozo, y con el nivel más alto pierdes todas las armas. Otra pulsación baja las manos")),
@@ -88,7 +94,8 @@ TECLAS = {
                  "Si a tu lado solo están los tuyos, tu banda, tus guardaespaldas o quien te acompaña, abre lo mismo que Mayúsculas J; si quien está al lado no quiere hablar, dice por qué")),
         (tr("Mayúsculas J"), tr("habla con quien va contigo y da órdenes a los tuyos, también a pie: con quien te acompaña de la vida social, la conversación de siempre; con tu banda y tus guardaespaldas, "
                                  "cubrirte, disparar a los enemigos, no disparar, esperar donde están y volver contigo, o disparar también a la policía. "
-                                 "Jugando con amigos o en un servidor, si no va nadie tuyo contigo, dice cómo va vestido el jugador que tengas más cerca y su ficha, si la ha escrito; con los tuyos, está en el mismo menú")),
+                                 "Jugando con amigos o en un servidor, si no va nadie tuyo contigo, dice cómo va vestido el jugador que tengas más cerca y su ficha, si la ha escrito; con los tuyos, está en el mismo menú. "
+                                 "De servicio como policía, también la emisora: pedir refuerzos durante un aviso")),
         (tr("En caída libre"), tr("con el paracaídas, tras saltar de un aparato o desde lo alto de un sitio de salto: la S, Intro o Espacio lo abren; si no, se abre solo, más abajo, con una toma dura. "
                            "Abierto, izquierda y derecha giran, flecha arriba avanza más y flecha abajo frena: frenar al llegar al suelo es tomar tierra con suavidad. La W dice la altura y dónde está la diana, que marca el GPS")),
         ("U", tr("caminar solo: con un destino marcado en el GPS, el personaje sigue la ruta él solo hasta llegar. Mantén Mayúsculas para que corra. Cualquier flecha, o la U otra vez, lo detiene")),
@@ -127,7 +134,7 @@ TECLAS = {
         ("J", tr("empieza o termina un trabajo con el vehículo: taxi, ambulancia, autobús, coche patrulla o camión. Si eres agente de policía, en un coche patrulla empieza o termina el turno. En otro vehículo, con la ventanilla bajada y casi parado, habla con quien está junto al coche")),
         (tr("Mayúsculas J"), tr("habla con quien va contigo en el vehículo y da órdenes a los tuyos: con tu pareja o quien te acompaña de la vida social, la conversación de siempre; "
                                  "con tu banda y tus guardaespaldas, cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar y volver a subir, o disparar también a la policía. "
-                                 "También de pasajero, con tu chófer o tu pareja al volante")),
+                                 "También de pasajero, con tu chófer o tu pareja al volante. De servicio como policía, también la emisora: pedir refuerzos durante un aviso")),
         ("X", tr("en un camión de bomberos, abre o cierra la manguera: apaga los fuegos y los vehículos en llamas que tengas cerca y empapa a quien pase; el depósito se llena en el parque de bomberos. "
               "En una grúa, engancha el coche que tengas al lado, a unos metros a la redonda, y otra pulsación lo suelta; si hay varios, eliges cuál: "
               "en un taller te pagan el servicio y en un desguace te lo compran. "
@@ -190,6 +197,20 @@ TECLAS_CABINA = [
     (tr("Inicio"), tr("llama al puesto de mando: para pedir paso ante una señal averiada, avisar de un viajero que se encuentra mal o repetir el último aviso")),
     ("F1", tr("cómo se conduce")),
     (tr("Escape"), tr("el menú de la cabina, para bajarte con el vehículo parado")),
+]
+# Las teclas al conducir la carretera entre localidades (1.8.6, issue 156, carretera_viaje.py). F1 las dice dentro.
+TECLAS_CARRETERA = [
+    (tr("Flecha arriba"), tr("acelera")),
+    (tr("Flecha abajo"), tr("frena; Espacio también")),
+    (tr("Flechas izquierda y derecha"), tr("cambian de carril: el de la derecha es el lento y, en las carreteras de un carril, a la izquierda está el contrario")),
+    (tr("Tabulador"), tr("pone y quita el piloto automático, que lleva la velocidad, respeta el límite y adelanta cuando puede")),
+    ("N", tr("con el piloto automático puesto, acelera el viaje")),
+    ("P", tr("pide parar en la próxima parada del camino")),
+    ("B", tr("pone y quita el freno motor, para las bajadas largas con carga")),
+    ("H", tr("la bocina")),
+    (tr("Intro"), tr("cómo va el viaje: tramo, velocidad, límite, carril y lo que queda")),
+    ("F1", tr("cómo se conduce la carretera")),
+    (tr("Escape"), tr("el menú del viaje: seguir, dar la vuelta o lo que llevas")),
 ]
 # Las teclas de los juegos del tiempo libre (1.8.0): billar, dardos, bolos, golf, tenis, pulsos, caballos, caza y carreras
 # deportivas. Son las de las demás pantallas del juego, así que con el mando ya tienen botón (mando.PANTALLA). Dentro de

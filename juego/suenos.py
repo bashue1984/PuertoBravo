@@ -20,6 +20,7 @@ un servidor en línea no hay vida social, así que tampoco esto.
 """
 import random
 
+from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -85,7 +86,7 @@ def configurar(datos):
 
 def activo(p):
     from .mudanza import en_otra_epoca
-    return bool(p.cfg["suenos_gente"]) and not p.en_servidor and p.vida_sentimental() and not en_otra_epoca(p)
+    return bool(p.cfg["suenos_gente"]) and contenido.permite(p, "suenos") and p.vida_sentimental() and not en_otra_epoca(p)
 
 
 def regalado_a(p, l):
@@ -96,10 +97,38 @@ def regalado_a(p, l):
     x = p.ced()["cedidos"].get(l.id)
     if not isinstance(x, dict) or x.get("tipo") != "sueno":
         return ""
+    limpiar_regalados(p)
     if l.id in p.j.propiedades or l.id in p.j.locales:           # ha vuelto a ser tuyo: ya no es suyo
         return ""
     pers = p.persona_social(x.get("pid")) if x.get("pid") and hasattr(p, "persona_social") else None
     return str((pers or {}).get("nombre") or x.get("a") or "")
+
+
+def negocio_propio(p, pers):
+    """El negocio que le regalaste a esta persona para su sueño y que sigue siendo suyo, o None: desde ese día trabaja allí,
+    no en su sitio de antes (1.8.6, foro 1075)."""
+    if pers is None or p.en_servidor or not hasattr(p, "ced"):
+        return None
+    for lid, x in p.ced()["cedidos"].items():
+        if isinstance(x, dict) and x.get("tipo") == "sueno" and x.get("pid") == pers.get("id"):
+            l = p.lug(lid)
+            if l is not None and lid not in p.j.propiedades and lid not in p.j.locales:
+                return l
+    return None
+
+
+def limpiar_regalados(p):
+    """Un local tomado que regalaste para un sueño y que seguía apuntado como tuyo, con su antiguo dueño y su tributo (partidas
+    de antes del arreglo, foro 1073): si lo tomaste antes de regalarlo, deja de ser tuyo. Si lo has vuelto a tomar después,
+    es tuyo otra vez."""
+    if p.en_servidor or not hasattr(p, "ced"):
+        return
+    for lid, x in list(p.ced()["cedidos"].items()):
+        if not isinstance(x, dict) or x.get("tipo") != "sueno":
+            continue
+        e = p.j.locales.get(lid)
+        if isinstance(e, dict) and int(e.get("dia", 0) or 0) <= int(x.get("dia", 0) or 0):
+            p.j.locales.pop(lid, None)
 
 
 def _h(t, pers, **kw):

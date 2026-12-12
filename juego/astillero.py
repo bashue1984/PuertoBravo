@@ -18,6 +18,7 @@ combustible activado, en el astillero también se llena el depósito, en los mue
 seco, se pide un remolque desde el móvil (Servicios, asistencia). Los números, las frases y las mejoras están en los
 datos (foro_183.json: astillero y mejoras_barco) y en el editor de mods. En un servidor en línea no hay astillero.
 """
+from . import contenido
 from .i18n import tr
 import math
 
@@ -88,7 +89,7 @@ def mejora(ident):
 
 def activo(p):
     """¿Va el astillero? Con la opción y sin conexión."""
-    return bool(p.cfg["astillero"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["astillero"]) and contenido.permite(p, "astillero")
 
 
 def es_astillero(p, l):

@@ -5,7 +5,11 @@ Además, cualquier archivo de audio que el jugador deje en la carpeta
 radio_usuario se convierte en la emisora «Mi música».
 """
 from .i18n import tr
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import registro, musica_personal as MP
+=======
+from . import rutas
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 import math
 import os
 import random
@@ -459,6 +463,7 @@ class Radio:
         self.nivel = 1.0             # 1 en el vehículo; más bajo por los auriculares o como música de fondo de un local
         self.pausa = True            # al apagarse, la canción se queda en pausa; con False, la emisora sigue sonando sin ti
         self._recuerdos = {}         # por emisora: la canción que sonaba y por dónde iba
+        self._leer_estado()          # lo de la última vez que jugaste: por dónde iba cada emisora y en qué canción tuya (foro 1088)
         self._prox = None            # el tramo siguiente, ya leído: (pedido, número de tramo, datos)
         self._leyendo = False
         self._nombre_pista = ""
@@ -544,6 +549,38 @@ class Radio:
     def nombre(self, i=None):
         return self.emisoras[(self.actual if i is None else i) % len(self.emisoras)]["nombre"]
 
+    # ------------------------------------------------------------- lo que se recuerda entre partidas (1.8.6, foro 1088)
+    def _ruta_estado(self):
+        """data/config/radio_estado.json para la radio del juego; para una radio de otra carpeta (las pruebas), en esa."""
+        if os.path.normcase(os.path.abspath(self.carpeta)) == os.path.normcase(os.path.abspath(rutas.RADIO)):
+            return os.path.join(rutas.CONFIG, "radio_estado.json")
+        return os.path.join(self.carpeta, "radio_estado.json")
+
+    def _leer_estado(self):
+        import json
+        try:
+            with open(self._ruta_estado(), encoding="utf-8") as f:
+                d = json.load(f)
+            self.pista_idx = max(0, int(d.get("pista_idx", 0)))
+            self._recuerdos = {str(k): v for k, v in dict(d.get("recuerdos") or {}).items()
+                               if isinstance(v, dict) and v.get("ruta") and float(v.get("dur", 0) or 0) > 0}
+            if "usuario" in self._recuerdos:
+                self._recuerdo = self._recuerdos["usuario"]
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+
+    def _guardar_estado(self):
+        import json
+        try:
+            ruta = self._ruta_estado()
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            tmp = ruta + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"pista_idx": self.pista_idx, "recuerdos": self._recuerdos}, f, ensure_ascii=False)
+            os.replace(tmp, ruta)
+        except (OSError, ValueError, TypeError):
+            pass
+
     def _recordar(self):
         """Apunta por dónde va la canción de la emisora que suena, para seguir luego desde ahí. Cada emisora recuerda la
         suya: al volver a ella, o al subir a otro vehículo, la canción no empieza otra vez desde el principio."""
@@ -558,6 +595,7 @@ class Radio:
                                   "cuando": time.time(), "dur": larga.get("dur") or larga["total"] * TROZO}
         if ident == "usuario":
             self._recuerdo = self._recuerdos[ident]
+        self._guardar_estado()
 
     def poner_nivel(self, nivel):
         """Cambia el volumen de la radio, también el de la canción que ya suena."""
@@ -621,6 +659,14 @@ class Radio:
         if self.pausa and pos >= r["dur"] - 3:
             return None                                          # se quedó en el final: mejor otra
         return r["ruta"], pos % r["dur"]
+
+    def _acabada_sin_ti(self):
+        """Con la emisora sonando sin ti (sin pausa), ¿ha pasado más tiempo del que le quedaba a tu canción?"""
+        import time
+        r = getattr(self, "_recuerdo", None)
+        if self.pausa or not r or float(r.get("dur", 0) or 0) <= 0:
+            return False
+        return float(r["pos"]) + time.time() - float(r["cuando"]) >= float(r["dur"]) - 1.0
 
     def _desde_recuerdo(self, ruta):
         """Los segundos por los que hay que seguir la canción `ruta` de Mi música. Cero si no es la que se recordaba."""
@@ -889,6 +935,7 @@ class Radio:
         ident = self.id_actual()
         if ident == "usuario" and self.pistas_usuario:
             self.pista_idx += 1
+            self._guardar_estado()
             self._pedir(self.pistas_usuario[self.pista_idx % len(self.pistas_usuario)])
         elif len(self.pistas.get(ident, [])) > 1:
             self._pedir(self._elegir(ident))
@@ -905,6 +952,11 @@ class Radio:
             if not self.pistas_usuario:
                 return (tr("Mi música: todavía no hay canciones. Esta emisora pone las tuyas. Para ponerlas, pulsa Escape y elige Mi música: "
                         "ahí están los pasos y la opción Abrir la carpeta de mi música, que abre la carpeta donde se copian. También está en Opciones, Sonido y música. Valen mp3, ogg, flac y wav."))
+            if self._acabada_sin_ti():                               # sin pausa, ha sonado entera sin ti: va por la siguiente
+                self.pista_idx += 1
+                self._recuerdo = None
+                self._recuerdos.pop("usuario", None)
+                self._guardar_estado()
             ruta = self.pistas_usuario[self.pista_idx % len(self.pistas_usuario)]
             self._pedir(ruta, desde=self._desde_recuerdo(ruta))     # sigue por donde iría, como una emisora de verdad
             return tr("Mi música: ") + os.path.splitext(os.path.basename(ruta))[0].replace("_", " ")
@@ -924,6 +976,7 @@ class Radio:
     def siguiente_pista(self):
         if self.id_actual() == "usuario" and self.pistas_usuario:
             self.pista_idx += 1
+            self._guardar_estado()
             ruta = self.pistas_usuario[self.pista_idx % len(self.pistas_usuario)]
             if self.canal is not None:
                 self.canal.parar()

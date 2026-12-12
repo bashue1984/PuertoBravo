@@ -42,6 +42,7 @@ AJ = Ajustes("ventanillas", {
     "frases_baja": [tr("Bajas las ventanillas.")],
     "frases_sube": [tr("Subes las ventanillas.")],
     "frases_sin": [tr("Este vehículo no tiene ventanillas que subir o bajar.")],
+    "frases_disparo_cerrada": [tr("Bajas la ventanilla para poder disparar. Vuelve a pulsar para disparar.")],
     "frases_exige": [tr("Un pandillero de {banda} se te planta delante y golpea el capó: «¡Baja la ventanilla, que te veamos la cara!»"),
                      tr("Dos de {banda} te cortan el paso. Uno se agacha junto al cristal: «Esto es nuestro. Baja la ventanilla o lo lamentas.»")],
     "frases_exige_ok": [tr("Bajas la ventanilla. Te miran de arriba abajo, se miran entre ellos y se apartan: puedes pasar.")],
@@ -138,6 +139,23 @@ class Ventanillas(Subsistema):
         p.decir(AJ.frase("frases_baja" if v.ventanillas else "frases_sube"), True)
         if v.ventanillas and self.exige is not None:
             self._exige_ok()
+
+    def antes_de_disparar(self):
+        """combate.atacar, desde un vehículo con ventanillas: no se dispara a través del cristal (1.8.6, foro 1073). Con realista,
+        la primera pulsación baja la ventanilla y la siguiente dispara; con sencillo, la baja y dispara a la vez. True si puede disparar."""
+        p = self.p
+        v = p.j.veh
+        if v is None or modo(p) == "no" or not con_ventanillas(v) or bajadas(v):
+            return True
+        if modo(p) == "sencillo":
+            self.alternar(v)
+            return True
+        v.ventanillas = True
+        p.son("ventanilla_baja", vol=0.7)
+        p.decir(AJ.frase("frases_disparo_cerrada"), True)
+        if self.exige is not None:
+            self._exige_ok()
+        return False
 
     # ------------------------------------------------------------------ hablar por la ventanilla
     def hablar(self):
@@ -309,8 +327,9 @@ def opciones(lista_p, D):
                    "con las lunas tintadas, una mejora del taller, además no se te ve la cara: las bandas no te reconocen hasta tenerte casi encima. Bajadas y casi parado, "
                    "la J habla con quien está junto al coche, y parado oyes lo que hablan los de al lado. Con realista, que es lo de serie, además, en la calle de una banda, "
                    "despacio y con las ventanillas subidas, de noche o con las lunas tintadas, te pueden exigir que las bajes: si no lo haces, disparan contra el coche. "
-                   "Y de vez en cuando hay un control policial en el que tienes que parar y bajar la ventanilla: si te lo saltas, te buscan. Con sencillo, sin las "
-                   "exigencias de las bandas ni los controles. Con no, como antes. Cámbialo con las flechas izquierda y derecha. Con el mando, en el menú de acciones.")),
+                   "Y de vez en cuando hay un control policial en el que tienes que parar y bajar la ventanilla: si te lo saltas, te buscan. Para disparar desde el "
+                   "vehículo, la ventanilla tiene que ir bajada: si está subida, Control la baja primero y el siguiente Control dispara. Con sencillo, sin las exigencias de las bandas ni los controles, y la ventanilla baja sola al "
+                   "disparar. Con no, como antes. Cámbialo con las flechas izquierda y derecha. Con el mando, en el menú de acciones.")),
         lista_p("ventanillas_amortiguar", tr("Con las ventanillas subidas, la calle se oye"),
                 {"normal": tr("amortiguada"), "poco": tr("un poco amortiguada"), "mucho": tr("muy amortiguada"), "no": tr("igual, sin amortiguar")},
                 tr("Dentro del vehículo con las ventanillas subidas, el tráfico, las voces, los disparos y la lluvia suenan apagados, como desde dentro. Amortiguada es lo de serie. "

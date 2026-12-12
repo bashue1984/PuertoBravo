@@ -1,0 +1,2765 @@
+{
+ "nota": "Los sueños al dormir (suenos_noche.py): los números y las frases, los sueños, los ruidos que despiertan y los giros sin lógica. Nada de lo soñado cuenta en la partida. Cada sueño tiene su tono (agradable, pesadilla, raro, erotico), su clase (escena, mundo o recuerdo) y sus pasos; los de mundo se juegan en una partida aparte con lo de «mundo», y sus pasos son la versión contada. Los eróticos y los marcados para adultos, solo con el contenido para adultos, nunca explícitos. Además: las sustancias que quitan la voluntad (ajuste_voluntad, voluntad.py) y el tiempo real (ajuste_tiempo_real, tiempo_real.py).",
+ "ajuste_suenos_noche": [
+  {
+   "id": "general",
+   "prob_base": 35,
+   "prob_siesta": 8,
+   "horas_min": 4,
+   "pocas": 0.4,
+   "muchas": 2,
+   "espera_inicio": 3,
+   "espera_max": 20,
+   "peso_agradable": 45,
+   "peso_pesadilla": 30,
+   "peso_raro": 25,
+   "peso_erotico": 20,
+   "erotico_a_menudo": 2,
+   "pesadilla_animo_bajo": 2,
+   "pesadilla_calle": 1.5,
+   "humedo_pct": 35,
+   "corte_normal": 30,
+   "corte_pocos": 12,
+   "corte_muchos": 55,
+   "corte_min_pct": 35,
+   "ruido_pct": 15,
+   "giro_pct": 25,
+   "giros_max": 2,
+   "no_repetir_dias": 10,
+   "max_segundos_mundo": 240,
+   "max_segundos_escena": 150,
+   "pausa_eleccion": 2,
+   "animo_agradable": 4,
+   "animo_pesadilla": 5,
+   "suciedad_humedo": 15,
+   "pareja_real_pct": 60,
+   "diario_max": 20,
+   "giro_cada": 30,
+   "frases_empieza": [
+    "Cierras los ojos y, poco a poco, empiezas a soñar.",
+    "El sueño te lleva sin que te des cuenta.",
+    "Te hundes en la almohada y algo empieza a pasar.",
+    "Te duermes. Y entonces..."
+   ],
+   "frases_preguntar": [
+    "Empiezas a soñar. ¿Qué haces?"
+   ],
+   "frases_despertar_suave": [
+    "Te despiertas despacio. Solo era un sueño.",
+    "Abres los ojos con calma. El sueño se queda un rato contigo y luego se va."
+   ],
+   "frases_despertar_corte": [
+    "Te despiertas de golpe, sin saber cómo acababa.",
+    "Abres los ojos de repente. El sueño se ha cortado en lo mejor."
+   ],
+   "frases_despertar_muerte": [
+    "Te despiertas de un salto, empapad[o|a] en sudor. Estás viv[o|a]: solo era una pesadilla.",
+    "Te incorporas de golpe, con el corazón a mil. Tranquil[o|a]: ha sido un sueño."
+   ],
+   "frases_despertar_ruido": [
+    "{ruido} Te despierta y el sueño se deshace.",
+    "{ruido} Abres los ojos y el sueño se esfuma."
+   ],
+   "frases_despertar_humedo": [
+    "Te despiertas acalorad[o|a], con las sábanas revueltas y una sonrisa tonta. Toca cambiarlas y darte una ducha.",
+    "Abres los ojos con la respiración agitada y las sábanas hechas un lío. Vaya sueño. Una ducha no te vendrá mal."
+   ],
+   "frases_al_despertar": [
+    "Al despertar:"
+   ],
+   "frases_no_guardar": [
+    "Estás soñando: se guarda tu partida de verdad, tal como estaba al dormirte, no lo que pasa en el sueño."
+   ],
+   "destinos_sueno": [
+    "Monteferro",
+    "San Lucero",
+    "Isla Tortuga",
+    "una isla sin nombre",
+    "una ciudad de cristal",
+    "el otro lado del mar"
+   ],
+   "nombres_hijos_h": [
+    "Pablo",
+    "Hugo",
+    "Mateo",
+    "Leo"
+   ],
+   "nombres_hijos_m": [
+    "Lucía",
+    "Alba",
+    "Vera",
+    "Noa"
+   ],
+   "nombres_sueno_h": [
+    "Andrés",
+    "Bruno",
+    "Darío",
+    "Iván",
+    "Rafa"
+   ],
+   "nombres_sueno_m": [
+    "Irene",
+    "Marta",
+    "Lara",
+    "Nerea",
+    "Celia"
+   ]
+  }
+ ],
+ "suenos_noche": [
+  {
+   "id": "calle_cualquiera",
+   "nombre": "Una calle cualquiera",
+   "tono": "agradable",
+   "clase": "mundo",
+   "peso": 3,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Paseabas sin prisa por una calle que olía a pan.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Caminas por {localidad} sin prisa. Huele a pan recién hecho y las gaviotas se pelean por algo en un tejado.",
+     "sonido": "gaviota",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Nadie te conoce, nadie te busca. Te sientas en un banco y miras pasar a la gente.",
+     "giro": true
+    },
+    {
+     "texto": "Alguien te saluda como si fueras de toda la vida. Le devuelves el saludo y sigues paseando.",
+     "corte": true
+    },
+    {
+     "texto": "El sol baja despacio. Todo está bien.",
+     "final": "suave"
+    }
+   ],
+   "mundo": {
+    "lugar_tipo": "",
+    "hora": 11,
+    "lluvia": false,
+    "texto": "Estás en {localidad}, de día, sin nada que hacer. Pasea, entra donde quieras: es tu sueño.",
+    "objetivo": "pasea por {localidad} como quieras. Despertarás solo.",
+    "segundos": 180
+   }
+  },
+  {
+   "id": "ciudad_muda",
+   "nombre": "La ciudad muda",
+   "tono": "raro",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una ciudad cerrada de madrugada, bajo una lluvia muda, que te cambiaba de sitio.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Son las tres de la madrugada. Llueve sin hacer ruido y todo está cerrado.",
+     "sonido": "lluvia",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Llamas a una puerta y la puerta da a otra calle. Llamas a otra y da a la misma.",
+     "giro": true
+    },
+    {
+     "texto": "Parpadeas y ya no estás donde estabas.",
+     "sonido": "teletransporte",
+     "corte": true
+    },
+    {
+     "texto": "Una farola parpadea y, de pronto, se apaga la ciudad entera.",
+     "final": "corte"
+    }
+   ],
+   "mundo": {
+    "hora": 3,
+    "lluvia": true,
+    "teletransporte": 40,
+    "texto": "Son las tres de la madrugada en {localidad}. Llueve y todo está cerrado. Cada poco, la ciudad te cambia de sitio.",
+    "objetivo": "camina por la ciudad muda. Cada rato te cambia de sitio.",
+    "segundos": 150,
+    "final_tiempo": "corte"
+   }
+  },
+  {
+   "id": "vuelo_tranquilo",
+   "nombre": "Vuelo tranquilo",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un vuelo tranquilo hacia {destino}.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en un avión que despega hacia {destino}. El motor ruge y luego se calma.",
+     "sonido": "avion_despegue",
+     "bucle": "avion",
+     "vol": 0.4
+    },
+    {
+     "texto": "La azafata te ofrece algo de beber y el cielo está limpio.",
+     "elegir": [
+      {
+       "texto": "Mirar por la ventanilla",
+       "ir": "ventanilla",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Charlar con quien va a tu lado",
+       "ir": "charla",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Abajo, el mar es una sábana azul con barcos diminutos. Las nubes parecen de algodón.",
+     "etiqueta": "ventanilla",
+     "ir": "aterriza"
+    },
+    {
+     "texto": "Quien va a tu lado te cuenta que viaja para ver a su madre, a la que no ve desde hace años. Le deseas suerte.",
+     "etiqueta": "charla",
+     "giro": true
+    },
+    {
+     "texto": "El avión baja suave y toca tierra sin un solo bote. Aplauden.",
+     "etiqueta": "aterriza",
+     "sonido": "aterrizaje",
+     "parar": true
+    },
+    {
+     "texto": "Bajas la escalerilla y el aire de {destino} huele a mar.",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "avion_cae",
+   "nombre": "El avión que cae",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "El avión caía y nadie podía hacer nada.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en un avión. De pronto, todo se sacude.",
+     "sonido": "turbulencia",
+     "bucle": "avion",
+     "vol": 0.4
+    },
+    {
+     "texto": "Suena la alarma de la cabina y caen las mascarillas del techo.",
+     "sonido": "alarma_cabina",
+     "elegir": [
+      {
+       "texto": "Ponerte la mascarilla",
+       "ir": "mascarilla",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Buscar la salida de emergencia",
+       "ir": "salida",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Te la pones. El aire sabe a plástico y el suelo se inclina hacia delante.",
+     "etiqueta": "mascarilla",
+     "ir": "cae"
+    },
+    {
+     "texto": "Te arrastras por el pasillo. La puerta no se abre: está pintada en la pared.",
+     "etiqueta": "salida",
+     "giro": true
+    },
+    {
+     "texto": "El avión cae en picado. Ves el agua cada vez más cerca.",
+     "etiqueta": "cae",
+     "sonido": "viento_caida",
+     "parar": true
+    },
+    {
+     "texto": "Todo se vuelve blanco.",
+     "sonido": "explosion",
+     "final": "muerte"
+    }
+   ]
+  },
+  {
+   "id": "tren_mar",
+   "nombre": "Tren junto al mar",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un tren que bordeaba la costa con la luz de la tarde.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en un tren que bordea la costa. Pita al salir de la estación.",
+     "sonido": "tren_silbato",
+     "bucle": "tren",
+     "vol": 0.35
+    },
+    {
+     "texto": "El vagón está casi vacío y entra la luz de la tarde.",
+     "elegir": [
+      {
+       "texto": "Mirar el mar",
+       "ir": "mar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Hablar con el revisor",
+       "ir": "revisor",
+       "peso_solo": 1
+      },
+      {
+       "texto": "Cerrar los ojos",
+       "ir": "dormir",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "El mar brilla. Unas barcas de pesca vuelven al puerto con las gaviotas detrás.",
+     "etiqueta": "mar",
+     "sonido": "gaviota",
+     "ir": "llega"
+    },
+    {
+     "texto": "El revisor te dice que este tren no tiene última parada: va dando la vuelta al mundo y nadie tiene prisa.",
+     "etiqueta": "revisor",
+     "giro": true,
+     "ir": "llega"
+    },
+    {
+     "texto": "Te quedas dormid[o|a] en el tren y sueñas que sueñas. Dentro del sueño, también vas en tren.",
+     "etiqueta": "dormir"
+    },
+    {
+     "texto": "El tren llega despacio a una estación pequeña con flores en las ventanas.",
+     "etiqueta": "llega",
+     "sonido": "freno_tren",
+     "parar": true,
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "tren_no_frena",
+   "nombre": "El tren que no frena",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un tren que no frenaba y una voz que decía tu nombre.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en tren. Por la megafonía, una voz dice tu nombre: {nombre}, preséntese en la cabina.",
+     "sonido": "megafonia_tren",
+     "bucle": "tren",
+     "vol": 0.4
+    },
+    {
+     "texto": "El tren acelera. Las estaciones pasan sin parar.",
+     "elegir": [
+      {
+       "texto": "Ir a la cabina",
+       "ir": "cabina",
+       "peso_solo": 1
+      },
+      {
+       "texto": "Quedarte en tu asiento",
+       "ir": "asiento",
+       "peso_solo": 2
+      }
+     ]
+    },
+    {
+     "texto": "En la cabina no hay nadie. Los mandos no responden.",
+     "etiqueta": "cabina",
+     "ir": "frenos",
+     "giro": true
+    },
+    {
+     "texto": "Te agarras al asiento. Los demás pasajeros leen el periódico como si nada.",
+     "etiqueta": "asiento"
+    },
+    {
+     "texto": "Chirrían los frenos, demasiado tarde.",
+     "etiqueta": "frenos",
+     "sonido": "freno_tren",
+     "corte": true
+    },
+    {
+     "texto": "El vagón vuelca y todo da vueltas.",
+     "sonido": "choque",
+     "parar": true,
+     "final": "muerte"
+    }
+   ]
+  },
+  {
+   "id": "persecucion",
+   "nombre": "Persecución",
+   "tono": "pesadilla",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Huías de la policía sin saber por qué.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en un deportivo a toda velocidad. Detrás, sirenas.",
+     "sonido": "sirena",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Las calles se estrechan y no sabes por qué huyes.",
+     "elegir": [
+      {
+       "texto": "Pisar a fondo",
+       "ir": "fondo",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Parar y entregarte",
+       "ir": "esposas",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Giras en una esquina y otra, y las sirenas se alejan.",
+     "etiqueta": "fondo",
+     "sonido": "frenazo",
+     "corte": true,
+     "ir": "escapas"
+    },
+    {
+     "texto": "Te bajas con las manos en alto. Te despiertas justo cuando suenan las esposas.",
+     "etiqueta": "esposas",
+     "sonido": "esposas",
+     "final": "corte"
+    },
+    {
+     "texto": "Te escondes en un callejón y la ciudad se queda en silencio.",
+     "etiqueta": "escapas",
+     "final": "suave"
+    }
+   ],
+   "mundo": {
+    "vehiculo": "deportivo",
+    "en_vehiculo": true,
+    "busqueda": 3,
+    "hora": 22,
+    "texto": "Vas al volante de un deportivo, de noche, y la policía te persigue. No sabes qué has hecho.",
+    "objetivo": "dale esquinazo a la policía. Si te pillan, te despiertas.",
+    "segundos": 200
+   }
+  },
+  {
+   "id": "sin_frenos",
+   "nombre": "Sin frenos",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "El freno no respondía en una cuesta sin fin.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Bajas en coche por una cuesta muy larga.",
+     "sonido": "motor_coche",
+     "bucle": "motor_coche",
+     "vol": 0.3
+    },
+    {
+     "texto": "Pisas el freno y el pedal se hunde hasta el fondo.",
+     "sonido": "pinchazo"
+    },
+    {
+     "texto": "Cada vez vas más rápido.",
+     "elegir": [
+      {
+       "texto": "Tirar del freno de mano",
+       "ir": "mano",
+       "peso_solo": 1
+      },
+      {
+       "texto": "Tocar el claxon",
+       "ir": "claxon",
+       "peso_solo": 2
+      }
+     ]
+    },
+    {
+     "texto": "El freno de mano se queda en tu mano, suelto.",
+     "etiqueta": "mano",
+     "ir": "choque",
+     "giro": true
+    },
+    {
+     "texto": "El claxon suena como una trompeta de feria.",
+     "etiqueta": "claxon",
+     "sonido": "claxon_trompeta"
+    },
+    {
+     "texto": "Al final de la cuesta hay un muro.",
+     "etiqueta": "choque",
+     "sonido": "choque",
+     "parar": true,
+     "final": "muerte"
+    }
+   ]
+  },
+  {
+   "id": "tiroteo_plaza",
+   "nombre": "Tiroteo en la plaza",
+   "tono": "pesadilla",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un tiroteo en una plaza, con cinco contra ti.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en una plaza con una pistola en la mano. Cinco personas te rodean.",
+     "sonido": "amartillar",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Empiezan los disparos.",
+     "sonido": "disparo_pistola",
+     "elegir": [
+      {
+       "texto": "Correr a cubierto",
+       "ir": "cubierto",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Disparar",
+       "ir": "disparar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Te escondes tras una fuente. Las balas silban.",
+     "etiqueta": "cubierto",
+     "sonido": "bala_silbido",
+     "corte": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Disparas y la pistola no hace ruido: solo sale confeti.",
+     "etiqueta": "disparar",
+     "giro": true
+    },
+    {
+     "texto": "Alguien te alcanza.",
+     "etiqueta": "fin",
+     "sonido": "disparo_pistola",
+     "parar": true,
+     "final": "muerte"
+    }
+   ],
+   "mundo": {
+    "lugar_tipo": "",
+    "arma": "pistola",
+    "balas": 30,
+    "enemigos": 5,
+    "enemigo_arma": "pistola",
+    "enemigo_nombre": "Pandillero del sueño",
+    "hora": 20,
+    "texto": "Estás en una plaza con una pistola. Cinco pandilleros vienen a por ti.",
+    "objetivo": "sobrevive al tiroteo. Si caes, te despiertas.",
+    "segundos": 200
+   }
+  },
+  {
+   "id": "pelea_bar",
+   "nombre": "Pelea a la salida del bar",
+   "tono": "pesadilla",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una pelea a la salida del bar.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Sales de un bar y dos personas te cortan el paso.",
+     "sonido": "lugar_bar",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Te empujan.",
+     "sonido": "golpe",
+     "elegir": [
+      {
+       "texto": "Pelear",
+       "ir": "pelea",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Salir corriendo",
+       "ir": "corre",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Golpeas y golpeas, pero tus puños son de gomaespuma.",
+     "etiqueta": "pelea",
+     "sonido": "golpe",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Corres, pero la calle se alarga y se alarga.",
+     "etiqueta": "corre",
+     "corte": true
+    },
+    {
+     "texto": "Uno de ellos te da de lleno.",
+     "etiqueta": "fin",
+     "sonido": "golpe",
+     "parar": true,
+     "final": "corte"
+    }
+   ],
+   "mundo": {
+    "lugar_tipo": "bar",
+    "enemigos": 2,
+    "enemigo_arma": "punos",
+    "enemigo_nombre": "Rival del sueño",
+    "enemigo_salud": 50,
+    "hora": 2,
+    "texto": "Sales de un bar de madrugada y dos rivales te esperan con los puños por delante.",
+    "objetivo": "defiéndete con los puños o huye.",
+    "segundos": 160
+   }
+  },
+  {
+   "id": "copa_bar",
+   "nombre": "Una copa en el bar",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una copa en un bar donde todos te conocían.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Entras en un bar y todo el mundo se vuelve: te reconocen. Eres alguien famoso.",
+     "sonido": "lugar_bar",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "El camarero te pone una copa sin que la pidas.",
+     "sonido": "tomar_copa",
+     "elegir": [
+      {
+       "texto": "Pedir otra",
+       "ir": "otra",
+       "peso_solo": 1
+      },
+      {
+       "texto": "Charlar con el camarero",
+       "ir": "camarero",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Brindar con todos",
+       "ir": "brindis",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "La segunda copa sabe a fresa y a verano.",
+     "etiqueta": "otra",
+     "ir": "fin",
+     "giro": true
+    },
+    {
+     "texto": "El camarero te cuenta que lleva cuarenta años en la barra y que nunca ha visto el mar. Le prometes llevarle.",
+     "etiqueta": "camarero",
+     "ir": "fin"
+    },
+    {
+     "texto": "Levantas la copa y todo el bar brinda contigo. Hasta los cuadros de la pared.",
+     "etiqueta": "brindis",
+     "sonido": "aplausos"
+    },
+    {
+     "texto": "Alguien pone tu canción favorita.",
+     "etiqueta": "fin",
+     "corte": true,
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "cita_pareja",
+   "nombre": "Cita con {pareja}",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 3,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una cena con {pareja} junto al puerto.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Has quedado con {pareja} para cenar junto al puerto.",
+     "sonido": "cita",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "{pareja} llega tarde, guap{p:o|a} y con prisa, y se ríe al verte.",
+     "elegir": [
+      {
+       "texto": "Pedir la cena",
+       "ir": "cena",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Dar un paseo antes",
+       "ir": "paseo",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Cenáis pescado a la brasa y habláis de todo y de nada.",
+     "etiqueta": "cena",
+     "sonido": "plato_servido",
+     "ir": "puerto"
+    },
+    {
+     "texto": "Paseáis por el muelle. Los barcos se mecen y suenan las drizas.",
+     "etiqueta": "paseo",
+     "sonido": "olas_casco"
+    },
+    {
+     "texto": "Al final, os sentáis en el espigón a ver las luces del puerto.",
+     "etiqueta": "puerto",
+     "sonido": "gaviota",
+     "giro": true,
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "ninos_parque",
+   "nombre": "Los niños en el parque",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una tarde de parque con {hijo1} y {hijo2}.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en un parque con {hijo1} y {hijo2}. Hace sol.",
+     "sonido": "nino_risa",
+     "bucle": "amb_parque",
+     "vol": 0.3
+    },
+    {
+     "texto": "{hijo1} te pide que l{h:o|a} empujes en el columpio.",
+     "elegir": [
+      {
+       "texto": "Empujar el columpio",
+       "ir": "columpio",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Comprar helados",
+       "ir": "helado",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "{hijo1} sube y sube, y grita de alegría.",
+     "etiqueta": "columpio",
+     "sonido": "nino_risa",
+     "ir": "fin"
+    },
+    {
+     "texto": "Compráis tres helados y {hijo2} se mancha hasta las orejas.",
+     "etiqueta": "helado",
+     "sonido": "claxon_helados"
+    },
+    {
+     "texto": "Os sentáis en el césped y los niños se quedan dormidos encima de ti.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "feria_perdido",
+   "nombre": "Se pierde en la feria",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Perdías a {hijo1} en la feria. Al despertar, el alivio.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en la feria con {hijo1}. Hay mucha gente.",
+     "sonido": "fiesta_feria",
+     "bucle": "fiesta_feria",
+     "vol": 0.35
+    },
+    {
+     "texto": "Te sueltas un momento para pagar, y cuando te giras, {hijo1} no está.",
+     "sonido": "multitud"
+    },
+    {
+     "texto": "Gritas su nombre. Nadie se vuelve.",
+     "elegir": [
+      {
+       "texto": "Buscar entre la gente",
+       "ir": "buscar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Ir al puesto de megafonía",
+       "ir": "megafonia",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Todas las caras son la misma cara.",
+     "etiqueta": "buscar",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "La persona de la megafonía no tiene boca.",
+     "etiqueta": "megafonia",
+     "sonido": "megafono"
+    },
+    {
+     "texto": "Te falta el aire.",
+     "etiqueta": "fin",
+     "sonido": "latido",
+     "parar": true,
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "recuerdo_historia",
+   "nombre": "Un trozo de tu historia",
+   "tono": "raro",
+   "clase": "recuerdo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Soñaste con algo que ya pasó, pero alguien decía lo que no dijo.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "El recuerdo se deshace como el azúcar en el café.",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "revivir_mision",
+   "nombre": "Revivir una misión",
+   "tono": "pesadilla",
+   "clase": "recuerdo",
+   "peso": 1,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Revivías algo que ya hiciste, y esta vez salía mal.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vuelves a estar allí, como si no hubiera pasado el tiempo. Esta vez sale mal.",
+     "sonido": "latido",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "paracaidas_falla",
+   "nombre": "El paracaídas que no se abre",
+   "tono": "pesadilla",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Saltabas en paracaídas y no se abría.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Saltas de un avión a mil quinientos metros.",
+     "sonido": "viento_caida",
+     "bucle": "viento_caida",
+     "vol": 0.5
+    },
+    {
+     "texto": "Tiras de la anilla. No pasa nada.",
+     "elegir": [
+      {
+       "texto": "Tirar otra vez",
+       "ir": "otra",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Buscar el de reserva",
+       "ir": "reserva",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Tiras y tiras. La anilla se queda en tu mano.",
+     "etiqueta": "otra",
+     "ir": "suelo"
+    },
+    {
+     "texto": "El de reserva está lleno de calcetines.",
+     "etiqueta": "reserva",
+     "giro": true
+    },
+    {
+     "texto": "El suelo se acerca muy deprisa.",
+     "etiqueta": "suelo",
+     "parar": true,
+     "final": "muerte"
+    }
+   ],
+   "mundo": {
+    "paracaidas_altura": 1500,
+    "paracaidas_falla": true,
+    "hora": 12,
+    "lluvia": false,
+    "texto": "Caes desde mil quinientos metros. Intro abre el paracaídas.",
+    "objetivo": "abre el paracaídas... si puedes.",
+    "segundos": 120,
+    "final_tiempo": "muerte"
+   }
+  },
+  {
+   "id": "salto_perfecto",
+   "nombre": "Salto perfecto",
+   "tono": "agradable",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un salto en paracaídas perfecto sobre la costa.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Saltas de un avión en un día sin viento.",
+     "sonido": "viento_caida",
+     "bucle": "viento_caida",
+     "vol": 0.5
+    },
+    {
+     "texto": "Abres el paracaídas y todo se queda en calma.",
+     "sonido": "paracaidas_abrir",
+     "bucle": "paracaidas_planeo",
+     "vol": 0.4
+    },
+    {
+     "texto": "Planeas sobre la costa. Ves tu casa, chiquitita.",
+     "giro": true
+    },
+    {
+     "texto": "Tomas tierra en el centro de la diana, de pie.",
+     "sonido": "paracaidas_toma",
+     "parar": true,
+     "final": "suave"
+    }
+   ],
+   "mundo": {
+    "paracaidas_altura": 1200,
+    "hora": 12,
+    "lluvia": false,
+    "texto": "Caes en un día sin viento. Intro abre el paracaídas y las flechas te guían.",
+    "objetivo": "disfruta del salto y toma tierra donde quieras.",
+    "segundos": 150
+   }
+  },
+  {
+   "id": "escalera_sin_fin",
+   "nombre": "La escalera sin fin",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una escalera sin fin, y faltaba un escalón.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Bajas una escalera de caracol. Hay muchos, muchos escalones.",
+     "sonido": "paso_plaza0",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Cuentas: cien, doscientos, mil. La escalera no se acaba.",
+     "giro": true
+    },
+    {
+     "texto": "Pones el pie y falta un escalón.",
+     "sonido": "golpe_aire"
+    },
+    {
+     "texto": "Todo tu cuerpo da un tirón.",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "dientes",
+   "nombre": "Los dientes",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Se te caían los dientes delante del alcalde.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás hablando con el alcalde en un salón lleno de gente importante.",
+     "sonido": "murmullo",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Al sonreír, se te cae un diente. Luego otro.",
+     "elegir": [
+      {
+       "texto": "Tapártelo con la mano",
+       "ir": "tapar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Seguir hablando como si nada",
+       "ir": "seguir",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Te tapas la boca y los dientes caen al suelo como canicas.",
+     "etiqueta": "tapar",
+     "ir": "fin"
+    },
+    {
+     "texto": "Sigues hablando y nadie se da cuenta. El alcalde también está sin dientes.",
+     "etiqueta": "seguir",
+     "giro": true
+    },
+    {
+     "texto": "Te pasas la lengua por la boca.",
+     "etiqueta": "fin",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "examen",
+   "nombre": "El examen",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un examen de algo que nunca estudiaste.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en un aula. Te ponen delante un examen de una asignatura a la que nunca fuiste.",
+     "sonido": "aula_clase",
+     "bucle": "aula_clase",
+     "vol": 0.3
+    },
+    {
+     "texto": "No sabes ni una respuesta.",
+     "elegir": [
+      {
+       "texto": "Escribir algo, lo que sea",
+       "ir": "escribir",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Levantar la mano",
+       "ir": "mano",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "El bolígrafo no escribe. Lo agitas y sale arena.",
+     "etiqueta": "escribir",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "La profesora es tu madre y te dice que ya hablaréis en casa.",
+     "etiqueta": "mano"
+    },
+    {
+     "texto": "Quedan dos minutos.",
+     "etiqueta": "fin",
+     "sonido": "timbre_clase",
+     "parar": true,
+     "final": "ruido"
+    }
+   ]
+  },
+  {
+   "id": "mitin",
+   "nombre": "El mitin",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un discurso ante miles de personas, sin voz.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en un escenario frente a miles de personas. Tienes que dar un discurso.",
+     "sonido": "multitud",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Abres la boca y no sale nada.",
+     "elegir": [
+      {
+       "texto": "Intentarlo otra vez",
+       "ir": "otra",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Cantar",
+       "ir": "cantar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Sale una voz de pato. El público se ríe.",
+     "etiqueta": "otra",
+     "sonido": "risas_publico",
+     "ir": "fin"
+    },
+    {
+     "texto": "Cantas y, para tu sorpresa, el público se pone en pie.",
+     "etiqueta": "cantar",
+     "sonido": "aplausos",
+     "giro": true
+    },
+    {
+     "texto": "Los focos se apagan de golpe.",
+     "etiqueta": "fin",
+     "parar": true,
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "sin_ropa",
+   "nombre": "Sin ropa en público",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Ibas por la calle sin ropa y nadie se daba cuenta.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas por la calle mayor y, de pronto, te das cuenta de que vas en ropa interior.",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Vas desnud[o|a] del todo, en mitad de la calle.",
+     "solo_adultos": true
+    },
+    {
+     "texto": "Nadie dice nada.",
+     "elegir": [
+      {
+       "texto": "Taparte con un periódico",
+       "ir": "periodico",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Seguir andando con la cabeza alta",
+       "ir": "alta",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "El periódico es de mañana y trae tu foto en portada.",
+     "etiqueta": "periodico",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Andas con la cabeza alta. Un señor te pregunta la hora como si nada.",
+     "etiqueta": "alta"
+    },
+    {
+     "texto": "Alguien, por fin, te señala.",
+     "etiqueta": "fin",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "lluvia_dinero",
+   "nombre": "Llueve dinero",
+   "tono": "raro",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Llovía dinero. Al despertar, las manos vacías.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Empieza a llover y no es agua: son billetes.",
+     "sonido": "dinero",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Los recoges a puñados.",
+     "elegir": [
+      {
+       "texto": "Gastarlo todo",
+       "ir": "gastar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Guardarlo debajo del colchón",
+       "ir": "colchon",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Te compras un helado gigante y un barco.",
+     "etiqueta": "gastar",
+     "ir": "fin",
+     "giro": true
+    },
+    {
+     "texto": "Debajo del colchón ya hay otro colchón de billetes.",
+     "etiqueta": "colchon"
+    },
+    {
+     "texto": "Despiertas con las manos vacías.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ],
+   "mundo": {
+    "dinero": 5000,
+    "lluvia": true,
+    "hora": 13,
+    "texto": "Llueve dinero sobre {localidad}. Tienes los bolsillos llenos: gástalo en lo que quieras.",
+    "objetivo": "gasta el dinero que ha llovido. Al despertar no tendrás nada.",
+    "segundos": 200
+   }
+  },
+  {
+   "id": "coche_habla",
+   "nombre": "Tu coche habla",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Tu coche hablaba con la voz de tu madre.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Te subes al coche y el coche te saluda con la voz de tu madre.",
+     "sonido": "puerta_coche",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Te dice que tiene hambre y que solo quiere gasolina de fresa.",
+     "elegir": [
+      {
+       "texto": "Buscar una gasolinera",
+       "ir": "gasolinera",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Discutir con él",
+       "ir": "discutir",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "En la gasolinera solo hay de limón. El coche se enfada y pone la radio muy alta.",
+     "etiqueta": "gasolinera",
+     "sonido": "radio_cambio",
+     "ir": "fin"
+    },
+    {
+     "texto": "Le dices que los coches no comen fresa. Te contesta que tú tampoco eres un coche.",
+     "etiqueta": "discutir",
+     "giro": true
+    },
+    {
+     "texto": "Al final te lleva a casa sin que toques el volante.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "perro_habla",
+   "nombre": "Tu perro habla",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "{perro} te contaba los secretos del barrio.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "{perro} se sienta a tu lado y carraspea.",
+     "sonido": "ladrido",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Te cuenta, con mucha seriedad, todos los secretos del barrio.",
+     "elegir": [
+      {
+       "texto": "Preguntarle por los vecinos",
+       "ir": "vecinos",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Preguntarle qué piensa de ti",
+       "ir": "ti",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Sabe quién roba el periódico cada mañana y quién canta en la ducha.",
+     "etiqueta": "vecinos",
+     "ir": "fin"
+    },
+    {
+     "texto": "Dice que eres la mejor persona del mundo, pero que podrías darle más jamón.",
+     "etiqueta": "ti",
+     "giro": true
+    },
+    {
+     "texto": "Luego se tumba y vuelve a ser un perro.",
+     "etiqueta": "fin",
+     "sonido": "olisquear",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "padre_muelle",
+   "nombre": "Tu padre en el muelle",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Volvías a ver a tu padre en el muelle.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en el muelle al atardecer. Tu padre está ahí, como antes, con su gorra.",
+     "sonido": "sirena_barco",
+     "bucle": "amb_puerto",
+     "vol": 0.3
+    },
+    {
+     "texto": "Te mira y sonríe.",
+     "elegir": [
+      {
+       "texto": "Abrazarle",
+       "ir": "abrazo",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Preguntarle si está orgulloso",
+       "ir": "orgullo",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Le abrazas y huele a tabaco y a salitre.",
+     "etiqueta": "abrazo",
+     "ir": "fin"
+    },
+    {
+     "texto": "Te dice que sí, que siempre lo ha estado, pero que no te olvides de comer.",
+     "etiqueta": "orgullo"
+    },
+    {
+     "texto": "Suena la sirena de un barco y, cuando te giras, ya no está.",
+     "etiqueta": "fin",
+     "sonido": "sirena_barco",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "entierro",
+   "nombre": "Tu propio entierro",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 1,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Asistías a tu propio entierro.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en un entierro. El tuyo. Nadie te ve.",
+     "sonido": "toque_difuntos",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "La gente habla de ti.",
+     "elegir": [
+      {
+       "texto": "Escuchar lo que dicen",
+       "ir": "escuchar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Gritar que estás viv[o|a]",
+       "ir": "gritar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Unos dicen que eras buena persona. Otros, que les debes dinero.",
+     "etiqueta": "escuchar",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Gritas y nadie te oye. Solo un perro te mira.",
+     "etiqueta": "gritar",
+     "sonido": "ladrido"
+    },
+    {
+     "texto": "El cura se equivoca de nombre.",
+     "etiqueta": "fin",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "casa_sin_salida",
+   "nombre": "La casa sin salida",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una casa en la que todas las puertas daban al mismo sitio.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en una casa que no conoces.",
+     "sonido": "puerta_entrar",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Abres una puerta y da a la misma habitación.",
+     "elegir": [
+      {
+       "texto": "Probar otra puerta",
+       "ir": "otra",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Salir por la ventana",
+       "ir": "ventana",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Y otra. Y otra. Todas dan a la misma habitación.",
+     "etiqueta": "otra",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "La ventana está pintada en la pared.",
+     "etiqueta": "ventana"
+    },
+    {
+     "texto": "Alguien llama a la puerta, insistente.",
+     "etiqueta": "fin",
+     "sonido": "timbre",
+     "parar": true,
+     "final": "ruido"
+    }
+   ]
+  },
+  {
+   "id": "piernas_plomo",
+   "nombre": "Piernas de plomo",
+   "tono": "pesadilla",
+   "clase": "mundo",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Alguien te perseguía y tus piernas no respondían.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Alguien con una navaja corre hacia ti.",
+     "sonido": "navaja",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Intentas correr, pero tus piernas pesan como el plomo.",
+     "sonido": "latido"
+    },
+    {
+     "texto": "Cada paso es un esfuerzo enorme.",
+     "elegir": [
+      {
+       "texto": "Seguir corriendo",
+       "ir": "correr",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Darte la vuelta y plantarle cara",
+       "ir": "cara",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Está cada vez más cerca.",
+     "etiqueta": "correr",
+     "corte": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Te das la vuelta y no hay nadie. Solo tu sombra.",
+     "etiqueta": "cara",
+     "giro": true,
+     "final": "corte"
+    },
+    {
+     "texto": "Sientes su aliento en la nuca.",
+     "etiqueta": "fin",
+     "final": "muerte"
+    }
+   ],
+   "mundo": {
+    "efecto": "lento",
+    "enemigos": 1,
+    "enemigo_arma": "navaja",
+    "enemigo_nombre": "La sombra de la navaja",
+    "enemigo_salud": 80,
+    "hora": 23,
+    "texto": "Alguien con una navaja viene a por ti y tus piernas pesan como el plomo.",
+    "objetivo": "huye o plántale cara. Tus piernas no responden.",
+    "segundos": 150
+   }
+  },
+  {
+   "id": "ascensor",
+   "nombre": "El ascensor",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un ascensor que subía sin parar y se descolgaba.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Entras en un ascensor y pulsas el tercero.",
+     "sonido": "puertas_cerrar",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "El ascensor sube. Y sube. El indicador marca el piso cien, el doscientos.",
+     "giro": true
+    },
+    {
+     "texto": "Pulsas todos los botones.",
+     "elegir": [
+      {
+       "texto": "Pulsar la alarma",
+       "ir": "alarma",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Esperar",
+       "ir": "esperar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "La alarma suena como una cajita de música.",
+     "etiqueta": "alarma",
+     "sonido": "nana_cajita",
+     "ir": "cae"
+    },
+    {
+     "texto": "Esperas, y por el altavoz alguien te pide que te calmes.",
+     "etiqueta": "esperar"
+    },
+    {
+     "texto": "Un chasquido. El ascensor se descuelga.",
+     "etiqueta": "cae",
+     "sonido": "derrumbe",
+     "parar": true,
+     "final": "muerte"
+    }
+   ]
+  },
+  {
+   "id": "boda",
+   "nombre": "La boda",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Tu boda con {pareja}, hasta el «sí, quiero».",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Suenan las campanas. Es tu boda.",
+     "sonido": "campanas_misa",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "En el altar te espera {pareja}, más guap{p:o|a} que nunca.",
+     "elegir": [
+      {
+       "texto": "Caminar hacia el altar",
+       "ir": "altar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Saludar a los invitados",
+       "ir": "invitados",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Caminas despacio y la iglesia entera sonríe.",
+     "etiqueta": "altar",
+     "sonido": "organo",
+     "ir": "si"
+    },
+    {
+     "texto": "Entre los invitados está toda la gente que has conocido, incluso la que ya no está.",
+     "etiqueta": "invitados",
+     "giro": true
+    },
+    {
+     "texto": "Os miráis. Vas a decir «sí, quiero».",
+     "etiqueta": "si",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "libre",
+   "nombre": "Libre",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 3,
+   "adultos": false,
+   "donde": [
+    "carcel"
+   ],
+   "requiere": "",
+   "resumen": "Salías de la cárcel y llegabas al mar.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Se abre la puerta de la celda y nadie te detiene.",
+     "sonido": "cancela_prision",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Caminas por el patio, cruzas la verja y sigues andando.",
+     "elegir": [
+      {
+       "texto": "Ir al mar",
+       "ir": "mar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Ir a casa",
+       "ir": "casa",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Llegas a la playa y te metes en el agua con la ropa puesta.",
+     "etiqueta": "mar",
+     "sonido": "olas_casco",
+     "ir": "fin"
+    },
+    {
+     "texto": "En casa te espera la cena caliente.",
+     "etiqueta": "casa"
+    },
+    {
+     "texto": "Respiras hondo.",
+     "etiqueta": "fin",
+     "final": "ruido"
+    }
+   ]
+  },
+  {
+   "id": "banco_calle",
+   "nombre": "El banco de la calle",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 3,
+   "adultos": false,
+   "donde": [
+    "calle"
+   ],
+   "requiere": "",
+   "resumen": "Te robaban en un banco de la calle y no podías moverte.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Duermes en un banco de la calle y alguien se acerca.",
+     "sonido": "paso_npc",
+     "bucle": "amb_pesadilla"
+    },
+    {
+     "texto": "Te quita la manta y rebusca en tus cosas.",
+     "sonido": "carterista_tiron"
+    },
+    {
+     "texto": "Quieres moverte y no puedes.",
+     "elegir": [
+      {
+       "texto": "Gritar",
+       "ir": "gritar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Hacerte el dormido",
+       "ir": "dormido",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Gritas y no sale ningún sonido.",
+     "etiqueta": "gritar",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Se aleja con tus cosas, silbando.",
+     "etiqueta": "dormido"
+    },
+    {
+     "texto": "Pasa un barrendero con su carro.",
+     "etiqueta": "fin",
+     "final": "ruido"
+    }
+   ]
+  },
+  {
+   "id": "tormenta_mar",
+   "nombre": "Tormenta en el mar",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una tormenta en el mar que hundía tu barco.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en tu barco y el cielo se pone negro.",
+     "sonido": "trueno",
+     "bucle": "temporal_ola",
+     "vol": 0.35
+    },
+    {
+     "texto": "Las olas son altas como edificios.",
+     "elegir": [
+      {
+       "texto": "Agarrar el timón",
+       "ir": "timon",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Achicar agua",
+       "ir": "achicar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "El timón gira solo.",
+     "etiqueta": "timon",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Achicas y achicas, pero entra más agua de la que sacas.",
+     "etiqueta": "achicar",
+     "sonido": "salpicadura"
+    },
+    {
+     "texto": "Una ola enorme cae sobre el barco.",
+     "etiqueta": "fin",
+     "sonido": "temporal_ola",
+     "parar": true,
+     "final": "muerte"
+    }
+   ]
+  },
+  {
+   "id": "el_gordo",
+   "nombre": "El gordo",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Te tocaba el gordo. Al despertar, ni décimo en el bolsillo.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás oyendo el sorteo de la lotería en la radio.",
+     "sonido": "emisora",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Cantan el número y es el tuyo.",
+     "sonido": "tragaperras_premio",
+     "elegir": [
+      {
+       "texto": "Gritar de alegría",
+       "ir": "gritar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Comprobarlo tres veces",
+       "ir": "comprobar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Gritas y los vecinos salen al balcón a aplaudir.",
+     "etiqueta": "gritar",
+     "sonido": "aplausos",
+     "ir": "fin"
+    },
+    {
+     "texto": "Lo compruebas tres veces y las tres coincide.",
+     "etiqueta": "comprobar",
+     "giro": true
+    },
+    {
+     "texto": "Ya estás pensando en qué gastarlo.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "playa_noche",
+   "nombre": "La playa de noche",
+   "tono": "erotico",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": true,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una noche en la playa con {pareja}.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Es de noche en una playa tranquila. Estás con {pareja}.",
+     "sonido": "amb_playa",
+     "bucle": "amb_playa",
+     "vol": 0.3
+    },
+    {
+     "texto": "La arena está tibia y {pareja} te coge de la mano.",
+     "elegir": [
+      {
+       "texto": "Acercarte",
+       "ir": "beso",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Proponer un baño",
+       "ir": "bano",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "{p:Él|Ella} sonríe y te besa. Despacio. Las olas siguen a lo suyo.",
+     "etiqueta": "beso",
+     "sonido": "susurro",
+     "ir": "fundido"
+    },
+    {
+     "texto": "Os metéis en el agua riendo. El mar está templado y {pareja} te abraza por detrás.",
+     "etiqueta": "bano",
+     "sonido": "salpicadura"
+    },
+    {
+     "texto": "Los dos queréis lo mismo. El resto de la noche se queda entre vosotros y la luna.",
+     "etiqueta": "fundido",
+     "sonido": "noche_juntos",
+     "final": "humedo"
+    }
+   ]
+  },
+  {
+   "id": "alguien_tren",
+   "nombre": "Alguien en el tren",
+   "tono": "erotico",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": true,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Alguien en un tren nocturno y un túnel muy largo.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas en un tren nocturno. Frente a ti se sienta {pareja}, a quien no conoces.",
+     "sonido": "tren",
+     "bucle": "tren",
+     "vol": 0.3
+    },
+    {
+     "texto": "Os miráis una vez. Y otra.",
+     "elegir": [
+      {
+       "texto": "Darle conversación",
+       "ir": "charla",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Sonreírle sin decir nada",
+       "ir": "sonrisa",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Habláis de viajes y de lugares que ninguno de los dos conoce. {p:Él|Ella} se ríe y se cambia a tu asiento.",
+     "etiqueta": "charla",
+     "ir": "tunel"
+    },
+    {
+     "texto": "Le sonríes y {p:él|ella} te devuelve la sonrisa, sin prisa.",
+     "etiqueta": "sonrisa",
+     "giro": true
+    },
+    {
+     "texto": "El tren entra en un túnel y todo se queda a oscuras. Los dos lo estabais deseando.",
+     "etiqueta": "tunel",
+     "sonido": "susurro",
+     "corte": true
+    },
+    {
+     "texto": "El tren frena de golpe.",
+     "sonido": "freno_tren",
+     "parar": true,
+     "final": "corte"
+    }
+   ],
+   "persona": "desconocida"
+  },
+  {
+   "id": "estrella_tele",
+   "nombre": "La estrella de la tele",
+   "tono": "erotico",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": true,
+   "donde": [],
+   "requiere": "",
+   "resumen": "La estrella de un programa de la tele te invitaba a su camerino.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Te invitan a un programa de la tele, Noches de Bahía. La estrella del programa es {pareja}.",
+     "sonido": "tele_concurso",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Al acabar, {pareja} te invita a su camerino.",
+     "elegir": [
+      {
+       "texto": "Ir al camerino",
+       "ir": "camerino",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Hacerte de rogar",
+       "ir": "rogar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "El camerino huele a perfume y a flores. {p:Él|Ella} cierra la puerta y te pregunta si quieres quedarte. Dices que sí.",
+     "etiqueta": "camerino",
+     "sonido": "perfume",
+     "ir": "fundido"
+    },
+    {
+     "texto": "Te haces de rogar y {p:él|ella} se ríe: le gusta que se lo pongan difícil.",
+     "etiqueta": "rogar",
+     "giro": true
+    },
+    {
+     "texto": "Las luces del camerino se apagan una a una.",
+     "etiqueta": "fundido",
+     "sonido": "noche_juntos",
+     "final": "ruido"
+    }
+   ],
+   "persona": "desconocida"
+  },
+  {
+   "id": "tu_ex",
+   "nombre": "{pareja}, otra vez",
+   "tono": "erotico",
+   "clase": "escena",
+   "peso": 1,
+   "adultos": true,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Volvías a ver a {pareja}, como antes.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Te encuentras con {pareja}, que fue tu pareja, en un bar de los de antes.",
+     "sonido": "lugar_bar",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Os miráis y es como si no hubiera pasado el tiempo.",
+     "elegir": [
+      {
+       "texto": "Hablar de lo que pasó",
+       "ir": "hablar",
+       "peso_solo": 1
+      },
+      {
+       "texto": "No decir nada y abrazarl{p:o|a}",
+       "ir": "abrazo",
+       "peso_solo": 2
+      }
+     ]
+    },
+    {
+     "texto": "Habláis de lo que salió mal y, por una vez, nadie se enfada.",
+     "etiqueta": "hablar",
+     "ir": "fundido"
+    },
+    {
+     "texto": "{pareja} te abraza fuerte y te pregunta, al oído, si quieres que se quede esta noche.",
+     "etiqueta": "abrazo",
+     "sonido": "susurro",
+     "giro": true
+    },
+    {
+     "texto": "Dices que sí. La nostalgia y lo demás se funden en una sola cosa.",
+     "etiqueta": "fundido",
+     "sonido": "noche_juntos",
+     "final": "humedo"
+    }
+   ],
+   "persona": "ex"
+  },
+  {
+   "id": "tormenta_hotel",
+   "nombre": "La tormenta del hotel",
+   "tono": "erotico",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": true,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una noche de tormenta en un hotel con {pareja}.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en la habitación de un hotel. Fuera hay una tormenta tremenda.",
+     "sonido": "trueno",
+     "bucle": "lluvia",
+     "vol": 0.3
+    },
+    {
+     "texto": "Llaman a la puerta. Es {pareja}, empapad{p:o|a}.",
+     "sonido": "puerta_entrar",
+     "elegir": [
+      {
+       "texto": "Dejarle pasar",
+       "ir": "pasar",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Darle una toalla",
+       "ir": "toalla",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Entra temblando y se ríe. Se acerca a ti para entrar en calor, y tú no te apartas.",
+     "etiqueta": "pasar",
+     "ir": "fundido"
+    },
+    {
+     "texto": "Le das una toalla y {p:él|ella} te la devuelve: prefiere otra forma de secarse. Los dos estáis de acuerdo.",
+     "etiqueta": "toalla",
+     "giro": true
+    },
+    {
+     "texto": "Un relámpago lo ilumina todo, y luego solo queda la lluvia.",
+     "etiqueta": "fundido",
+     "sonido": "noche_juntos",
+     "final": "humedo"
+    }
+   ]
+  },
+  {
+   "id": "volar_solo",
+   "nombre": "Volar sin alas",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Volabas sin alas por encima de los tejados.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Das un salto y, en vez de caer, subes.",
+     "sonido": "golpe_aire",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Vuelas por encima de los tejados de {localidad}.",
+     "elegir": [
+      {
+       "texto": "Subir más alto",
+       "ir": "alto",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Bajar a saludar a la gente",
+       "ir": "bajar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Atraviesas las nubes. Arriba hace sol y silencio.",
+     "etiqueta": "alto",
+     "ir": "fin"
+    },
+    {
+     "texto": "La gente te saluda desde las terrazas como si volar fuera lo más normal.",
+     "etiqueta": "bajar",
+     "giro": true
+    },
+    {
+     "texto": "Aterrizas en tu cama sin hacer ruido.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "cajero_infinito",
+   "nombre": "El cajero infinito",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 1,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Un cajero que no paraba de echar billetes con tu cara.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Vas al cajero a sacar veinte euros.",
+     "sonido": "dinero",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "El cajero no para de echar billetes.",
+     "elegir": [
+      {
+       "texto": "Cogerlos",
+       "ir": "coger",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Avisar al banco",
+       "ir": "avisar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Coges y coges, y los billetes tienen tu cara.",
+     "etiqueta": "coger",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "En el banco te dicen que el cajero es tuyo desde siempre.",
+     "etiqueta": "avisar"
+    },
+    {
+     "texto": "Se hace de día dentro del sueño.",
+     "etiqueta": "fin",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "abuela_cocina",
+   "nombre": "La cocina de la abuela",
+   "tono": "agradable",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [
+    "casa"
+   ],
+   "requiere": "",
+   "resumen": "Comías en la cocina de la abuela, como entonces.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en la cocina del piso de la abuela. Huele a guiso.",
+     "sonido": "cocina_hervir",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "La abuela te pone un plato y te dice que comas, que estás muy delgad[o|a].",
+     "elegir": [
+      {
+       "texto": "Comer",
+       "ir": "comer",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Ayudarla a cocinar",
+       "ir": "ayudar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "Está todo buenísimo, como entonces.",
+     "etiqueta": "comer",
+     "sonido": "comer",
+     "ir": "fin"
+    },
+    {
+     "texto": "Te enseña el truco del guiso, pero se te olvida en cuanto lo dice.",
+     "etiqueta": "ayudar",
+     "giro": true
+    },
+    {
+     "texto": "El reloj de cuco da la hora.",
+     "etiqueta": "fin",
+     "sonido": "reloj",
+     "final": "suave"
+    }
+   ]
+  },
+  {
+   "id": "cola_sin_fin",
+   "nombre": "La cola",
+   "tono": "raro",
+   "clase": "escena",
+   "peso": 1,
+   "adultos": false,
+   "donde": [],
+   "requiere": "",
+   "resumen": "Una cola sin fin para un papel que no sabías cuál era.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Haces cola en una ventanilla para un papel que no sabes cuál es.",
+     "sonido": "murmullo",
+     "bucle": "amb_sueno"
+    },
+    {
+     "texto": "Cuando llegas, la ventanilla se cierra y abre otra al fondo.",
+     "elegir": [
+      {
+       "texto": "Ir a la otra",
+       "ir": "otra",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Protestar",
+       "ir": "protestar",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "La otra cola es más larga y en ella estás tú, de pequeñ[o|a].",
+     "etiqueta": "otra",
+     "giro": true,
+     "ir": "fin"
+    },
+    {
+     "texto": "Protestas y te dan un número: el uno, pero van por el dos.",
+     "etiqueta": "protestar"
+    },
+    {
+     "texto": "Por fin te atienden y te piden el papel que venías a buscar.",
+     "etiqueta": "fin",
+     "final": "corte"
+    }
+   ]
+  },
+  {
+   "id": "trueno_casa",
+   "nombre": "La noche del trueno",
+   "tono": "pesadilla",
+   "clase": "escena",
+   "peso": 2,
+   "adultos": false,
+   "donde": [
+    "casa",
+    "hotel"
+   ],
+   "requiere": "",
+   "resumen": "Una noche sin luz y pasos en el pasillo.",
+   "final": "suave",
+   "pasos": [
+    {
+     "texto": "Estás en casa y se va la luz.",
+     "sonido": "apagon",
+     "bucle": "lluvia",
+     "vol": 0.3
+    },
+    {
+     "texto": "Oyes pasos en el pasillo.",
+     "sonido": "paso_npc",
+     "elegir": [
+      {
+       "texto": "Encender una vela",
+       "ir": "vela",
+       "peso_solo": 2
+      },
+      {
+       "texto": "Esconderte bajo las sábanas",
+       "ir": "sabanas",
+       "peso_solo": 1
+      }
+     ]
+    },
+    {
+     "texto": "La vela ilumina el pasillo vacío. Los pasos siguen.",
+     "etiqueta": "vela",
+     "sonido": "vela_encender",
+     "ir": "fin"
+    },
+    {
+     "texto": "Bajo las sábanas hay otro pasillo.",
+     "etiqueta": "sabanas",
+     "giro": true
+    },
+    {
+     "texto": "Un trueno enorme sacude la casa.",
+     "etiqueta": "fin",
+     "sonido": "trueno",
+     "parar": true,
+     "final": "corte"
+    }
+   ]
+  }
+ ],
+ "ruidos_despertar": [
+  {
+   "id": "perro",
+   "sonido": "ladrido",
+   "texto": "Un perro ladra cerca.",
+   "donde": [
+    "casa",
+    "calle",
+    "coche"
+   ],
+   "lluvia": null,
+   "peso": 2
+  },
+  {
+   "id": "alarma_coche",
+   "sonido": "alarma_robo",
+   "texto": "Salta la alarma de un coche en la calle.",
+   "donde": [
+    "casa",
+    "hotel",
+    "coche"
+   ],
+   "lluvia": null,
+   "peso": 1
+  },
+  {
+   "id": "trueno",
+   "sonido": "trueno",
+   "texto": "Un trueno retumba en el cielo.",
+   "donde": [],
+   "lluvia": true,
+   "peso": 3
+  },
+  {
+   "id": "timbre",
+   "sonido": "timbre",
+   "texto": "Suena el timbre de la puerta.",
+   "donde": [
+    "casa"
+   ],
+   "lluvia": null,
+   "peso": 1
+  },
+  {
+   "id": "movil",
+   "sonido": "movil_vibra",
+   "texto": "Tu móvil vibra en la mesilla.",
+   "donde": [
+    "casa",
+    "hotel",
+    "coche",
+    "carretera"
+   ],
+   "lluvia": null,
+   "peso": 1
+  },
+  {
+   "id": "campanas",
+   "sonido": "campanadas",
+   "texto": "Dan las campanas de la iglesia.",
+   "donde": [
+    "casa",
+    "hotel",
+    "calle"
+   ],
+   "lluvia": null,
+   "peso": 1
+  },
+  {
+   "id": "sirena",
+   "sonido": "sirena_lejana",
+   "texto": "Pasa una sirena por la calle.",
+   "donde": [
+    "calle",
+    "hotel"
+   ],
+   "lluvia": null,
+   "peso": 1
+  },
+  {
+   "id": "ventanilla",
+   "sonido": "golpe_chapa",
+   "texto": "Alguien da golpecitos en la ventanilla.",
+   "donde": [
+    "coche",
+    "carretera"
+   ],
+   "lluvia": null,
+   "peso": 2
+  },
+  {
+   "id": "carcel",
+   "sonido": "timbre_carcel",
+   "texto": "Suena el timbre de la cárcel: recuento.",
+   "donde": [
+    "carcel"
+   ],
+   "lluvia": null,
+   "peso": 3
+  },
+  {
+   "id": "vecinos",
+   "sonido": "musica_local",
+   "texto": "Los vecinos de arriba están de fiesta.",
+   "donde": [
+    "casa",
+    "hotel"
+   ],
+   "lluvia": false,
+   "peso": 1
+  },
+  {
+   "id": "barrendero",
+   "sonido": "basura_contenedor",
+   "texto": "Pasa el camión de la basura, vaciando contenedores.",
+   "donde": [
+    "calle"
+   ],
+   "lluvia": null,
+   "peso": 2
+  },
+  {
+   "id": "camion",
+   "sonido": "claxon_camion",
+   "texto": "Un camión pita al pasar a tu lado.",
+   "donde": [
+    "carretera",
+    "coche"
+   ],
+   "lluvia": null,
+   "peso": 2
+  }
+ ],
+ "giros_sueno": [
+  {
+   "id": "sin_ropa",
+   "texto": "De pronto te das cuenta de que vas en pijama.",
+   "texto_adultos": "De pronto te das cuenta de que no llevas nada de ropa. Nadie parece notarlo.",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "inunda",
+   "texto": "La calle se inunda hasta las rodillas, y el agua está caliente.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "lluvia"
+  },
+  {
+   "id": "tu_voz",
+   "texto": "Todo el mundo habla con tu voz.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "otro_sitio",
+   "texto": "Parpadeas y estás en {lugar}, sin saber cómo has llegado.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "teletransporte"
+  },
+  {
+   "id": "noche",
+   "texto": "Se hace de noche de golpe, como si alguien apagara el sol.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "noche"
+  },
+  {
+   "id": "madre_conduce",
+   "texto": "Aparece un coche y lo conduce tu madre, que te pita para que subas.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "vehiculo"
+  },
+  {
+   "id": "caballo",
+   "texto": "Hay un caballo en mitad del salón, comiéndose las cortinas.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "nombre",
+   "texto": "Se te olvida tu propio nombre. Alguien te llama y no sabes si eres tú.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "movil_voz",
+   "texto": "Suena el móvil y, al contestar, te habla tu propia voz.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "colegio",
+   "texto": "De pronto vuelves a tener la edad del colegio y llevas la mochila a la espalda.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": ""
+  },
+  {
+   "id": "billetes",
+   "texto": "Del cielo empiezan a caer billetes.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "dinero"
+  },
+  {
+   "id": "sirenas",
+   "texto": "Suenan sirenas y alguien grita tu nombre.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "policia"
+  },
+  {
+   "id": "plomo",
+   "texto": "Tus piernas se vuelven de plomo.",
+   "texto_adultos": "",
+   "sonido": "sueno_giro",
+   "accion": "piernas"
+  }
+ ],
+ "ajuste_voluntad": [
+  {
+   "id": "general",
+   "max_segundos": 45,
+   "salud_corta": 30,
+   "accion_min": 3,
+   "accion_max": 7,
+   "aviso_cada": 3,
+   "radio_golpe": 2.5,
+   "desorienta_pct": 50,
+   "frases_pierde": [
+    "Ya no mandas en tu cuerpo. Se mueve solo y tú vas dentro, mirando.",
+    "La niebla te llena la cabeza: tu cuerpo hace lo que quiere."
+   ],
+   "frases_vuelve": [
+    "Vuelves en ti, de golpe, con la boca seca.",
+    "Poco a poco, tu cuerpo vuelve a ser tuyo."
+   ],
+   "frases_no_obedece": [
+    "Tu cuerpo no te obedece.",
+    "Lo intentas, pero no responde."
+   ],
+   "frases_desorienta": [
+    "No sabes bien hacia dónde miras."
+   ],
+   "frases_vagar": [
+    "Tus piernas echan a andar solas."
+   ],
+   "frases_correr": [
+    "De pronto echas a correr, sin saber por qué."
+   ],
+   "frases_quieto": [
+    "Te quedas quiet[o|a], mirando a la nada."
+   ],
+   "frases_reir": [
+    "Te entra una risa que no puedes parar."
+   ],
+   "frases_tumbarse": [
+    "Te dejas caer al suelo y te quedas ahí."
+   ],
+   "frases_gritar": [
+    "Gritas a pleno pulmón, a nadie en concreto."
+   ],
+   "frases_atacar": [
+    "Tu brazo se lanza contra quien tienes al lado."
+   ]
+  }
+ ],
+ "ajuste_tiempo_real": [
+  {
+   "id": "general",
+   "viaje_factor": 6,
+   "minimos_juego": 5
+  }
+ ]
+}

@@ -11,6 +11,7 @@ la banda; si pasan los días y nadie le despide, la banda lo nota.
 Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y las frases están en los datos
 (foro_183.json, funeraria) y en el editor de mods.
 """
+from . import contenido
 from .i18n import tr
 
 from .ajustes import Ajustes
@@ -35,7 +36,7 @@ AJ = Ajustes("funeraria", {
 
 
 def activo(p):
-    return bool(p.cfg["funerales_banda"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["funerales_banda"]) and contenido.permite(p, "funeraria")
 
 
 def euros_txt(n):

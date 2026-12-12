@@ -1,5 +1,8 @@
 {
  "solo_sin_conexion": true,
+ "capacidades": [
+  "historias"
+ ],
  "capitulos": {
   "17": "La urna"
  },

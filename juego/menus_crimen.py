@@ -1,6 +1,7 @@
 """El móvil: La calle y la policía, lo que se sabe de ti (1.8.3). Las pantallas de crimen_memoria.py y sus mecánicas:
 la vigilancia de fondo, las pruebas que has dejado (y limpiarlas), quién te la tiene jurada, lo que se dice por la calle
 (desmentirlo o vender un chisme), lo que traman las bandas y los grupos de la ciudad."""
+from . import contenido
 from .i18n import tr
 
 from . import gente as G
@@ -12,12 +13,12 @@ from . import familia_peligro as FP
 
 
 def algo_activo(p):
-    return not getattr(p, "en_servidor", False) and (VG.nivel(p) != "no" or PC.nivel(p) != "no" or RV.nivel(p) != "nunca" or RU.nivel(p) != "nunca"
+    return contenido.permite(p, "menus_crimen") and (VG.nivel(p) != "no" or PC.nivel(p) != "no" or RV.nivel(p) != "nunca" or RU.nivel(p) != "nunca"
                                                      or CS.nivel(p) != "nunca" or GR.activo(p) or FP.activo(p))
 
 
 def opciones_movil(p, Opcion_):
-    if getattr(p, "en_servidor", False):
+    if not contenido.permite(p, "menus_crimen"):
         return []
     if not algo_activo(p):
         return []

@@ -41,6 +41,8 @@ _NUMEROS = {
     "contacto_no": (tr("Cuántas no quiere"), tr("Gustos"), "", 0, 20, 2),
 }
 _FRASES = {
+    "frases_ir_juntos": (tr("No estáis en la puerta del sitio: id juntos"), tr("Una por línea, con {n} y {donde}.")),
+    "frases_manana": (tr("Por la mañana, cada uno a lo suyo"), tr("Una por línea.")),
     "frases_pregunta": (tr("Le preguntas antes"), tr("Una por línea, con {n} y {f}, la fantasía.")),
     "frases_si_encanta": (tr("Dice que sí: le encanta"), _CON_N),
     "frases_si_curiosidad": (tr("Dice que sí: le da curiosidad"), _CON_N),

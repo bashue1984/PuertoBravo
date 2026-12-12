@@ -7,6 +7,7 @@ import pygame
 
 from . import gente as G
 from . import mundo as M
+from . import piloto_vehiculos
 from .entidades import Persona, Vehiculo
 from . import sistemas
 from . import equipo_especial
@@ -429,9 +430,10 @@ class Conduccion:
                              "canal": self.son("ganzua", bucle=True, vol=0.7)}
             self.decir(tr('Fuerzas la cerradura de {nombre}').format(nombre=(v.nombre)) + (tr(" con la ganzúa.") if con_ganzua else tr(". No te muevas.")), True)
             return
-        if v.ia == "aparcado" and not getattr(v, "propio", False) and not getattr(v, "en_marcha", False):
+        prestado = getattr(v, "prestado", False)                 # el de una misión que te lo dejan: con la llave puesta y sin contarlo como robado (foro 1123)
+        if v.ia == "aparcado" and not getattr(v, "propio", False) and not getattr(v, "en_marcha", False) and not prestado:
             v.puente = True                                      # aparcado y sin cerrar, pero la llave no está puesta: también hay que hacerle el puente
-        self._subir(v, v.ia == "policia" or not getattr(v, "propio", False))
+        self._subir(v, v.ia == "policia" or (not getattr(v, "propio", False) and not prestado))
 
     def _tuyo_para_subir(self, v):
         """Con varios vehículos pegados, la F prefiere el tuyo, o al que te lleva el GPS, al de un desconocido."""
@@ -742,7 +744,7 @@ class Conduccion:
             return
         if self.chofer_tecla(k):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
-        if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
+        if self.crucero_tecla(k, mayus) or self.sis.vehiculos_mas.tecla(k, mayus):      # la velocidad fija (ayudas_juego.py) o el cambio manual (vehiculos_mas.py)
             return
         if conduccion_cardinal.tecla(self, k):
             return
@@ -822,9 +824,14 @@ class Conduccion:
             self.cfg["piloto_gps"] = not self.cfg["piloto_gps"]
             if not self.cfg["piloto_gps"]:
                 self.decir(tr("Piloto del GPS desactivado."), True)
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             elif trucos_mundo.piloto_tipo(self, v):
                 self.decir(tr("Piloto del GPS activado: dirige el vehículo hasta el destino marcado. Con cualquier flecha o el espacio mandas tú.")
                            + (tr(" Para despegar y aterrizar, usa los mandos de vuelo.") if v.modelo.get("vuela") else ""), True)
+=======
+            elif (v.modelo.get("barco") or v.modelo.get("vuela") or self.mundo.tipo == "mar") and piloto_vehiculos.activo(self):
+                self.decir(piloto_vehiculos.aviso_y(self, v), True)              # también en el agua y en el aire (issue 156)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
             elif v.modelo.get("barco") or self.mundo.tipo == "mar":
                 self.decir(tr("Piloto del GPS activado, pero en el agua no conduce: solo en tierra."), True)
             elif v.modelo.get("vuela"):
@@ -1056,7 +1063,7 @@ class Conduccion:
         """Lo más que puede ir este vehículo ahora: el modelo, sus mejoras de motor, sus averías, cómo está y tu habilidad.
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
-                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v))
+                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v) * self.sis.vehiculos_mas.factor_vel(v))
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
@@ -1100,7 +1107,7 @@ class Conduccion:
                 self.son("motor_seco", cat="interfaz")
                 self.decir(tr("El motor no arranca: no queda combustible."))
         elif pygame.K_UP in t:
-            v.vel += mo["acel"] * sistemas.factor_aceleracion(v) * dt * (2.5 if v.vel < 0 else 1.0)
+            v.vel += mo["acel"] * sistemas.factor_aceleracion(v) * self.sis.vehiculos_mas.factor_acel(v) * dt * (2.5 if v.vel < 0 else 1.0)
         elif pygame.K_DOWN in t:
             if v.vel > 0.3:
                 v.vel = max(0.0, v.vel - freno * dt)

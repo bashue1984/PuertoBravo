@@ -381,7 +381,7 @@ def test_los_mods_estan_en_chino():
         for es, v in zh.items():
             assert v.strip() and not (_huecos(v) - _huecos(es) - {"h", "p"}), es
             assert not re.search(r"\bDani\b", es) or len(re.findall(r"\bDani\b", v)) == v.count("Dani") >= 1, es
-    for pack in ("sonidos_genny", "sonidos_modelado_fisico"):
+    for pack in ("sonidos_genny", "sonidos_modelado_fisico", "sonidos_alquimia"):
         spec = _leer("componentes_extra", pack, "componente.json")
         assert spec["nombres"].get("zh") and spec["descripciones"].get("zh")
     carpeta = os.path.join(RAIZ, "data", "idiomas", "zh", "mods")

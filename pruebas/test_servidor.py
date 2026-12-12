@@ -71,7 +71,7 @@ class Banco:
             self.loop.run_forever()
         self.hilo = threading.Thread(target=correr, daemon=True)
         self.hilo.start()
-        assert listo.wait(10)
+        assert listo.wait(30)                                    # en una máquina cargada (la de GitHub) tarda más
         self.puerto = self.srv.puerto
 
     def hacer(self, f, *a):

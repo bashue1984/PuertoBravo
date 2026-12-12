@@ -36,7 +36,8 @@ TIPOS_PASO = [
     ("policia", tr("Poner nivel de búsqueda y despistar a la policía")), ("perseguir", tr("Perseguir y destruir un vehículo que huye")),
     ("seguir", tr("Seguir a alguien a pie sin que te descubra")), ("escoltar", tr("Acompañar a alguien hasta un lugar")),
     ("sigilo", tr("Llegar a un punto vigilado sin que te oigan")), ("ruta", tr("Pasar por varios lugares, en orden")),
-    ("vigilar", tr("Vigilar un lugar un rato sin que te vean")), ("carrera", tr("Carrera en vehículo contra rivales")),
+    ("vigilar", tr("Vigilar un lugar un rato sin que te vean")), ("distraer", tr("Distraer a la policía lejos de un lugar hasta que alguien escape, y luego despistarla")),
+    ("carrera", tr("Carrera en vehículo contra rivales")),
     ("decision", tr("Una decisión del jugador, con consecuencias")),
     ("practica", tr("Práctica de un tutorial: comprueba que el jugador hace algo")),
 ]
@@ -98,6 +99,10 @@ ESQUEMAS = {
           "Con no, es un aeropuerto de ciudad."), si=_es("aeropuerto")),
         c("garaje", tr("Plazas de garaje"), "entero", si=_es("casa")),
         c("ingresos", tr("Ingresos diarios"), "entero", si=_es("negocio")),
+        c("especial", tr("Clase de negocio nuevo"), "texto", tr("El identificador de una clase de los negocios nuevos (lavado, taxis, cine, casino...), con lo suyo: flota, programas, producción, servicios y juegos. Vacío: un negocio como los de siempre."), si=_es("negocio")),
+        c("casino", tr("Tiene mesas y máquinas de casino"), "si_no", tr("Sus tragaperras son las del casino y tiene mesas de póquer."), defecto=False, si=_es("negocio")),
+        c("recreativo", tr("Es un salón recreativo"), "si_no", tr("Sus tragaperras son las del salón recreativo."), defecto=False, si=_es("negocio")),
+        c("solo_sin_conexion", tr("Solo sin conexión"), "si_no", tr("No existe en los servidores en línea: no entra en la huella del mundo ni se manda al servidor."), defecto=False),
         c("precio_noche", tr("Precio por noche"), "entero", si=_es("hotel")),
         c("descuento", tr("Factor de precio"), "decimal", tr("Por ejemplo 0,7 para un 30 por ciento de descuento."), si=_es("armeria")),
         c("caro", tr("Precios triples"), "si_no", si=_es("comida")),
@@ -178,11 +183,11 @@ ESQUEMAS = {
         c("si_cruce_min", tr("Cuántas hacen falta como mínimo"), "entero", tr("Vacío, todas."), minimo=0, si=lambda d: d.get("tipo") != "decision" and d.get("si_cruce")),
         c("si_cruce_max", tr("Y cuántas como máximo"), "entero", tr("Vacío, sin tope."), minimo=0, si=lambda d: d.get("tipo") != "decision" and d.get("si_cruce")),
         c("lineas", tr("Frases del diálogo"), "lista", sub="linea", como_pares=("quien", "texto"), si=_es("dialogo")),
-        c("lugar", tr("Lugar"), "ref", ref="lugar", si=_es("ir", "robar", "entregar", "eliminar", "recoger", "perseguir", "seguir", "escoltar", "sigilo", "vigilar", "carrera")),
+        c("lugar", tr("Lugar"), "ref", ref="lugar", si=_es("ir", "robar", "entregar", "eliminar", "recoger", "perseguir", "seguir", "escoltar", "sigilo", "vigilar", "distraer", "carrera")),
         c("limite", tr("Tiempo límite en segundos"), "entero", tr("Vacío, sin límite."), si=lambda d: d.get("tipo") not in ("dialogo", "dar", "decision")),
-        c("radio", tr("Distancia a la que cuenta como llegado"), "entero", tr("En vigilar, a cuántos metros del lugar hay que quedarse; si lo dejas vacío, 25."), si=_es("ir", "vigilar")),
-        c("segundos", tr("Cuántos segundos hay que vigilar"), "entero", tr("Durante ese tiempo sale alguien a dar una vuelta cada poco: el jugador tiene que quedarse quieto o agachado."), si=_es("vigilar"), minimo=15, maximo=300, defecto=45),
-        c("resultado", tr("Qué descubre al terminar de vigilar"), "largo", tr("Se dice cuando acaba el tiempo. Por ejemplo: Han entrado tres hombres con maletines."), si=_es("vigilar")),
+        c("radio", tr("Distancia a la que cuenta como llegado"), "entero", tr("En vigilar, a cuántos metros del lugar hay que quedarse; si lo dejas vacío, 25. En distraer, a cuántos metros hay que alejar a la policía; vacío, 80."), si=_es("ir", "vigilar", "distraer")),
+        c("segundos", tr("Cuántos segundos hay que aguantar"), "entero", tr("En vigilar, el rato sin que te vean. En distraer, los segundos que debes entretener a la policía lejos del lugar hasta que escape tu contacto."), si=_es("vigilar", "distraer"), minimo=15, maximo=300, defecto=45),
+        c("resultado", tr("Frase cuando termina el tiempo"), "largo", tr("Se dice cuando acaba el tiempo de vigilar o cuando la persona logra escapar gracias a tu distracción."), si=_es("vigilar", "distraer")),
         c("rivales", tr("Cuántos rivales"), "entero", si=_es("carrera"), minimo=1, maximo=4, defecto=2),
         c("velocidad", tr("Velocidad de los rivales, en metros por segundo"), "entero", tr("Diez es una carrera asequible; quince, difícil. En el campo Lugar va la salida, y en los lugares por los que hay que pasar, el recorrido: el último es la meta."), si=_es("carrera"), minimo=5, maximo=25, defecto=10),
         c("arma", tr("Arma que se entrega"), "ref", ref="arma", si=_es("dar")),
@@ -194,7 +199,7 @@ ESQUEMAS = {
         c("modelo", tr("Modelo de vehículo"), "ref", ref="modelo", si=_es("robar", "perseguir")),
         c("nombre", tr("Nombre del vehículo"), si=_es("robar", "perseguir")),
         c("destino", tr("Lugar de destino"), "ref", tr("En seguir, adonde va la persona. En escoltar, adonde hay que llevarla. En el campo Lugar va el punto de partida."), ref="lugar", si=_es("seguir", "escoltar")),
-        c("persona", tr("Quién es"), ayuda=tr("Cómo llama el juego a la persona: el contable, tu prima Lola."), si=_es("seguir", "escoltar")),
+        c("persona", tr("Quién es"), ayuda=tr("Cómo llama el juego a la persona: el contable, tu prima Lola, El Diablo."), si=_es("seguir", "escoltar", "distraer")),
         c("puntos", tr("Lugares por los que hay que pasar"), "refs", tr("Se recorren en el orden en que aparecen. El tiempo límite, si lo pones, es para todo el recorrido."), ref="lugar", si=_es("ruta", "carrera")),
         c("guardias", tr("Cuántos vigilantes"), "entero", tr("Pasean alrededor del lugar. Agachado se te oye a menos de tres metros; andando, a seis; corriendo, a once."), si=_es("sigilo"), minimo=1, maximo=8, defecto=3),
         c("abierto", tr("Está abierto, no hay que forzarlo"), "si_no", si=_es("robar")),
@@ -204,7 +209,7 @@ ESQUEMAS = {
         c("ya", tr("Aparecen al instante, sin esperar a que llegues"), "si_no", si=_es("eliminar")),
         c("objeto", tr("Nombre del objeto"), si=_es("recoger", "sigilo")),
         c("aqui", tr("Aparece donde esté el jugador"), "si_no", si=_es("recoger")),
-        c("nivel", tr("Nivel de búsqueda"), "entero", si=_es("policia"), minimo=1, maximo=5, defecto=2),
+        c("nivel", tr("Nivel de búsqueda"), "entero", si=_es("policia", "distraer"), minimo=1, maximo=5, defecto=2),
         c("exige", tr("Además de llegar, exige"), "opcion", tr("Para un ejercicio de tutorial: el paso no se cumple al llegar si el jugador no ha hecho antes lo que se enseña. Sin valor, basta con llegar."),
           si=_es("ir"), ops=[("radar", tr("Haber usado el radar, con el Tabulador, durante este paso"))]),
         c("que", tr("Qué tiene que hacer el jugador"), "opcion", tr("El paso se cumple cuando el jugador hace eso de verdad, no al llegar a un sitio. Sirve para los tutoriales."), si=_es("practica"), req=True, defecto="zarpar",
@@ -1105,21 +1110,26 @@ ESQUEMAS = {
           ops=[("eliminar", tr("Eliminar al objetivo y a sus guardaespaldas")), ("escolta_vehiculo", tr("Lo mismo, y parte de la escolta llega en un vehículo")), ("huye", tr("El objetivo huye en un vehículo: hay que destrozárselo")),
                ("local", tr("El objetivo está dentro de un local: hay que entrar a por él")), ("seguir", tr("Seguir a pie a su recadero hasta la guarida, y entonces eliminarle")),
                ("intimidar", tr("Darle un escarmiento hasta que se rinda, sin matarle")), ("recuperar", tr("Acabar con quien lo guarda y recuperar un objeto")),
-               ("proteger", tr("Proteger a alguien de quienes llegan a por él y llevarle a un sitio seguro"))]),
+               ("proteger", tr("Proteger a alguien de quienes llegan a por él y llevarle a un sitio seguro")),
+               ("distraer", tr("Distraer a la policía lejos de un lugar hasta que alguien escape, y luego despistarla"))]),
         c("peso", tr("Cuánto abunda"), "decimal", tr("Con 3 sale tres veces más que uno con 1."), minimo=0.01, maximo=100, defecto=2),
         c("desde", tr("Contratos que hay que haber cumplido para que aparezca"), "entero", minimo=0, maximo=200, defecto=0),
         c("tablones", tr("Solo en los tablones de estos sitios"), "refs", tr("Sin marcar ninguno, cuelga en el tablón de todas las tabernas. Marcando alguno, solo en el de esos sitios: por ejemplo, los encargos de una agencia, solo en su barra."), ref="lugar"),
         c("paga", tr("Paga base"), "entero", req=True, minimo=0, defecto=600),
         c("paga_escolta", tr("Paga de más por cada enemigo de la escolta"), "entero", tr("La escolta crece con los contratos cumplidos, de uno a cinco."), minimo=0, defecto=380),
         c("resumen", tr("Cómo se anuncia en el tablón"), "largo", tr("Se pueden usar {quien}, el apodo del objetivo; {lugar}; {n}, cuántos le acompañan; {modelo}, el vehículo; {objeto}; {persona} y {destino}.")),
-        c("objetivo", tr("Tipo de enemigo del objetivo"), "ref", ref="tipo_enemigo", si=lambda d: d.get("situacion") not in ("huye", "proteger")),
-        c("escolta", tr("Tipo de enemigo de la escolta"), "ref", ref="tipo_enemigo", si=lambda d: d.get("situacion") != "huye"),
+        c("objetivo", tr("Tipo de enemigo del objetivo"), "ref", ref="tipo_enemigo", si=lambda d: d.get("situacion") not in ("huye", "proteger", "distraer")),
+        c("escolta", tr("Tipo de enemigo de la escolta"), "ref", ref="tipo_enemigo", si=lambda d: d.get("situacion") not in ("huye", "distraer")),
         c("refuerzo", tr("Tipo de enemigo que llega en un vehículo"), "ref", tr("Tiene que ser un tipo con vehículo."), ref="tipo_enemigo", si=lambda d: d.get("situacion") in ("escolta_vehiculo", "proteger")),
         c("modelos", tr("Vehículos en los que puede huir"), "refs", ref="modelo", si=lambda d: d.get("situacion") == "huye"),
         c("salud_vehiculo", tr("Lo que aguanta ese vehículo"), "entero", minimo=10, maximo=2000, defecto=130, si=lambda d: d.get("situacion") == "huye"),
         c("locales", tr("Tipos de local donde puede estar"), "textos", tr("Uno por línea, con el nombre interno del tipo: bar, taberna, gimnasio..."), si=lambda d: d.get("situacion") == "local"),
         c("objetos", tr("Lo que hay que recuperar"), "textos", tr("Uno por línea, con su artículo: un maletín con documentos."), si=lambda d: d.get("situacion") == "recuperar"),
-        c("personas", tr("A quién hay que proteger"), "textos", tr("Uno por línea, con su artículo: la testigo, el contable."), si=lambda d: d.get("situacion") == "proteger")]},
+        c("personas", tr("A quién hay que proteger o sacar del apuro"), "textos", tr("Uno por línea, con su artículo o su nombre: la testigo, el contable, El Diablo."), si=lambda d: d.get("situacion") in ("proteger", "distraer")),
+        c("lugar", tr("Lugar fijo de la redada"), "ref", tr("Vacío, un lugar cualquiera de la localidad. Si eliges uno, la policía siempre acude allí: por ejemplo, la propia agencia."), ref="lugar", si=lambda d: d.get("situacion") == "distraer"),
+        c("nivel", tr("Nivel de búsqueda de la redada"), "entero", minimo=1, maximo=5, defecto=3, si=lambda d: d.get("situacion") == "distraer"),
+        c("segundos", tr("Segundos que hay que distraer a la policía"), "entero", minimo=15, maximo=300, defecto=45, si=lambda d: d.get("situacion") == "distraer"),
+        c("radio", tr("Metros que hay que alejar a la policía del lugar"), "entero", minimo=25, maximo=500, defecto=85, si=lambda d: d.get("situacion") == "distraer")]},
     "ajuste_reacciones": {"titulo": tr("La gente actúa: seguirte, pegarte, denunciarte, favores y reclutar"), "resumen": lambda d: tr('Te sigue con confianza {get}; se une a tu banda con {get2}').format(get=(d.get('seguir_confianza', 45)), get2=(d.get('recluta_confianza', 40))), "campos": [
         c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero.")),
         c("seguir_confianza", tr("Confianza con la que alguien puede acompañarte un rato"), "entero", minimo=0, maximo=100, defecto=45),
@@ -1558,7 +1568,40 @@ ESQUEMAS = {
         c("frases_abatido", tr("Ha caído"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos")),
         c("frases_escapa", tr("Se escapa"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos")),
         c("frases_pelea_calma", tr("La pelea se acaba por las buenas"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos")),
-        c("frases_pelea_bronca", tr("Uno se revuelve contra ti"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos"))]},
+        c("frases_pelea_bronca", tr("Uno se revuelve contra ti"), "textos", tr("Una por línea."), grupo=tr("Frases con sospechosos")),
+        c("refuerzos_max", tr("Veces que se pueden pedir refuerzos en un aviso"), "entero", tr("Con la opción «De servicio, pedir refuerzos por la emisora»."), minimo=1, maximo=10, defecto=2, grupo=tr("Refuerzos")),
+        c("refuerzos_llegada", tr("Segundos que tardan en llegar los refuerzos"), "entero", minimo=1, maximo=120, defecto=10, grupo=tr("Refuerzos")),
+        c("refuerzos_agentes", tr("Agentes que se bajan de cada patrulla de refuerzo"), "entero", minimo=1, maximo=6, defecto=2, grupo=tr("Refuerzos")),
+        c("refuerzos_vel", tr("Velocidad de los agentes de refuerzo, en metros por segundo"), "decimal", tr("Quien huye corre a unos 4,6."), minimo=1, maximo=15, defecto=6.2, grupo=tr("Refuerzos")),
+        c("refuerzos_alcance", tr("Metros a los que un agente de refuerzo alcanza y esposa a un sospechoso"), "decimal", minimo=0.5, maximo=10, defecto=1.8, grupo=tr("Refuerzos")),
+        c("refuerzos_descuento", tr("Tanto por ciento menos de paga del aviso por cada petición"), "entero", minimo=0, maximo=100, defecto=10, grupo=tr("Refuerzos")),
+        c("refuerzos_perder_mult", tr("Con refuerzos, cuántas veces más lejos se pierde a quien huye"), "decimal", minimo=1, maximo=10, defecto=2.5, grupo=tr("Refuerzos")),
+        c("frases_refuerzos_pedidos", tr("La central manda refuerzos"), "textos", tr("Una por línea, con {segundos}."), grupo=tr("Refuerzos")),
+        c("frases_refuerzos_no", tr("Ya no quedan refuerzos para el aviso"), "textos", tr("Una por línea, con {n}, las veces que se pueden pedir."), grupo=tr("Refuerzos")),
+        c("frases_refuerzos_llegan", tr("Llegan los refuerzos"), "textos", tr("Una por línea, con {n}, los agentes, y {situar}, dónde están."), grupo=tr("Refuerzos")),
+        c("frases_refuerzos_detienen", tr("Un agente de refuerzo detiene a un sospechoso"), "textos", tr("Una por línea, con {agente} y {nombre}."), grupo=tr("Refuerzos")),
+        c("aturdido_rinde", tr("De cada cien sospechosos rociados o aturdidos, cuántos se rinden"), "entero", tr("De servicio, con el espray o la pistola aturdidora."), minimo=0, maximo=100, defecto=90, grupo=tr("Avisos")),
+        c("frases_aturdido_rinde", tr("Un sospechoso aturdido se rinde"), "textos", tr("Una por línea, con {nombre}."), grupo=tr("Frases con sospechosos")),
+        c("traslado_plazas", tr("Detenidos que caben en el asiento de atrás"), "entero", tr("Con la opción «De agente, los detenidos: los llevas tú»."), minimo=1, maximo=8, defecto=3, grupo=tr("Traslado de los detenidos")),
+        c("traslado_plazo", tr("Segundos para entregar a un detenido en comisaría"), "entero", minimo=30, maximo=3600, defecto=300, grupo=tr("Traslado de los detenidos")),
+        c("traslado_extra", tr("Euros de más por cada detenido entregado"), "entero", tr("Con el extra de tu rango."), minimo=0, defecto=50, grupo=tr("Traslado de los detenidos")),
+        c("entrega_metros", tr("Metros de la comisaría a los que se entrega al parar"), "entero", minimo=5, maximo=200, defecto=30, grupo=tr("Traslado de los detenidos")),
+        c("custodia_metros", tr("Metros del coche patrulla a los que Intro mete detrás al detenido"), "entero", minimo=2, maximo=40, defecto=8, grupo=tr("Traslado de los detenidos")),
+        c("frases_esposado_tuyo", tr("Le esposas y se queda a tu lado"), "textos", tr("Una por línea."), grupo=tr("Traslado de los detenidos")),
+        c("frases_subir_detenido", tr("Le metes en el asiento de atrás"), "textos", tr("Una por línea, con {nombre}, {n} y {plazas}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_lleno", tr("Atrás no cabe nadie más"), "textos", tr("Una por línea, con {plazas}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_traslado_gps", tr("La central te manda a la comisaría"), "textos", tr("Una por línea, con {lugar}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_entrega", tr("Entregas a los detenidos"), "textos", tr("Una por línea, con {lugar} y {nombres}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_traslado_tarde", tr("Tardas demasiado con él en el coche"), "textos", tr("Una por línea, con {nombre}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_custodia_escapa", tr("Se te escapa esposado"), "textos", tr("Una por línea, con {nombre}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_patrulla_perdida", tr("Te destrozan la patrulla con él dentro"), "textos", tr("Una por línea, con {nombre}."), grupo=tr("Traslado de los detenidos")),
+        c("frases_fin_custodia", tr("Al acabar el turno, una unidad recoge a los que llevabas"), "textos", tr("Una por línea."), grupo=tr("Traslado de los detenidos")),
+        c("uniforme_paga", tr("Tanto por ciento más por aviso yendo de uniforme"), "entero", tr("Con la opción «De agente, tu taquilla»."), minimo=0, maximo=100, defecto=5, grupo=tr("La taquilla")),
+        c("uniforme_alto", tr("Y cuántas veces más de cada cien obedecen al alto"), "entero", minimo=0, maximo=100, defecto=10, grupo=tr("La taquilla")),
+        c("frases_taquilla_uniforme", tr("Te pones el uniforme"), "textos", tr("Una por línea."), grupo=tr("La taquilla")),
+        c("frases_taquilla_quitar", tr("Te quitas el uniforme"), "textos", tr("Una por línea."), grupo=tr("La taquilla")),
+        c("frases_taquilla_dotacion", tr("Recoges la dotación del turno"), "textos", tr("Una por línea, con {lista}."), grupo=tr("La taquilla")),
+        c("frases_dotacion_devuelta", tr("Devuelves la dotación al acabar el turno"), "textos", tr("Una por línea, con {lista}."), grupo=tr("La taquilla"))]},
     "aviso_policia": {"titulo": tr("Aviso de la emisora de la policía"), "resumen": lambda d: tr('{get} ({get2}): {get3} euros').format(get=(d.get('nombre', '?')), get2=(d.get('tipo', '?')), get3=(d.get('paga', '?'))), "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("Si coincide con uno del juego, lo cambia; si es nuevo, la emisora puede pasarlo.")),
         c("nombre", tr("Nombre"), req=True),
@@ -1744,6 +1787,8 @@ from . import esquema_vida_cotidiana  # noqa: E402  (1.8.4, foro: cómo se enter
 esquema_vida_cotidiana.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ventanillas  # noqa: E402  (1.8.5, foro 976: las ventanillas del vehículo y desarmar con los puños)
 esquema_ventanillas.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_noqueo  # noqa: E402  (noquear con los puños, reducir a quien te ataca y lo que contesta el 112; el campo «noquea» de las armas)
+esquema_noqueo.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_vida_185  # noqa: E402  (1.8.5: votar y la mesa, ir al baño, lo que publican los tuyos)
 esquema_vida_185.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_esquiva  # noqa: E402  (1.8.5, foro 999 a 1001: la persona que no se deja conquistar)
@@ -1752,6 +1797,12 @@ from . import esquema_evolucion  # noqa: E402  (1.8.5, foro 1012 y 1013: joyas p
 esquema_evolucion.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
 esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_carretera  # noqa: E402  (issue 156: las carreteras, los tráileres, sus cargas y el parque de rampas)
+esquema_carretera.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_suenos_noche  # noqa: E402  (los sueños al dormir, las sustancias que quitan la voluntad y el tiempo real; vel_max en km/h)
+esquema_suenos_noche.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_contenido  # noqa: E402  (issues 154 y 155: lo que se juega en línea, lo que nunca, y las capacidades de un mod)
+esquema_contenido.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_alcaldia  # noqa: E402  (1.8.4, issue 87: ser alcalde o alcaldesa: localidades, grupos, promesas, presupuesto, ordenanzas, obras, crisis, asuntos, corrupción y prensa)
 esquema_alcaldia.aplicar(ESQUEMAS, SECCIONES)
 

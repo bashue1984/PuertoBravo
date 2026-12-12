@@ -1,12 +1,14 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
+from . import contenido
 from .i18n import tr
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import sistemas
 from . import rehabilitacion, combate_interiores
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
@@ -64,6 +66,11 @@ from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
 from . import loteria, familia_origen
+=======
+from . import oficios_jugados
+from . import tragaperras
+from . import menus_carretera
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 # ========================================================================= lugares
@@ -185,6 +192,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = menus_constructor.menu_lugar
     if f is None and joyeria.es_suyo(p, l):                      # una joyería: tasar, vender, comprar, encargar, tallar y el taller (joyeria.py, 1.8.4)
         f = menus_joyeria.menu_lugar
+    if f is None and menus_carretera.es_suyo(p, l):             # la central de cargas y el parque de rampas (issue 156)
+        f = menus_carretera.menu_lugar
     if f is None and not en_coche and p.alc_es_despacho(l):      # el ayuntamiento: el registro, tu despacho, y lo que ya había (alcaldia.py, 1.8.4, issue 87)
         from . import menus_alcaldia
         f = menus_alcaldia.menu_lugar
@@ -334,6 +343,7 @@ def menu_agua(p):
 
 def _menu_lugar(p, l, ops, intro=None):
     ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
+    ops = oficios_jugados.con_lugar(p, l, ops)                   # trabajar de enfermero, abogado, socorrista... (1.8.6, issue 141)
     m = Menu(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
     p.app.abrir(m)
     return m
@@ -369,6 +379,7 @@ def _comprar_comida(p, c, factor=1.0):
             else:
                 p.son("comer", cat="interfaz")
             cafe = cafeina.tomar(p, c)                           # el café, el té o la bebida energética (cafeina.py, 1.8.4)
+            p.sis.salud.al_comer(c, getattr(p, "_local", None))      # lo de un puesto de la calle a veces sienta mal (salud.py)
             p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())) + cafe, True)
     return f
 
@@ -509,7 +520,15 @@ def _comprar_objeto(p, ident):
             p.j.objetos[ident] = p.j.objetos.get(ident, 0) + 1
             p.son("dinero", cat="interfaz")
             p.app.decir(tr('{nombre} comprado. Tienes {v}.').format(nombre=(o['nombre']), v=(p.j.objetos[ident])), True)
-    return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])), f, ayuda=o["desc"])
+
+    def varios(n):                                               # Mayúsculas Intro: cuántos, de una vez (foro 1057)
+        if p.pagar(int(o["precio"]) * n):
+            p.j.objetos[ident] = p.j.objetos.get(ident, 0) + n
+            p.son("dinero", cat="interfaz")
+            p.app.decir(tr('Compras {n}: {nombre}. Tienes {v}.').format(n=n, nombre=o['nombre'], v=p.j.objetos[ident]), True)
+    return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])), f,
+                  ayuda=o["desc"] + (" " + tr("Mayúsculas Intro compra varios de una vez: dices cuántos.") if ident != "chaleco" else ""),
+                  varios=None if ident == "chaleco" else varios)
 
 
 def _casa(p, l):
@@ -817,7 +836,13 @@ def _armeria(p, l):
             if a["id"] not in j.armas:
                 if not se_vende_en(a, "armeria"):                # esa se compra en otro tipo de local; aquí, solo su munición
                     continue
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
                 if not epocas.se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
+=======
+                if a.get("opcion") and p.cfg.v.get(a["opcion"], True) in (False, "no"):      # un arma que va con su opción (la aturdidora, 1.8.6)
+                    continue
+                if not __import__("juego.epocas", fromlist=["x"]).se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                     continue
                 lista.append(Opcion(tr('{nombre}: {int} euros. {capitalize}').format(nombre=(a['nombre']), int=(int(a['precio'] * factor)), capitalize=(ficha_corta(a).capitalize())), comprar(a), ayuda=ayuda_arma(a)))
             elif a["tipo"] in ("fuego", "explosivo"):
@@ -841,6 +866,7 @@ def _armeria(p, l):
         lista += equipo_especial.opciones_armas(p,comprar,factor)
         lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
+        lista += p.sis.heridas.opciones_armeria(Opcion, factor, lambda: m.refrescar(False))      # munición especial (heridas.py, issue 143)
         lista.append(Opcion(tr('Galería de tiro: {precio} euros la tanda').format(precio=(p.precio('galeria_tiro', 20))), tiro, ayuda=tr("Diez dianas que suenan a la izquierda, al centro o a la derecha. Mejora tu puntería y da premio con siete aciertos.")))
         return lista
 
@@ -886,6 +912,12 @@ def _surtidor(p, l):
             p.son("dinero", cat="interfaz")
             app.decir(tr('Bidón de gasolina comprado. Llevas {bidon}.').format(bidon=(p.j.objetos['bidon'])), True)
 
+    def bidones(n):                                              # Mayúsculas Intro: cuántos (foro 1057)
+        if p.pagar(C.PRECIO_BIDON * n):
+            p.j.objetos["bidon"] = p.j.objetos.get("bidon", 0) + n
+            p.son("dinero", cat="interfaz")
+            app.decir(tr('Compras {n} bidones de gasolina. Llevas {bidon}.').format(n=n, bidon=p.j.objetos['bidon']), True)
+
     def cuanto():
         v = p.vehiculo_para_repostar()
         if v is None or C.deposito(v.modelo) <= 0:
@@ -896,7 +928,8 @@ def _surtidor(p, l):
             Opcion(tr('Echar diez litros: {int} euros').format(int=(int(round(10 * pl)))), echar(10),
                    ayuda=tr("Echa diez litros al vehículo que llevas o al que has dejado aparcado al lado, o lo que quepa si falta menos. Se paga al momento.")),
             Opcion(lambda: tr('Bidón de gasolina de {LITROS_BIDON} litros: {PRECIO_BIDON} euros. Llevas {get}').format(LITROS_BIDON=(C.LITROS_BIDON), PRECIO_BIDON=(C.PRECIO_BIDON), get=(p.j.objetos.get('bidon', 0))), bidon,
-                   ayuda=tr("Para llevarlo encima. Si te quedas tirado, se lo echas al depósito desde el móvil, en Servicios."))]
+                   ayuda=tr("Para llevarlo encima. Si te quedas tirado, se lo echas al depósito desde el móvil, en Servicios. Mayúsculas Intro compra varios de una vez: dices cuántos."),
+                   varios=bidones)]
 
 
 def _tienda(p, l):
@@ -943,7 +976,7 @@ def _salud_intima(p):
 
 
 def _farmacia(p, l):
-    _menu_lugar(p, l, [_comprar_objeto(p, "botiquin")] + armas_en_venta(p, l) + _salud_intima(p))      # y el espray de defensa
+    _menu_lugar(p, l, [_comprar_objeto(p, "botiquin")] + p.sis.salud.opciones_farmacia() + armas_en_venta(p, l) + _salud_intima(p))      # y el espray y lo de cada enfermedad (salud.py)
 
 
 def _agua(p):
@@ -982,13 +1015,13 @@ def _hospital(p, l):
         falta = int(j.salud_max - j.salud)
         if falta <= 0:
             p.app.decir(tr("Estás como una rosa. No necesitas nada."), True)
-        elif p.pagar(falta * p.precio("cura_punto", 2)):
+        elif p.pagar(int(falta * p.precio("cura_punto", 2) * p.sis.salud.factor_hospital())):      # con seguro médico, más barato (salud.py)
             j.salud = j.salud_max
             p.son("curar", cat="interfaz")
             p.app.decir(tr("Te curan. Salud al máximo."), True)
-    ops = [Opcion(lambda: tr('Que te curen: {v} euros. Salud actual {int}').format(v=(max(0, int(j.salud_max - j.salud)) * p.precio('cura_punto', 2)), int=(int(j.salud))), curar,
+    ops = [Opcion(lambda: tr('Que te curen: {v} euros. Salud actual {int}').format(v=int(max(0, int(j.salud_max - j.salud)) * p.precio('cura_punto', 2) * p.sis.salud.factor_hospital()), int=(int(j.salud))), curar,
                   ayuda=tr("Te dejan la salud al máximo. Pagas por cada punto que te falta; si no te falta ninguno, no pagas nada.")), _comprar_objeto(p, "botiquin")]
-    ops[1:1] = p.vc_opciones_hospital(Opcion)                    # un hueso roto o una herida de un atropello (vehiculos_calle.py)
+    ops[1:1] = p.vc_opciones_hospital(Opcion) + p.sis.salud.opciones_hospital()      # un hueso roto, el médico de cabecera, el dentista y el seguro
     if p.modo_adulto():
         ops.append(Opcion(tr('Desintoxicación: {precio} euros y dos días en la clínica').format(precio=(p.precio('desintoxicacion', 800))), lambda: ma.desintoxicar(p), ayuda=tr("Elimina todas tus dependencias.")))
         ops += _salud_intima(p)
@@ -1201,6 +1234,11 @@ def _negocio(p, l):
     j = p.j
     precio = int(l.get("precio", 0))
     ingresos = int(l.get("ingresos", 0))
+    if l.get("solo_sin_conexion") and not contenido.permite(p, "negocios_mas"):          # los negocios nuevos de la 1.8.6 no existen en el mundo común
+        p.sis.contenido.avisar("negocios_mas")                   # por qué, una vez por sesión
+        _menu_lugar(p, l, [Opcion(tr("Este negocio solo se lleva jugando sin conexión: en un servidor, los negocios son los del mundo común."),
+                                  ayuda=contenido.motivo(p, "negocios_mas") + " " + str(l.desc or ""))])
+        return
     if l.id in j.propiedades:
         mm = _menu_lugar(p, l, lambda: [
             Opcion(lambda: tr('Es tuyo. Da {ingreso_negocio} euros cada día, a medianoche').format(ingreso_negocio=(p.ingreso_negocio(l))),
@@ -1210,9 +1248,16 @@ def _negocio(p, l):
         ] + ([Opcion(lambda: tr('Recoger la caja: {int} euros').format(int=(int(j.cajas.get(l.id, 0)))), lambda: (p.recoger_caja(l), mm.refrescar(False)),
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
             + menus_imperio.opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + locales.opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
+=======
+            + __import__("juego.menus_imperio", fromlist=["x"]).opciones_discoteca(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.locales", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
+            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False)))      # lo propio de los negocios nuevos (1.8.6)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         return
 
     suyo = regalado_a(p, l)
@@ -1247,7 +1292,7 @@ def _negocio(p, l):
             app.cerrar(m)
             app.son("mision_ok")
             app.decir(tr('¡{nombre} es tuyo! Ganarás {ingresos} euros cada día.').format(nombre=(l.nombre), ingresos=(ingresos)), True)
-    m = _menu_lugar(p, l, [Opcion(tr('Comprar el negocio por {precio} euros. Da {ingresos} euros al día').format(precio=(precio), ingresos=(ingresos)), comprar, ayuda=l.desc)]
+    m = _menu_lugar(p, l, p.sis.negocios_mas.opciones_cliente(l) + [Opcion(tr('Comprar el negocio por {precio} euros. Da {ingresos} euros al día').format(precio=(precio), ingresos=(ingresos)), comprar, ayuda=l.desc)]
                     + p.truco_opciones_negocio(l, Opcion, lambda: app.cerrar(m))      # a plazos y sin entrada, con el truco (trucos_mundo.py)
                     + ([] if p.sv_sin_sitio_negocio(l, callar=True) else __import__("juego.menus_honrado", fromlist=["x"]).opcion_hipoteca(p, l, lambda: app.cerrar(m))))
 
@@ -1345,11 +1390,17 @@ def _bar(p, l):
 # ========================================================================== casino
 def _casino(p, l):
     app = p.app
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     _menu_lugar(p, l, [Opcion(tr("Máquina tragaperras"), lambda: _tragaperras(p), ayuda=tr("Apuestas 5, 25 o 100 euros por tirada. Tres símbolos iguales multiplican la apuesta, más cuanto mejor es el símbolo, y dos iguales la doblan.")),
+=======
+    from . import menus_extra as mx
+    _menu_lugar(p, l, [Opcion(tr("Las tragaperras"), lambda: _tragaperras(p, l), ayuda=tr("Las máquinas del casino, cada una con su forma de jugar: tres rodillos, cinco rodillos por líneas, la rueda de la fortuna o el Gran Bote.")),
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                        Opcion(tr("Mesa de blackjack"), lambda: _blackjack(p), ayuda=tr("Apuestas 20, 100 o 500 euros y juegas contra la banca a acercarte a 21 sin pasarte.")),
                        Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes."))])
 
 
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 def _tragaperras(p):
     app = p.app
     simbolos = ["cereza", "limón", "campana", "herradura", "siete"]
@@ -1377,6 +1428,11 @@ def _tragaperras(p):
         return f
     app.abrir(Menu(app, tr("Tragaperras. Elige la apuesta"), [Opcion(tr('Tirar por {a} euros').format(a=(a)), tirar(a),
                                                                 ayuda=tr("Pagas la tirada y salen tres símbolos. Tres iguales dan de 5 a 100 veces la apuesta, según el símbolo; el mejor es el siete. Dos iguales dan el doble. Si no, pierdes la apuesta.")) for a in (5, 25, 100)]))
+=======
+def _tragaperras(p, l=None):
+    """Las tragaperras del sitio, cada una con su forma de jugar (tragaperras.py, 1.8.6, issue 135)."""
+    return tragaperras.abrir(p, l)
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 def _blackjack(p):

@@ -13,6 +13,7 @@ Necesita el contenido para adultos (la mercancía es la de tus armarios) y no ha
 para protagonistas hombres y mujeres. Los números, las frases, las clases de vehículo y lo que paga cada localidad están
 en data/datos/foro_banda.json (prestamo_vehiculos, clases_prestamo y localidades_prestamo), que un mod puede cambiar.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -89,7 +90,7 @@ def clase(ident):
 
 
 def activo(p):
-    return bool(p.cfg["prestar_vehiculos"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["prestar_vehiculos"]) and contenido.permite(p, "prestamo_vehiculos")
 
 
 class PrestamoVehiculos:

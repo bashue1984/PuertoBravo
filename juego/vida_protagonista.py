@@ -436,6 +436,8 @@ class VidaProtagonista:
             c = self.vp_complexion()
             if c:
                 partes.append(c)
+        if self.sis.salud.aspecto_txt():
+            partes.append(self.sis.salud.aspecto_txt())          # una cicatriz que se ve (salud.py)
         return ", ".join(partes)
 
     def vp_impresion(self, contexto, descuido=True):
@@ -1179,6 +1181,8 @@ class VidaProtagonista:
         """Por qué no se puede cambiar de protagonista ahora, o vacío."""
         if getattr(self, "en_servidor", False):
             return tr("En un servidor en línea juegas con un solo personaje, el que lleva el servidor: no se cambia de protagonista.")
+        if self.sis.suenos_noche.sonando():
+            return tr("Estás soñando: despierta antes de cambiar de protagonista.")
         if not self.vp_protas_activo():
             return tr("Los varios protagonistas están apagados en Opciones, Vida, reputación y consecuencias.")
         if self.mision:

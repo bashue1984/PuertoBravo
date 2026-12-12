@@ -9,6 +9,7 @@ Las teclas de dentro son las de las demás pantallas del juego, así que con el 
 las flechas, Intro, Escape, Tabulador, la N, la D y F1. Están en la ayuda (ayuda.TECLAS_OCIO) y F1 las dice dentro.
 Los números, las frases y el contenido salen de ocio.py, que los lee de los datos.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -1067,6 +1068,7 @@ class CarreraCaballos(JuegoSonoro):
         premio, puesto = ocio.cobrar_caballos(self.p, self.ctx, self.llegada)
         txt = AJ.frase("frases_caballos_meta", **self._top(self.llegada)) + " " + tr("{c} llega {p}.").format(c=self._mio(), p=_ordinal(puesto))
         if premio:
+            contenido.ingreso(self.p, "caballos", premio)         # en un servidor con el azar en privado, se justifica (contenido.py)
             self.p.dar_dinero(premio)
             txt += " " + tr("¡Cobras {v}!").format(v=ocio.euros(premio))
         else:

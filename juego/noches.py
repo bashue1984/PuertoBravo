@@ -19,8 +19,10 @@ Los números y las frases están en la sección ajustes_noches; lo de aquí es s
 import random
 import math
 
+from . import contenido
 from .ajustes import Ajustes, hueco
 from .i18n import tr
+from . import pareja_se_entera as PSE, sistemas
 
 AJ = Ajustes("ajustes_noches", {
     "afinidad_noche": 5, "afinidad_preferida": 9, "articulo_animo": 6, "articulo_afinidad": 4,
@@ -30,6 +32,8 @@ AJ = Ajustes("ajustes_noches", {
     "peso_encanta": 25, "peso_curiosidad": 45, "peso_no": 30, "contacto_encanta": 2, "contacto_curiosidad": 3, "contacto_no": 2,
 }, {
     "tipos_hotel": ["hotel"], "ambientes_playa": ["amb_playa"],
+    "frases_ir_juntos": [tr("Para pasar la noche, id juntos a {donde}: te lo marco en el GPS. {n} va contigo; al llegar, desde su ficha, empieza la noche.")],
+    "frases_manana": [tr("Por la mañana, cada uno vuelve a lo suyo.")],
     "frases_pregunta": [tr("Le preguntas a {n}, bajito, si le apetecería {f}.")],
     "frases_si_encanta": [tr("{n} se muerde el labio y asiente. «Sí. Muchísimo que sí.»")],
     "frases_si_curiosidad": [tr("«Me da curiosidad», reconoce {n}. «Probamos, y si no me gusta, paramos. ¿Trato?»")],
@@ -107,7 +111,7 @@ def ambientes(p):
 
 def activo(p):
     """Las fantasías, los ambientes y los gustos: solo con el contenido para adultos y nunca en un servidor en línea."""
-    return p.modo_adulto() and not p.en_servidor
+    return p.modo_adulto() and contenido.permite(p, "noches")
 
 
 def aviso_servidor(p):
@@ -134,6 +138,7 @@ def nombre_de(f):
 
 
 # ===================================================================== el sitio y el ambiente
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 def contexto_actual(p):
     """Bind a choice to this actor, room/map, carrier and actual position."""
     escena = getattr(p, "_combate_interior", None)
@@ -208,41 +213,95 @@ def sitio_noche(p):
     """Dónde pasáis la noche, de verdad: (sitio, cómo se dice, lo que cuesta). En tu barco, si vas en él; en el hotel o en tu
     casa si estás en la puerta; de noche, en la playa si estás en ella. Si no, como siempre: en una casa tuya de esta
     localidad o, si no tienes, en un hotel que se paga."""
+=======
+def _de_tu_pareja(p, l, pid):
+    """¿Es la casa que compartes con tu pareja, y la noche es con otra persona? (foro 1075)"""
+    j = p.j
+    return bool(l is not None and pid and j.convive and pid != j.convive and l.id == j.convive_casa)
+
+
+def casa_pareja_vale(p):
+    """Con otra persona, ¿se puede ir a la casa que compartes con tu pareja? Opción «noche_casa_pareja»: nunca (lo de serie)
+    o arriesgarse (si está en casa, os encuentra)."""
+    try:
+        return p.cfg["noche_casa_pareja"] == "riesgo"
+    except (KeyError, TypeError):
+        return False
+
+
+def sitio_noche_detalle(p, pid=None):
+    """Dónde pasáis la noche, de verdad: {"sitio", "donde", "coste", "lugar", "aqui"}. «aqui» dice si estáis ya en la puerta (o en
+    tu barco, o en la playa); si no, «lugar» es adonde tenéis que ir juntos: el juego no os lleva de un salto (1.8.6, foro 1075).
+    Con otra persona que no es quien vive contigo, la casa que compartís no vale, salvo con la opción de arriesgarse."""
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     j = p.j
     hotel = p.precio("hotel_cita", 70)
     v = j.veh
+    vale = (lambda l: not _de_tu_pareja(p, l, pid) or casa_pareja_vale(p))
     if activo(p) and v is not None and v.modelo.get("barco") and getattr(p, "es_mio", lambda v: False)(v):
-        return "barco", tr("tu barco"), 0
+        return {"sitio": "barco", "donde": tr("tu barco"), "coste": 0, "lugar": None, "aqui": True}
     l = p.lugar_cercano(16)
     if activo(p) and l is not None and l.tipo in AJ.lista("tipos_hotel"):
-        return "hotel", l.nombre, hotel
+        return {"sitio": "hotel", "donde": l.nombre, "coste": hotel, "lugar": l, "aqui": True}
     from .mudanza import es_hogar
-    if l is not None and es_hogar(p, l):                         # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
-        return "casa", l.nombre, 0
+    if l is not None and es_hogar(p, l) and vale(l):             # una casa tuya, o la de tu pareja si vives allí (mudanza.py)
+        return {"sitio": "casa", "donde": l.nombre, "coste": 0, "lugar": l, "aqui": True}
     if activo(p) and v is None and p.es_noche():
         x, y = p.pos()
         if p.mundo.barrio(x, y).get("ambiente") in AJ.lista("ambientes_playa"):
-            return "playa", tr("la playa"), 0
-    casa = casa_para_la_noche(p)
+            return {"sitio": "playa", "donde": tr("la playa"), "coste": 0, "lugar": None, "aqui": True}
+    casa = casa_para_la_noche(p, pid)
     if casa is not None:
-        return "casa", casa.nombre, 0
-    return "hotel", tr("un hotel"), hotel
+        return {"sitio": "casa", "donde": casa.nombre, "coste": 0, "lugar": casa, "aqui": False}
+    x, y = p.pos()
+    hoteles = [h for h in p.mundo.lugares.values() if h.tipo in AJ.lista("tipos_hotel")]
+    h = min(hoteles, key=lambda h: (h.x - x) ** 2 + (h.y - y) ** 2) if hoteles else None
+    return {"sitio": "hotel", "donde": h.nombre if h is not None else tr("un hotel"), "coste": hotel, "lugar": h, "aqui": False}
 
 
-def casa_para_la_noche(p):
+def sitio_noche(p, pid=None):
+    """(sitio, cómo se dice, lo que cuesta): lo de sitio_noche_detalle, como antes."""
+    d = sitio_noche_detalle(p, pid)
+    return d["sitio"], d["donde"], d["coste"]
+
+
+def casa_para_la_noche(p, pid=None):
     """La casa a la que os vais si no estáis a la puerta de ninguna: la que compartes con tu pareja, si está en esta
-    localidad; si no, la última casa tuya de esta localidad que compraste y no tienes alquilada. Antes era la primera del
-    mapa, y con una casa nueva seguía saliendo el piso de la abuela (1.8.4, foro)."""
+    localidad y la noche es con ella; si no, la última casa tuya de esta localidad que compraste y no tienes alquilada. Antes
+    era la primera del mapa, y con una casa nueva seguía saliendo el piso de la abuela (1.8.4, foro)."""
     j = p.j
     lugares = p.mundo.lugares
     from .mudanza import es_hogar
     comun = lugares.get(j.convive_casa) if j.convive else None
-    if comun is not None and es_hogar(p, comun):
+    if comun is not None and es_hogar(p, comun) and (not _de_tu_pareja(p, comun, pid) or casa_pareja_vale(p)):
         return comun
     alquilada = getattr(p, "alquilada", None) or (lambda i: False)
-    casas = [lugares[i] for i in j.propiedades if i in lugares and lugares[i].tipo == "casa"]
+    casas = [lugares[i] for i in j.propiedades if i in lugares and lugares[i].tipo == "casa" and (not _de_tu_pareja(p, lugares[i], pid) or casa_pareja_vale(p))]
     libres = [c for c in casas if not alquilada(c.id)] or casas
     return libres[-1] if libres else None
+
+
+def ir_juntos(p, pers, det):
+    """No estáis en la puerta del sitio de la noche: os lo marca el GPS y vais juntos, a pie o en el vehículo; la noche empieza
+    al llegar, desde su ficha (1.8.6, foro 1075: nada de aparecer de golpe en otra parte)."""
+    if not (p.acompanante and p.acompanante.get("pid") == pers["id"]):
+        sistemas.empezar_paseo(p, pers)
+    if det.get("lugar") is not None:
+        p.gps_a_lugar(det["lugar"])
+    p.decir(AJ.frase("frases_ir_juntos", n=pers["nombre"], donde=det["donde"]), True)
+    return False
+
+
+def despues_de_la_noche(p, pid, det):
+    """Por la mañana, cada uno a lo suyo: quien iba contigo se despide y vuelve a su vida. Y si era la casa que compartes con tu
+    pareja y estaba en casa, os encuentra (con la opción de arriesgarse)."""
+    j = p.j
+    if det.get("sitio") == "casa" and _de_tu_pareja(p, det.get("lugar"), pid) and p.pareja_en_casa():
+        pers = p.persona_social(pid) or {}
+        asunto = {"dia": p.dia, "min": int(PSE.ahora(p)), "mapa": p.mundo.id, "pid": pid, "quien": pers.get("nombre", ""), "tipo": "noche"}
+        PSE.descubrir(p, asunto, "en_casa")
+    if p.acompanante and p.acompanante.get("pid") == pid:
+        sistemas.terminar_paseo(p, AJ.frase("frases_manana"))
 
 
 def _en_hora(a, h):

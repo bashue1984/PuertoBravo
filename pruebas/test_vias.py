@@ -148,6 +148,7 @@ def test_el_tranvia_circula_y_se_oye_desde_la_calle(robot):
     t["espera"] = 0.0
     j.x, j.y = m.via_punto(t["s"] + 40.0)
     j.salud = 100.0
+    p.sis.heridas.curar(todo=True)                                  # el golpe de antes puede haber dejado una herida que sangra (1.8.6)
     robot.frames(30)
     j.x, j.y = m.fuera_de_la_via(j.x, j.y)
     robot.frames(30 * 5)

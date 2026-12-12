@@ -61,6 +61,28 @@ de `Combate`, `Calle` o `Atracos`. `pruebas/test_orden_de_partida.py` fija el or
 que se pisan a propósito: un cambio en el orden, o un método nuevo con el nombre de otro, cambia lo que pasa en el juego
 sin aviso, y esa prueba lo hace visible.
 
+### Los subsistemas de la 1.8.6 y cómo se hablan (issues 141 y 143 a 148)
+
+Cada uno en su módulo de `juego/`, con su Estado en `j.<nombre>` (`estado_evolucion.py`), sus números y frases en
+`evolucion.json` (sección `ajuste_<nombre>`, editable en el editor) y su opción en Opciones:
+
+- `oficios_jugados.py` (`p.sis.oficios`): los oficios honrados, los trabajos turbios (`"turbio"`, desde el móvil con
+  `"movil"`) y los de la noche (`"adultos"`), todos con el mismo motor de casos y `efectos`.
+- `bajos_fondos.py`, `heridas.py`, `combate_mas.py`: el crimen que no es de un día, las heridas y las armas, rehenes y remates.
+- `vehiculos_mas.py`, `negocios_vivos.py`, `pesca_mas.py`, `ciudad_mas.py`: conducir, los negocios, el mar y la ciudad.
+- `vida_mas.py`, `mundo_vida.py`, `sonido_mas.py`, `historia_mas.py`, `adultos_ciudad.py`: la vida, el tiempo libre y la
+  sociedad, el sonido, la historia y la noche para adultos.
+- `vigia.py` y `reglas.py`: los eventos públicos y las reglas del mundo de los datos y los mods (con sucesos en dominó).
+- `cruces.py`: los cruces entre sistemas. No es un subsistema: son funciones pequeñas que leen uno y devuelven lo que otro
+  necesita (el tiempo para los vuelos, las heridas para el trabajo, los antecedentes para el banco...), con la opción
+  `cruces`. Un cruce nuevo va ahí, y el sistema que decide lo llama.
+
+Se enganchan al resto con una línea donde el resto decide: `clientela.factor` multiplica por `negocios_vivos.factor`, que
+junta la ciudad, la catástrofe, la noche para adultos y los cruces; `combate.atacar` y `danar_jugador` llaman a
+`p.sis.heridas` y `p.sis.combate_mas`; `conduccion` a `p.sis.vehiculos_mas`; `mente.mv_al_sonar` a `p.sis.sonido_mas`;
+y los menús de los sitios pasan por `oficios_jugados.con_lugar`, que reúne las opciones de cada subsistema. En línea, la
+comunidad de un servidor es `servidor/comunidad.py` (un mixin más del servidor) y `juego/comunidad_red.py`.
+
 ## Las pruebas y el robot
 
 Las pruebas (`pruebas/`, con pytest) manejan el juego como una persona:

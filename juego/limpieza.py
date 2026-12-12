@@ -385,7 +385,7 @@ class Limpieza:
             self.terminar_trabajo(None)
         pagado = bool(pagado) and not self.en_servidor
         t = {"tipo": "limpieza", "zona": z["id"], "pagado": pagado, "piezas": [], "n": 0, "total": 0, "kilos": 0.0, "ganado": 0, "limite": None,
-             "fase": "zarpar", "t_ping": 0.0, "mapa": None, "avisado": None, "gps_de": None, "cuantas": n, "origen": origen, "lugar": l.id if l is not None else None}
+             "fase": "zarpar", "t_ping": 0.0, "mapa": None, "avisado": None, "gps_de": None, "cuantas": n, "origen": origen, "lugar_id": l.id if l is not None else None}      # el sitio donde se empezó, por su id: «lugar» es el destino del GPS de los trabajos (foro 1097)
         self.trabajo = t
         mar = next((s for s in z["sitios"] if s["mapa"] in self.mapas and self.mapas[s["mapa"]].tipo == "mar"), None)
         if centro is None and mar is not None and self.mundo.id != mar["mapa"]:
@@ -481,6 +481,23 @@ class Limpieza:
         self.fijar_gps(q["x"], q["y"], q["nombre"] + (tr(", en el fondo") if q["fondo"] else ""), auto=True, radio=3, callar=True)
         t["texto"] = tr("Limpieza de {zona}: llevas {n} de {total} piezas, {kilos}. Quedan {q}.").format(
             zona=z["nombre"] if z else "", n=t["n"], total=t["total"], kilos=kilos_txt(t["kilos"]), q=len(t["piezas"]))
+
+    def limpieza_volver_gps(self):
+        """La G con la limpieza en marcha y el GPS quitado: vuelve a la pieza más cercana o, antes de llegar, a la zona.
+        Dice lo que falta. False si no hay a dónde llevarte (foro 1097: antes la G cerraba el juego)."""
+        t = self.trabajo
+        z = self.limpieza_zona_id(t.get("zona"))
+        if z is None:
+            return False
+        if t.get("piezas"):
+            self._limpieza_siguiente(t)
+        else:
+            s = self._limpieza_sitio_aqui(z) if self.mundo.tipo == "mar" else None
+            if s is None or s.get("xy") is None:
+                return False
+            self.fijar_gps(s["xy"][0], s["xy"][1], z["nombre"], auto=True, radio=s["radio"] * 0.8, callar=True)
+        self.decir(t.get("texto", ""))
+        return True
 
     def limpieza_resumen(self, t, texto):
         extra = tr(" Has recogido {n} piezas, {kilos}.").format(n=t["n"], kilos=kilos_txt(t["kilos"])) if t.get("n") else ""

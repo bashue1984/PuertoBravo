@@ -122,6 +122,7 @@ li { margin-bottom: .3em; }
 <li>Przeprowadzka do domu partnera, od wersji 1.8.3, w trzech sekcjach, w mudanza.json; oraz Twoja rodzina w niebezpieczeństwie, w dwóch, w familia_peligro.json.</li>
 <li>Podwózka od znajomego, samochód partnera, marzenia ludzi, spanie na ulicy i twoje kontakty z więzienia, od wersji 1.8.3, w siedmiu sekcjach, w social_foro.json.</li>
 <li>Cena ochrony, pożyczanie pojazdów, zadania dla kilku osób, dawny właściciel, agent specjalny w rezerwie, rosnące zgłoszenia służbowe i długość dnia, od wersji 1.8.3, w dwunastu sekcjach, w foro_banda.json.</li>
+<li>Drogi między miejscowościami, ciężarówki z naczepą ze zleceniami przewozu i park ramp, od wersji 1.8.6, w ośmiu sekcjach, w carreteras.json.</li>
 <li>Rozdziały historii.</li>
 <li>Mapy: całe miejscowości, z dzielnicami, ulicami i wyspami.</li>
 <li>Do treści dla dorosłych: osoby, zajęcia, prezenty i substancje. Przy każdej osobie jest, czy to mężczyzna, czy kobieta: przy opcji Pociągają mnie osoby, która nie pociąga gracza, nie można zaprosić na romantyczną randkę. Bez tej informacji dotyczy każdego.</li>
@@ -146,7 +147,7 @@ li { margin-bottom: .3em; }
 </ul>
 <h3>Menu Mod</h3>
 <ul>
-<li><kbd>Control D</kbd>: dane moda: nazwa, autor, wersja, opis, nowości w tej wersji i to, czy gra się w niego tylko bez połączenia. Gdy to pole jest zaznaczone, to, co wnosi mod (jego miejscowości, miejsca, misje, bronie i pojazdy), nie trafia na serwery online i nie zmienia odcisku świata: na serwerze nie da się pojechać do jego miejscowości ani zacząć jego misji, a gra o tym mówi. Tak działa Rocaviva.</li>
+<li><kbd>Control D</kbd>: dane moda: nazwa, autor, wersja, opis, nowości w tej wersji i to, czy gra się w niego tylko bez połączenia. Gdy to pole jest zaznaczone, to, co wnosi mod (jego miejscowości, miejsca, misje, bronie i pojazdy), nie trafia na serwery online i nie zmienia odcisku świata: na serwerze nie da się pojechać do jego miejscowości ani zacząć jego misji, a gra o tym mówi. Tak działa Rocaviva. Od wersji 1.8.6 pod spodem jest <strong>Zdolności potrzebne online</strong>: jeśli wpiszesz tam, po jednej w wierszu, zdolności, których używa mod (vida, negocios, delitos, historias, epocas...), jego zawartość gra się też na serwerze, który ma je wszystkie włączone. Tak działa New Calder, z epocas.</li>
 <li><kbd>F5</kbd>: sprawdzenie moda.</li>
 <li><kbd>Control M</kbd>: włączanie albo wyłączanie modów, żeby wybrać, które wczytuje gra.</li>
 <li><kbd>Control B</kbd>: otwarcie folderu modów w Eksploratorze.</li>
@@ -381,7 +382,7 @@ li { margin-bottom: .3em; }
 <h3>Negocjacje z bandami</h3>
 <p>Jeden element z kwotami trzech umów: ile płacą za oddanie im dzielnicy, ile żądają za jej sprzedaż i dzienny haracz, który gra zmienia według siły gracza i jego stosunków z każdą bandą. Także ile dni trwa haracz, ile trzeba czekać, żeby znów załatwiać to samo, ile zyskuje się na targowaniu oraz zdania każdej odpowiedzi, na trzech kartach. Bandy to te z sekcji Bandy.</p>
 <h3>Kontrakty z tablicy</h3>
-<p>Każdy element to rodzaj zlecenia z tawern. Najważniejsze jest pole Na czym polega zlecenie, które ma osiem wartości: zlikwidować cel i jego ochroniarzy; to samo, a część obstawy przyjeżdża pojazdem; cel, który ucieka pojazdem; cel ukryty w lokalu; śledzić jego posłańca aż do kryjówki; dać mu nauczkę, nie zabijając go; odzyskać przedmiot; albo chronić kogoś i zaprowadzić go w bezpieczne miejsce. Po wybraniu jednej pojawiają się jej pola: rodzaje wrogów celu, obstawy i posiłków, które pochodzą z sekcji Rodzaje wrogów; pojazdy, którymi może uciec; rodzaje lokali; przedmioty albo osoby do ochrony.</p>
+<p>Każdy element to rodzaj zlecenia z tawern. Najważniejsze jest pole Na czym polega zlecenie, które ma dziewięć wartości: zlikwidować cel i jego ochroniarzy; to samo, a część obstawy przyjeżdża pojazdem; cel, który ucieka pojazdem; cel ukryty w lokalu; śledzić jego posłańca aż do kryjówki; dać mu nauczkę, nie zabijając go; odzyskać przedmiot; chronić kogoś i zaprowadzić go w bezpieczne miejsce; albo odciągnąć policję od miejsca nalotu, aż ktoś zdoła uciec, a potem ją zgubić. Po wybraniu jednej pojawiają się jej pola: rodzaje wrogów celu, obstawy i posiłków, które pochodzą z sekcji Rodzaje wrogów; pojazdy, którymi może uciec; rodzaje lokali; przedmioty; osoby do ochrony lub wyciągnięcia z opresji albo stałe miejsce nalotu, poziom pościgu, sekundy i odległość.</p>
 <p>Do tego: jak często się zdarza, ile zleceń trzeba wykonać, żeby się pojawiło, podstawowa zapłata i dodatek za każdego wroga z obstawy, a także tekst, którym jest ogłaszane na tablicy, w którym można użyć przydomka celu, miejsca, liczby osób z obstawy i reszty; pomoc pola mówi, jak zapisać każde z nich. Gra wiesza codziennie trzy różne zlecenia. Przydomki celów są w sekcji Ludzie z ulicy. Pole Tylko na tablicach w tych miejscach ogranicza, gdzie zlecenie wisi: gdy nic nie jest zaznaczone, na tablicy we wszystkich tawernach; gdy coś jest zaznaczone, tylko na tablicy w tych miejscach. Mod El Diablo korzysta z tego, żeby jego zlecenia pojawiały się tylko przy barze jego agencji.</p>
 
 <h3>Ludzie działają i dołączają do twojej bandy</h3>
@@ -729,6 +730,129 @@ li { margin-bottom: .3em; }
 <p>Zdania bez nagrania nadal czyta czytnik, więc można nagrywać po trochu. Jeśli potem zmienisz kolejność kroków albo zdań w misji, zmienią się ich numery: wygeneruj scenariusz ponownie i zmień nazwy plików.</p>
 <p>Żeby udostępnić mod z nagraniami, przekaż plik moda i osobno folder z nagraniami do skopiowania do <strong>data\voces\propias</strong>. Używaj własnych głosów albo głosów syntetycznych, do których masz prawo: nie głosów sklonowanych od prawdziwych ludzi ani wziętych z innych gier czy filmów.</p>
 
+<h3>Zasady świata: kiedy, jeśli, co się dzieje (1.8.6)</h3>
+<p>Zasada zmienia zachowanie świata bez pisania kodu. Dodaje się je w sekcji Zasady świata i mają trzy części: <strong>kiedy</strong> są sprawdzane (zdarzenie), <strong>jeśli</strong> spełnione jest to, czego wymagają (warunki, wszystkie naraz, które patrzą tylko na rozgrywkę) i co się wtedy <strong>dzieje</strong> (efekty, po kolei, z zamkniętej listy). Do tego prawdopodobieństwo, dni odstępu między jednym a drugim razem, opóźnienie w minutach gry i to, czy zdarza się tylko raz na rozgrywkę. Na przykład: kiedy zaczyna padać, jeśli jedziesz motocyklem i jest noc, gra ostrzega, że nawierzchnia jest śliska.</p>
+<p>Efekt może wywołać własne zdarzenie, o dowolnej nazwie, a inna zasada może go nasłuchiwać: tak łączą się w łańcuch, jak kostki domina, do trzech kroków. Nie ma skryptów ani niczego, co dotyka plików, sieci czy zapisanych gier. Gracz może je wyłączyć opcją Zasady świata.</p>
+<p>Zdarzenia gry:</p>
+<ul>
+<li><code>dia</code>: Zaczyna się nowy dzień, o północy, z dia.</li>
+<li><code>hora</code>: Wybija pełna godzina, z hora.</li>
+<li><code>amanece</code>: Świta: siódma rano.</li>
+<li><code>anochece</code>: Zapada zmrok: dziewiąta wieczorem.</li>
+<li><code>cambia_estacion</code>: Zaczyna się pora roku, z estacion.</li>
+<li><code>llueve</code>: Zaczyna padać.</li>
+<li><code>escampa</code>: Przestaje padać.</li>
+<li><code>entra_lugar</code>: Docierasz do miejsca, z lugar, tipo.</li>
+<li><code>sale_lugar</code>: Wychodzisz z miejsca, z lugar, tipo.</li>
+<li><code>cambia_localidad</code>: Docierasz do innej miejscowości, z mapa.</li>
+<li><code>sube_vehiculo</code>: Wsiadasz do pojazdu, z modelo.</li>
+<li><code>baja_vehiculo</code>: Wysiadasz z pojazdu, z modelo.</li>
+<li><code>sube_busqueda</code>: Policja zaczyna cię szukać albo szuka cię bardziej, z estrellas.</li>
+<li><code>pierde_busqueda</code>: Policja przestaje cię szukać.</li>
+<li><code>detenido</code>: Zostajesz zatrzymany lub zatrzymana.</li>
+<li><code>caes</code>: Padasz i budzisz się w szpitalu.</li>
+<li><code>abates</code>: Eliminujesz wroga, z total.</li>
+<li><code>mision_empieza</code>: Zaczyna się misja, z mision.</li>
+<li><code>mision_acaba</code>: Kończy się misja, dobrze albo źle, z mision.</li>
+<li><code>empieza_fiesta</code>: Zaczyna się święto z kalendarza tam, gdzie jesteś, z fiesta.</li>
+<li><code>acaba_fiesta</code>: Kończy się święto, z fiesta.</li>
+<li><code>salud_baja</code>: Zostało ci mniej niż trzydzieści punktów zdrowia, z salud.</li>
+<li><code>enfermas</code>: Zachorowujesz, z enfermedad.</li>
+<li><code>te_curas</code>: Mija to, co ci dolegało.</li>
+<li><code>ganas_barrio</code>: Dzielnica staje się twoja, z barrio.</li>
+<li><code>pierdes_barrio</code>: Tracisz dzielnicę, z barrio.</li>
+<li><code>compras_propiedad</code>: Kupujesz dom albo firmę, z lugar.</li>
+<li><code>banda_crece</code>: Ktoś dołącza do twojego gangu, z banda.</li>
+<li><code>banda_mengua</code>: Ktoś odchodzi z twojego gangu albo pada, z banda.</li>
+<li><code>pareja_nueva</code>: Zaczynasz związek, z pareja.</li>
+<li><code>ruptura</code>: Twój związek się kończy.</li>
+<li><code>gran_ingreso</code>: Wpływa do ciebie naraz tysiąc euro albo więcej, z euros.</li>
+</ul>
+<p>Co można sprawdzić w warunku, ze sposobem porównania (równe, różne, większe, mniejsze...) i wartością:</p>
+<ul>
+<li><code>hora</code>: godzina (0 do 23).</li>
+<li><code>estacion</code>: pora roku.</li>
+<li><code>dia_semana</code>: dzień tygodnia (1 poniedziałek do 7 niedziela).</li>
+<li><code>llueve</code>: czy pada.</li>
+<li><code>noche</code>: czy jest noc.</li>
+<li><code>mapa</code>: miejscowość.</li>
+<li><code>lugar</code>: miejsce, w którym jesteś.</li>
+<li><code>tipo_lugar</code>: typ miejsca.</li>
+<li><code>dinero</code>: pieniądze, które masz przy sobie.</li>
+<li><code>banco</code>: pieniądze w banku.</li>
+<li><code>estrellas</code>: poszukiwania policji.</li>
+<li><code>fama</code>: twoja sława na ulicy.</li>
+<li><code>prestigio</code>: twój prestiż.</li>
+<li><code>animo</code>: twój nastrój.</li>
+<li><code>salud</code>: twoje zdrowie.</li>
+<li><code>en_vehiculo</code>: czy jedziesz pojazdem.</li>
+<li><code>modelo</code>: model pojazdu.</li>
+<li><code>dos_ruedas</code>: czy jedziesz motocyklem, rowerem albo skuterem.</li>
+<li><code>banda</code>: ludzie z twojego gangu.</li>
+<li><code>barrios</code>: twoje dzielnice.</li>
+<li><code>pareja</code>: czy masz partnera albo partnerkę.</li>
+<li><code>hijos</code>: dzieci, które masz.</li>
+<li><code>enfermo</code>: czy jesteś chory lub chora.</li>
+<li><code>marca</code>: znacznik ustawiony przez inną zasadę.</li>
+<li><code>stat</code>: statystyka rozgrywki (w «dato» jej nazwa).</li>
+<li><code>opcion</code>: opcja (w «dato» jej nazwa).</li>
+<li><code>azar</code>: losowanie, w procentach.</li>
+<li><code>dato</code>: dana ze zdarzenia (w «dato» jej nazwa).</li>
+<li><code>dia</code>: dzień rozgrywki.</li>
+</ul>
+<p>Co może się stać:</p>
+<ul>
+<li><code>decir</code>: powiedzieć tekst.</li>
+<li><code>sonido</code>: odtworzyć dźwięk.</li>
+<li><code>notificar</code>: wysłać powiadomienie na telefon.</li>
+<li><code>dinero</code>: dać albo zabrać pieniądze, które masz przy sobie.</li>
+<li><code>banco</code>: dać albo zabrać pieniądze z banku.</li>
+<li><code>animo</code>: podnieść albo obniżyć nastrój.</li>
+<li><code>prestigio</code>: podnieść albo obniżyć prestiż.</li>
+<li><code>fama</code>: podnieść albo obniżyć sławę na ulicy.</li>
+<li><code>salud</code>: podnieść albo obniżyć zdrowie.</li>
+<li><code>busqueda</code>: podnieść albo obniżyć poszukiwania policji.</li>
+<li><code>marca</code>: ustawić znacznik (wartość: ile wynosi; pusta go usuwa).</li>
+<li><code>evento</code>: wywołać własne zdarzenie, które inna zasada może nasłuchiwać.</li>
+<li><code>gps</code>: zaznaczyć miejsce w GPS.</li>
+<li><code>enfermar</code>: sprawić, że zachorujesz na chorobę.</li>
+<li><code>stat</code>: dodać do statystyki.</li>
+</ul>
+<h3>Nowości wersji 1.8.6 w danych: ciemne interesy, efekty i liczby każdego systemu</h3>
+<p>W sekcji Zawody do zagrania każdy zawód może teraz mieć oznaczenie <strong>To ciemny interes</strong> (pojawia się przy opcji Ciemne interesy, płaci na czarno i daje sławę na ulicy), <strong>Robi się go przez telefon</strong> (bez stałego miejsca, pojawia się w telefonie, w Ciemnych interesach), <strong>Tylko przy treściach dla dorosłych</strong> (zawody nocy), przedmiot, który trzeba mieć przy sobie (na przykład portatil), oraz godziny, w których można pracować. Każda odpowiedź w sprawie może mieć <strong>Co przynosi</strong>: poszukiwania policji, sławę na ulicy, prestiż, nastrój, zdrowie i wpis do kartoteki z jego wagą.</p>
+<p>Każdy nowy system ma swoją sekcję liczb i zdań: półświatek, broń i rany, zakładnicy i dobijanie, pojazdy, żywe interesy, prawdziwe wędkowanie, więcej miasta, więcej życia, podróże i społeczeństwo z katastrofami, więcej dźwięku, historia i relacje (z pochodzeniem, szablonami historii i tym, co opowiadają pokoje), miasto dla dorosłych oraz powiązania między systemami. Mod może zmienić każdą z nich, na przykład okresy ochronne ryb, cele podróży albo hobby. Broń do obrony może mieć własne zdania i oznaczenie opcji, jak paralizator. A reguła może wywołać własne zdarzenie, którego nasłuchuje inna: tak powstają wydarzenia jak kostki domina.</p>
+<h3>Nokautowanie, radio i zatrzymani, ulica, gdy jesteś w środku, i porwani (1.8.6)</h3>
+<p>Nokautowanie, obezwładnianie i 112 są w vida_cotidiana.json, w sekcji noqueo (Nokautowanie, obezwładnianie i 112: liczby i zdania, po sekcji rozbrajania). Jeden element, w grupach. W Nokautowaniu: ile sekund trwa nokaut najkrócej i najdłużej (25 i 45), z jakim zdrowiem zostaje ten, kto pada (5), mnożniki czasu przy krótkim i długim nokaucie (0,5 i 2), ile sekund ucieka po odzyskaniu przytomności i z ilu metrów gra o tym mówi, a także o ile rośnie poziom poszukiwań i spada szacunek jego bandy za znokautowanie kogoś, kto cię nie atakował. W Obezwładnianiu i policji: z ilu metrów <kbd>Enter</kbd> obezwładnia (2,5), z ilu metrów, gdy się oddalisz, się wyrywa (8) i z ilu metrów zabiera go policjant, a także o ile lepiej patrzą na ciebie sąsiedzi po przekazaniu go. W 112: prędkość patrolu, z której liczy się czas dojazdu, ile sekund patrol dalej jedzie, ile prób wysłania nowego patrolu, gdy nie ma żadnego, i o ile spada poziom poszukiwań, gdy wyjaśnisz, że to była obrona (1; przy zerze nigdy). I wszystkie zdania, z {nombre} i {tiempo}. W Broni bronie do walki wręcz mają pole Nokautuje (w armas.json <code>"noquea": true</code>): domyślnie mają je pięści, kij baseballowy i kastet; broń z ostrzem nie powinna go mieć.</p>
+<p>Zawód policjanta (vida.json, sekcja policia_oficio) ma trzy nowe grupy. Wsparcie: ile razy można je wezwać w jednym zgłoszeniu (2), ile sekund jedzie (10), ilu policjantów wysiada z każdego patrolu (2), ich prędkość i z ilu metrów dopadają i skuwają podejrzanego, o ile procent mniej płaci zgłoszenie za każde wezwanie (10), ile razy dalej gubi się uciekającego, gdy jest wsparcie (2,5), i jego zdania, z {segundos}, {n}, {situar}, {agente} i {nombre}. Przewożenie zatrzymanych: ilu mieści się na tylnym siedzeniu (3), ile sekund jest na przekazanie (300), ile euro więcej za każdego (50, z dodatkiem za stopień), z ilu metrów od komisariatu przekazuje się ich po zatrzymaniu się i z ilu metrów od radiowozu <kbd>Enter</kbd> sadza zatrzymanego z tyłu, a także zdania każdej chwili, od skucia do przekazania, i na wypadek ucieczki, utraty razem z radiowozem albo odebrania przez jednostkę po końcu zmiany. Szafka: o ile procent więcej płaci zgłoszenie w mundurze (5), ilu więcej na stu słucha wezwania do zatrzymania się (10) i zdania munduru i wyposażenia, z {lista}. A w grupie zgłoszeń: ilu na stu podejrzanych potraktowanych gazem albo paralizatorem się poddaje (90), z jego zdaniem wśród zdań z podejrzanymi.</p>
+<p>Ulica, gdy mijają godziny bez ciebie: kto odchodzi, a kto czeka, jest w evolucion.json, w sekcji calle_ausencia: ile godzin musi minąć, żeby napastnicy odeszli (1), z ilu metrów od drzwi czeka ten, kto cię szukał, najbliżej i najdalej (6 i 12), ile sekund daje po wyjściu, zanim zaatakuje (3), i zdania tego, kto czekał, z {nombre}. W Jak brzmi świat: deszcz, lokale i ludzie (acustica.json), w grupie Sygnały, Pętle z ulicy, które milkną w lokalu (callar_dentro): po jednej w wierszu, początek nazwy dźwięku; domyślnie sirena.</p>
+<p>W Twoja rodzina w niebezpieczeństwie: liczby i zdania (familia_peligro.json) są trzy nowe zdania: o tym, kto nadal jest porwany, z {n}, tą osobą, {quien}, tym, kto ją trzyma, i {horas}, terminem, bez form zależnych od płci (frases_retenido); o wejściu do domu, gdy partner albo partnerka jest porwany (frases_casa_vacia); i o dzwonieniu do porwanej osoby, z {n} (frases_no_contesta). Po dwóch ostatnich mówi się pierwsze. A w mente_vida.json, Starzenie się, testament i następca: liczby i zdania ma część zaufania do ludzi zmarłej osoby, którą dziedziczy następca (herencia_afinidad, 0,4, czyli 40 procent), i największe dziedziczone zaufanie, od 0 do 100 (herencia_afinidad_max, 30).</p>
+<p>A w foro_banda.json, Agent specjalny w rezerwie: liczby i zdania ma zdanie o osłonie komisariatu na początku zadania specjalnego (frases_cubre), z opcją Przy zleceniu specjalnym komisariat cię kryje.</p>
+<h3>Drogi, ciężarówki z naczepą i park ramp (1.8.6)</h3>
+<p>Drogi, którymi jeździ się między miejscowościami, ciężarówki z naczepą ze zleceniami przewozu i park ramp są w carreteras.json, w ośmiu sekcjach, po sekcjach lokatorów:</p>
+<ul>
+<li>Drogi: liczby i zdania (ajuste_carretera). Jeden element, w grupach. Podróż: sekundy drogi na sekundę gry (8), jak bardzo przyspiesza ją N (4) oraz kilometry na kilometr mapy przy długich i bardzo długich drogach (2 i 3). Jak jedzie pojazd: przyspieszenie i hamowanie, ile hamuje bez wciskania niczego i hamulcem silnikiem, jak bardzo czuć nachylenie, tony, które zmniejszają przyspieszenie i hamowanie o połowę (20), prędkość na ziemi, dziury i ich szkody oraz temperatura hamulców (ile rośnie na zjeździe z ładunkiem, jak szybko spada, kiedy gra ostrzega i ile hamują zmęczone hamulce). Ruch i zdarzenia: mnożniki małego i dużego ruchu, kilometry, na których słychać pojazd przed tobą, ostrzega się o nim i się z nim zderza, luka do zmiany pasa, szkody ze zderzeń i co ile kilometrów jest zdarzenie. Postoje: dwa ostrzeżenia, prędkość wjazdu (35), kilometry z pełnego baku, cena oleju napędowego, kawy i posiłku, godziny odpoczynku i snu oraz nastrój z punktu widokowego i z odpoczynku. I wszystkie zdania, z ich miejscami do wstawienia, oraz listy nazw postojów i tego, jak nazywa się samochód i ciężarówka na drodze.</li>
+<li>Drogi: rodzaje odcinków (tramos_carretera). Każdy rodzaj ma identyfikator, Jak się mówi (z rodzajnikiem: la autovía), pasy w każdą stronę (przy jednym po lewej jest przeciwny), ograniczenie prędkości, nachylenie w procentach (dodatnie to podjazd, ujemne zjazd), nawierzchnię (asfalt lub ziemia), pojazdy na kilometr, ile z nich to ciężarówki i tych z naprzeciwka. Te kończące się na _sube i _baja są parą: podjazd w jedną stronę jest zjazdem w drugą. Domyślnie: autovia, autovia_dos, nacional, puerto_sube, puerto_baja, lomas_sube, lomas_baja, terraceria, terraceria_sube i terraceria_baja.</li>
+<li>Drogi między miejscowościami (carreteras). Każda droga ma identyfikator, nazwę (la Autovía del Norte), Z miejscowości i Do miejscowości (działa w obie strony: z powrotem odcinki idą odwrotnie), swoje Odcinki po kolei od wyjazdu (rodzaj, część drogi, jaką zajmuje w porównaniu z innymi, nazwa, druga na drugi kierunek i inna liczba pasów, jeśli trzeba) i swoje Postoje (rodzaj: miejsce odpoczynku, stacja dla ciężarówek, waga, punkt widokowy lub przydrożna gospoda; nazwa; gdzie jest, od 0, wyjazdu, do 1, przyjazdu; i opis). Między dwiema miejscowościami bez drogi w danych, jak w modzie, tworzy się droga krajowa z postojami.</li>
+<li>Drogi: zdarzenia (sucesos_carretera). Każde zdarzenie ma identyfikator, Co się dzieje (roboty drogowe, które zamykają pas, albo coś na drodze, przez co trzeba hamować), Co się mówi, z miejscami {metros} i {vel}, pas zamknięty przy robotach, prędkość, z jaką przejeżdża się bez uderzenia, nawierzchnię, na której się pojawia, i jak często.</li>
+<li>Ciężarówki z naczepą i zlecenia: liczby i zdania (ajuste_trailer). Ciężarówka: cena (32 000), tony bez ładunku (16) i najwyżej z ładunkiem (40), ile dostajesz z firmową (50 procent), sekundy między piskami cofania, metry od celu do rozładunku, czas załadunku, zlecenia każdej centrali na dzień i koszt anulowania. Zapłata: euro za kilometr, dodatek za tonę, mnożniki ładunku kruchego, chłodzonego, niebezpiecznego i przeciążenia oraz szansa na przeciążenie. Wagi i mandaty: szansa, że waga jest otwarta, mandaty i punkty za przeciążenie i za jej ominięcie, szansa na kontrolę i mandat za skażenie. Ładunek: zapas czasu chłodzonego i ile psuje się po terminie, ile tłucze się kruchy przy uderzeniach, dziurach i hamowaniu oraz przy jakim stanie ciężarówki wylewa się niebezpieczny. I jej zdania.</li>
+<li>Ciężarówki z naczepą: ładunki (cargas_trailer). Każdy ładunek ma identyfikator, Co to jest (po „ton”: palés de ladrillo), klasę (zwykły, kruchy, chłodzony lub niebezpieczny), tony najmniej i najwięcej, jak często wypada i opis, czytany klawiszem F1 przy zleceniu.</li>
+<li>Park ramp: liczby i zdania (ajuste_parque_rampas): sekundy serii (180), euro za czysty skok (40), nagroda za pobicie rekordu (150), cena wstępu (25) i zdania wejścia, serii, rekordu i wyjścia.</li>
+<li>Park ramp: rampy (rampas_parque). Każda rampa ma identyfikator, nazwę, miejscowość (domyślnie parque_rampas), skrzyżowanie, od którego się liczy, kierunek skoku, metry od skrzyżowania, wymaganą prędkość, metry lotu i to, gdzie jest, czytane przy zaznaczaniu.</li>
+</ul>
+<p>W karcie pojazdów są dwa nowe pola: <strong>To ciężarówka z naczepą skrzyniową</strong> (w vehiculos.json <code>"trailer": true</code>), która wozi zlecenia central: to, co wiezie, waży, piszczy przy cofaniu i słychać jej hamulec pneumatyczny; oraz <strong>Tylko offline</strong> (<code>"solo_sin_conexion": true</code>), dla pojazdu, którego nie ma na serwerach sieciowych. Domyślnie ma je obie ciężarówka Mastín z naczepą skrzyniową, z dźwiękiem silnika motor_trailer. W zabytku klasa specjalna central_cargas to centrala przeładunkowa, parque_rampas brama parku ramp, a caseta_rampas jego budka. A miejscowości mają jeszcze jeden typ, Zamknięty teren (recinto): miejsce, w którym gra się tylko offline, jak hala, strzelnica czy park ramp (mapa parque_rampas).</p>
+<h3>Sny podczas snu, substancje odbierające wolę i czas rzeczywisty (1.8.6)</h3>
+<p>Są w suenos_noche.json, w sześciu sekcjach, po tych z parku ramp:</p>
+<ul>
+<li>Sny podczas snu: liczby i zdania (ajuste_suenos_noche). Jeden element, w grupach. Kiedy się śni: prawdopodobieństwo śnienia w nocy (35 procent) i podczas drzemki (8), godziny snu, żeby liczyły się jako noc (4), przez ile mnoży się przy „rzadko” i przy „często” (0,4 i 2), sekundy po położeniu się, zanim zaczniesz śnić (3), i sekundy czekania, aż wrócisz do gry (20), oraz dni przed powtórzeniem snu (10). Jakiego tonu: waga ładnych snów, koszmarów, snów bez logiki i erotycznych (45, 30, 25 i 20) oraz mnożniki erotycznych przy „często”, przy złym nastroju i przy spaniu na ulicy lub w więzieniu. Jak się kończy: prawdopodobieństwo mokrego snu, urwania przy każdej wartości opcji, hałasu, który budzi, i zwrotu bez logiki, najwyżej tyle zwrotów bez logiki w jednym śnie i sekundy między zwrotami w świecie. Jak długo trwa: najwyżej tyle sekund trwa sen w świecie (240) i sen, który śni się sam (150), oraz sekundy, zanim gra wybierze za ciebie. Co zostaje: nastrój, który daje ładny sen i który odbiera koszmar, brud po mokrym śnie, prawdopodobieństwo, że pojawi się twój prawdziwy partner lub partnerka, i sny, które zapisuje dziennik. A także zdania na początek, każdego sposobu przebudzenia i zapisu podczas snu oraz listy wymarzonych celów podróży i imion wymyślonych dzieci i osób.</li>
+<li>Sny podczas snu (suenos_noche). Każdy sen ma identyfikator, imię, ton (przyjemny, koszmar, bez logiki albo erotyczny, ten tylko z dorosłymi i nigdy wprost), rodzaj (opowiadany krok po kroku, rozgrywa się w świecie albo jest wspomnieniem wykonanej misji), jak często się pojawia, czy jest tylko dla dorosłych, gdzie się śni (casa, hotel, calle, coche, carcel albo carretera; puste: gdziekolwiek), Tylko jeśli (mieć lub nie mieć partnera, dzieci, psa, gang, byłego partnera lub byłą partnerkę albo być w więzieniu), kim jest druga osoba, co zostaje w dzienniku i jak się kończy, jeśli nie mówią tego kroki. Jego Kroki, po kolei: co się opowiada, dźwięk na początku kroku, tło, które zostaje grać, albo wyciszyć tło, głośność, pauza, co możesz zrobić (każdy wybór ze swoim tekstem, krokiem, do którego prowadzi, według etykiety, i tym, ile wybiera gra, gdy sen śni się sam), etykieta kroku, dokąd potem przeskakuje, czy tu sen może się urwać albo może zdarzyć się coś bez logiki, czy sen kończy się tu i jak, oraz czy krok jest tylko dla dorosłych. Wstawki to {pareja}, {hijo1}, {hijo2}, {destino}, {lugar}, {localidad}, {nombre} i {perro}; {p:on|ona} zmienia się z drugą osobą, {h:on|ona} z pierwszym dzieckiem, a [o|a] z twoim bohaterem. A w tych z ulicy Sen w świecie: co się mówi na początek, cel, z literą <kbd>O</kbd>, miejscowość, rodzaj miejsca, w którym zaczynasz, godzina, deszcz, sekundy, ile trwa, i jak się kończy po upływie tego czasu, pojazd i czy zaczynasz za kierownicą, poszukiwanie, broń i jej naboje, ludzie, którzy po ciebie idą, z imieniem, bronią i zdrowiem, skok ze spadochronem i czy się nie otwiera, ołowiane nogi, pieniądze spadające z nieba i co ile sekund zmienia ci miejsce. Sen, który prosi o miejscowość, pojazd albo broń, które nie istnieją, jest odsuwany i zostaje w rejestrze.</li>
+<li>Sny: hałasy, które budzą (ruidos_despertar). Każdy hałas z tym, co się mówi, swoim dźwiękiem, miejscem, gdzie śpisz, tym, czy obowiązuje tylko przy deszczu czy bez deszczu, i jak często się pojawia.</li>
+<li>Sny: zwroty bez logiki (giros_sueno). Każdy zwrot z tym, co się dzieje, drugim tekstem z treściami dla dorosłych, swoim dźwiękiem (puste: wir nut od tyłu) i tym, co robi dodatkowo w świecie: przenosi cię w inne miejsce, zapada noc, pada deszcz, pojawia się samochód, daje ci pieniądze, szuka cię policja albo ołowiane nogi.</li>
+<li>Substancje odbierające wolę (ajuste_voluntad): najwyżej tyle sekund trwa (45), zdrowie poniżej tego, przy którym sen się urywa (30), sekundy na każdą czynność, sekundy między ostrzeżeniami, że nie słucha, odległość w metrach, na jaką uderza z pełną opcją, prawdopodobieństwo, że C powie, że nie wiesz, w którą stronę patrzysz, oraz zdania utraty woli, dochodzenia do siebie i każdej czynności.</li>
+<li>Czas rzeczywisty (ajuste_tiempo_real): o ile wydłużają się trasy taksówką, autobusem, pociągiem lub samolotem z prawdziwymi podróżami (6) i sekundy gry, po których gra liczy się jako nowa i od razu przyjmuje godzinę komputera (5). Minuty dnia w czasie rzeczywistym (1440) są razem z pozostałymi czasami dnia, w foro_banda.json.</li>
+</ul>
+<p>W karcie substancji (adultos.json) są dwa nowe pola: <strong>Dźwięk przy wzięciu</strong> (puste: ten, który nazywa się tomar_ i jego identyfikator, albo comer) i <strong>Odbiera ci wolę</strong>, z fazą, w której ci ją odbiera (podjazd, szczyt albo zjazd), sekundami bez woli i tym, co może zrobić twoje ciało, po jednym w wierszu, spośród vagar, correr, quieto, reir i tumbarse, a z pełną opcją gritar i atacar. Domyślnie ma je Mgła, typu anulator (sustancias.json). A w karcie pojazdów <strong>Prędkość maksymalna, kilometry na godzinę</strong> wpisuje się już w kilometrach na godzinę, tak jak mówi się w grze; w danych nadal zapisuje się w metrach na sekundę, a edytor robi przeliczenie przy otwarciu i przy zapisie.</p>
+<h3>To, w co gra się online (1.8.6)</h3>
+<p>contenido_en_linea.json ma dwie sekcje. To, w co gra się online: systemy (contenido_en_linea) to lista tego, co jest bez połączenia, i tego, czy trafia na serwer: każdy system z identyfikatorem, numerem na liście, nazwą, wersją, w której się pojawił, klasą (A, własny stan bez pieniędzy; B, własny stan z pieniędzmi, które się rozlicza; C, coś ze świata wszystkich; D, scena prywatna; E, walka lub ruch; F, nigdy online), falą (od 1 do 5; 0 dla klasy F), zdolnością serwera, która go włącza, swoim kontraktem z serwerem, bramami gry, które otwiera, tym, czy już grało się w to online, a w klasie F powodem, który mówi telefon. To, w co nigdy nie gra się online (nunca_en_linea), to to, o czym telefon mówi, że tego nie ma, każda rzecz z nazwą i powodem. W danych moda, pod Control D, jest pole Zdolności potrzebne online, opisane w punkcie 3; plik misji może też mieć swoją listę „capacidades”, jak Historie miasta i Urna, z historias.</p>
 <h2>6. Dźwięki</h2>
 <p>Wszystko, co dodasz, powinno brzmieć. Każde miejsce ma pole dźwięku, czyli tego, który słychać, gdy przechodzisz obok jego drzwi, i w tle po wejściu, a broń i pojazdy mają swoje. Wybierz z listy rozwijanej jeden z dźwięków gry. Jeśli chcesz własny, w menu Mod wybierz Dodaj własny dźwięk, skrótem <kbd>Control Shift A</kbd>: wskazujesz plik WAV, OGG, FLAC albo MP3, edytor kopiuje go do <code>data\mods\sonidos</code> pod nazwą bez akcentów i spacji, i od razu jest na wszystkich listach dźwięków. Jeśli nazywa się tak jak dźwięk z gry, dostaje przedrostek <code>mod_</code>: mod nigdy nie zastępuje dźwięków gry, bo należą one do wszystkich paczek. Przewodnik <a href="cambiar_sonidos_pl.html">cambiar_sonidos_pl.html</a> opisuje wszystkie dźwięki.</p>
 
@@ -740,6 +864,8 @@ li { margin-bottom: .3em; }
 <p>Jeśli sprawdzenie mówi, że coś wskazuje na nieistniejącą miejscowość, mówi też dlaczego: czy wpisano nazwę miejscowości zamiast jej identyfikatora, czy miejscowość jest w innym modzie. Miejsca, które prowadzą do miejscowości, muszą być w tym samym modzie co ona. Gdy zmienisz identyfikator miejscowości ze swojego moda, wszystko, co na nią wskazywało, miejsca, wyjazdy, wyścigi i mapa z powietrza, zmienia się samo, a edytor mówi, ile odwołań zmienił.</p>
 
 
+<p>Od wersji 1.8.6 sprawdzanie (F5) obejmuje też zasady świata: czy ich zdarzenie istnieje albo wywołuje je inna zasada, czy nie wywołują same siebie i czy miejsca w GPS istnieją. A przy zapisie edytor wpisuje w szczegóły moda wersję formatu modów; gra starsza niż ten format ostrzega i go nie wczytuje.</p>
+<p>Dwa narzędzia do konsoli, w folderze herramientas w kodzie źródłowym gry: <code>simular_dias.py</code> rozgrywa samodzielnie grę przez kilka dni, z twoimi modami, i mówi, które zdarzenia zaszły, które zasady się spełniły, a które nie, i czy coś zawiodło; a <code>comparar_mods.py</code> porównuje dwa mody, sekcja po sekcji: co ma tylko jeden, co mają oba ze zmianami i które pola się zmieniają.</p>
 <h2>8. Włączanie i wyłączanie modów</h2>
 <p>Klawiszami <kbd>Control M</kbd> otwiera się lista pól wyboru ze wszystkimi modami z folderu. Zaznaczone to te, które wczytuje gra. Wyłączony mod nie jest usuwany: jego plik zmienia rozszerzenie, a gra go pomija. Od wersji 1.7.3 można to zrobić także w samej grze, w Opcje, Mody: włącz albo wyłącz.</p>
 

@@ -188,6 +188,33 @@ def test_si_el_modelo_deja_de_existir_busca_otro(robot, red):
     assert "reasoning_effort" not in red.pedidos[-1][3]
 
 
+def test_si_el_servicio_esta_saturado_repite_y_prueba_otro_modelo(robot, red, monkeypatch):
+    """Foro: Gemini contestaba 503 «el modelo está saturado». Se repite una vez y luego se usa el siguiente modelo
+    barato, sin olvidar el primero; si todos están saturados, el aviso dice que no es cosa de la clave."""
+    monkeypatch.setattr(ia.time, "sleep", lambda s: None)
+    p = robot.nueva_partida()
+    q, f = _vecino(p)
+    p.cfg["ia_servicio"] = "gemini"
+    ia.guardar_clave("k", "gemini")
+    primero = ia.modelo("gemini", p.cfg)
+    original = red.__call__
+
+    def saturado(metodo, url, cabeceras, cuerpo=None, espera=0):
+        if metodo == "POST" and primero in url:
+            red.pedidos.append((metodo, url, cabeceras, cuerpo))
+            raise ia.ErrorIA(503, "The model is overloaded")
+        return original(metodo, url, cabeceras, cuerpo, espera)
+    ia._pedir = saturado
+    assert ia.responder(p, q, "hola")["respuesta"].startswith("Pues mira")
+    assert ia.ultimo_uso["modelo"] != primero
+    assert sum(1 for m, u, *_ in red.pedidos if m == "POST" and primero in u) == 2     # se repitió una vez
+    assert ia.modelo("gemini", p.cfg) == primero                                        # y no se olvida
+    ia._pedir = lambda metodo, url, cabeceras, cuerpo=None, espera=0: (_ for _ in ()).throw(ia.ErrorIA(503, "x")) if metodo == "POST" else original(metodo, url, cabeceras, cuerpo, espera)
+    ia._pausa.clear()
+    assert ia.responder(p, q, "hola") is None
+    assert "saturado" in ia.ultimo_error[0] and "clave" in ia.ultimo_error[0]
+
+
 def test_respuestas_raras_no_rompen_nada(robot, red):
     assert ia._leer('Claro: {"respuesta": "Hola *guapo*", "confianza": 99, "accion": "volar"} y ya') == {"respuesta": "Hola guapo", "confianza": 15, "accion": "nada"}
     assert ia._leer("<think>a ver</think> Buenas tardes.", con_json=False)["respuesta"] == "Buenas tardes."

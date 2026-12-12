@@ -19,6 +19,7 @@ vida social, así que tampoco esto; en una localidad de otra época, tampoco.
 """
 import random
 
+from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -64,7 +65,7 @@ def frase(k, pers, **kw):
 
 def activo(p):
     from .mudanza import en_otra_epoca
-    return p.cfg["llevar_conocidos"] != "no" and not p.en_servidor and p.vida_sentimental() and not en_otra_epoca(p)
+    return p.cfg["llevar_conocidos"] != "no" and contenido.permite(p, "llevar_conocido") and p.vida_sentimental() and not en_otra_epoca(p)
 
 
 def umbral(p):

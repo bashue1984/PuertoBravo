@@ -1,0 +1,724 @@
+{
+ "contenido_en_linea": [
+  {
+   "id": "salud_diaria",
+   "n": 1,
+   "nombre": "La salud diaria, las enfermedades y las medicinas",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "salud"
+   ]
+  },
+  {
+   "id": "movil_vivo",
+   "n": 2,
+   "nombre": "El móvil vivo: contactos y aplicaciones",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "movil_vivo"
+   ]
+  },
+  {
+   "id": "carnes",
+   "n": 3,
+   "nombre": "Los carnés y sus exámenes",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "gasto",
+   "sistemas": [
+    "carnes"
+   ]
+  },
+  {
+   "id": "oficios",
+   "n": 4,
+   "nombre": "Los trece oficios jugables",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "oficios",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "oficios_jugados",
+    "rituales",
+    "seguridad_privada"
+   ]
+  },
+  {
+   "id": "deportes",
+   "n": 5,
+   "nombre": "El deporte y las competiciones del gimnasio",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "deportes"
+   ]
+  },
+  {
+   "id": "metas",
+   "n": 6,
+   "nombre": "Las metas de vida",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "metas"
+   ]
+  },
+  {
+   "id": "alquileres",
+   "n": 7,
+   "nombre": "Los alquileres",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "gasto",
+   "sistemas": [
+    "alquileres"
+   ]
+  },
+  {
+   "id": "familia_prota",
+   "n": 8,
+   "nombre": "La familia del protagonista",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "familia_prota",
+    "familia",
+    "familia_peligro"
+   ]
+  },
+  {
+   "id": "vida_sigue",
+   "n": 9,
+   "nombre": "La vida que sigue: estrés, diario, gustos, cumpleaños y envejecer",
+   "version": "1.8.3",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "vida_mas",
+    "mundo_vida",
+    "mente"
+   ]
+  },
+  {
+   "id": "historia_relaciones",
+   "n": 10,
+   "nombre": "La historia del protagonista y sus relaciones",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "historias",
+   "contrato": "estado",
+   "sistemas": [
+    "historia_mas"
+   ]
+  },
+  {
+   "id": "adultos_ciudad",
+   "n": 11,
+   "nombre": "La noche para adultos de la ciudad",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "ciudad",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "adultos_ciudad",
+    "noches"
+   ]
+  },
+  {
+   "id": "ninera",
+   "n": 12,
+   "nombre": "La niñera y la guardería",
+   "version": "1.8.5",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "gasto",
+   "sistemas": [
+    "ninera"
+   ]
+  },
+  {
+   "id": "ropa_hijos",
+   "n": 13,
+   "nombre": "La ropa de los hijos",
+   "version": "1.8.5",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "ropa_hijos"
+   ]
+  },
+  {
+   "id": "aspecto",
+   "n": 14,
+   "nombre": "El aspecto: peluquería, tatuajes y el cuerpo",
+   "version": "1.8.2",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "gasto",
+   "sistemas": [],
+   "ya": true
+  },
+  {
+   "id": "pareja",
+   "n": 15,
+   "nombre": "Que te recoja tu pareja, el coche de tu pareja y quedar en persona",
+   "version": "1.8.1",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "coche_pareja",
+    "llevar_conocido",
+    "encuentros",
+    "convivencia",
+    "mudanza",
+    "divorcio",
+    "esquiva"
+   ]
+  },
+  {
+   "id": "animo",
+   "n": 16,
+   "nombre": "El ánimo, el estrés y la reputación",
+   "version": "1.8.3",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "mente",
+    "muelle_gente",
+    "suenos",
+    "mascotas",
+    "recados",
+    "dormir_calle"
+   ]
+  },
+  {
+   "id": "asignaturas",
+   "n": 17,
+   "nombre": "Las notas de los cursos y la universidad",
+   "version": "1.8.4",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "estado",
+   "sistemas": [
+    "asignaturas"
+   ]
+  },
+  {
+   "id": "espectaculos",
+   "n": 18,
+   "nombre": "El teatro, los conciertos y los funerales",
+   "version": "1.8.3",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "ciudad",
+   "contrato": "gasto",
+   "sistemas": [],
+   "ya": true
+  },
+  {
+   "id": "clientela",
+   "n": 19,
+   "nombre": "Los clientes de verdad y el género",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "clientela",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "clientela"
+   ]
+  },
+  {
+   "id": "negocios_nuevos",
+   "n": 20,
+   "nombre": "Los dieciséis negocios nuevos",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "negocios",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "negocios_mas",
+    "astillero",
+    "antiguo_dueno",
+    "inquilinos_trato"
+   ]
+  },
+  {
+   "id": "negocios_vivos",
+   "n": 21,
+   "nombre": "Los negocios vivos: reseñas, inspecciones y guerra de precios",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "negocios",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "negocios_vivos",
+    "negocios_vida",
+    "mercado_vivo"
+   ]
+  },
+  {
+   "id": "pesca",
+   "n": 22,
+   "nombre": "La pesca de verdad y la lonja",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "pesca",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "pesca_mas"
+   ]
+  },
+  {
+   "id": "ciudad_viva",
+   "n": 23,
+   "nombre": "La vida de la ciudad y la economía de los barrios",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "ciudad",
+   "contrato": "agregado",
+   "sistemas": [
+    "ciudad_mas",
+    "cruces",
+    "apagones",
+    "avisos_juego"
+   ]
+  },
+  {
+   "id": "trabajos_turbios",
+   "n": 24,
+   "nombre": "Los trece trabajos turbios",
+   "version": "1.8.6",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "trabajos_turbios"
+   ]
+  },
+  {
+   "id": "robo_casas",
+   "n": 25,
+   "nombre": "Robar en casas",
+   "version": "1.8.6",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "robo_casas"
+   ]
+  },
+  {
+   "id": "bajos_fondos",
+   "n": 26,
+   "nombre": "Los bajos fondos",
+   "version": "1.8.6",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "bajos_fondos",
+    "disfraces"
+   ]
+  },
+  {
+   "id": "historias_ciudad",
+   "n": 27,
+   "nombre": "Las ocho Historias de la ciudad",
+   "version": "1.8.6",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "historias",
+   "contrato": "instancia",
+   "sistemas": [
+    "historias"
+   ]
+  },
+  {
+   "id": "la_urna",
+   "n": 28,
+   "nombre": "Las siete misiones de La urna",
+   "version": "1.8.6",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "historias",
+   "contrato": "instancia",
+   "sistemas": [
+    "historias"
+   ]
+  },
+  {
+   "id": "golpes",
+   "n": 29,
+   "nombre": "Los golpes preparados, los chanchullos y los encargos",
+   "version": "1.8.3",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "reconocimiento",
+    "tactica",
+    "carreras_ilegales",
+    "duelos",
+    "sitios_abandonados"
+   ]
+  },
+  {
+   "id": "joyeria",
+   "n": 30,
+   "nombre": "La joyería y su robo",
+   "version": "1.8.4",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "joyeria"
+   ]
+  },
+  {
+   "id": "robo_vehiculos",
+   "n": 31,
+   "nombre": "El robo de vehículos y los seguros",
+   "version": "1.8.4",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "delitos",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "robo_vehiculos",
+    "fraude_seguro"
+   ]
+  },
+  {
+   "id": "fiestas",
+   "n": 32,
+   "nombre": "Las fiestas y el calendario",
+   "version": "1.8.6",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "fiestas",
+   "contrato": "anfitrion",
+   "sistemas": [
+    "fiestas",
+    "nochevieja",
+    "iglesias"
+   ]
+  },
+  {
+   "id": "reglas",
+   "n": 33,
+   "nombre": "Las reglas del mundo y sus sucesos",
+   "version": "1.8.6",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "reglas",
+   "contrato": "anfitrion",
+   "sistemas": [
+    "reglas"
+   ]
+  },
+  {
+   "id": "prensa",
+   "n": 34,
+   "nombre": "El periódico, la tertulia de la radio y la crónica",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "ciudad",
+   "contrato": "anfitrion",
+   "sistemas": [
+    "periodico",
+    "cronica"
+   ]
+  },
+  {
+   "id": "poder",
+   "n": 35,
+   "nombre": "Los grupos de la ciudad, los secretos de los poderosos y votar",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "ciudad",
+   "contrato": "estado",
+   "sistemas": [
+    "poder",
+    "votar"
+   ]
+  },
+  {
+   "id": "rumores",
+   "n": 36,
+   "nombre": "Los rumores, las conspiraciones, el perista y la vigilancia",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "delitos",
+   "contrato": "estado",
+   "sistemas": [
+    "crimen_memoria",
+    "testigos",
+    "suplantacion"
+   ]
+  },
+  {
+   "id": "escena_crimen",
+   "n": 37,
+   "nombre": "Investigar la escena de un crimen",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "oficios",
+   "contrato": "estado",
+   "sistemas": [
+    "grabaciones"
+   ]
+  },
+  {
+   "id": "torneos",
+   "n": 38,
+   "nombre": "Los torneos y la memoria de los rivales",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "delitos",
+   "contrato": "estado",
+   "sistemas": [
+    "torneos"
+   ]
+  },
+  {
+   "id": "alcaldia",
+   "n": 39,
+   "nombre": "La alcaldía y las elecciones a alcalde",
+   "version": "1.8.4",
+   "clase": "F",
+   "oleada": 0,
+   "capacidad": "ciudad",
+   "contrato": "ninguno",
+   "sistemas": [],
+   "motivo": "mandar en la ciudad de todos no es de un solo jugador: en un servidor la ciudad la lleva quien lo administra. Votar en las elecciones de tu barrio sí se juega, con la vida de la ciudad."
+  },
+  {
+   "id": "banda_viva",
+   "n": 40,
+   "nombre": "Tu banda: sedes, gente, tareas, romance y chófer",
+   "version": "1.8.6",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "banda",
+   "contrato": "estado",
+   "sistemas": [
+    "banda_propia",
+    "sedes_banda",
+    "banda_viva",
+    "banda_tareas",
+    "banda_romance",
+    "banda_chofer",
+    "detenidos",
+    "funeraria",
+    "prestamo_vehiculos",
+    "foro_banda"
+   ]
+  },
+  {
+   "id": "banda_negocios",
+   "n": 41,
+   "nombre": "Los negocios que lleva tu banda",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 3,
+   "capacidad": "banda",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "banda_negocios"
+   ]
+  },
+  {
+   "id": "antibandas",
+   "n": 42,
+   "nombre": "La unidad de la policía contra las bandas",
+   "version": "1.8.4",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "banda",
+   "contrato": "estado",
+   "sistemas": [
+    "banda_propia"
+   ]
+  },
+  {
+   "id": "heridas",
+   "n": 43,
+   "nombre": "Las heridas, la munición, la supresión, los rebotes y el viento",
+   "version": "1.8.6",
+   "clase": "E",
+   "oleada": 5,
+   "capacidad": "heridas",
+   "contrato": "golpe",
+   "sistemas": [
+    "heridas",
+    "combate_mas"
+   ]
+  },
+  {
+   "id": "vehiculos",
+   "n": 44,
+   "nombre": "Los vehículos a fondo: marchas, carga, firme, averías y combustible",
+   "version": "1.8.6",
+   "clase": "E",
+   "oleada": 5,
+   "capacidad": "vehiculos",
+   "contrato": "estado",
+   "sistemas": [
+    "vehiculos_mas",
+    "realismo",
+    "combustible",
+    "desgaste",
+    "destinos"
+   ]
+  },
+  {
+   "id": "destrozos",
+   "n": 45,
+   "nombre": "Destrozar vehículos y la reacción de la gente",
+   "version": "1.8.4",
+   "clase": "E",
+   "oleada": 5,
+   "capacidad": "heridas",
+   "contrato": "golpe",
+   "sistemas": []
+  },
+  {
+   "id": "guerra_calle",
+   "n": 46,
+   "nombre": "Las guerras de bandas en la calle, las ambulancias, las patrullas y rendirse",
+   "version": "1.7.1",
+   "clase": "E",
+   "oleada": 5,
+   "capacidad": "heridas",
+   "contrato": "golpe",
+   "sistemas": []
+  },
+  {
+   "id": "epocas",
+   "n": 47,
+   "nombre": "Los viajes a otras épocas y New Calder, 1929",
+   "version": "1.8.3",
+   "clase": "D",
+   "oleada": 4,
+   "capacidad": "epocas",
+   "contrato": "instancia",
+   "sistemas": [
+    "epocas"
+   ]
+  },
+  {
+   "id": "partidas_extremas",
+   "n": 48,
+   "nombre": "Las partidas extremas, la muerte definitiva y la duración del día",
+   "version": "1.8.3",
+   "clase": "F",
+   "oleada": 0,
+   "capacidad": "vida",
+   "contrato": "ninguno",
+   "sistemas": [],
+   "motivo": "en un servidor el personaje lo guarda el servidor y el reloj es el mismo para todos."
+  }
+ ],
+ "nunca_en_linea": [
+  {
+   "id": "constructor",
+   "nombre": "El modo constructor",
+   "motivo": "construir cambia el mapa de todos; en un servidor no se puede."
+  },
+  {
+   "id": "alcaldia",
+   "nombre": "La alcaldía y la política",
+   "motivo": "la ciudad de todos la lleva quien administra el servidor."
+  },
+  {
+   "id": "clima",
+   "nombre": "El clima y la duración del día",
+   "motivo": "el tiempo y la hora los manda el reloj común del servidor."
+  },
+  {
+   "id": "partidas_extremas",
+   "nombre": "Las partidas extremas y la muerte definitiva",
+   "motivo": "el personaje lo guarda el servidor."
+  },
+  {
+   "id": "mundo_abierto",
+   "nombre": "El mundo que se abre poco a poco",
+   "motivo": "en un servidor el mundo está entero para todos."
+  },
+  {
+   "id": "carcel",
+   "nombre": "La cárcel y el oficio de policía",
+   "motivo": "chocan con la policía común que lleva el servidor."
+  },
+  {
+   "id": "barrios",
+   "nombre": "Los barrios de tu banda de personajes",
+   "motivo": "los barrios son de las bandas de los jugadores, y los lleva el servidor."
+  },
+  {
+   "id": "ambulancias",
+   "nombre": "Las ambulancias",
+   "motivo": "quien cae en un servidor lo resuelve el servidor."
+  },
+  {
+   "id": "prestamos",
+   "nombre": "Los préstamos, los impuestos y las hipotecas",
+   "motivo": "el dinero del banco lo lleva el servidor, y no presta."
+  },
+  {
+   "id": "presente_pausa",
+   "nombre": "Parar el presente mientras viajas a otra época",
+   "motivo": "el reloj del servidor no se para por nadie."
+  }
+ ]
+}

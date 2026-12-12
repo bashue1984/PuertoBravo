@@ -3,7 +3,9 @@
   "nombre": "Marisma Negra",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Un pueblo de marisma en la costa, al sureste de Puerto Bravo: arrozales, una laguna con aves, anguileros y unas salinas cerradas que alguien usa de noche. Cuatro misiones contra unos contrabandistas de los caños, con una decisión al final, un encargo honrado, una escopeta de puesto, una fisga de anguilero, una barca de caños, la ranchera de la cooperativa, una carrera por los arrozales, pesca en la laguna, búsqueda de tesoros y un personaje."
+  "sin_conexion": true,
+  "descripcion": "Un pueblo de marisma en la costa, al sureste de Puerto Bravo: arrozales, una laguna con aves, anguileros y unas salinas cerradas que alguien usa de noche. Cuatro misiones contra unos contrabandistas de los caños, con una decisión al final, un encargo honrado, una escopeta de puesto, una fisga de anguilero, una barca de caños, la ranchera de la cooperativa, una carrera por los arrozales, pesca en la laguna, búsqueda de tesoros y un personaje. Solo se juega sin conexión.",
+  "formato": 2
  },
  "lugares": [
   {
@@ -553,6 +555,7 @@
    "precio": 880,
    "balas": 12,
    "precio_balas": 70,
+   "epoca": "siempre",
    "desc": "La escopeta de los cazadores de patos de la marisma: larga, pesada y con un tiro que se oye en toda la laguna."
   },
   {

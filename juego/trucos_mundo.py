@@ -14,6 +14,7 @@ import random
 
 from . import mundo as M
 from .trucos import AJ, ARMAS, _num
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
 from . import air_services
 from . import world_news
 from . import trucos_obstaculos
@@ -24,6 +25,9 @@ from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
 from . import epocas, recogida_automatica
+=======
+from . import piloto_vehiculos
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 # ====================================================================== noticias
@@ -282,13 +286,20 @@ def piloto_tipo(p, v):
 
 
 def pilotar(p, v, dt, teclas):
-    """El piloto del GPS para barcos y aviones (truco). True si este fotograma conduce él."""
+    """El piloto del GPS para barcos y aviones (con su truco, o con la opción piloto_todos). True si este fotograma conduce él."""
     import pygame
+<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
     tipo = piloto_tipo(p, v)
     aire = tipo == "aire"
     if (tipo is None or not p.piloto_puesto() or not p.gps
             or p.gps.get("mapa", p.mundo.id) != p.mundo.id
             or v.muerto or v.ardiendo >= 0 or getattr(v, "motor_apagado", False)):
+=======
+    aire = bool(v.modelo.get("vuela"))
+    agua = not aire and (v.modelo.get("barco") or p.mundo.tipo == "mar")
+    truco = "piloto_aviones" if aire else "piloto_barcos" if agua else None
+    if truco is None or not (p.truco(truco) or piloto_vehiculos.activo(p)) or not p.piloto_puesto() or not p.gps:
+>>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
         if getattr(v, "_truco_pilota", False):
             v._truco_pilota = False
             v.vel = 0.0

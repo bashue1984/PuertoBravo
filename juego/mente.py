@@ -19,6 +19,7 @@
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay voces, estrés ni diario. Todo el contenido
 está en data/datos/mente_vida.json (secciones mente, voces_interiores, pensamientos, estres, afrontar_estres y diario).
 """
+from . import contenido
 from .i18n import tr
 import random
 import time
@@ -148,15 +149,15 @@ def afrontar(ident):
 
 
 def voces_activas(p):
-    return p.cfg["voces_interiores"] != "no" and not p.en_servidor
+    return p.cfg["voces_interiores"] != "no" and contenido.permite(p, "mente")
 
 
 def estres_activo(p):
-    return p.cfg["estres"] != "no" and not p.en_servidor
+    return p.cfg["estres"] != "no" and contenido.permite(p, "mente")
 
 
 def diario_activo(p):
-    return bool(p.cfg["diario_personal"]) and not p.en_servidor
+    return bool(p.cfg["diario_personal"]) and contenido.permite(p, "mente")
 
 
 def _persona(f):
@@ -453,11 +454,14 @@ class Mente:
             self.son("estres_alivio", cat="interfaz", vol=0.4)
             self.decir(quien_es(AJE.frase("frases_calma")))
 
-    def mv_al_sonar(self, nombre, xy=None):
+    def mv_al_sonar(self, nombre, xy=None, kw=None):
         """Lo que pasa se oye: los sonidos del juego dicen qué te estresa y qué te calma, qué te mancha la ropa, y cuándo
         habla una voz en un momento clave. Lo llama Partida.son."""
+        if nombre == "movil" and getattr(self, "sis", None) is not None and getattr(self, "j", None) is not None:
+            return self.sis.movil.al_sonar(kw if kw is not None else {})      # tu tono y tu modo, y lo que llega queda apuntado (movil_vivo.py)
         if not nombre or getattr(self, "j", None) is None or self.en_servidor:
             return
+        self.sis.sonido_mas.al_sonar(nombre, xy, kw)             # la enciclopedia, los subtítulos y el oído (sonido_mas.py, 1.8.6)
         if estres_activo(self):
             suc = getattr(self, "_mv_sucesos", None)
             if suc is None or getattr(self, "_mv_sucesos_de", None) is not AJE.l.get("sucesos"):

@@ -572,7 +572,8 @@ def test_el_tablon_ofrece_contratos_distintos(robot, datos_de_serie):
     p.abandonar_mision()
     # cada situación se monta con sus pasos
     pasos = {"eliminar": ["eliminar", "ir"], "escolta_vehiculo": ["eliminar", "ir"], "huye": ["perseguir", "ir"], "local": ["ir", "eliminar", "ir"],
-             "seguir": ["seguir", "eliminar", "ir"], "intimidar": ["eliminar", "ir"], "recuperar": ["eliminar", "recoger", "ir"], "proteger": ["ir", "eliminar", "escoltar", "ir"]}
+             "seguir": ["seguir", "eliminar", "ir"], "intimidar": ["eliminar", "ir"], "recuperar": ["eliminar", "recoger", "ir"], "proteger": ["ir", "eliminar", "escoltar", "ir"],
+             "distraer": ["distraer", "ir"]}
     for c in CO.tipos(p):
         o = p._oferta(c, taberna, random.Random(7))
         assert o and "{" not in o["resumen"] and o["paga"] == c["paga"] + c["paga_escolta"] * 4, c["id"]

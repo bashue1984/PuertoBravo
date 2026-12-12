@@ -14,6 +14,7 @@ import os
 import textwrap
 
 from . import idioma
+from .contenido import ALIAS_MODO, ALIAS_PERFIL, CAPACIDADES, CON_COMUN, matriz_de
 from .idioma import es, tr
 
 TEXTO, SECRETO, ENTERO, ELECCION, SINO = "texto", "secreto", "entero", "eleccion", "sino"
@@ -33,6 +34,11 @@ SECCIONES = (
     ("vida", tr("Vida honrada"), tr("Los contratos fijos con su nómina, el trato de las tiendas según el prestigio de cada jugador y los mecánicos entre jugadores.")),
     ("ciudad", tr("La ciudad"), tr("La liga del Atlético Bravo con sus apuestas, y quedar a salvo en las escenas por partes.")),
     ("social", tr("Calle, mercado y temporada"), tr("Las notas y los ecos que dejan los jugadores, la lonja de encargos, el boletín económico y los sucesos de temporada.")),
+    ("contenido", tr("Contenido en línea"), tr("Qué se juega en línea de lo que hay sin conexión: un perfil entero o, a medida, la vida, los oficios, "
+                                               "los negocios, la clientela, la pesca, los delitos y las historias.")),
+    ("contenido_mas", tr("Contenido en línea: más"), tr("Con el perfil a medida, el azar, la ciudad, las fiestas, las reglas del mundo, la banda, las épocas, "
+                                                       "los vehículos a fondo y las heridas.")),
+    ("liquidacion", tr("Liquidación y escenas privadas"), tr("Los topes del dinero de lo privado, la auditoría, las anomalías y las escenas privadas.")),
 )
 
 SI_NO = (("si", "sí"), ("no", "no"))
@@ -381,6 +387,12 @@ OPCIONES = (
        "momento y lo guarda en depósito; otro jugador lo cumple aunque no estén a la vez, y el servidor hace el cambio de una "
        "vez. Lo que no se cumple a tiempo, o se anula, vuelve a quien lo pidió. Con no, no hay lonja; los encargos que ya hay "
        "siguen guardados y vuelven cuando caducan."), SINO, "si"),
+    _o("comunidad_jugadores", "social", tr("Comunidad de jugadores"),
+       tr("Con si, desde el menú En línea los jugadores pueden fundar alianzas, publicar titulares en la prensa de los jugadores, aportar "
+       "a un fondo mutuo que ayuda a quien cae, pedir u ofrecerse de padrino, hacer contratos con depósito y subastar artículos de la "
+       "lonja. Hace falta la versión 1.8.6 del juego o una posterior. Con no, nada de esto."), SINO, "si"),
+    _o("normas_servidor", "social", tr("Normas del servidor"),
+       tr("Las normas de tu servidor, que cada jugador puede leer desde la comunidad. Vacío: no hay."), TEXTO, "", largo=600),
     _o("lonja_tope_hora", "social", tr("Tope de cobro de la lonja por hora"),
        tr("Lo más que puede cobrar un jugador por hora en la lonja, en euros. Lo que pase de ahí no se pierde: lo cobra en la "
        "hora siguiente. Los depósitos que vuelven no cuentan. Con 0, sin tope."), ENTERO, 20000, 0, 100000000),
@@ -389,10 +401,118 @@ OPCIONES = (
        "dependen de lo que venden todos los jugadores, entre los límites de los datos del juego, y cada lunes del juego la radio "
        "lee un boletín con cómo han cambiado. Se ajustan y se lee con la orden mercado. Con no, los precios son los de siempre."), SINO, "si"),
     _o("sucesos_temporada", "social", tr("Sucesos de temporada"),
-       tr("Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Civil, un "
+       tr("Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Portuaria, un "
        "cargamento que interceptar, una fiesta con prima en los repartos), ya o a una hora, desde el panel o con la orden "
        "temporada. Lo anuncia una radio pirata, tiene efecto de verdad y se anuncia cómo acaba. Con no, no se lanza ninguno y se "
        "acaba el que esté en marcha."), SINO, "si"),
+    # ---------------------------------------------------------------- contenido
+    _o("perfil_contenido", "contenido", tr("Perfil de contenido"),
+       tr("Qué se juega en línea de lo que el juego tiene sin conexión. Con básico, lo de siempre: todo lo que antes se apagaba en un servidor sigue "
+       "apagado. Con rol completo, casi todo se juega: los negocios propios, la clientela, la vida diaria, los oficios, la banda de personajes, los "
+       "delitos por tu cuenta, las historias, las épocas y el azar, en privado (lo simula el juego de cada uno y el servidor justifica el dinero al "
+       "momento, lo audita cada hora y lo recorta con sus techos), y las fiestas, las reglas del mundo y la pesca en común; las heridas, apagadas. "
+       "Con realismo sin combate entre jugadores, como rol completo y además las heridas contra la gente del juego. Con amigos, todo en privado y "
+       "las heridas también en los golpes entre jugadores. Con a medida, manda cada una de las opciones de esta pestaña. Un juego anterior a la "
+       "1.8.6 juega siempre en básico. Volver a básico lo apaga todo sin borrar nada."), ELECCION, "basico",
+       valores=(("basico", tr("básico, lo de siempre (Core compatible)")), ("rol_completo", tr("rol completo (Full 1.8.6 role-play)")),
+                ("pve_realista", tr("realismo sin combate entre jugadores (PvE realism)")), ("amigos", tr("entre amigos (Friends only)")),
+                ("a_medida", tr("a medida, cada capacidad con su opción")))),
+    _o("cn_vida", "contenido", tr("Vida diaria"),
+       tr("La salud, el móvil, la familia, las metas, los alquileres, el deporte, la mente y la vida en pareja. Solo cuenta con el perfil a "
+       "medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común "
+       "vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_oficios", "contenido", tr("Oficios jugables"),
+       tr("Los trece oficios, los rituales, el detective y la seguridad privada, con sus pagas. Solo cuenta con el perfil a medida. Con no, "
+       "como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_negocios", "contenido", tr("Negocios propios"),
+       tr("Los negocios nuevos que solo existen en el juego de cada uno, el astillero, el antiguo dueño y los inquilinos. Solo cuenta con el "
+       "perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero;"
+       " con común, además la demanda de los negocios sale de lo que venden todos y se dice en el boletín de la ciudad."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_clientela", "contenido", tr("Clientela de los negocios"),
+       tr("Los clientes que entran, el género, el personal, las inspecciones y las reseñas de tus negocios. Solo cuenta con el perfil a "
+       "medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común "
+       "vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_pesca", "contenido", tr("Pesca de verdad"),
+       tr("La pesca con su subasta en la lonja. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de "
+       "cada jugador y el servidor justifica y audita su dinero; con común, además el precio del pescado sale de lo que venden todos."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_delitos", "contenido", tr("Delitos por tu cuenta"),
+       tr("Los robos en casas, los trabajos turbios, los bajos fondos, la joyería, los disfraces y la memoria del crimen, con su búsqueda "
+       "limitada por hora. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el "
+       "servidor justifica y audita su dinero; con común, además los robos en grupo se hacen en una escena privada que lleva el servidor."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_historias", "contenido", tr("Historias de la ciudad y La urna"),
+       tr("Las ocho Historias de la ciudad y las siete misiones de La urna, con su recompensa una vez por cuenta. Solo cuenta con el perfil a"
+       " medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común "
+       "vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_azar", "contenido_mas", tr("Juegos de azar"),
+       tr("Las tragaperras con semilla del servidor, que comprueba cada premio, y las carreras de caballos. Solo cuenta con el perfil a "
+       "medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con "
+       "común, además el bote de las máquinas de bote es uno para todos."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_ciudad", "contenido_mas", tr("Vida de la ciudad"),
+       tr("Las noches, los apagones, la crónica, el periódico, la tertulia, la noche para adultos y los cruces entre sistemas. Solo cuenta "
+       "con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su "
+       "dinero. Común vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_fiestas", "contenido_mas", tr("Fiestas del calendario"),
+       tr("Las fiestas, la Nochevieja y las procesiones, por el día del servidor, que es el de todos. Solo cuenta con el perfil a medida. Con"
+       " no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además "
+       "el servidor dice a todos qué se celebra hoy."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_reglas", "contenido_mas", tr("Reglas del mundo"),
+       tr("Las reglas del mundo de los datos y los mods, con sus sucesos. Solo cuenta con el perfil a medida. Con no, como siempre; con "
+       "privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además el servidor anuncia a "
+       "todos a la vez los sucesos que solo dependen de la hora, la lluvia o el día."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_banda", "contenido_mas", tr("Banda de personajes"),
+       tr("Tu banda de personajes con sus sedes, sus tareas, su chófer, sus negocios, los detenidos y los funerales. Solo cuenta con el "
+       "perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero."
+       " Común vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_epocas", "contenido_mas", tr("Épocas: viajes en el tiempo"),
+       tr("Las armas, los vehículos y la gente de otra época, el baúl y los coleccionistas. El presente no se para: el reloj es de todos. "
+       "Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica "
+       "y audita su dinero. Común vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_vehiculos", "contenido_mas", tr("Vehículos a fondo"),
+       tr("Las marchas, la carga, el firme, las averías, el combustible y el desgaste. Solo cuenta con el perfil a medida. Con no, como "
+       "siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    _o("cn_heridas", "contenido_mas", tr("Heridas y combate realista"),
+       tr("Las heridas por zonas, la hemorragia, la munición, la supresión y los rebotes, contra la gente del juego. Solo cuenta con el "
+       "perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero;"
+       " con común, además la víctima de un golpe entre jugadores, que ya ha arbitrado el servidor, nota sus heridas. Con combate entre "
+       "jugadores y policía común, es lo más arriesgado: piénsatelo."), ELECCION, "no",
+       valores=(("no", tr("no")), ("privado", tr("privado")), ("comun", tr("común")))),
+    # ---------------------------------------------------------------- liquidacion
+    _o("techo_pct", "liquidacion", tr("Techo de lo privado, por ciento"),
+       tr("Lo más que el servidor reconoce de cada fuente de dinero de lo privado sale de los datos del juego: lo que da como mucho en una hora del juego. "
+       "Con 100 se reconoce eso; con 50, la mitad; con 200, el doble."), ENTERO, 100, 10, 1000),
+    _o("privado_euros_hora", "liquidacion", tr("Euros de lo privado por hora"),
+       tr("Lo más que reconoce el servidor en una hora de reloj de todo lo privado junto, sumando todas las fuentes, en euros. Con 0, nada: lo privado "
+       "se juega pero su dinero cuenta contra la ganancia por hora."), ENTERO, 60000, 0, 1000000000),
+    _o("auditoria_dias", "liquidacion", tr("Días que se guarda la auditoría"),
+       tr("Cuántos días de reloj se guardan las liquidaciones de cada jugador, para revisarlas con la orden liquidaciones."), ENTERO, 30, 1, 3650),
+    _o("anomalias_marca", "liquidacion", tr("Anomalías para marcar una cuenta"),
+       tr("Cada liquidación que declara más de lo que se ha justificado, o más de lo que pueden dar los datos, suma; lo que suma se va olvidando poco a "
+       "poco. Al llegar a esta cifra, la cuenta queda marcada y se apunta en el registro."), ENTERO, 3, 1, 100),
+    _o("anomalias_retener", "liquidacion", tr("Anomalías para retener ganancias"),
+       tr("Al llegar a esta cifra, lo que gane después por su cuenta se queda retenido, sin perderse, hasta que lo liberes con la orden liberar."),
+       ENTERO, 6, 1, 100),
+    _o("instancias_max", "liquidacion", tr("Escenas privadas a la vez"),
+       tr("Cuántas escenas privadas (un robo en grupo, un trabajo turbio, una de las Historias) puede haber a la vez en todo el servidor. Con 0, ninguna: "
+       "se juegan igual, pero sin escena que las proteja."), ENTERO, 64, 0, 10000),
+    _o("instancia_minutos", "liquidacion", tr("Minutos que dura una escena privada"),
+       tr("Pasado este tiempo, o si quien la empezó se va y no vuelve en este tiempo, la escena caduca: se reconoce su último punto de control, sin "
+       "búsqueda, y queda en la auditoría."), ENTERO, 30, 1, 1440),
+    _o("instancia_grupo_max", "liquidacion", tr("Gente en una escena privada"),
+       tr("Cuántos jugadores caben como mucho en una escena privada."), ENTERO, 4, 1, 16),
 )
 
 POR_CLAVE = {o.clave: o for o in OPCIONES}
@@ -437,6 +557,10 @@ def validar_valor(clave, valor):
         return None, tr("tiene que ser si o no")
     if o.tipo == ELECCION:
         bajo = texto.lower().replace("ó", "o").replace("í", "i")
+        if clave.startswith("cn_"):                              # también en inglés: off, private, shared
+            bajo = ALIAS_MODO.get(bajo, bajo)
+        elif clave == "perfil_contenido":                        # y los nombres de los preajustes en inglés
+            bajo = ALIAS_PERFIL.get(bajo, bajo)
         if "si" in o.permitidos() and bajo in _VERDADERO:        # una opción que antes era si o no (permitir_trucos, 1.8.3)
             bajo = "si"
         elif "no" in o.permitidos() and bajo in _FALSO:
@@ -479,6 +603,13 @@ def validar(cfg, completar=True):
         problemas.append(tr("La entrada es con clave pero la contraseña de entrada está vacía: no podrá crear personaje nadie nuevo."))
     if final.get("cifrado") == "si" and bool(final.get("llave")) and not final.get("certificado"):
         problemas.append(tr("Has puesto la llave de un certificado pero no el certificado."))
+    for c in CAPACIDADES:                                        # común solo vale donde el servidor tiene algo que alojar
+        if final.get("cn_" + c) == "comun" and c not in CON_COMUN:
+            limpio["cn_" + c] = "privado"
+            problemas.append(tr("%s: en común no hay nada que aloje el servidor; se queda en privado.") % POR_CLAVE["cn_" + c].etiqueta)
+    if matriz_de(dict(final, **limpio)).get("heridas") == "comun" and final.get("pvp") == "si" and final.get("policia") == "si":
+        problemas.append(tr("Las heridas en común con combate entre jugadores y policía común son lo más arriesgado: cada golpe entre jugadores deja "
+                            "sus heridas en la víctima. Piénsatelo."))
     return limpio, problemas
 
 

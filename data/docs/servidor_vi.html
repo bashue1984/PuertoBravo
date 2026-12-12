@@ -42,6 +42,7 @@ a { color: #9fd0ff; }
 <li><a href="#grandes">Các máy chủ có lượng người tham gia lớn</a></li>
 <li><a href="#problemas">Xử lý sự cố</a></li>
 <li><a href="#privacidad">Những gì máy chủ lưu giữ</a></li>
+<li><a href="#contenido">Những gì ngoại tuyến mà chơi được trực tuyến: hồ sơ nội dung</a></li>
 <li><a href="#opciones">Tất cả các tùy chọn cấu hình</a></li>
 </ol>
 
@@ -401,6 +402,11 @@ a { color: #9fd0ff; }
 <li><code>notes (notas)</code>: các ghi chú người chơi đã để lại; notas borrar và số, tất cả hoặc tên người chơi, sẽ xóa chúng.</li>
 <li><code>market (mercado)</code>: giá chợ đen; mercado boletin đọc bản tin ngay; mercado, mặt hàng và một phần trăm đặt giá.</li>
 <li><code>season (temporada)</code>: sự kiện theo mùa đang diễn ra và danh sách; temporada lanzar và sự kiện, temporada programar, sự kiện và giờ, temporada parar và temporada quitar, hủy các sự kiện đã lên lịch.</li>
+<li><code>content (contenido)</code>: những gì chơi được trực tuyến: hồ sơ, từng khả năng và các con số của tất toán; contenido preajuste cùng tên sẽ thay đổi nó (basico, rol_completo, pve_realista, amigos); contenido oleada cùng một con số sẽ bật riêng tư các khả năng đến đợt đó.</li>
+<li><code>settlements (liquidaciones)</code>: các lần tất toán tiền gần nhất, và các tài khoản bị đánh dấu; thêm một tên phía sau thì xem của người đó.</li>
+<li><code>release (liberar) tên</code>: trả lại cho người đó số tiền máy chủ đã giữ vì khoản thu bất thường và gỡ dấu.</li>
+<li><code>revert (revertir) tên euro</code>: trừ số euro đó khỏi số người đó đang mang, tối đa bằng số có; không bao giờ đụng đến nhà, cơ sở kinh doanh hay phương tiện.</li>
+<li><code>instances (instancias)</code>: các cảnh riêng tư đang diễn ra và những cảnh có thể khôi phục.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Tên người chơi được gõ nguyên văn như vốn có, bao gồm cả khoảng trắng. Ví dụ: <code>expulsar Ana la Rápida</code> hoặc <code>decir Ana la Rápida: vặn nhỏ nhạc xuống</code>.</p>
@@ -698,11 +704,74 @@ a { color: #9fd0ff; }
 <li>Tin nhắn trò chuyện không bao giờ được lưu lại, kể cả tin nhắn trên các kênh nhập vai. Dòng giới thiệu hồ sơ cá nhân của mỗi người chơi được lưu cùng tài khoản của họ và sẽ bị xóa khi tài khoản bị xóa.</li>
 <li>Từ radio trên phương tiện chỉ có tên viết tắt của kênh phát thanh trò chơi truyền qua máy chủ và không được lưu lại.</li>
 <li>Từ bản 1.8.3, đường phố chung giữa người chơi: các ghi chú, các đơn ở chợ cá cùng tiền đặt cọc và hàng chờ giao, giá ở chợ đen và các sự kiện theo mùa được lưu trong dữ liệu của máy chủ, và vẫn còn sau khi khởi động lại hay mất điện. Mỗi ghi chú mang tên người để lại nó, và tự xóa khi hết hạn. Tiếng vọng của những người gục ngã chỉ tồn tại trong bộ nhớ và không được lưu lại.</li>
+<li>Từ bản 1.8.6, khi nội dung trực tuyến được bật: bản kiểm toán các lần tất toán của từng người chơi (nguồn, số đã khai, số được chấp nhận, số bị cắt và các bất thường), tự xóa sau số ngày của <code>auditoria_dias</code>; và, trong tài khoản của họ, sổ cái của phần riêng tư: các cơ sở kinh doanh riêng họ đã mua, các nhiệm vụ của Chuyện của thành phố đã nhận thưởng, các bất thường của họ và số tiền bị giữ lại. Các cảnh riêng tư đang diễn ra được lưu để có thể khôi phục sau khi mất kết nối.</li>
 <li>Mật khẩu tham gia nếu bạn sử dụng được ghi trong <code>servidor.conf</code>: đừng chia sẻ tệp đó cho người khác.</li>
 <li>Nếu bạn vận hành máy chủ mở cho người lạ, bạn chịu trách nhiệm về dữ liệu của họ: hãy thông báo cho bạn bè và xóa tài khoản của bất kỳ ai yêu cầu. Thao tác thực hiện bằng nút Xóa tài khoản trên thẻ Tài khoản trong bảng điều khiển hoặc bằng lệnh <code>borrarcuenta</code> kèm tên người chơi.</li>
 </ul>
 
-<h2 id="opciones">24. Tất cả các tùy chọn cấu hình</h2>
+<h2 id="contenido">24. Những gì ngoại tuyến mà chơi được trực tuyến: hồ sơ nội dung</h2>
+<p>Từ bản 1.8.6, máy chủ của bạn có thể cho chơi trực tuyến nhiều thứ mà trò chơi có khi ngoại tuyến và từ trước đến nay bị tắt trên máy chủ: các cơ sở kinh doanh riêng và khách hàng của chúng, đời sống hằng ngày, các nghề có thể chơi, câu cá thật, các tội ác do bạn tự làm, các Chuyện của thành phố và Thùng phiếu, các trò may rủi, đời sống thành phố, các lễ hội, luật lệ của thế giới, băng nhân vật, các chuyến du hành đến thời đại khác (cả New Calder, 1929), phương tiện chuyên sâu và vết thương. Nó được thiết kế để không phá vỡ gì cả: với hồ sơ mặc định, cơ bản, mọi thứ vẫn như trước.</p>
+<h3>Mười lăm khối và ba chế độ của chúng</h3>
+<p>Nội dung được chia thành mười lăm khối, mà chúng tôi gọi là khả năng. Mỗi khả năng ở một trong ba chế độ:</p>
+<ul>
+<li><code>no</code>: như mọi khi; không chơi được trên máy chủ của bạn.</li>
+<li><code>privado</code>: trò chơi của từng người chơi mô phỏng nó, như khi ngoại tuyến, và máy chủ xác minh tiền của họ ngay lập tức, kiểm lại mỗi giờ trong game và cắt bằng các mức trần của nó.</li>
+<li><code>comun</code>: ngoài ra, máy chủ lưu trữ hoặc phân xử nó cho tất cả mọi người. Chỉ có nghĩa ở bảy khả năng: ở các cơ sở kinh doanh, nhu cầu lấy từ những gì mọi người bán; ở câu cá, giá cá; ở các lễ hội, máy chủ nói cho mọi người hôm nay có lễ hội nào; ở luật lệ của thế giới, nó thông báo cùng lúc các sự kiện chỉ phụ thuộc vào giờ, mưa hoặc ngày; ở trò may rủi, hũ thưởng của các máy có hũ chỉ có một cho tất cả; ở các tội ác, các vụ trộm theo nhóm được làm trong cảnh riêng tư của chúng; và ở vết thương, nạn nhân của một cú đánh giữa người chơi, vốn đã được máy chủ phân xử, cảm nhận các vết thương của mình. Ở các khả năng còn lại, <code>comun</code> có giá trị như <code>privado</code>, và máy chủ báo điều đó khi đọc cấu hình.</li>
+</ul>
+<p>Nhu cầu của các cơ sở kinh doanh và giá cá nằm trong khoảng từ 80 đến 120 phần trăm, và mỗi thứ Hai trong game bản tin thành phố nói điều đó với tất cả mọi người, cùng với những thay đổi hồ sơ của tuần đó.</p>
+<p>Tùy theo những gì bạn bật, máy chủ của bạn tự công bố một cấp: cơ bản, nếu mọi thứ ở <code>no</code>; hỗn hợp, nếu chỉ có <code>privado</code>; mở rộng, nếu có thứ gì ở <code>comun</code>.</p>
+<h3>Các hồ sơ</h3>
+<p>Chọn bằng tùy chọn <code>perfil_contenido</code>, ở thẻ Nội dung trực tuyến của bảng điều khiển hoặc trong <code>servidor.conf</code>. Mỗi hồ sơ cũng có giá trị theo tên tiếng Anh của nó:</p>
+<ul>
+<li><code>basico</code> (<code>core</code>): cơ bản, như mọi khi. Là mặc định.</li>
+<li><code>rol_completo</code> (<code>full</code>): mọi thứ ở chế độ riêng tư, trừ các lễ hội, luật lệ của thế giới và câu cá, ở chế độ chung, và vết thương, tắt.</li>
+<li><code>pve_realista</code> (<code>pve</code>): như nhập vai đầy đủ, và thêm vết thương ở chế độ riêng tư, chống lại người trong trò chơi.</li>
+<li><code>amigos</code> (<code>friends</code>): mọi thứ ở chế độ riêng tư, và vết thương ở chế độ chung, cả trong các cú đánh giữa người chơi. Chỉ dành cho những người đáng tin cậy.</li>
+<li><code>a_medida</code> (<code>custom</code>): từng tùy chọn trong mười lăm tùy chọn <code>cn_vida</code>, <code>cn_oficios</code>, <code>cn_negocios</code>, <code>cn_clientela</code>, <code>cn_pesca</code>, <code>cn_delitos</code>, <code>cn_historias</code>, <code>cn_azar</code>, <code>cn_ciudad</code>, <code>cn_fiestas</code>, <code>cn_reglas</code>, <code>cn_banda</code>, <code>cn_epocas</code>, <code>cn_vehiculos</code> và <code>cn_heridas</code> quyết định, mỗi tùy chọn với <code>no</code>, <code>privado</code> hoặc <code>comun</code>, cũng có thể viết là <code>off</code>, <code>private</code> và <code>shared</code>. Bảy tùy chọn đầu nằm ở thẻ Nội dung trực tuyến và các tùy chọn còn lại ở Nội dung trực tuyến: thêm. Ngoài <code>a_medida</code> thì chúng không có tác dụng.</li>
+</ul>
+<p>Vết thương ở chế độ chung cùng với chiến đấu giữa người chơi (<code>pvp</code>) và cảnh sát chung (<code>policia</code>) là điều rủi ro nhất: mỗi cú đánh giữa người chơi để lại vết thương trên nạn nhân. Máy chủ cảnh báo điều đó khi đọc cấu hình.</p>
+<h3>Mỗi hồ sơ chơi được bao nhiêu</h3>
+<p>Toàn bộ danh sách những gì có khi ngoại tuyến, 48 hệ thống, đi kèm trò chơi, trong <code>contenido_en_linea.json</code>, mỗi hệ thống với loại, đợt và khả năng của nó. Hai thứ không bao giờ chơi trực tuyến: tòa thị chính và các cuộc bầu cử, vì thành phố của mọi người do người quản trị điều hành; và chế độ chơi khắc nghiệt, cái chết vĩnh viễn và độ dài của ngày, vì nhân vật do máy chủ lưu giữ và đồng hồ là chung cho tất cả. Trong 46 thứ còn lại, với <code>rol_completo</code> có 43 thứ chơi được trực tuyến, 93,5 phần trăm. Ba thứ còn thiếu là những thứ của đợt 5 đi cùng vết thương, vốn bị tắt ở hồ sơ đó: vết thương, đạn dược, sự áp chế, đạn nảy và gió; phá hỏng phương tiện và phản ứng của mọi người; và các cuộc chiến băng đảng ngoài phố, xe cứu thương, các đội tuần tra và đầu hàng. Chúng được bật bằng khả năng vết thương, ở <code>pve_realista</code>, ở <code>amigos</code> hoặc theo tùy chỉnh.</p>
+<p>Ngoài ra, những thứ sau không bao giờ chơi trực tuyến, và điện thoại của mỗi người chơi cho biết vì sao: chế độ xây dựng, tòa thị chính và chính trị, thời tiết và độ dài của ngày, chế độ chơi khắc nghiệt, thế giới dần dần mở ra, nhà tù và nghề cảnh sát, các khu phố của băng nhân vật, xe cứu thương, các khoản vay, thuế và thế chấp, và dừng hiện tại trong khi du hành đến thời đại khác. Giấc mơ khi ngủ, các chất làm mất ý chí và thời gian thực của bản 1.8.6 chỉ để chơi một mình.</p>
+<h3>Bật theo từng đợt</h3>
+<p>Mỗi khả năng đứng riêng, và chúng được sắp xếp thành năm đợt, từ đơn giản nhất đến tinh vi nhất: đợt 1, đời sống hằng ngày và các nghề; đợt 2, các cơ sở kinh doanh, khách hàng, câu cá, các tội ác, các Chuyện của thành phố và may rủi; đợt 3, thành phố, các lễ hội, luật lệ của thế giới và băng nhân vật; đợt 4, các thời đại; và đợt 5, phương tiện chuyên sâu và vết thương. Bạn có thể bật đợt 1 mà không bật đợt 2, hoặc đợt 2 mà không bật đợt 3, và xem mọi thứ diễn ra thế nào trước khi tiếp tục.</p>
+<h3>Các lệnh của bảng điều khiển dòng lệnh</h3>
+<p>Có giá trị trong bảng điều khiển dòng lệnh, trong bảng quản trị và, với người quản trị, trong khung trò chuyện với dấu gạch chéo phía trước. Tất cả đều có tên tiếng Anh, trong ngoặc đơn:</p>
+<ul>
+<li><code>contenido</code> (<code>content</code>): hồ sơ, cấp, từng khả năng với chế độ của nó và các con số của việc tất toán: các lần tất toán, trùng lặp, bị từ chối, số euro bị cắt, bất thường, đánh dấu, số bị giữ lại, các cảnh riêng tư đang diễn ra, các kết nối bị cắt giữa lúc tất toán, các lượt may rủi đã kiểm tra và bị từ chối, và mỗi vòng của máy chủ mất bao lâu, trung bình và tối đa.</li>
+<li><code>contenido preajuste rol_completo</code> (<code>content preset full</code>): đổi hồ sơ ngay lập tức, với <code>basico</code>, <code>rol_completo</code>, <code>pve_realista</code> hoặc <code>amigos</code>.</li>
+<li><code>contenido oleada 2</code> (<code>content wave 2</code>): chuyển sang <code>a_medida</code> và bật ở chế độ riêng tư các khả năng của các đợt 1 đến 2, và tắt các khả năng còn lại; những gì đã ở chế độ chung trong các đợt đó vẫn ở chế độ chung. Từ 0 đến 5.</li>
+<li><code>liquidaciones</code> (<code>settlements</code>): các lần tất toán tiền gần nhất và các tài khoản bị đánh dấu; thêm tên một người chơi phía sau thì xem của người đó.</li>
+<li><code>liberar tên</code> (<code>release</code>): trả lại cho người đó những gì máy chủ đang giữ và gỡ dấu. Nếu họ không ở trong game, họ nhận khi vào lại.</li>
+<li><code>revertir tên euro</code> (<code>revert</code>): trừ số euro đó khỏi số tiền họ đang mang, tối đa bằng số họ có. Không bao giờ đụng đến nhà, cơ sở kinh doanh hay phương tiện. Nếu họ không ở trong game, việc đó được thực hiện khi họ vào lại.</li>
+<li><code>instancias</code> (<code>instances</code>): các cảnh riêng tư đang diễn ra và những cảnh có thể khôi phục.</li>
+</ul>
+<p>Những gì <code>contenido preajuste</code> và <code>contenido oleada</code> thay đổi kéo dài cho đến khi máy chủ khởi động lại: để cố định, hãy đặt nó trong cấu hình. Một thay đổi hồ sơ khi máy chủ đang chạy, từ bảng điều khiển dòng lệnh, bảng quản trị hoặc <code>recargar</code>, có hiệu lực ngay: trò chơi của mỗi người chơi nhận hồ sơ mới và mọi người nghe một thông báo. Quay về <code>basico</code> tắt tất cả mà không xóa gì: những gì mỗi người đã lưu và bản kiểm toán vẫn còn. Lệnh <code>estado</code> cũng cho biết hồ sơ và việc tất toán diễn ra thế nào.</p>
+<h3>Tiền của phần riêng tư: xác minh, tất toán và kiểm toán</h3>
+<p>Với <code>economia = si</code>, tiền của phần riêng tư không bị bỏ mặc:</p>
+<ul>
+<li>Mỗi khi một người chơi kiếm được thứ gì từ một cơ chế riêng tư, trò chơi của họ báo cho máy chủ trước khi cộng vào. Máy chủ công nhận đến hai mức trần mỗi giờ đồng hồ: một mức cho từng nguồn (các cơ sở kinh doanh, khách hàng, một vụ trộm, một nghề, máy đánh bạc...), lấy từ số nhiều nhất mà dữ liệu trò chơi mang lại trong một giờ trong game, nhân với <code>techo_pct</code>; và một mức cho toàn bộ phần riêng tư gộp lại, <code>privado_euros_hora</code>. Phần được công nhận không tiêu hao mức kiếm tiền theo giờ; phần vượt mức trần không được công nhận và được cộng vào các bất thường.</li>
+<li>Mỗi giờ trong game, và khi thoát, trò chơi của họ gửi một bản tóm tắt với một số không lặp lại và chữ ký của phiên của họ. Máy chủ không đưa tiền theo nó: nó đối chiếu với những gì đã thấy, ghi vào bản kiểm toán và tính các bất thường, vốn dần dần bị quên đi. Với <code>anomalias_marca</code>, tài khoản bị đánh dấu và được ghi vào nhật ký; với <code>anomalias_retener</code>, những gì họ kiếm được sau đó bằng chính mình bị giữ lại, không bị mất, cho đến khi bạn nhả ra bằng <code>liberar</code>. Nếu mất kết nối, giá trị là mức cuối cùng máy chủ đã chấp nhận.</li>
+<li>Phần thưởng của các Chuyện của thành phố và của Thùng phiếu được nhận một lần cho mỗi tài khoản. Máy đánh bạc xin máy chủ một hạt giống, nó chạy lại từng lượt quay trúng thưởng trước khi chấp nhận giải thưởng. Mức truy nã mà các tội ác riêng tư làm tăng có một mức trần mỗi giờ.</li>
+<li>Những gì trò chơi của bạn lưu về phần riêng tư nằm bên trong nhân vật, với một tổng kiểm tra và một giới hạn kích thước: nếu ai đó chỉnh bằng tay, giữ lại giá trị trước đó và việc đó được ghi lại.</li>
+</ul>
+<h3>Các cảnh riêng tư</h3>
+<p>Các vụ trộm nhà, các việc mờ ám, thế giới ngầm, tiệm kim hoàn, các Chuyện của thành phố và các chuyến du hành đến thời đại khác diễn ra trong một cảnh riêng tư: người chơi, một mình hoặc cùng nhóm, được an toàn như trong một cảnh theo phần (không làm ai bị thương và không bị ai làm bị thương), và máy chủ không đặt giao thông, người dân hay cảnh sát ở đó; những người khác thấy họ đi vào qua một cánh cửa và đi ra lại. Khi xong, máy chủ công nhận tối đa là mức trần của loại cảnh đó cho mỗi người, chia đều và áp dụng mức truy nã, với mức trần của nó. Nếu người bắt đầu cảnh rời đi, cảnh bị bỏ dở mà không có chiến lợi phẩm. Nếu máy chủ hoặc trò chơi sập, cảnh được lưu và có thể khôi phục khi quay lại; nếu hết hạn, điểm lưu cuối cùng của nó được công nhận, không có mức truy nã, và được ghi trong bản kiểm toán.</p>
+<p>Các tùy chọn của nó, ở thẻ Tất toán và cảnh riêng tư: <code>techo_pct</code>, phần trăm của số mà dữ liệu mang lại được công nhận cho từng nguồn (mặc định, 100); <code>privado_euros_hora</code>, số euro của toàn bộ phần riêng tư mỗi giờ đồng hồ (60.000; với 0, không có gì); <code>auditoria_dias</code>, số ngày lưu bản kiểm toán (30); <code>anomalias_marca</code> và <code>anomalias_retener</code> (3 và 6); <code>instancias_max</code>, số cảnh riêng tư cùng lúc trên toàn máy chủ (64; với 0, không có, và chúng được chơi mà không có cảnh bảo vệ); <code>instancia_minutos</code>, một cảnh kéo dài bao lâu (30); và <code>instancia_grupo_max</code>, số người chứa được trong một cảnh (4).</p>
+<h3>Những gì người chơi thấy</h3>
+<ul>
+<li>Trước khi vào, từ danh sách máy chủ của họ, họ có thể hỏi máy chủ của bạn chơi được những gì và có bao nhiêu người: máy chủ trả lời rồi đóng, không để họ vào.</li>
+<li>Khi vào, lời chào mừng cho biết cấp; và trên điện thoại, Trực tuyến, Thông tin và luật lệ của máy chủ này, từng khả năng với trạng thái của nó, các mức trần của phần riêng tư, những gì họ đang bị giữ lại và những gì không bao giờ chơi trực tuyến.</li>
+<li>Mỗi người chơi đặt mức trần riêng của mình trong tùy chọn của họ: mọi thứ máy chủ có, cơ bản hoặc tùy chỉnh theo ý họ. Giá trị là mức thấp hơn trong hai mức.</li>
+</ul>
+<h3>Với các phiên bản khác nhau</h3>
+<ul>
+<li>Một trò chơi cũ hơn bản 1.8.6 trên máy chủ của bạn chơi ở chế độ cơ bản, như mọi khi, và chỉ nhận các thông báo dạng văn bản.</li>
+<li>Một trò chơi bản 1.8.6 trên một máy chủ cũ hơn để mọi thứ như trước.</li>
+<li>Không làm thay đổi dấu vân tay của thế giới: những thứ mới là riêng tư. Các mức trần của từng nguồn đến cùng thế giới của bản 1.8.6, do người chơi đầu tiên vào bằng phiên bản đó mang tới; trong lúc chờ, máy chủ dùng các mức mặc định của mình.</li>
+</ul>
+
+<h2 id="opciones">25. Tất cả các tùy chọn cấu hình</h2>
 <p>Mỗi tùy chọn nằm trên một dòng của tệp <code>servidor.conf</code>, theo định dạng <code>nombre = valor</code> (tên = giá trị). Các dòng bắt đầu bằng dấu thăng (#) là dòng chú thích. Trong bảng điều khiển các tùy chọn nằm ở phần Cài đặt (Control+P), mỗi nhóm nằm trong một thẻ riêng.</p>
 <p>Hầu hết các tùy chọn đều có hiệu lực ngay khi máy chủ đang chạy: từ bảng điều khiển khi bạn nhấn Đồng ý; ở chế độ dòng lệnh dùng lệnh <code>reload</code>. Một số luật chơi như giao thông, cảnh sát, người đi bộ, chiến đấu, nội dung người lớn và giá cả sẽ gửi tới trò chơi của từng người khi họ tham gia: ai đang trực tuyến sẽ nhận thấy trọn vẹn khi họ tham gia lại. Những tùy chọn nào cần khởi động lại máy chủ đều có ghi chú rõ ràng.</p>
 <!-- OPCIONES:INICIO -->
@@ -1416,6 +1485,20 @@ a { color: #9fd0ff; }
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
+<h4>Cộng đồng người chơi: <code>comunidad_jugadores</code></h4>
+<p>Với «có», từ menu Trực tuyến người chơi có thể thành lập liên minh, đăng tít trên báo chí của người chơi, góp vào quỹ tương trợ giúp đỡ ai gục ngã, xin hoặc nhận làm người đỡ đầu, làm hợp đồng có đặt cọc và đấu giá hàng hóa ở chợ cá. Cần phiên bản 1.8.6 của trò chơi trở lên. Với «không», không có gì trong số này.</p>
+<ul>
+<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Nội quy máy chủ: <code>normas_servidor</code></h4>
+<p>Nội quy máy chủ của bạn, mỗi người chơi có thể đọc trong cộng đồng. Để trống: không có.</p>
+<ul>
+<li>Một đoạn văn bản tối đa 600 ký tự.</li>
+<li>Mặc định: trống.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
 <h4>Giới hạn thu của chợ cá mỗi giờ: <code>lonja_tope_hora</code></h4>
 <p>Số tiền tối đa một người chơi có thể thu mỗi giờ ở chợ cá, tính bằng euro. Phần vượt không mất: thu vào giờ kế tiếp. Các khoản gửi trả lại không tính. Với 0, không giới hạn.</p>
 <ul>
@@ -1431,10 +1514,250 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Sự kiện theo mùa: <code>sucesos_temporada</code></h4>
-<p>Với si, người quản trị có thể phát động một sự kiện trong danh sách của dữ liệu game (một vòng vây của Guardia Civil, một chuyến hàng để chặn, một lễ hội có tiền thưởng ở các chuyến giao hàng), ngay hoặc vào một giờ, từ bảng điều khiển hoặc bằng lệnh temporada. Một đài phát thanh lậu thông báo, nó có tác dụng thật và kết quả cũng được thông báo. Với no, không phát động cái nào và cái đang diễn ra thì kết thúc.</p>
+<p>Với «có», người quản trị có thể kích hoạt một sự kiện trong danh sách của dữ liệu trò chơi (một cuộc vây ráp của Guardia Portuaria, một chuyến hàng cần chặn, một bữa tiệc có thưởng cho các chuyến giao hàng), ngay lập tức hoặc vào một giờ định sẵn, từ bảng điều khiển hoặc bằng lệnh temporada. Một đài phát thanh lậu thông báo, nó có tác dụng thật và kết quả được thông báo. Với «không», không kích hoạt sự kiện nào và sự kiện đang diễn ra sẽ kết thúc.</p>
 <ul>
 <li>Các giá trị: si (có) hoặc no (không).</li>
 <li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Nội dung trực tuyến</h3>
+<p>Những gì chơi được trực tuyến trong số những gì có ngoại tuyến: một hồ sơ trọn gói hoặc, theo tùy chỉnh, đời sống, các nghề, cơ sở kinh doanh, khách hàng, câu cá, tội ác và các câu chuyện.</p>
+<h4>Hồ sơ nội dung: <code>perfil_contenido</code></h4>
+<p>Những gì chơi được trực tuyến trong số những gì trò chơi có khi ngoại tuyến. Với cơ bản, như mọi khi: mọi thứ trước đây bị tắt trên máy chủ vẫn tắt. Với nhập vai đầy đủ, gần như mọi thứ đều chơi được: cơ sở kinh doanh riêng, khách hàng, đời sống hằng ngày, các nghề, băng nhân vật, tội ác do bạn tự làm, các câu chuyện, các thời đại và may rủi, ở chế độ riêng tư (trò chơi của từng người mô phỏng và máy chủ xác minh tiền ngay lập tức, kiểm toán mỗi giờ và cắt bằng các mức trần của nó), còn các lễ hội, luật lệ của thế giới và câu cá ở chế độ chung; vết thương thì tắt. Với chân thực không có chiến đấu giữa người chơi, như nhập vai đầy đủ và thêm vết thương từ người trong trò chơi. Với bạn bè, mọi thứ ở chế độ riêng tư và vết thương cả trong các cú đánh giữa người chơi. Với tùy chỉnh, từng tùy chọn trong thẻ này quyết định. Một trò chơi trước phiên bản 1.8.6 luôn chơi ở chế độ cơ bản. Quay về cơ bản sẽ tắt hết mà không xóa gì.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>basico</code>: cơ bản, như mọi khi (Core compatible).</li>
+<li><code>rol_completo</code>: nhập vai đầy đủ (Full 1.8.6 role-play).</li>
+<li><code>pve_realista</code>: chân thực không có chiến đấu giữa người chơi (PvE realism).</li>
+<li><code>amigos</code>: giữa bạn bè (Friends only).</li>
+<li><code>a_medida</code>: tùy chỉnh, từng khả năng với tùy chọn riêng.</li>
+</ul></li>
+<li>Mặc định: <code>basico</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đời sống hằng ngày: <code>cn_vida</code></h4>
+<p>Sức khỏe, điện thoại, gia đình, các mục tiêu, việc thuê nhà, thể thao, tinh thần và đời sống đôi lứa. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Các nghề có thể chơi: <code>cn_oficios</code></h4>
+<p>Mười ba nghề, các nghi thức, thám tử và an ninh tư nhân, với tiền công của chúng. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Cơ sở kinh doanh của riêng bạn: <code>cn_negocios</code></h4>
+<p>Các cơ sở kinh doanh mới chỉ có trong trò chơi của mỗi người, xưởng đóng tàu, chủ cũ và những người thuê nhà. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, nhu cầu của các cơ sở kinh doanh còn được tính từ những gì mọi người bán và được nói trong bản tin thành phố.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Khách hàng của các cơ sở kinh doanh: <code>cn_clientela</code></h4>
+<p>Khách vào, hàng hóa, nhân viên, các đợt thanh tra và đánh giá của các cơ sở kinh doanh của bạn. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Câu cá thật: <code>cn_pesca</code></h4>
+<p>Câu cá với buổi đấu giá ở chợ cá. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, giá cá còn được tính từ những gì mọi người bán.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Tội ác do bạn tự làm: <code>cn_delitos</code></h4>
+<p>Trộm nhà, công việc mờ ám, dưới đáy xã hội, tiệm kim hoàn, các bộ hóa trang và ký ức tội ác, với mức truy nã bị giới hạn theo giờ. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, các vụ trộm theo nhóm còn diễn ra trong một cảnh riêng tư do máy chủ điều hành.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Các Câu chuyện của thành phố và Chiếc thùng phiếu: <code>cn_historias</code></h4>
+<p>Tám Câu chuyện của thành phố và bảy nhiệm vụ của Chiếc thùng phiếu, với phần thưởng một lần cho mỗi tài khoản. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Nội dung trực tuyến: thêm</h3>
+<p>Với hồ sơ tùy chỉnh, may rủi, thành phố, lễ hội, luật lệ của thế giới, băng, các thời đại, phương tiện chuyên sâu và vết thương.</p>
+<h4>Trò may rủi: <code>cn_azar</code></h4>
+<p>Máy đánh bạc với hạt giống ngẫu nhiên của máy chủ, vốn kiểm tra từng phần thưởng, và các cuộc đua ngựa. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, hũ thưởng của các máy có hũ còn là một hũ chung cho mọi người.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đời sống thành phố: <code>cn_ciudad</code></h4>
+<p>Các đêm, mất điện, phóng sự, báo chí, buổi tọa đàm, đêm dành cho người lớn và các giao thoa giữa các hệ thống. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Lễ hội theo lịch: <code>cn_fiestas</code></h4>
+<p>Các lễ hội, đêm Giao thừa và các cuộc rước, theo ngày của máy chủ, vốn là ngày của mọi người. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, máy chủ còn cho mọi người biết hôm nay có lễ gì.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Quy tắc thế giới: <code>cn_reglas</code></h4>
+<p>Luật lệ của thế giới trong dữ liệu và các mod, cùng các sự kiện của chúng. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, máy chủ còn thông báo cho mọi người cùng lúc những sự kiện chỉ phụ thuộc vào giờ, mưa hoặc ngày.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Băng nhân vật: <code>cn_banda</code></h4>
+<p>Băng nhân vật của bạn với các trụ sở, nhiệm vụ, tài xế, cơ sở kinh doanh, người bị bắt và các đám tang. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Các thời đại: du hành xuyên thời gian: <code>cn_epocas</code></h4>
+<p>Vũ khí, phương tiện và con người của thời đại khác, rương đồ và những nhà sưu tầm. Hiện tại không dừng lại: đồng hồ là của mọi người. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Phương tiện chuyên sâu: <code>cn_vehiculos</code></h4>
+<p>Số xe, tải trọng, mặt đường, hỏng hóc, nhiên liệu và độ mòn. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ. Chung có giá trị như riêng tư.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Vết thương và chiến đấu chân thực: <code>cn_heridas</code></h4>
+<p>Vết thương theo từng vùng, chảy máu, đạn dược, giảm thanh và đạn nảy, nhằm vào người trong trò chơi. Chỉ có hiệu lực với hồ sơ tùy chỉnh. Với không, như mọi khi; với riêng tư, trò chơi của từng người chơi mô phỏng nó, còn máy chủ xác minh và kiểm toán tiền của họ; với chung, nạn nhân của một cú đánh giữa người chơi, đã được máy chủ phân xử, còn chịu vết thương của nó. Với chiến đấu giữa người chơi và cảnh sát chung, đây là nguy hiểm nhất: hãy cân nhắc.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>no</code>: không.</li>
+<li><code>privado</code>: riêng tư.</li>
+<li><code>comun</code>: chung.</li>
+</ul></li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Tất toán và cảnh riêng tư</h3>
+<p>Các mức trần tiền của phần riêng tư, kiểm toán, bất thường và các cảnh riêng tư.</p>
+<h4>Mức trần của phần riêng tư, phần trăm: <code>techo_pct</code></h4>
+<p>Mức tối đa mà máy chủ công nhận cho từng nguồn tiền của phần riêng tư lấy từ dữ liệu của trò chơi: số nhiều nhất nó mang lại trong một giờ trong game. Với 100 thì công nhận đúng mức đó; với 50, một nửa; với 200, gấp đôi.</p>
+<ul>
+<li>Một số nguyên từ 10 đến 1000.</li>
+<li>Mặc định: <code>100</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số euro của phần riêng tư mỗi giờ: <code>privado_euros_hora</code></h4>
+<p>Mức tối đa mà máy chủ công nhận trong một giờ đồng hồ cho toàn bộ phần riêng tư cộng lại, cộng mọi nguồn, tính bằng euro. Với 0, không gì cả: phần riêng tư vẫn chơi được nhưng tiền của nó tính vào mức thu nhập mỗi giờ.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000000000.</li>
+<li>Mặc định: <code>60000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số ngày lưu nhật ký kiểm toán: <code>auditoria_dias</code></h4>
+<p>Số ngày đồng hồ lưu các lần tất toán của mỗi người chơi, để xem lại bằng lệnh liquidaciones.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 3650.</li>
+<li>Mặc định: <code>30</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số bất thường để đánh dấu một tài khoản: <code>anomalias_marca</code></h4>
+<p>Mỗi lần tất toán khai nhiều hơn số đã được xác minh, hoặc nhiều hơn những gì dữ liệu có thể mang lại, đều được cộng dồn; phần cộng dồn cứ dần dần quên đi. Khi đạt con số này, tài khoản bị đánh dấu và ghi vào nhật ký.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 100.</li>
+<li>Mặc định: <code>3</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số bất thường để giữ lại khoản thu: <code>anomalias_retener</code></h4>
+<p>Khi đạt con số này, những gì người đó tự kiếm sau đó sẽ bị giữ lại, không mất đi, cho đến khi bạn nhả ra bằng lệnh liberar.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 100.</li>
+<li>Mặc định: <code>6</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số cảnh riêng tư cùng lúc: <code>instancias_max</code></h4>
+<p>Bao nhiêu cảnh riêng tư (một vụ trộm theo nhóm, một công việc mờ ám, một trong các Câu chuyện) có thể diễn ra cùng lúc trên toàn máy chủ. Với 0, không cái nào: chúng vẫn chơi được, nhưng không có cảnh nào bảo vệ.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 10000.</li>
+<li>Mặc định: <code>64</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút một cảnh riêng tư kéo dài: <code>instancia_minutos</code></h4>
+<p>Quá thời gian này, hoặc nếu người bắt đầu rời đi và không quay lại trong thời gian này, cảnh sẽ hết hạn: điểm kiểm soát cuối cùng của nó được công nhận, không bị truy nã, và được ghi trong kiểm toán.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 1440.</li>
+<li>Mặc định: <code>30</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số người trong một cảnh riêng tư: <code>instancia_grupo_max</code></h4>
+<p>Số người chơi tối đa trong một cảnh riêng tư.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 16.</li>
+<li>Mặc định: <code>4</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <!-- OPCIONES:FIN -->

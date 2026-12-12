@@ -326,7 +326,8 @@ def test_un_golpe_entero_a_un_local_sin_guardia_con_sus_cinco_fases_y_el_reparto
     dicho = _desde(robot, n)
     assert "Reparto:" in dicho or "Cada uno lo suyo:" in dicho
     assert all(f"{f['n']}, {e} euros" in dicho for f, e in zip(fichas, partes))
-    assert all(f["exp"] == 1 and f["lealtad"] == 60 + GO.AJ.entero("lealtad_exito") for f in p.banda_fichas())
+    opina = __import__("juego.banda_viva", fromlist=["x"]).AJ.entero("botin_lealtad") if p.sis.banda_viva.activo() else 0      # un buen reparto les gusta (1.8.6, issue 139)
+    assert all(f["exp"] == 1 and f["lealtad"] == 60 + GO.AJ.entero("lealtad_exito") + opina for f in p.banda_fichas())
     assert j.stats["golpes_preparados"] == 1 and p.atracadas[far.id] == p.dia
     # el coche de la banda sigue contigo mientras vas en él, y los tuyos vuelven a seguirte
     assert j.veh is v and all(getattr(e, "puesto", None) is None for e in p.personas)

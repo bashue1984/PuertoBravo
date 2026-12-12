@@ -515,6 +515,7 @@ class Compra:
         if confirmar is not None and confirmar() is not True:
             return None
         lote["n"] = int(lote["n"]) - 1
+        self.sis.salud.al_comer(info, justo=bool(int(lote.get("cad") or 0)) and self.dia == int(lote["cad"]))     # el último día puede sentar mal (salud.py)
         if lote["n"] <= 0:
             lotes.remove(lote)
         if info.get("perfume") and __import__("juego.vida_sigue", fromlist=["x"]).ropa_activa(self):

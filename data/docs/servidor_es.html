@@ -42,6 +42,7 @@ a { color: #9fd0ff; }
 <li><a href="#grandes">Servidores con mucha gente</a></li>
 <li><a href="#problemas">Solución de problemas</a></li>
 <li><a href="#privacidad">Qué guarda el servidor</a></li>
+<li><a href="#contenido">Lo de sin conexión que se juega en línea: el perfil de contenido</a></li>
 <li><a href="#opciones">Todas las opciones de configuración</a></li>
 </ol>
 
@@ -401,6 +402,11 @@ a { color: #9fd0ff; }
 <li><code>notas</code>: las notas que han dejado los jugadores; notas borrar y el número, todas o el nombre de un jugador, las quita.</li>
 <li><code>mercado</code>: los precios del mercado negro; mercado boletin lee el boletín ahora; mercado, el producto y un tanto por ciento fija un precio.</li>
 <li><code>temporada</code>: el suceso de temporada en marcha y la lista; temporada lanzar y el suceso, temporada programar, el suceso y la hora, temporada parar y temporada quitar, que anula los programados.</li>
+<li><code>contenido</code>: lo que se juega en línea: el perfil, cada capacidad y las cifras de la liquidación; contenido preajuste y el nombre lo cambia (basico, rol_completo, pve_realista, amigos); contenido oleada y un número enciende en privado las capacidades hasta esa oleada.</li>
+<li><code>liquidaciones</code>: las últimas liquidaciones de dinero, y las cuentas marcadas; con un nombre detrás, las suyas.</li>
+<li><code>liberar nombre</code>: le devuelve lo que el servidor le tenía retenido por ganancias raras y le quita la marca.</li>
+<li><code>revertir nombre euros</code>: le quita esos euros de lo que lleva, como mucho lo que tenga; nunca toca casas, negocios ni vehículos.</li>
+<li><code>instancias</code>: las escenas privadas en marcha y las que se pueden recuperar.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Los nombres de jugador se escriben tal cual, con sus espacios. Por ejemplo, <code>expulsar Ana la Rápida</code> o <code>decir Ana la Rápida: baja la música</code>.</p>
@@ -697,11 +703,74 @@ a { color: #9fd0ff; }
 <li>Los mensajes del chat no se guardan, tampoco los de los canales de rol. La frase de ficha que escribe cada jugador sí, con su cuenta, y se borra con ella.</li>
 <li>De la radio de los vehículos solo pasa por el servidor el nombre corto de una emisora del juego, y no se guarda.</li>
 <li>Desde la 1.8.3, la calle entre jugadores: las notas, los encargos de la lonja con sus depósitos y sus entregas pendientes, los precios del mercado negro y los sucesos de temporada se guardan en los datos del servidor, y sobreviven a reinicios y cortes. Cada nota lleva el nombre de quien la dejó, y se borra sola al caducar. Los ecos de los que caen solo viven en memoria y no se guardan.</li>
+<li>Desde la 1.8.6, con el contenido en línea encendido: la auditoría de las liquidaciones de cada jugador (la fuente, lo declarado, lo aceptado, lo recortado y las anomalías), que se borra sola pasados los días de <code>auditoria_dias</code>; y, en su cuenta, el libro de lo privado: los negocios propios que ha comprado, las misiones de las Historias ya cobradas, sus anomalías y lo retenido. Las escenas privadas en marcha se guardan para poder recuperarlas tras un corte.</li>
 <li>La contraseña de entrada, si la usas, está escrita en <code>servidor.conf</code>: no compartas ese archivo.</li>
 <li>Si llevas un servidor abierto a desconocidos, eres responsable de sus datos: dilo a tu gente y borra la cuenta de quien te lo pida. Se hace con el botón Borrar la cuenta, en la pestaña Cuentas del panel, o con la orden <code>borrarcuenta</code> y el nombre.</li>
 </ul>
 
-<h2 id="opciones">24. Todas las opciones de configuración</h2>
+<h2 id="contenido">24. Lo de sin conexión que se juega en línea: el perfil de contenido</h2>
+<p>Desde la 1.8.6, tu servidor puede dejar jugar en línea mucho de lo que el juego tiene sin conexión y que hasta ahora se apagaba en un servidor: los negocios propios y su clientela, la vida diaria, los oficios que se juegan, la pesca de verdad, los delitos por tu cuenta, las Historias de la ciudad y La urna, los juegos de azar, la vida de la ciudad, las fiestas, las reglas del mundo, la banda de personajes, los viajes a otras épocas (también New Calder, 1929), los vehículos a fondo y las heridas. Está pensado para no romper nada: con el perfil de serie, básico, todo sigue como antes.</p>
+<h3>Los quince bloques y sus tres modos</h3>
+<p>El contenido va en quince bloques, que llamamos capacidades. Cada una está en uno de tres modos:</p>
+<ul>
+<li><code>no</code>: como siempre; no se juega en tu servidor.</li>
+<li><code>privado</code>: lo simula el juego de cada jugador, como sin conexión, y el servidor justifica su dinero al momento, lo repasa cada hora del juego y lo recorta con sus topes.</li>
+<li><code>comun</code>: además, lo aloja o lo arbitra el servidor para todos. Solo tiene sentido en siete: en los negocios, la demanda sale de lo que venden todos; en la pesca, el precio del pescado; en las fiestas, el servidor dice a todos qué se celebra hoy; en las reglas del mundo, anuncia a la vez los sucesos que solo dependen de la hora, la lluvia o el día; en el azar, el bote de las máquinas de bote es uno para todos; en los delitos, los robos en grupo van en su escena privada; y en las heridas, la víctima de un golpe entre jugadores, que ya ha arbitrado el servidor, nota sus heridas. En las demás, <code>comun</code> vale como <code>privado</code>, y el servidor lo avisa al leer la configuración.</li>
+</ul>
+<p>La demanda de los negocios y el precio del pescado van del 80 al 120 por ciento, y cada lunes del juego el boletín de la ciudad lo dice a todos, junto con los cambios de perfil de esa semana.</p>
+<p>Según lo que encienda, tu servidor se anuncia con un nivel: básico, si todo está en <code>no</code>; mixto, si solo hay <code>privado</code>; ampliado, si algo está en <code>comun</code>.</p>
+<h3>Los perfiles</h3>
+<p>Se elige con la opción <code>perfil_contenido</code>, en la pestaña Contenido en línea del panel o en <code>servidor.conf</code>. Cada perfil vale también por su nombre en inglés:</p>
+<ul>
+<li><code>basico</code> (<code>core</code>): básico, lo de siempre. Es el de serie.</li>
+<li><code>rol_completo</code> (<code>full</code>): todo en privado, salvo las fiestas, las reglas del mundo y la pesca, en común, y las heridas, apagadas.</li>
+<li><code>pve_realista</code> (<code>pve</code>): como rol completo, y además las heridas en privado, contra la gente del juego.</li>
+<li><code>amigos</code> (<code>friends</code>): todo en privado, y las heridas en común, también en los golpes entre jugadores. Solo para gente de confianza.</li>
+<li><code>a_medida</code> (<code>custom</code>): manda cada una de las quince opciones <code>cn_vida</code>, <code>cn_oficios</code>, <code>cn_negocios</code>, <code>cn_clientela</code>, <code>cn_pesca</code>, <code>cn_delitos</code>, <code>cn_historias</code>, <code>cn_azar</code>, <code>cn_ciudad</code>, <code>cn_fiestas</code>, <code>cn_reglas</code>, <code>cn_banda</code>, <code>cn_epocas</code>, <code>cn_vehiculos</code> y <code>cn_heridas</code>, cada una con <code>no</code>, <code>privado</code> o <code>comun</code>, que se pueden escribir también <code>off</code>, <code>private</code> y <code>shared</code>. Las siete primeras están en la pestaña Contenido en línea y las demás en Contenido en línea: más. Fuera de <code>a_medida</code> no cuentan.</li>
+</ul>
+<p>Las heridas en común con combate entre jugadores (<code>pvp</code>) y policía común (<code>policia</code>) es lo más arriesgado: cada golpe entre jugadores deja sus heridas en la víctima. El servidor lo avisa al leer la configuración.</p>
+<h3>Cuánto se juega con cada perfil</h3>
+<p>La lista entera de lo que hay sin conexión, 48 sistemas, va con el juego, en <code>contenido_en_linea.json</code>, cada uno con su clase, su oleada y su capacidad. Dos no se juegan nunca en línea: la alcaldía y las elecciones, porque la ciudad de todos la lleva quien administra; y las partidas extremas, la muerte definitiva y la duración del día, porque el personaje lo guarda el servidor y el reloj es el mismo para todos. De los otros 46, con <code>rol_completo</code> se juegan en línea 43, el 93,5 por ciento. Los tres que faltan son los de la oleada 5 que van con las heridas, apagadas en ese perfil: las heridas, la munición, la supresión, los rebotes y el viento; destrozar vehículos y la reacción de la gente; y las guerras de bandas en la calle, las ambulancias, las patrullas y rendirse. Se encienden con la capacidad de las heridas, en <code>pve_realista</code>, en <code>amigos</code> o a medida.</p>
+<p>Además, nunca se juegan en línea, y el móvil de cada jugador dice por qué: el modo constructor, la alcaldía y la política, el clima y la duración del día, las partidas extremas, el mundo que se abre poco a poco, la cárcel y el oficio de policía, los barrios de la banda de personajes, las ambulancias, los préstamos, los impuestos y las hipotecas, y parar el presente mientras se viaja a otra época. Los sueños al dormir, las sustancias que quitan la voluntad y el tiempo real de la 1.8.6 son solo para jugar en solitario.</p>
+<h3>Encenderlo por oleadas</h3>
+<p>Cada capacidad va suelta, y están ordenadas en cinco oleadas, de la más sencilla a la más delicada: la 1, la vida diaria y los oficios; la 2, los negocios, la clientela, la pesca, los delitos, las Historias y el azar; la 3, la ciudad, las fiestas, las reglas del mundo y la banda; la 4, las épocas; y la 5, los vehículos a fondo y las heridas. Puedes encender la 1 sin la 2, o la 2 sin la 3, y ver cómo va antes de seguir.</p>
+<h3>Las órdenes de consola</h3>
+<p>Valen en la consola, en el panel y, para quien administra, en el chat con una barra delante. Todas tienen su nombre en inglés, entre paréntesis:</p>
+<ul>
+<li><code>contenido</code> (<code>content</code>): el perfil, el nivel, cada capacidad con su modo y las cifras de la liquidación: liquidaciones, duplicadas, rechazadas, euros recortados, anomalías, marcas, lo retenido, las escenas privadas en marcha, las conexiones cortadas en plena liquidación, las tiradas de azar comprobadas y rechazadas, y lo que tarda cada vuelta del servidor, de media y como mucho.</li>
+<li><code>contenido preajuste rol_completo</code> (<code>content preset full</code>): cambia el perfil al momento, con <code>basico</code>, <code>rol_completo</code>, <code>pve_realista</code> o <code>amigos</code>.</li>
+<li><code>contenido oleada 2</code> (<code>content wave 2</code>): pasa a <code>a_medida</code> y enciende en privado las capacidades de las oleadas 1 a 2, y apaga las demás; lo que ya estaba en común en esas oleadas se queda en común. Va de 0 a 5.</li>
+<li><code>liquidaciones</code> (<code>settlements</code>): las últimas liquidaciones de dinero y las cuentas marcadas; con el nombre de un jugador detrás, las suyas.</li>
+<li><code>liberar nombre</code> (<code>release</code>): le devuelve lo que el servidor le tenía retenido y le quita la marca. Si no está dentro, lo recibe al volver a entrar.</li>
+<li><code>revertir nombre euros</code> (<code>revert</code>): le quita esos euros del dinero que lleva, como mucho lo que tenga. Nunca toca casas, negocios ni vehículos. Si no está dentro, se hace al volver a entrar.</li>
+<li><code>instancias</code> (<code>instances</code>): las escenas privadas en marcha y las que se pueden recuperar.</li>
+</ul>
+<p>Lo que cambian <code>contenido preajuste</code> y <code>contenido oleada</code> dura hasta que el servidor se reinicie: para dejarlo fijo, ponlo en la configuración. Un cambio de perfil con el servidor en marcha, desde la consola, el panel o <code>recargar</code>, llega al momento: el juego de cada jugador recibe el perfil nuevo y todos oyen un aviso. Volver a <code>basico</code> lo apaga todo sin borrar nada: lo guardado de cada uno y la auditoría se quedan. La orden <code>estado</code> dice también el perfil y cómo va la liquidación.</p>
+<h3>El dinero de lo privado: justificar, liquidar y auditar</h3>
+<p>Con <code>economia = si</code>, el dinero de lo privado no queda sin control:</p>
+<ul>
+<li>Cada vez que un jugador gana algo con una mecánica privada, su juego se lo dice al servidor antes de sumarlo. El servidor lo reconoce hasta dos topes por hora de reloj: uno por cada fuente (los negocios, la clientela, un robo, un oficio, las tragaperras...), que sale de lo más que dan los datos del juego en una hora del juego, por <code>techo_pct</code>; y otro de todo lo privado junto, <code>privado_euros_hora</code>. Lo reconocido no gasta la ganancia por hora; lo que pasa de los topes no se reconoce y suma para las anomalías.</li>
+<li>Cada hora del juego, y al salir, su juego manda un resumen con un número que no se repite y la firma de su sesión. El servidor no da dinero por él: lo contrasta con lo que ha visto, lo apunta en la auditoría y lleva la cuenta de las anomalías, que se van olvidando poco a poco. Con <code>anomalias_marca</code>, la cuenta queda marcada y se apunta en el registro; con <code>anomalias_retener</code>, lo que gane después por su cuenta se queda retenido, sin perderse, hasta que lo liberes con <code>liberar</code>. Si se corta la conexión, vale lo último que aceptó el servidor.</li>
+<li>Las recompensas de las Historias de la ciudad y de La urna se cobran una vez por cuenta. Las tragaperras piden una semilla al servidor, que repite cada tirada premiada antes de dar el premio por bueno. La búsqueda que suben los delitos privados tiene un tope por hora.</li>
+<li>Lo que tu juego guarda de lo privado va dentro del personaje, con una suma de control y un tope de tamaño: si alguien lo toca a mano, se queda lo de antes y se apunta.</li>
+</ul>
+<h3>Las escenas privadas</h3>
+<p>Los robos en casas, los trabajos turbios, los bajos fondos, la joyería, las Historias de la ciudad y los viajes a otra época van en una escena privada: el jugador, solo o con su grupo, está a salvo como en una escena por partes (ni hiere ni le hieren), y el servidor no pone allí tráfico, gente ni policía; los demás le ven entrar por una puerta y volver a salir. Al acabar, el servidor reconoce como mucho el techo de ese tipo de escena por persona, lo reparte a partes iguales y aplica la búsqueda, con su tope. Si se va quien la empezó, se abandona sin botín. Si se cae el servidor o el juego, la escena se guarda y se puede recuperar al volver; si caduca, se reconoce su último punto de control, sin búsqueda, y queda en la auditoría.</p>
+<p>Sus opciones, en la pestaña Liquidación y escenas privadas: <code>techo_pct</code>, el tanto por ciento de lo que dan los datos que se reconoce de cada fuente (de serie, 100); <code>privado_euros_hora</code>, los euros de todo lo privado por hora de reloj (60.000; con 0, nada); <code>auditoria_dias</code>, los días que se guarda la auditoría (30); <code>anomalias_marca</code> y <code>anomalias_retener</code> (3 y 6); <code>instancias_max</code>, las escenas privadas a la vez en todo el servidor (64; con 0, ninguna, y se juegan sin escena que las proteja); <code>instancia_minutos</code>, lo que dura una escena (30); e <code>instancia_grupo_max</code>, la gente que cabe en una (4).</p>
+<h3>Lo que ven los jugadores</h3>
+<ul>
+<li>Antes de entrar, desde su lista de servidores, pueden preguntar qué se juega en el tuyo y cuánta gente hay: el servidor contesta y cierra, sin que entren.</li>
+<li>Al entrar, la bienvenida dice el nivel; y en el móvil, En línea, Datos y reglas de este servidor, cada capacidad con su estado, los topes de lo privado, lo que tengan retenido y lo que nunca se juega en línea.</li>
+<li>Cada jugador pone su propio techo en sus opciones: todo lo que tenga el servidor, lo básico o a su medida. Vale lo más bajo de los dos.</li>
+</ul>
+<h3>Con versiones distintas</h3>
+<ul>
+<li>Un juego anterior a la 1.8.6 en tu servidor juega en básico, como siempre, y solo recibe los avisos de texto.</li>
+<li>Un juego de la 1.8.6 en un servidor anterior deja todo como antes.</li>
+<li>No cambia la huella del mundo: lo nuevo es privado. Los topes de cada fuente llegan con el mundo de la 1.8.6, que trae el primer jugador que entra con esa versión; mientras tanto, el servidor usa los suyos de serie.</li>
+</ul>
+
+<h2 id="opciones">25. Todas las opciones de configuración</h2>
 <p>Cada opción va en una línea de <code>servidor.conf</code>, con la forma <code>nombre = valor</code>. Las líneas que empiezan por almohadilla son comentarios. En el panel están en Configuración, Control+P, cada grupo en su pestaña.</p>
 <p>La mayoría se aplica con el servidor en marcha: desde el panel, al aceptar; por texto, con la orden <code>recargar</code>. Algunas reglas, como el tráfico, la policía, los peatones, el combate, el contenido para adultos y los precios, las recibe el juego de cada jugador al entrar: quien ya esté dentro las notará del todo al volver a entrar. Las que piden reiniciar el servidor lo dicen.</p>
 <!-- OPCIONES:INICIO -->
@@ -1415,6 +1484,20 @@ a { color: #9fd0ff; }
 <li>De serie: <code>si</code>.</li>
 <li>Se aplica sin reiniciar el servidor.</li>
 </ul>
+<h4>Comunidad de jugadores: <code>comunidad_jugadores</code></h4>
+<p>Con si, desde el menú En línea los jugadores pueden fundar alianzas, publicar titulares en la prensa de los jugadores, aportar a un fondo mutuo que ayuda a quien cae, pedir u ofrecerse de padrino, hacer contratos con depósito y subastar artículos de la lonja. Hace falta la versión 1.8.6 del juego o una posterior. Con no, nada de esto.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Normas del servidor: <code>normas_servidor</code></h4>
+<p>Las normas de tu servidor, que cada jugador puede leer desde la comunidad. Vacío: no hay.</p>
+<ul>
+<li>Un texto de hasta 600 letras.</li>
+<li>De serie: vacío.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
 <h4>Tope de cobro de la lonja por hora: <code>lonja_tope_hora</code></h4>
 <p>Lo más que puede cobrar un jugador por hora en la lonja, en euros. Lo que pase de ahí no se pierde: lo cobra en la hora siguiente. Los depósitos que vuelven no cuentan. Con 0, sin tope.</p>
 <ul>
@@ -1430,10 +1513,250 @@ a { color: #9fd0ff; }
 <li>Se aplica sin reiniciar el servidor.</li>
 </ul>
 <h4>Sucesos de temporada: <code>sucesos_temporada</code></h4>
-<p>Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Civil, un cargamento que interceptar, una fiesta con prima en los repartos), ya o a una hora, desde el panel o con la orden temporada. Lo anuncia una radio pirata, tiene efecto de verdad y se anuncia cómo acaba. Con no, no se lanza ninguno y se acaba el que esté en marcha.</p>
+<p>Con si, quien administra puede lanzar un suceso de la lista de los datos del juego (un cerco de la Guardia Portuaria, un cargamento que interceptar, una fiesta con prima en los repartos), ya o a una hora, desde el panel o con la orden temporada. Lo anuncia una radio pirata, tiene efecto de verdad y se anuncia cómo acaba. Con no, no se lanza ninguno y se acaba el que esté en marcha.</p>
 <ul>
 <li>Valores: si o no.</li>
 <li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Contenido en línea</h3>
+<p>Qué se juega en línea de lo que hay sin conexión: un perfil entero o, a medida, la vida, los oficios, los negocios, la clientela, la pesca, los delitos y las historias.</p>
+<h4>Perfil de contenido: <code>perfil_contenido</code></h4>
+<p>Qué se juega en línea de lo que el juego tiene sin conexión. Con básico, lo de siempre: todo lo que antes se apagaba en un servidor sigue apagado. Con rol completo, casi todo se juega: los negocios propios, la clientela, la vida diaria, los oficios, la banda de personajes, los delitos por tu cuenta, las historias, las épocas y el azar, en privado (lo simula el juego de cada uno y el servidor justifica el dinero al momento, lo audita cada hora y lo recorta con sus techos), y las fiestas, las reglas del mundo y la pesca en común; las heridas, apagadas. Con realismo sin combate entre jugadores, como rol completo y además las heridas contra la gente del juego. Con amigos, todo en privado y las heridas también en los golpes entre jugadores. Con a medida, manda cada una de las opciones de esta pestaña. Un juego anterior a la 1.8.6 juega siempre en básico. Volver a básico lo apaga todo sin borrar nada.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>basico</code>: básico, lo de siempre (Core compatible).</li>
+<li><code>rol_completo</code>: rol completo (Full 1.8.6 role-play).</li>
+<li><code>pve_realista</code>: realismo sin combate entre jugadores (PvE realism).</li>
+<li><code>amigos</code>: entre amigos (Friends only).</li>
+<li><code>a_medida</code>: a medida, cada capacidad con su opción.</li>
+</ul></li>
+<li>De serie: <code>basico</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Vida diaria: <code>cn_vida</code></h4>
+<p>La salud, el móvil, la familia, las metas, los alquileres, el deporte, la mente y la vida en pareja. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Oficios jugables: <code>cn_oficios</code></h4>
+<p>Los trece oficios, los rituales, el detective y la seguridad privada, con sus pagas. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Negocios propios: <code>cn_negocios</code></h4>
+<p>Los negocios nuevos que solo existen en el juego de cada uno, el astillero, el antiguo dueño y los inquilinos. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además la demanda de los negocios sale de lo que venden todos y se dice en el boletín de la ciudad.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Clientela de los negocios: <code>cn_clientela</code></h4>
+<p>Los clientes que entran, el género, el personal, las inspecciones y las reseñas de tus negocios. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Pesca de verdad: <code>cn_pesca</code></h4>
+<p>La pesca con su subasta en la lonja. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además el precio del pescado sale de lo que venden todos.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Delitos por tu cuenta: <code>cn_delitos</code></h4>
+<p>Los robos en casas, los trabajos turbios, los bajos fondos, la joyería, los disfraces y la memoria del crimen, con su búsqueda limitada por hora. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además los robos en grupo se hacen en una escena privada que lleva el servidor.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Historias de la ciudad y La urna: <code>cn_historias</code></h4>
+<p>Las ocho Historias de la ciudad y las siete misiones de La urna, con su recompensa una vez por cuenta. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Contenido en línea: más</h3>
+<p>Con el perfil a medida, el azar, la ciudad, las fiestas, las reglas del mundo, la banda, las épocas, los vehículos a fondo y las heridas.</p>
+<h4>Juegos de azar: <code>cn_azar</code></h4>
+<p>Las tragaperras con semilla del servidor, que comprueba cada premio, y las carreras de caballos. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además el bote de las máquinas de bote es uno para todos.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Vida de la ciudad: <code>cn_ciudad</code></h4>
+<p>Las noches, los apagones, la crónica, el periódico, la tertulia, la noche para adultos y los cruces entre sistemas. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Fiestas del calendario: <code>cn_fiestas</code></h4>
+<p>Las fiestas, la Nochevieja y las procesiones, por el día del servidor, que es el de todos. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además el servidor dice a todos qué se celebra hoy.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Reglas del mundo: <code>cn_reglas</code></h4>
+<p>Las reglas del mundo de los datos y los mods, con sus sucesos. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además el servidor anuncia a todos a la vez los sucesos que solo dependen de la hora, la lluvia o el día.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Banda de personajes: <code>cn_banda</code></h4>
+<p>Tu banda de personajes con sus sedes, sus tareas, su chófer, sus negocios, los detenidos y los funerales. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Épocas: viajes en el tiempo: <code>cn_epocas</code></h4>
+<p>Las armas, los vehículos y la gente de otra época, el baúl y los coleccionistas. El presente no se para: el reloj es de todos. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Vehículos a fondo: <code>cn_vehiculos</code></h4>
+<p>Las marchas, la carga, el firme, las averías, el combustible y el desgaste. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero. Común vale como privado.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Heridas y combate realista: <code>cn_heridas</code></h4>
+<p>Las heridas por zonas, la hemorragia, la munición, la supresión y los rebotes, contra la gente del juego. Solo cuenta con el perfil a medida. Con no, como siempre; con privado, lo simula el juego de cada jugador y el servidor justifica y audita su dinero; con común, además la víctima de un golpe entre jugadores, que ya ha arbitrado el servidor, nota sus heridas. Con combate entre jugadores y policía común, es lo más arriesgado: piénsatelo.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: privado.</li>
+<li><code>comun</code>: común.</li>
+</ul></li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Liquidación y escenas privadas</h3>
+<p>Los topes del dinero de lo privado, la auditoría, las anomalías y las escenas privadas.</p>
+<h4>Techo de lo privado, por ciento: <code>techo_pct</code></h4>
+<p>Lo más que el servidor reconoce de cada fuente de dinero de lo privado sale de los datos del juego: lo que da como mucho en una hora del juego. Con 100 se reconoce eso; con 50, la mitad; con 200, el doble.</p>
+<ul>
+<li>Un número entero entre 10 y 1000.</li>
+<li>De serie: <code>100</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Euros de lo privado por hora: <code>privado_euros_hora</code></h4>
+<p>Lo más que reconoce el servidor en una hora de reloj de todo lo privado junto, sumando todas las fuentes, en euros. Con 0, nada: lo privado se juega pero su dinero cuenta contra la ganancia por hora.</p>
+<ul>
+<li>Un número entero entre 0 y 1000000000.</li>
+<li>De serie: <code>60000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Días que se guarda la auditoría: <code>auditoria_dias</code></h4>
+<p>Cuántos días de reloj se guardan las liquidaciones de cada jugador, para revisarlas con la orden liquidaciones.</p>
+<ul>
+<li>Un número entero entre 1 y 3650.</li>
+<li>De serie: <code>30</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Anomalías para marcar una cuenta: <code>anomalias_marca</code></h4>
+<p>Cada liquidación que declara más de lo que se ha justificado, o más de lo que pueden dar los datos, suma; lo que suma se va olvidando poco a poco. Al llegar a esta cifra, la cuenta queda marcada y se apunta en el registro.</p>
+<ul>
+<li>Un número entero entre 1 y 100.</li>
+<li>De serie: <code>3</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Anomalías para retener ganancias: <code>anomalias_retener</code></h4>
+<p>Al llegar a esta cifra, lo que gane después por su cuenta se queda retenido, sin perderse, hasta que lo liberes con la orden liberar.</p>
+<ul>
+<li>Un número entero entre 1 y 100.</li>
+<li>De serie: <code>6</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Escenas privadas a la vez: <code>instancias_max</code></h4>
+<p>Cuántas escenas privadas (un robo en grupo, un trabajo turbio, una de las Historias) puede haber a la vez en todo el servidor. Con 0, ninguna: se juegan igual, pero sin escena que las proteja.</p>
+<ul>
+<li>Un número entero entre 0 y 10000.</li>
+<li>De serie: <code>64</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Minutos que dura una escena privada: <code>instancia_minutos</code></h4>
+<p>Pasado este tiempo, o si quien la empezó se va y no vuelve en este tiempo, la escena caduca: se reconoce su último punto de control, sin búsqueda, y queda en la auditoría.</p>
+<ul>
+<li>Un número entero entre 1 y 1440.</li>
+<li>De serie: <code>30</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Gente en una escena privada: <code>instancia_grupo_max</code></h4>
+<p>Cuántos jugadores caben como mucho en una escena privada.</p>
+<ul>
+<li>Un número entero entre 1 y 16.</li>
+<li>De serie: <code>4</code>.</li>
 <li>Se aplica sin reiniciar el servidor.</li>
 </ul>
 <!-- OPCIONES:FIN -->

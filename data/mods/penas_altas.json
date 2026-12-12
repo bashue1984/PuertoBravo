@@ -3,7 +3,8 @@
   "nombre": "Peñas Altas",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Un pueblo minero en lo alto de la sierra: cuatro misiones sobre una mina que alguien explota a escondidas, un encargo honrado, una historia para adultos, carabina, pico y dinamita, un quad, una moto de trial y un volquete con el que hacer portes, una subida de montaña, pesca en el lago, búsqueda de tesoros y dos personajes."
+  "descripcion": "Un pueblo minero en lo alto de la sierra: cuatro misiones sobre una mina que alguien explota a escondidas, un encargo honrado, una historia para adultos, carabina, pico y dinamita, un quad, una moto de trial y un volquete con el que hacer portes, una subida de montaña, pesca en el lago, búsqueda de tesoros y dos personajes.",
+  "formato": 2
  },
  "lugares": [
   {

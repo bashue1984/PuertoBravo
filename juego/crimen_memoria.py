@@ -23,6 +23,7 @@ al momento, como siempre): lo que pasa allí lo arbitra el servidor.
 Todo el contenido (números, frases, sucesos, apodos, patrones, grupos) está en data/datos/crimen_memoria.json, que un
 mod puede cambiar con el editor.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -105,7 +106,7 @@ def may(t):
 
 def activo_aqui(p):
     """Nada de este bloque en un servidor en línea: lo que pasa allí lo arbitra el servidor."""
-    return not getattr(p, "en_servidor", False)
+    return contenido.permite(p, "crimen_memoria")
 
 
 class CrimenMemoria:

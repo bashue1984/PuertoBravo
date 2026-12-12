@@ -16,6 +16,7 @@ vida social, así que tampoco esto; en una localidad de otra época, tampoco.
 """
 import random
 
+from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -63,7 +64,7 @@ def frase(k, pers, **kw):
 
 def activo(p):
     from .mudanza import en_otra_epoca
-    return bool(p.cfg["prestar_coche"]) and not p.en_servidor and p.vida_sentimental() and not en_otra_epoca(p)
+    return bool(p.cfg["prestar_coche"]) and contenido.permite(p, "coche_pareja") and p.vida_sentimental() and not en_otra_epoca(p)
 
 
 def ahora(p):
