@@ -1,0 +1,52 @@
+name: Verify catalog ancestry and retained translations
+on:
+  push:
+    branches: ['bugfix/catalog-unknown-base-20261212']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify architecture
+        run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+        env:
+          PUERTOBRAVO_IDIOMA: es
+      - name: Native signed catalog and component contracts
+        run: python -m pytest pruebas/test_cheats_componentes_catalogos_grandes.py pruebas/test_catalogos_componentes.py pruebas/test_cheats_componentes_origen.py pruebas/test_cheats_componentes_reinicio.py -q --tb=short
+      - name: Missing ancestry must not permit a catalog rewrite
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          path = Path("juego/componentes_comunidad.py")
+          fixed = path.read_bytes()
+          subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", "83984134b91bdf7661359cf262f91cf16fd7be8a"], check=True)
+          old = subprocess.check_output(["git", "show", "83984134b91bdf7661359cf262f91cf16fd7be8a:juego/componentes_comunidad.py"])
+          try:
+              path.write_bytes(old)
+              result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_cheats_componentes_catalogos_grandes.py", "-k", "unknown_hash_only", "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
+              print(result.stdout[-5000:])
+              print(result.stderr[-1000:])
+              assert result.returncode == 1 and "2 failed" in result.stdout and "AssertionError" in result.stdout
+          finally:
+              path.write_bytes(fixed)
