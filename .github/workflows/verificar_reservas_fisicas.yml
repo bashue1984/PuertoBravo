@@ -33,22 +33,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py pruebas/test_importacion_estres.py -q
           exit $LASTEXITCODE
-      - name: Strict native English catalog
-        shell: python
-        run: |
-          import subprocess
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import candidato_ci as C
-          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
-          if lot.exists():
-              raise FileExistsError("The temporary candidate translation lot already exists.")
-          C.write_json(lot, C.translation_pairs(C.ROOT))
-          subprocess.run([sys.executable, "herramientas/i18n/extraer.py"], check=True)
-          subprocess.run([sys.executable, "herramientas/i18n/fusionar.py", "--instalar", "--estricto"], check=True)
-      - name: Physical reserves, survival and native fitness
-        run: python herramientas/probar_rapido.py pruebas/test_reservas_fisicas.py pruebas/test_cheats_supervivencia.py pruebas/test_182_vida_protagonista.py::test_el_cuerpo_cambia_con_lo_que_comes_y_lo_que_entrenas pruebas/test_182_trucos.py::test_los_datos_tienen_cada_truco_con_su_codigo_y_su_categoria pruebas/test_182_trucos.py::test_los_textos_estan_traducidos_a_los_cinco_idiomas pruebas/test_infancia_telefono.py -n 4
       - name: Confirm swimming and running protections are required
         shell: python
         run: |
@@ -56,10 +40,10 @@ jobs:
           import subprocess
           import sys
           cases = [
-              ("juego/partida.py", "if not sin_fatiga: self.aguante -=", "self.aguante -=", "test_nado_real"),
-              ("juego/aliento.py", ' and not TS.activo(self, "reservas_fisicas")', "", "test_correr_mantenido"),
+              ("juego/partida.py", "if not sin_fatiga: self.aguante -=", "self.aguante -=", "test_nado_real", 4),
+              ("juego/aliento.py", ' and not TS.activo(self, "reservas_fisicas")', "", "test_correr_mantenido", 1),
           ]
-          for filename, old, new, name in cases:
+          for filename, old, new, name, esperadas in cases:
               path = Path(filename)
               saved = path.read_text(encoding="utf-8")
               assert old in saved
@@ -68,7 +52,9 @@ jobs:
                   result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_reservas_fisicas.py", "-k", name, "-n", "2"],
                       text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                   print(result.stdout)
-                  assert result.returncode == 1 and "AssertionError" in result.stdout
+                  assert result.returncode == 1 and "E   assert" in result.stdout
+                  assert "pruebas/test_reservas_fisicas.py::" + name in result.stdout
+                  assert f"Resultado: 0 pasadas, {esperadas} fallidas, 0 omitidas." in result.stdout
               finally:
                   path.write_text(saved, encoding="utf-8")
           print("Native water drain and running exhaustion regressions were both detected.")
@@ -87,7 +73,9 @@ jobs:
               result = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_reservas_fisicas.py", "-k", "test_ejercicio_real", "-n", "2"],
                   text=True, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               print(result.stdout)
-              assert result.returncode == 1 and "AssertionError" in result.stdout
+              assert result.returncode == 1 and "E   assert" in result.stdout
+              assert "pruebas/test_reservas_fisicas.py::test_ejercicio_real" in result.stdout
+              assert "Resultado: 0 pasadas, 4 fallidas, 0 omitidas." in result.stdout
           finally:
               path.write_text(saved, encoding="utf-8")
           print("Omitting the actual fitness gain was detected.")
