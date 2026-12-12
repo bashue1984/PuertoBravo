@@ -36,5 +36,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
+      - name: Regenerate and validate the strict English catalog
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from herramientas import candidato_ci as C
+          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
+          if lot.exists():
+              raise FileExistsError(str(lot))
+          C.write_json(lot, C.translation_pairs(C.ROOT))
+          for args in (["herramientas/i18n/extraer.py"],
+                       ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]):
+              subprocess.run([sys.executable, *args], check=True)
       - name: Read Options and Cheats F1 help through native keyboard input
         run: python -m pytest pruebas/test_ayuda_f1_ingles.py -q -s

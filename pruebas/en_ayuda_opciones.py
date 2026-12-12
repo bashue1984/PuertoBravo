@@ -67,7 +67,8 @@ def test_opciones_f1_en_ingles(robot):
         nonlocal leidas
         pantalla = Menu(robot.app, "Options help", opciones)
         robot.app.abrir(pantalla)
-        for fila in list(pantalla.opciones):
+        for indice in range(len(pantalla.opciones)):
+            fila = pantalla.opciones[indice]
             _leer_f1(robot, pantalla, fila, malas)
             leidas += 1
             hijas = getattr(fila, "hijas", None)
