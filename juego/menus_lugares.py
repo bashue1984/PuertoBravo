@@ -5,8 +5,7 @@ import random
 
 from . import contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje
 from .extras import agua_de
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from .menus import Menu, Opcion
+from .menus import Menu, Opcion, pedir_numero
 from . import limpieza
 from . import astillero
 from . import agua_libre
@@ -29,9 +28,6 @@ from . import vestuario
 from . import guardar_escaso
 from . import contratos
 from . import navegacion_interiores
-=======
-from .menus import Menu, Opcion, pedir_numero
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -752,12 +748,7 @@ def banco(p, l):
         from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
         ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
     if not p.en_servidor:
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-        ops.insert(10, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
-=======
-        from . import menus_honrado as mh
         ops.insert(12, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
                              ayuda=tr("Pedir un crédito personal, ver tus cuotas y liquidarlas, y consultar lo que te van a cobrar de facturas e impuestos. "
                                    "Lo que te prestan depende de tu prestigio, de tus ingresos estables y de tus antecedentes.")))
     _menu(p, l, ops)
@@ -976,15 +967,7 @@ def taberna(p, l):
            Opcion(lambda: tr('Contratar un guardaespaldas: {int} euros').format(int=(int(p.precio('guardaespaldas_taberna', 300) * p.hon_fama_factor()))), contratar, ayuda=tr("Te sigue a pie, sube contigo a los vehículos y dispara a tus enemigos. Máximo dos.")),
            Opcion(tr("Despedir a los guardaespaldas"), despedir, ayuda=tr("Se van todos los que llevas y dejan de cobrarte cada medianoche.")),
            Opcion(tr("Tablón de encargos: ver los contratos de hoy"), contrato, ayuda=tr("Tres encargos para elegir, cada uno de una manera: quitar de en medio a alguien con sus guardaespaldas, cazar a uno que huye en coche, "
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-                  "entrar a buscarle a un local, seguir a su recadero hasta la guarida, dar un escarmiento sin matar, recuperar algo robado o proteger a alguien. Cada contrato cumplido hace los siguientes más difíciles y mejor pagados."))]
-    ops.append(lot.opcion_en_local(p, l))
-    ops[0:0] = espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: p.app.cerrar(m))
-=======
                   "entrar a buscarle a un local, seguir a su recadero hasta la guarida, dar un escarmiento sin matar, recuperar algo robado, proteger a alguien o distraer a la policía en una redada. Cada contrato cumplido hace los siguientes más difíciles y mejor pagados."))]
-    from . import loteria as lot
     ops.append(lot.opcion_en_local(p, l))
-    from . import espectaculos                                   # los conciertos de la taberna, si los tiene (1.8.3)
     ops[0:0] = contratos.opciones_redada(p, l) + espectaculos.opciones_lugar(p, l, Menu, Opcion, lambda: p.app.cerrar(m))
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
     m = _menu(p, l, ops)

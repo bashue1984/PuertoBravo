@@ -5,13 +5,9 @@ import random
 
 import pygame
 
-<<<<<<< 60b3e22df410947b9c5292bc15debb6b3671310a
-from . import mundo as M
+from . import mundo as M, tiempo_real
 from . import trucos_juegos
 from . import vehicle_conversion
-=======
-from . import mundo as M, tiempo_real
->>>>>>> b1cda596969c685ee1b0a86905c169ebe12ce5fe
 
 
 class ExploradorMapa:
