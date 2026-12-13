@@ -1,5 +1,8 @@
 """La aceptación del actualizador sucede después de construir la aplicación."""
 import importlib
+from types import SimpleNamespace
+
+import pygame
 
 import pytest
 
@@ -34,3 +37,45 @@ def test_el_arranque_no_finaliza_actualizacion_antes_de_construir_app(monkeypatc
     else:
         assert entrada.main() == 0
         assert pasos == ["construir", "finalizar", "bucle"]
+
+
+@pytest.mark.parametrize("cancelar", [False, True])
+def test_la_limpieza_se_programa_y_la_cancelacion_llega_al_trabajador(monkeypatch, tmp_path, cancelar):
+    pasos, voces, pantallas = [], [], []
+    monkeypatch.setattr(AF.sys, "argv", ["PuertoBravo.exe", "--tras-actualizar"])
+    monkeypatch.setattr(AF.A, "carpeta_programa", lambda: str(tmp_path))
+    monkeypatch.setattr(registro, "info", lambda *args, **kwargs: None)
+    monkeypatch.setattr(registro, "aviso", lambda *args, **kwargs: None)
+    app = SimpleNamespace(pruebas=True, abrir=pantallas.append,
+                          cerrar=lambda pantalla: pasos.append("cerrar"),
+                          decir=lambda texto, *args: voces.append(texto),
+                          son=lambda *args, **kwargs: None)
+    def finalizar(programa, argumentos, cancelado=None):
+        pasos.append("verificar")
+        assert programa == str(tmp_path)
+        assert argumentos == ["PuertoBravo.exe", "--tras-actualizar"]
+        assert cancelado() is cancelar
+        return {"completados": 0 if cancelar else 1, "pendientes": 1 if cancelar else 0,
+                "error": "Limpieza cancelada" if cancelar else "", "rutas": []}
+    monkeypatch.setattr(AF, "finalizar", finalizar)
+    AF.al_arrancar(app)
+    assert pasos == [] and len(pantallas) == 1
+    tarea = pantallas[0]
+    assert tarea.cancelacion_segura and tarea.hilo is None
+    if cancelar:
+        tarea.tecla(SimpleNamespace(key=pygame.K_ESCAPE))
+    tarea.actualizar(0)
+    assert pasos == ["verificar", "cerrar"]
+    assert tarea.entregada and tarea.hecho
+    tarea.paso_fondo()
+    assert pasos == ["verificar", "cerrar"]
+    terminado = "volverá a intentar" if cancelar else "eliminado sus copias"
+    assert sum(terminado in texto for texto in voces) == 1
+
+
+def test_arranque_normal_sin_recibos_no_abre_tarea(monkeypatch, tmp_path):
+    pantallas = []
+    monkeypatch.setattr(AF.sys, "argv", ["PuertoBravo.exe"])
+    monkeypatch.setattr(AF.A, "carpeta_programa", lambda: str(tmp_path))
+    AF.al_arrancar(SimpleNamespace(abrir=pantallas.append))
+    assert pantallas == []

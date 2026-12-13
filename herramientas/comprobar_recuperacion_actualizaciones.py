@@ -1,4 +1,5 @@
 """Demuestra que la recuperación detecta daños a otros intentos y paquetes distintos."""
+import argparse
 import os
 import subprocess
 import sys
@@ -26,7 +27,12 @@ CONTROLES = [
 
 
 if __name__ == "__main__":
-    for nombre, cambio, caso in CONTROLES:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--control", choices=("aislamiento", "verificacion", "todos"), default="todos")
+    elegido = parser.parse_args().control
+    for clave, (nombre, cambio, caso) in zip(("aislamiento", "verificacion"), CONTROLES):
+        if elegido not in ("todos", clave):
+            continue
         seleccion = "pruebas/test_actualizacion_recuperacion.py::" + caso
         codigo = cambio + "\nimport pytest\nraise SystemExit(pytest.main(" + repr([seleccion, "-q"]) + "))"
         resultado = subprocess.run([sys.executable, "-c", codigo], check=False)

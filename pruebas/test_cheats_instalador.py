@@ -407,8 +407,13 @@ def test_instalador_aislado_reabre_con_token_y_limpia_solo_su_preparacion(monkey
     assert propia.is_dir() and copia.is_dir()
     if not fallar:
         monkeypatch.setattr(E, "VERSION", "9.0.0")
+        activa = Path(A.preparar_preparacion())
+        (activa / "descarga.parcial").write_bytes(b"otro intento activo")
         AF.finalizar(str(programa), sys.argv)
         assert not propia.exists() and not copia.exists()
+        assert (activa / "descarga.parcial").read_bytes() == b"otro intento activo"
+        assert Path(A.carpeta_preparacion()) == activa
+        assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
     else:
         assert _archivos(copia / "data/source") == antes
     assert (raiz / "juego/antiguo.bin").read_bytes() == b"descarga anterior conservada"
@@ -468,8 +473,14 @@ def test_limpieza_pendiente_por_bloqueo_se_reintenta_sin_instalar_otra_vez(monke
     assert not propia.exists() and not copia.exists()
     assert _archivos(programa / "data/source") == actualizado
     assert (raiz / "componentes/diario.json").read_bytes() == b"diario de componentes conservado"
+    propia.mkdir()
+    copia.mkdir()
+    (propia / "no_reclamar.txt").write_bytes(b"preparacion posterior")
+    (copia / "no_reclamar.txt").write_bytes(b"copia posterior")
     AF.finalizar(str(programa), [str(programa / A.EJECUTABLE)])
     assert _archivos(programa / "data/source") == actualizado
+    assert (propia / "no_reclamar.txt").read_bytes() == b"preparacion posterior"
+    assert (copia / "no_reclamar.txt").read_bytes() == b"copia posterior"
 
 
 def test_plan_cambiado_no_autoriza_borrar_otra_copia_de_la_misma_version(monkeypatch, tmp_path):
@@ -492,3 +503,43 @@ def test_plan_cambiado_no_autoriza_borrar_otra_copia_de_la_misma_version(monkeyp
     AF.finalizar(str(programa), [str(programa / A.EJECUTABLE), *arranque.split()])
     assert not propia.exists() and not copia.exists()
     assert _archivos(ajena) == datos_ajenos
+
+
+
+def test_instalacion_antigua_verificada_retira_copia_y_preparacion_fija(monkeypatch, tmp_path):
+    programa, nueva = _paquete(monkeypatch, tmp_path)
+    monkeypatch.setattr(A, "carpeta_programa", lambda: str(programa))
+    raiz = Path(A.carpeta_trabajo())
+    propia = raiz / "juego"
+    propia.mkdir(parents=True)
+    marca = {"formato": 1, "programa": AC._normal(str(programa)),
+             "carpeta": AC._normal(str(propia)), "pid": -1}
+    (propia / AC.MARCADOR).write_text(json.dumps(marca), encoding="utf-8")
+    destino = propia / "nueva"
+    nueva.rename(destino)
+    _poner(raiz, "componentes/diario.json", b"diario conservado")
+    bat, copia = _generar(programa, destino)
+    assert copia.name.isascii() and copia.name.isdigit()
+    _, arranque = _ejecutar(bat, programa)
+    assert arranque == A.ARG_TRAS_ACTUALIZAR
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE), arranque])
+    assert not propia.exists() and not copia.exists()
+    assert (raiz / "componentes/diario.json").read_bytes() == b"diario conservado"
+    assert (programa / "data/config/opciones.json").read_text() == "opciones privadas inalteradas"
+    assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
+
+
+def test_cancelacion_de_limpieza_conserva_copia_hasta_el_arranque_siguiente(monkeypatch, tmp_path):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    bat, copia = _generar(programa, nueva)
+    _, arranque = _ejecutar(bat, programa)
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    argumentos = [str(programa / A.EJECUTABLE), *arranque.split()]
+    respaldo, preparacion = _archivos(copia), _archivos(propia)
+    AF.finalizar(str(programa), argumentos, cancelado=lambda: True)
+    assert _archivos(copia) == respaldo and _archivos(propia) == preparacion
+    AF.finalizar(str(programa), argumentos)
+    assert not propia.exists() and not copia.exists()
+    assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
+    assert (programa / "data/config/opciones.json").read_text() == "opciones privadas inalteradas"

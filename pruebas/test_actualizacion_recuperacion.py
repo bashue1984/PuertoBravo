@@ -225,23 +225,25 @@ def test_limpiar_un_intento_anterior_no_quita_propiedad_del_nuevo(tmp_path):
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Uniones de directorios de Windows")
-@pytest.mark.parametrize("dentro", [False, True])
-def test_union_de_windows_no_autoriza_reserva_ni_limpieza(tmp_path, dentro):
+@pytest.mark.parametrize("zona", ["raiz", "descendiente", "antecesor"])
+def test_union_de_windows_no_autoriza_reserva_ni_limpieza(tmp_path, zona):
     raiz, programa, externo = tmp_path / "trabajo", tmp_path / "programa", tmp_path / "externo"
     externo.mkdir()
     (externo / "conservar.bin").write_bytes(b"no pertenece al actualizador")
-    if dentro:
+    if zona == "descendiente":
         propia = Path(AC.preparar(str(raiz), str(programa)))
         token = AC.token(str(raiz), str(programa), str(propia))
         enlace = propia / "enlace"
     else:
         enlace = raiz
+        if zona == "antecesor":
+            raiz = enlace / "intermedia" / "actualizacion"
         token = "a" * 32
     resultado = subprocess.run([A.de_windows("cmd.exe"), "/d", "/c", "mklink", "/J", str(enlace), str(externo)],
                                capture_output=True, check=False, timeout=20,
                                creationflags=subprocess.CREATE_NO_WINDOW)
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
-    if dentro:
+    if zona == "descendiente":
         assert not AC.limpiar(str(raiz), str(programa), token=token)
         assert propia.is_dir()
     else:
