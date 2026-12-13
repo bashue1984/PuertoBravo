@@ -323,7 +323,7 @@ def test_caja_con_guardias_inicia_mision_sin_regalar_el_dinero(robot):
     elegir(robot,l,"tab")
     saldo=p.j.dinero
     robot.tecla(pygame.K_e)
-    assert p.mision and p.mision["id"] == "atraco_local"
+    assert p.mision and p.mision["def"]["id"] == "atraco_local"
     assert p.mision["enemigos"] and p.j.dinero == saldo
     assert p.atracadas[l.id] == p.dia
 
@@ -341,20 +341,29 @@ def test_tab_sin_resultados_limpia_seleccion_anterior(robot):
 
 
 def test_objeto_decorativo_y_barrera_no_se_convierten_en_botin(robot):
+    from juego import trucos_obstaculos as OB
+    from pruebas.test_cheats import _calle_despejada
     p=partida(robot)
-    x,y=p.pos()
-    for tipo,barrera in (("marcador",False),("dinero",True)):
-        o=Objeto(tipo,"Señal sin botín",x+5,y)
-        o.valor=100
-        if barrera:
-            o.tr_obstaculo="barrera"
-        p.objetos.append(o)
-        elegir(robot,o,"tab")
+    x,y=_calle_despejada(p)
+    p.teletransportar(x,y)
+    o=Objeto("marcador","Señal sin botín",x+5,y)
+    o.valor=100
+    p.objetos.append(o)
+    _poner(p,"obstaculos_jugador")
+    for rumbo in (0,90,180,270):
+        p.j.rumbo=rumbo
+        OB.desplegar(p,"barrera")
+        if OB._lista(p):
+            break
+    assert OB._lista(p)
+    barrera=next(q for q in p.objetos if getattr(q,"tr_obstaculo",None) is not None)
+    for objeto in (o,barrera):
+        elegir(robot,objeto,"tab")
         saldo=p.j.dinero
         robot.tecla(pygame.K_e)
-        assert o in p.objetos and not getattr(o,"recogido",False) and p.j.dinero==saldo
+        assert objeto in p.objetos and not getattr(objeto,"recogido",False) and p.j.dinero==saldo
         assert "no queda nada" in robot.dicho()
-        p.objetos.remove(o)
+    assert OB._lista(p)
 
 
 def test_objeto_valioso_sin_hueco_permanece_y_se_recoge_una_sola_vez(robot,monkeypatch):

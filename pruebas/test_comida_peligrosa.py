@@ -453,3 +453,31 @@ def test_denegaciones_se_oyen_y_menu_ingles_tiene_ayuda(robot, monkeypatch):
         assert l["n"] == 2
     finally:
         i18n.cargar("es")
+
+def test_veneno_autorizado_sigue_en_espiritu_sin_permitir_nuevos_ataques(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    lugar = next(x for x in p.mundo.lugares.values() if x.tipo == "bar")
+    m = {"id": "comida_espiritu", "titulo": "Encargo pendiente", "lugar": lugar.id,
+         "recompensa": {"dinero": 91},
+         "pasos": [{"tipo": "eliminar", "lugar": lugar.id, "ya": True,
+                    "enemigos": [{"nombre": "Objetivo del encargo", "n": 1, "arma": "punos", "salud": 50}]}]}
+    p.iniciar_mision(m)
+    q = p.mision["enemigos"][0]
+    q.x, q.y, q.tipo = p.j.x+3, p.j.y, "civil"
+    q.agresor = q.hostil = False
+    impactar(p, q, lote(p, 1, 19))
+    p.sis.comida_peligrosa.tiempo(1)
+    assert CP._estado(q)["efectos"][0]["fuente"]["testigo"]
+    p.sis.espiritu.desbloquear_1929()
+    assert p.sis.espiritu.entrar(motivo="voluntario")
+    salud = q.salud
+    p.danar_persona(q, 1000)
+    assert q.salud == salud and not p.sis.comida_peligrosa.dano_pendiente(q)
+    assert not p.sis.comida_peligrosa.lanzar(lote(p, 1))
+    assert "comida_espiritu" not in p.completadas
+    p.sis.comida_peligrosa.tiempo(20)
+    assert q.muerto and q._causa_baja_jugador and p.j.puntos_busqueda > 0
+    assert not p.sis.comida_peligrosa.dano_pendiente(q)
+    assert p.sis.espiritu.reencarnar()
+    p.actualizar_mision(.1)
+    assert "comida_espiritu" in p.completadas

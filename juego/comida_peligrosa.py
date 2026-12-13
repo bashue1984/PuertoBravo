@@ -245,8 +245,7 @@ class ComidaPeligrosa(Subsistema):
             fuente = _fuente(p)
             fuente["cuerpo"] = marca.get("autor", _cuerpo(p))
             fuente["nombre"] = marca.get("nombre", p.j.nombre)
-        estado = _estado(q)
-        estado["receptor"] = C.cuerpo(p, q).get("id")
+        estado = _propio(p, q)
         estado.setdefault("efectos", []).append({
             "id": str(uuid.uuid4()), "tipo": "veneno" if L.envenenado(lote) else "podrida",
             "fuente": copy.deepcopy(fuente), "espera": AJ("minutos_efecto"), "resta": AJ("duracion")})
@@ -258,6 +257,18 @@ class ComidaPeligrosa(Subsistema):
             if (q is victima or math.dist(A.posicion(p, q), A.posicion(p, victima)) <= AJ("radio_testigos")
                     and J.linea_visible(p, q, victima)):
                 _propio(p, q)["cautela"] = True
+
+    def dano_pendiente(self, q):
+        """Solo el efecto vencido que este sistema está aplicando ahora."""
+        dato = getattr(self, "_dano_actual", None)
+        if not isinstance(dato, tuple) or len(dato) != 2 or dato[0] is not q:
+            return False
+        efecto = dato[1]
+        estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa", {})
+        return (self.p.app.partida is self.p and L.activo(self.p) and _vivo(self.p, q, visible=False)
+                and self.receptor_valido(q, estado) and any(e is efecto for e in estado.get("efectos", []))
+                and _num(efecto.get("espera")) <= 0
+                and efecto.get("fuente", {}).get("cuerpo") == _cuerpo(self.p))
 
     def herir(self, q, efecto, dano):
         p = self.p
@@ -271,6 +282,8 @@ class ComidaPeligrosa(Subsistema):
         if propio and fuente.get("defensa"):
             q.agresor, q.provocado = True, False
         p._rn_lesion_en_curso = q
+        previo_dano = getattr(self, "_dano_actual", None)
+        self._dano_actual = (q, efecto)
         try:
             autor = next((a for a in N.actores(p) if C.cuerpo(p, a).get("id") == fuente.get("cuerpo")), None) if not propio else None
             dato = {"tipo": "gas_doloroso", "jugador": propio, "x": q.x, "y": q.y,
@@ -278,6 +291,7 @@ class ComidaPeligrosa(Subsistema):
             with J.con_evento(p, fuente.get("evento"), testigo=fuente.get("testigo", False)):
                 R.con_causa(p, fuente.get("testigo", False), E._herir, p, q, dano, dato)
         finally:
+            self._dano_actual = previo_dano
             p._rn_lesion_en_curso = antes
             if not getattr(q, "muerto", False):
                 q.agresor, q.provocado = agresor, provocado
