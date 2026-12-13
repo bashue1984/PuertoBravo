@@ -164,12 +164,12 @@ def test_local_nativo_y_taller_armas_conservan_titulos_no_existencias(robot):
     p.j.dinero = P.precio(p, l) + P.precio(p, w) + 100
     assert P.comprar(p, l) and P.comprar(p, w)
     assert p.j.locales[l.id]["modo"] == "propio" and p.imp_tuyo(w)
-    p.j.taller_armas["reserva_personal"] = 9
+    p.j.taller_armas.stock["pistola"] = 9
     tasa = int(L.ingreso(p, l) * p.sis.clientela.factor(l))
     assert tasa > 0
     ir(p, "casa_abuela")
     assert p.imp_tuyo(w) and p.j.locales[l.id]["modo"] == "propio"
-    assert "reserva_personal" not in p.j.taller_armas
+    assert p.j.taller_armas.stock.get("pistola", 0) == 0
     ultimo = P.libro(p)["llegadas"][ET.estado(p)["viajes"]["ultimo"]["id"]]
     assert ultimo["negocios"] == tasa * P.dias_acumulados()
 
@@ -218,6 +218,7 @@ def test_titular_real_conserva_actor_y_empleo_tras_cargar(robot):
     assert P.comprar(p, l)
     assert q in p.personas and not q.muerto and q.salud == 73
     assert C.cuerpo(p, q) is cuerpo and q.empleo_temporal["id"] == jefe["id"]
+    assert q.ficha["empleo"] == l.id
     assert jefe["dinero"] == 23 + coste
     assert not jefe["resuelto"] and not P.comprar(p, l)
     p.dia += 1
@@ -228,6 +229,7 @@ def test_titular_real_conserva_actor_y_empleo_tras_cargar(robot):
     actores = [q for q in r.personas if getattr(q, "_sucesion_jefe", None) == jefe["id"]]
     assert len(actores) == 1 and actores[0].salud == 73
     assert actores[0].empleo_temporal["id"] == jefe["id"]
+    assert actores[0].ficha["empleo"] == l.id
 
 
 def test_permiso_en_linea_y_cuerpo_observador_rechazan_compra(robot):
@@ -323,3 +325,54 @@ def test_compra_remota_retiene_titular_del_perfil_de_su_epoca(robot):
     assert len(vivos) == 1 and vivos[0].salud == 69.
     assert C.cuerpo(p, vivos[0])["id"] == ident
     assert vivos[0].empleo_temporal["id"] == jefe["id"]
+
+
+def test_compra_anexo_y_banco_permanecen_en_gestion_remota(robot, monkeypatch):
+    from juego import produccion_anexos as A
+    p = partida(robot, permitir_trucos=False)
+    p.cfg["produccion_temporal"] = True
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) + 100000
+    identidad, mapa, lugar = C.cuerpo(p), p.mundo, p.pos()
+    P.menu_inmueble(p, l)
+    m = p.app.pila[-1]
+    next(o.accion for o in m.opciones if o.texto.startswith("Comprar el inmueble:"))()
+    assert p.app.pila[-1] is m
+    cobros = []
+    pagar = p.pagar_sin_fiar
+    def pago(n):
+        cobros.append(n)
+        return pagar(n)
+    monkeypatch.setattr(p, "pagar_sin_fiar", pago)
+    next(o.accion for o in m.opciones if o.texto.startswith("Instalar anexo de producción:"))()
+    assert p.app.pila[-1] is m
+    assert A.taller(p, l)["epoca"] == "presente"
+    next(o.accion for o in m.opciones if o.texto.startswith("Añadir banco de armas:"))()
+    assert p.app.pila[-1] is m and A.taller(p, l)["armas"]
+    assert cobros == [A.AJ.entero("instalacion_precio"), A.AJ.entero("banco_precio")]
+    assert C.cuerpo(p) is identidad and p.mundo is mapa and p.pos() == lugar
+    assert l.tipo == "negocio"
+    assert not any(o.texto.startswith(("Fabricar lote", "Recoger producto")) for o in m.opciones)
+
+
+def test_restauracion_remota_no_cierra_menu_y_exige_tiempo_completo(robot, monkeypatch):
+    p = partida(robot, permitir_trucos=False)
+    pasado(p)
+    l = next(l for l in p.lugares.values() if P.RH.ficha(l) and P.RH.ficha(l)["reciclaje"])
+    f = P.RH.ficha(l)
+    p.j.dinero = P.precio(p, l) + f["obras"] + 100000
+    P.menu_inmueble(p, l)
+    m = p.app.pila[-1]
+    next(o.accion for o in m.opciones if o.texto.startswith("Comprar el inmueble:"))()
+    saldo = p.j.dinero
+    nativo = p.pasar_horas
+    monkeypatch.setattr(p, "pasar_horas", lambda horas: None)
+    next(o.accion for o in m.opciones if o.texto.startswith("Restaurar el edificio:"))()
+    assert p.app.pila[-1] is m and p.j.dinero == saldo and not P.RH.restaurado(p, l)
+    monkeypatch.setattr(p, "pasar_horas", nativo)
+    next(o.accion for o in m.opciones if o.texto.startswith("Restaurar el edificio:"))()
+    assert p.app.pila[-1] is m and P.RH.restaurado(p, l)
+    assert p.j.empresa[l.id]["encargado"]
+    assert p.j.stats["edificios_restaurados"] == 1
+    assert any(o.texto == "Mejorar el negocio" for o in m.opciones)

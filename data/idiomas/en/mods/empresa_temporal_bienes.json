@@ -80,6 +80,9 @@
     "{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.": "{nombre} is moored at {puerto}, with its condition and contents preserved. Your other boat remains registered.",
     "Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado, o amarrado si es un barco, y su modelo puede producirse en ambas épocas.": "You manufacture {nombre} using {piezas} components and {euros} euros. It is parked, or moored if it is a boat, and its model can be produced in both eras.",
     "No hay un embarcadero disponible en esta época.": "There is no available mooring in this era.",
-    "Recibos recientes conservados": "Recent receipts to retain"
+    "Recibos recientes conservados": "Recent receipts to retain",
+    "No hay un embarcadero disponible en la otra época.": "There is no available mooring in the other era.",
+    "Restaurar el edificio: {euros} euros y {horas} horas": "Restore the building: {euros} euros and {horas} hours",
+    "Encarga la obra con su coste y duración normales. Solo se paga y completa si termina todo el tiempo y sigues gestionando la misma propiedad.": "Commission restoration at its normal cost and duration. It is paid for and completed only when all the time passes and you still manage the same property."
   }
 }

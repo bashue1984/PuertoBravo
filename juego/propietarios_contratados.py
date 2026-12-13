@@ -41,9 +41,13 @@ def contratar(p, l, precio):
         anterior["precio_pagado"] = anterior.get("precio_pagado", 0) + precio
         anterior["dinero"] = anterior.get("dinero", 0) + precio
         anterior.pop("oferta", None)
+        if p.j.contrato.get("sucesion_jefe") == anterior["id"]:
+            SL.cerrar_turnos(p, p.j.contrato)
+            p.j.contrato = {}
         for q, registro in getattr(p, "_sucesion_actores", {}).items():
             if registro is anterior and getattr(q, "_sucesion_jefe", None) == anterior["id"]:
                 q.empleo_temporal = copy.deepcopy(puesto)
+                q.ficha = dict(getattr(q, "ficha", None) or {}, empleo=l.id)
                 q.dinero = getattr(q, "dinero", 0) + precio
 
 

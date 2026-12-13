@@ -42,6 +42,10 @@ def motivo(p, v):
         return tr("Ese vehículo ya no está disponible.")
     if v is not p.j.veh and not propio(p, v):
         return tr("Selecciona el vehículo que ocupas o uno de tu propiedad.")
+    if v.modelo.get("barco") and propio(p, v) and not any(l.tipo == "embarcadero"
+            and ("1929" if getattr(p.mapas[l.mapa], "epoca", None) == 1929 else "presente") != ET.epoca(p)
+            for l in p.lugares.values()):
+        return tr("No hay un embarcadero disponible en la otra época.")
     if v.tag or getattr(v, "alquilado", False) or getattr(v, "con_chofer", False) or hasattr(v, "_rv_propietario"):
         return tr("Los vehículos prestados, alquilados o de un encargo no se trasladan.")
     if getattr(p, "trabajo", None) or getattr(p, "_tr_ferro_cabina", None):
@@ -94,7 +98,7 @@ def prototipo(p, modelo):
     vivo = next((v for v in p.vehiculos if not v.muerto and v.salud > 0
         and v.modelo["id"] == modelo and getattr(v, "_rv_id", None) in instancias
         and instancias[v._rv_id].get("era") == ET.epoca(p)), None)
-    return vivo or next((b for b in p.j.barcos if b.get("modelo") == modelo
+    return vivo or next((b for b in p.j.barcos if b.get("modelo") == modelo and b.get("salud", 0) > 0
         and de_ficha(b) in instancias and instancias[de_ficha(b)].get("era") == ET.epoca(p)), None)
 
 
@@ -124,7 +128,8 @@ def resumir(estado, fila, viaje):
     token = fila["id"]
     fila.clear()
     fila.update(id=token, viaje=viaje["id"], numero=viaje["numero"], entregado=True)
-    anteriores = [k for k, f in estado["traslados"].items() if f.get("entregado") and k != viaje["id"]]
+    anteriores = sorted((k for k, f in estado["traslados"].items() if f.get("entregado") and k != viaje["id"]),
+        key=lambda k: estado["traslados"][k].get("numero", 0))
     limite = max(1, AJ.entero("historial_recibos"))
     for k in anteriores[:max(0, len(anteriores) + 1 - limite)]:
         estado["traslados"].pop(k)

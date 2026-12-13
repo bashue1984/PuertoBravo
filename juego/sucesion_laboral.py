@@ -250,6 +250,8 @@ def entrando_mapa(p):
                 setattr(q, k, copy.deepcopy(e[k]))
         q.tag, q._sucesion_jefe = TAG, e["id"]
         q.empleo_temporal = copy.deepcopy(e.get("empleo_temporal", {}))
+        if q.empleo_temporal:
+            q.ficha = dict(getattr(q, "ficha", None) or {}, empleo=l.id)
         q.salud = max(0.0, _numero(q.salud))
         if q.salud <= 0:
             e.update(muerto=True, causa_jugador=e.get("causa_jugador"))

@@ -6,6 +6,7 @@ from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC
 from .imperio import TIPOS as TIPOS_IMPERIO
+from . import produccion_objetos as PO, alivio_actividades as AA
 from .menus import Menu, Opcion
 from .ajustes import Ajustes
 from .i18n import tr
@@ -189,6 +190,27 @@ def comprar(p, l):
     return True
 
 
+def restaurar_remoto(p, l):
+    f = RH.ficha(l)
+    if not permitido(p) or not edificio(p, l) or not f or not propio(p, l.id) or RH.restaurado(p, l):
+        return False
+    if p.j.dinero < f["obras"]:
+        return False
+    j, cuerpo, mundo = p.j, C.cuerpo(p), p.mundo
+    if AA.pasar(p, f["horas"], True) is None:
+        return False
+    if (not permitido(p) or p.j is not j or C.cuerpo(p) is not cuerpo or p.mundo is not mundo
+            or not edificio(p, l) or not propio(p, l.id) or RH.restaurado(p, l)
+            or RH.ficha(l) != f or not p.pagar_sin_fiar(f["obras"])):
+        return False
+    if l.id not in p.j.propiedades:
+        p.j.propiedades.append(l.id)
+    if not RH.terminar_obra(p, l):
+        return False
+    recordar(p, l.id)
+    return True
+
+
 @registrar
 class PatrimonioEpocas(Subsistema):
     nombre = "patrimonio_epocas"
@@ -239,22 +261,23 @@ class PatrimonioEpocas(Subsistema):
         aplicar(p)
         cartera(p)["ultima_llegada"] = viaje["numero"]
         while len(e["llegadas"]) >= max(1, AJ.entero("historial_recibos")):
-            e["llegadas"].pop(next(iter(e["llegadas"])))
+            e["llegadas"].pop(min(e["llegadas"], key=lambda k: e["llegadas"][k].get("numero", 0)))
         salida = e["salidas"].pop(viaje["id"], None)
         if not salida or salida["linea"] != l["id"]:
-            e["llegadas"][viaje["id"]] = {"linea": l["id"], "cuerpo": C.cuerpo(p)["id"], "dias": 0, "negocios": 0, "rentas": 0}
+            e["llegadas"][viaje["id"]] = {"linea": l["id"], "numero": viaje["numero"], "cuerpo": C.cuerpo(p)["id"], "dias": 0, "negocios": 0, "rentas": 0}
             return
         dias = salida["dias"]
         negocios = {lid: n * dias for lid, n in salida["negocios"].items() if lid in p.j.propiedades}
         rentas = {lid: n * dias for lid, n in salida["rentas"].items() if lid in p.j.propiedades and lid in p.j.alquiladas}
         locales = {lid: n * dias for lid, n in salida.get("locales", {}).items() if propio(p, lid)}
         # El recibo se consume antes de los sonidos y avisos nativos.
-        e["llegadas"][viaje["id"]] = {"linea": l["id"], "cuerpo": C.cuerpo(p)["id"],
+        e["llegadas"][viaje["id"]] = {"linea": l["id"], "numero": viaje["numero"], "cuerpo": C.cuerpo(p)["id"],
             "dias": dias, "negocios": sum(negocios.values()) + sum(locales.values()), "rentas": sum(rentas.values())}
         for lid, n in rentas.items():
             a = p.j.alquiladas[lid]
             a["cobrado"] = _entero(a.get("cobrado")) + n
-        abonar_rentas(p, sum(rentas.values()))
+        if rentas:
+            abonar_rentas(p, sum(rentas.values()))
         _cajas(p, negocios)
         ingreso_local = sum(locales.values())
         if p.j.cobro_negocios == "banco":
@@ -313,7 +336,7 @@ def menu_inmueble(p, l):
                 return
             fn(*args)
             if actual():
-                if l.id in p.j.propiedades:
+                if propio(p, l.id):
                     recordar(p, l.id)
                 m.refrescar(False)
         return accion
@@ -328,11 +351,15 @@ def menu_inmueble(p, l):
         if not actual():
             return []
         ops = [Opcion(l.desc, ayuda=tr("Descripción del edificio. No activa servicios ni escenas en su interior."))]
-        if l.id not in p.j.propiedades:
+        if not propio(p, l.id):
             ops.append(Opcion(tr("Comprar el inmueble: {euros} euros").format(euros=precio(p, l)),
                 hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))
         else:
             ops.append(Opcion(tr("Este inmueble es tuyo"), ayuda=tr("El título persiste entre épocas. Una vivienda vacía o un monumento no generan un alquiler ficticio.")))
+            if RH.ficha(l) and not RH.restaurado(p, l):
+                ops.append(Opcion(tr("Restaurar el edificio: {euros} euros y {horas} horas").format(
+                    euros=RH.ficha(l)["obras"], horas=RH.ficha(l)["horas"]), hacer(restaurar_remoto, p, l),
+                    ayuda=tr("Encarga la obra con su coste y duración normales. Solo se paga y completa si termina todo el tiempo y sigues gestionando la misma propiedad.")))
             if l.tipo == "casa":
                 ops.append(Opcion(tr("Amueblar la vivienda"), hacer(sistemas.menu_muebles, p, l, Menu, Opcion),
                     ayuda=tr("Compra los muebles nativos y conserva sus efectos y precios. La entrega no transporta tu inventario personal entre épocas.")))
@@ -365,6 +392,7 @@ def menu_inmueble(p, l):
                     Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=tr("Alterna los precios nativos del local.")),
                     Opcion(tr("Cambiar horario"), hacer(LO.horario, p, l), ayuda=tr("Cambia la jornada respetando los requisitos nativos de personal.")),
                 ])
+            ops.extend(PO.opciones_gestion(p, l, envolver=hacer))
         ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m),
             ayuda=tr("Cierra únicamente esta gestión y vuelve a la lista de inmuebles.")))
         return ops

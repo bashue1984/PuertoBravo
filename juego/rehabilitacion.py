@@ -95,6 +95,13 @@ def restaurar(p, l):
     if not p.pagar_sin_fiar(f["obras"]):
         return False
     p.pasar_horas(f["horas"])
+    return terminar_obra(p, l)
+
+
+def terminar_obra(p, l):
+    f = ficha(l)
+    if not local(p) or f is None or l.id not in p.j.propiedades or restaurado(p, l):
+        return False
     anterior = estados(p).get(l.id)
     estados(p)[l.id] = dict(anterior if isinstance(anterior, dict) else {}, restaurado=True, terminado=p.dia)
     p.hon_emp(l)
