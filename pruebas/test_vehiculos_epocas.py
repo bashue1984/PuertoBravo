@@ -102,7 +102,7 @@ def test_venta_real_desbloquea_y_callback_repetido_no_vuelve_a_pagar(robot):
     assert p.j.dinero == ganado
 
 
-def test_fabricar_requiere_recursos_y_crea_un_vehiculo_por_lote(robot):
+def test_fabricar_requiere_recursos_y_crea_un_vehiculo_por_lote(robot, monkeypatch):
     p, l = _fabrica(robot)
     modelo = p.modelos["taxi"]
     piezas, euros, horas = F.coste(modelo)
@@ -112,9 +112,15 @@ def test_fabricar_requiere_recursos_y_crea_un_vehiculo_por_lote(robot):
     assert not ET.conocido(p, "vehiculo", modelo["id"])
     p.j.objetos[R.COMPONENTES] = piezas * 2
     p.j.dinero = euros * 2
+    nativo = p.pasar_horas
+    despues_reloj = []
+    def avanzar(h):
+        nativo(h)
+        despues_reloj.append(p.j.dinero)
+    monkeypatch.setattr(p, "pasar_horas", avanzar)
     v = F.fabricar(p, l, modelo)
     assert v is not None and p.es_mio(v)
-    assert p.j.objetos[R.COMPONENTES] == piezas and p.j.dinero == euros
+    assert p.j.objetos[R.COMPONENTES] == piezas and p.j.dinero == despues_reloj[0] - euros
     assert p.j.stats["vehiculos_fabricados"] == 1
     assert ET.conocido(p, "vehiculo", modelo["id"], "1929")
     assert ET.conocido(p, "vehiculo", modelo["id"], "presente")

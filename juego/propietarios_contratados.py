@@ -1,0 +1,89 @@
+"""El antiguo titular conserva su identidad y un puesto remunerado nativo."""
+import copy
+
+from . import vidas_epocas as V, locales as LO, rehabilitacion as RH
+from . import sucesion_laboral as SL
+from .honrado import AJ as HON
+
+
+def origen(p, l):
+    era = V.PASADO if getattr(p.mapas[l.mapa], "epoca", None) == 1929 else V.PRESENTE
+    actual = SL.estados(p).get(l.id)
+    if actual is None:
+        linea = V.actual(p) or {}
+        actual = linea.get("perfiles", {}).get(era, {}).get("honra", {}).get(SL.CLAVE, {}).get(l.id)
+    if not isinstance(actual, dict) or actual.get("muerto") or actual.get("desaparecido"):
+        actual = None
+    return era, actual
+
+
+def contratar(p, l, precio):
+    """Se llama después del único pago; no crea actores ni busca por nombre."""
+    era, anterior = origen(p, l)
+    e = p.hon_emp(l)
+    if e.get("antiguo_propietario"):
+        return
+    puesto = {"id": anterior.get("id") if anterior else None,
+        "nombre": anterior["nombre"] if anterior else LO.dueno_de(p, l),
+        "lugar": l.id, "era": era, "rol": "encargado", "desde": p.dia,
+        "ultimo": p.dia, "cobrado": 0, "recibos": []}
+    e["antiguo_propietario"] = puesto
+    e["encargado"] = True
+    local = p.j.locales.get(l.id)
+    if isinstance(local, dict) and local.get("modo") == "propio":
+        local["antiguo_propietario"] = copy.deepcopy(puesto)
+        local["encargado"] = True
+    if anterior:
+        anterior["empleo_temporal"] = copy.deepcopy(puesto)
+        anterior["precio_pagado"] = anterior.get("precio_pagado", 0) + precio
+        anterior["dinero"] = anterior.get("dinero", 0) + precio
+        anterior.pop("oferta", None)
+        for q, registro in getattr(p, "_sucesion_actores", {}).items():
+            if registro is anterior and getattr(q, "_sucesion_jefe", None) == anterior["id"]:
+                q.empleo_temporal = copy.deepcopy(puesto)
+                q.dinero = getattr(q, "dinero", 0) + precio
+
+
+def sueldo(p, l):
+    if l.tipo == "negocio" or RH.restaurado(p, l):
+        return max(0, int(RH.dato_negocio(p, l, "ingresos", 0) * HON("encargado_sueldo") / 100))
+    e = p.j.locales.get(l.id, {})
+    if e.get("modo") == "propio":
+        return max(0, int(LO.base(p, l) * LO.AJ("encargado_pct") / 100))
+    # Una propiedad sin actividad conserva al cuidador, pero no inventa nómina
+    # de una explotación inexistente ni convierte un monumento en un negocio.
+    return 0
+
+
+def abonar(p, l, dias, recibo):
+    e = p.j.empresa.get(l.id, {})
+    puesto = e.get("antiguo_propietario")
+    if not isinstance(puesto, dict) or recibo in puesto["recibos"] or dias <= 0:
+        return 0
+    puesto["recibos"].append(recibo)
+    n = sueldo(p, l) * dias
+    puesto["cobrado"] += n
+    _, anterior = origen(p, l)
+    if anterior and anterior.get("id") == puesto.get("id"):
+        anterior["dinero"] = anterior.get("dinero", 0) + n
+        anterior["empleo_temporal"] = copy.deepcopy(puesto)
+        for q, registro in getattr(p, "_sucesion_actores", {}).items():
+            if registro is anterior and not q.muerto:
+                q.dinero = getattr(q, "dinero", 0) + n
+                q.empleo_temporal = copy.deepcopy(puesto)
+    local = p.j.locales.get(l.id)
+    if isinstance(local, dict) and local.get("modo") == "propio":
+        local["antiguo_propietario"] = copy.deepcopy(puesto)
+    return n
+
+
+def dia(p):
+    for lid, e in list(p.j.empresa.items()):
+        puesto = e.get("antiguo_propietario")
+        l = p.lugares.get(lid)
+        if not isinstance(puesto, dict) or l is None or lid not in p.j.propiedades:
+            continue
+        dias = max(0, p.dia - puesto["ultimo"])
+        puesto["ultimo"] = max(p.dia, puesto["ultimo"])
+        if dias:
+            abonar(p, l, dias, "dia:" + str(p.dia))

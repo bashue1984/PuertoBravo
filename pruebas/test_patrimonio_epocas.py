@@ -129,3 +129,113 @@ def test_salida_falsificada_no_registra_ingresos(robot):
     antes = copy.deepcopy(P.libro(p))
     p.sis.patrimonio_epocas.preparar(falso)
     assert P.libro(p) == antes
+
+
+def test_alquiler_real_y_embargo_conservan_contrato(robot, monkeypatch):
+    p = partida(robot, permitir_trucos=False)
+    pasado(p)
+    l = next(l for l in p.lugares.values() if l.tipo == "casa" and l.id not in p.j.propiedades)
+    p.j.dinero = P.precio(p, l) + 1000
+    assert P.comprar(p, l)
+    p.j.alquiladas[l.id] = {"desde": p.dia, "renta": 31, "inquilino": "Inquilino", "cobrado": 17}
+    embargo = []
+    nativo = p._hon_embargar
+    def retener(n):
+        embargo.append(n)
+        return nativo(n)
+    monkeypatch.setattr(p, "_hon_embargar", retener)
+    ir(p, "casa_abuela")
+    total = 31 * P.dias_acumulados()
+    assert p.j.alquiladas[l.id]["cobrado"] == 17 + total
+    assert total in embargo
+    llegada = ET.estado(p)["viajes"]["ultimo"]
+    antes = copy.deepcopy((p.j.alquiladas, p.j.dinero, p.hon()))
+    p.sis.patrimonio_epocas.completado(llegada)
+    assert (p.j.alquiladas, p.j.dinero, p.hon()) == antes
+
+
+def test_local_nativo_y_taller_armas_conservan_titulos_no_existencias(robot):
+    from juego import locales as L
+    p = partida(robot, permitir_trucos=False)
+    pasado(p)
+    l = next(l for l in p.lugares.values() if l.tipo == "bar" and L.clase_de(p, l))
+    w = next(l for l in p.lugares.values() if l.tipo == "taller_armas")
+    p.j.dinero = P.precio(p, l) + P.precio(p, w) + 100
+    assert P.comprar(p, l) and P.comprar(p, w)
+    assert p.j.locales[l.id]["modo"] == "propio" and p.imp_tuyo(w)
+    p.j.taller_armas["reserva_personal"] = 9
+    tasa = int(L.ingreso(p, l) * p.sis.clientela.factor(l))
+    assert tasa > 0
+    ir(p, "casa_abuela")
+    assert p.imp_tuyo(w) and p.j.locales[l.id]["modo"] == "propio"
+    assert "reserva_personal" not in p.j.taller_armas
+    ultimo = P.libro(p)["llegadas"][ET.estado(p)["viajes"]["ultimo"]["id"]]
+    assert ultimo["negocios"] == tasa * P.dias_acumulados()
+
+
+def test_antiguo_propietario_metadata_y_sueldo_nativo(robot):
+    from juego import propietarios_contratados as PC
+    p = partida(robot, permitir_trucos=False)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) * 2
+    personas = list(p.personas)
+    assert P.comprar(p, l)
+    e = p.j.empresa[l.id]
+    puesto = e["antiguo_propietario"]
+    assert puesto["rol"] == "encargado" and puesto["id"] is None and e["encargado"]
+    assert p.personas == personas
+    assert p.ingreso_negocio(l, detalle=True)[1] >= PC.sueldo(p, l) > 0
+    p.hon_encargado(l)
+    assert e["encargado"]
+    saldo = p.j.dinero
+    assert not P.comprar(p, l) and p.j.dinero == saldo
+    p.dia += 1
+    p.eventos.emitir("dia_nuevo", dia=p.dia)
+    assert puesto["cobrado"] == PC.sueldo(p, l)
+    p.eventos.emitir("dia_nuevo", dia=p.dia)
+    assert puesto["cobrado"] == PC.sueldo(p, l)
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    assert robot.p.j.empresa[l.id]["antiguo_propietario"] == puesto
+
+
+def test_titular_real_conserva_actor_y_empleo_tras_cargar(robot):
+    from juego import sucesion_laboral as S, propietarios_contratados as PC
+    p = partida(robot, permitir_trucos=False)
+    l = negocio(p)
+    # Un registro canónico real, cargado por el mismo cargador de jefes nativo.
+    jefe = {"id": "titular-nativo", "lugar": l.id, "mapa": l.mapa,
+        "nombre": "Titular real", "x": l.x, "y": l.y, "salud": 73.,
+        "muerto": False, "resuelto": False, "empleados": [], "ultimo_dia": p.dia,
+        "ingresos": 300, "saldo": 900, "dinero": 23}
+    p.j.honra.setdefault(S.CLAVE, {})[l.id] = jefe
+    ir(p, l.id)
+    S.entrando_mapa(p)
+    q = next(q for q, e in p._sucesion_actores.items() if e is jefe)
+    cuerpo = C.cuerpo(p, q)
+    p.j.dinero = P.precio(p, l) * 2
+    coste = P.precio(p, l)
+    assert P.comprar(p, l)
+    assert q in p.personas and not q.muerto and q.salud == 73
+    assert C.cuerpo(p, q) is cuerpo and q.empleo_temporal["id"] == jefe["id"]
+    assert jefe["dinero"] == 23 + coste
+    assert not jefe["resuelto"] and not P.comprar(p, l)
+    p.dia += 1
+    p.eventos.emitir("dia_nuevo", dia=p.dia)
+    assert q.dinero == 23 + coste + PC.sueldo(p, l)
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    r = robot.p
+    actores = [q for q in r.personas if getattr(q, "_sucesion_jefe", None) == jefe["id"]]
+    assert len(actores) == 1 and actores[0].salud == 73
+    assert actores[0].empleo_temporal["id"] == jefe["id"]
+
+
+def test_permiso_en_linea_y_cuerpo_observador_rechazan_compra(robot):
+    p = partida(robot)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) * 2
+    antes = p.j.dinero
+    p.en_servidor = True
+    assert not P.comprar(p, l) and not P.opciones_movil(p)
+    p.en_servidor = False
+    assert p.sis.espiritu.entrar("voluntario", truco=True)
+    assert not P.comprar(p, l) and p.j.dinero == antes

@@ -4,7 +4,8 @@ import math
 
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
-from . import viajes_temporales as VT, sistemas
+from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC
+from .imperio import TIPOS as TIPOS_IMPERIO
 from .menus import Menu, Opcion
 from .ajustes import Ajustes
 from .i18n import tr
@@ -67,12 +68,17 @@ def precio(p, l):
 
 
 def ficha(p, lid):
-    d = {"id": lid}
+    d = {"id": lid, "imperio": lid in p.imp()["locales"]}
     for clave in CAMPOS:
         datos = getattr(p.j, clave)
         if lid in datos:
             d[clave] = copy.deepcopy(datos[lid])
     return d
+
+
+def propio(p, lid):
+    return (lid in p.j.propiedades or p.j.locales.get(lid, {}).get("modo") == "propio"
+            or lid in p.imp()["locales"])
 
 
 def recordar(p, lid):
@@ -88,14 +94,14 @@ def sincronizar(p, incorporar=False):
         return
     titulos = e["titulos"]
     for lid in list(titulos):
-        if lid not in p.j.propiedades:
+        if not propio(p, lid):
             titulos.pop(lid)
             if lid not in e["retirados"]:
                 e["retirados"].append(lid)
         else:
             titulos[lid] = ficha(p, lid)
     if incorporar:
-        for lid in p.j.propiedades:
+        for lid in set(p.j.propiedades) | {k for k, v in p.j.locales.items() if v.get("modo") == "propio"} | set(p.imp()["locales"]):
             if edificio(p, p.lugares.get(lid)):
                 recordar(p, lid)
 
@@ -105,6 +111,8 @@ def aplicar(p):
     for lid in e.get("retirados", []):
         while lid in p.j.propiedades:
             p.j.propiedades.remove(lid)
+        while lid in p.imp()["locales"]:
+            p.imp()["locales"].remove(lid)
         for clave in CAMPOS:
             getattr(p.j, clave).pop(lid, None)
     for lid, d in e.get("titulos", {}).items():
@@ -112,6 +120,8 @@ def aplicar(p):
             continue
         if lid not in p.j.propiedades:
             p.j.propiedades.append(lid)
+        if d.get("imperio") and lid not in p.imp()["locales"]:
+            p.imp()["locales"].append(lid)
         for clave in CAMPOS:
             if clave in d:
                 getattr(p.j, clave)[lid] = copy.deepcopy(d[clave])
@@ -157,13 +167,19 @@ def _cajas(p, ingresos):
 
 
 def comprar(p, l):
-    if not permitido(p) or not edificio(p, l) or l.id in p.j.propiedades:
+    if not permitido(p) or not edificio(p, l) or propio(p, l.id):
         return False
-    if not p.pagar_sin_fiar(precio(p, l)):
+    coste = precio(p, l)
+    if not p.pagar_sin_fiar(coste):
         return False
     p.j.propiedades.append(l.id)
-    if l.tipo == "negocio":
-        p.hon_emp(l)
+    if l.tipo in TIPOS_IMPERIO:
+        p.imp()["locales"].append(l.id)
+    elif l.tipo != "negocio" and not RH.ficha(l) and LO.clase_de(p, l):
+        local = LO._estado_nuevo(p, l, "sin_dueno")
+        local.update(modo="propio", como="compraventa", rencor=0., barrio_tuyo=False)
+        p.j.locales[l.id] = local
+    PC.contratar(p, l, coste)
     if RH.ficha(l):
         RH.estados(p).setdefault(l.id, {"restaurado": False, "comprado": p.dia})
     recordar(p, l.id)
@@ -181,6 +197,11 @@ class PatrimonioEpocas(Subsistema):
         eventos.escuchar("viaje_temporal_preparar", self.preparar)
         eventos.escuchar("viaje_temporal_completado", self.completado)
         eventos.escuchar("antes_guardar", self.guardar)
+        eventos.escuchar("dia_nuevo", self.dia)
+
+    def dia(self, dia):
+        if E.local(self.p):
+            PC.dia(self.p)
 
     def guardar(self):
         if E.local(self.p) and not self.p.sis.historica.cambiando:
@@ -199,7 +220,10 @@ class PatrimonioEpocas(Subsistema):
         bienes = copy.deepcopy(cartera(p)["titulos"])
         e["salidas"][viaje["id"]] = {"linea": viaje["linea"], "bienes": bienes,
             "dias": dias_acumulados(), "rentas": _rentas(p, bienes),
-            "negocios": {lid: ingreso_diario(p, p.lugares[lid]) for lid in bienes if lid in p.lugares}}
+            "negocios": {lid: ingreso_diario(p, p.lugares[lid]) for lid in bienes if lid in p.lugares},
+            "locales": {lid: _entero(LO.ingreso(p, p.lugares[lid]) * p.sis.clientela.factor(p.lugares[lid]))
+                for lid in bienes if lid in p.lugares and p.j.locales.get(lid, {}).get("modo") == "propio"
+                and p.lugares[lid].tipo != "negocio" and not RH.restaurado(p, p.lugares[lid])}}
 
     def completado(self, viaje):
         p = self.p
@@ -219,17 +243,27 @@ class PatrimonioEpocas(Subsistema):
         dias = salida["dias"]
         negocios = {lid: n * dias for lid, n in salida["negocios"].items() if lid in p.j.propiedades}
         rentas = {lid: n * dias for lid, n in salida["rentas"].items() if lid in p.j.propiedades and lid in p.j.alquiladas}
+        locales = {lid: n * dias for lid, n in salida.get("locales", {}).items() if propio(p, lid)}
         # El recibo se consume antes de los sonidos y avisos nativos.
         e["llegadas"][viaje["id"]] = {"linea": l["id"], "cuerpo": C.cuerpo(p)["id"],
-            "dias": dias, "negocios": sum(negocios.values()), "rentas": sum(rentas.values())}
+            "dias": dias, "negocios": sum(negocios.values()) + sum(locales.values()), "rentas": sum(rentas.values())}
         for lid, n in rentas.items():
             a = p.j.alquiladas[lid]
             a["cobrado"] = _entero(a.get("cobrado")) + n
         abonar_rentas(p, sum(rentas.values()))
         _cajas(p, negocios)
+        ingreso_local = sum(locales.values())
+        if p.j.cobro_negocios == "banco":
+            p.j.banco += ingreso_local
+        else:
+            p.j.dinero += ingreso_local
+        p.j.stats["dinero_ganado"] += ingreso_local
+        for lid in salida["bienes"]:
+            if propio(p, lid) and lid in p.lugares:
+                PC.abonar(p, p.lugares[lid], dias, "viaje:" + viaje["id"])
         sincronizar(p)
         p.decir(tr("Liquidas {dias} días entre épocas: {rentas} euros de alquiler y {negocios} de negocios. Cada regreso real puede generar otra liquidación; esta llegada ya queda registrada.").format(
-            dias=dias, rentas=sum(rentas.values()), negocios=sum(negocios.values())), True)
+            dias=dias, rentas=sum(rentas.values()), negocios=sum(negocios.values()) + sum(locales.values())), True)
 
 
 def opciones_movil(p):
@@ -312,12 +346,20 @@ def menu_inmueble(p, l):
                         ayuda=tr("Añade un empleado dentro del límite nativo; conserva su sueldo y productividad.")),
                     Opcion(tr("Despedir personal"), hacer(p.hon_empleado, l, -1),
                         ayuda=tr("Retira un empleado y ajusta el horario y los ingresos según las reglas normales.")),
-                    Opcion(tr("Alternar encargado"), hacer(p.hon_encargado, l),
-                        ayuda=tr("Contrata o retira al encargado con su sueldo nativo y su cuidado del negocio.")),
+                    Opcion(tr("Antiguo propietario: encargado permanente"),
+                        ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")),
                     Opcion(tr("Cambiar precios"), hacer(p.hon_precios, l),
                         ayuda=tr("Alterna los precios bajos, normales y altos sin cerrar la gestión.")),
                     Opcion(tr("Cambiar horario"), hacer(p.hon_horario, l),
                         ayuda=tr("Alterna el horario normal y ampliado respetando el personal requerido.")),
+                ])
+            elif p.j.locales.get(l.id, {}).get("modo") == "propio":
+                ops.extend([
+                    Opcion(tr("Mejorar el negocio"), hacer(LO.mejorar, p, l), ayuda=tr("Aplica la mejora nativa del local con su precio y límite.")),
+                    Opcion(tr("Contratar personal"), hacer(LO.empleado, p, l, 1), ayuda=tr("Contrata un empleado adicional y paga su sueldo nativo.")),
+                    Opcion(tr("Despedir personal"), hacer(LO.empleado, p, l, -1), ayuda=tr("Retira un empleado adicional; el antiguo propietario sigue como encargado.")),
+                    Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=tr("Alterna los precios nativos del local.")),
+                    Opcion(tr("Cambiar horario"), hacer(LO.horario, p, l), ayuda=tr("Cambia la jornada respetando los requisitos nativos de personal.")),
                 ])
         ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m),
             ayuda=tr("Cierra únicamente esta gestión y vuelve a la lista de inmuebles.")))

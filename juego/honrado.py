@@ -1023,6 +1023,8 @@ class Honrado:
         e = self.hon_emp(l)
         from .rehabilitacion import dato_negocio
         sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("encargado_sueldo") / 100.0)
+        if e.get("antiguo_propietario"):
+            return self.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
         e["encargado"] = not e.get("encargado")
         if e["encargado"]:
             return self.decir(tr('Contratas a un encargado para {nombre}: cobra {sueldo} euros al día, que salen de la caja. Ya no hace falta que pases a diario: el negocio no se descuida y su nombre sube solo, poco a poco. Cómo va lo ves en el móvil, en Vida, reputación y consecuencias, Negocios. Ahora da {ingreso_negocio} euros al día.').format(
