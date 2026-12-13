@@ -1,0 +1,53 @@
+name: Credential-free activation preflight 1.8.6.1
+on:
+  push:
+    branches: [work/activation-preflight-1861-20261213]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Architecture first
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=evidence/architecture.xml
+          exit $LASTEXITCODE
+      - name: Syntax and import closure
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 herramientas/activar_actualizacion_comunidad.py herramientas/conservar_componentes_activacion.py herramientas/firmar_actualizacion_comunidad.py herramientas/github_actualizacion_comunidad.py pruebas/test_activacion_preflight.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from herramientas import activar_actualizacion_comunidad, conservar_componentes_activacion, firmar_actualizacion_comunidad, github_actualizacion_comunidad; print('Exact activation import closure loaded')"
+          exit $LASTEXITCODE
+      - name: Native activation preflight without credentials or network mutations
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_activacion_preflight.py pruebas/test_publicar_release.py -q --junitxml=evidence/preflight.xml
+          exit $LASTEXITCODE
+      - name: Preserve focused evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: activation-preflight-${{ github.sha }}
+          path: evidence
+          if-no-files-found: ignore
