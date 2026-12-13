@@ -4,6 +4,7 @@
 
 Sale con código 1 si encuentra partidas, opciones, registros, música personal o si falta algo necesario.
 """
+import hashlib
 import os
 import sys
 
@@ -11,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 from juego import musica_personal as MP
+from herramientas import incluir_componentes_comunidad as incluidos
 
 
 MODS_DE_SERIE = ("costa_dorada.pbm", "oficios_y_recados.pbm", "valdeolmos.pbm", "motor_y_asfalto.pbm",
@@ -52,6 +54,42 @@ def servidor_completo_y_limpio(raiz):
         for nombre in dirs + archivos:
             if nombre in ("datos_servidor", "servidor.conf", "puertobravo.db", "firma_ed25519.key", "certificado.pem", "llave.pem", "claves"):
                 problemas.append("Dato de un servidor o clave que no debe repartirse: " + os.path.relpath(os.path.join(base, nombre), raiz))
+    return problemas
+
+
+def mods_incluidos(raiz):
+    """Solo amplía la lista con rutas y bytes del manifiesto fuente revisado."""
+    permitidos, problemas = set(), []
+    for ident, componente in incluidos.leer()["componentes"].items():
+        if componente["tipo"] != "mod":
+            continue
+        for relativa, ficha in componente["archivos"].items():
+            if not relativa.startswith("data/mods/"):
+                continue
+            nombre = ident.removeprefix("mod-") + ".pbm"
+            if not ident.startswith("mod-") or relativa != "data/mods/" + nombre or "/" in nombre or "\\" in nombre:
+                problemas.append("Ruta de mod incluido no válida: " + relativa)
+                continue
+            ruta = os.path.join(raiz, *relativa.split("/"))
+            if not os.path.isfile(ruta):
+                problemas.append("Falta " + os.path.join("data", "mods", nombre))
+                continue
+            with open(ruta, "rb") as f:
+                huella = hashlib.file_digest(f, "sha256").hexdigest()
+            if huella != ficha["sha256"]:
+                problemas.append("Mod incluido modificado: " + os.path.join("data", "mods", nombre))
+                continue
+            permitidos.add(nombre)
+    return permitidos, problemas
+
+
+def comprobar_mods(raiz):
+    incluidos, problemas = mods_incluidos(raiz)
+    mods = os.path.join(raiz, "data", "mods")
+    if os.path.isdir(mods):
+        for nombre in os.listdir(mods):
+            if not (nombre.upper().startswith(("LEEME", "README")) or nombre in MODS_DE_SERIE or nombre in incluidos):
+                problemas.append("Mod personal: " + os.path.join("data", "mods", nombre))
     return problemas
 
 
@@ -143,11 +181,7 @@ def comprobar(raiz):
                 problemas.append(f"El pack {pack} tiene {len(tiene)} sonidos y deberían ser {len(esperados)}"
                                  + (": faltan " + ", ".join(sorted(esperados - tiene)[:8]) if esperados - tiene else "")
                                  + (": sobran " + ", ".join(sorted(tiene - esperados)[:8]) if tiene - esperados else ""))
-    mods = os.path.join(data, "mods")
-    if os.path.isdir(mods):
-        for f in os.listdir(mods):
-            if not (f.upper().startswith(("LEEME", "README")) or f in MODS_DE_SERIE):
-                problemas.append("Mod personal: " + os.path.join("data", "mods", f))
+    problemas += comprobar_mods(raiz)
     # los datos del juego y los mods deben ir protegidos
     from juego import cifrado
     for sub in ("datos", "mods", "sonidos", "radio", "musica", "docs"):

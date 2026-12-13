@@ -1,0 +1,60 @@
+name: Compilacion diagnostica de componentes incluidos
+on:
+  push:
+    branches: [work/validar-paquete-1861-20261213]
+permissions:
+  contents: read
+jobs:
+  compilacion:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Entorno nativo
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Arquitectura primero
+        run: .venv\Scripts\python.exe -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --tb=short
+      - name: Sintaxis
+        run: .venv\Scripts\python.exe -m ruff check --select E9,F63,F7,F82 herramientas/comprobar_limpio.py pruebas/test_limpieza_componentes.py
+      - name: Validador y componentes nativos
+        run: .venv\Scripts\python.exe -m pytest pruebas/test_limpieza_componentes.py pruebas/test_componentes_incluidos_comunidad.py -q --tb=short
+      - name: Controles negativos y restauracion
+        run: .venv\Scripts\python.exe herramientas/control_limpieza_componentes.py
+      - name: Preparar semilla verificada y traducciones
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py prepare
+      - name: Compilar con el validador nativo
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py build
+      - name: Voz y comprobaciones de la biblioteca compilada
+        run: .venv\Scripts\python.exe herramientas/candidato_ci.py smoke
+      - name: Conservar evidencia diagnostica
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: build-validator-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: candidate-evidence/
+          if-no-files-found: ignore
+          retention-days: 5
