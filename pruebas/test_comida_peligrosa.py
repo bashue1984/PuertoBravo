@@ -434,8 +434,10 @@ def test_denegaciones_se_oyen_y_menu_ingles_tiene_ayuda(robot, monkeypatch):
     from juego import i18n
     p = base(robot, monkeypatch)
     l = lote(p)
+    anterior = i18n.actual()
     try:
-        i18n.cargar("en")
+        monkeypatch.setenv("PUERTOBRAVO_IDIOMA", "en")
+        assert i18n.cargar("en") == "en"
         p.j.dinero = 0
         assert not p.sis.comida_peligrosa.alterar(l)
         assert "euros" in p.app.voz.registro[-1] and "poison" in p.app.voz.registro[-1]
@@ -452,7 +454,8 @@ def test_denegaciones_se_oyen_y_menu_ingles_tiene_ayuda(robot, monkeypatch):
         assert "poison" in m.opciones[1].texto.lower() and m.opciones[1].ayuda
         assert l["n"] == 2
     finally:
-        i18n.cargar("es")
+        monkeypatch.setenv("PUERTOBRAVO_IDIOMA", anterior)
+        i18n.cargar(anterior)
 
 def test_veneno_autorizado_sigue_en_espiritu_sin_permitir_nuevos_ataques(robot, monkeypatch):
     p = base(robot, monkeypatch)
@@ -465,9 +468,13 @@ def test_veneno_autorizado_sigue_en_espiritu_sin_permitir_nuevos_ataques(robot, 
     q = p.mision["enemigos"][0]
     q.x, q.y, q.tipo = p.j.x+3, p.j.y, "civil"
     q.agresor = q.hostil = False
+    testigo = persona(p, x=p.j.x+1, tipo="policia")
+    testigo.agresor = testigo.hostil = False
+    testigo_id = E.fuente_id(testigo)
     impactar(p, q, lote(p, 1, 19))
     p.sis.comida_peligrosa.tiempo(1)
-    assert CP._estado(q)["efectos"][0]["fuente"]["testigo"]
+    fuente = copy.deepcopy(CP._estado(q)["efectos"][0]["fuente"])
+    assert fuente["testigo"] and fuente["cuerpo"] == C.cuerpo(p)["id"]
     p.sis.espiritu.desbloquear_1929()
     assert p.sis.espiritu.entrar(motivo="voluntario")
     salud = q.salud
@@ -477,7 +484,24 @@ def test_veneno_autorizado_sigue_en_espiritu_sin_permitir_nuevos_ataques(robot, 
     assert "comida_espiritu" not in p.completadas
     p.sis.comida_peligrosa.tiempo(20)
     assert q.muerto and q._causa_baja_jugador and p.j.puntos_busqueda > 0
+    hechos = [h for h in p.j.honra["denuncias"]["hechos"] if h["evento"] == fuente["evento"]]
+    assert len(hechos) == 1 and hechos[0]["autor"] == "jugador"
+    assert hechos[0]["victima"] == E.fuente_id(q) and testigo_id in hechos[0]["testigos"]
+    assert hechos[0]["aplicado"] and C.cuerpo(p)["id"] == fuente["cuerpo"]
     assert not p.sis.comida_peligrosa.dano_pendiente(q)
     assert p.sis.espiritu.reencarnar()
     p.actualizar_mision(.1)
     assert "comida_espiritu" in p.completadas
+
+
+def test_renovar_conserva_cautela_pero_no_efectos_del_cuerpo_anterior(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    assert p.sis.comida_peligrosa.alterar(lote(p, 1))
+    assert p.comer_lote(p.j.encima, p.j.encima[0])
+    CP._estado(p.j)["cautela"] = True
+    assert p.sis.espiritu.renacer_hospital()
+    salud = p.j.salud
+    p.sis.comida_peligrosa.tiempo(20)
+    estado = CP._estado(p.j)
+    assert estado["cautela"] is True and estado["receptor"] == C.cuerpo(p)["id"]
+    assert not estado.get("efectos") and not estado.get("comida") and p.j.salud == salud

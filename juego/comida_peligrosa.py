@@ -307,7 +307,7 @@ class ComidaPeligrosa(Subsistema):
             if not isinstance(estado, dict):
                 continue
             if estado.get("receptor") != C.cuerpo(p, q).get("id"):
-                E.estado(q).pop("comida_peligrosa", None)
+                _propio(p, q)
                 continue
             previos = list(estado.get("efectos", []))
             sobrantes = minutos
