@@ -4,7 +4,8 @@ import copy
 from .subsistemas import Estado
 
 CLAVES = ("patrimonio", "bienestar_social", "comercio_local_datos",
-          "reparto_leche_datos", "trapero_datos", "apoyos_movilidad")
+          "reparto_leche_datos", "trapero_datos", "apoyos_movilidad",
+          "empresa_temporal", "produccion_sustancias")
 
 
 def campos(j):
