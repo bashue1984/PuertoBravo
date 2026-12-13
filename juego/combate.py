@@ -670,7 +670,8 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
-        if (infancia_activa(self) or espiritu.observador(self)) and getattr(self, "_cm_autor_npc", None) is None:
+        if ((infancia_activa(self) or espiritu.observador(self)) and getattr(self, "_cm_autor_npc", None) is None
+                and not self.sis.comida_peligrosa.dano_pendiente(p)):
             return
         if isinstance(p, misiones_seguimiento.Objetivo):
             if dano > 0:

@@ -1828,6 +1828,8 @@ esquema_oficios_barrio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 
 from . import esquema_espiritu  # noqa: E402
 esquema_espiritu.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_comida_peligrosa  # noqa: E402
+esquema_comida_peligrosa.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_historica  # noqa: E402
 esquema_historica.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_produccion_sustancias  # noqa: E402

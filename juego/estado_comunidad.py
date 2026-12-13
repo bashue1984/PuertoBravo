@@ -15,4 +15,5 @@ class EstadoComunidad(Estado):
         ("movilidad", "apoyos_movilidad", {}),
         ("empresa_temporal", "empresa_temporal", {}),
         ("produccion_sustancias", "produccion_sustancias", {}),
+        ("comida", "comida_peligrosa", {}),
     )

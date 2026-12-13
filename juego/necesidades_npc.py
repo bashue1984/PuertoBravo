@@ -366,6 +366,32 @@ def _entrar(p, q):
     return True
 
 
+def consumir_racion(p, q, comida):
+    """Consume la custodia exacta una sola vez, después del intervalo de comida."""
+    estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa", {})
+    lote = comida.get("porcion") if isinstance(comida, dict) else None
+    if (not local(p) or not humano(q) or not any(a is q for a in actores(p))
+            or estado.get("comida") is not comida or not p.sis.comida_peligrosa.receptor_valido(q, estado)
+            or _num(comida.get("queda")) > 0
+            or not isinstance(lote, dict) or lote.get("n") != 1):
+        return False
+    info = p.lote_info(lote)
+    if not info:
+        return False
+    estado.pop("comida")
+    fuente = comida["fuente"]
+    _preparar(p, q)
+    alivio = EP.preparar_alivio(p, q)
+    q.hambre = max(0., q.hambre - _num(info.get("hambre")))
+    q.sed = max(0., q.sed - _num(info.get("sed")))
+    p.mez.sonar("beber" if info.get("bebida") else "comer", xy=(q.x, q.y), vol=.4, ref=3, maxd=25)
+    EP.aliviar_actividad(p, alivio)
+    lote["n"] = 0
+    p.sis.comida_peligrosa.consumida(q, lote, fuente)
+    p.decir(tr("{nombre} ha consumido la ración.").format(nombre=q.nombre))
+    return True
+
+
 def _terminar(p, q):
     a = q.necesidades_npc
     oferta = a.get("oferta", {})
