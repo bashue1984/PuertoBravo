@@ -6,7 +6,7 @@ Status: accepted on 13 December 2026; implementation and native acceptance pendi
 
 Possession requires the existing **Spirit powers** cheat and an actual spirit state. Ordinary observer spirits do not gain possession after the historical story. The player can select a real eligible NPC, including an enemy or police officer, and enter that person's body.
 
-The possessed person keeps their own health, injuries, disease, age, skills, equipment, possessions and ordinary limits. Player immortality, invincibility and every other player cheat are suppressed for host gameplay. Preserve the configured choices so they can apply again after returning to the spirit; do not overwrite saved settings or disable realistic-life simulation for everyone.
+The possessed person keeps their own health, injuries, disease, age, skills, equipment, possessions and ordinary limits. Player immortality, invincibility and every other player cheat are suppressed for ordinary host gameplay. A core gang member is the explicit exception: they keep their shared core-gang protection while possessed. Preserve the configured choices so they can apply again after returning to the spirit; do not overwrite saved settings or disable realistic-life simulation for everyone.
 
 When the host dies, only that real body dies. The player returns to spirit form unharmed at its location, including the actual interior, vehicle and era context. Do not invoke the player's hospital/heir/New Game route, multiply progression, create a mortal double or count the transfer as a reincarnation.
 
