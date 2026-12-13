@@ -117,14 +117,10 @@ def preparar(p, categoria, ident, *, actor=None, lugar=None, evento=None, motivo
         str(evento) if evento is not None else uuid.uuid4().hex, str(motivo))
 
 
-def confirmar(p, recibo, cantidad=1):
-    """Confirma una salida real una vez; abrir un menú nunca llama a esta función."""
+def vigente(p, recibo):
+    """Comprueba el recibo sin usarlo ni cambiar el catálogo."""
     if (not isinstance(recibo, ReciboProduccion) or recibo.usado
             or recibo.partida is not p):
-        return False
-    recibo.usado = True
-    if (isinstance(cantidad, bool) or not isinstance(cantidad, (int, float))
-            or not math.isfinite(cantidad) or cantidad <= 0):
         return False
     contexto = _contexto(p, recibo.actor)
     if (contexto is None or p.j is not recibo.jugador or contexto[0] is not recibo.origen
@@ -134,7 +130,16 @@ def confirmar(p, recibo, cantidad=1):
             or epoca(p) != recibo.era or p.mundo is not recibo.mapa
             or definicion(p, recibo.categoria, recibo.ident) is None):
         return False
-    if recibo.lugar is not None and _lugar(p, recibo.lugar) is not recibo.lugar:
+    return recibo.lugar is None or _lugar(p, recibo.lugar) is recibo.lugar
+
+
+def confirmar(p, recibo, cantidad=1):
+    """Confirma una salida real una vez; abrir un menú nunca llama a esta función."""
+    valido = vigente(p, recibo)
+    if isinstance(recibo, ReciboProduccion) and recibo.partida is p:
+        recibo.usado = True
+    if (not valido or isinstance(cantidad, bool) or not isinstance(cantidad, (int, float))
+            or not math.isfinite(cantidad) or cantidad <= 0):
         return False
     if all(conocido(p, recibo.categoria, recibo.ident, e) for e in EPOCAS):
         return False

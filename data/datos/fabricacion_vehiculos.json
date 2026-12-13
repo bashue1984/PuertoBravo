@@ -1,0 +1,12 @@
+{
+  "fabricacion_vehiculos": [
+    {
+      "id": "general",
+      "componentes_por_cien_kg": 2,
+      "coste_pct": 10,
+      "horas": 8,
+      "masa_minima": 100,
+      "precio_minimo": 1000
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import math
 
 from .i18n import tr
 from .menus import Menu, Opcion
+from . import fabricacion_vehiculos
 
 
 COMPONENTES = "componentes_vehiculo"
@@ -219,7 +220,7 @@ def menu(p, l):
                                   lambda v=v: confirmar_reciclaje(p, l, v), ayuda=tr("Admite cualquier clase de vehículo que hayas traído, detenido, en tierra y sin pasajeros ni encargos. Pide confirmación y lo retira definitivamente.")))
             ops.append(Opcion(tr("Tus componentes y reparaciones"), lambda: menu_componentes(p),
                               ayuda=tr("Consulta los componentes recuperados y utilízalos para reparar un vehículo.")))
-        return ops + menus_honrado.opciones_negocio(p, l, lambda: m.refrescar())
+        return ops + fabricacion_vehiculos.opciones_fabrica(p, l) + menus_honrado.opciones_negocio(p, l, lambda: m.refrescar())
     m = Menu(p.app, lambda: l.nombre + ". " + tr("Restauración y negocio"), opciones)
     p.app.abrir(m)
 

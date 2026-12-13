@@ -1,0 +1,18 @@
+{
+  "patrimonio_epocas": [
+    {
+      "id": "general",
+      "anio_pasado": 1929,
+      "anio_presente": 2026,
+      "precio_edificio": 100000,
+      "precio_monumento": 250000,
+      "tipos_excluidos": [
+        "salida",
+        "cruce",
+        "marcador",
+        "agua",
+        "entrada"
+      ]
+    }
+  ]
+}

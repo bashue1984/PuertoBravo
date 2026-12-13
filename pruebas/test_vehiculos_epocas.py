@@ -1,0 +1,134 @@
+"""El mismo ejemplar viaja, se guarda, se vende y permite producción finita."""
+import copy
+
+import pytest
+
+from juego import vehiculos_epocas as V, empresa_temporal as ET
+from juego import fabricacion_vehiculos as F, rehabilitacion as R, menus_lugar as ML
+from pruebas.test_historica import partida, pasado, ir
+from pruebas.test_rehabilitacion import _fabrica
+
+
+def antiguo(p):
+    return next(m for m in p.modelos.values() if m.get("epoca") == 1929
+                and not m.get("vuela") and not m.get("barco"))
+
+
+def trasladado(robot):
+    p = partida(robot, permitir_trucos=False)
+    pasado(p)
+    mo = antiguo(p)
+    v = p.crear_vehiculo(mo["id"], *p.pos(), 0, None)
+    assert p.hacer_mio(v, callar=True)
+    v.salud = v.salud_max * .6
+    v.litros = 12.3
+    v.equipo_especial = {"prueba_contenido": {"objetos": {"linterna": 2}}}
+    p.j.veh = v
+    assert V.seleccionar(p, v)
+    token = v._rv_id
+    ir(p, "casa_abuela")
+    nuevo = next(x for x in p.vehiculos if getattr(x, "_rv_id", None) == token)
+    return p, v, nuevo
+
+
+def test_ejemplar_con_estado_y_contenido_no_se_duplica_al_viajar_o_cargar(robot):
+    p, antes, v = trasladado(robot)
+    assert antes.muerto and antes not in p.vehiculos and v is not antes
+    assert v.salud == pytest.approx(v.salud_max * .6)
+    assert v.litros == pytest.approx(12.3)
+    assert v.equipo_especial == {"prueba_contenido": {"objetos": {"linterna": 2}}}
+    assert p.es_mio(v) and p.j.veh is None
+    assert not ET.conocido(p, "vehiculo", v.modelo["id"])
+    token = v._rv_id
+    viaje = copy.deepcopy(ET.estado(p)["viajes"]["ultimo"])
+    p.eventos.emitir("viaje_temporal_completado", viaje=viaje)
+    assert len([x for x in p.vehiculos if getattr(x, "_rv_id", None) == token]) == 1
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = robot.p
+    vivos = [x for x in q.vehiculos if getattr(x, "_rv_id", None) == token]
+    assert len(vivos) == 1 and vivos[0].equipo_especial == v.equipo_especial
+    assert not any(V.de_ficha(f) == token for f in q.mis_lejos)
+
+
+def test_no_se_transporta_sin_seleccion_y_la_seleccion_obsoleta_no_sustituye(robot):
+    p = partida(robot, permitir_trucos=False)
+    v = p.crear_vehiculo("taxi", *p.pos(), 0, None)
+    p.hacer_mio(v, callar=True)
+    token = V.ident(v)
+    pasado(p)
+    assert not any(getattr(x, "_rv_id", None) == token for x in p.vehiculos)
+    ir(p, "casa_abuela")
+    v = next(x for x in p.vehiculos if getattr(x, "_rv_id", None) == token)
+    assert V.seleccionar(p, v)
+    p.quitar_vehiculo(v)
+    otro = p.crear_vehiculo("taxi", *p.pos(), 0, None)
+    p.hacer_mio(otro, callar=True)
+    segundo = V.ident(otro)
+    pasado(p)
+    assert not any(getattr(x, "_rv_id", None) in (token, segundo) for x in p.vehiculos)
+
+
+@pytest.mark.parametrize("rechazo", ["movimiento", "fuego", "encargo", "prestamo"])
+def test_transporte_rechaza_estado_no_disponible(robot, rechazo):
+    p = partida(robot)
+    v = p.crear_vehiculo("taxi", *p.pos(), 0, None)
+    p.j.veh = v
+    if rechazo == "movimiento":
+        v.vel = 5
+    elif rechazo == "fuego":
+        v.ardiendo = 1
+    elif rechazo == "encargo":
+        v.tag = "mision"
+    else:
+        v.alquilado = True
+    assert not V.seleccionar(p, v) and V.estado(p)["seleccion"] is None
+
+
+def test_venta_real_desbloquea_y_callback_repetido_no_vuelve_a_pagar(robot):
+    p, _, v = trasladado(robot)
+    l = next(l for l in p.lugares.values() if l.tipo == "desguace" and l.mapa == p.mundo.id)
+    p.j.x, p.j.y = l.x, l.y
+    v.x, v.y = l.x, l.y
+    p.j.veh = v
+    ML._desguace(p, l)
+    m = p.app.pila[-1]
+    venta = next(o.accion for o in m.opciones if o.texto.startswith("Vender "))
+    dinero = p.j.dinero
+    venta()
+    assert v.muerto and p.j.dinero > dinero
+    assert ET.conocido(p, "vehiculo", v.modelo["id"], "presente")
+    ganado = p.j.dinero
+    venta()
+    assert p.j.dinero == ganado
+
+
+def test_fabricar_requiere_recursos_y_crea_un_vehiculo_por_lote(robot):
+    p, l = _fabrica(robot)
+    modelo = p.modelos["taxi"]
+    piezas, euros, horas = F.coste(modelo)
+    p.j.objetos[R.COMPONENTES] = piezas - 1
+    antes = p.j.dinero
+    assert F.fabricar(p, l, modelo) is None and p.j.dinero == antes
+    assert not ET.conocido(p, "vehiculo", modelo["id"])
+    p.j.objetos[R.COMPONENTES] = piezas * 2
+    p.j.dinero = euros * 2
+    v = F.fabricar(p, l, modelo)
+    assert v is not None and p.es_mio(v)
+    assert p.j.objetos[R.COMPONENTES] == piezas and p.j.dinero == euros
+    assert p.j.stats["vehiculos_fabricados"] == 1
+    assert ET.conocido(p, "vehiculo", modelo["id"], "1929")
+    assert ET.conocido(p, "vehiculo", modelo["id"], "presente")
+
+
+def test_fabricacion_no_completa_si_el_reloj_cambia_el_cuerpo(robot, monkeypatch):
+    p, l = _fabrica(robot)
+    modelo = p.modelos["taxi"]
+    piezas, euros, _ = F.coste(modelo)
+    p.j.objetos[R.COMPONENTES] = piezas
+    p.j.dinero = euros
+    def nuevo(horas):
+        p.sis.espiritu.renacer_hospital()
+    monkeypatch.setattr(p, "pasar_horas", nuevo)
+    assert F.fabricar(p, l, modelo) is None
+    assert p.j.objetos[R.COMPONENTES] == piezas and p.j.dinero == euros
+    assert not ET.conocido(p, "vehiculo", modelo["id"])
