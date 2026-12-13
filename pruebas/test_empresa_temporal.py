@@ -332,3 +332,33 @@ def test_jetpack_en_uso_no_se_desmonta_desde_carga(robot):
     assert MP.activo(p)
     assert not CE.guardar(p, "objeto", "jetpack", pieza=1)
     assert p.j.objetos["jetpack"] == 1 and MP._estado(p)["combustible"] == 42
+
+
+@pytest.mark.parametrize("premio", [False, True])
+def test_carga_no_queda_atrapada_en_cuerpo_anterior(robot, premio):
+    p = partida(robot)
+    clave, pieza = poner_carga(p, "objeto")
+    anterior = C.cuerpo(p)["id"]
+    assert CE.guardar(p, "objeto", clave, pieza=pieza)
+    if premio:
+        assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+        assert p.sis.espiritu.reencarnar()
+    else:
+        assert p.sis.espiritu.renacer_hospital()
+    actual = C.cuerpo(p)["id"]
+    assert actual != anterior
+    entrada = CE.consultar(p)[0]
+    assert entrada["cuerpo"] == actual
+    assert CE.relevar(p, anterior) == 0
+    assert CE.retirar(p, entrada["id"]) and p.j.objetos[clave] == pieza
+
+
+def test_carga_no_se_transfiere_desde_persona_viva_por_su_nombre(robot):
+    p = partida(robot)
+    clave, pieza = poner_carga(p, "objeto")
+    anterior = C.cuerpo(p)["id"]
+    assert CE.guardar(p, "objeto", clave, pieza=pieza)
+    antes = copy.deepcopy(CE.consultar(p))
+    assert CE.relevar(p, anterior) == 0
+    assert CE.relevar(p, "persona-inventada") == 0
+    assert CE.consultar(p) == antes

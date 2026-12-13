@@ -34,7 +34,7 @@ jobs:
       - name: Check syntax
         run: python -m ruff check --select E9,F63,F7,F82 juego/empresa_temporal.py juego/viajes_temporales.py juego/carga_epocas.py juego/menus_empresa_temporal.py pruebas/test_empresa_temporal.py
       - name: Native era and enterprise regressions
-        run: python -m pytest pruebas/test_empresa_temporal.py pruebas/test_historica.py -q --tb=short
+        run: python -m pytest pruebas/test_empresa_temporal.py pruebas/test_historica.py pruebas/test_continuacion_vida.py pruebas/test_espiritu_core.py -q --tb=short
       - name: Detect missing unlocks, cargo duplication and reentrant arrivals
         shell: python
         run: |

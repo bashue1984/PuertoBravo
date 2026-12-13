@@ -126,3 +126,22 @@ def recibir(p, viaje):
         entrada.update(cuerpo=viaje["cuerpo_destino"], era=viaje["destino"], viaje=viaje["id"])
         recibidas += int(retirar(p, entrada["id"]))
     return recibidas
+
+
+def relevar(p, anterior):
+    """El patrimonio empaquetado sigue un relevo real de una vida terminada."""
+    from . import ciclo_vida as C, espiritu_estado as E
+    if not E.local(p) or not isinstance(anterior, str):
+        return 0
+    actual = C.cuerpo(p)
+    vida = E.datos(p).get("vidas", {}).get(anterior, {})
+    viejo = vida.get("cuerpo", {}) if isinstance(vida, dict) else {}
+    if (not viejo.get("muerto") or actual.get("id") == anterior
+            or actual.get("muerto") or actual.get("desaparecido")):
+        return 0
+    movidas = 0
+    for entrada in consultar(p):
+        if entrada.get("cuerpo") == anterior and entrada.get("era") == ET.epoca(p):
+            entrada["cuerpo"] = actual["id"]
+            movidas += 1
+    return movidas
