@@ -7,11 +7,22 @@ def _cuerpo(p):
     return p.j.comunidad.ciclo_vida.get("jugador", {})
 
 
+def invalidar(p, **kw):
+    e = getattr(p, "_seleccion_explicita", None)
+    if isinstance(e, dict):
+        e["mapa"] = None
+
+
 def anotar(p, objetivo, origen):
     if objetivo is None or not E.local(p):
         p.__dict__.pop("_seleccion_explicita", None)
         return
-    cuerpo = _cuerpo(p)
+    if not getattr(p, "_seleccion_vigilada", False):
+        p.eventos.escuchar("antes_cambiar_mapa", lambda: invalidar(p))
+        p.eventos.escuchar("espiritu_cambia", lambda **kw: invalidar(p))
+        p._seleccion_vigilada = True
+    from . import ciclo_vida
+    cuerpo = ciclo_vida.cuerpo(p)
     p._seleccion_explicita = {"objetivo": objetivo, "origen": origen,
         "jugador": p.j, "cuerpo": cuerpo, "id": cuerpo.get("id"), "mapa": p.mundo}
 

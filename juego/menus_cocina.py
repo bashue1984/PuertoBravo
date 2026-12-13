@@ -84,6 +84,7 @@ def menu_encima(p):
                                 usar(lote), ayuda=((tr("Se usa para asearte, no se come. ") if C.de_aseo(info) else tr('Una unidad {efecto_txt}. ').format(efecto_txt=(C.efecto_txt(info))) if info["comestible"] else tr("No se come tal cual: es un ingrediente. "))
                                                    + tr("El hambre y la sed solo cuentan con la vida realista activada; la salud y el ánimo, siempre.")),
                                 callado=True))
+            lista.extend(p.sis.comida_peligrosa.opciones(lote))
         return lista or [Opcion(tr("No llevas comida ni compra encima"), ayuda=tr("Lo que compras en una tienda de comida lo llevas encima hasta que lo guardas en la cocina de una casa tuya."))]
     m = Menu(app, lambda: tr('Comida y compra que llevas: {_total} cosas de {entero}').format(_total=(p._total(p.encima())), entero=(p.encima_tope_txt())), ops, intro=aviso or None)
     app.abrir(m)

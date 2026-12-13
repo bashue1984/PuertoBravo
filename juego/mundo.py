@@ -157,7 +157,7 @@ SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
-SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos")
+SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos", "comida_peligrosa")
 SECCIONES_PRODUCCION_OBJETOS = ("produccion_objetos", "recetas_produccion_objetos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
@@ -621,7 +621,7 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("comercios_historicos.json", "comercios_historicos"),
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
                            ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),
-                           ("produccion_sustancias.json", "produccion_sustancias"),
+                           ("produccion_sustancias.json", "produccion_sustancias"), ("comida_peligrosa.json", "comida_peligrosa"),
                            ("patrimonio_epocas.json", "patrimonio_epocas"),
                            ("fabricacion_vehiculos.json", "fabricacion_vehiculos"),
                            ("produccion_objetos.json", "produccion_objetos"),

@@ -110,7 +110,7 @@ def _tomar(p, q, manual=False):
         from . import comida_peligrosa
         comida = comida_peligrosa.robar_comida(p, comida_peligrosa.observar_comida(p, q))
     if tomado(q):
-        return comida
+        return _resultado(p, q, 0, int(comida), manual)
     bolsillo = _bolsillo(p, q)
     dinero = _entero(bolsillo.get("dinero", 0))
     objetos = list(bolsillo.get("objetos", ())) if isinstance(bolsillo.get("objetos", ()), (list, tuple)) else []
@@ -141,6 +141,10 @@ def _tomar(p, q, manual=False):
     if dinero:
         p.hon_negro(dinero)
         p.dar_dinero(dinero)
+    return _resultado(p, q, dinero, cuantos, manual)
+
+
+def _resultado(p, q, dinero, cuantos, manual):
     if not dinero and not cuantos:
         return False
     if manual and not practica(q):
@@ -280,6 +284,13 @@ def vehiculo(p, v, manual=False):
     return hay
 
 
+def recogible(o):
+    return (getattr(o, "tr_obstaculo", None) is None
+            and (getattr(o, "_tr_arrojada", None) is not None
+                 or o.tipo in ("mision", "golpes_oficios", "mascota", "casquillos",
+                               "municion", "arma", "valor", "placa_policia", "dinero", "casete")))
+
+
 def objetivo(p):
     """E usa la última elección expresa; nunca busca una víctima de repuesto."""
     if not activo(p, "robar_objetivo"):
@@ -294,7 +305,7 @@ def objetivo(p):
     elif manual_presente(p, q):
         if not _tomar(p, q, manual=True):
             p.decir(tr("En esa selección no queda nada que puedas recoger o robar."), True)
-    elif isinstance(q, Objeto) and getattr(q, "tr_obstaculo", None) is None:
+    elif isinstance(q, Objeto) and recogible(q):
         p.recoger(q)
     elif p.lugares.get(getattr(q, "id", None)) is q and p.local_atracable(q):
         p.atracar_local(q)

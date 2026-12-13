@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "E: robar la selección de Q, Tabulador o B": "E: cướp mục đã chọn bằng Q, Tab hoặc B",
+    "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión.": "E lấy nội dung có thật của mục được chọn gần nhất bằng Q, Tab hoặc B, khi đi bộ hoặc trên xe, không cần vũ khí hay giới hạn khoảng cách trên bản đồ hiện tại. Áp dụng cho người, hình nộm tập luyện, xe, vật phẩm rời và cơ sở có két tiền gốc; vẫn giữ lính canh và thời gian chờ. Không tạo tiền hay bổ sung vật đã lấy. Mục trống hoặc không còn hợp lệ không chuyển sang nạn nhân khác. Khi chưa chọn, E giữ chức năng thường; Shift E vẫn điều khiển động cơ. Chỉ ngoại tuyến."
+  }
+}

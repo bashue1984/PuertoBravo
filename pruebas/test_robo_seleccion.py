@@ -181,7 +181,7 @@ def test_muñeco_manual_no_activa_robo_automatico_ni_crea_cartera(robot):
     saldo=p.j.dinero
     robot.tecla(pygame.K_e)
     assert R.tomado(q) and p.j.dinero == saldo and not q.muerto
-    assert p.j.estrellas == 0 and not q.provocado
+    assert p.j.estrellas == 0 and not getattr(q,"provocado",False)
     robot.tecla(pygame.K_e)
     assert p.j.dinero == saldo
 
@@ -247,3 +247,64 @@ def test_robar_no_impide_completar_tutorial_con_recompensa_exacta(robot):
     assert p.j.dinero == dinero + 50                                              # la recompensa, y nada de botín por el suelo
     assert "abatido" not in " ".join(robot.app.voz.registro[-60:])
 
+
+
+def test_seleccion_no_revive_al_volver_al_mapa_y_los_vacios_la_limpian(robot):
+    p=partida(robot)
+    l=next(iter(p.mundo.lugares.values()))
+    p.teletransportar(l.x,l.y)
+    elegir(robot,l,"tab")
+    mapa=p.mundo
+    otro=next(m for m in p.mapas.values() if m.id != mapa.id and m.tipo == "ciudad")
+    p.cambiar_mapa(otro.id,*otro.punto_libre(otro.ancho/2,otro.alto/2))
+    p.cambiar_mapa(mapa.id,l.x,l.y)
+    assert S.estado(p) == (True,None)
+    p.radar_lista=[]
+    p.radar_idx=-1
+    robot.tecla(pygame.K_b)
+    assert S.estado(p) == (False,None)
+    p.objetos.clear()
+    p.tru()["cat_objetivo"]="objetos"
+    robot.tecla(pygame.K_q)
+    assert S.estado(p) == (False,None)
+
+
+@pytest.mark.parametrize("lleno", [False, True])
+def test_e_roba_comida_real_a_bolsillo_ya_vacio_sin_duplicar_ni_omitir_consecuencias(robot,monkeypatch,lleno):
+    from juego import comida_peligrosa as CP, ciclo_vida as C
+    from pruebas.test_171_calle import _al_descubierto
+    p=partida(robot)
+    p.cfg["comida_peligrosa"]=True
+    p.dia=20
+    C.cuerpo(p)
+    _al_descubierto(p)
+    x,y=p.pos()
+    q=_bolsillo(Persona("civil",x+3,y,"Custodio"),dinero=0,arma=None)
+    q.tr_robo_tomado=q.atracado=True
+    q.salud=q.salud_entera=100.
+    p.personas.append(q)
+    elegir(robot,q,"q")
+    l={"id":"sandwich","n":1,"cad":19}
+    p.j.encima.append(l)
+    assert p.sis.comida_peligrosa.alterar(l)
+    l=p.j.encima[-1]
+    marca=copy.deepcopy(l["comida_alterada"])
+    monkeypatch.setattr(CP.random,"random",lambda:0.)
+    assert p.sis.comida_peligrosa.lanzar(l)
+    p.eventos.emitir("jugador",dt=2.)
+    assert CP.observar_comida(p,q) and not p.j.encima
+    saldo=p.j.dinero
+    if lleno:
+        with monkeypatch.context() as m:
+            m.setattr(p,"encima_cabe",lambda n:0)
+            robot.tecla(pygame.K_e)
+            assert CP.observar_comida(p,q) and not p.j.encima and not getattr(q,"provocado",False)
+    robot.tecla(pygame.K_e)
+    assert q.provocado and "Atracas a Custodio: 0 euros y 1 objetos." in robot.dicho()
+    assert len(p.j.encima)==1 and p.j.encima[0]==dict(l,n=1)
+    assert p.j.encima[0]["comida_alterada"]==marca and p.j.dinero==saldo and q.dinero==0
+    assert CP.observar_comida(p,q) is None
+    robot.tecla(pygame.K_e)
+    assert len(p.j.encima)==1 and p.j.encima[0]["n"]==1 and p.j.dinero==saldo
+    p.sis.comida_peligrosa.tiempo(60)
+    assert q.salud==100 and not CP._estado(q).get("efectos")

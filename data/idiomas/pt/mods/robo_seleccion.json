@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "E: robar la selección de Q, Tabulador o B": "E: roubar a seleção de Q, Tab ou B",
+    "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión.": "E recolhe ou rouba o conteúdo real da última seleção de Q, Tab ou B, a pé ou num veículo, sem arma nem limite de distância no mapa atual. Inclui pessoas, bonecos de treino, veículos, objetos soltos e estabelecimentos com caixa nativa; mantém os guardas e os prazos. Não cria dinheiro nem repõe conteúdo já recolhido. Uma seleção vazia ou desatualizada nunca muda para outra vítima. Sem seleção, E mantém a função normal; Shift E mantém o controlo do motor. Apenas offline."
+  }
+}

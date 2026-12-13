@@ -1342,8 +1342,8 @@
       "categoria": "combate",
       "tipo": "interruptor",
       "donde": "solo",
-      "nombre": "E: robar a la persona o vehículo fijado con Q",
-      "ayuda": "E roba al objetivo exacto de Q en cualquier punto del mapa actual, a pie o desde cualquier vehículo, sin arma ni límite de distancia. En un vehículo recoge una sola vez el botín normal de su guantera, los sacos de dinero si es un blindado y lo que llevan sus ocupantes reales. No vende el vehículo ni crea dinero por su precio. Mayúsculas E conserva el control del motor. Solo sin conexión."
+      "nombre": "E: robar la selección de Q, Tabulador o B",
+      "ayuda": "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión."
     },
     {
       "id": "aire_infinito",
