@@ -53,11 +53,13 @@ def test_cantidad_invalida_no_descubre(robot, cantidad):
 
 def test_cancelacion_y_definiciones_inexistentes(robot):
     p = partida(robot)
+    antes = copy.deepcopy(ET.consultar(p))
     assert ET.preparar(p, "arma", "no-existe") is None
     assert ET.preparar(p, "categoria-falsa", "pistola") is None
     r = ET.preparar(p, "arma", "pistola")
     assert r and ET.vigente(p, r)
-    assert not ET.consultar(p)  # No se ha producido ni introducido nada.
+    assert ET.consultar(p) == antes  # La consulta no cambia las cuentas ya existentes.
+    assert not ET.conocido(p, "arma", "pistola")
 
 
 @pytest.mark.parametrize("cambio", ["mapa", "cuerpo", "red", "partida", "muerte"])

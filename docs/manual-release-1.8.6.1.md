@@ -10,7 +10,12 @@ Based on the author's published 1.8.6, with the community controls, cheats, fami
 - Reincarnation creates an adult body in the same world, with persistent soul knowledge and earned progression. Shared business accounts, public funds, equipment stock and pending world transactions are not refilled by changing bodies.
 - The three-year prison sentence uses actual calendar time, with an explicit faster-service option.
 
+- Cross-era enterprise: real samples and manufacturing unlock supported goods in both eras. Explicit cargo and vehicle transport preserve actual possessions. Phone property management can buy buildings and monuments across eras and stays open through purchases and upgrades. Former owners stay on as managers.
+- Successful laudanum production in 1929 unlocks it in the present. Historical property ownership carries forward with accumulated income on each genuine round trip; a saved receipt prevents duplicate payment for the same arrival.
+
 ## Health, care and city life
+
+- Eat and drink even when full. Successful consumption, completed leisure and music, positive social actions, practical help, good work and actual player laughter reduce stress. Swimming relief follows real activity time. Alcohol, smoking and drugs retain their existing harms. Cancelled actions, previews and overlapping laugh triggers grant no relief.
 
 - Chronic and inherited conditions belong to the affected person. Wounds are not copied from a deceased character to an heir. Genetic illness can be treated at a hospital.
 - Therapy at medical and religious establishments, equivalent relief from completed confession, and phone therapists. Existing stress and immunity cheats remain authoritative.

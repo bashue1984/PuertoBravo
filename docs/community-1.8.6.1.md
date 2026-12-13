@@ -57,7 +57,7 @@ The existing mortal-double cheat remains optional. A successful character or bod
 
 ## Your separate life in 1929
 
-The grandparent's diary at the notary opens the historical story. The playable historical person and the present-day protagonist are distinct people, even if you choose the same name or voice. Each keeps their own age, money, possessions, relationships, personal contacts and property. Shared public and business accounts remain world accounts; switching lives does not refill them.
+The grandparent's diary at the notary opens the historical story. The playable historical person and the present-day protagonist are distinct people, even if you choose the same name or voice. Each keeps their own age, money, possessions, relationships and personal contacts. Property purchases can be shared between eras as described below. Shared public and business accounts remain world accounts; switching lives does not refill them.
 
 
 From New Calder in 1929, the coach connects to **Puerto Bravo, 1929**. Open the phone's **Life and family in 1929** menu to inspect the family, mark the plot or hospital in the GPS, and make the available decisions when physically at the relevant place.
@@ -95,6 +95,19 @@ A completed trip takes fifteen minutes. It debits the venue's finite stock, pays
 Saving while browsing retains actual money, goods and completed records, but no pending purchase. Loading returns to the supervised childhood menu. Your original parents and caregiver remain the same people as they age; their contacts and homes continue into adulthood under the existing family rules.
 
 
+### Discoveries and property carried forward
+
+Laudanum becomes available in the present after successful production in 1929 or the deliberate introduction of a real sample. Entering the era or opening its production menu does not unlock it. Discovery remains part of the world across later trips and changes of playable character. Production is an abstract game transaction; consumption keeps the substance system's normal adverse effects.
+
+Eligible homes and businesses acquired in 1929 carry their ownership into the present. Returning pays accumulated income for the intervening period, then normal present-day earnings continue. Each genuinely completed new round trip can generate a fresh catch-up payout. The same arrival has a saved receipt, so repeating its callback or loading that arrival does not pay it again.
+
+Time travel enterprise is available from the phone once the historical journey is unlocked. Successful manufacturing and the deliberate introduction of real samples make supported weapons, equipment, goods and substances available in both connected eras. Workshops retain their material, stock, money and time requirements. A historical vehicle becomes a present-day production model after an actual scrapyard sale or successful factory manufacture.
+
+From 1929, the phone can purchase and manage present-day properties; from the present, it can do the same for historical properties. Every mapped building, including monuments, has a purchase route. The property menu stays open after purchases and upgrades until Back or Escape, and the player's physical location stays the same. Titles and their actual upgrades enter the shared cross-era portfolio. Former owners remain employed as managers. Staffing controls, upgrades and later journeys preserve that role. Only an operating business or an actual rental contract earns income. Empty homes and monuments retain their titles without creating fictional rent. Remote management does not let you eat, fight or use a building's physical services from another era.
+
+Cargo is selected explicitly before crossing eras. The actual weapon, item, substance quantity or food lot leaves its original inventory and travels once, preserving ammunition, condition and expiry. Unselected possessions stay with their original body. Cargo that cannot fit or would overwrite an existing weapon remains available to recover from the cargo menu. Packed cargo also follows a legitimate heir, hospital rebirth or reincarnation. An explicitly selected vehicle retains its real serialized condition and upgrades.
+
+
 <a id="health"></a>
 
 
@@ -110,6 +123,17 @@ Medical establishments offer public or private treatment where appropriate. Publ
 
 
 All medical and religious establishments offer therapy. The phone also offers **Call a therapist**; a charged phone is required. Telephone therapy uses the same session price, duration and relief as medical therapy. Religious support is free. A completed honest confession provides the same relief once per body and date. Therapy can reduce stress, tremors and insomnia under the existing session rules. Read F1 before starting: payment and elapsed time are real, and an interrupted session does not receive completion benefits.
+
+
+### Everyday stress relief
+
+Fullness alone no longer blocks eating or drinking in the offline community game. Actual food or drink must still be available, and ordinary prices, stock, age limits and action permissions remain. A successful consumption reduces stress by the same amount as a therapy session, currently 40 points, with a minimum of zero.
+
+Alcohol, smoking and drugs give the same immediate in-game stress relief when actually consumed. Their existing intoxication, dependence, illness, withdrawal and later stress effects still apply. Activity relief does not remove wounds, tremors, insomnia or other conditions treated by therapy.
+
+Completed leisure, sport, musical and social activities, including guitar practice, choir rehearsal and karaoke, successful hunting, fishing, butchering and cooking, practical help and good job outcomes also provide relief. Rejected interactions, cancelled activities, opening menus and failed purchases do not. Continuous swimming gives relief in proportion to actual swimming time rather than a full session on every movement.
+
+Each actual player laugh provides relief once. Press H on foot; in a vehicle, open Phone, My vehicles, choose the occupied vehicle and choose Laugh with the character's voice. Vehicle H remains the horn. Manual and enemy-takedown laughter share one channel: repeated triggers during a laugh or its fade do not queue laughs or additional relief. An unavailable recording and a voice preview provide no relief.
 
 
 <a id="support"></a>
