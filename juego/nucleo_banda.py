@@ -129,6 +129,24 @@ def pendientes(p, mapa, filas):
             and not d.NS._actores(p, f["cuerpo"]["ciclo_vida"]["id"])]
 
 
+def _actores_preparar(p, ident):
+    """Identidades ya enlazadas: validar no crea cuerpos ni fichas sociales."""
+    d = _dependencias()
+    gente = list(d.N.actores(p))
+    vistos = {id(q) for q in gente}
+    contexto = getattr(getattr(p, "_combate_interior", None), "_contexto", None)
+    if contexto:
+        exterior = contexto[0]
+        candidatos = list(exterior.get("personas", [])) + [
+            q for v in exterior.get("vehiculos", []) if not v.muerto
+            for q in getattr(v, "pasajeros", ())]
+        for q in candidatos:
+            if id(q) not in vistos and d.N.humano(q):
+                gente.append(q)
+                vistos.add(id(q))
+    return [q for q in gente if NE.identidad(p, q) == ident]
+
+
 def _preparar_salida(p, f, detencion=False):
     """Solo lectura: ninguna persona, fila, empleo o caja cambia al comprobar."""
     d = _dependencias()
@@ -136,7 +154,7 @@ def _preparar_salida(p, f, detencion=False):
     if (r is None or r["vida"].get("muerto") or r["vida"].get("desaparecido")
             or not detencion and isinstance(f.get("det"), dict)):
         return None
-    actores = d.NS._actores(p, r["cuerpo"])
+    actores = _actores_preparar(p, r["cuerpo"])
     if len(actores) > 1:
         return None
     actor = actores[0] if actores else None

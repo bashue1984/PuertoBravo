@@ -6,6 +6,7 @@ import pytest
 
 from juego import sistemas as S, nucleo_estado as NE, necesidades_npc as N
 from juego import nucleo_espiritu as NS, ciclo_vida as C
+from juego.entidades import Persona
 from pruebas.test_183_foro856_banda import _partida, _banda
 from pruebas.test_nucleo_lealtad_banda import incorporar
 
@@ -276,3 +277,21 @@ def test_bid_reutilizado_tras_retiro_verificado_sigue_siendo_ordinario(robot):
     p.bp_disolver()
     assert p.j.banda == 0 and p.j.stats["bandas_disueltas"] == contador + 1
     assert all(q in p.personas and NE.miembro(p, q) for q in gente)
+
+
+def test_preflight_fallido_no_inicializa_cuerpo_ni_alias_social_del_testigo(robot):
+    p, fichas, gente = escenario(robot, "ausentes")
+    testigo = Persona("civil", *p.pos(), "Testigo sin cuerpo enlazado")
+    contactos = p.dato_adulto("personas")
+    if contactos:
+        testigo.ficha = {"contacto_id": contactos[0]["id"]}
+    p.personas.append(testigo)
+    assert not getattr(testigo, "ciclo_vida", None)
+    atributos = dict(testigo.__dict__)
+    sociales = copy.deepcopy(p.j.ciclo_vida.get("sociales", {}))
+    N._estado(p)["miembros"][str(fichas[1]["id"])]["cuerpo"]["necesidades_id"] = "ajeno"
+    antes = retrato(p)
+    p.bp_disolver()
+    assert testigo.__dict__ == atributos, "CORE_PREFLIGHT_READ_ONLY"
+    assert p.j.ciclo_vida.get("sociales", {}) == sociales, "CORE_PREFLIGHT_READ_ONLY"
+    assert retrato(p) == antes

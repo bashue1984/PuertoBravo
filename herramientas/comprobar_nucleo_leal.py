@@ -9,6 +9,10 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "preflight": (
+        "from juego import nucleo_banda as NB, nucleo_espiritu as NS\n"
+        "NB._actores_preparar = NS._actores\n",
+        "test_nucleo_salida_banda.py::test_preflight_fallido_no_inicializa_cuerpo_ni_alias_social_del_testigo"),
     "procedencia": (
         "from juego import nucleo_banda as NB\n"
         "NB.reclama = lambda *a: False\n",
