@@ -282,3 +282,114 @@ def test_instalacion_remota_respeta_permiso_y_no_exige_cercania(robot, monkeypat
         assert p.j.dinero == antes - A.AJ.entero("instalacion_precio")
     else:
         assert not P.instalar(p, l) and p.j.dinero == antes and not ET.consultar(p)
+
+
+def encargo(robot, monkeypatch, destino="taller"):
+    p, l = base(robot, monkeypatch)
+    assert P.instalar(p, l, True)
+    p.j.taller_armas.destino["pistola"] = destino
+    p.arm()["material"] = 20
+    assert p.sis.taller_armas.encargar("pistola", 1)
+    assert not ET.conocido(p, "arma", "pistola")
+    return p, l, p.j.taller_armas.cola[0]
+
+
+@pytest.mark.parametrize("destino", ["taller", "banda"])
+def test_encargo_autorizado_produce_y_descubre_mientras_observas(robot, monkeypatch, destino):
+    p, l, x = encargo(robot, monkeypatch, destino)
+    actor = C.cuerpo(p)["id"]
+    assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+    assert not p.sis.taller_armas.encargar("rifle", 1)
+    assert len(p.j.taller_armas.cola) == 1
+    assert p.sis.taller_armas.fabricar(l, 100)
+    stock = p.j.arsenal.armas if destino == "banda" else p.j.taller_armas.stock
+    assert stock["pistola"] == 1 and p.arm()["material"] == 18
+    plano = ET.consultar(p)["planos"]["arma"]["pistola"]
+    assert plano["actor"] == actor and plano["motivo"] == "encargo"
+    assert not p.j.taller_armas.cola
+
+
+def test_encargo_guardado_se_conserva_y_no_autoriza_filas_copiadas(robot, monkeypatch):
+    from juego import empresa_encargos as EC
+    p, l, x = encargo(robot, monkeypatch)
+    copia = copy.deepcopy(x)
+    assert not EC.autorizar(p, copia)
+    assert not EC.iniciar(p, copia, l, p.arm()["material"] + 2)
+    assert EC.preparar(p, copia, l) is None
+    datos = copy.deepcopy(p.a_dict())
+    json.dumps(datos, allow_nan=False)
+    p.app.empezar_partida(datos)
+    q = robot.p
+    assert q.j.taller_armas.cola[0] == x
+    assert q.sis.espiritu.desbloquear_1929() and q.sis.espiritu.entrar()
+    assert q.sis.taller_armas.fabricar(q.lugares[l.id], 100)
+    assert ET.conocido(q, "arma", "pistola")
+
+
+def test_sin_debito_o_salida_real_no_hay_descubrimiento(robot, monkeypatch):
+    from juego import empresa_encargos as EC
+    p, l, x = encargo(robot, monkeypatch)
+    assert not EC.iniciar(p, x, l, p.arm()["material"])
+    x["horas"] = TM.modelo("pistola")["horas"]
+    assert EC.preparar(p, x, l) is None
+    x["horas"] = 0.
+    assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+    monkeypatch.setattr(p.sis.taller_armas, "_cambia", lambda mid, n: None)
+    p.sis.taller_armas.fabricar(l, 100)
+    assert p.arm()["material"] == 18
+    assert not p.j.taller_armas.stock and not ET.conocido(p, "arma", "pistola")
+
+
+def test_cola_retenida_con_otro_cuerpo_guarda_al_actor_original(robot, monkeypatch):
+    p, l, x = encargo(robot, monkeypatch)
+    actor = C.cuerpo(p)["id"]
+    assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+    assert p.sis.espiritu.reencarnar()
+    assert C.cuerpo(p)["id"] != actor
+    assert p.j.taller_armas.cola[0] is x
+    assert p.sis.taller_armas.fabricar(l, 100)
+    plano = ET.consultar(p)["planos"]["arma"]["pistola"]
+    assert plano["actor"] == actor and p.j.taller_armas.stock["pistola"] == 1
+
+
+def test_recibo_en_curso_no_cruza_cuerpo_y_no_se_repite(robot, monkeypatch):
+    from juego import empresa_encargos as EC
+    p, l, x = encargo(robot, monkeypatch)
+    assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+    original = p.sis.taller_armas._cambia
+    recibos = []
+    preparar = EC.preparar
+
+    def capturar(*args):
+        r = preparar(*args)
+        recibos.append(r)
+        return r
+
+    def cambiar(mid, n):
+        original(mid, n)
+        assert p.sis.espiritu.reencarnar()
+
+    monkeypatch.setattr(EC, "preparar", capturar)
+    monkeypatch.setattr(p.sis.taller_armas, "_cambia", cambiar)
+    p.sis.taller_armas.fabricar(l, 100)
+    assert recibos[0] is not None
+    assert p.j.taller_armas.stock["pistola"] == 1
+    assert not ET.conocido(p, "arma", "pistola")
+    assert not EC.confirmar(p, recibos[0])
+
+
+@pytest.mark.parametrize("clave,valor", [
+    ("horas", True), ("horas", float("nan")), ("horas", 99),
+    ("material", None), ("material", 0), ("material", True), ("material", "2"), ("material", 99),
+    ("numero", True),
+])
+def test_unidad_guardada_malformada_no_descubre(robot, monkeypatch, clave, valor):
+    from juego import empresa_encargos as EC
+    p, l, x = encargo(robot, monkeypatch)
+    anterior = p.arm()["material"]
+    p.arm()["material"] -= 2
+    assert EC.iniciar(p, x, l, anterior)
+    x["horas"] = TM.modelo("pistola")["horas"]
+    x["empresa_unidad"][clave] = valor
+    assert EC.preparar(p, x, l) is None
+    assert not ET.conocido(p, "arma", "pistola")

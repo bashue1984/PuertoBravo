@@ -22,7 +22,7 @@ modelos_taller y mejoras_taller) y en el editor.
 """
 import math
 
-from . import empresa_temporal as ET, produccion_anexos as PA
+from . import empresa_encargos as EC, espiritu_estado as E, produccion_anexos as PA
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -153,13 +153,15 @@ class TallerArmas(Subsistema):
     # ------------------------------------------------------------------ la cola
     def encargar(self, mid, n):
         mo = modelo(mid, self.p)
-        if mo is None or n <= 0 or not PA.disponible_arma(self.p, mid):
+        if (mo is None or not isinstance(n, int) or isinstance(n, bool) or n <= 0
+                or not E.puede_actuar(self.p) or not PA.disponible_arma(self.p, mid)):
             return ""
         cola = self.j.taller_armas.cola
         if cola and cola[-1]["modelo"] == mid:
             cola[-1]["n"] = int(cola[-1]["n"]) + n
         else:
             cola.append({"modelo": mid, "n": int(n), "hechas": 0, "horas": 0.0})
+        EC.autorizar(self.p, cola[-1])
         self.p.son("taller_golpe", cat="interfaz", vol=0.7)
         dias = max(1, math.ceil(float(mo.get("horas", 1)) * n / max(1, self.horas())))
         falta = max(0, int(mo.get("material", 1)) * n - int(self._arm().get("material", 0)))
@@ -189,19 +191,21 @@ class TallerArmas(Subsistema):
                 continue
             if not PA.disponible_arma(self.p, x["modelo"]):
                 break
-            recibo = ET.preparar(self.p, "arma", x["modelo"], lugar=l)
             if sum(int(v) for v in st.stock.values()) >= tope:
                 break
             if float(x.get("horas", 0)) <= 0:                      # empieza una: gasta su material
                 if int(arm.get("material", 0)) < int(mo.get("material", 1)):
                     avisos.append(AJ.frase("frases_parado", modelo=self.nombre_modelo(x["modelo"]), m=mo.get("material", 1), q=arm.get("material", 0)))
                     break
-                arm["material"] = int(arm["material"]) - int(mo.get("material", 1))
+                material_antes = int(arm["material"])
+                arm["material"] = material_antes - int(mo.get("material", 1))
+                EC.iniciar(self.p, x, l, material_antes)
                 x["horas"] = 0.001
             pon = min(horas, float(mo.get("horas", 1)) - float(x["horas"]) + 0.001)
             x["horas"] = float(x["horas"]) + pon
             horas -= pon
             if x["horas"] >= float(mo.get("horas", 1)):
+                recibo = EC.preparar(self.p, x, l)
                 x["horas"], x["hechas"] = 0.0, int(x.get("hechas", 0)) + 1
                 hechas[x["modelo"]] = hechas.get(x["modelo"], 0) + 1
                 self.p.j.stats["armas_fabricadas"] = self.p.j.stats.get("armas_fabricadas", 0) + 1
@@ -209,7 +213,7 @@ class TallerArmas(Subsistema):
                     self.p.sis.arsenal.meter(x["modelo"], 1, quien=tr("tu taller"))
                 else:
                     self._cambia(x["modelo"], 1)
-                ET.confirmar(self.p, recibo)
+                EC.confirmar(self.p, recibo)
                 if x["hechas"] >= int(x["n"]):
                     st.cola.pop(0)
         if hechas:
