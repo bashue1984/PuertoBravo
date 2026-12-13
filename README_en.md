@@ -37,7 +37,7 @@ This document has four parts, followed by the contributors and the license:
 
 A separate default-off offline cheat creates one mortal double of the new protagonist after a successful playable-character or body change. The saved double remains a neutral civilian with ordinary targeting, combat and crime rules. Its confirmed death grants its captured beneficial stat values and raw skill experience once, only while the same body remains controlled and the cheat is active and permitted. Native effect and skill-level caps remain. Replacing or disabling it retires it without death or reward; simply enabling, loading, starting a new game or returning from hospital creates no extra double.
 
-See the [mortal double guide](data/docs/manual_en.html#community-mortal-double). Ordinary player death and succession are unchanged. The [spirit and historical-era plan](docs/planned-spirit-and-eras.md), including hospital rebirth at 18, remains later work.
+See the [mortal double guide](data/docs/manual_en.html#community-mortal-double). Community 1.8.6.1 also implements spirit continuation, eligible-heir succession and hospital rebirth at 18; the [current continuation guide](docs/community-1.8.6.1.md#continuation) describes their settings and priority.
 
 ## Community 1.8.5.7: music, family, childhood records and player protections
 
@@ -45,7 +45,7 @@ Use matching files in protected player folders to replace individual ambient or 
 
 See the [personal music guide](data/docs/manual_en.html#community-personal-music), [family homes and contacts](data/docs/manual_en.html#community-family-homes) and [childhood record](data/docs/manual_en.html#community-childhood-record). The [player protection guide](data/docs/manual_en.html#community-player-protection) explains broader immortality and the separate default-off switch that keeps completed beneficial stats and skills at their saved minimums. Both retain the existing offline cheat permissions; NPCs and harmful needs remain separate.
 
-The proposed historical era and spirit continuation are [future work](docs/planned-spirit-and-eras.md), not part of this release.
+Historical family lives and spirit continuation are implemented in community 1.8.6.1. See the [current guide](docs/community-1.8.6.1.md); the [earlier plan](docs/planned-spirit-and-eras.md) retains its archived design history.
 
 ## Community 1.8.5.6 repairs
 
@@ -55,7 +55,7 @@ The [upstream review](docs/upstream-review-1.8.7.md) records the author's newer 
 
 ## Historic shopping district
 
-Community 1.8.5.6 adds real milk deliveries from Mercado Central and a rag-and-bone collector in Polígono Hierro. Deliver unexpired carried milk to four homes, then return for a reserved wage. Trade real backpack valuables and vehicle repair components with finite cash and stock. World accounts survive an adult heir while unfinished personal work is cancelled; carried food is preserved. See the [English neighbourhood guide](data/docs/manual_en.html#community-neighbourhood-services). Dedicated milk floats, NPC rounds and battery charging remain future work.
+Community 1.8.5.6 adds real milk deliveries from Mercado Central and a rag-and-bone collector in Polígono Hierro. Deliver unexpired carried milk to four homes, then return for a reserved wage. Trade real backpack valuables and vehicle repair components with finite cash and stock. World accounts survive an adult heir while unfinished personal work is cancelled; carried food is preserved. See the [English neighbourhood guide](data/docs/manual_en.html#community-neighbourhood-services). Community 1.8.6.1 also implements NPC milk rounds, electric floats and battery charging; see the [current guide](docs/community-1.8.6.1.md).
 
 Community 1.8.5.5 adds Little Chef, Happy Eater, Welcome Break and a Spanish roadside venta beside existing town approach roads. Adults can buy meals and takeaway goods from finite shared stock, run the food businesses, and use separate native fuel pumps or overnight lodging. Road and vehicle travel rules remain intact; fuel and lodging payments are separate from food-business income. See the [English roadside guide](data/docs/manual_en.html#community-roadside-services).
 
