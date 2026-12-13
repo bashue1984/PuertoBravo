@@ -29,6 +29,7 @@ def _adulto(app, pygame, nativas):
         p.cfg[k] = v
     p.j.hambre = p.j.sed = p.j.sueno = 0.
     p.j.salud = p.j.salud_max
+    p.sis.produccion_sustancias.estado()
     return p
 
 
