@@ -44,7 +44,7 @@ jobs:
               ("juego/estres_personas.py", 'or recibo.usado or recibo.partida', 'or False or recibo.partida', "test_recibo_una_vez_misma_cantidad_terapia_sin_curacion"),
               ("juego/adultos.py", '        EP.aliviar_actividad(self, recibo)\n', '', "test_cada_sustancia_consume_una_dosis_y_alivia_exactamente_una_sesion"),
               ("juego/salud_social.py", '        EP.aliviar_actividad(p, recibo)\n', '', "test_tabaco_pagado_alivia_y_conserva_exposicion_y_cartera"),
-              ("juego/mente.py", 'if n < 0 and pref in ("tomar_copa", "cita"):', 'if False:', "test_sonido_y_apertura_no_son_consumo_ni_interaccion"),
+              ("juego/mente.py", 'if n < 0 and pref in ("tomar_copa", "cita", "lugar_gimnasio", "pareja", "organo", "pez_pica"):', 'if False:', "test_sonido_y_apertura_no_son_consumo_ni_interaccion"),
               ("juego/estres_personas.py", 'minutos = segundos * ritmo', 'minutos = segundos * ritmo * 2', "test_movimiento_continuo_particion_guardado_y_ritmo_propio"),
           ]
           for nombre, antes, despues, caso in cases:

@@ -137,7 +137,7 @@ def test_red_no_modifica_estres(robot, red):
     assert EP.aliviar_actividad(p, r) == 0 and p.mv()["estres"] == 80
 
 
-@pytest.mark.parametrize("sonido", ["tomar_copa", "cita"])
+@pytest.mark.parametrize("sonido", ["tomar_copa", "cita", "lugar_gimnasio", "pareja", "organo", "pez_pica"])
 def test_sonido_y_apertura_no_son_consumo_ni_interaccion(robot, sonido):
     p = base(robot)
     p.mv_al_sonar(sonido)
