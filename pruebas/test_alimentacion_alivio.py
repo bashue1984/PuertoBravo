@@ -6,7 +6,7 @@ import pytest
 from juego import compra as C, mente as MN, estres_personas as EP
 from juego import menus_cocina as MC, menus_lugar as ML, menus_lugares as MLS
 from juego import necesidades_npc as N, domicilio as DO, sistemas
-from juego import recoleccion_cuerpos as RC
+from juego import recoleccion_cuerpos as RC, cafeina as CA
 from juego.entidades import Vehiculo
 from juego.menus import Menu, Opcion
 from juego.suenos_noche_escena import PantallaSueno
@@ -40,7 +40,7 @@ def medir(monkeypatch):
     return recibidos
 
 
-@pytest.mark.parametrize("producto", ["pan", "manzanas", "leche", "agua_botella", "refresco_lata"])
+@pytest.mark.parametrize("producto", ["pan", "manzanas", "leche", "agua_botella", "refresco_lata", "pastillas_cafeina"])
 @pytest.mark.parametrize("vehiculo", [False, True])
 def test_lote_saciado_consume_una_unidad_y_alivia_una_vez(robot, producto, vehiculo):
     p = base(robot)
@@ -313,3 +313,26 @@ def test_pedido_sin_existencias_no_consume_ni_alivia(robot):
     _pagar(m)()
     assert (p.j.dinero, p.j.encima, p.j.comercio_local.datos, p.j.hambre, p.j.sed, p.j.stats) == antes
     assert p.mv()["estres"] == 85
+
+
+def test_pastilla_alivia_sin_borrar_cafeina_tolerancia_ni_dano_cardiaco(robot, monkeypatch):
+    p = base(robot)
+    p.cfg["cafeina"] = "normal"
+    p.j.sueno = 80.
+    p.j.animo = 80.
+    e = CA.estado(p)
+    e["cuerpo"] = CA.AJ("corazon") - 2
+    e["tolerancia"] = 10.
+    lote = p._lote_de(p.producto("pastillas_cafeina"), 2)
+    lotes = [lote]
+    recibidos = medir(monkeypatch)
+    assert CA.es_pastilla(p.lote_info(lote)) and CA.activo(p)
+    assert p.comer_lote(lotes, lote)
+    assert lote["n"] == 1 and lotes == [lote]
+    assert recibidos == pytest.approx([alivio()])
+    assert p.j.salud == pytest.approx(p.j.salud_max - CA.AJ("corazon_salud"))
+    assert p.j.animo == pytest.approx(80 - CA.AJ("corazon_animo"))
+    assert e["cuerpo"] == CA.AJ("corazon") and e["nervios"]
+    assert e["tolerancia"] == 10 + 2 * CA.AJ("tolerancia_dosis")
+    assert p.j.sueno < 80 and p.j.stats["cafes"] == 1
+    assert CA.temblor(p) < 0 and CA.factor_descanso(p) < 1
