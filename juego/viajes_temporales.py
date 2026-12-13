@@ -69,7 +69,7 @@ def salida_vigente(p, viaje):
 
 def llegar(p, viaje=None):
     from . import espiritu_estado as E
-    if not E.local(p):
+    if not E.local(p) or getattr(p, "_llegada_temporal_en_curso", False):
         return False
     d = ET.consultar(p).get("viajes", {})
     pendiente = d.get("pendiente")
@@ -85,8 +85,12 @@ def llegar(p, viaje=None):
     if not vigente(p, pendiente):
         return False
     from . import carga_epocas
-    carga_epocas.recibir(p, pendiente)
-    p.eventos.emitir("viaje_temporal_completado", viaje=copy.deepcopy(pendiente))
-    d["ultimo"] = copy.deepcopy(pendiente)
-    d["pendiente"] = None
-    return True
+    p._llegada_temporal_en_curso = True
+    try:
+        carga_epocas.recibir(p, pendiente)
+        p.eventos.emitir("viaje_temporal_completado", viaje=copy.deepcopy(pendiente))
+        d["ultimo"] = copy.deepcopy(pendiente)
+        d["pendiente"] = None
+        return True
+    finally:
+        p._llegada_temporal_en_curso = False
