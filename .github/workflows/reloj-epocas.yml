@@ -27,7 +27,7 @@ jobs:
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --tb=short
       - name: Sintaxis
-        run: python -m ruff check --select E9,F63,F7,F82 juego/reloj_epocas.py juego/historica.py juego/viajes_temporales.py juego/epocas.py herramientas/candidato_smoke_espiritu.py pruebas/test_reloj_epocas.py
+        run: python -m ruff check --select E9,F63,F7,F82 juego/reloj_epocas.py juego/historica.py juego/viajes_temporales.py juego/epocas.py herramientas/candidato_smoke_espiritu.py pruebas/test_reloj_epocas.py juego/carga_epocas.py pruebas/test_carga_epocas_calendario.py
       - name: Carga nativa entre calendarios
         run: python -m pytest pruebas/test_carga_epocas_calendario.py pruebas/test_empresa_temporal.py -q --tb=short
       - name: Control de caducidad y restauración
@@ -44,8 +44,27 @@ jobs:
               resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_carga_epocas_calendario.py", "-k", "carga_conserva", "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
               print(resultado.stdout)
               print(resultado.stderr)
-              assert resultado.returncode == 1 and "4 failed" in resultado.stdout and "AssertionError" in resultado.stdout
+              assert resultado.returncode == 1 and "4 failed" in resultado.stdout and "assert ((22 - 3) == 2)" in resultado.stdout and "assert ((5 - 20) == 2)" in resultado.stdout
               print("CONTROL_CADUCIDAD_DETECTADO")
           finally:
               archivo.write_text(original, encoding="utf-8")
           subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_carga_epocas_calendario.py", "-q", "--tb=short"], check=True)
+      - name: Control de salida reintentada
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess, sys
+          archivo = Path("juego/viajes_temporales.py")
+          original = archivo.read_text(encoding="utf-8")
+          llamada = '        anterior["dia"] = p.dia\n'
+          assert original.count(llamada) == 1
+          try:
+              archivo.write_text(original.replace(llamada, ""), encoding="utf-8")
+              resultado = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_carga_epocas_calendario.py", "-k", "reintento_demora", "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
+              print(resultado.stdout)
+              print(resultado.stderr)
+              assert resultado.returncode == 1 and "2 failed" in resultado.stdout and "la salida reintentada conserva una fecha vencida" in resultado.stdout
+              print("CONTROL_REINTENTO_DETECTADO")
+          finally:
+              archivo.write_text(original, encoding="utf-8")
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_carga_epocas_calendario.py", "pruebas/test_empresa_temporal.py", "-q", "--tb=short"], check=True)

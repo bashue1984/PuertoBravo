@@ -110,3 +110,42 @@ def test_capacidad_guardado_y_repeticion_no_desplazan_caducidad_dos_veces(robot,
     lote = next(x for x in q.j.encima if x.get("marca") == "pieza única")
     assert lote["cad"] == 5 and lote["n"] == 2
     assert not CE.retirar(q, paquete["id"])
+
+
+@pytest.mark.parametrize("dias", [1, 3])
+def test_reintento_demora_real_no_rejuvenece_la_carga_ni_duplica_viaje(robot, dias):
+    p = _calendarios(robot)
+    _lote(p, "producto", p.dia + 2)
+    assert p.sis.historica.preparar_mapa("puerto_bravo_1929")
+    registro = ET.consultar(p)["viajes"]
+    pendiente = copy.deepcopy(registro["pendiente"])
+    anterior = copy.deepcopy(registro["ultimo"])
+    llegadas = copy.deepcopy(ET.consultar(p)["patrimonio"]["llegadas"])
+    assert pendiente["dia"] == 20 and CE.consultar(p)[0]["datos"]["n"] == 2
+    # La salida no terminó. El mismo cuerpo sigue viviendo antes de volver a intentarlo.
+    p.pasar_horas(24 * dias)
+    assert p.dia == 20 + dias
+    assert ET.consultar(p)["viajes"]["ultimo"] == anterior
+    assert ET.consultar(p)["patrimonio"]["llegadas"] == llegadas
+    p.app.empezar_partida(json.loads(json.dumps(p.a_dict())))
+    q = robot.p
+    q.app.pila[:] = [q]
+    assert len(CE.consultar(q)) == 1
+    pasado(q)
+    viaje = ET.consultar(q)["viajes"]["ultimo"]
+    assert viaje["id"] == pendiente["id"] and viaje["numero"] == pendiente["numero"]
+    assert ET.consultar(q)["viajes"]["contador"] == pendiente["numero"]
+    assert viaje["dia"] == 20 + dias, "la salida reintentada conserva una fecha vencida"
+    assert not VT.vigente(q, dict(viaje, dia=pendiente["dia"]), completado=True)
+    assert q.dia == 3 and not CE.consultar(q)
+    lotes = [x for x in q.j.encima if x.get("marca") == "pieza única"]
+    assert len(lotes) == 1 and lotes[0]["n"] == 2
+    assert lotes[0]["cad"] - q.dia == 2 - dias
+    antes = copy.deepcopy(lotes[0])
+    resultado = q.comer_lote(q.j.encima, lotes[0])
+    if dias == 1:
+        assert resultado and lotes[0]["n"] == 1
+    else:
+        assert resultado is None and lotes[0] == antes
+    assert not VT.llegar(q, viaje)
+    assert len([x for x in q.j.encima if x.get("marca") == "pieza única"]) == 1

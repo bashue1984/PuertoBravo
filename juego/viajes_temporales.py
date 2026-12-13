@@ -27,6 +27,8 @@ def preparar(p, linea, origen, destino):
     if (isinstance(anterior, dict) and anterior.get("linea") == linea["id"]
             and anterior.get("cuerpo_id") == cuerpo and anterior.get("origen") == origen
             and anterior.get("destino") == destino):
+        # La intención persiste, pero el calendario corresponde a la salida real.
+        anterior["dia"] = p.dia
         return anterior
     numero = max(0, int(d.get("contador", 0))) + 1
     viaje = {"id": uuid.uuid4().hex, "numero": numero, "linea": linea["id"],
