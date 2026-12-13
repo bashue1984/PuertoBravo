@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "ready": false,
+  "source_sha": "55b0ace3d5682ee775e0f24da41b03ea5050cf7f",
+  "run_id": 49075403510,
+  "run_attempt": "1",
+  "publication_attempt": "1",
+  "repository": "bashue1984/PuertoBravo",
+  "version": "1.8.6.1",
+  "candidate_artifact_id": null,
+  "candidate_sha256": null,
+  "prepared_artifact_ids": {},
+  "receipt_sha256": null,
+  "release_id": null,
+  "release_assets": {},
+  "remove_ambient_music": false,
+  "manual_notes_sha256": "0c1e3ffeb1eae79d9aaf57268eb47e5ff45bf26843ddb53462c39921ccf98b48",
+  "reviewed_notes_sha256": "65a8be4a19ab495f3612349ca6128756772272c21fabc09d17583c9572f15ead"
+}
