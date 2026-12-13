@@ -1776,7 +1776,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if equipo_especial.incapacitado(self, self.j):
             return
         j = self.j
-        t = self.app.teclas
+        t = movimiento_modos.entrada(self, self.app.teclas)
         credito = getattr(self, "_paso_manual_credito", None)
         if credito and not manual:
             flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}

@@ -1074,7 +1074,7 @@ class Conduccion:
             return
         j = self.j
         v = j.veh
-        t = self.app.teclas
+        t = movimiento_modos.entrada(self, self.app.teclas)
         if equipo_especial.incapacitado(self,j):
             t = frozenset()
         if self.chofer_conduce():                       # conduce tu chófer: los pedales y el volante son suyos

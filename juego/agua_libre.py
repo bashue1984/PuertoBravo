@@ -462,7 +462,7 @@ def nadar(self, dt):
     j = self.j
     if not self.nadando:
         self.empezar_a_nadar()
-    t = self.app.teclas
+    t = MM.entrada(self, self.app.teclas)
     vel = _velocidad_nado(self)
     if equipo_especial.incapacitado(self, j):
         self._marcha_fluida = None

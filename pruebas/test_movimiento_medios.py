@@ -382,3 +382,41 @@ def test_borde_del_cuerpo_anterior_no_controla_vehiculo_al_entrar(robot):
     _pulsar(p, pygame.K_UP)
     p.conducir(.05)
     assert v.vel > 0.
+
+
+@pytest.mark.parametrize("vuelo", ["giro", "brujula"])
+def test_misma_entrada_continua_al_despegar_y_usa_preferencia_aerea(robot, vuelo):
+    p, v = _preparar(robot)
+    p.cfg["movimiento_vehiculo"], p.cfg["movimiento_aire"] = "brujula", vuelo
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.05)
+    assert v.vel > 0 and MM.modo(p) == "tierra"
+    robot.tecla(pygame.K_d)
+    secuencia = p.app._movimiento_secuencia
+    _hasta(robot, lambda: v.fase == "vuelo")
+    assert p.app._movimiento_secuencia == secuencia
+    assert MM.modo(p) == "aire" and MM.preferencia(p) == vuelo
+    assert pygame.K_UP in MM.entrada(p, p.app.teclas)
+    velocidad = v.vel
+    p.conducir(.05)
+    assert v.vel > velocidad
+    assert MM.dueno(p)[1] is v
+
+
+def test_cambiar_a_giros_no_resucita_entrada_anterior_a_menu(robot):
+    p, v = _escenario(robot)
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.1)
+    menu = Menu(p.app, "Pausa", [Opcion("Volver", ayuda="Volver.")])
+    p.app.abrir(menu)
+    p.cfg["movimiento_vehiculo"] = "giro"
+    p.app.cerrar(menu)
+    velocidad = v.vel
+    _pulsar(p, pygame.K_UP, repetida=True)
+    p.conducir(.05)
+    assert v.vel < velocidad
+    p.app.teclas.discard(pygame.K_UP)
+    _pulsar(p, pygame.K_UP)
+    velocidad = v.vel
+    p.conducir(.05)
+    assert v.vel > velocidad
