@@ -1,0 +1,89 @@
+name: Regressions for real era clocks
+
+on:
+  push:
+    branches: [work/reloj-regresiones-1861-20261213]
+
+permissions:
+  contents: read
+
+jobs:
+  reloj:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Syntax and architecture first
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 pruebas/test_194_suenos_noche.py pruebas/test_produccion_sustancias.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Native dream and production regressions
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_194_suenos_noche.py pruebas/test_produccion_sustancias.py -n 2 -- -m "not unit or slow"
+          exit $LASTEXITCODE
+      - name: Detect wrong clock accounting and missing save capture
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          path = Path("juego/reloj_epocas.py")
+          original = path.read_bytes()
+          text = original.decode("utf-8")
+          checks = [
+              ("tiempo duplicado en el sueño",
+               'total, transcurrido = e["total"] + minutos, f["minutos"] + minutos',
+               'total, transcurrido = e["total"] + minutos * 2, f["minutos"] + minutos',
+               "pruebas/test_194_suenos_noche.py",
+               "test_un_sueno_en_el_mundo_no_cuenta_y_guardar_guarda_lo_de_verdad"),
+              ("guardar sin capturar la fecha",
+               'f = e["epocas"].setdefault(era, dict(_fecha(p), minutos=0.))\n    f.update(_fecha(p))\n    e["actual"] = era\n    return True',
+               'f = e["epocas"].setdefault(era, dict(_fecha(p), minutos=0.))\n    pass\n    e["actual"] = era\n    return True',
+               "pruebas/test_produccion_sustancias.py",
+               "test_guardar_reencarnar_y_viajar_no_duplican_descubrimiento_o_recursos"),
+          ]
+          for label, old, new, file, case in checks:
+              if text.count(old) != 1:
+                  raise ValueError("El control no tiene un punto único: " + label)
+              try:
+                  path.write_bytes(text.replace(old, new).encode("utf-8"))
+                  r = subprocess.run([sys.executable, "herramientas/probar_rapido.py", file, "-n", "1",
+                                      "-k", case, "--", "-m", "not unit or slow"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+                  print(r.stdout, flush=True)
+                  if r.returncode == 0 or case not in r.stdout or ("AssertionError" not in r.stdout and "E   assert" not in r.stdout):
+                      raise AssertionError("Control no detectado: " + label)
+                  print("CONTROL_DETECTADO " + label, flush=True)
+              finally:
+                  path.write_bytes(original)
+          if path.read_bytes() != original:
+              raise AssertionError("El reloj no se ha restaurado")
+          
+      - name: Restored native cases
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_194_suenos_noche.py pruebas/test_produccion_sustancias.py -n 2 -- -m "not unit or slow"
+          exit $LASTEXITCODE
