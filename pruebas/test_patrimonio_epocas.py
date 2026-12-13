@@ -252,7 +252,7 @@ def test_dos_oyentes_de_la_misma_llegada_solo_cobran_una_vez(robot):
     p.j.dinero = P.precio(p, l) + 1
     assert P.comprar(p, l)
     tasa = P.ingreso_diario(p, l)
-    p.eventos.escuchar("viaje_temporal_completado", p.sis.patrimonio_epocas.completado)
+    p.eventos.escuchar("viaje_temporal_completado", lambda viaje: p.sis.patrimonio_epocas.completado(viaje))
     ir(p, "casa_abuela")
     assert p.j.dinero == antes + tasa * P.dias_acumulados()
 
