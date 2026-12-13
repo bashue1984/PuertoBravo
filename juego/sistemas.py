@@ -6,6 +6,7 @@
   sueldo cada medianoche y acuden cuando los llamas.
 - Interior de las casas: en una casa tuya puedes recorrer las habitaciones y hacer en cada una lo suyo.
 """
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -653,10 +654,12 @@ class Interior:
         if getattr(j, "dia_nevera", -1) == p.dia:
             app.decir(tr("Hoy ya te has comido lo que había por casa. Mañana habrá más.") + extra, True)
         else:
+            alivio = EP.preparar_alivio(p)
             j.dia_nevera = p.dia
             j.salud = min(j.salud_max, j.salud + (50 if "cocina" in self.muebles else 25))
             p.son("comer", cat="interfaz")
             p.ha_bebido(100)                                 # en casa, el agua del grifo no falta
+            EP.aliviar_actividad(p, alivio)
             app.decir(tr('Te preparas {v}. Salud {int}.{necesidades_txt}{extra}').format(v=(tr('una buena comida en tu cocina nueva') if 'cocina' in self.muebles else tr('algo con lo que hay en la nevera')), int=(int(j.salud)), necesidades_txt=(p.necesidades_txt()), extra=(extra)), True)
 
     def actualizar(self, dt):

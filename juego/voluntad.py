@@ -19,7 +19,7 @@ import random
 
 import pygame
 
-from . import registro, espiritu_estado as espiritu
+from . import registro, espiritu_estado as espiritu, risa_personaje
 from .ajustes import Ajustes
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
@@ -131,7 +131,7 @@ class Voluntad(Subsistema):
         if a in ("vagar", "correr"):
             p.j.rumbo = (p.j.rumbo + rng.choice((-90, -45, 0, 45, 90))) % 360
         elif a == "reir" and "risa" in p.mez.sonidos:
-            p.son("risa", vol=0.8)
+            risa_personaje.efecto(p, lambda: p.son("risa", vol=0.8))
         elif a == "gritar":
             p.son("grito", vol=0.9)
         elif a == "atacar":

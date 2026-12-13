@@ -18,6 +18,7 @@ import pygame
 from . import carretera as C, combustible, mundo as M, tiempo_real
 from .carretera import AJ
 from .formato import euros
+from . import estres_personas as EP
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -678,16 +679,20 @@ def menu_parada(viaje, q):
         return AJ.frase("frases_dormir")
 
     def cafe():
+        alivio = EP.preparar_alivio(p)
         if not p.pagar(AJ.entero("cafe_precio")):
             return ""
         p.son("beber", cat="interfaz", vol=0.6)
+        EP.aliviar_actividad(p, alivio)
         p.pasar_horas(0.25)
         return AJ.frase("frases_cafe")
 
     def comer():
+        alivio = EP.preparar_alivio(p)
         if not p.pagar(AJ.entero("comida_precio")):
             return ""
         p.son("comer", cat="interfaz", vol=0.6)
+        EP.aliviar_actividad(p, alivio)
         p.pasar_horas(0.75)
         return AJ.frase("frases_comida")
 

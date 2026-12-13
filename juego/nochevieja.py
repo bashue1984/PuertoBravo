@@ -19,7 +19,7 @@ completa (de serie), corta (sin actuaciones ni gente: la cuenta atrás, las camp
 (secciones nochevieja y guiones_nochevieja) y en el editor de mods. En un servidor en línea no hay fiestas del
 calendario, y tampoco esto.
 """
-from . import contenido
+from . import contenido, risa_personaje
 from .i18n import tr
 import random
 
@@ -560,7 +560,7 @@ def vivir(p, l, f):
                     if comp:
                         x = next((y for y in comp if y["tipo"] == "pareja"), comp[0])
                         ops.append((tr("Bailar con {n}").format(n=x["nombre"]), tr("Os acerca."),
-                                    lambda x=x: (mas(x, AJ.entero("abrazo_extra")), c.son("risa", vol=0.5), c.decir(AJ.frase("frases_baile_comp", n=x["nombre"])))))
+                                    lambda x=x: (mas(x, AJ.entero("abrazo_extra")), risa_personaje.efecto(p, lambda: c.son("risa", vol=0.5), escena=c), c.decir(AJ.frase("frases_baile_comp", n=x["nombre"])))))
                     ops.append((tr("Bailar con la gente"), tr("Sube el ánimo."), lambda: (p.cambiar_animo(2), c.decir(AJ.frase("frases_baile_gente")))))
                     ops.append((tr("Escuchar"), tr("Sin moverte de tu sitio."), lambda: c.decir(AJ.frase("frases_escuchar"))))
                     c.elegir(t + " " + tr("¿Qué haces?"), ops)

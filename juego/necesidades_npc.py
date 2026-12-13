@@ -366,6 +366,7 @@ def _entrar(p, q):
 def _terminar(p, q):
     a = q.necesidades_npc
     oferta = a.get("oferta", {})
+    alivio = EP.preparar_alivio(p, q) if a.get("fase") == "cuidado" else None
     q.hambre = max(0, q.hambre - _num(oferta.get("hambre")))
     q.sed = max(0, q.sed - _num(oferta.get("sed")))
     if oferta.get("limpia"):
@@ -374,6 +375,8 @@ def _terminar(p, q):
     if accion in ("comer", "fuente", "ducha", "lavarse"):
         sonido = "comer" if accion == "comer" and oferta.get("hambre", 0) else "beber" if accion in ("comer", "fuente") else "salpicadura"
         p.mez.sonar(sonido, xy=(q.x, q.y), vol=.35, ref=3, maxd=25)
+    if oferta.get("accion") in ("comer", "fuente") and (_num(oferta.get("hambre")) > 0 or _num(oferta.get("sed")) > 0):
+        EP.aliviar_actividad(p, alivio)
     retorno = a.get("retorno")
     interrumpir(p, q)
     if retorno and hasattr(q, "_interior_pos_original"):

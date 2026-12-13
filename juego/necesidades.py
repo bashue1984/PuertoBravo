@@ -17,6 +17,7 @@ de la ducha de casa y la del hotel: los vestuarios del gimnasio, el mar, que qui
 súper y de la gasolinera (desodorante, toallitas...), que ayuda, pero no sustituye a una ducha. En los lugares con
 fuente (lo dicen sus datos, con el campo «fuente») se bebe gratis. Los números y las frases están en los datos (vida.json, sección necesidades).
 """
+from . import estres_personas as EP
 from .i18n import tr
 from . import realismo, trucos_supervivencia as TS, espiritu_estado as espiritu
 from .ajustes import Ajustes
@@ -177,8 +178,10 @@ class Necesidades:
         return bool(l.get("fuente"))
 
     def beber_en_fuente(self):
+        alivio = EP.preparar_alivio(self)
         self.mez.sonar("beber", cat="interfaz")                  # el sonido solo: «son» con «beber» ya cuenta un trago entero
         self.ha_bebido(AJ("fuente_sed"))
+        EP.aliviar_actividad(self, alivio)
         return tr("Bebes agua fresca de la fuente.") + self.necesidades_txt()
 
     def portero_no_deja(self, l):

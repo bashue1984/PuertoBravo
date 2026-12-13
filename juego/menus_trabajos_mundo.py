@@ -5,6 +5,7 @@ Lo llama la entrada a los lugares (menus_juego.lugar) cuando el lugar es una min
 datos (trabajos_mundo.es_suyo), y el menú del embarcadero añade lo del ferry en el muelle de una isla. Las pantallas que
 se juegan están en faenas.py.
 """
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -379,16 +380,20 @@ def travesia(p, linea, sentido):
             c.decir(tr("Subes a cubierta. El viento te despeina, las gaviotas siguen la estela y el mar brilla hasta el horizonte."))
 
         def cafe():
+            alivio = EP.preparar_alivio(p)
             if not p.pagar(AJ.entero("ferry_cafe")):
                 return c.decir(tr("No te llega ni para un café."))
             c.son("beber", vol=0.6)
             p.ha_bebido(40.0)
+            EP.aliviar_actividad(p, alivio)
             c.decir(tr("Te tomas un café en la barra de la cafetería, mirando el mar por el ojo de buey."))
 
         def bocadillo():
+            alivio = EP.preparar_alivio(p)
             if not p.pagar(AJ.entero("ferry_bocadillo")):
                 return c.decir(tr("No te llega para el bocadillo."))
             c.son("comer", vol=0.6)
+            EP.aliviar_actividad(p, alivio)
             c.decir(tr("Un bocadillo de tortilla en la cafetería del ferry. Sabe a vacaciones."))
 
         def descansar():

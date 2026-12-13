@@ -5,6 +5,7 @@ import random
 
 from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ
 from . import familia_cuidados as F, necesidades_npc as N, trucos_robo
+from . import estres_personas as EP
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -130,6 +131,7 @@ class SaludSocial(Subsistema):
         if (not self.activo() or C.edad(p, q) < 18 or C.cuerpo(p, q).get("muerto")
                 or q is None and not E.puede_actuar(p)):
             return False
+        recibo = EP.preparar_alivio(p, q)
         precio = max(0, AJ.entero("tabaco_precio"))
         if q is None:
             if not p.pagar(precio):
@@ -142,6 +144,7 @@ class SaludSocial(Subsistema):
             if hasattr(q, "dinero"):
                 q.dinero = max(0, q.dinero - precio)
         self.estado(q)["tabaco"] = numero(self.estado(q).get("tabaco")) + 1
+        EP.aliviar_actividad(p, recibo)
         return True
 
     def necesita_tratamiento(self, q=None):

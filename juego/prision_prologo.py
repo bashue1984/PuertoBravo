@@ -10,6 +10,7 @@ from . import infancia_familia as F
 from . import menus_infancia_diario as expediente
 from .entidades import Persona
 from .estado_infancia import prision
+from . import estres_personas as EP
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -161,8 +162,10 @@ def paso_rapido(p):
         p.jus_revisar()
         return False
     minutos = min(falta, max(0., 1440 - p.reloj), 1440.)
+    alivio = EP.preparar_alivio(p)
     p.ha_comido(100.)
     p.ha_bebido(100.)
+    EP.aliviar_actividad(p, alivio)
     p.pasar_horas(minutos / 60., dormir=True)
     F.actualizar(p.sis.infancia)
     if not vigente(p):

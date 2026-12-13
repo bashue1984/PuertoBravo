@@ -180,7 +180,7 @@ def test_cambiar_precio_exige_revisar_antes_de_pagar(robot, datos_de_serie):
 
 
 @pytest.mark.parametrize("problema", ["dinero", "capacidad", "consumo"])
-def test_rechazo_nativo_no_cobra_ni_crea_lotes(robot, problema):
+def test_cobro_nativo_respeta_rechazos_y_consumo_saciado(robot, problema):
     modo = "comer" if problema == "consumo" else "llevar"
     p, l, m = _pedido(robot, modo=modo)
     if problema == "dinero":
@@ -193,7 +193,19 @@ def test_rechazo_nativo_no_cobra_ni_crea_lotes(robot, problema):
     antes = _estado(p)
     elegir(robot, "Pagar ")
     despues = _estado(p)
-    assert despues[:-1] == antes[:-1]
+    if problema == "consumo":
+        precio = p.precio_producto(l, p.producto("hist_hamburguesa"))
+        assert despues[0] == antes[0] - precio
+        assert despues[1:6] == antes[1:6] and despues[8:10] == antes[8:10]
+        assert p.sis.comercio_local.caja(l) == {"saldo": precio, "ventas": precio, "cobrado": 0}
+        assert p.j.comercio_local.datos["almacenes"][l.id]["stock"]["hist_hamburguesa"] == 23
+        assert len(p.j.comercio_local.datos["recibos"]) == 1
+        esperadas = dict(antes[7])
+        for clave, cantidad in (("compras", 1), ("gastado_comida", precio), ("tentempies", 1)):
+            esperadas[clave] = esperadas.get(clave, 0) + cantidad
+        assert p.j.stats == esperadas
+    else:
+        assert despues[:-1] == antes[:-1]
 
 
 @pytest.mark.parametrize("lugar,modos", [

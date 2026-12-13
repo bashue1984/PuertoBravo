@@ -3,7 +3,7 @@
 The combat caller owns hostility/causation decisions. Cache completion cannot
 replay an old event. Voice actions do not fabricate a defeat or combat reward.
 """
-from . import sonidos_personaje as S, voces_dialogo, vozgen
+from . import sonidos_personaje as S, voces_dialogo, vozgen, estres_personas as EP
 from .i18n import tr
 
 SONIDO = '_voz_risa_personaje'
@@ -65,6 +65,7 @@ def _invalidar(s):
     s['solicitudes'] = {}
     s['grito'] = None
     s['generico'] = False
+    s['escena_risa'] = s['contexto_risa'] = None
 
 
 def _actor(p):
@@ -75,13 +76,45 @@ def _actor(p):
             and (getattr(p.app, 'con_foco', True) or not p.cfg['callar_sin_foco']))
 
 
-def _sonar(p, s, solicitud):
+def _sonar(p, s, solicitud, *, tipo='risa'):
     if solicitud is None or solicitud.datos is None or _ocupado(s):
         return False
+    recibo = EP.preparar_alivio(p) if tipo == 'risa' else None
     p.app.mez.registrar(SONIDO, solicitud.datos)
     s['canal'] = p.app.mez.sonar(SONIDO, cat='interfaz', tono=1.0, bucle=False)
     s['generico'] = False
+    sono = s['canal'] is not None and s['canal'].activo
+    if sono and recibo is not None:
+        EP.aliviar_actividad(p, recibo)
+    return sono
+
+
+def _escena_risa_valida(p, escena):
+    if (getattr(p.app, 'partida', None) is not p or p.j.salud <= 0
+            or getattr(p.j, 'muerto', False)
+            or not (getattr(p.app, 'con_foco', True) or not p.cfg['callar_sin_foco'])):
+        return False
+    if escena is p:
+        return _actor(p)
+    return (getattr(escena, 'p', None) is p and not getattr(escena, 'acabado', True)
+            and bool(p.app.pila) and p.app.pila[-1] is escena)
+
+
+def efecto(p, reproducir, *, escena=None):
+    """Risa real del protagonista en una acción nativa, con su sonido existente."""
+    escena = p if escena is None else escena
+    s = _estado(p.app)
+    if not _escena_risa_valida(p, escena) or _ocupado(s) or _voz_prioritaria(p.app):
+        return False
+    recibo = EP.preparar_alivio(p)
+    contexto = _contexto(p)
+    canal = reproducir()
+    if canal is None or not canal.activo:
+        return False
+    s['canal'], s['partida'], s['generico'] = canal, p, True
+    s['escena_risa'], s['contexto_risa'] = escena, contexto
     s['cuantos'] = 0
+    EP.aliviar_actividad(p, recibo)
     return True
 
 
@@ -106,7 +139,7 @@ def accion(p, tipo):
             valido = lambda: (_permitido(p) and s['contexto'] == contexto and _contexto(p) == contexto)
             generar = lambda: bool(p.cfg['voces_propias'] and not getattr(p.app, 'pruebas', False))
             solicitud = s['grito'] = S.Peticion(f, valido, generar)
-    sono = disponible and _sonar(p, s, solicitud)
+    sono = disponible and _sonar(p, s, solicitud, tipo=tipo)
     if tipo == 'risa':
         if not sono:
             p.decir(tr('La risa del personaje todavía no está disponible. Vuelve a pulsar cuando esté preparada.'), True)
@@ -213,6 +246,13 @@ def paso(app):
     S.paso_prueba(app)
     s = _estado(app)
     p = getattr(app, 'partida', None)
+    escena = s.get('escena_risa')
+    if escena is not None:
+        if (p is s['partida'] and p is not None and _escena_risa_valida(p, escena)
+                and s.get('contexto_risa') == _contexto(p) and not _voz_prioritaria(app) and _ocupado(s)):
+            return
+        _ceder(s)
+        s['escena_risa'] = s['contexto_risa'] = None
     if p is None or not _permitido(p):
         if p is not None and s['partida'] is p and s.get('generico') and _actor(p):
             return  # Generic fallback respects the actor/focus/scene, not the TTS preference.

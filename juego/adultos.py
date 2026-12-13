@@ -16,6 +16,7 @@ from . import familia_cuidados
 from . import encuentros
 from . import pareja_se_entera
 from . import infancia_pertenencias as IP
+from . import estres_personas as EP
 
 CAPACIDAD = 100         # unidades de mercancía que caben en la mochila
 
@@ -213,6 +214,7 @@ class Adultos:
         s = self.sustancia(ident)
         if s is None or self.fam_bloquea_sustancias():         # embarazada, nada (familia.py)
             return
+        recibo = EP.preparar_alivio(self)
         if de_inventario:
             if j.sustancias.get(ident, 0) <= 0:
                 self.decir(tr('No te queda {lower}.').format(lower=(s['nombre'].lower())), True)
@@ -232,6 +234,7 @@ class Adultos:
         self.son(sonido if sonido in self.mez.sonidos else "comer", cat="interfaz")
         self.decir(tr('Tomas {unidad} de {lower}.').format(unidad=(s['unidad']), lower=(s['nombre'].lower())), True)
         self.cambiar_animo(s.get("animo", 0))
+        EP.aliviar_actividad(self, recibo)
         if activas + 1 >= s.get("sobredosis", 99):
             self.sobredosis(s)
             return

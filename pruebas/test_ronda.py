@@ -12,6 +12,7 @@ import pygame
 import ayudas
 from juego import menus_juego
 from juego.menus import Dialogo, EntradaTexto, Menu
+from juego.suenos_noche_escena import PantallaSueno
 
 # Opciones que no se pulsan: salen del juego, cambian de partida, abren el navegador o usan la red.
 PROHIBIDAS = ("salir", "nueva partida", "cargar partida", "continuar", "abrir mi partida", "unirme a la partida", "para amigos de fuera",
@@ -62,6 +63,15 @@ class Ronda:
             cima = app.pila[-1]
             if cima is base:
                 return True
+            if isinstance(cima, PantallaSueno):
+                # Escape pausa: el segundo botón es despertar, no seguir soñando.
+                self.robot.tecla(pygame.K_ESCAPE)
+                pausa = app.pila[-1]
+                assert isinstance(pausa, Menu) and pausa is not cima
+                pausa.i = 1
+                self.robot.tecla(pygame.K_RETURN)
+                self.robot.frames(1)
+                continue
             clave = getattr(cima, "titulo", id(cima))
             vistos[clave] = vistos.get(clave, 0) + 1
             # una confirmación en la que Escape vuelve al juego («¿Dejar la partida a medias?»): a la tercera, la última opción, que sale

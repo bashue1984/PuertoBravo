@@ -706,18 +706,19 @@ def test_cocinar_con_y_sin_ingredientes_raciones_y_efectos(robot, datos_de_serie
     j.hambre, j.salud = 80.0, 30.0
     assert "Te comes tortilla de patatas" in p.comer_lote(p.despensa(casa), platos[0])
     assert j.hambre == 10.0 and j.salud == 60.0 and platos[0]["n"] == 2
-    # sin hambre y con la salud entera, no te la comes: no se desperdicia
+    # sin hambre y con la salud entera puedes elegir comer una ración real
     j.hambre, j.sed, j.salud = 0.0, 0.0, j.salud_max
-    assert p.comer_lote(p.despensa(casa), platos[0]) is None and platos[0]["n"] == 2 and "no tienes hambre" in _ultimo(robot)
+    assert p.comer_lote(p.despensa(casa), platos[0]) and platos[0]["n"] == 1
+    assert j.hambre == j.sed == 0 and j.salud == j.salud_max
     # y si cocinas sin hambre, se guarda todo
     _dar(p, casa, "huevos", "patatas")
     texto = p.cocinar(casa, _receta(p, "huevos_patatas"), _Azar())
     assert "lo guardas todo" in texto and sum(x["n"] for x in p.despensa(casa) if x.get("plato") == "huevos_patatas") == 2
     # si en la nevera no cabe, las raciones que sobran te las llevas; y si tampoco, se pierden
-    _sin_azar(capacidad_nevera=5, capacidad_encima=3)
+    _sin_azar(capacidad_nevera=4, capacidad_encima=3)
     j.encima = [{"id": "arroz", "n": 1, "cad": 0}]
     _dar(p, casa, "lentejas", "chorizo", "patatas", "cebollas")
-    assert p.sitio_cabe(casa, "nevera") == 0                        # dos de tortilla, dos de huevos y el chorizo
+    assert p.sitio_cabe(casa, "nevera") == 0                        # una de tortilla, dos de huevos y el chorizo
     j.hambre = 90.0
     texto = p.cocinar(casa, _receta(p, "lentejas"), _Azar())      # cinco raciones: una te la comes, una cabe al gastar el chorizo, dos encima y una se pierde
     assert "Guardas 1 ración en la nevera" in texto and "te llevas 2 raciones encima" in texto and "No hay dónde guardar 1 ración" in texto
