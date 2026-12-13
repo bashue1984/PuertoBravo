@@ -398,6 +398,7 @@ def reglas(p, ident):
 
 def lanzar(p, ctx):
     """Abre la partida preparada."""
+    ctx["_alivio_inicio"] = AA.preparar(p)
     ident = ctx["juego"]
     if ident in ("brisca", "tute", "mus"):
         p.app.son("mesa_barajar", vol=0.7)

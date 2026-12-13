@@ -8,6 +8,7 @@ import pytest
 
 from juego import alivio_actividades as A, agua_libre, ciclo_vida as C, estres_personas as EP
 from juego import familia_cuidados as F, karaoke, mente as MN, ocio, ocio_mesa, oficios_jugados as OF
+from juego import rituales, faenas, menus_vida_prot as MP, vida_protagonista as VP, vida_mas as VM
 from juego import menus_iglesia as MI, menus_lugares as ML, recoleccion_cuerpos as RC, charla
 from juego.entidades import Persona
 from pruebas.test_182_trucos import _partida, _poner
@@ -16,6 +17,7 @@ from pruebas.test_180_ocio import _caza
 from pruebas.test_181_iglesias import _ig
 from pruebas.test_187_deportes import _elegir_todo
 from pruebas.test_movilidad_islas import _isla
+from pruebas.test_181_trabajos_mundo import _campo, _faena
 
 
 def base(robot, monkeypatch):
@@ -164,6 +166,7 @@ def test_ensayo_del_coro_solo_relaja_al_final(robot, monkeypatch, salir):
     ig = _ig()
     l = _sitio(p, ig["lugar"])
     c = MI.ensayo(p, ig, l)
+    c.actualizar(.6)  # El órgano inicial no es un ensayo terminado.
     assert p.mv()["estres"] == 90
     if salir:
         c.salir()
@@ -181,7 +184,9 @@ def test_guitarra_y_fiesta_necesitan_tiempo_y_pago_y_conservan_multa(robot, monk
     assert p.j.vida_mas.aficiones["guitarra"] == 1 and p.mv()["estres"] == quedan(p)
     p.mv()["estres"] = 90
     p.reloj = 20 * 60
+    p.j.banco = 1000
     banco = p.j.banco
+    monkeypatch.setitem(VM.AJ.n, "vecinos_pct", 100)
     p.sis.vida_mas.fiesta(azar=random.Random(1))
     assert p.mv()["estres"] == quedan(p) and p.j.banco < banco
     p.mv()["estres"] = 90
@@ -259,7 +264,9 @@ def test_pescar_captura_real_y_no_basura_ni_tiron_temprano(robot, monkeypatch):
     p.pesca = dict(fase="espera", muelle=True, agua="mar", mapa=p.mundo.id, x=p.j.x, y=p.j.y)
     p.tirar_pesca()
     assert p.mv()["estres"] == 90 and not p.j.pescado
-    p.pesca = dict(fase="pica", muelle=True, agua="mar", mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    p.pesca = dict(fase="espera", t=.01, muelle=True, agua="mar", mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    p.actualizar_pesca(.02)
+    assert p.pesca["fase"] == "pica" and p.mv()["estres"] == 90
     p.tirar_pesca()
     assert len(p.j.pescado) == 1 and p.mv()["estres"] == quedan(p)
     p.mv()["estres"] = 90
@@ -327,3 +334,85 @@ def test_nado_real_proporcional_ni_inmovil_ni_bloqueado_y_guardado(robot, monkey
     d = json.loads(json.dumps(p.a_dict()))
     robot.app.empezar_partida(d)
     assert C.cuerpo(robot.p)["alivio_actividad"]["nadar"] == progreso
+
+
+@pytest.mark.parametrize("salir", [False, True])
+def test_pelicula_casa_necesita_final_no_abrir_o_salir(robot, monkeypatch, salir):
+    p = base(robot, monkeypatch)
+    c = MP.pelicula(p, {"nombre": "Canal de prueba"}, VP.PROGRAMAS[0], None, False)
+    assert p.mv()["estres"] == 90
+    if salir:
+        c.salir()
+    else:
+        c.acabar()
+    assert p.mv()["estres"] == (90 if salir else quedan(p))
+    p.mv()["estres"] = 90
+    c.acabar()
+    assert p.mv()["estres"] == 90
+
+
+@pytest.mark.parametrize("salir", [False, True])
+def test_ritual_perdido_terminado_relaja_pero_escape_no(robot, monkeypatch, salir):
+    p = base(robot, monkeypatch)
+    resultados = []
+    t = rituales.PantallaOido(p, "Ritmo", "ritmo", lambda g, n: resultados.append((g, n)),
+                              objetivo=2, aliviar=True)
+    p.app.abrir(t)
+    if salir:
+        robot.tecla(pygame.K_ESCAPE)
+    else:
+        t.fase, t.t = "juego", .01
+        t.actualizar(.1)
+    assert resultados == [(False, 0)]
+    assert p.mv()["estres"] == (90 if salir else quedan(p))
+    p.mv()["estres"] = 90
+    t.terminar(False)
+    assert p.mv()["estres"] == 90
+
+
+@pytest.mark.parametrize("completo", [False, True])
+def test_faena_pagada_solo_relaja_jornal_completo_y_no_pago_parcial(robot, monkeypatch, completo):
+    p = base(robot, monkeypatch)
+    t = faenas.FaenaSacos(p, _campo(), _faena("sacos"))
+    p.app.abrir(t)
+    t.hechos = t.total if completo else 1
+    dinero = p.j.dinero
+    t.terminar("fin" if completo else "dejar")
+    assert p.j.dinero > dinero
+    assert p.mv()["estres"] == (quedan(p) if completo else 90)
+    p.mv()["estres"] = 90
+    t.terminar("fin")
+    assert p.mv()["estres"] == 90
+
+
+def test_buena_accion_entregada_no_resultado_adverso(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    p.hon_buena_resolver({}, {"prestigio": 2, "dinero": 0, "riesgo": 0, "dice": "Gracias"})
+    assert p.mv()["estres"] == quedan(p) and p.j.stats["buenas_acciones"] == 1
+    p.mv()["estres"] = 90
+    p.hon_buena_resolver({}, {"prestigio": 2, "riesgo": 100, "mal": {"salud": -3}})
+    assert p.mv()["estres"] == 90 and p.j.stats["buenas_acciones"] == 1
+
+
+def test_salto_interrumpido_no_cuenta_como_sesion_completa(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    p.cfg["vida_realista"] = True
+    C.estado(p)["muerte_pendiente"] = {"causa": "prueba de límite"}
+    reloj = p.reloj
+    r = A.pasar(p, 2)
+    assert p.reloj == reloj and r is None
+    assert A.terminar(p, r) == 0 and p.mv()["estres"] == 90
+
+
+def test_amistad_aceptada_no_duplica_el_sonido_y_contacto_existente_no_premia(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    q = Persona("civil", p.j.x + 1, p.j.y, "Amigo")
+    p.personas.append(q)
+    f = charla.ficha(q)
+    f["confianza"] = 50
+    p.responder(q, "amistad")
+    assert any(k["nombre"] == "Amigo" for k in p.j.conocidos)
+    assert p.mv()["estres"] == quedan(p)
+    p.mv()["estres"] = 90
+    p.responder(q, "amistad")
+    assert p.mv()["estres"] == 90

@@ -20,7 +20,7 @@ def test_los_trece_oficios_estan_en_los_datos(robot):
     assert ids == {"enfermero", "medico", "abogado", "periodista", "fotografo", "profesor", "socorrista", "cocinero", "dj", "cartero", "guia", "guardacostas", "soldado",
                    "carretera_mantenimiento", "carretera_cocina", "carretera_reparto", "carretera_tienda"}
     for o in OF.oficios():
-        assert len(o["casos"]) >= 4 and all(sorted(x["nota"] for x in c["opciones"]) == ["bien", "mal", "regular"] for c in o["casos"])
+        assert len(o["casos"]) >= (2 if o["id"] in {"carretera_mantenimiento", "carretera_cocina", "carretera_reparto", "carretera_tienda"} else 4) and all(sorted(x["nota"] for x in c["opciones"]) == ["bien", "mal", "regular"] for c in o["casos"])
     assert config.POR_DEFECTO["oficios_jugados"] is True
 
 

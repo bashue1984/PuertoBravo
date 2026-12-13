@@ -469,6 +469,8 @@ class Mente:
                 self._mv_sucesos_de = AJE.l.get("sucesos")
             for pref, n in suc.items():
                 if nombre.startswith(pref):
+                    if n < 0 and pref in ("tomar_copa", "cita", "lugar_gimnasio", "pareja", "organo", "pez_pica"):
+                        break  # El alivio pertenece al consumo o la interacción confirmados.
                     EP.sonido(self, nombre, xy, n)
                     t = getattr(self, "_mv_t_suc", {})
                     self._mv_t_suc = t

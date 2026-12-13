@@ -10,7 +10,8 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
-from .i18n import tr, tr_servidor
+from .i18n import tr
+from . import alivio_actividades as AA, tr_servidor
 import random
 
 from . import gente as G
@@ -1633,6 +1634,7 @@ class Honrado:
     def hon_buena_resolver(self, b, o):
         """Aplica lo que elegiste: puede pedir algo (un botiquín, dinero), salir bien o mal, y cambia cómo te ven."""
         j = self.j
+        alivio = AA.preparar(self)
         pide = o.get("pide")
         if pide and j.objetos.get(pide, 0) <= 0:
             self.app.son("error")
@@ -1642,7 +1644,7 @@ class Honrado:
         if pide:
             j.objetos[pide] -= 1
         if _n(o, "horas") > 0:
-            self.pasar_horas(_n(o, "horas"))
+            alivio = AA.pasar(self, _n(o, "horas"), alivio)
         mal = random.random() * 100 < _n(o, "riesgo")
         r = (o.get("mal") or {}) if mal else o
         if _n(r, "dinero"):
@@ -1661,6 +1663,7 @@ class Honrado:
                 j.stats["tentaciones"] = j.stats.get("tentaciones", 0) + 1
         if not mal and _n(o, "prestigio") > 0:
             j.stats["buenas_acciones"] = j.stats.get("buenas_acciones", 0) + 1
+            AA.terminar(self, alivio, not _n(r, "delito"))
             self.son("donativo", cat="interfaz")
         self.decir(str(r.get("dice") or ""), True)
 

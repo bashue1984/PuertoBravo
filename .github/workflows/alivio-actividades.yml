@@ -48,5 +48,34 @@ jobs:
       - name: Contratos nativos existentes
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_alivio_actividades.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py pruebas/test_movilidad_islas.py pruebas/test_recoleccion_cuerpos.py pruebas/test_181_iglesias.py pruebas/test_182_vida_protagonista.py -n 4
+          python herramientas/probar_rapido.py pruebas/test_alivio_resultados.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py pruebas/test_movilidad_islas.py pruebas/test_recoleccion_cuerpos.py pruebas/test_181_iglesias.py pruebas/test_182_vida_protagonista.py pruebas/test_181_trabajos_mundo.py pruebas/test_171_honrado.py -n 4
           exit $LASTEXITCODE
+      - name: Controles rotos deliberadamente y restauración
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess, sys
+          helper = Path("juego/alivio_actividades.py")
+          agua = Path("juego/agua_libre.py")
+          originales = {p: p.read_text(encoding="utf-8") for p in (helper, agua)}
+          casos = [
+              (helper, 'return _estres().aliviar_actividad(p, intento.recibo)', 'return 0.', "test_recibo_una_vez"),
+              (helper, 'if intento is None or intento.terminado:', 'if intento is None:', "test_recibo_una_vez"),
+              (agua, '            AA._estres().aliviar_continuo(self, dt)', '        AA._estres().aliviar_continuo(self, dt)', "test_nado_real_proporcional"),
+          ]
+          for n, (path, anterior, nuevo, seleccion) in enumerate(casos, 1):
+              original = originales[path]
+              assert original.count(anterior) == 1, (path, anterior)
+              roto = original.replace(anterior, nuevo)
+              if n == 2:
+                  roto = roto.replace('return _estres().aliviar_actividad(p, intento.recibo)', 'intento.recibo.usado = False\n    return _estres().aliviar_actividad(p, intento.recibo)')
+              try:
+                  path.write_text(roto, encoding="utf-8")
+                  r = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_alivio_resultados.py", "-k", seleccion, "-n", "1"])
+                  assert r.returncode != 0, f"Control {n} no detectado"
+                  print(f"CONTROL_DETECTADO {n}", flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
+          for path, original in originales.items():
+              assert path.read_text(encoding="utf-8") == original
+          subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_alivio_resultados.py", "-n", "2"], check=True)

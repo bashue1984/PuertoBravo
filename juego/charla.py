@@ -257,6 +257,7 @@ class Charla:
         if intencion == "amistad":
             if epocas.en_otra(self):                             # en otra época no hay número que apuntar en tu móvil de hoy (1.8.4)
                 self._trato(f, 4)
+                AA.terminar(self, alivio)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
             if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in j.conocidos):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
