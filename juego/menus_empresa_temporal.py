@@ -82,5 +82,6 @@ def planos(p):
                 if d is not None:
                     ops.append(Opcion(tr("{nombre}. Producción disponible en 1929 y en el presente.").format(nombre=d.get("nombre", ident)),
                         ayuda=tr("Un resultado real desbloqueó este plano. Los talleres siguen necesitando recursos, tiempo y existencias.")))
-        return ops or [Opcion(tr("Todavía no has introducido planos entre épocas."))]
+        return ops or [Opcion(tr("Todavía no has introducido planos entre épocas."),
+                              ayuda=tr("Introduce una muestra o completa una fabricación real para compartir su plano entre 1929 y el presente."))]
     p.app.abrir(Menu(p.app, tr("Planos compartidos"), opciones, espiritu=True))
