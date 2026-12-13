@@ -57,6 +57,14 @@ def _diferencias_mundo(actual, esperado, ruta="", salida=None):
     return salida
 
 
+def _mundo_igual(p, esperado):
+    from juego import mundo_compartido as MC
+    actual = MC.capturar(p.j)
+    if actual != esperado:
+        print("DIFERENCIAS MUNDO:", json.dumps(_diferencias_mundo(actual, esperado), ensure_ascii=False), flush=True)
+    return actual == esperado
+
+
 def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino):
     """Solo permite el recibo del cruce real; todas las cajas y los planos siguen íntegros."""
     from juego import mundo_compartido as MC, empresa_temporal as ET
@@ -173,15 +181,15 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
         and not p.j.salud_vida.enferma and not p.j.salud_vida.muletas
         and not p.j.vida_mas.cronica and not p.j.vida_mas.diagnosticada
         and p.j.salud_vida.seguro and p.j.salud_vida.cicatrices == ["en el brazo"]
-        and p.j.dinero == dinero and p.j.objetos == objetos and MC.capturar(p.j) == mundo
+        and p.j.dinero == dinero and p.j.objetos == objetos and _mundo_igual(p, mundo)
         and (p.dia, p.reloj, p.mundo.id, p.pos()) == lugar)
     ident = C.cuerpo(p)["id"]
     app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
     p = app.partida
     nativas["_al_juego"](app, pygame)
-    comprobar(recibo, COMPROBACIONES[5],
-        C.cuerpo(p)["id"] == ident and E.datos(p).get("revelada")
-        and E.datos(p).get("reencarnaciones") == 1 and MC.capturar(p.j) == mundo)
+    criterios = {"identidad": C.cuerpo(p)["id"] == ident, "revelada": bool(E.datos(p).get("revelada")),
+                 "reencarnaciones": E.datos(p).get("reencarnaciones") == 1, "mundo": _mundo_igual(p, mundo)}
+    comprobar(recibo, COMPROBACIONES[5], all(criterios.values()), criteria=criterios)
     for _ in range(9):
         if not p.sis.espiritu.entrar() or not p.sis.espiritu.reencarnar():
             comprobar(recibo, COMPROBACIONES[6], False, transition=False)
@@ -208,7 +216,7 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
         app.partida is p and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
         and p.j.dinero == dinero - coste and p.dia * 1440 + p.reloj == antes + 360
         and not p.j.heridas.sangra and p.j.salud == p.j.salud_max
-        and MC.capturar(p.j) == mundo)
+        and _mundo_igual(p, mundo))
     p = _adulto(app, pygame, nativas)
     comprobar(recibo, COMPROBACIONES[8], not E.datos(p) and not E.en_espiritu(p))
 
