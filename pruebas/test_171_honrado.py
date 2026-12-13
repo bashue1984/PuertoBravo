@@ -2293,9 +2293,11 @@ def test_los_tres_caminos_son_viables_y_distintos(mas_juegos):
     h, d, b = fines["honrado"], fines["delincuente"], fines["doble"]
     assert d["ganado"] > h["ganado"] * 1.5                                    # el delito sigue siendo el dinero rápido...
     assert d["condenas"] > 0 and h["condenas"] == 0                           # ...y el arriesgado
-    # el prestigio tiene tope en 100: la doble vida puede llegar a él como la honrada (pasa según el orden del azar de la
-    # simulación); lo que no puede es pasarla, y la fama sí las separa
-    assert h["prestigio"] >= b["prestigio"] > d["prestigio"] and d["fama"] > b["fama"] > h["fama"], fines
+    # El prestigio honrado puede empatar con el doble; ambos perfiles delictivos ganan fama.
+    # Las detenciones y lo que se descubre no garantizan un orden entre los dos delincuentes.
+    assert h["prestigio"] >= b["prestigio"] > d["prestigio"], fines
+    assert d["fama"] >= 30 and b["fama"] >= 20 and h["fama"] < 5, fines
+    assert min(d["fama"], b["fama"]) > h["fama"], fines
     assert h["patrimonio"] > 5000                                             # y el honrado prospera de verdad, más despacio
 
 
