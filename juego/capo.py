@@ -22,6 +22,7 @@ sitios están en los datos (vida.json, sección capo; el mueble con caja fuerte 
 propios datos).
 """
 from .i18n import tr
+from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
 import random
 
@@ -202,6 +203,14 @@ class Capo:
             return AJ.frase("frases_cocina_sin_lab", n=f["n"], casa=self.nombre_lugar(l) if l else tr("una casa"))
         if int(j.material or 0) <= 0:
             return tr('{n} no ha podido cocinar en {nombre_lugar}: no te queda material. Se compra a un proveedor.').format(n=(f['n']), nombre_lugar=(self.nombre_lugar(l)))
+        disponibles = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(self, s)]
+        ilegales = [s for s in disponibles if s["id"] != "hierba"] or disponibles
+        if not ilegales:
+            return ""
+        s = random.choice(ilegales)
+        recibo = ET.preparar(self, "sustancia", s["id"], actor=f, lugar=l, motivo="produccion")
+        if recibo is None:
+            return ""
         j.material = int(j.material) - 1
         if random.random() * 100 < AJ("cocinero_incendio"):
             j.laboratorios.remove(casa_id)
@@ -210,15 +219,11 @@ class Capo:
             from . import foro_183c                              # sin ti allí, no te «han visto»: la policía investiga (1.8.3)
             policia = foro_183c.incendio_sin_ti(self, f, l)
             return AJ.frase("frases_cocina_incendio", n=f["n"], casa=self.nombre_lugar(l)) + (" " + policia if policia else "")
-        ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and s["id"] != "hierba"] or \
-            [s for s in self.dato_adulto("sustancias") if not s.get("legal")]
-        if not ilegales:
-            return ""
-        s = random.choice(ilegales)
         u = random.randint(AJ.entero("cocinero_min"), max(AJ.entero("cocinero_min"), AJ.entero("cocinero_max")))
         a = self.almacen(casa_id)["sust"]
         a[s["id"]] = a.get(s["id"], 0) + u
         j.stats["fabricado"] = j.stats.get("fabricado", 0) + u
+        ET.confirmar(self, recibo, cantidad=u)
         return AJ.frase("frases_cocina", n=f["n"], u=u, casa=self.nombre_lugar(l), sust=s["nombre"].lower())
 
     # ------------------------------------------------------------------ las traiciones

@@ -11,7 +11,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
 from .i18n import tr
-from . import espiritu_estado as espiritu
+from . import espiritu_estado as espiritu, produccion_catalogo as PC
 import random
 
 from . import gente as G
@@ -272,7 +272,7 @@ class Atracos:
         est["consecuencia"] = cual
 
         def hecho():
-            ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal")]
+            ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(self, s)]
             hueco = self.hueco_mercancia(max(AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))
             cuanto = min(hueco, random.randint(*sorted((AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))))
             cogido = {}

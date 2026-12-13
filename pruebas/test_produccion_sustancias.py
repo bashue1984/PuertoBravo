@@ -114,10 +114,12 @@ def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
     from juego import necesidades_npc as N
-    assert t["stock"] == r["unidades"] and t["producciones"] == 1, (
-        t["minutos"], t["producciones"], p.reloj, N.disponible_para_servicio(p, q),
-        q.necesidades_npc.get("fase"), q.necesidades_npc.get("necesidad"), q.dist(p.lugares[r["lugar"]].x, p.lugares[r["lugar"]].y),
-        C.edad(p, q), s.activo(), p.cfg["vida_realista"], q in p.personas)
+    detalle = {"minutos": t["minutos"], "actual_minutos": s.taller(r)["minutos"], "actual_stock": s.taller(r)["stock"],
+        "mismo_taller": t is s.taller(r), "reloj": p.reloj, "disponible": N.disponible_para_servicio(p, q),
+        "fase": q.necesidades_npc.get("fase"), "necesidad": q.necesidades_npc.get("necesidad"),
+        "dist": q.dist(p.lugares[r["lugar"]].x, p.lugares[r["lugar"]].y),
+        "edad": C.edad(p, q), "activo": s.activo(), "realista": p.cfg["vida_realista"], "presente": q in p.personas}
+    assert t["stock"] == r["unidades"] and t["producciones"] == 1, json.dumps(detalle)
 
     assert t["material"] == materiales - r["material"]
     assert t["caja"] == dinero - r["coste"] and t["gastado"] == r["coste"]
@@ -256,4 +258,61 @@ def test_menu_laboratorio_obsoleto_no_gasta_material(robot):
     assert p.sis.espiritu.renacer_hospital()
     op.accion()
     assert p.j.material == 1 and not p.j.sustancias.get("laudano")
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+
+
+def test_boticario_particiones_fraccionarias_producen_una_sola_vez(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    for _ in range(400):
+        s.tiempo(.3)
+    assert t["producciones"] == 1 and t["stock"] == r["unidades"]
+    assert 0 <= t["minutos"] < 1e-7
+
+
+@pytest.mark.parametrize("fallo", [None, "sin_material", "incendio", "baja", "copia"])
+def test_cocinero_de_banda_descubre_solo_una_tanda_real(robot, monkeypatch, fallo):
+    from juego import capo as CA
+    p = base(robot, pasado=True)
+    casa = p.lugares["nc_casa_irpinia"]
+    p.j.propiedades.append(casa.id)
+    p.j.laboratorios.append(casa.id)
+    p.j.material = 0 if fallo == "sin_material" else 1
+    p.j.banda = 1
+    f = p.banda_fichas()[0]
+    if fallo == "baja":
+        f["baja"] = p.dia + 1
+    if fallo == "copia":
+        f = copy.deepcopy(f)
+    eleccion = CA.random.choice
+    monkeypatch.setattr(CA.random, "choice", lambda xs:
+        next(s for s in xs if s.get("id") == "laudano")
+        if xs and isinstance(xs[0], dict) and xs[0].get("arquetipo") else eleccion(xs))
+    monkeypatch.setattr(CA.random, "random", lambda: 0. if fallo == "incendio" else .99)
+    p._cocinar_cocinero(f, casa.id)
+    stock = p.almacen(casa.id)["sust"].get("laudano", 0)
+    if fallo is None:
+        assert stock > 0 and p.j.material == 0
+        assert ET.conocido(p, "sustancia", "laudano", "presente")
+        plano = p.j.comunidad.empresa_temporal["planos"]["sustancia"]["laudano"]
+        assert plano["actor"] == str(f["id"]) and plano["cantidad"] == stock
+    else:
+        assert stock == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
+        if fallo in ("baja", "copia"):
+            assert p.j.material == 1
+
+def test_botin_del_proveedor_no_inventa_mercancia_no_descubierta(robot, monkeypatch):
+    from juego import atracos as A
+    from pruebas.test_171_golpes import _armado
+    p = base(robot)
+    _armado(p)
+    l = next(l for l in p.mundo.lugares.values() if l.tipo == "proveedor")
+    p.j.x, p.j.y = l.x, l.y
+    assert p.asaltar_proveedor(l)
+    elegir = A.random.choice
+    monkeypatch.setattr(A.random, "choice", lambda xs:
+        next((s for s in xs if s.get("id") == "laudano"), xs[0])
+        if xs and isinstance(xs[0], dict) and xs[0].get("arquetipo") else elegir(xs))
+    p.mision["def"]["al_completar"]()
+    assert p.carga() > 0 and not p.j.sustancias.get("laudano")
     assert not ET.conocido(p, "sustancia", "laudano", "presente")
