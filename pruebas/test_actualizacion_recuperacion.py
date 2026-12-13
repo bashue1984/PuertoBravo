@@ -44,6 +44,7 @@ def _conservados(raiz, archivos):
 
 
 def _terminar(tarea):
+    tarea.hilo = True
     tarea._correr()
     tarea.actualizar(0)
 
@@ -310,3 +311,18 @@ def test_colision_de_nombre_reserva_otro_intento_sin_pisar_el_anterior(tmp_path,
     assert propia != ajena and propia.parent == raiz
     assert (ajena / "conservar.bin").read_bytes() == b"intento anterior"
     assert AC.token(str(raiz), str(programa), str(propia)) == "b" * 32
+
+
+def test_token_acreditado_no_depende_de_reutilizar_pid(tmp_path):
+    raiz, programa = tmp_path / "trabajo", tmp_path / "programa"
+    propia = Path(AC.preparar(str(raiz), str(programa)))
+    token = AC.token(str(raiz), str(programa), str(propia))
+    archivo = propia / AC.MARCADOR
+    marca = json.loads(archivo.read_text(encoding="utf-8"))
+    marca["pid"] = -1
+    archivo.write_text(json.dumps(marca), encoding="utf-8")
+    importlib.reload(AC)
+    assert not AC.limpiar(str(raiz), str(programa))
+    assert propia.is_dir()
+    assert AC.limpiar(str(raiz), str(programa), token=token)
+    assert not propia.exists()
