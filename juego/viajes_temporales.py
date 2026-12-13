@@ -52,6 +52,21 @@ def vigente(p, viaje, completado=False):
             and viaje.get("cuerpo_destino") != viaje.get("cuerpo_id"))
 
 
+def salida_vigente(p, viaje):
+    """El mismo registro, comprobado antes de sustituir el perfil de origen."""
+    from . import espiritu_estado as E
+    if not E.local(p) or not isinstance(viaje, dict):
+        return False
+    registrado = ET.consultar(p).get("viajes", {}).get("pendiente")
+    linea = _vidas(p)
+    claves = ("id", "numero", "linea", "origen", "destino", "cuerpo_id", "dia")
+    return (isinstance(registrado, dict) and all(registrado.get(k) == viaje.get(k) for k in claves)
+            and bool(viaje.get("id")) and not registrado.get("cuerpo_destino")
+            and not viaje.get("cuerpo_destino") and viaje.get("origen") != viaje.get("destino")
+            and linea is not None and linea["id"] == viaje.get("linea")
+            and ET.epoca(p) == viaje.get("origen") and _cuerpo(p) == viaje.get("cuerpo_id"))
+
+
 def llegar(p, viaje=None):
     from . import espiritu_estado as E
     if not E.local(p):
