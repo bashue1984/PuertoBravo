@@ -195,6 +195,7 @@ POR_DEFECTO = {
     "servicios_mayores": True,
     "emisoras_locales": True,
     "instalaciones_ocio": True,
+    "comida_peligrosa": True,
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local
     "brotes_ficticios": False,     # enfermedades inventadas de la simulación

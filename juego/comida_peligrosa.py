@@ -1,0 +1,302 @@
+"""Raciones reales: vuelo, soborno, consumo y consecuencias ficticias con autoría."""
+import copy
+import math
+import random
+import uuid
+
+from .ajustes import Ajustes
+from .subsistemas import Subsistema, registrar
+from .menus import Menu, Opcion
+from .i18n import tr
+from . import comida_lotes as L, ciclo_vida as C, espiritu as S
+from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
+from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
+
+AJ = Ajustes("comida_peligrosa", {
+    "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
+    "radio_impacto": 2, "precision": .9, "aceptacion": .7, "minutos_comer": 1,
+    "minutos_efecto": 2, "minutos_enjambre": 1, "duracion": 20,
+    "dano_minuto": 10, "radio_testigos": 25,
+}, cero=("precio_alterar", "precision", "aceptacion"))
+
+
+def _num(v, defecto=0.):
+    try:
+        n = float(v)
+        return n if math.isfinite(n) else defecto
+    except (ValueError, TypeError, OverflowError):
+        return defecto
+
+
+def _cuerpo(p):
+    return C.cuerpo(p).get("id")
+
+
+def permitido(p):
+    return (L.activo(p) and p.app.partida is p and not S.observador(p)
+            and not p.sis.infancia.activa() and C.edad(p) >= 18
+            and not C.cuerpo(p).get("muerto") and p.j.salud > 0)
+
+
+def _tiene(p, lote):
+    return (isinstance(lote, dict) and any(x is lote for x in p.j.encima)
+            and int(lote.get("n", 0)) > 0 and L.alimento(p, lote))
+
+
+def _extraer(p, lote):
+    """Solo una ración; la copia no borra ni extiende su fecha de caducidad."""
+    porcion = copy.deepcopy(lote)
+    porcion["n"] = 1
+    lote["n"] = int(lote["n"]) - 1
+    if lote["n"] <= 0:
+        p.j.encima.remove(lote)
+    return porcion
+
+
+def _estado(q):
+    e = E.estado(q)
+    if not isinstance(e.get("comida_peligrosa"), dict):
+        e["comida_peligrosa"] = {}
+    return e["comida_peligrosa"]
+
+
+def _vivo(p, q, visible=True):
+    return (N.humano(q) and any(q is x for x in N.actores(p))
+            and (not visible or not N.oculto(p, q)) and not getattr(q, "inofensivo", False)
+            and not getattr(q, "deportivo", False) and C.edad(p, q) >= 18)
+
+
+def _fuente(p, q=None):
+    return {"jugador": True, "cuerpo": _cuerpo(p), "nombre": p.j.nombre,
+            "defensa": D.legitima(p, q), "evento": "comida:" + uuid.uuid4().hex,
+            "testigo": R.mine_observed(p, *A.posicion(p, q)) if q is not None else False}
+
+def observar_comida(p, q):
+    """Recibo opaco de custodia; no crea comida ni transfiere todavía."""
+    comida = E.estado(q).get("comida_peligrosa", {}).get("comida") if _vivo(p, q, visible=False) else None
+    if not isinstance(comida, dict) or comida.get("porcion", {}).get("n") != 1:
+        return None
+    return {"partida": p, "jugador": p.j, "cuerpo": _cuerpo(p), "mapa": p.mundo,
+            "objetivo": q, "identidad": E.fuente_id(q), "comida": comida, "usado": False}
+
+
+def robar_comida(p, recibo):
+    """Transfiere una custodia real con capacidad nativa y cancela ese consumo."""
+    if not isinstance(recibo, dict) or recibo.get("usado"):
+        return False
+    recibo["usado"] = True
+    q, comida = recibo.get("objetivo"), recibo.get("comida")
+    if (not permitido(p) or recibo.get("partida") is not p or recibo.get("jugador") is not p.j
+            or recibo.get("cuerpo") != _cuerpo(p) or recibo.get("mapa") is not p.mundo
+            or not _vivo(p, q, visible=False) or E.fuente_id(q) != recibo.get("identidad")
+            or _estado(q).get("comida") is not comida or comida.get("porcion", {}).get("n") != 1
+            or p.encima_cabe(1) < 1):
+        return False
+    porcion = copy.deepcopy(comida["porcion"])
+    _estado(q).pop("comida")
+    p._meter(p.j.encima, porcion)
+    return True
+
+
+@registrar
+class ComidaPeligrosa(Subsistema):
+    nombre = "comida_peligrosa"
+
+    def conectar(self, eventos):
+        eventos.escuchar("jugador", self.vuelos)
+        eventos.escuchar("tiempo", self.tiempo)
+
+    def libro(self):
+        e = self.j.comunidad.comida
+        if not isinstance(e, dict) or e.get("v") != 1:
+            e = {"v": 1, "mapas": {}}
+            self.j.comunidad.comida = e
+        return e
+
+    def alterar(self, lote):
+        p = self.p
+        precio = AJ.entero("precio_alterar")
+        if not permitido(p) or not _tiene(p, lote) or L.envenenado(lote) or p.j.dinero < precio:
+            return False
+        porcion = _extraer(p, lote)
+        porcion["comida_alterada"] = {"id": str(uuid.uuid4()), "autor": _cuerpo(p), "nombre": p.j.nombre}
+        p.j.dinero -= precio
+        p._meter(p.j.encima, porcion)
+        p.son("dinero", cat="interfaz")
+        p.decir(tr("Una ración queda envenenada. Es un efecto ficticio del juego; la fecha de caducidad no cambia."), True)
+        return True
+
+    def tirar(self, lote):
+        if not permitido(self.p) or not _tiene(self.p, lote):
+            return False
+        _extraer(self.p, lote)
+        self.j.stats["comida_tirada"] = self.j.stats.get("comida_tirada", 0) + 1
+        self.p.decir(tr("Tiras una ración."), True)
+        return True
+
+    def lanzar(self, lote):
+        p, q = self.p, self.p.objetivo
+        if not permitido(p) or not _tiene(p, lote) or not _vivo(p, q) or p.j.t_ataque > 0:
+            return False
+        origen, destino = A.posicion(p), A.posicion(p, q)
+        alcance = A.activo(p, "alcance_mapa")
+        distancia = math.dist(origen, destino)
+        if not alcance and distancia > AJ("alcance"):
+            p.decir(tr("El objetivo está fuera del alcance de la comida."), True)
+            return False
+        porcion = _extraer(p, lote)
+        fuente = _fuente(p, q)
+        fuente["defensa"] = D.iniciar(p, q)
+        vuelo = {"id": str(uuid.uuid4()), "objetivo": E.fuente_id(q), "porcion": porcion,
+                 "origen": list(origen), "pos": list(origen), "destino": list(destino),
+                 "queda": max(.05, distancia / AJ("velocidad")), "fuente": fuente, "alcance": alcance}
+        self.libro()["mapas"].setdefault(p.mundo.id, []).append(vuelo)
+        p.j.t_ataque = AJ("cadencia")
+        p.son("comer", vol=.3)
+        p.decir(tr("Lanzas una ración hacia {nombre}.").format(nombre=q.nombre), True)
+        return True
+
+    def vuelos(self, dt):
+        p = self.p
+        if not L.activo(p) or _num(dt) <= 0:
+            return
+        filas = self.libro()["mapas"].get(p.mundo.id, [])
+        for e in list(filas):
+            paso = min(_num(dt), _num(e.get("queda")))
+            if paso <= 0:
+                filas.remove(e)
+                continue
+            f = paso / e["queda"]
+            e["pos"] = [a + (b-a)*f for a, b in zip(e["pos"], e["destino"])]
+            e["queda"] = max(0., e["queda"] - paso)
+            if e["queda"] > 0:
+                continue
+            filas.remove(e)
+            q = E.resolver_fuente(p, e["objetivo"])
+            if (not _vivo(p, q) or math.dist(A.posicion(p, q), e["destino"]) > AJ("radio_impacto")
+                    or random.random() > AJ("precision")):
+                p.decir(tr("La ración cae al suelo sin alcanzar a nadie."))
+                continue
+            self.impacto(q, e)
+            if p.app.partida is not p:
+                return
+
+    def impacto(self, q, e):
+        p = self.p
+        estado = _estado(q)
+        # Se decide por experiencias observadas, no por información secreta del lote.
+        acepta = not estado.get("cautela") and not estado.get("comida") and random.random() < AJ("aceptacion")
+        fuente = copy.deepcopy(e["fuente"])
+        fuente["testigo"] = bool(fuente.get("testigo") or R.mine_observed(p, *A.posicion(p, q)))
+        if acepta:
+            estado["comida"] = {"porcion": copy.deepcopy(e["porcion"]), "fuente": fuente,
+                                "queda": AJ("minutos_comer")}
+            p.decir(tr("{nombre} cree que es un soborno y se dispone a comer la ración.").format(nombre=q.nombre))
+        else:
+            estado.setdefault("efectos", []).append({"id": e["id"], "tipo": "enjambre", "fuente": fuente,
+                                                     "espera": AJ("minutos_enjambre"), "resta": AJ("duracion")})
+            p.decir(tr("{nombre} rechaza la comida; se le queda pegada y atrae un enjambre ficticio.").format(nombre=q.nombre))
+
+    def consumida(self, q, lote, fuente=None):
+        p = self.p
+        if not L.activo(p) or not (L.envenenado(lote) or L.caducado(p, lote)):
+            return False
+        if q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")):
+            return False
+        if fuente is None:
+            marca = lote.get("comida_alterada", {})
+            fuente = _fuente(p)
+            fuente["cuerpo"] = marca.get("autor", _cuerpo(p))
+            fuente["nombre"] = marca.get("nombre", p.j.nombre)
+        _estado(q).setdefault("efectos", []).append({
+            "id": str(uuid.uuid4()), "tipo": "veneno" if L.envenenado(lote) else "podrida",
+            "fuente": copy.deepcopy(fuente), "espera": AJ("minutos_efecto"), "resta": AJ("duracion")})
+        return True
+
+    def aprender(self, victima):
+        p = self.p
+        for q in N.actores(p):
+            if (q is victima or math.dist(A.posicion(p, q), A.posicion(p, victima)) <= AJ("radio_testigos")
+                    and J.linea_visible(p, q, victima)):
+                _estado(q)["cautela"] = True
+
+    def herir(self, q, efecto, dano):
+        p = self.p
+        fuente = efecto["fuente"]
+        propio = fuente.get("jugador") is True and fuente.get("cuerpo") == _cuerpo(p)
+        if q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")):
+            return
+        self.aprender(q)
+        antes = getattr(p, "_rn_lesion_en_curso", None)
+        agresor, provocado = getattr(q, "agresor", False), getattr(q, "provocado", False)
+        if propio and fuente.get("defensa"):
+            q.agresor, q.provocado = True, False
+        p._rn_lesion_en_curso = q
+        try:
+            dato = {"tipo": "gas_doloroso", "jugador": propio, "x": q.x, "y": q.y,
+                    "autor": None, "cm_autor_npc": None if propio else fuente.get("cuerpo")}
+            with J.con_evento(p, fuente.get("evento"), testigo=fuente.get("testigo", False)):
+                R.con_causa(p, fuente.get("testigo", False), E._herir, p, q, dano, dato)
+        finally:
+            p._rn_lesion_en_curso = antes
+            if not getattr(q, "muerto", False):
+                q.agresor, q.provocado = agresor, provocado
+
+    def tiempo(self, minutos, dt=0):
+        p = self.p
+        minutos = _num(minutos)
+        if not L.activo(p) or minutos <= 0:
+            return
+        cuerpo = _cuerpo(p)
+        for q in [p.j] + list(N.actores(p)):
+            estado = _estado(q)
+            previos = list(estado.get("efectos", []))
+            comida = estado.get("comida")
+            if comida and q is not p.j:
+                comida["queda"] = max(0., _num(comida.get("queda")) - minutos)
+                if comida["queda"] == 0:
+                    estado.pop("comida", None)
+                    N.consumir_racion(p, q, comida["porcion"], comida["fuente"])
+            for efecto in previos:
+                disponible = max(0., minutos - _num(efecto.get("espera")))
+                efecto["espera"] = max(0., _num(efecto.get("espera")) - minutos)
+                paso = min(disponible, _num(efecto.get("resta")))
+                if paso > 0:
+                    efecto["resta"] -= paso
+                    self.herir(q, efecto, paso * AJ("dano_minuto"))
+                if efecto["resta"] <= 0 or getattr(q, "muerto", False) or getattr(q, "desaparecido", False):
+                    estado["efectos"].remove(efecto)
+                if p.app.partida is not p or _cuerpo(p) != cuerpo:
+                    return
+
+    def opciones(self, lote):
+        if not permitido(self.p) or not _tiene(self.p, lote):
+            return []
+        return [Opcion(tr("Lanzar o envenenar: {nombre}").format(nombre=self.p.lote_info(lote)["nombre"]),
+                       lambda: self.menu(lote),
+                       ayuda=tr("Abre las acciones de una ración real: lanzarla al objetivo de Q, envenenarla pagando o tirarla. No se gasta nada al abrir este menú."))]
+
+    def menu(self, lote):
+        p, j = self.p, self.j
+        cuerpo, mapa = _cuerpo(p), p.mundo
+        def ejecutar(f):
+            def hacer():
+                if (p.app.partida is not p or p.j is not j or _cuerpo(p) != cuerpo or p.mundo is not mapa
+                        or not p.app.pila or p.app.pila[-1] is not m or not permitido(p)):
+                    return
+                f(lote)
+                if m in p.app.pila:
+                    m.refrescar(False)
+            return hacer
+        def filas():
+            if not _tiene(p, lote):
+                return [Opcion(tr("Esa ración ya no está en tu inventario."))]
+            return [
+                Opcion(tr("Lanzar una ración al objetivo de Q"), ejecutar(self.lanzar), callado=True,
+                       ayuda=tr("Consume una ración al lanzarla. Debe alcanzar a una persona viva: puede comerla como soborno o rechazarla. Una ración rechazada atrae un enjambre ficticio. Fallar no causa daño. Se respetan distancia y altura salvo con el alcance de mapa activado.")),
+                Opcion(tr("Envenenar una ración: {precio} euros").format(precio=AJ.entero("precio_alterar")), ejecutar(self.alterar), callado=True,
+                       ayuda=tr("Pagas para marcar exactamente una ración con un veneno ficticio del juego, fresca o podrida. No añade comida ni prolonga su duración. El efecto empieza cuando alguien la consume; los testigos pueden aprender a rechazar otras.")),
+                Opcion(tr("Tirar una ración"), ejecutar(self.tirar), callado=True,
+                       ayuda=tr("Elimina una ración de este lote sin atacar a nadie ni atraer insectos."))]
+        m = Menu(p.app, tr("Acciones de la comida"), filas)
+        p.app.abrir(m)
