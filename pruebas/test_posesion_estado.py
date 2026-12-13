@@ -135,3 +135,24 @@ def test_nueva_partida_restaura_solo_despues_de_activar_app(robot):
     assert C.cuerpo(nueva, actor)["id"] == cuerpo and actor.necesidades_id == necesidad
     assert actor.tr_bolsillo["municion"] == 3 and actor.dinero == 37
     assert len([x for x in nueva.personas if C.cuerpo(nueva, x)["id"] == cuerpo]) == 1
+
+
+def test_relojes_y_conflictos_globales_no_prestan_trucos_personales(robot):
+    from juego import trucos as T
+    p = preparar(robot, True)
+    q = host(p)
+    elegidos = ["velocidad_mundo", "dia_marmota", "enemigos_priorizan_policia",
+                "municion_infinita", "alcance_mapa", "invencible", "pasos_manuales_libres"]
+    p.j.trucos["activos"].extend(elegidos)
+    p.j.trucos["velocidad"] = 0
+    assert p.sis.posesion.entrar(q)
+    for ident in elegidos:
+        assert p.truco(ident) is (ident in T.TRUCOS_MUNDO)
+    objetivo = host(p)
+    objetivo.x, objetivo.y = q.x + 1, q.y
+    p.objetivo = objetivo
+    salud, municion = objetivo.salud, q.tr_bolsillo["municion"]
+    p.atacar()
+    assert objetivo.salud == salud and q.tr_bolsillo["municion"] == municion
+    assert p.sis.posesion.liberar()
+    assert all(p.truco(ident) for ident in elegidos)

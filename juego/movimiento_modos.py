@@ -9,6 +9,8 @@ from . import espiritu_estado as espiritu
 
 ORDEN = (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)
 FLECHAS = frozenset(ORDEN)
+ACCIONES = frozenset((pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL))
+CONTROLES = FLECHAS | ACCIONES
 RUMBOS = dict(zip(ORDEN, (0., 180., 270., 90.)))
 CLAVES = {"pie": "movimiento", "tierra": "movimiento_vehiculo",
           "agua": "movimiento_agua", "aire": "movimiento_aire"}
@@ -54,7 +56,7 @@ def cardinal(p):
 
 
 def limpiar(app):
-    app._direcciones_bloqueadas = set(getattr(app, "_direcciones_bloqueadas", ())) | (app.teclas & FLECHAS)
+    app._direcciones_bloqueadas = set(getattr(app, "_direcciones_bloqueadas", ())) | (app.teclas & CONTROLES)
     app.teclas.clear()
     app._movimiento_generacion = getattr(app, "_movimiento_generacion", 0) + 1
     mando = getattr(app, "mando", None)
@@ -71,7 +73,7 @@ def palanca(mando):
 
 
 def pulsar(app, k):
-    if k not in FLECHAS:
+    if k not in CONTROLES:
         return
     app._movimiento_secuencia = getattr(app, "_movimiento_secuencia", 0) + 1
     orden = getattr(app, "_movimiento_orden", None)
@@ -124,15 +126,18 @@ def entrada(p, teclas):
     bloqueadas.intersection_update(p.app.teclas)
     propietarios = getattr(p.app, "_movimiento_duenos", {})
     actual = dueno(p)
-    return {k for k in teclas if k not in FLECHAS or
+    return {k for k in teclas if k not in CONTROLES or
             k not in bloqueadas and (k not in propietarios or propietarios[k] == actual)}
 
 
 def permitir_evento(app, ev):
     p = getattr(app, "partida", None)
-    return (ev.key not in FLECHAS or getattr(ev, "nueva_pulsacion", False)
-            or p is None or controlador(p) is None
-            or ev.key in entrada(p, {ev.key}))
+    permitido = (ev.key not in CONTROLES or getattr(ev, "nueva_pulsacion", False)
+                 or p is None or controlador(p) is None
+                 or ev.key in entrada(p, {ev.key}))
+    if not permitido and ev.key in ACCIONES:
+        app.teclas.discard(ev.key)  # Los motores de ataque nativos leen las teclas mantenidas.
+    return permitido
 
 
 def direccion(p, teclas):

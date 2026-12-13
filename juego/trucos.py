@@ -122,6 +122,14 @@ TIPOS = {
     "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "fondos_ayuntamiento": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
     "fuego_propagable": (I, "solo"), "vida_personajes": (I, "solo"), "negocios_personajes": (I, "solo"), "vida_conocidos": (M, "solo"),
 }
+# Simulación global: poseer un cuerpo no cambia estos interruptores del mundo.
+TRUCOS_MUNDO = frozenset((
+    "velocidad_mundo", "dia_marmota", "helicopteros_ataque", "helicopteros_prensa",
+    "helicopteros_medicos", "enemigos_priorizan_policia", "guerras_entre_bandas",
+    "policias_rebeldes", "guerras_persistentes", "vehiculos_delincuentes",
+    "fuego_propagable", "vida_personajes", "negocios_personajes", "noticias_mundo",
+    "envejecimiento_instantaneo",
+))
 DONDE = ("solo", "amigos", "personaje", "servidor")
 # Los niveles de trucos que puede dejar un servidor (su opción permitir_trucos) y los «donde» que valen con cada uno.
 NIVELES_SERVIDOR = {"no": (), "si": ("servidor",), "personaje": ("personaje", "servidor")}
@@ -235,7 +243,7 @@ class Trucos:
 
     def trucos_motivo(self, t=None):
         """Por qué no se pueden usar los trucos (o ese truco) ahora; vacío si se puede."""
-        if posesion_estado.activa(self):
+        if posesion_estado.activa(self) and (t is None or t.get("id") not in TRUCOS_MUNDO):
             return tr("Los trucos personales están suspendidos mientras controlas otro cuerpo.")
         return self.trucos_permiso(t)
 

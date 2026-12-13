@@ -18,7 +18,9 @@ The first era-label checkpoint passed architecture and strict English checks. It
 
 [Windows run 49085027200](https://github.com/bashue1984/PuertoBravo/actions/runs/49085027200) tested `24cbc6a504651fc6954e0889b0c33452768fc3ad`: architecture and strict English passed, with **538 native passes, 3 failures and 1 pre-existing expected failure**. The remaining failures concern the native landing/disembarking fixture, explicit indoor target selection and the options fixture's default marriage-contract preference. Their fixture repairs preserve the intended behavior assertions.
 
-The next checkpoint adds manual-shift timing, the extracted unchanged native clock and regression controls. Later source commits are not covered by either run. No build, publication or local installation is claimed.
+[Windows run 49085924831](https://github.com/bashue1984/PuertoBravo/actions/runs/49085924831) tested `94cf3907f5117d9f34208fdfbf2cba5a17841ae2`: architecture and strict English passed; **668 native passes, 16 failures and 1 pre-existing expected failure**. All 16 failures are in manual-shift/local-business cases. The first native clock initialized a previously absent player body ID and invalidated the new shift context. The fix initializes that canonical ID before capturing the context and retains stale-body rejection; existing assertions are unchanged. Earlier movement, indoor-selection and updater-option failures passed in this run.
+
+The next checkpoint combines that fix with canonical ordinary possession, finite equipment, one-time belongings transfer and fresh save/load tests. Core membership, autonomous blessing visits and voluntary gifts remain in implementation. Later source commits are not covered by either run. No build, publication or local installation is claimed.
 
 ## Remaining work in this update
 
@@ -26,7 +28,9 @@ The [research plan](next-update-research.md) records the larger scope and depend
 
 - Manual shop shifts: Backspace access, world-time-based customer patience, guarded nested work menus and one clock/pay settlement are implemented in source and awaiting native acceptance.
 - [Spirit possession](spirit-possession-next-update.md): the accepted Spirit powers requirement is being implemented through a canonical NPC controller. Hosts must remain mortal, use their own finite equipment and release the player unharmed after native death settlement. Vehicle, interior, persistence and transition adapters require their own acceptance.
-- Core-gang membership, mutual protection, shared enabled cheats and reschedulable social commitments are newly accepted. Religious welcome, blessings and believer-only exorcism belong to the reserved religious-faction follow-up.
+- Core-gang membership, mutual protection, shared enabled cheats, autonomous blessed possession, unlimited beneficial stats on repossession, voluntary gifts and reschedulable social commitments are newly accepted. Core members retain their own control, belongings and blessings when the spirit leaves. Religious welcome, blessings and believer-only exorcism belong to the reserved religious-faction follow-up.
 - Populated interiors, connected NPC journeys and physical buildings across eras remain pending their documented dependencies.
 
 Tests use fresh games. Personal old saves are not needed for this work; release packages exclude saves. New save/load behavior remains part of feature acceptance.
+
+Publication remains one combined update after the implementations and required acceptance checks are complete; these source checkpoints are not separate releases.

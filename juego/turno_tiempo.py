@@ -4,7 +4,7 @@ from contextvars import ContextVar
 
 import pygame
 
-from . import epocas, posesion_estado, trucos_tiempo
+from . import ciclo_vida, epocas, posesion_estado, trucos_tiempo
 from .compra import MenuCesta
 from .menus import Menu
 
@@ -18,7 +18,7 @@ def cuerpo(p):
 class Contexto:
     def __init__(self, p):
         self.p, self.j, self.mundo = p, p.j, p.mundo
-        self.cuerpo, self.epoca = cuerpo(p), epocas.actual(p)
+        self.cuerpo, self.epoca = ciclo_vida.cuerpo(p)["id"], epocas.actual(p)
         self.controlador = posesion_estado.firma(p)
 
     def vigente(self):

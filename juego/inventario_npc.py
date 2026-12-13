@@ -33,6 +33,7 @@ def preparar(p, q):
 def arma(p, q):
     a = p.armas_d.get(q.arma or "punos", p.armas_d["punos"])
     bolsillo = getattr(q, "tr_bolsillo", {})
+    bolsillo = bolsillo if isinstance(bolsillo, dict) else {}
     if bolsillo.get("enfundada"):
         return p.armas_d["punos"]
     return a
@@ -67,7 +68,7 @@ def soltar(p, q):
 
 def transferir(p, q):
     """Consume bienes reales antes de entregarlos; no genera un acto de robo."""
-    if not finito(q):
+    if getattr(p.app, "partida", None) is not p or not finito(q):
         return False
     b = preparar(p, q)
     dinero = b["dinero"]

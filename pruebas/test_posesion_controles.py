@@ -267,3 +267,33 @@ def test_pertenencias_reales_se_transfieren_una_vez_sin_robo_ni_botin_duplicado(
     assert (p.j.dinero, p.j.armas, p.j.mochila, p.j.objetos) == saldo
     assert bolsillo["transferencias_espiritu"] == 1
     assert p.objetos == suelo and delitos == moral == []
+
+
+
+def test_espacio_mantenido_no_dispara_al_cambiar_de_cuerpo(robot, monkeypatch):
+    p, q = _preparar(robot)
+    objetivo = _persona(p, "civil", q.x + 5., q.y, "Objetivo del cuerpo")
+    _pulsar(p, pygame.K_SPACE)
+    assert p.sis.posesion.entrar(q)
+    b = I.preparar(p, q)
+    b["municion"] = 3
+    p.objetivo = objetivo
+    monkeypatch.setattr(A.random, "random", lambda: 0.)
+    _pulsar(p, pygame.K_SPACE, repeat=True)
+    robot.frames(3, dt=.05)
+    assert b["municion"] == 3 and objetivo.salud == 1000.
+    assert pygame.K_SPACE not in p.app.teclas
+    p.app.teclas.discard(pygame.K_SPACE)
+    _pulsar(p, pygame.K_SPACE)
+    assert b["municion"] == 2 and objetivo.salud < 1000.
+    assert p.sis.posesion.liberar()
+    salud = objetivo.salud
+    p.objetivo = objetivo
+    llamadas = []
+    monkeypatch.setattr(p, "atacar", lambda *a, **k: llamadas.append((a, k)))
+    _pulsar(p, pygame.K_SPACE, repeat=True)
+    robot.frames(3, dt=.05)
+    assert pygame.K_SPACE not in p.app.teclas
+    assert llamadas == [] and objetivo.salud == salud
+    _pulsar(p, pygame.K_SPACE)
+    assert llamadas  # Una pulsación nueva sí llega al motor normal.

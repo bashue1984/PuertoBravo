@@ -8,6 +8,8 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = [
+    ("ataque retenido no cambia de cuerpo", "from juego import movimiento_modos as MM\nMM.CONTROLES = MM.FLECHAS",
+     "espacio_mantenido_no_dispara"),
     ("pertenencias reales al liberar", "from juego import inventario_npc as I\nI.transferir = lambda p, q: False",
      "pertenencias_reales_se_transfieren"),
     ("munición del cuerpo finita", "from juego import inventario_npc as I\nI.gastar = lambda p, q, a: True",

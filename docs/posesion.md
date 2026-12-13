@@ -17,7 +17,10 @@ munición del arma actual o un arma cuando no se lleva otra. M, I y Escape abren
 el menú del cuerpo. F1 explica sus mandos. El menú permite liberar el cuerpo,
 alternar puños y arma, solicitar atención médica o entregarse voluntariamente.
 
-Los trucos personales quedan suspendidos sin borrar sus elecciones. El cuerpo
+Los trucos personales quedan suspendidos sin borrar sus elecciones. Los relojes,
+el calendario, las guerras y la simulación ambiental mantienen sus interruptores
+globales. El cuerpo avanza con el tiempo del mundo y se detiene cuando este está
+a cero; no hereda la inmunidad temporal del jugador. El cuerpo
 conserva su salud, enfermedades, lesiones, edad, necesidades, dinero, arma y
 munición. El alma no presta habilidades ni equipo. Los puños y las armas de
 fuego usan daño, alcance y cadencia ordinarios; otros tipos de arma se anuncian

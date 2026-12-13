@@ -5,7 +5,7 @@ import random
 import pygame
 
 from . import equipo_especial, necesidades_npc as N, justicia_npc as J
-from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA
+from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE
 from .ajustes import Ajustes
 from .entidades import Persona, Vehiculo
 from .i18n import tr
@@ -79,6 +79,8 @@ def seleccionar(p, q):
 
 def atacar(p, q, objetivo=None, automatico=False):
     e = estado(q)
+    if PE.controlado(p, q) and p.truco_tiempo(1.) <= 0:
+        return False
     if inmovil(p, q) or e["ataque"] > 0 or not p.sis.salud_social.puede_combatir(q):
         return False
     a = I.arma(p, q)

@@ -128,7 +128,9 @@ class Posesion(Subsistema):
 
     def al_baja(self, q):
         if self.actor() is q:
-            I.transferir(self.p, q)
+            if (C.cuerpo(self.p)["id"] == self._cuerpo
+                    and C.cuerpo(self.p, q)["id"] == self.p.j.posesion.datos.get("cuerpo")):
+                I.transferir(self.p, q)
             self._pendiente = True
 
     def vigilar(self):
@@ -289,7 +291,7 @@ class Posesion(Subsistema):
             return False
         p, k = self.p, ev.key
         if k in A.FLECHAS:
-            if p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+            if p.truco_tiempo(1.) > 0 and p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 e = A.estado(q)
                 e["rumbo"] = (A.numero(e.get("rumbo")) + A.AJ("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
         elif k == pygame.K_q:

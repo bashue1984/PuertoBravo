@@ -14,7 +14,7 @@ from .i18n import tr
 from .trucos import AJ
 from . import necesidades_npc
 from . import justicia_npc
-from . import equipo_especial
+from . import equipo_especial, inventario_npc as I
 
 
 def local(p):
@@ -115,7 +115,7 @@ def combatir(p, q, e, dt):
         return
     q._tr_conflictos_objetivo = e
     q._tr_conflictos_hasta = p.t + 2.0
-    a = p.armas_d.get(q.arma or "punos", p.armas_d["punos"])
+    a = I.arma(p, q)
     cuerpo = a["tipo"] == "cuerpo"
     alcance = float(a["alcance"]) if cuerpo else min(float(a["alcance"]), 30.0)
     d = _dist(q, e)
@@ -134,6 +134,8 @@ def combatir(p, q, e, dt):
     if d > alcance or q.t_disparo > 0:
         return
     q.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
+    if not I.gastar(p, q, a):
+        return
     justicia_npc.registrar(p, q, e, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 14, maxd=220, vol=0.9)
     from . import retransmisiones

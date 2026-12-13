@@ -256,3 +256,16 @@ def test_venta_y_stock_propios_no_se_duplican_con_clientela_o_callback_repetido(
     monkeypatch.setattr(p, "pasar_horas", liquidar)
     pantalla._terminar()
     assert estado["genero"] == despues
+
+
+def test_contexto_inicializa_cuerpo_antes_del_primer_reloj_sin_recrear_un_cuerpo_caducado(robot):
+    p = iniciar(robot)
+    p.j.ciclo_vida = {}
+    pantalla = D.jornada_jugada(p, p.lug("tienda_centro"))
+    contexto = pantalla.turno.contexto
+    assert contexto.cuerpo and contexto.cuerpo == TT.cuerpo(p) and contexto.vigente()
+    TT.actualizar_turno(robot.app, 1)
+    assert contexto.vigente() and pantalla.turno.minutos_servidos == pytest.approx(p.ritmo_reloj())
+    p.j.ciclo_vida = {}
+    assert not contexto.vigente()
+    assert p.j.ciclo_vida == {}  # comprobar un callback viejo no crea otra identidad

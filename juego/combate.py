@@ -1221,8 +1221,6 @@ class Combate:
                 continue
             if justicia_npc.persona(self, p, dt):
                 continue
-            if PE.activa(self) and PE.sistema(self).controlar_persona(p, dt):
-                continue
             if vigilancia_bugs.seguir_pista(self, p, dt):
                 continue
             if p.tipo == "aliado":
@@ -1247,6 +1245,8 @@ class Combate:
             if trucos_policia.persona(self, p, dt) or trucos_conflictos.persona(self, p, dt):
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
+                continue
+            if PE.activa(self) and PE.sistema(self).controlar_persona(p, dt):
                 continue
             if p.tipo == "policia" and self.agente_auxilia(p, dt):      # hay cerca alguien que te ha atacado: va a por él
                 if NN.conservar(self, p):
