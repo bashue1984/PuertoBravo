@@ -1,5 +1,4 @@
 """Excepciones de propiedad durante la pausa, liquidadas con el dueño real."""
-import copy
 import math
 import random
 

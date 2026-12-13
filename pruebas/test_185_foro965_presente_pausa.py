@@ -1,8 +1,5 @@
-"""Foro 965 (1.8.5): en New Calder, en 1929, seguían llegando las noticias de hoy, los avisos de la agenda y los mensajes de
-tu pareja, y al volver te habían bajado la ciudadanía y el aprecio de tus barrios. Con la opción «El presente mientras
-estás en otra época» en «en pausa», que es lo de serie, lo de hoy ni corre ni avisa mientras estás fuera, y al volver
-los días fuera no cuentan como días sin ver a nadie. Con «sigue su curso», como antes."""
-from juego import config, encuentros, epocas, presente_pausa
+"""La pausa conserva cada calendario y las marcas personales; los bienes tienen su contabilidad propia."""
+from juego import config, encuentros, epocas, presente_pausa, reloj_epocas as RE
 from juego.entidades import Jugador
 
 from pruebas.test_184_epocas import _a_new_calder, _a_puerto_bravo, _oir, _partida
@@ -45,20 +42,26 @@ def test_con_sigue_su_curso_el_presente_corre_como_antes(robot, monkeypatch):
 
 def test_en_1929_no_avisa_la_agenda_ni_llama_tu_gente(robot):
     p = _partida(robot)
-    _a_new_calder(p)
-    assert not encuentros.puede_sonar(p)
+    from juego.agenda import ahora
+    presente = ahora(p)
+    p.agenda_poner("Cita con el dentista", presente + 120)
     avisos = []
     p._agenda_aviso = lambda clave, texto: avisos.append(texto)
-    from juego.agenda import ahora
-    p.agenda_poner("Cita con el dentista", ahora(p) + 1)
-    p.reloj += 5
+    _a_new_calder(p)
+    assert not encuentros.puede_sonar(p)
+    p.pasar_horas(4)
     p._t_agenda = 0
     p.actualizar_agenda(0.1)
     assert not avisos
     _a_puerto_bravo(p)
+    assert ahora(p) == presente
     p._t_agenda = 0
     p.actualizar_agenda(0.1)
-    assert avisos                                                # de vuelta, la agenda avisa
+    assert not avisos                         # estar fuera no vence una cita del presente
+    p.pasar_horas(2)
+    p._t_agenda = 0
+    p.actualizar_agenda(0.1)
+    assert avisos                            # la cita vence al vivir esas dos horas
 
 
 def test_al_volver_los_dias_fuera_no_cuentan_como_ausencia(robot):
@@ -71,13 +74,15 @@ def test_al_volver_los_dias_fuera_no_cuentan_como_ausencia(robot):
     j.reconquista["barrios"] = {"b1": {"pisado": p.dia}}
     dia0 = p.dia
     _a_new_calder(p)
-    assert j.presente.desde == dia0
+    assert j.presente.desde is None
+    assert RE.reloj(p, "presente")["dia"] == dia0
     for _ in range(6):
         p.dia_nuevo(p.dia + 1)
     _oir(robot)
     _a_puerto_bravo(p)
     assert j.presente.desde is None
-    assert "todo sigue como lo dejaste" in _oir(robot)
+    assert p.dia == dia0
+    assert RE.reloj(p, "1929")["dia"] == dia0 + 6
     assert j.relaciones["alguien"]["ultimo"] == p.dia and j.convive_hoy["visto"] == p.dia
     assert j.empresa["un_negocio"]["visto"] == p.dia and j.locales["un_local"]["visto"] == p.dia
     assert j.reconquista["barrios"]["b1"]["pisado"] == p.dia
@@ -94,18 +99,21 @@ def test_con_sigue_su_curso_las_marcas_no_se_corren(robot):
     assert p.j.relaciones["alguien"]["ultimo"] == dia0
 
 
-def test_el_dia_en_que_te_fuiste_se_guarda_con_la_partida(robot):
+def test_el_reloj_se_guarda_y_la_marca_antigua_sigue_cargando(robot):
     p = _partida(robot)
+    fecha = {"dia": p.dia, "reloj": p.reloj}
     _a_new_calder(p)
-    d = p.j.a_dict()
-    assert d["presente_desde"] == p.dia and "presente" not in d
+    p.pasar_horas(3)
+    d = p.a_dict()
+    assert d["empresa_temporal"]["relojes"]["epocas"]["presente"] == dict(fecha, minutos=0.)
+    assert d["presente_desde"] is None and "presente" not in d
+    antiguo = dict(p.j.a_dict(), presente_desde=fecha["dia"])
     j = Jugador()
-    j.de_dict(d)
-    assert j.presente.desde == p.dia
-    viejo = dict(d)
-    viejo.pop("presente_desde")
+    j.de_dict(antiguo)
+    assert j.presente.desde == fecha["dia"]    # el formato 1.8.5 no se invalida
+    antiguo.pop("presente_desde")
     j2 = Jugador()
-    j2.de_dict(viejo)                                            # una partida de antes de la 1.8.5
+    j2.de_dict(antiguo)
     assert j2.presente.desde is None
 
 

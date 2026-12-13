@@ -1,21 +1,9 @@
-"""El presente en pausa mientras estás en otra época (1.8.5, foro 965).
+"""Pausa de avisos del presente y compatibilidad del formato anterior.
 
-En New Calder, en 1929, eres tu bisabuelo o tu bisabuela leyendo su diario: lo del presente no debería seguir corriendo
-ni llamarte. Con la opción «El presente mientras estás en otra época» (Opciones, Las épocas) en «en pausa», que es lo de
-serie, mientras estás en una localidad de otra época:
-
-- No pasan los días del presente: ni tus negocios, ni tu trabajo, ni tu pareja, ni tu familia, ni la política, ni los
-  pagos (todo lo que la partida hace al cambiar de día, en Partida._cobrar_negocios). Nada te despide, nada se cobra ni
-  se paga, y por eso tampoco baja tu ciudadanía, lo que piensan de ti los vecinos.
-- No te llega nada del presente: ni los avisos de la agenda, ni las llamadas e invitaciones de la gente de tu vida
-  social, ni las noticias de la radio de hoy.
-- Al volver, los días que has pasado fuera no cuentan como días sin ver a nadie: se corren las marcas de la última vez
-  que viste a tu gente, a tus hijos, tus negocios, tus locales y tus barrios.
-
-Con «sigue», el presente corre igual que antes de la 1.8.5. En un servidor en línea no hay épocas que pausar.
-
-Subsistema p.sis.presente, con su estado en j.presente (subsistemas.py). Escucha el evento «epoca_cambia», que emite
-epocas.al_cambiar_mapa. La frase de la vuelta está en los datos (foro_183.json, sección epocas) y en el editor de mods.
+La pausa local conserva ahora cada calendario mediante reloj_epocas. Las marcas
+personales no se desplazan al volver. Solo patrimonio_epocas liquida obligaciones
+reales de propiedades; no se ejecuta el día completo del mundo inactivo.
+Con «sigue» se mantiene el comportamiento nativo y en línea no se pausan épocas.
 """
 from .subsistemas import Estado, Subsistema, registrar
 from . import reloj_epocas as RE

@@ -39,7 +39,7 @@ jobs:
       - name: Contratos nativos
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_propiedades_pausa.py pruebas/test_patrimonio_epocas.py pruebas/test_184_constructor.py pruebas/test_produccion_objetos.py pruebas/test_historica.py -n 3
+          python herramientas/probar_rapido.py pruebas/test_propiedades_pausa.py pruebas/test_patrimonio_epocas.py pruebas/test_184_constructor.py pruebas/test_produccion_objetos.py pruebas/test_historica.py pruebas/test_185_foro965_presente_pausa.py -n 3
           exit $LASTEXITCODE
       - name: Controles rotos y restauracion
         shell: pwsh

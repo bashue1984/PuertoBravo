@@ -32,9 +32,10 @@ def test_negocio_original_cobra_ausencia_real_no_fecha_y_no_otro_bolsillo(robot)
     p = base(robot)
     l = negocio(p)
     p.j.propiedades.append(l.id)
+    p.dia, p.reloj = 73, 321
+    p.hon_emp(l)
     tasa = PE.ingreso_diario(p, l)
     dinero = p.j.dinero
-    p.dia, p.reloj = 73, 321
     pasado(p)
     p.dia, p.reloj = 8, 45
     temporal = p.j.dinero
@@ -62,6 +63,7 @@ def test_titulos_compartidos_cobran_una_vez_y_conservan_97_anios(robot, cobro):
     p = base(robot)
     p.j.cobro_negocios = cobro
     pasado(p)
+    p.j.cobro_negocios = cobro
     l = negocio(p)
     p.j.dinero = PE.precio(p, l) + 1000
     assert PE.comprar(p, l)
@@ -134,7 +136,7 @@ def test_obra_native_ausente_resuelve_con_dueno_material_y_jornal(robot, monkeyp
     p = base(robot)
     CO.colocar(p, forzar=True)
     pr = _con_casa(p)
-    assert CO.empezar_obra(p, "par_pb_puerto", contrata, obreros=2, rng=NADA)
+    assert CO.empezar_obra(p, "par_pb_puerto", contrata, obreros=0 if contrata == "tu" else 2, rng=NADA)
     pr["obra"]["material"] = dict(CO.falta_total(pr))
     o = copy.deepcopy(pr["obra"])
     caja = p.j.dinero
@@ -227,7 +229,7 @@ def test_sigue_y_red_no_activan_excepcion(robot):
     assert ET.consultar(p) == antes
 
 @pytest.mark.parametrize("marmota", [False, True])
-def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, marmota):
+def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, monkeypatch, marmota):
     from pruebas.test_182_trucos import _poner
     p = base(robot)
     pasado(p)
@@ -237,7 +239,10 @@ def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, marmota):
     if marmota:
         p.cfg["permitir_trucos"] = True
         _poner(p, "dia_marmota")
-    dinero, tasa, dia = p.j.dinero, PE.ingreso_diario(p, l), p.dia
+    # Fijar solo el rendimiento: esta prueba mide el calendario y el cobro nativo,
+    # no la variación de clientela, desgaste o reputación durante dos días.
+    monkeypatch.setattr(P, "_negocio", lambda juego, lugar: 1000 if lugar.id == l.id else 0)
+    dinero, tasa, dia = p.j.dinero, 1000, p.dia
     p.pasar_horas(48)
     assert p.j.dinero == dinero + 2 * tasa
     assert p.dia == dia + (0 if marmota else 2)
