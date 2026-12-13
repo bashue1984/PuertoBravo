@@ -152,7 +152,15 @@ def entrar(p, q, causa="voluntad"):
     vida.pop("edad_rapida_inicial", None)
     vida["enfermedad"] = {}
     if actor is not None:
+        _sanar(actor, p)
         NE.necesidades(p, actor)
+    for _, fila in filas:
+        if actor is not None:
+            fila["salud"] = actor.salud
+            fila["cuerpo"] = N.guardar_persona(actor)
+        else:
+            _sanar_fila(fila)
+        fila["cuerpo"]["ciclo_vida"] = vida
     _cambio(p, r, recibo, "espiritu")
     p.decir(tr("{nombre} vuelve al espíritu y conserva su identidad y sus pertenencias.").format(nombre=r.get("nombre", "")), True)
     return True

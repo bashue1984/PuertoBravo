@@ -263,3 +263,37 @@ def test_control_regresion_detecta_restauracion_sin_recibo(robot, monkeypatch):
     monkeypatch.setattr(NS, "instantanea", lambda *a, **kw: True)
     with pytest.raises(AssertionError, match="CORE_ARCHIVE_RECEIPT"):
         test_fila_sin_prueba_no_restaura_cuerpo_archivado(robot)
+
+
+def test_espiritu_libera_incapacidad_fisica_y_fila_propias(robot):
+    from juego import equipo_especial as EE
+    p, q, r = escenario(robot)
+    q.lesion_npc = {"dolor": 90., "movilidad": .2}
+    q.t_gas, q.ko, q.reducido = 12., 20., True
+    q.equipo_especial.update(aturdido=12., dormido=20.)
+    q.control_actor = {"aliento": 2.}
+    activos = bienes(q)
+    antes = fuente(p)
+    N.guardar(p, actores=[q])
+    assert NS.entrar(p, q)
+    assert q.t_gas == q.ko == 0. and not q.reducido
+    assert not q.lesion_npc and not EE.incapacitado(p, q)
+    assert q.control_actor["aliento"] == 100.
+    fila = p._necesidades_npc["mapas"][p.mundo.id][0]["cuerpo"]
+    assert not fila["lesion_npc"]
+    assert not any(fila["equipo_especial"].get(k) for k in ("aturdido", "dormido"))
+    assert bienes(q) == activos and fuente(p) == antes
+
+
+def test_espiritu_libera_incapacidad_en_fila_fuera_de_mapa(robot):
+    p, q, r = escenario(robot)
+    q.lesion_npc = {"dolor": 90.}
+    q.equipo_especial.update(aturdido=12., dormido=20.)
+    N.guardar(p, actores=[q])
+    p.personas.remove(q)
+    fila = p._necesidades_npc["mapas"][p.mundo.id][0]
+    activos = copy.deepcopy(fila["cuerpo"]["tr_bolsillo"])
+    assert NS.entrar(p, r["vida"])
+    assert not fila["cuerpo"]["lesion_npc"]
+    assert not any(fila["cuerpo"]["equipo_especial"].get(k) for k in ("aturdido", "dormido"))
+    assert fila["cuerpo"]["tr_bolsillo"] == activos
