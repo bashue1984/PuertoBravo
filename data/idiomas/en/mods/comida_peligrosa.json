@@ -39,6 +39,8 @@
     "Necesitas {precio} euros para envenenar una ración.": "You need {precio} euros to poison one portion.",
     "Selecciona una persona viva con Q, Tabulador o B.": "Select a living person with Q, Tab or B.",
     "Espera a terminar el lanzamiento anterior.": "Wait until the previous throw has finished.",
-    "Ahora no puedes lanzar comida.": "You cannot throw food right now."
+    "Ahora no puedes lanzar comida.": "You cannot throw food right now.",
+    "Lo fresco y lo que has cocinado. Desde aquí comes, te llevas algo encima o tiras lo que sobre. En partidas locales, con Comida arrojadiza y envenenamiento activada, la comida caducada se conserva; en los demás casos se tira al abrirla, avisando.": "Fresh food and your cooked meals. Eat here, take something with you, or discard unwanted portions. In local games with Throwable food and poisoning enabled, expired food is kept; otherwise it is discarded with a notice when you open the fridge.",
+    "Contados desde el día en que se compra. Vacío o cero, no caduca. En partidas locales, con Comida arrojadiza y envenenamiento activada, la comida caducada se conserva; en los demás casos se tira al abrir la nevera o la despensa, avisando.": "Counted from the purchase day. Empty or zero means no expiry. In local games with Throwable food and poisoning enabled, expired food is kept; otherwise it is discarded with a notice when you open the fridge or pantry."
   }
 }

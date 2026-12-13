@@ -813,7 +813,7 @@ ESQUEMAS = {
         c("pasillo", tr("Pasillo en el que está"), "ref", tr("Se vende en las tiendas que tengan ese pasillo."), ref="pasillo", req=True, defecto="despensa"),
         c("precio", tr("Precio"), "entero", tr("En un supermercado. Cada tipo de tienda le aplica su recargo, y cada día cambia un poco."), req=True, minimo=1, defecto=2),
         c("sitio", tr("Dónde se guarda en casa"), "opcion", tr("La nevera y la despensa tienen cada una su sitio limitado."), ops=[("despensa", tr("En la despensa")), ("nevera", tr("En la nevera"))], defecto="despensa"),
-        c("caduca", tr("Días que aguanta"), "entero", tr("Contados desde el día en que se compra. Vacío o cero, no caduca. Lo caducado se tira solo al abrir la nevera o la despensa, avisando."), minimo=0, maximo=365),
+        c("caduca", tr("Días que aguanta"), "entero", tr("Contados desde el día en que se compra. Vacío o cero, no caduca. En partidas locales, con Comida arrojadiza y envenenamiento activada, la comida caducada se conserva; en los demás casos se tira al abrir la nevera o la despensa, avisando."), minimo=0, maximo=365),
         c("hambre", tr("Hambre que quita si se come tal cual, de 0 a 100"), "entero", tr("Déjalo vacío, con la sed, la salud y el ánimo, si es solo para cocinar. El hambre y la sed solo cuentan con la vida realista activada."),
           minimo=0, maximo=100, grupo=tr("Si se come sin cocinar")),
         c("sed", tr("Sed que quita, de 0 a 100"), "entero", minimo=0, maximo=100, grupo=tr("Si se come sin cocinar")),

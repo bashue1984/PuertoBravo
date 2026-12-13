@@ -6,7 +6,8 @@ Tres cosas que van juntas:
   cesta y se paga en la caja. El menú rápido de la tienda vende lo mismo, de uno en uno y pagando al momento.
 - Lo comprado lo llevas encima, en la bolsa, hasta que lo guardas en la cocina de una casa tuya: lo fresco va a la
   nevera y lo demás a la despensa, cada casa la suya, con sitio limitado. Lo fresco caduca a los días del juego: lo
-  caducado se tira solo al abrir, avisando. Lo que se come sin cocinar puede comerse en la calle, desde el móvil.
+  caducado se conserva en partidas locales con comida_peligrosa activada; en los demás casos se tira al abrir,
+  avisando. Lo que se come sin cocinar puede comerse en la calle, desde el móvil.
 - En la cocina se preparan recetas con lo que hay en casa y lo que traes. Dan varias raciones: te comes una y el resto
   va a la nevera. A veces un plato sale especialmente bien o se quema un poco; con la práctica, mejor.
 
