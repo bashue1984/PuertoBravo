@@ -39,7 +39,7 @@ from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible
 from . import vehicle_conversion
-from . import espiritu_estado as espiritu, espiritu_guardas
+from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -235,6 +235,12 @@ class Trucos:
 
     def trucos_motivo(self, t=None):
         """Por qué no se pueden usar los trucos (o ese truco) ahora; vacío si se puede."""
+        if posesion_estado.activa(self):
+            return tr("Los trucos personales están suspendidos mientras controlas otro cuerpo.")
+        return self.trucos_permiso(t)
+
+    def trucos_permiso(self, t=None):
+        """Permiso nativo de la fuente; no cambia según el cuerpo controlado."""
         if not self.cfg["permitir_trucos"]:
             return tr("Los trucos están apagados. Se activan en Opciones, Trucos, Permitir trucos.")
         if getattr(self.app, "enlace", None) is not None:
@@ -265,6 +271,12 @@ class Trucos:
             return False
         t = POR_ID.get(ident)
         return t is not None and not self.trucos_motivo(t)
+
+    def truco_fuente(self, ident):
+        """Elección autorizada del alma para protección compartida explícita."""
+        d = getattr(self.j, "trucos", None)
+        t = POR_ID.get(ident)
+        return bool(d and ident in d.get("activos", ()) and t is not None and not self.trucos_permiso(t))
 
     def truco_vale_aqui(self, ident):
         """¿Se puede usar ese truco aquí y ahora (opción puesta, nivel del servidor o de la partida con amigos)?"""
@@ -336,6 +348,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "espiritu_poderes" and posesion_estado.activa(self):
+            posesion_estado.sistema(self).vigilar()
         if ident == "doble_mortal":
             self.sis.doble_jugador.retirar()
         if ident == "obstaculos_jugador":

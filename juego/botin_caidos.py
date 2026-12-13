@@ -3,7 +3,7 @@ import random
 
 from .entidades import Objeto
 from .i18n import tr
-from . import defensa_propia, trucos_robo
+from . import defensa_propia, trucos_robo, inventario_npc
 
 
 def soltar(p, q):
@@ -13,6 +13,8 @@ def soltar(p, q):
             or getattr(q, "deportivo", False)):
         return False
     q._botin_caida_soltado = True
+    if inventario_npc.soltar(p, q):
+        return True
     if not trucos_robo.tomado(q) and (q.tipo != "civil" and random.random() < .6 or random.random() < .2):
         o = Objeto("dinero", tr("Dinero en el suelo"), q.x, q.y)
         o.valor = random.randint(20, 120) if q.tipo != "civil" else random.randint(5, 50)
@@ -25,7 +27,7 @@ def soltar(p, q):
 
 def ajeno(p, q, autor):
     """Solo violencia local de otro actor; la muerte natural ya entrega sus bienes."""
-    if autor is None or not defensa_propia.local(p) or not soltar(p, q):
+    if (autor is None and not inventario_npc.finito(q)) or not defensa_propia.local(p) or not soltar(p, q):
         return False
     if q.tipo == "policia" and not getattr(q, "po_id", None):
         p.sup_policia_muerto(q)

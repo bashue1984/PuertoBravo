@@ -109,7 +109,10 @@ def controlador(p):
 def dueno(p):
     control = controlador(p)
     mapa = control.mundo if control is not None and control is not p else p.mundo
-    return p.j, p.j.veh, mapa, getattr(p.app, "_movimiento_generacion", 0)
+    posesion = getattr(getattr(p, "sis", None), "posesion", None)
+    actor = posesion.actor() if posesion is not None else None
+    actor = actor if actor is not None else p.j
+    return actor, getattr(actor, "veh", None), mapa, getattr(p.app, "_movimiento_generacion", 0)
 
 
 def contexto(p):

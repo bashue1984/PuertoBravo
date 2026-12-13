@@ -6,6 +6,7 @@ import random
 
 from .estado_loteria import EstadoLoteria
 from .estado_comunidad import EstadoComunidad
+from .estado_posesion import EstadoPosesion
 from .estado_deterioro import EstadoDeterioro
 from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
@@ -42,6 +43,7 @@ class Jugador:
         self.mapa = "puerto_bravo"
         self.banco = 0
         self.comunidad = EstadoComunidad()
+        self.posesion = EstadoPosesion()
         self.infancia = EstadoInfancia()
         self.cuidados_mayores = EstadoCuidadosMayores()
         self.comercio_local = EstadoComercioLocal()

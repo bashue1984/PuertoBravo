@@ -1,0 +1,309 @@
+"""Un solo mando para un cuerpo NPC; el alma conserva su identidad separada."""
+import uuid
+
+import pygame
+
+from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
+from . import necesidades_npc as N, inventario_npc as I, control_actor as A
+from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM
+from .estado_infancia import activa as infancia_activa
+from .i18n import tr
+from .menus import Menu, Opcion
+from .subsistemas import Subsistema, registrar
+
+
+@registrar
+class Posesion(Subsistema):
+    nombre = "posesion"
+
+    def __init__(self, p):
+        super().__init__(p)
+        self._actor = self._jugador = self._mundo = None
+        self._cuerpo = None
+        self.generacion = uuid.uuid4().hex
+        self._pendiente = False
+
+    def conectar(self, eventos):
+        eventos.escuchar("antes_guardar", self.antes_guardar)
+        eventos.escuchar("antes_cambiar_mapa", self.antes_cambiar_mapa)
+        eventos.escuchar("jugador", self._paso)
+
+    def activa(self):
+        return (self._actor is not None and self._jugador is self.p.j
+                and getattr(self.p.app, "partida", None) is self.p)
+
+    def actor(self):
+        return self._actor if self.activa() else None
+
+    def autorizada(self):
+        p = self.p
+        return (E.local(p) and E.en_espiritu(p) and p.cfg["permitir_trucos"]
+                and "espiritu_poderes" in p.j.trucos.get("activos", ())
+                and not infancia_activa(p) and C.edad(p) >= 18)
+
+    def motivo(self, q):
+        p = self.p
+        if not self.autorizada():
+            return tr("La posesión requiere ser un espíritu adulto con los poderes del espíritu activados.")
+        if self.activa():
+            return tr("Libera el cuerpo actual antes de poseer a otra persona.")
+        if (q not in p.personas or getattr(q, "muerto", True) or q.salud <= 0
+                or getattr(q, "desaparecido", False) or not N.humano(q)):
+            return tr("La persona seleccionada ya no está disponible.")
+        if q.tipo not in ("civil", "banda", "enemigo", "policia") or C.edad(p, q) < 18:
+            return tr("Solo se pueden poseer personas adultas elegibles.")
+        if (getattr(q, "tag", None) is not None or getattr(q, "de_banda", False)
+                or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red", "puesto", "espera"))
+                or getattr(q, "inofensivo", False) or getattr(q, "deportivo", False)
+                or q.estado == "sigue" or getattr(q, "rehen", False)
+                or J.sometido(p, q) or getattr(q, "_cuidados_compartidos", False)
+                or getattr(q, "_tr_conflictos_objetivo", None) is not None):
+            return tr("Esta persona tiene otro controlador. La posesión de ese papel todavía no está disponible.")
+        if (p.mision or p.trabajo or p.j.veh is not None or getattr(p, "_combate_interior", None) is not None
+                or N.oculto(p, q) or getattr(q, "necesidades_npc", {}).get("fase")
+                or any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)
+                or p.mundo.tipo in ("mar", "recinto") or p.transicion):
+            return tr("La posesión de interiores, vehículos, viajes y tareas especiales todavía no está disponible.")
+        if getattr(q, "mapa", p.mundo.id) != p.mundo.id:
+            return tr("La persona seleccionada ya no está disponible.")
+        return ""
+
+    def _limpiar_mandos(self):
+        p = self.p
+        MM.limpiar(p.app)
+        p.objetivo = None
+        seleccion_robo.invalidar(p)
+        p.paseo_auto = False
+
+    def _cerrar_menus(self):
+        p = self.p
+        while p in p.app.pila and p.app.pila[-1] is not p:
+            pantalla = p.app.pila[-1]
+            for nombre in ("al_cerrar", "al_terminar", "al_aceptar"):
+                if hasattr(pantalla, nombre):
+                    setattr(pantalla, nombre, None)
+            p.app.cerrar(pantalla)
+
+    def entrar(self, q):
+        motivo = self.motivo(q)
+        if motivo:
+            self.p.decir(motivo, True)
+            return False
+        p = self.p
+        N._preparar(p, q)
+        c = C.cuerpo(p, q)
+        I.preparar(p, q)
+        A.estado(q)
+        self._actor, self._jugador, self._mundo = q, p.j, p.mundo
+        self._cuerpo, self._pendiente = C.cuerpo(p)["id"], False
+        self.generacion = uuid.uuid4().hex
+        p.j.posesion.datos = {"v": 1, "fase": "activa", "alma_cuerpo": self._cuerpo,
+                             "cuerpo": c["id"], "necesidades_id": q.necesidades_id,
+                             "mapa": p.mundo.id, "x": q.x, "y": q.y}
+        self._limpiar_mandos()
+        self._cerrar_menus()
+        p.decir(tr("Controlas el cuerpo de {nombre}. Sus límites y pertenencias son los suyos. M permite liberarlo.").format(nombre=q.nombre), True)
+        return True
+
+    def liberar(self, motivo="voluntario"):
+        if not self.activa():
+            return False
+        p, q = self.p, self._actor
+        if (C.cuerpo(p)["id"] == self._cuerpo
+                and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
+            I.transferir(p, q)
+        if p.mundo is self._mundo:
+            p.j.x, p.j.y = q.x, q.y
+            p.j.rumbo = A.numero(A.estado(q).get("rumbo"))
+        self._actor = self._jugador = self._mundo = None
+        self._cuerpo = None
+        self._pendiente = False
+        self.generacion = uuid.uuid4().hex
+        p.j.posesion.datos = {}
+        self._limpiar_mandos()
+        self._cerrar_menus()
+        p.decir(tr("El cuerpo ha muerto. Vuelves al espíritu sin perder tu vida.") if motivo == "muerte"
+                else tr("Liberas el cuerpo y vuelves al espíritu. Sus consecuencias permanecen."), True)
+        return True
+
+    def al_baja(self, q):
+        if self.actor() is q:
+            I.transferir(self.p, q)
+            self._pendiente = True
+
+    def vigilar(self):
+        if not self.activa():
+            self.restaurar()
+            return
+        p, q = self.p, self._actor
+        if q.salud <= 0 and not q.muerto:
+            p.herir_por_otro(q, 1., None)
+        if self._pendiente or q.muerto:
+            self.liberar("muerte")
+        elif (not self.autorizada() or C.cuerpo(p)["id"] != self._cuerpo
+              or q not in list(N.actores(p)) or p.mundo is not self._mundo
+              or C.cuerpo(p, q)["id"] != p.j.posesion.datos.get("cuerpo")
+              or q.tag is not None or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
+            self.liberar("contexto")
+        else:
+            self.antes_guardar()
+
+    def _paso(self, dt):
+        self.vigilar()
+
+    def posicion(self):
+        q = self.actor()
+        return (q.x, q.y) if q is not None else None
+
+    def rumbo(self):
+        q = self.actor()
+        return A.numero(A.estado(q).get("rumbo")) if q is not None else None
+
+    def mover(self, dt):
+        q = self.actor()
+        if q is None:
+            return False
+        A.mover(self.p, q, dt)
+        if pygame.K_SPACE in MM.entrada(self.p, self.p.app.teclas):
+            A.atacar(self.p, q, automatico=True)
+        return True
+
+    def recibir(self, dano, atacante=None):
+        q = self.actor()
+        if q is None:
+            return False
+        if dano > 0 and not q.muerto:
+            self.p.herir_por_otro(q, dano, atacante)
+        return True
+
+    def controlar_persona(self, q, dt):
+        host = self.actor()
+        if host is None:
+            return False
+        if q is host:
+            if J.sometido(self.p, q):
+                J.persona(self.p, q, dt)
+            return True
+        if q.tag is not None or A.inmovil(self.p, q) or q.tipo not in ("enemigo", "banda", "policia"):
+            return False
+        busca = J.nivel(self.p, host) > 0 if q.tipo == "policia" else q.hostil
+        if not busca or (q.tipo == "banda" and getattr(q, "banda", None)
+                         and q.banda == getattr(host, "banda", None)):
+            return False
+        a = I.arma(self.p, q)
+        e = A.estado(q)
+        e["ataque"] = max(0., A.numero(e.get("ataque")) - dt)
+        distancia = q.dist(host.x, host.y)
+        alcance = max(1., min(30., A.numero(a.get("alcance"), 1)))
+        if distancia > alcance * .6:
+            self.p._andar_hacia(q, host.x, host.y, max(1., q.vel), dt)
+        A.atacar(self.p, q, host, automatico=True)
+        return True
+
+    def antes_guardar(self):
+        q = self.actor()
+        if q is not None:
+            d = self.p.j.posesion.datos
+            d.update(x=q.x, y=q.y, mapa=self.p.mundo.id)
+
+    def antes_cambiar_mapa(self):
+        if self.activa():
+            self.p.decir(tr("Este viaje requiere liberar el cuerpo primero."), True)
+            self.liberar("viaje")
+
+    def invalidar_carga(self):
+        self.p.j.posesion.datos = {}
+        MM.limpiar(self.p.app)
+        self._actor = self._jugador = self._mundo = None
+        self._cuerpo = None
+        self._pendiente = False
+        self.generacion = uuid.uuid4().hex
+
+    def restaurar(self):
+        if self.activa() or getattr(self.p.app, "partida", None) is not self.p:
+            return False
+        d = self.p.j.posesion.datos
+        if not isinstance(d, dict) or d.get("v") != 1 or d.get("fase") != "activa":
+            return False
+        candidatos = [q for q in N.actores(self.p) if getattr(q, "ciclo_vida", {}).get("id") == d.get("cuerpo")
+                      and getattr(q, "necesidades_id", None) == d.get("necesidades_id")]
+        if (len(candidatos) != 1 or d.get("alma_cuerpo") != C.cuerpo(self.p)["id"]
+                or d.get("mapa") != self.p.mundo.id or self.motivo(candidatos[0])):
+            self.p.j.posesion.datos = {}
+            self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu."), True)
+            return False
+        return self.entrar(candidatos[0])
+
+    def opcion_entrada(self, valida):
+        p, generacion = self.p, self.generacion
+        q = seleccion_robo.obtener_seleccion(p) or p.objetivo
+        cuerpo = C.cuerpo(p, q)["id"] if q in p.personas else None
+        def entrar():
+            if valida() and self.generacion == generacion and q in p.personas and C.cuerpo(p, q)["id"] == cuerpo:
+                self.entrar(q)
+        return Opcion(tr("Poseer a la persona seleccionada"), entrar,
+                      ayuda=tr("Requiere poderes del espíritu y una persona adulta libre de otro controlador. El cuerpo conserva sus límites normales."))
+
+    def menu(self):
+        p, generacion, q = self.p, self.generacion, self.actor()
+        if q is None:
+            return
+        def valido():
+            return self.activa() and self.generacion == generacion and self.actor() is q and p.app.pila[-1] is menu
+        def liberar():
+            if valido():
+                self.liberar()
+        def apagar():
+            if valido():
+                p.truco_alternar("espiritu_poderes")
+                self.vigilar()
+        def tratar():
+            if valido():
+                p.sis.salud_social.tratar(q=q)
+        def rendirse():
+            if valido():
+                J.confesar(p, q)
+        def arma():
+            if valido():
+                b = I.preparar(p, q)
+                b["enfundada"] = not b.get("enfundada", False)
+                p.decir(I.arma(p, q)["nombre"], True)
+        def resumen():
+            b = I.preparar(p, q)
+            return tr("{nombre}: salud {salud}, dinero {dinero}, munición {municion}, aliento {aliento}.").format(
+                nombre=q.nombre, salud=int(q.salud), dinero=b["dinero"], municion=b["municion"],
+                aliento=int(A.estado(q)["aliento"]))
+        menu = Menu(p.app, tr("Cuerpo poseído"), [
+            Opcion(resumen, ayuda=tr("Son los recursos del NPC, separados de tus pertenencias espirituales.")),
+            Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.")),
+            Opcion(tr("Desactivar poderes y liberar"), apagar, ayuda=tr("Conserva los demás ajustes de trucos y termina la posesión.")),
+            Opcion(tr("Alternar puños y arma del cuerpo"), arma, ayuda=tr("Solo utiliza el arma y la munición reales de esta persona.")),
+            Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
+            Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
+        ], espiritu=True)
+        p.app.abrir(menu)
+
+    def tecla(self, ev):
+        q = self.actor()
+        if q is None:
+            return False
+        p, k = self.p, ev.key
+        if k in A.FLECHAS:
+            if p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+                e = A.estado(q)
+                e["rumbo"] = (A.numero(e.get("rumbo")) + A.AJ("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
+        elif k == pygame.K_q:
+            A.seleccionar(p, q)
+        elif k == pygame.K_SPACE:
+            A.atacar(p, q)
+        elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            A.recoger(p, q)
+        elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
+            self.menu()
+        elif k == pygame.K_F1:
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. Los viajes y vehículos requieren liberarlo primero."), True)
+        elif k in (pygame.K_v, pygame.K_c):
+            p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
+        elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):
+            p.decir(tr("Esta acción todavía requiere liberar el cuerpo. M abre la posesión."), True)
+        return True

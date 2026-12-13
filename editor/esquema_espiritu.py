@@ -39,3 +39,17 @@ def aplicar(esquemas, secciones):
         ],
     }
     secciones.append(("espiritu_acciones", tr("Acciones del espíritu"), "espiritu_acciones"))
+
+    esquemas["posesion"] = {
+        "titulo": tr("Posesión de cuerpos"),
+        "resumen": lambda d: d.get("id", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="texto", req=True),
+            dict(k="factor_correr", e=tr("Factor de velocidad al correr"), t="decimal", minimo=1, maximo=10),
+            dict(k="gasto_correr", e=tr("Aliento gastado por segundo de carrera"), t="decimal", minimo=.01, maximo=100),
+            dict(k="recuperar_aliento", e=tr("Aliento recuperado por segundo"), t="decimal", minimo=.01, maximo=100),
+            dict(k="giro", e=tr("Grados de giro"), t="decimal", minimo=.1, maximo=360),
+            dict(k="alcance_seleccion", e=tr("Distancia para seleccionar personas"), t="decimal", minimo=.1, maximo=1000),
+        ],
+    }
+    secciones.append(("posesion", tr("Posesión de cuerpos"), "posesion"))

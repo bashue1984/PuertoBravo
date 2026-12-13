@@ -4,19 +4,19 @@ Status: accepted on 13 December 2026; implementation and native acceptance pendi
 
 ## Player behavior
 
-Possession requires the existing **Spirit powers** cheat and an actual spirit state. Ordinary observer spirits do not gain possession after the historical story. The player can select a real eligible NPC, including an enemy or police officer, and enter that person's body.
+Possession requires the existing **Spirit powers** cheat and an actual spirit state. Ordinary observer spirits do not gain possession after the historical story. The player can select a real eligible NPC, including an enemy or police officer, and enter that person's body. Ordinary hosts use direct player control. Core gang members retain their own control; the spirit is an overseer and enforcer, not their replacement controller.
 
 The possessed person keeps their own health, injuries, disease, age, skills, equipment, possessions and ordinary limits. Player immortality, invincibility and every other player cheat are suppressed for ordinary host gameplay. A core gang member is the explicit exception: they keep their shared core-gang protection while possessed. Preserve the configured choices so they can apply again after returning to the spirit; do not overwrite saved settings or disable realistic-life simulation for everyone.
 
 When the host dies, only that real body dies. The player returns to spirit form unharmed at its location, including the actual interior, vehicle and era context. Do not invoke the player's hospital/heir/New Game route, multiply progression, create a mortal double or count the transfer as a reincarnation.
 
-Add an explicit voluntary release action for a living host. Both voluntary release and host death transfer the NPC's actual remaining belongings to the spirit exactly once. Consume the canonical cash, equipment, ammunition and item holdings, with no duplicated floor loot or second transfer on repeated callbacks. This supernatural handover is not a robbery event. The released NPC resumes with the consequences of what happened while possessed; releasing them does not restore health, refund spending, refill inventory or reset their crime record.
+Add an explicit voluntary release action for a living host. For ordinary hosts, both voluntary release and host death transfer the NPC's actual remaining belongings to the spirit exactly once. Core gang members keep all belongings and cannot be stripped by the player. Consume the canonical cash, equipment, ammunition and item holdings, with no duplicated floor loot or second transfer on repeated callbacks. This supernatural handover is not a robbery event. The released NPC resumes with the consequences of what happened while possessed; releasing them does not restore health, refund spending, refill inventory or reset their crime record.
 
 ## Ownership and lifecycle design requirements
 
 - Operate the same canonical NPC, not a copied player profile or disposable duplicate.
 - Preserve the spirit's identity, soul memories and permissions. Keep its inventory and money separate during control; add the host's remaining real belongings only at the one-time exit handover.
-- Exactly one controller owns the host during possession. Suspend its ordinary AI and resolve mission, custody, passenger/driver and other controller conflicts deliberately.
+- Exactly one controller owns the host during possession. For core members this remains the member's native AI; player movement/attack input must not replace it. Suspend its ordinary AI and resolve mission, custody, passenger/driver and other controller conflicts deliberately.
 - Host damage and death use native NPC outcomes, including real drops and mission consequences once. The spirit remains unharmed and receives no duplicate inventory or rewards.
 - Restore the previous spirit location from the host's actual position at release, not the point where possession began.
 - Permission to exit possession must remain available even though gameplay cheats are suppressed for the host. Disabling Spirit powers during possession must release the host safely rather than trap the player.
@@ -25,7 +25,7 @@ Add an explicit voluntary release action for a living host. Both voluntary relea
 - Save/load, map changes, interiors, vehicles and era travel need explicit handling. A stale transfer must not attach the spirit to a different person after loading.
 - Ordinary host incapacitation, arrest and nonfatal hospital treatment should follow the host's native outcomes until an actual release or death; do not silently grant immunity.
 - Do not transfer the player's automatic pickups, limitless containers/ammunition/air, full-stat locks, weapon damage or other passive cheat effects to the host. Audit direct configuration reads as well as central cheat helpers.
-- World rules remain world rules. Suppressing player cheats for one host must not stop NPC physiology, aging, wanted behavior or finite business accounting.
+- World rules remain world rules. Suppressing player cheats for one ordinary host must not stop NPC physiology, aging, wanted behavior or finite business accounting.
 
 Internal policy still to resolve from the native systems: eligible host/controller conflicts, context transitions that cannot be supported immediately, and how existing actions attribute crimes while a host is controlled. Record any supported limits clearly rather than silently cloning or teleporting the NPC.
 

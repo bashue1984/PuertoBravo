@@ -10,7 +10,7 @@ import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
-from . import guardado_idiomas, reloj_juego
+from . import guardado_idiomas, reloj_juego, posesion_estado
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -568,11 +568,19 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self._pitido = self.mez.sonar(random.choice(ext["pitidos"]), vol=min(1., .35 + fuerza * .5), cat="interfaz")
 
     def pos(self):
+        control = posesion_estado.sistema(self)
+        host = control.posicion() if control is not None else None
+        if host is not None:
+            return host
         v = self.j.veh
         return (v.x, v.y) if v else (self.j.x, self.j.y)
 
     def frente(self):
         """Rumbo hacia el que mira el oyente."""
+        control = posesion_estado.sistema(self)
+        host = control.rumbo() if control is not None else None
+        if host is not None:
+            return host if movimiento_modos.preferencia(self) == "giro" else 0.0
         if self.j.veh:
             return self.oy_rumbo
         if movimiento_modos.preferencia(self) == "giro":
@@ -783,6 +791,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return u
 
     def cargar_dict(self, d):
+        self.sis.posesion.invalidar_carga()
         d = migrar(d)
         from . import misiones_captura
         misiones_captura.cargar(self, d)
@@ -1157,6 +1166,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr('Te quedas a la deriva hasta que un pesquero te recoge medio ahogad[o|a] y te deja en {nombre}. Salud {int}.').format(nombre=(dest.nombre), int=(int(j.salud))))
 
     def al_entrar(self):
+        self.sis.posesion.restaurar()
         if self.sis.infancia.bloquear():
             return
         self.salir_interior()
@@ -1166,6 +1176,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             menus_juego.intro(self)
 
     def tecla(self, ev):
+        if self.sis.posesion.tecla(ev):
+            return
         if self.sis.espiritu_acciones.tecla(ev):
             return
         if self.sis.infancia.bloquear():
@@ -1457,6 +1469,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def _paso_lento(self, dt):
         """Gasta o recupera la concentración. Devuelve el tiempo de mundo que corresponde a este fotograma."""
+        if self.sis.posesion.activa():
+            return self.truco_tiempo(dt)
         j = self.j
         if self.truco("velocidad_mundo"):
             # Este control persistente es independiente de la concentración
@@ -2001,6 +2015,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.decir(tr("Correr.") if self.correr_fijo else tr("Andar."), True)
 
     def actualizar(self, dt):
+        self.sis.posesion.vigilar()
         if self.sis.infancia.bloquear():
             return
         if getattr(self, "_seguimiento_pendiente", None):
@@ -2076,7 +2091,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             from . import trucos_mundo
             trucos_mundo.volar_sincronizar(self)                  # poner o quitar el vuelo propio también responde con el mundo parado
         from . import movilidad_personal, agua_libre
-        vuelo_personal = self.sis.espiritu_acciones.mover(dt_jugador)
+        vuelo_personal = self.sis.posesion.mover(dt) or self.sis.espiritu_acciones.mover(dt_jugador)
         if not vuelo_personal:
             agua_libre.paso(self, dt_jugador)
             vuelo_personal = movilidad_personal.paso(self, dt_jugador)
@@ -2203,6 +2218,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if not espiritu.observador(self):
             trucos_trabajos.paso(self)
         ciclo_vida.procesar_muerte(self)
+        self.sis.posesion.vigilar()
 
     def _situar_oyente(self, forzar=False):
         """Contexto acústico; nunca modifica la posición física ni avanza el mundo."""

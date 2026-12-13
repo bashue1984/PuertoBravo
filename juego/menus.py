@@ -4,7 +4,7 @@ import unicodedata
 from functools import wraps
 
 import pygame
-from . import registro, cuadro_windows
+from . import registro, cuadro_windows, posesion_estado as PE
 
 
 def _espiritu_observador(app):
@@ -50,10 +50,13 @@ def _espiritu_proteger(app, funcion, lectura=None):
     comunidad = getattr(jugador, "comunidad", None)
     ciclo = getattr(comunidad, "ciclo_vida", {})
     cuerpo = ciclo.get("jugador", {}).get("id")
+    control = PE.firma(p)
 
     @wraps(funcion)
     def protegida(*args, **kw):
         if p is not None and (getattr(app, "partida", None) is not p or getattr(p, 'j', None) is not jugador):
+            return False
+        if PE.firma(p) != control:
             return False
         actual = getattr(getattr(jugador, "comunidad", None), "ciclo_vida", {})
         if cuerpo is not None and actual.get("jugador", {}).get("id") != cuerpo:

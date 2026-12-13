@@ -3,7 +3,7 @@ import copy
 import uuid
 
 from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
-from . import progreso_protegido as PP, mundo_compartido as MC
+from . import progreso_protegido as PP, mundo_compartido as MC, posesion_estado as PE
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -148,7 +148,7 @@ class Espiritu(Subsistema):
 
     def _renovar(self, premio):
         p = self.p
-        if not E.local(p) or premio and not en_espiritu(p):
+        if PE.activa(p) or not E.local(p) or premio and not en_espiritu(p):
             return False
         doble = p.sis.doble_jugador.preparar_cambio()
         antes = "espiritu" if en_espiritu(p) else "cuerpo"

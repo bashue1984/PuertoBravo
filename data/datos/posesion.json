@@ -1,0 +1,12 @@
+{
+  "posesion": [
+    {
+      "id": "cuerpo",
+      "factor_correr": 2,
+      "gasto_correr": 8,
+      "recuperar_aliento": 6,
+      "giro": 45,
+      "alcance_seleccion": 40
+    }
+  ]
+}

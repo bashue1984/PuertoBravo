@@ -1,5 +1,5 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
-from . import proteccion_jugador as PJ, continuacion_vida, espiritu
+from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 import math
@@ -130,6 +130,8 @@ HUIDA_LEJOS = 60.0
 class Combate:
     # ------------------------------------------------------------------ armas
     def arma(self):
+        if PE.activa(self):
+            return IN.arma(self, PE.actor(self))
         return combate_sin_armas.arma(self, self.armas_d.get(self.j.arma, self.armas_d["punos"]))
 
     def dar_arma(self, ident, balas=0):
@@ -318,6 +320,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if PE.activa(self):
+            return CA.atacar(self, PE.actor(self))
         if infancia_activa(self) or espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
             return
         j = self.j
@@ -785,6 +789,8 @@ class Combate:
                     p.estado = "ataca"
 
     def danar_jugador(self, dano, origen, *, atacante=None, causa=None):
+        if PE.activa(self) and PE.sistema(self).recibir(dano, atacante=atacante):
+            return
         if infancia_activa(self) or espiritu.en_espiritu(self):
             return
         j = self.j
@@ -1201,6 +1207,9 @@ class Combate:
         vel_j = abs(j.veh.vel) if j.veh else 0.0
         for p in list(self.personas):
             NN.enlazar(self, p)
+            if PE.controlado(self, p):
+                PE.sistema(self).controlar_persona(p, dt)
+                continue
             if p.muerto:
                 continue
             if NN.oculto(self, p):
@@ -1211,6 +1220,8 @@ class Combate:
                 NN.persona(self, p, dt)
                 continue
             if justicia_npc.persona(self, p, dt):
+                continue
+            if PE.activa(self) and PE.sistema(self).controlar_persona(p, dt):
                 continue
             if vigilancia_bugs.seguir_pista(self, p, dt):
                 continue
@@ -1350,7 +1361,7 @@ class Combate:
                 self.marcar_agresor(p)
             if not equipo_especial.vision(self,p,j) or equipo_especial.turno_npc(self,p,dt):
                 continue
-            a = self.armas_d.get(p.arma or "punos", self.armas_d["punos"])
+            a = IN.arma(self, p)
             cuerpo = a["tipo"] == "cuerpo"
             alcance = a["alcance"] if cuerpo else min(a["alcance"], 30.0)
             arresto = p.tipo == "policia" and j.estrellas == 1
@@ -1381,6 +1392,9 @@ class Combate:
             if p.t_disparo > 0:
                 continue
             p.amartillado = False
+            if not IN.gastar(self, p, a):
+                p.t_disparo = max(.6, float(a.get("cadencia", 1)))
+                continue
             self.marcar_agresor(p)                               # te ataca sin que tú le hayas tocado: lo tuyo ya es defensa propia
             trucos_robo.al_atacar(self, p)                        # antes de golpes, disparos fallidos y disparos devueltos
             p.ha_resistido = True

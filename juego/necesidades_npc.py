@@ -20,11 +20,11 @@ from . import realismo_npc
 from . import justicia_npc
 from . import trucos_robo
 from . import reacciones_derrota
-from . import sistemas
+from . import sistemas, posesion_estado as PE, inventario_npc
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 _EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
-           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada")
+           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
 
@@ -182,6 +182,8 @@ def _ocupado(p, q):
 
 
 def _libre(p, q):
+    if PE.controlado(p, q):
+        return False
     if justicia_npc.sometido(p, q):
         return False
     if getattr(q, "_cuidados_compartidos", False):
@@ -618,7 +620,7 @@ def guardar(p, actores=None, mapa=None):
             continue
         # Los módulos de misión/guerra/policía guardan su actor y estos campos
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado"):
+        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and inventario_npc.finito(q)):
             continue
         xy = posicion_guardada(p, q)
         r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
@@ -638,7 +640,7 @@ def cargar(p, d):
     for q in actores(p):
         for k in CAMPOS:
             setattr(q, k, 0.0)
-        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas"):
+        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
             q.__dict__.pop(k, None)
         q.necesidades_npc = {}
         q.necesidades_lugar = q.necesidades_mapa = None
@@ -668,7 +670,7 @@ def restaurar(p):
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
                    and not getattr(q, "necesidades_id", None))
     for r in filas:
-        if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado") or _num(r.get("salud")) <= 0:
+        if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado", "enemigo") or _num(r.get("salud")) <= 0:
             continue
         cuerpo = r.get("cuerpo", {})
         if isinstance(cuerpo, dict) and isinstance(cuerpo.get("ciclo_vida"), dict):

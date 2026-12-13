@@ -29,3 +29,10 @@ pruebas/test_reloj_subsistemas.py
 pruebas/test_reloj_epocas.py
 pruebas/test_184_epocas.py
 pruebas/test_vida_epocas_pausa.py
+pruebas/test_posesion_estado.py
+pruebas/test_posesion_limites.py
+pruebas/test_posesion_controles.py
+pruebas/test_espiritu_core.py
+pruebas/test_espiritu_sincronizacion.py
+pruebas/test_necesidades_npc.py
+pruebas/test_herencia_identidad.py
