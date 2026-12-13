@@ -285,3 +285,50 @@ def test_salida_revalida_cuerpo_despues_de_callbacks(robot, monkeypatch):
     assert not p.sis.historica.preparar_mapa(p.lugares["pb1929_casa_familiar"].mapa)
     assert linea["perfiles"] == original
     assert p.sis.historica.pendiente is None
+
+
+def test_cocinero_registrado_rechaza_copias_bajas_y_roster_obsoleto(robot):
+    p = partida(robot)
+    f = {"id": "cocinero-real", "n": "Cocinero", "baja": 0, "tarea": "cocinero"}
+    p.j.banda_gente.append(f)
+    assert ET.preparar(p, "arma", "pistola", actor=dict(f)) is None
+    r = ET.preparar(p, "arma", "pistola", actor=f)
+    assert r and ET.confirmar(p, r)
+    f["baja"] = p.dia + 1
+    assert ET.preparar(p, "objeto", "botiquin", actor=f) is None
+    f["baja"] = 0
+    r = ET.preparar(p, "objeto", "botiquin", actor=f)
+    assert r
+    p.j.banda_gente.remove(f)
+    assert not ET.confirmar(p, r) and not ET.conocido(p, "objeto", "botiquin")
+
+
+def test_jetpack_transfiere_su_combustible_sin_rellenar_otro(robot):
+    from juego import movilidad_personal as MP
+    p = partida(robot)
+    p.j.objetos["jetpack"] = 1
+    MP._estado(p)["combustible"] = 37.5
+    assert CE.guardar(p, "objeto", "jetpack", pieza=1)
+    assert MP._estado(p)["combustible"] == 0
+    pasado(p)
+    assert p.j.objetos["jetpack"] == 1 and MP._estado(p)["combustible"] == 37.5
+    assert not CE.consultar(p)
+    assert CE.guardar(p, "objeto", "jetpack", pieza=1)
+    paquete = CE.consultar(p)[0]
+    p.j.objetos["jetpack"] = 1
+    MP._estado(p)["combustible"] = 12
+    assert not CE.retirar(p, paquete["id"])
+    assert MP._estado(p)["combustible"] == 12 and paquete in CE.consultar(p)
+
+
+def test_jetpack_en_uso_no_se_desmonta_desde_carga(robot):
+    from juego import movilidad_personal as MP
+    p = partida(robot)
+    p.j.objetos["jetpack"] = 1
+    MP._estado(p).update(modo="jetpack", fase="vuelo", alt=25, combustible=42,
+                        mapa=p.mundo.id, x=p.j.x, y=p.j.y)
+    p._movilidad_jugador = p.j
+    p.interior = False
+    assert MP.activo(p)
+    assert not CE.guardar(p, "objeto", "jetpack", pieza=1)
+    assert p.j.objetos["jetpack"] == 1 and MP._estado(p)["combustible"] == 42

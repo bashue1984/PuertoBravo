@@ -32,6 +32,7 @@ def guardar(p, tipo, ident, *, pieza=None):
     if cuerpo is None:
         return False
     j = p.j
+    extra = {}
     categoria = {"arma": "arma", "objeto": "objeto", "valor": "objeto",
                  "sustancia": "sustancia", "producto": "producto", "plato": "producto"}.get(tipo)
     if categoria is None or (tipo != "plato" and ET.definicion(p, categoria, ident) is None):
@@ -48,6 +49,12 @@ def guardar(p, tipo, ident, *, pieza=None):
         datos = inventario.get(ident)
         if not _cantidad(datos) or (pieza is not None and pieza != datos):
             return False
+        if tipo == "objeto" and ident == "jetpack":
+            from . import movilidad_personal as MP
+            if MP.activo(p):
+                return False
+            extra["combustible"] = MP._estado(p)["combustible"]
+            MP._estado(p)["combustible"] = 0.
         inventario.pop(ident)
     else:
         inventario = j.mochila if tipo == "valor" else j.encima
@@ -56,7 +63,7 @@ def guardar(p, tipo, ident, *, pieza=None):
             return False
         inventario.remove(datos)
     _lista(p).append({"id": uuid.uuid4().hex, "tipo": tipo, "ident": ident,
-                     "datos": copy.deepcopy(datos), "cuerpo": cuerpo["id"], "era": ET.epoca(p)})
+                     "datos": copy.deepcopy(datos), "cuerpo": cuerpo["id"], "era": ET.epoca(p), "equipo": extra})
     return True
 
 
@@ -82,6 +89,11 @@ def retirar(p, ident):
             return False
         j.armas[clave] = copy.deepcopy(datos)
     elif tipo == "objeto":
+        if clave == "jetpack":
+            from . import movilidad_personal as MP
+            if j.objetos.get(clave, 0) or MP.activo(p):
+                return False
+            MP._estado(p)["combustible"] = MP._numero(entrada.get("equipo", {}).get("combustible"), maximum=100.)
         j.objetos[clave] = j.objetos.get(clave, 0) + datos
     elif tipo == "sustancia":
         if p.hueco_mercancia(datos) < datos:
