@@ -17,6 +17,7 @@ Start with one existing grocery shop and its adjacent street as a complete route
 The first delivery must demonstrate all of the following together:
 
 - The actual employee and a bounded number of actual customers enter, navigate, interact and leave according to opening hours and their current purpose.
+- At least one ordinary NPC who is not a phone contact uses their own parked vehicle for the visit: return to the vehicle, drive, park, enter the shop, complete a real purchase, leave and resume the vehicle routine.
 - A pursuing officer or hostile NPC can cross the same doorway when the existing access and pursuit rules allow it.
 - The player can move, select people and objects, use normal relevant interactions, open the building's ordinary menus and return to the street.
 - The grocery work shift retains its manual order controls and gains consistent world-time behavior described below.
@@ -41,6 +42,29 @@ Store interior presence, position and purpose where native persistence can resto
 Schedules must use the building's actual hours and the actor's existing needs or assignment. Use bounded population and pathfinding work; do not create new crowds every frame or every menu visit. Loading a room must not advance an inactive era's population. Preserve the existing symmetric era pause and its explicitly supported property-accounting exceptions.
 
 Indoor interactions reuse the native ownership, inventory, stock, payment, mission, witness and damage systems. A shelf or table is not an unlimited loot source. Q, Tab and B selection, E actions and stale-target rejection must remain consistent across the doorway, including an observer spirit's existing restrictions.
+
+## Connected walking, driving and shopping routines
+
+Ordinary NPCs, including people who are not named contacts, should reclaim and use their own parked or stopped vehicles when their routine calls for travel. Ownership must come from the native owner record. A nearby empty vehicle is not automatically theirs, and returning to a vehicle must not manufacture a replacement or transfer somebody else's title.
+
+Treat walking to the vehicle, boarding, driving to a destination, parking, leaving the vehicle, entering a building, shopping or using a service, leaving and returning to the vehicle as one interruptible routine. The same canonical person and vehicle persist throughout. Use native seats, keys or access rules, parking positions and traffic/navigation modes appropriate to the vehicle. Reuse walking where the destination is nearby or the vehicle cannot reach it. A doorway, parked car or completed shop menu must not make the actor disappear without a corresponding location and continuing purpose.
+
+Visits should perform actual outcomes. Customers spend their own finite funds, reduce the shop's real stock or available service capacity, receive actual items, and consume or use those items through native systems when appropriate. Staff income, tills, ownership, receipts and crime consequences keep their existing rules. Merely standing outside a shop, playing a sound or displaying a purchase message does not count as buying something. An unsuccessful or unaffordable purchase must not grant goods, charge twice or reset the NPC's wallet.
+
+Respect interruptions and changed circumstances. If the owner is interrupted, the shop closes, the route becomes blocked, the vehicle is occupied, stolen, inaccessible, damaged or destroyed, retain the real state and choose an appropriate native wait, alternate route, walking journey or abandoned errand. Do not teleport a stolen car back, duplicate it, revive a dead owner or silently repair damage to finish the routine. Preserve existing mission control, lawful pursuit, vehicle ownership and the player's current access rather than forcing every NPC to board immediately.
+
+Keep simulation bounded. Only actors and routes supported by the active simulation should receive detailed navigation work; this proposal does not require every NPC to tick physically while offscreen. Persist enough canonical ownership, destination, parking and transaction state to resume supported routines without an extra actor, vehicle, purchase or reward. Inactive-era routines remain subject to symmetric era pause. Any existing abstract offscreen scheduling must reconcile with the same records before returning to detailed simulation.
+
+## Clear era labels for remote property management
+
+Remote building menus must identify the building's actual era and explain when the entry is management-only:
+
+- While in 1929, an inaccessible present-era building available only through the remote menu is labelled **Present day**.
+- While in the present, a remote-only historical building is labelled **1929 / Past era**.
+
+Derive the label from the building's native era metadata, not the current player's name, active calendar or a similarly named building. Keep the building name, ownership and available management actions understandable alongside the era label. F1 help and translations must explain that remote management does not physically take the player there or make its interior, shop counter or services locally accessible.
+
+These labels clarify existing cross-era management. They do not change current titles, purchases, upgrades, property income, genuine round-trip payouts or their saved deduplication receipts. Any separate physical travel action retains its existing requirements and explicit wording.
 
 ## Manual shifts and world-time controls
 
@@ -67,6 +91,10 @@ Use the native separation between world time and player input. Do not add an unr
 | Ordinary interactions | Indoor shopping, accepted conversation, permitted attacks and finite pickups use the existing transaction and crime paths. Repeating a stale callback cannot repeat an outcome. |
 | Scheduling and ownership | Opening hours, need-driven visits and bounded occupancy work without duplicate spawning, double ticking or teleporting unrelated mission actors. |
 | Persistence | Save/load, re-entry, body changes and era travel preserve actor ownership, building stock and receipts; inactive-era NPCs stay paused. |
+| Vehicle routine | An ordinary noncontact owner and a persistent contact each walk to their own parked vehicle, travel, park, shop inside, leave and return to that same vehicle. No actor or vehicle is duplicated or disappears between steps. |
+| Real purchases and interruptions | Finite NPC money, shop stock and service capacity change once for a completed transaction; acquired goods are actually used when appropriate. Unaffordable, cancelled, closed-shop, interrupted, stolen/occupied/destroyed-vehicle and save/reload cases conserve ownership and contents. |
+| Bounded simulation | Detailed active routes respect native traffic and vehicle modes without forcing all offscreen NPCs to tick. Resume reconciles canonical records; inactive-era routines do not advance. |
+| Remote era labels | From 1929, remote-only present buildings say Present day; from the present, remote-only historical buildings say 1929 / Past era. Help distinguishes management from physical access, and titles, upgrades and payout receipts remain unchanged. |
 | Work controls | Backspace opens and closes the native time controls during a real grocery order without cancelling or cloning the shift. Existing permission denial still works. |
 | Timing | Normal, slow and stopped world time affect patience and shift timers proportionally; valid manual inputs still work, including at zero. Resume and reload do not replay elapsed events or rewards. |
 | Accessible presentation | Keyboard and controller paths, screen-reader text, F1 help, landmarks and actual spatial sounds make the interior navigable without sight. |
