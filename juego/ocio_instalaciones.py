@@ -2,6 +2,7 @@
 from . import cafeterias, ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
 from . import encuentros, movilidad_personal, equipo_especial, trucos_supervivencia as TS
 from .i18n import tr
+from . import alivio_actividades as AA
 from .menus import Menu, Opcion
 from .menus_comercio_local import MenuComercio, MenuNegocio
 from .subsistemas import Subsistema, registrar
@@ -49,6 +50,7 @@ class OcioInstalaciones(Subsistema):
         precio = max(0, int(numero(a.get("precio"))))
         if p.j.dinero < precio:
             return False
+        alivio = AA.preparar(p)
         jugador, cuerpo, mapa = p.j, C.cuerpo(p), p.mundo
         def vigente():
             return (p.j is jugador and C.cuerpo(p) is cuerpo and p.mundo is mapa
@@ -66,6 +68,7 @@ class OcioInstalaciones(Subsistema):
             p.j.suciedad = max(0, p.j.suciedad - 15) if a.get("piscina") else min(100, p.j.suciedad + 5)
         p.j.stats["sesiones_" + ident] = p.j.stats.get("sesiones_" + ident, 0) + 1
         p.son("menu_ok", cat="interfaz")
+        AA.terminar(p, alivio)
         return True
 
     def abrir(self, l):

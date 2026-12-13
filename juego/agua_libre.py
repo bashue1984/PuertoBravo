@@ -5,12 +5,14 @@ del catálogo de barcos. Los modelos compartidos y los demás conductores no
 reciben las capacidades de los trucos del jugador.
 """
 import math
+import random
 
 import pygame
 
 from . import mundo as M
 from .i18n import tr
 from . import espiritu_estado as espiritu
+from . import alivio_actividades as AA, pecios, mochila, trucos_supervivencia as TS
 
 
 PROFUNDIDAD = 5.0
@@ -433,4 +435,89 @@ def cargar(p, d):
         p.aguante = max(0., min(100., _numero(e.get("aguante"), 100)))
         if p.j.veh is None and e.get("buceando") is True:
             _restaurar_cuerpo(p, dict(e, profundidad=e.get("profundidad", PROFUNDIDAD)))
+
+
+
+def nadar(self, dt):
+    """Un fotograma en el agua sin barco. Devuelve True si ha cambiado el mapa (te has ahogado o has llegado a tierra)."""
+    if tierra_firme(self):
+        self._fin_agua()
+        return False
+    sin_limite, sin_fatiga = TS.aire(self), TS.fisico(self)
+    j = self.j
+    if not self.nadando:
+        self.empezar_a_nadar()
+    t = self.app.teclas
+    dx = (pygame.K_RIGHT in t) - (pygame.K_LEFT in t)
+    dy = (pygame.K_UP in t) - (pygame.K_DOWN in t)
+    se_mueve = bool(dx or dy)
+    if se_mueve:
+        n = math.hypot(dx, dy)
+        vel = (pecios.AJ("vel_propulsor") if self.con_propulsor() else 1.1) if self.buceando else 1.7
+        nx, ny = j.x + dx / n * vel * dt, j.y + dy / n * vel * dt
+        if self.mundo.transitable(nx, ny) or (not self.buceando and tierra_firme(self, nx, ny)):
+            j.x, j.y = nx, ny
+            AA._estres().aliviar_continuo(self, dt)
+        j.rumbo = M.rumbo_a(dx, dy)
+        j.stats["metros_nadando"] = j.stats.get("metros_nadando", 0.0) + vel * dt
+        if tierra_firme(self):
+            self._fin_agua()
+            self.son("salpicadura", vol=.6)
+            return False
+        self.t_brazada -= dt
+        if self.t_brazada <= 0:
+            self.t_brazada = 0.85
+            self.son("brazada", vol=0.3 if self.buceando else 0.7, tono=(0.6 if self.buceando else 1.0) * random.uniform(0.93, 1.07),
+                     pan=-0.3 if int(self.t / 0.85) % 2 else 0.3)
+    self.propulsor_sonido(se_mueve)                          # el zumbido del propulsor, buceando con el equipo (pecios.py)
+    if self.con_propulsor():
+        if not sin_fatiga: self.aguante -= (1.1 if se_mueve else 0.35) * dt * pecios.AJ("cansancio") / 100.0 * self.vp_factor_aguante()
+        if not sin_limite:
+            self.aire -= dt * 100.0 / max(30.0, pecios.AJ("aire_segundos"))
+        self.pecios_paso(dt)
+    else:
+        if not sin_fatiga: self.aguante -= (1.1 if se_mueve else 0.35) * dt * self.vp_factor_aguante()
+    if self.buceando:
+        if not self.con_propulsor() and not sin_limite:
+            self.aire -= dt * 100.0 / 30.0
+        self.t_fondo -= dt
+        if self.t_fondo <= 0:                                # mirando el fondo, a veces aparece algo
+            self.t_fondo = 5.0
+            hallazgo = mochila.de("buceo") if random.random() * 100 < mochila.AJ("buceo_prob") else None
+            if hallazgo is not None:                         # lo que encuentras va a la mochila, y se vende en una casa de empeños
+                if self.moc_meter(hallazgo["id"], False):
+                    self.son("recoger", cat="interfaz")
+                    self.decir(tr('En el fondo encuentras {nombre}. A la mochila: en una casa de empeños te lo compran.').format(nombre=(hallazgo['nombre'])))
+                    j.stats["buceo"] = j.stats.get("buceo", 0) + 1
+        if self.aire <= 25 and "aire" not in getattr(self, "_avisos_agua", set()):
+            self._avisos_agua = {"aire"}
+            self.decir(tr("Te queda poco aire. Sube con la X."))
+        if self.aire <= 0:
+            self.aire = 0.0
+            self.alternar_buceo()
+            self.danar_jugador(15, None)
+            self.decir(tr("Subes a la superficie tragando agua."))
+    else:
+        self.aire = min(100.0, self.aire + 12.0 * dt)
+        if self.aire > 60:
+            self._avisos_agua = set()
+    if self.aguante <= 25 and not getattr(self, "_aviso_fuerzas", False):
+        self._aviso_fuerzas = True
+        self.decir(tr("Te estás quedando sin fuerzas. Busca un barco o un muelle."))
+    if self.aguante > 40:
+        self._aviso_fuerzas = False
+    if self.aguante <= 0 or j.salud <= 0:
+        self._fin_agua()
+        self.naufragar()
+        return True
+    if not self.buceando and puede_salir_nadando(self):
+        for l in self.mundo.lugares.values():               # llegar nadando a un muelle te saca a tierra
+            dest = self.lug(l.get("a_lugar")) if l.get("a_mapa") in self.mapas else None
+            if dest is not None and math.hypot(l.x - j.x, l.y - j.y) < 14:
+                self._fin_agua()
+                remolque = self.remolcar_barco(dest.mapa)
+                self.cambiar_mapa(dest.mapa, dest.x, dest.y, None, tr('Llegas nadando a {nombre} y sales del agua, chorreando, en {nombre2}.').format(nombre=(l.nombre), nombre2=(dest.nombre))
+                                  + (" " + remolque if remolque else ""))
+                return True
+    return False
 

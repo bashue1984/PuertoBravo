@@ -16,6 +16,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
 
@@ -178,6 +179,9 @@ class Recados:
 
     def _rcd_hecho(self, a, r):
         d = self.rcd()
+        if d["actual"] is not a:
+            return
+        alivio = AA.preparar(self, a)
         d["actual"] = None
         d["hechos"] += 1
         C.quitar(self, "recado")
@@ -188,6 +192,7 @@ class Recados:
         if AJ("animo"):
             self.cambiar_animo(AJ.entero("animo"))
         self.j.stats["recados"] = self.j.stats.get("recados", 0) + 1
+        AA.terminar(self, alivio)
         self.son("mascota_entregar", cat="interfaz")
         self.decir(C.huecos(AJ.frase("frases_hecho", vecino=a["vecino"]["nombre"], euros=a["euros"]), a["vecino"]), True)
 

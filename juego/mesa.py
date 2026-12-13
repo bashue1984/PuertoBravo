@@ -3,6 +3,7 @@
 Todo se juega con menús: cada opción es una jugada posible, y el juego cuenta en voz alta lo que hay en la mesa.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 from . import trucos_juegos
 
@@ -55,6 +56,7 @@ def domino(p, Menu, Opcion, azar=None):
         if est["fin"]:
             return
         est["fin"] = True
+        AA.terminar(p, est.pop("alivio", None))
         practica = trucos_juegos.resultado(p, "domino", gano, est["apuesta"])
         if gano is None:
             p.dar_dinero(est["apuesta"])
@@ -131,6 +133,7 @@ def domino(p, Menu, Opcion, azar=None):
                 return
             fichas = _fichas()
             azar.shuffle(fichas)
+            est["alivio"] = AA.preparar(p)
             est.update({"fin": False, "apuesta": n, "yo": sorted(fichas[:7]), "rival": fichas[7:14], "pozo": fichas[14:], "izq": None, "der": None})
             app.decir(tr("Repartidas siete fichas a cada uno. Empiezas tú. Tus fichas: ") + ", ".join(_nombre(f) for f in est["yo"]) + ".", True)
             m.refrescar(False)
@@ -168,6 +171,7 @@ def chinos(p, Menu, Opcion, azar=None):
     def apostar(n):
         def fn():
             if p.pagar(n):
+                est["alivio"] = AA.preparar(p)
                 est.update({"fase": "esconder", "apuesta": n})
                 app.decir(tr("Cierra el puño. ¿Cuántas monedas escondes?"), True)
                 m.refrescar(False)
@@ -187,6 +191,8 @@ def chinos(p, Menu, Opcion, azar=None):
             suyas = azar.randint(0, 3)
             suyo = azar.choice([x for x in range(suyas, suyas + 4) if x != total])     # el rival nunca repite tu número
             real = est["mias"] + suyas
+            if total == real or suyo == real:
+                AA.terminar(p, est.pop("alivio", None))
             practica = trucos_juegos.resultado(p, "chinos", True if total == real else False if suyo == real else None, est["apuesta"])
             relato = tr('Dices {total}. Tu rival dice {suyo}. Abrís los puños: tú {mias}, tu rival {suyas}. Son {real}.').format(total=(total), suyo=(suyo), mias=(est['mias']), suyas=(suyas), real=(real))
             if total == real:

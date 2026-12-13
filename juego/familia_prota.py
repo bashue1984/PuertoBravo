@@ -14,6 +14,7 @@ import random
 
 from . import contenido, ciclo_vida, epocas
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -105,10 +106,12 @@ class FamiliaProta(Subsistema):
         r = self.reg(x)
         if r["llamada"] == p.dia:
             return tr("Hoy ya has hablado con {n}.").format(n=x["nombre"])
+        alivio = AA.preparar(p)
         r["llamada"] = r["ultimo"] = p.dia
         madre = x["id"] == "madre" and hasattr(p.sis, "fiestas_mas") and p.sis.fiestas_mas.es_hoy("dia_madre")
         r["carino"] = min(100, int(r["carino"]) + AJ.entero("llamada_carino") * (3 if madre else 1))
         p.son("movil", cat="interfaz", vol=0.5)
+        AA.terminar(p, alivio)
         if madre:
             p.cambiar_animo(5)
             return AJ.frase("frases_madre")
@@ -123,8 +126,9 @@ class FamiliaProta(Subsistema):
         r["visita"] = r["ultimo"] = p.dia
         r["carino"] = min(100, int(r["carino"]) + AJ.entero("visita_carino"))
         p.cambiar_animo(AJ.entero("visita_animo"))
-        p.pasar_horas(AJ.entero("visita_horas"))
+        alivio = AA.pasar(p, AJ.entero("visita_horas"))
         p.son("comer", cat="interfaz")
+        AA.terminar(p, alivio)
         return AJ.frase("frases_visita", n=x["nombre"])
 
     def opciones_lugar(self, l):
@@ -155,8 +159,10 @@ class FamiliaProta(Subsistema):
                 if x is None:
                     return
                 r = self.reg(x)
+                alivio = AA.preparar(p)
                 if dar and p.pagar(n):
                     r["carino"] = min(100, int(r["carino"]) + 10)
+                    AA.terminar(p, alivio, n > 0)
                     p.app.decir(tr("Le mandas {e} a {n}. Te lo agradece de corazón.").format(e=euros(n), n=x["nombre"]), True)
                 else:
                     r["carino"] = max(0, int(r["carino"]) - 5)

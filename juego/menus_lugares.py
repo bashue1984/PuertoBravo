@@ -1,5 +1,7 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
 from .i18n import tr
+from . import estres_personas as EP
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -827,7 +829,8 @@ def gimnasio(p, l):
             maximo = j.salud_max >= 150
             j.salud_max = min(150.0, j.salud_max + 5)
             j.salud = j.salud_max
-            p.pasar_horas(2)
+            alivio = AA.pasar(p, 2)
+            AA.terminar(p, alivio)
             p.son("lugar_gimnasio", cat="interfaz")
             p.app.decir((tr("Dos horas de pesas y saco. Tu salud máxima ya está en lo más alto, {int}.") if maximo else tr('Dos horas de pesas y saco. Tu salud máxima sube a {int}.')).format(int=(int(j.salud_max)))
                         + p.vp_entrenar(), True)
@@ -872,7 +875,8 @@ def ropa(p, l):
 def cine(p, l):
     def ver():
         if p.pagar(p.precio("cine", 12)):
-            p.pasar_horas(2)
+            alivio = AA.pasar(p, 2)
+            AA.terminar(p, alivio)
             p.j.salud = min(p.j.salud_max, p.j.salud + 10)
             p.son("lugar_cine", cat="interfaz")
             p.app.decir(tr('Hoy ponen {choice} Sales dos horas después, a las {hora_txt}.').format(choice=(random.choice(PELICULAS)), hora_txt=(p.hora_txt())), True)
@@ -918,10 +922,12 @@ def taberna(p, l):
     from .menus_juego import opcion_pedir_carta
 
     def beber():
+        alivio = EP.preparar_alivio(p)
         if p.pagar(p.precio("cana_tapa", 4)):
             p.ha_bebido(50)
             j.salud = min(j.salud_max, j.salud + 10)
             p.son("comer", cat="interfaz")
+            EP.aliviar_actividad(p, alivio)
             app.decir(tr('Una caña y una tapa. Salud {int}.').format(int=(int(j.salud))), True)
 
     def dados(apuesta):

@@ -9,6 +9,7 @@ su botón: Escape sale de la ceremonia antes de que acabe, Intro pasa al momento
 dice en qué momento estás y F1 las teclas (ayuda.TECLAS_CEREMONIA). El contenido sale de iglesias.py, de los datos.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 import pygame
@@ -650,10 +651,12 @@ def procesion(p, ig, l):
 def ensayo(p, ig, l):
     """El ensayo del coro, si cantas en él."""
     patron = ig["patron"] or l.nombre
+    recibo = AA.preparar(p)
 
     def fin():
         p.j.stats["ensayos_coro"] = p.j.stats.get("ensayos_coro", 0) + 1
-        p.pasar_horas(AJ("coro_horas"))
+        alivio = AA.pasar(p, AJ("coro_horas"), recibo)
+        AA.terminar(p, alivio)
         if p.igl_una_vez("coro"):
             p.cambiar_animo(AJ("coro_animo"))
             p.cambiar_ciudadania(AJ("coro_prestigio"))

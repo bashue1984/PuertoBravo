@@ -16,6 +16,8 @@ En un servidor en línea la entrada es gratis y no hay bar en el intermedio. Los
 funciones están en los datos (foro_183.json: espectaculos, salas_espectaculo y funciones) y en el editor de mods.
 """
 from .i18n import tr
+from . import estres_personas as EP
+from . import alivio_actividades as AA
 import random
 
 from .ajustes import Ajustes
@@ -208,11 +210,13 @@ def funcion(p, l, f, compania=None, cita=None):
     concierto = f["tipo"] == "concierto"
     musica = SONIDO_GENERO.get(f["genero"], "aplausos_teatro")
     estado = {"bis": False, "ovacion": False}
+    recibo = AA.preparar(p)
     titulo = (tr("Concierto en {sala}: {funcion}") if concierto else tr("Función en {sala}: {funcion}")).format(sala=sala, funcion=f["titulo"])
 
     def fin():
         j = p.j
-        p.pasar_horas(f["horas"])
+        alivio = AA.pasar(p, f["horas"], recibo)
+        AA.terminar(p, alivio)
         clave = "conciertos_vistos" if concierto else "funciones_teatro"
         j.stats[clave] = j.stats.get(clave, 0) + 1
         hoy = p.esp().setdefault("hoy", {})
@@ -278,11 +282,13 @@ def funcion(p, l, f, compania=None, cita=None):
         bar = AJ.entero("bar_precio")
         if not getattr(p, "en_servidor", False) and bar:
             def tomar():
+                alivio = EP.preparar_alivio(p)
                 if p.j.dinero >= bar:
                     p.j.dinero -= bar
                     p.son("caja", cat="interfaz", vol=0.5)
                     if hasattr(p, "ha_bebido"):
                         p.ha_bebido(30)
+                    EP.aliviar_actividad(p, alivio)
                     c.decir(AJ.frase("frases_bar"))
                 else:
                     c.decir(tr("No llevas suelto para el bar: te quedas en tu butaca."))

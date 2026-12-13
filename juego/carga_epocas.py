@@ -33,8 +33,8 @@ def guardar(p, tipo, ident, *, pieza=None):
         return False
     j = p.j
     categoria = {"arma": "arma", "objeto": "objeto", "valor": "objeto",
-                 "sustancia": "sustancia", "producto": "producto"}.get(tipo)
-    if categoria is None or ET.definicion(p, categoria, ident) is None:
+                 "sustancia": "sustancia", "producto": "producto", "plato": "producto"}.get(tipo)
+    if categoria is None or (tipo != "plato" and ET.definicion(p, categoria, ident) is None):
         return False
     if tipo == "arma":
         datos = j.armas.get(ident)
@@ -51,8 +51,8 @@ def guardar(p, tipo, ident, *, pieza=None):
         inventario.pop(ident)
     else:
         inventario = j.mochila if tipo == "valor" else j.encima
-        datos = next((x for x in inventario if x is pieza and x.get("id") == ident), None)
-        if datos is None or tipo == "producto" and (datos.get("plato") or not _cantidad(datos.get("n"))):
+        datos = next((x for x in inventario if x is pieza and x.get("plato" if tipo == "plato" else "id") == ident), None)
+        if datos is None or tipo in ("producto", "plato") and not _cantidad(datos.get("n")):
             return False
         inventario.remove(datos)
     _lista(p).append({"id": uuid.uuid4().hex, "tipo": tipo, "ident": ident,
@@ -91,7 +91,7 @@ def retirar(p, ident):
         if p.moc_libre() < _peso(p, clave):
             return False
         j.mochila.append(copy.deepcopy(datos))
-    elif tipo == "producto":
+    elif tipo in ("producto", "plato"):
         if p.encima_cabe(datos["n"]) < datos["n"]:
             return False
         # No se cambia la fecha de caducidad, la calidad ni el origen del lote.

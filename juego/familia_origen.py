@@ -4,6 +4,7 @@ import random
 
 from . import gente
 from .i18n import tr
+from . import alivio_actividades as AA
 from .infancia_actividades import DIAS_ANIO
 from .menus import Opcion
 
@@ -101,7 +102,9 @@ def llamar(p, contacto):
     f = resolver(p, contacto)
     if f is None or not vivo(f):
         return estado(p, contacto)
+    alivio = AA.preparar(p)
     contacto["ultimo"] = p.dia
+    AA.terminar(p, alivio)
     return tr("Hablas por teléfono con {nombre}. {estado}").format(
         nombre=nombre(f), estado=estado(p, contacto))
 

@@ -23,6 +23,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -266,10 +267,10 @@ class VidaMas(Subsistema):
         p = self.p
         quien = getattr(p.j, "pareja", None) or tr("una amistad")
         quien = quien.get("nombre", tr("tu pareja")) if isinstance(quien, dict) else str(quien)
-        if hasattr(p, "pasar_horas"):
-            p.pasar_horas(3)
+        alivio = AA.pasar(p, 3)
         if hasattr(p, "cambiar_animo"):
             p.cambiar_animo(AJ("invitar_animo"))
+        AA.terminar(p, alivio)
         return AJ.frase("frases_invitas", quien=quien)
 
     def fiesta(self, azar=_AZAR):
@@ -277,8 +278,7 @@ class VidaMas(Subsistema):
         if not p.pagar(AJ.entero("fiesta_precio")):
             return ""
         p.son("musica_local", vol=0.6)
-        if hasattr(p, "pasar_horas"):
-            p.pasar_horas(4)
+        alivio = AA.pasar(p, 4)
         if hasattr(p, "cambiar_animo"):
             p.cambiar_animo(AJ("fiesta_animo"))
         t = AJ.frase("frases_fiesta", rng=azar)
@@ -286,24 +286,25 @@ class VidaMas(Subsistema):
         if (h >= 23 or h < 7) and azar.random() * 100 < AJ("vecinos_pct"):
             p.j.banco -= AJ.entero("vecinos_multa")
             t += " " + AJ.frase("frases_vecinos", rng=azar, euros=euros(AJ.entero("vecinos_multa")))
+        AA.terminar(p, alivio)
         return t
 
     def terraza(self):
         p = self.p
-        if hasattr(p, "pasar_horas"):
-            p.pasar_horas(0.5)
+        alivio = AA.pasar(p, 0.5)
         if hasattr(p, "cambiar_animo"):
             p.cambiar_animo(AJ("terraza_animo"))
+        AA.terminar(p, alivio)
         return AJ.frase("frases_terraza")
 
     def practicar(self, a):
         p, st = self.p, self.st()
-        if hasattr(p, "pasar_horas"):
-            p.pasar_horas(1)
+        alivio = AA.pasar(p, 1)
         n = min(AJ.entero("aficion_nivel"), int(st.aficiones.get(a, 0)) + 1)
         st.aficiones[a] = n
         if hasattr(p, "cambiar_animo"):
             p.cambiar_animo(3)
+        AA.terminar(p, alivio)
         return AJ.frase("frases_aficion", aficion=a, n=n)
 
     def vender_obra(self, a):

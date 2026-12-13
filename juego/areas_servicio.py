@@ -6,6 +6,7 @@ from . import ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N,
 from .areas_catalogo import filas as filas, area as area, negocio as negocio, es_oficio as es_oficio
 from .formato import euros
 from .i18n import tr
+from . import alivio_actividades as AA
 from .menus import Menu, Opcion
 
 
@@ -120,6 +121,7 @@ class JornadaArea:
         horas = self.o.get("horas", 1)
         if not numero(horas) or not 0 < horas <= 12:
             return False
+        alivio = AA.preparar(p)
         transcurrido, valido = 0.0, True
 
         def tiempo(minutos=0.0, dt=0.0):
@@ -162,6 +164,7 @@ class JornadaArea:
         j.dinero += sueldo
         reg, antes = self.registro, self.registro["categoria"] - 1
         reg["ultima"], reg["jornadas"] = max(self.dia, p.dia), reg["jornadas"] + 1
+        AA.terminar(p, alivio, self.cuenta["bien"] > self.cuenta["mal"])
         if self.cuenta["bien"] > self.cuenta["mal"]:
             reg["bien"] += 1
             p.cambiar_ciudadania(0.5)

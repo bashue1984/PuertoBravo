@@ -7,6 +7,7 @@ no depende de que vayas: sale de la semilla de la partida (estadio.py), así que
 un servidor que lleva la liga, el resultado lo da el servidor al empezar el partido, el mismo para todos.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 from . import estadio as E
@@ -43,6 +44,7 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
     cron, rng = _cronologia(p, k, a, b)
     marcador = {"p": 0, "r": 0}
     estado = {"celebrado": False, "salido": False}
+    recibo = AA.preparar(p)
     n_comp = compania[0]["nombre"] if compania else ""
     titulo = (tr("Partido en la tele: {local} contra {visitante}") if tele else tr("Partido por la radio: {local} contra {visitante}") if radio
               else tr("Partido en el Estadio Municipal: {local} contra {visitante}")).format(local=local, visitante=visitante)      # en la tele, desde el sofá de casa (issue 60)
@@ -57,7 +59,7 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
 
     def fin():
         j = p.j
-        p.pasar_horas(AJ("partido_horas"))
+        AA.terminar(p, AA.pasar(p, AJ("partido_horas"), recibo))
         clave_st = "partidos_tele" if tele else "partidos_vistos" if not radio else "partidos_radio"
         j.stats[clave_st] = j.stats.get(clave_st, 0) + 1
         st = p.est()

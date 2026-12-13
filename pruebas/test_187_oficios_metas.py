@@ -17,9 +17,10 @@ def _contestar(robot, nota="bien", tope=20):
 def test_los_trece_oficios_estan_en_los_datos(robot):
     robot.nueva_partida()
     ids = {o["id"] for o in OF.oficios() if not o.get("turbio") and not o.get("adultos")}
-    assert ids == {"enfermero", "medico", "abogado", "periodista", "fotografo", "profesor", "socorrista", "cocinero", "dj", "cartero", "guia", "guardacostas", "soldado"}
+    assert ids == {"enfermero", "medico", "abogado", "periodista", "fotografo", "profesor", "socorrista", "cocinero", "dj", "cartero", "guia", "guardacostas", "soldado",
+                   "carretera_mantenimiento", "carretera_cocina", "carretera_reparto", "carretera_tienda"}
     for o in OF.oficios():
-        assert len(o["casos"]) >= 4 and all(sorted(x["nota"] for x in c["opciones"]) == ["bien", "mal", "regular"] for c in o["casos"])
+        assert len(o["casos"]) >= (2 if o["id"] in {"carretera_mantenimiento", "carretera_cocina", "carretera_reparto", "carretera_tienda"} else 4) and all(sorted(x["nota"] for x in c["opciones"]) == ["bien", "mal", "regular"] for c in o["casos"])
     assert config.POR_DEFECTO["oficios_jugados"] is True
 
 

@@ -11,6 +11,7 @@ Los números, las frases y el contenido salen de ocio.py, que los lee de los dat
 """
 from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -40,6 +41,7 @@ class JuegoSonoro:
         self.app = app
         self.p = p
         self.ctx = ctx
+        ctx["_alivio_inicio"] = AA.preparar(p)
         self.rival = ctx.get("rival") or {"tipo": "solo"}
         self.rng = rng or random.Random()
         self.cola = []
@@ -1282,6 +1284,7 @@ class Caza(JuegoSonoro):
 
     def _abatida(self, a):
         p = self.p
+        alivio = AA.preparar(p, a)
         pr = a["presa"]
         frase = tr("¡Abates un {n} a {m} metros!").format(n=pr["nombre"], m=int(a["dist"]))
         motivo = "protegida" if pr.get("protegida") else ("licencia" if ocio.licencia_para(p, pr) else None) or (None if ocio.en_temporada(p, pr) else "veda")
@@ -1295,6 +1298,7 @@ class Caza(JuegoSonoro):
             ocio.estado(p)["capturas"].append(c)
             self.cazadas.append(c)
             p.j.stats["caza"] = p.j.stats.get("caza", 0) + 1
+            AA.terminar(p, alivio)
         self.son("recoger", vol=0.6)
         self.decir(frase + " " + tr("Te quedan {c}.").format(c=self._cartuchos_txt()), True)
 
