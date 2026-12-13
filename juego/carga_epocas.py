@@ -106,12 +106,29 @@ def retirar(p, ident):
     elif tipo in ("producto", "plato"):
         if p.encima_cabe(datos["n"]) < datos["n"]:
             return False
-        # No se cambia la fecha de caducidad, la calidad ni el origen del lote.
+        # La fecha ya pertenece al calendario local; retirar no vuelve a desplazarla.
         j.encima.append(copy.deepcopy(datos))
     else:
         return False
     carga.remove(entrada)
     return True
+
+
+def _caducidad(p, entrada, viaje):
+    """Conserva los días de vida útil al cambiar entre calendarios locales."""
+    datos = entrada.get("datos")
+    if entrada.get("tipo") not in ("producto", "plato") or not isinstance(datos, dict):
+        return
+    valor = datos.get("cad")
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+        return
+    cad = int(valor)
+    if not cad:
+        return
+    # El día procede del recibo de salida validado, no de la fecha del empaquetado.
+    nueva = int(p.dia) + cad - int(viaje["dia"])
+    # Cero significa que no caduca: un lote ya estropeado nunca recibe ese valor.
+    datos["cad"] = nueva if nueva else -1
 
 
 def recibir(p, viaje):
@@ -123,6 +140,7 @@ def recibir(p, viaje):
         if (entrada.get("cuerpo") != viaje["cuerpo_id"] or entrada.get("era") != viaje["origen"]
                 or entrada.get("viaje") == viaje["id"]):
             continue
+        _caducidad(p, entrada, viaje)
         entrada.update(cuerpo=viaje["cuerpo_destino"], era=viaje["destino"], viaje=viaje["id"])
         recibidas += int(retirar(p, entrada["id"]))
     return recibidas
