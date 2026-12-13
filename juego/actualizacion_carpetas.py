@@ -1,22 +1,38 @@
-"""Carpetas de preparación propias; los componentes conservan sus diarios y copias."""
+"""Preparaciones aisladas; cada intento conserva su propiedad hasta el reinicio."""
 import hashlib
 import json
 import os
 import shutil
 import stat
+import threading
 import uuid
 
 NOMBRE = "juego"
 MARCADOR = ".preparacion_puertobravo.json"
+ARG_PREPARACION = "--preparacion-actualizacion"
 COMPONENTES = frozenset(("componentes", "componentes_conflictos", "musica_respaldo", "componentes_reinicio"))
+_reservas = {}
+_cerrojo = threading.RLock()
 
 
 def _normal(ruta):
     return os.path.normcase(os.path.abspath(ruta))
 
 
+def _token_valido(valor):
+    return isinstance(valor, str) and len(valor) == 32 and all(c in "0123456789abcdef" for c in valor)
+
+
+def _intento(raiz, valor):
+    if not _token_valido(valor):
+        raise ValueError("Identidad de preparación no válida")
+    return os.path.join(raiz, NOMBRE + "-" + valor)
+
+
 def carpeta(raiz):
-    return os.path.join(raiz, NOMBRE)
+    with _cerrojo:
+        reserva = _reservas.get(_normal(raiz))
+        return _intento(raiz, reserva["token"]) if reserva else os.path.join(raiz, NOMBRE)
 
 
 def _ordinaria(ruta, directorio=None):
@@ -30,59 +46,113 @@ def _ordinaria(ruta, directorio=None):
 
 
 def comprobar(raiz):
-    """Una carpeta de componentes no ocupa el espacio reservado al instalador."""
+    """Los restos de otros intentos no se leen, ejecutan ni sobrescriben."""
     if os.path.lexists(raiz):
         _ordinaria(raiz, True)
-        for nombre in os.listdir(raiz):
+        for nombre in COMPONENTES:
             ruta = os.path.join(raiz, nombre)
-            if nombre in COMPONENTES:
+            if os.path.lexists(ruta):
                 _ordinaria(ruta, True)
-            elif nombre != NOMBRE:
-                raise ValueError("Hay una preparación anterior o ajena")
-    propia = carpeta(raiz)
-    if os.path.lexists(propia):
-        _ordinaria(propia, True)
-        if os.listdir(propia):
-            raise ValueError("Hay una preparación anterior o ajena")
 
 
 def preparar(raiz, programa):
-    comprobar(raiz)
-    propia = carpeta(raiz)
-    os.makedirs(propia, exist_ok=True)
-    with open(os.path.join(propia, MARCADOR), "x", encoding="utf-8") as f:
-        json.dump({"formato": 1, "programa": _normal(programa),
-                   "carpeta": _normal(propia), "pid": os.getpid()}, f)
-    return propia
+    with _cerrojo:
+        comprobar(raiz)
+        clave = _normal(raiz)
+        if clave in _reservas:
+            raise ValueError("Ya hay una preparación activa")
+        os.makedirs(raiz, exist_ok=True)
+        _ordinaria(raiz, True)
+        for _ in range(16):
+            valor = uuid.uuid4().hex
+            propia = _intento(raiz, valor)
+            try:
+                os.mkdir(propia)
+            except FileExistsError:
+                continue
+            break
+        else:
+            raise ValueError("No se pudo reservar una preparación")
+        _ordinaria(propia, True)
+        with open(os.path.join(propia, MARCADOR), "x", encoding="utf-8") as f:
+            json.dump({"formato": 2, "programa": _normal(programa), "token": valor,
+                       "carpeta": _normal(propia), "pid": os.getpid()}, f)
+        _reservas[clave] = {"programa": _normal(programa), "token": valor}
+        return propia
 
 
-def _propia(raiz, programa):
-    propia = carpeta(raiz)
+def _propia(raiz, programa, valor=None, legado=False):
+    propia = os.path.join(raiz, NOMBRE) if legado else _intento(raiz, valor)
     _ordinaria(raiz, True)
     _ordinaria(propia, True)
     marca = os.path.join(propia, MARCADOR)
     _ordinaria(marca, False)
     with open(marca, encoding="utf-8") as f:
         d = json.load(f)
-    return (isinstance(d, dict) and d.get("formato") == 1
-            and d.get("programa") == _normal(programa) and d.get("carpeta") == _normal(propia))
+    return (isinstance(d, dict) and d.get("formato") == (1 if legado else 2)
+            and d.get("programa") == _normal(programa) and d.get("carpeta") == _normal(propia)
+            and (legado or d.get("token") == valor))
 
 
-def limpiar(raiz, programa):
-    """Solo la preparación marcada de esta instalación; nunca sus hermanos."""
-    try:
-        if not _propia(raiz, programa):
+def token(raiz, programa, trabajo):
+    """Solo la reserva de esta sesión puede generar un instalador nuevo."""
+    with _cerrojo:
+        reserva = _reservas.get(_normal(raiz))
+        if not reserva or reserva["programa"] != _normal(programa):
+            return None
+        valor = reserva["token"]
+        if _normal(trabajo) != _normal(_intento(raiz, valor)):
+            return None
+        try:
+            return valor if _propia(raiz, programa, valor) else None
+        except (OSError, ValueError, TypeError):
+            return None
+
+
+def argumentos_reinicio(raiz, programa, trabajo):
+    valor = token(raiz, programa, trabajo)
+    return " " + ARG_PREPARACION + " " + valor if valor else ""
+
+
+def token_argumentos(argumentos):
+    if ARG_PREPARACION not in argumentos:
+        return None
+    if argumentos.count(ARG_PREPARACION) != 1:
+        return ""
+    i = argumentos.index(ARG_PREPARACION) + 1
+    return argumentos[i] if i < len(argumentos) and _token_valido(argumentos[i]) else ""
+
+
+def limpiar(raiz, programa, token=None, legado=False):
+    """Retira únicamente el intento acreditado; sus hermanos se conservan."""
+    with _cerrojo:
+        clave = _normal(raiz)
+        reserva = _reservas.get(clave)
+        valor = token
+        if valor is None and reserva and reserva["programa"] == _normal(programa):
+            valor = reserva["token"]
+        antiguo = valor is None and legado
+        if valor is None and not antiguo:
             return False
-        propia = carpeta(raiz)
-        for base, dirs, files in os.walk(propia, followlinks=False):
-            for n in dirs:
-                _ordinaria(os.path.join(base, n), True)
-            for n in files:
-                _ordinaria(os.path.join(base, n), False)
-        shutil.rmtree(propia)
-        return True
-    except (OSError, ValueError, TypeError):
-        return False
+        try:
+            if not _propia(raiz, programa, valor, antiguo):
+                return False
+            propia = os.path.join(raiz, NOMBRE) if antiguo else _intento(raiz, valor)
+            def fallo(error):
+                raise error
+            for base, dirs, files in os.walk(propia, followlinks=False, onerror=fallo):
+                _ordinaria(base, True)
+                for n in dirs:
+                    _ordinaria(os.path.join(base, n), True)
+                for n in files:
+                    _ordinaria(os.path.join(base, n), False)
+            shutil.rmtree(propia)
+            return True
+        except (OSError, ValueError, TypeError):
+            return False
+        finally:
+            if reserva and reserva["token"] == valor and reserva["programa"] == _normal(programa):
+                _reservas.pop(clave, None)
 
 
 def _sha(ruta):

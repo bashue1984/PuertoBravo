@@ -446,7 +446,7 @@ def comprobar_preparacion():
     try:
         AC.comprobar(carpeta_trabajo())
     except ValueError as e:
-        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+        raise ErrorActualizacion(tr("No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ") + A_MANO) from e
     except OSError as e:
         raise error_de_disco(e, tr("preparar la actualización")) from e
 
@@ -456,9 +456,16 @@ def preparar_preparacion():
     try:
         return AC.preparar(carpeta_trabajo(), carpeta_programa())
     except ValueError as e:
-        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+        raise ErrorActualizacion(tr("No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ") + A_MANO) from e
     except OSError as e:
         raise error_de_disco(e, tr("preparar la actualización")) from e
+
+
+def token_preparacion(trabajo):
+    valor = AC.token(carpeta_trabajo(), carpeta_programa(), trabajo)
+    if valor is None:
+        raise ErrorActualizacion(tr("La preparación no pertenece a esta actualización. No se instala."))
+    return valor
 
 
 def sha256_de(ruta):
@@ -805,6 +812,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
     if comunitaria and any(c in version for c in '%"!^&<>|\r\n'):
         raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
     trabajo = os.path.dirname(nueva)
+    reinicio = AC.argumentos_reinicio(os.path.dirname(trabajo), programa, trabajo)
     copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", str(time.time_ns())) if comunitaria
              else os.path.join(trabajo, "anterior"))
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
@@ -940,7 +948,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         # Si antes de actualizar había un servidor en línea abierto, se vuelve a arrancar igual que estaba. Lo hace el
         # propio juego, ya actualizado, que sabe leer la nota y lo apunta en este mismo registro.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
-        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR}',
+        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR}{reinicio}',
         "goto fin",
         ":fallo",
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=copia"),
@@ -970,7 +978,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         apunta("TERMINADA mal %date% %time%"),
         # La instalación ha fallado, pero el servidor que hubiera abierto vuelve a arrancar igualmente, con la versión de antes.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
-        f'start "" "%APP%\\{EJECUTABLE}" --actualizacion-fallida',
+        f'start "" "%APP%\\{EJECUTABLE}" --actualizacion-fallida{reinicio}',
         "goto fin",
         ":restauracion_fallida",
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=restauracion"),
@@ -1622,10 +1630,13 @@ def lanzar_instalador(ruta_bat):
     subprocess.Popen([de_windows("cmd.exe"), "/c", ruta_bat], cwd=os.path.dirname(ruta_bat), creationflags=banderas, close_fds=True, startupinfo=info)
 
 
-def limpiar():
-    """Limpia solo la preparación principal propia; conserva componentes y copias."""
+def limpiar(token=None):
+    """Limpia el intento acreditado, conservando los componentes y las copias."""
     programa, raiz = carpeta_programa(), carpeta_trabajo()
-    limpio = AC.limpiar(raiz, programa)
+    reiniciado = ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv
+    if token is None and reiniciado:
+        token = AC.token_argumentos(sys.argv)
+    limpio = AC.limpiar(raiz, programa, token=token, legado=reiniciado and token is None)
     if ARG_TRAS_ACTUALIZAR in sys.argv and E.activa():
         try:
             E.validar(programa)

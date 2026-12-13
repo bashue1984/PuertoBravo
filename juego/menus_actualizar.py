@@ -278,14 +278,13 @@ def descargar(app, info):
     if getattr(app, "act_lista", None) or getattr(app, "act_preparacion", None):
         _reanudar(app, info)
         return
-    trabajo_dir = A.carpeta_preparacion()
     try:
         A.comprobar_preparacion()
     except A.ErrorActualizacion as error:
         app.son("error")
         app.decir(str(error), True)
         return
-    estado = {"cuarto": 0}
+    estado = {"cuarto": 0, "token": None}
 
     def trabajo(tarea):
         from . import actualizacion_preparada as P
@@ -301,7 +300,8 @@ def descargar(app, info):
                 estado["cuarto"] = cuarto
                 tarea.decir(tr('{v} por ciento.').format(v=(cuarto * 25)))
         comprobar_cancelacion()
-        A.preparar_preparacion()
+        trabajo_dir = A.preparar_preparacion()
+        estado["token"] = A.token_preparacion(trabajo_dir)
         comprobar_cancelacion()
         ruta = A.descargar(info, carpeta=trabajo_dir, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
         comprobar_cancelacion()
@@ -327,7 +327,8 @@ def descargar(app, info):
         if error is not None:
             if not isinstance(error, A.Cancelado):
                 app.son("error")
-            A.limpiar()                         # el único trabajador ya terminó; este lote es suyo
+            if estado["token"] is not None:
+                A.limpiar(token=estado["token"])
             app.act_lista = None
             app.act_preparacion = None
             app.decir(str(error) if isinstance(error, A.ErrorActualizacion) else str(A.error_de_disco(error, tr("preparar la actualización"))) if isinstance(error, OSError)

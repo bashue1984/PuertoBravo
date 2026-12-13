@@ -6,6 +6,10 @@ An open editor, insufficient disk space or a server confirmation can postpone in
 
 Escape cancels the request. An update worker that is already writing must stop before its files can be cleaned up or another download starts. Cancellation while checking an already prepared update preserves that download.
 
-Prepared updates are reused only during the same running game session. Their package identity, installation target, installer and staged file contents must still match. Changed files or preparation left by another session are not silently overwritten or deleted. Follow the reported manual-update instructions when such a preparation cannot safely be adopted.
+Prepared updates are reused only during the same running game session. Their package identity, installation target, installer and staged file contents must still match. A new download reserves its own preparation directory. Leftover preparations, loose legacy installer files, component journals and music backups remain in place and do not supply files or commands to the new attempt. An old preparation no longer blocks a fresh verified download merely because it exists.
+
+Each attempt has its own identity tied to the installation and directory. Cancellation cleans only the attempt owned by the finished worker. The installer passes that identity when reopening the game, so startup cleanup can find the same attempt after a process restart. A wrong identity, changed ownership or linked path cannot authorize cleanup. If cleanup cannot remove an attempt, its files remain preserved and a later download can reserve a different directory.
+
+Updates still require valid signatures and hashes, safe paths, enough disk space and an orderly shutdown before replacing locked program files. The game reports a genuine verification, storage or file-access failure instead of installing an incomplete update.
 
 The author's edition retains its separate policy: **B** leaves the verified download ready for a later, explicit installation. Its prepared-install menu and reuse checks receive the same fixes.
