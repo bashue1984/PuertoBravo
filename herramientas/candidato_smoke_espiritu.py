@@ -84,6 +84,9 @@ def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destin
     patrimonio = empresa["patrimonio"]
     cartera = patrimonio["lineas"].setdefault(linea["id"], {"titulos": {}, "retirados": []})
     cartera["ultima_llegada"] = numero
+    if origen == "1929" and "pb1929_casa_familiar" in cartera["titulos"]:
+        puesto = cartera["titulos"]["pb1929_casa_familiar"]["empresa"]["antiguo_propietario"]
+        puesto["recibos"].append("viaje:" + ident)
     patrimonio["llegadas"][ident] = {"linea": linea["id"], "numero": numero,
         "cuerpo": cuerpo_destino, "dias": P.dias_acumulados() if origen == "1929" else 0,
         "negocios": 0, "rentas": 0}
