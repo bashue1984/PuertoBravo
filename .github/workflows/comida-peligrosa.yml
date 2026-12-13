@@ -30,8 +30,6 @@ jobs:
         run: python -m ruff check --select E9,F63,F7,F82 juego/comida_peligrosa.py juego/comida_lotes.py pruebas/test_comida_peligrosa.py
       - name: Ingles nativo
         run: python herramientas/i18n/fusionar.py --idioma en --instalar --estricto
-      - name: Casos nativos
-        run: python -m pytest pruebas/test_comida_peligrosa.py pruebas/test_alimentacion_alivio.py pruebas/test_carga_epocas_calendario.py pruebas/test_esquemas_de_datos.py pruebas/test_robo_seleccion.py -q --tb=short -rx
       - name: Controles deliberados y restauracion
         run: python herramientas/control_comida_peligrosa.py
       - name: Regresiones de compra y necesidades

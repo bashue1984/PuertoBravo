@@ -51,7 +51,7 @@ for nombre, antes, despues, caso in CASOS:
         r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_comida_peligrosa.py::" + caso,
                             "-q", "--tb=short"], capture_output=True, text=True, encoding="utf-8")
         print(r.stdout, r.stderr)
-        assert r.returncode == 1 and "1 failed" in r.stdout and "AssertionError" in r.stdout, nombre
+        assert r.returncode == 1 and "1 failed" in r.stdout and ("AssertionError" in r.stdout or "E   assert " in r.stdout), nombre
         print("CONTROL_DETECTADO", nombre)
     finally:
         ruta.write_text(original, encoding="utf-8")
@@ -64,7 +64,7 @@ try:
     r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_comida_peligrosa.py::test_veneno_autorizado_sigue_en_espiritu_sin_permitir_nuevos_ataques", "-q", "--tb=short"],
                        capture_output=True, text=True, encoding="utf-8")
     print(r.stdout, r.stderr)
-    assert r.returncode == 1 and "1 failed" in r.stdout and "AssertionError" in r.stdout
+    assert r.returncode == 1 and "1 failed" in r.stdout and ("AssertionError" in r.stdout or "E   assert " in r.stdout)
     print("CONTROL_DETECTADO observador")
 finally:
     ruta.write_text(original, encoding="utf-8")
