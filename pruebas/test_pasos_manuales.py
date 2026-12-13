@@ -132,7 +132,8 @@ def test_pasos_apagado_menus_vehiculo_y_limites_locales(robot):
     p._subir(v, False, callar=True)
     antes = p.pos()
     robot.tecla(pygame.K_UP)
-    assert p.pos() == antes and p.j.veh is v
+    assert p.pos() != antes and p.j.veh is v
+    assert 0 < v.vel <= p.velocidad_maxima(v)
 
 
 def test_evento_remapeado_conserva_borde_y_repeticion(robot):

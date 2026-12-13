@@ -1,0 +1,14 @@
+{
+  "ajuste_movimiento": [
+    {
+      "id": "general",
+      "nado_aceleracion": 1.7,
+      "nado_freno": 3.4,
+      "nado_inercia": 0.85,
+      "vuelo_aceleracion": 6,
+      "vuelo_freno": 12,
+      "vuelo_inercia": 3,
+      "pulso_segundos": 0.05
+    }
+  ]
+}

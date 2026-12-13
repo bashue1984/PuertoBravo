@@ -6,7 +6,7 @@ import sys
 import pygame
 
 from . import NOMBRE, VERSION, rutas
-from . import menus_juego, mundo, packs, registro, sintesis
+from . import menus_juego, mundo, packs, registro, sintesis, movimiento_modos
 from .audio import Mezclador
 from .config import Config
 from .mando import Mando
@@ -245,7 +245,7 @@ class App:
     def abrir(self, pantalla):
         registro.pantalla("abre", pantalla)
         self.pila.append(pantalla)
-        self.teclas.clear()
+        movimiento_modos.limpiar(self)
         pantalla.al_entrar()
 
     def cerrar(self, pantalla=None):
@@ -258,7 +258,7 @@ class App:
         era_cima = self.pila[-1] is pantalla
         registro.pantalla("cierra", pantalla)
         self.pila.remove(pantalla)
-        self.teclas.clear()
+        movimiento_modos.limpiar(self)
         cima = self.pila[-1] if self.pila else None
         despues = getattr(pantalla, "cerrado_al_final", False)
         if hasattr(pantalla, "cerrado") and not despues:
@@ -359,6 +359,7 @@ class App:
         if self.partida is not None and self.partida.sis.voluntad.bloquea(ev):
             return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
         self.teclas.add(ev.key)
+        movimiento_modos.evento(self, ev)
         if registro.activo():
             from .menus import EntradaTexto
             if ev.key == pygame.K_F12 and not (self.pila and (isinstance(self.pila[-1], EntradaTexto) or getattr(self.pila[-1], "teclas_crudas", False))):
@@ -483,7 +484,7 @@ class App:
                             from . import teclado
                             self.teclas.discard(teclado.traducir(self.cfg, ev.key))
                     elif ev.type in (pygame.WINDOWFOCUSLOST,):
-                        self.teclas.clear()
+                        movimiento_modos.limpiar(self)
                         self.con_foco = False
                     elif ev.type in (pygame.WINDOWFOCUSGAINED,):
                         self.con_foco = True

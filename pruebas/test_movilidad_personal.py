@@ -5,7 +5,7 @@ import json
 import pygame
 import pytest
 
-from juego import movilidad_personal as MP, menus_lugares
+from juego import movilidad_personal as MP, menus_lugares, movimiento_modos as MM
 from pruebas.test_182_trucos import _partida, _poner
 
 
@@ -85,13 +85,14 @@ def test_pulsacion_manual_mueve_una_vez_y_mantenida_resta_credito(robot):
                             repeat=False, nueva_pulsacion=True)
     p.app.teclas.add(pygame.K_RIGHT)
     assert MP.tecla(p, ev)
-    assert p.j.x == pytest.approx(x + .85) and p.j.y == y
+    avance = .5 * MM.AJ("vuelo_aceleracion") * MM.AJ("pulso_segundos") ** 2
+    assert p.j.x == pytest.approx(x + avance) and p.j.y == y
     ev.repeat, ev.nueva_pulsacion = True, False
-    assert MP.tecla(p, ev) and p.j.x == pytest.approx(x + .85)
+    assert MP.tecla(p, ev) and p.j.x == pytest.approx(x + avance)
     MP.paso(p, .05)
-    assert p.j.x == pytest.approx(x + .85)
+    assert p.j.x == pytest.approx(x + avance)
     MP.paso(p, .05)
-    assert p.j.x > x + .85
+    assert p.j.x > x + avance
     p.app.teclas.discard(pygame.K_RIGHT)
 
 
@@ -99,7 +100,7 @@ def test_pulsacion_manual_mueve_una_vez_y_mantenida_resta_credito(robot):
 @pytest.mark.parametrize("movimiento", ["brujula", "giro"])
 def test_incapacitado_no_se_mueve_con_pulsaciones_manuales_ni_teclas_mantenidas(robot, efecto, movimiento):
     from juego import equipo_especial as E
-    p = _jetpack(robot, movimiento=movimiento)
+    p = _jetpack(robot, movimiento=movimiento, movimiento_aire=movimiento)
     _poner(p, "pasos_manuales_libres")
     _elevar(robot)
     E.estado(p.j)[efecto] = 10.0

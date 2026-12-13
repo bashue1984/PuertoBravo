@@ -14,7 +14,7 @@ from . import sistemas
 from . import equipo_especial
 from . import teclado
 from . import vuelo_libre
-from . import conduccion_cardinal
+from . import conduccion_cardinal, movimiento_modos
 from . import agua_libre
 from . import realismo_vehiculos as RV
 from . import misiones_captura
@@ -751,7 +751,7 @@ class Conduccion:
             return
         if self.crucero_tecla(k, mayus) or self.sis.vehiculos_mas.tecla(k, mayus):      # la velocidad fija (ayudas_juego.py) o el cambio manual (vehiculos_mas.py)
             return
-        if conduccion_cardinal.tecla(self, k):
+        if conduccion_cardinal.tecla(self, ev):
             return
         if k == pygame.K_d and not mayus:
             # F and D can arrive in one event batch, before the next world frame.
@@ -1069,6 +1069,9 @@ class Conduccion:
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
+        dt = movimiento_modos.tiempo(self, dt)
+        if dt <= 0:
+            return
         j = self.j
         v = j.veh
         t = self.app.teclas
@@ -1111,7 +1114,7 @@ class Conduccion:
         elif pygame.K_UP in t:
             v.vel += mo["acel"] * sistemas.factor_aceleracion(v) * self.sis.vehiculos_mas.factor_acel(v) * dt * (2.5 if v.vel < 0 else 1.0)
         elif pygame.K_DOWN in t:
-            if v.vel > 0.3:
+            if v.vel > 0.3 or conduccion_cardinal.frenando(self, v):
                 v.vel = max(0.0, v.vel - freno * dt)
             else:
                 v.vel = max(-6.0, v.vel - 4 * dt)

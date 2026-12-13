@@ -9,7 +9,7 @@ import time
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
-from . import acciones_jugador, espiritu_estado as espiritu
+from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
 from . import guardado_idiomas
 from . import mundo as M
 from .combate import Combate
@@ -575,7 +575,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         """Rumbo hacia el que mira el oyente."""
         if self.j.veh:
             return self.oy_rumbo
-        if self.cfg["movimiento"] == "giro":
+        if movimiento_modos.preferencia(self) == "giro":
             return self.j.rumbo
         return 0.0
 
@@ -585,7 +585,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         modo = self.cfg["direcciones"]
         if modo == "reloj":
             return M.texto_reloj(M.norm180(rumbo - self.frente()))
-        if modo == "relativa" and (self.j.veh or self.cfg["movimiento"] == "giro"):
+        if modo == "relativa" and (self.j.veh or movimiento_modos.preferencia(self) == "giro"):
             return M.texto_relativo(M.norm180(rumbo - self.frente()))
         return tr("al ") + M.cardinal(rumbo)
 
@@ -1392,9 +1392,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.son("salpicadura", vol=0.8)
         self.decir((antes + " " if antes else "") + tr("Estás en el agua. Nadas con las flechas. La X te sumerge para bucear y te vuelve a sacar. "
                    "Para subir a un barco, acércate y pulsa F. Si llegas nadando a un muelle, sales a tierra. No te quedes sin fuerzas: la V te dice cuántas te quedan."))
-
     def _fin_agua(self):
         self.nadando = self.buceando = False
+        movimiento_modos.detener(self)
         self._agua_profundidad = 0.
         self._agua_entrada = None
         self.propulsor_sonido(False)
@@ -1544,7 +1544,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k in (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d):
             base = {pygame.K_w: 0, pygame.K_d: 90, pygame.K_s: 180, pygame.K_a: 270}[k]
             self.mirar((base + self.frente()) % 360)
-        elif self.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+        elif movimiento_modos.preferencia(self) == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
             j.rumbo = (round(j.rumbo / 45.0) * 45 + (45 if k == pygame.K_RIGHT else -45)) % 360
             self.app.son("menu_mover")
             self.decir(M.cardinal(j.rumbo).capitalize(), True)

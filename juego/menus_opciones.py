@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal
+from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, parque_rampas, piloto_vehiculos      # carreteras, tráileres, piloto en todo y parque de rampas (issue 156)
 from . import accesibilidad, alcaldia, apagones, arsenal_banda, ascensos, asistente, avisos_juego, banco_intereses, banda_heridos, bano, cafeina, caos, constructor, defensa, desarme, desgaste, epocas, gestor_mods, golpes_oficios, habilidades_mas, inquilinos_trato, joyas_puestas, mascotas_mas, menus_actualizar, menus_charla, menus_registro, menus_trucos, mercado_vivo, mision_al_entrar, mundo_abierto, musica, negocios_vida, ninera, nochevieja, novatos, pareja_se_entera, policia_golpes, portatil, ropa_hijos, sedes_banda, seguridad_privada, suplantacion, taller_modelos, venta_casa, ventanillas, votar, vozgen      # las opciones de la 1.8.5
@@ -476,6 +476,7 @@ def opciones(app, abrir=True, construir=False):
                   "Si te busca la policía, no se para nunca. Con no, sigues andando sin esperar, y tienes que estar atent[o|a] tú al tráfico.")),
             lista("conduccion", tr("Conducción"), tr("También se cambia durante el juego con F2.")),
             conduccion_cardinal.opcion(lista_p),
+            *movimiento_modos.opciones(lista_p),
             si_no("frenada_auto", tr("Frenada automática ante el tráfico"), tr("En conducción asistida, el coche frena solo para no chocar con el vehículo de delante. Mantén A para adelantarlo."), depende=ASISTIDA),
             si_no("crucero", tr("Mantener la velocidad con una tecla"),
                   tr("En conducción asistida, la tecla Fin deja el coche a la velocidad que llevas, sin mantener la flecha arriba, y otra pulsación la suelta. "

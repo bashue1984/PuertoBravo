@@ -16,7 +16,7 @@ import re
 
 import pygame
 
-from . import rutas
+from . import rutas, movimiento_modos as MM
 from . import i18n
 from .menus import Dialogo, Menu, Opcion
 
@@ -711,7 +711,7 @@ class Mando:
                 self.boton(nombre, False)
 
     def boton(self, b, abajo):
-        if b is None:
+        if b is None or abajo and b in self.pulsados:
             return
         ctx = self.contexto()
         if not abajo:
@@ -762,10 +762,16 @@ class Mando:
             if accion == "recargar" and hasattr(p, "recargar"):     # al volante la R es la radio: el botón recarga de verdad
                 p.recargar()
                 return
-        _, key, mod, _ = ACCIONES[accion]
+        _, key, mod, mantener = ACCIONES[accion]
         if key is not None:
+            if mantener and key in MM.FLECHAS:
+                notificadas = getattr(self, "_direcciones_notificadas", set())
+                self._direcciones_notificadas = notificadas | {key}
             self.app.evento_tecla(_Ev(key, mod))
-            self.app.teclas.discard(key)
+            if mantener and key in MM.FLECHAS:
+                self.mis_teclas.add(key)
+            else:
+                self.app.teclas.discard(key)
 
     # ------------------------------------------------------------- por fotograma
     def _toque(self, clave, valor, tecla_neg, tecla_pos, umbral=0.6):
@@ -807,7 +813,11 @@ class Mando:
         elif ctx == "pie":
             p = app.pila[-1]
             mag = math.hypot(lx, ly)
-            if p.cfg["movimiento"] == "brujula":
+            if MM.cardinal(p) and MM.modo(p) != "pie":
+                if max(abs(lx), abs(ly)) >= self.ZONA:
+                    quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
+                               else (K.K_RIGHT if lx > 0 else K.K_LEFT))
+            elif MM.cardinal(p):
                 if mag >= self.ZONA:
                     ang = math.degrees(math.atan2(lx, ly)) % 360
                     sector = int((ang + 22.5) // 45) % 8
@@ -836,7 +846,11 @@ class Mando:
                 self._toque("ry", 0.0, K.K_s, K.K_w)
         elif ctx == "coche":
             p = app.pila[-1]
-            if p.modo_asistido():
+            if MM.cardinal(p):
+                if max(abs(lx), abs(ly)) >= self.ZONA:
+                    quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
+                               else (K.K_RIGHT if lx > 0 else K.K_LEFT))
+            elif p.modo_asistido():
                 self._toque("lx", lx, K.K_LEFT, K.K_RIGHT)
             else:
                 if lx <= -self.ZONA:
@@ -851,7 +865,7 @@ class Mando:
                 n = self._toque("vry", ry, K.K_p, K.K_r)
             # palanca izquierda arriba, de un toque: el nitro (issue 58)
             est = self.flick.get("nitro", 0)
-            nuevo = 1 if ly >= 0.8 and ly > abs(lx) else 0 if ly < 0.3 else est
+            nuevo = 0 if MM.cardinal(p) else 1 if ly >= 0.8 and ly > abs(lx) else 0 if ly < 0.3 else est
             if nuevo != est:
                 self.flick["nitro"] = nuevo
                 if nuevo:
@@ -867,8 +881,13 @@ class Mando:
                     quiero.add(key)
         for k in self.mis_teclas - quiero:
             app.teclas.discard(k)
+        notificadas = getattr(self, "_direcciones_notificadas", set())
+        for k in MM.ORDEN:
+            if k in quiero - self.mis_teclas - notificadas:
+                app.evento_tecla(_Ev(k))
         for k in quiero:
             app.teclas.add(k)
+        self._direcciones_notificadas = set()
         self.mis_teclas = quiero
 
     # -------------------------------------------------------------------- ayuda
@@ -881,7 +900,11 @@ class Mando:
                     a = self.mapa[c].get(b, "nada")
                     if a != "nada":
                         out.append(f"{titulos[c]}. {self.nombre_boton(b).capitalize()}: {ACCIONES[a][0]}.")
-            for linea in PALANCAS_AYUDA.get(c, []):
+            lineas = PALANCAS_AYUDA.get(c, [])
+            p = getattr(self.app, "partida", None)
+            if c == "coche" and p is not None and MM.cardinal(p):
+                lineas = lineas[1:-1]  # El rumbo cardinal sustituye al volante y al gesto del nitro.
+            for linea in lineas:
                 out.append(f"{titulos[c]}. {rellenar(linea)}.")             # con la nomenclatura de ahora (1.8.4)
             if c + "_combo" in self.mapa:
                 mod = self.nombre_boton(COMBINAR).capitalize()
@@ -891,6 +914,9 @@ class Mando:
                     if a != "nada" and b != COMBINAR and (a, b in ("touchpad", "misc")) not in vistas:
                         vistas.add((a, b in ("touchpad", "misc")))
                         out.append(tr('{v}. {mod}, mantenido, más {nombre_boton}: {v2}.').format(v=(titulos[c]), mod=(mod), nombre_boton=(self.nombre_boton(b)), v2=(ACCIONES[a][0])))
+        p = getattr(self.app, "partida", None)
+        if p is not None and MM.cardinal(p) and MM.modo(p) != "pie":
+            out.append(tr("Con brújula al conducir, nadar o volar, la palanca izquierda elige un único punto cardinal. El eje dominante gana; los empates son verticales. Soltar permite perder velocidad sin cambiar el rumbo. Los botones asignados a arriba y abajo también son direcciones cardinales. En conducción con brújula, el gesto de la palanca hacia delante no activa el nitro; usa su acción asignada."))
         return out
 
 

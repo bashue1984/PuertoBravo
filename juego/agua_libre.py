@@ -9,7 +9,7 @@ import random
 
 import pygame
 
-from . import mundo as M
+from . import mundo as M, movimiento_modos as MM, equipo_especial
 from .i18n import tr
 from . import espiritu_estado as espiritu
 from . import alivio_actividades as AA, pecios, mochila, trucos_supervivencia as TS
@@ -325,6 +325,14 @@ def muelle(p, l):
 
 
 def tecla(p, ev):
+    if p.j.veh is None and MM.modo(p) == "agua" and ev.key in MM.FLECHAS and local(p):
+        if equipo_especial.incapacitado(p, p.j):
+            return True
+        if MM.giro(p, ev):
+            return True
+        if MM.cardinal(p) and getattr(ev, "nueva_pulsacion", False):
+            MM.fluido(p, 0., _velocidad_nado(p), p.app.teclas)
+        return MM.manual(p, ev, lambda dt: nadar(p, dt))
     v = p.j.veh
     if (ev.key != pygame.K_x or ev.mod & (pygame.KMOD_SHIFT | pygame.KMOD_CTRL | pygame.KMOD_ALT)
             or not local(p) or v is None or not en_agua(p, v)):
@@ -438,28 +446,42 @@ def cargar(p, d):
 
 
 
+def _velocidad_nado(p):
+    return (pecios.AJ("vel_propulsor") if p.con_propulsor() else 1.1) if p.buceando else 1.7
+
+
 def nadar(self, dt):
     """Un fotograma en el agua sin barco. Devuelve True si ha cambiado el mapa (te has ahogado o has llegado a tierra)."""
     if tierra_firme(self):
         self._fin_agua()
+        return False
+    dt = MM.tiempo(self, dt)
+    if dt <= 0:
         return False
     sin_limite, sin_fatiga = TS.aire(self), TS.fisico(self)
     j = self.j
     if not self.nadando:
         self.empezar_a_nadar()
     t = self.app.teclas
-    dx = (pygame.K_RIGHT in t) - (pygame.K_LEFT in t)
-    dy = (pygame.K_UP in t) - (pygame.K_DOWN in t)
+    vel = _velocidad_nado(self)
+    if equipo_especial.incapacitado(self, j):
+        self._marcha_fluida = None
+        dx = dy = 0.
+    elif MM.cardinal(self):
+        dx, dy = MM.fluido(self, dt, vel, t)
+    else:
+        av = int(pygame.K_UP in t) - .6 * int(pygame.K_DOWN in t)
+        rad = math.radians(j.rumbo)
+        dx, dy = math.sin(rad) * av * vel * dt, math.cos(rad) * av * vel * dt
     se_mueve = bool(dx or dy)
     if se_mueve:
-        n = math.hypot(dx, dy)
-        vel = (pecios.AJ("vel_propulsor") if self.con_propulsor() else 1.1) if self.buceando else 1.7
-        nx, ny = j.x + dx / n * vel * dt, j.y + dy / n * vel * dt
+        ox, oy = j.x, j.y
+        nx, ny = ox + dx, oy + dy
         if self.mundo.transitable(nx, ny) or (not self.buceando and tierra_firme(self, nx, ny)):
             j.x, j.y = nx, ny
             AA._estres().aliviar_continuo(self, dt)
-        j.rumbo = M.rumbo_a(dx, dy)
-        j.stats["metros_nadando"] = j.stats.get("metros_nadando", 0.0) + vel * dt
+        distancia = math.hypot(j.x - ox, j.y - oy)
+        j.stats["metros_nadando"] = j.stats.get("metros_nadando", 0.0) + distancia
         if tierra_firme(self):
             self._fin_agua()
             self.son("salpicadura", vol=.6)
