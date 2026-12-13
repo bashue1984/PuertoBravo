@@ -167,7 +167,8 @@ def test_rapido_sesenta_minutos_exactos_muerte_npc_y_jugador_inmortal_no_exime_a
     assert not j.get("agonia") and not C.estado(p).get("muerte_pendiente")
 
 
-def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(robot, monkeypatch):
+@pytest.mark.parametrize("fumador", [False, True])
+def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(robot, monkeypatch, fumador):
     p = _base(robot, monkeypatch)
     q = _persona(p)
     ident = next(iter(mochila.CATALOGO))
@@ -186,11 +187,29 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
             pagos.append(precio)
         return hecho
     monkeypatch.setattr(N, "_entrar", pagar_cuidado)
+    # El hábito pertenece al cuerpo y no depende del UUID aleatorio de la prueba.
+    from juego import salud_social as SS
+    salud_social = p.sis.salud_social
+    salud_social.estado(q)["fuma"] = fumador
+    fumar = salud_social.fumar
+    tabaco = []
+    def pagar_tabaco(actor=None):
+        antes = (q.dinero, q.tr_bolsillo["dinero"])
+        hecho = fumar(actor)
+        if actor is q and hecho:
+            precio = SS.AJ.entero("tabaco_precio")
+            assert q.dinero == antes[0] - precio
+            assert q.tr_bolsillo["dinero"] == antes[1] - precio
+            tabaco.append(precio)
+        return hecho
+    monkeypatch.setattr(salud_social, "fumar", pagar_tabaco)
     c = C.cuerpo(p, q)
     c["limite_dias"] = c["edad_dias"] + 1
     p.pasar_horas(24)
     assert c["agonia"]["causa"] == "vejez" and not q.muerto
-    assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos)
+    assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos) - sum(tabaco)
+    assert len(tabaco) == int(fumador)
+    assert salud_social.estado(q)["tabaco"] == int(fumador)
     salud = q.salud
     stats, dinero, credito = copy.deepcopy(p.j.stats), p.j.dinero, p.j.puntos_busqueda
     voz, dano = p.voz_persona, p.herir_por_otro
@@ -201,7 +220,7 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
     def herir(actor, cantidad, autor):
         causas.append((actor, cantidad, autor))
         if actor is q and cantidad >= q.salud and not q.muerto:
-            assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos)
+            assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos) - sum(tabaco)
             bolsillo_final.append(q.dinero)
         return dano(actor, cantidad, autor)
     monkeypatch.setattr(p, "voz_persona", oir)
@@ -216,7 +235,7 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
     dinero_suelto = [o for o in p.objetos if o.tipo == "dinero"]
     armas = [o for o in p.objetos if o.tipo == "arma"]
     cosas = [o for o in p.objetos if o.tipo == "valor"]
-    # El día anterior se pagaron cuidados reales: solo queda ese dinero,
+    # El día anterior se pagaron cuidados y, si fuma, tabaco: solo queda ese dinero,
     # no se repone la cartera inicial ni se inventa un premio por morir.
     assert len(bolsillo_final) == 1 and 0 < bolsillo_final[0] < 37
     assert q.necesidades_compras == sum(precio > 0 for precio in pagos)

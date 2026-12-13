@@ -76,12 +76,13 @@ def test_lote_nativo_consume_material_y_desbloquea_ambas_epocas(robot, monkeypat
     assert p.j.stats["fabricado"] == unidades
     assert ET.conocido(p, "sustancia", "laudano", "presente")
     assert ET.conocido(p, "sustancia", "laudano", "1929")
-    libro = copy.deepcopy(p.j.comunidad.empresa_temporal)
+    libro = copy.deepcopy(p.j.comunidad.empresa_temporal["planos"])
     assert creador in json.dumps(libro)
     ir(p, "casa_abuela")
     assert any(s["id"] == "laudano" for s in p.dato_adulto("sustancias"))
     assert PC.fabricable(p, p.sustancia("laudano"))
-    assert p.j.comunidad.empresa_temporal == libro
+    # El viaje y sus rentas tienen sus propios recibos; el plano no se vuelve a crear.
+    assert p.j.comunidad.empresa_temporal["planos"] == libro
     assert not p.j.sustancias.get("laudano")  # Los inventarios personales siguen separados.
 
 
