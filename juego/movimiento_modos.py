@@ -20,6 +20,9 @@ AJ = Ajustes("ajuste_movimiento", {
 
 
 def modo(p):
+    control = controlador(p)
+    if control is not None and control is not p:
+        return "tierra" if p.j.veh is not None else "pie"
     v = p.j.veh
     if v is not None:
         alt = float(getattr(v, "alt", 0.) or 0.)
@@ -79,7 +82,7 @@ def pulsar(app, k):
     if duenos is None:
         app._movimiento_duenos = duenos = {}
     p = getattr(app, "partida", None)
-    duenos[k] = dueno(p) if p is not None and app.pila and app.pila[-1] is p else None
+    duenos[k] = dueno(p) if p is not None and controlador(p) is not None else None
     bloqueadas = getattr(app, "_direcciones_bloqueadas", None)
     if bloqueadas is not None:
         bloqueadas.discard(k)
@@ -90,8 +93,23 @@ def evento(app, ev):
         pulsar(app, ev.key)
 
 
+def controlador(p):
+    if getattr(p.app, "partida", None) is not p or not p.app.pila:
+        return None
+    cima = p.app.pila[-1]
+    if cima is p:
+        return p
+    escena = getattr(p, "_combate_interior", None)
+    if (cima is escena and getattr(escena, "_recinto_control", False)
+            and escena.p is p and not escena.terminada):
+        return escena
+    return None
+
+
 def dueno(p):
-    return p.j, p.j.veh, p.mundo, getattr(p.app, "_movimiento_generacion", 0)
+    control = controlador(p)
+    mapa = control.mundo if control is not None and control is not p else p.mundo
+    return p.j, p.j.veh, mapa, getattr(p.app, "_movimiento_generacion", 0)
 
 
 def contexto(p):
@@ -110,7 +128,7 @@ def entrada(p, teclas):
 def permitir_evento(app, ev):
     p = getattr(app, "partida", None)
     return (ev.key not in FLECHAS or getattr(ev, "nueva_pulsacion", False)
-            or p is None or not app.pila or app.pila[-1] is not p
+            or p is None or controlador(p) is None
             or ev.key in entrada(p, {ev.key}))
 
 
@@ -143,9 +161,13 @@ def opuesta(rumbo, destino):
     return abs((destino - rumbo + 180.) % 360. - 180.) > 179.999
 
 
-def detener(p):
-    p._marcha_fluida = None
-    p._movimiento_credito = None
+def detener(p, *, vuelo_personal=False):
+    marcha = getattr(p, "_marcha_fluida", None)
+    credito = getattr(p, "_movimiento_credito", None)
+    if not vuelo_personal or marcha and marcha["contexto"][-2] == "aire":
+        p._marcha_fluida = None
+    if not vuelo_personal or credito and credito.get("medio") == "aire" and credito["contexto"][1] is None:
+        p._movimiento_credito = None
 
 
 def tiempo(p, dt):
@@ -168,14 +190,15 @@ def tiempo(p, dt):
 def manual(p, ev, avanzar):
     if (ev.key not in FLECHAS or not p.truco("pasos_manuales_libres") or p.en_servidor
             or p.online_activo() or p.es_anfitrion() or getattr(p.app, "enlace", None) is not None
-            or p.transicion or p.j.salud <= 0 or not p.app.pila or p.app.pila[-1] is not p):
+            or p.transicion or p.j.salud <= 0 or controlador(p) is None
+            or p.j.veh is not None and controlador(p) is not p):
         return False
     if not getattr(ev, "nueva_pulsacion", False):
         return True
     if preferencia(p) == "giro" and ev.key in (pygame.K_LEFT, pygame.K_RIGHT):
         return False
     dt = min(.1, max(.001, AJ("pulso_segundos")))
-    ctx = dueno(p)
+    ctx, medio = dueno(p), modo(p)
     credito = getattr(p, "_movimiento_credito", None)
     pendiente = credito["tiempo"] if credito and credito["contexto"] == ctx else 0.
     p._movimiento_credito = None
@@ -184,8 +207,8 @@ def manual(p, ev, avanzar):
         avanzar(dt)
     finally:
         p._movimiento_adelantando = False
-    if dueno(p) == ctx and p.app.partida is p and p.app.pila and p.app.pila[-1] is p:
-        p._movimiento_credito = dict(contexto=ctx, teclas=frozenset(p.app.teclas & FLECHAS), tiempo=pendiente + dt)
+    if dueno(p) == ctx and controlador(p) is not None:
+        p._movimiento_credito = dict(contexto=ctx, medio=medio, teclas=frozenset(p.app.teclas & FLECHAS), tiempo=pendiente + dt)
     return True
 
 

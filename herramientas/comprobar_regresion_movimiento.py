@@ -14,6 +14,8 @@ CONTROLES = [
      "opuesta_frena_hasta_cero"),
     ("tiempo del pulso una vez", "MM.tiempo = lambda p, dt: dt",
      "manual_vehiculo_inmediato"),
+    ("dueño del recinto interior", 'MM.dueno = lambda p: (p.j, p.j.veh, p.mundo, getattr(p.app, "_movimiento_generacion", 0))',
+     "movimiento_interior_conserva_dueno"),
     ("medio físico real", 'MM.modo = lambda p: "tierra" if p.j.veh else "pie"',
      "avion_en_tierra"),
 ]

@@ -19,3 +19,4 @@ pruebas/test_actualizacion_finalizar.py
 pruebas/test_actualizador.py
 pruebas/test_cheats_actualizaciones.py
 pruebas/test_espacio_actualizacion.py
+pruebas/test_combate_interiores.py

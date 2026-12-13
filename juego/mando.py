@@ -672,6 +672,9 @@ class Mando:
         cima = self.app.pila[-1]
         if isinstance(cima, Partida):
             return "coche" if cima.j.veh else "pie"
+        p = getattr(self.app, "partida", None)
+        if p is not None and MM.controlador(p) is cima:
+            return "coche" if p.j.veh else "pie"
         if isinstance(cima, (Menu, Dialogo)):
             return "menu"
         return "pantalla"
@@ -747,7 +750,7 @@ class Mando:
         self._accion(self.mapa[ctx].get(b, "nada"), ctx)
 
     def _accion(self, accion, ctx):
-        p = self.app.pila[-1]
+        p = self.app.partida if ctx in ("pie", "coche") else self.app.pila[-1]
         if accion == "menu_acciones":
             menu_acciones(self.app)
             return
@@ -817,7 +820,7 @@ class Mando:
                     self.t_rep = 0.14
                     self._tecla(d)
         elif ctx == "pie":
-            p = app.pila[-1]
+            p = app.partida
             mag = math.hypot(lx, ly)
             if MM.cardinal(p) and MM.modo(p) != "pie":
                 if max(abs(lx), abs(ly)) >= self.ZONA:
@@ -851,7 +854,7 @@ class Mando:
                 self._toque("rx", rx, K.K_a, K.K_d)
                 self._toque("ry", 0.0, K.K_s, K.K_w)
         elif ctx == "coche":
-            p = app.pila[-1]
+            p = app.partida
             if MM.cardinal(p):
                 if max(abs(lx), abs(ly)) >= self.ZONA:
                     quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)

@@ -31,11 +31,19 @@ def test_jetpack_normal_compra_real_sin_activar_trucos_y_vuela_fisicamente(robot
     assert not MP.comprar(p) and p.j.dinero == saldo
     modelo = copy.deepcopy(p.modelos["sedan"])
     vehiculos = list(p.vehiculos)
-    _elevar(robot)
+    # Esta prueba aísla los manejadores de vuelo de los servicios/tráfico del mundo.
+    assert MP.despegar(p, "jetpack")
+    for _ in range(70):
+        MP.paso(p, .05)
+    assert MP.altura(p) == MP.CLEARANCE
     x, y = p.pos()
     combustible = MP.guardar(p)["combustible"]
     hambre, sed, sueno = p.j.hambre, p.j.sed, p.j.sueno
-    robot.frames(20, mantener=(pygame.K_RIGHT, pygame.K_d), dt=.05)
+    p.app.inyectar(pygame.K_RIGHT, soltar=False)
+    p.app.teclas.add(pygame.K_d)
+    for _ in range(20):
+        MP.paso(p, .05)
+    p.app.teclas.clear()
     assert p.j.x > x and p.j.y == pytest.approx(y)
     assert MP.altura(p) > MP.CLEARANCE and p.vuelo_alt() == MP.altura(p)
     assert p.en_el_aire() and p.j.veh is None and p.vehiculos == vehiculos
