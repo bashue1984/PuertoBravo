@@ -10,6 +10,7 @@ import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu
+from . import guardado_idiomas
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -787,12 +788,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         misiones_captura.cargar(self, d)
         from . import misiones_seguimiento
         misiones_seguimiento.cargar(self, d)
-        from . import i18n
         jug = d.get("jugador", {})
-        if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
-            # El grafo ferroviario contiene etiquetas de tipos y claves del motor,
-            # no frases: traducir «set» a «juego» rompe sus conjuntos y referencias.
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos", "comercio_local_datos", "reparto_leche_datos", "trapero_datos"))
+        if isinstance(jug, dict):
+            d["jugador"] = guardado_idiomas.jugador(jug)
         self.j.rehabilitaciones = {}
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
