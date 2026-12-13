@@ -1,2 +1,12 @@
 pruebas/test_patrimonio_etiquetas.py
 pruebas/test_patrimonio_epocas.py
+pruebas/test_movimiento_medios.py
+pruebas/test_conduccion_cardinal.py
+pruebas/test_movilidad_personal.py
+pruebas/test_pasos_manuales.py
+pruebas/test_mando.py
+pruebas/test_agua_libre.py
+pruebas/test_vuelo_libre.py
+pruebas/test_espiritu_acciones.py
+pruebas/test_responsabilidad_chofer.py
+pruebas/test_esquemas_de_datos.py

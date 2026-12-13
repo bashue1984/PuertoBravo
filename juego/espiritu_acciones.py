@@ -86,7 +86,7 @@ class EspirituAcciones(Subsistema):
             if p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 p.j.rumbo = (p.j.rumbo + _numero("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
                 p.decir(p.rumbo_txt(), True)
-            elif p.truco("pasos_manuales_libres") and not getattr(ev, "repeat", False):
+            elif p.truco("pasos_manuales_libres") and getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
                 velocidad = self.velocidad()
                 self._mover({k}, _numero("paso_manual") / velocidad)
                 self.credito += _numero("paso_manual") / velocidad

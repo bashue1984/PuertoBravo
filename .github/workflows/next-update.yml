@@ -193,6 +193,24 @@ jobs:
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
           print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
+      - name: Detect missing remote-era labels
+        shell: python
+        run: |
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from juego import patrimonio_epocas as P
+          P.nombre_remoto = lambda p, nombre, mapa: nombre
+          result = pytest.main(["pruebas/test_patrimonio_etiquetas.py", "-q"])
+          if result != 1:
+              raise SystemExit("Missing-era-label mutation was not detected: " + str(result))
+          print("Missing remote-era labels detected by native menu coverage.")
+      - name: Detect movement regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_movimiento.py 2>&1 | Tee-Object -FilePath gate-evidence/movement-controls.log
+          exit $LASTEXITCODE
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

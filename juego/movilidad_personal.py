@@ -10,7 +10,7 @@ import pygame
 
 from .i18n import tr
 from .menus import Opcion
-from . import equipo_especial
+from . import equipo_especial, movimiento_modos as MM
 from . import agua_libre
 from . import vuelo
 from . import hiperimpulso
@@ -47,7 +47,7 @@ def iniciar(p):
     _silencio(p)
     p._movilidad_personal = _nuevo(p)
     p._movilidad_jugador = p.j
-    p._movilidad_credito = None
+    MM.detener(p)
 
 
 def _estado(p):
@@ -87,7 +87,7 @@ def _silencio(p):
 def _terminar(p):
     s = _estado(p)
     s.update(modo="", fase="tierra", alt=0.0, vz=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
-    p._movilidad_credito = None
+    MM.detener(p)
     _silencio(p)
 
 
@@ -283,23 +283,16 @@ def _velocidad(p):
 
 def _mover(p, dt, teclas):
     j = p.j
-    if p.cfg["movimiento"] == "brujula":
-        dx = int(pygame.K_RIGHT in teclas) - int(pygame.K_LEFT in teclas)
-        dy = int(pygame.K_UP in teclas) - int(pygame.K_DOWN in teclas)
-        n = math.hypot(dx, dy)
-        if not n:
-            return 0.0
-        dx, dy = dx / n, dy / n
-        j.rumbo = math.degrees(math.atan2(dx, dy)) % 360
+    if MM.cardinal(p):
+        dx, dy = MM.fluido(p, dt, _velocidad(p), teclas)
     else:
-        # Native key events turn the character in giro mode; Up/Down travel.
+        # Native key events turn the character; Up/Down retain their old rate.
         av = int(pygame.K_UP in teclas) - .6 * int(pygame.K_DOWN in teclas)
         rad = math.radians(j.rumbo)
-        dx, dy = math.sin(rad) * av, math.cos(rad) * av
-    vel = _velocidad(p)
+        dx, dy = math.sin(rad) * av * _velocidad(p) * dt, math.cos(rad) * av * _velocidad(p) * dt
     ox, oy = j.x, j.y
-    nx = min(p.mundo.ancho, max(0.0, ox + dx * vel * dt))
-    ny = min(p.mundo.alto, max(0.0, oy + dy * vel * dt))
+    nx = min(p.mundo.ancho, max(0.0, ox + dx))
+    ny = min(p.mundo.alto, max(0.0, oy + dy))
     if altura(p) >= CLEARANCE or _abierto(p, nx, ny):
         j.x, j.y = nx, ny
     distancia = math.hypot(j.x - ox, j.y - oy)
@@ -367,7 +360,7 @@ def paso(p, dt):
         return False
     if p.transicion:
         return True
-    dt = _numero(dt, maximum=.25)
+    dt = MM.tiempo(p, _numero(dt, maximum=.25))
     if not dt:
         return True
     incapacitado = equipo_especial.incapacitado(p, p.j)
@@ -377,18 +370,10 @@ def paso(p, dt):
     if (sin_motor or incapacitado) and s["fase"] not in ("aterrizando", FREEFALL):
         aterrizar(p)
     t = set() if incapacitado else p.app.teclas
-    movimiento = dt
-    credito = getattr(p, "_movilidad_credito", None)
-    flechas = frozenset(t & {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT})
-    if credito and credito["teclas"] == flechas and p.truco("pasos_manuales_libres"):
-        usado = min(movimiento, credito["tiempo"])
-        movimiento -= usado
-        credito["tiempo"] -= usado
-        if credito["tiempo"] <= 1e-9:
-            p._movilidad_credito = None
+    if incapacitado:
+        p._marcha_fluida = None
     else:
-        p._movilidad_credito = None
-    _mover(p, movimiento, t)
+        _mover(p, dt, t)
     if s["fase"] == FREEFALL:
         from .acrobacias import AJP
         s["vz"] = min(AJP("terminal"), s.get("vz", 0.0) + AJP("gravedad") * dt)
@@ -450,21 +435,15 @@ def tecla(p, ev):
     if k == pygame.K_w:
         p.decir(descripcion(p), True)
         return True
-    flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
-    if k not in flechas or not p.truco("pasos_manuales_libres"):
+    if k not in MM.FLECHAS:
         return False
     if equipo_especial.incapacitado(p, p.j):
         return True
-    if p.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
-        return False
-    if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+    if MM.giro(p, ev):
         return True
-    teclas = set(p.app.teclas) | {k}
-    duracion = .85 / max(.1, _velocidad(p))
-    _mover(p, duracion, teclas)
-    _costes(p, duracion)
-    p._movilidad_credito = dict(teclas=frozenset(teclas & flechas), tiempo=duracion)
-    return True
+    if MM.cardinal(p) and getattr(ev, "nueva_pulsacion", False):
+        MM.fluido(p, 0., _velocidad(p), p.app.teclas)
+    return MM.manual(p, ev, lambda dt: paso(p, dt))
 
 
 def comprar(p):

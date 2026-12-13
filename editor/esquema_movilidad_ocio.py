@@ -36,7 +36,15 @@ def aplicar(esquemas, secciones, tipos):
                 c("viaje_base", "Coste básico del viaje", "entero", minimo=0),
                 c("comida_reparto", "Coste básico del reparto", "entero", minimo=0),
                 c("transporte_minimo_metros", "Trayecto mínimo de transporte", "decimal", minimo=0)])
+    esquemas["ajuste_movimiento"] = dict(titulo=tr("Ritmos del movimiento"), resumen=lambda d: d.get("id", ""),
+        campos=[c("id", "Identificador", req=True)] + [
+            c(k, e, "decimal", minimo=.001, maximo=1000) for k, e in (
+                ("nado_aceleracion", "Aceleración al nadar"), ("nado_freno", "Frenada al nadar"),
+                ("nado_inercia", "Desaceleración al dejar de nadar"), ("vuelo_aceleracion", "Aceleración del vuelo personal"),
+                ("vuelo_freno", "Frenada del vuelo personal"), ("vuelo_inercia", "Desaceleración del vuelo personal"))] +
+            [c("pulso_segundos", "Segundos de una pulsación manual", "decimal", minimo=.001, maximo=.1)])
     for clave, titulo, esquema in (
+            ("ajuste_movimiento", tr("Ritmos del movimiento"), "ajuste_movimiento"),
             ("ayudas_movilidad", tr("Ayudas de movilidad"), "ayuda_movilidad"),
             ("cafeterias", tr("Cafeterías"), "cafeteria"),
             ("instalaciones_ocio", tr("Piscinas y equipos"), "instalacion_ocio"),
