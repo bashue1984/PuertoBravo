@@ -10,4 +10,4 @@ Weapons use the native workshop's queue, materials, upgrades, stock and distribu
 
 A genuine order may finish while the player observes as a spirit, provided the actual materials and work are completed at an eligible owned workshop. Its original commissioning identity is retained through saving and legitimate body changes. An observing spirit cannot place a new order, install an annex, supply a sample or collect goods. Legacy orders without commission records retain their ordinary output but do not invent a new discovery record.
 
-Substances use their own production facilities. The **Production and introduction of objects across eras** option controls these annexes. Prices, work durations and abstract production costs can be edited in `produccion_objetos.json` and the mod editor.
+Substances use their own production facilities. The **Manufacturing and introducing items across eras** option controls these annexes. Prices, work durations and abstract production costs can be edited in `produccion_objetos.json` and the mod editor.
