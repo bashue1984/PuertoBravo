@@ -37,6 +37,8 @@ The checkpoint at `984a147836127c5264e4a2fdfb1bae6d3ff0d57c`, [run 49092828512](
 
 At `48fde8917836a773c6df0c194890a5fa0e1dce0b`, [run 49093352172](https://github.com/bashue1984/PuertoBravo/actions/runs/49093352172), architecture and strict English passed. The 63 selected native suites recorded **1,326 passes, 10 failures and one pre-existing expected failure**. Core combat, gifts, both historical-partner genders, possession controls, possession interiors and the 29 possessed-car cases passed. Five driverless-vehicle failures exposed a possession query treating `None` as the active body; both queries now reject absent actors. One cached grocery scene retained its dead cashier pointer; entry now reconciles canonical staff. The other cases were a disabled-cheat clock fixture, two customer exits checked while still at the doorway, and an older robbery fixture bypassing the required explicit selection. Repairs retain the real movement, finite-money and identity assertions. The expanded gate below must pass before these source changes are considered verified.
 
+At `b3fe416d02a85e819505c67208514e4943a035a4`, [run 49095956665](https://github.com/bashue1984/PuertoBravo/actions/runs/49095956665), syntax and all 27 architecture checks passed. Strict English found one missing catalogue entry for the new mod's author name, `Puerto Bravo Community`; it is now explicitly preserved as a proper name. The native job was skipped until that catalogue repair.
+
 The expected failure is the existing stock-data editor report recorded in `esquemas_errores_conocidos.json`; new schema sections still require their own passing validation.
 
 ## Remaining combined-update work
