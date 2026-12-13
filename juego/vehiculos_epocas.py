@@ -147,6 +147,26 @@ class VehiculosEpocas(Subsistema):
         if f["modelo"] not in p.modelos:
             return
         token = fila["id"]
+        if fila["barco"]:
+            era = ET.epoca(p)
+            puertos = [l for l in p.lugares.values() if l.tipo == "embarcadero"
+                and ("1929" if getattr(p.mapas[l.mapa], "epoca", None) == 1929 else "presente") == era]
+            if not puertos:
+                return
+            puerto = min(puertos, key=lambda l: (l.mapa != p.mundo.id, (l.x-p.j.x)**2 + (l.y-p.j.y)**2, l.id))
+            documento = copy.deepcopy(fila["barco"])
+            documento.update(f)
+            documento["en"] = puerto.id
+            # Los barcos tienen una lista nativa de amarres y un único barco
+            # actualmente a flote. El traslado no pisa ese segundo registro.
+            if not any(de_ficha(b) == token for b in p.j.barcos):
+                p.j.barcos.append(documento)
+            fila["entregado"] = True
+            d["instancias"][token] = {"modelo": f["modelo"], "era": era,
+                "origen": viaje["origen"], "viaje": viaje["id"], "cuerpo": C.cuerpo(p)["id"]}
+            p.decir(tr("{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.").format(
+                nombre=documento.get("nombre", f["modelo"]), puerto=puerto.nombre), True)
+            return
         actual = next((v for v in p.vehiculos if getattr(v, "_rv_id", None) == token), None)
         limpiar_fichas(p, token)
         if actual is None:
@@ -154,12 +174,11 @@ class VehiculosEpocas(Subsistema):
             actual = p._veh_de_dict(f, x, y)
         actual.mio, actual.propio = fila["mio"], fila["propio"]
         if actual.mio:
-            p.mio_sec = max(p.mio_sec, int(fila["n"]))
-            actual.mio_n = int(fila["n"])
+            p.mio_sec = max([p.mio_sec] + [int(getattr(v, "mio_n", 0)) for v in p.vehiculos if v is not actual]) + 1
+            actual.mio_n = p.mio_sec
+            fila["destino_n"] = p.mio_sec
         actual.ia, actual.vel, actual.ocupado = None, 0., False
         actual.plaza = None
-        if fila["barco"]:
-            p.j.barco_actual = copy.deepcopy(fila["barco"])
         p.ultimo_veh = actual
         fila["entregado"] = True
         d["instancias"][token] = {"modelo": f["modelo"], "era": ET.epoca(p),

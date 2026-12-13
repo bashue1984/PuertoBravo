@@ -3,7 +3,7 @@ on:
   push:
     branches: [work/patrimonio-vehiculos-1861-20261213]
 permissions:
-  contents: read
+  contents: write
 jobs:
   revision:
     runs-on: windows-latest
@@ -28,3 +28,9 @@ jobs:
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --tb=short
       - name: Transacciones y traslados nativos
         run: python -m pytest pruebas/test_patrimonio_epocas.py pruebas/test_vehiculos_epocas.py -q --tb=short
+      - name: Regresión de títulos, rentas y rehabilitación
+        run: python -m pytest pruebas/test_sucesion_laboral.py pruebas/test_180_locales.py pruebas/test_187_alquileres.py pruebas/test_rehabilitacion.py pruebas/test_historica.py pruebas/test_esquemas_de_datos.py -q --tb=short
+      - name: Controles rotos y restaurados
+        run: python herramientas/control_bienes_temporales.py
+      - name: Fusión inglesa nativa
+        run: python herramientas/fusion_bienes_temporales.py

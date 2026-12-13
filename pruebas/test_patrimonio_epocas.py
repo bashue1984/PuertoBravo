@@ -158,7 +158,7 @@ def test_local_nativo_y_taller_armas_conservan_titulos_no_existencias(robot):
     from juego import locales as L
     p = partida(robot, permitir_trucos=False)
     pasado(p)
-    l = next(l for l in p.lugares.values() if l.tipo == "bar" and L.clase_de(p, l))
+    l = next(l for l in p.lugares.values() if (L.clase_de(p, l) or {}).get("id") == "bar" and not L.gestionado(p, l))
     w = next(l for l in p.lugares.values() if l.tipo == "taller_armas")
     p.j.dinero = P.precio(p, l) + P.precio(p, w) + 100
     assert P.comprar(p, l) and P.comprar(p, w)
@@ -239,3 +239,36 @@ def test_permiso_en_linea_y_cuerpo_observador_rechazan_compra(robot):
     p.en_servidor = False
     assert p.sis.espiritu.entrar("voluntario", truco=True)
     assert not P.comprar(p, l) and p.j.dinero == antes
+
+
+def test_dos_oyentes_de_la_misma_llegada_solo_cobran_una_vez(robot):
+    p = partida(robot, permitir_trucos=False)
+    antes = p.j.dinero
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) + 1
+    assert P.comprar(p, l)
+    tasa = P.ingreso_diario(p, l)
+    p.eventos.escuchar("viaje_temporal_completado", p.sis.patrimonio_epocas.completado)
+    ir(p, "casa_abuela")
+    assert p.j.dinero == antes + tasa * P.dias_acumulados()
+
+
+def test_encargado_se_conserva_en_mejoras_y_dos_epocas(robot):
+    p = partida(robot, permitir_trucos=False)
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) * 100
+    assert P.comprar(p, l)
+    puesto = copy.deepcopy(p.j.empresa[l.id]["antiguo_propietario"])
+    p.hon_mejorar(l)
+    p.hon_empleado(l, 1)
+    p.hon_empleado(l, -1)
+    p.hon_encargado(l)
+    assert p.j.empresa[l.id]["encargado"]
+    ir(p, "casa_abuela")
+    assert p.j.empresa[l.id]["antiguo_propietario"]["nombre"] == puesto["nombre"]
+    assert p.j.empresa[l.id]["encargado"]
+    pasado(p)
+    assert p.j.empresa[l.id]["antiguo_propietario"]["nombre"] == puesto["nombre"]
+    assert p.j.empresa[l.id]["encargado"]

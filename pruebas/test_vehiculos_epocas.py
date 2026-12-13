@@ -138,3 +138,49 @@ def test_fabricacion_no_completa_si_el_reloj_cambia_el_cuerpo(robot, monkeypatch
     assert F.fabricar(p, l, modelo) is None
     assert p.j.objetos[R.COMPONENTES] == piezas and p.j.dinero == euros
     assert not ET.conocido(p, "vehiculo", modelo["id"])
+
+
+def test_indices_de_propiedad_no_colisionan_entre_personas(robot):
+    p = partida(robot, permitir_trucos=False)
+    viejo = p.crear_vehiculo("taxi", *p.pos(), 0, None)
+    assert p.hacer_mio(viejo, callar=True)
+    viejo.mio_n = 1
+    token_viejo = V.ident(viejo)
+    pasado(p)
+    mo = antiguo(p)
+    nuevo = p.crear_vehiculo(mo["id"], *p.pos(), 0, None)
+    assert p.hacer_mio(nuevo, callar=True)
+    nuevo.mio_n = 1
+    token_nuevo = V.ident(nuevo)
+    assert V.seleccionar(p, nuevo)
+    ir(p, "casa_abuela")
+    ambos = [v for v in p.vehiculos if getattr(v, "_rv_id", None) in (token_viejo, token_nuevo)]
+    assert len(ambos) == 2 and len({v.mio_n for v in ambos}) == 2
+    assert all(p.es_mio(v) for v in ambos)
+
+
+def test_barco_importado_se_amarra_sin_pisar_barco_actual(robot):
+    p = partida(robot, permitir_trucos=False)
+    modelo = next(m for m in p.modelos.values() if m.get("barco"))
+    previo = {"modelo": modelo["id"], "nombre": "Barco presente", "salud": 71, "astillero": {"sonar": 1}}
+    p.j.barco_actual = copy.deepcopy(previo)
+    pasado(p)
+    v = p.crear_vehiculo(modelo["id"], *p.pos(), 0, None)
+    v.propio = True
+    v.salud = 53
+    v.litros = 9.2
+    v.equipo_especial = {"carga": {"botiquin": 3}}
+    p.j.barco_actual = {"modelo": modelo["id"], "nombre": "Barco pasado", "salud": 53, "astillero": {"bodega": 2}}
+    p.j.veh = v
+    assert V.seleccionar(p, v)
+    token = v._rv_id
+    ir(p, "casa_abuela")
+    assert p.j.barco_actual == previo
+    amarrados = [b for b in p.j.barcos if V.de_ficha(b) == token]
+    assert len(amarrados) == 1
+    assert amarrados[0]["salud"] == 53 and amarrados[0]["astillero"] == {"bodega": 2}
+    assert p.lugares[amarrados[0]["en"]].tipo == "embarcadero"
+    assert not any(getattr(x, "_rv_id", None) == token for x in p.vehiculos)
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    assert robot.p.j.barco_actual == previo
+    assert len([b for b in robot.p.j.barcos if V.de_ficha(b) == token]) == 1
