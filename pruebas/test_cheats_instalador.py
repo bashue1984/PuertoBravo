@@ -1,9 +1,11 @@
 """Ejecuta el instalador generado en copias privadas; no abre ningún juego real."""
 import ctypes
+import importlib
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -11,6 +13,7 @@ import time
 import pytest
 
 from juego import actualizador as A, edicion_comunidad as E, instalador_comunidad as IC
+from juego import actualizacion_carpetas as AC, actualizacion_finalizar as AF
 from pruebas.test_cheats_actualizaciones import _edicion, _marca
 
 
@@ -367,3 +370,176 @@ def test_instalador_y_recuperacion_nativos_conservan_player(monkeypatch, tmp_pat
         assert not (copia / rel).exists()
     assert not A.obsoleto_borrable("data/musica/menu/player", str(programa))
     assert not A.obsoleto_borrable("data/radio/PLAYER/sub/notas.txt", str(programa))
+
+
+def _intento_aislado(monkeypatch, tmp_path):
+    programa, nueva = _paquete(monkeypatch, tmp_path)
+    monkeypatch.setattr(A, "carpeta_programa", lambda: str(programa))
+    raiz = Path(A.carpeta_trabajo())
+    _poner(raiz, "juego/antiguo.bin", b"descarga anterior conservada")
+    _poner(raiz, "componentes/diario.json", b"diario de componentes conservado")
+    propia = Path(A.preparar_preparacion())
+    token = A.token_preparacion(str(propia))
+    destino = propia / "nueva"
+    nueva.rename(destino)
+    return programa, raiz, propia, token, destino
+
+
+@pytest.mark.parametrize("fallar", [False, True])
+def test_instalador_aislado_reabre_con_token_y_limpia_solo_su_preparacion(monkeypatch, tmp_path, fallar):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    antes = _archivos(programa / "data/source")
+    siguiente = _archivos(nueva / "data/source")
+    bat, copia = _generar(programa, nueva)
+    kernel, handle = _bloquear(programa / "data/source/bloqueado.py", 5) if fallar else (None, None)
+    try:
+        registro, arranque = _ejecutar(bat, programa)
+    finally:
+        if kernel is not None:
+            kernel.CloseHandle(handle)
+    esperado = "--actualizacion-fallida" if fallar else A.ARG_TRAS_ACTUALIZAR
+    assert arranque.split() == [esperado, "--preparacion-actualizacion", token]
+    assert ("TERMINADA mal" if fallar else "TERMINADA bien") in registro
+    assert _archivos(programa / "data/source") == (antes if fallar else siguiente)
+    importlib.reload(AC)
+    monkeypatch.setattr(sys, "argv", [str(programa / A.EJECUTABLE), *arranque.split()])
+    AF.finalizar(str(programa), sys.argv)
+    assert propia.is_dir() and copia.is_dir()
+    if not fallar:
+        monkeypatch.setattr(E, "VERSION", "9.0.0")
+        activa = Path(A.preparar_preparacion())
+        (activa / "descarga.parcial").write_bytes(b"otro intento activo")
+        AF.finalizar(str(programa), sys.argv)
+        assert not propia.exists() and not copia.exists()
+        assert (activa / "descarga.parcial").read_bytes() == b"otro intento activo"
+        assert Path(A.carpeta_preparacion()) == activa
+        assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
+    else:
+        assert _archivos(copia / "data/source") == antes
+    assert (raiz / "juego/antiguo.bin").read_bytes() == b"descarga anterior conservada"
+    assert (raiz / "componentes/diario.json").read_bytes() == b"diario de componentes conservado"
+
+
+def test_finalizacion_rechaza_inventarios_cambiados_y_reintenta_solo_al_restaurarlos(monkeypatch, tmp_path):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    bat, copia = _generar(programa, nueva)
+    _, arranque = _ejecutar(bat, programa)
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    argumentos = [str(programa / A.EJECUTABLE), *arranque.split()]
+    instalado = programa / "data/source/agregado.py"
+    datos = instalado.read_bytes()
+    instalado.write_bytes(b"instalacion modificada")
+    AF.finalizar(str(programa), argumentos)
+    assert propia.is_dir() and copia.is_dir()
+    instalado.write_bytes(datos)
+    respaldo = copia / "data/source/quitado.py"
+    original = respaldo.read_bytes()
+    respaldo.write_bytes(b"copia modificada")
+    AF.finalizar(str(programa), argumentos)
+    assert propia.is_dir() and copia.is_dir()
+    respaldo.write_bytes(original)
+    desconocido = copia / "nota_personal.txt"
+    desconocido.write_bytes(b"archivo que no pertenece al respaldo")
+    AF.finalizar(str(programa), argumentos)
+    assert propia.is_dir() and copia.is_dir()
+    assert desconocido.read_bytes() == b"archivo que no pertenece al respaldo"
+    desconocido.unlink()
+    _enlace(tmp_path, copia / "enlace")
+    AF.finalizar(str(programa), argumentos)
+    assert propia.is_dir() and copia.is_dir()
+    assert (tmp_path / "fuera/intacto.txt").read_text() == "inalterado"
+    os.rmdir(copia / "enlace")
+    AF.finalizar(str(programa), argumentos)
+    assert not propia.exists() and not copia.exists()
+    assert (raiz / "juego/antiguo.bin").read_bytes() == b"descarga anterior conservada"
+
+
+def test_limpieza_pendiente_por_bloqueo_se_reintenta_sin_instalar_otra_vez(monkeypatch, tmp_path):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    bat, copia = _generar(programa, nueva)
+    _, arranque = _ejecutar(bat, programa)
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    argumentos = [str(programa / A.EJECUTABLE), *arranque.split()]
+    actualizado = _archivos(programa / "data/source")
+    bloqueado = copia / "data/source/quitado.py"
+    kernel, handle = _bloquear(bloqueado, 1)
+    try:
+        AF.finalizar(str(programa), argumentos)
+        assert copia.is_dir() and bloqueado.is_file()
+    finally:
+        kernel.CloseHandle(handle)
+    importlib.reload(AC)
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE)])
+    assert not propia.exists() and not copia.exists()
+    assert _archivos(programa / "data/source") == actualizado
+    assert (raiz / "componentes/diario.json").read_bytes() == b"diario de componentes conservado"
+    propia.mkdir()
+    copia.mkdir()
+    (propia / "no_reclamar.txt").write_bytes(b"preparacion posterior")
+    (copia / "no_reclamar.txt").write_bytes(b"copia posterior")
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE)])
+    assert _archivos(programa / "data/source") == actualizado
+    assert (propia / "no_reclamar.txt").read_bytes() == b"preparacion posterior"
+    assert (copia / "no_reclamar.txt").read_bytes() == b"copia posterior"
+
+
+def test_plan_cambiado_no_autoriza_borrar_otra_copia_de_la_misma_version(monkeypatch, tmp_path):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    bat, copia = _generar(programa, nueva)
+    _, arranque = _ejecutar(bat, programa)
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    ajena = copia.parent / ("juego-" + ("0" * 32 if token != "0" * 32 else "1" * 32))
+    shutil.copytree(copia, ajena)
+    datos_ajenos = _archivos(ajena)
+    archivo = propia / "comunidad-instalar.json"
+    original = archivo.read_bytes()
+    plan = json.loads(original)
+    plan["copia"] = str(ajena)
+    archivo.write_text(json.dumps(plan), encoding="utf-8")
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE), *arranque.split()])
+    assert propia.is_dir() and copia.is_dir() and ajena.is_dir()
+    assert _archivos(ajena) == datos_ajenos
+    archivo.write_bytes(original)
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE), *arranque.split()])
+    assert not propia.exists() and not copia.exists()
+    assert _archivos(ajena) == datos_ajenos
+
+
+
+def test_instalacion_antigua_verificada_retira_copia_y_preparacion_fija(monkeypatch, tmp_path):
+    programa, nueva = _paquete(monkeypatch, tmp_path)
+    monkeypatch.setattr(A, "carpeta_programa", lambda: str(programa))
+    raiz = Path(A.carpeta_trabajo())
+    propia = raiz / "juego"
+    propia.mkdir(parents=True)
+    marca = {"formato": 1, "programa": AC._normal(str(programa)),
+             "carpeta": AC._normal(str(propia)), "pid": -1}
+    (propia / AC.MARCADOR).write_text(json.dumps(marca), encoding="utf-8")
+    destino = propia / "nueva"
+    nueva.rename(destino)
+    _poner(raiz, "componentes/diario.json", b"diario conservado")
+    bat, copia = _generar(programa, destino)
+    assert copia.name.isascii() and copia.name.isdigit()
+    _, arranque = _ejecutar(bat, programa)
+    assert arranque == A.ARG_TRAS_ACTUALIZAR
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    AF.finalizar(str(programa), [str(programa / A.EJECUTABLE), arranque])
+    assert not propia.exists() and not copia.exists()
+    assert (raiz / "componentes/diario.json").read_bytes() == b"diario conservado"
+    assert (programa / "data/config/opciones.json").read_text() == "opciones privadas inalteradas"
+    assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
+
+
+def test_cancelacion_de_limpieza_conserva_copia_hasta_el_arranque_siguiente(monkeypatch, tmp_path):
+    programa, raiz, propia, token, nueva = _intento_aislado(monkeypatch, tmp_path)
+    bat, copia = _generar(programa, nueva)
+    _, arranque = _ejecutar(bat, programa)
+    monkeypatch.setattr(E, "VERSION", "9.0.0")
+    argumentos = [str(programa / A.EJECUTABLE), *arranque.split()]
+    respaldo, preparacion = _archivos(copia), _archivos(propia)
+    AF.finalizar(str(programa), argumentos, cancelado=lambda: True)
+    assert _archivos(copia) == respaldo and _archivos(propia) == preparacion
+    AF.finalizar(str(programa), argumentos)
+    assert not propia.exists() and not copia.exists()
+    assert (programa / "data/partidas/ficha.pbs").read_bytes() == b"partida privada inalterada"
+    assert (programa / "data/config/opciones.json").read_text() == "opciones privadas inalteradas"

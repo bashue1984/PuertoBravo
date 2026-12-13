@@ -211,6 +211,13 @@ jobs:
         run: |
           python herramientas/comprobar_regresion_movimiento.py 2>&1 | Tee-Object -FilePath gate-evidence/movement-controls.log
           exit $LASTEXITCODE
+      - name: Detect updater isolation and verification regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_recuperacion_actualizaciones.py --control aislamiento 2>&1 | Tee-Object -FilePath gate-evidence/updater-isolation-control.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_recuperacion_actualizaciones.py --control verificacion 2>&1 | Tee-Object -FilePath gate-evidence/updater-verification-control.log
+          exit $LASTEXITCODE
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

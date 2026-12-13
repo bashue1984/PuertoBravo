@@ -337,8 +337,11 @@ def test_descargar_e_instalar_de_principio_a_fin(_edicion_oficial, robot, tmp_pa
     _elegir(robot, "Descargar e instalar")
     robot.frames(3)
     assert app.activo is False and "se actualiza y vuelve a abrirse" in robot.dicho()
-    assert os.path.isfile(trabajo / "juego" / "instalar_actualizacion.bat") and os.path.isfile(trabajo / "juego" / "nueva" / A.EJECUTABLE)
-    assert not os.path.exists(trabajo / "juego" / m["file"])                    # el ZIP ya no hace falta
+    propia = app.act_preparacion["trabajo"]
+    assert os.path.dirname(propia) == str(trabajo)
+    assert os.path.isfile(os.path.join(propia, "instalar_actualizacion.bat"))
+    assert os.path.isfile(os.path.join(propia, "nueva", A.EJECUTABLE))
+    assert not os.path.exists(os.path.join(propia, m["file"]))                    # el ZIP ya no hace falta
     assert lanzados == []                                             # en las pruebas no se lanza nada
 
 
@@ -360,7 +363,8 @@ def test_descarga_manipulada_no_se_instala(_edicion_oficial, robot, tmp_path, mo
     app.act_abrir = _red({info.urls[0]: datos[:-1] + b"X"})
     menus_actualizar.descargar(app, info)
     robot.frames(3)
-    assert app.activo is True and "no coincide" in robot.dicho() and not os.path.exists(trabajo / "juego")
+    assert app.activo is True and "no coincide" in robot.dicho()
+    assert not list(trabajo.glob("juego*"))
     assert lanzados == []
 
 

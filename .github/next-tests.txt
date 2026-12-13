@@ -10,3 +10,12 @@ pruebas/test_vuelo_libre.py
 pruebas/test_espiritu_acciones.py
 pruebas/test_responsabilidad_chofer.py
 pruebas/test_esquemas_de_datos.py
+pruebas/test_actualizacion_recuperacion.py
+pruebas/test_actualizacion_carpetas.py
+pruebas/test_actualizacion_fondo.py
+pruebas/test_185_actualizacion_preparada.py
+pruebas/test_cheats_instalador.py
+pruebas/test_actualizacion_finalizar.py
+pruebas/test_actualizador.py
+pruebas/test_cheats_actualizaciones.py
+pruebas/test_espacio_actualizacion.py
