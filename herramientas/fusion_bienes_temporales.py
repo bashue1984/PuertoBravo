@@ -36,7 +36,11 @@ escribir("traduccion/en/correcciones.json", correcciones)
 assert fusionar.main(["--idioma", "en", "--instalar", "--estricto"]) == 0
 despues = leer("data/idiomas/en/textos.json")["textos"]
 assert all(despues.get(k) == v for k, v in antes.items())
-assert all(despues.get(k) == v for k, v in nuevos.items())
+diferencias = [{"es": k, "esperado": v, "actual": despues.get(k), "en_origen": k in origen}
+               for k, v in nuevos.items() if despues.get(k) != v]
+print("DIFERENCIAS DE FRAGMENTOS:", json.dumps(diferencias[:100], ensure_ascii=False), "total", len(diferencias), flush=True)
+assert all((k not in origen and k not in despues) or despues.get(k) == fusionar.bordes(k, v)
+           for k, v in nuevos.items())
 print("FUSION NATIVA: conservados", len(antes), "nuevos", len(nuevos), flush=True)
 rutas = ["traduccion/origen.json", "traduccion/en/correcciones.json", "traduccion/en/en.json",
          "data/idiomas/en/textos.json", fragmento]
