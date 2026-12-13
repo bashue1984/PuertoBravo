@@ -106,6 +106,19 @@ def _filas(p, r):
                     and isinstance(f.get("ciclo_vida"), dict)
                     and f["ciclo_vida"].get("id") == r["cuerpo"]):
                 filas.append((mapa, fila))
+    interiores = getattr(p.j.comunidad, "interiores", {})
+    personal = interiores.get("personal", {}) if isinstance(interiores, dict) else {}
+    for clave, fila in personal.items() if isinstance(personal, dict) else ():
+        if not isinstance(fila, dict) or fila.get("rol") != "cajero" or fila.get("origen") != "interior_tienda":
+            continue
+        mapa, lugar = fila.get("mapa"), fila.get("lugar")
+        mundo = p.mapas.get(mapa)
+        if mundo is None or lugar not in mundo.lugares or clave != str(mapa) + "::" + str(lugar):
+            continue
+        f = fila.get("cuerpo", {})
+        if (isinstance(f, dict) and f.get("necesidades_id") == ident
+                and isinstance(f.get("ciclo_vida"), dict) and f["ciclo_vida"].get("id") == r["cuerpo"]):
+            filas.append((mapa, fila))
     return filas
 
 
@@ -204,6 +217,9 @@ def _sanar_fila(fila):
     referencia = _num(equipo.get("salud_sin_lesion"), 50.) if isinstance(equipo, dict) else 50.
     fila["salud"] = max(_num(fila.get("salud")), referencia)
     f["lesion_npc"] = {}
+    for k in ("t_gas", "ko"):
+        f.pop(k, None)
+    f.pop("reducido", None)
     for k in N.CAMPOS:
         f[k] = 0.0
     if isinstance(equipo, dict):

@@ -14,6 +14,7 @@ Nada de esto es obligatorio: sin banda, o sin prepararlo, el atraco es el de sie
 Los papeles, los números y las frases están en los datos (vida.json, secciones «golpes» y «papeles_golpe»).
 """
 from .i18n import tr
+from . import nucleo_lealtad as NL
 import math
 import random
 
@@ -177,6 +178,7 @@ class Golpes:
             f.setdefault("id", 0)
             f.setdefault("rango", "soldado")                     # una partida anterior, sin rangos: eran de la banda de verdad (banda_propia.py)
             f.setdefault("meritos", 0)
+            NL.poner(self, f, f["lealtad"])
         n = max(0, int(j.banda))
         while len(j.banda_gente) < n:
             j.banda_gente.append(self._ficha_banda())
@@ -212,9 +214,10 @@ class Golpes:
     def banda_echar(self, bid, callar=False):
         """Uno de la banda se va o se lo llevan: baja la cuenta, se borra su ficha y desaparece de tu lado."""
         j = self.j
-        if self.banda_ficha(bid) is None:
+        ficha = self.banda_ficha(bid)
+        if ficha is None:
             return
-        for e in [e for e in self.personas if getattr(e, "bid", None) == bid]:
+        for e in [e for e in self.personas if getattr(e, "bid", None) == bid and NL.corresponde(self, e, ficha)]:
             self.personas.remove(e)
         j.banda = max(0, j.banda - 1)
         self.banda_quitar_ficha(bid)
@@ -227,13 +230,16 @@ class Golpes:
         pares = []
         for e in presentes:
             f = self.banda_ficha(getattr(e, "bid", None))
+            if not NL.corresponde(self, e, f):
+                e.bid = None
+                continue
             if f is not None and f["id"] not in usados:
                 usados.add(f["id"])
                 pares.append((e, f))
             else:
                 e.bid = None
         for e in presentes:
-            if getattr(e, "bid", None) is not None:
+            if getattr(e, "bid", None) is not None or NL.actor_del_nucleo(self, e):
                 continue
             nombre = e.nombre.split(",")[0]
             libres = [f for f in fichas if f["id"] not in usados and f.get("baja", 0) < self.dia] or [f for f in fichas if f["id"] not in usados]
@@ -561,7 +567,7 @@ class Golpes:
             g["detenidos"].append(f["n"])
             self.son("esposas", cat="interfaz", vol=0.6)
             self.decir(AJ.frase("frases_vigilante_detenido", nombre=f["n"]))
-            delata = f["lealtad"] < AJ("delata_lealtad")
+            delata = not NL.leal(self, f) and f["lealtad"] < AJ("delata_lealtad")
             if delata or not self.det_detener(f, "golpe"):       # quien te delata se va; los demás, con la opción, se pueden sacar (detenidos.py, 1.8.3)
                 self.banda_echar(f["id"])
             self.j.stats["banda_detenidos"] = self.j.stats.get("banda_detenidos", 0) + 1
@@ -645,6 +651,8 @@ class Golpes:
 
     def _golpe_herido(self, g, r):
         f = r["ficha"]
+        if NL.protegido(self, f):
+            return
         r["fuera"] = True
         g["heridos"].append(f["n"])
         dias = random.randint(*sorted((AJ.entero("herido_dias_min"), AJ.entero("herido_dias_max"))))
@@ -786,7 +794,7 @@ class Golpes:
                 m.setdefault("recompensa", {})["dinero"] = neto
             for f in fichas:
                 f["exp"] = int(f.get("exp", 0)) + 1
-                f["lealtad"] = min(100, f["lealtad"] + AJ.entero("lealtad_exito"))
+                NL.poner(self, f, min(100, f["lealtad"] + AJ.entero("lealtad_exito")))
                 self.bp_merito(f, banda_propia.AJ.entero("merito_golpe"))      # cuenta para ascender
             self.j.stats["golpes_preparados"] = self.j.stats.get("golpes_preparados", 0) + 1
             if lista and botin and not callar:
@@ -802,8 +810,8 @@ class Golpes:
             m.setdefault("recompensa", {})["dinero"] = int(g["botin"])       # un reintento empieza con el botín entero
         se_van = []
         for f in fichas:
-            f["lealtad"] = max(0, f["lealtad"] - AJ.entero("lealtad_fracaso"))
-            if f["lealtad"] <= 0:
+            NL.poner(self, f, max(0, f["lealtad"] - AJ.entero("lealtad_fracaso")))
+            if not NL.leal(self, f) and f["lealtad"] <= 0:
                 se_van.append(f)
         for f in se_van:
             self.banda_echar(f["id"])
@@ -876,7 +884,7 @@ def menu_miembro(p, f, al_cambiar=None):
         f.setdefault("trato", {})[que] = p.dia
 
     def leal(puntos):
-        f["lealtad"] = max(0, min(100, int(f.get("lealtad", 50)) + int(puntos)))
+        NL.poner(p, f, max(0, min(100, int(f.get("lealtad", 50)) + int(puntos))))
 
     def hecho(texto):
         app.decir(texto + tr(' Lealtad {lealtad} de 100.').format(lealtad=(f['lealtad'])), True)
@@ -918,11 +926,13 @@ def menu_miembro(p, f, al_cambiar=None):
 
     def echar():
         def si():
+            del_nucleo = NL.leal(p, f)
             app.cerrar(conf)
             app.cerrar(mm)
             p.banda_echar(f["id"])
             app.decir(AJ.frase("frases_echar_banda", nombre=n), True)
-            p.sis.negocios.echado(f)                             # puede volver como rival (negocios_vida.py, 1.8.5)
+            if not del_nucleo:
+                p.sis.negocios.echado(f)                         # puede volver como rival (negocios_vida.py, 1.8.5)
             if al_cambiar:
                 al_cambiar()
         conf = Menu(app, tr('¿Echas a {n} de la banda? No vuelve').format(n=(n)), [Opcion(tr("No, que se quede"), lambda: app.cerrar(conf)), Opcion(tr('Sí, echar a {n}').format(n=(n)), si, ayuda=tr("Se va de la banda para siempre y deja de cobrar su paga."))])

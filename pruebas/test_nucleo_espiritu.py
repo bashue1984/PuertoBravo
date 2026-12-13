@@ -270,7 +270,7 @@ def test_espiritu_libera_incapacidad_fisica_y_fila_propias(robot):
     p, q, r = escenario(robot)
     q.lesion_npc = {"dolor": 90., "movilidad": .2}
     q.t_gas, q.ko, q.reducido = 12., 20., True
-    q.equipo_especial.update(aturdido=12., dormido=20.)
+    EE.estado(q).update(aturdido=12., dormido=20.)
     q.control_actor = {"aliento": 2.}
     activos = bienes(q)
     antes = fuente(p)
@@ -286,9 +286,12 @@ def test_espiritu_libera_incapacidad_fisica_y_fila_propias(robot):
 
 
 def test_espiritu_libera_incapacidad_en_fila_fuera_de_mapa(robot):
+    from juego import equipo_especial as EE, reacciones_derrota as RD
     p, q, r = escenario(robot)
     q.lesion_npc = {"dolor": 90.}
-    q.equipo_especial.update(aturdido=12., dormido=20.)
+    q.t_gas, q.ko, q.reducido = 12., 20., True
+    setattr(q, RD.MARCA, True)
+    EE.estado(q).update(aturdido=12., dormido=20.)
     N.guardar(p, actores=[q])
     p.personas.remove(q)
     fila = p._necesidades_npc["mapas"][p.mundo.id][0]
@@ -297,3 +300,60 @@ def test_espiritu_libera_incapacidad_en_fila_fuera_de_mapa(robot):
     assert not fila["cuerpo"]["lesion_npc"]
     assert not any(fila["cuerpo"]["equipo_especial"].get(k) for k in ("aturdido", "dormido"))
     assert fila["cuerpo"]["tr_bolsillo"] == activos
+    N.restaurar(p)
+    restaurado = next(a for a in p.personas if getattr(a, "necesidades_id", None) == r["necesidades_id"])
+    assert getattr(restaurado, "t_gas", 0.) == getattr(restaurado, "ko", 0.) == 0.
+    assert not getattr(restaurado, "reducido", False)
+    assert not EE.incapacitado(p, restaurado) and restaurado.activo
+    assert getattr(restaurado, RD.MARCA) is True
+
+
+def test_fila_de_personal_propietaria_religa_solo_con_recibo_exacto(robot):
+    p, q, r = escenario(robot)
+    lugar = next(l for l in p.mundo.lugares.values() if l.tipo == "tienda")
+    q.tag = "interior_tienda"
+    q.x, q.y = lugar.x, lugar.y
+    fila = {k: copy.deepcopy(getattr(q, k)) for k in N._BASE if hasattr(q, k)}
+    fila.update(mapa=lugar.mapa, lugar=lugar.id, rol="cajero", origen="interior_tienda",
+                x=q.x, y=q.y, muerto=False, ficha=copy.deepcopy(q.ficha), cuerpo=N.guardar_persona(q))
+    p.j.comunidad.interiores["personal"] = {lugar.mapa + "::" + lugar.id: fila}
+    anterior = C.cuerpo(p, q)["id"]
+    p.personas.remove(q)
+    activos = copy.deepcopy(fila["cuerpo"]["tr_bolsillo"])
+    assert NS.entrar(p, r["vida"]) and NS.reencarnar(p, r["vida"])
+    assert fila["cuerpo"]["ciclo_vida"] is r["vida"]
+    assert fila["cuerpo"]["tr_bolsillo"] == activos
+    assert fila["nucleo_transicion"]["anterior"] == anterior
+    assert NS.instantanea(p, fila)
+    adulterada = copy.deepcopy(fila)
+    adulterada["cuerpo"]["ciclo_vida"]["id"] = anterior
+    adulterada["nucleo_transicion"]["recibo"] = "otro"
+    assert not NS.instantanea(p, adulterada)
+
+
+def test_fila_cedida_o_ajena_no_adquiere_historial_del_nucleo(robot):
+    p, q, r = escenario(robot)
+    lugar = next(l for l in p.mundo.lugares.values() if l.tipo == "tienda")
+    fila = {"mapa": lugar.mapa, "lugar": lugar.id, "rol": "cedido", "origen": "interior_tienda",
+            "cuerpo_id": C.cuerpo(p, q)["id"]}
+    ajena = {"mapa": lugar.mapa, "lugar": lugar.id, "rol": "cajero", "origen": "desconocido",
+             "cuerpo": N.guardar_persona(q)}
+    p.j.comunidad.interiores["personal"] = {lugar.mapa + "::" + lugar.id: fila, "ajeno": ajena}
+    antes = copy.deepcopy(p.j.comunidad.interiores["personal"])
+    assert NS.entrar(p, q) and NS.reencarnar(p, q)
+    assert p.j.comunidad.interiores["personal"] == antes
+
+
+def test_espiritu_intrinseco_conserva_paso_y_punteria_sin_trucos(robot):
+    p, q, r = escenario(robot)
+    p.j.trucos["activos"] = []
+    p.cfg["atropellos_realistas"] = True
+    C.cuerpo(p, q)["edad_dias"] = 99 * C.ANIO
+    q.hambre = q.sed = q.sueno = 100.
+    assert N.paso_total(p, q) < 1. and N.punteria_total(p, q) < 1.
+    assert NS.entrar(p, q)
+    # Un estado físico antiguo o reinyectado no limita a la forma espiritual.
+    q.hambre = q.sed = q.sueno = 100.
+    assert N.paso_total(p, q) == N.punteria_total(p, q) == 1.
+    assert NE.espiritual(p, q) and not NE.ilimitado(p, q)
+    assert p.j.trucos["activos"] == []

@@ -22,7 +22,8 @@ from . import equipo_especial
 from . import denuncias_npc
 from . import vigilancia_bugs
 from . import misiones_seguimiento
-from . import justicia_npc
+from . import justicia_npc, posesion_estado as PE, control_recinto as CR, control_actor as CA
+from . import movimiento_modos as MM
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
@@ -79,7 +80,7 @@ def motivo_puerta(p, l):
             return universidad.AJ.frase("frases_cerrada", abre=f"{universidad.AJ.entero('abre')}:00")
     if museos.es_museo(p, l):
         m = museos.museo(l)
-        if not p.mus_abierto(m) and not (p.mus_puesto() >= 0 and p.mus_de_noche()):
+        if not p.mus_abierto(m) and not (not PE.activa(p) and p.mus_puesto() >= 0 and p.mus_de_noche()):
             if m["descanso"] and museos.DIAS[dia_semana(p)] == m["descanso"]:
                 return museos.AJ.frase("frases_descanso", dia=tr(m["descanso"]), museo=m["nombre"])
             return museos.AJ.frase("frases_cerrado", museo=m["nombre"], abre=hora_dicha(m["abre"] * 60))
@@ -170,13 +171,21 @@ def antes_transicion(p):
         p.app.cerrar(p.app.pila[-1])
 
 
-def abrir(p, l):
+def abrir(p, l, *, continuacion=None):
     if not espiritu.en_espiritu(p) and movilidad_personal.requiere_aterrizar(p):
         return False
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
         return False
-    motivo = "" if espiritu.en_espiritu(p) else motivo_puerta(p, l)
+    host = PE.actor(p)
+    if host is not None and (CR.sin_paso(p, host) or host.dist(l.x, l.y) > 7):
+        return False
+    if host is not None and not CR.publico(l):
+        p.decir(tr("Este cuerpo solo puede entrar en establecimientos públicos sin permisos especiales."), True)
+        return False
+    motivo = "" if (espiritu.en_espiritu(p) and host is None) or continuacion is not None else motivo_puerta(p, l)
+    if host is not None and continuacion is None and not N._abierto(p, l):
+        motivo = tr("La puerta está cerrada para este cuerpo.")
     if motivo:
         p.decir(motivo, True)
         return False
@@ -187,11 +196,31 @@ def abrir(p, l):
     estado = _cache(p).get(clave)
     s = estado if isinstance(estado, Escena) else Escena(p, l, estado)
     s.terminada = False
+    s.control = CR.Control(s)
+    if host is not None:
+        if continuacion is not None and CR.valida_guardado(p, host, continuacion, s.mundo) is not l:
+            return False
+        s.xy = (continuacion["x"], continuacion["y"]) if continuacion else (50., 44.)
+        s.rumbo = continuacion["rumbo"] % 360 if continuacion else CA.numero(CA.estado(host).get("rumbo"))
+        MM.limpiar(p.app)
     s.actualizar_actores()
     _cache(p)[clave] = s
     p._combate_interior = s
     p.app.abrir(s)
     return True
+
+
+def entrar_poseido(p):
+    q = PE.actor(p)
+    if CR.sin_paso(p, q) or getattr(p, "_combate_interior", None) is not None:
+        return False
+    lugares = [l for l in p.mundo.lugares.values() if es_edificio(l) and q.dist(l.x, l.y) <= 7]
+    if not lugares:
+        p.decir(tr("El cuerpo debe acercarse a una puerta abierta para entrar."), True)
+        return False
+    l = min(lugares, key=lambda l: q.dist(l.x, l.y))
+    p.sis.posesion._cerrar_menus()
+    return abrir(p, l)
 
 
 def con_menu(p, l, menu):
@@ -264,6 +293,7 @@ class Escena:
         self.rumbo = 0.
         self._contexto = None
         self.terminada = False
+        self.control = CR.Control(self)
         d = guardado if isinstance(guardado, dict) else {}
         for fila in d.get("objetos", []) if isinstance(d.get("objetos", []), list) else []:
             if not isinstance(fila, dict) or fila.get("tipo") not in ("dinero", "municion", "arma", "valor"):
@@ -294,12 +324,27 @@ class Escena:
                 actuales.append(q)
         self.gente = [q for q in actuales if getattr(q, "necesidades_lugar", None) == self.l.id
                       and getattr(q, "necesidades_mapa", None) == self.l.mapa]
+        host = self.control.host
+        if host is not None and host not in self.gente:
+            self.gente.append(host)
         for i, q in enumerate(self.gente):
             self.posiciones.setdefault(q, (44. + (i % 5) * 3, 50. + ((i // 5) % 4) * 3))
 
+    def controlador(self):
+        return self.control.actor()
+
+    def pose_control(self):
+        return self.control.pose()
+
+    def poner_pose_control(self, x, y, rumbo):
+        self.control.poner(x, y, rumbo)
+
+    def control_valido(self):
+        return self.control.vigente()
+
     def al_entrar(self):
         self.app.mez.entorno = "interior"
-        if espiritu.observador(self.p):
+        if espiritu.observador(self.p) and not PE.activa(self.p):
             self.app.decir(tr("Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.").format(lugar=self.l.nombre), True)
             return
         self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente)), True)
@@ -309,8 +354,18 @@ class Escena:
                 "explosiones": [_plano(e, _EXPLOSION) for e in self.explosiones],
                 "fuegos": [_plano(f, _FUEGO) for f in self.fuegos]}
 
+    def ejecutar(self, funcion):
+        """Los callbacks pendientes no pueden reabrir una escena caducada."""
+        if self.terminada or not self.control_valido() or getattr(self.p, "_combate_interior", None) is not self:
+            return False
+        with self.contexto():
+            funcion()
+        return True
+
     @contextmanager
     def contexto(self):
+        if self.terminada or not self.control_valido() or getattr(self.p, "_combate_interior", None) is not self:
+            raise RuntimeError("El recinto ya no pertenece a este controlador")
         if self._contexto is not None:
             yield
             return
@@ -321,14 +376,16 @@ class Escena:
             self.restaurar()
 
     def activar(self):
+        if self.terminada or not self.control_valido() or getattr(self.p, "_combate_interior", None) is not self:
+            return False
         p, j = self.p, self.p.j
         campos = ("mundo", "personas", "vehiculos", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
                   "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
         anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
         cuerpos = {q: {k: getattr(q, k, _AUSENTE) for k in ("x", "y", "bloque", "mapa", "_interior_pos_original")}
                    for q in self.gente}
-        v = j.veh
-        self._contexto = (anterior, cuerpos, (j.x, j.y, j.rumbo), v,
+        v = self.control.vehiculo()
+        self._contexto = (anterior, cuerpos, self.pose_control(), v,
                           {k: getattr(v, k, _AUSENTE) for k in _POSE} if v else {})
         p.mundo, p.personas, p.vehiculos = self.mundo, list(self.gente), [v] if v else []
         p.objetos, p.explosiones, p.vc_fuegos = self.objetos, self.explosiones, self.fuegos
@@ -337,16 +394,20 @@ class Escena:
         p._tr_arrojados_objetivos = self.proyectiles
         p.reflejos = self.reflejos
         p._necesidades_mapa_exterior = self.l.mapa
-        j.x, j.y, j.rumbo = *self.xy, self.rumbo
+        self.poner_pose_control(*self.xy, self.rumbo)
         if v is not None:
             v.x, v.y, v.rumbo, v.vel, v.alt, v.vz, v.fase, v.volando = *self.xy, self.rumbo, 0., 0., 0., "tierra", False
         for q, antes in cuerpos.items():
             q._interior_pos_original = (antes["x"], antes["y"])
-            q.x, q.y = self.posiciones[q]
+            q.x, q.y = self.xy if q is self.control.host else self.posiciones[q]
             q.bloque, q.mapa = None, self.mundo.id
         ciclo_vida.soltar_pendientes(p, self.l)
+        return True
+
     def guardado(self, funcion):
         """Una llamada nativa a guardar durante un golpe conserva la escena exterior."""
+        if self.terminada or not self.control_valido() or getattr(self.p, "_combate_interior", None) is not self:
+            return None
         dentro = self._contexto is not None
         if dentro:
             self.restaurar()
@@ -362,7 +423,7 @@ class Escena:
         anterior, cuerpos, pose, v, vp = self._contexto
         self._contexto = None
         p, j = self.p, self.p.j
-        self.xy, self.rumbo = p.pos(), v.rumbo if v else j.rumbo
+        self.xy, self.rumbo = self.pose_control()[:2], v.rumbo if v else self.pose_control()[2]
         self.objetos, self.explosiones, self.fuegos = p.objetos, p.explosiones, p.vc_fuegos
         self.objetivo, self.proyectiles = p.objetivo, p._tr_arrojados_objetivos
         self.reflejos = p.reflejos
@@ -378,7 +439,8 @@ class Escena:
                 p.__dict__.pop(k, None)
             else:
                 setattr(p, k, valor)
-        j.x, j.y, j.rumbo = pose
+        if self.control.host is None:
+            self.poner_pose_control(*pose)
         if v is not None:
             for k, valor in vp.items():
                 if valor is _AUSENTE:
@@ -393,6 +455,9 @@ class Escena:
         stop_audio(self.p)
         self.restaurar()
         self.terminada = True
+        if self.control.host is not None:
+            self.p.j.posesion.datos.pop("interior", None)
+            MM.limpiar(self.app)
         if getattr(self.p, "_combate_interior", None) is self:
             self.p._combate_interior = None
         self.app.mez.situar_oyente(*self.p.pos(), self.p.frente())
@@ -404,8 +469,9 @@ class Escena:
 
     def tecla(self, ev):
         p, k = self.p, ev.key
-        if not permitido(p, self.l):
-            antes_transicion(p)
+        if self.terminada or not self.control_valido() or not permitido(p, self.l):
+            if getattr(p, "_combate_interior", None) is self:
+                antes_transicion(p)
             return
         if k == pygame.K_ESCAPE:
             self.app.cerrar(self)
@@ -424,7 +490,9 @@ class Escena:
         if k not in permitidas:
             return
         with self.contexto():
-            if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if k in (pygame.K_RETURN, pygame.K_KP_ENTER) and PE.activa(p):
+                p.sis.posesion.tecla(ev)
+            elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 cerca = [o for o in p.objetos if o.dist(*p.pos()) < 3]
                 if cerca:
                     p.recoger(min(cerca, key=lambda o: o.dist(*p.pos())))
@@ -437,8 +505,10 @@ class Escena:
 
     def actualizar(self, dt):
         p = self.p
-        if self.terminada or not permitido(p, self.l):
-            antes_transicion(p)
+        p.sis.posesion.vigilar()
+        if self.terminada or not self.control_valido() or not permitido(p, self.l):
+            if getattr(p, "_combate_interior", None) is self:
+                antes_transicion(p)
             return
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
@@ -458,16 +528,20 @@ class Escena:
                     c = p.mez.sonar(sonido, xy=pos, vol=ganancia, maxd=maxd, ref=ref, tono=.94, toma=toma, reflejo=True)
                     c.velo = .55
             p.mayus_soltada()
-            if p.j.veh is None:
+            if PE.activa(p):
+                p.sis.posesion.mover(mundo)
+            elif p.j.veh is None:
                 if not p.sis.espiritu_acciones.mover(propio):
                     p.caminar(propio)
-            p.actualizar_combate(propio)
+            p.actualizar_combate(mundo if PE.activa(p) else propio)
             p.sis.espiritu_acciones.actualizar(propio)
             if self.terminada or p.transicion:
                 return
             if mundo > 0:
                 equipo_especial.paso(p, mundo)
                 p._tiempo(mundo)
+                if self.terminada or p.transicion:
+                    return
                 denuncias_npc.paso(p, mundo)
                 vigilancia_bugs.paso(p, mundo)
                 p.actualizar_personas(mundo, entorno=False)
@@ -481,6 +555,9 @@ class Escena:
                 TM._minas(p, mundo)
                 TM._fuego(p, mundo)
             TM._recoger(p)
+            p.sis.posesion.vigilar()
+            if self.terminada:
+                return
             p.mez.situar_oyente(*p.pos(), p.frente())
         if mundo > 0 and not self.terminada:
             misiones_seguimiento.desde_interior(p, mundo)

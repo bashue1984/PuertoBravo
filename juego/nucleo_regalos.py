@@ -70,6 +70,33 @@ def inventario(p, q, jugador):
     return filas
 
 
+class ConfirmacionRegalo(Menu):
+    """La cancelación propia ocurre aunque el guardián general rechace callbacks."""
+    def __init__(self, app, sistema, oferta, *args, **kw):
+        self.sistema, self.oferta = sistema, oferta
+        super().__init__(app, *args, **kw)
+
+    def _vigilar(self):
+        if self.sistema._vigente(self.oferta):
+            return True
+        self.sistema.cancelar_oferta(self.oferta)
+        if self.app.pila and self.app.pila[-1] is self:
+            self.app.cerrar(self)
+        return False
+
+    def tecla(self, ev):
+        if self._vigilar():
+            super().tecla(ev)
+
+    def actualizar(self, dt):
+        if self._vigilar():
+            super().actualizar(dt)
+
+    def cerrado(self):
+        self.sistema.cancelar_oferta(self.oferta)
+        super().cerrado()
+
+
 @registrar
 class RegalosNucleo(Subsistema):
     nombre = "nucleo_regalos"
@@ -108,6 +135,10 @@ class RegalosNucleo(Subsistema):
         o, self.oferta, self._menu = self.oferta, None, None
         if o is not None and o["registro"].get("pendiente", {}).get("id") == o["id"]:
             o["registro"].pop("pendiente", None)
+
+    def cancelar_oferta(self, o):
+        if self.oferta is o:
+            self.cancelar()
 
     def _actual(self, q, d, jugador):
         for fila in inventario(self.p, q, jugador):
@@ -157,7 +188,7 @@ class RegalosNucleo(Subsistema):
 
     def aceptar(self, o):
         if self._menu is None or not self.p.app.pila or self.p.app.pila[-1] is not self._menu or not self._vigente(o):
-            self.cancelar()
+            self.cancelar_oferta(o)
             return False
         p, q, d, jugador = self.p, o["q"], o["objeto"], o["jugador"]
         b = I.preparar(p, q)
@@ -204,12 +235,12 @@ class RegalosNucleo(Subsistema):
                 p.app.cerrar(pantalla)
         def rechazar():
             if p.app.pila and p.app.pila[-1] is pantalla:
-                self.cancelar()
+                self.cancelar_oferta(o)
                 p.app.cerrar(pantalla)
-        pantalla = Menu(p.app, titulo, [
+        pantalla = ConfirmacionRegalo(p.app, self, o, titulo, [
             Opcion(tr("Aceptar regalo"), aceptar, ayuda=tr("Mueve solamente la pertenencia ofrecida, una vez. No roba ni cambia su procedencia.")),
             Opcion(tr("Rechazar regalo"), rechazar, ayuda=tr("No entrega nada. El objeto sigue con su dueño.")),
-        ], al_cerrar=self.cancelar)
+        ], al_cerrar=lambda: self.cancelar_oferta(o))
         self._menu = pantalla
         p.app.abrir(pantalla)
 
@@ -245,6 +276,6 @@ class RegalosNucleo(Subsistema):
             Opcion(tr("Ofrecer un regalo propio"), ofrecer, ayuda=tr("Elige una pertenencia real y confirma su entrega. Nunca reemplaza ni borra equipo ajeno.")),
             Opcion(tr("Preguntar si quiere hacerte un regalo"), pedir,
                    ayuda=tr("El miembro elige un objeto de su bolsillo o munición sobrante. Tú puedes aceptar o rechazar; conserva su arma y protección.")),
-        ], al_cerrar=self.cancelar)
+        ])
         p.app.abrir(pantalla)
         return True

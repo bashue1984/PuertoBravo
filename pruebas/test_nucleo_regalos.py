@@ -259,3 +259,41 @@ def test_espiritu_y_reencarnacion_del_miembro_exigen_otra_oferta_real(robot):
     _elegir(robot, "Aceptar regalo")
     assert p.j.mochila == [] and q.tr_bolsillo["objetos"] == [objeto]
     assert ficha["regalos"]["entregas"] == 1
+
+
+def test_cambio_de_control_cancela_pendiente_sin_necesitar_callback_de_menu(robot):
+    p, q = _preparar(robot)
+    objeto = _objeto()
+    p.j.mochila = [objeto]
+    _oferta_propia(robot, p, q, mochila.CATALOGO[objeto["id"]]["nombre"])
+    confirmacion = p.app.pila[-1]
+    p.sis.posesion.generacion += "-otro"
+    robot.frames(1, dt=.05)
+    assert confirmacion not in p.app.pila
+    assert p.sis.nucleo_regalos.oferta is None
+    assert "pendiente" not in NE.ficha(p, q)["regalos"]
+    assert p.j.mochila == [objeto] and q.tr_bolsillo["objetos"] == []
+
+
+def test_cerrar_o_rechazar_confirmacion_antigua_no_cancela_otro_regalo(robot):
+    p, q = _preparar(robot)
+    objeto = _objeto()
+    p.j.mochila = [objeto]
+    _oferta_propia(robot, p, q, mochila.CATALOGO[objeto["id"]]["nombre"])
+    anterior = p.app.pila[-1]
+    sistema = p.sis.nucleo_regalos
+    vieja = sistema.oferta
+    rechazar = next(o.accion for o in anterior.opciones if o.texto == "Rechazar regalo")
+    _oferta_propia(robot, p, q, mochila.CATALOGO[objeto["id"]]["nombre"])
+    nueva = sistema.oferta
+    actual = p.app.pila[-1]
+    assert nueva is not vieja and nueva["id"] != vieja["id"]
+    assert sistema.aceptar(vieja) is False
+    rechazar()
+    p.app.cerrar(anterior)
+    assert p.app.pila[-1] is actual and sistema.oferta is nueva
+    assert NE.ficha(p, q)["regalos"]["pendiente"]["id"] == nueva["id"]
+    assert p.j.mochila == [objeto] and q.tr_bolsillo["objetos"] == []
+    _elegir(robot, "Aceptar regalo")
+    assert p.j.mochila == [] and q.tr_bolsillo["objetos"] == [objeto]
+    assert NE.ficha(p, q)["regalos"]["entregas"] == 1

@@ -23,6 +23,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -337,6 +338,8 @@ class BandaTareas(Subsistema):
         tipo, _, x = arg.partition("|")
         objetivo = self._objetivo_txt(arg)
         if azar.random() * 100 < AJ("seguir_pillado") * (1.5 - f.get("nervios", 50) / 100.0):
+            if NL.protegido(p, f):
+                return tr("{n} es descubierto siguiendo a {objetivo}, pero regresa sin heridas ni información.").format(n=f["n"], objetivo=objetivo)
             f["baja"] = p.dia + AJ.entero("seguir_baja")
             return AJ.frase("frases_seguir_pillado", n=f["n"], objetivo=objetivo)
         if azar.random() * 100 >= AJ("seguir_prob") * (0.5 + f.get("nervios", 50) / 100.0):
@@ -382,17 +385,17 @@ class BandaTareas(Subsistema):
                 self._caja(botin)
             p.cambiar_reputacion(AJ("venganza_fama"))
             for o in p.banda_fichas():
-                o["lealtad"] = min(100, int(o.get("lealtad", 50)) + AJ.entero("venganza_lealtad"))
+                NL.poner(self.p, o, min(100, int(o.get("lealtad", 50)) + AJ.entero("venganza_lealtad")))
             f["tarea"] = ""
             return AJ.frase("frases_venganza", n=f["n"], banda=banda, euros=euros(botin))
         tirada = azar.random() * 100
         f["tarea"] = ""
-        if tirada < AJ("venganza_muere"):
+        if tirada < AJ("venganza_muere") and not NL.protegido(p, f, mortal=True):
             if hasattr(p, "fun_caido"):
                 p.fun_caido(f, avisar=False)
             p.banda_echar(f["id"], callar=True)
             return AJ.frase("frases_venganza_muere", n=f["n"], banda=banda)
-        if tirada < AJ("venganza_muere") + AJ("venganza_herido"):
+        if tirada < AJ("venganza_muere") + AJ("venganza_herido") and not NL.protegido(p, f):
             f["baja"] = p.dia + AJ.entero("herido_dias")
             return AJ.frase("frases_venganza_herido", n=f["n"], banda=banda)
         return ""

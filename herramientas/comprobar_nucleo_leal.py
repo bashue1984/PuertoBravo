@@ -9,6 +9,14 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "riesgos": (
+        "from juego import nucleo_lealtad as NL\n"
+        "NL.protegido = lambda *a, **kw: False\n",
+        "test_nucleo_riesgos_banda.py::test_venganza_fallida_no_mata_con_proteccion_pero_no_regala_victoria[invencible]"),
+    "lealtad": (
+        "from juego import nucleo_lealtad as NL\n"
+        "NL.leal = lambda *a: False\n",
+        "test_nucleo_lealtad_banda.py::test_traicion_nativa_no_roba_ni_deserta_antes_de_efectos"),
     "proteccion": (
         "from juego import nucleo_estado as NE\n"
         "NE.unidos = lambda *a: False\n",

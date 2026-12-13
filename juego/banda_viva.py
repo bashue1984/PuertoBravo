@@ -22,6 +22,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -165,7 +166,7 @@ class BandaViva(Subsistema):
         trato = f.setdefault("trato", {})
         if trato.get("charla") != p.dia:
             trato["charla"] = p.dia
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("charla_lealtad"))
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("charla_lealtad")))
 
     def opciones_ficha(self, f, hablar):
         """Lo que se puede hablar con alguien de tu banda (en su menú de la banda)."""
@@ -238,7 +239,7 @@ class BandaViva(Subsistema):
             ahora = self.cambiar_relacion(a, b, azar.uniform(-AJ("deriva"), AJ("deriva") * 1.2))
             if antes < AJ("amigos") <= ahora:
                 avisos.append(AJ.frase("frases_amigos", a=a["n"], b=b["n"]))
-            if ahora <= AJ("pelea_bajo") and azar.random() * 100 < AJ("pelea_pct") and not self._aviso("pelea", a, b):
+            if not NL.mutuos(self.p, a, b) and ahora <= AJ("pelea_bajo") and azar.random() * 100 < AJ("pelea_pct") and not self._aviso("pelea", a, b):
                 self._nuevo_aviso("pelea", a, otro=b, texto=AJ.frase("frases_pelea", a=a["n"], b=b["n"]))
             if ahora >= AJ("pareja_alto") and self.pareja_de(a) is None and self.pareja_de(b) is None and azar.random() * 100 < AJ("pareja_pct") \
                     and not self.p.sis.banda_romance.es_tuyo(a) and not self.p.sis.banda_romance.es_tuyo(b):
@@ -345,7 +346,7 @@ class BandaViva(Subsistema):
         t = x["tipo"]
         if t == "romance":
             return p.sis.banda_romance.resolver(x, como)
-        sube = lambda q, n: q.__setitem__("lealtad", max(0, min(100, int(q.get("lealtad", 50)) + n)))
+        sube = lambda q, n: NL.poner(p, q, max(0, min(100, int(q.get("lealtad", 50)) + n)))
         if t in ("dinero", "ayuda"):
             if como == "dar":
                 n = int(x.get("euros", 0))
@@ -416,16 +417,18 @@ class BandaViva(Subsistema):
             if f is None:
                 continue
             if x["tipo"] == "pelea" and o is not None:
+                if NL.mutuos(p, f, o) or NL.protegido(p, o):
+                    continue
                 o["baja"] = max(int(o.get("baja", 0) or 0), p.dia + 2)
                 for z in (f, o):
-                    z["lealtad"] = max(0, int(z.get("lealtad", 50)) - AJ.entero("ignorar_lealtad"))
+                    NL.poner(self.p, z, max(0, int(z.get("lealtad", 50)) - AJ.entero("ignorar_lealtad")))
                 p.decir(AJ.frase("frases_pelea_sola", a=f["n"], b=o["n"]))
             elif x["tipo"] == "boda":
                 self.resolver(x, "no")
             elif x["tipo"] == "romance":
                 p.sis.banda_romance.resolver(x, "no")
             else:
-                f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("ignorar_lealtad") // 2)
+                NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("ignorar_lealtad") // 2))
 
     def opciones_movil(self, Opcion_):
         st = self.j.banda_viva
@@ -468,10 +471,10 @@ class BandaViva(Subsistema):
         if f is None:
             return ""
         if int(f.get("nervios", 50)) >= 70:
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + 1)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
             t = AJ.frase("frases_matar_le_gusta", n=f["n"])
         else:
-            f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("matar_lealtad"))
+            NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("matar_lealtad")))
             t = AJ.frase("frases_matar", n=f["n"])
         st.opiniones = (st.opiniones + [t])[-5:]
         return t
@@ -484,7 +487,7 @@ class BandaViva(Subsistema):
         if not d:
             return ""
         for f in self.fichas():
-            f["lealtad"] = max(0, min(100, int(f.get("lealtad", 50)) + d))
+            NL.poner(self.p, f, max(0, min(100, int(f.get("lealtad", 50)) + d)))
         t = AJ.frase("frases_botin_bien" if d > 0 else "frases_botin_mal")
         self.j.banda_viva.opiniones = (self.j.banda_viva.opiniones + [t])[-5:]
         return t
@@ -493,7 +496,7 @@ class BandaViva(Subsistema):
         """Quien está muy quemado puede irse y montar su propia banda en tu contra."""
         p = self.p
         for f in list(self.fichas()):
-            if int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
+            if not NL.leal(p, f) and int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
                 try:
                     p.sis.negocios.echado(f)                     # puede volver como rival, como quien echas (negocios_vida.py)
                 except (AttributeError, TypeError, KeyError):
@@ -526,7 +529,7 @@ class BandaViva(Subsistema):
         st.momento = p.dia
         extra = 2 if que == "disco" else 0
         for f in fichas:
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("momento_lealtad") + extra)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("momento_lealtad") + extra))
             self.charlar(f)
         for i, a in enumerate(fichas):
             for b in fichas[i + 1:]:

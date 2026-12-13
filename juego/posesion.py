@@ -6,6 +6,7 @@ import pygame
 from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
+from . import combate_interiores as CI, control_recinto as CR
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -123,6 +124,7 @@ class Posesion(Subsistema):
         if not self.activa():
             return False
         p, q = self.p, self._actor
+        CR.cerrar(p, q)
         nucleo = self.supervisando()
         if (C.cuerpo(p)["id"] == self._cuerpo
                 and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
@@ -160,7 +162,7 @@ class Posesion(Subsistema):
         if self._pendiente or q.muerto:
             self.liberar("muerte")
         elif (not self.autorizada() or C.cuerpo(p)["id"] != self._cuerpo
-              or q not in list(N.actores(p)) or p.mundo is not self._mundo
+              or q not in list(N.actores(p)) or (p.mundo is not self._mundo and not CR.pertenece(p, q))
               or self._supervision != NE.miembro(p, q)
               or C.cuerpo(p, q)["id"] != p.j.posesion.datos.get("cuerpo")
               or (q.tag is not None and not self._supervision)
@@ -228,7 +230,13 @@ class Posesion(Subsistema):
         q = self.actor()
         if q is not None:
             d = self.p.j.posesion.datos
-            d.update(x=q.x, y=q.y, mapa=self.p.mundo.id)
+            x, y = N.posicion_guardada(self.p, q)
+            d.update(x=x, y=y, mapa=self._mundo.id)
+            s = getattr(self.p, "_combate_interior", None)
+            if CR.pertenece(self.p, q, s):
+                d["interior"] = s.control.guardar()
+            else:
+                d.pop("interior", None)
 
     def antes_cambiar_mapa(self):
         if self.activa():
@@ -259,7 +267,14 @@ class Posesion(Subsistema):
             self.p.j.posesion.datos = {}
             self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu."), True)
             return False
-        return self.entrar(candidatos[0], restaurando=True)
+        interior = d.get("interior")
+        if not self.entrar(candidatos[0], restaurando=True):
+            return False
+        if interior is not None:
+            lugar = CR.valida_guardado(self.p, candidatos[0], interior)
+            if lugar is not None and CI.es_edificio(lugar):
+                CI.abrir(self.p, lugar, continuacion=interior)
+        return True
 
     def opcion_entrada(self, valida):
         p, generacion = self.p, self.generacion
@@ -303,6 +318,9 @@ class Posesion(Subsistema):
             return tr("{nombre}: salud {salud}, dinero {dinero}, munición {municion}, aliento {aliento}.").format(
                 nombre=q.nombre, salud=int(q.salud), dinero=b["dinero"], municion=b["municion"],
                 aliento=int(A.estado(q)["aliento"]))
+        def entrar_edificio():
+            if valido() and not self.supervisando():
+                CI.entrar_poseido(p)
         opciones = [
             Opcion(resumen, ayuda=tr("Son los recursos del NPC, separados de tus pertenencias espirituales.")),
             Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.")),
@@ -311,6 +329,9 @@ class Posesion(Subsistema):
             Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
             Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
         ]
+        if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
+            opciones.append(Opcion(tr("Entrar en el edificio cercano con este cuerpo"), entrar_edificio,
+                ayuda=tr("Acércate a una puerta abierta. El cuerpo camina dentro con sus recursos y límites; Escape lo devuelve a la puerta. No usa las pertenencias ni los permisos del espíritu.")))
         if self.supervisando():
             opciones = [Opcion(resumen, ayuda=tr("El miembro del núcleo decide y actúa por sí mismo. No cede sus pertenencias ni su voluntad.")),
                         Opcion(tr("Retirarse del miembro del núcleo"), liberar, ayuda=tr("La persona conserva sus bienes y su bendición. Volver a acompañarla refuerza sus capacidades beneficiosas.")),
@@ -350,7 +371,7 @@ class Posesion(Subsistema):
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. Los viajes y vehículos requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. Los viajes y vehículos requieren liberarlo primero."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

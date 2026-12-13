@@ -14,5 +14,8 @@
   "Invitar al núcleo: {nombre}": "Invite to the core gang: {nombre}",
   "Las pertenencias del núcleo solo cambian de dueño mediante un regalo voluntario.": "Core gang belongings can change hands only through a voluntary gift.",
   "{nombre} conserva el plan contigo: ahora espera el día {dia} a las {hora}.": "{nombre} keeps your plan pending: they will now wait on {dia} at {hora}.",
-  "El plan sigue pendiente de un hueco libre para los dos.": "The plan remains pending until you both have time."
+  "El plan sigue pendiente de un hueco libre para los dos.": "The plan remains pending until you both have time.",
+  "{n} acepta que la relación ha terminado y conserva su lealtad.": "{n} accepts that the relationship has ended and remains loyal.",
+  "{n} es descubierto siguiendo a {objetivo}, pero regresa sin heridas ni información.": "{n} is spotted following {objetivo}, but returns without injuries or information.",
+  "El laboratorio de {casa} ha ardido. {n} sale sin heridas y los vecinos llaman a la policía.": "The laboratory at {casa} has burned down. {n} escapes unhurt and the neighbours call the police."
 }

@@ -137,13 +137,13 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
-    if NE.ilimitado(p, q):
+    if NE.ilimitado(p, q) or NE.espiritual(p, q):
         return 1.0
     return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
-    if NE.ilimitado(p, q):
+    if NE.ilimitado(p, q) or NE.espiritual(p, q):
         return 1.0
     return factor_punteria(p, q) * realismo_npc.factor_punteria(p, q)
 

@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "La puerta está cerrada para este cuerpo.": "The door is closed to this body.",
+    "El cuerpo debe acercarse a una puerta abierta para entrar.": "The body must approach an open door to enter.",
+    "Entrar en el edificio cercano con este cuerpo": "Enter the nearby building in this body",
+    "Acércate a una puerta abierta. El cuerpo camina dentro con sus recursos y límites; Escape lo devuelve a la puerta. No usa las pertenencias ni los permisos del espíritu.": "Approach an open door. The body walks inside with its own resources and limits; Escape returns it to the door. It does not use the spirit's belongings or permissions.",
+    "Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. Los viajes y vehículos requieren liberarlo primero.": "Possession: arrows move, Shift runs with limited stamina, Q selects, Space attacks and Enter picks up cash, ammunition or a weapon. M, I or Escape open the body menu and allow release. M also lets the body enter a nearby open building on foot. Travel and vehicles still require release first.",
+    "Este cuerpo solo puede entrar en establecimientos públicos sin permisos especiales.": "This body can only enter public customer premises without special permission."
+  }
+}

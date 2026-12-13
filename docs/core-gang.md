@@ -38,3 +38,15 @@ Native suites: test_nucleo_leal.py and test_nucleo_agenda.py, plus the separate 
 - python herramientas/comprobar_nucleo_leal.py --control agenda
 
 These commands deliberately break mutual protection or pending-plan retention and require the matching native test to fail with an assertion. CI and manual play evidence must be reported separately.
+
+## Loyalty in ordinary gang roles
+
+A core member can also hold an ordinary gang role. Enrollment binds the actual roster entry to that member's stable identity and initial body; a recycled numeric roster ID, matching name or copied dictionary does not inherit the promise. Native wages, ranks, commissions, work proceeds and heist results still apply. The core member does not desert over unpaid wages, neglect, a failed heist or a breakup, skim business proceeds, steal a loaned vehicle or betray the player under interrogation. Core members cannot injure one another through abstract gang-fight events. Existing arrests and ordinary accident risks remain distinct from betrayal.
+
+Romance can still be declined or ended, and ordinary emotions and disagreement remain. A gang roster entry never turns a child into an adult or makes a family relationship romantic. Membership survives leaving an ordinary gang job; such a dismissal does not turn the core member into a rival.
+
+Native regression suite: test_nucleo_lealtad_banda.py, alongside test_181_banda_propia.py, test_183_foro856_banda.py, test_187_banda_negocios.py and test_187_banda_viva.py. The additional negative control, `python herramientas/comprobar_nucleo_leal.py --control lealtad`, disables the exact identity guard and requires the real stash-theft/desertion test to fail.
+
+## Off-map physical risks
+
+The exact bound roster member now uses their active native invincibility/immortality and intrinsic spirit protection when abstract gang tasks, defence, heists or night shifts would injure or kill them. Immortality prevents death but can still leave an injury; invincibility and a spirit body prevent both. Protection does not turn a failed task into a win, generate a reward, reimburse business losses or cancel lawful arrest. The native test_nucleo_riesgos_banda.py suite checks protected and unprotected death paths, actual roster/actor retention, rewards and remaining business losses.

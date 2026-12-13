@@ -131,3 +131,16 @@ def vivos(p):
 
 def punteria(p, q, normal):
     return 1.0 if ilimitado(p, q) else normal
+
+
+def banda(p, f):
+    """Alias probado de una ficha real; un bid reutilizado no es una persona."""
+    if not local(p) or not isinstance(f, dict) or not any(x is f for x in (getattr(p.j, "banda_gente", None) or ())):
+        return None
+    ident = f.get("nucleo_persona")
+    r = miembros(p).get(ident) if isinstance(ident, str) else None
+    if (not isinstance(r, dict) or r.get("id") != ident or str(f.get("id")) != r.get("banda")
+            or not f.get("nucleo_cuerpo_inicial") or f["nucleo_cuerpo_inicial"] != r.get("banda_cuerpo_inicial")
+            or f["nucleo_cuerpo_inicial"] not in [r.get("cuerpo")] + r.get("cuerpos", [])):
+        return None
+    return r

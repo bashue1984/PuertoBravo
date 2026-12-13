@@ -25,6 +25,7 @@ las sedes están en los datos (data/datos/banda_propia.json) y en el editor de m
 """
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 import random
 
 from . import sistemas
@@ -304,7 +305,7 @@ class BandaPropia:
             self.app.son("error")
             return False, motivo
         f["rango"] = sig["id"]
-        f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("ascenso_lealtad"))
+        NL.poner(self, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("ascenso_lealtad")))
         f["pide"] = 0
         self.j.stats["ascensos_banda"] = self.j.stats.get("ascensos_banda", 0) + 1
         self.son("banda_ascenso", cat="interfaz")
@@ -318,7 +319,7 @@ class BandaPropia:
             self.app.son("error")
             return False, tr("Ya tiene el rango más bajo.")
         f["rango"] = baja["id"]
-        f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("degradar_lealtad"))
+        NL.poner(self, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("degradar_lealtad")))
         self.son("rechazo", cat="interfaz")
         return True, AJ.frase("frases_degradar", n=f["n"], rango=rango_txt(f, baja))
 
@@ -399,12 +400,12 @@ class BandaPropia:
                 self.bp_merito(x, AJ.entero("merito_defensa"))
             herido = azar.choice(defs)
             tirada = azar.random() * 100
-            if tirada < AJ("defender_muere"):
+            if tirada < AJ("defender_muere") and not NL.protegido(self, herido, mortal=True):
                 self.fun_caido(herido, avisar=False)              # para poder despedirle en el cementerio (funeraria.py, 1.8.3)
                 self.banda_echar(herido["id"])
                 self.j.stats["bajas_banda"] = self.j.stats.get("bajas_banda", 0) + 1
                 texto += " " + AJ.frase("frases_defensor_muere", n=herido["n"])
-            elif tirada < AJ("defender_muere") + AJ("defender_herido"):
+            elif tirada < AJ("defender_muere") + AJ("defender_herido") and not NL.protegido(self, herido):
                 herido["baja"] = self.dia + AJ.entero("herido_dias")
                 texto += " " + AJ.frase("frases_defensor_herido", n=herido["n"])
             return texto
@@ -431,7 +432,7 @@ class BandaPropia:
                     continue
                 euros = int(random.randint(*sorted((AJ.entero("proteccion_min"), AJ.entero("proteccion_max")))) * self.bp_rinde(f)
                             * self.prot_factor(bid))                 # con el precio que hayas puesto en ese barrio (proteccion_barrios.py, 1.8.3)
-                if int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
+                if not NL.leal(self, f) and int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
                     euros = int(euros * (1 - self._capo_aj("sisa_pct") / 100.0))     # uno poco leal se queda con algo
                 caja += euros
                 avisos.append(AJ.frase("frases_proteccion", n=f["n"], barrio=_barrio_nombre(self, bid), euros=euros))
@@ -471,19 +472,19 @@ class BandaPropia:
         grupo = sum(rango_de(f)["lealtad_grupo"] for f in mandos)
         if sueltos and AJ("descontrol_resta"):
             for f in sueltos:
-                f["lealtad"] = max(0, int(f["lealtad"]) - AJ.entero("descontrol_resta"))
+                NL.poner(self, f, max(0, int(f["lealtad"]) - AJ.entero("descontrol_resta")))
             avisos.append(AJ.frase("frases_descontrol", cuantos=len(sueltos)))
         if grupo:
             for f in tropa:
                 if f not in sueltos:
-                    f["lealtad"] = min(100, int(f["lealtad"]) + min(2, grupo))
+                    NL.poner(self, f, min(100, int(f["lealtad"]) + min(2, grupo)))
         for f in fichas:
             sig, motivo = self.bp_ascenso(f)
             if sig is not None and not motivo:
                 f["pide"] = int(f.get("pide", 0)) + 1
                 if f["pide"] >= AJ.entero("pide_ascenso_dias"):
                     f["pide"] = 0
-                    f["lealtad"] = max(0, int(f["lealtad"]) - AJ.entero("pide_ascenso_resta"))
+                    NL.poner(self, f, max(0, int(f["lealtad"]) - AJ.entero("pide_ascenso_resta")))
                     avisos.append(AJ.frase("frases_pide_ascenso", n=f["n"], rango=rango_txt(f)))
             else:
                 f["pide"] = 0

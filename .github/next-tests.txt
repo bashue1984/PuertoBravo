@@ -43,3 +43,10 @@ pruebas/test_nucleo_regalos.py
 pruebas/test_nucleo_espiritu.py
 pruebas/test_historica.py
 pruebas/test_182_trucos.py
+pruebas/test_nucleo_lealtad_banda.py
+pruebas/test_nucleo_riesgos_banda.py
+pruebas/test_181_banda_propia.py
+pruebas/test_183_foro856_banda.py
+pruebas/test_187_banda_negocios.py
+pruebas/test_187_banda_viva.py
+pruebas/test_posesion_interiores.py

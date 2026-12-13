@@ -5,6 +5,7 @@ import math
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -76,6 +77,7 @@ class Nucleo(Subsistema):
             r["familia"] = q._familia_id
         N._preparar(p, q)
         r["necesidades_id"] = q.necesidades_id
+        NL.vincular(p, q)
         return True
 
     def agregar_social(self, pid):
