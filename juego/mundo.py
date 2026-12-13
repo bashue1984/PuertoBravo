@@ -158,6 +158,7 @@ SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
 SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos")
+SECCIONES_PRODUCCION_OBJETOS = ("produccion_objetos", "recetas_produccion_objetos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
 SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores", "emisoras_locales")
@@ -623,6 +624,8 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("produccion_sustancias.json", "produccion_sustancias"),
                            ("patrimonio_epocas.json", "patrimonio_epocas"),
                            ("fabricacion_vehiculos.json", "fabricacion_vehiculos"),
+                           ("produccion_objetos.json", "produccion_objetos"),
+                           ("produccion_objetos.json", "recetas_produccion_objetos"),
                            ("patrimonio.json", "patrimonio_lugares"), ("patrimonio.json", "patrimonio_actividades"),
                            ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
@@ -850,7 +853,7 @@ def cargar_datos(con_mods=True, traducir=True):
             c["bloques"] = normalizar_bloques(c["bloques"], d["errores_mods"], c.get("id", "?"))
     if con_mods and os.path.isdir(rutas.MODS):
         secciones_mod = (("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C
-            + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA + SECCIONES_ESPIRITU + SECCIONES_PATRIMONIO + SECCIONES_BIENESTAR + SECCIONES_MOVILIDAD_OCIO)
+            + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA + SECCIONES_ESPIRITU + SECCIONES_PATRIMONIO + SECCIONES_BIENESTAR + SECCIONES_MOVILIDAD_OCIO + SECCIONES_PRODUCCION_OBJETOS)
         nombres = sorted(os.listdir(rutas.MODS))
         for nombre in nombres:
             if not nombre.lower().endswith((".json", rutas.EXT_MOD)):
@@ -1048,7 +1051,7 @@ def configurar_modulos(d):
     from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)
     from . import caos                                         # noqa: F401  (el caos, 1.8.4, issue 92: apunta sus ajustes al cargarse)
     from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
-    from . import patrimonio_epocas, fabricacion_vehiculos  # noqa: F401
+    from . import patrimonio_epocas, fabricacion_vehiculos, produccion_anexos  # noqa: F401
     ajustes.configurar_todos(d)
     from . import acustica                                       # cómo suena el mundo: grupos, ecos, suelas, lluvia y locales
     acustica.configurar(d)

@@ -1834,6 +1834,8 @@ from . import esquema_produccion_sustancias  # noqa: E402
 esquema_produccion_sustancias.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_empresa_temporal_bienes  # noqa: E402
 esquema_empresa_temporal_bienes.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_produccion_objetos  # noqa: E402
+esquema_produccion_objetos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_recursos_oficios  # noqa: E402
 esquema_recursos_oficios.aplicar(ESQUEMAS, SECCIONES)
 

@@ -30,7 +30,7 @@ import math
 import random
 
 from . import gente as G
-from . import taller_modelos
+from . import taller_modelos, produccion_anexos
 from .ajustes import Ajustes
 from . import bolsa as B
 from . import desguace
@@ -217,10 +217,14 @@ class Imperio:
         return ""
 
     def imp_tuyo(self, l):
-        return l is not None and l.id in self.imp()["locales"]
+        return l is not None and (l.id in self.imp()["locales"] or produccion_anexos.anexo_armas(self, l))
 
     def imp_tuyos(self, tipo):
-        return [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        locales = [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        if tipo == "taller_armas":
+            locales += produccion_anexos.anexos_armas(self)
+            locales = [l for l in locales if produccion_anexos.lugar_armas(self, l)]
+        return list({l.id: l for l in locales}.values())
 
     def imp_comprar(self, l):
         if self.imp_motivo():
@@ -938,7 +942,7 @@ class Imperio:
                 self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
                 self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
                 continue
-            if taller_modelos.activo(self):       # por modelos, con su cola y sus horas (taller_modelos.py, 1.8.5)
+            if taller_modelos.activo(self) or produccion_anexos.anexo_armas(self, l):
                 avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
                 continue
             hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])

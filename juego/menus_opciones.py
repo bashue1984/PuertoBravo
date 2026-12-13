@@ -15,7 +15,7 @@ from . import opciones_dep as dep
 from . import vida_sigue as VSG
 from . import vehiculos_calle as VCA
 from . import i18n, voces
-from . import menus_adultos, produccion_catalogo
+from . import menus_adultos, produccion_catalogo, produccion_objetos
 from . import menus_extra
 
 
@@ -1649,6 +1649,7 @@ def opciones(app, abrir=True, construir=False):
         seccion(tr("Tu banda, tu armero y tu taller de armas"), [
             *arsenal_banda.opciones(lista_p),
             *taller_modelos.opciones(lista_p),
+            *produccion_objetos.opciones(si_no),
             *ascensos.opciones(lista_p),
             *sedes_banda.opciones(lista_p),
             *banda_negocios.opciones(lista_p),

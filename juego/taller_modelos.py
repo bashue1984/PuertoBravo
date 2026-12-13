@@ -20,6 +20,9 @@ Con «como antes», el taller de siempre. Subsistema p.sis.taller_armas; el esta
 Los números, los modelos, las mejoras y las frases, en los datos (evolucion.json, secciones taller_modelos,
 modelos_taller y mejoras_taller) y en el editor.
 """
+import math
+
+from . import empresa_encargos as EC, espiritu_estado as E, produccion_anexos as PA
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -62,12 +65,13 @@ def configurar(d):
         _DATOS[clave] = v or [dict(x) for x in serie]
 
 
-def modelos():
-    return _DATOS["modelos"]
+def modelos(p=None):
+    base = _DATOS["modelos"]
+    return base if p is None else base + PA.modelos_nuevos(p, base)
 
 
-def modelo(mid):
-    return next((x for x in _DATOS["modelos"] if x.get("id") == mid), None)
+def modelo(mid, p=None):
+    return next((x for x in modelos(p) if x.get("id") == mid), None)
 
 
 def mejoras():
@@ -131,7 +135,7 @@ class TallerArmas(Subsistema):
             return tr("No hay armas hechas.")
         por_cat = {}
         for mid, n in st.stock.items():
-            cat = (modelo(mid) or {}).get("categoria", tr("otras"))
+            cat = (modelo(mid, self.p) or {}).get("categoria", tr("otras"))
             por_cat.setdefault(cat, []).append(tr("{n} de {m}").format(n=n, m=self.nombre_modelo(mid)))
         return " ".join(tr("{cat}: {lista}.").format(cat=c.capitalize(), lista=", ".join(v)) for c, v in sorted(por_cat.items()))
 
@@ -141,29 +145,31 @@ class TallerArmas(Subsistema):
             return tr("El banco no tiene nada encargado.")
         partes = []
         for x in cola:
-            mo = modelo(x["modelo"]) or {}
+            mo = modelo(x["modelo"], self.p) or {}
             partes.append(tr("{m}: {h} de {n}, la siguiente al {pct} por ciento").format(m=self.nombre_modelo(x["modelo"]), h=x.get("hechas", 0), n=x["n"],
-                                                                                         pct=int(100 * float(x.get("horas", 0)) / max(1, int(mo.get("horas", 1))))))
+                                                                                         pct=int(100 * float(x.get("horas", 0)) / max(0.001, float(mo.get("horas", 1))))))
         return tr("En el banco, por orden: ") + "; ".join(partes) + tr(". Cada noche, {h} horas de trabajo.").format(h=self.horas())
 
     # ------------------------------------------------------------------ la cola
     def encargar(self, mid, n):
-        mo = modelo(mid)
-        if mo is None or n <= 0:
+        mo = modelo(mid, self.p)
+        if (mo is None or not isinstance(n, int) or isinstance(n, bool) or n <= 0
+                or not E.puede_actuar(self.p) or not PA.disponible_arma(self.p, mid)):
             return ""
         cola = self.j.taller_armas.cola
         if cola and cola[-1]["modelo"] == mid:
             cola[-1]["n"] = int(cola[-1]["n"]) + n
         else:
             cola.append({"modelo": mid, "n": int(n), "hechas": 0, "horas": 0.0})
+        EC.autorizar(self.p, cola[-1])
         self.p.son("taller_golpe", cat="interfaz", vol=0.7)
-        dias = max(1, -(-int(mo.get("horas", 1)) * n // max(1, self.horas())))
+        dias = max(1, math.ceil(float(mo.get("horas", 1)) * n / max(1, self.horas())))
         falta = max(0, int(mo.get("material", 1)) * n - int(self._arm().get("material", 0)))
         return tr("Encargas al banco {n} de {m}. Con el ritmo de ahora, unas {d} noches.").format(n=n, m=self.nombre_modelo(mid), d=dias) + (
             tr(" Faltan {f} lotes de material para todas.").format(f=falta) if falta else "")
 
     def maximo(self, mid):
-        mo = modelo(mid) or {}
+        mo = modelo(mid, self.p) or {}
         return int(self._arm().get("material", 0)) // max(1, int(mo.get("material", 1)))
 
     def cancelar(self):
@@ -172,6 +178,8 @@ class TallerArmas(Subsistema):
 
     def fabricar(self, l, tope):
         """Cada noche (imperio.py, en vez de las tres de siempre): avanza la cola con las horas del banco. Devuelve los avisos."""
+        if l is not None and not PA.lugar_armas(self.p, l):
+            return []
         self.sincronizar()
         st, arm = self.j.taller_armas, self._arm()
         horas = float(self.horas())
@@ -179,22 +187,27 @@ class TallerArmas(Subsistema):
         avisos = []
         while horas > 0 and st.cola:
             x = st.cola[0]
-            mo = modelo(x["modelo"])
+            mo = modelo(x["modelo"], self.p)
             if mo is None:
                 st.cola.pop(0)
                 continue
+            if not PA.disponible_arma(self.p, x["modelo"]):
+                break
             if sum(int(v) for v in st.stock.values()) >= tope:
                 break
             if float(x.get("horas", 0)) <= 0:                      # empieza una: gasta su material
                 if int(arm.get("material", 0)) < int(mo.get("material", 1)):
                     avisos.append(AJ.frase("frases_parado", modelo=self.nombre_modelo(x["modelo"]), m=mo.get("material", 1), q=arm.get("material", 0)))
                     break
-                arm["material"] = int(arm["material"]) - int(mo.get("material", 1))
+                material_antes = int(arm["material"])
+                arm["material"] = material_antes - int(mo.get("material", 1))
+                EC.iniciar(self.p, x, l, material_antes)
                 x["horas"] = 0.001
-            pon = min(horas, int(mo.get("horas", 1)) - float(x["horas"]) + 0.001)
+            pon = min(horas, float(mo.get("horas", 1)) - float(x["horas"]) + 0.001)
             x["horas"] = float(x["horas"]) + pon
             horas -= pon
-            if x["horas"] >= int(mo.get("horas", 1)):
+            if x["horas"] >= float(mo.get("horas", 1)):
+                recibo = EC.preparar(self.p, x, l)
                 x["horas"], x["hechas"] = 0.0, int(x.get("hechas", 0)) + 1
                 hechas[x["modelo"]] = hechas.get(x["modelo"], 0) + 1
                 self.p.j.stats["armas_fabricadas"] = self.p.j.stats.get("armas_fabricadas", 0) + 1
@@ -202,6 +215,7 @@ class TallerArmas(Subsistema):
                     self.p.sis.arsenal.meter(x["modelo"], 1, quien=tr("tu taller"))
                 else:
                     self._cambia(x["modelo"], 1)
+                EC.confirmar(self.p, recibo)
                 if x["hechas"] >= int(x["n"]):
                     st.cola.pop(0)
         if hechas:
@@ -288,8 +302,8 @@ class TallerArmas(Subsistema):
                     app.abrir(mm2)
                 return g
             ops1 = []
-            for mo in modelos():
-                if mo["id"] in p.armas_d:
+            for mo in modelos(p):
+                if mo["id"] in p.armas_d and PA.disponible_arma(p, mo["id"]):
                     ops1.append(Opcion(tr("{m}, {cat}: {mat} lotes de material y {h} horas de banco cada una").format(m=self.nombre_modelo(mo["id"]), cat=mo.get("categoria", ""),
                                                                                                                        mat=mo.get("material", 1), h=mo.get("horas", 1)),
                                        cuantas(mo["id"]), ayuda=tr("Se pone al final de la cola del banco.")))
@@ -345,8 +359,8 @@ class TallerArmas(Subsistema):
             for mid, n in sorted(st.stock.items()):
                 ops1 += [Opcion(tr("{m}: hay {n}. Pasar una al armero de tu banda").format(m=self.nombre_modelo(mid), n=n), mover(mid, "banda"), ayuda=tr("Pasas una de estas armas al armero de tu banda.")),
                          Opcion(tr("{m}: coger una para ti").format(m=self.nombre_modelo(mid)), mover(mid, "tu"), ayuda=tr("Te quedas con una de estas armas."))]
-            for mo in modelos():
-                if mo["id"] in p.armas_d:
+            for mo in modelos(p):
+                if mo["id"] in p.armas_d and PA.disponible_arma(p, mo["id"]):
                     ops1.append(Opcion(tr("Lo que se haga de {m}: {d}. Intro lo cambia").format(m=self.nombre_modelo(mo["id"]),
                                                                                                  d=tr("al armero de tu banda") if st.destino.get(mo["id"]) == "banda" else tr("se queda en el taller")),
                                        destino(mo["id"]), ayuda=tr("Qué se hace con las armas de este modelo cuando salen del banco: guardarlas, venderlas o pasarlas a la banda. Intro para cambiarlo.")))
