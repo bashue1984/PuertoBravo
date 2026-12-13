@@ -139,19 +139,20 @@ def test_agua_de_cocina_disponible_y_consumida_con_sonido(robot, monkeypatch, mo
     assert "beber" in sonidos and p.j.sed == 0
 
 
-def test_necesidades_normales_siguen_rechazando_comida_y_agua_sin_ganas(robot):
+def test_necesidades_normales_permiten_consumir_y_cobrar_sin_ganas(robot):
     p = preparar(robot, "normal")
-    lotes = [{"id": "sandwich", "n": 1, "cad": 0}]
-    assert p.comer_lote(lotes, lotes[0]) is None and len(lotes) == 1
+    lotes = [{"id": "sandwich", "n": 2, "cad": 0}]
+    assert p.comer_lote(lotes, lotes[0]) and lotes[0]["n"] == 1
     saldo = p.j.dinero
     ML._comprar_comida(p, {"nombre": "Comida", "precio": 1, "salud": 10})()
     ML._agua(p)[0].accion()
-    assert p.j.dinero == saldo
+    assert p.j.dinero == saldo - 1 - p.precio("agua", 1)
+    assert p.j.salud == p.j.salud_max and p.j.hambre == p.j.sed == 0
     p.j.hambre = 30
-    assert p.comer_lote(lotes, lotes[0]) and not lotes
+    assert p.comer_lote(lotes, lotes[0]) and not lotes and p.j.hambre < 30
 
 
-def test_crecer_comiendo_sin_hambre_no_libera_sed_ni_aseo(robot):
+def test_crecer_comiendo_sin_hambre_conserva_precio_del_agua_y_limites_de_aseo(robot):
     p = preparar(robot, "normal")
     _poner(p, "comer_saciado")
     lotes = [{"id": "sandwich", "n": 1, "cad": 0}]
@@ -160,7 +161,7 @@ def test_crecer_comiendo_sin_hambre_no_libera_sed_ni_aseo(robot):
     p.j.salud = p.j.salud_max
     saldo = p.j.dinero
     ML._agua(p)[0].accion()
-    assert p.j.dinero == saldo and not S.alimentacion_libre(p)
+    assert p.j.dinero == saldo - p.precio("agua", 1) and p.j.sed == 0
     aseo = next(x for x in C.productos(p) if x.get("aseo") and not x.get("perfume"))
     lotes = [{"id": aseo["id"], "n": 1, "cad": 0}]
     assert p.comer_lote(lotes, lotes[0]) is None and lotes[0]["n"] == 1
