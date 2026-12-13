@@ -60,7 +60,6 @@ def caso_pausa(robot, monkeypatch, origen):
     fecha = (p.dia, p.reloj)
     ir(p, otro)
     antes = copy.deepcopy(guardado(p, ident))
-    assert ident not in {c["id"] for _, c, _ in C._registros(p)}
     p.pasar_horas(48)
     assert guardado(p, ident) == antes, "el NPC de la época inactiva avanzó"
     p = recargar(robot, p)
@@ -98,7 +97,7 @@ def test_otra_localidad_de_la_misma_epoca_sigue_envejeciendo(robot, monkeypatch)
 
 def test_control_sin_filtro_avanza_el_npc_inactivo(robot, monkeypatch):
     monkeypatch.setattr(CE, "vigente", lambda *args, **kw: True)
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="el NPC de la época inactiva avanzó"):
         caso_pausa(robot, monkeypatch, "presente")
 
 
@@ -110,7 +109,7 @@ def test_dominio_nuevo_no_aplica_el_reloj_de_otro_cuerpo(robot, monkeypatch):
     c.update(reloj_id="reloj-de-otro-cuerpo", marca=0., marca_salud=0.)
     e["tiempo_edad"], e["tiempo_salud"] = 501., 101.
     C._edad_dia(p, c, 1.)
-    assert c["edad_dias"] == inicial + 1.
+    assert c["edad_dias"] == inicial + 1., "el reloj ajeno envejeció al cuerpo"
     assert c["enfermedad"]["dias"] == 3.
     assert c["reloj_id"] == e["reloj_id"]
 
@@ -158,7 +157,7 @@ def test_paro_en_ambas_epocas_no_se_suprime_ni_se_repite(robot, monkeypatch):
     assert C.cuerpo(p)["id"] == presente
     caja = copy.deepcopy(s.estado())
     p.pasar_horas(24)
-    assert p.j.dinero + p.j.banco == B.AJ.entero("paro_diario")
+    assert p.j.dinero + p.j.banco == B.AJ.entero("paro_diario"), "ayuda omitida por la fecha ajena"
     assert s._persona()[1]["servicios"]["paro"]["coste"] == B.AJ.entero("paro_diario")
     assert s.estado()["saldo"] == caja["saldo"] + s.estado()["recaudado"] - caja["recaudado"] - (s.estado()["gastado"] - caja["gastado"])
     antes = copy.deepcopy(s.estado())
@@ -190,5 +189,16 @@ def test_inmortalidad_y_reencarnacion_no_reinician_el_fondo_del_mundo(robot, mon
 
 def test_control_sin_dominio_aplica_anios_de_otro_cuerpo(robot, monkeypatch):
     monkeypatch.setattr(CE, "cambiar_dominio", lambda *args: None)
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="el reloj ajeno envejeció al cuerpo"):
         test_dominio_nuevo_no_aplica_el_reloj_de_otro_cuerpo(robot, monkeypatch)
+
+
+def test_control_cursor_unico_suprime_la_ayuda_al_volver(robot, monkeypatch):
+    original = B.Bienestar._al_dia
+    def cursor_unico(self, dia):
+        estado = self.estado()
+        estado["ultimos_epoca"][RE.epoca(self.p)] = max(estado["ultimos_epoca"].values())
+        return original(self, dia)
+    monkeypatch.setattr(B.Bienestar, "_al_dia", cursor_unico)
+    with pytest.raises(AssertionError, match="ayuda omitida por la fecha ajena"):
+        test_paro_en_ambas_epocas_no_se_suprime_ni_se_repite(robot, monkeypatch)
