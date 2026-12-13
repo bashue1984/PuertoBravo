@@ -39,6 +39,10 @@ class VelocidadMundo(Menu):
                               (100, tr("Restablecer velocidad normal: 100 por ciento")),
                               (0, tr("Detener el mundo: cero por ciento"))):
             ops.append(Opcion(nombre, lambda valor=valor: self.preajuste(valor), ayuda=ayuda, callado=True))
+        from .menus_trucos import opcion_truco
+        from .trucos import POR_ID
+        if "dia_marmota" in POR_ID:
+            ops.append(opcion_truco(p, POR_ID["dia_marmota"]))
         ops.append(Opcion(tr("Volver"), self._volver, ayuda=ayuda))
         super().__init__(p.app, tr("Velocidad del mundo"), ops,
                          intro=tr("Cada cambio se aplica al momento. Las notas del autor suben o bajan con el valor. F1 explica las teclas."))
