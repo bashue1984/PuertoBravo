@@ -7,9 +7,9 @@ def vigente(p, registro=None, cuerpo=None, mapa=None):
         return True
     r = registro if isinstance(registro, dict) else {}
     c = cuerpo if isinstance(cuerpo, dict) else {}
-    lugar = p.lugares.get(r.get("lugar"))
+    lugar = p.lugares.get(r.get("lugar")) if isinstance(r.get("lugar"), str) else None
     mid = mapa or r.get("mapa") or (lugar.mapa if lugar is not None else None)
-    if mid in p.mapas:
+    if isinstance(mid, str) and mid.split("::interior::", 1)[0] in p.mapas:
         return epoca(p, mid) == epoca(p)
     era = c.get("epoca_vida")
     return era not in ("1929", "presente") or era == epoca(p)

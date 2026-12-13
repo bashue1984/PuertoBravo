@@ -128,3 +128,12 @@ def transcurrido(p, era=None):
     e = consultar(p)
     n = e.get("total", 0.) if era is None else e.get("epocas", {}).get(str(era), {}).get("minutos", 0.)
     return float(n) if _numero(n) and n >= 0 else 0.
+
+
+def restaurar_provisional(p, fecha, libro):
+    """Deshace solo el reloj si el llamador conserva el contexto de salida."""
+    p.dia, p.reloj = fecha["dia"], fecha["reloj"]
+    if libro:
+        ET.estado(p)["relojes"] = copy.deepcopy(libro)
+    else:
+        ET.estado(p).pop("relojes", None)

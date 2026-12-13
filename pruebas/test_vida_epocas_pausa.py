@@ -60,6 +60,9 @@ def caso_pausa(robot, monkeypatch, origen):
     fecha = (p.dia, p.reloj)
     ir(p, otro)
     antes = copy.deepcopy(guardado(p, ident))
+    caja = copy.deepcopy(p.sis.bienestar.estado())
+    assert not p.sis.bienestar.financiar("consulta", 4, guardado(p, ident)["cuerpo"]["ciclo_vida"])
+    assert p.sis.bienestar.estado() == caja and guardado(p, ident) == antes
     p.pasar_horas(48)
     assert guardado(p, ident) == antes, "el NPC de la época inactiva avanzó"
     p = recargar(robot, p)
@@ -75,7 +78,6 @@ def caso_pausa(robot, monkeypatch, origen):
 @pytest.mark.parametrize("origen", ["presente", "1929"])
 def test_npc_inactivo_no_envejece_enferma_ni_pierde_necesidades_y_reanuda(robot, monkeypatch, origen):
     caso_pausa(robot, monkeypatch, origen)
-
 
 
 def test_otra_localidad_de_la_misma_epoca_sigue_envejeciendo(robot, monkeypatch):
@@ -95,8 +97,34 @@ def test_otra_localidad_de_la_misma_epoca_sigue_envejeciendo(robot, monkeypatch)
         previo["salud_social"]["afecciones"]["artritis"]["dias"] + 1)
 
 
+def test_modo_continuo_conserva_envejecimiento_fuera_de_epoca(robot, monkeypatch):
+    p = preparar(robot, monkeypatch)
+    p.cfg["epoca_presente"] = "sigue"
+    q = persona(p)
+    ident = C.cuerpo(p, q)["id"]
+    ir(p, "pb1929_casa_familiar")
+    antes = copy.deepcopy(guardado(p, ident)["cuerpo"]["ciclo_vida"])
+    p.pasar_horas(24)
+    despues = guardado(p, ident)["cuerpo"]["ciclo_vida"]
+    assert despues["edad_dias"] == pytest.approx(antes["edad_dias"] + 1)
+    assert despues["enfermedad"]["dias"] == pytest.approx(antes["enfermedad"]["dias"] + 1)
+
+
+def test_recintos_usan_la_epoca_de_su_mapa_real(robot, monkeypatch):
+    p = preparar(robot, monkeypatch)
+    historico = p.lugares["pb1929_casa_familiar"]
+    recinto = historico.mapa + "::interior::" + historico.id
+    assert not CE.vigente(p, mapa=recinto)
+    ir(p, historico.id)
+    assert CE.vigente(p, mapa=recinto)
+    assert not CE.vigente(p, mapa=p.lugares["casa_abuela"].mapa)
+
+
 def test_control_sin_filtro_avanza_el_npc_inactivo(robot, monkeypatch):
-    monkeypatch.setattr(CE, "vigente", lambda *args, **kw: True)
+    original = CE.vigente
+    def sin_filtro_mapa(p, registro=None, cuerpo=None, mapa=None):
+        return True if mapa is not None else original(p, registro, cuerpo, mapa)
+    monkeypatch.setattr(CE, "vigente", sin_filtro_mapa)
     with pytest.raises(AssertionError, match="el NPC de la época inactiva avanzó"):
         caso_pausa(robot, monkeypatch, "presente")
 

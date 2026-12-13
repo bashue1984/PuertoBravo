@@ -30,6 +30,8 @@ def _adulto(app, pygame, nativas):
     p.j.hambre = p.j.sed = p.j.sueno = 0.
     p.j.salud = p.j.salud_max
     p.sis.produccion_sustancias.estado()
+    from juego import reloj_epocas as RE
+    RE.guardar(p)
     return p
 
 
@@ -65,6 +67,16 @@ def _mundo_igual(p, esperado):
     return actual == esperado
 
 
+def _mundo_transcurrido(p, antes, minutos):
+    esperado = copy.deepcopy(antes)
+    e = esperado["empresa_temporal"]["relojes"]
+    f = e["epocas"][e["actual"]]
+    dias, hora = divmod(f["reloj"] + minutos, 1440)
+    f.update(dia=f["dia"] + int(dias), reloj=hora, minutos=f["minutos"] + minutos)
+    e["total"] += minutos
+    return _mundo_igual(p, esperado)
+
+
 def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino):
     """Solo permite el recibo del cruce real; todas las cajas y los planos siguen íntegros."""
     from juego import mundo_compartido as MC, empresa_temporal as ET
@@ -79,15 +91,20 @@ def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destin
     if not isinstance(viaje, dict) or linea is None:
         return {"recibo": False, "mundo": False}
     ident = viaje.get("id")
+    relojes = empresa["relojes"]
+    salida = relojes["epocas"][origen]
+    llegada = relojes["epocas"].setdefault(destino, dict(dia=salida["dia"], reloj=salida["reloj"], minutos=0.))
+    relojes["actual"] = destino
     datos = {"numero": numero, "origen": origen, "destino": destino, "linea": linea["id"],
-             "cuerpo_id": cuerpo_origen, "cuerpo_destino": cuerpo_destino, "dia": p.dia}
+             "cuerpo_id": cuerpo_origen, "cuerpo_destino": cuerpo_destino, "dia": salida["dia"]}
     valido = (isinstance(ident, str) and len(ident) == 32
         and all(c in "0123456789abcdef" for c in ident)
         and set(viaje) == set(datos) | {"id"}
         and all(viaje.get(k) == v for k, v in datos.items())
         and numero == anterior.get("contador", 0) + 1
         and ident not in empresa["patrimonio"]["llegadas"]
-        and VT.vigente(p, viaje, completado=True))
+        and VT.vigente(p, viaje, completado=True)
+        and (p.dia, p.reloj) == (llegada["dia"], llegada["reloj"]))
     empresa["viajes"] = {"contador": numero, "pendiente": None, "ultimo": dict(datos, id=ident)}
     patrimonio = empresa["patrimonio"]
     cartera = patrimonio["lineas"].setdefault(linea["id"], {"titulos": {}, "retirados": []})
@@ -216,7 +233,7 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     criterios = {"partida": app.partida is p, "identidad": C.cuerpo(p)["id"] != ident,
         "edad": C.edad(p) == 18, "dinero": p.j.dinero == dinero - coste,
         "tiempo": p.dia * 1440 + p.reloj == antes + 360, "sangrado": not p.j.heridas.sangra,
-        "salud": p.j.salud == p.j.salud_max, "mundo": _mundo_igual(p, mundo)}
+        "salud": p.j.salud == p.j.salud_max, "mundo": _mundo_transcurrido(p, mundo, 360)}
     comprobar(recibo, COMPROBACIONES[7], all(criterios.values()), criteria=criterios)
     p = _adulto(app, pygame, nativas)
     comprobar(recibo, COMPROBACIONES[8], not E.datos(p) and not E.en_espiritu(p))

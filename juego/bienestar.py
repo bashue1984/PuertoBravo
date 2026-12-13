@@ -58,7 +58,9 @@ class Bienestar(Subsistema):
         era = RE.epoca(self.p)
         if not isinstance(d.get("servicios_epoca"), dict):
             d["servicios_epoca"] = {c.get("epoca_vida", era): d["servicios"]}
-        d["servicios"] = d["servicios_epoca"].setdefault(era, {})
+        if not isinstance(d["servicios_epoca"].get(era), dict):
+            d["servicios_epoca"][era] = {}
+        d["servicios"] = d["servicios_epoca"][era]
         return c, d
 
     def _jugador(self, q):
@@ -79,12 +81,13 @@ class Bienestar(Subsistema):
             return False
         if isinstance(coste, bool) or not isinstance(coste, (int, float)) or not math.isfinite(coste) or coste < 0:
             return False
-        c, d = self._persona(beneficiario)
+        c = C.cuerpo(p, beneficiario)
         if (c.get("muerto") or c.get("desaparecido") or not CE.vigente(p, cuerpo=c)
                 or self._jugador(beneficiario) and not E.puede_actuar(p)):
             return False
         if servicio in ("comida_mayor", "transporte_mayor") and C.edad(p, c) < F.PROGRAMAS["residencia"]["desde"]:
             return False
+        _, d = self._persona(beneficiario)
         servicios = d.setdefault("servicios", {})
         recibo = servicios.get(servicio, {})
         recibo = recibo if isinstance(recibo, dict) else {}

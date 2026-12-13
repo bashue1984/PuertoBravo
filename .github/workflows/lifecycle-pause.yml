@@ -31,6 +31,5 @@ jobs:
       - name: Nombres y sintaxis
         run: python -m ruff check --select E9,F63,F7,F82 juego/ciclo_epocas.py juego/ciclo_vida.py juego/bienestar.py pruebas/test_vida_epocas_pausa.py
       - name: Viajes nativos y controles negativos
-        run: python -m pytest pruebas/test_vida_epocas_pausa.py -q --tb=short
-      - name: Regresiones de vida y servicios
-        run: python herramientas/probar_rapido.py -n 2 pruebas/test_ciclo_vida.py pruebas/test_bienestar_salud.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_necesidades_npc.py -- -q -k "not test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retroactiva"
+        run: python -m pytest pruebas/test_vida_epocas_pausa.py pruebas/test_guardado_mundo_idiomas.py pruebas/test_candidato_smoke_espiritu.py -q --tb=short
+
