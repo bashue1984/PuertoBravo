@@ -1860,3 +1860,6 @@ esquema_infancia_compras.aplicar(ESQUEMAS, SECCIONES)
 
 from . import esquema_empresa_temporal_bienes  # noqa: E402
 esquema_empresa_temporal_bienes.aplicar(ESQUEMAS, SECCIONES)
+
+from . import esquema_produccion_objetos  # noqa: E402
+esquema_produccion_objetos.aplicar(ESQUEMAS, SECCIONES)

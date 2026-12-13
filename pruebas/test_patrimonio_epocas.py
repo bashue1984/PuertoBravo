@@ -376,3 +376,17 @@ def test_restauracion_remota_no_cierra_menu_y_exige_tiempo_completo(robot, monke
     assert p.j.empresa[l.id]["encargado"]
     assert p.j.stats["edificios_restaurados"] == 1
     assert any(o.texto == "Mejorar el negocio" for o in m.opciones)
+
+
+@pytest.mark.parametrize("estado", ["pendiente", "muerto", "desaparecido"])
+def test_muerte_pendiente_o_cuerpo_retirado_no_compra(robot, estado):
+    p = partida(robot, permitir_trucos=False)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) + 1
+    antes = p.j.dinero
+    if estado == "pendiente":
+        C.estado(p)["muerte_pendiente"] = True
+    else:
+        C.cuerpo(p)[estado] = True
+    assert not P.comprar(p, l)
+    assert p.j.dinero == antes and l.id not in p.j.propiedades

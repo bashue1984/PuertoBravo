@@ -25,7 +25,9 @@ def _entero(n):
 
 
 def permitido(p):
-    return E.local(p) and E.puede_actuar(p) and p.j.salud > 0 and C.edad(p) >= 18
+    return (E.local(p) and E.puede_actuar(p) and p.j.salud > 0 and C.edad(p) >= 18
+            and not C.estado(p).get("muerte_pendiente") and not C.cuerpo(p).get("muerto")
+            and not C.cuerpo(p).get("desaparecido"))
 
 
 def libro(p):
