@@ -74,6 +74,11 @@ class ProduccionSustancias(Subsistema):
         if t is None or t["salud"] <= 0 or t["cuerpo"].get("muerto") or t["cuerpo"].get("desaparecido"):
             return None
         q = self.actores.get(t["id"])
+        if q is not None and getattr(q, "ciclo_vida", {}).get("id") != t["cuerpo"]["id"]:
+            self.actores.pop(t["id"], None)
+            if q in p.personas:
+                p.personas.remove(q)
+            q = None
         if q is not None and (q.muerto or q.salud <= 0):
             t["cuerpo"]["muerto"], t["salud"] = True, 0.
             return None
@@ -99,7 +104,7 @@ class ProduccionSustancias(Subsistema):
         for r in recetas(self.p):
             t = self.taller(r)
             q = self.actores.get(t["id"]) if t else None
-            if q is not None:
+            if q is not None and getattr(q, "ciclo_vida", {}).get("id") == t["cuerpo"]["id"]:
                 t.update(cuerpo=copy.deepcopy(C.cuerpo(self.p, q)),
                          salud=max(0., float(q.salud)), fisico=N.guardar_persona(q))
                 if q.muerto or q.salud <= 0:

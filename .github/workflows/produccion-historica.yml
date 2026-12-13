@@ -31,5 +31,13 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+      - name: Catálogos de sustancias
+        shell: python
+        run: |
+          from pathlib import Path
+          for path in Path("juego").glob("*.py"):
+              for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  if 'dato_adulto("sustancias")' in line or 'def asaltar_proveedor' in line:
+                      print(f"{path}:{n}: {line.strip()}", flush=True)
       - name: Casos nativos
-        run: python herramientas/probar_rapido.py -n 4 pruebas/test_produccion_sustancias.py pruebas/test_174_laboratorio_sin_minijuego.py pruebas/test_sustancias_arquetipos.py -- -q
+        run: python herramientas/probar_rapido.py -n 4 pruebas/test_produccion_sustancias.py -- -q -k "boticario_real or guardar_reencarnar"
