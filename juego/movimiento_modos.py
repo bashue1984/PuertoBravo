@@ -54,6 +54,17 @@ def limpiar(app):
     app._direcciones_bloqueadas = set(getattr(app, "_direcciones_bloqueadas", ())) | (app.teclas & FLECHAS)
     app.teclas.clear()
     app._movimiento_generacion = getattr(app, "_movimiento_generacion", 0) + 1
+    mando = getattr(app, "mando", None)
+    if mando is not None:
+        mando._direccion_retenida = palanca(mando)
+        mando._botones_retenidos = set(mando.pulsados)
+
+
+def palanca(mando):
+    x, y = mando.ejes["lx"], -mando.ejes["ly"]
+    if max(abs(x), abs(y)) < mando.ZONA:
+        return None
+    return (pygame.K_UP if y > 0 else pygame.K_DOWN) if abs(y) >= abs(x) else (pygame.K_RIGHT if x > 0 else pygame.K_LEFT)
 
 
 def pulsar(app, k):
@@ -64,6 +75,11 @@ def pulsar(app, k):
     if orden is None:
         app._movimiento_orden = orden = {}
     orden[k] = app._movimiento_secuencia
+    duenos = getattr(app, "_movimiento_duenos", None)
+    if duenos is None:
+        app._movimiento_duenos = duenos = {}
+    p = getattr(app, "partida", None)
+    duenos[k] = contexto(p) if p is not None and app.pila and app.pila[-1] is p else None
     bloqueadas = getattr(app, "_direcciones_bloqueadas", None)
     if bloqueadas is not None:
         bloqueadas.discard(k)
@@ -86,6 +102,8 @@ def direccion(p, teclas):
     bloqueadas.intersection_update(p.app.teclas)
     claves -= bloqueadas
     ctx = contexto(p)
+    duenos = getattr(p.app, "_movimiento_duenos", {})
+    claves = {k for k in claves if k not in duenos or duenos[k] == ctx}
     s = getattr(p, "_direccion_marcha", None)
     if s is None or s["contexto"] != ctx:
         previo = s

@@ -343,3 +343,42 @@ def test_fluido_misma_duracion_distintas_cadencias_y_limite_nativo(robot, medio)
     assert p._marcha_fluida["velocidad"] == pytest.approx(rapidez)
     tope = 1.7 if medio == "agua" else MP.SPEED * p.mod_necesidades()
     assert rapidez == pytest.approx(tope) and distancia <= 4 * tope
+
+
+def test_mando_mantenido_en_menu_necesita_un_borde_fisico_nuevo(robot):
+    p, v = _escenario(robot)
+    md = p.app.mando
+    md.simulado = True
+    _poner(p, "pasos_manuales_libres")
+    md.eje("ly", -1.)
+    md.actualizar(.05)
+    p.conducir(.05)  # Consume el pulso, sin añadir otro paso.
+    menu = Menu(p.app, "Pausa", [Opcion("Volver", ayuda="Volver.")])
+    p.app.abrir(menu)
+    md.actualizar(.05)  # El conjunto mantenido del juego queda vacío en el menú.
+    p.app.cerrar(menu)
+    secuencia, velocidad = p.app._movimiento_secuencia, v.vel
+    md.actualizar(.05)
+    assert p.app._movimiento_secuencia == secuencia
+    p.conducir(.05)
+    assert v.vel < velocidad
+    md.eje("ly", 0.)
+    md.actualizar(.05)
+    md.eje("ly", -1.)
+    md.actualizar(.05)
+    assert p.app._movimiento_secuencia > secuencia
+    assert MM.direccion(p, p.app.teclas) == pygame.K_UP
+
+
+def test_borde_del_cuerpo_anterior_no_controla_vehiculo_al_entrar(robot):
+    p = _partida(robot, movimiento="brujula", movimiento_vehiculo="brujula")
+    _pulsar(p, pygame.K_UP)
+    v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    v.motor_apagado, v.arranque_hasta, v.vel = False, None, 0.
+    p.conducir(.05)
+    assert v.vel == 0.
+    p.app.teclas.discard(pygame.K_UP)
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.05)
+    assert v.vel > 0.

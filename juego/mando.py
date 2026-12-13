@@ -715,6 +715,7 @@ class Mando:
             return
         ctx = self.contexto()
         if not abajo:
+            getattr(self, "_botones_retenidos", set()).discard(b)
             self.pulsados.discard(b)
             self._de_combo.discard(b)
             if b == COMBINAR and self._combinar_pendiente:
@@ -791,6 +792,11 @@ class Mando:
         app = self.app
         ctx = self.contexto()
         lx, ly, rx, ry = self.ejes["lx"], -self.ejes["ly"], self.ejes["rx"], -self.ejes["ry"]     # arriba positivo
+        retenida = getattr(self, "_direccion_retenida", None)
+        if retenida is not None and MM.palanca(self) != retenida:
+            self._direccion_retenida = retenida = None
+        if ctx in ("pie", "coche") and retenida is not None:
+            lx = ly = 0.
         quiero = set()
         if ctx in ("menu", "pantalla"):
             # palanca izquierda como cruceta, con repetición al mantenerla
@@ -873,7 +879,7 @@ class Mando:
         # botones que se mantienen (acelerar, frenar, disparar...)
         if ctx in ("pie", "coche"):
             for b in self.pulsados:
-                if b in self._de_combo or (b == COMBINAR and self._combinar_pendiente):
+                if b in getattr(self, "_botones_retenidos", set()) or b in self._de_combo or (b == COMBINAR and self._combinar_pendiente):
                     continue
                 accion = self.mapa[ctx].get(b, "nada")
                 _, key, mod, mantener = ACCIONES[accion]
