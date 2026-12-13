@@ -10,8 +10,8 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
-from .i18n import tr
-from . import alivio_actividades as AA, tr_servidor
+from .i18n import tr, tr_servidor
+from . import alivio_actividades as AA
 import random
 
 from . import gente as G
