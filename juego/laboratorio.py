@@ -10,6 +10,9 @@ No describe ni se parece a ningún proceso real: las sustancias del juego son in
 """
 from .i18n import tr
 import random
+import uuid
+
+from . import empresa_temporal as ET, produccion_catalogo as PC, espiritu_estado as E
 
 import pygame
 
@@ -184,6 +187,10 @@ def opciones_casa(p, lugar, Menu, Opcion):
 
     def trabajar(s):
         def f():
+            if (app.partida is not p or p.j is not j or not p.modo_adulto()
+                    or lugar.id not in j.propiedades or lugar.id not in j.laboratorios
+                    or s["id"] not in PRODUCTOS and not PC.fabricable(p, s)):
+                return
             if j.material <= 0:
                 app.son("error")
                 app.decir(tr("No te queda material. Lo vende cualquier proveedor."), True)
@@ -208,7 +215,7 @@ def opciones_casa(p, lugar, Menu, Opcion):
     ops = [Opcion(lambda: tr('Laboratorio. Tienes material para {material} {v}').format(material=(j.material), v=(tr('tanda') if j.material == 1 else tr('tandas'))),
                   ayuda=tr("Cada tanda que fabricas gasta una de material. El material lo vende cualquier proveedor."))]
     for s in p.dato_adulto("sustancias"):
-        if s["id"] in PRODUCTOS:
+        if s["id"] in PRODUCTOS or PC.fabricable(p, s):
             ops.append(Opcion(tr('Fabricar {lower}').format(lower=(s['nombre'].lower())), trabajar(s), ayuda=ayuda_fabricar))
     return [Opcion(tr("Entrar en el laboratorio"), lambda: app.abrir(Menu(app, tr("Laboratorio"), ops)),
                    ayuda=tr("Fabricar mercancía para venderla después a los proveedores o por la calle."))]
@@ -241,6 +248,10 @@ class Coccion:
         self.alto = 0.0                # segundos muy por encima: peligro
         self.t_tono = 0.0
         self.hecho = False
+        self.jugador = p.j
+        self.recibo_temporal = ET.preparar(p, "sustancia", sustancia["id"], lugar=lugar,
+            evento="laboratorio:" + uuid.uuid4().hex, motivo="produccion")
+        self.cuerpo_id = p.j.comunidad.ciclo_vida.get("jugador", {}).get("id")
 
     def sin_minijuego(self):
         """La tanda sin jugar: sale con CALIDAD_SIN_MINIJUEGO y sin estar nunca muy arriba, así que no arde. Lo demás
@@ -286,6 +297,9 @@ class Coccion:
         self.hecho = True
         p, j, app = self.p, self.p.j, self.app
         app.cerrar(self)
+        if (app.partida is not p or p.j is not j or j is not self.jugador or not E.puede_actuar(p)
+                or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id):
+            return
         calidad = 0.0 if abandonada else self.bien / DURA
         if not abandonada and self.alto > 6.0 and self.azar.random() < 0.6:
             j.laboratorios.remove(self.l.id) if self.l.id in j.laboratorios else None
@@ -307,6 +321,7 @@ class Coccion:
             a = p.almacen(self.l.id)["sust"]
             a[self.s["id"]] = a.get(self.s["id"], 0) + resto
         j.stats["fabricado"] = j.stats.get("fabricado", 0) + unidades
+        ET.confirmar(p, self.recibo_temporal, cantidad=unidades)
         p.son("trato", cat="interfaz")
         nota = tr("Una tanda limpia") if calidad >= 0.6 else tr("Una tanda normal") if calidad >= 0.3 else tr("Una tanda floja")
         app.decir(tr('{nota}: {unidades} de {lower}. Llevas {v}.').format(nota=(nota), unidades=(unidades), lower=(self.s['nombre'].lower()), v=(j.sustancias[self.s['id']]))
