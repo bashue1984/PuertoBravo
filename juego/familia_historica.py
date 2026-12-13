@@ -138,7 +138,8 @@ def aplicar_casa(s):
     obra = f.get("obra") or {}
     if obra.get("terminada"):
         hogar.tipo = "casa"
-        if V.epoca(s.p) == V.PASADO and hogar.id not in s.p.j.propiedades:
+        retirados = s.p.j.comunidad.empresa_temporal.get("patrimonio", {}).get("lineas", {}).get(l["id"], {}).get("retirados", [])
+        if V.epoca(s.p) == V.PASADO and hogar.id not in s.p.j.propiedades and hogar.id not in retirados:
             s.p.j.propiedades.append(hogar.id)
 
 

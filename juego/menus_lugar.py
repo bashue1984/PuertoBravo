@@ -1194,6 +1194,9 @@ def _desguace(p, l):
         return p.precio_receptador(v, desguace.precio(p, v), l)       # si hoy lo busca el receptador de este desguace, con su prima (tactica.py)
 
     def vender():
+        if v not in p.vehiculos or v.muerto or p.mundo.id != l.mapa or (j.veh is not v and v.dist(l.x, l.y) > radio):
+            app.son("error")
+            return
         if v.tag:
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)

@@ -422,7 +422,8 @@ class Extras3:
                 tope = max(int(l.get("ingresos", 0)), self.ingreso_negocio(l)) * DIAS_CAJA
                 quita = min(embargado, self.ingreso_negocio(l))  # lo embargado no llega a la caja
                 embargado -= quita
-                j.cajas[l.id] = min(tope, int(j.cajas.get(l.id, 0)) + self.ingreso_negocio(l) - quita)
+                saldo = int(j.cajas.get(l.id, 0))
+                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) - quita))
                 llenas += j.cajas[l.id] >= tope
             en_caja = sum(int(v) for v in j.cajas.values())
             self.decir(tr('Tus negocios han hecho {total} euros de caja. Te esperan {en_caja} euros por recoger.').format(total=(total), en_caja=(en_caja))

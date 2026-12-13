@@ -699,6 +699,8 @@ def empleado(p, l, d):
 
 def encargado(p, l):
     e = estado(p, l)
+    if e.get("antiguo_propietario"):
+        return p.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
     e["encargado"] = not e.get("encargado")
     p.decir((tr("Pones un encargado: cobra {sueldo} euros al día y el local ya no se descuida aunque no vengas.") if e["encargado"] else
              tr("Quitas al encargado. Si no vienes, el local se resentirá.")).format(sueldo=int(base(p, l) * AJ("encargado_pct") / 100.0)) + " "

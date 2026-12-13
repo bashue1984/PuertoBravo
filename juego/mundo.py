@@ -157,7 +157,7 @@ SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos",)
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
-SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos", "produccion_sustancias")
+SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
 SECCIONES_MOVILIDAD_OCIO = ("ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores", "emisoras_locales")
@@ -621,6 +621,8 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
                            ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),
                            ("produccion_sustancias.json", "produccion_sustancias"),
+                           ("patrimonio_epocas.json", "patrimonio_epocas"),
+                           ("fabricacion_vehiculos.json", "fabricacion_vehiculos"),
                            ("patrimonio.json", "patrimonio_lugares"), ("patrimonio.json", "patrimonio_actividades"),
                            ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
@@ -1046,6 +1048,7 @@ def configurar_modulos(d):
     from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)
     from . import caos                                         # noqa: F401  (el caos, 1.8.4, issue 92: apunta sus ajustes al cargarse)
     from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
+    from . import patrimonio_epocas, fabricacion_vehiculos  # noqa: F401
     ajustes.configurar_todos(d)
     from . import acustica                                       # cómo suena el mundo: grupos, ecos, suelas, lluvia y locales
     acustica.configurar(d)
