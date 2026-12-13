@@ -248,3 +248,95 @@ def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, monkeypatch
     assert p.dia == dia + (0 if marmota else 2)
     p.eventos.emitir("pasar_horas", horas=48, dormir=False)
     assert p.j.dinero == dinero + 2 * tasa
+
+
+def test_perdon_de_renta_consume_solo_dias_reales_y_conserva_trato(robot, monkeypatch):
+    from juego import alquiler as AL
+    p = base(robot)
+    l = next(l for l in p.lugares.values() if l.tipo == "casa" and l.id not in p.j.propiedades)
+    p.j.propiedades.append(l.id)
+    fecha = p.dia
+    p.j.alquiladas[l.id] = {"desde": fecha, "renta": 100, "inquilino": "Inquilino",
+        "cobrado": 0, "trato": {"nombre": "Inquilino", "confianza": 80, "perdon_hasta": fecha + 2}}
+    dinero = p.j.dinero
+    monkeypatch.setattr(AL, "random", NADA)
+    pasado(p)
+    tiempo(p, 3 * 1440)
+    ir(p, "casa_abuela")
+    a = p.j.alquiladas[l.id]
+    assert p.dia == fecha and a["cobrado"] == 100 and p.j.dinero == dinero + 100
+    assert a["trato"]["confianza"] == 80 and a["trato"]["perdon_hasta"] == fecha - 1
+    P.volver(p)
+    assert a["cobrado"] == 100 and p.j.dinero == dinero + 100
+
+
+def test_pisos_construidos_cobran_semana_y_pagan_seguro_del_dueno(robot, monkeypatch):
+    from pruebas.test_184_constructor import _plano, _terminar_con_empresa
+    p = base(robot)
+    CO.colocar(p, forzar=True)
+    plano = _plano([["ZZEA", "IIPP", "IIII"], ["IIEI", "IIPI", "IIII"]],
+        puertas=((0, 0, 0),), ventanas=((0, 2, 0), (3, 2, 0), (0, 0, 1), (3, 0, 1)))
+    _con_casa(p, "par_pb_ensanche", plano=plano, edificio="bloque")
+    pr = _terminar_con_empresa(p, "par_pb_ensanche")
+    h = pr["hecho"]
+    h.update(rentas=0., rentas_n=0, rentas_dia=p.dia, seguro=True)
+    tasa = sum(CO.AJ("renta_piso_casilla") * len(piso["celdas"]) * CO.f_precios(p)
+        for piso in CO.pisos(pr))
+    tasa *= 1 if h.get("uso_ok") else CO.AJ("sin_certificado_ingresos_pct") / 100
+    tasa *= max(0., 1 - CO.AJ("averia_ingresos_pct") * len(h["averias"]) / 100)
+    seguro, dinero, fecha = CO.cuota_seguro(p, pr), p.j.dinero, p.dia
+    monkeypatch.setattr(P, "random", NADA)
+    pasado(p)
+    otro = p.j.dinero
+    tiempo(p, 7 * 1440)
+    assert p.j.dinero == otro
+    ir(p, "casa_abuela")
+    h = CO.proyecto(p, "par_pb_ensanche")["hecho"]
+    assert p.dia == fecha and h["rentas"] == 0 and h["seguro"]
+    assert p.j.dinero == dinero + round(7 * tasa) - 7 * seguro
+    despues = copy.deepcopy((h, p.j.dinero))
+    P.volver(p)
+    assert (h, p.j.dinero) == despues
+
+
+def test_reintento_pendiente_actualiza_salida_sin_cobrar_tiempo_del_origen(robot):
+    from juego import viajes_temporales as VT
+    p = base(robot)
+    pasado(p)
+    ir(p, "casa_abuela")
+    l = negocio(p)
+    p.j.propiedades.append(l.id)
+    p.hon_emp(l)
+    dinero = p.j.dinero
+    linea = V.actual(p)
+    viaje = VT.preparar(p, linea, V.PRESENTE, V.PASADO)
+    p.sis.patrimonio_epocas.preparar(viaje)
+    tiempo(p, 1440)
+    assert p.j.dinero == dinero
+    # No se ha abandonado todavía el presente: el segundo intento parte ahora.
+    p.sis.patrimonio_epocas.preparar(viaje)
+    assert P.estado(p)["salidas"][C.cuerpo(p)["id"]]["minutos"] == RE.transcurrido(p)
+    pasado(p)
+    tiempo(p, 1440)
+    ir(p, "casa_abuela")
+    assert p.j.dinero == dinero + PE.ingreso_diario(p, l)
+
+
+def test_casa_pagada_usa_tiempo_real_incluso_con_marmota_y_no_solo_fecha(robot, monkeypatch):
+    from pruebas.test_182_trucos import _poner
+    p = base(robot)
+    s = pasado(p)
+    p.j.dinero = 20000
+    monkeypatch.setitem(AJ.n, "dias_obra", 2)
+    assert F.construir(s)
+    resto = p.j.dinero
+    p.dia += 100
+    F.actualizar(s)
+    assert not F.datos(s)["obra"]["terminada"]
+    p.cfg["permitir_trucos"] = True
+    _poner(p, "dia_marmota")
+    fecha = p.dia
+    p.pasar_horas(48)
+    F.actualizar(s)
+    assert p.dia == fecha and F.datos(s)["obra"]["terminada"]
+    assert p.j.dinero == resto and p.j.propiedades.count("pb1929_casa_familiar") == 1

@@ -104,7 +104,7 @@ def test_el_reloj_se_guarda_y_la_marca_antigua_sigue_cargando(robot):
     fecha = {"dia": p.dia, "reloj": p.reloj}
     _a_new_calder(p)
     p.pasar_horas(3)
-    d = p.a_dict()
+    d = p.a_dict()["jugador"]
     assert d["empresa_temporal"]["relojes"]["epocas"]["presente"] == dict(fecha, minutos=0.)
     assert d["presente_desde"] is None and "presente" not in d
     antiguo = dict(p.j.a_dict(), presente_desde=fecha["dia"])

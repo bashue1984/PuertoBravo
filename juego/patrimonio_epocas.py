@@ -250,7 +250,7 @@ class PatrimonioEpocas(Subsistema):
             return
         e = libro(p)
         e["salidas"] = {k: v for k, v in e["salidas"].items() if k == viaje["id"]}
-        if viaje["id"] in e["salidas"] or viaje["id"] in e["llegadas"]:
+        if viaje["id"] in e["llegadas"]:
             return
         bienes = copy.deepcopy(cartera(p)["titulos"])
         e["salidas"][viaje["id"]] = {"linea": viaje["linea"], "bienes": bienes,

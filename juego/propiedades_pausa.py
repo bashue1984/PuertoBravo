@@ -32,7 +32,7 @@ def _negocio(p, l):
     return 0
 
 
-def ingresos(p, ids, dias=1):
+def ingresos(p, ids, dias=1, ausencia=False):
     """Solo cobros propios: no despierta inquilinos, bandas, familia ni contratos."""
     negocios, locales = {}, 0
     for lid in ids & propios(p):
@@ -63,6 +63,11 @@ def ingresos(p, ids, dias=1):
         p.j.stats["dinero_ganado"] += locales
     rentas = {lid: a for lid, a in p.j.alquiladas.items() if lid in ids and lid in p.j.propiedades}
     for _ in range(dias if rentas else 0):
+        if ausencia:
+            for a in rentas.values():
+                trato = a.get("trato") or {}
+                if "perdon_hasta" in trato:
+                    trato["perdon_hasta"] -= 1
         p._dia_rentas(rentas, IT)
 
 
@@ -92,13 +97,17 @@ def obras(p, dias, proyectos):
         if not isinstance(pr, dict):
             continue
         for _ in range(dias):
-            o = pr.get("obra")
-            if not o or pr.get("precinto"):
-                break
-            empresa = (CO.constructora(o.get("constructora")) or {}).get("tipo") == "empresa"
-            if not empresa and not o.get("obreros"):
-                break
+            if pr.get("modo") == "alquiler":
+                pr["renta_dia"] = int(pr.get("renta_dia", p.dia)) - 1
+                if CO._dia_parcela(p, pid, pr):
+                    break
+            # La rutina nativa nunca presta manos al dueño: exige plantilla,
+            # materiales y jornal, y mantiene vigilancia, robo y precintos.
             CO._dia_obra(p, pid, pr, random)
+            h = pr.get("hecho")
+            if h and not pr.get("obra"):
+                h["rentas_dia"] = int(h.get("rentas_dia", p.dia)) - 1
+                CO._dia_edificio(p, pid, pr, random)
 
 
 def salir(p):
@@ -132,9 +141,11 @@ def volver(p):
     s["minutos"], s["resto"] = None, minutos - dias * 1440
     if not dias:
         return
-    ingresos(p, set(s["bienes"]) - compartidos(p), dias)
-    obras(p, dias, set(s["proyectos"]))
-    _bancos(p, dias, set(s.get("talleres", [])))
+    for _ in range(dias):
+        bienes = set(s["bienes"]) | {CO.lid_de(pid) for pid in s["proyectos"]}
+        ingresos(p, bienes - compartidos(p), ausencia=True)
+        obras(p, 1, set(s["proyectos"]))
+        _bancos(p, 1, set(s.get("talleres", [])))
 
 
 def dia(p):

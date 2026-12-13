@@ -48,8 +48,8 @@ jobs:
           from pathlib import Path
           import subprocess
           cambios = [
-              ("juego/propiedades_pausa.py", '    ingresos(p, set(s["bienes"]) - compartidos(p), dias)', '    pass  # control: se pierde el abono real'),
-              ("juego/familia_historica.py", '    obra["hasta"] -= dias', '    obra["hasta"] -= 0'),
+              ("juego/propiedades_pausa.py", '        ingresos(p, bienes - compartidos(p), ausencia=True)', '        pass  # control: se pierde el abono real'),
+              ("juego/familia_historica.py", '    if ahora + 1e-7 >= inicio + plazo:', '    if False and ahora + 1e-7 >= inicio + plazo:'),
               ("juego/imperio.py", '        arm, avisos = self.arm(), []', '        return []\n        arm, avisos = self.arm(), []'),
           ]
           for nombre, antes, despues in cambios:

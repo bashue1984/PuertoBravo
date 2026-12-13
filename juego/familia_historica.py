@@ -128,7 +128,8 @@ def construir(s):
     f["obra"] = {"desde": p.dia, "hasta": p.dia + max(1, int(numero("dias_obra", 1))),
                  "pagado": coste, "terminada": False, "dueno": C.cuerpo(p)["id"]}
     if RE.activo(p):
-        f["obra"]["ausencia_minutos"] = RE.transcurrido(p) - RE.transcurrido(p, V.PASADO)
+        f["obra"]["minutos_inicio"] = RE.transcurrido(p)
+        f["obra"]["minutos_total"] = (f["obra"]["hasta"] - p.dia) * 1440
     p.decir(tr("Contratas la construcción de la casa familiar. La obra avanzará con el calendario."), True)
     return True
 
@@ -211,14 +212,13 @@ def obra_ausencia(s):
     obra = l.get("familia", {}).get("obra")
     if not isinstance(obra, dict) or obra.get("terminada") or not obra.get("pagado"):
         return
-    ahora = RE.transcurrido(p) - RE.transcurrido(p, V.PASADO)
-    antes = obra.setdefault("ausencia_minutos", ahora)
-    dias = max(0, math.floor((ahora - antes) / 1440))
-    obra["ausencia_minutos"] = antes + dias * 1440
-    obra["hasta"] -= dias
+    ahora = RE.transcurrido(p)
     reloj = RE.reloj(p, V.PASADO)
-    dia = p.dia if V.epoca(p) == V.PASADO else (reloj or {}).get("dia", 0)
-    if dia >= obra["hasta"]:
+    dia = p.dia if V.epoca(p) == V.PASADO else (reloj or {}).get("dia", obra["desde"])
+    # Migrar obras antiguas sin regalar trabajo no observado.
+    inicio = obra.setdefault("minutos_inicio", ahora)
+    plazo = obra.setdefault("minutos_total", max(0, obra["hasta"] - dia) * 1440)
+    if ahora + 1e-7 >= inicio + plazo:
         obra["terminada"] = True
         aplicar_casa(s)
         p.decir(tr("La casa familiar está terminada. Ya puedes vivir en ella y criar a tu familia."), True)
@@ -233,7 +233,7 @@ def actualizar(s):
         iniciar(s)
         f = datos(s)
     obra = f.get("obra") or {}
-    if obra and not obra.get("terminada") and p.dia >= obra["hasta"]:
+    if obra and not obra.get("terminada") and not RE.activo(p) and p.dia >= obra["hasta"]:
         obra["terminada"] = True
         aplicar_casa(s)
         p.decir(tr("La casa familiar está terminada. Ya puedes vivir en ella y criar a tu familia."), True)
