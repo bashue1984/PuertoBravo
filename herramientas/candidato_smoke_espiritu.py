@@ -278,7 +278,7 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
     dinero, caja, fecha = p.j.dinero, b["caja"], p.dia * 1440 + p.reloj
     carga = EV.cargar(p, v, l)
     criterios = {"carga": bool(carga), "bateria": math.isclose(v.bateria, 20),
-        "credito": math.isclose(v.bateria_credito, 0), "dinero": p.j.dinero == dinero - 7,
+        "credito": hasattr(v, "bateria_credito") and math.isclose(v.bateria_credito, 0), "dinero": p.j.dinero == dinero - 7,
         "caja": b["caja"] == caja, "tiempo": math.isclose(p.dia * 1440 + p.reloj - fecha, 120)}
     if all(criterios.values()):
         criterios["no_repetida"] = not EV.cargar(p, v, l)
