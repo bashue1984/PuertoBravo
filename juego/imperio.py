@@ -941,7 +941,7 @@ class Imperio:
                 self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
                 self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
                 continue
-            if taller_modelos.activo(self):       # por modelos, con su cola y sus horas (taller_modelos.py, 1.8.5)
+            if taller_modelos.activo(self) or produccion_anexos.anexo_armas(self, l):
                 avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
                 continue
             hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])

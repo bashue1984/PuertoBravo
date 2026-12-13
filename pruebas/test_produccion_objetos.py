@@ -41,7 +41,7 @@ def test_muestra_real_consumida_una_vez_y_estudio_pagado(robot, monkeypatch, tip
     m, pieza = muestra(p, tipo)
     dinero, hora = p.j.dinero, p.reloj
     assert P.introducir(p, l, m)
-    assert p.j.dinero == dinero - A.AJ.entero("instalacion_precio") - A.AJ.entero("muestra_precio")
+    assert p.j.dinero == dinero - P._coste_muestra(None, m.categoria)[0]
     assert p.reloj > hora
     assert ET.conocido(p, m.categoria, m.ident, "1929") and ET.conocido(p, m.categoria, m.ident, "presente")
     actual = contenido(p, tipo, m.ident)
@@ -215,3 +215,70 @@ def test_recetas_y_ajustes_en_esquema_nativo(robot, monkeypatch):
     assert not any("_extra" in x for filas in mod.secciones.values() for x in filas if isinstance(x, dict))
     p.datos["recetas_produccion_objetos"] = [{"id": "b", "categoria": "objeto", "objeto": "botiquin", "material": 7, "horas": 3}]
     assert A.receta(p, "objeto", "botiquin")["material"] == 7
+
+
+def test_manos_pies_y_platos_no_son_muestras(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    p.j.armas["pies"] = {"cargador": 0, "reserva": 0}
+    p.j.encima.append({"id": "tomates", "plato": "ensalada", "n": 1, "cad": p.dia + 3})
+    assert not any(m.ident in ("punos", "pies") or m.clase == "producto" for m in M.muestras(p))
+    assert A.receta(p, "arma", "punos") is None and A.receta(p, "arma", "pies") is None
+
+
+def test_jetpack_activo_no_se_consume_y_el_ultimo_apagado_pierde_su_fuel(robot, monkeypatch):
+    from juego import movilidad_personal as MP
+    p, l = base(robot, monkeypatch)
+    p.j.objetos["jetpack"] = 1
+    estado = MP._estado(p)
+    estado["combustible"] = 37.
+    m = next(x for x in M.muestras(p) if x.ident == "jetpack")
+    estado.update(modo="jetpack", fase="vuelo", alt=5., mapa=p.mundo.id)
+    p._movilidad_jugador = p.j
+    assert MP.activo(p) and not P.introducir(p, l, m)
+    assert p.j.objetos["jetpack"] == 1 and estado["combustible"] == 37.
+    estado.update(modo="", fase="tierra", alt=0.)
+    assert P.introducir(p, l, m)
+    assert not p.j.objetos.get("jetpack") and MP._estado(p)["combustible"] == 0.
+
+
+def test_instalacion_remota_interrumpida_no_cobra(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    saldo = p.j.dinero
+    monkeypatch.setattr(p, "pasar_horas", lambda h: p.eventos.emitir("pasar_horas", horas=h / 2, dormir=False))
+    assert not P.instalar(p, l)
+    assert p.j.dinero == saldo and not ET.consultar(p)
+
+
+def test_pasada_nocturna_nativa_no_duplica_anexo_y_conserva_modo_antiguo_en_otros(robot, monkeypatch):
+    p, l = base(robot, monkeypatch, historica=True)
+    p.cfg["taller_armas_modelos"] = "antes"
+    assert P.instalar(p, l, True)
+    p.imp()["locales"].extend([l.id, l.id])
+    monkeypatch.setattr(p, "arm_riesgo", lambda: 0)
+    assert not p.imp_motivo()
+    # La escopeta de la época sigue su receta y cola nativas.
+    ident = next(m["id"] for m in TM.modelos() if epocas.se_vende_aqui(p, p.armas_d[m["id"]]))
+    receta = TM.modelo(ident)
+    p.arm()["material"] = receta["material"] * 10
+    assert p.sis.taller_armas.encargar(ident, 10)
+    p.dia_imperio()
+    esperadas = int(p.sis.taller_armas.horas() // receta["horas"])
+    assert p.j.taller_armas.stock == {ident: esperadas}
+    assert p.j.stats["armas_fabricadas"] == esperadas
+
+
+@pytest.mark.parametrize("modo", ["red", "sin_titulo", "lejos"])
+def test_instalacion_remota_respeta_permiso_y_no_exige_cercania(robot, monkeypatch, modo):
+    p, l = base(robot, monkeypatch)
+    if modo == "red":
+        monkeypatch.setattr(p, "online_activo", lambda: True)
+    elif modo == "sin_titulo":
+        p.j.propiedades.remove(l.id)
+    else:
+        p.j.x += 100
+    antes = p.j.dinero
+    if modo == "lejos":
+        assert P.instalar(p, l) and not P.presente(p, l)
+        assert p.j.dinero == antes - A.AJ.entero("instalacion_precio")
+    else:
+        assert not P.instalar(p, l) and p.j.dinero == antes and not ET.consultar(p)

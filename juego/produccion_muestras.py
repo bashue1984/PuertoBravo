@@ -37,10 +37,11 @@ def vigente(p, m):
     if not isinstance(m, Muestra) or ET.definicion(p, m.categoria, m.ident) is None:
         return False
     if m.clase == "arma":
-        return p.j.armas.get(m.ident) is m.fuente and m.fuente == m.valor
+        return m.ident not in ("punos", "pies") and p.j.armas.get(m.ident) is m.fuente and m.fuente == m.valor
     if m.clase in ("util", "sustancia"):
         bolsa = p.j.objetos if m.clase == "util" else p.j.sustancias
-        return bolsa is m.fuente and bolsa.get(m.ident) == m.valor and m.valor > 0
+        return (bolsa is m.fuente and bolsa.get(m.ident) == m.valor and m.valor > 0
+                and not (m.clase == "util" and m.ident == "jetpack" and MP.activo(p)))
     bolsa = p.j.mochila if m.clase == "valor" else p.j.encima
     return (any(x is m.fuente for x in bolsa) and m.fuente == m.valor
             and (m.clase != "producto" or not m.fuente.get("cad") or p.dia <= m.fuente["cad"]))

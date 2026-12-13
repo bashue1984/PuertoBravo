@@ -23,7 +23,7 @@ def aplicar(esquemas, secciones):
         "arma_horas": tr("Horas de un plano de arma nuevo"),
     }
     for clave, nombre in nombres.items():
-        campos.append(dict(k=clave, e=nombre, t="entero" if clave in enteros else "real", minimo=1))
+        campos.append(dict(k=clave, e=nombre, t="entero" if clave in enteros else "decimal", minimo=1))
     esquemas["produccion_objetos"] = dict(titulo=tr("Anexos de producción temporal"),
                                          resumen=lambda d: d.get("id", ""), campos=campos)
     esquemas["receta_produccion_objetos"] = {
@@ -34,7 +34,7 @@ def aplicar(esquemas, secciones):
                  ops=[("objeto", tr("Objeto")), ("producto", tr("Producto")), ("arma", tr("Arma"))]),
             dict(k="objeto", e=tr("Identificador del objeto"), t="texto", req=True),
             dict(k="material", e=tr("Lotes de material"), t="entero", minimo=1, req=True),
-            dict(k="horas", e=tr("Horas por unidad"), t="real", minimo=0.01, req=True),
+            dict(k="horas", e=tr("Horas por unidad"), t="decimal", minimo=0.01, req=True),
         ],
     }
     for fila in (("produccion_objetos", tr("Anexos de producción temporal"), "produccion_objetos"),

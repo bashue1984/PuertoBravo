@@ -42,6 +42,14 @@ def _esperar(p, l, recibo, horas, valido):
             and presente(p, l) and valido())
 
 
+def _coste_muestra(d, categoria):
+    banco = categoria == "arma" and not (d and d.get("armas"))
+    precio = A.AJ.entero("muestra_precio") + (0 if d else A.AJ.entero("instalacion_precio"))
+    horas = A.AJ("muestra_horas") + (0 if d else A.AJ("instalacion_horas"))
+    return (precio + (A.AJ.entero("banco_precio") if banco else 0),
+            horas + (A.AJ("banco_horas") if banco else 0))
+
+
 def introducir(p, l, muestra):
     if (p in _OCUPADOS or not presente(p, l) or not M.vigente(p, muestra)
             or p.ritmo_reloj() <= 0):
@@ -53,8 +61,7 @@ def introducir(p, l, muestra):
     recibo = ET.preparar(p, muestra.categoria, muestra.ident, lugar=l, motivo="muestra")
     if recibo is None:
         return False
-    precio = A.AJ.entero("muestra_precio") + (0 if previo else A.AJ.entero("instalacion_precio"))
-    horas = A.AJ("muestra_horas") + (0 if previo else A.AJ("instalacion_horas"))
+    precio, horas = _coste_muestra(previo, muestra.categoria)
     if p.j.dinero < precio:
         return False
     _OCUPADOS.add(p)
@@ -216,7 +223,8 @@ def recoger(p, l, salida):
         return False
     if categoria == "producto":
         lote = salida.get("lote", {})
-        if lote.get("id") != ident or (lote.get("cad") and p.dia > lote["cad"]) or p.encima_cabe() < 1:
+        if (lote.get("id") != ident or lote.get("n") != salida["n"]
+                or (lote.get("cad") and p.dia > lote["cad"]) or p.encima_cabe() < 1):
             return False
         nuevo = copy.deepcopy(lote)
         nuevo["n"] = 1
@@ -266,16 +274,15 @@ class MenuProduccion(Menu):
             return accion
 
         d = A.taller(p, l)
-        precio = A.AJ.entero("muestra_precio") + (0 if d else A.AJ.entero("instalacion_precio"))
-        horas = A.AJ("muestra_horas") + (0 if d else A.AJ("instalacion_horas"))
-        ops = [Opcion(tr("Presentar una muestra consume una unidad: {precio}, {horas} horas.").format(
-            precio=euros(precio), horas=horas), ayuda=tr("La primera muestra instala un anexo en este edificio propio. El plano sirve en ambas épocas; la muestra física se consume. El trabajo requiere estar aquí."))]
+        ops = [Opcion(tr("Cada estudio consume una muestra física. Su opción anuncia el precio y las horas."), ayuda=tr("La primera muestra instala un anexo en este edificio propio. El plano sirve en ambas épocas; la muestra física se consume. El trabajo requiere estar aquí."))]
         ops += opciones_gestion(p, l, envolver=lambda f: hacer(f))
         for m in M.muestras(p):
             if d and ET.conocido(p, m.categoria, m.ident) and (m.categoria != "arma" or d.get("armas")):
                 continue
             nombre = ET.definicion(p, m.categoria, m.ident).get("nombre", m.ident)
-            ops.append(Opcion(tr("Introducir una muestra de {nombre}").format(nombre=nombre),
+            precio_m, horas_m = _coste_muestra(d, m.categoria)
+            ops.append(Opcion(tr("Introducir una muestra de {nombre}: {precio}, {horas} horas").format(
+                nombre=nombre, precio=euros(precio_m), horas=horas_m),
                               hacer(lambda m=m: introducir(p, l, m)),
                               ayuda=tr("Consume esta muestra real y paga el estudio solo al completarse. Un arma habilita el banco nativo por modelos.")))
         if d:

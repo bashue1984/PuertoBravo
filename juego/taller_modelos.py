@@ -20,6 +20,8 @@ Con «como antes», el taller de siempre. Subsistema p.sis.taller_armas; el esta
 Los números, los modelos, las mejoras y las frases, en los datos (evolucion.json, secciones taller_modelos,
 modelos_taller y mejoras_taller) y en el editor.
 """
+import math
+
 from . import empresa_temporal as ET, produccion_anexos as PA
 from .i18n import tr
 from .ajustes import Ajustes
@@ -145,7 +147,7 @@ class TallerArmas(Subsistema):
         for x in cola:
             mo = modelo(x["modelo"], self.p) or {}
             partes.append(tr("{m}: {h} de {n}, la siguiente al {pct} por ciento").format(m=self.nombre_modelo(x["modelo"]), h=x.get("hechas", 0), n=x["n"],
-                                                                                         pct=int(100 * float(x.get("horas", 0)) / max(1, int(mo.get("horas", 1))))))
+                                                                                         pct=int(100 * float(x.get("horas", 0)) / max(0.001, float(mo.get("horas", 1))))))
         return tr("En el banco, por orden: ") + "; ".join(partes) + tr(". Cada noche, {h} horas de trabajo.").format(h=self.horas())
 
     # ------------------------------------------------------------------ la cola
@@ -159,7 +161,7 @@ class TallerArmas(Subsistema):
         else:
             cola.append({"modelo": mid, "n": int(n), "hechas": 0, "horas": 0.0})
         self.p.son("taller_golpe", cat="interfaz", vol=0.7)
-        dias = max(1, -(-int(mo.get("horas", 1)) * n // max(1, self.horas())))
+        dias = max(1, math.ceil(float(mo.get("horas", 1)) * n / max(1, self.horas())))
         falta = max(0, int(mo.get("material", 1)) * n - int(self._arm().get("material", 0)))
         return tr("Encargas al banco {n} de {m}. Con el ritmo de ahora, unas {d} noches.").format(n=n, m=self.nombre_modelo(mid), d=dias) + (
             tr(" Faltan {f} lotes de material para todas.").format(f=falta) if falta else "")
@@ -196,10 +198,10 @@ class TallerArmas(Subsistema):
                     break
                 arm["material"] = int(arm["material"]) - int(mo.get("material", 1))
                 x["horas"] = 0.001
-            pon = min(horas, int(mo.get("horas", 1)) - float(x["horas"]) + 0.001)
+            pon = min(horas, float(mo.get("horas", 1)) - float(x["horas"]) + 0.001)
             x["horas"] = float(x["horas"]) + pon
             horas -= pon
-            if x["horas"] >= int(mo.get("horas", 1)):
+            if x["horas"] >= float(mo.get("horas", 1)):
                 x["horas"], x["hechas"] = 0.0, int(x.get("hechas", 0)) + 1
                 hechas[x["modelo"]] = hechas.get(x["modelo"], 0) + 1
                 self.p.j.stats["armas_fabricadas"] = self.p.j.stats.get("armas_fabricadas", 0) + 1

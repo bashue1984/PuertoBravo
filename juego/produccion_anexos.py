@@ -33,18 +33,19 @@ def taller(p, l):
 
 def anexo_armas(p, l):
     d = taller(p, l)
-    return bool(activo(p) and propio(p, l) and epocas.de_aqui(p, l) and d and d.get("armas"))
+    return bool(d and d.get("armas") and activo(p) and propio(p, l) and epocas.de_aqui(p, l))
 
 
 def anexos_armas(p):
     if not activo(p):
         return []
-    return [l for l in p.lugares.values() if anexo_armas(p, l)]
+    return [l for ident in ET.consultar(p).get("talleres", {})
+            if (l := p.lugares.get(ident)) is not None and anexo_armas(p, l)]
 
 
 def receta(p, categoria, ident):
     d = ET.definicion(p, categoria, ident)
-    if categoria not in ("objeto", "producto", "arma") or d is None:
+    if categoria not in ("objeto", "producto", "arma") or d is None or categoria == "arma" and ident in ("punos", "pies"):
         return None
     fila = next((x for x in p.datos.get("recetas_produccion_objetos", [])
                  if x.get("categoria") == categoria and x.get("objeto") == ident), None)

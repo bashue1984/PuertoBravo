@@ -50,3 +50,30 @@ jobs:
         run: |
           python herramientas/probar_rapido.py pruebas/test_produccion_objetos.py pruebas/test_185_foro_1012.py pruebas/test_empresa_temporal.py -n 3
           exit $LASTEXITCODE
+      - name: Controles rotos y restauración
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess, sys
+          src = Path("juego/produccion_objetos.py")
+          catalogo = Path("juego/produccion_anexos.py")
+          originales = {p: p.read_text(encoding="utf-8") for p in (src, catalogo)}
+          casos = [
+              (src, 'if not M.consumir(p, muestra):', 'if False:', "test_muestra_real_consumida"),
+              (src, 'd["material"] -= coste', 'pass  # control: material no consumido', "test_producto_stock_real"),
+              (src, 'transcurrido + 1e-7 >= horas and ET.vigente', 'True and ET.vigente', "test_produccion_interrumpida"),
+              (catalogo, 'return E.local(p) and p.cfg["produccion_temporal"]', 'return p.cfg["produccion_temporal"]', "test_instalacion_remota_respeta_permiso"),
+          ]
+          for n, (path, viejo, nuevo, seleccion) in enumerate(casos, 1):
+              original = originales[path]
+              assert original.count(viejo) == 1, (path, viejo)
+              try:
+                  path.write_text(original.replace(viejo, nuevo), encoding="utf-8")
+                  r = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_produccion_objetos.py", "-k", seleccion, "-n", "1"])
+                  assert r.returncode != 0, f"Control {n} no detectado"
+                  print(f"CONTROL_DETECTADO {n}", flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
+          for path, original in originales.items():
+              assert path.read_text(encoding="utf-8") == original
+          subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_produccion_objetos.py", "-n", "2"], check=True)
