@@ -104,24 +104,12 @@ def test_lote_fallido_o_cuerpo_obsoleto_no_descubre(robot, monkeypatch, fallo):
     assert not ET.conocido(p, "sustancia", "laudano", "presente")
 
 
-def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot, monkeypatch):
+def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
     p = base(robot, pasado=True, realista=True)
     s, r, t = taller(p)
     q = s.trabajador(r)
     assert isinstance(q, Persona) and q in p.personas and C.edad(p, q) >= 18
     dinero, materiales = t["caja"], t["material"]
-    from juego import necesidades_npc as N, familia_cuidados as FC, justicia_npc as JN
-    def seguir(original, nombre):
-        def f(*args, **kwargs):
-            antes = (q.x, q.y)
-            resultado = original(*args, **kwargs)
-            if (q.x, q.y) != antes:
-                print("MOVIMIENTO_BOTICARIO", nombre, antes, (q.x, q.y), q.necesidades_npc, flush=True)
-            return resultado
-        return f
-    for modulo, nombre in ((N, "avanzar"), (FC, "avanzar"), (JN, "avanzar"), (C, "paso")):
-        monkeypatch.setattr(modulo, nombre, seguir(getattr(modulo, nombre), modulo.__name__))
-    monkeypatch.setattr(p.eventos, "emitir", seguir(p.eventos.emitir, "eventos.emitir"))
     p.pasar_horas((r["minutos"] - 1) / 60)
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
@@ -354,3 +342,32 @@ def test_cocinero_respeta_disponibilidad_sin_ocultar_recetas_originales(robot, m
     assert ofertas and "laudano" not in ofertas
     assert p.j.material == 0 and sum(p.almacen(casa.id)["sust"].values()) > 0
     assert not ET.conocido(p, "sustancia", "laudano", "presente")
+
+def test_turno_real_permite_cuidados_y_no_reconoce_una_etiqueta_fingida(robot):
+    from juego import necesidades_npc as N
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    q = s.trabajador(r)
+    assert q.tag == "produccion_sustancias" and N.disponible_para_servicio(p, q)
+    falso = Persona("civil", q.x, q.y, "Una etiqueta no basta")
+    falso.tag = "produccion_sustancias"
+    p.personas.append(falso)
+    assert not N.disponible_para_servicio(p, falso)
+    q.hambre = 99
+    q.sed = q.sueno = q.suciedad = 0
+    assert N.persona(p, q, .1)
+    assert q.necesidades_npc.get("fase") and not N.disponible_para_servicio(p, q)
+    antes = (q.x, q.y)
+    s.tiempo(r["minutos"])
+    assert t["stock"] == 0 and (q.x, q.y) == antes
+
+
+def test_trabajador_desplazado_no_produce_ni_se_teletransporta(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    q = s.trabajador(r)
+    q.x += 30
+    antes = (q.x, q.y)
+    s.tiempo(r["minutos"])
+    assert t["stock"] == 0 and t["minutos"] == 0
+    assert (q.x, q.y) == antes

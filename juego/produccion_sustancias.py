@@ -90,13 +90,23 @@ class ProduccionSustancias(Subsistema):
             q = Persona("civil", l.x, l.y, t["nombre"])
             q.ficha = {"nombre": t["nombre"], "edad": max(18, numero(r, "edad", 40)), "genero": "h"}
             q.ciclo_vida = copy.deepcopy(t["cuerpo"])
-            q.salud, q.estado = t["salud"], "quieto"
+            q.salud, q.estado, q.tag = t["salud"], "quieto", "produccion_sustancias"
             q.tr_bolsillo = {"dinero": int(numero(r, "bolsillo_inicial"))}
             N.cargar_persona(q, t["fisico"])
             p.personas.append(q)
         if q is not None:
             self.actores[t["id"]] = q
         return q
+
+    def es_trabajador(self, q):
+        if getattr(q, "tag", None) != "produccion_sustancias" or q not in self.p.personas:
+            return False
+        for r in recetas(self.p):
+            t = self.taller(r)
+            if (t is not None and self.actores.get(t["id"]) is q
+                    and getattr(q, "ciclo_vida", {}).get("id") == t["cuerpo"]["id"]):
+                return True
+        return False
 
     def guardar(self):
         if not E.local(self.p):
@@ -128,7 +138,7 @@ class ProduccionSustancias(Subsistema):
             t = self.taller(r)
             plazo = numero(r, "minutos")
             if (l is None or q is None or t is None or not t["habilitado"] or plazo <= 0
-                    or not p.lugar_abierto(l) or not N.disponible_para_servicio(p, q)
+                    or not N._abierto(p, l) or not N.disponible_para_servicio(p, q)
                     or q.hostil or q.dist(l.x, l.y) > 3 or C.edad(p, q) < 18):
                 continue
             material, coste, unidades = (int(numero(r, k)) for k in ("material", "coste", "unidades"))

@@ -189,6 +189,9 @@ def _libre(p, q):
     jefe = False
     if q.tag == "sucesion_laboral":
         jefe = sucesion_laboral.jefe_propio(p, q)
+    elif q.tag == "produccion_sustancias":
+        taller = getattr(p.sis, "produccion_sustancias", None)
+        jefe = taller is not None and taller.es_trabajador(q)
     if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe:
         return False
     if (q.estado in ("huye", "sigue") or getattr(q, "acecha", False) or getattr(q, "deportivo", False)
@@ -366,6 +369,7 @@ def _entrar(p, q):
 def _terminar(p, q):
     a = q.necesidades_npc
     oferta = a.get("oferta", {})
+    alivio = EP.preparar_alivio(p, q) if a.get("fase") == "cuidado" else None
     q.hambre = max(0, q.hambre - _num(oferta.get("hambre")))
     q.sed = max(0, q.sed - _num(oferta.get("sed")))
     if oferta.get("limpia"):
@@ -374,6 +378,8 @@ def _terminar(p, q):
     if accion in ("comer", "fuente", "ducha", "lavarse"):
         sonido = "comer" if accion == "comer" and oferta.get("hambre", 0) else "beber" if accion in ("comer", "fuente") else "salpicadura"
         p.mez.sonar(sonido, xy=(q.x, q.y), vol=.35, ref=3, maxd=25)
+    if oferta.get("accion") in ("comer", "fuente") and (_num(oferta.get("hambre")) > 0 or _num(oferta.get("sed")) > 0):
+        EP.aliviar_actividad(p, alivio)
     retorno = a.get("retorno")
     interrumpir(p, q)
     if retorno and hasattr(q, "_interior_pos_original"):

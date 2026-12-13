@@ -203,7 +203,8 @@ class Capo:
             return AJ.frase("frases_cocina_sin_lab", n=f["n"], casa=self.nombre_lugar(l) if l else tr("una casa"))
         if int(j.material or 0) <= 0:
             return tr('{n} no ha podido cocinar en {nombre_lugar}: no te queda material. Se compra a un proveedor.').format(n=(f['n']), nombre_lugar=(self.nombre_lugar(l)))
-        disponibles = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(self, s)]
+        disponibles = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(self, s)
+                       and (PC.receta(self, s["id"]) is None or PC.fabricable(self, s))]
         ilegales = [s for s in disponibles if s["id"] != "hierba"] or disponibles
         if not ilegales:
             return ""
