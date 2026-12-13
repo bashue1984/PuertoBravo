@@ -1,0 +1,17 @@
+name: Auditoria de ruido local
+on:
+  push:
+    branches: [work/gas-sigilo-1861-20261213]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Rutas de ruido
+        run: |
+          rg -n 'ruido|oir|oír|auditiv|escucha.*arma|_t_ultimo_ataque' juego --glob '*.py' > /tmp/ruido.txt
+          cat /tmp/ruido.txt
