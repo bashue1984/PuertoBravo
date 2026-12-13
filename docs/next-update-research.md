@@ -2,6 +2,8 @@
 
 **Research snapshot: 13 December 2026. Research and documentation only; no new gameplay implementation or runtime validation.**
 
+The latest reported updater preparation-folder obstruction is now the first repair priority; see [the source diagnosis and recovery acceptance](research/update-preparation-recovery.md). The player is manually moving from 1.8.5.4 to 1.8.6.1; local completion is not yet verified.
+
 The maintained plan is on `work/next-update-research-20261213`. It starts from the released community source, not the older interior-proposal branch. The [corrected interior and movement requirements](future-building-free-roam.md) and the research notes below are the starting point for the next implementation session.
 
 ## Baseline and evidence
@@ -19,6 +21,7 @@ The maintained plan is on `work/next-update-research-20261213`. It starts from t
 | Spirit, reincarnation, heir/hospital continuation, historical families and enterprise | Already implemented in 1.8.6.1. Preserve current rules and regression coverage; do not rebuild them because archived plans use future tense. |
 | Welfare, health/therapy, mobility aids, senior services, leisure/cafeterias, heritage and guided shopping | Already implemented. Reuse the existing services, limits, ownership and activity receipts. |
 | Milk floats/NPC deliveries, deposits, salvage/repair, service-area work, broadcasts, stress relief, manual narration, era pause, food combat, robbery selection, quiet special grenades | Already implemented. Their existing specialized routines are useful references, not proof of a general NPC routine system. |
+| Automatic recovery from stale update preparation | Newly reported against installed 1.8.5.4; source diagnosis complete, repair not implemented. First implementation priority. Preserve old files and component journals while allowing a verified update to proceed. |
 | Four movement preferences and corrected cardinal handling | Next update. Small shared input policy plus significant mode/transition coverage; personal swimmers and flyers need new bounded acceleration state. |
 | Remote-era labels | Next update; modest independent change to current property menus. |
 | Populated interiors and ordinary NPC vehicle/shop routines | Next update; largest foundational work. Requires durable identities, ownership/controller handoffs, real navigation and unified commerce. |
@@ -77,6 +80,7 @@ These are resumable checkpoints within the requested update, not promises of sep
 | ID | Deliverable | Depends on | Completion evidence |
 | --- | --- | --- | --- |
 | R0 | Scope audit, corrected controls and source-backed research notes | Released baseline | Completed in this research branch; no runtime claim. |
+| U1 | Automatic update-preparation recovery | R0 and updater ownership/lifecycle design | Stale staging no longer blocks a new verified attempt; original recovery data remains intact; active workers, signature checks, disk failures, shutdown/install/restart and cleanup pass focused native checks. |
 | R1 | Small design contracts: config migration, actual-mode selector, ordered input, durable owner/vehicle/routine IDs, stock and shift-time conversion | R0 | Written schemas/defaults, editor/state owners and finite first-venue choice. Resolve concrete code conflicts before broad edits. |
 | I1 | Movement preferences and remote-era labels | Movement part of R1 | Real keyboard/controller handlers, native mode transitions, correct perpendicular redirection/reversal, saved settings, labels and F1 help. |
 | I2 | Canonical NPC/vehicle/controller and transaction foundations | Identity/stock part of R1 | One owner per record, interruption and despawn reconciliation, save migration and receipt safety. No visual crowd claim yet. |
@@ -120,7 +124,7 @@ Never weaken existing tests to hide a regression. The old cardinal diagonal expe
 1. Open this plan and the note for the intended checkpoint; read current AGENTS.md.
 2. Read live branch heads and upstream published releases. Preserve the tested baseline and all existing community behavior. Do not merge the old interior-proposal branch's full tree over the release.
 3. Check the research branch diff; it should contain only documentation at this checkpoint.
-4. Start R1 with the movement policy/config migration and remote labels, while defining NPC ownership/transaction contracts for I2. Record any source drift before adapting the inspected function locations.
+4. Start U1 with the updater recovery contract and focused regression reproduction, then R1 with the movement policy/config migration and remote labels, while defining NPC ownership/transaction contracts for I2. Record any source drift before adapting the inspected function locations.
 5. Update the checkpoint record with exact source SHA, changed files, completed acceptance and unresolved cases. A partial session should leave a coherent saved checkpoint.
 6. Stop at a coherent boundary if the session ends. No feature is called complete from a plan, a static read or an unverified build. Do not start new owned background jobs without monitoring them to completion.
 
