@@ -207,6 +207,24 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     mundo = mapa or p.mundo
     titulo = titulo or tr('Lugares de {nombre}').format(nombre=(mundo.nombre))
 
+    def cerrar_lista(menu):
+        if app.partida is not p or not app.pila or app.pila[-1] is not menu:
+            return False
+        base = getattr(p, "_combate_interior", None)
+        if base not in app.pila:
+            base = getattr(p, "_jus_menu", None)
+        if base not in app.pila:
+            base = p
+        if base not in app.pila:
+            return False
+        pendientes = list(app.pila[app.pila.index(base) + 1:])
+        if any(not isinstance(s, Menu) for s in pendientes):
+            return False
+        for s in reversed(pendientes):
+            app.cerrar(s)
+        app.teclas.clear()
+        return bool(app.pila and app.pila[-1] is base)
+
     def otras_localidades():
         ops = [Opcion(f"{m.nombre}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
                       ayuda=tr("Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí."))
@@ -275,9 +293,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
                 marca = "" if l.id in p.j.visitados else tr(", sin visitar")
 
                 def ir(l=l):
-                    while len(app.pila) > 1 and app.pila[-1] is not p:
-                        app.pila.pop()
-                    app.teclas.clear()
+                    if not cerrar_lista(mg):
+                        return
                     if al_elegir:
                         al_elegir(l)
                     else:
@@ -295,10 +312,8 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
                               "Dentro, el Tabulador cambia el orden. Sobre un lugar, F1 dice cómo es.")) for n, f in GRUPOS]
     if al_elegir is None and mapa is None and (p.mision or p.trabajo):
         def al_objetivo():
-            while len(app.pila) > 1 and app.pila[-1] is not p:
-                app.pila.pop()
-            app.teclas.clear()
-            p.enfocar_objetivo()
+            if cerrar_lista(mp):
+                p.enfocar_objetivo()
         grupos.insert(0, Opcion(lambda: tr("Objetivo de la misión. ") + (p.objetivo_posicion_txt() or tr("Pulsa Intro para oír qué toca ahora.")), al_objetivo,
                                 ayuda=tr("El sitio, el vehículo o la persona que pide ahora la misión o el trabajo, con su nombre tal como sale en el mapa. Intro lo marca en el GPS, dejando cualquier desvío. "
                                       "Sin abrir esta lista se hace con Mayúsculas O.")))

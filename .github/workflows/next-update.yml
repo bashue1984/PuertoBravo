@@ -258,6 +258,8 @@ jobs:
           python herramientas/comprobar_nucleo_leal.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/core-provenance.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control distancia 2>&1 | Tee-Object -FilePath gate-evidence/core-distance.log
           exit $LASTEXITCODE
 
       - name: Detect voluntary-gift regressions

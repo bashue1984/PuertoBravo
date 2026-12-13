@@ -235,8 +235,15 @@ def interrumpir(p, q):
 
 
 def conservar(p, q):
-    return humano(q) and (justicia_npc.sometido(p, q)
-                          or activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
+    if not humano(q):
+        return False
+    r = NE.ficha(p, q)
+    nucleo = bool(r and r.get("necesidades_id") == getattr(q, "necesidades_id", None)
+                  and r.get("necesidades_id") and isinstance(r.get("vida"), dict)
+                  and getattr(q, "ciclo_vida", None) is r["vida"]
+                  and not r["vida"].get("muerto") and not r["vida"].get("desaparecido"))
+    return nucleo or justicia_npc.sometido(p, q) or (
+        activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
 
 
 def _abierto(p, l):
@@ -717,6 +724,8 @@ def restaurar(p):
         if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
             continue
         retirado = NB.retirado(p, r)
+        if "nucleo_rol_retirado" in r and not retirado:
+            continue
         q = next(aliados, None) if r["tipo"] == "aliado" else None
         if r["tipo"] == "aliado" and q is None and not retirado:
             continue                    # los guardaespaldas ordinarios los crea la carga nativa

@@ -67,3 +67,7 @@ pruebas/test_robo_seleccion.py
 pruebas/test_183_foro_mejoras.py
 pruebas/test_171_golpes.py
 pruebas/test_interior_panaderia.py
+pruebas/test_nucleo_poblacion.py
+pruebas/test_lugares_recintos.py
+pruebas/test_prision_prologo.py
+pruebas/test_ayudas_infancia_prision.py

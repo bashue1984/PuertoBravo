@@ -8,13 +8,13 @@ import pygame
 import pytest
 
 from juego import ciclo_vida as C, combate_interiores as CI, necesidades_npc as N
-from juego import mundo as M, cifrado, rutas, plano_interior
+from juego import mundo as M, cifrado, rutas, plano_interior, encuentros
 from editor import modelo
 from pruebas.test_esquemas_de_datos import _claves_desconocidas
 from juego.personal_interiores import clave
 from pruebas.test_interiores_fisicos import preparar, abrir, elegir, situar, caminar
 from pruebas.test_necesidades_npc import _persona
-from pruebas.test_171_cocina import _sin_azar
+from pruebas.test_171_cocina import _sin_azar, _ajustar
 from pruebas.test_caja_clientes import llegar
 
 
@@ -50,7 +50,7 @@ def test_panaderia_camino_real_disponibilidad_diaria_caja_y_puerta(robot):
     punto = next(o for o in s.plano.puntos if o["id"] == "pan")
     caminar(robot, s, (punto["x"], punto["y"]))
     pan = next(prod for pa, genero in p.surtido(l) if pa["id"] == "panaderia" for prod in genero)
-    _sin_azar(falta_prob=100)
+    _ajustar(falta_prob=100)
     assert p.agotado(l, pan)
     robot.tecla(pygame.K_RETURN)
     elegir(robot, pan["nombre"] + ":")
@@ -92,7 +92,8 @@ def test_muebles_sorrentino_son_solidos_y_la_ruta_no_atraviesa_el_pan(robot):
 def test_horario_historico_impide_entrada_sin_crear_personal_y_permite_salir(robot):
     p, l = panaderia(robot)
     p.reloj = 3 * 60
-    assert not p.lugar_abierto(l) and not N._abierto(p, l)
+    assert p.lugar_abierto(l)  # El permiso narrativo no es el horario del comercio.
+    assert not encuentros.local_abierto(p, l)[0] and not N._abierto(p, l)
     assert not CI.abrir(p, l)
     assert clave(l) not in p.j.comunidad.interiores.get("personal", {})
     p.reloj = 12 * 60
@@ -106,6 +107,7 @@ def test_horario_historico_impide_entrada_sin_crear_personal_y_permite_salir(rob
 
 def test_dependientes_distintos_conservan_bolsillos_al_viajar_guardar_y_cargar(robot):
     p, paco = preparar(robot)
+    cuerpo_presente = C.cuerpo(p)["id"]
     s = abrir(robot, p, paco)
     primero = s._dependiente_fisico
     id_paco = C.cuerpo(p, primero)["id"]
@@ -118,6 +120,7 @@ def test_dependientes_distintos_conservan_bolsillos_al_viajar_guardar_y_cargar(r
     s = abrir(robot, p, l)
     segundo = s._dependiente_fisico
     id_panaderia = C.cuerpo(p, segundo)["id"]
+    assert C.cuerpo(p)["id"] != cuerpo_presente
     assert id_panaderia != id_paco and segundo is not primero
     assert primero not in p.personas
     segundo.dinero = segundo.tr_bolsillo["dinero"] = 37
@@ -140,6 +143,7 @@ def test_dependientes_distintos_conservan_bolsillos_al_viajar_guardar_y_cargar(r
     p.reloj = 12 * 60
     s = abrir(robot, p, paco)
     q = s._dependiente_fisico
+    assert C.cuerpo(p)["id"] == cuerpo_presente
     assert C.cuerpo(p, q)["id"] == id_paco and q.dinero == q.tr_bolsillo["dinero"] == 81
     assert q.tr_bolsillo["objetos"] == [{"id": "objeto_de_mod", "serie": "Paco"}]
     assert sum(C.cuerpo(p, a)["id"] == id_paco for a in p.personas) == 1

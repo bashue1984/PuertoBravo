@@ -9,6 +9,10 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "distancia": (
+        "from juego import necesidades_npc as N\n"
+        "N.conservar = lambda p, q: N.humano(q) and (N.justicia_npc.sometido(p, q) or N.activo(p) and bool(getattr(q, 'necesidades_npc', {}).get('fase')))\n",
+        "test_nucleo_poblacion.py::test_poblacion_lejana_conserva_cuerpo_bolsillo_y_guardado"),
     "preflight": (
         "from juego import nucleo_banda as NB, nucleo_espiritu as NS\n"
         "NB._actores_preparar = NS._actores\n",

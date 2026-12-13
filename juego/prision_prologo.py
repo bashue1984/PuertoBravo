@@ -190,11 +190,22 @@ def registro(p, ficha):
 def abrir(p):
     if not prision(p) or not p.jus_preso() or not vigente(p):
         return False
-    if getattr(p, "_combate_interior", None) is not None:
-        return True
     lugar = p.lugares.get(J.PRISION)
     if lugar is None:
         return False
+    anterior = getattr(p, "_combate_interior", None)
+    if anterior is not None:
+        if anterior in p.app.pila:
+            return True
+        if (isinstance(anterior, Escena) and anterior.p is p and anterior.l is lugar
+                and not anterior.terminada and anterior.control_valido()):
+            anterior.restaurar()
+            datos(p)["prision_rapida"] = False
+            p.app.abrir(anterior)
+            return True
+        if not isinstance(anterior, CI.Escena) or anterior.p is not p:
+            return False
+        anterior.cerrado()
     # Cargar requiere una elección nueva: nunca reanuda la aceleración por sí solo.
     datos(p)["prision_rapida"] = False
     s = Escena(p, lugar, datos(p).get("recinto_prision"))

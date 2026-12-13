@@ -97,7 +97,7 @@ def _retiro(p, r):
     if (not isinstance(t, dict) or not isinstance(t.get("recibo"), str)
             or t.get("necesidades_id") != r.get("necesidades_id")
             or t.get("cuerpo") not in [r["cuerpo"], *r.get("cuerpos", ())]
-            or any(NE.banda(p, f) is r for f in p.j.banda_gente)):
+            or any(isinstance(f, dict) and f.get("nucleo_persona") == r["id"] for f in p.j.banda_gente)):
         return None
     return t
 
@@ -114,7 +114,9 @@ def retirado(p, fila):
     if not isinstance(fila, dict) or not isinstance(fila.get("cuerpo"), dict):
         return False
     cuerpo = fila["cuerpo"]
-    r = NE.ficha(p, cuerpo.get("ciclo_vida"))
+    vida = cuerpo.get("ciclo_vida")
+    # Restaurar ocurre antes de enlazar app.partida; esta consulta no da poderes.
+    r = _dependencias().NS._por_cuerpo(p, vida.get("id")) if isinstance(vida, dict) else None
     retiro = _retiro(p, r)
     return bool(retiro and fila.get("nucleo_rol_retirado") == retiro["recibo"]
                 and cuerpo.get("necesidades_id") == r.get("necesidades_id"))

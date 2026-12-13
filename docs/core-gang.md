@@ -82,3 +82,7 @@ An actual core arrest retains the same body and finite belongings in its native 
 Native suite: test_nucleo_salida_banda.py. Negative controls `--control disolver` and `--control custodia` require the genuine native transaction/return tests to detect deliberately skipped preflight or lost finite cash. Retirement and reincarnation receipts are separate and both survive native save/load. Other abstract-death removal paths still require their own explicit death/estate settlement; these safeguards do not revive an unprotected person or turn an arrest into a win.
 
 Damaged or removed core roster markers do not turn a still-owned body or custody row into an ordinary disposable gang entry. Pending provenance blocks destructive reconciliation and custody charges/clearing without granting core powers. A genuinely retired member's receipt permits unrelated ordinary reuse of that numeric job slot. The additional `--control procedencia` fault deliberately ignores these pending ownership claims and must fail the native disband preflight assertion.
+
+### Living members beyond population range
+
+The local population refresh retains a living core member’s actual current body and finite belongings even beyond the normal 110-metre pedestrian range. This does not depend on realistic needs or an active shopping trip. Native map departure and save/load still serialize that same person. Dead bodies, retired body identities and mismatched physical identities do not gain this retention.

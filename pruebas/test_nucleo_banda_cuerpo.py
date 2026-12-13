@@ -219,3 +219,45 @@ def test_retirar_ausente_sin_prueba_conserva_puesto_y_bienes(robot):
     ident = C.cuerpo(p, q)["id"]
     assert not any(r.get("cuerpo", {}).get("ciclo_vida", {}).get("id") == ident
                    for filas in N._estado(p)["mapas"].values() for r in filas)
+
+
+@pytest.mark.parametrize("valida", [True, False])
+def test_recibo_de_retiro_se_valida_durante_constructor_sin_habilitar_poderes(robot, monkeypatch, valida):
+    p, f, q = preparado(robot)
+    ident, bolsillo = C.cuerpo(p, q)["id"], copy.deepcopy(q.tr_bolsillo)
+    guarda = p.crear_aliado()
+    guarda.de_banda = False
+    N._preparar(p, guarda)
+    guarda_id = guarda.necesidades_id
+    S.despedir(p)
+    golpes.menu_miembro(p, f)
+    _elegir(robot, "Retirar a")
+    _elegir(robot, "Sí, echar")
+    datos = json.loads(json.dumps(p.a_dict()))
+    fila = next(r for r in datos["necesidades_npc"]["mapas"][p.mundo.id]
+                if r.get("cuerpo", {}).get("ciclo_vida", {}).get("id") == ident)
+    if not valida:
+        fila["nucleo_rol_retirado"] = "recibo-ajeno"
+        filas = datos["necesidades_npc"]["mapas"][p.mundo.id]
+        filas.remove(fila)
+        filas.insert(0, fila)
+    original, vistos = N.restaurar, []
+
+    def restaurar(nueva):
+        if nueva.app.partida is not nueva:
+            actual = next(r for r in N._estado(nueva)["mapas"][nueva.mundo.id]
+                          if r.get("cuerpo", {}).get("ciclo_vida", {}).get("id") == ident)
+            assert NE.ficha(nueva, ident) is None
+            vistos.append(N.NB.retirado(nueva, actual))
+        return original(nueva)
+
+    monkeypatch.setattr(N, "restaurar", restaurar)
+    p.app.empezar_partida(datos)
+    p = p.app.partida
+    assert vistos == [valida]
+    gente = actuales(p, ident)
+    if valida:
+        assert len(gente) == 1 and gente[0].tr_bolsillo == bolsillo
+    else:
+        assert not gente
+        assert sum(getattr(a, "necesidades_id", None) == guarda_id for a in p.personas) == 1
