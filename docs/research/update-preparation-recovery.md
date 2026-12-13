@@ -41,7 +41,7 @@ Keep active-worker serialization and same-session prepared-install reuse. An aut
 
 ## Acceptance
 
-Extend native updater tests, beginning with `pruebas/test_actualizacion_carpetas.py`, `test_actualizacion_preparada.py` and the existing update-menu/installer suites.
+Extend native updater tests, beginning with `pruebas/test_actualizacion_carpetas.py`, `test_185_actualizacion_preparada.py` and the existing update-menu/installer suites.
 
 - Reproduce a nonempty old main preparation and legacy loose installer metadata; a new verified download can start while original bytes remain preserved.
 - Preserve component journals, component restart state, conflicts, music backups and rollback data.
