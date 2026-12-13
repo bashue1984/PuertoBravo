@@ -45,8 +45,21 @@ def _ordinaria(ruta, directorio=None):
         raise ValueError("La preparación no es un archivo")
 
 
+def _raiz(ruta):
+    """Ningún antecesor puede redirigir una carpeta que vamos a administrar."""
+    actual = _normal(ruta)
+    while True:
+        if os.path.lexists(actual):
+            _ordinaria(actual, True)
+        padre = os.path.dirname(actual)
+        if padre == actual:
+            return
+        actual = padre
+
+
 def comprobar(raiz):
     """Los restos de otros intentos no se leen, ejecutan ni sobrescriben."""
+    _raiz(raiz)
     if os.path.lexists(raiz):
         _ordinaria(raiz, True)
         for nombre in COMPONENTES:
@@ -83,6 +96,7 @@ def preparar(raiz, programa):
 
 def _propia(raiz, programa, valor=None, legado=False):
     propia = os.path.join(raiz, NOMBRE) if legado else _intento(raiz, valor)
+    _raiz(raiz)
     _ordinaria(raiz, True)
     _ordinaria(propia, True)
     marca = os.path.join(propia, MARCADOR)

@@ -54,6 +54,7 @@ def _ruta(raiz, relativa):
     if os.path.commonpath((AC._normal(raiz), AC._normal(destino))) != AC._normal(raiz):
         raise ValueError("Ruta fuera del inventario")
     actual = raiz
+    AC._raiz(actual)
     AC._ordinaria(actual, True)
     for parte in partes:
         actual = os.path.join(actual, parte)
@@ -246,7 +247,8 @@ def _confirmar(programa, datos, recuperacion, recibos, argumentos):
             raise ValueError("El recibo existente pertenece a otro intento")
         return ruta
     inventario = _ruta(recibos, valor + ".inventario.json")
-    conservado = {"estado": estado, "preparacion": _arbol(trabajo)}
+    identidad = {k: v for k, v in recibo.items() if k != "estado"}
+    conservado = {"identidad": identidad, "estado": estado, "preparacion": _arbol(trabajo)}
     if os.path.lexists(inventario):
         if _leer(inventario) != conservado:
             raise ValueError("Inventario conservado distinto")
@@ -284,6 +286,9 @@ def _limpiar_recibo(ruta, programa, datos, recuperacion, recibos):
     if _hash(inventario) != d["inventario"]:
         raise ValueError("Inventario de recuperación distinto")
     conservado = _leer(inventario)
+    identidad = {k: v for k, v in d.items() if k not in ("estado", "inventario")}
+    if conservado.get("identidad") != identidad:
+        raise ValueError("El recibo no coincide con su ámbito acreditado")
     estado = conservado["estado"]
     preparacion = conservado["preparacion"]
     if preparacion.get(PLAN) != d["plan"] or preparacion.get(INVENTARIO) != d["nativo"]:
@@ -305,6 +310,26 @@ def _limpiar_recibo(ruta, programa, datos, recuperacion, recibos):
 
 def finalizar(programa, argumentos, cancelado=None):
     _cancelacion.comprobar = cancelado
+    try:
+        return _finalizar(programa, argumentos)
+    finally:
+        del _cancelacion.comprobar
+
+
+def _rutas_intento(datos, recuperacion, argumentos):
+    """Solo informa nombres derivados; no adopta ni borra su contenido."""
+    valor = AC.token_argumentos(argumentos)
+    if valor == "":
+        return []
+    nombre = "juego-" + valor if valor else "juego"
+    raiz = _ruta(datos, "actualizacion")
+    candidatas = [os.path.join(raiz, nombre)]
+    if valor:
+        candidatas.append(os.path.join(recuperacion, nombre))
+    return [p for p in candidatas if os.path.lexists(p)]
+
+
+def _finalizar(programa, argumentos):
     resultado = {"completados": 0, "pendientes": 0, "error": "", "rutas": []}
     if not E.activa():
         return _oficial(programa, argumentos, resultado)
@@ -317,6 +342,10 @@ def finalizar(programa, argumentos, cancelado=None):
             except (OSError, ValueError, KeyError, TypeError, A.ErrorActualizacion, Cancelado) as error:
                 resultado["pendientes"] += 1
                 resultado["error"] = str(error)
+                try:
+                    resultado["rutas"].extend(_rutas_intento(datos, recuperacion, argumentos))
+                except (OSError, ValueError, TypeError):
+                    pass
         for nombre in sorted(os.listdir(recibos)):
             if not nombre.endswith(".json") or not AC._token_valido(nombre[:-5]):
                 continue
