@@ -178,6 +178,8 @@ class TallerArmas(Subsistema):
 
     def fabricar(self, l, tope):
         """Cada noche (imperio.py, en vez de las tres de siempre): avanza la cola con las horas del banco. Devuelve los avisos."""
+        if l is not None and not PA.lugar_armas(self.p, l):
+            return []
         self.sincronizar()
         st, arm = self.j.taller_armas, self._arm()
         horas = float(self.horas())

@@ -45,6 +45,12 @@ jobs:
               for n, line in enumerate(lines, 1):
                   if "vale_en(" in line or ("armas_d" in line and any(k in line for k in ("random", "choice", "for ", "filter"))):
                       print(f"{path}:{n}: {line.strip()}")
+      - name: Límite de diagnóstico por caso
+        shell: python
+        run: |
+          from pathlib import Path
+          path = Path("pruebas/conftest.py")
+          path.write_text(path.read_text(encoding="utf-8") + "\n\n@pytest.fixture(autouse=True)\ndef _limite_produccion_diagnostico():\n    import faulthandler, os, sys, threading\n    def agotado():\n        faulthandler.dump_traceback(file=sys.stderr, all_threads=True)\n        sys.stdout.flush()\n        sys.stderr.flush()\n        os._exit(124)\n    timer = threading.Timer(180, agotado)\n    timer.daemon = True\n    timer.start()\n    try:\n        yield\n    finally:\n        timer.cancel()\n", encoding="utf-8")
       - name: Contratos nativos
         shell: pwsh
         run: |

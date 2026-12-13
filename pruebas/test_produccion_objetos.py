@@ -393,3 +393,17 @@ def test_unidad_guardada_malformada_no_descubre(robot, monkeypatch, clave, valor
     x["empresa_unidad"][clave] = valor
     assert EC.preparar(p, x, l) is None
     assert not ET.conocido(p, "arma", "pistola")
+
+
+def test_taller_de_otra_epoca_o_ajeno_no_consume_ni_produce(robot, monkeypatch):
+    p, l, x = encargo(robot, monkeypatch)
+    remoto = p.lugares["pb1929_casa_familiar"]
+    p.j.propiedades.append(remoto.id)
+    assert P.instalar(p, remoto, True)
+    material = p.arm()["material"]
+    assert not p.sis.taller_armas.fabricar(remoto, 100)
+    assert remoto not in p.imp_tuyos("taller_armas")
+    p.j.propiedades.remove(l.id)
+    assert not p.sis.taller_armas.fabricar(l, 100)
+    assert p.arm()["material"] == material and not p.j.taller_armas.stock
+    assert p.j.taller_armas.cola[0] is x and x["hechas"] == 0

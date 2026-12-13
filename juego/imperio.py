@@ -223,6 +223,7 @@ class Imperio:
         locales = [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
         if tipo == "taller_armas":
             locales += produccion_anexos.anexos_armas(self)
+            locales = [l for l in locales if produccion_anexos.lugar_armas(self, l)]
         return list({l.id: l for l in locales}.values())
 
     def imp_comprar(self, l):

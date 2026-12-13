@@ -43,6 +43,11 @@ def anexos_armas(p):
             if (l := p.lugares.get(ident)) is not None and anexo_armas(p, l)]
 
 
+def lugar_armas(p, l):
+    return (l is not None and p.lugares.get(l.id) is l and propio(p, l)
+            and epocas.de_aqui(p, l) and (l.tipo == "taller_armas" or anexo_armas(p, l)))
+
+
 def receta(p, categoria, ident):
     d = ET.definicion(p, categoria, ident)
     if categoria not in ("objeto", "producto", "arma") or d is None or categoria == "arma" and ident in ("punos", "pies"):
