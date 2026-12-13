@@ -24,7 +24,8 @@ def valido(p, o):
     if isinstance(o, Persona):
         return o in _personas(p) and o.tipo != "jugador" and not o.muerto and o.salud > 0 and not N.oculto(p, o)
     if isinstance(o, Vehiculo):
-        return o in p.vehiculos and not o.muerto and o.salud > 0 and o is not p.j.veh
+        return (o in p.vehiculos and not o.muerto and o.salud > 0 and o is not p.j.veh
+                and not p.sis.rutinas_vehiculos.protegido(o))
     if isinstance(o, Objeto):
         return o in p.objetos and not getattr(o, "recogido", False)
     return S.valido(p, o)

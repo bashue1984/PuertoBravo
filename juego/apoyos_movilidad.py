@@ -6,6 +6,7 @@ from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
 from . import necesidades_npc as N, trucos_robo, movilidad_personal, encuentros
 from . import trucos_supervivencia as TS
 from .i18n import tr
+from . import baterias_truco as BI
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -64,7 +65,12 @@ class ApoyosMovilidad(Subsistema):
         s = self.estado(q)
         ident = s.get("activo")
         f = self.ficha(ident)
-        return (f, s["equipo"][ident]) if f and isinstance(s["equipo"].get(ident), dict) else (None, None)
+        e = s["equipo"].get(ident)
+        if f and isinstance(e, dict):
+            if f["tipo"] == "motor" and BI.activo(self.p, q):
+                e["carga"] = 100.0
+            return f, e
+        return None, None
 
     def factor(self, q=None):
         p = self.p
@@ -183,6 +189,9 @@ class ApoyosMovilidad(Subsistema):
         if not .0001 < distancia <= 25:
             return
         if f["tipo"] == "motor":
+            if BI.activo(self.p, q):
+                e["carga"] = 100.0
+                return
             autonomia = max(1., numero(f.get("autonomia_minutos"), 240))
             e["carga"] = max(0., min(100., numero(e.get("carga"))) - 100 * dt / (60 * autonomia))
         elif f["tipo"] == "manual" and q is self.j and not TS.activo(self.p, "reservas_fisicas"):

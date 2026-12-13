@@ -508,6 +508,9 @@ def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
         for r in e.get(grupo, {}).values():
             if r.get("cuerpo", {}).get("id") == c["id"]:
                 r["cuerpo"], r["muerto"] = c, True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if herencias is not None:
+        herencias.fallecimiento(c)
     return True
 
 
@@ -552,6 +555,9 @@ def _agonia(p, q, c, r, minutos, jugador):
             sucesion_laboral.baja_guardada(p, r, c, causa_jugador, c.get("enfermedad", {}).get("autor"))
             _guardar_botin(p, c, r=r)
         r["muerto"] = True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if not jugador and herencias is not None:
+        herencias.fallecimiento(c)
     if jugador:
         estado(p)["muerte_pendiente"] = True
         p.decir(tr("Tu vida llega a su fin por una causa natural."), True)

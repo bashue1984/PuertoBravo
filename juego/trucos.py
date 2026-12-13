@@ -38,7 +38,7 @@ from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
-from . import combustible
+from . import combustible, baterias_truco
 from . import vehicle_conversion, seleccion_robo
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
@@ -72,6 +72,7 @@ TIPOS = {
     "guerras_entre_bandas": (I, "solo"), "policias_rebeldes": (I, "solo"), "directos_portatiles": (I, "solo"),
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
+    "baterias_infinitas": (I, "solo"),
     "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
     "negocios_preferidos": (I, "solo"),
@@ -327,6 +328,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "baterias_infinitas":
+            baterias_truco.sincronizar(self)
         if ident == "progreso_protegido":
             PP.sincronizar(self)
         if ident == "estres_seguro":
@@ -662,8 +665,11 @@ class Trucos:
             o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
+        if self.sis.rutinas_vehiculos.rechazar(o):
+            return True
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
+        self.sis.rutinas_vehiculos.desembarcar(o)
         if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
@@ -1129,6 +1135,8 @@ def _a_hacer_mio(p, t):
     v = p.j.veh or (p.objetivo if isinstance(p.objetivo, Vehiculo) and not p.objetivo.muerto else None)
     if v is None:
         raise _NoSePuede(tr("Súbete a un vehículo o fíjalo con la Q."))
+    if p.sis.rutinas_vehiculos.protegido(v):
+        raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     if p.es_mio(v):
         raise _NoSePuede(tr("Ese vehículo ya es tuyo."))
     p.hacer_mio(v, callar=True)
@@ -1139,6 +1147,8 @@ def _a_explotar_fijado(p, t):
     o = p.objetivo
     if not isinstance(o, Vehiculo) or o.muerto or o is p.j.veh:
         raise _NoSePuede(tr("Fija antes con la Q un vehículo que no sea el tuyo."))
+    if p.sis.rutinas_vehiculos.protegido(o):
+        raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     p.explotar(o)
     return ""
 
@@ -1146,7 +1156,7 @@ def _a_explotar_fijado(p, t):
 def _a_limpiar_trafico(p, t):
     n = 0
     for v in list(p.vehiculos):
-        if v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False):
+        if v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False) and not p.sis.rutinas_vehiculos.protegido(v):
             p.quitar_vehiculo(v)
             n += 1
     if not n:

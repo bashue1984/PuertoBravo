@@ -102,3 +102,15 @@ pruebas/test_realismo_npc_fisico.py
 pruebas/test_181_vehiculos_calle.py
 pruebas/test_amistad_infancia.py
 pruebas/test_183_foro856_social.py
+pruebas/test_rutinas_vehiculos.py
+pruebas/test_herencias_hogares.py
+pruebas/test_familia_contactos_hogares.py
+pruebas/test_infancia_familia.py
+pruebas/test_infancia_familia_adulta.py
+pruebas/test_183_issue83_mudanza.py
+pruebas/test_184_venta_casa.py
+pruebas/test_baterias_truco.py
+pruebas/test_187_movil_vivo.py
+pruebas/test_184_portatil.py
+pruebas/test_movilidad_ocio_mayores.py
+pruebas/test_recursos_oficios.py

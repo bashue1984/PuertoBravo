@@ -245,7 +245,7 @@ def test_aplicar_el_esquema_dos_veces_no_duplica_la_seccion():
     esquemas, secciones = {}, []
     aplicar(esquemas, secciones)
     aplicar(esquemas, secciones)
-    assert [clave for clave, _, _ in secciones] == ["infancia_actividades", "infancia_autonomia"]
+    assert [clave for clave, _, _ in secciones] == ["infancia_actividades", "infancia_autonomia", "infancia_amistad"]
     campos = [campo["k"] for campo in esquemas["actividad_infancia"]["campos"]]
     assert len(campos) == len(set(campos)) == 34
     assert {"autonomia", "nombre_autonomo", "nombre_autonomo_en", "ayuda_autonomo", "ayuda_autonomo_en",
@@ -253,6 +253,9 @@ def test_aplicar_el_esquema_dos_veces_no_duplica_la_seccion():
     regla = [campo["k"] for campo in esquemas["regla_autonomia_infancia"]["campos"]]
     assert len(regla) == len(set(regla)) == 6
     assert set(regla) == {"id", "edad_min", "evaluaciones_min", "aciertos_pct_min", "jornadas_min", "asistencia_pct_min"}
+    amistad = [campo["k"] for campo in esquemas["amistad_infancia"]["campos"]]
+    assert len(amistad) == len(set(amistad)) == 4
+    assert set(amistad) == {"id", "lugar", "descripcion", "salida"}
 
 
 def test_el_cargador_nativo_encuentra_el_ingles_de_todas_las_actividades(monkeypatch, catalogo):

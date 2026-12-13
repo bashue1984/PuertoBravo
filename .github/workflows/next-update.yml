@@ -340,6 +340,30 @@ jobs:
           python herramientas/comprobar_amistad_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-reunion.log
           exit $LASTEXITCODE
 
+      - name: Detect NPC-owned vehicle routine regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_rutinas_vehiculos.py --control exterior 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-exterior.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_rutinas_vehiculos.py --control recibo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-receipt.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_rutinas_vehiculos.py --control externo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-native-custody.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_rutinas_vehiculos.py --control pertenencias 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-belongings.log
+          exit $LASTEXITCODE
+
+      - name: Detect family-home inheritance regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_herencias_hogares.py 2>&1 | Tee-Object -FilePath gate-evidence/family-home-inheritance.log
+          exit $LASTEXITCODE
+
+      - name: Detect player battery ownership regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_baterias_truco.py 2>&1 | Tee-Object -FilePath gate-evidence/player-batteries.log
+          exit $LASTEXITCODE
+
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

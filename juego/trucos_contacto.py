@@ -40,7 +40,7 @@ def protegido(p, entidad):
 
 
 def _detonar(p, v, propio=None):
-    if v is propio or v.muerto or v not in p.vehiculos:
+    if v is propio or v.muerto or v not in p.vehiculos or p.sis.rutinas_vehiculos.protegido(v):
         return False
     anterior = getattr(p, "_tr_contacto_explosion", None)
     p._tr_contacto_explosion = {"vehiculo": propio, "tripulacion": _tripulacion(p, propio) if propio else (),

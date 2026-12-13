@@ -32,6 +32,8 @@ li { margin-bottom: .3em; }
 <p><code>infancia_autonomia</code> 记录设置 <code>edad_min</code>、<code>evaluaciones_min</code>、<code>aciertos_pct_min</code>、<code>jornadas_min</code> 和 <code>asistencia_pct_min</code>。标有 <code>autonomia</code> 的活动可提供独立活动的名称、帮助及结果文本。真实成绩与出勤必须同时达到限制条件；练习错误不计为评定不及格。</p>
 <h3>课堂纸条与监狱人情</h3><p>纠正作业与普通作业共用同一个经过校验的算术题生成器，没有单独的奖励或活动锁定设置。在<code>presos</code>中，明确编写的<code>favores_positivos</code>包含<code>id</code>、<code>tipo</code>（<code>trabajo</code>或<code>donacion</code>）、<code>texto</code>，捐款还需要明确的<code>destinatario</code>。原有纯文本人情仍有风险。司法设置<code>favor_bueno_dias</code>、<code>favor_bueno_conducta</code>、<code>donacion_base_euros</code>和<code>donacion_dias</code>默认分别为1、5、1000和7。减刑不超过剩余刑期，捐款仅使用随身现金。</p>
 <h3>童年好友重逢</h3><p><code>data/datos/infancia.json</code>中的<code>infancia_amistad</code>包含<code>reencuentro</code>记录：<code>lugar</code>指定现有酒吧，<code>descripcion</code>和<code>salida</code>为可翻译文字。公告支持<code>{nombre}</code>和<code>{lugar}</code>。姓名使用原有列表，关系与生命周期保留同一人。摔车和头盔继续使用<code>aliento_motos.json</code>中的<code>caidas_moto</code>。</p>
+<p><code>rutinas_vehiculos</code>定义启用的平民车主、原生车辆型号和购物目的地。运行记录绑定真实身体、需求记录和车辆；改名不会转移产权。<code>baterias_infinitas</code>是<code>trucos.json</code>中的普通离线作弊项；设备容量和NPC所有权仍使用原生规则。</p>
+<p><code>infancia_familia.propiedades_iniciales</code>列出真正拥有的住房。把同一住房分配给两位亲属表示共同所有。它独立于记录居所的<code>hogar_adulto</code>；核心成员所有权和同意机制仍由程序保障。</p>
 </section>
 <section id="community-neighbourhood-data">
 <h2>社区版 1.8.5.6：街区交易与送货数据</h2>

@@ -373,6 +373,8 @@ class Conduccion:
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
         v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
+        if self.sis.rutinas_vehiculos.rechazar(v):
+            return
         if RV.consentimiento(self, v):
             v.cerrado = False
             self._subir(v, False)
@@ -401,12 +403,12 @@ class Conduccion:
             self._chofer_llega(v)
         elif self.sis.novatos.preguntar_robo(v, self._entrar_salir):      # si no es tuyo, antes se pregunta (novatos.py, foro 1023)
             return
-        if v.ia in ("trafico", "huida") and v.ocupado:
+        if v.ia in ("trafico", "huida", "rutina") and v.ocupado:
             if abs(v.vel) > 6:
                 self.decir(tr("Va demasiado rápido para abrir la puerta."), True)
                 return
             self.son_puerta(v, xy=(v.x, v.y))
-            if not misiones_captura.desembarcar(self, v):
+            if not misiones_captura.desembarcar(self, v) and not self.sis.rutinas_vehiculos.desembarcar(v):
                 p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
                 p.estado = "huye"
                 p.t_estado = 12
@@ -456,7 +458,7 @@ class Conduccion:
     def _forzar(self, dt):
         f = self.forzando
         v = f["veh"]
-        if v.muerto or v.dist(self.j.x, self.j.y) > 6:
+        if v.muerto or v.dist(self.j.x, self.j.y) > 6 or self.sis.rutinas_vehiculos.protegido(v):
             f["canal"].parar()
             self.forzando = None
             return
@@ -481,10 +483,13 @@ class Conduccion:
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        if self.sis.rutinas_vehiculos.rechazar(v):
+            return
         if espiritu.observador(self):
             return
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
+        self.sis.rutinas_vehiculos.desembarcar(v)
         air_services.detach(self, v)
         j = self.j
         prestado = RV.consentimiento(self, v)
@@ -1493,11 +1498,12 @@ class Conduccion:
             return 0 <= idx < m.NY and not m.verde_vertical(m._idx(v.x, m.NX), idx, self.t)
         return 0 <= idx < m.NX and m.verde_vertical(idx, m._idx(v.y, m.NY), self.t)
 
-    def actualizar_vehiculos(self, dt):
+    def actualizar_vehiculos(self, dt, vehiculos=None):
         j = self.j
         px, py = self.pos()
-        VD.preparar(self, dt)
-        for v in list(self.vehiculos):
+        if vehiculos is None:
+            VD.preparar(self, dt)
+        for v in list(self.vehiculos if vehiculos is None else vehiculos):
             if v.muerto:
                 continue
             if v.ardiendo >= 0:
@@ -1566,6 +1572,11 @@ class Conduccion:
                 obj = 0.0 if self._obstaculo(v) or self._semaforo_rojo(v) else v.vel
             elif (mando_bug := vigilancia_bugs.mando_vehiculo(self, v, dt)) is not None:
                 obj, decidir = mando_bug
+            elif v.ia == "rutina":
+                mando = self.sis.rutinas_vehiculos.ia(v, dt)
+                obj, decidir = mando if mando is not None else (0., decidir)
+                if v.ia != "rutina":
+                    continue
             elif v.ia == "trafico":
                 if self._obstaculo(v) or self._semaforo_rojo(v):
                     obj = 0.0
@@ -1600,6 +1611,7 @@ class Conduccion:
             if trucos_obstaculos.vehiculo(self, v, antes_obstaculo[:2]):
                 v.dir, v.rumbo = antes_obstaculo[2:]
             RN.trayecto(self, v, *antes_obstaculo[:2], dt)
+            self.sis.rutinas_vehiculos.movido(v)
             if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 100:
                 self._motor(v, False)
                 v.canal.mover(v.x, v.y)
@@ -1610,10 +1622,11 @@ class Conduccion:
             if v.sirena:
                 v.sirena.mover(v.x, v.y)
             # atropello del jugador a pie (quien va de pasajero con otro jugador no está en la calzada)
-            if not j.veh and not espiritu.en_espiritu(self) and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
+            if vehiculos is None and not j.veh and not espiritu.en_espiritu(self) and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
                 VD.atropellar_jugador(self, v)                  # registra el descuento real antes del traslado al hospital
-        atascos.paso(self, dt)                                   # quien lleva demasiado parado sin un semáforo delante sale del atasco (1.8.4)
+        if vehiculos is None:
+            atascos.paso(self, dt)                               # la proyección interior no mueve tráfico ajeno
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j

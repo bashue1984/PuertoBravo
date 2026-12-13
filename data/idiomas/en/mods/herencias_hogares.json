@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recibes la propiedad de {casa}. Se conservan sus residentes, mejoras y contratos.": "You inherit ownership of {casa}. Its residents, improvements and contracts are preserved.",
+    "Vivienda transmitida por su titular. Conserva la misma puerta y sus pertenencias.": "A home transferred by its owner. It retains the same door and belongings.",
+    "Regalos y legados voluntarios con {nombre}": "Voluntary gifts and bequests with {nombre}",
+    "Habla con este mismo familiar en su casa. Puede ofrecerte pertenencias o su parte de una vivienda; tú confirmas o rechazas. No fuerza una mudanza ni la entrega de otro cotitular.": "Speak with this same relative at their home. They may offer belongings or their share of a home; you accept or decline. This does not force anyone to move or transfer another owner's share.",
+    "Su parte de la propiedad de {casa}": "Their ownership share of {casa}",
+    "El miembro elige un objeto de su bolsillo, munición sobrante o su parte de una vivienda. Tú puedes aceptar o rechazar; conserva su arma y protección. Una vivienda compartida solo pasa a ti cuando todos sus titulares han fallecido o cedido su parte. No obliga a nadie a mudarse.": "The member chooses a pocket item, spare ammunition or their share of a home. You may accept or decline; they keep their weapon and protection. A shared home transfers to you only after every owner has died or given their share. Nobody is forced to move.",
+    "Viviendas de su propiedad": "Homes they own",
+    "Selecciona las casas realmente propias. Repetir una casa en dos familiares declara cotitularidad: el superviviente conserva su parte. Un domicilio de cuidados o alquilado no es propiedad.": "Select homes they actually own. Assigning the same home to two relatives declares joint ownership: the survivor retains their share. A care address or rented home does not establish ownership.",
+    "Heredar viviendas de familiares": "Inherit family homes",
+    "Al fallecer familiares o cónyuges, heredas solo sus viviendas realmente propias. Un cotitular vivo conserva su parte: recibes la vivienda completa cuando todos han fallecido o cedido su parte. Los miembros del núcleo conservan sus propiedades al morir o ser espíritus; solo las entregan mediante un regalo voluntario confirmado. No heredas hospitales, residencias ni alquileres por vivir allí.": "When relatives or spouses die, you inherit only homes they actually own. A living joint owner retains their share: the whole home transfers after every owner has died or given their share. Core members keep their properties after death or becoming spirits; they transfer them only through a confirmed voluntary gift. Living in a hospital, care home or rented address does not make it inheritable.",
+    "Esta vivienda conserva sus titulares familiares.": "This home retains its family owners.",
+    "Ni el viaje temporal ni la compraventa eliminan a sus titulares. La herencia espera al último cotitular; el núcleo solo cede su parte por decisión propia.": "Neither time travel nor a purchase removes its owners. Inheritance waits for the last joint owner; a core member gives their share only by their own decision."
+  }
+}

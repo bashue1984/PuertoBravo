@@ -153,6 +153,8 @@ def convert_occupied(p, *, action=False):
     if not local(p) or not (enabled(p) or action and not p.trucos_motivo(POR_ID["vender_vehiculo"])):
         return False, tr("Activa la conversión de vehículos en tu partida local.")
     v = p.j.veh
+    if p.sis.rutinas_vehiculos.protegido(v):
+        return False, tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias.")
     if (p.transicion or v is None or v not in p.vehiculos or v.muerto
             or getattr(v, "_convertido", False) or getattr(v, "_convirtiendo", False)):
         return False, tr("No estás dentro de un vehículo disponible.")

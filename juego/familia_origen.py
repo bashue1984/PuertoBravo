@@ -67,6 +67,10 @@ def preparar(p):
                      edad=int(float(f["cuerpo"]["edad_dias"]) / DIAS_ANIO),
                      caracter="amable", mapa=f.get("mapa", p.mundo.id))
 
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if herencias is not None:
+        herencias.preparar()
+
 
 def recortar(conocidos):
     """Los números familiares no consumen el cupo de conocidos de la calle."""
@@ -169,6 +173,17 @@ def opciones_hogar(p, l, conversar):
                 p.decir(estado(p, {"familia_id": ident}), True)
                 return
             conversar(p, q)
+        def regalos(ident=f["id"]):
+            actual = resolver(p, {"familia_id": ident})
+            q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
+                      if r is actual and p.sis.herencias_hogares.visita(q, l)), None)
+            if q is not None:
+                return p.sis.nucleo_regalos.menu(q, hogar=l)
+            return False
+        q = next((q for q, r in getattr(p, "_familia_actores", {}).items() if r is f), None)
+        if q is not None and p.sis.herencias_hogares.visita(q, l):
+            ops.append(Opcion(tr("Regalos y legados voluntarios con {nombre}").format(nombre=nombre(f)), regalos,
+                ayuda=tr("Habla con este mismo familiar en su casa. Puede ofrecerte pertenencias o su parte de una vivienda; tú confirmas o rechazas. No fuerza una mudanza ni la entrega de otro cotitular.")))
         ops.append(Opcion(lambda k=contacto: estado(p, k), saludar,
                           ayuda=tr("Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.")))
     if not ops:

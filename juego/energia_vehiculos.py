@@ -14,9 +14,14 @@ def capacidad(v):
     return max(.1, AJ("bateria_kwh")) if electrico(v) else 0.
 
 
-def bateria(v):
+def infinita(p, v):
+    return (p is not None and v is not None and not v.muerto
+            and p.es_mio(v) and p.truco("baterias_infinitas"))
+
+
+def bateria(v, p=None):
     cap = capacidad(v)
-    n = getattr(v, "bateria", cap)
+    n = cap if infinita(p, v) else getattr(v, "bateria", cap)
     if not isinstance(n, (int, float)) or isinstance(n, bool) or not math.isfinite(n):
         n = 0.
     v.bateria = max(0., min(cap, n))
@@ -26,8 +31,8 @@ def bateria(v):
 def gastar(p, v, dt, metros=None):
     if not electrico(v):
         return None
-    antes = bateria(v)
-    if not RV.local(p) or not p.combustible_activo() or p.truco_sin_gasto(v):
+    antes = bateria(v, p)
+    if not RV.local(p) or not p.combustible_activo() or p.truco_sin_gasto(v) or infinita(p, v):
         v.seco = False
         return True
     if not isinstance(dt, (int, float)) or not math.isfinite(dt) or dt < 0:
@@ -59,7 +64,7 @@ def cargar(p, v, l):
     if (not E.local(p) or not E.puede_actuar(p) or v is None or cercano(p, l) is not v
             or math.dist(p.pos(), (l.x, l.y)) > 7):
         return False
-    falta = capacidad(v) - bateria(v)
+    falta = capacidad(v) - bateria(v, p)
     if falta <= .000001:
         return False
     credito = getattr(v, "bateria_credito", 0.)

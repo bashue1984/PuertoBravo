@@ -795,6 +795,8 @@ def opciones(app, abrir=True, construir=False):
             _clave(Opcion(lambda: tr("Velocidad de envejecimiento: {n} días de edad por día del calendario").format(n=cfg["velocidad_edad"]),
                    ajuste=lambda d: __import__("juego.ciclo_vida", fromlist=["x"]).cambiar_velocidad(app, d),
                    ayuda=tr("Con vida realista, 1 equivale a un año de edad por año del calendario. Puedes elegir 0,1, 1, 12, 365 o 3650. El día de la marmota detiene el envejecimiento normal. La muerte natural permite continuar como un hijo real adulto; sin hijos empieza Nueva partida conservando lo ganado con tus preferencias guardadas.")), "velocidad_edad"),
+            si_no("heredar_viviendas_familia", tr("Heredar viviendas de familiares"),
+                  tr("Al fallecer familiares o cónyuges, heredas solo sus viviendas realmente propias. Un cotitular vivo conserva su parte: recibes la vivienda completa cuando todos han fallecido o cedido su parte. Los miembros del núcleo conservan sus propiedades al morir o ser espíritus; solo las entregan mediante un regalo voluntario confirmado. No heredas hospitales, residencias ni alquileres por vivir allí.")),
             si_no("brotes_ficticios", tr("Brotes de enfermedades ficticias"),
                   tr("En la simulación local puede aparecer fiebre brava. La enfermedad es inventada; los enfermos pueden recuperarse, recibir cuidados o morir. Los trucos de inmunidad y de inmortalidad solo protegen al jugador.")),
             si_no("brotes_delictivos", tr("Plagas ficticias provocadas por criminales"),

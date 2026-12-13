@@ -80,7 +80,7 @@ def ficha(p, lid):
 
 
 def propio(p, lid):
-    return (lid in p.j.propiedades or p.j.locales.get(lid, {}).get("modo") == "propio"
+    return not p.sis.herencias_hogares.ajena(lid) and (lid in p.j.propiedades or p.j.locales.get(lid, {}).get("modo") == "propio"
             or lid in p.imp()["locales"])
 
 
@@ -119,6 +119,10 @@ def aplicar(p):
         for clave in CAMPOS:
             getattr(p.j, clave).pop(lid, None)
     for lid, d in e.get("titulos", {}).items():
+        if p.sis.herencias_hogares.ajena(lid):
+            while lid in p.j.propiedades:
+                p.j.propiedades.remove(lid)
+            continue
         if not edificio(p, p.lugares.get(lid)):
             continue
         if lid not in p.j.propiedades:
@@ -170,7 +174,7 @@ def _cajas(p, ingresos):
 
 
 def comprar(p, l):
-    if not permitido(p) or not edificio(p, l) or propio(p, l.id):
+    if not permitido(p) or not edificio(p, l) or propio(p, l.id) or p.sis.herencias_hogares.ajena(l.id):
         return False
     coste = precio(p, l)
     if not p.pagar_sin_fiar(coste):
@@ -375,7 +379,9 @@ def menu_inmueble(p, l):
         if not actual():
             return []
         ops = [Opcion(l.desc, ayuda=tr("Descripción del edificio. No activa servicios ni escenas en su interior."))]
-        if not propio(p, l.id):
+        if p.sis.herencias_hogares.ajena(l.id):
+            ops.append(Opcion(tr("Esta vivienda conserva sus titulares familiares."), ayuda=tr("Ni el viaje temporal ni la compraventa eliminan a sus titulares. La herencia espera al último cotitular; el núcleo solo cede su parte por decisión propia.")))
+        elif not propio(p, l.id):
             ops.append(Opcion(tr("Comprar el inmueble: {euros} euros").format(euros=precio(p, l)),
                 hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))
         else:

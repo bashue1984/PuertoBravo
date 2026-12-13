@@ -2603,8 +2603,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             s = random.choice(ops)
             self.son(s, xy=pos, ref=10, maxd=80, cat="ambiente", vol=0.7)
 
-    # ---------------------------------------------------------------- poblar
     def _poblar(self):
+        self.sis.rutinas_vehiculos.poblar()
         from . import necesidades_npc
         from . import vigilancia_bugs
         j = self.j
@@ -2612,7 +2612,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         m = self.mundo
         noche = self.es_noche()
         for v in list(self.vehiculos):
-            if vigilancia_bugs.conservar(self, v):
+            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v):
                 continue
             if v is getattr(getattr(self, "_tr_ferro_cabina", None), "_tr_vehiculo_vuelo", None):
                 continue

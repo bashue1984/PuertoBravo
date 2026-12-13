@@ -18,4 +18,6 @@ class EstadoComunidad(Estado):
         ("comida", "comida_peligrosa", {}),
         ("nucleo", "nucleo_leal", {}),
         ("interiores", "interiores_fisicos", {}),
+        ("herencias_hogares", "herencias_hogares", {}),
+        ("rutinas_vehiculos", "rutinas_vehiculos", {}),
     )

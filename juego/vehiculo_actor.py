@@ -62,7 +62,9 @@ def restaurable(p, q, datos):
 
 
 def entrar(p, q, v):
+    rutinas = getattr(p.sis, "rutinas_vehiculos", None)
     if (p.truco_tiempo(1.) <= 0 or not PE.dirigido(p, q) or NE.miembro(p, q) or vehiculo(p, q) is not None
+            or rutinas is not None and rutinas.protegido(v)
             or getattr(p, "_combate_interior", None) is not None or p.mundo.tipo in ("recinto", "interior")
             or p.mundo.tipo == "mar" and not v.modelo.get("barco")
             or v not in p.vehiculos or not soportado(v) or v.muerto or v.salud <= 0

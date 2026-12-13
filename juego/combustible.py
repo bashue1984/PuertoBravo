@@ -145,7 +145,7 @@ class Combustible:
 
     def combustible_txt(self, v):
         if energia_vehiculos.electrico(v):
-            return tr(" Batería: {kwh} kWh de {capacidad}.").format(kwh=round(energia_vehiculos.bateria(v), 2), capacidad=energia_vehiculos.capacidad(v))
+            return tr(" Batería: {kwh} kWh de {capacidad}.").format(kwh=round(energia_vehiculos.bateria(v, self), 2), capacidad=energia_vehiculos.capacidad(v))
         if not self.gasta(v):
             return ""
         cap = capacidad(v)

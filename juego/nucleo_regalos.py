@@ -25,6 +25,9 @@ def _ident(item):
 
 def _nombre(p, d):
     ident, tipo = d["id"], d["tipo"]
+    if tipo == "legado":
+        l = p.lugares.get(ident)
+        return tr("Su parte de la propiedad de {casa}").format(casa=l.nombre if l else ident)
     if tipo == "objeto":
         return mochila.CATALOGO.get(ident, {}).get("nombre", ident)
     if tipo == "proteccion":
@@ -91,6 +94,8 @@ def inventario(p, q, jugador):
           and _edad_permite(p, q, "municion", q.arma)):
         # La persona conserva el arma equipada y al menos una unidad propia.
         filas.append(dict(tipo="municion", id=q.arma, valor=b["municion"], referencia=b))
+    if not jugador:
+        filas.extend(p.sis.herencias_hogares.legados(q))
     return filas
 
 
@@ -129,6 +134,7 @@ class RegalosNucleo(Subsistema):
         super().__init__(p)
         self.oferta = None
         self._menu = None
+        self.visita = None
 
     def conectar(self, eventos):
         eventos.escuchar("antes_guardar", self.cancelar)
@@ -144,16 +150,20 @@ class RegalosNucleo(Subsistema):
     def disponible(self, q):
         p = self.p
         return (NE.miembro(p, q) and not PE.activa(p) and not espiritu_estado.observador(p)
+                and (self.visita is None or self._visita_valida(q))
                 and q in list(N.actores(p)) and not q.muerto and q.salud > 0
-                and not C.cuerpo(p, q).get("muerto") and not N.oculto(p, q)
+                and not C.cuerpo(p, q).get("muerto") and (not N.oculto(p, q) or self._visita_valida(q))
                 and not E.incapacitado(p, q) and not getattr(q, "ko", 0)
                 and not p.sis.infancia.activa())
+
+    def _visita_valida(self, q):
+        return bool(self.visita and self.visita[1] is q and self.p.sis.herencias_hogares.visita(q, self.visita[0]))
 
     def _contexto(self, q):
         p = self.p
         ficha = NE.ficha(p, q) or {}
         return (p.j, C.cuerpo(p)["id"], q, C.cuerpo(p, q)["id"], p.mundo, PE.firma(p),
-                espiritu_estado.en_espiritu(p), NE.espiritual(p, q), ficha.get("generacion_forma", 0))
+                espiritu_estado.en_espiritu(p), NE.espiritual(p, q), ficha.get("generacion_forma", 0), self.visita)
 
     def cancelar(self, **_):
         o, self.oferta, self._menu = self.oferta, None, None
@@ -217,7 +227,11 @@ class RegalosNucleo(Subsistema):
         p, q, d, jugador = self.p, o["q"], o["objeto"], o["jugador"]
         b = I.preparar(p, q)
         tipo, ident = d["tipo"], d["id"]
-        if tipo == "objeto":
+        if tipo == "legado":
+            if jugador or not p.sis.herencias_hogares.legar(q, d):
+                self.cancelar_oferta(o)
+                return False
+        elif tipo == "objeto":
             origen = p.j.mochila if jugador else b["objetos"]
             destino = b["objetos"] if jugador else p.j.mochila
             destino.append(origen.pop(d["indice"]))
@@ -288,8 +302,9 @@ class RegalosNucleo(Subsistema):
         pantalla = Menu(p.app, tr("Elegir un regalo propio"), opciones)
         p.app.abrir(pantalla)
 
-    def menu(self, q):
+    def menu(self, q, hogar=None):
         self.cancelar()
+        self.visita = (hogar, q) if hogar is not None else None
         if not self.disponible(q):
             self.p.decir(tr("Los regalos requieren un miembro presente y su cuerpo disponible."), True)
             return False
@@ -305,7 +320,7 @@ class RegalosNucleo(Subsistema):
         pantalla = Menu(p.app, tr("Regalos voluntarios con {nombre}").format(nombre=q.nombre), [
             Opcion(tr("Ofrecer un regalo propio"), ofrecer, ayuda=tr("Elige una pertenencia real y confirma su entrega. Nunca reemplaza ni borra equipo ajeno.")),
             Opcion(tr("Preguntar si quiere hacerte un regalo"), pedir,
-                   ayuda=tr("El miembro elige un objeto de su bolsillo o munición sobrante. Tú puedes aceptar o rechazar; conserva su arma y protección.")),
+                   ayuda=tr("El miembro elige un objeto de su bolsillo, munición sobrante o su parte de una vivienda. Tú puedes aceptar o rechazar; conserva su arma y protección. Una vivienda compartida solo pasa a ti cuando todos sus titulares han fallecido o cedido su parte. No obliga a nadie a mudarse.")),
         ])
         p.app.abrir(pantalla)
         return True

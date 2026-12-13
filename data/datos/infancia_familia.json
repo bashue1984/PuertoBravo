@@ -19,6 +19,9 @@
       "etiquetas_anteriores": [
         "Madre",
         "Mother"
+      ],
+      "propiedades_iniciales": [
+        "casa_padres"
       ]
     },
     {
@@ -38,6 +41,9 @@
       "etiquetas_anteriores": [
         "Padre",
         "Father"
+      ],
+      "propiedades_iniciales": [
+        "casa_padres"
       ]
     },
     {
@@ -55,6 +61,9 @@
       "etiquetas_anteriores": [
         "Tutora de la familia",
         "Family guardian"
+      ],
+      "propiedades_iniciales": [
+        "casa_tutora_familia"
       ]
     }
   ]

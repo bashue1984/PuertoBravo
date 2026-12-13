@@ -1346,6 +1346,14 @@
       "ayuda": "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión."
     },
     {
+      "id": "baterias_infinitas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Baterías infinitas",
+      "ayuda": "Mantiene cargados tu móvil, tu portátil, tus sillas de ruedas motorizadas y los vehículos que ya usan batería y estén a tu nombre. No crea aparatos ni gasta cargas de la batería externa. Este truco no recarga los aparatos ni vehículos de los NPC, incluidos los del núcleo. No cambia los ajustes de vida realista; al quitarlo vuelve el consumo. Solo sin conexión."
+    },
+    {
       "id": "aire_infinito",
       "categoria": "salud",
       "tipo": "interruptor",

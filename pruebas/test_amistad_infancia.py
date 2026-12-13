@@ -129,7 +129,15 @@ def test_amistad_fallecida_no_resucita_en_salida_mapa_o_guardado(robot, cuando):
         assert salir(robot, p) is None
     else:
         q = salir(robot, p)
+        l = al_bar(p)
+        salud = q.salud
+        assert N.oculto(p, q)
         p.danar_persona(q, 1000)
+        assert not q.muerto and q.salud == salud  # La puerta exterior no es su cuerpo.
+        assert CI.abrir(p, l)
+        escena = p.app.pila[-1]
+        assert q in escena.gente
+        escena.ejecutar(lambda: p.herir_por_otro(q, 1000, None))
         assert q.muerto
     ident = fila(p)["cuerpo"]["id"]
     assert fila(p)["cuerpo"]["muerto"]
@@ -201,8 +209,11 @@ def test_no_adopta_otro_con_el_mismo_nombre_ni_repara_cuerpo_desconocido(robot):
 def test_subsistema_antiguo_no_modifica_la_partida_nueva(robot):
     p = adulto_en_prision(robot, 8)
     antiguo = p.sis.amistad_infancia
+    p.app.volver_al_menu()
+    assert p.app.partida is None
     robot.nueva_partida()
     nuevo = robot.p
+    assert nuevo is not p and nuevo.j is not p.j
     antes = copy.deepcopy(nuevo.j.infancia.datos)
     assert antiguo.preparar() is None and antiguo.restaurar() is None
     assert not antiguo.liberar()
@@ -399,11 +410,15 @@ def test_contacto_ajeno_o_recibo_vacio_no_se_apropian_de_la_amistad(robot):
     assert (q.x, q.y) == antes[:2] and "otra_persona" not in p.j.relaciones
     assert not p.sis.amistad_infancia.paseo.iniciar(a)
     assert not p.sis.amistad_infancia.paseo.disponible({"id": "otra_persona", "origen": "amistad_infancia"})
+    p.sis.amistad_infancia.guardar()
+    assert (fila(p)["x"], fila(p)["y"]) == (q.x, q.y)
     estado = {"v": 1, "recibo": None, "jugador": C.cuerpo(p)["id"],
               "cuerpo": q.ciclo_vida["id"], "necesidades_id": q.necesidades_id, "datos": copy.deepcopy(a)}
     estado["datos"].update(pid=q._vida_social_id, amistad_recibo=None)
     fila(p)["paseo"] = estado
     p.acompanante = None
     mapa_anterior = fila(p)["mapa"], fila(p)["x"], fila(p)["y"]
+    cuerpo_anterior = q.ciclo_vida, q.necesidades_id, q.x, q.y
     p.sis.amistad_infancia.paseo.preparar_mapa()
     assert p.acompanante is None and (fila(p)["mapa"], fila(p)["x"], fila(p)["y"]) == mapa_anterior
+    assert (q.ciclo_vida, q.necesidades_id, q.x, q.y) == cuerpo_anterior

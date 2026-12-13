@@ -549,12 +549,12 @@ def _casa(p, l):
     from .menus_juego import menu_guardar  # sigue allí, o se importa allí (issue 102)
     app = p.app
     j = p.j
-    if familia_origen.es_hogar(p, l):
+    if familia_origen.es_hogar(p, l) and l.id not in j.propiedades:
         ops = familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona)
         menu = _menu_lugar(p, l, ops)
         familia_origen.proteger_opciones(p, ops, lambda: menu)
         return
-    ajena = l.tipo == mudanza.TIPO                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
+    ajena = l.tipo == mudanza.TIPO and l.id not in j.propiedades                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
     if ajena and not mudanza.es_hogar(p, l):                 # no vives allí: la puerta, y lo de mudarte
         mudanza.menu_visita(p, l, _menu_lugar)
         return
@@ -582,7 +582,7 @@ def _casa(p, l):
             return
 
         def comprar():
-            if p.pagar(precio):
+            if not p.sis.herencias_hogares.ajena(l.id) and p.pagar(precio):
                 j.propiedades.append(l.id)
                 p.sv_comprado(l)
                 app.cerrar(m)
@@ -673,7 +673,7 @@ def _casa(p, l):
         app.abrir(mn)
 
     def ops():
-        lista = []
+        lista = familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona) if familia_origen.es_hogar(p, l) else []
         if not p.mision:
             lista.append(Opcion(tr("Guardar la partida"), lambda: menu_guardar(p), ayuda=tr("Elige una de las diez ranuras para guardar la partida tal como está.")))
         if j.veh and not ajena:

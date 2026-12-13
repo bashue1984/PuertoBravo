@@ -1,0 +1,21 @@
+--- a/juego/partida.py
++++ b/juego/partida.py
+@@
+-    # ---------------------------------------------------------------- poblar
+     def _poblar(self):
++        self.sis.rutinas_vehiculos.poblar()
+@@
+-            if vigilancia_bugs.conservar(self, v):
++            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v):
+--- a/juego/combate_interiores.py
++++ b/juego/combate_interiores.py
+@@
+-            p.sis.interiores_fisicos.despues(self, mundo)
++            p.sis.rutinas_vehiculos.exterior(mundo)
++            p.sis.interiores_fisicos.despues(self, mundo)
+--- a/juego/vehiculo_actor.py
++++ b/juego/vehiculo_actor.py
+@@
++# Integrar el guardia previo de 669abfa3bee3ea70703bbb56ad3df83db3163e2c,
++# descendiente de la adaptación nativa de motos: rutinas.protegido(v)
++# rechaza antes de tocar actor, coche o cuerpo del jugador.

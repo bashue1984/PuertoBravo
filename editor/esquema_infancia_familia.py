@@ -20,6 +20,8 @@ def aplicar(esquemas, secciones):
             c("etiquetas_anteriores", tr("Etiquetas antiguas del familiar"), "textos"),
             c("hogar_adulto", tr("Vivienda familiar al llegar a la adultez"),
               ayuda=tr("Identificador de una vivienda existente. No sustituye cuidados, traslados ni otros domicilios guardados.")),
+            c("propiedades_iniciales", tr("Viviendas de su propiedad"), "refs", ref="lugar",
+              ayuda=tr("Selecciona las casas realmente propias. Repetir una casa en dos familiares declara cotitularidad: el superviviente conserva su parte. Un domicilio de cuidados o alquilado no es propiedad.")),
             c("genero", tr("Género"), "opcion", ops=[("h", tr("Masculino")), ("m", tr("Femenino"))]),
             c("rol", tr("Papel familiar"), "opcion", ops=[
                 ("progenitor", tr("Progenitor")), ("tutor", tr("Tutor de respaldo"))]),

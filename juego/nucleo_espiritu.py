@@ -128,6 +128,9 @@ def _filas(p, r):
         if (isinstance(f, dict) and f.get("necesidades_id") == ident
                 and isinstance(f.get("ciclo_vida"), dict) and f["ciclo_vida"].get("id") == r["cuerpo"]):
             filas.append((mapa, fila))
+    rutinas = getattr(p.sis, "rutinas_vehiculos", None)
+    if rutinas is not None:
+        filas.extend(rutinas.filas_nucleo(r))
     return filas
 
 

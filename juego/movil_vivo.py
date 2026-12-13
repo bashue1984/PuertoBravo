@@ -19,6 +19,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import baterias_truco as BI
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -94,7 +95,10 @@ class Movil(Subsistema):
         return contenido.permite(self.p, "movil_vivo")
 
     def st(self):
-        return self.j.movil_vivo
+        st = self.j.movil_vivo
+        if BI.activo(self.p):
+            st.bateria = 100.0
+        return st
 
     # ------------------------------------------------------------------ batería y cobertura
     def modo_bateria(self):
@@ -115,6 +119,9 @@ class Movil(Subsistema):
             return True
 
     def gastar(self, n):
+        if BI.activo(self.p):
+            self.st()
+            return
         if self.modo_bateria() == "no" or not self.activo():
             return
         st = self.st()

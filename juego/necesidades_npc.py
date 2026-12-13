@@ -242,7 +242,8 @@ def conservar(p, q):
                   and r.get("necesidades_id") and isinstance(r.get("vida"), dict)
                   and getattr(q, "ciclo_vida", None) is r["vida"]
                   and not r["vida"].get("muerto") and not r["vida"].get("desaparecido"))
-    return nucleo or justicia_npc.sometido(p, q) or (
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    return nucleo or rutinas is not None and rutinas.conserva(q) or justicia_npc.sometido(p, q) or (
         activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
 
 
@@ -302,7 +303,7 @@ def _ofertas(p, l, necesidad):
                "minutos": 8 * 60, "limpia": 100, "sed": 100}
 
 
-def _planear(p, q):
+def _planear(p, q, destino=None):
     centro = sucesion_laboral.centro_de(p, q) if q.tag == "sucesion_laboral" else None
     if centro is not None and hasattr(q, "_interior_pos_original"):
         return False                 # no abandonar una proyección interior todavía activa
@@ -314,7 +315,7 @@ def _planear(p, q):
     candidatos = []
     with comercio_catalogo.consulta(p):
         for l in p.mundo.lugares.values():
-            if not _abierto(p, l):
+            if (destino is not None and l.id != destino) or not _abierto(p, l):
                 continue
             for oferta in _ofertas(p, l, necesidad):
                 if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
@@ -522,6 +523,9 @@ def persona(p, q, dt, salto=False):
     if not activo(p) or not humano(q) or dt <= 0:
         return False
     _preparar(p, q)
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None and rutinas.maneja(q):
+        return True
     if not _libre(p, q):
         if q.necesidades_npc.get("fase"):
             interrumpir(p, q)
@@ -644,6 +648,9 @@ def guardar(p, actores=None, mapa=None, actor_vista=False):
         if not humano(q):
             continue
         _preparar(p, q)
+        rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+        if rutinas is not None and rutinas.guarda_actor(q):
+            continue
         if getattr(q, "de_banda", False):
             bid = getattr(q, "bid", None)
             if NE.miembro(p, q):
@@ -673,6 +680,9 @@ def cargar(p, d):
         return
     # cargar_dict también se puede usar sobre la Partida existente. Una partida
     # antigua no hereda la gente ni las necesidades de la que se cargó antes.
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None:
+        rutinas.invalidar()
     p.__dict__.pop("_necesidades_npc", None)
     for q in actores(p):
         for k in CAMPOS:
@@ -755,3 +765,6 @@ def restaurar(p, aislados=False):
             q.ciclo_vida = cuerpo["ciclo_vida"]
         presentes.add(ident)
         e["siguiente"] = max(e["siguiente"], int(_num(ident)))
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None:
+        rutinas.restaurar()

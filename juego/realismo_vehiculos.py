@@ -357,6 +357,8 @@ def cambiar_mapa(p, excluir=()):
         return
     mapas = getattr(p, "_rv_mapas", {})
     anteriores = getattr(p, "_rv_pendientes", [])
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    excluir = tuple(excluir) + tuple(v for v in p.vehiculos if rutinas is not None and rutinas.guarda_coche(v))
     omitidos = {getattr(v, "_rv_id", None) for v in p.vehiculos if v in excluir
                 or getattr(v, "vista_npc", False) and p.es_mio(v)}
     filas = [_fila(p,v) for v in p.vehiculos if actor(p,v) and v is not p.j.veh and v not in excluir
