@@ -439,3 +439,29 @@ def test_salida_familiar_captura_el_cuerpo_y_no_premia_cancelar_o_repetir(robot,
     p.mv()["estres"] = 90
     fin()
     assert p.mv()["estres"] == 90
+
+
+def test_familia_original_llamadas_visitas_y_favor_real_con_limites_nativos(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    fp = p.sis.familia_prota
+    x = fp.miembros()[0]
+    fp.llamar(x)
+    assert p.mv()["estres"] == quedan(p)
+    p.mv()["estres"] = 90
+    fp.llamar(x)
+    assert p.mv()["estres"] == 90
+    fp.visitar(x)
+    assert p.mv()["estres"] == quedan(p)
+    p.mv()["estres"] = 90
+    fp.visitar(x)
+    assert p.mv()["estres"] == 90
+    fp.st().favor = {"id": x["id"], "euros": 20}
+    fp.menu()
+    m = p.app.pila[-1]
+    accion = next(o.accion for o in m.opciones if o.texto.startswith("Ayudar a "))
+    dinero = p.j.dinero
+    accion()
+    assert p.j.dinero == dinero - 20 and p.mv()["estres"] == quedan(p)
+    p.mv()["estres"] = 90
+    accion()
+    assert p.mv()["estres"] == 90
