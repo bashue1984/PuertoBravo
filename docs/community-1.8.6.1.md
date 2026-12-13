@@ -111,6 +111,10 @@ Cargo is selected explicitly before crossing eras. The actual weapon, item, subs
 <a id="health"></a>
 
 
+## Manual narration
+
+For manual narrative playback, open Options → Voice and set Play dialogues straight through to the end to No. Dialogue, ceremonies, concerts, lessons, audiobooks, court scenes and narrated dream sections then wait for Enter between parts, including the final completion step. The setting is available with recorded voices disabled. Existing repeat, back and skip controls remain available; dream choice policy is preserved. Timed minigames, travel and live broadcasts retain their normal timing.
+
 ## Health, treatment and therapy
 
 Realistic life includes fictional arthritis, respiratory illness, pneumonia, genetic conditions and smoking-related disease for players and NPCs. Conditions belong to the person and persist in saves. They can cause pain, reduced mobility or severe limits on combat. Untreated serious illness follows the native natural-death route. NPC sickness or death is not automatically blamed on the player.

@@ -31,6 +31,8 @@ Based on the author's published 1.8.6, with the community controls, cheats, fami
 
 ## Music, documentation and updates
 
+Set Options → Voice → Play dialogues straight through to the end to No to wait for Enter between multipart dialogue, ceremonies, lessons, audiobooks, court scenes and narrated dreams. The option is also available without recorded voices.
+
 The English manual, localized summaries, What's New and generated key guides describe this edition. Music references explain filenames and private replacements.
 
 Keep originals in place and put same-name replacements in a `player` subfolder. Every `player` folder under `data/musica` or `data/radio` remains private, including when Replace is selected. Music and radio remain under this community channel's control; other eligible original-game components keep their supported update route.

@@ -2,7 +2,7 @@
 que se viven por partes y con sonido: la misa, la confesión, la boda, la procesión, el ensayo del coro, los bautizos y
 los funerales.
 
-Una ceremonia (Ceremonia) va pasando sola, momento a momento, con su sonido y lo que se dice. En algunos momentos se
+Una ceremonia (Ceremonia) pasa sola o espera a Intro, según voces_seguidas, con su sonido y lo que se dice. En algunos momentos se
 abre un menú pequeño para participar (ponerte en pie, responder, dar la paz, la colecta, comulgar...): su última opción
 es no hacer nada, y Escape en ese menú también. Las teclas son las de las demás pantallas, así que con el mando ya tienen
 su botón: Escape sale de la ceremonia antes de que acabe, Intro pasa al momento siguiente, N repite lo último, Tabulador
@@ -22,7 +22,7 @@ INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
 
 
 class Ceremonia:
-    """Una escena de oído con tiempo: los momentos van pasando solos; en algunos se elige. En un servidor no se para el
+    """Una escena de oído: cada momento sigue solo o con Intro; en algunos se elige. En un servidor no se para el
     mundo de los demás: mientras dura, quedas a salvo (enlinea.sv_estado), y se dice al empezar.
 
     El momento siguiente espera al menos lo que se tarda en leer lo que se acaba de decir (LECTOR_BASE más LECTOR_LETRAS
@@ -136,26 +136,31 @@ class Ceremonia:
             self.t = self.pasos[0][0] if self.pasos else 0.0
             salvo = getattr(self.p, "en_servidor", False) and self.p.sv_a_salvo()
             self.app.decir(self.titulo + ". " + tr("Escape para salir antes; Intro, al momento siguiente; F1, las teclas.")
+                           + (" " + tr("Cada parte espera a Intro.") if not self.app.cfg["voces_seguidas"] else "")
                            + (" " + tr("En el servidor el mundo sigue, pero mientras dura la escena estás a salvo: nadie puede hacerte daño.") if salvo else ""), True)
             return
         if self._pendiente is not None and self.app.pila and self.app.pila[-1] is self:
             f, self._pendiente = self._pendiente, None
             f()
 
+    def _siguiente(self):
+        """Ejecuta una sola parte, o confirma el final; nunca encadena otra parte."""
+        if not self.pasos:
+            self.acabar()
+            return
+        _, parte, fn = self.pasos.pop(0)
+        self.parte = parte or self.parte
+        self.hechos += 1
+        self._lectura = 0.0
+        fn()
+        self.t = max(self.pasos[0][0] if self.pasos else 1.5, self._lectura)
+
     def actualizar(self, dt):
-        if self.acabado or self.esperando:
+        if self.acabado or self.esperando or not self.app.cfg["voces_seguidas"]:
             return
         self.t -= dt
         while self.t <= 0 and not self.esperando and not self.acabado:
-            if not self.pasos:
-                self.acabar()
-                return
-            _, parte, fn = self.pasos.pop(0)
-            self.parte = parte or self.parte
-            self.hechos += 1
-            self._lectura = 0.0
-            fn()
-            self.t = max(self.pasos[0][0] if self.pasos else 1.5, self._lectura)
+            self._siguiente()
 
     def tecla(self, ev):
         k = ev.key
@@ -164,14 +169,17 @@ class Ceremonia:
         if k == pygame.K_ESCAPE:
             self.salir()
         elif k == pygame.K_F1:
-            self.app.decir(self.ayuda(), True)
+            self.app.decir(self.ayuda() + (" " + tr("Cada parte espera a Intro.") if not self.app.cfg["voces_seguidas"] else ""), True)
         elif k == pygame.K_n:
             self.app.decir(self.ultimo or self.titulo, True)
         elif k == pygame.K_TAB:
             self.app.decir(tr("{titulo}: {parte}. Momento {n} de {total}.").format(titulo=self.titulo, parte=self.parte or tr("empieza"), n=max(1, self.hechos), total=self.total), True)
         elif k in INTRO and not self.esperando:
             self.app.son("menu_mover")
-            self.t = 0.0
+            if self.app.cfg["voces_seguidas"]:
+                self.t = 0.0
+            else:
+                self._siguiente()
 
     def ayuda(self):
         from . import ayuda as A
