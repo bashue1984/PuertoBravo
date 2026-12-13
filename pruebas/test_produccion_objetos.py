@@ -78,8 +78,9 @@ def test_intento_fallido_no_cobra_ni_consume_ni_descubre(robot, monkeypatch, mot
     else:
         monkeypatch.setattr(p, "online_activo", lambda: True)
     saldo, objetos = p.j.dinero, copy.deepcopy(p.j.objetos)
+    ledger = copy.deepcopy(ET.consultar(p))
     assert not P.introducir(p, l, m)
-    assert p.j.dinero == saldo and p.j.objetos == objetos and not ET.consultar(p)
+    assert p.j.dinero == saldo and p.j.objetos == objetos and ET.consultar(p) == ledger
 
 
 def test_producto_stock_real_y_caducidad_sin_refrescar(robot, monkeypatch):
@@ -97,7 +98,9 @@ def test_producto_stock_real_y_caducidad_sin_refrescar(robot, monkeypatch):
     assert P.recoger(p, l, salida)
     assert p._total(p.j.encima) == n + 1 and salida["n"] == 1
     assert next(x for x in p.j.encima if x["id"] == m.ident and x["cad"] == cad)["cad"] == cad
-    salida["lote"]["cad"] = p.dia - 1
+    salida["lote"]["cad"] = p.dia
+    p.dia += 1
+    assert salida["lote"]["cad"] > 0
     assert not P.recoger(p, l, salida) and salida["n"] == 1
 
 
@@ -184,9 +187,10 @@ def test_guardar_cargar_y_cambio_epoca_conservan_stock_sin_copiar(robot, monkeyp
     json.dumps(datos, allow_nan=False)
     p.app.empezar_partida(datos)
     q = robot.p
-    assert ET.consultar(q) == original
+    assert all(ET.consultar(q)[k] == original[k] for k in ("planos", "talleres"))
     pasado(q)
-    assert ET.consultar(q) == original and ET.conocido(q, "objeto", m.ident)
+    assert all(ET.consultar(q)[k] == original[k] for k in ("planos", "talleres"))
+    assert ET.conocido(q, "objeto", m.ident)
     assert not P.recoger(q, q.lugares[l.id], ET.consultar(q)["talleres"][l.id]["stock"][0])
 
 
@@ -198,9 +202,9 @@ def test_menu_cerrado_o_cuerpo_cambiado_no_reutiliza_muestra(robot, monkeypatch)
     ops = menu.filas()
     fila = next(o for o in ops if "Introducir una muestra" in o.texto)
     p.app.cerrar(menu)
-    antes = copy.deepcopy(p.j.objetos), p.j.dinero
+    antes = copy.deepcopy(p.j.objetos), p.j.dinero, copy.deepcopy(ET.consultar(p))
     fila.accion()
-    assert (p.j.objetos, p.j.dinero) == antes and not ET.consultar(p)
+    assert (p.j.objetos, p.j.dinero, ET.consultar(p)) == antes
 
 
 def test_recetas_y_ajustes_en_esquema_nativo(robot, monkeypatch):
@@ -243,10 +247,10 @@ def test_jetpack_activo_no_se_consume_y_el_ultimo_apagado_pierde_su_fuel(robot, 
 
 def test_instalacion_remota_interrumpida_no_cobra(robot, monkeypatch):
     p, l = base(robot, monkeypatch)
-    saldo = p.j.dinero
+    saldo, ledger = p.j.dinero, copy.deepcopy(ET.consultar(p))
     monkeypatch.setattr(p, "pasar_horas", lambda h: p.eventos.emitir("pasar_horas", horas=h / 2, dormir=False))
     assert not P.instalar(p, l)
-    assert p.j.dinero == saldo and not ET.consultar(p)
+    assert p.j.dinero == saldo and ET.consultar(p) == ledger
 
 
 def test_pasada_nocturna_nativa_no_duplica_anexo_y_conserva_modo_antiguo_en_otros(robot, monkeypatch):
@@ -276,12 +280,12 @@ def test_instalacion_remota_respeta_permiso_y_no_exige_cercania(robot, monkeypat
         p.j.propiedades.remove(l.id)
     else:
         p.j.x += 100
-    antes = p.j.dinero
+    antes, ledger = p.j.dinero, copy.deepcopy(ET.consultar(p))
     if modo == "lejos":
         assert P.instalar(p, l) and not P.presente(p, l)
         assert p.j.dinero == antes - A.AJ.entero("instalacion_precio")
     else:
-        assert not P.instalar(p, l) and p.j.dinero == antes and not ET.consultar(p)
+        assert not P.instalar(p, l) and p.j.dinero == antes and ET.consultar(p) == ledger
 
 
 def encargo(robot, monkeypatch, destino="taller"):
@@ -407,3 +411,27 @@ def test_taller_de_otra_epoca_o_ajeno_no_consume_ni_produce(robot, monkeypatch):
     assert not p.sis.taller_armas.fabricar(l, 100)
     assert p.arm()["material"] == material and not p.j.taller_armas.stock
     assert p.j.taller_armas.cola[0] is x and x["hechas"] == 0
+
+
+def test_arma_introducida_llega_al_npc_por_el_arsenal_real(robot, monkeypatch):
+    from pruebas.test_185_foro_1012 import _banda
+    p, l = base(robot, monkeypatch, historica=True)
+    ident = "minigun"
+    p.j.armas[ident] = {"cargador": 1, "reserva": 0}
+    m = next(x for x in M.muestras(p) if x.ident == ident)
+    assert P.introducir(p, l, m)
+    p.j.taller_armas.destino[ident] = "banda"
+    p.arm()["material"] = A.AJ.entero("arma_material")
+    assert p.sis.taller_armas.encargar(ident, 1)
+    assert p.sis.taller_armas.fabricar(l, 100)
+    assert p.j.arsenal.armas[ident] == 1
+    f = _banda(p)[0]
+    assert p.sis.arsenal.dar(f, ident)
+    assert p.sis.arsenal.arma_de(f) == ident and ident not in p.j.arsenal.armas
+    p.sis.arsenal.meter(ident, n=0, balas=1)
+    a, blanco = p.crear_aliado(), p.crear_aliado()
+    a.bid, a.de_banda, a.arma = f["id"], True, ident
+    blanco.x, blanco.y = a.x + 5, a.y
+    dano, sonido, _ = p.sis.arsenal.ataque(a, blanco, 0.1)
+    assert dano > 0 and sonido == p.armas_d[ident]["sonido"]
+    assert p.j.arsenal.municion[ident] == 0

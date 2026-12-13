@@ -4,6 +4,7 @@ on:
     branches: [work/temporal-production-1861-20261213]
 permissions:
   contents: read
+  actions: write
 jobs:
   actividad:
     runs-on: windows-latest
@@ -83,3 +84,26 @@ jobs:
           for path, original in originales.items():
               assert path.read_text(encoding="utf-8") == original
           subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_produccion_objetos.py", "-n", "2"], check=True)
+      - name: Cerrar solo el diagnóstico obsoleto autorizado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          url = "https://api.github.com/repos/bashue1984/PuertoBravo/actions/runs/49047982753"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+              data = json.load(r)
+          assert data["head_sha"] == "420fb7b1c1675f246c1837c191e36f1a26222a6c"
+          assert data["head_branch"] == "work/temporal-production-1861-20261213"
+          if data["status"] != "completed":
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url + "/cancel", headers=headers, data=b"", method="POST"), timeout=30) as r:
+                      assert r.status == 202
+                  print("Cancelación solicitada únicamente para el diagnóstico obsoleto 49047982753.")
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 409:
+                      raise
+                  print("El diagnóstico ya terminó mientras se consultaba.")
+          else:
+              print("El diagnóstico obsoleto ya está terminado:", data["conclusion"])
