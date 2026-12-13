@@ -565,3 +565,60 @@ def test_source_archive_ignores_checkout_and_export_conversions(build):
         assert src.read("identity.txt") == b"$Format:%H$\n"
         assert src.read("literal.bin") == b"Committed CRLF\r\nremains CRLF\r\n"
     assert not V.git(f.root, "status", "--porcelain").strip()
+
+
+PUBLIC_GUIDE = "data/radio/mi_musica/MUSIC_REFERENCE.txt"
+
+
+def reviewed_guide():
+    root = Path(R.__file__).resolve().parents[1]
+    return V.git(root, "show", "HEAD:" + PUBLIC_GUIDE).decode("utf-8")
+
+
+def test_reviewed_music_guide_survives_all_three_source_packages(build):
+    content = reviewed_guide()
+    f = build(extra_source={PUBLIC_GUIDE: content})
+    report = package(f)
+    expected = content.encode("utf-8")
+    for kind, prefix in (("source", ""), ("windows-x64", "data/source/"),
+                         ("portable", "PuertoBravo/data/source/")):
+        with zipfile.ZipFile(f.output / report["assets"][kind]["file"]) as archive:
+            assert archive.read(prefix + PUBLIC_GUIDE) == expected
+            if kind != "source":
+                runtime_prefix = "" if kind == "windows-x64" else "PuertoBravo/"
+                assert runtime_prefix + PUBLIC_GUIDE not in archive.namelist()
+    assert report["source_files"][PUBLIC_GUIDE] == {"bytes": len(expected), "sha256": V.sha(expected)}
+    assert V.private(PUBLIC_GUIDE)
+    assert not V.git(f.root, "status", "--porcelain").strip()
+
+
+@pytest.mark.parametrize("change", ["same_size", "longer"])
+def test_changed_private_path_guide_is_rejected(build, change):
+    content = reviewed_guide()
+    changed = ("X" + content[1:]) if change == "same_size" else content + "\nprivate content"
+    f = build(extra_source={PUBLIC_GUIDE: changed})
+    with pytest.raises(ValueError, match="Tracked source contains personal"):
+        package(f)
+    assert not f.output.exists()
+
+
+@pytest.mark.parametrize("name", [
+    "data/radio/mi_musica/private.mp3",
+    "data/radio/mi_musica/settings.json",
+    "data/radio/mi_musica/README.txt",
+    "data/radio/mi_musica/MUSIC_REFERENCE.txt.bak",
+    "data/radio/mi_musica/nested/MUSIC_REFERENCE.txt",
+    "data/radio/mi_musica/music_reference.txt",
+])
+def test_music_source_allowance_does_not_admit_other_private_files(build, name):
+    f = build(extra_source={PUBLIC_GUIDE: reviewed_guide(), name: "private data"})
+    with pytest.raises(ValueError, match="Tracked source contains personal"):
+        package(f)
+    assert not f.output.exists()
+
+
+def test_reviewed_music_guide_remains_forbidden_in_runtime(build):
+    f = build(extra_runtime={PUBLIC_GUIDE: reviewed_guide().encode("utf-8")})
+    with pytest.raises(ValueError, match="Candidate contains personal"):
+        package(f)
+    assert not f.output.exists()
