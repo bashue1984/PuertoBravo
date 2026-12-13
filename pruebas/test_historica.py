@@ -46,6 +46,7 @@ def padres(p):
         ids.append(r["id"])
         p.j.conocidos.append({"familia_id": r["id"], "nombre": nombre})
     c["padres"] = ids
+    p.sis.herencias_hogares.preparar()
     return ids, copy.deepcopy(e["familia"])
 
 

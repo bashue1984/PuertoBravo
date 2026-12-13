@@ -2,6 +2,8 @@
 import copy
 import json
 import math
+import traceback
+from contextlib import contextmanager
 
 import pytest
 
@@ -43,16 +45,46 @@ def preparar(robot):
     return p, l, s, r, q, v
 
 
-def hasta(robot, condicion, pasos=12000):
+@contextmanager
+def trazar_movimientos(p, q, r):
+    """Conserva llamadas reales para que un fallo identifique al controlador."""
+    llamadas, original = [], p._andar_hacia
+
+    def caminar(actual, tx, ty, velocidad, dt):
+        antes = actual.x, actual.y
+        pila = traceback.extract_stack(limit=7)[:-1] if actual is q else []
+        resultado = original(actual, tx, ty, velocidad, dt)
+        if actual is q:
+            s = p.sis.rutinas_vehiculos
+            llamadas.append({"antes": antes, "despues": (q.x, q.y), "destino": (tx, ty),
+                             "fase": r["fase"], "ruta": copy.deepcopy(r.get("ruta")),
+                             "valido": RA.valido(r), "ligado": s._registro_actor(q) is r,
+                             "maneja": s.maneja(q), "disponible": s._disponible(q),
+                             "necesidades": copy.deepcopy(q.necesidades_npc),
+                             "pila": [(f.name, f.lineno) for f in pila]})
+            del llamadas[:-8]
+        return resultado
+
+    p._andar_hacia = caminar
+    try:
+        yield llamadas
+    finally:
+        p._andar_hacia = original
+
+
+def hasta(robot, condicion, pasos=12000, diagnostico=None):
     for _ in range(pasos):
         robot.frames(1, dt=.05)
         if condicion():
             return
-    pytest.fail("La ruta física no terminó: no se sustituyen recorridos por saltos.")
+    pytest.fail("La ruta física no terminó: no se sustituyen recorridos por saltos. " + repr(diagnostico))
 
 
 def conducir(robot, r):
-    hasta(robot, lambda: r["fase"] == "conducir", 1800)
+    p = robot.p
+    q = p.sis.rutinas_vehiculos.actores[r["id"]]
+    with trazar_movimientos(p, q, r) as llamadas:
+        hasta(robot, lambda: r["fase"] == "conducir", 1800, llamadas)
 
 
 def reales(p, cuerpo):
@@ -232,7 +264,7 @@ def test_miembro_conserva_coche_aparcado_ante_robo_conversion_y_dano_amistoso(ro
     assert not trucos_contacto._detonar(p, v)
     p.cfg["permitir_trucos"] = True
     _poner(p, "convertir_vehiculo")
-    S.anotar(p, v)
+    S.anotar(p, v, "q")
     assert TC.solicitado(p) is v and not TC.valido(p, v)
     assert not VC.convert_target(p, v)[0]
     p.danar_vehiculo(v, 10, arma_jugador=True)
@@ -455,7 +487,7 @@ def test_dueno_nucleo_externo_reencarna_y_recupera_titulo_sin_copiar_custodia(ro
     s.restaurar()
     q, v = s.actores[r["id"]], s.coches[r["id"]]
     assert q.ciclo_vida is n["vida"] and q.necesidades_id == r["necesidades_id"]
-    assert not q.de_banda and q.tr_bolsillo == bolsillo and s._registro_actor(q) is r
+    assert not getattr(q, "de_banda", False) and q.tr_bolsillo == bolsillo and s._registro_actor(q) is r
     assert s.protegido(v) and s.propietario(v) is r and len(reales(p, n["cuerpo"])) == 1
     assert not reales(p, original)
     final = json.loads(json.dumps(p.a_dict()))
@@ -500,8 +532,9 @@ def test_dueno_incapacitado_no_caminar_ni_conducir_antes_del_turno_nativo(robot,
         setattr(q, efecto, True)
     antes = (q.x, q.y), (v.x, v.y), q.dinero, copy.deepcopy(q.tr_bolsillo)
     assert not s._disponible(q)
-    robot.frames(6, dt=.05)
-    assert ((q.x, q.y), (v.x, v.y), q.dinero, q.tr_bolsillo) == antes
+    with trazar_movimientos(p, q, r) as llamadas:
+        robot.frames(6, dt=.05)
+    assert ((q.x, q.y), (v.x, v.y), q.dinero, q.tr_bolsillo) == antes, llamadas
     assert r["fase"] == fase and v.vel == 0 and not getattr(q, "necesidades_compras", 0)
     if fase == "conducir":
         assert v.conductor is q and v.pasajeros == [q] and q not in p.personas

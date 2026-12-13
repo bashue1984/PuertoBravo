@@ -12,6 +12,7 @@ from juego import mochila
 from juego.entidades import Jugador, Objeto, Persona
 from juego.calle import Calle
 from juego.partida import Partida
+from juego.nucleo import Nucleo
 
 
 class PartidaFamilia(mochila.Mochila):
@@ -23,7 +24,8 @@ class PartidaFamilia(mochila.Mochila):
         self.j = j or Jugador()
         if j is None:
             self.j.infancia.datos.update(fase="infancia", hogar="casa_abuela")
-        self.app = SimpleNamespace(enlace=None)
+        self.app = SimpleNamespace(enlace=None, partida=self)
+        self.sis = SimpleNamespace(nucleo=Nucleo(self))
         self.en_servidor = False
         self.dia, self.t = 1, 0
         self.cfg = {"vida_realista": True, "velocidad_edad": 1,

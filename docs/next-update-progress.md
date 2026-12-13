@@ -89,3 +89,11 @@ Tests use fresh games. Old personal saves are not needed; release packages exclu
 ## Reviewed follow-up awaiting its own gate
 
 Bicycle possession is prepared with 29 native cases and four deliberate-fault controls. The battery ownership review keeps the source player's proven-owned devices charged during possession while NPC-owned equipment stays finite; it uses source permission only after native ownership checks. These edits are newer than the 116-suite source and need a fresh gate. Ordinary possessed-body grocery purchases, per-business legal/criminal conversion and financing, and local-air controllers remain separate work in progress.
+
+## 116-suite result and narrow route diagnostic
+
+At `5c3f624e937bdc33a312cd2dfb69c57844f38072`, [run 49108050985](https://github.com/bashue1984/PuertoBravo/actions/runs/49108050985) recorded **2,432 passes, 22 failures and one known stock-schema skip** across 116 suites. Syntax, all 27 architecture checks, strict English and all six cheat catalogs passed. The 16 battery cases, 27 new home-inheritance cases and four preceding reunion/schema repairs passed. Deliberate-fault checks were skipped after native failures.
+
+Nine failures were older fixture setup: family-loot tests lacked the native core subsystem, and the historical snapshot was captured before initial home-title registration. Those fixtures now use the real Nucleo subsystem and native title preparation; the original loot, age, belongings and complete family-equality assertions remain. Two deliberate-fault controls cover withheld family loot and lost restored titles.
+
+The next workflow is deliberately a **six-suite diagnostic**, covering NPC car routines, family loot, historical identities, batteries, bicycles and motorcycles. The full 117-suite manifest remains saved, but this short run does not execute it or replace its required acceptance. Route instrumentation retains the failing movement and incapacitation assertions. Business conversion, possessed-body checkout and local aircraft are still separate work in progress. Published version remains 1.8.6.1.
