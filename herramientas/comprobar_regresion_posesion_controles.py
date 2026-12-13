@@ -16,7 +16,7 @@ CONTROLES = [
      "disparo_nativo_gasta_solo"),
     ("mover el cuerpo, no el alma", 'from juego import control_actor as A\nA.mover = lambda p, q, dt: setattr(p.j, "x", p.j.x + .1)',
      "entrada_nativa_mueve_solo"),
-    ("entrada retenida no cambia de dueño", "from juego import movimiento_modos as MM\nMM.limpiar = lambda app: app.teclas.clear()",
+    ("entrada retenida no cambia de dueño", "from juego import movimiento_modos as MM\nMM.entrada = lambda p, teclas: set(teclas)",
      "flecha_mantenida_no_pasa"),
 ]
 

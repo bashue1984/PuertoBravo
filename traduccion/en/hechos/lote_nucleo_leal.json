@@ -1,0 +1,18 @@
+{
+  "Núcleo leal": "Core gang",
+  "Invita a personas que quieran unirse; consulta su lealtad y ofrece regalos voluntarios.": "Invite people who want to join, review their loyalty and offer voluntary gifts.",
+  "{nombre} se incorpora a tu núcleo leal.": "{nombre} joins your core gang.",
+  "Esa persona todavía no acepta incorporarse al núcleo.": "That person does not yet agree to join the core gang.",
+  "La persona acepta incorporarse al núcleo leal.": "The person agrees to join the core gang.",
+  "Invitar al núcleo a la persona seleccionada": "Invite the selected person to the core gang",
+  "La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad.": "The person chooses to join when their affection, love or trust reaches one hundred. Family relationships remain family relationships, and activities keep their age requirements.",
+  "Regalos voluntarios con la persona seleccionada": "Voluntary gifts with the selected person",
+  "Ofrecer o aceptar un regalo requiere consentimiento y pertenencias reales. No es un robo.": "Giving or accepting a gift requires consent and actual belongings.",
+  "lealtad permanente": "permanent loyalty",
+  "capacidades ilimitadas": "unlimited capabilities",
+  "Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.": "Shares the supported protections you have enabled. Their belongings remain theirs.",
+  "Invitar al núcleo: {nombre}": "Invite to the core gang: {nombre}",
+  "Las pertenencias del núcleo solo cambian de dueño mediante un regalo voluntario.": "Core gang belongings can change hands only through a voluntary gift.",
+  "{nombre} conserva el plan contigo: ahora espera el día {dia} a las {hora}.": "{nombre} keeps your plan pending: they will now wait on {dia} at {hora}.",
+  "El plan sigue pendiente de un hueco libre para los dos.": "The plan remains pending until you both have time."
+}

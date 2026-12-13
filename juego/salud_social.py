@@ -5,7 +5,7 @@ import random
 
 from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ
 from . import familia_cuidados as F, necesidades_npc as N, trucos_robo
-from . import estres_personas as EP
+from . import estres_personas as EP, nucleo_estado as NE
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -51,7 +51,7 @@ class SaludSocial(Subsistema):
     def inmune(self, q=None):
         p = self.p
         jugador = q is None or q is p.j or C.cuerpo(p, q).get("id") == C.cuerpo(p).get("id")
-        return jugador and PJ.vigente(p) and (
+        return NE.inmune(p, q) or jugador and PJ.vigente(p) and (
             E.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))
 
     def catalogo(self):
@@ -216,7 +216,7 @@ class SaludSocial(Subsistema):
                 continue
             dias = dia - antes
             s["ultimo"] = dia
-            if jugador and self.inmune():
+            if self.inmune(sujeto):
                 s["afecciones"].clear()
                 continue
             if s.get("fuma") and q is not None:

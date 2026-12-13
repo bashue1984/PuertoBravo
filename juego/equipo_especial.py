@@ -1,6 +1,8 @@
 """Equipo local comprado: proyectiles nativos y efectos limitados al mundo real."""
 import copy
 import math
+
+from . import nucleo_estado as NE
 import uuid
 
 from .i18n import tr
@@ -87,7 +89,7 @@ def _num(x):
 
 
 def inmune(p, q):
-    return local(p) and (q is p.j or q is p.j.veh) and p.truco("inmunidad_equipo_especial")
+    return NE.compartido(p, q, "inmunidad_equipo_especial") or (local(p) and (q is p.j or q is p.j.veh) and p.truco("inmunidad_equipo_especial"))
 
 
 def incapacitado(p, q):
@@ -181,7 +183,7 @@ def _herir(p, q, dano, e):
         if q is p.j:
             if isinstance(e.get("autor"),Persona) and not e.get("jugador"):
                 D.recibir(p,e["autor"])
-            p.danar_jugador(dano, (e["x"], e["y"]))
+            p.danar_jugador(dano, (e["x"], e["y"]), atacante=e.get("autor"))
         elif e.get("jugador"):
             p.danar_persona(q, dano)
         else:
@@ -211,7 +213,8 @@ def _afectar(p, e, dt):
                     s["chaff_permanente"] = True
         return
     for q in [p.j] + _personas(p):
-        if (getattr(q, "muerto", False) or getattr(q, "salud", 0) <= 0 or inmune(p, q)
+        autor = p.j if e.get("jugador") and not e.get("cm_autor_npc") else e.get("autor") or e.get("cm_autor_npc")
+        if (NE.unidos(p, autor, q) or getattr(q, "muerto", False) or getattr(q, "salud", 0) <= 0 or inmune(p, q)
                 or q is not p.j and N.oculto(p, q) or A.distancia_area(p, centro, A.posicion(p, q), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) > e["radio"]):
             continue
         s = estado(q)
@@ -303,6 +306,8 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
     if not especial(p, q.arma):
         return False
     destino = p.j if objetivo is None else objetivo
+    if NE.unidos(p, q, destino):
+        return True
     if incapacitado(p, q) or not q.activo or (objetivo is None and not q.hostil) or not vision(p, q, destino):
         return True
     if destino is p.j and q.tipo == "policia" and not p.j.estrellas and not getattr(q, "tr_atacante", False):
@@ -312,6 +317,10 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         return True
     s = estado(q)
     if _num(s.get("recarga_npc")) <= 0:
+        from . import inventario_npc as IN  # depende de este catálogo; solo se consulta al disparar
+        if not IN.gastar(p, q, a):
+            s["recarga_npc"] = max(1.3, float(a["cadencia"]))
+            return True
         # El aliado conserva el reparto de daño nativo, pero no inventa un acto
         # personal del protagonista. Se captura antes de una posible devolución.
         autor_cm = fuente_id(q) if jugador and isinstance(q, Persona) else None

@@ -1,6 +1,7 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
 from . import contenido
 from .i18n import tr
+from . import nucleo_estado as NE
 import math
 import random
 
@@ -79,6 +80,8 @@ class Extras3:
 
     def herir_amigo(self, p, dano):
         """Le has dado a tu perro o a uno de los tuyos. Con el fuego amigo quitado, no pasa nada."""
+        if NE.unidos(self, self.j, p):
+            return
         j = self.j
         if not self.cfg["fuego_amigo"]:
             return

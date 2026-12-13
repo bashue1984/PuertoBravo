@@ -8,7 +8,7 @@ from .i18n import tr
 from . import vehicle_conversion as VC, necesidades_npc as N
 from . import misiones_seguimiento as S
 from . import ciclo_vida as C, equipo_especial as E
-from . import desapariciones_noticias as D
+from . import desapariciones_noticias as D, nucleo_estado as NE
 
 
 def _personas(p):
@@ -17,7 +17,7 @@ def _personas(p):
 
 
 def valido(p, o):
-    if (o is None or getattr(o, "desaparecido", False) or getattr(o, "_convertido", False)
+    if (o is None or NE.estate(p, o) or getattr(o, "desaparecido", False) or getattr(o, "_convertido", False)
             or getattr(o, "_convirtiendo", False)
             or any(getattr(o, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
         return False

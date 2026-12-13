@@ -232,6 +232,20 @@ jobs:
           python herramientas/comprobar_regresion_posesion_controles.py 2>&1 | Tee-Object -FilePath gate-evidence/possession-controls.log
           exit $LASTEXITCODE
 
+      - name: Detect core protection and social-plan regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_nucleo_leal.py --control proteccion 2>&1 | Tee-Object -FilePath gate-evidence/core-protection.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control agenda 2>&1 | Tee-Object -FilePath gate-evidence/core-plans.log
+          exit $LASTEXITCODE
+
+      - name: Detect voluntary-gift regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_regalos.py 2>&1 | Tee-Object -FilePath gate-evidence/core-gifts.log
+          exit $LASTEXITCODE
+
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

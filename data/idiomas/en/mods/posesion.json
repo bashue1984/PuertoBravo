@@ -38,6 +38,14 @@
     "Aliento gastado por segundo de carrera": "Breath used per second of running",
     "Aliento recuperado por segundo": "Breath recovered per second",
     "Distancia para seleccionar personas": "Distance for selecting people",
-    "Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.": "Leave the person alive in their current condition, take their belongings and return to spirit form at their current position."
+    "Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.": "Leave the person alive in their current condition, take their belongings and return to spirit form at their current position.",
+    "Acompañas a {nombre} desde el espíritu. Conserva su voluntad, sus pertenencias y su bendición. M permite retirarte.": "You accompany {nombre} in spirit. They keep their free will, belongings and blessing. Press M to leave.",
+    "El miembro del núcleo decide y actúa por sí mismo. No cede sus pertenencias ni su voluntad.": "The core member makes their own decisions and acts independently. They keep their belongings and free will.",
+    "Retirarse del miembro del núcleo": "Leave the core member",
+    "La persona conserva sus bienes y su bendición. Volver a acompañarla refuerza sus capacidades beneficiosas.": "They keep their belongings and blessing. Accompanying them again strengthens their beneficial abilities.",
+    "Acompañas al miembro del núcleo sin dirigirlo. Q observa objetivos; M, I o Escape permiten retirarte. Conserva sus pertenencias y sigue tomando sus propias decisiones.": "You accompany the core member without controlling them. Q observes targets; M, I or Escape let you leave. They keep their belongings and continue making their own decisions.",
+    "Te retiras del miembro del núcleo. Conserva sus pertenencias, su voluntad y su bendición.": "You leave the core member. They keep their belongings, free will and blessing.",
+    "Acompañar al miembro del núcleo seleccionado": "Accompany the selected core member",
+    "Comparte tu presencia espiritual y su bendición sin quitarle el control ni sus pertenencias.": "Share your spiritual presence and blessing while they keep control and their belongings."
   }
 }

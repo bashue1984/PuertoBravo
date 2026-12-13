@@ -262,6 +262,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.clientela.opciones_movil(Opcion),               # los avisos de tu plantilla y cómo fue ayer en tus negocios (clientela.py, 1.8.6)
                  *p.sis.banda_negocios.opciones_movil(Opcion),
                  *p.sis.banda_viva.opciones_movil(Opcion),
+                 *p.sis.nucleo.opciones_movil(Opcion),
                  *p.sis.metas.opciones_movil(Opcion),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
                  *p.sis.familia_prota.opciones_movil(Opcion),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
                  *p.sis.oficios.opciones_movil(Opcion),                 # trabajos turbios sin sitio fijo (oficios_jugados.py, issue 143)

@@ -5,7 +5,7 @@ import random
 import pygame
 
 from . import equipo_especial, necesidades_npc as N, justicia_npc as J
-from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE
+from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE, nucleo_estado as NE
 from .ajustes import Ajustes
 from .entidades import Persona, Vehiculo
 from .i18n import tr
@@ -32,6 +32,8 @@ def inmovil(p, q):
 
 
 def mover(p, q, dt):
+    if PE.controlado(p, q) and not PE.dirigido(p, q):
+        return
     e = estado(q)
     dt = max(0.0, min(.05, numero(dt)))
     e["ataque"] = max(0.0, numero(e.get("ataque")) - dt)
@@ -78,6 +80,8 @@ def seleccionar(p, q):
 
 
 def atacar(p, q, objetivo=None, automatico=False):
+    if PE.controlado(p, q) and not PE.dirigido(p, q) and not automatico:
+        return False
     e = estado(q)
     if PE.controlado(p, q) and p.truco_tiempo(1.) <= 0:
         return False
@@ -90,6 +94,8 @@ def atacar(p, q, objetivo=None, automatico=False):
         return False
     o = p.objetivo if objetivo is None else objetivo
     if not isinstance(o, (Persona, Vehiculo)) or o is q or o.muerto:
+        return False
+    if NE.unidos(p, q, o) or (PE.dirigido(p, q) and NE.unidos(p, p.j, o)):
         return False
     if isinstance(o, Persona) and (o not in list(N.actores(p)) or N.oculto(p, o)):
         return False
@@ -122,6 +128,8 @@ def atacar(p, q, objetivo=None, automatico=False):
 
 
 def recoger(p, q):
+    if PE.controlado(p, q) and not PE.dirigido(p, q):
+        return False
     cerca = [o for o in p.objetos if not getattr(o, "recogido", False) and o.dist(q.x, q.y) < 3]
     if not cerca or inmovil(p, q):
         return False

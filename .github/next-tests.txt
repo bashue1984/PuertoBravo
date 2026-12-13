@@ -36,3 +36,10 @@ pruebas/test_espiritu_core.py
 pruebas/test_espiritu_sincronizacion.py
 pruebas/test_necesidades_npc.py
 pruebas/test_herencia_identidad.py
+pruebas/test_nucleo_leal.py
+pruebas/test_nucleo_agenda.py
+pruebas/test_posesion_nucleo.py
+pruebas/test_nucleo_regalos.py
+pruebas/test_nucleo_espiritu.py
+pruebas/test_historica.py
+pruebas/test_182_trucos.py

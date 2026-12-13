@@ -5,7 +5,7 @@ import pygame
 
 from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
-from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM
+from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -22,6 +22,7 @@ class Posesion(Subsistema):
         self._cuerpo = None
         self.generacion = uuid.uuid4().hex
         self._pendiente = False
+        self._supervision = False
 
     def conectar(self, eventos):
         eventos.escuchar("antes_guardar", self.antes_guardar)
@@ -34,6 +35,9 @@ class Posesion(Subsistema):
 
     def actor(self):
         return self._actor if self.activa() else None
+
+    def supervisando(self):
+        return self.activa() and self._supervision
 
     def autorizada(self):
         p = self.p
@@ -50,10 +54,13 @@ class Posesion(Subsistema):
         if (q not in p.personas or getattr(q, "muerto", True) or q.salud <= 0
                 or getattr(q, "desaparecido", False) or not N.humano(q)):
             return tr("La persona seleccionada ya no está disponible.")
-        if q.tipo not in ("civil", "banda", "enemigo", "policia") or C.edad(p, q) < 18:
+        nucleo = NE.miembro(p, q)
+        if not nucleo and (q.tipo not in ("civil", "banda", "enemigo", "policia") or C.edad(p, q) < 18):
             return tr("Solo se pueden poseer personas adultas elegibles.")
-        if (getattr(q, "tag", None) is not None or getattr(q, "de_banda", False)
-                or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red", "puesto", "espera"))
+        if any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red")):
+            return tr("Esta persona tiene otro controlador. La posesión de ese papel todavía no está disponible.")
+        if not nucleo and (getattr(q, "tag", None) is not None or getattr(q, "de_banda", False)
+                or any(getattr(q, k, None) is not None for k in ("puesto", "espera"))
                 or getattr(q, "inofensivo", False) or getattr(q, "deportivo", False)
                 or q.estado == "sigue" or getattr(q, "rehen", False)
                 or J.sometido(p, q) or getattr(q, "_cuidados_compartidos", False)
@@ -84,7 +91,7 @@ class Posesion(Subsistema):
                     setattr(pantalla, nombre, None)
             p.app.cerrar(pantalla)
 
-    def entrar(self, q):
+    def entrar(self, q, *, restaurando=False):
         motivo = self.motivo(q)
         if motivo:
             self.p.decir(motivo, True)
@@ -96,12 +103,19 @@ class Posesion(Subsistema):
         A.estado(q)
         self._actor, self._jugador, self._mundo = q, p.j, p.mundo
         self._cuerpo, self._pendiente = C.cuerpo(p)["id"], False
+        self._supervision = NE.miembro(p, q)
         self.generacion = uuid.uuid4().hex
         p.j.posesion.datos = {"v": 1, "fase": "activa", "alma_cuerpo": self._cuerpo,
+                             "modo": "supervision" if self._supervision else "control",
                              "cuerpo": c["id"], "necesidades_id": q.necesidades_id,
                              "mapa": p.mundo.id, "x": q.x, "y": q.y}
         self._limpiar_mandos()
         self._cerrar_menus()
+        if self.supervisando():
+            if not restaurando:
+                p.sis.nucleo.bendecir(q)
+            p.decir(tr("Acompañas a {nombre} desde el espíritu. Conserva su voluntad, sus pertenencias y su bendición. M permite retirarte.").format(nombre=q.nombre), True)
+            return True
         p.decir(tr("Controlas el cuerpo de {nombre}. Sus límites y pertenencias son los suyos. M permite liberarlo.").format(nombre=q.nombre), True)
         return True
 
@@ -109,6 +123,7 @@ class Posesion(Subsistema):
         if not self.activa():
             return False
         p, q = self.p, self._actor
+        nucleo = self.supervisando()
         if (C.cuerpo(p)["id"] == self._cuerpo
                 and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
             I.transferir(p, q)
@@ -118,11 +133,13 @@ class Posesion(Subsistema):
         self._actor = self._jugador = self._mundo = None
         self._cuerpo = None
         self._pendiente = False
+        self._supervision = False
         self.generacion = uuid.uuid4().hex
         p.j.posesion.datos = {}
         self._limpiar_mandos()
         self._cerrar_menus()
         p.decir(tr("El cuerpo ha muerto. Vuelves al espíritu sin perder tu vida.") if motivo == "muerte"
+                else tr("Te retiras del miembro del núcleo. Conserva sus pertenencias, su voluntad y su bendición.") if nucleo
                 else tr("Liberas el cuerpo y vuelves al espíritu. Sus consecuencias permanecen."), True)
         return True
 
@@ -144,8 +161,11 @@ class Posesion(Subsistema):
             self.liberar("muerte")
         elif (not self.autorizada() or C.cuerpo(p)["id"] != self._cuerpo
               or q not in list(N.actores(p)) or p.mundo is not self._mundo
+              or self._supervision != NE.miembro(p, q)
               or C.cuerpo(p, q)["id"] != p.j.posesion.datos.get("cuerpo")
-              or q.tag is not None or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
+              or (q.tag is not None and not self._supervision)
+              or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))
+              or N.oculto(p, q) or any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)):
             self.liberar("contexto")
         else:
             self.antes_guardar()
@@ -165,6 +185,8 @@ class Posesion(Subsistema):
         q = self.actor()
         if q is None:
             return False
+        if self.supervisando():
+            return True
         A.mover(self.p, q, dt)
         if pygame.K_SPACE in MM.entrada(self.p, self.p.app.teclas):
             A.atacar(self.p, q, automatico=True)
@@ -180,7 +202,7 @@ class Posesion(Subsistema):
 
     def controlar_persona(self, q, dt):
         host = self.actor()
-        if host is None:
+        if host is None or self.supervisando():
             return False
         if q is host:
             if J.sometido(self.p, q):
@@ -219,6 +241,7 @@ class Posesion(Subsistema):
         self._actor = self._jugador = self._mundo = None
         self._cuerpo = None
         self._pendiente = False
+        self._supervision = False
         self.generacion = uuid.uuid4().hex
 
     def restaurar(self):
@@ -230,11 +253,13 @@ class Posesion(Subsistema):
         candidatos = [q for q in N.actores(self.p) if getattr(q, "ciclo_vida", {}).get("id") == d.get("cuerpo")
                       and getattr(q, "necesidades_id", None) == d.get("necesidades_id")]
         if (len(candidatos) != 1 or d.get("alma_cuerpo") != C.cuerpo(self.p)["id"]
-                or d.get("mapa") != self.p.mundo.id or self.motivo(candidatos[0])):
+                or d.get("mapa") != self.p.mundo.id
+                or (d.get("modo", "control") == "supervision") != NE.miembro(self.p, candidatos[0])
+                or self.motivo(candidatos[0])):
             self.p.j.posesion.datos = {}
             self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu."), True)
             return False
-        return self.entrar(candidatos[0])
+        return self.entrar(candidatos[0], restaurando=True)
 
     def opcion_entrada(self, valida):
         p, generacion = self.p, self.generacion
@@ -243,6 +268,9 @@ class Posesion(Subsistema):
         def entrar():
             if valida() and self.generacion == generacion and q in p.personas and C.cuerpo(p, q)["id"] == cuerpo:
                 self.entrar(q)
+        if q is not None and NE.miembro(p, q):
+            return Opcion(tr("Acompañar al miembro del núcleo seleccionado"), entrar,
+                          ayuda=tr("Comparte tu presencia espiritual y su bendición sin quitarle el control ni sus pertenencias."))
         return Opcion(tr("Poseer a la persona seleccionada"), entrar,
                       ayuda=tr("Requiere poderes del espíritu y una persona adulta libre de otro controlador. El cuerpo conserva sus límites normales."))
 
@@ -260,13 +288,13 @@ class Posesion(Subsistema):
                 p.truco_alternar("espiritu_poderes")
                 self.vigilar()
         def tratar():
-            if valido():
+            if valido() and not self.supervisando():
                 p.sis.salud_social.tratar(q=q)
         def rendirse():
-            if valido():
+            if valido() and not self.supervisando():
                 J.confesar(p, q)
         def arma():
-            if valido():
+            if valido() and not self.supervisando():
                 b = I.preparar(p, q)
                 b["enfundada"] = not b.get("enfundada", False)
                 p.decir(I.arma(p, q)["nombre"], True)
@@ -275,21 +303,40 @@ class Posesion(Subsistema):
             return tr("{nombre}: salud {salud}, dinero {dinero}, munición {municion}, aliento {aliento}.").format(
                 nombre=q.nombre, salud=int(q.salud), dinero=b["dinero"], municion=b["municion"],
                 aliento=int(A.estado(q)["aliento"]))
-        menu = Menu(p.app, tr("Cuerpo poseído"), [
+        opciones = [
             Opcion(resumen, ayuda=tr("Son los recursos del NPC, separados de tus pertenencias espirituales.")),
             Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.")),
             Opcion(tr("Desactivar poderes y liberar"), apagar, ayuda=tr("Conserva los demás ajustes de trucos y termina la posesión.")),
             Opcion(tr("Alternar puños y arma del cuerpo"), arma, ayuda=tr("Solo utiliza el arma y la munición reales de esta persona.")),
             Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
             Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
-        ], espiritu=True)
+        ]
+        if self.supervisando():
+            opciones = [Opcion(resumen, ayuda=tr("El miembro del núcleo decide y actúa por sí mismo. No cede sus pertenencias ni su voluntad.")),
+                        Opcion(tr("Retirarse del miembro del núcleo"), liberar, ayuda=tr("La persona conserva sus bienes y su bendición. Volver a acompañarla refuerza sus capacidades beneficiosas.")),
+                        opciones[2]]
+        menu = Menu(p.app, tr("Cuerpo poseído"), opciones, espiritu=True)
         p.app.abrir(menu)
 
     def tecla(self, ev):
         q = self.actor()
         if q is None:
             return False
+        self.vigilar()
+        if self.actor() is not q:
+            return True
         p, k = self.p, ev.key
+        if self.supervisando():
+            if k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
+                self.menu()
+            elif k == pygame.K_q:
+                A.seleccionar(p, q)
+            elif k in (pygame.K_v, pygame.K_c):
+                p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
+            elif k == pygame.K_F1 or (k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL)
+                                      and getattr(ev, "nueva_pulsacion", True)):
+                p.decir(tr("Acompañas al miembro del núcleo sin dirigirlo. Q observa objetivos; M, I o Escape permiten retirarte. Conserva sus pertenencias y sigue tomando sus propias decisiones."), True)
+            return True
         if k in A.FLECHAS:
             if p.truco_tiempo(1.) > 0 and p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 e = A.estado(q)

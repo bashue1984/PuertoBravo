@@ -22,7 +22,11 @@ def miembros(p):
 
 def identidad(p, q):
     if isinstance(q, str):
-        return q
+        actores = list(getattr(p, "personas", ())) + [a for v in getattr(p, "vehiculos", ())
+                   for a in getattr(v, "pasajeros", ())]
+        actor = next((a for a in actores if isinstance(getattr(a, "equipo_especial", None), dict)
+                      and a.equipo_especial.get("id_fuente") == q), None)
+        return identidad(p, actor) if actor is not None else q
     if q is p.j:
         c = getattr(p.j, "ciclo_vida", {}).get("jugador", {})
     elif isinstance(q, dict):
@@ -36,8 +40,10 @@ def ficha(p, q):
     if not local(p):
         return None
     ident = identidad(p, q)
-    r = miembros(p).get(ident) if ident else None
-    return r if isinstance(r, dict) and r.get("id") == ident else None
+    if not ident:
+        return None
+    return next((r for k, r in miembros(p).items() if isinstance(r, dict) and r.get("id") == k
+                 and r.get("cuerpo", k) == ident), None)
 
 
 def miembro(p, q):
@@ -57,9 +63,17 @@ def ilimitado(p, q):
     return bool(r and r.get("ilimitado") is True and callable(permiso) and not permiso())
 
 
+def espiritual(p, q):
+    r = ficha(p, q)
+    e = r.get("espiritual", {}) if r else {}
+    return bool(e.get("forma") == "espiritu" and e.get("cuerpo") == r.get("cuerpo", r.get("id")))
+
+
 def compartido(p, q, ident):
     if ident not in COMPARTIDOS or not miembro(p, q):
         return False
+    if espiritual(p, q) and ident in _ILIMITADOS | {"inmunidad_enfermedades", "inmunidad_equipo_especial"}:
+        return True
     if ident in _ILIMITADOS and ilimitado(p, q):
         return True
     fuente = getattr(p, "truco_fuente", None)
@@ -68,7 +82,8 @@ def compartido(p, q, ident):
 
 def unidos(p, a, b):
     """Ningún daño o despojo entre el jugador y el núcleo, ni entre sus miembros."""
-    return bool(local(p) and (a is p.j or miembro(p, a)) and (b is p.j or miembro(p, b))
+    return bool(local(p) and (a is p.j or identidad(p, a) == identidad(p, p.j) and identidad(p, p.j) or miembro(p, a))
+                and (b is p.j or identidad(p, b) == identidad(p, p.j) and identidad(p, p.j) or miembro(p, b))
                 and (miembro(p, a) or miembro(p, b)))
 
 
@@ -95,3 +110,24 @@ def necesidades(p, q):
     control = getattr(q, "control_actor", None)
     if isinstance(control, dict) and compartido(p, q, "reservas_fisicas"):
         control["aliento"] = 100.0
+
+
+def estate(p, q):
+    """Protege también un cuerpo anterior del mismo miembro, no un homónimo."""
+    return miembro(p, q) or historica(p, q) is not None
+
+
+def historica(p, q):
+    if not local(p):
+        return None
+    ident = identidad(p, q)
+    return next((r for k, r in miembros(p).items() if isinstance(r, dict)
+                 and r.get("id") == k and ident in r.get("cuerpos", ())), None)
+
+
+def vivos(p):
+    return [r for r in miembros(p).values() if isinstance(r, dict) and r.get("cuerpo", r.get("id"))]
+
+
+def punteria(p, q, normal):
+    return 1.0 if ilimitado(p, q) else normal

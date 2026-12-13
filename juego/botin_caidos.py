@@ -12,6 +12,8 @@ def soltar(p, q):
             or q.tipo in ("aliado", "perro") or getattr(q, "inofensivo", False)
             or getattr(q, "deportivo", False)):
         return False
+    if p.sis.nucleo.conservar_bienes(q):
+        return False
     q._botin_caida_soltado = True
     if inventario_npc.soltar(p, q):
         return True

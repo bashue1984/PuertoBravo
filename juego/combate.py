@@ -10,7 +10,7 @@ import pygame
 from . import caos, combate_sin_armas, infancia_pertenencias
 from . import gente as G
 from . import mundo as M
-from . import necesidades_npc as NN
+from . import necesidades_npc as NN, nucleo_estado as NE
 from . import ventanillas, seleccion_robo
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
@@ -674,6 +674,10 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+        autor_nucleo = getattr(self, "_cm_autor_npc", None) or self.j
+        dano = NE.limitar_dano(self, p, dano, autor_nucleo)
+        if dano <= 0:
+            return
         if ((infancia_activa(self) or espiritu.observador(self)) and getattr(self, "_cm_autor_npc", None) is None
                 and not self.sis.comida_peligrosa.dano_pendiente(p)):
             return
@@ -702,6 +706,7 @@ class Combate:
         self.sv_golpe_peaton(p, dano)                            # y si es alguien de la calle, que es de todos, también
         self.sv_golpe_agente(p, dano)                            # o un agente de los que lleva el servidor
         dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado)  # el crecimiento de una explosión ya se aplicó antes de la distancia
+        dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if getattr(self, "_cosechando", None) is not p and self.se_rinde_con(p, dano):  # la recolección confirmada es letal
             return
         if self.sis.noqueo.al_golpe(p, dano, atropello):
@@ -789,6 +794,8 @@ class Combate:
                     p.estado = "ataca"
 
     def danar_jugador(self, dano, origen, *, atacante=None, causa=None):
+        if NE.unidos(self, atacante, self.j):
+            return
         if PE.activa(self) and PE.sistema(self).recibir(dano, atacante=atacante):
             return
         if infancia_activa(self) or espiritu.en_espiritu(self):
@@ -923,10 +930,23 @@ class Combate:
                     self.herir_por_otro(p, 300, getattr(v, "_rn_autor", None))
                 else:
                     self.danar_persona(p, 300)
-        for q in getattr(v, "pasajeros", []):                    # los enemigos que venían dentro y no se habían bajado caen con él
+        for q in list(getattr(v, "pasajeros", [])):              # los supervivientes del núcleo abandonan el vehículo destruido
             if not q.muerto and not trucos_contacto.protegido(self, q):
                 if not jugador:
                     self.herir_por_otro(q, max(1, q.salud), getattr(v, "_rn_autor", None))
+                    if not q.muerto and NE.miembro(self, q):
+                        v.pasajeros.remove(q)
+                        q.x, q.y = x, y
+                        if q not in self.personas:
+                            self.personas.append(q)
+                    continue
+                if NE.miembro(self, q):
+                    self.danar_persona(q, max(1, q.salud))
+                    if not q.muerto:
+                        v.pasajeros.remove(q)
+                        q.x, q.y = x, y
+                        if q not in self.personas:
+                            self.personas.append(q)
                     continue
                 trucos_robo.antes_de_dano(self, q, max(1, q.salud))
                 q.muerto = True
@@ -934,6 +954,12 @@ class Combate:
                 trucos_policia.baja(self, q, autor="jugador")
                 trucos_conflictos.baja(self, q, autor="jugador")
                 j.stats["enemigos"] += 1
+        for q in list(getattr(v, "pasajeros", [])):
+            if not q.muerto and NE.miembro(self, q):
+                v.pasajeros.remove(q)
+                q.x, q.y = x, y
+                if q not in self.personas:
+                    self.personas.append(q)
         if v.tag == "objetivo" and self.mision:
             self.mision["restos"] = (x, y)
         from .incendios_persistentes import FLAME_HEIGHT
@@ -1207,8 +1233,7 @@ class Combate:
         vel_j = abs(j.veh.vel) if j.veh else 0.0
         for p in list(self.personas):
             NN.enlazar(self, p)
-            if PE.controlado(self, p):
-                PE.sistema(self).controlar_persona(p, dt)
+            if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
                 continue
             if p.muerto:
                 continue
@@ -1252,7 +1277,7 @@ class Combate:
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
                 continue
-            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self):   # un agente que estaba a otra cosa: ahora te buscan a ti
+            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self) and not NE.miembro(self, p):   # un agente que estaba a otra cosa: ahora te buscan a ti
                 p.hostil, p.estado = True, "ataca"
             if NN.persona(self, p, dt):
                 continue
@@ -1318,6 +1343,10 @@ class Combate:
                     self._pos_perimetro(p, antes_obstaculo)
                 continue
             # ------------------------------------------------------ hostiles
+            if NE.miembro(self, p):
+                p.hostil = p.agresor = p.provocado = False
+                p.estado = "pasea" if p.bloque is not None else "quieto"
+                continue
             if getattr(p, "inofensivo", False):
                 continue
             if not p.activo:
@@ -1416,7 +1445,7 @@ class Combate:
                 continue
             if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):      # a veces apunta a uno de los tuyos (banda_heridos.py, foro 1047)
                 continue
-            prob = (getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
+            prob = (NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
                     * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p))
             if j.agachado:
                 prob *= 0.45

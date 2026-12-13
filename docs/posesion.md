@@ -1,71 +1,85 @@
-# Posesión: núcleo corporal en desarrollo
+# Possession: native body-control checkpoint
 
-Este núcleo controla la Persona real. El objeto Jugador conserva el alma, sus
-bienes, su dinero y sus recuerdos; no se usa como cuerpo prestado. Al liberar el
-cuerpo o morir este, sus pertenencias reales pasan al espíritu una sola vez.
+The ordinary possession controller operates the existing canonical adult NPC.
+It does not replace the player with a cloned profile. The player retains their
+identity, memories, progression and account.
 
-## Acceso y mandos
+## Ordinary NPCs
 
-Desde la forma espiritual, activa Poderes del espíritu, selecciona una persona
-adulta y abre Espíritu y reencarnación, Poseer a la persona seleccionada.
-El núcleo admite peatones civiles, enemigos, miembros de bandas y policías sin
-otro controlador. Rechaza papeles de misión, red, pasajeros, interiores y viajes.
+Activate Spirit powers, select an eligible adult and choose Possess selected
+person from Spirit and reincarnation. This checkpoint supports ordinary outdoor
+civilians, enemies, gang members and police who have no competing controller.
+Mission roles, network actors, interiors, passengers and travel remain excluded.
 
-Durante el control: flechas para caminar, Mayúsculas para correr con aliento
-limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero,
-munición del arma actual o un arma cuando no se lleva otra. M, I y Escape abren
-el menú del cuerpo. F1 explica sus mandos. El menú permite liberar el cuerpo,
-alternar puños y arma, solicitar atención médica o entregarse voluntariamente.
+Use arrows to walk, Shift to run with the body's finite stamina, Q to select,
+Space to attack and Enter to pick up nearby money, ammunition for the current
+weapon, or a weapon when unarmed. M, I and Escape open the body menu. F1 describes
+the controls. The menu offers release, fists/current weapon, native medical
+attention and voluntary surrender.
 
-Los trucos personales quedan suspendidos sin borrar sus elecciones. Los relojes,
-el calendario, las guerras y la simulación ambiental mantienen sus interruptores
-globales. El cuerpo avanza con el tiempo del mundo y se detiene cuando este está
-a cero; no hereda la inmunidad temporal del jugador. El cuerpo
-conserva su salud, enfermedades, lesiones, edad, necesidades, dinero, arma y
-munición. El alma no presta habilidades ni equipo. Los puños y las armas de
-fuego usan daño, alcance y cadencia ordinarios; otros tipos de arma se anuncian
-como pendientes de adaptación.
+Personal cheats are masked without changing their saved choices. The body
+retains its actual health, age, disease, injuries, needs, weapon, cash and
+ammunition. It does not borrow the player's skills, range or equipment.
+World clock, calendar, faction and ambient simulation toggles continue.
+The body moves and attacks on world time; a stopped clock stops it too.
+Native smoke, height, reach and firing cadence still apply. Unsupported weapon
+types announce their limit instead of borrowing a player weapon implementation.
 
-La munición finita vive en el bolsillo canónico del NPC. Al observar por primera
-vez su equipo se materializa la misma cantidad que el robo nativo podía retirar,
-sin rellenarla después. IA, disparos, robo y botín consumen esa misma cantidad.
+Finite ammunition is held in the NPC's existing pocket, shared by control, AI,
+robbery and death loot. Its initial amount is the same magazine that native
+robbery could already recover, materialized once. Re-entering or previously
+robbing a body does not refill it.
 
-## Vida, muerte y continuidad
+## Release and death
 
-La muerte se liquida por la ruta nativa del NPC. Antes del botín se consumen y
-transfieren al espíritu su dinero, objetos, arma, munición restante, protecciones
-y ración en custodia. La misma transferencia ocurre al liberarlo vivo, sin acto
-de robo ni munición gratuita. El bolsillo queda vacío; poseerlo otra vez no lo
-rellena. Un bien nuevo adquirido después puede transferirse una vez también.
-Los datos desconocidos de mods permanecen en el cuerpo.
-El regreso al espíritu ocurre después de esa liquidación; no cura el cadáver,
-no crea un doble, no concede reencarnación ni abre hospital o herencia del alma.
-La liberación voluntaria conserva las consecuencias del cuerpo. La protección
-compartida del núcleo leal es una excepción explícita y usa las elecciones
-autorizadas del alma, no los trucos personales del cuerpo poseído.
+Both voluntary release and host death transfer the ordinary NPC's actual cash,
+pocket items, weapon, remaining ammunition, protective equipment and held food
+portion to the spirit. The owner is emptied before delivery, without a robbery
+event or a free weapon magazine. Death then follows the native NPC settlement;
+the same assets cannot also become ground loot. Newly acquired assets can be
+transferred once on a later visit. Unknown mod items or incompatible weapon
+metadata remain with their owner instead of being erased.
 
-Los callbacks llevan una generación del controlador además de la identidad del
-alma. Salir y volver a entrar no reactiva compras, ataques ni menús anteriores.
-Desactivar los poderes libera el cuerpo y conserva los demás ajustes.
+Returning to spirit does not heal the corpse, create a double, grant
+reincarnation progress or invoke the player's hospital/heir path. Voluntary
+release leaves the NPC alive with their actual condition and consequences.
+Control generations invalidate old menus and held input across both transitions.
 
-## Límites de este checkpoint
+## Loyal core members
 
-La integración de Partida debe conectar entrada, movimiento, posición, vigilancia
-y restauración. El guardado del estado contiene referencias al cuerpo y su
-serializador nativo; no guarda otra Persona dentro del alma. La reconstrucción
-solo puede vincular un cuerpo único con los mismos identificadores.
+A canonical core member is an explicit exception, including younger members
+following their native age-appropriate routines. The spirit accompanies and
+oversees them while their native AI retains control. Player movement, attacks,
+forced pickups, medical purchases, surrender and weapon-switch commands cannot
+drive that member. Q observes targets; status and the body menu remain available.
+M, I or Escape allow the spirit to leave.
 
-La aceptación de guardado/carga, interiores, vehículos, viajes entre mapas y
-épocas sigue pendiente. Los vehículos no se conducen mediante un Jugador
-clonado y los viajes liberan primero el cuerpo. Los controladores especiales
-siguen rechazados hasta que tengan un traspaso explícito.
+The core member keeps all belongings. Ordinary possession transfer refuses core
+membership before touching the pocket. Voluntary gifts use a separate consentful
+transaction. Shared source protections remain available through the core
+membership rules, without enabling the player's personal cheats on an ordinary
+host.
 
-No se declara terminada la función por compilar este núcleo. Son necesarias
-pruebas nativas de los contextos anteriores, daños, detenciones, equipo finito,
-callbacks caducados y controles negativos de invulnerabilidad y doble botín.
+Only a genuinely accepted visit calls the core blessing entry point. Loading a
+saved visit does not count as another visit. Leaving does not remove the
+blessing or change the member's own decisions. A second accepted visit marks
+the core's persistent unlimited-benefits state; the core subsystem owns its
+actual physiological adapters.
 
-## Datos
+## Persistence and remaining acceptance
 
-La sección posesion de data/datos/posesion.json y su formulario del editor
-ajustan velocidad de carrera, gasto y recuperación del aliento, giro y alcance
-de selección. Las reglas de fisiología y justicia del mundo no se desactivan.
+The possession state stores canonical body/source IDs and context references,
+never a second NPC inside the player's account. Native NPC serialization owns
+the actual body and inventory. Rebinding waits until the new Partida is active,
+then requires exactly one matching saved actor. Invalid or unsupported contexts
+return safely to spirit without creating or reviving a body.
+
+Vehicle control, interior travel, cross-map/era control and special controllers
+remain pending. Entering an unsupported context ends this checkpoint's hosted
+view without removing a core member's blessing or autonomy. Native acceptance
+must cover every added context before possession can be called complete.
+
+The posesion data section and editor form configure running speed, stamina
+cost/recovery, turning and selection range. Ordinary world physiology and
+justice remain enabled. Tests are authored for native control, damage, resource
+ownership, stale callbacks and fresh save/load; execution is reported separately.

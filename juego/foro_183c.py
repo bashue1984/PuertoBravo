@@ -25,6 +25,7 @@ import random
 
 from .ajustes import Ajustes
 from .i18n import tr
+from . import nucleo_estado as NE
 
 AJ = Ajustes("foro_183c", {
     # tu pareja, en su coche
@@ -404,6 +405,8 @@ def es_deporte(p, e):
 
 
 def vale_como_blanco(p, a, e, radio):
+    if NE.unidos(p, a, e):
+        return False
     if not (e.hostil and not e.muerto and e.activo and e.dist(a.x, a.y) < radio):
         return False
     if es_deporte(p, e):

@@ -20,7 +20,7 @@
 Los números, las frases, los horarios de los locales y las escenas de cada plan están en los datos (vida.json,
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
-from . import contenido
+from . import contenido, nucleo_agenda as NA, nucleo_estado as NE
 from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen
@@ -700,6 +700,13 @@ def invitacion_valida(p, r):
     plan = r.get("invitacion")
     if plan is None:
         return None
+    con = next((pid for pid, relacion in p.j.relaciones.items() if relacion is r), None)
+    NA.revisar(p, con, plan)
+    if (isinstance(plan, dict) and isinstance(plan.get("min"), (int, float))
+            and plan["min"] <= ahora(p) and r.get("estado") != "ex"
+            and p.lug(plan.get("lugar")) is not None and any(a["id"] == plan.get("act") for a in planes(p))
+            and NA.invitacion(p, r, plan)):
+        return None if plan.get("nucleo_pendiente") else plan
     if (not isinstance(plan, dict) or not isinstance(plan.get("min"), (int, float)) or plan["min"] <= ahora(p)
             or r.get("estado") == "ex" or not plan.get("act") or p.lug(plan.get("lugar")) is None
             or not any(a["id"] == plan["act"] for a in planes(p))):     # un plan que ya no se puede hacer (el fútbol, con su opción apagada)
@@ -899,6 +906,9 @@ def responder_invitacion(p, pers, aceptar):
     """Sí: se apunta la quedada. No: se dice y en paz, sin perder afinidad. En los dos casos la invitación se acaba."""
     r = p.relacion(pers["id"])
     plan = invitacion_valida(p, r)
+    if plan is None and NE.contacto(p, pers["id"]) and r.get("invitacion", {}).get("nucleo_pendiente"):
+        p.decir(tr("El plan sigue pendiente de un hueco libre para los dos."), True)
+        return False
     r.pop("invitacion", None)
     if plan is None:
         if aceptar:
@@ -924,6 +934,9 @@ def quedar(p, con, nombre, lugar, minuto, act_id=None, *, doble_id=None):
     if doble_id:
         quedadas(p)[-1]["doble_id"] = doble_id
     p.son("movil", cat="interfaz", vol=0.6)
+    if NE.contacto(p, con):
+        NA.confirmar(p, con, quedadas(p)[-1])
+        return
     extra = recogida.ofrecer_txt(p, quedadas(p)[-1])
     p.decir(tr('Quedáis {v} a las {_hora} en {nombre}. Media hora antes te lo recuerdo. Ve con tiempo: si no apareces, se lo tomará mal.').format(v=(tr('hoy') if minuto // 1440 == p.dia else tr('mañana') if minuto // 1440 == p.dia + 1 else tr('el {dia}').format(dia=p.fecha_txt(minuto // 1440))), _hora=(_hora(minuto)), nombre=(lugar.nombre)) + (" " + extra if extra else ""), True)
 
@@ -942,6 +955,7 @@ def actualizar(p, dt):
     t = ahora(p)
     aqui = p.lugar_cercano(16)
     for q in list(lista):
+        NA.revisar(p, q.get("con"), q)
         if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
             lista.remove(q)
             continue
@@ -954,6 +968,9 @@ def actualizar(p, dt):
             p.son("movil", cat="interfaz", vol=0.6)
             p.decir(AJ.frase("frases_aviso", hora=_hora(q["min"]), n=q["nombre"], lugar=p.nombre_lugar(l)))
         if q.get("estado") == "pendiente" and aqui is not None and aqui.id == l.id and q["min"] - AJ.entero("espera_minutos") <= t <= q["min"] + AJ.entero("espera_minutos"):
+            if not NA.disponible(p, q["con"], q):
+                NA.reprogramar(p, q["con"], q)
+                continue
             q["estado"] = "juntos"
             lista.remove(q)
             recogida.al_llegar(p, q)                             # si te ha traído, aparca y bajáis juntos
@@ -963,6 +980,8 @@ def actualizar(p, dt):
             foro_183c.retrasar(p, q)                             # vais juntos en su coche (o viene a por ti): nunca se cansa de esperarte
             continue
         if q.get("estado") == "pendiente" and t > q["min"] + AJ.entero("espera_minutos"):
+            if NA.reprogramar(p, q["con"], q):
+                continue
             lista.remove(q)
             _planton(p, q, l)
 
@@ -970,6 +989,8 @@ def actualizar(p, dt):
 def _planton(p, q, l):
     """No has ido: se acuerda. Pierde afinidad (o amistad, si es un conocido) y durante unos días no quiere volver a quedar."""
     if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+        return
+    if NA.reprogramar(p, q["con"], q):
         return
     p.son("afinidad_baja", cat="interfaz")
     if q["con"].startswith("c:"):

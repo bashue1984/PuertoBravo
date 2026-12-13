@@ -13,7 +13,7 @@ from . import gente as G
 from . import mundo as M
 from . import noqueo
 from .entidades import Objeto, Persona, Vehiculo
-from . import botin_caidos
+from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
 
 _AJUSTES = {
     "reaccion_cada": 8, "grito_prob": 50, "panico_personas": 3, "panico_segundos": 3, "panico_cada": 20,
@@ -234,7 +234,7 @@ class Calle:
             return True
         if vehiculos_delincuentes_policia.agente(self, p, dt):
             return True
-        cand = self._agresores(p.x, p.y, 45)
+        cand = [q for q in self._agresores(p.x, p.y, 45) if not NE.unidos(self, p, q)]
         if not cand:
             return False
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
@@ -266,12 +266,13 @@ class Calle:
         p.t_disparo = random.uniform(0.9, 1.6)
         justicia_npc.registrar(self, p, e, tipo="ataque")
         self.son(a["sonido"], xy=(p.x, p.y), ref=4 if cuerpo else 12, maxd=200, vol=0.8)
-        if random.random() < getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
+        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
             self.herir_por_otro(e, a["dano"] * 0.6, p)
         return True
 
     def herir_por_otro(self, e, dano, autor):
         """Daño ajeno sin crédito del jugador; el robo de sus agresores sigue siendo independiente."""
+        dano = NE.limitar_dano(self, e, NC.golpe(self, autor, e, dano), autor)
         if e.muerto or dano <= 0 or (necesidades_npc.oculto(self, e) and getattr(self, "_rn_lesion_en_curso", None) is not e):
             return
         necesidades_npc.salud_referencia(self, e)
@@ -517,7 +518,7 @@ class Calle:
     # ------------------------------------------------------------------ 4. munición y armas de los caídos
     def soltar_botin(self, p):
         """Un enemigo caído suelta munición de su arma, si tú llevas una igual; con la opción de dificultad, a veces el arma entera."""
-        if trucos_robo.tomado(p):
+        if self.sis.nucleo.conservar_bienes(p) or trucos_robo.tomado(p):
             return None
         a = self.armas_d.get(p.arma or "")
         if not a or a["id"] == "punos" or p.tipo in ("civil", "aliado", "perro"):

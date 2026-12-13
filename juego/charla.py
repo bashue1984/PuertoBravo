@@ -47,6 +47,10 @@ def oficio_para(edad, rng=random, genero="h"):
 def ficha(persona, rng=random):
     """Da a una persona de la calle su identidad, la primera vez que hace falta."""
     if getattr(persona, "_familia_id", None):
+        anterior = getattr(persona, "ficha", None)
+        if isinstance(anterior, dict) and anterior.get("oficio") == tr("Familia y cuidados"):
+            anterior.update(disponible=False, le_atraen="", edad=int(persona.ciclo_vida["edad_dias"] / 365))
+            return anterior
         # Identidad ya existente: jamás sortear una edad adulta ni una
         # disponibilidad romántica para un familiar o profesional de cuidados.
         persona.ficha = {"nombre": persona.nombre, "apellido": getattr(persona, "apellido", ""),

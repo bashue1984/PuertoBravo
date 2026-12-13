@@ -2,6 +2,8 @@
 import math
 import random
 
+from . import nucleo_estado as NE
+
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from .trucos import AJ
@@ -103,6 +105,8 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
+    if NE.estate(p, q):
+        return False
     if not local(p) or espiritu.observador(p):
         return False
     comida = False

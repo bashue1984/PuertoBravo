@@ -21,6 +21,8 @@ from .i18n import tr
 import math
 import random
 
+from . import nucleo_estado as NE
+
 from . import gente as G
 from . import mundo as M
 from . import noqueo
@@ -209,6 +211,8 @@ class Defensa:
 
     def rociar_a(self, p, a=None):
         """Una pulverización a esa persona. Devuelve True si le ha dado."""
+        if NE.unidos(self, self.j, p):
+            return False
         j = self.j
         if a is None or not es_defensa(a):
             ident = self.espray()
@@ -290,6 +294,8 @@ class Defensa:
 
     def gasear(self, p, a):
         """Le da el gas: tose, no ve y queda sin poder hacer nada unos segundos. No le quita vida."""
+        if NE.unidos(self, self.j, p):
+            return
         from . import reacciones_derrota as RD
         antes, hostil = RD.incapacitado(p), RD.enemigo(self, p)
         dur = aturde(a)

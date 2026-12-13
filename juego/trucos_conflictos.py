@@ -8,7 +8,7 @@ import copy
 import math
 import random
 
-from . import gente as G, mundo as M
+from . import gente as G, mundo as M, nucleo_estado as NE
 from .entidades import Persona
 from .i18n import tr
 from .trucos import AJ
@@ -93,7 +93,7 @@ def objetivo(p, q):
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):
         return None
     radio = AJ("conflictos_radio")
-    cerca = [e for e in p.personas if e is not q and _valido(p, e) and not _propio(p, e) and _dist(q, e) <= radio]
+    cerca = [e for e in p.personas if e is not q and _valido(p, e) and not _propio(p, e) and not NE.unidos(p, q, e) and _dist(q, e) <= radio]
     if activo(p, "enemigos_priorizan_policia"):
         policias = [e for e in cerca if e.tipo == "policia"]
         if policias:
@@ -109,7 +109,7 @@ def objetivo(p, q):
 
 def combatir(p, q, e, dt):
     """Un ataque real de q contra e: movimiento, arma, cadencia, sonido y autor."""
-    if dt <= 0 or not _valido(p, q) or not _valido(p, e) or not p.sis.salud_social.puede_combatir(q):
+    if dt <= 0 or NE.unidos(p, q, e) or not _valido(p, q) or not _valido(p, e) or not p.sis.salud_social.puede_combatir(q):
         return
     if equipo_especial.incapacitado(p,q) or not equipo_especial.vision(p,q,e) or equipo_especial.turno_npc(p,q,dt,e):
         return
@@ -152,7 +152,7 @@ def combatir(p, q, e, dt):
         p._tr_conflictos_tiradores[q] = _id(p, "tiroteo")
         _registrar(p, "tiroteo", tr("{autor} abre fuego contra {victima}.").format(autor=q.nombre, victima=e.nombre),
                    q.x, q.y, [q.nombre, e.nombre], autor=q.nombre, victima=e.nombre)
-    prob = 0.7 if cuerpo else getattr(q, "punteria", G.PUNTERIA) * (1.0 - 0.5 * d / max(0.1, alcance))
+    prob = 0.7 if cuerpo else NE.punteria(p, q, getattr(q, "punteria", G.PUNTERIA)) * (1.0 - 0.5 * d / max(0.1, alcance))
     if random.random() < prob * necesidades_npc.punteria_total(p, q):
         p.herir_por_otro(e, a["dano"] * (0.5 if cuerpo else 0.6), q)
     elif not cuerpo:

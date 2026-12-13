@@ -10,7 +10,7 @@ import math
 import uuid
 
 from . import comercio_catalogo
-from . import estres_personas as EP
+from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from .i18n import tr
 from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
@@ -95,6 +95,7 @@ def _preparar(p, q):
     enlazar(p, q)
     for k in CAMPOS:
         setattr(q, k, min(100.0, max(0.0, _num(getattr(q, k, 0)))))
+    NE.necesidades(p, q)
     if not _num(getattr(q, "necesidades_id", None)) > 0:
         e = _estado(p)
         e["siguiente"] += 1
@@ -136,10 +137,14 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
+    if NE.ilimitado(p, q):
+        return 1.0
     return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
+    if NE.ilimitado(p, q):
+        return 1.0
     return factor_punteria(p, q) * realismo_npc.factor_punteria(p, q)
 
 
@@ -182,7 +187,7 @@ def _ocupado(p, q):
 
 
 def _libre(p, q):
-    if PE.controlado(p, q):
+    if PE.dirigido(p, q):
         return False
     if justicia_npc.sometido(p, q):
         return False
@@ -436,11 +441,16 @@ def _cuerpo(p, q, minutos):
                                  "ruta": [list(xy) for xy in p.mundo.ruta(q.x, q.y, x, y)] or [[x, y]]}
     accion = a.get("oferta", {}).get("accion") if a.get("fase") == "cuidado" and _libre(p, q) else None
     dormido = accion in ("dormir", "descansar")
-    q.hambre = min(100.0, q.hambre + minutos * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
-    q.sed = min(100.0, q.sed + minutos * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1))
-    q.suciedad = min(100.0, q.suciedad + minutos * 100 / (realismo.aj("higiene_horas") * 60))
+    NE.necesidades(p, q)
+    libre_necesidades = NE.compartido(p, q, "sin_necesidades")
+    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + minutos * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
+    q.sed = 0.0 if libre_necesidades else min(100.0, q.sed + minutos * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1))
+    q.suciedad = 0.0 if NE.compartido(p, q, "sin_suciedad") else min(100.0, q.suciedad + minutos * 100 / (realismo.aj("higiene_horas") * 60))
     q.sueno = max(0.0, q.sueno - minutos * 100 / ((14 if accion == "descansar" else 7) * 60)) if dormido else min(100.0, q.sueno + minutos * SUENO_POR_MINUTO)
+    if libre_necesidades:
+        q.sueno = 0.0
     dano = minutos * ((.05 if q.hambre >= 100 or q.sueno >= 100 else 0) + (.08 if q.sed >= 100 else 0))
+    dano = NE.limitar_dano(p, q, dano)
     if q.salud > 10:
         if dano > 0:
             salud_referencia(p, q)
@@ -620,7 +630,7 @@ def guardar(p, actores=None, mapa=None):
             continue
         # Los módulos de misión/guerra/policía guardan su actor y estos campos
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and inventario_npc.finito(q)):
+        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (inventario_npc.finito(q) or NE.miembro(p, q))):
             continue
         xy = posicion_guardada(p, q)
         r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
@@ -670,6 +680,8 @@ def restaurar(p):
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
                    and not getattr(q, "necesidades_id", None))
     for r in filas:
+        if not NS.instantanea(p, r):
+            continue
         if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado", "enemigo") or _num(r.get("salud")) <= 0:
             continue
         cuerpo = r.get("cuerpo", {})

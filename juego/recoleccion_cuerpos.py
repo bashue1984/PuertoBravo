@@ -5,7 +5,7 @@ from .i18n import tr
 from . import alivio_actividades as AA, estres_personas as EP
 from .menus import Menu, Opcion
 from .entidades import Persona
-from . import equipo_especial as E, necesidades_npc as N, trucos_armas as A
+from . import equipo_especial as E, necesidades_npc as N, trucos_armas as A, nucleo_estado as NE
 
 ORGANOS = "organos_recolectados"
 CARNE = "carne_recolectada"
@@ -21,7 +21,7 @@ def actores(p):
 
 
 def valido(p, q):
-    return (E.local(p) and q in actores(p) and not N.oculto(p,q)
+    return (E.local(p) and not NE.estate(p, q) and q in actores(p) and not N.oculto(p,q)
             and q.tipo not in ("perro","perro_policia") and not getattr(q,"inofensivo",False)
             and not getattr(q,"deportivo",False) and A.distancia(p,q) <= 3.5
             and (q.muerto or E.incapacitado(p,q) or getattr(q,"t_gas",0)>0))

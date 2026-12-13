@@ -1,5 +1,6 @@
 """Actividades libres: pesca, atracos a peatones, guardaespaldas, sirenas y lotería."""
 from .i18n import tr
+from . import nucleo_estado as NE
 from . import alivio_actividades as AA
 import math
 import random
@@ -133,6 +134,9 @@ class Extras:
             self.decir(tr("El espray de defensa es para defenderte, no para atracar a nadie."), True)
             return
         p = min(cerca, key=lambda p: p.dist(j.x, j.y))
+        if NE.estate(self, p):
+            self.decir(tr("Las pertenencias del núcleo solo cambian de dueño mediante un regalo voluntario."), True)
+            return
         if getattr(p, "atracado", False):
             self.decir(tr("A ese ya le has quitado todo."), True)
             return

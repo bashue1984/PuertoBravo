@@ -16,4 +16,6 @@ class EstadoComunidad(Estado):
         ("empresa_temporal", "empresa_temporal", {}),
         ("produccion_sustancias", "produccion_sustancias", {}),
         ("comida", "comida_peligrosa", {}),
+        ("nucleo", "nucleo_leal", {}),
+        ("interiores", "interiores_fisicos", {}),
     )
