@@ -14,7 +14,8 @@ con Partida.son, que cambia cosas de la partida. Cada paso de los datos puede ll
 
 Teclas: Intro, Espacio o flecha abajo siguen; con elecciones, flechas arriba y abajo e Intro, o el número; flecha arriba
 repite; Escape abre la pausa del sueño (seguir soñando, despertar ahora); F1, las teclas. Con el sueño soñándose solo,
-cada paso sigue al rato de decirse, el juego elige por ti y lo dice, y Espacio lo para.
+cada paso sigue al rato de decirse, el juego elige por ti y lo dice, y Espacio lo para. Si la narración continua está
+apagada, Intro da paso a cada parte sin cambiar las elecciones automáticas; esperar no consume su tiempo límite.
 """
 import random
 
@@ -50,6 +51,10 @@ class PantallaSueno:
         self.giros = 0
         self.texto = ""                    # lo último que se ha contado, para repetirlo
 
+    def seguida(self):
+        """El ritmo de lectura no cambia quién elige en el sueño."""
+        return self.solo and bool(self.app.cfg["voces_seguidas"])
+
     # ------------------------------------------------------------------ sonido
     def _sonar(self, nombre, vol=0.8, bucle=False):
         if not nombre or nombre not in self.app.mez.sonidos:
@@ -75,6 +80,8 @@ class PantallaSueno:
             self._poner_bucle(SN.BUCLE_TONO.get(self.ficha.get("tono"), "amb_sueno"))
             ayuda = tr(" El sueño se cuenta solo: Espacio lo para, Escape te despierta y F1 dice las teclas.") if self.solo else \
                 tr(" Intro sigue, Escape para el sueño y F1 dice las teclas.")
+            if self.solo and not self.seguida():
+                ayuda = tr(" La narración espera a Intro. El sueño sigue eligiendo por ti; Escape abre la pausa y F1 dice las teclas.")
             self._contar(SN.AJ.frase("frases_empieza") + ayuda + " ")
             return
         self._decir(self.texto)
@@ -166,6 +173,8 @@ class PantallaSueno:
 
     # ------------------------------------------------------------------ teclas
     def ayuda(self):
+        if self.solo and not self.seguida():
+            return tr("Estás soñando. Intro muestra la siguiente parte; en las elecciones, el sueño decide por ti. R o punto repiten el texto. Escape abre la pausa. Nada de lo soñado cambia tu partida.")
         if self.opciones:
             t = tr("Estás soñando. Flechas arriba y abajo recorren lo que puedes hacer, Intro lo elige; también el número de cada cosa. ")
         else:
@@ -213,14 +222,17 @@ class PantallaSueno:
                 self.app.son("menu_mover")
                 self.app.decir(tr("{texto}. {i} de {n}").format(texto=self.opciones[self.sel][0], i=self.sel + 1, n=n), True, guardar=False)
             elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                self.elegir(self.sel)
+                if self.solo and not self.seguida():
+                    self.elegir_solo()
+                else:
+                    self.elegir(self.sel)
             elif pygame.K_1 <= k <= pygame.K_9 and k - pygame.K_1 < n:
                 self.elegir(k - pygame.K_1)
-            elif k == pygame.K_SPACE and self.solo:
+            elif k == pygame.K_SPACE and self.seguida():
                 self._parar()
             elif k in (pygame.K_r, pygame.K_PERIOD):
                 self._decir(self.texto)
-        elif k == pygame.K_SPACE and self.solo:
+        elif k == pygame.K_SPACE and self.seguida():
             self._parar()
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_DOWN, pygame.K_RIGHT):
             self.siguiente()
@@ -238,8 +250,10 @@ class PantallaSueno:
     def actualizar(self, dt):
         if self.acabado or self.parado or not self.app.pila or self.app.pila[-1] is not self:
             return
+        if not self.seguida():
+            return
         self.total += dt
-        if self.solo and self.total > SN.AJ("max_segundos_escena"):
+        if self.total > SN.AJ("max_segundos_escena"):
             self.terminar("corte")
             return
         if not self.solo:

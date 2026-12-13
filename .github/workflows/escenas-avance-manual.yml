@@ -1,0 +1,92 @@
+name: Avance manual de escenas nativas
+on:
+  push:
+    branches: [work/multipart-manual-1861-20261213]
+permissions:
+  contents: read
+  actions: write
+jobs:
+  actividad:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Sintaxis y arquitectura
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Contratos nativos
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_escenas_avance_manual.py pruebas/test_suenos_narracion_manual.py pruebas/test_184_escenas.py pruebas/test_186_issue136.py pruebas/test_194_suenos_noche.py pruebas/test_181_iglesias.py -n 3
+          exit $LASTEXITCODE
+      - name: Controles rotos y restauración
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess, sys
+          src = Path("juego/menus_iglesia.py")
+          sueno = Path("juego/suenos_noche_escena.py")
+          originales = {p: p.read_text(encoding="utf-8") for p in (src, sueno)}
+          casos = [
+              (src, 'self.acabado or self.esperando or not self.app.cfg["voces_seguidas"]', 'self.acabado or self.esperando', "test_manual_no_avanza"),
+              (sueno, '        if not self.seguida():\n            return\n        self.total += dt', '        self.total += dt', "test_sueno_manual_espera"),
+          ]
+          for n, (path, viejo, nuevo, seleccion) in enumerate(casos, 1):
+              original = originales[path]
+              assert original.count(viejo) == 1, (path, viejo)
+              try:
+                  path.write_text(original.replace(viejo, nuevo), encoding="utf-8")
+                  r = subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_escenas_avance_manual.py", "pruebas/test_suenos_narracion_manual.py", "-k", seleccion, "-n", "1"])
+                  assert r.returncode != 0, f"Control {n} no detectado"
+                  print(f"CONTROL_DETECTADO {n}", flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
+          for path, original in originales.items():
+              assert path.read_text(encoding="utf-8") == original
+          subprocess.run([sys.executable, "herramientas/probar_rapido.py", "pruebas/test_escenas_avance_manual.py", "pruebas/test_suenos_narracion_manual.py", "-n", "2"], check=True)
+      - name: Cerrar solo el diagnóstico obsoleto autorizado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          url = "https://api.github.com/repos/bashue1984/PuertoBravo/actions/runs/49051335819"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+              data = json.load(r)
+          assert data["head_sha"] == "8ab021070901ca2a847229b4a19870320d4d6894"
+          assert data["head_branch"] == "community/next-update"
+          if data["status"] != "completed":
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url + "/cancel", headers=headers, data=b"", method="POST"), timeout=30) as r:
+                      assert r.status == 202
+                  print("Cancelación solicitada únicamente para el diagnóstico obsoleto 49051335819.")
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 409:
+                      raise
+                  print("El diagnóstico ya terminó mientras se consultaba.")
+          else:
+              print("El diagnóstico obsoleto ya está terminado:", data["conclusion"])

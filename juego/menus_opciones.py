@@ -308,11 +308,7 @@ def opciones(app, abrir=True, construir=False):
                        "tu lector lee además la frase en el idioma del juego, a la vez que la voz. Con siempre, la lee también cuando la voz va en tu idioma. "
                        "Con el idioma de las voces en automático, la voz va en otro idioma cuando una historia no está grabada en el del juego."), depende="voces_grabadas"),
             si_no("voces_seguidas", tr("Reproducir los diálogos seguidos hasta el final"),
-                  ayuda_=tr("Como una película. Con sí, que es lo de serie, en una escena con voces grabadas cada frase empieza sola al acabar la anterior, sin el sonido "
-                         "de aviso de cada frase; y si usas la voz de Windows en lugar del lector, también las frases sin grabar. Cada frase va igual al braille, al historial "
-                         "y a la pantalla. Intro o flecha abajo pasan a la siguiente, flecha arriba la repite, flecha izquierda vuelve a la anterior, Espacio para o sigue, "
-                         "F1 para y dice las teclas, y Escape salta la escena entera. Una frase sin voz grabada que lee tu lector de pantalla espera a que pulses Intro, "
-                         "porque el juego no sabe cuándo acaba de hablar tu lector. Con no, cada frase se pasa a mano, como antes."), depende="voces_grabadas"),
+                  ayuda_=tr("Con sí, que es lo de serie, los diálogos con voz y las escenas contadas por partes siguen solos. Una frase que lee el lector en una escena grabada espera un tiempo estimado. Con no, cada frase o parte espera a Intro, también en ceremonias, juicios, clases, audiolibros y sueños narrados. Las elecciones del sueño mantienen su modo. Las teclas de repetir, volver y salir no cambian. No cambia el tiempo de los minijuegos, los viajes ni las emisiones en directo.")),
             si_no("voces_propias", tr("Generar las voces de tu propio personaje"),
                   ayuda_=tr("Solo cuenta si juegas con un personaje hecho por ti. Con sí, las frases de la historia que dicen tu nombre se generan en tu ordenador, con las voces de los personajes, la primera vez que juegas con ese nombre: "
                          "unos segundos de espera al empezar y el resto mientras juegas. Con no, o si tu equipo no puede con el generador, esas frases las dice tu lector de pantalla. ") + vozgen.motivo(),

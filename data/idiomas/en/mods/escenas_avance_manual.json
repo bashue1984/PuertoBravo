@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Cada parte espera a Intro.": "Each part waits for Enter.",
+    "Con sí, que es lo de serie, los diálogos con voz y las escenas contadas por partes siguen solos. Una frase que lee el lector en una escena grabada espera un tiempo estimado. Con no, cada frase o parte espera a Intro, también en ceremonias, juicios, clases, audiolibros y sueños narrados. Las elecciones del sueño mantienen su modo. Las teclas de repetir, volver y salir no cambian. No cambia el tiempo de los minijuegos, los viajes ni las emisiones en directo.": "With yes, the default, voiced dialogue and scenes presented in parts advance automatically. A screen-reader line within a recorded scene uses an estimated reading time. With no, each line or part waits for Enter, including ceremonies, trials, lessons, audiobooks and narrated dreams. Dream choices keep their selected mode. Repeat, back and exit controls stay the same. This does not change minigame or travel timing, or live broadcasts.",
+    " La narración espera a Intro. El sueño sigue eligiendo por ti; Escape abre la pausa y F1 dice las teclas.": " Narration waits for Enter. The dream still makes choices for you; Escape opens the pause menu and F1 explains the controls.",
+    "Estás soñando. Intro muestra la siguiente parte; en las elecciones, el sueño decide por ti. R o punto repiten el texto. Escape abre la pausa. Nada de lo soñado cambia tu partida.": "You are dreaming. Enter shows the next part; the dream makes choices for you. R or period repeats the text. Escape opens the pause menu. Nothing in the dream changes your game."
+  }
+}
