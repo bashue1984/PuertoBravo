@@ -340,3 +340,84 @@ def test_casa_pagada_usa_tiempo_real_incluso_con_marmota_y_no_solo_fecha(robot, 
     F.actualizar(s)
     assert p.dia == fecha and F.datos(s)["obra"]["terminada"]
     assert p.j.dinero == resto and p.j.propiedades.count("pb1929_casa_familiar") == 1
+
+
+@pytest.mark.parametrize("cargar", [False, True])
+def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar):
+    p = base(robot)
+    l = negocio(p)
+    p.j.propiedades.append(l.id)
+    p.hon_emp(l)
+    inicial = p.j.dinero
+    pasado(p)
+    tiempo(p, 1440)
+    p.cfg["epoca_presente"] = "sigue"
+    ir(p, "casa_abuela")
+    assert p.j.dinero == inicial
+    # Este día ya cobra por la contabilidad nativa del presente.
+    p.pasar_horas(24)
+    pagado = p.j.dinero
+    assert pagado > inicial
+    pasado(p)
+    p.cfg["epoca_presente"] = "pausa"
+    if cargar:
+        p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+        p = robot.p
+    ir(p, "casa_abuela")
+    assert p.j.dinero == pagado
+    pasado(p)
+    tiempo(p, 1440)
+    ir(p, "casa_abuela")
+    assert p.j.dinero == pagado + PE.ingreso_diario(p, p.lugares[l.id])
+
+
+def test_nomina_no_se_repite_al_cambiar_dominio_de_reloj(robot):
+    p = base(robot)
+    l = negocio(p)
+    assert PE.comprar(p, l)
+    puesto = p.j.empresa[l.id]["antiguo_propietario"]
+    salario = PC.sueldo(p, l)
+    tiempo(p, 2880)
+    p.dia += 2
+    PC.dia(p)
+    assert puesto["cobrado"] == 2 * salario
+    p.cfg["epoca_presente"] = "sigue"
+    PC.dia(p)
+    assert puesto["cobrado"] == 2 * salario
+    tiempo(p, 1440)
+    p.dia += 1
+    PC.dia(p)
+    assert puesto["cobrado"] == 3 * salario
+    p.cfg["epoca_presente"] = "pausa"
+    PC.dia(p)
+    assert puesto["cobrado"] == 3 * salario
+    tiempo(p, 1440)
+    PC.dia(p)
+    assert puesto["cobrado"] == 4 * salario
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = robot.p
+    PC.dia(q)
+    assert q.j.empresa[l.id]["antiguo_propietario"]["cobrado"] == 4 * salario
+
+
+def test_primer_intervalo_despues_del_cambio_no_se_pierde(robot, monkeypatch):
+    p = base(robot)
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = PE.precio(p, l) + 100
+    assert PE.comprar(p, l)
+    monkeypatch.setattr(P, "_negocio", lambda juego, lugar: 1000 if lugar.id == l.id else 0)
+    dinero = p.j.dinero
+    tiempo(p, 720)
+    p.cfg["epoca_presente"] = "sigue"
+    tiempo(p, 720)
+    antes = RE.transcurrido(p)
+    p.cfg["epoca_presente"] = "pausa"
+    tiempo(p, 1440)
+    assert p.j.dinero == dinero + 1000
+    marca = RE.politica(p)
+    assert marca["total"] == antes
+    marca["epocas"]["1929"] = -100
+    assert RE.politica(p)["epocas"]["1929"] >= 0
+    P.dia(p)
+    assert p.j.dinero == dinero + 1000

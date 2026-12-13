@@ -9,8 +9,33 @@ from . import produccion_anexos as PA, propietarios_contratados as PC
 from .imperio import AJ_ARM
 
 
+def _politica(p, e):
+    if RE.consultar(p) and RE.consultar(p).get("pausa") != RE.activo(p):
+        RE.guardar(p)
+    politica = RE.politica(p)
+    revision = politica["revision"]
+    if e.get("politica", 0) != revision:
+        # La política anterior ya pudo cobrar por la vía diaria nativa.
+        # No atribuir ese intervalo a una ausencia nueva ni a otro cuerpo.
+        e["salidas"].clear()
+        e["dias"] = {k: politica["epocas"].get(k.rsplit(":", 1)[-1], 0.)
+                     for k in e["dias"]}
+    e["politica"] = revision
+    return e
+
+
 def estado(p):
-    return ET.estado(p).setdefault("propiedades_pausa", {"salidas": {}, "dias": {}})
+    e = ET.estado(p).setdefault("propiedades_pausa", {"salidas": {}, "dias": {},
+        "politica": RE.politica(p)["revision"]})
+    return _politica(p, e)
+
+
+def revisar(p):
+    if not E.local(p):
+        return
+    e = ET.consultar(p).get("propiedades_pausa")
+    if isinstance(e, dict):
+        _politica(p, e)
 
 
 def propios(p):
@@ -111,6 +136,7 @@ def obras(p, dias, proyectos):
 
 
 def salir(p):
+    revisar(p)
     if not RE.activo(p):
         return
     dia(p)
@@ -127,6 +153,7 @@ def salir(p):
 
 
 def volver(p):
+    revisar(p)
     if not RE.activo(p):
         return
     c = C.cuerpo(p)["id"]
@@ -149,6 +176,7 @@ def volver(p):
 
 
 def dia(p):
+    revisar(p)
     if not RE.activo(p) or not E.local(p) or RE.epoca(p) != V.PASADO:
         return
     e = estado(p)["dias"]

@@ -31,8 +31,7 @@ def contratar(p, l, precio):
         "lugar": l.id, "era": era, "rol": "encargado", "desde": p.dia,
         "ultimo": p.dia, "cobrado": 0, "recibos": [],
         "dias_epoca": {RE.epoca(p): p.dia} if RE.activo(p) else {}}
-    if RE.activo(p):
-        puesto["ultimo_minuto"] = RE.transcurrido(p)
+    puesto["ultimo_minuto"] = RE.transcurrido(p)
     e["antiguo_propietario"] = puesto
     e["encargado"] = True
     local = p.j.locales.get(l.id)
@@ -96,11 +95,12 @@ def dia(p):
         l = p.lugares.get(lid)
         if not isinstance(puesto, dict) or l is None or lid not in p.j.propiedades:
             continue
-        if RE.activo(p) and RE.consultar(p):
+        if RE.consultar(p):
             ahora = RE.transcurrido(p)
             antes = puesto.setdefault("ultimo_minuto", ahora)
             dias = max(0, int((ahora - antes) // 1440))
             puesto["ultimo_minuto"] = antes + dias * 1440
+            puesto["ultimo"] = p.dia
             recibo = "minuto:" + str(puesto["ultimo_minuto"])
         elif RE.activo(p):
             era = RE.epoca(p)

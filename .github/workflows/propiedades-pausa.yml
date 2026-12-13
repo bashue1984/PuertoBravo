@@ -39,7 +39,7 @@ jobs:
       - name: Contratos nativos
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_propiedades_pausa.py pruebas/test_patrimonio_epocas.py pruebas/test_184_constructor.py pruebas/test_produccion_objetos.py pruebas/test_historica.py pruebas/test_185_foro965_presente_pausa.py -n 3
+          python herramientas/probar_rapido.py pruebas/test_propiedades_pausa.py pruebas/test_patrimonio_epocas.py pruebas/test_184_constructor.py pruebas/test_produccion_objetos.py pruebas/test_historica.py pruebas/test_185_foro965_presente_pausa.py pruebas/test_reloj_epocas.py -n 3
           exit $LASTEXITCODE
       - name: Controles rotos y restauracion
         shell: pwsh
@@ -48,6 +48,8 @@ jobs:
           from pathlib import Path
           import subprocess
           cambios = [
+              ("juego/propiedades_pausa.py", '        e["salidas"].clear()', '        pass  # control: ausencia obsoleta'),
+              ("juego/propietarios_contratados.py", '        if RE.consultar(p):', '        if RE.activo(p) and RE.consultar(p):'),
               ("juego/propiedades_pausa.py", '        ingresos(p, bienes - compartidos(p), ausencia=True)', '        pass  # control: se pierde el abono real'),
               ("juego/familia_historica.py", '    if ahora + 1e-7 >= inicio + plazo:', '    if False and ahora + 1e-7 >= inicio + plazo:'),
               ("juego/imperio.py", '        arm, avisos = self.arm(), []', '        return []\n        arm, avisos = self.arm(), []'),
