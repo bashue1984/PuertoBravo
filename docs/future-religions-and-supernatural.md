@@ -51,6 +51,14 @@ Offer a voluntary nonviolence and nonretaliation path alongside healing, practic
 
 Sharing or discussing the Testament in the game should be an explicit, optional action. Individual listeners and particular factions can welcome it, decline, debate or react with hostility according to their own conduct and beliefs. Helpful or nonviolent characters may be receptive, but no real religious or nonreligious community should receive a uniform response. Preserve refusal, peaceful withdrawal and ordinary relationship consequences; the player's choice not to retaliate should remain playable.
 
+## Places of worship and consequences across eras
+
+Include mosques, synagogues, temples and other appropriate places of worship alongside existing churches. Plan distinct institutions, activities and characters for 1929 and the present. Research each setting before assigning its practices, institutional power or attitudes; the general suggestion that religion or sanatoriums were taken more seriously in 1929 is a design prompt, not an established historical fact for every community.
+
+Define deliberate consequences that can carry from a completed action in 1929 into the present: founding an institution, acquiring or restoring its building, recording a major local event, or establishing a continuing organization. Preserve the shared ownership and genuine-arrival rules already implemented, and identify explicitly which additional consequences are supported. A visit alone must not invent years of events or rewrite every person's beliefs. The inactive era stays paused except for the accepted property and construction exceptions; a future institutional-history feature must not silently simulate wars, patients, punishment or NPC aging while that world is paused.
+
+Keep worship, ethical healthcare, abusive institutions and supernatural fiction distinguishable. Religious and nonreligious individuals can provide care, refuse abuse, disagree peacefully or belong to a particular hostile faction. The consequences of an institution's actual actions determine its story, rather than assuming universal hostility from its label.
+
 ## Integration boundaries
 
 Preserve the accepted spirit-aging, reincarnation, mortality, family, ownership and finite-resource rules. Future resurrection must not duplicate already-looted items or money. Review interactions with optional content settings, player and NPC faction choices, and existing spirit-observation powers before implementation.
