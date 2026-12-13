@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from juego import ciclo_vida as C, patrimonio_epocas as P
+from juego import ciclo_vida as C, epocas as EP, patrimonio_epocas as P
 from pruebas.test_historica import partida, pasado
 
 
@@ -13,7 +13,7 @@ def test_epoca_en_localidades_edificios_y_detalle_sin_viaje(robot, monkeypatch, 
     if desde_pasado:
         pasado(p)
     destino = next(l for l in p.lugares.values() if P.edificio(p, l)
-                   and p.mapas[l.mapa].epoca == (None if desde_pasado else 1929))
+                   and EP.epoca_mapa(p, l.mapa) == (None if desde_pasado else 1929))
     mapa = p.mapas[destino.mapa]
     # Un nombre ambiguo no decide la época: la decide el mapa nativo.
     monkeypatch.setattr(mapa, "nombre", "Localidad 1929 y presente")
