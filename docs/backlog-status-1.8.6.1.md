@@ -21,3 +21,5 @@ This checklist does not promise that future author updates or newly reported bug
 ## Explicitly deferred proposal
 
 The religious traditions, celebrations, dietary venues, supernatural factions and optional unchanged Testament of Truth library remain [future planning](future-religions-and-supernatural.md). They are excluded from this build and begin only after this release is accepted and the original author publishes another update.
+
+[Physical business counterparts across eras](future-cross-era-buildings.md) are also deferred to the next community update by agreement. Current ownership and remote management do not physically duplicate buildings onto the other era's map.
