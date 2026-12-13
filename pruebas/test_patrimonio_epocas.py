@@ -390,3 +390,57 @@ def test_muerte_pendiente_o_cuerpo_retirado_no_compra(robot, estado):
         C.cuerpo(p)[estado] = True
     assert not P.comprar(p, l)
     assert p.j.dinero == antes and l.id not in p.j.propiedades
+
+
+@pytest.mark.parametrize("cubierto", [False, True])
+@pytest.mark.parametrize("gestion", ["compra", "anexo"])
+def test_callback_de_gestion_cerrada_o_cubierta_no_gasta(robot, cubierto, gestion):
+    from juego import produccion_anexos as A
+    p = partida(robot, permitir_trucos=False)
+    p.cfg["produccion_temporal"] = True
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) + 100000
+    if gestion == "anexo":
+        assert P.comprar(p, l)
+    P.menu_inmueble(p, l)
+    m = p.app.pila[-1]
+    prefijo = "Comprar el inmueble:" if gestion == "compra" else "Instalar anexo de producción:"
+    accion = next(o.accion for o in m.opciones if o.texto.startswith(prefijo))
+    if cubierto:
+        cobertura = Menu(p.app, "Otra gestión", [])
+        p.app.abrir(cobertura)
+    else:
+        p.app.cerrar(m)
+    antes = copy.deepcopy((p.j.dinero, p.j.propiedades, ET.consultar(p), p.reloj))
+    accion()
+    assert (p.j.dinero, p.j.propiedades, ET.consultar(p), p.reloj) == antes
+    if cubierto:
+        assert p.app.pila[-1] is cobertura
+        p.app.cerrar(cobertura)
+        assert p.app.pila[-1] is m
+        accion()
+        assert p.j.dinero < antes[0] and p.app.pila[-1] is m
+        if gestion == "anexo":
+            assert A.taller(p, l)
+
+
+def test_muebles_hijos_funcionan_y_devuelven_a_gestion_persistente(robot):
+    from juego import sistemas
+    p = partida(robot, permitir_trucos=False)
+    l = next(l for l in p.lugares.values() if l.tipo == "casa" and l.id not in p.j.propiedades)
+    p.j.dinero = P.precio(p, l) + 100000
+    assert P.comprar(p, l)
+    p.j.muebles[l.id] = []
+    P.menu_inmueble(p, l)
+    m = p.app.pila[-1]
+    next(o.accion for o in m.opciones if o.texto == "Amueblar la vivienda")()
+    hijo = p.app.pila[-1]
+    assert hijo is not m and m in p.app.pila
+    mu = next(mu for mu in sistemas.MUEBLES if mu[1] != "garaje")
+    saldo = p.j.dinero
+    next(o.accion for o in hijo.opciones if o.texto.startswith(mu[2] + ":"))()
+    assert mu[0] in p.j.muebles[l.id] and p.j.dinero == saldo - mu[3]
+    assert p.app.pila[-1] is hijo
+    p.app.cerrar(hijo)
+    assert p.app.pila[-1] is m
+    assert any(o.texto == "Amueblar la vivienda" for o in m.opciones)

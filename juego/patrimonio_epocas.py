@@ -334,10 +334,10 @@ def menu_inmueble(p, l):
 
     def hacer(fn, *args):
         def accion():
-            if not actual():
+            if not actual() or not p.app.pila or p.app.pila[-1] is not m:
                 return
             fn(*args)
-            if actual():
+            if actual() and m in p.app.pila:
                 if propio(p, l.id):
                     recordar(p, l.id)
                 m.refrescar(False)
