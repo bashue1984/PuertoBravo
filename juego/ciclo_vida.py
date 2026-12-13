@@ -8,7 +8,7 @@ import math
 import random
 import uuid
 
-from . import proteccion_jugador as PJ, espiritu
+from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
@@ -65,7 +65,9 @@ def cambiar_velocidad(app, direccion):
 
 def nuevo_cuerpo(p, edad=30, ident=None):
     e = getattr(p.j, "ciclo_vida", {}) or {}
-    return {"id": str(ident or uuid.uuid4()), "edad_dias": max(0.0, _num(edad, 30)) * ANIO,
+    ident = str(ident or uuid.uuid4())
+    return {"id": ident, "reloj_id": e.get("reloj_id") or e.get("jugador", {}).get("id") or ident,
+            "epoca_vida": CE.epoca(p), "edad_dias": max(0.0, _num(edad, 30)) * ANIO,
             "limite_dias": random.uniform(80, 100) * ANIO,
             "marca": _num(e.get("tiempo_edad")), "marca_salud": _num(e.get("tiempo_salud")),
             "enfermedad": {}, "muerto": False}
@@ -83,6 +85,7 @@ def estado(p):
             e[k] = {}
     if not isinstance(e.get("jugador"), dict):
         e["jugador"] = nuevo_cuerpo(p, edad=_num(getattr(p.j, "mente", {}).get("edad"), 30))
+    e.setdefault("reloj_id", e["jugador"]["id"])
     return e
 
 
@@ -117,7 +120,7 @@ def cuerpo(p, q=None):
     if not isinstance(getattr(q, "ciclo_vida", None), dict) or not q.ciclo_vida.get("id"):
         q.ciclo_vida = nuevo_cuerpo(p, edad=max(18, _num(getattr(q, "edad", ficha.get("edad", 30) if isinstance(ficha, dict) else 30), 30)))
     q.ciclo_vida = canonico(p, q.ciclo_vida)
-    return q.ciclo_vida
+    return CE.vincular(p, q.ciclo_vida, estado(p))
 
 
 def canonico(p, c):
@@ -159,6 +162,7 @@ def social(p, ident):
     if clave not in e["sociales"]:
         e["sociales"][clave] = {"id": clave, "nombre": ficha.get("nombre", ""),
             "apellido": ficha.get("apellido", ""), "genero": ficha.get("genero", "h"),
+            "lugar": ficha.get("lugar"),
             "cuerpo": nuevo_cuerpo(p, max(18, _num(ficha.get("edad"), 30)), clave), "muerto": False}
     return e["sociales"][clave]
 
@@ -179,18 +183,22 @@ def _registros(p):
     # Vincular primero avatares ya existentes conserva su edad y enfermedad
     # al registrar por primera vez una identidad del catálogo adulto.
     for f in p.dato_adulto("personas"):
-        social(p, f.get("id"))
+        r = e["sociales"].get("social:" + str(f.get("id")))
+        if isinstance(r, dict):
+            r.setdefault("lugar", f.get("lugar"))
+        if CE.vigente(p, f):
+            social(p, f.get("id"))
     for r in (list(e["familia"].values()) + list(e["sociales"].values())
               + list(e.get("personal_cuidados", {}).values()) + list(e.get("residentes", {}).values())):
         if not isinstance(r, dict) or r.get("pendiente") or r.get("desaparecido"):
             continue
         c = cuerpo(p, r)
         ident = c.get("id")
-        if ident and ident not in vistos and not c.get("desaparecido"):
+        if ident and ident not in vistos and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(ident)
             yield por_id.get(ident), c, r
     for r, c in sucesion_laboral.cuerpos_guardados(p, crear=True):
-        if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido"):
+        if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(c["id"])
             yield por_id.get(c["id"]), c, r
     for q in reales:
@@ -202,7 +210,9 @@ def _registros(p):
     # Sus cuerpos se actualizan donde se guardan, sin generar actores ni botín
     # fuera de la escena. El siguiente acceso restaura su estado real.
     guardados = getattr(p, "_necesidades_npc", {}) or {}
-    for filas in guardados.get("mapas", {}).values():
+    for mapa, filas in guardados.get("mapas", {}).items():
+        if not CE.vigente(p, mapa=mapa):
+            continue
         for r in filas:
             datos = r.get("cuerpo", {})
             c = canonico(p, datos.get("ciclo_vida"))
@@ -250,6 +260,7 @@ def _terminal(c, causa):
 
 def _edad_dia(p, c, dias, jugador=False):
     e = estado(p)
+    CE.cambiar_dominio(p, c, e, dias, velocidad(p) if calendario_activo(p) else 0.)
     delta = max(0.0, _num(e.get("tiempo_edad")) - _num(c.get("marca")))
     salud = max(0.0, _num(e.get("tiempo_salud")) - _num(c.get("marca_salud")))
     c["marca"], c["marca_salud"] = e["tiempo_edad"], e["tiempo_salud"]
