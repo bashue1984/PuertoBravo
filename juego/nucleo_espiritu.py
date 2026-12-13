@@ -106,6 +106,15 @@ def _filas(p, r):
                     and isinstance(f.get("ciclo_vida"), dict)
                     and f["ciclo_vida"].get("id") == r["cuerpo"]):
                 filas.append((mapa, fila))
+    bid = str(r.get("banda", ""))
+    miembros = (getattr(p, "_necesidades_npc", {}) or {}).get("miembros", {})
+    ficha = next((f for f in p.j.banda_gente if isinstance(f, dict) and f.get("id") == int(bid)), None) if bid.isdecimal() else None
+    fila = miembros.get(bid) if isinstance(miembros, dict) else None
+    if ficha is not None and NE.banda(p, ficha) is r and isinstance(fila, dict):
+        f = fila.get("cuerpo", {})
+        if (isinstance(f, dict) and f.get("necesidades_id") == ident
+                and isinstance(f.get("ciclo_vida"), dict) and f["ciclo_vida"].get("id") == r["cuerpo"]):
+            filas.append((fila.get("mapa", p.mundo.id), fila))
     interiores = getattr(p.j.comunidad, "interiores", {})
     personal = interiores.get("personal", {}) if isinstance(interiores, dict) else {}
     for clave, fila in personal.items() if isinstance(personal, dict) else ():

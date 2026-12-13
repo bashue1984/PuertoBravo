@@ -13,7 +13,7 @@ Necesita el contenido para adultos (la mercancía es la de tus armarios) y no ha
 para protagonistas hombres y mujeres. Los números, las frases, las clases de vehículo y lo que paga cada localidad están
 en data/datos/foro_banda.json (prestamo_vehiculos, clases_prestamo y localidades_prestamo), que un mod puede cambiar.
 """
-from . import contenido
+from . import contenido, nucleo_banda as NB
 from .i18n import tr
 from . import nucleo_lealtad as NL
 import random
@@ -221,6 +221,7 @@ class PrestamoVehiculos:
                                   "carga": carga, "vuelve": self.dia + AJ.entero("dias")})
         f["tarea"] = "prestamo:" + loc["mapa"]
         for e in [e for e in self.personas if getattr(e, "de_banda", False) and getattr(e, "bid", None) == f["id"]]:
+            NB.guardar_actor(self, e)
             self.personas.remove(e)                              # se va: deja de ir contigo
         self.j.stats["prestamos_banda"] = self.j.stats.get("prestamos_banda", 0) + 1
         self.son("prestamo_sale", cat="interfaz")

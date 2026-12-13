@@ -20,7 +20,7 @@ from . import realismo_npc
 from . import justicia_npc
 from . import trucos_robo
 from . import reacciones_derrota
-from . import sistemas, posesion_estado as PE, inventario_npc
+from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as NB
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 _EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
@@ -116,6 +116,14 @@ def enlazar(p, q):
     if bid is None or getattr(q, "_necesidades_banda_cargada", None) == bid:
         return
     r = e.get("miembros", {}).get(str(bid))
+    ficha = p.banda_ficha(bid)
+    if NE.banda(p, ficha) is not None:
+        # La creación autorizada la hace nucleo_banda; un bid no cambia un cuerpo.
+        if NE.ficha(p, q) is NE.banda(p, ficha):
+            q._necesidades_banda_cargada = bid
+        return
+    if isinstance(r, dict) and NE.estate(p, r.get("cuerpo", {}).get("ciclo_vida")):
+        return
     if not isinstance(r, dict) or _num(r.get("salud")) <= 0 or p.banda_ficha(bid) is None:
         return
     cargar_persona(q, r.get("cuerpo"))
@@ -559,12 +567,14 @@ def persona(p, q, dt, salto=False):
     return True
 
 
-def guardar_persona(q):
+def guardar_persona(q, actualizar_alias=True):
     ficha = getattr(q, "ficha", None)
-    if isinstance(ficha, dict) and ficha.get("contacto_id"):
+    if actualizar_alias and isinstance(ficha, dict) and ficha.get("contacto_id"):
         q._vida_social_id = ficha["contacto_id"]
     campos = CAMPOS + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
     d = {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
+    if isinstance(ficha, dict) and ficha.get("contacto_id"):
+        d["_vida_social_id"] = ficha["contacto_id"]
     d.update(reacciones_derrota.guardar_persona(q))
     return d
 
@@ -628,6 +638,9 @@ def guardar(p, actores=None, mapa=None):
         _preparar(p, q)
         if getattr(q, "de_banda", False):
             bid = getattr(q, "bid", None)
+            if NE.miembro(p, q):
+                NB.guardar_actor(p, q)
+                continue
             if bid is not None and str(bid) in miembros:
                 e["miembros"][str(bid)] = {"cuerpo": guardar_persona(q), "salud": q.salud, "arma": q.arma}
                 q._necesidades_banda_cargada = bid
@@ -639,8 +652,10 @@ def guardar(p, actores=None, mapa=None):
         xy = posicion_guardada(p, q)
         r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
         r.update(x=xy[0], y=xy[1], cuerpo=guardar_persona(q))
+        NB.marcar_retirado(p, q, r)
         filas.append(r)
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id
+    filas.extend(NB.pendientes(p, mapa, filas))
     e["mapas"][mapa] = filas
     return copy.deepcopy(e)
 
@@ -683,7 +698,8 @@ def restaurar(p):
     presentes = {getattr(q, "necesidades_id", None) for q in actores(p)}
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
                    and not getattr(q, "necesidades_id", None))
-    for r in filas:
+    # Primero se consumen los guardaespaldas ordinarios que la carga ya creó.
+    for r in sorted(filas, key=lambda fila: bool(NB.retirado(p, fila))):
         if not NS.instantanea(p, r):
             continue
         if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado", "enemigo") or _num(r.get("salud")) <= 0:
@@ -700,10 +716,16 @@ def restaurar(p):
         x, y = _num(r.get("x"), -1), _num(r.get("y"), -1)
         if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
             continue
-        if r["tipo"] == "aliado":
-            q = next(aliados, None)       # los mismos guardaespaldas que la carga nativa ya ha repuesto
-            if q is None:
-                continue
+        retirado = NB.retirado(p, r)
+        q = next(aliados, None) if r["tipo"] == "aliado" else None
+        if r["tipo"] == "aliado" and q is None and not retirado:
+            continue                    # los guardaespaldas ordinarios los crea la carga nativa
+        if q is not None:
+            if retirado:
+                q.x, q.y = x, y
+                for k in _BASE:
+                    if k in r and k != "tag":
+                        setattr(q, k, copy.deepcopy(r[k]))
             q.salud = max(0, _num(r.get("salud"), q.salud))
             q.arma = r.get("arma")
         else:

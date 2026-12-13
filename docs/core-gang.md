@@ -59,4 +59,26 @@ Core allies use their real equipped weapon and finite native ammunition (unless 
 
 Vehicle protection and infinite fuel follow a real current core occupant or driver; they end when the member leaves. This is not a vehicle-ownership claim and grants no authority to steal another person's vehicle.
 
-Native suite: test_nucleo_combate.py. The return and loot ordering controls are `--control retorno` and `--control botin_npc` on herramientas/comprobar_nucleo_leal.py. Special/grenade return and canonical rematerialization of a gang member after native travel remain separate integration work; do not claim those from the hitscan evidence.
+Native suite: test_nucleo_combate.py. The return and loot ordering controls are `--control retorno` and `--control botin_npc` on herramientas/comprobar_nucleo_leal.py. Special/grenade return remains separate integration work; do not claim it from the hitscan evidence.
+
+## Canonical gang bodies after travel
+
+Sending a core gang member home, lending them a vehicle and later calling them back uses the existing native NPC snapshot ledger. The exact roster binding, enrolled needs ID and current body or authorized body-change receipt are rechecked before restoring one actor. Current health, aim, money, finite ammunition, typed spare weapons and equipment remain theirs; calls do not replace them with a healthy random ally. An existing current actor is reused, and someone aboard a vehicle or in another active scene is not duplicated. Reused roster IDs and unverified saved rows cannot claim a core body. An explicit dismissal from an ordinary gang job leaves the core person and their possessions intact.
+
+The native test_nucleo_banda_cuerpo.py suite covers loan/send-home returns, JSON load, current-actor reuse, occupied-vehicle refusal, forged body/needs/receipt rows, off-map spirit reincarnation and ordinary-job dismissal. It requires the exact roster-row lifecycle adapter in nucleo_espiritu._filas. The `--control cuerpo_banda` negative control resets returned health to the old random-ally default and must be detected by the actual native call test.
+
+Absent job dismissal moves the one verified native snapshot into its saved map before removing the job. A retirement receipt preserves that pending row across a save taken before restoration. On loading the actual map, native bodyguard restoration runs first; the retired member then uses a remaining placeholder or one proof-bound actor at their saved coordinates. No job removal occurs when identity or belongings proof is incomplete. Current-map and other-map JSON round trips check the same body, finite inventory, health and position, alongside an existing ordinary bodyguard.
+
+The core combat and gang snapshot modules defer their native lifecycle dependencies until actual gameplay. They can therefore be imported safely from the early cheat and shop startup paths. This uses explicit cached Python imports, while consolidating repeated entity imports keeps the existing architecture limit unchanged.
+
+The `--control retiro_banda` negative control drops the pending retired row during a real native save. The same-map dismissal round trip must fail its preserved-body assertion; this is separate from the returned-health control.
+
+## Dissolution and custody
+
+Whole-gang dissolution and roster-count reconciliation preflight every exact core member before changing actors, territories, title or money. A missing proof or unresolved core custody case leaves the jobs intact; ordinary gang behavior remains unchanged. The loss-of-territory path uses the same transaction, and a second dissolution cannot repeat the native refund.
+
+An actual core arrest retains the same body and finite belongings in its native snapshot, with a custody receipt. The optional detention interface being disabled does not delete that person or grant immunity: the native sentence and daily release still run, and the core case remains available in the existing detention menu. Switching the option off does not erase this receipt. Release, bail, lawyers and rescue revalidate the exact person; a stale rescue callback cannot release somebody who inherited a reused numeric gang slot. The core member's loyalty stays permanent while lawful custody and ordinary fees remain.
+
+Native suite: test_nucleo_salida_banda.py. Negative controls `--control disolver` and `--control custodia` require the genuine native transaction/return tests to detect deliberately skipped preflight or lost finite cash. Retirement and reincarnation receipts are separate and both survive native save/load. Other abstract-death removal paths still require their own explicit death/estate settlement; these safeguards do not revive an unprotected person or turn an arrest into a win.
+
+Damaged or removed core roster markers do not turn a still-owned body or custody row into an ordinary disposable gang entry. Pending provenance blocks destructive reconciliation and custody charges/clearing without granting core powers. A genuinely retired member's receipt permits unrelated ordinary reuse of that numeric job slot. The additional `--control procedencia` fault deliberately ignores these pending ownership claims and must fail the native disband preflight assertion.

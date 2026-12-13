@@ -25,7 +25,7 @@ las sedes están en los datos (data/datos/banda_propia.json) y en el editor de m
 """
 from . import contenido
 from .i18n import tr
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, nucleo_banda as NB
 import random
 
 from . import sistemas
@@ -671,6 +671,10 @@ class BandaPropia:
         """Se acaba la banda: despedidas, barrios devueltos, la caja para ti, una parte de lo invertido y unos días hasta que
         las bandas te olviden. Devuelve el texto que se dice."""
         j, bp = self.j, self.bp()
+        if not j.banda and not j.territorios and not sede(j):
+            return tr("No tienes banda que disolver.")
+        if not NB.retirar_grupo(self, list(j.banda_gente)):
+            return tr("La banda sigue intacta: hay una identidad, pertenencias o una custodia pendientes de recuperación.")
         nombre = j.banda_nombre or tr("tu banda")
         from .sistemas import alias_de
         alias = alias_de(j)

@@ -9,6 +9,36 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "procedencia": (
+        "from juego import nucleo_banda as NB\n"
+        "NB.reclama = lambda *a: False\n",
+        "test_nucleo_salida_banda.py::test_procedencia_nucleo_danada_no_se_trata_como_persona_ordinaria[marcador]"),
+    "disolver": (
+        "from juego import nucleo_banda as NB\n"
+        "NB.retirar_grupo = lambda *a: True\n",
+        "test_nucleo_salida_banda.py::test_disolver_falla_antes_de_tocar_personas_barrios_o_caja"),
+    "custodia": (
+        "from juego import nucleo_banda as NB\n"
+        "original = NB.custodiar\n"
+        "def perder_bienes(p, f, detencion):\n"
+        "    ok = original(p, f, detencion)\n"
+        "    if ok: p._necesidades_npc['miembros'][str(f['id'])]['cuerpo']['tr_bolsillo']['dinero'] = 0\n"
+        "    return ok\n"
+        "NB.custodiar = perder_bienes\n",
+        "test_nucleo_salida_banda.py::test_arresto_sin_opcion_conserva_custodia_y_libera_el_mismo_cuerpo"),
+    "retiro_banda": (
+        "from juego import nucleo_banda as NB\n"
+        "NB.pendientes = lambda *a: []\n",
+        "test_nucleo_banda_cuerpo.py::test_retirar_ausente_conserva_fila_y_restaura_sin_teletransporte_ni_doble[False]"),
+    "cuerpo_banda": (
+        "from juego import nucleo_banda as NB\n"
+        "original = NB.llamar\n"
+        "def resetear(p, f):\n"
+        "    q = original(p, f)\n"
+        "    if q is not None: q.salud = 95.0\n"
+        "    return q\n"
+        "NB.llamar = resetear\n",
+        "test_nucleo_banda_cuerpo.py::test_mandar_a_casa_y_llamar_conserva_cuerpo_salud_punteria_y_bienes"),
     "retorno": (
         "from juego import nucleo_combate as NC\n"
         "NC.ataque = lambda *a: False\n",

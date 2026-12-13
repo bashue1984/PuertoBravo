@@ -246,6 +246,16 @@ jobs:
           python herramientas/comprobar_nucleo_leal.py --control retorno 2>&1 | Tee-Object -FilePath gate-evidence/core-return.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control botin_npc 2>&1 | Tee-Object -FilePath gate-evidence/core-loot.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control cuerpo_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-body.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control retiro_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-retirement.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control disolver 2>&1 | Tee-Object -FilePath gate-evidence/core-disband.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/core-custody.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/core-provenance.log
           exit $LASTEXITCODE
 
       - name: Detect voluntary-gift regressions

@@ -107,7 +107,7 @@ class Heridos(Subsistema):
 
     def _muere(self, a):
         p, j = self.p, self.j
-        if NE.compartido(p, a, "invencible") or NE.compartido(p, a, "inmortal"):
+        if NE.espiritual(p, a) or NE.compartido(p, a, "invencible") or NE.compartido(p, a, "inmortal"):
             a.salud = max(1., a.salud)
             a.noqueado = 0.
             return

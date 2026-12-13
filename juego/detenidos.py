@@ -16,7 +16,7 @@ Sacarlo sube su lealtad y la de toda la banda (más si es a tiros); dejarlo tira
 va. Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y las frases están en los datos
 (foro_183.json, detenidos_banda) y en el editor de mods.
 """
-from . import contenido
+from . import contenido, nucleo_lealtad as NL, nucleo_banda as NB
 from .i18n import tr
 import random
 
@@ -91,14 +91,22 @@ class Detenidos:
 
     def det_detener(self, f, motivo=""):
         """Le acaban de detener (ya tiene su baja de siempre): con la opción, se queda dentro hasta que hagas algo."""
-        if not self.det_activo() or not isinstance(f, dict):
+        if NB.pendiente(self, f):
             return False
+        del_nucleo = NL.leal(self, f)
+        if not isinstance(f, dict) or not self.det_activo() and not (del_nucleo and contenido.permite(self, "detenidos")):
+            return False
+        if del_nucleo and isinstance(f.get("det"), dict):
+            return NB.custodia_valida(self, f)
         from .banda_propia import rango_de
         c = self.det_comisaria()
         espera = random.randint(*sorted((AJ.entero("espera_min"), AJ.entero("espera_max"))))
         fianza = int(round((AJ("fianza_base") + AJ("fianza_nivel") * rango_de(f)["nivel"]) / 10.0) * 10)
-        f["det"] = {"dia": self.dia, "sale": self.dia + espera, "fianza": fianza, "traslado": self.dia + AJ.entero("traslado_dias"),
+        detencion = {"dia": self.dia, "sale": self.dia + espera, "fianza": fianza, "traslado": self.dia + AJ.entero("traslado_dias"),
                     "comisaria": c.id if c is not None else "", "motivo": str(motivo or ""), "ayuda": "", "prision": False}
+        if del_nucleo and not NB.custodiar(self, f, detencion):
+            return False
+        f["det"] = detencion
         f["baja"] = self.dia + espera - 1
         f["detenido"] = True
         f["tarea"] = ""
@@ -129,27 +137,31 @@ class Detenidos:
     # ------------------------------------------------------------------ sacarle
     def _det_libre(self, f, como):
         """Sale ya. `como`: fianza, abogado, rescate o espera. Sube o baja la lealtad según cómo ha salido."""
+        if self.banda_ficha(f.get("id")) is not f:
+            return ""
+        if NB.pendiente(self, f) or NL.leal(self, f) and not NB.liberar(self, f):
+            return tr("La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona.")
         f.pop("det", None)
         f.pop("detenido", None)
         f["baja"] = self.dia - 1
         st = self.j.stats
         if como in ("fianza", "abogado", "rescate"):
             sube, grupo = (AJ.entero("rescate_lealtad"), AJ.entero("rescate_banda")) if como == "rescate" else (AJ.entero("libera_lealtad"), AJ.entero("libera_banda"))
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + sube)
+            NL.poner(self, f, min(100, int(f.get("lealtad", 50)) + sube))
             for o in self.banda_fichas():
                 if o is not f:
-                    o["lealtad"] = min(100, int(o.get("lealtad", 50)) + grupo)
+                    NL.poner(self, o, min(100, int(o.get("lealtad", 50)) + grupo))
             st["banda_liberados"] = st.get("banda_liberados", 0) + 1
             if como == "rescate":
                 st["banda_rescates"] = st.get("banda_rescates", 0) + 1
                 self.cambiar_reputacion(AJ.entero("rescate_fama"))
             return AJ.frase("frases_banda_alegra") if grupo else ""
-        f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("abandono_lealtad"))
+        NL.poner(self, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("abandono_lealtad")))
         for o in self.banda_fichas():
             if o is not f:
-                o["lealtad"] = max(0, int(o.get("lealtad", 50)) - AJ.entero("abandono_banda"))
+                NL.poner(self, o, max(0, int(o.get("lealtad", 50)) - AJ.entero("abandono_banda")))
         st["banda_abandonados"] = st.get("banda_abandonados", 0) + 1
-        if f["lealtad"] < AJ.entero("se_va_lealtad"):
+        if not NL.leal(self, f) and f["lealtad"] < AJ.entero("se_va_lealtad"):
             texto = AJ.frase("frases_se_va", n=f["n"])
             self.banda_echar(f["id"])
             return texto
@@ -162,6 +174,8 @@ class Detenidos:
 
     def det_pagar_fianza(self, f):
         """En persona, en la comisaría donde está. (bien, texto)"""
+        if self.banda_ficha(f.get("id")) is not f or NB.pendiente(self, f) or NL.leal(self, f) and not NB.custodia_valida(self, f):
+            return False, tr("La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona.")
         if not isinstance(f.get("det"), dict):
             return False, ""
         n = self.det_fianza(f)
@@ -182,6 +196,8 @@ class Detenidos:
 
     def det_mandar_abogado(self, f, a):
         """Desde el móvil: el de pago le saca mañana (fianza y honorarios); el de oficio, gratis, acorta la espera."""
+        if self.banda_ficha(f.get("id")) is not f or NB.pendiente(self, f) or NL.leal(self, f) and not NB.custodia_valida(self, f):
+            return False, tr("La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona.")
         d = f.get("det")
         if not isinstance(d, dict) or d.get("ayuda"):
             return False, tr("Ya tiene quien se ocupe de su caso.")
@@ -202,6 +218,8 @@ class Detenidos:
 
     def det_puede_asaltar(self, f, cual):
         """'' si se puede asaltar el furgón (solo el día del traslado) o la comisaría (antes del traslado); si no, por qué."""
+        if self.banda_ficha(f.get("id")) is not f or NB.pendiente(self, f) or NL.leal(self, f) and not NB.custodia_valida(self, f):
+            return tr("La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona.")
         d = f.get("det")
         if not isinstance(d, dict):
             return tr("Ya no está detenido.")
@@ -224,11 +242,11 @@ class Detenidos:
             return False
         from . import gente as G
         c = self.lug(f["det"]["comisaria"])
-        bid = f["id"]
+        bid, detencion = f["id"], f["det"]
 
         def hecho():
             g = self.banda_ficha(bid)
-            if g is None or not isinstance(g.get("det"), dict):
+            if g is not f or g.get("det") is not detencion or not isinstance(g.get("det"), dict):
                 return
             self.son("calabozo_puerta", cat="interfaz", vol=0.8)
             texto = AJ.frase("frases_rescate", n=g["n"])
@@ -269,15 +287,16 @@ class Detenidos:
 
     # ------------------------------------------------------------------ cada medianoche
     def dia_detenidos(self):
-        if not self.det_activo():
-            return
+        habilitado = self.det_activo()
         avisos = []
         for f in list(self.det_lista()):
+            if not habilitado and not NB.reclama(self, f):
+                continue
             d = f["det"]
             if self.dia >= int(d["sale"]):
                 if d.get("ayuda") in ("abogado", "oficio"):
                     texto = self._det_libre(f, "abogado")
-                    avisos.append((AJ.frase("frases_sale_ayuda", n=f["n"]) + " " + texto).strip())
+                    avisos.append(texto if isinstance(f.get("det"), dict) else (AJ.frase("frases_sale_ayuda", n=f["n"]) + " " + texto).strip())
                 else:
                     avisos.append(self._det_libre(f, "espera"))
                 continue
@@ -295,7 +314,7 @@ class Detenidos:
     def det_quitar_sin_opcion(self):
         """Con la opción apagada, los que estaban detenidos vuelven como antes: su baja de siempre, sin más."""
         for f in self.banda_fichas():
-            if isinstance(f.get("det"), dict):
+            if isinstance(f.get("det"), dict) and not NB.reclama(self, f):
                 f["baja"] = min(int(f.get("baja", 0)), self.dia + 3)
                 f.pop("det", None)
 
@@ -303,7 +322,7 @@ class Detenidos:
 # ====================================================================== los menús
 def opciones_banda(p, Menu, Opcion, refrescar=None):
     """La opción que se añade a Tu banda: los tuyos detenidos."""
-    if not p.det_activo():
+    if not p.det_activo() and not (contenido.permite(p, "detenidos") and any(NB.reclama(p, f) for f in p.det_lista())):
         return []
 
     def txt():

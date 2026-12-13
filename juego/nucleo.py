@@ -5,7 +5,7 @@ import math
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, nucleo_banda as NB
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -61,6 +61,7 @@ class Nucleo(Subsistema):
         p = self.p
         if not NE.local(p) or not any(a is q for a in N.actores(p)) or not N.humano(q):
             return False
+        N._preparar(p, q)
         c = C.cuerpo(p, q)
         if any(a is not q and NE.identidad(p, a) == c["id"] for a in N.actores(p)):
             return False
@@ -75,9 +76,9 @@ class Nucleo(Subsistema):
         r = NE.ficha(p, q)
         if getattr(q, "_familia_id", None):
             r["familia"] = q._familia_id
-        N._preparar(p, q)
         r["necesidades_id"] = q.necesidades_id
-        NL.vincular(p, q)
+        if NL.vincular(p, q):
+            NB.guardar_actor(p, q)
         return True
 
     def agregar_social(self, pid):

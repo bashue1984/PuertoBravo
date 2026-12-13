@@ -34,7 +34,7 @@ def vigente(p, q):
 
 def combatiente(p, q):
     d = _dependencias()
-    return vigente(p, q) and NE.miembro(p, q) and d.C.adulto(p, q)
+    return NE.miembro(p, q) and d.C.adulto(p, q) and vigente(p, q)
 
 
 def hostil(p, defensor, q):

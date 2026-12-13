@@ -61,3 +61,9 @@ pruebas/test_cheats_realismo_vehiculos.py
 pruebas/test_cheats_vehiculos_delincuentes.py
 pruebas/test_171_vehiculos.py
 pruebas/test_180_vehiculos.py
+pruebas/test_nucleo_banda_cuerpo.py
+pruebas/test_nucleo_salida_banda.py
+pruebas/test_robo_seleccion.py
+pruebas/test_183_foro_mejoras.py
+pruebas/test_171_golpes.py
+pruebas/test_interior_panaderia.py

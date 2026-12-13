@@ -6,12 +6,14 @@ import pytest
 
 from juego import vehiculo_actor as VA, ciclo_vida as C, necesidades_npc as N
 from juego import realismo_vehiculos as RV, menus_juego as MJ, control_actor as A
-from juego import movimiento_modos as MM, inventario_npc as I
+from juego import movimiento_modos as MM, inventario_npc as I, equipo_especial as EE, desgaste as D
+from juego import posesion_estado as PE, vehiculos_delincuentes as VD
 from pruebas.test_posesion_controles import _preparar, _recursos, _pulsar, _persona
 from pruebas.test_182_trucos import _poner
+from pruebas.test_cheats_vehiculos_delincuentes import test_aparcado_arranca_y_atropella_en_fotogramas_reales_sin_culpar_jugador as _comprobar_sin_conductor
 
 
-def escenario(robot):
+def escenario(robot, en_marcha=True):
     p, q = _preparar(robot)
     _poner(p, "vehiculo_indestructible", "combustible_infinito", "municion_infinita")
     p.cfg["combustible"] = p.cfg["averias"] = True
@@ -20,7 +22,7 @@ def escenario(robot):
     p.cfg["atropellos_realistas"] = False
     v = p.crear_vehiculo("sedan", q.x, q.y, 0, "aparcado")
     v.cerrado, v.ocupado, v.motor_apagado = False, False, False
-    v.litros = 5.
+    v.litros, v.en_marcha = 5., en_marcha
     assert p.sis.posesion.entrar(q)
     robot.tecla(pygame.K_f)
     assert VA.vehiculo(p, q) is v and v.conductor is q
@@ -339,3 +341,131 @@ def test_control_regresion_detecta_cargador_heredado_sin_proteccion(robot, monke
     monkeypatch.setattr(RV, "_viaje_guardado", lambda fila: False)
     with pytest.raises(AssertionError, match="VEHICLE_REJECTED_ROW"):
         test_fila_rechazada_no_restaura_recursos_por_cargador_heredado(robot)
+
+
+def test_motor_roto_conserva_limite_nativo_y_averia_total_impide_acelerar(robot):
+    p, q, v = escenario(robot)
+    _pulsar(p, pygame.K_UP)
+    v.rv_averiado, v.vel = True, 0.
+    inicio, litros = (v.x, v.y), v.litros
+    robot.frames(2, dt=.05)
+    assert v.vel == 0 and (v.x, v.y) == inicio and v.litros == litros
+    v.rv_averiado, v.motor_roto = False, True
+    limite = v.modelo["vel_max"] * D.AJ("motor_vel")
+    assert 0 < D.AJ("motor_vel") < 1.
+    v.vel = v.modelo["vel_max"]
+    VA.mover(p, q, .01)
+    assert 0 < v.vel <= limite, "VEHICLE_NATIVE_ENGINE_WEAR"
+
+
+def test_chaff_no_anula_conduccion_manual_nativa(robot):
+    p, q, v = escenario(robot)
+    EE.estado(v)["chaff"] = 10.
+    assert EE.electronica(p, v)
+    inicio = v.x, v.y
+    _pulsar(p, pygame.K_UP)
+    robot.frames(3, dt=.05)
+    assert v.vel > 0 and (v.x, v.y) != inicio
+    assert EE.electronica(p, v)
+
+
+def test_encendido_respeta_parada_combustible_y_fallo_nativo(robot, monkeypatch):
+    p, q, v = escenario(robot)
+    v.vel = 5.
+    assert not VA.motor(p, q) and not v.motor_apagado
+    v.vel = 0.
+    assert VA.motor(p, q) and v.motor_apagado
+    v.litros = 0.
+    assert not VA.motor(p, q) and v.motor_apagado
+    v.litros, v.salud = 5., 1.
+    monkeypatch.setattr(VA.random, "random", lambda: 0.)
+    assert not VA.motor(p, q) and v.motor_apagado, "VEHICLE_NATIVE_IGNITION"
+    monkeypatch.setattr(VA.random, "random", lambda: 1.)
+    assert VA.motor(p, q) and not v.motor_apagado
+    assert v.salud == 1. and p.j.veh is None
+
+
+def test_puente_sin_llave_usa_tiempo_mundial_y_persiste_pendiente(robot, monkeypatch):
+    p, q, v = escenario(robot, en_marcha=False)
+    assert v.motor_apagado and v.arranque_npc > 0
+    _pulsar(p, pygame.K_UP)
+    robot.frames(2, dt=.05)
+    assert v.vel == 0 and v.motor_apagado
+    pendiente = v.arranque_npc
+    monkeypatch.setattr(p, "truco_tiempo", lambda dt: 0.)
+    robot.frames(2, dt=.05)
+    assert v.arranque_npc == pendiente and v.vel == 0
+    assert MJ.escribir_ranura(p, "1") and MJ.cargar(robot.app, "1")
+    robot.frames(1, dt=.01)
+    nuevo = robot.app.partida
+    cuerpo = nuevo.sis.posesion.actor()
+    coche = VA.vehiculo(nuevo, cuerpo)
+    assert coche is not None and coche.motor_apagado
+    assert 0 < coche.arranque_npc <= pendiente
+    assert coche.arranque_npc >= pendiente - .02
+    nuevo.app.evento_tecla(pygame.event.Event(pygame.KEYUP, key=pygame.K_UP, mod=0))
+    _pulsar(nuevo, pygame.K_UP)
+    robot.frames(80, dt=.05)
+    assert coche.arranque_npc == 0 and not coche.motor_apagado and coche.vel > 0
+
+
+def test_salir_cancela_puente_y_no_deja_arranque_diferido(robot):
+    p, q, v = escenario(robot, en_marcha=False)
+    assert v.arranque_npc > 0 and VA.salir(p, q)
+    assert v.arranque_npc == 0 and v.motor_apagado
+    robot.frames(80, dt=.05)
+    assert v.motor_apagado and not v.en_marcha and v.vel == 0 and v.puente
+    assert RV._fila(p, v)["puente"] is True
+    q.x, q.y = v.x, v.y
+    assert VA.entrar(p, q, v) and v.motor_apagado
+    # Salir antes de completar el puente no proporciona una llave gratis.
+    assert v.puente and VA.motor(p, q) and v.arranque_npc > 0
+
+
+def test_control_regresion_detecta_averia_de_motor_ignorada(robot, monkeypatch):
+    monkeypatch.setattr(D.Desgaste, "factor_vel", lambda self, coche: 1.)
+    with pytest.raises(AssertionError, match="VEHICLE_NATIVE_ENGINE_WEAR"):
+        test_motor_roto_conserva_limite_nativo_y_averia_total_impide_acelerar(robot)
+
+
+def test_control_regresion_detecta_encendido_sin_limite_nativo(robot, monkeypatch):
+    original = VA.F.ajustes_motor
+    monkeypatch.setattr(VA.F, "ajustes_motor", lambda datos: dict(original(datos), danado=0.))
+    with pytest.raises(AssertionError, match="VEHICLE_NATIVE_IGNITION"):
+        test_encendido_respeta_parada_combustible_y_fallo_nativo(robot, monkeypatch)
+
+
+def test_consultas_sin_cuerpo_no_reclaman_controladores_ajenos(robot):
+    p, q = _preparar(robot)
+    assert not PE.controlado(p, None) and not PE.dirigido(p, None), "POSSESSION_NO_NULL_OWNER"
+    assert not PE.controlado(p, q) and not PE.dirigido(p, q)
+    assert p.sis.posesion.entrar(q)
+    assert PE.controlado(p, q) and PE.dirigido(p, q)
+    assert not PE.controlado(p, None) and not PE.dirigido(p, None), "POSSESSION_NO_NULL_OWNER"
+    assert p.sis.posesion.liberar()
+    assert not PE.controlado(p, None) and not PE.dirigido(p, None), "POSSESSION_NO_NULL_OWNER"
+
+
+def test_truco_vehiculos_sin_conductor_no_roba_el_mando_del_host(robot):
+    p, q, v = escenario(robot)
+    _poner(p, VD.OPCION)
+    _persona(p, "enemigo", v.x, v.y + 8., "Objetivo del coche autónomo")
+    assert PE.dirigido(p, q) and not VD.elegible(p, v)
+    antes = v.x, v.y, v.vel, v.ia
+    VD.preparar(p, .05)
+    assert (v.x, v.y, v.vel, v.ia) == antes
+    assert not (getattr(v, "delitos_vehiculo", {}) or {}).get("activo")
+
+
+def test_control_regresion_detecta_none_como_conductor_poseido(robot, monkeypatch):
+    original = PE.dirigido
+    monkeypatch.setattr(PE, "dirigido", lambda p, q: q is None or original(p, q))
+    with pytest.raises(AssertionError):
+        _comprobar_sin_conductor(robot)
+
+
+def test_control_regresion_detecta_none_como_cuerpo_controlado(robot, monkeypatch):
+    original = PE.controlado
+    monkeypatch.setattr(PE, "controlado", lambda p, q: q is None or original(p, q))
+    with pytest.raises(AssertionError, match="POSSESSION_NO_NULL_OWNER"):
+        test_consultas_sin_cuerpo_no_reclaman_controladores_ajenos(robot)

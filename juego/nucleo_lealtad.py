@@ -23,8 +23,10 @@ def vincular(p, q):
     f = p.banda_ficha(getattr(q, "bid", None))
     if (f is None or not any(x is f for x in p.j.banda_gente)
             or f.get("nucleo_persona") not in (None, r["id"])
-            or r.get("banda") not in (None, str(f["id"]))):
+            or (r.get("banda") not in (None, str(f["id"]))
+                and any(NE.banda(p, otro) is r for otro in p.j.banda_gente))):
         return False
+    r.pop("retiro_banda", None)
     r["banda"], r["banda_cuerpo_inicial"] = str(f["id"]), r["cuerpo"]
     f["nucleo_persona"], f["nucleo_cuerpo_inicial"] = r["id"], r["cuerpo"]
     poner(p, f, 100)
@@ -41,7 +43,8 @@ def romance_permitido(p, f):
 def corresponde(p, q, f):
     """No reasigna un cuerpo conocido a un bid reciclado ni a un homónimo."""
     r = NE.ficha(p, q)
-    return r is None or NE.banda(p, f) is r
+    ligado = NE.banda(p, f)
+    return r is ligado if ligado is not None else r is None
 
 
 def actor_del_nucleo(p, q):

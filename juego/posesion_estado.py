@@ -19,9 +19,9 @@ def firma(p):
 
 
 def controlado(p, q):
-    return actor(p) is q
+    return q is not None and actor(p) is q
 
 
 def dirigido(p, q):
     s = sistema(p)
-    return bool(s is not None and s.actor() is q and not s.supervisando())
+    return bool(q is not None and s is not None and s.actor() is q and not s.supervisando())

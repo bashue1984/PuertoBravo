@@ -58,16 +58,7 @@ def texto_estilo_piloto(estilo):
 
 
 
-def _ajustes_motor(datos):
-    """Lo de arrancar y apagar el motor, de vehiculos_propios en vida.json, con una copia de serie por si falta el dato:
-    por debajo de qué velocidad cuenta como parado (m/s) y, por debajo de qué estado (por ciento), puede no arrancar y
-    con qué probabilidad."""
-    c = next((x for x in (datos or {}).get("vehiculos_propios", []) if isinstance(x, dict)), {})
-    try:
-        return {"parado": float(c.get("motor_parado", 1.0)), "danado": float(c.get("motor_danado_pct", 15)),
-                "fallo_pct": float(c.get("motor_fallo_pct", 50)), "puente": max(0.0, float(c.get("motor_puente_segundos", 3.0)))}
-    except (TypeError, ValueError):
-        return {"parado": 1.0, "danado": 15.0, "fallo_pct": 50.0, "puente": 3.0}
+_ajustes_motor = fisica_conduccion.ajustes_motor
 
 class Conduccion:
     # ------------------------------------------------------------- utilidades

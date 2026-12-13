@@ -14,7 +14,7 @@ Nada de esto es obligatorio: sin banda, o sin prepararlo, el atraco es el de sie
 Los papeles, los números y las frases están en los datos (vida.json, secciones «golpes» y «papeles_golpe»).
 """
 from .i18n import tr
-from . import nucleo_lealtad as NL
+from . import nucleo_lealtad as NL, nucleo_banda as NB
 import math
 import random
 
@@ -182,6 +182,9 @@ class Golpes:
         n = max(0, int(j.banda))
         while len(j.banda_gente) < n:
             j.banda_gente.append(self._ficha_banda())
+        if len(j.banda_gente) > n and not NB.retirar_grupo(self, j.banda_gente[n:]):
+            j.banda = len(j.banda_gente)  # conserva los puestos cuya identidad aún no se puede recuperar
+            return j.banda_gente
         del j.banda_gente[n:]
         return j.banda_gente
 
@@ -242,7 +245,7 @@ class Golpes:
             if getattr(e, "bid", None) is not None or NL.actor_del_nucleo(self, e):
                 continue
             nombre = e.nombre.split(",")[0]
-            libres = [f for f in fichas if f["id"] not in usados and f.get("baja", 0) < self.dia] or [f for f in fichas if f["id"] not in usados]
+            libres = [f for f in fichas if f["id"] not in usados and not NL.leal(self, f) and f.get("baja", 0) < self.dia] or [f for f in fichas if f["id"] not in usados and not NL.leal(self, f)]
             f = next((x for x in libres if x["n"] == nombre), None) or (libres[0] if libres else None)
             if f is None:
                 continue
@@ -563,12 +566,16 @@ class Golpes:
             self.poner_busqueda(g["nivel"])
         if r and g["fallos"].get("vigilante_detenido"):
             f = r["ficha"]
+            del_nucleo = NL.leal(self, f)
+            if NB.pendiente(self, f) or del_nucleo and not self.det_detener(f, "golpe"):
+                self.decir(tr("La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona."), True)
+                return
             r["fuera"] = True
             g["detenidos"].append(f["n"])
             self.son("esposas", cat="interfaz", vol=0.6)
             self.decir(AJ.frase("frases_vigilante_detenido", nombre=f["n"]))
             delata = not NL.leal(self, f) and f["lealtad"] < AJ("delata_lealtad")
-            if delata or not self.det_detener(f, "golpe"):       # quien te delata se va; los demás, con la opción, se pueden sacar (detenidos.py, 1.8.3)
+            if not del_nucleo and (delata or not self.det_detener(f, "golpe")):       # quien te delata se va; los demás, con la opción, se pueden sacar (detenidos.py, 1.8.3)
                 self.banda_echar(f["id"])
             self.j.stats["banda_detenidos"] = self.j.stats.get("banda_detenidos", 0) + 1
             if delata:
@@ -658,6 +665,7 @@ class Golpes:
         dias = random.randint(*sorted((AJ.entero("herido_dias_min"), AJ.entero("herido_dias_max"))))
         f["baja"] = self.dia + dias
         e = r["persona"]
+        NB.guardar_actor(self, e)
         self.son("dolor_npc", xy=(e.x, e.y), ref=6, tono=e.tono)
         if e in self.personas:
             self.personas.remove(e)
@@ -927,6 +935,9 @@ def menu_miembro(p, f, al_cambiar=None):
     def echar():
         def si():
             del_nucleo = NL.leal(p, f)
+            if del_nucleo and not NB.dejar_rol(p, f):
+                app.decir(tr("No se puede retirar ese puesto todavía: sus pertenencias siguen pendientes de recuperación."), True)
+                return
             app.cerrar(conf)
             app.cerrar(mm)
             p.banda_echar(f["id"])
@@ -950,7 +961,9 @@ def menu_miembro(p, f, al_cambiar=None):
            Opcion(lambda: tr('Tarea: {tarea_txt}. Intro para cambiarla').format(tarea_txt=(p.tarea_txt(f))), lambda: menu_tarea(p, f, lambda: mm.refrescar(False)),
                   ayuda=tr("Acompañarte, vigilar un barrio, defenderlo o cobrar protección en él; con el contenido para adultos, también vender en la calle la mercancía que guardas en el armario de tus casas "
                         "o cocinar en uno de tus laboratorios. Lo que hacen pasa cada medianoche aunque no estés.")),
-           Opcion(tr('Echar a {n} de la banda').format(n=(n)), echar, ayuda=tr("Se va y no vuelve. Tu banda tiene una persona menos.")),
+           Opcion((tr("Retirar a {n} del puesto de la banda") if NL.leal(p, f) else tr('Echar a {n} de la banda')).format(n=n), echar,
+                  ayuda=tr("Deja el puesto y su sueldo, pero conserva el núcleo y todas sus pertenencias.") if NL.leal(p, f)
+                        else tr("Se va y no vuelve. Tu banda tiene una persona menos.")),
            Opcion(tr("Volver"), lambda: app.cerrar(mm))]
     mm = Menu(app, n, ops)
     app.abrir(mm)

@@ -334,6 +334,7 @@ def _fila(p, v):
         d["mejoras"] = copy.deepcopy(getattr(v, "mejoras", {}))
         d["nombre"] = v.nombre
         d["ardiendo"] = float(v.ardiendo)
+        d["puente"] = bool(getattr(v, "puente", False))
         ajustes_vehiculo.guardar(v, d)
     conductor = _conductor().guardar(p, v)
     if conductor is not None:
@@ -447,6 +448,7 @@ def entrando_mapa(p):
                 if actual.plaza is not None:
                     p.plazas_activas[actual.plaza] = actual
         if viaje and creado:
+            actual.puente = f.get("puente") is True
             sistemas.poner(actual, f.get("mejoras"))
             ajustes_vehiculo.cargar(actual, f)
             actual.salud = min(actual.salud_max, f["salud"])

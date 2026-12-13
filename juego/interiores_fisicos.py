@@ -184,6 +184,12 @@ class InterioresFisicos(Subsistema):
     def anunciar(self, s):
         if s.plano is None:
             return False
+        if not self.vigente(s):
+            return True
+        # Una Escena se reutiliza al volver al mismo local. La plantilla es
+        # solo el recinto: sus empleados vivos se reconcilian en cada entrada.
+        s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
+        s.actualizar_actores()
         self.p.decir(tr("Paseo libre en {lugar}. L enumera la puerta, las estanterías y el mostrador. Intro usa el punto cercano. "
                        "Las personas presentes conservan sus cuerpos y pertenencias. F1 explica los controles.").format(lugar=s.l.nombre), True)
         return True

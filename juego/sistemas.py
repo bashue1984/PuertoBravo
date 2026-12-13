@@ -21,6 +21,7 @@ from . import epocas
 from . import estadio
 from . import museos
 from . import menus_museo
+from . import nucleo_estado as NE, nucleo_banda as NB
 
 # ============================================================ mejoras de vehículos
 # Lo que puede hacer una mejora, y cuánto da cada nivel de serie, en tanto por ciento. Cada mejora de los datos dice cuál
@@ -321,13 +322,23 @@ def llamar(p):
             return 0, tr('Ya llevas contigo a {n}: más a la vez no caben en la calle. Manda a alguno a casa si quieres que venga otro.').format(n=len(presentes))
         return 0, tr("Ya está toda tu gente contigo.") + (tr(' {v} de baja, curándose.').format(v=(tr('Falta uno, que está') if de_baja == 1 else tr('Faltan {de_baja}, que están').format(de_baja=(de_baja)))) if de_baja else "") \
             + (tr(' Otros {n} siguen con sus tareas.').format(n=ocupados) if ocupados else "")
+    llegaron = 0
     for f in libres[:faltan]:
+        if NE.banda(p, f) is not None:
+            a = NB.llamar(p, f)
+            if a is not None:
+                llegaron += 1
+            continue
         a = p.crear_aliado()
         a.nombre = tr('{n}, de {v}').format(n=(f['n']), v=(j.banda_nombre or tr('tu banda')))
         a.salud = 95.0
         a.arma = p.sis.arsenal.arma_de(f) or random.choice(["pistola", "pistola", "bate", "navaja"])      # la suya del armero (arsenal_banda.py, 1.8.5)
         a.de_banda = True
         a.bid = f["id"]
+        llegaron += 1
+    faltan = llegaron
+    if not faltan:
+        return 0, tr("No hay ningún miembro disponible que pueda acudir ahora.")
     p.banda_ligar()                                              # cada uno es alguien de tu gente, con su nombre
     p.son("notificacion", cat="interfaz", vol=0.5)
     resto = len(libres) - faltan
@@ -339,6 +350,7 @@ def llamar(p):
 
 def despedir(p):
     for a in miembros_presentes(p):
+        NB.guardar_actor(p, a)
         p.personas.remove(a)
     return tr("Tu gente se dispersa. Vuelven cuando los llames.")
 
@@ -349,8 +361,7 @@ def paga(p):
     if not j.banda:
         return
     if not j.territorios:
-        despedir(p)
-        p.decir(tr("Te has quedado sin territorios y tu banda se ha disuelto.") + " " + p.bp_disolver(voluntaria=False))
+        p.decir(p.bp_disolver(voluntaria=False))
         return
     j.banda = min(j.banda, cupo(j))
     total = p.bp_nomina()                                        # la paga que hayas elegido (capo.py), según el rango de cada uno (banda_propia.py)

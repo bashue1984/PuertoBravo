@@ -17,5 +17,11 @@
   "El plan sigue pendiente de un hueco libre para los dos.": "The plan remains pending until you both have time.",
   "{n} acepta que la relación ha terminado y conserva su lealtad.": "{n} accepts that the relationship has ended and remains loyal.",
   "{n} es descubierto siguiendo a {objetivo}, pero regresa sin heridas ni información.": "{n} is spotted following {objetivo}, but returns without injuries or information.",
-  "El laboratorio de {casa} ha ardido. {n} sale sin heridas y los vecinos llaman a la policía.": "The laboratory at {casa} has burned down. {n} escapes unhurt and the neighbours call the police."
+  "El laboratorio de {casa} ha ardido. {n} sale sin heridas y los vecinos llaman a la policía.": "The laboratory at {casa} has burned down. {n} escapes unhurt and the neighbours call the police.",
+  "No hay ningún miembro disponible que pueda acudir ahora.": "No available member can come right now.",
+  "Retirar a {n} del puesto de la banda": "Remove {n} from the gang job",
+  "Deja el puesto y su sueldo, pero conserva el núcleo y todas sus pertenencias.": "They leave the job and its wage but remain in the core gang and keep all their possessions.",
+  "No se puede retirar ese puesto todavía: sus pertenencias siguen pendientes de recuperación.": "That job cannot be removed yet: the member's belongings are still awaiting recovery.",
+  "La banda sigue intacta: hay una identidad, pertenencias o una custodia pendientes de recuperación.": "The gang remains intact: an identity, belongings or a custody case still needs recovery.",
+  "La detención queda pendiente: primero debe recuperarse la identidad y las pertenencias de esa persona.": "Custody remains pending: that person's identity and belongings must first be recovered."
 }

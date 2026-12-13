@@ -1,6 +1,7 @@
 """Un conductor NPC real y su vehículo: identidad, mandos y guardado propios."""
 import copy
 import math
+import random
 import uuid
 
 import pygame
@@ -73,6 +74,10 @@ def entrar(p, q, v):
         v._rv_id = uuid.uuid4().hex
     v.conductor_npc = {"v": 1, "cuerpo": C.cuerpo(p, q)["id"], "necesidades_id": q.necesidades_id,
                        "alma": C.cuerpo(p)["id"], "recibo": uuid.uuid4().hex}
+    en_marcha = bool(getattr(v, "en_marcha", False))
+    apagado = bool(getattr(v, "motor_apagado", False)) and not en_marcha
+    if v.ia == "aparcado" and not en_marcha and not getattr(v, "prestado", False):
+        v.puente = True
     v.conductor, v.pasajeros, q.veh = q, [q], v
     v.viaje_npc = True
     v.ia, v.ocupado, v.vel = None, True, 0.
@@ -83,9 +88,12 @@ def entrar(p, q, v):
         p.plazas_usadas.add(v.plaza)
         p.plazas_activas.pop(v.plaza, None)
         v.plaza = None
-    v.motor_apagado = not bool(getattr(v, "en_marcha", False) or
-                              p.cfg["motor_al_subir"] and not getattr(v, "motor_apagado", False))
+    v.arranque_npc, v.arranque_hasta = 0., None
+    sin_llave = not en_marcha and bool(getattr(v, "puente", False)) and F.ajustes_motor(p.datos)["puente"] > 0
+    v.motor_apagado = not (en_marcha or p.cfg["motor_al_subir"] and not apagado and not sin_llave)
     v.en_marcha = not v.motor_apagado
+    if sin_llave and p.cfg["motor_al_subir"] and not apagado:
+        _puente(p, v)
     p.sis.posesion.cambiar_contexto()
     p.son_puerta(v)
     J.registrar(p, q, v, puntos=2, tipo="robo_vehiculo", justificable=False)
@@ -121,7 +129,9 @@ def salir(p, q, *, forzado=False):
     if q not in p.personas:
         p.personas.append(q)
     v.vel, v.ocupado = 0., bool(getattr(v, "pasajeros", ()))
-    v.motor_apagado, v.en_marcha = True, False
+    if getattr(v, "arranque_npc", 0.) > 0:
+        v.puente = True
+    v.motor_apagado, v.en_marcha, v.arranque_npc = True, False, 0.
     if v.canal:
         v.canal.parar()
         v.canal = None
@@ -132,15 +142,53 @@ def salir(p, q, *, forzado=False):
     return True
 
 
+def _puente(p, v):
+    v.puente = False
+    v.arranque_npc = F.ajustes_motor(p.datos)["puente"]
+    p.son("ganzua", xy=(v.x, v.y), vol=.5)
+    p.decir(tr("No hay llave: le haces el puente. Tarda un momento."), True)
+
+
+def _encender(p, v):
+    v.arranque_npc, v.puente = 0., False
+    v.motor_apagado, v.en_marcha = False, True
+    p.son("arranque", xy=(v.x, v.y), vol=.6)
+    p._motor(v, False)
+    p.decir(tr("Motor en marcha."), True)
+
+
 def motor(p, q):
     v = vehiculo(p, q)
     if v is None or v.muerto or q.muerto or p.truco_tiempo(1.) <= 0:
         return False
-    v.motor_apagado = not getattr(v, "motor_apagado", False)
-    v.en_marcha = not v.motor_apagado
-    p.decir(tr("Motor apagado.") if v.motor_apagado else tr("Motor encendido."), True)
+    aj = F.ajustes_motor(p.datos)
+    if not getattr(v, "motor_apagado", False):
+        if abs(v.vel) > aj["parado"]:
+            p.decir(tr("Para el vehículo antes de apagar el motor."), True)
+            return False
+        v.motor_apagado, v.en_marcha, v.arranque_npc, v.vel = True, False, 0., 0.
+        if v.canal:
+            v.canal.parar()
+            v.canal = None
+        p.son("motor_apagar", xy=(v.x, v.y), vol=.6)
+        p.decir(tr("Motor apagado."), True)
+        return True
+    if p.gasta(v) and p.litros(v) <= 0:
+        p.son("motor_seco", cat="interfaz")
+        p.decir(tr("No arranca: no queda combustible."), True)
+        return False
+    if getattr(v, "arranque_npc", 0.) > 0:
+        p.decir(tr("Ya lo estás arrancando: un momento."), True)
+        return False
+    if v.salud / max(1., v.salud_max) < aj["danado"] / 100. and random.random() * 100 < aj["fallo_pct"]:
+        p.son("motor_seco", cat="interfaz")
+        p.decir(tr("El motor tose y no arranca: está muy dañado. Prueba otra vez, o llévalo al taller."), True)
+        return False
+    if getattr(v, "puente", False) and aj["puente"] > 0:
+        _puente(p, v)
+        return True
+    _encender(p, v)
     return True
-
 
 def guardar(p, v):
     q = getattr(v, "conductor", None)
@@ -150,7 +198,8 @@ def guardar(p, v):
     r = {k: copy.deepcopy(getattr(q, k)) for k in N._BASE if hasattr(q, k)}
     r.update(x=v.x, y=v.y, cuerpo=N.guardar_persona(q), ficha=copy.deepcopy(getattr(q, "ficha", None)))
     return {"v": 1, "vehiculo": getattr(v, "_rv_id", None), "vinculo": copy.deepcopy(d), "persona": r,
-            "motor_apagado": bool(getattr(v, "motor_apagado", False)), "en_marcha": bool(getattr(v, "en_marcha", False))}
+            "motor_apagado": bool(getattr(v, "motor_apagado", False)), "en_marcha": bool(getattr(v, "en_marcha", False)),
+            "puente": bool(getattr(v, "puente", False)), "arranque": max(0., A.numero(getattr(v, "arranque_npc", 0.)))}
 
 
 def datos_validos(p, d, ident, cerrados=()):
@@ -243,6 +292,8 @@ def cargar(p, v, d):
     q.veh, q.x, q.y = v, v.x, v.y
     v.ocupado = True
     v.motor_apagado, v.en_marcha = d.get("motor_apagado") is True, d.get("en_marcha") is True
+    v.puente = d.get("puente") is True
+    v.arranque_npc = max(0., min(F.ajustes_motor(p.datos)["puente"], A.numero(d.get("arranque"))))
     return True
 
 
@@ -275,6 +326,10 @@ def mover(p, q, dt):
     t = _cardinal(p, v, t)
     mo = v.modelo
     freno = mo["freno"] * (sistemas.factor_lluvia(v) if p.lluvia else 1.) * sistemas.factor_frenada(v) * p.factor_averia_frenos(v)
+    if getattr(v, "arranque_npc", 0.) > 0:
+        v.arranque_npc = max(0., v.arranque_npc - dt)
+        if v.arranque_npc == 0:
+            _encender(p, v)
     con_motor = not getattr(v, "motor_apagado", False) and p.gastar_combustible(v, dt)
     p.rodar(v, dt)
     if v.ardiendo >= 0 or not con_motor:
