@@ -2,7 +2,7 @@
 import math
 
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
-from . import necesidades_npc as N, pensiones, trucos_robo
+from . import necesidades_npc as N, pensiones, trucos_robo, reloj_epocas as RE, ciclo_epocas as CE
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Opcion
@@ -42,6 +42,8 @@ class Bienestar(Subsistema):
         if not s.get("v"):
             s.update(v=1, saldo=max(0, AJ.entero("reserva_inicial")), recaudado=0,
                      gastado=0, ultimo=self.p.dia)
+        if not isinstance(s.get("ultimos_epoca"), dict):
+            s["ultimos_epoca"] = {RE.epoca(self.p): entero(s.get("ultimo"), self.p.dia)}
         for clave in ("saldo", "recaudado", "gastado"):
             s[clave] = entero(s.get(clave))
         return s
@@ -53,6 +55,12 @@ class Bienestar(Subsistema):
             d = c["bienestar"] = {"servicios": {}, "paro": False, "pendiente": 0}
         if not isinstance(d.get("servicios"), dict):
             d["servicios"] = {}
+        era = RE.epoca(self.p)
+        if not isinstance(d.get("servicios_epoca"), dict):
+            d["servicios_epoca"] = {c.get("epoca_vida", era): d["servicios"]}
+        if not isinstance(d["servicios_epoca"].get(era), dict):
+            d["servicios_epoca"][era] = {}
+        d["servicios"] = d["servicios_epoca"][era]
         return c, d
 
     def _jugador(self, q):
@@ -73,11 +81,13 @@ class Bienestar(Subsistema):
             return False
         if isinstance(coste, bool) or not isinstance(coste, (int, float)) or not math.isfinite(coste) or coste < 0:
             return False
-        c, d = self._persona(beneficiario)
-        if c.get("muerto") or c.get("desaparecido") or self._jugador(beneficiario) and not E.puede_actuar(p):
+        c = C.cuerpo(p, beneficiario)
+        if (c.get("muerto") or c.get("desaparecido") or not CE.vigente(p, cuerpo=c)
+                or self._jugador(beneficiario) and not E.puede_actuar(p)):
             return False
         if servicio in ("comida_mayor", "transporte_mayor") and C.edad(p, c) < F.PROGRAMAS["residencia"]["desde"]:
             return False
+        _, d = self._persona(beneficiario)
         servicios = d.setdefault("servicios", {})
         recibo = servicios.get(servicio, {})
         recibo = recibo if isinstance(recibo, dict) else {}
@@ -156,9 +166,11 @@ class Bienestar(Subsistema):
         if not self.activo() or p.truco("dia_marmota"):
             return
         e = self.estado()
-        if dia <= entero(e.get("ultimo"), dia):
+        era = RE.epoca(p)
+        ultimo = e["ultimos_epoca"].get(era, dia - 1)
+        if dia <= entero(ultimo, dia):
             return
-        e["ultimo"] = dia
+        e["ultimo"] = e["ultimos_epoca"][era] = dia
         for q, c, r in list(C._registros(p)):
             if c.get("muerto") or c.get("desaparecido"):
                 continue
