@@ -158,7 +158,8 @@ def test_local_nativo_y_taller_armas_conservan_titulos_no_existencias(robot):
     from juego import locales as L
     p = partida(robot, permitir_trucos=False)
     pasado(p)
-    l = next(l for l in p.lugares.values() if (L.clase_de(p, l) or {}).get("id") == "bar" and not L.gestionado(p, l))
+    l = next(l for l in p.lugares.values() if (L.clase_de(p, l) or {}).get("id") == "bar" and not L.gestionado(p, l)
+        and l.tipo not in P.TIPOS_IMPERIO and l.tipo != "negocio" and not P.RH.ficha(l))
     w = next(l for l in p.lugares.values() if l.tipo == "taller_armas")
     p.j.dinero = P.precio(p, l) + P.precio(p, w) + 100
     assert P.comprar(p, l) and P.comprar(p, w)
@@ -272,3 +273,53 @@ def test_encargado_se_conserva_en_mejoras_y_dos_epocas(robot):
     pasado(p)
     assert p.j.empresa[l.id]["antiguo_propietario"]["nombre"] == puesto["nombre"]
     assert p.j.empresa[l.id]["encargado"]
+
+
+def test_muchos_regresos_cobran_cada_viaje_con_historial_acotado(robot):
+    from juego import propietarios_contratados as PC
+    p = partida(robot, permitir_trucos=False)
+    inicial = p.j.dinero
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = P.precio(p, l) + 1
+    assert P.comprar(p, l)
+    total = 0
+    limite = P.AJ.entero("historial_recibos")
+    for n in range(limite + 3):
+        tasa = P.ingreso_diario(p, l)
+        total += tasa * P.dias_acumulados()
+        ir(p, "casa_abuela")
+        assert not P.libro(p)["salidas"]
+        assert len(P.libro(p)["llegadas"]) <= limite
+        assert len(p.j.empresa[l.id]["antiguo_propietario"]["recibos"]) <= limite
+        if n < limite + 2:
+            pasado(p)
+    assert p.j.dinero == inicial + total
+    assert PC.sueldo(p, l) > 0
+    datos = p.a_dict()
+    json.dumps(datos, allow_nan=False)
+    p.app.empezar_partida(copy.deepcopy(datos))
+    assert robot.p.j.dinero == p.j.dinero
+
+
+def test_compra_remota_retiene_titular_del_perfil_de_su_epoca(robot):
+    from juego import sucesion_laboral as S
+    p = partida(robot, permitir_trucos=False)
+    l = negocio(p)
+    jefe = {"id": "titular-era", "lugar": l.id, "mapa": l.mapa, "nombre": "Titular de otra época",
+        "x": l.x, "y": l.y, "salud": 69., "muerto": False, "resuelto": False,
+        "empleados": [], "ultimo_dia": p.dia, "ingresos": 300, "saldo": 900, "dinero": 11}
+    p.j.honra.setdefault(S.CLAVE, {})[l.id] = jefe
+    ir(p, l.id)
+    S.entrando_mapa(p)
+    antes = next(q for q, registro in p._sucesion_actores.items() if registro is jefe)
+    ident = C.cuerpo(p, antes)["id"]
+    pasado(p)
+    p.j.dinero = P.precio(p, l) + 1
+    assert P.comprar(p, l)
+    assert not any(getattr(q, "_sucesion_jefe", None) == jefe["id"] for q in p.personas)
+    ir(p, l.id)
+    vivos = [q for q in p.personas if getattr(q, "_sucesion_jefe", None) == jefe["id"]]
+    assert len(vivos) == 1 and vivos[0].salud == 69.
+    assert C.cuerpo(p, vivos[0])["id"] == ident
+    assert vivos[0].empleo_temporal["id"] == jefe["id"]

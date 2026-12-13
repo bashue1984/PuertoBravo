@@ -1,8 +1,8 @@
 """Fabricación local con componentes, dinero y tiempo reales."""
 import math
 
-from . import empresa_temporal as ET, espiritu_estado as E, ciclo_vida as C
-from . import epocas, rehabilitacion as RH, vehiculos_epocas as VE
+from . import empresa_temporal as ET, espiritu_estado as E, ciclo_vida as C, realismo_vehiculos as RV
+from . import epocas, rehabilitacion as RH, vehiculos_epocas as VE, alivio_actividades as AA
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -37,6 +37,8 @@ def motivo(p, l, modelo):
         return tr("Debes estar en tu fábrica restaurada para fabricar un vehículo.")
     if p.modelos.get(modelo.get("id")) is not modelo or not disponible(p, modelo):
         return tr("Ese modelo todavía no se fabrica aquí. Trae un ejemplar de otra época o introduce su plano.")
+    if modelo.get("barco") and VE.puerto(p) is None:
+        return tr("No hay un embarcadero disponible en esta época.")
     piezas, euros, _ = coste(modelo)
     if p.j.objetos.get(RH.COMPONENTES, 0) < piezas:
         return tr("No tienes los componentes necesarios.")
@@ -54,7 +56,8 @@ def fabricar(p, l, modelo):
     if recibo is None:
         return None
     piezas, euros, horas = coste(modelo)
-    p.pasar_horas(horas)
+    if AA.pasar(p, horas, recibo) is None:
+        return None
     # El reloj puede cambiar de cuerpo, agotar fondos o completar otro encargo.
     if not ET.vigente(p, recibo) or motivo(p, l, modelo):
         return None
@@ -67,11 +70,17 @@ def fabricar(p, l, modelo):
     v.mio, v.mio_n, v.propio = True, p.mio_sec, True
     v.cerrado = False
     VE.ident(v)
-    p.ultimo_veh = v
+    if modelo.get("barco"):
+        ficha = p._veh_fuera_dict(v)
+        RV.guardar_vehiculo(v, ficha, movimiento=True)
+        VE.amarrar(p, ficha, {"modelo": modelo["id"], "nombre": v.nombre, "astillero": {}})
+        p.quitar_vehiculo(v)
+    else:
+        p.ultimo_veh = v
     ET.confirmar(p, recibo)
     p.j.stats["vehiculos_fabricados"] = p.j.stats.get("vehiculos_fabricados", 0) + 1
     p.son("mision_ok", cat="interfaz")
-    p.decir(tr("Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado y su modelo puede producirse en ambas épocas.").format(
+    p.decir(tr("Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado, o amarrado si es un barco, y su modelo puede producirse en ambas épocas.").format(
         nombre=v.nombre, piezas=piezas, euros=euros), True)
     return v
 

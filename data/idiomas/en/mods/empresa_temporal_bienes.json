@@ -59,7 +59,6 @@
     "Ese modelo todavía no se fabrica aquí. Trae un ejemplar de otra época o introduce su plano.": "That model cannot be built here yet. Bring a vehicle from another era or introduce its blueprint.",
     "No tienes los componentes necesarios.": "You do not have the required components.",
     "No tienes dinero suficiente para fabricar ese vehículo.": "You do not have enough money to manufacture that vehicle.",
-    "Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado y su modelo puede producirse en ambas épocas.": "You manufacture {nombre} using {piezas} components and {euros} euros. It is parked nearby, and its model can be produced in both eras.",
     "{nombre}: {piezas} componentes, {euros} euros y {horas} horas": "{nombre}: {piezas} components, {euros} euros and {horas} hours",
     "Fabrica un ejemplar real. Consume componentes y dinero después del tiempo de trabajo, si sigues siendo la misma persona en la misma fábrica. El éxito conserva su plano; cancelar o carecer de recursos no lo descubre.": "Manufacture one real vehicle. Components and money are consumed after the work time if you are still the same person at the same factory. Success preserves its blueprint; cancellation or missing resources do not discover it.",
     "Fabricación de vehículos": "Vehicle manufacturing",
@@ -78,6 +77,9 @@
     "Identificador": "Identifier",
     "Tipos que no son inmuebles": "Types that are not properties",
     "El antiguo propietario sigue contratado como encargado.": "The former owner remains employed as manager.",
-    "{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.": "{nombre} is moored at {puerto}, with its condition and contents preserved. Your other boat remains registered."
+    "{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.": "{nombre} is moored at {puerto}, with its condition and contents preserved. Your other boat remains registered.",
+    "Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado, o amarrado si es un barco, y su modelo puede producirse en ambas épocas.": "You manufacture {nombre} using {piezas} components and {euros} euros. It is parked, or moored if it is a boat, and its model can be produced in both eras.",
+    "No hay un embarcadero disponible en esta época.": "There is no available mooring in this era.",
+    "Recibos recientes conservados": "Recent receipts to retain"
   }
 }

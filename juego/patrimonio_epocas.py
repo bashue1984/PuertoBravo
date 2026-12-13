@@ -14,7 +14,7 @@ from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("patrimonio_epocas", {
     "anio_pasado": 1929, "anio_presente": 2026, "precio_edificio": 100000,
-    "precio_monumento": 250000,
+    "precio_monumento": 250000, "historial_recibos": 32,
 }, {"tipos_excluidos": ["salida", "cruce", "marcador", "agua", "entrada"]})
 CAMPOS = ("muebles", "empresa", "alquiladas", "rehabilitaciones", "locales")
 
@@ -215,6 +215,7 @@ class PatrimonioEpocas(Subsistema):
         if viaje["origen"] != V.PASADO or viaje.get("destino") != V.PRESENTE:
             return
         e = libro(p)
+        e["salidas"] = {k: v for k, v in e["salidas"].items() if k == viaje["id"]}
         if viaje["id"] in e["salidas"] or viaje["id"] in e["llegadas"]:
             return
         bienes = copy.deepcopy(cartera(p)["titulos"])
@@ -233,10 +234,13 @@ class PatrimonioEpocas(Subsistema):
         if l is None or viaje.get("linea") != l["id"]:
             return
         e = libro(p)
-        if viaje["id"] in e["llegadas"]:
+        if viaje["id"] in e["llegadas"] or viaje["numero"] <= cartera(p).get("ultima_llegada", 0):
             return
         aplicar(p)
-        salida = e["salidas"].get(viaje["id"])
+        cartera(p)["ultima_llegada"] = viaje["numero"]
+        while len(e["llegadas"]) >= max(1, AJ.entero("historial_recibos")):
+            e["llegadas"].pop(next(iter(e["llegadas"])))
+        salida = e["salidas"].pop(viaje["id"], None)
         if not salida or salida["linea"] != l["id"]:
             e["llegadas"][viaje["id"]] = {"linea": l["id"], "cuerpo": C.cuerpo(p)["id"], "dias": 0, "negocios": 0, "rentas": 0}
             return

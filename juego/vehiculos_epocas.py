@@ -5,6 +5,9 @@ import uuid
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import viajes_temporales as VT, realismo_vehiculos as RV
 from .i18n import tr
+from .ajustes import Ajustes
+
+AJ = Ajustes("patrimonio_epocas", {"historial_recibos": 32})
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -88,9 +91,43 @@ def limpiar_fichas(p, token):
 def prototipo(p, modelo):
     """Un ejemplar traído permite fabricar; su mera llegada no publica el plano."""
     instancias = ET.consultar(p).get("vehiculos", {}).get("instancias", {})
-    return next((v for v in p.vehiculos if not v.muerto and v.salud > 0
+    vivo = next((v for v in p.vehiculos if not v.muerto and v.salud > 0
         and v.modelo["id"] == modelo and getattr(v, "_rv_id", None) in instancias
         and instancias[v._rv_id].get("era") == ET.epoca(p)), None)
+    return vivo or next((b for b in p.j.barcos if b.get("modelo") == modelo
+        and de_ficha(b) in instancias and instancias[de_ficha(b)].get("era") == ET.epoca(p)), None)
+
+
+def puerto(p):
+    era = ET.epoca(p)
+    puertos = [l for l in p.lugares.values() if l.tipo == "embarcadero"
+        and ("1929" if getattr(p.mapas[l.mapa], "epoca", None) == 1929 else "presente") == era]
+    return min(puertos, key=lambda l: (l.mapa != p.mundo.id, (l.x-p.j.x)**2 + (l.y-p.j.y)**2, l.id)) if puertos else None
+
+
+def amarrar(p, ficha, barco):
+    l = puerto(p)
+    if l is None:
+        return None
+    d = copy.deepcopy(barco or {})
+    d.update(copy.deepcopy(ficha))
+    d.update(en=l.id, mapa=l.mapa, x=l.x, y=l.y)
+    token = de_ficha(d)
+    previo = next((b for b in p.j.barcos if token and de_ficha(b) == token), None)
+    if previo is not None:
+        return previo
+    p.j.barcos.append(d)
+    return d
+
+
+def resumir(estado, fila, viaje):
+    token = fila["id"]
+    fila.clear()
+    fila.update(id=token, viaje=viaje["id"], numero=viaje["numero"], entregado=True)
+    anteriores = [k for k, f in estado["traslados"].items() if f.get("entregado") and k != viaje["id"]]
+    limite = max(1, AJ.entero("historial_recibos"))
+    for k in anteriores[:max(0, len(anteriores) + 1 - limite)]:
+        estado["traslados"].pop(k)
 
 
 @registrar
@@ -106,6 +143,7 @@ class VehiculosEpocas(Subsistema):
         if not VT.salida_vigente(p, viaje):
             return
         d = estado(p)
+        d["traslados"] = {k: f for k, f in d["traslados"].items() if f.get("entregado") or k == viaje["id"]}
         s = d["seleccion"]
         if not isinstance(s, dict) or viaje["id"] in d["traslados"]:
             return
@@ -149,23 +187,15 @@ class VehiculosEpocas(Subsistema):
         token = fila["id"]
         if fila["barco"]:
             era = ET.epoca(p)
-            puertos = [l for l in p.lugares.values() if l.tipo == "embarcadero"
-                and ("1929" if getattr(p.mapas[l.mapa], "epoca", None) == 1929 else "presente") == era]
-            if not puertos:
+            documento = amarrar(p, f, fila["barco"])
+            if documento is None:
                 return
-            puerto = min(puertos, key=lambda l: (l.mapa != p.mundo.id, (l.x-p.j.x)**2 + (l.y-p.j.y)**2, l.id))
-            documento = copy.deepcopy(fila["barco"])
-            documento.update(f)
-            documento["en"] = puerto.id
-            # Los barcos tienen una lista nativa de amarres y un único barco
-            # actualmente a flote. El traslado no pisa ese segundo registro.
-            if not any(de_ficha(b) == token for b in p.j.barcos):
-                p.j.barcos.append(documento)
-            fila["entregado"] = True
+            amarre = p.lugares[documento["en"]]
+            resumir(d, fila, viaje)
             d["instancias"][token] = {"modelo": f["modelo"], "era": era,
                 "origen": viaje["origen"], "viaje": viaje["id"], "cuerpo": C.cuerpo(p)["id"]}
             p.decir(tr("{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.").format(
-                nombre=documento.get("nombre", f["modelo"]), puerto=puerto.nombre), True)
+                nombre=documento.get("nombre", f["modelo"]), puerto=amarre.nombre), True)
             return
         actual = next((v for v in p.vehiculos if getattr(v, "_rv_id", None) == token), None)
         limpiar_fichas(p, token)
@@ -180,7 +210,7 @@ class VehiculosEpocas(Subsistema):
         actual.ia, actual.vel, actual.ocupado = None, 0., False
         actual.plaza = None
         p.ultimo_veh = actual
-        fila["entregado"] = True
+        resumir(d, fila, viaje)
         d["instancias"][token] = {"modelo": f["modelo"], "era": ET.epoca(p),
             "origen": viaje["origen"], "viaje": viaje["id"], "cuerpo": C.cuerpo(p)["id"]}
         p.decir(tr("{nombre} llega contigo, estacionado y con su estado y contenido conservados. Transportarlo todavía no desbloquea su fabricación.").format(nombre=actual.nombre), True)

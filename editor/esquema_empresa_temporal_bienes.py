@@ -9,6 +9,7 @@ def aplicar(esquemas, secciones):
             ("anio_presente", tr("Año del presente"), 1, 9999),
             ("precio_edificio", tr("Precio de edificios sin valoración nativa"), 1, 1000000000),
             ("precio_monumento", tr("Precio de monumentos sin valoración nativa"), 1, 1000000000),
+            ("historial_recibos", tr("Recibos recientes conservados"), 1, 1000),
         )),
         ("fabricacion_vehiculos", tr("Fabricación de vehículos"), (
             ("componentes_por_cien_kg", tr("Componentes por cien kilos"), 1, 1000000),

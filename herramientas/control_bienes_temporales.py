@@ -5,7 +5,7 @@ import sys
 
 raiz = Path(__file__).resolve().parents[1]
 controles = [
-    ("juego/patrimonio_epocas.py", 'if viaje["id"] in e["llegadas"]:', 'if False:',
+    ("juego/patrimonio_epocas.py", 'if viaje["id"] in e["llegadas"] or viaje["numero"] <= cartera(p).get("ultima_llegada", 0):', 'if False:',
      "pruebas/test_patrimonio_epocas.py", "dos_oyentes"),
     ("juego/honrado.py", 'if e.get("antiguo_propietario"):', 'if False:',
      "pruebas/test_patrimonio_epocas.py", "antiguo_propietario_metadata"),
@@ -20,7 +20,10 @@ for nombre, viejo, nuevo, prueba, seleccion in controles:
     texto = original.decode("utf-8")
     assert viejo in texto
     try:
-        ruta.write_text(texto.replace(viejo, nuevo), encoding="utf-8")
+        roto = texto.replace(viejo, nuevo)
+        if nombre.endswith("patrimonio_epocas.py"):
+            roto = roto.replace('salida = e["salidas"].pop(viaje["id"], None)', 'salida = e["salidas"].get(viaje["id"])')
+        ruta.write_text(roto, encoding="utf-8")
         r = subprocess.run([sys.executable, "-m", "pytest", prueba, "-k", seleccion, "-q", "--tb=short"], cwd=raiz)
         assert r.returncode == 1, (nombre, r.returncode)
         print("CONTROL DETECTADO:", nombre, flush=True)

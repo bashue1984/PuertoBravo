@@ -184,3 +184,54 @@ def test_barco_importado_se_amarra_sin_pisar_barco_actual(robot):
     p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     assert robot.p.j.barco_actual == previo
     assert len([b for b in robot.p.j.barcos if V.de_ficha(b) == token]) == 1
+
+
+def test_fabricar_barco_conserva_registro_anterior_y_prototipo_amarrado(robot):
+    p, l = _fabrica(robot)
+    modelo = next(m for m in p.modelos.values() if m.get("barco") and F.disponible(p, m))
+    previo = {"modelo": modelo["id"], "nombre": "Ya navegando", "salud": 80}
+    p.j.barco_actual = copy.deepcopy(previo)
+    piezas, euros, _ = F.coste(modelo)
+    p.j.objetos[R.COMPONENTES] = piezas
+    p.j.dinero = euros + 10000
+    v = F.fabricar(p, l, modelo)
+    assert v is not None and v not in p.vehiculos
+    assert p.j.barco_actual == previo and p.j.objetos[R.COMPONENTES] == 0
+    doc = next(b for b in p.j.barcos if V.de_ficha(b) == v._rv_id)
+    assert doc["modelo"] == modelo["id"] and doc["salud"] > 0
+    assert ET.conocido(p, "vehiculo", modelo["id"])
+
+
+@pytest.mark.parametrize("fraccion", [0., .5])
+def test_fabricacion_sin_tiempo_completo_no_cobra_ni_produce(robot, monkeypatch, fraccion):
+    p, l = _fabrica(robot)
+    modelo = p.modelos["taxi"]
+    piezas, euros, horas = F.coste(modelo)
+    p.j.objetos[R.COMPONENTES] = piezas
+    p.j.dinero = euros
+    antes = copy.deepcopy((p.j.dinero, p.j.objetos, p.j.stats))
+    existentes = list(p.vehiculos)
+    def incompleto(h):
+        p.eventos.emitir("pasar_horas", horas=h * fraccion, dormir=False)
+    monkeypatch.setattr(p, "pasar_horas", incompleto)
+    assert F.fabricar(p, l, modelo) is None
+    assert (p.j.dinero, p.j.objetos, p.j.stats) == antes
+    assert p.vehiculos == existentes and not ET.conocido(p, "vehiculo", modelo["id"])
+
+
+def test_resumenes_de_traslados_no_guardan_copias_completas(robot):
+    p, _, v = trasladado(robot)
+    limite = V.AJ.entero("historial_recibos")
+    for i in range(limite + 2):
+        assert V.seleccionar(p, v)
+        if ET.epoca(p) == "presente":
+            pasado(p)
+        else:
+            ir(p, "casa_abuela")
+        v = next(q for q in p.vehiculos if getattr(q, "_rv_id", None) == v._rv_id)
+        filas = V.estado(p)["traslados"]
+        assert len(filas) <= limite
+        assert all(f.get("entregado") and "ficha" not in f and "barco" not in f for f in filas.values())
+    token = v._rv_id
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    assert len([q for q in robot.p.vehiculos if getattr(q, "_rv_id", None) == token]) == 1

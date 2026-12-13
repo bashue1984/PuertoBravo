@@ -4,6 +4,9 @@ import copy
 from . import vidas_epocas as V, locales as LO, rehabilitacion as RH
 from . import sucesion_laboral as SL
 from .honrado import AJ as HON
+from .ajustes import Ajustes
+
+AJ = Ajustes("patrimonio_epocas", {"historial_recibos": 32})
 
 
 def origen(p, l):
@@ -45,6 +48,8 @@ def contratar(p, l, precio):
 
 
 def sueldo(p, l):
+    if LO.gestionado(p, l):
+        return 0
     if l.tipo == "negocio" or RH.restaurado(p, l):
         return max(0, int(RH.dato_negocio(p, l, "ingresos", 0) * HON("encargado_sueldo") / 100))
     e = p.j.locales.get(l.id, {})
@@ -61,6 +66,7 @@ def abonar(p, l, dias, recibo):
     if not isinstance(puesto, dict) or recibo in puesto["recibos"] or dias <= 0:
         return 0
     puesto["recibos"].append(recibo)
+    del puesto["recibos"][:-max(1, AJ.entero("historial_recibos"))]
     n = sueldo(p, l) * dias
     puesto["cobrado"] += n
     _, anterior = origen(p, l)
