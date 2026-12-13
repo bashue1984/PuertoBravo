@@ -10,7 +10,7 @@ import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
-from . import guardado_idiomas, reloj_juego, posesion_estado
+from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -178,6 +178,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mapas = app.mapas
         __import__("juego.mudanza", fromlist=["x"]).limpiar_mapas(self.mapas)     # la casa de la pareja de otra partida, fuera (mudanza.py)
         __import__("juego.constructor", fromlist=["x"]).limpiar_mapas(self.mapas)  # las parcelas y edificios de otra partida, fuera (constructor.py, issue 91)
+        premisas_identidad.limpiar_mapas(self.mapas)
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
@@ -345,9 +346,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             vuelo_libre.cargar(self, guardado)
         self._reponer_veh_fuera()
         self._reponer_mis_vehiculos()
-        for _ in range(int(self.j.guardaespaldas)):
+        for _ in range(0 if self.sis.posesion.vista_remota() else int(self.j.guardaespaldas)):
             self.crear_aliado()
-        if self.j.perro and self.mundo.tipo != "mar" and not self.j.perro_en_casa:
+        if self.j.perro and self.mundo.tipo != "mar" and not self.j.perro_en_casa and not self.sis.posesion.vista_remota():
             self.crear_perro()
         from . import trucos_ferrocarril
         trucos_ferrocarril.cargar(self)
@@ -716,12 +717,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return escena.guardado(self.a_dict)
         from . import guardado_mundo
         px, py = guardado_mundo.preparar(self)
-        j = self.j.a_dict()
-        j["x"], j["y"] = px, py
-        j["mapa"] = self.mundo.id
-        if self.mundo.tipo == "recinto":                         # en el pabellón o la galería no se queda nadie: la partida te deja en su puerta
-            j["mapa"], j["x"], j["y"] = self.vuelta_arena()
-        j["guardaespaldas"] = sum(1 for p in self.personas if p.tipo == "aliado" and not p.muerto and not getattr(p, "de_banda", False))
+        j = guardado_mundo.jugador(self, px, py)
         d = {"version": FORMATO, "jugador": j, "reloj": self.reloj, "dia": self.dia, "momento": time.time(),
              "fallos": dict(self.fallos), "decisiones": dict(self.decisiones), "saltadas": list(self.saltadas),
              "completadas": list(self.completadas), "lluvia": self.lluvia, "atracadas": self.atracadas,
@@ -828,6 +824,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sis.mundo_abierto.al_cargar(fecha if isinstance(fecha, (int, float)) else None)      # tus negocios, mientras no estabas (mundo_abierto.py)
         self.mundo = self.mapas.get(self.j.mapa) or self.app.mundo
         self.j.mapa = self.mundo.id
+        self.mundo = self.sis.posesion.mapa_carga(d) or self.mundo
         __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
         self.veh_guardado = d.get("veh")
         self.veh_fuera = d.get("veh_fuera")
@@ -849,7 +846,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.j.puntos_busqueda = 0.0 if self.cfg["sin_policia"] else puntos
         self.j.estrellas = 0
         from . import agua_libre
-        if self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y):
+        if not self.sis.posesion.vista_remota() and (self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y)):
             self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
         from . import trucos_armas
         if self.j.arma not in self.j.armas and not trucos_armas.pendiente(self, self.j.arma):
@@ -859,6 +856,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
+        self.sis.premisas_epocas.restaurar()
         necesidades_npc.cargar(self, d.get("necesidades_npc"))
         realismo_vehiculos.cargar(self, d)
         combate_interiores.cargar(self, d.get("interiores_combate"))
@@ -2410,7 +2408,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if b["id"] != self.barrio_act:
             primera = self.barrio_act is None
             self.barrio_act = b["id"]
-            nuevo = b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
+            nuevo = not posesion_estado.activa(self) and b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
             if nuevo:
                 j.barrios_vistos.append(b["id"])
             if self.cfg["anunciar_barrios"] and not primera:
@@ -2469,7 +2467,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             d = math.hypot(l.x - x, l.y - y)
             if d <= radio and (mejor is None or d < mejor[0]):
                 mejor = (d, l)
-            alc = 160 * self.ast_alcance_mar() if self.mundo.tipo == "mar" else 48      # de noche, con las luces del astillero, más lejos
+            alc = 160 * (1 if posesion_estado.activa(self) else self.ast_alcance_mar()) if self.mundo.tipo == "mar" else 48      # de noche, con las luces del astillero, más lejos
             if d < alc + 7 and self.cfg["localizador"]:
                 activos.add(l.id)
                 if l.id not in self.canales_lugar:
@@ -2498,7 +2496,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if nuevo is not self.lugar_act:
             self.lugar_act = nuevo
             if nuevo:
-                if nuevo.id not in j.visitados and self.mundo.tipo not in ("recinto", "interior"):
+                if not posesion_estado.activa(self) and nuevo.id not in j.visitados and self.mundo.tipo not in ("recinto", "interior"):
                     j.visitados.append(nuevo.id)
                 if self.cfg["anunciar_lugares"]:
                     extra = ""

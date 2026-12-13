@@ -14,6 +14,7 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import premisas_identidad as PI
 from . import estres_personas as EP
 from . import comida_lotes as CL
 from .i18n import tr
@@ -277,6 +278,7 @@ class Compra:
 
     def tipo_tienda(self, l):
         """La clase de tienda que es un lugar (qué pasillos tiene y cómo de cara es), o None si allí no se vende comida para casa."""
+        l = PI.origen(self, l)
         if l is None or l.tipo != "tienda":
             return None
         tipos = tipos_tienda(self)
@@ -304,18 +306,25 @@ class Compra:
 
     def oferta_de(self, l):
         """El producto que esa tienda tiene hoy de oferta (su identificador), o None. Cambia cada día y en cada tienda."""
-        if AJ("oferta_descuento") <= 0:
+        l = PI.origen(self, l)
+        if l is None or AJ("oferta_descuento") <= 0:
             return None
         genero = [x["id"] for _, lista in self.surtido(l) for x in lista]
         return random.Random(f"{self.j.semilla}-{self.dia}-oferta-{l.id}").choice(genero) if genero else None
 
     def agotado(self, l, prod):
         """Hoy no queda de eso en esa tienda. Cambia cada día y en cada tienda; lo que está de oferta no se agota."""
+        l = PI.origen(self, l)
+        if l is None:
+            return True
         if prod["id"] == self.oferta_de(l):
             return False
         return random.Random(f"{self.j.semilla}-{self.dia}-falta-{l.id}-{prod['id']}").random() * 100 < AJ("falta_prob")
 
     def precio_producto(self, l, prod):
+        l = PI.origen(self, l)
+        if l is None:
+            return 0
         tipo = self.tipo_tienda(l) or {}
         f = self.mercado("comida", l.id) * (_num(tipo, "recargo", 100) or 100) / 100.0
         if prod["id"] == self.oferta_de(l):
@@ -434,6 +443,8 @@ class Compra:
 
     def comprar_productos(self, l, cosas, *, servicio=None, permiso=None, solicitud=None):
         """Paga unos productos ({identificador: cantidad}) y te los llevas encima. Devuelve True si se ha comprado."""
+        if not PI.permite_compra(self, l):
+            return False
         comercio = getattr(self.sis, "comercio_local", None)
         if comercio is not None and comercio.negocio(l) is not None:
             if not isinstance(cosas, dict) or len(cosas) != 1:
@@ -463,6 +474,8 @@ class Compra:
     def robar_productos(self, l, cosas, rng=random):
         """Sales de la tienda con la cesta sin pasar por caja. Te lo llevas todo; si te ven, es un hurto: cae búsqueda,
         baja tu prestigio y la tienda te recuerda unos días. Devuelve (te_han_visto, frase)."""
+        if not PI.permite_compra(self, l):
+            return False, ""
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
         n = sum(cosas.values())
         quedan = self.encima_cabe(n)
@@ -476,7 +489,7 @@ class Compra:
         if not visto:
             return False, AJ.frase("frases_robo_limpio", rng)
         if AJ("robo_recuerdo") >= 1:
-            self.j.locales_vetados[l.id] = {"hasta": self.dia + AJ.entero("robo_recuerdo"), "modo": "cerrado"}
+            self.j.locales_vetados[PI.clave(self, l)] = {"hasta": self.dia + AJ.entero("robo_recuerdo"), "modo": "cerrado"}
         self.son("grito", vol=0.5)
         if AJ("robo_puntos") > 0:
             self.delito(AJ("robo_puntos"), tr("hurto en una tienda"), siempre=True)

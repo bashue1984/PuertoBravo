@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import necesidades_npc as N, ciclo_vida as C, inventario_npc as I
-from . import nucleo_espiritu as NS, nucleo_estado as NE
+from . import nucleo_espiritu as NS, nucleo_estado as NE, personal_retiro
 from .entidades import Persona
 from .i18n import tr
 
@@ -124,6 +124,9 @@ class Personal:
         self.actores[k] = q
         self._guardar(l, q)
         return q if not q.muerto and not NE.espiritual(p, q) else None
+
+    def retirar(self, l):
+        return personal_retiro.retirar(self, l)
 
     def guardar(self):
         for k, q in list(self.actores.items()):

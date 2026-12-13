@@ -495,15 +495,22 @@ def baja(p, q, causa_jugador, autor=None):
         return
     if not isinstance(getattr(q, "ciclo_vida", None), dict) and not activo(p) and not getattr(p.j, "ciclo_vida", None):
         return
-    c = cuerpo(p, q)
+    cerrar_cuerpo(p, cuerpo(p, q), causa_jugador)
+
+
+def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
+    """Una muerte comprobada cierra el cuerpo canónico y sus alias guardados."""
+    if not local(p) or not isinstance(c, dict) or not c.get("id"):
+        return False
     c["muerto"] = True
-    c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", "violencia"))
+    c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", causa))
     c["causa_jugador"] = bool(causa_jugador)
     e = getattr(p.j, "ciclo_vida", {}) or {}
     for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
         for r in e.get(grupo, {}).values():
             if r.get("cuerpo", {}).get("id") == c["id"]:
                 r["cuerpo"], r["muerto"] = c, True
+    return True
 
 
 def _agonia(p, q, c, r, minutos, jugador):

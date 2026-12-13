@@ -4,7 +4,7 @@ import random
 import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
-from . import menus_infancia_diario as expediente
+from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
@@ -27,6 +27,7 @@ def resultado(s, r):
     if not r.get("ok"):
         s.p.app.son("error")
         mensajes = {
+            "asistencia_cubierta": tr("La asistencia de este período escolar ya está completada. No se registra ninguna falta, no se quitan salidas y no pasa tiempo."),
             "asistencia_realizada": tr("La jornada lectiva de hoy ya está registrada. No puedes contar otra clase en casa o en el centro hasta el siguiente día lectivo."),
             "no_lectivo": tr("Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles."),
             "interrumpida": tr("La actividad no terminó. No recibes recompensas por completarla."),
@@ -93,7 +94,7 @@ def ofrecer_espera(s, ficha, menu, motivo):
 def actividad(s, ficha, menu):
     if not vigente(s, menu) or s.datos.get("fase") != "infancia" or s.avanzando:
         return
-    validacion = s.reglas.realizar(s.datos, s.edad, ficha["id"], s.p.dia, acierto=False)
+    validacion = s.reglas.realizar(s.datos_actividad(), s.edad, ficha["id"], s.p.dia, acierto=False)
     motivo = s.motivo_lugar(ficha["id"]) or (validacion["motivo"] if not validacion["ok"] else "")
     if motivo:
         if not ofrecer_espera(s, ficha, menu, motivo):
@@ -196,6 +197,9 @@ class MenuInfancia(Menu):
                       ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
                Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        if 16 <= s.edad < 18:
+            ops.append(Opcion(tr("Autonomía: actividades apropiadas para tu edad") if autonomia.demostrada(s.p) else tr("Autonomía: revisa las notas y la asistencia"),
+                              ayuda=tr("Con dieciséis o diecisiete años, solo las malas notas realmente evaluadas y la baja asistencia juntas limitan la autonomía. Se exigen al menos cuatro evaluaciones y cuatro jornadas registradas; ambos porcentajes deben quedar por debajo del cincuenta por ciento. Los errores de práctica, pasar notas, un año nuevo y los datos desconocidos no demuestran malos resultados. Las acciones para adultos siguen bloqueadas.")))
         if ciclo_vida.cuerpo(s.p).get("muerto"):
             ops.append(Opcion(tr("Continuar después de esta vida"), s.continuar_muerte,
                               ayuda=tr("Usa la sucesión o la Nueva partida más del juego.")))
@@ -210,7 +214,7 @@ class MenuInfancia(Menu):
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
             reglas = Reglas(s.p.datos.get("infancia_actividades", []))
-            for ficha in reglas.opciones(s.edad):
+            for ficha in s.opciones():
                 estado = (tr("Cuidado disponible siempre.") if ficha.get("cuidado") else
                           tr("Completada este año; puedes repetirla como práctica sin otro premio.")
                           if reglas.completada(s.datos, ficha["id"], s.p.dia) else

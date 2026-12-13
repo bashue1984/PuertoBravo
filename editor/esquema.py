@@ -1816,8 +1816,9 @@ esquema_pertenencias_infancia.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_comercios_historicos, esquema_interiores  # noqa: E402
 esquema_comercios_historicos.aplicar(ESQUEMAS, SECCIONES)
 esquema_interiores.aplicar(ESQUEMAS, c, TIPOS_LUGAR)
-from . import esquema_interiores_fisicos  # noqa: E402
+from . import esquema_interiores_fisicos, esquema_premisas_epocas  # noqa: E402
 esquema_interiores_fisicos.aplicar(ESQUEMAS, c, SECCIONES)
+esquema_premisas_epocas.aplicar(ESQUEMAS, c, SECCIONES)
 from . import esquema_prision_prologo  # noqa: E402
 esquema_prision_prologo.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_estres_personas  # noqa: E402

@@ -24,7 +24,7 @@ from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as N
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 _EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
-           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor")
+           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
 
@@ -629,7 +629,8 @@ def cargar_persona(q, d):
                 a[k] = max(0, _num(a[k]))
 
 
-def guardar(p, actores=None, mapa=None):
+def guardar(p, actores=None, mapa=None, actor_vista=False):
+    actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
     if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
             getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
@@ -654,7 +655,7 @@ def guardar(p, actores=None, mapa=None):
             continue
         # Los módulos de misión/guerra/policía guardan su actor y estos campos
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (inventario_npc.finito(q) or NE.miembro(p, q))):
+        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q))):
             continue
         xy = posicion_guardada(p, q)
         r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
@@ -695,12 +696,13 @@ def salir_mapa(p):
     guardar(p)
 
 
-def restaurar(p):
+def restaurar(p, aislados=False):
     from . import ciclo_vida
     ciclo_vida.soltar_pendientes(p)
     if not local(p) or not isinstance(getattr(p, "_necesidades_npc", None), dict):
         return
     e = _estado(p)
+    aislados = aislados or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     filas = e["mapas"].pop(p.mundo.id, [])
     presentes = {getattr(q, "necesidades_id", None) for q in actores(p)}
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
@@ -727,7 +729,7 @@ def restaurar(p):
         if "nucleo_rol_retirado" in r and not retirado:
             continue
         q = next(aliados, None) if r["tipo"] == "aliado" else None
-        if r["tipo"] == "aliado" and q is None and not retirado:
+        if r["tipo"] == "aliado" and q is None and not retirado and not aislados:
             continue                    # los guardaespaldas ordinarios los crea la carga nativa
         if q is not None:
             if retirado:

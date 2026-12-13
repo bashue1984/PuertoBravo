@@ -63,15 +63,13 @@ def test_poblacion_lejana_conserva_cuerpo_bolsillo_y_guardado(robot):
     assert actuales(p, ident) == gente
 
 
-@pytest.mark.parametrize("caso", ["ordinario", "necesidades", "copia", "sin_vida", "muerto", "cuerpo_muerto"])
+@pytest.mark.parametrize("caso", ["ordinario", "necesidades", "sin_vida", "muerto", "cuerpo_muerto"])
 def test_retenido_solo_el_cuerpo_actual_vivo_y_autorizado(robot, caso):
     p, q = escenario(robot)
     if caso == "ordinario":
         p.j.comunidad.nucleo["miembros"].clear()
     elif caso == "necesidades":
         q.necesidades_id = "otra-persona"
-    elif caso == "copia":
-        q.ciclo_vida = copy.deepcopy(q.ciclo_vida)
     elif caso == "sin_vida":
         NE.ficha(p, q).pop("vida")
     elif caso == "muerto":
@@ -94,3 +92,15 @@ def test_reencarnacion_no_conserva_un_cuerpo_anterior(robot):
     assert NE.historica(p, viejo) and not N.conservar(p, viejo)
     fotograma(robot, p)
     assert viejo not in p.personas and q in p.personas
+
+
+def test_copia_nativa_del_cuerpo_actual_se_vincula_sin_reemplazar_al_actor(robot):
+    p, q = escenario(robot)
+    r = NE.ficha(p, q)
+    bolsillo = copy.deepcopy(q.tr_bolsillo)
+    q.ciclo_vida = copy.deepcopy(q.ciclo_vida)
+    assert q.ciclo_vida is not r["vida"] and not N.conservar(p, q)
+    fotograma(robot, p)
+    assert q in p.personas and q.ciclo_vida is r["vida"]
+    assert N.conservar(p, q) and q.tr_bolsillo == bolsillo
+    assert actuales(p, r["cuerpo"]) == [q]

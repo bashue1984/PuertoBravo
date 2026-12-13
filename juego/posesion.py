@@ -7,6 +7,7 @@ from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
 from . import combate_interiores as CI, control_recinto as CR, vehiculo_actor as VA
+from . import agua_actor as AA, vista_posesion as VP
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -71,7 +72,7 @@ class Posesion(Subsistema):
                 or N.oculto(p, q) or getattr(q, "necesidades_npc", {}).get("fase")
                 or (any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)
                     and not (restaurando and VA.restaurable(p, q, p.j.posesion.datos)))
-                or p.mundo.tipo in ("mar", "recinto") or p.transicion):
+                or p.mundo.tipo == "recinto" or p.transicion):
             return tr("La posesión de interiores, vehículos, viajes y tareas especiales todavía no está disponible.")
         if getattr(q, "mapa", p.mundo.id) != p.mundo.id:
             return tr("La persona seleccionada ya no está disponible.")
@@ -111,10 +112,13 @@ class Posesion(Subsistema):
         self._cuerpo, self._pendiente = C.cuerpo(p)["id"], False
         self._supervision = NE.miembro(p, q)
         self.generacion = uuid.uuid4().hex
+        vista = p.j.posesion.datos.get("vista") if restaurando and VP.valida(p, p.j.posesion.datos) else None
         p.j.posesion.datos = {"v": 1, "fase": "activa", "alma_cuerpo": self._cuerpo,
                              "modo": "supervision" if self._supervision else "control",
                              "cuerpo": c["id"], "necesidades_id": q.necesidades_id,
                              "mapa": p.mundo.id, "x": q.x, "y": q.y}
+        if vista is not None:
+            p.j.posesion.datos["vista"] = vista
         self._limpiar_mandos()
         self._cerrar_menus()
         self.antes_guardar()
@@ -137,6 +141,7 @@ class Posesion(Subsistema):
                 and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
             I.transferir(p, q)
         if p.mundo is self._mundo:
+            p.j.mapa = p.mundo.id
             p.j.x, p.j.y = q.x, q.y
             p.j.rumbo = A.numero(A.estado(q).get("rumbo"))
         self._actor = self._jugador = self._mundo = None
@@ -197,7 +202,7 @@ class Posesion(Subsistema):
             return False
         if self.supervisando():
             return True
-        if VA.mover(self.p, q, dt):
+        if VA.mover(self.p, q, dt) or AA.mover(self.p, q, dt):
             return True
         A.mover(self.p, q, dt)
         if pygame.K_SPACE in MM.entrada(self.p, self.p.app.teclas):
@@ -259,6 +264,16 @@ class Posesion(Subsistema):
             self.p.decir(tr("Este viaje requiere liberar el cuerpo primero."), True)
             self.liberar("viaje")
 
+    def mapa_carga(self, guardado):
+        return VP.mapa_carga(self.p, guardado)
+
+    def guardar_vista(self, jugador):
+        return VP.guardar(self.p, jugador)
+
+    def vista_remota(self):
+        d = self.p.j.posesion.datos
+        return VP.valida(self.p, d) and self.p.j.mapa != self.p.mundo.id
+
     def invalidar_carga(self):
         self.p.j.posesion.datos = {}
         MM.limpiar(self.p.app)
@@ -271,6 +286,7 @@ class Posesion(Subsistema):
     def restaurar(self):
         if self.activa() or getattr(self.p.app, "partida", None) is not self.p:
             return False
+        self.p.sis.viaje_poseido.restaurar_objetos()
         d = self.p.j.posesion.datos
         if not isinstance(d, dict) or d.get("v") != 1 or d.get("fase") != "activa":
             return False
@@ -357,11 +373,18 @@ class Posesion(Subsistema):
                 elif v is None:
                     VA.cercano(p, q)
         if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
-            opciones.append(Opcion(tr("Salir del coche del cuerpo") if v is not None else tr("Entrar en un coche cercano con este cuerpo"),
-                coche, ayuda=tr("Usa un coche terrestre abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Detén el coche antes de salir.")))
+            opciones.append(Opcion(tr("Salir del vehículo del cuerpo") if v is not None else tr("Entrar en un coche o barco cercano con este cuerpo"),
+                coche, ayuda=tr("Usa un coche o barco abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Detén el vehículo antes de salir.")))
             if v is not None:
-                opciones.append(Opcion(tr("Alternar motor del coche del cuerpo"), motor,
+                opciones.append(Opcion(tr("Alternar motor del vehículo del cuerpo"), motor,
                     ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
+        def navegar():
+            if valido() and not self.supervisando():
+                if not AA.viajar(p, q, v):
+                    p.decir(tr("Acerca el cuerpo a un muelle enlazado y detén el barco antes de viajar."), True)
+        if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
+            opciones.append(Opcion(tr("Zarpar, atracar o salir nadando por el muelle"), navegar,
+                ayuda=tr("Viaja con el mismo cuerpo y barco. El alma conserva su mapa y sus bienes hasta que liberes el cuerpo.")))
         if not self.supervisando() and v is None and getattr(p, "_combate_interior", None) is None:
             opciones.append(Opcion(tr("Entrar en el edificio cercano con este cuerpo"), entrar_edificio,
                 ayuda=tr("Acércate a una puerta abierta. El cuerpo camina dentro con sus recursos y límites; Escape lo devuelve a la puerta. No usa las pertenencias ni los permisos del espíritu.")))
@@ -392,7 +415,9 @@ class Posesion(Subsistema):
                 p.decir(tr("Acompañas al miembro del núcleo sin dirigirlo. Q observa objetivos; M, I o Escape permiten retirarte. Conserva sus pertenencias y sigue tomando sus propias decisiones."), True)
             return True
         if VA.vehiculo(p, q) is not None:
-            if k == pygame.K_f:
+            if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                AA.viajar(p, q, VA.vehiculo(p, q))
+            elif k == pygame.K_f:
                 VA.salir(p, q)
             elif k in (pygame.K_LCTRL, pygame.K_RCTRL):
                 A.atacar(p, q)
@@ -403,12 +428,14 @@ class Posesion(Subsistema):
             elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
                 self.menu()
             elif k == pygame.K_F1:
-                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara su arma, E alterna el motor y F sale cuando el coche está detenido. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara, E alterna el motor y F sale del vehículo detenido. Enter zarpa o atraca junto a un muelle enlazado. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
             return True
         if k == pygame.K_f:
             VA.cercano(p, q)
+        elif k == pygame.K_x and AA.en_agua(p, q):
+            AA.bucear(p, q)
         elif k in A.FLECHAS:
-            if p.truco_tiempo(1.) > 0 and p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+            if p.truco_tiempo(1.) > 0 and MM.preferencia(p, "agua" if AA.en_agua(p, q) else "pie") != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 e = A.estado(q)
                 e["rumbo"] = (A.numero(e.get("rumbo")) + A.AJ("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
         elif k == pygame.K_q:
@@ -416,11 +443,12 @@ class Posesion(Subsistema):
         elif k == pygame.K_SPACE:
             A.atacar(p, q)
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
-            A.recoger(p, q)
+            if not (p.mundo.tipo == "mar" and AA.viajar(p, q)):
+                A.recoger(p, q)
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F permite entrar en un coche terrestre abierto y libre. Los viajes y los demás vehículos todavía requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche o barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos, las motos y los trenes todavía requieren liberarlo primero."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

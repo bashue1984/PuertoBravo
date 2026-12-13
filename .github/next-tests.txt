@@ -71,3 +71,16 @@ pruebas/test_nucleo_poblacion.py
 pruebas/test_lugares_recintos.py
 pruebas/test_prision_prologo.py
 pruebas/test_ayudas_infancia_prision.py
+pruebas/test_premisas_epocas.py
+pruebas/test_posesion_agua.py
+pruebas/test_nucleo_bajas.py
+pruebas/test_infancia_asistencia_autonomia.py
+pruebas/test_infancia_actividades.py
+pruebas/test_infancia_compras.py
+pruebas/test_infancia_compras_catalogo.py
+pruebas/test_infancia_educacion_casa.py
+pruebas/test_infancia_integracion.py
+pruebas/test_infancia_diario.py
+pruebas/test_infancia_expediente.py
+pruebas/test_infancia_premios_calendario.py
+pruebas/test_infancia_espera.py

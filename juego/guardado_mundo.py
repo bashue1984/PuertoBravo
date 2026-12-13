@@ -16,3 +16,15 @@ def preparar(p):
     guerras_persistentes.guardar(p)
     p.eventos.emitir("antes_guardar")
     return px, py
+
+
+def jugador(p, px, py):
+    """La ficha del alma y sus acompañantes se guarda desde su propia localidad."""
+    j = p.j.a_dict()
+    j["x"], j["y"] = px, py
+    j["mapa"] = p.mundo.id
+    if p.mundo.tipo == "recinto":
+        j["mapa"], j["x"], j["y"] = p.vuelta_arena()
+    j["guardaespaldas"] = sum(1 for q in p.personas if q.tipo == "aliado" and not q.muerto and not getattr(q, "de_banda", False))
+    p.sis.posesion.guardar_vista(j)
+    return j

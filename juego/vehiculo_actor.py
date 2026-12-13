@@ -9,7 +9,7 @@ import pygame
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_espiritu as NS
 from . import posesion_estado as PE, control_actor as A, movimiento_modos as MM
 from . import nucleo_estado as NE, justicia_npc as J, sistemas, mundo as M
-from . import fisica_conduccion as F
+from . import fisica_conduccion as F, agua_actor as AA
 from .entidades import Persona
 from .i18n import tr
 
@@ -29,7 +29,7 @@ def historial(datos):
 
 def soportado(v):
     mo = v.modelo
-    return (not any(mo.get(k) for k in ("vuela", "barco", "ferroviario", "moto", "sin_motor"))
+    return (not any(mo.get(k) for k in ("vuela", "ferroviario", "moto", "sin_motor"))
             and mo.get("motor") not in ("motor_bici", "motor_moto", "tranvia")
             and not v.tag and v.ia in (None, "aparcado") and not getattr(v, "propio", False)
             and not (getattr(v, "delitos_vehiculo", {}) or {}).get("activo")
@@ -63,11 +63,12 @@ def restaurable(p, q, datos):
 
 def entrar(p, q, v):
     if (p.truco_tiempo(1.) <= 0 or not PE.dirigido(p, q) or NE.miembro(p, q) or vehiculo(p, q) is not None
-            or getattr(p, "_combate_interior", None) is not None or p.mundo.tipo in ("mar", "recinto", "interior")
+            or getattr(p, "_combate_interior", None) is not None or p.mundo.tipo in ("recinto", "interior")
+            or p.mundo.tipo == "mar" and not v.modelo.get("barco")
             or v not in p.vehiculos or not soportado(v) or v.muerto or v.salud <= 0
             or v.cerrado or v.ocupado or getattr(v, "pasajeros", ()) or abs(v.vel) > .5
             or q.dist(v.x, v.y) > 4 or A.inmovil(p, q)):
-        p.decir(tr("Este cuerpo necesita un coche terrestre libre, abierto y detenido junto a él."), True)
+        p.decir(tr("Este cuerpo necesita un coche o barco libre, abierto y detenido junto a él."), True)
         return False
     N._preparar(p, q)
     if not getattr(v, "_rv_id", None):
@@ -117,6 +118,8 @@ def salir(p, q, *, forzado=False):
         p.decir(tr("Detén el coche antes de salir del cuerpo conductor."), True)
         return False
     q.x, q.y = p.mundo.punto_libre(v.x + 3., v.y)
+    if p.mundo.tipo == "mar":
+        AA.entrar(p, q)
     A.estado(q)["rumbo"] = v.rumbo
     if q in getattr(v, "pasajeros", ()):
         v.pasajeros.remove(q)
@@ -299,7 +302,7 @@ def cargar(p, v, d):
 
 def _cardinal(p, v, teclas):
     v._npc_frenando = False
-    if MM.preferencia(p, "tierra") != "brujula":
+    if MM.preferencia(p, "agua" if v.modelo.get("barco") and p.mundo.tipo == "mar" else "tierra") != "brujula":
         return teclas
     clave = MM.direccion(p, teclas)
     otras = set(teclas) - MM.FLECHAS
@@ -325,6 +328,10 @@ def mover(p, q, dt):
     t = set() if A.inmovil(p, q) else MM.entrada(p, p.app.teclas)
     t = _cardinal(p, v, t)
     mo = v.modelo
+    en_seco = mo.get("barco") and p.mundo.tipo != "mar"
+    if en_seco:
+        v.vel = 0.
+        t = set(t) - MM.FLECHAS
     freno = mo["freno"] * (sistemas.factor_lluvia(v) if p.lluvia else 1.) * sistemas.factor_frenada(v) * p.factor_averia_frenos(v)
     if getattr(v, "arranque_npc", 0.) > 0:
         v.arranque_npc = max(0., v.arranque_npc - dt)
@@ -345,7 +352,8 @@ def mover(p, q, dt):
     maxima = mo["vel_max"] * p.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
     maxima *= (.55 + .45 * min(1., v.salud / (.5 * v.salud_max))) * p.sis.desgaste.factor_vel(v)
     v.vel = min(v.vel, maxima)
-    F.mover(p, v, dt, t, actor=q)
+    if not en_seco:
+        F.mover(p, v, dt, t, actor=q)
     q.x, q.y = v.x, v.y
     A.estado(q)["rumbo"] = v.rumbo
     F.choques(p, v, actor=q)

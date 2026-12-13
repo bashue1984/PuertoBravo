@@ -6,7 +6,17 @@
       "gasto_correr": 8,
       "recuperar_aliento": 6,
       "giro": 45,
-      "alcance_seleccion": 40
+      "alcance_seleccion": 40,
+      "nado_velocidad": 1.7,
+      "buceo_velocidad": 1.1,
+      "nado_gasto": 1.1,
+      "nado_reposo": 0.35,
+      "aire_segundos": 30,
+      "aire_recuperar": 12,
+      "aire_dano": 15,
+      "ahogo_dano": 15,
+      "ahogo_intervalo": 1,
+      "muelle_distancia": 30
     }
   ]
 }

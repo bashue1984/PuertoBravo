@@ -4,7 +4,7 @@ import math
 import pygame
 
 from . import plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
-from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial
+from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI
 from .personal_interiores import Personal
 from .interior_compra import Compras
 from .caja_clientes import CajaClientes
@@ -49,9 +49,12 @@ class InterioresFisicos(Subsistema):
 
     def abierto(self, l):
         p = self.p
-        veto = p.j.locales_vetados.get(l.id, {})
+        origen = PI.origen(p, l)
+        if origen is None:
+            return False
+        veto = p.j.locales_vetados.get(origen.id, {})
         return (not (veto and p.dia <= int(veto.get("hasta", 0)))
-                and p.lugar_abierto(l) and encuentros.local_abierto(p, l)[0])
+                and p.lugar_abierto(origen) and encuentros.local_abierto(p, l)[0])
 
     def permite_entrada(self, l):
         p = self.p
@@ -124,6 +127,8 @@ class InterioresFisicos(Subsistema):
     def antes(self, s):
         if s.plano is None:
             return True
+        if PI.es_alias(s.l):
+            self.p.sis.premisas_epocas.reconciliar()
         if not self.vigente(s):
             return False
         s._dependiente_fisico = self.personal.preparar(s.l, s.plano)

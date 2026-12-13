@@ -6,7 +6,7 @@ import pygame
 import pytest
 
 from editor import modelo
-from juego import ciclo_vida as C, vidas_epocas as V, familia_historica as F
+from juego import ciclo_vida as C, vidas_epocas as V, familia_historica as F, empresa_temporal as ET
 from juego import familia_cuidados as FC, infancia_diario as ID, espiritu_estado as E
 from juego import menus_historica as UI, doble_jugador as D
 from juego.historia_ajustes import AJ
@@ -98,7 +98,8 @@ def test_ida_vuelta_no_copia_bienes_edad_ni_padres(robot):
     assert C.cuerpo(p).get("padres") == []
     assert not set(ids).intersection(C.estado(p)["familia"])
     assert p.j.dinero != 45678 and p.j.objetos.get("linterna", 0) != 7
-    assert "casa_abuela" not in p.j.propiedades and p.j.conocidos != contactos
+    assert p.j.propiedades.count("casa_abuela") == 1 and p.j.conocidos != contactos
+    assert "casa_abuela" in ET.consultar(p)["patrimonio"]["lineas"][V.actual(p)["id"]]["titulos"]
     assert p.j.hab["punteria"] == 1234
     assert not p.j.comunidad.alma["revelada"]
     p.j.nombre = "Persona histórica"

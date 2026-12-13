@@ -4,7 +4,7 @@ import math
 
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E, epocas as EP
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
-from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC
+from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC, premisas_identidad as PI
 from .imperio import TIPOS as TIPOS_IMPERIO
 from . import produccion_objetos as PO, alivio_actividades as AA, propiedades_pausa as PP
 from .menus import Menu, Opcion
@@ -55,7 +55,7 @@ def cartera(p, crear=True):
 
 
 def edificio(p, l):
-    return (l is not None and p.lugares.get(l.id) is l and l.mapa in p.mapas
+    return (l is not None and not PI.es_alias(l) and p.lugares.get(l.id) is l and l.mapa in p.mapas
             and l.tipo not in AJ.lista("tipos_excluidos"))
 
 
@@ -244,7 +244,7 @@ class PatrimonioEpocas(Subsistema):
         p = self.p
         if not VT.salida_vigente(p, viaje) or not E.local(p) or viaje.get("origen") != ET.epoca(p) or viaje.get("cuerpo_id") != C.cuerpo(p)["id"]:
             return
-        sincronizar(p, incorporar=viaje["origen"] == V.PASADO)
+        sincronizar(p, incorporar=True)
         PP.salir(p)
         if viaje["origen"] != V.PASADO or viaje.get("destino") != V.PRESENTE:
             return

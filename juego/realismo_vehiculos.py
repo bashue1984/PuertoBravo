@@ -9,12 +9,12 @@ import math
 import uuid
 
 from .i18n import tr
-from . import sistemas, ajustes_vehiculo
+from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV
 
 COMPONENTES = "componentes_vehiculo"
 AMBIENTES = ("trafico", "barco")
 NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia", "bateria", "bateria_credito")
-BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "motor_roto", "motor_aviso")
+BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "vista_npc", "motor_roto", "motor_aviso")
 
 
 def _conductor():
@@ -46,7 +46,7 @@ def ruedas(v):
 def danado(p, v):
     t = getattr(p, "trabajo", None)
     auxilio = isinstance(t, dict) and t.get("fase") == "averia" and t.get("objetivo") is v
-    return (v.salud < v.salud_max or v.ardiendo >= 0 or any(getattr(v, k, False) for k in BOOLEANOS)
+    return (v.salud < v.salud_max or v.ardiendo >= 0 or any(getattr(v, k, False) for k in BOOLEANOS if k not in ("viaje_npc", "vista_npc"))
             or auxilio)
 
 
@@ -152,6 +152,7 @@ def guardar_vehiculo(v, d, movimiento=False):
         d["realismo_vehiculo"] = estado
     if movimiento:
         d["rv_movimiento"] = {k:getattr(v,k) for k in ("alt","fase","_rv_retomar_alt") if hasattr(v,k)}
+    VV.guardar(v, d)
     return d
 
 
@@ -200,6 +201,7 @@ def cargar_vehiculo(v, d, movimiento=False):
             v.fase = m["fase"]
     from . import agua_libre
     agua_libre.cargar_vehiculo(v, d)
+    VV.cargar(v, d)
 
 
 def _aire(p, v):
@@ -330,7 +332,8 @@ def _fila(p, v):
     if v.ia == "barco":
         d["destino"] = list(v.destino)
     guardar_vehiculo(v, d, movimiento=True)
-    if getattr(v, "viaje_npc", False):
+    VV.guardar(v, d)
+    if getattr(v, "viaje_npc", False) or getattr(v, "vista_npc", False):
         d["mejoras"] = copy.deepcopy(getattr(v, "mejoras", {}))
         d["nombre"] = v.nombre
         d["ardiendo"] = float(v.ardiendo)
@@ -346,19 +349,21 @@ def _fila(p, v):
     return d
 
 
-def cambiar_mapa(p):
-    con_conductor = any(getattr(v, "viaje_npc", False) for v in p.vehiculos)
+def cambiar_mapa(p, excluir=()):
+    con_conductor = any(getattr(v, "viaje_npc", False) or getattr(v, "vista_npc", False) for v in p.vehiculos)
     con_delitos = any(getattr(v, "delitos_vehiculo", None) for v in p.vehiculos)
     con_bugs = any((getattr(v, 'equipo_especial', {}) or {}).get('bug_portador') for v in p.vehiculos)
     if not local(p) or not activo(p) and not getattr(p,"_rv_mapas",None) and not con_delitos and not con_bugs and not con_conductor:
         return
     mapas = getattr(p, "_rv_mapas", {})
     anteriores = getattr(p, "_rv_pendientes", [])
-    filas = [_fila(p,v) for v in p.vehiculos if actor(p,v) and v is not p.j.veh
-             and (v.ia not in (None,"aparcado") or getattr(v,"viaje_npc",False) or getattr(v,"conductor_npc",None) or getattr(v,"delitos_vehiculo",None)
-                  or (getattr(v, 'equipo_especial', {}) or {}).get('bug_portador')) and not getattr(v,"propio",False)]
+    omitidos = {getattr(v, "_rv_id", None) for v in p.vehiculos if v in excluir
+                or getattr(v, "vista_npc", False) and p.es_mio(v)}
+    filas = [_fila(p,v) for v in p.vehiculos if actor(p,v) and v is not p.j.veh and v not in excluir
+             and (v.ia not in (None,"aparcado") or getattr(v,"viaje_npc",False) or getattr(v,"vista_npc",False) or getattr(v,"conductor_npc",None) or getattr(v,"delitos_vehiculo",None)
+                  or (getattr(v, 'equipo_especial', {}) or {}).get('bug_portador')) and not getattr(v,"propio",False) and not (getattr(v,"vista_npc",False) and p.es_mio(v))]
     vivos = {f["realismo_vehiculo"]["_rv_id"] for f in filas}
-    filas += [f for f in anteriores if f.get("realismo_vehiculo",{}).get("_rv_id") not in vivos]
+    filas += [f for f in anteriores if f.get("realismo_vehiculo",{}).get("_rv_id") not in vivos | omitidos]
     mapas[p.mundo.id] = {"vehiculos": filas, "rieles": _guardar_rieles(p)}
     p._rv_mapas = mapas
     p._rv_antes = {}
@@ -398,7 +403,7 @@ def entrando_mapa(p):
     mapa = getattr(p,"_rv_mapas",{}).get(p.mundo.id,{})
     filas = mapa.get("vehiculos",[]) if isinstance(mapa,dict) else []
     p._rv_pendientes = [copy.deepcopy(f) for f in filas if isinstance(f,dict) and f.get("modelo") in p.modelos]
-    ambientes = [f for f in p._rv_pendientes if f.get("ia") in AMBIENTES and not _viaje_guardado(f)]
+    ambientes = [f for f in p._rv_pendientes if f.get("ia") in AMBIENTES and not _viaje_guardado(f) and not f.get("realismo_vehiculo", {}).get("vista_npc")]
     if ambientes:
         # El mapa acaba de poblarse: sustituir sólo su tráfico anónimo. Los
         # vehículos propios y los controladores de trabajos no se tocan.
@@ -421,15 +426,18 @@ def entrando_mapa(p):
         bug = (f.get('equipo_especial') or {}).get('bug_portador')
         conductor = f.get('conductor_npc')
         viaje = f.get('realismo_vehiculo', {}).get('viaje_npc') is True
+        vista = f.get("realismo_vehiculo", {}).get("vista_npc") is True
+        if vista and (not VV.valido(f) or not _conductor().fila_valida(p, f)):
+            continue
         if _viaje_guardado(f) and (not viaje or f.get("ia") not in (None, "aparcado")
                 or not _conductor().fila_valida(p, f) or conductor is not None and not _conductor().datos_validos(p, conductor, ident, f.get("viajes_npc_cerrados", []))):
             continue
-        if ((row is None or row["mapa"] != p.mundo.id) and not bug and not viaje) or not ident or (f.get("salud", 0) <= 0 and not (viaje and f.get("ardiendo", -1) >= 0)) or f.get("tag"):
+        if ((row is None or row["mapa"] != p.mundo.id) and not bug and not viaje and not vista) or not ident or (f.get("salud", 0) <= 0 and not (viaje and f.get("ardiendo", -1) >= 0)) or f.get("tag"):
             continue
         candidatos = [v for v in p.vehiculos if getattr(v, "_rv_id", None) == ident
                       or row is not None and (getattr(v, "delitos_vehiculo", {}) or {}).get("id") == row["id"]
                       or bug and (getattr(v, 'equipo_especial', {}) or {}).get('bug_portador') == bug]
-        if viaje and len(candidatos) > 1:
+        if (viaje or vista) and len(candidatos) > 1:
             continue
         actual = candidatos[0] if candidatos else None
         creado = actual is None
@@ -447,7 +455,9 @@ def entrando_mapa(p):
                 actual.plaza = f.get('bug_plaza')
                 if actual.plaza is not None:
                     p.plazas_activas[actual.plaza] = actual
-        if viaje and creado:
+        if vista and creado and actual.plaza is not None:
+            p.plazas_activas[actual.plaza] = actual
+        if (viaje or vista) and creado:
             actual.puente = f.get("puente") is True
             sistemas.poner(actual, f.get("mejoras"))
             ajustes_vehiculo.cargar(actual, f)
@@ -523,7 +533,7 @@ def vehiculo_a_cabina(c,v):
 
 def _pendientes(p):
     for f in list(getattr(p,"_rv_pendientes",[])):
-        if _viaje_guardado(f):
+        if _viaje_guardado(f) or f.get("realismo_vehiculo", {}).get("vista_npc"):
             continue
         token = f.get("realismo_vehiculo",{}).get("_rv_id")
         candidatos = [v for v in p.vehiculos if actor(p,v) and v is not p.j.veh

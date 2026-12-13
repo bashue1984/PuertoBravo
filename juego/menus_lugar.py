@@ -1,6 +1,7 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
+from . import premisas_identidad as PI
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
@@ -162,6 +163,8 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         if app.pila:
             _ampliar_edificio(p, l, app.pila[-1])
         return
+    if PI.es_alias(l):
+        return p.sis.premisas_epocas.menu(l)
     p.entrar_bajo_techo(l)                                       # si te sigue el helicóptero de la policía, al entrar deja de verte
     f = {"casa": _casa, "casa_pareja": _casa, "armeria": _armeria, "tienda": _tienda, "farmacia": _farmacia, "comida": _comida,
          "pizzeria": _comida, "hospital": _hospital, "comisaria": _comisaria, "taller": _taller,

@@ -114,5 +114,47 @@
       ],
       "aproximaciones_max": 6
     }
+  ],
+  "premisas_epocas": [
+    {
+      "id": "paco_calder",
+      "nombre": "Tienda Paco de New Calder",
+      "descripcion": "La segunda puerta de Tienda Paco. Comparte el título y el catálogo de la empresa original; este local tiene su propia puerta y su propio personal.",
+      "origen": "tienda_paco",
+      "mapa": "new_calder",
+      "personal": "Dependiente de Tienda Paco en New Calder",
+      "reservas": [
+        {
+          "bloque": [
+            8,
+            5
+          ],
+          "lado": "O",
+          "pos": 36,
+          "frente": 14,
+          "separacion": 12
+        }
+      ]
+    },
+    {
+      "id": "sorrentino_bravo",
+      "nombre": "Panadería Sorrentino de Puerto Bravo",
+      "descripcion": "La segunda puerta de la Panadería Sorrentino. Comparte el título y el catálogo de la empresa original; este local tiene su propia puerta y su propio personal.",
+      "origen": "nc_panaderia",
+      "mapa": "puerto_bravo",
+      "personal": "Dependiente de la Panadería Sorrentino en Puerto Bravo",
+      "reservas": [
+        {
+          "bloque": [
+            8,
+            5
+          ],
+          "lado": "O",
+          "pos": 36,
+          "frente": 14,
+          "separacion": 12
+        }
+      ]
+    }
   ]
 }

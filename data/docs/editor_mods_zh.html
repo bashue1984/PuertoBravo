@@ -28,6 +28,8 @@ li { margin-bottom: .3em; }
 <h3 id="community-next-interiors">实体商店内部与忠诚</h3>
 <p>interiores_fisicos部分定义现有地点和地图、室内边界、实体家具、门/货架/柜台地标、员工和顾客位置，以及每步处理的室外接近人数上限。路径网格间距为0.5–2米，每边长度不超过40米，交互范围为0.5–3米。无效或不连通的布局不会启用自由漫游。普通商店保留原有每日商品供应规则；此部分不会生成库存、金钱或员工复制体。</p>
 <p>如果室内属于可选模组，应把布局放在采用格式2的依赖模组中。内置<code>new_calder_interiores.json</code>声明<code>info.requiere: ["new_calder"]</code>和<code>sin_conexion: true</code>。缺少依赖时，原生加载器会拒绝该扩展。基础数据不得引用可选地图；请使用包含所需模组的目录验证依赖布局。</p>
+<h3>水中身体与跨时代店面</h3><p>现有的 <code>posesion</code> 记录增加 <code>nado_velocidad</code>、<code>buceo_velocidad</code>、<code>nado_gasto</code>、<code>nado_reposo</code>、<code>aire_segundos</code>、<code>aire_recuperar</code>、<code>aire_dano</code>、<code>ahogo_dano</code>、<code>ahogo_intervalo</code> 和 <code>muelle_distancia</code>，用于 NPC 的有限游泳资源及码头距离。<code>premisas_epocas</code> 定义原有商店、目的地图、可翻译的名称、描述、店员姓名和街面预留位置。每处预留位置包含 <code>bloque</code>、<code>lado</code>、<code>pos</code>、<code>frente</code> 和 <code>separacion</code>。无效或被占用的位置会等待后续处理，不会移动现有建筑。自带定义依赖 New Calder 和两个实体商店的室内布局。</p>
+<p><code>infancia_autonomia</code> 记录设置 <code>edad_min</code>、<code>evaluaciones_min</code>、<code>aciertos_pct_min</code>、<code>jornadas_min</code> 和 <code>asistencia_pct_min</code>。标有 <code>autonomia</code> 的活动可提供独立活动的名称、帮助及结果文本。真实成绩与出勤必须同时达到限制条件；练习错误不计为评定不及格。</p>
 </section>
 <section id="community-neighbourhood-data">
 <h2>社区版 1.8.5.6：街区交易与送货数据</h2>

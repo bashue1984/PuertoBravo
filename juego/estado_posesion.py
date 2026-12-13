@@ -3,4 +3,4 @@ from .subsistemas import Estado
 
 
 class EstadoPosesion(Estado):
-    CAMPOS = (("datos", "posesion_datos", {}),)
+    CAMPOS = (("datos", "posesion_datos", {}), ("mundos", "posesion_mundos", {}))

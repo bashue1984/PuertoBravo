@@ -4,6 +4,7 @@ import heapq
 import math
 
 from .i18n import tr
+from . import premisas_identidad as PI
 
 
 def _numero(n):
@@ -19,11 +20,20 @@ def cargar(p, l):
     filas = p.datos.get("interiores_fisicos", [])
     if not isinstance(filas, list) or p.lugares.get(l.id) is not l:
         return None
-    filas = [d for d in filas if isinstance(d, dict) and d.get("lugar") == l.id and d.get("mapa") == l.mapa]
+    origen = PI.origen(p, l)
+    if origen is None:
+        return None
+    filas = [d for d in filas if isinstance(d, dict) and d.get("lugar") == origen.id and d.get("mapa") == origen.mapa]
     if len(filas) != 1:
         return None
     try:
-        return Plano(filas[0])
+        d = copy.deepcopy(filas[0])
+        if origen is not l:
+            ficha = p.sis.premisas_epocas.definicion(l)
+            if ficha is None:
+                return None
+            d.update(lugar=l.id, mapa=l.mapa, nombre=l.nombre, personal=ficha["personal"])
+        return Plano(d)
     except (ValueError, TypeError):
         return None
 

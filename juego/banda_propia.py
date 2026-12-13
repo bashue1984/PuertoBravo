@@ -25,7 +25,7 @@ las sedes están en los datos (data/datos/banda_propia.json) y en el editor de m
 """
 from . import contenido
 from .i18n import tr
-from . import nucleo_lealtad as NL, nucleo_banda as NB
+from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 import random
 
 from . import sistemas
@@ -396,13 +396,20 @@ class BandaPropia:
         if defs and azar.random() * 100 < min(92, AJ("defender_repele") * peso(len(defs))):
             f = azar.choice(defs)
             texto = AJ.frase("frases_defender_repele", n=f["n"], banda=banda, barrio=barrio)
-            for x in defs:
-                self.bp_merito(x, AJ.entero("merito_defensa"))
             herido = azar.choice(defs)
             tirada = azar.random() * 100
+            if (tirada < AJ("defender_muere") and not NL.protegido(self, herido, mortal=True)
+                    and NB.reclama(self, herido) and NM.preparar(self, herido) is None):
+                return ""
+            for x in defs:
+                self.bp_merito(x, AJ.entero("merito_defensa"))
             if tirada < AJ("defender_muere") and not NL.protegido(self, herido, mortal=True):
-                self.fun_caido(herido, avisar=False)              # para poder despedirle en el cementerio (funeraria.py, 1.8.3)
-                self.banda_echar(herido["id"])
+                if NB.reclama(self, herido):
+                    if not NM.morir(self, herido, "defensa_barrio"):
+                        return texto
+                else:
+                    self.fun_caido(herido, avisar=False)
+                    self.banda_echar(herido["id"])
                 self.j.stats["bajas_banda"] = self.j.stats.get("bajas_banda", 0) + 1
                 texto += " " + AJ.frase("frases_defensor_muere", n=herido["n"])
             elif tirada < AJ("defender_muere") + AJ("defender_herido") and not NL.protegido(self, herido):

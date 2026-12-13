@@ -20,6 +20,7 @@
 Los números, las frases, los horarios de los locales y las escenas de cada plan están en los datos (vida.json,
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
+from . import premisas_identidad as PI
 from . import contenido, nucleo_agenda as NA, nucleo_estado as NE
 from .i18n import tr
 from . import alivio_actividades as AA
@@ -189,6 +190,9 @@ def _en_franja(hora, abre, cierra):
 # ====================================================================== los locales
 def horario_local(p, l):
     """(abre, cierra, días de cierre) de este local, con su vaivén propio de una hora arriba o abajo; None si abre siempre."""
+    l = PI.origen(p, l)
+    if l is None:
+        return None
     h = HORARIOS.get(l.get("horario_tipo") or l.tipo)
     if h is None:
         return None
@@ -205,7 +209,10 @@ def horario_local(p, l):
 
 def local_abierto(p, l):
     """(abierto, texto) para entrar en un local ahora. Con los horarios de los locales apagados, todo abre siempre."""
-    if modo(p) != "todo" or l.id in p.j.propiedades or p.mision or p.trabajo:
+    origen = PI.origen(p, l)
+    if origen is None:
+        return False, tr("Esta puerta ya no está disponible.")
+    if modo(p) != "todo" or origen.id in p.j.propiedades or p.mision or p.trabajo:
         return True, ""
     h = horario_local(p, l)
     if h is None:

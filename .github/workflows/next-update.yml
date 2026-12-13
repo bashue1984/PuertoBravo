@@ -260,6 +260,12 @@ jobs:
           python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control distancia 2>&1 | Tee-Object -FilePath gate-evidence/core-distance.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control cierre_muerte 2>&1 | Tee-Object -FilePath gate-evidence/core-death.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control patrimonio 2>&1 | Tee-Object -FilePath gate-evidence/core-estate.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control retiro_directo 2>&1 | Tee-Object -FilePath gate-evidence/core-direct-retirement.log
           exit $LASTEXITCODE
 
       - name: Detect voluntary-gift regressions
@@ -278,6 +284,18 @@ jobs:
         shell: pwsh
         run: |
           python herramientas/comprobar_regresion_caja_clientes.py 2>&1 | Tee-Object -FilePath gate-evidence/customer-checkout.log
+          exit $LASTEXITCODE
+
+      - name: Detect cross-era physical ownership regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_premisas_epocas.py 2>&1 | Tee-Object -FilePath gate-evidence/era-premises.log
+          exit $LASTEXITCODE
+
+      - name: Detect childhood attendance and independence regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_infancia_autonomia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-independence.log
           exit $LASTEXITCODE
 
       - name: Preserve checkpoint evidence

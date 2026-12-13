@@ -10,8 +10,8 @@ from . import nucleo_estado as NE
 @cache
 def _dependencias():
     """El rol se importa desde sistemas antes de definir sus locales nativos."""
-    from . import nucleo_espiritu as NS, necesidades_npc as N, ciclo_epocas as CE
-    return SimpleNamespace(NS=NS, N=N, CE=CE)
+    from . import nucleo_espiritu as NS, necesidades_npc as N, ciclo_epocas as CE, ciclo_vida as C
+    return SimpleNamespace(NS=NS, N=N, CE=CE, C=C)
 
 
 def _fila(p, q):
@@ -131,10 +131,11 @@ def pendientes(p, mapa, filas):
             and not d.NS._actores(p, f["cuerpo"]["ciclo_vida"]["id"])]
 
 
-def _actores_preparar(p, ident):
+def _actores_preparar(p, ident, caidos=False):
     """Identidades ya enlazadas: validar no crea cuerpos ni fichas sociales."""
     d = _dependencias()
-    gente = list(d.N.actores(p))
+    gente = (list(p.personas) + [q for v in p.vehiculos if not v.muerto
+             for q in getattr(v, "pasajeros", ())]) if caidos else list(d.N.actores(p))
     vistos = {id(q) for q in gente}
     contexto = getattr(getattr(p, "_combate_interior", None), "_contexto", None)
     if contexto:
@@ -143,25 +144,25 @@ def _actores_preparar(p, ident):
             q for v in exterior.get("vehiculos", []) if not v.muerto
             for q in getattr(v, "pasajeros", ())]
         for q in candidatos:
-            if id(q) not in vistos and d.N.humano(q):
+            if id(q) not in vistos and (isinstance(q, d.N.Persona) if caidos else d.N.humano(q)):
                 gente.append(q)
                 vistos.add(id(q))
-    return [q for q in gente if NE.identidad(p, q) == ident]
+    return list({id(q): q for q in gente if isinstance(q, d.N.Persona) and NE.identidad(p, q) == ident}.values())
 
 
-def _preparar_salida(p, f, detencion=False):
+def _preparar_salida(p, f, detencion=False, defuncion=False):
     """Solo lectura: ninguna persona, fila, empleo o caja cambia al comprobar."""
     d = _dependencias()
     r = NE.banda(p, f)
-    if (r is None or r["vida"].get("muerto") or r["vida"].get("desaparecido")
+    if (r is None or not isinstance(r.get("vida"), dict) or r["vida"].get("muerto") or r["vida"].get("desaparecido")
             or not detencion and isinstance(f.get("det"), dict)):
         return None
-    actores = _actores_preparar(p, r["cuerpo"])
+    actores = _actores_preparar(p, r["cuerpo"], caidos=True) if defuncion else _actores_preparar(p, r["cuerpo"])
     if len(actores) > 1:
         return None
     actor = actores[0] if actores else None
     if actor is not None and (
-            getattr(actor, "bid", None) != f["id"] or not getattr(actor, "de_banda", False)
+            actor.muerto or getattr(actor, "bid", None) != f["id"] or not getattr(actor, "de_banda", False)
             or getattr(actor, "necesidades_id", None) != r.get("necesidades_id")
             or detencion and (actor not in p.personas or any(actor in getattr(v, "pasajeros", ()) for v in p.vehiculos))):
         return None
@@ -173,7 +174,7 @@ def _preparar_salida(p, f, detencion=False):
     fisico = fila.get("cuerpo") if isinstance(fila, dict) else None
     filas = d.NS._filas(p, r)
     if (not isinstance(fisico, dict) or fisico.get("necesidades_id") != r.get("necesidades_id")
-            or fila.get("muerto") or d.N._num(fila.get("salud")) <= 0
+            or fila.get("muerto") or (d.N._num(fila.get("salud")) < 0 if defuncion else d.N._num(fila.get("salud")) <= 0)
             or not d.NS.instantanea(p, fila)
             or fisico.get("ciclo_vida", {}).get("id") != r["cuerpo"]
             or len(filas) > 1 or actor is None and (len(filas) != 1 or filas[0][1] is not original)):

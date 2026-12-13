@@ -17,7 +17,7 @@ Subsistema p.sis.heridos. No guarda nada en la partida: es cosa del tiroteo. Los
 import random
 
 from .i18n import tr
-from . import nucleo_estado as NE, nucleo_combate as NC, justicia_npc as J
+from . import nucleo_estado as NE, nucleo_combate as NC, justicia_npc as J, nucleo_banda as NB, nucleo_baja as NM
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 
@@ -107,18 +107,25 @@ class Heridos(Subsistema):
 
     def _muere(self, a):
         p, j = self.p, self.j
+        if a.muerto:
+            return
         if NE.espiritual(p, a) or NE.compartido(p, a, "invencible") or NE.compartido(p, a, "inmortal"):
             a.salud = max(1., a.salud)
             a.noqueado = 0.
             return
-        a.muerto = True
-        a.noqueado = 0.0
-        a.t_estado = p.t
+        ficha = next((f for f in j.banda_gente if f.get("id") == getattr(a, "bid", None)), None) if getattr(a, "de_banda", False) else None
+        if NE.miembro(p, a) or NB.reclama(p, ficha):
+            if not NM.morir(p, ficha, "violencia", actor=a):
+                return
+        else:
+            a.muerto = True
+            a.noqueado = 0.0
+            a.t_estado = p.t
+            if getattr(a, "de_banda", False):
+                p.fun_caido(ficha, avisar=False)
+                j.banda = max(0, j.banda - 1)
+                p.banda_quitar_ficha(getattr(a, "bid", None))
         p.son("muerte_npc", xy=(a.x, a.y), ref=6, tono=getattr(a, "tono", 1.0))
-        if getattr(a, "de_banda", False):
-            j.banda = max(0, j.banda - 1)
-            p.fun_caido(p.banda_ficha(getattr(a, "bid", None)), avisar=False)      # para despedirle en el cementerio (funeraria.py)
-            p.banda_quitar_ficha(getattr(a, "bid", None))
         p.decir(AJ.frase("frases_muere", n=a.nombre), True)
 
     # ------------------------------------------------------------------ en el suelo

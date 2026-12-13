@@ -16,6 +16,7 @@ Solo jugando sin conexión: en un servidor los negocios son de los jugadores y l
 dice. Los números, las frases y qué locales se pueden tomar están en los datos (vida.json: locales_propios,
 tomar_locales, concesionario_propio y compradores_coches).
 """
+from . import premisas_identidad as PI
 from .i18n import tr
 from .comercio_catalogo import gestionado
 import random
@@ -123,7 +124,7 @@ def clases(p):
 
 def clase_de(p, l):
     """La clase de local que es un lugar, si se puede tomar o llevar en persona: por su identificador o por su tipo."""
-    if l is None:
+    if l is None or PI.es_alias(l):
         return None
     for c in clases(p):
         if l.id in (c.get("excepto") or []):

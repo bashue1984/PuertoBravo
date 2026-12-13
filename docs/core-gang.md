@@ -86,3 +86,9 @@ Damaged or removed core roster markers do not turn a still-owned body or custody
 ### Living members beyond population range
 
 The local population refresh retains a living core member’s actual current body and finite belongings even beyond the normal 110-metre pedestrian range. This does not depend on realistic needs or an active shopping trip. Native map departure and save/load still serialize that same person. Dead bodies, retired body identities and mismatched physical identities do not gain this retention.
+
+### Checked job exits and real death
+
+Direct gang dismissal now validates a core member’s current body, native possessions and custody before removing the job. A failed proof keeps the job and belongings intact. This is a living retirement, including members currently away from the loaded street.
+
+A genuinely unprotected death during neighbourhood defence, revenge work or the native finishing blow against a downed ally closes the same canonical body and its saved family/social aliases. A body-bound receipt records the outcome once; the existing finite belongings stay in the member’s protected estate. No player reward or public loot is created, and loading or calling the gang cannot revive that body. Normal funeral consequences remain once per settled gang death. Intrinsic core spirits and enabled applicable protection still reject physical death.

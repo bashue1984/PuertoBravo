@@ -41,6 +41,8 @@ def _campos():
         c("amistad", tr("Puntos de amistad"), "entero", minimo=0, maximo=100),
         c("salida", tr("Requiere permiso para salir"), "si_no",
           ayuda=tr("No se puede elegir si hoy se han suspendido las salidas.")),
+        c("autonomia", tr("Permite autonomía con expediente suficiente"), "si_no",
+          ayuda=tr("Entre dieciséis y diecisiete años, usa las notas reales y la buena conducta definidas por la regla de autonomía. No desbloquea contenido adulto.")),
         c("prueba", tr("Se juega una prueba antes del resultado"), "si_no",
           ayuda=tr("La interfaz debe comprobar el resultado de una prueba real, sin pedir que el jugador declare que ganó.")),
     ]
@@ -52,6 +54,9 @@ def _campos():
     ):
         campos.append(c(clave, nombre, "largo", req=True))
         campos.append(c(clave + "_en", ingles, "largo"))
+    for clave in ("nombre", "ayuda", "texto", "texto_repetido"):
+        campos.append(c(clave + "_autonomo", tr("Texto cuando hay autonomía: {campo}").format(campo=clave), "largo"))
+        campos.append(c(clave + "_autonomo_en", tr("Texto inglés cuando hay autonomía: {campo}").format(campo=clave), "largo"))
     return campos
 
 
@@ -64,3 +69,17 @@ def aplicar(esquemas, secciones):
     }
     if not any(clave == "infancia_actividades" for clave, _, _ in secciones):
         secciones.append(("infancia_actividades", tr("Infancia: actividades"), "actividad_infancia"))
+
+    esquemas["regla_autonomia_infancia"] = {
+        "titulo": tr("Autonomía según el expediente escolar"), "resumen": lambda d: d.get("id", ""),
+        "campos": [
+            c("id", tr("Identificador"), req=True),
+            c("edad_min", tr("Edad mínima para autonomía"), "entero", minimo=16, maximo=17, req=True),
+            c("evaluaciones_min", tr("Mínimo de evaluaciones reales para limitar"), "entero", minimo=2, maximo=100, req=True),
+            c("aciertos_pct_min", tr("Porcentaje mínimo de evaluaciones aprobadas"), "entero", minimo=1, maximo=100, req=True),
+            c("jornadas_min", tr("Mínimo de jornadas observadas para limitar"), "entero", minimo=2, maximo=100, req=True),
+            c("asistencia_pct_min", tr("Porcentaje mínimo de asistencia observada"), "entero", minimo=1, maximo=100, req=True),
+        ],
+    }
+    if not any(clave == "infancia_autonomia" for clave, _, _ in secciones):
+        secciones.append(("infancia_autonomia", tr("Infancia: autonomía demostrada"), "regla_autonomia_infancia"))

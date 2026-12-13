@@ -4,7 +4,7 @@ import math
 
 from . import estres_personas as EP
 from . import ciclo_vida as C
-from . import infancia_diario as D
+from . import infancia_diario as D, infancia_autonomia as A
 from . import infancia_familia as F
 from . import infancia_pertenencias as P
 from . import menus_infancia, prision_prologo
@@ -303,6 +303,15 @@ class Infancia(Subsistema):
             return False
         return self._completar_avance(False)
 
+    def datos_actividad(self):
+        datos = copy.deepcopy(self.datos)
+        if A.demostrada(self.p):
+            datos.pop("sin_salidas_dia", None)
+        return datos
+
+    def opciones(self):
+        return [A.presentar(self.p, a) for a in self.reglas.opciones(self.edad)]
+
     def motivo_lugar(self, actividad, *, partida=None, edad=None):
         """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
         p = self.p if partida is None else partida
@@ -337,7 +346,7 @@ class Infancia(Subsistema):
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return None
         p = self.p
-        actual = self.reglas.realizar(self.datos, self.edad, actividad, p.dia, acierto=False)
+        actual = self.reglas.realizar(self.datos_actividad(), self.edad, actividad, p.dia, acierto=False)
         if actual["ok"] and not self.motivo_lugar(actividad):
             return 0.0
         dias_anio = DIAS_ANIO - (max(1, int(p.dia)) - 1) % DIAS_ANIO
@@ -353,7 +362,7 @@ class Infancia(Subsistema):
             ficha = next((a for a in self.reglas.opciones(edad) if a["id"] == actividad), None)
             if ficha is None or momento + ficha["minutos"] > dias_anio * 1440:
                 continue
-            intento = self.reglas.realizar(copy.deepcopy(self.datos), edad, actividad,
+            intento = self.reglas.realizar(self.datos_actividad(), edad, actividad,
                                            consulta.dia, acierto=False)
             if intento["ok"] and not self.motivo_lugar(actividad, partida=consulta, edad=edad):
                 return momento - inicio
@@ -370,7 +379,7 @@ class Infancia(Subsistema):
         if not self.p.sis.infancia_compras.confirmacion(actividad, confirmar):
             return _rechazo("compra")
         jugador, datos, cuerpo = self.j, self.datos, C.cuerpo(self.p)
-        propuesta = copy.deepcopy(datos)
+        propuesta = self.datos_actividad()
         resultado = self.reglas.realizar(propuesta, self.edad, actividad, self.p.dia, acierto=acierto)
         if not resultado["ok"]:
             return resultado
@@ -382,8 +391,10 @@ class Infancia(Subsistema):
         cambios = {clave: valor for clave, valor in propuesta.items()
                    if clave not in datos or datos[clave] != valor}
         eleccion = D.preparar(cuerpo, self.p.dia, self.p.reloj, actividad,
-                             self.reglas.opciones(self.edad), resultado, datos=datos, acierto=acierto)
-        ficha = next((a for a in self.reglas.opciones(self.edad) if a["id"] == actividad), {})
+                             self.opciones(), resultado, datos=datos, acierto=acierto)
+        ficha = next((a for a in self.opciones() if a["id"] == actividad), {})
+        texto = "texto_repetido" if resultado["motivo"] == "repetida" else "texto_practica" if not acierto else "texto"
+        resultado["texto"], resultado["texto_en"] = ficha.get(texto, ""), ficha.get(texto + "_en", "")
         ocio = ficha.get("tipo") == "juego" and ficha.get("grupo") != "compras_acompanadas"
         alivio_comida = EP.preparar_alivio(self.p) if resultado["cuidado"] == "alimentacion" or ocio else None
         transcurrido = self._avanzar_reloj(resultado["minutos"])

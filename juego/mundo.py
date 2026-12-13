@@ -152,10 +152,10 @@ SECCIONES_AGENDA_AYUDAS = ("agenda", "ideas_ahora", "marcadores_personales", "ay
 # crece un hijo y los momentos que se viven con él
 SECCIONES_FAMILIA = ("familia", "etapas_familia", "momentos_familia")
 SECCIONES_ESTRES_PERSONAS = ("estres_personas",)
-SECCIONES_INFANCIA = ("infancia_actividades", "infancia_compras", "infancia_familia", "infancia_pertenencias", "prision_prologo")
+SECCIONES_INFANCIA = ("infancia_autonomia", "infancia_actividades", "infancia_compras", "infancia_familia", "infancia_pertenencias", "prision_prologo")
 SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
-SECCIONES_COMERCIOS = ("comercios_historicos", "interiores_fisicos")
+SECCIONES_COMERCIOS = ("comercios_historicos", "interiores_fisicos", "premisas_epocas")
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
 SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "posesion", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos", "comida_peligrosa")
 SECCIONES_PRODUCCION_OBJETOS = ("produccion_objetos", "recetas_produccion_objetos")

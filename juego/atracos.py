@@ -10,6 +10,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
+from . import premisas_identidad as PI
 from .i18n import tr
 from . import espiritu_estado as espiritu, produccion_catalogo as PC, seleccion_robo
 import random
@@ -180,11 +181,12 @@ class Atracos:
 
     def local_te_recuerda(self, l):
         """Lo que recuerda de ti un local que has atracado: {"hasta", "modo"}, o None si ya se le ha pasado."""
-        r = self.j.locales_vetados.get(l.id)
+        ident = PI.clave(self, l)
+        r = self.j.locales_vetados.get(ident)
         if not r:
             return None
         if self.dia > int(r.get("hasta", 0)):
-            del self.j.locales_vetados[l.id]
+            del self.j.locales_vetados[ident]
             return None
         return r
 

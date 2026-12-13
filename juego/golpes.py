@@ -218,12 +218,15 @@ class Golpes:
         """Uno de la banda se va o se lo llevan: baja la cuenta, se borra su ficha y desaparece de tu lado."""
         j = self.j
         ficha = self.banda_ficha(bid)
-        if ficha is None:
-            return
+        if ficha is None or NB.pendiente(self, ficha):
+            return False
+        if NL.leal(self, ficha) and not NB.dejar_rol(self, ficha):
+            return False
         for e in [e for e in self.personas if getattr(e, "bid", None) == bid and NL.corresponde(self, e, ficha)]:
             self.personas.remove(e)
         j.banda = max(0, j.banda - 1)
         self.banda_quitar_ficha(bid)
+        return True
 
     def banda_ligar(self):
         """Cada uno de los tuyos que tienes al lado es alguien de la lista: se le da su nombre. Devuelve [(persona, ficha)]."""
@@ -935,12 +938,11 @@ def menu_miembro(p, f, al_cambiar=None):
     def echar():
         def si():
             del_nucleo = NL.leal(p, f)
-            if del_nucleo and not NB.dejar_rol(p, f):
+            if not any(actual is f for actual in p.j.banda_gente) or not p.banda_echar(f["id"]):
                 app.decir(tr("No se puede retirar ese puesto todavía: sus pertenencias siguen pendientes de recuperación."), True)
                 return
             app.cerrar(conf)
             app.cerrar(mm)
-            p.banda_echar(f["id"])
             app.decir(AJ.frase("frases_echar_banda", nombre=n), True)
             if not del_nucleo:
                 p.sis.negocios.echado(f)                         # puede volver como rival (negocios_vida.py, 1.8.5)

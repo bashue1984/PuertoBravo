@@ -9,6 +9,18 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "cierre_muerte": (
+        "from juego import ciclo_vida as C\n"
+        "C.cerrar_cuerpo = lambda *a, **kw: True\n",
+        "test_nucleo_bajas.py::test_muerte_abstracta_cierra_cuerpo_y_conserva_patrimonio_una_vez[defensa-False]"),
+    "patrimonio": (
+        "from juego.nucleo import Nucleo\n"
+        "Nucleo.conservar_bienes = lambda *a, **kw: True\n",
+        "test_nucleo_bajas.py::test_muerte_abstracta_cierra_cuerpo_y_conserva_patrimonio_una_vez[defensa-False]"),
+    "retiro_directo": (
+        "from juego import nucleo_banda as NB\n"
+        "NB.dejar_rol = lambda *a: True\n",
+        "test_nucleo_bajas.py::test_banda_echar_nativa_retirada_viva_conserva_cuerpo_y_bienes[False]"),
     "distancia": (
         "from juego import necesidades_npc as N\n"
         "N.conservar = lambda p, q: N.humano(q) and (N.justicia_npc.sometido(p, q) or N.activo(p) and bool(getattr(q, 'necesidades_npc', {}).get('fase')))\n",

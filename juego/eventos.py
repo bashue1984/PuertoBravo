@@ -18,6 +18,10 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
     antes_guardar prepara el estado persistente del mundo, sin argumentos.
     antes_cambiar_mapa conserva actores antes de abandonar el mapa, sin argumentos.
     mapa_cargado restaura actores propios después de un cambio de mapa, sin argumentos.
+    antes_cambiar_vista_actor antes de guardar la custodia de la localidad que abandona un cuerpo poseído,
+                 con actor= (persona canónica), origen=, destino= (identificadores de mapa) y recibo= (traslado único).
+    vista_actor_cargada después de restaurar la custodia de la localidad de destino del cuerpo poseído,
+                 con actor=, origen=, destino= y recibo= del mismo traslado; no cambia el perfil del alma.
     pasar_horas  al pasar horas de golpe sin jugar (dormir, esperar, comer, el hospital...), con horas= y dormir=; solo
                  sin conexión, porque en un servidor el reloj es de todos (Partida.pasar_horas).
     viaje_temporal_preparar antes de guardar el perfil y salir del vehículo, con viaje= (id, numero, linea,

@@ -54,7 +54,12 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Jugar con tu familia",
+      "nombre_autonomo_en": "Play with your family",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged."
     },
     {
       "id": "guarderia",
@@ -152,7 +157,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Ir al instituto",
+      "nombre_autonomo_en": "Go to secondary school",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas tus estudios y organizas el regreso o el descanso por tu cuenta. La enseñanza conserva sus reglas y tu expediente registra el resultado real.",
+      "texto_autonomo_en": "You finish your studies and arrange your journey home or rest independently. Teaching keeps its normal rules and your record stores the actual result."
     },
     {
       "id": "secundaria_casa",
@@ -172,7 +184,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Estudiar secundaria en casa por tu cuenta",
+      "nombre_autonomo_en": "Study secondary lessons at home independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas tus estudios y organizas el regreso o el descanso por tu cuenta. La enseñanza conserva sus reglas y tu expediente registra el resultado real.",
+      "texto_autonomo_en": "You finish your studies and arrange your journey home or rest independently. Teaching keeps its normal rules and your record stores the actual result."
     },
     {
       "id": "deberes",
@@ -193,14 +212,21 @@
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
-      "prueba": true
+      "prueba": true,
+      "autonomia": true,
+      "nombre_autonomo": "Hacer los deberes",
+      "nombre_autonomo_en": "Do your homework",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas tus estudios y organizas el regreso o el descanso por tu cuenta. La enseñanza conserva sus reglas y tu expediente registra el resultado real.",
+      "texto_autonomo_en": "You finish your studies and arrange your journey home or rest independently. Teaching keeps its normal rules and your record stores the actual result."
     },
     {
       "id": "faltar_clase",
       "nombre": "Faltar a clase sin estudiar en casa",
       "nombre_en": "Miss lessons without studying at home",
-      "ayuda": "Faltar consume seis horas de un día lectivo y cuenta como una falta. No ganas la práctica de esa clase. Se suspenden las salidas de hoy; comer, descansar y estudiar siguen disponibles. No pierdes habilidades ni amistad ya ganadas.",
-      "ayuda_en": "Skipping uses six hours of a school day and records one absence. You earn no practice from that lesson. Today's outings are suspended; eating, resting and studying remain available. You do not lose skills or friendship already earned.",
+      "ayuda": "Solo cuenta como falta si aún no has completado asistencia en este día o año escolar. Si ya has asistido al centro o estudiado en casa, no cambia tu expediente ni pasa tiempo. Una falta real consume seis horas y suspende las salidas de hoy; no quita habilidades ganadas.",
+      "ayuda_en": "An absence counts only if you have not completed attendance for this day or school year. If you have attended school or studied at home, it changes neither your record nor the clock. A genuine absence uses six hours and suspends today's outings without removing earned skills.",
       "edad_min": 6,
       "edad_max": 18,
       "minutos": 360,
@@ -234,7 +260,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "parque",
-      "forma": 2
+      "forma": 2,
+      "autonomia": true,
+      "nombre_autonomo": "Ir al Parque de la Alameda por tu cuenta",
+      "nombre_autonomo_en": "Visit Alameda Park independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "parque_infantil",
@@ -280,7 +313,12 @@
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
-      "prueba": true
+      "prueba": true,
+      "autonomia": true,
+      "nombre_autonomo": "Ir a los recreativos por tu cuenta",
+      "nombre_autonomo_en": "Visit the arcade independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged."
     },
     {
       "id": "club_juvenil",
@@ -304,7 +342,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "prueba": true,
-      "lugar": "centro_civico"
+      "lugar": "centro_civico",
+      "autonomia": true,
+      "nombre_autonomo": "Jugar a la memoria en el club juvenil del centro cívico",
+      "nombre_autonomo_en": "Play a memory game at the community center youth club",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "cine",
@@ -323,7 +368,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Ir al cine por tu cuenta",
+      "nombre_autonomo_en": "Go to the cinema independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "gimnasio",
@@ -346,7 +398,12 @@
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
-      "prueba": true
+      "prueba": true,
+      "autonomia": true,
+      "nombre_autonomo": "Practicar deporte en el gimnasio supervisado",
+      "nombre_autonomo_en": "Practise sport in the supervised gym",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged."
     },
     {
       "id": "laser_tag",
@@ -369,7 +426,12 @@
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
-      "prueba": true
+      "prueba": true,
+      "autonomia": true,
+      "nombre_autonomo": "Jugar al láser tag supervisado",
+      "nombre_autonomo_en": "Play supervised laser tag",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged."
     },
     {
       "id": "paintball",
@@ -392,7 +454,12 @@
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
-      "prueba": true
+      "prueba": true,
+      "autonomia": true,
+      "nombre_autonomo": "Jugar al paintball supervisado",
+      "nombre_autonomo_en": "Play supervised paintball",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged."
     },
     {
       "id": "amistad",
@@ -411,7 +478,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Pasar tiempo con un compañero de tu edad",
+      "nombre_autonomo_en": "Spend time with a friend your age",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Disfrutáis de la actividad acordada con tu amistad de la misma edad, sin acompañamiento familiar, y regresáis a la hora prevista.",
+      "texto_autonomo_en": "You enjoy the agreed activity with your same-age friend without a guardian and return at the arranged time."
     },
     {
       "id": "abrazo",
@@ -430,7 +504,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Ofrecer un abrazo a tu amistad",
+      "nombre_autonomo_en": "Offer your friend a hug",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Disfrutáis de la actividad acordada con tu amistad de la misma edad, sin acompañamiento familiar, y regresáis a la hora prevista.",
+      "texto_autonomo_en": "You enjoy the agreed activity with your same-age friend without a guardian and return at the arranged time."
     },
     {
       "id": "manos",
@@ -450,7 +531,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Pasear de la mano con tu amistad",
+      "nombre_autonomo_en": "Hold hands on an outing with your friend",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Disfrutáis de la actividad acordada con tu amistad de la misma edad, sin acompañamiento familiar, y regresáis a la hora prevista.",
+      "texto_autonomo_en": "You enjoy the agreed activity with your same-age friend without a guardian and return at the arranged time."
     },
     {
       "id": "nota_clase",
@@ -488,7 +576,14 @@
       "texto_practica": "Esta ronda cuenta como práctica. Puedes volver a intentarlo sin perder premios ni progreso.",
       "texto_practica_en": "This round counts as practice. You can try again without losing prizes or progress.",
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
-      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards."
+      "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
+      "autonomia": true,
+      "nombre_autonomo": "Salir con tu amistad por vuestra cuenta",
+      "nombre_autonomo_en": "Go out with your friend independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Disfrutáis de la actividad acordada con tu amistad de la misma edad, sin acompañamiento familiar, y regresáis a la hora prevista.",
+      "texto_autonomo_en": "You enjoy the agreed activity with your same-age friend without a guardian and return at the arranged time."
     },
     {
       "id": "visita_pat_vauxhall",
@@ -511,7 +606,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "pat_vauxhall",
-      "forma": 1
+      "forma": 1,
+      "autonomia": true,
+      "nombre_autonomo": "Visitar Recreación de Vauxhall Pleasure Gardens por tu cuenta",
+      "nombre_autonomo_en": "Visit Vauxhall Pleasure Gardens recreation independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "visita_pat_automat",
@@ -534,7 +636,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "pat_automat",
-      "forma": 1
+      "forma": 1,
+      "autonomia": true,
+      "nombre_autonomo": "Visitar Recreación del Automat de Horn & Hardart por tu cuenta",
+      "nombre_autonomo_en": "Visit Horn & Hardart Automat recreation independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "visita_pat_dreamland",
@@ -557,7 +666,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "pat_dreamland",
-      "forma": 1
+      "forma": 1,
+      "autonomia": true,
+      "nombre_autonomo": "Visitar Recreación de Dreamland, Coney Island por tu cuenta",
+      "nombre_autonomo_en": "Visit Dreamland, Coney Island recreation independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "visita_pat_fornos",
@@ -580,7 +696,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "pat_fornos",
-      "forma": 1
+      "forma": 1,
+      "autonomia": true,
+      "nombre_autonomo": "Visitar Recreación del Café de Fornos por tu cuenta",
+      "nombre_autonomo_en": "Visit Café de Fornos recreation independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "visita_pat_montjuic",
@@ -603,7 +726,14 @@
       "texto_repetido": "Completas otra ronda de práctica. La recompensa de esta actividad ya se recibió este año; las demás actividades conservan sus propios premios.",
       "texto_repetido_en": "You complete another practice round. This activity's reward was already received this year; the other activities keep their own rewards.",
       "lugar": "pat_montjuic",
-      "forma": 1
+      "forma": 1,
+      "autonomia": true,
+      "nombre_autonomo": "Visitar Recreación del parque de Montjuïc por tu cuenta",
+      "nombre_autonomo_en": "Visit Montjuïc amusement park recreation independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Completas la visita por tu cuenta y vuelves a casa a la hora prevista. El personal del lugar mantiene la supervisión propia de la actividad.",
+      "texto_autonomo_en": "You complete the outing independently and return home at the arranged time. Staff retain the supervision appropriate to the activity."
     },
     {
       "id": "compra_lyons_alimentacion",
@@ -624,7 +754,16 @@
       "texto_practica": "Puedes consultar los productos sin comprar ni recibir progreso anual.",
       "texto_practica_en": "You can browse the products without buying anything or receiving annual progress.",
       "texto_repetido": "Volvéis a comprar y pagas el pedido completo. El progreso de esta visita ya estaba registrado este año.",
-      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year."
+      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year.",
+      "autonomia": true,
+      "nombre_autonomo": "Comprar comida por tu cuenta en Lyons",
+      "nombre_autonomo_en": "Shop for food independently at Lyons",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Comparas precios, pagas tu compra y la guardas por tu cuenta. Regresas a casa tras la visita.",
+      "texto_autonomo_en": "You compare prices, pay for your shopping and pack it independently. You return home after the visit.",
+      "texto_repetido_autonomo": "Vuelves a comprar por tu cuenta y pagas el pedido completo. El progreso anual ya estaba registrado.",
+      "texto_repetido_autonomo_en": "You shop independently again and pay for the full order. Annual progress was already recorded."
     },
     {
       "id": "compra_confiteria_historica",
@@ -645,7 +784,16 @@
       "texto_practica": "Puedes consultar los productos sin comprar ni recibir progreso anual.",
       "texto_practica_en": "You can browse the products without buying anything or receiving annual progress.",
       "texto_repetido": "Volvéis a comprar y pagas el pedido completo. El progreso de esta visita ya estaba registrado este año.",
-      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year."
+      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year.",
+      "autonomia": true,
+      "nombre_autonomo": "Comprar dulces por tu cuenta",
+      "nombre_autonomo_en": "Shop for sweets independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Comparas precios, pagas tu compra y la guardas por tu cuenta. Regresas a casa tras la visita.",
+      "texto_autonomo_en": "You compare prices, pay for your shopping and pack it independently. You return home after the visit.",
+      "texto_repetido_autonomo": "Vuelves a comprar por tu cuenta y pagas el pedido completo. El progreso anual ya estaba registrado.",
+      "texto_repetido_autonomo_en": "You shop independently again and pay for the full order. Annual progress was already recorded."
     },
     {
       "id": "compra_freiduria_historica",
@@ -666,7 +814,26 @@
       "texto_practica": "Puedes consultar los productos sin comprar ni recibir progreso anual.",
       "texto_practica_en": "You can browse the products without buying anything or receiving annual progress.",
       "texto_repetido": "Volvéis a comprar y pagas el pedido completo. El progreso de esta visita ya estaba registrado este año.",
-      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year."
+      "texto_repetido_en": "You go shopping again and pay for the full order. This visit's progress was already recorded this year.",
+      "autonomia": true,
+      "nombre_autonomo": "Comprar pescado y patatas por tu cuenta",
+      "nombre_autonomo_en": "Shop for fish and chips independently",
+      "ayuda_autonomo": "Con dieciséis o diecisiete años puedes realizar esta actividad sin acompañamiento familiar. Solo se limita si constan a la vez menos del cincuenta por ciento de evaluaciones reales aprobadas y menos del cincuenta por ciento de asistencia, con al menos cuatro evaluaciones y cuatro jornadas registradas. Las prácticas, las notas en clase y los datos desconocidos no son suspensos. Se conservan costes, horarios, límites de edad y supervisión profesional.",
+      "ayuda_autonomo_en": "At sixteen or seventeen you may do this activity without a guardian. Independence is limited only when fewer than fifty percent of genuine assessments are passed and attendance is below fifty percent, with at least four assessments and four recorded school opportunities. Practice, passing notes and unknown records are not failing grades. Costs, opening hours, age limits and professional supervision remain unchanged.",
+      "texto_autonomo": "Comparas precios, pagas tu compra y la guardas por tu cuenta. Regresas a casa tras la visita.",
+      "texto_autonomo_en": "You compare prices, pay for your shopping and pack it independently. You return home after the visit.",
+      "texto_repetido_autonomo": "Vuelves a comprar por tu cuenta y pagas el pedido completo. El progreso anual ya estaba registrado.",
+      "texto_repetido_autonomo_en": "You shop independently again and pay for the full order. Annual progress was already recorded."
+    }
+  ],
+  "infancia_autonomia": [
+    {
+      "id": "autonomia_escolar",
+      "edad_min": 16,
+      "evaluaciones_min": 4,
+      "aciertos_pct_min": 50,
+      "jornadas_min": 4,
+      "asistencia_pct_min": 50
     }
   ]
 }
