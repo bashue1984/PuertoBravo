@@ -29,9 +29,13 @@ def disponible(p, sustancia):
             (epoca(p) == str(r.get("epoca")) or ET.conocido(p, "sustancia", sustancia["id"])))
 
 
-def fabricable(p, sustancia):
-    return (p.cfg["produccion_sustancias_historicas"] and p.modo_adulto() and E.puede_actuar(p)
+def habilitada(p, sustancia):
+    return (p.cfg["produccion_sustancias_historicas"] and p.modo_adulto()
             and receta(p, sustancia.get("id")) is not None and disponible(p, sustancia))
+
+
+def fabricable(p, sustancia):
+    return E.puede_actuar(p) and habilitada(p, sustancia)
 
 
 def opciones(si_no):

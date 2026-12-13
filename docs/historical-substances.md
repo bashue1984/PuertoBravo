@@ -6,7 +6,7 @@ Laudanum is initially available in the 1929 era. Completing an actual batch reco
 
 An owned house with a laboratory can produce it through the existing laboratory menu. Each batch spends the normal generic laboratory material. The minigame and its existing automatic-resolution option retain their normal output, carrying-capacity, storage and failure rules. Personal inventories in the two eras remain separate unless another explicit transport action moves their contents.
 
-An existing gang cook can also discover a blueprint through a genuinely completed native batch. Their original material, ownership, work and fire-risk rules still apply. A copied, unavailable or removed gang record cannot produce a batch.
+An existing gang cook can also discover a blueprint through a genuinely completed native batch. Their original material, ownership, work and fire-risk rules still apply. A copied, unavailable or removed gang record cannot produce a batch, and an assignment cannot produce in a laboratory belonging to a different era. Genuine NPC production continues while the player observes as a spirit; observing does not permit the player to manufacture items.
 
 New Calder's existing pharmacy has an apothecary workshop. Its adult worker is a real person in the current map. With realistic life enabled, the worker needs available world time, an open workplace, materials and workshop cash. Combat, another active task, death or a lack of resources stops production. Stopping the world clock also stops elapsed production. Completed stock and accounts are finite and saved; switching eras or returning to the map does not refill them or resurrect a dead worker.
 

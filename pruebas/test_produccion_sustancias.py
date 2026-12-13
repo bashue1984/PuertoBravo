@@ -394,3 +394,37 @@ def test_cocinero_no_produce_en_casa_de_otra_epoca(robot, monkeypatch):
     assert p.j.material == 1
     assert not p.almacen(casa_id)["sust"]
     assert p.j.comunidad.empresa_temporal == antes
+
+
+@pytest.mark.parametrize("productor", ["boticario", "banda"])
+def test_observar_no_detiene_produccion_real_de_otros(robot, monkeypatch, productor):
+    from juego import capo as CA, espiritu_estado as E
+    p = base(robot, pasado=True, realista=True)
+    assert p.sis.espiritu.desbloquear_1929()
+    assert p.sis.espiritu.entrar()
+    assert E.observador(p) and not PC.fabricable(p, p.sustancia("laudano"))
+    assert PC.habilitada(p, p.sustancia("laudano"))
+    if productor == "boticario":
+        s, r, t = taller(p)
+        q = s.trabajador(r, crear=True)
+        s.tiempo(r["minutos"])
+        assert t["stock"] == r["unidades"]
+        autor = C.cuerpo(p, q)["id"]
+    else:
+        casa = p.lugares["nc_casa_irpinia"]
+        p.j.propiedades.append(casa.id)
+        p.j.laboratorios.append(casa.id)
+        p.j.material = 1
+        p.j.banda = 1
+        f = p.banda_fichas()[0]
+        elegir = CA.random.choice
+        monkeypatch.setattr(CA.random, "choice", lambda xs:
+            next(s for s in xs if s.get("id") == "laudano")
+            if xs and isinstance(xs[0], dict) and xs[0].get("arquetipo") else elegir(xs))
+        monkeypatch.setattr(CA.random, "random", lambda: .99)
+        p._cocinar_cocinero(f, casa.id)
+        assert p.almacen(casa.id)["sust"]["laudano"] > 0 and p.j.material == 0
+        autor = str(f["id"])
+    assert E.observador(p) and not p.j.sustancias.get("laudano")
+    plano = p.j.comunidad.empresa_temporal["planos"]["sustancia"]["laudano"]
+    assert plano["actor"] == autor and autor != C.cuerpo(p)["id"]

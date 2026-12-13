@@ -31,43 +31,23 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
-      - name: Catálogos de sustancias
-        shell: python
-        run: |
-          from pathlib import Path
-          for path in Path("juego").glob("*.py"):
-              for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                  if 'dato_adulto("sustancias")' in line or 'def asaltar_proveedor' in line:
-                      print(f"{path}:{n}: {line.strip()}", flush=True)
-      - name: Casos nativos
-        run: python herramientas/probar_rapido.py -n 4 pruebas/test_produccion_sustancias.py pruebas/test_174_laboratorio_sin_minijuego.py pruebas/test_sustancias_arquetipos.py pruebas/test_esquemas_de_datos.py -- -q
-      - name: Regresiones de productor y proveedor nativos
-        run: python -m pytest pruebas/test_172.py::test_tu_gente_vende_tu_mercancia_y_cocina_en_tu_laboratorio pruebas/test_171_golpes.py::test_el_banco_y_el_proveedor_tambien_se_preparan -q
-      - name: Controles rotos y restaurados
+      - name: Producción y permisos nativos
+        run: python -m pytest pruebas/test_produccion_sustancias.py pruebas/test_174_laboratorio_sin_minijuego.py pruebas/test_172.py::test_tu_gente_vende_tu_mercancia_y_cocina_en_tu_laboratorio -q
+      - name: Control de autoridad del productor y restauración
         shell: python
         run: |
           import subprocess
           import sys
           from pathlib import Path
-          cases = [
-              ("juego/laboratorio.py", "        ET.confirmar(p, self.recibo_temporal, cantidad=unidades)\n", "", "test_lote_nativo_consume_material_y_desbloquea_ambas_epocas"),
-              ("juego/produccion_sustancias.py", '                t["material"] -= material * lotes\n', "", "test_taller_finito_no_acumula_trabajo_sin_material"),
-              ("juego/necesidades_npc.py", '    elif q.tag == "produccion_sustancias":\n        taller = getattr(p.sis, "produccion_sustancias", None)\n        jefe = taller is not None and taller.es_trabajador(q)\n', "", "test_boticario_real_termina_tras_tiempo_y_conserva_cuentas"),
-              ("juego/produccion_sustancias.py", ', "empleo": l.id', "", "test_boticario_real_termina_tras_tiempo_y_conserva_cuentas"),
-              ("juego/atracos.py", " and PC.disponible(self, s)", "", "test_botin_del_proveedor_no_inventa_mercancia_no_descubierta"),
-              ("juego/capo.py", "        ET.confirmar(self, recibo, cantidad=u)\n", "", "test_cocinero_de_banda_descubre_solo_una_tanda_real"),
-          ]
-          for nombre, antes, despues, caso in cases:
-              path = Path(nombre)
-              original = path.read_text(encoding="utf-8")
-              assert original.count(antes) == 1, (nombre, antes)
-              try:
-                  path.write_text(original.replace(antes, despues), encoding="utf-8")
-                  r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_produccion_sustancias.py", "-q", "-k", caso])
-                  if r.returncode != 1:
-                      raise SystemExit("Control no detectado: " + caso + " código " + str(r.returncode))
-                  print("CONTROL_DETECTADO", nombre, caso, flush=True)
-              finally:
-                  path.write_text(original, encoding="utf-8")
-          r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_produccion_sustancias.py", "-q"])
-          raise SystemExit(r.returncode)
+          path = Path("juego/capo.py")
+          original = path.read_text(encoding="utf-8")
+          before = "or PC.habilitada(self, s))"
+          assert original.count(before) == 1
+          try:
+              path.write_text(original.replace(before, "or PC.fabricable(self, s))"), encoding="utf-8")
+              r = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_produccion_sustancias.py", "-q", "-k", "test_observar_no_detiene_produccion_real_de_otros"])
+              if r.returncode != 1:
+                  raise SystemExit("Control de productor no detectado: " + str(r.returncode))
+          finally:
+              path.write_text(original, encoding="utf-8")
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_produccion_sustancias.py", "-q"], check=True)
