@@ -64,7 +64,7 @@ From New Calder in 1929, the coach connects to **Puerto Bravo, 1929**. Open the 
 
 
 - Visit the family plot and spend time with the unrelated adult historical partner. The relationship requires both adults to be alive, willing and sufficiently close. Present-day family relationships never become a romance shortcut.
-- Choose **Build the family house** at the plot. The standard construction price is 12,000 euros and work takes thirty calendar days. Payment occurs once. A menu visit alone does not finish construction.
+- Choose **Build the family house** at the plot. The standard construction price is 12,000 euros and work takes thirty days of elapsed game time, including the paid-building exception when that era is paused. Payment occurs once. A menu visit alone does not finish construction.
 - After the house is complete and the adult partnership is agreed, use the historical hospital to agree to a future birth. The standard pregnancy lasts 270 days. The future parent and the other family's child have separate parents and canonical identities.
 - Read **Read the upbringing summaries**. Daily summaries refer to actual saved childhood choices and their original outcomes. Ages or periods without a record are explicitly unknown.
 
@@ -95,7 +95,9 @@ A completed trip takes fifteen minutes. It debits the venue's finite stock, pays
 Saving while browsing retains actual money, goods and completed records, but no pending purchase. Loading returns to the supervised childhood menu. Your original parents and caregiver remain the same people as they age; their contacts and homes continue into adulthood under the existing family rules.
 
 
-### Discoveries and property carried forward
+<a id="enterprise"></a>
+
+## Discoveries and property carried forward
 
 Laudanum becomes available in the present after successful production in 1929 or the deliberate introduction of a real sample. Entering the era or opening its production menu does not unlock it. Discovery remains part of the world across later trips and changes of playable character. Production is an abstract game transaction; consumption keeps the substance system's normal adverse effects.
 
@@ -105,15 +107,31 @@ Time travel enterprise is available from the phone once the historical journey i
 
 From 1929, the phone can purchase and manage present-day properties; from the present, it can do the same for historical properties. Every mapped building, including monuments, has a purchase route. The property menu stays open after purchases and upgrades until Back or Escape, and the player's physical location stays the same. Titles and their actual upgrades enter the shared cross-era portfolio. Former owners remain employed as managers. Staffing controls, upgrades and later journeys preserve that role. Only an operating business or an actual rental contract earns income. Empty homes and monuments retain their titles without creating fictional rent. Remote management does not let you eat, fight or use a building's physical services from another era.
 
-Cargo is selected explicitly before crossing eras. The actual weapon, item, substance quantity or food lot leaves its original inventory and travels once, preserving ammunition, condition and expiry. Unselected possessions stay with their original body. Cargo that cannot fit or would overwrite an existing weapon remains available to recover from the cargo menu. Packed cargo also follows a legitimate heir, hospital rebirth or reincarnation. An explicitly selected vehicle retains its real serialized condition and upgrades.
+Cargo is selected explicitly before crossing eras. The actual weapon, item, substance quantity or food lot leaves its original inventory and travels once, preserving ammunition, condition and remaining shelf life. Unselected possessions stay with their original body. Cargo that cannot fit or would overwrite an existing weapon remains available to recover from the cargo menu. Packed cargo also follows a legitimate heir, hospital rebirth or reincarnation. An explicitly selected vehicle retains its real serialized condition and upgrades.
 
 
-<a id="health"></a>
+<a id="era-clocks"></a>
 
+
+## Pausing the era you leave
+
+Open **Options → Eras: traveling in time → The era you leave while traveling through time**. The default **paused** choice preserves a separate day and time for each era. The present waits while you are in 1929, and 1929 waits while you are in the present. First visits use the normal entry date; later visits resume the saved clock. These clocks belong to the world, so changing bodies does not reset them. **It carries on** retains the continuous-calendar option.
+
+People and ordinary personal deadlines in the absent era do not catch up when you return. NPC aging, illness and daily service allowances respect the era they belong to; other towns within your active era continue normally.
+
+Owned properties and eligible building work are exceptions. Ordinary rental and business income, rent-free periods, insurance and already funded construction use actual elapsed game time and their existing rules. Construction and weapon orders belonging to a parked character settle against that owner's real money, materials and queues when that owner becomes active again. Manual work and manufacturing that require your attendance do not finish themselves. The paid historical family house can keep building while its residents and pregnancy wait. A stopped clock or a date edit creates no elapsed work; Groundhog Day can still contain real elapsed time.
+
+Each genuine return from 1929 separately retains the historical accumulated-income settlement. A saved arrival receipt prevents duplicate payment. Retrying an unfinished departure refreshes its departure time without awarding income or duplicating cargo.
+
+Transported food retains its remaining shelf life, rather than its old calendar's date number. Fresh food still expires after the same remaining number of local days; spoiled food remains spoiled. Saving, reopening the cargo menu or recovering a delayed delivery does not refresh it.
+
+<a id="narration"></a>
 
 ## Manual narration
 
 For manual narrative playback, open Options → Voice and set Play dialogues straight through to the end to No. Dialogue, ceremonies, concerts, lessons, audiobooks, court scenes and narrated dream sections then wait for Enter between parts, including the final completion step. The setting is available with recorded voices disabled. Existing repeat, back and skip controls remain available; dream choice policy is preserved. Timed minigames, travel and live broadcasts retain their normal timing.
+
+<a id="health"></a>
 
 ## Health, treatment and therapy
 

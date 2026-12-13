@@ -13,6 +13,9 @@ The community foundation is 1.8.5.8; the official published baseline is 1.8.6. S
 | Delivery and salvage | Persistent NPC workers, electric floats and charging, serial bottle deposits, portable furniture condition and repair |
 | Business and work | Unified service-area ownership/tills, real paid facilities and interactive two-hour jobs funded by sales |
 | Broadcasts | Optional evening venue radio/television, existing local music and actual saved-event reports, native news/live events kept distinct |
+| Era clocks | Separate paused calendars in both directions; inactive-era people wait; owned income and eligible construction use real elapsed time; transported food retains remaining shelf life |
+| Stress and narration | Actual consumption, completed activities and laughter reduce stress; optional Enter between multipart narrative segments |
+| Enterprise | Real samples, material-backed manufacture, vehicle/cargo transfer, shared property titles and genuine historical-return receipts |
 | Preservation | Canonical person records remain person-owned; public funds, stock, customer money and deposits remain world-owned |
 | Assets | No City of Devision or CrimLife audio bundled; source-specific redistribution terms and compatible files are not established |
 | Documentation | Detailed English guide, localized summaries in every existing manual, current changelog entries; generated key/sound sections remain generated |

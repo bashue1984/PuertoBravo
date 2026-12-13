@@ -13,6 +13,8 @@ Based on the author's published 1.8.6, with the community controls, cheats, fami
 - Cross-era enterprise: real samples and manufacturing unlock supported goods in both eras. Explicit cargo and vehicle transport preserve actual possessions. Phone property management can buy buildings and monuments across eras and stays open through purchases and upgrades. Former owners stay on as managers.
 - Successful laudanum production in 1929 unlocks it in the present. Historical property ownership carries forward with accumulated income on each genuine round trip; a saved receipt prevents duplicate payment for the same arrival.
 
+- Era pausing now works in both directions: each era keeps its own day and time. Owned property income and eligible construction follow actual elapsed time and native costs. Transported food keeps its remaining shelf life; spoiled food stays spoiled.
+
 ## Health, care and city life
 
 - Eat and drink even when full. Successful consumption, completed leisure and music, positive social actions, practical help, good work and actual player laughter reduce stress. Swimming relief follows real activity time. Alcohol, smoking and drugs retain their existing harms. Cancelled actions, previews and overlapping laugh triggers grant no relief.
