@@ -366,7 +366,8 @@ class ComidaPeligrosa(Subsistema):
             return hacer
         def filas():
             if not _tiene(p, lote):
-                return [Opcion(tr("Esa ración ya no está en tu inventario."))]
+                return [Opcion(tr("Esa ración ya no está en tu inventario."),
+                               ayuda=tr("Esta ración se ha gastado o movido. No puedes actuar sobre ella desde aquí; pulsa Escape y elige otro lote del inventario."))]
             return [
                 Opcion(tr("Lanzar una ración al objetivo seleccionado"), ejecutar(self.lanzar), callado=True,
                        ayuda=tr("Consume una ración al lanzarla al objetivo seleccionado con Q, Tabulador o B. Debe alcanzar a una persona viva: puede comerla como soborno o rechazarla. Una ración rechazada atrae un enjambre. Fallar no causa daño. Se respetan distancia y altura salvo con el alcance de mapa activado.")),

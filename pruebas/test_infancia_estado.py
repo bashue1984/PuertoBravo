@@ -2,11 +2,11 @@
 import copy
 import json
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 
 import pytest
 
-from juego import ciclo_vida as C, encuentros as E, infancia as I
+from juego import ciclo_vida as C, encuentros as E, infancia as I, mente as MN
 from juego.estado_infancia import EstadoInfancia
 from juego.entidades import Jugador
 from juego.eventos import Eventos
@@ -42,6 +42,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
         decir=lambda *a, **kw: None,
     )
     app.partida, app.pila = p, [p]
+    p.mv = MethodType(MN.Mente.mv, p)
     llamadas = {"familia_iniciar": 0, "familia_actualizar": 0, "familia_terminar": 0, "familia_capturar": 0, "intro": 0}
     def anotar(clave):
         def llamada(*args, **kwargs):
@@ -176,8 +177,10 @@ def test_actividad_entrega_experiencia_una_vez_y_respeta_el_tope(monkeypatch):
     repetida = s.realizar("aprender")
     assert repetida["practica"] and not repetida["habilidades"]
     assert p.j.hab["resistencia"] == 6000
+    p.mv()["estres"] = 80.
     assert s.realizar("comer")["ok"]
     assert p.j.hambre == p.j.sed == 0
+    assert p.mv()["estres"] == max(0., 80. - MN.AJE("terapia_alivio"))
 
 
 def test_menus_y_callbacks_antiguos_no_modifican_otra_partida(monkeypatch):

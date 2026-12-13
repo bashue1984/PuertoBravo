@@ -459,6 +459,18 @@ def test_denegaciones_se_oyen_y_menu_ingles_tiene_ayuda(robot, monkeypatch):
         assert "Tab" in m.opciones[0].ayuda
         assert "poison" in m.opciones[1].texto.lower() and m.opciones[1].ayuda
         assert l["n"] == 2
+        tirar = m.opciones[2].accion
+        tirar()
+        tirar()
+        assert not p.j.encima and p.app.pila[-1] is m
+        assert m.opciones[0].texto == "That portion is no longer in your inventory."
+        robot.tecla(pygame.K_F1)
+        assert p.app.voz.registro[-1] == (
+            "This portion has been used or moved. You cannot act on it here; "
+            "press Escape and choose another batch in your inventory.")
+        antes = copy.deepcopy((p.j.encima, p.j.dinero))
+        robot.tecla(pygame.K_RETURN)
+        assert (p.j.encima, p.j.dinero) == antes
     finally:
         monkeypatch.setenv("PUERTOBRAVO_IDIOMA", anterior)
         i18n.cargar(anterior)
