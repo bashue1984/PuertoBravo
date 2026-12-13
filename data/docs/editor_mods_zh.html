@@ -19,6 +19,11 @@ li { margin-bottom: .3em; }
 <h1>《布拉沃港·沥青法则》模组编辑器手册</h1>
 <p>模组编辑器是一款独立程序，采用标准的 Windows 窗口和控件设计，专为屏幕阅读器用户和键盘操作而开发。使用它，你无需手动编写任何代码，就能创建模组所支持的全部内容。本手册按标题分节编排。</p>
 
+<section id="community-next-movement-data">
+<h2>开发中：移动速率</h2>
+<p><code>data/datos/movimiento.json</code> 中的 <code>ajuste_movimiento</code> 分类包含一个 <code>general</code> 记录。游泳使用 <code>nado_aceleracion</code>、<code>nado_freno</code> 和 <code>nado_inercia</code>；个人飞行使用 <code>vuelo_aceleracion</code>、<code>vuelo_freno</code> 和 <code>vuelo_inercia</code>。它们分别表示加速度、按下反方向时的制动减速度，以及松开方向后的滑行减速度，单位均为米每平方秒。车辆继续使用原生车型和改装参数。</p>
+<p>游泳的默认值为 1.7、3.4 和 0.85；个人飞行为 6、12 和 3。编辑器接受 0.001 至 1000 的速率。<code>pulso_segundos</code> 设置每次真正的手动按键预先推进的时间，默认为 0.05 秒，允许范围为 0.001 至 0.1 秒。持续移动会先扣除这段预先推进的时间，再继续运动，因此不会重复计算时间和消耗。</p>
+</section>
 <section id="community-neighbourhood-data">
 <h2>社区版 1.8.5.6：街区交易与送货数据</h2>
 <p><code>traperos</code> 定义商人的 <code>lugar</code>、初始 <code>efectivo</code>、<code>capacidad</code>、实际 <code>componentes</code>、零件买卖价格、转售利润、认可的 <code>valores</code> 和嵌套 <code>iniciales</code> 库存。物品须引用现有便携贵重物品标识。地点使用 <code>tipo: trapero</code>、自身 <code>edificio_id</code> 和 <code>sin_conexion: true</code>。初始资金和库存只创建一次，随后由交易改变存档账目。</p>

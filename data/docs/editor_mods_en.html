@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Puerto Bravo mod editor manual</h1>
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
+<section id="community-next-movement-data">
+<h2>In development: movement rates</h2>
+<p>The <code>ajuste_movimiento</code> section in <code>data/datos/movimiento.json</code> contains one <code>general</code> record. Swimming uses <code>nado_aceleracion</code>, <code>nado_freno</code> and <code>nado_inercia</code>; personal flight uses <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> and <code>vuelo_inercia</code>. These are acceleration, opposite-input braking and coasting deceleration in metres per second squared. Vehicle rates continue to use the native model and tuning.</p>
+<p>Defaults for swimming are 1.7, 3.4 and 0.85; personal flight uses 6, 12 and 3. The editor accepts rates from 0.001 to 1000. <code>pulso_segundos</code> sets a genuine manual press's time advance, default 0.05 seconds and allowed range 0.001 to 0.1. Held movement repays that advance before continuing, so the same time and costs are not charged twice.</p>
+</section>
 <section id="community-neighbourhood-data">
 <h2>Community 1.8.5.6: neighbourhood trade and delivery data</h2>
 <p>The <code>traperos</code> section defines a collector's <code>lugar</code>, initial <code>efectivo</code>, <code>capacidad</code>, real <code>componentes</code>, component buying and selling prices, resale margin, accepted <code>valores</code> and nested <code>iniciales</code>. Use an existing portable-value ID for each object. The place uses <code>tipo: trapero</code>, its own <code>edificio_id</code> and <code>sin_conexion: true</code>. Initial stock and money are created once; trades then change the saved accounts.</p>

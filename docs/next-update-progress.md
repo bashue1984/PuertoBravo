@@ -20,7 +20,9 @@ The first era-label checkpoint passed architecture and strict English checks. It
 
 [Windows run 49085924831](https://github.com/bashue1984/PuertoBravo/actions/runs/49085924831) tested `94cf3907f5117d9f34208fdfbf2cba5a17841ae2`: architecture and strict English passed; **668 native passes, 16 failures and 1 pre-existing expected failure**. All 16 failures are in manual-shift/local-business cases. The first native clock initialized a previously absent player body ID and invalidated the new shift context. The fix initializes that canonical ID before capturing the context and retains stale-body rejection; existing assertions are unchanged. Earlier movement, indoor-selection and updater-option failures passed in this run.
 
-The next checkpoint combines that fix with canonical ordinary possession, finite equipment, one-time belongings transfer and fresh save/load tests. Core membership, autonomous blessing visits and voluntary gifts remain in implementation. Later source commits are not covered by either run. No build, publication or local installation is claimed.
+The next checkpoint combines that fix with canonical ordinary possession, finite equipment, one-time belongings transfer and fresh save/load tests. Core membership, autonomous blessing visits, voluntary gifts and independent NPC spirit/reincarnation remain in implementation.
+
+[Windows run 49087118936](https://github.com/bashue1984/PuertoBravo/actions/runs/49087118936) tested `602d4ece5934a16de316186b58b02a97ca9f1846`: architecture and strict English passed; **790 native passes, 6 failures and 1 pre-existing expected failure**. Manual-shift/clock, ordinary possession damage/death and fresh-save identity checks passed. Remaining failures are in independent possession controls: elapsed playtime must be distinguished from transferred progression, the native attack method is blocked by an earlier spirit-observer wrapper, and two fatal-damage fixtures need the required source argument. Fixes are in progress. Later source commits are not covered by either run. No build, publication or local installation is claimed.
 
 ## Remaining work in this update
 

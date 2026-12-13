@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Manual del editor de mods de Puerto Bravo</h1>
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
+<section id="community-next-movement-data">
+<h2>En desarrollo: ritmos del movimiento</h2>
+<p>La sección <code>ajuste_movimiento</code> de <code>data/datos/movimiento.json</code> contiene un registro <code>general</code>. La natación usa <code>nado_aceleracion</code>, <code>nado_freno</code> y <code>nado_inercia</code>; el vuelo personal usa <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> y <code>vuelo_inercia</code>. Son aceleración, frenada al pulsar la dirección opuesta y desaceleración al soltar, en metros por segundo al cuadrado. Los vehículos conservan los valores del modelo y de sus mejoras.</p>
+<p>Los valores de serie para nadar son 1.7, 3.4 y 0.85; para el vuelo personal, 6, 12 y 3. El editor acepta ritmos de 0.001 a 1000. <code>pulso_segundos</code> fija el adelanto de tiempo de una pulsación manual real: 0.05 segundos de serie, con un intervalo permitido de 0.001 a 0.1. El movimiento mantenido descuenta ese adelanto antes de continuar, para no cobrar el mismo tiempo y coste dos veces.</p>
+</section>
 <section id="community-neighbourhood-data">
 <h2>Comunidad 1.8.5.6: datos de oficios del barrio</h2>
 <p>La sección <code>traperos</code> define <code>lugar</code>, <code>efectivo</code> inicial, <code>capacidad</code>, <code>componentes</code> reales, precios de compra y venta, margen, <code>valores</code> admitidos y existencias <code>iniciales</code>. Cada objeto usa un identificador de valor portátil existente. El lugar lleva <code>tipo: trapero</code>, su propio <code>edificio_id</code> y <code>sin_conexion: true</code>. El dinero y las existencias se crean una vez; después cambian con los intercambios.</p>
