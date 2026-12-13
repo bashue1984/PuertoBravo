@@ -88,7 +88,7 @@ class ProduccionSustancias(Subsistema):
                   if getattr(q, "ciclo_vida", {}).get("id") == t["cuerpo"]["id"]), None)
         if q is None and crear:
             q = Persona("civil", l.x, l.y, t["nombre"])
-            q.ficha = {"nombre": t["nombre"], "edad": max(18, numero(r, "edad", 40)), "genero": "h"}
+            q.ficha = {"nombre": t["nombre"], "edad": max(18, numero(r, "edad", 40)), "genero": "h", "empleo": l.id}
             q.ciclo_vida = copy.deepcopy(t["cuerpo"])
             q.salud, q.salud_max, q.estado, q.tag = t["salud"], 100., "quieto", "produccion_sustancias"
             q.tr_bolsillo = {"dinero": int(numero(r, "bolsillo_inicial"))}

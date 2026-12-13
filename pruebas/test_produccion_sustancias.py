@@ -109,17 +109,9 @@ def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
     s, r, t = taller(p)
     q = s.trabajador(r)
     assert isinstance(q, Persona) and q in p.personas and C.edad(p, q) >= 18
+    assert p.sis.bienestar.empleado(q) and not p.sis.bienestar.elegible_paro(q)
+    posicion = (q.x, q.y)
     dinero, materiales = t["caja"], t["material"]
-    for nombre in tuple(p.eventos._oyentes):
-        envolturas = []
-        for fn in p.eventos.oyentes(nombre):
-            def envolver(fn=fn, nombre=nombre, **datos):
-                antes = (q.x, q.y)
-                fn(**datos)
-                if antes != (q.x, q.y):
-                    print("MOVIMIENTO", nombre, getattr(fn, "__qualname__", repr(fn)), antes, (q.x, q.y), q.tag, flush=True)
-            envolturas.append(envolver)
-        p.eventos._oyentes[nombre] = envolturas
     p.pasar_horas((r["minutos"] - 1) / 60)
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
@@ -131,6 +123,8 @@ def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
         "edad": C.edad(p, q), "activo": s.activo(), "realista": p.cfg["vida_realista"], "presente": q in p.personas}
     assert t["stock"] == r["unidades"] and t["producciones"] == 1, json.dumps(detalle)
 
+    assert (q.x, q.y) == posicion
+    assert not C.cuerpo(p, q).get("bienestar", {}).get("paro")
     assert t["material"] == materiales - r["material"]
     assert t["caja"] == dinero - r["coste"] and t["gastado"] == r["coste"]
     assert ET.conocido(p, "sustancia", "laudano", "presente")
@@ -382,3 +376,21 @@ def test_trabajador_desplazado_no_produce_ni_se_teletransporta(robot):
     s.tiempo(r["minutos"])
     assert t["stock"] == 0 and t["minutos"] == 0
     assert (q.x, q.y) == antes
+
+
+def test_cocinero_no_produce_en_casa_de_otra_epoca(robot, monkeypatch):
+    from juego import capo as CA
+    p = base(robot, pasado=True)
+    casa_id = "nc_casa_irpinia"
+    ir(p, "casa_abuela")
+    p.j.propiedades.append(casa_id)
+    p.j.laboratorios.append(casa_id)
+    p.j.material = 1
+    p.j.banda = 1
+    f = p.banda_fichas()[0]
+    antes = copy.deepcopy(p.j.comunidad.empresa_temporal)
+    monkeypatch.setattr(CA.random, "random", lambda: .99)
+    p._cocinar_cocinero(f, casa_id)
+    assert p.j.material == 1
+    assert not p.almacen(casa_id)["sust"]
+    assert p.j.comunidad.empresa_temporal == antes
