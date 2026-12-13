@@ -362,3 +362,21 @@ def test_carga_no_se_transfiere_desde_persona_viva_por_su_nombre(robot):
     assert CE.relevar(p, anterior) == 0
     assert CE.relevar(p, "persona-inventada") == 0
     assert CE.consultar(p) == antes
+
+
+def test_heredero_real_recibe_la_carga_empaquetada(robot):
+    from pruebas.test_continuacion_vida import preparar
+    from pruebas.test_herencia_personaje import hijo, elegir
+    p = preparar(robot, trucos=False, velocidad_edad=1)
+    hijo(p)
+    clave, pieza = poner_carga(p, "objeto")
+    anterior = C.cuerpo(p)["id"]
+    assert CE.guardar(p, "objeto", clave, pieza=pieza)
+    p.j.salud = 0
+    p.morir()
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert C.cuerpo(p)["id"] != anterior
+    entrada = CE.consultar(p)[0]
+    assert entrada["cuerpo"] == C.cuerpo(p)["id"]
+    assert CE.retirar(p, entrada["id"]) and p.j.objetos[clave] == pieza
