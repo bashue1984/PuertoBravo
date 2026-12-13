@@ -7,11 +7,41 @@ Start this work only after the current community build has completed release acc
 ## Proposed features
 
 - Broader representation of Christianity, Judaism, Islam and non-Abrahamic traditions, with distinct communities, practices, places and characters.
-- Opening an in-game religious book can open a suitable external website containing the text. Choose and verify the destination later; do not bundle entire scriptures or open websites without the player's book-opening action.
+- Opening an in-game religious book can open a suitable external website containing the text. Choose and verify the destination later; do not bundle entire scriptures or open websites without the player's book-opening action. The separately proposed optional offline library below is an additional, explicitly selected reader.
 - Optional necromancy and zombie, ghoul, vampire, werewolf, witch and wizard practitioners or outbreaks, kept separate from factual claims about real religions.
 - Consecrated items, competing factions, accusations of heresy, ideological victories, religious conflicts and rescue scenarios. Beliefs, alliances and conduct vary among individuals; membership alone does not make all believers or atheists hostile.
 - Fictional coercive institutions and abusive staff, alongside ethical care and varied nonreligious characters. Rescue, investigation, evidence and consequences can use the existing justice systems. Institutional abuse and combat would be presented without graphic torture descriptions.
 - Historically inspired witch-trial and inquisition stories. Research their specific settings before writing them; the user's historical references are inspirations, not verified factual descriptions in the game.
+
+## Celebrations, food and individual choices
+
+Plan religious celebrations and observances as optional calendar activities with appropriate places, invitations and accessible descriptions. Research each represented community before selecting dates or describing practices; neither membership nor a shared label implies that every person follows the same observances.
+
+Add individual dietary choices, clearly labelled restaurant options and eateries serving particular communities. Use the existing food, stock, price, cooking and consumption systems, with explicit ingredient and preparation information appropriate to the eventual content. Participation and food choices belong to the individual character. Do not infer a person's choices, hostility or trust solely from religion, nonbelief or faction membership.
+
+Reactions to supernatural events, celebrations and unfamiliar customs should depend on the individual, their experience and any specific faction's conduct. Include curiosity, support, disagreement and indifference where the story supports them; never make an entire real religious or nonreligious population uniformly hostile.
+
+## Optional Testament of Truth offline library
+
+This is planning only: no writings, recordings or other assets are acquired or included in this build.
+
+The user reports that Terence Malaher, whom the user describes as deceased, directly permitted use of his writings and audio on the condition that they remain unchanged. Preserve this as the user's reported permission and its condition, not as independently verified provenance or a conclusion about redistribution rights. The user estimates the collection at about 2 GB and believes the source website may disappear in roughly four years. Its size, availability and that possible timetable still require verification.
+
+Before implementation, identify the exact source website and collection, record the source URLs and retrieval dates, and establish what material and distribution methods the reported permission covers. Retain any available permission record and attribution with the preservation manifest. Do not assume that permission for one collection also covers unrelated material, translations or altered recordings.
+
+Preserve the accepted original text and MP3 files byte for byte. Record each original path, byte length and cryptographic hash, and verify those hashes after packaging, download and installation. Do not rewrite, translate, normalize line endings, recompress, retag or otherwise modify the archived files. Reader indexes, navigation labels, bookmarks and playback positions must be separate files, so accessibility and progress tracking never change the originals. If a source file cannot be displayed safely as supplied, report that limitation and keep its archived bytes unchanged.
+
+Plan an accessible offline browser/library on the in-game phone and laptop: keyboard and screen-reader navigation, a text catalogue and reader, MP3 playback controls, and saved reading/listening position. Opening or playing content must be an explicit player action. Local browsing and playback must continue without the original website; online source links can remain optional. Clearly distinguish the author's material from game dialogue and from the reader's own interface.
+
+Distribute the collection, if the source and permission scope support doing so, as a separate optional component with its own manifest, integrity checks, version and storage/download information. Do not add an estimated 2 GB library to the already-large main release assets. Verify the actual collection size and current hosting/component limits before choosing the package layout. Preserve an installed verified copy during a failed or interrupted update; do not silently substitute modified or incomplete material.
+
+Acceptance for that future component must include a complete original-file inventory, matching hashes, an interrupted-download recovery check, and an offline keyboard/screen-reader reading and playback test. No claim that the collection is preserved or usable offline is made until those checks pass.
+
+## Optional nonviolence and sharing
+
+Offer a voluntary nonviolence and nonretaliation path alongside healing, practical help and peaceful dialogue. The game may describe a character's chosen practice, but must not rewrite or paraphrase the archived writings as if those were the author's unchanged text. Keep any original game dialogue clearly separate.
+
+Sharing or discussing the Testament in the game should be an explicit, optional action. Individual listeners and particular factions can welcome it, decline, debate or react with hostility according to their own conduct and beliefs. Helpful or nonviolent characters may be receptive, but no real religious or nonreligious community should receive a uniform response. Preserve refusal, peaceful withdrawal and ordinary relationship consequences; the player's choice not to retaliate should remain playable.
 
 ## Integration boundaries
 
