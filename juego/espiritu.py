@@ -139,6 +139,9 @@ class Espiritu(Subsistema):
                 vida["cuerpo"] = copy.deepcopy(cuerpo_anterior)
         if anterior:
             estado(p)
+        if isinstance(cuerpo_anterior, dict):
+            from . import carga_epocas
+            carga_epocas.relevar(p, cuerpo_anterior.get("id"))
         p.eventos.emitir("espiritu_cambia", antes="cuerpo", despues="espiritu" if en_espiritu(p) else "cuerpo",
                         motivo="relevo")
         return True
@@ -208,6 +211,8 @@ class Espiritu(Subsistema):
             p.j.adiccion, p.j.ultima_dosis = {}, {}
         p.sis.progreso_protegido.sincronizar()
         p.sis.doble_jugador.cambiar(doble)
+        from . import carga_epocas
+        carga_epocas.relevar(p, viejo)
         motivo = "reencarnar" if premio else "hospital"
         p.eventos.emitir("espiritu_cambia", antes=antes, despues="cuerpo", motivo=motivo)
         if premio:
