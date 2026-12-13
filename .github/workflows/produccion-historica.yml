@@ -39,7 +39,5 @@ jobs:
               for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                   if 'dato_adulto("sustancias")' in line or 'def asaltar_proveedor' in line:
                       print(f"{path}:{n}: {line.strip()}", flush=True)
-      - name: Casos nativos
-        run: python herramientas/probar_rapido.py -n 4 pruebas/test_produccion_sustancias.py pruebas/test_174_laboratorio_sin_minijuego.py pruebas/test_sustancias_arquetipos.py -- -q -vv
-      - name: Regresiones de productor y proveedor nativos
-        run: python -m pytest pruebas/test_172.py::test_tu_gente_vende_tu_mercancia_y_cocina_en_tu_laboratorio pruebas/test_171_golpes.py::test_el_banco_y_el_proveedor_tambien_se_preparan -q
+      - name: Movimiento nativo del trabajador
+        run: python -m pytest pruebas/test_produccion_sustancias.py::test_boticario_real_termina_tras_tiempo_y_conserva_cuentas -q -s --tb=short

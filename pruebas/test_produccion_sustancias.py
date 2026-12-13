@@ -104,12 +104,24 @@ def test_lote_fallido_o_cuerpo_obsoleto_no_descubre(robot, monkeypatch, fallo):
     assert not ET.conocido(p, "sustancia", "laudano", "presente")
 
 
-def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
+def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot, monkeypatch):
     p = base(robot, pasado=True, realista=True)
     s, r, t = taller(p)
     q = s.trabajador(r)
     assert isinstance(q, Persona) and q in p.personas and C.edad(p, q) >= 18
     dinero, materiales = t["caja"], t["material"]
+    from juego import necesidades_npc as N, familia_cuidados as FC, justicia_npc as JN
+    def seguir(original, nombre):
+        def f(*args, **kwargs):
+            antes = (q.x, q.y)
+            resultado = original(*args, **kwargs)
+            if (q.x, q.y) != antes:
+                print("MOVIMIENTO_BOTICARIO", nombre, antes, (q.x, q.y), q.necesidades_npc, flush=True)
+            return resultado
+        return f
+    for modulo, nombre in ((N, "avanzar"), (FC, "avanzar"), (JN, "avanzar"), (C, "paso")):
+        monkeypatch.setattr(modulo, nombre, seguir(getattr(modulo, nombre), modulo.__name__))
+    monkeypatch.setattr(p.eventos, "emitir", seguir(p.eventos.emitir, "eventos.emitir"))
     p.pasar_horas((r["minutos"] - 1) / 60)
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
@@ -315,4 +327,30 @@ def test_botin_del_proveedor_no_inventa_mercancia_no_descubierta(robot, monkeypa
         if xs and isinstance(xs[0], dict) and xs[0].get("arquetipo") else elegir(xs))
     p.mision["def"]["al_completar"]()
     assert p.carga() > 0 and not p.j.sustancias.get("laudano")
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+
+@pytest.mark.parametrize("pasado", [False, True])
+def test_cocinero_respeta_disponibilidad_sin_ocultar_recetas_originales(robot, monkeypatch, pasado):
+    from juego import capo as CA
+    p = base(robot, pasado=pasado)
+    casa = p.lugares["nc_casa_irpinia"] if pasado else p.lugares[p.j.propiedades[0]]
+    if casa.id not in p.j.propiedades:
+        p.j.propiedades.append(casa.id)
+    p.j.laboratorios.append(casa.id)
+    p.j.material = 1
+    p.j.banda = 1
+    f = p.banda_fichas()[0]
+    p.cfg["produccion_sustancias_historicas"] = False
+    elegir = CA.random.choice
+    ofertas = []
+    def eleccion(xs):
+        if xs and isinstance(xs[0], dict) and xs[0].get("arquetipo"):
+            ofertas.extend(s["id"] for s in xs)
+            return xs[0]
+        return elegir(xs)
+    monkeypatch.setattr(CA.random, "choice", eleccion)
+    monkeypatch.setattr(CA.random, "random", lambda: .99)
+    p._cocinar_cocinero(f, casa.id)
+    assert ofertas and "laudano" not in ofertas
+    assert p.j.material == 0 and sum(p.almacen(casa.id)["sust"].values()) > 0
     assert not ET.conocido(p, "sustancia", "laudano", "presente")
