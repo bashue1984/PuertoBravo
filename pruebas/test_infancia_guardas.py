@@ -4,6 +4,7 @@ from types import MethodType, SimpleNamespace
 import pytest
 
 from juego import calle, ciclo_vida, combate, misiones, policia_golpes
+from juego.comida_peligrosa import ComidaPeligrosa
 from juego.entidades import Jugador
 from juego.heridas import Heridas
 from juego.salud_social import SaludSocial
@@ -18,7 +19,7 @@ def _contexto_local(p):
     p.cfg = {"invulnerable": False, "vida_realista": False,
              "heridas_zonas": False, "hemorragia": "no"}
     p.sis = SimpleNamespace(salud_social=SaludSocial(p), heridas=Heridas(p),
-                            suenos_noche=SuenosNoche(p))
+                            suenos_noche=SuenosNoche(p), comida_peligrosa=ComidaPeligrosa(p))
     return p
 
 
@@ -56,6 +57,7 @@ ACCIONES = [
 ])
 def test_las_acciones_adultas_no_tocan_el_mundo(fase, accion, args):
     p = _partida(fase)
+    assert not p.sis.comida_peligrosa.dano_pendiente(p.j)
     assert accion(p, *args) is None
     assert p.j.salud == 100
     assert p.j.t_ataque == 0
