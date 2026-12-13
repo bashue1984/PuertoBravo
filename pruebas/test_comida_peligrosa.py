@@ -314,3 +314,93 @@ def test_comer_racion_envenenada_respeta_proteccion_personal(robot, monkeypatch,
     assert p.comer_lote(p.j.encima, p.j.encima[0])
     p.sis.comida_peligrosa.tiempo(60)
     assert p.j.salud >= salud and not C.cuerpo(p).get("muerto")
+
+def test_intervalo_compuesto_equivale_a_minutos_separados(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    a, b = persona(p), persona(p, p.j.x+4)
+    a.salud = a.salud_entera = b.salud = b.salud_entera = 1000.
+    impactar(p, a, lote(p, 1, 19))
+    custodia = copy.deepcopy(CP._estado(a)["comida"])
+    p.personas.remove(b)
+    p.sis.comida_peligrosa.tiempo(15)
+    p.personas.remove(a)
+    p.personas.append(b)
+    CP._estado(b)["comida"] = custodia
+    CP._estado(b)["receptor"] = C.cuerpo(p, b)["id"]
+    for _ in range(15):
+        p.sis.comida_peligrosa.tiempo(1)
+    assert a.salud == pytest.approx(b.salud) and a.salud < 1000
+    assert CP._estado(a)["efectos"][0]["resta"] == CP._estado(b)["efectos"][0]["resta"]
+
+
+def test_enjambre_persiste_hasta_baja_nativa_de_objetivo_resistente(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    q = persona(p)
+    q.salud = q.salud_entera = 500
+    CP._estado(q)["cautela"] = True
+    impactar(p, q, lote(p, 1))
+    p.sis.comida_peligrosa.tiempo(25)
+    assert not q.muerto and CP._estado(q)["efectos"]
+    p.sis.comida_peligrosa.tiempo(30)
+    assert q.muerto and q._causa_baja_jugador and not CP._estado(q)["efectos"]
+
+def test_custodia_nativa_no_admite_comer_copia_ni_repetir_porcion(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    q = persona(p)
+    impactar(p, q, lote(p, 1, 19))
+    comida = CP._estado(q)["comida"]
+    assert not N.consumir_racion(p, q, copy.deepcopy(comida))
+    assert not N.consumir_racion(p, q, comida)
+    comida["queda"] = 0
+    assert N.consumir_racion(p, q, comida)
+    assert comida["porcion"]["n"] == 0
+    assert not N.consumir_racion(p, q, comida)
+    assert len(CP._estado(q)["efectos"]) == 1
+
+@pytest.mark.parametrize("renovar", ["hospital", "reencarnar"])
+def test_nuevo_cuerpo_no_hereda_veneno_del_cuerpo_anterior(robot, monkeypatch, renovar):
+    p = base(robot, monkeypatch)
+    assert p.sis.comida_peligrosa.alterar(lote(p, 1))
+    assert p.comer_lote(p.j.encima, p.j.encima[0])
+    anterior = C.cuerpo(p)["id"]
+    assert CP._estado(p.j)["efectos"]
+    if renovar == "hospital":
+        assert p.sis.espiritu.renacer_hospital()
+    else:
+        p.sis.espiritu.desbloquear_1929()
+        assert p.sis.espiritu.entrar(motivo="voluntario")
+        assert p.sis.espiritu.reencarnar()
+    assert C.cuerpo(p)["id"] != anterior
+    salud = p.j.salud
+    p.sis.comida_peligrosa.tiempo(60)
+    assert p.j.salud == salud and not CP._estado(p.j).get("efectos")
+
+@pytest.mark.parametrize("fase", ["vuelo", "comida", "efecto"])
+def test_guardado_y_epoca_inactiva_no_consumen_otra_persona(robot, monkeypatch, fase):
+    p = base(robot, monkeypatch, epoca_presente="pausa")
+    q = persona(p, tipo="civil")
+    q.hostil = q.agresor = False
+    token = E.fuente_id(q)
+    assert p.sis.comida_peligrosa.lanzar(lote(p, 1, 19))
+    if fase != "vuelo":
+        p.eventos.emitir("jugador", dt=2)
+    if fase == "efecto":
+        p.sis.comida_peligrosa.tiempo(1)
+    original = copy.deepcopy(CP._estado(q))
+    datos = json.loads(json.dumps(p.a_dict()))
+    p.app.empezar_partida(datos)
+    p = p.app.partida
+    p.app.pila[:] = [p]
+    q = E.resolver_fuente(p, token)
+    assert q is not None and CP._estado(q) == original
+    salud = q.salud
+    pasado(p)
+    p.sis.comida_peligrosa.tiempo(100)
+    p.eventos.emitir("jugador", dt=20)
+    ir(p, "casa_abuela")
+    q = E.resolver_fuente(p, token)
+    assert q is not None and q.salud == salud and CP._estado(q) == original
+    p.eventos.emitir("jugador", dt=20)
+    p.sis.comida_peligrosa.tiempo(20)
+    assert q.muerto and q._causa_baja_jugador
+    assert not p.j.encima

@@ -4,7 +4,7 @@ from juego.i18n import tr
 
 def aplicar(esquemas, secciones):
     esquemas["comida_peligrosa"] = {
-        "titulo": tr("Comida arrojadiza y envenenamiento ficticio"),
+        "titulo": tr("Comida arrojadiza y envenenamiento"),
         "resumen": lambda d: d.get("id", ""),
         "campos": [
             dict(k="id", e=tr("Identificador"), t="texto", req=True),
@@ -23,4 +23,4 @@ def aplicar(esquemas, secciones):
             dict(k="radio_testigos", e=tr("Distancia para aprender de lo observado"), t="decimal", minimo=.01, maximo=100000),
         ],
     }
-    secciones.append(("comida_peligrosa", tr("Comida arrojadiza y envenenamiento ficticio"), "comida_peligrosa"))
+    secciones.append(("comida_peligrosa", tr("Comida arrojadiza y envenenamiento"), "comida_peligrosa"))

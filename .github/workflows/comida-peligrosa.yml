@@ -29,4 +29,4 @@ jobs:
       - name: Sintaxis y casos nativos
         run: |
           python -m ruff check --select E9,F63,F7,F82 juego/comida_peligrosa.py juego/comida_lotes.py pruebas/test_comida_peligrosa.py
-          python -m pytest pruebas/test_comida_peligrosa.py -q --tb=short
+          python -m pytest pruebas/test_comida_peligrosa.py pruebas/test_alimentacion_alivio.py pruebas/test_carga_epocas_calendario.py pruebas/test_esquemas_de_datos.py -q --tb=short
