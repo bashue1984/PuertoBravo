@@ -30,7 +30,7 @@ def disponible(p, sustancia):
 
 
 def fabricable(p, sustancia):
-    return (p.cfg.get("produccion_sustancias_historicas", True) and p.modo_adulto() and E.puede_actuar(p)
+    return (p.cfg["produccion_sustancias_historicas"] and p.modo_adulto() and E.puede_actuar(p)
             and receta(p, sustancia.get("id")) is not None and disponible(p, sustancia))
 
 

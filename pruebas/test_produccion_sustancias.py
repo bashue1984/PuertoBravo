@@ -219,3 +219,36 @@ def test_taller_invalido_no_recrea_dinero_y_red_no_produce(robot):
     p.en_servidor = True
     s.tiempo(r["minutos"])
     assert t["stock"] == 0 and not PC.disponible(p, p.sustancia("laudano"))
+
+def test_mercancia_ya_poseida_se_ve_sin_desbloquear_compra(robot):
+    from juego import menus_adultos as MA
+    p = base(robot)
+    p.j.sustancias["laudano"] = 1
+    assert not PC.disponible(p, p.sustancia("laudano"))
+    MA.menu_sustancias(p)
+    m = p.app.pila[-1]
+    assert any(o.texto.startswith("Tomar láudano") for o in m.opciones)
+    proveedor = next(l for l in p.mundo.lugares.values() if l.tipo == "proveedor")
+    MA.proveedor(p, proveedor)
+    m = p.app.pila[-1]
+    op = next(o for o in m.opciones if "Láudano" in o.texto)
+    op.accion()
+    comprar = next(o for o in p.app.pila[-1].opciones if o.texto == "Comprar 1")
+    dinero = p.j.dinero
+    comprar.accion()
+    assert p.j.dinero == dinero and p.j.sustancias["laudano"] == 1
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+
+
+def test_menu_laboratorio_obsoleto_no_gasta_material(robot):
+    p = base(robot, pasado=True)
+    l = ir(p, "nc_casa_irpinia")
+    p.j.propiedades.append(l.id)
+    p.j.laboratorios.append(l.id)
+    p.j.material = 1
+    L.opciones_casa(p, l, Menu, Opcion)[0].accion()
+    op = next(o for o in p.app.pila[-1].opciones if o.texto == "Fabricar láudano")
+    assert p.sis.espiritu.renacer_hospital()
+    op.accion()
+    assert p.j.material == 1 and not p.j.sustancias.get("laudano")
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")

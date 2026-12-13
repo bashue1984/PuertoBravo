@@ -27,7 +27,7 @@ class ProduccionSustancias(Subsistema):
 
     def activo(self):
         return (E.local(self.p) and self.p.modo_adulto()
-                and self.p.cfg.get("produccion_sustancias_historicas", True))
+                and self.p.cfg["produccion_sustancias_historicas"])
 
     def estado(self):
         e = self.j.comunidad.produccion_sustancias

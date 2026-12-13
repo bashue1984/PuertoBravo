@@ -185,9 +185,14 @@ def opciones_casa(p, lugar, Menu, Opcion):
         return [Opcion(tr('Montar un laboratorio clandestino aquí: {precio} euros').format(precio=(p.precio('laboratorio', PRECIO_LAB))), montar,
                        ayuda=tr("Un cuarto preparado para fabricar mercancía. Da mucho dinero y muchos problemas: los vecinos huelen cosas, la policía pregunta, y si te equivocas puede arder."))]
 
+    cuerpo = j.comunidad.ciclo_vida.get("jugador")
+    menu_laboratorio = None
+
     def trabajar(s):
         def f():
             if (app.partida is not p or p.j is not j or not p.modo_adulto()
+                    or j.comunidad.ciclo_vida.get("jugador") is not cuerpo
+                    or not app.pila or app.pila[-1] is not menu_laboratorio
                     or lugar.id not in j.propiedades or lugar.id not in j.laboratorios
                     or s["id"] not in PRODUCTOS and not PC.fabricable(p, s)):
                 return
@@ -217,7 +222,11 @@ def opciones_casa(p, lugar, Menu, Opcion):
     for s in p.dato_adulto("sustancias"):
         if s["id"] in PRODUCTOS or PC.fabricable(p, s):
             ops.append(Opcion(tr('Fabricar {lower}').format(lower=(s['nombre'].lower())), trabajar(s), ayuda=ayuda_fabricar))
-    return [Opcion(tr("Entrar en el laboratorio"), lambda: app.abrir(Menu(app, tr("Laboratorio"), ops)),
+    def entrar():
+        nonlocal menu_laboratorio
+        menu_laboratorio = Menu(app, tr("Laboratorio"), ops)
+        app.abrir(menu_laboratorio)
+    return [Opcion(tr("Entrar en el laboratorio"), entrar,
                    ayuda=tr("Fabricar mercancía para venderla después a los proveedores o por la calle."))]
 
 
@@ -251,7 +260,9 @@ class Coccion:
         self.jugador = p.j
         self.recibo_temporal = ET.preparar(p, "sustancia", sustancia["id"], lugar=lugar,
             evento="laboratorio:" + uuid.uuid4().hex, motivo="produccion")
-        self.cuerpo_id = p.j.comunidad.ciclo_vida.get("jugador", {}).get("id")
+        self.cuerpo = p.j.comunidad.ciclo_vida.get("jugador")
+        self.cuerpo_id = (self.cuerpo or {}).get("id")
+        self.mundo = p.mundo
 
     def sin_minijuego(self):
         """La tanda sin jugar: sale con CALIDAD_SIN_MINIJUEGO y sin estar nunca muy arriba, así que no arde. Lo demás
@@ -298,7 +309,9 @@ class Coccion:
         p, j, app = self.p, self.p.j, self.app
         app.cerrar(self)
         if (app.partida is not p or p.j is not j or j is not self.jugador or not E.puede_actuar(p)
-                or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id):
+                or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id
+                or j.comunidad.ciclo_vida.get("jugador") is not self.cuerpo or p.mundo is not self.mundo
+                or self.recibo_temporal is not None and not ET.vigente(p, self.recibo_temporal)):
             return
         calidad = 0.0 if abandonada else self.bien / DURA
         if not abandonada and self.alto > 6.0 and self.azar.random() < 0.6:

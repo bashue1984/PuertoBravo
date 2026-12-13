@@ -817,7 +817,7 @@ def club(p, l):
 def proveedor(p, l):
     app = p.app
     j = p.j
-    ilegales = [s for s in p.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(p, s)]
+    ilegales = [s for s in p.dato_adulto("sustancias") if not s.get("legal") and (PC.disponible(p, s) or j.sustancias.get(s["id"], 0) > 0)]
 
     def comprar(s, n):
         def f():
