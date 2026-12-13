@@ -155,6 +155,27 @@ def limpiar(raiz, programa, token=None, legado=False):
                 _reservas.pop(clave, None)
 
 
+def vincular_instalador(raiz, programa, trabajo, copia, version, plan=None):
+    """Vincula los destinos al intento antes de que se cierre el juego."""
+    with _cerrojo:
+        valor = token(raiz, programa, trabajo)
+        if valor is None:
+            return False
+        ruta = os.path.join(trabajo, MARCADOR)
+        with open(ruta, encoding="utf-8") as f:
+            datos = json.load(f)
+        datos["instalador"] = {"copia": _normal(copia), "version": version,
+                              "plan": _sha(plan) if plan else None}
+        temporal = ruta + ".tmp-" + uuid.uuid4().hex
+        with open(temporal, "x", encoding="utf-8") as f:
+            json.dump(datos, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        _ordinaria(ruta, False)
+        os.replace(temporal, ruta)
+        return True
+
+
 def _sha(ruta):
     _ordinaria(ruta, False)
     h = hashlib.sha256()

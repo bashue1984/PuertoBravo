@@ -1,5 +1,9 @@
 {
   "textos": {
-    "No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ": "A safe update preparation folder could not be reserved. Nothing has been changed. "
+    "No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ": "A safe update preparation folder could not be reserved. Nothing has been changed. ",
+    "Quedan archivos temporales de actualización por limpiar. Se conservarán y se volverá a intentar al abrir el juego.": "Some temporary update files could not be cleaned up. They will be kept, and cleanup will be retried when you open the game.",
+    "Carpetas pendientes: {rutas}.": "Folders awaiting cleanup: {rutas}.",
+    "La actualización está comprobada. Se han eliminado sus copias temporales.": "The update has been verified. Its temporary copies have been removed.",
+    "Comprobando y limpiando la actualización instalada": "Checking and cleaning up the installed update"
   }
 }

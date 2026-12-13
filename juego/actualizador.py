@@ -813,7 +813,9 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
     trabajo = os.path.dirname(nueva)
     reinicio = AC.argumentos_reinicio(os.path.dirname(trabajo), programa, trabajo)
-    copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", str(time.time_ns())) if comunitaria
+    credencial = AC.token(os.path.dirname(trabajo), programa, trabajo)
+    nombre_copia = "juego-" + credencial if credencial else str(time.time_ns())
+    copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", nombre_copia) if comunitaria
              else os.path.join(trabajo, "anterior"))
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
     if comunitaria:
@@ -995,6 +997,8 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
     ruta = os.path.join(trabajo, "instalar_actualizacion.bat")
     with open(ruta, "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join(lineas) + "\n")
+    AC.vincular_instalador(os.path.dirname(trabajo), programa, trabajo, copia, version,
+                          os.path.join(trabajo, "comunidad-instalar.json") if comunitaria else None)
     return ruta
 
 
@@ -1631,17 +1635,7 @@ def lanzar_instalador(ruta_bat):
 
 
 def limpiar(token=None):
-    """Limpia el intento acreditado, conservando los componentes y las copias."""
-    programa, raiz = carpeta_programa(), carpeta_trabajo()
-    reiniciado = ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv
-    if token is None and reiniciado:
-        token = AC.token_argumentos(sys.argv)
-    limpio = AC.limpiar(raiz, programa, token=token, legado=reiniciado and token is None)
-    if ARG_TRAS_ACTUALIZAR in sys.argv and E.activa():
-        try:
-            E.validar(programa)
-            AC.archivar_legado(raiz, programa,
-                               sha256_de(os.path.join(programa, "data", E.MARCADOR)), REGISTRO_MODS)
-        except (OSError, ErrorActualizacion):
-            pass  # Una preparación ambigua se conserva para recuperación manual.
-    return limpio
+    """La cancelación retira su intento; el arranque sano confirma sus copias."""
+    if token is None and (ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv):
+        return False
+    return AC.limpiar(carpeta_trabajo(), carpeta_programa(), token=token)

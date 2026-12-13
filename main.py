@@ -82,6 +82,11 @@ def main():
         registro.cerrar()
         raise
     try:
+        from juego import actualizacion_finalizar
+        actualizacion_finalizar.al_arrancar(app)
+    except Exception:
+        registro.excepcion("actualizar", "No se pudo comprobar la limpieza de la actualización")
+    try:
         from juego import componentes_reinicio
         aviso = componentes_reinicio.aviso()
         if aviso:
