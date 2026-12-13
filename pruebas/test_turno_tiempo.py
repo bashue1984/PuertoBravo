@@ -260,6 +260,7 @@ def test_venta_y_stock_propios_no_se_duplican_con_clientela_o_callback_repetido(
 
 def test_contexto_inicializa_cuerpo_antes_del_primer_reloj_sin_recrear_un_cuerpo_caducado(robot):
     p = iniciar(robot)
+    p.tru()["velocidad"] = 100
     p.j.ciclo_vida = {}
     pantalla = D.jornada_jugada(p, p.lug("tienda_centro"))
     contexto = pantalla.turno.contexto

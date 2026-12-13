@@ -86,7 +86,7 @@ def test_posesion_es_estado_serializable_sin_copia_del_npc(robot):
     p = preparar(robot, True)
     q = host(p)
     assert p.sis.posesion.entrar(q)
-    guardado = p.j.posesion.a_dict()["posesion"]
+    guardado = p.j.posesion.a_dict()["posesion_datos"]
     assert guardado["cuerpo"] == C.cuerpo(p, q)["id"]
     assert guardado["alma_cuerpo"] == C.cuerpo(p)["id"]
     assert not {"salud", "dinero", "armas", "objetos", "persona"} & set(guardado)
