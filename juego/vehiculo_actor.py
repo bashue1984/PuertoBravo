@@ -161,8 +161,19 @@ def datos_validos(p, d, ident, cerrados=()):
             or not isinstance(vinculo.get("alma"), str) or not vinculo["alma"]
             or not isinstance(fila, dict) or not NS.instantanea(p, fila)):
         return False
-    f = fila.get("cuerpo", {})
-    vida = f.get("ciclo_vida", {})
+    f = fila.get("cuerpo")
+    vida = f.get("ciclo_vida") if isinstance(f, dict) else None
+    if not isinstance(vida, dict):
+        return False
+    referencia = p.j.posesion.datos
+    if (not isinstance(referencia, dict) or referencia.get("fase") != "activa"
+            or referencia.get("modo") != "control" or referencia.get("mapa") != p.mundo.id
+            or vinculo.get("alma") != C.cuerpo(p)["id"]
+            or referencia.get("alma_cuerpo") != vinculo["alma"]
+            or referencia.get("cuerpo") != vinculo.get("cuerpo")
+            or referencia.get("necesidades_id") != vinculo.get("necesidades_id")
+            or referencia.get("vehiculo") != ident or referencia.get("viaje") != vinculo["recibo"]):
+        return False
     if (d.get("vehiculo") != ident or not ident
             or vida.get("id") != vinculo.get("cuerpo") or not vida.get("id")
             or vida.get("id") == C.cuerpo(p)["id"] or vida.get("muerto") or vida.get("desaparecido")
@@ -194,7 +205,8 @@ def fila_valida(p, fila):
 
 
 def cargar(p, v, d):
-    if not soportado(v) or not datos_validos(p, d, getattr(v, "_rv_id", None), getattr(v, "viajes_npc_cerrados", [])):
+    if (v not in p.vehiculos or v.muerto or not soportado(v)
+            or not datos_validos(p, d, getattr(v, "_rv_id", None), getattr(v, "viajes_npc_cerrados", []))):
         return False
     vinculo, fila = d["vinculo"], d["persona"]
     f, vida = fila["cuerpo"], fila["cuerpo"]["ciclo_vida"]
@@ -202,6 +214,14 @@ def cargar(p, v, d):
                  or getattr(q, "necesidades_id", None) == vinculo["necesidades_id"]]
     if len(actuales) > 1:
         return False
+    conductor = getattr(v, "conductor", None)
+    pasajeros = getattr(v, "pasajeros", ())
+    anterior = getattr(v, "conductor_npc", None)
+    if conductor is not None or pasajeros or v.ocupado or anterior is not None:
+        # Un estado guardado no desplaza a ocupantes ni retrocede un viaje vivo.
+        return (len(actuales) == 1 and conductor is actuales[0]
+                and list(pasajeros) == [conductor] and getattr(conductor, "veh", None) is v
+                and anterior == vinculo)
     if actuales:
         q = actuales[0]
         if (getattr(q, "ciclo_vida", {}).get("id") != vida["id"]

@@ -377,6 +377,11 @@ def cargar(p, d):
     entrando_mapa(p)
 
 
+def _viaje_guardado(fila):
+    return ("conductor_npc" in fila
+            or fila.get("realismo_vehiculo", {}).get("viaje_npc") is True)
+
+
 def entrando_mapa(p):
     if not local(p):
         return
@@ -386,7 +391,7 @@ def entrando_mapa(p):
     mapa = getattr(p,"_rv_mapas",{}).get(p.mundo.id,{})
     filas = mapa.get("vehiculos",[]) if isinstance(mapa,dict) else []
     p._rv_pendientes = [copy.deepcopy(f) for f in filas if isinstance(f,dict) and f.get("modelo") in p.modelos]
-    ambientes = [f for f in p._rv_pendientes if f.get("ia") in AMBIENTES]
+    ambientes = [f for f in p._rv_pendientes if f.get("ia") in AMBIENTES and not _viaje_guardado(f)]
     if ambientes:
         # El mapa acaba de poblarse: sustituir sólo su tráfico anónimo. Los
         # vehículos propios y los controladores de trabajos no se tocan.
@@ -409,7 +414,8 @@ def entrando_mapa(p):
         bug = (f.get('equipo_especial') or {}).get('bug_portador')
         conductor = f.get('conductor_npc')
         viaje = f.get('realismo_vehiculo', {}).get('viaje_npc') is True
-        if viaje and (not VA.fila_valida(p, f) or conductor is not None and not VA.datos_validos(p, conductor, ident, f.get("viajes_npc_cerrados", []))):
+        if _viaje_guardado(f) and (not viaje or f.get("ia") not in (None, "aparcado")
+                or not VA.fila_valida(p, f) or conductor is not None and not VA.datos_validos(p, conductor, ident, f.get("viajes_npc_cerrados", []))):
             continue
         if ((row is None or row["mapa"] != p.mundo.id) and not bug and not viaje) or not ident or (f.get("salud", 0) <= 0 and not (viaje and f.get("ardiendo", -1) >= 0)) or f.get("tag"):
             continue
@@ -428,7 +434,7 @@ def entrando_mapa(p):
                         p.quitar_vehiculo(v)
             actual = p.crear_vehiculo(f["modelo"], f["x"], f["y"], f["dir"], f["ia"])
             actual.salud, actual.rumbo, actual.vel = f["salud"], f["rumbo"], f["vel"]
-            actual.vel_obj, actual.ocupado = f["vel_obj"], f["ocupado"]
+            actual.vel_obj, actual.ocupado = f["vel_obj"], False if conductor is not None else f["ocupado"]
             cargar_vehiculo(actual, f, movimiento=True)
             if bug:
                 actual.plaza = f.get('bug_plaza')
@@ -509,6 +515,8 @@ def vehiculo_a_cabina(c,v):
 
 def _pendientes(p):
     for f in list(getattr(p,"_rv_pendientes",[])):
+        if _viaje_guardado(f):
+            continue
         token = f.get("realismo_vehiculo",{}).get("_rv_id")
         candidatos = [v for v in p.vehiculos if actor(p,v) and v is not p.j.veh
                       and token and getattr(v,"_rv_id",None) == token and not getattr(v,"propio",False)

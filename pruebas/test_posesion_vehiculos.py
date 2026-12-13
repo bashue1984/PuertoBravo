@@ -6,7 +6,7 @@ import pytest
 
 from juego import vehiculo_actor as VA, ciclo_vida as C, necesidades_npc as N
 from juego import realismo_vehiculos as RV, menus_juego as MJ, control_actor as A
-from juego import movimiento_modos as MM
+from juego import movimiento_modos as MM, inventario_npc as I
 from pruebas.test_posesion_controles import _preparar, _recursos, _pulsar, _persona
 from pruebas.test_182_trucos import _poner
 
@@ -251,3 +251,91 @@ def test_explosion_nativa_resuelve_una_sola_muerte_y_sale_del_vehiculo(robot):
     assert q.muerto and not p.sis.posesion.activa() and v.muerto
     assert p.j.salud == salud and p.j.dinero == dinero + bolsa
     assert q in p.personas and getattr(q, "veh", None) is None
+
+
+def test_fila_rechazada_no_restaura_recursos_por_cargador_heredado(robot):
+    p, q, v = escenario(robot)
+    fila = RV._fila(p, v)
+    viejo = fila["conductor_npc"]["vinculo"]["recibo"]
+    fila["viajes_npc_cerrados"] = []
+    assert VA.salir(p, q)
+    v.litros = 1.25
+    p._rv_mapas = {p.mundo.id: {"vehiculos": [fila], "rieles": {}}}
+    p._rv_entrada_mapa = None
+    RV.entrando_mapa(p)
+    assert v.litros == 1.25 and viejo in v.viajes_npc_cerrados, "VEHICLE_REJECTED_ROW"
+    assert q in p.personas and not v.pasajeros and not getattr(v, "conductor_npc", None)
+    RV.antes(p, .05)
+    assert v.litros == 1.25 and viejo in v.viajes_npc_cerrados
+
+
+@pytest.mark.parametrize("ia", ["trafico", "barco"])
+def test_viaje_no_puede_presentarse_como_trafico_anonimo(robot, ia):
+    p, q, v = escenario(robot)
+    fila = RV._fila(p, v)
+    fila["ia"] = ia
+    fila["destino"] = [v.x + 10., v.y]
+    ambiente = p.crear_vehiculo("sedan", v.x + 20., v.y, 0, ia)
+    p._rv_mapas = {p.mundo.id: {"vehiculos": [fila], "rieles": {}}}
+    p._rv_entrada_mapa = None
+    antes = list(p.vehiculos)
+    RV.entrando_mapa(p)
+    assert p.vehiculos == antes and ambiente in p.vehiculos
+    assert v.conductor is q and v.pasajeros == [q]
+
+
+@pytest.mark.parametrize("ocupacion", ["conductor", "pasajero", "desconocida"])
+def test_snapshot_no_desplaza_ocupante_actual_ajeno(robot, ocupacion):
+    p, q, v = escenario(robot)
+    datos = VA.guardar(p, v)
+    otro = _persona(p, "civil", v.x, v.y, "Ocupante actual")
+    q.__dict__.pop("veh")
+    p.personas.append(q)
+    v.__dict__.pop("conductor_npc")
+    v.conductor = otro if ocupacion == "conductor" else None
+    v.pasajeros = [otro] if ocupacion != "desconocida" else []
+    v.ocupado = True
+    otro.veh = v
+    bolsillo = copy.deepcopy(I.preparar(p, otro))
+    assert not VA.cargar(p, v, datos), "VEHICLE_EXISTING_OWNER"
+    assert q in p.personas and getattr(q, "veh", None) is None
+    assert v.conductor is (otro if ocupacion == "conductor" else None)
+    assert v.pasajeros == ([otro] if ocupacion != "desconocida" else [])
+    assert otro.tr_bolsillo == bolsillo and otro.veh is v
+
+
+def test_viaje_actual_no_retrocede_equipo_motor_ni_recibo(robot):
+    p, q, v = escenario(robot)
+    viejo = VA.guardar(p, v)
+    q.dinero, q.tr_bolsillo["municion"], q.salud = 7., 0, 23.
+    v.motor_apagado, v.en_marcha, v.litros = True, False, 1.
+    assert VA.cargar(p, v, viejo)
+    assert (q.dinero, q.tr_bolsillo["municion"], q.salud) == (7., 0, 23.)
+    assert v.motor_apagado and not v.en_marcha and v.litros == 1.
+    ajeno = copy.deepcopy(viejo)
+    ajeno["vinculo"]["recibo"] = "f" * 32
+    p.j.posesion.datos["viaje"] = ajeno["vinculo"]["recibo"]
+    assert not VA.cargar(p, v, ajeno)
+    assert v.conductor_npc == viejo["vinculo"] and v.pasajeros == [q]
+
+
+@pytest.mark.parametrize("fallo", ["alma", "referencia", "cuerpo", "vida"])
+def test_carga_rechaza_origen_ajeno_y_cuerpo_malformado(robot, fallo):
+    p, q, v = escenario(robot)
+    malo = VA.guardar(p, v)
+    if fallo == "alma":
+        malo["vinculo"]["alma"] = "otro_espiritu"
+    elif fallo == "referencia":
+        p.j.posesion.datos["vehiculo"] = "otro_coche"
+    elif fallo == "cuerpo":
+        malo["persona"]["cuerpo"] = []
+    else:
+        malo["persona"]["cuerpo"]["ciclo_vida"] = []
+    assert not VA.cargar(p, v, malo)
+    assert v.conductor is q and v.pasajeros == [q]
+
+
+def test_control_regresion_detecta_cargador_heredado_sin_proteccion(robot, monkeypatch):
+    monkeypatch.setattr(RV, "_viaje_guardado", lambda fila: False)
+    with pytest.raises(AssertionError, match="VEHICLE_REJECTED_ROW"):
+        test_fila_rechazada_no_restaura_recursos_por_cargador_heredado(robot)
