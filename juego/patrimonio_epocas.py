@@ -6,7 +6,7 @@ from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC
 from .imperio import TIPOS as TIPOS_IMPERIO
-from . import produccion_objetos as PO, alivio_actividades as AA
+from . import produccion_objetos as PO, alivio_actividades as AA, propiedades_pausa as PP
 from .menus import Menu, Opcion
 from .ajustes import Ajustes
 from .i18n import tr
@@ -222,10 +222,19 @@ class PatrimonioEpocas(Subsistema):
         eventos.escuchar("viaje_temporal_completado", self.completado)
         eventos.escuchar("antes_guardar", self.guardar)
         eventos.escuchar("dia_nuevo", self.dia)
+        eventos.escuchar("pasar_horas", self.horas)
+        eventos.escuchar("jugador", self.paso)
 
     def dia(self, dia):
         if E.local(self.p):
+            PP.dia(self.p)
             PC.dia(self.p)
+
+    def horas(self, horas, dormir=False):
+        PP.dia(self.p)
+
+    def paso(self, dt):
+        PP.dia(self.p)
 
     def guardar(self):
         if E.local(self.p) and not self.p.sis.historica.cambiando:
@@ -236,11 +245,12 @@ class PatrimonioEpocas(Subsistema):
         if not VT.salida_vigente(p, viaje) or not E.local(p) or viaje.get("origen") != ET.epoca(p) or viaje.get("cuerpo_id") != C.cuerpo(p)["id"]:
             return
         sincronizar(p, incorporar=viaje["origen"] == V.PASADO)
+        PP.salir(p)
         if viaje["origen"] != V.PASADO or viaje.get("destino") != V.PRESENTE:
             return
         e = libro(p)
         e["salidas"] = {k: v for k, v in e["salidas"].items() if k == viaje["id"]}
-        if viaje["id"] in e["salidas"] or viaje["id"] in e["llegadas"]:
+        if viaje["id"] in e["llegadas"]:
             return
         bienes = copy.deepcopy(cartera(p)["titulos"])
         e["salidas"][viaje["id"]] = {"linea": viaje["linea"], "bienes": bienes,
@@ -260,7 +270,9 @@ class PatrimonioEpocas(Subsistema):
         e = libro(p)
         if viaje["id"] in e["llegadas"] or viaje["numero"] <= cartera(p).get("ultima_llegada", 0):
             return
+        PP.volver(p)
         aplicar(p)
+        PC.dia(p)
         cartera(p)["ultima_llegada"] = viaje["numero"]
         while len(e["llegadas"]) >= max(1, AJ.entero("historial_recibos")):
             e["llegadas"].pop(min(e["llegadas"], key=lambda k: e["llegadas"][k].get("numero", 0)))

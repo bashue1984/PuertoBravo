@@ -60,6 +60,12 @@ def _estado(p):
 
 def _modo(p, e):
     pausa = activo(p)
+    if e.get("pausa") != pausa:
+        anterior = e.get("politica", {})
+        revision = anterior.get("revision", 0) if isinstance(anterior, dict) else 0
+        revision = revision if isinstance(revision, int) and not isinstance(revision, bool) and revision >= 0 else 0
+        e["politica"] = {"revision": revision + 1, "total": e["total"],
+                        "epocas": {era: e["epocas"].get(era, {}).get("minutos", 0.) for era in ET.EPOCAS}}
     if e.get("pausa") != pausa or not pausa:
         # Cambiar de política no restaura una fecha anterior a su activación.
         for f in e["epocas"].values():
@@ -128,6 +134,18 @@ def transcurrido(p, era=None):
     e = consultar(p)
     n = e.get("total", 0.) if era is None else e.get("epocas", {}).get(str(era), {}).get("minutos", 0.)
     return float(n) if _numero(n) and n >= 0 else 0.
+
+
+def politica(p):
+    """Frontera de la última política, antes de sumar su primer intervalo real."""
+    marca = consultar(p).get("politica", {})
+    if (not isinstance(marca, dict) or not isinstance(marca.get("revision"), int)
+            or isinstance(marca["revision"], bool) or marca["revision"] < 0
+            or not _numero(marca.get("total")) or marca["total"] < 0
+            or not isinstance(marca.get("epocas"), dict)
+            or any(not _numero(marca["epocas"].get(era)) or marca["epocas"][era] < 0 for era in ET.EPOCAS)):
+        return {"revision": 0, "total": 0., "epocas": {era: 0. for era in ET.EPOCAS}}
+    return copy.deepcopy(marca)
 
 
 def restaurar_provisional(p, fecha, libro):
