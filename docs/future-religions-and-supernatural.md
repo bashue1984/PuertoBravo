@@ -39,11 +39,21 @@ Acceptance for that future component must include a complete original-file inven
 
 ## Supplied collection: truestar
 
-On 2026-12-13, a read-only metadata inventory located the user-supplied `truestar` folder: 1,712 files totaling 1,921,762,178 bytes (about 1.92 GB). The complete supplied folder is the proposed source for the later optional library, subject to the source and permission review above; this is not a selection of only its MP3s.
+On 2026-12-13, a read-only metadata inventory located the user-supplied `truestar` folder: 1,712 files totaling 1,921,762,178 bytes (about 1.92 GB). The supplied folder is the source for the later optional library, subject to the source and permission review above. The user subsequently specified exactly one packaging exclusion: the top-level `Adult Feeling Easy Seminar` directory, whose files the user describes as seminar-building source material. Include all other accepted files and formats; do not delete or change the excluded source directory.
 
 The inventory includes 47 MP3s (769,694,378 bytes), 837 HTML pages, 104 PDFs, 42 Word documents, 28 text files, images, drawings and video. One MP4 accounts for 1,052,574,764 bytes, and there are two MOV files. All 1,712 files were marked online-only during inspection. File bytes were not downloaded, hashed, opened, executed or modified, so this inventory does not establish a complete offline backup, content integrity or working offline navigation.
 
 When that later component is prepared, acquire and inventory the exact original bytes, verify all relative links and media references, and retain every accepted original path. Hash the originals before and after packaging. Keep any accessible reader or format adapter outside the archive and do not remove the video or other supplied formats merely because the first reader supports text and MP3 playback. Record any display or playback limitation explicitly. The current 1.8.6.1 package contains none of these assets.
+
+## Exact packaging exclusion and missing-library behavior
+
+A second read-only metadata inventory on 2026-12-13 counted 38 files and 141,168,669 bytes under the sole excluded top-level directory, `Adult Feeling Easy Seminar`. The intended included set therefore contains 1,674 files totaling 1,780,593,509 bytes (about 1.78 GB), including 24 MP3s, 832 HTML pages, 104 PDFs, 36 Word documents and the retained video, images, drawings and other files. Every included file was still marked online-only. No file content was read, downloaded, hashed or modified during either inventory. Verify the final inventory and byte hashes when preparing the future component; metadata alone is not an offline preservation copy.
+
+Match the exclusion by the exact top-level path, not by a broad filename pattern or media type. Preserve the other paths and bytes unchanged. If retained pages link into the excluded directory, report that missing optional source material in the separate reader interface without editing the original HTML.
+
+If the installed collection is removed, incomplete or unavailable, the phone/laptop reader should report that the local Testament of Truth archive is unavailable and offer the normal component restoration route. It must not infer that the real website has closed merely because local files were deleted. A confirmed website closure may receive a separate dated availability notice, with a source for that status; an unverified or temporarily unreachable site should not be described as permanently closed.
+
+The user reports that the surviving steward is Charles Woody, that he opposes AI use and has not found a human agent to continue hosting, and that this is the reason for a planned non-renewal. The user also describes Terence Malaher as having expressed no view on today's AI systems. These are recorded accounts, not independently established current website status or verified personal statements. Do not present them as facts in a device error message or modify the preserved author's text to add them.
 
 ## Optional nonviolence and sharing
 
