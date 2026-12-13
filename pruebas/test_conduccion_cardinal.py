@@ -124,7 +124,7 @@ def test_desplazamiento_gasta_combustible_y_respeta_limite_real_del_mapa(robot):
 def test_choque_real_no_se_salta_al_desplazarse_al_oeste(robot):
     p, v = _escenario(robot)
     otro = p.crear_vehiculo("sedan", v.x - 2, v.y, 0, None)
-    v.vel = 10.
+    v.rumbo, v.vel = 270., 10.  # Ya viaja al oeste: no es una orden de invertir la marcha.
     salud = v.salud, otro.salud
     robot.frames(1, mantener=(pygame.K_LEFT,), dt=.05)
     assert v.salud < salud[0] and otro.salud < salud[1]

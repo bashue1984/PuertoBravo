@@ -213,7 +213,7 @@ def test_avion_en_tierra_usa_conduccion_y_solo_d_cambia_a_vuelo(robot):
     assert v.alt == 0. and MM.modo(p) == "tierra"
     _hasta(robot, lambda: v.fase == "vuelo")
     assert MM.modo(p) == "aire" and MM.preferencia(p) == "giro"
-    robot.tecla(pygame.K_f)
+    assert p.vuelo_aterrizar(v)  # Descenso nativo sin la petición F de bajar al tocar.
     _hasta(robot, lambda: v.alt == 0., segundos=30)
     assert MM.modo(p) == "tierra" and MM.preferencia(p) == "brujula"
 
@@ -420,3 +420,62 @@ def test_cambiar_a_giros_no_resucita_entrada_anterior_a_menu(robot):
     velocidad = v.vel
     p.conducir(.05)
     assert v.vel > velocidad
+
+
+@pytest.mark.parametrize("manual", [False, True])
+@pytest.mark.parametrize("mando", [False, True])
+def test_movimiento_interior_conserva_dueno_y_mapa_fisico_canonico(robot, manual, mando):
+    from pruebas.test_combate_interiores import preparar, abrir
+    p, l = preparar(robot)
+    p.cfg["movimiento"] = "brujula"
+    if manual:
+        _poner(p, "pasos_manuales_libres")
+    exterior, mapa = p.pos(), p.mundo
+    escena = abrir(p, l)
+    inicio = escena.xy
+    if mando:
+        md = p.app.mando
+        md.simulado = True
+        assert md.contexto() == "pie"
+        md.eje("ly", -.7)
+        md.actualizar(.05)
+    else:
+        _pulsar(p, pygame.K_UP)
+    if manual:
+        assert escena.xy[1] > inicio[1]
+    robot.frames(10, dt=.05)
+    assert escena.xy[1] > inicio[1] and escena.xy[0] == pytest.approx(inicio[0])
+    assert p.pos() == exterior and p.mundo is mapa
+    assert p.app._movimiento_duenos[pygame.K_UP][2] is escena.mundo
+    with escena.contexto():
+        assert MM.dueno(p)[2] is escena.mundo
+    menu = Menu(p.app, "Pausa interior", [Opcion("Volver", ayuda="Volver.")])
+    p.app.abrir(menu)
+    if mando:
+        md.actualizar(.05)
+    p.app.cerrar(menu)
+    quieto = escena.xy
+    if mando:
+        md.actualizar(.05)
+    else:
+        _pulsar(p, pygame.K_UP, repetida=True)
+    robot.frames(3, dt=.05)
+    assert escena.xy == quieto and p.pos() == exterior
+    p.app.cerrar(escena)
+    assert MM.dueno(p)[2] is mapa and p.pos() == exterior
+
+
+def test_vehiculo_interior_sigue_aparcado_con_pulso_manual(robot):
+    from pruebas.test_combate_interiores import preparar, abrir
+    p, l = preparar(robot)
+    _poner(p, "edificios_desde_vehiculo", "pasos_manuales_libres")
+    p.cfg["movimiento_vehiculo"] = "brujula"
+    v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    exterior = p.pos(), v.vel
+    escena = abrir(p, l)
+    dentro = escena.xy
+    _pulsar(p, pygame.K_UP)
+    robot.frames(3, dt=.05)
+    assert escena.xy == dentro and (p.pos(), v.vel) == exterior
+    assert p.j.veh is v

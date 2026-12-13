@@ -1727,7 +1727,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if (ev.key not in flechas or self.j.veh or self.caida or self.nadando
                 or (self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self))
                 or self.transicion or self.j.salud <= 0
-                or not self.app.pila or self.app.pila[-1] is not self
+                or movimiento_modos.controlador(self) is None
                 or self.en_servidor or self.online_activo() or self.es_anfitrion()
                 or getattr(self.app, "enlace", None) is not None
                 or not self.truco("pasos_manuales_libres")):
@@ -1756,7 +1756,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             pendiente -= dt
             usado += dt
             if (self.mundo is not mapa or self.j is not jugador or self.app.partida is not self
-                    or not self.app.pila or self.app.pila[-1] is not self or self.j.veh
+                    or movimiento_modos.controlador(self) is None or self.j.veh
                     or self.transicion or self.caida or self.nadando or self.j.salud <= 0
                     or not self.truco("pasos_manuales_libres") or self.en_servidor
                     or self.online_activo() or self.es_anfitrion() or getattr(self.app, "enlace", None) is not None):

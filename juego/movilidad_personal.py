@@ -47,7 +47,7 @@ def iniciar(p):
     _silencio(p)
     p._movilidad_personal = _nuevo(p)
     p._movilidad_jugador = p.j
-    MM.detener(p)
+    MM.detener(p, vuelo_personal=True)
 
 
 def _estado(p):
@@ -87,7 +87,7 @@ def _silencio(p):
 def _terminar(p):
     s = _estado(p)
     s.update(modo="", fase="tierra", alt=0.0, vz=0.0, mapa=p.mundo.id, x=p.j.x, y=p.j.y)
-    MM.detener(p)
+    MM.detener(p, vuelo_personal=True)
     _silencio(p)
 
 
