@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "E: robar la selección de Q, Tabulador o B": "E: ограбить выбранное с помощью Q, Tab или B",
+    "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión.": "E забирает реальное содержимое последнего объекта, выбранного с помощью Q, Tab или B, пешком или из транспорта, без оружия и ограничения расстояния на текущей карте. Это люди, учебные манекены, транспорт, лежащие предметы и заведения с обычной кассой; охрана и сроки ожидания сохраняются. Деньги не создаются, забранное не восстанавливается. Пустая или устаревшая цель не заменяется другой жертвой. Без выбранной цели E действует как обычно; Shift E сохраняет управление двигателем. Только вне сети."
+  }
+}

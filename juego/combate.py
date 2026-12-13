@@ -11,7 +11,7 @@ from . import caos, combate_sin_armas, infancia_pertenencias
 from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN
-from . import ventanillas
+from . import ventanillas, seleccion_robo
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -281,7 +281,7 @@ class Combate:
 
     def fijar(self, any_=False, callar=False):
         mision = objetivos_mision.actuales(self)
-        if not mision and self.truco_fijar_objeto():            # sin tarea, conserva la selección normal de objetos
+        if not mision and not callar and self.truco_fijar_objeto():            # sin tarea, conserva la selección normal de objetos
             self.__dict__.pop("_q_objeto_mision", None)
             return None
         lista = self.truco_objetivos(any_)                      # la Q recorre la categoría elegida (trucos.py)
@@ -292,6 +292,7 @@ class Combate:
         if not lista:
             self.objetivo = None
             if not callar:
+                seleccion_robo.anotar(self, None, "q")
                 self.decir(tr("No hay enemigos cerca.") if not any_ else tr("No hay nadie cerca."), True)
             return None
         anterior = self.objetivo or getattr(self, "_q_objeto_mision", None)
@@ -300,6 +301,8 @@ class Combate:
         else:
             self.objetivo = lista[0]
         o = self.objetivo
+        if not callar:
+            seleccion_robo.anotar(self, o, "q")
         self.__dict__.pop("_q_objeto_mision", None)
         self._q_referencia_mision = o if o in mision else None
         if isinstance(o, Objeto):

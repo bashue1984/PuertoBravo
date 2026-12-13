@@ -577,16 +577,20 @@ class Trucos:
 
     def truco_fijar_objeto(self):
         """La Q con la categoría de objetos: marca en el GPS el siguiente objeto suelto. Devuelve True si se ha encargado."""
+        from . import seleccion_robo
         if not self.truco("categorias_objetivo") or self.tru().get("cat_objetivo") != "objetos":
             return False
         x, y = self.pos()
         lista = sorted((o for o in self.objetos if not getattr(o, "recogido", False)), key=lambda o: o.dist(x, y))
         if not lista:
+            seleccion_robo.anotar(self, None, "q")
+            self.objetivo = None
             self.decir(tr("No hay ningún objeto suelto en la localidad."), True)
             return True
         i = (int(self.tru().get("i_objeto", -1)) + 1) % len(lista)
         self.tru()["i_objeto"] = i
         o = lista[i]
+        seleccion_robo.anotar(self, o, "q")
         self.fijar_gps(o.x, o.y, o.nombre, callar=True)
         self.gps["cosa"] = o
         self.objetivo = None
