@@ -1,0 +1,217 @@
+"""Muestras, dinero, tiempo, capacidades y taller nativo de la producción entre épocas."""
+import copy
+import json
+
+import pytest
+
+from juego import produccion_objetos as P, produccion_anexos as A, produccion_muestras as M
+from juego import empresa_temporal as ET, ciclo_vida as C, epocas, taller_modelos as TM
+from pruebas.test_historica import partida, pasado, ir
+from pruebas.test_empresa_temporal import poner_carga, contenido
+
+
+def base(robot, monkeypatch, historica=False):
+    p = partida(robot, trucos=False, vida_realista=False, suenos_noche=False, horarios="apagado",
+                clientela_negocios="no", produccion_temporal=True)
+    if historica:
+        pasado(p)
+    l = p.lugares["pb1929_casa_familiar" if historica else "casa_abuela"]
+    ir(p, l.id)
+    if l.id not in p.j.propiedades:
+        p.j.propiedades.append(l.id)
+    p.j.dinero = 50000
+    p.j.veh = None
+    p.transicion = p.caida = 0
+    for k in ("instalacion_horas", "muestra_horas", "horas_unidad", "banco_horas"):
+        monkeypatch.setitem(A.AJ.n, k, 0.02)
+    assert P.presente(p, l)
+    return p, l
+
+
+def muestra(p, tipo):
+    ident, pieza = poner_carga(p, tipo)
+    categoria = "objeto" if tipo == "valor" else tipo
+    m = next(x for x in M.muestras(p) if x.categoria == categoria and x.ident == ident)
+    return m, pieza
+
+
+@pytest.mark.parametrize("tipo", ["arma", "objeto", "sustancia", "valor", "producto"])
+def test_muestra_real_consumida_una_vez_y_estudio_pagado(robot, monkeypatch, tipo):
+    p, l = base(robot, monkeypatch)
+    m, pieza = muestra(p, tipo)
+    dinero, hora = p.j.dinero, p.reloj
+    assert P.introducir(p, l, m)
+    assert p.j.dinero == dinero - A.AJ.entero("instalacion_precio") - A.AJ.entero("muestra_precio")
+    assert p.reloj > hora
+    assert ET.conocido(p, m.categoria, m.ident, "1929") and ET.conocido(p, m.categoria, m.ident, "presente")
+    actual = contenido(p, tipo, m.ident)
+    if tipo in ("arma", "valor"):
+        assert not actual
+    elif tipo == "producto":
+        assert actual[0] is pieza and pieza["n"] == 2 and pieza["marca"] == "única"
+    else:
+        assert actual == 6
+    saldo, datos = p.j.dinero, copy.deepcopy(ET.consultar(p))
+    assert not P.introducir(p, l, m)
+    assert (p.j.dinero, ET.consultar(p)) == (saldo, datos)
+
+
+@pytest.mark.parametrize("motivo", ["dinero", "distancia", "sin_titulo", "interrumpido", "pausado", "cuerpo", "red"])
+def test_intento_fallido_no_cobra_ni_consume_ni_descubre(robot, monkeypatch, motivo):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "objeto")
+    if motivo == "dinero":
+        p.j.dinero = 0
+    elif motivo == "distancia":
+        p.j.x += 100
+    elif motivo == "sin_titulo":
+        p.j.propiedades.remove(l.id)
+    elif motivo == "interrumpido":
+        monkeypatch.setattr(p, "pasar_horas", lambda h: None)
+    elif motivo == "pausado":
+        monkeypatch.setattr(p, "ritmo_reloj", lambda: 0)
+    elif motivo == "cuerpo":
+        def cambiar(h):
+            p.j.comunidad.ciclo_vida["jugador"] = copy.deepcopy(C.cuerpo(p))
+            p.eventos.emitir("pasar_horas", horas=h, dormir=False)
+        monkeypatch.setattr(p, "pasar_horas", cambiar)
+    else:
+        monkeypatch.setattr(p, "online_activo", lambda: True)
+    saldo, objetos = p.j.dinero, copy.deepcopy(p.j.objetos)
+    assert not P.introducir(p, l, m)
+    assert p.j.dinero == saldo and p.j.objetos == objetos and not ET.consultar(p)
+
+
+def test_producto_stock_real_y_caducidad_sin_refrescar(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "producto")
+    assert P.introducir(p, l, m)
+    assert P.material(p, l, 10)
+    antes = A.taller(p, l)["material"]
+    assert P.fabricar(p, l, "producto", m.ident, 2)
+    d = A.taller(p, l)
+    assert d["material"] == antes - A.receta(p, "producto", m.ident)["material"] * 2
+    salida = d["stock"][0]
+    cad = salida["lote"]["cad"]
+    n = p._total(p.j.encima)
+    assert P.recoger(p, l, salida)
+    assert p._total(p.j.encima) == n + 1 and salida["n"] == 1
+    assert next(x for x in p.j.encima if x["id"] == m.ident and x["cad"] == cad)["cad"] == cad
+    salida["lote"]["cad"] = p.dia - 1
+    assert not P.recoger(p, l, salida) and salida["n"] == 1
+
+
+def test_capacidad_real_no_pierde_existencias(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "valor")
+    assert P.introducir(p, l, m) and P.material(p, l, 100)
+    assert P.fabricar(p, l, m.categoria, m.ident)
+    salida = A.taller(p, l)["stock"][0]
+    monkeypatch.setattr(p, "moc_libre", lambda: 0)
+    assert not P.recoger(p, l, salida) and salida["n"] == 1
+    assert not any(x["id"] == m.ident for x in p.j.mochila)
+
+
+def test_produccion_interrumpida_no_gasta_material(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "objeto")
+    assert P.introducir(p, l, m) and P.material(p, l, 10)
+    antes = copy.deepcopy(A.taller(p, l))
+    monkeypatch.setattr(p, "pasar_horas", lambda h: None)
+    assert not P.fabricar(p, l, m.categoria, m.ident)
+    assert A.taller(p, l) == antes
+
+
+def test_observador_no_estudia_instala_produce_ni_recoge(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "objeto")
+    assert P.introducir(p, l, m) and P.material(p, l, 10)
+    assert P.fabricar(p, l, m.categoria, m.ident)
+    salida = A.taller(p, l)["stock"][0]
+    assert p.sis.espiritu.desbloquear_1929() and p.sis.espiritu.entrar()
+    antes = copy.deepcopy(ET.consultar(p)), p.j.dinero, copy.deepcopy(p.j.objetos)
+    assert not P.instalar(p, l, True)
+    assert not P.fabricar(p, l, m.categoria, m.ident)
+    assert not P.recoger(p, l, salida)
+    assert not P.material(p, l, 1)
+    assert (ET.consultar(p), p.j.dinero, p.j.objetos) == antes
+
+
+def test_armas_modernas_se_introducen_y_el_banco_nativo_fabrica(robot, monkeypatch):
+    p, l = base(robot, monkeypatch, historica=True)
+    ident = "minigun"
+    assert ident in p.armas_d and not epocas.se_vende_aqui(p, p.armas_d[ident])
+    assert not p.sis.taller_armas.encargar(ident, 1)
+    p.j.armas[ident] = {"cargador": 3, "reserva": 7, "desgaste": 45}
+    m = next(x for x in M.muestras(p) if x.ident == ident)
+    tipo = l.tipo
+    assert P.introducir(p, l, m)
+    assert l.tipo == tipo and A.anexo_armas(p, l)
+    assert p.imp_tuyos("taller_armas").count(l) == 1
+    p.imp()["locales"].extend([l.id, l.id])
+    assert p.imp_tuyos("taller_armas").count(l) == 1
+    assert epocas.se_vende_aqui(p, p.armas_d[ident])
+    assert p.sis.taller_armas.encargar(ident, 1)
+    p.arm()["material"] = A.AJ.entero("arma_material")
+    assert p.sis.taller_armas.fabricar(l, 100)
+    assert p.arm()["material"] == 0
+    assert p.j.taller_armas.stock[ident] == 1
+    assert ident not in p.j.armas
+    assert not any(x["id"] == ident for x in TM.modelos())
+
+
+def test_anexo_remoto_era_real_y_mejora_una_vez(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    remoto = p.lugares["pb1929_casa_familiar"]
+    p.j.propiedades.append(remoto.id)
+    assert P.instalar(p, remoto)
+    assert A.taller(p, remoto)["epoca"] == "1929"
+    assert not A.anexo_armas(p, remoto) and not P.presente(p, remoto)
+    assert P.instalar(p, remoto, True)
+    saldo = p.j.dinero
+    assert not P.instalar(p, remoto, True) and p.j.dinero == saldo
+    assert remoto.tipo != "taller_armas"
+    assert remoto not in p.imp_tuyos("taller_armas")
+
+
+def test_guardar_cargar_y_cambio_epoca_conservan_stock_sin_copiar(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "objeto")
+    assert P.introducir(p, l, m) and P.material(p, l, 10)
+    assert P.fabricar(p, l, "objeto", m.ident)
+    original = copy.deepcopy(ET.consultar(p))
+    datos = copy.deepcopy(p.a_dict())
+    json.dumps(datos, allow_nan=False)
+    p.app.empezar_partida(datos)
+    q = robot.p
+    assert ET.consultar(q) == original
+    pasado(q)
+    assert ET.consultar(q) == original and ET.conocido(q, "objeto", m.ident)
+    assert not P.recoger(q, q.lugares[l.id], ET.consultar(q)["talleres"][l.id]["stock"][0])
+
+
+def test_menu_cerrado_o_cuerpo_cambiado_no_reutiliza_muestra(robot, monkeypatch):
+    p, l = base(robot, monkeypatch)
+    m, _ = muestra(p, "objeto")
+    menu = P.MenuProduccion(p, l)
+    p.app.abrir(menu)
+    ops = menu.filas()
+    fila = next(o for o in ops if "Introducir una muestra" in o.texto)
+    p.app.cerrar(menu)
+    antes = copy.deepcopy(p.j.objetos), p.j.dinero
+    fila.accion()
+    assert (p.j.objetos, p.j.dinero) == antes and not ET.consultar(p)
+
+
+def test_recetas_y_ajustes_en_esquema_nativo(robot, monkeypatch):
+    from editor import modelo
+    from juego import cifrado, rutas
+    import os
+    p, l = base(robot, monkeypatch)
+    d = cifrado.leer_json(os.path.join(rutas.DATOS, "produccion_objetos.json"))
+    mod = modelo.Mod.desde_crudo(d)
+    errores, _ = modelo.comprobar(mod, modelo.Catalogo())
+    assert not errores
+    assert not any("_extra" in x for filas in mod.secciones.values() for x in filas if isinstance(x, dict))
+    p.datos["recetas_produccion_objetos"] = [{"id": "b", "categoria": "objeto", "objeto": "botiquin", "material": 7, "horas": 3}]
+    assert A.receta(p, "objeto", "botiquin")["material"] == 7

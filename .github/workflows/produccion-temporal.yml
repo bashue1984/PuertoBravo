@@ -1,0 +1,52 @@
+name: Producción temporal nativa
+on:
+  push:
+    branches: [work/temporal-production-1861-20261213]
+permissions:
+  contents: read
+jobs:
+  actividad:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Sintaxis y arquitectura
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Auditar catálogos nativos
+        shell: python
+        run: |
+          from pathlib import Path
+          for path in Path("juego").glob("*.py"):
+              lines = path.read_text(encoding="utf-8").splitlines()
+              for n, line in enumerate(lines, 1):
+                  if "vale_en(" in line or ("armas_d" in line and any(k in line for k in ("random", "choice", "for ", "filter"))):
+                      print(f"{path}:{n}: {line.strip()}")
+      - name: Contratos nativos
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_produccion_objetos.py pruebas/test_185_foro_1012.py pruebas/test_empresa_temporal.py -n 3
+          exit $LASTEXITCODE

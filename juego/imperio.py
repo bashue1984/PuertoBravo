@@ -30,7 +30,7 @@ import math
 import random
 
 from . import gente as G
-from . import taller_modelos
+from . import taller_modelos, produccion_anexos
 from .ajustes import Ajustes
 from . import bolsa as B
 from . import desguace
@@ -217,10 +217,13 @@ class Imperio:
         return ""
 
     def imp_tuyo(self, l):
-        return l is not None and l.id in self.imp()["locales"]
+        return l is not None and (l.id in self.imp()["locales"] or produccion_anexos.anexo_armas(self, l))
 
     def imp_tuyos(self, tipo):
-        return [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        locales = [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        if tipo == "taller_armas":
+            locales += produccion_anexos.anexos_armas(self)
+        return list({l.id: l for l in locales}.values())
 
     def imp_comprar(self, l):
         if self.imp_motivo():

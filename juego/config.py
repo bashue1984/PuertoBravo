@@ -189,6 +189,7 @@ POR_DEFECTO = {
     "social_solo_atrae": False,    # en Vida social solo sale quien te atrae (Me atraen); con no, quien no te atrae sale como amistad
     "mi_genero": "x",              # contenido para adultos: cómo te ven los demás (x = no dicho)
     "patrimonio_visitas": True,
+    "produccion_temporal": True,
     "ayudas_movilidad": True,
     "servicios_mayores": True,
     "emisoras_locales": True,
