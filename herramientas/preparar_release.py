@@ -22,6 +22,9 @@ from juego import actualizador as A, ed25519, edicion_comunidad as E  # noqa: E4
 SEED_ENV = "PUERTOBRAVO_COMMUNITY_SIGNING_SEED"
 SOURCE_IDENTITY = "COMMUNITY_SOURCE.json"
 BRIDGE = "traduccion/en/hechos/lote_ci_fragmentos.json"
+PUBLIC_SOURCE_GUIDES = {
+    "data/radio/mi_musica/MUSIC_REFERENCE.txt": (2179, "1830fa1eb5ca1b49ebc95e866433de76eb39394d"),
+}
 
 
 def signing_seed():
@@ -115,6 +118,17 @@ def tracked_source_archive(root, source_sha, destination):
             raise
 
 
+
+def public_source_guide(archive, name):
+    """Only the reviewed documentation blob may occupy this private source path."""
+    expected = PUBLIC_SOURCE_GUIDES.get(name)
+    if expected is None or archive.getinfo(name).file_size != expected[0]:
+        return False
+    data = archive.read(name)
+    identity = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    return identity == expected[1]
+
+
 def source_zip(root, archive, destination, stage, state, bridge, candidate_sha256):
     tracked = stage / "tracked-source.zip"
     tracked_source_archive(root, state["source_sha"], tracked)
@@ -130,7 +144,7 @@ def source_zip(root, archive, destination, stage, state, bridge, candidate_sha25
     with zipfile.ZipFile(tracked) as source, zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED,
                                                           compresslevel=6, allowZip64=True) as output:
         for name, info in sorted(V.members(source).items()):
-            if V.private(name):
+            if V.private(name) and not public_source_guide(source, name):
                 raise ValueError("Tracked source contains personal or private files: " + name)
             if name in additions or name == C.MODEL_MEMBER:
                 raise ValueError("Tracked source collides with a verified build addition: " + name)

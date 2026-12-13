@@ -1,6 +1,7 @@
 """Diagnóstico aislado de preparación, sin publicar ni firmar."""
 import ast
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -31,9 +32,16 @@ def record(stage):
     report["stages"].append(stage)
     emit({"stage": stage})
 
+def source_location(path):
+    for base, prefix in ((root, ""), (Path(__file__).resolve().parents[1], "diagnostic/")):
+        if path.is_relative_to(base):
+            return prefix + str(path.relative_to(base)).replace("\\", "/")
+    return None
+
+
 def fixed_reason(frame):
     path = Path(frame.filename)
-    if not path.is_relative_to(root):
+    if source_location(path) is None:
         return None
     tree = ast.parse(path.read_text(encoding="utf-8"))
     for node in ast.walk(tree):
@@ -86,6 +94,20 @@ try:
     assert metadata["expired"] is False
     assert str(metadata["workflow_run"]["id"]) == RUN and metadata["workflow_run"]["head_sha"] == SOURCE
     del metadata, request
+    if "--repaired" in sys.argv[5:]:
+        helper = Path(__file__).resolve().with_name("preparar_release.py")
+        spec = importlib.util.spec_from_file_location("repaired_preparation", helper)
+        repaired = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(repaired)
+        P = repaired
+        report["diagnostic_rehearsal_only"] = True
+        report["helper_sha256"] = P.C.digest(helper)
+        report["helper_source_sha"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=helper.parent, text=True).strip()
+        emit({"diagnostic_rehearsal_only": True, "helper_sha256": report["helper_sha256"]})
+    tracked = V.git(root, "ls-tree", "-r", "--name-only", SOURCE).decode("utf-8").splitlines()
+    private_paths = [name for name in tracked if V.private(name)]
+    emit({"tracked_private_paths": private_paths[:50], "count": len(private_paths)})
     for module, names in ((V, ("checkout", "verify")), (P, ("source_zip", "runtime_zip", "check_zip"))):
         for name in names:
             wrap(module, name)
@@ -99,9 +121,9 @@ except Exception as error:
     frames = traceback.extract_tb(error.__traceback__)
     report["passed"] = False
     report["error_type"] = type(error).__name__
-    report["trace"] = [{"file": str(Path(f.filename).relative_to(root)).replace("\\", "/"),
+    report["trace"] = [{"file": source_location(Path(f.filename)),
                         "line": f.lineno, "function": f.name, "fixed_reason": fixed_reason(f)}
-                       for f in frames if Path(f.filename).is_relative_to(root)]
+                       for f in frames if source_location(Path(f.filename)) is not None]
     emit({k: report[k] for k in ("passed", "error_type", "trace")})
     if candidate.is_file():
         baseline_evidence()
