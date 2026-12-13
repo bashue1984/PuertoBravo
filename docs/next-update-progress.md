@@ -66,7 +66,7 @@ The school and prison checkpoint selected 90 native suites, including the ordina
 
 ## Additional source awaiting acceptance
 
-- Infinite batteries is a separate local player-ownership cheat for phones, laptops, motorised wheelchairs and native battery-backed vehicles. It preserves existing realism settings and external laptop charges, is suspended during possession, and does not extend to NPC-owned equipment.
+- Infinite batteries is a separate local player-ownership cheat for phones, laptops, motorised wheelchairs and native battery-backed vehicles. It preserves existing realism settings and external laptop charges, keeps source-owned devices charged during possession without extending to NPC-owned equipment.
 - Confirmed non-core family and spouse deaths settle real home titles once. Surviving co-owners retain their rights; core members retain property across bodies and spirit form unless they voluntarily give their own share. Native home visits, dynamic spouse doors, sales and temporal purchases respect the same title ledger.
 - A bounded civilian-owned car routine connects real driving, parking, native grocery needs, finite checkout and return to the same car. Gang allies, possession and other native controllers retain exclusive custody; no duplicate person or vehicle is serialized.
 
@@ -78,10 +78,14 @@ The four failures were narrow reunion/schema fixture setup defects: a friend hid
 
 ## Next integration gate
 
-The next checkpoint selects 116 native suites, adding connected civilian owner/car shopping routines, real family and spouse home inheritance, and the separate Infinite batteries cheat. The routine, title, battery ownership and previous 104-suite corrections require this new native gate. Source review and authored tests are not runtime acceptance. The published build remains 1.8.6.1.
+The current checkpoint selects 116 native suites, adding connected civilian owner/car shopping routines, real family and spouse home inheritance, and the separate Infinite batteries cheat. The routine, title, battery ownership and previous 104-suite corrections require this new native gate. Source review and authored tests are not runtime acceptance. The published build remains 1.8.6.1.
 
 ## Remaining combined-update work
 
 The [research plan](next-update-research.md) records the dependencies. Broader populated shops and remaining possession vehicle/air controllers are still in progress. The first connected civilian owner/car grocery routine is staged for native acceptance; it preserves native ally and possession controller ownership. The childhood friend's initial prison-release meeting is included in this checkpoint for native acceptance. School-note corrections and positive prison favours passed their native suites at 0516. The two physical cross-era shops and native possessed water adapters passed at 0516. The new actual-NPC combat adapters share enabled return/rob-before-damage, contact kills and map-wide range; finite spare weapons can be given voluntarily. The existing firearm/contact and ground-car paths passed the 73-suite checkpoint; the special-projectile extension is prepared with independent review and native coverage for finite charges, NPC authorship, saved cloud provenance and occupied-vehicle protection. It passed its 14 native cases at 0516; deliberate fault controls remain pending. Core roster recall/retirement, dissolution and custody passed the 73-suite checkpoint; death/estate and water travel integrations also passed their selected cases at 0516. Religious factions remain in the separately reserved follow-up.
 
 Tests use fresh games. Old personal saves are not needed; release packages exclude saves. Native save/load behavior is still tested. Publication remains one combined update after implementations and required checks pass; source checkpoints are not separate releases.
+
+## Reviewed follow-up awaiting its own gate
+
+Bicycle possession is prepared with 29 native cases and four deliberate-fault controls. The battery ownership review keeps the source player's proven-owned devices charged during possession while NPC-owned equipment stays finite; it uses source permission only after native ownership checks. These edits are newer than the 116-suite source and need a fresh gate. Ordinary possessed-body grocery purchases, per-business legal/criminal conversion and financing, and local-air controllers remain separate work in progress.

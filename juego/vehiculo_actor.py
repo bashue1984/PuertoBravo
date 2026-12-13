@@ -27,10 +27,22 @@ def historial(datos):
             and all(c in "0123456789abcdef" for c in s)} if isinstance(datos, (list, tuple, set)) else set()
 
 
+def bicicleta(v):
+    """Solo el modelo de pedales terrestre; no habilita otros medios sin motor."""
+    return (v.modelo.get("motor") == "motor_bici"
+            and not any(v.modelo.get(k) for k in ("vuela", "ferroviario", "barco")))
+
+
+def _sin_motor(v):
+    v.motor_apagado, v.en_marcha, v.puente = True, False, False
+    v.arranque_npc, v.arranque_hasta = 0., None
+
+
 def soportado(v):
     mo = v.modelo
-    return (not any(mo.get(k) for k in ("vuela", "ferroviario", "sin_motor"))
-            and mo.get("motor") not in ("motor_bici", "tranvia")
+    return (not any(mo.get(k) for k in ("vuela", "ferroviario"))
+            and (not mo.get("sin_motor") or bicicleta(v)) and mo.get("motor") != "tranvia"
+            and (mo.get("motor") != "motor_bici" or bicicleta(v))
             and not v.tag and v.ia in (None, "aparcado") and not getattr(v, "propio", False)
             and not (getattr(v, "delitos_vehiculo", {}) or {}).get("activo")
             and not any(getattr(v, k, None) for k in ("po_id", "sv_id", "id_red", "red_dueno", "remolcado_por")))
@@ -64,13 +76,13 @@ def restaurable(p, q, datos):
 def entrar(p, q, v):
     rutinas = getattr(p.sis, "rutinas_vehiculos", None)
     if (p.truco_tiempo(1.) <= 0 or not PE.dirigido(p, q) or NE.miembro(p, q) or vehiculo(p, q) is not None
-            or rutinas is not None and rutinas.protegido(v)
             or getattr(p, "_combate_interior", None) is not None or p.mundo.tipo in ("recinto", "interior")
             or p.mundo.tipo == "mar" and not v.modelo.get("barco")
             or v not in p.vehiculos or not soportado(v) or v.muerto or v.salud <= 0
+            or rutinas is not None and rutinas.protegido(v)
             or v.cerrado or v.ocupado or getattr(v, "pasajeros", ()) or abs(v.vel) > .5
             or q.dist(v.x, v.y) > 4 or A.inmovil(p, q)):
-        p.decir(tr("Este cuerpo necesita un coche, una moto o un barco libre, abierto y detenido junto a él."), True)
+        p.decir(tr("Este cuerpo necesita un coche, una moto, una bicicleta o un barco libre, abierto y detenido junto a él."), True)
         return False
     N._preparar(p, q)
     if not getattr(v, "_rv_id", None):
@@ -79,7 +91,7 @@ def entrar(p, q, v):
                        "alma": C.cuerpo(p)["id"], "recibo": uuid.uuid4().hex}
     en_marcha = bool(getattr(v, "en_marcha", False))
     apagado = bool(getattr(v, "motor_apagado", False)) and not en_marcha
-    if v.ia == "aparcado" and not en_marcha and not getattr(v, "prestado", False):
+    if not bicicleta(v) and v.ia == "aparcado" and not en_marcha and not getattr(v, "prestado", False):
         v.puente = True
     v.conductor, v.pasajeros, q.veh = q, [q], v
     v.viaje_npc = True
@@ -92,17 +104,22 @@ def entrar(p, q, v):
         p.plazas_activas.pop(v.plaza, None)
         v.plaza = None
     v.arranque_npc, v.arranque_hasta = 0., None
-    sin_llave = not en_marcha and bool(getattr(v, "puente", False)) and F.ajustes_motor(p.datos)["puente"] > 0
-    v.motor_apagado = not (en_marcha or p.cfg["motor_al_subir"] and not apagado and not sin_llave)
-    v.en_marcha = not v.motor_apagado
-    if sin_llave and p.cfg["motor_al_subir"] and not apagado:
-        _puente(p, v)
+    if bicicleta(v):
+        _sin_motor(v)
+    else:
+        sin_llave = not en_marcha and bool(getattr(v, "puente", False)) and F.ajustes_motor(p.datos)["puente"] > 0
+        v.motor_apagado = not (en_marcha or p.cfg["motor_al_subir"] and not apagado and not sin_llave)
+        v.en_marcha = not v.motor_apagado
+        if sin_llave and p.cfg["motor_al_subir"] and not apagado:
+            _puente(p, v)
     p.sis.posesion.cambiar_contexto()
     MA.subir(p, q, v)
     p.son_puerta(v)
     J.registrar(p, q, v, puntos=2, tipo="robo_vehiculo", justificable=False)
     p.sis.posesion.antes_guardar()
-    p.decir(tr("{nombre} conduce con el combustible, la mecánica y las consecuencias de ese vehículo.").format(nombre=q.nombre), True)
+    frase = (tr("{nombre} pedalea con los recursos y las consecuencias de ese cuerpo. La bicicleta no necesita motor ni combustible.")
+             if bicicleta(v) else tr("{nombre} conduce con el combustible, la mecánica y las consecuencias de ese vehículo."))
+    p.decir(frase.format(nombre=q.nombre), True)
     return True
 
 
@@ -166,6 +183,10 @@ def _encender(p, v):
 def motor(p, q):
     v = vehiculo(p, q)
     if v is None or v.muerto or q.muerto or p.truco_tiempo(1.) <= 0:
+        return False
+    if bicicleta(v):
+        p.son("error", cat="interfaz")
+        p.decir(tr("No tiene motor."), True)
         return False
     aj = F.ajustes_motor(p.datos)
     if not getattr(v, "motor_apagado", False):
@@ -300,6 +321,8 @@ def cargar(p, v, d):
     v.motor_apagado, v.en_marcha = d.get("motor_apagado") is True, d.get("en_marcha") is True
     v.puente = d.get("puente") is True
     v.arranque_npc = max(0., min(F.ajustes_motor(p.datos)["puente"], A.numero(d.get("arranque"))))
+    if bicicleta(v):
+        _sin_motor(v)
     return True
 
 
@@ -336,11 +359,11 @@ def mover(p, q, dt):
         v.vel = 0.
         t = set(t) - MM.FLECHAS
     freno = mo["freno"] * (sistemas.factor_lluvia(v) if p.lluvia else 1.) * sistemas.factor_frenada(v) * p.factor_averia_frenos(v)
-    if getattr(v, "arranque_npc", 0.) > 0:
+    if not bicicleta(v) and getattr(v, "arranque_npc", 0.) > 0:
         v.arranque_npc = max(0., v.arranque_npc - dt)
         if v.arranque_npc == 0:
             _encender(p, v)
-    con_motor = not getattr(v, "motor_apagado", False) and p.gastar_combustible(v, dt)
+    con_motor = (bicicleta(v) or not getattr(v, "motor_apagado", False)) and p.gastar_combustible(v, dt)
     p.rodar(v, dt)
     if v.ardiendo >= 0 or not con_motor:
         F.soltar(v, dt, 6 if v.ardiendo >= 0 else 3.5)
@@ -367,7 +390,8 @@ def mover(p, q, dt):
     if vehiculo(p, q) is not v:
         return True
     q.x, q.y = v.x, v.y
-    if not getattr(v, "motor_apagado", False) and con_motor and not v.muerto:
+    rodando = abs(v.vel) > .01 if bicicleta(v) else not getattr(v, "motor_apagado", False)
+    if rodando and con_motor and not v.muerto:
         if v.canal is None:
             v.canal = p.son(mo["motor"], bucle=True, xy=(v.x, v.y), ref=10, maxd=220, vol=.8)
         v.canal.mover(v.x, v.y)

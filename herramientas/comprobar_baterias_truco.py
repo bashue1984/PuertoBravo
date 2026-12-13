@@ -25,9 +25,10 @@ def gastar(p,hablar=True):
  return original(p,hablar)
 P.usar_externa=gastar""",
      "test_accion_externa_ya_abierta_no_gasta_cargas_tras_activar"),
-    ("posesion", """from juego import baterias_truco as BI
-BI.activo=lambda p,q=None:(q is None or q is p.j) and p.truco_fuente('baterias_infinitas')""",
-     "test_poseer_suspende_baterias_personales_sin_borrar_la_eleccion[False]"),
+    ("posesion", """from juego import baterias_truco as BI, posesion_estado as PE
+original=BI.activo
+BI.activo=lambda p,q=None:original(p,q) and not PE.activa(p)""",
+     "test_posesion_conserva_baterias_del_alma_sin_recargar_equipo_ajeno[False]"),
 ]
 
 if __name__ == "__main__":

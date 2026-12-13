@@ -114,3 +114,4 @@ pruebas/test_187_movil_vivo.py
 pruebas/test_184_portatil.py
 pruebas/test_movilidad_ocio_mayores.py
 pruebas/test_recursos_oficios.py
+pruebas/test_posesion_bicicletas.py

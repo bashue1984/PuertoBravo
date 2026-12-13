@@ -189,7 +189,7 @@ def test_lesion_nativa_se_queda_en_el_npc_y_no_en_el_espiritu(robot, monkeypatch
     assert _recursos(p) == fuente and p.j.lesion == lesion_alma
 
 
-@pytest.mark.parametrize("modelo", ["bici", "avioneta", "helicoptero"])
+@pytest.mark.parametrize("modelo", ["avioneta", "helicoptero"])
 def test_medios_no_portados_siguen_fuera_del_mando(robot, modelo):
     p, q = preparar(robot)
     v = p.crear_vehiculo(modelo, q.x, q.y, 0, "aparcado")
@@ -301,13 +301,14 @@ def test_buggy_con_motor_de_moto_conserva_exclusion_nativa_de_caida(robot):
     assert VA.vehiculo(p, q) is v and not getattr(v, "tumbada", False)
 
 
-def test_visita_al_nucleo_no_se_convierte_en_conduccion_forzada(robot):
+@pytest.mark.parametrize("modelo", ["chopper", "bici"])
+def test_visita_al_nucleo_no_se_convierte_en_conduccion_forzada(robot, modelo):
     from pruebas.test_posesion_nucleo import miembro
     from pruebas.test_espiritu_acciones import preparar as crear
     p = crear(robot, True)
     q = miembro(p)
     assert p.sis.posesion.entrar(q) and p.sis.posesion.supervisando()
-    v = p.crear_vehiculo("chopper", q.x, q.y, 0, "aparcado")
+    v = p.crear_vehiculo(modelo, q.x, q.y, 0, "aparcado")
     v.cerrado = False
     antes = copy.deepcopy(q.equipo_especial) if hasattr(q, "equipo_especial") else None
     assert not VA.entrar(p, q, v) and not MA.comprar_casco(p, q)

@@ -378,9 +378,9 @@ class Posesion(Subsistema):
                 elif v is None:
                     VA.cercano(p, q)
         if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
-            opciones.append(Opcion(tr("Salir del vehículo del cuerpo") if v is not None else tr("Entrar en un coche, una moto o un barco cercano con este cuerpo"),
-                coche, ayuda=tr("Usa un coche, una moto o un barco abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Las caídas de moto afectan a ese cuerpo y a su propio casco. Detén el vehículo antes de salir.")))
-            if v is not None:
+            opciones.append(Opcion(tr("Salir del vehículo del cuerpo") if v is not None else tr("Entrar en un coche, una moto, una bicicleta o un barco cercano con este cuerpo"),
+                coche, ayuda=tr("Usa un coche, una moto, una bicicleta o un barco abierto y libre. Sus averías y consecuencias pertenecen al conductor real. Las bicicletas no necesitan motor ni combustible. Las caídas de moto o bicicleta afectan a ese cuerpo y a su propio casco. Detén el vehículo antes de salir.")))
+            if v is not None and not VA.bicicleta(v):
                 opciones.append(Opcion(tr("Alternar motor del vehículo del cuerpo"), motor,
                     ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
         def navegar():
@@ -433,7 +433,7 @@ class Posesion(Subsistema):
             elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
                 self.menu()
             elif k == pygame.K_F1:
-                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara, E alterna el motor y F sale del vehículo detenido. Enter zarpa o atraca junto a un muelle enlazado. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara, E alterna el motor, salvo en bicicletas, y F sale del vehículo detenido. Las bicicletas usan pedales sin combustible ni gasto de aliento. Enter zarpa o atraca junto a un muelle enlazado. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
             return True
         if k == pygame.K_f:
             VA.cercano(p, q)
@@ -453,7 +453,7 @@ class Posesion(Subsistema):
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche, una moto o un barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos, las bicicletas y los trenes todavía requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche, una moto, una bicicleta o un barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos y los trenes todavía requieren liberarlo primero."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

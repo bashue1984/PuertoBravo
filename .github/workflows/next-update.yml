@@ -364,6 +364,18 @@ jobs:
           python herramientas/comprobar_baterias_truco.py 2>&1 | Tee-Object -FilePath gate-evidence/player-batteries.log
           exit $LASTEXITCODE
 
+      - name: Detect bicycle ownership and pedal regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_posesion_bicicletas.py --control combustible 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-combustible.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_posesion_bicicletas.py --control casco 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-casco.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_posesion_bicicletas.py --control guardado 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-guardado.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_posesion_bicicletas.py --control controlador 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-controlador.log
+          exit $LASTEXITCODE
+
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

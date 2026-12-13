@@ -1,3 +1,5 @@
+> This is the original research plan, not the live implementation status. See [the current implementation checkpoint](next-update-progress.md) for source commits, completed native checks and remaining work. The published baseline is still 1.8.6.1; source checkpoints are not releases.
+
 # Next community update: research and resumable work plan
 
 **Research snapshot: 13 December 2026. Research and documentation only; no new gameplay implementation or runtime validation.**

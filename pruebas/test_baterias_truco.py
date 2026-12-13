@@ -291,7 +291,7 @@ def test_combustible_infinito_conserva_su_regla_independiente(robot):
 
 
 @pytest.mark.parametrize("nucleo", [False, True])
-def test_poseer_suspende_baterias_personales_sin_borrar_la_eleccion(robot, nucleo):
+def test_posesion_conserva_baterias_del_alma_sin_recargar_equipo_ajeno(robot, nucleo):
     p = espiritu(robot, True)
     p.cfg["combustible"] = True
     p.cfg["portatil_bateria"], p.cfg["movil_bateria"] = "normal", "apaga"
@@ -301,18 +301,23 @@ def test_poseer_suspende_baterias_personales_sin_borrar_la_eleccion(robot, nucle
         assert p.sis.nucleo.agregar(q)
     P.estado(p).update(modelo="teclea_14", bateria=12., externa=2)
     v = coche(p, propio=True)
+    ajeno = coche(p, dx=10)
     _poner(p, TRUCO)
     assert p.sis.posesion.entrar(q) and PE.activa(p)
-    assert p.truco_guardado(TRUCO) and not p.truco(TRUCO)
+    assert p.truco_guardado(TRUCO) and not p.truco(TRUCO) and p.truco_fuente(TRUCO)
+    assert BI.activo(p) and not BI.activo(p, q)
     p.j.movil_vivo.bateria = 12.
     p.j.portatil["bateria"] = 12.
-    v.bateria = 5.
+    v.bateria = ajeno.bateria = 5.
     BI.sincronizar(p)
-    assert (p.j.movil_vivo.bateria, p.j.portatil["bateria"], v.bateria) == (12., 12., 5.)
+    assert (p.j.movil_vivo.bateria, p.j.portatil["bateria"], v.bateria) == (100., 100., EV.capacidad(v))
+    assert ajeno.bateria == 5. and not p.es_mio(ajeno)
     p.sis.movil.gastar(1)
     P.gastar(p, 1.)
     p.gastar_combustible(v, 1., metros=10)
-    assert p.j.movil_vivo.bateria == 11 and p.j.portatil["bateria"] < 12 and v.bateria < 5
+    p.gastar_combustible(ajeno, 1., metros=10)
+    assert p.j.movil_vivo.bateria == 100 and p.j.portatil["bateria"] == 100
+    assert v.bateria == EV.capacidad(v) and 0 < ajeno.bateria < 5
     assert p.j.portatil["externa"] == 2
     assert p.sis.posesion.liberar() and p.truco(TRUCO)
     assert p.sis.movil.st().bateria == 100 and P.estado(p)["bateria"] == 100

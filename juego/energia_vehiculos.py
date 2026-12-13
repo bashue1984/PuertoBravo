@@ -16,7 +16,7 @@ def capacidad(v):
 
 def infinita(p, v):
     return (p is not None and v is not None and not v.muerto
-            and p.es_mio(v) and p.truco("baterias_infinitas"))
+            and p.es_mio(v) and p.truco_fuente("baterias_infinitas"))
 
 
 def bateria(v, p=None):

@@ -3,7 +3,7 @@ from . import energia_vehiculos as EV
 
 
 def activo(p, q=None):
-    return (q is None or q is p.j) and p.truco("baterias_infinitas")
+    return (q is None or q is p.j) and p.truco_fuente("baterias_infinitas")
 
 
 def sincronizar(p):
