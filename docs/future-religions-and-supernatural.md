@@ -37,6 +37,14 @@ Distribute the collection, if the source and permission scope support doing so, 
 
 Acceptance for that future component must include a complete original-file inventory, matching hashes, an interrupted-download recovery check, and an offline keyboard/screen-reader reading and playback test. No claim that the collection is preserved or usable offline is made until those checks pass.
 
+## Supplied collection: truestar
+
+On 2026-12-13, a read-only metadata inventory located the user-supplied `truestar` folder: 1,712 files totaling 1,921,762,178 bytes (about 1.92 GB). The complete supplied folder is the proposed source for the later optional library, subject to the source and permission review above; this is not a selection of only its MP3s.
+
+The inventory includes 47 MP3s (769,694,378 bytes), 837 HTML pages, 104 PDFs, 42 Word documents, 28 text files, images, drawings and video. One MP4 accounts for 1,052,574,764 bytes, and there are two MOV files. All 1,712 files were marked online-only during inspection. File bytes were not downloaded, hashed, opened, executed or modified, so this inventory does not establish a complete offline backup, content integrity or working offline navigation.
+
+When that later component is prepared, acquire and inventory the exact original bytes, verify all relative links and media references, and retain every accepted original path. Hash the originals before and after packaging. Keep any accessible reader or format adapter outside the archive and do not remove the video or other supplied formats merely because the first reader supports text and MP3 playback. Record any display or playback limitation explicitly. The current 1.8.6.1 package contains none of these assets.
+
 ## Optional nonviolence and sharing
 
 Offer a voluntary nonviolence and nonretaliation path alongside healing, practical help and peaceful dialogue. The game may describe a character's chosen practice, but must not rewrite or paraphrase the archived writings as if those were the author's unchanged text. Keep any original game dialogue clearly separate.
