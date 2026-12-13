@@ -1,0 +1,68 @@
+name: Childhood fixture integration
+on:
+  push:
+    branches: ['work/childhood-fixtures-1861-20261213']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Arquitectura primero
+        shell: pwsh
+        run: |
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Casos nativos y contratos conservados
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_infancia_estado.py pruebas/test_infancia_pertenencias.py pruebas/test_prision_prologo.py pruebas/test_infancia_integracion.py pruebas/test_infancia_pertenencias_integracion.py pruebas/test_infancia_rutina.py pruebas/test_herencia_identidad.py -n 4
+          exit $LASTEXITCODE
+      - name: Controles deliberadamente rotos y restauracion
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          casos = [
+              (Path("pruebas/test_infancia_estado.py"),
+               "    p.mv = MethodType(MN.Mente.mv, p)\n", "",
+               "pruebas/test_infancia_estado.py::test_actividad_entrega_experiencia_una_vez_y_respeta_el_tope"),
+              (Path("pruebas/test_infancia_pertenencias.py"),
+               '    j.ciclo_vida["jugador"] = C.nuevo_cuerpo(p, edad=13, ident="jugador:pertenencias")\n',
+               '    j.ciclo_vida["jugador"] = {"edad_dias": 13 * C.ANIO}\n',
+               "pruebas/test_infancia_pertenencias.py::test_restringidos_se_conservan_sin_consumir[armas-pistola]"),
+          ]
+          for path, anterior, roto, nodo in casos:
+              original = path.read_text(encoding="utf-8")
+              assert original.count(anterior) == 1, path
+              try:
+                  path.write_text(original.replace(anterior, roto), encoding="utf-8")
+                  fallo = subprocess.run([sys.executable, "-m", "pytest", nodo, "-q", "--tb=short"])
+                  assert fallo.returncode == 1, (path, fallo.returncode)
+                  print("Control detectado:", nodo, flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
+          restaurado = subprocess.run([sys.executable, "-m", "pytest", *[c[3] for c in casos], "-q"])
+          raise SystemExit(restaurado.returncode)
