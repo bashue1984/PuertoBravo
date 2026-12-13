@@ -5086,6 +5086,9 @@
 "Abre el parchís normal del juego, con sus reglas y rivales.": [
 "data/datos/cuidados_mayores.json"
 ],
+"Abre el precio, la compra y la dirección del inmueble. El menú permanece abierto después de cada gestión.": [
+"juego/patrimonio_epocas.py"
+],
 "Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.": [
 "juego/menus_infancia.py"
 ],
@@ -5196,6 +5199,9 @@
 ],
 "Abre los coches aparcados en la mitad de tiempo y sin que salte la alarma. Se gasta una por coche.": [
 "data/datos/armas.json"
+],
+"Abre los inmuebles de esta localidad. Solo se gestiona su propiedad; no se usan sus servicios a distancia.": [
+"juego/patrimonio_epocas.py"
 ],
 "Abre o cierra las puertas en el andén actual. Conserva el tiempo normal de embarque y las quejas por cerrar antes de tiempo.": [
 "juego/trucos_servicio_ferro.py"
@@ -5359,6 +5365,9 @@
 ],
 "Abrigo largo de paño": [
 "data/datos/vida.json"
+],
+"Abrir el banco nativo de armas": [
+"juego/produccion_objetos.py"
 ],
 "Abrir el baúl y leer el diario de tu abuel[o|a]: New Calder, 1929": [
 "data/mods/new_calder.json"
@@ -7297,9 +7306,6 @@
 ],
 "Ahora no llegas: ya ha empezado.": [
 "juego/menus_trabajos_mundo.py"
-],
-"Ahora no necesitas comer.": [
-"juego/recoleccion_cuerpos.py"
 ],
 "Ahora no podéis compartir este momento familiar.": [
 "juego/familia_cuidados.py"
@@ -9981,6 +9987,9 @@
 "Alquilar la parcela": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"Alquilar la vivienda": [
+"juego/patrimonio_epocas.py"
+],
 "Alquilar la última casa y llevar una tienda de campaña": [
 "data/datos/trucos.json"
 ],
@@ -10100,6 +10109,15 @@
 ],
 "Altavoz del helicóptero": [
 "juego/catalogo_sonidos.py"
+],
+"Alterna el horario normal y ampliado respetando el personal requerido.": [
+"juego/patrimonio_epocas.py"
+],
+"Alterna los precios bajos, normales y altos sin cerrar la gestión.": [
+"juego/patrimonio_epocas.py"
+],
+"Alterna los precios nativos del local.": [
+"juego/patrimonio_epocas.py"
 ],
 "Alternador": [
 "data/datos/talleres.json"
@@ -10470,6 +10488,9 @@
 "Amueblar la casa: {puestos} de {cuantos} cosas puestas": [
 "juego/menus_lugar.py"
 ],
+"Amueblar la vivienda": [
+"juego/patrimonio_epocas.py"
+],
 "Amueblar {nombre}. Tienes {dinero} euros": [
 "juego/sistemas.py"
 ],
@@ -10564,6 +10585,10 @@
 "editor/esquema_tren.py",
 "editor/esquema_tren.py",
 "editor/esquema_tren.py"
+],
+"Anexos de producción temporal": [
+"editor/esquema_produccion_objetos.py",
+"editor/esquema_produccion_objetos.py"
 ],
 "Anillo central de la diana, en metros": [
 "editor/esquema_vehiculos.py"
@@ -10933,6 +10958,9 @@
 "Antigua guarida de Los Calaveras": [
 "data/datos/ciudad.json"
 ],
+"Antiguo propietario: encargado permanente": [
+"juego/patrimonio_epocas.py"
+],
 "Antonio": [
 "juego/gente.py",
 "juego/periodico.py",
@@ -11134,6 +11162,9 @@
 "juego/menus_trucos.py",
 "juego/trucos.py"
 ],
+"Aparta esta existencia de tu inventario para el próximo cruce real. Puedes recuperarla antes de viajar. No la copia ni desbloquea producción.": [
+"juego/menus_empresa_temporal.py"
+],
 "Apartados del panel": [
 "panel_servidor/ventana.py"
 ],
@@ -11244,6 +11275,12 @@
 ],
 "Aplazas el trabajo y revisas el equipo con calma": [
 "data/datos/evolucion.json"
+],
+"Aplica el siguiente nivel nativo con su precio, títulos y prestigio requeridos.": [
+"juego/patrimonio_epocas.py"
+],
+"Aplica la mejora nativa del local con su precio y límite.": [
+"juego/patrimonio_epocas.py"
 ],
 "Aplicaciones de tus aparatos": [
 "juego/portatil.py",
@@ -12150,7 +12187,8 @@
 "editor/esquema.py",
 "editor/esquema.py",
 "editor/esquema.py",
-"editor/esquema.py"
+"editor/esquema.py",
+"editor/esquema_produccion_objetos.py"
 ],
 "Arma de fuego": [
 "editor/esquema.py",
@@ -14240,6 +14278,9 @@
 "Añade relaciones sentimentales y sexuales, ligar con cualquiera, aventuras, compañía de pago, drogas y trapicheo, contado de forma sensual pero sin escenas explícitas. Todo tiene consecuencias en el ánimo, la salud, la reputación y las relaciones. Desactivado, nada de eso aparece en el juego.": [
 "juego/menus_opciones.py"
 ],
+"Añade un empleado dentro del límite nativo; conserva su sueldo y productividad.": [
+"juego/patrimonio_epocas.py"
+],
 "Añade uno con la dirección que te dé quien lo lleva.": [
 "juego/menus_enlinea.py",
 "juego/menus_enlinea.py"
@@ -14252,6 +14293,9 @@
 ],
 "Añadir": [
 "editor/formulario.py"
+],
+"Añadir banco de armas: {precio}, {horas} horas": [
+"juego/produccion_objetos.py"
 ],
 "Añadir un &sonido propio...\tCtrl+Shift+A": [
 "editor/ventana.py"
@@ -14271,6 +14315,12 @@
 ],
 "Año de su época": [
 "editor/esquema_epocas.py"
+],
+"Año del pasado": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
+"Año del presente": [
+"editor/esquema_empresa_temporal_bienes.py"
 ],
 "Año {n}": [
 "juego/cronica.py",
@@ -17572,6 +17622,9 @@
 "Cada envío suma puntos, que se van perdiendo con los días.": [
 "editor/esquema_imperio.py"
 ],
+"Cada estudio consume una muestra física. Su opción anuncia el precio y las horas.": [
+"juego/produccion_objetos.py"
+],
 "Cada fase se trabaja como una reparación, paso a paso, y cuesta sus piezas.": [
 "juego/menus_taller.py"
 ],
@@ -18881,6 +18934,9 @@
 "juego/menus_vida.py",
 "juego/menus_vida.py"
 ],
+"Cambia la jornada respetando los requisitos nativos de personal.": [
+"juego/patrimonio_epocas.py"
+],
 "Cambia la moda de la noche: esta semana, lo que más se baila en la ciudad es {musica}.": [
 "juego/imperio.py",
 "data/datos/vida.json"
@@ -18980,6 +19036,10 @@
 "Cambiar este personaje guardado": [
 "juego/menus_vida.py"
 ],
+"Cambiar horario": [
+"juego/patrimonio_epocas.py",
+"juego/patrimonio_epocas.py"
+],
 "Cambiar la batería": [
 "data/datos/talleres.json"
 ],
@@ -18995,6 +19055,10 @@
 "Cambiar los botones por funciones": [
 "juego/mando_funciones.py",
 "juego/menus_extra.py"
+],
+"Cambiar precios": [
+"juego/patrimonio_epocas.py",
+"juego/patrimonio_epocas.py"
 ],
 "Cambiar sin guardar": [
 "juego/menus_vida_prot.py"
@@ -19483,6 +19547,9 @@
 "Cancelar el reparto": [
 "juego/menus_reparto_leche.py"
 ],
+"Cancelar el transporte seleccionado": [
+"juego/vehiculos_epocas.py"
+],
 "Cancelar la actividad": [
 "juego/menus_enlinea.py",
 "juego/menus_online.py",
@@ -19783,11 +19850,17 @@
 "editor/esquema_imperio.py",
 "editor/esquema_imperio.py"
 ],
+"Carga actualizada.": [
+"juego/menus_empresa_temporal.py"
+],
 "Carga de cajas": [
 "juego/catalogo_sonidos.py"
 ],
 "Carga del tráiler": [
 "editor/esquema_carretera.py"
+],
+"Carga entre épocas": [
+"juego/menus_empresa_temporal.py"
 ],
 "Carga entregada en {nombre}": [
 "juego/trabajos.py"
@@ -20765,6 +20838,7 @@
 ],
 "Categoría": [
 "editor/esquema_evolucion.py",
+"editor/esquema_produccion_objetos.py",
 "editor/esquema_trucos.py"
 ],
 "Categoría de la Q": [
@@ -22025,6 +22099,9 @@
 ],
 "Cierra {lugar} a las seis: {gente}. {euros} euros de caja.": [
 "data/datos/vida.json"
+],
+"Cierra únicamente esta gestión y vuelve a la lista de inmuebles.": [
+"juego/patrimonio_epocas.py"
 ],
 "Cierran la puerta con candado y ponen una cámara. El encargado se acuerda de quién avisó.": [
 "data/datos/evolucion.json"
@@ -23649,7 +23726,7 @@
 "Comes": [
 "editor/esquema_inquilinos.py"
 ],
-"Comes al momento y recuperas esa salud. Con el hambre desactivada puedes comer aunque tengas la salud al máximo; con necesidades normales, necesitas hambre o salud por recuperar.": [
+"Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.": [
 "juego/menus_lugar.py",
 "juego/menus_lugar.py"
 ],
@@ -24265,6 +24342,9 @@
 "Componentes para instalar o actualizar: {n}": [
 "juego/menus_componentes.py"
 ],
+"Componentes por cien kilos": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Componentes: idiomas, voces, documentación, sonidos y mods": [
 "juego/menus_actualizar.py"
 ],
@@ -24289,6 +24369,9 @@
 "Compra las armas que hayas pagado y lo que lleves de valor en la mochila. Ahora no llevas nada de eso.": [
 "juego/menus_lugares.py"
 ],
+"Compra los muebles nativos y conserva sus efectos y precios. La entrega no transporta tu inventario personal entre épocas.": [
+"juego/patrimonio_epocas.py"
+],
 "Compra o alquila una parcela en una inmobiliaria o en la oficina de urbanismo de cada localidad, también en el campo, la costa y la montaña, dibuja el plano de oído casilla a casilla o elige uno hecho, pide el permiso de obra y construye: con una constructora, con obreros a jornal o con tus manos, en jornadas al compás. Los materiales se compran en el almacén, te los lleva su camión o los cargas en una furgoneta, o se roban de noche de otra obra. Sin permiso es más barato, pero el inspector puede multarte, precintarla y mandar derribarla. Al terminar, el edificio es tuyo y está en el mapa: vives en él, alquilas sus pisos, abres tu negocio o lo usas para tu banda; tiene facturas, averías, incendios y seguro; se reforma, se amplía y se vende. Con normal, que es lo de serie, las averías, los robos en la obra, los incendios y los impagos según los datos; con sencillo, la mitad; con exigente, la mitad más; con no, no hay nada de esto y lo que ya construiste sigue siendo tuyo. ": [
 "juego/constructor.py"
 ],
@@ -24303,6 +24386,9 @@
 ],
 "Compra una unidad del stock del local, paga el precio indicado y la equipa.": [
 "juego/apoyos_movilidad.py"
+],
+"Compra y administra edificios de la otra época, incluidos monumentos, sin viajar. Los títulos adquiridos se conservan entre tus dos vidas; cada retorno real desde 1929 liquida los alquileres contratados y negocios operativos.": [
+"juego/patrimonio_epocas.py"
 ],
 "Compra y caja del negocio": [
 "juego/menus_comercio_local.py"
@@ -24396,6 +24482,9 @@
 "Comprar con hipoteca: {entrada} euros de entrada y {n} cuotas de {cuota}": [
 "juego/menus_honrado.py"
 ],
+"Comprar diez lotes de material para el banco de armas": [
+"juego/produccion_objetos.py"
+],
 "Comprar dulces con tu familiar": [
 "data/datos/infancia.json"
 ],
@@ -24404,6 +24493,9 @@
 ],
 "Comprar el edificio abandonado: {euros} euros": [
 "juego/rehabilitacion.py"
+],
+"Comprar el inmueble: {euros} euros": [
+"juego/patrimonio_epocas.py"
 ],
 "Comprar el negocio por {precio} euros. Da {ingresos} euros al día": [
 "juego/menus_lugar.py"
@@ -24578,6 +24670,9 @@
 "Comprar {n} fichas más": [
 "juego/ocio_poquer.py"
 ],
+"Comprar {n} lotes de material: {precio}": [
+"juego/produccion_objetos.py"
+],
 "Comprar {n}: {euros} euros": [
 "juego/tactica.py"
 ],
@@ -24629,6 +24724,9 @@
 ],
 "Compras el periódico entero": [
 "editor/esquema_mundo_cuenta.py"
+],
+"Compras el título de {nombre}. La gestión permanece abierta; no has viajado físicamente al edificio.": [
+"juego/patrimonio_epocas.py"
 ],
 "Compras el {nombre} de hoy. Huele a tinta fresca.": [
 "juego/periodico.py",
@@ -29230,6 +29328,12 @@
 "juego/inventario.py",
 "juego/rehabilitacion.py"
 ],
+"Consulta los modelos de esta época, los planos introducidos y los prototipos que has traído. Cada ejemplar requiere componentes, dinero y tiempo.": [
+"juego/fabricacion_vehiculos.py"
+],
+"Consulta los productos realmente introducidos o fabricados. Mirar el catálogo no desbloquea nada.": [
+"juego/menus_empresa_temporal.py"
+],
 "Consulta los rumores y los testimonios reales. Después de tres desapariciones puedes fundar voluntariamente un grupo y mantener su registro de miembros.": [
 "juego/desapariciones_noticias.py"
 ],
@@ -29285,10 +29389,13 @@
 "Consume componentes reales según los daños, el pinchazo y la revisión pendiente. No añade combustible. El truco de vehículo indestructible exime solo al vehículo que ocupas.": [
 "juego/rehabilitacion.py"
 ],
+"Consume esta muestra real y paga el estudio solo al completarse. Un arma habilita el banco nativo por modelos.": [
+"juego/produccion_objetos.py"
+],
 "Consume una unidad real de lo que llevas y diez minutos. Solo si tiene hambre o sed; reduce esas necesidades, sin duplicar comida ni alimentar al jugador.": [
 "juego/familia_cuidados.py"
 ],
-"Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Si no necesitas comer, no se gasta.": [
+"Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": [
 "juego/recoleccion_cuerpos.py"
 ],
 "Consumes one fuel can from your inventory, on the ground. A full tank consumes nothing.": [
@@ -29596,6 +29703,9 @@
 "Contraseña puesta: solo entrará quien la sepa.": [
 "juego/menus_online.py"
 ],
+"Contrata un empleado adicional y paga su sueldo nativo.": [
+"juego/patrimonio_epocas.py"
+],
 "Contratado. Ahora hay {guardia} de guardia fija, a {coste} euros cada uno cada medianoche. Defensa del barrio: {int} de 100.": [
 "juego/reconquista.py"
 ],
@@ -29610,6 +29720,10 @@
 ],
 "Contratar a un mecánico: {euros} al día de sueldo. Tienes {n}": [
 "juego/menus_taller.py"
+],
+"Contratar personal": [
+"juego/patrimonio_epocas.py",
+"juego/patrimonio_epocas.py"
 ],
 "Contratar seguridad": [
 "juego/menus_imperio.py"
@@ -35204,6 +35318,12 @@
 "Debes completar en el puesto máximo tantos turnos reales como costó el último ascenso. Esperar no cuenta. En guardados anteriores se usa el requisito actual de ascenso. Intro pregunta antes de jubilarte; puedes seguir trabajando.": [
 "juego/pensiones.py"
 ],
+"Debes estar en este edificio propio para trabajar o recoger existencias.": [
+"juego/produccion_objetos.py"
+],
+"Debes estar en tu fábrica restaurada para fabricar un vehículo.": [
+"juego/fabricacion_vehiculos.py"
+],
 "Debes trabajar al rango máximo tanto como costó el último ascenso. La pensión será el promedio diario completo de la paga base de esos servicios, sin extras variables. Intro pregunta antes de jubilarte.": [
 "juego/pensiones.py"
 ],
@@ -37148,6 +37268,9 @@
 "Descripción del contrato": [
 "editor/esquema_inquilinos.py"
 ],
+"Descripción del edificio. No activa servicios ni escenas en su interior.": [
+"juego/patrimonio_epocas.py"
+],
 "Descripción del lugar o del barrio en el que estás": [
 "juego/mando.py"
 ],
@@ -37732,6 +37855,10 @@
 "Despedir al chófer": [
 "juego/misvehiculos.py"
 ],
+"Despedir personal": [
+"juego/patrimonio_epocas.py",
+"juego/patrimonio_epocas.py"
+],
 "Despedirle": [
 "juego/locales.py"
 ],
@@ -38245,7 +38372,8 @@
 "juego/trucos_servicio_ferro.py"
 ],
 "Detén y aterriza el vehículo; no puede estar ardiendo.": [
-"juego/rehabilitacion.py"
+"juego/rehabilitacion.py",
+"juego/vehiculos_epocas.py"
 ],
 "Deuda pagada. Ya puedes sacar tus aeronaves.": [
 "juego/vuelo.py"
@@ -38354,8 +38482,14 @@
 "Devuelve el vehículo capturado a {lugar}; detente, baja a tierra y pulsa Intro junto a la puerta. El vehículo debe seguir vivo y sin fuego.": [
 "juego/misiones_captura.py"
 ],
+"Devuelve esta pieza exacta si hay espacio. Si ya tienes el mismo modelo de arma, guarda primero el que llevas; ninguna pieza se destruye.": [
+"juego/menus_empresa_temporal.py"
+],
 "Devuelve la caja a Radio Taxi Luna.": [
 "data/mods/noches_de_neon.json"
+],
+"Devuelve la fianza nativa y termina el contrato. La propiedad sigue siendo tuya.": [
+"juego/patrimonio_epocas.py"
 ],
 "Devuelve las escrituras a la Cooperativa.": [
 "data/datos/misiones_extra.json"
@@ -42842,6 +42976,13 @@
 ],
 "El antiguo dueño: {r}": [
 "juego/antiguo_dueno.py"
+],
+"El antiguo propietario sigue contratado como encargado.": [
+"juego/honrado.py",
+"juego/locales.py"
+],
+"El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.": [
+"juego/patrimonio_epocas.py"
 ],
 "El antiguo semáforo marítimo, convertido en posada de seis camas.": [
 "data/mods/isla_de_los_vientos.json"
@@ -47954,6 +48095,9 @@
 "El procesador de este ordenador no admite el programa del modelo local. Usa un servicio de internet.": [
 "juego/ia.py"
 ],
+"El producto terminado queda en el almacén. Debes recogerlo; se respetan la capacidad y la caducidad.": [
+"juego/produccion_objetos.py"
+],
 "El profesor ve la nota cariñosa, te pide que atiendas y avisa a tu familia. Las salidas de hoy quedan suspendidas.": [
 "data/datos/infancia.json"
 ],
@@ -49259,6 +49403,9 @@
 "El tramo sin visitar más cercano": [
 "editor/esquema_accesibilidad.py"
 ],
+"El transporte entre épocas requiere una persona adulta que pueda actuar en una partida local.": [
+"juego/vehiculos_epocas.py"
+],
 "El transporte para mayores te deja en {lugar}.": [
 "juego/servicios_mayores.py"
 ],
@@ -49440,6 +49587,9 @@
 ],
 "El título": [
 "editor/esquema_estadio_universidad.py"
+],
+"El título persiste entre épocas. Una vivienda vacía o un monumento no generan un alquiler ficticio.": [
+"juego/patrimonio_epocas.py"
 ],
 "El título que mejor te describe ahora, según lo que has hecho, y unas cifras. Cambia con lo que hagas.": [
 "juego/menus_mundo_cuenta.py"
@@ -50018,6 +50168,12 @@
 ],
 "Elige en qué prueba te inscribes. F1 dice los tramos, los premios y el récord": [
 "juego/ocio.py"
+],
+"Elige existencias reales que viajan contigo. Lo no seleccionado sigue perteneciendo a su cuerpo original.": [
+"juego/menus_empresa_temporal.py"
+],
+"Elige explícitamente un vehículo detenido y sin pasajeros. El vehículo no seleccionado se queda en su época. El traslado conserva sus mejoras, combustible, averías y contenido nativo.": [
+"juego/vehiculos_epocas.py"
 ],
 "Elige la copia que quieres restaurar. Antes de restaurar se guarda lo que hay ahora en otra copia, por si acaso.": [
 "panel_servidor/ventana.py"
@@ -51000,6 +51156,10 @@
 "Empresa de taxis": [
 "juego/negocios_mas.py",
 "data/datos/evolucion.json"
+],
+"Empresa entre épocas": [
+"juego/menus_empresa_temporal.py",
+"juego/menus_empresa_temporal.py"
 ],
 "Empresario": [
 "juego/extras2.py"
@@ -54461,6 +54621,9 @@
 "Encantado. Tengo una furgoneta con piezas de motor para mi barcaza, aparcada aquí delante. Si no está mañana en Rocaviva, pierdo el contrato del verano.": [
 "data/mods/rocaviva.json"
 ],
+"Encarga la obra con su coste y duración normales. Solo se paga y completa si termina todo el tiempo y sigues gestionando la misma propiedad.": [
+"juego/patrimonio_epocas.py"
+],
 "Encargado": [
 "data/mods/penas_altas.json"
 ],
@@ -57602,6 +57765,9 @@
 "Ese mechero es nuestro. Lucia no me ha dicho que te lo regaló, y mi hija no regala nada que lleve nuestro nombre. Así que algo vio en ti.": [
 "data/mods/new_calder.json"
 ],
+"Ese modelo todavía no se fabrica aquí. Trae un ejemplar de otra época o introduce su plano.": [
+"juego/fabricacion_vehiculos.py"
+],
 "Ese modelo ya no existe.": [
 "juego/imperio.py"
 ],
@@ -57713,7 +57879,8 @@
 "servidor/nucleo.py"
 ],
 "Ese vehículo ya no está disponible.": [
-"juego/rehabilitacion.py"
+"juego/rehabilitacion.py",
+"juego/vehiculos_epocas.py"
 ],
 "Ese vehículo ya no está donde estaba.": [
 "juego/prestamo_vehiculos.py"
@@ -58948,6 +59115,9 @@
 ],
 "Este es el de la lonja, ese el del hielo y aquella, la del reparto. Ya saben quién eres. Cuando tengas tu local, te servirán como me servían a mí.": [
 "data/datos/misiones_honrada.json"
+],
+"Este inmueble es tuyo": [
+"juego/patrimonio_epocas.py"
 ],
 "Este intercambio ya no corresponde a tu situación actual. Abre de nuevo la trapería.": [
 "juego/trapero.py"
@@ -60985,14 +61155,30 @@
 "F: nunca en línea, con su motivo": [
 "editor/esquema_contenido.py"
 ],
+"Fabrica un ejemplar real. Consume componentes y dinero después del tiempo de trabajo, si sigues siendo la misma persona en la misma fábrica. El éxito conserva su plano; cancelar o carecer de recursos no lo descubre.": [
+"juego/fabricacion_vehiculos.py"
+],
+"Fabricación de vehículos": [
+"juego/fabricacion_vehiculos.py",
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Fabricación ilegal de armas": [
 "juego/imperio.py"
 ],
 "Fabricar mercancía para venderla después a los proveedores o por la calle.": [
 "juego/laboratorio.py"
 ],
+"Fabricar un vehículo": [
+"juego/fabricacion_vehiculos.py"
+],
 "Fabricar {lower}": [
 "juego/laboratorio.py"
+],
+"Fabricar {nombre}: {material} lotes, {horas} horas": [
+"juego/produccion_objetos.py"
+],
+"Fabricas {nombre} con {piezas} componentes y {euros} euros. El ejemplar queda estacionado, o amarrado si es un barco, y su modelo puede producirse en ambas épocas.": [
+"juego/fabricacion_vehiculos.py"
 ],
 "Fachada": [
 "editor/esquema.py"
@@ -62341,6 +62527,9 @@
 ],
 "Fino, silencioso y con la batería que más dura: casi un día y medio de uso normal.": [
 "data/datos/portatil.json"
+],
+"Firma el contrato nativo si la vivienda cumple sus condiciones. Desde entonces cobra renta; una vivienda vacía no produce ingresos.": [
+"juego/patrimonio_epocas.py"
 ],
 "Firma este pagaré. No es desconfianza: en este país un papel firmado vale más que un apellido. Me lo pagas cuando puedas, ni un día antes.": [
 "data/mods/new_calder.json"
@@ -64624,6 +64813,9 @@
 "Gestionar {nombre}": [
 "juego/menus_comercio_local.py"
 ],
+"Gestión entre épocas": [
+"juego/patrimonio_epocas.py"
+],
 "Gestión hotelera": [
 "data/datos/estadio_universidad.json",
 "data/datos/estadio_universidad.json"
@@ -66349,6 +66541,9 @@
 "juego/menus_extra.py",
 "juego/menus_movil.py",
 "juego/menus_movil.py"
+],
+"Habilita el taller nativo por modelos sin cambiar el tipo del edificio. Requiere material nativo y planos disponibles.": [
+"juego/produccion_objetos.py"
 ],
 "Habitaciones con chimenea y desayuno de pueblo.": [
 "data/datos/mapas/villaseca.json"
@@ -69554,6 +69749,12 @@
 "Horas de ganancia que se pueden acumular": [
 "servidor/opciones.py"
 ],
+"Horas de instalación": [
+"editor/esquema_produccion_objetos.py"
+],
+"Horas de instalar el banco de armas": [
+"editor/esquema_produccion_objetos.py"
+],
 "Horas de juego en que se va del cuerpo la mitad de la cafeína": [
 "editor/esquema_vida_cotidiana.py"
 ],
@@ -69641,6 +69842,9 @@
 "Horas de un paseo a caballo": [
 "editor/esquema_evolucion.py"
 ],
+"Horas de un plano de arma nuevo": [
+"editor/esquema_produccion_objetos.py"
+],
 "Horas de un turno en el taller": [
 "editor/esquema_joyeria.py"
 ],
@@ -69710,6 +69914,9 @@
 "Horas del curso de reciclaje para volver de una suspensión": [
 "editor/esquema.py"
 ],
+"Horas del estudio de una muestra": [
+"editor/esquema_produccion_objetos.py"
+],
 "Horas del juego para llegar al hospital": [
 "editor/esquema_familia.py"
 ],
@@ -69764,6 +69971,15 @@
 ],
 "Horas para responder en tranquilo": [
 "editor/esquema.py"
+],
+"Horas por unidad": [
+"editor/esquema_produccion_objetos.py"
+],
+"Horas por unidad de producto": [
+"editor/esquema_produccion_objetos.py"
+],
+"Horas por vehículo": [
+"editor/esquema_empresa_temporal_bienes.py"
 ],
 "Horas que cambia el cierre de los bares": [
 "editor/esquema_alcaldia.py"
@@ -71341,6 +71557,7 @@
 "editor/esquema_crimen_memoria.py",
 "editor/esquema_cuidados_mayores.py",
 "editor/esquema_defensa.py",
+"editor/esquema_empresa_temporal_bienes.py",
 "editor/esquema_epocas.py",
 "editor/esquema_espiritu.py",
 "editor/esquema_espiritu.py",
@@ -71526,6 +71743,8 @@
 "editor/esquema_portatil.py",
 "editor/esquema_portatil.py",
 "editor/esquema_prision_prologo.py",
+"editor/esquema_produccion_objetos.py",
+"editor/esquema_produccion_objetos.py",
 "editor/esquema_recursos_oficios.py",
 "editor/esquema_servidor_social.py",
 "editor/esquema_servidor_social.py",
@@ -71643,7 +71862,8 @@
 "editor/esquema_mundo_cuenta.py"
 ],
 "Identificador del objeto": [
-"editor/esquema_pertenencias_infancia.py"
+"editor/esquema_pertenencias_infancia.py",
+"editor/esquema_produccion_objetos.py"
 ],
 "Identificador del objeto o de la mercancía": [
 "editor/esquema_servidor_social.py"
@@ -72155,6 +72375,9 @@
 "Inmovilizador": [
 "data/datos/vida.json"
 ],
+"Inmuebles de la otra época": [
+"juego/patrimonio_epocas.py"
+],
 "Inmunidad a enfermedades ficticias": [
 "data/datos/trucos.json"
 ],
@@ -72247,6 +72470,9 @@
 ],
 "Instalando {nombre}": [
 "juego/menus_componentes.py"
+],
+"Instalar anexo de producción: {precio}, {horas} horas": [
+"juego/produccion_objetos.py"
 ],
 "Instalar la versión descargada, la {v}": [
 "juego/menus_actualizar.py"
@@ -73050,6 +73276,9 @@
 ],
 "Intro: {f}": [
 "juego/menus_crimen.py"
+],
+"Introducir una muestra de {nombre}: {precio}, {horas} horas": [
+"juego/produccion_objetos.py"
 ],
 "Inunda las calles": [
 "editor/esquema_mundo_cuenta.py"
@@ -76312,6 +76541,9 @@
 "La cola lo ve todo. Uno se queja al encargado y a ti te descuentan la noche.": [
 "data/datos/evolucion.json"
 ],
+"La cola nativa consume su material y trabaja cada noche. No hay un segundo productor; cada edificio cuenta una vez.": [
+"juego/produccion_objetos.py"
+],
 "La colecta de las fuentes": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -78728,6 +78960,9 @@
 "La opción «{texto_visible}» de {descripcion} no tiene letra de acceso (&).": [
 "editor/accesibilidad/revision_teclado.py"
 ],
+"La operación no se ha realizado.": [
+"juego/produccion_objetos.py"
+],
 "La opinión": [
 "editor/esquema_crimen_memoria.py"
 ],
@@ -79501,6 +79736,9 @@
 ],
 "La primera llamada del negociador": [
 "editor/esquema_policia_golpes.py"
+],
+"La primera muestra instala un anexo en este edificio propio. El plano sirve en ambas épocas; la muestra física se consume. El trabajo requiere estar aquí.": [
+"juego/produccion_objetos.py"
 ],
 "La primera no trae remite. Dentro hay un sobre con billetes y una tarjeta del ayuntamiento. No pregunto. Pero me duele.": [
 "data/datos/misiones_extra2.json"
@@ -85498,6 +85736,9 @@
 ],
 "Liquidarlo cuesta {total} euros y entre la cuenta y el bolsillo no los tienes.": [
 "juego/honrado.py"
+],
+"Liquidas {dias} días entre épocas: {rentas} euros de alquiler y {negocios} de negocios. Cada regreso real puede generar otra liquidación; esta llegada ya queda registrada.": [
+"juego/patrimonio_epocas.py"
 ],
 "Liquidez": [
 "data/datos/estadio_universidad.json"
@@ -92492,6 +92733,9 @@
 "Localidad {mapa}": [
 "juego/mundo.py"
 ],
+"Localidades de la otra época": [
+"juego/patrimonio_epocas.py"
+],
 "Localidades y mapas": [
 "editor/esquema.py"
 ],
@@ -94022,6 +94266,9 @@
 "Los pasajeros deben bajar antes de entregar el vehículo.": [
 "juego/rehabilitacion.py"
 ],
+"Los pasajeros deben bajar antes del viaje.": [
+"juego/vehiculos_epocas.py"
+],
 "Los pasos del primer arranque: la voz, la prueba de auriculares por la izquierda, la derecha, delante y detrás, el volumen y un perfil de ayudas.": [
 "juego/asistente.py"
 ],
@@ -94818,6 +95065,9 @@
 "editor/esquema_vehiculos_calle.py",
 "editor/esquema_vehiculos_calle.py"
 ],
+"Los vehículos prestados, alquilados o de un encargo no se trasladan.": [
+"juego/vehiculos_epocas.py"
+],
 "Los vehículos que tienes cerca. Con Intro sobre uno: subirte, traerlo a tu lado, hacerlo tuyo, repararlo, hacerlo explotar o quitarlo.": [
 "data/datos/trucos.json"
 ],
@@ -94954,12 +95204,16 @@
 "Lotería: premio por las tres últimas cifras": [
 "data/datos/vida.json"
 ],
+"Lotes de material": [
+"editor/esquema_produccion_objetos.py"
+],
 "Lotes de material por arma": [
 "editor/esquema_evolucion.py",
 "editor/esquema_imperio.py"
 ],
 "Lotes de material que caben": [
-"editor/esquema_imperio.py"
+"editor/esquema_imperio.py",
+"editor/esquema_produccion_objetos.py"
 ],
 "Lourdes": [
 "juego/periodico.py",
@@ -96005,6 +96259,9 @@
 "Marca en el GPS tu centro exacto. Su jefe es una persona del mundo: su muerte y su causa se guardan, sin sustituirla por otra persona que tenga el mismo nombre.": [
 "juego/sucesion_laboral.py"
 ],
+"Marca este ejemplar para el próximo cruce. Se comprobará otra vez su disponibilidad antes de retirarlo; no se sustituye por otro del mismo modelo.": [
+"juego/vehiculos_epocas.py"
+],
 "Marca la siguiente parada obligatoria de esta ruta. Todavía debes llegar con este vehículo y detenerte para atenderla.": [
 "juego/trucos_servicio_ferro.py"
 ],
@@ -96356,6 +96613,9 @@
 "Marí": [
 "data/mods/costa_dorada.json"
 ],
+"Masa de modelos sin dato": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Masa fina, horno de leña y reparto en moto. Buscan repartidor.": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -96408,11 +96668,23 @@
 "Material de obra": [
 "editor/esquema_constructor.py"
 ],
+"Material de un plano de arma nuevo": [
+"editor/esquema_produccion_objetos.py"
+],
 "Material de una fase": [
 "editor/esquema_constructor.py"
 ],
+"Material del anexo: {n}": [
+"juego/produccion_objetos.py"
+],
 "Material en la obra: {m}": [
 "juego/menus_constructor.py"
+],
+"Material finito compartido por este edificio, conservado al cambiar de época o cuerpo.": [
+"juego/produccion_objetos.py"
+],
+"Material máximo por objeto": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Material para porteros y escoltas.": [
 "data/mods/noches_de_neon.json"
@@ -97242,6 +97514,10 @@
 ],
 "Mejorar el local: {euros} euros": [
 "juego/locales.py"
+],
+"Mejorar el negocio": [
+"juego/patrimonio_epocas.py",
+"juego/patrimonio_epocas.py"
 ],
 "Mejorar los negocios sin prestigio": [
 "data/datos/trucos.json"
@@ -104640,6 +104916,9 @@
 "No hay bandas.": [
 "servidor/nucleo.py"
 ],
+"No hay carga disponible.": [
+"juego/menus_empresa_temporal.py"
+],
 "No hay coches que embarcar": [
 "juego/menus_imperio.py"
 ],
@@ -105165,6 +105444,12 @@
 "No hay un centro compatible disponible": [
 "juego/sucesion_laboral.py"
 ],
+"No hay un embarcadero disponible en esta época.": [
+"juego/fabricacion_vehiculos.py"
+],
+"No hay un embarcadero disponible en la otra época.": [
+"juego/vehiculos_epocas.py"
+],
 "No hay un pedido pendiente aquí o todavía faltan entregas.": [
 "juego/menus_reparto_leche.py"
 ],
@@ -105189,6 +105474,9 @@
 ],
 "No hay vehículos cerca": [
 "juego/menus_trucos.py"
+],
+"No hay vehículos que puedas trasladar ahora.": [
+"juego/vehiculos_epocas.py"
 ],
 "No hay verbena sin tu puesto.": [
 "juego/cronica.py",
@@ -106497,6 +106785,9 @@
 "No se puede levantar así: {e}.": [
 "juego/constructor.py"
 ],
+"No se puede mover esta carga ahora. Revisa el espacio y las armas que ya llevas.": [
+"juego/menus_empresa_temporal.py"
+],
 "No se puede subir más.": [
 "juego/menus_taller.py"
 ],
@@ -107105,6 +107396,9 @@
 "No tienes dinero en el banco.": [
 "juego/menus_capo.py"
 ],
+"No tienes dinero suficiente para fabricar ese vehículo.": [
+"juego/fabricacion_vehiculos.py"
+],
 "No tienes familiares de origen registrados en esta vivienda.": [
 "juego/familia_origen.py"
 ],
@@ -107131,6 +107425,9 @@
 ],
 "No tienes joyas que grabar.": [
 "juego/menus_joyeria.py"
+],
+"No tienes los componentes necesarios.": [
+"juego/fabricacion_vehiculos.py"
 ],
 "No tienes los {apuesta} euros de la apuesta.": [
 "juego/online.py",
@@ -108948,6 +109245,9 @@
 "juego/contratos.py",
 "juego/extras2.py"
 ],
+"Objeto": [
+"editor/esquema_produccion_objetos.py"
+],
 "Objeto de colección": [
 "juego/catalogo_sonidos.py"
 ],
@@ -109580,6 +109880,9 @@
 ],
 "Operación salida: hoy hay mucho más tráfico.": [
 "juego/azar.py"
+],
+"Operación terminada.": [
+"juego/produccion_objetos.py"
 ],
 "Opina de cualquier cosa": [
 "editor/esquema_mundo_cuenta.py"
@@ -110475,6 +110778,9 @@
 "Paga de una travesía de patrón": [
 "editor/esquema_trabajos_mundo.py"
 ],
+"Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.": [
+"juego/patrimonio_epocas.py"
+],
 "Paga extra a la plantilla: {e} euros por cabeza": [
 "juego/negocios_vida.py"
 ],
@@ -110486,6 +110792,9 @@
 ],
 "Paga la comida del establecimiento real junto al que estáis. Revisa al comprar su horario, existencias y precio; la persona tarda en consumirla.": [
 "juego/familia_cuidados.py"
+],
+"Paga la instalación en este edificio real, incluso al gestionarlo desde otra época. No traslada materiales, muestras ni productos.": [
+"juego/produccion_objetos.py"
 ],
 "Paga las facturas.": [
 "juego/respuestas_datos1.py"
@@ -113571,6 +113880,9 @@
 "Patricus productions": [
 "data/datos/comunidad.json"
 ],
+"Patrimonio entre épocas": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Patrimonio histórico recreado": [
 "editor/esquema_patrimonio.py"
 ],
@@ -114529,6 +114841,9 @@
 ],
 "Permite colocar tus propias bandas de pinchos y barreras desde las acciones de esta categoría. Frenan a los demás personajes y vehículos, incluida la policía; nunca bloquean al jugador, su vehículo ni a quienes viajan con él. Se guardan por mapa; al quitarlo quedan inactivos. Solo sin conexión.": [
 "data/datos/trucos.json"
+],
+"Permite consumir muestras en un edificio propio para estudiar sus planos, con precio y tiempo. El anexo produce bienes con material finito y el banco nativo fabrica armas. Los planos se comparten entre épocas; las existencias deben recogerse físicamente.": [
+"juego/produccion_objetos.py"
 ],
 "Permite el desarrollo familiar y sus resúmenes. No combina identidades ni cambia los parentescos del presente.": [
 "juego/menus_historica.py"
@@ -115962,6 +116277,10 @@
 ],
 "Plano hecho": [
 "editor/esquema_constructor.py"
+],
+"Planos compartidos": [
+"juego/menus_empresa_temporal.py",
+"juego/menus_empresa_temporal.py"
 ],
 "Planos de los datos que caben en esta parcela. Luego se ajustan.": [
 "juego/menus_constructor.py"
@@ -117676,6 +117995,9 @@
 "juego/robo_vehiculos.py",
 "data/datos/foro_banda.json"
 ],
+"Porcentaje del valor para fabricar": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Porción de pizza": [
 "data/datos/vida.json"
 ],
@@ -117886,6 +118208,9 @@
 "Precio de declarar una guerra": [
 "servidor/opciones.py"
 ],
+"Precio de edificios sin valoración nativa": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Precio de escasez": [
 "juego/catalogo_sonidos.py"
 ],
@@ -117897,6 +118222,9 @@
 ],
 "Precio de ganga": [
 "juego/catalogo_sonidos.py"
+],
+"Precio de instalar el anexo": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Precio de instalarla": [
 "editor/esquema_evolucion.py"
@@ -118022,6 +118350,9 @@
 "Precio de los vuelos con levante, en veces": [
 "editor/esquema_evolucion.py"
 ],
+"Precio de monumentos sin valoración nativa": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Precio de partida de la acción, en euros": [
 "editor/esquema.py"
 ],
@@ -118048,6 +118379,9 @@
 ],
 "Precio de un juego que no dice el suyo": [
 "editor/esquema_vida_protagonista.py"
+],
+"Precio de un lote de material": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Precio de un lote de material, en euros": [
 "editor/esquema_imperio.py"
@@ -118095,6 +118429,9 @@
 "Precio de una vela": [
 "editor/esquema_iglesias.py"
 ],
+"Precio del banco de armas": [
+"editor/esquema_produccion_objetos.py"
+],
 "Precio del billete": [
 "editor/esquema_trabajos_mundo.py"
 ],
@@ -118131,6 +118468,9 @@
 ],
 "Precio del equipo de buceo con propulsor": [
 "editor/esquema_vehiculos.py"
+],
+"Precio del estudio de una muestra": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Precio del litro": [
 "editor/esquema.py"
@@ -118707,6 +119047,9 @@
 "Prepara el doctorado en San Lucero y cena de bocadillo casi todas las noches. Curiosa, irónica y con opiniones sobre todo.": [
 "data/datos/adultos.json"
 ],
+"Prepara mercancía para tu próximo viaje, administra inmuebles y consulta los planos introducidos en ambas épocas.": [
+"juego/menus_empresa_temporal.py"
+],
 "Prepara poco, pero os hacéis amigos. Con bastante amistad, te da su número.": [
 "juego/universidad.py"
 ],
@@ -118753,6 +119096,9 @@
 "Preparar el terreno y los cimientos.": [
 "editor/esquema_constructor.py"
 ],
+"Preparar o recuperar carga": [
+"juego/menus_empresa_temporal.py"
+],
 "Preparar un informe de fallo": [
 "juego/menus_registro.py"
 ],
@@ -118762,6 +119108,9 @@
 "Preparar una alternativa con utensilios limpios": [
 "data/datos/areas_servicio.json"
 ],
+"Preparar {nombre}: {n}.": [
+"juego/menus_empresa_temporal.py"
+],
 "Preparar {que}: {nombre}. Tienes al lado a {len} de {v}": [
 "juego/golpes.py"
 ],
@@ -118770,6 +119119,9 @@
 ],
 "Preparas uno para la exportación": [
 "editor/esquema_talleres.py"
+],
+"Preparas {nombre} para el próximo cruce real. Hasta entonces sigue aquí y puedes cancelar la selección.": [
+"juego/vehiculos_epocas.py"
 ],
 "Presa de Peñanegra": [
 "data/mods/rocaviva.json"
@@ -118788,6 +119140,9 @@
 ],
 "Presenta a quien llama": [
 "editor/esquema_mundo_cuenta.py"
+],
+"Presenta una muestra, paga un anexo y fabrica productos con material y tiempo reales. Los planos se comparten entre épocas; las existencias permanecen en su edificio.": [
+"juego/produccion_objetos.py"
 ],
 "Presentar el contrato prematrimonial firmado": [
 "juego/menus_contrato.py"
@@ -120841,6 +121196,15 @@
 "editor/esquema_evolucion.py",
 "editor/esquema_evolucion.py"
 ],
+"Producción e introducción de objetos entre épocas": [
+"juego/produccion_objetos.py"
+],
+"Producción en {nombre}": [
+"juego/produccion_objetos.py"
+],
+"Producción y muestras": [
+"juego/produccion_objetos.py"
+],
 "Producción: euros en negro cada noche": [
 "editor/esquema_evolucion.py"
 ],
@@ -120876,6 +121240,9 @@
 ],
 "Producirla: no tienes dónde": [
 "juego/tactica.py"
+],
+"Producto": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Producto de tienda de comida": [
 "editor/esquema.py"
@@ -123434,6 +123801,9 @@
 "Quita la sed. La comida también quita algo, pero menos.": [
 "juego/menus_lugar.py"
 ],
+"Quita la selección. El vehículo sigue físicamente donde lo dejaste.": [
+"juego/vehiculos_epocas.py"
+],
 "Quita todas las notas de los jugadores, después de preguntarte.": [
 "panel_servidor/ventana.py"
 ],
@@ -124963,11 +125333,17 @@
 "Receta de cocina": [
 "editor/esquema.py"
 ],
+"Receta de un plano compartido": [
+"editor/esquema_produccion_objetos.py"
+],
 "Recetas": [
 "juego/menus_cocina.py"
 ],
 "Recetas de cocina": [
 "editor/esquema.py"
+],
+"Recetas de producción": [
+"editor/esquema_produccion_objetos.py"
 ],
 "Recetas que sabes hacer: {len}": [
 "juego/menus_cocina.py"
@@ -125077,6 +125453,9 @@
 ],
 "Recibo las tres señales. Matrícula de honor. Si quieres aprenderte una ciudad, pulsa F9: el explorador de mapa te deja recorrerla con un cursor sin moverte del sitio.": [
 "data/datos/misiones_extra2.json"
+],
+"Recibos recientes conservados": [
+"editor/esquema_empresa_temporal_bienes.py"
 ],
 "Recinto cerrado, solo sin conexión: un pabellón, una galería o un parque": [
 "editor/esquema_carretera.py"
@@ -125416,6 +125795,9 @@
 ],
 "Recoger un objeto": [
 "editor/esquema.py"
+],
+"Recoger una unidad de {nombre}; quedan {n}": [
+"juego/produccion_objetos.py"
 ],
 "Recoger {v} del depósito: {precio}": [
 "juego/policia_golpes.py"
@@ -125838,11 +126220,17 @@
 "Recuperado: el GPS vuelve a guiarte a {nombre}.": [
 "juego/destinos.py"
 ],
+"Recuperar carga: {nombre}.": [
+"juego/menus_empresa_temporal.py"
+],
 "Recuperar el último destino que quitaste del GPS": [
 "juego/mando.py"
 ],
 "Recuperar la casa: el inquilino se va": [
 "juego/alquiler.py"
+],
+"Recuperar la vivienda alquilada": [
+"juego/patrimonio_epocas.py"
 ],
 "Recuperar lo robado": [
 "juego/contratos.py",
@@ -127321,6 +127709,9 @@
 "Restaurar coches del desguace": [
 "juego/menus_taller.py"
 ],
+"Restaurar el edificio: {euros} euros y {horas} horas": [
+"juego/patrimonio_epocas.py"
+],
 "Restaurar la carrocería": [
 "data/datos/talleres.json"
 ],
@@ -127437,6 +127828,12 @@
 ],
 "Retira solo tus obstáculos del mapa actual. No retira controles policiales ni cambia los demás mapas. Solo sin conexión.": [
 "data/datos/trucos.json"
+],
+"Retira un empleado adicional; el antiguo propietario sigue como encargado.": [
+"juego/patrimonio_epocas.py"
+],
+"Retira un empleado y ajusta el horario y los ingresos según las reglas normales.": [
+"juego/patrimonio_epocas.py"
 ],
 "Retirado de la venta.": [
 "juego/menus_enlinea.py"
@@ -132328,6 +132725,9 @@
 "Se paga al abogado ahora. F1 explica cada opción": [
 "juego/menus_mejoras.py"
 ],
+"Se paga con dinero disponible y se guarda en este anexo.": [
+"juego/produccion_objetos.py"
+],
 "Se paga del bolsillo y, si no llega, del banco. Esperas el juicio en libertad y te la devuelven al acabar, si te presentas. Tienes {n} entre los dos.": [
 "juego/menus_justicia.py"
 ],
@@ -134594,6 +134994,9 @@
 ],
 "Selecciona a esta persona real, caída y a menos de tres metros y medio. Intro pide confirmación antes de recolectar.": [
 "juego/recoleccion_cuerpos.py"
+],
+"Selecciona el vehículo que ocupas o uno de tu propiedad.": [
+"juego/vehiculos_epocas.py"
 ],
 "Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.": [
 "juego/inventario.py"
@@ -145871,6 +146274,9 @@
 "Termina el servicio antes de entregar el vehículo.": [
 "juego/rehabilitacion.py"
 ],
+"Termina el servicio antes de preparar el transporte.": [
+"juego/vehiculos_epocas.py"
+],
 "Termina el turno y queda comida preparada que necesita frío.": [
 "data/datos/areas_servicio.json"
 ],
@@ -147099,6 +147505,9 @@
 "Tipos o identificadores de lugar, uno por línea. Se va al más cercano. Vacío, los del plan de pareja.": [
 "editor/esquema_familia_vida.py"
 ],
+"Tipos que no son inmuebles": [
+"editor/esquema_empresa_temporal_bienes.py"
+],
 "Tirada {t} de {n}, bola {b}. Llevas {p} puntos": [
 "juego/ocio_juegos.py"
 ],
@@ -147470,6 +147879,9 @@
 ],
 "Todavía no has hecho ninguna misión de la historia.": [
 "juego/partida.py"
+],
+"Todavía no has introducido planos entre épocas.": [
+"juego/menus_empresa_temporal.py"
 ],
 "Todavía no hay archivo de configuración: se usan los valores de serie. Se crea al guardar la configuración.": [
 "panel_servidor/ventana.py"
@@ -148804,6 +149216,9 @@
 "editor/esquema_epocas.py",
 "data/datos/vida.json"
 ],
+"Transporte de vehículos entre épocas": [
+"juego/vehiculos_epocas.py"
+],
 "Transporte entre localidades": [
 "editor/esquema.py"
 ],
@@ -148950,6 +149365,9 @@
 ],
 "Tras «toneladas de»: palés de ladrillo.": [
 "editor/esquema_carretera.py"
+],
+"Traslada una unidad existente al inventario, sin crear ni refrescar su caducidad.": [
+"juego/produccion_objetos.py"
 ],
 "Trasladan a {n} a la prisión: es el día de sacarle o de pagar la fianza": [
 "juego/agenda.py"
@@ -154974,6 +155392,9 @@
 "Un respiro corto y un tic, por un lado: tras parar, el rival deja ese hueco. Ataca con la flecha de ese lado antes de que se cierre.": [
 "juego/catalogo_sonidos.py"
 ],
+"Un resultado real desbloqueó este plano. Los talleres siguen necesitando recursos, tiempo y existencias.": [
+"juego/menus_empresa_temporal.py"
+],
 "Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera.": [
 "juego/menus_movil.py"
 ],
@@ -155687,6 +156108,9 @@
 ],
 "Un vehículo caro": [
 "editor/esquema_foro_banda.py"
+],
+"Un vehículo de red no puede entrar en este transporte.": [
+"juego/vehiculos_epocas.py"
 ],
 "Un vehículo eléctrico de reparto urbano. Su batería se recarga junto al depósito de leche.": [
 "data/datos/oficios_recursos.json"
@@ -159827,6 +160251,9 @@
 "Unidades iniciales de cada producto": [
 "editor/esquema_comercios_historicos.py"
 ],
+"Unidades máximas por encargo": [
+"editor/esquema_produccion_objetos.py"
+],
 "Unidades por casilla": [
 "editor/esquema_constructor.py"
 ],
@@ -160674,6 +161101,9 @@
 "Usa Retirar tus pinchos y barreras del mapa en el menú de Trucos.": [
 "juego/acciones_jugador.py"
 ],
+"Usa el precio, el material y el límite del taller de armas nativo; es distinto del almacén de productos.": [
+"juego/produccion_objetos.py"
+],
 "Usa este lugar, sin viajar ni pagar un hotel. Ambos debéis ser adultos y estar presentes. Puede rechazar la propuesta y cualquiera puede parar.": [
 "juego/menus_charla.py"
 ],
@@ -161343,6 +161773,12 @@
 ],
 "Valor": [
 "editor/esquema.py"
+],
+"Valor cubierto por un lote de material": [
+"editor/esquema_produccion_objetos.py"
+],
+"Valor de modelos sin precio": [
+"editor/esquema_empresa_temporal_bienes.py"
 ],
 "Valor de referencia de una joya regalada, en euros": [
 "editor/esquema_joyeria.py"
@@ -162304,6 +162740,9 @@
 ],
 "Vehículo del trabajo, no es tuyo. Vas en él": [
 "juego/misvehiculos.py"
+],
+"Vehículo para el próximo viaje": [
+"juego/vehiculos_epocas.py"
 ],
 "Vehículo reparado al 100 por ciento.": [
 "juego/menus_lugar.py"
@@ -164492,6 +164931,8 @@
 "juego/parque_rampas.py",
 "juego/patrimonio.py",
 "juego/patrimonio.py",
+"juego/patrimonio_epocas.py",
+"juego/produccion_objetos.py",
 "juego/robo_casas.py",
 "juego/ropa_hijos.py",
 "juego/ropa_hijos.py",
@@ -165148,6 +165589,9 @@
 ],
 "Vuelve al comedor social con la cartera.": [
 "data/datos/misiones_honrada.json"
+],
+"Vuelve al menú anterior.": [
+"juego/produccion_objetos.py"
 ],
 "Vuelve al menú de opciones. También sirve Escape.": [
 "juego/menus_ajustes.py",
@@ -180919,6 +181363,9 @@
 "placas solares": [
 "data/datos/carreteras.json"
 ],
+"planos compartidos": [
+"juego/produccion_anexos.py"
+],
 "plata": [
 "juego/escuelas.py",
 "juego/joyeria.py"
@@ -190196,6 +190643,9 @@
 "juego/agente.py",
 "data/datos/vida.json"
 ],
+"{nombre} llega contigo, estacionado y con su estado y contenido conservados. Transportarlo todavía no desbloquea su fabricación.": [
+"juego/vehiculos_epocas.py"
+],
 "{nombre} lleva todas las mejoras del taller al máximo.": [
 "juego/trucos.py"
 ],
@@ -190334,6 +190784,9 @@
 ],
 "{nombre} queda al 100 por ciento.": [
 "juego/taller_red.py"
+],
+"{nombre} queda amarrado en {puerto}, con su estado y contenido conservados. Tu otro barco permanece registrado.": [
+"juego/vehiculos_epocas.py"
 ],
 "{nombre} queda como nuevo.": [
 "juego/trucos.py"
@@ -190980,6 +191433,9 @@
 "{nombre}. Preparad[o|a].": [
 "juego/escuelas.py"
 ],
+"{nombre}. Producción disponible en 1929 y en el presente.": [
+"juego/menus_empresa_temporal.py"
+],
 "{nombre}. Próxima parada: {nombre2}.": [
 "juego/pantallas.py"
 ],
@@ -191488,6 +191944,9 @@
 ],
 "{nombre}: {pct} por ciento de lo de siempre. {desc}": [
 "juego/proteccion_barrios.py"
+],
+"{nombre}: {piezas} componentes, {euros} euros y {horas} horas": [
+"juego/fabricacion_vehiculos.py"
 ],
 "{nombre}: {precio_accion:.2f} euros, {cambio_txt}. {tuyo_txt}": [
 "juego/menus_extra.py"
