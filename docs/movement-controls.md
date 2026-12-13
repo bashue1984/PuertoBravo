@@ -25,7 +25,7 @@ Swimmers and personal flyers previously used fixed speed. Their new compass acce
 
 These defaults reach the normal surface-swimming cap in one second and the unmodified 12 m/s personal-flight cap in two seconds. The integrator accounts for time spent reaching zero or the cap within a frame. Rates are bounded to 0.001–1000 m/s² and manual pulses to 0.001–0.1 seconds. They are implementation defaults for calibration, not pre-existing physics. Vehicle rates remain its native model/tuning values.
 
-Transient input, pulse credit and personal velocity are keyed to the controlled body, vehicle, map, movement medium, preference and input generation. Menu/focus changes clear held intent. They do not become character stats or transfer to a replacement body.
+Transient input and pulse credit belong to the controlled body, vehicle, map and input generation. Continuous input survives an actual-medium change and uses that medium's preference. Personal scalar velocity additionally follows the current medium and preference. Menu/focus changes clear held intent, including a controller stick or button left held across the menu. These fields do not become character stats or transfer to a replacement body.
 
 ## Verification
 

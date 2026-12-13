@@ -369,7 +369,7 @@ def paso(p, dt):
                     or s["combustible"] <= 0 and not p.truco("combustible_infinito")))
     if (sin_motor or incapacitado) and s["fase"] not in ("aterrizando", FREEFALL):
         aterrizar(p)
-    t = set() if incapacitado else p.app.teclas
+    t = set() if incapacitado else MM.entrada(p, p.app.teclas)
     if incapacitado:
         p._marcha_fluida = None
     else:

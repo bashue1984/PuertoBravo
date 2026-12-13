@@ -360,6 +360,8 @@ class App:
             return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
         self.teclas.add(ev.key)
         movimiento_modos.evento(self, ev)
+        if not movimiento_modos.permitir_evento(self, ev):
+            return
         if registro.activo():
             from .menus import EntradaTexto
             if ev.key == pygame.K_F12 and not (self.pila and (isinstance(self.pila[-1], EntradaTexto) or getattr(self.pila[-1], "teclas_crudas", False))):

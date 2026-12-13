@@ -343,3 +343,80 @@ def test_fluido_misma_duracion_distintas_cadencias_y_limite_nativo(robot, medio)
     assert p._marcha_fluida["velocidad"] == pytest.approx(rapidez)
     tope = 1.7 if medio == "agua" else MP.SPEED * p.mod_necesidades()
     assert rapidez == pytest.approx(tope) and distancia <= 4 * tope
+
+
+def test_mando_mantenido_en_menu_necesita_un_borde_fisico_nuevo(robot):
+    p, v = _escenario(robot)
+    md = p.app.mando
+    md.simulado = True
+    _poner(p, "pasos_manuales_libres")
+    md.eje("ly", -1.)
+    md.actualizar(.05)
+    p.conducir(.05)  # Consume el pulso, sin añadir otro paso.
+    menu = Menu(p.app, "Pausa", [Opcion("Volver", ayuda="Volver.")])
+    p.app.abrir(menu)
+    md.actualizar(.05)  # El conjunto mantenido del juego queda vacío en el menú.
+    p.app.cerrar(menu)
+    secuencia, velocidad = p.app._movimiento_secuencia, v.vel
+    md.actualizar(.05)
+    assert p.app._movimiento_secuencia == secuencia
+    p.conducir(.05)
+    assert v.vel < velocidad
+    md.eje("ly", 0.)
+    md.actualizar(.05)
+    md.eje("ly", -1.)
+    md.actualizar(.05)
+    assert p.app._movimiento_secuencia > secuencia
+    assert MM.direccion(p, p.app.teclas) == pygame.K_UP
+
+
+def test_borde_del_cuerpo_anterior_no_controla_vehiculo_al_entrar(robot):
+    p = _partida(robot, movimiento="brujula", movimiento_vehiculo="brujula")
+    _pulsar(p, pygame.K_UP)
+    v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    v.motor_apagado, v.arranque_hasta, v.vel = False, None, 0.
+    p.conducir(.05)
+    assert v.vel == 0.
+    p.app.teclas.discard(pygame.K_UP)
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.05)
+    assert v.vel > 0.
+
+
+@pytest.mark.parametrize("vuelo", ["giro", "brujula"])
+def test_misma_entrada_continua_al_despegar_y_usa_preferencia_aerea(robot, vuelo):
+    p, v = _preparar(robot)
+    p.cfg["movimiento_vehiculo"], p.cfg["movimiento_aire"] = "brujula", vuelo
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.05)
+    assert v.vel > 0 and MM.modo(p) == "tierra"
+    robot.tecla(pygame.K_d)
+    secuencia = p.app._movimiento_secuencia
+    _hasta(robot, lambda: v.fase == "vuelo")
+    assert p.app._movimiento_secuencia == secuencia
+    assert MM.modo(p) == "aire" and MM.preferencia(p) == vuelo
+    assert pygame.K_UP in MM.entrada(p, p.app.teclas)
+    velocidad = v.vel
+    p.conducir(.05)
+    assert v.vel > velocidad
+    assert MM.dueno(p)[1] is v
+
+
+def test_cambiar_a_giros_no_resucita_entrada_anterior_a_menu(robot):
+    p, v = _escenario(robot)
+    _pulsar(p, pygame.K_UP)
+    p.conducir(.1)
+    menu = Menu(p.app, "Pausa", [Opcion("Volver", ayuda="Volver.")])
+    p.app.abrir(menu)
+    p.cfg["movimiento_vehiculo"] = "giro"
+    p.app.cerrar(menu)
+    velocidad = v.vel
+    _pulsar(p, pygame.K_UP, repetida=True)
+    p.conducir(.05)
+    assert v.vel < velocidad
+    p.app.teclas.discard(pygame.K_UP)
+    _pulsar(p, pygame.K_UP)
+    velocidad = v.vel
+    p.conducir(.05)
+    assert v.vel > velocidad

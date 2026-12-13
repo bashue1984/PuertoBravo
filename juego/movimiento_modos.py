@@ -54,6 +54,17 @@ def limpiar(app):
     app._direcciones_bloqueadas = set(getattr(app, "_direcciones_bloqueadas", ())) | (app.teclas & FLECHAS)
     app.teclas.clear()
     app._movimiento_generacion = getattr(app, "_movimiento_generacion", 0) + 1
+    mando = getattr(app, "mando", None)
+    if mando is not None:
+        mando._direccion_retenida = palanca(mando)
+        mando._botones_retenidos = set(mando.pulsados)
+
+
+def palanca(mando):
+    x, y = mando.ejes["lx"], -mando.ejes["ly"]
+    if max(abs(x), abs(y)) < mando.ZONA:
+        return None
+    return (pygame.K_UP if y > 0 else pygame.K_DOWN) if abs(y) >= abs(x) else (pygame.K_RIGHT if x > 0 else pygame.K_LEFT)
 
 
 def pulsar(app, k):
@@ -64,6 +75,11 @@ def pulsar(app, k):
     if orden is None:
         app._movimiento_orden = orden = {}
     orden[k] = app._movimiento_secuencia
+    duenos = getattr(app, "_movimiento_duenos", None)
+    if duenos is None:
+        app._movimiento_duenos = duenos = {}
+    p = getattr(app, "partida", None)
+    duenos[k] = dueno(p) if p is not None and app.pila and app.pila[-1] is p else None
     bloqueadas = getattr(app, "_direcciones_bloqueadas", None)
     if bloqueadas is not None:
         bloqueadas.discard(k)
@@ -74,18 +90,34 @@ def evento(app, ev):
         pulsar(app, ev.key)
 
 
+def dueno(p):
+    return p.j, p.j.veh, p.mundo, getattr(p.app, "_movimiento_generacion", 0)
+
+
 def contexto(p):
-    return (p.j, p.j.veh, p.mundo, modo(p), preferencia(p),
-            getattr(p.app, "_movimiento_generacion", 0))
+    return dueno(p) + (modo(p), preferencia(p))
+
+
+def entrada(p, teclas):
+    bloqueadas = getattr(p.app, "_direcciones_bloqueadas", set())
+    bloqueadas.intersection_update(p.app.teclas)
+    propietarios = getattr(p.app, "_movimiento_duenos", {})
+    actual = dueno(p)
+    return {k for k in teclas if k not in FLECHAS or
+            k not in bloqueadas and (k not in propietarios or propietarios[k] == actual)}
+
+
+def permitir_evento(app, ev):
+    p = getattr(app, "partida", None)
+    return (ev.key not in FLECHAS or getattr(ev, "nueva_pulsacion", False)
+            or p is None or not app.pila or app.pila[-1] is not p
+            or ev.key in entrada(p, {ev.key}))
 
 
 def direccion(p, teclas):
     """La última pulsación manda; una tecla antigua no revive al soltarla."""
-    claves = set(teclas) & FLECHAS
-    bloqueadas = getattr(p.app, "_direcciones_bloqueadas", set())
-    bloqueadas.intersection_update(p.app.teclas)
-    claves -= bloqueadas
-    ctx = contexto(p)
+    claves = entrada(p, teclas) & FLECHAS
+    ctx = dueno(p)
     s = getattr(p, "_direccion_marcha", None)
     if s is None or s["contexto"] != ctx:
         previo = s
@@ -122,7 +154,7 @@ def tiempo(p, dt):
         return dt
     c = getattr(p, "_movimiento_credito", None)
     if c is not None:
-        if c["contexto"] == contexto(p) and c["teclas"] == frozenset(p.app.teclas & FLECHAS):
+        if c["contexto"] == dueno(p) and c["teclas"] == frozenset(p.app.teclas & FLECHAS):
             usado = min(dt, c["tiempo"])
             dt -= usado
             c["tiempo"] -= usado
@@ -143,7 +175,7 @@ def manual(p, ev, avanzar):
     if preferencia(p) == "giro" and ev.key in (pygame.K_LEFT, pygame.K_RIGHT):
         return False
     dt = min(.1, max(.001, AJ("pulso_segundos")))
-    ctx = contexto(p)
+    ctx = dueno(p)
     credito = getattr(p, "_movimiento_credito", None)
     pendiente = credito["tiempo"] if credito and credito["contexto"] == ctx else 0.
     p._movimiento_credito = None
@@ -152,7 +184,7 @@ def manual(p, ev, avanzar):
         avanzar(dt)
     finally:
         p._movimiento_adelantando = False
-    if contexto(p) == ctx and p.app.partida is p and p.app.pila and p.app.pila[-1] is p:
+    if dueno(p) == ctx and p.app.partida is p and p.app.pila and p.app.pila[-1] is p:
         p._movimiento_credito = dict(contexto=ctx, teclas=frozenset(p.app.teclas & FLECHAS), tiempo=pendiente + dt)
     return True
 
