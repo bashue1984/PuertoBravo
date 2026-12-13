@@ -77,7 +77,50 @@ def _mundo_transcurrido(p, antes, minutos):
     return _mundo_igual(p, esperado)
 
 
-def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino):
+def _salida_propiedades(p):
+    """Captura bienes del dueño saliente antes del cruce, nunca del resultado."""
+    from juego import ciclo_vida as C, empresa_temporal as ET, vidas_epocas as V
+    from juego import reloj_epocas as RE
+
+    empresa = ET.consultar(p)
+    pausa = empresa.get("propiedades_pausa", {})
+    cuerpo, era = C.cuerpo(p)["id"], RE.epoca(p)
+    linea = V.actual(p)
+    titulos = (empresa.get("patrimonio", {}).get("lineas", {}).get(linea["id"], {}).get("titulos", {})
+               if linea is not None else {})
+    propios = set(p.j.propiedades) | {k for k, e in p.j.locales.items() if e.get("modo") == "propio"}
+    activo = RE.transcurrido(p, era)
+    cursor = pausa.get("dias", {}).get(cuerpo + ":" + era, activo)
+    if era == "1929":
+        cursor += max(0, math.floor((activo - cursor) / 1440)) * 1440
+    return {"cuerpo": cuerpo, "epoca": era, "minutos": RE.transcurrido(p),
+        "resto": pausa.get("salidas", {}).get(cuerpo, {}).get("resto", 0.),
+        "bienes": sorted(propios - set(titulos)), "activo_resto": max(0., activo - cursor),
+        "proyectos": list(p.j.constructor.get("proyectos", {})),
+        "talleres": [l.id for l in p.imp_tuyos("taller_armas")]}
+
+
+def _propiedades_viaje(empresa, salida, cuerpo_destino, destino):
+    """Predice los recibos de ausencia sin alterar ni excluir una caja o un plano."""
+    relojes = empresa["relojes"]
+    e = empresa.setdefault("propiedades_pausa", {"salidas": {}, "dias": {}, "politica": 0})
+    origen = salida["epoca"]
+    activo = relojes["epocas"][origen]["minutos"]
+    if origen == "1929":
+        e["dias"][salida["cuerpo"] + ":" + origen] = activo - salida["activo_resto"]
+    e["salidas"][salida["cuerpo"]] = copy.deepcopy(salida)
+    retorno = e["salidas"].get(cuerpo_destino)
+    resto_activo = retorno.get("activo_resto", 0.) if retorno else 0.
+    e["dias"][cuerpo_destino + ":" + destino] = relojes["epocas"][destino]["minutos"] - resto_activo
+    if retorno and retorno["epoca"] == destino and retorno["minutos"] is not None:
+        minutos = max(0., relojes["total"] - retorno["minutos"]) + retorno.get("resto", 0.)
+        # Estas sondas cruzan sin esperar días: no hay ingresos que normalizar.
+        if minutos >= 1440:
+            raise RuntimeError("La sonda de cruce no admite una liquidación diaria implícita")
+        retorno["minutos"], retorno["resto"] = None, minutos
+
+
+def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino, salida_propiedades):
     """Solo permite el recibo del cruce real; todas las cajas y los planos siguen íntegros."""
     from juego import mundo_compartido as MC, empresa_temporal as ET
     from juego import viajes_temporales as VT, vidas_epocas as V, patrimonio_epocas as P
@@ -105,6 +148,8 @@ def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destin
         and ident not in empresa["patrimonio"]["llegadas"]
         and VT.vigente(p, viaje, completado=True)
         and (p.dia, p.reloj) == (llegada["dia"], llegada["reloj"]))
+    valido = valido and salida_propiedades["cuerpo"] == cuerpo_origen and salida_propiedades["epoca"] == origen
+    _propiedades_viaje(empresa, salida_propiedades, cuerpo_destino, destino)
     empresa["viajes"] = {"contador": numero, "pendiente": None, "ultimo": dict(datos, id=ident)}
     patrimonio = empresa["patrimonio"]
     cartera = patrimonio["lineas"].setdefault(linea["id"], {"titulos": {}, "retirados": []})
@@ -135,10 +180,11 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     p.sis.reparto_leche.resumen()
     P.libro(p)
     VE.estado(p)
+    salida = _salida_propiedades(p)
     mundo = MC.capturar(p.j)
     _ir(p, "pb1929_casa_familiar", pygame, nativas)
     pasado = C.cuerpo(p)["id"]
-    cuentas = _mundo_viaje(p, mundo, 1, "presente", "1929", presente, pasado)
+    cuentas = _mundo_viaje(p, mundo, 1, "presente", "1929", presente, pasado, salida)
     comprobar(recibo, COMPROBACIONES[0],
         pasado != presente and C.edad(p) == 18 and p.j.hab["punteria"] == 1234
         and p.j.dinero != 4321 and p.j.objetos.get("linterna") != 3
@@ -147,16 +193,18 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     casa = p.lugares["pb1929_casa_familiar"]
     p.j.dinero = P.precio(p, casa) + 123
     comprado = P.comprar(p, casa)
+    salida = _salida_propiedades(p)
     mundo = MC.capturar(p.j)
     p.j.objetos["linterna"] = 1
     _ir(p, "casa_abuela", pygame, nativas)
-    cuentas = _mundo_viaje(p, mundo, 2, "1929", "presente", pasado, presente)
+    cuentas = _mundo_viaje(p, mundo, 2, "1929", "presente", pasado, presente, salida)
     regreso = (comprado and casa.id in p.j.propiedades and all(cuentas.values())
         and C.cuerpo(p)["id"] == presente and C.edad(p) == 33
         and p.j.dinero == 4321 and p.j.objetos["linterna"] == 3)
+    salida = _salida_propiedades(p)
     mundo = MC.capturar(p.j)
     _ir(p, "pb1929_casa_familiar", pygame, nativas)
-    cuentas_vuelta = _mundo_viaje(p, mundo, 3, "presente", "1929", presente, pasado)
+    cuentas_vuelta = _mundo_viaje(p, mundo, 3, "presente", "1929", presente, pasado, salida)
     comprobar(recibo, COMPROBACIONES[1],
         regreso and C.cuerpo(p)["id"] == pasado and p.j.dinero == 123
         and p.j.objetos["linterna"] == 1 and casa.id in p.j.propiedades

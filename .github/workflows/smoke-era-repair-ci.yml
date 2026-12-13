@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  sigilo:
+  continuidad:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
@@ -36,8 +36,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
-      - name: Diagnostico nativo del cruce
+      - name: Continuidad nativa y controles de corrupcion
         shell: pwsh
         run: |
-          python -m pytest pruebas/test_candidato_smoke_espiritu.py::test_sonda_nativa_de_espiritu_epocas_y_recursos -q -s
+          python -m pytest pruebas/test_candidato_smoke_espiritu.py pruebas/test_guardado_mundo_idiomas.py pruebas/test_historica.py pruebas/test_reloj_epocas.py pruebas/test_propiedades_pausa.py -q
+          exit $LASTEXITCODE
+      - name: Control negativo del recibo de ausencia
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import subprocess
+          p = Path("herramientas/candidato_smoke_espiritu.py")
+          original = p.read_bytes()
+          texto = original.decode("utf-8")
+          linea = "    _propiedades_viaje(empresa, salida_propiedades, cuerpo_destino, destino)\n"
+          assert texto.count(linea) == 1
+          try:
+              p.write_text(texto.replace(linea, "", 1), encoding="utf-8")
+              r = subprocess.run(["python", "-m", "pytest", "pruebas/test_candidato_smoke_espiritu.py::test_sonda_nativa_de_espiritu_epocas_y_recursos", "-q"])
+              assert r.returncode == 1, "No se detecto el recibo omitido"
+          finally:
+              p.write_bytes(original)
+          assert p.read_bytes() == original
+          '@ | python -
+          exit $LASTEXITCODE
+      - name: Restauracion exacta
+        shell: pwsh
+        run: |
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_candidato_smoke_espiritu.py pruebas/test_guardado_mundo_idiomas.py -q
           exit $LASTEXITCODE
