@@ -45,3 +45,33 @@ def test_sonda_rechaza_defectos_reales(robot, monkeypatch, rotura, nombre):
         E.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir,
                    {"_adulto": R._adulto, "_al_juego": R._al_juego})
     assert recibo["checks"][-1]["name"] == nombre and not recibo["checks"][-1]["passed"]
+
+
+@pytest.mark.parametrize("rotura,nombre", [
+    ("fondos", "historical_native_distinct_bodies"),
+    ("planos", "historical_native_distinct_bodies"),
+    ("recibo", "historical_native_distinct_bodies"),
+    ("titulo", "historical_native_return_and_world_accounts"),
+])
+def test_sonda_no_oculta_corrupcion_del_mundo_ni_titulos(robot, monkeypatch, rotura, nombre):
+    from juego import viajes_temporales as VT, empresa_temporal as ET
+    original = VT.llegar
+    def llegada(p, viaje=None):
+        hecho = original(p, viaje)
+        if hecho:
+            numero = ET.consultar(p)["viajes"]["contador"]
+            if rotura == "fondos" and numero == 1:
+                p.j.comunidad.bienestar["saldo"] += 1
+            elif rotura == "planos" and numero == 1:
+                ET.estado(p)["planos"]["objeto"] = {"linterna": {"epocas": list(ET.EPOCAS)}}
+            elif rotura == "recibo" and numero == 1:
+                ET.estado(p)["viajes"]["ultimo"]["cuerpo_destino"] = "otra-persona"
+            elif rotura == "titulo" and numero == 2:
+                p.j.propiedades.remove("pb1929_casa_familiar")
+        return hecho
+    monkeypatch.setattr(VT, "llegar", llegada)
+    recibo = {"checks": []}
+    with pytest.raises(RuntimeError, match=nombre):
+        E.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir,
+                   {"_adulto": R._adulto, "_al_juego": R._al_juego})
+    assert recibo["checks"][-1]["name"] == nombre and not recibo["checks"][-1]["passed"]

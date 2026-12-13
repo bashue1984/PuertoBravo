@@ -42,9 +42,43 @@ def _ir(p, ident, pygame, nativas):
     return l
 
 
+def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino):
+    """Solo permite el recibo del cruce real; todas las cajas y los planos siguen íntegros."""
+    from juego import mundo_compartido as MC, empresa_temporal as ET
+    from juego import viajes_temporales as VT, vidas_epocas as V, patrimonio_epocas as P
+
+    actual = MC.capturar(p.j)
+    esperado = copy.deepcopy(antes)
+    empresa = esperado["empresa_temporal"]
+    anterior = empresa.get("viajes", {})
+    viaje = ET.consultar(p).get("viajes", {}).get("ultimo")
+    linea = V.actual(p)
+    if not isinstance(viaje, dict) or linea is None:
+        return {"recibo": False, "mundo": False}
+    ident = viaje.get("id")
+    datos = {"numero": numero, "origen": origen, "destino": destino, "linea": linea["id"],
+             "cuerpo_id": cuerpo_origen, "cuerpo_destino": cuerpo_destino, "dia": p.dia}
+    valido = (isinstance(ident, str) and len(ident) == 32
+        and all(c in "0123456789abcdef" for c in ident)
+        and set(viaje) == set(datos) | {"id"}
+        and all(viaje.get(k) == v for k, v in datos.items())
+        and numero == anterior.get("contador", 0) + 1
+        and ident not in empresa["patrimonio"]["llegadas"]
+        and VT.vigente(p, viaje, completado=True))
+    empresa["viajes"] = {"contador": numero, "pendiente": None, "ultimo": dict(datos, id=ident)}
+    patrimonio = empresa["patrimonio"]
+    cartera = patrimonio["lineas"].setdefault(linea["id"], {"titulos": {}, "retirados": []})
+    cartera["ultima_llegada"] = numero
+    patrimonio["llegadas"][ident] = {"linea": linea["id"], "numero": numero,
+        "cuerpo": cuerpo_destino, "dias": P.dias_acumulados() if origen == "1929" else 0,
+        "negocios": 0, "rentas": 0}
+    # No se transportó equipo ni se fabricó nada: el resto del libro, incluidos sus planos, debe ser idéntico.
+    return {"recibo": valido, "mundo": actual == esperado}
+
+
 def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     from juego import ciclo_vida as C, espiritu_estado as E, menus_espiritu as UI
-    from juego import mundo_compartido as MC
+    from juego import mundo_compartido as MC, patrimonio_epocas as P, vehiculos_epocas as VE
     from juego.entidades import Persona
 
     p = _adulto(app, pygame, nativas)
@@ -54,22 +88,34 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     p.sis.bienestar.estado()
     p.sis.bienestar.recibir_impuestos(17)
     p.sis.reparto_leche.resumen()
+    P.libro(p)
+    VE.estado(p)
     mundo = MC.capturar(p.j)
     _ir(p, "pb1929_casa_familiar", pygame, nativas)
     pasado = C.cuerpo(p)["id"]
+    cuentas = _mundo_viaje(p, mundo, 1, "presente", "1929", presente, pasado)
     comprobar(recibo, COMPROBACIONES[0],
         pasado != presente and C.edad(p) == 18 and p.j.hab["punteria"] == 1234
         and p.j.dinero != 4321 and p.j.objetos.get("linterna") != 3
-        and MC.capturar(p.j) == mundo and not E.datos(p).get("revelada")
-        and not p.sis.espiritu.entrar())
-    p.j.dinero = 123
+        and all(cuentas.values()) and not E.datos(p).get("revelada")
+        and not p.sis.espiritu.entrar(), world_criteria=cuentas)
+    casa = p.lugares["pb1929_casa_familiar"]
+    p.j.dinero = P.precio(p, casa) + 123
+    comprado = P.comprar(p, casa)
+    mundo = MC.capturar(p.j)
     p.j.objetos["linterna"] = 1
     _ir(p, "casa_abuela", pygame, nativas)
-    regreso = C.cuerpo(p)["id"] == presente and C.edad(p) == 33 and p.j.dinero == 4321 and p.j.objetos["linterna"] == 3
+    cuentas = _mundo_viaje(p, mundo, 2, "1929", "presente", pasado, presente)
+    regreso = (comprado and casa.id in p.j.propiedades and all(cuentas.values())
+        and C.cuerpo(p)["id"] == presente and C.edad(p) == 33
+        and p.j.dinero == 4321 and p.j.objetos["linterna"] == 3)
+    mundo = MC.capturar(p.j)
     _ir(p, "pb1929_casa_familiar", pygame, nativas)
+    cuentas_vuelta = _mundo_viaje(p, mundo, 3, "presente", "1929", presente, pasado)
     comprobar(recibo, COMPROBACIONES[1],
         regreso and C.cuerpo(p)["id"] == pasado and p.j.dinero == 123
-        and p.j.objetos["linterna"] == 1 and MC.capturar(p.j) == mundo)
+        and p.j.objetos["linterna"] == 1 and casa.id in p.j.propiedades
+        and all(cuentas_vuelta.values()), return_world_criteria=cuentas, next_world_criteria=cuentas_vuelta)
     m = copy.deepcopy(next(m for m in p.datos["misiones"] if m["id"] == "ncf1"))
     p.iniciar_mision(m)
     if not p.mision or p.mision["def"]["id"] != "ncf1":
