@@ -1,0 +1,15 @@
+# Recordatorios y deberes correctivos
+
+Pasar una nota cariñosa ya no suspende salidas a ninguna edad. Una ausencia real conserva su consecuencia separada. A los dieciséis y diecisiete años, la regla compartida solo limita la autonomía cuando se demuestran a la vez malas calificaciones evaluadas y baja asistencia; recordatorios, avisos y correcciones pendientes no son por sí solos restricciones.
+
+La primera nota del cuerpo actual recibe un recordatorio familiar si su expediente de este año demuestra al menos una respuesta escolar correcta y una asistencia, sin evaluaciones suspensas, ausencias ni avisos. Los datos desconocidos no se interpretan como conducta ejemplar. Repetir la nota, o carecer de ese expediente positivo, deja deberes correctivos. Varias notas mientras existe una tarea pendiente se registran como incidentes del mismo ejercicio, sin copiar recompensas.
+
+Los deberes ordinarios y los correctivos usan el mismo generador aritmético nativo. La corrección presenta una suma con tres respuestas comprobables. Un fallo conserva la tarea, explica cómo contar cada unidad y da el resultado antes de una pregunta diferente. La respuesta correcta resuelve el incidente una sola vez, sin cambiar las notas escolares, repetir premios ni mover el reloj. No es una calificación oficial.
+
+Escape permite volver y retomar el mismo ejercicio. Guardar, cargar y Terminar turno conservan el incidente, su pregunta y sus intentos. Desde el expediente actual del teléfono también se puede retomar después de cumplir dieciocho años o entrar en prisión; los expedientes archivados de otros cuerpos no ofrecen esa acción. Las pantallas antiguas no pueden responder por otro cuerpo, sesión, registro o generación de pregunta. La explicación se guarda como la pregunta resuelta, no como texto en un idioma fijo, para poder narrarla en el idioma elegido al cargar.
+
+Comida y descanso emplean la misma presentación independiente entre dieciséis y diecisiete años cuando corresponde; no inventan una familia presente. La supervisión profesional de deportes y los límites de contenido adulto no cambian.
+
+Validación nativa: `pruebas/test_notas_infancia.py`, actividades, asistencia/autonomía, diario, expediente y compras. El archivo prueba preguntas verdaderas, errores y método audible, F1, corrección sin premios, reanudación, guardado, fin de año, prisión, límites de callbacks y cambio de idioma. Controles negativos: `python herramientas/comprobar_regresion_notas_infancia.py`.
+
+English summary: note-passing never suspends outings. A first incident with actual good results, attendance and exemplary conduct receives a family reminder. Otherwise, corrective homework remains pending until an actual arithmetic question is answered correctly. Mistakes explain the method and answer before a different question. Escape, saves and End turn preserve it; the current body's school record also offers resumption after adulthood. Corrections do not alter grades, repeat prizes or themselves restrict activities.

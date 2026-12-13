@@ -4,7 +4,7 @@ import random
 import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
-from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia
+from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia, notas_infancia, retos_deberes
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
@@ -59,11 +59,7 @@ def pregunta(actividad, azar):
         colores = [tr("rojo"), tr("azul"), tr("verde")]
         secuencia = [azar.randrange(3) for _ in range(3)]
         return tr("Recuerda: {lista}. ¿Cuál era el segundo color?").format(lista=", ".join(colores[n] for n in secuencia)), colores, secuencia[1]
-    a, b = azar.randint(1, 9), azar.randint(1, 9)
-    correcta = a + b
-    valores = [correcta - 1, correcta, correcta + 1]
-    azar.shuffle(valores)
-    return tr("¿Cuánto es {a} más {b}?").format(a=a, b=b), [str(n) for n in valores], valores.index(correcta)
+    return retos_deberes.presentar(retos_deberes.crear(azar))
 
 
 
@@ -197,6 +193,8 @@ class MenuInfancia(Menu):
                       ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
                Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        if notas_infancia.pendiente(s) is not None:
+            ops.append(notas_infancia.opcion(s, self))
         if 16 <= s.edad < 18:
             ops.append(Opcion(tr("Autonomía: actividades apropiadas para tu edad") if autonomia.demostrada(s.p) else tr("Autonomía: revisa las notas y la asistencia"),
                               ayuda=tr("Con dieciséis o diecisiete años, solo las malas notas realmente evaluadas y la baja asistencia juntas limitan la autonomía. Se exigen al menos cuatro evaluaciones y cuatro jornadas registradas; ambos porcentajes deben quedar por debajo del cincuenta por ciento. Los errores de práctica, pasar notas, un año nuevo y los datos desconocidos no demuestran malos resultados. Las acciones para adultos siguen bloqueadas.")))

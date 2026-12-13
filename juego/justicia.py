@@ -48,6 +48,7 @@ AJ = Ajustes("justicia", {
     "conducta_inicial": 50, "conducta_dia": 2, "conducta_redencion": 60, "redencion_dia": 0.5,
     "taller_horas": 4, "taller_paga": 12, "taller_conducta": 2, "taller_certificado": 5, "patio_horas": 2, "comedor_horas": 1, "comedor_animo": 2,
     "charla_confianza": 6, "favor_confianza": 15, "favor_riesgo": 20, "favor_conducta": 15, "rechazo_confianza": 3,
+    "favor_bueno_dias": 1, "favor_bueno_conducta": 5, "donacion_base_euros": 1000, "donacion_dias": 7,
     "banda_confianza": 40, "fuga_confianza": 60, "contacto_confianza": 50, "presos_patio": 4,
     "pelea_pct": 15, "pelea_banda_extra": 10, "pelea_ayuda_banda": 20, "pelea_pillado": 50, "pelea_conducta": 20, "pelea_dano": 20, "pelea_animo": 6,
     "aislamiento_dias": 2, "aviso_conducta": 5, "aviso_confianza": 5,

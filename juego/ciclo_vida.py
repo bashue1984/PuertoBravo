@@ -9,7 +9,7 @@ import random
 
 import uuid
 
-from . import nucleo_estado as NE, nucleo_espiritu as NS
+from . import nucleo_estado as NE, nucleo_espiritu as NS, edad_velocidad as EV
 
 from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
 from .i18n import tr
@@ -57,13 +57,11 @@ def calendario_activo(p):
 
 
 def velocidad(p):
-    return min(3650.0, max(.01, _num(p.cfg["velocidad_edad"], 1.0)))
+    return EV.velocidad(p)
 
 
 def cambiar_velocidad(app, direccion):
-    opciones = [.1, 1.0, 12.0, 365.0, 3650.0]
-    actual = min(range(len(opciones)), key=lambda n: abs(opciones[n] - _num(app.cfg["velocidad_edad"], 1)))
-    app.cfg["velocidad_edad"] = opciones[(actual + (1 if direccion > 0 else -1)) % len(opciones)]
+    EV.cambiar(app, direccion)
 
 
 def nuevo_cuerpo(p, edad=30, ident=None):
@@ -754,7 +752,7 @@ def menu(p):
     if not local(p):
         return
     texto = descripcion(p) or tr("La vida realista está desactivada.")
-    opciones = [Opcion(texto, ayuda=texto)]
+    opciones = [Opcion(texto, ayuda=texto), EV.opcion(p, lambda: m)]
     from . import familia_cuidados
     opciones.append(Opcion(tr("Familia, escuela y cuidados"), lambda: familia_cuidados.menu(p),
                            ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados.")))
@@ -769,7 +767,8 @@ def menu(p):
             p.app.abrir(m)
         opciones.append(Opcion(lambda: tr("Provocar una plaga ficticia: {precio} euros").format(precio=p.precio("plaga_delictiva", 5000)), confirmar,
             ayuda=tr("Una acción criminal abstracta del juego. Los testigos pueden denunciarte. La inmunidad solo protege al jugador.")))
-    p.app.abrir(Menu(p.app, tr("Edad, salud y familia"), opciones))
+    m = Menu(p.app, tr("Edad, salud y familia"), opciones)
+    p.app.abrir(m)
 
 
 def opciones_lugar(p, l, menu):

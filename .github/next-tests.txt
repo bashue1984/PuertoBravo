@@ -84,3 +84,7 @@ pruebas/test_infancia_diario.py
 pruebas/test_infancia_expediente.py
 pruebas/test_infancia_premios_calendario.py
 pruebas/test_infancia_espera.py
+pruebas/test_notas_infancia.py
+pruebas/test_favores_prision.py
+pruebas/test_181_justicia_carcel.py
+pruebas/test_edad_velocidad_menus.py

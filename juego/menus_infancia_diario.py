@@ -1,5 +1,5 @@
 """Consulta narrada de la infancia, independiente del sistema de logros."""
-from . import infancia_diario as D
+from . import infancia_diario as D, notas_infancia
 from .i18n import tr
 from .infancia_actividades import DIAS_ANIO
 from .menus import Menu, Opcion
@@ -10,7 +10,7 @@ def titulo():
 
 
 def ayuda():
-    return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego; no concede premios ni adelanta el reloj.")
+    return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro de solo lectura, separado de los logros del juego. Si quedan deberes correctivos, una opción aparte permite resolverlos sin cambiar calificaciones, conceder premios ni adelantar el reloj.")
 
 
 def _cuerpo(p):
@@ -106,7 +106,11 @@ def _abrir(p, jugador, cuerpo, archivo=None):
                 "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.")),
            Opcion(tr("Cuenta de tu infancia"), lambda: listado(False), ayuda=tr(
                 "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario."))]
+    tarea = None
     if archivo is None:
+        if notas_infancia.pendiente(p.sis.infancia) is not None:
+            tarea = notas_infancia.opcion(p.sis.infancia, lambda: menu)
+            ops.append(tarea)
         for registro in p.sis.espiritu.expedientes():
             if registro["id"] == ident:
                 continue
@@ -119,5 +123,6 @@ def _abrir(p, jugador, cuerpo, archivo=None):
             ops.append(Opcion(tr("Expediente anterior: {nombre}, día {dia}").format(
                 nombre=nombre, dia=registro.get("dia", 0)), abrir_anterior,
                 ayuda=tr("Hechos guardados de un cuerpo anterior, atribuidos a quien los vivió. No se inventan notas ni actividades.")))
-    menu = Menu(p.app, titulo(), ops, intro=ayuda())
+    menu = Menu(p.app, titulo(), lambda: [o for o in ops if o is not tarea
+                or notas_infancia.pendiente(p.sis.infancia) is not None], intro=ayuda())
     p.app.abrir(menu)

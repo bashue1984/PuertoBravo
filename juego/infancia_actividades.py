@@ -168,7 +168,8 @@ class Reglas:
             elif tipo in ("ausencia", "nota"):
                 campo = "faltas" if tipo == "ausencia" else "avisos"
                 nuevo[campo] = _cuenta(nuevo, campo) + 1
-                nuevo["sin_salidas_dia"] = dia
+                if tipo == "ausencia":
+                    nuevo["sin_salidas_dia"] = dia
             resultado.update(texto=a.get("texto", ""), texto_en=a.get("texto_en", ""))
         # La asistencia conserva su fecha, sin bloquear otra clase ni su premio.
         if a.get("tipo") == "escuela" and nuevo.get("asistencia_ultimo_dia") != dia:

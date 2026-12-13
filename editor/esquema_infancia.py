@@ -41,8 +41,8 @@ def _campos():
         c("amistad", tr("Puntos de amistad"), "entero", minimo=0, maximo=100),
         c("salida", tr("Requiere permiso para salir"), "si_no",
           ayuda=tr("No se puede elegir si hoy se han suspendido las salidas.")),
-        c("autonomia", tr("Permite autonomía con expediente suficiente"), "si_no",
-          ayuda=tr("Entre dieciséis y diecisiete años, usa las notas reales y la buena conducta definidas por la regla de autonomía. No desbloquea contenido adulto.")),
+        c("autonomia", tr("Permite autonomía entre dieciséis y diecisiete años"), "si_no",
+          ayuda=tr("Entre dieciséis y diecisiete años, solo las malas notas realmente evaluadas y la baja asistencia juntas limitan la autonomía según los umbrales definidos. Pasar notas, practicar o carecer de datos no la impide. No desbloquea contenido adulto.")),
         c("prueba", tr("Se juega una prueba antes del resultado"), "si_no",
           ayuda=tr("La interfaz debe comprobar el resultado de una prueba real, sin pedir que el jugador declare que ganó.")),
     ]

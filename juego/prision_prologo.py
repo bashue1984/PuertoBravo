@@ -4,7 +4,7 @@ import math
 
 import pygame
 
-from . import ciclo_vida as C, combate_interiores as CI
+from . import ciclo_vida as C, combate_interiores as CI, edad_velocidad as EV
 from . import justicia as J, menus_justicia as MJ, menus_juego
 from . import infancia_familia as F
 from . import menus_infancia_diario as expediente
@@ -304,10 +304,12 @@ class Escena(CI.Escena):
             self.guardado(lambda: funcion(self.p))
 
     def menu_estado(self, p):
-        m = Menu(self.app, tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
+        preso = p.jus_preso()
+        m = Menu(self.app, lambda: tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
             edad=round(C.edad(p), 2), salida=round(edad_salida(p), 2)), [
             Opcion(tr("Consultar la condena y la conducta"), lambda: p.decir(MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True),
                    ayuda=tr("Lee el tiempo de condena pendiente, tu conducta y tu situación en prisión. Esta consulta no adelanta el calendario.")),
+            EV.opcion(p, lambda: m, lambda: p.jus_preso() is preso and not self.terminada and self.control_valido()),
             Opcion(tr("Cumplir la condena más deprisa"), lambda: pedir_rapido(p),
                    ayuda=tr("Abre la confirmación con el tiempo pendiente y tu edad prevista al salir. El avance solo empieza si confirmas; el día de la marmota debe estar desactivado.")),
             Opcion(tr("Pausar el avance de la condena"), lambda: datos(p).update(prision_rapida=False),

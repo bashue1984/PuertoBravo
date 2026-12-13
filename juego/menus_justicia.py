@@ -18,7 +18,7 @@ from . import ayuda as A
 from . import menus_juego as mj
 from . import duelos
 from . import encuentros
-from . import contactos_carcel
+from . import contactos_carcel, favores_prision, edad_velocidad as EV
 
 
 class Escena(Ceremonia):
@@ -318,6 +318,8 @@ def _estado_preso_txt(p):
 def menu_prision(p):
     """El menú de la vida dentro: es el mundo mientras estás preso. Escape lleva al menú de pausa, y al cerrarlo vuelves aquí."""
     app = p.app
+    preso_inicial = p.jus_preso()
+    ajuste_edad = EV.opcion(p, lambda: m, lambda: p.jus_preso() is preso_inicial)
     if getattr(p, "_jus_bucle", None) is None:
         p._jus_bucle = p.app.son("carcel_ambiente", cat="interfaz", bucle=True, vol=0.25)
     p.mez.entorno = "nave"
@@ -348,7 +350,8 @@ def menu_prision(p):
             Opcion(tr("Dormir hasta mañana"), lambda: dormir(p), ayuda=tr("Hasta el recuento de las ocho. Pasa la noche.")),
             Opcion(tr("Dejar pasar los días sin meterte en líos"), lambda: pasar_dias(p),
                    ayuda=tr("El tiempo dentro va más deprisa: un día, una semana o hasta que pase algo, trabajando en el taller los días de diario y comiendo a sus horas. Se para si llega el juicio o la salida.")),
-            Opcion(lambda: tr("Tu condena y tu conducta. ") + condena_txt(p), ayuda=tr("La conducta sube cada día sin problemas y con el taller; baja con las peleas, los favores que pilla un funcionario y la fuga. Con buena conducta y taller, se redimen días.")),
+            Opcion(lambda: tr("Tu condena y tu conducta. ") + condena_txt(p), ayuda=tr("La conducta mejora con el taller y las ayudas positivas. Las peleas, los favores peligrosos descubiertos y la fuga la empeoran. Las ayudas reconocidas y las donaciones familiares pueden redimir días.")),
+            ajuste_edad,
             Opcion(tr("Tus compañeros"), lambda: companeros(p), ayuda=tr("Quién es quién en el módulo y cuánto se fía de ti cada uno.")),
             Opcion(tr("Salir al menú de pausa: guardar, opciones o salir del juego"), lambda: app.cerrar(m),
                    ayuda=tr("Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.")),
@@ -500,33 +503,7 @@ def hablar_preso(p, x):
         p.son("afinidad_sube", cat="interfaz", vol=0.4)
 
     def favor():
-        if not una_vez("favor"):
-            return p.decir(tr("Hoy ya le has hecho un favor."), True)
-        frases = x["favores"] or [tr("«Guárdame esto en tu celda un par de días. No preguntes»."), tr("«Pásale este papel a uno del comedor. Sin que te vea nadie»."
-                                                                                                    )]
-        pide = hueco(random.choice(frases), apodo=x["apodo"])
-
-        def si():
-            p.app.cerrar(f)
-            if random.random() * 100 < AJ("favor_riesgo"):
-                p.jus_conducta(-AJ("favor_conducta"))
-                preso["incidente"] = p.dia
-                p.son("timbre_carcel", cat="interfaz", vol=0.6)
-                p.decir(AJ.frase("frases_favor_pillado"), True)
-            else:
-                n = p.jus_sumar_confianza(x["id"], AJ.entero("favor_confianza"))
-                p.son("afinidad_sube", cat="interfaz", vol=0.4)
-                p.decir(tr("Hecho. {apodo} te lo agradece con un gesto: ahora {c}.").format(apodo=x["apodo"], c=confianza_txt(n)), True)
-
-        def no():
-            p.app.cerrar(f)
-            p.jus_sumar_confianza(x["id"], -AJ.entero("rechazo_confianza"))
-            p.decir(tr("{apodo} se encoge de hombros: «Tú verás»."
-                       ).format(apodo=x["apodo"]), True)
-        f = Menu(p.app, tr("{apodo}: {pide}").format(apodo=x["apodo"], pide=pide), [
-            Opcion(tr("Hacerle el favor"), si, ayuda=tr("Sube su confianza en ti. Si te pilla un funcionario, baja tu conducta.")),
-            Opcion(tr("No: mejor no meterte en líos"), no, ayuda=tr("No pasa nada, pero se fía un poco menos de ti."))])
-        p.app.abrir(f)
+        return favores_prision.ofrecer(p, x, m)
 
     def banda():
         b = J.banda_def(x["banda"])
@@ -563,7 +540,7 @@ def hablar_preso(p, x):
     def ops():
         n = p.jus_confianza(x["id"])
         lista = [Opcion(tr("Charlar un rato"), charlar, ayuda=tr("Una vez al día. Se va ganando su confianza.")),
-                 Opcion(tr("Ofrecerte para un favor"), favor, ayuda=tr("Una vez al día. Gana mucha confianza, pero tiene su riesgo."))]
+                 Opcion(tr("Ofrecerte para un favor"), favor, ayuda=tr("Una vez al día por preso. Los favores peligrosos mantienen su riesgo; las ayudas positivas reconocidas y las donaciones familiares pueden reducir la condena."))]
         b = J.banda_def(x["banda"])
         if b and not preso.get("banda"):
             lista.append(Opcion(tr("Pedirle entrar en {b}").format(b=b["nombre"]), banda,

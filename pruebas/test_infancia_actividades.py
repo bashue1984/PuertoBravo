@@ -117,10 +117,10 @@ def test_la_falta_impide_salir_hoy_pero_no_comer_dormir_ni_estudiar(reglas):
 def test_la_nota_en_clase_tiene_una_consecuencia_limitada(reglas):
     datos = {}
     assert reglas.realizar(datos, 14, "nota_clase", 4)["ok"]
-    assert datos["avisos"] == 1 and datos["sin_salidas_dia"] == 4
+    assert datos["avisos"] == 1 and "sin_salidas_dia" not in datos
     assert reglas.realizar(datos, 14, "nota_clase", 4)["practica"]
     assert datos["avisos"] == 1
-    assert not reglas.realizar(datos, 14, "manos", 4)["ok"]
+    assert reglas.realizar(datos, 14, "manos", 4)["ok"]
     assert reglas.realizar(datos, 14, "manos", 5)["ok"]
 
 

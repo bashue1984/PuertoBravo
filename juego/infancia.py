@@ -4,7 +4,7 @@ import math
 
 from . import estres_personas as EP
 from . import ciclo_vida as C
-from . import infancia_diario as D, infancia_autonomia as A
+from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
 from . import infancia_familia as F
 from . import infancia_pertenencias as P
 from . import menus_infancia, prision_prologo
@@ -388,13 +388,14 @@ class Infancia(Subsistema):
             return _rechazo(motivo)
         # Solo se confirman los campos modificados por las reglas. El reloj puede
         # cambiar de tutor, recoger pertenencias o alcanzar la vida adulta.
+        ficha = next((a for a in self.opciones() if a["id"] == actividad), {})
+        texto = "texto_repetido" if resultado["motivo"] == "repetida" else "texto_practica" if not acierto else "texto"
+        resultado["texto"], resultado["texto_en"] = ficha.get(texto, ""), ficha.get(texto + "_en", "")
+        nota = NI.preparar(self, ficha, propuesta, resultado) if acierto else None
         cambios = {clave: valor for clave, valor in propuesta.items()
                    if clave not in datos or datos[clave] != valor}
         eleccion = D.preparar(cuerpo, self.p.dia, self.p.reloj, actividad,
                              self.opciones(), resultado, datos=datos, acierto=acierto)
-        ficha = next((a for a in self.opciones() if a["id"] == actividad), {})
-        texto = "texto_repetido" if resultado["motivo"] == "repetida" else "texto_practica" if not acierto else "texto"
-        resultado["texto"], resultado["texto_en"] = ficha.get(texto, ""), ficha.get(texto + "_en", "")
         ocio = ficha.get("tipo") == "juego" and ficha.get("grupo") != "compras_acompanadas"
         alivio_comida = EP.preparar_alivio(self.p) if resultado["cuidado"] == "alimentacion" or ocio else None
         transcurrido = self._avanzar_reloj(resultado["minutos"])
@@ -420,6 +421,7 @@ class Infancia(Subsistema):
             jugador.sueno = 0.0
         if ocio and acierto:
             EP.aliviar_actividad(self.p, alivio_comida)
+        NI.confirmar(self, nota)
         D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)
         return resultado
 
