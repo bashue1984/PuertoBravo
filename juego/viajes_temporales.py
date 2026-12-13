@@ -52,7 +52,7 @@ def vigente(p, viaje, completado=False):
             and viaje.get("cuerpo_destino") != viaje.get("cuerpo_id"))
 
 
-def salida_vigente(p, viaje):
+def _salida_vigente(p, viaje, en_destino):
     """El mismo registro, comprobado antes de sustituir el perfil de origen."""
     from . import espiritu_estado as E
     if not E.local(p) or not isinstance(viaje, dict):
@@ -64,7 +64,17 @@ def salida_vigente(p, viaje):
             and bool(viaje.get("id")) and not registrado.get("cuerpo_destino")
             and not viaje.get("cuerpo_destino") and viaje.get("origen") != viaje.get("destino")
             and linea is not None and linea["id"] == viaje.get("linea")
-            and ET.epoca(p) == viaje.get("origen") and _cuerpo(p) == viaje.get("cuerpo_id"))
+            and ET.epoca(p) == viaje.get("destino" if en_destino else "origen")
+            and _cuerpo(p) == viaje.get("cuerpo_id"))
+
+
+def salida_vigente(p, viaje):
+    return _salida_vigente(p, viaje, False)
+
+
+def traslado_vigente(p, viaje):
+    """El mapa de destino ya está cargado, pero aún controla el cuerpo de origen."""
+    return _salida_vigente(p, viaje, True)
 
 
 def llegar(p, viaje=None):

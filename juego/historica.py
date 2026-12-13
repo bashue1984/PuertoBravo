@@ -57,9 +57,14 @@ class Historica(Subsistema):
         # El transporte explícito se prepara antes de guardar el cuerpo de origen.
         if p.j.veh is not None:
             p.salir_vehiculo(forzado=True)
+        alma = p.sis.espiritu.preparar_cambio()
+        doble = p.sis.doble_jugador.preparar_cambio()
+        if (p.app.partida is not p or p.j is not jugador or C.cuerpo(p) is not cuerpo
+                or p.mundo is not mundo or V.actual(p) is not linea
+                or viaje is not None and not VT.salida_vigente(p, viaje)):
+            return False
         self.pendiente = {"linea": linea["id"], "origen": origen, "destino": destino, "viaje": viaje,
-            "alma": p.sis.espiritu.preparar_cambio(),
-            "doble": p.sis.doble_jugador.preparar_cambio()}
+            "alma": alma, "doble": doble, "jugador": jugador, "cuerpo_id": cuerpo["id"]}
         return True
 
     def cambiar_epoca(self, antes, despues, textos):
@@ -68,18 +73,31 @@ class Historica(Subsistema):
         p, cambio = self.p, self.pendiente
         self.pendiente = None
         e = V.estado(p)
-        linea = e["lineas"][cambio["linea"]]
+        linea = e["lineas"].get(cambio["linea"])
         clave = cambio["destino"]
-        RE.entrar(p, clave)
-        if clave not in linea["perfiles"]:
-            linea["perfiles"][clave] = V.nuevo_pasado(p)
+        if (linea is None or RE.epoca(p) != clave
+                or cambio.get("jugador", p.j) is not p.j
+                or cambio.get("cuerpo_id", C.cuerpo(p)["id"]) != C.cuerpo(p)["id"]
+                or cambio.get("viaje") is not None and not VT.traslado_vigente(p, cambio["viaje"])):
+            return False
+        jugador, identidad = p.j, C.cuerpo(p)["id"]
+        fecha, relojes = RE.reloj(p), copy.deepcopy(RE.consultar(p))
         # Preparar la nueva vida añade datos al alma después de la captura inicial.
         alma = copy.deepcopy(e)
         mundo_alma = cambio["alma"]
         mundo_alma["eras"] = alma
         self.cambiando = True
+        aplicado = False
         try:
-            V.activar(p, linea["id"], clave, linea["perfiles"][clave], mundo_alma, cambio["doble"])
+            RE.entrar(p, clave)
+            if clave not in linea["perfiles"]:
+                linea["perfiles"][clave] = V.nuevo_pasado(p)
+                mundo_alma["eras"] = copy.deepcopy(e)
+            mundo_alma["mundo_compartido"]["empresa_temporal"]["relojes"] = copy.deepcopy(RE.consultar(p))
+            cuerpo = V.activar(p, linea["id"], clave, linea["perfiles"][clave], mundo_alma, cambio["doble"])
+            if not isinstance(cuerpo, dict) or cuerpo.get("id") == identidad:
+                return False
+            aplicado = True
             if clave == V.PASADO:
                 F.iniciar(self)
             F.aplicar_casa(self)
@@ -87,6 +105,9 @@ class Historica(Subsistema):
                 VT.llegar(p, cambio["viaje"])
             V.guardar_actual(p)
         finally:
+            if (not aplicado and p.app.partida is p and p.j is jugador
+                    and C.cuerpo(p)["id"] == identidad):
+                RE.restaurar_provisional(p, fecha, relojes)
             self.cambiando = False
         textos.append(tr("Cambias de vida terrenal: {nombre}. Cada persona conserva su edad, sus relaciones y sus pertenencias.").format(
             nombre=(p.j.nombre + " " + p.j.apellido).strip()))
