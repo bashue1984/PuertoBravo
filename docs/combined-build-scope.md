@@ -18,6 +18,7 @@ The community foundation is 1.8.5.8; the official published baseline is 1.8.6. S
 | Enterprise | Real samples, material-backed manufacture, vehicle/cargo transfer, shared property titles and genuine historical-return receipts |
 | Food combat | Finite thrown/poisoned portions, real target hits and consumption, witnessed learning, native delayed harm and mission attribution, body-owned physical effects |
 | Selected-target robbery | Latest explicit Q/Tab/B target, finite native person/vehicle/object/till contents, tutorial dummies, stale-target safety and normal unselected E |
+| Quiet special grenades | Gas, smoke and chaff avoid noise-only explosion alerts; visual and affected-victim consequences and playback volume remain normal |
 | Clock shortcut | The same Groundhog Day setting in Backspace and Cheats, on foot and in vehicles, with unchanged permissions and speed controls |
 | Preservation | Canonical person records remain person-owned; public funds, stock, customer money and deposits remain world-owned |
 | Assets | No City of Devision or CrimLife audio bundled; source-specific redistribution terms and compatible files are not established |

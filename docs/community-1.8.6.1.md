@@ -174,6 +174,12 @@ Spoiled or poisoned food causes delayed harm after actual consumption. A target 
 
 Harm, deaths, loot, witnesses, self-defense and assassination progress use the native game systems. An attempted throw or uneaten portion does not complete a kill objective. Body replacement does not carry a predecessor's physical poisoning into the new body, and inactive-era victims respect the era-pause setting.
 
+<a id="quiet-grenades"></a>
+
+## Quiet special grenades
+
+Gas, smoke and chaff grenades do not trigger ordinary explosion alerts from sound alone. Their playback volume stays unchanged. Affected victims and visible attacks retain normal reactions and crime rules; ordinary explosives still cause nearby panic.
+
 <a id="robbery"></a>
 
 ## Robbing the selected target

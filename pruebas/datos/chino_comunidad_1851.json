@@ -4759,11 +4759,11 @@
   },
   "novedades_comunidad_actual": {
     "version": "1.8.6.1",
-    "cantidad_puntos": 17,
+    "cantidad_puntos": 18,
     "bloques_revisados": {
-      "en": "8a07c06b4a4ac4fb177abe163588fd15cd7bf086ce678cb201ef54c613fc19d4",
-      "es": "96b2daec52cf979e8ae384484fcf8edc1bbad9b5a7cb2101b10183231d348d3f",
-      "zh": "aae34da11fc7d2d4b6e33e12a494492079358c83417f5a618fa03bfd0b80abae"
+      "en": "aebf23277693283fce48af051335dbd1fef645f21ebe3fdf18fda2b7fd68c5ca",
+      "es": "373cf8f0f2a45220039f9f5eec8ad3f88dde9df5576d4b7de66772dc5a2ff30e",
+      "zh": "5568c81b65fbc372f74861e997f13dec36737bdeeffc0c1e9c5b1956c39af6c4"
     }
   },
   "historial_novedades_1857": {

@@ -186,7 +186,7 @@ def menu_cocina(p, casa, de_siempre=None):
                         ayuda=tr("Elige una receta. Gasta sus ingredientes, de lo guardado aquí o de lo que traes, y tarda su tiempo del juego. Salen varias raciones: te comes una "
                               "y las demás van a la nevera. Lo cocinado alimenta mucho más que lo envasado, y con la práctica sale mejor.")),
                  Opcion(lambda: tr('Nevera: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'nevera'))), sitio_capacidad=(p.sitio_tope_txt(casa, 'nevera'))), lambda: menu_sitio(p, casa, "nevera"),
-                        ayuda=tr("Lo fresco y lo que has cocinado. Desde aquí comes, te llevas algo encima o tiras lo que sobre. Lo caducado se tira solo al abrirla, avisando.")),
+                        ayuda=tr("Lo fresco y lo que has cocinado. Desde aquí comes, te llevas algo encima o tiras lo que sobre. En partidas locales, con Comida arrojadiza y envenenamiento activada, la comida caducada se conserva; en los demás casos se tira al abrirla, avisando.")),
                  Opcion(lambda: tr('Despensa: {_total} de {sitio_capacidad}').format(_total=(p._total(p.de_sitio(casa, 'despensa'))), sitio_capacidad=(p.sitio_tope_txt(casa, 'despensa'))), lambda: menu_sitio(p, casa, "despensa"),
                         ayuda=tr("Lo que no necesita frío: latas, pasta, arroz, legumbres, patatas, pan y fruta."))]
         if p.encima():
