@@ -7,6 +7,7 @@ from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
 from . import reloj_epocas as RE, vidas_epocas as V, rehabilitacion as RH
 from . import locales as LO, constructor as CO, inquilinos_trato as IT
 from . import produccion_anexos as PA, propietarios_contratados as PC
+from .imperio import AJ_ARM
 
 
 def estado(p):
@@ -71,6 +72,7 @@ def _bancos(p, dias, talleres=None):
     lugares = [l for l in p.imp_tuyos("taller_armas")
                if PA.lugar_armas(p, l) and (talleres is None or l.id in talleres)]
     for _ in range(dias if lugares else 0):
+        p.arm()["calor"] = max(0., float(p.arm().get("calor", 0.)) - AJ_ARM("calor_baja"))
         for l in lugares:
             for aviso in p._arm_noche(l):
                 if aviso:
@@ -109,6 +111,8 @@ def salir(p):
     estado(p)["salidas"][c] = {
         "cuerpo": c, "epoca": RE.epoca(p), "minutos": RE.transcurrido(p),
         "resto": viejo.get("resto", 0.), "bienes": sorted(propios(p) - compartidos(p)),
+        "activo_resto": max(0., RE.transcurrido(p, RE.epoca(p))
+            - estado(p)["dias"].get(c + ":" + RE.epoca(p), RE.transcurrido(p, RE.epoca(p)))),
         "proyectos": list(CO.estado(p)["proyectos"]),
         "talleres": [l.id for l in p.imp_tuyos("taller_armas")],
     }
@@ -118,8 +122,9 @@ def volver(p):
     if not RE.activo(p):
         return
     c = C.cuerpo(p)["id"]
-    estado(p)["dias"][c + ":" + RE.epoca(p)] = RE.transcurrido(p, RE.epoca(p))
     s = estado(p)["salidas"].get(c)
+    resto_activo = s.get("activo_resto", 0.) if isinstance(s, dict) else 0.
+    estado(p)["dias"][c + ":" + RE.epoca(p)] = RE.transcurrido(p, RE.epoca(p)) - resto_activo
     if not isinstance(s, dict) or s.get("epoca") != RE.epoca(p) or s.get("minutos") is None:
         return
     minutos = max(0., RE.transcurrido(p) - s["minutos"]) + s.get("resto", 0.)

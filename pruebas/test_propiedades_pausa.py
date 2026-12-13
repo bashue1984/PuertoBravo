@@ -225,3 +225,21 @@ def test_sigue_y_red_no_activan_excepcion(robot):
     P.volver(p)
     P.dia(p)
     assert ET.consultar(p) == antes
+
+@pytest.mark.parametrize("marmota", [False, True])
+def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, marmota):
+    from pruebas.test_182_trucos import _poner
+    p = base(robot)
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = PE.precio(p, l) + 100
+    assert PE.comprar(p, l)
+    if marmota:
+        p.cfg["permitir_trucos"] = True
+        _poner(p, "dia_marmota")
+    dinero, tasa, dia = p.j.dinero, PE.ingreso_diario(p, l), p.dia
+    p.pasar_horas(48)
+    assert p.j.dinero == dinero + 2 * tasa
+    assert p.dia == dia + (0 if marmota else 2)
+    p.eventos.emitir("pasar_horas", horas=48, dormir=False)
+    assert p.j.dinero == dinero + 2 * tasa

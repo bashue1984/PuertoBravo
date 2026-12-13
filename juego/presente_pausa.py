@@ -18,7 +18,7 @@ Subsistema p.sis.presente, con su estado en j.presente (subsistemas.py). Escucha
 epocas.al_cambiar_mapa. La frase de la vuelta está en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
 from .subsistemas import Estado, Subsistema, registrar
-from . import reloj_epocas as RE, propiedades_pausa as PP
+from . import reloj_epocas as RE
 
 
 class EstadoPresente(Estado):
@@ -57,7 +57,7 @@ class PresenteEnPausa(Subsistema):
         if not self.pausado():
             lo_del_presente()
         elif RE.activo(self.p):
-            PP.dia(self.p)
+            self.p.sis.patrimonio_epocas.paso(0)
 
     def _al_cambiar(self, antes, despues, textos):
         p, e = self.p, self.j.presente
