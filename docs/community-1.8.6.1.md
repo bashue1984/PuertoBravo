@@ -105,7 +105,7 @@ Eligible homes and businesses acquired in 1929 carry their ownership into the pr
 
 Time travel enterprise is available from the phone once the historical journey is unlocked. Successful manufacturing and the deliberate introduction of real samples make supported weapons, equipment, goods and substances available in both connected eras. Workshops retain their material, stock, money and time requirements. A historical vehicle becomes a present-day production model after an actual scrapyard sale or successful factory manufacture.
 
-From 1929, the phone can purchase and manage present-day properties; from the present, it can do the same for historical properties. Every mapped building, including monuments, has a purchase route. The property menu stays open after purchases and upgrades until Back or Escape, and the player's physical location stays the same. Titles and their actual upgrades enter the shared cross-era portfolio. Former owners remain employed as managers. Staffing controls, upgrades and later journeys preserve that role. Only an operating business or an actual rental contract earns income. Empty homes and monuments retain their titles without creating fictional rent. Remote management does not let you eat, fight or use a building's physical services from another era.
+From 1929, the phone can purchase and manage present-day properties; from the present, it can do the same for historical properties. Every mapped building, including monuments, has a purchase route. The property menu stays open after purchases and upgrades until Back or Escape, and the player's physical location stays the same. Titles and their actual upgrades enter the shared cross-era portfolio. Former owners remain employed as managers. Staffing controls, upgrades and later journeys preserve that role. Only an operating business or an actual rental contract earns income. Empty homes and monuments retain their titles without creating fictional rent. Remote management does not let you eat, fight or use a building's physical services from another era. Buildings remain on their original era's maps. Physical business counterparts in the other era are planned for the next update.
 
 Cargo is selected explicitly before crossing eras. The actual weapon, item, substance quantity or food lot leaves its original inventory and travels once, preserving ammunition, condition and remaining shelf life. Unselected possessions stay with their original body. Cargo that cannot fit or would overwrite an existing weapon remains available to recover from the cargo menu. Packed cargo also follows a legitimate heir, hospital rebirth or reincarnation. An explicitly selected vehicle retains its real serialized condition and upgrades.
 
@@ -116,6 +116,8 @@ Cargo is selected explicitly before crossing eras. The actual weapon, item, subs
 ## Pausing the era you leave
 
 Open **Options → Eras: traveling in time → The era you leave while traveling through time**. The default **paused** choice preserves a separate day and time for each era. The present waits while you are in 1929, and 1929 waits while you are in the present. First visits use the normal entry date; later visits resume the saved clock. These clocks belong to the world, so changing bodies does not reset them. **It carries on** retains the continuous-calendar option.
+
+Press **Backspace** to open the world-time menu on foot or in a vehicle. **Groundhog Day** is available there immediately before Back. It is the same saved toggle as in the Cheats menu; changing it in either place updates the other. This shortcut keeps the existing cheat permissions and does not change the selected clock speed.
 
 People and ordinary personal deadlines in the absent era do not catch up when you return. NPC aging, illness and daily service allowances respect the era they belong to; other towns within your active era continue normally.
 
@@ -157,6 +159,32 @@ Completed leisure, sport, musical and social activities, including guitar practi
 
 Each actual player laugh provides relief once. Press H on foot; in a vehicle, open Phone, My vehicles, choose the occupied vehicle and choose Laugh with the character's voice. Vehicle H remains the horn. Manual and enemy-takedown laughter share one channel: repeated triggers during a laugh or its fade do not queue laughs or additional relief. An unavailable recording and a voice preview provide no relief.
 
+
+<a id="food-combat"></a>
+
+## Throwing and poisoning food
+
+The Throwable food and poisoning option is enabled by default for local adult play. Open the inventory for carried food and choose Throw or poison beside a food batch. Select a person with Q, Tab or B, then use the food actions to throw one portion, pay the displayed price to poison one, or discard one.
+
+Poisoning splits exactly one real portion and leaves its expiry unchanged. Fresh food, spoiled food and poisoned spoiled food are supported. With the feature enabled, expired food remains available for these actions. Opening the menu, cancelling or failing a requirement does not spend food or money.
+
+A throw spends its portion when released and travels at the player's normal projectile rate. The target can move and the throw can miss. Normal distance and height checks apply unless the existing map-wide range cheat is enabled. A successful hit may be mistaken for a bribe: the target holds the portion briefly, then eats it. E can steal that uneaten portion once, cancelling its planned consumption.
+
+Spoiled or poisoned food causes delayed harm after actual consumption. A target that refuses the food gets it stuck to them, attracting a damaging insect swarm. Nearby witnesses who see the harmful result can learn to refuse future offerings; they do not automatically know a hidden poison marker.
+
+Harm, deaths, loot, witnesses, self-defense and assassination progress use the native game systems. An attempted throw or uneaten portion does not complete a kill objective. Body replacement does not carry a predecessor's physical poisoning into the new body, and inactive-era victims respect the era-pause setting.
+
+<a id="robbery"></a>
+
+## Robbing the selected target
+
+The cheat is **E: rob the Q, Tab or B selection**, under **Cheats → Combat and people**.
+
+With the selected-target robbery cheat enabled, E follows the most recent explicit selection made with Q, Tab or B. Selecting something new replaces the old target; automatic GPS changes do not silently choose a different victim.
+
+People, vehicles, tutorial dummies, supported loose objects and premises use their actual money, contents or native robbery action. Empty targets say there is nothing to take. Training dummies do not acquire a random wallet. Stale or vanished selections never redirect E to someone nearby.
+
+Without an explicit selection, E keeps its normal on-foot or vehicle action. Leaving the map or changing bodies invalidates the old selection. Selected premises retain native guards, finite tills, cooldowns and crime consequences; a marked building is not an instant unlimited cash source.
 
 <a id="support"></a>
 

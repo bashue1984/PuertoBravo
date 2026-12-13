@@ -24,6 +24,11 @@ Based on the author's published 1.8.6, with the community controls, cheats, fami
 - Walking sticks, manual and powered wheelchairs, saved battery charge, exercise equipment, swimming pools, healthy food and cafeterias.
 - Senior journeys and delivered meals use routes, stock, daily allowances and a finite public fund. Employment support and tax-funded care use the same world accounts.
 
+
+- Throw or poison actual food portions. Enemies may eat them as bribes or reject sticky food and attract insects. Witnesses can learn distrust; actual deaths follow normal mission and crime rules.
+- E follows the latest Q, Tab or B selection, including tutorial dummies and supported objects, using real contents. Empty targets report nothing to take; unselected E keeps its normal action.
+- Groundhog Day is also in the Backspace time menu on foot and in vehicles.
+
 ## Shops, work and broadcasts
 
 - Additional historical venue recreations and guided family visits. Three supervised childhood shopping activities use real money, shop stock and carried food, without enabling free roam or adult purchases.
