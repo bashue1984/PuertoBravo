@@ -23,7 +23,7 @@ Membership is separate from ordinary gangs and their payroll. It has a stable me
 
 Shared options use the source player's saved enabled choices and normal permission checks, without recursively querying the possessed actor's masked player controls. Multiplayer remains excluded. During passive core hosting, the NPC retains native AI and ownership.
 
-NPCs do not have the player's full skill sheet. This foundation does not synthesize every player action cheat: player teleport menus, all-weapons grants, education menus, player inventory/container expansion, projectile-return controls, vehicle sale shortcuts and arbitrary player-only minigame outcomes have no general NPC adapter. Native non-player vehicles currently have no universal owner identity; merely riding in a vehicle does not make it a member's property. Further action-cheat and vehicle-owner integration remains explicit follow-up work.
+NPCs do not have the player's full skill sheet. This foundation does not synthesize every player action cheat: player teleport menus, all-weapons grants, education menus, player inventory/container expansion, vehicle sale shortcuts and arbitrary player-only minigame outcomes have no general NPC adapter. Native non-player vehicles currently have no universal owner identity; merely riding in a vehicle does not make it a member's property. Further action-cheat and vehicle-owner integration remains explicit follow-up work.
 
 ## Social plans
 
@@ -50,3 +50,13 @@ Native regression suite: test_nucleo_lealtad_banda.py, alongside test_181_banda_
 ## Off-map physical risks
 
 The exact bound roster member now uses their active native invincibility/immortality and intrinsic spirit protection when abstract gang tasks, defence, heists or night shifts would injure or kill them. Immortality prevents death but can still leave an injury; invincibility and a spirit body prevent both. Protection does not turn a failed task into a win, generate a reward, reimburse business losses or cancel lawful arrest. The native test_nucleo_riesgos_banda.py suite checks protected and unprotected death paths, actual roster/actor retention, rewards and remaining business losses.
+
+## Native combat ownership
+
+Core NPC firearm return is resolved at actual firing seams, after ammunition is spent and before hit/damage settlement. The actual defender receives the aggressor's finite money, objects and weapon before reflected lethal damage; neither money nor kill credit is attributed to the player. Spare weapons use typed entries in the same native pocket and can later be offered through voluntary gifts. Repeated or already-empty robbery cannot duplicate belongings. No extra actor, player inventory or synthetic unlimited ammo is created.
+
+Core allies use their real equipped weapon and finite native ammunition (unless the corresponding shared cheat is enabled). The range toggle reaches targets across the loaded map through actual ally, police, conflict and actor attack paths. Contact attacks and one-hit damage keep the core NPC as author. Native ally injury/finishing paths obey mutual protection and enabled immortality/invincibility. Children do not acquire adult combat actions from core membership.
+
+Vehicle protection and infinite fuel follow a real current core occupant or driver; they end when the member leaves. This is not a vehicle-ownership claim and grants no authority to steal another person's vehicle.
+
+Native suite: test_nucleo_combate.py. The return and loot ordering controls are `--control retorno` and `--control botin_npc` on herramientas/comprobar_nucleo_leal.py. Special/grenade return and canonical rematerialization of a gang member after native travel remain separate integration work; do not claim those from the hitscan evidence.

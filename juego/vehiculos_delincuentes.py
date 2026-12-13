@@ -1,4 +1,5 @@
 """Vehículos locales que embisten físicamente; la culpa nunca se presta al jugador."""
+from . import posesion_estado as PE
 import math
 import uuid
 
@@ -27,7 +28,7 @@ def _propio(p, v):
 
 
 def elegible(p, v):
-    return (RV.actor(p, v) and not _propio(p, v)
+    return (not PE.dirigido(p, conductor(p, v)) and RV.actor(p, v) and not _propio(p, v)
             and not any(getattr(v, k, None) is not None for k in ("po_id", "sv_id", "id_red"))
             and not getattr(v, "red_dueno", None) and not getattr(v, "remolcado_por", None)
             and not v.modelo.get("vuela") and not v.modelo.get("ferroviario")

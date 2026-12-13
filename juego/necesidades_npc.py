@@ -347,6 +347,8 @@ def _entrar(p, q):
         interrumpir(p, q)
         return False
     oferta = a["oferta"] = fresca
+    if p.sis.interiores_fisicos.caja.admitir(q, l):
+        return True
     bolsillo = trucos_robo._bolsillo(p, q)
     precio = oferta["precio"]
     if _num(bolsillo.get("dinero")) < precio:
@@ -510,6 +512,8 @@ def persona(p, q, dt, salto=False):
             interrumpir(p, q)
         return False
     a = q.necesidades_npc
+    if p.sis.interiores_fisicos.caja.esperando(q):
+        return True
     if a.get("fase") in ("cuidado", "salir"):
         return True
     if _num(a.get("espera")) > 0:

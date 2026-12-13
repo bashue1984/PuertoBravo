@@ -7,6 +7,7 @@ from . import plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
 from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial
 from .personal_interiores import Personal
 from .interior_compra import Compras
+from .caja_clientes import CajaClientes
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -20,13 +21,19 @@ class InterioresFisicos(Subsistema):
         super().__init__(p)
         self.personal = Personal(self)
         self.compras = Compras(self)
+        self.caja = CajaClientes(self)
 
     def conectar(self, eventos):
         eventos.escuchar("antes_guardar", self._antes_guardar)
-        eventos.escuchar("antes_cambiar_mapa", self.personal.salir_mapa)
+        eventos.escuchar("antes_cambiar_mapa", self._salir_mapa)
         eventos.escuchar("mapa_cargado", self._mapa_cargado)
 
+    def _salir_mapa(self):
+        self.caja.cancelar()
+        self.personal.salir_mapa()
+
     def _antes_guardar(self):
+        self.caja.cancelar()
         self.personal.guardar()
         self.compras.pedidos.clear()
 
@@ -121,6 +128,7 @@ class InterioresFisicos(Subsistema):
             return False
         s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
         s.actualizar_actores()
+        self.caja.vigilar(s)
         return True
 
     def paso(self, s, dt):
@@ -133,10 +141,11 @@ class InterioresFisicos(Subsistema):
             if q is s.controlador() or not N.humano(q) or not N._libre(p, q):
                 continue
             fase = getattr(q, "necesidades_npc", {}).get("fase")
-            if fase not in ("cuidado", "salir"):
+            destino_caja = self.caja.destino(s, q)
+            if fase not in ("cuidado", "salir") and destino_caja is None:
                 continue
             puesto = clientes[indice % len(clientes)]
-            destino = s.plano.entrada if fase == "salir" else (puesto["x"], puesto["y"])
+            destino = destino_caja or (s.plano.entrada if fase == "salir" else (puesto["x"], puesto["y"]))
             indice += 1
             if q.dist(*destino) <= .5:
                 if fase == "salir" and q not in s._salidas_interior:
@@ -155,6 +164,7 @@ class InterioresFisicos(Subsistema):
         if s.plano is None or dt <= 0 or not self.vigente(s):
             return
         p = self.p
+        self.caja.cobrar(s)
         for q in s._salidas_interior:
             if q.necesidades_npc.get("fase") == "salir" and q in p.personas:
                 N._cuerpo(p, q, 0)
@@ -258,5 +268,6 @@ class InterioresFisicos(Subsistema):
         return self._usar(s, punto)
 
     def cerrado(self, s):
+        self.caja.cancelar(s)
         self.compras.cancelar(s)
         self.personal.guardar()

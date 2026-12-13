@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from . import equipo_especial, necesidades_npc as N, justicia_npc as J
+from . import equipo_especial, necesidades_npc as N, justicia_npc as J, nucleo_combate as NC
 from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE, nucleo_estado as NE
 from .ajustes import Ajustes
 from .entidades import Persona, Vehiculo
@@ -68,7 +68,7 @@ def mover(p, q, dt):
 def seleccionar(p, q):
     candidatos = [o for o in N.actores(p) if o is not q and not o.muerto and not N.oculto(p, o)
                   and o.dist(q.x, q.y) <= AJ("alcance_seleccion")]
-    candidatos += [v for v in p.vehiculos if not v.muerto and v.dist(q.x, q.y) <= AJ("alcance_seleccion")]
+    candidatos += [v for v in p.vehiculos if v is not getattr(q, "veh", None) and not v.muerto and v.dist(q.x, q.y) <= AJ("alcance_seleccion")]
     candidatos.sort(key=lambda o: (o.dist(q.x, q.y), o.id))
     if not candidatos:
         p.objetivo = None
@@ -102,8 +102,8 @@ def atacar(p, q, objetivo=None, automatico=False):
     if isinstance(o, Vehiculo) and o not in p.vehiculos:
         return False
     alcance = max(0., numero(a.get("alcance")))
-    if (math.dist(TA.posicion(p, q), TA.posicion(p, o)) > alcance
-            or not p._linea_libre(q.x, q.y, o.x, o.y) or not equipo_especial.vision(p, q, o)):
+    if ((not NC.mapa(p, q) and (math.dist(TA.posicion(p, q), TA.posicion(p, o)) > alcance
+            or not p._linea_libre(q.x, q.y, o.x, o.y))) or not equipo_especial.vision(p, q, o)):
         if not automatico:
             p.decir(tr("El objetivo está fuera del alcance físico del arma."), True)
         return False
@@ -113,7 +113,10 @@ def atacar(p, q, objetivo=None, automatico=False):
             p.son("amartillar", xy=(q.x, q.y), ref=2)
         return False
     e["ataque"] = max(.05, numero(a.get("cadencia"), 1))
+    J.registrar(p, q, o, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if a["tipo"] == "cuerpo" else 14)
+    if NC.ataque(p, q, o, a):
+        return True
     if a["tipo"] == "fuego":
         p.susto_por_tiros(q.x, q.y)
     punteria = max(0., min(1., numero(getattr(q, "punteria", 1), 1) * N.punteria_total(p, q)))

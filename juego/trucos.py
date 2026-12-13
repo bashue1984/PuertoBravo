@@ -31,7 +31,7 @@ import math
 import random
 
 from .trucos_ajustes import AJ
-from . import realismo_vehiculos
+from . import realismo_vehiculos, nucleo_combate as NC
 from . import sistemas
 from . import foro_183c
 from . import tuneo
@@ -650,10 +650,10 @@ class Trucos:
 
     # ------------------------------------------------------------------ enganches: vehículos
     def truco_veh_intacto(self, v):
-        return v is not None and v is self.j.veh and self.truco("vehiculo_indestructible")
+        return (v is not None and v is self.j.veh and self.truco("vehiculo_indestructible")) or NC.vehiculo(self, v)
 
     def truco_sin_gasto(self, v):
-        return v is not None and v is self.j.veh and self.truco("combustible_infinito")
+        return (v is not None and v is self.j.veh and self.truco("combustible_infinito")) or NC.vehiculo(self, v, "combustible_infinito")
 
     def truco_entrar(self):
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""

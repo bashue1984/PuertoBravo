@@ -79,6 +79,8 @@ def test_prestamo_devuelve_vehiculo_y_comision_completa_sin_fuga(robot, monkeypa
     casa, d = _con_coche(p)
     origen, _, clase = next(x for x in p.pres_vehiculos() if x[1] is d)
     loc = p.pres_destinos(clase)[0][0]
+    # La prueba mide la comisión y la devolución, no la variación diaria del mercado.
+    monkeypatch.setattr(p, "precio_calle", lambda sustancia: 100)
     _, esperado = p.pres_estimar(clase, loc)
     monkeypatch.setitem(PV.AJ.n, "control_pct", 0)
     monkeypatch.setitem(PV.AJ.n, "accidente_pct", 0)

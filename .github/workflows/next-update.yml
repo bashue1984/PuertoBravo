@@ -242,6 +242,10 @@ jobs:
           python herramientas/comprobar_nucleo_leal.py --control lealtad 2>&1 | Tee-Object -FilePath gate-evidence/core-loyalty.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control riesgos 2>&1 | Tee-Object -FilePath gate-evidence/core-risks.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control retorno 2>&1 | Tee-Object -FilePath gate-evidence/core-return.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/comprobar_nucleo_leal.py --control botin_npc 2>&1 | Tee-Object -FilePath gate-evidence/core-loot.log
           exit $LASTEXITCODE
 
       - name: Detect voluntary-gift regressions
@@ -254,6 +258,12 @@ jobs:
         shell: pwsh
         run: |
           python herramientas/comprobar_regresion_interiores_fisicos.py 2>&1 | Tee-Object -FilePath gate-evidence/physical-interiors.log
+          exit $LASTEXITCODE
+
+      - name: Detect unpaid-customer checkout regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_caja_clientes.py 2>&1 | Tee-Object -FilePath gate-evidence/customer-checkout.log
           exit $LASTEXITCODE
 
       - name: Preserve checkpoint evidence

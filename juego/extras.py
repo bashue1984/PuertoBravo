@@ -1,6 +1,6 @@
 """Actividades libres: pesca, atracos a peatones, guardaespaldas, sirenas y lotería."""
 from .i18n import tr
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, nucleo_combate as NC
 from . import alivio_actividades as AA
 import math
 import random
@@ -212,7 +212,10 @@ class Extras:
             a.t_disparo = 0.4
             return
         e = min(enemigos, key=lambda p: p.dist(a.x, a.y))
-        if equipo_especial.turno_npc(self,a,dt,e,jugador=True):
+        if equipo_especial.turno_npc(self,a,dt,e,jugador=not NE.miembro(self, a)):
+            return
+        if NE.miembro(self, a):
+            NC.aliado(self, a, e, acierto)
             return
         dano, sonido, a.t_disparo = self.sis.arsenal.ataque(a, e, dt)      # con su arma del armero, si tiene una (arsenal_banda.py, 1.8.5)
         if sonido is None or not dano:

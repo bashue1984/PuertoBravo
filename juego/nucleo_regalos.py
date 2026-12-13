@@ -30,12 +30,24 @@ def _nombre(p, d):
     if tipo == "proteccion":
         return E.EQUIPO[ident][0]
     nombre = p.armas_d[ident]["nombre"]
-    return tr("Una unidad de munición de {arma}").format(arma=nombre) if tipo == "municion" else nombre
+    return tr("Una unidad de munición de {arma}").format(arma=nombre) if tipo in ("municion", "municion_reserva") else nombre
 
 
 def _edad_permite(p, q, tipo, ident):
-    categoria = "armas" if tipo in ("arma", "municion") else "objetos" if tipo == "proteccion" else "mochila"
+    categoria = "armas" if tipo in ("arma", "municion", "arma_reserva", "municion_reserva") else "objetos" if tipo == "proteccion" else "mochila"
     return not IP.restringido(p, categoria, ident) or C.edad(p) >= 18 and C.edad(p, q) >= 18
+
+
+def _arma_bolsillo(p, item):
+    if (not isinstance(item, dict) or item.get("tipo") != "arma"
+            or item.get("id") not in p.armas_d or item["id"] in ("punos", "pies")
+            or not _numero(item.get("municion")) or not isinstance(item.get("metadatos"), dict)
+            or any(k in item["metadatos"] for k in ("cargador", "reserva", "municion"))):
+        return None
+    metadatos = copy.deepcopy(item["metadatos"])
+    if "robado" in item:
+        metadatos["robado"] = bool(item["robado"])
+    return metadatos
 
 
 def inventario(p, q, jugador):
@@ -46,6 +58,18 @@ def inventario(p, q, jugador):
     if isinstance(objetos, list) and isinstance(b.get("objetos"), list):
         for i, item in enumerate(objetos):
             ident = _ident(item)
+            if isinstance(item, dict) and item.get("tipo") == "arma":
+                metadatos = _arma_bolsillo(p, item)
+                if jugador or metadatos is None or not _edad_permite(p, q, "arma_reserva", ident):
+                    continue
+                propia = p.j.armas.get(ident)
+                tipo = "arma_reserva" if propia is None else None
+                if (isinstance(propia, dict) and _numero(propia.get("reserva")) and item["municion"] > 1
+                        and {k: v for k, v in propia.items() if k not in ("cargador", "reserva")} == metadatos):
+                    tipo = "municion_reserva"
+                if tipo:
+                    filas.append(dict(tipo=tipo, id=ident, indice=i, valor=copy.deepcopy(item), referencia=item))
+                continue
             if isinstance(ident, str) and ident and _edad_permite(p, q, "objeto", ident):
                 filas.append(dict(tipo="objeto", id=ident, indice=i, valor=copy.deepcopy(item), referencia=item))
     if jugador:
@@ -197,6 +221,12 @@ class RegalosNucleo(Subsistema):
             origen = p.j.mochila if jugador else b["objetos"]
             destino = b["objetos"] if jugador else p.j.mochila
             destino.append(origen.pop(d["indice"]))
+        elif tipo == "arma_reserva":
+            arma = b["objetos"].pop(d["indice"])
+            p.j.armas[ident] = dict(_arma_bolsillo(p, arma), cargador=0, reserva=arma["municion"])
+        elif tipo == "municion_reserva":
+            b["objetos"][d["indice"]]["municion"] -= 1
+            p.j.armas[ident]["reserva"] += 1
         elif tipo == "arma":
             arma = p.j.armas.pop(ident)
             q.arma = ident

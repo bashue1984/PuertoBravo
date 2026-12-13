@@ -9,6 +9,14 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = {
+    "retorno": (
+        "from juego import nucleo_combate as NC\n"
+        "NC.ataque = lambda *a: False\n",
+        "test_nucleo_combate.py::test_disparo_devuelto_roba_antes_de_matar_y_pertenece_al_defensor"),
+    "botin_npc": (
+        "from juego import nucleo_combate as NC\n"
+        "NC.robar = lambda *a: False\n",
+        "test_nucleo_combate.py::test_disparo_devuelto_roba_antes_de_matar_y_pertenece_al_defensor"),
     "riesgos": (
         "from juego import nucleo_lealtad as NL\n"
         "NL.protegido = lambda *a, **kw: False\n",

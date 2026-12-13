@@ -6,6 +6,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
 from .i18n import tr
+from . import inventario_npc as IN
 import math
 import random
 
@@ -234,7 +235,7 @@ class Calle:
             return True
         if vehiculos_delincuentes_policia.agente(self, p, dt):
             return True
-        cand = [q for q in self._agresores(p.x, p.y, 45) if not NE.unidos(self, p, q)]
+        cand = [q for q in self._agresores(p.x, p.y, float("inf") if NC.mapa(self, p) else 45) if not NE.unidos(self, p, q)]
         if not cand:
             return False
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
@@ -246,10 +247,11 @@ class Calle:
             return True
         if noqueo.indefenso(e):                                  # KO, reducido, rendido o cegado: se lo llevan, sin dispararle
             return self.sis.noqueo.agente_detiene(p, e, dt)
-        a = self.armas_d.get(p.arma or "pistola", self.armas_d["punos"])
+        a = IN.arma(self, p)
         cuerpo = a["tipo"] == "cuerpo"
         alcance = 1.8 if cuerpo else min(a["alcance"], 28.0)
-        if de > alcance * 0.6:
+        mapa = NC.mapa(self, p)
+        if not mapa and de > alcance * 0.6:
             self._andar_hacia(p, e.x, e.y, 3.7, dt)
             p.t_paso -= dt
             if p.t_paso <= 0 and p.dist(px, py) < 30:
@@ -261,12 +263,16 @@ class Calle:
                 self.t_aviso_auxilio = self.t
                 self.decir(f"{p.nombre}: {random.choice(LISTAS['frases_auxilio'])}")
         p.t_disparo -= dt
-        if de > alcance or p.t_disparo > 0:
+        if (not mapa and de > alcance) or p.t_disparo > 0:
             return True
         p.t_disparo = random.uniform(0.9, 1.6)
+        if not IN.gastar(self, p, a):
+            return True
         justicia_npc.registrar(self, p, e, tipo="ataque")
         self.son(a["sonido"], xy=(p.x, p.y), ref=4 if cuerpo else 12, maxd=200, vol=0.8)
-        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
+        if NC.ataque(self, p, e, a):
+            return True
+        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
             self.herir_por_otro(e, a["dano"] * 0.6, p)
         return True
 
@@ -280,7 +286,8 @@ class Calle:
         visto = justicia_npc.testigo_actual(self)
         if visto is None:
             visto = justicia_npc.observado(self, autor, e)
-        if trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
+        NC.antes_dano(self, autor, e)
+        if not NE.miembro(self, autor) and trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
             trucos_robo.antes_de_dano(self, e, dano)
         e.salud -= dano
         if not legal:

@@ -10,7 +10,7 @@ import pygame
 from . import caos, combate_sin_armas, infancia_pertenencias
 from . import gente as G
 from . import mundo as M
-from . import necesidades_npc as NN, nucleo_estado as NE
+from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
@@ -1424,10 +1424,15 @@ class Combate:
             if not IN.gastar(self, p, a):
                 p.t_disparo = max(.6, float(a.get("cadencia", 1)))
                 continue
+            p.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
+            if not cuerpo:
+                self.son(a["sonido"], xy=(p.x, p.y), ref=14, maxd=220, vol=0.9)
+                self.susto_por_tiros(p.x, p.y)
+                if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):
+                    continue
             self.marcar_agresor(p)                               # te ataca sin que tú le hayas tocado: lo tuyo ya es defensa propia
             trucos_robo.al_atacar(self, p)                        # antes de golpes, disparos fallidos y disparos devueltos
             p.ha_resistido = True
-            p.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
             if cuerpo:
                 self.son(a["sonido"], xy=(p.x, p.y), ref=4)
                 if self.amen_esquivado(p):
@@ -1435,15 +1440,11 @@ class Combate:
                 if random.random() < 0.7 * NN.punteria_total(self, p):
                     self.danar_jugador(a["dano"] * 0.5, (p.x, p.y), atacante=p)
                 continue
-            self.son(a["sonido"], xy=(p.x, p.y), ref=14, maxd=220, vol=0.9)
-            self.susto_por_tiros(p.x, p.y)                       # también los tiros de los demás espantan a la gente
             if j.veh and "disparo_veh" not in j.recordado:       # la primera vez que te disparan yendo en un vehículo
                 j.recordado.append("disparo_veh")
                 self.son("notificacion", cat="interfaz")
                 self.decir(tr("¡Te disparan! ") + self.DISPARO_VEH)
             if self.truco_devolver(p, a):                        # con el truco, el disparo vuelve al tirador (trucos.py)
-                continue
-            if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):      # a veces apunta a uno de los tuyos (banda_heridos.py, foro 1047)
                 continue
             prob = (NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
                     * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p))
@@ -1470,6 +1471,7 @@ class Combate:
     def actualizar_combate(self, dt):
         escena = self.mundo
         trucos_armas.paso(self, dt)
+        NC.contactos(self, dt)
         if self.transicion or self.mundo is not escena:
             return
         j = self.j

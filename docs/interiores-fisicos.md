@@ -8,7 +8,7 @@ The counter calls the existing generic `Compra.comprar_productos` path. This sho
 
 Staff and customers are the real canonical people already present. A persistent cashier is created only when the shop has no assigned native employee. The cashier has native needs, health and a real pocket; save/load preserves that person's body and belongings, and death does not generate a replacement. An actual assigned employee takes priority without cloning or deleting the prior person. A core member's cashier identity follows the same explicit spiritual lifecycle receipt as other core members.
 
-Existing need-driven customers approach the actual street door, retain the native payment receipt, walk inside and leave through the physical exit before resuming their native return route. **Their current payment still occurs at the native door admission**; the spatial counter in this checkpoint is the player's purchasing adapter. Already active approaches to this shop are updated in a bounded set while its interior is open. No decorative customer population is generated.
+Existing need-driven customers approach the actual street door and enter as the same canonical person. While this physical room is active, newly arriving customers queue and walk to the counter before the existing native purchase is committed once. The counter checks their current body, actual room position, available cashier, current offer, opening hours and real pocket. Customers who had already paid before the room opened retain their original receipt and are never charged again. They leave through the physical exit before resuming the original native return route. Saving or closing the room cancels unpaid requests without charging, consuming food or discarding their return route. Already active approaches to this shop are updated in a bounded set while its interior is open. No decorative customer population is generated.
 
 Room positions are keyed by the current native body ID. The staff role owns only `comunidad.interiores.personal[mapa + "::" + lugar]`; it does not create a second person in the ordinary needs save table. The existing temporary projection keeps street coordinates, outdoor projectiles and vehicles separate from room coordinates.
 
@@ -20,10 +20,10 @@ Possession uses the canonical host through the room's actor-control port. A host
 
 The current layout is a 24-metre square with a one-metre cardinal route grid and a two-metre interaction radius. NPC speed, injury modifiers and time scaling remain native. Routes go around solid furniture; walking does not gain vehicle inertia.
 
-The full parked-vehicle ownership journey, citywide employee schedules, pursuing police crossing doors, more building plans and an NPC physical-counter transaction handoff remain later stages. They are not represented by cosmetic duplicates or fabricated receipts.
+The full parked-vehicle ownership journey, citywide employee schedules, pursuing police crossing doors, and more building plans remain later stages. They are not represented by cosmetic duplicates or fabricated receipts.
 
 ## Verification
 
-`pruebas/test_interiores_fisicos.py` drives the real shop menus, movement and checkout and checks collisions, stale callbacks, native customer entry/exit, persistent identity and core-body replacement. Related suites are `test_combate_interiores`, `test_posesion_interiores`, `test_necesidades_npc`, `test_comercio_local`, `test_nucleo_espiritu` and the data/editor schema gate. The negative controls are in `herramientas/comprobar_regresion_interiores_fisicos.py`.
+`pruebas/test_caja_clientes.py` checks physical customer checkout, zero world time, cashier/hostility/closure/funds interruptions and unpaid save/close cancellation. `pruebas/test_interiores_fisicos.py` drives the real shop menus, movement and checkout and checks collisions, stale callbacks, native customer entry/exit, persistent identity and core-body replacement. Related suites are `test_combate_interiores`, `test_posesion_interiores`, `test_necesidades_npc`, `test_comercio_local`, `test_nucleo_espiritu` and the data/editor schema gate. The negative controls are in `herramientas/comprobar_regresion_interiores_fisicos.py`.
 
 A saved source candidate and automated test definitions are not a claim of completed live audio play. The integration workflow records the actual native test results.

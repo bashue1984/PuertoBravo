@@ -5,7 +5,7 @@ import pygame
 import pytest
 
 from juego import nucleo_regalos as G, nucleo_estado as NE, nucleo_espiritu as NG, ciclo_vida as C
-from juego import inventario_npc as I, equipo_especial as E, mochila
+from juego import inventario_npc as I, equipo_especial as E, mochila, combate
 from juego.entidades import Persona
 from juego.menus import Menu
 from pruebas.ayudas.menus import _ir_a
@@ -297,3 +297,77 @@ def test_cerrar_o_rechazar_confirmacion_antigua_no_cancela_otro_regalo(robot):
     _elegir(robot, "Aceptar regalo")
     assert p.j.mochila == [] and q.tr_bolsillo["objetos"] == [objeto]
     assert NE.ficha(p, q)["regalos"]["entregas"] == 1
+
+
+def _arma_guardada(p):
+    ident = next(k for k, d in p.armas_d.items()
+                 if k not in ("punos", "pies", "pistola") and d.get("tipo") == "fuego" and d.get("cargador", 0) > 0)
+    return {"tipo": "arma", "id": ident, "municion": 7,
+            "metadatos": {"estado": 42, "procedencia": {"serie": "arma-real"}}, "robado": True}
+
+
+def test_regalo_arma_guardada_conserva_municion_metadatos_y_arma_equipada(robot, monkeypatch):
+    p, q = _preparar(robot)
+    arma = _arma_guardada(p)
+    q.arma, q.tr_bolsillo["municion"] = "pistola", 4
+    q.tr_bolsillo["objetos"] = [arma]
+    monkeypatch.setattr(G.random, "choice", lambda filas: filas[0])
+    assert G.menu(p, q)
+    _elegir(robot, "Preguntar si quiere hacerte un regalo")
+    repetir = next(o.accion for o in p.app.pila[-1].opciones if o.texto == "Aceptar regalo")
+    _elegir(robot, "Aceptar regalo")
+    esperado = dict(arma["metadatos"], robado=True, cargador=0, reserva=7)
+    assert p.j.armas[arma["id"]] == esperado and p.j.mochila == []
+    assert q.tr_bolsillo["objetos"] == [] and q.arma == "pistola" and q.tr_bolsillo["municion"] == 4
+    repetir()
+    assert p.j.armas[arma["id"]] == esperado
+    assert NE.ficha(p, q)["regalos"]["entregas"] == 1
+    while p.app.pila[-1] is not p:
+        p.app.cerrar(p.app.pila[-1])
+    p.cfg["permitir_trucos"] = False
+    p.j.arma = arma["id"]
+    sonidos = []
+    sonar = p.son
+    def oir(nombre, *args, **kw):
+        sonidos.append(nombre)
+        return sonar(nombre, *args, **kw)
+    monkeypatch.setattr(p, "son", oir)
+    robot.tecla(pygame.K_r)
+    assert p.j.armas[arma["id"]]["cargador"] > 0
+    assert p.j.armas[arma["id"]]["cargador"] + p.j.armas[arma["id"]]["reserva"] == 7
+    assert "recarga" in sonidos
+    robot.frames(20, dt=.05)
+    blanco = Persona("enemigo", p.j.x, p.j.y + 3, "Blanco del arma regalada")
+    blanco.estado, blanco.arma, blanco.salud, blanco.hostil = "quieto", None, 1000., True
+    p.personas.append(blanco)
+    p.objetivo = blanco
+    p.cfg["punteria"] = "completa"
+    monkeypatch.setattr(combate.random, "random", lambda: 0.0)  # Acierto reproducible, daño nativo intacto.
+    robot.tecla(pygame.K_SPACE)
+    assert blanco.salud < 1000.
+    assert p.armas_d[arma["id"]]["sonido"] in sonidos
+    assert p.j.armas[arma["id"]]["cargador"] + p.j.armas[arma["id"]]["reserva"] == 6
+    assert p.j.armas[arma["id"]]["procedencia"] == arma["metadatos"]["procedencia"]
+
+
+@pytest.mark.parametrize("compatible", [False, True])
+def test_arma_duplicada_solo_ofrece_municion_compatible_y_retiene_cuerpo_del_arma(robot, compatible, monkeypatch):
+    p, q = _preparar(robot)
+    arma = _arma_guardada(p)
+    q.tr_bolsillo["objetos"] = [arma]
+    propios = dict(arma["metadatos"], robado=True, cargador=2, reserva=3)
+    if not compatible:
+        propios["estado"] = 81
+    p.j.armas[arma["id"]] = copy.deepcopy(propios)
+    filas = G.inventario(p, q, False)
+    if not compatible:
+        assert filas == [] and p.j.armas[arma["id"]] == propios
+        assert q.tr_bolsillo["objetos"] == [arma] and arma["municion"] == 7
+        return
+    assert len(filas) == 1 and filas[0]["tipo"] == "municion_reserva"
+    monkeypatch.setattr(G.random, "choice", lambda filas: filas[0])
+    assert G.menu(p, q)
+    _elegir(robot, "Preguntar si quiere hacerte un regalo")
+    _elegir(robot, "Aceptar regalo")
+    assert q.tr_bolsillo["objetos"][0] is arma and arma["municion"] == 6
+    assert p.j.armas[arma["id"]] == dict(propios, reserva=4) and p.j.mochila == []

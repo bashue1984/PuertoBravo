@@ -11,7 +11,7 @@ from juego import combate_interiores as CI, ciclo_vida as C, necesidades_npc as 
 from juego import nucleo_estado as NE, nucleo_espiritu as NS, menus_juego, plano_interior, sucesion_laboral as S
 from juego.personal_interiores import TAG, clave
 from juego.menus import Menu
-from juego import cifrado, rutas
+from juego import cifrado, rutas, compra
 from editor import modelo
 from editor.esquema import SECCIONES
 from pruebas.test_esquemas_de_datos import _claves_desconocidas
@@ -52,7 +52,8 @@ def abrir(robot, p, l):
     menus_juego.lugar(p, l)
     menu = p.app.pila[-1]
     assert isinstance(menu, Menu)
-    assert any(o.texto == "Recorrer el local por dentro" for o in menu.opciones)
+    assert any(o.texto == "Recorrer el local por dentro: los pasillos, con una cesta"
+               for o in menu.opciones), [o.texto for o in menu.opciones]
     elegir(robot, "Paseo libre dentro del edificio")
     s = p.app.pila[-1]
     assert isinstance(s, CI.Escena) and s.plano is not None
@@ -93,6 +94,21 @@ def pedido(robot, p, s):
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is s
     return prod
+
+
+def test_recorrido_nativo_de_cesta_permanece_utilizable(robot):
+    p, l = preparar(robot)
+    menus_juego.lugar(p, l)
+    elegir(robot, "Recorrer el local por dentro: los pasillos, con una cesta")
+    assert isinstance(p.app.pila[-1], compra.Tienda)
+    assert p.j.dinero == 1000 and p.j.encima == []
+    robot.tecla(pygame.K_ESCAPE)
+    # La tienda de pasillos sigue siendo una opción independiente del paseo físico.
+    assert isinstance(p.app.pila[-1], Menu)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is p
+    s = abrir(robot, p, l)
+    assert isinstance(s, CI.Escena) and s.plano is not None
 
 
 def test_recorrido_real_estante_caja_salida_y_mismo_dependiente(robot):
@@ -245,6 +261,13 @@ def test_cliente_real_entra_paga_solo_una_vez_sale_por_puerta_y_vuelve(robot):
     assert q not in s.gente
     robot.frames(2, dt=.05)
     assert q in s.gente and s.gente.count(q) == 1
+    assert p.sis.interiores_fisicos.caja.esperando(q) and q.dinero == 100
+    for _ in range(700):
+        robot.frames(1, dt=.05)
+        if q.necesidades_npc.get("fase") == "cuidado":
+            break
+    else:
+        pytest.fail("El cliente no alcanzó y pagó en la caja física.")
     coste = q.necesidades_npc["pagado"]
     assert coste > 0 and q.dinero == q.tr_bolsillo["dinero"] == 100 - coste
     q.necesidades_npc["restante"] = 1000

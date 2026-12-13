@@ -6,7 +6,7 @@ import pygame
 from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
-from . import combate_interiores as CI, control_recinto as CR
+from . import combate_interiores as CI, control_recinto as CR, vehiculo_actor as VA
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -46,13 +46,13 @@ class Posesion(Subsistema):
                 and "espiritu_poderes" in p.j.trucos.get("activos", ())
                 and not infancia_activa(p) and C.edad(p) >= 18)
 
-    def motivo(self, q):
+    def motivo(self, q, *, restaurando=False):
         p = self.p
         if not self.autorizada():
             return tr("La posesión requiere ser un espíritu adulto con los poderes del espíritu activados.")
         if self.activa():
             return tr("Libera el cuerpo actual antes de poseer a otra persona.")
-        if (q not in p.personas or getattr(q, "muerto", True) or q.salud <= 0
+        if (q not in list(N.actores(p)) or getattr(q, "muerto", True) or q.salud <= 0
                 or getattr(q, "desaparecido", False) or not N.humano(q)):
             return tr("La persona seleccionada ya no está disponible.")
         nucleo = NE.miembro(p, q)
@@ -69,7 +69,8 @@ class Posesion(Subsistema):
             return tr("Esta persona tiene otro controlador. La posesión de ese papel todavía no está disponible.")
         if (p.mision or p.trabajo or p.j.veh is not None or getattr(p, "_combate_interior", None) is not None
                 or N.oculto(p, q) or getattr(q, "necesidades_npc", {}).get("fase")
-                or any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)
+                or (any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)
+                    and not (restaurando and VA.restaurable(p, q, p.j.posesion.datos)))
                 or p.mundo.tipo in ("mar", "recinto") or p.transicion):
             return tr("La posesión de interiores, vehículos, viajes y tareas especiales todavía no está disponible.")
         if getattr(q, "mapa", p.mundo.id) != p.mundo.id:
@@ -83,6 +84,10 @@ class Posesion(Subsistema):
         seleccion_robo.invalidar(p)
         p.paseo_auto = False
 
+    def cambiar_contexto(self):
+        self.generacion = uuid.uuid4().hex
+        self._limpiar_mandos()
+
     def _cerrar_menus(self):
         p = self.p
         while p in p.app.pila and p.app.pila[-1] is not p:
@@ -93,7 +98,7 @@ class Posesion(Subsistema):
             p.app.cerrar(pantalla)
 
     def entrar(self, q, *, restaurando=False):
-        motivo = self.motivo(q)
+        motivo = self.motivo(q, restaurando=restaurando)
         if motivo:
             self.p.decir(motivo, True)
             return False
@@ -112,6 +117,7 @@ class Posesion(Subsistema):
                              "mapa": p.mundo.id, "x": q.x, "y": q.y}
         self._limpiar_mandos()
         self._cerrar_menus()
+        self.antes_guardar()
         if self.supervisando():
             if not restaurando:
                 p.sis.nucleo.bendecir(q)
@@ -125,6 +131,7 @@ class Posesion(Subsistema):
             return False
         p, q = self.p, self._actor
         CR.cerrar(p, q)
+        VA.salir(p, q, forzado=True)
         nucleo = self.supervisando()
         if (C.cuerpo(p)["id"] == self._cuerpo
                 and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
@@ -167,7 +174,8 @@ class Posesion(Subsistema):
               or C.cuerpo(p, q)["id"] != p.j.posesion.datos.get("cuerpo")
               or (q.tag is not None and not self._supervision)
               or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))
-              or N.oculto(p, q) or any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)):
+              or N.oculto(p, q) or (any(q in getattr(v, "pasajeros", ()) for v in p.vehiculos)
+                                      and VA.vehiculo(p, q) is None)):
             self.liberar("contexto")
         else:
             self.antes_guardar()
@@ -188,6 +196,8 @@ class Posesion(Subsistema):
         if q is None:
             return False
         if self.supervisando():
+            return True
+        if VA.mover(self.p, q, dt):
             return True
         A.mover(self.p, q, dt)
         if pygame.K_SPACE in MM.entrada(self.p, self.p.app.teclas):
@@ -232,6 +242,12 @@ class Posesion(Subsistema):
             d = self.p.j.posesion.datos
             x, y = N.posicion_guardada(self.p, q)
             d.update(x=x, y=y, mapa=self._mundo.id)
+            v = VA.vehiculo(self.p, q)
+            if v is not None:
+                d.update(vehiculo=v._rv_id, viaje=v.conductor_npc["recibo"])
+            else:
+                d.pop("vehiculo", None)
+                d.pop("viaje", None)
             s = getattr(self.p, "_combate_interior", None)
             if CR.pertenece(self.p, q, s):
                 d["interior"] = s.control.guardar()
@@ -263,7 +279,7 @@ class Posesion(Subsistema):
         if (len(candidatos) != 1 or d.get("alma_cuerpo") != C.cuerpo(self.p)["id"]
                 or d.get("mapa") != self.p.mundo.id
                 or (d.get("modo", "control") == "supervision") != NE.miembro(self.p, candidatos[0])
-                or self.motivo(candidatos[0])):
+                or self.motivo(candidatos[0], restaurando=True)):
             self.p.j.posesion.datos = {}
             self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu."), True)
             return False
@@ -329,7 +345,24 @@ class Posesion(Subsistema):
             Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
             Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
         ]
+        v = VA.vehiculo(p, q)
+        def motor():
+            if valido() and VA.vehiculo(p, q) is v:
+                VA.motor(p, q)
+        def coche():
+            if valido() and not self.supervisando():
+                self._cerrar_menus()
+                if v is not None and VA.vehiculo(p, q) is v:
+                    VA.salir(p, q)
+                elif v is None:
+                    VA.cercano(p, q)
         if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
+            opciones.append(Opcion(tr("Salir del coche del cuerpo") if v is not None else tr("Entrar en un coche cercano con este cuerpo"),
+                coche, ayuda=tr("Usa un coche terrestre abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Detén el coche antes de salir.")))
+            if v is not None:
+                opciones.append(Opcion(tr("Alternar motor del coche del cuerpo"), motor,
+                    ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
+        if not self.supervisando() and v is None and getattr(p, "_combate_interior", None) is None:
             opciones.append(Opcion(tr("Entrar en el edificio cercano con este cuerpo"), entrar_edificio,
                 ayuda=tr("Acércate a una puerta abierta. El cuerpo camina dentro con sus recursos y límites; Escape lo devuelve a la puerta. No usa las pertenencias ni los permisos del espíritu.")))
         if self.supervisando():
@@ -358,7 +391,23 @@ class Posesion(Subsistema):
                                       and getattr(ev, "nueva_pulsacion", True)):
                 p.decir(tr("Acompañas al miembro del núcleo sin dirigirlo. Q observa objetivos; M, I o Escape permiten retirarte. Conserva sus pertenencias y sigue tomando sus propias decisiones."), True)
             return True
-        if k in A.FLECHAS:
+        if VA.vehiculo(p, q) is not None:
+            if k == pygame.K_f:
+                VA.salir(p, q)
+            elif k in (pygame.K_LCTRL, pygame.K_RCTRL):
+                A.atacar(p, q)
+            elif k == pygame.K_e:
+                VA.motor(p, q)
+            elif k == pygame.K_q:
+                A.seleccionar(p, q)
+            elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
+                self.menu()
+            elif k == pygame.K_F1:
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara su arma, E alterna el motor y F sale cuando el coche está detenido. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
+            return True
+        if k == pygame.K_f:
+            VA.cercano(p, q)
+        elif k in A.FLECHAS:
             if p.truco_tiempo(1.) > 0 and p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 e = A.estado(q)
                 e["rumbo"] = (A.numero(e.get("rumbo")) + A.AJ("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
@@ -371,7 +420,7 @@ class Posesion(Subsistema):
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. Los viajes y vehículos requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F permite entrar en un coche terrestre abierto y libre. Los viajes y los demás vehículos todavía requieren liberarlo primero."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

@@ -25,6 +25,7 @@ import random
 
 from .ajustes import Ajustes
 from .i18n import tr
+from . import nucleo_combate as NC
 from . import nucleo_estado as NE
 
 AJ = Ajustes("foro_183c", {
@@ -405,9 +406,10 @@ def es_deporte(p, e):
 
 
 def vale_como_blanco(p, a, e, radio):
+    mapa = NC.mapa(p, a)
     if NE.unidos(p, a, e):
         return False
-    if not (e.hostil and not e.muerto and e.activo and e.dist(a.x, a.y) < radio):
+    if not (e.hostil and not e.muerto and e.activo and (mapa or e.dist(a.x, a.y) < radio)):
         return False
     if es_deporte(p, e):
         return False
@@ -417,7 +419,7 @@ def vale_como_blanco(p, a, e, radio):
     if e.tipo == "policia":
         return contra_policia(p, e)
     if modo == "cubrir":
-        return e.dist(*p.pos()) < radio
+        return mapa or e.dist(*p.pos()) < radio
     return True
 
 

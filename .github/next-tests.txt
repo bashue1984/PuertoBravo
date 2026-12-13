@@ -52,3 +52,12 @@ pruebas/test_187_banda_viva.py
 pruebas/test_posesion_interiores.py
 pruebas/test_interiores_fisicos.py
 pruebas/test_comercio_local.py
+pruebas/test_nucleo_combate.py
+pruebas/test_caja_clientes.py
+pruebas/test_posesion_vehiculos.py
+pruebas/test_cheats_conflictos.py
+pruebas/test_cheats_justicia_npc.py
+pruebas/test_cheats_realismo_vehiculos.py
+pruebas/test_cheats_vehiculos_delincuentes.py
+pruebas/test_171_vehiculos.py
+pruebas/test_180_vehiculos.py

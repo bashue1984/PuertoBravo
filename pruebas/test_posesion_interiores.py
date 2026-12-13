@@ -195,7 +195,7 @@ def test_propiedades_y_recintos_especiales_no_prestan_derechos(robot, tipo):
 def test_prerrequisito_completado_por_alma_no_da_admision_al_cuerpo(robot):
     p, q, l = escenario(robot)
     l.d["requiere"] = "permiso_personal_alma"
-    p.completadas.add("permiso_personal_alma")
+    p.completadas.append("permiso_personal_alma")
     assert p.lugar_abierto(l)
     assert not CI.abrir(p, l)
 

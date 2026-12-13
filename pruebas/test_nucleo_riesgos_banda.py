@@ -13,7 +13,7 @@ from pruebas.test_nucleo_lealtad_banda import incorporar
 
 @pytest.mark.parametrize("proteccion", ["ninguna", "inmortal", "invencible", "espiritu"])
 def test_venganza_fallida_no_mata_con_proteccion_pero_no_regala_victoria(robot, monkeypatch, proteccion):
-    p = _partida(robot)
+    p = _partida(robot, permitir_trucos=True)
     f = _banda(p, n=1)[0]
     q = incorporar(p, f)
     if proteccion == "espiritu":
@@ -39,7 +39,7 @@ def test_venganza_fallida_no_mata_con_proteccion_pero_no_regala_victoria(robot, 
 
 
 def test_defensa_abstracta_conserva_recompensa_sin_muerte_ni_lesion(robot, monkeypatch):
-    p = _partida(robot)
+    p = _partida(robot, permitir_trucos=True)
     f = _banda(p, n=1)[0]
     incorporar(p, f)
     _poner(p, "invencible")
@@ -54,7 +54,7 @@ def test_defensa_abstracta_conserva_recompensa_sin_muerte_ni_lesion(robot, monke
 
 
 def test_herida_de_golpe_no_retira_actor_ni_reactiva_guardias(robot):
-    p = _partida(robot)
+    p = _partida(robot, permitir_trucos=True)
     f = _banda(p, n=1)[0]
     q = incorporar(p, f)
     _poner(p, "invencible")
@@ -76,6 +76,7 @@ class Atraco(Azar):
 
 def test_invulnerable_no_se_hiere_en_atraco_pero_el_negocio_pierde_la_caja(robot):
     p, l = _con_banda(robot)
+    p.cfg["permitir_trucos"] = True
     f = p.banda_fichas()[0]
     incorporar(p, f)
     _poner(p, "invencible")
@@ -86,7 +87,7 @@ def test_invulnerable_no_se_hiere_en_atraco_pero_el_negocio_pierde_la_caja(robot
 
 
 def test_seguimiento_fallido_no_inventa_una_lesion_ni_exito(robot, monkeypatch):
-    p = _partida(robot)
+    p = _partida(robot, permitir_trucos=True)
     f = _banda(p, n=1)[0]
     incorporar(p, f)
     _poner(p, "invencible")
@@ -98,7 +99,7 @@ def test_seguimiento_fallido_no_inventa_una_lesion_ni_exito(robot, monkeypatch):
 
 
 def test_olvidar_funeral_no_elimina_lealtad_del_nucleo(robot):
-    p = _partida(robot)
+    p = _partida(robot, permitir_trucos=True)
     f, g = _banda(p, n=2)
     incorporar(p, f)
     p.fun_caido(g, avisar=False)
