@@ -31,6 +31,7 @@ import math
 import random
 
 from .trucos_ajustes import AJ
+from .entidades import Vehiculo
 from . import realismo_vehiculos, nucleo_combate as NC
 from . import sistemas
 from . import foro_183c
@@ -578,7 +579,6 @@ class Trucos:
         """La lista que recorre la Q con el truco de las categorías, o None para la de siempre."""
         if not self.truco("categorias_objetivo"):
             return None
-        from .entidades import Vehiculo
         cat = self.tru().get("cat_objetivo", "enemigos")
         from . import trucos_armas
         mapa = trucos_armas.activo(self, "alcance_mapa")
@@ -657,7 +657,6 @@ class Trucos:
 
     def truco_entrar(self):
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""
-        from .entidades import Vehiculo
         o = self.objetivo
         if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             gps = self.gps or {}
@@ -1124,7 +1123,6 @@ def _a_mejoras_al_maximo(p, t):
 
 
 def _a_hacer_mio(p, t):
-    from .entidades import Vehiculo
     v = p.j.veh or (p.objetivo if isinstance(p.objetivo, Vehiculo) and not p.objetivo.muerto else None)
     if v is None:
         raise _NoSePuede(tr("Súbete a un vehículo o fíjalo con la Q."))
@@ -1135,7 +1133,6 @@ def _a_hacer_mio(p, t):
 
 
 def _a_explotar_fijado(p, t):
-    from .entidades import Vehiculo
     o = p.objetivo
     if not isinstance(o, Vehiculo) or o.muerto or o is p.j.veh:
         raise _NoSePuede(tr("Fija antes con la Q un vehículo que no sea el tuyo."))

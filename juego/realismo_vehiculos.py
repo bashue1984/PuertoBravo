@@ -9,12 +9,18 @@ import math
 import uuid
 
 from .i18n import tr
-from . import vehiculo_actor as VA, sistemas, ajustes_vehiculo
+from . import sistemas, ajustes_vehiculo
 
 COMPONENTES = "componentes_vehiculo"
 AMBIENTES = ("trafico", "barco")
 NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia", "bateria", "bateria_credito")
 BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "motor_roto", "motor_aviso")
+
+
+def _conductor():
+    # El arranque importa este módulo desde trucos antes de definir sistemas.Local.
+    from . import vehiculo_actor
+    return vehiculo_actor
 
 
 def local(p):
@@ -120,7 +126,7 @@ def guardar_vehiculo(v, d, movimiento=False):
     riesgos(v, d)
     if isinstance(getattr(v,"equipo_especial",None),dict) and v.equipo_especial:
         d["equipo_especial"]=copy.deepcopy(v.equipo_especial)
-    historial = sorted(VA.historial(getattr(v, "viajes_npc_cerrados", [])))
+    historial = sorted(_conductor().historial(getattr(v, "viajes_npc_cerrados", [])))
     if historial:
         d["viajes_npc_cerrados"] = historial
     estado = {}
@@ -163,7 +169,7 @@ def cargar_vehiculo(v, d, movimiento=False):
     else:
         v.__dict__.pop("equipo_especial", None)
     if "viajes_npc_cerrados" in d:
-        v.viajes_npc_cerrados = sorted(VA.historial(d["viajes_npc_cerrados"]))
+        v.viajes_npc_cerrados = sorted(_conductor().historial(d["viajes_npc_cerrados"]))
     estado = d.get("realismo_vehiculo")
     if isinstance(estado, dict):
         for k in NUMEROS:
@@ -329,7 +335,7 @@ def _fila(p, v):
         d["nombre"] = v.nombre
         d["ardiendo"] = float(v.ardiendo)
         ajustes_vehiculo.guardar(v, d)
-    conductor = VA.guardar(p, v)
+    conductor = _conductor().guardar(p, v)
     if conductor is not None:
         d["conductor_npc"] = conductor
     if (getattr(v, 'equipo_especial', {}) or {}).get('bug_portador'):
@@ -415,7 +421,7 @@ def entrando_mapa(p):
         conductor = f.get('conductor_npc')
         viaje = f.get('realismo_vehiculo', {}).get('viaje_npc') is True
         if _viaje_guardado(f) and (not viaje or f.get("ia") not in (None, "aparcado")
-                or not VA.fila_valida(p, f) or conductor is not None and not VA.datos_validos(p, conductor, ident, f.get("viajes_npc_cerrados", []))):
+                or not _conductor().fila_valida(p, f) or conductor is not None and not _conductor().datos_validos(p, conductor, ident, f.get("viajes_npc_cerrados", []))):
             continue
         if ((row is None or row["mapa"] != p.mundo.id) and not bug and not viaje) or not ident or (f.get("salud", 0) <= 0 and not (viaje and f.get("ardiendo", -1) >= 0)) or f.get("tag"):
             continue
@@ -448,7 +454,7 @@ def entrando_mapa(p):
             if f.get("ardiendo", -1) >= 0:
                 actual.ardiendo = float(f["ardiendo"])
                 actual.fuego = p.son("fuego", bucle=True, xy=(actual.x, actual.y), ref=8, maxd=90)
-        if conductor is not None and not VA.cargar(p, actual, conductor):
+        if conductor is not None and not _conductor().cargar(p, actual, conductor):
             if creado:
                 p.quitar_vehiculo(actual)
             continue

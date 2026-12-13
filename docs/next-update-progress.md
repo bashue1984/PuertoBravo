@@ -28,6 +28,8 @@ The new loyalty/risk/interior checkpoint at `c0b4dfebd2df0ebe89e5340967209f81cba
 
 The repaired architecture gate at `e65538064cd50a5b86ca06aa4820b66d7ee41056` passed architecture and strict English. [Run 49091276520](https://github.com/bashue1984/PuertoBravo/actions/runs/49091276520) then recorded **1,118 native passes, 21 failures and one pre-existing expected failure**: 13 grocery-menu lookups expecting the generic room label instead of the native grocery label, six disabled-cheat risk fixtures, one changing-market loan expectation and one list/set fixture mismatch. The next checkpoint repairs these causes while retaining their assertions and adds actual NPC combat, counter and ground-car acceptance. Its results are not covered by that earlier run.
 
+The checkpoint at `984a147836127c5264e4a2fdfb1bae6d3ff0d57c`, [run 49092828512](https://github.com/bashue1984/PuertoBravo/actions/runs/49092828512), passed syntax but stopped while loading architecture tests: eager vehicle/NPC imports reached `compra.Tienda` before `sistemas.Local` existed. Native tests were skipped. Explicit runtime dependency loaders now break that real cycle, and repeated imports of the existing vehicle class have been consolidated without increasing architecture limits.
+
 The expected failure is the existing stock-data editor report recorded in `esquemas_errores_conocidos.json`; new schema sections still require their own passing validation.
 
 ## Remaining combined-update work
