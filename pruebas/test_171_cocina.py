@@ -634,7 +634,7 @@ def test_al_cerrar_el_menu_de_la_cocina_se_vuelve_a_la_cocina_sin_repetir_la_ent
 
 
 def test_lo_fresco_caduca_se_avisa_y_lo_caducado_se_tira(robot, datos_de_serie):
-    p = _empezar(robot, vida_realista=True)
+    p = _empezar(robot, vida_realista=True, comida_peligrosa=False)
     _sin_azar()
     j = p.j
     casa = p.lugares["casa_abuela"]
