@@ -160,7 +160,7 @@ def test_altura_y_distancia_solo_ceden_al_truco_de_alcance(robot, monkeypatch):
 def test_rechazo_enjambre_no_crea_botin_y_mata_por_ruta_nativa(robot, monkeypatch):
     p = base(robot, monkeypatch)
     q = persona(p)
-    CP._estado(q)["cautela"] = True
+    CP._propio(p, q)["cautela"] = True
     l = lote(p, 1)
     impactar(p, q, l)
     e = CP._estado(q)
@@ -337,7 +337,7 @@ def test_enjambre_persiste_hasta_baja_nativa_de_objetivo_resistente(robot, monke
     p = base(robot, monkeypatch)
     q = persona(p)
     q.salud = q.salud_entera = 500
-    CP._estado(q)["cautela"] = True
+    CP._propio(p, q)["cautela"] = True
     impactar(p, q, lote(p, 1))
     p.sis.comida_peligrosa.tiempo(25)
     assert not q.muerto and CP._estado(q)["efectos"]
@@ -404,3 +404,52 @@ def test_guardado_y_epoca_inactiva_no_consumen_otra_persona(robot, monkeypatch, 
     p.sis.comida_peligrosa.tiempo(20)
     assert q.muerto and q._causa_baja_jugador
     assert not p.j.encima
+
+def test_nueva_comida_antes_del_primer_tick_no_reetiqueta_veneno_anterior(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    assert p.sis.comida_peligrosa.alterar(lote(p, 1))
+    assert p.comer_lote(p.j.encima, p.j.encima[0])
+    viejo = CP._estado(p.j)["efectos"][0]["id"]
+    assert p.sis.espiritu.renacer_hospital()
+    assert p.sis.comida_peligrosa.alterar(lote(p, 1))
+    assert p.comer_lote(p.j.encima, p.j.encima[0])
+    efectos = CP._estado(p.j)["efectos"]
+    assert len(efectos) == 1 and efectos[0]["id"] != viejo
+    assert CP._estado(p.j)["receptor"] == C.cuerpo(p)["id"]
+
+def test_reloj_parado_mantiene_vuelo_pero_no_adelanta_la_comida(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    q = persona(p)
+    _poner(p, "velocidad_mundo")
+    p.tru()["velocidad"] = 0
+    l = lote(p, 1, 19)
+    assert p.sis.comida_peligrosa.lanzar(l)
+    reloj, tiempo = p.reloj, p.t
+    robot.frames(40, dt=.05)
+    assert p.reloj == reloj and p.t == tiempo
+    assert CP._estado(q).get("comida") and CP._estado(q)["comida"]["queda"] == CP.AJ("minutos_comer")
+    assert q.salud == 100 and not p.j.encima
+
+def test_denegaciones_se_oyen_y_menu_ingles_tiene_ayuda(robot, monkeypatch):
+    from juego import i18n
+    p = base(robot, monkeypatch)
+    l = lote(p)
+    try:
+        i18n.cargar("en")
+        p.j.dinero = 0
+        assert not p.sis.comida_peligrosa.alterar(l)
+        assert "euros" in p.app.voz.registro[-1] and "poison" in p.app.voz.registro[-1]
+        assert not p.sis.comida_peligrosa.lanzar(l)
+        assert "Select a living person" in p.app.voz.registro[-1]
+        persona(p)
+        p.j.t_ataque = 1
+        assert not p.sis.comida_peligrosa.lanzar(l)
+        assert "previous throw" in p.app.voz.registro[-1]
+        p.sis.comida_peligrosa.menu(l)
+        m = p.app.pila[-1]
+        assert m.opciones[0].texto.startswith("Throw one portion")
+        assert "Tab" in m.opciones[0].ayuda
+        assert "poison" in m.opciones[1].texto.lower() and m.opciones[1].ayuda
+        assert l["n"] == 2
+    finally:
+        i18n.cargar("es")

@@ -29,6 +29,12 @@ def _num(v, defecto=0.):
         return defecto
 
 
+def _no(p, texto):
+    p.son("error", cat="interfaz")
+    p.decir(texto, True)
+    return False
+
+
 def _cuerpo(p):
     return C.cuerpo(p).get("id")
 
@@ -61,8 +67,20 @@ def _estado(q):
     return e["comida_peligrosa"]
 
 
+def _propio(p, q):
+    estado = _estado(q)
+    receptor = C.cuerpo(p, q).get("id")
+    if estado.get("receptor") != receptor:
+        cautela = estado.get("cautela") is True
+        estado.clear()
+        if cautela:
+            estado["cautela"] = True
+    estado["receptor"] = receptor
+    return estado
+
+
 def _vivo(p, q, visible=True):
-    return (N.humano(q) and any(q is x for x in N.actores(p))
+    return (N.humano(q) and getattr(q, "mapa", p.mundo.id) == p.mundo.id and any(q is x for x in N.actores(p))
             and (not visible or not N.oculto(p, q)) and not getattr(q, "inofensivo", False)
             and not getattr(q, "deportivo", False) and C.edad(p, q) >= 18)
 
@@ -75,7 +93,8 @@ def _fuente(p, q=None):
 def observar_comida(p, q):
     """Recibo opaco de custodia; no crea comida ni transfiere todavía."""
     comida = E.estado(q).get("comida_peligrosa", {}).get("comida") if _vivo(p, q, visible=False) else None
-    if not isinstance(comida, dict) or comida.get("porcion", {}).get("n") != 1:
+    if (not isinstance(comida, dict) or comida.get("porcion", {}).get("n") != 1
+            or _estado(q).get("receptor") != C.cuerpo(p, q).get("id")):
         return None
     return {"partida": p, "jugador": p.j, "cuerpo": _cuerpo(p), "mapa": p.mundo,
             "objetivo": q, "identidad": E.fuente_id(q), "receptor": C.cuerpo(p, q).get("id"), "comida": comida, "usado": False}
@@ -108,6 +127,9 @@ class ComidaPeligrosa(Subsistema):
         eventos.escuchar("jugador", self.vuelos)
         eventos.escuchar("tiempo", self.tiempo)
 
+    def receptor_valido(self, q, estado):
+        return estado.get("receptor") == C.cuerpo(self.p, q).get("id")
+
     def libro(self):
         e = self.j.comunidad.comida
         if not isinstance(e, dict) or e.get("v") != 1:
@@ -118,8 +140,14 @@ class ComidaPeligrosa(Subsistema):
     def alterar(self, lote):
         p = self.p
         precio = AJ.entero("precio_alterar")
-        if not permitido(p) or not _tiene(p, lote) or L.envenenado(lote) or p.j.dinero < precio:
+        if not permitido(p):
             return False
+        if not _tiene(p, lote):
+            return _no(p, tr("Esa ración ya no está en tu inventario."))
+        if L.envenenado(lote):
+            return _no(p, tr("Esa ración ya está envenenada."))
+        if p.j.dinero < precio:
+            return _no(p, tr("Necesitas {precio} euros para envenenar una ración.").format(precio=precio))
         porcion = _extraer(p, lote)
         porcion["comida_alterada"] = {"id": str(uuid.uuid4()), "autor": _cuerpo(p), "nombre": p.j.nombre}
         p.j.dinero -= precio
@@ -138,8 +166,14 @@ class ComidaPeligrosa(Subsistema):
 
     def lanzar(self, lote):
         p, q = self.p, SR.obtener_seleccion(self.p)
-        if not permitido(p) or not _tiene(p, lote) or not _vivo(p, q) or p.j.t_ataque > 0:
+        if not permitido(p):
             return False
+        if not _tiene(p, lote):
+            return _no(p, tr("Esa ración ya no está en tu inventario."))
+        if not _vivo(p, q):
+            return _no(p, tr("Selecciona una persona viva con Q, Tabulador o B."))
+        if p.j.t_ataque > 0:
+            return _no(p, tr("Espera a terminar el lanzamiento anterior."))
         origen, destino = A.posicion(p), A.posicion(p, q)
         alcance = A.activo(p, "alcance_mapa")
         distancia = math.dist(origen, destino)
@@ -154,13 +188,13 @@ class ComidaPeligrosa(Subsistema):
                  "queda": max(.05, distancia / AJ("velocidad")), "fuente": fuente, "alcance": alcance}
         self.libro()["mapas"].setdefault(p.mundo.id, []).append(vuelo)
         p.j.t_ataque = AJ("cadencia")
-        p.son("comer", vol=.3)
+        p.son("lanzar", vol=.7)
         p.decir(tr("Lanzas una ración hacia {nombre}.").format(nombre=q.nombre), True)
         return True
 
     def vuelos(self, dt):
         p = self.p
-        if not L.activo(p) or _num(dt) <= 0:
+        if p.app.partida is not p or not L.activo(p) or _num(dt) <= 0:
             return
         filas = self.j.comunidad.comida.get("mapas", {}).get(p.mundo.id, [])
         for e in list(filas):
@@ -186,8 +220,7 @@ class ComidaPeligrosa(Subsistema):
 
     def impacto(self, q, e):
         p = self.p
-        estado = _estado(q)
-        estado["receptor"] = C.cuerpo(p, q).get("id")
+        estado = _propio(p, q)
         # Se decide por experiencias observadas, no por información secreta del lote.
         acepta = not estado.get("cautela") and not estado.get("comida") and random.random() < AJ("aceptacion")
         fuente = copy.deepcopy(e["fuente"])
@@ -224,7 +257,7 @@ class ComidaPeligrosa(Subsistema):
         for q in N.actores(p):
             if (q is victima or math.dist(A.posicion(p, q), A.posicion(p, victima)) <= AJ("radio_testigos")
                     and J.linea_visible(p, q, victima)):
-                _estado(q)["cautela"] = True
+                _propio(p, q)["cautela"] = True
 
     def herir(self, q, efecto, dano):
         p = self.p
@@ -252,7 +285,7 @@ class ComidaPeligrosa(Subsistema):
     def tiempo(self, minutos, dt=0):
         p = self.p
         minutos = _num(minutos)
-        if not L.activo(p) or minutos <= 0:
+        if p.app.partida is not p or not L.activo(p) or minutos <= 0:
             return
         cuerpo = _cuerpo(p)
         for q in [p.j] + list(N.actores(p)):

@@ -371,7 +371,8 @@ def consumir_racion(p, q, comida):
     estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa", {})
     lote = comida.get("porcion") if isinstance(comida, dict) else None
     if (not local(p) or not humano(q) or not any(a is q for a in actores(p))
-            or estado.get("comida") is not comida or _num(comida.get("queda")) > 0
+            or estado.get("comida") is not comida or not p.sis.comida_peligrosa.receptor_valido(q, estado)
+            or _num(comida.get("queda")) > 0
             or not isinstance(lote, dict) or lote.get("n") != 1):
         return False
     info = p.lote_info(lote)
