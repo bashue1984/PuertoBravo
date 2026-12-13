@@ -11,6 +11,7 @@ from .i18n import tr
 from . import comida_lotes as L, ciclo_vida as C, espiritu as S
 from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
 from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
+from . import seleccion_robo as SR
 
 AJ = Ajustes("comida_peligrosa", {
     "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
@@ -135,7 +136,7 @@ class ComidaPeligrosa(Subsistema):
         return True
 
     def lanzar(self, lote):
-        p, q = self.p, self.p.objetivo
+        p, q = self.p, SR.obtener_seleccion(self.p)
         if not permitido(p) or not _tiene(p, lote) or not _vivo(p, q) or p.j.t_ataque > 0:
             return False
         origen, destino = A.posicion(p), A.posicion(p, q)
@@ -160,7 +161,7 @@ class ComidaPeligrosa(Subsistema):
         p = self.p
         if not L.activo(p) or _num(dt) <= 0:
             return
-        filas = self.libro()["mapas"].get(p.mundo.id, [])
+        filas = self.j.comunidad.comida.get("mapas", {}).get(p.mundo.id, [])
         for e in list(filas):
             paso = min(_num(dt), _num(e.get("queda")))
             if paso <= 0:
@@ -249,7 +250,9 @@ class ComidaPeligrosa(Subsistema):
             return
         cuerpo = _cuerpo(p)
         for q in [p.j] + list(N.actores(p)):
-            estado = _estado(q)
+            estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa")
+            if not isinstance(estado, dict):
+                continue
             previos = list(estado.get("efectos", []))
             comida = estado.get("comida")
             if comida and q is not p.j:
