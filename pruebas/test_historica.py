@@ -326,13 +326,24 @@ def test_menu_nativo_decision_obsoleta_no_cambia_otra_vida(robot):
 
 
 def test_casa_baul_del_presente_sigue_siendo_destino_historico(robot):
-    from juego import epocas
+    from juego import epocas, patrimonio_epocas as P
     p = partida(robot)
     p.j.propiedades.append("casa_abuela")
     p.j.baul_epoca["casa"] = "casa_abuela"
+    cuerpo_presente = C.cuerpo(p)["id"]
     pasado(p)
+    assert C.cuerpo(p)["id"] != cuerpo_presente
     assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
-    assert "casa_abuela" not in p.j.propiedades
+    # La cartera compartida conserva un título, no otra casa ni otro baúl.
+    assert p.j.propiedades.count("casa_abuela") == 1
+    assert P.cartera(p)["titulos"]["casa_abuela"]["id"] == "casa_abuela"
+    perfil = V.actual(p)["perfiles"][V.PRESENTE]
+    assert perfil["propiedades"].count("casa_abuela") == 1
+    assert perfil["baul_epoca"]["casa"] == "casa_abuela"
+    ir(p, "casa_abuela")
+    assert C.cuerpo(p)["id"] == cuerpo_presente
+    assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
+    assert p.j.propiedades.count("casa_abuela") == 1
 
 def test_caja_stock_y_recibos_reales_son_unicos_entre_epocas_y_protagonistas(robot):
     p = partida(robot)

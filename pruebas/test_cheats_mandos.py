@@ -134,7 +134,11 @@ def test_mayus_u_vehiculo_conserva_control_altura_y_pasajero(robot, modelo, vola
     p.personas.append(pasajero)
     q = Persona('enemigo',*p.mundo.punto_libre(x+120,y),'Destino')
     p.personas.append(q)
-    p.objetivo = q
+    for _ in range(3):
+        p.fijar(any_=True)
+        if p.objetivo is q:
+            break
+    assert p.objetivo is q
     salud, rumbo, alt = v.salud, v.rumbo, getattr(v,'alt',None)
     robot.tecla(pygame.K_u,pygame.KMOD_SHIFT)
     assert p.j.veh is v and math.dist(p.pos(),(q.x,q.y)) < 10

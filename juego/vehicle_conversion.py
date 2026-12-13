@@ -4,6 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
+from . import seleccion_robo
 from .vehicle_values import FALLBACK_EUROS, REFERENCE_EUROS
 
 
@@ -173,7 +174,7 @@ def convert_target(p, v):
     """El vehículo fijado: retirada exacta sin cambiar el vehículo del jugador."""
     from . import target_conversion
     if not enabled(p) or p.transicion or not target_conversion.valido(p, v):
-        return False, tr("No tienes un objetivo real disponible fijado con la Q.")
+        return False, tr("No tienes un objetivo real disponible elegido con Q, Tabulador o B.")
     euros, nombre = quote(p, v), v.nombre
     v._convirtiendo = True
     try:
@@ -281,9 +282,13 @@ def tecla(p, ev, pantalla=None):
         return True
     if pantalla is not None and (p.app.pila[-1] is not pantalla or getattr(pantalla, "hecho", False)):
         return True
+    elegida, elegido = seleccion_robo.estado(p)
     if not vender:
         if pantalla is None:
             p.truco_u()
+        elif elegida:
+            # Salir sin disparar la llegada al destino anterior, solo tras éxito.
+            p.truco_u(al_teletransportar=pantalla.salir_teletransporte)
         elif getattr(pantalla, "v", None) is p.j.veh and p.j.veh is not None:
             # Crucero ya tiene un destino elegido. El GPS de la calle puede
             # seguir apuntando al coche de salida y no sustituye esa travesía.
@@ -292,21 +297,18 @@ def tecla(p, ev, pantalla=None):
         else:
             _teletransportar_viaje(p, pantalla)
         return True
-    if pantalla is not None and p.j.veh is None:
+    if elegida and (elegido is None or elegido is not p.j.veh) or pantalla is None and p.j.veh is None:
+        from . import target_conversion
+        # También una elección caducada bloquea la venta del vehículo ocupado.
+        _, texto = target_conversion.convertir(p)
+    elif pantalla is not None and p.j.veh is None:
         _, texto = _viaje(p, pantalla)
     else:
-        from . import target_conversion
-        elegido = target_conversion.solicitado(p)
-        externo = elegido is not None and elegido is not p.j.veh
-        if externo or p.j.veh is None:
-            # Una selección caducada falla sin vender el vehículo ocupado.
-            _, texto = target_conversion.convertir(p)
-        else:
-            if pantalla is not None:
-                # Solo la venta del vehículo ocupado termina su travesía.
-                pantalla.hecho = True
-                pantalla._callar()
-                p.app.cerrar(pantalla)
-            _, texto = convert_occupied(p)
+        if pantalla is not None:
+            # Solo la venta del vehículo ocupado termina su travesía.
+            pantalla.hecho = True
+            pantalla._callar()
+            p.app.cerrar(pantalla)
+        _, texto = convert_occupied(p)
     p.decir(texto, True)
     return True

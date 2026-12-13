@@ -18,7 +18,7 @@ from juego import mundo
 from juego.personal_interiores import clave
 from juego.menus import Menu
 from pruebas.test_historica import partida, pasado, ir
-from pruebas.test_interiores_fisicos import elegir, caminar, situar
+from pruebas.test_interiores_fisicos import elegir, caminar
 from pruebas.test_171_cocina import _sin_azar
 from pruebas.test_esquemas_de_datos import _claves_desconocidas
 
@@ -116,7 +116,7 @@ def test_carga_y_repeticion_no_crean_otra_puerta_ni_liquidan(robot):
     q = s._dependiente_fisico
     q.tr_bolsillo["objetos"] = [{"id": "linterna", "marca": {"serie": 71}}]
     identidad, bolsillo = C.cuerpo(p, q)["id"], copy.deepcopy(q.tr_bolsillo)
-    situar(s, "puerta")
+    s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
     recibo = copy.deepcopy(ET.consultar(p)["viajes"]["ultimo"])
     antes = copy.deepcopy((p.j.dinero, p.j.banco, P.libro(p)))
@@ -205,7 +205,7 @@ def test_venta_cede_dependiente_real_con_bolsillo_una_vez(robot):
     q = s._dependiente_fisico
     ident = C.cuerpo(p, q)["id"]
     bolsillo = copy.deepcopy(q.tr_bolsillo)
-    situar(s, "puerta")
+    s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
     p.j.propiedades.remove("tienda_paco")
     p.j.locales.pop("tienda_paco", None)
@@ -278,7 +278,7 @@ def test_venta_desde_otra_epoca_cede_fila_sin_duplicar_ni_perder_metadatos(robot
     q.ficha["confianza"] = 67
     q.tr_bolsillo["objetos"] = [{"id": "objeto_de_mod", "serie": {"n": 19}}]
     ident, bolsillo = C.cuerpo(p, q)["id"], copy.deepcopy(q.tr_bolsillo)
-    situar(s, "puerta")
+    s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
     ir(p, "casa_abuela")
     assert p.j.comunidad.interiores["personal"][clave(l)]["cuerpo"]["ciclo_vida"]["id"] == ident
@@ -313,14 +313,14 @@ def test_dos_epocas_conservan_dependientes_distintos_y_una_sola_caja(robot):
     q = s._dependiente_fisico
     origen_id = C.cuerpo(p, q)["id"]
     q.tr_bolsillo["objetos"] = [{"id": "objeto_de_mod", "serie": "original"}]
-    situar(s, "puerta")
+    s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
     l = cruzar(p, "tienda_paco")
     s = entrar(robot, p, l)
     otro = s._dependiente_fisico
     destino_id = C.cuerpo(p, otro)["id"]
     assert destino_id != origen_id and otro.tr_bolsillo.get("objetos") != q.tr_bolsillo["objetos"]
-    situar(s, "puerta")
+    s.xy = s.plano.entrada
     robot.tecla(pygame.K_RETURN)
     ir(p, "casa_abuela")
     p.cambiar_mapa(original.mapa, original.x, original.y)
@@ -365,6 +365,11 @@ def test_cesion_valida_migracion_antes_de_elegir_identidad(robot):
 @pytest.mark.parametrize("en_cache", [False, True])
 def test_cesion_no_mueve_cuerpo_supervisado(robot, en_cache):
     p, q, r, l, personal = personal_nucleo(robot)
+    # El puesto no autoriza poseer una persona oculta dentro del edificio.
+    assert N.oculto(p, q) and not p.sis.posesion.entrar(q)
+    # El mismo empleado sale a la calle sin perder su trabajo ni sus bienes.
+    q.necesidades_lugar = q.necesidades_mapa = None
+    assert not N.oculto(p, q)
     assert p.sis.posesion.entrar(q) and p.sis.posesion.supervisando()
     if not en_cache:
         personal.actores.pop(clave(l))
@@ -380,7 +385,7 @@ def test_cesion_no_mueve_cuerpo_supervisado(robot, en_cache):
 def test_cesion_espera_que_tripulante_real_desembarque(robot, en_cache):
     p, q, r, l, personal = personal_nucleo(robot)
     v = p.crear_vehiculo("sedan", q.x + 20., q.y, 0, "aparcado")
-    v.pasajeros.append(q)
+    v.pasajeros, v.ocupado = [q], True
     p.personas.remove(q)
     q.x, q.y = v.x, v.y
     if not en_cache:
@@ -390,6 +395,7 @@ def test_cesion_espera_que_tripulante_real_desembarque(robot, en_cache):
     assert personal.datos == datos and (q.x, q.y) == (v.x, v.y)
     assert v.pasajeros == [q] and q not in p.personas and q.tr_bolsillo == bolsillo
     v.pasajeros.remove(q)
+    v.ocupado = False
     p.personas.append(q)
     assert personal.retirar(l) and q.tag is None and q.tr_bolsillo == bolsillo
 

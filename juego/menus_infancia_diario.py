@@ -10,7 +10,7 @@ def titulo():
 
 
 def ayuda():
-    return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro de solo lectura, separado de los logros del juego. Si quedan deberes correctivos, una opción aparte permite resolverlos sin cambiar calificaciones, conceder premios ni adelantar el reloj.")
+    return tr("Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego. Si quedan deberes correctivos, una opción aparte permite resolverlos sin cambiar calificaciones, conceder premios ni adelantar el reloj.")
 
 
 def _cuerpo(p):

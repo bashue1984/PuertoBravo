@@ -68,14 +68,23 @@ def _cargar_dict(robot, d):
     return nuevo
 
 
+def _recursos_vista(p):
+    foto = _recursos(p)
+    # El guardado nativo del mapa materializa ambos libros mundiales vacíos.
+    # Ausente y vacío son equivalentes; cualquier contenido distinto aún falla.
+    for clave in ("minas_estado", "fuegos_estado"):
+        foto[-1].setdefault(clave, {})
+    return foto
+
+
 def test_zarpar_y_atracar_con_enter_conserva_alma_barco_y_otro_coche(robot):
     p, q, v, l, _ = _escena(robot)
     otro = p.crear_vehiculo("sedan", l.x + 15, l.y, 0, "aparcado")
     otro.litros, otro.salud = 3.5, 41.
-    fuente, recursos = _fuente(p), _recursos(p)
+    fuente, recursos = _fuente(p), _recursos_vista(p)
     vida, bolsa = C.cuerpo(p, q), copy.deepcopy(q.tr_bolsillo)
     _zarpar(robot, p, q, v)
-    assert _fuente(p) == fuente and _recursos(p) == recursos
+    assert _fuente(p) == fuente and _recursos_vista(p) == recursos
     assert not otro.muerto and otro not in p.vehiculos
     ident = otro._rv_id
     muelle = p.lug(l.get("a_lugar"))
@@ -86,7 +95,7 @@ def test_zarpar_y_atracar_con_enter_conserva_alma_barco_y_otro_coche(robot):
     coches = [a for a in p.vehiculos if getattr(a, "_rv_id", None) == ident]
     assert len(coches) == 1 and coches[0].litros == 3.5 and coches[0].salud == 41., "ACTOR_OTHER_VEHICLE_PRESERVED"
     assert v.carga_prueba == {"caja": [1, {"serie": "la misma"}]}
-    assert _fuente(p) == fuente and _recursos(p) == recursos
+    assert _fuente(p) == fuente and _recursos_vista(p) == recursos
 
 
 def test_combustible_y_motor_del_barco_tienen_limites_nativos(robot, monkeypatch):

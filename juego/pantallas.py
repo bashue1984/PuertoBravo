@@ -488,7 +488,8 @@ class Viaje:
         radio = tr(' En la radio, {emisora}.').format(emisora=(emisora)) if emisora else ""
         app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)), True)
 
-    def _fin(self):
+    def salir_teletransporte(self):
+        """Abandona el trayecto; no ejecuta su llegada ni cambia el destino elegido."""
         if self.hecho:
             return
         self.hecho = True
@@ -499,6 +500,11 @@ class Viaje:
         except Exception:
             pass
         self.app.cerrar(self)
+
+    def _fin(self):
+        if self.hecho:
+            return
+        self.salir_teletransporte()
         self.app.son("puerta_coche")
         self.al_llegar()
 
@@ -625,6 +631,18 @@ class LineaTranvia:
         self.tramo = self._duracion(self.i)
         self.app.son("tranvia_campana", vol=0.6)
         self.app.decir(tr('{nombre}. Próxima parada: {nombre2}.').format(nombre=(self.nombre(parada)), nombre2=(self.nombre(self.paradas[self.i]))))
+
+    def salir_teletransporte(self):
+        """Deja el tranvía real donde circula, sin fingir otra parada."""
+        if self.hecho:
+            return
+        self.hecho = True
+        if self.motor is not None:
+            self.motor.parar()
+        for t in getattr(self.app.partida, "tranvias", ()):
+            if t["a_bordo"]:
+                t["a_bordo"], t["espera"] = False, 4.0
+        self.app.cerrar(self)
 
     def _fin(self, parada):
         if self.hecho:

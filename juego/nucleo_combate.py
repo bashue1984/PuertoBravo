@@ -100,6 +100,14 @@ def ataque(p, agresor, defensor, arma):
     return True
 
 
+def proyectil_especial(p, agresor, defensor):
+    """La carga ya gastada se devuelve una vez con el defensor como autor."""
+    if not combatiente(p, defensor) or not vigente(p, agresor) or NE.unidos(p, agresor, defensor):
+        return False
+    robar(p, defensor, agresor)
+    return NE.compartido(p, defensor, "devolver_disparos")
+
+
 def antes_dano(p, autor, victima):
     d = _dependencias()
     if combatiente(p, autor) and d.J.legal(p, autor, victima):

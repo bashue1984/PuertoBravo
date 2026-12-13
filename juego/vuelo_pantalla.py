@@ -666,6 +666,15 @@ class Crucero:
             self.alt_obj = min(self.alt_obj, AJ("aprox_alt"))
             self.torre(AJ.frase("torre_guiada"))
 
+    def salir_teletransporte(self):
+        """Sale con el mismo aparato; no acredita una llegada al campo anterior."""
+        if self.hecho:
+            return
+        self.hecho = True
+        self._callar()
+        self.app.cerrar(self)
+        self.p.pasar_horas(self.t_vuelo / 3600.0)
+
     def _llegar(self, forzado=False):
         if self.hecho:
             return

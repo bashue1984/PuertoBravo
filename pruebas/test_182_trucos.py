@@ -714,7 +714,8 @@ def test_ir_al_gps_y_a_un_lugar_y_la_u(robot):
     assert p.mundo.id == otro.mapa
     _poner(p, "teletransporte_u")
     q = _enemigo(p, *p.mundo.punto_libre(p.j.x + 100, p.j.y))
-    p.objetivo = q
+    p.fijar(any_=True)
+    assert p.objetivo is q
     p.tecla_pie(type("E", (), {"key": pygame.K_u, "mod": pygame.KMOD_SHIFT})(), True)
     assert math.hypot(p.j.x - q.x, p.j.y - q.y) < 10
 

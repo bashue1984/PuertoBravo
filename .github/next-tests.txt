@@ -88,3 +88,11 @@ pruebas/test_notas_infancia.py
 pruebas/test_favores_prision.py
 pruebas/test_181_justicia_carcel.py
 pruebas/test_edad_velocidad_menus.py
+pruebas/test_nucleo_equipo_especial.py
+pruebas/test_equipo_especial.py
+pruebas/test_atajos_seleccion.py
+pruebas/test_cheats_conversion.py
+pruebas/test_cheats_ferrocarril.py
+pruebas/test_cheats_target_conversion.py
+pruebas/test_cheats_mandos.py
+pruebas/test_conversion_objetivo_a_bordo.py

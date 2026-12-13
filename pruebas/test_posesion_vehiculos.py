@@ -189,7 +189,7 @@ def test_controles_retenidos_y_callback_no_sobreviven_salir_y_reentrar(robot):
     _pulsar(p, pygame.K_UP)
     p.sis.posesion.menu()
     menu = p.app.pila[-1]
-    accion = next(o.accion for o in menu.opciones if o.texto == "Alternar motor del coche del cuerpo")
+    accion = next(o.accion for o in menu.opciones if o.texto == "Alternar motor del vehículo del cuerpo")
     assert VA.salir(p, q)
     q.x, q.y = v.x, v.y
     assert VA.entrar(p, q, v)

@@ -1448,6 +1448,9 @@ class Cabina:
     def puede_bajar(self):
         return self.v < 0.05
 
+    def salir_teletransporte(self):
+        self._terminar("teletransporte")
+
     def _terminar(self, motivo, cerrar=True):
         """Se acaba la cabina: te bajas donde toque, pasa el tiempo y, si era un servicio, se cobra."""
         if self.hecho:
@@ -1466,7 +1469,13 @@ class Cabina:
         textos = []
         P = self.R["paradas"]
         completo = motivo == "fin"
-        if self.tranvia:
+        if motivo == "teletransporte":
+            # La posición ya es la elección expresa. No caminamos a otro andén,
+            # ni completamos el servicio, ni activamos policía de otra estación.
+            t = self.sv.get("tranvia_mundo")
+            if t is not None:
+                t["a_bordo"], t["espera"] = False, 6.0
+        elif self.tranvia:
             m = p.mundo
             s_abs = (self.R["via0"] + self.s) % m.via_largo
             st = self._anden_aqui()

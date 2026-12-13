@@ -162,7 +162,8 @@ def test_regla_compartida_salidas_estudios_y_limites_adultos(robot, monkeypatch)
         assert "sin acompañamiento familiar" in fichas[ident]["ayuda"]
     assert fichas["secundaria_casa"]["nombre"] == "Estudiar secundaria en casa por tu cuenta"
     assert fichas["paintball"]["nombre"] == "Jugar al paintball supervisado"
-    assert IP.restringido(p, "arma", "pistola")
+    assert IP.restringido(p, "armas", "pistola")
+    assert not IP.permitido(p, "armas", "pistola")
     s = p.sis.infancia_compras
     assert not s.seguro(s.ficha(COMPRAS[0]), "cafe_lata")
     assert not s.seguro(s.ficha(COMPRAS[0]), "cerveza")

@@ -1,5 +1,5 @@
 """La última elección expresa de Q, Tabulador o B, ligada a su cuerpo y mapa."""
-from . import espiritu_estado as E
+from . import espiritu_estado as E, misiones_seguimiento as seguimiento
 from .entidades import Objeto, Persona, Vehiculo
 
 
@@ -41,6 +41,8 @@ def registrada(p, objetivo):
     if isinstance(objetivo, Objeto):
         return (objetivo in p.objetos and not getattr(objetivo, "recogido", False)
             and getattr(objetivo, "mapa", p.mundo.id) == p.mundo.id)
+    if seguimiento.valido(p, objetivo):
+        return True
     lid = getattr(objetivo, "id", None)
     if lid is not None and p.lugares.get(lid) is objetivo:
         return getattr(objetivo, "mapa", None) == p.mundo.id

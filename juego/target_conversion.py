@@ -8,7 +8,7 @@ from .i18n import tr
 from . import vehicle_conversion as VC, necesidades_npc as N
 from . import misiones_seguimiento as S
 from . import ciclo_vida as C, equipo_especial as E
-from . import desapariciones_noticias as D, nucleo_estado as NE
+from . import desapariciones_noticias as D, nucleo_estado as NE, seleccion_robo
 
 
 def _personas(p):
@@ -31,15 +31,12 @@ def valido(p, o):
 
 
 def solicitado(p):
-    """La identidad elegida, incluso si ya no está disponible para convertir."""
-    o = p.objetivo
-    if o is None and isinstance(p.gps, dict):
-        o = p.gps.get("cosa")
-    return o
+    """La elección expresa vigente; un GPS automático no elige por el jugador."""
+    return seleccion_robo.obtener_seleccion(p)
 
 
 def seleccionado(p):
-    # Un destino de coordenadas, un nombre repetido o un radar no son un objetivo.
+    # La elección expresa sigue siendo una referencia real, nunca un nombre o coordenadas.
     o = solicitado(p)
     return o if valido(p, o) else None
 
@@ -188,7 +185,7 @@ def convertir(p):
         return False, tr("Activa la conversión de vehículos en tu partida local.")
     o = seleccionado(p)
     if o is None:
-        return False, tr("No tienes un objetivo real disponible fijado con la Q.")
+        return False, tr("No tienes un objetivo real disponible elegido con Q, Tabulador o B.")
     if isinstance(o, Vehiculo):
         return VC.convert_target(p, o)
     evidencia = D.capturar(p, o)

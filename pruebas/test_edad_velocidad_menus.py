@@ -47,7 +47,9 @@ def test_escape_prision_fisica_f1_y_flechas_cambian_solo_tasa(robot, inicio, tec
 
 def test_menu_prision_ordinaria_comparte_el_ajuste_y_no_cumple_dias(robot, monkeypatch):
     p = _base(robot, monkeypatch)
+    p.cfg["justicia_carcel"] = True
     _condenar(robot, p, 20)
+    assert p.jus_preso() is not None
     p.cfg["velocidad_edad"] = 12.
     antes = foto(p)
     m, _ = opcion(robot)
@@ -111,7 +113,9 @@ def test_callback_de_menu_cerrado_no_cambia_la_tasa(robot, monkeypatch):
 def test_callback_de_otro_cuerpo_partida_control_o_condena_no_cambia_ajuste(robot, monkeypatch, cambio):
     p = _base(robot, monkeypatch)
     if cambio == "ingreso":
+        p.cfg["justicia_carcel"] = True
         _condenar(robot, p, 20)
+        assert p.jus_preso() is not None
         m, o = opcion(robot)
     else:
         m, o = abrir_telefono(robot, p)

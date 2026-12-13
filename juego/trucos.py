@@ -39,7 +39,7 @@ from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible
-from . import vehicle_conversion
+from . import vehicle_conversion, seleccion_robo
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
@@ -599,7 +599,6 @@ class Trucos:
 
     def truco_fijar_objeto(self):
         """La Q con la categoría de objetos: marca en el GPS el siguiente objeto suelto. Devuelve True si se ha encargado."""
-        from . import seleccion_robo
         if not self.truco("categorias_objetivo") or self.tru().get("cat_objetivo") != "objetos":
             return False
         x, y = self.pos()
@@ -685,7 +684,7 @@ class Trucos:
         return trucos_mundo.pilotar(self, v, dt, teclas)
 
     # ------------------------------------------------------------------ enganches: mundo
-    def truco_u(self):
+    def truco_u(self, al_teletransportar=None):
         """Mayúsculas U, a pie o dentro de un vehículo. True si se ha encargado."""
         if not self.truco("teletransporte_u"):
             return False
@@ -696,6 +695,8 @@ class Trucos:
             self.decir(str(e), True)
             return True                                         # no empieza un paseo ni da media vuelta al fallar
         self.trucos_usar()
+        if al_teletransportar is not None:
+            al_teletransportar()
         self.decir(texto, True)
         return True
 
@@ -790,9 +791,11 @@ def _veh_cerca(p):
 
 
 def _ir_al_objetivo(p):
-    """Te lleva al objetivo fijado o al destino del GPS. Devuelve lo dicho."""
-    o = getattr(p, "objetivo", None)
-    if o is not None and not getattr(o, "muerto", False) and (o in p.personas or o in p.vehiculos):
+    """Te lleva a la elección expresa o, si no hay ninguna, al destino del GPS."""
+    elegida, o = seleccion_robo.estado(p)
+    if elegida:
+        if o is None:
+            raise _NoSePuede(tr("La selección ya no está disponible. Elige de nuevo con Q, Tabulador o B."))
         x, y, nombre = o.x, o.y, o.nombre
     elif p.gps:
         sigue = p.gps.get("sigue") or p.gps.get("cosa")
