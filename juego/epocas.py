@@ -747,14 +747,9 @@ def opciones(lista_p, si_no, D):
                 tr("Con solo las de tu época, que es lo de serie, en el móvil la lista de misiones disponibles y el diario muestran solo las misiones de la época en la "
                    "que estás: en New Calder, en 1929, las del diario de tu bisabuelo o tu bisabuela; en el presente, las de hoy. Al final de la lista se dice cuántas "
                    "hay de otras épocas. La época de una misión es la del sitio donde empieza. Con las de todas las épocas, se ven todas, como antes.")),
-        lista_p("epoca_presente", tr("El presente mientras estás en otra época"),
+        lista_p("epoca_presente", tr("La época que has dejado mientras viajas en el tiempo"),
                 {"pausa": tr("en pausa"), "sigue": tr("sigue su curso")},
-                tr("Mientras estás en otra época, como New Calder en 1929, eres tu bisabuelo o tu bisabuela leyendo su diario. Con en pausa, que es lo de serie, "
-                   "el presente se detiene: no te llegan los avisos de la agenda, ni las llamadas e invitaciones de tu gente, ni las noticias de hoy en la radio, "
-                   "y no pasan los días de tus negocios, tu trabajo, tu pareja, tu familia ni tus pagos. Nada te despide ni se cobra, y por eso tampoco baja lo que "
-                   "los vecinos piensan de ti. Al volver, los días que has pasado fuera no cuentan como días sin ver a los tuyos, ni sin pasar por tus negocios o tus "
-                   "barrios, y el diario te dice que todo sigue como lo dejaste. Con sigue su curso, el presente sigue corriendo mientras estás fuera, como antes "
-                   "de la versión 1.8.5. Solo jugando en solitario.")),
+                tr("Con en pausa, que es lo de serie, cada época conserva su día y su hora mientras estás en la otra: también 1929 se detiene al volver al presente. La primera visita comienza con la fecha de entrada; las siguientes continúan donde la dejaste. No se simulan días de la época ausente ni se cobran sus gastos personales. Tus propiedades y obras conservan sus reglas de ingresos y construcción; cada regreso real desde 1929 mantiene la liquidación histórica. Con sigue su curso se conserva el calendario continuo. Solo jugando en solitario.")),
     ]
 
 

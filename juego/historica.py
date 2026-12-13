@@ -4,6 +4,7 @@ import copy
 from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
 from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT
 from .historia_ajustes import AJ
+from . import reloj_epocas as RE
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -24,6 +25,7 @@ class Historica(Subsistema):
         eventos.escuchar("espiritu_cambia", self.cuerpo_cambia)
         eventos.escuchar("mision_completada", self.mision_completada)
         eventos.escuchar("dia_nuevo", self.dia)
+        eventos.escuchar("tiempo", self.tiempo)
 
     def activa(self):
         if not E.local(self.p) or V.epoca(self.p) != V.PASADO:
@@ -33,6 +35,7 @@ class Historica(Subsistema):
 
     def guardar(self):
         if not self.cambiando and E.local(self.p):
+            RE.guardar(self.p)
             V.guardar_actual(self.p)
 
     def preparar_mapa(self, mapa_id):
@@ -67,6 +70,7 @@ class Historica(Subsistema):
         e = V.estado(p)
         linea = e["lineas"][cambio["linea"]]
         clave = cambio["destino"]
+        RE.entrar(p, clave)
         if clave not in linea["perfiles"]:
             linea["perfiles"][clave] = V.nuevo_pasado(p)
         # Preparar la nueva vida añade datos al alma después de la captura inicial.
@@ -111,7 +115,11 @@ class Historica(Subsistema):
         if ident in AJ.lista("finales") and self.completada() and E.local(self.p):
             self.p.sis.espiritu.desbloquear_1929()
 
+    def tiempo(self, minutos, dt):
+        RE.avanzar(self.p, minutos)
+
     def dia(self, dia):
+        RE.guardar(self.p)
         if self.activa():
             F.actualizar(self)
 
