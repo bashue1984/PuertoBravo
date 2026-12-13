@@ -11,7 +11,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
 from .i18n import tr
-from . import espiritu_estado as espiritu, produccion_catalogo as PC
+from . import espiritu_estado as espiritu, produccion_catalogo as PC, seleccion_robo
 import random
 
 from . import gente as G
@@ -107,7 +107,8 @@ class Atracos:
         return l is not None and l.tipo not in AJ.lista("no_atracables") and G.caja_local(l.tipo) is not None
 
     def atraco_motivo(self, l, golpe=None):
-        if self.arma()["tipo"] != "fuego":
+        elegido = espiritu.local(self) and self.truco("robar_objetivo") and seleccion_robo.obtener_seleccion(self) is l
+        if self.arma()["tipo"] != "fuego" and not elegido:
             return tr("Para atracar tienes que empuñar un arma de fuego.")
         if self.atracadas.get(l.id) == self.dia:
             return tr("La caja está vacía: ya la atracaste hoy.")

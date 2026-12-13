@@ -1,0 +1,43 @@
+name: Robo de seleccion explicita
+on:
+  push:
+    branches: [work/robo-seleccion-1861-20261213]
+permissions:
+  contents: read
+jobs:
+  robo:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Sintaxis y arquitectura
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Contratos nativos
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_robo_seleccion.py pruebas/test_cheats_robo.py pruebas/test_cheats_robo_vehiculos.py pruebas/test_cheats_robo_policia.py pruebas/test_cheats_objetivos_mision.py pruebas/test_tutorial_combate.py -n 3
+          exit $LASTEXITCODE

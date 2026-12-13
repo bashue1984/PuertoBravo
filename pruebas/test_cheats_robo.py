@@ -5,6 +5,7 @@ import pygame
 import pytest
 
 from juego import trucos_robo as R, trucos_mundo as TM
+from juego import seleccion_robo as S
 from juego.entidades import Jugador, Persona
 from pruebas.test_182_trucos import _partida, _poner, _enemigo
 
@@ -129,6 +130,7 @@ def test_e_usa_q_exacto_sin_arma_y_desde_tierra_mar_y_aire(robot):
         if modelo == "helicoptero":
             v.fase, v.alt = "vuelo", 250.0
         p.objetivo = q
+        S.anotar(p, q, "q")
         posicion = (v.x, v.y, getattr(v, "alt", 0))
         robot.tecla(pygame.K_e)
         assert R.tomado(q) and p.j.veh is v and not R.tomado(cerca)
@@ -149,6 +151,7 @@ def test_e_no_cambia_a_otro_si_objetivo_ausente_muerto_o_fuera_del_mapa(robot):
     antes = _dinero(p)
     for q in (None, ausente, muerto, ajeno):
         p.objetivo = q
+        S.anotar(p, q, "q")
         robot.tecla(pygame.K_e)
         assert not R.tomado(cerca) and _dinero(p) == antes
 
@@ -166,6 +169,7 @@ def test_e_normal_y_mayus_e_motor_se_conservan(robot):
     q = _bolsillo(Persona("civil", x + 12, y, "Persona"), arma=None)
     p.personas.append(q)
     p.objetivo = q
+    S.anotar(p, q, "q")
     estado = bool(getattr(v, "motor_apagado", False))
     robot.tecla(pygame.K_e, pygame.KMOD_SHIFT)
     assert bool(v.motor_apagado) is not estado and not R.tomado(q)
@@ -180,6 +184,7 @@ def test_robo_no_roba_pacificos_automaticamente_y_vacia_objetos_sin_inventarlos(
     antes = _dinero(p)
     assert not R.antes_de_dano(p, q, 1) and not R.tomado(q)
     p.objetivo = q
+    S.anotar(p, q, "q")
     assert R.objetivo(p) and q.dinero == 0 and q.arma is None
     assert q.tr_bolsillo == {"dinero": 0, "objetos": [], "municion": 0}
     assert _dinero(p) == antes + 37
@@ -194,6 +199,7 @@ def test_robo_respeta_apagado_y_no_envia_nada_en_red(robot, monkeypatch):
     x, y = p.pos()
     q = _bolsillo(_enemigo(p, x + 1, y))
     p.objetivo = q
+    S.anotar(p, q, "q")
     assert not R.objetivo(p) and not R.al_atacar(p, q)
     _poner(p, "robar_objetivo", "robar_agresores")
     for atributo in ("en_servidor", "online_activo", "es_anfitrion", "enlace"):

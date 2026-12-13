@@ -5,6 +5,7 @@ import pygame
 import pytest
 
 from juego import cifrado, menus_lugares, mochila, tactica, trucos_robo as R, trucos_mundo as TM
+from juego import seleccion_robo as S
 from juego.entidades import Persona, Vehiculo
 from pruebas.test_182_trucos import _partida, _poner, _enemigo
 from pruebas.test_cheats import _calle_despejada
@@ -65,6 +66,7 @@ def test_e_vehiculo_no_inventa_conductor_carga_de_mision_ni_precio(robot, monkey
     v = p.crear_vehiculo("camion", x + 200, y, 0, None)
     v.ocupado, v.tag = True, "objetivo"             # no hay Persona, cartera ni botín físico
     p.objetivo = v
+    S.anotar(p, v, "q")
     antes = copy.deepcopy((p.j.dinero, p.j.armas, p.j.mochila))
     robot.tecla(pygame.K_e)
     assert (p.j.dinero, p.j.armas, p.j.mochila) == antes
@@ -81,6 +83,7 @@ def test_objeto_real_del_asiento_con_mochila_llena_queda_una_vez_en_el_mundo(rob
     ident = _objeto_visible(v)
     monkeypatch.setattr(p, "moc_libre", lambda: 0)
     p.objetivo = v
+    S.anotar(p, v, "q")
     antes = list(p.objetos)
     robot.tecla(pygame.K_e)
     sueltos = [o for o in p.objetos if o not in antes]
@@ -99,6 +102,7 @@ def test_sacas_y_guantera_no_se_duplican_al_guardar_cargar_y_explotar(robot, mon
     x, y = _calle_despejada(p)
     v = p.crear_vehiculo("blindado", x + 1, y, 0, None)
     p.objetivo = v
+    S.anotar(p, v, "q")
     antes = p.j.dinero
     robot.tecla(pygame.K_e)
     assert 3000 <= p.j.dinero - antes <= 6000
@@ -111,6 +115,7 @@ def test_sacas_y_guantera_no_se_duplican_al_guardar_cargar_y_explotar(robot, mon
     assert v.tr_sacas_tomadas and v.tr_guantera_tomada and v.tr_vehiculo_registrado
     p.salir_vehiculo(forzado=True)
     p.objetivo = v
+    S.anotar(p, v, "q")
     saldo, mochila_antes = p.j.dinero, copy.deepcopy(p.j.mochila)
     robot.tecla(pygame.K_e)
     assert p.j.dinero == saldo and p.j.mochila == mochila_antes
@@ -165,6 +170,7 @@ def test_vehiculo_ausente_ajeno_muerto_y_propio_no_sustituye_q(robot):
         if estado == "ocupado":
             p._subir(v, False, callar=True)
         p.objetivo = q
+        S.anotar(p, q, "q")
         antes = copy.deepcopy((p.j.dinero, p.j.armas, p.j.mochila))
         robot.tecla(pygame.K_e)
         assert p.objetivo is q and (p.j.dinero, p.j.armas, p.j.mochila) == antes
@@ -348,6 +354,7 @@ def test_nuevo_robo_vehiculo_y_previo_no_tocan_red(robot, monkeypatch, modo):
     q = _bolsillo(_enemigo(p, v.x, v.y), dinero=17)
     v.pasajeros = [q]
     p.objetivo = v
+    S.anotar(p, v, "q")
     if modo == "servidor":
         p.en_servidor = True
     elif modo == "enlace":
