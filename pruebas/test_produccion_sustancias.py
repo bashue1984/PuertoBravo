@@ -110,6 +110,16 @@ def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
     q = s.trabajador(r)
     assert isinstance(q, Persona) and q in p.personas and C.edad(p, q) >= 18
     dinero, materiales = t["caja"], t["material"]
+    for nombre in tuple(p.eventos._oyentes):
+        envolturas = []
+        for fn in p.eventos.oyentes(nombre):
+            def envolver(fn=fn, nombre=nombre, **datos):
+                antes = (q.x, q.y)
+                fn(**datos)
+                if antes != (q.x, q.y):
+                    print("MOVIMIENTO", nombre, getattr(fn, "__qualname__", repr(fn)), antes, (q.x, q.y), q.tag, flush=True)
+            envolturas.append(envolver)
+        p.eventos._oyentes[nombre] = envolturas
     p.pasar_horas((r["minutos"] - 1) / 60)
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
@@ -349,6 +359,7 @@ def test_turno_real_permite_cuidados_y_no_reconoce_una_etiqueta_fingida(robot):
     s, r, t = taller(p)
     q = s.trabajador(r)
     assert q.tag == "produccion_sustancias" and N.disponible_para_servicio(p, q)
+    assert N.salud_referencia(p, q) == 100
     falso = Persona("civil", q.x, q.y, "Una etiqueta no basta")
     falso.tag = "produccion_sustancias"
     p.personas.append(falso)
