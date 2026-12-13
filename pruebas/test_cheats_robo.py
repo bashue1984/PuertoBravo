@@ -229,6 +229,7 @@ def test_espiritu_letal_se_aplica_a_cada_arma_y_no_a_fallos(robot, monkeypatch):
     for montado in (False, True):
         if montado:
             p._subir(p.crear_vehiculo("sedan", x, y, 0, None), False, callar=True)
+            p.sis.ventanillas.alternar(p.j.veh)       # el impacto se prueba con la ventanilla abierta de verdad
         for a in p.app.datos["armas"]:
             if a["tipo"] not in ("cuerpo", "fuego", "explosivo"):
                 continue

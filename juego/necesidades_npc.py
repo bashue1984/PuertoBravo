@@ -366,13 +366,19 @@ def _entrar(p, q):
     return True
 
 
-def consumir_racion(p, q, lote, fuente):
-    """Una ración ya entregada; el llamador retira antes su custodia exacta."""
-    if not local(p) or not humano(q) or not isinstance(lote, dict) or lote.get("n") != 1:
+def consumir_racion(p, q, comida):
+    """Consume la custodia exacta una sola vez, después del intervalo de comida."""
+    estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa", {})
+    lote = comida.get("porcion") if isinstance(comida, dict) else None
+    if (not local(p) or not humano(q) or not any(a is q for a in actores(p))
+            or estado.get("comida") is not comida or _num(comida.get("queda")) > 0
+            or not isinstance(lote, dict) or lote.get("n") != 1):
         return False
     info = p.lote_info(lote)
     if not info:
         return False
+    estado.pop("comida")
+    fuente = comida["fuente"]
     _preparar(p, q)
     alivio = EP.preparar_alivio(p, q)
     q.hambre = max(0., q.hambre - _num(info.get("hambre")))

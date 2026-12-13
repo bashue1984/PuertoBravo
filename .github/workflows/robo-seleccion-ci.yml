@@ -36,27 +36,36 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
           exit $LASTEXITCODE
-      - name: Contratos de referencia anteriores
+      - name: Contratos nativos
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_robo_seleccion.py pruebas/test_cheats_robo.py pruebas/test_cheats_robo_vehiculos.py pruebas/test_cheats_robo_policia.py pruebas/test_cheats_objetivos_mision.py pruebas/test_tutorial_combate.py -n 3
+          exit $LASTEXITCODE
+      - name: Controles rotos y restauracion
         shell: pwsh
         run: |
           @'
           from pathlib import Path
           import subprocess
-          paths = ["juego/combate.py","juego/navegacion_partida.py","juego/trucos.py","juego/trucos_robo.py","juego/atracos.py"]
-          saved = {s:Path(s).read_bytes() for s in paths}
-          subprocess.run(["git","fetch","--depth=1","origin","afa3234c7a66490262d60976f8b10ee356611bf5"],check=True)
-          try:
-              for s in paths:
-                  Path(s).write_bytes(subprocess.check_output(["git","show","afa3234c7a66490262d60976f8b10ee356611bf5:"+s]))
-              result = subprocess.run(["python","-m","pytest","pruebas/test_cheats_objetivos_mision.py::test_mando_conversion_usa_objetivo_a_pie_o_carrier_exacto_apagado","pruebas/test_cheats_robo.py::test_espiritu_letal_se_aplica_a_cada_arma_y_no_a_fallos","-q"])
-              print("REFERENCIA_SIN_CAMBIOS",result.returncode,flush=True)
-          finally:
-              for s,data in saved.items():
-                  Path(s).write_bytes(data)
+          cambios = [
+              ("juego/trucos_robo.py", "return isinstance(q, Persona) and seleccion_robo.registrada(p, q)", "return presente(p, q)"),
+              ("juego/seleccion_robo.py", "return (objetivo in p.objetos and not getattr(objetivo, \"recogido\", False)", "return (True and not getattr(objetivo, \"recogido\", False)"),
+              ("juego/navegacion_partida.py", '    seleccion_robo.anotar(self, cosa, "tab")', '    pass  # control: Tab no renueva el blanco'),
+              ("juego/trucos_robo.py", '        return _resultado(p, q, 0, int(comida), manual)', '        return comida'),
+              ("juego/trucos_robo.py", '    if not elegida:\n        return False', '    if not elegida:\n        return True'),
+          ]
+          for nombre, antes, despues in cambios:
+              path = Path(nombre)
+              original = path.read_text(encoding="utf-8")
+              assert original.count(antes) == 1, (nombre, antes)
+              try:
+                  path.write_text(original.replace(antes, despues), encoding="utf-8")
+                  r = subprocess.run(["python", "herramientas/probar_rapido.py", "pruebas/test_robo_seleccion.py", "-n", "2"])
+                  assert r.returncode != 0, "No se detecto: " + nombre
+                  print("CONTROL_DETECTADO", nombre, flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
           '@ | python -
-          exit $LASTEXITCODE
-      - name: Contratos nativos
-        shell: pwsh
-        run: |
-          python herramientas/probar_rapido.py pruebas/test_robo_seleccion.py pruebas/test_cheats_robo.py pruebas/test_cheats_robo_vehiculos.py pruebas/test_cheats_robo_policia.py pruebas/test_cheats_objetivos_mision.py pruebas/test_tutorial_combate.py -n 3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/probar_rapido.py pruebas/test_robo_seleccion.py -n 3
           exit $LASTEXITCODE

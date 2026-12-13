@@ -294,17 +294,83 @@ def test_e_roba_comida_real_a_bolsillo_ya_vacio_sin_duplicar_ni_omitir_consecuen
     p.eventos.emitir("jugador",dt=2.)
     assert CP.observar_comida(p,q) and not p.j.encima
     saldo=p.j.dinero
+    delitos=[]
+    delito_nativo=p.delito
+    def delito(*args,**kw):
+        delitos.append((args,kw))
+        return delito_nativo(*args,**kw)
+    monkeypatch.setattr(p,"delito",delito)
     if lleno:
         with monkeypatch.context() as m:
             m.setattr(p,"encima_cabe",lambda n:0)
             robot.tecla(pygame.K_e)
-            assert CP.observar_comida(p,q) and not p.j.encima and not getattr(q,"provocado",False)
+            assert CP.observar_comida(p,q) and not p.j.encima and not delitos
     robot.tecla(pygame.K_e)
-    assert q.provocado and "Atracas a Custodio: 0 euros y 1 objetos." in robot.dicho()
+    assert q.provocado and len(delitos)==1 and "Atracas a Custodio: 0 euros y 1 objetos." in robot.dicho()
     assert len(p.j.encima)==1 and p.j.encima[0]==dict(l,n=1)
     assert p.j.encima[0]["comida_alterada"]==marca and p.j.dinero==saldo and q.dinero==0
     assert CP.observar_comida(p,q) is None
     robot.tecla(pygame.K_e)
-    assert len(p.j.encima)==1 and p.j.encima[0]["n"]==1 and p.j.dinero==saldo
+    assert len(p.j.encima)==1 and p.j.encima[0]["n"]==1 and p.j.dinero==saldo and len(delitos)==1
     p.sis.comida_peligrosa.tiempo(60)
     assert q.salud==100 and not CP._estado(q).get("efectos")
+
+
+def test_caja_con_guardias_inicia_mision_sin_regalar_el_dinero(robot):
+    p=partida(robot)
+    l=next(l for l in p.mundo.lugares.values() if p.local_atracable(l) and p.caja_de_local(l)["enemigos"])
+    p.teletransportar(l.x,l.y)
+    elegir(robot,l,"tab")
+    saldo=p.j.dinero
+    robot.tecla(pygame.K_e)
+    assert p.mision and p.mision["id"] == "atraco_local"
+    assert p.mision["enemigos"] and p.j.dinero == saldo
+    assert p.atracadas[l.id] == p.dia
+
+
+def test_tab_sin_resultados_limpia_seleccion_anterior(robot):
+    p=partida(robot)
+    x,y=p.pos()
+    o=Objeto("dinero","Billete",x+4,y)
+    p.objetos.append(o)
+    elegir(robot,o,"q")
+    p.objetos.clear()
+    p.cfg["radar_filtro"]="objetos"
+    robot.tecla(pygame.K_TAB)
+    assert S.estado(p)==(False,None)
+
+
+def test_objeto_decorativo_y_barrera_no_se_convierten_en_botin(robot):
+    p=partida(robot)
+    x,y=p.pos()
+    for tipo,barrera in (("marcador",False),("dinero",True)):
+        o=Objeto(tipo,"Señal sin botín",x+5,y)
+        o.valor=100
+        if barrera:
+            o.tr_obstaculo="barrera"
+        p.objetos.append(o)
+        elegir(robot,o,"tab")
+        saldo=p.j.dinero
+        robot.tecla(pygame.K_e)
+        assert o in p.objetos and not getattr(o,"recogido",False) and p.j.dinero==saldo
+        assert "no queda nada" in robot.dicho()
+        p.objetos.remove(o)
+
+
+def test_objeto_valioso_sin_hueco_permanece_y_se_recoge_una_sola_vez(robot,monkeypatch):
+    p=partida(robot)
+    x,y=p.pos()
+    o=Objeto("valor","Reloj real",x+5,y)
+    o.item,o.robado="reloj",True
+    p.objetos.append(o)
+    elegir(robot,o,"q")
+    antes=len(p.j.mochila)
+    with monkeypatch.context() as m:
+        m.setattr(p,"moc_libre",lambda:0)
+        robot.tecla(pygame.K_e)
+        assert o in p.objetos and not getattr(o,"recogido",False) and len(p.j.mochila)==antes
+    robot.tecla(pygame.K_e)
+    assert o not in p.objetos and len(p.j.mochila)==antes+1
+    assert p.j.mochila[-1]["id"]=="reloj" and p.j.mochila[-1]["robado"]
+    robot.tecla(pygame.K_e)
+    assert len(p.j.mochila)==antes+1

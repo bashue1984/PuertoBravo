@@ -294,22 +294,25 @@ def test_mando_conversion_usa_objetivo_a_pie_o_carrier_exacto_apagado(robot, tip
     assert p.objetivo is q and robot.app.pila[-1] is p
     otro = p.crear_vehiculo("sedan", x + 8, y, 0, "aparcado")
     saldo = p.j.dinero
-    precio = VC.quote(p, v) if v else TC.valor(p, q)
+    precio = TC.valor(p, q)
     salud = q.salud
     teclado.cambiar(p.cfg, pygame.K_BACKQUOTE, pygame.K_F8)
     try:
         _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
-        assert robot.app.pila[-1] is p and p.j.veh is None
+        assert robot.app.pila[-1] is p and p.j.veh is v
         assert p.j.dinero == saldo + precio
         assert otro in p.vehiculos and not otro.muerto
+        assert q not in p.personas and q.desaparecido and not q.muerto and q.salud == salud
+        recibos = p.tru()["conversiones_objetivo"]["recibos"]
+        assert len(recibos) == 1 and next(iter(recibos.values()))["euros"] == precio
         if abordo:
-            assert v.muerto and v not in p.vehiculos and v.motor_apagado
-            assert q in p.personas and q.salud == salud and not q.muerto
-            assert p.j.stats["vehiculos_convertidos"] == 1
-        else:
-            assert q not in p.personas and q.desaparecido and not q.muerto and q.salud == salud
-            recibos = p.tru()["conversiones_objetivo"]["recibos"]
-            assert len(recibos) == 1 and next(iter(recibos.values()))["euros"] == precio
+            # La selección expresa gana al vehículo propio; sin selección se vende este último.
+            assert v in p.vehiculos and not v.muerto and v.motor_apagado
+            p.objetivo, p.gps = None, None
+            precio += VC.quote(p, v)
+            _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
+            assert p.j.veh is None and v.muerto and v not in p.vehiculos and v.motor_apagado
+            assert p.j.stats["vehiculos_convertidos"] == 1 and p.j.dinero == saldo + precio
         # La misma acción sin selección no vende el coche cercano ni repite el pago.
         p.objetivo, p.gps = None, None
         _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
