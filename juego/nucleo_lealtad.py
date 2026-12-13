@@ -1,5 +1,5 @@
 """Lealtad del núcleo en las fichas nativas, sin alterar el consentimiento."""
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, ciclo_vida as C
 
 
 def leal(p, f):
@@ -35,7 +35,6 @@ def romance_permitido(p, f):
     r = NE.banda(p, f)
     if r is None:
         return True
-    from . import ciclo_vida as C
     return not r.get("familia") and C.adulto(p, r["vida"])
 
 
