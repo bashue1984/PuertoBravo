@@ -22,6 +22,8 @@ li { margin-bottom: .3em; }
 <p>Defaults for swimming are 1.7, 3.4 and 0.85; personal flight uses 6, 12 and 3. The editor accepts rates from 0.001 to 1000. <code>pulso_segundos</code> sets a genuine manual press's time advance, default 0.05 seconds and allowed range 0.001 to 0.1. Held movement repays that advance before continuing, so the same time and costs are not charged twice.</p>
 <h3>Possessed-body rates</h3>
 <p>The <code>posesion</code> section in <code>data/datos/posesion.json</code> has an <code>id: cuerpo</code> record. <code>factor_correr</code> defaults to 2 and accepts 1–10; <code>gasto_correr</code> defaults to 8 and <code>recuperar_aliento</code> to 6, both in breath units per second with a 0.01–100 range. <code>giro</code> defaults to 45 degrees and accepts 0.1–360; <code>alcance_seleccion</code> defaults to 40 metres and accepts 0.1–1000. These tune the controlled NPC's existing body. They do not grant the source player's equipment or personal cheats.</p>
+<h3 id="community-next-interiors">Physical grocery interiors and loyalty</h3>
+<p>The interiores_fisicos section defines a specific existing place and map, room bounds, solid furniture, door/shelf/counter landmarks, staff and customer positions, and a bounded number of outside approaches. Route cells are 0.5–2 metres, room spans are at most 40 metres, and interaction range is 0.5–3 metres. Disconnected or invalid plans do not activate free roam. Generic shops retain their existing daily product availability; this section does not create stock, money or staff copies.</p>
 </section>
 <section id="community-neighbourhood-data">
 <h2>Community 1.8.5.6: neighbourhood trade and delivery data</h2>

@@ -25,6 +25,8 @@ li { margin-bottom: .3em; }
 <p>游泳的默认值为 1.7、3.4 和 0.85；个人飞行为 6、12 和 3。编辑器接受 0.001 至 1000 的速率。<code>pulso_segundos</code> 设置每次真正的手动按键预先推进的时间，默认为 0.05 秒，允许范围为 0.001 至 0.1 秒。持续移动会先扣除这段预先推进的时间，再继续运动，因此不会重复计算时间和消耗。</p>
 <h3>附身身体参数</h3>
 <p><code>data/datos/posesion.json</code>的<code>posesion</code>节包含<code>id: cuerpo</code>记录。<code>factor_correr</code>默认2，范围1–10；<code>gasto_correr</code>默认8，<code>recuperar_aliento</code>默认6，单位均为每秒气息值，范围0.01–100。<code>giro</code>默认45度，范围0.1–360；<code>alcance_seleccion</code>默认40米，范围0.1–1000。这些参数调整受控NPC的现有身体，不会赋予玩家的装备或个人作弊能力。</p>
+<h3 id="community-next-interiors">实体商店内部与忠诚</h3>
+<p>interiores_fisicos部分定义现有地点和地图、室内边界、实体家具、门/货架/柜台地标、员工和顾客位置，以及每步处理的室外接近人数上限。路径网格间距为0.5–2米，每边长度不超过40米，交互范围为0.5–3米。无效或不连通的布局不会启用自由漫游。普通商店保留原有每日商品供应规则；此部分不会生成库存、金钱或员工复制体。</p>
 </section>
 <section id="community-neighbourhood-data">
 <h2>社区版 1.8.5.6：街区交易与送货数据</h2>

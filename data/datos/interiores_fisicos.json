@@ -1,0 +1,115 @@
+{
+  "interiores_fisicos": [
+    {
+      "id": "paco",
+      "lugar": "tienda_paco",
+      "mapa": "puerto_bravo",
+      "nombre": "Interior de Ultramarinos Paco",
+      "x_min": 38,
+      "x_max": 62,
+      "y_min": 38,
+      "y_max": 62,
+      "celda": 1,
+      "radio_interaccion": 2,
+      "personal": "Dependiente de Ultramarinos Paco",
+      "personal_x": 56,
+      "personal_y": 61,
+      "obstaculos": [
+        {
+          "id": "alimentos",
+          "nombre": "Estantería de alimentos",
+          "x_min": 43,
+          "x_max": 46,
+          "y_min": 46,
+          "y_max": 54
+        },
+        {
+          "id": "bebidas",
+          "nombre": "Estantería de bebidas",
+          "x_min": 53,
+          "x_max": 56,
+          "y_min": 46,
+          "y_max": 52
+        },
+        {
+          "id": "caja",
+          "nombre": "Mueble del mostrador",
+          "x_min": 53,
+          "x_max": 59,
+          "y_min": 58,
+          "y_max": 59
+        }
+      ],
+      "puntos": [
+        {
+          "id": "salida",
+          "tipo": "salida",
+          "nombre": "Puerta a la calle",
+          "x": 50,
+          "y": 40
+        },
+        {
+          "id": "mostrador",
+          "tipo": "mostrador",
+          "nombre": "Mostrador y caja",
+          "x": 56,
+          "y": 56
+        },
+        {
+          "id": "alimentos",
+          "tipo": "estante",
+          "nombre": "Pasillo de alimentos",
+          "x": 41,
+          "y": 50,
+          "pasillos": [
+            "fruteria",
+            "carniceria",
+            "pescaderia",
+            "lacteos",
+            "panaderia",
+            "despensa",
+            "preparados",
+            "drogueria"
+          ]
+        },
+        {
+          "id": "bebidas",
+          "tipo": "estante",
+          "nombre": "Pasillo de bebidas",
+          "x": 58,
+          "y": 49,
+          "pasillos": [
+            "bebidas"
+          ]
+        }
+      ],
+      "clientes": [
+        {
+          "x": 48,
+          "y": 56
+        },
+        {
+          "x": 50,
+          "y": 56
+        },
+        {
+          "x": 48,
+          "y": 54
+        },
+        {
+          "x": 50,
+          "y": 54
+        },
+        {
+          "x": 48,
+          "y": 52
+        },
+        {
+          "x": 50,
+          "y": 52
+        }
+      ],
+      "aproximaciones_max": 6
+    }
+  ]
+}

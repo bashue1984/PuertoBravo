@@ -22,6 +22,8 @@ li { margin-bottom: .3em; }
 <p>Los valores de serie para nadar son 1.7, 3.4 y 0.85; para el vuelo personal, 6, 12 y 3. El editor acepta ritmos de 0.001 a 1000. <code>pulso_segundos</code> fija el adelanto de tiempo de una pulsación manual real: 0.05 segundos de serie, con un intervalo permitido de 0.001 a 0.1. El movimiento mantenido descuenta ese adelanto antes de continuar, para no cobrar el mismo tiempo y coste dos veces.</p>
 <h3>Ritmos del cuerpo poseído</h3>
 <p>La sección <code>posesion</code> de <code>data/datos/posesion.json</code> tiene un registro <code>id: cuerpo</code>. <code>factor_correr</code> vale 2 por defecto y admite 1–10; <code>gasto_correr</code> vale 8 y <code>recuperar_aliento</code> vale 6, en unidades de aliento por segundo, ambos entre 0,01 y 100. <code>giro</code> vale 45 grados y admite 0,1–360; <code>alcance_seleccion</code> vale 40 metros y admite 0,1–1000. Ajustan el cuerpo existente del NPC controlado sin concederle el equipo ni los trucos personales del jugador.</p>
+<h3 id="community-next-interiors">Interiores físicos de tiendas y lealtad</h3>
+<p>La sección interiores_fisicos define un lugar y mapa existentes, los límites de sala, muebles sólidos, puntos de puerta/estante/caja, posiciones de personal y clientes y un número acotado de aproximaciones exteriores. Las celdas de ruta miden 0,5–2 metros, cada dimensión de sala llega a 40 metros y el alcance de interacción es de 0,5–3 metros. Un plano inválido o desconectado no activa el paseo. Las tiendas genéricas conservan su disponibilidad diaria habitual; esta sección no crea existencias, dinero ni copias del personal.</p>
 </section>
 <section id="community-neighbourhood-data">
 <h2>Comunidad 1.8.5.6: datos de oficios del barrio</h2>

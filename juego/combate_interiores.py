@@ -177,6 +177,8 @@ def abrir(p, l, *, continuacion=None):
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
         return False
+    if continuacion is None and not p.sis.interiores_fisicos.permite_entrada(l):
+        return False
     host = PE.actor(p)
     if host is not None and (CR.sin_paso(p, host) or host.dist(l.x, l.y) > 7):
         return False
@@ -229,6 +231,9 @@ def con_menu(p, l, menu):
         return
     menu._combate_interior_anadido = True
     def opciones():
+        if p.sis.interiores_fisicos.tiene_plano(l):
+            return [Opcion(tr("Paseo libre dentro del edificio"), lambda: abrir(p, l),
+                ayuda=tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
         return [Opcion(tr("Combatir dentro del edificio"), lambda: abrir(p, l),
             ayuda=tr("Abre un recinto con las personas que están realmente dentro. Flechas para moverte, Q para apuntar, Espacio para atacar a pie, Control desde el vehículo, I para inventario y E para atracar. Intro recoge botín cercano; Escape vuelve al lugar. Las armas y los daños son reales. El vehículo permanece quieto dentro y conserva su posición y vuelo exterior al salir."))]
     from .menus import ampliar_menu
@@ -244,27 +249,34 @@ class Recinto:
         self.peatones = self.trafico = 0
         self.casetes = self.aparcados = []
         self.barrios = [origen.barrio(lugar.x, lugar.y)]
+        self.plano = None
 
     def __getattr__(self, nombre):
         return getattr(self.origen, nombre)
 
     def superficie(self, x, y):
+        if self.plano is not None:
+            return "acera" if self.plano.transitable(x, y) else "pared"
         return "acera" if 38 <= x <= 62 and 38 <= y <= 62 else "pared"
 
     def transitable(self, x, y):
         return self.superficie(x, y) != "pared"
 
     def punto_libre(self, x, y):
+        if self.plano is not None:
+            return self.plano.punto_libre(x, y)
         return max(38., min(62., x)), max(38., min(62., y))
 
     def ruta(self, x0, y0, x1, y1):
+        if self.plano is not None:
+            return self.plano.ruta(x0, y0, x1, y1)
         return [self.punto_libre(x1, y1)]
 
     def barrio(self, x, y):
         return self.barrios[0]
 
     def describir(self, x, y):
-        return self.nombre
+        return self.plano.describir(x, y) if self.plano is not None else self.nombre
 
     def cruce(self, x, y, margen=0):
         return None
@@ -294,6 +306,7 @@ class Escena:
         self._contexto = None
         self.terminada = False
         self.control = CR.Control(self)
+        p.sis.interiores_fisicos.iniciar(self, guardado)
         d = guardado if isinstance(guardado, dict) else {}
         for fila in d.get("objetos", []) if isinstance(d.get("objetos", []), list) else []:
             if not isinstance(fila, dict) or fila.get("tipo") not in ("dinero", "municion", "arma", "valor"):
@@ -329,6 +342,7 @@ class Escena:
             self.gente.append(host)
         for i, q in enumerate(self.gente):
             self.posiciones.setdefault(q, (44. + (i % 5) * 3, 50. + ((i // 5) % 4) * 3))
+        self.p.sis.interiores_fisicos.posiciones(self)
 
     def controlador(self):
         return self.control.actor()
@@ -344,6 +358,8 @@ class Escena:
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
+        if self.p.sis.interiores_fisicos.anunciar(self):
+            return
         if espiritu.observador(self.p) and not PE.activa(self.p):
             self.app.decir(tr("Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.").format(lugar=self.l.nombre), True)
             return
@@ -352,7 +368,8 @@ class Escena:
     def a_dict(self):
         return {"objetos": [_plano(o.__dict__, _OBJETO) for o in self.objetos if not getattr(o, "recogido", False)],
                 "explosiones": [_plano(e, _EXPLOSION) for e in self.explosiones],
-                "fuegos": [_plano(f, _FUEGO) for f in self.fuegos]}
+                "fuegos": [_plano(f, _FUEGO) for f in self.fuegos],
+                **self.p.sis.interiores_fisicos.guardar_posiciones(self)}
 
     def ejecutar(self, funcion):
         """Los callbacks pendientes no pueden reabrir una escena caducada."""
@@ -454,6 +471,7 @@ class Escena:
         from .incendios_persistentes import stop_audio
         stop_audio(self.p)
         self.restaurar()
+        self.p.sis.interiores_fisicos.cerrado(self)
         self.terminada = True
         if self.control.host is not None:
             self.p.j.posesion.datos.pop("interior", None)
@@ -472,6 +490,8 @@ class Escena:
         if self.terminada or not self.control_valido() or not permitido(p, self.l):
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
+            return
+        if p.sis.interiores_fisicos.tecla(self, ev):
             return
         if k == pygame.K_ESCAPE:
             self.app.cerrar(self)
@@ -510,6 +530,8 @@ class Escena:
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
             return
+        if not p.sis.interiores_fisicos.antes(self):
+            return
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
         with self.contexto():
@@ -545,6 +567,7 @@ class Escena:
                 denuncias_npc.paso(p, mundo)
                 vigilancia_bugs.paso(p, mundo)
                 p.actualizar_personas(mundo, entorno=False)
+                p.sis.interiores_fisicos.paso(self, mundo)
                 if self.terminada or p.transicion:
                     return
                 p.actualizar_defensa(mundo)
@@ -564,6 +587,7 @@ class Escena:
             N.avanzar_fisiologia(p, mundo * p.ritmo_reloj(), exteriores)
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)
+            p.sis.interiores_fisicos.despues(self, mundo)
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)
             ciclo_vida.procesar_muerte(p)
