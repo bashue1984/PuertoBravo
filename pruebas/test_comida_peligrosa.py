@@ -263,7 +263,13 @@ def test_racion_envenenada_viaja_entre_epocas_con_fecha_y_identidad(robot, monke
 def test_menu_nativo_cerrado_no_gasta_y_opcion_visible(robot, monkeypatch):
     p = base(robot, monkeypatch)
     l = lote(p, 2, 19)
+    fresco = lote(p, 2, 22)
+    assert p.sis.comida_peligrosa.alterar(fresco)
     MC.menu_encima(p)
+    textos = [o.texto() if callable(o.texto) else o.texto for o in p.app.pila[-1].opciones]
+    filas = [t for t in textos if t.startswith("Lanzar o envenenar:")]
+    assert len(filas) == len(set(filas)) == 3
+    assert all(any(p.lote_txt(porcion) in texto for texto in filas) for porcion in p.j.encima)
     _elegir(robot, "Lanzar o envenenar:")
     m = p.app.pila[-1]
     accion = m.opciones[1].accion
@@ -505,3 +511,58 @@ def test_renovar_conserva_cautela_pero_no_efectos_del_cuerpo_anterior(robot, mon
     estado = CP._estado(p.j)
     assert estado["cautela"] is True and estado["receptor"] == C.cuerpo(p)["id"]
     assert not estado.get("efectos") and not estado.get("comida") and p.j.salud == salud
+
+
+@pytest.mark.parametrize("impedimento", ["aturdido", "dormido", "transicion", "salud", "taser"])
+def test_lanzamiento_respeta_impedimentos_nativos_incluso_desde_menu_abierto(robot, monkeypatch, impedimento):
+    p = base(robot, monkeypatch)
+    persona(p)
+    l = lote(p)
+    p.sis.comida_peligrosa.menu(l)
+    m = p.app.pila[-1]
+    accion = m.opciones[0].accion
+    if impedimento in ("aturdido", "dormido"):
+        E.estado(p.j)[impedimento] = 5
+        assert E.incapacitado(p, p.j)
+    elif impedimento == "transicion":
+        p.transicion = True
+    elif impedimento == "salud":
+        assert p.sis.salud_social.enfermar("neumonia")
+        p.sis.salud_social.estado()["afecciones"]["neumonia"]["severidad"] = 100
+        assert not p.sis.salud_social.puede_combatir()
+    else:
+        p.cfg["policia_golpes"], p.cfg["sin_policia"] = "detener", False
+        p.j.puntos_busqueda = 1
+        p._pd_empezar(p.lugares["bar_puerto"])
+        p.pd_t_aturdido = p.t + 10
+        assert p.pd_en_golpe()
+    antes = copy.deepcopy((p.j.encima, p.j.dinero, p.j.comunidad.comida))
+    accion()
+    assert (p.j.encima, p.j.dinero, p.j.comunidad.comida) == antes
+    assert p.j.t_ataque == 0 and p.app.pila[-1] is m
+    assert "no puedes lanzar comida" in p.app.voz.registro[-1]
+    if impedimento in ("aturdido", "dormido"):
+        E.estado(p.j)[impedimento] = 0
+    elif impedimento == "transicion":
+        p.transicion = False
+    elif impedimento == "salud":
+        p.sis.salud_social.estado()["afecciones"]["neumonia"]["medicada"] = p.dia
+    else:
+        p.pd_t_aturdido = p.t
+    assert p.sis.comida_peligrosa.lanzar(l) and l["n"] == 1
+
+def test_lanzar_rompe_rendicion_solo_al_soltar_una_racion_real(robot, monkeypatch):
+    p = base(robot, monkeypatch)
+    q = persona(p, tipo="policia")
+    p.j.estrellas, p.j.puntos_busqueda = 1, 1
+    p._pd_empezar(p.lugares["bar_puerto"])
+    assert p.rendirse()
+    l = lote(p)
+    p.j.t_ataque = 1
+    assert not p.sis.comida_peligrosa.lanzar(l)
+    assert p.rendido and l["n"] == 2 and not p.pd_estado()["letal"]
+    p.j.t_ataque = 0
+    assert p.sis.comida_peligrosa.lanzar(l)
+    assert not p.rendido and l["n"] == 1 and p.pd_estado()["letal"] == "rendicion"
+    assert p.t_rendicion_rota > p.t and p._t_ultimo_ataque == p.t
+    assert q.salud == 100

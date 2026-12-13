@@ -5,6 +5,12 @@ import sys
 
 CASOS = [
     [
+        "impedimento",
+        "        if not puede_lanzar(p):",
+        "        if False:",
+        "test_lanzamiento_respeta_impedimentos_nativos_incluso_desde_menu_abierto[aturdido]"
+    ],
+    [
         "cantidad",
         "    lote[\"n\"] = int(lote[\"n\"]) - 1",
         "    lote[\"n\"] = int(lote[\"n\"])",

@@ -38,6 +38,7 @@
     "Esa ración ya está envenenada.": "That portion is already poisoned.",
     "Necesitas {precio} euros para envenenar una ración.": "You need {precio} euros to poison one portion.",
     "Selecciona una persona viva con Q, Tabulador o B.": "Select a living person with Q, Tab or B.",
-    "Espera a terminar el lanzamiento anterior.": "Wait until the previous throw has finished."
+    "Espera a terminar el lanzamiento anterior.": "Wait until the previous throw has finished.",
+    "Ahora no puedes lanzar comida.": "You cannot throw food right now."
   }
 }

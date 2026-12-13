@@ -11,7 +11,7 @@ from .i18n import tr
 from . import comida_lotes as L, ciclo_vida as C, espiritu as S
 from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
 from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
-from . import seleccion_robo as SR
+from . import seleccion_robo as SR, policia_golpes as PG
 
 AJ = Ajustes("comida_peligrosa", {
     "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
@@ -43,6 +43,12 @@ def permitido(p):
     return (L.activo(p) and p.app.partida is p and not S.observador(p)
             and not p.sis.infancia.activa() and C.edad(p) >= 18
             and not C.cuerpo(p).get("muerto") and p.j.salud > 0)
+
+
+def puede_lanzar(p):
+    return (not p.transicion and not E.incapacitado(p, p.j)
+            and p.sis.salud_social.puede_combatir()
+            and not (PG.activo(p) and p.pd_en_golpe() and p.t < getattr(p, "pd_t_aturdido", -99.)))
 
 
 def _tiene(p, lote):
@@ -168,6 +174,8 @@ class ComidaPeligrosa(Subsistema):
         p, q = self.p, SR.obtener_seleccion(self.p)
         if not permitido(p):
             return False
+        if not puede_lanzar(p):
+            return _no(p, tr("Ahora no puedes lanzar comida."))
         if not _tiene(p, lote):
             return _no(p, tr("Esa ración ya no está en tu inventario."))
         if not _vivo(p, q):
@@ -180,6 +188,11 @@ class ComidaPeligrosa(Subsistema):
         if not alcance and distancia > AJ("alcance"):
             p.decir(tr("El objetivo está fuera del alcance de la comida."), True)
             return False
+        if p.rendido:
+            if p.pd_en_golpe() and PG.activo(p):
+                p.pd_escalar("rendicion")
+            p._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
+        p._t_ultimo_ataque = p.t
         porcion = _extraer(p, lote)
         fuente = _fuente(p, q)
         fuente["defensa"] = D.iniciar(p, q)
@@ -335,7 +348,7 @@ class ComidaPeligrosa(Subsistema):
     def opciones(self, lote):
         if not permitido(self.p) or not _tiene(self.p, lote):
             return []
-        return [Opcion(tr("Lanzar o envenenar: {nombre}").format(nombre=self.p.lote_info(lote)["nombre"]),
+        return [Opcion(tr("Lanzar o envenenar: {nombre}").format(nombre=self.p.lote_txt(lote)),
                        lambda: self.menu(lote),
                        ayuda=tr("Abre las acciones de una ración: lanzarla al objetivo seleccionado con Q, Tabulador o B, envenenarla pagando o tirarla. No se gasta nada al abrir este menú."))]
 
