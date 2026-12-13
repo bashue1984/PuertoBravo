@@ -301,3 +301,15 @@ def test_consumo_conserva_intoxicacion_nativa_del_ultimo_dia(robot, monkeypatch)
     assert p.j.stats["enfermedades"] == 1
     assert tras_enfermar[0] > 85  # la enfermedad conserva también su estrés nativo
     assert p.mv()["estres"] == pytest.approx(tras_enfermar[0] - alivio())
+
+
+def test_pedido_sin_existencias_no_consume_ni_alivia(robot):
+    p, l, m = _pedido(robot, modo="comer")
+    p.cfg["estres"] = "fuerte"
+    p.mv()["estres"] = 85.
+    p.j.comercio_local.datos["almacenes"] = {
+        l.id: {"dia": p.dia, "stock": {"hist_hamburguesa": 0}}}
+    antes = copy.deepcopy((p.j.dinero, p.j.encima, p.j.comercio_local.datos, p.j.hambre, p.j.sed, p.j.stats))
+    _pagar(m)()
+    assert (p.j.dinero, p.j.encima, p.j.comercio_local.datos, p.j.hambre, p.j.sed, p.j.stats) == antes
+    assert p.mv()["estres"] == 85
