@@ -1,5 +1,6 @@
 """Ejecuta el instalador generado en copias privadas; no abre ningún juego real."""
 import ctypes
+import importlib
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import time
 import pytest
 
 from juego import actualizador as A, edicion_comunidad as E, instalador_comunidad as IC
+from juego import actualizacion_carpetas as AC, actualizacion_finalizar as AF
 from pruebas.test_cheats_actualizaciones import _edicion, _marca
 
 
@@ -367,3 +369,42 @@ def test_instalador_y_recuperacion_nativos_conservan_player(monkeypatch, tmp_pat
         assert not (copia / rel).exists()
     assert not A.obsoleto_borrable("data/musica/menu/player", str(programa))
     assert not A.obsoleto_borrable("data/radio/PLAYER/sub/notas.txt", str(programa))
+
+
+@pytest.mark.parametrize("fallar", [False, True])
+def test_instalador_aislado_reabre_con_token_y_limpia_solo_su_preparacion(monkeypatch, tmp_path, fallar):
+    programa, nueva = _paquete(monkeypatch, tmp_path)
+    monkeypatch.setattr(A, "carpeta_programa", lambda: str(programa))
+    raiz = Path(A.carpeta_trabajo())
+    _poner(raiz, "juego/antiguo.bin", b"descarga anterior conservada")
+    _poner(raiz, "componentes/diario.json", b"diario de componentes conservado")
+    propia = Path(A.preparar_preparacion())
+    token = A.token_preparacion(str(propia))
+    destino = propia / "nueva"
+    nueva.rename(destino)
+    nueva = destino
+    antes = _archivos(programa / "data/source")
+    siguiente = _archivos(nueva / "data/source")
+    bat, copia = _generar(programa, nueva)
+    kernel, handle = _bloquear(programa / "data/source/bloqueado.py", 5) if fallar else (None, None)
+    try:
+        registro, arranque = _ejecutar(bat, programa)
+    finally:
+        if kernel is not None:
+            kernel.CloseHandle(handle)
+    esperado = "--actualizacion-fallida" if fallar else A.ARG_TRAS_ACTUALIZAR
+    assert arranque.split() == [esperado, "--preparacion-actualizacion", token]
+    assert ("TERMINADA mal" if fallar else "TERMINADA bien") in registro
+    assert _archivos(programa / "data/source") == (antes if fallar else siguiente)
+    importlib.reload(AC)
+    monkeypatch.setattr(sys, "argv", [str(programa / A.EJECUTABLE), *arranque.split()])
+    AF.finalizar(str(programa), sys.argv)
+    assert propia.is_dir() and copia.is_dir()
+    if not fallar:
+        monkeypatch.setattr(E, "VERSION", "9.0.0")
+        AF.finalizar(str(programa), sys.argv)
+        assert not propia.exists() and not copia.exists()
+    else:
+        assert _archivos(copia / "data/source") == antes
+    assert (raiz / "juego/antiguo.bin").read_bytes() == b"descarga anterior conservada"
+    assert (raiz / "componentes/diario.json").read_bytes() == b"diario de componentes conservado"

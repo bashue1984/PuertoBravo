@@ -31,7 +31,8 @@ def test_componente_firmado_instalado_no_bloquea_preparacion_principal(monkeypat
         conservados[archivo] = archivo.read_bytes()
     A.comprobar_preparacion()
     propia = Path(A.preparar_preparacion())
-    assert propia == raiz / "juego"
+    assert propia.parent == raiz and propia != raiz / "juego"
+    assert A.token_preparacion(str(propia))
     (propia / "paquete.zip").write_bytes(b"descarga")
     assert A.limpiar()
     assert not propia.exists()
@@ -46,16 +47,18 @@ def test_restos_ajenos_no_se_borran_ni_se_mezclan(tmp_path, rel):
     ajeno = raiz / rel
     ajeno.parent.mkdir(parents=True)
     ajeno.write_bytes(b"ajeno")
-    with pytest.raises(ValueError):
-        AC.preparar(str(raiz), str(programa))
-    assert not AC.limpiar(str(raiz), str(programa))
+    propia = Path(AC.preparar(str(raiz), str(programa)))
+    assert propia.parent == raiz and propia != raiz / "juego"
+    assert ajeno.read_bytes() == b"ajeno"
+    assert AC.limpiar(str(raiz), str(programa))
+    assert not propia.exists()
     assert ajeno.read_bytes() == b"ajeno"
 
 
 def test_marcador_de_otra_instalacion_no_autoriza_limpieza(tmp_path):
     raiz = tmp_path / "trabajo"
-    AC.preparar(str(raiz), str(tmp_path / "uno"))
-    contenido = raiz / "juego" / "paquete.zip"
+    propia = Path(AC.preparar(str(raiz), str(tmp_path / "uno")))
+    contenido = propia / "paquete.zip"
     contenido.write_bytes(b"uno")
     assert not AC.limpiar(str(raiz), str(tmp_path / "dos"))
     assert contenido.read_bytes() == b"uno"
@@ -120,8 +123,8 @@ def test_archivar_legado_no_reconoce_archivos_desconocidos(tmp_path):
     otro.write_bytes(b"conservar")
     assert AC.archivar_legado(str(raiz), str(programa), marca, A.REGISTRO_MODS)
     assert otro.read_bytes() == b"conservar"
-    with pytest.raises(ValueError):
-        AC.comprobar(str(raiz))
+    AC.comprobar(str(raiz))
+    assert otro.read_bytes() == b"conservar"
 
 
 @pytest.mark.parametrize("unidad", [4096, 2 * 1024 * 1024])
