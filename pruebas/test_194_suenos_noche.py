@@ -7,6 +7,7 @@ import json
 import random
 
 import pygame
+import pytest
 
 from juego import cifrado, config, duracion_dia, menus_partidas, opciones_dep, tiempo_real
 from juego import suenos_noche as SN
@@ -123,6 +124,7 @@ def test_un_sueno_en_el_mundo_no_cuenta_y_guardar_guarda_lo_de_verdad(robot, tmp
     assert menus_partidas.escribir_ranura(s, "9")
     guardada = cifrado.leer_json(menus_partidas._archivo("9"))
     assert guardada["jugador"]["dinero"] == 77 and "77 euros" in guardada["resumen"]
+    assert guardada["jugador"]["empresa_temporal"] == antes["jugador"]["empresa_temporal"]
     n = len(app.voz.registro)
     menus_partidas.autoguardar(s)
     assert not any("guardada automáticamente" in x for x in app.voz.registro[n:])
@@ -132,7 +134,21 @@ def test_un_sueno_en_el_mundo_no_cuenta_y_guardar_guarda_lo_de_verdad(robot, tmp
     r = app.partida
     assert r is not s and r is not p and getattr(app, "sueno_mundo", None) is None
     ahora = _sin_lugar(r.a_dict())
-    assert abs(ahora.pop("reloj") - antes.pop("reloj")) < 2       # el reloj de verdad sigue donde estaba, más lo jugado al volver
+    reloj_real = antes.pop("reloj")
+    avance = ahora.pop("reloj") - reloj_real
+    assert 0 <= avance < 2                                       # solo los fotogramas jugados al despertar
+    ca = antes["jugador"]["empresa_temporal"]["relojes"]
+    cb = ahora["jugador"]["empresa_temporal"]["relojes"]
+    era = ca["actual"]
+    assert ca["epocas"][era]["reloj"] == pytest.approx(reloj_real)
+    assert cb["epocas"][era]["reloj"] == pytest.approx(reloj_real + avance)
+    assert cb["total"] - ca["total"] == pytest.approx(avance)
+    assert cb["epocas"][era]["minutos"] - ca["epocas"][era]["minutos"] == pytest.approx(avance)
+    # Comprobados esos tres contadores, todo el resto de la empresa y las épocas debe ser idéntico.
+    for calendario in (ca, cb):
+        calendario.pop("total")
+        calendario["epocas"][era].pop("reloj")
+        calendario["epocas"][era].pop("minutos")
     for d in (ahora, antes):                                       # y lo que corre con cada fotograma jugado: la batería, el tiempo...
         for k in ("mv2_bateria", "jp_t_robo"):
             d["jugador"].pop(k, None)

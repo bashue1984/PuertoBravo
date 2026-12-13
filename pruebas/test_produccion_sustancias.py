@@ -178,7 +178,13 @@ def test_guardar_reencarnar_y_viajar_no_duplican_descubrimiento_o_recursos(robot
     s.tiempo(r["minutos"])
     esperado = copy.deepcopy(t)
     descubrimiento = copy.deepcopy(p.j.comunidad.empresa_temporal)
+    # Guardar captura la fecha activa, ajustada directamente por esta preparación,
+    # sin sumar minutos vividos ni cambiar planos, existencias o recibos.
+    era = ET.epoca(p)
+    assert descubrimiento["relojes"]["actual"] == era
+    descubrimiento["relojes"]["epocas"][era].update(dia=p.dia, reloj=float(p.reloj))
     datos = json.loads(json.dumps(p.a_dict()))
+    assert datos["jugador"]["empresa_temporal"] == descubrimiento
     p.cargar_dict(datos)
     s = p.sis.produccion_sustancias
     actual = s.taller(r)
