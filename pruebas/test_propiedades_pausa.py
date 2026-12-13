@@ -1,0 +1,227 @@
+"""La pausa de la otra época mantiene solo obligaciones de propiedad reales."""
+import copy
+
+import pytest
+
+from juego import ciclo_vida as C, empresa_temporal as ET, patrimonio_epocas as PE
+from juego import reloj_epocas as RE, propiedades_pausa as P, vidas_epocas as V
+from juego import familia_historica as F, constructor as CO, propietarios_contratados as PC
+from juego import taller_modelos as TM
+from juego.historia_ajustes import AJ
+from pruebas.test_historica import partida, pasado, ir
+from pruebas.test_patrimonio_epocas import negocio
+from pruebas.test_184_constructor import _con_casa, NADA
+
+
+def base(robot):
+    p = partida(robot, vida_realista=False, suenos_noche=False, sucesos=False,
+        constructor_inspecciones="nunca", permitir_trucos=False)
+    p.personas[:] = []
+    p.j.dinero = 1000000
+    RE.guardar(p)
+    return p
+
+
+def tiempo(p, minutos):
+    # Es el evento de tiempo efectivamente transcurrido que recibe el reloj nativo.
+    p.eventos.emitir("tiempo", minutos=minutos, dt=0.)
+    p.eventos.emitir("pasar_horas", horas=minutos / 60, dormir=False)
+
+
+def test_negocio_original_cobra_ausencia_real_no_fecha_y_no_otro_bolsillo(robot):
+    p = base(robot)
+    l = negocio(p)
+    p.j.propiedades.append(l.id)
+    tasa = PE.ingreso_diario(p, l)
+    dinero = p.j.dinero
+    p.dia, p.reloj = 73, 321
+    pasado(p)
+    p.dia, p.reloj = 8, 45
+    temporal = p.j.dinero
+    tiempo(p, 2880)
+    assert p.j.dinero == temporal
+    ir(p, "casa_abuela")
+    assert (p.dia, p.reloj) == (73, 321)
+    assert p.j.dinero == dinero + tasa * 2
+    fin = copy.deepcopy((p.j.dinero, P.estado(p), p.j.propiedades))
+    P.volver(p)
+    assert (p.j.dinero, P.estado(p), p.j.propiedades) == fin
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    q = robot.p
+    P.volver(q)
+    assert q.j.dinero == fin[0]
+    pasado(q)
+    assert (q.dia, q.reloj) == (8, 45)
+    tiempo(q, 1440)
+    ir(q, "casa_abuela")
+    assert q.j.dinero == fin[0] + PE.ingreso_diario(q, q.lugares[l.id])
+
+
+@pytest.mark.parametrize("cobro", ["mano", "banco", "recoger"])
+def test_titulos_compartidos_cobran_una_vez_y_conservan_97_anios(robot, cobro):
+    p = base(robot)
+    p.j.cobro_negocios = cobro
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = PE.precio(p, l) + 1000
+    assert PE.comprar(p, l)
+    e = p.hon_emp(l)
+    e["nivel"], e["emp"], e["encargado"] = 2, 1, True
+    tasa = PE.ingreso_diario(p, l)
+    antes = p.j.dinero if cobro == "mano" else p.j.banco if cobro == "banco" else p.j.cajas.get(l.id, 0)
+    tiempo(p, 1440)
+    despues = p.j.dinero if cobro == "mano" else p.j.banco if cobro == "banco" else p.j.cajas.get(l.id, 0)
+    assert despues == antes + tasa
+    P.dia(p)
+    assert (p.j.dinero if cobro == "mano" else p.j.banco if cobro == "banco" else p.j.cajas[l.id]) == despues
+    ir(p, "casa_abuela")
+    assert l.id in p.j.propiedades and p.hon_emp(l)["nivel"] == 2
+    cobros = [r for r in PE.libro(p)["llegadas"].values() if r["dias"]]
+    assert len(cobros) == 1 and cobros[0]["negocios"] == tasa * PE.dias_acumulados()
+    pasado(p)
+    ir(p, "casa_abuela")
+    cobros = [r for r in PE.libro(p)["llegadas"].values() if r["dias"]]
+    assert len(cobros) == 2 and sum(r["negocios"] for r in cobros) == 2 * tasa * PE.dias_acumulados()
+
+
+def test_reloj_parado_fecha_falsa_y_marmota_no_duplican_ni_pierden_trabajo(robot):
+    p = base(robot)
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = PE.precio(p, l) + 100
+    assert PE.comprar(p, l)
+    dinero, tasa = p.j.dinero, PE.ingreso_diario(p, l)
+    p.dia += 900
+    P.dia(p)
+    tiempo(p, 0)
+    assert p.j.dinero == dinero
+    # El mismo día visible puede contener tiempo real con el calendario detenido.
+    fecha = p.dia
+    tiempo(p, 720)
+    assert p.j.dinero == dinero
+    tiempo(p, 720)
+    assert p.dia == fecha and p.j.dinero == dinero + tasa
+    tiempo(p, 1440)
+    assert p.dia == fecha and p.j.dinero == dinero + 2 * tasa
+
+
+def test_casa_historica_pagada_avanza_fuera_sin_envejecer_familia(robot, monkeypatch):
+    p = base(robot)
+    s = pasado(p)
+    p.j.dinero = 20000
+    monkeypatch.setitem(AJ.n, "dias_obra", 2)
+    assert F.construir(s)
+    familia = copy.deepcopy(V.actual(p)["familia"])
+    historico = C.cuerpo(p)["id"]
+    ir(p, "casa_abuela")
+    cartera = p.j.dinero
+    tiempo(p, 1440)
+    F.obra_ausencia(p.sis.historica)
+    assert not V.actual(p)["familia"]["obra"]["terminada"]
+    tiempo(p, 1440)
+    F.obra_ausencia(p.sis.historica)
+    f = V.actual(p)["familia"]
+    assert f["obra"]["terminada"] and f["obra"]["pagado"] == familia["obra"]["pagado"]
+    assert f["nacimiento"] == familia["nacimiento"]
+    assert p.j.dinero == cartera
+    pasado(p)
+    assert C.cuerpo(p)["id"] == historico
+    assert p.j.propiedades.count("pb1929_casa_familiar") == 1
+
+
+@pytest.mark.parametrize("contrata", ["media", "obreros", "tu"])
+def test_obra_native_ausente_resuelve_con_dueno_material_y_jornal(robot, monkeypatch, contrata):
+    p = base(robot)
+    CO.colocar(p, forzar=True)
+    pr = _con_casa(p)
+    assert CO.empezar_obra(p, "par_pb_puerto", contrata, obreros=2, rng=NADA)
+    pr["obra"]["material"] = dict(CO.falta_total(pr))
+    o = copy.deepcopy(pr["obra"])
+    caja = p.j.dinero
+    monkeypatch.setattr(P, "random", NADA)
+    pasado(p)
+    otro_dinero = p.j.dinero
+    tiempo(p, 2880)
+    assert p.j.dinero == otro_dinero
+    ir(p, "casa_abuela")
+    pr = CO.proyecto(p, "par_pb_puerto")
+    if contrata == "tu":
+        assert pr["obra"] == o and p.j.dinero == caja
+    else:
+        assert pr.get("hecho") or pr["obra"]["avance"] > o["avance"]
+        assert p.j.dinero == caja - (4 * CO.AJ.entero("obrero_jornal") if contrata == "obreros" else 0)
+    fotografia = copy.deepcopy((pr, p.j.dinero))
+    P.volver(p)
+    assert (CO.proyecto(p, "par_pb_puerto"), p.j.dinero) == fotografia
+
+
+def test_obreros_sin_dinero_no_cobran_al_otro_cuerpo(robot, monkeypatch):
+    p = base(robot)
+    CO.colocar(p, forzar=True)
+    pr = _con_casa(p)
+    assert CO.empezar_obra(p, "par_pb_puerto", "obreros", obreros=2, rng=NADA)
+    pr["obra"]["material"] = dict(CO.falta_total(pr))
+    p.j.dinero = p.j.banco = 0
+    pasado(p)
+    p.j.dinero = 99999
+    tiempo(p, 2880)
+    assert p.j.dinero == 99999
+    monkeypatch.setattr(P, "random", NADA)
+    ir(p, "casa_abuela")
+    pr = CO.proyecto(p, "par_pb_puerto")
+    assert pr["obra"]["obreros"] == 0 and pr["obra"]["avance"] == 0
+    assert p.j.dinero == p.j.banco == 0
+
+
+@pytest.mark.parametrize("material", [0, 20])
+def test_banco_autorizado_real_usa_su_material_y_stock_al_regresar(robot, monkeypatch, material):
+    p = base(robot)
+    l = next(l for l in p.lugares.values() if l.tipo == "taller_armas" and p.mapas[l.mapa].epoca is None)
+    p.imp()["locales"].append(l.id)
+    p.arm()["material"] = material
+    mid = "pistola"
+    receta = TM.modelo(mid, p)
+    assert receta and p.sis.taller_armas.encargar(mid, 2)
+    monkeypatch.setattr(p, "arm_riesgo", lambda: 0)
+    pasado(p)
+    tiempo(p, 2880)
+    assert p.arm()["material"] == 0 and not p.j.taller_armas.stock
+    ir(p, "casa_abuela")
+    n = p.j.taller_armas.stock.get(mid, 0)
+    assert n == (2 if material else 0)
+    assert p.arm()["material"] == material - n * receta["material"]
+    stock = copy.deepcopy((p.arm(), p.j.taller_armas.a_dict()))
+    P.volver(p)
+    assert (p.arm(), p.j.taller_armas.a_dict()) == stock
+
+
+def test_sueldo_de_encargado_no_confunde_fecha_de_cada_epoca(robot):
+    p = base(robot)
+    pasado(p)
+    l = negocio(p)
+    p.j.dinero = PE.precio(p, l)
+    assert PE.comprar(p, l)
+    p.dia = 400
+    puesto = p.j.empresa[l.id]["antiguo_propietario"]
+    PC.dia(p)
+    assert puesto["cobrado"] == 0
+    tiempo(p, 1440)
+    assert puesto["cobrado"] == PC.sueldo(p, l)
+    PC.dia(p)
+    assert puesto["cobrado"] == PC.sueldo(p, l)
+
+
+def test_sigue_y_red_no_activan_excepcion(robot):
+    p = base(robot)
+    p.cfg["epoca_presente"] = "sigue"
+    antes = copy.deepcopy(ET.consultar(p))
+    P.salir(p)
+    P.volver(p)
+    P.dia(p)
+    assert ET.consultar(p) == antes
+    p.cfg["epoca_presente"] = "pausa"
+    p.en_servidor = True
+    P.salir(p)
+    P.volver(p)
+    P.dia(p)
+    assert ET.consultar(p) == antes

@@ -3,6 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as FC, vidas_epocas as V
+from . import reloj_epocas as RE
 from .historia_ajustes import AJ, numero
 from .i18n import tr
 
@@ -126,6 +127,8 @@ def construir(s):
     V.estado(p)["casas"][hogar.id] = linea(s)["id"]
     f["obra"] = {"desde": p.dia, "hasta": p.dia + max(1, int(numero("dias_obra", 1))),
                  "pagado": coste, "terminada": False, "dueno": C.cuerpo(p)["id"]}
+    if RE.activo(p):
+        f["obra"]["ausencia_minutos"] = RE.transcurrido(p) - RE.transcurrido(p, V.PASADO)
     p.decir(tr("Contratas la construcción de la casa familiar. La obra avanzará con el calendario."), True)
     return True
 
@@ -200,7 +203,29 @@ def _crianza(s):
         p.decir(tr("Hoy los niños comparten una actividad reflejada en tus elecciones guardadas: {actividad}. El registro conserva el resultado original, sin inventar calificaciones.").format(actividad=nombre))
 
 
+def obra_ausencia(s):
+    """La casa ya pagada continúa; no adelanta embarazo ni edades de la familia."""
+    p, l = s.p, linea(s)
+    if not RE.activo(p) or l is None:
+        return
+    obra = l.get("familia", {}).get("obra")
+    if not isinstance(obra, dict) or obra.get("terminada") or not obra.get("pagado"):
+        return
+    ahora = RE.transcurrido(p) - RE.transcurrido(p, V.PASADO)
+    antes = obra.setdefault("ausencia_minutos", ahora)
+    dias = max(0, math.floor((ahora - antes) / 1440))
+    obra["ausencia_minutos"] = antes + dias * 1440
+    obra["hasta"] -= dias
+    reloj = RE.reloj(p, V.PASADO)
+    dia = p.dia if V.epoca(p) == V.PASADO else (reloj or {}).get("dia", 0)
+    if dia >= obra["hasta"]:
+        obra["terminada"] = True
+        aplicar_casa(s)
+        p.decir(tr("La casa familiar está terminada. Ya puedes vivir en ella y criar a tu familia."), True)
+
+
 def actualizar(s):
+    obra_ausencia(s)
     if not s.activa():
         return
     p, f = s.p, datos(s)

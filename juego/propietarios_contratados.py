@@ -2,7 +2,7 @@
 import copy
 
 from . import vidas_epocas as V, locales as LO, rehabilitacion as RH
-from . import sucesion_laboral as SL
+from . import sucesion_laboral as SL, reloj_epocas as RE
 from .honrado import AJ as HON
 from .ajustes import Ajustes
 
@@ -29,7 +29,10 @@ def contratar(p, l, precio):
     puesto = {"id": anterior.get("id") if anterior else None,
         "nombre": anterior["nombre"] if anterior else LO.dueno_de(p, l),
         "lugar": l.id, "era": era, "rol": "encargado", "desde": p.dia,
-        "ultimo": p.dia, "cobrado": 0, "recibos": []}
+        "ultimo": p.dia, "cobrado": 0, "recibos": [],
+        "dias_epoca": {RE.epoca(p): p.dia} if RE.activo(p) else {}}
+    if RE.activo(p):
+        puesto["ultimo_minuto"] = RE.transcurrido(p)
     e["antiguo_propietario"] = puesto
     e["encargado"] = True
     local = p.j.locales.get(l.id)
@@ -93,7 +96,21 @@ def dia(p):
         l = p.lugares.get(lid)
         if not isinstance(puesto, dict) or l is None or lid not in p.j.propiedades:
             continue
-        dias = max(0, p.dia - puesto["ultimo"])
-        puesto["ultimo"] = max(p.dia, puesto["ultimo"])
+        if RE.activo(p) and RE.consultar(p):
+            ahora = RE.transcurrido(p)
+            antes = puesto.setdefault("ultimo_minuto", ahora)
+            dias = max(0, int((ahora - antes) // 1440))
+            puesto["ultimo_minuto"] = antes + dias * 1440
+            recibo = "minuto:" + str(puesto["ultimo_minuto"])
+        elif RE.activo(p):
+            era = RE.epoca(p)
+            marcas = puesto.setdefault("dias_epoca", {})
+            dias = max(0, p.dia - marcas.get(era, p.dia - 1))
+            marcas[era] = max(p.dia, marcas.get(era, p.dia))
+            recibo = "dia:" + era + ":" + str(p.dia)
+        else:
+            dias = max(0, p.dia - puesto["ultimo"])
+            puesto["ultimo"] = max(p.dia, puesto["ultimo"])
+            recibo = "dia:" + str(p.dia)
         if dias:
-            abonar(p, l, dias, "dia:" + str(p.dia))
+            abonar(p, l, dias, recibo)

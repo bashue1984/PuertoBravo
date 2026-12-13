@@ -18,6 +18,7 @@ Subsistema p.sis.presente, con su estado en j.presente (subsistemas.py). Escucha
 epocas.al_cambiar_mapa. La frase de la vuelta está en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
 from .subsistemas import Estado, Subsistema, registrar
+from . import reloj_epocas as RE, propiedades_pausa as PP
 
 
 class EstadoPresente(Estado):
@@ -55,9 +56,14 @@ class PresenteEnPausa(Subsistema):
         """Lo que la partida hace cada día en el presente (Partida._cobrar_negocios), salvo con el presente en pausa."""
         if not self.pausado():
             lo_del_presente()
+        elif RE.activo(self.p):
+            PP.dia(self.p)
 
     def _al_cambiar(self, antes, despues, textos):
         p, e = self.p, self.j.presente
+        if RE.activo(p):
+            e.desde = None
+            return
         if antes is None and despues is not None:            # te vas del presente
             e.desde = p.dia
         elif antes is not None and despues is None:          # vuelves
