@@ -613,13 +613,14 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_FORO_183C:
         v = f183c.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    for archivo, clave in (("infancia.json", "infancia_actividades"), ("infancia_compras.json", "infancia_compras"), ("infancia_familia.json", "infancia_familia"),
+    for archivo, clave in (("infancia.json", "infancia_autonomia"), ("infancia.json", "infancia_actividades"), ("infancia_compras.json", "infancia_compras"), ("infancia_familia.json", "infancia_familia"),
                            ("combate_sin_armas.json", "combate_sin_armas"), ("cuidados_mayores.json", "actividades_mayores"),
                            ("infancia_pertenencias.json", "infancia_pertenencias"),
                            ("prision_prologo.json", "prision_prologo"),
                            ("estres_personas.json", "estres_personas"),
                            ("comercios_historicos.json", "comercios_historicos"),
                            ("interiores_fisicos.json", "interiores_fisicos"),
+                           ("premisas_epocas.json", "premisas_epocas"),
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
                            ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("posesion.json", "posesion"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),
                            ("produccion_sustancias.json", "produccion_sustancias"), ("comida_peligrosa.json", "comida_peligrosa"),

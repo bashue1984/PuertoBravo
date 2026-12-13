@@ -14,6 +14,7 @@ from pruebas.test_nucleo_espiritu import escenario as nucleo
 from juego import premisas_reservas as R, ciclo_vida as C, vidas_epocas as V, empresa_temporal as ET
 from juego import menus_juego, combate_interiores as CI, plano_interior, locales as LO, necesidades_npc as N
 from juego.mundo import Lugar
+from juego import mundo
 from juego.personal_interiores import clave
 from juego.menus import Menu
 from pruebas.test_historica import partida, pasado, ir
@@ -403,3 +404,10 @@ def test_cache_ausente_no_descarta_la_unica_ficha_del_dependiente(robot):
     assert q.tr_bolsillo == bolsillo and q.tag == "interior_tienda"
     p.personas.append(q)
     assert personal.retirar(l) and q.tag is None
+
+
+def test_base_sin_mod_tiene_seccion_vacia_sin_referencias_ajenas():
+    datos = mundo.cargar_datos(con_mods=False, traducir=False)
+    assert datos["premisas_epocas"] == []
+    assert datos["infancia_autonomia"][0]["edad_min"] == 16
+    assert not any(f.get("id") == "new_calder" for f in datos["mapas"])
