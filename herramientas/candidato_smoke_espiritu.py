@@ -42,6 +42,20 @@ def _ir(p, ident, pygame, nativas):
     return l
 
 
+def _diferencias_mundo(actual, esperado, ruta="", salida=None):
+    """Diagnóstico acotado de la sesión sintética, sin volcar el mundo entero."""
+    salida = [] if salida is None else salida
+    if len(salida) >= 20 or actual == esperado:
+        return salida
+    if isinstance(actual, dict) and isinstance(esperado, dict):
+        for clave in sorted(set(actual) | set(esperado)):
+            _diferencias_mundo(actual.get(clave, "<ausente>"), esperado.get(clave, "<ausente>"),
+                               ruta + "." + str(clave), salida)
+    else:
+        salida.append({"ruta": ruta, "actual": repr(actual)[:200], "esperado": repr(esperado)[:200]})
+    return salida
+
+
 def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destino):
     """Solo permite el recibo del cruce real; todas las cajas y los planos siguen íntegros."""
     from juego import mundo_compartido as MC, empresa_temporal as ET
@@ -73,6 +87,8 @@ def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destin
         "cuerpo": cuerpo_destino, "dias": P.dias_acumulados() if origen == "1929" else 0,
         "negocios": 0, "rentas": 0}
     # No se transportó equipo ni se fabricó nada: el resto del libro, incluidos sus planos, debe ser idéntico.
+    if actual != esperado:
+        print("DIFERENCIAS MUNDO:", json.dumps(_diferencias_mundo(actual, esperado), ensure_ascii=False), flush=True)
     return {"recibo": valido, "mundo": actual == esperado}
 
 
