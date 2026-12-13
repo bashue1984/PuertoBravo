@@ -195,3 +195,44 @@ def test_retroceso_valores_invalidos_y_limites_no_muta_al_leer(robot):
     assert p.tru()['velocidad'] == 40
     m.ajustar(-1)
     assert p.tru()['velocidad'] == 35
+
+
+@pytest.mark.parametrize('en_vehiculo', [False, True])
+def test_retroceso_marmota_comparte_interruptor_y_ayuda_con_trucos(robot, en_vehiculo):
+    p = iniciar(robot)
+    if en_vehiculo:
+        x, y = p.pos()
+        vehiculo = p.crear_vehiculo('sedan', x, y, 0, None)
+        p._subir(vehiculo, False, callar=True)
+    definicion = trucos.POR_ID['dia_marmota']
+    robot.tecla(pygame.K_BACKSPACE)
+    m = robot.app.pila[-1]
+    assert isinstance(m, TT.VelocidadMundo)
+    opciones = [o for o in m.opciones if o.texto.startswith(definicion['nombre'] + ':')]
+    assert len(opciones) == 1 and opciones[0].ayuda == definicion['ayuda']
+    m.i = m.opciones.index(opciones[0])
+    robot.tecla(pygame.K_F1)
+    assert definicion['ayuda'] in robot.app.voz.registro[-1]
+    reloj, velocidad = p.reloj, p.tru()['velocidad']
+    robot.tecla(pygame.K_RETURN)
+    assert p.truco_guardado('dia_marmota') and p.truco('dia_marmota')
+    assert p.tru()['activos'].count('dia_marmota') == 1
+    assert p.reloj == reloj and p.tru()['velocidad'] == velocidad
+    robot.tecla(pygame.K_ESCAPE)
+    categoria = next(c for c in trucos.CATEGORIAS if c['id'] == definicion['categoria'])
+    menus_trucos.menu_categoria(p, categoria)
+    cheats = robot.app.pila[-1]
+    opciones = [o for o in cheats.opciones if o.texto.startswith(definicion['nombre'] + ':')]
+    assert len(opciones) == 1 and opciones[0].texto.endswith('sí')
+    cheats.i = cheats.opciones.index(opciones[0])
+    robot.tecla(pygame.K_LEFT)
+    assert not p.truco_guardado('dia_marmota')
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_BACKSPACE)
+    m = robot.app.pila[-1]
+    opciones = [o for o in m.opciones if o.texto.startswith(definicion['nombre'] + ':')]
+    assert len(opciones) == 1 and opciones[0].texto.endswith('no')
+    p.cfg['permitir_trucos'] = False
+    m.i = m.opciones.index(opciones[0])
+    robot.tecla(pygame.K_RETURN)
+    assert not p.truco_guardado('dia_marmota')
