@@ -62,6 +62,13 @@ def _contexto(p, actor=None):
         if not E.puede_actuar(p) or p.j.salud <= 0 or C.estado(p).get("muerte_pendiente"):
             return None
         objetivo = origen
+    elif isinstance(actor, dict):
+        if (not any(actor is f for f in p.j.banda_gente) or not actor.get("id")
+                or any(actor.get(k) for k in ("muerto", "desaparecido", "pendiente"))
+                or not isinstance(actor.get("baja", 0), (int, float))
+                or not math.isfinite(actor.get("baja", 0)) or actor.get("baja", 0) > p.dia):
+            return None
+        objetivo = C.cuerpo(p, actor)
     else:
         from . import necesidades_npc as N, realismo_npc as R
         if not N.humano(actor) or not R._valido(p, actor) or actor.salud <= 0:
