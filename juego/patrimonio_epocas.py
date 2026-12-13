@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E
+from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E, epocas as EP
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC
 from .imperio import TIPOS as TIPOS_IMPERIO
@@ -314,13 +314,23 @@ def opciones_movil(p):
         ayuda=tr("Compra y administra edificios de la otra época, incluidos monumentos, sin viajar. Los títulos adquiridos se conservan entre tus dos vidas; cada retorno real desde 1929 liquida los alquileres contratados y negocios operativos."))]
 
 
+
+def nombre_remoto(p, nombre, mapa):
+    anio = EP.epoca_mapa(p, mapa)
+    if anio is None:
+        return tr("{nombre}. Presente. Gestión remota").format(nombre=nombre)
+    if anio == 1929:
+        return tr("{nombre}. 1929 / época pasada. Gestión remota").format(nombre=nombre)
+    return tr("{nombre}. Época {anio}. Gestión remota").format(nombre=nombre, anio=anio)
+
+
 def menu_mapas(p):
     if not permitido(p):
         return
     era = ET.epoca(p)
     mapas = [(mid, m) for mid, m in p.mapas.items()
              if (V.PASADO if getattr(m, "epoca", None) == 1929 else V.PRESENTE) != era]
-    opciones = [Opcion(m.nombre, lambda mid=mid: menu_edificios(p, mid),
+    opciones = [Opcion(nombre_remoto(p, m.nombre, mid), lambda mid=mid: menu_edificios(p, mid),
         ayuda=tr("Abre los inmuebles de esta localidad. Solo se gestiona su propiedad; no se usan sus servicios a distancia."))
         for mid, m in mapas if any(edificio(p, l) and l.mapa == mid for l in p.lugares.values())]
     p.app.abrir(Menu(p.app, tr("Localidades de la otra época"), opciones))
@@ -329,10 +339,10 @@ def menu_mapas(p):
 def menu_edificios(p, mapa):
     if not permitido(p) or mapa not in p.mapas:
         return
-    opciones = [Opcion(l.nombre, lambda l=l: menu_inmueble(p, l),
-        ayuda=tr("Abre el precio, la compra y la dirección del inmueble. El menú permanece abierto después de cada gestión."))
+    opciones = [Opcion(nombre_remoto(p, l.nombre, l.mapa), lambda l=l: menu_inmueble(p, l),
+        ayuda=tr("Abre el precio, la compra y la dirección del inmueble. La etiqueta indica su época; solo gestionas la propiedad, sin viajar ni usar sus servicios a distancia. El menú permanece abierto después de cada gestión."))
         for l in p.lugares.values() if l.mapa == mapa and edificio(p, l)]
-    p.app.abrir(Menu(p.app, p.mapas[mapa].nombre, opciones))
+    p.app.abrir(Menu(p.app, nombre_remoto(p, p.mapas[mapa].nombre, mapa), opciones))
 
 
 def menu_inmueble(p, l):
@@ -410,5 +420,5 @@ def menu_inmueble(p, l):
         ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m),
             ayuda=tr("Cierra únicamente esta gestión y vuelve a la lista de inmuebles.")))
         return ops
-    m = Menu(p.app, lambda: l.nombre + ". " + tr("Gestión entre épocas"), opciones)
+    m = Menu(p.app, lambda: nombre_remoto(p, l.nombre, l.mapa), opciones)
     p.app.abrir(m)
