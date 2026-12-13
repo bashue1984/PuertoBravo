@@ -1,5 +1,7 @@
 # Childhood choice journal — next update
 
+> **Archived prerequisite record.** The journal mechanics below remain useful, but its opening statement that the historical chapter is not included describes the earlier batch. Historical family life, house construction and summaries from this journal are implemented in the [current player guide](community-1.8.6.1.md). See the [current backlog status](backlog-status-1.8.6.1.md) for remaining work and release acceptance.
+
 This next-update prerequisite records real childhood choices for a later historical family chapter. The historical chapter, historical relationships and house construction are not included here.
 
 Each completed school, home-study, homework, park, play, friendship or other non-care activity records its stable activity ID, type, outcome, calendar day and biological age against the character's saved body ID. Names and voices are not identity keys. Successful completion, an unsuccessful answer treated as practice, and repeated practice are recorded separately.

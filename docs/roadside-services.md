@@ -1,5 +1,7 @@
 # Roadside food services
 
+> **Archived batch record.** The scope below describes the earlier roadside batch. Its statements that whole-service-area ownership, shared accounts, jobs and guided shopping remain future work are superseded by the implemented systems in [Service-area businesses](service-area-businesses.md) and the [current player guide](community-1.8.6.1.md). See the [current backlog status](backlog-status-1.8.6.1.md) for remaining work and release acceptance.
+
 Development source only; release availability follows the normal verification and publication process. This does not establish a local installation.
 
 Four places extend the existing historic-shop system:
