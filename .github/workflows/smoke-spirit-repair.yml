@@ -27,6 +27,6 @@ jobs:
       - name: Arquitectura primero
         run: python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --tb=short
       - name: Nombres y sintaxis
-        run: python -m ruff check --select E9,F63,F7,F82 herramientas/candidato_smoke_espiritu.py pruebas/test_candidato_smoke_espiritu.py
+        run: python -m ruff check --select E9,F63,F7,F82 juego/partida.py herramientas/candidato_smoke_espiritu.py pruebas/test_candidato_smoke_espiritu.py pruebas/test_guardado_mundo_idiomas.py
       - name: Transiciones reales y controles negativos
-        run: python -m pytest pruebas/test_candidato_smoke_espiritu.py -q --tb=short
+        run: python -m pytest pruebas/test_candidato_smoke_espiritu.py pruebas/test_guardado_mundo_idiomas.py pruebas/test_guardado_estado_comunidad.py -q --tb=short

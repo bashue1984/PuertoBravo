@@ -174,15 +174,16 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     UI.abrir(p)
     elegir(app, pygame, "Reencarnar")
     elegir(app, pygame, "Sí, reencarnar")
-    comprobar(recibo, COMPROBACIONES[4],
-        app.partida is p and C.cuerpo(p)["id"] != pasado and C.edad(p) == 18
-        and not E.en_espiritu(p) and p.j.hab["punteria"] == 2468 and p.j.salud_max == 250
-        and not p.j.heridas.zonas and not p.j.heridas.sangra and not p.j.heridas.shock
-        and not p.j.salud_vida.enferma and not p.j.salud_vida.muletas
-        and not p.j.vida_mas.cronica and not p.j.vida_mas.diagnosticada
-        and p.j.salud_vida.seguro and p.j.salud_vida.cicatrices == ["en el brazo"]
-        and p.j.dinero == dinero and p.j.objetos == objetos and _mundo_igual(p, mundo)
-        and (p.dia, p.reloj, p.mundo.id, p.pos()) == lugar)
+    criterios = {"partida": app.partida is p, "identidad": C.cuerpo(p)["id"] != pasado,
+        "edad": C.edad(p) == 18, "cuerpo": not E.en_espiritu(p),
+        "habilidad": p.j.hab["punteria"] == 2468, "salud_max": p.j.salud_max == 250,
+        "heridas": not p.j.heridas.zonas and not p.j.heridas.sangra and not p.j.heridas.shock,
+        "enfermedad": not p.j.salud_vida.enferma and not p.j.salud_vida.muletas,
+        "cronica": not p.j.vida_mas.cronica and not p.j.vida_mas.diagnosticada,
+        "seguro": bool(p.j.salud_vida.seguro), "cicatrices": p.j.salud_vida.cicatrices == ["en el brazo"],
+        "dinero": p.j.dinero == dinero, "objetos": p.j.objetos == objetos,
+        "mundo": _mundo_igual(p, mundo), "lugar": (p.dia, p.reloj, p.mundo.id, p.pos()) == lugar}
+    comprobar(recibo, COMPROBACIONES[4], all(criterios.values()), criteria=criterios)
     ident = C.cuerpo(p)["id"]
     app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
     p = app.partida
@@ -196,10 +197,10 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     foco, xp = p.j.foco, p.j.hab["punteria"]
     p.j.foco, p.j.hab["punteria"] = 0, 0
     json.dumps(p.a_dict(), allow_nan=False)
-    comprobar(recibo, COMPROBACIONES[6],
-        E.datos(p)["reencarnaciones"] == 10 and E.forma(p)["ilimitados"]
-        and p.j.foco == foco and p.j.hab["punteria"] == xp
-        and math.isfinite(foco) and math.isfinite(xp))
+    criterios = {"reencarnaciones": E.datos(p)["reencarnaciones"] == 10,
+        "ilimitados": bool(E.forma(p)["ilimitados"]), "foco": p.j.foco == foco,
+        "habilidad": p.j.hab["punteria"] == xp, "finitos": math.isfinite(foco) and math.isfinite(xp)}
+    comprobar(recibo, COMPROBACIONES[6], all(criterios.values()), criteria=criterios)
 
     p = _adulto(app, pygame, nativas)
     ident, dinero = C.cuerpo(p)["id"], p.j.dinero
@@ -212,11 +213,11 @@ def _espiritu(app, pygame, recibo, comprobar, elegir, nativas):
     p.j.salud = 0
     p.morir()
     nativas["_al_juego"](app, pygame)
-    comprobar(recibo, COMPROBACIONES[7],
-        app.partida is p and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
-        and p.j.dinero == dinero - coste and p.dia * 1440 + p.reloj == antes + 360
-        and not p.j.heridas.sangra and p.j.salud == p.j.salud_max
-        and _mundo_igual(p, mundo))
+    criterios = {"partida": app.partida is p, "identidad": C.cuerpo(p)["id"] != ident,
+        "edad": C.edad(p) == 18, "dinero": p.j.dinero == dinero - coste,
+        "tiempo": p.dia * 1440 + p.reloj == antes + 360, "sangrado": not p.j.heridas.sangra,
+        "salud": p.j.salud == p.j.salud_max, "mundo": _mundo_igual(p, mundo)}
+    comprobar(recibo, COMPROBACIONES[7], all(criterios.values()), criteria=criterios)
     p = _adulto(app, pygame, nativas)
     comprobar(recibo, COMPROBACIONES[8], not E.datos(p) and not E.en_espiritu(p))
 
@@ -265,21 +266,23 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
         p.eventos.emitir("tiempo", minutos=30 / p.segundos_por_minuto(), dt=30)
         if r["estado"] != "activo":
             break
-    comprobar(recibo, COMPROBACIONES[10],
-        r["estado"] == "cobrado" and len(r["entregados"]) == 4 and r["carga"] == 0
-        and b["stock"] == 60 and b["reparto_npc"]["salarios"] == 8
-        and efectivo() == fondos and p.j.dinero == dinero and r["bolsillo"]["dinero"] == 8)
+    criterios = {"estado": r["estado"] == "cobrado", "entregados": len(r["entregados"]) == 4,
+        "carga": r["carga"] == 0, "stock": b["stock"] == 60, "salarios": b["reparto_npc"]["salarios"] == 8,
+        "fondos": efectivo() == fondos, "dinero_jugador": p.j.dinero == dinero,
+        "dinero_trabajador": r["bolsillo"]["dinero"] == 8}
+    comprobar(recibo, COMPROBACIONES[10], all(criterios.values()), criteria=criterios)
     p.cfg["vida_realista"] = False
     v = s._npc_vehiculo
     l = _ir(p, "mercado_pb", pygame, nativas)
     v.bateria = 6
     dinero, caja, fecha = p.j.dinero, b["caja"], p.dia * 1440 + p.reloj
     carga = EV.cargar(p, v, l)
-    comprobar(recibo, COMPROBACIONES[11],
-        carga and math.isclose(v.bateria, 20) and math.isclose(v.bateria_credito, 0)
-        and p.j.dinero == dinero - 7 and b["caja"] == caja
-        and math.isclose(p.dia * 1440 + p.reloj - fecha, 120)
-        and not EV.cargar(p, v, l))
+    criterios = {"carga": bool(carga), "bateria": math.isclose(v.bateria, 20),
+        "credito": math.isclose(v.bateria_credito, 0), "dinero": p.j.dinero == dinero - 7,
+        "caja": b["caja"] == caja, "tiempo": math.isclose(p.dia * 1440 + p.reloj - fecha, 120)}
+    if all(criterios.values()):
+        criterios["no_repetida"] = not EV.cargar(p, v, l)
+    comprobar(recibo, COMPROBACIONES[11], all(criterios.values()), criteria=criterios)
     p.j.mochila = []
     p.pasar_horas(24)
     EL.consumir(s)
@@ -294,10 +297,10 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
     elegir(app, pygame, "Devolver botellas")
     primero = p.j.dinero
     elegir(app, pygame, "Devolver botellas")
-    comprobar(recibo, COMPROBACIONES[12],
-        primero == dinero + 1 and p.j.dinero == primero
-        and s._libro()["envases"]["caja"] == fianzas - 1
-        and sum(x.get("id") == EL.OBJETO for x in p.j.mochila) == 1)
+    criterios = {"devolucion": primero == dinero + 1, "no_repetida": p.j.dinero == primero,
+        "fianza": s._libro()["envases"]["caja"] == fianzas - 1,
+        "envases": sum(x.get("id") == EL.OBJETO for x in p.j.mochila) == 1}
+    comprobar(recibo, COMPROBACIONES[12], all(criterios.values()), criteria=criterios)
     l = _ir(p, "trapero_hierro", pygame, nativas)
     s = p.sis.trapero
     compra = next(o for o in s.ofertas(l, "comprar") if o["id"] == "mueble_silla")
@@ -314,11 +317,13 @@ def _recursos(app, pygame, recibo, comprobar, elegir, nativas):
     dinero, piezas, fecha, estado = p.j.dinero, p.j.objetos["componentes_vehiculo"], p.reloj, MP.condicion(x)
     solicitud = s.solicitud(l, oferta, 1, permiso)
     resultado = s.reparar(l, solicitud)
-    comprobar(recibo, COMPROBACIONES[13],
-        resultado["ok"] and estado == 40 and MP.condicion(x) == 100
-        and p.j.dinero == dinero - coste["precio"]
-        and p.j.objetos["componentes_vehiculo"] == piezas - coste["componentes"]
-        and p.reloj > fecha and not s.reparar(l, solicitud)["ok"])
+    criterios = {"reparada": bool(resultado["ok"]), "estado_previo": estado == 40,
+        "estado_final": MP.condicion(x) == 100, "dinero": p.j.dinero == dinero - coste["precio"],
+        "componentes": p.j.objetos["componentes_vehiculo"] == piezas - coste["componentes"],
+        "tiempo": p.reloj > fecha}
+    if all(criterios.values()):
+        criterios["no_repetida"] = not s.reparar(l, solicitud)["ok"]
+    comprobar(recibo, COMPROBACIONES[13], all(criterios.values()), criteria=criterios)
 
 
 def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
