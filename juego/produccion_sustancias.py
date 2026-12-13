@@ -138,7 +138,7 @@ class ProduccionSustancias(Subsistema):
             if coste:
                 capacidad = min(capacidad, t["caja"] // coste)
             t["minutos"] = min(plazo * capacidad, t["minutos"] + minutos)
-            lotes = min(capacidad, int(t["minutos"] // plazo))
+            lotes = min(capacidad, int((t["minutos"] + 1e-7) // plazo))
             if lotes:
                 recibo = ET.preparar(p, "sustancia", r["sustancia"], actor=q, lugar=l,
                     evento=t["id"] + ":" + str(t["producciones"] + 1), motivo="produccion")
@@ -149,7 +149,7 @@ class ProduccionSustancias(Subsistema):
                 t["gastado"] += coste * lotes
                 t["stock"] += unidades * lotes
                 t["producciones"] += lotes
-                t["minutos"] -= plazo * lotes
+                t["minutos"] = max(0., t["minutos"] - plazo * lotes)
                 ET.confirmar(p, recibo, cantidad=unidades * lotes)
             self.guardar()
 

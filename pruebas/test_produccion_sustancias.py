@@ -113,9 +113,11 @@ def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
     p.pasar_horas((r["minutos"] - 1) / 60)
     assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
     p.pasar_horas(1 / 60)
-    assert t["stock"] == r["unidades"] and t["producciones"] == 1, {
-        "taller": t, "reloj": p.reloj, "abierto": p.lugar_abierto(p.lugares[r["lugar"]]),
-        "actor": {k: getattr(q, k, None) for k in ("salud", "muerto", "hostil", "estado", "x", "y", "necesidades_npc")}}
+    from juego import necesidades_npc as N
+    assert t["stock"] == r["unidades"] and t["producciones"] == 1, (
+        t["minutos"], t["producciones"], p.reloj, N.disponible_para_servicio(p, q),
+        q.necesidades_npc.get("fase"), q.necesidades_npc.get("necesidad"), q.dist(p.lugares[r["lugar"]].x, p.lugares[r["lugar"]].y),
+        C.edad(p, q), s.activo(), p.cfg["vida_realista"], q in p.personas)
 
     assert t["material"] == materiales - r["material"]
     assert t["caja"] == dinero - r["coste"] and t["gastado"] == r["coste"]
