@@ -35,8 +35,9 @@ def _preparar(robot, tipo="civil"):
 
 
 def _recursos(p):
+    progreso = {k: v for k, v in p.j.stats.items() if k != "tiempo"}
     return copy.deepcopy((p.j.salud, p.j.armas, p.j.objetos, p.j.dinero, p.j.banco,
-                          p.j.foco, p.j.stats, p.j.trucos))
+                          p.j.foco, progreso, p.j.trucos))
 
 
 def _pulsar(p, k, repeat=False):
@@ -52,7 +53,7 @@ def test_entrada_nativa_mueve_solo_actor_canonico_y_corre_con_aliento_finito(rob
     assert PE.actor(p) is q and q in p.personas and E.en_espiritu(p)
     assert MM.dueno(p)[0] is q and MM.dueno(p)[1] is None
     origen = q.x, q.y
-    aliento = A.estado(q)["aliento"]
+    aliento, tiempo = A.estado(q)["aliento"], p.j.stats["tiempo"]
     _pulsar(p, pygame.K_LSHIFT)
     _pulsar(p, pygame.K_UP)
     robot.frames(5, dt=.05)
@@ -60,6 +61,7 @@ def test_entrada_nativa_mueve_solo_actor_canonico_y_corre_con_aliento_finito(rob
     assert (p.j.x, p.j.y, p.j.rumbo) == fuente
     assert p.pos() == (q.x, q.y) and p.sis.posesion.actor() is q
     assert 0 < A.estado(q)["aliento"] < aliento
+    assert p.j.stats["tiempo"] == pytest.approx(tiempo + 5 * .05)
     assert _recursos(p) == recursos
     assert not p.truco("pasos_manuales_libres")
     assert "pasos_manuales_libres" in p.j.trucos["activos"]
@@ -234,7 +236,7 @@ def test_pertenencias_reales_se_transfieren_una_vez_sin_robo_ni_botin_duplicado(
     monkeypatch.setattr(p, "delito", lambda *a, **k: delitos.append((a, k)))
     monkeypatch.setattr(p, "hon_negro", lambda *a, **k: moral.append((a, k)))
     if muerte:
-        p.danar_jugador(q.salud + 100.)
+        p.danar_jugador(q.salud + 100., "impacto fatal de prueba")
         p.sis.posesion.vigilar()
         assert q.muerto
     else:
