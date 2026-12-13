@@ -189,6 +189,9 @@ def _libre(p, q):
     jefe = False
     if q.tag == "sucesion_laboral":
         jefe = sucesion_laboral.jefe_propio(p, q)
+    elif q.tag == "produccion_sustancias":
+        taller = getattr(p.sis, "produccion_sustancias", None)
+        jefe = taller is not None and taller.es_trabajador(q)
     if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe:
         return False
     if (q.estado in ("huye", "sigue") or getattr(q, "acecha", False) or getattr(q, "deportivo", False)

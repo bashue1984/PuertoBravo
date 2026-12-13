@@ -95,6 +95,7 @@ def _ampliar_edificio(p, l, menu):
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
     ampliar_menu(menu, "areas_servicio", lambda: areas_servicio.opciones_lugar(p, l))
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
+    ampliar_menu(menu, "produccion_sustancias", lambda: p.sis.produccion_sustancias.opciones_lugar(l))
     ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
     ampliar_menu(menu, "ocio_instalaciones", lambda: p.sis.ocio_instalaciones.opciones_lugar(l))
     ampliar_menu(menu, "servicios_mayores", lambda: p.sis.servicios_mayores.opciones_lugar(l))

@@ -10,6 +10,9 @@ No describe ni se parece a ningún proceso real: las sustancias del juego son in
 """
 from .i18n import tr
 import random
+import uuid
+
+from . import empresa_temporal as ET, produccion_catalogo as PC, espiritu_estado as E
 
 import pygame
 
@@ -182,8 +185,17 @@ def opciones_casa(p, lugar, Menu, Opcion):
         return [Opcion(tr('Montar un laboratorio clandestino aquí: {precio} euros').format(precio=(p.precio('laboratorio', PRECIO_LAB))), montar,
                        ayuda=tr("Un cuarto preparado para fabricar mercancía. Da mucho dinero y muchos problemas: los vecinos huelen cosas, la policía pregunta, y si te equivocas puede arder."))]
 
+    cuerpo = j.comunidad.ciclo_vida.get("jugador")
+    menu_laboratorio = None
+
     def trabajar(s):
         def f():
+            if (app.partida is not p or p.j is not j or not p.modo_adulto()
+                    or j.comunidad.ciclo_vida.get("jugador") is not cuerpo
+                    or not app.pila or app.pila[-1] is not menu_laboratorio
+                    or lugar.id not in j.propiedades or lugar.id not in j.laboratorios
+                    or s["id"] not in PRODUCTOS and not PC.fabricable(p, s)):
+                return
             if j.material <= 0:
                 app.son("error")
                 app.decir(tr("No te queda material. Lo vende cualquier proveedor."), True)
@@ -208,9 +220,13 @@ def opciones_casa(p, lugar, Menu, Opcion):
     ops = [Opcion(lambda: tr('Laboratorio. Tienes material para {material} {v}').format(material=(j.material), v=(tr('tanda') if j.material == 1 else tr('tandas'))),
                   ayuda=tr("Cada tanda que fabricas gasta una de material. El material lo vende cualquier proveedor."))]
     for s in p.dato_adulto("sustancias"):
-        if s["id"] in PRODUCTOS:
+        if s["id"] in PRODUCTOS or PC.fabricable(p, s):
             ops.append(Opcion(tr('Fabricar {lower}').format(lower=(s['nombre'].lower())), trabajar(s), ayuda=ayuda_fabricar))
-    return [Opcion(tr("Entrar en el laboratorio"), lambda: app.abrir(Menu(app, tr("Laboratorio"), ops)),
+    def entrar():
+        nonlocal menu_laboratorio
+        menu_laboratorio = Menu(app, tr("Laboratorio"), ops)
+        app.abrir(menu_laboratorio)
+    return [Opcion(tr("Entrar en el laboratorio"), entrar,
                    ayuda=tr("Fabricar mercancía para venderla después a los proveedores o por la calle."))]
 
 
@@ -241,6 +257,12 @@ class Coccion:
         self.alto = 0.0                # segundos muy por encima: peligro
         self.t_tono = 0.0
         self.hecho = False
+        self.jugador = p.j
+        self.recibo_temporal = ET.preparar(p, "sustancia", sustancia["id"], lugar=lugar,
+            evento="laboratorio:" + uuid.uuid4().hex, motivo="produccion")
+        self.cuerpo = p.j.comunidad.ciclo_vida.get("jugador")
+        self.cuerpo_id = (self.cuerpo or {}).get("id")
+        self.mundo = p.mundo
 
     def sin_minijuego(self):
         """La tanda sin jugar: sale con CALIDAD_SIN_MINIJUEGO y sin estar nunca muy arriba, así que no arde. Lo demás
@@ -286,6 +308,11 @@ class Coccion:
         self.hecho = True
         p, j, app = self.p, self.p.j, self.app
         app.cerrar(self)
+        if (app.partida is not p or p.j is not j or j is not self.jugador or not E.puede_actuar(p)
+                or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id
+                or j.comunidad.ciclo_vida.get("jugador") is not self.cuerpo or p.mundo is not self.mundo
+                or self.recibo_temporal is not None and not ET.vigente(p, self.recibo_temporal)):
+            return
         calidad = 0.0 if abandonada else self.bien / DURA
         if not abandonada and self.alto > 6.0 and self.azar.random() < 0.6:
             j.laboratorios.remove(self.l.id) if self.l.id in j.laboratorios else None
@@ -307,6 +334,7 @@ class Coccion:
             a = p.almacen(self.l.id)["sust"]
             a[self.s["id"]] = a.get(self.s["id"], 0) + resto
         j.stats["fabricado"] = j.stats.get("fabricado", 0) + unidades
+        ET.confirmar(p, self.recibo_temporal, cantidad=unidades)
         p.son("trato", cat="interfaz")
         nota = tr("Una tanda limpia") if calidad >= 0.6 else tr("Una tanda normal") if calidad >= 0.3 else tr("Una tanda floja")
         app.decir(tr('{nota}: {unidades} de {lower}. Llevas {v}.').format(nota=(nota), unidades=(unidades), lower=(self.s['nombre'].lower()), v=(j.sustancias[self.s['id']]))
