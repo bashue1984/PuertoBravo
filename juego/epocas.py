@@ -173,8 +173,9 @@ def vale_en(d, epoca, clase="arma"):
 
 
 def se_vende_aqui(p, d, clase="arma"):
-    """Las tiendas solo venden lo de su época: en 1929 no hay subfusiles compactos, y hoy no se hacen berlinas de 1928."""
-    return vale_en(d, actual(p), clase)
+    """La producción introducida amplía el catálogo nativo de cada época."""
+    from . import empresa_temporal as ET
+    return vale_en(d, actual(p), clase) or ET.conocido(p, clase, d.get("id"))
 
 
 def _clave(e):

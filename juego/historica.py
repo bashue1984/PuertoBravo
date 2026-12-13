@@ -2,7 +2,7 @@
 import copy
 
 from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
-from . import familia_historica as F, menus_historica as UI
+from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT
 from .historia_ajustes import AJ
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
@@ -42,12 +42,15 @@ class Historica(Subsistema):
         if getattr(p.mapas[mapa_id], "epoca", None) not in (None, 1929):
             return False
         linea = V.actual(p) or V.crear_linea(p)
-        self.guardar()
         origen, destino = V.epoca(p), V.epoca(p, mapa_id)
-        # Los cuerpos se quedan en su época, también sus vehículos y acompañantes.
+        viaje = VT.preparar(p, linea, origen, destino)
+        if viaje is not None:
+            p.eventos.emitir("viaje_temporal_preparar", viaje=copy.deepcopy(viaje))
+        self.guardar()
+        # El transporte explícito se prepara antes de guardar el cuerpo de origen.
         if p.j.veh is not None:
             p.salir_vehiculo(forzado=True)
-        self.pendiente = {"linea": linea["id"], "origen": origen, "destino": destino,
+        self.pendiente = {"linea": linea["id"], "origen": origen, "destino": destino, "viaje": viaje,
             "alma": p.sis.espiritu.preparar_cambio(),
             "doble": p.sis.doble_jugador.preparar_cambio()}
         return True
@@ -72,6 +75,8 @@ class Historica(Subsistema):
             if clave == V.PASADO:
                 F.iniciar(self)
             F.aplicar_casa(self)
+            if cambio.get("viaje") is not None:
+                VT.llegar(p, cambio["viaje"])
             V.guardar_actual(p)
         finally:
             self.cambiando = False
@@ -109,6 +114,7 @@ class Historica(Subsistema):
     def cargado(self):
         F.aplicar_casa(self)
         self.actualizar(0)
+        VT.llegar(self.p)
 
     def actualizar(self, dt):
         p = self.p
@@ -136,7 +142,8 @@ class Historica(Subsistema):
     def opciones_movil(self):
         if not E.local(self.p) or not (V.consultar(self.p) or "nc00" in self.p.completadas):
             return []
-        return UI.opciones_movil(self)
+        from . import menus_empresa_temporal
+        return UI.opciones_movil(self) + menus_empresa_temporal.opciones_movil(self.p)
 
     def casa_baul_presente(self):
         linea = V.actual(self.p)
