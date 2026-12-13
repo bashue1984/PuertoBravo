@@ -249,6 +249,9 @@ def entrando_mapa(p):
             if k in e:
                 setattr(q, k, copy.deepcopy(e[k]))
         q.tag, q._sucesion_jefe = TAG, e["id"]
+        q.empleo_temporal = copy.deepcopy(e.get("empleo_temporal", {}))
+        if q.empleo_temporal:
+            q.ficha = dict(getattr(q, "ficha", None) or {}, empleo=l.id)
         q.salud = max(0.0, _numero(q.salud))
         if q.salud <= 0:
             e.update(muerto=True, causa_jugador=e.get("causa_jugador"))
@@ -331,7 +334,7 @@ def dia(p):
     for q, f in getattr(p, "_sucesion_empleados", {}).items():
         f["muerto"], f["salud"] = bool(q.muerto), max(0., q.salud)
     for e in estados(p).values():
-        if e.get("muerto") or e.get("resuelto") or e.get("desaparecido"):
+        if e.get("muerto") or e.get("resuelto") or e.get("desaparecido") or e.get("empleo_temporal"):
             continue
         dias = max(0, int(p.dia) - int(e.get("ultimo_dia", p.dia)))
         if not dias:

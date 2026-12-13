@@ -42,6 +42,7 @@ a { color: #9fd0ff; }
 <li><a href="#grandes">Servers with lots of people</a></li>
 <li><a href="#problemas">Troubleshooting</a></li>
 <li><a href="#privacidad">What the server stores</a></li>
+<li><a href="#contenido">Offline content played online: the content profile</a></li>
 <li><a href="#opciones">All the configuration options</a></li>
 </ol>
 
@@ -401,6 +402,11 @@ a { color: #9fd0ff; }
 <li><code>notes (notas)</code>: the notes players have left; notas borrar and the number, todas or a player&#x27;s name, removes them.</li>
 <li><code>market (mercado)</code>: the black market prices; mercado boletin reads the bulletin now; mercado, the product and a percentage sets a price.</li>
 <li><code>season (temporada)</code>: the seasonal event in progress and the list; temporada lanzar and the event, temporada programar, the event and the time, temporada parar and temporada quitar, which cancels the scheduled ones.</li>
+<li><code>content (contenido)</code>: what is played online: the profile, each capability and the settlement figures; contenido preajuste and the name changes it (basico, rol_completo, pve_realista, amigos); contenido oleada and a number privately turns on the capabilities up to that wave.</li>
+<li><code>settlements (liquidaciones)</code>: the latest money settlements, and the flagged accounts; with a name after it, theirs.</li>
+<li><code>release (liberar) name</code>: gives back what the server was holding from them for strange earnings and removes the flag.</li>
+<li><code>revert (revertir) name euros</code>: takes those euros from what they carry, at most what they have; never touches houses, businesses or vehicles.</li>
+<li><code>instances (instancias)</code>: the private scenes running and those that can be recovered.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Player names are typed as they are, with their spaces. For example, <code>expulsar Ana la Rápida</code> or <code>decir Ana la Rápida: turn the music down</code>.</p>
@@ -698,11 +704,74 @@ a { color: #9fd0ff; }
 <li>Chat messages are not kept, not even those on the role-play channels. The profile line each player writes is, with their account, and it is deleted with it.</li>
 <li>From vehicle radios only the short name of a game station goes through the server, and it is not kept.</li>
 <li>Since 1.8.3, the street between players: the notes, the job exchange jobs with their deposits and pending deliveries, the black market prices and the seasonal events are kept in the server's data, and they survive restarts and outages. Each note carries the name of whoever left it, and it is deleted by itself when it expires. The echoes of those who fall only live in memory and are not kept.</li>
+<li>Since 1.8.6, with online content turned on: the audit of each player&#x27;s settlements (the source, what was declared, what was accepted, what was trimmed and the anomalies), which is deleted by itself after the days of <code>auditoria_dias</code>; and, in their account, the book of the private: the own businesses they have bought, the Stories missions already paid out, their anomalies and what is held back. The private scenes running are saved so they can be recovered after an outage.</li>
 <li>The entry password, if you use one, is written in <code>servidor.conf</code>: don't share that file.</li>
 <li>If you run a server open to strangers, you are responsible for their data: tell your people and delete the account of anyone who asks you to. It is done with the Delete the account button, in the panel's Accounts tab, or with the <code>borrarcuenta</code> command and the name.</li>
 </ul>
 
-<h2 id="opciones">24. All the configuration options</h2>
+<h2 id="contenido">24. Offline content played online: the content profile</h2>
+<p>Since 1.8.6, your server can let people play online much of what the game has offline and until now was switched off on a server: own businesses and their customers, daily life, the trades you play, real fishing, crimes on your own, City Stories and The ballot box, games of chance, city life, festivals, the rules of the world, the gang of characters, trips to other eras (New Calder, 1929, too), vehicles in depth and wounds. It is designed not to break anything: with the default profile, basic, everything stays as before.</p>
+<h3>The fifteen blocks and their three modes</h3>
+<p>The content is in fifteen blocks, which we call capabilities. Each one is in one of three modes:</p>
+<ul>
+<li><code>no</code>: as always; it is not played on your server.</li>
+<li><code>privado</code> (private): each player&#x27;s game simulates it, as offline, and the server justifies their money at once, reviews it every game hour and trims it with its caps.</li>
+<li><code>comun</code> (shared): also, the server hosts or arbitrates it for everyone. It only makes sense in seven: in businesses, demand comes from what everyone sells; in fishing, the price of fish; in festivals, the server tells everyone which one is celebrated today; in the world rules, it announces at once the events that only depend on the time, the rain or the day; in chance, the jackpot of the jackpot machines is one for everyone; in crimes, group robberies go in their private scene; and in wounds, the victim of a blow between players, already arbitrated by the server, feels their wounds. In the others, <code>comun</code> counts as <code>privado</code>, and the server warns you when it reads the configuration.</li>
+</ul>
+<p>Business demand and the price of fish go from 80 to 120 percent, and every game Monday the city bulletin tells everyone, along with that week&#x27;s profile changes.</p>
+<p>Depending on what you turn on, your server announces itself with a level: basic, if everything is <code>no</code>; mixed, if there is only <code>privado</code>; expanded, if anything is <code>comun</code>.</p>
+<h3>The profiles</h3>
+<p>You choose it with the <code>perfil_contenido</code> option, in the Online content tab of the panel or in <code>servidor.conf</code>. Each profile is also valid by its English name:</p>
+<ul>
+<li><code>basico</code> (<code>core</code>): basic, the usual. It is the default.</li>
+<li><code>rol_completo</code> (<code>full</code>): everything private, except festivals, world rules and fishing, shared, and wounds, off.</li>
+<li><code>pve_realista</code> (<code>pve</code>): like full role-play, and also wounds in private, against the game&#x27;s people.</li>
+<li><code>amigos</code> (<code>friends</code>): everything private, and wounds shared, also in blows between players. Only for people you trust.</li>
+<li><code>a_medida</code> (<code>custom</code>): each of the fifteen options <code>cn_vida</code>, <code>cn_oficios</code>, <code>cn_negocios</code>, <code>cn_clientela</code>, <code>cn_pesca</code>, <code>cn_delitos</code>, <code>cn_historias</code>, <code>cn_azar</code>, <code>cn_ciudad</code>, <code>cn_fiestas</code>, <code>cn_reglas</code>, <code>cn_banda</code>, <code>cn_epocas</code>, <code>cn_vehiculos</code> and <code>cn_heridas</code> rules, each with <code>no</code>, <code>privado</code> or <code>comun</code>, which can also be written <code>off</code>, <code>private</code> and <code>shared</code>. The first seven are in the Online content tab and the others in Online content: more. Outside <code>a_medida</code> they don&#x27;t count.</li>
+</ul>
+<p>Shared wounds with player combat (<code>pvp</code>) and shared police (<code>policia</code>) are the riskiest: each blow between players leaves its wounds on the victim. The server warns you when it reads the configuration.</p>
+<h3>How much is played with each profile</h3>
+<p>The whole list of what exists offline, 48 systems, comes with the game, in <code>contenido_en_linea.json</code>, each with its class, its wave and its capability. Two are never played online: the mayoralty and the elections, because the city of everyone is run by whoever administers; and extreme games, permanent death and the day length, because the character is kept by the server and the clock is the same for everyone. Of the other 46, with <code>rol_completo</code> 43 are played online, 93.5 percent. The three missing are the wave 5 ones that go with wounds, off in that profile: wounds, ammunition, suppression, ricochets and wind; wrecking vehicles and people&#x27;s reaction; and gang wars in the street, ambulances, patrols and surrendering. They are turned on with the wounds capability, in <code>pve_realista</code>, in <code>amigos</code> or custom.</p>
+<p>Also, these are never played online, and each player&#x27;s phone says why: builder mode, the mayoralty and politics, the weather and the day length, extreme games, the world that opens up little by little, jail and the police trade, the neighborhoods of the gang of characters, ambulances, loans, taxes and mortgages, and stopping the present while traveling to another era. The dreams while sleeping, the substances that take away your will and real time of 1.8.6 are only for playing alone.</p>
+<h3>Turning it on in waves</h3>
+<p>Each capability goes on its own, and they are ordered in five waves, from the simplest to the most delicate: 1, daily life and trades; 2, businesses, customers, fishing, crimes, Stories and chance; 3, the city, festivals, world rules and the gang; 4, the eras; and 5, vehicles in depth and wounds. You can turn on 1 without 2, or 2 without 3, and see how it goes before continuing.</p>
+<h3>The console commands</h3>
+<p>They work in the console, in the panel and, for whoever administers, in the chat with a slash in front. All have their Spanish name, in parentheses:</p>
+<ul>
+<li><code>content (contenido)</code>: the profile, the level, each capability with its mode and the settlement figures: settlements, duplicates, rejected, euros trimmed, anomalies, flags, what is held back, private scenes running, connections cut in the middle of a settlement, chance spins checked and rejected, and how long each server turn takes, on average and at most.</li>
+<li><code>content preset full (contenido preajuste rol_completo)</code>: changes the profile at once, with <code>basico</code>, <code>rol_completo</code>, <code>pve_realista</code> or <code>amigos</code>.</li>
+<li><code>content wave 2 (contenido oleada 2)</code>: switches to <code>a_medida</code> and turns on privately the capabilities of waves 1 to 2, and turns off the others; what was already shared in those waves stays shared. It goes from 0 to 5.</li>
+<li><code>settlements (liquidaciones)</code>: the latest money settlements and the flagged accounts; with a player&#x27;s name after it, theirs.</li>
+<li><code>release name (liberar nombre)</code>: gives back what the server was holding from them and removes the flag. If they are not in, they get it when they come back in.</li>
+<li><code>revert name euros (revertir nombre euros)</code>: takes those euros from the money they carry, at most what they have. It never touches houses, businesses or vehicles. If they are not in, it is done when they come back in.</li>
+<li><code>instances (instancias)</code>: the private scenes running and those that can be recovered.</li>
+</ul>
+<p>What <code>contenido preajuste</code> and <code>contenido oleada</code> change lasts until the server restarts: to make it permanent, put it in the configuration. A profile change with the server running, from the console, the panel or <code>reload</code>, arrives at once: each player&#x27;s game receives the new profile and everyone hears a notice. Going back to <code>basico</code> turns everything off without deleting anything: what each player has stored and the audit stay. The <code>status</code> command also says the profile and how the settlement is going.</p>
+<h3>The private money: justify, settle and audit</h3>
+<p>With <code>economia = si</code>, the private money doesn&#x27;t go uncontrolled:</p>
+<ul>
+<li>Each time a player earns something with a private mechanic, their game tells the server before adding it. The server recognizes it up to two caps per clock hour: one for each source (businesses, customers, a robbery, a trade, slot machines...), which comes from the most the game&#x27;s data give in one game hour, times <code>techo_pct</code>; and another for all the private put together, <code>privado_euros_hora</code>. What is recognized doesn&#x27;t use up the hourly earnings; what goes past the caps is not recognized and adds up for the anomalies.</li>
+<li>Every game hour, and when leaving, their game sends a summary with a number that is never repeated and the signature of their session. The server gives no money for it: it checks it against what it has seen, notes it in the audit and keeps the count of anomalies, which are gradually forgotten. With <code>anomalias_marca</code>, the account is flagged and noted in the log; with <code>anomalias_retener</code>, what they earn afterward on their own is held back, without being lost, until you release it with <code>liberar</code>. If the connection drops, what the server last accepted stands.</li>
+<li>The rewards of City Stories and The ballot box are collected once per account. The slot machines ask the server for a seed, which replays each winning spin before accepting the prize. The wanted level that private crimes raise has a cap per hour.</li>
+<li>What your game keeps of the private goes inside the character, with a checksum and a size cap: if someone edits it by hand, what was there before stays and it is noted.</li>
+</ul>
+<h3>The private scenes</h3>
+<p>House robberies, shady jobs, the underworld, the jewellery store, City Stories and trips to another era go in a private scene: the player, alone or with their group, is safe as in a scene in parts (they don&#x27;t hurt and nobody hurts them), and the server puts no traffic, people or police there; the others see them go in through a door and come out again. When it ends, the server recognizes at most the ceiling of that type of scene per person, splits it equally and applies the wanted level, with its cap. If whoever started it leaves, it is abandoned with no loot. If the server or the game crashes, the scene is saved and can be recovered when they come back; if it expires, its last checkpoint is recognized, without a wanted level, and it stays in the audit.</p>
+<p>Its options, in the Settlement and private scenes tab: <code>techo_pct</code>, the percentage of what the data give that is recognized for each source (default, 100); <code>privado_euros_hora</code>, the euros of all the private per clock hour (60,000; with 0, nothing); <code>auditoria_dias</code>, the days the audit is kept (30); <code>anomalias_marca</code> and <code>anomalias_retener</code> (3 and 6); <code>instancias_max</code>, the private scenes at once across the whole server (64; with 0, none, and they are played with no scene to protect them); <code>instancia_minutos</code>, how long a scene lasts (30); and <code>instancia_grupo_max</code>, the people who fit in one (4).</p>
+<h3>What the players see</h3>
+<ul>
+<li>Before joining, from their server list, they can ask what is played on yours and how many people there are: the server answers and hangs up, without them joining.</li>
+<li>On joining, the welcome says the level; and on the phone, Online, Data and rules of this server, each capability with its status, the caps of the private, what they have held back and what is never played online.</li>
+<li>Each player sets their own ceiling in their options: everything the server has, the basics or tailored to them. The lower of the two applies.</li>
+</ul>
+<h3>With different versions</h3>
+<ul>
+<li>A game older than 1.8.6 on your server plays in basic, as always, and only receives the text notices.</li>
+<li>A 1.8.6 game on an older server leaves everything as before.</li>
+<li>It doesn&#x27;t change the world fingerprint: what is new is private. The caps of each source arrive with the 1.8.6 world, which the first player who joins with that version brings; meanwhile, the server uses its own default ones.</li>
+</ul>
+
+<h2 id="opciones">25. All the configuration options</h2>
 <p>Each option goes on one line of <code>servidor.conf</code>, in the form <code>nombre = valor</code> (name = value). Lines that start with a hash sign are comments. In the panel they are in Settings, Control+P, each group in its own tab.</p>
 <p>Most apply with the server running: from the panel, when you accept; in text mode, with the <code>reload</code> command. Some rules, such as traffic, police, pedestrians, combat, adult content and prices, reach each player's game when they come in: whoever is already in will fully notice them when they come back in. The ones that need a server restart say so.</p>
 <!-- OPCIONES:INICIO -->
@@ -1416,6 +1485,20 @@ a { color: #9fd0ff; }
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
+<h4>Player community: <code>comunidad_jugadores</code></h4>
+<p>With yes, from the Online menu players can found alliances, publish headlines in the player press, contribute to a mutual fund that helps whoever falls, ask for or offer to be a mentor, make contracts with deposit and auction items from the job exchange. Version 1.8.6 of the game or later is needed. With no, none of this.</p>
+<ul>
+<li>Values: si or no.</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Server rules: <code>normas_servidor</code></h4>
+<p>Your server&#x27;s rules, which each player can read from the community. Empty: there are none.</p>
+<ul>
+<li>A text of up to 600 letters.</li>
+<li>Default: empty.</li>
+<li>It applies without restarting the server.</li>
+</ul>
 <h4>Job exchange hourly payout cap: <code>lonja_tope_hora</code></h4>
 <p>The most a player can collect per hour at the exchange, in euros. Whatever goes over is not lost: it is collected in the next hour. Deposits that come back don&#x27;t count. With 0, no cap.</p>
 <ul>
@@ -1431,10 +1514,250 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Seasonal events: <code>sucesos_temporada</code></h4>
-<p>With si, whoever administers can launch an event from the list in the game data (a Guardia Civil cordon, a shipment to intercept, a festival with a delivery bonus), now or at a given time, from the panel or with the temporada command. A pirate radio announces it, it has a real effect and how it ends is announced. With no, none is launched and the one in progress ends.</p>
+<p>With yes, the administrator can launch an event from the list in the game data, a Port Guard siege, a shipment to intercept, a party with a bonus on deliveries, now or at a set time, from the panel or with the temporada command. A pirate radio announces it, it has a real effect and how it ends is announced. With no, none is launched and the one in progress ends.</p>
 <ul>
 <li>Values: si or no.</li>
 <li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Online content</h3>
+<p>What is played online of what exists offline: a whole profile or, custom, life, trades, businesses, customers, fishing, crimes and stories.</p>
+<h4>Content profile: <code>perfil_contenido</code></h4>
+<p>What is played online of what the game has offline. With basic, the usual: everything that used to be off on a server stays off. With full role-play, almost everything is played: your own businesses, customers, daily life, trades, the gang of characters, crimes on your own, stories, eras and chance, in private (each game simulates it and the server justifies the money at once, audits it every hour and trims it with its ceilings), and the festivals, the rules of the world and fishing in shared; wounds, off. With realism without player combat, like full role-play and also wounds against the game&#x27;s people. With friends, everything in private and wounds also in blows between players. With custom, each of the options on this tab rules. A game older than 1.8.6 always plays in basic. Going back to basic turns everything off without deleting anything.</p>
+<ul>
+<li>Values:<ul>
+<li><code>basico</code>: basic, the usual (Core compatible).</li>
+<li><code>rol_completo</code>: full role-play (Full 1.8.6 role-play).</li>
+<li><code>pve_realista</code>: realism without player combat (PvE realism).</li>
+<li><code>amigos</code>: friends only (Friends only).</li>
+<li><code>a_medida</code>: custom, each capability with its option.</li>
+</ul></li>
+<li>Default: <code>basico</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Daily life: <code>cn_vida</code></h4>
+<p>Health, the phone, family, goals, rentals, sports, the mind and life as a couple. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Playable trades: <code>cn_oficios</code></h4>
+<p>The thirteen trades, the rituals, the detective and private security, with their pay. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Own businesses: <code>cn_negocios</code></h4>
+<p>The new businesses that exist only in each player&#x27;s game, the shipyard, the former owner and the tenants. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, business demand also comes from what everyone sells and is announced in the city bulletin.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Business customers: <code>cn_clientela</code></h4>
+<p>The customers who come in, the product, the staff, the inspections and the reviews of your businesses. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Real fishing: <code>cn_pesca</code></h4>
+<p>Fishing with its auction at the fish market. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, the fish price also comes from what everyone sells.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Crimes on your own: <code>cn_delitos</code></h4>
+<p>House robberies, shady jobs, the underworld, the jewelry store, the disguises and the memory of crime, with their wanted level limited per hour. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, group robberies are also done in a private scene that the server runs.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>City Stories and The ballot box: <code>cn_historias</code></h4>
+<p>The eight City Stories and the seven missions of The ballot box, with their reward once per account. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Online content: more</h3>
+<p>With the custom profile, chance, the city, festivals, the rules of the world, the gang, eras, vehicles in depth and wounds.</p>
+<h4>Games of chance: <code>cn_azar</code></h4>
+<p>The slot machines with the server&#x27;s seed, which verifies each prize, and the horse races. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, the jackpot of the jackpot machines is also one for everyone.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>City life: <code>cn_ciudad</code></h4>
+<p>The nights, the blackouts, the news report, the newspaper, the radio talk show, the adult nightlife and the crossovers between systems. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Calendar festivals: <code>cn_fiestas</code></h4>
+<p>The festivals, New Year&#x27;s Eve and the processions, by the server&#x27;s day, which is everyone&#x27;s. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, the server also tells everyone what is being celebrated today.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>World rules: <code>cn_reglas</code></h4>
+<p>The world rules from the data and the mods, with their events. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, the server also announces to everyone at once the events that depend only on the hour, the rain or the day.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Gang of characters: <code>cn_banda</code></h4>
+<p>Your gang of characters with its headquarters, tasks, driver, businesses, the detainees and the funerals. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>eras: time travel: <code>cn_epocas</code></h4>
+<p>The weapons, vehicles and people of another era, the trunk and the collectors. The present doesn&#x27;t stop: the clock is everyone&#x27;s. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Vehicles in depth: <code>cn_vehiculos</code></h4>
+<p>The gears, the cargo, the road surface, the breakdowns, the fuel and the wear. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money. Shared counts as private.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Wounds and realistic combat: <code>cn_heridas</code></h4>
+<p>Wounds by zone, bleeding, ammo, suppression and ricochets, against the game&#x27;s people. It only counts with the custom profile. With no, as always; with private, each player&#x27;s game simulates it and the server justifies and audits their money; with shared, the victim of a blow between players, already refereed by the server, also feels their wounds. With player combat and shared police, it is the riskiest: think it over.</p>
+<ul>
+<li>Values:<ul>
+<li><code>no</code>: no.</li>
+<li><code>privado</code>: private.</li>
+<li><code>comun</code>: shared.</li>
+</ul></li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Settlement and private scenes</h3>
+<p>The caps on private money, the audit, the anomalies and the private scenes.</p>
+<h4>Ceiling of the private, percent: <code>techo_pct</code></h4>
+<p>The most the server recognizes from each source of private money comes from the game&#x27;s data: what it gives at most in one game hour. With 100 that is recognized; with 50, half; with 200, double.</p>
+<ul>
+<li>A whole number between 10 and 1000.</li>
+<li>Default: <code>100</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Euros of the private per hour: <code>privado_euros_hora</code></h4>
+<p>The most the server recognizes in one clock hour from all the private put together, adding up all sources, in euros. With 0, nothing: the private is played but its money counts against the hourly earnings.</p>
+<ul>
+<li>A whole number between 0 and 1000000000.</li>
+<li>Default: <code>60000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Days the audit is kept: <code>auditoria_dias</code></h4>
+<p>How many clock days each player&#x27;s settlements are kept, to review them with the liquidaciones command.</p>
+<ul>
+<li>A whole number between 1 and 3650.</li>
+<li>Default: <code>30</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Anomalies to flag an account: <code>anomalias_marca</code></h4>
+<p>Every settlement that declares more than what has been justified, or more than the data can give, adds up; what adds up is gradually forgotten. Once this figure is reached, the account is flagged and noted in the log.</p>
+<ul>
+<li>A whole number between 1 and 100.</li>
+<li>Default: <code>3</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Anomalies to hold back earnings: <code>anomalias_retener</code></h4>
+<p>Once this figure is reached, what they earn afterward on their own is held back, without being lost, until you release it with the liberar command.</p>
+<ul>
+<li>A whole number between 1 and 100.</li>
+<li>Default: <code>6</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Private scenes at once: <code>instancias_max</code></h4>
+<p>How many private scenes (a group robbery, a shady job, one of the Stories) can exist at once across the whole server. With 0, none: they are played the same, but without a scene to protect them.</p>
+<ul>
+<li>A whole number between 0 and 10000.</li>
+<li>Default: <code>64</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minutes a private scene lasts: <code>instancia_minutos</code></h4>
+<p>After this time, or if whoever started it leaves and doesn&#x27;t return within this time, the scene expires: its last checkpoint is recognized, without wanted level, and it stays in the audit.</p>
+<ul>
+<li>A whole number between 1 and 1440.</li>
+<li>Default: <code>30</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>People in a private scene: <code>instancia_grupo_max</code></h4>
+<p>How many players fit in a private scene at most.</p>
+<ul>
+<li>A whole number between 1 and 16.</li>
+<li>Default: <code>4</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <!-- OPCIONES:FIN -->

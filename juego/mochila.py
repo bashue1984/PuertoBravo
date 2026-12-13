@@ -19,7 +19,7 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
-from . import infancia_pertenencias as P
+from . import infancia_pertenencias as P, muebles_portatiles
 from .menus_pertenencias_infancia import desviar
 
 AJ = Ajustes("mochila", {
@@ -207,7 +207,7 @@ class Mochila:
             from .social_red import factor_mercado
             mult *= factor_mercado(self, "empenos_robado") * self.sis.mercado.factor("robado")      # y lo que has vendido estos días (mercado_vivo.py)
         mult *= __import__("juego.epocas", fromlist=["x"]).prima_coleccion(self, o, "objeto")      # una pieza de otra época, en el presente: precio de coleccionista (1.8.4)
-        return max(1, int(o["valor"] * pct / 100.0 * mult))
+        return max(1, int(o["valor"] * pct / 100.0 * mult * muebles_portatiles.factor(x)))
 
     def moc_robados(self):
         return [x for x in self.j.mochila if x.get("robado")]

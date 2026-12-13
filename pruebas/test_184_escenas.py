@@ -311,10 +311,10 @@ def test_con_el_lector_la_frase_sin_grabar_espera(app, monkeypatch):
     e.actualizar(0.1)
     e.actualizar(0.5)
     assert e.i == 1
-    e.actualizar(5.0)
-    assert e.i == 1                                   # no se sabe cuándo acaba el lector: espera a Intro
-    app.inyectar(pygame.K_RETURN)
-    assert e.i == 2
+    assert e.i == 1 and e._estimada > 1.2             # no se sabe cuándo acaba el lector: se le da el rato de leerla
+    e.actualizar(e._estimada)
+    e.actualizar(Dialogo.PAUSA + 0.01)
+    assert e.i == 2                                   # y sigue sola, como dice al empezar (issue 136)
 
 
 def test_con_la_voz_de_windows_sigue_sola(app, monkeypatch):

@@ -8,7 +8,7 @@ import math
 import random
 import uuid
 
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
@@ -37,11 +37,20 @@ def local(p):
     return N.local(p)
 
 
+def historia_activa(p):
+    s = getattr(getattr(p, "sis", None), "historica", None)
+    return s is not None and s.activa()
+
+
 def activo(p):
-    return local(p) and (_infancia_activa(p) or bool(p.cfg["vida_realista"]) or p.truco("envejecimiento_instantaneo")
+    return local(p) and (historia_activa(p) or _infancia_activa(p) or bool(p.cfg["vida_realista"]) or espiritu.envejecimiento(p) or p.truco("envejecimiento_instantaneo")
                          or p.cfg["brotes_ficticios"] or p.cfg["brotes_delictivos"]
                          or bool(getattr(p.j, "ciclo_vida", {}).get("brote"))
                          or bool(getattr(p.j, "ciclo_vida", {}).get("seguimiento_enfermedad")))
+
+
+def calendario_activo(p):
+    return bool(p.cfg["vida_realista"]) or _infancia_activa(p) or espiritu.envejecimiento(p) or historia_activa(p)
 
 
 def velocidad(p):
@@ -56,7 +65,9 @@ def cambiar_velocidad(app, direccion):
 
 def nuevo_cuerpo(p, edad=30, ident=None):
     e = getattr(p.j, "ciclo_vida", {}) or {}
-    return {"id": str(ident or uuid.uuid4()), "edad_dias": max(0.0, _num(edad, 30)) * ANIO,
+    ident = str(ident or uuid.uuid4())
+    return {"id": ident, "reloj_id": e.get("reloj_id") or e.get("jugador", {}).get("id") or ident,
+            "epoca_vida": CE.epoca(p), "edad_dias": max(0.0, _num(edad, 30)) * ANIO,
             "limite_dias": random.uniform(80, 100) * ANIO,
             "marca": _num(e.get("tiempo_edad")), "marca_salud": _num(e.get("tiempo_salud")),
             "enfermedad": {}, "muerto": False}
@@ -68,12 +79,13 @@ def estado(p):
     e = p.j.ciclo_vida
     if not e.get("v"):
         e.update(v=1, dia=p.dia, tiempo_edad=0.0, tiempo_salud=0.0, familia={}, sociales={}, nacimientos=[])
-        e["jugador"] = nuevo_cuerpo(p)
+        e["jugador"] = nuevo_cuerpo(p, edad=_num(getattr(p.j, "mente", {}).get("edad"), 30))
     for k in ("familia", "sociales"):
         if not isinstance(e.get(k), dict):
             e[k] = {}
     if not isinstance(e.get("jugador"), dict):
-        e["jugador"] = nuevo_cuerpo(p)
+        e["jugador"] = nuevo_cuerpo(p, edad=_num(getattr(p.j, "mente", {}).get("edad"), 30))
+    e.setdefault("reloj_id", e["jugador"]["id"])
     return e
 
 
@@ -108,7 +120,7 @@ def cuerpo(p, q=None):
     if not isinstance(getattr(q, "ciclo_vida", None), dict) or not q.ciclo_vida.get("id"):
         q.ciclo_vida = nuevo_cuerpo(p, edad=max(18, _num(getattr(q, "edad", ficha.get("edad", 30) if isinstance(ficha, dict) else 30), 30)))
     q.ciclo_vida = canonico(p, q.ciclo_vida)
-    return q.ciclo_vida
+    return CE.vincular(p, q.ciclo_vida, estado(p))
 
 
 def canonico(p, c):
@@ -150,6 +162,7 @@ def social(p, ident):
     if clave not in e["sociales"]:
         e["sociales"][clave] = {"id": clave, "nombre": ficha.get("nombre", ""),
             "apellido": ficha.get("apellido", ""), "genero": ficha.get("genero", "h"),
+            "lugar": ficha.get("lugar"),
             "cuerpo": nuevo_cuerpo(p, max(18, _num(ficha.get("edad"), 30)), clave), "muerto": False}
     return e["sociales"][clave]
 
@@ -170,18 +183,22 @@ def _registros(p):
     # Vincular primero avatares ya existentes conserva su edad y enfermedad
     # al registrar por primera vez una identidad del catálogo adulto.
     for f in p.dato_adulto("personas"):
-        social(p, f.get("id"))
+        r = e["sociales"].get("social:" + str(f.get("id")))
+        if isinstance(r, dict):
+            r.setdefault("lugar", f.get("lugar"))
+        if CE.vigente(p, f):
+            social(p, f.get("id"))
     for r in (list(e["familia"].values()) + list(e["sociales"].values())
               + list(e.get("personal_cuidados", {}).values()) + list(e.get("residentes", {}).values())):
         if not isinstance(r, dict) or r.get("pendiente") or r.get("desaparecido"):
             continue
         c = cuerpo(p, r)
         ident = c.get("id")
-        if ident and ident not in vistos and not c.get("desaparecido"):
+        if ident and ident not in vistos and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(ident)
             yield por_id.get(ident), c, r
     for r, c in sucesion_laboral.cuerpos_guardados(p, crear=True):
-        if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido"):
+        if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(c["id"])
             yield por_id.get(c["id"]), c, r
     for q in reales:
@@ -193,7 +210,9 @@ def _registros(p):
     # Sus cuerpos se actualizan donde se guardan, sin generar actores ni botín
     # fuera de la escena. El siguiente acceso restaura su estado real.
     guardados = getattr(p, "_necesidades_npc", {}) or {}
-    for filas in guardados.get("mapas", {}).values():
+    for mapa, filas in guardados.get("mapas", {}).items():
+        if not CE.vigente(p, mapa=mapa):
+            continue
         for r in filas:
             datos = r.get("cuerpo", {})
             c = canonico(p, datos.get("ciclo_vida"))
@@ -205,7 +224,7 @@ def _registros(p):
 
 
 def _inmune(p):
-    return p.truco("inmortal") or p.truco("inmunidad_enfermedades")
+    return espiritu.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")
 
 
 def infectar(p, q=None, *, grave=False, origen="natural", causa_jugador=False, autor=None):
@@ -241,10 +260,13 @@ def _terminal(c, causa):
 
 def _edad_dia(p, c, dias, jugador=False):
     e = estado(p)
+    CE.cambiar_dominio(p, c, e, dias, velocidad(p) if calendario_activo(p) else 0.)
     delta = max(0.0, _num(e.get("tiempo_edad")) - _num(c.get("marca")))
     salud = max(0.0, _num(e.get("tiempo_salud")) - _num(c.get("marca_salud")))
     c["marca"], c["marca_salud"] = e["tiempo_edad"], e["tiempo_salud"]
     if c.get("muerto"):
+        return
+    if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)):
         return
     if jugador and p.truco("inmortal"):
         edad_actual = max(0.0, _num(c.get("edad_dias")))
@@ -256,7 +278,14 @@ def _edad_dia(p, c, dias, jugador=False):
     c["edad_dias"] = edad_actual + delta
     if jugador and _infancia_activa(p) and p.j.infancia.datos.get("fase") == "infancia":
         c["edad_dias"] = max(edad_actual, min(18 * ANIO, c["edad_dias"]))
-    if c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
+    if jugador and espiritu.envejecimiento(p):
+        if c.get("agonia", {}).get("causa") == "vejez":
+            c.pop("agonia", None)
+        if c["edad_dias"] >= espiritu.edad_espiritu() * ANIO:
+            c["edad_dias"] = espiritu.edad_espiritu() * ANIO
+            p.sis.espiritu.entrar("vejez")
+            return
+    elif c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
         _terminal(c, "vejez")
     enfermedad = c.get("enfermedad")
     if jugador and _inmune(p):
@@ -285,7 +314,7 @@ def dia(p):
     if not activo(p):
         return
     dias = p.dia - antes
-    if p.cfg["vida_realista"] or _infancia_activa(p):
+    if calendario_activo(p):
         e["tiempo_edad"] += dias * velocidad(p)
     e["tiempo_salud"] += dias
     for q, c, r in list(_registros(p)):
@@ -462,7 +491,9 @@ def _agonia(p, q, c, r, minutos, jugador):
     a = c.get("agonia")
     if not a or c.get("muerto"):
         return
-    if jugador and (p.truco("inmortal") or a.get("causa") == "enfermedad" and _inmune(p)):
+    if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)
+                    or p.truco("inmortal") or a.get("causa") == "enfermedad" and _inmune(p)
+                    or a.get("causa") == "vejez" and espiritu.envejecimiento(p)):
         c.pop("agonia", None)
         return
     restante = max(0.0, _num(a.get("restante"), AGONIA_MINUTOS) - minutos)
@@ -533,6 +564,8 @@ def paso(p, minutos):
         if c.get("muerto"):
             continue
         jugador = c is e["jugador"]
+        if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)):
+            continue
         if jugador and _inmune(p):
             curar(p)
         restantes = minutos
@@ -541,8 +574,12 @@ def paso(p, minutos):
             despues = min(55.0, antes + minutos)
             c.setdefault("edad_rapida_inicial", _num(c.get("edad_dias")))
             c["minutos_rapidos"] = despues
-            limite = max(_num(c.get("limite_dias"), 90 * ANIO), c["edad_rapida_inicial"])
+            limite = max(espiritu.edad_espiritu() * ANIO if jugador and espiritu.envejecimiento(p)
+                         else _num(c.get("limite_dias"), 90 * ANIO), c["edad_rapida_inicial"])
             c["edad_dias"] = max(c["edad_dias"], c["edad_rapida_inicial"] + (limite - c["edad_rapida_inicial"]) * despues / 55)
+            if despues >= 55 and jugador and espiritu.envejecimiento(p):
+                p.sis.espiritu.entrar("vejez")
+                continue
             if despues >= 55:
                 _terminal(c, "vejez")
                 c["agonia"]["rapida"] = True

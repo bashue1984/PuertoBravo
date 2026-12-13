@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Empresa entre épocas": "Time travel enterprise",
+    "Prepara mercancía para tu próximo viaje, administra inmuebles y consulta los planos introducidos en ambas épocas.": "Prepare cargo for your next trip, manage properties, and view blueprints introduced in both eras.",
+    "Preparar o recuperar carga": "Pack or retrieve cargo",
+    "Elige existencias reales que viajan contigo. Lo no seleccionado sigue perteneciendo a su cuerpo original.": "Choose actual inventory to take across eras. Unselected possessions stay with their original body.",
+    "Planos compartidos": "Shared blueprints",
+    "Consulta los productos realmente introducidos o fabricados. Mirar el catálogo no desbloquea nada.": "View goods that have actually been introduced or manufactured. Viewing this list unlocks nothing.",
+    "Carga actualizada.": "Cargo updated.",
+    "No se puede mover esta carga ahora. Revisa el espacio y las armas que ya llevas.": "This cargo cannot be moved now. Check your available space and the weapons you already carry.",
+    "Preparar {nombre}: {n}.": "Pack {nombre}: {n}.",
+    "Aparta esta existencia de tu inventario para el próximo cruce real. Puedes recuperarla antes de viajar. No la copia ni desbloquea producción.": "Move this actual inventory into cargo for your next crossing. You can retrieve it before traveling. Packing does not copy it or unlock production.",
+    "Recuperar carga: {nombre}.": "Retrieve cargo: {nombre}.",
+    "Devuelve esta pieza exacta si hay espacio. Si ya tienes el mismo modelo de arma, guarda primero el que llevas; ninguna pieza se destruye.": "Retrieve this exact item if there is room. If you already carry the same weapon model, store it first. Neither weapon is destroyed.",
+    "No hay carga disponible.": "No cargo is available.",
+    "Carga entre épocas": "Cargo between eras",
+    "{nombre}. Producción disponible en 1929 y en el presente.": "{nombre}. Production available in 1929 and the present.",
+    "Un resultado real desbloqueó este plano. Los talleres siguen necesitando recursos, tiempo y existencias.": "An actual completed action unlocked this blueprint. Workshops still require resources, time, and stock.",
+    "Todavía no has introducido planos entre épocas.": "You have not introduced any blueprints between eras yet."
+  }
+}

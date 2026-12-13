@@ -25,6 +25,7 @@ Con «como antes», la sede es un nombre, como antes de la 1.8.5. Subsistema p.s
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -41,6 +42,7 @@ AJ = Ajustes("sedes_mapa", {
     "fiesta_dias": 7, "fiesta_policia_pct": 20, "fiesta_multa": 800, "cumple_precio": 150, "cumple_lealtad": 10, "cumple_olvido": 3, "anio_dias": 90,
     "asalto_raros": 3, "asalto_normales": 7, "asalto_frecuentes": 12, "asalto_fuerza": 60, "asalto_caja_pct": 40, "asalto_armas_pct": 40,
     "asalto_resistencia": 30, "asalto_cerca": 200, "asalto_enemigos": 4, "libro": 40, "plazas_local": 8,
+    "entrenan": 3, "entreno_meritos": 1, "recluta_mas_pct": 100, "escondite_estrellas": 3,
     "registro_pct": 1, "registro_por_arma": 0.1, "registro_max_armas": 4, "registro_droga": 2, "registro_armas_pct": 50, "registro_multa": 2500,
 }, {
     "frases_entras": [tr("La sede de {banda}: {tipo}. Te saludan los que están.")],
@@ -55,9 +57,23 @@ AJ = Ajustes("sedes_mapa", {
     "frases_cumple_olvido": [tr("Se te pasó el cumpleaños de {n}, y se ha notado.")],
     "frases_local_sede": [tr("{lugar} es desde hoy una sede de tu banda: {n} plazas más. La caja y el armero, dentro.")],
     "frases_registro": [tr("La policía ha registrado tu sede de {barrio}: se llevan {n} armas del armero y te multan con {multa} euros.")],
+    "frases_registro_limpio": [tr("La policía ha registrado tu sede de {barrio}, pero no ha encontrado nada irregular.")],
+    "frases_uso_entrenamiento": [tr("En la sede de {barrio}, los tuyos entrenan: {n} ganan méritos.")],
+    "frases_escondite": [tr("Te metes en la sede de {barrio} y echas el cierre. La policía pasa de largo: ya no te buscan.")],
     "frases_base": [tr("La base de {banda}. Desde fuera se oye que hay gente dentro.")],
 }, cero=("vigilante", "fiesta_policia_pct", "fiesta_multa", "cumple_olvido", "asalto_raros", "asalto_normales", "asalto_frecuentes", "asalto_caja_pct",
          "asalto_armas_pct", "asalto_resistencia", "registro_pct", "registro_por_arma", "registro_max_armas", "registro_droga", "registro_armas_pct", "registro_multa"))
+
+USOS = ("ninguno", "entrenamiento", "reclutamiento", "escondite")
+
+
+def nombre_uso(u):
+    return {"ninguno": tr("nada en especial"), "entrenamiento": tr("entrenar a los tuyos"), "reclutamiento": tr("captar gente"),
+            "escondite": tr("escondite de la policía")}.get(u, tr("nada en especial"))
+
+
+AYUDA_USO = tr("Para qué usáis esta sede, además de lo de siempre. Entrenar: cada día, algunos de los tuyos ganan méritos para ascender. Captar gente: "
+               "llega más gente a pedir entrar en tu banda. Escondite: si entras en ella con poca búsqueda, la policía te pierde la pista. Intro lo cambia.")
 
 NOMBRES_TIPO = {"piso_franco": tr("un piso franco"), "trastienda": tr("una trastienda"), "almacen": tr("un almacén"), "nave": tr("una nave")}
 
@@ -94,7 +110,7 @@ class Sedes(Subsistema):
 
     def activo(self):
         p = self.p
-        return mapa_activo(p) and not p.en_servidor and hasattr(p, "bp_activa") and p.bp_activa()
+        return mapa_activo(p) and contenido.permite(p, "sedes_banda") and hasattr(p, "bp_activa") and p.bp_activa()
 
     # ------------------------------------------------------------------ tus sedes
     def lista(self):
@@ -263,6 +279,10 @@ class Sedes(Subsistema):
 
     # ------------------------------------------------------------------ el tiempo
     def _al_tiempo(self, minutos, dt=0.0):
+        try:
+            BP.MODO_TOPE["modo"] = self.p.cfg["banda_tope"]          # la opción del tope de la banda (1.8.6, foro 1066)
+        except (KeyError, TypeError):
+            BP.MODO_TOPE["modo"] = "sedes"
         self._t -= dt
         if self._t <= 0:
             self._t = 2.0
@@ -284,6 +304,7 @@ class Sedes(Subsistema):
         for x in [x for x in self.lista() if x.get("lugar") and x["lugar"] not in p.j.propiedades]:
             self.lista().remove(x)                               # el local ya no es tuyo: deja de ser sede
         self._cumples(dia)
+        self._entrenar(dia)
         self._registro_policia(dia)
         try:
             modo = p.cfg["asaltos_sede"]
@@ -300,6 +321,28 @@ class Sedes(Subsistema):
         st.asalto = {"uid": x["uid"], "rival": random.choice(rivales), "minuto": dia * 1440 + hora * 60}
         p.son("notificacion", cat="interfaz", vol=0.6)
         p.decir(AJ.frase("frases_asalto_aviso", rival=st.asalto["rival"], barrio=self.nombre_barrio(x), hora=hora))
+        vigilado = p.sis.banda_tareas.aviso_asalto(st.asalto["rival"])   # uno de los tuyos los sigue: lo sabíais y reforzáis la puerta (issue 139)
+        if vigilado:
+            x["resistencia"] = min(AJ.entero("resistencia_max"), int(x.get("resistencia", 0)) + AJ.entero("refuerzo"))
+            p.decir(vigilado)
+
+    # ------------------------------------------------------------------ para qué sirve cada sede (1.8.6, foro 1066)
+    def usos(self, uso):
+        return sum(1 for x in self.lista() if x.get("uso") == uso) if self.activo() else 0
+
+    def _entrenar(self, dia):
+        p = self.p
+        for x in [x for x in self.lista() if x.get("uso") == "entrenamiento"]:
+            fichas = [f for f in p.banda_fichas() if not f.get("detenido") and f.get("baja", 0) < dia]
+            elegidos = random.sample(fichas, min(len(fichas), AJ.entero("entrenan")))
+            for f in elegidos:
+                f["meritos"] = int(f.get("meritos", 0)) + AJ.entero("entreno_meritos")
+            if elegidos:
+                p.decir(AJ.frase("frases_uso_entrenamiento", barrio=self.nombre_barrio(x), n=len(elegidos)))
+
+    def factor_candidatos(self):
+        """Cuánta más gente pide entrar en la banda, por las sedes que captan (banda_propia._bp_candidatos)."""
+        return 1.0 + self.usos("reclutamiento") * AJ("recluta_mas_pct") / 100.0
 
     # ------------------------------------------------------------------ la policía
     def _registro_policia(self, dia):
@@ -327,8 +370,11 @@ class Sedes(Subsistema):
         multa = AJ.entero("registro_multa") if quita else 0
         if multa:
             p.j.dinero = max(0, p.j.dinero - multa)
-        self.apuntar(tr("registro de la policía: se llevan {n} armas").format(n=quita))
         p.son("redada", cat="interfaz")
+        if not quita:                                             # no encuentran nada: se dice así, sin «0 armas y 0 euros» (foro 1073)
+            self.apuntar(tr("registro de la policía: no encuentran nada"))
+            return p.decir(AJ.frase("frases_registro_limpio", barrio=self.nombre_barrio(x)))
+        self.apuntar(tr("registro de la policía: se llevan {n} armas").format(n=quita))
         p.decir(AJ.frase("frases_registro", barrio=self.nombre_barrio(x), n=quita, multa=multa))
 
     # ------------------------------------------------------------------ los asaltos
@@ -430,6 +476,9 @@ class Sedes(Subsistema):
             return
         st = self.j.sedes
         p.son("sede_puerta", cat="interfaz", vol=0.6)
+        if x.get("uso") == "escondite" and 0 < int(p.j.estrellas or 0) <= AJ.entero("escondite_estrellas"):
+            p.limpiar_busqueda(hablar=False)                      # la sede escondite: la policía te pierde
+            app.decir(AJ.frase("frases_escondite", barrio=self.nombre_barrio(x)))
 
         def hablar(t):
             app.decir(t, True)
@@ -472,6 +521,11 @@ class Sedes(Subsistema):
                 hablar(AJ.frase("frases_cumple_fiesta", n=f["n"]))
             return g
 
+        def cambiar_uso():
+            u = x.get("uso", "ninguno")
+            x["uso"] = USOS[(USOS.index(u) + 1) % len(USOS)] if u in USOS else USOS[0]
+            hablar(tr("Desde hoy, esta sede es para {u}.").format(u=nombre_uso(x["uso"])))
+
         def lista_txt():
             fichas = p.banda_fichas()
             baja = sum(1 for f in fichas if f.get("baja", 0) >= p.dia)
@@ -487,6 +541,7 @@ class Sedes(Subsistema):
                 m=AJ.entero("resistencia_max"), v=self._vigilantes(x)),
                 ayuda=tr("Los que tienen la tarea de vigilar este barrio vigilan la sede. La puerta aguanta los asaltos cuando no estás."))]
             lista.append(Opcion(tr("Pasar lista"), lambda: hablar(lista_txt()), ayuda=tr("Reúnes a los tuyos en la sede y oyes quién está y cómo están.")))
+            lista.append(Opcion(lambda: tr("Para qué la usáis: {u}").format(u=nombre_uso(x.get("uso", "ninguno"))), cambiar_uso, callado=True, ayuda=AYUDA_USO))
             lista.append(Opcion(lambda: tr("La caja de la banda: {c} euros").format(c=p.bp().get("caja", 0)), lambda: menus_banda.menu_caja(p, _M, Opcion, None), ayuda=tr("El dinero que tiene la caja de tu banda.")))
             if st.libro:
                 lista.append(Opcion(tr("El libro de la caja"), lambda: hablar(". ".join(reversed(st.libro[-10:])) + "."), ayuda=tr("Lo último que ha entrado y salido, primero lo más reciente.")))
@@ -494,6 +549,7 @@ class Sedes(Subsistema):
                                 lambda: (setattr(st, "droga_caja", not st.droga_caja), hablar(tr("A la caja de la banda.") if st.droga_caja else tr("A tu bolsillo, como siempre."))), ayuda=tr("Lo que traen a la sede los que venden para la banda. Intro para elegir a qué se dedican.")))
             lista += p.sis.arsenal.opciones_banda(Opcion)
             lista.append(Opcion(tr("Reforzar la puerta: {e} euros").format(e=AJ.entero("refuerzo_precio")), reforzar, ayuda=tr("Pagas para reforzar la puerta de la sede: los asaltos lo tienen más difícil.")))
+            lista += p.sis.banda_viva.opciones_sede(hablar)            # cenar, el fútbol o una noche de discoteca juntos (issue 139)
             lista.append(Opcion(tr("Dar una fiesta a los tuyos: {e} euros por cabeza").format(e=AJ.entero("fiesta_precio")), fiesta,
                                 ayuda=tr("Todos ganan lealtad. Pasan unas horas y, a veces, la música trae a la policía. Una cada semana.")))
             for f in self.cumplen_hoy():
@@ -525,4 +581,8 @@ def opciones(lista_p):
                 tr("Una banda rival puede ir a por una de tus sedes, por la caja y las armas, y la policía puede registrarla y llevarse armas con una multa. Del asalto se avisa antes; si estás cerca a esa hora, la defiendes tú; si no, la "
                    "defienden la puerta y los vigilantes, y si cae se pierde parte de la caja y del armero. Con raros, que es lo de serie, pasa de tarde en tarde; "
                    "con no, nunca.")),
+        lista_p("banda_tope", tr("El tope de tu banda"),
+                {"sedes": tr("crece con tus sedes"), "fijo": tr("fijo, como antes"), "sin": tr("sin tope")},
+                tr("Lo más que puede mantener un jefe. Con crece con tus sedes, que es lo de serie, el tope de siempre sube con cada sede de más que tengas; "
+                   "con fijo, como antes, no pasa de ese tope aunque compres sedes; con sin tope, solo te limitan tus barrios, tus sedes y tu fama.")),
     ]

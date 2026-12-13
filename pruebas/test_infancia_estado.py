@@ -2,13 +2,15 @@
 import copy
 import json
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 
 import pytest
 
-from juego import ciclo_vida as C, encuentros as E, infancia as I
+from juego import ciclo_vida as C, encuentros as E, infancia as I, mente as MN
 from juego.estado_infancia import EstadoInfancia
+from juego.entidades import Jugador
 from juego.eventos import Eventos
+from juego.infancia_compras import InfanciaCompras
 
 
 def _base(monkeypatch, *, inmortal=False, velocidad=1):
@@ -16,11 +18,14 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     casa = SimpleNamespace(id="casa_abuela", mapa="ciudad", x=40., y=60.)
     bar = SimpleNamespace(id="bar_gaviota", mapa="ciudad", x=80., y=90.)
     lugares = {casa.id: casa, bar.id: bar}
-    j = SimpleNamespace(
+    j = Jugador()
+    inicial = dict(
         infancia=EstadoInfancia(), ciclo_vida={}, x=0., y=0., salud=100.,
         hab=dict(conduccion=0., punteria=0., resistencia=0., pesca=0.),
         objetos={"botiquin": 1}, hambre=50., sed=50., sueno=50.,
     )
+    for campo, valor in inicial.items():
+        setattr(j, campo, valor)
     app = SimpleNamespace(partida=None, pila=[], teclas=set(), enlace=None)
     p = SimpleNamespace(
         j=j, app=app, lugares=lugares, mundo=SimpleNamespace(id="ciudad", lugares=lugares), objetos=[],
@@ -37,6 +42,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
         decir=lambda *a, **kw: None,
     )
     app.partida, app.pila = p, [p]
+    p.mv = MethodType(MN.Mente.mv, p)
     llamadas = {"familia_iniciar": 0, "familia_actualizar": 0, "familia_terminar": 0, "familia_capturar": 0, "intro": 0}
     def anotar(clave):
         def llamada(*args, **kwargs):
@@ -56,6 +62,7 @@ def _base(monkeypatch, *, inmortal=False, velocidad=1):
     monkeypatch.setattr(I.F, "capturar_botin", anotar("familia_capturar"))
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s = I.Infancia(p)
+    p.sis = SimpleNamespace(infancia=s, infancia_compras=InfanciaCompras(p))
     npc = C.nuevo_cuerpo(p, edad=30, ident="npc:prueba")
     npc["limite_dias"] = 200 * C.ANIO
     monkeypatch.setattr(C, "_registros", lambda partida: [
@@ -170,8 +177,10 @@ def test_actividad_entrega_experiencia_una_vez_y_respeta_el_tope(monkeypatch):
     repetida = s.realizar("aprender")
     assert repetida["practica"] and not repetida["habilidades"]
     assert p.j.hab["resistencia"] == 6000
+    p.mv()["estres"] = 80.
     assert s.realizar("comer")["ok"]
     assert p.j.hambre == p.j.sed == 0
+    assert p.mv()["estres"] == max(0., 80. - MN.AJE("terapia_alivio"))
 
 
 def test_menus_y_callbacks_antiguos_no_modifican_otra_partida(monkeypatch):

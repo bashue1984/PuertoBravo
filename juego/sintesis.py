@@ -19,8 +19,42 @@ from .sintesis_epocas import _sonidos_rocaviva, _sonidos_new_calder  # noqa: F40
 from .sintesis_vida import _sonidos_vida_protagonista, _sonidos_mejoras_foro, _sonidos_igualdad, _sonidos_familia, _sonidos_mascotas, _sonidos_mudanza, _sonidos_familia_peligro, _sonidos_mente_vida, _sonidos_poder, _sonidos_orientacion_183, _sonidos_aliento_motos, _sonidos_foro_183c, _sonidos_foro_183  # noqa: F401
 from .sintesis_social import _sonidos_trucos, _sonidos_acustica, _sonidos_ocio_mesa, _sonidos_servidor_social, _sonidos_social_foro  # noqa: F401
 from .sintesis_ocio import _ocio  # noqa: F401
+from .sintesis_carretera import _sonidos_carretera  # noqa: F401
+from .sintesis_suenos import _sonidos_suenos  # noqa: F401
 
-VERSION_CACHE = 65
+VERSION_CACHE = 70
+
+
+def _noqueado():
+    """Alguien cae KO (noqueo.py): el cuerpo que se desploma, un quejido ahogado y tres respiraciones pesadas que dicen
+    que sigue vivo. Lo contrario de muerte_npc, que acaba en silencio. Con su propio generador (semilla 19801), para no
+    mover el ruido de los demás sonidos."""
+    r = np.random.default_rng(19801)
+    v = np.zeros(int(SR * 2.05))
+    for t0, g, d in ((0.02, 1.0, 0.22), (0.13, 0.55, 0.16)):         # el tronco contra el suelo y, detrás, la cabeza o un brazo
+        tg = _t(d)
+        golpe = _filtro(r.standard_normal(len(tg)), 40, 420) * np.exp(-tg / 0.05) + 0.8 * np.sin(PI2 * (68 - 60 * tg) * tg) * np.exp(-tg / 0.07)
+        _poner(v, golpe * np.minimum(1.0, tg / 0.002), t0, g)
+    roce = _filtro(r.standard_normal(int(SR * 0.25)), 1200, 5000) * _decae(0.25, 0.06, 0.01)
+    _poner(v, roce, 0.04, 0.12)                                       # la ropa que roza el suelo
+    dq = 0.5                                                          # el quejido, con la boca casi cerrada
+    tq = _t(dq)
+    f0 = 135 - 40 * tq / dq + 3 * np.sin(PI2 * 6 * tq)
+    fase = PI2 * np.cumsum(f0) / SR
+    tono = sum(np.sin(k * fase) / k for k in range(1, 12))
+    quejido = _filtro(tono, 90, 700) + 0.35 * _filtro(tono, 700, 1100)
+    quejido = _filtro(quejido, hi=1300) * np.sin(np.pi * np.minimum(1.0, tq / dq)) ** 0.8
+    _poner(v, quejido, 0.3, 0.55)
+    for k, t0 in enumerate((0.86, 1.25, 1.64)):                       # tres respiraciones pesadas: aire que entra y sale, ronco
+        g = 1.0 - 0.15 * k
+        di, de = 0.15, 0.24
+        ti, te = _t(di), _t(de)
+        entra = _filtro(r.standard_normal(len(ti)), 700, 2600) * np.sin(np.pi * ti / di) ** 1.5
+        ronco = 0.25 * _filtro(np.sign(np.sin(PI2 * 95 * te)), 80, 600)
+        sale = (_filtro(r.standard_normal(len(te)), 250, 1500) + ronco) * np.sin(np.pi * te / de) ** 1.2
+        _poner(v, entra, t0, 0.35 * g)
+        _poner(v, sale, t0 + di + 0.01, 0.65 * g)
+    return _norm(_bordes(v, 6), 0.6)
 
 
 def generar(semilla=7):
@@ -69,6 +103,7 @@ def generar(semilla=7):
     S["dolor"] = _norm(vocal(150, 95, 0.3, (650, 1100), 0.15), 0.6)
     S["dolor_npc"] = _norm(vocal(190, 120, 0.28, (700, 1250), 0.14), 0.6)
     S["muerte_npc"] = _norm(vocal(170, 70, 0.7, (600, 1000), 0.35), 0.6)
+    S["noqueado"] = _noqueado()
     S["grito"] = _norm(np.concatenate([vocal(450, 760, 0.25, (900, 1900), 0.4),
                                        vocal(760, 380, 0.5, (900, 1900), 0.3)]), 0.55)
     S["murmullo"] = _norm(vocal(130, 115, 0.35, (500, 1400), 0.3) + 0.6 * np.roll(vocal(160, 140, 0.35, (450, 1500), 0.3), 4000), 0.3)
@@ -1022,6 +1057,8 @@ def generar(semilla=7):
         _poner(pn, _nota(f0, 1.2, 0.22, (1, 0.45, 0.2, 0.08)), t0)
     S["paso_nivel"] = _norm(pn[:n_pn] + pn[n_pn:], 0.4)
     S.update(_ocio())
+    S.update(_sonidos_carretera())                              # las carreteras y los tráileres (issue 156)
+    S.update(_sonidos_suenos())                                 # los sueños al dormir y las sustancias que quitan la voluntad
     return S
 
 
@@ -1029,6 +1066,7 @@ def generar(semilla=7):
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
 BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel", "caballos_galope", "viento_caida", "paracaidas_planeo", "propulsor", "lluvia_suelo", "lluvia_charco", "lluvia_cabina", "lluvia_chapa", "musica_local", "charla", "nave_iglesia", "procesion_banda", "estadio_publico", "aula_clase", "biblioteca_sala", "galeria_mina", "perforadora", "alarma_grisu", "surco_tierra", "ferry_motor", "olas_casco", "museo_sala", "planetario", "grupo_visita", "cementerio", "carcel_ambiente", "sala_juicio", "radio_taller", "taller_ambiente", "sirena_bomberos", "manguera", "restos_ardiendo"}
 BUCLES |= {"karaoke_base_1", "karaoke_base_2", "karaoke_base_3"}      # las bases del karaoke (1.8.3): ocho pulsos exactos
+BUCLES |= {"grava_ruedas"}                                           # las ruedas en un camino de terracería (issue 156)
 BUCLES |= {"tiempo_niebla", "tiempo_levante", "tiempo_calor", "tiempo_temporal", "tiempo_gota_fria",      # el tiempo y las fiestas (1.8.3, clima.py y fiestas.py)
            "fiesta_hogueras", "fiesta_barcos", "fiesta_carnaval", "fiesta_feria", "fiesta_verbena"}
 

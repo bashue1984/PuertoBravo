@@ -1,85 +1,770 @@
 {
   "nota": "Contenido para mayores de 18 años. Solo se usa si la opción está activada. Todos los personajes son adultos.",
   "personas": [
-    {"id": "lucia", "encanta": ["rol_bar", "striptease"], "curiosidad": ["pies", "juguete", "venda"], "no_quiere": ["esposas"], "ritmo": "jugando", "genero": "m", "estilo": "fiesta", "nombre": "Lucía", "edad": 29, "lugar": "chiringuito", "gustos": ["paseo", "baile"], "regalo": "flores",
-     "desc": "Camarera del Chiringuito El Espeto. Risa fácil, lengua afilada y un tatuaje de un ancla en la muñeca. Sueña con tener su propio bar.",
-     "suenos": ["bar_propio", "viaje_japon"], "orgullo": 40, "aspecto": {"tatuajes": [{"t": "ancla", "z": "antebrazo"}]},
-     "vivienda": "piso_alquiler", "casa_nombre": "El piso de Lucía", "casa_junto": "piso_playa", "casa_desc": "Un piso pequeño de alquiler a dos calles de la playa, con un balcón lleno de macetas y una hamaca. Huele a sal y a crema solar.", "normas": ["visitas", "armas", "policia"],
-     "despedida": "Lucía te pasa el pulgar por la ceja para apartarte el pelo. «Mírame. Con todo el ruido que hago cuando me gustas, igual se me ha olvidado decírtelo bajito.» Esta vez lo dice bajito."},
-    {"id": "andres", "encanta": ["masaje", "tomar_control"], "curiosidad": ["venda", "nuevo"], "no_quiere": ["rol_jefe", "striptease"], "ritmo": "lento", "genero": "h", "estilo": "deporte", "nombre": "Andrés", "edad": 34, "lugar": "gimnasio_pb", "gustos": ["cena", "copas", "futbol"], "regalo": "reloj",
-     "desc": "Entrenador del Gimnasio El Yunque. Fue boxeador y lo dejó a tiempo. Tranquilo, protector y pésimo contando chistes.",
-     "suenos": ["gimnasio_propio", "casa_reformada"], "orgullo": 60,
-     "vivienda": "casa_propia", "casa_nombre": "La casa de Andrés", "casa_junto": "casa_abuela", "casa_desc": "La casa que le dejó su abuela en el Barrio Viejo: dos plantas, un patio con un limonero y un saco de boxeo colgado en la galería. La está arreglando poco a poco.", "normas": ["sustancias", "madrugada", "armas"],
-     "despedida": "Andrés tiene una marca roja en el hombro de haberse apoyado en una costura. Le pasas el dedo por encima. «Esta noche me he olvidado hasta del reloj», murmura. Sigue en su muñeca, con la esfera vuelta hacia dentro."},
-    {"id": "noa", "encanta": ["rol_medico", "nuevo"], "curiosidad": ["esposas", "dar_control", "rol_bar"], "no_quiere": ["pies"], "ritmo": "jugando", "genero": "m", "estilo": "calle", "nombre": "Noa", "edad": 27, "lugar": "sl_bocateria", "gustos": ["cine", "paseo", "teatro"], "regalo": "libro",
-     "desc": "Prepara el doctorado en San Lucero y cena de bocadillo casi todas las noches. Curiosa, irónica y con opiniones sobre todo.",
-     "suenos": ["doctorado", "viaje_familia"], "orgullo": 35,
-     "vivienda": "compartido", "normas": ["visitas"],
-     "despedida": "«Tenía una observación muy inteligente», dice Noa contra tu mejilla. Le preguntas qué ha sido de ella. «Has puesto esa mano ahí y he perdido el hilo.» La dejas justo donde está, en su cintura."},
-    {"id": "valeria", "encanta": ["dar_control", "rol_jefe"], "curiosidad": ["striptease", "esposas"], "no_quiere": ["juguete"], "ritmo": "intenso", "genero": "m", "estilo": "elegante", "nombre": "Valeria", "edad": 41, "lugar": "boutique", "gustos": ["cena", "baile", "concierto"], "regalo": "joya",
-     "desc": "Dueña de la Boutique Las Torres. Elegante, directa y acostumbrada a mandar. No soporta que la hagan esperar.",
-     "suenos": ["barco_propio", "viaje_japon"], "orgullo": 75,
-     "vivienda": "piso_propio", "casa_nombre": "El ático de Valeria", "casa_desc": "Un ático en Las Torres que Valeria paga a plazos, blanco y ordenado, con vistas al mar y un vestidor más grande que la cocina.", "normas": ["policia", "dormir", "visitas"],
-     "despedida": "Valeria te suelta la mano, se quita un anillo que se os clavaba y vuelve a buscar tus dedos. «Mucho mejor.» Te sorprende lo pequeña que suena aquí esa voz que llena una tienda entera."},
-    {"id": "ibai", "encanta": ["masaje", "pies"], "curiosidad": ["rol_bar", "nuevo"], "no_quiere": ["dar_control", "rol_medico"], "ritmo": "lento", "genero": "h", "estilo": "trabajo", "nombre": "Ibai", "edad": 31, "lugar": "cb_cofradia", "gustos": ["paseo", "cena"], "regalo": "vino",
-     "desc": "Pescador de Cala Brava. Manos ásperas, voz suave y la costumbre de mirar el cielo antes de contestar.",
-     "suenos": ["barco_propio", "coche_propio"], "orgullo": 50,
-     "vivienda": "casa_propia", "casa_nombre": "La casa de Ibai", "casa_junto": "cb_casa", "casa_desc": "Una casa de pescadores en Cala Brava, de paredes blancas y puertas azules, con redes colgadas en el patio y olor a salitre.", "normas": ["armas", "sustancias", "madrugada"],
-     "despedida": "Ibai roza tu muñeca con las yemas ásperas y se detiene. «¿Raspan?» Le vuelves la mano para besarle la palma. Afuera pasa un motor. Por una vez, ni siquiera intenta adivinar qué barco es."},
-    {"id": "sole", "encanta": ["esposas", "striptease"], "curiosidad": ["tomar_control", "rol_jefe"], "no_quiere": ["masaje"], "ritmo": "intenso", "genero": "m", "estilo": "calle", "nombre": "Sole", "edad": 36, "lugar": "mf_taberna", "gustos": ["cine", "copas", "futbol"], "regalo": "bombones",
-     "desc": "Soldadora y delegada del sindicato en Monteferro. Dura por fuera, leal hasta el final y la mejor bailando en las verbenas.",
-     "suenos": ["casa_reformada", "moto_propia"], "orgullo": 70,
-     "vivienda": "padres", "normas": ["policia"],
-     "despedida": "Sole se aparta el pelo de la nuca para que quepa tu brazo. «Ven, que al taller ya voy yo sola.» Acomoda la cabeza en el hueco y por fin deja descansar los hombros."},
-    {"id": "ruben", "encanta": ["dar_control", "rol_medico"], "curiosidad": ["masaje", "esposas"], "no_quiere": ["pies"], "ritmo": "intenso", "genero": "h", "estilo": "elegante", "nombre": "Rubén", "edad": 33, "lugar": "restaurante", "gustos": ["cena", "museo", "teatro"], "regalo": "vino",
-     "desc": "Jefe de cocina del Restaurante Sibarita. Perfeccionista, canta mientras emplata y prueba todo dos veces. Habla de salsas como otros hablan de amores.",
-     "suenos": ["restaurante", "viaje_japon"], "orgullo": 45,
-     "vivienda": "casa_alquiler", "casa_nombre": "La casa de Rubén", "casa_junto": "casa_ronda", "casa_desc": "Una casa de alquiler en La Colina con una cocina enorme, que es lo único que Rubén miró antes de firmar. Siempre huele a guiso.", "normas": ["dormir", "policia", "madrugada"],
-     "despedida": "Rubén se queda mirando el techo con un brazo bajo la nuca. «Mañana tengo cuarenta cubiertos y no me acuerdo de ninguno», murmura. Te busca la mano a ciegas y la encuentra a la primera."},
-    {"id": "teo", "encanta": ["juguete", "nuevo"], "curiosidad": ["rol_bar", "striptease"], "no_quiere": ["tomar_control"], "ritmo": "jugando", "genero": "h", "estilo": "calle", "nombre": "Teo", "edad": 28, "lugar": "taberna_puerto", "gustos": ["copas", "baile", "bolos", "concierto"], "regalo": "libro",
-     "desc": "Toca la guitarra en la Taberna La Sirena los viernes y reparte el correo del puerto el resto de la semana. Tímido hasta que sube al escenario; después, no hay quien lo calle.",
-     "suenos": ["disco_grabar", "moto_propia"], "orgullo": 30,
-     "vivienda": "piso_alquiler", "casa_nombre": "El piso de Teo", "casa_junto": "casa_puerto", "casa_desc": "Un piso de alquiler encima de la lonja, en El Puerto: se oyen las gaviotas desde la cama y el suelo cruje en cada paso.", "normas": ["sustancias", "policia", "armas"],
-     "despedida": "Teo tararea algo con los ojos cerrados, tan bajo que casi no se oye. Cuando le preguntas qué es, se encoge de hombros. «Todavía no tiene nombre. Ha empezado esta noche.»"}
+    {
+      "id": "lucia",
+      "encanta": [
+        "rol_bar",
+        "striptease"
+      ],
+      "curiosidad": [
+        "pies",
+        "juguete",
+        "venda"
+      ],
+      "no_quiere": [
+        "esposas"
+      ],
+      "ritmo": "jugando",
+      "genero": "m",
+      "estilo": "fiesta",
+      "nombre": "Lucía",
+      "edad": 29,
+      "lugar": "chiringuito",
+      "gustos": [
+        "paseo",
+        "baile"
+      ],
+      "regalo": "flores",
+      "desc": "Camarera del Chiringuito El Espeto. Risa fácil, lengua afilada y un tatuaje de un ancla en la muñeca. Sueña con tener su propio bar.",
+      "suenos": [
+        "bar_propio",
+        "viaje_japon"
+      ],
+      "orgullo": 40,
+      "aspecto": {
+        "tatuajes": [
+          {
+            "t": "ancla",
+            "z": "antebrazo"
+          }
+        ]
+      },
+      "vivienda": "piso_alquiler",
+      "casa_nombre": "El piso de Lucía",
+      "casa_junto": "piso_playa",
+      "casa_desc": "Un piso pequeño de alquiler a dos calles de la playa, con un balcón lleno de macetas y una hamaca. Huele a sal y a crema solar.",
+      "normas": [
+        "visitas",
+        "armas",
+        "policia"
+      ],
+      "despedida": "Lucía te pasa el pulgar por la ceja para apartarte el pelo. «Mírame. Con todo el ruido que hago cuando me gustas, igual se me ha olvidado decírtelo bajito.» Esta vez lo dice bajito."
+    },
+    {
+      "id": "andres",
+      "encanta": [
+        "masaje",
+        "tomar_control"
+      ],
+      "curiosidad": [
+        "venda",
+        "nuevo"
+      ],
+      "no_quiere": [
+        "rol_jefe",
+        "striptease"
+      ],
+      "ritmo": "lento",
+      "genero": "h",
+      "estilo": "deporte",
+      "nombre": "Andrés",
+      "edad": 34,
+      "lugar": "gimnasio_pb",
+      "gustos": [
+        "cena",
+        "copas",
+        "futbol"
+      ],
+      "regalo": "reloj",
+      "desc": "Entrenador del Gimnasio El Yunque. Fue boxeador y lo dejó a tiempo. Tranquilo, protector y pésimo contando chistes.",
+      "suenos": [
+        "gimnasio_propio",
+        "casa_reformada"
+      ],
+      "orgullo": 60,
+      "vivienda": "casa_propia",
+      "casa_nombre": "La casa de Andrés",
+      "casa_junto": "casa_abuela",
+      "casa_desc": "La casa que le dejó su abuela en el Barrio Viejo: dos plantas, un patio con un limonero y un saco de boxeo colgado en la galería. La está arreglando poco a poco.",
+      "normas": [
+        "sustancias",
+        "madrugada",
+        "armas"
+      ],
+      "despedida": "Andrés tiene una marca roja en el hombro de haberse apoyado en una costura. Le pasas el dedo por encima. «Esta noche me he olvidado hasta del reloj», murmura. Sigue en su muñeca, con la esfera vuelta hacia dentro."
+    },
+    {
+      "id": "noa",
+      "encanta": [
+        "rol_medico",
+        "nuevo"
+      ],
+      "curiosidad": [
+        "esposas",
+        "dar_control",
+        "rol_bar"
+      ],
+      "no_quiere": [
+        "pies"
+      ],
+      "ritmo": "jugando",
+      "genero": "m",
+      "estilo": "calle",
+      "nombre": "Noa",
+      "edad": 27,
+      "lugar": "sl_bocateria",
+      "gustos": [
+        "cine",
+        "paseo",
+        "teatro"
+      ],
+      "regalo": "libro",
+      "desc": "Prepara el doctorado en San Lucero y cena de bocadillo casi todas las noches. Curiosa, irónica y con opiniones sobre todo.",
+      "suenos": [
+        "doctorado",
+        "viaje_familia"
+      ],
+      "orgullo": 35,
+      "vivienda": "compartido",
+      "normas": [
+        "visitas"
+      ],
+      "despedida": "«Tenía una observación muy inteligente», dice Noa contra tu mejilla. Le preguntas qué ha sido de ella. «Has puesto esa mano ahí y he perdido el hilo.» La dejas justo donde está, en su cintura."
+    },
+    {
+      "id": "valeria",
+      "encanta": [
+        "dar_control",
+        "rol_jefe"
+      ],
+      "curiosidad": [
+        "striptease",
+        "esposas"
+      ],
+      "no_quiere": [
+        "juguete"
+      ],
+      "ritmo": "intenso",
+      "genero": "m",
+      "estilo": "elegante",
+      "nombre": "Valeria",
+      "edad": 41,
+      "lugar": "boutique",
+      "gustos": [
+        "cena",
+        "baile",
+        "concierto"
+      ],
+      "regalo": "joya",
+      "desc": "Dueña de la Boutique Las Torres. Elegante, directa y acostumbrada a mandar. No soporta que la hagan esperar.",
+      "suenos": [
+        "barco_propio",
+        "viaje_japon"
+      ],
+      "orgullo": 75,
+      "vivienda": "piso_propio",
+      "casa_nombre": "El ático de Valeria",
+      "casa_desc": "Un ático en Las Torres que Valeria paga a plazos, blanco y ordenado, con vistas al mar y un vestidor más grande que la cocina.",
+      "normas": [
+        "policia",
+        "dormir",
+        "visitas"
+      ],
+      "despedida": "Valeria te suelta la mano, se quita un anillo que se os clavaba y vuelve a buscar tus dedos. «Mucho mejor.» Te sorprende lo pequeña que suena aquí esa voz que llena una tienda entera."
+    },
+    {
+      "id": "ibai",
+      "encanta": [
+        "masaje",
+        "pies"
+      ],
+      "curiosidad": [
+        "rol_bar",
+        "nuevo"
+      ],
+      "no_quiere": [
+        "dar_control",
+        "rol_medico"
+      ],
+      "ritmo": "lento",
+      "genero": "h",
+      "estilo": "trabajo",
+      "nombre": "Ibai",
+      "edad": 31,
+      "lugar": "cb_cofradia",
+      "gustos": [
+        "paseo",
+        "cena"
+      ],
+      "regalo": "vino",
+      "desc": "Pescador de Cala Brava. Manos ásperas, voz suave y la costumbre de mirar el cielo antes de contestar.",
+      "suenos": [
+        "barco_propio",
+        "coche_propio"
+      ],
+      "orgullo": 50,
+      "vivienda": "casa_propia",
+      "casa_nombre": "La casa de Ibai",
+      "casa_junto": "cb_casa",
+      "casa_desc": "Una casa de pescadores en Cala Brava, de paredes blancas y puertas azules, con redes colgadas en el patio y olor a salitre.",
+      "normas": [
+        "armas",
+        "sustancias",
+        "madrugada"
+      ],
+      "despedida": "Ibai roza tu muñeca con las yemas ásperas y se detiene. «¿Raspan?» Le vuelves la mano para besarle la palma. Afuera pasa un motor. Por una vez, ni siquiera intenta adivinar qué barco es."
+    },
+    {
+      "id": "sole",
+      "encanta": [
+        "esposas",
+        "striptease"
+      ],
+      "curiosidad": [
+        "tomar_control",
+        "rol_jefe"
+      ],
+      "no_quiere": [
+        "masaje"
+      ],
+      "ritmo": "intenso",
+      "genero": "m",
+      "estilo": "calle",
+      "nombre": "Sole",
+      "edad": 36,
+      "lugar": "mf_taberna",
+      "gustos": [
+        "cine",
+        "copas",
+        "futbol"
+      ],
+      "regalo": "bombones",
+      "desc": "Soldadora y delegada del sindicato en Monteferro. Dura por fuera, leal hasta el final y la mejor bailando en las verbenas.",
+      "suenos": [
+        "casa_reformada",
+        "moto_propia"
+      ],
+      "orgullo": 70,
+      "vivienda": "padres",
+      "normas": [
+        "policia"
+      ],
+      "despedida": "Sole se aparta el pelo de la nuca para que quepa tu brazo. «Ven, que al taller ya voy yo sola.» Acomoda la cabeza en el hueco y por fin deja descansar los hombros."
+    },
+    {
+      "id": "ruben",
+      "encanta": [
+        "dar_control",
+        "rol_medico"
+      ],
+      "curiosidad": [
+        "masaje",
+        "esposas"
+      ],
+      "no_quiere": [
+        "pies"
+      ],
+      "ritmo": "intenso",
+      "genero": "h",
+      "estilo": "elegante",
+      "nombre": "Rubén",
+      "edad": 33,
+      "lugar": "restaurante",
+      "gustos": [
+        "cena",
+        "museo",
+        "teatro"
+      ],
+      "regalo": "vino",
+      "desc": "Jefe de cocina del Restaurante Sibarita. Perfeccionista, canta mientras emplata y prueba todo dos veces. Habla de salsas como otros hablan de amores.",
+      "suenos": [
+        "restaurante",
+        "viaje_japon"
+      ],
+      "orgullo": 45,
+      "vivienda": "casa_alquiler",
+      "casa_nombre": "La casa de Rubén",
+      "casa_junto": "casa_ronda",
+      "casa_desc": "Una casa de alquiler en La Colina con una cocina enorme, que es lo único que Rubén miró antes de firmar. Siempre huele a guiso.",
+      "normas": [
+        "dormir",
+        "policia",
+        "madrugada"
+      ],
+      "despedida": "Rubén se queda mirando el techo con un brazo bajo la nuca. «Mañana tengo cuarenta cubiertos y no me acuerdo de ninguno», murmura. Te busca la mano a ciegas y la encuentra a la primera."
+    },
+    {
+      "id": "teo",
+      "encanta": [
+        "juguete",
+        "nuevo"
+      ],
+      "curiosidad": [
+        "rol_bar",
+        "striptease"
+      ],
+      "no_quiere": [
+        "tomar_control"
+      ],
+      "ritmo": "jugando",
+      "genero": "h",
+      "estilo": "calle",
+      "nombre": "Teo",
+      "edad": 28,
+      "lugar": "taberna_puerto",
+      "gustos": [
+        "copas",
+        "baile",
+        "bolos",
+        "concierto"
+      ],
+      "regalo": "libro",
+      "desc": "Toca la guitarra en la Taberna La Sirena los viernes y reparte el correo del puerto el resto de la semana. Tímido hasta que sube al escenario; después, no hay quien lo calle.",
+      "suenos": [
+        "disco_grabar",
+        "moto_propia"
+      ],
+      "orgullo": 30,
+      "vivienda": "piso_alquiler",
+      "casa_nombre": "El piso de Teo",
+      "casa_junto": "casa_puerto",
+      "casa_desc": "Un piso de alquiler encima de la lonja, en El Puerto: se oyen las gaviotas desde la cama y el suelo cruje en cada paso.",
+      "normas": [
+        "sustancias",
+        "policia",
+        "armas"
+      ],
+      "despedida": "Teo tararea algo con los ojos cerrados, tan bajo que casi no se oye. Cuando le preguntas qué es, se encoge de hombros. «Todavía no tiene nombre. Ha empezado esta noche.»"
+    }
   ],
   "actividades": [
-    {"id": "paseo", "nombre": "Dar un paseo", "precio": 0, "horas": 2, "cita_accion": "Pasear sin prisa", "cita_escenas": ["Os paráis un momento a escuchar el barrio.", "Camináis al mismo paso, sin mirar el reloj.", "{n} te coge del brazo para cruzar y ya no te suelta."]},
-    {"id": "cine", "nombre": "Ir al cine", "precio": 30, "horas": 3, "lugares": ["cine"], "cita_accion": "Elegir las butacas juntos", "cita_escenas": ["Buscáis los dos asientos del centro hasta que empieza la película.", "Compartís unas palomitas y os reís en el mismo sitio.", "{n} te susurra lo que cree que va a pasar, y casi siempre acierta."]},
-    {"id": "copas", "nombre": "Salir de copas", "precio": 25, "horas": 3, "lugares": ["bar", "taberna", "club"], "cita_accion": "Buscar una mesa tranquila", "cita_escenas": ["Desde la mesa del fondo podéis hablar sin alzar la voz.", "Brindáis por nada en particular y os sale una buena tarde.", "{n} te cuenta una historia de su trabajo que no te esperabas."]},
-    {"id": "baile", "nombre": "Ir a bailar", "precio": 40, "horas": 4, "lugares": ["club", "feria"], "cita_accion": "Salir a la pista", "cita_escenas": ["Encontráis sitio en la pista y seguís el ritmo juntos.", "{n} te enseña un paso y lo repetís hasta que sale.", "Suena una canción que os gusta a los dos y ya no paráis."]},
-    {"id": "cena", "nombre": "Cenar en un restaurante", "precio": 60, "horas": 3, "lugares": ["comida", "pizzeria", "hotel"], "cita_accion": "Pedir un plato para compartir", "cita_escenas": ["Elegís un plato entre los dos y os lo traen a la mesa.", "Probáis lo del otro y acabáis cambiando los platos.", "{n} te recomienda el postre de la casa, y tiene razón."]},
-    {"id": "bolos", "nombre": "Jugar a los bolos", "precio": 20, "horas": 2, "lugares": ["bolera"], "ocio": "bolos", "cita_accion": "Echar una partida a los bolos", "cita_escenas": ["Os ponéis los zapatos de la bolera entre risas.", "{n} celebra cada bolo como si fuera un pleno.", "Acabáis compartiendo una ración de patatas en la barra de la bolera."]},
-    {"id": "museo", "nombre": "Visitar un museo", "precio": 12, "horas": 2, "lugares": ["museo", "sl_museo"], "cita_accion": "Recorrer las salas juntos", "cita_escenas": ["Os paráis delante de la ballena del Museo del Mar y os quedáis un rato callados, mirando hacia arriba.", "{n} te lee una cartela en voz baja y te pregunta qué opinas."]},
-    {"id": "futbol", "nombre": "Ir al fútbol", "precio": 20, "horas": 2, "lugares": ["estadio"], "cita_accion": "Animar juntos desde la grada", "cita_escenas": ["Os sentáis juntos en la grada del Municipal y cantáis con la peña.", "{n} te explica el fuera de juego con dos sobres de azúcar y acabáis riéndoos."]},
-    {"id": "teatro", "nombre": "Ir al teatro", "precio": 44, "horas": 3, "espectaculo": "teatro", "lugares": ["sl_cine", "cine_pb"], "cita_accion": "Buscar vuestras butacas", "cita_escenas": ["Os sentáis juntos en el patio de butacas y {n} te enseña el programa de mano.", "{n} se ríe en los mismos sitios que tú y, en lo triste, te busca la mano."]},
-    {"id": "concierto", "nombre": "Ir a un concierto", "precio": 36, "horas": 3, "espectaculo": "concierto", "lugares": ["cine_playa", "mf_cine", "sl_cine", "taberna_puerto"], "cita_accion": "Haceros un sitio cerca del escenario", "cita_escenas": ["Os abrís paso hasta las primeras filas y {n} canta todas las canciones.", "{n} te arrastra a bailar en cuanto suena su canción favorita."]}
+    {
+      "id": "paseo",
+      "nombre": "Dar un paseo",
+      "precio": 0,
+      "horas": 2,
+      "cita_accion": "Pasear sin prisa",
+      "cita_escenas": [
+        "Os paráis un momento a escuchar el barrio.",
+        "Camináis al mismo paso, sin mirar el reloj.",
+        "{n} te coge del brazo para cruzar y ya no te suelta."
+      ]
+    },
+    {
+      "id": "cine",
+      "nombre": "Ir al cine",
+      "precio": 30,
+      "horas": 3,
+      "lugares": [
+        "cine"
+      ],
+      "cita_accion": "Elegir las butacas juntos",
+      "cita_escenas": [
+        "Buscáis los dos asientos del centro hasta que empieza la película.",
+        "Compartís unas palomitas y os reís en el mismo sitio.",
+        "{n} te susurra lo que cree que va a pasar, y casi siempre acierta."
+      ]
+    },
+    {
+      "id": "copas",
+      "nombre": "Salir de copas",
+      "precio": 25,
+      "horas": 3,
+      "lugares": [
+        "bar",
+        "taberna",
+        "club"
+      ],
+      "cita_accion": "Buscar una mesa tranquila",
+      "cita_escenas": [
+        "Desde la mesa del fondo podéis hablar sin alzar la voz.",
+        "Brindáis por nada en particular y os sale una buena tarde.",
+        "{n} te cuenta una historia de su trabajo que no te esperabas."
+      ]
+    },
+    {
+      "id": "baile",
+      "nombre": "Ir a bailar",
+      "precio": 40,
+      "horas": 4,
+      "lugares": [
+        "club",
+        "feria"
+      ],
+      "cita_accion": "Salir a la pista",
+      "cita_escenas": [
+        "Encontráis sitio en la pista y seguís el ritmo juntos.",
+        "{n} te enseña un paso y lo repetís hasta que sale.",
+        "Suena una canción que os gusta a los dos y ya no paráis."
+      ]
+    },
+    {
+      "id": "cena",
+      "nombre": "Cenar en un restaurante",
+      "precio": 60,
+      "horas": 3,
+      "lugares": [
+        "comida",
+        "pizzeria",
+        "hotel"
+      ],
+      "cita_accion": "Pedir un plato para compartir",
+      "cita_escenas": [
+        "Elegís un plato entre los dos y os lo traen a la mesa.",
+        "Probáis lo del otro y acabáis cambiando los platos.",
+        "{n} te recomienda el postre de la casa, y tiene razón."
+      ]
+    },
+    {
+      "id": "bolos",
+      "nombre": "Jugar a los bolos",
+      "precio": 20,
+      "horas": 2,
+      "lugares": [
+        "bolera"
+      ],
+      "ocio": "bolos",
+      "cita_accion": "Echar una partida a los bolos",
+      "cita_escenas": [
+        "Os ponéis los zapatos de la bolera entre risas.",
+        "{n} celebra cada bolo como si fuera un pleno.",
+        "Acabáis compartiendo una ración de patatas en la barra de la bolera."
+      ]
+    },
+    {
+      "id": "museo",
+      "nombre": "Visitar un museo",
+      "precio": 12,
+      "horas": 2,
+      "lugares": [
+        "museo",
+        "sl_museo"
+      ],
+      "cita_accion": "Recorrer las salas juntos",
+      "cita_escenas": [
+        "Os paráis delante de la ballena del Museo del Mar y os quedáis un rato callados, mirando hacia arriba.",
+        "{n} te lee una cartela en voz baja y te pregunta qué opinas."
+      ]
+    },
+    {
+      "id": "futbol",
+      "nombre": "Ir al fútbol",
+      "precio": 20,
+      "horas": 2,
+      "lugares": [
+        "estadio"
+      ],
+      "cita_accion": "Animar juntos desde la grada",
+      "cita_escenas": [
+        "Os sentáis juntos en la grada del Municipal y cantáis con la peña.",
+        "{n} te explica el fuera de juego con dos sobres de azúcar y acabáis riéndoos."
+      ]
+    },
+    {
+      "id": "teatro",
+      "nombre": "Ir al teatro",
+      "precio": 44,
+      "horas": 3,
+      "espectaculo": "teatro",
+      "lugares": [
+        "sl_cine",
+        "cine_pb"
+      ],
+      "cita_accion": "Buscar vuestras butacas",
+      "cita_escenas": [
+        "Os sentáis juntos en el patio de butacas y {n} te enseña el programa de mano.",
+        "{n} se ríe en los mismos sitios que tú y, en lo triste, te busca la mano."
+      ]
+    },
+    {
+      "id": "concierto",
+      "nombre": "Ir a un concierto",
+      "precio": 36,
+      "horas": 3,
+      "espectaculo": "concierto",
+      "lugares": [
+        "cine_playa",
+        "mf_cine",
+        "sl_cine",
+        "taberna_puerto"
+      ],
+      "cita_accion": "Haceros un sitio cerca del escenario",
+      "cita_escenas": [
+        "Os abrís paso hasta las primeras filas y {n} canta todas las canciones.",
+        "{n} te arrastra a bailar en cuanto suena su canción favorita."
+      ]
+    }
   ],
   "regalos": [
-    {"id": "flores", "nombre": "Un ramo de flores", "precio": 20, "afinidad": 5},
-    {"id": "bombones", "nombre": "Una caja de bombones", "precio": 30, "afinidad": 6},
-    {"id": "libro", "nombre": "Un libro", "precio": 25, "afinidad": 5},
-    {"id": "vino", "nombre": "Una botella de buen vino", "precio": 35, "afinidad": 6},
-    {"id": "reloj", "nombre": "Un reloj", "precio": 250, "afinidad": 12},
-    {"id": "joya", "nombre": "Una joya", "precio": 400, "afinidad": 16}
+    {
+      "id": "flores",
+      "nombre": "Un ramo de flores",
+      "precio": 20,
+      "afinidad": 5
+    },
+    {
+      "id": "bombones",
+      "nombre": "Una caja de bombones",
+      "precio": 30,
+      "afinidad": 6
+    },
+    {
+      "id": "libro",
+      "nombre": "Un libro",
+      "precio": 25,
+      "afinidad": 5
+    },
+    {
+      "id": "vino",
+      "nombre": "Una botella de buen vino",
+      "precio": 35,
+      "afinidad": 6
+    },
+    {
+      "id": "reloj",
+      "nombre": "Un reloj",
+      "precio": 250,
+      "afinidad": 12
+    },
+    {
+      "id": "joya",
+      "nombre": "Una joya",
+      "precio": 400,
+      "afinidad": 16
+    }
   ],
   "sustancias": [
-    {"id": "alcohol", "arquetipo": "depresor", "nombre": "Alcohol", "unidad": "copa", "legal": true, "precio": 6, "duracion": 110, "animo": 6, "punteria": -0.05, "deriva": 0.22, "tono": 0.012,
-     "adiccion": 1.5, "sobredosis": 5, "bajon": {"animo": -4, "duracion": 60}, "desc": "Sube el ánimo y afloja la lengua. Con cada copa caminas más torcido y apuntas peor. A la quinta seguida, acabas en el hospital."},
-    {"id": "hierba", "arquetipo": "cannabinoide", "nombre": "Hierba", "unidad": "bolsita", "precio": 12, "duracion": 130, "animo": 12, "punteria": -0.05, "tono": 0.02,
-     "adiccion": 2, "sobredosis": 6, "bajon": {"animo": -5, "duracion": 80}, "desc": "Relaja y sube el ánimo, pero embota los reflejos y la puntería."},
-    {"id": "pastillas", "arquetipo": "empatogeno", "nombre": "Pastillas", "unidad": "pastilla", "precio": 25, "duracion": 150, "animo": 25, "velocidad": 1.08,
-     "adiccion": 4, "sobredosis": 3, "bajon": {"animo": -22, "duracion": 150}, "desc": "Euforia durante un rato largo. El bajón de después hunde el ánimo."},
-    {"id": "polvo", "arquetipo": "estimulante", "nombre": "Polvo blanco", "unidad": "gramo", "precio": 60, "duracion": 90, "animo": 10, "velocidad": 1.15, "punteria": 0.06,
-     "adiccion": 7, "sobredosis": 3, "bajon": {"animo": -16, "punteria": -0.06, "duracion": 120}, "desc": "Corres más y apuntas mejor durante minuto y medio. Luego llega el bajón, y engancha mucho."},
-    {"id": "cristal", "arquetipo": "estimulante", "nombre": "Cristal", "unidad": "dosis", "precio": 90, "duracion": 100, "animo": 8, "velocidad": 1.25, "dano": 0.75, "punteria": -0.03,
-     "adiccion": 12, "sobredosis": 2, "bajon": {"animo": -30, "salud": -15, "duracion": 150}, "desc": "Corres como nadie y casi no notas los golpes. El bajón te quita salud y ánimo, y es lo que más engancha."},
-    {"id": "tranquilizantes", "arquetipo": "depresor", "nombre": "Tranquilizantes", "unidad": "pastilla", "precio": 20, "duracion": 140, "animo": 6, "velocidad": 0.92, "punteria": -0.06, "deriva": 0.12, "deterioro": 24,
-     "adiccion": 5, "sobredosis": 3, "bajon": {"animo": -8, "duracion": 90}, "desc": "Calman los nervios y lo ralentizan todo: caminas más lento y torcido y apuntas peor. Con alcohol encima, el riesgo se suma."},
-    {"id": "setas", "arquetipo": "psicodelico", "nombre": "Setas", "unidad": "bolsita", "precio": 30, "duracion": 240, "animo": 8, "punteria": -0.08, "deriva": 0.08, "tono": 0.035,
-     "adiccion": 0.5, "sobredosis": 4, "bajon": {"animo": -6, "duracion": 120}, "desc": "Durante un buen rato el mundo suena distinto y apuntas peor. Casi no engancha, pero puede salir un mal viaje."},
-    {"id": "keta", "arquetipo": "disociativo", "nombre": "Keta", "unidad": "dosis", "precio": 40, "duracion": 80, "animo": 4, "velocidad": 0.85, "dano": 0.85, "punteria": -0.1, "deriva": 0.3, "tono": 0.03,
-     "adiccion": 3, "sobredosis": 3, "bajon": {"animo": -8, "duracion": 80}, "desc": "Te deja muy torpe durante un rato corto: el sonido se vuelve hueco, te mueves lento y tambaleándote, y duelen menos los golpes."},
-    {"id": "caballo", "arquetipo": "opioide", "nombre": "Caballo", "unidad": "dosis", "precio": 70, "duracion": 160, "animo": 18, "velocidad": 0.85, "dano": 0.7, "punteria": -0.06, "deriva": 0.1,
-     "adiccion": 14, "sobredosis": 2, "bajon": {"animo": -25, "salud": -10, "duracion": 160}, "desc": "Una calma pesada en la que casi no notas los golpes, pero te mueves lento. Es lo que más engancha, y a la segunda seguida acabas en el hospital."}
+    {
+      "id": "alcohol",
+      "arquetipo": "depresor",
+      "nombre": "Alcohol",
+      "unidad": "copa",
+      "legal": true,
+      "precio": 6,
+      "duracion": 110,
+      "animo": 6,
+      "punteria": -0.05,
+      "deriva": 0.22,
+      "tono": 0.012,
+      "adiccion": 1.5,
+      "sobredosis": 5,
+      "bajon": {
+        "animo": -4,
+        "duracion": 60
+      },
+      "desc": "Sube el ánimo y afloja la lengua. Con cada copa caminas más torcido y apuntas peor. A la quinta seguida, acabas en el hospital."
+    },
+    {
+      "id": "hierba",
+      "arquetipo": "cannabinoide",
+      "nombre": "Hierba",
+      "unidad": "bolsita",
+      "precio": 12,
+      "duracion": 130,
+      "animo": 12,
+      "punteria": -0.05,
+      "tono": 0.02,
+      "adiccion": 2,
+      "sobredosis": 6,
+      "bajon": {
+        "animo": -5,
+        "duracion": 80
+      },
+      "desc": "Relaja y sube el ánimo, pero embota los reflejos y la puntería."
+    },
+    {
+      "id": "pastillas",
+      "arquetipo": "empatogeno",
+      "nombre": "Pastillas",
+      "unidad": "pastilla",
+      "precio": 25,
+      "duracion": 150,
+      "animo": 25,
+      "velocidad": 1.08,
+      "adiccion": 4,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -22,
+        "duracion": 150
+      },
+      "desc": "Euforia durante un rato largo. El bajón de después hunde el ánimo."
+    },
+    {
+      "id": "polvo",
+      "arquetipo": "estimulante",
+      "nombre": "Polvo blanco",
+      "unidad": "gramo",
+      "precio": 60,
+      "duracion": 90,
+      "animo": 10,
+      "velocidad": 1.15,
+      "punteria": 0.06,
+      "adiccion": 7,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -16,
+        "punteria": -0.06,
+        "duracion": 120
+      },
+      "desc": "Corres más y apuntas mejor durante minuto y medio. Luego llega el bajón, y engancha mucho."
+    },
+    {
+      "id": "cristal",
+      "arquetipo": "estimulante",
+      "nombre": "Cristal",
+      "unidad": "dosis",
+      "precio": 90,
+      "duracion": 100,
+      "animo": 8,
+      "velocidad": 1.25,
+      "dano": 0.75,
+      "punteria": -0.03,
+      "adiccion": 12,
+      "sobredosis": 2,
+      "bajon": {
+        "animo": -30,
+        "salud": -15,
+        "duracion": 150
+      },
+      "desc": "Corres como nadie y casi no notas los golpes. El bajón te quita salud y ánimo, y es lo que más engancha."
+    },
+    {
+      "id": "tranquilizantes",
+      "arquetipo": "depresor",
+      "nombre": "Tranquilizantes",
+      "unidad": "pastilla",
+      "precio": 20,
+      "duracion": 140,
+      "animo": 6,
+      "velocidad": 0.92,
+      "punteria": -0.06,
+      "deriva": 0.12,
+      "deterioro": 24,
+      "adiccion": 5,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -8,
+        "duracion": 90
+      },
+      "desc": "Calman los nervios y lo ralentizan todo: caminas más lento y torcido y apuntas peor. Con alcohol encima, el riesgo se suma."
+    },
+    {
+      "id": "setas",
+      "arquetipo": "psicodelico",
+      "nombre": "Setas",
+      "unidad": "bolsita",
+      "precio": 30,
+      "duracion": 240,
+      "animo": 8,
+      "punteria": -0.08,
+      "deriva": 0.08,
+      "tono": 0.035,
+      "adiccion": 0.5,
+      "sobredosis": 4,
+      "bajon": {
+        "animo": -6,
+        "duracion": 120
+      },
+      "desc": "Durante un buen rato el mundo suena distinto y apuntas peor. Casi no engancha, pero puede salir un mal viaje."
+    },
+    {
+      "id": "keta",
+      "arquetipo": "disociativo",
+      "nombre": "Keta",
+      "unidad": "dosis",
+      "precio": 40,
+      "duracion": 80,
+      "animo": 4,
+      "velocidad": 0.85,
+      "dano": 0.85,
+      "punteria": -0.1,
+      "deriva": 0.3,
+      "tono": 0.03,
+      "adiccion": 3,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -8,
+        "duracion": 80
+      },
+      "desc": "Te deja muy torpe durante un rato corto: el sonido se vuelve hueco, te mueves lento y tambaleándote, y duelen menos los golpes."
+    },
+    {
+      "id": "caballo",
+      "arquetipo": "opioide",
+      "nombre": "Caballo",
+      "unidad": "dosis",
+      "precio": 70,
+      "duracion": 160,
+      "animo": 18,
+      "velocidad": 0.85,
+      "dano": 0.7,
+      "punteria": -0.06,
+      "deriva": 0.1,
+      "adiccion": 14,
+      "sobredosis": 2,
+      "bajon": {
+        "animo": -25,
+        "salud": -10,
+        "duracion": 160
+      },
+      "desc": "Una calma pesada en la que casi no notas los golpes, pero te mueves lento. Es lo que más engancha, y a la segunda seguida acabas en el hospital."
+    },
+    {
+      "id": "niebla",
+      "arquetipo": "anulador",
+      "nombre": "Niebla",
+      "unidad": "pastilla",
+      "precio": 45,
+      "duracion": 120,
+      "animo": 4,
+      "velocidad": 0.95,
+      "punteria": -0.08,
+      "deriva": 0.25,
+      "tono": 0.02,
+      "adiccion": 5,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -8,
+        "duracion": 90
+      },
+      "sonido": "tomar_pastillas",
+      "voluntad": {
+        "fase": "pico",
+        "segundos": 40,
+        "acciones": [
+          "vagar",
+          "correr",
+          "quieto",
+          "reir",
+          "tumbarse",
+          "gritar",
+          "atacar"
+        ]
+      },
+      "desc": "Una pastilla gris, inventada en los bajos fondos de la costa. En lo más fuerte de su efecto te quita la voluntad unos segundos: tu cuerpo va solo y tú vas dentro, mirando. Luego, la cabeza como de algodón."
+    },
+    {
+      "id": "laudano",
+      "arquetipo": "opioide",
+      "nombre": "Láudano",
+      "unidad": "frasco",
+      "precio": 45,
+      "duracion": 140,
+      "animo": 12,
+      "velocidad": 0.88,
+      "dano": 0.8,
+      "punteria": -0.06,
+      "deriva": 0.1,
+      "adiccion": 10,
+      "sobredosis": 3,
+      "bajon": {
+        "animo": -18,
+        "salud": -8,
+        "duracion": 130
+      },
+      "sonido": "tomar_copa",
+      "desc": "Una mercancía histórica con reglas ficticias: provoca una calma pesada, torpeza y dependencia. Mezclarla con otros sedantes aumenta el peligro. Su fabricación es un minijuego abstracto, sin ingredientes ni instrucciones reales."
+    }
   ]
 }

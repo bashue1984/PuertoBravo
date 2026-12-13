@@ -12,6 +12,7 @@ lugar), los números y las frases están en data/datos/ocio_mesa.json (karaoke),
 sus notas, en canciones_karaoke.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 import pygame
@@ -112,8 +113,9 @@ def empezar(p, l, c, rng=None):
     return pant
 
 
-def acabar(p, c, pct):
+def acabar(p, c, pct, alivio=AA._NUEVO):
     """Lo que pasa al acabar: aplausos o abucheos, el ánimo, quien va contigo y tu mejor marca."""
+    alivio = AA.preparar(p) if alivio is AA._NUEVO else alivio
     pct = int(round(max(0.0, min(100.0, pct))))
     rec = estado(p)["karaoke"]
     partes = [tr("Aciertas el {v} por ciento de las notas.").format(v=pct)]
@@ -140,9 +142,10 @@ def acabar(p, c, pct):
         partes.append(AJ.frase("frases_companero", n=a["nombre"]))
     p.j.stats["karaoke"] = p.j.stats.get("karaoke", 0) + 1
     if AJ("horas"):
-        p.pasar_horas(AJ("horas"))
+        alivio = AA.pasar(p, AJ("horas"), alivio)
     from .ajustes import quien_es
     p.decir(quien_es(" ".join(partes)), True)
+    AA.terminar(p, alivio)
     return pct
 
 
@@ -153,6 +156,7 @@ class PantallaKaraoke:
     def __init__(self, p, c, rng=None):
         from . import accesibilidad
         self.p = p
+        self.alivio = AA.preparar(p)
         self.app = p.app
         self.c = c
         self.rng = rng or random.Random()
@@ -230,7 +234,7 @@ class PantallaKaraoke:
         if salir:
             self.app.decir(tr("Dejas la canción a medias y bajas del escenario."), True)
             return
-        acabar(self.p, self.c, 100.0 * self.aciertos / max(1, self.notas))
+        acabar(self.p, self.c, 100.0 * self.aciertos / max(1, self.notas), self.alivio)
 
     def cerrado(self):
         if self.canal is not None:

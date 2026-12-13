@@ -19,6 +19,7 @@
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay voces, estrés ni diario. Todo el contenido
 está en data/datos/mente_vida.json (secciones mente, voces_interiores, pensamientos, estres, afrontar_estres y diario).
 """
+from . import contenido
 from .i18n import tr
 import random
 import time
@@ -148,15 +149,15 @@ def afrontar(ident):
 
 
 def voces_activas(p):
-    return p.cfg["voces_interiores"] != "no" and not p.en_servidor
+    return p.cfg["voces_interiores"] != "no" and contenido.permite(p, "mente")
 
 
 def estres_activo(p):
-    return p.cfg["estres"] != "no" and not p.en_servidor
+    return p.cfg["estres"] != "no" and contenido.permite(p, "mente")
 
 
 def diario_activo(p):
-    return bool(p.cfg["diario_personal"]) and not p.en_servidor
+    return bool(p.cfg["diario_personal"]) and contenido.permite(p, "mente")
 
 
 def _persona(f):
@@ -453,11 +454,14 @@ class Mente:
             self.son("estres_alivio", cat="interfaz", vol=0.4)
             self.decir(quien_es(AJE.frase("frases_calma")))
 
-    def mv_al_sonar(self, nombre, xy=None):
+    def mv_al_sonar(self, nombre, xy=None, kw=None):
         """Lo que pasa se oye: los sonidos del juego dicen qué te estresa y qué te calma, qué te mancha la ropa, y cuándo
         habla una voz en un momento clave. Lo llama Partida.son."""
+        if nombre == "movil" and getattr(self, "sis", None) is not None and getattr(self, "j", None) is not None:
+            return self.sis.movil.al_sonar(kw if kw is not None else {})      # tu tono y tu modo, y lo que llega queda apuntado (movil_vivo.py)
         if not nombre or getattr(self, "j", None) is None or self.en_servidor:
             return
+        self.sis.sonido_mas.al_sonar(nombre, xy, kw)             # la enciclopedia, los subtítulos y el oído (sonido_mas.py, 1.8.6)
         if estres_activo(self):
             suc = getattr(self, "_mv_sucesos", None)
             if suc is None or getattr(self, "_mv_sucesos_de", None) is not AJE.l.get("sucesos"):
@@ -465,6 +469,8 @@ class Mente:
                 self._mv_sucesos_de = AJE.l.get("sucesos")
             for pref, n in suc.items():
                 if nombre.startswith(pref):
+                    if n < 0 and pref in ("tomar_copa", "cita", "lugar_gimnasio", "pareja", "organo", "pez_pica"):
+                        break  # El alivio pertenece al consumo o la interacción confirmados.
                     EP.sonido(self, nombre, xy, n)
                     t = getattr(self, "_mv_t_suc", {})
                     self._mv_t_suc = t
@@ -584,26 +590,11 @@ class Mente:
         return next((l for l in cand if l.mapa == self.mundo.id), cand[0] if cand else None)
 
     def mv_es_terapia(self, l):
-        return estres_activo(self) and l is not None and l.id in AJE.lista("lugares_terapia")
+        return estres_activo(self) and self.sis.terapia.lugar(l)
 
     def mv_terapia(self):
-        """Una sesión de terapia en la consulta. Devuelve (hecho, frase)."""
-        if not self.pagar(AJE.entero("terapia_precio")):
-            return False, ""
-        self.pasar_horas(AJE("terapia_horas"))
-        d = self.mv()
-        d["estres"] = max(0.0, d["estres"] - AJE("terapia_alivio"))
-        d["afronta"]["terapia"] = int(d["afronta"].get("terapia", 0)) + 1
-        d["secuelas"].pop("temblor", None)
-        d["secuelas"].pop("insomnio", None)
-        self.son("estres_alivio", cat="interfaz", vol=0.6)
-        self.cambiar_animo(3)
-        extra = ""
-        a = afrontar("terapia")
-        if a is not None and d["afronta"]["terapia"] >= AJE.entero("habito_veces") and "terapia" not in d["habitos"]:
-            d["habitos"]["terapia"] = self.dia
-            extra = " " + huecos(AJE.frase("frases_habito"), nombre=a.get("habito", ""), ventaja=a.get("ventaja", ""), lastre=a.get("lastre", ""))
-        return True, quien_es(AJE.frase("frases_terapia")) + extra
+        """Conserva la entrada nativa; la sesión valida el centro y el cuerpo."""
+        return self.sis.terapia.sesion()
 
     def mv_estres_txt(self):
         """Cómo estás, sin números."""

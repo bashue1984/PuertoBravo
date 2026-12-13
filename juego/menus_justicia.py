@@ -6,6 +6,7 @@ Las escenas que pasan solas (Escena) son las de las ceremonias de la iglesia (me
 teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Escape sale. En los momentos de elegir, la
 última opción es la de no hacer nada, y es lo que hace Escape. El contenido sale de justicia.py y de los datos.
 """
+from . import estres_personas as EP
 from .i18n import tr
 import random
 
@@ -335,6 +336,7 @@ def menu_prision(p):
         if not preso:
             return []
         lista = [
+            *p.sis.bajos_fondos.opciones_carcel(Opcion),        # motines, negocios del patio y recurrir (bajos_fondos.py, issue 143)
             Opcion(lambda: tr("Salir al patio") + _abre_txt(p, "patio"), lambda: patio(p),
                    ayuda=tr("Los demás presos, cada uno con su carácter y su banda: charlar, hacer favores, entrar en una banda y, con quien se fíe de ti, hablar de salir de aquí. A veces hay peleas.")),
             Opcion(lambda: tr("Ir al comedor") + _abre_txt(p, "comedor"), lambda: comedor(p),
@@ -681,9 +683,11 @@ def pelea(p, x):
 def comedor(p):
     if not _esperar(p, "comedor", tr("El comedor")):
         return
+    alivio = EP.preparar_alivio(p)
     p.son("comedor_carcel", cat="interfaz", vol=0.6)
     p.ha_comido(60.0)
     p.ha_bebido(60.0)
+    EP.aliviar_actividad(p, alivio)
     preso = p.jus_preso()
     hoy = f"comedor:{p.jus_hora()}"
     if preso["hoy"].get(hoy) != p.dia:
@@ -874,8 +878,10 @@ def _pasar(p, n):
         if not p.jus_aislado() and dia_semana(p) + 1 not in (AJ.entero("visita_dia_a"), AJ.entero("visita_dia_b")) and int(preso.get("taller_dia", -1)) != p.dia:
             _trabajar(p, preso)
             ganado += AJ.entero("taller_paga")
+        alivio = EP.preparar_alivio(p)
         p.ha_comido(100.0)
         p.ha_bebido(100.0)
+        EP.aliviar_actividad(p, alivio)
         minuto = AJ.entero("despertar") * 60
         p.pasar_horas((1440 + minuto - p.reloj) / 60.0 if p.reloj >= minuto else (minuto - p.reloj) / 60.0, dormir=True)
         hechos += 1

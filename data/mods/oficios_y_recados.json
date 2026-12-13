@@ -3,7 +3,8 @@
   "nombre": "Oficios y recados",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Más vida honrada en Puerto Bravo: una academia de puntería deportiva, un banco de alimentos, una casa, un negocio, una moto de mensajería, un personaje y dos encargos de recadero."
+  "descripcion": "Más vida honrada en Puerto Bravo: una academia de puntería deportiva, un banco de alimentos, una casa, un negocio, una moto de mensajería, un personaje y dos encargos de recadero.",
+  "formato": 2
  },
  "lugares": [
   {

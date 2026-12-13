@@ -4,6 +4,7 @@ El juego se puede jugar como una persona de bien o como un delincuente. El prest
 vecinos sube con el trabajo honrado y baja con los delitos; la fama en la calle va por otro lado.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 import re
@@ -175,7 +176,7 @@ class Vida:
             return
         j.jornada_dia = self.dia
         cobro = int(paga * self.mult_trabajo("jornada"))
-        self.pasar_horas(8)
+        alivio = AA.pasar(self, 8)
         j.salud = max(10.0, j.salud + salud)
         self.son("jornada", cat="interfaz")
         self.dar_dinero(cobro)
@@ -183,6 +184,7 @@ class Vida:
         self.cambiar_ciudadania(1.0)
         self.cambiar_animo(-2)
         self.decir(tr('{nombre}: ocho horas de trabajo y {cobro} euros. Son las {hora_txt}.').format(nombre=(nombre), cobro=(cobro), hora_txt=(self.hora_txt())), True)
+        AA.terminar(self, alivio)
         self.hon_turno("jornada:" + str(clave))                  # si es de tu contrato fijo, cuenta como turno
 
     def jornada_vendedor(self, l):
@@ -206,13 +208,14 @@ class Vida:
         vendidos = [random.choice(modelos) for _ in range(4) if modelos and random.random() < prob]
         comision = sum(int(mo["precio"] * 0.02) for mo in vendidos)
         sueldo = int(self.precio("sueldo_vendedor", 90) * self.mult_trabajo("jornada"))
-        self.pasar_horas(8)
+        alivio = AA.pasar(self, 8)
         self.son("jornada", cat="interfaz")
         self.dar_dinero(sueldo + comision)
         j.stats["coches_vendidos"] = j.stats.get("coches_vendidos", 0) + len(vendidos)
         self.servicio_hecho("jornada", "trabajador", base_pension=sueldo)
         self.cambiar_ciudadania(1.0)
         self.cambiar_animo(2 if vendidos else -2)
+        AA.terminar(self, alivio, bool(vendidos))
         if vendidos:
             nombres = ", ".join(mo["nombre"] for mo in vendidos)
             self.decir(tr('Ocho horas en la exposición. Has vendido {len}: {nombres}. Sueldo de {sueldo} euros y {comision} de comisión. Son las {hora_txt}.').format(len=(len(vendidos)), nombres=(nombres), sueldo=(sueldo), comision=(comision), hora_txt=(self.hora_txt())), True)
@@ -249,12 +252,14 @@ class Vida:
         self.cambiar_ciudadania(1.0)
 
     def donar(self, cantidad):
-        if not self.pagar(cantidad):
+        alivio = AA.preparar(self)
+        if cantidad <= 0 or not self.pagar(cantidad):
             return
         self.son("donativo", cat="interfaz")
         self.cambiar_ciudadania(cantidad / 40.0)
         self.cambiar_animo(2 + cantidad / 100.0)
         self.j.stats["donado"] = self.j.stats.get("donado", 0) + cantidad
+        AA.terminar(self, alivio)
         self.decir(tr('Donas {cantidad} euros. Te dan las gracias de corazón.').format(cantidad=(cantidad)), True)
 
     def voluntariado(self):
@@ -263,11 +268,12 @@ class Vida:
             self.decir(tr("Hoy ya has echado una mano. Vuelve mañana."), True)
             return
         j.voluntario_dia = self.dia
-        self.pasar_horas(4)
+        alivio = AA.pasar(self, 4)
         self.son("lugar_ong", cat="interfaz")
         j.stats["voluntariado"] = j.stats.get("voluntariado", 0) + 1
         self.cambiar_ciudadania(3.0)
         self.cambiar_animo(6)
+        AA.terminar(self, alivio)
         self.decir(tr('Pasas cuatro horas sirviendo comidas. Sales cansad[o|a] y content[o|a]. Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
 
     def vehiculo_de_trabajo_cercano(self, tipo):

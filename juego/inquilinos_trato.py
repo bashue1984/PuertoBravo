@@ -23,6 +23,8 @@ Opción «Trato con tus inquilinos»: normal, tranquilo (la mitad de sucesos y n
 sucesos) o apagado (como antes: solo el contrato). Solo sin conexión: en un servidor no se alquila. Los números, las
 frases, las formas de ser, los perfiles y los sucesos están en data/datos/inquilinos.json.
 """
+from . import contenido
+from . import estres_personas as EP
 from .i18n import tr
 import random
 import zlib
@@ -163,7 +165,7 @@ def modo(p):
 
 
 def activo(p):
-    return modo(p) != "apagado" and not getattr(p, "en_servidor", False)
+    return modo(p) != "apagado" and contenido.permite(p, "inquilinos_trato")
 
 
 def factor(p):
@@ -520,15 +522,19 @@ def aplicar_eleccion(p, lid, f, s, idx, rng=random):
         p.pasar_horas(_num(e.get("horas")))
     f["favores"] = max(0, int(f.get("favores", 0) or 0) + int(_num(e.get("favor"))))
     if efecto == "cafe":
+        alivio = EP.preparar_alivio(p)
         p.ha_bebido(40)
         p.son("beber", cat="interfaz", vol=0.6)
         from . import cafeina
         extra = cafeina.tomar(p, {"cafeina": 1})
+        EP.aliviar_actividad(p, alivio)
         if extra:
             partes.append(extra.strip())
     elif efecto == "comer":
+        alivio = EP.preparar_alivio(p)
         p.ha_comido(45)
         p.son("comer", cat="interfaz", vol=0.6)
+        EP.aliviar_actividad(p, alivio)
     elif efecto == "pendiente":
         f["pendiente"] = {"problema": kw.get("problema", ""), "desde": p.dia, "coste": max(1, int(renta * AJ("arreglo_rentas")))}
     elif efecto == "hablar_vecino":
@@ -700,9 +706,11 @@ def comer(p, lid, rng=random):
         cambiar_confianza(p, f, -AJ("pedir_no_conf"))
         p.son("rechazo", cat="interfaz", vol=0.6)
         return frase("frases_comer_no", f, rng, n=f["nombre"])
+    alivio = EP.preparar_alivio(p)
     f["comido"] = p.dia
     p.ha_comido(45)
     p.son("comer", cat="interfaz", vol=0.6)
+    EP.aliviar_actividad(p, alivio)
     return frase("frases_comer_si", f, rng, n=f["nombre"])
 
 

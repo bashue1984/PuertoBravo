@@ -173,7 +173,7 @@ def test_saltar_repetir_diario_y_resumen(robot):
     robot.tecla(pygame.K_RETURN)
     assert "m01" in p.completadas and "m01" in p.saltadas and p.j.dinero == dinero and "m01" not in p.fallos and p.mision is None
     assert "Llevas 1 misión de la historia" in p.resumen_historia()
-    # el diario la muestra como saltada y deja repetirla, sin recompensa
+    # el diario la muestra como saltada y deja repetirla; hecha al fin, se cobra lo que quedó pendiente (foro 1121)
     robot.tecla(pygame.K_m)
     movil = app.pila[-1]
     movil.i = next(k for k, o in enumerate(movil.opciones) if o.texto.startswith("Diario"))
@@ -189,13 +189,14 @@ def test_saltar_repetir_diario_y_resumen(robot):
     p.mision["paso"] = len(m["pasos"]) - 1
     p._siguiente_paso()
     robot.saltar_dialogos()
-    assert p.mision is None and len(p.completadas) == n_hechas and p.j.dinero == dinero and "Has repetido" in robot.dicho()
+    assert p.mision is None and len(p.completadas) == n_hechas and p.j.dinero == dinero + m["recompensa"]["dinero"]
+    assert "Ya no cuenta como saltada" in robot.dicho() and "m01" not in p.saltadas
     # al volver tras varios días, el juego recuerda por dónde ibas
     d = p.a_dict()
     d["momento"] = time.time() - 5 * 86400
     app.empezar_partida(d)
     p = app.partida
-    assert p.resumen_pendiente and p.saltadas == ["m01"]
+    assert p.resumen_pendiente and p.saltadas == []
     robot.frames(80)
     assert not p.resumen_pendiente and "Hace días que no jugabas" in robot.dicho()
     d["momento"] = time.time()

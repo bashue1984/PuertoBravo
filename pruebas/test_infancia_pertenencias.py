@@ -14,7 +14,7 @@ from juego.entidades import Jugador
 def partida():
     j = Jugador()
     j.infancia.datos = dict(fase="infancia", guardian_id="madre", guardian="Madre")
-    j.ciclo_vida = dict(v=1, jugador={"edad_dias": 13 * C.ANIO},
+    j.ciclo_vida = dict(v=1,
                        familia={"madre": {"id": "madre", "cuerpo": {"muerto": False},
                                           "tr_bolsillo": {"objetos": ["reloj"]}}}, sociales={})
     raiz = Path(__file__).resolve().parents[1]
@@ -22,6 +22,7 @@ def partida():
     p = SimpleNamespace(j=j, datos=datos, dia=1, mensajes=[])
     p.decir = lambda texto, *args, **kw: p.mensajes.append(texto)
     p.app = SimpleNamespace(partida=p, pila=[])
+    j.ciclo_vida["jugador"] = C.nuevo_cuerpo(p, edad=13, ident="jugador:pertenencias")
     j.armas["pistola"] = {"cargador": 4, "reserva": 27, "ampliado": True, "dano": 2.5}
     j.objetos.update(jetpack=1, hiperimpulsor=1, botiquin=3)
     j.sustancias = {"alcohol": 5, "desconocida": 2}

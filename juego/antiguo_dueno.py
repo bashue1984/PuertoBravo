@@ -18,6 +18,7 @@ negocios, en cada local tomado), «El antiguo dueño»:
 Su carácter (cobarde, orgulloso, rencoroso o práctico) se descubre en la primera visita. Nada de esto en un servidor.
 Los números, las frases y los caracteres están en data/datos/foro_banda.json (antiguo_dueno y caracteres_dueno).
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -85,7 +86,7 @@ configurar({})
 
 
 def activo(p):
-    return bool(p.cfg["antiguo_dueno"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["antiguo_dueno"]) and contenido.permite(p, "antiguo_dueno")
 
 
 def caracter(p, l, e):

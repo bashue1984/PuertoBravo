@@ -19,9 +19,11 @@ En un servidor en línea no hay nada de esto: el dinero lo arbitra el servidor, 
 las frases, los regímenes y los abogados están en los datos (mejoras_foro.json: separacion, regimenes_matrimonio y
 abogados_divorcio).
 """
+from . import contenido
 from .i18n import tr
 import random
 
+from . import contrato_boda
 from .ajustes import Ajustes
 
 AJ = Ajustes("separacion", {
@@ -99,7 +101,7 @@ def regimen_serie():
 
 
 def activo(p):
-    return bool(p.cfg["separacion_divorcio"]) and not p.en_servidor and p.vida_sentimental()
+    return bool(p.cfg["separacion_divorcio"]) and contenido.permite(p, "divorcio") and p.vida_sentimental()
 
 
 def _dias_txt(n):
@@ -259,15 +261,17 @@ class Divorcio:
             factor *= AJ("mutuo_reparto_pct") / 100.0
         if not presente:
             factor *= 1.0 + AJ("rebeldia_pct") / 100.0
-        parte = bienes * factor
-        casa = self.lug(s.get("casa")) if s.get("casa") else None
-        comp = _n(casa.get("precio"), 0) * reg["casa_pct"] / 100.0 if casa is not None else 0.0
         tope = max(0, j.dinero + j.banco)
+        suma, infiel, con_pension = contrato_boda.extra_contrato(self, r, tope)      # lo que dice el contrato prematrimonial (foro 1112)
+        mult = contrato_boda.juicio_mult(_n(s.get("juicio"), 1.0)) if "juicio" in s else 1.0      # lo que salió del juicio
+        parte = (bienes * factor + suma + infiel) * mult
+        casa = self.lug(s.get("casa")) if s.get("casa") else None
+        comp = _n(casa.get("precio"), 0) * reg["casa_pct"] / 100.0 * mult if casa is not None else 0.0
         parte = int(min(parte, tope))
         comp = int(min(comp, tope - parte))
         pension = 0
-        if reg["pension"] and (s.get("tipo") != "mutuo" or AJ("pension_mutuo")):
-            pension = int(AJ("pension_semana") * ab["pension_pct"] / 100.0)
+        if reg["pension"] and (s.get("tipo") != "mutuo" or AJ("pension_mutuo")) and con_pension is not False:
+            pension = int(AJ("pension_semana") * ab["pension_pct"] / 100.0 * mult)
         return parte, comp, pension, AJ.entero("pension_semanas") if pension else 0
 
     def _sep_cobrar(self, euros):
@@ -297,6 +301,8 @@ class Divorcio:
                           + (tr(" y {casa} euros por la casa en la que vivíais").format(casa=comp) if comp else "") + ".")
         else:
             textos.append(tr("Con el régimen de {regimen}, no hay nada que repartir.").format(regimen=reg["nombre"]))
+        if contrato_boda.firmado(r):
+            textos.append(tr("Así lo dice vuestro contrato prematrimonial."))
         if pension:
             r["pension"] = {"cuota": pension, "quedan": semanas, "prox": self.dia + AJ.entero("cuota_dias")}
             textos.append(tr("Además, le pasarás una pensión de {euros} euros cada {dias} días, {n} veces.").format(euros=pension, dias=AJ.entero("cuota_dias"), n=semanas))
@@ -305,6 +311,7 @@ class Divorcio:
             textos.append(hijos)
         r.pop("sep", None)
         r.pop("compromiso", None)
+        r.pop("contrato", None)
         r["divorcio_dia"] = self.dia
         j.stats["divorcios"] = j.stats.get("divorcios", 0) + 1
         self.son("firma_divorcio", cat="interfaz")
@@ -331,6 +338,7 @@ class Divorcio:
         """Al casarse: se apunta lo ganado hasta hoy (para el reparto) y el régimen de serie."""
         r["ganado_boda"] = int(_n(self.j.stats.get("dinero_ganado"), 0))
         r.setdefault("regimen", regimen_serie())
+        contrato_boda.al_casarse(r)                              # con contrato prematrimonial firmado, su régimen (foro 1112)
 
     def sep_motivo_boda(self, pid):
         """Si sigues casado con otra persona (separados, sin divorcio), no hay boda. Cadena vacía si se puede."""
@@ -338,7 +346,7 @@ class Divorcio:
         if otro and otro != pid:
             pers = self.persona_social(otro) or {"nombre": tr("tu pareja")}
             return tr("Sigues casad[o|a] con {n}: hasta que firméis el divorcio no puedes volver a casarte.").format(n=pers["nombre"])
-        return ""
+        return contrato_boda.motivo_boda(self, pid) if self.j.pareja == pid else ""      # el contrato prematrimonial (foro 1112)
 
     # ------------------------------------------------------------------ cada medianoche
     def dia_divorcio(self):
@@ -346,6 +354,8 @@ class Divorcio:
         for pid, r in list(j.relaciones.items()):
             if not isinstance(r, dict):
                 continue
+            if r.get("compromiso") == "prometidos" and pid == j.pareja:
+                contrato_boda.contrato(self, pid)                # la noche después de prometeros, a veces sale lo del contrato (foro 1112)
             pe = r.get("pension")
             if isinstance(pe, dict) and self.dia >= int(_n(pe.get("prox"), self.dia)):
                 pers = self.persona_social(pid) or {"nombre": tr("tu ex")}
@@ -370,6 +380,11 @@ class Divorcio:
             elif s.get("fase") == "tramite" and self.dia >= int(_n(s.get("listo"), self.dia)):
                 s["fase"], s["plazo"] = "firma", self.dia + AJ.entero("firma_plazo_dias")
                 self.son("notificacion", cat="interfaz")
-                self.decir(AJ.frase("frases_firma_lista", n=pers["nombre"], juzgado=self.sep_juzgado()[0], dias=AJ.entero("firma_plazo_dias")))
+                impugna = contrato_boda.al_listo(self, pid, r)           # con contrato, a veces lo impugna (foro 1112)
+                if contrato_boda.necesita_juicio(self, r):
+                    self.decir((impugna + " " if impugna else "") + contrato_boda.AJ.frase(
+                        "frases_juicio_listo", n=pers["nombre"], juzgado=self.sep_juzgado()[0], dias=AJ.entero("firma_plazo_dias")))
+                else:
+                    self.decir(AJ.frase("frases_firma_lista", n=pers["nombre"], juzgado=self.sep_juzgado()[0], dias=AJ.entero("firma_plazo_dias")))
             elif s.get("fase") == "firma" and self.dia > int(_n(s.get("plazo"), self.dia)):
                 self.decir(self.sep_firmar(pid, presente=False))

@@ -32,7 +32,15 @@ y se añade el módulo a MODULOS, aquí abajo, para que la partida lo cargue.
 # Los módulos que traen subsistemas: la partida los importa al empezar, y cada uno se apunta con @registrar.
 MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano", "muelle_gente", "esquiva",
            "joyas_puestas", "arsenal_banda", "taller_modelos", "ascensos", "avisos_juego", "apagones", "sedes_banda", "seguridad_privada",
-           "habilidades_mas", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "mundo_abierto", "novatos", "banda_heridos", "ninera", "ropa_hijos", "infancia", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador")
+           "habilidades_mas", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "mundo_abierto",
+           "novatos", "banda_heridos", "ninera", "ropa_hijos", "clientela", "negocios_mas", "banda_negocios",
+           "banda_viva", "banda_tareas", "banda_romance", "banda_chofer", "salud", "movil_vivo", "fiestas_mas",
+           "carnes", "oficios_jugados", "deportes", "metas", "alquileres", "familia_prota", "vigia", "reglas",
+           "robo_casas", "bajos_fondos", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas",
+           "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "noqueo",
+           "calle_ausencia", "agente_servicio", "carretera", "parque_rampas", "contenido_red", "suenos_noche",
+           "voluntad", "tiempo_real", "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche",
+           "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa")
 
 _CLASES = []
 

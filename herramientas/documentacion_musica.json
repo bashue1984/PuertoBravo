@@ -1,0 +1,44 @@
+{
+  "en": [
+    "Protected personal music and update choices",
+    "Put a same-name replacement in a player subfolder, preserving its filename and extension: data/musica/exploracion/player/exploracion_1.mp3 or data/radio/player/latina.mp3. Keep the matching original in place. Your file replaces that track when it plays; unmatched files in player do not add tracks or stations. The same rule applies to mi_musica/player.",
+    "All player directories under data/musica and data/radio remain private during core and component updates, Replace, restart recovery and rollback. Music and radio have separate update choices: Preserve all; Update while keeping local changes; Replace managed files with a backup. These choices apply to originals outside player. Only this community edition's signed channel supplies music updates.",
+    "To restore an original, remove your replacement yourself and restart; My music rescans when retuned. Supported formats are WAV, OGG, FLAC and MP3. Use the sound and music volume options to silence music. MUSIC_REFERENCE.txt in radio and each ambient folder explains filenames and playback limits."
+  ],
+  "es": [
+    "Música personal protegida y opciones de actualización",
+    "Pon una sustitución en una subcarpeta player, con el mismo nombre y extensión: data/musica/exploracion/player/exploracion_1.mp3 o data/radio/player/latina.mp3. Conserva el original correspondiente. Tu archivo sustituye esa pista al reproducirse; los archivos de player sin original no añaden pistas ni emisoras. La misma regla se aplica a mi_musica/player.",
+    "Todas las carpetas player dentro de data/musica y data/radio siguen siendo privadas al actualizar el juego o los componentes, reemplazar archivos, recuperar la instalación o deshacerla. Música y radio tienen opciones separadas: conservar todo; actualizar conservando cambios locales; reemplazar archivos gestionados con copia anterior. Solo afectan a los originales fuera de player. La música solo se actualiza desde el canal firmado de esta edición de la comunidad.",
+    "Para recuperar el original, elimina tú la sustitución y reinicia; Mi música vuelve a buscar al sintonizarla. Se admiten WAV, OGG, FLAC y MP3. Usa las opciones de volumen para silenciar la música. MUSIC_REFERENCE.txt en radio y en cada carpeta de ambiente explica los nombres y límites de reproducción."
+  ],
+  "pl": [
+    "Chroniona muzyka użytkownika i aktualizacje",
+    "Umieść zamiennik w podfolderze player, zachowując nazwę i rozszerzenie: data/musica/exploracion/player/exploracion_1.mp3 lub data/radio/player/latina.mp3. Zachowaj odpowiadający mu oryginał. Twój plik zastępuje ten utwór podczas odtwarzania; pliki w player bez oryginału nie dodają utworów ani stacji. Ta sama zasada dotyczy mi_musica/player.",
+    "Wszystkie foldery player w data/musica i data/radio pozostają prywatne podczas aktualizacji gry i komponentów, zastępowania plików, odzyskiwania i wycofywania instalacji. Muzyka i radio mają osobne ustawienia: zachowaj wszystko; aktualizuj z zachowaniem lokalnych zmian; zastąp zarządzane pliki z kopią zapasową. Dotyczą one oryginałów poza player. Aktualizacje muzyki pochodzą wyłącznie z podpisanego kanału tej edycji społecznościowej.",
+    "Aby przywrócić oryginał, samodzielnie usuń zamiennik i uruchom grę ponownie; Moja muzyka jest skanowana ponownie po wybraniu stacji. Obsługiwane formaty to WAV, OGG, FLAC i MP3. Muzykę wyciszaj ustawieniami głośności. MUSIC_REFERENCE.txt w radio i każdym folderze muzyki otoczenia opisuje nazwy plików i ograniczenia odtwarzania."
+  ],
+  "pt": [
+    "Música pessoal protegida e opções de atualização",
+    "Coloque uma substituição na subpasta player, mantendo o mesmo nome e extensão: data/musica/exploracion/player/exploracion_1.mp3 ou data/radio/player/latina.mp3. Mantenha o original correspondente. Seu arquivo substitui essa faixa na reprodução; arquivos em player sem original não acrescentam faixas nem estações. A mesma regra vale para mi_musica/player.",
+    "Todas as pastas player em data/musica e data/radio permanecem privadas nas atualizações do jogo e dos componentes, na substituição de arquivos, na recuperação e na reversão da instalação. Música e rádio têm escolhas separadas: preservar tudo; atualizar preservando alterações locais; substituir arquivos gerenciados com cópia de segurança. Elas se aplicam aos originais fora de player. Apenas o canal assinado desta edição da comunidade fornece atualizações de música.",
+    "Para restaurar um original, remova você mesmo a substituição e reinicie; Minha música é verificada novamente ao sintonizá-la. Os formatos aceitos são WAV, OGG, FLAC e MP3. Use as opções de volume para silenciar a música. MUSIC_REFERENCE.txt em radio e em cada pasta de música ambiente explica nomes e limites de reprodução."
+  ],
+  "vi": [
+    "Nhạc cá nhân được bảo vệ và lựa chọn cập nhật",
+    "Đặt bản thay thế vào thư mục con player, giữ nguyên tên tệp và phần mở rộng: data/musica/exploracion/player/exploracion_1.mp3 hoặc data/radio/player/latina.mp3. Giữ lại tệp gốc tương ứng. Tệp của bạn thay thế bản nhạc đó khi phát; tệp trong player không có bản gốc tương ứng sẽ không thêm bài hát hoặc đài mới. Quy tắc này cũng áp dụng cho mi_musica/player.",
+    "Mọi thư mục player trong data/musica và data/radio luôn được giữ riêng khi cập nhật trò chơi, cập nhật thành phần, thay thế tệp, khôi phục hoặc hoàn tác cài đặt. Nhạc và radio có lựa chọn riêng: giữ nguyên tất cả; cập nhật nhưng giữ thay đổi cục bộ; thay thế tệp được quản lý và lưu bản sao. Những lựa chọn này chỉ áp dụng cho tệp gốc bên ngoài player. Chỉ kênh có chữ ký của bản cộng đồng này cung cấp cập nhật nhạc.",
+    "Để dùng lại bản gốc, tự xóa bản thay thế rồi khởi động lại; Nhạc của tôi quét lại khi chọn đài. Các định dạng được hỗ trợ là WAV, OGG, FLAC và MP3. Dùng tùy chọn âm lượng để tắt nhạc. MUSIC_REFERENCE.txt trong radio và mỗi thư mục nhạc nền giải thích tên tệp và giới hạn phát."
+  ],
+  "ru": [
+    "Защищённая личная музыка и обновления",
+    "Поместите замену в подпапку player, сохранив имя и расширение файла: data/musica/exploracion/player/exploracion_1.mp3 или data/radio/player/latina.mp3. Оставьте соответствующий оригинал на месте. Ваш файл заменяет эту дорожку при воспроизведении; файлы в player без соответствующего оригинала не добавляют дорожки или станции. То же правило действует для mi_musica/player.",
+    "Все папки player внутри data/musica и data/radio остаются личными при обновлении игры и компонентов, замене файлов, восстановлении и откате установки. Музыка и радио имеют отдельные настройки: сохранить всё; обновить с сохранением местных изменений; заменить управляемые файлы с резервной копией. Они относятся к оригиналам вне player. Обновления музыки поступают только из подписанного канала этого издания сообщества.",
+    "Чтобы вернуть оригинал, самостоятельно удалите замену и перезапустите игру; Моя музыка проверяется заново при выборе станции. Поддерживаются WAV, OGG, FLAC и MP3. Для отключения музыки используйте настройки громкости. MUSIC_REFERENCE.txt в radio и каждой папке фоновой музыки объясняет имена файлов и ограничения воспроизведения."
+  ],
+  "zh": [
+    "受保护的个人音乐与更新选项",
+    "将替换文件放入 player 子文件夹，并保留相同的文件名和扩展名，例如 data/musica/exploracion/player/exploracion_1.mp3 或 data/radio/player/latina.mp3。请保留对应的原始文件。播放时会使用你的替换文件；player 中没有对应原文件的音频不会新增曲目或电台。mi_musica/player 也遵循同样规则。",
+    "在更新游戏、更新组件、替换文件、恢复安装和回滚时，data/musica 与 data/radio 内的所有 player 文件夹都会保持私有。音乐和电台各自有三个更新选项：全部保留；更新但保留本地更改；替换受管理文件并备份旧文件。这些选项只影响 player 外的原始文件。音乐更新仅来自本社区版的签名更新频道。",
+    "若要恢复原曲，请自行删除替换文件并重启游戏；重新选择“我的音乐”时会再次扫描。支持 WAV、OGG、FLAC 和 MP3。请使用音量选项关闭音乐。radio 以及每个环境音乐文件夹中的 MUSIC_REFERENCE.txt 说明了文件命名规则和播放限制。"
+  ]
+}

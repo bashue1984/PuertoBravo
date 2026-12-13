@@ -210,3 +210,32 @@ def test_el_pack_modelado_fisico_es_extendido_y_esta_completo():
     comp = next(x for x in PC.definir_extra() if x[0] == "sonidos-modelado-fisico")
     assert any(a.startswith("data/sonidos/modelado_fisico/tomas/") for a in comp[3])
     assert all(os.path.isfile(PC.ORIGEN[a]) for a in comp[3])
+
+
+def test_el_pack_alquimia_es_extendido_y_trae_todo_lo_de_modelado_fisico():
+    """El pack «Alquimia» (componente sonidos-alquimia, 1.8.6) trae todos los sonidos del juego, también las señales de
+    orientación, y todo lo que trae Modelado físico: sus tomas y sus sonidos extendidos, y alguno más. Si el juego estrena
+    sonidos, se rehace con adjuntos/pack_generador_extendido/generar.py (Generador de Sonidos Extendidos)."""
+    import json
+    from herramientas import publicar_componentes as PC
+    base = os.path.join(rutas.base(), "componentes_extra", "sonidos_alquimia")
+    pack = os.path.join(base, "pack")
+    c = packs.clase(pack)
+    assert c["tipo"] == "extendido" and c["lejos"] >= 26 and c["interior"] >= 26 and c["pitidos"] == 6 and c["tomas"] > 0
+    faltan = packs.sonidos_del_juego() - set(sintesis.archivos_de(pack))
+    assert not faltan, sorted(faltan)
+    fisico = os.path.join(rutas.base(), "componentes_extra", "sonidos_modelado_fisico", "pack")
+
+    def todo(p):
+        out = set()
+        for raiz, _d, archivos in os.walk(p):
+            out |= {os.path.relpath(os.path.join(raiz, a), p) for a in archivos if a.endswith(".flac")}
+        return out
+    assert not todo(fisico) - todo(pack), sorted(todo(fisico) - todo(pack))[:10]
+    meta = json.load(open(os.path.join(pack, "pack.json"), encoding="utf-8"))
+    assert meta["nombre"] == "Alquimia" and meta["tipo"] == "extendido" and meta["sonidos"] == len(packs.sonidos_del_juego())
+    spec = json.load(open(os.path.join(base, "componente.json"), encoding="utf-8"))
+    assert spec["id"] == "sonidos-alquimia" and set(spec["descripciones"]) >= {"en", "pt", "ru", "vi", "pl", "zh"} and set(spec["nombres"]) >= {"en", "zh"}
+    comp = next(x for x in PC.definir_extra() if x[0] == "sonidos-alquimia")
+    assert any(a.startswith("data/sonidos/alquimia/tomas/") for a in comp[3])
+    assert all(os.path.isfile(PC.ORIGEN[a]) for a in comp[3])

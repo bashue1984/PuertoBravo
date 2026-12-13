@@ -8,6 +8,8 @@ Solo se habla con el router de la propia red, y solo cuando el jugador abre su p
 la partida se le pide que vuelva a cerrar el puerto.
 """
 from .i18n import tr
+import http.client
+import ipaddress
 import re
 import socket
 import time
@@ -71,9 +73,9 @@ def servicio(descripcion_url, espera=3.0):
 
 def _pedir(control, tipo, accion, campos, espera=4.0):
     cuerpo = "".join(f"<{k}>{v}</{k}>" for k, v in campos)
-    sobre = (tr('<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:{accion} xmlns:u="{tipo}">{cuerpo}</u:{accion}></s:Body></s:Envelope>').format(accion=(accion), tipo=(tipo), cuerpo=(cuerpo)))
+    sobre = ('<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:{accion} xmlns:u="{tipo}">{cuerpo}</u:{accion}></s:Body></s:Envelope>'.format(accion=accion, tipo=tipo, cuerpo=cuerpo))
     pet = urllib.request.Request(control, data=sobre.encode("utf-8"), method="POST",
-                                 headers={"Content-Type": tr('text/xml; charset="utf-8"'), "SOAPAction": f'"{tipo}#{accion}"'})
+                                 headers={"Content-Type": 'text/xml; charset="utf-8"', "SOAPAction": f'"{tipo}#{accion}"'})
     return _leer(pet, espera, 100000)
 
 
@@ -107,10 +109,40 @@ def abrir(puerto, descripcion=tr("Puerto Bravo"), buscar=descubrir):
             _pedir(control, tipo, "AddPortMapping", [("NewRemoteHost", ""), ("NewExternalPort", int(puerto)), ("NewProtocol", "TCP"),
                                                      ("NewInternalPort", int(puerto)), ("NewInternalClient", mia), ("NewEnabled", 1),
                                                      ("NewPortMappingDescription", descripcion), ("NewLeaseDuration", 0)])
-            return True, {"control": control, "tipo": tipo, "puerto": int(puerto)}, ""
+            datos = {"control": control, "tipo": tipo, "puerto": int(puerto), "externa": ip_externa(control, tipo)}
+            return True, datos, ("compartida" if compartida(datos["externa"]) else "")
         except Exception:
             motivo = "rechazado"
     return False, None, motivo
+
+
+def ip_externa(control, tipo):
+    """La dirección que el router tiene hacia internet, o None si no la dice."""
+    try:
+        r = _pedir(control, tipo, "GetExternalIPAddress", [])
+    except (OSError, ValueError, http.client.HTTPException):
+        return None                      # un router que no lo dice: no se sabe, y no se avisa de nada
+    m = re.search(r"<NewExternalIPAddress>\s*([0-9.]+)\s*</NewExternalIPAddress>", r or "")
+    return m.group(1) if m else None
+
+
+def compartida(ip):
+    """Si la dirección del router hacia internet es privada o compartida por la compañía (CGNAT, 100.64.0.0/10).
+
+    Entonces el puerto se abre en el router, pero la compañía no deja pasar a nadie desde fuera hasta él."""
+    if not ip:
+        return False
+    try:
+        d = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return d.is_private or d in ipaddress.ip_network("100.64.0.0/10")
+
+
+def misma_salida(datos, publica):
+    """False si el router dice una dirección hacia internet y no es la que ve internet: hay otra red por medio."""
+    externa = (datos or {}).get("externa")
+    return not externa or not publica or externa == publica
 
 
 def cerrar(datos):
@@ -128,5 +160,6 @@ FRASES = {
     "": tr("He abierto el puerto en tu router: tus amigos de fuera de casa ya pueden entrar con la dirección de internet."),
     "no_responde": tr("No he podido abrir el puerto del router yo solo: el router no responde a la petición. Tus amigos de casa pueden entrar; para los de fuera, el manual explica cómo abrirlo a mano."),
     "no_permite": tr("No he podido abrir el puerto del router yo solo: tu router no lo permite. Para los amigos de fuera de casa, el manual explica cómo abrirlo a mano."),
+    "compartida": tr("He abierto el puerto en tu router, pero tu compañía de internet comparte tu dirección con otros clientes, y así los amigos de fuera de casa no llegan hasta ti aunque el puerto esté abierto. Pide a tu compañía una dirección pública propia, o jugad en un servidor en línea. Los amigos de tu misma casa sí pueden entrar."),
     "rechazado": tr("No he podido abrir el puerto del router yo solo: el router ha rechazado la petición. Para los amigos de fuera de casa, el manual explica cómo abrirlo a mano."),
 }

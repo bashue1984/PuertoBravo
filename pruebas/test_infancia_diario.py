@@ -3,9 +3,9 @@ import copy
 
 import pytest
 
-from juego import ciclo_vida as C, herencia_personaje as H, infancia_diario as D, i18n, cifrado
+from juego import ciclo_vida as C, herencia_personaje as H, infancia_diario as D, i18n
 from test_infancia_integracion import nueva
-from pruebas.test_herencia_personaje import archivos, hijo, perfil
+from pruebas.test_herencia_personaje import archivos, hijo, perfil, elegir
 
 
 def preparar(robot, edad=10):
@@ -184,24 +184,35 @@ def test_sucesion_conserva_el_diario_en_la_vida_anterior_sin_reasignarlo(robot, 
     p = preparar(robot)
     assert p.sis.infancia.realizar("parque")["ok"]
     ident = C.cuerpo(p)["id"]
-    diario = copy.deepcopy(p.j.infancia.datos[D.CLAVE])
+    diario = copy.deepcopy(entradas(p))
     p.j.infancia.datos["fase"] = "adulta"
     C.cuerpo(p)["edad_dias"] = 40 * C.ANIO
     p.cfg[H.PREFERENCIAS] = perfil()
-    if con_heredero:
-        hijo(p, "Descendiente", 20)
+    heredero = hijo(p, "Descendiente", 20) if con_heredero else None
     anteriores = archivos()
     p.app.pila[:] = [p]
     p.j.salud = 0
     assert H.muerte_natural(p, automatico=True)
-    q = p.app.partida
-    assert q is not p and C.cuerpo(q)["id"] != ident
-    assert entradas(q) == []
-    assert D.entradas(q.j.infancia.datos, ident) == []
-    nuevos = archivos() - anteriores
-    assert len(nuevos) == 1
-    viejo = cifrado.leer_json(str(next(iter(nuevos))))
-    assert viejo["jugador"]["infancia_datos"][D.CLAVE] == diario
+    if heredero is not None:
+        elegir(robot, "Continuar como Descendiente")
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] != ident
+    if heredero is not None:
+        assert C.cuerpo(p)["id"] == heredero["id"] and C.edad(p) == 20
+    else:
+        assert C.edad(p) == 18
+    assert entradas(p) == [] and archivos() == anteriores
+    archivo = next(v for v in p.sis.espiritu.expedientes() if v["id"] == ident)
+    assert archivo["cuerpo"]["muerto"] and archivo["expediente"]["persona"] == ident
+    assert archivo["expediente"]["filas"] == diario
+    for _ in range(2):
+        p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+        p = robot.p
+        assert entradas(p) == []
+        copia = next(v for v in p.sis.espiritu.expedientes() if v["id"] == ident)
+        assert copia == archivo
+    copia["expediente"]["filas"].clear()
+    assert next(v for v in p.sis.espiritu.expedientes() if v["id"] == ident) == archivo
 
 
 def test_version_desconocida_se_conserva_sin_inventar_ni_sobrescribir(robot):

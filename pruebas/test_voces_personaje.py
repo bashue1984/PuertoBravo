@@ -54,11 +54,14 @@ def test_el_dialogo_coge_la_grabacion_de_tu_personaje(monkeypatch, tmp_path):
     propio = J("propio", "h", "Héctor", "Lázaro", "sam")
     assert de(propio) == [None, "x_1_2", "x_1_3@sam_h", None, "x_1_5", None]
     # cuando ya se le ha generado, suena lo suyo
-    gen = vozgen.Personaje.de_jugador(propio).carpeta()
-    _grabar(gen, "x_1_1")
-    open(os.path.join(gen, "x_1_1.wav.txt"), "w").close()
-    os.replace(os.path.join(gen, "x_1_1.wav"), os.path.join(gen, "x_1_1.ogg"))
-    os.replace(os.path.join(gen, "x_1_1.wav.txt"), os.path.join(gen, "x_1_1.ogg.txt"))
+    pj = vozgen.Personaje.de_jugador(propio)
+    gen = pj.carpeta()
+    monkeypatch.setattr(vozgen, "reparto", lambda: {"personajes": {"Encarna": "voz_e"}, "protagonista": {}})
+    generador = GeneradorFalso()
+    frase = (os.path.join(gen, "x_1_1.ogg"), "voz_e",
+             pj.texto(vozgen.texto_en_idioma(LINEAS[0][1])), "x")
+    assert generador._guardar(frase)                 # audio y marca nativos: un .txt vacío ya no vale
+    assert generador.ruta_generada(frase) == frase[0]
     assert de(propio)[0] == "x_1_1" and voces.de_dialogo("x", 0, LINEAS, propio)[0].startswith(gen)
     # otro personaje propio, con otro nombre, no oye lo generado para el primero
     assert de(J("propio", "h", "Lucas", "", "sam"))[0] is None

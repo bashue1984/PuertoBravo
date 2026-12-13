@@ -5,7 +5,7 @@ import random
 
 import pygame
 
-from . import mundo as M
+from . import mundo as M, tiempo_real
 from . import trucos_juegos
 from . import vehicle_conversion
 
@@ -651,4 +651,4 @@ def viajar(app, segundos, al_llegar, autobus=False, destino="", vuelo=False, med
     if not app.cfg["viajes_trayecto"]:
         al_llegar()
         return
-    app.abrir(Viaje(app, segundos, al_llegar, autobus, destino, vuelo, medio))
+    app.abrir(Viaje(app, tiempo_real.segundos_viaje(app.cfg, segundos), al_llegar, autobus, destino, vuelo, medio))      # con los viajes reales, más largo

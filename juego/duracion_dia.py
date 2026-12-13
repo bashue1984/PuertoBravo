@@ -2,7 +2,8 @@
 fiestas, «Duración del día», con su subopción de minutos a tu gusto.
 
 Hasta ahora el reloj iba fijo: un minuto del juego eran dos segundos reales, y el día entero, 48 minutos. Ahora se
-elige: más corto (36), normal (48, de serie), largo (72), muy largo (96) o a tu gusto (de 20 a 240 minutos reales).
+elige: más corto (36), normal (48, de serie), largo (72), muy largo (96), a tu gusto (de 20 a 240 minutos reales) o
+tiempo real (1440: un día del juego, un día de verdad; con la hora del ordenador y los viajes reales, tiempo_real.py).
 
 Lo que se cuenta en minutos u horas del juego sigue igual en el juego: el hambre, la sed y el sueño, el perro, los
 plazos de los asaltos a tus barrios, las horas que pasan al dormir o al trabajar de golpe, los horarios de las tiendas,
@@ -17,9 +18,9 @@ opción no cambia nada. Los minutos de cada duración están en data/datos/foro_
 """
 from .ajustes import Ajustes
 
-AJ = Ajustes("duracion_dia", {"corto": 36, "normal": 48, "largo": 72, "muy_largo": 96, "minimo": 20, "maximo": 240})
+AJ = Ajustes("duracion_dia", {"corto": 36, "normal": 48, "largo": 72, "muy_largo": 96, "minimo": 20, "maximo": 240, "tiempo_real": 1440})
 
-DURACIONES = ("normal", "corto", "largo", "muy_largo", "a_tu_gusto")
+DURACIONES = ("normal", "corto", "largo", "muy_largo", "a_tu_gusto", "tiempo_real")
 NORMAL_SERVIDOR = 48.0                     # el día de un servidor: un minuto del juego, dos segundos reales
 
 
@@ -42,7 +43,7 @@ def minutos_dia(cfg, en_servidor=False):
         except (TypeError, ValueError):
             n = AJ("normal")
         return max(AJ("minimo"), min(AJ("maximo"), n))
-    return AJ(v) if v in ("corto", "normal", "largo", "muy_largo") else AJ("normal")
+    return AJ(v) if v in ("corto", "normal", "largo", "muy_largo", "tiempo_real") else AJ("normal")
 
 
 def ritmo(cfg, en_servidor=False):

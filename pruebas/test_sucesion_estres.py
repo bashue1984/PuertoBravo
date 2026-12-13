@@ -28,56 +28,93 @@ def _natural(p):
     p.app.pila[:] = [p]
 
 
-def test_muerte_natural_continua_sin_menu_con_hijo_adulto_mayor(robot):
+def test_preferencia_automatica_continua_con_hijo_adulto_mayor_en_el_mismo_mundo(robot):
     p = preparar(robot)
+    p.cfg["muerte_permanente"] = True
+    p.cfg["muerte_permanente_relevo"] = "heredero"
     hijo(p, "Menor", 12)
     hijo(p, "Adulto joven", 22)
     mayor = hijo(p, "Adulto mayor", 31)
     p.j.dinero = 2345
-    antes = archivos()
+    antes, mundo = archivos(), p.mundo
     _natural(p)
     assert C.procesar_muerte(p)
-    nuevo = robot.p
-    assert nuevo is not p and nuevo.j.nombre == mayor["nombre"]
-    assert nuevo.j.herencia_personaje["modo"] == "heredero"
-    assert nuevo.j.ciclo_vida["jugador"]["id"] == mayor["id"]
-    assert nuevo.j.salud == nuevo.j.salud_max and nuevo.j.dinero == 2345
-    assert not nuevo.j.ciclo_vida.get("muerte_pendiente")
-    assert len(archivos() - antes) == 1
-    assert not H.muerte_natural(p, automatico=True) and robot.p is nuevo
+    assert robot.p is p and p.mundo is mundo and p.j.nombre == mayor["nombre"]
+    assert p.j.herencia_personaje["modo"] == "heredero"
+    assert C.cuerpo(p)["id"] == mayor["id"]
+    assert p.j.salud == p.j.salud_max and p.j.dinero == 2345
+    assert not C.estado(p).get("muerte_pendiente")
+    assert archivos() == antes
+    assert not H.muerte_natural(p, automatico=True) and p.j.stats["muertes"] == 1
 
 
-def test_muerte_natural_solo_hijo_menor_conserva_tutela_automatica(robot):
+def test_hijo_menor_no_adelanta_su_edad_y_el_jugador_continua_en_hospital(robot):
     p = preparar(robot)
+    p.cfg["muerte_permanente"] = True
+    p.cfg["muerte_permanente_relevo"] = "heredero"
     p.cfg["velocidad_edad"] = 1
     menor = hijo(p, "Descendiente", 17)
-    dia = p.dia
+    cuerpo = C.cuerpo(p)["id"]
+    minutos = p.dia * 1440 + p.reloj
     _natural(p)
     assert C.procesar_muerte(p)
-    nuevo = robot.p
-    assert nuevo is not p and nuevo.j.ciclo_vida["jugador"]["id"] == menor["id"]
-    assert C.edad(nuevo) == 18 and nuevo.dia == dia + int(C.ANIO)
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] not in (menor["id"], cuerpo)
+    assert C.edad(p) == 18 and C.edad(p, menor) == 17
+    assert p.dia * 1440 + p.reloj == pytest.approx(minutos + 360)
+    assert not menor["cuerpo"]["muerto"]
 
 
-def test_morir_sin_heredero_usa_perfil_ngplus_y_vida_sana(robot):
+def test_morir_sin_heredero_conserva_identidad_y_mundo_con_cuerpo_sano_de_dieciocho(robot, monkeypatch):
     p = preparar(robot)
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "heredero"
     p.j.dinero, p.j.banco = 4567, 8901
+    p.cfg["estres"], p.cfg["voces_interiores"] = "fuerte", "no"
+    p.cfg["permitir_trucos"] = False
     p.mv()["estres"] = 100
-    p.mv()["secuelas"]["insomnio"] = p.dia + 5
+    p.mv()["secuelas"].update(insomnio=p.dia + 5, temblor=p.dia + 5, sangre_fria=p.dia + 7)
+    p.mv()["habitos"]["musica"] = 4
+    p.mv()["crisis_n"] = 3
+    p.j.recordado.append("recuerdo-de-la-vida")
+    p.completadas.append("historia-conservada")
     p.j.lesion = {"tipo": "fractura"}
+    identidad = p.j.nombre, p.j.apellido, p.j.genero, p.j.voz
+    cuerpo, mundo, maximo = C.cuerpo(p)["id"], p.mundo, p.j.salud_max
+    antes_del_despertar = []
+    son = p.son
+    def oir(nombre, *args, **kwargs):
+        if nombre == "hospital_despertar":
+            antes_del_despertar.append(p.mv()["estres"])
+        return son(nombre, *args, **kwargs)
+    monkeypatch.setattr(p, "son", oir)
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
     p.j.salud = 0
     p.morir()
-    nuevo = robot.p
-    assert nuevo is not p and nuevo.j.herencia_personaje["modo"] == "ngplus"
-    assert (nuevo.j.nombre, nuevo.j.apellido, nuevo.j.genero, nuevo.j.voz) == ("Lucía", "Nueva", "m", "sam")
-    assert nuevo.j.salud == nuevo.j.salud_max == 120
-    assert (nuevo.j.dinero, nuevo.j.banco) == (4567, 8901)
-    assert nuevo.mv()["estres"] == 0 and not nuevo.mv()["secuelas"] and not nuevo.j.lesion
-    assert not nuevo.transicion and not nuevo.j.ciclo_vida.get("muerte_pendiente")
-    assert all(pantalla is not p for pantalla in nuevo.app.pila)
-    assert not H.muerte_natural(p, automatico=True) and robot.p is nuevo
+    robot.saltar_dialogos()
+    assert robot.p is p and p.mundo is mundo
+    assert (p.j.nombre, p.j.apellido, p.j.genero, p.j.voz) == identidad
+    assert C.cuerpo(p)["id"] != cuerpo and C.edad(p) == p.vs_edad() == 18
+    assert p.j.salud == p.j.salud_max == maximo
+    assert (p.j.dinero, p.j.banco) == (4567 - coste, 8901)
+    assert antes_del_despertar == [0.] and not p.j.lesion
+    assert 0 < p.mv()["estres"] < 85  # el despertar mantiene su sobresalto nativo, no la crisis anterior
+    assert p.mv()["secuelas"] == {"sangre_fria": p.dia + 7}
+    assert p.mv()["habitos"]["musica"] == 4 and p.mv()["crisis_n"] == 3
+    assert "recuerdo-de-la-vida" in p.j.recordado and "historia-conservada" in p.completadas
+    assert p.j.comunidad.alma["vidas"][cuerpo]["cuerpo"]["muerto"]
+    assert not p.transicion and not C.estado(p).get("muerte_pendiente")
+    assert p.app.pila[-1] is p and p.j.stats["muertes"] == 1
+    assert not H.muerte_natural(p, automatico=True)
+    nuevo = C.cuerpo(p)["id"]
+    robot.frames(40, dt=.05)
+    assert p.app.pila[-1] is p and not p.transicion
+    assert p.j.salud == maximo and p.j.stats["muertes"] == 1
+    assert C.cuerpo(p)["id"] == nuevo and p.mv()["crisis_n"] == 3
+    assert (p.j.dinero, p.j.banco) == (4567 - coste, 8901)
+    sueno = p.j.sueno
+    p.dia_mente()
+    assert p.j.sueno == sueno
 
 
 def test_morir_con_hijo_comunitario_lo_detecta_sin_testamento_nativo(robot):
@@ -88,50 +125,59 @@ def test_morir_con_hijo_comunitario_lo_detecta_sin_testamento_nativo(robot):
     assert p.vs_relevo_elegido() is None
     p.j.salud = 0
     p.morir()
-    assert robot.p is not p and robot.p.j.ciclo_vida["jugador"]["id"] == f["id"]
-    assert robot.p.j.herencia_personaje["modo"] == "heredero"
+    assert robot.p is p and C.cuerpo(p)["id"] == f["id"]
+    assert p.j.herencia_personaje["modo"] == "heredero"
 
 
-def test_modo_preguntar_no_inicia_ngplus_sin_decision(robot):
+def test_modo_preguntar_con_heredero_espera_decision_y_escape_no_la_toma(robot):
     p = preparar(robot)
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "preguntar"
-    antes = archivos()
+    hijo(p, "Sucesora", 25)
+    antes, cuerpo, dinero = archivos(), C.cuerpo(p)["id"], p.j.dinero
     p.j.salud = 0
     p.morir()
+    menu = p.app.pila[-1]
     assert robot.p is p and not p.j.herencia_personaje and archivos() == antes
     robot.tecla(pygame.K_ESCAPE)
-    assert robot.p is p and isinstance(p.app.pila[-1], Menu)
-    assert any(o.texto == "Empezar una partida nueva" for o in p.app.pila[-1].opciones)
+    assert p.app.pila[-1] is menu and isinstance(menu, Menu) and not menu.escapable
+    assert C.cuerpo(p)["id"] == cuerpo and p.j.dinero == dinero
+    assert any(o.texto.startswith("Continuar como Sucesora") for o in menu.opciones)
+    assert any(o.texto == "Despertar en el hospital con dieciocho años" for o in menu.opciones)
+    assert not any("partida nueva" in o.texto.lower() for o in menu.opciones)
 
 
-def test_sin_perfil_valido_ofrece_configurar_en_lugar_de_terminar(robot):
+def test_sin_perfil_valido_y_sin_heredero_hospital_no_exige_configuracion(robot):
     p = preparar(robot)
     p.cfg["muerte_permanente"] = True
     p.cfg["muerte_permanente_relevo"] = "heredero"
     p.cfg[H.PREFERENCIAS] = {}
+    cuerpo = C.cuerpo(p)["id"]
     p.j.salud = 0
     p.morir()
-    assert robot.p is p and isinstance(p.app.pila[-1], Menu)
-    assert not p.app.pila[-1].escapable
-    assert any(o.texto == "Configurar el perfil y continuar" for o in p.app.pila[-1].opciones)
+    robot.saltar_dialogos()
+    assert robot.p is p and p.app.pila[-1] is p
+    assert C.cuerpo(p)["id"] != cuerpo and C.edad(p) == 18
+    assert not p.transicion and p.j.salud == p.j.salud_max
 
 
-def test_reintento_conserva_sucesion_automatica_y_no_duplica_archivo(robot, monkeypatch):
+def test_reintento_no_duplica_eleccion_muerte_archivo_ni_partida(robot, monkeypatch):
     p = preparar(robot)
+    p.cfg["muerte_permanente_relevo"] = "preguntar"
     f = hijo(p, "Sucesora", 23)
-    original = p.app.empezar_partida
-    def fallo(*args, **kwargs):
-        raise RuntimeError("fallo controlado de nueva vida")
-    monkeypatch.setattr(p.app, "empezar_partida", fallo)
+    monkeypatch.setattr(p.app, "empezar_partida", lambda *a, **k: pytest.fail("No se crea otra partida"))
     antes = archivos()
     _natural(p)
     assert C.procesar_muerte(p) and robot.p is p
-    assert len(archivos() - antes) == 1 and isinstance(p.app.pila[-1], Menu)
-    monkeypatch.setattr(p.app, "empezar_partida", original)
-    elegir(robot, "Reintentar")
-    assert robot.p is not p and robot.p.j.ciclo_vida["jugador"]["id"] == f["id"]
-    assert len(archivos() - antes) == 1
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu) and archivos() == antes
+    assert H.muerte_natural(p, automatico=True) and p.app.pila[-1] is menu
+    assert p.j.stats["muertes"] == 1
+    elegir(robot, "Continuar como Sucesora")
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] == f["id"]
+    assert archivos() == antes and p.j.stats["muertes"] == 1
+    assert not H.muerte_natural(p, automatico=True)
 
 
 def test_proteccion_conserva_medida_y_quita_solo_secuelas_del_estres(robot):

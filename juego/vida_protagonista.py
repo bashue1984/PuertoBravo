@@ -436,6 +436,8 @@ class VidaProtagonista:
             c = self.vp_complexion()
             if c:
                 partes.append(c)
+        if self.sis.salud.aspecto_txt():
+            partes.append(self.sis.salud.aspecto_txt())          # una cicatriz que se ve (salud.py)
         return ", ".join(partes)
 
     def vp_impresion(self, contexto, descuido=True):
@@ -1179,6 +1181,8 @@ class VidaProtagonista:
         """Por qué no se puede cambiar de protagonista ahora, o vacío."""
         if getattr(self, "en_servidor", False):
             return tr("En un servidor en línea juegas con un solo personaje, el que lleva el servidor: no se cambia de protagonista.")
+        if self.sis.suenos_noche.sonando():
+            return tr("Estás soñando: despierta antes de cambiar de protagonista.")
         if not self.vp_protas_activo():
             return tr("Los varios protagonistas están apagados en Opciones, Vida, reputación y consecuencias.")
         if self.mision:
@@ -1391,6 +1395,7 @@ class VidaProtagonista:
             if not menus_juego.escribir_ranura(self, r):
                 return False, tr("No se pudo guardar la partida: no se ha cambiado de protagonista.")
             guardado = tr("Antes del cambio, tu partida se ha guardado en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
+        cambio_alma = self.sis.espiritu.preparar_cambio()
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
         self.cr_fin_vida()                                       # la vida que dejas queda en la crónica, con su título (cronica.py)
         d = self.a_dict()
@@ -1428,6 +1433,7 @@ class VidaProtagonista:
         np_ = app.partida
         if np_ is None or np_ is self:
             return False, tr("No se ha podido cambiar de protagonista.")
+        np_.sis.espiritu.cambiar(cambio_alma)
         np_.ranura = ranura                                       # con guardar=True, ya es la ranura donde se acaba de guardar
         if guardar:
             np_.son("guardado", cat="interfaz")

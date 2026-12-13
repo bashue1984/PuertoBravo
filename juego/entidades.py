@@ -12,7 +12,10 @@ from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
 from .estado_esquiva import EstadoEsquiva
-from .estado_evolucion import (EstadoApagones, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
+from .estado_carretera import EstadoCarretera
+from .estado_contenido import EstadoContenido
+from .estado_suenos_noche import EstadoSuenosNoche
+from .estado_evolucion import (EstadoApagones, EstadoBandaNegocios, EstadoBandaViva, EstadoSaludVida, EstadoMovilVivo, EstadoFiestasMas, EstadoCarnes, EstadoOficiosJugados, EstadoDeportes, EstadoMetas, EstadoAlquiler, EstadoFamiliaProta, EstadoReglasMundo, EstadoRoboCasas, EstadoBajosFondos, EstadoHeridas, EstadoNegociosVivos, EstadoPescaMas, EstadoCiudadMas, EstadoVidaMas, EstadoMundoVida, EstadoSonidoMas, EstadoHistoriaMas, EstadoAdultosCiudad, EstadoClientela, EstadoNegociosMas, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
                                EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas)
 from .subsistemas import Estado
 from .estado_infancia import EstadoInfancia
@@ -68,6 +71,34 @@ class Jugador:
         self.negocios_vida = EstadoNegocios()  # la plantilla, la especialidad y quién falta (negocios_vida.py)
         self.mundo_abierto = EstadoMundoAbierto()  # las localidades que ya se han abierto (mundo_abierto.py)
         self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
+        self.adultos_ciudad = EstadoAdultosCiudad()   # despedidas y noches para adultos (adultos_ciudad.py, issue 141)
+        self.historia_mas = EstadoHistoriaMas()       # origen, relaciones, heredero, casos e historias (historia_mas.py, issue 145)
+        self.sonido_mas = EstadoSonidoMas()           # enciclopedia de sonidos, grabadora y oído (sonido_mas.py, issue 144)
+        self.mundo_vida = EstadoMundoVida()           # viajes, granja, salidas, sociedad y catástrofes (mundo_vida.py, issue 144)
+        self.vida_mas = EstadoVidaMas()               # sueño, crédito, seguros, directo, crónicas, tu casa y aficiones (vida_mas.py, issue 144)
+        self.ciudad_mas = EstadoCiudadMas()           # cruceros, barrio de moda, aire y compras por internet (ciudad_mas.py, issue 144)
+        self.pesca_mas = EstadoPescaMas()             # el vivero de peces (pesca_mas.py, issue 144)
+        self.negocios_vivos = EstadoNegociosVivos()   # reseñas, limpieza, críticos y premios de tus negocios (negocios_vivos.py, issue 144)
+        self.heridas = EstadoHeridas()                 # dónde te dan, hemorragias, pólvora en la ropa (heridas.py, issue 143)
+        self.bajos_fondos = EstadoBajosFondos()       # la cara nueva, condenas por otro, recursos, infiltrados (bajos_fondos.py, issue 143)
+        self.robo_casas = EstadoRoboCasas()           # robar en casas con sigilo (robo_casas.py, issue 143)
+        self.reglas_mundo = EstadoReglasMundo()       # las reglas del mundo de los datos y los mods (reglas.py, issues 146 a 148)
+        self.familia_prota = EstadoFamiliaProta()     # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
+        self.alquiler = EstadoAlquiler()              # lo que tienes alquilado (alquileres.py, issue 141)
+        self.metas = EstadoMetas()                    # metas de vida y resúmenes (metas.py, issue 141)
+        self.deportes = EstadoDeportes()              # fútbol, surf y tu caballo (deportes.py, issue 141)
+        self.oficios_jugados = EstadoOficiosJugados()   # las jornadas de cada oficio que se juega (oficios_jugados.py, issue 141)
+        self.carnes = EstadoCarnes()                  # el carné de moto, el de coche y la licencia de armas (carnes.py, issue 141)
+        self.fiestas_mas = EstadoFiestasMas()         # Navidad, enamorados, Todos los Santos... (fiestas_mas.py, issue 141)
+        self.movil_vivo = EstadoMovilVivo()           # notificaciones, buzón, modos, tono y batería del móvil (movil_vivo.py, issue 141)
+        self.salud_vida = EstadoSaludVida()           # enfermedades, seguro médico, muletas y cicatrices (salud.py, issue 141)
+        self.banda_viva = EstadoBandaViva()           # la vida de tu banda: relaciones, avisos, romance y chófer (issue 139)
+        self.banda_negocios = EstadoBandaNegocios()   # los turnos de los tuyos en tus negocios (banda_negocios.py, 1.8.6)
+        self.clientela = EstadoClientela()  # clientes, ventas, repartos y avisos de tus negocios (clientela.py, 1.8.6)
+        self.negocios_mas = EstadoNegociosMas()  # los negocios nuevos y los botes de las tragaperras (negocios_mas.py, 1.8.6)
+        self.carretera = EstadoCarretera()  # el encargo de carga, las cuentas del camionero y el récord del parque de rampas (carretera.py)
+        self.contenido = EstadoContenido()  # las liquidaciones, la escena privada y los negocios propios en línea (contenido_red.py)
+        self.suenos_noche = EstadoSuenosNoche()  # qué has soñado y cuándo, y tu diario de sueños (suenos_noche.py)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)

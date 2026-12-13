@@ -23,6 +23,16 @@ if errorlevel 1 (
     exit /b 1
 )
 
+if exist "SOURCE_ASSETS.json" (
+    echo Restaurando los recursos de las fuentes desde la copia instalada...
+    ".venv\Scripts\python.exe" herramientas\restaurar_fuente.py
+    if errorlevel 1 (
+        echo ERROR: no se pudieron verificar los recursos compartidos. Se conservan los archivos existentes.
+        if not defined PUERTOBRAVO_SIN_PAUSA pause
+        exit /b 1
+    )
+)
+
 set "D=dist\PuertoBravo"
 
 echo La compilacion sale LIMPIA para distribuir: sin partidas, sin opciones y sin musica personal.
@@ -157,8 +167,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Firmando el mundo para los servidores en linea, si esta la clave de publicar...
-".venv\Scripts\python.exe" herramientas\exportar_mundo_servidor.py --firmar "%D%\data\datos"
+echo Incluyendo los componentes publicados que trae esta edicion...
+".venv\Scripts\python.exe" herramientas\incluir_componentes_comunidad.py "%D%"
+if errorlevel 1 (
+    echo ERROR: los componentes incluidos no coinciden con la publicacion verificada.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
+echo Exportando el mundo real con sus componentes incluidos...
+".venv\Scripts\python.exe" herramientas\exportar_mundo_compilado.py "%D%"
+if errorlevel 1 (
+    echo ERROR: no se pudo exportar el mundo de la compilacion.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
 echo Protegiendo los datos del juego y los mods...
 ".venv\Scripts\python.exe" herramientas\cifrar_datos.py "%D%\data"
 if errorlevel 1 (
@@ -183,6 +205,13 @@ if errorlevel 1 (
 
 echo Apuntando los componentes que trae el juego, para que no avise de ellos como nuevos...
 ".venv\Scripts\python.exe" herramientas\publicar_componentes.py de-serie
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" herramientas\incluir_componentes_comunidad.py "%D%" --registrar
+if errorlevel 1 (
+    echo ERROR: el registro de componentes no coincide con los assets incluidos.
+    if not defined PUERTOBRAVO_SIN_PAUSA pause
+    exit /b 1
+)
 echo Quitando las rutas del equipo de compilacion de la ficha de NumPy...
 ".venv\Scripts\python.exe" herramientas\portabilidad_numpy.py "%D%"
 if errorlevel 1 (

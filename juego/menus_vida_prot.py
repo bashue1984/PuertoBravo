@@ -8,6 +8,7 @@ una Escena (ciudad_viva.py): Intro adelanta, N repite, Tabulador dice el momento
 juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está en vida_protagonista.py.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 from .formato import euros as _euros
 import random
 
@@ -475,10 +476,11 @@ def _animo_tele(p, que, cuanto, sofa):
 
 
 def noticias(p, cn, pers, sofa):
+    recibo = AA.preparar(p)
     lista = p.vp_noticias()
 
     def fin():
-        p.pasar_horas(AJ("tele_horas") / 2)                     # el informativo, media «tele» (el número, en el editor: 1.8.3)
+        AA.terminar(p, AA.pasar(p, AJ("tele_horas") / 2, recibo))                     # el informativo, media «tele» (el número, en el editor: 1.8.3)
         _animo_tele(p, "noticias", AJ("tele_animo") / 2, sofa)
     c = Escena(p, tr("{n}, el informativo").format(n=cn["nombre"]), al_acabar=fin)
     c.al_salir = lambda: p.pasar_horas(AJ("tele_horas") / 4)
@@ -499,6 +501,7 @@ def concurso(p, cn, pers, sofa):
     rng = random.Random(f"concurso:{getattr(p.j, 'semilla', 0)}:{p.dia}")
     preguntas = rng.sample(V.PREGUNTAS, min(5, len(V.PREGUNTAS)))
     marcador = {"bien": 0}
+    recibo = AA.preparar(p)
 
     def responder(pr, k):
         def f():
@@ -512,7 +515,7 @@ def concurso(p, cn, pers, sofa):
         return f
 
     def fin():
-        p.pasar_horas(AJ("concurso_horas"))
+        AA.terminar(p, AA.pasar(p, AJ("concurso_horas"), recibo))
         p.j.stats["concursos"] = p.j.stats.get("concursos", 0) + 1
         _animo_tele(p, "concurso", AJ("concurso_animo") * max(1, marcador["bien"]), sofa)
         partes = [AJ.frase("frases_concurso_final", n=marcador["bien"], total=len(preguntas))]
@@ -588,8 +591,9 @@ def menu_cine(p, cn, pers, sofa):
 
 
 def pelicula(p, cn, pr, pers, sofa):
+    recibo = AA.preparar(p)
     def fin():
-        p.pasar_horas(V._num(pr.get("horas"), AJ("pelicula_horas")))
+        AA.terminar(p, AA.pasar(p, V._num(pr.get("horas"), AJ("pelicula_horas")), recibo))
         _animo_tele(p, "cine", AJ("pelicula_animo"), sofa)
         p.j.stats["peliculas_casa"] = p.j.stats.get("peliculas_casa", 0) + 1
     c = Escena(p, tr("En la tele: {n}").format(n=pr["nombre"]), al_acabar=fin)
@@ -661,6 +665,7 @@ class _JuegoConsola:
 
     def __init__(self, p, jg, pers=None):
         self.p, self.app, self.jg, self.pers = p, p.app, jg, pers
+        self.alivio = AA.preparar(p)
         self.rondas = max(3, int(V._num(jg.get("rondas"), 12)))
         from .accesibilidad import factor_tiempo
         self.vel = max(0.4, V._num(jg.get("velocidad"), 1.4)) * factor_tiempo(p)      # con el tiempo de más de Opciones, más margen (1.8.3)
@@ -703,7 +708,8 @@ class _JuegoConsola:
                 p.cambiar_animo(AJ("consola_animo"))
             if self.pers is not None:
                 partes.append(_comenta(p, self.pers, "frases_consola_pareja"))
-        p.pasar_horas(AJ("consola_horas") * (0.5 if salir else 1.0))
+        alivio = AA.pasar(p, AJ("consola_horas") * (0.5 if salir else 1.0), self.alivio)
+        AA.terminar(p, alivio, not salir)
         p.j.stats["partidas_consola"] = p.j.stats.get("partidas_consola", 0) + 1
         self.app.cerrar(self)
         self.app.decir(" ".join(x for x in partes if x), True)

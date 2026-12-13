@@ -24,6 +24,8 @@ from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
 from . import epocas, recogida_automatica
+from . import espiritu_estado as espiritu
+from . import piloto_vehiculos
 
 
 # ====================================================================== noticias
@@ -71,6 +73,8 @@ def menu_periodico(p, l, de_siempre):
 
 # ====================================================================== cada fotograma
 def paso(p, dt):
+    if espiritu.observador(p):
+        return
     trucos_obstaculos.sincronizar(p)
     from .trucos_supervivencia import paso as supervivencia
     supervivencia(p, dt)
@@ -99,8 +103,10 @@ def paso(p, dt):
 
 
 def paso_jugador_parado(p):
-    trucos_obstaculos.sincronizar(p)
     """Tus trucos pasivos siguen respondiendo sin ejecutar la simulación del mundo."""
+    if espiritu.observador(p):
+        return
+    trucos_obstaculos.sincronizar(p)
     S.necesidades(p)
     S.aire(p)
     if p.transicion:
@@ -275,14 +281,14 @@ def piloto_tipo(p, v):
     if v.modelo.get("vuela"):
         convertido = (p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
                       and p.truco("volar_con_cualquiera"))
-        return "aire" if convertido or p.truco("piloto_aviones") else None
-    if (v.modelo.get("barco") or p.mundo.tipo == "mar") and p.truco("piloto_barcos"):
+        return "aire" if convertido or p.truco("piloto_aviones") or piloto_vehiculos.activo(p) else None
+    if (v.modelo.get("barco") or p.mundo.tipo == "mar") and (p.truco("piloto_barcos") or piloto_vehiculos.activo(p)):
         return "agua"
     return None
 
 
 def pilotar(p, v, dt, teclas):
-    """El piloto del GPS para barcos y aviones (truco). True si este fotograma conduce él."""
+    """El piloto del GPS para barcos y aviones (con su truco, o con la opción piloto_todos). True si este fotograma conduce él."""
     import pygame
     tipo = piloto_tipo(p, v)
     aire = tipo == "aire"

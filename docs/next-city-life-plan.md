@@ -1,4 +1,21 @@
-# Next city-life and heritage-content plan
+# City life and heritage: implemented source for community 1.8.6.1
+
+The current source implements the accepted city-life batches alongside published official 1.8.6. Component native gates cover their mechanics; combined release and installation status remain separate. [Current player guide](community-1.8.6.1.md).
+
+- Parks and guided childhood activities retain independent annual completion. There is no shared exercise or prize allowance between different activities.
+- Gyms, hotels and the leisure centre gain the appropriate pools and equipment; motels remain without pools. Healthy gym food and cafeterias reuse native finite commerce, payment, inventory and owner accounts.
+- Walking sticks and manual/powered wheelchairs use actual movement, effort and saved battery charge. Senior transport and meals use real routes, funding, stock and per-person capacity.
+- Health and welfare add fictional chronic/genetic conditions, public/private care, unemployment support and medical/religious/phone therapy.
+- The connected Lyons/Wimpy complex, fish-and-chip and sweet shops retain distinct services. From age six, a separate accompanied-shopping adapter permits safe carried-food purchases using actual money and stock without free roam or adult actions.
+- Heritage attractions and roadside recreations have real visit/service records. Service-area shifts and facilities use a single owner and sales till.
+- NPC milk workers, electric floats, real bottle deposits and portable furniture condition/repair extend the previously released player routes and collector.
+
+The original plan below is retained as a design record. In particular, its claims that playgrounds share exercise rewards, games share prize allowances, shopping is unavailable to children and mobility or delivery work is only proposed are superseded.
+
+## Archived planning and version record
+
+The text below records the earlier scope and its original evidence. Its future-tense statements and superseded rules are historical, not instructions for community 1.8.6.1. The current section above and the new guide take precedence.
+
 
 **Development status:** Community 1.8.5.2 has been published. The focused park, civic-café, playground and youth-memory work is implemented on the isolated 1.8.5.3 development branch and is undergoing integration checks. The heritage venues, roadside stops, delivery and salvage batches below remain proposals. The player handles local download and installation; source features, automated checks and publication are not proof of an installed working game.
 

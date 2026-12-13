@@ -662,6 +662,8 @@ class Persecucion:
             if d.t_come <= 0:
                 self._pol_perder_perro(AJ.frase("frases_perro_pierde", perro=nombre))
             return
+        if getattr(d, "t_gas", 0) > 0:                          # con la aturdidora o el espray, se queda quieto (combate_mas.py)
+            return
         d.t_caza += dt
         if not d.cansado and d.t_caza >= AJ("perro_aguante"):
             d.cansado = True

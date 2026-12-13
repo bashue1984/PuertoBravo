@@ -25,12 +25,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from herramientas.documentacion_musica import seccion as seccion_musica  # noqa: E402
 from juego import ayuda, ayuda_teclas, mando       # noqa: E402
 from juego import catalogo_sonidos as cat          # noqa: E402
 from juego import i18n, rutas, sintesis            # noqa: E402
 from juego.i18n import tr                          # noqa: E402
 from juego.audio import Mezclador                  # noqa: E402
 from juego.musica import AMBIENTES, EMISORAS, MusicaAmbiente, Radio          # noqa: E402
+from herramientas.incluir_componentes_comunidad import packs_documentados  # noqa: E402
 
 ESTILO = """<style>
 body { font-family: Segoe UI, Arial, sans-serif; max-width: 54em; margin: 1em auto; padding: 0 1em; line-height: 1.6; background: #111; color: #f2f2f2; font-size: 1.1em; }
@@ -213,8 +215,7 @@ def generar_doc(sonidos):
     grupos = cat.clasificar(sonidos)                       # la misma clasificación que los menús del juego
     intros = {g[0]: g[1] for g in cat.GRUPOS}
     cab = CABECERA.replace("__ESTILO__", ESTILO).replace("__N_SONIDOS__", str(sum(len(v) for _, v in grupos)))
-    from juego import packs
-    instalados = [p for p in packs.listar() if not p["id"].startswith("_")]
+    instalados = [p for p in packs_documentados() if not p["id"].startswith("_")]
     cab = cab.replace("__PACKS__", ", ".join(tr("«{nombre}», con {n} sonidos").format(nombre=html.escape(p['nombre']), n=p['n']) for p in instalados) or tr("que copies tú"))
     cab = _con_extendidos(cab)
     cab = cab.replace("__EMISORAS__", "\n".join(f"<li><code>{e['id']}.mp3</code>: {html.escape(e['nombre'])}.</li>" for e in EMISORAS if "estilo" in e))
@@ -222,6 +223,7 @@ def generar_doc(sonidos):
         tr("<li><code>data\\musica\\{k}</code>: {desc}. De serie trae {n} piezas, de <code>{k}_1.mp3</code> a <code>{k}_{n}.mp3</code>.</li>").format(
             k=k, desc=html.escape(desc[0].lower() + desc[1:]), n=len(piezas))
         for k, (desc, piezas) in AMBIENTES.items()))
+    cab = cab.replace("</h1>", "</h1>\n" + seccion_musica(i18n.actual()), 1)
     partes = [cab, tr("<p>Son {n} grupos:</p>").format(n=len(grupos)), "<ol>"]
     partes += [tr("<li>{titulo}: {n} sonidos.</li>").format(titulo=html.escape(titulo), n=len(v)) for titulo, v in grupos]
     partes.append("</ol>")
@@ -244,7 +246,9 @@ MENUS = [(tr("Flecha arriba y flecha abajo"), tr("moverte por las opciones")), (
          (tr("Una letra"), tr("salta a la siguiente opción que empieza por ella. Las tildes no cuentan: la A lleva también a lo que empieza por Á")),
          (tr("Suprimir, en Ajustar el volumen de cada sonido"), tr("devuelve el sonido elegido a su volumen de serie. Con mando, se hace desde la lista Sonidos cambiados de ese mismo menú")), (tr("F1"), tr("explicación de la opción actual")),
          (tr("Re Pág y Av Pág"), tr("repasar los mensajes anteriores")),
-         (tr("Tabulador, al escribir un texto"), tr("pasa por las frases o los nombres propuestos, si los hay, y deja escrito el elegido. Mayúsculas Tabulador vuelve al anterior"))]
+         (tr("Tabulador, al escribir un texto"), tr("pasa por las frases o los nombres propuestos, si los hay, y deja escrito el elegido. Mayúsculas Tabulador vuelve al anterior")),
+         (tr("F2, al escribir un texto"), tr("abre el cuadro de texto de Windows con lo que lleves escrito: para escribir en cualquier idioma y con cualquier método de entrada, y editarlo a gusto. Aceptar lo da por escrito")),
+         (tr("Mayúsculas Intro, en una compra"), tr("pregunta cuántos y compra varios de una vez: botiquines, ganzúas, bidones de gasolina, munición para el armero..."))]
 
 
 def _lista(pares):
@@ -276,6 +280,10 @@ def html_teclas(nivel=3):
     if cabina:
         partes.append(f"<{h}>" + tr("En la cabina de un tren o de un tranvía") + f"</{h}>")
         partes.append(_lista(cabina))
+    carretera = getattr(ayuda, "TECLAS_CARRETERA", None)
+    if carretera:
+        partes.append(f"<{h}>" + tr("Conduciendo la carretera entre localidades") + f"</{h}>")
+        partes.append(_lista(carretera))
     ocio = getattr(ayuda, "TECLAS_OCIO", None)
     if ocio:
         for clave, lista in ocio.items():

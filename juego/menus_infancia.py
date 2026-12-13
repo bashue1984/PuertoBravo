@@ -99,6 +99,9 @@ def actividad(s, ficha, menu):
         if not ofrecer_espera(s, ficha, menu, motivo):
             resultado(s, dict(ok=False, motivo=motivo))
         return
+    if s.p.sis.infancia_compras.ficha(ficha["id"]) is not None:
+        s.p.sis.infancia_compras.abrir(ficha["id"], menu)
+        return
     if not ficha.get("prueba"):
         r = s.realizar(ficha["id"])
         if vigente(s, menu):

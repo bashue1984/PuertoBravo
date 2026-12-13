@@ -1,85 +1,1065 @@
 {
-  "id": "san_lucero",
-  "tipo": "ciudad",
-  "nombre": "San Lucero",
-  "trafico": 6,
-  "peatones": 7,
-  "avenidas": ["Avenida del Río", "Avenida de los Naranjos", "Avenida de la Catedral", "Avenida de la Universidad", "Avenida de los Estudiantes", "Avenida de Europa", "Ronda del Este"],
-  "calles": ["Ronda Sur", "Calle del Carmen", "Calle Ancha", "Calle de los Libreros", "Calle de la Marina", "Paseo del Muelle"],
-  "barrios": [
-    {"id": "sl_casco", "nombre": "Casco Histórico de San Lucero", "i": [0, 2], "j": [0, 1], "ambiente": "amb_residencial", "vehiculos": ["utilitario", "sedan", "moto", "taxi", "bici", "scooter"], "descripcion": "San Lucero, ciudad universitaria a cuarenta kilómetros de Puerto Bravo. Su casco histórico es un laberinto de piedra alrededor de la catedral."},
-    {"id": "sl_ensanche", "nombre": "El Ensanche", "i": [3, 5], "j": [0, 1], "ambiente": "amb_ciudad", "vehiculos": ["sedan", "utilitario", "taxi", "autobus", "descapotable", "furgoneta"], "descripcion": "La parte nueva de San Lucero: bancos, la estación, la comisaría y el bingo."},
-    {"id": "sl_campus", "nombre": "Barrio Universitario", "i": [3, 5], "j": [2, 4], "ambiente": "amb_ciudad", "vehiculos": ["utilitario", "moto", "cross", "sedan", "pickup", "bici", "scooter"], "descripcion": "Facultades, bares baratos y estudiantes a todas horas."},
-    {"id": "sl_marina", "nombre": "La Marina", "i": [0, 2], "j": [2, 4], "ambiente": "amb_playa", "vehiculos": ["descapotable", "deportivo", "todoterreno", "utilitario", "buggy", "caravana", "zafiro"], "banda": "Los Lagartos", "descripcion": "El puerto deportivo de San Lucero, con sus marisquerías y sus yates."}
+ "id": "san_lucero",
+ "tipo": "ciudad",
+ "nombre": "San Lucero",
+ "trafico": 6,
+ "peatones": 7,
+ "avenidas": [
+  "Avenida del Río",
+  "Avenida de los Naranjos",
+  "Avenida de la Catedral",
+  "Avenida de la Universidad",
+  "Avenida de los Estudiantes",
+  "Avenida de Europa",
+  "Ronda del Este"
+ ],
+ "calles": [
+  "Ronda Sur",
+  "Calle del Carmen",
+  "Calle Ancha",
+  "Calle de los Libreros",
+  "Calle de la Marina",
+  "Paseo del Muelle"
+ ],
+ "barrios": [
+  {
+   "id": "sl_casco",
+   "nombre": "Casco Histórico de San Lucero",
+   "i": [
+    0,
+    2
+   ],
+   "j": [
+    0,
+    1
+   ],
+   "ambiente": "amb_residencial",
+   "vehiculos": [
+    "utilitario",
+    "sedan",
+    "moto",
+    "taxi",
+    "bici",
+    "scooter"
+   ],
+   "descripcion": "San Lucero, ciudad universitaria a cuarenta kilómetros de Puerto Bravo. Su casco histórico es un laberinto de piedra alrededor de la catedral."
+  },
+  {
+   "id": "sl_ensanche",
+   "nombre": "El Ensanche",
+   "i": [
+    3,
+    5
+   ],
+   "j": [
+    0,
+    1
+   ],
+   "ambiente": "amb_ciudad",
+   "vehiculos": [
+    "sedan",
+    "utilitario",
+    "taxi",
+    "autobus",
+    "descapotable",
+    "furgoneta"
+   ],
+   "descripcion": "La parte nueva de San Lucero: bancos, la estación, la comisaría y el bingo."
+  },
+  {
+   "id": "sl_campus",
+   "nombre": "Barrio Universitario",
+   "i": [
+    3,
+    5
+   ],
+   "j": [
+    2,
+    4
+   ],
+   "ambiente": "amb_ciudad",
+   "vehiculos": [
+    "utilitario",
+    "moto",
+    "cross",
+    "sedan",
+    "pickup",
+    "bici",
+    "scooter"
+   ],
+   "descripcion": "Facultades, bares baratos y estudiantes a todas horas."
+  },
+  {
+   "id": "sl_marina",
+   "nombre": "La Marina",
+   "i": [
+    0,
+    2
+   ],
+   "j": [
+    2,
+    4
+   ],
+   "ambiente": "amb_playa",
+   "vehiculos": [
+    "descapotable",
+    "deportivo",
+    "todoterreno",
+    "utilitario",
+    "buggy",
+    "caravana",
+    "zafiro"
+   ],
+   "banda": "Los Lagartos",
+   "descripcion": "El puerto deportivo de San Lucero, con sus marisquerías y sus yates."
+  }
+ ],
+ "bloques": {
+  "1,1": "plaza",
+  "4,3": "hierba",
+  "0,4": "muelle",
+  "1,4": "muelle",
+  "2,4": "muelle"
+ },
+ "lugares": [
+  {
+   "id": "sl_estacion",
+   "cajero": true,
+   "nombre": "Estación de autobuses de San Lucero",
+   "tipo": "estacion",
+   "bloque": [
+    3,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 25,
+   "vehiculo": "autobus",
+   "desc": "La estación de San Lucero, con autobuses a toda la comarca."
+  },
+  {
+   "id": "sl_salida_oeste",
+   "nombre": "Salida oeste, carretera de la costa",
+   "tipo": "salida",
+   "bloque": [
+    0,
+    1
+   ],
+   "lado": "O",
+   "pos": 36,
+   "a_mapa": "cala_brava",
+   "a_lugar": "cb_salida_este",
+   "km": 25,
+   "horas": 0.5,
+   "desc": "La carretera de la costa hacia Cala Brava y Puerto Bravo."
+  },
+  {
+   "id": "sl_salida_sur",
+   "nombre": "Salida sur, carretera de Villaseca",
+   "tipo": "salida",
+   "bloque": [
+    3,
+    0
+   ],
+   "lado": "S",
+   "pos": 60,
+   "a_mapa": "villaseca",
+   "a_lugar": "vs_salida_este",
+   "km": 35,
+   "horas": 0.8,
+   "desc": "La carretera del interior, que cruza los campos hasta Villaseca."
+  },
+  {
+   "id": "sl_embarcadero",
+   "nombre": "Puerto deportivo de San Lucero",
+   "tipo": "embarcadero",
+   "bloque": [
+    1,
+    4
+   ],
+   "lado": "N",
+   "pos": 36,
+   "a_mapa": "mar",
+   "a_lugar": "mar_sanlucero",
+   "desc": "Pantalanes llenos de veleros. Desde aquí se sale al Mar de Poniente."
+  },
+  {
+   "id": "sl_nautica",
+   "nombre": "Náutica San Lucero",
+   "tipo": "nautica",
+   "bloque": [
+    0,
+    4
+   ],
+   "lado": "N",
+   "pos": 30,
+   "embarcadero": "sl_embarcadero",
+   "desc": "Embarcaciones nuevas y de segunda mano."
+  },
+  {
+   "id": "sl_hospital",
+   "nombre": "Hospital Universitario",
+   "tipo": "hospital",
+   "bloque": [
+    4,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "vehiculo": "ambulancia",
+   "desc": "El hospital de San Lucero, lleno de estudiantes de medicina con cara de sueño."
+  },
+  {
+   "id": "sl_comisaria",
+   "nombre": "Comisaría de San Lucero",
+   "tipo": "comisaria",
+   "bloque": [
+    3,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "vehiculo": "patrulla",
+   "desc": "La comisaría de San Lucero. Aquí, por lo menos, la policía no está comprada."
+  },
+  {
+   "id": "sl_armeria",
+   "nombre": "Armería Santa Bárbara",
+   "tipo": "armeria",
+   "bloque": [
+    5,
+    0
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "Una armería grande y bien surtida, con las armas más modernas."
+  },
+  {
+   "id": "sl_mercado",
+   "nombre": "Mercado de Abastos",
+   "tipo": "tienda",
+   "vende": [
+    "pienso"
+   ],
+   "bloque": [
+    1,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "El mercado de San Lucero. Doña Remedios, la del puesto de especias, manda aquí más que el alcalde."
+  },
+  {
+   "id": "sl_universidad",
+   "nombre": "Universidad de San Lucero",
+   "tipo": "monumento",
+   "bloque": [
+    4,
+    3
+   ],
+   "xy": [
+    36,
+    36
+   ],
+   "desc": ""
+  },
+  {
+   "id": "sl_catedral",
+   "nombre": "Catedral de San Lucero",
+   "tipo": "monumento",
+   "bloque": [
+    1,
+    1
+   ],
+   "xy": [
+    36,
+    52
+   ],
+   "sonido": "lugar_iglesia",
+   "desc": ""
+  },
+  {
+   "id": "sl_fuente",
+   "fuente": true,
+   "nombre": "Fuente de los Leones",
+   "tipo": "monumento",
+   "bloque": [
+    1,
+    1
+   ],
+   "xy": [
+    36,
+    18
+   ],
+   "sonido": "lugar_fuente",
+   "desc": ""
+  },
+  {
+   "id": "sl_bingo",
+   "nombre": "Bingo La Suerte",
+   "tipo": "casino",
+   "bloque": [
+    5,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "El bingo y casino de San Lucero. Lo controla El Caimán, el jefe de Los Lagartos.",
+   "desc_conquistado": "El bingo y casino de San Lucero. Fue el negocio de El Caimán, el jefe de Los Lagartos, hasta que el barrio cambió de manos."
+  },
+  {
+   "id": "sl_apuestas",
+   "nombre": "Casa de apuestas El Galope",
+   "tipo": "apuestas",
+   "bloque": [
+    4,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Boletos por el suelo y una radio a todo volumen con las carreras del hipódromo."
+  },
+  {
+   "id": "sl_bolera",
+   "nombre": "Bolera del Campus",
+   "tipo": "bolera",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "La bolera de los universitarios: barata, ruidosa y con música de los noventa."
+  },
+  {
+   "id": "sl_hotel",
+   "cajero": true,
+   "nombre": "Gran Hotel San Lucero",
+   "tipo": "hotel",
+   "bloque": [
+    2,
+    1
+   ],
+   "lado": "E",
+   "pos": 36,
+   "precio_noche": 90,
+   "desc": "Un hotel señorial junto a la plaza de la Catedral."
+  },
+  {
+   "id": "sl_banco",
+   "nombre": "Caja de Ahorros de San Lucero",
+   "tipo": "banco",
+   "bloque": [
+    3,
+    1
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Tu cuenta es la misma en todas las oficinas."
+  },
+  {
+   "id": "sl_gimnasio",
+   "nombre": "Polideportivo universitario",
+   "tipo": "gimnasio",
+   "bloque": [
+    5,
+    3
+   ],
+   "lado": "S",
+   "pos": 30,
+   "desc": "Pistas, pesas y piscina. Abierto a todo el mundo."
+  },
+  {
+   "id": "sl_cine",
+   "nombre": "Teatro Principal",
+   "tipo": "cine",
+   "bloque": [
+    0,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Un teatro antiguo reconvertido en cine."
+  },
+  {
+   "id": "sl_ropa",
+   "nombre": "Sastrería El Dedal",
+   "tipo": "ropa",
+   "bloque": [
+    2,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Una sastrería de toda la vida."
+  },
+  {
+   "id": "sl_taller",
+   "nombre": "Talleres Campus",
+   "tipo": "taller",
+   "bloque": [
+    5,
+    4
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Reparan y pintan. Especialistas en coches de estudiantes: milagros a diario."
+  },
+  {
+   "id": "sl_desguace",
+   "nombre": "Desguace San Lucero",
+   "tipo": "desguace",
+   "bloque": [
+    5,
+    4
+   ],
+   "lado": "O",
+   "pos": 36,
+   "vehiculo": "camion",
+   "desc": "Compran vehículos de cualquier procedencia."
+  },
+  {
+   "id": "sl_concesionario",
+   "nombre": "Autos San Lucero",
+   "tipo": "concesionario",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Concesionario multimarca: del utilitario al deportivo."
+  },
+  {
+   "id": "sl_taberna",
+   "nombre": "Taberna El Estudiante",
+   "tipo": "taberna",
+   "carta": "taberna",
+   "bloque": [
+    3,
+    3
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Cañas baratas, dados y gente dispuesta a todo por un sueldo."
+  },
+  {
+   "id": "sl_bocateria",
+   "nombre": "Bocatería Campus",
+   "tipo": "comida",
+   "carta": "bocateria",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "N",
+   "pos": 30,
+   "desc": "Bocadillos enormes a precios de estudiante."
+  },
+  {
+   "id": "sl_marisqueria",
+   "nombre": "Marisquería La Marina",
+   "tipo": "comida",
+   "carta": "marisqueria",
+   "bloque": [
+    0,
+    2
+   ],
+   "lado": "E",
+   "pos": 36,
+   "caro": true,
+   "desc": "El mejor marisco de la costa. La cuenta también es de las mejores."
+  },
+  {
+   "id": "sl_super",
+   "nombre": "Súper Campus",
+   "tipo": "tienda",
+   "vende": [
+    "botiquin",
+    "pienso",
+    "walkman",
+    "escaner"
+   ],
+   "bloque": [
+    4,
+    1
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "Supermercado abierto hasta la madrugada."
+  },
+  {
+   "id": "sl_farmacia",
+   "nombre": "Farmacia de la Catedral",
+   "tipo": "farmacia",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Farmacia con botiquines."
+  },
+  {
+   "id": "sl_piso",
+   "nombre": "Piso de estudiantes",
+   "tipo": "casa",
+   "bloque": [
+    3,
+    4
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 14000,
+   "garaje": 3,
+   "desc": "Un piso compartido que ahora puede ser solo tuyo. Garaje para tres vehículos."
+  },
+  {
+   "id": "sl_chalet",
+   "nombre": "Casa del puerto deportivo",
+   "tipo": "casa",
+   "bloque": [
+    0,
+    3
+   ],
+   "lado": "E",
+   "pos": 36,
+   "precio": 26000,
+   "garaje": 4,
+   "desc": "Una casa con vistas a los veleros y garaje para cuatro vehículos."
+  },
+  {
+   "id": "sl_libreria",
+   "nombre": "Librería Cervantes",
+   "tipo": "negocio",
+   "bloque": [
+    2,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "precio": 18000,
+   "ingresos": 500,
+   "sonido": "lugar_periodico",
+   "desc": "Una librería con solera. Está en venta."
+  },
+  {
+   "id": "sl_discoteca",
+   "nombre": "Discoteca Erasmus",
+   "tipo": "negocio",
+   "bloque": [
+    4,
+    4
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 45000,
+   "ingresos": 1200,
+   "desc": "La discoteca de los universitarios. Un negocio redondo.",
+   "discoteca": true
+  },
+  {
+   "id": "sl_taxi",
+   "nombre": "Parada de taxis de la Catedral",
+   "tipo": "taxi",
+   "bloque": [
+    2,
+    1
+   ],
+   "lado": "S",
+   "pos": 36,
+   "vehiculo": "taxi",
+   "desc": "Parada de taxis de San Lucero."
+  },
+  {
+   "id": "sl_loteria",
+   "nombre": "Lotería El Gato Negro",
+   "tipo": "loteria",
+   "bloque": [
+    0,
+    1
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Administración de lotería."
+  },
+  {
+   "id": "sl_glorieta",
+   "nombre": "Glorieta de la Universidad",
+   "tipo": "carrera",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "E",
+   "pos": 50,
+   "desc": "De madrugada, los estudiantes con coche se retan aquí."
+  },
+  {
+   "id": "sl_lonja",
+   "nombre": "Lonja de San Lucero",
+   "tipo": "pescaderia",
+   "bloque": [
+    2,
+    4
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Compran pescado fresco a buen precio."
+  },
+  {
+   "id": "sl_museo",
+   "nombre": "Museo de la Ciencia",
+   "tipo": "monumento",
+   "bloque": [
+    5,
+    2
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "Un museo con un planetario y un péndulo gigante."
+  },
+  {
+   "id": "sl_empenos",
+   "nombre": "Compro Oro San Lucero",
+   "tipo": "empenos",
+   "bloque": [
+    1,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Compran lo que sea, sin recibo."
+  },
+  {
+   "id": "sl_helipuerto",
+   "nombre": "Helipuerto del campus",
+   "tipo": "helipuerto",
+   "bloque": [
+    4,
+    3
+   ],
+   "xy": [
+    62,
+    60
+   ],
+   "precio": 150,
+   "desc": ""
+  },
+  {
+   "id": "sl_comida_marina",
+   "nombre": "Heladería La Marina",
+   "tipo": "comida",
+   "carta": "heladeria",
+   "bloque": [
+    1,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "vehiculo": "heladero",
+   "vehiculo_texto": "Coger la furgoneta de los helados y empezar a vender",
+   "desc": "Helados artesanos frente al puerto deportivo."
+  },
+  {
+   "id": "sl_armeria2",
+   "nombre": "Deportes de Tiro Lucero",
+   "tipo": "armeria",
+   "bloque": [
+    2,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Armería con galería de tiro en el sótano."
+  },
+  {
+   "id": "sl_taller2",
+   "nombre": "Neumáticos La Marina",
+   "tipo": "taller",
+   "bloque": [
+    0,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "Taller rápido junto al puerto."
+  },
+  {
+   "id": "sl_protectora",
+   "nombre": "Refugio canino de San Lucero",
+   "tipo": "protectora",
+   "bloque": [
+    5,
+    2
+   ],
+   "lado": "S",
+   "pos": 36,
+   "desc": "El refugio de animales de la Universidad."
+  },
+  {
+   "id": "sl_recreativos",
+   "nombre": "Recreativos Campus",
+   "tipo": "feria",
+   "bloque": [
+    4,
+    2
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Máquinas recreativas, una caseta de tiro y la máquina de memoria de sonidos más difícil de la comarca."
+  },
+  {
+   "id": "sl_club",
+   "nombre": "Club Medianoche",
+   "tipo": "club",
+   "bloque": [
+    2,
+    3
+   ],
+   "lado": "E",
+   "pos": 36,
+   "adultos": true,
+   "desc": "El club nocturno de La Marina. Solo para mayores de edad."
+  },
+  {
+   "id": "sl_quimica",
+   "nombre": "Piso de La Química",
+   "tipo": "proveedor",
+   "bloque": [
+    5,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "adultos": true,
+   "factor": {
+    "hierba": 1.2,
+    "polvo": 1.2,
+    "pastillas": 0.65,
+    "cristal": 0.8
+   },
+   "desc": "Una doctoranda que ha encontrado un uso muy rentable para el laboratorio de la facultad."
+  },
+  {
+   "id": "sl_empleo",
+   "nombre": "Oficina de empleo de San Lucero",
+   "tipo": "empleo",
+   "bloque": [
+    3,
+    1
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "La oficina de empleo de San Lucero."
+  },
+  {
+   "id": "sl_aulario",
+   "nombre": "Aulario de la Universidad",
+   "tipo": "academia",
+   "bloque": [
+    3,
+    3
+   ],
+   "lado": "N",
+   "pos": 36,
+   "desc": "Cursos abiertos a todo el mundo, de cualquier habilidad."
+  },
+  {
+   "id": "sl_banco_alimentos",
+   "nombre": "Banco de alimentos de San Lucero",
+   "tipo": "ong",
+   "bloque": [
+    0,
+    0
+   ],
+   "lado": "E",
+   "pos": 36,
+   "desc": "Voluntarios que reparten comida por toda la comarca."
+  },
+  {
+   "id": "san_lucero_tranvia_1",
+   "nombre": "Parada de tranvía de Ronda Sur, en Casco Histórico de San Lucero",
+   "tipo": "tranvia",
+   "bloque": [
+    0,
+    0
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 3
+  },
+  {
+   "id": "san_lucero_tranvia_2",
+   "nombre": "Parada de tranvía de Calle Ancha, en Casco Histórico de San Lucero",
+   "tipo": "tranvia",
+   "bloque": [
+    2,
+    1
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 2
+  },
+  {
+   "id": "san_lucero_tranvia_3",
+   "nombre": "Parada de tranvía de Ronda Sur, en El Ensanche",
+   "tipo": "tranvia",
+   "bloque": [
+    3,
+    0
+   ],
+   "lado": "S",
+   "pos": 18,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 4
+  },
+  {
+   "id": "san_lucero_tranvia_4",
+   "nombre": "Parada de tranvía de Calle Ancha, en El Ensanche",
+   "tipo": "tranvia",
+   "bloque": [
+    5,
+    1
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 6
+  },
+  {
+   "id": "san_lucero_tranvia_5",
+   "nombre": "Parada de tranvía de Calle Ancha, en Barrio Universitario",
+   "tipo": "tranvia",
+   "bloque": [
+    3,
+    2
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 5
+  },
+  {
+   "id": "san_lucero_tranvia_6",
+   "nombre": "Parada de tranvía de Paseo del Muelle, en Barrio Universitario",
+   "tipo": "tranvia",
+   "bloque": [
+    5,
+    4
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 7
+  },
+  {
+   "id": "san_lucero_tranvia_7",
+   "nombre": "Parada de tranvía de Calle Ancha, en La Marina",
+   "tipo": "tranvia",
+   "bloque": [
+    0,
+    2
+   ],
+   "lado": "S",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 1
+  },
+  {
+   "id": "san_lucero_tranvia_8",
+   "nombre": "Parada de tranvía de Paseo del Muelle, en La Marina",
+   "tipo": "tranvia",
+   "bloque": [
+    2,
+    4
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.",
+   "orden": 8
+  },
+  {
+   "id": "san_lucero_tren",
+   "nombre": "Estación de tren de San Lucero",
+   "tipo": "tren",
+   "bloque": [
+    3,
+    1
+   ],
+   "lado": "N",
+   "pos": 62,
+   "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."
+  },
+  {
+   "id": "san_lucero_aeropuerto",
+   "cajero": true,
+   "nombre": "Aeropuerto de San Lucero",
+   "tipo": "aeropuerto",
+   "bloque": [
+    5,
+    0
+   ],
+   "lado": "S",
+   "pos": 45,
+   "precio": 180,
+   "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."
+  },
+  {
+   "id": "sl_surtidor",
+   "cajero": true,
+   "nombre": "Gasolinera de San Lucero",
+   "tipo": "tienda",
+   "vende": [
+    "botiquin"
+   ],
+   "surtidor": true,
+   "bloque": [
+    0,
+    3
+   ],
+   "lado": "O",
+   "pos": 36,
+   "desc": "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito."
+  },
+  {
+   "id": "sl_welcome_break",
+   "nombre": "Welcome Break, comida y tienda",
+   "tipo": "comida",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "S",
+   "pos": 36,
+   "precio": 35000,
+   "desc": "Un local de comida y compras inspirado en las áreas de servicio Welcome Break, junto a la carretera de Villaseca. Los surtidores y el alojamiento tienen entradas separadas y no forman parte de este negocio.",
+   "edificio_id": "sl_welcome_break",
+   "sin_conexion": true
+  },
+  {
+   "id": "sl_welcome_break_surtidor",
+   "nombre": "Surtidor del área Welcome Break",
+   "tipo": "tienda",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "E",
+   "pos": 18,
+   "surtidor": true,
+   "vende": [],
+   "desc": "Un surtidor junto al local de comida y tienda Welcome Break. Detén el vehículo para repostar con el precio normal del combustible. Es un servicio separado del negocio de comida.",
+   "edificio_id": "sl_welcome_break_surtidor",
+   "sin_conexion": true,
+   "servicio_carretera": "surtidor"
+  },
+  {
+   "id": "sl_welcome_break_descanso",
+   "nombre": "Alojamiento del área Welcome Break",
+   "tipo": "hotel",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "E",
+   "pos": 54,
+   "precio_noche": 45,
+   "desc": "Habitaciones para descansar junto al área de servicio. Una noche permite dormir ocho horas y usar la ducha. El alojamiento es independiente del negocio de comida y tienda.",
+   "edificio_id": "sl_welcome_break_descanso",
+   "sin_conexion": true,
+   "servicio_carretera": "descanso"
+  },
+  {
+   "id": "sl_cargas",
+   "nombre": "Central de cargas del Ensanche",
+   "tipo": "monumento",
+   "especial": "central_cargas",
+   "bloque": [
+    4,
+    0
+   ],
+   "lado": "S",
+   "pos": 36,
+   "sonido": "lugar_estacion",
+   "solo_sin_conexion": true,
+   "desc": "Naves de reparto en las afueras del Ensanche, con muelles de carga y una báscula en la entrada. Tráileres y encargos de carga."
+  }
+ ],
+ "tren_eje": "H",
+ "tren_n": 2,
+ "vias": [
+  [
+   1,
+   2
   ],
-  "bloques": {"1,1": "plaza", "4,3": "hierba", "0,4": "muelle", "1,4": "muelle", "2,4": "muelle"},
-  "lugares": [
-    {"id": "sl_estacion", "cajero": true, "nombre": "Estación de autobuses de San Lucero", "tipo": "estacion", "bloque": [3, 1], "lado": "S", "pos": 36, "precio": 25, "vehiculo": "autobus", "desc": "La estación de San Lucero, con autobuses a toda la comarca."},
-    {"id": "sl_salida_oeste", "nombre": "Salida oeste, carretera de la costa", "tipo": "salida", "bloque": [0, 1], "lado": "O", "pos": 36, "a_mapa": "cala_brava", "a_lugar": "cb_salida_este", "km": 25, "horas": 0.5, "desc": "La carretera de la costa hacia Cala Brava y Puerto Bravo."},
-    {"id": "sl_salida_sur", "nombre": "Salida sur, carretera de Villaseca", "tipo": "salida", "bloque": [3, 0], "lado": "S", "pos": 60, "a_mapa": "villaseca", "a_lugar": "vs_salida_este", "km": 35, "horas": 0.8, "desc": "La carretera del interior, que cruza los campos hasta Villaseca."},
-    {"id": "sl_embarcadero", "nombre": "Puerto deportivo de San Lucero", "tipo": "embarcadero", "bloque": [1, 4], "lado": "N", "pos": 36, "a_mapa": "mar", "a_lugar": "mar_sanlucero", "desc": "Pantalanes llenos de veleros. Desde aquí se sale al Mar de Poniente."},
-    {"id": "sl_nautica", "nombre": "Náutica San Lucero", "tipo": "nautica", "bloque": [0, 4], "lado": "N", "pos": 30, "embarcadero": "sl_embarcadero", "desc": "Embarcaciones nuevas y de segunda mano."},
-    {"id": "sl_hospital", "nombre": "Hospital Universitario", "tipo": "hospital", "bloque": [4, 2], "lado": "S", "pos": 36, "vehiculo": "ambulancia", "desc": "El hospital de San Lucero, lleno de estudiantes de medicina con cara de sueño."},
-    {"id": "sl_comisaria", "nombre": "Comisaría de San Lucero", "tipo": "comisaria", "bloque": [3, 0], "lado": "N", "pos": 36, "vehiculo": "patrulla", "desc": "La comisaría de San Lucero. Aquí, por lo menos, la policía no está comprada."},
-    {"id": "sl_armeria", "nombre": "Armería Santa Bárbara", "tipo": "armeria", "bloque": [5, 0], "lado": "O", "pos": 36, "desc": "Una armería grande y bien surtida, con las armas más modernas."},
-    {"id": "sl_mercado", "nombre": "Mercado de Abastos", "tipo": "tienda", "vende": ["pienso"], "bloque": [1, 0], "lado": "N", "pos": 36, "desc": "El mercado de San Lucero. Doña Remedios, la del puesto de especias, manda aquí más que el alcalde."},
-    {"id": "sl_universidad", "nombre": "Universidad de San Lucero", "tipo": "monumento", "bloque": [4, 3], "xy": [36, 36], "desc": ""},
-    {"id": "sl_catedral", "nombre": "Catedral de San Lucero", "tipo": "monumento", "bloque": [1, 1], "xy": [36, 52], "sonido": "lugar_iglesia", "desc": ""},
-    {"id": "sl_fuente", "fuente": true, "nombre": "Fuente de los Leones", "tipo": "monumento", "bloque": [1, 1], "xy": [36, 18], "sonido": "lugar_fuente", "desc": ""},
-    {"id": "sl_bingo", "nombre": "Bingo La Suerte", "tipo": "casino", "bloque": [5, 1], "lado": "S", "pos": 36, "desc": "El bingo y casino de San Lucero. Lo controla El Caimán, el jefe de Los Lagartos.", "desc_conquistado": "El bingo y casino de San Lucero. Fue el negocio de El Caimán, el jefe de Los Lagartos, hasta que el barrio cambió de manos."},
-    {"id": "sl_apuestas", "nombre": "Casa de apuestas El Galope", "tipo": "apuestas", "bloque": [4, 1], "lado": "S", "pos": 36, "desc": "Boletos por el suelo y una radio a todo volumen con las carreras del hipódromo."},
-    {"id": "sl_bolera", "nombre": "Bolera del Campus", "tipo": "bolera", "bloque": [2, 2], "lado": "N", "pos": 36, "desc": "La bolera de los universitarios: barata, ruidosa y con música de los noventa."},
-    {"id": "sl_hotel", "cajero": true, "nombre": "Gran Hotel San Lucero", "tipo": "hotel", "bloque": [2, 1], "lado": "E", "pos": 36, "precio_noche": 90, "desc": "Un hotel señorial junto a la plaza de la Catedral."},
-    {"id": "sl_banco", "nombre": "Caja de Ahorros de San Lucero", "tipo": "banco", "bloque": [3, 1], "lado": "N", "pos": 36, "desc": "Tu cuenta es la misma en todas las oficinas."},
-    {"id": "sl_gimnasio", "nombre": "Polideportivo universitario", "tipo": "gimnasio", "bloque": [5, 3], "lado": "S", "pos": 30, "desc": "Pistas, pesas y piscina. Abierto a todo el mundo."},
-    {"id": "sl_cine", "nombre": "Teatro Principal", "tipo": "cine", "bloque": [0, 0], "lado": "N", "pos": 36, "desc": "Un teatro antiguo reconvertido en cine."},
-    {"id": "sl_ropa", "nombre": "Sastrería El Dedal", "tipo": "ropa", "bloque": [2, 0], "lado": "N", "pos": 36, "desc": "Una sastrería de toda la vida."},
-    {"id": "sl_taller", "nombre": "Talleres Campus", "tipo": "taller", "bloque": [5, 4], "lado": "S", "pos": 36, "desc": "Reparan y pintan. Especialistas en coches de estudiantes: milagros a diario."},
-    {"id": "sl_desguace", "nombre": "Desguace San Lucero", "tipo": "desguace", "bloque": [5, 4], "lado": "O", "pos": 36, "vehiculo": "camion", "desc": "Compran vehículos de cualquier procedencia."},
-    {"id": "sl_concesionario", "nombre": "Autos San Lucero", "tipo": "concesionario", "bloque": [4, 0], "lado": "N", "pos": 36, "desc": "Concesionario multimarca: del utilitario al deportivo."},
-    {"id": "sl_taberna", "nombre": "Taberna El Estudiante", "tipo": "taberna", "carta": "taberna", "bloque": [3, 3], "lado": "S", "pos": 36, "desc": "Cañas baratas, dados y gente dispuesta a todo por un sueldo."},
-    {"id": "sl_bocateria", "nombre": "Bocatería Campus", "tipo": "comida", "carta": "bocateria", "bloque": [3, 2], "lado": "N", "pos": 30, "desc": "Bocadillos enormes a precios de estudiante."},
-    {"id": "sl_marisqueria", "nombre": "Marisquería La Marina", "tipo": "comida", "carta": "marisqueria", "bloque": [0, 2], "lado": "E", "pos": 36, "caro": true, "desc": "El mejor marisco de la costa. La cuenta también es de las mejores."},
-    {"id": "sl_super", "nombre": "Súper Campus", "tipo": "tienda", "vende": ["botiquin", "pienso", "walkman", "escaner"], "bloque": [4, 1], "lado": "O", "pos": 36, "desc": "Supermercado abierto hasta la madrugada."},
-    {"id": "sl_farmacia", "nombre": "Farmacia de la Catedral", "tipo": "farmacia", "bloque": [2, 2], "lado": "S", "pos": 36, "desc": "Farmacia con botiquines."},
-    {"id": "sl_piso", "nombre": "Piso de estudiantes", "tipo": "casa", "bloque": [3, 4], "lado": "S", "pos": 36, "precio": 14000, "garaje": 3, "desc": "Un piso compartido que ahora puede ser solo tuyo. Garaje para tres vehículos."},
-    {"id": "sl_chalet", "nombre": "Casa del puerto deportivo", "tipo": "casa", "bloque": [0, 3], "lado": "E", "pos": 36, "precio": 26000, "garaje": 4, "desc": "Una casa con vistas a los veleros y garaje para cuatro vehículos."},
-    {"id": "sl_libreria", "nombre": "Librería Cervantes", "tipo": "negocio", "bloque": [2, 3], "lado": "N", "pos": 36, "precio": 18000, "ingresos": 500, "sonido": "lugar_periodico", "desc": "Una librería con solera. Está en venta."},
-    {"id": "sl_discoteca", "nombre": "Discoteca Erasmus", "tipo": "negocio", "bloque": [4, 4], "lado": "S", "pos": 36, "precio": 45000, "ingresos": 1200, "desc": "La discoteca de los universitarios. Un negocio redondo.", "discoteca": true},
-    {"id": "sl_taxi", "nombre": "Parada de taxis de la Catedral", "tipo": "taxi", "bloque": [2, 1], "lado": "S", "pos": 36, "vehiculo": "taxi", "desc": "Parada de taxis de San Lucero."},
-    {"id": "sl_loteria", "nombre": "Lotería El Gato Negro", "tipo": "loteria", "bloque": [0, 1], "lado": "N", "pos": 36, "desc": "Administración de lotería."},
-    {"id": "sl_glorieta", "nombre": "Glorieta de la Universidad", "tipo": "carrera", "bloque": [3, 2], "lado": "E", "pos": 50, "desc": "De madrugada, los estudiantes con coche se retan aquí."},
-    {"id": "sl_lonja", "nombre": "Lonja de San Lucero", "tipo": "pescaderia", "bloque": [2, 4], "lado": "N", "pos": 36, "desc": "Compran pescado fresco a buen precio."},
-    {"id": "sl_museo", "nombre": "Museo de la Ciencia", "tipo": "monumento", "bloque": [5, 2], "lado": "O", "pos": 36, "desc": "Un museo con un planetario y un péndulo gigante."},
-    {"id": "sl_empenos", "nombre": "Compro Oro San Lucero", "tipo": "empenos", "bloque": [1, 2], "lado": "S", "pos": 36, "desc": "Compran lo que sea, sin recibo."},
-    {"id": "sl_helipuerto", "nombre": "Helipuerto del campus", "tipo": "helipuerto", "bloque": [4, 3], "xy": [62, 60], "precio": 150, "desc": ""},
-    {"id": "sl_comida_marina", "nombre": "Heladería La Marina", "tipo": "comida", "carta": "heladeria", "bloque": [1, 3], "lado": "N", "pos": 36, "vehiculo": "heladero", "vehiculo_texto": "Coger la furgoneta de los helados y empezar a vender", "desc": "Helados artesanos frente al puerto deportivo."},
-    {"id": "sl_armeria2", "nombre": "Deportes de Tiro Lucero", "tipo": "armeria", "bloque": [2, 2], "lado": "N", "pos": 36, "desc": "Armería con galería de tiro en el sótano."},
-    {"id": "sl_taller2", "nombre": "Neumáticos La Marina", "tipo": "taller", "bloque": [0, 2], "lado": "S", "pos": 36, "desc": "Taller rápido junto al puerto."},
-    {"id": "sl_protectora", "nombre": "Refugio canino de San Lucero", "tipo": "protectora", "bloque": [5, 2], "lado": "S", "pos": 36, "desc": "El refugio de animales de la Universidad."},
-    {"id": "sl_recreativos", "nombre": "Recreativos Campus", "tipo": "feria", "bloque": [4, 2], "lado": "N", "pos": 36, "desc": "Máquinas recreativas, una caseta de tiro y la máquina de memoria de sonidos más difícil de la comarca."},
-    {"id": "sl_club", "nombre": "Club Medianoche", "tipo": "club", "bloque": [2, 3], "lado": "E", "pos": 36, "adultos": true, "desc": "El club nocturno de La Marina. Solo para mayores de edad."},
-    {"id": "sl_quimica", "nombre": "Piso de La Química", "tipo": "proveedor", "bloque": [5, 3], "lado": "N", "pos": 36, "adultos": true, "factor": {"hierba": 1.2, "polvo": 1.2, "pastillas": 0.65, "cristal": 0.8}, "desc": "Una doctoranda que ha encontrado un uso muy rentable para el laboratorio de la facultad."},
-    {"id": "sl_empleo", "nombre": "Oficina de empleo de San Lucero", "tipo": "empleo", "bloque": [3, 1], "lado": "O", "pos": 36, "desc": "La oficina de empleo de San Lucero."},
-    {"id": "sl_aulario", "nombre": "Aulario de la Universidad", "tipo": "academia", "bloque": [3, 3], "lado": "N", "pos": 36, "desc": "Cursos abiertos a todo el mundo, de cualquier habilidad."},
-    {"id": "sl_banco_alimentos", "nombre": "Banco de alimentos de San Lucero", "tipo": "ong", "bloque": [0, 0], "lado": "E", "pos": 36, "desc": "Voluntarios que reparten comida por toda la comarca."},
-    {"id": "san_lucero_tranvia_1", "nombre": "Parada de tranvía de Ronda Sur, en Casco Histórico de San Lucero", "tipo": "tranvia", "bloque": [0, 0], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 3},
-    {"id": "san_lucero_tranvia_2", "nombre": "Parada de tranvía de Calle Ancha, en Casco Histórico de San Lucero", "tipo": "tranvia", "bloque": [2, 1], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 2},
-    {"id": "san_lucero_tranvia_3", "nombre": "Parada de tranvía de Ronda Sur, en El Ensanche", "tipo": "tranvia", "bloque": [3, 0], "lado": "S", "pos": 18, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 4},
-    {"id": "san_lucero_tranvia_4", "nombre": "Parada de tranvía de Calle Ancha, en El Ensanche", "tipo": "tranvia", "bloque": [5, 1], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 6},
-    {"id": "san_lucero_tranvia_5", "nombre": "Parada de tranvía de Calle Ancha, en Barrio Universitario", "tipo": "tranvia", "bloque": [3, 2], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 5},
-    {"id": "san_lucero_tranvia_6", "nombre": "Parada de tranvía de Paseo del Muelle, en Barrio Universitario", "tipo": "tranvia", "bloque": [5, 4], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 7},
-    {"id": "san_lucero_tranvia_7", "nombre": "Parada de tranvía de Calle Ancha, en La Marina", "tipo": "tranvia", "bloque": [0, 2], "lado": "S", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 1},
-    {"id": "san_lucero_tranvia_8", "nombre": "Parada de tranvía de Paseo del Muelle, en La Marina", "tipo": "tranvia", "bloque": [2, 4], "lado": "N", "pos": 62, "desc": "Una marquesina con un banco y el cartel de la línea. El tranvía recorre San Lucero parando en todos los barrios.", "orden": 8},
-    {"id": "san_lucero_tren", "nombre": "Estación de tren de San Lucero", "tipo": "tren", "bloque": [3, 1], "lado": "N", "pos": 62, "desc": "Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra."},
-    {"id": "san_lucero_aeropuerto", "cajero": true, "nombre": "Aeropuerto de San Lucero", "tipo": "aeropuerto", "bloque": [5, 0], "lado": "S", "pos": 45, "precio": 180, "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."},
-    {"id": "sl_surtidor", "cajero": true, "nombre": "Gasolinera de San Lucero", "tipo": "tienda", "vende": ["botiquin"], "surtidor": true, "bloque": [0, 3], "lado": "O", "pos": 36, "desc": "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito."},
-    {"id": "sl_welcome_break", "nombre": "Welcome Break, comida y tienda", "tipo": "comida", "bloque": [4,0], "lado": "S", "pos": 36, "precio": 35000, "desc": "Un local de comida y compras inspirado en las áreas de servicio Welcome Break, junto a la carretera de Villaseca. Los surtidores y el alojamiento tienen entradas separadas y no forman parte de este negocio.", "edificio_id": "sl_welcome_break", "sin_conexion": true},
-    {"id": "sl_welcome_break_surtidor", "nombre": "Surtidor del área Welcome Break", "tipo": "tienda", "bloque": [4,0], "lado": "E", "pos": 18, "surtidor": true, "vende": [], "desc": "Un surtidor junto al local de comida y tienda Welcome Break. Detén el vehículo para repostar con el precio normal del combustible. Es un servicio separado del negocio de comida.", "edificio_id": "sl_welcome_break_surtidor", "sin_conexion": true, "servicio_carretera": "surtidor"},
-    {"id": "sl_welcome_break_descanso", "nombre": "Alojamiento del área Welcome Break", "tipo": "hotel", "bloque": [4,0], "lado": "E", "pos": 54, "precio_noche": 45, "desc": "Habitaciones para descansar junto al área de servicio. Una noche permite dormir ocho horas y usar la ducha. El alojamiento es independiente del negocio de comida y tienda.", "edificio_id": "sl_welcome_break_descanso", "sin_conexion": true, "servicio_carretera": "descanso"}
+  [
+   3,
+   2
   ],
-  "tren_eje": "H",
-  "tren_n": 2,
-  "vias": [[1, 2], [3, 2], [1, 2], [1, 0], [4, 0], [4, 2], [6, 2], [6, 5], [1, 5]],
-  "casetes": [[45, 45], [300, 200], [500, 60], [130, 400], [420, 300], [380, 420], [225, 135], [45, 315]]
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   6,
+   5
+  ],
+  [
+   1,
+   5
+  ]
+ ],
+ "casetes": [
+  [
+   45,
+   45
+  ],
+  [
+   300,
+   200
+  ],
+  [
+   500,
+   60
+  ],
+  [
+   130,
+   400
+  ],
+  [
+   420,
+   300
+  ],
+  [
+   380,
+   420
+  ],
+  [
+   225,
+   135
+  ],
+  [
+   45,
+   315
+  ]
+ ]
 }

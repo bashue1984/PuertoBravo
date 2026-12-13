@@ -1320,6 +1320,83 @@ r("tomar_setas", [sfx("paper", action="crumple", dur=0.3, seed=181), sfx("wood_c
                   sfx("tone", freq=440, dur=0.9, wave="sine", at=0.8, gain=0.4, fx=[vib(3.0, 0.8), fade(0.3, 0.3)])])
 r("tomar_tranquilizantes", [drum("shaker", decay=0.1), drum("shaker", decay=0.1, at=0.15), sfx("click", tone=1600, at=0.4), sfx("gulp", seed=11, at=0.7)])
 
+# ================================================================== las tragaperras y los negocios nuevos (1.8.6, issue 135)
+r("tragaperras_giro", [sfx("spinner", spins=20, rate=22, tone=0.5, seed=191, gain=0.7), sfx("hit", tone=0.3, at=0.95, gain=0.6, fx=[lp(1500)]),
+                       sfx("hit", tone=0.35, at=1.18, gain=0.6, fx=[lp(1500)]), sfx("hit", tone=0.4, at=1.42, gain=0.6, fx=[lp(1500)])])
+r("tragaperras_premio", [seq("glockenspiel", "C6:0.08 E6:0.08 G6:0.08 C7:0.3", vel=0.6), sfx("coins", count=7, surface="metal", seed=194, at=0.4, gain=0.6)])
+r("tragaperras_bote", [seq("bell", "E6:0.12 G6:0.12 E6:0.12 G6:0.12 E6:0.12 G6:0.12 C7:0.5", vel=0.6), sfx("alarm", freq=900, freq2=1300, rate=6.0, dur=1.8, wave="triangle", at=0.3, gain=0.25),
+                       sfx("coins", count=24, surface="metal", seed=195, at=0.6, gain=0.6)])
+r("rueda_fortuna", [sfx("spinner", spins=16, rate=9, tone=1.2, seed=196), sfx("knock", count=1, surface="wood", force=0.8, seed=196, at=3.0)], dur=3.4)
+r("lavado_coches", [sfx("spray", dur=2.6, shake=0.0, gain=0.7), sfx("stream", dur=2.8, flow=1.4, seed=197, gain=0.5), sfx("noise", dur=2.8, color="brown", gain=0.4, fx=[lp(500), trem(3.5, 0.7)])])
+r("proyector_cine", [sfx("noise", dur=3.0, color="pink", gain=0.4, fx=[bp(1800, 2.0), trem(24.0, 0.9, "square")]), sfx("tone", freq=120, dur=3.0, wave="saw", gain=0.25, fx=[lp(400)])])
+r("imprenta_billetes", [drum("cajon", stroke="bass"), sfx("paper", action="turn", seed=198, at=0.25), drum("cajon", stroke="bass", at=0.7), sfx("paper", action="turn", seed=199, at=0.95),
+                        drum("cajon", stroke="bass", at=1.4), sfx("paper", action="turn", seed=200, at=1.65), drum("cajon", stroke="bass", at=2.1), sfx("paper", action="turn", seed=201, at=2.35)])
+r("sello_documentos", [sfx("cloth", dur=0.15, weight=0.3, seed=202), sfx("stamp", seed=202, at=0.3)])
+r("recreativo_ambiente", [seq("chip", "C5:0.08 E5:0.08 G5:0.08 C6:0.16", vel=0.4), seq("chiptri", "G5:0.1 E5:0.1 C5:0.2", at=0.7, vel=0.4),
+                          sfx("sweep_up", start=300, end=1800, dur=0.4, wave="square", at=1.3, gain=0.25), seq("chip", "A5:0.06 A5:0.06 E6:0.2", at=1.9, vel=0.4),
+                          sfx("blip", freq=1600, dur=0.05, at=2.5, gain=0.3), sfx("crowd", dur=3.0, size=0.2, seed=203, gain=0.25)])
+r("emisora_sintonia", [seq("vibraphone", "C5:0.25 E5:0.25 G5:0.25 C6:0.45 A5:0.8", vel=0.6), nota("vibraphone", "C5 E5 G5", 0.8, at=1.2, vel=0.35)], fx=[TEL])
+
+# ================================================================== la vaca de la granja y el móvil que vibra (1.8.6)
+r("vaca", [sfx("moo", dur=1.6, pitch=1.0, seed=211)], dur=2.0)
+r("movil_vibra", [rep(sfx("tone", freq=165, dur=0.32, wave="saw", gain=0.6, fx=[lp(900), trem(30.0, 0.5), fade(0.02, 0.03)]), 2, 0.5),
+                    rep(sfx("noise", dur=0.32, color="pink", gain=0.2, fx=[bp(1800, 2.0), trem(41.0, 0.9, "square"), fade(0.02, 0.03)]), 2, 0.5)], dur=0.95)
+
+# ================================================================== alguien cae KO (noqueo.py): el cuerpo, un quejido ahogado y la respiración que sigue
+r("noqueado", [drum("kick", gain=0.6), sfx("punch", dur=0.25, gain=0.5, fx=[lp(500)]), sfx("cloth", dur=0.3, weight=0.9, seed=219, at=0.05, gain=0.3),
+               sfx("grunt", voice="male", kind="pain", seed=217, at=0.3, gain=1.0, fx=[lp(1100)])]
+  + [sfx("breath", kind=k, dur=d, seed=220 + i, at=t, gain=g) for i, (k, d, t, g) in enumerate((("in", 0.18, 0.85, 0.45), ("out", 0.26, 1.04, 0.7),
+                                                                                                   ("in", 0.18, 1.33, 0.4), ("out", 0.26, 1.52, 0.6),
+                                                                                                   ("in", 0.16, 1.78, 0.35)))], dur=2.05)
+
+# ================================================================== las carreteras y el tráiler (issue 156)
+r("motor_trailer", [sfx("car_engine", rpm=380, cylinders=6, load=0.9, rough=0.7, pipe=0.014, body=1.2, dur=1.4, seed=231, fx=[lp(750)]),
+                    sfx("tone", freq=2900, dur=1.4, wave="sine", gain=0.025)], dur=1.0, loop=0.3)
+r("freno_aire", [sfx("air_brake", dur=0.9, seed=232)])
+r("marcha_atras", [sfx("beep", freq=1150, dur=0.3, wave="square", fx=[lp(4000)])])
+r("bascula_camion", [drum("kick", gain=0.9), drum("kick", at=0.45, gain=0.8), drum("kick", at=0.8, gain=0.7), sfx("creak", dur=0.9, pitch=0.6, seed=233, at=1.1, gain=0.4),
+                     sfx("beep", freq=1600, dur=0.1, at=2.05, gain=0.5), sfx("beep", freq=2100, dur=0.1, at=2.2, gain=0.5),
+                     sfx("receipt_printer", dur=0.6, seed=234, at=2.45, gain=0.5)], dur=3.2)
+r("grava_ruedas", [sfx("tire_roll", dur=1.8, speed=0.3, seed=235, fx=[lp(800)]),
+                   rep(sfx("noise", dur=0.04, color="white", gain=0.3, fx=[bp(3000, 1.5)]), 20, 0.075)], dur=1.52, loop=0.3)
+
+# ================================================================== los sueños y la voluntad perdida
+# Entrar y salir del sueño son la imagen uno del otro: el acorde baja y se cierra al dormirte, sube y se abre al despertar.
+SWEEP_CIERRA = {"type": "sweep", "kind": "lowpass", "start": 7000, "end": 900, "q": 0.8}
+SWEEP_ABRE = {"type": "sweep", "kind": "lowpass", "start": 900, "end": 7000, "q": 0.8}
+r("sueno_entrar", [seq("celesta", "G6:0.18 E6:0.18 C6:0.18 A5:0.18 G5:1.2", vel=0.5, gain=0.7),
+                   drum("windchimes", dur=1.2, density=5.0, tune=1200, seed=241, gain=0.35),
+                   nota("warm_pad", "C4 E4 G4", 2.3, vel=0.4, gain=0.45),
+                   sfx("breath", kind="out", dur=1.7, seed=242, at=0.6, gain=0.6)], fx=[SWEEP_CIERRA, rev(0.3, 0.75)], dur=2.5)
+r("sueno_salir", [seq("celesta", "G5:0.18 A5:0.18 C6:0.18 E6:0.18 G6:1.1", vel=0.5, gain=0.7),
+                  drum("windchimes", dur=1.2, density=5.0, tune=1500, seed=243, at=0.4, gain=0.35),
+                  nota("warm_pad", "E4 G4 C5", 2.2, vel=0.4, gain=0.45),
+                  sfx("breath", kind="in", dur=0.8, seed=244, at=0.9, gain=0.6), sfx("breath", kind="out", dur=0.7, seed=245, at=1.7, gain=0.5)],
+  fx=[SWEEP_ABRE, rev(0.25, 0.6)], dur=2.4)
+r("sueno_sobresalto", [drum("kick", tune=42, decay=0.6, gain=1.0, fx=[lp(220)]), nota("double_bass", "E1", 0.5, at=0.04, vel=1.0, gain=0.8),
+                       sfx("breath", kind="in", dur=0.35, seed=246, at=0.22, gain=1.0)], fx=[rev(0.15, 0.4)], dur=1.3)
+r("sueno_giro", [seq("music_box", "C6:0.08 E6:0.08 G#6:0.08 C7:0.08 D6:0.08 F#6:0.08 A#6:0.08 D7:0.3", vel=0.6, fx=[{"type": "reverse"}, vib(7.0, 0.6)]),
+                 sfx("whoosh", dur=0.8, low=400, high=3000, direction="down", at=0.4, gain=0.35),
+                 sfx("sweep_down", start=900, end=110, dur=0.45, at=0.95, gain=0.3)], fx=[rev(0.25, 0.6)], dur=1.5)
+r("amb_sueno", [nota("warm_pad", "F3 A3 C4 E4", 8.6, vel=0.4, fx=[trem(0.25, 0.3)]),
+                sfx("magic", dur=8.3, density=3, freq="C6", gain=0.25),
+                nota("kalimba", "A5", 0.8, at=1.3, vel=0.35, gain=0.4), nota("kalimba", "E6", 0.8, at=4.1, vel=0.3, gain=0.35),
+                nota("kalimba", "C6", 0.8, at=6.2, vel=0.3, gain=0.35)], fx=[lp(3000), rev(0.4, 0.9)], dur=7.9, loop=0.3)
+r("amb_pesadilla", [sfx("tone", freq=55, dur=6.6, wave="saw", gain=0.45, fx=[lp(260), trem(1 / 3, 0.6)]),
+                    sfx("heartbeat", rate=1.0, dur=6.6, gain=0.4, fx=[lp(200)]),
+                    sfx("creak", dur=0.8, pitch=1.6, seed=248, at=3.4, gain=0.22, fx=[{"type": "ringmod", "freq": 330, "mix": 0.6}])],
+  fx=[rev(0.35, 0.8)], dur=6.0, loop=0.3)
+r("voluntad_pierde", [sfx("sweep_down", start=600, end=90, dur=1.8, wave="sine", fx=[{"type": "underwater", "amount": 0.8}]),
+                      sfx("tone", freq=3200, dur=2.0, wave="sine", gain=0.15, fx=[fade(0.05, 1.6), {"type": "sweep", "kind": "lowpass", "start": 8000, "end": 600}]),
+                      sfx("bubble", freq=320, at=0.3, gain=0.3), sfx("bubble", freq=260, at=0.7, gain=0.25)], fx=[rev(0.3, 0.7)], dur=2.2)
+r("amb_sin_voluntad", [sfx("tone", freq=0, dur=4.6, wave="brown", seed=249, gain=0.5, fx=[{"type": "underwater", "amount": 0.9}]),
+                       nota("warm_pad", "A2 E3", 4.6, vel=0.3, fx=[{"type": "underwater", "amount": 0.9}]),
+                       sfx("heartbeat", rate=0.5, dur=4.6, gain=0.5, fx=[lp(150)])], dur=4.0, loop=0.3)
+r("voluntad_vuelve", [sfx("breath", kind="in", dur=0.6, seed=250, gain=1.0),
+                      sfx("sweep_up", start=120, end=700, dur=1.0, at=0.2, gain=0.6, fx=[{"type": "sweep", "kind": "lowpass", "start": 300, "end": 6000}]),
+                      nota("glass_pad", "C5 E5 G5", 0.9, at=0.9, vel=0.5, gain=0.5), sfx("breath", kind="out", dur=0.6, seed=251, at=1.2, gain=0.5)],
+  fx=[rev(0.2, 0.5)], dur=1.8)
+
 # ================================================================== colas recortadas
 # El eco y la reverberación alargan algunos sonidos mucho más que el original del juego: se cortan donde la cola baja
 # de este nivel (dB), para que duren lo que deben y no se pisen al repetirse.

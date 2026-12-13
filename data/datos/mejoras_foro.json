@@ -1,5 +1,5 @@
 {
- "nota": "Las mejoras del foro de la 1.8.2: ceder un negocio y devolverlo a como estaba (issue 74, juego/ceder.py), los guardias que reaccionan al robo (juego/robo_guardias.py) y la separación y el divorcio (juego/divorcio.py). Se cambia con el editor de mods.",
+ "nota": "Las mejoras del foro de la 1.8.2: ceder un negocio y devolverlo a como estaba (issue 74, juego/ceder.py), los guardias que reaccionan al robo (juego/robo_guardias.py), la separación y el divorcio (juego/divorcio.py) y, desde la 1.8.6, el contrato prematrimonial y el juicio del divorcio (juego/contrato_boda.py). Se cambia con el editor de mods.",
  "ceder_negocio": [
   {
    "id": "general",
@@ -236,6 +236,121 @@
    "reparto_pct": -25,
    "pension_pct": 70,
    "desc": "Caro y rápido. Pelea cada euro del reparto y de la pensión."
+  }
+ ],
+ "contrato_boda": [
+  {
+   "id": "general",
+   "prob_propone": 45,
+   "prob_familia": 35,
+   "prob_regimen_serie": 30,
+   "prob_suma": 60,
+   "suma_pct_min": 5,
+   "suma_pct_max": 30,
+   "suma_min": 2000,
+   "prob_pension": 40,
+   "prob_infiel": 50,
+   "infiel_pct": 20,
+   "afinidad_firma": 5,
+   "negociar_prob": 50,
+   "negociar_afinidad": 60,
+   "negociar_intentos": 2,
+   "negociar_enfado": 25,
+   "afinidad_fallo": 5,
+   "abogado_revisar": 400,
+   "abogado_bonus": 25,
+   "negarse_bloquea": 35,
+   "negarse_rompe": 20,
+   "afinidad_rompe": 20,
+   "convencer_prob": 25,
+   "proponer_acepta": 55,
+   "proponer_ofende": 40,
+   "ofendido_dias": 5,
+   "afinidad_ofende": 8,
+   "impugnar_prob": 20,
+   "juicio_prob": 50,
+   "juicio_paso_pct": 15,
+   "juicio_infiel_pena": 15,
+   "juicio_min_pct": 30,
+   "juicio_max_pct": 200,
+   "frases_propone_pareja": [
+    "{n} te coge de la mano y baja la voz: antes de la boda quiere que firméis un contrato prematrimonial. «No es por desconfianza; es por si un día las cosas salen mal.» Está en su ficha."
+   ],
+   "frases_propone_familia": [
+    "{n} te cuenta, con algo de apuro, que en su familia insisten: sin un contrato prematrimonial firmado no ven bien la boda. Está en su ficha."
+   ],
+   "frases_firmado": [
+    "Firmáis el contrato ante notario: una firma, la otra, y dos sellos. Ya está hecho."
+   ],
+   "frases_negocia_ok": [
+    "{n} se lo piensa un momento y asiente: «Vale, eso lo quitamos.»"
+   ],
+   "frases_negocia_nada": [
+    "{n} niega con la cabeza: «Más ya no puedo ceder.»"
+   ],
+   "frases_negocia_mal": [
+    "{n} no se mueve ni un milímetro: «Esto es lo que hay.»"
+   ],
+   "frases_enfado": [
+    "A {n} le sienta fatal tanto regateo: «Si no te fías de mí, no hay boda. O firmas el contrato tal como está, o no nos casamos.»"
+   ],
+   "frases_revisado": [
+    "{abogado} lee el contrato despacio y te marca con lápiz lo que se puede pelear. Ahora negociarás con más argumentos."
+   ],
+   "frases_negarse_acepta": [
+    "{n} no dice nada durante un rato. Al final suspira: «Está bien. Nos casamos sin contrato.»"
+   ],
+   "frases_negarse_bloquea": [
+    "{n} se cruza de brazos: «Sin contrato no hay boda.» Hasta que firmes, no os casáis."
+   ],
+   "frases_negarse_rompe": [
+    "{n} se quita el anillo despacio y te lo deja en la mano: «Si no puedes firmar esto, es que no estamos en el mismo sitio.» Seguís juntos, pero ya no estáis prometidos."
+   ],
+   "frases_convencer_ok": [
+    "Esta vez {n} te escucha hasta el final. «Vale. Sin papeles. Pero que no me arrepienta.» Os casaréis sin contrato."
+   ],
+   "frases_convencer_mal": [
+    "{n} no cede: «Ya te lo dije. Sin contrato, no.»"
+   ],
+   "frases_propones_acepta": [
+    "{n} lo lee en silencio y luego sonríe: «Me parece justo.» Lo firmáis ante notario."
+   ],
+   "frases_propones_contra": [
+    "{n} lo lee y te lo devuelve: «Lo firmo, pero con mis condiciones.» Te propone el suyo."
+   ],
+   "frases_propones_ofende": [
+    "A {n} se le cambia la cara: «¿De verdad piensas ya en divorciarte?» Se va a dar una vuelta sin ti, y durante unos días no quiere oír hablar de boda."
+   ],
+   "frases_impugna": [
+    "El abogado de {n} ha impugnado vuestro contrato prematrimonial: dice que se firmó con prisas y sin entenderlo. Se decidirá en un juicio, en {juzgado}."
+   ],
+   "frases_juicio_listo": [
+    "Tu divorcio con {n} va a juicio: os veis en {juzgado} antes de {dias} días. Si no vas a defenderte, se dictará sin ti."
+   ],
+   "frases_juicio_acusa": [
+    "El abogado de {n} se levanta: dice que durante el matrimonio te quedaste con lo que era de los dos, y pide más de lo que le toca.",
+    "El abogado de {n} habla de lo que {n} dejó por ti, de los años y del esfuerzo, y pide una compensación."
+   ],
+   "frases_juicio_acusa_infiel": [
+    "El abogado de {n} empieza por la infidelidad: dice que la culpa de todo es tuya, y que tiene que pagarse."
+   ],
+   "frases_juicio_bien": [
+    "La jueza toma nota y asiente: eso ha contado a tu favor.",
+    "El juez escucha con atención. Ha salido bien."
+   ],
+   "frases_juicio_mal": [
+    "La jueza frunce el ceño: eso no te ha ayudado nada.",
+    "El juez interrumpe y te corta. Ha salido mal."
+   ],
+   "frases_sentencia_buena": [
+    "Golpe de mazo. La sentencia te da la razón en buena parte: {n} se llevará menos de lo que pedía."
+   ],
+   "frases_sentencia_mala": [
+    "Golpe de mazo. La sentencia le da la razón a {n}: se llevará más de lo que te tocaba."
+   ],
+   "frases_sentencia_igual": [
+    "Golpe de mazo. La sentencia queda en lo justo: ni más ni menos de lo que os tocaba."
+   ]
   }
  ]
 }

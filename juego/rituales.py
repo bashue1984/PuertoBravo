@@ -19,7 +19,9 @@ import random
 
 import pygame
 
+from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
 
@@ -53,7 +55,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["rituales_oficio"] != "nunca" and not p.en_servidor
+    return p.cfg["rituales_oficio"] != "nunca" and contenido.permite(p, "rituales")
 
 
 def oficio_de(clave):
@@ -75,10 +77,11 @@ class PantallaOido:
     PAN = (-0.8, 0.0, 0.8, 0.0)
     TONO = (0.9, 1.15, 1.0, 0.8)
 
-    def __init__(self, p, titulo, juego, al_acabar, intro="", sonido="", fondo="", objetivo=0, sonidos_orden=None, rng=None, ayuda_clave="oido"):
+    def __init__(self, p, titulo, juego, al_acabar, intro="", sonido="", fondo="", objetivo=0, sonidos_orden=None, rng=None, ayuda_clave="oido", aliviar=False):
         from . import accesibilidad
         self.p, self.app = p, p.app
         self.titulo, self.juego, self.al_acabar = titulo, juego, al_acabar
+        self.alivio = AA.preparar(p) if aliviar else None
         self.intro, self.sonido, self.fondo_son = intro, sonido or "go_moneda", fondo
         self.rng = rng or random.Random()
         self.lento = 1.0 / max(0.4, accesibilidad.factor_mundo(p))
@@ -114,13 +117,14 @@ class PantallaOido:
         except Exception:
             pass
 
-    def terminar(self, gana):
+    def terminar(self, gana, abandonado=False):
         if self.acabado:
             return
         self.acabado = True
         self._fin_fondo()
         self.app.cerrar(self)
         self.al_acabar(gana, self.puntos)
+        AA.terminar(self.p, self.alivio, not abandonado)
 
     # --------------------------------------------------------------------------
     def actualizar(self, dt):
@@ -203,7 +207,7 @@ class PantallaOido:
             return
         if k == pygame.K_ESCAPE:
             self.app.decir(tr("Lo dejas."))
-            return self.terminar(False)
+            return self.terminar(False, abandonado=True)
         if k == pygame.K_F1:
             from . import ayuda as AY
             return self.app.decir(". ".join(f"{a}: {b}" for a, b in AY.TECLAS_OCIO.get(self.ayuda_clave, AY.TECLAS_OCIO.get("oido", []))) + ".", True)
@@ -265,7 +269,9 @@ def jugar(p, titulo, juego, al_acabar, **kw):
     if accesibilidad._cfg(p)["reflejos_solos"] and not kw.pop("apuesta", False):        # nunca con dinero en juego
         gana = (kw.get("rng") or random).random() < accesibilidad.medio()
         p.decir(tr("Se resuelve solo: {r}.").format(r=tr("ganas") if gana else tr("pierdes")), True)
+        alivio = AA.preparar(p) if kw.get("aliviar") else None
         al_acabar(gana, 1 if gana else 0)
+        AA.terminar(p, alivio)
         return None
     kw.pop("apuesta", None)
     pant = PantallaOido(p, titulo, juego, al_acabar, **kw)
@@ -350,9 +356,11 @@ class Rituales:
                 d["ganados"] += 1
                 rel += AJ.entero("rel_gana")
                 if apuesta:
+                    contenido.ingreso(self, "oficios", apuesta * 2)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                     self.dar_dinero(apuesta * 2)
                 premio = int(C.num(r.get("premio"), 0))
                 if premio:
+                    contenido.ingreso(self, "oficios", premio)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                     self.dar_dinero(premio)
                 self.cambiar_animo(AJ.entero("animo"))
                 txt = AJ.frase("frases_gana")
@@ -365,7 +373,7 @@ class Rituales:
         if apuesta and not self.pagar(apuesta):
             return
         jugar(self, quien_es(r.get("nombre", "")).capitalize(), r["juego"], fin, intro=quien_es(r.get("intro", "")), sonido=r.get("sonido", ""), fondo=r.get("fondo", ""),
-              objetivo=int(C.num(r.get("objetivo"), 0)), apuesta=bool(apuesta))
+              objetivo=int(C.num(r.get("objetivo"), 0)), apuesta=bool(apuesta), aliviar=True)
 
 
 def opciones_movil(p, Opcion):

@@ -1357,6 +1357,180 @@
       "frases_ambiente": [
         "El faro barre la cala mientras la gente baila."
       ]
+    },
+    {
+      "id": "navidad",
+      "nombre": "la Navidad",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "invierno",
+      "dia": 2,
+      "hora_desde": 18,
+      "hora_hasta": 1,
+      "anuncio_dias": 3,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.4,
+      "patrullas": 0,
+      "carteristas": 8,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: la plaza Mayor ya tiene sus luces, y se venden los décimos del sorteo de Navidad."
+      ],
+      "frases_empieza": [
+        "Es Nochebuena: la plaza Mayor brilla con sus luces y un coro canta villancicos junto al árbol. Es noche de cenar con los tuyos."
+      ],
+      "frases_ambiente": [
+        "Un coro de niños canta un villancico desafinado y precioso.",
+        "Huele a castañas asadas y a turrón.",
+        "Alguien se hace una foto bajo el árbol de luces."
+      ],
+      "frases_medianoche": [
+        "Medianoche: las campanas tocan la misa del gallo y la plaza se llena de abrazos."
+      ]
+    },
+    {
+      "id": "san_valentin",
+      "nombre": "el día de los enamorados",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "invierno",
+      "dia": 5,
+      "hora_desde": 18,
+      "hora_hasta": 24,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_verbena",
+      "peatones": 1.2,
+      "patrullas": 0,
+      "carteristas": 4,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}. Si tienes pareja, mejor no olvidarlo."
+      ],
+      "frases_empieza": [
+        "Es {nombre}: los restaurantes están llenos de parejas y las floristerías venden rosas por docenas."
+      ],
+      "frases_ambiente": [
+        "Una pareja se da un beso bajo una farola.",
+        "Un vendedor ofrece rosas de mesa en mesa."
+      ]
+    },
+    {
+      "id": "dia_padre",
+      "nombre": "el día del padre",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "invierno",
+      "dia": 7,
+      "hora_desde": 10,
+      "hora_hasta": 21,
+      "anuncio_dias": 1,
+      "sonido": "",
+      "peatones": 1.1,
+      "patrullas": 0,
+      "carteristas": 0,
+      "frases_anuncio": [
+        "Mañana es {nombre}."
+      ],
+      "frases_empieza": [
+        "Hoy es {nombre}."
+      ],
+      "frases_ambiente": []
+    },
+    {
+      "id": "semana_santa",
+      "nombre": "la Semana Santa",
+      "mapa": "puerto_bravo",
+      "lugar": "iglesia",
+      "estacion": "primavera",
+      "dia": 3,
+      "hora_desde": 20,
+      "hora_hasta": 24,
+      "anuncio_dias": 2,
+      "sonido": "rezo_murmullo",
+      "peatones": 1.5,
+      "patrullas": 1,
+      "carteristas": 10,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: la procesión sale de la iglesia de San Telmo a las ocho de la tarde."
+      ],
+      "frases_empieza": [
+        "Es {nombre}: la procesión sale de San Telmo entre el silencio de la gente y el redoble de los tambores."
+      ],
+      "frases_ambiente": [
+        "Los costaleros avanzan despacio, a paso corto.",
+        "Huele a incienso y a cera.",
+        "Una saeta rompe el silencio desde un balcón."
+      ]
+    },
+    {
+      "id": "dia_madre",
+      "nombre": "el día de la madre",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "primavera",
+      "dia": 5,
+      "hora_desde": 10,
+      "hora_hasta": 21,
+      "anuncio_dias": 1,
+      "sonido": "",
+      "peatones": 1.1,
+      "patrullas": 0,
+      "carteristas": 0,
+      "frases_anuncio": [
+        "Mañana es {nombre}."
+      ],
+      "frases_empieza": [
+        "Hoy es {nombre}."
+      ],
+      "frases_ambiente": []
+    },
+    {
+      "id": "calabazas",
+      "nombre": "la Noche de las Calabazas",
+      "mapa": "puerto_bravo",
+      "lugar": "plaza_mayor",
+      "estacion": "otoño",
+      "dia": 5,
+      "hora_desde": 18,
+      "hora_hasta": 24,
+      "anuncio_dias": 2,
+      "sonido": "fiesta_carnaval",
+      "peatones": 1.4,
+      "patrullas": 0,
+      "carteristas": 6,
+      "frases_anuncio": [
+        "Dentro de {dias} días es {nombre}: calabazas con velas en las ventanas y niños disfrazados pidiendo caramelos."
+      ],
+      "frases_empieza": [
+        "Es {nombre}: calabazas con velas en las ventanas, y los niños, disfrazados de fantasma y de esqueleto, llaman de puerta en puerta."
+      ],
+      "frases_ambiente": [
+        "Un grupo de niños disfrazados pasa corriendo y gritando.",
+        "Una calabaza sonríe con su vela desde un portal."
+      ]
+    },
+    {
+      "id": "todos_santos",
+      "nombre": "el día de Todos los Santos",
+      "mapa": "puerto_bravo",
+      "lugar": "cementerio",
+      "estacion": "otoño",
+      "dia": 6,
+      "hora_desde": 9,
+      "hora_hasta": 19,
+      "anuncio_dias": 1,
+      "sonido": "",
+      "peatones": 1.3,
+      "patrullas": 0,
+      "carteristas": 0,
+      "frases_anuncio": [
+        "Mañana es {nombre}: la gente lleva flores a los suyos al cementerio."
+      ],
+      "frases_empieza": [
+        "Es {nombre}: el cementerio de la Alameda se llena de flores y de gente que habla bajito con los suyos."
+      ],
+      "frases_ambiente": [
+        "Una señora limpia una lápida con mucho cuidado.",
+        "Huele a crisantemos."
+      ]
     }
   ],
   "nochevieja": [

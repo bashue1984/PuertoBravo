@@ -14,6 +14,7 @@ frases, en los datos (evolucion.json, secciones ropa_hijos y prendas_hijos) y en
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -102,7 +103,7 @@ class RopaHijos(Subsistema):
             si = bool(p.cfg["ropa_hijos"])
         except (KeyError, TypeError, AttributeError):
             si = True
-        return si and not p.en_servidor and F.activo(p)
+        return si and contenido.permite(p, "ropa_hijos") and F.activo(p)
 
     @staticmethod
     def ropa(h):

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Como espíritu observador puedes mirar y viajar. Reencarna o activa los poderes del espíritu para actuar.": "As an observing spirit, you can look and travel. Reincarnate or enable spirit powers to act.",
+    "Escuchar la descripción": "Hear the description",
+    "Observar el interior": "Observe the interior",
+    "Viajar como espíritu": "Travel as a spirit",
+    "{nombre} retrocede aterrorizado ante el espíritu.": "{nombre} backs away, terrified by the spirit.",
+    "{nombre} recobra la esperanza y continúa ayudando a los demás.": "{nombre} regains hope and continues helping others.",
+    "Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.": "You observe the interior of {lugar}. The arrow keys let you travel; Q selects and Escape returns outside.",
+    "{cura} siente una presencia bondadosa y renueva su esperanza de ayudar a su comunidad.": "{cura} senses a kind presence and renews their hope of helping their community."
+  }
+}

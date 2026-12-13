@@ -676,6 +676,27 @@
       "frases_suaviza": [
         "Algo bueno hizo {tu} en {donde}, aunque ya se sabe que nadie da nada gratis."
       ]
+    },
+    {
+      "id": "robo_casa",
+      "nombre": "un robo en una casa",
+      "grande": false,
+      "pruebas": [
+        "huellas",
+        "camara"
+      ],
+      "vigilancia": 5,
+      "rumor": true,
+      "familia": false,
+      "frases_fiel": [
+        "Han entrado a robar en una casa de {donde}. Dicen que fue {tu}."
+      ],
+      "frases_exagera": [
+        "Dicen que {tu} ha vaciado media calle en {donde}, casa por casa."
+      ],
+      "frases_suaviza": [
+        "En {donde} entraron en una casa, pero se fueron casi con las manos vacías."
+      ]
     }
   ],
   "rumores_calle": [

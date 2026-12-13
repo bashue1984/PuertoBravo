@@ -96,6 +96,8 @@ _NUM = {
     "velocidad_mayor": (tr("Velocidad a pie desde esa edad"), tr("1 es la normal."), 0.5, 1), "velocidad_anciano": (tr("Velocidad a pie de anciano"), "", 0.5, 1),
     "notario_precio": (tr("Lo que cuesta firmar el testamento"), "", 0, 1000000),
     "herencia_habilidad": (tr("Parte de las habilidades que hereda quien sigue"), tr("0,5 es la mitad."), 0, 1),
+    "herencia_afinidad": (tr("Parte de la confianza con la gente de quien murió que hereda quien sigue"), tr("0,4 es el 40 por ciento: los amigos y las exparejas de quien murió no son los tuyos."), 0, 1),
+    "herencia_afinidad_max": (tr("Confianza heredada como mucho"), tr("De 0 a 100; con 30, quien sigue empieza como mucho cayéndoles bien."), 0, 100),
     "duelo_dias": (tr("Días de duelo"), "", 0, 60), "duelo_animo": (tr("Ánimo que quita el duelo cada día"), "", 0, 100),
     "relevo_estres": (tr("Estrés con el que empieza quien sigue"), "", 0, 100),
     "relevo_salud_max": (tr("Salud con la que empieza quien sigue"), tr("Es su propia salud: no la de quien murió."), 1, 1000),

@@ -1,0 +1,40 @@
+{
+  "infancia_compras": [
+    {
+      "id": "compra_lyons_alimentacion",
+      "lugar": "lyons_alimentacion",
+      "servicio": "lyons_alimentacion",
+      "productos": [
+        "pan",
+        "croissant",
+        "queso",
+        "hist_scone",
+        "hist_tarta",
+        "agua_botella"
+      ]
+    },
+    {
+      "id": "compra_confiteria_historica",
+      "lugar": "confiteria_historica",
+      "servicio": "confiteria_historica",
+      "productos": [
+        "hist_caramelos_pera",
+        "hist_ruibarbo_nata",
+        "hist_bonbons",
+        "hist_toffee",
+        "chocolatina"
+      ]
+    },
+    {
+      "id": "compra_freiduria_historica",
+      "lugar": "freiduria_historica",
+      "servicio": "freiduria_historica",
+      "productos": [
+        "hist_pescado_patatas",
+        "hist_patatas_racion",
+        "agua_botella",
+        "refresco_lata"
+      ]
+    }
+  ]
+}

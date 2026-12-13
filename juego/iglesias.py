@@ -21,6 +21,7 @@ En un servidor en línea no hay colecta ni donativos, ni boda, ni cepillo, ni co
 Los números, las frases, las iglesias, los sermones, los pecados, las penitencias y la congregación están en los datos
 (iglesias.json: vida_iglesia, iglesias, sermones, pecados, penitencias y congregaciones). Las pantallas, en menus_iglesia.py.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -659,7 +660,7 @@ class Iglesias:
             l = self.lug(ig["lugar"])
             if l is None or l.mapa != self.mundo.id:
                 continue
-            if self.igl_procesion_ahora(ig) and not self.en_servidor:
+            if self.igl_procesion_ahora(ig) and contenido.permite(self, "iglesias"):
                 sonando = (ig, l)
             # las campanas llaman a misa un rato antes, si estás cerca
             for m in self.igl_misas_de(ig):

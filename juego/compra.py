@@ -6,13 +6,16 @@ Tres cosas que van juntas:
   cesta y se paga en la caja. El menú rápido de la tienda vende lo mismo, de uno en uno y pagando al momento.
 - Lo comprado lo llevas encima, en la bolsa, hasta que lo guardas en la cocina de una casa tuya: lo fresco va a la
   nevera y lo demás a la despensa, cada casa la suya, con sitio limitado. Lo fresco caduca a los días del juego: lo
-  caducado se tira solo al abrir, avisando. Lo que se come sin cocinar puede comerse en la calle, desde el móvil.
+  caducado se conserva en partidas locales con comida_peligrosa activada; en los demás casos se tira al abrir,
+  avisando. Lo que se come sin cocinar puede comerse en la calle, desde el móvil.
 - En la cocina se preparan recetas con lo que hay en casa y lo que traes. Dan varias raciones: te comes una y el resto
   va a la nevera. A veces un plato sale especialmente bien o se quema un poco; con la práctica, mejor.
 
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import estres_personas as EP
+from . import comida_lotes as CL
 from .i18n import tr
 import random
 
@@ -343,7 +346,7 @@ class Compra:
     @staticmethod
     def _meter(lotes, lote):
         """Añade un lote a una lista, juntándolo con otro igual que caduque el mismo día."""
-        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo")
+        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada")
         for x in lotes:
             if all(x.get(k) == lote.get(k) for k in claves):
                 x["n"] = int(x.get("n", 0)) + int(lote["n"])
@@ -377,7 +380,7 @@ class Compra:
     def lote_txt(self, lote):
         info = self.lote_info(lote)
         n = int(lote.get("n", 0))
-        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}"
+        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "")
 
     def _sanear(self, lotes):
         """Quita lo que ya no existe (un producto de un mod que no está) y lo que se ha quedado a cero."""
@@ -387,7 +390,7 @@ class Compra:
     def tirar_caducado(self, lotes):
         """Tira lo que ha caducado. Devuelve los nombres de lo tirado."""
         self._sanear(lotes)
-        malos = [x for x in lotes if int(x.get("cad") or 0) and self.dia > int(x["cad"])]
+        malos = [x for x in lotes if int(x.get("cad") or 0) and self.dia > int(x["cad"]) and not CL.conservar(self, x)]
         nombres = [self.lote_info(x)["nombre"].lower() for x in malos]
         lotes[:] = [x for x in lotes if x not in malos]
         if malos:
@@ -479,7 +482,7 @@ class Compra:
             self.delito(AJ("robo_puntos"), tr("hurto en una tienda"), siempre=True)
         return True, AJ.frase("frases_robo_visto", rng)
 
-    def _sin_ganas(self, info):
+    def _sin_ganas(self, info, *, automatico=False):
         """Por qué no te lo comes ahora, o cadena vacía."""
         j = self.j
         lleno = j.salud >= j.salud_max
@@ -490,7 +493,7 @@ class Compra:
         from . import cafeina
         if info.get("cafeina") and cafeina.activo(self):        # un café se toma aunque no tengas sed (cafeina.py, 1.8.4)
             return ""
-        if TS.alimentacion_libre(self, comida=not info["bebida"] and info["hambre"] > 0):
+        if TS.alimentacion_libre(self, comida=not info["bebida"] and info["hambre"] > 0, automatico=automatico):
             return ""
         if self.vida_realista():
             if info["bebida"]:
@@ -504,7 +507,7 @@ class Compra:
             return None
         info = self.lote_info(lote)
         j = self.j
-        if info is None or lote not in lotes:
+        if info is None or lote not in lotes or int(lote.get("n", 0)) <= 0:
             return None
         motivo = tr("Eso es para cocinar: tal cual no se come.") if not info["comestible"] else tr("Está caducado: mejor tirarlo.") if int(lote.get("cad") or 0) and self.dia > int(lote["cad"]) \
             else self._sin_ganas(info)
@@ -512,9 +515,11 @@ class Compra:
             self.app.son("error")
             self.decir(motivo, True)
             return None
+        alivio = EP.preparar_alivio(self)
         if confirmar is not None and confirmar() is not True:
             return None
         lote["n"] = int(lote["n"]) - 1
+        self.sis.salud.al_comer(info, justo=bool(int(lote.get("cad") or 0)) and self.dia == int(lote["cad"]))     # el último día puede sentar mal (salud.py)
         if lote["n"] <= 0:
             lotes.remove(lote)
         if info.get("perfume") and __import__("juego.vida_sigue", fromlist=["x"]).ropa_activa(self):
@@ -537,6 +542,8 @@ class Compra:
         j.stats["comidas_caseras" if info["plato"] else "tentempies"] = j.stats.get("comidas_caseras" if info["plato"] else "tentempies", 0) + 1
         from . import cafeina
         cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
+        EP.aliviar_actividad(self, alivio)
+        self.sis.comida_peligrosa.consumida(j, lote)
         v = tr('Te bebes') if info['bebida'] else tr('Te tomas una de las') if info.get("cafeina") and not info["hambre"] and not info["sed"] else tr('Te comes')
         return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=v, lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
 
@@ -601,7 +608,7 @@ class Compra:
     # ================================================================== cocinar
     def _lotes_buenos(self, casa):
         """Lo que se puede usar para cocinar en una casa: lo guardado en ella y lo que traes, sin lo caducado."""
-        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista if not x.get("plato") and not (int(x.get("cad") or 0) and self.dia > int(x["cad"]))]
+        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista if not x.get("plato") and not CL.envenenado(x) and not (int(x.get("cad") or 0) and self.dia > int(x["cad"]))]
 
     def receta_falta(self, casa, r):
         """Los nombres de los ingredientes que faltan para una receta. Lista vacía: se puede hacer."""
@@ -633,6 +640,7 @@ class Compra:
             self.app.son("error")
             self.decir(tr('Para {lower} te falta {_junta}.').format(lower=(r['nombre'].lower()), _junta=(_junta(faltan))), True)
             return None
+        alivio = EP.preparar_alivio(self)
         for ing in r["ingredientes"]:                            # primero lo de casa que antes caduca; después, lo que traes
             cand = sorted((x for x in self._lotes_buenos(casa) if x[1]["id"] == ing), key=lambda e: (e[0] is j.encima, int(e[1].get("cad") or 10 ** 9)))
             lista, lote = cand[0]
@@ -671,10 +679,12 @@ class Compra:
                 j.convive_hoy["cocinado"] = self.dia
                 if AJ("pareja_afinidad") > 0:
                     self.sumar_afinidad(j.convive, AJ.entero("pareja_afinidad") * (2 if calidad > 0 else 1))
+        if calidad >= 0:
+            EP.aliviar_actividad(self, alivio)
         # una ración para ti, si te apetece
         temporal = [dict(plato, n=1)]
         info = self.lote_info(temporal[0])
-        if not self._sin_ganas(info):
+        if not self._sin_ganas(info, automatico=True):
             comido = self.comer_lote(temporal, temporal[0])
             raciones -= 1
             partes.append(tr("Te sirves un plato. ") + comido.split(". ", 1)[1])

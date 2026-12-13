@@ -12,7 +12,7 @@ Los números y las frases, con las del perito, están en data/datos/golpes_ofici
 """
 import random
 
-from . import proteccion_jugador as PJ
+from . import proteccion_jugador as PJ, contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -38,7 +38,7 @@ AJ = Ajustes("fraude_seguro", {
 
 
 def activo(p):
-    return p.cfg["fraude_seguro"] != "no" and not p.en_servidor
+    return p.cfg["fraude_seguro"] != "no" and contenido.permite(p, "fraude_seguro")
 
 
 class FraudeSeguro:

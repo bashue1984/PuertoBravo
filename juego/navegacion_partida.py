@@ -1,7 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
-from . import mundo as M
+from . import mundo as M, seleccion_robo
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
 
@@ -40,6 +40,7 @@ def radar(self, delta):
     actual = self.radar_lista[self.radar_idx][3] if 0 <= self.radar_idx < len(self.radar_lista) else None
     self.radar_lista = self._radar_construir()
     if not self.radar_lista:
+        seleccion_robo.anotar(self, None, "tab")
         self.radar_idx = -1
         self.app.son("error")
         self.decir(tr("El radar no detecta nada cerca."), True)
@@ -51,6 +52,7 @@ def radar(self, delta):
         idx = (idx + delta) % len(self.radar_lista)
     self.radar_idx = idx
     nom, ex, ey, cosa = self.radar_lista[idx]
+    seleccion_robo.anotar(self, cosa, "tab")
     d = math.hypot(ex - x, ey - y)
     if d > 0.5:
         f = min(d, 18) / d
@@ -59,9 +61,11 @@ def radar(self, delta):
 
 def baliza_radar(self):
     if not (0 <= self.radar_idx < len(self.radar_lista)):
+        seleccion_robo.anotar(self, None, "b")
         self.decir(tr("Primero elige algo con el radar, pulsando Tabulador."), True)
         return
     nom, ex, ey, obj = self.radar_lista[self.radar_idx]
+    seleccion_robo.anotar(self, obj, "b")
     sigue = obj if isinstance(obj, (Vehiculo, Persona)) else None
     # Si ya ibas a algún sitio, esto es un desvío: el destino de antes se guarda y vuelve solo al acabar con esto.
     self.fijar_gps(ex, ey, nom, sigue=sigue, desvio=True, cosa=obj)
@@ -198,6 +202,9 @@ def elegir_mision_aqui(self, l, ms):
     app.abrir(menu)
 
 def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False):
+    lugar = self.lug(lugar) if isinstance(lugar, str) else lugar
+    if lugar is None:
+        return
     if lugar.mapa != self.mundo.id:
         con = self.conexion_hacia(lugar.mapa)
         destino = self.mapas[lugar.mapa].nombre

@@ -14,12 +14,19 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Thay đổi âm thanh và âm nhạc của Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Nhạc cá nhân được bảo vệ và lựa chọn cập nhật</h2>
+<p>Đặt bản thay thế vào thư mục con player, giữ nguyên tên tệp và phần mở rộng: data/musica/exploracion/player/exploracion_1.mp3 hoặc data/radio/player/latina.mp3. Giữ lại tệp gốc tương ứng. Tệp của bạn thay thế bản nhạc đó khi phát; tệp trong player không có bản gốc tương ứng sẽ không thêm bài hát hoặc đài mới. Quy tắc này cũng áp dụng cho mi_musica/player.</p>
+<p>Mọi thư mục player trong data/musica và data/radio luôn được giữ riêng khi cập nhật trò chơi, cập nhật thành phần, thay thế tệp, khôi phục hoặc hoàn tác cài đặt. Nhạc và radio có lựa chọn riêng: giữ nguyên tất cả; cập nhật nhưng giữ thay đổi cục bộ; thay thế tệp được quản lý và lưu bản sao. Những lựa chọn này chỉ áp dụng cho tệp gốc bên ngoài player. Chỉ kênh có chữ ký của bản cộng đồng này cung cấp cập nhật nhạc.</p>
+<p>Để dùng lại bản gốc, tự xóa bản thay thế rồi khởi động lại; Nhạc của tôi quét lại khi chọn đài. Các định dạng được hỗ trợ là WAV, OGG, FLAC và MP3. Dùng tùy chọn âm lượng để tắt nhạc. MUSIC_REFERENCE.txt trong radio và mỗi thư mục nhạc nền giải thích tên tệp và giới hạn phát.</p>
+</section>
+
 <p>Tất cả âm thanh trong trò chơi đều là các tệp thông thường nằm trong thư mục <code>data</code>, ngay cạnh tệp thực thi của game. Bạn có thể thay thế bất kỳ tệp nào bằng bản ghi âm của riêng mình. Tài liệu này hướng dẫn cách thực hiện và mô tả chi tiết từng tệp. Tài liệu được cấu trúc theo các tiêu đề: với trình đọc màn hình, bạn có thể nhảy nhanh giữa các mục bằng phím H.</p>
 
 <h2>1. Vị trí của các thư mục</h2>
 <ul>
 <li><code>data\sonidos</code>: Tất cả các hiệu ứng âm thanh, được phân bổ vào các thư mục con.</li>
-<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 816 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
+<li><code>data\sonidos\por_defecto</code>: Các âm thanh mặc định nguyên bản, mỗi âm thanh là một tệp. Bao gồm 843 tệp. Nếu thiếu hoặc bị xóa, trò chơi sẽ tự động tái tạo lại.</li>
 <li><code>data\radio</code>: Nhạc của các đài phát thanh, mỗi đài là một tệp.</li>
 <li><code>data\radio\mi_musica</code>: Đài phát thanh của riêng bạn. Hãy sao chép những bài hát bạn yêu thích vào đây.</li>
 <li><code>data\musica</code>: Nhạc nền môi trường, mỗi tình huống có một thư mục riêng với nhiều bản nhạc bên trong.</li>
@@ -55,7 +62,7 @@ li { margin-bottom: .3em; }
 <p>Mỗi bản ghi âm có thể có mức âm lượng khác nhau. Để điều đó không phá vỡ sự cân bằng của trò chơi, khi tải một âm thanh do bạn thay thế, trò chơi sẽ tự động đưa nó về cùng mức âm lượng với âm thanh gốc: hệ thống đo đoạn âm thanh lớn nhất trong tệp của bạn, so sánh với âm thanh gốc và tự động tăng hoặc giảm âm lượng cho phù hợp mà không gây vỡ tiếng (clipping). Nhờ vậy, tiếng bước chân không bao giờ bị kêu to hơn tiếng súng, và âm định vị không bao giờ bị chìm nghỉm. Bạn có thể tắt tính năng này trong Tùy chọn, Âm thanh và âm nhạc, Cân bằng âm lượng các âm thanh tùy chỉnh.</p>
 <p>Nếu bạn vẫn thấy một âm thanh cụ thể kêu quá to hoặc quá nhỏ, hãy vào Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh. Tất cả các âm thanh đều có ở đây, chia theo các nhóm giống hệt danh sách ở cuối tài liệu này: nhấn Enter để nghe thử và dùng phím Mũi tên trái / phải để giảm hoặc tăng từ 30% đến 200%. Mục Tìm kiếm âm thanh cho phép tìm nhanh theo từ khóa trong tên mà không cần biết nó thuộc nhóm nào. Menu sẽ hiển thị bạn đã thay đổi bao nhiêu âm thanh (tổng số và trong từng nhóm), cho phép đặt lại âm lượng mặc định cho một âm thanh, cả nhóm hoặc tất cả. Thiết lập này được lưu trong tùy chọn của bạn theo tên tệp nên sẽ không bị mất khi cập nhật game.</p>
 <h3>Nghe thử bất kỳ âm thanh nào ngay trong trò chơi</h3>
-<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 816 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
+<p>Tại menu chính và menu tạm dừng, mục Học các âm thanh chứa toàn bộ 843 âm thanh của trò chơi: đầu tiên là nhóm Các âm thanh quan trọng nhất, tiếp theo là Tìm kiếm âm thanh và sau đó là toàn bộ các âm thanh, chia theo các nhóm và thứ tự giống hệt danh sách ở cuối tài liệu này. Hãy vào một nhóm và nhấn Enter trên một âm thanh: trò chơi sẽ đọc tên và ý nghĩa của âm thanh đó, đồng thời phát thử riêng âm thanh đó với gói âm thanh bạn đang dùng. Với Tìm kiếm âm thanh, bạn chỉ cần gõ một từ (ví dụ: còi xe), trò chơi sẽ liệt kê tất cả các âm thanh có từ đó trong tên hoặc mô tả, không phân biệt dấu. Tính năng này giúp bạn kiểm tra ngay bản thu âm của mình mà không cần phải vào game tạo tình huống.</p>
 
 <h2>3. Các gói âm thanh (Sound packs)</h2>
 <p>Một gói âm thanh là một thư mục chứa các tệp có tên giống hệt các âm thanh của trò chơi. Các gói nằm bên trong <code>data\sonidos</code>, mỗi gói nằm trong một thư mục con riêng bên cạnh thư mục <code>por_defecto</code>, và có thể chuyển đổi trong trò chơi tại mục Tùy chọn, Âm thanh và âm nhạc, Gói âm thanh bằng các phím Mũi tên trái và phải. Sự thay đổi có hiệu lực ngay lập tức và không đụng chạm đến các tệp trong <code>data\sonidos\por_defecto</code>: để quay lại, chỉ cần chọn «Mặc định».</p>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>Âm lượng của từng âm thanh trong gói sẽ được tự động cân bằng theo âm thanh gốc như đã giải thích ở trên.</li>
 <li>Các gói âm thanh đi kèm trò chơi có đầy đủ chính xác các tệp giống như <code>por_defecto</code>, trùng khớp từng tên gọi: không thừa, không thiếu một tệp nào. Các bản thu âm này đều thuộc phạm vi công cộng (giấy phép CC0) và được tổng hợp từ kenney.nl, opengameart.org, freesound.org và bigsoundbank.com.</li>
 <li>Các âm báo của các kênh roleplay (<code>chat_personaje</code>, <code>chat_fuera</code> và <code>chat_accion</code>) cũng như âm báo chờ máy chủ (<code>espera_servidor</code>) trong mọi gói âm thanh đều được giữ nguyên mặc định: đây là quy ước âm thanh chuẩn và cần phải luôn đồng nhất.</li>
-<li>Trò chơi đi kèm sẵn các gói âm thanh «Thay thế», với 816 âm thanh, «Âm thanh vòm», với 816 âm thanh, «Chân thực», với 816 âm thanh, «Retro», với 816 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
+<li>Trò chơi đi kèm sẵn các gói âm thanh «Giả kim», với 843 âm thanh, «Thay thế», với 843 âm thanh, «Âm thanh vòm», với 843 âm thanh, «Genny», với 843 âm thanh, «Mô phỏng vật lý», với 843 âm thanh, «Chân thực», với 843 âm thanh, «Retro», với 843 âm thanh. Mỗi gói đều có đầy đủ toàn bộ âm thanh của trò chơi: thay thế bằng các bản thu âm phạm vi công cộng cho mọi âm thanh ngoại trừ âm định hướng, và giữ nguyên âm thanh gốc cho các âm định hướng: âm định vị, tín hiệu âm thanh, đèn giao thông, radar, định vị vị trí và âm thanh các địa điểm. Tệp <code>CREDITOS.txt</code> trong mỗi gói nêu rõ nguồn gốc của từng âm thanh và âm thanh nào là nguyên bản.</li>
 </ul>
 <h3>Gói thường và gói mở rộng</h3>
 <p>Khi chọn một gói trong Tùy chọn, trò chơi cho biết đó là loại gói nào. Gói thường mang các âm thanh của trò chơi với cùng tên. Gói mở rộng mang thêm những âm thanh mà trò chơi chỉ dùng nếu gói có:</p>
@@ -137,27 +144,28 @@ li { margin-bottom: .3em; }
 <p>Tên tệp là tên xuất hiện ở đầu mỗi dòng, kèm đuôi <code>.flac</code> đối với các âm thanh đi kèm game. Các tệp của bạn có thể sử dụng bất kỳ định dạng nào được hỗ trợ. Phía sau là tên mà trò chơi sẽ đọc thành tiếng và ý nghĩa của âm thanh đó.</p>
 <p>Các nhóm âm thanh ở đây hoàn toàn trùng khớp về tên gọi và thứ tự với mục Học các âm thanh và Tùy chọn, Âm thanh và âm nhạc, Điều chỉnh âm lượng từng âm thanh. Được phân chia theo các hành động trong trò chơi. Trong mỗi nhóm, các âm thanh được sắp xếp theo thứ tự bảng chữ cái của tên đọc thành tiếng. Mỗi nhóm là một tiêu đề: bạn có thể nhảy giữa các nhóm bằng phím H, hoặc tìm kiếm một từ bằng tính năng tìm kiếm của trình duyệt.</p>
 
-<p>Gồm 33 nhóm:</p>
+<p>Gồm 34 nhóm:</p>
 <ol>
 <li>Định hướng và GPS: 38 âm thanh.</li>
 <li>Âm thanh các địa điểm: 40 âm thanh.</li>
 <li>Di chuyển đi bộ và bơi lội: 27 âm thanh.</li>
-<li>Phương tiện và lái xe: 33 âm thanh.</li>
+<li>Phương tiện và lái xe: 38 âm thanh.</li>
 <li>Hỏng hóc, xưởng sửa chữa, xăng xe và cướp trộm phương tiện: 16 âm thanh.</li>
 <li>Thuyền bè, trực thăng, tàu hỏa, tàu điện và máy bay: 25 âm thanh.</li>
 <li>Độ xe, nhảy dốc, nhảy dù và lặn: 27 âm thanh.</li>
 <li>Vũ khí, tiếng nổ của từng loại: 16 âm thanh.</li>
-<li>Giao chiến, ngắm bắn và vết thương: 34 âm thanh.</li>
+<li>Giao chiến, ngắm bắn và vết thương: 35 âm thanh.</li>
 <li>Cảnh sát và cấp cứu khẩn cấp: 37 âm thanh.</li>
-<li>Người đi đường và động vật: 21 âm thanh.</li>
-<li>Nhà cửa, nấu nướng và ăn uống: 26 âm thanh.</li>
+<li>Người đi đường và động vật: 22 âm thanh.</li>
+<li>Nhà cửa, nấu nướng và ăn uống: 32 âm thanh.</li>
 <li>Cửa hàng, tiền bạc và vật phẩm: 14 âm thanh.</li>
-<li>Menu, điện thoại và thông báo trong game: 33 âm thanh.</li>
+<li>Menu, điện thoại và thông báo trong game: 34 âm thanh.</li>
 <li>Nhiệm vụ, công việc, danh tiếng và tâm trạng: 21 âm thanh.</li>
 <li>Địa bàn và băng đảng: 26 âm thanh.</li>
 <li>Chơi trực tuyến và nhập vai: 13 âm thanh.</li>
 <li>Các trò chơi bàn, karaoke và giải đấu: 22 âm thanh.</li>
 <li>Câu cá, sòng bạc và trò chơi: 39 âm thanh.</li>
+<li>Máy đánh bạc và cơ sở kinh doanh mới: 10 âm thanh.</li>
 <li>Nhà thờ, thánh lễ, lễ hội và hôn lễ: 22 âm thanh.</li>
 <li>Sân vận động, kịch, hòa nhạc, trường đại học và thư viện: 34 âm thanh.</li>
 <li>Mỏ, đồng ruộng và phà: 26 âm thanh.</li>
@@ -171,7 +179,7 @@ li { margin-bottom: .3em; }
 <li>Các đòn đánh, nghề nghiệp và đơn đặt hàng: 22 âm thanh.</li>
 <li>Môi trường và thời tiết: 43 âm thanh.</li>
 <li>Quan hệ lãng mạn, chỉ có ở nội dung người lớn: 12 âm thanh.</li>
-<li>Chất kích thích và buôn hàng cấm, chỉ có ở nội dung người lớn: 17 âm thanh.</li>
+<li>Chất kích thích và buôn hàng cấm, chỉ có ở nội dung người lớn: 20 âm thanh.</li>
 </ol>
 <h3>Định hướng và GPS</h3>
 <p>38 âm thanh. Đây là nền tảng trợ năng cốt lõi của trò chơi. Nếu bạn tùy biến, hãy giữ cho âm thanh ngắn gọn, rõ ràng và dễ định vị trong không gian 3D. Các âm thanh định vị sẽ phát lặp từ vị trí của vật phẩm hoặc nhiệm vụ.</p>
@@ -291,8 +299,9 @@ li { margin-bottom: .3em; }
 <li><code>levantarse</code>: Đứng dậy. Bạn đứng dậy sau khi ngồi xổm. Thời lượng 0.25 giây.</li>
 </ul>
 <h3>Phương tiện và lái xe</h3>
-<p>33 âm thanh. Âm thanh động cơ được phát lặp lại liên tục và trò chơi sẽ tăng cao độ theo tốc độ di chuyển. Thu âm tiếng nổ cầm chừng của động cơ ở vòng tua ổn định.</p>
+<p>38 âm thanh. Âm thanh động cơ được phát lặp lại liên tục và trò chơi sẽ tăng cao độ theo tốc độ di chuyển. Thu âm tiếng nổ cầm chừng của động cơ ở vòng tua ổn định.</p>
 <ul>
+<li><code>grava_ruedas</code>: Bánh xe trên sỏi. Tiếng ầm trầm và vô số viên sỏi nhỏ bắn lên: bạn đang lái trên đường đất. Càng chạy nhanh tiếng càng lớn. Phát lặp lại liên tục. Thời lượng 1.52 giây.</li>
 <li><code>claxon_bici</code>: Chuông xe đạp. Tiếng chuông xe đạp. Thời lượng 0.54 giây.</li>
 <li><code>claxon</code>: Còi xe hơi. Bạn bấm còi xe, hoặc tài xế khác bấm còi với bạn. Tài xế riêng của bạn sẽ bấm hai tiếng khi đến nơi, và thợ sửa xe bấm khi giao xe cho bạn. Thời lượng 0.45 giây.</li>
 <li><code>claxon_camion</code>: Còi xe tải. Còi hơi của xe tải hoặc xe buýt. Thời lượng 0.70 giây.</li>
@@ -303,10 +312,12 @@ li { margin-bottom: .3em; }
 <li><code>casco_moto</code>: Mũ bảo hiểm. Tiếng cọ của lớp đệm và tiếng tách của khóa cài: bạn đội hoặc tháo mũ bảo hiểm khi lên hay xuống xe máy. Thời lượng 0.80 giây.</li>
 <li><code>caida_moto</code>: Ngã xe máy. Một tiếng va đập khô khốc, kim loại và nhựa cào lê trên mặt đường: bạn đã va chạm khi đi xe máy và ngã. Thời lượng 2.00 giây.</li>
 <li><code>claxon_helados</code>: Nhạc hiệu xe bán kem. Chiếc xe bán kem phát điệu nhạc vui nhộn đặc trưng thay vì bấm còi xe. Thời lượng 1.47 giây.</li>
+<li><code>freno_aire</code>: Phanh hơi. Tiếng tách của van và luồng hơi xì mạnh: bạn nhả phanh xe đầu kéo, hoặc dừng xe ở một điểm dừng trên đường. Thời lượng 0.95 giây.</li>
 <li><code>marcha</code>: Sang số. Xe của bạn sang số khi tăng tốc hoặc giảm tốc: tiếng cần số khựng lại. Thời lượng 0.26 giây.</li>
 <li><code>motor_apagar</code>: Tắt máy. Bạn vặn chìa khóa và động cơ giảm vòng tua cho đến khi dừng: bạn đã tắt máy bằng Shift E. Phát lặp lại liên tục. Thời lượng 1.29 giây.</li>
 <li><code>cinturon_quitar</code>: Tháo dây an toàn. Người đi cùng tháo dây an toàn trước khi xuống xe: nút bấm, tiếng tách và dây cuộn lại. Thời lượng 0.85 giây.</li>
 <li><code>cinturon_abrochar</code>: Thắt dây an toàn. Người đi cùng lên xe với bạn và thắt dây an toàn: tiếng dây kéo và tiếng tách của khóa, từ ghế của người đó. Thời lượng 0.55 giây.</li>
+<li><code>marcha_atras</code>: Tiếng bíp khi lùi. Một tiếng bíp chói lặp lại: xe đầu kéo đang lùi. Thời lượng 0.34 giây.</li>
 <li><code>frenazo</code>: Tiếng phanh gấp. Một chiếc xe phanh gấp hoặc rê bánh trượt dài. Thời lượng 0.90 giây.</li>
 <li><code>motor_tractor</code>: Tiếng động cơ máy kéo. Tiếng động cơ máy kéo, chậm chạp và phì phò từng nhịp. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_coche</code>: Tiếng động cơ ô tô. Tiếng động cơ ô tô. Cao độ tăng dần theo tốc độ xe. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
@@ -315,6 +326,7 @@ li { margin-bottom: .3em; }
 <li><code>motor_camion</code>: Tiếng động cơ xe tải hoặc xe buýt. Tiếng động cơ xe tải hoặc xe buýt, trầm đục và nặng nề. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_deportivo</code>: Tiếng động cơ xe thể thao. Tiếng động cơ xe thể thao, gầm rú gắt gỏng hơn xe hơi thông thường. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_furgoneta</code>: Tiếng động cơ xe van hoặc xe bán tải địa hình. Tiếng động cơ xe van hoặc xe địa hình. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
+<li><code>bascula_camion</code>: Trạm cân xe tải. Ba tiếng thịch của các trục xe trên bàn cân bằng thép, tiếng tôn kẽo kẹt dưới sức nặng và tiếng phiếu cân in ra: bạn đang được cân ở một trạm cân trên đường. Thời lượng 3.20 giây.</li>
 <li><code>choque</code>: Va chạm mạnh. Va đụng mạnh bằng xe: xe bị hỏng hóc. Thời lượng 0.60 giây.</li>
 <li><code>choque_leve</code>: Va chạm nhẹ. Một cú quẹt hoặc va quệt nhẹ của xe cộ. Thời lượng 0.30 giây.</li>
 <li><code>motor_bici</code>: Xe đạp. Bạn đang đi xe đạp: tiếng xích líp kêu lách cách. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
@@ -326,6 +338,7 @@ li { margin-bottom: .3em; }
 <li><code>motor_chopper</code>: Động cơ xe custom. Hai xi-lanh chữ V nổ rền những nhịp trầm, không đều: xe custom Bisonte. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_electrico</code>: Động cơ xe máy điện. Tiếng vo ve trong trẻo cao dần theo tốc độ, gần như không ồn: xe máy điện Voltio. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 <li><code>motor_nc_berlina</code>: Động cơ xe sedan đời 1928. Chiếc xe hơi của New Calder năm 1929: bốn xi-lanh chậm và khàn, trầm hơn xe ngày nay, cùng tiếng lạch cạch của con đội xu páp và vỏ xe. Tiếng máy cao dần theo tốc độ. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
+<li><code>motor_trailer</code>: Động cơ xe đầu kéo. Một động cơ diesel lớn và trầm, với tiếng lạch cạch của kim phun và tiếng rít của turbo: xe đầu kéo có thùng. Phát lặp lại liên tục. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Hỏng hóc, xưởng sửa chữa, xăng xe và cướp trộm phương tiện</h3>
 <p>16 âm thanh. Những gì diễn ra với một phương tiện khi bạn không lái nó nữa.</p>
@@ -428,8 +441,9 @@ li { margin-bottom: .3em; }
 <li><code>disparo_palanca</code>: Tiếng súng trường đòn bẩy. Tiếng nổ và theo sau là tiếng gạt đòn bẩy nạp viên tiếp theo. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Giao chiến, ngắm bắn và vết thương</h3>
-<p>34 âm thanh. Nạp đạn, va đập, đòn đánh, âm thanh ngắm bắn và tiếng la rên khi có người bị thương.</p>
+<p>35 âm thanh. Nạp đạn, va đập, đòn đánh, âm thanh ngắm bắn và tiếng la rên khi có người bị thương.</p>
 <ul>
+<li><code>noqueado</code>: Ai đó bị đánh bất tỉnh. Một cơ thể đổ sụp xuống đất cùng một tiếng rên nghẹn và hơi thở nặng nhọc: ai đó đã bị đánh bất tỉnh, nhưng vẫn còn sống. Thời lượng 2.05 giây.</li>
 <li><code>muerte_npc</code>: Ai đó ngã. Ai đó bị bắn gục. Thời lượng 0.70 giây.</li>
 <li><code>dolor</code>: Bạn bị thương. Bạn đã chịu sát thương. Thời lượng 0.30 giây.</li>
 <li><code>esquiva</code>: Bạn né. Tiếng quần áo sột soạt và luồng gió đi xuống: bạn đã cúi xuống kịp lúc và cú đánh lướt qua đầu. Thời lượng 0.38 giây.</li>
@@ -507,10 +521,11 @@ li { margin-bottom: .3em; }
 <li><code>coche_quemar</code>: Đốt xe. Xăng ừng ực chảy ra khỏi can, một que diêm và ngọn lửa bùng lên cùng lúc: chiếc xe đang cháy và sắp nổ. Chạy ra xa. Thời lượng 3.20 giây.</li>
 </ul>
 <h3>Người đi đường và động vật</h3>
-<p>21 âm thanh. Tiếng thì thầm không rõ lời, tiếng bước chân người qua lại và tiếng chó.</p>
+<p>22 âm thanh. Tiếng thì thầm không rõ lời, tiếng bước chân người qua lại và tiếng chó.</p>
 <ul>
 <li><code>mascota_coger</code>: Bắt thú cưng. Tiếng sột soạt của quần áo và tiếng gừ gừ êm ả: bạn đã bế được nó trên tay. Thời lượng 1.60 giây.</li>
 <li><code>evento</code>: Biến cố đường phố. Có chuyện gì đó đang xảy ra gần đây: một vụ cướp, đám côn đồ lảng vảng hoặc một chiếc cặp bị rơi. Giúp hay không là tùy bạn. Thời lượng 0.74 giây.</li>
+<li><code>vaca</code>: Bò. Một con bò rống trong trang trại: bạn nghe thấy khi làm việc đồng áng trong ngày. Thời lượng 2.00 giây.</li>
 <li><code>paso_npc</code>: Bước chân của người khác. Có người đang đi bộ gần bạn. Thời lượng 0.08 giây.</li>
 <li><code>mascota_perro</code>: Chó bị lạc. Hai tiếng sủa và một tiếng rên, rồi im lặng cho đến lượt sau: âm thanh lặp lại từ chỗ con chó bị lạc mà bạn đang tìm. Hãy lần theo nó để lại gần. Thời lượng 4.60 giây.</li>
 <li><code>perro_olfatea</code>: Chó đánh hơi. Chó của bạn đánh hơi tìm vật phẩm gần nhất. Thời lượng 0.36 giây.</li>
@@ -532,13 +547,18 @@ li { margin-bottom: .3em; }
 <li><code>mascota_entregar</code>: Trả thú cưng. Một tiếng rên khe khẽ vui mừng và hai nốt nhạc đi lên: bạn đã trả nó về cho người bị lạc. Thời lượng 1.30 giây.</li>
 </ul>
 <h3>Nhà cửa, nấu nướng và ăn uống</h3>
-<p>26 âm thanh. Ăn uống, nấu nướng tại nhà và có tiếng gõ cửa.</p>
+<p>32 âm thanh. Ăn uống, nấu nướng tại nhà và có tiếng gõ cửa.</p>
 <ul>
+<li><code>amb_pesadilla</code>: Âm nền của cơn ác mộng. Một tiếng ù trầm như đang thở, một nhịp tim xa xăm và thỉnh thoảng một tiếng cọ kim loại: làm nền trong một cơn ác mộng. Phát lặp lại liên tục. Thời lượng 5.70 giây.</li>
+<li><code>amb_sueno</code>: Âm nền của giấc mơ đẹp. Một lớp âm thanh ấm áp và xa xăm với những nốt rời rạc lơ lửng: làm nền khi bạn mơ điều gì đẹp. Phát lặp lại liên tục. Thời lượng 7.60 giây.</li>
 <li><code>comer</code>: Ăn. Bạn ăn chút gì đó: hồi phục thể lực. Thời lượng 0.60 giây.</li>
+<li><code>sueno_entrar</code>: Bạn bắt đầu mơ. Một hợp âm chuông nhỏ dịu dàng trầm xuống rồi xa dần, kèm một hơi thở dài, như chìm vào gối: bạn bắt đầu mơ. Thời lượng 2.60 giây.</li>
 <li><code>calle_robo</code>: Bạn bị trộm khi đang ngủ. Tiếng khóa kéo mở ra chầm chậm, tiếng bước chân chạy vụt đi và hai nốt nhạc rơi xuống: bạn bị trộm khi đang ngủ ngoài đường. Thời lượng 2.40 giây.</li>
 <li><code>mudanza_irse</code>: Bạn dọn khỏi nhà người đó. Tiếng một thùng đồ được nhấc lên, chùm chìa khóa đặt lên bàn, cánh cửa khép lại chầm chậm và chiếc vali lăn xa dần: bạn không còn sống ở nhà người yêu nữa. Thời lượng 3.20 giây.</li>
 <li><code>sueno_ayuda</code>: Bạn giúp người đó thực hiện ước mơ. Tiếng đếm tiền và hai nốt nhạc ấm áp: bạn đưa tiền cho ai đó để thực hiện ước mơ và người đó nhận. Thời lượng 1.60 giây.</li>
 <li><code>calle_acostarse</code>: Bạn nằm ngủ ngoài đường. Tiếng các-tông trải xuống đất, tiếng quần áo sột soạt và một tiếng thở dài, xe cộ vọng lại từ xa: bạn nằm ngủ ngoài đường hoặc trong xe. Thời lượng 3.00 giây.</li>
+<li><code>sueno_salir</code>: Bạn tỉnh dậy bình thản. Cũng hợp âm ấy nhưng ngược lại, đi lên và sáng dần, kèm một hơi thở sâu: bạn tỉnh dậy bình thản sau một giấc mơ. Thời lượng 2.40 giây.</li>
+<li><code>sueno_sobresalto</code>: Bạn tỉnh dậy đột ngột. Một tiếng trống bass đục, một cái giật dây và một hơi hít vào đột ngột: bạn bật tỉnh khỏi giấc mơ hoặc cơn ác mộng. Thời lượng 1.30 giây.</li>
 <li><code>coche_devuelto</code>: Bạn trả xe của người đó. Tiếng xe khóa cửa kèm tiếng bíp và chùm chìa khóa đặt vào tay: bạn trả xe cho người yêu, hoặc người đó trả xe cho bạn. Thời lượng 1.30 giây.</li>
 <li><code>coche_prestado</code>: Bạn được cho mượn xe. Tiếng chùm chìa khóa leng keng, chiếc điều khiển mở xe kèm hai tiếng bíp và hai nốt nhạc đi lên: người yêu cho bạn mượn xe, hoặc bạn cho người đó mượn hay tặng một chiếc. Thời lượng 1.60 giây.</li>
 <li><code>cisterna</code>: Bồn chứa nước. Bạn đã đi vệ sinh: nút xả, tiếng nước chảy xuống và bồn chứa nước đầy lại. Thời lượng 3.40 giây.</li>
@@ -551,6 +571,7 @@ li { margin-bottom: .3em; }
 <li><code>calle_frio</code>: Lạnh hoặc mưa ngoài đường. Tiếng gió rít, vài giọt mưa rơi trên tấm các-tông và một cơn run cầm cập: mưa hoặc lạnh khiến bạn không ngủ ngon ngoài đường. Thời lượng 2.60 giây.</li>
 <li><code>lavadora</code>: Máy giặt. Lồng giặt quay, nước lõm bõm và vắt tăng dần: quần áo của bạn đang được giặt, ở nhà hoặc ở tiệm giặt. Thời lượng 3.00 giây.</li>
 <li><code>olisquear</code>: Một bảo vệ đánh hơi. Ba hơi hít ngắn bằng mũi: ở một đoạn lén lút, một bảo vệ đã ngửi thấy bạn trước khi nhìn thấy. Đứng yên hoặc tránh xa. Thời lượng 0.90 giây.</li>
+<li><code>sueno_giro</code>: Một chuyển cảnh vô lý trong giấc mơ. Một xoáy nốt nhạc ngược méo đi rồi tắt: có điều gì đó thay đổi trong giấc mơ mà chẳng có chút logic nào. Thời lượng 1.50 giây.</li>
 <li><code>sueno_cumplido</code>: Một ước mơ thành hiện thực. Tiếng chuông nhỏ và bốn nốt nhạc đi lên rồi ngân vang: ước mơ của một người bạn quen đã thành hiện thực. Thời lượng 2.60 giây.</li>
 <li><code>cocina_freir</code>: Nấu ăn, tiếng chảo rán. Bạn đang nấu bằng chảo: dầu sôi xèo xèo. Thời lượng 2.40 giây.</li>
 <li><code>cocina_cortar</code>: Nấu ăn, tiếng dao thái. Bạn bắt đầu nấu nướng: tiếng dao băm chặt trên thớt. Thời lượng 1.50 giây.</li>
@@ -580,7 +601,7 @@ li { margin-bottom: .3em; }
 <li><code>recoger</code>: Đã nhặt vật phẩm. Bạn nhặt một món đồ dưới đất. Thời lượng 0.18 giây.</li>
 </ul>
 <h3>Menu, điện thoại và thông báo trong game</h3>
-<p>33 âm thanh. Các âm thanh giao diện ngắn. Nên giữ cho chúng ngắn gọn và vừa phải.</p>
+<p>34 âm thanh. Các âm thanh giao diện ngắn. Nên giữ cho chúng ngắn gọn và vừa phải.</p>
 <ul>
 <li><code>cronica_pluma</code>: Bài tường thuật được viết ra. Vài nét bút nhanh trên giấy: một điều vừa xảy ra được ghi vào biên niên sử của Puerto Bravo. Thời lượng 0.90 giây.</li>
 <li><code>portatil_teclear</code>: Bạn gõ phím trên máy tính xách tay. Vài lần gõ phím đều đều: bạn chọn gì đó trên máy tính xách tay. Thời lượng 0.50 giây.</li>
@@ -615,6 +636,7 @@ li { margin-bottom: .3em; }
 <li><code>logro</code>: Đạt được thành tựu. Bạn đã đạt được một thành tựu trong trò chơi. Thời lượng 1.05 giây.</li>
 <li><code>reloj</code>: Đếm ngược. Còn dưới mười giây: âm thanh phát ra theo từng giây đếm ngược. Thời lượng 0.03 giây.</li>
 <li><code>movil</code>: Điện thoại di động. Bạn mở điện thoại, hoặc có cuộc gọi hay tin nhắn đến. Thời lượng 0.22 giây.</li>
+<li><code>movil_vibra</code>: Điện thoại rung. Hai tiếng rung ngắn, như điện thoại rung trên bàn hoặc trong túi: bạn có cuộc gọi hoặc tin nhắn khi điện thoại đang để chế độ rung. Thời lượng 1.00 giây.</li>
 </ul>
 <h3>Nhiệm vụ, công việc, danh tiếng và tâm trạng</h3>
 <p>21 âm thanh. Âm thanh vang lên khi hoàn thành nhiệm vụ, khi làm ăn lương thiện và khi danh tiếng hoặc trạng thái của bạn thay đổi.</p>
@@ -756,6 +778,20 @@ li { margin-bottom: .3em; }
 <li><code>dados</code>: Xúc xắc. Tiếng xúc xắc lăn. Thời lượng 0.80 giây.</li>
 <li><code>punteria_tono</code>: Độ chính xác theo âm sắc. Trong bi-a, phi tiêu, bowling, golf và săn bắn: âm thanh phát ra từ phía bạn cần xoay về, càng gần thì càng cao. Trong thanh quét lực, nó lên xuống. Thời lượng 0.07 giây.</li>
 <li><code>punteria_centro</code>: Độ chính xác, khi ngắm chuẩn. Tiếng gõ kép: bạn đang ngắm đúng, hoặc thanh lực quét qua đúng điểm. Nhấn Enter. Thời lượng 0.14 giây.</li>
+</ul>
+<h3>Máy đánh bạc và cơ sở kinh doanh mới</h3>
+<p>10 âm thanh. Máy đánh bạc ở từng nơi (các cuộn, giải thưởng, Hũ Lớn và vòng quay may mắn) và âm thanh ở các cơ sở kinh doanh mới: rửa xe, rạp chiếu phim, nhà in, văn phòng giấy tờ, phòng trò chơi điện tử và đài phát thanh của bạn.</p>
+<ul>
+<li><code>sello_documentos</code>: Con dấu của văn phòng giấy tờ. Một cú chạm vào hộp mực và tiếng con dấu đóng xuống giấy: một bộ giấy tờ mới. Thời lượng 0.70 giây.</li>
+<li><code>proyector_cine</code>: Máy chiếu phim của rạp. Tiếng phim chạy lạch xạch và tiếng động cơ ù ù: suất chiếu bắt đầu. Thời lượng 3.00 giây.</li>
+<li><code>tragaperras_giro</code>: Máy đánh bạc, các cuộn. Bạn quay một lượt: các cuộn lạch cạch thật nhanh rồi lần lượt dừng lại với một tiếng cạch khô khốc. Thời lượng 1.70 giây.</li>
+<li><code>tragaperras_premio</code>: Máy đánh bạc, giải thưởng. Một lượt quay trúng thưởng: những tiếng chuông nhỏ ngân cao dần và tiền xu rơi xuống khay. Thời lượng 1.50 giây.</li>
+<li><code>tragaperras_bote</code>: Máy đánh bạc, Hũ Lớn hoặc lượt quay miễn phí. Chuông reo không dứt, một hồi còi và một trận mưa xu: Hũ Lớn, hoặc ba ngôi sao cùng những lượt quay miễn phí. Thời lượng 3.20 giây.</li>
+<li><code>imprenta_billetes</code>: Nhà in về đêm. Tiếng nện của máy ép và tờ giấy in ra, hết lần này đến lần khác: nhà in bắt đầu hoạt động. Thời lượng 3.00 giây.</li>
+<li><code>emisora_sintonia</code>: Nhạc hiệu đài phát thanh của bạn. Năm nốt nhạc cùng hợp âm, như trên radio: chương trình của bạn bắt đầu. Thời lượng 2.30 giây.</li>
+<li><code>recreativo_ambiente</code>: Phòng trò chơi điện tử. Tiếng bíp và giai điệu của máy móc khắp nơi: bạn chơi một ván ở phòng trò chơi điện tử. Thời lượng 3.00 giây.</li>
+<li><code>lavado_coches</code>: Rửa xe. Tia nước áp lực và những bàn chải xoay tròn: bạn rửa phương tiện của mình. Thời lượng 3.00 giây.</li>
+<li><code>rueda_fortuna</code>: Vòng quay may mắn. Vòng quay xoay với tiếng lách cách, chậm dần rồi dừng ở một ô. Thời lượng 3.40 giây.</li>
 </ul>
 <h3>Nhà thờ, thánh lễ, lễ hội và hôn lễ</h3>
 <p>22 âm thanh. Những âm thanh bên trong nhà thờ và trong các nghi lễ: gian giữa bằng đá, tiếng chuông, đàn organ, tiếng hát, đoàn rước kiệu trên phố và hôn lễ. Gian giữa và ban nhạc rước kiệu được lặp lại liên tục: phần cuối phải nối liền với phần đầu.</p>
@@ -1101,9 +1137,11 @@ li { margin-bottom: .3em; }
 <li><code>joya_poner</code>: Đeo trang sức. Tiếng khóa khớp vào và một ánh lấp lánh dâng lên: bạn đeo một món trang sức từ hộp trang sức. Thời lượng 0.60 giây.</li>
 </ul>
 <h3>Chất kích thích và buôn hàng cấm, chỉ có ở nội dung người lớn</h3>
-<p>17 âm thanh. Mỗi chất kích thích đều có âm thanh riêng khi sử dụng, giúp bạn nhận biết mà không cần nhìn màn hình.</p>
+<p>20 âm thanh. Mỗi chất kích thích đều có âm thanh riêng khi sử dụng, giúp bạn nhận biết mà không cần nhìn màn hình.</p>
 <ul>
 <li><code>tomar_setas</code>: Ăn nấm. Bạn ăn nấm: túi giấy, vài miếng nhai và một âm thanh bắt đầu gợn sóng. Thời lượng 1.80 giây.</li>
+<li><code>voluntad_pierde</code>: Bạn mất ý chí. Một âm sắc nghẹt dần và chìm xuống, như dưới nước, cùng một tiếng ù xa dần: một chất lấy mất ý chí của bạn và cơ thể bạn tự đi. Thời lượng 2.20 giây.</li>
+<li><code>voluntad_vuelve</code>: Bạn tỉnh táo trở lại. Một hơi hít vào dâng lên đột ngột và một âm sắc nổi lên mặt nước: bạn lại làm chủ cơ thể mình. Thời lượng 1.80 giây.</li>
 <li><code>rechazo</code>: Bị từ chối. Người đó không hứng thú với món bạn chào bán. Thời lượng 0.22 giây.</li>
 <li><code>tomar_pastillas</code>: Cắn thuốc lắc. Bạn uống một viên thuốc: tiếng bóc vỉ và một ngụm nước. Thời lượng 0.90 giây.</li>
 <li><code>paisano</code>: Cảnh sát chìm. Khách mua hàng hóa ra là một cảnh sát chìm. Thời lượng 1.10 giây.</li>
@@ -1114,6 +1152,7 @@ li { margin-bottom: .3em; }
 <li><code>tomar_polvo</code>: Hít bột trắng (hàng trắng). Bạn hít hàng trắng: tiếng miết thẻ và một hơi hít thật sâu. Thời lượng 1.00 giây.</li>
 <li><code>abstinencia</code>: Hội chứng cai nghiện. Cơ thể bạn lên cơn thèm chất kích thích mà bạn nghiện: một cơn run rẩy. Thời lượng 1.20 giây.</li>
 <li><code>tomar_hierba</code>: Hút cỏ. Bạn hút cỏ: tiếng bật lửa, rít một hơi và tiếng thở khói. Thời lượng 1.60 giây.</li>
+<li><code>amb_sin_voluntad</code>: Mất ý chí. Một nền âm bị nghẹt, như nghe từ trong bể cá, với nhịp chậm: cơ thể bạn tự đi còn bạn không điều khiển được. Phát lặp lại liên tục. Thời lượng 3.70 giây.</li>
 <li><code>sobredosis</code>: Sốc thuốc (quá liều). Bạn chơi quá liều: tim đập chậm dần, tiếng bíp kéo dài vang lên và bạn phải vào viện cấp cứu. Thời lượng 3.20 giây.</li>
 <li><code>trato</code>: Thỏa thuận thành công. Bạn đã mua hoặc bán hàng: tiếng sột soạt tiền giấy và gói hàng trao tay. Thời lượng 0.90 giây.</li>
 <li><code>bajon</code>: Tụt phê. Tác dụng của chất kích thích tan biến và cơn tụt phê ập đến. Thời lượng 1.60 giây.</li>

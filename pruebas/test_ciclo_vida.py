@@ -77,9 +77,13 @@ def test_ciclo_opciones_normales_y_trucos_apagados_no_crean_vida_ni_plaga(robot,
     for ident in ("inmortal", "inmunidad_enfermedades", "envejecimiento_instantaneo"):
         assert not p.truco(ident) and not p.truco_guardado(ident)
     p.cfg["permitir_trucos"] = False
+    cuerpo = C.cuerpo(p)
+    edad = cuerpo["edad_dias"]
     p.truco_hacer("plaga_instantanea")
     p.pasar_horas(48)
-    assert not p.j.ciclo_vida and not C.activo(p)
+    # Otros servicios conservan una identidad canónica aun sin simular edades.
+    assert not C.activo(p) and C.estado(p)["tiempo_edad"] == C.estado(p)["tiempo_salud"] == 0
+    assert cuerpo["edad_dias"] == edad and not cuerpo["enfermedad"] and not cuerpo.get("agonia")
     assert "envejecimiento_instantaneo" not in p.tru()["activos"]
 
 
@@ -95,10 +99,16 @@ def test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retr
     assert C.edad(p) == pytest.approx(edad_j + velocidad)
     assert C.edad(p, q) == pytest.approx(edad_q + velocidad)
     assert c["marca"] == e["tiempo_edad"] == pytest.approx(365 * velocidad)
-    antes = copy.deepcopy((e["jugador"], c))
+    def vida():
+        # Las prestaciones públicas tienen su propia opción y contabilidad.
+        cuerpos = [{k: v for k, v in cuerpo.items() if k != "bienestar"}
+                   for cuerpo in (e["jugador"], c)]
+        return (cuerpos, e["tiempo_edad"], e["tiempo_salud"],
+                p.j.salud, q.salud, p.j.stats.get("muertes", 0))
+    antes = copy.deepcopy(vida())
     p.cfg["vida_realista"] = False
     p.pasar_horas(24 * 3)
-    assert (e["jugador"], c) == antes
+    assert vida() == antes
     p.cfg["vida_realista"] = True
     p.pasar_horas(24)
     assert C.edad(p) == pytest.approx(edad_j + velocidad + velocidad / 365)
@@ -111,6 +121,7 @@ def test_reloj_congelado_y_marmota_no_envejecen_calendario_y_rapido_sigue_solo_m
     _poner(p, "envejecimiento_instantaneo", "inmortal", "velocidad_mundo")
     p.tru()["velocidad"] = 0
     e, c = C.estado(p), C.cuerpo(p, q)
+    p.sis.salud_social.estado(q)
     antes = copy.deepcopy((e, c, p.dia, p.reloj, q.salud))
     robot.frames(40, dt=.05)
     assert (e, c, p.dia, p.reloj, q.salud) == antes
@@ -156,7 +167,8 @@ def test_rapido_sesenta_minutos_exactos_muerte_npc_y_jugador_inmortal_no_exime_a
     assert not j.get("agonia") and not C.estado(p).get("muerte_pendiente")
 
 
-def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(robot, monkeypatch):
+@pytest.mark.parametrize("fumador", [False, True])
+def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(robot, monkeypatch, fumador):
     p = _base(robot, monkeypatch)
     q = _persona(p)
     ident = next(iter(mochila.CATALOGO))
@@ -175,11 +187,29 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
             pagos.append(precio)
         return hecho
     monkeypatch.setattr(N, "_entrar", pagar_cuidado)
+    # El hábito pertenece al cuerpo y no depende del UUID aleatorio de la prueba.
+    from juego import salud_social as SS
+    salud_social = p.sis.salud_social
+    salud_social.estado(q)["fuma"] = fumador
+    fumar = salud_social.fumar
+    tabaco = []
+    def pagar_tabaco(actor=None):
+        antes = (q.dinero, q.tr_bolsillo["dinero"])
+        hecho = fumar(actor)
+        if actor is q and hecho:
+            precio = SS.AJ.entero("tabaco_precio")
+            assert q.dinero == antes[0] - precio
+            assert q.tr_bolsillo["dinero"] == antes[1] - precio
+            tabaco.append(precio)
+        return hecho
+    monkeypatch.setattr(salud_social, "fumar", pagar_tabaco)
     c = C.cuerpo(p, q)
     c["limite_dias"] = c["edad_dias"] + 1
     p.pasar_horas(24)
     assert c["agonia"]["causa"] == "vejez" and not q.muerto
-    assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos)
+    assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos) - sum(tabaco)
+    assert len(tabaco) == int(fumador)
+    assert salud_social.estado(q)["tabaco"] == int(fumador)
     salud = q.salud
     stats, dinero, credito = copy.deepcopy(p.j.stats), p.j.dinero, p.j.puntos_busqueda
     voz, dano = p.voz_persona, p.herir_por_otro
@@ -190,7 +220,7 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
     def herir(actor, cantidad, autor):
         causas.append((actor, cantidad, autor))
         if actor is q and cantidad >= q.salud and not q.muerto:
-            assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos)
+            assert q.dinero == q.tr_bolsillo["dinero"] == 37 - sum(pagos) - sum(tabaco)
             bolsillo_final.append(q.dinero)
         return dano(actor, cantidad, autor)
     monkeypatch.setattr(p, "voz_persona", oir)
@@ -205,7 +235,7 @@ def test_terminal_natural_duele_muere_por_ruta_real_y_deja_solo_bolsillo_finito(
     dinero_suelto = [o for o in p.objetos if o.tipo == "dinero"]
     armas = [o for o in p.objetos if o.tipo == "arma"]
     cosas = [o for o in p.objetos if o.tipo == "valor"]
-    # El día anterior se pagaron cuidados reales: solo queda ese dinero,
+    # El día anterior se pagaron cuidados y, si fuma, tabaco: solo queda ese dinero,
     # no se repone la cartera inicial ni se inventa un premio por morir.
     assert len(bolsillo_final) == 1 and 0 < bolsillo_final[0] < 37
     assert q.necesidades_compras == sum(precio > 0 for precio in pagos)
@@ -678,35 +708,32 @@ def test_jefe_y_trabajadores_fuera_del_mapa_mueren_con_causa_y_bolsillo_en_su_su
     assert not S.adquirir(p, p.lugares[l.id], robar=jugador)
 
 
-def test_muerte_natural_jugador_dentro_cierra_recinto_archiva_pose_real_y_no_hospitaliza(robot, monkeypatch):
-    from juego import combate_interiores as CI, herencia_personaje as H, cifrado
-    from juego.menus import Menu
+def test_muerte_natural_jugador_dentro_cierra_recinto_y_continua_en_hospital(robot, monkeypatch):
+    from juego import combate_interiores as CI, herencia_personaje as H
+    from juego.menus import Dialogo
     from pruebas.test_herencia_personaje import archivos
     p = _base(robot, monkeypatch)
     p.cfg[H.PREFERENCIAS] = {}
     l = p.lugares["bar_puerto"]
     p.j.x, p.j.y = l.x, l.y
     p.j.dinero, p.j.banco = 777, 999
-    pose = p.pos()
     c = C.cuerpo(p)
+    ident = c["id"]
     C._terminal(c, "vejez")
     c["agonia"]["restante"] = .01
     antes = archivos()
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
     assert CI.abrir(p, l)
     escena = p.app.pila[-1]
     robot.frames(1, dt=.05)
     assert escena.terminada and not getattr(p, "_combate_interior", None)
-    assert p.pos() == pose and c["muerto"] and not p.transicion
-    assert isinstance(p.app.pila[-1], Menu) and not p.app.pila[-1].escapable
-    assert p.j.dinero == 777 and p.j.banco == 999 and p.app.partida is p
-    nuevos = archivos() - antes
-    assert len(nuevos) == 1
-    d = cifrado.leer_json(str(next(iter(nuevos))))
-    assert (d["jugador"]["x"], d["jugador"]["y"]) == pose
-    assert d["jugador"]["ciclo_vida"]["jugador"]["muerto"]
+    assert c["muerto"] and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
+    assert isinstance(p.app.pila[-1], Dialogo)
+    assert p.j.dinero == 777 - coste and p.j.banco == 999 and p.app.partida is p
+    assert archivos() == antes and p.j.stats["muertes"] == 1
+    robot.saltar_dialogos()
     robot.frames(4, dt=.05)
-    assert archivos() - antes == nuevos
-
+    assert archivos() == antes and not p.transicion and p.j.stats["muertes"] == 1
 
 def test_testigo_plaga_incapacitado_o_humo_no_ve_a_jugador_inmune(robot, monkeypatch):
     from juego import equipo_especial as E
@@ -783,6 +810,7 @@ def test_cero_por_ciento_pausa_fotogramas_pero_espera_elegida_avanza_reloj_y_vid
     _poner(p, "envejecimiento_instantaneo", "inmortal", "velocidad_mundo")
     p.tru()["velocidad"] = 0
     c, j = C.cuerpo(p, q), C.cuerpo(p)
+    p.sis.salud_social.estado(q)
     antes = copy.deepcopy((c, j, p.reloj, q.salud))
     robot.frames(40, dt=.05)
     assert (c, j, p.reloj, q.salud) == antes
@@ -857,6 +885,8 @@ def test_hospital_muestra_y_cobra_tarifa_real_de_fiebre_sin_cobrar_otra_vez(robo
     tarifa = next(t for t in p.datos["tarifas"] if t["id"] == "fiebre_brava_tratamiento")
     assert tarifa["precio"] == 250
     tarifa["precio"] = precio
+    C.cuerpo(p)["edad_dias"] = 53 * C.ANIO
+    cuerpo = C.cuerpo(p)["id"]
     assert C.infectar(p, grave=True)
     enfermedad = copy.deepcopy(C.cuerpo(p)["enfermedad"])
     p.j.salud, p.j.dinero = 43, precio - 1
@@ -874,6 +904,8 @@ def test_hospital_muestra_y_cobra_tarifa_real_de_fiebre_sin_cobrar_otra_vez(robo
     assert p.j.dinero == 17 and not C.cuerpo(p)["enfermedad"] and p.j.salud == 43
     robot.tecla(pygame.K_RETURN)
     assert p.j.dinero == 17 and not C.cuerpo(p)["enfermedad"] and p.j.salud == 43
+    assert C.cuerpo(p)["id"] == cuerpo and C.edad(p) == 53
+    assert p.sis.doble_jugador.actor is None
 
 
 @pytest.mark.parametrize("modo", ["recuperar", "avisar", "no"])

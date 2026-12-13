@@ -1,6 +1,6 @@
 """Menús para jugar en un servidor: la lista de servidores, y dentro de la partida, todo lo que se hace con los demás."""
 from .i18n import tr, tr_servidor
-from . import enlinea, i18n, red
+from . import enlinea, i18n, menus_contenido, red
 from . import mundo as M
 from .menus import EntradaTexto, Menu, Opcion
 from .menus_online import deletrear
@@ -238,8 +238,16 @@ def servidores(app):
             Opcion(tr("Recuperar una identidad guardada"), importar, ayuda=tr("Sustituye la de este ordenador por la que pegues.")),
         ], intro=tr("F1 explica cada opción")))
 
+    def consultar():
+        mm = Menu(app, tr("¿Qué servidor?"), [Opcion(s.get("nombre") or s.get("dir", ""), (lambda s=s: (app.cerrar(mm), menus_contenido.consulta(app, s, conectar_con_espera))),
+                                                    ayuda=tr("Intro pregunta a este servidor.")) for s in cfg["servidores"]]
+                  or [Opcion(tr("Todavía no tienes ningún servidor en la lista"), ayuda=tr("Añade uno con la dirección que te dé quien lo lleva."))])
+        app.abrir(mm)
+
     def ops():
-        lista = [Opcion(lambda s=s: f"{s.get('nombre')}, {deletrear(s.get('dir', ''))}", entrar(s), ayuda=tr("Intro entra. Si ya tienes personaje en este servidor, sigues donde lo dejaste."))
+        lista = [Opcion(lambda s=s: f"{s.get('nombre')}, {deletrear(s.get('dir', ''))}" + (f". {s['contenido']}" if s.get("contenido") else ""), entrar(s),
+                        ayuda=tr("Intro entra. Si ya tienes personaje en este servidor, sigues donde lo dejaste. Detrás de la dirección, lo que se juega en él, "
+                                 "si ya lo sabes de otra vez."))
                  for s in cfg["servidores"]]
         if not lista:
             lista.append(Opcion(tr("Todavía no tienes ningún servidor en la lista"), ayuda=tr("Añade uno con la dirección que te dé quien lo lleva.")))
@@ -248,6 +256,9 @@ def servidores(app):
                   Opcion(lambda: tr('Tu nombre de jugador: {v}').format(v=(cfg['red_nombre'] or tr('sin poner'))), nombre,
                          ayuda=tr("Intro para cambiarlo. Solo cuenta en los servidores en los que entres por primera vez.")),
                   Opcion(tr("Tu identidad"), identidad, ayuda=tr("Cómo te reconoce cada servidor, y cómo guardar tu identidad para no perder tus personajes.")),
+                  Opcion(tr("Qué se juega en cada servidor, sin entrar"), consultar,
+                         ayuda=tr("Eliges un servidor de tu lista y te dice qué se juega en él de lo que hay sin conexión, y cuánta gente hay, sin entrar. "
+                                  "Uno de una versión anterior no lo dice: se sabrá al entrar.")),
                   Opcion(tr("Qué es jugar en un servidor"),
                          ayuda=tr("El mismo juego, con todo lo que haces por tu cuenta, misiones, trabajos, casas y negocios, y además jugadores de verdad: se les oye, se habla con ellos, "
                                "se les da o se les quita dinero, armas y vehículos, se forman bandas, se pelea por los barrios y se hacen misiones en grupo. "
@@ -817,7 +828,7 @@ def menu(p):
                    ayuda=tr("Si se puede hablar en personaje, contar lo que hace tu personaje y escribir una ficha. Está en En línea, Rol.")),
             Opcion(tr("Radio de los vehículos de otros jugadores: ") + (tr("sí, la de las emisoras del juego") if p.sv_sabe("radio") and i.get("radio_coches") else tr("no")),
                    ayuda=tr("Con sí, cerca del vehículo de otro jugador oyes floja la emisora que lleva puesta. En las opciones del juego puedes dejar de oírla.")),
-        ] + ([Opcion(tr("Órdenes de administrador"), ayuda=tr("Escríbelas en el chat general con una barra delante: barra ayuda las dice todas. Por ejemplo, barra jugadores, barra aviso y el texto, "
+        ] + menus_contenido.opciones_info(p) + ([Opcion(tr("Órdenes de administrador"), ayuda=tr("Escríbelas en el chat general con una barra delante: barra ayuda las dice todas. Por ejemplo, barra jugadores, barra aviso y el texto, "
                                                          "barra expulsar y el nombre, barra vetar y el nombre, barra invitar, barra guardar."))] if sv["admin"] else [])))
 
     def ops():

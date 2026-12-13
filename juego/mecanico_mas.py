@@ -27,7 +27,7 @@ import math
 import random
 
 from .i18n import tr
-from . import presente_pausa
+from . import presente_pausa, taller_pistas as TP
 from .ajustes import Ajustes
 
 AJ = Ajustes("mecanico_mas", {
@@ -384,6 +384,7 @@ def _nombre(hid):
 def etiqueta_estante(t, h):
     """Cómo se dice cada herramienta en la estantería (o en tu caja): la que está en el banco o en tu mano, se dice."""
     base = tr("{nombre}, para {para}").format(nombre=h["nombre"], para=h["para"]) if h["para"] else h["nombre"]
+    base += TP.marca(t, h)                                   # la que pide el trabajo de ahora (issue 133)
     if h["id"] == t.mano:
         return base + tr(": la llevas en la mano")
     if h["id"] in t.banco:

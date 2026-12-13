@@ -9,6 +9,7 @@ import copy
 import math
 import uuid
 
+from . import comercio_catalogo
 from . import estres_personas as EP
 from .entidades import Persona
 from .i18n import tr
@@ -135,7 +136,7 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
-    return factor_paso(p, q) * realismo_npc.factor_paso(p, q)
+    return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
@@ -156,7 +157,7 @@ def descripcion(p, q):
     """Solo al inspeccionar/fijar: sin avisos de hambre repetidos cada fotograma."""
     if not humano(q) or oculto(p, q):
         return ""
-    estres = EP.descripcion(p, q)
+    estres = " ".join(x for x in (EP.descripcion(p, q), p.sis.apoyos_movilidad.descripcion(q)) if x)
     if not activo(p):
         return " " + estres if estres else ""
     numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS}
@@ -188,6 +189,9 @@ def _libre(p, q):
     jefe = False
     if q.tag == "sucesion_laboral":
         jefe = sucesion_laboral.jefe_propio(p, q)
+    elif q.tag == "produccion_sustancias":
+        taller = getattr(p.sis, "produccion_sustancias", None)
+        jefe = taller is not None and taller.es_trabajador(q)
     if _ocupado(p, q) or q.tipo == "aliado" or q.tag is not None and not jefe:
         return False
     if (q.estado in ("huye", "sigue") or getattr(q, "acecha", False) or getattr(q, "deportivo", False)
@@ -200,6 +204,11 @@ def _libre(p, q):
     if q.tipo == "policia" and p.j.estrellas:
         return False
     return True
+
+
+def disponible_para_servicio(p, q):
+    """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
+    return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
 
 
 def interrumpir(p, q):
@@ -281,16 +290,17 @@ def _planear(p, q):
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
     candidatos = []
-    for l in p.mundo.lugares.values():
-        if not _abierto(p, l):
-            continue
-        for oferta in _ofertas(p, l, necesidad):
-            if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
+    with comercio_catalogo.consulta(p):
+        for l in p.mundo.lugares.values():
+            if not _abierto(p, l):
                 continue
-            if oferta["precio"] <= dinero:
-                # Duchas completas preferidas a repetir indefinidamente un lavabo.
-                parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
-                candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
+            for oferta in _ofertas(p, l, necesidad):
+                if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
+                    continue
+                if oferta["precio"] <= dinero:
+                    # Duchas completas preferidas a repetir indefinidamente un lavabo.
+                    parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
+                    candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
     if not candidatos:
         q.necesidades_npc = {"espera": 15.0}
         return False
@@ -356,9 +366,36 @@ def _entrar(p, q):
     return True
 
 
+def consumir_racion(p, q, comida):
+    """Consume la custodia exacta una sola vez, después del intervalo de comida."""
+    estado = getattr(q, "equipo_especial", {}).get("comida_peligrosa", {})
+    lote = comida.get("porcion") if isinstance(comida, dict) else None
+    if (not local(p) or not humano(q) or not any(a is q for a in actores(p))
+            or estado.get("comida") is not comida or not p.sis.comida_peligrosa.receptor_valido(q, estado)
+            or _num(comida.get("queda")) > 0
+            or not isinstance(lote, dict) or lote.get("n") != 1):
+        return False
+    info = p.lote_info(lote)
+    if not info:
+        return False
+    estado.pop("comida")
+    fuente = comida["fuente"]
+    _preparar(p, q)
+    alivio = EP.preparar_alivio(p, q)
+    q.hambre = max(0., q.hambre - _num(info.get("hambre")))
+    q.sed = max(0., q.sed - _num(info.get("sed")))
+    p.mez.sonar("beber" if info.get("bebida") else "comer", xy=(q.x, q.y), vol=.4, ref=3, maxd=25)
+    EP.aliviar_actividad(p, alivio)
+    lote["n"] = 0
+    p.sis.comida_peligrosa.consumida(q, lote, fuente)
+    p.decir(tr("{nombre} ha consumido la ración.").format(nombre=q.nombre))
+    return True
+
+
 def _terminar(p, q):
     a = q.necesidades_npc
     oferta = a.get("oferta", {})
+    alivio = EP.preparar_alivio(p, q) if a.get("fase") == "cuidado" else None
     q.hambre = max(0, q.hambre - _num(oferta.get("hambre")))
     q.sed = max(0, q.sed - _num(oferta.get("sed")))
     if oferta.get("limpia"):
@@ -367,6 +404,8 @@ def _terminar(p, q):
     if accion in ("comer", "fuente", "ducha", "lavarse"):
         sonido = "comer" if accion == "comer" and oferta.get("hambre", 0) else "beber" if accion in ("comer", "fuente") else "salpicadura"
         p.mez.sonar(sonido, xy=(q.x, q.y), vol=.35, ref=3, maxd=25)
+    if oferta.get("accion") in ("comer", "fuente") and (_num(oferta.get("hambre")) > 0 or _num(oferta.get("sed")) > 0):
+        EP.aliviar_actividad(p, alivio)
     retorno = a.get("retorno")
     interrumpir(p, q)
     if retorno and hasattr(q, "_interior_pos_original"):
@@ -472,6 +511,7 @@ def persona(p, q, dt, salto=False):
     ruta = a.get("ruta", [])
     # Cada movimiento usa la colisión normal. Los saltos temporales se dividen
     # en tramos cortos para no atravesar edificios ni ignorar obstáculos.
+    velocidad = p.sis.servicios_mayores.velocidad_npc(q)
     segundos = min(float(dt), 30.0 if salto else float(dt))
     while ruta and segundos > 0:
         tx, ty = ruta[0]
@@ -479,9 +519,9 @@ def persona(p, q, dt, salto=False):
         if d <= 1.0:
             ruta.pop(0)
             continue
-        paso = min(segundos, .25, d / max(.1, q.vel * paso_total(p, q)))
+        paso = min(segundos, .25, d / max(.1, velocidad * paso_total(p, q)))
         antes = (q.x, q.y)
-        p._andar_hacia(q, tx, ty, q.vel, paso)
+        p._andar_hacia(q, tx, ty, velocidad, paso)
         segundos -= paso
         a["sin_mover"] = _num(a.get("sin_mover")) + paso if antes == (q.x, q.y) else 0
         if a["sin_mover"] > 10:

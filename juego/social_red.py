@@ -11,13 +11,13 @@ un servidor anterior no aparece. Cuatro cosas:
   jugador te lo trae aunque no estéis a la vez, y el servidor hace el cambio de una vez. Lo que caduca o anulas, vuelve.
 - El boletín económico. Lo que vendes robado en el desguace y en las casas de empeños cuenta para el mercado negro de
   todos; cada lunes del juego la radio pirata lee cómo cambian los precios. Opción radio_pirata (completa, corta o nunca).
-- Los sucesos de temporada que lanza quien lleva el servidor: un cerco de la Guardia Civil, un cargamento que interceptar,
+- Los sucesos de temporada que lanza quien lleva el servidor: un cerco de la Guardia Portuaria, un cargamento que interceptar,
   una fiesta con prima en los repartos. Los anuncia la radio pirata y se cuenta cómo acaban.
 
 Todo está en el menú En línea, La calle, y la lonja también en el móvil (Servicios). Los números y las frases están en
 servidor_social.json; el servidor recibe con el mundo del juego («social») lo que tiene que arbitrar.
 """
-from .i18n import tr
+from .i18n import tr, tr_servidor
 import math
 import random
 
@@ -81,7 +81,7 @@ FRASES, CAUSAS, ARTICULOS, PRODUCTOS, SUCESOS = [], [], [], [], []
 
 # Lo que el servidor le manda a este juego («social», con su «que»): cada uno tiene aquí su _so_<que>.
 MENSAJES = ("info", "no", "nota", "eco", "nota_dejada", "valorada", "cerca", "lonja", "lonja_hecho", "lonja_anulado", "lonja_vendido", "recibe", "devuelve",
-            "boletin", "precios", "suceso")
+            "boletin", "precios", "suceso", "cm", "cm_noticia", "cm_contrato")      # y la comunidad del servidor (comunidad_red.py, 1.8.6)
 
 
 def _validos(v, prueba, serie):
@@ -237,6 +237,24 @@ class SocialRed:
             texto += " " + _q(AJ_LONJA.frase("frases_espera"))
         self.decir(texto)
         self.sv_guardar()
+
+    def _so_cm(self, d, m):
+        e = m.get("e")
+        if isinstance(e, dict):
+            d["cm"] = e
+            pila = getattr(self.app, "pila", [])
+            if pila and getattr(pila[-1], "es_comunidad", False):
+                pila[-1].refrescar(False)
+
+    def _so_cm_noticia(self, d, m):
+        self.son("notificacion", cat="interfaz")
+        self.decir(tr("Prensa de los jugadores: {t}").format(t=tr_servidor(str(m.get("titular", "")))))
+
+    def _so_cm_contrato(self, d, m):
+        self.son("social_trato", cat="interfaz", vol=0.6)
+        self.decir(tr("{de} te ofrece un contrato: {que}, por {n} euros. Míralo en la comunidad del servidor.").format(
+            de=m.get("de", ""), que=tr_servidor(str(m.get("encargo", ""))), n=int(m.get("n", 0) or 0)))
+        self.so_enviar("cm")
 
     def _so_info(self, d, m):
         e = m.get("e")

@@ -356,6 +356,8 @@ class App:
         # Una pulsación nueva conserva su identidad después de reasignar la
         # tecla. Repeticiones del sistema o inyecciones mantenidas no son taps.
         ev.nueva_pulsacion = not repetida and ev.key not in self.teclas
+        if self.partida is not None and self.partida.sis.voluntad.bloquea(ev):
+            return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
         self.teclas.add(ev.key)
         if registro.activo():
             from .menus import EntradaTexto

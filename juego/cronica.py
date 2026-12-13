@@ -12,6 +12,7 @@ En un servidor en línea la crónica no se escribe: lo que pasa allí lo arbitra
 Los números, las frases, los hitos y los títulos están en data/datos/mundo_cuenta.json (secciones cronica,
 hitos_cronica y titulos_vida).
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -109,7 +110,7 @@ class Cronica:
     """Mixin de Partida."""
 
     def cr_activa(self):
-        return bool(self.cfg["cronica_ciudad"]) and not self.en_servidor
+        return bool(self.cfg["cronica_ciudad"]) and contenido.permite(self, "cronica")
 
     def cr_ano(self, dia=None):
         from . import ocio

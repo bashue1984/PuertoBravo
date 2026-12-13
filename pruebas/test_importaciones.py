@@ -18,7 +18,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOPE_DENTRO_DE_FUNCIONES = 1556
 TOPE_DUNDER_IMPORT = 190
 
-HOJAS = ("menus", "i18n", "registro", "rutas")
+HOJAS = ("menus", "i18n", "registro", "rutas", "cuadro_windows")      # el cuadro de Windows solo usa i18n (1.8.6)
 
 
 def _arboles():

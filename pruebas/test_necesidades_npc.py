@@ -144,7 +144,8 @@ def test_banda_compra_con_bolsillo_real_y_come_despues_sin_pagar_el_jugador(robo
     assert q.necesidades_compras == 1 and q.tr_bolsillo["dinero"] == 100 - coste
     assert (p.j.dinero, p.j.hambre, p.j.sed, p.j.salud) == jugador
     _poner(p, "robar_objetivo")
-    p.objetivo = q
+    p.j.x, p.j.y = q.x, q.y
+    assert p.fijar(any_=True) is q
     antes = p.j.dinero
     assert trucos_robo.objetivo(p)
     assert p.j.dinero == antes + 100 - coste

@@ -22,7 +22,8 @@ def aplicar(esquemas, secciones):
             c("modos", tr("Formas de servir"), "textos", req=True,
               ayuda=tr("Una por línea: comer, para consumir una unidad tras el servicio; llevar, para guardar la compra en el inventario.")),
             c("estilo", tr("Estilo de servicio"), "opcion", ops=[
-                ("mostrador", tr("Mostrador inmediato")), ("mesa", tr("Servicio de mesa"))],
+                ("mostrador", tr("Mostrador inmediato")), ("mesa", tr("Servicio de mesa")),
+                ("automat", tr("Automat: compartimento de una ración"))],
               ayuda=tr("Sin indicar: mostrador inmediato. La mesa espera los minutos indicados antes de cobrar y servir; para llevar sigue siendo inmediato.")),
             c("minutos", tr("Minutos del servicio de mesa"), "entero", minimo=0, maximo=60,
               ayuda=tr("Mesa: de 1 a 60 minutos reales del reloj del mundo. Mostrador: cero o sin indicar. Un pedido interrumpido no cobra ni reserva existencias.")),

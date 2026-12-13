@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "La selección ya no está disponible en este cuerpo y mapa. Elige de nuevo con Q, Tabulador o B.": "That selection is no longer available for this body and map. Select again with Q, Tab or B.",
+    "En esa selección no queda nada que puedas recoger o robar.": "There is nothing left in that selection that you can collect or rob.",
+    "E: robar la selección de Q, Tabulador o B": "E: rob the Q, Tab or B selection",
+    "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión.": "E collects or robs the real contents of the latest Q, Tab or B selection, on foot or from a vehicle, without a weapon or distance limit on the current map. This includes people, training dummies, vehicles, loose items and premises with a native till; their guards and cooldowns remain. It creates no money and does not refill collected contents. An empty or stale selection never switches to another victim. With nothing selected, E keeps its normal function; Shift E keeps the engine control. Offline only."
+  }
+}

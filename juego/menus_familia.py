@@ -43,6 +43,9 @@ def _custodia_sin_huecos(p, h):
         return huecos(tr("vive por su cuenta"), h)
     if p.fam_retirado(h):
         return tr("está unos días fuera de casa, por los servicios sociales")
+    s = p.fp_retenido("hijo", h.get("id"))
+    if s:
+        return tr("sigue en manos de {quien}").format(quien=s["quien"]["nombre"])
     pers = p.persona_social(h.get("pareja")) or {"nombre": tr("tu ex")}
     c = p.fam_custodia(h)
     if c == "comun":
@@ -323,6 +326,9 @@ def menu_hijo(p, h, l=None):
                         ayuda=tr("Cómo está y con quién vive. Cuidarle, jugar y estar a su lado le hacen bien; si pasas de largo, lo nota, y tu pareja también."))]
         if not F.activo(p):
             return lista + [Opcion(tr("Volver"), lambda: app.cerrar(mh))]
+        if p.fp_retenido("hijo", h.get("id")):                   # secuestrado: solo lo que queda de plazo y cómo traerle
+            return lista + [Opcion(lambda: p.fp_retenido_txt(), ayuda=tr("Mientras no vuelva, ni está en casa ni coge el móvil.")),
+                            Opcion(tr("Volver"), lambda: app.cerrar(mh))]
         if not h.get("nombre"):
             lista.append(Opcion(tr("Ponerle nombre"), lambda: pedir_nombre(p, h.get("genero"), lambda n: (h.update(nombre=n), app.decir(huecos(tr("Se llamará {n}."), h), True), mh.refrescar(False))),
                                 ayuda=tr("Lo eliges tú. Tabulador propone nombres.")))
@@ -456,6 +462,9 @@ def opciones_casa(p, l):
     if p.en_servidor or not F.activo(p):
         return []
     ops = []
+    s = p.fp_retenido("hijo")
+    if s and p.fp_casa() is not None and p.fp_casa().id == l.id:      # tu hijo, secuestrado: la casa sin él
+        ops.append(Opcion(lambda: p.fp_retenido_txt(), ayuda=tr("Mientras no vuelva, ni está en casa ni coge el móvil. Lo que puedes hacer está en el móvil, en La calle y la policía, Los tuyos en peligro.")))
     aqui = [h for h in p.fam_hijos() if p.fam_en_casa(h, l)]
     if aqui:
         bebe_mal = next((h for h in aqui if p.fam_etapa(h)["id"] == "bebe" and F._n(h.get("cuidado"), 50) < AJ("cuidado_bajo")), None)
@@ -700,6 +709,10 @@ def solicitud(p):
 def conocer(p):
     app = p.app
     a = p.fam().get("adopcion") or {}
+    if a.get("fase") != "lista":                                 # ya adoptado: la opción seguía en el menú (foro 1090)
+        app.son("error")
+        app.decir(tr("No hay ninguna adopción esperando. Para otra, hay que empezar los papeles de nuevo."), True)
+        return None
     sexo = a.get("sexo") or random.choice("hm")
     a["sexo"] = sexo
     nombre_antes = random.choice(AJ.lista("nombres_nina" if sexo == "m" else "nombres_nino") or ["Sol"])

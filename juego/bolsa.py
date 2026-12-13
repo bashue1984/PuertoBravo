@@ -17,6 +17,7 @@ cuando quieras, y si la cosa sale muy mal, la cierra el banco.
 Las empresas, sus precios de partida, cuánto se mueven, sus dividendos, sus noticias, lo que poseen y cuánto caen están en
 los datos (vida.json, secciones bolsa y bolsa_empresas). La historia sigue moviendo algunas, como antes.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -207,7 +208,7 @@ class Bolsa:
         («banco»), sabotear sus camiones («sabotaje») o destrozar un local suyo («negocio»). Sus acciones caen, con su
         noticia, y su rival sube. Si tienes acciones o una venta en corto de alguna de las dos, te enteras. Devuelve la
         lista de empresas que han caído. En un servidor en línea la bolsa no reacciona: los precios son de cada partida."""
-        if getattr(self, "en_servidor", False) or clase not in CLASES_GOLPE:
+        if not contenido.permite(self, "bolsa") or clase not in CLASES_GOLPE:
             return []
         j = self.j
         cuales = [EMPRESAS[empresa]] if empresa in EMPRESAS else duenas_de(lugar_id)
@@ -268,7 +269,7 @@ class Bolsa:
     def abrir_corto(self, ident, n):
         """Vender en corto: apuestas a que la empresa va a bajar. Dejas en el banco una garantía y, al cerrarla, cobras lo
         que haya bajado (o pagas lo que haya subido), menos un interés por cada día. Devuelve (hecho, texto)."""
-        if getattr(self, "en_servidor", False):
+        if not contenido.permite(self, "bolsa"):
             return False, tr("En un servidor en línea no se vende en corto.")
         e = EMPRESAS.get(ident)
         c = self.cortos()

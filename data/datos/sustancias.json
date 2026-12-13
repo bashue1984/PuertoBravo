@@ -70,6 +70,16 @@
       "mezcla": ["corazon"],
       "frase_pico": "Todo el mundo te cae bien y la música se mete en el cuerpo. Tienes ganas de contarle a alguien lo que sientes.",
       "frase_bajada": "La calidez se va enfriando y deja un cansancio raro, como si te hubieran vaciado."
+    },
+    {
+      "id": "anulador",
+      "nombre": "Anulador",
+      "desc": "Apaga la voluntad: en lo más fuerte de su efecto, durante unos segundos, tu cuerpo hace lo que quiere y tú solo miras. Antes y después, una calma espesa.",
+      "riesgos": "Mientras dura no decides nada: puedes acabar tirad[o|a] en la calle o, con la opción completa, metid[o|a] en un lío. Con un depresor, el riesgo se suma.",
+      "deterioro": 30,
+      "mezcla": ["sedacion"],
+      "frase_pico": "La niebla te llena la cabeza. Ya casi no notas tus manos.",
+      "frase_bajada": "La niebla se va levantando y te deja la cabeza como de algodón."
     }
   ],
   "ajustes_sustancias": [

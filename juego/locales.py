@@ -22,7 +22,7 @@ import random
 
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
-from .suenos import regalado_a
+from .suenos import limpiar_regalados, regalado_a
 from . import dependiente
 from . import talleres
 from . import gente
@@ -457,6 +457,7 @@ def dia(p, rng=random):
     """A medianoche: lo que dan, lo que se pierde y lo que trama el dueño de antes."""
     if p.en_servidor or not getattr(p.j, "locales", None):
         return
+    limpiar_regalados(p)                                         # lo regalado para un sueño ya no paga tributo (foro 1073)
     j = p.j
     tributo = propio = 0
     for l, e in tomados(p):
@@ -474,6 +475,8 @@ def dia(p, rng=random):
             e["dano"] = AJ.entero("sabotaje_dias")
             p.decir(_frase(AJ, "frases_sabotaje", rng, **kw))
         n = ingreso(p, l, e)
+        if e["modo"] == "propio":
+            n = int(n * p.sis.clientela.factor(l))               # lo que se ha vendido de verdad hoy (clientela.py, 1.8.6)
         if e["modo"] == "tributo":
             tributo += n
         else:
@@ -549,7 +552,8 @@ def _represalia(p, l, e, rng):
         banda = rng.choice(bandas)
         e["amenaza"] = {"banda": banda, "dia": p.dia + AJ.entero("banda_dias")}
         p.son("amenaza_barrio", cat="interfaz")
-        p.decir(_frase(AJ, "frases_banda", rng, banda=banda, **kw))
+        if e.get("modo") != "propio" or not p.sis.clientela.llamada_banda(l, banda):      # si lo llevas tú, te llama tu plantilla (1.8.6)
+            p.decir(_frase(AJ, "frases_banda", rng, banda=banda, **kw))
     else:
         euros = int(valor(p, l) * AJ("recuperar_pct") / 100.0)
         e["oferta"] = {"euros": euros, "dia": p.dia + AJ.entero("recuperar_dias")}
@@ -695,6 +699,8 @@ def empleado(p, l, d):
 
 def encargado(p, l):
     e = estado(p, l)
+    if e.get("antiguo_propietario"):
+        return p.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
     e["encargado"] = not e.get("encargado")
     p.decir((tr("Pones un encargado: cobra {sueldo} euros al día y el local ya no se descuida aunque no vengas.") if e["encargado"] else
              tr("Quitas al encargado. Si no vienes, el local se resentirá.")).format(sueldo=int(base(p, l) * AJ("encargado_pct") / 100.0)) + " "
@@ -755,10 +761,13 @@ def encargar_genero(p, l):
     if coste <= 0:
         p.app.son("menu_borde")
         return p.decir(tr("Los estantes están llenos: no hace falta encargar nada."), True)
-    if not p.pagar_sin_fiar(coste):
-        return None
     tope = dependiente.AJ.entero("genero_tope")
     mo = mostrador_local(p, l)
+    llenar = {s["id"]: tope for s, _ in dependiente.catalogo(p, l, mo) if e.get("vendes") is None or s["id"] in e["vendes"]}
+    if p.sis.clientela.encargar(l, e, coste, llenar):           # con repartidor, llega en unas horas (clientela.py, 1.8.6)
+        return None
+    if not p.pagar_sin_fiar(coste):
+        return None
     g = e.setdefault("genero", {})
     for s, _ in dependiente.catalogo(p, l, mo):
         if e.get("vendes") is None or s["id"] in e["vendes"]:

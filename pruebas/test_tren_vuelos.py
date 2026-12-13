@@ -133,6 +133,7 @@ def test_pisar_la_via_avisa_y_el_tren_arrolla(robot):
     assert any("arrollado el tren" in x for x in robot.app.voz.registro[-6:])
     # si te apartas a tiempo, no pasa nada
     p.j.salud = p.j.salud_max
+    p.sis.heridas.curar(todo=True)                                  # el golpe de antes puede haber dejado una herida que sangra (1.8.6)
     p.j.x, p.j.y = vx, vy
     t = transporte.lanzar_tren(p, sentido)
     t["s"], t["ha_parado"] = s - sentido * 125, True

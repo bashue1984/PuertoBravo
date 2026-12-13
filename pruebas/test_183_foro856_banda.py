@@ -88,7 +88,7 @@ def test_opciones_de_serie_en_la_foto_y_con_valores():
         assert k in opciones_dep.FOTO, k
         if isinstance(v, str):
             assert v in config.OPCIONES[k], k
-    assert config.OPCIONES["duracion_dia"] == ["normal", "corto", "largo", "muy_largo", "a_tu_gusto"]
+    assert config.OPCIONES["duracion_dia"] == ["normal", "corto", "largo", "muy_largo", "a_tu_gusto", "tiempo_real"]
     assert config.OPCIONES["proteccion_consecuencias"] == ["normales", "suaves", "duras", "ninguna"]
     assert config.OPCIONES["antiguo_dueno_denuncias"] == ["normal", "pocas", "muchas", "nunca"]
     assert config.OPCIONES["avisos_suben"] == ["normal", "suave", "no"]

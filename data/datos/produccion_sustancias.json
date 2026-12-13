@@ -1,0 +1,20 @@
+{
+  "produccion_sustancias": [
+    {
+      "id": "laudano_1929",
+      "sustancia": "laudano",
+      "epoca": "1929",
+      "lugar": "nc_farmacia",
+      "nombre": "Boticario Benedetti",
+      "edad": 40,
+      "bolsillo_inicial": 100,
+      "caja_inicial": 1200,
+      "material_inicial": 6,
+      "material": 1,
+      "coste": 20,
+      "unidades": 6,
+      "minutos": 120,
+      "precio_material": 180
+    }
+  ]
+}

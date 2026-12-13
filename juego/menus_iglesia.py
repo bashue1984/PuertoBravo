@@ -2,13 +2,14 @@
 que se viven por partes y con sonido: la misa, la confesión, la boda, la procesión, el ensayo del coro, los bautizos y
 los funerales.
 
-Una ceremonia (Ceremonia) va pasando sola, momento a momento, con su sonido y lo que se dice. En algunos momentos se
+Una ceremonia (Ceremonia) pasa sola o espera a Intro, según voces_seguidas, con su sonido y lo que se dice. En algunos momentos se
 abre un menú pequeño para participar (ponerte en pie, responder, dar la paz, la colecta, comulgar...): su última opción
 es no hacer nada, y Escape en ese menú también. Las teclas son las de las demás pantallas, así que con el mando ya tienen
 su botón: Escape sale de la ceremonia antes de que acabe, Intro pasa al momento siguiente, N repite lo último, Tabulador
 dice en qué momento estás y F1 las teclas (ayuda.TECLAS_CEREMONIA). El contenido sale de iglesias.py, de los datos.
 """
 from .i18n import tr
+from . import alivio_actividades as AA
 import random
 
 import pygame
@@ -21,10 +22,16 @@ INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
 
 
 class Ceremonia:
-    """Una escena de oído con tiempo: los momentos van pasando solos; en algunos se elige. En un servidor no se para el
-    mundo de los demás: mientras dura, quedas a salvo (enlinea.sv_estado), y se dice al empezar."""
+    """Una escena de oído: cada momento sigue solo o con Intro; en algunos se elige. En un servidor no se para el
+    mundo de los demás: mientras dura, quedas a salvo (enlinea.sv_estado), y se dice al empezar.
+
+    El momento siguiente espera al menos lo que se tarda en leer lo que se acaba de decir (LECTOR_BASE más LECTOR_LETRAS
+    letras por segundo): una explicación larga, como las de la audioguía, ya no la corta el menú siguiente (1.8.6, issue
+    136). Intro sigue pasando al momento siguiente cuando quieras."""
     pausa_mundo = True
     a_salvo = True
+    LECTOR_BASE = 0.6
+    LECTOR_LETRAS = 13.0
 
     def __init__(self, p, titulo, al_acabar=None, al_salir=None, final=None):
         self.p = p
@@ -44,6 +51,7 @@ class Ceremonia:
         self.total = 0
         self.bucles = []
         self._pendiente = None           # lo que pasa si se cierra sin elegir lo que había encima (una entrada de texto)
+        self._lectura = 0.0              # lo que se tarda en leer lo dicho en el momento de ahora
 
     # ------------------------------------------------------------------ montar
     def paso(self, seg, parte, fn):
@@ -64,6 +72,7 @@ class Ceremonia:
         texto = I.hueco(texto)
         if texto:
             self.ultimo = texto
+            self._lectura += self.LECTOR_BASE + len(texto) / self.LECTOR_LETRAS
             self.app.decir(texto, interrumpir)
 
     def son(self, nombre, **kw):
@@ -127,25 +136,31 @@ class Ceremonia:
             self.t = self.pasos[0][0] if self.pasos else 0.0
             salvo = getattr(self.p, "en_servidor", False) and self.p.sv_a_salvo()
             self.app.decir(self.titulo + ". " + tr("Escape para salir antes; Intro, al momento siguiente; F1, las teclas.")
+                           + (" " + tr("Cada parte espera a Intro.") if not self.app.cfg["voces_seguidas"] else "")
                            + (" " + tr("En el servidor el mundo sigue, pero mientras dura la escena estás a salvo: nadie puede hacerte daño.") if salvo else ""), True)
             return
         if self._pendiente is not None and self.app.pila and self.app.pila[-1] is self:
             f, self._pendiente = self._pendiente, None
             f()
 
+    def _siguiente(self):
+        """Ejecuta una sola parte, o confirma el final; nunca encadena otra parte."""
+        if not self.pasos:
+            self.acabar()
+            return
+        _, parte, fn = self.pasos.pop(0)
+        self.parte = parte or self.parte
+        self.hechos += 1
+        self._lectura = 0.0
+        fn()
+        self.t = max(self.pasos[0][0] if self.pasos else 1.5, self._lectura)
+
     def actualizar(self, dt):
-        if self.acabado or self.esperando:
+        if self.acabado or self.esperando or not self.app.cfg["voces_seguidas"]:
             return
         self.t -= dt
         while self.t <= 0 and not self.esperando and not self.acabado:
-            if not self.pasos:
-                self.acabar()
-                return
-            _, parte, fn = self.pasos.pop(0)
-            self.parte = parte or self.parte
-            self.hechos += 1
-            fn()
-            self.t = self.pasos[0][0] if self.pasos else 1.5
+            self._siguiente()
 
     def tecla(self, ev):
         k = ev.key
@@ -154,14 +169,17 @@ class Ceremonia:
         if k == pygame.K_ESCAPE:
             self.salir()
         elif k == pygame.K_F1:
-            self.app.decir(self.ayuda(), True)
+            self.app.decir(self.ayuda() + (" " + tr("Cada parte espera a Intro.") if not self.app.cfg["voces_seguidas"] else ""), True)
         elif k == pygame.K_n:
             self.app.decir(self.ultimo or self.titulo, True)
         elif k == pygame.K_TAB:
             self.app.decir(tr("{titulo}: {parte}. Momento {n} de {total}.").format(titulo=self.titulo, parte=self.parte or tr("empieza"), n=max(1, self.hechos), total=self.total), True)
         elif k in INTRO and not self.esperando:
             self.app.son("menu_mover")
-            self.t = 0.0
+            if self.app.cfg["voces_seguidas"]:
+                self.t = 0.0
+            else:
+                self._siguiente()
 
     def ayuda(self):
         from . import ayuda as A
@@ -366,14 +384,21 @@ def confesion(p, ig, l):
     """El sacerdote pregunta; cuentas lo que has hecho de verdad (o no). Nunca te denuncia."""
     cura = _nombre_cura(ig)
     st = {"contados": [], "mentira": False, "pequenas": False}
+    from . import ciclo_vida as C
+    jugador, cuerpo = p.j, C.cuerpo(p)["id"]
 
     def fin():
+        if (p.app.partida is not p or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo
+                or not p.app.pila or p.app.pila[-1] is not c or not p.sis.terapia.contexto(l)):
+            return
         contados = st["contados"]
         quedan = [x for x in p.igl_pecados() if x[0]["id"] not in {pe["id"] for pe, _ in contados}]
         j = p.j
         p.pasar_horas(0.25)
-        if st["mentira"]:
+        if st["mentira"] or p.app.partida is not p or p.j is not jugador or C.cuerpo(p)["id"] != cuerpo:
             return
+        if contados or st["pequenas"]:
+            p.sis.terapia.confesion(l, cuerpo)
         if contados:
             p.igl_confesar(contados)
             j.stats["confesiones"] = j.stats.get("confesiones", 0) + 1
@@ -634,10 +659,12 @@ def procesion(p, ig, l):
 def ensayo(p, ig, l):
     """El ensayo del coro, si cantas en él."""
     patron = ig["patron"] or l.nombre
+    recibo = AA.preparar(p)
 
     def fin():
         p.j.stats["ensayos_coro"] = p.j.stats.get("ensayos_coro", 0) + 1
-        p.pasar_horas(AJ("coro_horas"))
+        alivio = AA.pasar(p, AJ("coro_horas"), recibo)
+        AA.terminar(p, alivio)
         if p.igl_una_vez("coro"):
             p.cambiar_animo(AJ("coro_animo"))
             p.cambiar_ciudadania(AJ("coro_prestigio"))

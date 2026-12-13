@@ -3,7 +3,8 @@
   "nombre": "Valdeolmos",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Un pueblo de viñas al norte de Puerto Bravo: tres misiones sobre un fraude de vino, un encargo honrado, una carrera de tractores, pesca de río, una escopeta de caza, una hoz, un tractor con remolque, un todoterreno de campo y un personaje."
+  "descripcion": "Un pueblo de viñas al norte de Puerto Bravo: tres misiones sobre un fraude de vino, un encargo honrado, una carrera de tractores, pesca de río, una escopeta de caza, una hoz, un tractor con remolque, un todoterreno de campo y un personaje.",
+  "formato": 2
  },
  "lugares": [
   {

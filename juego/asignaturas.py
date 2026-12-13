@@ -20,6 +20,7 @@ data/datos/golpes_oficios.json.
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -57,7 +58,7 @@ def configurar(d):
 
 
 def activo(p):
-    return bool(p.cfg["asignaturas_sueltas"]) and bool(p.cfg["vida_universidad"]) and not p.en_servidor
+    return bool(p.cfg["asignaturas_sueltas"]) and bool(p.cfg["vida_universidad"]) and contenido.permite(p, "asignaturas")
 
 
 class Asignaturas:

@@ -1,8 +1,9 @@
 """Esquema del editor para las mejoras del foro de la 1.8.2 (data/datos/mejoras_foro.json): ceder un negocio (juego/ceder.py,
 issue 74), los guardias que reaccionan al robo (juego/robo_guardias.py) y la separación y el divorcio, con los regímenes
-del matrimonio y los abogados (juego/divorcio.py)."""
+del matrimonio y los abogados (juego/divorcio.py), y el contrato prematrimonial y el juicio del divorcio (1.8.6,
+juego/contrato_boda.py)."""
 from juego.i18n import tr
-from juego import ceder, divorcio, robo_guardias
+from juego import ceder, contrato_boda, divorcio, robo_guardias
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -19,6 +20,9 @@ _G_SEP = tr("La separación y la reconciliación")
 _G_TRAMITE = tr("Los trámites y la firma")
 _G_REPARTO = tr("El reparto y la pensión")
 _G_ROBO = tr("Los vigilantes")
+_G_PIDE = tr("Lo que pide tu pareja")
+_G_NEGOCIA = tr("Negociar, negarse y proponer")
+_G_JUICIO = tr("El juicio")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
@@ -82,6 +86,40 @@ _NUMEROS = {
         "animo_divorcio": (tr("Ánimo al firmar el divorcio"), _G_REPARTO, tr("Negativo: baja."), -100, 100),
         "prestigio_divorcio": (tr("Prestigio que se pierde si se firma sin ti"), _G_REPARTO, "", 0, 100),
     },
+    "contrato_boda": {
+        "prob_propone": (tr("Probabilidad de que tu pareja pida un contrato al prometeros, con la opción al azar"), _G_PIDE, tr("Por ciento."), 0, 100),
+        "prob_familia": (tr("De esas, probabilidad de que sea su familia la que insiste"), _G_PIDE, tr("Por ciento. Solo cambia lo que se dice."), 0, 100),
+        "prob_regimen_serie": (tr("Probabilidad de que pida el régimen de serie"), _G_PIDE, tr("Por ciento. Si no, otro de los regímenes, al azar."), 0, 100),
+        "prob_suma": (tr("Probabilidad de que pida una cantidad fija por si os divorciáis"), _G_PIDE, tr("Por ciento; sube con lo dura que sea tu pareja."), 0, 100),
+        "suma_pct_min": (tr("Esa cantidad, como poco, en por ciento de lo que tienes"), _G_PIDE, "", 0, 100),
+        "suma_pct_max": (tr("Esa cantidad, como mucho, en por ciento de lo que tienes"), _G_PIDE, "", 1, 1000),
+        "suma_min": (tr("Esa cantidad, como poco, en euros"), _G_PIDE, "", 0, 10000000),
+        "prob_pension": (tr("Probabilidad de que pida pensión"), _G_PIDE, tr("Por ciento; sube con lo dura que sea tu pareja."), 0, 100),
+        "prob_infiel": (tr("Probabilidad de que pida la cláusula de infidelidad"), _G_PIDE, tr("Por ciento."), 0, 100),
+        "infiel_pct": (tr("Lo que pagas de más por una infidelidad tuya, en por ciento de lo que tienes"), _G_PIDE, "", 0, 100),
+        "afinidad_firma": (tr("Relación que sube al firmar el contrato que pide"), _G_NEGOCIA, "", 0, 100),
+        "negociar_prob": (tr("Probabilidad base de que ceda algo al negociar"), _G_NEGOCIA, tr("Por ciento; baja con lo dura que sea y sube con la relación."), 1, 100),
+        "negociar_afinidad": (tr("Relación con la que esa probabilidad es la base"), _G_NEGOCIA, "", 1, 100),
+        "negociar_intentos": (tr("Veces que puedes negociar un contrato"), _G_NEGOCIA, "", 1, 20),
+        "negociar_enfado": (tr("Probabilidad de que se enfade si negociar sale mal"), _G_NEGOCIA, tr("Por ciento. Enfadada, no hay boda sin firmarlo tal cual."), 0, 100),
+        "afinidad_fallo": (tr("Relación que baja si negociar sale mal"), _G_NEGOCIA, "", 0, 100),
+        "abogado_revisar": (tr("Euros de que un abogado revise el contrato"), _G_NEGOCIA, "", 0, 1000000),
+        "abogado_bonus": (tr("Lo que sube la probabilidad de negociar con el contrato revisado"), _G_NEGOCIA, tr("Puntos de por ciento."), 0, 100),
+        "negarse_bloquea": (tr("Probabilidad de que, si te niegas, no haya boda sin contrato"), _G_NEGOCIA, tr("Por ciento; sube con lo dura que sea."), 0, 100),
+        "negarse_rompe": (tr("Probabilidad de que, si te niegas, rompa el compromiso"), _G_NEGOCIA, tr("Por ciento; sube con lo dura que sea. Lo que queda, acepta casarse sin contrato."), 0, 100),
+        "afinidad_rompe": (tr("Relación que baja si rompe el compromiso"), _G_NEGOCIA, "", 0, 100),
+        "convencer_prob": (tr("Probabilidad de convencerle de casaros sin contrato"), _G_NEGOCIA, tr("Por ciento, una vez al día; sube con la relación."), 0, 100),
+        "proponer_acepta": (tr("Probabilidad de que acepte el contrato que propones"), _G_NEGOCIA, tr("Por ciento; sube con la relación."), 1, 100),
+        "proponer_ofende": (tr("Si no lo acepta, probabilidad de que se ofenda"), _G_NEGOCIA, tr("Por ciento. Si no, te propone el suyo."), 0, 100),
+        "ofendido_dias": (tr("Días sin hablar de boda si se ofende"), _G_NEGOCIA, "", 1, 365),
+        "afinidad_ofende": (tr("Relación que baja si se ofende"), _G_NEGOCIA, "", 0, 100),
+        "impugnar_prob": (tr("Probabilidad de que impugne el contrato en un divorcio contencioso"), _G_JUICIO, tr("Por ciento. Impugnado, hay juicio."), 0, 100),
+        "juicio_prob": (tr("Probabilidad base de que cada jugada del juicio salga bien"), _G_JUICIO, tr("Por ciento; cada opción la sube o la baja."), 1, 100),
+        "juicio_paso_pct": (tr("Lo que sube o baja lo que se lleva tu pareja con cada jugada"), _G_JUICIO, tr("Por ciento; las jugadas arriesgadas, el doble."), 0, 100),
+        "juicio_infiel_pena": (tr("Lo que baja esa probabilidad si os separasteis por una infidelidad tuya"), _G_JUICIO, tr("Puntos de por ciento."), 0, 100),
+        "juicio_min_pct": (tr("Lo menos que puede llevarse tu pareja tras el juicio, en por ciento de lo que le tocaba"), _G_JUICIO, "", 1, 100),
+        "juicio_max_pct": (tr("Lo más que puede llevarse tu pareja tras el juicio, en por ciento de lo que le tocaba"), _G_JUICIO, "", 100, 1000),
+    },
 }
 _FRASES = {
     "ceder_negocio": {
@@ -126,10 +164,38 @@ _FRASES = {
         "frases_pension_fin": (tr("La última pensión"), "{n}"),
         "frases_regimen": (tr("Cambiáis de régimen ante notario"), "{regimen}"),
     },
+    "contrato_boda": {
+        "frases_propone_pareja": (tr("Tu pareja pide un contrato prematrimonial"), "{n}"),
+        "frases_propone_familia": (tr("Su familia insiste en un contrato prematrimonial"), "{n}"),
+        "frases_firmado": (tr("Firmáis el contrato ante notario"), ""),
+        "frases_negocia_ok": (tr("Negocias y cede algo"), "{n}"),
+        "frases_negocia_nada": (tr("Negocias, pero ya no hay nada más que quitar"), "{n}"),
+        "frases_negocia_mal": (tr("Negocias y no cede"), "{n}"),
+        "frases_enfado": (tr("Se enfada por el regateo: sin firmarlo no hay boda"), "{n}"),
+        "frases_revisado": (tr("Un abogado revisa el contrato"), "{abogado}"),
+        "frases_negarse_acepta": (tr("Te niegas y acepta casarse sin contrato"), "{n}"),
+        "frases_negarse_bloquea": (tr("Te niegas: sin contrato no hay boda"), "{n}"),
+        "frases_negarse_rompe": (tr("Te niegas y rompe el compromiso"), "{n}"),
+        "frases_convencer_ok": (tr("Le convences de casaros sin contrato"), "{n}"),
+        "frases_convencer_mal": (tr("No le convences"), "{n}"),
+        "frases_propones_acepta": (tr("Acepta el contrato que propones"), "{n}"),
+        "frases_propones_contra": (tr("Te propone el suyo a cambio"), "{n}"),
+        "frases_propones_ofende": (tr("Se ofende por el contrato que propones"), "{n}"),
+        "frases_impugna": (tr("Impugna el contrato al divorciaros"), "{n} y {juzgado}"),
+        "frases_juicio_listo": (tr("El divorcio va a juicio"), "{n}, {juzgado} y {dias}"),
+        "frases_juicio_acusa": (tr("La acusación en el juicio"), "{n}"),
+        "frases_juicio_acusa_infiel": (tr("La acusación, si os separasteis por una infidelidad tuya"), "{n}"),
+        "frases_juicio_bien": (tr("Una jugada del juicio sale bien"), ""),
+        "frases_juicio_mal": (tr("Una jugada del juicio sale mal"), ""),
+        "frases_sentencia_buena": (tr("La sentencia te favorece"), "{n}"),
+        "frases_sentencia_mala": (tr("La sentencia le favorece"), "{n}"),
+        "frases_sentencia_igual": (tr("La sentencia queda en lo justo"), "{n}"),
+    },
 }
-_MODULOS = {"ceder_negocio": ceder.AJ, "robo_guardias": robo_guardias.AJ, "separacion": divorcio.AJ}
+_MODULOS = {"ceder_negocio": ceder.AJ, "robo_guardias": robo_guardias.AJ, "separacion": divorcio.AJ, "contrato_boda": contrato_boda.AJ}
 _TITULOS = {"ceder_negocio": tr("Ceder un negocio: números y frases"), "robo_guardias": tr("Los guardias que reaccionan al robo: números y frases"),
-            "separacion": tr("La separación y el divorcio: números y frases")}
+            "separacion": tr("La separación y el divorcio: números y frases"),
+            "contrato_boda": tr("El contrato prematrimonial y el juicio del divorcio: números y frases")}
 
 
 def _campos(seccion):
@@ -153,6 +219,8 @@ ESQUEMAS = {
                     "campos": _campos("robo_guardias")},
     "ajuste_separacion": {"titulo": _TITULOS["separacion"], "resumen": lambda d: tr('divorcio de {get} a {get2} euros').format(get=d.get("abogado_mutuo", 900), get2=d.get("abogado_contencioso", 3500)),
                           "campos": _campos("separacion")},
+    "ajuste_contrato_boda": {"titulo": _TITULOS["contrato_boda"], "resumen": lambda d: tr('lo pide un {get} por ciento de las veces').format(get=d.get("prob_propone", 45)),
+                             "campos": _campos("contrato_boda")},
     "regimen_matrimonio": {"titulo": tr("Régimen económico del matrimonio"), "resumen": lambda d: str(d.get("nombre", "?")), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("En minúscula, como gananciales: va detrás de «régimen de».")),
         c("reparto_pct", tr("Por ciento de lo ganado desde la boda que se lleva tu pareja al divorciaros"), "decimal", minimo=0, maximo=100, defecto=50),
@@ -169,7 +237,7 @@ ESQUEMAS = {
 }
 SECCIONES = [("ceder_negocio", _TITULOS["ceder_negocio"], "ajuste_ceder"), ("robo_guardias", _TITULOS["robo_guardias"], "ajuste_robo"),
              ("separacion", _TITULOS["separacion"], "ajuste_separacion"), ("regimenes_matrimonio", tr("Regímenes económicos del matrimonio"), "regimen_matrimonio"),
-             ("abogados_divorcio", tr("Abogados de divorcios"), "abogado_divorcio")]
+             ("abogados_divorcio", tr("Abogados de divorcios"), "abogado_divorcio"), ("contrato_boda", _TITULOS["contrato_boda"], "ajuste_contrato_boda")]
 
 
 def aplicar(esquemas, secciones):

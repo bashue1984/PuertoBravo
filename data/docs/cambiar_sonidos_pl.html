@@ -14,12 +14,19 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Zmiana dźwięków i muzyki w Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Chroniona muzyka użytkownika i aktualizacje</h2>
+<p>Umieść zamiennik w podfolderze player, zachowując nazwę i rozszerzenie: data/musica/exploracion/player/exploracion_1.mp3 lub data/radio/player/latina.mp3. Zachowaj odpowiadający mu oryginał. Twój plik zastępuje ten utwór podczas odtwarzania; pliki w player bez oryginału nie dodają utworów ani stacji. Ta sama zasada dotyczy mi_musica/player.</p>
+<p>Wszystkie foldery player w data/musica i data/radio pozostają prywatne podczas aktualizacji gry i komponentów, zastępowania plików, odzyskiwania i wycofywania instalacji. Muzyka i radio mają osobne ustawienia: zachowaj wszystko; aktualizuj z zachowaniem lokalnych zmian; zastąp zarządzane pliki z kopią zapasową. Dotyczą one oryginałów poza player. Aktualizacje muzyki pochodzą wyłącznie z podpisanego kanału tej edycji społecznościowej.</p>
+<p>Aby przywrócić oryginał, samodzielnie usuń zamiennik i uruchom grę ponownie; Moja muzyka jest skanowana ponownie po wybraniu stacji. Obsługiwane formaty to WAV, OGG, FLAC i MP3. Muzykę wyciszaj ustawieniami głośności. MUSIC_REFERENCE.txt w radio i każdym folderze muzyki otoczenia opisuje nazwy plików i ograniczenia odtwarzania.</p>
+</section>
+
 <p>Wszystkie dźwięki gry to zwykłe pliki w folderze <code>data</code>, obok pliku wykonywalnego. Każdy możesz zastąpić własnym nagraniem. Ten dokument wyjaśnia, jak to zrobić, i opisuje każdy plik. Jest podzielony nagłówkami: czytnikiem ekranu możesz przechodzić między nimi klawiszem H.</p>
 
 <h2>1. Gdzie co jest</h2>
 <ul>
 <li><code>data\sonidos</code>: wszystkie efekty dźwiękowe, rozłożone w podfolderach.</li>
-<li><code>data\sonidos\por_defecto</code>: dźwięki domyślne, jeden plik na dźwięk. Jest ich 816. Jeśli któregoś brakuje albo go usuniesz, gra utworzy go ponownie.</li>
+<li><code>data\sonidos\por_defecto</code>: dźwięki domyślne, jeden plik na dźwięk. Jest ich 843. Jeśli któregoś brakuje albo go usuniesz, gra utworzy go ponownie.</li>
 <li><code>data\radio</code>: muzyka stacji radiowych, jeden plik na stację.</li>
 <li><code>data\radio\mi_musica</code>: twoja własna stacja. Skopiuj tu piosenki, które chcesz.</li>
 <li><code>data\musica</code>: muzyka tła, z folderem na każdą sytuację i kilkoma utworami w każdym.</li>
@@ -55,7 +62,7 @@ li { margin-bottom: .3em; }
 <p>Każde nagranie ma inną głośność. Żeby nie psuło to równowagi gry, przy wczytywaniu zmienionego dźwięku gra ustawia go na tym samym poziomie co oryginał: mierzy najgłośniejszy fragment twojego pliku, porównuje go z oryginałem i podnosi albo obniża, ile trzeba, nie dopuszczając do przesterowania. Dzięki temu kroki nie mogą być głośniejsze od strzału, a latarnia niesłyszalna. Można to wyłączyć w Opcjach, Dźwięk i muzyka, Wyrównuj głośność zmienionych dźwięków.</p>
 <p>Jeśli mimo to jakiś dźwięk wydaje ci się za głośny albo za cichy, wejdź w Opcje, Dźwięk i muzyka, Głośność poszczególnych dźwięków. Są tam wszystkie, w tych samych grupach co lista na końcu tego dokumentu: Enter go odtwarza, a strzałki w lewo i w prawo ściszają go albo pogłaśniają, od 30 do 200 procent. Szukaj dźwięku znajduje go po słowie z nazwy, bez wiedzy, w której jest grupie. Menu mówi, ile dźwięków masz zmienionych, łącznie i w każdej grupie, i pozwala przywrócić domyślną głośność jednemu, całej grupie albo wszystkim. Ustawienie zapisuje się z twoimi opcjami i jest przypisane do nazwy pliku, więc nie ginie po aktualizacji gry.</p>
 <h3>Słuchanie dowolnego dźwięku w grze</h3>
-<p>W menu głównym i w menu pauzy Poznaj dźwięki zawiera 816 dźwięków gry: najpierw grupę Najważniejsze, potem Szukaj dźwięku, a potem wszystkie, w tych samych grupach co lista na końcu tego dokumentu i w tej samej kolejności. Wejdź do grupy i naciśnij Enter na dźwięku: gra mówi, jak się nazywa i co oznacza, i odtwarza go samego, z wybraną paczką. W Szukaj dźwięku wpisujesz słowo, na przykład syrena, i pojawiają się wszystkie, które mają je w nazwie albo w objaśnieniu. Służy do sprawdzenia, jak wyszło twoje nagranie, bez wywoływania dźwięku w grze.</p>
+<p>W menu głównym i w menu pauzy Poznaj dźwięki zawiera 843 dźwięków gry: najpierw grupę Najważniejsze, potem Szukaj dźwięku, a potem wszystkie, w tych samych grupach co lista na końcu tego dokumentu i w tej samej kolejności. Wejdź do grupy i naciśnij Enter na dźwięku: gra mówi, jak się nazywa i co oznacza, i odtwarza go samego, z wybraną paczką. W Szukaj dźwięku wpisujesz słowo, na przykład syrena, i pojawiają się wszystkie, które mają je w nazwie albo w objaśnieniu. Służy do sprawdzenia, jak wyszło twoje nagranie, bez wywoływania dźwięku w grze.</p>
 
 <h2>3. Paczki dźwięków</h2>
 <p>Paczka to folder z plikami nazwanymi tak samo jak dźwięki gry. Paczki są w <code>data\sonidos</code>, każda w swoim podfolderze, obok <code>por_defecto</code>, a wybiera się je w grze w Opcjach, Dźwięk i muzyka, Paczka dźwięków, strzałkami w lewo i w prawo. Zmianę słychać od razu i nie dotyka ona twoich plików w <code>data\sonidos\por_defecto</code>: żeby wrócić, wybierz „por defecto”.</p>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>Głośność każdego dźwięku z paczki wyrównuje się do oryginału, jak opisano wyżej.</li>
 <li>Paczki dołączone do gry zawierają dokładnie te same pliki co <code>por_defecto</code>, o tych samych nazwach: ani jednego więcej, ani mniej. Ich nagrania są w domenie publicznej (licencja CC0) i pochodzą z kenney.nl, opengameart.org, freesound.org i bigsoundbank.com.</li>
 <li>Tony kanałów fabularnych (<code>chat_personaje</code>, <code>chat_fuera</code> i <code>chat_accion</code>) i ton oczekiwania na serwer (<code>espera_servidor</code>) są we wszystkich paczkach domyślne, celowo: to kod tonów i powinien brzmieć zawsze tak samo.</li>
-<li>Domyślnie zainstalowane są paczki „Alternatywna”, dźwięki: 816, „Otaczająca”, dźwięki: 816, „Realistyczna”, dźwięki: 816, „Retro”, dźwięki: 816. Każda zawiera wszystkie dźwięki gry: zastępują nagraniami z domeny publicznej wszystko, co nie służy orientacji, a zachowują oryginał w dźwiękach orientacyjnych: latarniach, tonach, światłach, radarze, lokalizatorach i dźwiękach miejsc. Plik <code>CREDITOS.txt</code> w każdej paczce mówi, skąd pochodzi każdy dźwięk i które są oryginalne.</li>
+<li>Domyślnie zainstalowane są paczki „Alchemia”, dźwięki: 843, „Alternatywna”, dźwięki: 843, „Otaczająca”, dźwięki: 843, „Genny”, dźwięki: 843, „Modelowanie fizyczne”, dźwięki: 843, „Realistyczna”, dźwięki: 843, „Retro”, dźwięki: 843. Każda zawiera wszystkie dźwięki gry: zastępują nagraniami z domeny publicznej wszystko, co nie służy orientacji, a zachowują oryginał w dźwiękach orientacyjnych: latarniach, tonach, światłach, radarze, lokalizatorach i dźwiękach miejsc. Plik <code>CREDITOS.txt</code> w każdej paczce mówi, skąd pochodzi każdy dźwięk i które są oryginalne.</li>
 </ul>
 <h3>Paczki zwykłe i rozszerzone</h3>
 <p>Przy wyborze paczki w Opcjach gra mówi, jaki to rodzaj paczki. Zwykła paczka ma dźwięki gry pod tymi samymi nazwami. Rozszerzona paczka ma do tego dźwięki, których gra używa tylko wtedy, gdy paczka je ma:</p>
@@ -137,27 +144,28 @@ li { margin-bottom: .3em; }
 <p>Nazwa pliku to ta na początku każdego wiersza, z rozszerzeniem <code>.flac</code> w plikach dołączonych do gry. Twoje mogą mieć dowolne z obsługiwanych. Dalej jest nazwa, którą gra mówi na głos, i co oznacza ten dźwięk.</p>
 <p>Grupy są te same, o tych samych nazwach i w tej samej kolejności, co w Poznaj dźwięki i w Opcjach, Dźwięk i muzyka, Głośność poszczególnych dźwięków. Są ułożone według tego, co się robi w grze. W każdej grupie dźwięki są ułożone alfabetycznie według mówionej nazwy. Każda grupa to nagłówek: przechodź między nimi klawiszem H albo szukaj słowa wyszukiwarką przeglądarki.</p>
 
-<p>Grup jest 33:</p>
+<p>Grup jest 34:</p>
 <ol>
 <li>Orientacja i GPS: dźwięki: 38.</li>
 <li>Dźwięki miejsc: dźwięki: 40.</li>
 <li>Chodzenie i pływanie: dźwięki: 27.</li>
-<li>Pojazdy i jazda: dźwięki: 33.</li>
+<li>Pojazdy i jazda: dźwięki: 38.</li>
 <li>Awarie, warsztat, benzyna i kradzież pojazdów: dźwięki: 16.</li>
 <li>Łodzie, helikoptery, pociąg, tramwaj i samolot: dźwięki: 25.</li>
 <li>Tuning, skoki, spadochron i nurkowanie: dźwięki: 27.</li>
 <li>Broń, strzał każdej z nich: dźwięki: 16.</li>
-<li>Walka, celowanie i rany: dźwięki: 34.</li>
+<li>Walka, celowanie i rany: dźwięki: 35.</li>
 <li>Policja i służby ratunkowe: dźwięki: 37.</li>
-<li>Ludzie na ulicy i zwierzęta: dźwięki: 21.</li>
-<li>Dom, kuchnia i jedzenie: dźwięki: 26.</li>
+<li>Ludzie na ulicy i zwierzęta: dźwięki: 22.</li>
+<li>Dom, kuchnia i jedzenie: dźwięki: 32.</li>
 <li>Sklepy, pieniądze i przedmioty: dźwięki: 14.</li>
-<li>Menu, telefon i komunikaty gry: dźwięki: 33.</li>
+<li>Menu, telefon i komunikaty gry: dźwięki: 34.</li>
 <li>Misje, praca, reputacja i nastrój: dźwięki: 21.</li>
 <li>Terytoria i bandy: dźwięki: 26.</li>
 <li>Gra online i odgrywanie ról: dźwięki: 13.</li>
 <li>Gry planszowe, karaoke i turnieje: dźwięki: 22.</li>
 <li>Łowienie, kasyno i gry: dźwięki: 39.</li>
+<li>Automaty i nowe biznesy: dźwięki: 10.</li>
 <li>Kościoły, msze, odpusty i śluby: dźwięki: 22.</li>
 <li>Stadion, teatr, koncerty, uniwersytet i biblioteka: dźwięki: 34.</li>
 <li>Kopalnia, wieś i prom: dźwięki: 26.</li>
@@ -171,7 +179,7 @@ li { margin-bottom: .3em; }
 <li>Skoki, fachy i zlecenia: dźwięki: 22.</li>
 <li>Otoczenie i pogoda: dźwięki: 43.</li>
 <li>Związki, tylko z treściami dla dorosłych: dźwięki: 12.</li>
-<li>Substancje i handel, tylko z treściami dla dorosłych: dźwięki: 17.</li>
+<li>Substancje i handel, tylko z treściami dla dorosłych: dźwięki: 20.</li>
 </ol>
 <h3>Orientacja i GPS</h3>
 <p>Dźwięki: 38. To podstawa dostępności gry. Jeśli je zmienisz, niech dalej będą krótkie, wyraźne i łatwe do zlokalizowania w przestrzeni. Lokalizatory grają w pętli z miejsca, gdzie jest przedmiot albo misja.</p>
@@ -291,16 +299,18 @@ li { margin-bottom: .3em; }
 <li><code>choque_pared</code>: Zderzenie ze ścianą. Próbował[eś|aś] iść prosto w ścianę. Trwa 0,12 sekund.</li>
 </ul>
 <h3>Pojazdy i jazda</h3>
-<p>Dźwięki: 33. Silniki grają w pętli, a gra podnosi ich ton razem z prędkością. Nagraj silnik na wolnych obrotach, przy stałych obrotach.</p>
+<p>Dźwięki: 38. Silniki grają w pętli, a gra podnosi ich ton razem z prędkością. Nagraj silnik na wolnych obrotach, przy stałych obrotach.</p>
 <ul>
 <li><code>puerta_coche</code>: Drzwi pojazdu. Wsiadasz do pojazdu albo z niego wysiadasz. Trwa 0,18 sekund.</li>
 <li><code>claxon_bici</code>: Dzwonek rowerowy. Dzwonek roweru. Trwa 0,54 sekund.</li>
 <li><code>frenazo</code>: Gwałtowne hamowanie. Pojazd gwałtownie hamuje albo wpada w poślizg. Trwa 0,90 sekund.</li>
+<li><code>freno_aire</code>: Hamulec pneumatyczny. Trzask zaworu i gwałtownie uciekające powietrze: zwalniasz hamulec TIR-a albo zatrzymujesz się nim na przystanku przy drodze. Trwa 0,95 sekund.</li>
 <li><code>casco_moto</code>: Kask. Szelest wyściółki i kliknięcie sprzączki: zakładasz lub zdejmujesz kask, wsiadając na motocykl lub z niego zsiadając. Trwa 0,80 sekund.</li>
 <li><code>intermitente</code>: Kierunkowskaz. Zapowiedział[eś|aś] skręt na najbliższym skrzyżowaniu. Brzmi, dopóki nie skręcisz. Odtwarzany w pętli. Trwa 0,80 sekund.</li>
 <li><code>claxon_camion</code>: Klakson ciężarówki. Klakson ciężarówki albo autobusu. Trwa 0,70 sekund.</li>
 <li><code>claxon</code>: Klakson samochodu. Trąbisz albo trąbi na ciebie inny kierowca. Twój szofer trąbi dwa razy po przyjeździe, a twój mechanik, gdy zostawia ci pojazd. Trwa 0,45 sekund.</li>
 <li><code>rodadura</code>: Koła na asfalcie. Szum opon twojego pojazdu. Tym głośniejszy, im szybciej jedziesz. Odtwarzany w pętli. Trwa 1,44 sekund.</li>
+<li><code>grava_ruedas</code>: Koła na żwirze. Niski szum i mnóstwo podskakujących kamyków: jedziesz drogą gruntową. Brzmi głośniej, im szybciej jedziesz. Odtwarzany w pętli. Trwa 1,52 sekund.</li>
 <li><code>choque_leve</code>: Lekkie zderzenie. Otarcie albo lekkie uderzenie pojazdem. Trwa 0,30 sekund.</li>
 <li><code>claxon_helados</code>: Melodyjka furgonetki z lodami. Furgonetka z lodami zamiast klaksonu gra swoją melodyjkę. Trwa 1,47 sekund.</li>
 <li><code>choque</code>: Mocne zderzenie. Mocne uderzenie pojazdem: zostaje uszkodzony. Trwa 0,60 sekund.</li>
@@ -315,12 +325,15 @@ li { margin-bottom: .3em; }
 <li><code>motor_electrico</code>: Silnik motocykla elektrycznego. Czyste buczenie, które rośnie z prędkością, prawie bezgłośne: elektryczny Voltio. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
 <li><code>motor_coche</code>: Silnik samochodu. Silnik samochodu. Ton rośnie z prędkością. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
 <li><code>motor_superdeportivo</code>: Silnik supersamochodu. Silnik supersamochodów, takich jak Zafiro Relámpago albo Tormenta Ónice: dwanaście cienkich cylindrów, wyższy i okrąglejszy niż w samochodzie sportowym. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
+<li><code>motor_trailer</code>: Silnik TIR-a. Duży, niski diesel z terkotem wtryskiwaczy i świstem turbiny: TIR z naczepą. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
 <li><code>motor_tractor</code>: Silnik traktora. Silnik traktora, powolny i nierówny. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
 <li><code>motor_rv_volquete</code>: Silnik wywrotki z kamieniołomu. Wywrotka z kamieniołomów Rocaviva: niski, kulejący diesel, z klekotem wychylnej skrzyni. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
 <li><code>crucero_soltar</code>: Stała prędkość wyłączona. Kliknięcie i dwa opadające piknięcia: prędkość znowu jest swobodna. Także gdy przerywasz serię strzałów jednym naciśnięciem. Trwa 0,50 sekund.</li>
 <li><code>crucero_fijar</code>: Stała prędkość włączona. Kliknięcie i dwa rosnące piknięcia: samochód utrzymuje ustawioną prędkość, bez trzymania strzałki w górę. Trwa 0,50 sekund.</li>
+<li><code>marcha_atras</code>: Sygnał cofania. Ostry, powtarzający się sygnał: TIR jedzie na wstecznym. Trwa 0,34 sekund.</li>
 <li><code>caida_moto</code>: Upadek z motocykla. Głuche uderzenie, blacha i plastik szurają po asfalcie: rozbiłeś się na motocyklu i upadłeś. Trwa 2,00 sekund.</li>
 <li><code>arranque</code>: Uruchomienie silnika. Uruchamiasz silnik pojazdu. Trwa 0,90 sekund.</li>
+<li><code>bascula_camion</code>: Waga samochodowa. Trzy uderzenia osi o stalową platformę, skrzypiąca pod ciężarem blacha i wychodzący kwit: ważą cię na wadze przy drodze. Trwa 3,20 sekund.</li>
 <li><code>motor_apagar</code>: Wyłączenie silnika. Przekręcasz kluczyk, a silnik zwalnia obroty, aż staje: wyłączyłeś go klawiszem Shift+E. Odtwarzany w pętli. Trwa 1,29 sekund.</li>
 <li><code>cinturon_abrochar</code>: Zapinanie pasa. Osoba, która ci towarzyszy, wsiada z tobą do samochodu i zapina pas: szelest taśmy i kliknięcie zamka z jej fotela. Trwa 0,55 sekund.</li>
 <li><code>suspension</code>: Zawieszenie. Przy dobrej prędkości koła przechodzą z jednej nawierzchni na drugą i czuje to zawieszenie. To nie krawężnik: on ostrzega, że zjeżdżasz z jezdni. Trwa 0,34 sekund.</li>
@@ -428,7 +441,7 @@ li { margin-bottom: .3em; }
 <li><code>disparo_corredera</code>: Strzał ze strzelby pompowej. Niski huk, a za nim przeładowanie. Trwa 1,10 sekund.</li>
 </ul>
 <h3>Walka, celowanie i rany</h3>
-<p>Dźwięki: 34. Przeładowania, trafienia, ciosy, dźwięki celowania i to, co słychać, gdy ktoś zostaje ranny.</p>
+<p>Dźwięki: 35. Przeładowania, trafienia, ciosy, dźwięki celowania i to, co słychać, gdy ktoś zostaje ranny.</p>
 <ul>
 <li><code>alarma_robo</code>: Alarm przy strzeżonej kradzieży. Dwa gwizdki i dzwonek: zabrałeś to, czego pilnowali, a strażnicy idą po ciebie. Zgub ich albo ich załatw. Trwa 2,40 sekund.</li>
 <li><code>latido</code>: Bicie serca. Zostało ci bardzo mało zdrowia: wylecz się albo się ukryj. Odtwarzany w pętli. Trwa 1,00 sekund.</li>
@@ -444,6 +457,7 @@ li { margin-bottom: .3em; }
 <li><code>dolor_mujer</code>: Jęk kobiety. Zranił[eś|aś] kobietę. Trwa 0,30 sekund.</li>
 <li><code>dolor_npc</code>: Jęk mężczyzny. Zranił[eś|aś] mężczyznę. Trwa 0,28 sekund.</li>
 <li><code>muerte_npc</code>: Ktoś pada. Ktoś pada trafiony. Trwa 0,70 sekund.</li>
+<li><code>noqueado</code>: Ktoś pada znokautowany. Ciało osuwa się na ziemię i słychać stłumiony jęk z ciężkim oddechem: ktoś został znokautowany, ale żyje. Trwa 2,05 sekund.</li>
 <li><code>curar</code>: Leczenie. Odzyskujesz zdrowie albo karetka udziela pomocy rannym. Trwa 0,78 sekund.</li>
 <li><code>tono_golpe</code>: Nadchodzi cios. Świst powietrza szybko narastający, od wroga: zaraz uderzy cię z bliska. Schyl się teraz, żeby uniknąć ciosu. Trwa 0,30 sekund.</li>
 <li><code>desarme</code>: Odebrać komuś broń. Gołymi rękami i E: szarpanina, dwa suche uderzenia w nadgarstek i broń, która zmienia właściciela. Trwa 1,20 sekund.</li>
@@ -507,12 +521,13 @@ li { margin-bottom: .3em; }
 <li><code>reserva_encargo</code>: Zlecenie rezerwy. Pisk szyfrowanego radia: jako agent specjalny w rezerwie dostajesz zlecenie. Na górze telefonu je przyjmujesz albo odrzucasz. Trwa 1,10 sekund.</li>
 </ul>
 <h3>Ludzie na ulicy i zwierzęta</h3>
-<p>Dźwięki: 21. Głosy bez słów, kroki innych i pies.</p>
+<p>Dźwięki: 22. Głosy bez słów, kroki innych i pies.</p>
 <ul>
 <li><code>escozor</code>: Jęk od pieczenia. Ten, kogo trafiłeś gazem pieprzowym, jęczy i łapie się za twarz: przez kilka sekund nic ci nie może zrobić. Trwa 1,00 sekund.</li>
 <li><code>tos</code>: Kaszel. Ktoś kaszle: ten, kto dostał gazem pieprzowym, z miejsca, w którym jest, albo ty, jeśli cię dosięgnął. Trwa 0,85 sekund.</li>
 <li><code>carterista_tiron</code>: Kieszonkowiec. Głuche szturchnięcie, szybki szelest ubrań i kilka monet: w tłumie kieszonkowiec zabrał ci pieniądze. Trwa 0,90 sekund.</li>
 <li><code>paso_npc</code>: Kroki innej osoby. Ktoś idzie blisko ciebie. Trwa 0,08 sekund.</li>
+<li><code>vaca</code>: Krowa. Krowa muczy w gospodarstwie: słyszysz ją przy codziennych pracach. Trwa 2,00 sekund.</li>
 <li><code>grito</code>: Krzyk. Krzyk: twój, żeby spłoszyć ludzi, albo wroga, który cię zauważył i ostrzega swoich. Trwa 0,75 sekund.</li>
 <li><code>grito_hombre</code>: Krzyk przestraszonego mężczyzny. Mężczyzna krzyczy ze strachu i ucieka. Trwa 0,63 sekund.</li>
 <li><code>grito_mujer</code>: Krzyk przestraszonej kobiety. Kobieta krzyczy ze strachu i ucieka. Trwa 0,72 sekund.</li>
@@ -532,8 +547,10 @@ li { margin-bottom: .3em; }
 <li><code>mascota_coger</code>: Złapać zwierzę. Szelest ubrania i spokojne mruczenie: już trzymasz zwierzę na rękach. Trwa 1,60 sekund.</li>
 </ul>
 <h3>Dom, kuchnia i jedzenie</h3>
-<p>Dźwięki: 26. Jedzenie, picie, gotowanie w domu i dzwonek do drzwi.</p>
+<p>Dźwięki: 32. Jedzenie, picie, gotowanie w domu i dzwonek do drzwi.</p>
 <ul>
+<li><code>sueno_sobresalto</code>: Budzisz się gwałtownie. Głuchy cios bębna, szarpnięcie liny i gwałtowny wdech: budzisz się nagle ze snu albo z koszmaru. Trwa 1,30 sekund.</li>
+<li><code>sueno_salir</code>: Budzisz się spokojnie. Ten sam akord od tyłu, który się wznosi i rozjaśnia, i głęboki oddech: budzisz się spokojnie ze snu. Trwa 2,40 sekund.</li>
 <li><code>plato_servido</code>: Danie podane. Danie gotowe: talerz na stole i sztućce. Trwa 0,90 sekund.</li>
 <li><code>timbre</code>: Dzwonek do drzwi. Ktoś dzwoni do twoich drzwi: przyjechało jedzenie zamówione z dowozem. Dwie nuty, ding, dong. Trwa 1,30 sekund.</li>
 <li><code>cocina_hervir</code>: Gotowanie, garnek. Gotujesz w garnku: bulgocząca woda. Trwa 2,40 sekund.</li>
@@ -558,8 +575,12 @@ li { margin-bottom: .3em; }
 <li><code>sueno_cumplido</code>: Spełnione marzenie. Dzwoneczek i cztery wznoszące się nuty, które wybrzmiewają: spełniło się marzenie kogoś, kogo znasz. Trwa 2,60 sekund.</li>
 <li><code>cisterna</code>: Spłuczka. Był[eś|aś] w toalecie: przycisk, spływająca woda i napełniająca się spłuczka. Trwa 3,40 sekund.</li>
 <li><code>olisquear</code>: Strażnik węszy. Trzy krótkie wdechy nosem: podczas skradania się strażnik wyczuł cię, zanim cię zobaczył. Nie ruszaj się albo odejdź. Trwa 0,90 sekund.</li>
+<li><code>amb_pesadilla</code>: Tło koszmaru. Niski brzęczący pomruk, który oddycha, odległe bicie serca i od czasu do czasu metaliczne skrobanie: w tle koszmaru. Odtwarzany w pętli. Trwa 5,70 sekund.</li>
+<li><code>amb_sueno</code>: Tło ładnego snu. Ciepłe i odległe łoże dźwięku z pojedynczymi unoszącymi się nutami: w tle, gdy śnisz coś ładnego. Odtwarzany w pętli. Trwa 7,60 sekund.</li>
 <li><code>mudanza_irse</code>: Wyprowadzasz się. Podnoszone pudło, klucze odkładane na stół, powoli zamykane drzwi i oddalająca się walizka na kółkach: wyprowadzasz się od partnera lub partnerki. Trwa 3,20 sekund.</li>
+<li><code>sueno_entrar</code>: Zaczynasz śnić. Łagodny akord dzwoneczków, który opada i oddala się, z długim westchnieniem, jak zapadanie się w poduszkę: zaczynasz śnić. Trwa 2,60 sekund.</li>
 <li><code>calle_frio</code>: Zimno albo deszcz na ulicy. Świszczący wiatr, krople na kartonie i dreszcz: deszcz albo zimno nie dają ci dobrze spać na ulicy. Trwa 2,60 sekund.</li>
+<li><code>sueno_giro</code>: Zwrot bez logiki w śnie. Wir nut od tyłu, który się wykrzywia i zatrzymuje: coś zmienia się w śnie bez żadnej logiki. Trwa 1,50 sekund.</li>
 </ul>
 <h3>Sklepy, pieniądze i przedmioty</h3>
 <p>Dźwięki: 14. Kupowanie, zarabianie i podnoszenie rzeczy.</p>
@@ -580,7 +601,7 @@ li { margin-bottom: .3em; }
 <li><code>suministro_encargo</code>: Zlecenie dostawy. Przyjmujesz zlecenie dostawy albo dowiadujesz się, kto trzyma towar: długopis skrobiący w notesie i zamykany notes. Trwa 0,95 sekund.</li>
 </ul>
 <h3>Menu, telefon i komunikaty gry</h3>
-<p>Dźwięki: 33. Krótkie dźwięki interfejsu. Powinny być krótkie i dyskretne.</p>
+<p>Dźwięki: 34. Krótkie dźwięki interfejsu. Powinny być krótkie i dyskretne.</p>
 <ul>
 <li><code>tertulia_sintonia</code>: Audycja publicystyczna w radiu. Cztery metaliczne nuty jak z radia: zaczyna się nocna audycja publicystyczna w stacji informacyjnej. Trwa 2,00 sekund.</li>
 <li><code>error</code>: Błąd. Tego nie da się teraz zrobić. Trwa 0,22 sekund.</li>
@@ -608,6 +629,7 @@ li { margin-bottom: .3em; }
 <li><code>gallo</code>: Świt. Jest siódma rano: pieje kogut. Trwa 1,10 sekund.</li>
 <li><code>movil</code>: Telefon. Otwierasz telefon albo przychodzi połączenie lub wiadomość. Trwa 0,22 sekund.</li>
 <li><code>tertulia_llamada</code>: Telefon do audycji. Podwójny dzwonek telefonu słyszany w radiu: dzwoni słuchacz do audycji albo dzwonisz ty. Trwa 1,50 sekund.</li>
+<li><code>movil_vibra</code>: Telefon wibruje. Dwa krótkie bzyczenia, jak telefon wibrujący na stole albo w kieszeni: przychodzi połączenie lub wiadomość, gdy telefon jest w trybie wibracji. Trwa 1,00 sekund.</li>
 <li><code>nivel</code>: Wzrost umiejętności. Poprawił[eś|aś] jazdę, celność, wytrzymałość albo łowienie. Trwa 0,80 sekund.</li>
 <li><code>portatil_cerrar</code>: Zamykasz laptopa. Opadająca klapa, miękkie stuknięcie i kliknięcie magnesu: zamykasz laptopa albo zostawiasz go w domu podłączonego do prądu. Trwa 0,60 sekund.</li>
 <li><code>dialogo</code>: Zdanie dialogu. Zaczyna się zdanie dialogu. Trwa 0,05 sekund.</li>
@@ -756,6 +778,20 @@ li { margin-bottom: .3em; }
 <li><code>pez_pica</code>: Łowienie, branie. Ryba złapała haczyk: pociągnij od razu, przed upływem sekundy. Trwa 0,60 sekund.</li>
 <li><code>pesca_lanzar</code>: Łowienie, zarzucenie haczyka. Zarzucasz wędkę: haczyk wpada do wody. Trwa 1,15 sekund.</li>
 <li><code>carrete</code>: Łowienie, zwijanie żyłki. Zwijasz żyłkę kołowrotkiem. Trwa 0,90 sekund.</li>
+</ul>
+<h3>Automaty i nowe biznesy</h3>
+<p>Dźwięki: 10. Automaty w każdym miejscu (bębny, wygrana, wielka kumulacja i koło fortuny) i to, co słychać w nowych biznesach: myjnia, kino, drukarnia, biuro administracyjne, salon gier i twoja stacja radiowa.</p>
+<ul>
+<li><code>tragaperras_giro</code>: Automat, bębny. Kręcisz: bębny szybko klekoczą i zatrzymują się jeden po drugim z suchym stuknięciem. Trwa 1,70 sekund.</li>
+<li><code>tragaperras_bote</code>: Automat, wielka kumulacja albo darmowe obroty. Dzwonki, które nie milkną, syrena i deszcz monet: Wielka Kumulacja albo trzy gwiazdy z darmowymi obrotami. Trwa 3,20 sekund.</li>
+<li><code>tragaperras_premio</code>: Automat, wygrana. Wygrany obrót: dzwoneczki w górę i monety spadające na tackę. Trwa 1,50 sekund.</li>
+<li><code>imprenta_billetes</code>: Drukarnia nocą. Uderzenie prasy i wychodzący arkusz, raz za razem: drukarnia rusza. Trwa 3,00 sekund.</li>
+<li><code>emisora_sintonia</code>: Dżingiel twojej stacji. Pięć nut z akordem, jak w radiu: zaczyna się twoja audycja. Trwa 2,30 sekund.</li>
+<li><code>rueda_fortuna</code>: Koło fortuny. Koło kręci się z grzechotką, zwalnia i zatrzymuje się na jednym polu. Trwa 3,40 sekund.</li>
+<li><code>lavado_coches</code>: Myjnia samochodowa. Strumień wody pod ciśnieniem i obracające się szczotki: myjesz swój pojazd. Trwa 3,00 sekund.</li>
+<li><code>sello_documentos</code>: Pieczątka biura administracyjnego. Stuknięcie w poduszkę z tuszem i uderzenie pieczątki w papier: nowe papiery. Trwa 0,70 sekund.</li>
+<li><code>proyector_cine</code>: Projektor w kinie. Terkot taśmy filmowej i buczenie silnika: zaczyna się seans. Trwa 3,00 sekund.</li>
+<li><code>recreativo_ambiente</code>: Salon gier. Piski i melodyjki automatów zewsząd: grasz partię w salonie gier. Trwa 3,00 sekund.</li>
 </ul>
 <h3>Kościoły, msze, odpusty i śluby</h3>
 <p>Dźwięki: 22. To, co słychać w kościele i podczas ceremonii: kamienna nawa, dzwony, organy, śpiew, procesja na ulicach i ślub. Nawa i orkiestra procesji powtarzają się bez przerwy: koniec musi łączyć się z początkiem.</p>
@@ -1101,11 +1137,13 @@ li { margin-bottom: .3em; }
 <li><code>joya_quitar</code>: Zdjąć biżuterię. Gasnący błysk i otwierający się zatrzask: zdejmujesz biżuterię i wraca ona do szkatułki. Trwa 0,60 sekund.</li>
 </ul>
 <h3>Substancje i handel, tylko z treściami dla dorosłych</h3>
-<p>Dźwięki: 17. Każda substancja ma swój dźwięk przy zażyciu, żeby dało się ją rozpoznać bez patrzenia.</p>
+<p>Dźwięki: 20. Każda substancja ma swój dźwięk przy zażyciu, żeby dało się ją rozpoznać bez patrzenia.</p>
 <ul>
+<li><code>amb_sin_voluntad</code>: Bez woli. Przytłumione tło, jakby słyszane z wnętrza akwarium, z powolnym pulsem: ciało idzie samo, a ty nie rządzisz. Odtwarzany w pętli. Trwa 3,70 sekund.</li>
 <li><code>tomar_polvo</code>: Biały proszek. Bierzesz biały proszek: karta i wciągnięcie. Trwa 1,00 sekund.</li>
 <li><code>precio_escasez</code>: Cena przy niedoborze. U dostawcy ta substancja jest dziś bardzo droga. Trwa 0,51 sekund.</li>
 <li><code>trato</code>: Dobity targ. Kupił[eś|aś] albo sprzedał[eś|aś] towar: banknoty i paczka zmieniająca właściciela. Trwa 0,90 sekund.</li>
+<li><code>voluntad_vuelve</code>: Dochodzisz do siebie. Wdech, który gwałtownie się wznosi, i ton, który wynurza się na powierzchnię: znów rządzisz swoim ciałem. Trwa 1,80 sekund.</li>
 <li><code>tomar_copa</code>: Drink. Pijesz alkohol: nalewanie i toast. Trwa 1,30 sekund.</li>
 <li><code>tomar_cristal</code>: Kryształ. Bierzesz kryształ: trzeszczy. Trwa 1,50 sekund.</li>
 <li><code>rechazo</code>: Odmowa. Tej osoby nie interesuje to, co oferujesz. Trwa 0,22 sekund.</li>
@@ -1114,6 +1152,7 @@ li { margin-bottom: .3em; }
 <li><code>paisano</code>: Policjant po cywilnemu. Kupujący był policjantem po cywilnemu. Trwa 1,10 sekund.</li>
 <li><code>sobredosis</code>: Przedawkowanie. Przesadził[eś|aś]: serce zwalnia, słychać ciągły pisk i lądujesz w szpitalu. Trwa 3,20 sekund.</li>
 <li><code>tomar_pastillas</code>: Tabletki. Bierzesz tabletkę: blister i łyk. Trwa 0,90 sekund.</li>
+<li><code>voluntad_pierde</code>: Tracisz wolę. Ton, który dusi się i tonie, jak pod wodą, z oddalającym się piskiem: substancja odbiera ci wolę, a ciało idzie samo. Trwa 2,20 sekund.</li>
 <li><code>tomar_hierba</code>: Trawka. Palisz trawkę: zapalniczka, zaciągnięcie i dym. Trwa 1,60 sekund.</li>
 <li><code>tomar_keta</code>: Wziąć ketę. Bierzesz ketę: wyskakująca zatyczka i pusta głębia, która się oddala. Trwa 1,60 sekund.</li>
 <li><code>tomar_caballo</code>: Wziąć konia. Bierzesz konia: niski, otulający spokój i puls, który zwalnia. Trwa 2,20 sekund.</li>

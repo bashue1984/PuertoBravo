@@ -269,7 +269,7 @@ def test_cafe_capturado_no_cobra_ni_consume_para_un_contexto_invalido(robot, mod
     assert (p.j.dinero, p.j.hambre, p.j.sed, p.j.salud, p.reloj, p.app.pila) == antes
 
 
-def test_cafe_sin_fondos_y_sin_necesidad_no_cobra(robot):
+def test_cafe_rechaza_sin_fondos_pero_cobra_consumo_sin_hambre(robot):
     p, s, l, padre, carta = _cafe(robot)
     accion = next(o.accion for o in carta.opciones if o.texto.startswith("Sándwich mixto:"))
     p.j.dinero = p.j.banco = 0
@@ -279,7 +279,8 @@ def test_cafe_sin_fondos_y_sin_necesidad_no_cobra(robot):
     p.j.dinero = 100
     p.j.salud, p.j.hambre, p.j.sed = p.j.salud_max, 0, 0
     accion()
-    assert p.j.dinero == 100 and p.j.hambre == 0
+    assert p.j.dinero == 100 - int(4 * p.mercado("comida", l.id))
+    assert p.j.hambre == p.j.sed == 0 and p.j.salud == p.j.salud_max
 
 
 @pytest.mark.parametrize("cubierto", [False, True])

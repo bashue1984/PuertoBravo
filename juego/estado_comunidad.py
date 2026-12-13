@@ -9,4 +9,11 @@ class EstadoComunidad(Estado):
         ("equipo", "equipo_especial", {}),
         ("rehabilitaciones", "rehabilitaciones", {}),
         ("doble", "doble_jugador", {}),
+        ("alma", "alma", {}),
+        ("patrimonio", "patrimonio", {}),
+        ("bienestar", "bienestar_social", {}),
+        ("movilidad", "apoyos_movilidad", {}),
+        ("empresa_temporal", "empresa_temporal", {}),
+        ("produccion_sustancias", "produccion_sustancias", {}),
+        ("comida", "comida_peligrosa", {}),
     )

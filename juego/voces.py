@@ -18,12 +18,11 @@ Sirve igual para las misiones del juego que para las de los mods. No hace falta 
 frases sin archivo las sigue diciendo el lector de pantalla. El editor de mods escribe el guion completo
 de un mod, con el nombre de archivo de cada frase, para repartirlo entre quienes vayan a grabar.
 """
-from .rutas_audio import sistema as _ruta_fs
 from .i18n import tr
 import os
 import re
 
-from . import genero, registro, rutas
+from . import genero, registro, rutas, voces_revision
 from . import i18n
 
 EXT = (".ogg", ".wav", ".flac", ".mp3")
@@ -235,7 +234,8 @@ def refrescar():
 
 
 def buscar(mision, paso, frase, forma=""):
-    return _archivos().get((nombre(mision, paso, frase) + forma).lower())
+    ruta = _archivos().get((nombre(mision, paso, frase) + forma).lower())
+    return None if voces_revision.obsoleta(ruta) else ruta
 
 
 # Las frases que dependen de quién sea el protagonista se graban en varias formas. El nombre del archivo lleva detrás:
@@ -300,7 +300,7 @@ def formas(quien, texto):
 
 def de_dialogo(mision, paso, lineas, j, *, p=None):
     """La grabación de cada frase de un paso de diálogo para este protagonista (None donde no hay). None si no hay ninguna."""
-    lista, generadas = [], None
+    lista = []
     for n, linea in enumerate(lineas):
         quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
         original = texto
@@ -310,15 +310,8 @@ def de_dialogo(mision, paso, lineas, j, *, p=None):
         if f is not None:
             lista.append(buscar(mision, paso, n, f))
             continue
-        if generadas is None:                                # las de su nombre: las que se le hayan generado ya
-            from . import vozgen
-            generadas = vozgen.Personaje.de_jugador(j).carpeta()
-        ruta = os.path.join(generadas, nombre(mision, paso, n) + ".ogg")
-        if os.path.exists(_ruta_fs(ruta)) and os.path.exists(_ruta_fs(ruta + ".txt")):
-            lista.append(ruta)
-        else:
-            from . import sonidos_personaje
-            lista.append(sonidos_personaje.dialogo_legado(j, mision, paso, n, quien, original))
+        from . import sonidos_personaje
+        lista.append(sonidos_personaje.dialogo_legado(j, mision, paso, n, quien, original))
     if p is not None:
         from . import voces_protagonista
         lista = voces_protagonista.completar(p, mision, paso, lineas, lista)

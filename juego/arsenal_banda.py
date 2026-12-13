@@ -250,8 +250,51 @@ class Arsenal(Subsistema):
                 m.refrescar(False)
             return f
 
+        def dejar_balas(ident):
+            def f():                                             # tus balas de reserva, sin soltar el arma (foro 1053)
+                m_ = j.armas.get(ident) or {}
+                n = int(m_.get("reserva", 0))
+                if n <= 0:
+                    p.app.son("error")
+                    return app.decir(tr("No te quedan balas de reserva de {arma}.").format(arma=self.nombre_arma(ident)), True)
+                m_["reserva"] = 0
+                self.j.arsenal.municion[ident] = int(self.j.arsenal.municion.get(ident, 0)) + n
+                self.apuntar(tr("dejas {n} balas de {arma}").format(n=n, arma=self.nombre_arma(ident)))
+                p.son("recarga", cat="interfaz", vol=0.7)
+                app.decir(tr("Dejas en el armero {n} balas de {arma}. Te quedas con las del cargador.").format(n=n, arma=self.nombre_arma(ident)), True)
+                m.refrescar(False)
+            return f
+
+        def comprar_balas(ident, veces=1):
+            def f():                                             # se encargan y las traen al armero (foro 1053)
+                d = self._arma(ident)
+                n, precio = int(d.get("balas", 0) or 0) * veces, int(d.get("precio_balas", 0) or 0) * veces
+                if n <= 0 or precio <= 0 or not p.pagar(precio):
+                    return
+                self.j.arsenal.municion[ident] = int(self.j.arsenal.municion.get(ident, 0)) + n
+                self.apuntar(tr("compras {n} balas de {arma}").format(n=n, arma=self.nombre_arma(ident)))
+                p.son("dinero", cat="interfaz")
+                app.decir(tr("Te traen al armero {n} balas de {arma}.").format(n=n, arma=self.nombre_arma(ident)), True)
+                m.refrescar(False)
+            return f
+
+        def de_fuego():
+            """Las armas de fuego que importan en el armero: las que hay, las que llevan los tuyos y las tuyas."""
+            ids = set(i for i, n in self.j.arsenal.armas.items() if n) | set(i for eq in self.j.arsenal.equipo.values() for i in (eq.get("pri"), eq.get("sec")) if i)
+            ids |= set(i for i in j.armas if i != "punos")
+            return [i for i in sorted(ids) if self._arma(i).get("tipo") == "fuego" and int(self._arma(i).get("precio_balas", 0) or 0) > 0]
+
         def ops():
             lista = [Opcion(lambda: self.resumen(), ayuda=tr("Las armas y la munición de tu banda. Lo que das a cada uno se elige en su ficha, en Tu banda."))]
+            if modo(p) == "municion":
+                for ident in de_fuego():
+                    d = self._arma(ident)
+                    if ident in j.armas:
+                        lista.append(Opcion(lambda ident=ident: tr("Dejar tus balas de reserva de {arma}: llevas {n}").format(arma=self.nombre_arma(ident), n=int(j.armas[ident].get("reserva", 0))),
+                                            dejar_balas(ident), ayuda=tr("Pasan al armero para los tuyos. Te quedas el arma con lo que tenga el cargador.")))
+                    lista.append(Opcion(tr("Comprar {b} balas de {arma} para el armero: {e} euros").format(b=d.get("balas", 0), arma=self.nombre_arma(ident), e=d.get("precio_balas", 0)),
+                                        comprar_balas(ident), ayuda=tr("Te las traen al armero, para que las gasten los tuyos. Mayúsculas Intro compra varias cajas de una vez."),
+                                        varios=lambda n, ident=ident: comprar_balas(ident, n)()))
             for ident in getattr(p, "orden_armas", list(j.armas)):
                 if ident in j.armas and ident != "punos" and self.usable(ident):
                     lista.append(Opcion(tr("Dejar en el armero tu {arma}").format(arma=self.nombre_arma(ident)), dejar(ident),

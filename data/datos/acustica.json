@@ -18,7 +18,10 @@
       "gente_murmullo": "murmullo",
       "gente_huida": "grito",
       "gente_risa": "risa",
-      "gente_risa_pct": 20
+      "gente_risa_pct": 20,
+      "callar_dentro": [
+        "sirena"
+      ]
     }
   ],
   "grupos_sonido": [

@@ -109,3 +109,198 @@ class EstadoNegocios(Estado):
 class EstadoMundoAbierto(Estado):
     """j.mundo_abierto (mundo_abierto.py): las localidades que ya se han abierto."""
     CAMPOS = (("abiertas", "ma_abiertas", []),)
+
+
+class EstadoClientela(Estado):
+    """j.clientela (clientela.py, 1.8.6): los clientes y las ventas de hoy, los repartos en camino y los avisos de tu plantilla."""
+    CAMPOS = (("hoy", "cl_hoy", {}),                 # {id del negocio: {"c": clientes, "v": ventas, "p": perdidas, "agot": [secciones], "q", "e"}}
+              ("parte", "cl_parte", []),             # el parte de ayer, frase a frase
+              ("avisos", "cl_avisos", []),           # lo que espera tu respuesta: [{"local", "tipo", "hasta", "texto", ...}]
+              ("repartos", "cl_repartos", []),       # [{"local", "llenar": {sección: cuántas}, "llega": minuto, "empresa"}]
+              ("averias", "cl_averias", []),         # los negocios con una avería sin arreglar
+              ("incendio", "cl_incendio", []),       # los que han tenido un incendio hoy
+              ("rival", "cl_rival", {}),             # {id del negocio: hasta qué día le quita clientes un rival}
+              ("llamadas_hoy", "cl_llamadas_hoy", 0),
+              ("ultima", "cl_ultima", None),         # el último minuto del juego en que se contaron los clientes
+              ("t_sonido", "cl_t_sonido", 0.0))      # segundos hasta el siguiente sonido de clientela, si estás dentro
+
+
+class EstadoBandaNegocios(Estado):
+    """j.banda_negocios (banda_negocios.py, 1.8.6): los turnos de los tuyos en tus negocios y las sisas que esperan."""
+    CAMPOS = (("ultima", "bn_ultima", None),         # el último minuto del juego en que se miraron los turnos
+              ("pillados", "bn_pillados", []),       # [{"id", "n", "local", "euros", "dia"}]: sisas pilladas que esperan tu decisión
+              ("total", "bn_total", 0))              # lo que han dejado los turnos desde siempre
+
+
+class EstadoBandaViva(Estado):
+    """j.banda_viva (banda_viva.py, banda_tareas.py, banda_romance.py y banda_chofer.py, 1.8.6, issue 139): la vida de tu banda."""
+    CAMPOS = (("relaciones", "bv_relaciones", {}),   # {"id1-id2": de -100 a 100}: cómo se llevan dos de los tuyos
+              ("parejas", "bv_parejas", []),         # [[id1, id2]]: los tuyos que son pareja entre ellos
+              ("avisos", "bv_avisos", []),           # lo que espera tu respuesta: [{"tipo", "id", "otro", "texto", "hasta", ...}]
+              ("vigilados", "bv_vigilados", {}),     # {banda: hasta qué día la sigue uno de los tuyos}
+              ("romance", "bv_romance", {}),         # {id: {"afinidad", "pareja": bool, "desde", "citas", "ultima"}}: tú y alguien de tu banda
+              ("llamadas_hoy", "bv_llamadas_hoy", 0),
+              ("momento", "bv_momento", -1),         # el último día en que hicisteis algo juntos
+              ("opiniones", "bv_opiniones", []),     # lo último que han dicho de tus decisiones: [texto]
+              ("chofer", "bv_chofer", {}))           # {"id", "hasta"}: quien conduce por ti hoy
+
+
+class EstadoSaludVida(Estado):
+    """j.salud_vida (salud.py, 1.8.6, issue 141): las enfermedades, el seguro médico, las muletas y las cicatrices."""
+    CAMPOS = (("enferma", "sv_enferma", {}),          # {"id", "hasta", "desde"}: lo que tienes ahora
+              ("receta", "sv_receta", ""),            # la enfermedad para la que el médico te ha recetado algo
+              ("seguro", "sv_seguro", False), ("seguro_dias", "sv_seguro_dias", 0),
+              ("muletas", "sv_muletas", 0),           # hasta qué día vas con muletas
+              ("cicatrices", "sv_cicatrices", []),    # dónde tienes cicatrices
+              ("alergico", "sv_alergico", None),      # si eres alérgico (se decide la primera vez)
+              ("crema", "sv_crema", -1),              # el día en que te diste crema solar
+              ("sol", "sv_sol", 0.0),                 # minutos de sol en la arena
+              ("copas", "sv_copas", 0), ("copas_dia", "sv_copas_dia", -1), ("resaca", "sv_resaca", False),
+              ("pareja_mala", "sv_pareja_mala", 0), ("cuidada", "sv_cuidada", -1))
+
+
+class EstadoMovilVivo(Estado):
+    """j.movil_vivo (movil_vivo.py, 1.8.6, issue 141): las notificaciones, el buzón, las llamadas, el modo, el tono y la batería."""
+    CAMPOS = (("notifs", "mv2_notifs", []),           # [{"t", "tipo", "dia", "hora", "leida"}]
+              ("buzon", "mv2_buzon", []),             # [{"t", "dia", "hora"}]: los recados del buzón de voz
+              ("perdidas", "mv2_perdidas", 0),
+              ("llamada", "mv2_llamada", {}),         # {"tipo", "hasta", "recado"}: el número desconocido que está sonando
+              ("modo", "mv2_modo", "sonido"), ("tono", "mv2_tono", "movil"),
+              ("bateria", "mv2_bateria", 100.0))
+
+
+class EstadoFiestasMas(Estado):
+    """j.fiestas_mas (fiestas_mas.py, 1.8.6, issue 141): lo hecho en cada fiesta y los décimos del sorteo de Navidad."""
+    CAMPOS = (("hecho", "fm_hecho", {}),             # {qué: el día en que lo hiciste}
+              ("decimos", "fm_decimos", []),         # los números de tus décimos
+              ("sorteado", "fm_sorteado", -1))       # el día del último sorteo
+
+
+class EstadoCarnes(Estado):
+    """j.carnes (carnes.py, 1.8.6, issue 141): los carnés y licencias que tienes y el último día que te examinaste de cada uno."""
+    CAMPOS = (("tiene", "ca_tiene", []), ("intento", "ca_intento", {}))
+
+
+class EstadoOficiosJugados(Estado):
+    """j.oficios_jugados (oficios_jugados.py, 1.8.6, issue 141): {oficio: {"jornadas", "bien", "categoria", "ultima"}}."""
+    CAMPOS = (("oficios", "oj_oficios", {}),)
+
+
+class EstadoDeportes(Estado):
+    """j.deportes (deportes.py, 1.8.6, issue 141): la liga del barrio, lo que llevas de surf, las clases y tu caballo."""
+    CAMPOS = (("liga", "dp_liga", {}), ("surf", "dp_surf", 0), ("equitacion", "dp_equitacion", 0), ("caballo", "dp_caballo", {}))
+
+
+class EstadoMetas(Estado):
+    """j.metas (metas.py, 1.8.6, issue 141): tus metas de vida, las cumplidas y los resúmenes de cómo te va."""
+    CAMPOS = (("activas", "mt_activas", []), ("cumplidas", "mt_cumplidas", []), ("resumenes", "mt_resumenes", []),
+              ("semana", "mt_semana", 0), ("foto_semana", "mt_foto_semana", {}), ("estacion", "mt_estacion", ""),
+              ("foto_estacion", "mt_foto_estacion", {}), ("limpio_desde", "mt_limpio_desde", 0))
+
+
+class EstadoAlquiler(Estado):
+    """j.alquiler (alquileres.py, 1.8.6, issue 141): lo que tienes alquilado y desde qué día."""
+    CAMPOS = (("que", "al_que", ""), ("nombre", "al_nombre", ""), ("dia", "al_dia", -1))
+
+
+class EstadoFamiliaProta(Estado):
+    """j.familia_prota (familia_prota.py, 1.8.6, issue 141): el cariño con cada uno de tu familia y lo que te piden."""
+    CAMPOS = (("gente", "fp_gente", {}), ("favor", "fp_favor", {}), ("preocupada", "fp_preocupada", -99))
+
+
+class EstadoReglasMundo(Estado):
+    """j.reglas_mundo (reglas.py, 1.8.6, issues 146 a 148): cuántas veces y cuándo se cumplió cada regla, sus marcas y lo que espera."""
+    CAMPOS = (("veces", "rg_veces", {}), ("ultima", "rg_ultima", {}), ("marcas", "rg_marcas", {}), ("cola", "rg_cola", []))
+
+
+class EstadoRoboCasas(Estado):
+    """j.robo_casas (robo_casas.py, 1.8.6, issue 143): la casa que tienes vista, lo que sabes de ella y cómo va el robo."""
+    CAMPOS = (("casa", "rc_casa", {}),)
+
+
+class EstadoAdultosCiudad(Estado):
+    """j.adultos_ciudad (adultos_ciudad.py, 1.8.6, issue 141): las noches para adultos de tus locales, la resaca y las despedidas."""
+    CAMPOS = (("noches", "ac_noches", []), ("resaca", "ac_resaca", -1), ("despedidas", "ac_despedidas", 0))
+
+
+class EstadoHistoriaMas(Estado):
+    """j.historia_mas (historia_mas.py, 1.8.6, issues 145, 147 y 141): tu origen, tus relaciones, el caso y la historia en curso."""
+    CAMPOS = (("origen", "hm_origen", ""),
+              ("ajustes", "hm_ajustes", {}),         # {persona: {eje: lo que se ha movido}}
+              ("heredero", "hm_heredero", ""), ("antes", "hm_antes", []),     # los que fuiste antes de pasar el testigo
+              ("caso", "hm_caso", {}), ("casos", "hm_casos", 0),
+              ("cadena", "hm_cadena", {}), ("cadenas", "hm_cadenas", 0))
+
+
+class EstadoSonidoMas(Estado):
+    """j.sonido_mas (sonido_mas.py, 1.8.6, issue 144): lo que has oído, tu grabadora y tu oído."""
+    CAMPOS = (("oidos", "sm_oidos", []),             # los sonidos del juego que ya has oído
+              ("grabadora", "sm_grabadora", False),
+              ("archivo", "sm_archivo", []),         # tus paisajes sonoros
+              ("vendidas", "sm_vendidas", []),
+              ("oido", "sm_oido", 0.0))              # lo gastado del oído
+
+
+class EstadoMundoVida(Estado):
+    """j.mundo_vida (mundo_vida.py, 1.8.6, issues 144, 141 y 147): viajes, la granja, la sociedad y la catástrofe en curso."""
+    CAMPOS = (("viajes", "mv2_viajes", 0), ("granja", "mv2_granja", False), ("faena", "mv2_faena", -1),
+              ("manifestacion", "mv2_manifestacion", ""), ("huelga", "mv2_huelga", False), ("sindicato", "mv2_sindicato", False),
+              ("sangre", "mv2_sangre", -999),
+              ("catastrofe", "mv2_catastrofe", {}))  # {"cat", "fase": aviso | golpe | rescate | reconstruccion, "dia", "ayudado", "obra"}
+
+
+class EstadoVidaMas(Estado):
+    """j.vida_mas (vida_mas.py, 1.8.6, issues 144, 141 y 147): el sueño, el crédito, los seguros, el directo, las crónicas y las aficiones."""
+    CAMPOS = (("sueno", "vm_sueno", 1.0),            # cómo dormiste la última vez, de 0 a 1
+              ("deuda", "vm_deuda", 0), ("cuota", "vm_cuota", 0), ("impagadas", "vm_impagadas", 0), ("moroso", "vm_moroso", False),
+              ("seguros", "vm_seguros", []),         # "coche", "vida", "hogar"
+              ("directo", "vm_directo", False), ("seguidores", "vm_seguidores", 0), ("hoy_seguidores", "vm_hoy_seg", 0), ("hoy_donado", "vm_hoy_don", 0),
+              ("cronica", "vm_cronica", ""), ("diagnosticada", "vm_diagnosticada", False), ("medicada", "vm_medicada", -1),
+              ("aficiones", "vm_aficiones", {}))     # {afición: nivel}
+
+
+class EstadoCiudadMas(Estado):
+    """j.ciudad_mas (ciudad_mas.py, 1.8.6, issues 144 y 141): el día, el barrio de moda, el aire y tus compras por internet."""
+    CAMPOS = (("hoy", "cm_hoy", ""),                 # "crucero" | "feria" | ""
+              ("moda", "cm_moda", ""), ("decae", "cm_decae", ""),
+              ("aire", "cm_aire", 20.0),             # de 0, limpio, a 100
+              ("pedidos", "cm_pedidos", []),         # [{"id", "nombre", "precio", "llega"}]
+              ("robados", "cm_robados", []))         # los paquetes que se llevaron del portal
+
+
+class EstadoPescaMas(Estado):
+    """j.pesca_mas (pesca_mas.py, 1.8.6, issue 144): el vivero de peces."""
+    CAMPOS = (("vivero", "pm_vivero", False),)
+
+
+class EstadoNegociosVivos(Estado):
+    """j.negocios_vivos (negocios_vivos.py, 1.8.6, issues 144 y 141): la nota, la limpieza y lo que pasa en cada negocio tuyo."""
+    CAMPOS = (("nota", "nv_nota", {}),               # {id del negocio: estrellas de 1 a 5}
+              ("limpieza", "nv_limpieza", {}),       # {id: de 0 a 100}
+              ("resena", "nv_resena", {}),           # {id: la última reseña}
+              ("malos", "nv_malos", {}),             # {id: días seguidos vendiendo poco}
+              ("espiado", "nv_espiado", {}),         # {id: hasta qué día dura la ventaja}
+              ("premios", "nv_premios", 0))
+
+
+class EstadoHeridas(Estado):
+    """j.heridas (heridas.py, 1.8.6, issue 143): dónde te han dado, si sangras, el shock y la pólvora en la ropa."""
+    CAMPOS = (("zonas", "her_zonas", {}),            # {"brazo" | "pierna": minuto en que te dieron}
+              ("sangra", "her_sangra", 0.0),         # segundos de hemorragia que quedan
+              ("shock", "her_shock", False),
+              ("polvora", "her_polvora", 0),         # minuto hasta el que la ropa huele a pólvora
+              ("alto", "her_alto", 0.0))             # hasta cuándo no te vuelven a dar el alto por un arma larga
+
+
+class EstadoBajosFondos(Estado):
+    """j.bajos_fondos (bajos_fondos.py, 1.8.6, issue 143): la cara nueva, la oferta de cumplir condena por otro, el recurso y el infiltrado."""
+    CAMPOS = (("cara", "bf_cara", -999),             # el día de la última cara nueva
+              ("oferta", "bf_oferta", {}),           # {"dias", "euros", "quien", "hasta"}: quien paga por que cumplas su condena
+              ("recurso", "bf_recurso", {}),         # {"dia"}: cuándo llega la respuesta del recurso
+              ("infiltrado", "bf_infiltrado", {}))   # {"id", "desde"}: quién de tu banda trabaja para la policía
+
+
+class EstadoNegociosMas(Estado):
+    """j.negocios_mas (negocios_mas.py y tragaperras.py, 1.8.6): lo de cada negocio nuevo tuyo y los botes de las máquinas."""
+    CAMPOS = (("negocios", "nm_negocios", {}),       # {id del negocio: {"flota": n, "programa": id, "produce": bool}}
+              ("botes", "nm_botes", {}))             # {id de la máquina: euros del bote}

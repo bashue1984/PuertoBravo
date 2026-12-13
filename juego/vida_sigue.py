@@ -10,14 +10,11 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
   coge menos confianza; una mancha de sangre puede delatarte ante un policía cercano. Se lava en casa (la lavadora) o en
   la lavandería, pagando. Con poca higiene y sin perfume, en un paso de sigilo los vigilantes te huelen antes de
   descubrirte; el perfume (en la droguería del súper) sube el trato unas horas y tapa el olor.
-- Envejecer (opción «Envejecer»: no, despacio o normal): cumples años con los días; con la edad, frases y efectos
-  suaves que nunca impiden jugar. En la notaría haces testamento por menú: quién hereda tus casas, tus negocios, tu dinero
-  y tu banda, y quién sigue tu historia. Con «Muerte permanente» (no, de serie), al morir se lee el testamento y sigues
-  como tu hija o tu hijo adulto (o quien elegiste), con su apellido, lo heredado, las deudas y los enemigos; si no hay
-  nadie, la partida acaba con el resumen de la vida. Quien queda vive el duelo unos días. Desde la 1.8.4 (foro), quien
-  hereda es otra persona: su salud, su edad y su aspecto, sin lo personal de quien murió, y deja de estar por la ciudad
-  como alguien aparte; con «Al morir con muerte permanente» en preguntar, un menú deja elegir entre seguir como el
-  heredero, una partida nueva o terminar con el resumen.
+- Envejecer: el calendario real y el ciclo vital comparten una edad canónica. La inmortalidad detiene la edad adulta,
+  y el envejecimiento espiritual conserva la movilidad hasta cambiar de forma. El testamento permite un relevo adulto
+  automático si se eligió expresamente; en los demás casos hay elección entre un heredero disponible y el hospital.
+  Sin heredero, el hospital continúa el mismo mundo con un cuerpo nuevo. Los gustos, relaciones y noticias conservan
+  sus reglas nativas.
 - Fans y prensa del corazón (opción «Fans y prensa del corazón»): con muchos seguidores en El Muelle, gente que te para
   por la calle para una foto o un autógrafo, y titulares de cotilleo sobre tus citas en El Muelle.
 
@@ -32,7 +29,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
-from . import registro, ciclo_vida, herencia_personaje
+from . import registro, ciclo_vida, continuacion_vida, espiritu
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -67,7 +64,7 @@ AJV = Ajustes("envejecer", {
     "edad_inicial": 32, "edad_azar": 4, "despacio_dias": 60, "normal_dias": 30, "madura": 50, "mayor": 65, "anciano": 80,
     "velocidad_mayor": 0.95, "velocidad_anciano": 0.9, "notario_precio": 300, "herencia_habilidad": 0.5, "duelo_dias": 4, "duelo_animo": 6,
     "relevo_estres": 50, "relevo_salud_max": 100, "relevo_animo": 55, "relevo_peso": 45, "relevo_peso_anio": 0.3, "relevo_forma": 50,
-    "relevo_forma_anio": 0.5, "relevo_cuerpo_azar": 6,
+    "relevo_forma_anio": 0.5, "relevo_cuerpo_azar": 6, "herencia_afinidad": 0.4, "herencia_afinidad_max": 30,
 }, {
     "lugares_notario": ["ayuntamiento"],
     "frases_cumple": [tr("Hoy cumples {edad} años. Nadie lo sabe, pero tú sí.")],
@@ -80,7 +77,7 @@ AJV = Ajustes("envejecer", {
     "frases_duelo_pareja": [tr("{n} llora a {difunto} a su manera, en silencio.")],
     "frases_fin": [tr("{difunto} no dejó a nadie que siguiera su historia. Aquí termina la vida de {difunto} en Puerto Bravo.")],
     "frases_fin_elegido": [tr("Aquí termina la vida de {difunto} en Puerto Bravo.")],
-}, cero=("edad_azar", "notario_precio", "herencia_habilidad", "duelo_dias", "duelo_animo", "relevo_estres", "relevo_peso_anio", "relevo_forma_anio",
+}, cero=("edad_azar", "notario_precio", "herencia_habilidad", "herencia_afinidad", "herencia_afinidad_max", "duelo_dias", "duelo_animo", "relevo_estres", "relevo_peso_anio", "relevo_forma_anio",
          "relevo_cuerpo_azar"))
 
 AJF = Ajustes("fans", {
@@ -459,6 +456,9 @@ class VidaSigue:
 
     # ================================================================== envejecer
     def vs_edad(self):
+        c = getattr(self.j, "ciclo_vida", {}).get("jugador")
+        if isinstance(c, dict) and c.get("id"):
+            return int(ciclo_vida.edad(self))
         d = self.mv()
         if "edad" not in d:
             d["edad"] = int(AJV("edad_inicial") + random.randint(-AJV.entero("edad_azar"), AJV.entero("edad_azar")))
@@ -473,8 +473,14 @@ class VidaSigue:
             return
         d = self.mv()
         edad = self.vs_edad()
+        if (espiritu.en_espiritu(self) or getattr(self, "_continuacion_hospital_tiempo", False)
+                or self.truco("inmortal") and edad >= 18 or ciclo_vida.calendario_activo(self)):
+            d.update(edad=edad, edad_dia=self.dia)
+            return
         if self.dia - int(d.get("edad_dia", self.dia)) >= self._vs_dias_anio():
             d["edad"] = edad = edad + 1
+            if getattr(self.j, "ciclo_vida", {}).get("jugador"):
+                ciclo_vida.cuerpo(self)["edad_dias"] = edad * ciclo_vida.ANIO
             d["edad_dia"] = self.dia
             self.son("cumple_aviso", cat="interfaz", vol=0.5)
             t = AJV.frase("frases_cumple", edad=edad)
@@ -486,7 +492,7 @@ class VidaSigue:
 
     def vs_factor_velocidad(self):
         """Con los años, algo más despacio a pie. Nunca impide jugar."""
-        if not envejecer_activo(self):
+        if not envejecer_activo(self) or espiritu.en_espiritu(self) or espiritu.envejecimiento(self):
             return 1.0
         e = self.vs_edad()
         return AJV("velocidad_anciano") if e >= AJV("anciano") else AJV("velocidad_mayor") if e >= AJV("mayor") else 1.0
@@ -547,31 +553,10 @@ class VidaSigue:
         return rel[0][0] if rel else None
 
     def vs_al_morir(self):
-        """Con la muerte permanente: se lee el testamento y, según la opción «Al morir con muerte permanente», se pregunta en
-        un menú (seguir como tu heredero, una partida nueva o terminar con el resumen) o sigue directamente tu heredero.
-        Sin nadie que siga, la partida acaba. True si se encarga."""
+        """El mundo continúa como espíritu, heredero o paciente del hospital."""
         if PJ.evitar_muerte(self):
             return True
-        if not muerte_permanente(self):
-            return False
-        from .menus import Dialogo
-        difunto = (self.j.nombre + " " + self.j.apellido).strip()
-        relevo = self.vs_relevo_elegido()
-        if self.cfg["muerte_permanente_relevo"] == "heredero":
-            if (getattr(self.j, "ciclo_vida", {}).get("familia") and ciclo_vida.hijos(self)) or not relevo:
-                return herencia_personaje.muerte_natural(self, automatico=True)
-        self.son("testamento_lectura", cat="interfaz", vol=0.7)
-        lineas = [(tr("Narrador"), quien_es(AJV.frase("frases_lectura", difunto=difunto)))]
-        if self.cfg["muerte_permanente_relevo"] == "heredero":
-            if not relevo:
-                self._vs_terminar(lineas, difunto, AJV.frase("frases_fin", difunto=difunto))
-                return True
-            self.app.abrir(Dialogo(self.app, lineas + self.vs_hacer_relevo(relevo, difunto)))
-            return True
-        if relevo:
-            lineas.append((tr("Narrador"), self.vs_relevo_txt(relevo)))
-        self.app.abrir(Dialogo(self.app, lineas, lambda: self.vs_menu_muerte(relevo, difunto)))
-        return True
+        return continuacion_vida.al_morir(self)
 
     def vs_relevo_txt(self, relevo):
         """Quien puede seguir tu historia, dicho para el menú de la muerte: «Lucía, tu pareja, de 29 años»."""
@@ -587,41 +572,9 @@ class VidaSigue:
         return tr("Puede seguir tu historia {n}, {que}, de {edad} años.").format(n=nombre, que=que, edad=edad)
 
     def vs_menu_muerte(self, relevo, difunto):
-        """El menú tras la lectura del testamento: seguir como tu heredero (si lo hay), empezar una partida nueva o terminar
-        con el resumen de tu vida. No se sale con Escape: hay que elegir."""
-        from .menus import Menu, Opcion, Dialogo
-        app = self.app
-        m = None
+        """Elige un heredero adulto real o la recuperación en el hospital."""
+        return continuacion_vida.abrir_eleccion(self)
 
-        def seguir():
-            app.cerrar(m)
-            app.abrir(Dialogo(app, self.vs_hacer_relevo(relevo, difunto)))
-
-        def nueva():
-            app.cerrar(m)
-            from . import menus_vida
-
-            def empezar():
-                app.volver_al_menu()
-                menus_vida.elegir_personaje(app)
-            self.transicion = True
-            app.abrir(Dialogo(app, [(tr("Narrador"), quien_es(AJV.frase("frases_fin_elegido", difunto=difunto)))], empezar))
-
-        def terminar():
-            app.cerrar(m)
-            self._vs_terminar([], difunto, AJV.frase("frases_fin_elegido" if relevo else "frases_fin", difunto=difunto))
-        ops = []
-        if relevo:
-            ops.append(Opcion(tr("Seguir como {n}").format(n=self.vs_nombre_de(relevo)), seguir,
-                              ayuda=self.vs_relevo_txt(relevo) + " " + tr("Empieza con su propia salud, su edad y su aspecto, y con lo que le dejas en el "
-                                                                          "testamento, las deudas y los enemigos.")))
-        ops.append(Opcion(tr("Empezar una partida nueva"), nueva,
-                          ayuda=tr("Esta vida termina aquí y eliges personaje para empezar la historia desde el principio. Tus partidas guardadas no se tocan.")))
-        ops.append(Opcion(tr("Terminar con el resumen de tu vida"), terminar,
-                          ayuda=tr("Esta vida termina aquí: oyes el resumen de tu vida y vuelves al menú principal. Tus partidas guardadas no se tocan.")))
-        m = Menu(app, tr("Has muerto. ¿Cómo sigue la historia?"), ops, escapable=False,
-                 intro=self.vs_relevo_txt(relevo) if relevo else tr("No hay nadie que pueda seguir tu historia."))
-        app.abrir(m)
 
     def _vs_terminar(self, lineas, difunto, frase):
         """Aquí acaba la partida: la frase del final y el resumen de la vida, y al menú principal."""
@@ -638,10 +591,12 @@ class VidaSigue:
         for que, nombre in (("casas", tr("Las casas")), ("negocios", tr("Los negocios")), ("dinero", tr("El dinero")), ("banda", tr("La banda"))):
             quien = t.get(que) or relevo
             lineas.append((tr("Narrador"), tr("{que}, para {quien}.").format(que=nombre, quien=self.vs_nombre_de(quien))))
+        completado, frase, ahora = self._vs_relevar_con_estado(relevo, t, difunto)
+        if not completado:
+            return []
         joyas = __import__("juego.joyeria", fromlist=["x"]).al_heredar(self, t.get("joyas"), relevo, difunto)      # las joyas, con sus recuerdos (1.8.4)
         if joyas:
             lineas.append((tr("Narrador"), joyas))
-        frase, ahora = self.vs_relevar(relevo, t, difunto)
         lineas.append((tr("Narrador"), frase))
         lineas += [(tr("Narrador"), x) for x in ahora]
         return lineas
@@ -650,19 +605,37 @@ class VidaSigue:
     PERSONAL = ("hambre", "sueno", "sed", "suciedad", "its", "efectos", "adiccion", "ultima_dosis", "lesion", "foco", "gimnasio_dia", "cafeina",
                 "blindaje", "agachado", "estrellas", "puntos_busqueda", "antecedentes", "justicia", "carne_puntos", "cargos_helicoptero", "alias",
                 "titulos", "universidad", "biblioteca", "contrato", "policia", "iglesia", "quedadas", "peticion_pareja", "mudanza", "convive_hoy",
-                "ropa", "calzado", "accesorios", "arma_guardada")
+                "ropa", "calzado", "accesorios", "arma_guardada", "heridas", "salud_vida")
 
     def vs_relevar(self, relevo, t, difunto):
+        _, frase, lineas = self._vs_relevar_con_estado(relevo, t, difunto)
+        return frase, lineas
+
+    def _vs_relevar_con_estado(self, relevo, t, difunto):
+        rechazo = False, tr("No hay nadie que pueda seguir tu historia."), []
         if relevo not in {clave for clave, _ in self.vs_relevos()}:
-            return tr("No hay nadie que pueda seguir tu historia."), []
+            return rechazo
+        j, ident = self.j, ciclo_vida.cuerpo(self)["id"]
         candidato = HI.candidato(self, relevo)
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
+        alma = self.sis.espiritu.preparar_cambio()
+        if (self.app.partida is not self or self.j is not j or ciclo_vida.cuerpo(self)["id"] != ident
+                or relevo not in {clave for clave, _ in self.vs_relevos()}
+                or candidato is not HI.candidato(self, relevo)
+                or candidato is not None and not HI.disponible_personal(self, candidato)):
+            return rechazo
+        personales = HI.personales_familia(self, candidato) if candidato is not None else None
+        if candidato is not None and (personales is None or personales["salud"] <= 0):
+            return rechazo
+        cuerpo_anterior = ciclo_vida.cuerpo(self)
         with HI.cambio(self):
-            resultado = self._vs_relevar_persona(relevo, t, difunto, candidato)
+            resultado = self._vs_relevar_persona(relevo, t, difunto, candidato, personales)
+        self.sis.vida_mas.restablecer_cuerpo()
+        self.sis.espiritu.cambiar(alma, cuerpo_anterior)
         self.sis.doble_jugador.cambiar(cambio_doble)
-        return resultado
+        return True, *resultado
 
-    def _vs_relevar_persona(self, relevo, t, difunto, candidato):
+    def _vs_relevar_persona(self, relevo, t, difunto, candidato, personales=None):
         """Pasa la historia a quien hereda: otra persona, con su propia salud, su edad y su aspecto, sin lo personal de quien
         murió (heridas, enfermedades, adicciones, cansancio, ropa, antecedentes, estudios, trabajo), y con lo que le toca del
         testamento, las deudas y los enemigos. Quien hereda deja de estar por la ciudad como alguien aparte. Devuelve la
@@ -684,6 +657,11 @@ class VidaSigue:
                 edad = self.fam_anios(h)
                 aspecto = h.get("aspecto") if isinstance(h.get("aspecto"), dict) else {}
                 self.fam()["hijos"].remove(h)
+                otro = h.get("pareja")                           # su otra madre o su otro padre, aunque ya no fuera pareja de quien murió (foro 1142)
+                r = j.relaciones.get(otro) if otro else None
+                if isinstance(r, dict) and otro != j.pareja:
+                    r["estado"] = "conocida"
+                    r["parentesco"] = "progenitor"
             if j.pareja:                                         # la pareja de quien murió es tu madre o tu padre: ya no es tu pareja
                 superviviente = self.persona_social(j.pareja)
                 r = j.relaciones.get(j.pareja)
@@ -717,6 +695,7 @@ class VidaSigue:
             for h in self.fam_hijos(pid):                        # sus hijos con quien murió ya son solo tuyos
                 h["pareja"] = ""
                 h["custodia"] = "tuya"
+        self._vs_relaciones_heredadas(difunto)
         f = self.fam()
         e = f.get("embarazo")
         if isinstance(e, dict):                                  # un embarazo de quien murió se va con quien murió; el de quien sigue, sigue
@@ -753,14 +732,19 @@ class VidaSigue:
         j.salud_max = float(AJV("relevo_salud_max"))
         j.salud = j.salud_max
         j.animo = float(AJV("relevo_animo"))
+        if personales is not None:
+            for clave, valor in personales.items():
+                setattr(j, clave, valor)
         j.nivel_aviso = 0
         j.stats["generacion"] = int(j.stats.get("generacion", 0)) + 1
         antepasados = d.get("antepasados") if isinstance(d.get("antepasados"), list) else []
         d.update(edad=edad, edad_dia=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[], snap={},
-                 estres=AJV("relevo_estres"), testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
+                 estres=AJV("relevo_estres"), actitud_delito="rechaza", testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
                  antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia,
                                           "parentesco": parentesco, "vida_anterior": anterior}],
                  duelo={"difunto": difunto, "hasta": self.dia + AJV.entero("duelo_dias")})
+        if candidato is not None:
+            d.update(HI.mente_personal(candidato["cuerpo"]))
         d.pop("fan_min", None)
         genero.poner(j.genero)
         self._vs_aspecto_nuevo(aspecto, edad)
@@ -781,6 +765,26 @@ class VidaSigue:
         if superviviente:
             frase += " " + huecos(AJV.frase("frases_duelo_pareja"), superviviente, difunto=difunto)
         return frase, self.vs_quien_eres(difunto, parentesco, antes, donde)
+
+    # lo de una relación que era de quien murió y no pasa a quien sigue: el romance, las citas y la historia juntos
+    ROMANCE = ("compromiso", "compromiso_dia", "boda_dia", "pareja_dia", "ruptura_dia", "desconfia_hasta", "hoy", "citas", "contrato_boda", "sep")
+
+    def _vs_relaciones_heredadas(self, difunto):
+        """La gente que conocía quien murió no es gente tuya (foro 1142): sus exparejas no son las tuyas y su confianza con
+        ellas no pasa entera. Quedan como conocidas que te tratan por ser de su familia, con algo de la afinidad que tenían
+        (herencia_afinidad, hasta herencia_afinidad_max) y una marca para su ficha. Tu madre o tu padre, si sigue, no se toca."""
+        j = self.j
+        parte, tope = AJV("herencia_afinidad"), AJV.entero("herencia_afinidad_max")
+        for pid, r in list(j.relaciones.items()):
+            if not isinstance(r, dict) or r.get("parentesco") == "progenitor":
+                continue
+            if r.get("estado") in ("ex", "pareja"):
+                r["estado"] = "conocida"
+            for k in self.ROMANCE:
+                r.pop(k, None)
+            r["afinidad"] = int(min(tope, round(_num(r.get("afinidad"), 0) * parte)))
+            r["de_antes"] = difunto
+            r["ultimo"] = self.dia
 
     def _vs_aspecto_nuevo(self, aspecto, edad):
         """El aspecto de quien sigue: el de sus datos si los trae (pelo, barba, tatuajes, peso y forma); si no, uno coherente

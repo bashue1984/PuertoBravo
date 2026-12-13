@@ -22,6 +22,7 @@ SERIE = {
     "lluvia_bajo_techo": "lluvia_chapa", "suelos_duros": ["calzada", "acera", "plaza"], "locales_distancia": 24,
     "locales_musica_sonido": "musica_local", "locales_charla_sonido": "charla", "locales_con_musica": [], "lugares_con_musica": [],
     "locales_con_charla": [], "gente_murmullo": "murmullo", "gente_huida": "grito", "gente_risa": "risa", "gente_risa_pct": 20,
+    "callar_dentro": ["sirena"],
 }
 
 
@@ -54,7 +55,7 @@ def configurar(d):
     suelas = {str(s["id"]): str(s["sonido"]) for s in d.get("suelas_sonido", []) if isinstance(s, dict) and s.get("id") and s.get("sonido")}
     _DATOS.clear()
     _DATOS.update({
-        "protegidos": t["protegidos"], "grupos": grupos, "ecos": ecos, "suelas": suelas,
+        "protegidos": t["protegidos"], "grupos": grupos, "ecos": ecos, "suelas": suelas, "callar_dentro": tuple(t["callar_dentro"]),
         "lluvia": {"cabina": t["lluvia_cabina"], "suelo_duro": t["lluvia_suelo_duro"], "suelo_blando": t["lluvia_suelo_blando"],
                    "bajo_techo": t["lluvia_bajo_techo"], "suelos_duros": t["suelos_duros"]},
         "fuga_locales": {"musica": t["locales_con_musica"], "lugares_con_musica": t["lugares_con_musica"], "charla": t["locales_con_charla"],
@@ -86,6 +87,12 @@ def grupo_sonoro(nombre, categoria):
         if nombre.startswith(tuple(prefijos)):
             return grupo
     return categoria
+
+
+def callar_dentro(nombre):
+    """¿Es un bucle de la calle que se calla mientras estás en un interior con el mundo en pausa? Desde dentro la calle se
+    oye por la puerta, pero con un menú abierto nada se mueve: una sirena se quedaría sonando fija delante de la puerta."""
+    return nombre.startswith(datos().get("callar_dentro", ()))
 
 
 def eco(sala):

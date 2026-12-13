@@ -16,6 +16,7 @@ from .i18n import tr
 import random
 
 from .ajustes import Ajustes
+from .rentas_contables import abonar_rentas
 
 AJ = Ajustes("alquiler", {
     "renta_milesimas": 4, "renta_minima": 25, "variacion": 15, "desperfecto_prob": 6, "desperfecto_dias": 2, "retraso_prob": 5, "fianza_dias": 2,
@@ -148,14 +149,7 @@ class Alquiler:
             n += 1
         if not n:
             return
-        if total > 0:
-            self.hon()["caja"] = self.hon().get("caja", 0) + total       # cuenta para los impuestos del periodo, como un negocio
-            total -= self._hon_embargar(total)                         # y si hay embargo, se queda su parte
-            self.j.dinero += total
-            self.j.stats["dinero_ganado"] += total
-            self.son("dinero", cat="interfaz", vol=0.6)
-        else:
-            self.j.dinero = max(0, self.j.dinero + total)
+        total = abonar_rentas(self, total)
         self.decir(AJ.frase("frases_renta", euros=total, n=tr("tu casa alquilada") if n == 1 else tr("tus {n} casas alquiladas").format(n=n)))
 
 

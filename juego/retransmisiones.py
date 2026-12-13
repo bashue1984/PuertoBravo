@@ -72,6 +72,19 @@ def emitir(p, texto, sonido=None, actores=()):
         cima.emitir(texto, sonido, actores)
 
 
+def avanzar_mundo(p, dt):
+    """Un receptor avanza la simulación una vez, sin entregar sus teclas al cuerpo."""
+    teclas = p.app.teclas
+    p.app.teclas = set()
+    anterior = getattr(p, "_directo_portatil", False)
+    p._directo_portatil = True
+    try:
+        p.actualizar(dt)
+    finally:
+        p._directo_portatil = anterior
+        p.app.teclas = teclas
+
+
 class Directo:
     pausa_mundo = False
 
@@ -170,15 +183,7 @@ class Directo:
             return
         # App.paso solo actualiza la pantalla superior. El mundo avanza aquí
         # una vez; sus propias reglas aplican velocidad cero, red y transiciones.
-        teclas = self.app.teclas
-        self.app.teclas = set()
-        anterior = getattr(self.p, "_directo_portatil", False)
-        self.p._directo_portatil = True
-        try:
-            self.p.actualizar(dt)
-        finally:
-            self.p._directo_portatil = anterior
-            self.app.teclas = teclas
+        avanzar_mundo(self.p, dt)
         if not self.valido() or not self.app.pila or self.app.pila[-1] is not self:
             self._parar()
             self.app.cerrar(self)

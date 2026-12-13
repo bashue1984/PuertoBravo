@@ -447,7 +447,8 @@ def escribir_conf(ruta, datos, puerto, jugadores):
     lineas = ["# servidor.conf de la prueba del servidor real: se borra al terminar",
               "nombre = Servidor de la prueba real", "puerto = %d" % puerto, "interfaz = 127.0.0.1", "datos = %s" % datos, "cifrado = si",
               "max_jugadores = %d" % jugadores, "registro_archivo = si", "saldo_inicial = 80000", "proteccion = 5", "bienvenida = Bienvenido a la prueba.",
-              "mensaje_dia = Hoy se prueba el servidor."]
+              "mensaje_dia = Hoy se prueba el servidor.",
+              "conexiones_por_ip = 0"]                     # los diez jugadores entran desde la misma dirección (127.0.0.1)
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lineas) + "\n")
 

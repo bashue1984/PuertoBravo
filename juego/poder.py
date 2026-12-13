@@ -21,6 +21,7 @@ Todo el contenido (números, frases, personas con sus secretos y relevos, caract
 data/datos/poder.json (secciones poder, personas_poder, caracteres_poder y favores_poder), que un mod puede cambiar con el
 editor. Las elecciones y el pleno están en politica.py; las pantallas del móvil, en menus_poder.py.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -194,7 +195,7 @@ def configurar(datos):
 
 
 def activo(p):
-    return bool(p.cfg["secretos_favores"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["secretos_favores"]) and contenido.permite(p, "poder")
 
 
 def persona_def(pid):

@@ -567,6 +567,8 @@ def test_disparar_desde_el_vehiculo_se_explica_cuando_viene_a_cuento(robot):
     robot.tecla(pygame.K_q)
     assert p.objetivo is e
     balas = p.j.armas["pistola"]["cargador"]
+    robot.tecla(pygame.K_LCTRL)                                  # con la ventanilla subida, el primer Control la baja (1.8.6, foro 1073)
+    assert p.j.armas["pistola"]["cargador"] == balas and v.ventanillas
     robot.tecla(pygame.K_LCTRL)
     assert p.j.armas["pistola"]["cargador"] == balas - 1 and p.j.veh is v
     # la ayuda de F1 al volante lo cuenta entero, y el tutorial también
@@ -592,6 +594,8 @@ def test_disparar_desde_el_vehiculo_con_mando(robot):
     md.pulsar(fijar)
     assert p.objetivo is e
     balas = p.j.armas["pistola"]["cargador"]
+    md.pulsar(disparar)                                          # el primero baja la ventanilla (1.8.6, foro 1073)
+    robot.frames(2)
     md.pulsar(disparar)
     robot.frames(2)
     assert p.j.armas["pistola"]["cargador"] < balas and mando.ACCIONES["disparar_veh"][0] == "disparar desde el vehículo"

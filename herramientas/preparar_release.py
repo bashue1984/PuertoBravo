@@ -16,12 +16,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from herramientas import candidato_ci as C, publicar as P, verificar_release as V  # noqa: E402
+from herramientas import candidato_ci as C, publicar as P, verificar_release as V, restaurar_fuente as S  # noqa: E402
 from juego import actualizador as A, ed25519, edicion_comunidad as E  # noqa: E402
 
 SEED_ENV = "PUERTOBRAVO_COMMUNITY_SIGNING_SEED"
 SOURCE_IDENTITY = "COMMUNITY_SOURCE.json"
 BRIDGE = "traduccion/en/hechos/lote_ci_fragmentos.json"
+PUBLIC_SOURCE_GUIDES = {
+    "data/radio/mi_musica/MUSIC_REFERENCE.txt": (2179, "1830fa1eb5ca1b49ebc95e866433de76eb39394d"),
+}
 
 
 def signing_seed():
@@ -115,6 +118,17 @@ def tracked_source_archive(root, source_sha, destination):
             raise
 
 
+
+def public_source_guide(archive, name):
+    """Only the reviewed documentation blob may occupy this private source path."""
+    expected = PUBLIC_SOURCE_GUIDES.get(name)
+    if expected is None or archive.getinfo(name).file_size != expected[0]:
+        return False
+    data = archive.read(name)
+    identity = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    return identity == expected[1]
+
+
 def source_zip(root, archive, destination, stage, state, bridge, candidate_sha256):
     tracked = stage / "tracked-source.zip"
     tracked_source_archive(root, state["source_sha"], tracked)
@@ -130,7 +144,7 @@ def source_zip(root, archive, destination, stage, state, bridge, candidate_sha25
     with zipfile.ZipFile(tracked) as source, zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED,
                                                           compresslevel=6, allowZip64=True) as output:
         for name, info in sorted(V.members(source).items()):
-            if V.private(name):
+            if V.private(name) and not public_source_guide(source, name):
                 raise ValueError("Tracked source contains personal or private files: " + name)
             if name in additions or name == C.MODEL_MEMBER:
                 raise ValueError("Tracked source collides with a verified build addition: " + name)
@@ -150,17 +164,68 @@ def source_zip(root, archive, destination, stage, state, bridge, candidate_sha25
     return inventory
 
 
+def shared_source_assets(files, original, source_inventory):
+    """Share only large ordinary asset bytes included in both runtime packages."""
+    identities = {}
+    for name in sorted(files):
+        row = original[name]
+        if (name.startswith(("data/sonidos/", "data/phonon/", "lib/")) and V.include_update(name)
+                and PurePosixPath(name).suffix.lower() in S.ASSET_SUFFIXES
+                and S.MINIMUM_BYTES <= row["bytes"] <= S.MAXIMUM_BYTES):
+            S.runtime_asset(name)
+            identities.setdefault((row["bytes"], row["sha256"]), name)
+    shared = {}
+    for name, row in sorted(source_inventory.items()):
+        if PurePosixPath(name).suffix.lower() not in S.ASSET_SUFFIXES:
+            continue
+        runtime = identities.get((row["bytes"], row["sha256"]))
+        if runtime is not None:
+            S.asset_name(name)
+            shared[name] = dict(runtime=runtime, **row)
+    return shared
+
+
 def runtime_zip(archive, files, original, source, source_inventory, destination, portable):
     prefix = "PuertoBravo/" if portable else ""
+    shared = shared_source_assets(files, original, source_inventory)
     with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, compresslevel=6,
                          allowZip64=True) as output, zipfile.ZipFile(source) as embedded:
+        source_members = V.members(embedded)
+        if set(source_members) != set(source_inventory) or {S.MANIFEST, S.INSTRUCTIONS} & set(source_members):
+            raise ValueError("Embedded source inventory or reserved layout names changed")
+        if shared and "herramientas/restaurar_fuente.py" not in source_members:
+            raise ValueError("Shared source requires its standalone restoration tool")
+        identity = json.loads(embedded.read(SOURCE_IDENTITY))
         for name, info in sorted(files.items()):
             if portable or V.include_update(name):
                 with archive.open(info) as stream:
                     copy_member(output, prefix + name, stream, original[name])
-        for name, info in sorted(V.members(embedded).items()):
+        for name, info in sorted(source_members.items()):
             with embedded.open(info) as stream:
-                copy_member(output, prefix + "data/source/" + name, stream, source_inventory[name])
+                if name in shared:
+                    size = info.file_size
+                    actual = {"bytes": size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+                    if actual != source_inventory[name]:
+                        raise ValueError("Shared source input changed while reading: " + name)
+                else:
+                    copy_member(output, prefix + "data/source/" + name, stream, source_inventory[name])
+        if shared:
+            layout = {"schema": 1, "source_sha": identity["source_sha"], "assets": shared}
+            bytes_member(output, prefix + "data/source/" + S.MANIFEST, V.json_bytes(layout))
+            instructions = (
+                "This folder contains the exact release source code. Large assets that are byte-identical "
+                "to installed runtime files are stored once. SOURCE_ASSETS.json records their original "
+                "source paths, installed paths, sizes and SHA-256 hashes.\n\n"
+                "Before rebuilding, run from this folder:\n"
+                "  python herramientas/restaurar_fuente.py\n\n"
+                "The tool checks every shared input before copying missing files. It never overwrites "
+                "a changed source file. If you moved this folder, add --runtime followed by the game "
+                "directory. Correctly restored assets can be reused without copying them again.\n\n"
+                "The separate source ZIP on this release contains all source assets directly. "
+                "Game components and portable music are unchanged. No network access is needed "
+                "to restore from this installed copy.\n")
+            bytes_member(output, prefix + "data/source/" + S.INSTRUCTIONS, instructions.encode("utf-8"))
+    return {"shared_assets": len(shared), "shared_bytes": sum(row["bytes"] for row in shared.values())}
 
 
 def prepare(root, candidate, output, *, candidate_sha256, source_sha, run_id, run_attempt,
@@ -190,9 +255,10 @@ def prepare(root, candidate, output, *, candidate_sha256, source_sha, run_id, ru
             stage = Path(temporary)
             source = stage / names["source"]
             source_inventory = source_zip(root, archive, source, stage, state, bridge, candidate_sha256)
+            embedded_sources = {}
             for kind in ("windows-x64", "portable"):
-                runtime_zip(archive, files, original, source, source_inventory,
-                            stage / names[kind], portable=kind == "portable")
+                embedded_sources[kind] = runtime_zip(archive, files, original, source, source_inventory,
+                                                      stage / names[kind], portable=kind == "portable")
             receipts = {kind: check_zip(stage / name, update=kind == "windows-x64")
                         for kind, name in names.items()}
             report = {"schema": 1, "published": False, "signed": False, "tag": tag,
@@ -200,7 +266,7 @@ def prepare(root, candidate, output, *, candidate_sha256, source_sha, run_id, ru
                       "previous_version": previous_version, "notes": notes.strip(),
                       "run_id": str(run_id), "run_attempt": str(run_attempt),
                       "candidate_sha256": candidate_sha256, "assets": receipts,
-                      "source_files": source_inventory}
+                      "source_files": source_inventory, "embedded_sources": embedded_sources}
             (stage / "release-receipt.json").write_bytes(V.json_bytes(report))
             receipt_sha256 = C.digest(stage / "release-receipt.json")
             # Recheck absence immediately before the atomic directory rename.

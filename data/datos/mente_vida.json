@@ -709,6 +709,8 @@
       "velocidad_anciano": 0.9,
       "notario_precio": 300,
       "herencia_habilidad": 0.5,
+      "herencia_afinidad": 0.4,
+      "herencia_afinidad_max": 30,
       "duelo_dias": 4,
       "duelo_animo": 6,
       "relevo_estres": 50,

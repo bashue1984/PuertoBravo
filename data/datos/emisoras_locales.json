@@ -1,0 +1,30 @@
+{
+  "emisoras_locales": [
+    {
+      "id": "onda_brava_noche",
+      "nombre": "Onda Brava de noche",
+      "lugar": "pb_emisora",
+      "mapa": "puerto_bravo",
+      "desde": 18,
+      "hasta": 6,
+      "atencion_desde": 9,
+      "atencion_hasta": 18,
+      "cerrado": true,
+      "musica": "calma",
+      "programa": "Música tranquila desde el estudio de radio. Los informes del mundo se consultan aparte con H."
+    },
+    {
+      "id": "radio_lager",
+      "nombre": "Radio Lager",
+      "lugar": "club_neon",
+      "mapa": "puerto_bravo",
+      "desde": 18,
+      "hasta": 22,
+      "atencion_desde": 22,
+      "atencion_hasta": 6,
+      "cerrado": true,
+      "musica": "club",
+      "programa": "La selección musical del Club Neón antes de abrir la pista. Los informes del mundo se consultan aparte con H."
+    }
+  ]
+}

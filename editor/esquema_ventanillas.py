@@ -42,7 +42,7 @@ _NUM_VENTANILLAS = {
 }
 _LISTAS_VENTANILLAS = {"armas_pesadas": (tr("Armas pesadas que puede sacar la banda"), tr("Una por línea, con el identificador del arma."))}
 _FRASES_VENTANILLAS = {
-    "frases_baja": (tr("Bajas las ventanillas"), ""), "frases_sube": (tr("Subes las ventanillas"), ""), "frases_sin": (tr("El vehículo no tiene ventanillas"), ""),
+    "frases_baja": (tr("Bajas las ventanillas"), ""), "frases_sube": (tr("Subes las ventanillas"), ""), "frases_sin": (tr("El vehículo no tiene ventanillas"), ""), "frases_disparo_cerrada": (tr("Quieres disparar con la ventanilla subida"), ""),
     "frases_exige": (tr("La banda te exige bajarla"), "{banda}"), "frases_exige_ok": (tr("La bajas y te dejan pasar"), ""),
     "frases_exige_fuego": (tr("No la bajas y abren fuego"), ""), "frases_exige_pesada": (tr("Uno saca un arma pesada"), "{arma}"),
     "frases_control": (tr("Empieza el control policial"), ""), "frases_control_ok": (tr("Todo en orden"), ""),

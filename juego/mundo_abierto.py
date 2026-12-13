@@ -47,12 +47,21 @@ def _version(texto):
         return ()
 
 
+FORMATO_MODS = 2          # la versión del formato de los mods: 1 hasta la 1.8.5, 2 desde la 1.8.6 (reglas del mundo, issue 146)
+
+
 def problema_mod(mod, nombre, presentes, version):
     """Lo que falla en la ficha de un mod, o vacío (mundo.cargar_datos). presentes: los nombres de los mods de la carpeta."""
     info = mod.get("info") if isinstance(mod, dict) else None
     if not isinstance(info, dict):
         return ""
     bases = {n.rsplit(".", 1)[0].lower() for n in presentes}
+    try:
+        formato = int(info.get("formato", 1) or 1)
+    except (TypeError, ValueError):
+        formato = 1
+    if formato > FORMATO_MODS:
+        return tr("{nombre} está hecho con un formato de mods más nuevo ({f}) que el de este juego ({t}): actualiza el juego para usarlo.").format(nombre=nombre, f=formato, t=FORMATO_MODS)
     minimo = info.get("juego_min")
     if minimo and _version(minimo) and _version(version) and _version(version) < _version(minimo):
         return tr("{nombre} necesita la versión {v} del juego o una más nueva, y tienes la {t}: no se ha cargado.").format(nombre=nombre, v=minimo, t=version)

@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "E: robar la selección de Q, Tabulador o B": "E：抢劫用 Q、Tab 或 B 选中的目标",
+    "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión.": "E 拾取或抢走最近用 Q、Tab 或 B 选中目标的真实内容。步行或乘车时均可使用，无需武器，当前地图内不限距离。支持人物、训练假人、车辆、地面物品以及带有原生收银箱的场所；保留守卫和冷却期限。不会凭空创造金钱，也不会补回已取走的物品。空目标或失效目标不会自动换成其他受害者。未选择目标时，E 保持原有功能；Shift E 仍控制发动机。仅限离线。"
+  }
+}

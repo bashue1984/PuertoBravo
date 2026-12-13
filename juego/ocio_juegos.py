@@ -9,7 +9,9 @@ Las teclas de dentro son las de las demás pantallas del juego, así que con el 
 las flechas, Intro, Escape, Tabulador, la N, la D y F1. Están en la ayuda (ayuda.TECLAS_OCIO) y F1 las dice dentro.
 Los números, las frases y el contenido salen de ocio.py, que los lee de los datos.
 """
+from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -39,6 +41,7 @@ class JuegoSonoro:
         self.app = app
         self.p = p
         self.ctx = ctx
+        ctx["_alivio_inicio"] = AA.preparar(p)
         self.rival = ctx.get("rival") or {"tipo": "solo"}
         self.rng = rng or random.Random()
         self.cola = []
@@ -1067,6 +1070,7 @@ class CarreraCaballos(JuegoSonoro):
         premio, puesto = ocio.cobrar_caballos(self.p, self.ctx, self.llegada)
         txt = AJ.frase("frases_caballos_meta", **self._top(self.llegada)) + " " + tr("{c} llega {p}.").format(c=self._mio(), p=_ordinal(puesto))
         if premio:
+            contenido.ingreso(self.p, "caballos", premio)         # en un servidor con el azar en privado, se justifica (contenido.py)
             self.p.dar_dinero(premio)
             txt += " " + tr("¡Cobras {v}!").format(v=ocio.euros(premio))
         else:
@@ -1280,6 +1284,7 @@ class Caza(JuegoSonoro):
 
     def _abatida(self, a):
         p = self.p
+        alivio = AA.preparar(p, a)
         pr = a["presa"]
         frase = tr("¡Abates un {n} a {m} metros!").format(n=pr["nombre"], m=int(a["dist"]))
         motivo = "protegida" if pr.get("protegida") else ("licencia" if ocio.licencia_para(p, pr) else None) or (None if ocio.en_temporada(p, pr) else "veda")
@@ -1293,6 +1298,7 @@ class Caza(JuegoSonoro):
             ocio.estado(p)["capturas"].append(c)
             self.cazadas.append(c)
             p.j.stats["caza"] = p.j.stats.get("caza", 0) + 1
+            AA.terminar(p, alivio)
         self.son("recoger", vol=0.6)
         self.decir(frase + " " + tr("Te quedan {c}.").format(c=self._cartuchos_txt()), True)
 

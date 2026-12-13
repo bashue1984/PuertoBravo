@@ -131,7 +131,7 @@ class Voz:
 
     def hablando(self):
         """¿Sigue hablando la voz de Windows? True o False. None si no se puede saber: con un lector de pantalla, el juego
-        no sabe cuándo acaba de hablar (las escenas seguidas esperan entonces a Intro, menus.Dialogo)."""
+        no sabe cuándo acaba de hablar (las escenas seguidas le dan el rato de leer la frase, menus.Dialogo)."""
         if self.muda or not self.sapi or self.salida is None:
             return None
         try:
@@ -142,7 +142,10 @@ class Voz:
     def callar(self):
         if self.salida is not None and not self.muda:
             try:
-                self.salida.speak("", interrupt=True)
+                if hasattr(self.salida, "callar"):
+                    self.salida.callar()         # el lector, con su orden de silencio: sin el «en blanco» de NVDA (issue 136)
+                else:
+                    self.salida.speak("", interrupt=True)
             except Exception:
                 pass
 

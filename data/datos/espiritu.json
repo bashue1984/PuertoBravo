@@ -1,0 +1,19 @@
+{
+  "espiritu": [
+    {
+      "id": "alma",
+      "edad_nueva": 18,
+      "edad_espiritu": 100,
+      "doblamientos": 10,
+      "frases_entrada": [
+        "Vuelves al espíritu. Puedes observar y viajar; tus poderes requieren su propio truco."
+      ],
+      "frases_revelacion": [
+        "Ahora recuerdas tus vidas paralelas. Este conocimiento permanecerá contigo."
+      ],
+      "frases_reencarnar": [
+        "Te reencarnas en un cuerpo adulto de {edad} años. El mundo y tus pertenencias continúan."
+      ]
+    }
+  ]
+}

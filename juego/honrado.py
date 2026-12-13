@@ -11,6 +11,7 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
+from . import alivio_actividades as AA
 import random
 
 from . import gente as G
@@ -996,7 +997,7 @@ class Honrado:
         dias = self.dia - e["visto"]
         return (tr('{hon_nivel_txt}, nivel {int}. Da {ingreso_negocio} euros al día. Empleados: {emp} de {hon_max_empleados}. Su nombre entre la clientela es {nombre}. Precios {precios}, horario {horario}. ').format(hon_nivel_txt=(self.hon_nivel_txt(int(e['nivel']))), int=(int(e['nivel'])), ingreso_negocio=(self.ingreso_negocio(l)), emp=(e['emp']), hon_max_empleados=(self.hon_max_empleados(e)), nombre=(nombre), precios=(e['precios']), horario=(e['horario']))
                 + (tr("Lo has atendido hoy") if dias <= 0 else tr('Hace {dias} {v} que no pasas por aquí').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))))
-                + (tr(". Lo lleva un encargado") if e.get("encargado") else "") + (tr(". Sirve de tapadera") if e["tapadera"] else ""))
+                + (tr(". Lo lleva un encargado") if e.get("encargado") else "") + self.sis.banda_negocios.turnos_txt(l) + (tr(". Sirve de tapadera") if e["tapadera"] else ""))
 
     def hon_visitar(self, l):
         if not self.en_servidor and l.id in self.j.propiedades:
@@ -1023,6 +1024,8 @@ class Honrado:
         e = self.hon_emp(l)
         from .rehabilitacion import dato_negocio
         sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("encargado_sueldo") / 100.0)
+        if e.get("antiguo_propietario"):
+            return self.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
         e["encargado"] = not e.get("encargado")
         if e["encargado"]:
             return self.decir(tr('Contratas a un encargado para {nombre}: cobra {sueldo} euros al día, que salen de la caja. Ya no hace falta que pases a diario: el negocio no se descuida y su nombre sube solo, poco a poco. Cómo va lo ves en el móvil, en Vida, reputación y consecuencias, Negocios. Ahora da {ingreso_negocio} euros al día.').format(
@@ -1120,7 +1123,7 @@ class Honrado:
             if e.get("dano", 0) > 0:
                 e["dano"] -= 1
             if nivel and self.dia > h["gracia"]:                 # durante el periodo de gracia, el nombre del negocio no se mueve
-                dias = 0 if e.get("encargado") else self.dia - max(e["visto"], h["gracia"])       # con encargado, nunca está abandonado
+                dias = 0 if e.get("encargado") or self.sis.banda_negocios.lleva(l) else self.dia - max(e["visto"], h["gracia"])       # con encargado o los tuyos (issue 140), nunca abandonado
                 d = {"bajos": AJ("precios_bajos_rep"), "altos": -AJ("precios_altos_rep")}.get(e["precios"], 0.0)
                 if e.get("encargado") and e["rep"] < AJ("encargado_tope"):
                     d += AJ("encargado_rep")
@@ -1135,7 +1138,7 @@ class Honrado:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
             if e["tapadera"] and h["negro"] > 0:
-                lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"])
+                lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)
                 j.dinero -= quita
@@ -1633,6 +1636,7 @@ class Honrado:
     def hon_buena_resolver(self, b, o):
         """Aplica lo que elegiste: puede pedir algo (un botiquín, dinero), salir bien o mal, y cambia cómo te ven."""
         j = self.j
+        alivio = AA.preparar(self)
         pide = o.get("pide")
         if pide and j.objetos.get(pide, 0) <= 0:
             self.app.son("error")
@@ -1642,7 +1646,7 @@ class Honrado:
         if pide:
             j.objetos[pide] -= 1
         if _n(o, "horas") > 0:
-            self.pasar_horas(_n(o, "horas"))
+            alivio = AA.pasar(self, _n(o, "horas"), alivio)
         mal = random.random() * 100 < _n(o, "riesgo")
         r = (o.get("mal") or {}) if mal else o
         if _n(r, "dinero"):
@@ -1661,6 +1665,7 @@ class Honrado:
                 j.stats["tentaciones"] = j.stats.get("tentaciones", 0) + 1
         if not mal and _n(o, "prestigio") > 0:
             j.stats["buenas_acciones"] = j.stats.get("buenas_acciones", 0) + 1
+            AA.terminar(self, alivio, not _n(r, "delito"))
             self.son("donativo", cat="interfaz")
         self.decir(str(r.get("dice") or ""), True)
 

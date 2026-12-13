@@ -16,6 +16,7 @@ abren y quién te cala (uniformes), están en data/datos/golpes_oficios.json.
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -28,6 +29,8 @@ AJ = Ajustes("disfraces_uniformes", {
     "frases_comprar": [tr("Te llevas {uniforme}. Desde el móvil, en Encargos y oficios, te lo pones cuando quieras.")],
     "frases_robar_bien": [tr("Te cuelas en el vestuario del personal y sales con {uniforme} bajo el brazo. Nadie te ha visto.")],
     "frases_robar_mal": [tr("Te pillan en el vestuario con {uniforme} en la mano. Sales corriendo y alguien llama a la policía.")],
+    "frases_reconocido": [tr("{quien} se fija en ti y te saluda: «Perdona, no te había reconocido con {uniforme}. Eres de los nuestros, adelante»."),
+                          tr("{quien} te mira de arriba abajo y asiente: es tu uniforme de verdad. Nadie te pone pegas.")],
     "frases_ponerse": [tr("Te pones {uniforme}. Con él, algunas puertas de servicio se abren solas; pero hay quien se fija.")],
     "frases_quitarse": [tr("Te quitas {uniforme} y vuelves a ser tú.")],
     "frases_mira": [tr("{quien} te mira de arriba abajo. Mejor no quedarte ahí."), tr("Notas los ojos de {quien} clavados en la nuca.")],
@@ -40,7 +43,9 @@ AJ = Ajustes("disfraces_uniformes", {
 }, cero=("busqueda", "veto_dias", "robar_prob", "botin_min", "almacen_sospecha"))
 
 # {"id", "nombre" (con su artículo: «el uniforme de repartidor»), "desc", "precio", "tienda" (tipos de lugar donde se compra),
-# "robar_en" (tipos donde se coge del vestuario), "abre" (tipos de lugar cuya puerta de servicio abre), "calan" (quién te cala)}
+# "robar_en" (tipos donde se coge del vestuario), "abre" (tipos de lugar cuya puerta de servicio abre), "calan" (quién te cala),
+# y, desde la 1.8.6 (foro 1073), cuándo es tu uniforme de verdad y no un disfraz: "legitimo_agente" (eres agente), "legitimo_empleos",
+# "legitimo_titulos" y "legitimo_negocios" (clases de negocio nuevo tuyo): con cualquiera de ellos, te reconocen en vez de calarte}
 UNIFORMES_SERIE = [
     {"id": "repartidor", "nombre": tr("el uniforme de repartidor"), "desc": tr("Gorra, polo con logotipo y una caja de cartón vacía."), "precio": 60,
      "tienda": ["ropa"], "robar_en": ["comida", "pizzeria"], "abre": ["tienda", "comida", "pizzeria", "farmacia"], "calan": [tr("el encargado"), tr("la encargada")]},
@@ -54,7 +59,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["disfraces"] != "no" and not p.en_servidor
+    return p.cfg["disfraces"] != "no" and contenido.permite(p, "disfraces")
 
 
 def uniforme(ident):
@@ -102,6 +107,35 @@ class Disfraces:
             self.son("go_uniforme", cat="interfaz", tono=0.85)
             self.decir(quien_es(AJ.frase("frases_quitarse", uniforme=u["nombre"])), True)
 
+    def dis_legitimo(self, u=None):
+        """¿Es tu uniforme de verdad? Si eres de ese oficio (eres agente, tienes el contrato, el título o el negocio que dicen
+        los datos del uniforme, «legitimo»), no es un disfraz: te reconocen en lugar de calarte (1.8.6, foro 1073)."""
+        u = u if u is not None else self.dis_puesto()
+        leg = dict((u or {}).get("legitimo") or {})
+        for k in ("agente", "empleos", "titulos", "negocios"):    # o en campos sueltos, como los escribe el editor
+            if (u or {}).get("legitimo_" + k):
+                leg[k] = u["legitimo_" + k]
+        if not leg or not hasattr(self, "j"):
+            return False
+        if leg.get("agente") and hasattr(self, "es_agente") and self.es_agente():
+            return True
+        if (self.j.contrato or {}).get("empleo") in (leg.get("empleos") or []):
+            return True
+        if hasattr(self, "hon_titulos") and set(self.hon_titulos()) & set(leg.get("titulos") or []):
+            return True
+        clases = set(leg.get("negocios") or [])
+        if clases and any((self.lugares.get(i) is not None and (self.lugares[i].get("especial") in clases)) for i in self.j.propiedades):
+            return True
+        return False
+
+    def dis_reconocido(self, quien):
+        """Quien podía calarte ve que eres de los suyos: lo dice una vez por sitio y no sube la sospecha."""
+        d = self.dis()
+        if d.get("reconocido") == d.get("zona"):
+            return
+        d["reconocido"] = d.get("zona")
+        self.decir(_may(AJ.frase("frases_reconocido", quien=quien, uniforme=(self.dis_puesto() or {}).get("nombre", ""))))
+
     def _dis_factor(self):
         return {"suave": AJ("suave"), "atentos": AJ("atentos")}.get(self.cfg["disfraces"], 1.0)
 
@@ -137,6 +171,9 @@ class Disfraces:
             C.poner(self, "puerta_servicio", tr("Puerta de servicio de {l}").format(l=zona.nombre), px, py, "go_puerta_servicio", lugar=zona.id)
         vx, vy = self._dis_vigilante(zona)
         mira = math.hypot(vx - x, vy - y) <= AJ("metros_mira")
+        if mira and self.dis_legitimo(u):                         # es tu uniforme de verdad: te reconocen (foro 1073)
+            d["sospecha"] = 0.0
+            return self.dis_reconocido(d.get("quien") or tr("el encargado"))
         s = float(d.get("sospecha", 0.0))
         if mira:
             s += AJ("sube") * self._dis_factor() * dt

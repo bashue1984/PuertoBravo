@@ -21,6 +21,7 @@ frases, en los datos (evolucion.json, sección ninera) y en el editor.
 import random
 import zlib
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -82,7 +83,7 @@ class Ninera(Subsistema):
 
     def activa(self):
         p = self.p
-        return self.modo() != "no" and not p.en_servidor and F.activo(p)
+        return self.modo() != "no" and contenido.permite(p, "ninera") and F.activo(p)
 
     def _hora(self):
         return int(self.p.reloj // 60) % 24

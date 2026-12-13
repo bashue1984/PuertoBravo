@@ -4,13 +4,31 @@ from types import MethodType, SimpleNamespace
 import pytest
 
 from juego import calle, ciclo_vida, combate, misiones, policia_golpes
+from juego.comida_peligrosa import ComidaPeligrosa
+from juego.entidades import Jugador
+from juego.heridas import Heridas
+from juego.salud_social import SaludSocial
+from juego.suenos_noche import SuenosNoche
+
+
+def _contexto_local(p):
+    p.app = SimpleNamespace(partida=p, enlace=None)
+    p.online_activo = lambda: False
+    p.es_anfitrion = lambda: False
+    p.truco = lambda _: False
+    p.cfg = {"invulnerable": False, "vida_realista": False,
+             "heridas_zonas": False, "hemorragia": "no"}
+    p.sis = SimpleNamespace(salud_social=SaludSocial(p), heridas=Heridas(p),
+                            suenos_noche=SuenosNoche(p), comida_peligrosa=ComidaPeligrosa(p))
+    return p
 
 
 def _partida(fase):
-    j = SimpleNamespace(salud=100, t_ataque=0)
+    j = Jugador()
+    j.salud, j.t_ataque = 100, 0
     if fase is not None:
-        j.infancia = SimpleNamespace(datos={"fase": fase})
-    return SimpleNamespace(j=j, en_servidor=False)
+        j.infancia.datos = {"fase": fase}
+    return _contexto_local(SimpleNamespace(j=j, en_servidor=False))
 
 
 # Se invocan tanto las entradas efectivas de la policía como las implementaciones
@@ -39,6 +57,7 @@ ACCIONES = [
 ])
 def test_las_acciones_adultas_no_tocan_el_mundo(fase, accion, args):
     p = _partida(fase)
+    assert not p.sis.comida_peligrosa.dano_pendiente(p.j)
     assert accion(p, *args) is None
     assert p.j.salud == 100
     assert p.j.t_ataque == 0
@@ -75,7 +94,7 @@ def test_el_inicio_adulto_conserva_el_estado_de_mision(fase, monkeypatch):
     p.cancelar_gps = lambda: None
     p.j.a_dict = lambda: {"salud": p.j.salud}
     p.reloj, p.dia = 540, 12
-    p.app = SimpleNamespace(son=lambda _: None)
+    p.app.son = lambda _: None
     p.decir = lambda *_: None
     p._llevar_al_tutorial = lambda _: None
     p.entrar_arena = lambda _: None
@@ -95,14 +114,14 @@ def test_el_inicio_adulto_conserva_el_estado_de_mision(fase, monkeypatch):
 def test_el_dano_adulto_sigue_reduciendo_la_salud(fase, monkeypatch):
     p = _partida(fase)
     p.j.blindaje = 0
-    p.cfg = {"invulnerable": False}
+    p.cfg["invulnerable"] = False
     p.transicion = False
     p.truco = lambda _: False
     p.dificultad = lambda: 1
     p.nivel = lambda _: 0
     p.mod_dano = lambda: 1
-    p.sis = SimpleNamespace(habilidades=SimpleNamespace(extra=lambda _: 0))
-    p.app = SimpleNamespace(vibrar=lambda *_: None)
+    p.sis.habilidades = SimpleNamespace(extra=lambda _: 0)
+    p.app.vibrar = lambda *_: None
     sonidos = []
     p.son = lambda nombre, **_: sonidos.append(nombre)
     p.decir = lambda *_: None
@@ -124,6 +143,7 @@ class _PartidaPolicial(policia_golpes.PoliciaGolpes, _Continuacion):
     def __init__(self, fase):
         self.j = _partida(fase).j
         self.en_servidor = False
+        _contexto_local(self)
         self.objetivo = None
         self.llamadas = []
 

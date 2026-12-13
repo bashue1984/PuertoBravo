@@ -11,6 +11,7 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
 from .i18n import tr
+from . import espiritu_estado as espiritu, produccion_catalogo as PC, seleccion_robo
 import random
 
 from . import gente as G
@@ -106,7 +107,8 @@ class Atracos:
         return l is not None and l.tipo not in AJ.lista("no_atracables") and G.caja_local(l.tipo) is not None
 
     def atraco_motivo(self, l, golpe=None):
-        if self.arma()["tipo"] != "fuego":
+        elegido = espiritu.local(self) and self.truco("robar_objetivo") and seleccion_robo.obtener_seleccion(self) is l
+        if self.arma()["tipo"] != "fuego" and not elegido:
             return tr("Para atracar tienes que empuñar un arma de fuego.")
         if self.atracadas.get(l.id) == self.dia:
             return tr("La caja está vacía: ya la atracaste hoy.")
@@ -118,6 +120,8 @@ class Atracos:
         return ""
 
     def atracar_local(self, l, golpe=None):
+        if espiritu.observador(self):
+            return False
         """Atraca un local. Sin guardia, la caja se vacía en el acto; con guardia, primero hay que acabar con ella.
         Con un plan de golpe preparado (golpes.py), la caja tarda en abrirse siempre y cada uno de tu banda hace su papel.
         Devuelve True si el atraco ha empezado."""
@@ -229,6 +233,8 @@ class Atracos:
         return ""
 
     def asaltar_proveedor(self, l, golpe=None):
+        if espiritu.observador(self):
+            return False
         motivo = self.asalto_motivo(l)
         if motivo:
             self.app.son("error")
@@ -267,7 +273,7 @@ class Atracos:
         est["consecuencia"] = cual
 
         def hecho():
-            ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal")]
+            ilegales = [s for s in self.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(self, s)]
             hueco = self.hueco_mercancia(max(AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))
             cuanto = min(hueco, random.randint(*sorted((AJ.entero("proveedor_mercancia_min"), AJ.entero("proveedor_mercancia_max")))))
             cogido = {}

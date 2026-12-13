@@ -1,0 +1,85 @@
+{
+  "instalaciones_ocio": [
+    {
+      "id": "cinta",
+      "nombre": "Cinta de correr",
+      "minutos": 30,
+      "precio": 8,
+      "forma": 3,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "centro_ocio"
+      ],
+      "ayuda": "Entrena caminando o corriendo durante media hora con el reloj del mundo. Aumenta tu forma física."
+    },
+    {
+      "id": "bicicleta",
+      "nombre": "Bicicleta estática",
+      "minutos": 30,
+      "precio": 8,
+      "forma": 3,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "centro_ocio"
+      ],
+      "ayuda": "Entrenamiento cardiovascular sin desplazarte por las calles."
+    },
+    {
+      "id": "remo",
+      "nombre": "Máquina de remo",
+      "minutos": 30,
+      "precio": 8,
+      "forma": 3,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "centro_ocio"
+      ],
+      "ayuda": "Trabaja piernas, espalda y brazos durante una sesión completa."
+    },
+    {
+      "id": "pesas",
+      "nombre": "Pesas y resistencia",
+      "minutos": 45,
+      "precio": 10,
+      "forma": 4,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "centro_ocio"
+      ],
+      "ayuda": "Una sesión de fuerza completa. El precio y la recompensa se aplican una sola vez al terminar."
+    },
+    {
+      "id": "movilidad",
+      "nombre": "Ejercicios de movilidad adaptados",
+      "minutos": 20,
+      "precio": 3,
+      "forma": 2,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "centro_ocio",
+        "centro_comunitario"
+      ],
+      "ayuda": "Ejercicio sentado o de pie, adaptado para personas mayores y usuarios de ayudas de movilidad."
+    },
+    {
+      "id": "piscina",
+      "nombre": "Nadar en la piscina",
+      "minutos": 30,
+      "precio": 6,
+      "forma": 3,
+      "animo": 3,
+      "tipos": [
+        "gimnasio",
+        "hotel",
+        "centro_ocio"
+      ],
+      "ayuda": "Nada en la piscina durante media hora. Los moteles no tienen piscina. Aumenta tu forma física y reduce la suciedad.",
+      "piscina": true
+    }
+  ]
+}

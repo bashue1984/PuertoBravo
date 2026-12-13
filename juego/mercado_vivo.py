@@ -10,6 +10,7 @@
 Subsistema p.sis.mercado; el estado en j.mercado_vivo (estado_evolucion.py). Los números, en los datos (evolucion.json,
 sección mercado_vivo) y en el editor.
 """
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -36,7 +37,7 @@ class Mercado(Subsistema):
         eventos.escuchar("dia_nuevo", self._al_dia)
 
     def activo(self):
-        return bool(_cfg(self.p, "mercado_vivo", True)) and not self.p.en_servidor
+        return bool(_cfg(self.p, "mercado_vivo", True)) and contenido.permite(self.p, "mercado_vivo")
 
     def factor(self, que):
         """Lo que se paga hoy por «robado», «droga» o «armas», según lo que has vendido estos días."""

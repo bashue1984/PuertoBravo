@@ -13,8 +13,9 @@ from .i18n import tr
 import random
 
 from . import gente as G
+from .menus import Menu, Opcion
 
-SITUACIONES = ("eliminar", "escolta_vehiculo", "huye", "local", "seguir", "intimidar", "recuperar", "proteger")
+SITUACIONES = ("eliminar", "escolta_vehiculo", "huye", "local", "seguir", "intimidar", "recuperar", "proteger", "distraer")
 
 CONTRATOS = [
     {"id": "clasico", "nombre": tr("Quitar de en medio"), "situacion": "eliminar", "peso": 3, "paga": 600, "paga_escolta": 380, "objetivo": "objetivo_contrato", "escolta": "guardaespaldas",
@@ -38,6 +39,9 @@ CONTRATOS = [
     {"id": "custodia", "nombre": tr("Proteger a un testigo"), "situacion": "proteger", "peso": 2, "desde": 3, "paga": 1000, "paga_escolta": 300, "escolta": "pandillero", "refuerzo": "pandillero_motorizado",
      "personas": [tr("la testigo"), tr("el contable"), tr("el periodista"), tr("la abogada"), tr("el chivato")],
      "resumen": tr("Van a por {persona}, que te espera en {lugar}. Llegan {n} en un vehículo: acaba con ellos y llévale a pie o en coche hasta {destino}.")},
+    {"id": "senuelo", "nombre": tr("Hacer de señuelo"), "situacion": "distraer", "peso": 2, "desde": 2, "paga": 950, "paga_escolta": 250, "nivel": 3, "segundos": 45, "radio": 85,
+     "personas": [tr("el socio"), tr("la contable"), tr("el correo"), tr("la conductora"), tr("el contacto")],
+     "resumen": tr("La policía ha dado con {lugar} y quiere detener a {persona}. Ve allí, llévate a las patrullas lejos de la puerta hasta que escape y despístalas.")},
 ]
 
 
@@ -92,10 +96,14 @@ class Contratos:
         if sit == "local":
             de_tipo = [x for x in lugares if x.tipo in _lista(c, "locales", ["bar", "taberna", "comida"])]
             lugares = de_tipo or lugares
-        cerca = [x for x in lugares if 150 <= self._dist(x) <= 900] or lugares
-        if not cerca:
-            return None
-        dest = rng.choice(cerca)
+        fijo = self.mundo.lugares.get(str(c.get("lugar") or "").strip())
+        if fijo is not None:
+            dest = fijo
+        else:
+            cerca = [x for x in lugares if 150 <= self._dist(x) <= 900] or lugares
+            if not cerca:
+                return None
+            dest = rng.choice(cerca)
         o = {"tipo": c, "quien": rng.choice(G.lista("apodos")), "lugar": dest, "n": n,
              "paga": int(c.get("paga", 600)) + int(c.get("paga_escolta", 380)) * n}
         if sit == "huye":
@@ -103,6 +111,8 @@ class Contratos:
             o["modelo"] = rng.choice(modelos)
         if sit == "recuperar":
             o["objeto"] = rng.choice(_lista(c, "objetos", [tr("un maletín")]))
+        if sit == "distraer":
+            o["persona"] = rng.choice(_lista(c, "personas", [tr("el contacto")]))
         if sit in ("proteger", "seguir"):
             otros = [x for x in lugares if x is not dest and 120 <= ((x.x - dest.x) ** 2 + (x.y - dest.y) ** 2) ** 0.5 <= 450] or [x for x in lugares if x is not dest]
             if not otros:
@@ -171,6 +181,18 @@ class Contratos:
                       "enemigos": [dict(G.grupo(clase_obj, arma="pistola", salud=85), tipo=tr("Ladrón, {quien}").format(quien=quien))] + escolta(n, tr("Hombre de ") + quien)},
                      {"tipo": "recoger", "lugar": dest.id, "objeto": o["objeto"][:1].upper() + o["objeto"][1:], "texto": tr('Ya no lo guarda nadie. Busca {objeto} y cógelo.').format(objeto=(o['objeto']))}]
             cobrar = {"tipo": "ir", "lugar": l.id, "texto": tr('Lo tienes. Llévalo a {nombre} y cobra.').format(nombre=(l.nombre))}
+        elif sit == "distraer":
+            persona = o["persona"]
+            nivel = max(1, min(5, int(c.get("nivel") or min(4, 2 + (n + 1) // 2))))
+            segundos = min(120, max(15, int(c.get("segundos") or 45) + max(0, n - 1) * 5))
+            radio = max(30, int(c.get("radio") or 85))
+            texto = (tr("¡La policía ha encontrado {nombre} y viene a detener a {persona}! Aléjate a más de {radio} metros para llevarte a las patrullas detrás y aguanta {segundos} segundos mientras escapa.").format(
+                     nombre=dest.nombre, persona=persona, radio=radio, segundos=segundos) if dest is l else
+                     tr("La policía rodea a {persona} en {nombre}. Ve allí, aléjate a más de {radio} metros con las patrullas detrás y aguanta {segundos} segundos hasta que escape.").format(
+                     persona=persona, nombre=dest.nombre, radio=radio, segundos=segundos))
+            pasos = [{"tipo": "distraer", "lugar": dest.id, "persona": persona, "nivel": nivel, "segundos": segundos, "radio": radio,
+                      "texto": texto, "resultado": tr("¡{capitalize} ya ha puesto tierra de por medio! Ahora despista a la policía.").format(capitalize=persona.capitalize())}]
+            cobrar = {"tipo": "ir", "lugar": l.id, "texto": tr("La calle está limpia. Vuelve a {nombre} a cobrar.").format(nombre=l.nombre)}
         else:                                                    # proteger
             refugio = o["destino"]
             atacan = en_vehiculo(max(1, min(n + 1, 4))) or escolta(n + 1, tr("Sicario"))
@@ -178,14 +200,62 @@ class Contratos:
                      {"tipo": "eliminar", "lugar": dest.id, "ya": True, "texto": tr('Ya están aquí: vienen a por {persona}. Que no pasen.').format(persona=(o['persona'])), "enemigos": atacan},
                      {"tipo": "escoltar", "lugar": dest.id, "destino": refugio.id, "persona": o["persona"],
                       "texto": tr('Despejado. Acércate a {persona}, que sigue en {nombre}, y llévale hasta {nombre2}: te sigue a pie y sube al vehículo que cojas.').format(persona=(o['persona']), nombre=(dest.nombre), nombre2=(refugio.nombre))}]
-        self._empezar_repetible({"id": "contrato", "titulo": f"{c.get('nombre', tr('Contrato'))}: {quien}", "lugar": l.id, "contador": "contratos", "clase_contrato": c.get("id"),
+        nombre_c = c.get("nombre", tr("Contrato"))
+        sujeto = o["persona"] if sit == "distraer" else quien
+        titulo = nombre_c if sujeto.lower() in nombre_c.lower() else f"{nombre_c}: {sujeto}"
+        self._empezar_repetible({"id": "contrato", "titulo": titulo, "lugar": l.id, "contador": "contratos", "clase_contrato": c.get("id"),
                                  "pasos": pasos + [cobrar], "recompensa": {"dinero": int(o["paga"])}})
         return True
 
 
+def opciones_redada(p, l):
+    """Si hoy toca una redada policial contra este local (como El Purgatorio), ofrece hacer de señuelo nada más entrar."""
+    modo = p.cfg["redadas_agencia"]
+    if modo == "nunca" or p.cfg["sin_policia"] or p.mision or p.trabajo or p.guerra or p.de_servicio():
+        return []
+    locales = [c for c in tipos(p) if c.get("situacion") == "distraer" and c.get("lugar") == l.id and en_tablon(c, l)]
+    if not locales:
+        return []
+    hechas = p.mcj().setdefault("redadas_dia", {})
+    if hechas.get(l.id) == p.dia:
+        return []
+    conocido = p.j.stats.get("contratos", 0) >= 1 or any(m.get("lugar") == l.id and m.get("id") in p.completadas for m in p.datos.get("misiones", []))
+    if not conocido and modo != "frecuentes":
+        return []
+    rng = random.Random(f"redada:{p.j.semilla}:{p.dia}:{l.id}")
+    if rng.random() >= (0.85 if modo == "frecuentes" else 0.35):
+        return []
+    o = p._oferta(rng.choice(locales), l, rng)
+    if not o:
+        return []
+
+    def salir_de_senuelo():
+        if p.mision or p.trabajo or p.guerra:
+            p.app.son("error")
+            return p.app.decir(tr("Termina antes lo que tienes entre manos."), True)
+        if p.de_servicio():
+            p.app.son("error")
+            return p.app.decir(tr("Estás de servicio. Estos encargos no son para quien lleva placa."), True)
+        hechas[l.id] = p.dia
+        p.empezar_contrato_de(l, o)
+    return [Opcion(tr("¡Redada policial! Distraer a la policía para que escape {persona}: {paga} euros").format(persona=o["persona"], paga=o["paga"]),
+                   salir_de_senuelo,
+                   ayuda=tr("La policía ha encontrado {lugar} y quiere detener a {persona}. Pulsa Intro para salir haciendo de señuelo, llevarte a las patrullas lejos de la puerta hasta que escape y despistarlas después.").format(
+                       lugar=l.nombre, persona=o["persona"]))]
+
+
+def opciones(lista_p, depende=None):
+    """Opción en Opciones, Policía y ley, para las redadas sorpresa contra locales con tablón propio."""
+    return [lista_p("redadas_agencia", tr("Redadas sorpresa de la policía en agencias clandestinas"),
+                    {"normal": tr("a veces, cuando ya te conocen"), "frecuentes": tr("a menudo"), "nunca": tr("nunca: solo desde el tablón de encargos")},
+                    tr("Cuándo puede presentarse la policía a la puerta de un local clandestino con encargos propios, como El Purgatorio, para detener a quien lo lleva. "
+                       "Cuando ocurre, al entrar sale arriba del menú la urgencia para salir haciendo de señuelo y llevarte a las patrullas lejos hasta que escape. "
+                       "Con nunca, no hay redadas sorpresa al entrar, aunque el encargo sigue saliendo en su tablón. Cámbialo con las flechas izquierda y derecha."),
+                    depende=depende)]
+
+
 def menu_contratos(p, l):
     """El tablón de encargos de una taberna: tres contratos para elegir."""
-    from .menus import Menu, Opcion
     app = p.app
 
     def aceptar(o):

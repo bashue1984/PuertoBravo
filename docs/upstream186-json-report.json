@@ -1,0 +1,30 @@
+{
+  "base": "8997be45929d5e4efcd555d294079f4f308936e1",
+  "community": "60b3e22df410947b9c5292bc15debb6b3671310a",
+  "upstream": "b1cda596969c685ee1b0a86905c169ebe12ce5fe",
+  "start": "ec26baf5613cd0a4ab01f724ec8f78ae981d228c",
+  "files": [
+    "data/idiomas/en/textos.json",
+    "data/idiomas/pl/textos.json",
+    "data/idiomas/pt/textos.json",
+    "data/idiomas/ru/textos.json",
+    "data/idiomas/vi/textos.json",
+    "data/idiomas/zh/textos.json",
+    "traduccion/en/en.json",
+    "traduccion/pl/pl.json",
+    "traduccion/pt/pt.json",
+    "traduccion/ru/ru.json",
+    "traduccion/vi/vi.json",
+    "traduccion/zh/zh.json",
+    "traduccion/ru/correcciones.json",
+    "traduccion/zh/correcciones.json",
+    "traduccion/origen.json"
+  ],
+  "unresolved": [],
+  "reviewed_resolution_counts": {
+    "whitespace": 88,
+    "retained_legacy_translation": 22,
+    "source_references": 15
+  },
+  "resolution_policy": "Preserve boundary whitespace; retain legacy community strings; combine source-reference multisets"
+}

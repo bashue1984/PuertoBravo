@@ -3,7 +3,8 @@
   "nombre": "Isla de los Vientos",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Una isla nueva en el Mar de Poniente, a la que se llega navegando: tres misiones contra unos raqueros, un encargo honrado, una casa, unas salinas que dan dinero, pesca, búsqueda de tesoros, un fusil de pesca silencioso, un garfio, un catamarán, una moto de agua y un personaje marinero."
+  "descripcion": "Una isla nueva en el Mar de Poniente, a la que se llega navegando: tres misiones contra unos raqueros, un encargo honrado, una casa, unas salinas que dan dinero, pesca, búsqueda de tesoros, un fusil de pesca silencioso, un garfio, un catamarán, una moto de agua y un personaje marinero.",
+  "formato": 2
  },
  "lugares": [
   {

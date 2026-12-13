@@ -1,5 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
+from . import espiritu_estado as espiritu
 import math
 import random
 
@@ -7,6 +8,7 @@ import pygame
 
 from . import gente as G
 from . import mundo as M
+from . import piloto_vehiculos
 from .entidades import Persona, Vehiculo
 from . import sistemas
 from . import equipo_especial
@@ -315,6 +317,8 @@ class Conduccion:
 
     # ---------------------------------------------------- entrar y salir
     def entrar_salir(self):
+        if espiritu.observador(self):
+            return
         if getattr(self, "pasajero", None) is not None:
             self.bajar_de_amigo()
             return
@@ -429,9 +433,10 @@ class Conduccion:
                              "canal": self.son("ganzua", bucle=True, vol=0.7)}
             self.decir(tr('Fuerzas la cerradura de {nombre}').format(nombre=(v.nombre)) + (tr(" con la ganzúa.") if con_ganzua else tr(". No te muevas.")), True)
             return
-        if v.ia == "aparcado" and not getattr(v, "propio", False) and not getattr(v, "en_marcha", False):
+        prestado = getattr(v, "prestado", False)                 # el de una misión que te lo dejan: con la llave puesta y sin contarlo como robado (foro 1123)
+        if v.ia == "aparcado" and not getattr(v, "propio", False) and not getattr(v, "en_marcha", False) and not prestado:
             v.puente = True                                      # aparcado y sin cerrar, pero la llave no está puesta: también hay que hacerle el puente
-        self._subir(v, v.ia == "policia" or not getattr(v, "propio", False))
+        self._subir(v, v.ia == "policia" or (not getattr(v, "propio", False) and not prestado))
 
     def _tuyo_para_subir(self, v):
         """Con varios vehículos pegados, la F prefiere el tuyo, o al que te lleva el GPS, al de un desconocido."""
@@ -485,6 +490,8 @@ class Conduccion:
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        if espiritu.observador(self):
+            return
         if (getattr(self, "heli", None) or {}).get("veh") is v:
             v.conversion_reference = "helicoptero_policia"
         air_services.detach(self, v)
@@ -742,7 +749,7 @@ class Conduccion:
             return
         if self.chofer_tecla(k):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
-        if self.crucero_tecla(k, mayus):                         # con la velocidad fija, Mayúsculas flechas la cambian (ayudas_juego.py)
+        if self.crucero_tecla(k, mayus) or self.sis.vehiculos_mas.tecla(k, mayus):      # la velocidad fija (ayudas_juego.py) o el cambio manual (vehiculos_mas.py)
             return
         if conduccion_cardinal.tecla(self, k):
             return
@@ -825,6 +832,8 @@ class Conduccion:
             elif trucos_mundo.piloto_tipo(self, v):
                 self.decir(tr("Piloto del GPS activado: dirige el vehículo hasta el destino marcado. Con cualquier flecha o el espacio mandas tú.")
                            + (tr(" Para despegar y aterrizar, usa los mandos de vuelo.") if v.modelo.get("vuela") else ""), True)
+            elif (v.modelo.get("barco") or v.modelo.get("vuela") or self.mundo.tipo == "mar") and piloto_vehiculos.activo(self):
+                self.decir(piloto_vehiculos.aviso_y(self, v), True)              # también en el agua y en el aire (issue 156)
             elif v.modelo.get("barco") or self.mundo.tipo == "mar":
                 self.decir(tr("Piloto del GPS activado, pero en el agua no conduce: solo en tierra."), True)
             elif v.modelo.get("vuela"):
@@ -1056,7 +1065,7 @@ class Conduccion:
         """Lo más que puede ir este vehículo ahora: el modelo, sus mejoras de motor, sus averías, cómo está y tu habilidad.
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
-                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v))
+                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion") + self.sis.habilidades.extra("velocidad")) * self.factor_nitro(v) * self.sis.desgaste.factor_vel(v) * self.sis.vehiculos_mas.factor_vel(v))
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
@@ -1100,7 +1109,7 @@ class Conduccion:
                 self.son("motor_seco", cat="interfaz")
                 self.decir(tr("El motor no arranca: no queda combustible."))
         elif pygame.K_UP in t:
-            v.vel += mo["acel"] * sistemas.factor_aceleracion(v) * dt * (2.5 if v.vel < 0 else 1.0)
+            v.vel += mo["acel"] * sistemas.factor_aceleracion(v) * self.sis.vehiculos_mas.factor_acel(v) * dt * (2.5 if v.vel < 0 else 1.0)
         elif pygame.K_DOWN in t:
             if v.vel > 0.3:
                 v.vel = max(0.0, v.vel - freno * dt)
@@ -1400,7 +1409,7 @@ class Conduccion:
         dx, dy = M.DIRS[v.dir]
         j = self.j
         px, py = self.pos()
-        cand = [(px, py, 2.4)] if ((j.veh and not self.en_el_aire()) or (not j.veh and self.mundo.superficie(px, py) == "calzada")) else []
+        cand = [(px, py, 2.4)] if ((j.veh and not self.en_el_aire()) or (not j.veh and not espiritu.en_espiritu(self) and self.mundo.superficie(px, py) == "calzada")) else []
         for o in self.vehiculos:
             if o is not v and o is not ignorar and o is not j.veh and o.ia != "aparcado" and not o.muerto and not getattr(o, "volando", False):
                 # Uno parado que no conduce nadie (el que dejas al bajarte) solo estorba si ocupa el carril: arrimado a la
@@ -1733,14 +1742,14 @@ class Conduccion:
             if v.sirena:
                 v.sirena.mover(v.x, v.y)
             # atropello del jugador a pie (quien va de pasajero con otro jugador no está en la calzada)
-            if not j.veh and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
+            if not j.veh and not espiritu.en_espiritu(self) and v.vel > 3 and d < 2.4 and self.t > v.t_choque and v.ia not in ("ambulancia", "bomberos") and getattr(self, "pasajero", None) is None:
                 v.t_choque = self.t + 1.5
                 VD.atropellar_jugador(self, v)                  # registra el descuento real antes del traslado al hospital
         atascos.paso(self, dt)                                   # quien lleva demasiado parado sin un semáforo delante sale del atasco (1.8.4)
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j
-        if j.estrellas == 0:                                     # no te buscan: hace su ronda, o acude a una pelea (calle.py)
+        if j.estrellas == 0 or espiritu.en_espiritu(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
             return self.patrulla_sin_busqueda(v, d, dt)
         v.auxilio = None
         if v.sirena is None:
@@ -1833,6 +1842,8 @@ class Conduccion:
 
     def _ia_enemigos(self, v, d, dt):
         """Un vehículo con enemigos dentro: viene a por ti como una patrulla, sin sirena; al alcanzarte, para y se bajan."""
+        if espiritu.en_espiritu(self):
+            return v.vel_obj, self._decidir_trafico
         j = self.j
         vel_j = abs(j.veh.vel) if j.veh else 0.0
         if (d < 16 and vel_j < 4) or self.t > getattr(v, "t_llegada", 1e18):

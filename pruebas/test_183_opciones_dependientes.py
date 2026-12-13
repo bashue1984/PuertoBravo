@@ -71,6 +71,7 @@ def test_la_respiracion_se_oculta_sin_cansancio_y_aparece_al_volver(robot):
 # suspensión (solo si el tope no es la expulsión), la caducidad de los apercibimientos y los avisos que suben.
 HIJAS_POLICIA = ("De servicio, guía para parar a un conductor", "De agente, al llegar al tope de apercibimientos", "Días de suspensión",
                  "De agente, los apercibimientos caducan", "De agente, el rigor de asuntos internos", "De agente, los avisos suben de dificultad y de paga",
+                 "De servicio, pedir refuerzos por la emisora", "De agente, los detenidos", "De agente, tu taquilla: uniforme y dotación",
                  "De agente, operaciones contra las bandas", "De agente, sobornos y compañeros corruptos", "De agente, represalias contra ti y los tuyos")
 
 
@@ -140,7 +141,8 @@ def test_el_contenido_para_adultos_y_la_vida_sentimental(robot):
     robot.tecla(pygame.K_RETURN)
     assert cfg["adultos"] and app.pila[-1] is m
     assert _hay(m, "La noche con alguien") and _hay(m, "El laboratorio") and _hay(m, "Vida en pareja")
-    assert "Aparecen 4 opciones más en esta sección" in " | ".join(app.voz.registro[-3:])
+    assert _hay(m, "Sueños eróticos") and _hay(m, "Sueños húmedos") and _hay(m, "Sustancias que te quitan la voluntad")      # los sueños y la voluntad
+    assert "Aparecen 8 opciones más en esta sección" in " | ".join(app.voz.registro[-3:])
     robot.app.cerrar(m)
     vida = _seccion(robot, "Vida, reputación")
     assert not _hay(vida, "Vida sentimental apta para todos")         # con el contenido para adultos ya hay relaciones

@@ -150,7 +150,10 @@ def crear_salida(avisar=None, clases=None):
                 try:
                     if not salida.is_active():
                         continue
-                    getattr(salida, metodo)(*args, **kwargs)
+                    if metodo == "silence" and not callable(getattr(salida, "silence", None)):
+                        salida.speak("", interrupt=True)     # la que no sabe callarse de otra forma
+                    else:
+                        getattr(salida, metodo)(*args, **kwargs)
                     return True
                 except Exception as e:
                     nombre = getattr(type(salida), "name", type(salida).__name__)
@@ -160,7 +163,10 @@ def crear_salida(avisar=None, clases=None):
                     try:
                         nueva = type(salida)()
                         if nueva.is_active():
-                            getattr(nueva, metodo)(*args, **kwargs)
+                            if metodo == "silence" and not callable(getattr(nueva, "silence", None)):
+                                nueva.speak("", interrupt=True)
+                            else:
+                                getattr(nueva, metodo)(*args, **kwargs)
                             self.outputs[self.outputs.index(salida)] = nueva
                             return True
                     except Exception:
@@ -176,5 +182,10 @@ def crear_salida(avisar=None, clases=None):
 
         def braille(self, *args, **kwargs):
             self._usar("braille", *args, **kwargs)
+
+        def callar(self):
+            """Corta lo que esté diciendo el lector con su orden de silencio. Con una frase vacía, NVDA dice «en blanco»
+            (issue 136); solo la salida que no tiene esa orden recibe la frase vacía."""
+            self._usar("silence")
 
     return SalidaSegura()

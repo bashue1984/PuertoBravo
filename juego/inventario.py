@@ -37,7 +37,7 @@ def salud(p):
         return [Opcion(lambda: _cantidad(p, "botiquin", tr("Botiquines")), _accion(p, lambda: m, p.usar_botiquin), callado=True,
                        ayuda=tr("Intro usa un botiquín con las mismas reglas que Z: te cura, o ayuda a un aliado herido cercano si tú estás bien. No se gasta si nadie lo necesita.")),
                 Opcion(lambda: tr("Blindaje: {int}").format(int=int(p.j.blindaje)),
-                       ayuda=tr("La protección que llevas puesta absorbe daño antes que tu salud. Se repone en la armería."))] + equipo_especial.opciones_proteccion(p)
+                       ayuda=tr("La protección que llevas puesta absorbe daño antes que tu salud. Se repone en la armería."))] + equipo_especial.opciones_proteccion(p) + p.sis.apoyos_movilidad.opciones_inventario()
     m = Menu(p.app, tr("Salud y protección"), opciones)
     p.app.abrir(m)
 
@@ -109,7 +109,7 @@ def multimedia(p):
         return
 
     def opciones():
-        lista = retransmisiones.opciones_inventario(p)
+        lista = retransmisiones.opciones_inventario(p) + p.sis.emisoras_locales.opciones_inventario()
         if p.j.objetos.get("walkman", 0):
             lista.append(Opcion(tr("Reproductor con auriculares"), _accion(p, lambda: m, p.walkman), callado=True,
                                 ayuda=tr("Intro enciende el reproductor o pasa a la siguiente emisora, igual que su control habitual. Una de las emisoras es apagado.")))

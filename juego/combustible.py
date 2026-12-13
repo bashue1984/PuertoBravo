@@ -7,6 +7,7 @@ asistencia en carretera desde el móvil. Viene desactivada. En partidas locales 
 diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aeronaves conservan su queroseno y opción
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
+from . import contenido, energia_vehiculos
 from .i18n import tr
 from . import infancia_pertenencias as IP
 import random
@@ -76,7 +77,7 @@ class Combustible:
     """Mixin de Partida."""
 
     def combustible_activo(self):
-        return bool(self.cfg["combustible"]) and not getattr(self, "en_servidor", False)
+        return bool(self.cfg["combustible"]) and contenido.permite(self, "combustible")
 
     def litros(self, v):
         """Los litros que lleva. Un vehículo que no se había mirado aún aparece con el depósito a medias, como en la vida."""
@@ -98,6 +99,9 @@ class Combustible:
         """Se llama mientras conduces. Devuelve False si el motor está parado por falta de combustible."""
         if self._con_averias(v) and getattr(v,"rv_averiado",False) and not self.truco_veh_intacto(v):
             return False
+        electrico = energia_vehiculos.gastar(self, v, dt, metros)
+        if electrico is not None:
+            return electrico
         if not self.gasta(v) or self.truco_sin_gasto(v):
             v.seco = False
             return True
@@ -140,6 +144,8 @@ class Combustible:
         return min(ops, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2) if ops else None
 
     def combustible_txt(self, v):
+        if energia_vehiculos.electrico(v):
+            return tr(" Batería: {kwh} kWh de {capacidad}.").format(kwh=round(energia_vehiculos.bateria(v), 2), capacidad=energia_vehiculos.capacidad(v))
         if not self.gasta(v):
             return ""
         cap = capacidad(v)

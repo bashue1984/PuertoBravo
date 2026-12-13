@@ -1,7 +1,7 @@
 """Valores beneficiosos del doble: copia plana y suma sin multiplicadores de práctica."""
 import math
 
-from .extras2 import HABILIDADES
+from .habilidades_catalogo import HABILIDADES
 
 ATRIBUTOS = ("salud_max", "salud", "blindaje", "foco", "animo",
              "ciudadania", "reputacion", "cocina_practica")

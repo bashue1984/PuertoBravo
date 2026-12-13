@@ -1,5 +1,6 @@
 """Trabajos secundarios: taxi, ambulancia, autobús, vigilante, transporte, pizzas y carreras."""
 from .i18n import tr
+from . import alivio_actividades as AA
 import math
 import random
 
@@ -266,6 +267,7 @@ class Trabajos:
             self.repetir_gps_suave()
 
     def _cobrar(self, paga, texto, *, base_pension=None):
+        alivio = AA.preparar(self)
         t = self.trabajo
         factor = self.mult_trabajo(t["tipo"])
         ordinaria = int((paga if base_pension is None else base_pension) * factor)
@@ -276,6 +278,7 @@ class Trabajos:
         self.dar_dinero(paga, texto)
         self.servicio_hecho(t["tipo"], NOMBRE_TRABAJO.get(t["tipo"], "trabajador[|a]"),
                             base_pension=max(0, min(paga, ordinaria)))
+        AA.terminar(self, alivio, paga > 0)
 
     # ----------------------------------------------------------------- pizzas
     def empezar_pizzas(self):
@@ -599,7 +602,9 @@ class Trabajos:
                 t["quedan"] -= 1
                 t["ganado"] += paga
                 j.stats["pizzas"] += 1
+                alivio = AA.preparar(self)
                 self.dar_dinero(paga, tr("Pizza entregada"))
+                AA.terminar(self, alivio, paga > 0)
                 if t["quedan"] <= 0:
                     propina = self.precio("propina_reparto", 60)
                     self.dar_dinero(propina, tr("Propina por completar el reparto"))
@@ -629,7 +634,9 @@ class Trabajos:
                     trucos_juegos.resultado(self, "carrera_" + c["id"], True)
                     self.app.son("mision_ok")
                     self.decir(tr('¡Meta! Has terminado {nombre} en {int} segundos.').format(nombre=(c['nombre']), int=(int(tiempo))))
+                    alivio = AA.preparar(self, t)
                     self.dar_dinero(premio, tr("Premio"))
+                    AA.terminar(self, alivio)
                     trucos_trabajos.completado(self, "carrera", {"id": c["id"], "veh": j.veh})
                 else:
                     self._carrera_punto()

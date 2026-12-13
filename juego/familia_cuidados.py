@@ -10,6 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
+from . import alivio_actividades as AA
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
 from . import ciclo_vida as C
@@ -86,9 +87,12 @@ def _hogar(p):
     return p.lugares.get("hospital") or next((l for l in p.lugares.values() if l.tipo == "hospital"), None)
 
 
-def _crear(p, nombre, edad, lugar, padres, origen):
-    ident = "familia:" + uuid.uuid4().hex
-    f = {"id": ident, "nombre": nombre.strip()[:60], "apellido": p.j.apellido, "genero": "h",
+def _crear(p, nombre, edad, lugar, padres, origen, *, ident=None, genero="h"):
+    ident = ident or "familia:" + uuid.uuid4().hex
+    existente = _vida(p)["familia"].get(ident)
+    if isinstance(existente, dict):
+        return existente
+    f = {"id": ident, "nombre": nombre.strip()[:60], "apellido": p.j.apellido, "genero": genero if genero in ("h", "m") else "h",
          "padres": list(dict.fromkeys(padres)), "cuerpo": ciclo_vida.nuevo_cuerpo(p, edad=edad, ident=ident),
          "muerto": False, "origen": origen, "lugar": lugar.id, "mapa": lugar.mapa,
          "fisico": {"hambre": 0., "sed": 0., "sueno": 0., "suciedad": 0.},
@@ -110,7 +114,7 @@ def _pareja(p):
     return None
 
 
-def esperar_nacimiento(p, l, nombre):
+def esperar_nacimiento(p, l, nombre, *, ident=None, genero=None):
     """Consentimiento de la pareja actual y un único embarazo programado."""
     if not local(p):
         return False
@@ -121,7 +125,8 @@ def esperar_nacimiento(p, l, nombre):
         return False
     e.setdefault("nacimientos", []).append({"id": uuid.uuid4().hex, "nombre": nombre.strip()[:60],
         "padres": [e["jugador"]["id"], otro["id"]], "pareja": p.j.pareja, "consentido": True,
-        "lugar": l.id, "vence": float(e["tiempo_edad"]) + 270., "terminado": False})
+        "lugar": l.id, "vence": float(e["tiempo_edad"]) + 270., "terminado": False,
+        "ident": ident, "genero": genero})
     return True
 
 
@@ -298,7 +303,8 @@ def dia(p):
         if l is None or not _vivo(otro) or e["jugador"].get("muerto"):
             n["cancelado"] = True
             continue
-        f = _crear(p, n["nombre"], 0, l, n["padres"], "nacimiento")
+        f = _crear(p, n["nombre"], 0, l, n["padres"], "nacimiento",
+                   ident=n.get("ident"), genero=n.get("genero") or "h")
         n["hijo"] = f["id"]
         p.decir(tr("Ha nacido {nombre}. Está con el personal de {local}; puedes visitar y organizar sus cuidados.").format(nombre=f["nombre"], local=l.nombre), True)
     for f in _beneficiarios(p).values():
@@ -508,11 +514,13 @@ def actividad(p, q, accion):
         return False
     # Reserva antes del salto del reloj: una segunda pulsación no duplica la sesión.
     r["dias"][accion] = dia
+    alivio = AA.preparar(p)
     _tiempo_compartido(p, q, 20 if accion == "jugar" else 30)
     if not disponible(p, q):
         return False
     r["dias"].pop(accion, None)
     _beneficio(p, q, accion, dia)
+    AA.terminar(p, alivio)
     return True
 
 
@@ -523,12 +531,16 @@ def _apetece(q, info):
 
 def _consumir(p, q, info, minutos):
     dia = p.dia
+    alivio = AA.preparar(p)
+    comida = AA._estres().preparar_alivio(p, q)
     _tiempo_compartido(p, q, minutos)
     if not disponible(p, q):
         return False  # El tiempo puede terminar una vida; no se revive ni se cura a distancia.
     q.hambre = max(0., q.hambre - max(0., float(info.get("hambre", 0))))
     q.sed = max(0., q.sed - max(0., float(info.get("sed", 0))))
     _beneficio(p, q, "alimentar", dia)
+    AA.terminar(p, alivio)
+    AA._estres().aliviar_actividad(p, comida)
     p.mez.sonar("comer" if info.get("hambre", 0) else "beber", cat="interfaz")
     return True
 

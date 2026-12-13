@@ -10,6 +10,7 @@ cuenta. Igual para protagonistas hombres y mujeres. En un servidor en línea no 
 Todo el contenido (números, frases, dueños y mascotas) está en data/datos/vida_protagonista.json (secciones mascotas y
 mascotas_perdidas), que un mod puede cambiar.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -57,7 +58,7 @@ def configurar(datos):
 
 
 def activo(p):
-    return p.cfg["mascotas_perdidas"] != "nunca" and not p.en_servidor and p.cfg["red_social_movil"]
+    return p.cfg["mascotas_perdidas"] != "nunca" and contenido.permite(p, "mascotas") and p.cfg["red_social_movil"]
 
 
 def huecos(t, m, **kw):

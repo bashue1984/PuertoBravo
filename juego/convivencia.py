@@ -10,6 +10,8 @@ Los planes nuevos (un paseo, el cine, una cena, una travesía en barco...) son p
 cada uno se cuenta con una escena hablada distinta cada vez. Los planes están en los datos (vida.json, planes_pareja) y
 los números y las frases, en la sección convivencia.
 """
+from . import contenido
+from . import estres_personas as EP
 from .i18n import tr
 import random
 import zlib
@@ -107,7 +109,7 @@ class Convivencia:
     """Mixin de Partida."""
 
     def convivencia_activa(self):
-        if self.en_servidor or not self.vida_sentimental():
+        if not contenido.permite(self, "convivencia") or not self.vida_sentimental():
             return False
         return (self.modo_adulto() and bool(self.cfg["pareja_convive"])) or bool(self.hon_estado_pareja())      # prometidos o casados, siempre
 
@@ -194,6 +196,8 @@ class Convivencia:
             return False
         if getattr(self, "fp_fuera", None) and self.fp_fuera():   # se fue fuera unos días (familia_peligro.py)
             return False
+        if self.fp_retenido("pareja", pers["id"]):               # se la han llevado: sigue secuestrada (familia_peligro.py)
+            return False
         q = encuentros.quedada_en_curso(self, pers["id"])
         if q is not None:
             return q.get("lugar") == self.j.convive_casa
@@ -211,6 +215,9 @@ class Convivencia:
         if pers is None or casa.id != j.convive_casa:
             return ""
         n = pers["nombre"]
+        s = self.fp_retenido("pareja", pers["id"])
+        if s:
+            return self.fp_casa_vacia_txt(s)                     # nadie te recibe: sigue secuestrada
         if not self.pareja_en_casa() and getattr(self, "_llegais_juntos", None) != j.convive:
             l = encuentros.base(self, pers)
             if l is None or l.id == j.convive_casa or not encuentros.presente(self, pers):  # si tampoco está en su sitio, no se dice uno donde no la encontrarías (issue 29)
@@ -348,11 +355,13 @@ class Convivencia:
         pers = self.conviviente()
         if j.convive_hoy.get("comida") == self.dia:
             return tr("Hoy ya habéis comido juntos. Queda algo en la nevera para mañana.")
+        alivio = EP.preparar_alivio(self)
         j.convive_hoy["comida"] = self.dia
         tu = random.random() < 0.3
         j.salud = min(j.salud_max, j.salud + AJ("cocina_salud"))
         self.ha_comido(AJ("cocina_hambre"))
         self.ha_bebido(60)
+        EP.aliviar_actividad(self, alivio)
         self.mez.sonar("comer", cat="interfaz")
         self.pasar_horas(1)
         self.sumar_afinidad(j.convive, 4 if tu else 2)
@@ -444,8 +453,8 @@ class Convivencia:
         if not j.convive:
             return
         pers = self.persona_social(j.convive)
-        if pers is None or not self.vida_sentimental():
-            return
+        if pers is None or not self.vida_sentimental() or self.fp_retenido("pareja", pers["id"]):
+            return                                               # secuestrada, no te echa en falta ni te pide nada
         n = pers["nombre"]
         if j.pareja != j.convive:                                # lo habéis dejado: no se queda
             self.fin_convivencia("sola")
@@ -514,6 +523,9 @@ def opciones_casa(p, casa, Menu, Opcion):
         return []
     app = p.app
     n = pers["nombre"]
+    s = p.fp_retenido("pareja", pers["id"])
+    if s:                                                        # secuestrada: solo lo que queda de plazo y cómo traerla
+        return [Opcion(lambda: p.fp_retenido_txt(), ayuda=tr("Mientras no vuelva, ni está en casa ni coge el móvil. Lo que puedes hacer está en el móvil, en La calle y la policía, Los tuyos en peligro."))]
     if not p.pareja_en_casa():
         l = encuentros.base(p, pers)
         if l is not None and l.id != j.convive_casa and encuentros.presente(p, pers):

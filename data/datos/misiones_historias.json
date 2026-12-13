@@ -1,0 +1,664 @@
+{
+ "solo_sin_conexion": true,
+ "capacidades": [
+  "historias"
+ ],
+ "capitulos": {
+  "18": "Historias de la ciudad"
+ },
+ "misiones": [
+  {
+   "id": "hc1",
+   "titulo": "Manos ligeras",
+   "capitulo": 18,
+   "contacto": "La Urraca",
+   "lugar": "plaza_mayor",
+   "requiere": [
+    "m03"
+   ],
+   "resumen": "En la plaza Mayor, una carterista con muchos años de oficio quiere ver si tienes los dedos que dicen.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La Urraca",
+       "Así que tú eres quien le arregla los recados a El Chispas. Siéntate, que de pie se te nota la cárcel."
+      ],
+      [
+       "La Urraca",
+       "Mira al de la chaqueta clara, el del reloj de oro. Cada mañana cruza la plaza hasta la estación de autobuses con la cartera en el bolsillo de atrás."
+      ],
+      [
+       "Dani",
+       "¿Y qué gano yo con eso?"
+      ],
+      [
+       "La Urraca",
+       "La mitad, y una lección gratis. Pegad[o|a] a él, sin prisa. La prisa es lo que ve la policía."
+      ]
+     ]
+    },
+    {
+     "tipo": "seguir",
+     "lugar": "plaza_mayor",
+     "destino": "estacion_pb",
+     "persona": "el hombre del reloj de oro",
+     "velocidad": 2.1,
+     "texto": "Sigue al hombre del reloj de oro sin que te descubra. Guíate por el sonido de sus pasos; la tecla O te dice a cuánto va."
+    },
+    {
+     "tipo": "recoger",
+     "aqui": true,
+     "objeto": "Cartera de piel",
+     "texto": "En la cola del autobús se para. Un roce y la cartera cae al suelo, entre la gente: recógela con Intro antes de que se dé cuenta."
+    },
+    {
+     "tipo": "policia",
+     "nivel": 1,
+     "texto": "El hombre se palpa el bolsillo y grita. Despista a la policía antes de volver con La Urraca."
+    },
+    {
+     "tipo": "ir",
+     "lugar": "plaza_mayor",
+     "texto": "Vuelve a la Fuente de los Delfines, en la plaza Mayor."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La Urraca",
+       "Ha gritado, sí. Pero no te ha visto la cara, y eso es lo que cuenta."
+      ],
+      [
+       "La Urraca",
+       "Tu mitad. Y un consejo: esto no se hace dos veces en la misma plaza el mismo día."
+      ],
+      [
+       "Narrador",
+       "Si te ha gustado el oficio, en el móvil, en Trabajos turbios, hay más como este: carterista, estafas, falsificaciones. Todo cobrado en negro, y todo con su riesgo."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 450
+   }
+  },
+  {
+   "id": "hc2",
+   "titulo": "Una cara que no es la mía",
+   "capitulo": 18,
+   "contacto": "El Sastre",
+   "lugar": "bar_puerto",
+   "requiere": [
+    "m08"
+   ],
+   "resumen": "En El Ancla Oxidada, un falsificador al que busca media comisaría necesita llegar entero a una clínica que no sale en ninguna guía.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "El Sastre",
+       "Mi cara está pegada en todas las comisarías de la costa. Ya no puedo ni comprar tabaco."
+      ],
+      [
+       "El Sastre",
+       "Hay una doctora que trabaja en el sótano de La Sirena. Te deja otra cara. Duele, cuesta caro y no pregunta."
+      ],
+      [
+       "Dani",
+       "¿Y por qué no vas tú solo?"
+      ],
+      [
+       "El Sastre",
+       "Porque si me paran por el camino, prefiero que haya alguien al lado que sepa correr."
+      ]
+     ]
+    },
+    {
+     "tipo": "escoltar",
+     "lugar": "bar_puerto",
+     "destino": "taberna_puerto",
+     "persona": "el Sastre",
+     "texto": "Acompaña al Sastre desde El Ancla Oxidada hasta la Taberna La Sirena, sin perderle."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La doctora",
+       "Pasa. Tú, no: tú esperas fuera y no tocas nada."
+      ],
+      [
+       "Narrador",
+       "Una camilla, una lámpara que zumba y un olor a lejía que se mete en la garganta. Una hora después, el Sastre sale con la cara vendada y los ojos de otro."
+      ],
+      [
+       "La doctora",
+       "Quince días sin espejos. Y tú, apréndete el camino. Si un día te hace falta, me mandas un mensaje desde el móvil. Pero no vengas dos veces seguidas: no repito tan pronto."
+      ]
+     ]
+    },
+    {
+     "tipo": "escoltar",
+     "lugar": "taberna_puerto",
+     "destino": "bar_puerto",
+     "persona": "el Sastre",
+     "texto": "Devuelve al Sastre a El Ancla Oxidada. Ahora va medio ciego bajo las vendas: no corras."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "El Sastre",
+       "Nadie me ha mirado dos veces. Hacía años que no me pasaba."
+      ],
+      [
+       "El Sastre",
+       "Toma. Y lo que has visto en ese sótano, olvídalo antes que yo."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 900
+   }
+  },
+  {
+   "id": "hc3",
+   "titulo": "El que sobra",
+   "capitulo": 18,
+   "contacto": "La Morena",
+   "lugar": "nave_exportacion",
+   "requiere": [
+    "m13"
+   ],
+   "resumen": "En la nave 7 del muelle de carga, la jefa de una cuadrilla de estibadores sabe que uno de los suyos habla con la policía. No sabe cuál.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La Morena",
+       "Tres cargamentos seguidos, y las tres veces la policía esperando en el muelle. Alguien de los míos canta."
+      ],
+      [
+       "La Morena",
+       "Somos seis. A cinco los conozco desde niños. El sexto es Tito, que llegó en primavera y paga las rondas con billetes nuevos."
+      ],
+      [
+       "Dani",
+       "Sospechar no es saber."
+      ],
+      [
+       "La Morena",
+       "Por eso te llamo a ti. Vigila la puerta de atrás de la comisaría del puerto. Si entra alguien de los míos, quiero saberlo."
+      ]
+     ]
+    },
+    {
+     "tipo": "vigilar",
+     "lugar": "comisaria_puerto",
+     "segundos": 45,
+     "radio": 25,
+     "resultado": "Tito sale por la puerta de atrás de la comisaría con un sobre bajo el brazo. Mira a los dos lados y se va silbando.",
+     "texto": "Ve a la comisaría del puerto y vigila la puerta de atrás, sin que te vean. Cuando oigas pasos que se acercan, quédate quiet[o|a] o agáchate con la X."
+    },
+    {
+     "tipo": "decision",
+     "clave": "infiltrado_muelle",
+     "pregunta": "Ya sabes quién es el chivato. La Morena espera en la nave. ¿Qué haces?",
+     "opciones": [
+      {
+       "texto": "Contárselo a La Morena",
+       "ayuda": "Ella decide. En el muelle se sabrá que no se te escapa nada.",
+       "dice": "Se lo cuentas todo. La Morena no dice nada; solo apaga el cigarro despacio.",
+       "fama": 2,
+       "dinero": 300
+      },
+      {
+       "texto": "Avisar a Tito para que se marche",
+       "ayuda": "Nadie sale herido, pero La Morena se queda sin respuesta y tú, con un secreto.",
+       "dice": "Le encuentras en el bar y se lo dices al oído. Esa misma noche, Tito no duerme en la ciudad.",
+       "animo": 3,
+       "fama": -1
+      }
+     ]
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La Morena",
+       "Ahora entiendo por qué los cargamentos salían torcidos. Gracias. Te debo una."
+      ],
+      [
+       "Narrador",
+       "Una banda se pudre desde dentro. Si un día tienes la tuya y crece, la policía también intentará colarte a alguien: las pistas llegan al móvil, y hay que señalar al que es, no al que parece."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 800
+   }
+  },
+  {
+   "id": "hc4",
+   "titulo": "Mar de fondo",
+   "capitulo": 18,
+   "contacto": "La patrona Herminia",
+   "lugar": "emb_puerto",
+   "requiere": [
+    "m09"
+   ],
+   "resumen": "Entra un temporal en la bahía. En el espigón se ha quedado un pescador viejo, y la patrona del puerto no tiene a nadie más a quien pedírselo.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La patrona Herminia",
+       "Lo dijo la radio a mediodía: temporal del norte. Medio puerto ha amarrado a tiempo. El otro medio, no."
+      ],
+      [
+       "La patrona Herminia",
+       "El viejo Tomás se ha quedado en el espigón con sus cañas, como cada tarde. A su edad no oye ni el mar que se le echa encima."
+      ],
+      [
+       "Dani",
+       "¿Y los de rescate?"
+      ],
+      [
+       "La patrona Herminia",
+       "Están en la playa sacando barcas del agua. Corre, que las olas ya saltan por encima del muro."
+      ]
+     ]
+    },
+    {
+     "tipo": "ir",
+     "lugar": "mirador_puerto",
+     "limite": 150,
+     "texto": "Llega al Espigón de los pescadores antes de que el mar lo cubra. Tienes dos minutos y medio."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "El viejo Tomás",
+       "¿Quién anda ahí? No veo nada con tanta agua."
+      ],
+      [
+       "Dani",
+       "Deje las cañas, Tomás. Agárrese a mí y no se suelte."
+      ],
+      [
+       "El viejo Tomás",
+       "Cuarenta años en este espigón, y es la primera vez que el mar me echa."
+      ]
+     ]
+    },
+    {
+     "tipo": "escoltar",
+     "lugar": "mirador_puerto",
+     "destino": "hospital",
+     "persona": "el viejo Tomás",
+     "texto": "Lleva al viejo Tomás hasta el Hospital General. Va empapado y tiembla: no le dejes atrás."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La patrona Herminia",
+       "Dicen en el hospital que se pondrá bien. Que lo único que tiene roto es el orgullo."
+      ],
+      [
+       "La patrona Herminia",
+       "Mañana toca recoger lo que el mar ha dejado y arreglar lo que ha roto. Eso también es trabajo de todos."
+      ],
+      [
+       "Narrador",
+       "Los temporales y las catástrofes vienen en cuatro fases: aviso, golpe, rescate y reconstrucción. En cada una hay algo que puedes hacer por la ciudad."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 700
+   }
+  },
+  {
+   "id": "hc5",
+   "titulo": "Una mesa para la crítica",
+   "capitulo": 18,
+   "contacto": "Rosendo, el cocinero",
+   "lugar": "restaurante",
+   "requiere": [
+    "m02"
+   ],
+   "resumen": "La crítica más temida de El Muelle cena esta noche en el Sibarita, y al cocinero le falta lo único que no puede faltar: el pescado.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Rosendo, el cocinero",
+       "Esta noche cena aquí la crítica de El Muelle. La que cerró dos restaurantes con una sola columna."
+      ],
+      [
+       "Rosendo, el cocinero",
+       "Y el proveedor me ha dejado tirado. Sin lubina no hay menú, y sin menú no hay restaurante."
+      ],
+      [
+       "Rosendo, el cocinero",
+       "En el Mercado Central me guardan una caja. Tráemela antes de que se siente a la mesa."
+      ]
+     ]
+    },
+    {
+     "tipo": "recoger",
+     "lugar": "mercado_pb",
+     "objeto": "Caja de lubinas",
+     "limite": 240,
+     "texto": "Ve al Mercado Central y recoge la caja de lubinas. Tienes cuatro minutos."
+    },
+    {
+     "tipo": "ir",
+     "lugar": "restaurante",
+     "limite": 200,
+     "texto": "Lleva la caja al Restaurante Sibarita, antes de que llegue la crítica."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "La crítica cena sola, despacio, y apunta algo en una libreta entre plato y plato. Rosendo no sale de la cocina."
+      ],
+      [
+       "La crítica de El Muelle",
+       "La lubina sabía a mar de esta mañana. Hacía tiempo que no me pasaba en esta ciudad."
+      ],
+      [
+       "La crítica de El Muelle",
+       "No le prometo nada. Lea el domingo."
+      ],
+      [
+       "Rosendo, el cocinero",
+       "Eso, en su idioma, es casi un abrazo. Toma, te lo has ganado."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 600
+   }
+  },
+  {
+   "id": "hc6",
+   "titulo": "Puja a puja",
+   "capitulo": 18,
+   "contacto": "La subastadora",
+   "lugar": "lonja",
+   "requiere": [
+    "m04"
+   ],
+   "resumen": "En la lonja de pescado, la subastadora cree que dos compradores se ponen de acuerdo para hundir el precio a los pescadores.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La subastadora",
+       "Llevo veinte años cantando precios en esta lonja. Sé cuándo una subasta huele mal."
+      ],
+      [
+       "La subastadora",
+       "Dos compradores. Nunca pujan el uno contra el otro, y el pescado se queda en la mitad de lo que vale."
+      ],
+      [
+       "La subastadora",
+       "Quédate entre las cajas y mira bien, sin que te vean. Yo tengo que seguir cantando."
+      ]
+     ]
+    },
+    {
+     "tipo": "vigilar",
+     "lugar": "lonja",
+     "segundos": 40,
+     "radio": 20,
+     "resultado": "Cuando uno levanta la mano, el otro se toca la gorra y se calla. Al acabar, se reparten las cajas en el aparcamiento.",
+     "texto": "Vigila la subasta desde cerca, sin que te vean los compradores. Cuando oigas pasos que se acercan, quédate quiet[o|a] o agáchate con la X."
+    },
+    {
+     "tipo": "decision",
+     "clave": "subasta_lonja",
+     "pregunta": "Has visto el apaño. Uno de los compradores te ha visto a ti, y te ofrece un sobre por callarte. ¿Qué haces?",
+     "opciones": [
+      {
+       "texto": "Contárselo a la subastadora",
+       "ayuda": "Los pescadores cobrarán lo que es suyo. Los dos compradores no te lo van a agradecer.",
+       "dice": "La subastadora los echa de la lonja delante de todos. Los pescadores aplauden.",
+       "fama": 2,
+       "animo": 3
+      },
+      {
+       "texto": "Aceptar el sobre",
+       "ayuda": "Cobras ya. Los pescadores seguirán vendiendo a mitad de precio.",
+       "dice": "Te guardas el sobre. La subastadora te mira desde el estrado y no dice nada.",
+       "dinero": 500,
+       "fama": -2
+      }
+     ]
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La subastadora",
+       "Pase lo que pase, mañana a las seis se vuelve a subastar. El mar no espera a nadie."
+      ],
+      [
+       "Narrador",
+       "Si pescas, en la lonja puedes subastar tu captura en lugar de venderla de una vez. Cada día se paga distinto, y las pujas suben o se paran."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 400
+   }
+  },
+  {
+   "id": "hc7",
+   "titulo": "Tres versiones",
+   "capitulo": 18,
+   "contacto": "La detective Salas",
+   "lugar": "comisaria",
+   "requiere": [
+    "m07"
+   ],
+   "resumen": "Una detective privada busca a quien atropelló a un repartidor y se dio a la fuga. Hay tres testigos, y cada uno vio una cosa distinta.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La detective Salas",
+       "Un repartidor atropellado en la calle de la Sal. El coche no paró. La policía lo tiene en un cajón."
+      ],
+      [
+       "La detective Salas",
+       "La familia me paga a mí. Hay tres testigos: una pescadera del mercado, un taxista de la estación y la chica del quiosco del puerto."
+      ],
+      [
+       "La detective Salas",
+       "Pregúntales. Uno dirá la verdad, otro recordará mal y otro mentirá. Siempre es así."
+      ]
+     ]
+    },
+    {
+     "tipo": "ruta",
+     "puntos": [
+      "mercado_pb",
+      "estacion_pb",
+      "taberna_puerto"
+     ],
+     "limite": 420,
+     "texto": "Habla con los tres testigos: el Mercado Central, la estación de autobuses y el quiosco junto a la Taberna La Sirena, por ese orden, en siete minutos."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La pescadera",
+       "Un coche rojo, grande, de esos altos. Iba muy deprisa. Lo vi desde el puesto, clarísimo."
+      ],
+      [
+       "El taxista",
+       "Rojo no. Gris oscuro, una berlina. Lo sé porque se me cruzó en la parada y tuve que frenar."
+      ],
+      [
+       "La chica del quiosco",
+       "Yo no vi nada. Bueno, un coche, como todos. Estaba cobrando."
+      ],
+      [
+       "Narrador",
+       "La chica del quiosco no levanta la vista del cambio. Las manos le tiemblan."
+      ]
+     ]
+    },
+    {
+     "tipo": "decision",
+     "clave": "tres_testigos",
+     "pregunta": "La detective Salas te pregunta qué crees. ¿A quién señalas?",
+     "opciones": [
+      {
+       "texto": "La pescadera dice la verdad",
+       "ayuda": "Un coche rojo y alto. Lo vio desde el puesto, a cincuenta metros.",
+       "dice": "Salas apunta, sin mucha fe. Dos días después, el coche rojo resulta ser de un panadero que estaba en otra ciudad.",
+       "dinero": 100
+      },
+      {
+       "texto": "El taxista dice la verdad",
+       "ayuda": "Una berlina gris. Se le cruzó de cerca.",
+       "dice": "Una berlina gris con el faro roto, en un taller de La Colina. El dueño confiesa antes de que Salas termine la pregunta.",
+       "dinero": 600,
+       "fama": 1
+      },
+      {
+       "texto": "La chica del quiosco oculta algo",
+       "ayuda": "Dice que no vio nada, pero le tiemblan las manos.",
+       "dice": "La chica conoce al conductor: es su primo. Lo cuenta llorando. La berlina gris aparece esa misma tarde.",
+       "dinero": 600,
+       "fama": 1
+      }
+     ]
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "La detective Salas",
+       "La pescadera recordó mal: vio otro coche, a otra hora. La chica mentía por miedo. El taxista era el único que miraba."
+      ],
+      [
+       "La detective Salas",
+       "Tienes buen ojo. Si algún día quieres colgar tu propia placa, la licencia de detective se pide en la comisaría."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 500
+   }
+  },
+  {
+   "id": "hc8",
+   "titulo": "Después de todo",
+   "capitulo": 18,
+   "contacto": "Encarna",
+   "lugar": "bar_gaviota",
+   "requiere": [
+    "m20"
+   ],
+   "resumen": "Belmonte ya no manda en Puerto Bravo. En La Gaviota, tu tía Encarna tiene algo que decirte, y la ciudad sigue su vida.",
+   "pasos": [
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Han pasado unas semanas desde la noche de la mansión. En La Gaviota ya no se baja la voz para hablar de Belmonte."
+      ],
+      [
+       "Encarna",
+       "Siéntate. Hoy no hay recados, ni favores, ni nadie a quien perseguir."
+      ],
+      [
+       "Encarna",
+       "Ayer fui a ver a tu padre. Le llevé flores y le conté lo que has hecho. Ve tú también, que hace mucho que no le hablas."
+      ],
+      [
+       "Dani",
+       "¿Y qué le digo?"
+      ],
+      [
+       "Encarna",
+       "Lo que quieras. Los muertos no preguntan."
+      ]
+     ]
+    },
+    {
+     "tipo": "ir",
+     "lugar": "cementerio",
+     "texto": "Ve al Cementerio de la Alameda, a la tumba de tu padre."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Las flores de Encarna siguen frescas. En la lápida, el nombre de tu padre y una fecha que todavía duele."
+      ],
+      [
+       "Dani",
+       "Lo he hecho, papá. No como tú querías, pero lo he hecho."
+      ],
+      [
+       "Narrador",
+       "El viento trae el ruido del puerto: una grúa, una sirena de barco, gaviotas. La ciudad no se para por nadie."
+      ]
+     ]
+    },
+    {
+     "tipo": "ir",
+     "lugar": "mirador",
+     "texto": "Sube al Mirador de la Bahía."
+    },
+    {
+     "tipo": "dialogo",
+     "lineas": [
+      [
+       "Narrador",
+       "Desde arriba, Puerto Bravo parece pequeña. Las luces se encienden calle a calle, como cada noche."
+      ],
+      [
+       "Narrador",
+       "Hay negocios que levantar, una familia que te llama, oficios que aprender y metas que todavía no te has puesto. Y si un día tienes hijos, alguien a quien pasarle el testigo."
+      ],
+      [
+       "Narrador",
+       "Después de todo, la historia era solo el principio. Lo demás lo escribes tú."
+      ]
+     ]
+    }
+   ],
+   "recompensa": {
+    "dinero": 2000
+   }
+  }
+ ]
+}

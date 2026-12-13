@@ -24,6 +24,7 @@ import random
 
 import pygame
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -82,7 +83,7 @@ def configurar(d):
 
 
 def activo(p):
-    return bool(p.cfg["oficio_detective"]) and not p.en_servidor
+    return bool(p.cfg["oficio_detective"]) and contenido.permite(p, "grabaciones")
 
 
 def nombre_capa(clave):
@@ -399,6 +400,7 @@ class Investigacion:
                 euros = int(pago * (1 - AJ("pago_pistas_pct") / 100.0 + AJ("pago_pistas_pct") / 100.0 * n / total))
                 d["resueltos"] += 1
                 self.j.stats["casos_detective"] = self.j.stats.get("casos_detective", 0) + 1
+                contenido.ingreso(self, "oficios", euros)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                 self.dar_dinero(euros)
                 if AJ("prestigio"):
                     self.cambiar_ciudadania(AJ("prestigio"))
@@ -406,6 +408,7 @@ class Investigacion:
                 self.decir(AJ.frase("frases_acierto", euros=euros), True)
             else:
                 euros = int(pago * 0.15)
+                contenido.ingreso(self, "oficios", euros)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                 self.dar_dinero(euros)
                 self.decir(AJ.frase("frases_fallo", cliente=caso.get("cliente", ""), euros=euros), True)
         investigar(self, g, resolver)
@@ -472,6 +475,7 @@ def opciones_comisaria(p, l, Opcion):
             d["policia_hoy"] = p.dia
             if acierto:
                 euros = int(AJ("pago_policia") * (1 - AJ("pago_pistas_pct") / 100.0 + AJ("pago_pistas_pct") / 100.0 * n / total))
+                contenido.ingreso(p, "oficios", euros)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                 p.dar_dinero(euros)
                 p.j.stats["grabaciones_policia"] = p.j.stats.get("grabaciones_policia", 0) + 1
                 p.son("mision_ok", cat="interfaz")

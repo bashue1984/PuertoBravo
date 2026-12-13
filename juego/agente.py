@@ -34,6 +34,10 @@ AJ = Ajustes("policia_oficio", {
     "caduca_dias_lento": 14, "caduca_dias_normal": 7, "caduca_dias_rapido": 3,
     # 1.8.4, foro: defenderte de quien te ataca no es falta; un lance cuenta una vez; lo que te expulsa sin más, según el rigor
     "expulsion_puntos": 4, "falta_cada": 30, "peligro_metros": 60,
+    # refuerzos, traslado de los detenidos y la taquilla (agente_servicio.py)
+    "refuerzos_max": 2, "refuerzos_llegada": 10, "refuerzos_agentes": 2, "refuerzos_vel": 6.2, "refuerzos_alcance": 1.8, "refuerzos_descuento": 10,
+    "refuerzos_perder_mult": 2.5, "traslado_plazas": 3, "traslado_plazo": 300, "traslado_extra": 50, "entrega_metros": 30, "custodia_metros": 8,
+    "uniforme_paga": 5, "uniforme_alto": 10, "aturdido_rinde": 90,
 }, {
     "rangos": [tr("agente en prácticas"), tr("agente de policía"), tr("oficial de policía"), tr("subinspector[|a]"), tr("inspector[|a]"), tr("comisari[o|a]")],
     "frases_ingreso": [tr("Firmas, juras y te dan una placa que pesa más de lo que parece. Ya eres agente en prácticas."),
@@ -103,7 +107,37 @@ AJ = Ajustes("policia_oficio", {
                          tr("El conductor te espera parado: {situar}. Arrímate y pulsa Intro.")],
     "frases_a_su_lado": [tr("Estás a su lado. Pulsa Intro para ponerle la multa, dejarlo en un aviso o detenerle."),
                          tr("Ya puedes hablar con el conductor: pulsa Intro.")],
-}, cero=("bono_rapidez", "alto_arma", "multa_comision", "rango_extra", "llegada_por_metro"))
+    "frases_refuerzos_pedidos": [tr("Central: recibido. Mandamos una patrulla de refuerzo a su posición; llega en unos {segundos} segundos."),
+                                 tr("Central: refuerzos en camino. Aguante unos {segundos} segundos.")],
+    "frases_refuerzos_no": [tr("Central: no hay más unidades libres para este aviso. Ya ha pedido refuerzos {n} veces.")],
+    "frases_refuerzos_llegan": [tr("Se oye la sirena: llega la patrulla de refuerzo y se bajan {n} agentes. {situar}. Van a por los que huyen."),
+                                tr("Llegan los refuerzos con la sirena puesta: {n} agentes salen a la carrera. {situar}.")],
+    "frases_refuerzos_detienen": [tr("{agente} alcanza a {nombre}, le reduce y le esposa. La patrulla de refuerzo se lo lleva."),
+                                  tr("{agente}, por la emisora: tenemos a {nombre}, esposado. Nos lo llevamos.")],
+    "frases_aturdido_rinde": [tr("{nombre} se queda en el suelo sin fuerzas para seguir: se rinde. Acércate y pulsa Intro para detenerle."),
+                              tr("Aturdido, {nombre} levanta las manos como puede: se rinde. Intro a su lado para esposarle.")],
+    "frases_esposado_tuyo": [tr("Le pones las esposas y se queda a tu lado: te sigue. Llévale a tu coche patrulla y pulsa Intro junto a él para meterle detrás, o súbete con él al lado."),
+                             tr("Esposado. Lo llevas tú a comisaría: ve con él a tu coche patrulla y pulsa Intro para sentarle detrás.")],
+    "frases_subir_detenido": [tr("Abres la puerta de atrás y {nombre} se sienta en el asiento trasero. Llevas {n} de {plazas}."),
+                              tr("Le proteges la cabeza con la mano y {nombre} entra en la patrulla. Van {n} de {plazas}.")],
+    "frases_lleno": [tr("Atrás no cabe nadie más: {plazas} como mucho. Lleva antes a los que tienes a comisaría.")],
+    "frases_traslado_gps": [tr("Central: lleve a los detenidos a {lugar}; al parar junto a la puerta, los entrega. El GPS le guía."),
+                            tr("Central: le esperan en el calabozo de {lugar}. El GPS le lleva.")],
+    "frases_entrega": [tr("Entregas en el calabozo de {lugar} a {nombres}. El sargento de guardia firma el parte."),
+                       tr("En {lugar} se hacen cargo de {nombres}: firmas la entrega y el traslado queda apuntado.")],
+    "frases_traslado_tarde": [tr("Central: lleva demasiado tiempo con {nombre} en el coche. Una unidad se hace cargo; el traslado no se paga.")],
+    "frases_custodia_escapa": [tr("{nombre} aprovecha que nadie le vigila y se escapa con las esposas puestas."),
+                               tr("Te descuidas y {nombre} echa a correr esposado. Se te ha escapado.")],
+    "frases_patrulla_perdida": [tr("Con la patrulla destrozada, {nombre} se pierde en la confusión.")],
+    "frases_fin_custodia": [tr("Una unidad recoge a los detenidos que llevabas a tu cargo. El traslado no se paga.")],
+    "frases_taquilla_uniforme": [tr("Abres tu taquilla y te pones el uniforme del cuerpo: la camisa azul, la placa en el pecho y la gorra."),
+                                 tr("Te cambias en el vestuario y sales de uniforme, con la placa bien a la vista.")],
+    "frases_taquilla_quitar": [tr("Cuelgas el uniforme en la taquilla y te pones tu ropa.")],
+    "frases_taquilla_dotacion": [tr("El armero te entrega la dotación del turno: {lista}. Al acabar el turno se devuelve."),
+                                 tr("Firmas el libro del armero y te llevas la dotación: {lista}. Se devuelve con el turno.")],
+    "frases_dotacion_devuelta": [tr("Devuelves en el armero la dotación del turno: {lista}.")],
+}, cero=("bono_rapidez", "alto_arma", "multa_comision", "rango_extra", "llegada_por_metro", "refuerzos_descuento", "traslado_extra", "uniforme_paga", "uniforme_alto",
+         "aturdido_rinde"))
 
 AVISOS = [
     {"id": "robo_local", "tipo": "robo", "nombre": tr("Robo en un local"), "peso": 3, "paga": 160, "sospechoso": "atracador", "n_min": 1, "n_max": 2,
@@ -182,13 +216,15 @@ class Agente:
         self.pasar_horas(AJ("curso_horas"))
         self.son("diploma", cat="interfaz")
         self.cambiar_ciudadania(3.0)
-        self.decir(AJ.frase("frases_ingreso") + tr(' Son las {hora_txt}. Para trabajar, empieza el turno en una comisaría.').format(hora_txt=(self.hora_txt())), True)
+        self.decir(AJ.frase("frases_ingreso") + tr(' Son las {hora_txt}. Para trabajar, empieza el turno en una comisaría.').format(hora_txt=(self.hora_txt()))
+                   + self.sis.policia_servicio.al_ingresar(), True)
         return True
 
     def dejar_policia(self):
         """Cuelgas la placa por tu cuenta: sin castigo, y puedes volver a ingresar pagando el curso."""
         if self.de_servicio():
             self.terminar_trabajo(None)
+        self.sis.policia_servicio.vaciar_taquilla()
         self.j.policia = {}
         self.decir(tr("Entregas la placa. Ya no eres agente. Si cambias de idea, puedes volver a presentarte."), True)
 
@@ -238,11 +274,15 @@ class Agente:
         self.son("emisora", cat="interfaz")
         donde = tr(' Tu coche patrulla está aparcado ahí mismo: {situar}. Sube con F.').format(situar=(self.situar(patrulla.x, patrulla.y, 'está'))) if patrulla is not None and veh is None else ""
         self.decir(AJ.frase("frases_turno", nombre=j.nombre) + donde + tr(" La emisora te pasará los avisos. La P enciende la sirena; la H, a pie, da el alto. "
-                   "Para terminar el turno, pulsa J en el coche patrulla o vuelve a una comisaría."))
+                   "Para terminar el turno, pulsa J en el coche patrulla o vuelve a una comisaría.")
+                   + (tr(" Para pedir refuerzos en un aviso, Mayúsculas J y la emisora.") if self.cfg["policia_refuerzos"] else "")
+                   + (tr(" En la comisaría, Tu taquilla tiene el uniforme y la dotación del turno.") if self.cfg["policia_taquilla"] and comisaria is not None else ""))
         return True
 
     def fin_turno_limpieza(self, t):
-        """Al acabar el turno, por lo que sea: se retira lo del aviso en curso y se devuelve el coche patrulla prestado."""
+        """Al acabar el turno, por lo que sea: los detenidos a tu cargo se los lleva una unidad, se devuelve la dotación,
+        se retira lo del aviso en curso y se devuelve el coche patrulla prestado."""
+        self.sis.policia_servicio.fin_turno(t)
         self._aviso_limpiar(t.get("aviso"))
         t["aviso"] = None
         v = t.get("patrulla")
@@ -406,6 +446,7 @@ class Agente:
         j = self.j
         if not j.policia.get("alta"):
             return
+        self.sis.policia_servicio.vaciar_taquilla()              # el uniforme del cuerpo se queda en la comisaría
         j.policia = {"expulsado": self.dia + AJ.entero("expulsion_dias"), "motivo": motivo}      # el motivo, para repetirlo en la comisaría (1.8.4, foro)
         j.stats["expulsiones_policia"] = j.stats.get("expulsiones_policia", 0) + 1
         if self.de_servicio():
@@ -459,6 +500,14 @@ class Agente:
             else:
                 self.decir(AJ.frase("frases_se_rinde", nombre=p.nombre) + tr(" Acércate y pulsa Intro para detenerle."))
 
+    def agente_al_aturdir(self, p):
+        """Has rociado o aturdido a alguien (defensa.py, al darle): de servicio, si es un sospechoso del aviso, se rinde
+        casi siempre. Devuelve True si se ha rendido. Aunque no lo llamen, agente_servicio.py lo mira en cada fotograma."""
+        if not self.de_servicio():
+            return False
+        p.aturdido_visto = True
+        return self.sis.policia_servicio.al_aturdir(p)
+
     # ------------------------------------------------------------------ dar el alto
     def dar_alto(self):
         """La H, a pie y de servicio: das el alto. A veces basta."""
@@ -485,6 +534,7 @@ class Agente:
                 continue
             s.alto_dado = getattr(s, "alto_dado", 0) + 1
             prob = AJ("alto_prob") + (AJ("alto_arma") if armado else 0) + (20 if s.estado == "huye" and not s.hostil else 0) - 25 * (s.alto_dado - 1)
+            prob += self.sis.policia_servicio.extra_alto()      # de uniforme, te obedecen algo más
             if random.random() * 100 < prob:
                 self.rendir_persona(s)
             else:
@@ -597,6 +647,7 @@ class Agente:
     def _aviso_limpiar(self, a):
         if not a:
             return
+        self.sis.policia_servicio.limpiar_aviso(a)              # los refuerzos se van
         for s in a.get("sospechosos", []):
             if s in self.personas and not s.muerto:
                 self.personas.remove(s)
@@ -641,6 +692,7 @@ class Agente:
         antes = self.rango_policia()
         rapido = AJ("bono_rapidez") if (self.t - a["t0"]) < a["plazo"] * 0.6 else 0          # resuelto en poco más de la mitad del plazo que se dio para llegar
         paga = int((float(d.get("paga", 120)) * parte + rapido + a["extra"]) * (1.0 + AJ("rango_extra") / 100.0 * antes) * (1.1 if j.ciudadania >= 40 else 1.0) * float(a.get("paga_mult", 1.0)))
+        paga = int(paga * self.sis.policia_servicio.factor_paga())      # de uniforme, algo más
         t["hechas"] += 1
         t["ganado"] += paga
         pol["avisos"] = int(pol.get("avisos", 0)) + 1
@@ -679,13 +731,14 @@ class Agente:
         if not a or s not in a.get("sospechosos", []):
             return False
         a["sospechosos"].remove(s)
-        if s in self.personas:
+        custodia = self.sis.policia_servicio.custodiar(s)       # con «los llevas tú», se queda esposado a tu lado
+        if not custodia and s in self.personas:
             self.personas.remove(s)
         a["detenidos"] += 1
         self.j.policia["detenciones"] = int(self.j.policia.get("detenciones", 0)) + 1
         self.j.stats["detenidos"] = self.j.stats.get("detenidos", 0) + 1
         self.son("esposas", cat="interfaz")
-        self.decir(antes + f"{s.nombre}: " + AJ.frase("frases_detenido"), True)
+        self.decir(antes + f"{s.nombre}: " + (custodia or AJ.frase("frases_detenido")), True)
         return True
 
     def agente_intro(self):
@@ -693,7 +746,7 @@ class Agente:
         t = self.trabajo or {}
         a = t.get("aviso") if self.de_servicio() else None
         if not a:
-            return False
+            return self.de_servicio() and self.sis.policia_servicio.intro()      # meter en la patrulla a los detenidos que llevas
         j = self.j
         x, y = self.pos()
         if not j.veh:
@@ -712,7 +765,7 @@ class Agente:
         if v is not None and a.get("fase") == "parado" and not v.muerto and v.dist(x, y) < (14 if j.veh else 8) and (not j.veh or abs(j.veh.vel) < 3):
             self._menu_conductor(a)
             return True
-        return False
+        return self.sis.policia_servicio.intro()
 
     def _menu_conductor(self, a):
         from .menus import Menu, Opcion
@@ -745,7 +798,9 @@ class Agente:
             self.j.stats["detenidos"] = self.j.stats.get("detenidos", 0) + 1
             if not huyo:
                 self._exceso(a, "detener")
-            cerrar(tr("El conductor: ") + AJ.frase("frases_detenido"), detenidos=1, extra=40 if huyo else 0)
+            v = a.get("veh")
+            custodia = self.sis.policia_servicio.custodiar_conductor(tr("El conductor"), v.x, v.y) if v is not None else ""
+            cerrar(tr("El conductor: ") + (custodia or AJ.frase("frases_detenido")), detenidos=1, extra=40 if huyo else 0)
         ops = [Opcion(tr('Ponerle una multa de {euros} euros').format(euros=(euros)), multar, ayuda=tr("Lo que toca por conducir así. Te llevas una parte como gratificación.")),
                Opcion(tr("Dejarlo en un aviso"), avisar, ayuda=tr("Sin multa. A los vecinos les gusta un agente con mano izquierda: sube tu prestigio."))]
         ops.insert(0, Opcion(tr("Detener al conductor"), detener, ayuda=tr("Ha huido de la policía: procede la detención.") if huyo
@@ -767,8 +822,13 @@ class Agente:
             else:
                 self.terminar_trabajo(tr("Aquí no hay servicio de patrulla. Fin del turno."))
             return
+        self.sis.policia_servicio.actualizar(dt)                 # refuerzos, detenidos a tu cargo y sospechosos aturdidos
+        if not self.de_servicio():
+            return
         a = t.get("aviso")
         if a is None:
+            if not self.sis.policia_servicio.espera_avisos():   # con detenidos a tu cargo, la central espera a que los entregues
+                return
             t["espera"] -= dt
             if t["espera"] <= 0:
                 t["espera"] = 6.0
@@ -790,7 +850,7 @@ class Agente:
                 return
         else:                                                    # ya estabas en ello: si te marchas, el aviso se da por perdido
             foco = [(s.x, s.y) for s in a["sospechosos"] if not s.muerto] or ([(a["veh"].x, a["veh"].y)] if a.get("veh") is not None else [a["lugar_xy"]])
-            if min(math.hypot(fx - x, fy - y) for fx, fy in foco) > AJ("abandono_metros"):
+            if min(math.hypot(fx - x, fy - y) for fx, fy in foco) > AJ("abandono_metros") and not self.sis.policia_servicio.sostiene(a):
                 self._aviso_fin(AJ.frase("frases_abandono"), pagar=False)
                 return
         if tipo in ("robo", "pelea"):
@@ -851,7 +911,7 @@ class Agente:
                 self._apuntar_baja(a, s)
             elif getattr(s, "plan", "") == "entrega" and not getattr(s, "rendido", False) and s.dist(x, y) < 14:
                 self.rendir_persona(s)
-            elif not getattr(s, "rendido", False) and s.dist(x, y) > AJ("huida_perder_metros"):
+            elif not getattr(s, "rendido", False) and self.sis.policia_servicio.perdido(a, s, x, y):      # con refuerzos, más margen
                 a["sospechosos"].remove(s)
                 if s in self.personas:
                     self.personas.remove(s)
@@ -896,6 +956,8 @@ class Agente:
             self.rastro_en(s.x, s.y, dt, alcance=AJ("huida_perder_metros"))
         self.trabajo["texto"] = tr('{nombre} huye a pie: {situar}. El GPS le sigue; alcánzale y pulsa Intro, o dale el alto con la H.').format(
             nombre=s.nombre, situar=self.situar(s.x, s.y, tr("va")))
+        if not self.sis.policia_servicio.refuerzos_motivo():
+            self.trabajo["texto"] += tr(" Si no le alcanzas, pide refuerzos con Mayúsculas J.")
         if s.estado != "huye" and not getattr(s, "dicho_parado", False):
             s.dicho_parado = True                                # se ha quedado sin aliento: ahí sigue, para alcanzarle
             self.decir(tr('{nombre} se ha parado sin aliento: {situar}. Alcánzale y pulsa Intro.').format(nombre=s.nombre, situar=self.situar(s.x, s.y, tr("está"))))
@@ -1145,5 +1207,6 @@ def opciones_comisaria(p, l, Menu, Opcion, refrescar=None):
                           ayuda=tr("Te dan un coche patrulla, que te espera en la puerta. La emisora te pasa avisos: acude antes de que se acabe el tiempo. A pie, la H da el alto; "
                                 "a quien se resista, redúcele sin matarle, y cuando se rinda, Intro para detenerle. Al conductor temerario se le para poniéndose detrás con la sirena, que es la P, "
                                 "unos segundos y sin embestirle; cuando para, Intro a su lado para multarle. La O dice en todo momento cómo vas.")))
+    ops += p.sis.policia_servicio.opciones_comisaria(l, Menu, Opcion, refrescar)      # tu taquilla y entregar a los detenidos
     ops.append(Opcion(tr("Dejar la policía"), dejar, ayuda=tr("Cuelgas la placa por tu cuenta, sin castigo. Antes te pide que lo confirmes. Para volver, hay que pagar otra vez el curso.")))
     return ops

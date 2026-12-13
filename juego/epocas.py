@@ -28,6 +28,7 @@ respeta:
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -172,8 +173,9 @@ def vale_en(d, epoca, clase="arma"):
 
 
 def se_vende_aqui(p, d, clase="arma"):
-    """Las tiendas solo venden lo de su época: en 1929 no hay subfusiles compactos, y hoy no se hacen berlinas de 1928."""
-    return vale_en(d, actual(p), clase)
+    """La producción introducida amplía el catálogo nativo de cada época."""
+    from . import empresa_temporal as ET
+    return vale_en(d, actual(p), clase) or ET.conocido(p, clase, d.get("id"))
 
 
 def _clave(e):
@@ -187,15 +189,15 @@ def modo(p):
 
 
 def separa_armas(p):
-    return modo(p) in ("armas", "epoca") and not getattr(p, "en_servidor", False)
+    return modo(p) in ("armas", "epoca") and contenido.permite(p, "epocas")
 
 
 def separa_objetos(p):
-    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+    return modo(p) == "epoca" and contenido.permite(p, "epocas")
 
 
 def separa_vehiculos(p):
-    return modo(p) == "epoca" and not getattr(p, "en_servidor", False)
+    return modo(p) == "epoca" and contenido.permite(p, "epocas")
 
 
 # ====================================================================== el baúl
@@ -248,7 +250,7 @@ def guardado_txt(p):
 def cruzar(p, antes, despues):
     """Cruzas de la época `antes` a `despues` (años, o None para hoy): según la opción, lo que no es de allí se queda en
     el baúl y lo de allí que habías dejado vuelve contigo. Devuelve lo que dice la voz."""
-    if antes == despues or getattr(p, "en_servidor", False):
+    if antes == despues or not contenido.permite(p, "epocas"):
         return ""
     j = p.j
     b = baul(p)
@@ -344,7 +346,10 @@ def al_cambiar_mapa(p, antes_id):
     despues = actual(p)
     if antes == despues:
         return
-    textos = [cruzar(p, antes, despues), guia_llegada(p, p.mundo)]
+    textos = []
+    if not p.sis.historica.cambiar_epoca(antes, despues, textos):
+        textos.append(cruzar(p, antes, despues))
+    textos.append(guia_llegada(p, p.mundo))
     if getattr(p, "eventos", None) is not None:
         p.eventos.emitir("epoca_cambia", antes=antes, despues=despues, textos=textos)     # el presente en pausa (presente_pausa.py)
     textos = [t for t in textos if t]
@@ -382,7 +387,7 @@ def _visible(p):
 def actualizar(p, dt):
     """De vez en cuando, alguien de la calle se fija en lo que llevas y no es de su época (opción «epoca_reacciones»)."""
     cual = p.cfg["epoca_reacciones"]
-    if cual == "no" or getattr(p, "en_servidor", False):
+    if cual == "no" or not contenido.permite(p, "epocas"):
         return
     mucho = cual == "a_menudo"
     t = getattr(p, "_ep_t", None)
@@ -415,7 +420,7 @@ def actualizar(p, dt):
 # ====================================================================== coleccionismo
 def prima_coleccion(p, d, clase="objeto"):
     """Cuánto más paga la casa de empeños del presente por una pieza de otra época (veces lo normal). 1.0 si nada."""
-    if not p.cfg["epoca_coleccion"] or actual(p) is not None or getattr(p, "en_servidor", False):
+    if not p.cfg["epoca_coleccion"] or actual(p) is not None or not contenido.permite(p, "epocas"):
         return 1.0
     e = epoca_de(d, clase)
     if e in (None, SIEMPRE):
@@ -455,8 +460,11 @@ def _casas_presente(p):
 def casa_baul(p):
     """La casa donde tienes el baúl (el lugar), o None si está en la notaría. Si ya no tienes esa casa, o la opción
     no deja tenerlo en casa, vuelve a la notaría: lo que hay dentro está siempre a salvo."""
-    if not p.cfg["epoca_baul_casa"] or getattr(p, "en_servidor", False):
+    if not p.cfg["epoca_baul_casa"] or not contenido.permite(p, "epocas"):
         return None
+    historica = getattr(getattr(p, "sis", None), "historica", None)
+    if historica is not None and actual(p) == 1929:
+        return historica.casa_baul_presente()
     cid = baul(p).get("casa") or ""
     return next((c for c in _casas_presente(p) if c.id == cid), None)
 
@@ -651,7 +659,7 @@ def opciones_baul(p, l, Opcion, viaje=None):
     out.append(Opcion(lambda: tr("Abrir el baúl y mirar dentro: {cosas}").format(cosas=guardado_txt(p) or tr("solo los recuerdos de la herencia")),
                       lambda: menu_dentro(p, l),
                       ayuda=tr("Los recuerdos de la herencia y lo que se quedó guardado al cruzar de época. Desde dentro sacas lo que se puede tener aquí.")))
-    if p.cfg["epoca_baul_casa"] and not getattr(p, "en_servidor", False):
+    if p.cfg["epoca_baul_casa"] and contenido.permite(p, "epocas"):
         out.append(Opcion(tr("Llevarte el baúl a casa"), lambda: _elegir_casa(p),
                           ayuda=tr("El baúl va a una de tus casas, con todo lo que tiene dentro: si tienes varias, eliges cuál. Allí se abre igual, se lee el diario y se vuelve allí "
                                    "al cerrarlo; y desde allí lo puedes devolver a la notaría. En casa lo pueden robar si entran ladrones. Sin casa, se queda aquí.")))
@@ -739,14 +747,9 @@ def opciones(lista_p, si_no, D):
                 tr("Con solo las de tu época, que es lo de serie, en el móvil la lista de misiones disponibles y el diario muestran solo las misiones de la época en la "
                    "que estás: en New Calder, en 1929, las del diario de tu bisabuelo o tu bisabuela; en el presente, las de hoy. Al final de la lista se dice cuántas "
                    "hay de otras épocas. La época de una misión es la del sitio donde empieza. Con las de todas las épocas, se ven todas, como antes.")),
-        lista_p("epoca_presente", tr("El presente mientras estás en otra época"),
+        lista_p("epoca_presente", tr("La época que has dejado mientras viajas en el tiempo"),
                 {"pausa": tr("en pausa"), "sigue": tr("sigue su curso")},
-                tr("Mientras estás en otra época, como New Calder en 1929, eres tu bisabuelo o tu bisabuela leyendo su diario. Con en pausa, que es lo de serie, "
-                   "el presente se detiene: no te llegan los avisos de la agenda, ni las llamadas e invitaciones de tu gente, ni las noticias de hoy en la radio, "
-                   "y no pasan los días de tus negocios, tu trabajo, tu pareja, tu familia ni tus pagos. Nada te despide ni se cobra, y por eso tampoco baja lo que "
-                   "los vecinos piensan de ti. Al volver, los días que has pasado fuera no cuentan como días sin ver a los tuyos, ni sin pasar por tus negocios o tus "
-                   "barrios, y el diario te dice que todo sigue como lo dejaste. Con sigue su curso, el presente sigue corriendo mientras estás fuera, como antes "
-                   "de la versión 1.8.5. Solo jugando en solitario.")),
+                tr("Con en pausa, que es lo de serie, cada época conserva su día y su hora mientras estás en la otra: también 1929 se detiene al volver al presente. La primera visita comienza con la fecha de entrada; las siguientes continúan donde la dejaste. No se simulan días de la época ausente ni se cobran sus gastos personales. Tus propiedades y obras conservan sus reglas de ingresos y construcción; cada regreso real desde 1929 mantiene la liquidación histórica. Con sigue su curso se conserva el calendario continuo. Solo jugando en solitario.")),
     ]
 
 

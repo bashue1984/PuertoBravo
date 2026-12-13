@@ -141,8 +141,12 @@ def test_el_estres_sube_baja_y_la_opcion(robot):
     p.son("esposas", cat="interfaz")
     assert p.mv()["estres"] > suave
     p._mv_t_suc = {}
+    antes = p.mv()["estres"]
     p.son("tomar_copa", cat="interfaz")
-    assert p.mv()["estres"] < 2 * suave + 1
+    assert p.mv()["estres"] == antes
+    from juego import estres_personas as EP
+    EP.aliviar_actividad(p, EP.preparar_alivio(p))
+    assert p.mv()["estres"] == max(0, antes - MN.AJE("terapia_alivio"))
     p.cfg["estres"] = "no"
     p.mv()["estres"] = 0.0
     p._mv_t_suc = {}
@@ -177,6 +181,8 @@ def test_secuelas_y_terapia(robot, monkeypatch):
     assert p.mv_secuela("temblor") and p.mv_mod_punteria() < antes
     l = p.mv_lugar_terapia()
     assert l is not None and p.mv_es_terapia(l)
+    p.j.x, p.j.y = l.x, l.y
+    p.reloj = 12 * 60
     p.j.dinero = 1000
     p.mv()["estres"] = 80.0
     ok, frase = p.mv_terapia()
@@ -362,19 +368,13 @@ def test_muerte_permanente_sigue_tu_hijo(robot, sexo):
     assert "ya no está" in robot.dicho() or "recuerda" in robot.dicho() or "parecía" in robot.dicho()
 
 
-def test_muerte_permanente_sin_heredero_termina_si_lo_eliges(robot, monkeypatch):
+def test_muerte_permanente_sin_heredero_sigue_en_hospital_sin_game_over(robot, monkeypatch):
+    from juego import ciclo_vida as C
     p = _partida(robot, muerte_permanente=True, muerte_permanente_relevo="preguntar")
-    vuelta = []
-    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: vuelta.append(1))
+    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: pytest.fail("No hay game over por falta de heredero"))
     p.morir()
-    assert "Dani Roca" in robot.dicho()
-    robot.tecla(pygame.K_ESCAPE)
-    menu = robot.app.pila[-1]
-    menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Terminar con el resumen de tu vida")
-    robot.tecla(pygame.K_RETURN)
     robot.saltar_dialogos()
-    assert vuelta
-
+    assert robot.p is p and p.app.pila[-1] is p and C.edad(p) == 18
 
 def test_sin_muerte_permanente_como_siempre(robot):
     p = _partida(robot)

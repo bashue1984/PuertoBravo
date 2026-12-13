@@ -54,8 +54,8 @@ ARTICULOS_SERIE = ({"id": "botiquin", "clase": "objeto", "objeto": "botiquin", "
                    {"id": "tabaco", "clase": "mercancia", "objeto": "tabaco", "nombre": "cartones de tabaco de contrabando", "precio_min": 10, "precio_max": 90, "cantidad_max": 50})
 PRODUCTOS_SERIE = ({"id": "coches_robados", "nombre": "los coches robados", "gancho": "desguace_robado", "min_pct": 60, "max_pct": 130, "referencia": 12},
                    {"id": "objetos_robados", "nombre": "los objetos robados", "gancho": "empenos_robado", "min_pct": 60, "max_pct": 130, "referencia": 15})
-SUCESOS_SERIE = ({"id": "cerco_puerto", "nombre": "La Guardia Civil cerca el puerto", "efecto": "busqueda", "valor": 160, "minutos": 60, "objetivo": 15,
-                  "mapa": "puerto_bravo", "anuncio": "Aquí la radio pirata: la Guardia Civil cerca el puerto. Más controles y la búsqueda sube antes.",
+SUCESOS_SERIE = ({"id": "cerco_puerto", "nombre": "La Guardia Portuaria cerca el puerto", "efecto": "busqueda", "valor": 160, "minutos": 60, "objetivo": 15,
+                  "mapa": "puerto_bravo", "anuncio": "Aquí la radio pirata: la Guardia Portuaria cerca el puerto. Más controles y la búsqueda sube antes.",
                   "fin_bien": "Se acaba el cerco: la calle no se ha escondido, {n} golpes durante el cerco.",
                   "fin_mal": "Se acaba el cerco: la calle ha agachado la cabeza, solo {n} golpes."},
                  {"id": "cargamento", "nombre": "Llega un cargamento grande", "efecto": "botin", "valor": 4000, "minutos": 45, "objetivo": 1,
@@ -366,7 +366,8 @@ class Social:
         self._so_enviar(j, "cerca", notas=[self._so_nota_publica(n, j) for n in notas], ecos=[self._so_eco_publico(e) for e in ecos])
 
     def social_caida(self, j, causa):
-        """Ha caído alguien: queda un eco donde estaba."""
+        """Ha caído alguien: queda un eco donde estaba, y el fondo mutuo le ayuda (comunidad.py)."""
+        self.comunidad_caida(j)
         if not hasattr(self, "so_st") or j is None or j.bot or j.mapa is None or not self._so_si("ecos_caidas"):
             return
         d = self.so_def()

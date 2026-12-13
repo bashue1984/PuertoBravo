@@ -12,6 +12,7 @@ from juego.menus import Menu, Opcion
 class RouterFalso(http.server.BaseHTTPRequestHandler):
     pedidos = []
     permite = True
+    externa = "81.40.1.7"
 
     def log_message(self, *a):
         pass
@@ -29,10 +30,13 @@ class RouterFalso(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         cuerpo = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
         RouterFalso.pedidos.append((self.headers.get("SOAPAction"), cuerpo))
+        datos = b"<ok/>"
+        if "GetExternalIPAddress" in (self.headers.get("SOAPAction") or ""):
+            datos = f"<r><NewExternalIPAddress>{RouterFalso.externa}</NewExternalIPAddress></r>".encode()
         self.send_response(200)
-        self.send_header("Content-Length", "5")
+        self.send_header("Content-Length", str(len(datos)))
         self.end_headers()
-        self.wfile.write(b"<ok/>")
+        self.wfile.write(datos)
         self.wfile.flush()
 
 
@@ -46,7 +50,8 @@ def test_abrir_el_puerto_del_router(robot):
         RouterFalso.permite = True
         ok, datos, motivo = upnp.abrir(47810, buscar=lambda: [url])
         assert ok and motivo == "" and datos["puerto"] == 47810 and datos["control"].endswith("/ctl")
-        accion, cuerpo = RouterFalso.pedidos[-1]
+        assert datos["externa"] == "81.40.1.7" and upnp.misma_salida(datos, "81.40.1.7") and not upnp.misma_salida(datos, "81.40.9.9")
+        accion, cuerpo = next(x for x in RouterFalso.pedidos if "AddPortMapping" in x[0])
         assert "AddPortMapping" in accion and "<NewExternalPort>47810</NewExternalPort>" in cuerpo and "<NewProtocol>TCP</NewProtocol>" in cuerpo
         assert "<NewInternalClient>127.0.0.1</NewInternalClient>" in cuerpo
         assert upnp.cerrar(datos) and "DeletePortMapping" in RouterFalso.pedidos[-1][0]
@@ -55,7 +60,12 @@ def test_abrir_el_puerto_del_router(robot):
         assert upnp.abrir(47810, buscar=lambda: [url]) == (False, None, "no_permite")
         assert upnp.abrir(47810, buscar=lambda: []) == (False, None, "no_responde")
         assert upnp.abrir(47810, buscar=lambda: ["http://127.0.0.1:9/nada"])[0] is False
-        assert not upnp.cerrar(None) and set(upnp.FRASES) == {"", "no_responde", "no_permite", "rechazado"}
+        assert not upnp.cerrar(None) and set(upnp.FRASES) == {"", "no_responde", "no_permite", "rechazado", "compartida"}
+        # la compañía comparte la dirección (CGNAT): el puerto se abre, pero se avisa de que desde fuera no llegarán
+        RouterFalso.externa, RouterFalso.permite = "100.72.10.4", True
+        ok, datos, motivo = upnp.abrir(47810, buscar=lambda: [url])
+        assert ok and motivo == "compartida" and "compañía" in upnp.FRASES[motivo]
+        RouterFalso.externa = "81.40.1.7"
         # en el juego: al abrir la partida lo intenta en segundo plano y lo dice; al cerrarla, cierra el puerto
         RouterFalso.permite = True
         RouterFalso.pedidos.clear()

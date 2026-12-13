@@ -3,6 +3,7 @@ perfiles de ayudas, el modo para aprender las teclas, «Lo que has cambiado» y 
 velocidad del juego con el tiempo de más y los reflejos resueltos solos, y el informe de fallo en un paso."""
 import json
 import os
+import urllib.parse
 import zipfile
 
 import pygame
@@ -178,6 +179,7 @@ def test_en_opciones_al_principio(robot):
 def test_lo_que_has_cambiado_y_volver_a_la_de_serie(robot):
     app = robot.app
     app.cfg["confirmar_robo"] = "preguntar"                           # el conftest la quita para que la F no pregunte
+    app.cfg["contrato_boda"] = "azar"                                 # y este, para que las bodas de las pruebas no lleven contrato al azar
     assert asistente.cambiadas(app) == []
     app.cfg["dificultad"] = "dificil"
     app.cfg["sonar"] = False
@@ -466,6 +468,8 @@ def test_el_informe_comprime_la_sesion_y_no_envia_nada(robot, tmp_path, monkeypa
     assert abiertas == []                                              # en las pruebas no abre el navegador
     url = IF.direccion_incidencia()
     assert url.startswith(IF.DONDE_ENVIAR + "/new?") and "title=" in url
+    cuerpo = urllib.parse.parse_qs(urllib.parse.urlparse(IF.direccion_incidencia("informe.zip")).query)["body"][0]
+    assert "informe.zip" in cuerpo and "adjuntarlo aquí" in cuerpo                 # dice qué archivo adjuntar y cómo (issue 152)
 
 
 def test_tras_un_cierre_inesperado_lo_ofrece_una_vez(robot, tmp_path, monkeypatch):

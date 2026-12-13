@@ -22,11 +22,11 @@ def _en_pico(p):
             e["fase"] = "pico"
 
 
-def test_siete_arquetipos_y_cada_sustancia_con_el_suyo(robot):
+def test_ocho_arquetipos_y_cada_sustancia_con_el_suyo(robot):
     p = robot.nueva_partida()
     _activar(robot)
     arq = {a["id"] for a in p.datos["arquetipos_sustancias"]}
-    assert arq == {"depresor", "estimulante", "cannabinoide", "psicodelico", "disociativo", "opioide", "empatogeno"}
+    assert arq == {"depresor", "estimulante", "cannabinoide", "psicodelico", "disociativo", "opioide", "empatogeno", "anulador"}   # el anulador, de la 1.8.6 (foro 1152)
     sus = p.dato_adulto("sustancias")
     assert all(s.get("arquetipo") in arq for s in sus)
     assert {s["arquetipo"] for s in sus} == arq                   # cada arquetipo tiene sus sustancias
@@ -146,7 +146,7 @@ def test_menu_sustancias_y_enciclopedia(robot):
     m.i = textos.index("Enciclopedia de sustancias")
     robot.tecla(pygame.K_RETURN)
     e = robot.app.pila[-1]
-    assert len(e.opciones) == 8 and all(o.ayuda for o in e.opciones[:-1])
+    assert len(e.opciones) == 9 and all(o.ayuda for o in e.opciones[:-1])
     assert any(o.texto.startswith("Opioide: ") and "Caballo" in o.texto for o in e.opciones)
 
 

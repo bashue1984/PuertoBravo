@@ -107,7 +107,7 @@ def _misiones():
 
 
 def _contratos():
-    """Cinco tipos de contrato para los tablones: matar y perseguir, nada de escarmientos."""
+    """Seis tipos de contrato para el tablón de El Purgatorio: matar, perseguir y distraer una redada."""
     return [
         {"id": "di_sin_aviso", "nombre": "El Diablo: sin aviso", "situacion": "eliminar", "tablones": [AGENCIA], "peso": 2, "paga": 1100, "paga_escolta": 450,
          "objetivo": "objetivo_contrato", "escolta": "guardaespaldas",
@@ -124,16 +124,19 @@ def _contratos():
         {"id": "di_convoy", "nombre": "El Diablo: el convoy", "situacion": "escolta_vehiculo", "tablones": [AGENCIA], "peso": 2, "desde": 3, "paga": 1600, "paga_escolta": 480,
          "objetivo": "objetivo_contrato", "escolta": "guardaespaldas", "refuerzo": "escolta_motorizada",
          "resumen": "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos."},
+        {"id": "di_redada", "nombre": "El Diablo: redada en El Purgatorio", "situacion": "distraer", "tablones": [AGENCIA], "peso": 2, "desde": 1,
+         "paga": 1500, "paga_escolta": 250, "lugar": AGENCIA, "personas": [DIABLO], "nivel": 3, "segundos": 45, "radio": 85,
+         "resumen": "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape."},
     ]
 
 
 def el_diablo():
     revolver = "revolver" if "revolver" in ARMAS else primero(ARMAS, lambda a: a["tipo"] == "fuego")
     return {
-        "info": {"nombre": "El Diablo", "autor": "patricus", "version": "1.0",
+        "info": {"nombre": "El Diablo", "autor": "patricus", "version": "1.1",
                  "descripcion": "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. "
-                                "Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los "
-                                "tablones de encargos y un revólver silenciado, el Cuerno del Diablo."},
+                                "Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su "
+                                "tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo."},
         "capitulos": {"61": "El Diablo"},
         "lugares": [
             {"id": AGENCIA, "mapa": "puerto_bravo", "tipo": "taberna", "bloque": [7, 4], "lado": "S", "pos": 50, "sonido": "lugar_bar",

@@ -66,7 +66,7 @@ class Peatones:
             return
         gente = {}
         for j in self.jugadores.values():
-            if j.dentro and not j.bot and j.mapa is not None:
+            if j.dentro and not j.bot and j.mapa is not None and self.instancia_de(j) is None:      # ni gente en una escena privada
                 gente.setdefault(j.mapa, []).append(j)
         for ident, p in list(self.peatones.items()):
             x, y = posicion(p["bi"], p["bj"], p["u"])

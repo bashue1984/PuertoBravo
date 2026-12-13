@@ -204,8 +204,18 @@ def _lucia(robot, p, afinidad=70):
 
 
 def _noche(robot, p):
-    """Desde la ficha de Lucía, el menú de la noche."""
+    """Desde la ficha de Lucía, el menú de la noche. En la puerta del sitio: desde la 1.8.6 no se llega de un salto (foro 1075)."""
+    from juego import encuentros, noches
+    base = encuentros.base(p, p.persona_social("lucia"))
+    if base is not None and not p.acompanante:
+        p.j.x, p.j.y = base.x, base.y                                  # donde está ella
     _elegir(robot, "Pasar la noche juntos")
+    if not robot.app.pila[-1].titulo.startswith("La noche con"):      # no estabais en la puerta: os vais juntos
+        assert p.acompanante and "id juntos" in robot.dicho()
+        sitio = noches.sitio_noche_detalle(p, p.acompanante["pid"])["lugar"]
+        p.j.x, p.j.y = sitio.x, sitio.y
+        p.acompanante["x"], p.acompanante["y"] = sitio.x, sitio.y
+        _elegir(robot, "Pasar la noche juntos")
     assert robot.app.pila[-1].titulo.startswith("La noche con Lucía"), robot.dicho()
 
 

@@ -423,6 +423,7 @@ def test_en_persona_se_gana_mas_que_con_encargado(robot):
     assert p.j.dinero - dinero > con_encargado
     assert sum(e["genero"].values()) < sum(genero.values())           # lo vendido sale de tu género
     assert L.coste_genero(p, l, e) > 0
+    p.cfg["reparto_negocios"] = "al_momento"                         # como antes: llega al momento (con repartidor, en test_186_clientela)
     L.encargar_genero(p, l)
     assert e["genero"] == {k: D.AJ.entero("genero_tope") for k in e["genero"]}
     assert "Hoy ya lo has llevado" in (L.en_persona(p, l) or robot.dicho())

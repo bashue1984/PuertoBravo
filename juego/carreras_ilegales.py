@@ -15,6 +15,7 @@ Los números y las frases (sección carreras_ilegales) y los pilotos (pilotos_il
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -55,7 +56,7 @@ def configurar(d):
 
 
 def activo(p):
-    return p.cfg["carreras_ilegales"] != "nunca" and not p.en_servidor
+    return p.cfg["carreras_ilegales"] != "nunca" and contenido.permite(p, "carreras_ilegales")
 
 
 def puesto_txt(n):

@@ -20,7 +20,9 @@
 Los números, las frases, los horarios de los locales y las escenas de cada plan están en los datos (vida.json,
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
+from . import contenido
 from .i18n import tr
+from . import alivio_actividades as AA
 from . import familia_origen
 from . import presente_pausa
 import math
@@ -39,6 +41,7 @@ from . import vestuario
 from . import foro_183c
 from . import sistemas
 from . import menus_extra
+from .suenos import negocio_propio
 
 DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
@@ -174,6 +177,8 @@ def en_persona_activo(p):
 def _en_franja(hora, abre, cierra):
     """¿Está la hora (en minutos del día) entre abre y cierra (en horas)? Un cierre menor que la apertura pasa de medianoche."""
     a, c = abre * 60, cierra * 60
+    if c - a >= 1440:
+        return True
     if c > 1440:
         c -= 1440
     if a == c or (a == 0 and c == 1440):
@@ -284,6 +289,9 @@ def base(p, pers):
     if pers is None:
         return None
     l = p.lug(pers.get("lugar"))
+    suyo = negocio_propio(p, pers)
+    if suyo is not None and (l is None or suyo.mapa == l.mapa):
+        l = suyo                                                 # el negocio que le regalaste para su sueño: ahora trabaja allí (foro 1075)
     j = p.j
     if j.convive and j.convive == pers.get("id"):
         casa = p.lug(j.convive_casa)
@@ -298,8 +306,16 @@ def sin_otro_sitio(p, pers):
     return l is not None and p.j.convive == pers.get("id") and l.id == p.j.convive_casa
 
 
+def retenida(p, pers):
+    """¿Se la han llevado y sigue secuestrada (familia_peligro.py)? Entonces no está en su sitio, ni en casa, ni contigo,
+    ni coge el móvil."""
+    return pers is not None and p.fp_retenido("pareja", pers.get("id")) is not None
+
+
 def misma_localidad(p, pers):
     """¿Está en tu localidad? Su sitio de cada día, o vuestra casa si vive contigo y está en ella."""
+    if retenida(p, pers):
+        return False
     l = base(p, pers)
     if l is not None and l.mapa == p.mundo.id:
         return True
@@ -322,7 +338,7 @@ def horario_persona(p, pers):
 
 def presente(p, pers):
     """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes."""
-    if not familia_cuidados.social_vivo(p, pers["id"]):
+    if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
         return False
     if modo(p) == "apagado":
         return True
@@ -334,6 +350,8 @@ def presente(p, pers):
 
 def donde_txt(p, pers):
     """Dónde anda ahora, dicho para la ficha."""
+    if retenida(p, pers):
+        return p.fp_retenido_txt()
     l = base(p, pers)
     nom = p.nombre_lugar(l) if l is not None else tr("su sitio")
     if sin_otro_sitio(p, pers):                                  # se ha mudado contigo desde otra localidad (foro 907)
@@ -354,7 +372,7 @@ def donde_txt(p, pers):
 
 def cara_a_cara(p, pers, *, estricto=False):
     """¿Estáis juntos ahora mismo? En su sitio y a su hora, en vuestra casa si vivís juntos y está, mientras va contigo, o en vuestra cita."""
-    if not familia_cuidados.social_vivo(p, pers["id"]):
+    if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
         return False
     if not estricto and not en_persona_activo(p):
         return True
@@ -365,6 +383,8 @@ def juntos(p, pers):
     """¿Estáis juntos de verdad, tenga o no la opción de hacer las cosas en persona? Para que lo que se narra cuadre: desde
     lejos es una transferencia o un mensaje, no un abrazo (1.8.4, issue 85)."""
     pid = pers["id"]
+    if retenida(p, pers):
+        return False
     if p.acompanante and p.acompanante.get("pid") == pid:
         return True
     c = recogida.es_suyo(p)
@@ -385,6 +405,8 @@ def juntos(p, pers):
 
 
 def lejos_txt(p, pers):
+    if retenida(p, pers):
+        return p.fp_no_contesta_txt()
     return (tr('Eso se hace en persona, y {nombre} no está contigo. ').format(nombre=(pers['nombre'])) + donde_txt(p, pers) +
             tr(" Desde el móvil puedes llamarle, escribirle, quedar o mandarle un regalo."))
 
@@ -537,7 +559,7 @@ def iniciar_cita(p, pers, act, lugar=None, al_confirmar=None):
         extra = {"al_confirmar": al_confirmar} if al_confirmar else {}
         if ocio.cita_con_juego(p, pers, act, lugar, lambda: vivir_cita(p, pers, act, lugar, **extra)):
             return True
-    if not p.cfg["citas_interactivas"] or p.en_servidor:
+    if not p.cfg["citas_interactivas"] or not contenido.permite(p, "encuentros"):
         if p.cfg["citas_interactivas"]:
             p.decir(tr("En un servidor en línea las citas son las de siempre, sin elegir."))
         if al_confirmar is None:
@@ -611,9 +633,10 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     if hasattr(p, "visto_con_pareja"):
         p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa (1.8.4, foro)
     r["citas"] = r.get("citas", 0) + 1
-    p.pasar_horas(act["horas"])
+    alivio = AA.pasar(p, act["horas"])
     p.cambiar_animo(8 if gusta else 3)
     p.son("cita", cat="interfaz")
+    AA.terminar(p, alivio, not solo_despedida)
     lineas = [(tr("Narrador"), x) for x in (previo or []) if x]
     lineas += [(tr("Narrador"), tr('{nombre} con {nombre2}').format(nombre=(act['nombre']), nombre2=(pers['nombre'])) + (tr(', en {nombre}').format(nombre=(lugar.nombre)) if lugar is not None else "") + ".")]
     if frase_ropa:
@@ -687,7 +710,7 @@ def invitacion_valida(p, r):
 
 def invitacion_diaria(p, rng=random):
     """Cada día, a lo mejor, alguien te invita a salir. Solo una invitación a la vez y ninguna si ya has quedado."""
-    if p.en_servidor or not p.vida_sentimental():
+    if not contenido.permite(p, "encuentros") or not p.vida_sentimental():
         return None
     relaciones = p.j.relaciones
     pendientes = [r for r in relaciones.values() if invitacion_valida(p, r)]
@@ -715,7 +738,7 @@ def invitacion_diaria(p, rng=random):
         if not AJ.entero("invitacion_dias_min") <= dias <= AJ.entero("invitacion_dias_max"):
             continue
         pers = p.persona_social(pid)
-        sitio_base = base(p, pers) if pers else None
+        sitio_base = base(p, pers) if pers and not retenida(p, pers) else None      # secuestrada no te invita a nada
         if sitio_base is None:
             continue
         suyos = [a for a in planes(p) if a["id"] in pers.get("gustos", ())]
@@ -763,7 +786,7 @@ def _dia_invitacion(r):
 
 def llamada_social(p):
     """(persona, invitación) de la invitación que se puede contestar ahora, o None."""
-    if p.en_servidor or not p.vida_sentimental():
+    if not contenido.permite(p, "encuentros") or not p.vida_sentimental():
         return None
     for pid, r in p.j.relaciones.items():
         if pid in p.j.ocultos_social or not sale_en_vida_social(p, pid):

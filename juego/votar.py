@@ -18,6 +18,7 @@ números y las frases están en los datos (vida_cotidiana.json, sección votar) 
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -50,7 +51,7 @@ def modo(p):
 
 def activo(p):
     from . import politica
-    return not p.en_servidor and modo(p) != "no" and politica.interviene(p)
+    return contenido.permite(p, "votar") and modo(p) != "no" and politica.interviene(p)
 
 
 def con_mesa(p):

@@ -353,7 +353,7 @@ def test_reconciliarse(robot, monkeypatch):
 
 
 def test_el_divorcio_de_principio_a_fin(robot):
-    p, pers, pid, r = _casados(robot)
+    p, pers, pid, r = _casados(robot, juicio_divorcio=False)          # sin el juicio de la 1.8.6 (lo prueba test_187_contrato_boda)
     j = p.j
     j.stats["dinero_ganado"] = r["ganado_boda"] + 10000
     j.dinero, j.banco = 20000, 0

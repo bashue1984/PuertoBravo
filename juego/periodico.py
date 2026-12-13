@@ -20,6 +20,7 @@ arbitra el servidor. El periódico de los trucos (El Faro) sigue en el quiosco c
 Todo el contenido está en data/datos/mundo_cuenta.json (secciones periodico_diario, titulares_diario, blancos_prensa,
 tertulia_radio y llamadas_tertulia).
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -199,7 +200,7 @@ class Periodico:
     """Mixin de Partida."""
 
     def pe_activo(self):
-        return bool(self.cfg["periodico_manana"]) and not self.en_servidor
+        return bool(self.cfg["periodico_manana"]) and contenido.permite(self, "periodico")
 
     def pe_nombre(self):
         return AJ.frase("nombre")
@@ -513,7 +514,7 @@ class Periodico:
 
     # ------------------------------------------------------------------ la tertulia
     def pe_tertulia_activa(self):
-        return bool(self.cfg["tertulia_radio"]) and not self.en_servidor
+        return bool(self.cfg["tertulia_radio"]) and contenido.permite(self, "periodico")
 
     def pe_tertulia_ahora(self):
         if not self.pe_tertulia_activa():

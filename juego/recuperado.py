@@ -38,9 +38,9 @@ def borrar():
 def guardar(p, motivo="fallo"):
     """Guarda aparte la partida tal como está, con la ranura de la que es. No toca ninguna ranura."""
     mj = _mj()
-    d = p.a_dict()
+    d = p.sis.suenos_noche.real_para_guardar() or p.a_dict()      # soñando, la partida de verdad (suenos_noche.py)
     d["fecha"] = time.strftime("%d/%m/%Y %H:%M")
-    d["resumen"] = tr('{len} misiones, {dinero} euros, día {dia}').format(len=len(p.completadas), dinero=p.j.dinero, dia=p.dia) + (tr(", con trucos") if p.trucos_marcada() else "")
+    d["resumen"] = tr('{len} misiones, {dinero} euros, día {dia}').format(len=len(d.get("completadas") or []), dinero=d["jugador"].get("dinero", 0), dia=d.get("dia", p.dia)) + (tr(", con trucos") if p.trucos_marcada() else "")
     d["id_partida"] = mj.id_partida(p)
     from . import opciones_dep
     d["opciones_juego"] = opciones_dep.foto(p.cfg)               # sus opciones de juego, como en una ranura (1.8.3)

@@ -167,7 +167,10 @@ def test_los_datos_traen_pasillos_productos_tiendas_y_recetas(datos_de_serie):
         "hist_te_caliente", "hist_scone", "hist_tarta", "hist_sopa", "hist_plato_comedor",
         "hist_hamburguesa", "hist_patatas_racion", "hist_batido_chocolate", "hist_pescado_patatas",
         "hist_caramelos_pera", "hist_ruibarbo_nata", "hist_bonbons", "hist_toffee"]
-    assert [p["id"] for p in nuevos[13:]] == ["carretera_desayuno"]
+    assert [p["id"] for p in nuevos[13:]] == ["carretera_desayuno", "batido_proteinas"]
+    batido = nuevos[-1]
+    assert batido["bebida"] is True and batido["pasillo"] == "lacteos" and batido["sitio"] == "nevera"
+    assert batido["hambre"] > 0 and batido["sed"] > 0 and batido["salud"] > 0 and batido["caduca"] > 0
     assert all(p["pasillo"] in {pa["id"] for pa in C.PASILLOS} for p in nuevos)
     assert len({p["id"] for p in d["productos"]}) == len(d["productos"])
     general = d["cocina"][0]
@@ -631,7 +634,7 @@ def test_al_cerrar_el_menu_de_la_cocina_se_vuelve_a_la_cocina_sin_repetir_la_ent
 
 
 def test_lo_fresco_caduca_se_avisa_y_lo_caducado_se_tira(robot, datos_de_serie):
-    p = _empezar(robot, vida_realista=True)
+    p = _empezar(robot, vida_realista=True, comida_peligrosa=False)
     _sin_azar()
     j = p.j
     casa = p.lugares["casa_abuela"]
@@ -703,18 +706,19 @@ def test_cocinar_con_y_sin_ingredientes_raciones_y_efectos(robot, datos_de_serie
     j.hambre, j.salud = 80.0, 30.0
     assert "Te comes tortilla de patatas" in p.comer_lote(p.despensa(casa), platos[0])
     assert j.hambre == 10.0 and j.salud == 60.0 and platos[0]["n"] == 2
-    # sin hambre y con la salud entera, no te la comes: no se desperdicia
+    # sin hambre y con la salud entera puedes elegir comer una ración real
     j.hambre, j.sed, j.salud = 0.0, 0.0, j.salud_max
-    assert p.comer_lote(p.despensa(casa), platos[0]) is None and platos[0]["n"] == 2 and "no tienes hambre" in _ultimo(robot)
+    assert p.comer_lote(p.despensa(casa), platos[0]) and platos[0]["n"] == 1
+    assert j.hambre == j.sed == 0 and j.salud == j.salud_max
     # y si cocinas sin hambre, se guarda todo
     _dar(p, casa, "huevos", "patatas")
     texto = p.cocinar(casa, _receta(p, "huevos_patatas"), _Azar())
     assert "lo guardas todo" in texto and sum(x["n"] for x in p.despensa(casa) if x.get("plato") == "huevos_patatas") == 2
     # si en la nevera no cabe, las raciones que sobran te las llevas; y si tampoco, se pierden
-    _sin_azar(capacidad_nevera=5, capacidad_encima=3)
+    _sin_azar(capacidad_nevera=4, capacidad_encima=3)
     j.encima = [{"id": "arroz", "n": 1, "cad": 0}]
     _dar(p, casa, "lentejas", "chorizo", "patatas", "cebollas")
-    assert p.sitio_cabe(casa, "nevera") == 0                        # dos de tortilla, dos de huevos y el chorizo
+    assert p.sitio_cabe(casa, "nevera") == 0                        # una de tortilla, dos de huevos y el chorizo
     j.hambre = 90.0
     texto = p.cocinar(casa, _receta(p, "lentejas"), _Azar())      # cinco raciones: una te la comes, una cabe al gastar el chorizo, dos encima y una se pierde
     assert "Guardas 1 ración en la nevera" in texto and "te llevas 2 raciones encima" in texto and "No hay dónde guardar 1 ración" in texto

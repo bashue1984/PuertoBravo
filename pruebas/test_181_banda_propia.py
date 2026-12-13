@@ -80,8 +80,11 @@ def test_el_cupo_sale_de_barrios_sede_y_fama_hasta_un_tope_alto(robot):
     j.reputacion = 500
     for x in BP.SEDES[1:]:
         assert p.bp_comprar_sede(x)[0], x["id"]
-    assert sistemas.cupo(j) == BP.tope() == 60                     # con todo, el tope
+    assert BP.tope(j) > 60 and sistemas.cupo(j) <= BP.tope(j)        # con varias sedes, el tope crece (1.8.6, foro 1066)
+    BP.MODO_TOPE["modo"] = "fijo"
+    assert sistemas.cupo(j) == BP.tope(j) == 60                     # fijo, como antes: con todo, el tope
     assert "al completo" in sistemas.sin_sitio_en_banda(j)
+    BP.MODO_TOPE["modo"] = "sedes"
     # lo invertido en la sede cuenta
     assert p.bp()["invertido"] > 0
 

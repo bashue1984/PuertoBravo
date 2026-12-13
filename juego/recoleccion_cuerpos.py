@@ -2,6 +2,7 @@
 import uuid
 
 from .i18n import tr
+from . import alivio_actividades as AA, estres_personas as EP
 from .menus import Menu, Opcion
 from .entidades import Persona
 from . import equipo_especial as E, necesidades_npc as N, trucos_armas as A
@@ -35,6 +36,7 @@ def tomado(p, q):
 def recoger(p, q):
     if not valido(p,q) or tomado(p,q):
         return False
+    alivio = AA.preparar(p)
     if not q.muerto:
         previo = getattr(p,"_cosechando",None)
         p._cosechando = q
@@ -54,6 +56,7 @@ def recoger(p, q):
     # La muerte, si la había, conserva su autor. La acción sobre el cadáver es
     # un delito distinto y no concede otra baja, botín ni Espíritu.
     p.delito(3,tr("recolección ilícita de un cuerpo"))
+    AA.terminar(p, alivio)
     p.decir(tr("Recoges una unidad de órganos y una de carne. Este cuerpo ya no puede aportar más."),True)
     return True
 
@@ -104,19 +107,18 @@ def menu(p):
 def comer(p):
     if not E.local(p) or p.j.objetos.get(CARNE,0)<=0:
         return False
-    if p.j.salud>=p.j.salud_max and (not p.vida_realista() or p.j.hambre<15):
-        p.decir(tr("Ahora no necesitas comer."),True)
-        return False
+    alivio = EP.preparar_alivio(p)
     p.j.objetos[CARNE]-=1
     p.j.salud=min(p.j.salud_max,p.j.salud+10)
     p.son("comer",cat="interfaz")
+    EP.aliviar_actividad(p, alivio)
     p.decir(tr("Consumes una unidad de carne recolectada."),True)
     return True
 
 
 def opcion_comida(p):
     return [Opcion(lambda:tr("Comer carne recolectada: {cantidad}").format(cantidad=p.j.objetos.get(CARNE,0)),lambda:comer(p),
-                   ayuda=tr("Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Si no necesitas comer, no se gasta."))] if E.local(p) and p.j.objetos.get(CARNE,0)>0 else []
+                   ayuda=tr("Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre."))] if E.local(p) and p.j.objetos.get(CARNE,0)>0 else []
 
 
 def vender(p):

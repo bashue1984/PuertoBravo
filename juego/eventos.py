@@ -10,11 +10,23 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
     jugador      cada fotograma del jugador, con dt= (sus segundos, también con el mundo lento o parado). Solo para
                  mandos y presentación: no adelanta a los NPC ni sus sucesos.
     dia_nuevo    al pasar la medianoche, también durmiendo y en un servidor, con dia= (el día que empieza).
+    espiritu_entrando antes de dejar el cuerpo, con motivo=; cancela acciones físicas pendientes.
+    espiritu_cambia después de cambiar modo o cuerpo, con antes=, despues= y motivo=.
+    mision_completada después de completar una misión, con ident=; no se emite al saltarla.
     antes_guardar prepara el estado persistente del mundo, sin argumentos.
     antes_cambiar_mapa conserva actores antes de abandonar el mapa, sin argumentos.
     mapa_cargado restaura actores propios después de un cambio de mapa, sin argumentos.
+    pasar_horas  al pasar horas de golpe sin jugar (dormir, esperar, comer, el hospital...), con horas= y dormir=; solo
+                 sin conexión, porque en un servidor el reloj es de todos (Partida.pasar_horas).
+    viaje_temporal_preparar antes de guardar el perfil y salir del vehículo, con viaje= (id, numero, linea,
+                 origen, destino, cuerpo_id y dia). salida_vigente comprueba el registro de salida.
+    viaje_temporal_completado después de activar el cuerpo de destino, con viaje= (los datos anteriores y
+                 cuerpo_destino). vigente comprueba la llegada; cada oyente conserva su recibo de aplicación.
     epoca_cambia al cruzar de una época a otra (epocas.al_cambiar_mapa), con antes= y despues= (el año, o None para hoy) y
                  textos= (la lista de lo que dirá la voz al llegar, a la que se puede añadir una frase).
+    evento       cada evento público del vigía (vigia.py, 1.8.6), con cual= (su nombre: hora, llueve, entra_lugar, detenido...,
+                 la lista entera en vigia.EVENTOS) y datos= (lo que lleva). Lo escuchan las reglas del mundo (reglas.py), que
+                 también lanzan los suyos propios por aquí. Cada evento público se emite además con su propio nombre.
 
 Un error en quien escucha no se esconde: sale igual que si se le hubiera llamado directamente.
 """

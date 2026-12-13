@@ -132,6 +132,7 @@ li { margin-bottom: .3em; }
 <li>Mudarte a casa de tu pareja, desde la 1.8.3, en tres secciones, en mudanza.json; y Tu familia en peligro, en dos, en familia_peligro.json.</li>
 <li>Que te lleve alguien que conoces, el coche de tu pareja, los sueños de la gente, dormir en la calle y tus contactos de la cárcel, desde la 1.8.3, en siete secciones, en social_foro.json.</li>
 <li>El precio de la protección, prestar vehículos, las tareas a varios, el antiguo dueño, el agente especial de reserva, los avisos de servicio que suben y la duración del día, desde la 1.8.3, en doce secciones, en foro_banda.json.</li>
+<li>Las carreteras entre localidades, los tráileres con sus encargos de carga y el parque de rampas, desde la 1.8.6, en ocho secciones, en carreteras.json.</li>
 <li>Capítulos de la historia.</li>
 <li>Mapas: localidades enteras, con sus barrios, sus calles y sus islas.</li>
 <li>Para el contenido para adultos: personas, actividades, regalos y sustancias. Cada persona dice si es un hombre o una mujer: con la opción Me atraen, a quien no atrae al jugador no se le pueden pedir citas románticas. Sin ese dato, sale para cualquiera.</li>
@@ -156,7 +157,7 @@ li { margin-bottom: .3em; }
 </ul>
 <h3>Menú Mod</h3>
 <ul>
-<li><kbd>Control D</kbd>: datos del mod: nombre, autor, versión, descripción, novedades de esta versión y si solo se juega sin conexión. Con esa casilla marcada, lo que trae el mod (sus localidades, lugares, misiones, armas y vehículos) no se lleva a los servidores en línea ni cambia la huella del mundo: en un servidor no se puede ir a sus localidades ni empezar sus misiones, y el juego lo dice. Es lo que hace Rocaviva.</li>
+<li><kbd>Control D</kbd>: datos del mod: nombre, autor, versión, descripción, novedades de esta versión y si solo se juega sin conexión. Con esa casilla marcada, lo que trae el mod (sus localidades, lugares, misiones, armas y vehículos) no se lleva a los servidores en línea ni cambia la huella del mundo: en un servidor no se puede ir a sus localidades ni empezar sus misiones, y el juego lo dice. Es lo que hace Rocaviva. Desde la 1.8.6, debajo está <strong>Capacidades que necesita en línea</strong>: si pones ahí, una por línea, las capacidades que usa el mod (vida, negocios, delitos, historias, epocas...), lo suyo se juega también en un servidor que las tenga todas encendidas. Es lo que hace New Calder, con epocas.</li>
 <li><kbd>F5</kbd>: comprobar el mod.</li>
 <li><kbd>Control M</kbd>: activar o desactivar mods, para elegir cuáles carga el juego.</li>
 <li><kbd>Control B</kbd>: abrir la carpeta de mods en el Explorador.</li>
@@ -387,7 +388,7 @@ li { margin-bottom: .3em; }
 <h3>Negociar con las bandas</h3>
 <p>Un solo elemento con las cifras de los tres tratos: lo que pagan por devolverles un barrio, lo que piden por venderlo y el tributo diario, que el juego mueve según la fuerza del jugador y su relación con cada banda. También los días que dura un tributo, los que hay que esperar para volver a tratar lo mismo, lo que se gana regateando, y las frases de cada respuesta, en tres pestañas. Las bandas son las de la sección Bandas.</p>
 <h3>Contratos del tablón</h3>
-<p>Cada elemento es una clase de encargo de las tabernas. Lo principal es el campo Cómo es el encargo, que tiene ocho valores: eliminar al objetivo y a sus guardaespaldas; lo mismo con parte de la escolta llegando en un vehículo; un objetivo que huye en un vehículo; uno metido en un local; seguir a su recadero hasta la guarida; darle un escarmiento sin matarle; recuperar un objeto; o proteger a alguien y llevarle a un sitio seguro. Al elegir uno aparecen sus campos: los tipos de enemigo del objetivo, de la escolta y de los refuerzos, que salen de la sección Tipos de enemigo; los vehículos en los que puede huir; los tipos de local; los objetos, o las personas a proteger.</p>
+<p>Cada elemento es una clase de encargo de las tabernas. Lo principal es el campo Cómo es el encargo, que tiene nueve valores: eliminar al objetivo y a sus guardaespaldas; lo mismo con parte de la escolta llegando en un vehículo; un objetivo que huye en un vehículo; uno metido en un local; seguir a su recadero hasta la guarida; darle un escarmiento sin matarle; recuperar un objeto; proteger a alguien y llevarle a un sitio seguro; o distraer a la policía lejos de un lugar hasta que alguien escape, y luego despistarla. Al elegir uno aparecen sus campos: los tipos de enemigo del objetivo, de la escolta y de los refuerzos, que salen de la sección Tipos de enemigo; los vehículos en los que puede huir; los tipos de local; los objetos; las personas a proteger o sacar del apuro, o el lugar fijo, el nivel de búsqueda, los segundos y el radio de la redada.</p>
 <p>Además: cuánto abunda, cuántos contratos hay que haber cumplido para que aparezca, la paga base y la paga de más por cada enemigo de la escolta, y el texto con el que se anuncia en el tablón, que admite el apodo del objetivo, el lugar, cuántos le acompañan y lo demás; la ayuda del campo dice cómo se escribe cada uno. El juego cuelga tres encargos distintos cada día. Los apodos de los objetivos están en la sección Gente de la calle. El campo Solo en los tablones de estos sitios limita dónde cuelga: sin marcar ninguno, en el tablón de todas las tabernas; marcando alguno, solo en el de esos sitios. El mod El Diablo lo usa para que sus encargos solo salgan en la barra de su agencia.</p>
 <h3>La gente actúa y se une a tu banda</h3>
 <p>Un solo elemento. En la primera pestaña, con qué confianza y cuántas veces de cada cien alguien acompaña un rato al jugador, cuánto dura, cuántas veces le pega quien ha sido ofendido, cuántas le denuncia y cuánta confianza hace falta para un favor. En la pestaña Reclutar, las condiciones para que alguien de la calle se una a la banda: confianza, fama, valor de su carácter, edad máxima y la prima, que es un tanto por ciento de la tarifa de reclutar. Las demás pestañas son frases. El valor de cada carácter se cambia en Caracteres de la gente.</p>
@@ -734,6 +735,129 @@ li { margin-bottom: .3em; }
 <p>Las frases sin grabación las sigue leyendo el lector, así que se puede grabar poco a poco. Si después cambias el orden de los pasos o de las frases de una misión, cambian sus números: vuelve a sacar el guion y renombra los archivos.</p>
 <p>Para compartir un mod con voces, pasa el archivo del mod y, aparte, una carpeta con las grabaciones para copiar en <strong>data\voces\propias</strong>. Usa voces propias o voces sintéticas que tengas permiso para usar: no voces clonadas de personas reales ni sacadas de otros juegos o películas.</p>
 
+<h3>Las reglas del mundo: cuándo, si, qué pasa (1.8.6)</h3>
+<p>Una regla cambia cómo se comporta el mundo sin escribir código. Se añaden en la sección Reglas del mundo y tienen tres partes: <strong>cuándo</strong> se mira (un evento), <strong>si</strong> se cumple lo que pide (unas condiciones, todas a la vez, que solo miran la partida) y qué <strong>pasa</strong> entonces (unos efectos, en orden, de una lista cerrada). Además, la probabilidad, los días de espera entre una vez y otra, un retraso en minutos de juego y si pasa una sola vez por partida. Por ejemplo: cuando empieza a llover, si vas en moto y es de noche, se avisa de que el suelo resbala.</p>
+<p>Un efecto puede lanzar un evento propio, con el nombre que quieras, y otra regla puede escucharlo: así se encadenan, como fichas de dominó, hasta tres saltos. No hay scripts ni nada que toque archivos, la red o las partidas. El jugador puede apagarlas con la opción Reglas del mundo.</p>
+<p>Los eventos del juego:</p>
+<ul>
+<li><code>dia</code>: Empieza un día nuevo, a medianoche, con dia.</li>
+<li><code>hora</code>: Da una hora en punto, con hora.</li>
+<li><code>amanece</code>: Amanece: las siete de la mañana.</li>
+<li><code>anochece</code>: Anochece: las nueve de la noche.</li>
+<li><code>cambia_estacion</code>: Empieza una estación, con estacion.</li>
+<li><code>llueve</code>: Empieza a llover.</li>
+<li><code>escampa</code>: Deja de llover.</li>
+<li><code>entra_lugar</code>: Llegas a un sitio, con lugar, tipo.</li>
+<li><code>sale_lugar</code>: Te vas de un sitio, con lugar, tipo.</li>
+<li><code>cambia_localidad</code>: Llegas a otra localidad, con mapa.</li>
+<li><code>sube_vehiculo</code>: Te subes a un vehículo, con modelo.</li>
+<li><code>baja_vehiculo</code>: Te bajas de un vehículo, con modelo.</li>
+<li><code>sube_busqueda</code>: Te empieza a buscar la policía, o te busca más, con estrellas.</li>
+<li><code>pierde_busqueda</code>: La policía deja de buscarte.</li>
+<li><code>detenido</code>: Te detienen.</li>
+<li><code>caes</code>: Caes y despiertas en el hospital.</li>
+<li><code>abates</code>: Abates a un enemigo, con total.</li>
+<li><code>mision_empieza</code>: Empieza una misión, con mision.</li>
+<li><code>mision_acaba</code>: Acaba una misión, bien o mal, con mision.</li>
+<li><code>empieza_fiesta</code>: Empieza una fiesta del calendario donde estás, con fiesta.</li>
+<li><code>acaba_fiesta</code>: Acaba una fiesta, con fiesta.</li>
+<li><code>salud_baja</code>: Te quedan menos de treinta puntos de salud, con salud.</li>
+<li><code>enfermas</code>: Te pones malo, con enfermedad.</li>
+<li><code>te_curas</code>: Se te pasa lo que tenías.</li>
+<li><code>ganas_barrio</code>: Un barrio pasa a ser tuyo, con barrio.</li>
+<li><code>pierdes_barrio</code>: Pierdes un barrio, con barrio.</li>
+<li><code>compras_propiedad</code>: Compras una casa o un negocio, con lugar.</li>
+<li><code>banda_crece</code>: Entra alguien en tu banda, con banda.</li>
+<li><code>banda_mengua</code>: Se va alguien de tu banda, o cae, con banda.</li>
+<li><code>pareja_nueva</code>: Empiezas una relación de pareja, con pareja.</li>
+<li><code>ruptura</code>: Se acaba tu relación de pareja.</li>
+<li><code>gran_ingreso</code>: Te entran de golpe mil euros o más, con euros.</li>
+</ul>
+<p>Lo que se puede mirar en una condición, con su forma de comparar (igual, distinto, mayor, menor...) y el valor:</p>
+<ul>
+<li><code>hora</code>: la hora (0 a 23).</li>
+<li><code>estacion</code>: la estación.</li>
+<li><code>dia_semana</code>: el día de la semana (1 lunes a 7 domingo).</li>
+<li><code>llueve</code>: si llueve.</li>
+<li><code>noche</code>: si es de noche.</li>
+<li><code>mapa</code>: la localidad.</li>
+<li><code>lugar</code>: el sitio donde estás.</li>
+<li><code>tipo_lugar</code>: el tipo de sitio.</li>
+<li><code>dinero</code>: el dinero que llevas.</li>
+<li><code>banco</code>: el dinero del banco.</li>
+<li><code>estrellas</code>: la búsqueda de la policía.</li>
+<li><code>fama</code>: tu fama en la calle.</li>
+<li><code>prestigio</code>: tu prestigio.</li>
+<li><code>animo</code>: tu ánimo.</li>
+<li><code>salud</code>: tu salud.</li>
+<li><code>en_vehiculo</code>: si vas en un vehículo.</li>
+<li><code>modelo</code>: el modelo del vehículo.</li>
+<li><code>dos_ruedas</code>: si vas en moto, bici o scooter.</li>
+<li><code>banda</code>: la gente de tu banda.</li>
+<li><code>barrios</code>: los barrios tuyos.</li>
+<li><code>pareja</code>: si tienes pareja.</li>
+<li><code>hijos</code>: los hijos que tienes.</li>
+<li><code>enfermo</code>: si estás malo.</li>
+<li><code>marca</code>: una marca que puso otra regla.</li>
+<li><code>stat</code>: una estadística de la partida (en «dato» su nombre).</li>
+<li><code>opcion</code>: una opción (en «dato» su nombre).</li>
+<li><code>azar</code>: una tirada, por ciento.</li>
+<li><code>dato</code>: un dato del evento (en «dato» su nombre).</li>
+<li><code>dia</code>: el día de la partida.</li>
+</ul>
+<p>Lo que puede pasar:</p>
+<ul>
+<li><code>decir</code>: decir un texto.</li>
+<li><code>sonido</code>: hacer sonar un sonido.</li>
+<li><code>notificar</code>: mandar un aviso al móvil.</li>
+<li><code>dinero</code>: dar o quitar dinero de lo que llevas.</li>
+<li><code>banco</code>: dar o quitar dinero del banco.</li>
+<li><code>animo</code>: subir o bajar el ánimo.</li>
+<li><code>prestigio</code>: subir o bajar el prestigio.</li>
+<li><code>fama</code>: subir o bajar la fama en la calle.</li>
+<li><code>salud</code>: subir o bajar la salud.</li>
+<li><code>busqueda</code>: subir o bajar la búsqueda de la policía.</li>
+<li><code>marca</code>: poner una marca (valor: lo que vale; vacío la quita).</li>
+<li><code>evento</code>: lanzar un evento propio, que otra regla puede escuchar.</li>
+<li><code>gps</code>: marcar un sitio en el GPS.</li>
+<li><code>enfermar</code>: ponerte malo de una enfermedad.</li>
+<li><code>stat</code>: sumar a una estadística.</li>
+</ul>
+<h3>Lo nuevo de la 1.8.6 en los datos: oficios turbios, efectos y los números de cada sistema</h3>
+<p>En Los oficios que se juegan, cada oficio puede llevar ahora la marca <strong>Es un trabajo turbio</strong> (sale con la opción Trabajos turbios, cobra en negro y da fama en la calle), <strong>Se hace desde el móvil</strong> (sin sitio fijo, sale en el móvil, en Trabajos turbios), <strong>Solo con el contenido para adultos</strong> (los oficios de la noche), un objeto que hace falta llevar (por ejemplo, portatil) y unas horas en las que se puede trabajar. Cada respuesta de un caso puede traer <strong>Lo que trae</strong>: búsqueda de la policía, fama en la calle, prestigio, ánimo, salud y un antecedente con su gravedad.</p>
+<p>Cada sistema nuevo tiene su sección de números y frases: los bajos fondos, armas y heridas, rehenes y remates, vehículos, negocios vivos, la pesca de verdad, más ciudad, más vida, viajes y sociedad con las catástrofes, más sonido, historia y relaciones (con los orígenes, las plantillas de las historias y lo que cuentan los cuartos), la ciudad para adultos y los cruces entre sistemas. Un mod puede cambiar cualquiera, por ejemplo las vedas de la pesca, los destinos de los viajes o las aficiones. Las armas de defensa pueden traer sus propias frases y la marca de una opción, como la pistola aturdidora. Y una regla puede lanzar un evento propio que otra escucha: así se hacen los sucesos en dominó.</p>
+<h3>Noquear, la emisora y los detenidos, la calle mientras estás dentro y los secuestrados (1.8.6)</h3>
+<p>Noquear, reducir y el 112 está en vida_cotidiana.json, sección noqueo (Noquear, reducir y el 112: números y frases, tras la de desarmar). Un solo elemento, por grupos. En Noquear, los segundos que dura el KO como poco y como mucho (25 y 45), la salud con la que se queda quien cae (5), los multiplicadores de la duración con corto y con largo (0,5 y 2), los segundos que huye al volver en sí y los metros a los que se dice, y lo que sube la búsqueda y baja el respeto de su banda por dejar KO a quien no te atacaba. En Reducir y la policía, los metros a los que <kbd>Intro</kbd> reduce (2,5), a los que se suelta si te alejas (8) y a los que un agente se lo lleva, y cuánto mejora cómo te ven los vecinos al entregarlo. En El 112, la velocidad de la patrulla para calcular lo que tarda, los segundos que sigue acudiendo, los intentos de sacar una patrulla nueva si no hay ninguna y el nivel de búsqueda que se quita al contar que te defendías (1; con cero, nunca). Y todas las frases, con {nombre} y {tiempo}. En Armas, las de cuerpo a cuerpo tienen la casilla Noquea (en armas.json, <code>"noquea": true</code>): de serie la llevan los puños, el bate y el puño americano; un arma con filo no debería llevarla.</p>
+<p>El oficio de policía (vida.json, sección policia_oficio) tiene tres grupos nuevos. Refuerzos: las veces que se pueden pedir en un aviso (2), los segundos que tardan en llegar (10), los agentes que se bajan de cada patrulla (2), su velocidad y los metros a los que alcanzan y esposan a un sospechoso, el tanto por ciento menos de paga por cada petición (10), cuántas veces más lejos se pierde a quien huye mientras hay refuerzos (2,5) y sus frases, con {segundos}, {n}, {situar}, {agente} y {nombre}. Traslado de los detenidos: los que caben en el asiento de atrás (3), los segundos para entregarlos (300), los euros de más por cada uno (50, con el extra del rango), los metros de la comisaría a los que se entregan al parar y los del coche a los que <kbd>Intro</kbd> mete detrás al detenido, y las frases de cada momento, de esposarle a entregarle, y de cuando se escapa, se pierde con la patrulla o lo recoge una unidad al acabar el turno. La taquilla: el tanto por ciento más por aviso yendo de uniforme (5), cuántos más de cada cien obedecen al alto (10) y las frases del uniforme y de la dotación, con {lista}. Y en Avisos, de cada cien sospechosos rociados o aturdidos, cuántos se rinden (90), con su frase en Frases con sospechosos.</p>
+<p>La calle mientras pasan horas sin ti: quién se va y quién te espera está en evolucion.json, sección calle_ausencia: las horas que tienen que pasar para que se vayan los que te atacaban (1), los metros de la puerta a los que te espera quien te buscaba, como poco y como mucho (6 y 12), los segundos que te da al salir antes de atacar (3) y las frases de quien te esperaba, con {nombre}. En Cómo suena el mundo: lluvia, locales y gente (acustica.json), grupo Señales, Bucles de la calle que callan dentro de un local (callar_dentro): uno por línea, el principio del nombre del sonido; de serie, sirena.</p>
+<p>En Tu familia en peligro: números y frases (familia_peligro.json) hay tres frases más: la de quien sigue secuestrado, con {n}, la persona, {quien}, quien la tiene, y {horas}, el plazo, sin marcas de género (frases_retenido); la de entrar en casa con tu pareja secuestrada (frases_casa_vacia); y la de llamar a quien está secuestrado, con {n} (frases_no_contesta). Detrás de las dos últimas se dice la primera. Y en mente_vida.json, Envejecer, el testamento y el relevo: números y frases tiene la parte de la confianza con la gente de quien murió que hereda quien sigue (herencia_afinidad, 0,4, el 40 por ciento) y la confianza heredada como mucho, de 0 a 100 (herencia_afinidad_max, 30).</p>
+<p>Y en foro_banda.json, Agente especial de reserva: números y frases tiene la frase de la cobertura de la comisaría al empezar un encargo especial (frases_cubre), con la opción En un encargo especial, la comisaría te cubre.</p>
+<h3>Las carreteras, los tráileres y el parque de rampas (1.8.6)</h3>
+<p>Las carreteras que se conducen entre localidades, los tráileres con sus encargos de carga y el parque de rampas están en carreteras.json, con ocho secciones, tras las de los inquilinos:</p>
+<ul>
+<li>Las carreteras: números y frases (ajuste_carretera). Un solo elemento, por grupos. El viaje: los segundos de carretera por cada segundo de juego (8), cuánto lo acelera la N (4) y los kilómetros por cada kilómetro del mapa con carreteras largas y muy largas (2 y 3). Cómo va el vehículo: la aceleración y la frenada, lo que frena sin pisar nada y con el freno motor, cuánto se nota la cuesta, las toneladas que dejan la aceleración y la frenada a la mitad (20), la velocidad en la tierra, los baches y su daño, y el calor de los frenos (lo que suben bajando con carga, lo que se enfrían, cuándo se avisa y lo que frenan fatigados). Tráfico y sucesos: los multiplicadores de poco y mucho tráfico, los kilómetros a los que se oye, avisa y choca el de delante, el hueco para cambiar de carril, el daño de los choques y cada cuántos kilómetros hay un suceso. Paradas: los dos avisos, la velocidad para entrar (35), los kilómetros que da un depósito, el precio del gasóleo, del café y de la comida, las horas de descansar y de dormir, y el ánimo del mirador y del descanso. Y todas las frases, con sus huecos, y las listas de nombres de paradas y de cómo se dicen un coche y un camión de la carretera.</li>
+<li>Las carreteras: tipos de tramo (tramos_carretera). Cada tipo tiene su identificador, Cómo se dice (con su artículo: la autovía), los carriles por sentido (con uno, a la izquierda va el contrario), el límite, la pendiente en tanto por ciento (positiva sube y negativa baja), el firme (asfalto o tierra), los vehículos por kilómetro, cuántos de ellos son camiones y los que vienen de frente. Los que acaban en _sube y _baja son pareja: la subida de ida es la bajada de vuelta. De serie: autovia, autovia_dos, nacional, puerto_sube, puerto_baja, lomas_sube, lomas_baja, terraceria, terraceria_sube y terraceria_baja.</li>
+<li>Las carreteras entre localidades (carreteras). Cada carretera tiene su identificador, su nombre (la Autovía del Norte), Desde la localidad y Hasta la localidad (vale para los dos sentidos: a la vuelta, los tramos van al revés), sus Tramos en orden desde la salida (el tipo, la parte de la carretera que ocupa frente a los demás, un nombre, otro para el otro sentido y otros carriles si hacen falta) y sus Paradas (el tipo: área de descanso, gasolinera para tráileres, báscula, mirador o venta de carretera; el nombre; dónde está, de 0, la salida, a 1, la llegada; y su descripción). Entre dos localidades sin carretera en los datos, como las de un mod, se arma una nacional con sus paradas.</li>
+<li>Las carreteras: sucesos (sucesos_carretera). Cada suceso tiene su identificador, Qué pasa (obras, que cortan un carril, o algo en el camino, por lo que hay que frenar), Lo que se dice, con los huecos {metros} y {vel}, el carril cortado en las obras, la velocidad para pasar sin golpe, el firme en el que sale y cuánto sale.</li>
+<li>Los tráileres y los encargos: números y frases (ajuste_trailer). El tráiler: su precio (32.000), las toneladas vacío (16) y como mucho con la carga (40), lo que cobras con uno de la empresa (50 por ciento), los segundos entre pitidos de la marcha atrás, los metros del destino para descargar, lo que se tarda en cargar, los encargos de cada central al día y lo que cuesta anular uno. La paga: los euros por kilómetro, lo de más por tonelada, los multiplicadores de la frágil, la refrigerada, la peligrosa y el sobrepeso, y la probabilidad de sobrepeso. Básculas y multas: la probabilidad de que una báscula esté abierta, las multas y puntos por sobrepeso y por saltársela, la probabilidad del control y la multa del vertido. La carga: el margen de la refrigerada y lo que se estropea fuera de plazo, lo que se rompe la frágil con los golpes, los baches y los frenazos, y con qué salud del tráiler se derrama la peligrosa. Y sus frases.</li>
+<li>Los tráileres: cargas (cargas_trailer). Cada carga tiene su identificador, Qué es (tras «toneladas de»: palés de ladrillo), su clase (normal, frágil, refrigerada o peligrosa), las toneladas como poco y como mucho, cuánto sale y la descripción, que se dice con F1 en el encargo.</li>
+<li>El parque de rampas: números y frases (ajuste_parque_rampas): los segundos de una tanda (180), los euros por salto limpio (40), el premio por batir tu récord (150), el precio de la entrada (25) y las frases de entrar, de la tanda, del récord y de salir.</li>
+<li>El parque de rampas: rampas (rampas_parque). Cada rampa tiene su identificador, su nombre, la localidad (de serie, parque_rampas), el cruce desde el que se cuenta, hacia dónde se salta, los metros desde el cruce, la velocidad que hace falta, los metros que vuela y dónde está, que se dice al marcarla.</li>
+</ul>
+<p>En la ficha de los vehículos hay dos casillas nuevas: <strong>Es un tráiler con caja</strong> (en vehiculos.json, <code>"trailer": true</code>), que carga los encargos de las centrales: lo que lleva pesa, pita marcha atrás y suena su freno de aire; y <strong>Solo sin conexión</strong> (<code>"solo_sin_conexion": true</code>), para un vehículo que no existe en los servidores en línea. De serie las lleva el Tráiler Mastín con caja, con el sonido de motor motor_trailer. En un monumento, la clase especial central_cargas es una central de cargas, parque_rampas la puerta del parque de rampas y caseta_rampas su caseta. Y las localidades tienen un tipo más, Recinto cerrado (recinto): un sitio que solo se juega sin conexión, como el pabellón, la galería de tiro o el parque de rampas (el mapa parque_rampas).</p>
+<h3>Los sueños al dormir, las sustancias que quitan la voluntad y el tiempo real (1.8.6)</h3>
+<p>Están en suenos_noche.json, con seis secciones, tras las del parque de rampas:</p>
+<ul>
+<li>Los sueños al dormir: números y frases (ajuste_suenos_noche). Un solo elemento, por grupos. Cuándo se sueña: la probabilidad de soñar una noche (35 por ciento) y en una siesta (8), las horas de sueño para que cuente como noche (4), por cuánto se multiplica con pocas veces y con a menudo (0,4 y 2), los segundos tras acostarte antes de empezar (3) y los que espera a que vuelvas al juego (20), y los días antes de repetir un sueño (10). De qué tono: el peso de los bonitos, las pesadillas, los sin lógica y los eróticos (45, 30, 25 y 20), y los multiplicadores de los eróticos a menudo, del ánimo bajo y de dormir en la calle o en la cárcel. Cómo acaba: la probabilidad del sueño húmedo, del corte con cada valor de la opción, del ruido que despierta y del giro sin lógica, los giros como mucho y los segundos entre giro y giro en el mundo. Lo que dura: los segundos como mucho de un sueño en el mundo (240) y de uno que se sueña solo (150), y los segundos antes de que el juego elija por ti. Lo que queda: el ánimo de un sueño bonito y de una pesadilla, la suciedad tras un sueño húmedo, la probabilidad de que salga tu pareja de verdad y los sueños que guarda el diario. Y las frases de empezar, de cada forma de despertar y de guardar soñando, y las listas de destinos soñados y de nombres de hijos y de personas inventadas.</li>
+<li>Los sueños al dormir (suenos_noche). Cada sueño tiene su identificador, su nombre, su tono (agradable, pesadilla, sin lógica o erótico, este solo con adultos y nunca explícito), su clase (se cuenta paso a paso, se juega en el mundo o es un recuerdo de una misión hecha), cuánto sale, si es solo para adultos, dónde se sueña (casa, hotel, calle, coche, carcel o carretera; vacío, en cualquier sitio), Solo si (tener o no pareja, tener o no hijos, perro, banda, una expareja o estar en la cárcel), quién es la otra persona, lo que queda en el diario y cómo acaba si los pasos no lo dicen. Sus Pasos, en orden: lo que se cuenta, el sonido al empezar, el fondo que se queda sonando o callarlo, el volumen, una pausa, lo que puedes hacer (cada elección con su texto, el paso al que lleva por su etiqueta y cuánto la elige el juego con el sueño soñándose solo), la etiqueta del paso, adónde salta después, si ahí se puede cortar o puede pasar algo sin lógica, si el sueño acaba ahí y cómo, y si es solo para adultos. Los huecos son {pareja}, {hijo1}, {hijo2}, {destino}, {lugar}, {localidad}, {nombre} y {perro}; {p:él|ella} cambia con la otra persona, {h:él|ella} con el primer hijo y [o|a] con tu protagonista. Y, en los de la calle, El sueño en el mundo: lo que se dice al empezar, el objetivo que dice la <kbd>O</kbd>, la localidad, el tipo de sitio, la hora, la lluvia, los segundos que dura y cómo acaba al pasarlos, el vehículo y si empiezas al volante, la búsqueda, el arma y sus balas, la gente que viene a por ti con su nombre, su arma y su salud, el salto en paracaídas y si no se abre, las piernas de plomo, el dinero que cae del cielo y cada cuántos segundos te cambia de sitio. Un sueño que pide una localidad, un vehículo o un arma que no existen se aparta y queda en el registro.</li>
+<li>Los sueños: ruidos que despiertan (ruidos_despertar). Cada ruido con lo que se dice, su sonido, dónde duermes, si solo vale lloviendo o sin llover, y cuánto sale.</li>
+<li>Los sueños: giros sin lógica (giros_sueno). Cada giro con lo que pasa, otro texto con el contenido para adultos, su sonido (vacío, el remolino de notas al revés) y lo que hace además en el mundo: llevarte a otro sitio, hacerse de noche, llover, un coche, dinero, la policía o piernas de plomo.</li>
+<li>Las sustancias que quitan la voluntad (ajuste_voluntad): los segundos que dura como mucho (45), la salud por debajo de la que se corta (30), los segundos de cada acción, los que pasan entre aviso y aviso de que no obedece, los metros a los que golpea con la opción completa, la probabilidad de que la C diga que no sabes hacia dónde miras, y las frases de perderla, de volver en ti y de cada acción.</li>
+<li>El tiempo real (ajuste_tiempo_real): por cuánto se alargan los trayectos en taxi, autobús, tren o avión con los viajes reales (6) y los segundos jugados en los que una partida cuenta como nueva y toma de golpe la hora del ordenador (5). Los minutos del día de tiempo real (1440) están con las demás duraciones del día, en foro_banda.json.</li>
+</ul>
+<p>En la ficha de las sustancias (adultos.json) hay dos campos nuevos: <strong>Sonido al tomarla</strong> (vacío, el que se llame tomar_ y su identificador, o comer) y <strong>Te quita la voluntad</strong>, con la fase en que te la quita (la subida, el pico o la bajada), los segundos sin voluntad y lo que puede hacer tu cuerpo, uno por línea, de entre vagar, correr, quieto, reir y tumbarse y, con la opción completa, gritar y atacar. De serie lo lleva la Niebla, de tipo anulador (sustancias.json). Y en la ficha de los vehículos, <strong>Velocidad máxima, kilómetros por hora</strong> se escribe ya en kilómetros por hora, como se dice en el juego; en los datos se sigue guardando en metros por segundo, y el editor hace la cuenta al abrir y al guardar.</p>
+<h3>Lo que se juega en línea (1.8.6)</h3>
+<p>contenido_en_linea.json tiene dos secciones. Lo que se juega en línea: los sistemas (contenido_en_linea) es la lista de lo que hay sin conexión y si se lleva a un servidor: cada sistema con su identificador, su número en la lista, su nombre, la versión en que llegó, su clase (A, estado propio sin dinero; B, estado propio con dinero, que se liquida; C, algo del mundo de todos; D, una escena privada; E, combate o movimiento; F, nunca en línea), su oleada (de 1 a 5; 0 para los de clase F), la capacidad del servidor que lo enciende, su contrato con el servidor, las puertas del juego que abre, si ya se jugaba en línea y, en los de clase F, el motivo, que dice el móvil. Lo que nunca se juega en línea (nunca_en_linea) es lo que el móvil dice que no está, cada cosa con su nombre y su motivo. En los datos del mod, con Control D, está el campo Capacidades que necesita en línea, explicado en el apartado 3; un archivo de misiones puede llevar también su lista «capacidades», como las Historias de la ciudad y La urna, con historias.</p>
 <h2>6. Los sonidos</h2>
 <p>Todo lo que añadas debe sonar. Cada lugar tiene un campo de sonido, que es el que se oye al pasar por su puerta y de fondo al entrar, y las armas y los vehículos tienen los suyos. Elige en el desplegable uno de los sonidos del juego. Si quieres uno tuyo, en el menú Mod elige Añadir un sonido propio, con <kbd>Control Mayúsculas A</kbd>: escoges un archivo WAV, OGG, FLAC o MP3, el editor lo copia a <code>data\mods\sonidos</code> con un nombre sin tildes ni espacios, y ya sale en todos los desplegables de sonido. Si se llama como uno del juego, lleva delante <code>mod_</code>: un mod nunca sustituye los sonidos del juego, que son de todos los packs. La guía <a href="cambiar_sonidos_es.html">cambiar_sonidos_es.html</a> describe todos los sonidos.</p>
 
@@ -742,6 +866,8 @@ li { margin-bottom: .3em; }
 <p><kbd>F9</kbd> guarda, comprueba y abre el juego. Empieza una partida nueva o carga una, y ve a ver tu contenido.</p>
 <p>Si la comprobación dice que algo apunta a una localidad que no existe, dice también por qué: si has puesto el nombre de la localidad en vez de su identificador, o si la localidad está en otro mod. Los lugares que llevan a una localidad tienen que ir en el mismo mod que ella. Al cambiar el identificador de una localidad de tu mod, todo lo que apuntaba a ella, lugares, salidas, carreras y el mapa del aire, se cambia solo, y el editor dice cuántas referencias ha cambiado.</p>
 
+<p>Desde la 1.8.6, el comprobador (F5) mira también las reglas del mundo: que su evento exista o lo lance otra regla, que no se lancen a sí mismas y que los sitios del GPS existan. Y al guardar, el editor apunta en la ficha la versión del formato de los mods; un juego más antiguo que ese formato avisa y no lo carga.</p>
+<p>Dos herramientas, para la consola, en la carpeta herramientas del código del juego: <code>simular_dias.py</code> juega una partida sola unos días, con tus mods, y dice qué eventos han saltado, qué reglas se han cumplido y cuáles no, y si algo ha fallado; y <code>comparar_mods.py</code> compara dos mods, sección a sección: lo que solo trae uno, lo que traen los dos con cambios y qué campos cambian.</p>
 <h2>8. Activar y desactivar mods</h2>
 <p>Con <kbd>Control M</kbd> se abre una lista de casillas con todos los mods de la carpeta. Los marcados son los que carga el juego. Un mod desactivado no se borra: su archivo cambia de extensión y el juego lo ignora. Desde la versión 1.7.3 se hace también dentro del juego, en Opciones, Mods: activar o desactivar.</p>
 

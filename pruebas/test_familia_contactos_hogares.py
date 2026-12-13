@@ -214,34 +214,47 @@ def test_heredero_no_adopta_a_los_abuelos_como_padres_ni_resucita(robot):
     p = nueva(robot)
     terminar_familia(p)
     fs = registros(p)
-    fs["madre"]["muerto"] = fs["madre"]["cuerpo"]["muerto"] = True
+    madre = next(a for a, r in p._familia_actores.items() if r is fs["madre"])
+    C._dano_natural(p, madre, madre.salud + 1)
+    assert madre.muerto and fs["madre"]["muerto"] and fs["madre"]["cuerpo"]["muerto"]
     heredero = hijo(p)
     padres = list(heredero["padres"])
     ident = C.cuerpo(p)["id"]
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir_herencia(robot, "Continuar con " + heredero["nombre"])
+    elegir_herencia(robot, "Continuar como " + heredero["nombre"])
+    robot.saltar_dialogos()
     q = robot.p
     O.preparar(q)
     assert C.cuerpo(q)["id"] == heredero["id"]
     assert C.estado(q)["familia"][heredero["id"]]["padres"] == padres and ident in padres
     assert not (set(C.cuerpo(q).get("padres", [])) & {f["id"] for f in fs.values()})
     assert C.estado(q)["familia"][fs["madre"]["id"]]["muerto"]
+    assert not any(r["id"] == fs["madre"]["id"] and not a.muerto for a, r in q._familia_actores.items())
+    q.app.empezar_partida(copy.deepcopy(q.a_dict()))
+    q = robot.p
+    assert C.estado(q)["familia"][fs["madre"]["id"]]["muerto"]
     assert not any(r["id"] == fs["madre"]["id"] for r in q._familia_actores.values())
 
 
-def test_ngplus_no_reutiliza_familia_anterior(robot):
+def test_hospital_conserva_la_familia_en_el_mismo_mundo(robot):
     p = nueva(robot)
     terminar_familia(p)
+    familia = {f["id"]: (O.nombre(f), f["cuerpo"]["id"]) for f in O.registros(p)}
     ids = set(contactos(p))
+    ident = C.cuerpo(p)["id"]
     p.cfg[H.PREFERENCIAS] = perfil()
     p.j.salud = 0
     assert H.muerte_natural(p)
+    robot.saltar_dialogos()
+    assert robot.p is p and C.cuerpo(p)["id"] != ident and C.edad(p) == 18
+    O.preparar(p)
+    assert set(contactos(p)) == ids
+    assert {f["id"]: (O.nombre(f), f["cuerpo"]["id"]) for f in O.registros(p)} == familia
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     q = robot.p
-    assert q is not p
-    O.preparar(q)
-    assert not (ids & set(contactos(q)))
-    assert not O.registros(q)
+    assert set(contactos(q)) == ids
+    assert {f["id"]: (O.nombre(f), f["cuerpo"]["id"]) for f in O.registros(q)} == familia
 
 
 def test_ingles_real_incluye_estado_y_ayuda_de_contactos(robot, monkeypatch):

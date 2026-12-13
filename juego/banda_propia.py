@@ -23,6 +23,7 @@ los golpes preparados de golpes.py). Esto añade:
 Solo sin conexión: en un servidor la banda es de jugadores y la lleva el servidor. Los números, las frases, los rangos y
 las sedes están en los datos (data/datos/banda_propia.json) y en el editor de mods.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -31,7 +32,7 @@ from .ajustes import Ajustes
 
 AJ = Ajustes("banda_propia", {
     # el tamaño
-    "tope": 60, "cupo_base": 1, "por_barrio": 1, "fama_por_plaza": 10, "fama_plazas_max": 10, "acompanan_max": 8,
+    "tope": 60, "tope_por_sede": 20, "tope_max": 200, "tope_sin": 500, "cupo_base": 1, "por_barrio": 1, "fama_por_plaza": 10, "fama_plazas_max": 10, "acompanan_max": 8,
     # el mando
     "jefe_a_cargo": 8, "descontrol_resta": 2, "merito_tarea": 1, "merito_golpe": 3, "merito_defensa": 2,
     "ascenso_lealtad": 10, "degradar_lealtad": 25, "pide_ascenso_dias": 7, "pide_ascenso_resta": 3,
@@ -199,8 +200,20 @@ def siguiente_sede(j):
     return next((s for s in SEDES if s["plazas"] > plazas), None)
 
 
-def tope():
-    return max(1, AJ.entero("tope"))
+MODO_TOPE = {"modo": "sedes"}      # la opción «El tope de tu banda» (banda_tope): la pone al día sedes_banda.Sedes
+
+
+def tope(j=None):
+    """Lo más que puede mantener un jefe. Con «crece con tus sedes» (lo de serie, 1.8.6, foro 1066), cada sede de más sube
+    el tope (tope_por_sede), hasta tope_max; con «fijo», el tope de siempre; con «sin tope», tope_sin."""
+    base = max(1, AJ.entero("tope"))
+    modo = MODO_TOPE["modo"]
+    if modo == "sin":
+        return max(base, AJ.entero("tope_sin"))
+    if modo == "fijo" or j is None:
+        return base
+    lista = getattr(getattr(j, "sedes", None), "lista", None) or []
+    return max(base, min(AJ.entero("tope_max"), base + AJ.entero("tope_por_sede") * max(0, len(lista) - 1)))
 
 
 def plazas_fama(j):
@@ -219,7 +232,7 @@ def cupo(j):
     from . import sedes_banda      # sedes_banda importa este módulo en su cabecera
     en_mapa = sedes_banda.plazas(j)      # varias sedes en el mapa: se suman (sedes_banda.py, 1.8.5)
     n = AJ.entero("cupo_base") + int(round(AJ("por_barrio") * len(j.territorios))) + (en_mapa if en_mapa is not None else s["plazas"] if s else 0) + plazas_fama(j) + __import__("juego.constructor", fromlist=["x"]).plazas_banda(j)      # tus escondites construidos (issue 91)
-    return max(1, min(tope(), n))
+    return max(1, min(tope(j), n))
 
 
 def peso(n):
@@ -246,7 +259,7 @@ class BandaPropia:
         return estado(self.j)
 
     def bp_activa(self):
-        return not getattr(self, "en_servidor", False)
+        return contenido.permite(self, "banda_propia")
 
     # ------------------------------------------------------------------ rangos y mando
     def bp_rangos_cuenta(self):
@@ -351,9 +364,11 @@ class BandaPropia:
             return tr('Defiende {barrio}').format(barrio=_barrio_nombre(self, bid))
         if que == "proteccion":
             return tr('Cobra protección en {barrio}').format(barrio=_barrio_nombre(self, bid))
+        if que == "negocio":
+            return self.sis.banda_negocios.tarea_txt(bid)           # lleva un negocio tuyo en su turno (banda_negocios.py, issue 140)
         if que == "prestamo":
             return self.pres_tarea_txt(bid)                      # de viaje con un vehículo tuyo (prestamo_vehiculos.py, 1.8.3)
-        return ""
+        return self.sis.banda_tareas.tarea_txt(que, bid)            # las tareas nuevas (banda_tareas.py, issue 139)
 
     def bp_en_barrio(self, que, bid):
         """Los tuyos con esa tarea en ese barrio que pueden trabajar hoy."""
@@ -480,7 +495,7 @@ class BandaPropia:
         if n < 10 or not AJ("policia_por_diez"):
             return
         if random.random() * 100 < AJ("policia_por_diez") * (n // 10):
-            libres = [f for f in self.banda_fichas() if f.get("baja", 0) < self.dia and self.bp_tarea(f)[0] != "acompanar"]
+            libres = [f for f in self.banda_fichas() if f.get("baja", 0) < self.dia and self.bp_tarea(f)[0] not in ("acompanar", "negocio")]      # llevar un negocio les sirve de tapadera (issue 140)
             if libres:
                 f = random.choice(libres)
                 f["baja"] = self.dia + AJ.entero("policia_baja_dias")
@@ -493,7 +508,7 @@ class BandaPropia:
         bp["candidatos"] = [c for c in bp["candidatos"] if isinstance(c, dict) and c.get("n") and int(c.get("hasta", 0)) >= self.dia]
         if not j.territorios or j.banda >= self.bp_cupo() or len(bp["candidatos"]) >= AJ.entero("candidato_max"):
             return
-        prob = AJ("candidato_prob") + AJ("candidato_fama") * float(j.reputacion or 0)
+        prob = (AJ("candidato_prob") + AJ("candidato_fama") * float(j.reputacion or 0)) * self.sis.sedes.factor_candidatos() * self.sis.banda_tareas.factor_candidatos()      # las sedes que captan y quien recluta (1.8.6)
         if random.random() * 100 >= min(80, prob):
             return
         from . import gente as G

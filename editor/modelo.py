@@ -8,6 +8,8 @@ import re
 from juego import mundo as M
 from juego import cifrado
 from juego import rutas
+from juego import vigia
+from juego.mundo_abierto import FORMATO_MODS
 
 from .esquema import ESQUEMAS, SECCIONES
 
@@ -142,6 +144,7 @@ class Mod:
 
     def crudo(self):
         out = {"info": empaquetar("info", self.info)}
+        out["info"]["formato"] = FORMATO_MODS                    # la versión del formato con que se guarda (1.8.6, issue 146)
         for clave, _, esq in SECCIONES:
             items = self.secciones.get(clave, [])
             if not items:
@@ -272,7 +275,9 @@ class Catalogo:
                  "museo": ("museos", b.get("museos", [])), "sala_museo": ("salas_museo", b.get("salas_museo", [])), "pieza_museo": ("piezas_museo", b.get("piezas_museo", [])),
                  "herramienta_taller": ("herramientas_taller", b.get("herramientas_taller", [])), "pieza_taller": ("piezas_taller", b.get("piezas_taller", [])),
                  "categoria_truco": ("categorias_trucos", b.get("categorias_trucos", [])),
-                 "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", []))}
+                 "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", [])),
+                 "actividad_infancia": ("infancia_actividades", b.get("infancia_actividades", [])),
+                 "comercio_historico": ("comercios_historicos", b.get("comercios_historicos", []))}
         if ref in tabla:
             clave, lista = tabla[ref]
             campo = "titulo" if ref == "mision" else "cura" if ref == "iglesia" else "nombre"
@@ -395,7 +400,7 @@ def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
             continue
         if v in VACIOS:
             continue
-        if t in ("entero", "decimal"):
+        if t in ("entero", "decimal", "kmh"):
             if not isinstance(v, (int, float)) or isinstance(v, bool):
                 errores.append(tr('{donde}: «{e}» tiene que ser un número.').format(donde=(donde), e=(cp['e'])))
             else:
@@ -594,7 +599,7 @@ def comprobar(mod, cat):
             for k, g in enumerate(p.get("enemigos") or [] if t == "eliminar" else [], 1):
                 if not g.get("clase") and not (g.get("tipo") and g.get("arma")):
                     errores.append(tr('{donde}, paso {n}, grupo de enemigos {k}: elige un tipo de enemigo, o escribe su nombre y su arma.').format(donde=(donde), n=(n), k=(k)))
-            if t in ("ir", "robar", "entregar", "eliminar", "perseguir", "seguir", "escoltar", "sigilo", "vigilar", "carrera") and not p.get("lugar"):
+            if t in ("ir", "robar", "entregar", "eliminar", "perseguir", "seguir", "escoltar", "sigilo", "vigilar", "distraer", "carrera") and not p.get("lugar"):
                 errores.append(tr('{donde}, paso {n}: falta el lugar.').format(donde=(donde), n=(n)))
             if t in ("seguir", "escoltar") and not p.get("destino"):
                 errores.append(tr('{donde}, paso {n}: falta el lugar de destino.').format(donde=(donde), n=(n)))
@@ -619,6 +624,7 @@ def comprobar(mod, cat):
     for pe in mod.secciones.get("personas", []):
         if isinstance(pe.get("edad"), (int, float)) and pe["edad"] < 18:
             errores.append(tr('Personas, «{get}»: tiene que ser una persona adulta, de 18 años o más.').format(get=(pe.get('id', ''))))
+    _comprobar_reglas(mod, cat, errores, avisos)
     return errores, avisos
 
 
@@ -646,3 +652,22 @@ def listar_mods():
 def activar_mod(nombre, activo):
     from juego import gestor_mods
     return gestor_mods.activar(nombre, activo)
+
+
+def _comprobar_reglas(mod, cat, errores, avisos):
+    """Las reglas del mundo (1.8.6): que su evento exista (uno del juego o uno que lance otra regla), que lo que miran y lo que
+    hacen sea de la lista, y que los sitios del GPS existan."""
+    todas = list(cat.base.get("reglas", [])) + list(mod.secciones.get("reglas", []))
+    propios = {str(e.get("texto")) for r in todas for e in (r.get("hacer") or []) if e.get("que") == "evento" and e.get("texto")}
+    lugares = {l.get("id") for m in cat.base.get("mapas", []) for l in m.get("lugares", [])} | {l.get("id") for l in mod.secciones.get("lugares", [])}
+    for r in mod.secciones.get("reglas", []):
+        donde = tr('Reglas del mundo, «{i}»').format(i=r.get("id", tr("sin nombre")))
+        if r.get("cuando") not in vigia.EVENTOS and r.get("cuando") not in propios:
+            errores.append(tr('{donde}: el evento «{e}» no existe y ninguna regla lo lanza: no se cumplirá nunca.').format(donde=donde, e=r.get("cuando")))
+        if not r.get("hacer"):
+            avisos.append(tr('{donde}: no hace nada.').format(donde=donde))
+        for e in r.get("hacer") or []:
+            if e.get("que") == "gps" and e.get("valor") and e["valor"] not in lugares:
+                errores.append(tr('{donde}: el sitio «{l}» del GPS no existe.').format(donde=donde, l=e["valor"]))
+            if e.get("que") == "evento" and e.get("texto") == r.get("cuando"):
+                avisos.append(tr('{donde}: se lanza a sí misma; se para a los tres saltos.').format(donde=donde))

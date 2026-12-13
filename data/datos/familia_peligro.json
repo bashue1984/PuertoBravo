@@ -233,6 +233,17 @@
       "frases_vencido_fama": [
         "En la calle se dice que no protegiste a los tuyos."
       ],
+      "frases_retenido": [
+        "{n} sigue en manos de {quien}. Quedan {horas} de plazo. Para traerle de vuelta, en el móvil: La calle y la policía, Los tuyos en peligro: pagar el rescate, negociar, asaltar su escondite o llamar a la policía."
+      ],
+      "frases_casa_vacia": [
+        "Nadie sale a recibirte: la casa está vacía y en silencio.",
+        "La casa está en silencio. Nadie te espera dentro."
+      ],
+      "frases_no_contesta": [
+        "Llamas a {n}, pero el móvil suena apagado.",
+        "El móvil de {n} da apagado, una y otra vez."
+      ],
       "frases_te_deja": [
         "{n} no puede más: «No sé quién eres ni en qué andas metid[o|a], pero yo no vuelvo a pasar por esto.» Se ha terminado."
       ],

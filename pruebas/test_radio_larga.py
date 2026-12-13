@@ -37,7 +37,7 @@ def _radio(tmp_path, archivos):
 
 
 def _esperar_carga(r):
-    for _ in range(400):
+    for _ in range(1200):                                        # hasta un minuto: con el equipo cargado, decodificar un tramo tarda más
         if r._listo is not None or not r.pendiente:
             break
         r._cargador.join(0.05)

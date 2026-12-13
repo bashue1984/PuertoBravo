@@ -14,12 +14,19 @@ li { margin-bottom: .3em; }
 </head>
 <body>
 <h1>Cambiar los sonidos y la música de Puerto Bravo</h1>
+<section id="community-personal-music">
+<h2>Música personal protegida y opciones de actualización</h2>
+<p>Pon una sustitución en una subcarpeta player, con el mismo nombre y extensión: data/musica/exploracion/player/exploracion_1.mp3 o data/radio/player/latina.mp3. Conserva el original correspondiente. Tu archivo sustituye esa pista al reproducirse; los archivos de player sin original no añaden pistas ni emisoras. La misma regla se aplica a mi_musica/player.</p>
+<p>Todas las carpetas player dentro de data/musica y data/radio siguen siendo privadas al actualizar el juego o los componentes, reemplazar archivos, recuperar la instalación o deshacerla. Música y radio tienen opciones separadas: conservar todo; actualizar conservando cambios locales; reemplazar archivos gestionados con copia anterior. Solo afectan a los originales fuera de player. La música solo se actualiza desde el canal firmado de esta edición de la comunidad.</p>
+<p>Para recuperar el original, elimina tú la sustitución y reinicia; Mi música vuelve a buscar al sintonizarla. Se admiten WAV, OGG, FLAC y MP3. Usa las opciones de volumen para silenciar la música. MUSIC_REFERENCE.txt en radio y en cada carpeta de ambiente explica los nombres y límites de reproducción.</p>
+</section>
+
 <p>Todos los sonidos del juego son archivos normales que están en la carpeta <code>data</code>, junto al ejecutable. Puedes sustituir cualquiera por una grabación tuya. Este documento explica cómo y describe cada archivo. Está organizado por encabezados: con tu lector de pantalla puedes saltar de uno a otro con la tecla H.</p>
 
 <h2>1. Dónde está cada cosa</h2>
 <ul>
 <li><code>data\sonidos</code>: todos los efectos de sonido, repartidos en subcarpetas.</li>
-<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 816 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
+<li><code>data\sonidos\por_defecto</code>: los sonidos de serie, un archivo por sonido. Son 843 archivos. Si falta alguno o lo borras, el juego lo vuelve a crear.</li>
 <li><code>data\radio</code>: la música de las emisoras, un archivo por emisora.</li>
 <li><code>data\radio\mi_musica</code>: tu propia emisora. Copia aquí las canciones que quieras.</li>
 <li><code>data\musica</code>: la música de ambiente, con una carpeta por situación y varias piezas en cada una.</li>
@@ -55,7 +62,7 @@ li { margin-bottom: .3em; }
 <p>Cada grabación viene a un volumen distinto. Para que eso no estropee el equilibrio del juego, al cargar un sonido que has cambiado el juego lo lleva al mismo nivel que tenía el original: mide el tramo más fuerte de tu archivo, lo compara con el del sonido original y lo sube o lo baja lo que haga falta, sin dejar que sature. Así unos pasos no pueden quedar más fuertes que un disparo, ni una baliza inaudible. Se puede desactivar en Opciones, Sonido y música, Igualar el volumen de los sonidos cambiados.</p>
 <p>Si aun así un sonido concreto te parece fuerte o flojo, ve a Opciones, Sonido y música, Ajustar el volumen de cada sonido. Están todos, por los mismos grupos que la lista del final de este documento: Intro lo hace sonar y las flechas izquierda y derecha lo bajan o lo suben, del 30 al 200 por ciento. Buscar un sonido lo encuentra por una palabra de su nombre, sin tener que saber en qué grupo está. El menú dice cuántos sonidos tienes cambiados, en total y en cada grupo, y deja devolver a su volumen de serie uno solo, un grupo entero o todos. El ajuste se guarda con tus opciones y va por el nombre del archivo, así que no se pierde al actualizar el juego.</p>
 <h3>Escuchar cualquier sonido dentro del juego</h3>
-<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 816 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
+<p>En el menú principal y en el de pausa, Aprender los sonidos tiene los 843 sonidos del juego: primero el grupo Los más importantes, después Buscar un sonido y después todos, por los mismos grupos que la lista del final de este documento y en el mismo orden. Entra en un grupo y pulsa Intro sobre un sonido: el juego dice cómo se llama y qué significa, y lo hace sonar a él solo, con el pack que tengas puesto. Con Buscar un sonido escribes una palabra, por ejemplo sirena, y salen todos los que la tienen en el nombre o en la explicación, con tildes o sin ellas. Sirve para comprobar cómo ha quedado una grabación tuya sin tener que provocar el sonido jugando.</p>
 
 <h2>3. Packs de sonidos</h2>
 <p>Un pack es una carpeta con archivos que se llaman igual que los sonidos del juego. Los packs van dentro de <code>data\sonidos</code>, cada uno en su subcarpeta, al lado de <code>por_defecto</code>, y se eligen dentro del juego en Opciones, Sonido y música, Pack de sonidos, con las flechas izquierda y derecha. El cambio se oye al momento y no toca tus archivos de <code>data\sonidos\por_defecto</code>: para volver atrás, elige «por defecto».</p>
@@ -64,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>El volumen de cada sonido del pack se iguala al del original, como se explica arriba.</li>
 <li>Los packs que vienen con el juego traen exactamente los mismos archivos que <code>por_defecto</code>, con los mismos nombres: ni uno más ni uno menos. Sus grabaciones son de dominio público (licencia CC0) y salen de kenney.nl, opengameart.org, freesound.org y bigsoundbank.com.</li>
 <li>Los tonos de los canales de rol (<code>chat_personaje</code>, <code>chat_fuera</code> y <code>chat_accion</code>) y el de la espera al servidor (<code>espera_servidor</code>) son en todos los packs los de serie, a propósito: son un código de tonos y conviene que suenen siempre igual.</li>
-<li>De serie vienen instalados los packs «Alternativo», con 816 sonidos, «Envolvente», con 816 sonidos, «Realista», con 816 sonidos, «Retro», con 816 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
+<li>De serie vienen instalados los packs «Alquimia», con 843 sonidos, «Alternativo», con 843 sonidos, «Envolvente», con 843 sonidos, «Genny», con 843 sonidos, «Modelado físico», con 843 sonidos, «Realista», con 843 sonidos, «Retro», con 843 sonidos. Cada uno trae todos los sonidos del juego: sustituyen por grabaciones de dominio público todo lo que no es orientación, y conservan el original en los sonidos de orientación: balizas, tonos, semáforos, radar, localizadores y sonidos de los lugares. El archivo <code>CREDITOS.txt</code> de cada pack dice de dónde sale cada sonido y cuáles son originales.</li>
 </ul>
 <h3>Packs normales y extendidos</h3>
 <p>Al elegir un pack en Opciones, el juego dice qué clase de pack es. Un pack normal trae sonidos del juego con su mismo nombre. Un pack extendido trae además sonidos que el juego solo usa si el pack los tiene:</p>
@@ -137,27 +144,28 @@ li { margin-bottom: .3em; }
 <p>El nombre del archivo es el que aparece al principio de cada línea, con la extensión <code>.flac</code> en los que trae el juego. Los tuyos pueden llevar cualquiera de las admitidas. Detrás va el nombre con el que el juego lo dice en voz alta y lo que significa oírlo.</p>
 <p>Los grupos son los mismos, con los mismos nombres y en el mismo orden, que en Aprender los sonidos y en Opciones, Sonido y música, Ajustar el volumen de cada sonido. Van por lo que se hace en el juego. Dentro de cada grupo, los sonidos están por orden alfabético del nombre que se dice. Cada grupo es un encabezado: salta de uno a otro con la tecla H, o busca una palabra con la búsqueda de tu navegador.</p>
 
-<p>Son 33 grupos:</p>
+<p>Son 34 grupos:</p>
 <ol>
 <li>Orientación y GPS: 38 sonidos.</li>
 <li>Sonidos de los lugares: 40 sonidos.</li>
 <li>Moverse a pie y nadar: 27 sonidos.</li>
-<li>Vehículos y conducción: 33 sonidos.</li>
+<li>Vehículos y conducción: 38 sonidos.</li>
 <li>Averías, taller, gasolina y robo de vehículos: 16 sonidos.</li>
 <li>Barcos, helicópteros, tren, tranvía y avión: 25 sonidos.</li>
 <li>Tuneo, saltos, paracaídas y buceo: 27 sonidos.</li>
 <li>Armas, el disparo de cada una: 16 sonidos.</li>
-<li>Combate, puntería y heridas: 34 sonidos.</li>
+<li>Combate, puntería y heridas: 35 sonidos.</li>
 <li>Policía y emergencias: 37 sonidos.</li>
-<li>Gente de la calle y animales: 21 sonidos.</li>
-<li>Casa, cocina y comida: 26 sonidos.</li>
+<li>Gente de la calle y animales: 22 sonidos.</li>
+<li>Casa, cocina y comida: 32 sonidos.</li>
 <li>Tiendas, dinero y objetos: 14 sonidos.</li>
-<li>Menús, móvil y avisos del juego: 33 sonidos.</li>
+<li>Menús, móvil y avisos del juego: 34 sonidos.</li>
 <li>Misiones, trabajo, reputación y ánimo: 21 sonidos.</li>
 <li>Territorios y bandas: 26 sonidos.</li>
 <li>Jugar en línea y rol: 13 sonidos.</li>
 <li>Juegos de mesa, karaoke y torneos: 22 sonidos.</li>
 <li>Pesca, casino y juegos: 39 sonidos.</li>
+<li>Tragaperras y negocios nuevos: 10 sonidos.</li>
 <li>Iglesias, misa, fiestas y bodas: 22 sonidos.</li>
 <li>Estadio, teatro, conciertos, universidad y biblioteca: 34 sonidos.</li>
 <li>La mina, el campo y el ferry: 26 sonidos.</li>
@@ -171,7 +179,7 @@ li { margin-bottom: .3em; }
 <li>Golpes, oficios y encargos: 22 sonidos.</li>
 <li>Ambientes y clima: 43 sonidos.</li>
 <li>Relaciones, solo con el contenido para adultos: 12 sonidos.</li>
-<li>Sustancias y trapicheo, solo con el contenido para adultos: 17 sonidos.</li>
+<li>Sustancias y trapicheo, solo con el contenido para adultos: 20 sonidos.</li>
 </ol>
 <h3>Orientación y GPS</h3>
 <p>38 sonidos. Son la base de la accesibilidad del juego. Si los cambias, que sigan siendo cortos, claros y fáciles de localizar en el espacio. Los localizadores suenan en bucle desde la posición de un objeto o de una misión.</p>
@@ -291,11 +299,12 @@ li { margin-bottom: .3em; }
 <li><code>aviso_coche</code>: Un coche parado delante. Dos toques suaves en una chapa hueca: vas andando hacia un vehículo parado, o el escáner lo encuentra antes que la pared. Suena desde el coche. Dura 0,30 segundos.</li>
 </ul>
 <h3>Vehículos y conducción</h3>
-<p>33 sonidos. Los motores se reproducen en bucle y el juego les sube el tono con la velocidad. Graba el motor al ralentí, a régimen constante.</p>
+<p>38 sonidos. Los motores se reproducen en bucle y el juego les sube el tono con la velocidad. Graba el motor al ralentí, a régimen constante.</p>
 <ul>
 <li><code>cinturon_abrochar</code>: Abrocharse el cinturón. Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento. Dura 0,55 segundos.</li>
 <li><code>motor_apagar</code>: Apagar el motor. Giras la llave y el motor baja de vueltas hasta pararse: lo has apagado con Mayúsculas E. Se reproduce en bucle. Dura 1,29 segundos.</li>
 <li><code>arranque</code>: Arrancar el motor. Arrancas el motor de un vehículo. Dura 0,90 segundos.</li>
+<li><code>bascula_camion</code>: Báscula de camiones. Tres golpes de los ejes sobre la plataforma de acero, la chapa que cruje con el peso y el tique que sale: te pesan en una báscula de la carretera. Dura 3,20 segundos.</li>
 <li><code>motor_bici</code>: Bicicleta. Vas en bicicleta: el clic de la cadena. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>claxon_camion</code>: Bocina de camión. La bocina de un camión o de un autobús. Dura 0,70 segundos.</li>
 <li><code>caida_moto</code>: Caída de la moto. Un golpe seco, la chapa y el plástico que se arrastran por el asfalto: has chocado en moto y te has caído. Dura 2,00 segundos.</li>
@@ -306,6 +315,7 @@ li { margin-bottom: .3em; }
 <li><code>claxon</code>: Claxon de coche. Tocas el claxon, o te lo toca otro conductor. Tu chófer lo toca dos veces al llegar, y tu mecánico cuando te deja un vehículo. Dura 0,45 segundos.</li>
 <li><code>casco_moto</code>: El casco. El roce del acolchado y el clic de la hebilla: te pones o te quitas el casco al subir o bajar de una moto. Dura 0,80 segundos.</li>
 <li><code>frenazo</code>: Frenazo. Un vehículo frena de golpe o derrapa. Dura 0,90 segundos.</li>
+<li><code>freno_aire</code>: Freno de aire. Un chasquido de válvula y el aire que escapa con fuerza: sueltas el freno del tráiler, o paras con él en una parada de la carretera. Dura 0,95 segundos.</li>
 <li><code>intermitente</code>: Intermitente. Has pedido girar en el próximo cruce. Suena hasta que giras. Se reproduce en bucle. Dura 0,80 segundos.</li>
 <li><code>motor_nc_berlina</code>: Motor de berlina de 1928. El coche de New Calder, en 1929: cuatro cilindros lentos y ásperos, más graves que un coche de hoy, con el traqueteo de los taqués y de la chapa. Sube de tono con la velocidad. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>motor_camion</code>: Motor de camión o autobús. El motor de un camión o de un autobús, grave y pesado. Se reproduce en bucle. Dura 1,00 segundos.</li>
@@ -317,11 +327,14 @@ li { margin-bottom: .3em; }
 <li><code>motor_electrico</code>: Motor de moto eléctrica. Un zumbido limpio que sube con la velocidad, casi sin ruido: la moto eléctrica Voltio. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>motor_superdeportivo</code>: Motor de superdeportivo. El motor de los superdeportivos, como el Zafiro Relámpago o el Tormenta Ónice: doce cilindros finos, más agudo y redondo que el de un deportivo. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>motor_tractor</code>: Motor de tractor. El motor de un tractor, lento y a golpes. Se reproduce en bucle. Dura 1,00 segundos.</li>
+<li><code>motor_trailer</code>: Motor de tráiler. Un diésel grande y grave, con el traqueteo de los inyectores y el silbido del turbo: el tráiler con caja. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>motor_rv_volquete</code>: Motor de volquete de cantera. El volquete de las canteras de Rocaviva: un diésel grave y renqueante, con el traqueteo de la caja basculante. Se reproduce en bucle. Dura 1,00 segundos.</li>
 <li><code>claxon_helados</code>: Musiquilla de la furgoneta de helados. La furgoneta de helados, en lugar de claxon, toca su musiquilla. Dura 1,47 segundos.</li>
+<li><code>marcha_atras</code>: Pitido de marcha atrás. Un pitido áspero que se repite: el tráiler va marcha atrás. Dura 0,34 segundos.</li>
 <li><code>puerta_coche</code>: Puerta de un vehículo. Subes a un vehículo o te bajas de él. Dura 0,18 segundos.</li>
 <li><code>cinturon_quitar</code>: Quitarse el cinturón. Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge. Dura 0,85 segundos.</li>
 <li><code>rodadura</code>: Ruedas sobre el asfalto. El ruido de los neumáticos de tu vehículo. Suena más fuerte cuanto más corres. Se reproduce en bucle. Dura 1,44 segundos.</li>
+<li><code>grava_ruedas</code>: Ruedas sobre la grava. Un rumor grave y muchas piedrecillas que saltan: conduces por un camino de terracería. Suena más fuerte cuanto más corres. Se reproduce en bucle. Dura 1,52 segundos.</li>
 <li><code>suspension</code>: Suspensión. A buena velocidad, las ruedas pasan de un suelo a otro y los muelles lo notan. No es el bordillo: ese avisa de que te sales de la calzada. Dura 0,34 segundos.</li>
 <li><code>claxon_bici</code>: Timbre de bicicleta. El timbre de una bicicleta. Dura 0,54 segundos.</li>
 <li><code>crucero_fijar</code>: Velocidad fija puesta. Un clic y dos pitidos que suben: el coche se queda a la velocidad que has fijado, sin mantener la flecha arriba. Dura 0,50 segundos.</li>
@@ -428,11 +441,12 @@ li { margin-bottom: .3em; }
 <li><code>lanzar</code>: Lanzamiento. Alguien lanza una granada o un cóctel molotov, o dispara una ballesta. Dura 0,30 segundos.</li>
 </ul>
 <h3>Combate, puntería y heridas</h3>
-<p>34 sonidos. Recargas, impactos, golpes, los tonos de la puntería y lo que se oye cuando hieren a alguien.</p>
+<p>35 sonidos. Recargas, impactos, golpes, los tonos de la puntería y lo que se oye cuando hieren a alguien.</p>
 <ul>
 <li><code>a_tiro_entra</code>: A tiro. Un tono corto que sube: alguien que va a por ti entra en el alcance del arma que llevas. Dura 0,16 segundos.</li>
 <li><code>alarma_robo</code>: Alarma del robo vigilado. Dos silbatazos y un timbre: has cogido lo que vigilaban y los vigilantes van a por ti. Dales esquinazo o acaba con ellos. Dura 2,40 segundos.</li>
 <li><code>muerte_npc</code>: Alguien cae. Alguien cae abatido. Dura 0,70 segundos.</li>
+<li><code>noqueado</code>: Alguien cae KO. Un cuerpo que se desploma contra el suelo y un quejido ahogado con una respiración pesada: alguien ha caído KO, pero sigue vivo. Dura 2,05 segundos.</li>
 <li><code>bala_silbido</code>: Bala que falla. Un disparo te ha pasado rozando. Dura 0,18 segundos.</li>
 <li><code>curar</code>: Curación. Recuperas salud, o una ambulancia atiende a los heridos. Dura 0,78 segundos.</li>
 <li><code>hospital_despertar</code>: Despertar en el hospital. Has perdido el conocimiento y despiertas en el hospital. Dura 2,60 segundos.</li>
@@ -507,7 +521,7 @@ li { margin-bottom: .3em; }
 <li><code>caza_pista</code>: Una pista. La hoja de una libreta, un lápiz que apunta y dos notas que suben: un vecino te ha dado una pista de quien buscas por una recompensa, y la zona del GPS se estrecha. Dura 0,90 segundos.</li>
 </ul>
 <h3>Gente de la calle y animales</h3>
-<p>21 sonidos. Voces sin palabras, pasos de otros y el perro.</p>
+<p>22 sonidos. Voces sin palabras, pasos de otros y el perro.</p>
 <ul>
 <li><code>acecho</code>: Alguien te sigue. De noche, alguien te sigue a pie: un zumbido grave que crece. Vuelve a sonar cuando aprieta el paso y cuando te corta el paso. Dura 1,80 segundos.</li>
 <li><code>vertido</code>: Alguien tira basura. Un barco o un camión tira basura cerca del agua donde estás: el motor y las bolsas que caen. Suena desde donde ocurre. Dura 2,20 segundos.</li>
@@ -530,9 +544,10 @@ li { margin-bottom: .3em; }
 <li><code>evento</code>: Suceso callejero. Algo está pasando cerca: un atraco, unos pandilleros o un maletín perdido. Ayudar es opcional. Dura 0,74 segundos.</li>
 <li><code>tos</code>: Tos. Alguien tose: quien ha recibido el gas pimienta, desde donde está, o tú, si te ha llegado a ti. Dura 0,85 segundos.</li>
 <li><code>carterista_tiron</code>: Un carterista. Un empujón sordo, el roce rápido de la ropa y unas monedas: entre el gentío, un carterista te ha quitado dinero. Dura 0,90 segundos.</li>
+<li><code>vaca</code>: Vaca. Una vaca muge en la granja: lo oyes al hacer las faenas del día. Dura 2,00 segundos.</li>
 </ul>
 <h3>Casa, cocina y comida</h3>
-<p>26 sonidos. Comer, beber, cocinar en casa y que llamen a la puerta.</p>
+<p>32 sonidos. Comer, beber, cocinar en casa y que llamen a la puerta.</p>
 <ul>
 <li><code>calle_manta</code>: Alguien te deja una manta. Una manta que se despliega sobre ti y dos notas suaves: alguien amable te ha tapado mientras dormías en la calle. Dura 1,80 segundos.</li>
 <li><code>sueno_ayuda</code>: Ayudas con su sueño. Unos billetes que se cuentan y dos notas cálidas: le das dinero a alguien para su sueño y lo acepta. Dura 1,60 segundos.</li>
@@ -541,7 +556,12 @@ li { margin-bottom: .3em; }
 <li><code>cocina_hervir</code>: Cocinar, la olla. Cocinas a la olla: el agua borboteando. Dura 2,40 segundos.</li>
 <li><code>cocina_freir</code>: Cocinar, la sartén. Cocinas a la sartén: el aceite chisporroteando. Dura 2,40 segundos.</li>
 <li><code>comer</code>: Comer. Comes algo: recuperas fuerzas. Dura 0,60 segundos.</li>
+<li><code>sueno_salir</code>: Despiertas con calma. El mismo acorde al revés, que sube y se aclara, y una respiración honda: despiertas con calma de un sueño. Dura 2,40 segundos.</li>
+<li><code>sueno_sobresalto</code>: Despiertas de golpe. Un golpe sordo de bombo, un tirón de cuerda y una inspiración brusca: te despiertas de golpe de un sueño o de una pesadilla. Dura 1,30 segundos.</li>
 <li><code>coche_devuelto</code>: Devuelves su coche. El coche que se cierra con un pitido y unas llaves que se dejan en una mano: devuelves el coche de tu pareja, o te devuelve el tuyo. Dura 1,30 segundos.</li>
+<li><code>sueno_entrar</code>: Empiezas a soñar. Un acorde suave de campanillas que baja y se aleja, con un soplo largo, como hundirse en la almohada: empiezas a soñar. Dura 2,60 segundos.</li>
+<li><code>amb_sueno</code>: Fondo de un sueño bonito. Un colchón de sonido cálido y lejano con notas sueltas que flotan: de fondo, mientras sueñas algo bonito. Se reproduce en bucle. Dura 7,60 segundos.</li>
+<li><code>amb_pesadilla</code>: Fondo de una pesadilla. Un zumbido grave que respira, un latido lejano y un roce metálico de vez en cuando: de fondo, en una pesadilla. Se reproduce en bucle. Dura 5,70 segundos.</li>
 <li><code>calle_frio</code>: Frío o lluvia en la calle. Un viento que silba y unas gotas sobre el cartón, y un tiritón: la lluvia o el frío no te dejan dormir bien en la calle. Dura 2,60 segundos.</li>
 <li><code>cisterna</code>: La cisterna. Has ido al baño: el pulsador, el agua que baja y la cisterna que se vuelve a llenar. Dura 3,40 segundos.</li>
 <li><code>lavadora</code>: La lavadora. El tambor que gira, el agua que chapotea y el centrifugado que sube: tu ropa se lava, en casa o en la lavandería. Dura 3,00 segundos.</li>
@@ -558,6 +578,7 @@ li { margin-bottom: .3em; }
 <li><code>mudanza_irse</code>: Te vas de su casa. Una caja que se levanta, unas llaves que se dejan en la mesa, una puerta que se cierra despacio y una maleta que rueda y se aleja: dejas de vivir en casa de tu pareja. Dura 3,20 segundos.</li>
 <li><code>timbre</code>: Timbre de casa. Llaman al timbre de tu casa: llega la comida que has pedido a domicilio. Dos notas, din, don. Dura 1,30 segundos.</li>
 <li><code>casa_pareja_enfado</code>: Tu pareja se enfada en su casa. La puerta de un armario que se cierra con fuerza, un resoplido y dos notas que bajan: has incumplido una de las normas de su casa. Dura 1,50 segundos.</li>
+<li><code>sueno_giro</code>: Un giro sin lógica en el sueño. Un remolino de notas al revés que se tuerce y se para: algo cambia en el sueño sin ninguna lógica. Dura 1,50 segundos.</li>
 <li><code>sueno_cumplido</code>: Un sueño cumplido. Una campanilla y cuatro notas que suben y se quedan sonando: el sueño de alguien que conoces se ha cumplido. Dura 2,60 segundos.</li>
 <li><code>olisquear</code>: Un vigilante olisquea. Tres inspiraciones cortas por la nariz: en un paso de sigilo, un vigilante te ha olido antes de verte. Quédate quiet[o|a] o aléjate. Dura 0,90 segundos.</li>
 </ul>
@@ -580,7 +601,7 @@ li { margin-bottom: .3em; }
 <li><code>sabotaje</code>: Sabotaje. Has saboteado un camión de una empresa de la bolsa: dos tijeretazos en el metal y el silbido del líquido de frenos. Dura 1,35 segundos.</li>
 </ul>
 <h3>Menús, móvil y avisos del juego</h3>
-<p>33 sonidos. Sonidos cortos de la interfaz. Conviene que sean breves y discretos.</p>
+<p>34 sonidos. Sonidos cortos de la interfaz. Conviene que sean breves y discretos.</p>
 <ul>
 <li><code>portatil_abrir</code>: Abres el portátil. La bisagra que roza al levantar la tapa y un clic suave: abres el ordenador portátil con Mayúsculas M. Dura 0,70 segundos.</li>
 <li><code>gallo</code>: Amanece. Son las siete de la mañana: canta un gallo. Dura 1,10 segundos.</li>
@@ -595,6 +616,7 @@ li { margin-bottom: .3em; }
 <li><code>portatil_cerrar</code>: Cierras el portátil. La tapa que baja, un golpe blando y el clic del imán: cierras el portátil, o lo dejas enchufado en casa. Dura 0,60 segundos.</li>
 <li><code>reloj</code>: Cuenta atrás. Quedan menos de diez segundos: suena con cada segundo. Dura 0,03 segundos.</li>
 <li><code>periodico_diario</code>: El Diario de Puerto Bravo. El golpe sordo de la rotativa y el papel que se abre: compras el periódico de hoy. Dura 1,30 segundos.</li>
+<li><code>movil_vibra</code>: El móvil vibra. Dos zumbidos cortos, como un móvil que vibra sobre la mesa o en el bolsillo: te llega una llamada o un mensaje con el móvil en vibración. Dura 1,00 segundos.</li>
 <li><code>portatil_arranque</code>: El portátil arranca. El ventilador que se pone en marcha y un acorde corto: el portátil estaba apagado y se enciende. Dura 2,00 segundos.</li>
 <li><code>error</code>: Error. Eso no se puede hacer ahora. Dura 0,22 segundos.</li>
 <li><code>dialogo</code>: Frase de un diálogo. Empieza una frase de un diálogo. Dura 0,05 segundos.</li>
@@ -756,6 +778,20 @@ li { margin-bottom: .3em; }
 <li><code>silbato</code>: Silbato de salida. Empieza una carrera deportiva. Dura 0,60 segundos.</li>
 <li><code>tenis_bote</code>: Tenis, bote. La pelota bota en tu campo, por el lado por el que llega: golpea justo después. Dura 0,12 segundos.</li>
 <li><code>tenis_golpe</code>: Tenis, golpe de raqueta. Un golpe a la pelota: del rival, más flojo y de su lado; el tuyo, más fuerte. Dura 0,12 segundos.</li>
+</ul>
+<h3>Tragaperras y negocios nuevos</h3>
+<p>10 sonidos. Las tragaperras de cada sitio (los rodillos, el premio, el gran bote y la rueda de la fortuna) y lo que suena en los negocios nuevos: el lavado de coches, el cine, la imprenta, la gestoría, el salón recreativo y tu emisora.</p>
+<ul>
+<li><code>proyector_cine</code>: El proyector del cine. El traqueteo de la película y el zumbido del motor: empieza la sesión. Dura 3,00 segundos.</li>
+<li><code>recreativo_ambiente</code>: El salón recreativo. Pitidos y musiquillas de máquinas por todas partes: echas una partida en el salón recreativo. Dura 3,00 segundos.</li>
+<li><code>sello_documentos</code>: El sello de la gestoría. Un toque en la almohadilla y el golpe del sello en el papel: unos papeles nuevos. Dura 0,70 segundos.</li>
+<li><code>imprenta_billetes</code>: La imprenta de noche. El golpe de la prensa y el pliego que sale, una y otra vez: la imprenta se pone en marcha. Dura 3,00 segundos.</li>
+<li><code>rueda_fortuna</code>: La rueda de la fortuna. La rueda gira con su carraca, va frenando y se para en una casilla. Dura 3,40 segundos.</li>
+<li><code>emisora_sintonia</code>: La sintonía de tu emisora. Cinco notas con su acorde, como por la radio: empieza tu programa. Dura 2,30 segundos.</li>
+<li><code>lavado_coches</code>: Lavado de coches. El chorro de agua a presión y los cepillos que giran: lavas tu vehículo. Dura 3,00 segundos.</li>
+<li><code>tragaperras_bote</code>: Tragaperras, el gran bote o giros gratis. Campanas que no paran, una sirena y una lluvia de monedas: el Gran Bote, o tres estrellas con sus giros gratis. Dura 3,20 segundos.</li>
+<li><code>tragaperras_giro</code>: Tragaperras, los rodillos. Echas una tirada: los rodillos traquetean deprisa y se paran uno tras otro con un golpe seco. Dura 1,70 segundos.</li>
+<li><code>tragaperras_premio</code>: Tragaperras, premio. Una tirada que paga: unas campanitas que suben y las monedas que caen en la bandeja. Dura 1,50 segundos.</li>
 </ul>
 <h3>Iglesias, misa, fiestas y bodas</h3>
 <p>22 sonidos. Lo que suena dentro de una iglesia y en sus ceremonias: la nave de piedra, las campanas, el órgano, el canto, la procesión por las calles y la boda. La nave y la banda de la procesión se repiten sin corte: el final debe empalmar con el principio.</p>
@@ -1101,14 +1137,16 @@ li { margin-bottom: .3em; }
 <li><code>susurro</code>: Susurro. Tu pareja te cuenta al oído lo que le gustaría probar, o te propone algo para esta noche. Dura 1,10 segundos.</li>
 </ul>
 <h3>Sustancias y trapicheo, solo con el contenido para adultos</h3>
-<p>17 sonidos. Cada sustancia tiene su sonido al tomarla, para reconocerla sin mirar.</p>
+<p>20 sonidos. Cada sustancia tiene su sonido al tomarla, para reconocerla sin mirar.</p>
 <ul>
 <li><code>abstinencia</code>: Abstinencia. Tu cuerpo pide una sustancia de la que dependes: un temblor. Dura 1,20 segundos.</li>
 <li><code>bajon</code>: Bajón. Se pasa el efecto de una sustancia y llega el bajón. Dura 1,60 segundos.</li>
+<li><code>voluntad_pierde</code>: Pierdes la voluntad. Un tono que se ahoga y se hunde, como bajo el agua, con un pitido que se aleja: una sustancia te quita la voluntad y tu cuerpo va solo. Dura 2,20 segundos.</li>
 <li><code>paisano</code>: Policía de paisano. El comprador era un policía de paisano. Dura 1,10 segundos.</li>
 <li><code>precio_escasez</code>: Precio de escasez. En el proveedor, esa sustancia hoy está muy cara. Dura 0,51 segundos.</li>
 <li><code>precio_ganga</code>: Precio de ganga. En el proveedor, esa sustancia hoy está muy barata. Dura 0,51 segundos.</li>
 <li><code>rechazo</code>: Rechazo. A esa persona no le interesa lo que ofreces. Dura 0,22 segundos.</li>
+<li><code>amb_sin_voluntad</code>: Sin voluntad. Un fondo amortiguado, como oír desde dentro de una pecera, con un pulso lento: tu cuerpo va solo y tú no mandas. Se reproduce en bucle. Dura 3,70 segundos.</li>
 <li><code>sobredosis</code>: Sobredosis. Te has pasado: el corazón se frena, suena un pitido continuo y acabas en el hospital. Dura 3,20 segundos.</li>
 <li><code>tomar_caballo</code>: Tomar caballo. Tomas caballo: una calma grave que envuelve y un pulso que se va frenando. Dura 2,20 segundos.</li>
 <li><code>tomar_cristal</code>: Tomar cristal. Tomas cristal: crepita. Dura 1,50 segundos.</li>
@@ -1120,6 +1158,7 @@ li { margin-bottom: .3em; }
 <li><code>tomar_tranquilizantes</code>: Tomar tranquilizantes. Tomas tranquilizantes: el bote que se agita, la tapa y un trago. Dura 1,20 segundos.</li>
 <li><code>tomar_copa</code>: Tomar una copa. Tomas alcohol: se sirve y se brinda. Dura 1,30 segundos.</li>
 <li><code>trato</code>: Trato cerrado. Has comprado o vendido mercancía: billetes y un paquete que cambia de manos. Dura 0,90 segundos.</li>
+<li><code>voluntad_vuelve</code>: Vuelves en ti. Una inspiración que sube de golpe y un tono que sale a la superficie: vuelves a mandar en tu cuerpo. Dura 1,80 segundos.</li>
 </ul>
 </body>
 </html>

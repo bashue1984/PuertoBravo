@@ -21,6 +21,7 @@ from .i18n import tr
 import random
 
 from .ajustes import Ajustes
+from . import vehiculos_planos
 
 AJ = Ajustes("desguace", {
     "plaza_vacia_prob": 12, "caro_valor": 4000, "caro_peso": 20,
@@ -157,6 +158,7 @@ def comentario(p, v):
 def apuntar_venta(p, l, v):
     d = _datos(p.j)
     d["ventas"].append([p.dia, v.modelo["id"]])
+    vehiculos_planos.vendido(p, l, v)
     dia, n = d["hoy"].get(l.id, [p.dia, 0])
     d["hoy"][l.id] = [p.dia, (n if dia == p.dia else 0) + 1]
     if robado(v):

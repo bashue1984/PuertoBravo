@@ -15,6 +15,7 @@ frases, en los datos (evolucion.json, secciones negocios_vida y especialidades_n
 """
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -54,7 +55,7 @@ def especialidades():
 
 def activo(p):
     try:
-        return bool(p.cfg["negocios_vida"]) and not p.en_servidor
+        return bool(p.cfg["negocios_vida"]) and contenido.permite(p, "negocios_vida")
     except (KeyError, TypeError, AttributeError):
         return True
 

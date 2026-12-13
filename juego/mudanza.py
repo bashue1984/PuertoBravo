@@ -22,6 +22,7 @@ existe, y solo en solitario. En una localidad de otra época (New Calder, 1929) 
 Los números y las frases están en data/datos/mudanza.json (sección mudanza); las viviendas en viviendas_pareja y las
 normas en normas_casa, que un mod puede cambiar.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -198,7 +199,7 @@ def en_otra_epoca(p):
 
 def activo(p):
     """¿Se puede hablar de mudarte a su casa? La opción, sin conexión, con vida sentimental y fuera de otra época."""
-    return (modo(p) != "no" and not getattr(p, "en_servidor", False) and p.vida_sentimental() and not en_otra_epoca(p))
+    return (modo(p) != "no" and contenido.permite(p, "mudanza") and p.vida_sentimental() and not en_otra_epoca(p))
 
 
 def es_suya(cid):

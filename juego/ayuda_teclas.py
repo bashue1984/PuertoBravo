@@ -136,6 +136,7 @@ def otras_pantallas():
     return [
         (tr("Recorriendo una casa, un local o una tienda por dentro"), tr("Estas teclas valen al recorrer un sitio por dentro y no se cambian."), f(ayuda.TECLAS_RECORRIDO)),
         (tr("En la cabina de un tren o de un tranvía"), tr("Estas teclas valen dentro de la cabina y no se cambian."), f(ayuda.TECLAS_CABINA)),
+        (tr("Conduciendo la carretera entre localidades"), tr("Estas teclas valen en el viaje por carretera y no se cambian."), f(ayuda.TECLAS_CARRETERA)),
         (tr("En los juegos del tiempo libre"), tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, {a} es Intro y {b}, Escape.").format(a=a, b=b), ocio),
         (tr("En el juicio y en las escenas de la cárcel"), tr("El juez de guardia, el juicio, el ingreso, las peleas, las visitas y la fuga. Dentro, F1 dice estas teclas."), f(ayuda.TECLAS_JUSTICIA)),
         (tr("En un juego de la consola"), tr("La consola se compra desde el salón de casa. Dentro de cada juego, F1 dice estas teclas."), f(ayuda.TECLAS_CONSOLA)),

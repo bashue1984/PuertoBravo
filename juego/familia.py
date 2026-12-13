@@ -21,6 +21,7 @@ parejas de cualquier sexo:
 En un servidor en línea no hay hijos. Todo el contenido (números, frases, nombres, etapas, momentos y gastos) está en
 data/datos/familia.json (secciones familia, etapas_familia y momentos_familia), que un mod puede cambiar.
 """
+from . import contenido
 from .i18n import tr
 from . import presente_pausa
 import random
@@ -213,7 +214,7 @@ def momento(ident):
 
 def activo(p):
     """¿Hay hijos en esta partida? La opción, una vida sentimental y sin conexión."""
-    return bool(p.cfg["tener_hijos"]) and not p.en_servidor and p.vida_sentimental()
+    return bool(p.cfg["tener_hijos"]) and contenido.permite(p, "familia") and p.vida_sentimental()
 
 
 def huecos(texto, h=None, **kw):
@@ -351,7 +352,7 @@ class Familia:
     # ------------------------------------------------------------------ buscar un hijo en la noche (mensaje 802 del foro)
     def fam_por_noches(self):
         """¿Buscar un bebé se decide en cada noche juntos? Con el contenido para adultos y la opción (de serie)."""
-        return activo(self) and not self.en_servidor and self.modo_adulto() and self.cfg["hijos_noches"] == "noches"
+        return activo(self) and contenido.permite(self, "familia") and self.modo_adulto() and self.cfg["hijos_noches"] == "noches"
 
     def fam_noche_caso(self, pers):
         """Antes de una noche con esta persona: «plan» si ya buscáis un bebé con ella, «proponer» si se puede hablar de
@@ -513,8 +514,11 @@ class Familia:
         return False, AJ.frase("frases_adopcion_retraso")
 
     def fam_adoptar(self, nombre):
-        """Conocéis al niño o a la niña y se viene a casa."""
-        a = self.fam().pop("adopcion", None) or {}
+        """Conocéis al niño o a la niña y se viene a casa. Sin una adopción lista, nada (foro 1090)."""
+        a = self.fam().get("adopcion") or {}
+        if a.get("fase") != "lista":
+            return None
+        self.fam().pop("adopcion", None)
         anios = 0 if a.get("edad") == "bebe" else random.randint(3, 7)
         edad = self.fam_dias_para(anios) + 1e-6
         h = self.fam_nacer(nombre, sexo=a.get("sexo"), via="adopcion", nacio=self.dia - int(edad * self.fam_ritmo()), pareja=a.get("pareja"), edad=edad)
@@ -601,6 +605,8 @@ class Familia:
             return False
         if getattr(self, "fp_fuera", None) and self.fp_fuera(h):   # la mandaste fuera unos días (familia_peligro.py)
             return False
+        if self.fp_retenido("hijo", h.get("id")):                # se lo han llevado: sigue secuestrado (familia_peligro.py)
+            return False
         c = self.fam_custodia(h)
         if c in ("comun", "tuya"):
             return True
@@ -685,6 +691,7 @@ class Familia:
         h["ultimo"] = self.dia
         if m["especial"] == "medico":
             h["medico"] = self.dia
+            self.sis.salud.al_medico_hijo(h)                     # si estaba malo, se cura antes (salud.py)
         if m["especial"] == "cumple":
             h["cumple"] = self.fam_anios(h)
             h.pop("cumple_hoy", None)

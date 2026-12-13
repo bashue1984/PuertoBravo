@@ -3,7 +3,8 @@
   "nombre": "Motor y asfalto",
   "autor": "Puerto Bravo",
   "version": "1.0",
-  "descripcion": "Para quien solo quiere conducir: tres coches y una moto nuevos, un concesionario y un taller de preparación, tres carreras por Puerto Bravo, un piloto para elegir y dos misiones al volante."
+  "descripcion": "Para quien solo quiere conducir: tres coches y una moto nuevos, un concesionario y un taller de preparación, tres carreras por Puerto Bravo, un piloto para elegir y dos misiones al volante.",
+  "formato": 2
  },
  "lugares": [
   {

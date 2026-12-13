@@ -11,6 +11,7 @@ En un servidor en línea no hay fiestas del calendario.
 
 Las fiestas están en data/datos/mundo_cuenta.json (sección fiestas_calendario), con todos sus números y frases.
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -131,7 +132,7 @@ class Fiestas:
     """Mixin de Partida."""
 
     def fi_activo(self):
-        return bool(self.cfg["fiestas_calendario"]) and not self.en_servidor
+        return bool(self.cfg["fiestas_calendario"]) and contenido.permite(self, "fiestas")
 
     def fi_es_dia(self, f, dia):
         """Si la fiesta empieza ese día."""

@@ -30,7 +30,7 @@ import math
 import random
 
 from . import gente as G
-from . import taller_modelos
+from . import taller_modelos, produccion_anexos
 from .ajustes import Ajustes
 from . import bolsa as B
 from . import desguace
@@ -217,10 +217,14 @@ class Imperio:
         return ""
 
     def imp_tuyo(self, l):
-        return l is not None and l.id in self.imp()["locales"]
+        return l is not None and (l.id in self.imp()["locales"] or produccion_anexos.anexo_armas(self, l))
 
     def imp_tuyos(self, tipo):
-        return [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        locales = [l for l in (self.lugares.get(i) for i in self.imp()["locales"]) if l is not None and l.tipo == tipo]
+        if tipo == "taller_armas":
+            locales += produccion_anexos.anexos_armas(self)
+            locales = [l for l in locales if produccion_anexos.lugar_armas(self, l)]
+        return list({l.id: l for l in locales}.values())
 
     def imp_comprar(self, l):
         if self.imp_motivo():
@@ -923,39 +927,47 @@ class Imperio:
                 avisos.append(AJ_CON.frase("frases_redada", lugar=l.nombre, n=cajas, multa=multa))
                 self.imp_pillado(tr("Contrabando en un almacén"), 2, AJ_CON("prestigio_redada"))
                 self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
-        # el taller: fabrica, y si se habla mucho de él, redada
+        # el taller conserva la misma noche nativa en ambos relojes.
         for l in self.imp_tuyos("taller_armas"):
-            if self.imp_precintado(l):
-                continue
-            if (int(arm["armas"]) or int(arm["material"])) and _prob(self.arm_riesgo()):
-                n = int(arm["armas"])
-                multa = AJ_ARM.entero("redada_multa")
-                arm["armas"], arm["material"], arm["calor"] = 0, 0, 0.0
-                self.imp_multa(multa)
-                self.imp_precintar(l, AJ_ARM.entero("precinto_dias"))
-                self.son("redada", cat="interfaz")
-                avisos.append(AJ_ARM.frase("frases_redada", lugar=l.nombre, n=n, multa=multa))
-                self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
-                self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
-                continue
-            if taller_modelos.activo(self):       # por modelos, con su cola y sus horas (taller_modelos.py, 1.8.5)
-                avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
-                continue
-            hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])
-            n = min(AJ_ARM.entero("produccion_dia"), int(arm["material"]) // max(1, AJ_ARM.entero("material_por_arma")), max(0, hueco))
-            if n > 0:
-                arm["armas"] = int(arm["armas"]) + n
-                arm["material"] = int(arm["material"]) - n * AJ_ARM.entero("material_por_arma")
-                self.j.stats["armas_fabricadas"] = self.j.stats.get("armas_fabricadas", 0) + n
-                avisos.append(AJ_ARM.frase("frases_produccion", n=n, total=arm["armas"]))
-            elif hueco > 0:
-                avisos.append(AJ_ARM.frase("frases_sin_material"))
+            avisos += self._arm_noche(l)
         # las discotecas
         for l in self.discos_tuyas():
             avisos += self._disco_noche(l)
         for t in avisos:
             if t:
                 self.decir(t)
+
+    def _arm_noche(self, l):
+        """Una noche real de un taller propio; reutilizada al liquidar la ausencia."""
+        if not produccion_anexos.lugar_armas(self, l):
+            return []
+        arm, avisos = self.arm(), []
+        if self.imp_precintado(l):
+            return avisos
+        if (int(arm["armas"]) or int(arm["material"])) and _prob(self.arm_riesgo()):
+            n = int(arm["armas"])
+            multa = AJ_ARM.entero("redada_multa")
+            arm["armas"], arm["material"], arm["calor"] = 0, 0, 0.0
+            self.imp_multa(multa)
+            self.imp_precintar(l, AJ_ARM.entero("precinto_dias"))
+            self.son("redada", cat="interfaz")
+            avisos.append(AJ_ARM.frase("frases_redada", lugar=l.nombre, n=n, multa=multa))
+            self.imp_pillado(tr("Fabricación ilegal de armas"), 3, AJ_ARM("prestigio_redada"))
+            self.j.stats["redadas"] = self.j.stats.get("redadas", 0) + 1
+            return avisos
+        if taller_modelos.activo(self) or produccion_anexos.anexo_armas(self, l):
+            avisos += self.sis.taller_armas.fabricar(l, AJ_ARM.entero("armas_tope"))
+            return avisos
+        hueco = AJ_ARM.entero("armas_tope") - int(arm["armas"])
+        n = min(AJ_ARM.entero("produccion_dia"), int(arm["material"]) // max(1, AJ_ARM.entero("material_por_arma")), max(0, hueco))
+        if n > 0:
+            arm["armas"] = int(arm["armas"]) + n
+            arm["material"] = int(arm["material"]) - n * AJ_ARM.entero("material_por_arma")
+            self.j.stats["armas_fabricadas"] = self.j.stats.get("armas_fabricadas", 0) + n
+            avisos.append(AJ_ARM.frase("frases_produccion", n=n, total=arm["armas"]))
+        elif hueco > 0:
+            avisos.append(AJ_ARM.frase("frases_sin_material"))
+        return avisos
 
     def actualizar_imperio(self, dt):
         """Cada fotograma: lo que vigila el viaje del contrabando y el estado del coche de un pedido de exportación."""

@@ -16,6 +16,7 @@ Los números y las frases (sección sitios_recuperar), los sitios con sus fases,
 import math
 import random
 
+from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -58,7 +59,7 @@ def configurar(d):
 
 
 def activo(p):
-    return bool(p.cfg["sitios_abandonados"]) and not p.en_servidor
+    return bool(p.cfg["sitios_abandonados"]) and contenido.permite(p, "sitios_abandonados")
 
 
 def material(ident):

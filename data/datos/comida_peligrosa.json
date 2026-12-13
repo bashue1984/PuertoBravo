@@ -1,0 +1,20 @@
+{
+  "comida_peligrosa": [
+    {
+      "id": "comida_peligrosa",
+      "precio_alterar": 50,
+      "alcance": 20,
+      "velocidad": 20,
+      "cadencia": 0.6,
+      "radio_impacto": 2,
+      "precision": 0.9,
+      "aceptacion": 0.7,
+      "minutos_comer": 1,
+      "minutos_efecto": 2,
+      "minutos_enjambre": 1,
+      "duracion": 20,
+      "dano_minuto": 10,
+      "radio_testigos": 25
+    }
+  ]
+}

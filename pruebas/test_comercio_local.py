@@ -358,19 +358,43 @@ def test_heredero_conserva_caja_mundial(robot):
     p.j.comercio_local.datos = copy.deepcopy(mundo)
     p.j.salud = 0
     assert H.muerte_natural(p)
-    elegir(robot, "Continuar con Elena")
-    assert robot.p.j.comercio_local.datos == mundo
-    robot.p.j.comercio_local.datos["cajas"]["local"]["saldo"] = 0
+    elegir(robot, "Continuar como Elena")
+    robot.saltar_dialogos()
+    assert robot.p is p and p.j.nombre == "Elena"
     assert p.j.comercio_local.datos == mundo
+    p.j.comercio_local.datos["cajas"]["local"]["saldo"] = 0
+    assert mundo["cajas"]["local"]["saldo"] == 23
 
 
-def test_ngplus_reinicia_comercio_como_el_resto_del_mundo(robot):
+def test_muerte_sin_heredero_conserva_comercio_en_hospital(robot):
     from juego import herencia_personaje as H
-    otro = preparar(robot)
-    otro.j.comercio_local.datos = {"cajas": {"local": {"saldo": 23, "ventas": 40, "cobrado": 17}}}
-    otro.j.salud = 0
-    assert H.muerte_natural(otro)
-    assert robot.p is not otro and robot.p.j.comercio_local.datos == {}
+    p = preparar(robot)
+    cuerpo = ciclo_vida.cuerpo(p)["id"]
+    mundo = {"cajas": {"local": {"saldo": 23, "ventas": 40, "cobrado": 17}}}
+    p.j.comercio_local.datos = copy.deepcopy(mundo)
+    p.j.salud = 0
+    assert H.muerte_natural(p)
+    robot.saltar_dialogos()
+    assert robot.p is p and ciclo_vida.cuerpo(p)["id"] != cuerpo
+    assert ciclo_vida.edad(p) == 18 and p.j.comercio_local.datos == mundo
+
+
+def test_ngplus_manual_reinicia_comercio_como_el_resto_del_mundo(robot, monkeypatch, tmp_path):
+    import pygame
+    from juego import menus_partidas as MP
+    p = preparar(robot)
+    p.j.comercio_local.datos = {"cajas": {"local": {"saldo": 23, "ventas": 40, "cobrado": 17}}}
+    p.j.dinero = 1234
+    monkeypatch.setattr(MP, "CARPETA", str(tmp_path / "partidas"))
+    MP.escribir_ranura(p, "1")
+    MP.partida_mas(p.app)
+    menu = p.app.pila[-1]
+    menu.i = 0
+    robot.tecla(pygame.K_RETURN)
+    assert robot.p is not p and robot.p.j.comercio_local.datos == {}
+    assert robot.p.j.dinero == 1234
+    assert MP.leer_ranura("1")["jugador"]["comercio_local_datos"] == p.j.comercio_local.datos
+
 
 def test_npc_en_combate_no_compra_por_callback_directo(tienda):
     p, l, c = tienda

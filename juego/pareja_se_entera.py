@@ -35,6 +35,8 @@ AJ = Ajustes("pareja_se_entera", {
     "detective_confianza": 45, "detective_pct": 20, "detective_dias": 5, "detective_pilla_pct": 70, "detective_pasado_pct": 30, "detective_aviso_pct": 25,
     "olvido_dias": 10, "dificil": 0.4,
 }, {
+    "frases_en_casa": [tr("{n} entra en casa antes de lo que pensabas y os encuentra a {quien} y a ti. No hace falta decir nada."),
+                       tr("Se abre la puerta de casa: es {n}. Te ve con {quien}, y en sus ojos ves que se acabó el secreto.")],
     "frases_te_ve": [tr("{n} estaba cerca y lo ha visto todo con sus propios ojos: tú y {quien}.")],
     "frases_conocido": [tr("Alguien que os conoce te ha visto con {quien} y se lo ha contado a {n}.")],
     "frases_prensa": [tr("La prensa del corazón publica una foto tuya con {quien}. {n} la ha visto.")],

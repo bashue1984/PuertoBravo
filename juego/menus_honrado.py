@@ -297,6 +297,7 @@ def menu_empleos(p, l):
             pu = c["puestos"][0]
             lista.append(Opcion(tr('{nombre}, en {empresa}: empiezas de {nombre2}, con {int} euros de nómina por periodo').format(nombre=(c['nombre']), empresa=(c['empresa']), nombre2=(pu['nombre']), int=(int(_n(pu, 'sueldo')))) + (tr(". Empleo de confianza") if c.get("confianza") else ""),
                                 (lambda c=c: ficha(c)), ayuda=c.get("desc")))
+        lista.extend(p.sis.bienestar.opciones_empleo(l))
         return lista
     m = _abrir(p, tr("Contratos fijos"), ops, tr("Con un contrato tienes jefe, turnos que cumplir, nómina, evaluaciones y ascensos. Sin contrato, todo sigue como siempre")
                + (tr(". En este servidor los turnos los cuenta el servidor y la nómina la paga él, con su calendario") if p.en_servidor else ""))

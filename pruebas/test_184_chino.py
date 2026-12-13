@@ -85,7 +85,7 @@ def _comprobar_manual_comunidad(ingles, chino, contrato):
     parrafos = manual["parrafos_chinos_comunidad_exactos"]
     assert parrafos and len(parrafos) == len(set(parrafos))
     for parrafo in parrafos:
-        assert parrafo.startswith("<p>") and parrafo.endswith("</p>")
+        assert re.fullmatch(r'<p(?: id="[a-z0-9-]+")?>.*</p>', parrafo, re.S)
         assert base_china.count(parrafo) == 1
         base_china = base_china.replace(parrafo, "", 1)
     bloques = manual["bloques_chinos_comunidad_revisados"]
@@ -273,47 +273,45 @@ def test_las_novedades_en_chino_estan_y_al_dia():
 
 
 def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
-    """La entrada actual coincide en tres idiomas y conserva las versiones anteriores."""
+    """Current release, published upstream and every retained entry stay explicit."""
     if not _edicion_comunitaria():
         import pytest
         pytest.skip("La entrada comunitaria solo corresponde a esa edición")
+    import hashlib
     import juego
-    cantidades = []
-    for idioma in ("en", "es", "zh"):
-        texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
-                     encoding="utf-8").read()
-        assert '<h2 class="development-preview">' not in texto
-        apartados = texto.split("<h2>")[1:]
-        assert len(apartados) >= 9
-        versiones = []
-        for apartado in apartados[:9]:
-            titulo = apartado.split("</h2>", 1)[0]
-            version = re.search(r"\d+(?:\.\d+){2,3}", titulo)
-            assert version is not None
-            versiones.append(version.group(0))
-        assert versiones == [juego.VERSION, "1.8.5.7", "1.8.5.6", "1.8.5.5", "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE]
-        cantidades.append(apartados[0].count("<li>"))
-        assert apartados[1].count("<li>") == 6
-        assert apartados[2].count("<li>") == 25
-        assert apartados[3].count("<li>") == 4
-        assert apartados[4].count("<li>") == 5
-        assert apartados[5].count("<li>") == 5
-        assert apartados[6].count("<li>") == 11
-        assert 'href="updater_storage_en.html"' in apartados[6]
-        historial = "<h2>" + texto.split("<h2>", 7)[7]
-        import hashlib
-        assert hashlib.sha256(historial.encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1852"][idioma]
-        anterior = re.findall(r'<section id="community-1-8-5-7">.*?</section>', texto, re.S)
-        assert len(anterior) == 1
-        assert hashlib.sha256(anterior[0].encode("utf-8")).hexdigest() == _contrato_comunidad()["historial_novedades_1857"][idioma]
-    actual = _contrato_comunidad()["novedades_comunidad_actual"]
+    contract = _contrato_comunidad()
+    expected = [juego.VERSION, "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+                "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.5"]
+    counts = {"1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
+              "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
+    actual = contract["novedades_comunidad_actual"]
     assert actual["version"] == juego.VERSION
-    assert cantidades == [actual["cantidad_puntos"]] * 3
     for idioma in ("en", "es", "zh"):
-        texto = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"), encoding="utf-8").read()
-        bloque = re.findall(r'<section id="community-' + juego.VERSION.replace(".", "-") + r'">.*?</section>', texto, re.S)
-        assert len(bloque) == 1
-        assert hashlib.sha256(bloque[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
+        text = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
+                    encoding="utf-8").read()
+        assert '<h2 class="development-preview">' not in text
+        parts = text.split("<h2>")[1:]
+        versions = [re.search(r"\d+(?:\.\d+){2,3}", p.split("</h2>", 1)[0]).group(0)
+                    for p in parts[:len(expected)]]
+        assert versions == expected
+        for version, count in counts.items():
+            part = parts[versions.index(version)]
+            assert part.count("<li>") == count
+            if version == "1.8.5.2":
+                assert 'href="updater_storage_en.html"' in part
+        # Reviewed hashes are anchored in the previously published source, not
+        # regenerated from whichever history happens to be in this checkout.
+        for entry in contract["historial_conservado_1858"][idioma]:
+            blocks = re.findall(entry["patron"], text, re.S)
+            assert len(blocks) == 1, entry["id"]
+            assert hashlib.sha256(blocks[0].strip().encode("utf-8")).hexdigest() == entry["sha256"], entry["id"]
+        previous = re.findall(r'<section id="community-1-8-5-7">.*?</section>', text, re.S)
+        assert len(previous) == 1
+        assert hashlib.sha256(previous[0].encode("utf-8")).hexdigest() == contract["historial_novedades_1857"][idioma]
+        block = re.findall(r'<section id="community-' + juego.VERSION.replace(".", "-") + r'">.*?</section>', text, re.S)
+        assert len(block) == 1
+        assert block[0].count("<li>") == actual["cantidad_puntos"]
+        assert hashlib.sha256(block[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
 
 
 class _Documento(HTMLParser):
@@ -381,7 +379,7 @@ def test_los_mods_estan_en_chino():
         for es, v in zh.items():
             assert v.strip() and not (_huecos(v) - _huecos(es) - {"h", "p"}), es
             assert not re.search(r"\bDani\b", es) or len(re.findall(r"\bDani\b", v)) == v.count("Dani") >= 1, es
-    for pack in ("sonidos_genny", "sonidos_modelado_fisico"):
+    for pack in ("sonidos_genny", "sonidos_modelado_fisico", "sonidos_alquimia"):
         spec = _leer("componentes_extra", pack, "componente.json")
         assert spec["nombres"].get("zh") and spec["descripciones"].get("zh")
     carpeta = os.path.join(RAIZ, "data", "idiomas", "zh", "mods")

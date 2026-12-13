@@ -1,7 +1,7 @@
 {
  "textos": {
   "El Diablo": "El Diablo",
-  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, cinco contratos nuevos en los tablones de encargos y un revólver silenciado, el Cuerno del Diablo.": "Một văn phòng sát thủ trong gian phòng sau của quán bar El Purgatorio ở bến cảng, cùng người điều hành: El Diablo. Ông ta không cảnh báo, không thương lượng: ông ta chỉ đưa ra những cái tên. Bốn nhiệm vụ ám sát và truy đuổi, năm hợp đồng mới trên các bảng hợp đồng và một khẩu súng lục ổ quay giảm thanh: Sừng Quỷ.",
+  "Una agencia de sicarios en la trastienda de un bar del puerto, El Purgatorio, y el hombre que la lleva: El Diablo. Él no avisa ni negocia: solo da nombres. Cuatro misiones de muertes y persecuciones, seis contratos nuevos en su tablón (también distraer a la policía cuando da con El Purgatorio) y un revólver silenciado, el Cuerno del Diablo.": "Một văn phòng sát thủ trong gian phòng sau của quán bar El Purgatorio ở bến cảng, cùng người điều hành: El Diablo. Ông ta không cảnh báo, không thương lượng: ông ta chỉ đưa ra những cái tên. Bốn nhiệm vụ ám sát và truy đuổi, sáu hợp đồng mới trên bảng của quán (gồm cả việc đánh lạc hướng cảnh sát khi chúng tìm ra El Purgatorio) và một khẩu súng lục ổ quay giảm thanh: Sừng Quỷ.",
   "El Purgatorio, la agencia de El Diablo": "El Purgatorio, văn phòng sát thủ của El Diablo",
   "Un bar sin letrero con la persiana a medio bajar. En la trastienda, detrás de una cortina roja, El Diablo reparte nombres. En el tablón de la barra cuelgan sus contratos.": "Một quán bar không biển hiệu, cửa cuốn kéo xuống một nửa. Trong gian phòng sau, phía sau bức rèm đỏ, El Diablo phát ra những cái tên tử thần. Các bản hợp đồng ám sát được treo trên bảng cạnh quầy bar.",
   "El primer nombre": "Cái tên đầu tiên",
@@ -60,6 +60,8 @@
   "El Diablo: el rastro": "El Diablo: dấu vết",
   "Nadie sabe dónde duerme {quien}, pero su recadero sale de {lugar}. Síguele, y cuando llegue, termina el trabajo.": "Không ai biết nơi ẩn náu của {quien}, nhưng tên chạy việc của hắn vừa rời khỏi {lugar}. Bám theo hắn, và khi tới nơi thì giải quyết cho xong chuyện.",
   "El Diablo: el convoy": "El Diablo: đoàn xe",
-  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} đang tới {lugar} với {n} tên hộ tống, và thêm nhiều tay chân của hắn sẽ phóng ô tô tới ngay khi phát súng đầu tiên vang lên. El Diablo sẽ trả tiền cho tất cả mọi cái đầu."
+  "{quien} va a {lugar} con {n} de escolta, y más gente suya llegará en coche en cuanto suene el primer tiro. El Diablo paga por todos.": "{quien} đang tới {lugar} với {n} tên hộ tống, và thêm nhiều tay chân của hắn sẽ phóng ô tô tới ngay khi phát súng đầu tiên vang lên. El Diablo sẽ trả tiền cho tất cả mọi cái đầu.",
+  "El Diablo: redada en El Purgatorio": "El Diablo: cảnh sát đột kích El Purgatorio",
+  "La policía ha encontrado El Purgatorio y viene a detener a {persona}. Llévate a las patrullas lejos de la puerta y entretenlas hasta que escape.": "Cảnh sát đã tìm ra El Purgatorio và đang kéo tới bắt giữ {persona}. Hãy dụ các xe tuần tra tránh xa khỏi cửa và cầm chân chúng cho tới khi thoát thân."
  }
 }

@@ -10,6 +10,7 @@
 
 El modelo de destinos del GPS (un destino y, debajo, el que espera) está en `Partida.fijar_gps`.
 """
+from . import contenido
 from .i18n import tr
 import math
 import time
@@ -40,7 +41,7 @@ class Destinos:
 
     # ------------------------------------------------------------------ persecuciones
     def ayuda_persecucion(self):
-        return bool(self.cfg["ayuda_persecucion"]) and not getattr(self, "en_servidor", False)
+        return bool(self.cfg["ayuda_persecucion"]) and contenido.permite(self, "destinos")
 
     def pers(self, k):
         """Un número de las persecuciones: el de la ayuda si está puesta y lo hay, o el de siempre."""
@@ -290,6 +291,19 @@ class Destinos:
         return True
 
     # ------------------------------------------------------------------ quitar y recuperar
+    def trabajo_volver_gps(self):
+        """La G sin GPS y con un trabajo: vuelve a marcar su destino y lo dice. La limpieza del agua lleva a la pieza más
+        cercana o a la zona (limpieza.py). False si el trabajo no tiene a dónde llevarte."""
+        t = self.trabajo
+        if t.get("tipo") == "limpieza":
+            return self.limpieza_volver_gps()
+        if t.get("lugar") is None:
+            return False
+        self.gps_a_lugar(t["lugar"], auto=True, callar=True)
+        self.decir(t.get("texto", ""))
+        self.repetir_gps_suave()
+        return True
+
     def _recordar_cancelado(self, g):
         c = {k: g.get(k) for k in ("dest", "nombre", "sigue", "auto", "radio", "cosa", "final", "mapa")}
         l = self._lugar_del_gps() if g is self.gps else None

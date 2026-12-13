@@ -1,0 +1,954 @@
+{
+  "ajuste_carretera": [
+    {
+      "id": "general",
+      "compresion": 8,
+      "acelerado": 4,
+      "largo_larga": 2.0,
+      "largo_muy_larga": 3.0,
+      "acel_base": 0.35,
+      "freno_base": 0.5,
+      "roce": 1.5,
+      "freno_motor": 2.5,
+      "pendiente_fuerza": 0.08,
+      "ton_ref": 20,
+      "firme_factor": 0.6,
+      "bache_cada_km": 0.4,
+      "bache_dano": 1.5,
+      "calor_sube": 9,
+      "calor_baja": 5,
+      "calor_aviso": 60,
+      "calor_fatiga": 0.35,
+      "trafico_poco": 0.4,
+      "trafico_mucho": 1.8,
+      "trafico_vista": 0.25,
+      "trafico_aviso": 0.12,
+      "trafico_choque": 0.015,
+      "carril_libre": 0.04,
+      "dano_choque": 0.6,
+      "dano_frontal": 45,
+      "suceso_cada_km": 10,
+      "suceso_aviso": 0.4,
+      "aviso_lejos": 2.0,
+      "aviso_cerca": 0.5,
+      "vel_parada": 35,
+      "ventana_parada": 0.2,
+      "autonomia_km": 500,
+      "precio_gasoleo": 1.3,
+      "cafe_precio": 2,
+      "comida_precio": 12,
+      "descanso_horas": 1,
+      "dormir_horas": 7,
+      "animo_mirador": 4,
+      "animo_descanso": 2,
+      "frases_empieza": [
+        "Tomas {carretera} hacia {destino}: {km}. {tramo}"
+      ],
+      "frases_tramo": [
+        "Empieza {tramo}: {carriles}, a {limite} por hora como mucho.",
+        "Entras en {tramo}: {carriles}, límite {limite}."
+      ],
+      "frases_subida": [
+        "Empieza la subida: un {pendiente} por ciento durante {km}."
+      ],
+      "frases_bajada": [
+        "Empieza la bajada: un {pendiente} por ciento durante {km}. Con carga, cuidado con los frenos."
+      ],
+      "frases_tierra": [
+        "Se acaba el asfalto: camino de tierra. Las piedras y los baches se notan."
+      ],
+      "frases_asfalto": [
+        "Vuelves al asfalto."
+      ],
+      "frases_parada_lejos": [
+        "{parada} a {km}, por la derecha."
+      ],
+      "frases_parada_cerca": [
+        "{parada} a quinientos metros. Para entrar, ponte en el carril derecho y baja de {vel} por hora."
+      ],
+      "frases_parada_entras": [
+        "Entras en {parada} y paras."
+      ],
+      "frases_parada_pasada": [
+        "Has pasado de largo {parada}."
+      ],
+      "frases_bascula_abierta": [
+        "La báscula está abierta: los camiones cargados tienen que pasar."
+      ],
+      "frases_bascula_cerrada": [
+        "La báscula está cerrada hoy."
+      ],
+      "frases_bascula_saltada": [
+        "Te has saltado la báscula abierta con el tráiler cargado. Si te para un control, te multan."
+      ],
+      "frases_pesaje": [
+        "La plataforma cruje bajo las ruedas. El visor marca {peso} toneladas, con un máximo de {maximo}."
+      ],
+      "frases_pesaje_bien": [
+        "Todo en regla. El encargado te despide con la mano."
+      ],
+      "frases_pesaje_mal": [
+        "Vas con sobrepeso. El agente de tráfico rellena la denuncia."
+      ],
+      "frases_control": [
+        "Un control de tráfico te hace parar en el arcén. Te piden el tique de la báscula."
+      ],
+      "frases_trafico_delante": [
+        "{que} delante, en tu carril, más lento que tú."
+      ],
+      "frases_trafico_bloquea": [
+        "No puedes cambiar de carril: viene alguien por ahí."
+      ],
+      "frases_choque_trafico": [
+        "¡Golpeas por detrás a {que}!"
+      ],
+      "frases_frontal": [
+        "¡Choque de frente contra {que} que venía por su carril!"
+      ],
+      "frases_frente_aviso": [
+        "¡Viene {que} de frente por ese carril!"
+      ],
+      "frases_calor": [
+        "Los frenos se calientan y huelen a quemado. Suelta el pedal y usa el freno motor con la B."
+      ],
+      "frases_fatiga": [
+        "¡Los frenos ya casi no frenan! Freno motor con la B y aparta el pie del pedal."
+      ],
+      "frases_frenos_bien": [
+        "Los frenos se han enfriado."
+      ],
+      "frases_bache": [
+        "Un bache te sacude entero."
+      ],
+      "frases_seco": [
+        "Te has quedado sin combustible en plena carretera. La asistencia te trae lo justo para llegar, y te lo cobra."
+      ],
+      "frases_llegas": [
+        "Tras {km} de carretera llegas a {destino}. Son las {hora}."
+      ],
+      "frases_vuelta": [
+        "Das la vuelta en el siguiente cambio de sentido y vuelves a {origen}."
+      ],
+      "frases_mirador": [
+        "Te asomas a la barandilla. Abajo se ve toda la comarca: los pueblos, la costa y el humo de las chimeneas.",
+        "El viento de la sierra trae olor a romero. Desde aquí arriba la carretera parece un hilo."
+      ],
+      "frases_descanso": [
+        "Estiras las piernas, te lavas la cara y vuelves a la cabina más despejad[o|a]."
+      ],
+      "frases_cafe": [
+        "Un café solo en la barra, entre camioneros que hablan del tiempo."
+      ],
+      "frases_comida": [
+        "Plato del día en el mesón: lentejas, pan y un buen vaso de agua."
+      ],
+      "frases_dormir": [
+        "Echas las cortinas de la cabina y duermes de un tirón."
+      ],
+      "frases_repostar": [
+        "El surtidor de gasóleo profesional llena el depósito: {litros} litros, {euros}."
+      ],
+      "nombres_descanso": [
+        "Área de descanso El Pinar",
+        "Área de descanso Las Encinas",
+        "Área de descanso Los Almendros"
+      ],
+      "nombres_gasolinera": [
+        "Estación de servicio para tráileres La Parada",
+        "Gasolinera de camioneros El Cruce"
+      ],
+      "nombres_bascula": [
+        "Báscula de control de pesos"
+      ],
+      "nombres_mirador": [
+        "Mirador del Cerro",
+        "Mirador de la Loma"
+      ],
+      "nombres_venta": [
+        "Venta del Camino",
+        "Mesón de los Arrieros"
+      ],
+      "nombres_trafico_coche": [
+        "un coche",
+        "una furgoneta",
+        "un todoterreno",
+        "una autocaravana"
+      ],
+      "nombres_trafico_camion": [
+        "un camión",
+        "un tráiler",
+        "un camión cisterna",
+        "un autobús de línea"
+      ]
+    }
+  ],
+  "ajuste_trailer": [
+    {
+      "id": "general",
+      "trailer_precio": 32000,
+      "tara": 16,
+      "peso_max": 40,
+      "empresa_pct": 50,
+      "paga_km": 9,
+      "paga_ton": 0.03,
+      "peligrosa_paga": 1.8,
+      "sobrepeso_paga": 1.4,
+      "sobrepeso_pct": 25,
+      "refrigerada_paga": 1.3,
+      "fragil_paga": 1.2,
+      "multa_sobrepeso": 600,
+      "puntos_sobrepeso": 2,
+      "multa_bascula": 400,
+      "puntos_bascula": 2,
+      "bascula_abierta_pct": 60,
+      "control_pct": 40,
+      "frio_horas_extra": 2,
+      "frio_pct_hora": 15,
+      "fragil_golpe": 0.8,
+      "fragil_bache": 4,
+      "fragil_frenazo": 3,
+      "peligrosa_umbral": 30,
+      "cancelar_multa": 150,
+      "radio_entrega": 18,
+      "ofertas": 4,
+      "carga_minutos": 30,
+      "marcha_atras_cada": 0.9,
+      "frases_compra": [
+        "El {nombre} es tuyo: cabina con litera, motor diésel y una caja de trece metros. Te espera en la puerta."
+      ],
+      "frases_empresa": [
+        "Te dan las llaves de un tráiler de la empresa. Lo que ganes, a medias con la central."
+      ],
+      "frases_carga": [
+        "La carretilla mete los palés en la caja y te firman el albarán: {carga}, {ton} toneladas, para {destino}."
+      ],
+      "frases_entrega": [
+        "Descargas en {destino}. Te firman el albarán y cobras {euros}."
+      ],
+      "frases_entrega_dano": [
+        "La carga ha llegado al {estado} por ciento: te descuentan lo que falta."
+      ],
+      "frases_cerca_destino": [
+        "Para el tráiler delante de {destino} para descargar."
+      ],
+      "frases_fragil_rota": [
+        "Se oye cristal roto en la caja: algo de la carga frágil se ha roto."
+      ],
+      "frases_fria_mal": [
+        "El termómetro de la caja sube: la carga refrigerada se está estropeando."
+      ],
+      "frases_peligrosa": [
+        "La carga peligrosa se ha derramado tras el golpe. Llega la policía y te multan por el vertido: se acaba el encargo."
+      ],
+      "frases_cancela": [
+        "Llamas a la central y anulas el encargo. Te cobran {euros} por las molestias."
+      ],
+      "frases_sin_trailer": [
+        "Para cargar tienes que llegar con un tráiler, o coger uno de la empresa."
+      ],
+      "frases_explica": [
+        "En la central de cargas te dan encargos: llevas la carga en el tráiler hasta otra localidad, por carretera, y cobras al descargar. La frágil sufre con los golpes, los frenazos y los baches; la refrigerada tiene un plazo; la peligrosa paga mucho, pero un buen golpe la derrama. Lo que pesa se nota en los frenos y en las subidas. En el camino hay básculas: si están abiertas, los cargados tienen que pasar."
+      ]
+    }
+  ],
+  "tramos_carretera": [
+    {
+      "id": "autovia",
+      "nombre": "la autovía",
+      "carriles": 3,
+      "limite": 120,
+      "pendiente": 0,
+      "firme": "asfalto",
+      "trafico": 5,
+      "camiones": 35,
+      "contrario": 0
+    },
+    {
+      "id": "autovia_dos",
+      "nombre": "la autovía",
+      "carriles": 2,
+      "limite": 110,
+      "pendiente": 0,
+      "firme": "asfalto",
+      "trafico": 4,
+      "camiones": 30,
+      "contrario": 0
+    },
+    {
+      "id": "nacional",
+      "nombre": "la carretera nacional",
+      "carriles": 1,
+      "limite": 90,
+      "pendiente": 0,
+      "firme": "asfalto",
+      "trafico": 2.5,
+      "camiones": 25,
+      "contrario": 2
+    },
+    {
+      "id": "puerto_sube",
+      "nombre": "la subida del puerto",
+      "carriles": 2,
+      "limite": 70,
+      "pendiente": 6,
+      "firme": "asfalto",
+      "trafico": 1.5,
+      "camiones": 40,
+      "contrario": 0
+    },
+    {
+      "id": "puerto_baja",
+      "nombre": "la bajada del puerto",
+      "carriles": 2,
+      "limite": 70,
+      "pendiente": -6,
+      "firme": "asfalto",
+      "trafico": 1.5,
+      "camiones": 40,
+      "contrario": 0
+    },
+    {
+      "id": "lomas_sube",
+      "nombre": "la cuesta del cerro",
+      "carriles": 1,
+      "limite": 80,
+      "pendiente": 3,
+      "firme": "asfalto",
+      "trafico": 1.5,
+      "camiones": 20,
+      "contrario": 1.5
+    },
+    {
+      "id": "lomas_baja",
+      "nombre": "la bajada del cerro",
+      "carriles": 1,
+      "limite": 80,
+      "pendiente": -3,
+      "firme": "asfalto",
+      "trafico": 1.5,
+      "camiones": 20,
+      "contrario": 1.5
+    },
+    {
+      "id": "terraceria",
+      "nombre": "el camino de terracería",
+      "carriles": 1,
+      "limite": 40,
+      "pendiente": 0,
+      "firme": "tierra",
+      "trafico": 0.3,
+      "camiones": 10,
+      "contrario": 0.3
+    },
+    {
+      "id": "terraceria_sube",
+      "nombre": "la subida de tierra",
+      "carriles": 1,
+      "limite": 30,
+      "pendiente": 8,
+      "firme": "tierra",
+      "trafico": 0.2,
+      "camiones": 10,
+      "contrario": 0.2
+    },
+    {
+      "id": "terraceria_baja",
+      "nombre": "la bajada de tierra",
+      "carriles": 1,
+      "limite": 30,
+      "pendiente": -8,
+      "firme": "tierra",
+      "trafico": 0.2,
+      "camiones": 10,
+      "contrario": 0.2
+    }
+  ],
+  "carreteras": [
+    {
+      "id": "autovia_costa",
+      "nombre": "la Autovía de la Costa",
+      "de": "puerto_bravo",
+      "a": "cala_brava",
+      "tramos": [
+        {
+          "tipo": "autovia",
+          "parte": 7,
+          "nombre": "la Autovía de la Costa"
+        },
+        {
+          "tipo": "nacional",
+          "parte": 3,
+          "nombre": "la carretera de la Cala"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "gasolinera",
+          "nombre": "la Estación de servicio El Faro",
+          "en": 0.3,
+          "desc": "Surtidores de gasóleo para camiones, una tienda y una barra con café."
+        },
+        {
+          "tipo": "bascula",
+          "nombre": "la Báscula de la Costa",
+          "en": 0.55,
+          "desc": "Una plataforma de pesaje junto a la caseta de tráfico."
+        },
+        {
+          "tipo": "descanso",
+          "nombre": "el Área de descanso Las Gaviotas",
+          "en": 0.8,
+          "desc": "Mesas de piedra bajo los pinos, aseos y el rumor del mar al fondo."
+        }
+      ]
+    },
+    {
+      "id": "autovia_norte",
+      "nombre": "la Autovía del Norte",
+      "de": "puerto_bravo",
+      "a": "villaseca",
+      "tramos": [
+        {
+          "tipo": "autovia",
+          "parte": 5,
+          "nombre": "la Autovía del Norte"
+        },
+        {
+          "tipo": "autovia_dos",
+          "parte": 2,
+          "nombre": "la Autovía del Norte"
+        },
+        {
+          "tipo": "lomas_sube",
+          "parte": 1.5,
+          "nombre": "la cuesta del Cerro del Molino",
+          "nombre_vuelta": "la bajada del Cerro del Molino"
+        },
+        {
+          "tipo": "lomas_baja",
+          "parte": 1.5,
+          "nombre": "la bajada de las Eras",
+          "nombre_vuelta": "la cuesta de las Eras"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "descanso",
+          "nombre": "el Área de descanso El Pinar",
+          "en": 0.25,
+          "desc": "Una explanada a la sombra, con fuente y aseos."
+        },
+        {
+          "tipo": "bascula",
+          "nombre": "la Báscula del Norte",
+          "en": 0.45,
+          "desc": "La plataforma de pesaje de los camiones que bajan al puerto."
+        },
+        {
+          "tipo": "mirador",
+          "nombre": "el Mirador del Cerro del Molino",
+          "en": 0.72,
+          "desc": "Lo alto del cerro, con el molino viejo y la vista de toda la vega."
+        },
+        {
+          "tipo": "venta",
+          "nombre": "la Venta del Cruce",
+          "en": 0.9,
+          "desc": "Una venta de carretera con mesas corridas y olor a guiso."
+        }
+      ]
+    },
+    {
+      "id": "nacional_levante",
+      "nombre": "la Carretera de Levante",
+      "de": "cala_brava",
+      "a": "san_lucero",
+      "tramos": [
+        {
+          "tipo": "nacional",
+          "parte": 4,
+          "nombre": "la Carretera de Levante"
+        },
+        {
+          "tipo": "autovia_dos",
+          "parte": 6,
+          "nombre": "la Autovía de Levante"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "venta",
+          "nombre": "el Mesón de los Arrieros",
+          "en": 0.2,
+          "desc": "Un mesón de piedra donde paran los camioneros desde siempre."
+        },
+        {
+          "tipo": "gasolinera",
+          "nombre": "la Gasolinera de tráileres Levante",
+          "en": 0.5,
+          "desc": "Surtidores altos para camiones, ducha y una tienda abierta día y noche."
+        },
+        {
+          "tipo": "bascula",
+          "nombre": "la Báscula de Levante",
+          "en": 0.65,
+          "desc": "La báscula de control de pesos de la autovía."
+        },
+        {
+          "tipo": "descanso",
+          "nombre": "el Área de descanso Los Almendros",
+          "en": 0.85,
+          "desc": "Aparcamiento grande para camiones, con aseos y almendros."
+        }
+      ]
+    },
+    {
+      "id": "autovia_sur",
+      "nombre": "la Autovía del Sur",
+      "de": "san_lucero",
+      "a": "villaseca",
+      "tramos": [
+        {
+          "tipo": "autovia",
+          "parte": 8,
+          "nombre": "la Autovía del Sur"
+        },
+        {
+          "tipo": "nacional",
+          "parte": 2,
+          "nombre": "la carretera de Villaseca"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "gasolinera",
+          "nombre": "la Estación de servicio El Llano",
+          "en": 0.2,
+          "desc": "Gasóleo profesional, lavadero de camiones y una barra."
+        },
+        {
+          "tipo": "descanso",
+          "nombre": "el Área de descanso Las Encinas",
+          "en": 0.4,
+          "desc": "Encinas grandes, mesas y un aparcamiento para tráileres."
+        },
+        {
+          "tipo": "bascula",
+          "nombre": "la Báscula del Sur",
+          "en": 0.55,
+          "desc": "Plataforma de pesaje con su caseta y un semáforo."
+        },
+        {
+          "tipo": "venta",
+          "nombre": "la Venta del Llano",
+          "en": 0.75,
+          "desc": "Comida casera y café, con la radio puesta."
+        }
+      ]
+    },
+    {
+      "id": "puerto_cuervo",
+      "nombre": "la Carretera del Puerto del Cuervo",
+      "de": "villaseca",
+      "a": "monteferro",
+      "tramos": [
+        {
+          "tipo": "nacional",
+          "parte": 2,
+          "nombre": "la carretera de la sierra"
+        },
+        {
+          "tipo": "puerto_sube",
+          "parte": 4.5,
+          "nombre": "la subida al Puerto del Cuervo",
+          "nombre_vuelta": "la bajada del Puerto del Cuervo"
+        },
+        {
+          "tipo": "lomas_baja",
+          "parte": 1,
+          "nombre": "la bajada de la Collada",
+          "nombre_vuelta": "la subida de la Collada"
+        },
+        {
+          "tipo": "lomas_sube",
+          "parte": 2.5,
+          "nombre": "la cuesta del Cerro de la Fundición",
+          "nombre_vuelta": "la bajada del Cerro de la Fundición"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "gasolinera",
+          "nombre": "la Gasolinera de la Sierra",
+          "en": 0.15,
+          "desc": "La última gasolinera antes del puerto, con gasóleo para camiones."
+        },
+        {
+          "tipo": "bascula",
+          "nombre": "la Báscula del Puerto",
+          "en": 0.25,
+          "desc": "Los camiones cargados se pesan antes de subir el puerto."
+        },
+        {
+          "tipo": "mirador",
+          "nombre": "el Mirador del Puerto del Cuervo",
+          "en": 0.62,
+          "desc": "En lo más alto del puerto: riscos, buitres y el valle entero a tus pies."
+        },
+        {
+          "tipo": "descanso",
+          "nombre": "el Área de descanso de la Collada",
+          "en": 0.85,
+          "desc": "Un rellano con fuente de agua fría y sitio para los camiones."
+        }
+      ]
+    },
+    {
+      "id": "camino_sierra",
+      "nombre": "el Camino viejo de la Sierra",
+      "de": "fuentefria",
+      "a": "monteferro",
+      "tramos": [
+        {
+          "tipo": "terraceria",
+          "parte": 3,
+          "nombre": "el Camino viejo de la Sierra"
+        },
+        {
+          "tipo": "terraceria_sube",
+          "parte": 3,
+          "nombre": "la subida a la Peña Alta",
+          "nombre_vuelta": "la bajada de la Peña Alta"
+        },
+        {
+          "tipo": "terraceria_baja",
+          "parte": 1,
+          "nombre": "la bajada del Barranco",
+          "nombre_vuelta": "la subida del Barranco"
+        },
+        {
+          "tipo": "lomas_sube",
+          "parte": 3,
+          "nombre": "la cuesta de las Minas",
+          "nombre_vuelta": "la bajada de las Minas"
+        }
+      ],
+      "paradas": [
+        {
+          "tipo": "mirador",
+          "nombre": "el Mirador de la Peña Alta",
+          "en": 0.5,
+          "desc": "Un saliente de roca sobre el barranco. Se oye el río allá abajo."
+        },
+        {
+          "tipo": "venta",
+          "nombre": "el Refugio del Pastor",
+          "en": 0.75,
+          "desc": "Una casa de piedra donde sirven queso, pan y café de puchero."
+        }
+      ]
+    }
+  ],
+  "sucesos_carretera": [
+    {
+      "id": "obras_izquierdo",
+      "tipo": "obras",
+      "carril": "izquierdo",
+      "firme": "asfalto",
+      "peso": 2,
+      "texto": "Obras: el carril izquierdo está cortado dentro de {metros}."
+    },
+    {
+      "id": "obras_derecho",
+      "tipo": "obras",
+      "carril": "derecho",
+      "firme": "asfalto",
+      "peso": 1,
+      "texto": "Obras: el carril derecho está cortado dentro de {metros}."
+    },
+    {
+      "id": "cabras",
+      "tipo": "animal",
+      "firme": "tierra",
+      "peso": 3,
+      "velocidad": 15,
+      "texto": "¡Un rebaño de cabras cruza el camino a {metros}! Frena por debajo de {vel}."
+    },
+    {
+      "id": "jabali",
+      "tipo": "animal",
+      "firme": "",
+      "peso": 1,
+      "velocidad": 30,
+      "texto": "¡Un jabalí sale de la cuneta a {metros}! Frena por debajo de {vel}."
+    },
+    {
+      "id": "piedras",
+      "tipo": "animal",
+      "firme": "tierra",
+      "peso": 1,
+      "velocidad": 20,
+      "texto": "Piedras caídas en el camino a {metros}. Pasa por debajo de {vel}."
+    }
+  ],
+  "cargas_trailer": [
+    {
+      "id": "ladrillos",
+      "nombre": "palés de ladrillo",
+      "tipo": "normal",
+      "ton_min": 18,
+      "ton_max": 24,
+      "peso": 3,
+      "desc": "Pesa mucho y aguanta todo. Se nota en las cuestas."
+    },
+    {
+      "id": "pienso",
+      "nombre": "sacos de pienso",
+      "tipo": "normal",
+      "ton_min": 10,
+      "ton_max": 18,
+      "peso": 3,
+      "desc": "Sacos para las granjas. Sin prisa y sin sustos."
+    },
+    {
+      "id": "papel",
+      "nombre": "bobinas de papel",
+      "tipo": "normal",
+      "ton_min": 12,
+      "ton_max": 22,
+      "peso": 2,
+      "desc": "Para la imprenta. Pesadas y redondas."
+    },
+    {
+      "id": "muebles",
+      "nombre": "muebles de una mudanza",
+      "tipo": "normal",
+      "ton_min": 4,
+      "ton_max": 9,
+      "peso": 2,
+      "desc": "Ligera, pero ocupa toda la caja."
+    },
+    {
+      "id": "vajilla",
+      "nombre": "vajilla y cristalería",
+      "tipo": "fragil",
+      "ton_min": 4,
+      "ton_max": 8,
+      "peso": 2,
+      "desc": "Frágil: cada golpe, cada frenazo y cada bache rompe algo."
+    },
+    {
+      "id": "vino",
+      "nombre": "botellas de vino",
+      "tipo": "fragil",
+      "ton_min": 8,
+      "ton_max": 14,
+      "peso": 2,
+      "desc": "Frágil: con cuidado en las curvas y en los caminos."
+    },
+    {
+      "id": "placas",
+      "nombre": "placas solares",
+      "tipo": "fragil",
+      "ton_min": 5,
+      "ton_max": 10,
+      "peso": 1,
+      "desc": "Frágil y cara."
+    },
+    {
+      "id": "pescado",
+      "nombre": "pescado fresco",
+      "tipo": "refrigerada",
+      "ton_min": 6,
+      "ton_max": 14,
+      "peso": 2,
+      "desc": "Refrigerada: hay que llegar a tiempo o se estropea."
+    },
+    {
+      "id": "fruta",
+      "nombre": "fruta de temporada",
+      "tipo": "refrigerada",
+      "ton_min": 8,
+      "ton_max": 18,
+      "peso": 2,
+      "desc": "Refrigerada: con plazo."
+    },
+    {
+      "id": "lacteos",
+      "nombre": "yogures y leche",
+      "tipo": "refrigerada",
+      "ton_min": 10,
+      "ton_max": 16,
+      "peso": 1,
+      "desc": "Refrigerada: el frío no puede esperar."
+    },
+    {
+      "id": "gas",
+      "nombre": "bombonas de gas",
+      "tipo": "peligrosa",
+      "ton_min": 8,
+      "ton_max": 14,
+      "peso": 1,
+      "desc": "Peligrosa: paga muy bien, pero un golpe fuerte la derrama."
+    },
+    {
+      "id": "disolventes",
+      "nombre": "pintura y disolventes",
+      "tipo": "peligrosa",
+      "ton_min": 6,
+      "ton_max": 12,
+      "peso": 1,
+      "desc": "Peligrosa e inflamable."
+    },
+    {
+      "id": "abono",
+      "nombre": "abono químico",
+      "tipo": "peligrosa",
+      "ton_min": 12,
+      "ton_max": 20,
+      "peso": 1,
+      "desc": "Peligrosa: no puede derramarse."
+    }
+  ],
+  "ajuste_parque_rampas": [
+    {
+      "id": "general",
+      "tanda_segundos": 180,
+      "premio_salto": 40,
+      "premio_record": 150,
+      "entrada": 25,
+      "frases_entrar": [
+        "Pasas la barrera del parque de rampas. Aquí no hay tráfico ni policía: solo rampas, tierra y espacio para caer."
+      ],
+      "frases_tanda": [
+        "¡Empieza la tanda! Tienes {segundos} segundos: cada salto limpio cuenta."
+      ],
+      "frases_tanda_salto": [
+        "Llevas {n} en la tanda."
+      ],
+      "frases_tanda_fin": [
+        "¡Se acabó la tanda! {n} saltos limpios. Cobras {euros}."
+      ],
+      "frases_record": [
+        "¡Récord del parque! Antes era {antes}. Te dan {euros} más."
+      ],
+      "frases_salir": [
+        "Sales del parque de rampas."
+      ]
+    }
+  ],
+  "rampas_parque": [
+    {
+      "id": "pr_novatos",
+      "nombre": "La rampa de los novatos",
+      "mapa": "parque_rampas",
+      "cruce": [
+        0,
+        0
+      ],
+      "hacia": "N",
+      "metros": 30,
+      "velocidad": 45,
+      "largo": 20,
+      "pista": "Junto a la entrada, por la Pista oeste hacia el norte."
+    },
+    {
+      "id": "pr_tablones",
+      "nombre": "Los tablones",
+      "mapa": "parque_rampas",
+      "cruce": [
+        1,
+        0
+      ],
+      "hacia": "E",
+      "metros": 30,
+      "velocidad": 55,
+      "largo": 24,
+      "pista": "Por la Recta de salida hacia el este."
+    },
+    {
+      "id": "pr_contenedor",
+      "nombre": "El contenedor",
+      "mapa": "parque_rampas",
+      "cruce": [
+        3,
+        0
+      ],
+      "hacia": "N",
+      "metros": 30,
+      "velocidad": 70,
+      "largo": 30,
+      "pista": "Por la Pista este hacia el norte."
+    },
+    {
+      "id": "pr_doble",
+      "nombre": "La doble joroba",
+      "mapa": "parque_rampas",
+      "cruce": [
+        2,
+        1
+      ],
+      "hacia": "N",
+      "metros": 30,
+      "velocidad": 65,
+      "largo": 28,
+      "pista": "Por la Pista del centro hacia el norte."
+    },
+    {
+      "id": "pr_tubo",
+      "nombre": "El tubo",
+      "mapa": "parque_rampas",
+      "cruce": [
+        0,
+        2
+      ],
+      "hacia": "E",
+      "metros": 30,
+      "velocidad": 60,
+      "largo": 26,
+      "pista": "Por la Curva del barro hacia el este."
+    },
+    {
+      "id": "pr_cerro",
+      "nombre": "El salto del cerro",
+      "mapa": "parque_rampas",
+      "cruce": [
+        2,
+        2
+      ],
+      "hacia": "O",
+      "metros": 30,
+      "velocidad": 80,
+      "largo": 34,
+      "pista": "Por la Curva del barro hacia el oeste."
+    },
+    {
+      "id": "pr_lomo",
+      "nombre": "El lomo de ballena",
+      "mapa": "parque_rampas",
+      "cruce": [
+        1,
+        3
+      ],
+      "hacia": "S",
+      "metros": 30,
+      "velocidad": 75,
+      "largo": 32,
+      "pista": "Por la Pista de los tablones hacia el sur."
+    },
+    {
+      "id": "pr_gigante",
+      "nombre": "La gigante",
+      "mapa": "parque_rampas",
+      "cruce": [
+        3,
+        3
+      ],
+      "hacia": "O",
+      "metros": 30,
+      "velocidad": 90,
+      "largo": 40,
+      "pista": "Por la Recta de la meta hacia el oeste. Solo para valientes."
+    }
+  ]
+}

@@ -48,6 +48,7 @@ DONDE_CLAVE = {"gemini": tr("Se consigue gratis en aistudio.google.com, en el ap
 # Si un servicio no deja ver su lista de modelos, se prueba con estos, por orden.
 RESERVA = {"anthropic": ("claude-haiku-5-5", "claude-haiku-4-5"), "openai": ("gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-nano"),
            "gemini": ("gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), "otro": ("openrouter/free",), "local": ("local",)}
+SATURADO = (500, 502, 503, 504, 529)          # el servicio no da abasto: no es la clave ni el modelo
 NO_CHAT = ("realtime", "live", "audio", "tts", "transcribe", "whisper", "image", "embedding", "search", "codex", "cyber", "moderation", "deep-research",
            "translate", "robotics", "omni", "antigravity", "preview", "computer-use", "banana", "vision", "guard", "rerank")
 CADUCA = 7 * 86400              # cada semana se vuelve a mirar qué modelo es el barato
@@ -799,12 +800,13 @@ def candidatos(servicio, lista):
     return ids[:1]
 
 
-def modelo(servicio, cfg, renovar=False):
-    """El modelo que toca usar con un servicio. Lo pregunta al servicio y lo recuerda una semana."""
+def modelo(servicio, cfg, renovar=False, evitar=()):
+    """El modelo que toca usar con un servicio. Lo pregunta al servicio y lo recuerda una semana. Con «evitar», el
+    siguiente que no esté en esa lista, solo para esta vez: un modelo saturado no se olvida, vuelve a probarse luego."""
     if servicio == "otro" and cfg["ia_modelo_otro"].strip():
         return cfg["ia_modelo_otro"].strip()
     rec = _recordados().get(servicio)
-    if rec and not renovar and time.time() - rec.get("t", 0) < CADUCA and servicio != "local":
+    if rec and not renovar and not evitar and time.time() - rec.get("t", 0) < CADUCA and servicio != "local":
         return rec["modelo"]
     descartados = set(rec.get("malos", [])) if rec else set()
     if renovar and rec:
@@ -820,6 +822,11 @@ def modelo(servicio, cfg, renovar=False):
         cands = []
     reserva = RESERVA[servicio] if servicio != "otro" or "openrouter" in _base(servicio, cfg) else ()
     cands = [c for c in cands if c not in descartados] + [c for c in reserva if c not in descartados]
+    if evitar:
+        cands = [c for c in cands if c not in evitar]
+        if not cands:
+            raise ErrorIA(503, "")
+        return cands[0]
     if not cands:
         raise ErrorIA(404, tr("el servicio no ofrece ningún modelo"))
     elegido = cands[0]
@@ -940,7 +947,11 @@ def _llamar(servicio, cfg, mod, sistema, turnos, simple=False):
     else:
         cuerpo = {"model": mod, "messages": mensajes, "max_tokens": 300, "temperature": 1.0}
     d = _pedir("POST", base + "/chat/completions", cab, cuerpo, espera=ESPERA_LOCAL if servicio == "local" else ESPERA)
-    return ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    eleccion = (d.get("choices") or [{}])[0]
+    texto = (eleccion.get("message") or {}).get("content") or ""
+    if not texto and not simple and eleccion.get("finish_reason") == "length":
+        raise ErrorIA(400, "")             # algunos modelos gastan el tope pensando pese a reasoning_effort: se repite con lo mínimo
+    return texto
 
 
 def _leer(bruto, con_json=True, acciones=ACCIONES):
@@ -977,28 +988,44 @@ def _explicar(e, servicio):
         return tr('{n}: la cuenta no tiene saldo.').format(n=(n))
     if e.estado == 429:
         return tr('{n}: has llegado al límite de uso. Prueba dentro de un momento.').format(n=(n))
+    if e.estado in SATURADO and servicio != "local":
+        return tr('{n}: el servicio está saturado ahora mismo, también con los otros modelos baratos. No es cosa de tu clave: prueba dentro de un rato.').format(n=(n))
     if e.estado == 0:
         return tr('{n}: no hay conexión.').format(n=(n)) if servicio != "local" else tr("El modelo local no contesta.")
     return tr('{n}: el servicio ha devuelto un error {estado}.').format(n=(n), estado=(e.estado))
 
 
 def _intentar(servicio, cfg, sistema, turnos):
-    """Pide la respuesta a un servicio. Si el modelo ya no existe o no admite algo, busca otro o simplifica."""
+    """Pide la respuesta a un servicio. Si el modelo ya no existe o no admite algo, busca otro o simplifica. Si está
+    saturado (503 de Gemini, 529 de Anthropic...), lo repite una vez tras una pausa y luego prueba el siguiente modelo barato."""
     simple = servicio in ("local", "otro")
     mod = modelo(servicio, cfg)
-    for intento in range(3):
+    saturados, repetido, ultimo = set(), False, None
+    for intento in range(5):
         try:
             return _llamar(servicio, cfg, mod, sistema, turnos, simple=simple), mod
         except ErrorIA as e:
+            ultimo = e
             if e.estado == 404 or (e.estado == 400 and "model" in e.texto.lower() and intento == 2):
                 mod = modelo(servicio, cfg, renovar=True)               # ese modelo ya no está: a por el siguiente barato
             elif e.estado == 400 and not simple:
                 simple = True                                            # no admite algún parámetro: petición mínima
+            elif e.estado in SATURADO and servicio != "local":
+                if not repetido:
+                    repetido = True
+                    time.sleep(1.0 + random.random())                    # suele ser un momento: se repite con una pausa
+                    continue
+                saturados.add(mod)
+                registro.aviso("ia", "Modelo saturado, se prueba otro", servicio=servicio, modelo=mod, estado=e.estado)
+                try:
+                    mod = modelo(servicio, cfg, evitar=saturados)        # el siguiente barato, solo para esta vez
+                except ErrorIA:
+                    raise e
             elif e.estado == 0 and servicio == "local" and intento < 2 and "timeout" not in e.texto.lower():
                 time.sleep(0.4)                                          # a veces el programa local corta la conexión: se repite
             else:
                 raise
-    raise ErrorIA(400, tr("sin modelo"))
+    raise ultimo if ultimo is not None and ultimo.estado in SATURADO else ErrorIA(400, tr("sin modelo"))
 
 
 def responder(p, q, texto):

@@ -1,0 +1,22 @@
+{
+  "produccion_objetos": [
+    {
+      "id": "produccion_objetos",
+      "instalacion_precio": 5000,
+      "instalacion_horas": 4,
+      "muestra_precio": 250,
+      "muestra_horas": 1,
+      "material_precio": 5,
+      "material_tope": 10000,
+      "lote_tope": 100,
+      "material_valor": 50,
+      "material_maximo": 1000,
+      "horas_unidad": 1,
+      "arma_material": 5,
+      "arma_horas": 6,
+      "banco_precio": 3000,
+      "banco_horas": 2
+    }
+  ],
+  "recetas_produccion_objetos": []
+}

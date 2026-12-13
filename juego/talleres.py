@@ -42,7 +42,7 @@ AJ = Ajustes("talleres", {
     "min_motor": 5, "min_carretera": 15, "min_diagnosis": 8, "min_vista": 4, "min_mal_diagnostico": 25, "min_mal_paso": 10, "min_herramienta": 3,
     "min_explicar": 15, "min_tarea": 15, "min_pedir_pieza": 30, "paciencia": 120, "paciencia_prisa": 60, "prob_tarea": 60, "diagnosticos_max": 3,
     "nota_mal_diagnostico": 25, "nota_mal_paso": 8, "nota_mala_herramienta": 4, "nota_tarea": 6, "nota_buena": 70, "nota_mala": 40,
-    "practica_buena": 2, "practica_mala": 0.5, "pista_mecanica": 60, "prestigio_mayor": 1, "prestigio_engano": 3,
+    "practica_buena": 2, "practica_mala": 0.5, "pista_mecanica": 60, "pista_aprendiz": 40, "pista_oficial": 75, "prestigio_mayor": 1, "prestigio_engano": 3,
     "pandillero_paga": 45, "pandillero_dano": 8, "desguace_pct": 60, "descuento_pct": 10, "prisa_promesa": 30,
     # tu taller
     "piezas_pct": 35, "en_persona_pct": 130, "precios_bajos": 15, "precios_altos": 20, "piezas_tope": 6, "pieza_coste": 30,
@@ -451,6 +451,7 @@ class Talleres:
             n = int(e.get("mecanicos", 0))
             if n > 0 and not self.tal_precintado(l):
                 bruto = n * AJ("mecanico_rinde") * (0.5 + float(e["fama"]) / 100.0) * (1.0 + (0.25 if "elevador" in e["maquinas"] else 0.0))
+                bruto *= self.sis.clientela.factor_taller(l, e, n)     # gastan piezas de tu estantería: sin piezas, menos (1.8.6)
                 neto = int(bruto * AJ("mecanico_pct") / 100.0 - n * AJ("mecanico_sueldo"))
                 if neto > 0:
                     self.j.banco += neto

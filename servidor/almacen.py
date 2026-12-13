@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS alianzas (a INTEGER, b INTEGER, PRIMARY KEY (a, b));
 CREATE TABLE IF NOT EXISTS territorios (mapa TEXT, barrio TEXT, banda INTEGER, desde REAL, PRIMARY KEY (mapa, barrio));
 CREATE TABLE IF NOT EXISTS vehiculos (id INTEGER PRIMARY KEY, datos TEXT, momento REAL);
 CREATE TABLE IF NOT EXISTS propiedades (lugar TEXT PRIMARY KEY, cuenta INTEGER, desde REAL, robado_dia INTEGER DEFAULT 0, pendiente INTEGER DEFAULT 0, oferta INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS liquidaciones (id TEXT, cuenta INTEGER, momento REAL, fuente TEXT, bruto INTEGER, gastos INTEGER, aceptado INTEGER, tope INTEGER,
+    recortado INTEGER, anomalia REAL, marca INTEGER);
+CREATE INDEX IF NOT EXISTS liquidaciones_cuenta ON liquidaciones (cuenta, momento);
 """
 
 
@@ -41,10 +44,11 @@ class Almacen:
         # añadidos después: se ponen si faltan. La ficha es la frase de rol del jugador; el margen, lo que aún puede ganar por su cuenta.
         # partida_juego es la versión más nueva del juego que ha guardado ese personaje: lo que una anterior no sabe guardar se
         # conserva. contrato es el contrato fijo del jugador como lo lleva el servidor, para pagarle la nómina. apuestas, las
-        # que tiene hechas al fútbol y aún no se han jugado (1.8.1).
+        # que tiene hechas al fútbol y aún no se han jugado (1.8.1). privado, el libro de lo que se juega en línea por su cuenta
+        # (contenido en línea): sus negocios propios, la anomalía, la marca y lo retenido.
         # Se mira antes qué columnas hay: un error al añadir una que falta (la base bloqueada, el disco) no se esconde (issue 123, B9d).
         for columna in ("saldo INTEGER", "misiones TEXT DEFAULT '[]'", "juego TEXT DEFAULT ''", "ficha TEXT DEFAULT ''", "margen REAL", "t_margen REAL",
-                        "partida_juego TEXT DEFAULT ''", "contrato TEXT DEFAULT ''", "apuestas TEXT DEFAULT '[]'"):
+                        "partida_juego TEXT DEFAULT ''", "contrato TEXT DEFAULT ''", "apuestas TEXT DEFAULT '[]'", "privado TEXT DEFAULT ''"):
             self._columna("cuentas", columna)
         # pagada: 1 si el servidor vio salir el dinero al comprarla. Las de antes de existir la marca cuentan como pagadas.
         self._columna("propiedades", "pagada INTEGER DEFAULT 1")
@@ -157,6 +161,42 @@ class Almacen:
             lista = [c for c in lista if id(c) in quedan]
         self.poner(ident, pendiente=json.dumps(lista, ensure_ascii=False))
         self.db.commit()                                     # es dinero de alguien: no espera al próximo guardado
+
+    # ------------------------------------------------- contenido en línea: el libro y la auditoría
+    def privado(self, ident):
+        """El libro de lo privado de una cuenta: {"activos": {lugar: precio}, "anom", "marca", "retener", "retenido", ...}."""
+        f = self.db.execute("SELECT privado FROM cuentas WHERE id=?", (ident,)).fetchone()
+        try:
+            d = json.loads(f["privado"]) if f is not None and f["privado"] else {}
+        except (ValueError, TypeError):
+            d = {}
+        return d if isinstance(d, dict) else {}
+
+    def poner_privado(self, ident, libro):
+        self.db.execute("UPDATE cuentas SET privado=? WHERE id=?", (json.dumps(libro, ensure_ascii=False, separators=(",", ":")), ident))
+
+    def apuntar_liquidacion(self, ident, cuenta, momento, fuente, bruto, gastos, aceptado, tope, recortado, anomalia, marca):
+        self.db.execute("INSERT INTO liquidaciones VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                        (str(ident), cuenta, float(momento), str(fuente), int(bruto), int(gastos), int(aceptado), int(tope), int(recortado), float(anomalia), int(marca)))
+
+    def liquidaciones(self, cuenta=None, n=20):
+        sql = "SELECT l.*, c.nombre FROM liquidaciones l LEFT JOIN cuentas c ON c.id=l.cuenta"
+        if cuenta is None:
+            return self.db.execute(sql + " ORDER BY l.rowid DESC LIMIT ?", (n,)).fetchall()
+        return self.db.execute(sql + " WHERE l.cuenta=? ORDER BY l.momento DESC, l.rowid DESC LIMIT ?", (cuenta, n)).fetchall()
+
+    def podar_liquidaciones(self, antes_de):
+        self.db.execute("DELETE FROM liquidaciones WHERE momento < ?", (float(antes_de),))
+
+    def marcadas(self):
+        """Las cuentas marcadas por ganancias raras: [(nombre, euros retenidos)]."""
+        out = []
+        for f in self.db.execute("SELECT nombre, privado FROM cuentas WHERE privado LIKE '%\"marca\":true%'").fetchall():
+            try:
+                out.append((f["nombre"], int(json.loads(f["privado"]).get("retenido", 0) or 0)))
+            except (ValueError, TypeError):
+                continue
+        return out
 
     # ----------------------------------------------------------- invitaciones
     def crear_invitacion(self, codigo):

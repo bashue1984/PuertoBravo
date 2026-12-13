@@ -5,19 +5,18 @@ import random
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from .trucos import AJ
-from . import mochila
+from . import mochila, espiritu_estado as espiritu, seleccion_robo
 from . import defensa_propia
 from . import trucos_contacto
 
 
 def local(p):
     # Nunca se sustituye un atraco del servidor ni se toca el inventario de un amigo.
-    return (not getattr(p, "en_servidor", False) and not p.online_activo() and not p.es_anfitrion()
-            and getattr(p.app, "enlace", None) is None)
+    return espiritu.local(p)
 
 
 def activo(p, ident):
-    return local(p) and p.truco(ident)
+    return local(p) and not espiritu.observador(p) and p.truco(ident)
 
 
 def agente_detencion(p):
@@ -52,6 +51,14 @@ def presente(p, q):
             and (q in p.personas or portador(p, q) is not None))
 
 
+def practica(q):
+    return bool(getattr(q, "inofensivo", False) or getattr(q, "deportivo", False))
+
+
+def manual_presente(p, q):
+    return isinstance(q, Persona) and seleccion_robo.registrada(p, q)
+
+
 def atacante(p, q):
     """La intención real, independiente del ajuste legal de defensa propia."""
     if not presente(p, q):
@@ -84,9 +91,9 @@ def _bolsillo(p, q):
                   or (getattr(q, "atracado", False) and not getattr(q, "_atraco_rechazado", False)))
     minimo = max(0, AJ.entero("robo_dinero_min"))
     maximo = max(minimo, AJ.entero("robo_dinero_max"))
-    dinero = 0 if pagado else (_entero(q.dinero) if hasattr(q, "dinero") else random.randint(minimo, maximo))
+    dinero = 0 if pagado else (_entero(q.dinero) if hasattr(q, "dinero") else 0 if practica(q) or q.tipo in ("perro", "perro_policia") else random.randint(minimo, maximo))
     objetos = []
-    if not pagado and random.random() * 100 < mochila.AJ("atraco_prob"):
+    if not pagado and not practica(q) and q.tipo not in ("perro", "perro_policia") and random.random() * 100 < mochila.AJ("atraco_prob"):
         item = mochila.de("atraco")
         if item:
             objetos.append(item["id"])
@@ -96,8 +103,14 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
-    if tomado(q):
+    if not local(p) or espiritu.observador(p):
         return False
+    comida = False
+    if getattr(p.sis, "comida_peligrosa", None) is not None:
+        from . import comida_peligrosa
+        comida = comida_peligrosa.robar_comida(p, comida_peligrosa.observar_comida(p, q))
+    if tomado(q):
+        return _resultado(p, q, 0, int(comida), manual)
     bolsillo = _bolsillo(p, q)
     dinero = _entero(bolsillo.get("dinero", 0))
     objetos = list(bolsillo.get("objetos", ())) if isinstance(bolsillo.get("objetos", ()), (list, tuple)) else []
@@ -107,20 +120,20 @@ def _tomar(p, q, manual=False):
     bolsillo["dinero"], bolsillo["objetos"], bolsillo["municion"] = 0, [], 0
     if hasattr(q, "dinero"):
         q.dinero = max(0, _entero(q.dinero) - dinero)
-    if a and a["id"] != "punos":
+    if a and a["id"] not in ("punos", "pies"):
         q.arma = None
     x, y = (q.x, q.y)
     v = portador(p, q)
     if v is not None:
         x, y = v.x, v.y
-    cuantos = 0
+    cuantos = int(comida)
     for item in objetos:
         ident = item.get("id") if isinstance(item, dict) else item
         if isinstance(ident, str) and ident in mochila.CATALOGO:
             if not p.moc_meter(ident, robado=True, callar=True):
                 p.moc_soltar(x, y, ident, True)
             cuantos += 1
-    if a and a["id"] != "punos":
+    if a and a["id"] not in ("punos", "pies"):
         o = Objeto("arma", a["nombre"], x, y)
         o.arma, o.valor = a["id"], municion
         p.recoger(o)
@@ -128,7 +141,13 @@ def _tomar(p, q, manual=False):
     if dinero:
         p.hon_negro(dinero)
         p.dar_dinero(dinero)
-    if manual:
+    return _resultado(p, q, dinero, cuantos, manual)
+
+
+def _resultado(p, q, dinero, cuantos, manual):
+    if not dinero and not cuantos:
+        return False
+    if manual and not practica(q):
         if not getattr(q, "agresor", False):
             q.provocado = True
         p.asustar(q, 14, grito=1.0, callar=True)
@@ -174,8 +193,7 @@ def antes_de_devolver(p, q):
     if not presente(p, q):
         return False
     q.tr_atacante = True
-    if not tomado(q):
-        _tomar(p, q)
+    _tomar(p, q)
     return tomado(q)
 
 
@@ -234,7 +252,7 @@ def guantera(p, v):
 
 def vehiculo(p, v, manual=False):
     """No vende ni valora el vehículo; usa su guantera, sacas y personas reales."""
-    if not local(p) or not vehiculo_presente(p, v):
+    if not local(p) or espiritu.observador(p) or not vehiculo_presente(p, v):
         return False
     v.tr_vehiculo_registrado = True
     objetos = guantera(p, v)
@@ -266,18 +284,31 @@ def vehiculo(p, v, manual=False):
     return hay
 
 
+def recogible(o):
+    return (getattr(o, "tr_obstaculo", None) is None
+            and (getattr(o, "_tr_arrojada", None) is not None
+                 or o.tipo in ("mision", "golpes_oficios", "mascota", "casquillos",
+                               "municion", "arma", "valor", "placa_policia", "dinero", "casete")))
+
+
 def objetivo(p):
-    """E mantiene la elección exacta de Q; jamás busca una víctima de repuesto."""
+    """E usa la última elección expresa; nunca busca una víctima de repuesto."""
     if not activo(p, "robar_objetivo"):
         return False
-    q = p.objetivo
-    if vehiculo_presente(p, q):
+    elegida, q = seleccion_robo.estado(p)
+    if not elegida:
+        return False
+    if q is None:
+        p.decir(tr("La selección ya no está disponible en este cuerpo y mapa. Elige de nuevo con Q, Tabulador o B."), True)
+    elif vehiculo_presente(p, q):
         vehiculo(p, q, manual=True)
-    elif not presente(p, q):
-        p.son("error", cat="interfaz")
-        p.decir(tr("Fija con Q una persona viva o un vehículo presente del mapa actual para robarlo."), True)
-    elif tomado(q):
-        p.decir(tr("A esa persona ya le has quitado todo."), True)
+    elif manual_presente(p, q):
+        if not _tomar(p, q, manual=True):
+            p.decir(tr("En esa selección no queda nada que puedas recoger o robar."), True)
+    elif isinstance(q, Objeto) and recogible(q):
+        p.recoger(q)
+    elif p.lugares.get(getattr(q, "id", None)) is q and p.local_atracable(q):
+        p.atracar_local(q)
     else:
-        _tomar(p, q, manual=True)
+        p.decir(tr("En esa selección no queda nada que puedas recoger o robar."), True)
     return True

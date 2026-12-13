@@ -81,7 +81,8 @@ class ComercioLocal(Subsistema):
 
     def _abierto(self, l):
         n = self.negocio(l)
-        return bool(n and n is navegacion_interiores.edificio(self.p, l)
+        edificio = navegacion_interiores.edificio(self.p, l)
+        return bool(n and edificio is not None and self.negocio(edificio) is n
                     and all(self.p.lugar_abierto(x) and encuentros.local_abierto(self.p, x)[0]
                               for x in (l, n)))
 
@@ -104,7 +105,7 @@ class ComercioLocal(Subsistema):
                     and s.lugar is l and self.negocio(l) is s.edificio and s.vehiculo is self.j.veh
                     and s.cuerpo == cuerpo.get("id") and bool(p.app.pila) and p.app.pila[-1] is s.menu)
         return (coincide() and callable(s.permiso) and (not permiso or bool(s.permiso()))
-                and coincide() and self._aqui(l))
+                and coincide() and (self._aqui(l) or p.sis.infancia_compras.contexto(l, s)))
 
     def solicitud(self, l, servicio_id, modo, permiso):
         if not callable(permiso) or not permiso() or not self._aqui(l) or not self.p.app.pila:
@@ -176,9 +177,9 @@ class ComercioLocal(Subsistema):
                 or not _entero(s.get("existencias")) or not _entero(s.get("reposicion"))):
             return None
         estilo, minutos = s.get("estilo", "mostrador"), s.get("minutos", 0)
-        if (estilo not in ("mostrador", "mesa") or not _entero(minutos)
+        if (estilo not in ("mostrador", "mesa", "automat") or not _entero(minutos)
                 or estilo == "mesa" and not 1 <= minutos <= 60
-                or estilo == "mostrador" and minutos != 0):
+                or estilo in ("mostrador", "automat") and minutos != 0):
             return None
         return s
 
@@ -224,7 +225,7 @@ class ComercioLocal(Subsistema):
                 continue
             n = stock.get(pid, 0)
             out.append(dict(id=pid, nombre=prod["nombre"], precio=precio, disponibles=n,
-                            maximo=min(n, 1) if modo == "comer" else n, info=info))
+                            maximo=min(n, 1) if modo == "comer" or s.get("estilo") == "automat" else n, info=info))
         return out
 
     def caja(self, l):
@@ -261,6 +262,8 @@ class ComercioLocal(Subsistema):
             return _resultado("contexto")
         if s.servicio != servicio_id or s.modo != modo or not _entero(cantidad, 1) or modo == "comer" and cantidad != 1:
             return _resultado("pedido")
+        if not self._aqui(l) and not self.p.sis.infancia_compras.autoriza(l, s, servicio_id, item_id, cantidad, modo):
+            return _resultado("pedido")
         firma = [s.cuerpo, l.id, servicio_id, item_id, cantidad, modo]
         previo = self._repetido(s.ident, firma)
         if previo is not None:
@@ -273,6 +276,8 @@ class ComercioLocal(Subsistema):
             return _resultado("precio_cambiado")
         if not self._servido(s, servicio):
             return _resultado("servicio")
+        if servicio.get("estilo") == "automat" and cantidad != 1:
+            return _resultado("pedido")
         if cantidad > o["disponibles"]:
             return _resultado("agotado")
         total = o["precio"] * cantidad
@@ -318,14 +323,19 @@ class ComercioLocal(Subsistema):
             return _resultado("contexto")
         # La caja, el inventario y el recibo ya están comprometidos si falla el sonido.
         self.p.son("caja")
+        if servicio.get("estilo") == "automat":
+            self.p.son("puerta", cat="interfaz")
+            r["texto"] = tr("Abres el compartimento de la ración pagada. ") + r["texto"]
         return copy.deepcopy(r)
 
     def oferta_negocio(self, l):
         n = self.negocio(l)
         precio = n.get("precio", 0) if n is not None else 0
         dueno = self.es_dueno(l)
+        servicios = self.servicios(l)
+        anexo = bool(servicios) and all(s.get("anexo") is True for s in servicios)
         return dict(id=n.id if n else "", nombre=n.nombre if n else "", precio=precio, dueno=dueno,
-                    disponible=bool(n and _entero(precio, 1) and not dueno and not regalado_a(self.p, n)))
+                    disponible=bool(n and _entero(precio, 1) and not dueno and not anexo and not regalado_a(self.p, n)))
 
     def comprar_negocio(self, l, permiso=None, solicitud=None):
         s = solicitud

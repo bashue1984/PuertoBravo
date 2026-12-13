@@ -20,6 +20,7 @@ pierde la policía lo decide el servidor); el mercado negro no, porque el dinero
 dice. Los números, las frases y las listas están en los datos (tactica.json: tactica, a_la_vista, mercancias,
 contactos_suministro y mercado_barrios).
 """
+from . import contenido
 from .i18n import tr
 import math
 import random
@@ -194,7 +195,7 @@ configurar({})
 
 def activo(p):
     """El mercado negro: los receptadores, la reventa por barrio y los encargos de suministro."""
-    return bool(p.cfg["mercado_negro"]) and not getattr(p, "en_servidor", False)
+    return bool(p.cfg["mercado_negro"]) and contenido.permite(p, "tactica")
 
 
 def _may(t):

@@ -325,6 +325,8 @@ def main():
         familia_diario = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_familia_diario.py")))["ejecutar"]
         protecciones = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_protecciones.py")))["ejecutar"]
         doble = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_doble.py")))["ejecutar"]
+        espiritu = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_espiritu.py")))["ejecutar"]
+        componentes = runpy.run_path(str(Path(__file__).with_name("candidato_smoke_componentes.py")))["ejecutar"]
         manejadores = preparar(raiz, recibo)
         from juego import NOMBRE, VERSION, VERSION_BASE, edicion_comunidad, procesador
         recibo.update(name=NOMBRE, version=VERSION, version_base=VERSION_BASE)
@@ -337,6 +339,7 @@ def main():
         importlib.import_module("soundfile")
         procedencias(raiz, recibo)
         app = App(pruebas=True)
+        componentes(app, pygame, recibo, comprobar, elegir)
         infancia(app, pygame, recibo)
         infancia_publica(app, pygame, recibo)
         adulto(app, pygame, recibo)
@@ -350,6 +353,7 @@ def main():
         familia_diario(app, pygame, recibo, comprobar, elegir, responder_laser)
         protecciones(app, pygame, recibo, comprobar, elegir, nativas_carretera)
         doble(app, pygame, recibo, comprobar, elegir, nativas_carretera)
+        espiritu(app, pygame, recibo, comprobar, elegir, nativas_carretera)
     except Exception as error:
         recibo["error"] = type(error).__name__ + ": " + str(error)
         recibo["traceback"] = traceback.format_exc()

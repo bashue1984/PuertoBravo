@@ -33,6 +33,8 @@ from .policia import Policia
 from .ciudad import Ciudad, liga_valida
 from .talleres import Talleres, talleres_validos
 from .social import Social
+from .comunidad import Comunidad
+from .contenido import AYUDA_CONTENIDO, Contenido, ORDENES_EN_CONTENIDO
 from .seguridad import Seguridad, ident
 from .economia import DIAS_FUERA_MAX, Economia, ENCARGOS_DE_SERIE  # noqa: F401  (ENCARGOS_DE_SERIE: lo leen las pruebas por nucleo)
 
@@ -60,7 +62,9 @@ FUNCIONES = ("vehiculos", "combate", "bandas", "barrios", "grupos", "propiedades
              # económico del mercado negro y los sucesos de temporada de quien administra)
              "social",
              # desde la 1.8.4: rendirse ante la policía común con las manos arriba; lo decide el servidor (issue 90)
-             "rendicion")
+             "rendicion",
+             # lo que se juega en línea de lo que hay sin conexión, por perfiles, con su liquidación y sus escenas privadas (issues 154 y 155)
+             "contenido")
 CANALES =("todos", "cerca", "banda", "priv", "grupo")
 CANALES_ROL = ("ic", "ooc", "yo")                 # en personaje, fuera de personaje y una acción
 # Órdenes que cualquiera puede escribir en el chat con una barra delante, también con un juego anterior a los canales de rol.
@@ -73,7 +77,7 @@ ORDENES_EN = {"help": "ayuda", "status": "estado", "players": "jugadores", "who"
               "deleteaccount": "borrarcuenta", "rename": "renombrar", "invite": "invitar", "invites": "invitaciones", "revoke": "anular", "motd": "mensaje",
               "time": "hora", "gangs": "bandas", "save": "guardar", "backup": "copia", "backups": "copias", "reload": "recargar",
               "update": "actualizar", "restart": "reiniciar", "shutdown": "apagar", "stop": "apagar", "quit": "apagar", "exit": "apagar",
-              "notes": "notas", "market": "mercado", "season": "temporada"}
+              "notes": "notas", "market": "mercado", "season": "temporada", **ORDENES_EN_CONTENIDO}
 # Cómo se dice cada orden española en inglés, para la ayuda: el primero de los suyos.
 EN_DE_ORDEN = {}
 for _en, _es in ORDENES_EN.items():
@@ -124,7 +128,7 @@ def version_tupla(t):
 PENDIENTES_COBRO = ("venta", "caducada", "taller", "forzada", "tope")
 MAX_LINEA = 600 * 1024            # un personaje guardado cabe de sobra
 # Mensajes que el juego manda solo, sin que el jugador haga nada: no cuentan como actividad.
-PASIVOS = ("estado", "ping", "guardar", "quien", "banda_lista")
+PASIVOS = ("estado", "ping", "guardar", "quien", "banda_lista", "liq")
 ESTADOS = {"t": "estados"}       # lo que se reparte diez veces por segundo va ya escrito: esto es solo su etiqueta
 MAX_NORMAL = 16 * 1024            # cualquier otro mensaje
 SEGURAS = ("hospital", "comisaria", "casa", "ong", "protectora")     # lugares donde nadie puede herir a nadie
@@ -259,6 +263,7 @@ class Jugador:
         self.escena = False        # su juego dice que está en una escena por partes, dentro de un edificio: a salvo
         self.blindaje = None       # su chaleco y sus botiquines, si su juego los dice (1.8.5): para la salud en plena pelea
         self.botiquines = None
+        self.cn = None             # lo que su juego entiende y quiere del contenido en línea (contenido.py); None si no lo dice
 
     def dist(self, otro):
         return math.hypot(self.x - otro.x, self.y - otro.y)
@@ -267,7 +272,7 @@ class Jugador:
         return {"id": self.id, "nombre": self.nombre, "banda": self.banda, "ia": self.bot}
 
 
-class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Seguridad, Economia):
+class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Comunidad, Seguridad, Economia, Contenido):
     def __init__(self, config=None, mundo=None, reloj_real=time.time):
         self.cfg = dict(CONFIG)
         self.cfg.update(config or {})
@@ -350,6 +355,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         self.ciudad_iniciar()
         self.talleres_iniciar()
         self.social_iniciar()
+        self.contenido_iniciar()
         try:                                                  # a quién buscaba la policía cuando el servidor se paró: no se libra por el reinicio
             for cuenta, puntos in dict(self.alm.meta("buscados", {})).items():
                 self.buscados_fuera[int(cuenta)] = (float(puntos), time.monotonic())
@@ -1107,6 +1113,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
     async def _entrada(self, j, lector):
         """Saludo, reto firmado y, si todo va bien, la bienvenida con el personaje guardado."""
         m = await self._leer(lector, MAX_NORMAL, 15)
+        if m and m.get("t") == "consulta":                    # lo público, sin entrar (contenido.py): se contesta y se cierra
+            return self.contenido_consulta(j)
         if not m or m.get("t") != "hola":
             return False
         if self.cerrando:
@@ -1124,10 +1132,11 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         j.huella = str(m.get("huella") or "")[:64]
         if isinstance(m.get("sabe"), list):                   # un juego anterior no lo manda: se le habla como siempre
             j.sabe = {x[:20] for x in m["sabe"][:30] if isinstance(x, str)}
+        self.contenido_hola(j, m)                              # qué capacidades conoce su juego y hasta dónde las quiere
         pub = str(m.get("pub", "")).lower()
         if len(pub) != 64 or any(ch not in "0123456789abcdef" for ch in pub):
             return self._rechazo(j, es("Tu juego no ha enviado una identidad válida."))
-        reto = secrets.token_hex(24)
+        reto = j.reto = secrets.token_hex(24)                 # también firma sus liquidaciones (liquidacion.py)
         # «clave»: este servidor pide contraseña para crear un personaje y sabe comprobarla con el reto, sin que viaje (1.8.5).
         # «cifrado»: si la conexión va cifrada; sin cifrar, el juego de ahora no manda la contraseña. Uno anterior no los mira.
         self._enviar(j, {"t": "reto", "n": reto, "servidor": self.cfg["nombre"], "protocolo": j.proto, "v": VERSION_RED, "vmin": PROTOCOLO_MIN,
@@ -1309,7 +1318,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
                          "trucos_nivel": str(self.cfg["permitir_trucos"]) if str(self.cfg["permitir_trucos"]) in ("si", "personaje") else "no",
                          "talleres": self.tl_def() is not None,
                          # lo de la 1.8.2: ceder un negocio (sin dinero; el juego calcula el prestigio con lo que dice el servidor)
-                         "ceder": True,
+                         "ceder": True, **self.contenido_ok(j),
                          "economia": self._economia_datos(j),
                          "precios": {k: int(self.cfg[k]) for k in ("precio_banda", "precio_barrio", "renta_barrio", "precio_guerra", "guerra_espera", "guerra_dura")}},
             "ficha": j.ficha,
@@ -1336,6 +1345,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         self.ciudad_entra(j)                                  # sus apuestas al fútbol y cómo va la temporada (1.8.1)
         self.talleres_entra(j)                                # quién está de mecánico en cada taller (1.8.1)
         self.social_entra(j)                                  # las notas, la lonja, los precios y el suceso de temporada (1.8.3)
+        self.contenido_entra(j)                               # lo retenido que se le devuelve y la escena privada a medias
         if self.parando and self.parando != "apagado" and self._parada_fin > time.monotonic():      # entra en plena cuenta atrás: que lo sepa
             self._anunciar_parada(j, self.parando, self._parada_fin - time.monotonic(), VUELVE.get(self.parando, 0))
         self.log(tr("Entra %s%s. Hay %d.") % (j.nombre, (tr(", con el juego %s") % j.juego) if j.juego else "", self._cuantos()))
@@ -1379,6 +1389,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
             self.invitaciones_grupo.pop(ident, None)
         self.po_sale(j)
         self.talleres_sale(j)                                 # deja de estar de mecánico; lo que pidió y nadie cogió, se anula
+        self.contenido_sale(j)
         self._devolver_sin_guardar(j)
         self._guardar_saldo(j)
         if j.cuenta is not None:
@@ -1486,6 +1497,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
                     de = antes_de
                 except (ValueError, TypeError):
                     pass
+            p = self.contenido_partida(j, p, fila)            # lo privado que no cuadra se queda como estaba
             texto = json.dumps(p, ensure_ascii=False, separators=(",", ":"))
             if len(texto) > MAX_LINEA:
                 if "guardar" not in j.raros:                  # una vez por sesión: no se guarda, y que se sepa
@@ -1907,7 +1919,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
             k += 1
             try:
                 self._mirar_orden()
-                self._tic(1.0, k)
+                self._tic_medido(k)
             except Exception as e:
                 self.log(tr("Error en el reloj del servidor: %s: %s") % (type(e).__name__, e))
 
@@ -1942,6 +1954,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         self._misiones_grupo_paso(dt)
         self.talleres_paso()
         self.social_paso(k)                                   # notas, ecos, lonja, boletín y sucesos de temporada (1.8.3)
+        if k % 50 == 0:
+            self.comunidad_paso()                             # las subastas que cierran (comunidad.py, 1.8.6)
         if k % 5 == 0:
             self.liga_paso()
         if k % 60 == 0:
@@ -1980,6 +1994,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         self._a_todos({"t": "hora", "h": self._hora(), "medianoche": True})
         self._propiedades_abandonadas()
         self._negocios_sobrantes()
+        self.contenido_medianoche()                           # la auditoría, las fiestas del día y el boletín de la ciudad
         for j in self.jugadores.values():                     # lo que les robaron ayer a sus negocios se descuenta ahora
             if j.dentro:
                 total = self.alm.cobrar_robos(j.cuenta)
@@ -3221,7 +3236,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         ("mercado", tr("los precios del mercado negro; mercado boletin lee el boletín ahora; mercado, el producto y un tanto por ciento fija un precio")),
         ("temporada", tr("el suceso de temporada en marcha y la lista; temporada lanzar y el suceso, temporada programar, el suceso y la hora, "
                          "temporada parar y temporada quitar, que anula los programados")),
-    )
+    ) + AYUDA_CONTENIDO
 
     @staticmethod
     def orden_dicha(orden):
@@ -3247,7 +3262,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         return {"activo": self.activo, "parando": self.parando, "nombre": self.cfg["nombre"], "puerto": getattr(self, "puerto", None), "cifrado": self.cifrado,
                 "huella_cert": self.huella_cert, "mundo_version": self.mundo.get("version"), "mundo_huella": self.mundo.get("huella"),
                 "localidades": len(self.mundo["mapas"]), "inicio": self.t_inicio, "max_jugadores": int(self.cfg["max_jugadores"]),
-                "entrada": str(self.cfg["entrada"]), "personajes": len(self.bots), "protocolo": VERSION_RED,
+                "entrada": str(self.cfg["entrada"]), "personajes": len(self.bots), "protocolo": VERSION_RED, "contenido": self.contenido_resumen(),
                 "jugadores": sorted(gente, key=lambda g: g["nombre"].lower())}
 
     def lista_cuentas(self):
@@ -3264,8 +3279,10 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
         Lo que no vale no se toca."""
         limpio, _ = opciones.validar(nueva, completar=False)
         al_momento, con_reinicio = opciones.cambios(self.cfg, dict(self.cfg, **limpio))
+        antes = self.cn_matriz()
         for clave in al_momento:
             self.cfg[clave] = limpio[clave]
+        self.contenido_cambia(antes)                           # el perfil nuevo, al momento, a quien lo entiende
         if "admins" in al_momento:                             # quien administra por la lista, lo sabe ya
             self._admins_al_dia()
             self.alm.guardar()
@@ -3309,6 +3326,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
 
         def buscar(nombre):
             return next((j for j in dentro if j.nombre.lower() == nombre.lower()), None)
+        if que not in ("ayuda", "?", "jugadores", "estado"):
+            self.registrar_admin(quien, texto)                # el registro de administración (comunidad.py, 1.8.6)
         if quien != "consola" and que not in ("ayuda", "?", "jugadores", "estado"):
             self.log(tr("%s da la orden %s.") % (quien, que))
         if que not in ("ayuda", "?", "jugadores", "estado"):
@@ -3325,7 +3344,7 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
                        "Hay %d %s%s y %d personajes del servidor.") % (
                         r["nombre"], self._tiempo_en_marcha(), r["puerto"], tr("con cifrado") if r["cifrado"] else tr("sin cifrado"), r["mundo_version"],
                         r["mundo_huella"], r["localidades"], len(dentro), tr("jugador") if len(dentro) == 1 else tr("jugadores"),
-                        (tr(" de %d") % tope) if tope > 0 else tr(", sin límite"), r["personajes"]))
+                        (tr(" de %d") % tope) if tope > 0 else tr(", sin límite"), r["personajes"])) + self.contenido_estado_txt()
         if que == "jugadores":
             return (tr("Hay %d: ") % len(dentro)) + ", ".join(tr("%s en %s") % (j.nombre, self.mundo["mapas"].get(j.mapa, {}).get("nombre", tr("sin situar"))) for j in dentro) if dentro else tr("No hay nadie.")
         if que == "cuentas":
@@ -3334,6 +3353,8 @@ class Servidor(Bots, Trafico, Peatones, Policia, Ciudad, Talleres, Social, Segur
                 return tr("Todavía no hay ninguna cuenta.")
             return (tr("Hay %d: ") % len(cs)) + ", ".join(c["nombre"] + (tr(" (administra)") if c["admin"] else "") + (tr(" (vetada)") if c["vetado"] else "")
                                                        + (tr(" (dentro)") if c["dentro"] else "") for c in cs) + "."
+        if que in ("contenido", "liquidaciones", "liberar", "revertir", "instancias"):     # contenido en línea: servidor/contenido.py
+            return self.orden_contenido(que, resto)
         if que in ("notas", "mercado", "temporada"):           # la calle entre jugadores (1.8.3): servidor/social.py
             return self.orden_social(que, resto)
         if que == "aviso" and resto:

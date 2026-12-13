@@ -18,7 +18,10 @@ _G_DISOLVER = tr("Disolver la banda")
 
 # clave: (etiqueta, grupo, ayuda, mínimo, máximo)
 _NUMEROS = {
-    "tope": (tr("Lo más que puede mantener un jefe en su banda"), _G_TAMANO, tr("Tenga los barrios, la sede y la fama que tenga."), 1, 500),
+    "tope": (tr("Lo más que puede mantener un jefe en su banda"), _G_TAMANO, tr("Con una sede. Cada sede más lo sube, según la opción El tope de tu banda."), 1, 500),
+    "tope_por_sede": (tr("Lo que sube el tope cada sede de más"), _G_TAMANO, tr("Con la opción en crece con tus sedes."), 0, 500),
+    "tope_max": (tr("Hasta dónde puede subir el tope con las sedes"), _G_TAMANO, "", 1, 5000),
+    "tope_sin": (tr("El tope con la opción sin tope"), _G_TAMANO, tr("Solo te limitan tus barrios, tus sedes y tu fama."), 1, 5000),
     "cupo_base": (tr("Gente que se puede mantener con el primer barrio, aparte de lo demás"), _G_TAMANO, "", 0, 100),
     "por_barrio": (tr("Gente de más por cada barrio tuyo"), _G_TAMANO, "", 0, 20),
     "fama_por_plaza": (tr("Puntos de fama por cada uno de más"), _G_TAMANO, tr("Con cero, la fama no cuenta."), 0, 1000),

@@ -42,7 +42,7 @@ def _ids():
             for x in o:
                 walk(x)
     for f in sorted(glob.glob(os.path.join(RAIZ, "data", "**", "*.json"), recursive=True)):
-        if "informes" in f:
+        if "informes" in f or os.path.basename(f) == "suenos_noche.json":    # los sueños también tienen pasos, y no son misiones
             continue
         try:
             walk(json.load(open(f, encoding="utf-8")))

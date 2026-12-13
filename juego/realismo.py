@@ -11,6 +11,7 @@
 
 Los números salen de los datos del juego (data/datos/vida.json, sección realismo), que un mod puede cambiar.
 """
+from . import contenido
 from .i18n import tr
 import random
 
@@ -50,7 +51,7 @@ class Realismo:
 
     # ------------------------------------------------------------------ averías
     def averias_activas(self):
-        return bool(self.cfg["averias"]) and not getattr(self, "en_servidor", False)
+        return bool(self.cfg["averias"]) and contenido.permite(self, "realismo")
 
     def _con_averias(self, v):
         from .combustible import deposito
@@ -205,7 +206,7 @@ class Realismo:
         """Con sirena, en un vehículo de misión, con la policía ya detrás o en un tutorial, no hay multa que valga. Tampoco
         de servicio como agente (1.8.4, foro): tus compañeros no te multan ni te paran en pleno aviso; lo que hagas de servicio
         lo juzga asuntos internos (agente.py)."""
-        return bool(self.sirena_propia) or self.j.estrellas > 0 or self.de_servicio() or (self.mision and self.mision["def"].get("tutorial")) \
+        return bool(self.sirena_propia) or self.j.estrellas > 0 or self.de_servicio() or self.res_cubierto() or (self.mision and self.mision["def"].get("tutorial")) \
             or self.mundo.tipo == "mar" or v.modelo.get("vuela") or v.modelo.get("barco")
 
     def multar(self, motivo, importe, puntos):
@@ -252,7 +253,8 @@ class Realismo:
         if not self.normas_activas() or self._exento(v):
             self.t_exceso = 0.0
             return
-        if (self.j.carne_puntos <= 0 and abs(v.vel) > 2 and self.t - getattr(self, "t_sin_carne", -99) > 60 and self._policia_mirando(60)
+        sin_carne = self.j.carne_puntos <= 0 or self.sis.carnes.sin_carne(v)      # y el de moto, si lo pide la opción (carnes.py, 1.8.6)
+        if (sin_carne and abs(v.vel) > 2 and self.t - getattr(self, "t_sin_carne", -99) > 60 and self._policia_mirando(60)
                 and not ventanillas.oculto(self)):                # con las lunas tintadas y las ventanillas subidas, no te ve la cara
             self.t_sin_carne = self.t
             self.delito(2, tr("Un agente te reconoce: conduces sin carné."), siempre=True)
@@ -275,6 +277,7 @@ class Realismo:
             self.multar((tr('exceso de velocidad muy grave, a {int} por hora donde el límite es {int2}') if grave else
                          tr('exceso de velocidad, a {int} por hora donde el límite es {int2}')).format(int=(kmh), int2=(int(aj('limite_ciudad')))),
                         aj("multa_velocidad") * (2 if grave else 1), aj("puntos_velocidad") * (2 if grave else 1))
+            self.sis.vehiculos_mas.registro()                         # a veces miran el maletero (vehiculos_mas.py, issue 143)
 
     def carne_txt(self):
         if not self.normas_activas():

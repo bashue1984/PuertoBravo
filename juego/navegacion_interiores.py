@@ -1,7 +1,7 @@
 """Puertas, escaleras y ascensores entre mapas de un mismo edificio."""
 import math
 
-from . import combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc
+from . import combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc, cafeterias
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -13,6 +13,8 @@ _VUELO = ("alt", "vz", "fase", "volando", "rumbo", "dir")
 
 def edificio(p, l):
     """La misma dirección exterior para todos los servicios y plantas."""
+    if cafeterias.edificio(p, l):
+        return l
     ident = l.get("edificio_id") if l is not None else None
     e = p.lugares.get(ident)
     mapa = p.mapas.get(e.mapa) if e is not None else None
