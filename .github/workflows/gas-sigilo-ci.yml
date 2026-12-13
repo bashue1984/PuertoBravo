@@ -1,17 +1,75 @@
-name: Auditoria de ruido local
+name: Granadas y alertas nativas
 on:
   push:
     branches: [work/gas-sigilo-1861-20261213]
 permissions:
   contents: read
 jobs:
-  audit:
-    runs-on: ubuntu-latest
+  sigilo:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PUERTOBRAVO_IDIOMA: es
+      PUERTOBRAVO_SIN_PAUSA: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: false
-      - name: Rutas de ruido
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+      - name: Rutas auditivas de la fuente
+        shell: pwsh
         run: |
-          rg -n 'ruido|oir|oír|auditiv|escucha.*arma|_t_ultimo_ataque' juego --glob '*.py' > /tmp/ruido.txt
-          cat /tmp/ruido.txt
+          git grep -n -E 'ruido|_t_ultimo_ataque' -- 'juego/*.py'
+          exit $LASTEXITCODE
+      - name: Dependencias
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-dev.txt
+          exit $LASTEXITCODE
+      - name: Sintaxis y arquitectura
+        shell: pwsh
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q
+          exit $LASTEXITCODE
+      - name: Contratos nativos
+        shell: pwsh
+        run: |
+          python herramientas/probar_rapido.py pruebas/test_granadas_sigilo.py pruebas/test_equipo_especial.py pruebas/test_171_calle.py -n 3
+          exit $LASTEXITCODE
+      - name: Controles rotos y restauracion
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import subprocess
+          cambios = [
+              ('"ruido": 3 if k == "aturdidora" else 0', '"ruido": 3'),
+              ('    _afectar(p, e, .1)', '    p.susto_por_tiros(*xyz[:2], radio=50)\n    _afectar(p, e, .1)'),
+              ('p.son("explosion" if tipo == "aturdidora" else "espray", xy=xyz[:2]', 'p.son("explosion" if tipo == "aturdidora" else "espray", vol=0, xy=xyz[:2]'),
+              ('    _afectar(p, e, .1)', '    pass  # control: desaparece el impacto real'),
+          ]
+          path = Path("juego/equipo_especial.py")
+          original = path.read_text(encoding="utf-8")
+          for antes, despues in cambios:
+              assert original.count(antes) == 1, antes
+              try:
+                  path.write_text(original.replace(antes, despues), encoding="utf-8")
+                  r = subprocess.run(["python", "herramientas/probar_rapido.py", "pruebas/test_granadas_sigilo.py", "-n", "2"])
+                  assert r.returncode != 0, "Control no detectado: " + antes
+                  print("CONTROL_DETECTADO", antes, flush=True)
+              finally:
+                  path.write_text(original, encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python herramientas/probar_rapido.py pruebas/test_granadas_sigilo.py -n 3
+          exit $LASTEXITCODE

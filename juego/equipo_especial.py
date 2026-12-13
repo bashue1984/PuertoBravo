@@ -23,7 +23,7 @@ DATOS = (
 )
 ARMAS = [{"id": "especial_" + k, "nombre": n, "tipo": "explosivo", "especial": k,
           "dano": 0, "alcance": 30, "radio": 8, "cadencia": 1.3, "precision": 1,
-          "cargador": 1, "sonido": "lanzar", "ruido": 3, "precio": precio,
+          "cargador": 1, "sonido": "lanzar", "ruido": 3 if k == "aturdidora" else 0, "precio": precio,
           "balas": 2, "precio_balas": precio, "unidad": tr("granada|granadas"), "desc": desc}
          for k, n, precio, desc in DATOS]
 TIPOS = {k for k, *_ in DATOS}
