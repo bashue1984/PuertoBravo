@@ -14,6 +14,12 @@ import urllib.request
 REPO = "bashue1984/PuertoBravo"
 PREFIX = "/repos/" + REPO
 API = "https://api.github.com"
+REPOSITORY_ID = 1473257834
+MAX_PROVENANCE_JOBS = 100
+CANDIDATE_JOBS = ("Architecture and lint", "Unit tests and negative controls", "Focused gameplay checks",
+                  "Focused updater checks", "Annual calendar (0.1)", "Annual calendar (1)", "Annual calendar (12)",
+                  "Compile and verify a candidate artifact", "Prepare verified manual release packages")
+PUBLICATION_JOB = "Publish verified manual community release"
 OLD_TAGS = {"cheats-v1.8.5.8"}
 OLD_RELEASE_ID = 479704126
 OLD_VERSION_ASSET = 871228540
@@ -71,7 +77,7 @@ class Github:
         require(bool(self.token), "Workflow authentication is unavailable")
 
     def call(self, path, method="GET", absent=False):
-        require(path.startswith(PREFIX + "/") and ".." not in path and "#" not in path,
+        require((path == PREFIX or path.startswith(PREFIX + "/")) and ".." not in path and "#" not in path,
                 "Request escaped the expected repository")
         require(method == "GET" or method == "DELETE" and path in self.delete_paths,
                 "Only exact allowlisted release deletions are supported")
@@ -177,6 +183,16 @@ def validate_config(cfg):
     require(cfg.get("trigger_branch") == "release/cleanup-1.8.6.1", "Wrong cleanup branch")
     require(re.fullmatch(r"[0-9a-f]{40}", str(cfg.get("candidate_source", ""))) is not None, "Invalid candidate source")
     positive(cfg["publication_run"])
+    candidate_attempt = positive(cfg["candidate_attempt"])
+    publication_attempt = positive(cfg["publication_attempt"])
+    require(publication_attempt >= candidate_attempt, "Publication precedes the candidate attempt")
+    require(cfg.get("publication_job") == PUBLICATION_JOB, "Unexpected publisher verification job")
+    default_ref = cfg.get("default_branch_ref", "")
+    require(isinstance(default_ref, str) and re.fullmatch(r"refs/heads/[A-Za-z0-9._/-]+", default_ref) is not None
+            and all(part not in ("", ".", "..") for part in default_ref.split("/")),
+            "Missing reviewed default branch ref")
+    require(re.fullmatch(r"[0-9a-f]{40}", str(cfg.get("default_merge_commit", ""))) is not None,
+            "Missing reviewed default merge commit")
     latest = cfg["latest"]
     require(latest["tag"] == "cheats-v1.8.6.1" and latest["version"] == "1.8.6.1"
             and latest["base_version"] == "1.8.6" and latest["previous_version"] == "1.8.5.8",
@@ -185,6 +201,7 @@ def validate_config(cfg):
     hash_value(latest["receipt_sha256"])
     activation = cfg["activation"]
     positive(activation["run_id"])
+    positive(activation["attempt"])
     require(re.fullmatch(r"[0-9a-f]{40}", str(activation.get("source_sha", ""))) is not None,
             "Missing reviewed activation source")
     require(all(isinstance(activation.get(key), str) and activation[key]
@@ -250,22 +267,82 @@ def validate_config(cfg):
     require(isinstance(cfg["external_dependencies"], list), "Missing reviewed external dependencies")
 
 
-def completed_publication(api, cfg):
-    run = api.call(PREFIX + "/actions/runs/" + str(cfg["publication_run"]))
-    require(run.get("status") == "completed" and run.get("conclusion") == "success"
-            and run.get("head_sha") == cfg["candidate_source"]
-            and run.get("head_branch") == cfg["publication_branch"]
-            and run.get("path") == cfg["publication_workflow"]
-            and run.get("event") == "push", "Exact candidate publication has not completed successfully")
-    jobs = api.call(PREFIX + "/actions/runs/" + str(cfg["publication_run"]) + "/jobs?per_page=100")["jobs"]
-    publication = [j for j in jobs if j.get("name") == cfg["publication_job"]]
-    require(len(publication) == 1 and publication[0].get("status") == "completed"
-            and publication[0].get("conclusion") == "success", "Publisher byte-verification job did not pass")
+def completed_attempt(api, ident, attempt, source, branch, workflow, required, successful=True):
+    """Comprueba el intento revisado completo, sin seguir el alias del último intento."""
+    positive(ident)
+    positive(attempt)
+    path = PREFIX + "/actions/runs/" + str(ident) + "/attempts/" + str(attempt)
+    run = api.call(path)
+    require(isinstance(run, dict), "The exact Actions attempt is not an object")
+    require(run.get("id") == ident and run.get("run_attempt") == attempt
+            and run.get("status") == "completed"
+            and (not successful or run.get("conclusion") == "success")
+            and run.get("head_sha") == source and run.get("head_branch") == branch
+            and run.get("path") == workflow and run.get("event") == "push"
+            and run.get("repository", {}).get("id") == REPOSITORY_ID
+            and run.get("repository", {}).get("full_name") == REPO,
+            "Exact reviewed Actions attempt provenance differs")
+    listing = api.call(path + "/jobs?per_page=" + str(MAX_PROVENANCE_JOBS))
+    require(isinstance(listing, dict), "The exact attempt job listing is not an object")
+    total, jobs = listing.get("total_count"), listing.get("jobs")
+    require(type(total) is int and 1 <= total <= MAX_PROVENANCE_JOBS
+            and isinstance(jobs, list) and len(jobs) == total, "Incomplete or oversized attempt job listing")
+    names, identities = {}, set()
+    for job in jobs:
+        require(isinstance(job, dict) and isinstance(job.get("name"), str) and bool(job["name"])
+                and job.get("run_id") == ident and job.get("run_attempt") == attempt
+                and job.get("head_sha") == source, "Job escaped the exact reviewed Actions attempt")
+        job_id = positive(job.get("id"))
+        require(job["name"] not in names and job_id not in identities, "Duplicate attempt job name or identity")
+        names[job["name"]] = job
+        identities.add(job_id)
+    for name in required:
+        job = names.get(name, {})
+        require(job.get("status") == "completed" and job.get("conclusion") == "success",
+                "A required exact-attempt job has not passed")
     return run
 
 
+def completed_publication(api, cfg):
+    candidate, publication = cfg["candidate_attempt"], cfg["publication_attempt"]
+    ident, source = cfg["publication_run"], cfg["candidate_source"]
+    branch, workflow = cfg["publication_branch"], cfg["publication_workflow"]
+    if candidate == publication:
+        return completed_attempt(api, ident, candidate, source, branch, workflow,
+                                 (*CANDIDATE_JOBS, PUBLICATION_JOB))
+    completed_attempt(api, ident, candidate, source, branch, workflow, CANDIDATE_JOBS, successful=False)
+    return completed_attempt(api, ident, publication, source, branch, workflow, (PUBLICATION_JOB,))
+
+
+def default_merge(api, cfg):
+    """Exige el merge revisado de dos padres, con el árbol exacto del candidato."""
+    repository = api.call(PREFIX)
+    expected_ref = cfg["default_branch_ref"]
+    require(repository.get("id") == REPOSITORY_ID and repository.get("full_name") == REPO
+            and "refs/heads/" + str(repository.get("default_branch")) == expected_ref,
+            "Repository default branch differs from review")
+    route = PREFIX + "/git/ref/" + urllib.parse.quote(expected_ref.removeprefix("refs/"), safe="/")
+    current = api.call(route)
+    require(current.get("ref") == expected_ref and current.get("object", {}).get("type") == "commit"
+            and current["object"].get("sha") == cfg["default_merge_commit"],
+            "Default branch has not reached the reviewed merge")
+    merged = api.call(PREFIX + "/git/commits/" + cfg["default_merge_commit"])
+    source = api.call(PREFIX + "/git/commits/" + cfg["candidate_source"])
+    parents = merged.get("parents", [])
+    require(merged.get("sha") == cfg["default_merge_commit"] and source.get("sha") == cfg["candidate_source"]
+            and isinstance(parents, list) and len(parents) == 2
+            and isinstance(parents[0], dict) and isinstance(parents[1], dict)
+            and re.fullmatch(r"[0-9a-f]{40}", str(parents[0].get("sha", ""))) is not None
+            and parents[0]["sha"] != cfg["candidate_source"]
+            and parents[1].get("sha") == cfg["candidate_source"],
+            "Reviewed default merge does not directly retain the candidate and previous default history")
+    source_tree = source.get("tree", {}).get("sha", "")
+    require(re.fullmatch(r"[0-9a-f]{40}", str(source_tree)) is not None
+            and merged.get("tree", {}).get("sha") == source_tree,
+            "Default merge tree differs from the exact candidate source")
+
 def latest_release(api, cfg, read_receipt=True):
-    run = completed_publication(api, cfg)
+    completed_publication(api, cfg)
     expected = cfg["latest"]
     release = api.release(expected["release_id"])
     listed = api.call(PREFIX + "/releases/latest")
@@ -291,8 +368,7 @@ def latest_release(api, cfg, read_receipt=True):
             and report.get("edition") == edition and report.get("tag") == expected["tag"]
             and report.get("source_sha") == cfg["candidate_source"]
             and str(report.get("run_id")) == str(cfg["publication_run"])
-            and str(report.get("run_attempt", "")).isdigit()
-            and 0 < int(report["run_attempt"]) <= run["run_attempt"]
+            and receipt_identifier(report.get("run_attempt")) == cfg["candidate_attempt"]
             and report.get("previous_version") == expected["previous_version"], "Latest receipt provenance differs")
     hash_value(report["candidate_sha256"])
     require(set(report.get("assets", {})) == {"windows-x64", "portable", "source"}, "Receipt package set changed")
@@ -309,18 +385,8 @@ def latest_release(api, cfg, read_receipt=True):
 
 def completed_activation(api, cfg):
     activation = cfg["activation"]
-    run = api.call(PREFIX + "/actions/runs/" + str(activation["run_id"]))
-    require(run.get("status") == "completed" and run.get("conclusion") == "success"
-            and run.get("head_sha") == activation["source_sha"]
-            and run.get("head_branch") == activation["branch"]
-            and run.get("path") == activation["workflow"] and run.get("event") == "push",
-            "Exact signed activation has not completed successfully")
-    jobs = api.call(PREFIX + "/actions/runs/" + str(activation["run_id"]) + "/jobs?per_page=100")["jobs"]
-    matches = [job for job in jobs if job.get("name") == activation["job"]]
-    require(len(matches) == 1 and matches[0].get("status") == "completed"
-            and matches[0].get("conclusion") == "success", "Signed activation verification job did not pass")
-    return run
-
+    return completed_attempt(api, activation["run_id"], activation["attempt"], activation["source_sha"],
+                             activation["branch"], activation["workflow"], (activation["job"],))
 
 def activation_receipt(api, cfg, latest, stable):
     run = completed_activation(api, cfg)
@@ -341,11 +407,11 @@ def activation_receipt(api, cfg, latest, stable):
             "Activation receipt provenance or signed-feed verification differs")
     for key in ("candidate_attempt", "publication_attempt", "activation_attempt"):
         require(str(report.get(key, "")).isdigit() and int(report[key]) > 0, "Invalid activation receipt attempt")
-    require(int(report["activation_attempt"]) == run["run_attempt"]
-            and int(report["candidate_attempt"]) <= int(report["publication_attempt"]),
-            "Activation attempt differs from completed verification")
-    publication = completed_publication(api, cfg)
-    require(int(report["publication_attempt"]) <= publication["run_attempt"], "Publication attempt is not verified")
+    require(int(report["activation_attempt"]) == cfg["activation"]["attempt"] == run["run_attempt"]
+            and int(report["candidate_attempt"]) == cfg["candidate_attempt"]
+            and int(report["publication_attempt"]) == cfg["publication_attempt"],
+            "Activation receipt attempts differ from the exact reviewed pins")
+    completed_publication(api, cfg)
     by_id, by_name = assets_by_id(stable), {a["name"]: a for a in stable["assets"]}
     for key, name in (("core_manifest", "version.json"), ("component_manifest", "componentes.json")):
         item, asset = report[key], by_name[name]
@@ -383,6 +449,7 @@ def main(configuration, apply=False):
                    for row in cfg["retained_releases"] for ident in row["delete_asset_ids"]]
     api = Github(path for kind, ident, path in operations)
     before_refs = refs(api)
+    default_merge(api, cfg)
     expected = {row["id"]: row for row in cfg["delete_releases"] + cfg["retained_releases"]}
     latest = latest_release(api, cfg)
     expected[latest["id"]] = latest
@@ -415,6 +482,7 @@ def main(configuration, apply=False):
 
     def guard():
         require(refs(api) == before_refs, "Git refs changed during cleanup; stop for review")
+        default_merge(api, cfg)
         rows = api.pages(PREFIX + "/releases")
         require({row["id"] for row in rows} == set(expected), "Release list changed; stop for review")
         completed_activation(api, cfg)
