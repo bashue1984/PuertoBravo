@@ -46,13 +46,14 @@ def _cargar_y_viajar(robot, idioma, monkeypatch):
         assert {era: perfil.get("empresa", {})
                 for era, perfil in V.actual(p)["perfiles"].items()} == perfiles, "perfil aparcado traducido"
         assert i18n.tr("Opciones") == ("Opciones" if idioma == "es" else i18n._estado["textos"]["Opciones"])
+        salida = S._salida_propiedades(p)
         antes = MC.capturar(p.j)
         S._ir(p, "pb1929_casa_familiar", pygame, nativas)
         assert C.cuerpo(p)["id"] == pasado and p.j.dinero == 20
         assert p.j.ropa == i18n.tr("ropa de calle"), "ropa aparcada sin localizar"
         assert p.j.calzado == i18n.tr("zapatillas de calle"), "calzado aparcado sin localizar"
         assert casa.id in p.j.propiedades and p.j.empresa[casa.id] == empresa
-        assert all(S._mundo_viaje(p, antes, 3, "presente", "1929", presente, pasado).values())
+        assert all(S._mundo_viaje(p, antes, 3, "presente", "1929", presente, pasado, salida).values())
         # La falta de empleados sigue impidiendo ampliar el horario; una enum traducida lo eludiría.
         p.hon_horario(casa)
         assert p.j.empresa[casa.id] == empresa
