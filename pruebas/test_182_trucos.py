@@ -712,7 +712,7 @@ def test_ir_al_gps_y_a_un_lugar_y_la_u(robot):
     otro = next(l for l in p.lugares.values() if l.mapa != p.mundo.id and p.mapas[l.mapa].tipo == "ciudad")
     p.llevarte_a(otro.mapa, otro.x, otro.y)
     assert p.mundo.id == otro.mapa
-    _poner(p, "teletransporte_u")
+    _poner(p, "teletransporte_u", "alcance_mapa")
     q = _enemigo(p, *p.mundo.punto_libre(p.j.x + 100, p.j.y))
     p.fijar(any_=True)
     assert p.objetivo is q

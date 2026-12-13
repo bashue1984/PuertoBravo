@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import trucos_robo, ciclo_vida as C, mochila, equipo_especial as E, nucleo_estado as NE
+from . import trucos_robo, ciclo_vida as C, mochila, equipo_especial as E, nucleo_estado as NE, motos as MT
 
 
 def entero(v):
@@ -96,7 +96,7 @@ def transferir(p, q):
             a = None  # Conserva el arma si un mod necesita resolver variantes incompatibles.
     municion = b["municion"] if a else 0
     equipo = E.estado(q)
-    protecciones = [k for k in E.EQUIPO if equipo.get(k) is True]
+    protecciones = [k for k in dict.fromkeys((*E.EQUIPO, MT.id_casco())) if equipo.get(k) is True]
     custodia = equipo.get("comida_peligrosa", {})
     custodia = custodia if isinstance(custodia, dict) else {}
     comida = custodia.get("comida", {})

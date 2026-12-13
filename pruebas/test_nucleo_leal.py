@@ -5,7 +5,7 @@ import json
 import pytest
 
 from juego import ciclo_vida as C, nucleo_estado as NE, necesidades_npc as N
-from juego import trucos_robo, target_conversion, equipo_especial as EE, inventario_npc as IN
+from juego import trucos_robo, target_conversion, equipo_especial as EE, inventario_npc as IN, seleccion_robo
 from juego import estres_personas as EP, mundo_compartido as MC
 from juego.entidades import Persona
 from pruebas.test_182_trucos import _partida, _poner, _elegir, _cerrar
@@ -115,6 +115,9 @@ def test_patrimonio_no_se_roba_convierte_desarma_o_suelta_al_morir(robot, monkey
     q = miembro(p, tipo="enemigo")
     _poner(p, "convertir_vehiculo")
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
+    assert target_conversion.solicitado(p) is q
+    assert not target_conversion.valido(p, q)
     antes = (q.dinero, q.arma, copy.deepcopy(q.tr_bolsillo), p.j.dinero, len(p.objetos))
     assert not trucos_robo._tomar(p, q, manual=True)
     assert not target_conversion.convertir(p)[0]

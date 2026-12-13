@@ -132,6 +132,8 @@ class Infancia(Subsistema):
         return C.procesar_muerte(self.p)
 
     def bloquear(self):
+        if self.datos.get("fase") == "adulta" and self.datos.get("amistad_liberada"):
+            self.p.sis.amistad_infancia.restaurar()
         if prision_prologo.bloquear(self):
             return True
         if not self.activa() or not self._vigente():
@@ -423,6 +425,8 @@ class Infancia(Subsistema):
             EP.aliviar_actividad(self.p, alivio_comida)
         NI.confirmar(self, nota)
         D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)
+        if ficha.get("tipo") in ("amistad", "nota") and self.p.datos.get("infancia_amistad"):
+            self.p.sis.amistad_infancia.actividad(ficha)
         return resultado
 
     def _finalizar_condena(self, avance):

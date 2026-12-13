@@ -328,7 +328,7 @@ def test_menu_nativo_decision_obsoleta_no_cambia_otra_vida(robot):
 def test_casa_baul_del_presente_sigue_siendo_destino_historico(robot):
     from juego import epocas, patrimonio_epocas as P
     p = partida(robot)
-    p.j.propiedades.append("casa_abuela")
+    assert p.j.propiedades.count("casa_abuela") == 1
     p.j.baul_epoca["casa"] = "casa_abuela"
     cuerpo_presente = C.cuerpo(p)["id"]
     pasado(p)

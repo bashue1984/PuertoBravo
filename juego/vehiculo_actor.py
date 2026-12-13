@@ -9,7 +9,7 @@ import pygame
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_espiritu as NS
 from . import posesion_estado as PE, control_actor as A, movimiento_modos as MM
 from . import nucleo_estado as NE, justicia_npc as J, sistemas, mundo as M
-from . import fisica_conduccion as F, agua_actor as AA
+from . import fisica_conduccion as F, agua_actor as AA, moto_actor as MA
 from .entidades import Persona
 from .i18n import tr
 
@@ -29,8 +29,8 @@ def historial(datos):
 
 def soportado(v):
     mo = v.modelo
-    return (not any(mo.get(k) for k in ("vuela", "ferroviario", "moto", "sin_motor"))
-            and mo.get("motor") not in ("motor_bici", "motor_moto", "tranvia")
+    return (not any(mo.get(k) for k in ("vuela", "ferroviario", "sin_motor"))
+            and mo.get("motor") not in ("motor_bici", "tranvia")
             and not v.tag and v.ia in (None, "aparcado") and not getattr(v, "propio", False)
             and not (getattr(v, "delitos_vehiculo", {}) or {}).get("activo")
             and not any(getattr(v, k, None) for k in ("po_id", "sv_id", "id_red", "red_dueno", "remolcado_por")))
@@ -68,7 +68,7 @@ def entrar(p, q, v):
             or v not in p.vehiculos or not soportado(v) or v.muerto or v.salud <= 0
             or v.cerrado or v.ocupado or getattr(v, "pasajeros", ()) or abs(v.vel) > .5
             or q.dist(v.x, v.y) > 4 or A.inmovil(p, q)):
-        p.decir(tr("Este cuerpo necesita un coche o barco libre, abierto y detenido junto a él."), True)
+        p.decir(tr("Este cuerpo necesita un coche, una moto o un barco libre, abierto y detenido junto a él."), True)
         return False
     N._preparar(p, q)
     if not getattr(v, "_rv_id", None):
@@ -96,10 +96,11 @@ def entrar(p, q, v):
     if sin_llave and p.cfg["motor_al_subir"] and not apagado:
         _puente(p, v)
     p.sis.posesion.cambiar_contexto()
+    MA.subir(p, q, v)
     p.son_puerta(v)
     J.registrar(p, q, v, puntos=2, tipo="robo_vehiculo", justificable=False)
     p.sis.posesion.antes_guardar()
-    p.decir(tr("{nombre} conduce con el combustible, la mecánica y las consecuencias de ese coche.").format(nombre=q.nombre), True)
+    p.decir(tr("{nombre} conduce con el combustible, la mecánica y las consecuencias de ese vehículo.").format(nombre=q.nombre), True)
     return True
 
 
@@ -115,7 +116,7 @@ def salir(p, q, *, forzado=False):
             or getattr(v, "conductor", None) is not q):
         return False
     if not forzado and (p.truco_tiempo(1.) <= 0 or abs(v.vel) > 3):
-        p.decir(tr("Detén el coche antes de salir del cuerpo conductor."), True)
+        p.decir(tr("Detén el vehículo antes de salir del cuerpo conductor."), True)
         return False
     q.x, q.y = p.mundo.punto_libre(v.x + 3., v.y)
     if p.mundo.tipo == "mar":
@@ -352,11 +353,17 @@ def mover(p, q, dt):
     maxima = mo["vel_max"] * p.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
     maxima *= (.55 + .45 * min(1., v.salud / (.5 * v.salud_max))) * p.sis.desgaste.factor_vel(v)
     v.vel = min(v.vel, maxima)
+    def caida(veh, imp):
+        return MA.caer(p, q, veh, imp, lambda: salir(p, q, forzado=True))
     if not en_seco:
-        F.mover(p, v, dt, t, actor=q)
+        F.mover(p, v, dt, t, actor=q, caida=caida)
+    if vehiculo(p, q) is not v:
+        return True  # Una caída o muerte ya soltó el cuerpo; no lo devolvemos al asiento.
     q.x, q.y = v.x, v.y
     A.estado(q)["rumbo"] = v.rumbo
-    F.choques(p, v, actor=q)
+    F.choques(p, v, actor=q, caida=caida)
+    if vehiculo(p, q) is not v:
+        return True
     q.x, q.y = v.x, v.y
     if not getattr(v, "motor_apagado", False) and con_motor and not v.muerto:
         if v.canal is None:

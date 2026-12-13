@@ -60,7 +60,7 @@ def golpe_otro(p, v, otro, dano, patrulla, actor):
     return True
 
 
-def mover(self, v, dt, t, actor=None):
+def mover(self, v, dt, t, actor=None, caida=None):
     giro = (1 if pygame.K_RIGHT in t else 0) - (1 if pygame.K_LEFT in t else 0)
     mar = self.mundo.tipo == "mar"
     if giro:
@@ -101,7 +101,7 @@ def mover(self, v, dt, t, actor=None):
             fg = self._golpe(v)                              # con la suspensión reforzada el golpe hace menos daño, y suena más seco y más bajo
             self.son("choque" if imp > 8 else "choque_leve", vol=0.5 + 0.5 * fg, tono=0.8 + 0.2 * fg)
             danar(self, v, imp * 1.3 * fg, actor)
-            if actor is None and self.mt_caida(v, imp):                        # en moto, sales despedid[o|a] (motos.py)
+            if (self.mt_caida(v, imp) if actor is None else caida is not None and caida(v, imp)):
                 return
             if imp > 12:
                 herir(self, actor, imp * 0.6 * fg)
@@ -135,7 +135,7 @@ def mover(self, v, dt, t, actor=None):
             self.decir(tr('De nuevo en {nombre_via}. Conducción asistida.').format(nombre_via=(self.mundo.nombre_via(t_, idx))))
 
 
-def choques(self, v, actor=None):
+def choques(self, v, actor=None, caida=None):
     if actor is None and trucos_contacto.choque(self, v):
         return
     if v.t_choque > self.t or self.en_el_aire(v):
@@ -162,7 +162,7 @@ def choques(self, v, actor=None):
             # La patrulla frenará al 60 % tras el golpe; se conserva el mismo criterio de culpa.
             culpa_patrulla = o.ia == "policia" and (delante > 0.3 or o.vel * 0.6 < 0.5)
             pasajero = golpe_otro(self, v, o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4), culpa_patrulla, actor)
-            if actor is None and self.mt_caida(v, imp):                        # en moto, sales despedid[o|a] (motos.py)
+            if (self.mt_caida(v, imp) if actor is None else caida is not None and caida(v, imp)):
                 pass
             elif imp > 14:
                 herir(self, actor, imp * 0.4 * fg)

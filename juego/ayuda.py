@@ -66,8 +66,8 @@ TECLAS = {
         (tr("Control F7 y Control F8"), tr("callan la música y el ambiente un rato, para oír bien una conversación, y los devuelven")),
         ("F12", tr("pone una marca en el registro de la sesión. Púlsala cuando notes algo raro: así, quien revise el registro sabrá en qué momento fue")),
         (tr("Mayúsculas U"), tr("teletransportarte al objetivo o al GPS, con su truco: funciona a pie y sin abandonar el vehículo que ocupas")),
-        ("`", tr("con el truco de teletransporte, ir al objetivo o al GPS a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. U conserva sus controles normales")),
-        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero el objetivo Q, a pie o a bordo; sin Q usa el objeto del GPS. Sin selección externa convierte el vehículo ocupado. Una selección no disponible no vende tu vehículo. En una pantalla de viaje público sin vehículo ocupado convierte el viaje activo. Empieza desactivado")),
+        ("`", tr("con el truco de teletransporte, ir a la última selección expresa de Q, Tabulador o B, a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. Sin selección usa el GPS o el destino del viaje; si la selección dejó de estar disponible, selecciona de nuevo. U conserva sus controles normales")),
+        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero la última selección expresa de Q, Tabulador o B, a pie o a bordo. Sin selección externa convierte el vehículo ocupado o el viaje público activo. Una selección no disponible no vende tu vehículo: selecciona de nuevo. Empieza desactivado")),
         (tr("Escape"), tr("menú de pausa")),
     ],
     "pie": [

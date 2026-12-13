@@ -347,6 +347,10 @@ def presente(p, pers):
     """¿Está ahora en su sitio? Con los horarios apagados, siempre, como antes."""
     if retenida(p, pers) or not familia_cuidados.social_vivo(p, pers["id"]):
         return False
+    if pers.get("origen") == "amistad_infancia":
+        presencia = p.sis.amistad_infancia.presencia(pers)
+        if presencia is not None:
+            return presencia
     if modo(p) == "apagado":
         return True
     if quedada_en_curso(p, pers["id"]) is not None:

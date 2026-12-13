@@ -83,3 +83,15 @@ def aplicar(esquemas, secciones):
     }
     if not any(clave == "infancia_autonomia" for clave, _, _ in secciones):
         secciones.append(("infancia_autonomia", tr("Infancia: autonomía demostrada"), "regla_autonomia_infancia"))
+
+    esquemas["amistad_infancia"] = {
+        "titulo": tr("Amistad de la infancia"), "resumen": lambda d: d.get("id", ""),
+        "campos": [
+            c("id", tr("Identificador"), req=True),
+            c("lugar", tr("Lugar del reencuentro tras la prisión"), "ref", ref="lugar", req=True),
+            c("descripcion", tr("Descripción de la amistad adulta"), "largo", req=True),
+            c("salida", tr("Saludo al salir de prisión"), "largo", req=True),
+        ],
+    }
+    if not any(clave == "infancia_amistad" for clave, _, _ in secciones):
+        secciones.append(("infancia_amistad", tr("Infancia: reencuentro"), "amistad_infancia"))

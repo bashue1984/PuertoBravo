@@ -96,3 +96,9 @@ pruebas/test_cheats_ferrocarril.py
 pruebas/test_cheats_target_conversion.py
 pruebas/test_cheats_mandos.py
 pruebas/test_conversion_objetivo_a_bordo.py
+pruebas/test_posesion_motos.py
+pruebas/test_177_motor.py
+pruebas/test_realismo_npc_fisico.py
+pruebas/test_181_vehiculos_calle.py
+pruebas/test_amistad_infancia.py
+pruebas/test_183_foro856_social.py

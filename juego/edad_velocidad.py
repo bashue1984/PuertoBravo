@@ -35,7 +35,10 @@ def _firma(p):
 
 
 def opcion(p, pantalla, valida=None):
-    j, cuerpo, firma = p.j, _cuerpo(p.j), _firma(p)
+    # La cárcel ordinaria puede abrirse antes del primer paso del ciclo vital.
+    # Se carga aquí para no introducir C/NN en los imports iniciales del menú.
+    from . import ciclo_vida
+    j, cuerpo, firma = p.j, ciclo_vida.cuerpo(p), _firma(p)
     ident = cuerpo.get("id") if isinstance(cuerpo, dict) else None
 
     def ajustar(direccion):

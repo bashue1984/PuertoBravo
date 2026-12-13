@@ -14,7 +14,7 @@ from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV
 COMPONENTES = "componentes_vehiculo"
 AMBIENTES = ("trafico", "barco")
 NUMEROS = ("litros", "queroseno", "km", "km_revision", "rv_asistencia", "bateria", "bateria_credito")
-BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "vista_npc", "motor_roto", "motor_aviso")
+BOOLEANOS = ("pinchada", "pinchos", "reventada", "revision_debida", "rv_averiado", "viaje_npc", "vista_npc", "motor_roto", "motor_aviso", "tumbada")
 
 
 def _conductor():

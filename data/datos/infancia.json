@@ -849,5 +849,13 @@
       "jornadas_min": 4,
       "asistencia_pct_min": 50
     }
+  ],
+  "infancia_amistad": [
+    {
+      "id": "reencuentro",
+      "lugar": "bar_gaviota",
+      "descripcion": "Tu amistad de la infancia. Compartís una historia anterior a la prisión.",
+      "salida": "{nombre}, tu amistad de la infancia, te espera en {lugar}."
+    }
   ]
 }

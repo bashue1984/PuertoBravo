@@ -67,6 +67,8 @@ def ingresar(s):
     if p.lugares.get(J.PRISION) is None:
         p.decir(tr("No está disponible la prisión de Monteferro. La condena no ha comenzado."), True)
         return False
+    if p.datos.get("infancia_amistad"):
+        p.sis.amistad_infancia.preparar()
     d = datos(p)
     d.pop("avance", None)
     d.update(fase="prision", prision_desde=p.dia, prision_rapida=False)
@@ -94,6 +96,8 @@ def finalizar(s):
     d.pop("avance", None)
     s._sincronizar()
     s._situar(bar, -25)
+    if p.datos.get("infancia_amistad"):
+        p.sis.amistad_infancia.liberar()
     p.intro_pendiente = True
     p.al_entrar()
     return True

@@ -152,7 +152,7 @@ SECCIONES_AGENDA_AYUDAS = ("agenda", "ideas_ahora", "marcadores_personales", "ay
 # crece un hijo y los momentos que se viven con él
 SECCIONES_FAMILIA = ("familia", "etapas_familia", "momentos_familia")
 SECCIONES_ESTRES_PERSONAS = ("estres_personas",)
-SECCIONES_INFANCIA = ("infancia_autonomia", "infancia_actividades", "infancia_compras", "infancia_familia", "infancia_pertenencias", "prision_prologo")
+SECCIONES_INFANCIA = ("infancia_amistad", "infancia_autonomia", "infancia_actividades", "infancia_compras", "infancia_familia", "infancia_pertenencias", "prision_prologo")
 SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
 SECCIONES_COMERCIOS = ("comercios_historicos", "interiores_fisicos", "premisas_epocas")
@@ -613,7 +613,7 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_FORO_183C:
         v = f183c.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    for archivo, clave in (("infancia.json", "infancia_autonomia"), ("infancia.json", "infancia_actividades"), ("infancia_compras.json", "infancia_compras"), ("infancia_familia.json", "infancia_familia"),
+    for archivo, clave in (("infancia.json", "infancia_amistad"), ("infancia.json", "infancia_autonomia"), ("infancia.json", "infancia_actividades"), ("infancia_compras.json", "infancia_compras"), ("infancia_familia.json", "infancia_familia"),
                            ("combate_sin_armas.json", "combate_sin_armas"), ("cuidados_mayores.json", "actividades_mayores"),
                            ("infancia_pertenencias.json", "infancia_pertenencias"),
                            ("prision_prologo.json", "prision_prologo"),

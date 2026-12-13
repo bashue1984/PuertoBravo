@@ -1148,6 +1148,10 @@ def empezar_paseo(p, pers, plan=None):
     if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
         return False
     j = p.j
+    amistad = p.sis.amistad_infancia if pers.get("origen") == "amistad_infancia" else None
+    if amistad is not None and not amistad.paseo.disponible(pers):
+        p.decir(tr("Ahora no podéis empezar un paseo con ese cuerpo."), True)
+        return False
     r = p.relacion(pers["id"])
     if p.acompanante:
         p.decir(tr('Ya vas con {nombre}.').format(nombre=(p.acompanante['nombre'])), True)
@@ -1158,6 +1162,9 @@ def empezar_paseo(p, pers, plan=None):
     x, y = p.pos()
     p.acompanante = {"pid": pers["id"], "nombre": pers["nombre"], "lugar": pers["lugar"], "x": x, "y": y, "t_paso": 0.0, "metros": 0.0, "puntos": 0,
                      "px": x, "py": y, "hasta": p.dia * 1440 + p.reloj + 180, "sitios": [], "plan": plan["id"] if plan else None}
+    if amistad is not None and not amistad.paseo.iniciar(p.acompanante):
+        p.acompanante = None
+        return False
     p.app.son("llegada")
     if plan is not None:
         from . import encuentros
@@ -1173,6 +1180,8 @@ def empezar_paseo(p, pers, plan=None):
 def terminar_paseo(p, motivo=""):
     a = p.acompanante
     if not a:
+        return
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.terminar(a):
         return
     p.acompanante = None
     if a["puntos"]:
@@ -1226,6 +1235,8 @@ def paso_acompanante(p, dt):
     """Cada fotograma: te sigue, cuenta el paseo y reacciona a los sitios a los que le llevas."""
     import math
     a = p.acompanante
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.paso(a):
+        return
     from . import familia_cuidados
     if not familia_cuidados.social_vivo(p, a["pid"]):
         p.acompanante = None
@@ -1248,6 +1259,8 @@ def paso_acompanante(p, dt):
             a["t_paso"] = (.31 if d > 12 else .42) + .008 * andar
             # un solo sonido por paso, el de los demás (paso_npc): con su ritmo y su tono, y distinto de tus propios pasos
             p.son("paso_npc", xy=(a["x"], a["y"]), ref=4, maxd=40, vol=0.8, tono=.94 + .015 * andar)
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.paso(a):
+        return
     a["metros"] += math.hypot(x - a["px"], y - a["py"]) if math.hypot(x - a["px"], y - a["py"]) < 30 else 0.0
     a["px"], a["py"] = x, y
     if a["metros"] >= 400 and a["puntos"] < 8:                       # el paseo en sí también cuenta

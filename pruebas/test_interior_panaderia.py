@@ -50,8 +50,9 @@ def test_panaderia_camino_real_disponibilidad_diaria_caja_y_puerta(robot):
     punto = next(o for o in s.plano.puntos if o["id"] == "pan")
     caminar(robot, s, (punto["x"], punto["y"]))
     pan = next(prod for pa, genero in p.surtido(l) if pa["id"] == "panaderia" for prod in genero)
-    _ajustar(falta_prob=100)
-    assert p.agotado(l, pan)
+    # El producto de oferta nunca se agota: el escenario de escasez debe desactivar esa excepción.
+    _ajustar(falta_prob=100, oferta_descuento=0)
+    assert p.oferta_de(l) is None and p.agotado(l, pan)
     robot.tecla(pygame.K_RETURN)
     elegir(robot, pan["nombre"] + ":")
     assert p.sis.interiores_fisicos.compras._pedido(s) == {}

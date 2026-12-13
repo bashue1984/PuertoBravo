@@ -45,14 +45,19 @@ def test_escape_prision_fisica_f1_y_flechas_cambian_solo_tasa(robot, inicio, tec
     assert foto(p) == antes
 
 
-def test_menu_prision_ordinaria_comparte_el_ajuste_y_no_cumple_dias(robot, monkeypatch):
+@pytest.mark.parametrize("sin_cuerpo", [False, True])
+def test_menu_prision_ordinaria_comparte_el_ajuste_y_no_cumple_dias(robot, monkeypatch, sin_cuerpo):
     p = _base(robot, monkeypatch)
+    if sin_cuerpo:
+        p.j.ciclo_vida.clear()
+        assert p.j.ciclo_vida.get("jugador") is None
     p.cfg["justicia_carcel"] = True
     _condenar(robot, p, 20)
     assert p.jus_preso() is not None
     p.cfg["velocidad_edad"] = 12.
     antes = foto(p)
     m, _ = opcion(robot)
+    assert isinstance(p.j.ciclo_vida.get("jugador"), dict)
     robot.tecla(pygame.K_LEFT)
     assert p.cfg["velocidad_edad"] == C.velocidad(p) == 1.0
     assert foto(p) == antes and p.app.pila[-1] is m

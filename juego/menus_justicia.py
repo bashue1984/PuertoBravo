@@ -845,14 +845,13 @@ def pasar_dias(p):
 
 def _pasar(p, n):
     """Días tranquilos: el taller los de diario, el comedor a sus horas y nada más. Se para en cuanto pasa algo."""
-    from .encuentros import dia_semana
     hechos, ganado = 0, 0
     p.son("pasan_horas", cat="interfaz")
     for _ in range(n):
         preso = p.jus_preso()
         if not preso:
             return
-        if not p.jus_aislado() and dia_semana(p) + 1 not in (AJ.entero("visita_dia_a"), AJ.entero("visita_dia_b")) and int(preso.get("taller_dia", -1)) != p.dia:
+        if not p.jus_aislado() and encuentros.dia_semana(p) + 1 not in (AJ.entero("visita_dia_a"), AJ.entero("visita_dia_b")) and int(preso.get("taller_dia", -1)) != p.dia:
             _trabajar(p, preso)
             ganado += AJ.entero("taller_paga")
         alivio = EP.preparar_alivio(p)

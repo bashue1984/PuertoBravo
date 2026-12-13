@@ -328,6 +328,18 @@ jobs:
           python herramientas/comprobar_atajos_seleccion.py 2>&1 | Tee-Object -FilePath gate-evidence/shared-selection.log
           exit $LASTEXITCODE
 
+      - name: Detect motorcycle ownership and fall regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_regresion_posesion_motos.py 2>&1 | Tee-Object -FilePath gate-evidence/possessed-motorcycles.log
+          exit $LASTEXITCODE
+
+      - name: Detect childhood reunion regressions
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_amistad_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-reunion.log
+          exit $LASTEXITCODE
+
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
