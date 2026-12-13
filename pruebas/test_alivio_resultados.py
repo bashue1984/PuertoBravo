@@ -8,7 +8,7 @@ import pytest
 
 from juego import alivio_actividades as A, agua_libre, ciclo_vida as C, estres_personas as EP
 from juego import familia_cuidados as F, karaoke, mente as MN, ocio, ocio_mesa, oficios_jugados as OF
-from juego import rituales, faenas, menus_vida_prot as MP, vida_protagonista as VP, vida_mas as VM
+from juego import rituales, faenas, familia_vida as FV, menus_vida_prot as MP, vida_protagonista as VP, vida_mas as VM
 from juego import menus_iglesia as MI, menus_lugares as ML, recoleccion_cuerpos as RC, charla
 from juego.entidades import Persona
 from pruebas.test_182_trucos import _partida, _poner
@@ -18,6 +18,7 @@ from pruebas.test_181_iglesias import _ig
 from pruebas.test_187_deportes import _elegir_todo
 from pruebas.test_movilidad_islas import _isla
 from pruebas.test_181_trabajos_mundo import _campo, _faena
+from pruebas.test_183_familia_peligro import _hijo, _pareja
 
 
 def base(robot, monkeypatch):
@@ -411,8 +412,30 @@ def test_amistad_aceptada_no_duplica_el_sonido_y_contacto_existente_no_premia(ro
     f = charla.ficha(q)
     f["confianza"] = 50
     p.responder(q, "amistad")
-    assert any(k["nombre"] == "Amigo" for k in p.j.conocidos)
+    assert any(k["nombre"] == f["nombre"] for k in p.j.conocidos)
     assert p.mv()["estres"] == quedan(p)
     p.mv()["estres"] = 90
     p.responder(q, "amistad")
+    assert p.mv()["estres"] == 90
+
+
+@pytest.mark.parametrize("final", ["completa", "cancelada", "otro_cuerpo"])
+def test_salida_familiar_captura_el_cuerpo_y_no_premia_cancelar_o_repetir(robot, monkeypatch, final):
+    p = base(robot, monkeypatch)
+    p.cfg["tener_hijos"] = True
+    p.cfg["salidas_hijos"] = "tranquilas"
+    _pareja(p)
+    h = _hijo(p)
+    plan = dict(id="paseo", nombre="Paseo", plan="paseo", horas=.5, carino=1, cuidado=1, desarrollo={})
+    c = FV.salir(p, plan, [h])
+    fin = c.pasos[-1][2]
+    assert p.mv()["estres"] == 90
+    if final == "cancelada":
+        c.salir()
+    elif final == "otro_cuerpo":
+        C.cuerpo(p)["id"] += ":otra-vida"
+    fin()
+    assert p.mv()["estres"] == (quedan(p) if final == "completa" else 90)
+    p.mv()["estres"] = 90
+    fin()
     assert p.mv()["estres"] == 90

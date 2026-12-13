@@ -528,7 +528,8 @@ def salir(p, plan, hijos, con_pareja=False, cerca=None, al_acabar=None):
         p.pagar_sin_fiar(coste)                                  # dice cuánto cuesta y cuánto llevas
         return None
     nombres = tr(" y ").join(x.get("nombre") or tr("el bebé") for x in hijos)
-    estado = {"final": "", "extra": [], "coste": 0}
+    recibo = AA.preparar(p)
+    estado = {"final": "", "extra": [], "coste": 0, "hecho": False}
     e = Ceremonia(p, tr("{plan} con {n}").format(plan=plan["nombre"], n=nombres), al_acabar=al_acabar, final=lambda: estado["final"])
     lugar_txt = donde.nombre if donde is not None and (plan.get("lugares") or _actividad(p, plan) and _actividad(p, plan).get("lugares")) else tr("el barrio")
 
@@ -575,10 +576,13 @@ def salir(p, plan, hijos, con_pareja=False, cerca=None, al_acabar=None):
         e.paso(4.0, plan["nombre"], lambda: e.decir(_huecos(random.choice(esc), h)))
 
     def acabar():
+        if e.acabado or estado["hecho"]:
+            return
+        estado["hecho"] = True
         total = coste + estado["coste"]
         if total and not p.pagar_sin_fiar(total):
             return
-        hechos = salida_hecha(p, plan, hijos, pers, estado["extra"])
+        hechos = salida_hecha(p, plan, hijos, pers, estado["extra"], recibo)
         estado["final"] = hechos
         e.decir(hechos)
     e.paso(4.0, tr("la vuelta"), acabar)
@@ -586,7 +590,7 @@ def salir(p, plan, hijos, con_pareja=False, cerca=None, al_acabar=None):
     return e
 
 
-def salida_hecha(p, plan, hijos, pers=None, extra=()):
+def salida_hecha(p, plan, hijos, pers=None, extra=(), recibo=AA._NUEVO):
     """Las consecuencias de una salida ya vivida y pagada. Devuelve la frase de la vuelta."""
     h = hijos[0]
     for x in hijos:
@@ -606,7 +610,7 @@ def salida_hecha(p, plan, hijos, pers=None, extra=()):
         p.sumar_afinidad(pers["id"], AJ.entero("pareja_afinidad"))
         if hasattr(p, "visto_con_pareja"):
             p.visto_con_pareja(pers["id"])
-    alivio = AA.pasar(p, _n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas"))
+    alivio = AA.pasar(p, _n(plan.get("horas"), 1.5) + 2 * AJ("camino_horas"), recibo)
     AA.terminar(p, alivio)
     p.cambiar_animo(AJ("animo_salida"))
     p.j.stats["salidas_familia"] = p.j.stats.get("salidas_familia", 0) + 1

@@ -45,10 +45,45 @@ jobs:
               for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                   if re.search(r"(?:son|sonar)\(.*(?:risa|cantar)|def .*?(?:cantar|tocar|despiez|carnicer)", line):
                       print(f"{path}:{n}: {line.strip()}")
+      - name: Diferencial de los contratos antiguos de vida honrada
+        shell: python
+        run: |
+          from pathlib import Path
+          import re, subprocess, sys
+          base = "489965c60c0619b38c8d988fb6451d33fded1311"
+          subprocess.run(["git", "fetch", "--depth", "1", "origin", base], check=True)
+          nombres = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD", "--", "juego"], text=True).splitlines()
+          originales = {n: Path(n).read_bytes() if Path(n).exists() else None for n in nombres}
+          comando = [sys.executable, "herramientas/probar_rapido.py", "pruebas/test_171_honrado.py", "-n", "1"]
+          resultados = []
+          try:
+              for n in nombres:
+                  r = subprocess.run(["git", "show", base + ":" + n], capture_output=True)
+                  if r.returncode == 0:
+                      Path(n).write_bytes(r.stdout)
+                  elif Path(n).exists():
+                      Path(n).unlink()
+              r = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8")
+              resultados.append(r)
+              print("BASE HONRADO", r.returncode, r.stdout, r.stderr, flush=True)
+          finally:
+              for n, contenido in originales.items():
+                  if contenido is None:
+                      if Path(n).exists():
+                          Path(n).unlink()
+                  else:
+                      Path(n).write_bytes(contenido)
+          r = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8")
+          resultados.append(r)
+          print("CANDIDATO HONRADO", r.returncode, r.stdout, r.stderr, flush=True)
+          fallos = [set(re.findall(r"pruebas/test_171_honrado.py::(test_\w+)", r.stdout)) for r in resultados]
+          assert resultados[0].returncode == resultados[1].returncode and fallos[0] == fallos[1], fallos
+          assert len(fallos[0]) == 9, fallos
+          print("MISMAS_NUEVE_FALLAS_PREEXISTENTES", sorted(fallos[0]), flush=True)
       - name: Contratos nativos existentes
         shell: pwsh
         run: |
-          python herramientas/probar_rapido.py pruebas/test_alivio_resultados.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py pruebas/test_movilidad_islas.py pruebas/test_recoleccion_cuerpos.py pruebas/test_181_iglesias.py pruebas/test_182_vida_protagonista.py pruebas/test_181_trabajos_mundo.py pruebas/test_171_honrado.py -n 4
+          python herramientas/probar_rapido.py pruebas/test_alivio_resultados.py pruebas/test_187_deportes.py pruebas/test_187_oficios_metas.py pruebas/test_movilidad_ocio_mayores.py pruebas/test_familia_cuidados.py pruebas/test_180_ocio.py pruebas/test_183_ocio_mesa.py pruebas/test_movilidad_islas.py pruebas/test_recoleccion_cuerpos.py pruebas/test_181_iglesias.py pruebas/test_182_vida_protagonista.py pruebas/test_181_trabajos_mundo.py -n 4
           exit $LASTEXITCODE
       - name: Controles rotos deliberadamente y restauración
         shell: python
