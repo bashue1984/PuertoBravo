@@ -1,5 +1,6 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
 from .i18n import tr
+from . import produccion_catalogo as PC
 import random
 
 from .adultos import FASES
@@ -816,10 +817,12 @@ def club(p, l):
 def proveedor(p, l):
     app = p.app
     j = p.j
-    ilegales = [s for s in p.dato_adulto("sustancias") if not s.get("legal")]
+    ilegales = [s for s in p.dato_adulto("sustancias") if not s.get("legal") and PC.disponible(p, s)]
 
     def comprar(s, n):
         def f():
+            if not PC.disponible(p, s):
+                return
             precio, _ = p.precio_sustancia(s["id"], l)
             if n > p.hueco_mercancia(n):                         # los límites activos de la mochila
                 app.son("error")

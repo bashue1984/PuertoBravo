@@ -13,4 +13,6 @@ class EstadoComunidad(Estado):
         ("patrimonio", "patrimonio", {}),
         ("bienestar", "bienestar_social", {}),
         ("movilidad", "apoyos_movilidad", {}),
+        ("empresa_temporal", "empresa_temporal", {}),
+        ("produccion_sustancias", "produccion_sustancias", {}),
     )

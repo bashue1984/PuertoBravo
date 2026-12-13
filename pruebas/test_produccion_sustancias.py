@@ -1,0 +1,221 @@
+"""Descubrimiento y recursos reales; el laboratorio no contiene recetas físicas."""
+import copy
+import json
+
+import pytest
+
+from juego import ciclo_vida as C, empresa_temporal as ET, laboratorio as L
+from juego import produccion_catalogo as PC
+from juego.entidades import Persona
+from juego.menus import Menu, Opcion
+from pruebas.test_historica import partida, ir
+from pruebas.test_182_trucos import _elegir
+
+
+def base(robot, pasado=False, realista=False):
+    p = partida(robot, vida_realista=realista, estres="fuerte", voces_interiores="no",
+                produccion_sustancias_historicas=True)
+    p.cfg["adultos"] = True
+    p.app.aplicar_adultos()
+    p.cfg["minijuego_laboratorio"] = False
+    p.mision = p.trabajo = None
+    p.j.dinero = 50000
+    if pasado:
+        ir(p, "nc_farmacia")
+        p.j.dinero = 50000
+        p.reloj = 12 * 60
+    return p
+
+
+def taller(p):
+    r = PC.receta(p, "laudano")
+    assert r is not None
+    s = p.sis.produccion_sustancias
+    return s, r, s.taller(r, crear=True)
+
+
+def laboratorio(robot, p, minijuego=False):
+    l = ir(p, "nc_casa_irpinia")
+    if l.id not in p.j.propiedades:
+        p.j.propiedades.append(l.id)
+    if l.id not in p.j.laboratorios:
+        p.j.laboratorios.append(l.id)
+    p.j.material = 1
+    p.cfg["minijuego_laboratorio"] = minijuego
+    ops = L.opciones_casa(p, l, Menu, Opcion)
+    assert len(ops) == 1
+    ops[0].accion()
+    assert isinstance(p.app.pila[-1], Menu)
+    _elegir(robot, "Fabricar láudano")
+    return l
+
+
+def test_definicion_legible_y_entrada_sin_descubrimiento(robot):
+    p = base(robot)
+    assert p.sustancia("laudano")["arquetipo"] == "opioide"
+    assert not PC.disponible(p, p.sustancia("laudano"))
+    assert any(s["id"] == "laudano" for s in p.dato_adulto("sustancias"))
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+    ir(p, "nc_farmacia")
+    assert PC.disponible(p, p.sustancia("laudano"))
+    s, r, t = taller(p)
+    assert isinstance(s.trabajador(r), Persona)
+    assert t["stock"] == 0 and t["producciones"] == 0
+    s.menu(p.lugares["nc_farmacia"], r)
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+    assert not ET.conocido(p, "sustancia", "laudano", "1929")
+
+
+def test_lote_nativo_consume_material_y_desbloquea_ambas_epocas(robot, monkeypatch):
+    p = base(robot, pasado=True)
+    monkeypatch.setattr(L.random, "random", lambda: .99)
+    creador = C.cuerpo(p)["id"]
+    laboratorio(robot, p)
+    unidades = int(round(4 + 12 * L.CALIDAD_SIN_MINIJUEGO))
+    assert p.j.material == 0 and p.j.sustancias["laudano"] == unidades
+    assert p.j.stats["fabricado"] == unidades
+    assert ET.conocido(p, "sustancia", "laudano", "presente")
+    assert ET.conocido(p, "sustancia", "laudano", "1929")
+    libro = copy.deepcopy(p.j.comunidad.empresa_temporal)
+    assert creador in json.dumps(libro)
+    ir(p, "casa_abuela")
+    assert any(s["id"] == "laudano" for s in p.dato_adulto("sustancias"))
+    assert PC.fabricable(p, p.sustancia("laudano"))
+    assert p.j.comunidad.empresa_temporal == libro
+    assert not p.j.sustancias.get("laudano")  # Los inventarios personales siguen separados.
+
+
+@pytest.mark.parametrize("fallo", ["abandonada", "incendio", "nuevo_cuerpo"])
+def test_lote_fallido_o_cuerpo_obsoleto_no_descubre(robot, monkeypatch, fallo):
+    p = base(robot, pasado=True)
+    laboratorio(robot, p, minijuego=True)
+    c = p.app.pila[-1]
+    assert isinstance(c, L.Coccion) and p.j.material == 0
+    if fallo == "nuevo_cuerpo":
+        assert p.sis.espiritu.renacer_hospital()
+        c.sin_minijuego()
+    elif fallo == "incendio":
+        c.alto = 7
+        monkeypatch.setattr(c.azar, "random", lambda: 0.)
+        c._fin()
+    else:
+        c._fin(abandonada=True)
+    assert not p.j.sustancias.get("laudano")
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+
+
+def test_boticario_real_termina_tras_tiempo_y_conserva_cuentas(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    q = s.trabajador(r)
+    assert isinstance(q, Persona) and q in p.personas and C.edad(p, q) >= 18
+    dinero, materiales = t["caja"], t["material"]
+    p.pasar_horas((r["minutos"] - 1) / 60)
+    assert t["stock"] == 0 and not ET.conocido(p, "sustancia", "laudano", "presente")
+    p.pasar_horas(1 / 60)
+    assert t["stock"] == r["unidades"] and t["producciones"] == 1
+    assert t["material"] == materiales - r["material"]
+    assert t["caja"] == dinero - r["coste"] and t["gastado"] == r["coste"]
+    assert ET.conocido(p, "sustancia", "laudano", "presente")
+    assert C.cuerpo(p, q)["id"] in json.dumps(p.j.comunidad.empresa_temporal)
+    assert not p.j.sustancias.get("laudano")
+
+
+@pytest.mark.parametrize("bloqueo", ["material", "caja", "hostil", "ocupado", "muerto", "opcion"])
+def test_boticario_sin_recursos_o_no_disponible_no_produce(robot, bloqueo):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    q = s.trabajador(r)
+    if bloqueo == "material":
+        t["material"] = 0
+    elif bloqueo == "caja":
+        t["caja"] = 0
+    elif bloqueo == "hostil":
+        q.hostil = True
+    elif bloqueo == "ocupado":
+        q.estado = "sigue"
+    elif bloqueo == "muerto":
+        p.herir_por_otro(q, 10000, None)
+        assert q.muerto
+    else:
+        p.cfg["produccion_sustancias_historicas"] = False
+    s.tiempo(r["minutos"])
+    assert t["stock"] == 0 and t["producciones"] == 0
+    assert not ET.conocido(p, "sustancia", "laudano", "presente")
+    if bloqueo == "muerto":
+        p.personas.remove(q)
+        assert s.trabajador(r, crear=True) is None
+
+
+def test_taller_finito_no_acumula_trabajo_sin_material(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    t["material"] = r["material"]
+    s.tiempo(r["minutos"] * 1000)
+    assert t["producciones"] == 1 and t["material"] == 0 and t["minutos"] == 0
+    t["material"] = r["material"]
+    s.tiempo(1)
+    assert t["producciones"] == 1
+    s.tiempo(r["minutos"] - 1)
+    assert t["producciones"] == 2
+
+
+def test_guardar_reencarnar_y_viajar_no_duplican_descubrimiento_o_recursos(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    s.tiempo(r["minutos"])
+    esperado = copy.deepcopy(t)
+    descubrimiento = copy.deepcopy(p.j.comunidad.empresa_temporal)
+    datos = json.loads(json.dumps(p.a_dict()))
+    p.cargar_dict(datos)
+    s = p.sis.produccion_sustancias
+    actual = s.taller(r)
+    assert actual["stock"] == esperado["stock"] and actual["caja"] == esperado["caja"]
+    assert p.j.comunidad.empresa_temporal == descubrimiento
+    assert p.sis.espiritu.renacer_hospital()
+    assert s.taller(r)["stock"] == esperado["stock"]
+    ir(p, "casa_abuela")
+    assert ET.conocido(p, "sustancia", "laudano", "presente")
+    assert s.taller(r)["caja"] == esperado["caja"]
+    ir(p, "nc_farmacia")
+    assert s.taller(r)["stock"] == esperado["stock"]
+    cuerpos = [C.cuerpo(p, q)["id"] for q in p.personas]
+    assert cuerpos.count(esperado["cuerpo"]["id"]) == 1
+
+
+def test_comprar_existencias_reales_no_consume_ni_alivia(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    s.tiempo(r["minutos"])
+    l = p.lugares["nc_farmacia"]
+    p.j.x, p.j.y = l.x, l.y
+    m = s.menu(l, r)
+    op = next(o for o in m.opciones if o.texto.startswith("Comprar una unidad"))
+    dinero, caja, stock = p.j.dinero, t["caja"], t["stock"]
+    p.mv()["estres"] = 80
+    op.accion()
+    precio = p.sustancia("laudano")["precio"]
+    assert p.j.dinero == dinero - precio and t["caja"] == caja + precio
+    assert t["stock"] == stock - 1 and p.j.sustancias["laudano"] == 1
+    assert p.mv()["estres"] == 80 and not p.j.efectos
+    p.consumir("laudano")
+    from juego import mente
+    assert p.j.sustancias["laudano"] == 0
+    assert p.mv()["estres"] == 80 - mente.AJE("terapia_alivio")
+    assert p.j.adiccion["laudano"] > 0 and p.j.efectos[0]["id"] == "laudano"
+    t["stock"] = 0
+    antes = p.j.dinero
+    op.accion()
+    assert p.j.dinero == antes and not p.j.sustancias["laudano"]
+
+
+def test_taller_invalido_no_recrea_dinero_y_red_no_produce(robot):
+    p = base(robot, pasado=True, realista=True)
+    s, r, t = taller(p)
+    t["caja"] = float("nan")
+    s.tiempo(r["minutos"])
+    assert s.taller(r, crear=True) is None and t["stock"] == 0
+    t["caja"] = 100
+    p.en_servidor = True
+    s.tiempo(r["minutos"])
+    assert t["stock"] == 0 and not PC.disponible(p, p.sustancia("laudano"))

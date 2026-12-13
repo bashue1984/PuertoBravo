@@ -108,6 +108,9 @@ class ProduccionSustancias(Subsistema):
     def mapa(self):
         self.guardar()
         self.actores.clear()
+        if self.activo():
+            for r in recetas(self.p):
+                self.trabajador(r, crear=self.lugar(r) is not None)
 
     def tiempo(self, minutos, dt=0.0):
         p = self.p

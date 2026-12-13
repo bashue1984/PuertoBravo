@@ -17,7 +17,6 @@ from . import encuentros
 from . import pareja_se_entera
 from . import infancia_pertenencias as IP
 from . import estres_personas as EP
-from . import produccion_catalogo as PC
 
 CAPACIDAD = 100         # unidades de mercancía que caben en la mochila
 
@@ -52,8 +51,6 @@ class Adultos:
 
     def dato_adulto(self, clave):
         datos = self.datos.get("adultos", {}).get(clave, [])
-        if clave == "sustancias":
-            return [s for s in datos if PC.disponible(self, s)]
         if clave == "personas":                                 # y la gente de la calle con la que te has dado el número (1.7.7)
             contactos = [r["contacto"] for r in self.j.relaciones.values() if isinstance(r.get("contacto"), dict) and r["contacto"].get("id")]
             if contactos:
@@ -65,7 +62,7 @@ class Adultos:
         return datos
 
     def sustancia(self, ident):
-        return next((s for s in self.datos.get("adultos", {}).get("sustancias", []) if s["id"] == ident), None)
+        return next((s for s in self.dato_adulto("sustancias") if s["id"] == ident), None)
 
     def arquetipo(self, s):
         """El arquetipo de una sustancia (sustancias.json), o None si no dice ninguno (un mod antiguo)."""
