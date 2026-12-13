@@ -18,6 +18,10 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
     mapa_cargado restaura actores propios después de un cambio de mapa, sin argumentos.
     pasar_horas  al pasar horas de golpe sin jugar (dormir, esperar, comer, el hospital...), con horas= y dormir=; solo
                  sin conexión, porque en un servidor el reloj es de todos (Partida.pasar_horas).
+    viaje_temporal_preparar antes de guardar el perfil y salir del vehículo, con viaje= (id, numero, linea,
+                 origen, destino, cuerpo_id y dia). salida_vigente comprueba el registro de salida.
+    viaje_temporal_completado después de activar el cuerpo de destino, con viaje= (los datos anteriores y
+                 cuerpo_destino). vigente comprueba la llegada; cada oyente conserva su recibo de aplicación.
     epoca_cambia al cruzar de una época a otra (epocas.al_cambiar_mapa), con antes= y despues= (el año, o None para hoy) y
                  textos= (la lista de lo que dirá la voz al llegar, a la que se puede añadir una frase).
     evento       cada evento público del vigía (vigia.py, 1.8.6), con cual= (su nombre: hora, llueve, entra_lugar, detenido...,

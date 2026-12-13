@@ -41,7 +41,8 @@ def carga(p):
         return (ET.definicion(p, categoria, ident) or {}).get("nombre", ident)
 
     def fila(tipo, ident, pieza, n=1):
-        return Opcion(tr("Preparar {nombre}: {n}.").format(nombre=nombre(tipo, ident), n=n),
+        etiqueta = pieza.get("nombre", ident) if tipo == "plato" else nombre(tipo, ident)
+        return Opcion(tr("Preparar {nombre}: {n}.").format(nombre=etiqueta, n=n),
             lambda: hacer(C.guardar, tipo, ident, pieza=pieza),
             ayuda=tr("Aparta esta existencia de tu inventario para el próximo cruce real. Puedes recuperarla antes de viajar. No la copia ni desbloquea producción."))
 
@@ -57,12 +58,14 @@ def carga(p):
         for pieza in j.mochila:
             ops.append(fila("valor", pieza["id"], pieza))
         for pieza in j.encima:
-            if not pieza.get("plato") and C._cantidad(pieza.get("n")):
-                ops.append(fila("producto", pieza["id"], pieza, pieza["n"]))
+            if C._cantidad(pieza.get("n")):
+                tipo = "plato" if pieza.get("plato") else "producto"
+                ops.append(fila(tipo, pieza.get("plato") or pieza["id"], pieza, pieza["n"]))
         for entrada in C.consultar(p):
             if entrada.get("cuerpo") == cuerpo["id"] and entrada.get("era") == era:
                 ops.append(Opcion(tr("Recuperar carga: {nombre}.").format(
-                    nombre=nombre(entrada["tipo"], entrada["ident"])),
+                    nombre=(entrada["datos"].get("nombre", entrada["ident"]) if entrada["tipo"] == "plato"
+                            else nombre(entrada["tipo"], entrada["ident"]))),
                     lambda ident=entrada["id"]: hacer(C.retirar, ident),
                     ayuda=tr("Devuelve esta pieza exacta si hay espacio. Si ya tienes el mismo modelo de arma, guarda primero el que llevas; ninguna pieza se destruye.")))
         return ops or [Opcion(tr("No hay carga disponible."))]

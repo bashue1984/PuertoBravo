@@ -245,3 +245,15 @@ def test_cruces_reales_unicos_y_repetir_llegada_no_emite(robot):
     q = robot.p
     assert ET.consultar(q)["viajes"]["ultimo"] == ultimo
     assert not VT.llegar(q)
+
+
+def test_plato_conserva_calidad_y_caducidad_al_cruzar(robot):
+    p = partida(robot)
+    pieza = {"plato": "tortilla", "n": 2, "nombre": "Tortilla especial", "cad": p.dia + 3,
+             "hambre": 70, "sed": 0, "salud": 13, "animo": 4}
+    p.j.encima.append(pieza)
+    assert CE.guardar(p, "plato", "tortilla", pieza=pieza)
+    assert pieza not in p.j.encima
+    pasado(p)
+    assert p.j.encima.count(pieza) == 1
+    assert not CE.consultar(p)
