@@ -66,6 +66,23 @@ Derive the label from the building's native era metadata, not the current player
 
 These labels clarify existing cross-era management. They do not change current titles, purchases, upgrades, property income, genuine round-trip payouts or their saved deduplication receipts. Any separate physical travel action retains its existing requirements and explicit wording.
 
+## Separate movement-direction preferences
+
+Provide four independently saved cardinal-versus-turn settings: **Walking**, **Driving**, **Swimming** and **Flying**. Players may choose a different control style for each; changing one must not change the other three. Walking also governs ordinary running. Retain the existing turn-based behavior when that mode is selected.
+
+In cardinal mode, arrows consistently mean **Up = north, Down = south, Right = east, Left = west**, using the world's cardinal directions rather than the actor's heading. The actual native movement mode selects the saved preference:
+
+- Walking applies while on foot on the ground.
+- Driving applies to vehicles moving on the ground, including aircraft and other flyable vehicles until they actually take off.
+- Swimming applies to a swimmer and to vehicles operating in their native water-travel mode.
+- Flying applies to unassisted flight, jetpacks and vehicles that are actually airborne.
+
+Arming flight mode or selecting a flyable vehicle is not itself a takeoff. Landing, entering or leaving water, boarding, disembarking and changing bodies must select the correct preference without copying it into another setting or losing the saved choices.
+
+A genuine fresh key press after release should produce an immediate native movement step without waiting for the movement cooldown. Holding an arrow should continue walking, running, swimming or flying at that mode's normal repeat rate. Operating-system key auto-repeat while the key remains held must not be counted as new manual presses. Base held movement on elapsed player movement time and the native rate, not the number of key events or rendered frames; prevent runaway acceleration and duplicate steps from the same press.
+
+This changes directional input and fresh-press handling, not movement permissions. Preserve collisions, terrain and doorway access, real ability limits, engine and takeoff requirements, vertical controls, native autopilot behavior and existing world-time versus player-time semantics. Blocked movement remains blocked. Menu focus, pauses, focus loss and body or vehicle handoffs must not leave a held key acting on the wrong player, vehicle or screen.
+
 ## Manual shifts and world-time controls
 
 Manual work screens, starting with the grocery shift, must leave **Backspace** available for the existing world-time controls whenever their current permissions allow it. Opening that control must not abandon the shift, discard an order, replace its active player or create a second shift. Returning restores the same order and menu context. Do not grant time cheats to a mode or player that currently lacks permission.
@@ -95,6 +112,8 @@ Use the native separation between world time and player input. Do not add an unr
 | Real purchases and interruptions | Finite NPC money, shop stock and service capacity change once for a completed transaction; acquired goods are actually used when appropriate. Unaffordable, cancelled, closed-shop, interrupted, stolen/occupied/destroyed-vehicle and save/reload cases conserve ownership and contents. |
 | Bounded simulation | Detailed active routes respect native traffic and vehicle modes without forcing all offscreen NPCs to tick. Resume reconciles canonical records; inactive-era routines do not advance. |
 | Remote era labels | From 1929, remote-only present buildings say Present day; from the present, remote-only historical buildings say 1929 / Past era. Help distinguishes management from physical access, and titles, upgrades and payout receipts remain unchanged. |
+| Movement preferences | Save four independent Walking, Driving, Swimming and Flying settings; verify all four cardinal arrows and existing turn behavior. Real ground/water/air transitions, including a landed aircraft, select the correct preference without changing the others. |
+| Fresh and held inputs | One genuine press/release yields one immediate permitted native step; held arrows retain the normal mode rate across frame rates and OS repeat settings. Blocked movement, focus loss, menus, body/vehicle handoffs and slow/stopped world time preserve native ownership and movement limits. |
 | Work controls | Backspace opens and closes the native time controls during a real grocery order without cancelling or cloning the shift. Existing permission denial still works. |
 | Timing | Normal, slow and stopped world time affect patience and shift timers proportionally; valid manual inputs still work, including at zero. Resume and reload do not replay elapsed events or rewards. |
 | Accessible presentation | Keyboard and controller paths, screen-reader text, F1 help, landmarks and actual spatial sounds make the interior navigable without sight. |
