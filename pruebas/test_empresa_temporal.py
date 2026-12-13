@@ -93,7 +93,7 @@ def test_trabajador_real_y_muerto_no_producen_dos_veces(robot):
 
 def test_observador_no_produce_pero_trabajador_real_si(robot):
     p = partida(robot, trucos=False)
-    p.j.comunidad.alma["fin_1929"] = True
+    assert p.sis.espiritu.desbloquear_1929()
     assert p.sis.espiritu.entrar()
     assert ET.preparar(p, "arma", "pistola") is None
     q = Persona("peaton", p.j.x, p.j.y, "Trabajador")
@@ -257,3 +257,31 @@ def test_plato_conserva_calidad_y_caducidad_al_cruzar(robot):
     pasado(p)
     assert p.j.encima.count(pieza) == 1
     assert not CE.consultar(p)
+
+
+def test_llegada_reentrante_se_rechaza_sin_duplicar_eventos(robot):
+    p = partida(robot)
+    llamadas = []
+    def reentrar(viaje):
+        llamadas.append(viaje["id"])
+        assert not VT.llegar(p, viaje)
+    p.eventos.escuchar("viaje_temporal_completado", reentrar)
+    pasado(p)
+    assert len(llamadas) == 1
+    assert not getattr(p, "_llegada_temporal_en_curso", False)
+    assert ET.consultar(p)["viajes"]["pendiente"] is None
+
+
+def test_salida_revalida_cuerpo_despues_de_callbacks(robot, monkeypatch):
+    p = partida(robot)
+    linea = V.crear_linea(p)
+    original = copy.deepcopy(linea["perfiles"])
+    def cambiar(viaje):
+        p.j.comunidad.ciclo_vida["jugador"] = copy.deepcopy(C.cuerpo(p))
+    def captura_prohibida():
+        pytest.fail("Una salida obsoleta no prepara el reemplazo de cuerpo")
+    p.eventos.escuchar("viaje_temporal_preparar", cambiar)
+    monkeypatch.setattr(p.sis.espiritu, "preparar_cambio", captura_prohibida)
+    assert not p.sis.historica.preparar_mapa(p.lugares["pb1929_casa_familiar"].mapa)
+    assert linea["perfiles"] == original
+    assert p.sis.historica.pendiente is None

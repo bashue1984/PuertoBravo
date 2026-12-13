@@ -43,9 +43,13 @@ class Historica(Subsistema):
             return False
         linea = V.actual(p) or V.crear_linea(p)
         origen, destino = V.epoca(p), V.epoca(p, mapa_id)
+        jugador, cuerpo, mundo = p.j, C.cuerpo(p), p.mundo
         viaje = VT.preparar(p, linea, origen, destino)
         if viaje is not None:
             p.eventos.emitir("viaje_temporal_preparar", viaje=copy.deepcopy(viaje))
+            if (p.app.partida is not p or p.j is not jugador or C.cuerpo(p) is not cuerpo
+                    or p.mundo is not mundo or V.actual(p) is not linea or not VT.salida_vigente(p, viaje)):
+                return False
         self.guardar()
         # El transporte explícito se prepara antes de guardar el cuerpo de origen.
         if p.j.veh is not None:

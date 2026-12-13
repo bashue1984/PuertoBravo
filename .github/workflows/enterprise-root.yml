@@ -35,3 +35,27 @@ jobs:
         run: python -m ruff check --select E9,F63,F7,F82 juego/empresa_temporal.py juego/viajes_temporales.py juego/carga_epocas.py juego/menus_empresa_temporal.py pruebas/test_empresa_temporal.py
       - name: Native era and enterprise regressions
         run: python -m pytest pruebas/test_empresa_temporal.py pruebas/test_historica.py -q --tb=short
+      - name: Detect missing unlocks, cargo duplication and reentrant arrivals
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+          controls = [
+              ("juego/empresa_temporal.py", '    planos[recibo.ident] = {"epocas": list(EPOCAS),', '    return False\n    planos[recibo.ident] = {"epocas": list(EPOCAS),', "test_consulta_pura_y_resultado_bidireccional"),
+              ("juego/carga_epocas.py", "        del j.armas[ident]", "        pass  # broken cargo copy", "test_carga_mueve_pieza_real_y_no_reaparece_en_origen"),
+              ("juego/viajes_temporales.py", ' or getattr(p, "_llegada_temporal_en_curso", False)', "", "test_llegada_reentrante_se_rechaza_sin_duplicar_eventos"),
+          ]
+          for path, before, after, case in controls:
+              target = Path(path)
+              original = target.read_text(encoding="utf-8")
+              assert before in original, path
+              try:
+                  target.write_text(original.replace(before, after), encoding="utf-8")
+                  result = subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_empresa_temporal.py", "-q", "--tb=short", "-k", case], check=False)
+                  if result.returncode != 1:
+                      raise AssertionError((path, result.returncode))
+                  print("Detected broken control:", path)
+              finally:
+                  target.write_text(original, encoding="utf-8")
+          subprocess.run([sys.executable, "-m", "pytest", "pruebas/test_empresa_temporal.py", "-q", "--tb=short"], check=True)
