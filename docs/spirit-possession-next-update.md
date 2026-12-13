@@ -10,12 +10,12 @@ The possessed person keeps their own health, injuries, disease, age, skills, equ
 
 When the host dies, only that real body dies. The player returns to spirit form unharmed at its location, including the actual interior, vehicle and era context. Do not invoke the player's hospital/heir/New Game route, multiply progression, create a mortal double or count the transfer as a reincarnation.
 
-Add an explicit voluntary release action for a living host. The released NPC resumes with the consequences of what happened while possessed; releasing them does not restore health, refund spending, refill inventory or reset their crime record.
+Add an explicit voluntary release action for a living host. Both voluntary release and host death transfer the NPC's actual remaining belongings to the spirit exactly once. Consume the canonical cash, equipment, ammunition and item holdings, with no duplicated floor loot or second transfer on repeated callbacks. This supernatural handover is not a robbery event. The released NPC resumes with the consequences of what happened while possessed; releasing them does not restore health, refund spending, refill inventory or reset their crime record.
 
 ## Ownership and lifecycle design requirements
 
 - Operate the same canonical NPC, not a copied player profile or disposable duplicate.
-- Preserve the spirit's identity, inventory, money, soul memories and permissions separately from the host.
+- Preserve the spirit's identity, soul memories and permissions. Keep its inventory and money separate during control; add the host's remaining real belongings only at the one-time exit handover.
 - Exactly one controller owns the host during possession. Suspend its ordinary AI and resolve mission, custody, passenger/driver and other controller conflicts deliberately.
 - Host damage and death use native NPC outcomes, including real drops and mission consequences once. The spirit remains unharmed and receives no duplicate inventory or rewards.
 - Restore the previous spirit location from the host's actual position at release, not the point where possession began.
@@ -34,8 +34,8 @@ Internal policy still to resolve from the native systems: eligible host/controll
 1. Enter a civilian, hostile NPC and police officer from spirit form with Spirit powers enabled; reject entry without that permission.
 2. Verify the same canonical target and real inventory/vehicle relationship before, during and after control.
 3. Enable the existing player protection and resource cheats before entry. In the host, normal damage, exhaustion, finite ammunition/items and native action limits still apply.
-4. Kill the host through native damage. It dies and drops its real contents once; the player is an unharmed spirit at the correct context and position.
-5. Release a living host. Its injuries, spending and crime consequences remain; the spirit's separate possessions are unchanged.
+4. Kill the host through native damage. Its real contents transfer once without duplicated drops; the player is an unharmed spirit at the correct context and position.
+5. Release a living host. Its injuries, spending and crime consequences remain; the spirit receives the host's remaining real possessions once without a robbery report.
 6. Reject stale target/menu/body callbacks and duplicate release/death notifications.
 7. Save/load during supported possession, change vehicle/interior context and disable Spirit powers without losing or duplicating either identity.
 8. Confirm no hospital/heir/reincarnation progression, new double, copied NPC body, repeated reward or duplicated loot is created by entry/exit.

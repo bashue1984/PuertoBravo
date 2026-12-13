@@ -4,7 +4,7 @@ import copy
 import pygame
 import pytest
 
-from juego import combate_interiores as CI, necesidades_npc as N
+from juego import combate_interiores as CI, necesidades_npc as N, seleccion_robo
 from juego.entidades import Persona, Objeto
 from juego.menus import Menu, Opcion
 
@@ -128,7 +128,8 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     p.truco_alternar("robar_objetivo")
     p.j.armas["pistola"] = {"cargador": 10, "reserva": 0}
     s = abrir(p, l)
-    s.objetivo = q
+    robot.tecla(pygame.K_q, pygame.KMOD_SHIFT)
+    assert s.objetivo is q
     robot.tecla(pygame.K_i)
     menu = p.app.pila[-1]
     menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Armas")
@@ -137,6 +138,8 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     armas.i = next(i for i, o in enumerate(armas.opciones) if o.texto.startswith(p.armas_d["pistola"]["nombre"]))
     robot.tecla(pygame.K_RETURN)
     assert p.app.pila[-1] is s and p.j.arma == "pistola"
+    with s.contexto():
+        assert seleccion_robo.obtener_seleccion(p) is q
     robot.tecla(pygame.K_e)
     dinero = p.j.dinero
     assert q.tr_robo_tomado

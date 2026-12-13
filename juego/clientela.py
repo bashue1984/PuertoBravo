@@ -31,7 +31,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import dependiente, locales
+from . import dependiente, locales, turno_tiempo
 from .encuentros import dia_semana
 
 AJ = Ajustes("clientela", {
@@ -244,7 +244,7 @@ class Clientela(Subsistema):
         for l, e in self.negocios():
             if not self.abierto(l, hora):
                 continue
-            if getattr(p, "_local", None) is l and len(p.app.pila) > 1:
+            if turno_tiempo.atendiendo(p, l) or getattr(p, "_local", None) is l and len(p.app.pila) > 1:
                 continue                                       # le atiendes tú: el mostrador ya gasta lo suyo
             mo = locales.mostrador_local(p, l)
             secs = [s for s, _ in dependiente.catalogo(p, l, mo) if e.get("vendes") is None or s["id"] in e["vendes"]]

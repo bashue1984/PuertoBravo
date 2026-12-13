@@ -10649,6 +10649,7 @@
       "genero_tope": 8,
       "genero_coste": 45,
       "charla_minutos": 20,
+      "paciencia_segundos": 30,
       "nota_inicio": 60,
       "nota_contento": 6,
       "nota_enfado": 8,

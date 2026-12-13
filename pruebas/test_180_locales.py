@@ -224,7 +224,7 @@ def test_clientes_especiales(robot):
     t = con("ladron", 6)
     t.rng = Siempre(0.99)
     for _ in range(3):
-        t.paso()
+        t.esperar(30)
     assert not t.cliente["sospecha"]
     # el maleducado y el charlatán
     t = con("maleducado")
@@ -233,10 +233,10 @@ def test_clientes_especiales(robot):
     t = con("charlatan")
     t.charla("escuchar")
     assert t.cliente["charla"] == "escuchar"
-    # con prisa: si das demasiados pasos, se va
+    # con prisa: si consume su tiempo de espera, se va
     t = con("prisa")
     for _ in range(t.cliente["paciencia"] + 1):
-        t.paso()
+        t.esperar(30)
     assert t.cliente is None and t.enfadados == 1
 
 

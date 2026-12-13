@@ -6,7 +6,7 @@ import pygame
 import pytest
 
 from juego import agua_libre as A, config, movilidad_personal as MP, movimiento_modos as MM
-from juego import equipo_especial as E, menus_juego, i18n
+from juego import equipo_especial as E, menus_juego, i18n, vuelo_libre as VL
 from juego.entidades import Jugador
 from juego.menus import Menu, Opcion
 from pruebas.ayudas.menus import _camino, _ir_a
@@ -202,7 +202,8 @@ def test_fluido_giros_conserva_marcha_relativa_sin_modificar_otra_opcion(robot, 
     assert p.cfg["movimiento"] == "brujula"
 
 
-def test_avion_en_tierra_usa_conduccion_y_solo_d_cambia_a_vuelo(robot):
+@pytest.mark.parametrize("conservar", [False, True])
+def test_avion_en_tierra_usa_conduccion_y_solo_d_cambia_a_vuelo(robot, conservar):
     p, v = _preparar(robot)
     p.cfg["movimiento_vehiculo"], p.cfg["movimiento_aire"] = "brujula", "giro"
     _pulsar(p, pygame.K_RIGHT)
@@ -213,8 +214,14 @@ def test_avion_en_tierra_usa_conduccion_y_solo_d_cambia_a_vuelo(robot):
     assert v.alt == 0. and MM.modo(p) == "tierra"
     _hasta(robot, lambda: v.fase == "vuelo")
     assert MM.modo(p) == "aire" and MM.preferencia(p) == "giro"
-    assert p.vuelo_aterrizar(v)  # Descenso nativo sin la petición F de bajar al tocar.
+    if conservar:
+        _poner(p, VL.ATERRIZAJE)
+    assert p.vuelo_aterrizar(v)
     _hasta(robot, lambda: v.alt == 0., segundos=30)
+    if not conservar:
+        assert p.j.veh is None and MM.modo(p) == "pie"
+        p._subir(v, False, callar=True)
+    assert p.j.veh is v and v.fase == "tierra"
     assert MM.modo(p) == "tierra" and MM.preferencia(p) == "brujula"
 
 
@@ -363,8 +370,7 @@ def test_mando_mantenido_en_menu_necesita_un_borde_fisico_nuevo(robot):
     p.conducir(.05)
     assert v.vel < velocidad
     md.eje("ly", 0.)
-    md.actualizar(.05)
-    md.eje("ly", -1.)
+    md.eje("ly", -1.)  # El centro y la nueva presión llegan antes del siguiente fotograma.
     md.actualizar(.05)
     assert p.app._movimiento_secuencia > secuencia
     assert MM.direccion(p, p.app.teclas) == pygame.K_UP

@@ -6,7 +6,7 @@ import sys
 import pygame
 
 from . import NOMBRE, VERSION, rutas
-from . import menus_juego, mundo, packs, registro, sintesis, movimiento_modos
+from . import menus_juego, mundo, packs, registro, sintesis, movimiento_modos, turno_tiempo
 from .audio import Mezclador
 from .config import Config
 from .mando import Mando
@@ -412,6 +412,7 @@ class App:
             self.mez.mundo_pausado = getattr(cima, "pausa_mundo", True)
             self.mando.actualizar(dt)
             cima.actualizar(dt)
+            turno_tiempo.actualizar_turno(self, dt)
             if self.partida is not None:
                 self.partida.red_paso(dt)          # los amigos conectados siguen oyéndote aunque tengas un menú abierto
             self._musica(dt)

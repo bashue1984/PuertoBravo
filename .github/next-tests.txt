@@ -20,3 +20,12 @@ pruebas/test_actualizador.py
 pruebas/test_cheats_actualizaciones.py
 pruebas/test_espacio_actualizacion.py
 pruebas/test_combate_interiores.py
+pruebas/test_turno_tiempo.py
+pruebas/test_180_locales.py
+pruebas/test_menus_locales.py
+pruebas/test_186_clientela.py
+pruebas/test_trucos_tiempo.py
+pruebas/test_reloj_subsistemas.py
+pruebas/test_reloj_epocas.py
+pruebas/test_184_epocas.py
+pruebas/test_vida_epocas_pausa.py

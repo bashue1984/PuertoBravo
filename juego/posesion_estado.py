@@ -1,0 +1,22 @@
+"""Consultas del controlador corporal sin importar sus adaptadores."""
+def sistema(p):
+    return getattr(getattr(p, "sis", None), "posesion", None)
+
+
+def activa(p):
+    s = sistema(p)
+    return bool(s is not None and s.activa())
+
+
+def actor(p):
+    s = sistema(p)
+    return s.actor() if s is not None else None
+
+
+def firma(p):
+    s = sistema(p)
+    return s.generacion if s is not None else None
+
+
+def controlado(p, q):
+    return actor(p) is q

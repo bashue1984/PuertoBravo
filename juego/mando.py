@@ -707,6 +707,9 @@ class Mando:
         valor = max(-1.0, min(1.0, valor))
         antes = self.ejes[nombre]
         self.ejes[nombre] = valor
+        retenida = getattr(self, "_direccion_retenida", None)
+        if nombre in ("lx", "ly") and retenida is not None and MM.palanca(self) != retenida:
+            self._direccion_retenida = None  # También ve un centro y nueva pulsación entre fotogramas.
         if nombre in ("lt", "rt"):              # los gatillos se tratan como botones
             if antes < 0.3 <= valor:
                 self.boton(nombre, True)

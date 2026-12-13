@@ -26,7 +26,7 @@ import random
 
 import pygame
 
-from . import sistemas
+from . import sistemas, turno_tiempo
 from .ajustes import Ajustes
 from .menus import Menu, Opcion
 
@@ -35,7 +35,7 @@ AJ = Ajustes("dependiente", {
     "extra_contento": 5, "extra_caja": 15, "nota_buena": 70, "nota_mala": 40, "servicio_extra": 1, "horas": 8, "prob_tarea": 70,
     "prob_queja_precio": 60, "ladron_parar": 65, "ladron_dano": 12, "ladron_policia": 75, "ladron_pista": 70, "descuento_pct": 10,
     "prestigio_ayuda": 1, "prestigio_ladron": 1, "propina_max": 2, "en_persona_pct": 150, "margen_propio": 40, "genero_tope": 8,
-    "genero_coste": 45, "charla_minutos": 20,
+    "genero_coste": 45, "charla_minutos": 20, "paciencia_segundos": 30,
     "nota_inicio": 60, "nota_contento": 6, "nota_enfado": 8, "nota_error": 4, "nota_tarea": 4, "nota_pendiente": 3, "nota_ladron": 6,
 }, {
     "billetes": ["5", "10", "20", "50"],
@@ -166,6 +166,9 @@ class Turno:
 
     def __init__(self, p, l, mo, propio=None, rng=None):
         self.p, self.l, self.mo = p, l, mo
+        self.contexto = turno_tiempo.Contexto(p)
+        self.minutos_servidos = 0.0
+        self.resultado = None
         self.propio = propio                                     # el estado del local (locales.py) si es tuyo, o None
         self.rng = rng or random.Random()
         precios = (propio or {}).get("precios", "normales")
@@ -192,6 +195,16 @@ class Turno:
         self.llevas = {}
         self.tareas = []
         self.terminado = False
+
+    def vigente(self):
+        return self.contexto.vigente() and not self.terminado
+
+    def avanzar_horas(self, horas):
+        antes = self.p.reloj
+        turno_tiempo.pasar_horas(self, horas)
+        if self.contexto.vigente():
+            self.minutos_servidos += (self.p.reloj - antes) % 1440
+        return self.vigente()
 
     # ------------------------------------------------------------------ clientes
     def quedan(self):
@@ -275,22 +288,25 @@ class Turno:
         return _junta(self.arts[aid][1]["nombre"].lower() if k == 1 else tr("{n} de {cosa}").format(n=k, cosa=self.arts[aid][1]["nombre"].lower())
                       for aid, k in self.llevas.items())
 
-    def paso(self):
-        """Te mueves por la tienda: el cliente espera, y si es un ladrón, quizá lo notas. Devuelve la frase, o vacía."""
+    def esperar(self, segundos):
+        """La paciencia consume tiempo de mundo, nunca pulsaciones del jugador."""
         c = self.cliente
         if not c or c["fase"] != "pide" or c["ayudado"]:
             return ""
-        c["pasos"] += 1
+        antes = c["pasos"]
+        c["pasos"] += max(0, segundos) / AJ("paciencia_segundos")
         partes = []
-        if c["clase"] == "ladron" and not c["sospecha"] and self.rng.random() * 100 < AJ("ladron_pista"):
+        pistas = max(0, min(int(c["pasos"]), c["paciencia"]) - int(antes))
+        if (c["clase"] == "ladron" and not c["sospecha"]
+                and any(self.rng.random() * 100 < AJ("ladron_pista") for _ in range(pistas))):
             c["sospecha"] = True
             sec = self.arts[c["robado"]][0]["nombre"]
             partes.append(_frase(c["tipo"].get("extra") or [tr("Desde {seccion} oyes algo raro: alguien se ha guardado algo.")], self.rng, seccion=sec)
                           + " " + tr("Al volver al mostrador podrás pararle o llamar a la policía."))
-        if c["pasos"] == c["paciencia"] // 2 + 1 and not c["aviso"]:
+        if c["pasos"] >= c["paciencia"] / 2 and not c["aviso"]:
             c["aviso"] = True
             partes.append(_frase(AJ.lista("frases_impaciente"), self.rng))
-        if c["pasos"] > c["paciencia"]:
+        if c["pasos"] >= c["paciencia"]:
             partes.append(self._se_va())
         return " ".join(partes)
 
@@ -347,7 +363,8 @@ class Turno:
         c["ayudado"] = True
         faltan = {aid: k for aid, k in c["pide"].items() if self._stock(aid) >= k}
         self.llevas = dict(faltan)
-        self.p.pasar_horas(AJ("charla_minutos") / 60.0)
+        if not self.avanzar_horas(AJ("charla_minutos") / 60.0):
+            return ""
         self.ayudados += 1
         return _frase(c["tipo"].get("extra") or [tr("Le acompañas despacio y le ayudas a encontrarlo todo.")], self.rng) + " " + tr("Ya lo tienes todo en el mostrador.")
 
@@ -358,7 +375,8 @@ class Turno:
             return ""
         c["charla"] = como
         if como == "escuchar":
-            self.p.pasar_horas(AJ("charla_minutos") / 60.0)
+            if not self.avanzar_horas(AJ("charla_minutos") / 60.0):
+                return ""
             c["paciencia"] += 4
             return tr("Le escuchas un rato. Se le ilumina la cara.")
         if como == "cortar":
@@ -595,7 +613,8 @@ class Turno:
                 self._ladron_se_va()
         elif que == "policia":
             self.p.son("sirena", cat="interfaz", vol=0.4)
-            self.p.pasar_horas(0.5)
+            if not self.avanzar_horas(0.5):
+                return ""
             if self.rng.random() * 100 < AJ("ladron_policia"):
                 frase = tr("Llamas a la policía. Una patrulla le alcanza a la vuelta de la esquina y te devuelven {cosa}.").format(cosa=a["nombre"].lower() if a else tr("lo robado"))
                 self._ladron_parado()
@@ -724,6 +743,7 @@ class PantallaTurno(sistemas.Interior):
     def __init__(self, p, turno, al_terminar):
         self.p, self.app, self.l, self.acciones = p, p.app, turno.l, {}
         self.turno = turno
+        self._turno_manual = self
         self.al_terminar = al_terminar
         sitio = turno.mo.get("sitio") or tr("el mostrador")
         self.habitaciones = ([(sitio, tr("Aquí atiendes a los clientes y está la caja."), "mostrador")]
@@ -733,6 +753,9 @@ class PantallaTurno(sistemas.Interior):
         self.visto = False
         self.salir_avisado = False
         self.pared = tr("Pared. No hay más tienda por ese lado.")
+
+    def vigente(self):
+        return self.turno.vigente() and self in self.app.pila
 
     def _tecla_pide(self):
         md = getattr(self.app, "mando", None)
@@ -744,7 +767,7 @@ class PantallaTurno(sistemas.Interior):
                 tr("ves lo que hay y coges lo que pide el cliente") if isinstance(que, tuple) else tr("colocas los pedidos que llegan"))
         return tr("Estás trabajando en {lugar}. Flechas izquierda y derecha para ir de una sección a otra, Intro para usar el sitio donde estás, {tecla} para oír qué pide el cliente, "
                   "qué llevas y las tareas pendientes, y Escape para terminar la jornada. Ahora estás en {sitio}: con Intro, {aqui}. En cada sección, Intro o flecha derecha coge un artículo y "
-                  "flecha izquierda lo devuelve. Cada paso que das, el cliente espera: no le hagas esperar demasiado.").format(lugar=self.l.nombre, tecla=self._tecla_pide(), sitio=nombre, aqui=aqui)
+                  "flecha izquierda lo devuelve. La paciencia depende del tiempo del mundo, también en los menús del mostrador. Retroceso abre el control del tiempo cuando está permitido; Escape vuelve al mismo pedido.").format(lugar=self.l.nombre, tecla=self._tecla_pide(), sitio=nombre, aqui=aqui)
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
@@ -768,6 +791,11 @@ class PantallaTurno(sistemas.Interior):
         return frase
 
     def tecla(self, ev):
+        if not self.vigente():
+            return
+        if ev.key == pygame.K_BACKSPACE:
+            turno_tiempo.abrir_reloj(self)
+            return
         if ev.key in (pygame.K_c, pygame.K_TAB):
             self.app.son("cesta", vol=0.5)
             self.app.decir(self.turno.pide_txt() + " " + self.turno.tareas_txt(), True)
@@ -781,12 +809,7 @@ class PantallaTurno(sistemas.Interior):
                 self.app.decir(tr("¿Terminar ya la jornada? Cierras la caja con lo hecho y los clientes que falten cuentan en contra. Pulsa Escape otra vez para terminar, o cualquier otra tecla para seguir."), True)
             return
         self.salir_avisado = False
-        antes = self.i
         super().tecla(ev)
-        if self.i != antes and self in self.app.pila:
-            frase = self.turno.paso()
-            if frase:
-                self.app.decir(frase)
 
     def _usar(self):
         que = self.habitaciones[self.i][2]
@@ -829,8 +852,7 @@ class PantallaTurno(sistemas.Interior):
             lista.append(Opcion(lambda: tr("Lo que pide el cliente: ") + (t.cosas_txt() if t.cliente else tr("no hay nadie esperando")),
                                 lambda: app.decir(t.pide_txt(), True), ayuda=tr("Repite lo que pide el cliente y lo que llevas.")))
             return lista
-        from .compra import MenuCesta
-        m = MenuCesta(app, lambda: s["nombre"].capitalize(), ops, intro=tr("Intro coge un artículo; flecha izquierda lo devuelve"))
+        m = turno_tiempo.CestaTrabajo(self, lambda: s["nombre"].capitalize(), ops, intro=tr("Intro coge un artículo; flecha izquierda lo devuelve"))
         app.abrir(m)
 
     def _caduca(self, ident):
@@ -842,7 +864,7 @@ class PantallaTurno(sistemas.Interior):
                 return [Opcion(tr("Ya está revisado"), lambda: app.cerrar(m), ayuda=tr("En este estante no queda nada que caduque hoy. Intro vuelve."))]
             return [Opcion(t.lote_txt(lote), (lambda k=k: (app.decir(t.retirar(ident, k), True), m.refrescar(False) if t.tarea("caduca", ident) else app.cerrar(m))), callado=True,
                            ayuda=tr("Intro lo retira del estante. Retira solo lo que caduca hoy o ya ha caducado.")) for k, lote in enumerate(tarea["lotes"])]
-        m = Menu(app, tr("Las fechas del estante"), ops, intro=tr("Intro retira el que elijas"))
+        m = turno_tiempo.MenuTrabajo(self, tr("Las fechas del estante"), ops, intro=tr("Intro retira el que elijas"))
         app.abrir(m)
 
     # ------------------------------------------------------------------ el almacén
@@ -856,7 +878,7 @@ class PantallaTurno(sistemas.Interior):
 
         def caja(k):
             def f():
-                sub = Menu(app, tr("¿Dónde va {cosa}?").format(cosa=t.arts[tarea["cajas"][k]][1]["nombre"].lower()),
+                sub = turno_tiempo.MenuTrabajo(self, tr("¿Dónde va {cosa}?").format(cosa=t.arts[tarea["cajas"][k]][1]["nombre"].lower()),
                            [Opcion(s["nombre"], (lambda sid=s["id"]: (app.cerrar(sub), app.decir(t.colocar(k, sid), True), m.refrescar(False) if t.tarea("pedido") else app.cerrar(m))), callado=True,
                                    ayuda=tr("Intro coloca la caja en esta sección. Si no es la suya, cuenta como error."))
                             for s, _ in t.secciones])
@@ -869,7 +891,7 @@ class PantallaTurno(sistemas.Interior):
                 return [Opcion(tr("Pedido colocado"), lambda: app.cerrar(m), ayuda=tr("Todas las cajas del pedido están en su sección. Intro vuelve."))]
             return [Opcion(tr("Caja de {cosa}").format(cosa=t.arts[aid][1]["nombre"].lower()), caja(k), ayuda=tr("Intro y eliges a qué sección va. Si te equivocas, cuenta como error."))
                     for k, aid in enumerate(tt["cajas"])]
-        m = Menu(app, tr("El pedido del almacén"), ops, intro=tr("Cada caja, a su sección"))
+        m = turno_tiempo.MenuTrabajo(self, tr("El pedido del almacén"), ops, intro=tr("Cada caja, a su sección"))
         app.abrir(m)
 
     # ------------------------------------------------------------------ el mostrador
@@ -928,17 +950,18 @@ class PantallaTurno(sistemas.Interior):
                 lista += [Opcion(tr("Devolverle {euros}").format(euros=_euros(x)), hacer(t.dar_cambio, x), callado=True,
                                  ayuda=tr("El cambio es lo que te ha dado menos lo que le has cobrado.")) for x in t.opciones_cambio()]
             return lista
-        m = Menu(app, lambda: (t.pide_txt() if t.cliente else (tr("No queda nadie por atender") if not t.quedan() else tr("Mostrador vacío"))), ops)
+        m = turno_tiempo.MenuTrabajo(self, lambda: (t.pide_txt() if t.cliente else (tr("No queda nadie por atender") if not t.quedan() else tr("Mostrador vacío"))), ops)
         m.antes = antes.rstrip(".") if antes else None          # lo que dice el cliente al entrar, delante del título
         app.abrir(m)
 
     def _terminar(self):
+        if not self.vigente():
+            return
         app = self.app
         while self in app.pila and app.pila[-1] is not self:
             app.cerrar(app.pila[-1])
         if self in app.pila:
             app.cerrar(self)
-        self.turno.terminado = True
         app.decir(self.al_terminar(self.turno), True)
 
 
@@ -982,6 +1005,12 @@ def jornada_rapida(p, l, mo=None):
 
 def terminar(p, t):
     """Cierra la caja: cobras, cuenta para tu vida laboral y se dice cómo ha ido."""
+    if t.resultado is not None:
+        return t.resultado
+    if t.p is not p or not t.vigente():
+        return ""
+    t.terminado = True
+    t.resultado = ""
     j = p.j
     nota = t.nota()
     partes = []
@@ -992,7 +1021,11 @@ def terminar(p, t):
     elif not t.falta:
         partes.append(_frase(AJ.lista("frases_caja_cuadra"), t.rng))
     horas = AJ("horas") * (0.5 + 0.5 * min(1.0, t.atendidos / max(1, t.n)))
-    p.pasar_horas(horas)
+    restante = max(0, horas - t.minutos_servidos / 60.0)
+    if restante:
+        turno_tiempo.pasar_horas(t, restante)
+    if not t.contexto.vigente():
+        return ""
     j.stats["jornadas_jugadas"] = j.stats.get("jornadas_jugadas", 0) + 1
     j.stats["clientes_atendidos"] = j.stats.get("clientes_atendidos", 0) + t.servidos
     j.stats["ladrones_parados"] = j.stats.get("ladrones_parados", 0) + t.ladrones_parados
@@ -1001,7 +1034,8 @@ def terminar(p, t):
         from . import locales
         euros = locales.cobrar_en_persona(p, t, nota)
         partes.append(_frase(AJ.lista("frases_fin_propio"), t.rng, clientes=t.servidos, contentos=t.contentos, euros=euros, hora=p.hora_txt()))
-        return " ".join(partes)
+        t.resultado = " ".join(partes)
+        return t.resultado
     mo = t.mo
     parte = min(1.0, t.atendidos / max(1, t.n))
     sueldo = int(_n(mo, "sueldo", 85) * p.mult_trabajo("jornada") * parte)
@@ -1029,4 +1063,5 @@ def terminar(p, t):
     p.hon_turno("jornada:" + str(mo.get("jornada") or "dependiente"))   # si es de tu contrato fijo, cuenta como turno, y su calidad es tu nota
     if ct and len(ct.get("calidad") or []) > antes:
         ct["calidad"][-1] = max(0.0, min(100.0, (ct["calidad"][-1] + 2 * nota) / 3.0))
-    return " ".join(partes)
+    t.resultado = " ".join(partes)
+    return t.resultado
