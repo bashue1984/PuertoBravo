@@ -1,6 +1,9 @@
 """Núcleo permanente: identidades y consentimiento, sin banda ni copias físicas."""
 import copy
 import math
+import random
+
+from .estado_infancia import activa as infancia_activa
 
 from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
@@ -56,6 +59,70 @@ class Nucleo(Subsistema):
             valores.extend(r.get(k, 0) for k in ("afecto", "confianza", "amistad"))
             valores.extend(r.get("ficha", {}).get(k, 0) for k in ("confianza", "amistad"))
         return any(isinstance(v, (int, float)) and math.isfinite(v) and v >= 100 for v in valores)
+
+    def _elige_nucleo(self, c, afinidad):
+        # Elección estable por partida y cuerpo. Las invitaciones ordinarias siguen requiriendo cien.
+        semilla = str(getattr(self.j, "semilla", 0)) + ":ultima:" + c["id"]
+        return afinidad >= 100 or random.Random(semilla).random() < .50 + max(0., afinidad) / 200.
+
+    def ultima_decision(self, c, r=None, q=None):
+        """Solo antes de la baja real. No resucita cuerpos ni concede dos oportunidades."""
+        p = self.p
+        if (not NE.local(p) or not isinstance(c, dict) or not c.get("id") or c.get("muerto")
+                or c.get("desaparecido") or c.get("pendiente") or NE.estate(p, c)
+                or getattr(q, "muerto", False) or c.get("ultima_decision") is not None):
+            return False
+        e = C.estado(p)
+        if c["id"] == e["jugador"]["id"] or C.canonico(p, c) is not c:
+            return False
+        grupo = ident = None
+        for tipo in ("familia", "sociales", "residentes", "personal_cuidados"):
+            ident = next((i for i, f in e.get(tipo, {}).items() if isinstance(f, dict) and f.get("cuerpo") is c), None)
+            if ident is not None:
+                grupo, r = tipo, e[tipo][ident]
+                break
+        r = r if isinstance(r, dict) else {}
+        if r.get("muerto") or r.get("desaparecido") or r.get("pendiente") or r.get("jugador"):
+            return False
+        familiar = ident if grupo == "familia" else None
+        social = ident.removeprefix("social:") if grupo == "sociales" else None
+        amistad = r.get("origen") == "amistad_infancia" and p.sis.amistad_infancia.registro_actual() is r
+        if not (familiar or amistad or infancia_activa(p)
+                or social and p.sis.herencias_hogares.familiar(grupo, ident, r)):
+            return False
+        ficha = getattr(q, "ficha", None) or {}
+        social = social or getattr(q, "_vida_social_id", None) or ficha.get("contacto_id")
+        valores = [0.]
+        for fuente in (r, r.get("ficha"), ficha, p.j.relaciones.get(social)):
+            if isinstance(fuente, dict):
+                valores.extend(fuente.get(k, 0.) for k in ("afecto", "amor", "amistad", "afinidad", "confianza"))
+        if amistad:
+            valores.append(self.j.infancia.datos.get("amistad", 0))
+        afinidad = max(v for v in valores if isinstance(v, (int, float)) and math.isfinite(v))
+        nombre = (r.get("nombre") or getattr(q, "nombre", None) or tr("Una persona"))
+        if not self._elige_nucleo(c, afinidad):
+            c["ultima_decision"] = "rechaza"
+            if familiar or amistad:
+                p.decir(tr("{nombre} decide despedirse sin unirse al núcleo.").format(nombre=nombre), True)
+            return False
+        if not self._registrar(c, nombre, social):
+            return False
+        miembro = NE.ficha(p, c)
+        if familiar:
+            miembro["familia"] = familiar
+        c["ultima_decision"] = "acepta"
+        if not nucleo_espiritu.entrar(p, c, "ultima_decision"):
+            self.estado()["miembros"].pop(c["id"], None)
+            c.pop("ultima_decision", None)
+            return False
+        if q is not None:
+            q.hostil = q.agresor = q.provocado = False
+            if q.estado == "ataca":
+                q.estado = "quieto"
+        if r:
+            r["salud"] = max(1., getattr(q, "salud", 100.))
+        p.decir(tr("{nombre} elige unirse a tu núcleo como espíritu.").format(nombre=nombre), True)
+        return True
 
     def agregar(self, q):
         p = self.p

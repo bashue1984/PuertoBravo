@@ -86,6 +86,7 @@ def familiares(s):
 def fallecer(s, rol="madre"):
     """Agota la agonía real de un cuerpo canónico; no fabrica su botín."""
     r = familiares(s)[rol]
+    r["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(r["cuerpo"], "vejez")
     C.paso(s.p, C.AGONIA_MINUTOS)
     F.actualizar(s)
@@ -273,6 +274,7 @@ def muerte_callejera(s):
 
     p.herir_por_otro = dano_natural
     p.voz_persona = lambda *args: None
+    C.cuerpo(p, q)["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(C.cuerpo(p, q), "vejez")
     antes = set(p.objetos)
     C.paso(p, C.AGONIA_MINUTOS)

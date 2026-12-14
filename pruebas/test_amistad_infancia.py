@@ -137,6 +137,7 @@ def test_amistad_fallecida_no_resucita_en_salida_mapa_o_guardado(robot, cuando):
         assert CI.abrir(p, l)
         escena = p.app.pila[-1]
         assert q in escena.gente
+        C.cuerpo(p, q)["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
         escena.ejecutar(lambda: p.herir_por_otro(q, 1000, None))
         assert q.muerto
     ident = fila(p)["cuerpo"]["id"]
@@ -333,6 +334,7 @@ def test_paseo_caducado_no_mueve_ni_premia_otro_cuerpo(robot, cambio):
     elif cambio == "cuerpo":
         C.cuerpo(p)["id"] += ":otro"
     else:
+        C.cuerpo(p, q)["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
         p.danar_persona(q, 1000)
         assert q.muerto
     sistemas.paso_acompanante(p, 1.)

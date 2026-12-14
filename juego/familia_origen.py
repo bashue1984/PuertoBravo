@@ -192,6 +192,6 @@ def opciones_hogar(p, l, conversar):
                           ayuda=tr("Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.")))
     if not ops:
         ops.append(Opcion(tr("No tienes familiares de origen registrados en esta vivienda."),
-                          ayuda=tr("La vivienda no está en venta. No se crean familiares al visitarla.")))
+                          ayuda=tr("La visita no crea familiares ni cambia por sí sola la propiedad de la vivienda.")))
     ops.append(Opcion(l.desc, ayuda=tr("Descripción de esta vivienda familiar.")))
     return ops

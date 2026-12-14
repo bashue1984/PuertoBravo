@@ -266,7 +266,7 @@ def _abierto(p, l):
 def _ofertas(p, l, necesidad):
     """El mismo género y precio nativos. Nunca se llama a pagar/tomar del jugador."""
     comercio = getattr(p.sis, "comercio_local", None)
-    if comercio is not None and comercio.servicios(l) and necesidad in ("hambre", "sed"):
+    if necesidad in ("hambre", "sed") and comercio is not None and comercio.servicios(l):
         yield from comercio.ofertas_npc(l, necesidad)
         return
     from .menus_juego import carta_de
@@ -305,6 +305,55 @@ def _ofertas(p, l, necesidad):
                "minutos": 8 * 60, "limpia": 100, "sed": 100}
 
 
+class _BusquedaSalto(dict):
+    """Fallos por persona y ofertas comunes durante un único avance del reloj.
+
+    Cada persona comprueba su dinero y su derecho a ayuda, escoge su propia
+    ruta y vuelve a consultar al llegar. Nunca se comparte la oferta elegida.
+    """
+    def __init__(self):
+        super().__init__()
+        self.firma = self.datos = None
+        self.por_necesidad = {}
+
+    def preparar(self, p):
+        datos = p.sis.comercio_local.datos
+        firma = (id(p.mundo), id(p.mundo.lugares), id(p.j), p.dia, p.reloj)
+        if self.firma != firma or self.datos is not datos:
+            self.clear()
+            self.por_necesidad.clear()
+            self.firma, self.datos = firma, datos
+
+    def llegada(self, p, lugar, venta):
+        if self.datos is p.sis.comercio_local.datos:
+            return
+        if not venta:
+            self.preparar(p)
+            return
+        # Una venta nativa cambia las existencias de un solo mostrador. La
+        # misma mercancía puede satisfacer tanto la sed como el hambre.
+        self.clear()
+        self.datos = p.sis.comercio_local.datos
+        for locales in self.por_necesidad.values():
+            locales.pop(lugar, None)
+
+
+def _propuestas(p, necesidad, destino, busqueda):
+    compartidas = (busqueda.por_necesidad.setdefault(necesidad, {})
+                   if isinstance(busqueda, _BusquedaSalto) and destino is None else None)
+    for l in p.mundo.lugares.values():
+        if destino is not None and l.id != destino:
+            continue
+        if compartidas is None:
+            if _abierto(p, l):
+                yield l, _ofertas(p, l, necesidad)
+            continue
+        if l.id not in compartidas:
+            compartidas[l.id] = tuple(_ofertas(p, l, necesidad)) if _abierto(p, l) else ()
+        if compartidas[l.id]:
+            yield l, compartidas[l.id]
+
+
 def _planear(p, q, destino=None, *, sin_ofertas=None):
     centro = sucesion_laboral.centro_de(p, q) if q.tag == "sucesion_laboral" else None
     if centro is not None and hasattr(q, "_interior_pos_original"):
@@ -316,9 +365,9 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
     firma = None
     if sin_ofertas is not None and destino is None:
-        # Por encima del umbral solo importa qué necesidad predomina. El reloj
-        # y los precios no avanzan dentro de este salto. Una venta local sustituye
-        # los datos de comercio y cada llegada a una tienda invalida los fallos.
+        # Un cambio del reloj o de las existencias invalida también los fallos.
+        if isinstance(sin_ofertas, _BusquedaSalto):
+            sin_ofertas.preparar(p)
         comercio = getattr(p.sis, "comercio_local", None)
         firma = (id(p.mundo), p.mundo.id, p.dia, p.reloj, necesidad, dinero,
                  getattr(q, "necesidades_ayuda_dia", None), id(getattr(comercio, "datos", None)))
@@ -326,12 +375,11 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
             q.necesidades_npc = {"espera": 15.0}
             return False
         sin_ofertas.pop(id(q), None)
-    candidatos = []
+    mejor = None
     with comercio_catalogo.consulta(p):
-        for l in p.mundo.lugares.values():
-            if (destino is not None and l.id != destino) or not _abierto(p, l):
-                continue
-            for oferta in _ofertas(p, l, necesidad):
+        for l, ofertas in _propuestas(p, necesidad, destino, sin_ofertas):
+            distancia = None
+            for oferta in ofertas:
                 if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
                     continue
                 if oferta["precio"] <= dinero:
@@ -341,13 +389,19 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
                     # en el destino en vez de volver a casa con hambre por ahorrar un euro.
                     if destino is not None and necesidad in ("hambre", "sed"):
                         parcial = max(0., getattr(q, necesidad) - _num(oferta.get(necesidad)) - 45.)
-                    candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
-    if not candidatos:
+                    if distancia is None:
+                        distancia = q.dist(l.x, l.y)
+                    clave = (distancia + parcial, oferta["precio"], l.id)
+                    if mejor is None or clave < mejor[0]:
+                        mejor = clave, l, oferta
+    if mejor is None:
         if firma is not None:
             sin_ofertas[id(q)] = firma
         q.necesidades_npc = {"espera": 15.0}
         return False
-    _, _, _, l, oferta = min(candidatos, key=lambda x: x[:3])
+    _, l, oferta = mejor
+    if isinstance(sin_ofertas, _BusquedaSalto):
+        oferta = copy.deepcopy(oferta)
     # La ruta de calles pasa por su eje incluso si el peatón ya está en la
     # misma puerta. Ahí no debe alejarse antes de pagar y empezar el cuidado.
     ruta = [] if q.dist(l.x, l.y) <= 1.0 else p.mundo.ruta(q.x, q.y, l.x, l.y)
@@ -510,8 +564,8 @@ def avanzar(p, minutos, catchup=False):
     # Las horas saltadas se procesan en bloques, nunca con miles de fotogramas.
     # Hasta un día de cuidados; el resto del tiempo siempre cuenta para el cuerpo.
     restante, vueltas = _num(minutos), 0
-    # Solo en esta llamada, sin guardar destinos, precios ni reservas.
-    sin_ofertas = {} if catchup and restante > 15 else None
+    # Se desecha antes de avanzar el reloj. No se guarda en el mapa ni en el cuerpo.
+    sin_ofertas = _BusquedaSalto() if catchup and restante > 15 else None
     while restante > 0:
         tramo = min(restante, 15.0) if catchup and vueltas < 96 else restante
         for q in gente:
@@ -570,15 +624,23 @@ def persona(p, q, dt, salto=False, *, sin_ofertas=None):
     # en tramos cortos para no atravesar edificios ni ignorar obstáculos.
     velocidad = p.sis.servicios_mayores.velocidad_npc(q)
     segundos = min(float(dt), 30.0 if salto else float(dt))
+    # En un salto solo cambia la posición entre estos pasos. Volvemos a
+    # calcular la movilidad después de atender el cuerpo en cada tramo.
+    factor = None
     while ruta and segundos > 0:
         tx, ty = ruta[0]
         d = q.dist(tx, ty)
         if d <= 1.0:
             ruta.pop(0)
             continue
-        paso = min(segundos, .25, d / max(.1, velocidad * paso_total(p, q)))
+        if factor is None or not salto:
+            factor = paso_total(p, q)
+        paso = min(segundos, .25, d / max(.1, velocidad * factor))
         antes = (q.x, q.y)
-        p._andar_hacia(q, tx, ty, velocidad, paso)
+        if salto:
+            p._andar_hacia(q, tx, ty, velocidad, paso, factor_paso=factor)
+        else:
+            p._andar_hacia(q, tx, ty, velocidad, paso)
         segundos -= paso
         a["sin_mover"] = _num(a.get("sin_mover")) + paso if antes == (q.x, q.y) else 0
         if a["sin_mover"] > 10:
@@ -596,9 +658,15 @@ def persona(p, q, dt, salto=False, *, sin_ofertas=None):
                     sucesion_laboral.situar_en_centro(p, q, centro)
             q.necesidades_npc = {"espera": 2.0}
         else:
-            if sin_ofertas is not None:
-                sin_ofertas.clear()  # otra persona puede cambiar las existencias compartidas
-            _entrar(p, q)
+            if isinstance(sin_ofertas, _BusquedaSalto):
+                sin_ofertas.preparar(p)
+                lugar = a.get("lugar")
+                entrada = _entrar(p, q)
+                sin_ofertas.llegada(p, lugar, entrada and a.get("recibo_comercio"))
+            else:
+                if sin_ofertas is not None:
+                    sin_ofertas.clear()
+                _entrar(p, q)
     return True
 
 

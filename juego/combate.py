@@ -1187,13 +1187,13 @@ class Combate:
         self.pol_radio("radio_refuerzos", calle=self._pol_calle_de(x, y))      # la radio de la policía lo cuenta, si la oyes
 
     # ---------------------------------------------------------------- personas
-    def _andar_hacia(self, p, tx, ty, vel, dt):
+    def _andar_hacia(self, p, tx, ty, vel, dt, *, factor_paso=None):
         antes_obstaculo = (p.x, p.y)
         dx, dy = tx - p.x, ty - p.y
         d = math.hypot(dx, dy)
         if d < 0.1:
             return
-        paso = vel * dt * NN.paso_total(self, p)
+        paso = vel * dt * (NN.paso_total(self, p) if factor_paso is None else factor_paso)
         nx, ny = p.x + dx / d * paso, p.y + dy / d * paso
         if self.mundo.transitable(nx, ny):
             p.x, p.y = nx, ny

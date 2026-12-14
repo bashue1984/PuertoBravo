@@ -25,6 +25,7 @@ def preparar(robot):
 
 def fallecer(p, r):
     p.cfg["vida_realista"] = True
+    r["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(r["cuerpo"], "vejez")
     C.paso(p, C.AGONIA_MINUTOS)
     assert r["cuerpo"]["muerto"] and r["muerto"]
@@ -258,6 +259,7 @@ def test_venta_nativa_no_restaurada_por_herencia_ni_guardado(robot):
     fs["tutora"]["propiedades"].append(l.id)
     p.sis.herencias_hogares.preparar()
     q = next(a for a, r in p._familia_actores.items() if r is fs["tutora"])
+    fs["tutora"]["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._dano_natural(p, q, q.salud + 10)
     assert l.id in p.j.propiedades
     otra = p.lugares["casa_tutora_familia"]
@@ -322,6 +324,7 @@ def test_cotitular_nucleo_solo_libera_su_parte_por_consentimiento(robot, monkeyp
     p, padre, q = miembro_familiar(robot, "padre")
     madre = next(r for r in FO.registros(p) if r["parentesco"] == "madre")
     actor = next(a for a, r in p._familia_actores.items() if r is madre)
+    madre["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._dano_natural(p, actor, actor.salud + 10)
     assert madre["muerto"] and "casa_padres" not in p.j.propiedades
     monkeypatch.setattr(NG.random, "choice", lambda filas: next(d for d in filas if d["tipo"] == "legado"))

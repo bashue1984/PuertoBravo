@@ -534,6 +534,9 @@ def _agonia(p, q, c, r, minutos, jugador):
     restante = max(0.0, _num(a.get("restante"), AGONIA_MINUTOS) - minutos)
     causa_jugador = a.get("causa") == "enfermedad" and c.get("enfermedad", {}).get("causa_jugador") is True
     a["restante"] = restante
+    nucleo = getattr(getattr(p, "sis", None), "nucleo", None)
+    if restante <= 0 and not jugador and nucleo is not None and nucleo.ultima_decision(c, r, q):
+        return
     if q is not None or jugador:
         real = p.j if jugador else q
         a.setdefault("salud", max(1.0, _num(real.salud)))
