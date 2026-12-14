@@ -877,7 +877,14 @@ class VehiculosCalle:
         m, mv = self.x_margen()
         v = self.j.veh
         vel = AJ("x_parado_vel") if vel is None else vel
-        return self._dist(l) <= radio * m and (v is None or abs(v.vel) < vel * mv)
+        # Solo la parada del servicio admite el acceso desde la calzada.
+        # La X libre conserva el margen elegido para objetos y vehículos.
+        t = self.trabajo
+        return ((v is None or abs(v.vel) < vel * mv)
+                and (self._dist(l) <= radio * m
+                     or (v is not None and t is not None and t.get("veh") is v and t.get("lugar") is l
+                         and t.get("tipo") in ("ambulancia", "grua")
+                         and self.truco_en_vehiculo_al_sitio() and self._parado_en(l, radio * m))))
 
     def x_donde(self, x, y):
         """A cuántos metros y hacia dónde queda (x, y), mirado desde el vehículo: delante, detrás, a la izquierda..."""

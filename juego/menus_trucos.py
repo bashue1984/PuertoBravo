@@ -7,7 +7,7 @@ import random
 
 from .menus import Menu, Opcion
 from . import trucos as T, progreso_protegido as PP
-from . import gente, espiritu_estado as E, espiritu_guardas as G
+from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G
 from . import trucos_mundo as TM
 from . import trucos_juegos
 from . import charla
@@ -569,8 +569,18 @@ def _ir_a_lugar(p, t):
     from . import menus_juego as mj
 
     def ir(l):
-        while p.app.pila and p.app.pila[-1] is not p:
-            p.app.cerrar(p.app.pila[-1])
+        if l.id == justicia.PRISION and p.jus_preso():
+            p.decir(tr("Estás en la Prisión de Monteferro."), True)
+            return
+        app = p.app
+        if app.partida is not p or p not in app.pila:
+            return
+        for pantalla in reversed(app.pila[app.pila.index(p) + 1:]):
+            if app.partida is not p or not app.pila or app.pila[-1] is not pantalla:
+                return
+            app.cerrar(pantalla)
+        if app.partida is not p or not app.pila or app.pila[-1] is not p:
+            return
         if l.mapa != p.mundo.id:
             p.llevarte_a(l.mapa, l.x, l.y)
         else:

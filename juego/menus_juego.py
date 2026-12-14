@@ -207,23 +207,33 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     mundo = mapa or p.mundo
     titulo = titulo or tr('Lugares de {nombre}').format(nombre=(mundo.nombre))
 
+    # La lista puede venir del móvil abierto en una casa, una visita o el módulo.
+    # Solo se quitan los menús que hay encima de la pantalla de origen.
+    origen = tuple(app.pila)
+    limite = len(origen)
+    while limite:
+        pantalla = origen[limite - 1]
+        if not isinstance(pantalla, Menu) or not pantalla.escapable or pantalla is getattr(p, "_jus_menu", None):
+            break
+        limite -= 1
+
     def cerrar_lista(menu):
-        if app.partida is not p or not app.pila or app.pila[-1] is not menu:
+        if app.partida is not p or p not in origen or tuple(app.pila[:len(origen)]) != origen:
             return False
-        base = getattr(p, "_combate_interior", None)
-        if base not in app.pila:
-            base = getattr(p, "_jus_menu", None)
-        if base not in app.pila:
-            base = p
-        if base not in app.pila:
+        if mp not in app.pila or app.pila[-1] is not menu:
             return False
-        pendientes = list(app.pila[app.pila.index(base) + 1:])
-        if any(not isinstance(s, Menu) for s in pendientes):
+        pendientes = app.pila[limite:]
+        if any(not isinstance(s, Menu) or not s.escapable for s in pendientes):
             return False
         for s in reversed(pendientes):
+            # Al cerrarse, una capa puede abrir otro menú o cambiar de partida.
+            if app.partida is not p or not app.pila or app.pila[-1] is not s:
+                return False
             app.cerrar(s)
+        if app.partida is not p or tuple(app.pila) != origen[:limite]:
+            return False
         app.teclas.clear()
-        return bool(app.pila and app.pila[-1] is base)
+        return True
 
     def otras_localidades():
         ops = [Opcion(f"{m.nombre}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),

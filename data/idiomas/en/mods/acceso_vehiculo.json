@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Sigues a bordo. Las flechas te mueven dentro sin mover el vehículo fuera. L enumera los puntos. Intro usa el cercano. Escape vuelve al menú del edificio.": "You stay aboard. The arrow keys move you around inside while your vehicle stays where you left it outside. L lists nearby points. Enter uses the nearest one. Escape returns to the building menu.",
+    "Desde el vehículo, Escape vuelve al menú del edificio.": "While aboard, Escape returns to the building menu.",
+    "Paso bloqueado. Prueba otra dirección.": "Blocked. Try another direction.",
+    "Mostrador de pasajeros": "Passenger desk",
+    "Consulta los vuelos de línea y servicios de la terminal sin bajarte. Se aplican las tarifas normales.": "Check scheduled flights and terminal services without getting out. The usual fares apply."
+  }
+}

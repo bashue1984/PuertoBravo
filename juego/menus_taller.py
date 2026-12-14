@@ -17,7 +17,7 @@ import random
 
 import pygame
 
-from . import talleres as T
+from . import talleres as T, taller_cliente as TC
 from . import taller_red as TR
 from . import mecanico_mas as MM, taller_pistas as TP
 from .talleres import AJ, euros, paso_txt
@@ -126,9 +126,11 @@ class Turno:
     # ------------------------------------------------------------------ llega un coche
     def _modelo_nombre(self):
         if self.vehiculo == "tractor":
+            self.modelo_cliente = "tractor"
             return tr("tractor")
         ids = [m for m in MODELOS_CLIENTE if m in self.p.modelos] or list(self.p.modelos)[:1]
-        mo = self.p.modelos.get(self.rng.choice(ids)) if ids else None
+        self.modelo_cliente = self.rng.choice(ids) if ids else None
+        mo = self.p.modelos.get(self.modelo_cliente)
         return (mo or {}).get("nombre", tr("coche")).lower()
 
     def _elegir_averia(self):
@@ -173,6 +175,7 @@ class Turno:
         cl = self.cliente_fijo or self.rng.choices(T.CLIENTES, weights=pesos)[0]
         modelo = self._modelo_nombre()
         self.coche = c = self._coche(a, cl, modelo, remolcado)
+        c["modelo_id"] = self.modelo_cliente
         self.son("arranque" if self.vehiculo == "coche" else "motor_tractor", vol=0.5)
         if remolcado:
             partes = [tr("El {coche} que remolcaste con tu grúa está en la puerta. Su dueño llama por teléfono:").format(coche=modelo)]
@@ -705,6 +708,7 @@ class Turno:
             if self.propio is not None:
                 self.p.tal_cambiar_fama(self.l, -AJ("fama_enfado") * 2)
         partes.append(olvido_despues)
+        partes.append(TC.abonar(self, c, contento))
         partes.append(MM.al_entregar(self, c, nota, contento))
         self.notas.append(max(0.0, min(100.0, nota)))
         self.atendidos += 1
@@ -1082,10 +1086,14 @@ class PantallaTaller:
     def tecla(self, ev):
         k = ev.key
         t = self.turno
+        if k == pygame.K_f:
+            if not getattr(ev, "repeat", False):
+                return TC.entrar(self)
+            return
         if k == pygame.K_ESCAPE:
             return self.menu()
         if k == pygame.K_F1:
-            return self.decir(self.ayuda_txt())
+            return self.decir(self.ayuda_txt() + (" " + tr("Entrar en el vehículo del cliente, F") if TC.posible(t) else ""))
         if k == pygame.K_TAB:
             return self.decir(self.estado_txt())
         if k == pygame.K_n:
@@ -1253,6 +1261,8 @@ class PantallaTaller:
                Opcion(tr("El banco: dejar o coger herramientas"), hacer(lambda: MM.menu_banco(self)), callado=True,
                       ayuda=tr("Como la tecla B: lo que tienes a mano en el banco o el carrito.")),
                Opcion(tr("Subir o bajar el elevador"), hacer(lambda: self.decir(t.elevar())), callado=True, ayuda=tr("Como la tecla E."))]
+        if TC.posible(t):
+            mas.append(Opcion(tr("Entrar en el vehículo del cliente, F"), hacer(lambda: TC.entrar(self))))
         if MM.puede_extra(t):
             mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
                               ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))

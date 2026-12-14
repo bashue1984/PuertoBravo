@@ -930,7 +930,7 @@ def fuga(p, plan, x):
 def menu_juzgado(p, l):
     """Los juzgados: entrar a tu juicio el día que toca, o entregarte si te buscan por no venir."""
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     p.son("puerta_entrar", cat="interfaz", vol=0.6)

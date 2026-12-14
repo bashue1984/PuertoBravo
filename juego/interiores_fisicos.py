@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
+from . import acceso_vehiculo, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
 from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI, compra_actor as CA
 from .personal_interiores import Personal
 from .interior_compra import Compras
@@ -64,7 +64,7 @@ class InterioresFisicos(Subsistema):
         v = getattr(actor, "veh", None)
         x, y = p.pos()
         if (p.lugares.get(l.id) is not l or p.mundo.lugares.get(l.id) is not l or l.mapa != p.mundo.id
-                or math.hypot(l.x - x, l.y - y) > (16 if v else 7) or p.transicion
+                or math.hypot(l.x - x, l.y - y) > (acceso_vehiculo.radio(p, l, 16) if v and actor is p.j else 7) or p.transicion
                 or actor.salud <= 0 or getattr(actor, "muerto", False)):
             return False
         if actor is not p.j:

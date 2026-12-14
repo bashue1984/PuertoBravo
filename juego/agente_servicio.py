@@ -425,7 +425,9 @@ class PoliciaServicio(Subsistema):
         bordo = [e for e in self.custodia() if e["bordo"]]
         if bordo and v is not None and abs(v.vel) < 2.0:
             l = min(coms, key=lambda q: math.hypot(q.x - v.x, q.y - v.y))
-            if math.hypot(l.x - v.x, l.y - v.y) < AJ("entrega_metros"):
+            radio = AJ("entrega_metros")
+            if (math.hypot(l.x - v.x, l.y - v.y) < radio
+                    or (j.veh is v and p._cerca_lugar(l, v.x, v.y, radio))):
                 self.entregar(bordo, l)
         pie = [e for e in self.custodia() if not e["bordo"]]
         if pie and not j.veh:

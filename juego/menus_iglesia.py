@@ -688,7 +688,7 @@ def menu_lugar(p, l):
         return menu_congregacion(p, l)
     ig = I.templo(l)
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     if not p.igl_abierta(ig):
@@ -1005,7 +1005,7 @@ def menu_congregacion(p, l):
     if c is None:
         return None
     desc = c["desc"] or l.desc
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     puerta = random.choice(c["frases"]["puerta"]) if c["frases"]["puerta"] else ""

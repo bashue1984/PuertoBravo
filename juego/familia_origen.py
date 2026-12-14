@@ -163,13 +163,15 @@ def opciones_hogar(p, l, conversar):
     for f in familiares:
         contacto = {"familia_id": f["id"]}
         def saludar(ident=f["id"]):
+            from . import acceso_vehiculo
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
                       if r is actual and vivo(r) and r.get("lugar") == l.id
                       and not r.get("traslado") and not q.muerto
                       and q.necesidades_lugar == l.id and q.necesidades_mapa == l.mapa), None)
             x, y = p.pos()
-            if p.app.partida is not p or p.mundo.id != l.mapa or math.hypot(x - l.x, y - l.y) > 7 or q is None:
+            radio = acceso_vehiculo.radio(p, l, 16) if p.j.veh and p.truco_en_vehiculo_al_sitio() else 7
+            if p.app.partida is not p or p.mundo.id != l.mapa or math.hypot(x - l.x, y - l.y) > radio or q is None:
                 p.decir(estado(p, {"familia_id": ident}), True)
                 return
             conversar(p, q)

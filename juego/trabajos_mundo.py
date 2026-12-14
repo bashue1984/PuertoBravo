@@ -314,7 +314,7 @@ class TrabajosMundo:
         """Por qué no se puede trabajar ahora, o cadena vacía."""
         if self.en_servidor or self.online_activo():
             return tr("En un servidor en línea y jugando con amigos no se trabaja en la mina, en el campo ni en el ferry: mientras trabajas el mundo se para, y eso no se puede hacer con más gente.")
-        if self.j.veh:
+        if self.j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate antes del vehículo.")
         if self.j.estrellas:
             return tr("Con la policía buscándote no te dejan ni acercarte.")
@@ -706,7 +706,8 @@ class TrabajosMundo:
         if dest.mapa != self.mundo.id:
             self.cambiar_mapa(dest.mapa, dest.x, dest.y, None, frase)
         else:
-            self.teletransportar(dest.x, dest.y)
+            from . import acceso_vehiculo
+            acceso_vehiculo.llegar(self, dest.x, dest.y)
             self.decir(frase)
 
     # ------------------------------------------------------------------ el paso de los días

@@ -443,7 +443,9 @@ def resumen(p, f):
 def disponible(p, q):
     """Oferta a una persona presente y libre, nunca a través de una pared."""
     a = getattr(q, "necesidades_npc", {}) or {}
-    if (not local(p) or not N.humano(q) or q not in p.personas or p.j.veh is not None
+    if (not local(p) or not N.humano(q) or q not in p.personas
+            or p.j.veh is not None and not (p.truco_en_vehiculo_al_sitio() and
+                (getattr(p, "_combate_interior", None) or getattr(p, "_local", None)))
             or p.j.salud <= 0 or (getattr(p.j, "ciclo_vida", None) or {}).get("muerte_pendiente")
             or N.oculto(p, q) or q.dist(*p.pos()) > 5 or trucos_robo.portador(p, q) is not None
             or getattr(q, "mapa", p.mundo.id) != p.mundo.id or q.hostil
@@ -692,7 +694,8 @@ def _pareja_familiar_presente(p):
     """Comprueba dos padres canónicos y su vínculo mutuo, sin inventar pareja."""
     e = getattr(p.j, "ciclo_vida", None) or {}
     if (not local(p) or getattr(p.app, "partida", None) is not p or p.j.salud <= 0
-            or e.get("muerte_pendiente") or e.get("jugador", {}).get("muerto") or p.j.veh is not None):
+            or e.get("muerte_pendiente") or e.get("jugador", {}).get("muerto")
+            or p.j.veh is not None and not p.truco_en_vehiculo_al_sitio()):
         return None
     ids = e.get("jugador", {}).get("padres", [])
     if len(ids) != 2 or ids[0] == ids[1]:

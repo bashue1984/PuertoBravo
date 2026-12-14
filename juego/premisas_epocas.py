@@ -127,12 +127,13 @@ class PremisasEpocas(Subsistema):
                      and d["origen"] == origen.id and d["mapa"] == l.mapa), None)
 
     def permite_puerta(self, l):
+        from . import acceso_vehiculo
         p = self.p
         q = PE.actor(p) or p.j
         return (self.origen(l) is not None and p.mundo is p.mapas.get(l.mapa)
                 and not p.transicion and not E.observador(p) and PE.actor(p) is None
                 and q.salud > 0 and not getattr(q, "muerto", False)
-                and math.dist(p.pos(), (l.x, l.y)) <= (16 if q.veh else 7))
+                and math.dist(p.pos(), (l.x, l.y)) <= (acceso_vehiculo.radio(p, l, 16) if q.veh else 7))
 
     def permite_compra(self, l):
         p = self.p

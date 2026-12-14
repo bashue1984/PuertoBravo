@@ -23,13 +23,13 @@ from . import denuncias_npc
 from . import vigilancia_bugs
 from . import misiones_seguimiento
 from . import justicia_npc, posesion_estado as PE, control_recinto as CR, control_actor as CA
-from . import movimiento_modos as MM
+from . import movimiento_modos as MM, acceso_vehiculo as AV
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
 _FUEGO = ("x", "y", "nombre", "t", "fuerza", "t_quema", "d", "rn_jugador", "rn_quema", "vida", "t_propaga", "t_arde")
 _EXPLOSION = ("t", "x", "y", "z", "radio", "dano", "arma", "tr_alcance", "jugador", "defensa_uso", "autor_id", "cm_autor_npc")
-_POSE = ("x", "y", "rumbo", "vel", "alt", "vz", "fase", "volando", "mapa")
+_POSE = ("x", "y", "rumbo", "vel", "alt", "vz", "fase", "volando", "mapa", "vel_obj", "profundidad", "dir")
 
 
 def local(p):
@@ -59,7 +59,7 @@ def es_edificio(l):
 def permitido(p, l):
     return (local(p) and not p.transicion and es_edificio(l)
             and (espiritu.en_espiritu(p) or not movilidad_personal.activo(p))
-            and (p.j.veh is None or p.truco("edificios_desde_vehiculo")))
+            and (p.j.veh is None or not p.j.veh.muerto and p.j.veh.salud > 0 and p.truco("edificios_desde_vehiculo")))
 
 
 def motivo_puerta(p, l):
@@ -101,6 +101,9 @@ def entrada_cercana(p):
     radio = 26 if p.mundo.tipo == "mar" else 16 if p.j.veh else 7
     x, y = p.pos()
     cerca = [l for l in p.mundo.lugares.values() if es_edificio(l) and math.hypot(l.x - x, l.y - y) <= radio]
+    puerta = AV.puerta_gps(p)
+    if puerta is not None and es_edificio(puerta):
+        cerca = [puerta]
     if not cerca:
         p.decir(tr("No estás junto a la puerta de un edificio. Acércate y vuelve a elegir esta opción."), True)
         return False
@@ -199,6 +202,8 @@ def abrir(p, l, *, continuacion=None):
     s = estado if isinstance(estado, Escena) else Escena(p, l, estado)
     s.terminada = False
     s.control = CR.Control(s)
+    s.vehiculo_visita = s.control.vehiculo()
+    s._pulso_interior = s._tope_interior = None
     if host is not None:
         if continuacion is not None and CR.valida_guardado(p, host, continuacion, s.mundo) is not l:
             return False
@@ -354,11 +359,16 @@ class Escena:
         self.control.poner(x, y, rumbo)
 
     def control_valido(self):
-        return self.control.vigente()
+        v = getattr(self, "vehiculo_visita", None)
+        return (self.control.vigente() and (v is None or
+                v is self.control.vehiculo() and not v.muerto and v.salud > 0
+                and self.p.truco_en_vehiculo_al_sitio()))
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
         if self.p.sis.interiores_fisicos.anunciar(self):
+            if self.control.vehiculo() is not None:
+                self.p.decir(tr("Desde el vehículo, Escape vuelve al menú del edificio."))
             return
         if espiritu.observador(self.p) and not PE.activa(self.p):
             self.app.decir(tr("Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.").format(lugar=self.l.nombre), True)
@@ -396,7 +406,7 @@ class Escena:
         if self.terminada or not self.control_valido() or getattr(self.p, "_combate_interior", None) is not self:
             return False
         p, j = self.p, self.p.j
-        campos = ("mundo", "personas", "vehiculos", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
+        campos = ("mundo", "personas", "vehiculos", "oy_rumbo", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
                   "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
         anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
         cuerpos = {q: {k: getattr(q, k, _AUSENTE) for k in ("x", "y", "bloque", "mapa", "_interior_pos_original")}
@@ -414,6 +424,8 @@ class Escena:
         self.poner_pose_control(*self.xy, self.rumbo)
         if v is not None:
             v.x, v.y, v.rumbo, v.vel, v.alt, v.vz, v.fase, v.volando = *self.xy, self.rumbo, 0., 0., 0., "tierra", False
+            v.vel_obj, v.profundidad = 0., 0.
+            p.oy_rumbo = 0. if MM.cardinal(p) else self.rumbo
         for q, antes in cuerpos.items():
             q._interior_pos_original = (antes["x"], antes["y"])
             q.x, q.y = self.xy if q is self.control.host else self.posiciones[q]
@@ -491,6 +503,19 @@ class Escena:
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
             return
+        if self.control.vehiculo() is not None:
+            if k == pygame.K_ESCAPE:
+                self.app.cerrar(self)
+                return
+            if k in MM.FLECHAS:
+                if self.plano is not None and getattr(ev, "nueva_pulsacion", True):
+                    AV.mover(self, .05, k)
+                return
+            if k == pygame.K_F1 and self.plano is not None:
+                AV.ayuda(self)
+                return
+            if k in (pygame.K_a, pygame.K_d, pygame.K_x, pygame.K_s):
+                return  # La visita nunca pone en marcha el motor ni cambia el modo de vuelo.
         if p.sis.interiores_fisicos.tecla(self, ev):
             return
         if k == pygame.K_ESCAPE:
@@ -532,6 +557,8 @@ class Escena:
             return
         if not p.sis.interiores_fisicos.antes(self):
             return
+        if self.plano is not None and self.control.vehiculo() is not None:
+            AV.mover(self, max(0., min(float(dt), .05)))
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
         with self.contexto():

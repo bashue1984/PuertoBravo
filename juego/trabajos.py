@@ -49,9 +49,14 @@ class Trabajos:
 
     def _parado_en(self, l, radio=18):
         v = self.j.veh
+        if v is None:
+            return self._dist(l) <= radio
         if air_services.role(v) == air_services.MEDICAL and (getattr(v, "alt", 0) > 1 or getattr(v, "fase", "tierra") != "tierra"):
             return False
-        return self._dist(l) <= radio and (v is None or abs(v.vel) < 2.5)
+        # Solo la llegada admite la calzada de acceso. El precio y el tiempo
+        # de cada servicio siguen calculándose con la distancia real.
+        return (l.mapa == self.mundo.id and abs(v.vel) < 2.5
+                and self._cerca_lugar(l, v.x, v.y, radio))
 
     def terminar_trabajo(self, texto):
         trucos_trabajos.cancelar(self)
@@ -597,7 +602,7 @@ class Trabajos:
                 t["limite"] = None
         elif tipo == "pizza":
             l = t["lugar"]
-            if self._dist(l) <= (18 if j.veh else 7) and (not j.veh or abs(j.veh.vel) < 2.5):
+            if self._parado_en(l, 18 if j.veh else 7):
                 paga = int(self.precio("paga_pizza", 20) + _resto(t) * 0.8)
                 t["quedan"] -= 1
                 t["ganado"] += paga

@@ -218,14 +218,15 @@ class HerenciasHogares(Subsistema):
 
     def visita(self, q, l):
         """La visita familiar nativa habla con ese residente, no con otro oculto."""
+        from . import acceso_vehiculo
         f = getattr(self.p, "_familia_actores", {}).get(q)
         return (NE.miembro(self.p, q) and isinstance(f, dict) and _vivo(f)
                 and f.get("cuerpo") is getattr(q, "ciclo_vida", None)
                 and self.p.lugares.get(l.id) is l and l.tipo == "casa"
                 and f.get("lugar") == l.id and not f.get("traslado")
                 and q.necesidades_lugar == l.id and q.necesidades_mapa == l.mapa
-                and self.p.mundo.id == l.mapa and self.j.veh is None
-                and math.hypot(self.p.pos()[0] - l.x, self.p.pos()[1] - l.y) <= 7)
+                and self.p.mundo.id == l.mapa and (self.j.veh is None or self.p.truco_en_vehiculo_al_sitio())
+                and math.dist(self.p.pos(), (l.x, l.y)) <= acceso_vehiculo.radio(self.p, l, 16 if self.j.veh else 7))
 
     def ajena(self, lid):
         """Una compraventa no sustituye el consentimiento de los titulares."""

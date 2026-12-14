@@ -31,14 +31,14 @@ def _volver_al_juego(p):
 
 
 # ==================================================================== helipuerto
-def helipuerto(p, l):
+def helipuerto(p, l, *, pasajero=False):
     app = p.app
     j = p.j
-    volando = j.veh is not None and j.veh.modelo.get("vuela")
+    volando = not pasajero and j.veh is not None and j.veh.modelo.get("vuela")
     if volando and p.vuelo_real():                               # a bordo, con el vuelo real: plan de vuelo, combustible y hangar
         vuelo_pantalla.menu_campo(p, l)
         return
-    if j.veh and not volando:
+    if j.veh and not volando and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo: aquí solo despegan helicópteros.').format(nombre=(l.nombre)), True)
         return
     if j.estrellas and not volando:

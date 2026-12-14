@@ -952,7 +952,7 @@ class Vuelo:
             return tr("Para secuestrar un aparato hace falta el vuelo real, que tienes apagado en Opciones, Movimiento y conducción.")
         if self.secuestro:
             return tr("Ya tienes un aparato secuestrado.")
-        if self.j.veh:
+        if self.j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate del vehículo.")
         if self.mision or self.trabajo or self.guerra or self.vuelo_trabajo:
             return tr("Termina antes lo que tienes entre manos.")
@@ -1016,6 +1016,8 @@ class Vuelo:
         self.vuelo_prep(v)
         v.queroseno = random.uniform(70, 100)
         self.son("grito", vol=0.5)
+        from . import acceso_vehiculo
+        acceso_vehiculo.relevar(self)
         self._subir(v, False, callar=True)
         nivel = AJ.entero("secuestro_busqueda")
         if self.heli_activo():                                   # con el helicóptero de la policía encendido, viene a por ti

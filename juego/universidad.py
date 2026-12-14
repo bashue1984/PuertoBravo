@@ -715,7 +715,7 @@ def menu_lugar(p, l):
     from .menus import Menu, Opcion
     from .encuentros import dia_semana
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     fiesta_ahora = dia_semana(p) == AJ.entero("fiesta_dia") and p.reloj >= AJ("fiesta_hora") * 60 and (not p.en_servidor or p.sv_ciudad())

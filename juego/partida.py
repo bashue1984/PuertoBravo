@@ -642,18 +642,18 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return mejor[1] if mejor else None
 
     def lugar_al_alcance(self):
-        """El lugar con el que se trata al pulsar Intro. Al volante manda el destino del GPS si está a mano y, si no, una
-        salida por carretera: que otro lugar quede un par de metros más cerca no debe impedir salir de la localidad."""
-        j = self.j
-        mar = self.mundo.tipo == "mar"
+        """Al volante manda la puerta señalada al aparcar, luego el destino cercano y la carretera."""
+        from . import acceso_vehiculo
+        if (puerta := acceso_vehiculo.puerta_gps(self)) is not None:
+            return puerta
+        j, mar = self.j, self.mundo.tipo == "mar"
         radio = 26 if mar else 16 if j.veh else 7
         l = self.lugar_cercano(radio)
         if l is None or not j.veh or mar:
             return l
         px, py = self.pos()
         cerca = sorted((q for q in self.mundo.lugares.values() if math.hypot(q.x - px, q.y - py) <= radio), key=lambda q: math.hypot(q.x - px, q.y - py))
-        g = self.gps
-        if g:
+        if (g := self.gps):
             for q in cerca:
                 if abs(q.x - g["dest"][0]) < 0.5 and abs(q.y - g["dest"][1]) < 0.5:
                     return q
@@ -669,7 +669,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         dest = self.lug(l.get("a_lugar")) if l.get("a_lugar") else None
         a = tr(' a {nombre}').format(nombre=(self.mapas[dest.mapa].nombre)) if dest is not None and dest.mapa in self.mapas else ""
         if l.tipo == "salida" and l.get("a_pie"):
-            return tr("Bájate del vehículo con F y pulsa Intro.") if v and not (l.get("puerta_interior") and self.truco_en_vehiculo_al_sitio()) else tr("Pulsa Intro.")
+            return tr("Bájate del vehículo con F y pulsa Intro.") if v and not (l.get("puerta_interior") and (self.mundo.tipo == "interior" or self.truco_en_vehiculo_al_sitio())) else tr("Pulsa Intro.")
         if l.tipo == "salida":
             if v:
                 return tr('Ya estás en el sitio: no hace falta acercarse más. Sin bajarte del vehículo, pulsa Intro para tomar la carretera{a}.').format(a=(a))
@@ -677,9 +677,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 return tr("Pulsa Intro para tomar la carretera a pie{a}.").format(a=a)
             return tr('Por esta carretera solo se sale en un vehículo: llega hasta aquí al volante y pulsa Intro sin bajarte. A pie se viaja en autobús, desde la estación.')
         if l.tipo in ("estacion", "tren", "tranvia", "aeropuerto"):
-            return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v else tr("Pulsa Intro para sacar el billete.")
+            return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para sacar el billete.")
         if l.tipo == "embarcadero":
-            return tr("Bájate del vehículo con F y pulsa Intro para elegir barco.") if v else tr("Pulsa Intro para elegir barco y zarpar.")
+            return tr("Bájate del vehículo con F y pulsa Intro para elegir barco.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para elegir barco y zarpar.")
         if l.tipo == "muelle":
             return tr('Pulsa Intro para atracar{v}.').format(v=(tr(' en') + a[2:] if a else ''))
         return ""
@@ -2492,7 +2492,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.canales_lugar[clave] = self.son("loc_mision", xy=(l.x, l.y), bucle=True, ref=6, maxd=80, vol=0.9, cat="ambiente")
         for k in [k for k in self.canales_lugar if k not in activos]:
             self.canales_lugar.pop(k).parar()
-        nuevo = self.lugar_al_alcance() if mejor else None
+        nuevo = self.lugar_al_alcance() if mejor or j.veh and self.gps else None
         if nuevo is not self.lugar_act:
             self.lugar_act = nuevo
             if nuevo:
@@ -2503,7 +2503,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     if nuevo.id in marcas and (m := self.mision_en_lugar(nuevo.id)) is not None:     # foro 960: sin misión, como un sitio más
                         aviso = self.mision_vehiculo_txt(m)      # antes de aceptarla: si te dan vehículo, si hay que traerlo o si puedes elegir
                         extra = __import__("juego.mision_al_entrar", fromlist=["x"]).anuncio_txt(self, m, aviso)     # según la opción: empezarla o elegir (1.8.4, foro)
-                    elif j.veh and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
+                    elif j.veh and not self.truco_en_vehiculo_al_sitio() and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
                         extra = ""
                     elif nuevo.tipo == "salida":
                         extra = " " + self.pista_de_llegada(nuevo)
@@ -2511,7 +2511,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                         extra = tr(" Pulsa Intro.")
                     elif nuevo.tipo != "monumento" or self.es_iglesia_activa(nuevo) or self.es_ciudad_activa(nuevo) or self.es_trabajo_mundo(nuevo) or self.es_museo_activo(nuevo) or self.es_juzgado_activo(nuevo) or self.alc_es_despacho(nuevo):
                         extra = tr(" Pulsa Intro para entrar.")
-                    if not j.veh and nuevo.id not in marcas:
+                    if (not j.veh or self.truco_en_vehiculo_al_sitio()) and nuevo.id not in marcas:
                         extra = __import__("juego.nochevieja", fromlist=["x"]).anuncio_txt(self, nuevo) or extra     # en Nochevieja, la plaza (1.8.4, foro)
                     self.decir(nuevo.nombre + "." + extra)
         # objetos: bucle localizador y recogida automática del dinero

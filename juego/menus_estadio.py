@@ -306,7 +306,7 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
 def menu_lugar(p, l):
     """El menú del Estadio Municipal."""
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     p.est_resolver()

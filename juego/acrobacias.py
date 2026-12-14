@@ -112,7 +112,7 @@ def menu_edificio(p, l):
 
 def opciones_edificio(p, l, Opcion):
     s = SALTOS_EDIFICIO.get(l.id)
-    if s is None or p.j.veh:
+    if s is None or p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return []
 
     def saltar():
@@ -125,6 +125,10 @@ def opciones_edificio(p, l, Opcion):
         while p.app.pila and p.app.pila[-1] is not p:
             p.app.pila.pop()
         p.salir_interior(silencio=True)
+        if p.j.veh:
+            from . import acceso_vehiculo
+            acceso_vehiculo.relevar(p)
+            p.j.x, p.j.y = p.mundo.punto_libre(l.x, l.y)
         p.empezar_caida(s["altura"], "edificio", diana=s["diana"])
     return [Opcion(lambda: tr("Subir a lo alto y saltar en paracaídas, desde {alt} metros. Llevas {n}").format(alt=int(s["altura"]), n=p.j.paracaidas), saltar,
                    ayuda=(s["desc"] + " " if s["desc"] else "") + tr("Gastas un paracaídas. Abajo te espera una diana: cuanto más cerca del centro tomes tierra, más puntos."))]

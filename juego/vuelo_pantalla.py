@@ -887,7 +887,7 @@ def opciones_campo(p, l):
     if p.hon_titulo("piloto") is not None or p.vuelo_trabajo:
         lista.append(Opcion(lambda: tr("Vuelos comerciales: ") + (p.piloto_txt() if p.vuelo_trabajo else tr("pasaje y carga para pilotos con licencia")), lambda: menu_piloto(p, l),
                             ayuda=tr("Trabajo legal de piloto: llevas pasaje o carga a otra localidad, volando de verdad, y cobras al aterrizar. Hace falta la licencia de piloto comercial, que se saca en una academia.")))
-    if not p.j.veh and not p.en_servidor and p.vuelo_real():
+    if (not p.j.veh or p.truco_en_vehiculo_al_sitio()) and not p.en_servidor and p.vuelo_real():
         lista.append(Opcion(tr("Secuestrar el aparato de línea que está a punto de salir"), lambda: menu_secuestro(p, l),
                             ayuda=tr("Con un arma de fuego en la mano. Es un delito mayor: búsqueda muy alta, un antecedente grave y el radar siguiéndote. Dentro se explica.")))
     from . import escuelas, movilidad_personal

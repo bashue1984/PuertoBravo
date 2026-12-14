@@ -73,7 +73,7 @@ class ServiciosMayores(Subsistema):
 
     def _fisico_jugador(self):
         p = self.p
-        return (self.elegible() and not p.j.veh and not p.caida and not p.transicion
+        return (self.elegible() and (not p.j.veh or p.truco_en_vehiculo_al_sitio()) and not p.caida and not p.transicion
                 and not movilidad_personal.activo(p) and not equipo_especial.incapacitado(p, p.j))
 
     def viajar(self, destino):
@@ -86,13 +86,13 @@ class ServiciosMayores(Subsistema):
             return False
         ruta, metros = recorrido
         minutos = max(1., metros / max(1., self.ajuste("transporte_metros_minuto", 250)))
-        cuerpo, jugador, mapa = C.cuerpo(p), p.j, p.mundo
+        cuerpo, jugador, mapa, vehiculo = C.cuerpo(p), p.j, p.mundo, p.j.veh
         if not p.sis.bienestar.financiar("transporte_mayor",
                 math.ceil(self.ajuste("viaje_base", 5) + metros / 1000), cuerpo):
             return False
         espera = {"minutos": 0., "valida": True}
         def vigente():
-            return p.j is jugador and p.mundo is mapa and C.cuerpo(p) is cuerpo and self._fisico_jugador()
+            return p.j is jugador and jugador.veh is vehiculo and p.mundo is mapa and C.cuerpo(p) is cuerpo and self._fisico_jugador()
         def avanzar(minutos, dt=0.):
             espera["valida"] = espera["valida"] and vigente()
             if espera["valida"]:
@@ -104,8 +104,16 @@ class ServiciosMayores(Subsistema):
             p.eventos.dejar("tiempo", avanzar)
         if not espera["valida"] or not vigente() or espera["minutos"] < minutos - 1e-7:
             return False
-        p.j.x, p.j.y = ruta[-1]
-        p.j.vel = 0.
+        if vehiculo is None:
+            p.j.x, p.j.y = ruta[-1]
+            p.j.vel = 0.
+        else:
+            from . import acceso_vehiculo
+            acceso_vehiculo.llegar(p, *ruta[-1])
+            for pantalla in reversed(tuple(p.app.pila)):
+                if pantalla is p or not p.app.pila or p.app.pila[-1] is not pantalla or not isinstance(pantalla, Menu):
+                    break
+                p.app.cerrar(pantalla)
         p.decir(tr("El transporte para mayores te deja en {lugar}.").format(lugar=destino.nombre), True)
         return True
 

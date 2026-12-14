@@ -686,7 +686,7 @@ def menu_lugar(p, l):
         return menu_cementerio(p, l)
     m = MU.museo(l)
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     puesto = p.mus_puesto()

@@ -46,7 +46,7 @@ class CuidadosMayores(Subsistema):
                 and C.edad(self.p) >= F.PROGRAMAS["residencia"]["desde"])
 
     def _presente(self, l):
-        return (l is not None and self.elegible() and self.j.veh is None
+        return (l is not None and self.elegible() and (self.j.veh is None or self.p.truco_en_vehiculo_al_sitio())
                 and F._aqui(self.p, l))
 
     def aqui(self, l):
@@ -56,7 +56,7 @@ class CuidadosMayores(Subsistema):
         """Presencia adulta para ocio público, independiente de los cuidados desde los 65."""
         p = self.p
         if (getattr(p.app, "partida", None) is not p or not F.local(p) or l is None
-                or self.j.veh is not None or infancia_activa(p) or not F._aqui(p, l)
+                or (self.j.veh is not None and not p.truco_en_vehiculo_al_sitio()) or infancia_activa(p) or not F._aqui(p, l)
                 or E.incapacitado(p, self.j) or not p.lugar_abierto(l)
                 or not encuentros.local_abierto(p, l)[0]):
             return False

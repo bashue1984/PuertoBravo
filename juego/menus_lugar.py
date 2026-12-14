@@ -106,7 +106,7 @@ def _ampliar_edificio(p, l, menu):
         ampliar_menu(menu, "familia_cuidados", lambda: familia_cuidados.opciones_lugar(p, l))
 
 
-def lugar(p, l, *, ampliar_sin_menu=False):
+def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
     if espiritu.observador(p):
         return p.sis.espiritu_acciones.inspeccionar(l)
     if l.get("puerta_interior") is True:
@@ -142,15 +142,17 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         return
     if p.hon_negativa(l):                                        # con el nivel exigente, donde te evitan hay comercios que no te atienden
         return
-    en_coche = j.veh is not None
+    # El truco da acceso al mismo menú que a pie. El conductor y el vehículo
+    # siguen siendo los reales, también durante las acciones de los submenús.
+    solo_vehiculo = j.veh is not None and not p.truco_en_vehiculo_al_sitio()
     from .combustible import tiene_surtidor
-    if en_coche and tiene_surtidor(l) and p.gasta(j.veh):
+    if solo_vehiculo and tiene_surtidor(l) and p.gasta(j.veh):
         pass                                                     # en una gasolinera se reposta sin bajarse
-    elif en_coche and not p.truco_en_vehiculo_al_sitio() and l.tipo not in ("taller", "desguace", "casa", "casa_pareja", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren",
+    elif solo_vehiculo and l.tipo not in ("taller", "desguace", "casa", "casa_pareja", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren",
                                      "exportacion", "escondite", "solar", "materiales", "obra_ajena"):      # al solar, al almacén y a la obra, con la furgoneta (constructor.py)
         app.decir(tr('{nombre}. Bájate del vehículo con F para entrar.').format(nombre=(l.nombre)), True)
         return
-    if en_coche and abs(j.veh.vel) > 3 and not p.truco_en_vehiculo_al_sitio():
+    if solo_vehiculo and abs(j.veh.vel) > 3:
         app.decir(tr("Detén el vehículo primero."), True)
         return
     if ampliar_sin_menu:
@@ -206,21 +208,21 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         f = menus_joyeria.menu_lugar
     if f is None and menus_carretera.es_suyo(p, l):             # la central de cargas y el parque de rampas (issue 156)
         f = menus_carretera.menu_lugar
-    if f is None and not en_coche and p.alc_es_despacho(l):      # el ayuntamiento: el registro, tu despacho, y lo que ya había (alcaldia.py, 1.8.4, issue 87)
+    if f is None and not solo_vehiculo and p.alc_es_despacho(l):      # el ayuntamiento: el registro, tu despacho, y lo que ya había (alcaldia.py, 1.8.4, issue 87)
         from . import menus_alcaldia
         f = menus_alcaldia.menu_lugar
     if f is None and justicia.es_juzgado(p, l):                   # los juzgados: tu juicio, o entregarte (justicia.py, menus_justicia.py)
         from . import menus_justicia
         f = menus_justicia.menu_juzgado
-    if f is None and not en_coche and menus_mejoras.tiene_menu(p, l):     # los juzgados con un divorcio pendiente, sin el juicio y la cárcel (divorcio.py)
+    if f is None and not solo_vehiculo and menus_mejoras.tiene_menu(p, l):     # los juzgados con un divorcio pendiente, sin el juicio y la cárcel (divorcio.py)
         f = menus_mejoras.menu_lugar
-    if f is None and not en_coche and menus_familia.tiene_menu(p, l):     # los servicios sociales con una adopción a medias (familia.py)
+    if f is None and not solo_vehiculo and menus_familia.tiene_menu(p, l):     # los servicios sociales con una adopción a medias (familia.py)
         f = menus_familia.menu_lugar
-    if f is None and not en_coche and menus_mente_vida.tiene_menu(p, l):  # la notaría: el testamento (vida_sigue.py, 1.8.3)
+    if f is None and not solo_vehiculo and menus_mente_vida.tiene_menu(p, l):  # la notaría: el testamento (vida_sigue.py, 1.8.3)
         f = menus_mente_vida.menu_lugar
-    if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
+    if f is None and not solo_vehiculo and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
         f = acrobacias.menu_edificio
-    if f is None and not en_coche and __import__("juego.nochevieja", fromlist=["x"]).es_suyo(p, l):     # la plaza en Nochevieja (nochevieja.py, 1.8.4, foro)
+    if f is None and not solo_vehiculo and __import__("juego.nochevieja", fromlist=["x"]).es_suyo(p, l):     # la plaza en Nochevieja (nochevieja.py, 1.8.4, foro)
         f = __import__("juego.nochevieja", fromlist=["x"]).menu_lugar
     if f is None and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
@@ -228,32 +230,38 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         _ampliar_edificio(p, l, m)
         return
     if f is None:
-        if not en_coche and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
+        if not solo_vehiculo and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
             if app.pila:
                 _ampliar_edificio(p, l, app.pila[-1])
             return
-        if ampliar_sin_menu and rehabilitacion.local(p) and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l)):
+        if ((ampliar_sin_menu or j.veh and not solo_vehiculo) and rehabilitacion.local(p)
+                and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))
+                and not menus_cuidados_mayores.es_suyo(p, l)):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
             return
-        if not en_coche and menus_cuidados_mayores.es_suyo(p, l):
+        if not solo_vehiculo and menus_cuidados_mayores.es_suyo(p, l):
             f = menus_cuidados_mayores.menu_lugar
         else:
             app.decir(f"{l.nombre}. {l.desc}", True)
             return
     if p.acompanante and l.tipo in ("casa", "casa_pareja"):  # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         sistemas.visita_con_acompanante(p, l)
-    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
+    if not solo_vehiculo and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
         p.entrar_interior(l)
-    f(p, l)
+    campo = f in (ml.aeropuerto, mx.helipuerto)
+    if campo and pasajero:
+        f(p, l, pasajero=True)
+    else:
+        f(p, l)
     if menus_trapero.es_suyo(p, l):
-        if not en_coche and app.pila and isinstance(app.pila[-1], menus_trapero.MenuTrapero):
+        if not solo_vehiculo and app.pila and isinstance(app.pila[-1], menus_trapero.MenuTrapero):
             _ampliar_edificio(p, l, app.pila[-1])
         if app.pila and app.pila[-1] is p:
             p.salir_interior(silencio=True)
         return
     if servicios_carretera.es_suyo(l):
-        if not en_coche and app.pila and isinstance(app.pila[-1], servicios_carretera.ServicioCarretera):
+        if not solo_vehiculo and app.pila and isinstance(app.pila[-1], servicios_carretera.ServicioCarretera):
             _ampliar_edificio(p, l, app.pila[-1])
         if app.pila and app.pila[-1] is p:
             p.salir_interior(silencio=True)
@@ -266,7 +274,7 @@ def lugar(p, l, *, ampliar_sin_menu=False):
             # obras y la gestión del inmueble conservan su propio menú.
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
-    elif not en_coche and app.pila and isinstance(app.pila[-1], Menu):
+    elif not solo_vehiculo and app.pila and isinstance(app.pila[-1], Menu):
         if not menus_comercio_local.es_suyo(p, l):
             sistemas.con_recorrido(p, l, app.pila[-1], Opcion)
         atracos.con_atraco(p, l, app.pila[-1], Opcion)           # todo local con caja en los datos se puede atracar
@@ -287,7 +295,7 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         menus_constructor.opciones_lugar(p, l, app.pila[-1])     # lo que construiste: obras, averías, seguro y cuarto secreto (issue 91)
         __import__("juego.nochevieja", fromlist=["x"]).opciones_lugar(p, l, app.pila[-1])     # en Nochevieja, vivirla en la plaza con los tuyos (1.8.4, foro)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
-    menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
+    menu_local = app.pila[-1] if not solo_vehiculo and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
         sistemas.visita_con_acompanante(p, l)
         if p.acompanante and menu_local is not None and app.pila[-1] is menu_local:
@@ -299,7 +307,20 @@ def lugar(p, l, *, ampliar_sin_menu=False):
         ocio_mesa.con_mesa(p, l, menu_local)                     # brisca, tute, mus, parchís, ajedrez, el karaoke y el tablón de los torneos (1.8.3)
         _ampliar_edificio(p, l, menu_local)
         ampliar_menu(menu_local, "reparto_leche", lambda: menus_reparto_leche.opciones_lugar(p, l, padre=menu_local))
-    elif en_coche and app.pila and isinstance(app.pila[-1], Menu):
+        if campo and not pasajero and j.veh and j.veh.modelo.get("vuela"):
+            # No dejes el menú de la localidad anterior debajo de un viaje.
+            v = j.veh
+
+            def billetes():
+                if (app.pila and app.pila[-1] is menu_local and app.partida is p and p.j is j
+                        and j.veh is v and not v.muerto and p.truco_en_vehiculo_al_sitio()
+                        and p.mundo.lugares.get(l.id) is l):
+                    app.cerrar(menu_local)
+                    if app.pila and app.pila[-1] is p:
+                        lugar(p, l, pasajero=True)
+            ampliar_menu(menu_local, "pasajeros", lambda: [Opcion(tr("Mostrador de pasajeros"), billetes,
+                ayuda=tr("Consulta los vuelos de línea y servicios de la terminal sin bajarte. Se aplican las tarifas normales."))])
+    elif solo_vehiculo and app.pila and isinstance(app.pila[-1], Menu):
         _ampliar_edificio(p, l, app.pila[-1])
 
 
@@ -737,7 +758,7 @@ def _casa(p, l):
         lista += alquiler.opciones_casa(p, l, Menu, Opcion, lambda: app.cerrar(m))
         lista += __import__("juego.venta_casa", fromlist=["x"]).opciones_casa(p, l, Menu, Opcion, lambda: app.cerrar(m))     # venderla y mudarte a otra (1.8.4, foro)
         lista += __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
-        if not j.veh:
+        if not j.veh or p.truco_en_vehiculo_al_sitio():
             lista.append(Opcion(tr("Recorrer la casa por dentro"), recorrer,
                                 ayuda=tr("Entras y vas de una habitación a otra con las flechas: salón, cocina, baño, dormitorio y garaje. En cada una, Intro hace lo suyo. "
                                       "En la cocina se guarda la compra, se abre la nevera y la despensa, y se cocina.")))
@@ -1156,7 +1177,7 @@ def _taller(p, l):
                         ayuda=tr("Bautiza este vehículo, gratis. El juego dirá ese nombre al subir, al localizarlo y en las listas, y el vehículo queda a tu nombre: ya no se pierde en la calle.")),
                  Opcion(lambda: sistemas.resumen(v) + p.averias_txt(v) + ("" if p.puede_ser_mio(v) or p.en_servidor else ". " + p.motivo_ajeno(v) if v.tag else ""),
                         ayuda=tr("Las mejoras que lleva este vehículo y sus averías, si tiene. Intro lo vuelve a leer."))]
-                + _taller_oficio(p, l, v, aparcado is not None))
+                + _taller_oficio(p, l, v, aparcado is not None or p.truco_en_vehiculo_al_sitio()))
 
 
 def _taller_oficio(p, l, v, a_pie):
@@ -1174,19 +1195,22 @@ def _desguace(p, l):
     j = p.j
     radio = desguace.AJ("radio_aparcado")
     aparcado, metros = (None, None) if j.veh else p.vehiculo_tuyo_cerca(radio)
+
+    def encargo():
+        if p.mision or p.trabajo:
+            app.son("error")
+            app.decir(tr("Termina antes lo que tienes entre manos."), True)
+        else:
+            p.empezar_encargo_coche(l)
+
+    pedir = Opcion(tr("Pedir un encargo de coche"), encargo, ayuda=tr("Te piden un modelo concreto: róbalo donde te digan y tráelo en buen estado. Se puede repetir siempre que quieras."))
     if not j.veh and (aparcado is None or metros > radio):
-        def encargo():
-            if p.mision or p.trabajo:
-                app.son("error")
-                app.decir(tr("Termina antes lo que tienes entre manos."), True)
-            else:
-                p.empezar_encargo_coche(l)
         if aparcado is not None:                                 # el tuyo está aparcado, pero lejos: cuánto falta
             vender_txt = tr('Tu vehículo, {nombre}, está aparcado a {metros}: para venderlo, acércalo a menos de {radio} metros de la puerta, o entra montado en él').format(
                 nombre=aparcado.nombre, metros=M.metros(metros), radio=int(radio))
         else:
             vender_txt = tr("Para vender un vehículo, ven montado en él o déjalo aparcado junto a la puerta")
-        _menu_lugar(p, l, [Opcion(tr("Pedir un encargo de coche"), encargo, ayuda=tr("Te piden un modelo concreto: róbalo donde te digan y tráelo en buen estado. Se puede repetir siempre que quieras.")),
+        _menu_lugar(p, l, [pedir,
                            Opcion(vender_txt,
                                   ayuda=tr('Aquí compran vehículos para despiece. Vuelve montado en el que quieras vender, o déjalo aparcado a menos de {radio} metros de la puerta y entra a pie, y te dicen cuánto dan.').format(radio=int(radio)))]
                    + __import__("juego.trucos_mundo", fromlist=["x"]).opciones_mercado(p, l, Opcion, lambda: app.cerrar()))      # el mercado de segunda mano (trucos)
@@ -1241,6 +1265,7 @@ def _desguace(p, l):
                                   ayuda=tr("Te pagan al momento y el vehículo desaparece. Dan más cuanto más vale y mejor está, y menos si es robado o si ya les has vendido otros del mismo modelo. "
                                            "De uno tuyo, comprado o mejorado en un taller, te devuelven además parte de lo que pagaste en mejoras. Un autobús, un barco o una aeronave se pagan como chatarra; "
                                            "un vehículo oficial o uno alquilado no se compran. Cada desguace compra unos pocos al día."))]
+                   + ([pedir] if j.veh and p.truco_en_vehiculo_al_sitio() else [])
                    + __import__("juego.trucos_mundo", fromlist=["x"]).opciones_mercado(p, l, Opcion, lambda: app.cerrar(m)))      # el mercado de segunda mano (trucos)
 
 

@@ -359,10 +359,14 @@ class App:
         if self.partida is not None and self.partida.sis.voluntad.bloquea(ev):
             return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
         self.teclas.add(ev.key)
-        if ev.key == pygame.K_ESCAPE and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:
-            from .menus import salir_de_menus
-            if salir_de_menus(self, ev.nueva_pulsacion):
+        if ev.key == pygame.K_ESCAPE:
+            if getattr(self, "_saliendo_menus", False):
                 return
+            if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:
+                from .menus import salir_de_menus
+                if salir_de_menus(self, ev.nueva_pulsacion):
+                    self._saliendo_menus = True
+                    return
         movimiento_modos.evento(self, ev)
         if not movimiento_modos.permitir_evento(self, ev):
             return
@@ -437,6 +441,8 @@ class App:
         """Simula una pulsación (pruebas automáticas)."""
         self.evento_tecla(EventoFalso(key, mod, unicode))
         if soltar:
+            if key == pygame.K_ESCAPE:
+                self._saliendo_menus = False
             self.teclas.discard(key)
             if self.cfg["teclas"]:
                 from . import teclado
@@ -491,11 +497,14 @@ class App:
                     elif ev.type == pygame.TEXTINPUT:
                         self.evento_texto(ev.text)
                     elif ev.type == pygame.KEYUP:
+                        if ev.key == pygame.K_ESCAPE:
+                            self._saliendo_menus = False
                         self.teclas.discard(ev.key)
                         if self.cfg["teclas"]:
                             from . import teclado
                             self.teclas.discard(teclado.traducir(self.cfg, ev.key))
                     elif ev.type in (pygame.WINDOWFOCUSLOST,):
+                        self._saliendo_menus = False
                         movimiento_modos.limpiar(self)
                         self.con_foco = False
                     elif ev.type in (pygame.WINDOWFOCUSGAINED,):

@@ -1480,7 +1480,8 @@ class Cabina:
             s_abs = (self.R["via0"] + self.s) % m.via_largo
             st = self._anden_aqui()
             x, y = (st["lugar"].x, st["lugar"].y) if st is not None and st["lugar"] is not None else m.fuera_de_la_via(*m.via_punto(s_abs))
-            p.teletransportar(x, y)
+            from . import acceso_vehiculo
+            acceso_vehiculo.llegar(p, x, y)
             t = self.sv.get("tranvia_mundo")
             if t is not None:
                 t["a_bordo"], t["s"], t["espera"] = False, s_abs, 6.0
@@ -1497,7 +1498,8 @@ class Cabina:
             if l is not None:
                 if l.mapa != p.mundo.id:
                     p.cambiar_mapa(l.mapa, l.x, l.y, None, None)
-                p.teletransportar(l.x, l.y)
+                from . import acceso_vehiculo
+                acceso_vehiculo.llegar(p, l.x, l.y)
             if st.get("policia") and self.modo == "robo" and p.mundo.policia:
                 p.poner_busqueda(min(5, p.j.estrellas + 1))
                 textos.append(tr("La policía te esperaba en el andén."))
@@ -1632,7 +1634,7 @@ def motivo(p, trabajo=True):
     """Por qué no se puede conducir ahora, o vacío."""
     if getattr(p, "en_servidor", False) or p.online_activo():
         return tr("En un servidor en línea y jugando con amigos no se conducen trenes ni tranvías: mientras vas en la cabina el mundo se para, y eso no se puede hacer con más gente.")
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return tr("Bájate antes del vehículo.")
     if trabajo and p.j.estrellas:
         return tr("Con la policía buscándote no te dejan ni acercarte a la cabina.")

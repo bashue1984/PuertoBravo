@@ -29,7 +29,7 @@ from . import mochila
 from . import vestuario
 from . import guardar_escaso
 from . import contratos
-from . import navegacion_interiores
+from . import navegacion_interiores, acceso_vehiculo
 
 PELICULAS = [
     tr("«El último tranvía»: un drama lentísimo en el que no pasa nada, pero pasa muy bien."),
@@ -229,6 +229,7 @@ def estacion(p, l):
             app.decir(tr('{nombre}. La carga no viaja en autobús: se lleva con el camión, por carretera. Pulsa G y el GPS te guía hasta la salida.').format(nombre=(l.nombre)), True)
             p.gps_a_lugar(p.trabajo["lugar"], auto=True, callar=True)
             return
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el autobús.').format(nombre=(l.nombre)), True)
         return
     if p.j.estrellas:
@@ -278,7 +279,7 @@ def recorrido_tranvia(p, origen, destino):
 
 def tranvia(p, l):
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el tranvía.').format(nombre=(l.nombre)), True)
         return
     if p.j.estrellas:
@@ -298,7 +299,7 @@ def tranvia(p, l):
 
             def bajar(parada, cuantas):
                 p.pasar_horas(0.05 * max(1, cuantas))
-                p.teletransportar(parada.x, parada.y)
+                acceso_vehiculo.llegar(p, parada.x, parada.y)
                 transporte.bajar(p, parada)
                 p.j.stats["tranvias"] = p.j.stats.get("tranvias", 0) + 1
                 p.decir(tr('Te bajas del tranvía en {corto}. {describir}. Son las {hora_txt}.').format(corto=(corto(parada)), describir=(p.mundo.describir(parada.x, parada.y)), hora_txt=(p.hora_txt())))
@@ -320,7 +321,7 @@ def tranvia(p, l):
 # ------------------------------------------------------------------ tren: para ir a otras localidades por tierra
 def tren(p, l):
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el tren.').format(nombre=(l.nombre)), True)
         return
     if p.j.estrellas:
@@ -361,13 +362,13 @@ def tren(p, l):
 ALQUILER = {"avioneta": 600, "helicoptero": 900}
 
 
-def aeropuerto(p, l):
+def aeropuerto(p, l, *, pasajero=False):
     app = p.app
     j = p.j
-    if j.veh is not None and j.veh.modelo.get("vuela"):
+    if not pasajero and j.veh is not None and j.veh.modelo.get("vuela"):
         menus_extra.helipuerto(p, l)                        # llegas pilotando: vuelas tú adonde quieras
         return
-    if j.veh:
+    if j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para entrar en la terminal.').format(nombre=(l.nombre)), True)
         return
     if j.estrellas:
@@ -448,6 +449,7 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
     muelle = p.lug(l.get("a_lugar"))
     mar = p.mapas[muelle.mapa]
     x, y, d = mar.plaza_junto_a(muelle)
+    acceso_vehiculo.relevar(p)
     p.cambiar_mapa(mar.id, x, y)
     v = p.crear_vehiculo(modelo, x, y, d, None, nombre)
     if salud is not None:
@@ -465,7 +467,7 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
 def embarcadero(p, l):
     app = p.app
     j = p.j
-    if j.veh:
+    if j.veh and not p.truco_en_vehiculo_al_sitio():
         opciones = agua_libre.opciones_embarcadero(p, l, Opcion)
         if opciones:
             _menu(p, l, opciones)
@@ -571,7 +573,7 @@ def muelle(p, l):
 
 
 def punto_pesca(p, l):
-    if p.j.veh and p.mundo.tipo != "mar":
+    if p.j.veh and p.mundo.tipo != "mar" and not p.truco_en_vehiculo_al_sitio():
         p.app.decir(tr('{nombre}. Bájate del vehículo para pescar.').format(nombre=(l.nombre)), True)
         return
     if not p.cfg["limpieza_agua"] or p.pesca:
