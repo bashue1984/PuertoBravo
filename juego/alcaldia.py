@@ -37,7 +37,7 @@ import random
 
 from .i18n import tr
 from .ajustes import Ajustes
-from . import poder as PO
+from . import poder as PO, agenda_municipal as AM
 
 JUG = "_tu"                    # el protagonista como candidato o alcalde en la política de Puerto Bravo (politica.py)
 
@@ -935,7 +935,8 @@ class Alcaldia:
         return AJ.frase("frases_puerta", loc=self.alc_nombre_loc(mid), grupo=PO.may(grupo_def(g)["nombre"]) if g else "")
 
     def alc_preguntas(self, tipo, n, rng=random):
-        lista = [q for q in PREGUNTAS if q.get("tipo") == tipo] or [q for q in PREGUNTAS]
+        candidatas = [q for q in PREGUNTAS if AM.pregunta(self, q)]
+        lista = [q for q in candidatas if q.get("tipo") == tipo] or candidatas
         lista = list(lista)
         rng.shuffle(lista)
         return lista[:max(1, n)]
@@ -943,7 +944,7 @@ class Alcaldia:
     def alc_responder(self, mid, qid, k, factor=1.0):
         """Una respuesta (radio, debate o prensa): mueve los apoyos. Devuelve su fuerza (para el debate)."""
         q = pregunta_def(qid)
-        if not q or not (0 <= k < len(q["respuestas"])):
+        if not q or not (0 <= k < len(q["respuestas"])) or not AM.pregunta(self, q, mid):
             return 0.0
         r = q["respuestas"][k]
         self._alc_mover(mid, r["grupos"], factor)
@@ -1653,22 +1654,23 @@ class Alcaldia:
         out = []
         for k, a in enumerate(self.alc_l(mid)["asuntos"]):
             d = asunto_def(a.get("id"))
-            if d and (not movil or d.get("movil")):
+            if d and (not movil or d.get("movil")) and AM.disponible(self, mid, d):
                 out.append((k, a, d))
         return out
 
-    def alc_resolver_asunto(self, mid, k, i):
-        l = self.alc_l(mid)
-        if not (0 <= k < len(l["asuntos"])):
+    def alc_resolver_asunto(self, mid, k, i, pendiente=None):
+        asuntos = self.alc_l(mid)["asuntos"]
+        if not 0 <= k < len(asuntos):
             return ""
-        d = asunto_def(l["asuntos"][k].get("id"))
-        if not d or not (0 <= i < len(d["opciones"])):
+        a = asuntos[k]
+        d = asunto_def(a.get("id"))
+        if (not d or not 0 <= i < len(d["opciones"]) or pendiente is not None and a is not pendiente
+                or not AM.decidible(self, mid, a)):
             return ""
-        del l["asuntos"][k]
-        op = d["opciones"][i]
-        self._alc_aplicar(mid, op)
+        del asuntos[k]
+        texto = AM.aplicar(self, mid, d, i)
         self.son("sello_biblioteca", cat="interfaz")
-        return str(op.get("resultado") or tr("Hecho: {t}.").format(t=op["texto"]))
+        return texto
 
     def _alc_nuevo_asunto(self, mid, rng=random):
         l = self.alc_l(mid)
@@ -1688,22 +1690,15 @@ class Alcaldia:
         l["asunto_resto"] = min(1.0, l["asunto_resto"])
 
     def _alc_vale(self, mid, x):
-        """¿Pega en esta localidad? Un asunto o una crisis con «grupo» solo si ese grupo pesa aquí; con «requiere», si hay ese tipo de sitio."""
-        pesos = (loc_def(self, mid) or {}).get("grupos", {})
-        if x.get("grupo") and pesos.get(x["grupo"], 0) <= 0:
-            return False
-        req = x.get("requiere")
-        if isinstance(req, list) and req:
-            return any(l.tipo in req for l in self.lugares.values() if l.mapa == mid)
-        return True
+        return AM.vale(self, mid, x, loc_def(self, mid))
 
     def _alc_vencidos(self, mid):
         l = self.alc_l(mid)
-        for a in [a for a in l["asuntos"] if int(a.get("plazo", 0)) < self.dia]:
+        for a in [a for a in l["asuntos"] if int(a.get("plazo", 0)) < self.dia and AM.disponible(self, mid, a)]:
             l["asuntos"].remove(a)
             d = asunto_def(a.get("id"))
             if d:
-                self._alc_aplicar(mid, d["opciones"][d["ignorar"]])
+                AM.aplicar(self, mid, d, d["ignorar"], vencido=True)
         cr = l.get("crisis")
         if cr and int(cr.get("plazo", 0)) < self.dia:
             l["crisis"] = None

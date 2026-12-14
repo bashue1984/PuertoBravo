@@ -309,6 +309,8 @@ def _menu_opciones(p, titulo, opciones, elegir):
 
     def f(i):
         def g():
+            if not app.pila or app.pila[-1] is not mr[0]:
+                return
             app.cerrar(mr[0])
             t = elegir(i)
             _decir(p, t, not t)
@@ -328,7 +330,7 @@ def menu_asuntos(p, mid, movil=False):
         lista = []
         for k, a, d in p.alc_asuntos(mid, movil):
             lista.append(Opcion(tr("{texto} Plazo: día {d}.").format(texto=d["texto"], d=a.get("plazo")),
-                                (lambda k=k, d=d: _menu_opciones(p, d["texto"], d["opciones"], lambda i: p.alc_resolver_asunto(mid, k, i))),
+                                (lambda k=k, d=d, a=a: _menu_opciones(p, d["texto"], d["opciones"], lambda i: p.alc_resolver_asunto(mid, k, i, a))),
                                 ayuda=tr("Intro: lo que decides.")))
         if not lista:
             lista.append(Opcion(tr("No hay nada pendiente."), ayuda=tr("Cada día llegan asuntos nuevos.")))
@@ -592,6 +594,8 @@ def _preguntas(p, mid, lista, factor, fin):
 
         def resp(i):
             def g():
+                if not app.pila or app.pila[-1] is not mr[0]:
+                    return
                 app.cerrar(mr[0])
                 estado["fuerza"] += p.alc_responder(mid, q["id"], i, factor)
                 estado["k"] += 1

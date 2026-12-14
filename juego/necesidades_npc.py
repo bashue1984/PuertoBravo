@@ -305,7 +305,7 @@ def _ofertas(p, l, necesidad):
                "minutos": 8 * 60, "limpia": 100, "sed": 100}
 
 
-def _planear(p, q, destino=None):
+def _planear(p, q, destino=None, *, sin_ofertas=None):
     centro = sucesion_laboral.centro_de(p, q) if q.tag == "sucesion_laboral" else None
     if centro is not None and hasattr(q, "_interior_pos_original"):
         return False                 # no abandonar una proyección interior todavía activa
@@ -314,6 +314,18 @@ def _planear(p, q, destino=None):
         return False
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
+    firma = None
+    if sin_ofertas is not None and destino is None:
+        # Por encima del umbral solo importa qué necesidad predomina. El reloj
+        # y los precios no avanzan dentro de este salto. Una venta local sustituye
+        # los datos de comercio y cada llegada a una tienda invalida los fallos.
+        comercio = getattr(p.sis, "comercio_local", None)
+        firma = (id(p.mundo), p.mundo.id, p.dia, p.reloj, necesidad, dinero,
+                 getattr(q, "necesidades_ayuda_dia", None), id(getattr(comercio, "datos", None)))
+        if sin_ofertas.get(id(q)) == firma:
+            q.necesidades_npc = {"espera": 15.0}
+            return False
+        sin_ofertas.pop(id(q), None)
     candidatos = []
     with comercio_catalogo.consulta(p):
         for l in p.mundo.lugares.values():
@@ -331,6 +343,8 @@ def _planear(p, q, destino=None):
                         parcial = max(0., getattr(q, necesidad) - _num(oferta.get(necesidad)) - 45.)
                     candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
     if not candidatos:
+        if firma is not None:
+            sin_ofertas[id(q)] = firma
         q.necesidades_npc = {"espera": 15.0}
         return False
     _, _, _, l, oferta = min(candidatos, key=lambda x: x[:3])
@@ -496,13 +510,15 @@ def avanzar(p, minutos, catchup=False):
     # Las horas saltadas se procesan en bloques, nunca con miles de fotogramas.
     # Hasta un día de cuidados; el resto del tiempo siempre cuenta para el cuerpo.
     restante, vueltas = _num(minutos), 0
+    # Solo en esta llamada, sin guardar destinos, precios ni reservas.
+    sin_ofertas = {} if catchup and restante > 15 else None
     while restante > 0:
         tramo = min(restante, 15.0) if catchup and vueltas < 96 else restante
         for q in gente:
             if not humano(q):
                 continue
             if catchup and vueltas < 96:
-                persona(p, q, tramo * 2, salto=True)
+                persona(p, q, tramo * 2, salto=True, sin_ofertas=sin_ofertas)
             _cuerpo(p, q, tramo)
         restante -= tramo
         vueltas += 1
@@ -525,7 +541,7 @@ def avanzar_fisiologia(p, minutos, personas):
         _cuerpo(p, q, _num(minutos))
 
 
-def persona(p, q, dt, salto=False):
+def persona(p, q, dt, salto=False, *, sin_ofertas=None):
     if not activo(p) or not humano(q) or dt <= 0:
         return False
     _preparar(p, q)
@@ -543,7 +559,7 @@ def persona(p, q, dt, salto=False):
         return True
     if _num(a.get("espera")) > 0:
         return False
-    if not a.get("fase") and not _planear(p, q):
+    if not a.get("fase") and not _planear(p, q, sin_ofertas=sin_ofertas):
         return False
     a = q.necesidades_npc
     if a.get("mapa") != p.mundo.id:
@@ -580,6 +596,8 @@ def persona(p, q, dt, salto=False):
                     sucesion_laboral.situar_en_centro(p, q, centro)
             q.necesidades_npc = {"espera": 2.0}
         else:
+            if sin_ofertas is not None:
+                sin_ofertas.clear()  # otra persona puede cambiar las existencias compartidas
             _entrar(p, q)
     return True
 
