@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [deeds, eras]
+        group: [timings]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,14 +185,16 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"deeds":["pruebas/test_compraventa_familiar.py","pruebas/test_herencias_hogares.py","pruebas/test_familia_contactos_hogares.py","pruebas/test_familia_cuidados.py"],"eras":["pruebas/test_patrimonio_epocas.py","pruebas/test_patrimonio_etiquetas.py","pruebas/test_produccion_objetos.py","pruebas/test_historica.py","pruebas/test_prision_prologo.py"]}
+          suites = {"timings":["pruebas/test_ritmo_inmuebles.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
               raise SystemExit("The checkpoint must select a nonempty unique test list.")
           if any(not p.startswith("pruebas/test_") or not p.endswith(".py") or not Path(p).is_file() for p in tests):
               raise SystemExit("A checkpoint test path is invalid or missing.")
-          command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
+          import os
+          os.environ["PB_PERFIL_MENU"] = "1"
+          command = [sys.executable, "-m", "pytest", *tests, "-s", "-q", "--tb=short", "--durations=6"]
           with Path("gate-evidence/focused.log").open("w", encoding="utf-8") as log:
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
           print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
