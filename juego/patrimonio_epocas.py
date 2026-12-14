@@ -177,10 +177,18 @@ def _cajas(p, ingresos):
         NL.reservar(p, lid, n - quita)
 
 
-def comprar(p, l):
-    if not permitido(p) or not edificio(p, l) or propio(p, l.id) or p.sis.herencias_hogares.ajena(l.id):
+def comprar(p, l, oferta=None):
+    if not permitido(p) or not edificio(p, l) or propio(p, l.id):
         return False
     coste = precio(p, l)
+    if oferta is not None:
+        firma, importe = oferta
+        if importe != coste or not p.sis.herencias_hogares.adquirir(l, firma, coste):
+            return False
+        recordar(p, l.id)
+        return True
+    if p.sis.herencias_hogares.ajena(l.id):
+        return False
     if not p.pagar_sin_fiar(coste):
         return False
     p.j.propiedades.append(l.id)
@@ -317,11 +325,27 @@ class PatrimonioEpocas(Subsistema):
             dias=dias, rentas=sum(rentas.values()), negocios=sum(negocios.values()) + sum(locales.values())), True)
 
 
+def opcion_familiar(p, l, envolver):
+    if not permitido(p) or not edificio(p, l):
+        return []
+    h = p.sis.herencias_hogares
+    firma = h.oferta(l)
+    if not firma and (h.ajena(l.id) or propio(p, l.id)):
+        return []
+    coste = precio(p, l)
+    oferta = (firma, coste) if firma else None
+    return [Opcion(tr("Adquirir la vivienda por {n} euros").format(n=coste),
+            envolver(comprar, p, l, oferta),
+            ayuda=tr("Compra la vivienda sin trasladar a sus residentes. Si ya has heredado el título, no se cobra nada."))]
+
+
 def opciones_movil(p):
     if not permitido(p):
         return []
     return [Opcion(tr("Inmuebles de la otra época"), lambda: menu_mapas(p),
-        ayuda=tr("Compra y administra edificios de la otra época, incluidos monumentos, sin viajar. Los títulos adquiridos se conservan entre tus dos vidas; cada retorno real desde 1929 liquida los alquileres contratados y negocios operativos."))]
+        ayuda=tr("Compra y administra edificios de la otra época, incluidos monumentos, sin viajar. Los títulos adquiridos se conservan entre tus dos vidas; cada retorno real desde 1929 liquida los alquileres contratados y negocios operativos.")),
+            Opcion(tr("Inmuebles de esta época"), lambda: menu_mapas(p, misma=True),
+                   ayuda=tr("Compra o administra un edificio sin visitarlo. El título no desbloquea destinos ni sustituye las misiones."))]
 
 
 
@@ -334,16 +358,16 @@ def nombre_remoto(p, nombre, mapa):
     return tr("{nombre}. Época {anio}. Gestión remota").format(nombre=nombre, anio=anio)
 
 
-def menu_mapas(p):
+def menu_mapas(p, misma=False):
     if not permitido(p):
         return
     era = ET.epoca(p)
     mapas = [(mid, m) for mid, m in p.mapas.items()
-             if (V.PASADO if getattr(m, "epoca", None) == 1929 else V.PRESENTE) != era]
+             if ((V.PASADO if getattr(m, "epoca", None) == 1929 else V.PRESENTE) == era) == misma]
     opciones = [Opcion(nombre_remoto(p, m.nombre, mid), lambda mid=mid: menu_edificios(p, mid),
         ayuda=tr("Abre los inmuebles de esta localidad. Solo se gestiona su propiedad; no se usan sus servicios a distancia."))
         for mid, m in mapas if any(edificio(p, l) and l.mapa == mid for l in p.lugares.values())]
-    p.app.abrir(Menu(p.app, tr("Localidades de la otra época"), opciones))
+    p.app.abrir(Menu(p.app, tr("Localidades de esta época") if misma else tr("Localidades de la otra época"), opciones))
 
 
 def menu_edificios(p, mapa):
@@ -388,7 +412,9 @@ def menu_inmueble(p, l):
             return []
         ops = [Opcion(l.desc, ayuda=tr("Descripción del edificio. No activa servicios ni escenas en su interior."))]
         if p.sis.herencias_hogares.ajena(l.id):
-            ops.append(Opcion(tr("Esta vivienda conserva sus titulares familiares."), ayuda=tr("Ni el viaje temporal ni la compraventa eliminan a sus titulares. La herencia espera al último cotitular; el núcleo solo cede su parte por decisión propia.")))
+            ops.extend(opcion_familiar(p, l, hacer))
+            if len(ops) == 1:
+                ops.append(Opcion(tr("Esta vivienda conserva sus titulares familiares."), ayuda=tr("Ni el viaje temporal ni la compraventa eliminan a sus titulares. La herencia espera al último cotitular; el núcleo solo cede su parte por decisión propia.")))
         elif not propio(p, l.id):
             ops.append(Opcion(tr("Comprar el inmueble: {euros} euros").format(euros=precio(p, l)),
                 hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))

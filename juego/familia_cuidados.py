@@ -333,7 +333,9 @@ def _todos(p):
 def guardar(p):
     if not local(p):
         return
-    for q, f in getattr(p, "_familia_actores", {}).items():
+    for q, f in list(getattr(p, "_familia_actores", {}).items()):
+        if q.muerto and not f.get("cuerpo", {}).get("muerto"):
+            baja(p, q, f.get("causa_jugador", False))
         fisico = necesidades_npc.guardar_persona(q)
         fisico.pop("ciclo_vida", None)
         f.update(fisico=fisico, salud=max(0., q.salud), arma=q.arma,
@@ -391,10 +393,13 @@ def baja(p, q, causa_jugador, autor=None):
     if not local(p) or not q.muerto:
         return False
     f = getattr(p, "_familia_actores", {}).get(q)
-    if not f or q.ciclo_vida is not f["cuerpo"] or f.get("muerto"):
+    if not f or q.ciclo_vida is not f["cuerpo"] or f.get("muerto") and f["cuerpo"].get("muerto"):
         return False
     f.update(muerto=True, salud=0., causa_jugador=bool(causa_jugador), dia_muerte=p.dia)
     f["cuerpo"]["muerto"] = True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if herencias is not None:
+        herencias.fallecimiento(f["cuerpo"])
     return True
 
 

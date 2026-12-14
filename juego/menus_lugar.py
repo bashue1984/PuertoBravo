@@ -66,7 +66,7 @@ from . import vigilancia_armas
 from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
-from . import loteria, familia_origen
+from . import loteria, familia_origen, patrimonio_epocas as PE
 from . import oficios_jugados, areas_servicio
 from . import tragaperras
 from . import menus_carretera
@@ -570,8 +570,19 @@ def _casa(p, l):
     from .menus_juego import menu_guardar  # sigue allí, o se importa allí (issue 102)
     app = p.app
     j = p.j
-    if familia_origen.es_hogar(p, l) and l.id not in j.propiedades:
+    familiar = familia_origen.es_hogar(p, l)
+    if familiar:
+        familia_origen.preparar(p)
+        p.sis.herencias_hogares.preparar()
+    if familiar and l.id not in j.propiedades:
+        def envolver(fn, *args):
+            def comprar_titulo():
+                if (fn(*args) or l.id in j.propiedades) and app.pila and app.pila[-1] is menu:
+                    app.cerrar(menu)
+                    _casa(p, l)
+            return comprar_titulo
         ops = familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona)
+        ops.extend(PE.opcion_familiar(p, l, envolver))
         menu = _menu_lugar(p, l, ops)
         familia_origen.proteger_opciones(p, ops, lambda: menu)
         return

@@ -235,6 +235,58 @@ class HerenciasHogares(Subsistema):
         f = e["titulos"].get(lid) if e else None
         return bool(isinstance(f, dict) and f.get("duenos") and not f.get("entregado"))
 
+    def oferta(self, l):
+        """Solo el título inscrito. Un residente o una ausencia no autorizan una venta."""
+        self.preparar()
+        e = self.estado()
+        fila = e["titulos"].get(l.id) if e else None
+        if (not NE.local(self.p) or self.p.lugares.get(l.id) is not l or l.id in self.j.propiedades
+                or not isinstance(fila, dict) or fila.get("entregado") or not fila.get("duenos")
+                or fila.get("mapa") != l.mapa):
+            return None
+        firmas = []
+        for clave, d in sorted(fila["duenos"].items()):
+            r = self._registro(d)
+            if not r or l.id not in r.get("propiedades", ()):
+                return None
+            if d.get("resuelto"):
+                continue
+            c = r["cuerpo"]
+            if (NE.estate(self.p, r) or NE.estate(self.p, d["cuerpo"]) or C.canonico(self.p, c) is not c
+                    or c.get("id") != d["cuerpo"] or (not _vivo(r) and c.get("muerto") is not True)
+                    or any(r.get(k) or c.get(k) for k in ("desaparecido", "pendiente"))):
+                return None
+            firmas.append((clave, c["id"], bool(c.get("muerto"))))
+        return (fila["id"], tuple(firmas)) if firmas else None
+
+    def adquirir(self, l, oferta, precio):
+        """La oferta caduca al cambiar de titulares o si la herencia se resuelve antes de pagar."""
+        if not oferta or self.oferta(l) != oferta or precio <= 0:
+            return False
+        fila = self.estado()["titulos"][l.id]
+        if not self.p.pagar_sin_fiar(precio):
+            return False
+        cuota, resto = divmod(precio, len(oferta[1]))
+        for i, (clave, cuerpo, fallecido) in enumerate(oferta[1]):
+            d = fila["duenos"][clave]
+            importe = cuota + int(i < resto)
+            d["resuelto"] = {"motivo": "compraventa", "cuerpo": cuerpo, "importe": importe}
+            if fallecido:
+                continue  # La sucesión vende. No se crea efectivo sobre un cadáver.
+            registro = self._registro(d)
+            q = next((actor for actor, f in getattr(self.p, "_familia_actores", {}).items()
+                      if f is registro and getattr(actor, "ciclo_vida", None) is registro["cuerpo"]), None)
+            fisico = registro.setdefault("fisico", {})
+            bolsillo = getattr(q, "tr_bolsillo", None) if q is not None else None
+            bolsillo = bolsillo if isinstance(bolsillo, dict) else fisico.get("tr_bolsillo")
+            if not isinstance(bolsillo, dict):
+                bolsillo = {"dinero": fisico.get("dinero", 0), "objetos": [], "municion": 0}
+            bolsillo["dinero"] = int(bolsillo.get("dinero", 0)) + importe
+            fisico.update(dinero=bolsillo["dinero"], tr_bolsillo=bolsillo)
+            if q is not None:
+                q.dinero, q.tr_bolsillo = bolsillo["dinero"], bolsillo
+        return self._entregar(fila)
+
     def legados(self, q):
         """El miembro ofrece su interés real, no la parte de sus cotitulares."""
         self.preparar()
