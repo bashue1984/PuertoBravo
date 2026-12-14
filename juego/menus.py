@@ -276,6 +276,8 @@ class Menu:
             if self.escapable:
                 self.app.son("menu_atras")
                 self.app.cerrar(self)
+            elif self.app.partida is not None:
+                _dice_menu(self.app, tr("Este menú requiere una decisión. Mayúsculas más Escape ofrece volver al menú principal."))
         elif k == pygame.K_F1:
             if self.opciones and self.opciones[self.i].ayuda:
                 _dice_menu(self.app, self.opciones[self.i].ayuda)
@@ -312,6 +314,36 @@ class Menu:
     def cerrado(self):
         if self.al_cerrar:
             self.al_cerrar()
+
+
+def salir_de_menus(app, nueva):
+    """Cierra solo las capas originales. Nunca confirma una compra ni elige una respuesta."""
+    if not app.pila or not isinstance(app.pila[-1], Menu):
+        return False
+    if not nueva:
+        return True
+    if getattr(app.pila[-1], "_salida_segura", False):
+        app.cerrar()
+        return True
+    partida = app.partida
+    # Al volver, un callback puede abrir una pantalla nueva o incluso reabrirse.
+    # No repetirlo en un bucle ni saltar una decisión obligatoria.
+    for pantalla in reversed(tuple(app.pila)):
+        if not app.pila or app.pila[-1] is not pantalla or not isinstance(pantalla, Menu):
+            break
+        if not pantalla.escapable or len(app.pila) == 1:
+            break
+        app.cerrar(pantalla)
+        if app.partida is not partida:
+            return True
+    if partida is not None and app.pila and isinstance(app.pila[-1], Menu):
+        aviso = Menu(app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"), [
+            Opcion(tr("No, seguir jugando"), lambda: app.cerrar(aviso)),
+            Opcion(tr("Sí, salir"), app.volver_al_menu, ayuda=tr("Vuelves al menú principal. Lo que no hayas guardado se pierde.")),
+        ], espiritu=True)
+        aviso._salida_segura = True
+        app.abrir(aviso)
+    return True
 
 
 class Dialogo:

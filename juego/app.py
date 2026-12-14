@@ -359,6 +359,10 @@ class App:
         if self.partida is not None and self.partida.sis.voluntad.bloquea(ev):
             return                                               # una sustancia te ha quitado la voluntad (voluntad.py)
         self.teclas.add(ev.key)
+        if ev.key == pygame.K_ESCAPE and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:
+            from .menus import salir_de_menus
+            if salir_de_menus(self, ev.nueva_pulsacion):
+                return
         movimiento_modos.evento(self, ev)
         if not movimiento_modos.permitir_evento(self, ev):
             return

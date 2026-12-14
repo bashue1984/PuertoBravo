@@ -1,6 +1,5 @@
 """Alternate pursuit settlement: the same live vehicle, returned to its giver."""
 import copy
-import math
 import uuid
 
 from .entidades import Persona
@@ -161,12 +160,12 @@ def interactuar(p):
     if not c or c["fase"] != "devolver":
         return False
     l = p.lugares.get(c["lugar"])
-    if l is None or l.mapa != p.mundo.id or math.dist((l.x, l.y), p.pos()) > 12:
+    if l is None or not p._cerca_lugar(l, *p.pos(), 12):
         return False
     v = p.mision.get("veh_objetivo")
     from .trucos_armas import posicion
     if (v is None or v not in p.vehiculos or v.muerto or v.salud <= 0 or v.ardiendo >= 0
-            or v.dist(l.x, l.y) > 12 or abs(v.vel) > 1 or posicion(p, v)[2] > 1
+            or not p._cerca_lugar(l, v.x, v.y, 12) or abs(v.vel) > 1 or posicion(p, v)[2] > 1
             or (p.j.veh is not None and p.j.veh is not v)):
         p.decir(tr("Trae el mismo vehículo objetivo, detenlo junto a la puerta y apaga cualquier incendio antes de entregarlo."), True)
         return True

@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [cleanup, business, family, life]
+        group: [mission, navigation]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"cleanup":["pruebas/test_limpieza_automatica.py","pruebas/test_181_limpieza.py","pruebas/test_187_limpieza_g.py","pruebas/test_cheats_trabajos.py","pruebas/test_limpieza_componentes.py","pruebas/test_recogida_mapa.py","pruebas/test_vigilancia_limpieza.py"],"business":["pruebas/test_operacion_negocio.py","pruebas/test_direccion_negocios.py","pruebas/test_patrimonio_epocas.py","pruebas/test_180_negocios.py","pruebas/test_186_negocios_mas.py","pruebas/test_187_negocios_vivos.py","pruebas/test_180_locales.py"],"family":["pruebas/test_infancia_integracion.py","pruebas/test_infancia_familia_adulta.py"],"life":["pruebas/test_ciclo_vida.py"]}
+          suites = {"mission":["pruebas/test_misiones_desde_vehiculo.py","pruebas/test_cheats_misiones_captura.py","pruebas/test_184_piloto_ruta.py","pruebas/test_184_revision_misiones.py","pruebas/test_misiones.py","pruebas/test_cheats_objetivos_mision.py"],"navigation":["pruebas/test_salida_menus.py","pruebas/test_menus_contexto.py","pruebas/test_menus_comercio_local.py","pruebas/test_edad_velocidad_menus.py","pruebas/test_menus_locales.py","pruebas/test_185_radio_menus.py","pruebas/test_movil_objetivo_sin_mision.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

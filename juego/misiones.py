@@ -942,8 +942,7 @@ class Misiones:
             self._paso_practica(ms, p, x, y, dt)
         elif tipo == "ruta":
             punto = self.lugares.get(p.get("puntos", [""])[min(ms.get("ruta_i", 0), len(p.get("puntos", [""])) - 1)])
-            if punto and punto.mapa == self.mundo.id and (math.hypot(punto.x - x, punto.y - y) <= (20 if j.veh else 10)
-                                                           or (j.veh and math.hypot(*(a - b for a, b in zip(self._punto_ruta(punto), (x, y)))) <= 20)):
+            if punto and self._cerca_lugar(punto, x, y, 20 if j.veh else 10):
                 ms["ruta_i"] += 1
                 if ms["ruta_i"] >= len(p["puntos"]):
                     self._paso_hecho()
@@ -1073,10 +1072,17 @@ class Misiones:
         """¿Estás a `radio` metros o menos del lugar? En vehículo cuenta también la calzada frente a él, si el sitio queda
         lejos de la calle: un coche no puede meterse en mitad de una plaza ni en una escombrera (1.8.4, revisión de las
         misiones: rc1 no se podía entregar, la carrera de la Cala no empezaba, y en varios «ir» había que bajarse)."""
-        if math.hypot(l.x - x, l.y - y) <= radio:
-            return True
-        if self.j.veh is None or l.mapa != self.mundo.id:
+        if l.mapa != self.mundo.id:
             return False
+        distancia = math.hypot(l.x - x, l.y - y)
+        if distancia <= radio:
+            return True
+        v = self.j.veh
+        if v is None:
+            return False
+        # El margen extra solo alcanza la puerta, no otros 45 m alrededor de la calzada.
+        if distancia <= 45 and abs(v.vel) <= 1 and not self.en_servidor and self.truco_en_vehiculo_al_sitio():
+            return True
         cx, cy = self._punto_ruta(l)
         return (cx, cy) != (l.x, l.y) and math.hypot(cx - x, cy - y) <= radio
 
