@@ -17,6 +17,7 @@ dice. Los números, las frases y qué locales se pueden tomar están en los dato
 tomar_locales, concesionario_propio y compradores_coches).
 """
 from . import premisas_identidad as PI
+from . import direccion_negocios as DN
 from .i18n import tr
 from .comercio_catalogo import gestionado
 import random
@@ -162,7 +163,12 @@ def mostrador_local(p, l):
 
 
 def estado(p, l):
-    return p.j.locales.get(l.id) if l is not None else None
+    e = p.j.locales.get(l.id) if l is not None else None
+    if e and (e.get("modo") == "propio" or DN.MANUAL in e):
+        DN.aplicar(p, e, e.get("modo") == "propio")
+    elif e and e.get("modo") == "comprado" and l.id in p.j.propiedades:
+        p.hon_emp(l)
+    return e
 
 
 def es_tomado(p, l):
@@ -283,6 +289,7 @@ def cambiar_modo(p, l, modo):
     if not e or modo not in MODOS or e.get("sucesion") and modo != "propio":
         return
     e["modo"] = modo
+    DN.aplicar(p, e, modo == "propio")
     e["visto"] = p.dia
     euros = ingreso(p, l)
     p.son("menu_ok", cat="interfaz")
@@ -400,6 +407,8 @@ def ingreso(p, l, e=None):
     if gestionado(p, l):
         return 0
     e = e or estado(p, l) or {}
+    if e is p.j.locales.get(l.id) and e.get("modo") == "propio":
+        DN.aplicar(p, e, True)
     b = base(p, l)
     if e.get("modo") == "tributo":
         bruto = b * AJ("tributo_pct") / 100.0
@@ -411,7 +420,7 @@ def ingreso(p, l, e=None):
     bruto = b * (1.0 + (int(e.get("nivel", 1)) - 1) * AJ("mejora_ingreso") / 100.0)
     bruto *= 1.0 + int(e.get("emp", 0)) * AJ("empleado_rinde") / 100.0
     bruto *= 1.0 + {"bajos": -AJ("precios_bajos"), "altos": AJ("precios_altos")}.get(e.get("precios"), 0.0) / 100.0
-    if e.get("horario") == "ampliado" and int(e.get("emp", 0)) > 0:
+    if e.get("horario") == "ampliado" and DN.ampliar(e):
         bruto *= 1.0 + AJ("horario_ampliado") / 100.0
     if not e.get("encargado") and p.dia - int(e.get("visto", p.dia)) > AJ("abandono_dias"):
         bruto *= 1.0 - AJ("abandono_pct") / 100.0
@@ -437,7 +446,7 @@ def estado_txt(p, l, e):
     else:
         partes.append(tr("lo llevas tú: da {euros} euros al día, con {sueldos} de sueldos pagados").format(euros=ingreso(p, l), sueldos=sueldos(p, l, e)))
         partes.append(tr("nivel {n}, {emp} empleados, encargado {enc}, precios {pre}, horario {hor}").format(
-            n=e.get("nivel", 1), emp=e.get("emp", 0), enc=tr("sí") if e.get("encargado") else tr("no"), pre=e.get("precios"), hor=e.get("horario")))
+            n=e.get("nivel", 1), emp=e.get("emp", 0), enc=tr("sí") if e.get("encargado") else tr("no"), pre=DN.precios(e), hor=DN.horario(e)))
         dias = p.dia - int(e.get("visto", p.dia))
         if not e.get("encargado") and dias > AJ("abandono_dias"):
             partes.append(tr("lleva {n} días sin que nadie lo atienda y se resiente").format(n=dias))
@@ -693,8 +702,7 @@ def empleado(p, l, d):
         p.app.son("menu_borde")
         return p.decir(tr("No tienes a nadie contratado.") if n < 0 else tr("No caben más empleados."), True)
     e["emp"] = n
-    if not n:
-        e["horario"] = "normal"
+    DN.revisar(e)
     p.decir(tr("Ahora tienes {n} empleados. Da {euros} euros al día.").format(n=n, euros=ingreso(p, l)), True)
 
 
@@ -703,6 +711,7 @@ def encargado(p, l):
     if e.get("antiguo_propietario"):
         return p.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
     e["encargado"] = not e.get("encargado")
+    DN.revisar(e)
     p.decir((tr("Pones un encargado: cobra {sueldo} euros al día y el local ya no se descuida aunque no vengas.") if e["encargado"] else
              tr("Quitas al encargado. Si no vienes, el local se resentirá.")).format(sueldo=int(base(p, l) * AJ("encargado_pct") / 100.0)) + " "
             + tr("Ahora da {euros} euros al día.").format(euros=ingreso(p, l)), True)
@@ -710,17 +719,21 @@ def encargado(p, l):
 
 def precios(p, l):
     e = estado(p, l)
+    if DN.avisar(p, e):
+        return
     e["precios"] = PRECIOS[(PRECIOS.index(e.get("precios", "normales")) + 1) % len(PRECIOS)] if e.get("precios") in PRECIOS else "normales"
-    p.decir(tr("Precios {pre}. Ahora da {euros} euros al día.").format(pre=e["precios"], euros=ingreso(p, l)), True)
+    p.decir(tr("Precios {pre}. Ahora da {euros} euros al día.").format(pre=DN.precios(e), euros=ingreso(p, l)), True)
 
 
 def horario(p, l):
     e = estado(p, l)
-    if e.get("horario") == "normal" and not int(e.get("emp", 0)):
+    if DN.avisar(p, e):
+        return
+    if e.get("horario") == "normal" and not DN.ampliar(e):
         p.app.son("error")
-        return p.decir(tr("Para abrir más horas necesitas al menos un empleado."), True)
+        return p.decir(DN.requisito(), True)
     e["horario"] = "ampliado" if e.get("horario") == "normal" else "normal"
-    p.decir(tr("Horario {h}. Ahora da {euros} euros al día.").format(h=e["horario"], euros=ingreso(p, l)), True)
+    p.decir(tr("Horario {h}. Ahora da {euros} euros al día.").format(h=DN.horario(e), euros=ingreso(p, l)), True)
 
 
 def tapadera(p, l):
@@ -738,7 +751,7 @@ def estado_comprado(p, l):
         e = {"modo": "comprado", "genero": {s["id"]: dependiente.AJ.entero("genero_tope") for s, _ in dependiente.catalogo(p, l, mo)} if mo else {},
              "vendes": None, "coches": [], "margen": "normal", "precios": "normales"}
         p.j.locales[l.id] = e
-    return e
+    return estado(p, l)
 
 
 def coste_genero(p, l, e):
@@ -1228,11 +1241,11 @@ def menu_local(p, l):
             lista += [Opcion(lambda: tr("Encargado: sí") if estado(p, l).get("encargado") else tr("Encargado: no"), h(encargado), callado=True,
                              ayuda=tr("Lleva el local por ti cuando no estás: cobra un sueldo al día, pero el local no se descuida.")),
                       Opcion(lambda: tr("Contratar a un empleado. Tienes {n}").format(n=estado(p, l).get("emp", 0)), h(empleado, 1), callado=True,
-                             ayuda=tr("Cada empleado cobra al día y hace que el local dé más. Hace falta al menos uno para el horario ampliado.")),
+                             ayuda=tr("Cada empleado cobra un sueldo diario y aumenta los ingresos del local.")),
                       Opcion(tr("Despedir a un empleado"), h(empleado, -1), callado=True, ayuda=tr("Te ahorras su sueldo.")),
-                      Opcion(lambda: tr("Precios: {pre}").format(pre=estado(p, l).get("precios")), h(precios), callado=True,
-                             ayuda=tr("Intro cambia entre bajos, normales y altos. Con precios altos ganas más, pero hay clientes que se quejan.")),
-                      Opcion(lambda: tr("Horario: {h}").format(h=estado(p, l).get("horario")), h(horario), callado=True, ayuda=tr("Con horario ampliado da más, si tienes al menos un empleado.")),
+                      Opcion(lambda: tr("Precios: {pre}").format(pre=DN.precios(estado(p, l))), h(precios), callado=True,
+                             ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Intro cambia entre bajos, normales y altos. Con precios altos ganas más, pero hay clientes que se quejan.")),
+                      Opcion(lambda: tr("Horario: {h}").format(h=DN.horario(estado(p, l))), h(horario), callado=True, ayuda=DN.ayuda(e, AJ.entero("horario_ampliado"))),
                       Opcion(lambda: (tr("Mejorar el local: {euros} euros").format(euros=coste_mejora(p, l, estado(p, l))) if int(estado(p, l).get("nivel", 1)) < AJ.entero("niveles")
                                       else tr("El local ya está en su nivel más alto")), h(mejorar), callado=True, ayuda=tr("Cada nivel hace que dé más."))]
             if p.hon_nivel():

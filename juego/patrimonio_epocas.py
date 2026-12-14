@@ -11,6 +11,7 @@ from .menus import Menu, Opcion
 from .ajustes import Ajustes
 from .i18n import tr
 from .rentas_contables import abonar_rentas
+from . import direccion_negocios as DN
 from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("patrimonio_epocas", {
@@ -132,6 +133,7 @@ def aplicar(p):
         for clave in CAMPOS:
             if clave in d:
                 getattr(p.j, clave)[lid] = copy.deepcopy(d[clave])
+    DN.sincronizar(p)
 
 
 def ingreso_diario(p, l):
@@ -362,6 +364,8 @@ def menu_inmueble(p, l):
         def accion():
             if not actual() or not p.app.pila or p.app.pila[-1] is not m:
                 return
+            if fn is not comprar and not propio(p, l.id):
+                return
             fn(*args)
             if actual() and m in p.app.pila:
                 if propio(p, l.id):
@@ -400,27 +404,35 @@ def menu_inmueble(p, l):
                     ops.append(Opcion(tr("Alquilar la vivienda"), hacer(alquilar),
                         ayuda=tr("Firma el contrato nativo si la vivienda cumple sus condiciones. Desde entonces cobra renta; una vivienda vacía no produce ingresos.")))
             if l.tipo == "negocio" or RH.restaurado(p, l):
+                e = p.hon_emp(l)
+                if e.get("antiguo_propietario"):
+                    ops.append(Opcion(tr("Antiguo propietario: encargado permanente"),
+                        ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")))
                 ops.extend([
+                    Opcion(lambda: DN.resumen(p.hon_emp(l)), ayuda=DN.ayuda(e, PC.HON.entero("horario_ingreso"))),
                     Opcion(tr("Mejorar el negocio"), hacer(p.hon_mejorar, l),
                         ayuda=tr("Aplica el siguiente nivel nativo con su precio, títulos y prestigio requeridos.")),
                     Opcion(tr("Contratar personal"), hacer(p.hon_empleado, l, 1),
                         ayuda=tr("Añade un empleado dentro del límite nativo; conserva su sueldo y productividad.")),
                     Opcion(tr("Despedir personal"), hacer(p.hon_empleado, l, -1),
                         ayuda=tr("Retira un empleado y ajusta el horario y los ingresos según las reglas normales.")),
-                    Opcion(tr("Antiguo propietario: encargado permanente"),
-                        ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")),
                     Opcion(tr("Cambiar precios"), hacer(p.hon_precios, l),
-                        ayuda=tr("Alterna los precios bajos, normales y altos sin cerrar la gestión.")),
+                        ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Alterna los precios bajos, normales y altos sin cerrar la gestión.")),
                     Opcion(tr("Cambiar horario"), hacer(p.hon_horario, l),
-                        ayuda=tr("Alterna el horario normal y ampliado respetando el personal requerido.")),
+                        ayuda=DN.ayuda(e, PC.HON.entero("horario_ingreso"))),
                 ])
             elif p.j.locales.get(l.id, {}).get("modo") == "propio":
+                e = LO.estado(p, l)
+                if e.get("antiguo_propietario"):
+                    ops.append(Opcion(tr("Antiguo propietario: encargado permanente"),
+                        ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")))
                 ops.extend([
+                    Opcion(lambda: DN.resumen(LO.estado(p, l) or {}), ayuda=DN.ayuda(e, LO.AJ.entero("horario_ampliado"))),
                     Opcion(tr("Mejorar el negocio"), hacer(LO.mejorar, p, l), ayuda=tr("Aplica la mejora nativa del local con su precio y límite.")),
                     Opcion(tr("Contratar personal"), hacer(LO.empleado, p, l, 1), ayuda=tr("Contrata un empleado adicional y paga su sueldo nativo.")),
                     Opcion(tr("Despedir personal"), hacer(LO.empleado, p, l, -1), ayuda=tr("Retira un empleado adicional; el antiguo propietario sigue como encargado.")),
-                    Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=tr("Alterna los precios nativos del local.")),
-                    Opcion(tr("Cambiar horario"), hacer(LO.horario, p, l), ayuda=tr("Cambia la jornada respetando los requisitos nativos de personal.")),
+                    Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Alterna los precios nativos del local.")),
+                    Opcion(tr("Cambiar horario"), hacer(LO.horario, p, l), ayuda=DN.ayuda(e, LO.AJ.entero("horario_ampliado"))),
                 ])
             ops.extend(PO.opciones_gestion(p, l, envolver=hacer))
         ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m),

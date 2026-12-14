@@ -39,6 +39,7 @@ from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible, baterias_truco
+from . import direccion_negocios as DN
 from . import vehicle_conversion, seleccion_robo
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
@@ -347,10 +348,7 @@ class Trucos:
         if ident in ("sin_necesidades", "sin_suciedad", "aire_infinito"):
             (TS.aire if ident == "aire_infinito" else TS.necesidades)(self)
         elif ident == "negocios_preferidos":
-            for mapa in self.mapas.values():
-                for lugar in mapa.lugares.values():
-                    if lugar.id in self.j.propiedades and (lugar.tipo == "negocio" or lugar.get("ingresos", 0)):
-                        self.hon_emp(lugar)
+            DN.sincronizar(self)
         if ident == "sin_busqueda" and (self.j.estrellas or self.j.puntos_busqueda):
             self.limpiar_busqueda()
         elif ident == "ultima_casa_y_tienda":
@@ -361,6 +359,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "negocios_preferidos":
+            DN.sincronizar(self)
         if ident == "espiritu_poderes" and posesion_estado.activa(self):
             posesion_estado.sistema(self).vigilar()
         if ident == "doble_mortal":

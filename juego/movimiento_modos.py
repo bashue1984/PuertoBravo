@@ -9,7 +9,7 @@ from . import espiritu_estado as espiritu
 
 ORDEN = (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)
 FLECHAS = frozenset(ORDEN)
-ACCIONES = frozenset((pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL))
+ACCIONES = frozenset((pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_a, pygame.K_d))
 CONTROLES = FLECHAS | ACCIONES
 RUMBOS = dict(zip(ORDEN, (0., 180., 270., 90.)))
 CLAVES = {"pie": "movimiento", "tierra": "movimiento_vehiculo",
@@ -25,7 +25,9 @@ def modo(p):
     control = controlador(p)
     if control is not None and control is not p:
         return "tierra" if p.j.veh is not None else "pie"
-    v = p.j.veh
+    posesion = getattr(getattr(p, "sis", None), "posesion", None)
+    cuerpo = posesion.actor() if posesion is not None else None
+    v = getattr(cuerpo, "veh", None) if cuerpo is not None else p.j.veh
     if v is not None:
         alt = float(getattr(v, "alt", 0.) or 0.)
         if alt > 0:

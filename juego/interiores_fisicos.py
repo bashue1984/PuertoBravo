@@ -4,7 +4,7 @@ import math
 import pygame
 
 from . import plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
-from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI
+from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI, compra_actor as CA
 from .personal_interiores import Personal
 from .interior_compra import Compras
 from .caja_clientes import CajaClientes
@@ -242,13 +242,13 @@ class InterioresFisicos(Subsistema):
         if punto["tipo"] == "salida":
             self._salir(s)
             return True
-        if posesion_estado.activa(self.p):
-            self.p.decir(tr("Este cuerpo todavía no utiliza este mostrador."), True)
+        poseido = posesion_estado.activa(self.p)
+        if poseido and CA.actor(self.p, s) is None:
             return True
-        if espiritu_estado.observador(self.p):
+        if not poseido and espiritu_estado.observador(self.p):
             self.p.decir(tr(punto["nombre"]), True)
             return True
-        if not self.abierto(s.l):
+        if not (CA.abierto(self.p, s) if poseido else self.abierto(s.l)):
             self.p.decir(tr("La tienda está cerrada. La salida sigue disponible."), True)
             return True
         if punto["tipo"] == "estante":
@@ -273,8 +273,6 @@ class InterioresFisicos(Subsistema):
         x, y, _ = self.pose(s)
         punto = s.plano.cerca(x, y, s.plano.datos["radio_interaccion"])
         if any(not getattr(o, "recogido", False) and o.dist(x, y) < 3 for o in s.objetos):
-            return False
-        if posesion_estado.activa(p) and punto is not None and punto["tipo"] != "salida":
             return False
         return self._usar(s, punto)
 

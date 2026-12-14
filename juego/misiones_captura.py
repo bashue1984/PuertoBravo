@@ -358,6 +358,8 @@ def entrando(p):
     s = getattr(p, "_captura_pendiente", None)
     if not s:
         return
+    if s.get("broma_entrega") and (getattr(p.app, "partida", None) is not p or p not in p.app.pila):
+        return  # El primer fotograma abre la escena una vez instalada la nueva partida.
     p._captura_pendiente = None  # consume before materialization or UI callbacks
     m = s["def"]
     if not s["repeticion"] and not m.get("repetible") and m["id"] in p.completadas:

@@ -222,6 +222,7 @@ def test_coche_cerrado_y_otro_medio_no_heredan_acceso_del_alma(robot):
     v.cerrado = True
     assert not VA.entrar(p, q, v) and not v.pasajeros
     v.cerrado = False
+    v._truco_modelo = v.modelo  # Conversión del alma; no es una aeronave nativa.
     v.modelo = dict(v.modelo, vuela=True)
     assert not VA.entrar(p, q, v) and p.j.veh is None
 

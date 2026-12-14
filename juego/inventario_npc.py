@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import trucos_robo, ciclo_vida as C, mochila, equipo_especial as E, nucleo_estado as NE, motos as MT
+from . import trucos_robo, ciclo_vida as C, mochila, equipo_especial as E, nucleo_estado as NE, motos as MT, inventario_lotes as L
 
 
 def entero(v):
@@ -96,7 +96,7 @@ def transferir(p, q):
             a = None  # Conserva el arma si un mod necesita resolver variantes incompatibles.
     municion = b["municion"] if a else 0
     equipo = E.estado(q)
-    protecciones = [k for k in dict.fromkeys((*E.EQUIPO, MT.id_casco())) if equipo.get(k) is True]
+    protecciones = [k for k in dict.fromkeys((*E.EQUIPO, MT.id_casco(), "hiperimpulsor")) if equipo.get(k) is True]
     custodia = equipo.get("comida_peligrosa", {})
     custodia = custodia if isinstance(custodia, dict) else {}
     comida = custodia.get("comida", {})
@@ -104,12 +104,15 @@ def transferir(p, q):
     if not (isinstance(porcion, dict) and porcion.get("n") == 1
             and custodia.get("receptor") == C.cuerpo(p, q)["id"]):
         porcion = None
-    if not (dinero or validos or a or protecciones or porcion):
+    lotes, lotes_restantes = L.separar(p, L.guardados(q))
+    if not (dinero or validos or a or protecciones or porcion or lotes):
         return False
     # No callbacks entre vaciar el dueño y entregar: los dos ledgers cambian
     # juntos en el hilo del juego, antes de cualquier botín o sonido nativo.
     q.dinero = b["dinero"] = 0
     b["objetos"] = restantes
+    if lotes:
+        b[L.CLAVE] = lotes_restantes
     if a:
         q.arma = None
         b["municion"] = 0
@@ -121,6 +124,7 @@ def transferir(p, q):
     b["transferencias_espiritu"] = entero(b.get("transferencias_espiritu")) + 1
     p.j.dinero += dinero
     p.j.mochila.extend(validos)
+    p.j.encima.extend(lotes)
     if a:
         ident = a["id"]
         if ident not in p.j.armas:

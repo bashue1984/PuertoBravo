@@ -118,10 +118,15 @@ class ViajePoseido(Subsistema):
                               or getattr(v, "_rv_id", None) != datos.get("vehiculo")
                               or (getattr(v, "conductor_npc", {}) or {}).get("recibo") != datos.get("viaje")):
             return False
+        return self._custodia(q, v)
+
+    def _custodia(self, q=None, v=None):
+        p = self.p
         # Los servicios con otro controlador necesitan su propio adaptador:
         # se rechaza antes de tocar ninguna lista, pertenencia o recibo.
         for o in p.vehiculos:
-            if not o.muerto and VV.preparar(o, q if o is v else None) is None:
+            piloto = q if o is v else getattr(o, "conductor", None) if p.sis.vuelos_npc.conserva(o) else None
+            if not o.muerto and VV.preparar(o, piloto) is None:
                 return False
         conocidos = set(getattr(p, "_familia_actores", {})) | set(getattr(p, "_sucesion_actores", {}))
         conocidos.update(getattr(p, "_sucesion_empleados", {}))
@@ -148,6 +153,25 @@ class ViajePoseido(Subsistema):
         datos = p.j.posesion.datos
         vista = copy.deepcopy(datos.get("vista")) if VP.valida(p, datos) else VP.nueva(p, token)
         vista["recibo"] = token
+        self._salir_vista(q, origen, destino, token, v)
+        p.personas = [] if v is not None else [q]
+        p.vehiculos = [v] if v is not None else []
+        p.objetos = []
+        p.explosiones, p.reflejos, p.radar_lista = [], [], []
+        p.mez.mapa_acustico = None
+        p.mundo = destino
+        q.x, q.y, q.mapa = x, y, destino.id
+        if v is not None:
+            v.x, v.y, v.vel = x, y, 0.
+        p.sis.posesion._mundo = destino
+        datos.update(vista=vista, mapa=destino.id, x=x, y=y)
+        p.sis.posesion.cambiar_contexto()
+        p.sis.posesion.antes_guardar()
+        self._entrar_vista(q, origen, destino, token, x, y)
+        return True
+
+    def _salir_vista(self, q, origen, destino, token, v=None):
+        p = self.p
         self.estado().setdefault(origen.id, {})
         self.guardar_objetos()
         p.eventos.emitir("antes_cambiar_vista_actor", actor=q, origen=origen.id, destino=destino.id, recibo=token)
@@ -188,19 +212,9 @@ class ViajePoseido(Subsistema):
         p._reacciones = []
         p._air_services = {"flights": {}, "next": {}, "medical_request": None}
         p.vc_cambio_mapa()
-        p.personas = [] if v is not None else [q]
-        p.vehiculos = [v] if v is not None else []
-        p.objetos = []
-        p.explosiones, p.reflejos, p.radar_lista = [], [], []
-        p.mez.mapa_acustico = None
-        p.mundo = destino
-        q.x, q.y, q.mapa = x, y, destino.id
-        if v is not None:
-            v.x, v.y, v.vel = x, y, 0.
-        p.sis.posesion._mundo = destino
-        datos.update(vista=vista, mapa=destino.id, x=x, y=y)
-        p.sis.posesion.cambiar_contexto()
-        p.sis.posesion.antes_guardar()
+
+    def _entrar_vista(self, q, origen, destino, token, x, y):
+        p = self.p
         p.barrio_act = destino.barrio(x, y)["id"]
         p.cruce_act = destino.cruce(x, y)
         p.lugar_act = p.lugar_cercano(22)
@@ -216,4 +230,41 @@ class ViajePoseido(Subsistema):
         self.estado().setdefault(destino.id, {})
         self.restaurar_objetos()
         p.eventos.emitir("vista_actor_cargada", actor=q, origen=origen.id, destino=destino.id, recibo=token)
+
+    def puede_volver_ancla(self, ancla, q=None):
+        p = self.p
+        if (not isinstance(ancla, dict) or p.j.veh is not None
+                or ancla.get("cuerpo") != VP.cuerpo_jugador(p)
+                or ancla.get("mapa") != p.j.mapa
+                or not all(VP.finito(ancla.get(k)) and ancla[k] == getattr(p.j, k)
+                           for k in ("x", "y", "rumbo"))):
+            return False
+        destino = p.mapas.get(ancla["mapa"])
+        if destino is p.mundo:
+            return True
+        if (destino is None or p.transicion or getattr(p, "_combate_interior", None) is not None
+                or p.mision or p.trabajo or p.pesca or p.forzando or getattr(p, "guerra", None)
+                or getattr(p, "pol_control", None) or getattr(p, "pol_salidas", None)
+                or getattr(p, "pol_pinchos", None) or p.j.perro and not p.j.perro_en_casa):
+            return False
+        return self._custodia(q, getattr(q, "veh", None))
+
+    def volver_ancla(self, ancla):
+        """Vuelve la vista del alma; ningún cuerpo ni vehículo viaja con ella."""
+        p = self.p
+        if p.sis.posesion.activa() or not self.puede_volver_ancla(ancla):
+            return False
+        destino = p.mapas.get(ancla["mapa"])
+        if destino is None:
+            return False
+        if destino is p.mundo:
+            return True
+        origen, token = p.mundo, uuid.uuid4().hex
+        # q=None: los recibos de todos los habitantes permanecen en origen.
+        self._salir_vista(None, origen, destino, token)
+        p.personas, p.vehiculos, p.objetos = [], [], []
+        p.explosiones, p.reflejos, p.radar_lista = [], [], []
+        p.mez.mapa_acustico = None
+        p.mundo = destino
+        self._entrar_vista(None, origen, destino, token, ancla["x"], ancla["y"])
         return True

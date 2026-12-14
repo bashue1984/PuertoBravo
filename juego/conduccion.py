@@ -1521,6 +1521,8 @@ class Conduccion:
                     v.alarma = None
             if v is j.veh or vehiculo_actor.controlado(self, v):
                 continue
+            if self.sis.vuelos_npc.paso(v, dt):
+                continue
             if VD.conducir(self, v, dt):
                 continue
             d = v.dist(px, py)

@@ -26,6 +26,7 @@ from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
 from . import clientela, cruces
+from . import direccion_negocios as DN
 
 AJ = Ajustes("negocios_vivos", {
     "nota_inicial": 3.0, "nota_ventas": 0.6, "nota_queja": 0.08, "nota_elogio": 0.08, "nota_sucio": 0.15, "nota_factor": 0.06,
@@ -105,7 +106,7 @@ class NegociosVivos(Subsistema):
                 precios = p.sis.clientela._empresa(l)[0]
             except (AttributeError, TypeError, IndexError):
                 precios = "normales"
-            if precios == "baratos":                             # le plantas cara: el rival no se lleva a nadie
+            if precios in ("bajos", "baratos"):                             # le plantas cara: el rival no se lleva a nadie
                 f /= max(0.1, 1 - clientela.AJ("rival_resta") / 100.0)
         return f * contenido.agregado(p, "negocios")             # en un servidor que la lleva en común: la demanda de todos
 
@@ -161,6 +162,7 @@ class NegociosVivos(Subsistema):
                 self._aviso(AJ.frase("frases_robo", rng=azar, local=l.nombre, euros=euros(n)))
             if int(e.get("emp", 0) or 0) > 0 and azar.random() * 100 < AJ("despide_pct"):
                 e["emp"] = int(e["emp"]) - 1
+                DN.revisar(e)
                 self._aviso(AJ.frase("frases_despide", rng=azar, local=l.nombre))
             st.nota[l.id] = round(max(1.0, min(5.0, nota)), 2)
             st.resena[l.id] = azar.choice(AJ.lista("resenas_buenas" if nota >= 3 else "resenas_malas"))

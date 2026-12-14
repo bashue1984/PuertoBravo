@@ -75,7 +75,7 @@ def mover(self, v, dt, t, actor=None, caida=None):
     if v.modelo.get("vuela") and float(getattr(v, "alt", 0.0)) > 0 and not agua_libre.en_agua(self, v):
         if s == "fuera" or (mar and not (0 <= nx <= self.mundo.ancho and 0 <= ny <= self.mundo.alto)):
             if self.vuelo_real():                            # el borde de la localidad: de aquí sale la travesía a otra
-                self.vuelo_borde(v)
+                self.vuelo_borde(v, actor=actor)
                 return
             v.vel = 0.0
             self.decir(tr("Fin del mapa. Da la vuelta, o usa un helipuerto para volar a otra localidad."))

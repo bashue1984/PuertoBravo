@@ -6,6 +6,7 @@ import random
 from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
 from .trucos import AJ
+from . import posesion_estado as PE
 
 
 def local(p):
@@ -72,6 +73,9 @@ def con_vehiculo(p, v, funcion, *args):
 
 
 def posicion(p, o=None):
+    cuerpo = PE.actor(p)
+    if cuerpo is not None and (o is None or o is p.j):
+        return posicion(p, cuerpo)
     if o is None or o is p.j or o is p.j.veh:
         x, y = p.pos()
         v = p.j.veh

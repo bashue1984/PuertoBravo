@@ -3,7 +3,7 @@ import copy
 import math
 
 _SONIDOS = frozenset(("canal", "sirena", "alarma", "fuego", "radio_canal", "nitro_canal"))
-_REFERENCIAS = frozenset(("id", "modelo", "conductor", "pasajeros", "conductor_npc"))
+_REFERENCIAS = frozenset(("id", "modelo", "conductor", "pasajeros", "conductor_npc", "vuelo_npc", "_vl_tocados"))
 _IDENTIDAD = frozenset(("muerto", "_rv_id", "viajes_npc_cerrados", "vista_npc"))
 _OMITIR = _SONIDOS | _REFERENCIAS | _IDENTIDAD | frozenset(("arranque_hasta", "t_choque", "t_claxon",
     "t_giro", "t_parado", "t_arrancado", "t_forzoso"))
@@ -13,7 +13,7 @@ _NATIVOS = frozenset(("x", "y", "salud", "rumbo", "dir", "ia", "tag", "nombre", 
                      "revision_debida", "rv_averiado", "motor_roto", "motor_aviso",
                      "alt", "fase", "_rv_retomar_alt", "mejoras", "equipo_especial",
                      "_agua_libre", "profundidad", "viaje_npc", "_rv_prestamo_ocupado",
-                     "agresor", "provocado"))
+                     "agresor", "provocado", "_vl_vel_caida", "_vl_despegue_directo", "_vl_aterrizar_aqui", "bajar_al_tocar", "forzoso"))
 
 
 def _simple(v):

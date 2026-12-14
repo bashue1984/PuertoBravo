@@ -387,6 +387,11 @@ class App:
             self.pila[-1].texto_tecleado(texto)
 
     def paso(self, dt):
+        espera = getattr(self, "_frente_sonoro", None)
+        if espera is not None:
+            espera.actualizar(dt)
+            self.mez.actualizar()
+            return
         if registro.activo():
             if dt > 0.25:
                 self.lentos += 1

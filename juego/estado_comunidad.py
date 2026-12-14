@@ -19,5 +19,7 @@ class EstadoComunidad(Estado):
         ("nucleo", "nucleo_leal", {}),
         ("interiores", "interiores_fisicos", {}),
         ("herencias_hogares", "herencias_hogares", {}),
+        ("negocios_operacion", "negocios_operacion_datos", {}),
         ("rutinas_vehiculos", "rutinas_vehiculos", {}),
+        ("vuelos_npc", "vuelos_npc", {}),
     )

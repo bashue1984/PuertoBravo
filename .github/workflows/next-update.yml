@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [education, family, childhood, pedals]
+        group: [base, commerce, intro, flight, body, checkout]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"education":["pruebas/test_plan_infancia.py","pruebas/test_181_estadio_universidad.py","pruebas/test_edad_velocidad_menus.py","pruebas/test_infancia_educacion_casa.py","pruebas/test_infancia_rutina.py"],"family":["pruebas/test_infancia_actualidad.py","pruebas/test_ciclo_vida.py","pruebas/test_infancia_familia.py","pruebas/test_infancia_familia_adulta.py","pruebas/test_infancia_integracion.py","pruebas/test_infancia_telefono.py"],"childhood":["pruebas/test_infancia_actividades.py","pruebas/test_infancia_asistencia_autonomia.py","pruebas/test_infancia_compras.py","pruebas/test_infancia_compras_catalogo.py","pruebas/test_infancia_diario.py","pruebas/test_infancia_espera.py","pruebas/test_infancia_estado.py","pruebas/test_infancia_expediente.py","pruebas/test_infancia_guardas.py","pruebas/test_infancia_pertenencias.py","pruebas/test_infancia_pertenencias_integracion.py","pruebas/test_infancia_premios_calendario.py"],"pedals":["pruebas/test_posesion_bicicletas.py"]}
+          suites = {"base":["pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py","pruebas/test_171_reconquista.py"],"commerce":["pruebas/test_direccion_negocios.py","pruebas/test_patrimonio_epocas.py","pruebas/test_180_locales.py","pruebas/test_186_clientela.py","pruebas/test_187_negocios_vivos.py","pruebas/test_171_honrado.py"],"intro":["pruebas/test_infancia_diario.py","pruebas/test_infancia_guardas.py","pruebas/test_cheats_misiones_captura.py","pruebas/test_171_foro2.py"],"flight":["pruebas/test_posesion_vuelo.py","pruebas/test_171_vuelo.py","pruebas/test_movilidad_aterrizaje.py","pruebas/test_movilidad_hiperimpulso.py","pruebas/test_movilidad_hiperimpulso_tienda.py"],"body":["pruebas/test_posesion_vehiculos.py","pruebas/test_posesion_motos.py","pruebas/test_posesion_bicicletas.py","pruebas/test_posesion_estado.py"],"checkout":["pruebas/test_posesion_compras.py","pruebas/test_comercio_local.py","pruebas/test_menus_comercio_local.py","pruebas/test_posesion_interiores.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

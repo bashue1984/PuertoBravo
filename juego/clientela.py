@@ -141,7 +141,7 @@ class Clientela(Subsistema):
     def _empresa(self, l):
         """Precios, horario y lo que piensan del negocio, del que lo lleva: tomado o comprado."""
         p = self.p
-        e = (p.j.locales or {}).get(l.id)
+        e = locales.estado(p, l)
         if isinstance(e, dict) and e.get("modo") == "propio":
             return e.get("precios", "normales"), e.get("horario", "normal"), 50.0, bool(e.get("encargado")) or int(e.get("emp", 0) or 0) > 0
         x = p.hon_emp(l)

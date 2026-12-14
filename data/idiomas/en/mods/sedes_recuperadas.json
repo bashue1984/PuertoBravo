@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "No encuentro Frente Sonoro. Instala el juego oficial por separado en la carpeta FrenteSonoro, junto a la de Puerto Bravo. Dentro debe estar FrenteSonoro.exe.": "I couldn't find Frente Sonoro. Install the official game separately in a folder called FrenteSonoro next to the Puerto Bravo folder. It must contain FrenteSonoro.exe.",
+    "Puerto Bravo está en pausa. Cierra Frente Sonoro para volver a la base.": "Puerto Bravo is paused. Close Frente Sonoro to return to the base.",
+    "Frente Sonoro no terminó normalmente. Ya puedes continuar en Puerto Bravo.": "Frente Sonoro closed unexpectedly. You can keep playing Puerto Bravo.",
+    "Esta base militar ya no está disponible.": "This military base is no longer available.",
+    "No se pudo abrir Frente Sonoro. Comprueba la instalación. Sigues en la base.": "Couldn't open Frente Sonoro. Check the installation. You're still at the base.",
+    "¿Pausar Puerto Bravo y abrir este juego independiente? {ruta}": "Pause Puerto Bravo and open this separate game? {ruta}",
+    "No, seguir en la base": "No, stay at the base",
+    "No abre ningún programa.": "Leave the other game closed.",
+    "Sí, abrir Frente Sonoro": "Yes, open Frente Sonoro",
+    "Confirma solo si instalaste el juego oficial en esa ruta. Al cerrarlo vuelves a esta base.": "Only confirm if you installed the official game at this location. Closing it returns you to this base.",
+    "Vuelve a la base de {banda} si quieres convertirla en sede de tu banda.": "Return to the base of {banda} to make it a headquarters for your gang.",
+    "Base militar. {nombre}": "Military base. {nombre}",
+    "Convertir esta base en sede de tu banda. {n} plazas, {e} euros cada medianoche": "Make this base a gang headquarters. {n} places, {e} euros due each midnight",
+    "Ocupa este edificio como piso franco sin pagar la compra. Puedes convertirlo en base militar desde dentro.": "Take over this building as a safe house with no purchase fee. Once inside, you can designate it as a military base.",
+    "Esta es tu base militar.": "This is now your military base.",
+    "La sede vuelve a su uso normal.": "This headquarters is back to normal use.",
+    "Quitar la designación de base militar": "Remove military base designation",
+    "Designar esta sede como base militar": "Designate this headquarters as a military base",
+    "Solo una sede puede ser base militar. Elegir otra traslada la designación y conserva ambas sedes.": "You can have one military base. Choosing another headquarters moves that designation. You keep both buildings.",
+    "Abrir Frente Sonoro": "Open Frente Sonoro",
+    "Juego independiente instalado junto a Puerto Bravo. Se pide confirmación y la partida queda en pausa hasta que lo cierres.": "This separate game must be installed next to Puerto Bravo. Once you confirm, Puerto Bravo pauses until you close the other game."
+  }
+}

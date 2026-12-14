@@ -355,7 +355,7 @@ class Compra:
     @staticmethod
     def _meter(lotes, lote):
         """Añade un lote a una lista, juntándolo con otro igual que caduque el mismo día."""
-        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada")
+        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio")
         for x in lotes:
             if all(x.get(k) == lote.get(k) for k in claves):
                 x["n"] = int(x.get("n", 0)) + int(lote["n"])
@@ -384,7 +384,7 @@ class Compra:
         if not cad:
             return tr("no caduca")
         d = cad - self.dia
-        return "caducado" if d < 0 else tr("caduca hoy") if d == 0 else tr("caduca mañana") if d == 1 else tr('caduca en {d} días').format(d=(d))
+        return tr("caducado") if d < 0 else tr("caduca hoy") if d == 0 else tr("caduca mañana") if d == 1 else tr('caduca en {d} días').format(d=(d))
 
     def lote_txt(self, lote):
         info = self.lote_info(lote)

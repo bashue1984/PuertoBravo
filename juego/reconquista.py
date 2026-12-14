@@ -854,7 +854,9 @@ class Reconquista:
         if len(ls) < 2:
             return False
         l1, l2 = random.sample(ls, 2)
-        l1 = self.sis.sedes.base_de(banda) or l1                 # su base fija en el mapa (sedes_banda.py, 1.8.5)
+        base_rival = self.sis.sedes.base_de(banda)
+        base_del_golpe = self.sis.sedes.ficha_base(base_rival) if base_rival is not None else None
+        l1 = base_rival or l1
         tipos, refuerzo = G.tipos_de_banda(banda)
         if refuerzo and G.tipo_enemigo(refuerzo).get("vehiculo") not in self.modelos:
             refuerzo = None
@@ -903,6 +905,8 @@ class Reconquista:
                     a["fuerza"] = round(a["fuerza"] * 0.6, 1)
                     texto += tr(' {v} se queda sin su aliada.').format(v=(a['bandas'][0]))
             fin = self._rec_desmantelar(banda)
+            if base_del_golpe and self.sis.sedes.ganar_base(base_del_golpe):
+                fin = (fin + " " + tr("Vuelve a la base de {banda} si quieres convertirla en sede de tu banda.").format(banda=banda)).strip()
             self._rec_decir((texto + " " + fin).strip(), "barrio_defendido")
             self.cs_jefe_caido(banda, conspiraciones.AJ("jefe_golpe_pct"))      # a veces cae su jefe: guerra de sucesión (conspiraciones.py)
         self._empezar_repetible({"id": "golpe_preventivo", "titulo": tr('Golpe al escondite de {banda}').format(banda=(banda)), "lugar": l1.id, "contador": "golpes_preventivos", "banda": banda,

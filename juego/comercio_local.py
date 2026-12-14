@@ -191,8 +191,9 @@ class ComercioLocal(Subsistema):
             return None
         return prod
 
-    def _almacen(self, s):
-        previo = self.datos.get("almacenes", {}).get(s["id"])
+    def _almacen(self, s, datos=None):
+        datos = self.datos if datos is None else datos
+        previo = datos.get("almacenes", {}).get(s["id"])
         if previo is None:
             return dict(dia=self.p.dia, stock={pid: s["existencias"] for pid in s["productos"]})
         e = copy.deepcopy(previo)
@@ -240,10 +241,10 @@ class ComercioLocal(Subsistema):
             return None
         return copy.deepcopy(r["resultado"]) if r.get("firma") == firma else _resultado("pedido")
 
-    def _anotar(self, ident, firma, servicio, item, cantidad, total):
+    def _anotar(self, ident, firma, servicio, item, cantidad, total, datos=None):
         # Todas las estructuras se preparan antes de modificar el estado visible.
-        d = copy.deepcopy(self.datos)
-        almacen = self._almacen(servicio)
+        d = copy.deepcopy(self.datos if datos is None else datos)
+        almacen = self._almacen(servicio, d)
         almacen["stock"][item] -= cantidad
         caja = copy.deepcopy(d.get("cajas", {}).get(servicio["negocio"], dict(saldo=0, ventas=0, cobrado=0)))
         caja["saldo"] += total

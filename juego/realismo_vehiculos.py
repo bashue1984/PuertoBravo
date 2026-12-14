@@ -9,7 +9,7 @@ import math
 import uuid
 
 from .i18n import tr
-from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV
+from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV, vuelo_actor_estado as VE
 
 COMPONENTES = "componentes_vehiculo"
 AMBIENTES = ("trafico", "barco")
@@ -150,6 +150,8 @@ def guardar_vehiculo(v, d, movimiento=False):
         d["rv_propietario"] = bool(v._rv_propietario)
     if estado:
         d["realismo_vehiculo"] = estado
+    if (vuelo := VE.guardar(v)) is not None:
+        d["vuelo_fisico"] = vuelo
     if movimiento:
         d["rv_movimiento"] = {k:getattr(v,k) for k in ("alt","fase","_rv_retomar_alt") if hasattr(v,k)}
     VV.guardar(v, d)
@@ -199,6 +201,8 @@ def cargar_vehiculo(v, d, movimiento=False):
                 setattr(v,k,max(0.,float(n)))
         if m.get("fase") in ("tierra","vuelo","despegue","aterrizando","sin_motor"):
             v.fase = m["fase"]
+    if "vuelo_fisico" in d:
+        VE.cargar(v, d["vuelo_fisico"])
     from . import agua_libre
     agua_libre.cargar_vehiculo(v, d)
     VV.cargar(v, d)
@@ -346,6 +350,8 @@ def _fila(p, v):
     conductor = _conductor().guardar(p, v)
     if conductor is not None:
         d["conductor_npc"] = conductor
+    if (continuacion := p.sis.vuelos_npc.guardar_vehiculo(v)) is not None:
+        d["vuelo_npc"] = continuacion
     if (getattr(v, 'equipo_especial', {}) or {}).get('bug_portador'):
         d['bug_plaza'] = getattr(v, 'plaza', None)
     if isinstance(d.get("delitos_vehiculo"), dict):
@@ -431,6 +437,9 @@ def entrando_mapa(p):
         ident = f.get("realismo_vehiculo", {}).get("_rv_id")
         bug = (f.get('equipo_especial') or {}).get('bug_portador')
         conductor = f.get('conductor_npc')
+        continuacion = f.get('vuelo_npc')
+        if continuacion is not None and not p.sis.vuelos_npc.fila_valida(f):
+            continue
         viaje = f.get('realismo_vehiculo', {}).get('viaje_npc') is True
         vista = f.get("realismo_vehiculo", {}).get("vista_npc") is True
         if vista and (not VV.valido(f) or not _conductor().fila_valida(p, f)):
@@ -455,7 +464,7 @@ def entrando_mapa(p):
                         p.quitar_vehiculo(v)
             actual = p.crear_vehiculo(f["modelo"], f["x"], f["y"], f["dir"], f["ia"])
             actual.salud, actual.rumbo, actual.vel = f["salud"], f["rumbo"], f["vel"]
-            actual.vel_obj, actual.ocupado = f["vel_obj"], False if conductor is not None else f["ocupado"]
+            actual.vel_obj, actual.ocupado = f["vel_obj"], False if conductor is not None or continuacion is not None else f["ocupado"]
             cargar_vehiculo(actual, f, movimiento=True)
             if bug:
                 actual.plaza = f.get('bug_plaza')
@@ -473,6 +482,10 @@ def entrando_mapa(p):
                 actual.ardiendo = float(f["ardiendo"])
                 actual.fuego = p.son("fuego", bucle=True, xy=(actual.x, actual.y), ref=8, maxd=90)
         if conductor is not None and not _conductor().cargar(p, actual, conductor):
+            if creado:
+                p.quitar_vehiculo(actual)
+            continue
+        if continuacion is not None and not p.sis.vuelos_npc.cargar_vehiculo(actual, f):
             if creado:
                 p.quitar_vehiculo(actual)
             continue

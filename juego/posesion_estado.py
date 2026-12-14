@@ -24,4 +24,5 @@ def controlado(p, q):
 
 def dirigido(p, q):
     s = sistema(p)
-    return bool(q is not None and s is not None and s.actor() is q and not s.supervisando())
+    return bool(q is not None and s is not None and s.actor() is q and not s.supervisando()
+                and not getattr(s, "_retorno_forzoso", False))

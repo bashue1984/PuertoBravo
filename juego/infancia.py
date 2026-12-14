@@ -412,7 +412,8 @@ class Infancia(Subsistema):
                              self.opciones(), resultado, datos=datos, acierto=acierto)
         ocio = ficha.get("tipo") == "juego" and ficha.get("grupo") != "compras_acompanadas"
         alivio_comida = EP.preparar_alivio(self.p) if resultado["cuidado"] == "alimentacion" or ocio else None
-        transcurrido = self._avanzar_reloj(resultado["minutos"], avance=avance)
+        transcurrido = (self._avanzar_reloj(resultado["minutos"]) if avance is None else
+                        self._avanzar_reloj(resultado["minutos"], avance=avance))
         if (not self._vigente() or self.j is not jugador or self.datos is not datos
                 or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")
                 or not self.activa()

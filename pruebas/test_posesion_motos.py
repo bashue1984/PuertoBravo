@@ -190,10 +190,11 @@ def test_lesion_nativa_se_queda_en_el_npc_y_no_en_el_espiritu(robot, monkeypatch
 
 
 @pytest.mark.parametrize("modelo", ["avioneta", "helicoptero"])
-def test_medios_no_portados_siguen_fuera_del_mando(robot, modelo):
+def test_aeronaves_en_vuelo_no_se_abordan_desde_el_suelo(robot, modelo):
     p, q = preparar(robot)
     v = p.crear_vehiculo(modelo, q.x, q.y, 0, "aparcado")
     v.cerrado, v.ocupado = False, False
+    v.alt, v.fase = 60., "vuelo"
     assert not VA.entrar(p, q, v)
     assert not getattr(q, "veh", None) and p.j.veh is None
     assert not getattr(v, "pasajeros", ())

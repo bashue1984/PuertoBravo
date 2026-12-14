@@ -3,11 +3,12 @@ import uuid
 
 import pygame
 
+from . import vuelo_actor_estado as VE, equipo_aereo_actor as EA
 from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
 from . import combate_interiores as CI, control_recinto as CR, vehiculo_actor as VA, moto_actor as MA
-from . import agua_actor as AA, vista_posesion as VP
+from . import agua_actor as AA, vista_posesion as VP, compra_actor as CA
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -23,6 +24,7 @@ class Posesion(Subsistema):
         self._actor = self._jugador = self._mundo = None
         self._cuerpo = None
         self.generacion = uuid.uuid4().hex
+        self._retorno_forzoso = False
         self._pendiente = False
         self._supervision = False
 
@@ -110,8 +112,10 @@ class Posesion(Subsistema):
         A.estado(q)
         self._actor, self._jugador, self._mundo = q, p.j, p.mundo
         self._cuerpo, self._pendiente = C.cuerpo(p)["id"], False
+        self._retorno_forzoso = False
         self._supervision = NE.miembro(p, q)
         self.generacion = uuid.uuid4().hex
+        ancla_aerea = VE.ancla_valida(p, p.j.posesion.datos) if restaurando else None
         vista = p.j.posesion.datos.get("vista") if restaurando and VP.valida(p, p.j.posesion.datos) else None
         p.j.posesion.datos = {"v": 1, "fase": "activa", "alma_cuerpo": self._cuerpo,
                              "modo": "supervision" if self._supervision else "control",
@@ -119,6 +123,8 @@ class Posesion(Subsistema):
                              "mapa": p.mundo.id, "x": q.x, "y": q.y}
         if vista is not None:
             p.j.posesion.datos["vista"] = vista
+        if ancla_aerea is not None:
+            p.j.posesion.datos["ancla_aerea"] = ancla_aerea
         self._limpiar_mandos()
         self._cerrar_menus()
         self.antes_guardar()
@@ -134,13 +140,25 @@ class Posesion(Subsistema):
         if not self.activa():
             return False
         p, q = self.p, self._actor
+        ancla_aerea = VE.ancla_valida(p, p.j.posesion.datos)
+        if ancla_aerea is not None and not p.sis.viaje_poseido.puede_volver_ancla(ancla_aerea, q):
+            if not getattr(self, "_aviso_ancla", False):
+                p.decir(tr("El regreso al ancla espera a que termine el servicio local que conserva personas, vehículos o carga. Nada se descarta; el piloto muerto no recibe órdenes."), True)
+            if motivo == "contexto" and not self._retorno_forzoso:
+                self._retorno_forzoso = True
+                self.cambiar_contexto()
+                self._cerrar_menus()
+            self._aviso_ancla = True
+            return False
+        self._aviso_ancla = False
         CR.cerrar(p, q)
-        VA.salir(p, q, forzado=True)
+        if not p.sis.vuelos_npc.soltar_control(q):
+            VA.salir(p, q, forzado=True)
         nucleo = self.supervisando()
         if (C.cuerpo(p)["id"] == self._cuerpo
                 and C.cuerpo(p, q)["id"] == p.j.posesion.datos.get("cuerpo")):
             I.transferir(p, q)
-        if p.mundo is self._mundo:
+        if ancla_aerea is None and p.mundo is self._mundo:
             p.j.mapa = p.mundo.id
             p.j.x, p.j.y = q.x, q.y
             p.j.rumbo = A.numero(A.estado(q).get("rumbo"))
@@ -152,6 +170,8 @@ class Posesion(Subsistema):
         p.j.posesion.datos = {}
         self._limpiar_mandos()
         self._cerrar_menus()
+        if ancla_aerea is not None:
+            p.sis.viaje_poseido.volver_ancla(ancla_aerea)
         p.decir(tr("El cuerpo ha muerto. Vuelves al espíritu sin perder tu vida.") if motivo == "muerte"
                 else tr("Te retiras del miembro del núcleo. Conserva sus pertenencias, su voluntad y su bendición.") if nucleo
                 else tr("Liberas el cuerpo y vuelves al espíritu. Sus consecuencias permanecen."), True)
@@ -173,7 +193,7 @@ class Posesion(Subsistema):
             p.herir_por_otro(q, 1., None)
         if self._pendiente or q.muerto:
             self.liberar("muerte")
-        elif (not self.autorizada() or C.cuerpo(p)["id"] != self._cuerpo
+        elif (self._retorno_forzoso or not self.autorizada() or C.cuerpo(p)["id"] != self._cuerpo
               or q not in list(N.actores(p)) or (p.mundo is not self._mundo and not CR.pertenece(p, q))
               or self._supervision != NE.miembro(p, q)
               or C.cuerpo(p, q)["id"] != p.j.posesion.datos.get("cuerpo")
@@ -200,6 +220,11 @@ class Posesion(Subsistema):
         q = self.actor()
         if q is None:
             return False
+        if self._retorno_forzoso or not self.autorizada():
+            v = VA.vehiculo(self.p, q)
+            if v is not None:
+                VA.conducir(self.p, q, v, dt, teclas=set())
+            return True
         if self.supervisando():
             return True
         if VA.mover(self.p, q, dt) or AA.mover(self.p, q, dt):
@@ -323,7 +348,7 @@ class Posesion(Subsistema):
 
     def menu(self):
         p, generacion, q = self.p, self.generacion, self.actor()
-        if q is None:
+        if q is None or q.muerto or q.salud <= 0 or self._retorno_forzoso:
             return
         def valido():
             return self.activa() and self.generacion == generacion and self.actor() is q and p.app.pila[-1] is menu
@@ -337,6 +362,17 @@ class Posesion(Subsistema):
         def tratar():
             if valido() and not self.supervisando():
                 p.sis.salud_social.tratar(q=q)
+        def hiperimpulsor():
+            if valido() and not self.supervisando():
+                EA.comprar(p, q)
+        def queroseno():
+            if valido() and not self.supervisando():
+                avion = VA.vehiculo(p, q)
+                if avion is not None:
+                    EA.repostar(p, q, avion)
+        def compra():
+            if valido() and not self.supervisando():
+                CA.menu_lotes(p, q)
         def casco():
             if valido() and not self.supervisando():
                 MA.comprar_casco(p, q)
@@ -358,12 +394,17 @@ class Posesion(Subsistema):
                 CI.entrar_poseido(p)
         opciones = [
             Opcion(resumen, ayuda=tr("Son los recursos del NPC, separados de tus pertenencias espirituales.")),
-            Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja viva a la persona con su estado real, toma sus pertenencias y vuelve al espíritu en su posición actual.")),
+            Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja a la persona con su estado real y toma sus pertenencias. A pie vuelves al espíritu en su posición; tras pilotar una aeronave vuelves a tu ancla y el aparato sigue físicamente, sin mandos prestados.")),
             Opcion(tr("Desactivar poderes y liberar"), apagar, ayuda=tr("Conserva los demás ajustes de trucos y termina la posesión.")),
             Opcion(tr("Alternar puños y arma del cuerpo"), arma, ayuda=tr("Solo utiliza el arma y la munición reales de esta persona.")),
+            Opcion(tr("Compra que lleva este cuerpo"), compra, ayuda=tr("Consulta sus lotes y caducidad. La compra sigue perteneciendo al cuerpo; aquí no se consume ni se transfiere.")),
             Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
             Opcion(lambda: tr("Comprar casco para este cuerpo: {precio} euros").format(precio=MA.precio_casco(p)), casco,
                 ayuda=tr("Debes estar a pie, fuera de un interior físico y junto a un concesionario de motos abierto. El cuerpo paga el casco con su propio dinero y lo usa al montar; el casco del espíritu no lo protege.")),
+            Opcion(lambda: tr("Comprar hiperimpulsor para este cuerpo: {precio} euros").format(precio=EA.precio()), hiperimpulsor,
+                ayuda=tr("A pie junto a un campo aéreo abierto, paga el precio normal con el dinero del cuerpo. El equipo del espíritu no sirve. El hiperimpulsor conserva las restricciones de pista y suelo.")),
+            Opcion(tr("Repostar la aeronave del cuerpo"), queroseno,
+                ayuda=tr("En tierra y detenido junto a un campo abierto. Cobra el queroseno al cuerpo una sola vez y no usa dinero del espíritu.")),
             Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
         ]
         v = VA.vehiculo(p, q)
@@ -378,8 +419,8 @@ class Posesion(Subsistema):
                 elif v is None:
                     VA.cercano(p, q)
         if not self.supervisando() and getattr(p, "_combate_interior", None) is None:
-            opciones.append(Opcion(tr("Salir del vehículo del cuerpo") if v is not None else tr("Entrar en un coche, una moto, una bicicleta o un barco cercano con este cuerpo"),
-                coche, ayuda=tr("Usa un coche, una moto, una bicicleta o un barco abierto y libre. Sus averías y consecuencias pertenecen al conductor real. Las bicicletas no necesitan motor ni combustible. Las caídas de moto o bicicleta afectan a ese cuerpo y a su propio casco. Detén el vehículo antes de salir.")))
+            opciones.append(Opcion(tr("Salir del vehículo del cuerpo") if v is not None else tr("Entrar en un vehículo cercano con este cuerpo"),
+                coche, ayuda=tr("Usa un coche, una moto, una bicicleta, un barco o una aeronave en tierra, abierta y libre. Sus averías y consecuencias pertenecen al conductor real. Las bicicletas no necesitan motor ni combustible. Las caídas de moto o bicicleta afectan a ese cuerpo y a su propio casco. Detén el vehículo antes de salir. En el aire, F solicita el descenso elegido; M permite liberar el cuerpo y dejar el aparato siguiendo su física.")))
             if v is not None and not VA.bicicleta(v):
                 opciones.append(Opcion(tr("Alternar motor del vehículo del cuerpo"), motor,
                     ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
@@ -405,7 +446,7 @@ class Posesion(Subsistema):
         if q is None:
             return False
         self.vigilar()
-        if self.actor() is not q:
+        if self.actor() is not q or q.muerto or q.salud <= 0 or self._retorno_forzoso:
             return True
         p, k = self.p, ev.key
         if self.supervisando():
@@ -422,6 +463,10 @@ class Posesion(Subsistema):
         if VA.vehiculo(p, q) is not None:
             if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 AA.viajar(p, q, VA.vehiculo(p, q))
+            elif k == pygame.K_d and getattr(ev, "nueva_pulsacion", True):
+                v = VA.vehiculo(p, q)
+                if v.modelo.get("vuela") and p.truco_tiempo(1.) > 0:
+                    p.sis.vuelos_npc.despegar(q, v)
             elif k == pygame.K_f:
                 VA.salir(p, q)
             elif k in (pygame.K_LCTRL, pygame.K_RCTRL):
@@ -430,10 +475,15 @@ class Posesion(Subsistema):
                 VA.motor(p, q)
             elif k == pygame.K_q:
                 A.seleccionar(p, q)
+            elif k in (pygame.K_w, pygame.K_c, pygame.K_v):
+                v = VA.vehiculo(p, q)
+                p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud))
+                        + p.altura_txt(v) + (tr(" Queroseno: {porcentaje} por ciento.").format(porcentaje=int(v.queroseno))
+                                            if v.modelo.get("vuela") else ""), True)
             elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
                 self.menu()
             elif k == pygame.K_F1:
-                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara, E alterna el motor, salvo en bicicletas, y F sale del vehículo detenido. Las bicicletas usan pedales sin combustible ni gasto de aliento. Enter zarpa o atraca junto a un muelle enlazado. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican."), True)
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco; no inicia travesías aéreas. M abre sus recursos. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla."), True)
             return True
         if k == pygame.K_f:
             VA.cercano(p, q)
@@ -453,7 +503,7 @@ class Posesion(Subsistema):
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche, una moto, una bicicleta o un barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos y los trenes todavía requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un vehículo abierto, libre y detenido, incluidas aeronaves posadas. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Las aeronaves usan vuelo local; las travesías aéreas y los trenes todavía requieren liberarlo primero."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

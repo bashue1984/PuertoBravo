@@ -2612,7 +2612,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         m = self.mundo
         noche = self.es_noche()
         for v in list(self.vehiculos):
-            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v):
+            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v) or self.sis.vuelos_npc.conserva(v):
                 continue
             if v is getattr(getattr(self, "_tr_ferro_cabina", None), "_tr_vehiculo_vuelo", None):
                 continue
@@ -2762,13 +2762,13 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sv_quitado(v)
         v.callar()
         v.muerto = True
+        self.sis.vuelos_npc.terminar(v)
         if v.plaza is not None:
             self.plazas_activas.pop(v.plaza, None)
         if v in self.vehiculos:
             self.vehiculos.remove(v)
         if self.objetivo is v:
             self.objetivo = None
-
     def silenciar(self):
         """Detiene todos los sonidos del mundo (al salir de la partida)."""
         from . import risa_personaje

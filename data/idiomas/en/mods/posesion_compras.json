@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Este cuerpo no puede cargar con toda la compra. No se ha cobrado el pedido.": "This body cannot carry the whole purchase. The order has not been charged.",
+    "Este cuerpo no tiene dinero suficiente para el pedido.": "This body does not have enough money for the order.",
+    "Pedido pagado por {nombre}. La compra queda en las pertenencias de ese cuerpo.": "{nombre} paid for the order. The purchase stays in that body's belongings.",
+    "Lote de un mod: conservado sin modificar.": "Mod item lot: preserved without changes.",
+    "Este cuerpo no lleva compra.": "This body is not carrying any groceries.",
+    "Compra que lleva este cuerpo": "Groceries carried by this body",
+    "Es una consulta. No come, vende ni transfiere este lote.": "Read only. This does not consume, sell or transfer the lot.",
+    "Consulta sus lotes y caducidad. La compra sigue perteneciendo al cuerpo; aquí no se consume ni se transfiere.": "View its food lots and expiration dates. The purchase still belongs to the body; nothing is consumed or transferred here.",
+    "caducado": "expired"
+  }
+}

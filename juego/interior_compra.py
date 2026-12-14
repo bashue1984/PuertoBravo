@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import ciclo_vida as C, espiritu_estado, posesion_estado
+from . import ciclo_vida as C, espiritu_estado, posesion_estado, compra_actor as CA
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -14,7 +14,7 @@ class Compras:
 
     def _firma(self, s):
         p = self.p
-        return p.j, C.cuerpo(p)["id"], p.j.veh, s, s.l, s.mundo.origen, posesion_estado.firma(p)
+        return p.j, C.cuerpo(p)["id"], p.j.veh, s, s.l, s.mundo.origen, posesion_estado.firma(p), CA.firma(p, s)
 
     def _cerca(self, s, punto):
         xy = self.p.pos() if s._contexto is not None else s.xy
@@ -22,9 +22,11 @@ class Compras:
 
     def vigente(self, s, firma, punto=None):
         p = self.p
-        return (self._firma(s) == firma and self.sistema.vigente(s)
-                and not espiritu_estado.observador(p) and not posesion_estado.activa(p)
-                and self.sistema.abierto(s.l) and (punto is None or self._cerca(s, punto))
+        if self._firma(s) != firma or not self.sistema.vigente(s) or punto is not None and not self._cerca(s, punto):
+            return False
+        if posesion_estado.activa(p):
+            return CA.actor(p, s) is not None and CA.abierto(p, s)
+        return (not espiritu_estado.observador(p) and self.sistema.abierto(s.l)
                 and p.sis.comercio_local.negocio(s.l) is None)
 
     def _pedido(self, s):
@@ -43,13 +45,18 @@ class Compras:
             return False
         pasillos = punto.get("pasillos", [])
         def productos():
+            if posesion_estado.activa(p):
+                return [o["producto"] for o in CA.ofertas(p, s.l).values()
+                        if not pasillos or o["producto"].get("pasillo") in pasillos]
             return [prod for pa, genero in p.surtido(s.l) if not pasillos or pa["id"] in pasillos for prod in genero]
         def elegir(prod):
             if not p.app.pila or p.app.pila[-1] is not pantalla:
                 return
             if not self.vigente(s, firma, punto) or p.producto(prod["id"]) != prod:
                 return
-            if p.agotado(s.l, prod):
+            oferta = CA.ofertas(p, s.l).get(prod["id"]) if posesion_estado.activa(p) else None
+            agotado = (oferta is None or oferta["disponibles"] == 0) if posesion_estado.activa(p) else p.agotado(s.l, prod)
+            if agotado:
                 p.decir(tr("Hoy no queda ese producto. No se ha añadido al pedido."), True)
                 return
             pedido = self._pedido(s)
@@ -61,7 +68,8 @@ class Compras:
                            lambda prod=copy.deepcopy(prod): elegir(prod),
                            ayuda=p.producto_ayuda(prod)) for prod in productos()]
         pantalla = Menu(p.app, tr(punto["nombre"]), opciones,
-                        intro=tr("Intro añade una unidad al pedido pendiente. Camina hasta el mostrador para pagar."))
+                        intro=tr("Intro añade una unidad al pedido pendiente. Camina hasta el mostrador para pagar."),
+                        espiritu=posesion_estado.activa(p))
         p.app.abrir(pantalla)
         return True
 
@@ -81,7 +89,10 @@ class Compras:
         if any(prod is None for prod in productos.values()):
             p.decir(tr("El precio o la disponibilidad ha cambiado. Revisa el pedido en el mostrador."), True)
             return True
-        precio = p.compra_total(s.l, pedido)
+        presupuesto = CA.cotizar(p, s, pedido) if posesion_estado.activa(p) else None
+        if posesion_estado.activa(p) and presupuesto is None:
+            return False
+        precio = presupuesto["total"] if presupuesto is not None else p.compra_total(s.l, pedido)
         consumido = False
         def valido():
             return (not consumido and p.app.pila and p.app.pila[-1] is pantalla
@@ -90,6 +101,12 @@ class Compras:
         def pagar():
             nonlocal consumido
             if not valido():
+                return
+            if presupuesto is not None:
+                if CA.pagar(p, s, presupuesto, valido):
+                    self._pedido(s).clear()
+                consumido = True
+                p.app.cerrar(pantalla)
                 return
             if (p.compra_total(s.l, pedido) != precio
                     or any(p.producto(ident) != prod or p.agotado(s.l, prod) for ident, prod in productos.items())):
@@ -111,6 +128,6 @@ class Compras:
             Opcion(tr("Pagar el pedido"), pagar,
                    ayuda=tr("Compra una vez el pedido mediante la caja nativa. Conserva precios, disponibilidad, capacidad y caducidad.")),
             Opcion(tr("Vaciar el pedido"), vaciar, ayuda=tr("Descarta el pedido pendiente sin mover dinero ni objetos.")),
-        ])
+        ], espiritu=posesion_estado.activa(p))
         p.app.abrir(pantalla)
         return True

@@ -744,6 +744,7 @@ class BandaPropia:
         j.banda_gente = []
         j.banda_nombre = ""
         j.banda_paga = "normal"
+        self.sis.sedes.soltar_bases()
         bp.update(sede="", caja=0, invertido=0, candidatos=[], desde=0, maximo=0)
         bp["refundar"] = self.dia + AJ.entero("refundar_dias") if voluntaria else 0      # si te has quedado sin barrios, puedes rehacerla en cuanto tengas otro
         enemigas = [b for b, x in j.rep_bandas.items() if x < 0]
