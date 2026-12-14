@@ -236,6 +236,10 @@ def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False, elegido=Fal
     lugar = self.lug(lugar) if isinstance(lugar, str) else lugar
     if lugar is None:
         return
+    ident = getattr(lugar, "id", None)
+    if ident in self.j.propiedades or (not auto and (elegido or ident in self.lugares)):
+        if not epocas.comprobar_destino(self, lugar):
+            return
     if lugar.mapa != self.mundo.id:
         con = self.conexion_hacia(lugar.mapa)
         destino = self.mapas[lugar.mapa].nombre

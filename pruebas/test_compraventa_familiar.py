@@ -104,3 +104,19 @@ def test_catalogo_de_la_epoca_actual_sin_transporte(robot):
     op.accion()
     assert any(o.texto.startswith(mundo.nombre) for o in p.app.pila[-1].opciones)
     assert p.pos() == pos and p.mundo is mundo
+
+
+def test_marcador_de_familia_caducado_no_sigue_a_un_fallecido(robot, monkeypatch):
+    p, fs = _familia(robot)
+    r = fs["tutora"]
+    marcador = []
+    monkeypatch.setattr(p, "gps_a_lugar", marcador.append)
+    FC.menu(p)
+    opcion = next(o for o in p.app.pila[-1].opciones if r["nombre"] in o.texto)
+    opcion.accion()
+    assert marcador == [p.lugares[r["lugar"]]]
+    fallecer(p, r)
+    opcion.accion()
+    assert len(marcador) == 1
+    FC.menu(p)
+    assert not any(r["nombre"] in o.texto for o in p.app.pila[-1].opciones)

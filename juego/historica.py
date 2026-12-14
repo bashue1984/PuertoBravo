@@ -179,10 +179,16 @@ class Historica(Subsistema):
             F.actualizar(self)
 
     def opciones_movil(self):
-        if not E.local(self.p) or not (V.consultar(self.p) or "nc00" in self.p.completadas):
+        p = self.p
+        if not E.local(p):
             return []
         from . import menus_empresa_temporal
-        return UI.opciones_movil(self) + menus_empresa_temporal.opciones_movil(self.p)
+        # Una escritura crea la línea presente, pero no descubre la otra vida.
+        if "nc00" not in p.completadas and V.PASADO not in (V.actual(p) or {}).get("perfiles", {}):
+            if not E.puede_actuar(p) or p.j.salud <= 0 or C.edad(p) < 18:
+                return []
+            return menus_empresa_temporal.opciones_movil(p, solo_inmuebles=True)
+        return UI.opciones_movil(self) + menus_empresa_temporal.opciones_movil(p)
 
     def casa_baul_presente(self):
         linea = V.actual(self.p)

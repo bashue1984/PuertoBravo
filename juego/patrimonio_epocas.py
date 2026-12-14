@@ -396,7 +396,7 @@ def menu_inmueble(p, l):
                 return
             fn(*args)
             if actual() and m in p.app.pila:
-                if propio(p, l.id):
+                if fn not in (comprar, restaurar_remoto) and propio(p, l.id):
                     recordar(p, l.id)
                 m.refrescar(False)
         return accion

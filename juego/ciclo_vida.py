@@ -21,7 +21,7 @@ from . import necesidades_npc as N
 from . import sucesion_laboral
 from . import mochila
 from . import herencia_personaje
-from . import justicia_npc
+from . import justicia_npc, contactos_vivos as CV
 from . import trucos_robo
 from . import equipo_especial
 
@@ -503,6 +503,7 @@ def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
     if not local(p) or not isinstance(c, dict) or not c.get("id"):
         return False
     c["muerto"] = True
+    CV.baja(p, c)
     c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", causa))
     c["causa_jugador"] = bool(causa_jugador)
     e = getattr(p.j, "ciclo_vida", {}) or {}
@@ -558,8 +559,10 @@ def _agonia(p, q, c, r, minutos, jugador):
             _guardar_botin(p, c, r=r)
         r["muerto"] = True
     herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
-    if not jugador and herencias is not None:
-        herencias.fallecimiento(c)
+    if not jugador:
+        CV.baja(p, c)
+        if herencias is not None:
+            herencias.fallecimiento(c)
     if jugador:
         estado(p)["muerte_pendiente"] = True
         p.decir(tr("Tu vida llega a su fin por una causa natural."), True)

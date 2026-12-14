@@ -13,7 +13,7 @@ from .entidades import Objeto, Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import necesidades_npc as N
-from . import movilidad_personal
+from . import movilidad_personal, epocas
 from . import ciclo_vida, espiritu_estado as espiritu
 from . import iglesias, biblioteca, universidad, museos
 from . import riesgos_persistentes
@@ -179,6 +179,8 @@ def abrir(p, l, *, continuacion=None):
         return False
     if not permitido(p, l):
         p.decir(tr("Para combatir dentro, entra a pie o activa el truco de edificios desde el vehículo. Solo en una partida local."), True)
+        return False
+    if continuacion is None and not epocas.comprobar_destino(p, l, entrada=True):
         return False
     if continuacion is None and not p.sis.interiores_fisicos.permite_entrada(l):
         return False

@@ -24,7 +24,7 @@ from . import premisas_identidad as PI
 from . import contenido, nucleo_agenda as NA, nucleo_estado as NE
 from .i18n import tr
 from . import alivio_actividades as AA
-from . import familia_origen
+from . import familia_origen, contactos_vivos as CV
 from . import presente_pausa
 import math
 import random
@@ -935,7 +935,7 @@ def responder_invitacion(p, pers, aceptar):
     return True
 
 
-def quedar(p, con, nombre, lugar, minuto, act_id=None, *, doble_id=None):
+def quedar(p, con, nombre, lugar, minuto, act_id=None, *, doble_id=None, vida_id=None):
     """Apunta una quedada. `con` es el id de la persona, o «c:» y el nombre de un conocido."""
     if doble_id and not p.sis.doble_jugador.contacto_vivo({"doble_id": doble_id}):
         p.decir(p.sis.doble_jugador.no_responde({"nombre": nombre}))
@@ -944,12 +944,32 @@ def quedar(p, con, nombre, lugar, minuto, act_id=None, *, doble_id=None):
     quedadas(p).append({"con": con, "nombre": nombre, "lugar": lugar.id, "min": int(minuto), "act": act_id, "estado": "pendiente", "avisado": False})
     if doble_id:
         quedadas(p)[-1]["doble_id"] = doble_id
+    if vida_id:
+        quedadas(p)[-1]["vida_id"] = vida_id
     p.son("movil", cat="interfaz", vol=0.6)
     if NE.contacto(p, con):
         NA.confirmar(p, con, quedadas(p)[-1])
         return
     extra = recogida.ofrecer_txt(p, quedadas(p)[-1])
     p.decir(tr('Quedáis {v} a las {_hora} en {nombre}. Media hora antes te lo recuerdo. Ve con tiempo: si no apareces, se lo tomará mal.').format(v=(tr('hoy') if minuto // 1440 == p.dia else tr('mañana') if minuto // 1440 == p.dia + 1 else tr('el {dia}').format(dia=p.fecha_txt(minuto // 1440))), _hora=(_hora(minuto)), nombre=(lugar.nombre)) + (" " + extra if extra else ""), True)
+
+
+def _contacto_quedada(p, q):
+    if q.get("doble_id"):
+        return next((k for k in p.j.conocidos if k.get("doble_id") == q["doble_id"]), None)
+    if q.get("vida_id"):
+        return next((k for k in p.j.conocidos if k.get("vida_id") == q["vida_id"]), None)
+    return next((k for k in p.j.conocidos if not k.get("doble_id") and not k.get("familia_id")
+                 and k.get("nombre") == q["nombre"]), None)
+
+
+def _baja_quedada(p, q):
+    if q.get("doble_id"):
+        return not p.sis.doble_jugador.contacto_vivo(q)
+    if q["con"].startswith("c:"):
+        c = _contacto_quedada(p, q)
+        return not CV.conocido(p, c) if c is not None else bool(q.get("vida_id"))
+    return not CV.social(p, q["con"])
 
 
 def actualizar(p, dt):
@@ -967,7 +987,7 @@ def actualizar(p, dt):
     aqui = p.lugar_cercano(16)
     for q in list(lista):
         NA.revisar(p, q.get("con"), q)
-        if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+        if _baja_quedada(p, q):
             lista.remove(q)
             continue
         l = p.lug(q["lugar"])
@@ -999,14 +1019,13 @@ def actualizar(p, dt):
 
 def _planton(p, q, l):
     """No has ido: se acuerda. Pierde afinidad (o amistad, si es un conocido) y durante unos días no quiere volver a quedar."""
-    if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
+    if _baja_quedada(p, q):
         return
     if NA.reprogramar(p, q["con"], q):
         return
     p.son("afinidad_baja", cat="interfaz")
     if q["con"].startswith("c:"):
-        c = next((x for x in p.j.conocidos if (x.get("doble_id") == q["doble_id"] if q.get("doble_id")
-                  else not x.get("doble_id") and x.get("nombre") == q["con"][2:])), None)
+        c = _contacto_quedada(p, q)
         if c is not None:
             c["amistad"] = max(0, int(c.get("amistad", 0)) - AJ.entero("planton_amistad"))
             c["planton"] = p.dia
@@ -1061,13 +1080,16 @@ def _con_conocido(p, q, l):
     if q.get("doble_id") and not p.sis.doble_jugador.contacto_vivo(q):
         p.decir(p.sis.doble_jugador.no_responde(q))
         return
-    c = next((x for x in p.j.conocidos if (x.get("doble_id") == q["doble_id"] if q.get("doble_id")
-              else not x.get("doble_id") and x.get("nombre") == nombre)), None)
+    if _baja_quedada(p, q):
+        return
+    c = _contacto_quedada(p, q)
     precio = AJ.entero("conocido_precio")
     if precio and not p.pagar(precio):
         p.decir(tr('No tienes ni para invitar a {nombre}. Os tomáis un vaso de agua y poco más.').format(nombre=(nombre)))
         return
     p.pasar_horas(1)
+    if _baja_quedada(p, q):
+        return
     p.cambiar_animo(AJ.entero("conocido_animo"))
     if c is not None:
         c["amistad"] = min(100, int(c.get("amistad", 0)) + AJ.entero("conocido_amistad"))
@@ -1174,6 +1196,8 @@ def menu_quedar_conocido(p, c):
         return
     if c.get("familia_id"):
         return familia_origen.localizar(p, c)
+    if not CV.conocido(p, c):
+        return p.decir(tr("Esta persona ha fallecido."), True)
     app = p.app
     tipos = ("bar", "taberna", "comida", "pizzeria")
     mapa = c.get("mapa") or p.mundo.id
@@ -1187,11 +1211,11 @@ def menu_quedar_conocido(p, c):
 
     def fijar(m):
         def f():
-            if c.get("doble_id") and (not app.pila or app.pila[-1] is not mm or not p.sis.doble_jugador.contacto_vivo(c)):
+            if app.partida is not p or not app.pila or app.pila[-1] is not mm or not CV.vigente(p, c):
                 return
             sitio = random.Random(f"{c['nombre']}-{p.dia}").choice(cand)
             con = "c:doble:" + c["doble_id"] if c.get("doble_id") else "c:" + c["nombre"]
-            quedar(p, con, c["nombre"], sitio, m, doble_id=c.get("doble_id"))
+            quedar(p, con, c["nombre"], sitio, m, doble_id=c.get("doble_id"), vida_id=c.get("vida_id"))
             app.cerrar(mm)
         return f
     mm = Menu(app, tr('Quedar con {nombre} para tomar algo: ¿a qué hora?').format(nombre=(c['nombre'])), [Opcion(t, fijar(m), ayuda=tr("Quedáis a esa hora en un bar o un sitio de comidas de su localidad. Media hora antes te lo recuerdan. Si no apareces, tardará en querer quedar contigo."))
@@ -1207,15 +1231,21 @@ def menu_quedadas(p):
     def ops():
         lista = []
         for q in list(quedadas(p)):
+            if _baja_quedada(p, q):
+                continue
             l = p.lug(q["lugar"])
             if l is None:
                 continue
 
-            def gps(l=l):
+            def gps(l=l, q=q):
+                if q not in quedadas(p) or _baja_quedada(p, q):
+                    return
                 menus_extra._volver_al_juego(p)
                 p.gps_a_lugar(l)
 
             def anular(q=q):
+                if q not in quedadas(p) or _baja_quedada(p, q):
+                    return
                 quedadas(p).remove(q)
                 if not q["con"].startswith("c:"):
                     p.sumar_afinidad(q["con"], -2)

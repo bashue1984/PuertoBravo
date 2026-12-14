@@ -18,7 +18,7 @@ from . import trucos_tiempo
 from . import tienda_portatil
 from . import guardar_escaso
 from . import mochila
-from . import world_news
+from . import world_news, epocas
 
 
 # ====================================================================== Opciones
@@ -573,7 +573,7 @@ def _ir_a_lugar(p, t):
             p.decir(tr("Estás en la Prisión de Monteferro."), True)
             return
         app = p.app
-        if app.partida is not p or p not in app.pila:
+        if app.partida is not p or p not in app.pila or not epocas.comprobar_destino(p, l):
             return
         for pantalla in reversed(app.pila[app.pila.index(p) + 1:]):
             if app.partida is not p or not app.pila or app.pila[-1] is not pantalla:
@@ -581,8 +581,12 @@ def _ir_a_lugar(p, t):
             app.cerrar(pantalla)
         if app.partida is not p or not app.pila or app.pila[-1] is not p:
             return
+        if not epocas.comprobar_destino(p, l):
+            return
         if l.mapa != p.mundo.id:
             p.llevarte_a(l.mapa, l.x, l.y)
+            if p.mundo.id != l.mapa:
+                return
         else:
             v = p.j.veh
             if v is not None and (v.modelo.get("vuela") or p.mundo.transitable(l.x, l.y)):

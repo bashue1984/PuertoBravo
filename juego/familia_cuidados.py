@@ -10,7 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos as CV
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
 from . import ciclo_vida as C
@@ -791,10 +791,19 @@ def menu(p):
         return
     _vida(p)                    # abrir explícitamente Familia sí crea el estado
     ops = []
+    def localizar(f):
+        if not any(actual is f for actual in _beneficiarios(p).values()) or not CV.disponible(p, f):
+            return
+        lugar = p.lugares.get(f.get("lugar"))
+        if lugar is not None:
+            p.gps_a_lugar(lugar)
+
     for f in _beneficiarios(p).values():
+        if not CV.disponible(p, f):
+            continue
         l = p.lugares.get(f.get("lugar"))
-        ops.append(Opcion(resumen(p, f) + (tr(" Ha fallecido.") if not _vivo(f) else ""),
-            (lambda l=l: p.gps_a_lugar(l)) if l else None,
+        ops.append(Opcion(resumen(p, f),
+            (lambda f=f: localizar(f)) if l else None,
             ayuda=tr("Marca su lugar real en el GPS. La matrícula, los pagos y el cuerpo se conservan al guardar.")))
     if not ops:
         ops.append(Opcion(tr("No tienes familiares registrados todavía"),

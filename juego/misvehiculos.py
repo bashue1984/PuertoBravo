@@ -1237,8 +1237,9 @@ def menu_mis_vehiculos(p):
                 l = p.lug(f["garaje"])
                 if l is not None:
                     _volver_al_juego(p)
+                    anterior = p.gps
                     p.gps_a_lugar(l)
-                    if p.gps is not None:
+                    if p.gps is not None and p.gps is not anterior:
                         p.gps["para"] = cosa                     # se va a por este vehículo: si te lo traen, sobra
 
             def gps_lejos():
@@ -1247,8 +1248,9 @@ def menu_mis_vehiculos(p):
                     return
                 l = min(mapa.lugares.values(), key=lambda q: math.hypot(q.x - float(d.get("x", 0)), q.y - float(d.get("y", 0))))
                 _volver_al_juego(p)
+                anterior = p.gps
                 p.gps_a_lugar(l)                                 # el GPS dice cómo se llega a esa localidad; allí, Mayúsculas L o esta lista
-                if p.gps is not None:
+                if p.gps is not None and p.gps is not anterior:
                     p.gps["para"] = cosa
 
             def traer():

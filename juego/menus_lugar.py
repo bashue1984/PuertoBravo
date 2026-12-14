@@ -73,17 +73,7 @@ from . import menus_carretera
 
 
 # ========================================================================= lugares
-def cerrado_hasta(p, l):
-    """Qué misión abre un sitio cerrado hasta completarla (foro 978: no se sabía por qué seguía cerrado)."""
-    m = next((x for x in p.datos["misiones"] if x["id"] == l.get("requiere")), None)
-    if m is None:
-        return ""
-    if not p.cumple_decision(m):
-        return " " + tr("Con lo que has decidido en la historia, este sitio ya no se abrirá para ti.")
-    q = p.lugares.get(m.get("lugar"))
-    if q is None:
-        return " " + tr("Se abre al completar la misión «{titulo}».").format(titulo=m.get("titulo", ""))
-    return " " + tr("Se abre al completar la misión «{titulo}», que se coge en {lugar}.").format(titulo=m.get("titulo", ""), lugar=q.nombre)
+cerrado_hasta = epocas.cerrado_hasta
 
 
 def _ampliar_edificio(p, l, menu):
@@ -107,6 +97,8 @@ def _ampliar_edificio(p, l, menu):
 
 
 def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
+    if not epocas.comprobar_destino(p, l, entrada=True):
+        return
     if espiritu.observador(p):
         return p.sis.espiritu_acciones.inspeccionar(l)
     if l.get("puerta_interior") is True:

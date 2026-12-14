@@ -230,8 +230,11 @@ class HerenciasHogares(Subsistema):
 
     def ajena(self, lid):
         """Una compraventa no sustituye el consentimiento de los titulares."""
-        self.preparar()
+        l = self.p.lugares.get(lid)
         e = self.estado()
+        if l is not None and l.tipo not in ("casa", mudanza.TIPO) and e and lid not in e["titulos"]:
+            return False
+        self.preparar()
         f = e["titulos"].get(lid) if e else None
         return bool(isinstance(f, dict) and f.get("duenos") and not f.get("entregado"))
 

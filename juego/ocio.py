@@ -11,7 +11,7 @@ Lo que se guarda en la partida va en j.ocio: {"licencias": {id: día hasta el qu
 "piel"}], "records": {clave: marca}, "circuito": {prueba: marca}, "jugadas": {juego: partidas}, "ganadas": {juego: n}}.
 """
 from .i18n import tr
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos as CV
 from .formato import euros
 import random
 
@@ -213,7 +213,7 @@ def rival_de_datos(r):
 
 def amigos(p):
     """La gente que te ha dado su número y te aprecia lo bastante para echar una partida."""
-    return [c for c in p.j.conocidos if isinstance(c, dict) and c.get("nombre") and int(c.get("amistad", 0) or 0) >= AJ.entero("amistad_minima")]
+    return [c for c in CV.conocidos(p) if c.get("nombre") and int(c.get("amistad", 0) or 0) >= AJ.entero("amistad_minima")]
 
 
 def rival_de_amigo(c):
@@ -286,7 +286,11 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
             elif r.get("pid"):
                 p.sumar_afinidad(r["pid"], AJ.entero("afinidad_gana"))
         elif r["tipo"] == "amigo":
-            c = next((x for x in p.j.conocidos if x.get("nombre") == n), None)
+            c = r.get("ficha")
+            if c is None:
+                c = next((x for x in CV.conocidos(p) if x.get("nombre") == n), None)
+            elif not CV.vigente(p, c):
+                c = None
             if c is not None:
                 c["amistad"] = min(100, int(c.get("amistad", 0) or 0) + AJ.entero("amistad_gana"))
                 c["ultimo"] = p.dia
@@ -431,17 +435,23 @@ def menu_partida(p, l, g, rival=None, al_terminar=None, sin_apuesta=False):
 
     def llamar_amigo(c):
         def f():
+            if not CV.vigente(p, c):
+                return app.son("error")
             if rng.random() < 0.2:
                 app.son("rechazo")
                 p.decir(AJ.frase("frases_amigo_no", n=c["nombre"]), True)
                 return
             p.pasar_horas(0.25)
+            if not CV.vigente(p, c):
+                return app.son("error")
             p.decir(AJ.frase("frases_amigo_viene", n=c["nombre"]), True)
-            elegir(rival_de_amigo(c))()
+            elegir(dict(rival_de_amigo(c), ficha=c))()
         return f
 
     def empezar():
         r = sel["rival"] or {"tipo": "solo", "nombre": tr("nadie")}
+        if r.get("tipo") == "amigo" and "ficha" in r and not CV.vigente(p, r["ficha"]):
+            return app.son("error")
         apuesta = 0 if r.get("tipo") == "solo" or sin_apuesta else apuestas[sel["apuesta"]]
         if r.get("tipo") == "solo" and ident in ("billar", "pulsos", "tenis"):
             app.son("error")

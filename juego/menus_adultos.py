@@ -588,12 +588,21 @@ def vida_social(p, directo=None):
             app.pila[-1].refrescar(False)
 
     def recuperar():
+        def restaurar(pers):
+            pid = pers["id"]
+            if (app.partida is not p or p.j is not j or pid not in j.ocultos_social
+                    or not familia_cuidados.social_vivo(p, pid)):
+                return
+            j.ocultos_social.remove(pid)
+            app.decir(tr('{nombre} vuelve a salir en tu móvil.').format(nombre=pers["nombre"]), True)
+            mo.refrescar(False)
+
         def ops_ocultos():
             lista = []
             for pers in p.dato_adulto("personas"):
-                if pers["id"] in j.ocultos_social:
-                    lista.append(Opcion(pers["nombre"], (lambda pers=pers: (j.ocultos_social.remove(pers["id"]), app.decir(tr('{nombre} vuelve a salir en tu móvil.').format(nombre=pers["nombre"]), True),
-                                                                           mo.refrescar(False))), ayuda=tr("Intro la vuelve a poner en Vida social.")))
+                if pers["id"] in j.ocultos_social and familia_cuidados.social_vivo(p, pers["id"]):
+                    lista.append(Opcion(pers["nombre"], lambda pers=pers: restaurar(pers),
+                                        ayuda=tr("Intro la vuelve a poner en Vida social.")))
             return lista + [Opcion(tr("Volver"), lambda: app.cerrar())]
         mo = Menu(app, tr("Personas que has quitado de tu móvil"), ops_ocultos, al_cerrar=lambda: m_social.refrescar(False) if m_social else None)
         app.abrir(mo)

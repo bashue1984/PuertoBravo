@@ -8,7 +8,7 @@ from .menus import Menu, Opcion
 from . import epocas as _ep, seleccion_robo
 from . import portatil as _pt
 from . import inventario as inv
-from . import justicia_entrega
+from . import justicia_entrega, contactos_vivos as CV
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
@@ -392,7 +392,7 @@ def movil(p, aparato="movil", enchufe=None):
                   Opcion(lambda: tr("Jugar con amigos") + (tr(': conectado, {v} jugadores').format(v=(len(p.remotos) + 1)) if p.online_activo() else ""),
                          lambda: __import__("juego.menus_online", fromlist=["x"]).amigos(p),
                          ayuda=tr("Abre tu partida para que entren tus amigos, o únete a la de uno. Tu propio juego hace de servidor: no hace falta nada más.")),
-                  Opcion(lambda: tr('Tus conocidos: {len}').format(len=(len(j.conocidos))), lambda: __import__("juego.menus_charla", fromlist=["x"]).conocidos(p),
+                  Opcion(lambda: tr('Tus conocidos: {len}').format(len=(len(CV.conocidos(p)))), lambda: __import__("juego.menus_charla", fromlist=["x"]).conocidos(p),
                          ayuda=tr("La gente de la calle que te ha dado su número. Hablas con cualquiera con la tecla J.")),
                   Opcion(tr("Edad, salud y familia"), lambda: __import__("juego.ciclo_vida", fromlist=["x"]).menu(p),
                          ayuda=tr("Consulta tu edad, la enfermedad ficticia, tus hijos, la escuela y los cuidados de mayores.")),
@@ -473,6 +473,8 @@ def menu_viaje(p):
         return None
 
     def viajar(l):
+        if p.mundo.id != l.mapa or not _ep.comprobar_destino(p, l):
+            return
         x, y = p.pos()
         d = math.hypot(l.x - x, l.y - y)
         coste = int(p.precio("taxi_base", 10) + d * 0.05)

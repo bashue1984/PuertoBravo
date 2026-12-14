@@ -25,7 +25,7 @@ Los números, las frases y las empresas de reparto, en los datos (evolucion.json
 """
 import random
 
-from . import contenido
+from . import contenido, comercio_catalogo
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -205,12 +205,16 @@ class Clientela(Subsistema):
         ahora = _minuto(p)
         if not isinstance(st.ultima, (int, float)) or st.ultima > ahora:
             st.ultima = ahora
-        while st.ultima + 60 <= ahora:
-            st.ultima += 60
-            if st.ultima < ahora - 2 * 1440:
-                continue                                       # mucho tiempo de golpe: solo los dos últimos días
-            hora = (st.ultima // 60) % 24
-            self._hora(hora)
+        # Al saltar varias horas se reutilizan los identificadores de los mostradores,
+        # no las existencias ni el resultado de cada compra. No abrir consultas por fotograma.
+        if st.ultima + 60 <= ahora:
+            with comercio_catalogo.consulta(p):
+                while st.ultima + 60 <= ahora:
+                    st.ultima += 60
+                    if st.ultima < ahora - 2 * 1440:
+                        continue                                       # mucho tiempo de golpe: solo los dos últimos días
+                    hora = (st.ultima // 60) % 24
+                    self._hora(hora)
         self._repartos(ahora)
         self._caducar(ahora)
         if dt and self.modo() == "viva":

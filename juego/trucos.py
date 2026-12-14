@@ -40,7 +40,7 @@ from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible, baterias_truco
 from . import direccion_negocios as DN
-from . import vehicle_conversion, seleccion_robo
+from . import vehicle_conversion, seleccion_robo, epocas
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
@@ -806,6 +806,16 @@ def _ir_al_objetivo(p):
         x, y, nombre = o.x, o.y, o.nombre
     elif p.gps:
         sigue = p.gps.get("sigue") or p.gps.get("cosa")
+        if sigue is None:
+            # También se revalida una ruta guardada antes de cambiar las reglas del mundo.
+            final = p.gps.get("final")
+            lugar = p.lug(final) if final else p._lugar_del_gps()
+            if final and lugar is None:
+                raise _NoSePuede(tr("Ese destino no está disponible."))
+            if lugar is not None:
+                motivo = epocas.motivo_destino(p, lugar)
+                if motivo:
+                    raise _NoSePuede(motivo)
         x, y = (sigue.x, sigue.y) if sigue is not None and hasattr(sigue, "x") else p.gps["dest"]
         nombre = p.gps.get("nombre") or tr("el destino")
     else:

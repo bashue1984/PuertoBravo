@@ -29,7 +29,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
-from . import registro, ciclo_vida, continuacion_vida, espiritu
+from . import registro, ciclo_vida, continuacion_vida, espiritu, contactos_vivos as CV
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -158,8 +158,8 @@ class VidaSigue:
                 pers = self.persona_social(pid)
                 if pers is not None:
                     out.append(("s:" + pid, pers["nombre"], pers, True))
-        for k in self.j.conocidos:
-            if isinstance(k, dict) and k.get("nombre"):
+        for k in CV.conocidos(self):
+            if k.get("nombre"):
                 out.append(("c:" + k["nombre"] + "|" + str(k.get("oficio", "")), k["nombre"], k, False))
         return out
 
@@ -286,6 +286,8 @@ class VidaSigue:
         return [tema(i) for i in (elegidos[:-len(extra)] if extra else elegidos) + extra if tema(i)]
 
     def vs_felicitar(self, clave, nombre, genero, pid=None, conocido=None):
+        if (conocido is not None and not CV.conocido(self, conocido)) or (pid and not CV.social(self, pid)):
+            return tr("Esta persona ha fallecido.")
         f = self.vs_ficha(clave)
         if f.get("fel") == self.dia:
             return tr("Ya le has felicitado hoy.")

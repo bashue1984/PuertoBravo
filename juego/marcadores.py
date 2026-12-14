@@ -101,9 +101,11 @@ class Marcadores:
             self.app.son("error")
             self.decir(tr("No encuentro cómo llegar a {n}.").format(n=m.nombre), True)
             return False
+        anterior = self.gps
         self.gps_a_lugar(cerca)
-        if self.gps is not None:
-            self.gps["final_marca"] = dict(mk)
+        if self.gps is None or self.gps is anterior:
+            return False
+        self.gps["final_marca"] = dict(mk)
         return True
 
     def marc_al_cambiar_mapa(self, marca):

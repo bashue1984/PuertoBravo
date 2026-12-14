@@ -1,5 +1,5 @@
 """Identidades y contactos de la familia de origen, sin duplicar sus cuerpos."""
-from . import acceso_vehiculo
+from . import acceso_vehiculo, contactos_vivos as CV
 import math
 import random
 
@@ -59,7 +59,7 @@ def preparar(p):
                 if vivo(f) and f.get("lugar") == datos.get("hogar") and not f.get("cuidado") and not f.get("traslado"):
                     f.update(lugar=hogar.id, mapa=hogar.mapa)
                 f["hogar_inicial_asignado"] = True
-        if adulto:
+        if adulto and CV.disponible(p, f):
             k = next((k for k in p.j.conocidos if k.get("familia_id") == f["id"]), None)
             if k is None:
                 k = {"familia_id": f["id"], "dia": p.dia, "ultimo": -1}
@@ -95,7 +95,7 @@ def estado(p, contacto):
     cuerpo = f["cuerpo"]
     if f.get("desaparecido") or cuerpo.get("desaparecido"):
         return tr("{nombre}: en paradero desconocido.").format(nombre=nombre(f))
-    if not vivo(f):
+    if not CV.disponible(p, f):
         return tr("{nombre}: ha fallecido.").format(nombre=nombre(f))
     l = p.lugares.get(f.get("lugar"))
     sitio = l.nombre if l else tr("ubicación desconocida")
@@ -105,7 +105,7 @@ def estado(p, contacto):
 
 def llamar(p, contacto):
     f = resolver(p, contacto)
-    if f is None or not vivo(f):
+    if f is None or not CV.conocido(p, contacto):
         return estado(p, contacto)
     alivio = AA.preparar(p)
     contacto["ultimo"] = p.dia
@@ -116,7 +116,7 @@ def llamar(p, contacto):
 
 def localizar(p, contacto):
     f = resolver(p, contacto)
-    l = p.lugares.get(f.get("lugar")) if f and vivo(f) and not f.get("traslado") else None
+    l = p.lugares.get(f.get("lugar")) if f and CV.conocido(p, contacto) and not f.get("traslado") else None
     if l is None:
         p.decir(estado(p, contacto), True)
         return False
@@ -143,6 +143,8 @@ def proteger_opciones(p, opciones, menu):
 
 
 def opciones_contacto(p, k, menu):
+    if not CV.conocido(p, k):
+        return []
     return proteger_opciones(p, [
         Opcion(lambda: estado(p, k), lambda: p.app.decir(p.llamar_conocido(k), True),
                ayuda=tr("Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.")),
@@ -159,14 +161,14 @@ def es_hogar(p, l):
 def opciones_hogar(p, l, conversar):
     """La visita usa actores presentes, y revalida su identidad al pulsar Intro."""
     preparar(p)
-    familiares = [f for f in registros(p) if f.get("hogar_familiar") == l.id]
+    familiares = [f for f in registros(p) if f.get("hogar_familiar") == l.id and CV.disponible(p, f)]
     ops = []
     for f in familiares:
         contacto = {"familia_id": f["id"]}
         def saludar(ident=f["id"]):
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
-                      if r is actual and vivo(r) and r.get("lugar") == l.id
+                      if r is actual and CV.disponible(p, r) and r.get("lugar") == l.id
                       and not r.get("traslado") and not q.muerto
                       and q.necesidades_lugar == l.id and q.necesidades_mapa == l.mapa), None)
             x, y = p.pos()
@@ -178,7 +180,7 @@ def opciones_hogar(p, l, conversar):
         def regalos(ident=f["id"]):
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
-                      if r is actual and p.sis.herencias_hogares.visita(q, l)), None)
+                      if r is actual and CV.disponible(p, r) and p.sis.herencias_hogares.visita(q, l)), None)
             if q is not None:
                 return p.sis.nucleo_regalos.menu(q, hogar=l)
             return False

@@ -130,12 +130,11 @@ def conversar(p, q):
 
 def conocidos(p):
     app = p.app
-    j = p.j
 
     def ops():
         familia_origen.preparar(p)
         lista = []
-        for k in reversed(j.conocidos):
+        for k in reversed(CV.conocidos(p)):
             if k.get("familia_id"):
                 lista += familia_origen.opciones_contacto(p, k, lambda: m)
                 continue
@@ -371,7 +370,7 @@ def local(app):
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 from . import ia
-from . import familia_cuidados, familia_origen
+from . import familia_cuidados, familia_origen, contactos_vivos as CV
 from . import menus_mente_vida
 from . import encuentros
 

@@ -7,7 +7,7 @@ no depende de que vayas: sale de la semilla de la partida (estadio.py), así que
 un servidor que lleva la liga, el resultado lo da el servidor al empezar el partido, el mismo para todos.
 """
 from .i18n import tr
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos as CV
 import random
 
 from . import estadio as E
@@ -74,6 +74,8 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
             f = 0.5 if radio else 1.0
             p.cambiar_animo((AJ("animo_gana") if mp > mr else AJ("animo_empata") if mp == mr else -AJ("animo_pierde")) * f)
         for cp in compania:
+            if not CV.invitado(p, cp):
+                continue
             if cp["tipo"] == "pareja" and cp.get("pid"):
                 p.sumar_afinidad(cp["pid"], AJ.entero("afinidad_partido"))
             elif cp["tipo"] == "acompanante" and p.acompanante:
@@ -85,10 +87,10 @@ def partido(p, l, k, a, b, compania=None, radio=False, cita=None, tele=False):
         tabla = p.est_clasificacion()
         puesto = p.est_puesto(tabla)
         partes = [AJ.frase("frases_clasificacion", puesto=puesto_txt(puesto), total=len(tabla), puntos=tabla[puesto - 1]["pts"])] + dicho
-        if compania and (not radio or tele):
+        if compania and CV.invitado(p, compania[0]) and (not radio or tele):
             partes.insert(0, AJ.frase("frases_comp_final", n=n_comp))
         c.final = " ".join(x for x in partes if x)
-        if cita is not None:                                     # el plan de ir al fútbol: cuenta como una cita, con lo que pasa al final
+        if cita is not None and CV.social(p, cita[0]["id"]):                                     # el plan de ir al fútbol: cuenta como una cita, con lo que pasa al final
             from . import encuentros
             pers, act = cita
             texto, c.final = c.final, None
@@ -211,7 +213,7 @@ def _candidatos(p):
     from . import ocio
     for c in ocio.amigos(p)[:6]:
         out.append({"tipo": "amigo", "nombre": c["nombre"], "ficha": c})
-    return out
+    return [c for c in out if CV.invitado(p, c)]
 
 
 def entrar_al_partido(p, l, k, a, b, previo=None):
@@ -222,7 +224,12 @@ def entrar_al_partido(p, l, k, a, b, previo=None):
     def ir(cand):
         def f():
             from . import encuentros
+            if app.partida is not p or not app.pila or app.pila[-1] is not m:
+                return
             if cand is not None:
+                if not CV.invitado(p, cand):
+                    app.son("error")
+                    return app.decir(AJ.frase("frases_comp_no", n=cand["nombre"]), True)
                 if cand["tipo"] == "pareja" and encuentros.rechaza_por_planton(p, cand["nombre"], p.relacion(cand["pid"])):
                     return
                 if cand["tipo"] == "amigo":
@@ -242,9 +249,10 @@ def entrar_al_partido(p, l, k, a, b, previo=None):
             if espera > 0:
                 p.son("pasan_horas", cat="interfaz")
                 p.pasar_horas(espera / 60.0)
-            if cand is not None and cand["tipo"] != "acompanante":
+            invitados = [cand] if cand is not None and CV.invitado(p, cand) else []
+            if invitados and cand["tipo"] != "acompanante":
                 p.decir(AJ.frase("frases_comp_viene", n=cand["nombre"]))
-            partido(p, l, k, a, b, [cand] if cand is not None else [])
+            partido(p, l, k, a, b, invitados)
         return f
     ops = [Opcion(tr("Ir sol[o|a]: una entrada, {euros}").format(euros=euros(precio)) if precio else tr("Ir sol[o|a]"), ir(None), callado=True,
                   ayuda=tr("Una entrada de grada. Si falta un rato para el partido, esperas sentad[o|a] en tu asiento."))]
@@ -269,6 +277,9 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
     if not E.es_estadio(p, lugar):
         return False
     app = p.app
+    if not CV.social(p, pers["id"]):
+        app.decir(tr("Esta persona ha fallecido."), True)
+        return True
     p.est_resolver()
     hoy = p.est_cita_partido()
     if hoy is None:
@@ -281,6 +292,11 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
     nombre = pers["nombre"]
 
     def entrar():
+        if app.partida is not p or not app.pila or app.pila[-1] is not m:
+            return
+        if not CV.social(p, pers["id"]):
+            app.decir(tr("Esta persona ha fallecido."), True)
+            return
         if precio and not p.pagar(precio):
             return
         app.cerrar(m)
@@ -291,6 +307,8 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
         if espera > 0:
             p.son("pasan_horas", cat="interfaz")
             p.pasar_horas(espera / 60.0)
+        if not CV.social(p, pers["id"]):
+            return partido(p, lugar, k, a, b, [])
         partido(p, lugar, k, a, b, [{"tipo": "pareja", "nombre": nombre, "pid": pers["id"]}], cita=(pers, act))
     texto = (tr("Entrar juntos: dos entradas, {euros}").format(euros=euros(precio)) if precio else tr("Entrar juntos al partido"))
     ayuda = tr("Veis el partido juntos desde la grada: los goles, el descanso y la vuelta. Al acabar cuenta como una cita y os acerca. Si os vais antes, no cuenta.")
