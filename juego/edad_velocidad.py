@@ -4,7 +4,7 @@ import math
 from .menus import Opcion
 from .i18n import tr
 
-PREAJUSTES = (.1, 1.0, 12.0, 365.0, 3650.0)
+PREAJUSTES = (.01, .1, 1.0, 12.0, 365.0, 3650.0)
 
 
 def numero(valor, defecto=1.0):

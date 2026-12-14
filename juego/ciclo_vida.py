@@ -15,6 +15,7 @@ from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
+from . import infancia_salud
 from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral
@@ -348,6 +349,7 @@ def dia(p):
                 infectar(p, None if c is e["jugador"] else c, grave=random.random() < .2,
                          origen=e["brote"]["origen"], causa_jugador=e["brote"].get("causa_jugador", False),
                          autor=e["brote"].get("autor"))
+    infancia_salud.atender(p, e, curar)
     e["seguimiento_enfermedad"] = any(c.get("enfermedad") and not c.get("muerto") for _, c, _ in _registros(p))
 
 
@@ -594,6 +596,7 @@ def paso(p, minutos):
     if not activo(p) or minutos <= 0:
         return
     e = estado(p)
+    infancia_salud.atender(p, e, curar)
     rapido = p.truco("envejecimiento_instantaneo")
     for q, c, r in list(_registros(p)):
         if c.get("muerto") or NE.espiritual(p, c) or NE.compartido(p, c, "inmortal"):

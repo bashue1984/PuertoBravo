@@ -4,11 +4,13 @@ import random
 import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
+from . import infancia_rutina as R, menus_plan_infancia as plan
 from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia, notas_infancia, retos_deberes
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
+from . import infancia_actualidad
 
 
 def elegir(app):
@@ -90,7 +92,10 @@ def ofrecer_espera(s, ficha, menu, motivo):
 def actividad(s, ficha, menu):
     if not vigente(s, menu) or s.datos.get("fase") != "infancia" or s.avanzando:
         return
-    validacion = s.reglas.realizar(s.datos_actividad(), s.edad, ficha["id"], s.p.dia, acierto=False)
+    if plan.salto(s, ficha, menu):
+        return
+    edad = R.edad_actividad(s, ficha["id"], s.edad)
+    validacion = s.reglas.realizar(s.datos_actividad(), edad, ficha["id"], s.p.dia, acierto=False)
     motivo = s.motivo_lugar(ficha["id"]) or (validacion["motivo"] if not validacion["ok"] else "")
     if motivo:
         if not ofrecer_espera(s, ficha, menu, motivo):
@@ -193,6 +198,7 @@ class MenuInfancia(Menu):
                       ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
                Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        ops += infancia_actualidad.opciones(s, self)
         if notas_infancia.pendiente(s) is not None:
             ops.append(notas_infancia.opcion(s, self))
         if 16 <= s.edad < 18:
@@ -211,8 +217,14 @@ class MenuInfancia(Menu):
             ops.append(Opcion(tr("Continuar con la historia de adulto"), self.historia,
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
+            ops.extend(plan.opciones(s, self))
             reglas = Reglas(s.p.datos.get("infancia_actividades", []))
             for ficha in s.opciones():
+                if ficha["id"] == "faltar_clase" and R.acelerable(s):
+                    ops.append(Opcion(tr("Saltar cursos tras asistir al centro y estudiar en casa"),
+                                      lambda f=ficha: actividad(s, f, self),
+                                      ayuda=tr("Reduce otra vez a la mitad el tiempo de estudio. Avanzas cuatro cursos por año mientras mantengas ambas modalidades. No cuenta como falta.")))
+                    continue
                 estado = (tr("Cuidado disponible siempre.") if ficha.get("cuidado") else
                           tr("Completada este año; puedes repetirla como práctica sin otro premio.")
                           if reglas.completada(s.datos, ficha["id"], s.p.dia) else
@@ -220,7 +232,8 @@ class MenuInfancia(Menu):
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
                                   ayuda=tr(ficha["ayuda"]) + " " + estado))
             ops.append(Opcion(tr("Terminar turno"), self.anio,
-                              ayuda=tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
+                              ayuda=tr("El plan realiza las actividades elegidas y se detiene cuando aparece una nueva etapa, se abre otra actividad o terminas la escuela. Puedes pausar y guardar. El día de la marmota impide avanzar.") if R.activo(s) else
+                              tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),

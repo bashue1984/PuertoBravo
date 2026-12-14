@@ -1,7 +1,7 @@
 """Familia inicial persistente y pertenencias del prólogo infantil."""
 import math
 
-from . import ciclo_vida as C
+from . import ciclo_vida as C, infancia_salud
 from . import familia_cuidados as F
 from . import mochila, recogida_automatica, familia_origen
 from .entidades import Objeto
@@ -214,10 +214,12 @@ def actualizar(s):
     if not activa(s.p):
         return
     _sin_avatar(s)
+    infancia_salud.atender(s.p, C.estado(s.p), C.curar)
     avisadas = s.datos.setdefault("familia_bajas_avisadas", [])
     for r in _registros(s):
         if not _vivo(r) and r["id"] not in avisadas:
             avisadas.append(r["id"])
+            infancia_salud.anotar(s.p, "baja", _nombre(r))
             s.p.son("muerte_npc", cat="interfaz")
             s.p.decir(tr("{nombre} ha fallecido. Sus pertenencias quedan en la casa familiar.").format(nombre=_nombre(r)))
     _tutela(s)

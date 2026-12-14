@@ -204,6 +204,8 @@ def cargar_vehiculo(v, d, movimiento=False):
     VV.cargar(v, d)
     if _conductor().bicicleta(v):
         _conductor()._sin_motor(v)
+        if not hasattr(v, "pasajeros"):
+            v.pasajeros = []
 
 
 def _aire(p, v):

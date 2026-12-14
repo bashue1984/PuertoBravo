@@ -427,11 +427,12 @@ class Universidad:
             return AJ.frase("frases_numero", companero=comp["nombre"])
         return ""
 
-    def uni_fin_clase(self, c):
+    def uni_fin_clase(self, c, *, tiempo_contado=False):
         pr = self.uni_prog(c["id"])
         pr["clases"] += 1
         self.j.stats["clases_universidad"] = self.j.stats.get("clases_universidad", 0) + 1
-        self.pasar_horas(AJ("clase_horas"))
+        if not tiempo_contado:
+            self.pasar_horas(AJ("clase_horas"))
         if self.vida_realista() and AJ("clase_sueno"):
             self.j.sueno = min(100.0, self.j.sueno + AJ("clase_sueno"))
 
@@ -462,7 +463,7 @@ class Universidad:
         base = (10.0 - maxp) * aciertos / max(1, total)
         return round(min(10.0, base + min(maxp, float(pr["prep"]) * AJ("prep_nota"))), 1)
 
-    def uni_corregir(self, c, nota):
+    def uni_corregir(self, c, nota, *, continua=False):
         """La nota de un examen: aprobada, la asignatura siguiente; suspensa, a repetir. Devuelve lo dicho."""
         pr = self.uni_prog(c["id"])
         from . import trucos_juegos
@@ -488,17 +489,19 @@ class Universidad:
             else:
                 t += " " + tr("La siguiente: {asignatura}.").format(asignatura=self.uni_asignatura(c))
             return t
-        pr["suspenso"] = self.dia
+        if not continua:
+            pr["suspenso"] = self.dia
         pr["prep"] = round(float(pr["prep"]) / 2.0, 2)              # algo se queda
         self.son("examen_suspenso", cat="interfaz")
         self.cambiar_animo(-3)
-        t = AJ.frase("frases_suspenso", nota=nota_txt(nota), profesor=profesor, dias=AJ.entero("recuperar_dias"))
+        t = (tr("Nota: {nota}. Suspenso. Puedes repetir el examen ahora.").format(nota=nota_txt(nota)) if continua else
+             AJ.frase("frases_suspenso", nota=nota_txt(nota), profesor=profesor, dias=AJ.entero("recuperar_dias")))
         if pr["beca"]:
             pr["beca"] = False
             t += " " + AJ.frase("frases_beca_pierdes")
         return t
 
-    def uni_graduar(self, c):
+    def uni_graduar(self, c, *, tiempo_contado=False):
         u = self.uni()
         if c["id"] not in u["graduados"]:
             u["graduados"].append(c["id"])
@@ -507,7 +510,8 @@ class Universidad:
             u["carrera"] = ""
         self.j.stats["titulos"] = self.j.stats.get("titulos", 0) + 1
         self.j.stats["grados"] = self.j.stats.get("grados", 0) + 1
-        self.pasar_horas(AJ("graduacion_horas"))
+        if not tiempo_contado:
+            self.pasar_horas(AJ("graduacion_horas"))
         self.cambiar_ciudadania(AJ("titulo_prestigio"))
         self.cambiar_animo(AJ("titulo_animo"))
         partes = [AJ.frase("frases_titulo", nombre=c["nombre"], abre=c["abre"])]

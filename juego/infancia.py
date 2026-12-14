@@ -2,7 +2,7 @@
 import copy
 import math
 
-from . import estres_personas as EP
+from . import estres_personas as EP, infancia_rutina as R
 from . import ciclo_vida as C
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
 from . import infancia_familia as F
@@ -195,10 +195,12 @@ class Infancia(Subsistema):
             if cruzo:
                 p.reloj -= 1440
                 if not p.truco("dia_marmota"):
+                    if not condena:
+                        R.al_dia(self)
                     p.dia += 1
                     C.dia(p)
                     if rutina or cuidado:
-                        self._rutina(asistencia=rutina)
+                        self._rutina(asistencia=rutina or bool(avance and avance.get("plan") and R.ritmo(self)))
             self._actualizar_etapa()
             F.actualizar(self)
             P.actualizar(self.p)
@@ -224,10 +226,12 @@ class Infancia(Subsistema):
         return True
 
     def programar_rutina(self):
-        """Finaliza el turno al siguiente año del calendario, sin premios gratuitos."""
+        """Sin plan termina el año. Con plan, se detiene en la próxima opción nueva."""
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return False
+        if R.activo(self):
+            return R.programar(self)
         dias = DIAS_ANIO - (max(1, int(self.p.dia)) - 1) % DIAS_ANIO
         return self._programar(max(0.0, dias * 1440 - self.p.reloj), cuidado=True)
 
@@ -268,6 +272,8 @@ class Infancia(Subsistema):
         if fase != ("transicion" if condena else "infancia"):
             avance["pausado"] = True
             return False
+        if "plan" in avance:
+            return R.paso(self, avance)
         restante = _numero(avance["restante"])
         transcurrido = self._avanzar_reloj(min(1440.0, restante), rutina=bool(avance.get("rutina")),
                                          cuidado=bool(avance.get("cuidado")), condena=condena, avance=avance)
@@ -312,12 +318,13 @@ class Infancia(Subsistema):
         return datos
 
     def opciones(self):
-        return [A.presentar(self.p, a) for a in self.reglas.opciones(self.edad)]
+        return [A.presentar(self.p, a) for a in R.opciones(self)]
 
     def motivo_lugar(self, actividad, *, partida=None, edad=None):
         """Consulta el horario nativo durante toda la sesión sin mover el reloj."""
         p = self.p if partida is None else partida
-        ficha = next((a for a in self.reglas.opciones(self.edad if edad is None else edad)
+        lectiva = R.edad_actividad(self, actividad, self.edad if edad is None else edad)
+        ficha = next((a for a in self.reglas.opciones(lectiva)
                       if a["id"] == actividad), {})
         ident = ficha.get("lugar")
         if ident is None or ident == "":
@@ -348,7 +355,7 @@ class Infancia(Subsistema):
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return None
         p = self.p
-        actual = self.reglas.realizar(self.datos_actividad(), self.edad, actividad, p.dia, acierto=False)
+        actual = self.reglas.realizar(self.datos_actividad(), R.edad_actividad(self, actividad, self.edad), actividad, p.dia, acierto=False)
         if actual["ok"] and not self.motivo_lugar(actividad):
             return 0.0
         dias_anio = DIAS_ANIO - (max(1, int(p.dia)) - 1) % DIAS_ANIO
@@ -361,10 +368,11 @@ class Infancia(Subsistema):
             edad = (C.cuerpo(p)["edad_dias"] + dias * C.velocidad(p)) / C.ANIO
             if edad >= 18:
                 break
-            ficha = next((a for a in self.reglas.opciones(edad) if a["id"] == actividad), None)
+            lectiva = R.edad_actividad(self, actividad, edad)
+            ficha = next((a for a in self.reglas.opciones(lectiva) if a["id"] == actividad), None)
             if ficha is None or momento + ficha["minutos"] > dias_anio * 1440:
                 continue
-            intento = self.reglas.realizar(self.datos_actividad(), edad, actividad,
+            intento = self.reglas.realizar(self.datos_actividad(), lectiva, actividad,
                                            consulta.dia, acierto=False)
             if intento["ok"] and not self.motivo_lugar(actividad, partida=consulta, edad=edad):
                 return momento - inicio
@@ -375,14 +383,18 @@ class Infancia(Subsistema):
         return self._programar(minutos, cuidado=True) if minutos is not None and minutos > 0 else False
 
     def realizar(self, actividad, acierto=True, *, confirmar=None):
-        if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
+        return self._realizar(actividad, acierto, confirmar=confirmar)
+
+    def _realizar(self, actividad, acierto=True, *, confirmar=None, avance=None):
+        if (not self.activa() or not self._vigente() or self._muerto()
+                or self.avanzando and (avance is None or avance is not self.datos["avance"])
                 or self.datos.get("fase") != "infancia"):
             return _rechazo("fase")
         if not self.p.sis.infancia_compras.confirmacion(actividad, confirmar):
             return _rechazo("compra")
         jugador, datos, cuerpo = self.j, self.datos, C.cuerpo(self.p)
         propuesta = self.datos_actividad()
-        resultado = self.reglas.realizar(propuesta, self.edad, actividad, self.p.dia, acierto=acierto)
+        resultado = self.reglas.realizar(propuesta, R.edad_actividad(self, actividad, self.edad), actividad, self.p.dia, acierto=acierto)
         if not resultado["ok"]:
             return resultado
         motivo = self.motivo_lugar(actividad)
@@ -400,7 +412,7 @@ class Infancia(Subsistema):
                              self.opciones(), resultado, datos=datos, acierto=acierto)
         ocio = ficha.get("tipo") == "juego" and ficha.get("grupo") != "compras_acompanadas"
         alivio_comida = EP.preparar_alivio(self.p) if resultado["cuidado"] == "alimentacion" or ocio else None
-        transcurrido = self._avanzar_reloj(resultado["minutos"])
+        transcurrido = self._avanzar_reloj(resultado["minutos"], avance=avance)
         if (not self._vigente() or self.j is not jugador or self.datos is not datos
                 or C.cuerpo(self.p) is not cuerpo or cuerpo.get("muerto")
                 or not self.activa()
@@ -425,6 +437,10 @@ class Infancia(Subsistema):
             EP.aliviar_actividad(self.p, alivio_comida)
         NI.confirmar(self, nota)
         D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)
+        if acierto and avance is None and self.datos.get("fase") == "infancia":
+            R.registrar(self, ficha)
+        elif avance is not None and ficha.get("id") in R.FORMAL:
+            R.registrar(self, ficha)
         if ficha.get("tipo") in ("amistad", "nota") and self.p.datos.get("infancia_amistad"):
             self.p.sis.amistad_infancia.actividad(ficha)
         return resultado

@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [inventory, missions, prison, routes]
+        group: [education, family, childhood, pedals]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"inventory":["pruebas/test_inventario_epocas.py","pruebas/test_historica.py","pruebas/test_carga_epocas_calendario.py"],"missions":["pruebas/test_cheats_misiones_captura.py","pruebas/test_misiones_localidades.py","pruebas/test_movil_objetivo_sin_mision.py","pruebas/test_atajos_seleccion.py","pruebas/test_171_foro2.py","pruebas/test_171_foro3.py","pruebas/test_184_movil.py","pruebas/test_184_escenas.py"],"prison":["pruebas/test_poblacion_prision.py","pruebas/test_prision_prologo.py","pruebas/test_favores_prision.py","pruebas/test_181_justicia_carcel.py"],"routes":["pruebas/test_rutinas_vehiculos.py","pruebas/test_posesion_bicicletas.py"]}
+          suites = {"education":["pruebas/test_plan_infancia.py","pruebas/test_181_estadio_universidad.py","pruebas/test_edad_velocidad_menus.py","pruebas/test_infancia_educacion_casa.py","pruebas/test_infancia_rutina.py"],"family":["pruebas/test_infancia_actualidad.py","pruebas/test_ciclo_vida.py","pruebas/test_infancia_familia.py","pruebas/test_infancia_familia_adulta.py","pruebas/test_infancia_integracion.py","pruebas/test_infancia_telefono.py"],"childhood":["pruebas/test_infancia_actividades.py","pruebas/test_infancia_asistencia_autonomia.py","pruebas/test_infancia_compras.py","pruebas/test_infancia_compras_catalogo.py","pruebas/test_infancia_diario.py","pruebas/test_infancia_espera.py","pruebas/test_infancia_estado.py","pruebas/test_infancia_expediente.py","pruebas/test_infancia_guardas.py","pruebas/test_infancia_pertenencias.py","pruebas/test_infancia_pertenencias_integracion.py","pruebas/test_infancia_premios_calendario.py"],"pedals":["pruebas/test_posesion_bicicletas.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
