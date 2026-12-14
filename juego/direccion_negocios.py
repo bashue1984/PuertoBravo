@@ -20,6 +20,13 @@ def revisar(e):
 
 def aplicar(p, e, propio):
     """El perfil manual viaja en el mismo registro que sus valores efectivos."""
+    # Algunos guardados antiguos pasaron el identificador de horario por el
+    # traductor de "precios normales". No volver a guardar la forma plural.
+    for perfil in (e, e.get(MANUAL, {})):
+        if perfil.get("horario") == "normales":
+            perfil["horario"] = "normal"
+        if perfil.get("precios") == "normal":
+            perfil["precios"] = "normales"
     if propio and p.truco("negocios_preferidos"):
         if MANUAL not in e:
             e[MANUAL] = {"precios": e.get("precios", "normales"), "horario": e.get("horario", "normal")}

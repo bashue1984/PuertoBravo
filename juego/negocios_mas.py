@@ -26,6 +26,7 @@ negocio tuyo, en j.negocios_mas (estado_evolucion.py).
 import random
 
 from . import contenido
+from . import negocio_legalidad as NL
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -134,11 +135,13 @@ TIPOS_SERIE = [
        produccion=_t(nombre=tr("piezas de coches robados por encargo"), por_noche=1100, riesgo_pct=6, multa=5000, sonido="chapa_martillo")),
 ]
 _DATOS = {"tipos": [dict(t) for t in TIPOS_SERIE]}
+NL.configurar(_DATOS["tipos"])
 
 
 def configurar(d):
     v = [x for x in d.get("tipos_negocio_mas", []) if isinstance(x, dict) and x.get("id")]
     _DATOS["tipos"] = v or [dict(t) for t in TIPOS_SERIE]
+    NL.configurar(_DATOS["tipos"])
 
 
 def tipos():
@@ -257,7 +260,8 @@ class NegociosMas(Subsistema):
                     p.decir(AJ.frase("frases_multa", local=l.nombre, euros=euros(multa), programa=pr.get("nombre", "")))
             prod = _parte(t, "produccion", _PRODUCCION)
             if prod and e.get("produce"):
-                if random.random() * 100 < _n(prod, "riesgo_pct"):
+                legal = NL.legalizado(p, l)
+                if not legal and random.random() * 100 < _n(prod, "riesgo_pct"):
                     multa = int(_n(prod, "multa") * AJ("redada_multa_pct") / 100.0)
                     p.j.banco -= multa
                     e["produce"] = False
@@ -266,16 +270,21 @@ class NegociosMas(Subsistema):
                     p.decir(AJ.frase("frases_redada", local=l.nombre, euros=euros(multa)))
                 else:
                     n = int(_n(prod, "por_noche"))
-                    p.hon_negro(n)
+                    if not legal:
+                        p.hon_negro(n)
                     contenido.ingreso(p, "negocios", n)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                     p.j.dinero += n
                     p.j.stats["dinero_ganado"] += n
-                    p.decir(AJ.frase("frases_produccion", local=l.nombre, euros=euros(n)))
+                    if legal:
+                        p.decir(tr("{local} vende su producción legítima por {euros}.").format(local=l.nombre, euros=euros(n)))
+                    else:
+                        p.decir(AJ.frase("frases_produccion", local=l.nombre, euros=euros(n)))
             if t.get("sucesos") and random.random() * 100 < AJ("suceso_pct"):
                 s = random.choice(t["sucesos"])
                 n = int(_n(s, "ingreso"))
                 contenido.ingreso(p, "negocios", n)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
                 p.j.banco += n
+                NL.ingreso(p, l, n)
                 if s.get("prestigio"):
                     p.cambiar_ciudadania(_n(s, "prestigio"))
                 p.decir(tr("{local}: {texto}").format(local=l.nombre, texto=s.get("texto", "")) + (" " + tr("{euros} de más.").format(euros=euros(n)) if n > 0 else
@@ -389,7 +398,14 @@ class NegociosMas(Subsistema):
             ops.append(Opcion(lambda: tr("Cómo se lleva: {n}").format(n=(self.programa(l) or {}).get("nombre", "")), cambiar, callado=True,
                               ayuda=" ".join(tr("{n}: {d}").format(n=x.get("nombre", ""), d=x.get("desc", "")) for x in progs)))
         prod = _parte(t, "produccion", _PRODUCCION)
-        if prod:
+        if prod and NL.legalizado(p, l):
+            def alternar_legal():
+                if NL.legalizado(p, l):
+                    e["produce"] = not e.get("produce")
+                    refrescar()
+            ops.append(Opcion(lambda: tr("Parar la producción legítima") if e.get("produce") else tr("Iniciar la producción legítima"),
+                              alternar_legal, ayuda=tr("La producción nocturna genera {euros} de ingresos justificados sin actividad clandestina.").format(euros=euros(int(_n(prod, "por_noche"))))))
+        elif prod:
             def alternar():
                 e["produce"] = not e.get("produce")
                 if e["produce"] and prod.get("sonido"):
@@ -400,7 +416,8 @@ class NegociosMas(Subsistema):
             ops.append(Opcion(lambda: tr("{n}: {e}").format(n=prod["nombre"][:1].upper() + prod["nombre"][1:], e=tr("en marcha") if e.get("produce") else tr("parado")), alternar,
                               callado=True, ayuda=tr("Lo ilegal de este sitio: cada noche da {euros} en negro, y una de cada {r} noches, más o menos, hay redada, con multa de {m} y la policía fijándose en ti.").format(
                                   euros=euros(int(_n(prod, "por_noche"))), r=max(1, int(round(100 / max(1.0, _n(prod, "riesgo_pct"))))), m=euros(int(_n(prod, "multa"))))))
-        ops += [Opcion(s["nombre"], self._servicio(l, s, True), ayuda=s.get("texto") or None) for s in t.get("servicios") or []]
+        if not (t.get("ilegal") and NL.legalizado(p, l)):
+            ops += [Opcion(s["nombre"], self._servicio(l, s, True), ayuda=s.get("texto") or None) for s in t.get("servicios") or []]
         ops += [o for o in (self._juego(l, g) for g in t.get("juegos") or []) if o is not None]
         return ops
 

@@ -1820,6 +1820,8 @@ from . import esquema_interiores_fisicos, esquema_premisas_epocas, esquema_rutin
 esquema_interiores_fisicos.aplicar(ESQUEMAS, c, SECCIONES)
 esquema_premisas_epocas.aplicar(ESQUEMAS, c, SECCIONES)
 esquema_rutinas_vehiculos.aplicar(ESQUEMAS, c, SECCIONES)
+from . import esquema_operacion_negocio  # noqa: E402
+esquema_operacion_negocio.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_prision_prologo  # noqa: E402
 esquema_prision_prologo.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_estres_personas  # noqa: E402

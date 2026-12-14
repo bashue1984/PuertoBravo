@@ -5,6 +5,7 @@ import uuid
 import weakref
 
 from . import ciclo_vida as C, infancia_familia as F, infancia_pertenencias as IP, infancia_autonomia as A
+from . import negocio_legalidad as NL
 from .comercio_local import Solicitud
 from .formato import euros
 from .i18n import tr
@@ -150,7 +151,7 @@ class InfanciaCompras(Subsistema):
                 return False
             pedido = Solicitud(uuid.uuid4().hex, self.j, v["cuerpo"], p.mundo, v["lugar"],
                                c.negocio(v["lugar"]), None, v["menu"], lambda: self._vigente(v),
-                               v["ficha"]["servicio"], "llevar", {producto: precio}, c.datos)
+                               v["ficha"]["servicio"], "llevar", {producto: precio}, c.datos, NL.firma(p, v["lugar"]))
             self._pedidos[pedido] = dict(v, producto=producto, precio=precio, ficha_producto=oferta["ficha_producto"])
             try:
                 resultado.update(c.comprar(v["lugar"], pedido.servicio, producto, solicitud=pedido))

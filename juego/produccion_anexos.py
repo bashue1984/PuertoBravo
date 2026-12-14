@@ -2,6 +2,7 @@
 import math
 
 from . import empresa_temporal as ET, espiritu_estado as E, epocas
+from . import negocio_legalidad as NL
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -44,7 +45,7 @@ def anexos_armas(p):
 
 
 def lugar_armas(p, l):
-    return (l is not None and p.lugares.get(l.id) is l and propio(p, l)
+    return (l is not None and p.lugares.get(l.id) is l and propio(p, l) and not NL.legalizado(p, l)
             and epocas.de_aqui(p, l) and (l.tipo == "taller_armas" or anexo_armas(p, l)))
 
 

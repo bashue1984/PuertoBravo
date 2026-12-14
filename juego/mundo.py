@@ -155,7 +155,7 @@ SECCIONES_ESTRES_PERSONAS = ("estres_personas",)
 SECCIONES_INFANCIA = ("infancia_amistad", "infancia_autonomia", "infancia_actividades", "infancia_compras", "infancia_familia", "infancia_pertenencias", "prision_prologo")
 SECCIONES_COMBATE_SIN_ARMAS = ("combate_sin_armas",)
 SECCIONES_MAYORES = ("actividades_mayores",)
-SECCIONES_COMERCIOS = ("comercios_historicos", "interiores_fisicos", "premisas_epocas", "rutinas_vehiculos")
+SECCIONES_COMERCIOS = ("comercios_historicos", "interiores_fisicos", "premisas_epocas", "rutinas_vehiculos", "operacion_negocio")
 SECCIONES_OFICIOS_BARRIO = ("traperos", "reparto_leche")
 SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "posesion", "historica", "oficios_recursos", "produccion_sustancias", "patrimonio_epocas", "fabricacion_vehiculos", "comida_peligrosa")
 SECCIONES_PRODUCCION_OBJETOS = ("produccion_objetos", "recetas_produccion_objetos")
@@ -620,6 +620,7 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("estres_personas.json", "estres_personas"),
                            ("comercios_historicos.json", "comercios_historicos"),
                            ("interiores_fisicos.json", "interiores_fisicos"),
+                           ("operacion_negocio.json", "operacion_negocio"),
                            ("premisas_epocas.json", "premisas_epocas"), ("rutinas_vehiculos.json", "rutinas_vehiculos"),
                            ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
                            ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("posesion.json", "posesion"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),

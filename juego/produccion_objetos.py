@@ -4,6 +4,7 @@ import math
 from weakref import WeakSet
 
 from . import empresa_temporal as ET, espiritu_estado as E, epocas, movilidad_personal as MP
+from . import negocio_legalidad as NL
 from . import produccion_anexos as A, produccion_muestras as M
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -177,6 +178,8 @@ def material(p, l, n):
     if p.j.dinero < precio or not p.pagar_sin_fiar(precio):
         return False
     d["material"] += n
+    if NL.actividad(p, l):
+        d["material_delictivo"] = d.get("material_delictivo", 0) + n
     p.son("bolsa", cat="interfaz")
     return True
 
@@ -190,6 +193,10 @@ def fabricar(p, l, categoria, ident, n=1):
     coste = receta["material"] * n
     if not isinstance(d.get("material"), int) or d["material"] < coste or not isinstance(d.get("stock"), list):
         return False
+    operacion = NL.firma(p, l)
+    marcado = min(d["material"], d.get("material_delictivo", 0))
+    if NL.legalizado(p, l) and d["material"] - marcado < coste:
+        return False
     recibo = ET.preparar(p, categoria, ident, lugar=l)
     if recibo is None:
         return False
@@ -197,11 +204,18 @@ def fabricar(p, l, categoria, ident, n=1):
     _OCUPADOS.add(p)
     try:
         if not _esperar(p, l, recibo, receta["horas"] * n,
-                        lambda: A.taller(p, l) is d and d == estado and A.receta(p, categoria, ident) == receta):
+                        lambda: A.taller(p, l) is d and d == estado and A.receta(p, categoria, ident) == receta
+                        and NL.firma(p, l) == operacion):
             return False
         salida = {"categoria": categoria, "id": ident, "n": n}
         if categoria == "producto":
             salida["lote"] = p._lote_de(p.producto(ident), n)
+        if NL.convertido(p, l):
+            salida["procedencia_negocio"] = NL.procedencia(p, l)
+            if "lote" in salida:
+                salida["lote"]["procedencia_negocio"] = NL.procedencia(p, l)
+            if marcado and NL.criminal(p, l):
+                d["material_delictivo"] = max(0, marcado - coste)
         d["material"] -= coste
         d["stock"].append(salida)
         ET.confirmar(p, recibo, n)
@@ -259,13 +273,14 @@ class MenuProduccion(Menu):
     def filas(self):
         self.generacion += 1
         generacion, p, l = self.generacion, self.p, self.l
+        operacion = NL.firma(p, l)
 
         def hacer(f):
             usado = False
 
             def accion():
                 nonlocal usado
-                if usado or not self.vigente(generacion):
+                if usado or not self.vigente(generacion) or NL.firma(p, l) != operacion:
                     return
                 usado = True
                 ok = f()
@@ -307,12 +322,12 @@ class MenuProduccion(Menu):
                     ops.append(Opcion(tr("Recoger una unidad de {nombre}; quedan {n}").format(
                         nombre=definicion.get("nombre", salida["id"]), n=salida["n"]),
                         hacer(lambda s=salida: recoger(p, l, s)), ayuda=tr("Traslada una unidad existente al inventario, sin crear ni refrescar su caducidad.")))
-            if d.get("armas"):
+            if d.get("armas") and not NL.legalizado(p, l):
                 ops.append(Opcion(tr("Abrir el banco nativo de armas"),
                     lambda: p.sis.taller_armas.menu(l) if self.vigente(generacion) else None,
                     ayuda=tr("La cola nativa consume su material y trabaja cada noche. No hay un segundo productor; cada edificio cuenta una vez.")))
                 ops.append(Opcion(tr("Comprar diez lotes de material para el banco de armas"),
-                    hacer(lambda: p.arm_material(10)[0]),
+                    hacer(lambda: p.arm_material(10, l)[0]),
                     ayuda=tr("Usa el precio, el material y el límite del taller de armas nativo; es distinto del almacén de productos.")))
         ops.append(Opcion(tr("Volver"), lambda: self.app.cerrar(self), ayuda=tr("Vuelve al menú anterior.")))
         return ops

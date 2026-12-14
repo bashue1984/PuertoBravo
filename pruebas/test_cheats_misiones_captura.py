@@ -343,7 +343,7 @@ def test_cada_persecucion_nativa_conserva_giver_y_pasos_posteriores(robot, ident
     assert p.mision is ms and ms["paso"] == k + 1 and p.j.dinero == antes
 
 
-@pytest.mark.parametrize("modo", ["intro", "saltar", "abandonar", "recargar"])
+@pytest.mark.parametrize("modo", ["intro", "saltar", "abandonar", "recargar", "reiniciar"])
 def test_dialogo_mejorado_con_truco_respeta_escena_nativa_y_nitro_gastado(robot, modo):
     from juego.menus import Dialogo
     from juego import vozgen
@@ -371,9 +371,13 @@ def test_dialogo_mejorado_con_truco_respeta_escena_nativa_y_nitro_gastado(robot,
         terminar()
         assert p.mision is None and humor not in p.app.pila and ms["paso"] == k
         return
-    if modo == "recargar":
-        datos = p.a_dict()
-        p.cargar_dict(datos)
+    if modo in ("recargar", "reiniciar"):
+        datos = copy.deepcopy(p.a_dict())
+        if modo == "reiniciar":
+            p.app.empezar_partida(datos)
+            p = robot.p
+        else:
+            p.cargar_dict(datos)
         p.actualizar(.01)
         terminar()
         ms = p.mision

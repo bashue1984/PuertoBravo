@@ -9,6 +9,7 @@ combate.py, las noticias se suman a las de la radio (extras2.py) y del informati
 la guerra de barrio es la de guerra.py. Los números y las frases están en trucos.json (ajustes_trucos).
 """
 from .i18n import tr
+from . import negocio_legalidad as NL
 import math
 import random
 
@@ -536,13 +537,20 @@ def _guerra_pendiente(p):
 # ====================================================================== los negocios
 def opciones_negocio(p, l, Opcion, cerrar):
     """En un negocio en venta, con el truco: comprarlo a plazos y sin entrada."""
-    if not p.truco("negocios_a_plazos") or l.id in p.j.propiedades:
+    if not p.truco("negocios_a_plazos") or l.id in p.j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(p, l)):
         return []
     precio = int(_num(l.get("precio"), 0))
     total = int(precio * (100 + AJ("plazos_recargo")) / 100.0)
 
+    jugador, mundo = p.j, p.mundo
+
     def firmar():
-        p.j.propiedades.append(l.id)
+        if (p.j is not jugador or p.mundo is not mundo or not p.truco("negocios_a_plazos")
+                or l.id in p.j.propiedades or l.id in p.tru().get("deudas", {})
+                or (l.tipo in NL.TIPOS and not NL.en_venta(p, l))
+                or precio != int(_num(l.get("precio"), 0)) or total <= 0):
+            return
+        NL.registrar(p, l)
         p.tru().setdefault("deudas", {})[l.id] = total
         cerrar()
         p.truco_hecho(tr("Firmas: {nombre} es tuyo y debes {total} euros. Cada medianoche se paga con lo que ganes.").format(nombre=l.nombre, total=total), "mision_ok")

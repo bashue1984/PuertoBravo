@@ -1,8 +1,9 @@
 """Menús de los negocios del crimen (imperio.py): la nave de exportación, el almacén de contrabando, el taller de armas, las
 escondites del contrabando, la gestión de la discoteca y el sabotaje de las empresas de la bolsa."""
 from .i18n import tr
+from . import negocio_legalidad as NL
 from .menus import Menu, Opcion
-from . import imperio as I
+from . import imperio as I, menus_operacion_negocio as MON, menus_honrado as MH
 
 
 def _volver_al_juego(p):
@@ -31,7 +32,27 @@ def _hacer(p, f, menu=None, cerrar=False):
 
 def _menu_lugar(p, l, ops, intro=None):
     from .menus_juego import _menu_lugar as ml
-    return ml(p, l, ops, intro=intro)
+    def disponibles():
+        lista = [] if NL.legalizado(p, l) else list(ops() if callable(ops) else ops)
+        return lista + MON.opciones(p, l, lambda: m)
+
+    if not p.imp_tuyo(l) and isinstance(ops, list):
+        j, mundo, precio = p.j, p.mundo, l.get("precio")
+        cuerpo = j.ciclo_vida.get("jugador", {}).get("id")
+
+        def proteger(accion):
+            def ejecutar():
+                if (p.app.pila and p.app.pila[-1] is m and p.j is j and p.mundo is mundo
+                        and cuerpo == j.ciclo_vida.get("jugador", {}).get("id")
+                        and l.get("precio") == precio and NL.en_venta(p, l)):
+                    accion()
+            return ejecutar
+
+        for opcion in ops:
+            if getattr(opcion, "compra_local", False):
+                opcion.accion = proteger(opcion.accion)
+    m = ml(p, l, disponibles if p.imp_tuyo(l) else ops, intro=intro)
+    return m
 
 
 def _comprar(p, l, que):
@@ -41,9 +62,14 @@ def _comprar(p, l, que):
             p.app.cerrar(p.app.pila[-1])
         if texto:
             p.app.decir(texto + (" " + tr("Vuelve a entrar para gestionarlo.") if ok else ""), True)
-    return [Opcion(tr('Comprar {que} por {precio} euros').format(que=que, precio=int(l.get("precio", 0) or 0)), comprar, ayuda=l.desc),
-            Opcion(tr("Cómo funcionan los negocios del crimen"), lambda: p.app.decir(I.como_funciona(p), True),
-                   ayuda=tr("Te explica de una vez la nave de exportación, el almacén de contrabando, el taller de armas y la discoteca."))]
+    def cerrar():
+        p.app.cerrar(p.app.pila[-1])
+
+    financiacion = MH.opcion_hipoteca(p, l, cerrar) + p.truco_opciones_negocio(l, Opcion, cerrar)
+    contado = Opcion(tr('Comprar {que} por {precio} euros').format(que=que, precio=int(l.get("precio", 0) or 0)), comprar, ayuda=l.desc)
+    for opcion in [contado] + financiacion:
+        opcion.compra_local = True
+    return [contado, _como(p)] + financiacion
 
 
 def _blanquear(p, l, aj, factor=1.0, como=""):
@@ -65,7 +91,7 @@ def _blanquear(p, l, aj, factor=1.0, como=""):
                           for n in (500, 1000, 2500, 5000)],
                  intro=tr('Se pierde un {pct} por ciento por el camino, y aquí no se blanquea más de lo que diga el tope del día').format(pct=aj.entero("blanqueo_comision")))
         p.app.abrir(m)
-    if not p.blanqueo_activo():
+    if not p.blanqueo_activo() or NL.legalizado(p, l):
         return []
     return [Opcion(tr("Blanquear dinero negro aquí"), abrir, ayuda=tr("Pasas dinero que no puedes justificar por las cuentas de este negocio: sale limpio, menos la comisión. Tiene tope al día."))]
 
@@ -243,12 +269,12 @@ def taller_armas(p, l):
             Opcion(lambda: tr('Armas hechas: {n} de {tope}. Material para {m} más. Riesgo de redada: {riesgo}').format(
                 n=a["armas"], tope=I.AJ_ARM.entero("armas_tope"), m=int(a["material"]) // max(1, I.AJ_ARM.entero("material_por_arma")), riesgo=riesgo_txt()),
                 ayuda=tr('Cada noche el taller fabrica hasta {n} armas, si tiene material. Cuanto más vendes, más se habla, y más fácil es una redada.').format(n=I.AJ_ARM.entero("produccion_dia"))),
-            Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5), lambda: mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
-            Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20), lambda: mm), ayuda=tr("Para muchos días de trabajo.")),
+            Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5, l), lambda: mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
+            Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20, l), lambda: mm), ayuda=tr("Para muchos días de trabajo.")),
             Opcion(lambda: tr('Pedidos de las bandas: {n}').format(n=len(p.arm_pedidos())), pedidos, ayuda=tr("Lo que piden las bandas de la comarca, cuántas, a qué precio y hasta cuándo.")),
             *p.sis.taller_armas.opciones_lugar(l, Opcion),           # qué fabricar, existencias y mejoras (taller_modelos.py, 1.8.5)
             Opcion(tr('Vender {n} sueltas a {precio} euros cada una').format(n=I.AJ_ARM.entero("suelto_lote"), precio=p.arm_precio_suelto()),
-                   lambda: (lambda r: (app.son("error") if not r[0] else p.son("dinero", cat="interfaz"), app.decir(r[1], True), mm.refrescar(False)))(p.arm_vender_suelto()),
+                   lambda: (lambda r: (app.son("error") if not r[0] else p.son("dinero", cat="interfaz"), app.decir(r[1], True), mm.refrescar(False)))(p.arm_vender_suelto(l)),
                    ayuda=tr("A compradores sueltos, sin salir de aquí: menos dinero que un pedido, y se habla más del taller.")),
         ] + _blanquear(p, l, I.AJ_ARM, como=tr("Facturas trabajos de cerrajería por")) + [_como(p)]
     mm = _menu_lugar(p, l, ops)
@@ -336,7 +362,7 @@ def opciones_discoteca(p, l, refrescar):
         Opcion(lambda: tr('Música: {nombre}').format(nombre=nombre("musica")), elegir("musica", tr("Elegir la música"), tr("Cada música trae su público. La que está de moda esta semana, más."), con_nadie=False),
                ayuda=tr("Intro elige lo que suena, y se queda así hasta que tú la cambies: la moda de cada semana no la toca. Cada música trae su público; si coincide con la que se lleva esta semana, viene más gente.")),
         Opcion(promo_txt, promo, ayuda=tr("Carteles, anuncios o un famoso invitado: sube la fama unos días.")),
-        Opcion(tr("El sótano"), sotano, ayuda=tr("Un sitio donde guardar cajas del contrabando y armas del taller, a salvo de las redadas de allí. Aquí solo puede haber redada si hay redada en la discoteca."))] \
+        *([] if NL.legalizado(p, l) else [Opcion(tr("El sótano"), sotano, ayuda=tr("Un sitio donde guardar cajas del contrabando y armas del taller, a salvo de las redadas de allí. Aquí solo puede haber redada si hay redada en la discoteca."))])] \
         + _blanquear(p, l, I.AJ_DIS, factor=lambda: p.disco_blanqueo_factor(l), como=tr("Haces pasar por la caja de la noche"))
 
 

@@ -6,6 +6,7 @@ import weakref
 from dataclasses import dataclass
 
 from . import ciclo_vida, equipo_especial, encuentros, familia_cuidados, trucos_robo, necesidades_npc
+from . import negocio_legalidad as NL
 from . import comercio_catalogo as catalogo, navegacion_interiores
 from .compra import AJ as COCINA
 from .i18n import tr
@@ -54,6 +55,7 @@ class Solicitud:
     modo: str
     precios: dict
     datos: object
+    operacion: tuple
 
 
 @registrar
@@ -103,6 +105,7 @@ class ComercioLocal(Subsistema):
             cuerpo = getattr(self.j, "ciclo_vida", {}).get("jugador", {})
             return (isinstance(s, Solicitud) and s.jugador is self.j and s.mundo is p.mundo
                     and s.lugar is l and self.negocio(l) is s.edificio and s.vehiculo is self.j.veh
+                    and s.operacion == NL.firma(p, s.edificio)
                     and s.cuerpo == cuerpo.get("id") and bool(p.app.pila) and p.app.pila[-1] is s.menu)
         return (coincide() and callable(s.permiso) and (not permiso or bool(s.permiso()))
                 and coincide() and (self._aqui(l) or p.sis.infancia_compras.contexto(l, s)))
@@ -124,7 +127,7 @@ class ComercioLocal(Subsistema):
             if not precios:
                 return None
         s = Solicitud(uuid.uuid4().hex, self.j, ciclo_vida.cuerpo(self.p)["id"], self.p.mundo, l, self.negocio(l),
-                      self.j.veh, self.p.app.pila[-1], permiso, servicio_id, modo, precios, self.datos)
+                      self.j.veh, self.p.app.pila[-1], permiso, servicio_id, modo, precios, self.datos, NL.firma(self.p, l))
         servicio = self._servicio(l, servicio_id, modo)
         if servicio is not None and modo == "comer" and servicio.get("estilo") == "mesa":
             self._servicios[s] = dict(estado="pendiente", servicio=copy.deepcopy(servicio), minutos=0.0)
@@ -250,6 +253,13 @@ class ComercioLocal(Subsistema):
         caja["saldo"] += total
         caja["ventas"] += total
         r = _resultado()
+        lid = servicio["negocio"]
+        n = self.p.lugares.get(lid)
+        if NL.convertido(self.p, n):
+            r["procedencia_negocio"] = NL.procedencia(self.p, n)
+            if NL.criminal(self.p, n):
+                marcas = d.setdefault("ventas_delictivas", {})
+                marcas[lid] = marcas.get(lid, 0) + total
         r.update(precio=total, cantidad=cantidad, recibo=ident,
                  texto=tr("Pedido pagado: {cantidad} unidades por {precio} euros.").format(cantidad=cantidad, precio=total))
         d.setdefault("almacenes", {})[servicio["id"]] = almacen
@@ -286,6 +296,8 @@ class ComercioLocal(Subsistema):
             return _resultado("dinero")
         producto = copy.deepcopy(self.p.producto(item_id))
         lote = self.p._lote_de(producto, cantidad)
+        if NL.convertido(self.p, s.edificio):
+            lote["procedencia_negocio"] = NL.procedencia(self.p, s.edificio)
         previa_bolsa = copy.deepcopy(self.j.encima)
         bolsa = copy.deepcopy(previa_bolsa)
         if modo == "llevar":
@@ -393,6 +405,7 @@ class ComercioLocal(Subsistema):
         d = copy.deepcopy(self.datos)
         caja["saldo"] = 0
         caja["cobrado"] += total
+        marcado = min(total, d.get("ventas_delictivas", {}).pop(n.id, 0))
         d.setdefault("cajas", {})[n.id] = caja
         r = _resultado()
         r.update(precio=total, cantidad=1, recibo=s.ident,
@@ -403,6 +416,8 @@ class ComercioLocal(Subsistema):
             return _resultado("contexto")
         self.j.dinero += total
         self.j.comercio_local.datos = d
+        if marcado:
+            self.p.hon_negro(marcado)
         s.datos = d
         self.p.son("caja")
         return copy.deepcopy(r)
@@ -420,6 +435,7 @@ class ComercioLocal(Subsistema):
                     if modo == "comer" and s.get("estilo") == "mesa":
                         minutos += s["minutos"]
                     out.append(dict(accion="comer", comercio=s["id"], producto=o["id"], precio=o["precio"],
+                                    procedencia_negocio=NL.procedencia(self.p, l),
                                     nombre=o["nombre"], hambre=o["info"]["hambre"], sed=o["info"]["sed"], minutos=minutos))
         return out
 
@@ -446,6 +462,8 @@ class ComercioLocal(Subsistema):
                        if (o["comercio"], o["producto"]) == (oferta.get("comercio"), oferta.get("producto"))), None)
         if s is None or fresca is None:
             return _resultado("agotado")
+        if fresca["procedencia_negocio"] != oferta.get("procedencia_negocio"):
+            return _resultado("contexto")
         if fresca["precio"] != oferta["precio"]:
             return _resultado("precio_cambiado")
         bolsillo = trucos_robo._bolsillo(p, q)

@@ -15,6 +15,7 @@ Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
 from . import premisas_identidad as PI
+from . import negocio_legalidad as NL
 from . import estres_personas as EP
 from . import comida_lotes as CL
 from .i18n import tr
@@ -389,7 +390,11 @@ class Compra:
     def lote_txt(self, lote):
         info = self.lote_info(lote)
         n = int(lote.get("n", 0))
-        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "")
+        origen = lote.get("procedencia_negocio") or {}
+        aviso = ""
+        if origen.get("generacion", 0) > 0:
+            aviso = tr(", procedencia delictiva") if origen.get("modo") == "criminal" else tr(", procedencia legítima")
+        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "") + aviso
 
     def _sanear(self, lotes):
         """Quita lo que ya no existe (un producto de un mod que no está) y lo que se ha quedado a cero."""
@@ -466,7 +471,10 @@ class Compra:
             return False
         self.pagar(total)
         for pid, k in cosas.items():
-            self._meter(self.j.encima, self._lote_de(self.producto(pid), k))
+            lote = self._lote_de(self.producto(pid), k)
+            if NL.convertido(self, l):
+                lote["procedencia_negocio"] = NL.procedencia(self, l)
+            self._meter(self.j.encima, lote)
         self.j.stats["compras"] = self.j.stats.get("compras", 0) + 1
         self.j.stats["gastado_comida"] = self.j.stats.get("gastado_comida", 0) + total
         return True

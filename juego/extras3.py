@@ -1,5 +1,6 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
 from . import contenido
+from . import negocio_legalidad as NL
 from .i18n import tr
 from . import nucleo_estado as NE
 import math
@@ -442,6 +443,7 @@ class Extras3:
             self.decir(tr("La caja está vacía. Se llena cada medianoche."), True)
             return 0
         j.cajas[l.id] = 0
+        NL.retirar(self, l.id, n, extra=True)
         n += n // 10
         contenido.ingreso(self, "negocios", n)
         self.dar_dinero(n)
@@ -454,6 +456,8 @@ class Extras3:
         j.cobro_negocios = orden[(orden.index(j.cobro_negocios) + 1) % len(orden)] if j.cobro_negocios in orden else "mano"
         if j.cobro_negocios != "recoger":                        # lo que quedaba en las cajas no se pierde
             resto = sum(int(v) for v in j.cajas.values())
+            for lid, saldo in j.cajas.items():
+                NL.retirar(self, lid, int(saldo))
             j.cajas = {}
             if resto:
                 if j.cobro_negocios == "banco":

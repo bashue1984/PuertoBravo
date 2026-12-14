@@ -106,6 +106,10 @@ def test_caminar_estante_caja_y_salida_entrega_solo_lotes_al_cuerpo(robot):
 @pytest.mark.parametrize("cancelacion", ["cesta", "salida", "guardar"])
 def test_cancelacion_sin_cobro_stock_ni_entrega(robot, cancelacion):
     p, q, l, s = preparar(robot, finito=True)
+    if cancelacion == "guardar":
+        # El primer guardado crea los índices vacíos de minas y fuegos en
+        # trucos. Comparar dos guardados incluye ambos índices en la prueba.
+        p.a_dict()
     antes = copy.deepcopy((q.tr_bolsillo, q.dinero, p.j.comercio_local.datos))
     alma = fuente(p)
     estante(robot, p, s)

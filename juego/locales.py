@@ -16,7 +16,8 @@ Solo jugando sin conexión: en un servidor los negocios son de los jugadores y l
 dice. Los números, las frases y qué locales se pueden tomar están en los datos (vida.json: locales_propios,
 tomar_locales, concesionario_propio y compradores_coches).
 """
-from . import premisas_identidad as PI
+from . import premisas_identidad as PI, menus_operacion_negocio as MON
+from . import negocio_legalidad as NL
 from . import direccion_negocios as DN
 from .i18n import tr
 from .comercio_catalogo import gestionado
@@ -491,9 +492,10 @@ def dia(p, rng=random):
             tributo += n
         else:
             propio += n
+            NL.ingreso(p, l, n)
         if int(e.get("dano", 0)) > 0:
             e["dano"] = int(e["dano"]) - 1
-        if e.get("tapadera") and e["modo"] == "propio":
+        if e.get("tapadera") and e["modo"] == "propio" and not NL.legalizado(p, l):
             _blanquear(p, l, e, rng)
         e["rencor"] = max(0.0, float(e.get("rencor", 0)) - AJ("rencor_baja") * (2 if e["modo"] == "tributo" else 1))
         if e["rencor"] > 0 and not e.get("amenaza") and not e.get("oferta") and rng.random() * 100 < AJ("represalia_prob") * e["rencor"] / 100.0:
@@ -737,6 +739,8 @@ def horario(p, l):
 
 
 def tapadera(p, l):
+    if NL.legalizado(p, l):
+        return
     e = estado(p, l)
     e["tapadera"] = not e.get("tapadera")
     p.decir(tr("{local} hace de tapadera: cada medianoche pasa por su caja hasta {tope} euros de tu dinero sin justificar, con una comisión del {com} por ciento. Hay un riesgo pequeño de que Hacienda lo note.").format(
@@ -1248,10 +1252,11 @@ def menu_local(p, l):
                       Opcion(lambda: tr("Horario: {h}").format(h=DN.horario(estado(p, l))), h(horario), callado=True, ayuda=DN.ayuda(e, AJ.entero("horario_ampliado"))),
                       Opcion(lambda: (tr("Mejorar el local: {euros} euros").format(euros=coste_mejora(p, l, estado(p, l))) if int(estado(p, l).get("nivel", 1)) < AJ.entero("niveles")
                                       else tr("El local ya está en su nivel más alto")), h(mejorar), callado=True, ayuda=tr("Cada nivel hace que dé más."))]
-            if p.hon_nivel():
+            lista += MON.opciones(p, l, lambda: m)
+            if p.hon_nivel() and not NL.legalizado(p, l):
                 lista.append(Opcion(lambda: tr("Tapadera: sí") if estado(p, l).get("tapadera") else tr("Tapadera: no"), h(tapadera), callado=True,
                                     ayuda=tr("Cada medianoche blanquea parte de tu dinero sin justificar, con su comisión y algo de riesgo.")))
-        if sum(v for k, v in p.j.sustancias.items() if k != "alcohol") or sum((e.get("alijo") or {}).values()):
+        if not NL.legalizado(p, l) and (sum(v for k, v in p.j.sustancias.items() if k != "alcohol") or sum((e.get("alijo") or {}).values())):
             lista += [Opcion(lambda: tr("Esconder aquí tu mercancía. Hay {n} de {tope}").format(n=sum((estado(p, l).get("alijo") or {}).values()), tope=AJ.entero("alijo_tope")), h(guardar_alijo), callado=True,
                              ayuda=tr("Lo que llevas va a la trastienda. Si te denuncian, en un registro pueden encontrarlo.")),
                       Opcion(tr("Sacar la mercancía escondida"), h(sacar_alijo), callado=True, ayuda=tr("A la mochila, hasta donde quepa."))]

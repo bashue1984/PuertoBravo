@@ -1,7 +1,7 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
-from . import premisas_identidad as PI
+from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
@@ -1266,7 +1266,8 @@ def _negocio(p, l):
             + menus_imperio.opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + locales.opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
-            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False)))
+            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False))
+            + MON.opciones(p, l, lambda: mm))
         return
 
     suyo = regalado_a(p, l)

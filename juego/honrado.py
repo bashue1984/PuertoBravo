@@ -11,6 +11,7 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
+from . import negocio_legalidad as NL
 from . import alivio_actividades as AA
 import random
 
@@ -1096,6 +1097,8 @@ class Honrado:
 
     def hon_tapadera(self, l):
         """Usar el negocio de tapadera: blanquea cada día parte de tu dinero sin justificar, con su comisión y su riesgo."""
+        if NL.legalizado(self, l):
+            return
         e = self.hon_emp(l)
         e["tapadera"] = not e["tapadera"]
         cap = int(AJ("tapadera_capacidad") * e["nivel"])
@@ -1140,7 +1143,7 @@ class Honrado:
                 elif e["emp"]:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
-            if e["tapadera"] and h["negro"] > 0:
+            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l):
                 lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)
@@ -1255,6 +1258,8 @@ class Honrado:
     def hon_hipoteca(self, l):
         """Compra una casa o un negocio pagando la entrada y el resto en cuotas."""
         j = self.j
+        if l.id in j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(self, l)):
+            return False
         motivo = self.hon_credito_motivo("hipoteca")
         if motivo:
             self.app.son("error")
@@ -1264,7 +1269,7 @@ class Honrado:
         if not self.pagar_sin_fiar(entrada):
             return False
         j.creditos.append({"tipo": "hipoteca", "lugar": l.id, "cuota": cuota, "quedan": n, "prox": self.dia + AJ.entero("cuota_dias"), "impagos": 0, "atraso": 0})
-        j.propiedades.append(l.id)
+        NL.registrar(self, l)
         j.stats["hipotecas"] = j.stats.get("hipotecas", 0) + 1
         self.app.son("mision_ok")
         self.decir(tr('Firmas la hipoteca: {nombre} es {v}. Has pagado {entrada} euros de entrada y quedan {n} cuotas de {cuota} euros, una cada {entero} días.').format(nombre=(l.nombre), v=(tr('tuya') if l.tipo == 'casa' else tr('tuyo')), entrada=(entrada), n=(n), cuota=(cuota), entero=(AJ.entero('cuota_dias'))), True)

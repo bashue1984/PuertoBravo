@@ -10,7 +10,7 @@ import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
-from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad
+from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -2281,12 +2281,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         pensiones.dia(self)
         sucesion_laboral.dia(self)
         from .rehabilitacion import restaurado
-        total = 0
+        ingresos = {}
         for pid in self.j.propiedades:
             l = self.lugares.get(pid)
             if l and (l.tipo == "negocio" or restaurado(self, l)):
-                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # incluye los negocios restaurados y los factores nuevos de 1.8.6
-        self.repartir_ingresos_negocios(total)
+                ingresos[pid] = int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # incluye los negocios restaurados y los factores nuevos de 1.8.6
+        NL.repartir(self, ingresos)
         self.cobrar_banco()
         self.ingresos_territorios()
         from . import locales

@@ -3,7 +3,8 @@ import copy
 import math
 
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E, epocas as EP
-from . import vidas_epocas as V, rehabilitacion as RH, locales as LO
+from . import negocio_legalidad as NL
+from . import vidas_epocas as V, rehabilitacion as RH, locales as LO, menus_operacion_negocio as MON
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC, premisas_identidad as PI
 from .imperio import TIPOS as TIPOS_IMPERIO
 from . import produccion_objetos as PO, alivio_actividades as AA, propiedades_pausa as PP
@@ -165,7 +166,7 @@ def _cajas(p, ingresos):
     if total <= 0:
         return
     if p.j.cobro_negocios != "recoger":
-        p.repartir_ingresos_negocios(total)
+        NL.repartir(p, ingresos)
         return
     p.hon()["caja"] = p.hon().get("caja", 0) + total
     embargo = p._hon_embargar(total)
@@ -173,6 +174,7 @@ def _cajas(p, ingresos):
         quita = min(embargo, n)
         embargo -= quita
         p.j.cajas[lid] = _entero(p.j.cajas.get(lid)) + n - quita
+        NL.reservar(p, lid, n - quita)
 
 
 def comprar(p, l):
@@ -300,6 +302,8 @@ class PatrimonioEpocas(Subsistema):
             abonar_rentas(p, sum(rentas.values()))
         _cajas(p, negocios)
         ingreso_local = sum(locales.values())
+        for lid, importe in locales.items():
+            NL.ingreso(p, p.lugares.get(lid), importe)
         if p.j.cobro_negocios == "banco":
             p.j.banco += ingreso_local
         else:
@@ -390,6 +394,7 @@ def menu_inmueble(p, l):
                 hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))
         else:
             ops.append(Opcion(tr("Este inmueble es tuyo"), ayuda=tr("El título persiste entre épocas. Una vivienda vacía o un monumento no generan un alquiler ficticio.")))
+            ops.extend(MON.opciones(p, l, lambda: m, actual))
             if RH.ficha(l) and not RH.restaurado(p, l):
                 ops.append(Opcion(tr("Restaurar el edificio: {euros} euros y {horas} horas").format(
                     euros=RH.ficha(l)["obras"], horas=RH.ficha(l)["horas"]), hacer(restaurar_remoto, p, l),

@@ -1,6 +1,7 @@
 """Menús de la vida honrada y sus consecuencias: la consulta del móvil, los contratos fijos, los estudios con título,
 la dirección de un negocio, los créditos y las obligaciones, los antecedentes y los asuntos pendientes."""
 from .i18n import tr
+from . import negocio_legalidad as NL
 from .honrado import AJ, GRAVEDAD, NIVELES, _n
 from .menus import Menu, Opcion
 from . import trabajos_mundo as TM
@@ -378,7 +379,7 @@ def opciones_negocio(p, l, refrescar):
                   ayuda=tr('Intro lo contrata o lo despide. El encargado lleva el negocio por ti: no hace falta que pases ni que eches horas, nunca se da por abandonado y su nombre sube solo hasta un {entero} sobre 100. Cobra al día un {entero2} por ciento de lo que da el negocio de base. Cómo va cada negocio lo ves en el móvil, en Vida, reputación y consecuencias, Negocios.').format(entero=(AJ.entero('encargado_tope')), entero2=(AJ.entero('encargado_sueldo')))),
            Opcion(lambda: tr('Precios: {precios}').format(precios=DN.precios(p.hon_emp(l))), hacer(p.hon_precios), ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Intro cambia entre bajos, normales y altos. Bajos: ganas menos y sube el nombre. Altos: ganas más y baja.")),
            Opcion(lambda: tr('Horario: {horario}').format(horario=DN.horario(p.hon_emp(l))), hacer(p.hon_horario), ayuda=DN.ayuda(e, AJ.entero("horario_ingreso")))]
-    if p.hon_nivel():
+    if p.hon_nivel() and not NL.legalizado(p, l):
         ops.append(Opcion(lambda: tr("Tapadera: ") + (tr("sí, blanquea tu dinero sin justificar") if e["tapadera"] else tr("no, es un negocio limpio")), hacer(p.hon_tapadera),
                           ayuda=tr("Para quien lleva doble vida. Cada medianoche pasa por la caja parte del dinero que no podrías justificar, a cambio de una comisión. "
                                 "Si una inspección lo encuentra: sanción, y si intentas sobornar y sale mal, antecedentes y portada en el periódico.")))

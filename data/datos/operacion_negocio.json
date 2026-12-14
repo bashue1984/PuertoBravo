@@ -1,0 +1,28 @@
+{
+  "operacion_negocio": [
+    {
+      "id": "general",
+      "nombre": "Mercancía para comercios",
+      "coste": 75,
+      "venta": 110
+    },
+    {
+      "id": "exportacion",
+      "nombre": "Repuestos de automoción",
+      "coste": 500,
+      "venta": 800
+    },
+    {
+      "id": "contrabando",
+      "nombre": "Suministros de almacén",
+      "coste": 350,
+      "venta": 500
+    },
+    {
+      "id": "taller_armas",
+      "nombre": "Herramientas de precisión",
+      "coste": 300,
+      "venta": 450
+    }
+  ]
+}
