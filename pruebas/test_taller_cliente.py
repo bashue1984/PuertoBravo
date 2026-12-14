@@ -24,6 +24,7 @@ def _elegir(app, indice):
 def test_f_m_repara_mejora_y_entrega_una_sola_vez(robot, maximo):
     p, pant, t = _abrir(robot)
     app = p.app
+    reloj = p.dia, p.reloj
     base = t.precio_lista()
     dinero = p.j.dinero
     robados = p.j.stats["vehiculos_robados"]
@@ -53,6 +54,7 @@ def test_f_m_repara_mejora_y_entrega_una_sola_vez(robot, maximo):
     assert t.entregados == 1 and t.propinas == propina
     pant.terminar()
     assert p.j.dinero >= dinero + propina
+    assert (p.dia, p.reloj) == reloj and t.instantaneos == 1 and t.minutos == 0
 
 
 def test_mismo_coche_ajustes_y_regreso_al_vehiculo_anterior(robot):
@@ -112,3 +114,38 @@ def test_no_hay_prestamo_con_orden_invalida(robot, estado):
     antes = list(p.vehiculos)
     p.app.inyectar(pygame.K_f)
     assert p.app.pila[-1] is pant and p.j.veh is None and list(p.vehiculos) == antes
+
+
+def test_solo_adelanta_los_minutos_del_trabajo_manual(robot):
+    p, pant, t = _abrir(robot)
+    reloj = p.reloj
+    t.gastar(17)
+    _poner(p, "vehiculo_indestructible")
+    p.app.inyectar(pygame.K_f)
+    _elegir(p.app, 1)
+    assert t.minutos == 17 and t.instantaneos == t.entregados == 1
+    pant.terminar()
+    assert p.reloj == pytest.approx(reloj + 17)
+
+
+def test_encargo_suelto_rapido_tampoco_descuenta_un_cuarto_de_hora(robot):
+    p = _partida(robot, permitir_trucos=True)
+    l = _ir(robot, p, "taller_chispas")
+    MM.sueltos_hoy(p)["hay"][l.id] = True
+    pant = MM.suelto(p, l)
+    _poner(p, "vehiculo_indestructible")
+    dinero, dia, reloj = p.j.dinero, p.dia, p.reloj
+    p.app.inyectar(pygame.K_f)
+    _elegir(p.app, 1)
+    assert pant.turno.terminado and pant.turno.entregados == 1
+    assert p.j.dinero > dinero and (p.dia, p.reloj) == (dia, reloj)
+
+
+def test_salida_rapida_desde_trucos_aparca_sin_entregar(robot):
+    p, pant, t = _abrir(robot)
+    p.app.inyectar(pygame.K_f)
+    v = p.j.veh
+    p.app.inyectar(pygame.K_m)
+    p.app.inyectar(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
+    assert p.app.pila[-1] is pant and p.j.veh is None and v not in p.vehiculos
+    assert not t.entregados and not t.terminado

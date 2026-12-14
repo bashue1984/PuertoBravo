@@ -64,6 +64,7 @@ class Turno:
         self.jefe = self.info["jefe"] or tr("tu jefe")
         self.companero = self.info["companero"] or tr("tu compañero")
         self.minutos = 0.0
+        self.instantaneos = 0
         self.n = 1 if suelto else self.rng.randint(*sorted((AJ.entero("coches_min"), AJ.entero("coches_max"))))
         if propio and not suelto:
             self.n += int(max(0.0, float(propio.get("fama", 50)) - AJ("coches_fama")) // 15)
@@ -663,7 +664,10 @@ class Turno:
             self.p.app.son("error")
             return AJ.frase("frases_bajar_antes", self.rng)
         self.son("ralenti_sano" if self.vehiculo == "coche" else "motor_tractor", vol=0.7)
-        self.gastar(5)
+        if c.get("instantaneo"):
+            self.instantaneos += 1
+        else:
+            self.gastar(5)
         olvido_antes, olvido_despues = ("", "") if c.get("red") else MM.al_probar(self)
         partes = [olvido_antes, AJ.frase("frases_prueba_final", self.rng)]
         if c.get("red"):
@@ -1367,7 +1371,10 @@ def terminar(p, t):
     orden = MM.revisar_orden(p, t)                               # la revisión del jefe: herramientas fuera, perdidas, orden
     nota = max(0, min(100, int(round(t.nota() + orden["nota"]))))
     horas = max(1.0, min(AJ("turno_horas") + 2, t.minutos / 60.0 if t.minutos else AJ("turno_horas") / 2))
-    p.pasar_horas(horas)
+    if t.instantaneos:
+        horas = max(0., t.minutos / 60.)
+    if horas > 0:
+        p.pasar_horas(horas)
     j.stats["turnos_taller"] = j.stats.get("turnos_taller", 0) + 1
     j.stats["coches_reparados"] = j.stats.get("coches_reparados", 0) + t.hechos
     p.son("jornada", cat="interfaz")

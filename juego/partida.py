@@ -1,4 +1,5 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
+from . import acceso_vehiculo
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
@@ -643,7 +644,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def lugar_al_alcance(self):
         """Al volante manda la puerta señalada al aparcar, luego el destino cercano y la carretera."""
-        from . import acceso_vehiculo
         if (puerta := acceso_vehiculo.puerta_gps(self)) is not None:
             return puerta
         j, mar = self.j, self.mundo.tipo == "mar"

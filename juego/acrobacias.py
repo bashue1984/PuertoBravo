@@ -14,6 +14,7 @@
 
 Los números y las frases están en los datos (vida.json: saltos, rampas, paracaidas, paracaidas_saltos y dianas).
 """
+from . import acceso_vehiculo
 from .i18n import tr
 from . import infancia_pertenencias as IP
 import math
@@ -126,7 +127,6 @@ def opciones_edificio(p, l, Opcion):
             p.app.pila.pop()
         p.salir_interior(silencio=True)
         if p.j.veh:
-            from . import acceso_vehiculo
             acceso_vehiculo.relevar(p)
             p.j.x, p.j.y = p.mundo.punto_libre(l.x, l.y)
         p.empezar_caida(s["altura"], "edificio", diana=s["diana"])

@@ -1,4 +1,5 @@
 """Identidades y contactos de la familia de origen, sin duplicar sus cuerpos."""
+from . import acceso_vehiculo
 import math
 import random
 
@@ -163,7 +164,6 @@ def opciones_hogar(p, l, conversar):
     for f in familiares:
         contacto = {"familia_id": f["id"]}
         def saludar(ident=f["id"]):
-            from . import acceso_vehiculo
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
                       if r is actual and vivo(r) and r.get("lugar") == l.id

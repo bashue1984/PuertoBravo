@@ -1,4 +1,5 @@
 """Transporte y comida públicos: rutas, existencias y presupuesto finitos."""
+from . import acceso_vehiculo
 import math
 import uuid
 
@@ -108,7 +109,6 @@ class ServiciosMayores(Subsistema):
             p.j.x, p.j.y = ruta[-1]
             p.j.vel = 0.
         else:
-            from . import acceso_vehiculo
             acceso_vehiculo.llegar(p, *ruta[-1])
             for pantalla in reversed(tuple(p.app.pila)):
                 if pantalla is p or not p.app.pila or p.app.pila[-1] is not pantalla or not isinstance(pantalla, Menu):

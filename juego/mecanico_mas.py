@@ -677,7 +677,9 @@ def terminar_aparte(p, t):
     from . import talleres as T
     e = estado(p)
     j = p.j
-    p.pasar_horas(max(0.25, t.minutos / 60.0))
+    horas = max(0. if t.instantaneos else 0.25, t.minutos / 60.0)
+    if horas > 0:
+        p.pasar_horas(horas)
     j.stats["coches_reparados"] = j.stats.get("coches_reparados", 0) + t.hechos
     hora = p.hora_txt()
     partes = []

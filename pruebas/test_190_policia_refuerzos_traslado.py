@@ -34,13 +34,17 @@ def _robo(robot, p, n=2, plan="huye"):
     a = _aviso(robot, p)
     l = a["lugar"]
     p.j.x, p.j.y = p.mundo.punto_libre(l.x, l.y)
-    robot.frames(2)
+    # El primer fotograma los crea. En el segundo ya se aplica el plan
+    # aleatorio, que puede hacer que se rindan antes de fijar el del caso.
+    robot.frames(1)
     assert a["fase"] == "actuar" and len(a["sospechosos"]) == n
     for s in a["sospechosos"]:
         if plan == "huye":
             s.plan, s.estado, s.t_estado, s.hostil = "huye", "huye", 60.0, False
         else:
             s.plan, s.estado, s.hostil = "quieto", "quieto", False
+    robot.frames(1)
+    assert len(p.sis.policia_servicio.activos(a)) == n
     return a
 
 
@@ -82,6 +86,19 @@ def test_con_refuerzos_quien_huye_no_se_pierde_tan_pronto(robot, datos_de_serie)
     assert sv.perdido(a, s, x, y)
     assert sv.pedir_refuerzos()
     assert not sv.perdido(a, s, x, y) and sv.sostiene(a)
+
+
+def test_central_no_envia_refuerzos_si_el_unico_sospechoso_se_rinde(robot, datos_de_serie):
+    p = _turno(robot)
+    sv = p.sis.policia_servicio
+    a = _robo(robot, p, n=1, plan="quieto")
+    s = a["sospechosos"][0]
+    s.plan = "entrega"
+    s.x, s.y = p.pos()
+    robot.frames(1)
+    assert s.rendido and not sv.activos(a)
+    assert not sv.pedir_refuerzos() and not sv.refuerzos_activos(a)
+    assert "sospechosos a pie a los que detener" in robot.dicho()
 
 
 def test_hay_un_tope_de_peticiones_y_una_opcion_para_apagarlos(robot, datos_de_serie):

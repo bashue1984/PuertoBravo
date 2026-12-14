@@ -70,12 +70,17 @@ class CabinaCliente(Menu):
         self.pant, self.c, self.v, self.anterior = pant, c, v, anterior
         self.p, self.t = pant.p, pant.turno
         self.devuelto = False
+        self.saliendo = False
         super().__init__(pant.app, self.resumen, [
             Opcion(tr("Trucos del vehículo del cliente"), self.trucos),
             Opcion(tr("Probar y devolver el vehículo al cliente"), self.entregar),
             Opcion(tr("Llevarte el vehículo y abandonar el turno"), self.avisar),
             Opcion(tr("Volver al puesto de trabajo"), self._volver),
-        ], al_cerrar=self.aparcar)
+        ])
+
+    def cerrado(self):
+        if self.c.get("vehiculo") is self.v and not self.saliendo:
+            self.aparcar()
 
     def vigente(self):
         return (not self.devuelto and self.app.partida is self.p and self.pant in self.app.pila
@@ -138,6 +143,8 @@ class CabinaCliente(Menu):
             return self.pant.decir(tr("El cliente pidió una mejora. Ajusta el vehículo antes de devolverlo."))
         if c["fase"] in ("diagnostico", "presupuesto"):
             c["precio"] = t.precio_fijo if t.precio_fijo is not None else t.precio_lista()
+        # Con el vehículo parado solo pueden completarse aquí mediante reparación o ajuste instantáneo.
+        c["instantaneo"] = c["fase"] != "probar"
         c["fase"] = "probar"
         c["prima_cliente"] = extra
         self._volver()
@@ -153,7 +160,7 @@ class CabinaCliente(Menu):
                 return
             from .taller_prueba import salir_con_coche
             self.app.cerrar(aviso)
-            self.al_cerrar = None
+            self.saliendo = True
             self.app.cerrar(self)
             if salir_con_coche(self.pant, self.v):
                 self.devuelto = True

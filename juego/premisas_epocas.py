@@ -1,4 +1,5 @@
 """Una segunda puerta física, con el título y la caja de la empresa original."""
+from . import acceso_vehiculo
 import copy
 import math
 
@@ -127,7 +128,6 @@ class PremisasEpocas(Subsistema):
                      and d["origen"] == origen.id and d["mapa"] == l.mapa), None)
 
     def permite_puerta(self, l):
-        from . import acceso_vehiculo
         p = self.p
         q = PE.actor(p) or p.j
         return (self.origen(l) is not None and p.mundo is p.mapas.get(l.mapa)

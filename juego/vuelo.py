@@ -15,6 +15,7 @@ Hasta ahora volar era ir por encima de todo, y cambiar de localidad, un salto de
 
 Todo lo que es un número o una frase está en los datos (vida.json: vuelo, aeronaves y mapa_aire).
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 import random
@@ -1016,7 +1017,6 @@ class Vuelo:
         self.vuelo_prep(v)
         v.queroseno = random.uniform(70, 100)
         self.son("grito", vol=0.5)
-        from . import acceso_vehiculo
         acceso_vehiculo.relevar(self)
         self._subir(v, False, callar=True)
         nivel = AJ.entero("secuestro_busqueda")

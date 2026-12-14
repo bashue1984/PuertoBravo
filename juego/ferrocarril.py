@@ -19,6 +19,7 @@ Todo lo que es un número, una frase, una línea, una parada, un límite, un hor
 datos (data/datos/ferrocarril.json: ferrocarril, trenes, lineas_tren y sucesos_tren), que los mods amplían con el editor.
 En un servidor en línea y jugando con amigos no se conduce: el mundo se para mientras vas en la cabina.
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 import random
@@ -1480,7 +1481,6 @@ class Cabina:
             s_abs = (self.R["via0"] + self.s) % m.via_largo
             st = self._anden_aqui()
             x, y = (st["lugar"].x, st["lugar"].y) if st is not None and st["lugar"] is not None else m.fuera_de_la_via(*m.via_punto(s_abs))
-            from . import acceso_vehiculo
             acceso_vehiculo.llegar(p, x, y)
             t = self.sv.get("tranvia_mundo")
             if t is not None:
@@ -1498,7 +1498,6 @@ class Cabina:
             if l is not None:
                 if l.mapa != p.mundo.id:
                     p.cambiar_mapa(l.mapa, l.x, l.y, None, None)
-                from . import acceso_vehiculo
                 acceso_vehiculo.llegar(p, l.x, l.y)
             if st.get("policia") and self.modo == "robo" and p.mundo.policia:
                 p.poner_busqueda(min(5, p.j.estrellas + 1))

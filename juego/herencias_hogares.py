@@ -1,4 +1,5 @@
 """Títulos familiares reales y legados consentidos, separados de la residencia."""
+from . import acceso_vehiculo
 import copy
 import math
 import uuid
@@ -218,7 +219,6 @@ class HerenciasHogares(Subsistema):
 
     def visita(self, q, l):
         """La visita familiar nativa habla con ese residente, no con otro oculto."""
-        from . import acceso_vehiculo
         f = getattr(self.p, "_familia_actores", {}).get(q)
         return (NE.miembro(self.p, q) and isinstance(f, dict) and _vivo(f)
                 and f.get("cuerpo") is getattr(q, "ciclo_vida", None)

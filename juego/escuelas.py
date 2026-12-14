@@ -13,6 +13,7 @@
 
 Los números y las frases están en los datos (vida.json: escuelas y retos; las carreras, en vehiculos.json).
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 
@@ -145,7 +146,6 @@ def menu_carreras_aire(p, l):
             while app.pila and app.pila[-1] is not p:
                 app.pila.pop()
             if not propio:
-                from . import acceso_vehiculo
                 acceso_vehiculo.relevar(p)
                 modelo = c.get("vehiculo") if c.get("vehiculo") in p.modelos else "avioneta"
                 x, y, d = p.mundo.plaza_junto_a(l)
@@ -205,7 +205,6 @@ class Escuelas:
         if r["escuela"] == "barco":
             ml._zarpar(self, l, r["vehiculo"], nombre=tr("Lancha de la escuela"))
         else:
-            from . import acceso_vehiculo
             acceso_vehiculo.relevar(self)
             x, y, d = self.mundo.plaza_junto_a(l)
             v = self.crear_vehiculo(r["vehiculo"], x, y, d, None, tr("Aparato de la escuela"))
