@@ -225,6 +225,11 @@ class RutinasVehiculos(Subsistema):
                 and not any(getattr(q, k, None) for k in ("puesto", "rehen", "acecha", "_cuidados_compartidos"))
                 and not NE.espiritual(self.p, q))
 
+    def reserva_trayecto(self, q):
+        """Ni el paro ni otro servicio puede desviar un recorrido, incluso durante una pausa física."""
+        r = self._registro_actor(q)
+        return bool(r and r["fase"] in ("al_coche", "conducir", "reclamar", "volver_coche"))
+
     def maneja(self, q):
         r = self._registro_actor(q)
         return bool(r and r["fase"] not in ("compra", "sin_coche", "interrumpida", "muerto")

@@ -223,6 +223,10 @@ def test_guardado_fresco_conserva_bici_cuerpo_equipo_cartera_y_recibo(robot, est
     assert len(bicis) == 1
     v = bicis[0]
     assert len([a for a in N.actores(p) if C.cuerpo(p, a)["id"] == cuerpo]) == 1
+    # Al volver a pie corre el reloj de reflexión judicial durante el fotograma de carga.
+    if estado != "montado":
+        justicia = equipo["justicia_npc"]
+        justicia["reflexion"] = pytest.approx(justicia.get("reflexion", 30.) - .01 * p.ritmo_reloj())
     assert q.tr_bolsillo == bolsa and q.equipo_especial == equipo and MA.tiene_casco(q)
     assert q.salud == salud and (q.x, q.y) == lugar and p.j.veh is None
     assert v.motor_apagado and not v.en_marcha and not v.puente and getattr(v, "arranque_npc", 0.) == 0

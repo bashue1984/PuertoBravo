@@ -223,7 +223,9 @@ def _libre(p, q):
 
 def disponible_para_servicio(p, q):
     """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
-    return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    return (humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+            and not (rutinas is not None and rutinas.reserva_trayecto(q)))
 
 
 def interrumpir(p, q):

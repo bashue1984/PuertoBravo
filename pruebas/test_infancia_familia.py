@@ -28,7 +28,7 @@ class PartidaFamilia(mochila.Mochila):
         self.sis = SimpleNamespace(nucleo=Nucleo(self))
         self.en_servidor = False
         self.dia, self.t = 1, 0
-        self.cfg = {"vida_realista": True, "velocidad_edad": 1,
+        self.cfg = {"epoca_presente": "pausa", "vida_realista": True, "velocidad_edad": 1,
                     "brotes_ficticios": False, "brotes_delictivos": False}
         self.trucos, self.mensajes, self.sonidos = set(), [], []
         self.personas, self.vehiculos, self.objetos = [], [], []
