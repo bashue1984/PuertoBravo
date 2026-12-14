@@ -107,6 +107,11 @@ class Contexto:
         elif f["tipo"] != "donacion" and euros != 0:
             return None
         pillado = aceptar and f["tipo"] != "donacion" and random.random() * 100 < J.AJ("favor_riesgo")
+        recinto = getattr(p, "_combate_interior", None)
+        testigo = None
+        if pillado and hasattr(recinto, "testigo_prision"):
+            testigo = recinto.testigo_prision()
+            pillado = testigo is not None
         dias, conducta, pagado = 0, 0., 0
         if aceptar and f["tipo"] == "trabajo" and pillado:
             dias = min(restantes(p, preso), J.AJ.entero("favor_bueno_dias"))
@@ -141,6 +146,8 @@ class Contexto:
         elif f["tipo"] == "riesgo" and pillado:
             p.jus_conducta(-J.AJ("favor_conducta"))
             preso["incidente"] = p.dia
+            if testigo is not None:
+                recinto.anotar_parte(testigo)
         else:
             p.jus_sumar_confianza(self.x["id"], J.AJ.entero("favor_confianza"))
             if conducta:
@@ -177,7 +184,10 @@ def confirmar(contexto, anterior, favor, euros=0):
         else:
             p.son("afinidad_sube", cat="interfaz", vol=.4)
             p.decir(tr("Has terminado el favor. {apodo} te lo agradece y confía más en ti.").format(apodo=contexto.x["apodo"]), True)
-        p.jus_revisar()
+        if not p.jus_revisar() and r["tipo"] == "riesgo" and r["pillado"]:
+            recinto = getattr(p, "_combate_interior", None)
+            if hasattr(recinto, "mostrar_parte"):
+                recinto.mostrar_parte(desde_favor=True)
 
     texto = J.hueco(tr(favor["texto"]), apodo=contexto.x["apodo"])
     if favor["tipo"] == "donacion":

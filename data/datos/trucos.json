@@ -1346,6 +1346,14 @@
       "ayuda": "E recoge o roba el contenido real de la última selección de Q, Tabulador o B, a pie o desde un vehículo, sin arma ni límite de distancia en el mapa actual. Incluye personas, muñecos de prácticas, vehículos, objetos sueltos y locales con caja nativa; conserva sus guardias y plazos. No inventa dinero ni repone lo ya recogido. Una selección vacía u obsoleta no cambia a otra víctima. Sin selección, E mantiene su función normal; Mayúsculas E conserva el motor. Solo sin conexión."
     },
     {
+      "id": "inventario_epocas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Compartir inventario entre épocas",
+      "ayuda": "Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."
+    },
+    {
       "id": "baterias_infinitas",
       "categoria": "dinero",
       "tipo": "interruptor",

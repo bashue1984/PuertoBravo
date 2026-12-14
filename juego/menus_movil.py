@@ -5,7 +5,7 @@ from .i18n import tr
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
-from . import epocas as _ep
+from . import epocas as _ep, seleccion_robo
 from . import portatil as _pt
 from . import inventario as inv
 from . import justicia_entrega
@@ -67,6 +67,50 @@ def ordenar_movil(lista):
     return [o for _, o in sorted(enumerate(lista), key=clave)]
 
 
+def _por_localidad(p, obtener, fila):
+    """Un solo Intro abre todas las misiones de una localidad, juntas por punto de partida."""
+    app = p.app
+
+    def mapa(lugar):
+        return lugar.mapa if lugar is not None and lugar.mapa in p.mapas else None
+
+    def nombre(mid):
+        return p.mapas[mid].nombre if mid is not None else tr("Localidad no disponible")
+
+    def grupos(misiones):
+        sitios = {}
+        for m in misiones:
+            l = p.lugares.get(m.get("lugar"))
+            sitios.setdefault(mapa(l), []).append((m, l))
+        if sitios:
+            sitios.setdefault(p.mundo.id, [])
+        return sitios
+
+    def abrir(mid):
+        def opciones():
+            pares = grupos(obtener()[0]).get(mid, ())
+            orden = sorted(pares, key=lambda par: (par[1].nombre.casefold(), par[1].id) if par[1] else ("", ""))
+            lista = []
+            for m, l in orden:
+                op = fila(m, l)
+                op.mision, op.lugar = m, l
+                lista.append(op)
+            aviso = tr("No hay misiones en esta localidad.")
+            return lista or [Opcion(aviso, lambda: app.decir(aviso, True),
+                                    ayuda=tr("Vuelve atrás para consultar otra localidad."))]
+        app.abrir(Menu(app, nombre(mid), opciones, intro=tr("Misiones ordenadas por lugar de inicio. Pulsa F1 para oír qué hace Intro.")))
+
+    misiones, otras = obtener()
+    sitios = grupos(misiones)
+    lista = []
+    for mid in sorted(sitios, key=lambda x: (x != p.mundo.id, nombre(x).casefold(), x or "")):
+        etiqueta = tr("{nombre}. Misiones: {n}.").format(nombre=nombre(mid), n=len(sitios[mid]))
+        op = Opcion(etiqueta, lambda mid=mid: abrir(mid), ayuda=tr("Intro abre todas las misiones de esta localidad, juntas por lugar de inicio."))
+        op.localidad = mid
+        lista.append(op)
+    return lista, otras
+
+
 def movil(p, aparato="movil", enchufe=None):
     """El móvil (M) o el portátil (Mayúsculas M, aparato="portatil"): las mismas aplicaciones, cada una en el aparato que
     elige el jugador (portatil.py, 1.8.4). Lo que se añada aquí o en el opciones_movil de un módulo entra solo en los dos."""
@@ -78,6 +122,21 @@ def movil(p, aparato="movil", enchufe=None):
     if aparato == "movil" and p.sis.movil.sin_bateria():
         return p.decir(p.sis.movil.sin_bateria_txt(), True)      # sin batería no enciende (movil_vivo.py)
 
+    def cerrar_misiones():
+        # Conserva la pantalla desde la que se abrió el móvil, incluso en prisión.
+        if app.partida is not p or menu not in app.pila:
+            return False
+        i = app.pila.index(menu)
+        pendientes = app.pila[i:]
+        if not i or any(not isinstance(x, Menu) for x in pendientes):
+            return False
+        for x in reversed(pendientes):
+            if not app.pila or app.pila[-1] is not x:
+                return False
+            app.cerrar(x)
+        app.teclas.clear()
+        return app.partida is p and len(app.pila) == i
+
     def volver_al_objetivo(mision=None):
         if mision is not None and p.mision is not mision:
             app.decir(tr("No tienes ninguna misión en curso.") if not p.mision else
@@ -86,55 +145,67 @@ def movil(p, aparato="movil", enchufe=None):
         if not p.mision and not p.trabajo:
             app.decir(tr("No tienes ninguna misión en curso."), True)
             return
-        while app.pila and app.pila[-1] is not p:
-            app.cerrar(app.pila[-1])
-        p.enfocar_objetivo()
+        if cerrar_misiones():
+            p.enfocar_objetivo()
+            seleccion_robo.marcar_ruta(p, p.gps)
 
     def misiones():
-        def ops():
-            lista = []
-            ms = p.mision
-            en_curso = ms["def"] if ms else None
-            if en_curso is not None:                             # la que estás haciendo: Intro guía a lo que toca ahora, no a donde empezó
-                lista.append(Opcion(lambda: tr('En curso: {titulo}. {v}').format(titulo=(en_curso['titulo']), v=(p.objetivo_posicion_txt() or tr('Pulsa Intro para oír qué toca ahora.'))), lambda ms=ms: volver_al_objetivo(ms),
-                                    ayuda=tr("Es la misión que estás haciendo. Intro vuelve a su objetivo de ahora: lo marca en el GPS, dejando cualquier desvío, y si está cerca lo deja elegido en el radar. "
-                                          "Fuera del móvil se hace con Mayúsculas O.")))
-            disponibles, otras = _ep.filtrar_misiones(p, p.misiones_disponibles())      # solo las de tu época, con la opción (1.8.4)
-            for m in disponibles:
-                if en_curso is not None and m.get("id") == en_curso.get("id"):
-                    continue
-                l = p.lugares[m["lugar"]]
+        def en_curso(ms):
+            return Opcion(lambda: tr('En curso: {titulo}. {v}').format(titulo=ms["def"]["titulo"], v=p.objetivo_posicion_txt() or tr('Pulsa Intro para oír qué toca ahora.')),
+                          lambda: volver_al_objetivo(ms),
+                          ayuda=tr("Es la misión que estás haciendo. Intro vuelve a su objetivo de ahora: lo marca en el GPS, dejando cualquier desvío, y si está cerca lo deja elegido en el radar. "
+                                   "Fuera del móvil se hace con Mayúsculas O."))
 
-                def ir(l=l, m=m):
-                    app.cerrar(mm)
-                    app.cerrar(menu)
-                    p.mision_marcada = m["id"]               # si en ese sitio empiezan varias, Intro empieza esta
-                    p.gps_a_lugar(l)
-                donde = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else p.nombre_lugar(l)
-                if m.get("explicacion"):                         # no es una misión: se lee aquí mismo
-                    lista.append(Opcion(tr('Explicación: {titulo}. {txt}').format(titulo=(m['titulo']), txt=(p.txt(m['resumen']))), (lambda m=m: p.explicacion(m)),
-                                        ayuda=tr("Pulsa Intro para leerla ahora. No es una misión: no hay que ir a ningún sitio ni hacer nada. Al llegar al final cuenta como hecha.")))
-                    continue
+        def obtener():
+            disponibles, otras = _ep.filtrar_misiones(p, p.misiones_disponibles())
+            if p.mision:
+                activa = p.mision["def"]
+                disponibles = [activa] + [m for m in disponibles if m["id"] != activa.get("id")]
+            return disponibles, otras
+
+        def fila(m, l):
+            if p.mision and p.mision["def"] is m:
+                return en_curso(p.mision)
+            donde = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else p.nombre_lugar(l)
+
+            def elegir():
+                if (not any(x is m for x in obtener()[0]) or p.lugares.get(m["lugar"]) is not l
+                        or (p.mision and p.mision["def"].get("id") == m["id"])):
+                    return app.decir(tr("Esta misión ya no está disponible. Vuelve a abrir la lista."), True)
+                if m.get("explicacion"):
+                    return p.explicacion(m)
                 if m.get("tutorial") and m["id"] != "tut01":
-                    def empezar(m=m):
-                        if p.mision:
-                            app.son("error")
-                            app.decir(tr("Termina o abandona antes la misión que tienes en curso."), True)
-                            return
-                        while app.pila and app.pila[-1] is not p:
-                            app.cerrar(app.pila[-1])
+                    if p.mision:
+                        app.son("error")
+                        return app.decir(tr("Termina o abandona antes la misión que tienes en curso."), True)
+                    if cerrar_misiones():
                         p.iniciar_mision(m)
-                    lista.append(Opcion(tr('Tutorial: {titulo}. {txt} {mision_vehiculo_txt}').format(titulo=(m['titulo']), txt=(p.txt(m['resumen'])), mision_vehiculo_txt=(p.mision_vehiculo_txt(m))).rstrip(), empezar, ayuda=tr("Pulsa Intro para empezarlo ahora, estés donde estés. Si estás lejos de donde se hace, el tutorial te lleva allí él mismo.")))
-                    continue
-                lista.append(Opcion(f"{m['titulo']}. {p.txt(m['resumen'])} {p.mision_vehiculo_txt(m)} {donde}".replace("  ", " "), ir, ayuda=tr("Pulsa Intro para marcar el lugar en el GPS.")))
+                elif cerrar_misiones():
+                    p.mision_marcada = m["id"]
+                    p.gps_a_lugar(l, elegido=True)
+
+            if m.get("explicacion"):
+                texto = tr("Explicación: {titulo}. {txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"]))
+                ayuda = tr("Pulsa Intro para leerla ahora. No es una misión: no hay que ir a ningún sitio ni hacer nada. Al llegar al final cuenta como hecha.")
+            elif m.get("tutorial") and m["id"] != "tut01":
+                texto = tr("Tutorial: {titulo}. {txt} {mision_vehiculo_txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"]), mision_vehiculo_txt=p.mision_vehiculo_txt(m)).rstrip()
+                ayuda = tr("Pulsa Intro para empezarlo ahora, estés donde estés. Si estás lejos de donde se hace, el tutorial te lleva allí él mismo.")
+            else:
+                texto = f"{m['titulo']}. {p.txt(m['resumen'])} {p.mision_vehiculo_txt(m)}".strip()
+                ayuda = tr("Pulsa Intro para marcar el lugar en el GPS.")
+            return Opcion(f"{texto} {donde}", elegir, ayuda=ayuda)
+
+        def ops():
+            lista, otras = _por_localidad(p, obtener, fila)
+            if p.mision:
+                lista.append(en_curso(p.mision))
             if not lista:
                 lista.append(Opcion(tr("No hay misiones disponibles ahora mismo"), lambda: app.decir(tr("No tienes ninguna misión en curso."), True),
                                     ayuda=tr("Ahora mismo no te espera ninguna misión. Vuelve a mirar más adelante.")))
             if otras:
                 lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
-        mm = Menu(app, tr("Misiones disponibles"), ops, intro=tr("Intro marca en el GPS el lugar donde empieza") + (tr(". La primera es la que tienes en curso: Intro vuelve a su objetivo de ahora") if p.mision else ""))
-        app.abrir(mm)
+        app.abrir(Menu(app, tr("Misiones disponibles"), ops, intro=tr("Tu localidad va primero. Intro abre sus misiones. Si hay una en curso, también puedes volver a su objetivo al final de la lista.")))
 
     def abandonar():
         app.cerrar(menu)
@@ -205,7 +276,7 @@ def movil(p, aparato="movil", enchufe=None):
         inv.abrir(p)
 
     def diario():
-        """Lo que ha pasado en la historia, de lo último a lo primero. Desde aquí se repite cualquier misión ya hecha."""
+        """Historia, decisiones y repetición por localidad y lugar de inicio."""
         por_id = {m["id"]: m for m in p.datos["misiones"]}
 
         def repetir(m):
@@ -214,15 +285,15 @@ def movil(p, aparato="movil", enchufe=None):
                     app.son("error")
                     app.decir(tr("Termina o abandona antes la misión que tienes en curso."), True)
                     return
-                l = p.lugares.get(m["lugar"])
-                if l is None:
+                l = p.lugares.get(m.get("lugar"))
+                if l is None or l.mapa not in p.mapas:
                     app.son("error")
                     app.decir(tr("Esa misión es de un mod que ahora no está cargado."), True)
                     return
 
                 def si():
-                    while app.pila and app.pila[-1] is not p:
-                        app.cerrar(app.pila[-1])
+                    if p.mision or not any(x is m for x in hechas()[0]) or not cerrar_misiones():
+                        return
                     p.llevarte_a(l.mapa, l.x, l.y)                 # tu vehículo va contigo y queda aparcado a tu lado
                     p.iniciar_mision(m, repeticion=True)
                 saltada = m["id"] in p.saltadas                    # te la saltaste: hacerla ahora sí paga lo pendiente (foro 1121)
@@ -232,24 +303,29 @@ def movil(p, aparato="movil", enchufe=None):
                                 Opcion(tr("No"), lambda: app.cerrar())]))
             return f
 
+        def hechas():
+            completadas = [por_id[i] for i in reversed(p.completadas) if i in por_id and not (por_id[i].get("adultos") and not app.cfg["adultos"])]
+            return _ep.filtrar_misiones(p, completadas)
+
+        def fila(m, l):
+            nota = tr(", saltada") if m["id"] in p.saltadas else ""
+            donde = p.nombre_lugar(l) if l and l.mapa in p.mapas else tr("Localidad no disponible")
+            return Opcion(f"{m['titulo']}{nota}. {donde}. {p.txt(m.get('resumen', ''))}", repetir(m),
+                          ayuda=tr("Intro para jugar esta misión que te saltaste. Si la acabas, cobras la recompensa que quedó pendiente; la historia no cambia.") if nota
+                          else tr("Intro para volver a jugar esta misión. Repetirla no da recompensa ni cambia la historia."))
+
         def ops_d():
-            lista = [Opcion(p.resumen_historia, ayuda=tr("Por dónde vas en la historia. Debajo están tus decisiones y las misiones que has hecho."))]
+            lista, otras = _por_localidad(p, hechas, fila)
+            lista.append(Opcion(p.resumen_historia, ayuda=tr("Por dónde vas en la historia y las decisiones que has tomado.")))
             for clave, valor in p.decisiones.items():
                 if isinstance(valor, dict) and valor.get("texto"):
                     renta = int(valor.get("renta", 0))
                     lista.append(Opcion(tr('Decisión: {texto}').format(texto=(valor['texto'])) + (tr('. Te deja {renta} euros cada medianoche').format(renta=(renta)) if renta > 0 else tr('. Te cuesta {v} euros cada medianoche').format(v=(-renta)) if renta < 0 else ""),
                                         ayuda=tr("Algo que decidiste en la historia y, si es el caso, lo que te sigue dando o costando cada medianoche.")))
-            hechas = [por_id[i] for i in reversed(p.completadas) if i in por_id and not (por_id[i].get("adultos") and not app.cfg["adultos"])]
-            hechas, otras = _ep.filtrar_misiones(p, hechas)          # solo las de tu época, con la opción (1.8.4)
-            for m in hechas:
-                nota = tr(", saltada") if m["id"] in p.saltadas else ""
-                lista.append(Opcion(f"{m['titulo']}{nota}. {p.txt(m.get('resumen', ''))}", repetir(m),
-                                    ayuda=tr("Intro para jugar esta misión que te saltaste. Si la acabas, cobras la recompensa que quedó pendiente; la historia no cambia.") if nota
-                                    else tr("Intro para volver a jugar esta misión. Repetirla no da recompensa ni cambia la historia.")))
             if otras:
                 lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
-        app.abrir(Menu(app, tr('Diario. {len} misiones hechas').format(len=(len(p.completadas))), ops_d, intro=tr("Arriba, por dónde vas. Debajo, lo que has hecho, de lo último a lo primero. Intro repite una misión")))
+        app.abrir(Menu(app, tr('Diario. {len} misiones hechas').format(len=len(p.completadas)), ops_d, intro=tr("Elige una localidad para repetir una misión. Después de las localidades están el resumen y tus decisiones.")))
 
     def ops():
         lista = [Opcion(tr("Objetivo actual"), lambda: app.decir(p.objetivo_txt(), True), ayuda=tr("Dice qué tienes que hacer ahora en la misión o el trabajo en curso, o qué misión te espera si no tienes ninguna.")),
@@ -276,9 +352,9 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.bajos_fondos.opciones_movil(Opcion),            # la clínica clandestina, condenas por otro e infiltrados (bajos_fondos.py, issue 143)
                  *p.sis.suenos_noche.opciones_movil(Opcion),            # tu diario de sueños (suenos_noche.py)
                  *p.sis.robo_casas.opciones_movil(Opcion),              # robar en una casa (robo_casas.py, issue 143)              # lo que te piden los tuyos (banda_viva.py, issue 139)          # las sisas de los tuyos en tus negocios (banda_negocios.py, issue 140)
-                 Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Las misiones que puedes hacer ahora, con dónde empieza cada una. Intro marca el sitio en el GPS.")),
+                 Opcion(tr("Misiones disponibles"), misiones, ayuda=tr("Elige una localidad y una misión para marcar su inicio en el GPS. Tu localidad va primero.")),
                  Opcion(tr("Diario: lo que ha pasado y repetir misiones"), diario,
-                        ayuda=tr("Un resumen de por dónde vas en la historia y la lista de las misiones que has hecho. Desde ahí puedes repetir cualquiera.")),
+                        ayuda=tr("Consulta tu historia y repite misiones por localidad y lugar de inicio.")),
                  Opcion(lambda: tr("Agenda: {r}").format(r=p.agenda_resumen()), lambda: __import__("juego.agenda", fromlist=["x"]).menu_agenda(p),
                         ayuda=tr("Todo lo que tiene día y hora, por orden: tus recordatorios y lo que pone el juego, como quedadas, misas, partidos, funciones, juicios, libros que devolver o cobros. "
                               "Desde ahí añades recordatorios, y en Ideas para ahora tienes qué hacer cerca, si no sabes qué hacer."))]

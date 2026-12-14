@@ -1,7 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
-from . import mundo as M, seleccion_robo
+from . import mundo as M, seleccion_robo, epocas
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
 
@@ -201,7 +201,38 @@ def elegir_mision_aqui(self, l, ms):
                 intro=tr("Si marcas una en el móvil, en Misiones, la próxima vez empieza esa sin preguntar."))
     app.abrir(menu)
 
-def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False):
+def salida_teletransporte(p, destino):
+    """Camino más corto solo por carreteras transitables a pie, sin confundir las puertas con carreteras."""
+    if p.j.veh is not None or p.en_servidor or not p.truco("teletransporte_u"):
+        return None
+    epoca = epocas.actual(p)
+    vistos = {p.mundo.id}
+    cola = [(p.mundo, None)]
+    for mapa, primera in cola:
+        for salida in mapa.lugares.values():
+            if salida.tipo != "salida" or salida.get("a_pie") or salida.get("puerta_interior"):
+                continue
+            otro = salida.get("a_mapa")
+            if otro in vistos or otro not in p.mapas:
+                continue
+            llegada = p.lug(salida.get("a_lugar"))
+            if (llegada is None or llegada.mapa != otro or epocas.epoca_mapa(p, otro) != epoca
+                    or p.mapas[otro].tipo in ("mar", "recinto") or not p.mapa_jugable(otro)
+                    or p.sis.mundo_abierto.cerrada(otro)):
+                continue
+            if otro == destino:
+                return primera or salida
+            vistos.add(otro)
+            cola.append((p.mapas[otro], primera or salida))
+    return None
+
+
+def viaje_actual(p):
+    g = p.gps or {}
+    return g.get("final"), g.get("final_marca"), g.get("auto", False), seleccion_robo.ruta_elegida(p)
+
+
+def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False, elegido=False):
     lugar = self.lug(lugar) if isinstance(lugar, str) else lugar
     if lugar is None:
         return
@@ -213,13 +244,19 @@ def gps_a_lugar(self, lugar, auto=False, callar=False, desvio=False):
             return
         como = {"salida": tr("Coge la carretera en un vehículo"), "estacion": tr("Toma el autobús"), "embarcadero": tr("Zarpa en barco"),
                 "muelle": tr("Atraca"), "helipuerto": tr("Vuela")}.get(con.tipo, tr("Ve"))
+        if con.tipo == "salida" and not self.j.veh and not self.en_servidor:
+            como = tr("Ve") if con.get("a_pie") else tr("Toma la carretera a pie")
         g = self.fijar_gps(con.x, con.y, con.nombre, auto=auto, callar=True, radio=6 if con.tipo != "salida" else None, desvio=desvio)
         g["final"] = lugar.id
+        if elegido:
+            seleccion_robo.marcar_ruta(self, g, elegido)
         if not callar:
             self.app.son("notificacion")
         self.decir(tr('{nombre} está en {destino}. {como}: te guío hasta {nombre2}.').format(nombre=(lugar.nombre), destino=(destino), como=(como), nombre2=(con.nombre)))
         return
-    self.fijar_gps(lugar.x, lugar.y, lugar.nombre, auto=auto, callar=callar, desvio=desvio)
+    g = self.fijar_gps(lugar.x, lugar.y, lugar.nombre, auto=auto, callar=callar, desvio=desvio)
+    if elegido:
+        seleccion_robo.marcar_ruta(self, g, elegido)
 
 def quitar_gps_auto(self, fin=False):
     """La misión o el trabajo ya no tienen ese destino: se quita el suyo, esté arriba o esperando debajo de un desvío.

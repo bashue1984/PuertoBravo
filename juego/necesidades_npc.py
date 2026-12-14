@@ -325,6 +325,10 @@ def _planear(p, q, destino=None):
                 if oferta["precio"] <= dinero:
                     # Duchas completas preferidas a repetir indefinidamente un lavabo.
                     parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
+                    # En una salida programada en coche, comprar una ración suficiente
+                    # en el destino en vez de volver a casa con hambre por ahorrar un euro.
+                    if destino is not None and necesidad in ("hambre", "sed"):
+                        parcial = max(0., getattr(q, necesidad) - _num(oferta.get(necesidad)) - 45.)
                     candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
     if not candidatos:
         q.necesidades_npc = {"espera": 15.0}

@@ -194,11 +194,29 @@ def interactuar(p):
     ms["veh_objetivo"], ms["restos"] = None, (v.x, v.y)
     ms.pop("captura", None)
     p.decir(tr("No era lo que te había pedido, pero es mejor. Me quedo con este vehículo; la recompensa de la misión incluirá la entrega y los enemigos de su tripulación que hayas eliminado."))
-    p._paso_hecho()
     if humor:
-        clave, lineas = dialogo(p, ms, c)
-        p.app.abrir(voces_dialogo.crear(p, clave, lineas))
+        _broma(p, ms, {"lugar": c["lugar"], "plazo": c["plazo"]})
+    else:
+        p._paso_hecho()
     return True
+
+
+def _broma(p, ms, datos):
+    """La voz del encargo empieza al cerrar la última frase, también al saltarla."""
+    paso = ms["paso"]
+    clave, lineas = dialogo(p, ms, datos)
+
+    def seguir():
+        if p.mision is ms and ms["paso"] == paso and ms.get("pantalla") is escena:
+            ms["pantalla"] = None
+            ms.pop("broma_entrega", None)
+            p._paso_hecho()
+
+    escena = voces_dialogo.crear(p, clave, lineas, al_terminar=seguir)
+    escena.escena = True
+    ms["broma_entrega"] = datos
+    ms["pantalla"] = escena
+    p.app.abrir(escena)
 
 
 def completo(v):
@@ -270,6 +288,8 @@ def guardar(p, d):
          "reloj": ms["reloj"], "dia": ms["dia"], "limite": ms["limite"],
          "repeticion": bool(ms.get("repeticion")), "prima": ms.get("captura_prima", 0.),
          "restos": ms.get("restos"), "recogido": ms.get("recogido", False)}
+    if ms.get("broma_entrega"):
+        s["broma_entrega"] = dict(ms["broma_entrega"])
     if c:
         v = ms.get("veh_objetivo")
         s["captura"] = {k: copy.deepcopy(x) for k, x in c.items() if k != "tripulacion"}
@@ -347,6 +367,9 @@ def entrando(p):
         "veh": None, "enemigos": [], "objeto": None, "generado": False, "recogido": s.get("recogido", False),
         "restos": s.get("restos"), "avisos": set(), "quedan": None, "pendiente": False}
     c = s.get("captura")
+    if s.get("broma_entrega"):
+        _broma(p, ms, s["broma_entrega"])
+        return
     if not c:
         if m["pasos"][ms["paso"]]["tipo"] in ("dialogo", "decision"):
             ms["paso"] -= 1

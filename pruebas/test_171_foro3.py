@@ -396,7 +396,7 @@ def test_repetir_una_mision_desde_el_diario_usa_el_mismo_camino(robot):
     destino = p.lugares[m["lugar"]]
     p.completadas.append(m["id"])
     robot.tecla(pygame.K_m)
-    for empieza in ("Diario: lo que ha pasado", m["titulo"], "Sí, repetirla"):
+    for empieza in ("Diario: lo que ha pasado", p.mundo.nombre, m["titulo"], "Sí, repetirla"):
         menu = robot.app.pila[-1]
         assert isinstance(menu, Menu), menu
         menu.i = next(k for k, o in enumerate(menu.opciones) if o.texto.startswith(empieza))
@@ -554,14 +554,15 @@ def test_la_mision_del_museo_con_un_desvio_a_una_cinta_de_casete(robot):
     t = _tecla(robot, pygame.K_o)
     assert t.startswith(f"Destino: {deposito.nombre}, ") and "desvío" not in t
     assert deposito.nombre in _tecla(robot, pygame.K_g)
-    # el móvil: la misión en curso va la primera y guía al paso actual, no al museo
+    # El atajo de la misión en curso guía al paso actual, no al museo.
     p.gps_a_lugar(next(l for l in p.mundo.lugares.values() if l.tipo == "hospital"))      # con otro destino puesto
     robot.tecla(pygame.K_m)
     _elegir(robot, "Misiones disponibles")
     m = robot.app.pila[-1]
-    assert m.opciones[0].texto.startswith(f"En curso: Lo que falta en el museo. Destino: {deposito.nombre}, ")
-    assert sum(1 for x in m.opciones if "Lo que falta en el museo" in x.texto) == 1      # ya no sale además como disponible
-    m.i = 0
+    assert m.opciones[0].localidad == p.mundo.id
+    m.i = next(i for i, o in enumerate(m.opciones) if o.texto.startswith("En curso:"))
+    assert m.opciones[m.i].texto.startswith(f"En curso: Lo que falta en el museo. Destino: {deposito.nombre}, ")
+    assert sum(1 for x in m.opciones if "Lo que falta en el museo" in x.texto) == 1
     robot.tecla(pygame.K_RETURN)
     assert robot.app.pila[-1] is p and p.gps["nombre"] == destino and p.gps["auto"] and "Vuelves al objetivo" in robot.dicho()
     # el móvil tiene además la entrada directa, y la lista de la L empieza por el objetivo

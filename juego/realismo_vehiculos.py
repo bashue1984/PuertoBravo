@@ -202,6 +202,8 @@ def cargar_vehiculo(v, d, movimiento=False):
     from . import agua_libre
     agua_libre.cargar_vehiculo(v, d)
     VV.cargar(v, d)
+    if _conductor().bicicleta(v):
+        _conductor()._sin_motor(v)
 
 
 def _aire(p, v):

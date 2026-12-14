@@ -709,6 +709,10 @@ class Combate:
         dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if getattr(self, "_cosechando", None) is not p and self.se_rinde_con(p, dano):  # la recolección confirmada es letal
             return
+        recinto = getattr(self, "_combate_interior", None)
+        if (getattr(p, "prision_id", None) and dano > 0 and not defensa and getattr(self, "_cm_autor_npc", None) is None
+                and not getattr(self, "_riesgo_sin_testigo", False) and hasattr(recinto, "infraccion_prision")):
+            recinto.infraccion_prision(p)
         if self.sis.noqueo.al_golpe(p, dano, atropello):
             return
         if not getattr(self, "_riesgo_sin_testigo", False):
@@ -1281,6 +1285,10 @@ class Combate:
                 continue
             if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self) and not NE.miembro(self, p):   # un agente que estaba a otra cosa: ahora te buscan a ti
                 p.hostil, p.estado = True, "ataca"
+            if getattr(p, "prision_id", None):
+                recinto = getattr(self, "_combate_interior", None)
+                if hasattr(recinto, "turno_prision") and recinto.turno_prision(p, dt):
+                    continue
             if NN.persona(self, p, dt):
                 continue
             if p.tipo == "policia" and j.estrellas == 0:

@@ -649,7 +649,13 @@ def pelea(p, x):
         preso["incidente"] = p.dia
         e.son("timbre_carcel", vol=0.7)
         texto = AJ.frase("frases_pelea_funcionarios")
-        if random.random() * 100 < AJ("pelea_pillado"):
+        recinto = getattr(p, "_combate_interior", None)
+        pillado = random.random() * 100 < AJ("pelea_pillado")
+        if pillado and hasattr(recinto, "testigo_prision"):
+            guardia = recinto.testigo_prision()
+            if guardia is not None:
+                recinto.anotar_parte(guardia, aislamiento=True)
+        elif pillado:
             preso["aislado"] = p.dia + AJ.entero("aislamiento_dias")
             texto += " " + AJ.frase("frases_aislamiento", dias=dias_txt(AJ.entero("aislamiento_dias")))
         e.final = texto

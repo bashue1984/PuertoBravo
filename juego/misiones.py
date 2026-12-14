@@ -570,7 +570,8 @@ class Misiones:
         ms = self.mision
         if not ms or not (0 <= ms["paso"] < len(ms["def"]["pasos"])):
             return False
-        return ms["def"]["pasos"][ms["paso"]]["tipo"] in ("dialogo", "decision") and ms.get("pantalla") in self.app.pila
+        escena = ms.get("broma_entrega") or ms["def"]["pasos"][ms["paso"]]["tipo"] in ("dialogo", "decision")
+        return bool(escena and ms.get("pantalla") in self.app.pila)
 
     def _cerrar_escena(self, ms):
         pan = ms.get("pantalla")
@@ -887,7 +888,7 @@ class Misiones:
         j = self.j
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
-        if tipo in ("dialogo", "dar", "decision"):
+        if tipo in ("dialogo", "dar", "decision") or ms.get("broma_entrega"):
             return
         x, y = self.pos()
         if ms["limite"] is not None:

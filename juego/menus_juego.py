@@ -298,7 +298,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
                     if al_elegir:
                         al_elegir(l)
                     else:
-                        p.gps_a_lugar(l)
+                        p.gps_a_lugar(l, elegido=True)
                 texto = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else l.nombre
                 horario = encuentros.horario_consulta(p, l)
                 op = Opcion(texto + marca, ir, ayuda=(f"{l.desc} {horario}" if horario else l.desc))

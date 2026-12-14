@@ -72,6 +72,7 @@ TIPOS = {
     "guerras_entre_bandas": (I, "solo"), "policias_rebeldes": (I, "solo"), "directos_portatiles": (I, "solo"),
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
+    "inventario_epocas": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
     "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
@@ -799,7 +800,7 @@ def _veh_cerca(p):
 def _ir_al_objetivo(p):
     """Te lleva a la elección expresa o, si no hay ninguna, al destino del GPS."""
     elegida, o = seleccion_robo.estado(p)
-    if elegida:
+    if elegida and not seleccion_robo.ruta_elegida(p):
         if o is None:
             raise _NoSePuede(tr("La selección ya no está disponible. Elige de nuevo con Q, Tabulador o B."))
         x, y, nombre = o.x, o.y, o.nombre

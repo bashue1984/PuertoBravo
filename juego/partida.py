@@ -673,6 +673,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if l.tipo == "salida":
             if v:
                 return tr('Ya estás en el sitio: no hace falta acercarse más. Sin bajarte del vehículo, pulsa Intro para tomar la carretera{a}.').format(a=(a))
+            if not self.en_servidor:
+                return tr("Pulsa Intro para tomar la carretera a pie{a}.").format(a=a)
             return tr('Por esta carretera solo se sale en un vehículo: llega hasta aquí al volante y pulsa Intro sin bajarte. A pie se viaja en autobús, desde la estación.')
         if l.tipo in ("estacion", "tren", "tranvia", "aeropuerto"):
             return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v else tr("Pulsa Intro para sacar el billete.")
@@ -1008,7 +1010,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return None
         # Al volante se va por carretera siempre que se pueda llegar así, aunque haya que cruzar más localidades: el
         # autobús parecía más corto, pero obliga a dejar el vehículo (y con el camión del trabajo, a perder la carga).
-        return (buscar("salida") if en_coche and not volando else None) or buscar()
+        return (buscar("salida") if en_coche and not volando else navegacion_partida.salida_teletransporte(self, mapa_dest)) or buscar()
 
     def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
         if mapa_id not in self.mapas:
@@ -1023,6 +1025,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
         self.sis.historica.preparar_mapa(mapa_id)
+        gps_final, gps_marca, gps_auto, ruta_elegida = navegacion_partida.viaje_actual(self)
         self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
         from . import misiones_captura
@@ -1050,9 +1053,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mis_al_cambiar_mapa(u)                             # y los que son tuyos, todos: cada uno donde lo dejaste
         self.chofer_al_cambiar_mapa()
         self.ultimo_veh = None
-        gps_final = self.gps.get("final") if self.gps else None
-        gps_marca = self.gps.get("final_marca") if self.gps else None      # ibas a un marcador de esa localidad (marcadores.py)
-        gps_auto = self.gps.get("auto") if self.gps else False
         for o in self.vehiculos:
             if o is not v:
                 o.callar()
@@ -1133,7 +1133,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         familia_cuidados.entrando_mapa(self)
         self.eventos.emitir("mapa_cargado")
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
-            self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True)
+            self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True, elegido=ruta_elegida)
             if gps_marca:
                 self.marc_al_cambiar_mapa(gps_marca)
             self.repetir_gps_suave()

@@ -11,6 +11,34 @@ def invalidar(p, **kw):
     e = getattr(p, "_seleccion_explicita", None)
     if isinstance(e, dict):
         e["mapa"] = None
+        e.pop("ruta", None)
+
+
+def _misma_eleccion(p, ruta):
+    cuerpo = _cuerpo(p)
+    return (ruta["token"] is (getattr(p, "_seleccion_explicita", None) or {}).get("token")
+            and ruta["jugador"] is p.j and ruta["cuerpo"] is cuerpo
+            and ruta["id"] == cuerpo.get("id") and E.local(p))
+
+
+def marcar_ruta(p, gps, eleccion=True):
+    """Un destino elegido en un menú prima solo para viajar. Q, Tab o B lo sustituyen."""
+    e = getattr(p, "_seleccion_explicita", None)
+    if not e or not gps or p.gps is not gps or not E.local(p):
+        return
+    if eleccion is not True and not _misma_eleccion(p, eleccion):
+        return
+    cuerpo = _cuerpo(p)
+    e["ruta"] = {"gps": gps, "mapa": p.mundo, "jugador": p.j, "cuerpo": cuerpo,
+                 "id": cuerpo.get("id"), "token": e.setdefault("token", object())}
+
+
+def ruta_elegida(p):
+    e = getattr(p, "_seleccion_explicita", None)
+    ruta = e.get("ruta") if e else None
+    if ruta and ruta["gps"] is p.gps and ruta["mapa"] is p.mundo and _misma_eleccion(p, ruta):
+        return ruta
+    return None
 
 
 def anotar(p, objetivo, origen):

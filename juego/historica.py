@@ -4,7 +4,7 @@ import copy
 from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
 from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT
 from .historia_ajustes import AJ
-from . import reloj_epocas as RE
+from . import reloj_epocas as RE, inventario_epocas as IE
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -89,12 +89,17 @@ class Historica(Subsistema):
         self.cambiando = True
         aplicado = False
         try:
+            dia_salida = p.dia
             RE.entrar(p, clave)
             if clave not in linea["perfiles"]:
                 linea["perfiles"][clave] = V.nuevo_pasado(p)
                 mundo_alma["eras"] = copy.deepcopy(e)
             mundo_alma["mundo_compartido"]["empresa_temporal"]["relojes"] = copy.deepcopy(RE.consultar(p))
-            cuerpo = V.activar(p, linea["id"], clave, linea["perfiles"][clave], mundo_alma, cambio["doble"])
+            perfiles = mundo_alma["eras"]["lineas"][linea["id"]]["perfiles"]
+            compartir = p.truco("inventario_epocas")
+            if compartir:
+                IE.compartir(p, perfiles[cambio["origen"]], perfiles[clave], dia_salida)
+            cuerpo = V.activar(p, linea["id"], clave, perfiles[clave], mundo_alma, cambio["doble"])
             if not isinstance(cuerpo, dict) or cuerpo.get("id") == identidad:
                 return False
             aplicado = True
@@ -109,8 +114,9 @@ class Historica(Subsistema):
                     and C.cuerpo(p)["id"] == identidad):
                 RE.restaurar_provisional(p, fecha, relojes)
             self.cambiando = False
-        textos.append(tr("Cambias de vida terrenal: {nombre}. Cada persona conserva su edad, sus relaciones y sus pertenencias.").format(
-            nombre=(p.j.nombre + " " + p.j.apellido).strip()))
+        aviso = (tr("Cambias de vida terrenal: {nombre}. Compartes inventario con tu otra vida.") if compartir else
+                 tr("Cambias de vida terrenal: {nombre}. Cada persona conserva su edad, sus relaciones y sus pertenencias."))
+        textos.append(aviso.format(nombre=(p.j.nombre + " " + p.j.apellido).strip()))
         if not E.datos(p).get("revelada"):
             textos.append(tr("Para quien vive esta vida, la otra época todavía es desconocida."))
         return True
