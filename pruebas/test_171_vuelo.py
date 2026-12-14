@@ -710,19 +710,21 @@ def test_aterrizar_a_mano_frustrada_guiada_y_aterrizaje_duro(robot, datos_de_ser
     assert any(f.replace("{campo}", "Aeródromo de Villaseca") in _desde(robot, n) for f in AJ.lista("frases_aterrizaje_duro"))
 
 
-def test_el_menu_de_vuelo_cambiar_de_destino_y_entrar_volando_bajo(robot, datos_de_serie):
+@pytest.mark.parametrize("modo, avance", [("giro", pygame.K_UP), ("brujula", pygame.K_RIGHT)])
+def test_el_menu_de_vuelo_cambiar_de_destino_y_entrar_volando_bajo(robot, datos_de_serie, modo, avance):
     p = _vuelo(robot)
     j = p.j
     v, campo = _aparato(p)
     _despegar(robot, p, v)
     # al borde de la localidad se abre el plan de vuelo, con lo que tienes delante en primer lugar
+    p.cfg["movimiento_aire"] = modo
     v.rumbo, v.x, v.y, v.vel = 90.0, p.mundo.ancho - 8, 300.0, 30.0
-    robot.frames(30, mantener=(pygame.K_UP,))
+    robot.frames(30, mantener=(avance,))
     plan = robot.app.pila[-1]
     assert isinstance(plan, Menu) and plan.titulo.startswith("Plan de vuelo desde Puerto Bravo"), robot.dicho()
     assert plan.opciones[0].texto.startswith(("San Lucero: ", "Cala Brava: ")) and v.vel == 0
     robot.tecla(pygame.K_ESCAPE)                                 # quedarse: no vuelve a salir al instante
-    robot.frames(10, mantener=(pygame.K_UP,))
+    robot.frames(10, mantener=(avance,))
     assert robot.app.pila[-1] is p
     v.x = p.mundo.ancho - 60
     c = _crucero(robot, p, v, "san_lucero")

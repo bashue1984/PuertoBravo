@@ -741,7 +741,7 @@ class Justicia:
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
         presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
-        if _prision_prologo(self):
+        if _prision_prologo(self) or (self.jus_preso() or {}).get("recinto_prision"):
             registros = getattr(self.j, "ciclo_vida", {}).get("sociales", {})
             presos = [x for x in presos if not any(
                 registros.get("prision:" + x["id"], {}).get(k)

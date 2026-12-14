@@ -353,6 +353,8 @@ def menu_prision(p):
             Opcion(lambda: tr("Tu condena y tu conducta. ") + condena_txt(p), ayuda=tr("La conducta mejora con el taller y las ayudas positivas. Las peleas, los favores peligrosos descubiertos y la fuga la empeoran. Las ayudas reconocidas y las donaciones familiares pueden redimir días.")),
             ajuste_edad,
             Opcion(tr("Tus compañeros"), lambda: companeros(p), ayuda=tr("Quién es quién en el módulo y cuánto se fía de ti cada uno.")),
+            Opcion(tr("Recorrer la prisión a pie"), lambda: p.jus_preso() is preso_inicial and p.sis.infancia.recorrer_prision(m),
+                   ayuda=tr("Camina por el módulo y el patio, habla con la gente y usa las instalaciones. G da indicaciones. Escape vuelve a este menú.")),
             Opcion(tr("Salir al menú de pausa: guardar, opciones o salir del juego"), lambda: app.cerrar(m),
                    ayuda=tr("Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.")),
         ]
@@ -473,13 +475,15 @@ def patio(p):
             pelea(p, random.choice(rivales))
 
 
-def _ejercicio(p):
+def _ejercicio(p, vuelta=False):
     preso = p.jus_preso()
     if preso["hoy"].get("ejercicio") == p.dia:
         return p.decir(tr("Hoy ya has hecho ejercicio."), True)
     preso["hoy"]["ejercicio"] = p.dia
     p.son("golpe_aire", cat="interfaz", vol=0.4)
     p.cambiar_animo(3)
+    if vuelta:
+        return p.decir(tr("Has completado el circuito del patio. Ya has hecho el ejercicio de hoy."), True)
     p.decir(tr("Cuarenta flexiones, sesenta abdominales y diez vueltas al patio. Sudas, y por un rato no piensas en nada."), True)
 
 

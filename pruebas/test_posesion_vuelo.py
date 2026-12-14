@@ -17,9 +17,11 @@ from pruebas.test_posesion_agua import _cargar_dict, _fuente, _escena, _zarpar, 
 from pruebas.test_182_trucos import _poner
 
 
-def preparar(robot, modelo="helicoptero"):
+def preparar(robot, modelo="helicoptero", *, truco_alma=None):
     p, q = _preparar(robot)
     _poner(p, "vehiculo_indestructible", "combustible_infinito", "invencible", "inmortal", "pasos_manuales_libres")
+    if truco_alma:
+        _poner(p, truco_alma)
     p.cfg["vuelo_real"] = p.cfg["vuelo_combustible"] = True
     p.cfg["vuelo_descenso"] = "seguro"
     p.cfg["movimiento_vehiculo"] = "giro"
@@ -54,7 +56,7 @@ def despegar(robot, p, q, v):
     assert (q.x, q.y) == (v.x, v.y) and VA.vehiculo(p, q) is v
 
 
-def comprar(p, q, v, campo):
+def comprar(robot, p, q, v, campo):
     assert VA.salir(p, q)
     q.x, q.y = campo.x, campo.y
     b = I.preparar(p, q)
@@ -68,6 +70,10 @@ def comprar(p, q, v, campo):
     p.sis.posesion._cerrar_menus()
     q.x, q.y = v.x, v.y
     assert VA.entrar(p, q, v)
+    # Al salir para comprar, el piloto apagó el motor. Subir no anula esa decisión.
+    assert v.motor_apagado and not v.en_marcha
+    robot.tecla(pygame.K_e)
+    assert not v.motor_apagado and v.en_marcha
 
 
 @pytest.mark.parametrize("modelo", ["helicoptero", "avioneta"])
@@ -132,7 +138,7 @@ def test_fuel_vacio_desciende_con_fisica_real_sin_afectar_alma(robot):
 def test_aterrizar_no_liquida_contratos_radar_o_pagos_del_jugador(robot, modo):
     p, q, v, campo = preparar(robot, "avioneta")
     if modo == "hiperimpulso":
-        comprar(p, q, v, campo)
+        comprar(robot, p, q, v, campo)
     despegar(robot, p, q, v)
     v.vel = 0.
     p.cfg["vuelo_descenso"] = modo
@@ -170,7 +176,7 @@ def test_hiperimpulsor_del_alma_no_sirve_y_el_comprado_respeta_pista_y_dano(robo
     assert v.alt == 0 and VA.vehiculo(p, q) is None
     q.x, q.y = v.x, v.y
     assert VA.entrar(p, q, v)
-    comprar(p, q, v, campo)
+    comprar(robot, p, q, v, campo)
     despegar(robot, p, q, v)
     v.vel = 7.
     xy, salud = (v.x, v.y), v.salud
@@ -310,14 +316,19 @@ def test_fila_aerea_falsa_no_materializa_otra_persona_ni_reabre_control(robot, f
     assert not any(getattr(a, "_rv_id", None) == ident for a in nuevo.vehiculos), "AIRE_RECHAZA_CUSTODIA_FALSA"
 
 
-def test_borde_enter_y_pulsacion_retenida_no_abren_crucero_ni_cambian_alma(robot):
+@pytest.mark.parametrize("rumbo", [0., 90., 180., 270.])
+def test_borde_enter_y_pulsacion_retenida_no_abren_crucero_ni_cambian_alma(robot, rumbo):
     p, q, v, _ = preparar(robot)
     despegar(robot, p, q, v)
     fuente = _fuente(p), _recursos(p)
-    v.x, q.x, v.y, q.y = p.mundo.ancho - .01, p.mundo.ancho - .01, 500., 500.
-    v.rumbo, v.vel = 90., 20.
+    v.x, v.y = q.x, q.y = {
+        0.: (400., p.mundo.alto - .01), 90.: (p.mundo.ancho - .01, 500.),
+        180.: (400., .01), 270.: (.01, 500.),
+    }[rumbo]
+    v.rumbo, v.vel = rumbo, 20.
     robot.frames(1, dt=.05)
-    assert v.x <= p.mundo.ancho and p.app.pila[-1] is p and v.vel == 0.
+    assert 0 <= v.x <= p.mundo.ancho and 0 <= v.y <= p.mundo.alto
+    assert (q.x, q.y) == (v.x, v.y) and p.app.pila[-1] is p and v.vel == 0.
     robot.tecla(pygame.K_RETURN)
     assert p.app.pila[-1] is p and (_fuente(p), _recursos(p)) == fuente
 
@@ -427,10 +438,10 @@ def test_sin_consumo_nativo_continua_en_altura_sin_inventar_perdida(robot):
 
 @pytest.mark.parametrize("modo", ["pista", "edificio"])
 def test_hiper_del_cuerpo_no_presta_los_permisos_de_aterrizar_del_alma(robot, modo):
-    p, q, v, campo = preparar(robot, "avioneta")
-    comprar(p, q, v, campo)
+    p, q, v, campo = preparar(robot, "avioneta", truco_alma="aterrizar_donde_sea")
+    comprar(robot, p, q, v, campo)
     despegar(robot, p, q, v)
-    _poner(p, "aterrizar_donde_sea")
+    assert p.truco_fuente("aterrizar_donde_sea") and not p.truco("aterrizar_donde_sea")
     p.cfg["vuelo_descenso"] = "hiperimpulso"
     punto = next((x, y) for x in range(60, int(p.mundo.ancho), 30)
                  for y in range(60, int(p.mundo.alto), 30)
@@ -504,7 +515,7 @@ def test_caida_colisiona_con_otro_cuerpo_y_no_atribuye_el_impacto_al_alma(robot)
 
 @pytest.mark.parametrize("bloqueo", ["cerrada", "ocupada", "servicio", "convertida", "tren"])
 def test_entrada_aerea_no_hereda_llaves_controladores_ni_conversiones_del_alma(robot, bloqueo):
-    p, q, v, _ = preparar(robot)
+    p, q, v, _ = preparar(robot, truco_alma="entrar_en_cualquiera")
     assert VA.salir(p, q)
     q.x, q.y = v.x, v.y
     if bloqueo == "cerrada":
@@ -517,7 +528,7 @@ def test_entrada_aerea_no_hereda_llaves_controladores_ni_conversiones_del_alma(r
         v._truco_modelo = dict(v.modelo)
     else:
         v.modelo = dict(v.modelo, ferroviario=True)
-    _poner(p, "entrar_en_cualquiera")
+    assert p.truco_fuente("entrar_en_cualquiera") and not p.truco("entrar_en_cualquiera")
     assert not VA.entrar(p, q, v)
     assert q in p.personas and not v.pasajeros and p.j.veh is None
 

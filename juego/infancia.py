@@ -131,6 +131,9 @@ class Infancia(Subsistema):
         C.estado(self.p)["muerte_pendiente"] = True
         return C.procesar_muerte(self.p)
 
+    def recorrer_prision(self, menu):
+        return prision_prologo.abrir(self.p, menu_adulto=menu)
+
     def bloquear(self):
         if self.datos.get("fase") == "adulta" and self.datos.get("amistad_liberada"):
             self.p.sis.amistad_infancia.restaurar()

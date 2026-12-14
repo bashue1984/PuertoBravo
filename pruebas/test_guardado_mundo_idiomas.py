@@ -54,7 +54,11 @@ def _cargar_y_viajar(robot, idioma, monkeypatch):
         assert p.j.calzado == i18n.tr("zapatillas de calle"), "calzado aparcado sin localizar"
         assert casa.id in p.j.propiedades and p.j.empresa[casa.id] == empresa
         assert all(S._mundo_viaje(p, antes, 3, "presente", "1929", presente, pasado, salida).values())
-        # La falta de empleados sigue impidiendo ampliar el horario; una enum traducida lo eludiría.
+        # Un antiguo propietario encargado puede cubrir el horario sin plantilla.
+        # Ningún otro campo cambia, y otra pulsación restaura el registro entero.
+        assert empresa["antiguo_propietario"] and not empresa["emp"]
+        p.hon_horario(casa)
+        assert p.j.empresa[casa.id] == dict(empresa, horario="ampliado")
         p.hon_horario(casa)
         assert p.j.empresa[casa.id] == empresa
     finally:

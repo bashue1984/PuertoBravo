@@ -73,7 +73,10 @@ def mover(self, v, dt, t, actor=None, caida=None):
     nx, ny = v.x + sx * v.vel * dt, v.y + sy * v.vel * dt
     s = self.mundo.superficie(nx, ny)
     if v.modelo.get("vuela") and float(getattr(v, "alt", 0.0)) > 0 and not agua_libre.en_agua(self, v):
-        if s == "fuera" or (mar and not (0 <= nx <= self.mundo.ancho and 0 <= ny <= self.mundo.alto)):
+        # La acera exterior sigue siendo transitable a pie, pero no amplía el espacio aéreo.
+        if s == "fuera" or not (0 <= nx <= self.mundo.ancho and 0 <= ny <= self.mundo.alto):
+            v.x = max(0., min(v.x, self.mundo.ancho))
+            v.y = max(0., min(v.y, self.mundo.alto))
             if self.vuelo_real():                            # el borde de la localidad: de aquí sale la travesía a otra
                 self.vuelo_borde(v, actor=actor)
                 return
