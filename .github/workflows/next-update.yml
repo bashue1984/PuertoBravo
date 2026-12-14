@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [choice, prologue, academy, stores]
+        group: [last, checks]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"choice":["pruebas/test_ultima_decision.py","pruebas/test_herencias_hogares.py","pruebas/test_compraventa_familiar.py","pruebas/test_amistad_infancia.py","pruebas/test_nucleo_espiritu.py","pruebas/test_nucleo_leal.py"],"prologue":["pruebas/test_infancia_familia.py","pruebas/test_infancia_familia_adulta.py","pruebas/test_infancia_integracion.py","pruebas/test_familia_contactos_hogares.py","pruebas/test_familia_cuidados.py","pruebas/test_contactos_vivos.py"],"academy":["pruebas/test_tiempos_academia.py","pruebas/test_consulta_comercio.py","pruebas/test_cursos_sin_espera.py","pruebas/test_busqueda_salto_npc.py","pruebas/test_necesidades_npc.py","pruebas/test_186_clientela.py","pruebas/test_ritmo_inmuebles.py"],"stores":["pruebas/test_comercio_local.py","pruebas/test_menus_comercio_local.py","pruebas/test_rutinas_vehiculos.py","pruebas/test_infancia_compras.py"]}
+          suites = {"last":["pruebas/test_ultima_decision_fisica.py","pruebas/test_ultima_decision.py","pruebas/test_herencias_hogares.py","pruebas/test_compraventa_familiar.py","pruebas/test_amistad_infancia.py","pruebas/test_nucleo_espiritu.py","pruebas/test_nucleo_leal.py"],"checks":["pruebas/test_combate_interiores.py","pruebas/test_familia_cuidados.py","pruebas/test_nucleo_agenda.py","pruebas/test_nucleo_bajas.py","pruebas/test_nucleo_banda_cuerpo.py","pruebas/test_nucleo_combate.py","pruebas/test_nucleo_equipo_especial.py","pruebas/test_nucleo_espiritu.py","pruebas/test_nucleo_leal.py","pruebas/test_nucleo_lealtad_banda.py","pruebas/test_nucleo_poblacion.py","pruebas/test_nucleo_regalos.py","pruebas/test_nucleo_riesgos_banda.py","pruebas/test_nucleo_salida_banda.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
@@ -197,9 +197,6 @@ jobs:
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
           print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
-      - name: Report lesson and purchase timings
-        if: ${{ always() && matrix.group == 'academy' }}
-        run: python -m pytest -s -q pruebas/test_tiempos_academia.py pruebas/test_ritmo_inmuebles.py
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

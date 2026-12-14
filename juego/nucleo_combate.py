@@ -8,6 +8,7 @@ import random
 from . import nucleo_estado as NE
 from .trucos_ajustes import AJ
 from .entidades import Persona
+from .estado_infancia import activa as infancia_activa
 
 
 @cache
@@ -15,6 +16,45 @@ def _dependencias():
     """Se resuelven al jugar: trucos importa este módulo antes de sistemas.Local."""
     from . import ciclo_vida as C, necesidades_npc as N, justicia_npc as J, inventario_npc as I, trucos_armas as A, trucos_robo as R
     return SimpleNamespace(C=C, N=N, J=J, I=I, A=A, R=R)
+
+
+def ultima_decision(p, q, *, derribado=False):
+    """Solo en una baja confirmada, antes de retirar al actor de los vivos."""
+    decidir = getattr(getattr(getattr(p, "sis", None), "nucleo", None), "ultima_decision", None)
+    if (not callable(decidir) or not isinstance(q, Persona) or q.muerto
+            or getattr(q, "inofensivo", False) or getattr(q, "deportivo", False)
+            or getattr(getattr(p, "app", None), "partida", None) is not p
+            or not callable(getattr(p, "online_activo", None)) or not callable(getattr(p, "es_anfitrion", None))
+            or not NE.local(p) or NE.estate(p, q)):
+        return False
+    c = getattr(q, "ciclo_vida", None)
+    if not isinstance(c, dict) or not c.get("id"):
+        if not infancia_activa(p):
+            return False
+        c = None
+    elif (c.get("muerto") or c.get("desaparecido")
+          or getattr(p, "_rn_lesion_en_curso", None) is q and isinstance(c.get("agonia"), dict)
+          and c["agonia"].get("restante") == 0):
+        return False  # El último minuto natural ya lo resolvió el reloj.
+    d = _dependencias()
+    # El primer golpe de un aliado no es mortal. Al segundo, aunque siga
+    # vivo, sus cero puntos lo ocultan de la lista de actores del núcleo.
+    salud = q.salud
+    if derribado and salud == 0:
+        q.salud = 1.
+    acepto = False
+    try:
+        if not d.N.humano(q) or not any(a is q for a in d.N.actores(p)):
+            return False
+        if c is None:
+            c = d.C.cuerpo(p, q)
+        acepto = decidir(c, q=q) is True
+        if acepto and derribado:
+            q.noqueado = 0.
+        return acepto
+    finally:
+        if derribado and not acepto:
+            q.salud = salud
 
 
 def golpe(p, autor, victima, dano):

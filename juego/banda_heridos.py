@@ -118,6 +118,8 @@ class Heridos(Subsistema):
             if not NM.morir(p, ficha, "violencia", actor=a):
                 return
         else:
+            if NC.ultima_decision(p, a, derribado=True):
+                return
             a.muerto = True
             a.noqueado = 0.0
             a.t_estado = p.t

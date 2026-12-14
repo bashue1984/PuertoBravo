@@ -693,7 +693,6 @@ class Combate:
         if not defensa_propia.local(self):
             defensa = bool(self.es_agresor(p) and not getattr(p, "provocado", False)
                            and p.tag in (None, "evento") and p.tipo not in ("civil", "policia"))
-        trucos_robo.antes_de_dano(self, p, dano)                 # el bolsillo se vacía antes del contacto o cualquier baja
         if p.tipo in ("aliado", "perro"):                        # los tuyos: solo con fuego amigo, y sin volverse enemigos a la primera
             self.herir_amigo(p, dano)
             return
@@ -708,13 +707,18 @@ class Combate:
         dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado)  # el crecimiento de una explosión ya se aplicó antes de la distancia
         dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if getattr(self, "_cosechando", None) is not p and self.se_rinde_con(p, dano):  # la recolección confirmada es letal
+            trucos_robo.antes_de_dano(self, p, dano)
             return
         recinto = getattr(self, "_combate_interior", None)
         if (getattr(p, "prision_id", None) and dano > 0 and not defensa and getattr(self, "_cm_autor_npc", None) is None
                 and not getattr(self, "_riesgo_sin_testigo", False) and hasattr(recinto, "infraccion_prision")):
             recinto.infraccion_prision(p)
         if self.sis.noqueo.al_golpe(p, dano, atropello):
+            trucos_robo.antes_de_dano(self, p, dano)
             return
+        if dano >= p.salud and NC.ultima_decision(self, p):
+            return
+        trucos_robo.antes_de_dano(self, p, dano)                 # antes del daño, salvo si acaba de incorporarse al núcleo
         if not getattr(self, "_riesgo_sin_testigo", False):
             p.activo = True                                      # solo un autor identificado provoca una respuesta contra él
         p.salud -= dano
@@ -954,6 +958,8 @@ class Combate:
                         if q not in self.personas:
                             self.personas.append(q)
                     continue
+                if NC.ultima_decision(self, q):
+                    continue  # La salida de supervivientes se encarga de este mismo pasajero.
                 trucos_robo.antes_de_dano(self, q, max(1, q.salud))
                 q.muerto = True
                 causas_combate.baja(self, q, True)

@@ -286,6 +286,8 @@ class Calle:
         visto = justicia_npc.testigo_actual(self)
         if visto is None:
             visto = justicia_npc.observado(self, autor, e)
+        if dano >= e.salud and NC.ultima_decision(self, e):
+            return
         NC.antes_dano(self, autor, e)
         if not NE.miembro(self, autor) and trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
             trucos_robo.antes_de_dano(self, e, dano)

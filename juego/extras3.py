@@ -2,7 +2,7 @@
 from . import contenido
 from . import negocio_legalidad as NL
 from .i18n import tr
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
 import math
 import random
 
@@ -100,6 +100,9 @@ class Extras3:
             else:
                 self.decir(tr('¡Le has dado a {nombre}! Gañe y se encoge. Ten cuidado: si le das otra vez, dejará de fiarse de ti.').format(nombre=(p.nombre)), True)
             return
+        if dano >= p.salud and NC.ultima_decision(self, p):
+            return
+        trucos_robo.antes_de_dano(self, p, dano)
         if self.t - getattr(p, "t_agravio", -999.0) > 120:        # con el tiempo se olvida
             p.agravios = 0
         p.agravios = getattr(p, "agravios", 0) + int(not getattr(self, "_riesgo_sin_testigo", False))
