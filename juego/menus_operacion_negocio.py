@@ -14,8 +14,9 @@ def opciones(p, l, padre, permiso=None):
     real = NL.origen(p, l)
     if real is None or not NL.disponible(p, real):
         return []
+    from . import ciclo_vida
     j, mundo, vehiculo = p.j, p.mundo, p.j.veh
-    cuerpo, control = j.ciclo_vida.get("jugador", {}).get("id"), PE.firma(p)
+    cuerpo, control = ciclo_vida.cuerpo(p)["id"], PE.firma(p)
     firma = NL.firma(p, real)
 
     def vigente():

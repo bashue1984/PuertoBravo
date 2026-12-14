@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [layout, air, family, transfer]
+        group: [cleanup, business, family, life]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"layout":["pruebas/test_plano_prision.py","pruebas/test_poblacion_prision.py","pruebas/test_prision_prologo.py","pruebas/test_favores_prision.py","pruebas/test_181_justicia_carcel.py"],"air":["pruebas/test_posesion_vuelo.py","pruebas/test_171_vuelo.py","pruebas/test_movilidad_aterrizaje.py","pruebas/test_movilidad_hiperimpulso.py","pruebas/test_movilidad_hiperimpulso_tienda.py"],"family":["pruebas/test_infancia_actualidad.py","pruebas/test_guardado_mundo_idiomas.py","pruebas/test_direccion_negocios.py"],"transfer":["pruebas/test_posesion_agua.py","pruebas/test_posesion_controles.py","pruebas/test_posesion_interiores.py","pruebas/test_posesion_limites.py","pruebas/test_posesion_nucleo.py"]}
+          suites = {"cleanup":["pruebas/test_limpieza_automatica.py","pruebas/test_181_limpieza.py","pruebas/test_187_limpieza_g.py","pruebas/test_cheats_trabajos.py","pruebas/test_limpieza_componentes.py","pruebas/test_recogida_mapa.py","pruebas/test_vigilancia_limpieza.py"],"business":["pruebas/test_operacion_negocio.py","pruebas/test_direccion_negocios.py","pruebas/test_patrimonio_epocas.py","pruebas/test_180_negocios.py","pruebas/test_186_negocios_mas.py","pruebas/test_187_negocios_vivos.py","pruebas/test_180_locales.py"],"family":["pruebas/test_infancia_integracion.py","pruebas/test_infancia_familia_adulta.py"],"life":["pruebas/test_ciclo_vida.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

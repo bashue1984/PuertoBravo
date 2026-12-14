@@ -26,6 +26,8 @@ import math
 import random
 
 from . import gente as G
+from . import recogida_automatica, trucos_supervivencia, trucos_trabajos
+from .menus import Menu, Opcion
 from .ajustes import Ajustes
 
 AJ = Ajustes("limpieza", {
@@ -159,7 +161,6 @@ def _al_juego(p):
 # ============================================================================ los menús de los lugares
 def opciones_contenedor(p, refrescar=None):
     """Dejar la bolsa de basura en el contenedor de la cooperativa: cobrando o como buena acción."""
-    from .menus import Opcion
     if not p.cfg["limpieza_agua"]:
         return []
     bolsa = p.limpieza_estado()["bolsa"]
@@ -182,34 +183,84 @@ def opciones_contenedor(p, refrescar=None):
     return out
 
 
+def _automatica(p):
+    return (p.cfg["limpieza_agua"] and trucos_trabajos.local(p)
+            and trucos_supervivencia.activo(p, "recoger_todo"))
+
+
+def _aceptacion(p, l, z):
+    """Ambas opciones de esta oferta comparten un único recibo de aceptación."""
+    j, mundo, veh = p.j, p.mundo, p.j.veh
+    trabajo, mision, servidor = p.trabajo, p.mision, p.en_servidor
+    automatica = _automatica(p)
+    pos, paso = p.pos(), (mision or {}).get("paso")
+    usada = False
+
+    def vigente():
+        return (p.app.partida is p and p.j is j and p.mundo is mundo and p.j.veh is veh
+                and p.mision is mision and p.trabajo is trabajo and p.en_servidor == servidor
+                and (not automatica or (mision or {}).get("paso") == paso)
+                and p.cfg["limpieza_agua"] and j.salud > 0 and _automatica(p) == automatica
+                and (l is None or p.lugares.get(l.id) is l and l.mapa == mundo.id))
+
+    def opcion(texto, pagado, ayuda):
+        def aceptar():
+            nonlocal usada
+            if (usada or not vigente() or not p.app.pila or automatica and p.pos() != pos
+                    or fila not in getattr(p.app.pila[-1], "opciones", ())):
+                return
+            usada = True
+            if automatica:
+                p.app.cerrar(p.app.pila[-1])
+            else:
+                _al_juego(p)
+            if vigente():
+                p.empezar_limpieza(z, pagado, l, desde_menu=True)
+
+        if automatica:
+            ayuda = tr("La recogida automática retira la basura al aceptar, incluida la del fondo. Puedes quedarte en tierra sin interrumpir tu misión, tu trabajo ni el GPS.")
+            ayuda += " " + (tr("Cobras por peso y recibes la prima por la ronda completa.") if pagado else
+                            tr("Recibes prestigio por cada pieza y por la ronda completa, sin cobrar dinero."))
+        fila = Opcion(texto, aceptar, ayuda=ayuda)
+        return fila
+
+    return opcion
+
+
 def opciones_trabajo(p, l=None, zona=None):
     """Coger el trabajo de limpieza de una zona de agua, pagado o de voluntario, o dejarlo."""
-    from .menus import Opcion
     if not p.cfg["limpieza_agua"]:
         return []
     t = p.trabajo
     if t and t.get("tipo") == "limpieza":
-        return [Opcion(tr("Dejar la limpieza"), lambda: (_al_juego(p), p.terminar_trabajo(p.limpieza_resumen(t, tr("Dejas la limpieza.")))),
-                       ayuda=tr("Se acaba la ronda. Lo que ya has recogido cuenta y está cobrado."))]
+        def dejar():
+            if (p.app.partida is p and p.trabajo is t and p.app.pila
+                    and fila in getattr(p.app.pila[-1], "opciones", ())):
+                _al_juego(p)
+                if p.trabajo is t:
+                    p.terminar_trabajo(p.limpieza_resumen(t, tr("Dejas la limpieza.")))
+        fila = Opcion(tr("Dejar la limpieza"), dejar,
+                      ayuda=tr("Se acaba la ronda. Lo que ya has recogido cuenta y está cobrado."))
+        return [fila]
     z = zona or p.limpieza_zona_lugar(l)
     estado = Opcion(lambda: tr("{zona}: el agua está {estado}").format(zona=z["nombre"][:1].upper() + z["nombre"][1:], estado=estado_txt(p.limpieza_valor(z))),
                     ayuda=tr("Cuanto más limpia, menos basura sacas pescando y más peces buenos pican. Si nadie limpia, empeora un poco cada día."))
     out = [estado]
+    oferta = _aceptacion(p, l, z)
     if p.en_servidor:
         out.append(Opcion(tr("Limpieza pagada: no se puede en un servidor"), ayuda=tr("En un servidor en línea la limpieza no se paga: el dinero lo lleva el servidor. Puedes hacerla de voluntario.")))
     else:
-        out.append(Opcion(tr("Limpiar el agua, pagado: {e} euros el kilo y {prima} por la ronda completa").format(e=AJ.entero("euros_kilo"), prima=AJ.entero("prima_ronda")),
-                          lambda: (_al_juego(p), p.empezar_limpieza(z, True, l)),
+        out.append(oferta(tr("Limpiar el agua, pagado: {e} euros el kilo y {prima} por la ronda completa").format(e=AJ.entero("euros_kilo"), prima=AJ.entero("prima_ronda")),
+                          True,
                           ayuda=tr("Recoges la basura que flota de oído: cada pieza suena desde donde está y el GPS te lleva a la más cercana. En el mar, desde un barco o nadando, y la del fondo, buceando con la X; "
                                    "en un río o un lago, a pie por la orilla. Se paga por peso, con un extra al acabar la ronda.")))
-    out.append(Opcion(tr("Limpiar el agua de voluntario"), lambda: (_al_juego(p), p.empezar_limpieza(z, False, l)),
+    out.append(oferta(tr("Limpiar el agua de voluntario"), False,
                       ayuda=tr("La misma ronda, sin cobrar: cada pieza sube tu prestigio con los vecinos, y la ronda completa, más.")))
     return out
 
 
 def opciones_balneario(p, l):
     """Los baños de un balneario de una zona con misión (la Poza del Río Frío), cuando ya están abiertos: gratis para quien echó a los que vertían."""
-    from .menus import Opcion
     z = next((z for z in ZONAS if z["balneario"] == l.id and z["mision"]), None)
     if not p.cfg["limpieza_agua"] or z is None or z["mision"] not in p.completadas or p.limpieza_cerrado(l):
         return []
@@ -372,22 +423,51 @@ class Limpieza:
             self.cambiar_ciudadania(kg * AJ("coop_prestigio_kilo"))
 
     # ------------------------------------------------------------------ el trabajo de limpieza
-    def empezar_limpieza(self, z, pagado, l=None, centro=None, n=None, origen=None):
-        """Una ronda de limpieza en una zona. En el mar, si estás en tierra, espera a que zarpes y llegues a la zona."""
+    def empezar_limpieza(self, z, pagado, l=None, centro=None, n=None, origen=None, *, desde_menu=False):
+        """La oferta automática se liquida aparte. Vertidos y recorridos en marcha conservan sus etapas."""
         j = self.j
-        if self.mision:
+        if not self.cfg["limpieza_agua"] or j.salud <= 0 or getattr(self, "_limpieza_inmediata", None) is not None:
+            return
+        # Una ronda interna en el mar sin punto de contratación conserva la recogida en el siguiente paso.
+        inmediata = (origen is None and centro is None and n is None and _automatica(self)
+                     and (desde_menu or l is not None or self.mundo.tipo != "mar" or bool(self.mision) or bool(self.trabajo)))
+        if self.mision and not inmediata:
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return
         if j.estrellas:
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return
-        if self.trabajo:
+        if self.trabajo and not inmediata:
             self.terminar_trabajo(None)
         pagado = bool(pagado) and not self.en_servidor
         t = {"tipo": "limpieza", "zona": z["id"], "pagado": pagado, "piezas": [], "n": 0, "total": 0, "kilos": 0.0, "ganado": 0, "limite": None,
              "fase": "zarpar", "t_ping": 0.0, "mapa": None, "avisado": None, "gps_de": None, "cuantas": n, "origen": origen, "lugar_id": l.id if l is not None else None}      # el sitio donde se empezó, por su id: «lugar» es el destino del GPS de los trabajos (foro 1097)
-        self.trabajo = t
+        if inmediata:
+            z = self.limpieza_zona_id(t["zona"])
+            if (self.app.partida is not self or (self.trabajo or {}).get("tipo") == "limpieza"
+                    or (self.mision or {}).get("abriendo") or not z or z["id"] != t["zona"]
+                    or not self._limpieza_sitio_aqui(z)):
+                return
+            if l is not None and (l.mapa != self.mundo.id or self.lugares.get(l.id) is not l
+                                  or self.limpieza_zona_lugar(l)["id"] != z["id"]):
+                return
         mar = next((s for s in z["sitios"] if s["mapa"] in self.mapas and self.mapas[s["mapa"]].tipo == "mar"), None)
+        if inmediata:
+            mapa = self.mapas[mar["mapa"]] if mar else self.mundo
+            if mapa is not self.mundo:
+                centro = mar["xy"] or (mapa.ancho / 2, mapa.alto / 2)
+            self._limpieza_inmediata = t
+            try:
+                self._limpieza_repartir(t, z, centro, mapa=mapa)
+                with recogida_automatica.capacidad(self):
+                    for q in list(t["piezas"]):
+                        if self.j is not j or not _automatica(self) or j.salud <= 0:
+                            break
+                        self._limpieza_recoger(t, z, q)
+            finally:
+                del self._limpieza_inmediata
+            return
+        self.trabajo = t
         if centro is None and mar is not None and self.mundo.id != mar["mapa"]:
             t["texto"] = AJ.frase("frases_ronda_zarpa", zona=z["nombre"])
             self.son("notificacion", cat="interfaz")
@@ -398,11 +478,11 @@ class Limpieza:
     def _limpieza_sitio_aqui(self, z):
         return next((s for s in z["sitios"] if s["mapa"] == self.mundo.id), None)
 
-    def _limpieza_repartir(self, t, z, centro=None):
+    def _limpieza_repartir(self, t, z, centro=None, *, mapa=None):
         """Pone las piezas de la ronda alrededor: en el agua, si es el mar; en la orilla, si es un río, un lago o un puerto."""
-        m = self.mundo
+        m = mapa if mapa is not None else self.mundo
         x, y = self.pos()
-        s = self._limpieza_sitio_aqui(z)
+        s = next((sitio for sitio in z["sitios"] if sitio["mapa"] == m.id), None)
         en_mar = m.tipo == "mar"
         agua = "mar"
         if not en_mar:
@@ -432,15 +512,22 @@ class Limpieza:
                 continue
             for _ in range(max(0, cuantas)):
                 b = random.choices(ops, weights=[b["peso"] for b in ops])[0]
-                pos = self._limpieza_punto(centro, en_mar, t.get("origen") == "vertido")
+                pos = self._limpieza_punto(centro, en_mar, t.get("origen") == "vertido", mapa=m)
                 if pos is None:
                     continue
                 piezas.append({"id": b["id"], "nombre": b["nombre"], "kg": round(b["kg"] * random.uniform(0.8, 1.25), 2), "x": pos[0], "y": pos[1],
                                "fondo": donde == "fondo", "objetos": list(b["objetos"])})
+        inmediata = getattr(self, "_limpieza_inmediata", None) is t
         if not piezas:
-            self.terminar_trabajo(tr("Aquí no hay sitio donde buscar basura."))
+            texto = tr("Aquí no hay sitio donde buscar basura.")
+            if inmediata:
+                self.decir(texto, True)
+            else:
+                self.terminar_trabajo(texto)
             return
         t.update(piezas=piezas, total=len(piezas), mapa=m.id, fase="ronda", t_ping=0.0)
+        if inmediata:
+            return
         texto = AJ.frase("frases_ronda_empieza", zona=z["nombre"], n=len(piezas))
         fondo = sum(1 for q in piezas if q["fondo"])
         if fondo:
@@ -449,8 +536,8 @@ class Limpieza:
         self.decir(texto)
         self._limpieza_siguiente(t)
 
-    def _limpieza_punto(self, centro, en_mar, cerca=False):
-        m = self.mundo
+    def _limpieza_punto(self, centro, en_mar, cerca=False, *, mapa=None):
+        m = mapa if mapa is not None else self.mundo
         a_min, a_max = (AJ("ronda_min"), AJ("ronda_max")) if en_mar else (AJ("orilla_min"), AJ("orilla_max"))
         if cerca:                                                # lo que acaban de tirar: cerca, pero no encima de ti
             a_min, a_max = (12.0, 30.0) if en_mar else (4.0, 12.0)
@@ -563,9 +650,8 @@ class Limpieza:
 
     def limpieza_recoger_todo(self):
         """Recoge una tanda ya activa; no mueve plazos, vertidos ni viajes."""
-        from .trucos_supervivencia import activo
         t = self.trabajo
-        if (not (activo(self, "recoger_hallazgos") or activo(self, "recoger_todo")) or not t or t.get("tipo") != "limpieza"
+        if (not (trucos_supervivencia.activo(self, "recoger_hallazgos") or trucos_supervivencia.activo(self, "recoger_todo")) or not t or t.get("tipo") != "limpieza"
                 or t.get("fase") == "zarpar" or t.get("mapa") != self.mundo.id or not t.get("piezas")):
             return False
         z = self.limpieza_zona_id(t.get("zona"))
@@ -580,12 +666,17 @@ class Limpieza:
         return True
 
     def _limpieza_recoger(self, t, z, q):
-        if self.trabajo is not t or q not in t["piezas"]:
+        inmediata = getattr(self, "_limpieza_inmediata", None) is t
+        if (not inmediata and self.trabajo is not t) or q not in t["piezas"]:
             return
         t["piezas"].remove(q)
         t["n"] += 1
         t["kilos"] = round(t["kilos"] + q["kg"], 2)
-        self.son("basura_chatarra" if q["fondo"] else "basura_sacar", xy=(q["x"], q["y"]), vol=0.9)
+        if inmediata:
+            if t["n"] == 1:
+                self.son("basura_sacar", vol=0.9)
+        else:
+            self.son("basura_chatarra" if q["fondo"] else "basura_sacar", xy=(q["x"], q["y"]), vol=0.9)
         self._limpieza_quitar(z, q["kg"], hablar=False)
         texto = AJ.frase("frases_pieza_fondo" if q["fondo"] else "frases_pieza", nombre=q["nombre"], kilos=kilos_txt(q["kg"]))
         if t["pagado"]:
@@ -595,7 +686,8 @@ class Limpieza:
             texto += " " + tr("{euros} euros.").format(euros=euros)
         else:
             self.cambiar_ciudadania(AJ("voluntario_pieza"))
-        self.decir(texto)
+        if not inmediata:
+            self.decir(texto)
         if q["fondo"] and random.random() * 100 < AJ("tesoro_pct"):
             from . import mochila
             ident = random.choice(q["objetos"]) if q["objetos"] else (mochila.de("buceo") or {}).get("id")
@@ -604,7 +696,8 @@ class Limpieza:
                 self.son("recoger", cat="interfaz")
                 self.decir(AJ.frase("frases_tesoro", cosa=o["nombre"]))
         if t["piezas"]:
-            self._limpieza_siguiente(t)
+            if not inmediata:
+                self._limpieza_siguiente(t)
             return
         self.limpieza_estado()["rondas"] = int(self.limpieza_estado().get("rondas", 0)) + 1
         self.app.son("mision_ok")
@@ -621,9 +714,12 @@ class Limpieza:
             self.son("donativo", cat="interfaz")
             self.cambiar_ciudadania(AJ("voluntario_ronda"))
         self.limpieza_cambiar(z, 0.0)                                # que diga cómo queda el agua si ha cambiado de grado
+        if inmediata:
+            # Una aceptación no abre otra oferta ni cancela el GPS o el turno de otro oficio.
+            self.decir(self.limpieza_resumen(t, tr("Recogida automática. ") + fin))
+            return
         self.terminar_trabajo(self.limpieza_resumen(t, fin))
         if not t.get("origen"):
-            from . import trucos_trabajos
             trucos_trabajos.completado(self, "limpieza", {"zona": z["id"], "pagado": t["pagado"],
                                                         "lugar": t.get("lugar"), "cuantas": t.get("cuantas"), "veh": self.j.veh})
 
@@ -699,12 +795,10 @@ class Limpieza:
         return out
 
     def limpieza_bolsa_capacidad(self):
-        from .trucos_supervivencia import capacidad
-        return capacidad(self, AJ.entero("bolsa_max"), len(self.limpieza_estado()["bolsa"]))
+        return trucos_supervivencia.capacidad(self, AJ.entero("bolsa_max"), len(self.limpieza_estado()["bolsa"]))
 
     def limpieza_bolsa_tope_txt(self):
-        from .trucos_supervivencia import activo
-        return tr("sin límite") if activo(self, "capacidad_ilimitada") else str(AJ.entero("bolsa_max"))
+        return tr("sin límite") if trucos_supervivencia.activo(self, "capacidad_ilimitada") else str(AJ.entero("bolsa_max"))
 
     def limpieza_txt(self):
         d = self.limpieza_estado()
@@ -730,7 +824,6 @@ class Limpieza:
 
     def vertido(self):
         """Alguien tira basura cerca del agua donde estás. Devuelve el vertido, o None si aquí no hay agua cerca."""
-        from .menus import Menu, Opcion
         m = self.mundo
         x, y = self.pos()
         if m.tipo == "mar":

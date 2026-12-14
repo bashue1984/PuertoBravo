@@ -37,8 +37,11 @@ def _menu_lugar(p, l, ops, intro=None):
         return lista + MON.opciones(p, l, lambda: m)
 
     if not p.imp_tuyo(l) and isinstance(ops, list):
+        # Los servicios del local pueden estrenar el ciclo de vida al crear el
+        # menú. Vincula la oferta al comprador real antes de añadirlos.
+        from . import ciclo_vida
         j, mundo, precio = p.j, p.mundo, l.get("precio")
-        cuerpo = j.ciclo_vida.get("jugador", {}).get("id")
+        cuerpo = ciclo_vida.cuerpo(p)["id"]
 
         def proteger(accion):
             def ejecutar():

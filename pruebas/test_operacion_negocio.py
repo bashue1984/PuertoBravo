@@ -47,6 +47,28 @@ def test_plazos_nativos_sin_entrada_en_local_criminal(robot, lid, abrir):
     assert p.imp_tuyo(l) and NL.legalizado(p, l)
 
 
+def test_oferta_inicial_sigue_al_comprador_y_caduca_al_cambiar_de_cuerpo(robot):
+    p = _partida(robot)
+    _poner(p, "negocios_a_plazos")
+    l = p.lugares["nave_exportacion"]
+    p.j.dinero = 100000
+    p.j.ciclo_vida.clear()
+    MI.exportacion(p, l)
+    m = p.app.pila[-1]
+    compra = next(o.accion for o in m.opciones if o.texto.startswith("Comprar la nave"))
+    plazos = next(o.accion for o in m.opciones if o.texto.startswith("Comprarlo a plazos"))
+    cuerpo = p.j.ciclo_vida["jugador"]
+    assert cuerpo["id"]
+    cuerpo["id"] = "otro-comprador"
+    compra()
+    plazos()
+    assert not p.imp_tuyo(l) and not TM.deuda_total(p) and p.j.dinero == 100000
+    robot.tecla(pygame.K_ESCAPE)
+    MI.exportacion(p, l)
+    _elegir(robot, "Comprar la nave")
+    assert p.imp_tuyo(l) and p.j.dinero == 100000 - l.get("precio")
+
+
 def test_hipoteca_normal_es_del_local_y_no_se_duplica(robot, monkeypatch):
     p = _partida(robot, trucos=False)
     p.j.dinero = 10000000
@@ -67,6 +89,9 @@ def test_dos_sentidos_desde_el_menu_y_un_solo_pedido_diario(robot):
     l = p.lugares["almacen_contrabando"]
     assert p.imp_comprar(l)[0]
     p.con()["cajas"], p.con()["valor"] = 3, 600.
+    # La primera lectura del menú genera las rutas del día. Inclúyelas en la
+    # instantánea para comprobar que ninguna conversión las vuelve a sortear.
+    p.con_rutas_hoy()
     antes = copy.deepcopy(p.con())
     MI.contrabando(p, l)
     _elegir(robot, "Gestionar actividad y mercancía")
