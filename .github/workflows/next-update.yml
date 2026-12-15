@@ -52,9 +52,6 @@ jobs:
             data/idiomas
             data/docs
             data/mods
-            data/voces
-            data/sonidos
-            componentes_extra
             traduccion
             docs
       - uses: actions/checkout@v4
@@ -161,7 +158,7 @@ jobs:
               sets["html"]+=1
               return m
           def content(f):
-              if f in {"herramientas/probar_rapido.py","juego/tipos_lugar.py","pruebas/test_223_issues188_189_lista_lugares.py","juego/__init__.py"}:
+              if f in {"compilar.bat","herramientas/probar_rapido.py","juego/tipos_lugar.py","pruebas/test_223_issues188_189_lista_lugares.py","juego/__init__.py"}:
                   return read("dev",f)
               if f.startswith(("data/sonidos/","componentes_extra/sonidos_","data/voces/")):
                   if f.endswith(".flac") and f in dev and dev.get(f)!=old.get(f):
@@ -205,9 +202,17 @@ jobs:
               assert not Path(f).is_absolute() and ".." not in Path(f).parts and not f.startswith("-")
               dst=Path("dev")/f
               assert dst.resolve().is_relative_to(Path("dev").resolve()) and not dst.is_symlink()
-              data=tune(f,content(f))
+              try:
+                  data=tune(f,content(f))
+                  if b"<<<<<<< mine" in data: raise ValueError("conflict markers")
+                  if not data and read("up",f): raise ValueError("unexpected empty")
+                  if f.endswith(".json"): json.loads(data.decode("utf-8-sig"))
+              except Exception as e:
+                  print("BLOCKER",f,type(e).__name__,str(e)[:110])
+                  pending.append(f)
+                  continue
               if data==read("dev",f): continue
-              assert data and b"<<<<<<< mine" not in data,f
+          
               if f.endswith(".py"):
                   try:
                       mod=ast.parse(data,filename=f)
@@ -220,7 +225,6 @@ jobs:
                       print("SYNTAX",f,e.lineno,e.msg)
                       print("\n".join(data.decode().splitlines()[max(0,e.lineno-6):e.lineno+2])[:1100])
                       pending.append(f)
-              if f.endswith(".json"): json.loads(data.decode("utf-8-sig"))
               dst.parent.mkdir(parents=True,exist_ok=True)
               dst.write_bytes(data)
               sets[f.split("/")[0]]+=1
