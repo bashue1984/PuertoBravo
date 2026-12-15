@@ -28,9 +28,60 @@ def _elegir(robot, texto):
     raise AssertionError(f"no hay opción «{texto}» en {[o.texto for o in m.opciones]}")
 
 
-def _cerrar_menus(robot):
-    while robot.app.pila[-1] is not robot.p:
-        robot.tecla(pygame.K_ESCAPE)
+def _tecla_salida(p, cima):
+    # En un local con plano, Escape alterna entre la sala y su lista de puntos.
+    # La ruta entra sin caminar: solo pulsamos Intro si lo que hay junto al jugador es la puerta.
+    if cima is getattr(p, "_combate_interior", None) and cima.plano is not None:
+        plano = cima.plano
+        punto = plano.cerca(*cima.xy, plano.datos["radio_interaccion"])
+        if punto and punto["tipo"] == "salida":
+            return pygame.K_RETURN
+    return pygame.K_ESCAPE
+
+
+def _cerrar_menus(robot, origen):
+    """Salir por teclado, sin quitar pantallas de la pila ni confirmar decisiones obligatorias."""
+    p = robot.p
+    recorrido = []
+    for _ in range(30):
+        if not robot.app.pila or robot.p is not p or p is None:
+            break
+        cima = robot.app.pila[-1]
+        if cima is p:
+            return
+        tecla = _tecla_salida(p, cima)
+        nombre = type(cima).__name__
+        if isinstance(cima, Menu):
+            nombre += f"({cima.titulo!r}, escapable={cima.escapable})"
+        recorrido.append(f"{nombre} [Intro]" if tecla == pygame.K_RETURN else f"{nombre} [Escape]")
+        robot.tecla(tecla)
+    if p is not None and robot.p is p and robot.app.pila and robot.app.pila[-1] is p:
+        return
+    pila = [type(s).__name__ for s in robot.app.pila]
+    pytest.fail(f"No se pudo volver a la partida desde {origen} tras {len(recorrido)} pulsaciones. "
+                f"Pila: {pila}. Últimos pasos: {recorrido[-6:]}. Voz: {robot.dicho()[-400:]}")
+
+
+def test_cierre_por_puerta_fisica_y_limite_ante_decision(robot):
+    p = ayudas.partida(robot, horarios="nada", vida_realista=False)
+    p.reloj = 12 * 60
+    l = p.lugares["tienda_paco"]
+    if l.mapa != p.mundo.id:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    menus_juego.lugar(p, l)
+    _elegir(robot, "Paseo libre dentro del edificio")
+    sala = robot.app.pila[-1]
+    assert sala is p._combate_interior and sala.xy == sala.plano.entrada
+    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
+    _cerrar_menus(robot, l.id)
+    assert robot.app.pila[-1] is p and p._combate_interior is None
+    decision = Menu(robot.app, "Decisión pendiente", [], escapable=False)
+    robot.app.abrir(decision)
+    with pytest.raises(pytest.fail.Exception, match="Decisión pendiente"):
+        _cerrar_menus(robot, "menú obligatorio")
+    assert robot.app.pila[-1] is decision
 
 
 def test_datos_coherentes(app):
@@ -133,7 +184,7 @@ def test_carretera_autobus_y_mar(robot):
     for k in (pygame.K_c, pygame.K_TAB, pygame.K_g, pygame.K_v, pygame.K_l):
         robot.tecla(k)
         robot.frames(2)
-    _cerrar_menus(robot)
+    _cerrar_menus(robot, "exploración en el mar")
     # pesca
     j.veh.vel = 0
     robot.tecla(pygame.K_p)
@@ -202,8 +253,8 @@ def test_comercios(robot):
                         sub.i = 0
                         robot.tecla(pygame.K_RETURN)
                     else:
-                        robot.tecla(pygame.K_ESCAPE)
-        _cerrar_menus(robot)
+                        robot.tecla(_tecla_salida(p, sub))
+        _cerrar_menus(robot, f"{l.mapa}/{l.id} ({l.tipo})")
         robot.frames(5)
     assert {"casa", "armeria", "banco", "gimnasio", "taberna", "casino", "concesionario", "nautica"} <= vistos
     assert j.salud_max > 100 and j.barcos and len(j.armas) > 3
