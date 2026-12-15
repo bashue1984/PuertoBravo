@@ -39,6 +39,17 @@ def _viento_txt(kmh, de):
     return tr('{int} kilómetros por hora del {cardinal}').format(int=(int(round(kmh))), cardinal=(M.cardinal(de)))
 
 
+def _misma_epoca(origen, mapa):
+    """Los campos, el paisaje y los desvíos comparten la fecha de salida, incluso desde el mar."""
+    return (mapa.tipo not in ("mar", "recinto", "interior")
+            and getattr(mapa, "epoca", None) == getattr(origen, "epoca", None))
+
+
+def _localidad_cercana(c):
+    candidatas = (m for m in c.p.mapas.values() if _misma_epoca(c.origen, m))
+    return min(candidatas, key=lambda m: V.distancia(c.pos, V.punto_aire(m.id)))
+
+
 class Crucero:
     """La travesía. Se abre con el aparato ya en el aire, o despegando de un campo."""
     pausa_mundo = True
@@ -560,7 +571,7 @@ class Crucero:
         if self.fase not in ("crucero", "ascenso") or AJ("peso_paisaje") <= 0:
             return
         for m in self.p.mapas.values():
-            if m.id in self.paisajes or m.id in (self.origen.id, self.destino["mapa"].id) or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None):
+            if m.id in self.paisajes or m.id in (self.origen.id, self.destino["mapa"].id) or not _misma_epoca(self.origen, m):
                 continue
             pt = V.punto_aire(m.id)
             d = V.distancia(self.pos, pt)
@@ -586,7 +597,7 @@ class Crucero:
     def _forzoso(self):
         """Te quedas sin altura lejos de un campo: te posas donde puedes, y apareces en la localidad más cercana."""
         p, v = self.p, self.v
-        cerca = min((m for m in p.mapas.values() if m.tipo not in ("mar", "recinto") and not getattr(m, "epoca", None)), key=lambda m: V.distancia(self.pos, V.punto_aire(m.id)))
+        cerca = _localidad_cercana(self)
         self.hecho = True
         self._callar()
         self.app.cerrar(self)
@@ -688,6 +699,9 @@ class Crucero:
                                      "horas": self.t_vuelo / 3600.0, "segundos": self.t, "duro": self.duro, "km": self.km_hechos, "confort": self.confort})
 
     def cambiar_destino(self, destino, modo):
+        mapa = destino["mapa"]
+        if self.p.mapas.get(mapa.id) is not mapa or not _misma_epoca(self.origen, mapa):
+            return
         self._poner_destino(destino, modo)
         self.fase = "crucero"
         self.via = None
@@ -707,7 +721,7 @@ def _destinos_desde(c):
     out = []
     pista = c.a["pista"]
     for m in p.mapas.values():
-        if m.tipo in ("mar", "recinto"):
+        if not _misma_epoca(c.origen, m):
             continue
         campos = [l for l in m.lugares.values() if l.tipo in V.CAMPOS]
         if not campos:
