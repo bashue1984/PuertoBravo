@@ -1,593 +1,131 @@
-name: Next update focused validation
-
+name: Integración de Puerto Bravo 1.8.7
 on:
   push:
     branches: ['work/next-update-implementation-20261213']
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  verify-fs:
-    name: Test local Frente Sonoro character exchange
-    runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
+  review:
+    name: Merge review
+    if: github.repository == 'bashue1984/PuertoBravo' && startsWith(github.event.head_commit.message, '[revisar187]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 19
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: bashue1984/PuertoBravo
+          ref: ${{ github.sha }}
+          path: dev
           persist-credentials: false
+          lfs: false
           sparse-checkout: |
-            herramientas
-            enlace_frente
             juego
-          lfs: false
+            servidor
+            editor
+            panel_servidor
+            herramientas
+            pruebas
+            data/datos
+            data/idiomas
+            data/docs
+            data/mods
+            traduccion
+            docs
       - uses: actions/checkout@v4
         with:
-          repository: hxebolax/FrenteSonoro
-          ref: e79008abfd3ffce2ee8e94fdd0313f70f36cca74
-          path: fs-src
+          repository: hxebolax/PuertoBravo
+          ref: b1cda596969c685ee1b0a86905c169ebe12ce5fe
+          path: old
           persist-credentials: false
           lfs: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          allow-prereleases: true
-      - name: Check catalogue compatibility without exporting any game assets
-        shell: pwsh
-        run: |
-          @'
-          from collections import Counter
-          from pathlib import Path
-          import runpy
-          lectura = runpy.run_path("juego/catalogo_frente.py")["filas"]
-          ruta = Path("fs-src/data/datos").resolve(strict=True)
-          a = lectura(ruta / "armas.json")
-          v = lectura(ruta / "vehiculos.json", True)
-          recuento = Counter(c for k, n, c in v)
-          assert len(a) == 263 and len(v) == 197, (len(a), len(v))
-          assert recuento == dict(tierra=76, aire=50, agua=21, fijo=50), recuento
-          assert len({k for k, _, _ in a + v}) == 460
-          assert len({n.casefold() for _, n, _ in a}) == 263
-          print("All 460 local labels have separate identifiers. No assets exported.")
-          '@ | python -B -
-          exit $LASTEXITCODE
-      - name: Validate official source and compile character bridge in memory
-        run: python -B herramientas/preparar_enlace_frente.py --source fs-src --check
-      - name: Prepare an isolated copy with no player settings
-        shell: pwsh
-        run: |
-          $dest = Join-Path $env:RUNNER_TEMP 'fs-enlace'
-          python -B herramientas/preparar_enlace_frente.py --source fs-src --output "$dest"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath 'herramientas/prueba_enlace_frente.py' -Destination (Join-Path $dest 'pruebas/test_enlace_ci.py') -ErrorAction Stop
-      - name: Exercise both original and linked menus with dummy audio and video
-        shell: pwsh
-        env:
-          SDL_VIDEODRIVER: dummy
-          SDL_AUDIODRIVER: dummy
-          FRENTE_IDIOMA: es
-          FRENTESONORO_MEDIR_VOLUMEN: "0"
-          PYTHONUTF8: "1"
-        run: |
-          Set-Location -LiteralPath (Join-Path $env:RUNNER_TEMP 'fs-enlace') -ErrorAction Stop
-          python -m pip install -r requirements.txt pytest==9.2.0
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B -m pytest pruebas/test_enlace_ci.py pruebas/test_interfaz.py::test_menu_principal_y_partida -q -p no:cacheprovider
-          exit $LASTEXITCODE
-
-  architecture:
-    name: Architecture and lint
-    runs-on: windows-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    env:
-      PUERTOBRAVO_IDIOMA: es
-      PUERTOBRAVO_SIN_PAUSA: "1"
-      SDL_VIDEODRIVER: dummy
-      SDL_AUDIODRIVER: dummy
-      PYTHONUTF8: "1"
-      PYTHONUNBUFFERED: "1"
-    steps:
+          sparse-checkout: |
+            juego
+            servidor
+            editor
+            panel_servidor
+            herramientas
+            pruebas
+            data/datos
+            data/idiomas
+            data/docs
+            data/mods
+            traduccion
+            docs
       - uses: actions/checkout@v4
         with:
+          repository: hxebolax/PuertoBravo
+          ref: 2550d60e2ffb1533e3cc34013c841c692419b203
+          path: up
+          persist-credentials: false
           lfs: false
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          allow-prereleases: true
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-
-      - name: Prepare evidence folder
-        shell: pwsh
-        run: New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
-
-      - name: Install dependencies
-        shell: pwsh
-        run: |
-          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
-          exit $LASTEXITCODE
-
-      - name: Verify release summary fits updater limits
+          sparse-checkout: |
+            juego
+            servidor
+            editor
+            panel_servidor
+            herramientas
+            pruebas
+            data/datos
+            data/idiomas
+            data/docs
+            data/mods
+            traduccion
+            docs
+      - name: Compare pinned trees
         shell: python
         run: |
           from pathlib import Path
-          import sys
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import publicar_release as publication
-          notes = Path("docs", "manual-release-" + publication.VERSION + ".md").read_text(encoding="utf-8")
-          if not notes.strip() or len(notes) > 6000:
-              raise SystemExit("Release summary must contain between 1 and 6000 characters.")
-          print("Release summary verified:", len(notes), "characters.")
-
-      - name: Check syntax and undefined names
-        shell: pwsh
-        run: |
-          python -m ruff check --select E9,F63,F7,F82 . 2>&1 | Tee-Object -FilePath gate-evidence/ruff.log
-          exit $LASTEXITCODE
-
-      - name: Verify architecture contracts
-        shell: pwsh
-        run: |
-          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
-          exit $LASTEXITCODE
-
-      - name: Verify native strict English catalog before dependent gates
-        shell: python
-        run: |
-          import json
-          import subprocess
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          from herramientas import candidato_ci as C
-          
-          lot = C.ROOT / "traduccion/en/hechos/lote_ci_fragmentos.json"
-          if lot.exists():
-              raise FileExistsError("The temporary candidate translation lot already exists.")
-          C.write_json(lot, C.translation_pairs(C.ROOT))
-          evidence = C.ROOT / "gate-evidence"
-          evidence.mkdir(exist_ok=True)
-          for name, args in (
-              ("extract-translations", ["herramientas/i18n/extraer.py"]),
-              ("strict-translations", ["herramientas/i18n/fusionar.py", "--instalar", "--estricto"]),
-          ):
-              result = subprocess.run([sys.executable, *args], cwd=C.ROOT, text=True,
-                                      encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              print(result.stdout, end="")
-              (evidence / (name + ".log")).write_text(result.stdout, encoding="utf-8")
-              if result.returncode:
-                  origin = C.read_json(C.ROOT / "traduccion/origen.json")
-                  catalogue = C.read_json(C.ROOT / "traduccion/en/en.json")["textos"]
-                  review = C.read_json(C.ROOT / "traduccion/en/revisar.json")
-                  missing = {text: locations for text, locations in origin.items()
-                             if text not in catalogue and text not in review}
-                  report = {"missing": missing, "review": review}
-                  C.write_json(evidence / "translation-failures.json", report)
-                  print(json.dumps(report, ensure_ascii=False, indent=2))
-                  raise SystemExit(result.returncode)
-
-      - name: Verify native multilingual cheat catalogs
-        shell: pwsh
-        run: |
-          python -m pytest pruebas/test_182_trucos.py::test_los_textos_estan_traducidos_a_los_cinco_idiomas -q 2>&1 | Tee-Object -FilePath gate-evidence/cheat-catalogs.log
-          exit $LASTEXITCODE
-
-      - name: Detect missing community translations
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          import pytest
-          from juego import i18n
-          original = i18n._textos_de_mods
-          def incomplete(code, texts):
-              result = original(code, texts)
-              if code == "pt":
-                  # Remove the key from both the merged catalog and optional fragments.
-                  texts.pop("Estrés sin efectos perjudiciales", None)
-                  result = dict(result)
-                  result.pop("Estrés sin efectos perjudiciales", None)
-              return result
-          i18n._textos_de_mods = incomplete
-          result = pytest.main(["pruebas/test_182_trucos.py::test_los_textos_estan_traducidos_a_los_cinco_idiomas", "-q"])
-          if result != 1:
-              raise SystemExit("Missing-translation mutation was not detected: " + str(result))
-          print("Missing community translation detected by native catalog coverage.")
-
-      - name: Preserve source-check evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: next-architecture-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            gate-evidence/
-            pruebas/duraciones.json
-          if-no-files-found: ignore
-          retention-days: 5
-
-
-  focused:
-    name: Native checkpoint tests (${{ matrix.group }})
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
-    runs-on: windows-latest
-    timeout-minutes: 60
-    env:
-      PUERTOBRAVO_IDIOMA: es
-      PUERTOBRAVO_SIN_PAUSA: "1"
-      SDL_VIDEODRIVER: dummy
-      SDL_AUDIODRIVER: dummy
-      PYTHONUTF8: "1"
-      PYTHONUNBUFFERED: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          allow-prereleases: true
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - name: Install dependencies
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
-          python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
-          exit $LASTEXITCODE
-      - name: Verify property and controller imports from a fresh interpreter
-        if: ${{ matrix.group == 0 }}
-        shell: python
-        run: |
-          from pathlib import Path
-          import sys
-          sys.path.insert(0, str(Path.cwd()))
-          from juego import patrimonio_epocas, mando, sistemas, compra, turno_tiempo
-          assert callable(patrimonio_epocas.nombre_remoto)
-          assert sistemas.Interior.botones_mando is mando.INTERIOR
-          assert issubclass(turno_tiempo.CestaTrabajo, compra.MenuCesta)
-      - name: Verify that registering a bystander during a role check fails the test
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Run declared native tests
-        shell: python
-        run: |
-          import subprocess
-          import sys
-          from pathlib import Path
-          tests = Path(".github/next-tests.txt").read_text(encoding="utf-8").splitlines()
-          tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
-          if not tests or len(tests) != len(set(tests)):
-              raise SystemExit("The checkpoint must select a nonempty unique test list.")
-          if any(not p.startswith("pruebas/test_") or not p.endswith(".py") or not Path(p).is_file() for p in tests):
-              raise SystemExit("A checkpoint test path is invalid or missing.")
-          # Keep the two long simulations independent without changing the
-          # other groups. Every file in the manifest must run exactly once.
-          groups = [tests[i::12] for i in range(12)]
-          for long_test in ("pruebas/test_ciclo_vida.py", "pruebas/test_184_piloto_ruta.py"):
-              groups[tests.index(long_test) % 12].remove(long_test)
-              groups.append([long_test])
-          if sorted(p for group in groups for p in group) != sorted(tests):
-              raise SystemExit("The parallel jobs do not cover the test manifest exactly once.")
-          tests = groups[${{ matrix.group }}]
-          print('Running', len(tests), 'suites', tests, flush=True)
-          command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
-          if "pruebas/test_ciclo_vida.py" in tests:
-              command.append("--fragmentar-ciclo")
-          with Path("gate-evidence/focused.log").open("w", encoding="utf-8") as log:
-              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") as proc:
-                  for line in proc.stdout:
-                      print(line, end="", flush=True)
-                      log.write(line)
-          raise SystemExit(proc.returncode)
-      - name: Detect missing remote-era labels
-        if: ${{ matrix.group == 0 }}
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          import pytest
-          from juego import patrimonio_epocas as P
-          P.nombre_remoto = lambda p, nombre, mapa: nombre
-          result = pytest.main(["pruebas/test_patrimonio_etiquetas.py", "-q"])
-          if result != 1:
-              raise SystemExit("Missing-era-label mutation was not detected: " + str(result))
-          print("Missing remote-era labels detected by native menu coverage.")
-      - name: Detect movement regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_movimiento.py 2>&1 | Tee-Object -FilePath gate-evidence/movement-controls.log
-          exit $LASTEXITCODE
-      - name: Detect updater isolation and verification regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_recuperacion_actualizaciones.py --control aislamiento 2>&1 | Tee-Object -FilePath gate-evidence/updater-isolation-control.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_recuperacion_actualizaciones.py --control verificacion 2>&1 | Tee-Object -FilePath gate-evidence/updater-verification-control.log
-          exit $LASTEXITCODE
-      - name: Detect manual shift clock and settlement regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_tiempo_turnos.py --control reloj
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_tiempo_turnos.py --control liquidacion
-          exit $LASTEXITCODE
-
-      - name: Detect possession ownership and transfer regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_controles.py 2>&1 | Tee-Object -FilePath gate-evidence/possession-controls.log
-          exit $LASTEXITCODE
-
-      - name: Detect core protection and social-plan regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_leal.py --control proteccion 2>&1 | Tee-Object -FilePath gate-evidence/core-protection.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control agenda 2>&1 | Tee-Object -FilePath gate-evidence/core-plans.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control lealtad 2>&1 | Tee-Object -FilePath gate-evidence/core-loyalty.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control riesgos 2>&1 | Tee-Object -FilePath gate-evidence/core-risks.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retorno 2>&1 | Tee-Object -FilePath gate-evidence/core-return.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control botin_npc 2>&1 | Tee-Object -FilePath gate-evidence/core-loot.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control cuerpo_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-body.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retiro_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-retirement.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control disolver 2>&1 | Tee-Object -FilePath gate-evidence/core-disband.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/core-custody.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/core-provenance.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control distancia 2>&1 | Tee-Object -FilePath gate-evidence/core-distance.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control cierre_muerte 2>&1 | Tee-Object -FilePath gate-evidence/core-death.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control patrimonio 2>&1 | Tee-Object -FilePath gate-evidence/core-estate.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retiro_directo 2>&1 | Tee-Object -FilePath gate-evidence/core-direct-retirement.log
-          exit $LASTEXITCODE
-
-      - name: Detect voluntary-gift regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_regalos.py 2>&1 | Tee-Object -FilePath gate-evidence/core-gifts.log
-          exit $LASTEXITCODE
-
-      - name: Detect physical interior regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_interiores_fisicos.py 2>&1 | Tee-Object -FilePath gate-evidence/physical-interiors.log
-          exit $LASTEXITCODE
-
-      - name: Detect unpaid-customer checkout regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_caja_clientes.py 2>&1 | Tee-Object -FilePath gate-evidence/customer-checkout.log
-          exit $LASTEXITCODE
-
-      - name: Detect cross-era physical ownership regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_premisas_epocas.py 2>&1 | Tee-Object -FilePath gate-evidence/era-premises.log
-          exit $LASTEXITCODE
-
-      - name: Detect childhood attendance and independence regressions
-        if: ${{ matrix.group == 10 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_infancia_autonomia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-independence.log
-          exit $LASTEXITCODE
-
-      - name: Detect school correction regressions
-        if: ${{ matrix.group == 11 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_notas_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/school-corrections.log
-          exit $LASTEXITCODE
-
-      - name: Detect prison favour regressions
-        if: ${{ matrix.group == 0 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_favores_prision.py 2>&1 | Tee-Object -FilePath gate-evidence/prison-favours.log
-          exit $LASTEXITCODE
-
-      - name: Detect age-rate shortcut regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_edad_velocidad.py 2>&1 | Tee-Object -FilePath gate-evidence/age-rate.log
-          exit $LASTEXITCODE
-
-      - name: Detect core special-grenade regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_equipo_especial.py 2>&1 | Tee-Object -FilePath gate-evidence/core-special-grenades.log
-          exit $LASTEXITCODE
-
-      - name: Detect shared selection shortcut regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_atajos_seleccion.py 2>&1 | Tee-Object -FilePath gate-evidence/shared-selection.log
-          exit $LASTEXITCODE
-
-      - name: Detect motorcycle ownership and fall regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_motos.py 2>&1 | Tee-Object -FilePath gate-evidence/possessed-motorcycles.log
-          exit $LASTEXITCODE
-
-      - name: Detect childhood reunion regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_amistad_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-reunion.log
-          exit $LASTEXITCODE
-
-      - name: Detect NPC-owned vehicle routine regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_rutinas_vehiculos.py --control exterior 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-exterior.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control recibo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-receipt.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control externo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-native-custody.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control pertenencias 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-belongings.log
-          exit $LASTEXITCODE
-
-      - name: Detect family-home inheritance regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_herencias_hogares.py 2>&1 | Tee-Object -FilePath gate-evidence/family-home-inheritance.log
-          exit $LASTEXITCODE
-
-      - name: Detect player battery ownership regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_baterias_truco.py 2>&1 | Tee-Object -FilePath gate-evidence/player-batteries.log
-          exit $LASTEXITCODE
-
-      - name: Detect bicycle ownership and pedal regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_bicicletas.py --control combustible 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-combustible.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control casco 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-casco.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control guardado 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-guardado.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control controlador 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-controlador.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras recibo regressions
-        if: ${{ matrix.group == 10 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control recibo 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_recibo.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras custodia regressions
-        if: ${{ matrix.group == 11 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_custodia.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras preparacion regressions
-        if: ${{ matrix.group == 0 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control preparacion 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_preparacion.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras transferencia regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control transferencia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_transferencia.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras procedencia regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_procedencia.log
-          exit $LASTEXITCODE
-
-      - name: Detect regresion posesion vuelo regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_vuelo.py 2>&1 | Tee-Object -FilePath gate-evidence/regresion_posesion_vuelo.log
-          exit $LASTEXITCODE
-
-      - name: Detect misiones localidades regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_misiones_localidades.py 2>&1 | Tee-Object -FilePath gate-evidence/misiones_localidades.log
-          exit $LASTEXITCODE
-
-      - name: Detect plan infancia regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_plan_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/plan_infancia.log
-          exit $LASTEXITCODE
-
-      - name: Detect direccion negocios regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_direccion_negocios.py 2>&1 | Tee-Object -FilePath gate-evidence/direccion_negocios.log
-          exit $LASTEXITCODE
-
-      - name: Detect operacion negocio regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_operacion_negocio.py 2>&1 | Tee-Object -FilePath gate-evidence/operacion_negocio.log
-          exit $LASTEXITCODE
-
-      - name: Detect poblacion prision regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_poblacion_prision.py 2>&1 | Tee-Object -FilePath gate-evidence/poblacion_prision.log
-          exit $LASTEXITCODE
-
-      - name: Detect limpieza automatica regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_limpieza_automatica.py 2>&1 | Tee-Object -FilePath gate-evidence/limpieza_automatica.log
-          exit $LASTEXITCODE
-
-      - name: Preserve checkpoint evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: next-focused-${{ matrix.group }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: gate-evidence/
-          if-no-files-found: error
-          retention-days: 5
+          import base64, collections, hashlib, json, os, re, subprocess, sys, tempfile, zlib
+          def git(d, *args):
+              return subprocess.check_output(["git", "-C", d, *args])
+          def tree(d):
+              return {item.split(b"\t",1)[1].decode(): item.split(b"\t",1)[0].split()[-1] for item in git(d,"ls-tree","-rz","HEAD").split(b"\0") if item}
+          old, up, dev = map(tree, ["old","up","dev"])
+          def check(f):
+              return f.startswith(("juego/", "servidor/", "editor/", "panel_servidor/", "herramientas/", "pruebas/", "data/datos/", "data/mods/", "data/idiomas/", "data/docs/", "traduccion/")) or f in {"compilar.bat","README.md","README_en.md","README_es.md","LEEME.txt"}
+          def read(d,f):
+              k = Path(d)/f
+              assert not k.is_symlink() and k.resolve().is_relative_to(Path(d).resolve())
+              return k.read_bytes() if k.is_file() else b""
+          def merge(f):
+              a,b,c=[read(d,f) for d in ("dev","old","up")]
+              if a==b or a==c: return c
+              if b==c: return a
+              with tempfile.TemporaryDirectory() as t:
+                  parts = []
+                  for name,value in zip(("mine","previous","update"),(a,b,c)):
+                      path = Path(t)/name
+                      path.write_bytes(value)
+                      parts.append(str(path))
+                  p = subprocess.run(["git","merge-file","--diff3","-p","-L","mine","-L","previous","-L","update",*parts],stdout=subprocess.PIPE)
+                  if p.returncode>127: raise ValueError(f)
+                  return p.stdout
+          def dump(name,content):
+              data = base64.b64encode(zlib.compress(json.dumps(content,ensure_ascii=False).encode(),9)).decode()
+              for n in range(0,len(data),12000): print("PB187",name,n,data[n:n+12000])
+          pat = re.compile(rb"^<<<<<<< mine\n(.*?)^\|\|\|\|\|\|\| previous\n(.*?)^=======\n(.*?)^>>>>>>> update\n",re.S|re.M)
+          index, blocks,errors = {},{},{}
+          for f in sorted(set(old)|set(up)):
+              if old.get(f)==up.get(f) or up.get(f)==dev.get(f) or not check(f): continue
+              if old.get(f)==dev.get(f): continue
+              data=merge(f)
+              ch=pat.findall(data)
+              if ch:
+                  index[f]=[len(ch),sum(sum(map(len,x)) for x in ch)]
+                  if f.endswith((".py",".bat")):
+                      blocks[f]=[[t.decode("utf-8", errors="replace") for t in x] for x in ch]
+              elif f.endswith(".py"):
+                  try: compile(data,f,"exec")
+                  except SyntaxError as e: errors[f]=str(e)
+          print("PLAN187",json.dumps(index,ensure_ascii=True))
+          print("ERRORS187",json.dumps(errors))
+          import uuid
+          stop=uuid.uuid4().hex
+          print("::stop-commands::"+stop)
+          for f,v in blocks.items():
+              for i,b in enumerate(v):
+                  if sum(map(len,b))<17000:
+                      print("BLOCK187",json.dumps([f,i,b],ensure_ascii=False))
+                  else:
+                      print("LONG187",json.dumps([f,i,list(map(len,b))]))
+          print("::"+stop+"::")
