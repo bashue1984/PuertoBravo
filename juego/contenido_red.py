@@ -22,7 +22,7 @@ import os
 import time
 
 from . import contenido, contenido_arbitro, red, registro
-from .enlinea import PUERTO, ClienteServidor, _Lineas
+from . import enlinea
 from .i18n import tr, tr_servidor
 from .formato import euros
 from .subsistemas import Subsistema, registrar
@@ -342,15 +342,15 @@ def consultar(servidor, timeout=6):
         return None
     host, puerto = d
     if ":" not in servidor.get("dir", "").replace(red.PREFIJO, ""):
-        puerto = PUERTO
-    cli = ClienteServidor()
+        puerto = enlinea.PUERTO
+    cli = enlinea.ClienteServidor()
     for tls in (True, False):
         s = None
         try:
             s, _ = cli._abrir(host, puerto, timeout, tls)
             s.settimeout(timeout)
             s.sendall(b'{"t": "consulta"}\n')
-            r = _Lineas(s).leer()
+            r = enlinea._Lineas(s).leer()
             if r and r.get("t") == "consulta":
                 return r
         except (OSError, ValueError):

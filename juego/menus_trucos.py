@@ -828,17 +828,15 @@ def _reputacion_bandas(p, t):
     _lista(p, tr("Cómo te ven las bandas"), lambda: [Opcion(tr("Todas a la vez"), ajuste=todas, ayuda=tr("Suben o bajan todas de diez en diez."))] + [op(b) for b in gente.nombres_bandas()])
 
 
-def _categoria(clave, nombres, nombre_fn, titulo):
-    def f(p, t):
-        def poner(k):
-            def g():
-                p.tru()[clave] = k
-                p.app.decir(tr("Elegido: {n}.").format(n=nombre_fn(k)), True)
-                p.app.cerrar(m)
-            return g
-        actual = p.tru().get(clave, nombres[0])
-        m = _lista(p, titulo, [Opcion(nombre_fn(k) + (tr(", elegida") if k == actual else ""), poner(k), ayuda=tr("Intro: la elige y vuelve al menú de trucos.")) for k in nombres])
-    return f
+def _categoria(p, clave, nombres, nombre_fn, titulo):
+    def poner(k):
+        def g():
+            p.tru()[clave] = k
+            p.app.decir(tr("Elegido: {n}.").format(n=nombre_fn(k)), True)
+            p.app.cerrar(m)
+        return g
+    actual = p.tru().get(clave, nombres[0])
+    m = _lista(p, titulo, [Opcion(nombre_fn(k) + (tr(", elegida") if k == actual else ""), poner(k), ayuda=tr("Intro: la elige y vuelve al menú de trucos.")) for k in nombres])
 
 
 class _Tienda:
@@ -941,6 +939,7 @@ SUBMENUS = {
     "ir_a_lugar": _ir_a_lugar, "poner_hora": _poner_hora, "pasar_horas": _pasar_horas, "tipo_de_dia": _tipo_de_dia, "ajustar_velocidad": _ajustar_velocidad,
     "provocar_suceso": _provocar_suceso, "reputacion_bandas": _reputacion_bandas, "tienda_campana": _tienda_campana, "mis_periodicos": _mis_periodicos,
     "vida_conocidos": _vida_conocidos, "fondos_ayuntamiento": _fondos_ayuntamiento,
-    "elegir_categoria_objetivo": _categoria("cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
-    "elegir_categoria_atraco": _categoria("cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
+    # El catálogo y el idioma se consultan al abrir el menú, una vez cargado trucos.
+    "elegir_categoria_objetivo": lambda p, t: _categoria(p, "cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
+    "elegir_categoria_atraco": lambda p, t: _categoria(p, "cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
 }

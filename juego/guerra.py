@@ -20,7 +20,7 @@ from . import gente as G
 from . import guerras_persistentes as GP
 from . import foro_183c
 from . import sistemas
-from . import menus_juego
+from . import menus_partidas
 
 _AJUSTES = {"miembros_prob": 35, "bajas_para_empezar": 2, "ventana_bajas": 180, "oleadas": 3, "oleada_base": 3, "defensa_oleadas": 2,
             "pausa_min": 8, "pausa_max": 15, "fuera_max": 25, "premio_conquista": 2500, "premio_defensa": 800,
@@ -385,7 +385,7 @@ class Guerra:
         if premio:
             self.dar_dinero(premio, tr("Lo que se han dejado en la huida"))
         self.cambiar_animo(4)
-        menus_juego.autoguardar(self)
+        menus_partidas.autoguardar(self)
 
     def guerra_retirada(self, texto=None, callar=False, *, definitiva=False):
         """La guerra se acaba sin ganarla: te vas del barrio, caes, te detienen o te metes en otra cosa."""
