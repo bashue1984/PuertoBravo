@@ -1028,6 +1028,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
         self.sis.historica.preparar_mapa(mapa_id)
         gps_final, gps_marca, gps_auto, ruta_elegida = navegacion_partida.viaje_actual(self)
+        self._puesto_fijo = None
         self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
         from . import misiones_captura
@@ -1366,8 +1367,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.son("agacharse" if j.agachado else "levantarse")
                 self.decir(tr("Te agachas.") if j.agachado else tr("Te levantas."), True)
         elif k == pygame.K_0:
-            if getattr(ev, "nueva_pulsacion", True):
-                self.enfundar_arma()
+            if getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+                if not j.veh or not puesto_fijo.alternar_techo(self):
+                    self.enfundar_arma()
         elif pygame.K_1 <= k <= pygame.K_9:
             self.elegir_arma(k - pygame.K_1)
         elif k == pygame.K_COMMA:
@@ -1629,6 +1631,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             t += tr('Concentración {int} por ciento. ').format(int=(int(j.foco)))
         if self.nadando:
             t += tr('Estás {v}. Fuerzas {int} por ciento, aire {int2}. ').format(v=(tr('buceando') if self.buceando else tr('nadando')), int=(int(self.aguante)), int2=(int(self.aire)))
+        if estado_puesto := puesto_fijo.estado(self):
+            t += estado_puesto + " "
         t += tr("Arma: ") + a["nombre"]
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             from .combate import municion_txt
@@ -2029,6 +2033,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def actualizar(self, dt):
         self.sis.posesion.vigilar()
+        if getattr(self, "_puesto_techo", None) is not None:
+            puesto_fijo.techo(self)
         if self.sis.infancia.bloquear():
             return
         if getattr(self, "_seguimiento_pendiente", None):

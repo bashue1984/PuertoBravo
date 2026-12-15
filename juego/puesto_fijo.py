@@ -1,5 +1,5 @@
 """Puestos compartidos en la calle. Cada ocupación pertenece al lugar, nunca al inventario."""
-from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente
+from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
 from .i18n import tr
 from .menus import Opcion
 
@@ -70,6 +70,67 @@ def quieto(p):
     return (ediciones_frente.portatil(p) and movimiento_modos.controlador(p) is p and _a_pie(p))
 
 
+def _conductor(p):
+    j = p.j
+    return (j.veh is not None and not j.veh.muerto and j.salud > 0 and not p.transicion
+            and getattr(p, "pasajero", None) is None and movimiento_modos.controlador(p) is p
+            and espiritu_estado.local(p) and not espiritu_estado.en_espiritu(p)
+            and not posesion_estado.activa(p) and not infancia_pertenencias.menor(p))
+
+
+def techo(p):
+    turno = getattr(p, "_puesto_techo", None)
+    if turno is None:
+        return False
+    if (turno[0] is p.j and turno[1] is p.j.veh and not turno[1].muerto and p.j.salud > 0
+            and espiritu_estado.local(p) and not espiritu_estado.en_espiritu(p) and not posesion_estado.activa(p)):
+        return True
+    p._puesto_techo = None
+    return False
+
+
+def limpiar(p):
+    p._puesto_techo = None
+    p._puesto_fijo = None
+
+
+def alternar_techo(p):
+    if not _conductor(p):
+        return False
+    if techo(p):
+        p._puesto_techo = None
+        p.decir(tr("Puesto del techo retirado. El vehículo vuelve a la normalidad."), True)
+    else:
+        p._puesto_techo = (p.j, p.j.veh)
+        p.decir(estado(p), True)
+    return True
+
+
+def estado(p):
+    if techo(p):
+        return tr("Puesto temporal en el techo. Control para usarlo. {tecla} para retirarlo.").format(tecla=p.tecla_enfundar_txt())
+    if sentado(p):
+        if ediciones_frente.portatil(p):
+            return tr("Puesto fijo y portátil juntos. Efecto doble.")
+        return tr("Puesto fijo. Efecto normal.")
+    return ""
+
+
+def perfil(p):
+    """Una acción de juego, sin dar objetos, duplicar recompensas ni tocar el catálogo."""
+    if not (techo(p) or quieto(p)) or movimiento_modos.controlador(p) is not p:
+        return None
+    if (infancia_pertenencias.menor(p) or (p.mision and p.mision["def"].get("solo_punos"))
+            or (p.j.veh is not None and not _conductor(p))):
+        return None
+    modelo = next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
+                   and not (a.get("truco") or a.get("especial") or a.get("opcion")) and a["id"] in p.orden_armas), None)
+    if modelo is None:
+        return None
+    doble = sentado(p) and ediciones_frente.portatil(p)
+    return dict(modelo, dano=modelo["dano"] * (2 if doble else 1))
+
+
 def _persona(p, q, l):
     return (q in p.personas and not q.muerto and q.salud > 0 and not getattr(q, "veh", None)
             and not getattr(q, "incapacitado", False) and q.dist(l.x, l.y) <= 3.5)
@@ -109,7 +170,10 @@ def salir(p):
     p._puesto_fijo = None
     p._paso_manual_credito = None
     p._turno_asiento = p.t + 1.0
-    p.decir(tr("Te levantas. El asiento queda libre para cualquiera."), True)
+    t = tr("Te levantas. El asiento queda libre para cualquiera.")
+    if ediciones_frente.portatil(p):
+        t += " " + ediciones_frente.aviso(p)
+    p.decir(t, True)
     return True
 
 
@@ -129,7 +193,8 @@ def entrar(p):
     p.parar_paseo()
     p._paso_manual_credito = None
     p._puesto_fijo = (p.j, p.mundo, x, l, p.j, p.pos(), None, bool(x.get("militar")))
-    p.decir(tr("{nombre}. Estás en el asiento fijo. F para levantarte.").format(nombre=nombre(p, x)), True)
+    t = tr("{nombre}. Estás en el asiento fijo. F para levantarte.").format(nombre=nombre(p, x))
+    p.decir(t + " " + estado(p) if ediciones_frente.portatil(p) else t, True)
     return True
 
 

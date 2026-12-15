@@ -1,10 +1,13 @@
 """La plaza de la base no es equipaje ni sustituye al vehículo cercano."""
+import copy
+
 import pygame
 import pytest
 
-from juego import puesto_fijo as P
+from juego import puesto_fijo as P, ediciones_frente as F, menus_juego
 from juego.entidades import Persona
 from pruebas.ayudas.menus import elegir
+from pruebas.test_182_trucos import _partida
 from pruebas.test_sedes_recuperadas import _base_militar, _ciudad, _sede
 
 
@@ -123,3 +126,75 @@ def test_plaza_publica_local_sin_banda_ni_trucos(robot, mapa, lugar):
     assert P._ocupacion(p) is q
     p.en_servidor = True
     assert not P._ocupacion(p) and not P.entrar(p)
+
+
+
+def test_f_y_cero_son_independientes_y_no_duplican_el_inventario(robot):
+    p, x, l = crear(robot)
+    p.truco_hacer("todas_las_armas")
+    a = next(F._bases(p, False))
+    p.elegir_arma(a["id"])
+    antes = copy.deepcopy(p.j.armas)
+    menus_juego.menu_armas(p)
+    elegir(robot, "Usar como puesto portátil")
+    assert F.portatil(p) and not P.sentado(p)
+    normal = P.perfil(p)
+    assert normal is not None and normal["dano"] > 0
+    robot.tecla(pygame.K_f)
+    assert P.sentado(p) and "doble" in robot.dicho()
+    assert P.perfil(p)["dano"] == 2 * normal["dano"]
+    assert p.armas_d[normal["id"]]["dano"] == normal["dano"]
+    robot.tecla(pygame.K_0)
+    assert P.sentado(p) and not F.portatil(p) and P.perfil(p) == normal
+    robot.tecla(pygame.K_0)
+    assert P.sentado(p) and F.portatil(p) and P.perfil(p)["dano"] == 2 * normal["dano"]
+    robot.tecla(pygame.K_f)
+    assert not P.sentado(p) and F.portatil(p) and P.perfil(p) == normal
+    robot.tecla(pygame.K_0)
+    assert not P.quieto(p) and P.perfil(p) is None and p.j.armas == antes
+
+
+@pytest.mark.parametrize("modelo", ["sedan", "avioneta", "lancha", "ferro_tranvia"])
+def test_techo_temporal_solo_para_este_vehiculo(robot, modelo):
+    p = _partida(robot, trucos=False)
+    p.app.pila[:] = [p]
+    v = p.crear_vehiculo(modelo, *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    if modelo == "avioneta":
+        v.fase, v.alt = "vuelo", 200.
+    antes = (p.j.arma, copy.deepcopy(p.j.armas), v.alt, v.fase)
+    assert not P.techo(p)
+    robot.tecla(pygame.K_0)
+    assert P.techo(p) and P.perfil(p) and "techo" in robot.dicho()
+    p.tecla(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_0, mod=0, nueva_pulsacion=False))
+    assert P.techo(p)
+    assert not P.quieto(p) and (p.j.arma, p.j.armas, v.alt, v.fase) == antes
+    robot.tecla(pygame.K_0)
+    assert not P.techo(p) and P.perfil(p) is None
+    robot.tecla(pygame.K_0)
+    assert P.techo(p)
+    p.salir_vehiculo(forzado=True)
+    assert not P.techo(p) and not P.sentado(p) and p.j.armas == antes[1]
+
+
+@pytest.mark.parametrize("tecla", [pygame.K_LCTRL, pygame.K_RCTRL])
+def test_control_y_no_espacio_usa_el_techo_y_no_gasta_el_equipo(robot, tecla, monkeypatch):
+    p = _partida(robot, trucos=False)
+    p.app.pila[:] = [p]
+    v = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    p.j.arma = "punos"
+    antes = copy.deepcopy(p.j.armas)
+    sonidos = []
+    monkeypatch.setattr(p, "son", lambda s, *a, **kw: sonidos.append(s))
+    p.j.t_ataque = 0
+    robot.tecla(pygame.K_0)
+    perfil = P.perfil(p)
+    assert perfil
+    robot.tecla(pygame.K_SPACE)
+    assert p.j.t_ataque == 0 and perfil["sonido"] not in sonidos
+    robot.tecla(tecla)
+    assert p.j.t_ataque > 0 and sonidos.count(perfil["sonido"]) == 1
+    assert p.j.armas == antes and p.j.arma == "punos"
+    p.en_servidor = True
+    assert not P.techo(p) and not P.perfil(p)

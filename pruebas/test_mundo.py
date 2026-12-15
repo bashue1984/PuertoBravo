@@ -227,6 +227,10 @@ def test_comercios(robot):
     # La ruta comprueba servicios, no horarios. Comprar por nombre antes del barrido:
     # el astillero y las familias de vehículos también tienen entradas en este menú.
     p.cfg["horarios"] = "nada"
+    # Descansar puede programar un sueño para la siguiente visita. Probar los comercios
+    # con sus clientes, sin que una escena aleatoria sustituya al menú del local.
+    p.cfg["suenos_noche"] = "no"
+    p.cfg["sucesos"] = False
     tienda = p.lugares["nautica_pb"]
     p.teletransportar(tienda.x, tienda.y)
     menus_juego.lugar(p, tienda)

@@ -536,6 +536,7 @@ class Conduccion:
         v.propio = propietario if prestado else True
         if prestado:
             v.robado = robado_antes
+        puesto_fijo.limpiar(self)
         j.veh = v
         misiones_captura.subir(self, v)
         RV.al_subir(self, v)
@@ -690,6 +691,7 @@ class Conduccion:
         v = j.veh
         if not v:
             return
+        puesto_fijo.limpiar(self)
         j.veh = None
         v._vl_aterrizar_aqui = False
         self._parar_intermitente()

@@ -1,7 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
-from . import ediciones_frente
+from . import ediciones_frente, puesto_fijo
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -184,7 +184,7 @@ class Combate:
         if ediciones_frente.portatil(self):
             self.parar_paseo()
             self._paso_manual_credito = None
-            t += ". " + ediciones_frente.aviso(self)
+            t += ". " + (puesto_fijo.estado(self) or ediciones_frente.aviso(self))
         self.decir(t, True)
 
     def tecla_enfundar_txt(self):
@@ -201,6 +201,8 @@ class Combate:
             nombre = ediciones_frente.nombre(self, self.arma()) if self.datos.get("coleccion_frente") else self.arma()["nombre"]
             j.arma = "punos"
             self.son("amartillar", vol=0.3, cat="interfaz", tono=0.7)
+            if puesto_fijo.sentado(self):
+                return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
         if guardada in j.armas and guardada != "punos":
@@ -338,18 +340,19 @@ class Combate:
             return
         if misiones_seguimiento.atacar(self):
             return
-        if vigilancia_armas.atacar(self):
+        puesto = puesto_fijo.perfil(self)
+        if puesto is None and vigilancia_armas.atacar(self):
             return
-        if j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
+        if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if self.rendido:
             self._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
         self._t_ultimo_ataque = self.t                   # quien te ve, sabe que la acabas de usar (ia.arma_a_la_vista)
-        a = self.arma()
+        a = puesto or self.arma()
         if a.get("especial") and not equipo_especial.local(self):
             return
         x, y = self.pos()
-        if trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a):
+        if puesto is None and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
             return
         fuego = a["tipo"] == "fuego"
         if a.get("truco") and self.truco_usar_arma(a):            # la mina, el lanzallamas y el extintor (trucos_mundo.py)
@@ -365,7 +368,10 @@ class Combate:
             j.t_ataque = 0.5
             return
         ruido = False
-        if fuego:
+        if puesto is not None:
+            self.son(a["sonido"])
+            ruido = True
+        elif fuego:
             m = j.armas[j.arma]
             if m["cargador"] <= 0 and self.truco_municion(a):       # munición infinita (trucos.py)
                 m["cargador"] = max(1, self.capacidad(j.arma))
@@ -1511,8 +1517,12 @@ class Combate:
         espacio_contacto = trucos_contacto.espacio_ocupado(self)
         sostenido = ((pygame.K_LCTRL in t or pygame.K_RCTRL in t) if j.veh
                      else not espacio_contacto and not self.pesca and pygame.K_SPACE in t)
-        if not espiritu.observador(self) and (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
-            self.atacar()
+        if not espiritu.observador(self):
+            if puesto_fijo.techo(self) or puesto_fijo.quieto(self):
+                if sostenido:
+                    self.atacar()
+            elif (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
+                self.atacar()
         o = self.objetivo
         if o is not None:
             x, y = self.pos()

@@ -7,8 +7,12 @@
     "Levantarte de la torreta": "Stand up from the turret",
     "Tomar asiento. {nombre}": "Take the seat. {nombre}",
     "A pie, F toma el asiento libre si no hay un vehículo al lado. F otra vez para levantarte.": "On foot, F takes the free seat when there is no vehicle beside you. Press F again to stand up.",
-    " Hay un puesto fijo al aire libre. F para sentarte o levantarte.": "There is a fixed post outside. Press F to sit or stand.",
+    " Hay un puesto fijo al aire libre. F para sentarte o levantarte.": " There is a fixed post outside. Press F to sit or stand.",
     "Puesto público": "Public post",
-    "Puesto exterior de la banda": "Gang's outdoor post"
+    "Puesto exterior de la banda": "Gang's outdoor post",
+    "Puesto del techo retirado. El vehículo vuelve a la normalidad.": "Roof post removed. The vehicle is back to normal.",
+    "Puesto temporal en el techo. Control para usarlo. {tecla} para retirarlo.": "Temporary roof post. Press Ctrl to use it and {tecla} to remove it.",
+    "Puesto fijo y portátil juntos. Efecto doble.": "Fixed and portable posts together. Double effect.",
+    "Puesto fijo. Efecto normal.": "Fixed post. Normal effect."
   }
 }
