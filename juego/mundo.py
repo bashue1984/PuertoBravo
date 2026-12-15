@@ -951,6 +951,9 @@ def cargar_datos(con_mods=True, traducir=True):
                 lista.append(nuevo)
             else:
                 lista[pos] = nuevo
+    if con_mods and traducir:
+        from . import catalogo_frente
+        catalogo_frente.instalar(d)
     comunidades_datos.instalar(d)
     d["errores_mods"] += tipos_lugar.revisar(d)
     d["errores_mods"] += categorias_lugar.revisar(d)

@@ -899,6 +899,11 @@ def _a_todas_las_armas(p, t):
         nuevas += 1
         cap = int(_num(a.get("cargador"), 0))
         p.j.armas[a["id"]] = {"cargador": cap, "reserva": max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0}
+    if local(p) and p.datos.get("coleccion_frente"):
+        from . import ediciones_frente
+        ediciones = ediciones_frente.conceder(p)
+        if ediciones:
+            return tr("Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.").format(n=nuevas, m=ediciones)
     if not nuevas:
         raise _NoSePuede(tr("Ya tienes todas las armas."))
     return tr("Tienes {n} armas nuevas, con su munición. Abre I y elige Armas.").format(n=nuevas)

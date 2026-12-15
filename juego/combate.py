@@ -175,6 +175,9 @@ class Combate:
         a = self.arma()
         self.son("amartillar", vol=0.4, cat="interfaz")
         t = a["nombre"]
+        if self.datos.get("coleccion_frente"):
+            from . import ediciones_frente
+            t = ediciones_frente.nombre(self, a)
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             m = j.armas[j.arma]
             t += ", " + municion_txt(a, m)

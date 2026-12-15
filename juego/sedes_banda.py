@@ -376,6 +376,9 @@ class Sedes(Subsistema):
                 x["resistencia"] = min(maximo, actual + AJ.entero("refuerzo"))
                 return tr("Victoria en Frente Sonoro. Tu banda refuerza la puerta. Aguante: {r} de {m}.").format(r=x["resistencia"], m=maximo)
 
+            if self.p.datos.get("coleccion_frente"):
+                from . import ediciones_frente
+                ops += ediciones_frente.opcion(self.p, sede=x, vigente_sede=vigente)
             ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
                               ayuda=tr("Se pausa Puerto Bravo hasta que cierres Frente Sonoro. Puedes registrar el resultado local y ganar un refuerzo para esta base.")))
             if frente_sonoro._ejecutable() is None:

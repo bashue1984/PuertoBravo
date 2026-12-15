@@ -25,4 +25,5 @@ class EstadoComunidad(Estado):
         ("sobrenatural", "cronicas_sobrenaturales", {}),
         ("cabildos", "asambleas_civicas", {}),
         ("enlace_frente", "intercambio_frente", {}),
+        ("ediciones", "ediciones_locales", {}),
     )

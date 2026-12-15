@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "{edicion}. Modelo de Puerto Bravo, {nombre}": "{edicion}. Puerto Bravo model, {nombre}",
+    "Ninguna instalación": "No installation",
+    "Instalación de la base. {nombre}": "Base installation. {nombre}",
+    "Elige una instalación. Solo la primera refuerza la base, hasta su límite.": "Choose an installation. Only the first increases base strength, up to its limit.",
+    "Colección de Frente Sonoro. {n} fichas": "Frente Sonoro collection. {n} entries",
+    "Las ediciones comparten los controles, sonidos y existencias de su modelo de Puerto Bravo.": "Editions share the controls, sounds and stock of their Puerto Bravo model.",
+    "{nombre}. Resistencia de la base, {n}.": "{nombre}. Base strength, {n}.",
+    "Elige esta instalación en tu base militar.": "Select this installation at your military base.",
+    "Ya forma parte de tu colección.": "Already in your collection.",
+    "El precio ha cambiado. Abre la lista otra vez.": "The price changed. Open the list again.",
+    "En tu colección. {nombre}": "In your collection. {nombre}",
+    "Instalación para la base": "Base installation",
+    "{nombre}. {precio} euros": "{nombre}. {precio} euros",
+    "No tienes un modelo compatible de Puerto Bravo.": "You have no compatible Puerto Bravo model.",
+    "Elige una ficha de Puerto Bravo. Escape cancela.": "Choose a Puerto Bravo model. Escape cancels.",
+    ". En tu colección": ". In your collection",
+    "{primero} a {ultimo}. {n} fichas": "{primero} to {ultimo}. {n} entries",
+    "Vuelves a los nombres de Puerto Bravo.": "Puerto Bravo names restored.",
+    "Ediciones personales": "Personal editions",
+    "Instalaciones fijas": "Fixed installations",
+    "{nombre}. {n} fichas": "{nombre}. {n} entries",
+    "Restaurar los nombres originales": "Restore original names",
+    "Colección de Frente Sonoro": "Frente Sonoro collection",
+    "Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.": "New weapons, {n}. New Frente Sonoro entries, {m}. Open I and choose Weapons."
+  }
+}
