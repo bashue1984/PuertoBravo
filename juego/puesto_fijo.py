@@ -141,8 +141,8 @@ def _ocupacion(p):
     if turno is None:
         return None
     jugador, mapa, sede, lugar, ocupante, origen, hasta, militar = turno
-    estado = _ubicacion(p)
-    if (p.j is jugador and p.mundo is mapa and estado and estado[0] is sede and estado[1] is lugar
+    sitio = _ubicacion(p)
+    if (p.j is jugador and p.mundo is mapa and sitio and sitio[0] is sede and sitio[1] is lugar
             and bool(sede.get("militar")) == militar
             and ((ocupante is jugador and p.pos() == origen)
                  or (ocupante is not jugador and p.t < hasta and _persona(p, ocupante, lugar)))):
@@ -180,10 +180,10 @@ def salir(p):
 def entrar(p):
     if movimiento_modos.controlador(p) is not p:
         return False
-    estado = _ubicacion(p)
-    if not estado:
+    sitio = _ubicacion(p)
+    if not sitio:
         return False
-    x, l = estado
+    x, l = sitio
     ocupante = _ocupacion(p)
     if ocupante is p.j:
         return salir(p)
@@ -202,10 +202,10 @@ def actualizar(p):
     """Los turnos son breves y se anulan si alguien se aleja. No hay reserva por la recogida automática."""
     if movimiento_modos.controlador(p) is not p or _ocupacion(p) is not None or p.t < getattr(p, "_turno_asiento", 0):
         return
-    estado = _ubicacion(p)
-    if not estado:
+    sitio = _ubicacion(p)
+    if not sitio:
         return
-    x, l = estado
+    x, l = sitio
     candidatos = [q for q in p.personas if _persona(p, q, l)]
     if candidatos:
         q = min(candidatos, key=lambda q: q.dist(l.x, l.y))

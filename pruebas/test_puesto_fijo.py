@@ -162,13 +162,13 @@ def test_techo_temporal_solo_para_este_vehiculo(robot, modelo):
     p._subir(v, False, callar=True)
     if modelo == "avioneta":
         v.fase, v.alt = "vuelo", 200.
-    antes = (p.j.arma, copy.deepcopy(p.j.armas), v.alt, v.fase)
+    antes = (p.j.arma, copy.deepcopy(p.j.armas), getattr(v, "alt", None), getattr(v, "fase", None))
     assert not P.techo(p)
     robot.tecla(pygame.K_0)
     assert P.techo(p) and P.perfil(p) and "techo" in robot.dicho()
     p.tecla(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_0, mod=0, nueva_pulsacion=False))
     assert P.techo(p)
-    assert not P.quieto(p) and (p.j.arma, p.j.armas, v.alt, v.fase) == antes
+    assert not P.quieto(p) and (p.j.arma, p.j.armas, getattr(v, "alt", None), getattr(v, "fase", None)) == antes
     robot.tecla(pygame.K_0)
     assert not P.techo(p) and P.perfil(p) is None
     robot.tecla(pygame.K_0)

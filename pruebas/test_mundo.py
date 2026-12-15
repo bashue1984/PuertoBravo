@@ -242,8 +242,11 @@ def test_comercios(robot):
     _cerrar_menus(robot, tienda.id)
     # Reservar los servicios comprobados antes de que el resto de catálogos agote el efectivo.
     vistos = set()
-    prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2}
-    for l in sorted(p.lugares.values(), key=lambda l: prioridad.get(l.tipo, 3)):
+    prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2, "nautica": 3}
+    ultimo = "Compra de la lancha"
+    def verificar_amarre(lugar):
+        assert j.barcos, (lugar, ultimo, p.mundo.id, j.dinero, p.j is j, robot.dicho()[-450:])
+    for l in sorted(p.lugares.values(), key=lambda l: prioridad.get(l.tipo, 4)):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)
@@ -261,7 +264,8 @@ def test_comercios(robot):
                     break
                 cima.i = k
                 texto = cima.opciones[k].texto.lower()
-                if any(q in texto for q in ("atracar", "guardar la partida", "despedir", "tablón", "boxeo", "galería", "encargo", "memoria", "caseta", "detector", "bucear", "dejar a")):
+                ultimo = texto
+                if any(q in texto for q in ("vender", "zarpar", "sacar del amarre", "atracar", "guardar la partida", "despedir", "tablón", "boxeo", "galería", "encargo", "memoria", "caseta", "detector", "bucear", "dejar a")):
                     continue
                 robot.tecla(pygame.K_RETURN)
                 robot.frames(2)
@@ -276,8 +280,10 @@ def test_comercios(robot):
                         robot.tecla(pygame.K_RETURN)
                     else:
                         robot.tecla(_tecla_salida(p, sub))
+                verificar_amarre(l.id)
         _cerrar_menus(robot, f"{l.mapa}/{l.id} ({l.tipo})")
         robot.frames(5)
+        verificar_amarre(l.id)
     assert {"casa", "armeria", "banco", "gimnasio", "taberna", "casino", "concesionario", "nautica"} <= vistos
     assert j.salud_max > 100 and j.barcos and len(j.armas) > 3
     assert any(e.tipo == "aliado" for e in p.personas)
