@@ -6,6 +6,8 @@ import pytest
 
 from ayudas import elegir, partida, texto
 from juego import air_services, enlinea, flota_local as F, menus_lugares as ML, vuelo
+from juego import partida as PA, vehiculos_calle
+from pruebas.test_171_calle import _al_descubierto
 
 
 def _datos():
@@ -17,7 +19,7 @@ def _datos():
 def test_serie_variantes_y_huella_sin_conexion():
     d = _datos()
     F.instalar(d)
-    assert len(d["vehiculos"]) == 12
+    assert len(d["vehiculos"]) == 13
     cantidades = {"tierra": 76, "agua": 21, "aire": 50, "fijo": 50}
     filas = [(f"{clase}_{i}", f"Prueba {clase} {i}", clase)
              for clase, n in cantidades.items() for i in range(n)]
@@ -26,21 +28,42 @@ def test_serie_variantes_y_huella_sin_conexion():
     assert not any(F.instalar_variantes(d, filas).values())
     assert not any(F.instalar_variantes(d, [("bad/slug", "A", "tierra"), ("a", "\n\r", "aire"),
                                           ("b", "B", "otra"), None, ("c",)]).values())
-    assert len(d["vehiculos"]) == 159 and len(d["aeronaves"]) == 53
-    assert set(d["solo_sin_conexion"]["vehiculos"]) == {m["id"] for m in d["vehiculos"]}
+    assert len(d["vehiculos"]) == 13 and len(d["aeronaves"]) == 3
+    fuera = set(d["solo_sin_conexion"]["vehiculos"])
     assert enlinea.huella_datos(d) == enlinea.huella_datos({})
-    modelos = F.Catalogo((m["id"], m) for m in d["vehiculos"])
-    for m in d["vehiculos"][12:]:
-        base = modelos[m["familia_local"]]
-        assert "precio" not in m and base["precio"] > 0
-        for campo in ("motor", "vel_max", "acel", "salud", "barco", "vuela", "trabajo"):
-            assert m.get(campo) == base.get(campo)
-        assert F.red(m) == F.red(base)
+    modelos = F.Catalogo(((m["id"], m) for m in d["vehiculos"]), nombres=d["nombres_flota_local"])
     limpio = F.Catalogo((m["id"], m) for m in _datos()["vehiculos"])
-    for m in d["vehiculos"][12:]:
-        assert m["id"] in limpio and limpio[m["id"]]["id"] == m["familia_local"]
-        assert limpio.get(m["id"]) is limpio[m["id"]]
+    for familia, medio in F.TIPOS.items():
+        assert familia in fuera and len(modelos.etiquetas(familia)) == cantidades[medio]
+        base = modelos[familia]
+        for ident, nombre in modelos.etiquetas(familia):
+            variante = modelos[ident]
+            assert ident in fuera and nombre.startswith("Prueba " + medio)
+            assert variante == dict(base, id=ident, nombre=nombre)
+            assert F.red(variante) == F.red(base)
+            assert ident in limpio and limpio[ident] is limpio[familia]
+            assert limpio.get(ident) is limpio[ident]
+    assert len(modelos) == 13
     assert "fl_mirlo__../" not in limpio and limpio.get("otro__prueba") is None
+
+
+def test_compatibilidad_de_etiquetas_previas_sin_depender_del_orden(robot):
+    p = partida(robot)
+    filas = [("antes", "Primer encargo", "tierra"), ("azul", "Agua clara", "agua"),
+             ("nubes", "Horizonte", "aire")]
+    for orden in (filas, list(reversed(filas))):
+        d = _datos()
+        F.instalar_variantes(d, orden)
+        modelos = F.Catalogo(p.modelos, nombres=d["nombres_flota_local"])
+        for base in ("fl_alba", "fl_cumbre", "fl_verbena"):
+            alias = modelos[base + "__antes"]
+            assert alias["nombre"] == "Primer encargo" and alias["familia_local"] == base
+            assert alias["trabajo"] == modelos[base]["trabajo"]
+            assert modelos.etiquetas(base) == [(base + "__antes", "Primer encargo")]
+        assert modelos["fl_mirlo__antes"] is modelos["fl_mirlo"]
+        assert modelos["fl_estela__azul"]["barco"]
+        assert vuelo.aeronave(modelos["fl_nacar__nubes"])["pista"]
+        assert not vuelo.aeronave(modelos["fl_mirlo__nubes"])["pista"]
 
 
 def test_no_pisa_los_modelos_de_un_mod():
@@ -53,6 +76,7 @@ def test_no_pisa_los_modelos_de_un_mod():
 
 @pytest.mark.parametrize("lugar,abrir,titulo,modelo", [
     ("concesionario", ML.concesionario, "Flota local de carretera", "fl_alba"),
+    ("concesionario", ML.concesionario, "Flota local de carretera", "fl_verbena"),
     ("nautica_pb", ML.nautica, "Flota local de navegación", "fl_estela"),
     ("puerto_bravo_aeropuerto", ML.aeropuerto, "Flota local de aviación", "fl_nacar"),
 ])
@@ -80,13 +104,14 @@ def test_compra_desde_un_menu_real(robot, lugar, abrir, titulo, modelo):
     assert p.j.veh is v and p.es_mio(v)
 
 
-def test_nombre_personal_se_compra_y_sin_archivo_se_recupera_la_familia(robot):
+def test_nombre_personal_se_compra_y_sin_archivo_se_recupera_la_familia(robot, monkeypatch):
     p = partida(robot, dinero=500000)
     d = _datos()
     F.instalar_variantes(d, [("prueba_1", "Ronda privada", "tierra")])
-    variante = d["vehiculos"][-1]
-    p.modelos[variante["id"]] = variante
-    base = p.modelos[variante["familia_local"]]
+    monkeypatch.setitem(p.app.datos, "nombres_flota_local", d["nombres_flota_local"])
+    p.modelos.nombres = d["nombres_flota_local"]
+    base = p.modelos["fl_verbena"]
+    variante = p.modelos["fl_verbena__prueba_1"]
     l = p.lug("concesionario")
     p.teletransportar(l.x, l.y)
     ML.concesionario(p, l)
@@ -97,6 +122,12 @@ def test_nombre_personal_se_compra_y_sin_archivo_se_recupera_la_familia(robot):
     assert p.j.dinero == 500000 - base["precio"]
     assert any(v.modelo["id"] == variante["id"] for v in p.mis_vivos())
     guardado = p.a_dict()
+    robot.app.empezar_partida(guardado)
+    robot.saltar_dialogos()
+    assert any(v.modelo["id"] == "fl_verbena__prueba_1" and v.nombre == "Ronda privada"
+               for v in robot.p.mis_vivos())
+    guardado = robot.p.a_dict()
+    monkeypatch.delitem(p.app.datos, "nombres_flota_local")
     robot.app.empezar_partida(guardado)
     robot.saltar_dialogos()
     q = robot.p
@@ -148,3 +179,59 @@ def test_mirlo_de_prensa_con_piloto_y_sin_cambiar_el_servicio_medico(robot):
     assert not vuelo.aeronave(noticia.modelo)["pista"]
     assert medicina.modelo["id"] == air_services.MODELS[air_services.MEDICAL]
     assert air_services.network_model_id(p, noticia) == "helicoptero"
+
+
+def test_verbena_rueda_con_los_controles_de_carretera(robot):
+    p = partida(robot, conduccion="asistida", sin_policia=True, piloto_gps=False, movimiento_vehiculo="brujula")
+    _al_descubierto(p)
+    v = p.crear_vehiculo("fl_verbena", p.j.x, p.j.y, 0, None)
+    assert p.hacer_mio(v) and vehiculos_calle.clase_de(v.modelo)["id"] == "pesado"
+    assert v.modelo["orugas"] and v.modelo["campo"] and v.modelo["todoterreno"]
+    p._subir(v, False, callar=True)
+    v.motor_apagado, v.arranque_hasta, v.vel = False, None, 0.
+    x = v.x
+    robot.frames(12, mantener=(pygame.K_RIGHT,), dt=.05)
+    assert p.j.veh is v and v.x > x and v.vel > 0
+    antes = v.vel
+    robot.frames(1, mantener=(pygame.K_SPACE,), dt=.1)
+    assert 0 <= v.vel < antes
+    assert air_services.network_model_id(p, v) == "tractor"
+
+
+def test_verbena_del_puerto_solo_en_solitario(robot, monkeypatch):
+    p = partida(robot)
+    p.dia = 1
+    p.teletransportar(180, 90)
+    ids = p.mundo.barrio(310, 88)["vehiculos"]
+    assert "fl_verbena" in F.trafico(p, ids, "tierra")
+    assert "fl_verbena" not in F.trafico(p, ["moto", "taxi", "autobus"], "tierra")
+    assert "fl_verbena" not in F.trafico(p, ids, "agua")
+    p.dia = 2
+    assert "fl_verbena" not in F.trafico(p, ids, "tierra")
+    p.dia = 1
+
+    class Sorteo(random.Random):
+        def random(self):
+            return .25
+
+        def uniform(self, a, b):
+            return 130 if (a, b) == (100, 180) else super().uniform(a, b)
+
+        def choice(self, opciones):
+            if "fl_verbena" in opciones:
+                return "fl_verbena"
+            if opciones == [-1, 1]:
+                return 1
+            if opciones == [-1, 0, 0, 1]:
+                return 0
+            return super().choice(opciones)
+
+    with monkeypatch.context() as m:
+        m.setattr(PA, "random", Sorteo(5))
+        p._poblar()
+    v = next(v for v in p.vehiculos if v.ia == "trafico" and v.modelo["id"] == "fl_verbena")
+    assert v.ocupado and v.vel > 0 and not p.es_mio(v)
+    monkeypatch.setattr(p, "en_servidor", True)
+    assert F.trafico(p, ids, "tierra") == ids
+    ML.concesionario(p, p.lug("concesionario"))
+    assert not any(texto(o) == "Flota local de carretera" for o in p.app.pila[-1].opciones)

@@ -147,6 +147,8 @@ def configurar(datos):
 def aeronave(modelo):
     """Cómo vuela un modelo: lo que digan los datos o, si no está, algo razonable sacado de su velocidad."""
     a = AERONAVES.get(modelo.get("id"))
+    if not a and modelo.get("familia_local") in AERONAVES:
+        a = dict(AERONAVES[modelo["familia_local"]], id=modelo["id"])
     if a:
         return a
     return {"id": modelo.get("id"), "crucero": max(60.0, float(modelo.get("vel_max", 46)) * 3.6), "alt_crucero": 600.0, "techo": 1200.0, "autonomia": 300.0, "ascenso": 10.0, "pista": False}

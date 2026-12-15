@@ -1,6 +1,5 @@
 """Familias de transporte de Puerto Bravo, solo para partidas sin conexión."""
 import re
-from zlib import crc32
 
 from .i18n import es
 
@@ -34,6 +33,10 @@ SERIE = (
             es("Transporta pacientes por carretera. Pulsa J para trabajar de ambulancia."),
             "motor_furgoneta", 1.08, 31, 8, 16, 190, 85, 25100, 145000,
             trabajo="ambulancia", sirena="sirena_ambulancia"),
+    _modelo("fl_verbena", es("Tanque de desfile Verbena"),
+            es("Carroza de orugas para las fiestas del puerto. Mantiene el paso en hierba y arena. J inicia los portes."),
+            "motor_tractor", .86, 15, 3.8, 11, 360, 160, 52500, 189000,
+            campo=True, todoterreno=True, orugas=True, trabajo="camion", claxon="claxon_trompeta"),
     _modelo("fl_estela", es("Lancha correo Estela"),
             es("Una lancha ligera para encargos urgentes. J acepta repartos en el mar."),
             "motor_lancha", 1.19, 26, 7.2, 8, 94, 86, 9700, 44000, barco=True, trabajo="mensajeria"),
@@ -89,36 +92,50 @@ def instalar(d):
 
 
 def instalar_variantes(d, filas):
-    """Solo nombres visibles. Ni ficheros, ni atributos, ni sonidos proceden de las filas."""
+    """Nombres agrupados por medio. La familia la elige el jugador en la tienda."""
     cuentas = dict.fromkeys((*CLASES, "fijo"), 0)
+    nombres = d.setdefault("nombres_flota_local", {})
     modelos = {m["id"]: m for m in d.get("vehiculos", ()) if isinstance(m, dict) and m.get("id")}
-    grupos = {clase: [k for k, tipo in TIPOS.items() if tipo == clase] for clase in CLASES}
+    fuera = d.setdefault("solo_sin_conexion", {}).setdefault("vehiculos", [])
+    marcados = set(fuera)
     for fila in filas or ():
         if (not isinstance(fila, (tuple, list)) or len(fila) != 3
                 or not all(isinstance(s, str) for s in fila)):
             continue
         slug, nombre, clase = fila
         nombre = nombre.strip()
-        if (clase not in grupos or not SLUG.fullmatch(slug) or not 1 <= len(nombre) <= 80
+        if (clase not in CLASES or not SLUG.fullmatch(slug) or not 1 <= len(nombre) <= 104
                 or not nombre.isprintable() or any(c in nombre for c in "{}[]<>")):
             continue
-        opciones = grupos[clase]
-        familia = opciones[crc32(slug.encode("ascii")) % len(opciones)]
-        padre = modelos.get(familia)
-        ident = familia + "__" + slug
-        if not padre or padre.get("familia_local") != familia or ident in modelos:
+        grupo = nombres.setdefault(clase, {})
+        if slug in grupo:
             continue
-        mo = dict(padre, id=ident, nombre=nombre)
-        # Solo figuran bajo su familia, sin añadir centenares de ofertas a otras tiendas.
-        mo.pop("precio", None)
-        _anadir(d, mo, familia)
-        modelos[ident] = mo
+        grupo[slug] = nombre
         cuentas[clase] += 1
+        for familia, medio in TIPOS.items():
+            if medio != clase or modelos.get(familia, {}).get("familia_local") != familia:
+                continue
+            ident = familia + "__" + slug
+            if ident not in marcados and ident not in modelos:
+                fuera.append(ident)
+                marcados.add(ident)
     return cuentas
 
 
 class Catalogo(dict):
-    """Si falta una lista opcional, el vehículo guardado conserva su medio y su familia."""
+    """La partida conserva la pareja familia__nombre, incluso para compras anteriores."""
+
+    def __init__(self, modelos=(), *, nombres=None):
+        super().__init__(modelos)
+        self.nombres = nombres or {}
+
+    def etiquetas(self, familia):
+        """Las etiquetas son ligeras. Solo se crea el modelo al elegirlo o restaurarlo."""
+        medio = TIPOS.get(familia)
+        grupo = self.nombres.get(medio, {})
+        disponibles = [(familia + "__" + slug, nombre) for slug, nombre in grupo.items()
+                       if not dict.__contains__(self, familia + "__" + slug)]
+        return sorted(disponibles, key=lambda x: (x[1].casefold(), x[0]))
 
     def _respaldo(self, ident):
         if isinstance(ident, str):
@@ -126,6 +143,9 @@ class Catalogo(dict):
             if familia in TIPOS and SLUG.fullmatch(slug):
                 original = super().get(familia)
                 if original and original.get("familia_local") == familia:
+                    nombre = self.nombres.get(TIPOS[familia], {}).get(slug)
+                    if nombre:
+                        return dict(original, id=ident, nombre=nombre)
                     return original
         return None
 
@@ -155,6 +175,13 @@ def trafico(p, ids, medio):
         return ids
     disponibles = [k for ref, k in REFERENCIAS.items()
                    if ref in ids and TIPOS[k] == medio and p.modelos.get(k, {}).get("familia_local") == k]
+    # Los desfiles salen del depósito del puerto y del polígono en días alternos.
+    if (medio == "tierra" and "camion" in ids and "grua" in ids and p.dia % 2
+            and p.modelos.get("fl_verbena", {}).get("familia_local") == "fl_verbena"):
+        extras = ["fl_verbena"]
+        if disponibles:
+            extras.append(disponibles[(p.dia // 2) % len(disponibles)])
+        return ids + extras
     if not disponibles:
         return ids
     inicio = p.dia % len(disponibles)
@@ -166,4 +193,5 @@ def red(modelo):
         return "helicoptero" if modelo.get("motor") == "motor_helicoptero" else "avioneta"
     if modelo.get("barco"):
         return "lancha"
-    return {"motor_moto": "moto", "motor_camion": "camion", "motor_furgoneta": "furgoneta"}.get(modelo["motor"], "sedan")
+    return {"motor_moto": "moto", "motor_camion": "camion", "motor_tractor": "tractor",
+            "motor_furgoneta": "furgoneta"}.get(modelo["motor"], "sedan")

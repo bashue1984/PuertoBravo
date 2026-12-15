@@ -30,6 +30,8 @@
     "Nombres personales para {nombre}: {n}": "Custom names for {nombre}, {n} available",
     "Elige un nombre para este modelo. El precio y la conducción no cambian.": "Choose a name for this model. The price and handling stay the same.",
     "Pulsa F1 para oír la ficha de cada vehículo.": "Press F1 for each vehicle’s specifications.",
-    "Vehículos de la comarca y tus nombres personales.": "Vehicles from the region and your custom names."
+    "Vehículos de la comarca y tus nombres personales.": "Vehicles from the region and your custom names.",
+    "Tanque de desfile Verbena": "Verbena parade tank",
+    "Carroza de orugas para las fiestas del puerto. Mantiene el paso en hierba y arena. J inicia los portes.": "A tracked float for the harbour festivities. It keeps its pace on grass and sand. Press J to start a haulage job."
   }
 }

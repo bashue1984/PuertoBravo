@@ -30,11 +30,16 @@ def ofrecer(p, ops, medio, comprar):
 
         def variantes(base, lista):
             def elegir():
-                def adquirir(m):
-                    app.cerrar(sub)
-                    vender(dict(m, precio=base["precio"]))()
-                opciones = [Opcion(m["nombre"], lambda m=m: adquirir(m),
-                                   ayuda=ficha_vehiculo.ayuda_compra(p, m)) for m in lista]
+                def adquirir(ident):
+                    if not flota_local.local(p):
+                        return
+                    modelo = p.modelos[ident]
+                    if modelo.get("familia_local") == base["id"] and modelo["id"] == ident:
+                        app.cerrar(sub)
+                        vender(modelo)()
+                ayuda = ficha_vehiculo.ayuda_compra(p, base)
+                opciones = [Opcion(nombre, lambda ident=ident: adquirir(ident), ayuda=ayuda)
+                            for ident, nombre in lista]
                 sub = Menu(app, precio(base), opciones)
                 app.abrir(sub)
             return elegir
@@ -45,10 +50,8 @@ def ofrecer(p, ops, medio, comprar):
         opciones = []
         for base in familias:
             opciones.append(Opcion(precio(base), vender(base), ayuda=ficha_vehiculo.ayuda_compra(p, base)))
-            etiquetas = [m for m in p.modelos.values()
-                         if m.get("familia_local") == base["id"] and m["id"] != base["id"]]
+            etiquetas = p.modelos.etiquetas(base["id"])
             if etiquetas:
-                etiquetas.sort(key=lambda m: (m["nombre"].casefold(), m["id"]))
                 opciones.append(Opcion(tr("Nombres personales para {nombre}: {n}").format(
                     nombre=base["nombre"], n=len(etiquetas)), variantes(base, etiquetas),
                     ayuda=tr("Elige un nombre para este modelo. El precio y la conducción no cambian.")))

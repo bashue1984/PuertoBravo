@@ -27,6 +27,7 @@ import random
 
 from . import contenido, espiritu_estado, frente_instalar, frente_sonoro
 from .i18n import tr
+from . import puesto_fijo
 from . import ediciones_frente
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -377,6 +378,8 @@ class Sedes(Subsistema):
                 x["resistencia"] = min(maximo, actual + AJ.entero("refuerzo"))
                 return tr("Victoria en Frente Sonoro. Tu banda refuerza la puerta. Aguante: {r} de {m}.").format(r=x["resistencia"], m=maximo)
 
+            if self.p.j.veh is None:
+                ops.append(puesto_fijo.opcion(self.p, x, menu, vigente))
             if self.p.datos.get("coleccion_frente"):
                 ops += ediciones_frente.opcion(self.p, sede=x, vigente_sede=vigente)
             ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
@@ -447,6 +450,8 @@ class Sedes(Subsistema):
                 if not self.activo():
                     self._firma = None
                 self.colocar()
+                if self.activo() and any(x.get("militar") for x in self.lista()):
+                    puesto_fijo.actualizar(self.p)
         st = self.j.sedes
         if st.asalto and self.activo():
             a = st.asalto

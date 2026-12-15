@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Torreta de la base": "Base turret",
+    "Te levantas. El asiento queda libre para cualquiera.": "You stand up. Anyone can take the seat.",
+    "{nombre} ocupa el asiento.": "{nombre} has the seat.",
+    "{nombre}. Estás en el asiento fijo. F para levantarte.": "{nombre}. You are seated at the fixed post. Press F to stand up.",
+    "Levantarte de la torreta": "Stand up from the turret",
+    "Tomar asiento. {nombre}": "Take the seat. {nombre}",
+    "A pie, F toma el asiento libre si no hay un vehículo al lado. F otra vez para levantarte.": "On foot, F takes the free seat when there is no vehicle beside you. Press F again to stand up."
+  }
+}

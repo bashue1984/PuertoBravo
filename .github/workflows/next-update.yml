@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [catalogo, flota, puerto, componentes]
+        group: [asiento, flota, transporte, mundo]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"catalogo":["pruebas/test_ediciones_frente.py","pruebas/test_cheats_inventario.py","pruebas/test_182_trucos.py","pruebas/test_estado_comunidad.py","pruebas/test_sedes_recuperadas.py"],"flota":["pruebas/test_flota_local.py","pruebas/test_vehiculos_electricos.py","pruebas/test_mundo.py","pruebas/test_transporte.py","pruebas/test_tren_vuelos.py"],"puerto":["pruebas/test_puerto_de_las_campanas.py","pruebas/test_181_rocaviva.py"],"componentes":["pruebas/test_componentes_incluidos_comunidad.py"]}
+          suites = {"asiento":["pruebas/test_puesto_fijo.py","pruebas/test_pasos_manuales.py","pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py"],"flota":["pruebas/test_flota_local.py"],"transporte":["pruebas/test_tren_vuelos.py","pruebas/test_transporte.py","pruebas/test_vehiculos_electricos.py"],"mundo":["pruebas/test_mundo.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
@@ -193,8 +193,10 @@ jobs:
           if any(not p.startswith("pruebas/test_") or not p.endswith(".py") or not Path(p).is_file() for p in tests):
               raise SystemExit("A checkpoint test path is invalid or missing.")
           command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
+          if "${{ matrix.group }}" == "mundo":
+              command = [sys.executable, "-m", "pytest", "-vv", "-o", "faulthandler_timeout=95", *tests]
           with Path("gate-evidence/focused.log").open("w", encoding="utf-8") as log:
-              result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+              result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=300)
           print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
       - name: Preserve checkpoint evidence

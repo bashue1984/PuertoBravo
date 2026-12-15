@@ -1,5 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
+from . import puesto_fijo
 from . import espiritu_estado as espiritu
 import math
 import random
@@ -308,7 +309,7 @@ class Conduccion:
         self.intermitente = None
 
     # ---------------------------------------------------- entrar y salir
-    def entrar_salir(self):
+    def entrar_salir(self, *, asiento=False):
         if espiritu.observador(self):
             return
         if getattr(self, "pasajero", None) is not None:
@@ -316,9 +317,9 @@ class Conduccion:
             return
         if not self.j.veh and self.subir_con_amigo():
             return
-        self._entrar_salir()
+        self._entrar_salir(asiento=asiento)
 
-    def _entrar_salir(self):
+    def _entrar_salir(self, *, asiento=False):
         j = self.j
         if self.truco_entrar():                                  # la F te sube al vehículo fijado, esté donde esté (trucos.py)
             return
@@ -371,6 +372,8 @@ class Conduccion:
         if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None)):
             return
         if not cerca:
+            if asiento and puesto_fijo.entrar(self):
+                return
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
         v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))

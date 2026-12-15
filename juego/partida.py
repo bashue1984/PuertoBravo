@@ -3,6 +3,7 @@ from . import acceso_vehiculo, flota_local
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
+from . import puesto_fijo
 import math
 import random
 import time
@@ -193,7 +194,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.t_logros = 5.0
         self.sirena_propia = None
         self.atracadas = {}
-        self.modelos = flota_local.Catalogo((m["id"], m) for m in self.datos["vehiculos"])
+        self.modelos = flota_local.Catalogo(((m["id"], m) for m in self.datos["vehiculos"]),
+                                             nombres=self.datos.get("nombres_flota_local"))
         from . import air_services
         air_services.ensure_models(self)
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
@@ -1370,9 +1372,17 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k == pygame.K_COMMA:
             self.elegir_arma(None, -1 if mayus else 1)
         elif k == pygame.K_f:
+            simple = not (mayus or ctrl or ev.mod & pygame.KMOD_ALT)
+            if puesto_fijo.sentado(self):
+                if simple and getattr(ev, "nueva_pulsacion", True):
+                    puesto_fijo.salir(self)
+                return
             if mayus and self.en_servidor and not self.j.veh:    # en un servidor: sacar a otro jugador de su vehículo
                 if not self.sv_asaltar_cerca():
                     self.decir(tr("No hay ningún jugador al volante a tu lado."), True)
+            elif simple and self.j.veh is None and puesto_fijo._ubicacion(self):
+                if getattr(ev, "nueva_pulsacion", True):
+                    self.entrar_salir(asiento=True)
             else:
                 self.entrar_salir()
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -1736,6 +1746,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         """
         from . import agua_libre
         flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
+        if ev.key in flechas and puesto_fijo.sentado(self):
+            return True
         if (ev.key not in flechas or self.j.veh or self.caida or self.nadando
                 or (self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self))
                 or self.transicion or self.j.salud <= 0
@@ -1784,6 +1796,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie() * self.vc_factor_pie())
 
     def caminar(self, dt, manual=False):
+        if puesto_fijo.sentado(self):
+            return
         from . import equipo_especial
         if equipo_especial.incapacitado(self, self.j):
             return
