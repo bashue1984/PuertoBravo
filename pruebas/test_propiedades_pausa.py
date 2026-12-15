@@ -417,8 +417,16 @@ def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar):
         p = robot.p
     segundo = regresar_con_negocio(p, l.id, pagado)
     pasado(p)
-    saldo, tasa = p.j.dinero, PE.ingreso_diario(p, p.lugares[l.id])
-    tiempo(p, 1440)
+    saldo = p.j.dinero
+    # Al reanudar la pausa, «tiempo» actualiza la clientela y las ventas del turno.
+    # El importe de ese día se liquida después, al recibir «pasar_horas».
+    p.eventos.emitir("tiempo", minutos=1440, dt=0.)
+    assert p.j.dinero == saldo
+    tasa = PE.ingreso_diario(p, p.lugares[l.id])
+    assert tasa > 0
+    p.eventos.emitir("pasar_horas", horas=24, dormir=False)
+    assert p.j.dinero == saldo + tasa
+    p.eventos.emitir("pasar_horas", horas=24, dormir=False)
     assert p.j.dinero == saldo + tasa
     regresar_con_negocio(p, l.id, segundo)
 
