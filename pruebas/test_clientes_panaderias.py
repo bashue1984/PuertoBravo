@@ -55,11 +55,12 @@ def test_viaje_completo_compra_fisica_y_regreso_al_mismo_coche(robot, caso):
     cartera, litros = p.j.dinero, p.litros(v)
     conducir(robot, r)
     assert v.conductor is q and q not in p.personas and v.pasajeros == [q]
+    assert not s._paso_puerta(r["plaza"], l.x, l.y)
     escena = abrir(robot, p, l)
     caja = p.sis.interiores_fisicos.caja
     class Viaje:
         def __repr__(self):
-            return repr((r.get("fase"), r.get("ruta"), (v.x, v.y, getattr(v, "vel", 0)), (q.x, q.y),
+            return repr((r.get("fase"), r.get("ruta"), r.get("plaza"), (v.x, v.y, getattr(v, "vel", 0)), (q.x, q.y),
                          (l.x, l.y), q.necesidades_npc, q in escena.gente, v.plaza, escenario()))
     def escenario():
         return (p.mundo.id, p.dia, p.reloj, type(p.app.pila[-1]).__name__)

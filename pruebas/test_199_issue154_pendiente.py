@@ -189,9 +189,11 @@ def _coche_cerca(b, *clientes):
     c = None
     for _ in range(20):
         c = b.hacer(b.srv._tr_nuevo, "puerto_bravo")
-        if c is not None:
+        # La calle también genera bicicletas. La prueba mide la salud residual
+        # tras 30 puntos, así que hace falta un coche que sobreviva a ese importe.
+        if c is not None and c["salud"] > 30:
             break
-    assert c is not None
+    assert c is not None and c["salud"] > 30
     x, y, _ = b.hacer(b.srv.tr_pos, c)
     for k, cli in enumerate(clientes):
         cli.estado(x=x + 3 + 2 * k, y=y)

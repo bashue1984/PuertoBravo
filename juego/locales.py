@@ -28,7 +28,6 @@ from .ajustes import Ajustes
 from .formato import euros
 from .menus import Menu, Opcion, SALIDAS
 from .suenos import limpiar_regalados, regalado_a
-from . import dependiente
 from . import talleres
 from . import gente
 
@@ -188,6 +187,10 @@ def legalizar(p):
     for lid in p.j.propiedades:
         e = p.j.locales.get(lid)
         if isinstance(e, dict) and e.get("modo") in MODOS:
+            # Una tienda adquirida por título entre épocas se lleva como local:
+            # no hay otra empresa que la explote ni un tributo que eliminar.
+            if e.get("modo") == "propio" and e.get("como") == "compraventa":
+                continue
             for k in ("como", "dueno", "rencor", "amenaza", "oferta", "barrio", "barrio_tuyo", "tapadera", "dano"):
                 e.pop(k, None)
             e["modo"] = "comprado"
@@ -207,7 +210,6 @@ def es_tomado(p, l):
     e = estado(p, l)
     if e and e.get("modo") in MODOS and l.id in p.j.propiedades:
         legalizar(p)
-        return False
     return bool(e and e.get("modo") in MODOS)
 
 
@@ -768,7 +770,7 @@ def precios(p, l, valor=None):
 
 
 def horario(p, l, valor=None):
-    """Con valor, pone ese horario; sin él, cambia al otro. El ampliado pide al menos un empleado."""
+    """Con valor, pone ese horario; sin él, cambia al otro. El ampliado admite un encargado o un empleado."""
     e = estado(p, l)
     if DN.avisar(p, e):
         return

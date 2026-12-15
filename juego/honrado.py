@@ -11,7 +11,7 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
-from . import negocio_legalidad as NL
+from . import negocio_legalidad as NL, venta_lugares
 from . import alivio_actividades as AA
 import random
 
@@ -1259,7 +1259,9 @@ class Honrado:
     def hon_hipoteca(self, l):
         """Compra una casa o un negocio pagando la entrada y el resto en cuotas."""
         j = self.j
-        if l.id in j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(self, l)):
+        # La oferta puede haber cambiado mientras se leían las cuotas.
+        if (self.en_servidor or self.lugares.get(l.id) is not l or not venta_lugares.se_vende(l)
+                or l.id in j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(self, l))):
             return False
         motivo = self.hon_credito_motivo("hipoteca")
         if motivo:

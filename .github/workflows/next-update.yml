@@ -152,7 +152,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [regression0, regression1, regression2, regression3, regression4, regression5]
+        group: [life, shops, release, rest, bakery]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -187,7 +187,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"regression0":["pruebas/test_202_issue167_idiomas_version.py","pruebas/test_seguros_banco.py","pruebas/test_revision_comunidad.py","pruebas/test_recibos_idiomas_comunidad.py"],"regression1":["pruebas/test_decisiones_pendientes.py","pruebas/test_217_issue175_reparto.py","pruebas/test_cheats_componentes_origen.py","pruebas/test_componentes_incluidos_comunidad.py"],"regression2":["pruebas/test_amigos_en_el_mismo_coche.py","pruebas/test_tierra_mansa.py","pruebas/test_223_issues188_189_lista_lugares.py"],"regression3":["pruebas/test_199_issue154_pendiente.py","pruebas/test_171_sonidos.py","pruebas/test_clientes_panaderias.py"],"regression4":["pruebas/test_216_issue173_174_mods.py","pruebas/test_171_voces.py","pruebas/test_interior_panaderia.py"],"regression5":["pruebas/test_238_bandas_agua_universidad.py","pruebas/test_voces_revision.py","pruebas/test_187_banda_negocios.py"]}
+          suites = {"life":["pruebas/test_compraventa_familiar.py","pruebas/test_operacion_negocio.py","pruebas/test_patrimonio_epocas.py","pruebas/test_direccion_negocios.py","pruebas/test_locales_comprar_tomado.py","pruebas/test_187_banda_negocios.py"],"shops":["pruebas/test_216_issue173_174_mods.py","pruebas/test_203_llamar_encargado.py","pruebas/test_220_issue178_precios.py","pruebas/test_221_issues180_184_mods.py","pruebas/test_237_estilos.py","pruebas/test_interior_panaderia.py"],"release":["pruebas/test_revision_comunidad.py","pruebas/test_componentes_incluidos_comunidad.py","pruebas/test_217_issue175_reparto.py","pruebas/test_199_issue154_pendiente.py"],"rest":["pruebas/test_rutinas_vehiculos.py"],"bakery":["pruebas/test_clientes_panaderias.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

@@ -260,6 +260,16 @@ def _antes(p, m, k, paso):
             voces.de_dialogo(m["id"], k, paso["lineas"], p.j, p=p) if p.voces_activas() else None)
 
 
+def _dialogo_comparable(dialogo):
+    """Las frases diferidas se envuelven en una instancia distinta en cada lectura.
+    Compara la petición completa (voz, idioma, texto, ruta y caché) sin esperar a la síntesis."""
+    from juego.voces_protagonista import Frase
+    texto, grabaciones = dialogo
+    if grabaciones is None:
+        return texto, None
+    return texto, [(Frase, f.peticion.frase) if isinstance(f, Frase) else f for f in grabaciones]
+
+
 def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(robot):
     p = robot.nueva_partida()
     p.cfg["voces_grabadas"] = True
@@ -275,7 +285,7 @@ def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(r
             for k, paso in enumerate(m.get("pasos", [])):
                 if paso.get("tipo") != "dialogo":
                     continue
-                assert reparto.dialogo(p, m, k, paso) == _antes(p, m, k, paso), (quien, m["id"], k)
+                assert _dialogo_comparable(reparto.dialogo(p, m, k, paso)) == _dialogo_comparable(_antes(p, m, k, paso)), (quien, m["id"], k)
                 p.mision = {"def": m, "paso": k}
                 assert [p.txt(t) for _, t in paso["lineas"]] == [p.txt_jugador(t) for _, t in paso["lineas"]]
                 p.mision = None

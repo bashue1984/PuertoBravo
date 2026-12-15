@@ -7,7 +7,7 @@ quien lo lleva, por su nombre, y le mandas:
 
 - Género para una sección, eligiendo cuánto (un cuarto, la mitad, hasta llenar u otra cantidad), normal o urgente, con el
   precio dicho antes, y quién lo paga: tú o la caja del local. Llega con el repartidor (clientela.py) o al momento.
-- Los precios y el horario, con las mismas condiciones que en el local (el horario ampliado pide un empleado).
+- Los precios y el horario, con las mismas condiciones que en el local (basta con un encargado o un empleado).
 - Cerrar hoy, que no vende ni gasta género hasta mañana y sale en el parte, o volver a abrir.
 - Limpiar a fondo y espiar a la competencia (negocios_vivos.py), que hace su plantilla sin que pierdas tus horas.
 - Cómo va: el género de cada sección, las ventas de hoy, la nota y lo que tiene pendiente; y atender esos avisos.
@@ -24,6 +24,7 @@ números y las frases, en evolucion.json (sección llamar_encargado) y en el edi
 import random
 
 from . import contenido, dependiente, gente, locales, negocios_vivos
+from . import direccion_negocios as DN, honrado
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -83,7 +84,7 @@ class LlamarEncargado(Subsistema):
 
     def _tomado(self, l):
         """El estado de un local tomado que llevas tú, o None."""
-        e = (self.j.locales or {}).get(l.id)
+        e = locales.estado(self.p, l)
         return e if isinstance(e, dict) and e.get("modo") == "propio" else None
 
     def negocios(self):
@@ -95,6 +96,10 @@ class LlamarEncargado(Subsistema):
 
     def _contratado(self, l):
         """El encargado que contrataste para ese negocio: siempre el mismo, con su nombre."""
+        anterior = self._empresa(l).get("antiguo_propietario")
+        if isinstance(anterior, dict) and anterior.get("nombre"):
+            nombre = anterior["nombre"]
+            return {"n": nombre, "g": _genero_de_nombre(nombre)}
         st = self.j.llamar_encargado
         x = st.nombres.get(l.id)
         if not isinstance(x, dict) or not x.get("n"):
@@ -216,10 +221,11 @@ class LlamarEncargado(Subsistema):
             lista.append(Opcion(tr("Pedir género"), lambda: self.menu_genero(l, enc, menu()),
                                 ayuda=tr("Eliges la sección, cuánto, si es normal o urgente y quién lo paga, con el precio dicho antes de pedirlo. "
                                          "Lo trae el repartidor, o llega al momento si así lo tienes en Opciones.")))
-        lista += [Opcion(lambda: tr("Precios: {pre}").format(pre=self._empresa(l).get("precios", "normales")), lambda: self.menu_precios(l, enc, menu()),
-                         ayuda=tr("Bajos, normales o altos. Con precios altos se gana más en cada venta, pero entra menos gente; con bajos, al revés.")),
-                  Opcion(lambda: tr("Horario: {h}").format(h=self._empresa(l).get("horario", "normal")), lambda: self.menu_horario(l, enc, menu()),
-                         ayuda=tr("Normal o ampliado. El ampliado abre más horas y da más, pero necesita al menos un empleado.")),
+        e = self._empresa(l)
+        lista += [Opcion(lambda: tr("Precios: {pre}").format(pre=DN.precios(self._empresa(l))), lambda: self.menu_precios(l, enc, menu()),
+                         ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Bajos, normales o altos. Con precios altos se gana más en cada venta, pero entra menos gente; con bajos, al revés.")),
+                  Opcion(lambda: tr("Horario: {h}").format(h=DN.horario(self._empresa(l))), lambda: self.menu_horario(l, enc, menu()),
+                         ayuda=self._ayuda_horario(l)),
                   Opcion(lambda: tr("Abrir hoy: lo mandaste cerrar") if cl.cerrado_hoy(l) else tr("Cerrar hoy"), lambda: self.cerrar_abrir(l, enc, menu()), callado=True,
                          ayuda=tr("Cerrado no entra nadie ni se gasta género, y lo de hoy se queda en lo vendido hasta que cerró; sale en el parte. "
                                   "Mañana vuelve a abrir solo. Si lo cerraste, aquí lo vuelves a abrir hoy."))]
@@ -264,7 +270,13 @@ class LlamarEncargado(Subsistema):
             self.p.hon_horario(l, valor)
         return self._empresa(l).get("horario") == valor
 
+    def _ayuda_horario(self, l):
+        bono = locales.AJ.entero("horario_ampliado") if self._tomado(l) else honrado.AJ.entero("horario_ingreso")
+        return DN.ayuda(self._empresa(l), bono)
+
     def menu_precios(self, l, enc, llamada):
+        if DN.avisar(self.p, self._empresa(l)):
+            return
         app = self.p.app
 
         def poner(valor):
@@ -280,6 +292,8 @@ class LlamarEncargado(Subsistema):
                        [Opcion(t, poner(k), callado=True, ayuda=a) for k, (t, a) in textos.items()]))
 
     def menu_horario(self, l, enc, llamada):
+        if DN.avisar(self.p, self._empresa(l)):
+            return
         app = self.p.app
 
         def poner(valor):
@@ -290,7 +304,7 @@ class LlamarEncargado(Subsistema):
             return f
         app.abrir(Menu(app, tr("Horario de {local}").format(local=l.nombre), [
             Opcion(tr("Normal"), poner("normal"), callado=True, ayuda=tr("Abre las horas de siempre.")),
-            Opcion(tr("Ampliado"), poner("ampliado"), callado=True, ayuda=tr("Abre más horas y da más, pero necesita al menos un empleado."))]))
+            Opcion(tr("Ampliado"), poner("ampliado"), callado=True, ayuda=self._ayuda_horario(l))]))
 
     def cerrar_abrir(self, l, enc, llamada):
         p, cl = self.p, self.p.sis.clientela

@@ -160,3 +160,38 @@ def test_el_mostrador_comprado_cobra_el_precio_elegido_y_el_rival_lo_reconoce(ro
     assert turno.factor == pytest.approx(1 - LO.AJ("precios_bajos") / 100)
     vivos = p.sis.negocios_vivos
     assert vivos.factor(l, p.dia) > vivos.factor(l)
+
+
+@pytest.mark.parametrize("clase", ["empresa", "local"])
+def test_llamar_al_titular_anterior_conserva_la_gestion_y_el_truco(robot, clase):
+    p, l, menu = remoto(robot, clase)
+    p.app.cerrar(menu)
+    ir(p, "casa_abuela")
+    le = p.sis.llamar_encargado
+    e = registro(p, l, clase)
+    nombre = e["antiguo_propietario"]["nombre"]
+    assert e["encargado"] and not e["emp"]
+    assert [x.id for x in le.negocios()].count(l.id) == 1
+    if clase == "local":
+        assert LO.es_tomado(p, l) and e["modo"] == "propio"
+    assert le.encargado(l)["n"] == nombre
+    llamada = le.llamar(l)
+    assert llamada.titulo.startswith("Hablas con " + nombre)
+    elegir(robot, "Precios")
+    elegir(robot, "Bajos")
+    elegir(robot, "Horario")
+    elegir(robot, "Ampliado")
+    assert p.app.pila[-1] is llamada and le._empresa(l) is e
+    assert (e["precios"], e["horario"]) == ("bajos", "ampliado")
+    assert p.sis.clientela._empresa(l)[:2] == ("bajos", "ampliado")
+    assert le.poner_precios(l, "altos") and le.poner_horario(l, "normal")
+    _poner(p, "negocios_preferidos")
+    for opcion in ("Precios: bajos", "Horario: ampliado"):
+        inicio = len(p.app.voz.registro)
+        elegir(robot, opcion)
+        assert p.app.pila[-1] is llamada
+        assert "El truco mantiene los precios bajos y el horario ampliado" in " ".join(p.app.voz.registro[inicio:])
+    assert (e["precios"], e["horario"]) == ("bajos", "ampliado")
+    p.truco_alternar("negocios_preferidos")
+    assert (e["precios"], e["horario"]) == ("altos", "normal")
+    assert le.encargado(l)["n"] == nombre and le._empresa(l) is e

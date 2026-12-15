@@ -78,7 +78,12 @@ def para_servidor(datos):
     entra en la huella: un servidor anterior no lo mira, y uno nuevo, si no viene, no lleva mecánicos entre jugadores."""
     try:
         ids = {t["lugar"] for t in T.TALLERES}
+        locales = M.solo_sin_conexion(datos, "mapas")
         for m in datos.get("mapas") or []:
+            # Esta ampliación privada del mundo no aporta talleres al registro
+            # del servidor del autor. Sus otros talleres de serie sí se conservan.
+            if m.get("id") == "puerto_campanas" and m["id"] in locales:
+                continue
             for l in m.get("lugares") or []:
                 if isinstance(l, dict) and l.get("tipo") == "taller" and l.get("id"):
                     ids.add(l["id"])

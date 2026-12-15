@@ -2,6 +2,13 @@
 
 This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). The downloadable game remains at 1.8.6.1. Earlier notes below describe individual checkpoints in date order. Check the current workflow for the combined result.
 
+## Development of 1.8.7.1
+
+- [Source merge](https://github.com/bashue1984/PuertoBravo/commit/3e43808a580d2fdb350d7fbd10154ee7097524f1) using Héctor’s 1.8.7 as the official base. The community menus, updater and world stay on this branch.
+- [Audio and travel](https://github.com/bashue1984/PuertoBravo/commit/4328790c612ba72c39fa834bf616f0860566db57). The five vehicle and door recordings come from the author in all five standard packs. Press M while possessing someone to use the host’s groceries, buy a train ticket or take a direct flight between airfields. Direct flights use elapsed time and the aircraft’s fuel. The host’s wallet and belongings stay separate until control ends.
+- [Verified components](https://github.com/bashue1984/PuertoBravo/commit/20522084ca27eb1d3005bdb39616afea701c404d). The signed baseline covers 30 packages. Keep the original music and radio tracks in the full portable download. The updater preserves local music preferences.
+- [Manuals and release history](https://github.com/bashue1984/PuertoBravo/commit/070910c93ff54703b2c8d846ba82cae1e38491f9). The English, Spanish and Chinese pages include the 1.8.7 release notes and the community changes.
+
 ## Playing inside Puerto Bravo
 
 Read the [port and collection guide](puerto-and-collections.md) for the 13 local vehicles, the coastal town of Puerto de las Campanas, its two groups of veterans, shared seats outside gang bases and the four public posts. Press **F** to sit or stand and **0** to put away a portable post. While seated, a portable post doubles the game effect. In a vehicle, **0** toggles a temporary roof post and **Ctrl** uses it. Personal catalogue names are optional. The original town, residents and vehicle models work without a second game. The character exchange below remains an independent option.
@@ -12,7 +19,7 @@ Read the [port and collection guide](puerto-and-collections.md) for the 13 local
 - The phone and laptop now offer **Communities, beliefs and politics**. Look for local meeting places and readings or open **Assembly and local chronicle**. In the present, choices involve shelter, a procession and airtime. In 1929 they concern a sanatorium review, a healer and historical records. Fictional community conflicts can escalate. Hear both sides, choose a response or request mediation. The results affect local trust, news and future options. Time in another era does not advance a pending dispute.
 - Local gatherings offer meals and events. Opening external readings is optional. Seven supernatural stories have their own witnesses and outcomes. The player enables each era separately. These systems use local decisions and chronicles. They do not yet simulate citywide street battles.
 - The Testament of Truth reader looks for a supplied collection in `data/truestar` or `truestar`. It skips the top-level Adult Feeling Easy Seminar folder and leaves the files untouched. Text and HTML previews are bounded. For recordings, Enter plays or pauses, Left and Right seek 30 seconds and Escape exits. No archive is bundled in this source update.
-- Parts of [1.8.7](upstream-review-1.8.7.md) have been integrated. All seven sound replacement guides now list 848 entries. The public download remains unchanged.
+- The [1.8.7 source merge](upstream-review-1.8.7.md) adds Tierra Mansa, markets, freight, per-save options and calls to managers. All seven sound replacement guides list 869 entries. The 34 music tracks and 14 radio tracks match the original release. Custom tracks in player folders remain private.
 - The [first official-source smoke test](https://github.com/bashue1984/PuertoBravo/actions/runs/49444461810) ran both menu paths and a local practice transfer with dummy audio and video. Check the latest branch run for the combined result. Testing of the packaged applications and live audio remains outstanding.
 
 ## Changes since the first route diagnostic
@@ -23,7 +30,7 @@ Read the [port and collection guide](puerto-and-collections.md) for the 13 local
 - In solo play, automatic pickup completes one accepted water cleanup without taking over an active mission. The workshop loans a real vehicle to the mechanic. F enters it and M offers its repair and tuning cheats. Actual repairs and beneficial improvements are checked once at handover. Manual labour takes time. An instant job does not advance the clock. Taking the car away requires confirmation and forfeits this job.
 - Former owners can run extended hours with low prices. Disabling the enforced-price cheat restores the manager's previous manual choices. Businesses can change trading mode and finance purchases. The optional shared inventory crosses between eras, respecting separate accounts, history and identity.
 - A captured rival headquarters can become a gang base, with one military designation. The optional handoff opens the separately installed Frente Sonoro through a confirmed offline launch and restores audio on return. Its process boundary has automated coverage only.
-- See the [review of the author's published 1.8.7](upstream-review-1.8.7.md). The rest of the upstream integration, component comparison, wider interior coverage and packaged checks remain open.
+- See the [review of the author's published 1.8.7](upstream-review-1.8.7.md). The component comparison is complete. Texts supplied by the published catalogue fill gaps in the community translation, leaving existing translations in place.
 
 ## Family time and continuity
 

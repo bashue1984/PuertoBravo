@@ -29,6 +29,9 @@ def test_la_tabla_esta_en_los_datos_y_cubre_los_tipos_que_se_compran():
     ({"id": "a", "tipo": "negocio", "precio": 0, "ingresos": 100}, False),
     ({"id": "a", "tipo": "negocio", "precio": -10, "ingresos": 100}, False),
     ({"id": "a", "tipo": "negocio", "precio": "mucho", "ingresos": 100}, False),
+    ({"id": "a", "tipo": "negocio", "precio": "NaN", "ingresos": 100}, False),
+    ({"id": "a", "tipo": "negocio", "precio": 500, "ingresos": "inf"}, False),
+    ({"id": "a", "tipo": "negocio", "precio": 0.5, "ingresos": 100}, False),
     ({"id": "a", "tipo": "negocio", "precio": 5000, "ingresos": 100}, True),
     ({"id": "a", "tipo": "taller_armas"}, False),
     ({"id": "a", "tipo": "taller_armas", "precio": 25000}, True),
@@ -179,6 +182,26 @@ def test_una_casa_sin_precio_no_esta_en_venta(robot):
     menus_lugar.lugar(p, l)
     textos = " | ".join(_textos(p))
     assert "Esta vivienda no está en venta" in textos and "Comprar" not in textos
+
+
+def test_las_casas_familiares_no_se_venden_en_el_mercado_general(robot):
+    p = partida(robot, dinero=100000)
+    for lid in ("casa_padres", "casa_tutora_familia"):
+        l = p.lugares[lid]
+        assert l.get("precio") == 0 and not V.se_vende(l)
+        assert not V.problemas([l.d], V.REGLAS)
+        assert not menus_honrado.opcion_hipoteca(p, l, lambda: None)
+
+
+def test_hipoteca_caducada_no_concede_un_negocio_sin_ingresos(robot, monkeypatch):
+    p = partida(robot, dinero=100000)
+    l = _sitio(p, "zz_cambio", "negocio", precio=9000, ingresos=200)
+    monkeypatch.setattr(p, "hon_credito_motivo", lambda tipo: "")
+    opcion, = menus_honrado.opcion_hipoteca(p, l, lambda: pytest.fail("No se puede vender sin ingresos"))
+    antes = p.j.dinero, p.j.banco, list(p.j.creditos)
+    l.d.pop("ingresos")
+    opcion.accion()
+    assert (p.j.dinero, p.j.banco, p.j.creditos) == antes and l.id not in p.j.propiedades
 
 
 # ---------------------------------------------------------------------------- en un servidor

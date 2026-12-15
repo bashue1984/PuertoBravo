@@ -118,11 +118,21 @@ class RutinasVehiculos(Subsistema):
         return any(o is not v and not o.muerto and math.dist((o.x, o.y), (plaza["x"], plaza["y"])) < 7
                    for o in self.p.vehiculos)
 
-    def _plaza(self, x, y, v=None, minimo=0):
+    @staticmethod
+    def _paso_puerta(s, x, y):
+        """Al acercarse a la acera, el coche no debe barrer el acceso a la tienda.
+        En los últimos 40 metros ya se arrima al bordillo. Reserva también
+        los tres metros que necesita para ceder el paso a quien sale."""
+        dx, dy = M.DIRS[s["dir"]]
+        a, b = x - s["x"], y - s["y"]
+        return abs(a * dy - b * dx) < 2.5 and -40 <= a * dx + b * dy < 4
+
+    def _plaza(self, x, y, v=None, minimo=0, tienda=False):
         p = self.p
         candidatas = [s for s in p.mundo.aparcados if 0 <= s["x"] <= p.mundo.ancho and 0 <= s["y"] <= p.mundo.alto
                       and minimo <= math.dist((s["x"], s["y"]), (x, y)) <= max(100, minimo + 100)
                       and (s["id"] not in p.plazas_activas or p.plazas_activas[s["id"]] is v)
+                      and (not tienda or not self._paso_puerta(s, x, y))
                       and not self._ocupada(s, v)]
         return copy.deepcopy(min(candidatas, key=lambda s: (math.dist((s["x"], s["y"]), (x, y)), s["id"]))) if candidatas else None
 
@@ -399,7 +409,7 @@ class RutinasVehiculos(Subsistema):
                 elif self._caminar(q, r["ruta"], dt) and self._subir(r, q, v):
                     if r["fase"] == "al_coche":
                         l = p.lugares[d["lugar"]]
-                        plaza = self._plaza(l.x, l.y, v)
+                        plaza = self._plaza(l.x, l.y, v, tienda=True)
                     else:
                         plaza = self._plaza(*r["casa"], v)
                     if plaza is None:
@@ -452,7 +462,7 @@ class RutinasVehiculos(Subsistema):
         if self._ocupada(s, v):
             l = self.p.lugares[d["lugar"]]
             xy = r["casa"] if r["fase"] == "volver_coche" else (l.x, l.y)
-            otra = self._plaza(*xy, v)
+            otra = self._plaza(*xy, v, tienda=r["fase"] == "conducir")
             if otra is None:
                 return 0., self._decidir
             if self.p.plazas_activas.get(s["id"]) is v:

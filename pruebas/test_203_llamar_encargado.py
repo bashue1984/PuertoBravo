@@ -168,14 +168,23 @@ def test_uno_de_tu_banda_poco_leal_sisa_al_pedir_genero(robot):
 
 
 def test_cambiar_los_precios_y_el_horario(robot):
-    p, l, e = _tienda(robot)
+    p, l, e = _tienda(robot, encargado=False)
+    le = p.sis.llamar_encargado
+    # Sin nadie que cubra el turno, la misma orden se rechaza.
+    assert not e["emp"] and not e.get("encargado")
+    assert not le.poner_horario(l, "ampliado")
+    assert e["horario"] == "normal" and "al menos un empleado" in robot.dicho()
+    L.encargado(p, l)
     llamada = _llamar_desde_el_movil(robot, p, l)
     elegir(robot, "Precios")
     elegir(robot, "Altos")
     assert e["precios"] == "altos" and robot.app.pila[-1] is llamada
     elegir(robot, "Horario")
     elegir(robot, "Ampliado")
-    assert e["horario"] == "normal" and "al menos un empleado" in robot.dicho()       # sin empleados no se puede
+    assert e["horario"] == "ampliado" and e["encargado"] and not e["emp"]
+    elegir(robot, "Horario")
+    elegir(robot, "Normal")
+    assert e["horario"] == "normal"
     e["emp"] = 1
     elegir(robot, "Horario")
     elegir(robot, "Ampliado")
@@ -184,10 +193,12 @@ def test_cambiar_los_precios_y_el_horario(robot):
     t = p.lug("pb_taxis")
     p.j.propiedades.append(t.id)
     emp = p.hon_emp(t)
-    emp["encargado"] = True
-    le = p.sis.llamar_encargado
     assert le.poner_precios(t, "bajos") and emp["precios"] == "bajos"
     assert not le.poner_horario(t, "ampliado") and emp["horario"] == "normal"
+    emp["encargado"] = True
+    assert le.poner_horario(t, "ampliado") and emp["horario"] == "ampliado"
+    p.hon_encargado(t)
+    assert not emp["encargado"] and emp["horario"] == "normal"
     emp["emp"] = 1
     assert le.poner_horario(t, "ampliado") and emp["horario"] == "ampliado"
 

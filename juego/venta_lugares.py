@@ -7,6 +7,8 @@ cero escrito a propósito quiere decir «no se vende» sin más aviso (el piso d
 Un lugar de esos tipos al que le falta lo que necesita no se vende nunca por cero: su menú dice que no está en venta y por
 qué, la hipoteca, los plazos y el mercado no lo ofrecen, al servidor se le manda con precio cero (y el servidor no vende
 nada a cero), y al cargar los datos queda un aviso con la localidad y el lugar, para que quien hizo el mod lo arregle."""
+import math
+
 from .i18n import tr
 from . import registro
 
@@ -46,8 +48,9 @@ def _numero(v):
     if isinstance(v, bool) or v is None:
         return None
     try:
-        return float(v)
-    except (TypeError, ValueError):
+        n = float(v)
+        return n if math.isfinite(n) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -69,12 +72,12 @@ def _falta(l, reglas):
         return "", False
     if r["precio"]:
         n = _numero(l.get("precio"))
-        if n is None or n <= 0:
+        if n is None or n < 1:
             cero_a_proposito = r["cero_no_se_vende"] and n == 0
             return tr("No tiene precio de venta."), not cero_a_proposito
     if r["ingresos"]:
         n = _numero(l.get("ingresos"))
-        if n is None or n <= 0:
+        if n is None or n < 1:
             return tr("No dice cuánto da al día, así que no daría nada."), True
     return "", False
 
