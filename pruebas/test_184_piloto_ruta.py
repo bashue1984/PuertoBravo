@@ -8,7 +8,7 @@ import math
 import pytest
 
 
-def _jugar_ruta(robot, ident, monkeypatch):
+def _jugar_ruta(robot, ident, *, sin_trafico=None):
     p = robot.nueva_partida()
     m = next(m for m in p.datos["misiones"] if m["id"] == ident)
     paso = next(q for q in m["pasos"] if q["tipo"] == "ruta")
@@ -22,8 +22,9 @@ def _jugar_ruta(robot, ident, monkeypatch):
     p.cfg["piloto_gps"] = True
     # En nk2 un atasco aleatorio puede consumir el plazo aun pasando por todos los puntos sin pausa.
     # Comprobar la ruta con su plazo y sus semáforos reales, sin tráfico ajeno a esta misión.
-    if ident == "nk2":
-        monkeypatch.setattr(p.mundo, "trafico", 0)
+    # Las llamadas de test_variedad_nk2 siempre mantienen el tráfico con sus tres semillas.
+    if sin_trafico is not None:
+        sin_trafico.setattr(p.mundo, "trafico", 0)
         for otro in list(p.vehiculos):
             if otro.ia == "trafico":
                 p.quitar_vehiculo(otro)
@@ -60,7 +61,7 @@ RUTAS = "eo4 fd3 vd2 sd3 cz2 n02 n09 h06 h09d ocs4 ocs8 ivo1 nc03 nk2 nca2 nca6 
 
 @pytest.mark.parametrize("ident", RUTAS)
 def test_el_piloto_recorre_la_ruta_sin_pararse(robot, ident, monkeypatch):
-    p, paso, vistos, pausas = _jugar_ruta(robot, ident, monkeypatch)
+    p, paso, vistos, pausas = _jugar_ruta(robot, ident, sin_trafico=monkeypatch if ident == "nk2" else None)
     assert p.mision is not None and p.mision["paso"] == 1, robot.dicho()[-400:]
     assert pausas == 0 and len(vistos) == len(paso["puntos"])
     p.abandonar_mision()
