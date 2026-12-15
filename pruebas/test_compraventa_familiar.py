@@ -109,14 +109,25 @@ def test_catalogo_de_la_epoca_actual_sin_transporte(robot):
 def test_marcador_de_familia_caducado_no_sigue_a_un_fallecido(robot, monkeypatch):
     p, fs = _familia(robot)
     r = fs["tutora"]
+    # Dos familiares pueden tener el mismo nombre y apellidos, pero viven en casas distintas.
+    madre = fs["madre"]
+    for familiar in (madre, r):
+        familiar["nombre"], familiar["apellido"] = "Ana", "Ruiz"
+    casa_tutora, casa_madre = p.lugares[r["lugar"]], p.lugares[madre["lugar"]]
+    assert casa_tutora is not casa_madre
     marcador = []
     monkeypatch.setattr(p, "gps_a_lugar", marcador.append)
     FC.menu(p)
-    opcion = next(o for o in p.app.pila[-1].opciones if r["nombre"] in o.texto)
+    opciones = p.app.pila[-1].opciones
+    opcion = next(o for o in opciones if o.texto.startswith("Ana Ruiz (Tutora de la familia)"))
+    otra = next(o for o in opciones if o.texto.startswith("Ana Ruiz (Madre)"))
     opcion.accion()
     assert marcador == [p.lugares[r["lugar"]]]
     fallecer(p, r)
     opcion.accion()
     assert len(marcador) == 1
     FC.menu(p)
-    assert not any(r["nombre"] in o.texto for o in p.app.pila[-1].opciones)
+    assert not any(o.texto.startswith("Ana Ruiz (Tutora de la familia)") for o in p.app.pila[-1].opciones)
+    assert any(o.texto.startswith("Ana Ruiz (Madre)") for o in p.app.pila[-1].opciones)
+    otra.accion()
+    assert marcador == [casa_tutora, casa_madre]
