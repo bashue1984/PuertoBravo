@@ -454,10 +454,14 @@ def test_en_un_servidor_se_pregunta_una_vez_y_se_ven_sus_tablas(robot, banco):
     robot.frames(40)
     assert not (isinstance(app.pila[-1], Menu) and "clasificaciones" in app.pila[-1].titulo)       # una sola vez
     MC.en_partida(p)
-    fin = time.time() + 6
-    while time.time() < fin and isinstance(app.pila[-1], MC.Espera):
-        robot.frames(2)
+    # El servidor local usa tiempo real. No agotar el plazo de Espera adelantando el reloj simulado.
+    fin = time.monotonic() + 6
+    while time.monotonic() < fin and isinstance(app.pila[-1], MC.Espera):
+        robot.frames(1)
+        if isinstance(app.pila[-1], MC.Espera):
+            time.sleep(1 / 30)
     tablas = app.pila[-1]
+    assert isinstance(tablas, Menu), robot.dicho()
     assert tablas.titulo.startswith("Clasificaciones de ")
     textos = [o.texto for o in tablas.opciones]
     assert any(x.startswith("Tu sitio: como anónimo") for x in textos) and any(x.startswith("Historia: ") for x in textos)

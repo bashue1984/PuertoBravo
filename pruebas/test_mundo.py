@@ -241,7 +241,7 @@ def test_guardia_del_hospital_permite_seguir_y_salir_por_teclado(robot):
     assert escena.hecho and p.app.pila[-1] is p and p.j.emergencias.rescates == antes + 1
 
 
-def test_comercios(robot):
+def test_comercios(robot, azar_fijo):
     p = robot.nueva_partida()
     j = p.j
     j.dinero = 500000
