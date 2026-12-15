@@ -148,3 +148,19 @@ def test_control_negativo_detecta_perder_el_vinculo(robot, monkeypatch):
     elegir(p.app, "Comer y beber con tu familia")
     with pytest.raises(AssertionError, match="sin afecto"):
         assert afectos(p) == [1, 1, 1], "sin afecto"
+
+
+def test_el_vinculo_adulto_mas_reciente_cuenta_sin_crear_romance(robot):
+    p = adulto_en_prision(robot, 12)
+    salir(robot, p)
+    f = fila(p)
+    pid = p.j.infancia.datos["amistad_persona"]["id"]
+    r = p.j.relaciones[pid]
+    r["amistad"] = 87
+    anterior = r.get("amor"), r.get("estado"), r.get("afinidad")
+    assert AC.premiar(p, [f, f]) == 1
+    assert f["afecto"] == p.j.infancia.datos["amistad"] == r["amistad"] == 88
+    assert (r.get("amor"), r.get("estado"), r.get("afinidad")) == anterior
+    r["amistad"] = 105
+    assert AC.premiar(p, [f]) == 0
+    assert f["afecto"] == r["amistad"] == 105

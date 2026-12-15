@@ -97,16 +97,21 @@ def premiar(p, personas=None, *, lugar=None, puntos=1):
         antes = max(0, _numero(f.get("afecto")))
         if f is amistad:
             antes = max(antes, _numero(d.get("amistad")))
-        nuevo = min(100, antes + puntos)
+        relacion = None
+        if social:
+            pid = ident.removeprefix("social:")
+            r = p.j.relaciones.get(pid)
+            if isinstance(r, dict) and (r.get("contacto") or {}).get("id") == pid:
+                relacion = r
+                antes = max(antes, _numero(r.get("amistad")))
+        # Si ya había más de cien puntos, nunca reducirlos por compartir una comida.
+        nuevo = max(antes, min(100, antes + puntos))
         f["afecto"] = nuevo
         cambios += int(nuevo > antes)
         if f is amistad:
             d["amistad"] = nuevo
-        if social:
-            pid = ident.removeprefix("social:")
-            r = p.j.relaciones.get(pid)
-            if isinstance(r, dict) and r.get("contacto", {}).get("id") == pid:
-                r["amistad"] = max(nuevo, _numero(r.get("amistad")))
+        if relacion is not None:
+            relacion["amistad"] = nuevo
     return cambios
 
 

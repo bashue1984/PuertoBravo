@@ -208,3 +208,6 @@ pruebas/test_alivio_resultados.py
 pruebas/test_nucleo_busqueda_actor.py
 pruebas/test_movilidad_islas.py
 pruebas/test_tutorial_combate.py
+pruebas/test_180_motor_piloto.py
+pruebas/test_184_mando.py
+pruebas/test_171_mando.py

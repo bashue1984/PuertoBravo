@@ -31,6 +31,9 @@ The GitHub runners use fresh test games and simulated inputs with silent audio. 
 - [Five repeated lessons, changes of subject, shops and natural end-of-life decisions](https://github.com/bashue1984/PuertoBravo/actions/runs/49423837627) included a fresh town with five businesses and eight people. The three driving lessons and two aiming lessons took 55 to 61 ms each. A reported delay of about twenty seconds has not been reproduced in a player's long-running game.
 - [Last choices after injuries and protection of existing members](https://github.com/bashue1984/PuertoBravo/actions/runs/49424501240) passed 111 and 227 checks. The combined workflow also covers people who are already unconscious, bystanders and shared family time.
 
+- [Family, swimming, tutorial and shop checks](https://github.com/bashue1984/PuertoBravo/actions/runs/49426486959) passed 46 family, 92 swimming and movement, 64 menu and 62 commerce checks. The separate import check exposed a cycle when starting from the remote property module. The controller tables now live in a small shared module with no game dependencies. The combined workflow checks those startup paths separately.
+- [Chauffeur, repair and aircraft checks](https://github.com/bashue1984/PuertoBravo/actions/runs/49426799687) distinguish active flight from hangar storage, test trips with automatic ignition disabled, and include tool returns and deductions in the workshop. Pushing against an island underwater no longer builds up speed.
+
 Community development and testing assistance by OpenAI Codex. Héctor J. Benítez Corredera and the original contributors are credited for their games.
 
 ## Earlier implementation notes
