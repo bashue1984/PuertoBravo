@@ -179,6 +179,23 @@ jobs:
           New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
           python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
           exit $LASTEXITCODE
+      - name: Verify property and controller imports from a fresh interpreter
+        if: ${{ matrix.group == 0 }}
+        shell: python
+        run: |
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from juego import patrimonio_epocas, mando, sistemas, compra, turno_tiempo
+          assert callable(patrimonio_epocas.nombre_remoto)
+          assert sistemas.Interior.botones_mando is mando.INTERIOR
+          assert issubclass(turno_tiempo.CestaTrabajo, compra.MenuCesta)
+      - name: Verify that registering a bystander during a role check fails the test
+        if: ${{ matrix.group == 5 }}
+        shell: pwsh
+        run: |
+          python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run declared native tests
         shell: python
         run: |
@@ -271,8 +288,6 @@ jobs:
           python herramientas/comprobar_nucleo_leal.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/core-custody.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/core-provenance.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python herramientas/comprobar_nucleo_leal.py --control distancia 2>&1 | Tee-Object -FilePath gate-evidence/core-distance.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
