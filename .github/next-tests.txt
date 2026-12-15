@@ -415,3 +415,9 @@ pruebas/test_biblioteca_religiosa.py
 pruebas/test_conflictos_barrios.py
 pruebas/test_posesion_mando.py
 pruebas/test_compras_barrios.py
+pruebas/test_lector_menus_barrios.py
+pruebas/test_184_mando_idiomas.py
+pruebas/test_182_vida_protagonista.py
+pruebas/test_184_policia_detiene.py
+pruebas/test_editor.py
+pruebas/test_importaciones.py

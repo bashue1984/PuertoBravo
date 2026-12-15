@@ -18,7 +18,7 @@ import pygame
 
 from . import rutas, movimiento_modos as MM, posesion_estado as PE
 from .pantallas_mando import PANTALLA, INTERIOR as INTERIOR
-from . import i18n
+from . import i18n, mando_idiomas as pistas_idioma
 from .menus import Dialogo, Menu, Opcion
 
 BOTONES_SDL = {0: "a", 1: "b", 2: "x", 3: "y", 4: "back", 5: "guide", 6: "start", 7: "l3", 8: "r3", 9: "lb", 10: "rb",
@@ -1076,8 +1076,6 @@ def _textos_mando_es(texto, mapa, tipo="xbox", contexto="pie"):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    if not i18n.es_origen():
-        return _textos_mando_en(texto, mapa, tipo, contexto)
 
     def una_frase(frase):
         def tecla_de(nombre):
@@ -1258,7 +1256,7 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
         return texto
     if isinstance(tablas, dict):
         tablas = [tablas]
-    if not i18n.es_origen():                                     # los demás idiomas, con el motor de idiomas (1.8.4)
+    if not i18n.es_origen() and not pistas_idioma.original(texto):
         m = _motor_idioma()
         return texto if m is None else m.pantalla(texto, tablas, tipo, respaldo, nombres)
 
@@ -1286,7 +1284,7 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
             k, verbo, art, tec, mod_t = m.group("k"), m.group("verbo"), m.group("art"), m.group("tec"), m.group("mod")
             orig = m.group(0)
             con_algo = bool(verbo or art or tec or mod_t)
-            key = _tecla_suelta(k)
+            key = _tecla_suelta(k) if i18n.es_origen() else _TECLAS_TXT.get(k.lower()) or _tecla_suelta(k)
             if key is None:
                 return orig
             if len(k) == 1 and not nombres:
@@ -1505,7 +1503,7 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     (data/idiomas/<código>/mando_teclas.json). Sin esos datos, como antes: el polaco con lo suyo y los demás como el inglés."""
     if not texto or not isinstance(texto, str):
         return texto
-    if i18n.es_origen():
+    if i18n.es_origen() or pistas_idioma.original(texto):
         return _textos_mando_es(texto, mapa, tipo, contexto)
     m = _motor_idioma()
     if m is None:
@@ -1561,7 +1559,8 @@ class _MotorTeclas:
     """Las teclas de un idioma dichas como botones, con los datos de su mando_teclas.json."""
 
     def __init__(self, d):
-        self.d = d
+        self.cod = i18n.actual()
+        self.d = d = pistas_idioma.reglas(self.cod, d)
         B = d.get("limite", r"\w")                               # lo que es letra de palabra en el idioma
         self.B = B
         sep = d.get("sep", r"\s+")
@@ -1727,8 +1726,10 @@ class _MotorTeclas:
         """¿Parece una tecla pero no lo es? El atajo de un menú («Salir<tab>Ctrl+Q»), una letra que también es palabra sin
         nada que la haga tecla («A key click»), o un nombre que también es palabra y no va como tecla («Enter the lab»)."""
         antes, despues, k = m.string[:m.start()], m.string[m.end():], m.group("k")
-        if antes.endswith("\t"):
+        if antes.endswith("\t") or pistas_idioma.literal(self.cod, m):
             return True
+        if pistas_idioma.despues(self.cod, m):
+            return False
         if k in self.no_sueltas and not (tec or tec2) and not (verbo and self._caso_verbo(verbo) == "acc" and not self._prep(verbo)) \
                 and not (art and self.ambigua_verbo is not None and self.ambigua_verbo.match(despues)):
             return True                                          # «com espaço» no es la tecla; «a tecla espaço», «нажмите пробел», sí
@@ -1775,7 +1776,7 @@ class _MotorTeclas:
             verbo, tec, tec2, art = self._g(m, "verbo"), self._g(m, "tec"), self._g(m, "tec2"), self._g(m, "art")
             mod = self._mod(m)
             implicito = bool(self.casos_verbo) and (self.caso_tecla.get(m.group("k")) in self.casos_verbo or self._caso(m) in self.casos_verbo)
-            if not (verbo or tec or tec2 or mod or implicito):
+            if not (verbo or tec or tec2 or mod or implicito or pistas_idioma.sujeto(self.cod, m) or pistas_idioma.despues(self.cod, m)):
                 return m.group(0)                                # en la partida, una tecla suelta no se toca (como en español)
             key = self._tecla(m.group("k"), False)
             if key is None:
@@ -1794,6 +1795,8 @@ class _MotorTeclas:
         frase = self.re_partida.sub(cambia, frase)
         if self.re_lista is not None:
             def lista(m):
+                if pistas_idioma.literal(self.cod, m):
+                    return m.group(0)
                 key = self._tecla(m.group("k"), False)
                 b = _boton_de(mapa, key, 0, contexto, original, tipo) if key is not None else None
                 if b is None:
@@ -1838,7 +1841,7 @@ class _MotorTeclas:
                 return pre + (_cap(t) if m.group(0)[:1].isupper() and not pre else t)
             return f
         def minuscula(f):                                        # en la partida, como en español: «Flechas arriba y abajo eligen», al empezar, no
-            return (lambda m: m.group(0) if m.group(0)[:1].isupper() else f(m)) if d.get("flechas_partida_minuscula") else f
+            return (lambda m: f(m) if pistas_idioma.direcciones(self.cod, m) else m.group(0)) if d.get("flechas_partida_minuscula") else f
         for r, caso, modo in self.flechas:
             if modo != "pantalla":
                 frase = r.sub(plural(caso) if caso in self.casos_verbo else minuscula(plural(caso)), frase)
@@ -1847,17 +1850,26 @@ class _MotorTeclas:
                 frase = r.sub(singular(caso) if caso in self.casos_verbo else minuscula(singular(caso)), frase)
         for r, t in self.shift:
             frase = r.sub(lambda m: _cap(t) if m.group(0)[:1].isupper() else t, frase)
-        return frase
+        if frase != original:
+            frase = pistas_idioma.concordancia(self.cod, frase)
+        return pistas_idioma.altura(self.cod, frase) if contexto == "coche" else frase
 
     # ---------------------------------------------------------- las pantallas aparte
     def pantalla(self, texto, tablas, tipo="xbox", respaldo=None, nombres=False):
         out = []
+        previa = ""
         for frase in self._frases(texto, False):
-            out.append(self._pantalla_frase(frase, tablas, tipo, respaldo, nombres) if frase.strip() else frase)
+            cambiar = frase.strip() and (nombres or not pistas_idioma.destino(self.cod, frase, previa))
+            out.append(self._pantalla_frase(frase, tablas, tipo, respaldo, nombres) if cambiar else frase)
+            if frase.strip():
+                previa = frase
         return "".join(out)
 
     def _pantalla_frase(self, frase, tablas, tipo, respaldo, nombres):
         d = self.d
+
+        if not nombres:
+            frase = pistas_idioma.altura(self.cod, frase)
 
         def plural(caso):
             def f(m):

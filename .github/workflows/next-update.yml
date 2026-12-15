@@ -9,6 +9,88 @@ permissions:
   contents: read
 
 jobs:
+  library:
+    name: Verify the published Testament collection
+    if: contains(github.event.head_commit.message, '[verify-library]')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      SDL_AUDIODRIVER: dummy
+      SDL_VIDEODRIVER: dummy
+      PUERTOBRAVO_IDIOMA: en
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            juego
+            data/idiomas/en
+            herramientas
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Install over HTTPS, read documents, decode audio and uninstall
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          import sys
+          import tempfile
+          from types import SimpleNamespace
+          sys.path.insert(0, str(Path.cwd()))
+          from juego import VERSION, VERSION_BASE, rutas, edicion_comunidad as E
+          from juego import biblioteca_religiosa as B, testamento_archivo as lector
+
+          with tempfile.TemporaryDirectory() as work:
+              data = Path(work) / "data"
+              data.mkdir()
+              rutas.DATA = str(data)
+              rutas.base = lambda: work
+              marker = dict(formato=1, edicion=E.ID, repositorio=E.REPOSITORIO,
+                            canal=E.CANAL, version=VERSION, version_base=VERSION_BASE)
+              (data / E.MARCADOR).write_text(json.dumps(marker), encoding="utf-8")
+              assert E.activa()
+              E.validar()
+              t = SimpleNamespace(cancelada=False)
+              assert B.estado() == "ausente"
+              assert B.instalar(t) == "instalada"
+              ruta = lector.instalada()
+              assert ruta == ("data", B.CARPETA, "truestar")
+              root = Path(work).joinpath(*ruta)
+              assert (root / "address.txt").is_file()
+              assert not (root / "Adult Feeling Easy Seminar").exists()
+              assert sum(p.is_file() for p in root.rglob("*")) == B.CANTIDAD == 1674
+              pendientes = [()]
+              textos = audios = vacios = recortes = 0
+              while pendientes:
+                  partes = pendientes.pop()
+                  filas, _, recortada = lector.listar(ruta, partes)
+                  assert not recortada
+                  for nombre, tipo, firma in filas:
+                      ficha = (ruta, partes + (nombre,), firma)
+                      if tipo == "carpeta":
+                          pendientes.append(ficha[1])
+                      elif tipo == "audio":
+                          datos, duracion, fin = lector.tramo(ficha, 0)
+                          assert len(datos) and 0 < fin <= duracion
+                          audios += 1
+                      else:
+                          fragmentos, recorte, _ = lector.fragmentos(ficha)
+                          textos += 1
+                          vacios += not fragmentos
+                          recortes += recorte
+              print("Texts, MP3 recordings, empty pages, excerpts:", textos, audios, vacios, recortes)
+              assert (textos, audios) == (856, 24)
+              assert B.quitar(t) == "ausente" and B.estado() == "ausente"
+              assert not (data / B.CARPETA).exists()
+              E.validar()
+
   verify-fs:
     name: Test local Frente Sonoro character exchange
     runs-on: windows-latest
@@ -292,6 +374,14 @@ jobs:
           if sorted(p for group in groups for p in group) != sorted(tests):
               raise SystemExit("The parallel jobs do not cover the test manifest exactly once.")
           tests = groups[${{ matrix.group }}]
+          if "pruebas/test_voces_personaje.py" in tests:
+              import tempfile
+              sys.path.insert(0, str(Path.cwd()))
+              from herramientas import candidato_ci as ci
+              with tempfile.TemporaryDirectory() as local:
+                  archive = Path(local) / "model.zip"
+                  ci.download_seed(archive)
+                  ci.seed_model(archive, Path(ci.MODEL_MEMBER), ci.SEED_SIZE, ci.SEED_SHA256)
           print('Running', len(tests), 'suites', tests, flush=True)
           command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
           if "pruebas/test_ciclo_vida.py" in tests:

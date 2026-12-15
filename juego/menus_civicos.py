@@ -42,7 +42,9 @@ def abrir(p):
     if not E.observador(p):
         filas.append(Opcion(tr("El Testamento de la Verdad"), abrir_si(testamento.menu_testamento),
                             ayuda=tr("Lee textos y escucha grabaciones locales sin cambiar los originales.")))
-        filas.append(menus_religiosos.opcion(p.app))
+        componente = menus_religiosos.opcion(p.app)
+        componente.accion = abrir_si(lambda partida: menus_religiosos.abrir(partida.app))
+        filas.append(componente)
     menu = Menu(p.app, tr("Comunidades, creencias y política"), filas, espiritu=E.observador(p))
     p.app.abrir(menu)
     return menu

@@ -8,7 +8,6 @@
     "Cargar {cantidad} kWh en {lugar} por {precio}": "Charge {cantidad} kWh at {lugar} for {precio}",
     "Repostar {cantidad} litros en {lugar} por {precio}": "Buy {cantidad} litres at {lugar} for {precio}",
     "La oferta ya no es válida. Vuelve a abrir el menú del cuerpo.": "This offer has expired. Reopen the host menu.",
-    "El cuerpo no tiene dinero suficiente para repostar.": "Your host cannot afford this purchase.",
     "El vehículo no admite la carga. Se ha devuelto el dinero al cuerpo.": "The vehicle could not take the fuel or charge. Your host has received a refund.",
     "{nombre} paga {precio}.": "{nombre} pays {precio}.",
     "El conductor paga de su bolsillo la cantidad anunciada. Conservas tu dinero y tu cuenta bancaria.": "The driver pays the quoted price in cash. Your cash and bank balance stay the same.",

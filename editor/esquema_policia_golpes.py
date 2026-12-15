@@ -135,13 +135,14 @@ def _campos_ajuste():
             campos.append(c(k, e, "textos", ayuda, grupo=tr("Listas")))
             continue
         huecos = _HUECOS.get(k, "")
-        campos.append(c(k, _etiqueta_frase(k), "textos", (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip()
+        campos.append(c(policia_golpes.AJ.clave_lista(k), _etiqueta_frase(k), "textos", (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip()
                         + tr(" Las marcas como [o|a] eligen la forma del protagonista."), grupo=tr("Frases")))
     return campos
 
 
 ESQUEMAS = {
     "ajuste_policia_golpes": {"titulo": tr("La policía en los golpes: números y frases"),
+                              "listas_compartidas": {k: policia_golpes.AJ.clave_lista(k) for k in _NUMEROS if k in policia_golpes.AJ._l},
                               "resumen": lambda d: tr("Condena del robo: {v} días").format(v=d.get("robo_dias", 12)), "campos": _campos_ajuste()},
 }
 SECCIONES = [("policia_golpes", tr("La policía en los golpes: números y frases"), "ajuste_policia_golpes")]

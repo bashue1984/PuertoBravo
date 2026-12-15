@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from html.parser import HTMLParser
 import os
 from pathlib import Path
+import re
 import stat
 import textwrap
 from urllib.parse import unquote
@@ -169,7 +170,13 @@ def _decodificar(datos, recortado):
     try:
         return codecs.getincrementaldecoder("utf-8-sig")().decode(datos, final=not recortado)
     except UnicodeDecodeError:
-        return datos.decode("cp1252")
+        # Las páginas antiguas tienen códigos regionales distintos. No aceptar
+        # nombres de códec arbitrarios de los documentos personales.
+        declarada = re.search(rb"""(?i)<meta\b[^>]{0,500}?\bcharset\s*=\s*["']?([\w-]+)""", datos[:4096])
+        legados = {b"windows-1250": "cp1250", b"x-sjis": "cp932", b"shift_jis": "cp932",
+                   b"euc-kr": "euc_kr", b"gb_2312-80": "gbk", b"gb2312": "gbk"}
+        pagina = legados.get(declarada[1].lower(), "cp1252") if declarada else "cp1252"
+        return codecs.getincrementaldecoder(pagina)().decode(datos, final=not recortado)
 
 
 def fragmentos(ficha):

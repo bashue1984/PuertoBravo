@@ -12,12 +12,12 @@ import zipfile
 from . import actualizador as A, edicion_comunidad as E, rutas
 from .i18n import tr
 
-ARCHIVO = "PuertoBravo-The-Testament-of-Truth-1.zip"
-TAMANO = 1723945238
-SHA256 = "e70deac60cbddf254b89d72d2a9bef802557c32ad4ab5ec3b1f5519cbbb9600c"
-SELLO = "7eb24bacfce4bf0b952d7b701f2be6380dfcdef00cf642e93264aa3118c3bf96"
-TOTAL = 1780592989
-CANTIDAD = 1673
+ARCHIVO = "PuertoBravo-The-Testament-of-Truth-2.zip"
+TAMANO = 1723945767
+SHA256 = "7e4acc0be824c796700cdec8a5f31caa8ae9bf840115b3ec6f40eaec89e81110"
+SELLO = "4365eb795bef80e3d6a0217e5728c76e6ff93e7635fa82da4f29df3ea8d07a6b"
+TOTAL = 1780593509
+CANTIDAD = 1674
 CARPETA = "testamento_comunidad"
 RECIBO = "coleccion.json"
 PREFIJO = "data/" + CARPETA + "/"

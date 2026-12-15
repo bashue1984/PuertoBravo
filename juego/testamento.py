@@ -236,4 +236,4 @@ def menu_testamento(p):
         if menu is not None:
             app.abrir(menu)
             return menu
-    _aviso(app, tr("La colección local de El Testamento de la Verdad no está disponible. Coloca la carpeta truestar en data o en la carpeta del juego y vuelve a intentarlo."))
+    _aviso(app, tr("La colección local de El Testamento de la Verdad no está disponible. Abre Componentes religiosos aquí o en Opciones, Actualizaciones. También puedes usar tu carpeta truestar."))

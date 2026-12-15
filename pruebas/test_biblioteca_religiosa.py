@@ -161,10 +161,38 @@ def test_menu_en_ambas_rutas_y_decision_de_quitar(robot, tmp_path, paquete):
     assert B.estado() == "ausente"
 
 
-def test_ingles():
+def test_ingles(monkeypatch):
     anterior = i18n.actual()
     try:
-        i18n.cargar("en")
-        assert i18n.tr("Componentes religiosos") == "Religious components"
+        with monkeypatch.context() as mp:
+            mp.setenv("PUERTOBRAVO_IDIOMA", "en")
+            assert i18n.cargar() == "en"
+            assert i18n.tr("Componentes religiosos") == "Religious components"
     finally:
         i18n.cargar(anterior)
+
+def test_no_activa_una_descarga_desde_una_sesion_anterior(robot):
+    p = _partida(robot)
+    menus_civicos.abrir(p)
+    menu = p.app.pila[-1]
+    anterior = next(o for o in menu.opciones if o.texto == "Componentes religiosos")
+    robot.tecla(pygame.K_ESCAPE)
+    anterior.accion()
+    assert p.app.pila[-1] is p
+
+
+def test_la_red_no_instala_contenido_incorrecto(tmp_path, paquete):
+    with pytest.raises(A.ErrorFirma):
+        B.instalar(tarea(), lambda url: io.BytesIO(b"?" + paquete[1:]))
+    assert B.estado() == "ausente"
+    assert not list((tmp_path / "data").iterdir())
+
+@pytest.mark.parametrize("nombre,codec,frase", [
+    ("windows-1250", "cp1250", "Šťastný deň"),
+    ("x-sjis", "cp932", "日本語"),
+    ("euc-kr", "euc_kr", "한국어"),
+    ("gb_2312-80", "gbk", "简体中文"),
+])
+def test_paginas_heredadas_sin_reescribir_el_original(nombre, codec, frase):
+    original = ('<meta http-equiv="Content-Type" content="text/html; charset=' + nombre + '">' + frase).encode(codec)
+    assert lector._decodificar(original, False).endswith(frase)
