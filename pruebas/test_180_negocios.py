@@ -99,8 +99,12 @@ def test_una_partida_vieja_carga_sin_lo_nuevo(robot):
 
 
 # ------------------------------------------------------------------ la bolsa reacciona
-def test_atracar_un_local_hunde_a_su_empresa_y_sube_su_rival(robot):
+def test_atracar_un_local_hunde_a_su_empresa_y_sube_su_rival(robot, monkeypatch):
     p = _partida(robot)
+    # Comparamos el mismo impacto de partida. Con sorteos independientes,
+    # la mitad del máximo (7 %) puede superar el mínimo (3 %) del primer golpe.
+    base = B.AJ("caida_atraco_min")
+    monkeypatch.setitem(B.AJ.n, "caida_atraco_max", base)
     j = p.j
     l = p.lugares["mercado_pb"]                                  # de Conservas Cala Brava; su rival es la Naviera
     j.acciones["conservas"] = 100
@@ -117,8 +121,12 @@ def test_atracar_un_local_hunde_a_su_empresa_y_sube_su_rival(robot):
     # un segundo golpe el mismo día cae menos
     caida1 = antes - p.precio_accion("conservas")
     p2 = p.precio_accion("conservas")
+    assert p2 == round(antes * (1 - base / 100), 2)
     p.bolsa_golpe("mercado_pb", "atraco")
     assert 0 < p2 - p.precio_accion("conservas") < caida1
+    repetida = base / 100 * (B.AJ("golpe_repite_pct") / 100)
+    assert p.precio_accion("conservas") == round(p2 * (1 - repetida), 2)
+    assert j.bolsa_golpes["conservas"] == [p.dia, 2]
     _cerrar(robot)
 
 

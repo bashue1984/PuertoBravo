@@ -221,7 +221,12 @@ def test_una_calle_cortada_lleva_por_un_desvio(robot):
     assert s["fase"] == "desvio" and "lugar_obra" in oidos
     destino = s["volver"]
     _ir(p, s["lugar"])
-    robot.frames(3)
+    # El desvío puede terminar justo al lado de la iglesia. En el siguiente
+    # fotograma ya empezaría la misa. Comprobar la primera fase de regreso.
+    for _ in range(3):
+        robot.frames(1)
+        if s["fase"] != "desvio":
+            break
     assert s["fase"] == "llevar" and s["lugar"] is destino
 
 

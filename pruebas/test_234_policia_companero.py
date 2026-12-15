@@ -65,7 +65,7 @@ def test_rendido_a_nivel_cuatro_con_la_carcel_te_detienen_aunque_el_agente_no_ll
 
 
 # ---------------------------------------------------------------------- B. la patrulla llena
-def _cuatro_detenidos(robot, p):
+def _cuatro_detenidos(robot, p, junto_a_pared=False):
     AG.AJ.n["entrega_metros"] = 0.5                              # que no los entregue por estar el robo junto a una comisaría
     a = _robo(robot, p, n=4, plan="quieto")
     for _ in range(4):
@@ -74,15 +74,28 @@ def _cuatro_detenidos(robot, p):
     c = p.trabajo["custodia"]
     assert len(c) == 4
     pat = p.trabajo["patrulla"]
-    pat.x, pat.y = p.mundo.punto_libre(p.j.x + 3, p.j.y)
-    for e in c:
-        e["p"].x, e["p"].y = p.mundo.punto_libre(pat.x + 1, pat.y + 1)
+    # El aviso puede caer en cualquier calle. Para medir la capacidad elegimos
+    # un tramo recto, con acera y lejos de las dos comisarías incluso al irnos.
+    local = p.lugares["pizzeria"]
+    pat.x, pat.y, _ = p.mundo.plaza_junto_a(local)
+    if junto_a_pared:
+        # Al otro lado de la acera, la diagonal (+1, +1) corta la pared.
+        # punto_libre la proyectaría a más de ocho metros de la patrulla.
+        pat.y = local.y + 1
+        assert not p.mundo.transitable(pat.x + 1, pat.y + 1)
+    p.j.x, p.j.y = pat.x - 3, local.y
+    assert p.mundo.transitable(pat.x, pat.y) and p.mundo.transitable(*p.pos())
+    for i, e in enumerate(c, 1):
+        s = e["p"]
+        s.x, s.y = pat.x + i, local.y
+        assert p.mundo.transitable(s.x, s.y) and s.dist(pat.x, pat.y) < AG.AJ("custodia_metros")
     return c, pat
 
 
-def test_la_patrulla_llena_lo_dice_una_vez_y_no_suena_en_bucle(robot, datos_de_serie, monkeypatch):
+@pytest.mark.parametrize("junto_a_pared", [False, True])
+def test_la_patrulla_llena_lo_dice_una_vez_y_no_suena_en_bucle(robot, datos_de_serie, monkeypatch, junto_a_pared):
     p = _turno(robot, policia_traslado="tu")
-    c, pat = _cuatro_detenidos(robot, p)
+    c, pat = _cuatro_detenidos(robot, p, junto_a_pared)
     oidos = _apuntar_sonidos(monkeypatch, p)
     robot.app.voz.registro.clear()
     p._subir(pat, False, callar=True)                            # te subes con los cuatro al lado
@@ -100,6 +113,7 @@ def test_una_unidad_recoge_al_que_no_cabe(robot, datos_de_serie):
     c, pat = _cuatro_detenidos(robot, p)
     p._subir(pat, False, callar=True)
     robot.frames(3)
+    assert p.j.veh is pat and len(c) == 4 and sum(e["bordo"] for e in c) == 3
     fuera = next(e for e in c if not e["bordo"])
     EQ.AJ.n["recogida_llegada"] = 3
     robot.tecla(pygame.K_j, mod=pygame.KMOD_SHIFT)
@@ -109,9 +123,16 @@ def test_una_unidad_recoge_al_que_no_cabe(robot, datos_de_serie):
     p.j.veh.x += 250                                             # te vas con los otros tres: él espera a la unidad
     p.j.x, p.j.y = p.j.veh.x, p.j.veh.y
     assert _hasta(robot, lambda: fuera not in c, 8)
+    assert len(c) == 3 and all(e["bordo"] for e in c)
     assert p.j.policia.get("traslados") == 1 and not p.j.policia.get("fugas")
     assert p.j.dinero - dinero == int(AG.AJ("traslado_extra") * EQ.AJ("recogida_paga") / 100.0)
     assert any(f.split("{")[0] in _todo(robot) for f in EQ.AJ.lista("frases_recogida_llega"))
+    # La unidad no se lleva a quienes van contigo. Solo cuentan al llegar a comisaría.
+    com = p.lugares["comisaria"]
+    pat.x, pat.y, pat.vel = com.x, com.y, 0.0
+    p.j.x, p.j.y = pat.x, pat.y
+    robot.frames(3)
+    assert not c and p.j.policia["traslados"] == 4 and not p.j.policia.get("fugas")
 
 
 def test_pedir_refuerzos_sin_aviso_trae_una_unidad_para_el_esposado(robot, datos_de_serie):
