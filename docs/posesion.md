@@ -86,6 +86,9 @@ released. See [Flying with a body](posesion-vuelo-local.md) for the flight
 return rule. Both kinds of trip stay within the current era. A service that
 cannot safely leave the current map prevents departure without charging you.
 
+See [Driving with a controller](possession-vehicles.md#driving-with-a-controller)
+for Xbox and PlayStation controls and how the driver can pay for fuel or charge.
+
 The posesion data section and editor form configure running speed, stamina
 cost/recovery, turning and selection range. Ordinary world physiology and
 justice remain enabled. Tests are authored for native control, damage, resource

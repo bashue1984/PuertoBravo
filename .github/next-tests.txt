@@ -411,3 +411,7 @@ pruebas/test_185_musica_al_actualizar.py
 pruebas/test_musica_componentes.py
 pruebas/test_musica_player.py
 pruebas/test_187_radio_recuerda.py
+pruebas/test_biblioteca_religiosa.py
+pruebas/test_conflictos_barrios.py
+pruebas/test_posesion_mando.py
+pruebas/test_compras_barrios.py

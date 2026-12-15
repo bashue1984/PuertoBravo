@@ -38,6 +38,9 @@ def modo(p):
                 and (getattr(v, "_agua_libre", False) or modelo.get("barco"))):
             return "agua"
         return "tierra"
+    if cuerpo is not None and p.mundo.tipo == "mar" and not posesion.supervisando():
+        if p.mundo.superficie(cuerpo.x, cuerpo.y) == "agua":
+            return "agua"
     if espiritu.en_espiritu(p):
         return "pie"
     s = getattr(p, "_movilidad_personal", {})
@@ -65,6 +68,10 @@ def limpiar(app):
     if mando is not None:
         mando._direccion_retenida = palanca(mando)
         mando._botones_retenidos = set(mando.pulsados)
+        mando._altura_retenida = abs(mando.ejes.get("rx", 0.)) >= .5
+        mando._combinar_pendiente = False
+        mando.mis_teclas = set()
+        mando._direcciones_notificadas = set()
 
 
 def palanca(mando):

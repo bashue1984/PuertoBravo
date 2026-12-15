@@ -181,21 +181,26 @@ def test_mod_dependiente_y_catalogo_nativo_sin_contaminar_datos_base(tmp_path, m
     addon = cifrado.leer_json(os.path.join(rutas.MODS, "new_calder_interiores.json"))
     calder = cifrado.leer_json(os.path.join(rutas.MODS, "new_calder.json"))
     base = M.cargar_datos(con_mods=False, traducir=False)
-    assert {d["lugar"] for d in base["interiores_fisicos"]} == {"tienda_paco"}
+    assert {d["lugar"] for d in base["interiores_fisicos"]} == {
+        "tienda_paco", "tienda_centro", "mercado_pb", "sl_super", "sl_mercado",
+        "mf_economato", "cb_tienda", "ff_tienda", "vs_tienda",
+    }
     assert all(m["id"] != "new_calder" for m in base["mapas"])
     monkeypatch.setattr(rutas, "MODS", str(tmp_path))
     (tmp_path / "new_calder_interiores.json").write_text(json.dumps(addon), encoding="utf-8")
     sin_calder = M.cargar_datos(con_mods=True, traducir=False)
-    assert not any(d["lugar"] == "nc_panaderia" for d in sin_calder["interiores_fisicos"])
+    for seccion in ("interiores_fisicos", "rutinas_vehiculos"):
+        assert not any(d["lugar"] in ("nc_panaderia", "nc_almacenes") for d in sin_calder[seccion])
     assert any("new_calder" in error for error in sin_calder["errores_mods"])
     (tmp_path / "new_calder.json").write_text(json.dumps(calder), encoding="utf-8")
     completos = M.cargar_datos(con_mods=True, traducir=False)
     assert not completos["errores_mods"]
-    fila = next(d for d in completos["interiores_fisicos"] if d["lugar"] == "nc_panaderia")
-    assert fila["mapa"] == "new_calder"
+    for seccion in ("interiores_fisicos", "rutinas_vehiculos"):
+        assert {d["lugar"] for d in completos[seccion] if d["mapa"] == "new_calder"} == {"nc_panaderia", "nc_almacenes"}
     mod = modelo.Mod.desde_crudo(addon)
     errores, _ = modelo.comprobar(mod, modelo.Catalogo(completos))
     assert errores == []
     assert _claves_desconocidas(mod.secciones["interiores_fisicos"], "interiores_fisicos", []) == []
-    plano = plano_interior.Plano(fila)
-    assert plano.ruta(*plano.entrada, plano.mostrador["x"], plano.mostrador["y"])
+    for fila in addon["interiores_fisicos"]:
+        plano = plano_interior.Plano(fila)
+        assert plano.ruta(*plano.entrada, plano.mostrador["x"], plano.mostrador["y"])

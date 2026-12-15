@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Estado del vehículo del cuerpo": "Host vehicle status",
+    "Escucha su velocidad, estado y reservas. Se consulta el vehículo de esta persona.": "Hear the speed, condition and remaining fuel or charge of the vehicle your host is driving.",
+    "No hay surtidores en este mapa.": "There are no filling stations on this map.",
+    "Localizar la gasolinera más cercana": "Locate the nearest filling station",
+    "Detente a menos de 16 metros de un surtidor abierto y vuelve a abrir el menú del cuerpo para ver los precios.": "Stop within 16 metres of an open pump and reopen the host menu to hear prices.",
+    "Cargar {cantidad} kWh en {lugar} por {precio}": "Charge {cantidad} kWh at {lugar} for {precio}",
+    "Repostar {cantidad} litros en {lugar} por {precio}": "Buy {cantidad} litres at {lugar} for {precio}",
+    "La oferta ya no es válida. Vuelve a abrir el menú del cuerpo.": "This offer has expired. Reopen the host menu.",
+    "El cuerpo no tiene dinero suficiente para repostar.": "Your host cannot afford this purchase.",
+    "El vehículo no admite la carga. Se ha devuelto el dinero al cuerpo.": "The vehicle could not take the fuel or charge. Your host has received a refund.",
+    "{nombre} paga {precio}.": "{nombre} pays {precio}.",
+    "El conductor paga de su bolsillo la cantidad anunciada. Conservas tu dinero y tu cuenta bancaria.": "The driver pays the quoted price in cash. Your cash and bank balance stay the same.",
+    "C anuncia tu posición, K el rumbo y W el estado del vehículo. M permite repostar con el dinero del cuerpo.": "Press C for your location, K for your heading and W for vehicle status. Open M to buy fuel or charge with your host’s money.",
+    "La palanca izquierda elige el punto cardinal. La dirección opuesta frena antes de invertir la marcha.": "Use the left stick to choose a compass direction. Pushing the opposite way brakes before reversing.",
+    "Gira con la palanca izquierda. Acelera con {acelera} y frena o retrocede con {frena}.": "Steer with the left stick. Use {acelera} to accelerate and {frena} to brake or reverse.",
+    "Palanca derecha hacia la derecha para despegar o subir y hacia la izquierda para bajar.": "Move the right stick right to take off or climb, and left to descend.",
+    "En el muelle, zarpa o atraca con {boton}.": "At a pier, press {boton} to sail or dock.",
+    "Freno de mano con {freno}. Posición con {lugar}. Estado del vehículo con {estado}. Baja al parar o solicita el aterrizaje con {salir}. Menú del cuerpo con {menu}.": "Use {freno} for the handbrake. Press {lugar} for your location and {estado} for vehicle status. Press {salir} to get out when stopped or request a landing. Press {menu} for the host menu."
+  }
+}

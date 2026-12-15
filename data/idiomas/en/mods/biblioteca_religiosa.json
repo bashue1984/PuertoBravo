@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "Componentes religiosos": "Religious components",
+    "Instala o desinstala El Testamento de la Verdad. No forma parte de la descarga automática.": "Install or uninstall The Testament of Truth. Automatic updates leave this choice alone.",
+    "Espera a que finalice la otra descarga.": "Wait for the other download to finish.",
+    "Colección instalada. Ábrela en Comunidades, creencias y política.": "Collection installed. Open it under Communities, beliefs and politics.",
+    "Colección desinstalada. Puedes volver a descargarla cuando quieras.": "Collection uninstalled. You can download it again at any time.",
+    "La colección contiene cambios o no coincide con el paquete. Se conserva sin modificar.": "The collection has changed or does not match the package. All files have been kept.",
+    "No se pudo completar la operación. Revisa el espacio, los archivos y los permisos.": "Could not complete the operation. Check disk space, files and permissions.",
+    "Verificando la colección para desinstalarla": "Checking the collection before removal",
+    "Instalando El Testamento de la Verdad": "Installing The Testament of Truth",
+    "¿Desinstalar la colección? Se conservarán las bibliotecas personales.": "Uninstall the collection? Personal libraries will stay in place.",
+    "¿Instalar la colección? Si el archivo no está junto al juego, se descargará de GitHub. Reserva {gb} GB libres.": "Install the collection? If the ZIP is missing beside the game, it will download from GitHub. Allow {gb} GB of free space.",
+    "Desinstalar": "Uninstall",
+    "Instalar": "Install",
+    "La carpeta del componente contiene otros archivos. No se modificará.": "The component folder contains other files. It will be left untouched.",
+    "Desinstalar El Testamento de la Verdad": "Uninstall The Testament of Truth",
+    "Instalar El Testamento de la Verdad. {mb} MB": "Install The Testament of Truth. {mb} MB",
+    "Se comprueban los originales antes de desinstalar. Si has añadido o cambiado algo, se conserva toda la carpeta.": "The game checks the originals before removal. If you have added or changed anything, it keeps the entire folder.",
+    "La descarga incluye los documentos y las grabaciones originales. Puedes usar el ZIP del componente sin conexión.": "The download includes the original documents and recordings. You can also use the component ZIP offline.",
+    "Verificando la colección. {n} por ciento.": "Checking the collection. {n} percent.",
+    "Falta espacio para la colección y sus archivos temporales.": "There is not enough space for the collection and its temporary files.",
+    "Descargando la colección. {n} por ciento.": "Downloading the collection. {n} percent."
+  }
+}

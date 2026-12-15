@@ -12,7 +12,7 @@ import soundfile as sf
 
 from . import rutas, rutas_audio, sintesis
 
-_RAICES = (("data", "truestar"), ("truestar",))
+_RAICES = (("data", "truestar"), ("truestar",), ("data", "testamento_comunidad", "truestar"))
 _EXCLUIDA = "adult feeling easy seminar"
 _TEXTO = {".txt", ".html", ".htm"}
 _LIMITE = 2048
@@ -26,7 +26,7 @@ ERRORES = (OSError, ValueError, RuntimeError, OverflowError)
 def _nombre(nombre):
     return (nombre not in ("", ".", "..") and not nombre.endswith((" ", "."))
             and not any(c in nombre for c in "/\\:") and nombre.isprintable()
-            and not (os.name == "nt" and os.path.isreserved(nombre)))
+            and not (os.name == "nt" and (os.path.isreserved(nombre) if hasattr(os.path, "isreserved") else Path(nombre).is_reserved())))
 
 
 def _tipo(ficha):

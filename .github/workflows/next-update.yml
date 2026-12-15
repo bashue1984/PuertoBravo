@@ -2,7 +2,7 @@ name: Next update focused validation
 
 on:
   push:
-    branches: ['work/next-update-implementation-20261213']
+    branches: ['work/next-update-implementation-20261215']
   workflow_dispatch:
 
 permissions:

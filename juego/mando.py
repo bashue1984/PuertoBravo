@@ -16,7 +16,7 @@ import re
 
 import pygame
 
-from . import rutas, movimiento_modos as MM
+from . import rutas, movimiento_modos as MM, posesion_estado as PE
 from .pantallas_mando import PANTALLA, INTERIOR as INTERIOR
 from . import i18n
 from .menus import Dialogo, Menu, Opcion
@@ -437,6 +437,14 @@ def menu_acciones(app):
     app.abrir(menu)
 
 
+def _perfil(p):
+    """Una persona al volante usa su propio vehículo sin prestárselo al espíritu."""
+    if p is None:
+        return "pie"
+    v = p.sis.posesion.vehiculo_dirigido() if PE.activa(p) else p.j.veh
+    return "coche" if v is not None else "pie"
+
+
 class Mando:
     ZONA = 0.35
 
@@ -513,7 +521,7 @@ class Mando:
             pant = self._tablas_textos()
             if pant is not None:                                 # en una pantalla aparte: sus botones (1.8.4)
                 return textos_pantalla(texto, pant[0], self.nombres, pant[1])
-            return textos_mando(texto, self.mapa, self.nombres, "coche" if p is not None and p.j.veh else "pie")
+            return textos_mando(texto, self.mapa, self.nombres, _perfil(p))
         except Exception:
             return texto
 
@@ -530,7 +538,7 @@ class Mando:
 
     def _respaldo_partida(self, key, mod, frase):
         p = getattr(self.app, "partida", None)
-        ctx = "coche" if p is not None and p.j.veh else "pie"
+        ctx = _perfil(p)
         return _boton_de(self.mapa, key, mod, ctx, frase, self.nombres, con_menu=True)
 
     def _tablas_textos(self):
@@ -674,10 +682,10 @@ class Mando:
             return "menu"
         cima = self.app.pila[-1]
         if isinstance(cima, Partida):
-            return "coche" if cima.j.veh else "pie"
+            return _perfil(cima)
         p = getattr(self.app, "partida", None)
         if p is not None and MM.controlador(p) is cima:
-            return "coche" if p.j.veh else "pie"
+            return _perfil(p)
         if isinstance(cima, (Menu, Dialogo)):
             return "menu"
         return "pantalla"
@@ -713,6 +721,8 @@ class Mando:
         retenida = getattr(self, "_direccion_retenida", None)
         if nombre in ("lx", "ly") and retenida is not None and MM.palanca(self) != retenida:
             self._direccion_retenida = None  # También ve un centro y nueva pulsación entre fotogramas.
+        if nombre == "rx" and (abs(valor) < .5 or valor * antes < 0):
+            self._altura_retenida = False
         if nombre in ("lt", "rt"):              # los gatillos se tratan como botones
             if antes < 0.3 <= valor:
                 self.boton(nombre, True)
@@ -758,9 +768,12 @@ class Mando:
     def _accion(self, accion, ctx):
         p = self.app.partida if ctx in ("pie", "coche") else self.app.pila[-1]
         if accion == "menu_acciones":
-            menu_acciones(self.app)
+            if PE.activa(p):
+                self._tecla(K.K_m)
+            else:
+                menu_acciones(self.app)
             return
-        if ctx == "coche":
+        if ctx == "coche" and not PE.activa(p):
             if accion in ('gritar', 'reir'):
                 risa_personaje.accion(p, 'grito' if accion == 'gritar' else 'risa')
                 return
@@ -806,6 +819,8 @@ class Mando:
             self._direccion_retenida = retenida = None
         if ctx in ("pie", "coche") and retenida is not None:
             lx = ly = 0.
+        if getattr(self, "_altura_retenida", False):
+            rx = 0.
         quiero = set()
         if ctx in ("menu", "pantalla"):
             # palanca izquierda como cruceta, con repetición al mantenerla
@@ -865,17 +880,19 @@ class Mando:
                 if max(abs(lx), abs(ly)) >= self.ZONA:
                     quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
                                else (K.K_RIGHT if lx > 0 else K.K_LEFT))
-            elif p.modo_asistido():
+            elif not PE.activa(p) and p.modo_asistido():
                 self._toque("lx", lx, K.K_LEFT, K.K_RIGHT)
             else:
                 if lx <= -self.ZONA:
                     quiero.add(K.K_LEFT)
                 elif lx >= self.ZONA:
                     quiero.add(K.K_RIGHT)
-            if rx <= -0.5:
-                quiero.add(K.K_a)
-            elif rx >= 0.5:
-                quiero.add(K.K_d)
+            if abs(rx) >= .5:
+                k = K.K_a if rx < 0 else K.K_d
+                if PE.activa(p) and k not in self.mis_teclas:
+                    # Un cambio de asiento invalida el dueño de las teclas anteriores.
+                    app.evento_tecla(_Ev(k))
+                quiero.add(k)
             if abs(ry) > abs(rx):
                 n = self._toque("vry", ry, K.K_p, K.K_r)
             # palanca izquierda arriba, de un toque: el nitro (issue 58)
@@ -906,6 +923,29 @@ class Mando:
         self.mis_teclas = quiero
 
     # -------------------------------------------------------------------- ayuda
+    def ayuda_conductor(self, p, v):
+        """Nombra las asignaciones reales, incluidas las combinaciones personalizadas."""
+        def boton(accion):
+            for grupo in ("coche", "coche_combo"):
+                for b in ORDEN_BOTONES:
+                    if (grupo != "coche" and b == COMBINAR) or (b == "touchpad" and self.nombres == "xbox"):
+                        continue
+                    if self.mapa[grupo].get(b) == accion:
+                        return _frase(self.nombres, b if grupo == "coche" else "+" + b)
+            return tr("sin asignar")
+
+        movimiento = (tr("La palanca izquierda elige el punto cardinal. La dirección opuesta frena antes de invertir la marcha.")
+                      if MM.cardinal(p) else tr("Gira con la palanca izquierda. Acelera con {acelera} y frena o retrocede con {frena}.").format(
+                          acelera=boton("acelerar"), frena=boton("frenar")))
+        if v.modelo.get("vuela"):
+            movimiento += " " + tr("Palanca derecha hacia la derecha para despegar o subir y hacia la izquierda para bajar.")
+        if v.modelo.get("barco"):
+            movimiento += " " + tr("En el muelle, zarpa o atraca con {boton}.").format(boton=boton("interactuar"))
+        return movimiento + " " + tr("Freno de mano con {freno}. Posición con {lugar}. Estado del vehículo con {estado}. "
+                                     "Baja al parar o solicita el aterrizaje con {salir}. Menú del cuerpo con {menu}.").format(
+            freno=boton("freno_mano"), lugar=boton("donde"), estado=boton("velocidad"),
+            salir=boton("vehiculo"), menu=boton("movil"))
+
     def lineas_ayuda(self, contextos=("pie", "coche", "menu")):
         titulos = {"pie": tr("Mando, a pie"), "coche": tr("Mando, al volante"), "menu": tr("Mando")}
         out = []

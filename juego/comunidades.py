@@ -251,16 +251,17 @@ def _comedor(p, l, comprar, vigente, origen):
 
 
 def opciones_lugar(p, l, menu, comprar):
+    asamblea = getattr(getattr(p, "sis", None), "cabildos", None)
+    filas = asamblea.opciones_lugar(l, menu) if asamblea is not None else []
     sirve_comida = l.tipo in ("comida", "pizzeria", "bar", "taberna", "heladeria")
     if not sirve_comida and not (l.get("sede_comunitaria") or iglesias.templo(l)):
-        return []
+        return filas
     if not _activo(p):
-        return []
+        return filas
     grupo = next((f for f, lugar in _sedes(p) if lugar is l), None)
     if grupo is None and not sirve_comida:
-        return []
+        return filas
     vigente = _vigencia(p)
-    filas = []
     if grupo:
         def visitar():
             if vigente(menu) and _aqui(p, l):
