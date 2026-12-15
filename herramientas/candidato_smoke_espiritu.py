@@ -30,6 +30,10 @@ def _adulto(app, pygame, nativas):
     p.j.hambre = p.j.sed = p.j.sueno = 0.
     p.j.salud = p.j.salud_max
     p.sis.produccion_sustancias.estado()
+    # La primera captura compara libros ya inicializados, igual que el guardado
+    # nativo que precede al cambio de cuerpo y a la salida de un mapa.
+    p.sis.herencias_hogares.estado()
+    p.sis.rutinas_vehiculos.guardar()
     from juego import reloj_epocas as RE
     RE.guardar(p)
     return p
@@ -112,6 +116,7 @@ def _propiedades_viaje(empresa, salida, cuerpo_destino, destino):
     retorno = e["salidas"].get(cuerpo_destino)
     resto_activo = retorno.get("activo_resto", 0.) if retorno else 0.
     e["dias"][cuerpo_destino + ":" + destino] = relojes["epocas"][destino]["minutos"] - resto_activo
+    e["fecha_rentas"] = relojes["epocas"][destino]["dia"]
     if retorno and retorno["epoca"] == destino and retorno["minutos"] is not None:
         minutos = max(0., relojes["total"] - retorno["minutos"]) + retorno.get("resto", 0.)
         # Estas sondas cruzan sin esperar días: no hay ingresos que normalizar.
@@ -149,11 +154,20 @@ def _mundo_viaje(p, antes, numero, origen, destino, cuerpo_origen, cuerpo_destin
         and VT.vigente(p, viaje, completado=True)
         and (p.dia, p.reloj) == (llegada["dia"], llegada["reloj"]))
     valido = valido and salida_propiedades["cuerpo"] == cuerpo_origen and salida_propiedades["epoca"] == origen
+    if numero == 1:
+        # La vivienda inicial entra en los títulos compartidos antes de calcular
+        # la ausencia del dueño. No tiene hipoteca, alquiler ni actividad comercial.
+        valido = valido and origen == "presente" and salida_propiedades["bienes"] == ["casa_abuela"]
+        salida_propiedades = dict(salida_propiedades, bienes=[])
+        empresa["premisas"] = {"v": 1, "lineas": {linea["id"]: {}}}
     _propiedades_viaje(empresa, salida_propiedades, cuerpo_destino, destino)
     empresa["viajes"] = {"contador": numero, "pendiente": None, "ultimo": dict(datos, id=ident)}
     patrimonio = empresa["patrimonio"]
     cartera = patrimonio["lineas"].setdefault(linea["id"], {"titulos": {}, "retirados": []})
     cartera["ultima_llegada"] = numero
+    if numero == 1:
+        cartera["titulos"]["casa_abuela"] = {"id": "casa_abuela", "imperio": False}
+    valido = valido and p.j.propiedades.count("casa_abuela") == 1
     if origen == "1929" and "pb1929_casa_familiar" in cartera["titulos"]:
         puesto = cartera["titulos"]["pb1929_casa_familiar"]["empresa"]["antiguo_propietario"]
         puesto["recibos"].append("viaje:" + ident)

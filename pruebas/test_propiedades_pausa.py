@@ -28,22 +28,46 @@ def tiempo(p, minutos):
     p.eventos.emitir("pasar_horas", horas=minutos / 60, dormir=False)
 
 
+def regresar_con_negocio(p, lid, saldo_presente):
+    """El día activo es de quien lo vivió. El presente recibe exactamente un salto por cada regreso."""
+    assert V.epoca(p) == V.PASADO
+    assert lid in P.compartidos(p) and p.j.propiedades.count(lid) == 1
+    tasa = PE.ingreso_diario(p, p.lugares[lid])
+    assert tasa > 0 and PE.dias_acumulados() == 97 * C.ANIO
+    importe = tasa * PE.dias_acumulados()
+    recibos = set(PE.libro(p)["llegadas"])
+    ir(p, "casa_abuela")
+    assert V.epoca(p) == V.PRESENTE and p.j.propiedades.count(lid) == 1
+    viaje = ET.consultar(p)["viajes"]["ultimo"]
+    assert set(PE.libro(p)["llegadas"]) - recibos == {viaje["id"]}
+    recibo = PE.libro(p)["llegadas"][viaje["id"]]
+    assert recibo["negocios"] == importe and recibo["dias"] == PE.dias_acumulados()
+    assert p.j.dinero == saldo_presente + importe
+    antes = copy.deepcopy((p.j.dinero, p.j.banco, p.j.cajas, PE.libro(p)))
+    p.eventos.emitir("viaje_temporal_completado", viaje=copy.deepcopy(viaje))
+    assert (p.j.dinero, p.j.banco, p.j.cajas, PE.libro(p)) == antes
+    return p.j.dinero
+
+
 def test_negocio_original_cobra_ausencia_real_no_fecha_y_no_otro_bolsillo(robot):
     p = base(robot)
     l = negocio(p)
     p.j.propiedades.append(l.id)
     p.dia, p.reloj = 73, 321
     p.hon_emp(l)
-    tasa = PE.ingreso_diario(p, l)
     dinero = p.j.dinero
     pasado(p)
     p.dia, p.reloj = 8, 45
+    p.hon_precios(l, "bajos")
+    assert p.hon_emp(l)["precios"] == "bajos"
     temporal = p.j.dinero
+    tasa = PE.ingreso_diario(p, l)
     tiempo(p, 2880)
-    assert p.j.dinero == temporal
-    ir(p, "casa_abuela")
+    assert p.j.dinero == temporal + tasa * 2
+    saldo_pasado = p.j.dinero
+    regresar_con_negocio(p, l.id, dinero)
     assert (p.dia, p.reloj) == (73, 321)
-    assert p.j.dinero == dinero + tasa * 2
+    assert p.hon_emp(l)["precios"] == "bajos"
     fin = copy.deepcopy((p.j.dinero, P.estado(p), p.j.propiedades))
     P.volver(p)
     assert (p.j.dinero, P.estado(p), p.j.propiedades) == fin
@@ -53,9 +77,15 @@ def test_negocio_original_cobra_ausencia_real_no_fecha_y_no_otro_bolsillo(robot)
     assert q.j.dinero == fin[0]
     pasado(q)
     assert (q.dia, q.reloj) == (8, 45)
+    assert q.j.dinero == saldo_pasado
+    negocio_actual = q.lugares[l.id]
+    q.hon_precios(negocio_actual, "altos")
+    nueva_tasa = PE.ingreso_diario(q, negocio_actual)
+    assert nueva_tasa > tasa
     tiempo(q, 1440)
-    ir(q, "casa_abuela")
-    assert q.j.dinero == fin[0] + PE.ingreso_diario(q, q.lugares[l.id])
+    assert q.j.dinero == saldo_pasado + nueva_tasa
+    regresar_con_negocio(q, l.id, fin[0])
+    assert q.hon_emp(negocio_actual)["precios"] == "altos"
 
 
 @pytest.mark.parametrize("cobro", ["mano", "banco", "recoger"])
@@ -250,7 +280,8 @@ def test_espera_nativa_real_cobra_sin_doble_pasada_de_eventos(robot, monkeypatch
     assert p.j.dinero == dinero + 2 * tasa
 
 
-def test_perdon_de_renta_consume_solo_dias_reales_y_conserva_trato(robot, monkeypatch):
+@pytest.mark.parametrize("salto_fecha", [0, 37])
+def test_perdon_de_renta_consume_solo_dias_reales_y_conserva_trato(robot, monkeypatch, salto_fecha):
     from juego import alquiler as AL
     p = base(robot)
     l = next(l for l in p.lugares.values() if l.tipo == "casa" and l.id not in p.j.propiedades)
@@ -261,13 +292,34 @@ def test_perdon_de_renta_consume_solo_dias_reales_y_conserva_trato(robot, monkey
     dinero = p.j.dinero
     monkeypatch.setattr(AL, "random", NADA)
     pasado(p)
-    tiempo(p, 3 * 1440)
+    saldo = p.j.dinero
+    p.dia += salto_fecha
+    P.dia(p)
+    assert p.j.alquiladas[l.id]["trato"]["perdon_hasta"] == p.dia + 2
+    tiempo(p, 2 * 1440)
+    assert p.j.alquiladas[l.id]["cobrado"] == 0 and p.j.dinero == saldo
+    assert p.j.alquiladas[l.id]["trato"]["perdon_hasta"] == p.dia
+    tiempo(p, 1440)
+    assert p.j.alquiladas[l.id]["cobrado"] == 100 and p.j.dinero == saldo + 100
     ir(p, "casa_abuela")
     a = p.j.alquiladas[l.id]
-    assert p.dia == fecha and a["cobrado"] == 100 and p.j.dinero == dinero + 100
+    salto = 100 * PE.dias_acumulados()
+    assert p.dia == fecha and a["cobrado"] == 100 + salto and p.j.dinero == dinero + salto
     assert a["trato"]["confianza"] == 80 and a["trato"]["perdon_hasta"] == fecha - 1
     P.volver(p)
-    assert a["cobrado"] == 100 and p.j.dinero == dinero + 100
+    assert a["cobrado"] == 100 + salto and p.j.dinero == dinero + salto
+    # Un segundo viaje no repite los días ya perdonados. El plazo se expresa
+    # en cada calendario aunque no transcurra ni un minuto durante el cruce.
+    a["trato"]["perdon_hasta"] = fecha + 1
+    pasado(p)
+    assert p.dia == fecha + salto_fecha
+    assert p.j.alquiladas[l.id]["trato"]["perdon_hasta"] == p.dia + 1
+    tiempo(p, 1440)
+    assert p.j.dinero == saldo + 100
+    ir(p, "casa_abuela")
+    assert p.j.alquiladas[l.id]["trato"]["perdon_hasta"] == fecha
+    assert p.j.alquiladas[l.id]["cobrado"] == 100 + 2 * salto
+    assert p.j.dinero == dinero + 2 * salto
 
 
 def test_pisos_construidos_cobran_semana_y_pagan_seguro_del_dueno(robot, monkeypatch):
@@ -317,9 +369,10 @@ def test_reintento_pendiente_actualiza_salida_sin_cobrar_tiempo_del_origen(robot
     p.sis.patrimonio_epocas.preparar(viaje)
     assert P.estado(p)["salidas"][C.cuerpo(p)["id"]]["minutos"] == RE.transcurrido(p)
     pasado(p)
+    antes, tasa = p.j.dinero, PE.ingreso_diario(p, p.lugares[l.id])
     tiempo(p, 1440)
-    ir(p, "casa_abuela")
-    assert p.j.dinero == dinero + PE.ingreso_diario(p, l)
+    assert p.j.dinero == antes + tasa
+    regresar_con_negocio(p, l.id, dinero)
 
 
 def test_casa_pagada_usa_tiempo_real_incluso_con_marmota_y_no_solo_fecha(robot, monkeypatch):
@@ -352,23 +405,22 @@ def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar):
     pasado(p)
     tiempo(p, 1440)
     p.cfg["epoca_presente"] = "sigue"
-    ir(p, "casa_abuela")
-    assert p.j.dinero == inicial
+    liquidado = regresar_con_negocio(p, l.id, inicial)
     # Este día ya cobra por la contabilidad nativa del presente.
     p.pasar_horas(24)
     pagado = p.j.dinero
-    assert pagado > inicial
+    assert pagado > liquidado
     pasado(p)
     p.cfg["epoca_presente"] = "pausa"
     if cargar:
         p.app.empezar_partida(copy.deepcopy(p.a_dict()))
         p = robot.p
-    ir(p, "casa_abuela")
-    assert p.j.dinero == pagado
+    segundo = regresar_con_negocio(p, l.id, pagado)
     pasado(p)
+    saldo, tasa = p.j.dinero, PE.ingreso_diario(p, p.lugares[l.id])
     tiempo(p, 1440)
-    ir(p, "casa_abuela")
-    assert p.j.dinero == pagado + PE.ingreso_diario(p, p.lugares[l.id])
+    assert p.j.dinero == saldo + tasa
+    regresar_con_negocio(p, l.id, segundo)
 
 
 def test_nomina_no_se_repite_al_cambiar_dominio_de_reloj(robot):

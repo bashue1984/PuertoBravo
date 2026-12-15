@@ -260,6 +260,8 @@ class PatrimonioEpocas(Subsistema):
         p = self.p
         if not VT.salida_vigente(p, viaje) or not E.local(p) or viaje.get("origen") != ET.epoca(p) or viaje.get("cuerpo_id") != C.cuerpo(p)["id"]:
             return
+        # Liquidar antes de copiar los tratos de alquiler y los últimos movimientos.
+        PP.dia(p)
         sincronizar(p, incorporar=True)
         PP.salir(p)
         if viaje["origen"] != V.PASADO or viaje.get("destino") != V.PRESENTE:
@@ -288,6 +290,7 @@ class PatrimonioEpocas(Subsistema):
             return
         PP.volver(p)
         aplicar(p)
+        PP.trasladar_perdones(p, cartera(p)["titulos"], viaje["dia"])
         PC.dia(p)
         cartera(p)["ultima_llegada"] = viaje["numero"]
         while len(e["llegadas"]) >= max(1, AJ.entero("historial_recibos")):

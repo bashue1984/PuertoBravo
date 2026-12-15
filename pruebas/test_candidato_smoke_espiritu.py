@@ -52,6 +52,11 @@ def test_sonda_rechaza_defectos_reales(robot, monkeypatch, rotura, nombre):
     ("planos", "historical_native_distinct_bodies"),
     ("recibo", "historical_native_distinct_bodies"),
     ("titulo", "historical_native_return_and_world_accounts"),
+    ("vivienda_inicial", "historical_native_distinct_bodies"),
+    ("doble_ingreso", "historical_native_distinct_bodies"),
+    ("titular_ausente", "historical_native_distinct_bodies"),
+    ("local_inventado", "historical_native_distinct_bodies"),
+    ("fecha_rentas", "historical_native_distinct_bodies"),
     ("ausencia", "historical_native_distinct_bodies"),
     ("reloj", "historical_native_distinct_bodies"),
 ])
@@ -68,6 +73,19 @@ def test_sonda_no_oculta_corrupcion_del_mundo_ni_titulos(robot, monkeypatch, rot
                 ET.estado(p)["planos"]["objeto"] = {"linterna": {"epocas": list(ET.EPOCAS)}}
             elif rotura == "recibo" and numero == 1:
                 ET.estado(p)["viajes"]["ultimo"]["cuerpo_destino"] = "otra-persona"
+            elif rotura == "vivienda_inicial" and numero == 1:
+                p.j.propiedades.remove("casa_abuela")
+            elif rotura == "doble_ingreso" and numero == 1:
+                salidas = ET.estado(p)["propiedades_pausa"]["salidas"]
+                next(iter(salidas.values()))["bienes"].append("casa_abuela")
+            elif rotura == "titular_ausente" and numero == 1:
+                carteras = ET.estado(p)["patrimonio"]["lineas"]
+                next(iter(carteras.values()))["titulos"].pop("casa_abuela")
+            elif rotura == "local_inventado" and numero == 1:
+                puertas = ET.estado(p)["premisas"]["lineas"]
+                next(iter(puertas.values()))["doble"] = {"estado": "activa"}
+            elif rotura == "fecha_rentas" and numero == 1:
+                ET.estado(p)["propiedades_pausa"]["fecha_rentas"] += 1
             elif rotura == "ausencia" and numero == 1:
                 pausas = ET.estado(p)["propiedades_pausa"]["salidas"]
                 salida = next(iter(pausas.values()))

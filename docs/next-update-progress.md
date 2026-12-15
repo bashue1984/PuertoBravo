@@ -1,6 +1,6 @@
 # Combined community update
 
-This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). The downloadable game remains at 1.8.6.1. Earlier notes below describe individual checkpoints in date order. Check the current workflow for the combined result.
+This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). For the current download, use [GitHub releases](https://github.com/bashue1984/PuertoBravo/releases). Older sections below describe the builds and checks at the time of each checkpoint.
 
 ## Development of 1.8.7.1
 
@@ -8,6 +8,12 @@ This is a source checkpoint on [the development branch](https://github.com/bashu
 - [Audio and travel](https://github.com/bashue1984/PuertoBravo/commit/4328790c612ba72c39fa834bf616f0860566db57). The five vehicle and door recordings come from the author in all five standard packs. Press M while possessing someone to use the host’s groceries, buy a train ticket or take a direct flight between airfields. Direct flights use elapsed time and the aircraft’s fuel. The host’s wallet and belongings stay separate until control ends.
 - [Verified components](https://github.com/bashue1984/PuertoBravo/commit/20522084ca27eb1d3005bdb39616afea701c404d). The signed baseline covers 30 packages. Keep the original music and radio tracks in the full portable download. The updater preserves local music preferences.
 - [Manuals and release history](https://github.com/bashue1984/PuertoBravo/commit/070910c93ff54703b2c8d846ba82cae1e38491f9). The English, Spanish and Chinese pages include the 1.8.7 release notes and the community changes.
+
+### Combined checks and sound packs
+
+- The 1.8.7 music inventory contains 34 ambient tracks and 14 station tracks. All 48 recordings match the author’s copies, including the tracks already present in the portable build. The five standard sound packs had 25 changed files in total. We restored the author’s recordings for those files. The full download keeps the original tracks, and the updater leaves the player folders alone.
+- The [business and district checks](https://github.com/bashue1984/PuertoBravo/actions/runs/49462922866/job/152264188580) cover manager hours, including shops that close after midnight, as well as rival bases. The [keyboard tests](https://github.com/bashue1984/PuertoBravo/actions/runs/49463576030/job/152266393361) try both ways out of the rescue pause menu. The [English help and city checks](https://github.com/bashue1984/PuertoBravo/actions/runs/49463576030/job/152266393502) include the 148 official places and the twelve community venues in Puerto Bravo.
+- A driver with a flat tyre can now wait for help and finish the journey in the same vehicle. Changing eras preserves the remaining days of a rent waiver. A return from 1929 pays the accumulated income only once for each completed trip.
 
 ## Playing inside Puerto Bravo
 
