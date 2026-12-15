@@ -1366,7 +1366,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.son("agacharse" if j.agachado else "levantarse")
                 self.decir(tr("Te agachas.") if j.agachado else tr("Te levantas."), True)
         elif k == pygame.K_0:
-            self.enfundar_arma()
+            if getattr(ev, "nueva_pulsacion", True):
+                self.enfundar_arma()
         elif pygame.K_1 <= k <= pygame.K_9:
             self.elegir_arma(k - pygame.K_1)
         elif k == pygame.K_COMMA:
@@ -1606,7 +1607,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             t += tr(' Coordenadas: {int} este, {int2} norte, en una ciudad de {int3} por {int4} metros.').format(int=(int(x)), int2=(int(y)), int3=(int(self.mundo.ancho)), int4=(int(self.mundo.alto)))
         l = self.lugar_cercano(16)
         if l:
-            t += " " + self.situar(l.x, l.y, l.nombre) + "."
+            t += " " + self.situar(l.x, l.y, l.nombre) + "." + puesto_fijo.aviso(self, l)
         self.decir(t, True)
 
     def estado(self):
@@ -1746,7 +1747,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         """
         from . import agua_libre
         flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
-        if ev.key in flechas and puesto_fijo.sentado(self):
+        if ev.key in flechas and puesto_fijo.quieto(self):
             return True
         if (ev.key not in flechas or self.j.veh or self.caida or self.nadando
                 or (self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self))
@@ -1796,7 +1797,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie() * self.vc_factor_pie())
 
     def caminar(self, dt, manual=False):
-        if puesto_fijo.sentado(self):
+        if puesto_fijo.quieto(self):
             return
         from . import equipo_especial
         if equipo_especial.incapacitado(self, self.j):
@@ -2527,7 +2528,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                         extra = tr(" Pulsa Intro para entrar.")
                     if (not j.veh or self.truco_en_vehiculo_al_sitio()) and nuevo.id not in marcas:
                         extra = __import__("juego.nochevieja", fromlist=["x"]).anuncio_txt(self, nuevo) or extra     # en Nochevieja, la plaza (1.8.4, foro)
-                    self.decir(nuevo.nombre + "." + extra)
+                    self.decir(nuevo.nombre + "." + extra + puesto_fijo.aviso(self, nuevo))
         # objetos: bucle localizador y recogida automática del dinero
         for o in list(self.objetos):
             d = o.dist(x, y)

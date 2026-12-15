@@ -6,6 +6,9 @@
     "{nombre}. Estás en el asiento fijo. F para levantarte.": "{nombre}. You are seated at the fixed post. Press F to stand up.",
     "Levantarte de la torreta": "Stand up from the turret",
     "Tomar asiento. {nombre}": "Take the seat. {nombre}",
-    "A pie, F toma el asiento libre si no hay un vehículo al lado. F otra vez para levantarte.": "On foot, F takes the free seat when there is no vehicle beside you. Press F again to stand up."
+    "A pie, F toma el asiento libre si no hay un vehículo al lado. F otra vez para levantarte.": "On foot, F takes the free seat when there is no vehicle beside you. Press F again to stand up.",
+    " Hay un puesto fijo al aire libre. F para sentarte o levantarte.": "There is a fixed post outside. Press F to sit or stand.",
+    "Puesto público": "Public post",
+    "Puesto exterior de la banda": "Gang's outdoor post"
   }
 }

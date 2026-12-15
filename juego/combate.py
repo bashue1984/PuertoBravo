@@ -181,6 +181,10 @@ class Combate:
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             m = j.armas[j.arma]
             t += ", " + municion_txt(a, m)
+        if ediciones_frente.portatil(self):
+            self.parar_paseo()
+            self._paso_manual_credito = None
+            t += ". " + ediciones_frente.aviso(self)
         self.decir(t, True)
 
     def tecla_enfundar_txt(self):
@@ -194,7 +198,7 @@ class Combate:
         j = self.j
         if j.arma and j.arma != "punos":
             j.arma_guardada = j.arma
-            nombre = self.arma()["nombre"]
+            nombre = ediciones_frente.nombre(self, self.arma()) if self.datos.get("coleccion_frente") else self.arma()["nombre"]
             j.arma = "punos"
             self.son("amartillar", vol=0.3, cat="interfaz", tono=0.7)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)

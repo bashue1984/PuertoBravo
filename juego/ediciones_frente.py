@@ -18,6 +18,63 @@ def _coleccion(p):
     return d
 
 
+def _personal(p):
+    return (E.local(p) and not p.transicion and not E.en_espiritu(p) and not PE.activa(p)
+            and not infancia_pertenencias.menor(p))
+
+
+def portatil(p):
+    """La postura depende del modelo equipado. Enfundar y cambiar de modelo la interrumpen."""
+    ident = getattr(p.j, "arma", None)
+    datos = getattr(getattr(p.j, "comunidad", None), "ediciones", None)
+    if not datos or not isinstance(datos, dict) or not ident or ident in ("punos", "pies") or ident not in p.j.armas:
+        return False
+    if datos.get("puesto_portatil") == ident:
+        return _personal(p)
+    k = datos.get("elegidas", {}).get(ident)
+    if not k or k not in datos.get("propias", {}):
+        return False
+    ficha = p.datos.get("coleccion_frente", {}).get(k)
+    return bool(ficha and ficha[1] == "fijo" and _personal(p))
+
+
+def opcion_portatil(p, vigente, cerrar):
+    """También hay una postura local sin catálogos. No se duplica ni se consume inventario."""
+    ident = p.j.arma
+    if not _personal(p) or ident in ("punos", "pies") or ident not in p.j.armas or ident not in p.armas_d:
+        return []
+    datos, modelo = _coleccion(p), p.armas_d[ident]
+    if not modelo.get("precio", 0) and not portatil(p):
+        return []
+    activo = portatil(p)
+
+    def cambiar():
+        if (not vigente() or not _personal(p) or p.j.arma != ident or ident not in p.j.armas
+                or _coleccion(p) is not datos or activo != portatil(p)):
+            return
+        if activo:
+            datos.pop("puesto_portatil", None)
+            k = datos.get("elegidas", {}).get(ident)
+            ficha = p.datos.get("coleccion_frente", {}).get(k)
+            if ficha and ficha[1] == "fijo":
+                datos["elegidas"].pop(ident, None)
+        else:
+            datos["puesto_portatil"] = ident
+            p.parar_paseo()
+            p._paso_manual_credito = None
+        cerrar()
+        p.decir(tr("Movimiento normal.") if activo else aviso(p), True)
+
+    etiqueta = (tr("Quitar el puesto portátil") if activo
+                else tr("Usar como puesto portátil"))
+    return [Opcion(etiqueta, cambiar, ayuda=aviso(p))]
+
+
+def aviso(p):
+    return tr("Puesto portátil. A pie te quedas en el sitio. Pulsa {tecla} para guardarlo y volver a moverte.").format(
+        tecla=p.tecla_enfundar_txt())
+
+
 def conceder(p):
     if not disponible(p):
         return 0
@@ -68,6 +125,8 @@ def _precio(p, ficha, factor):
 
 def _anotar(p, token, ficha):
     d = _coleccion(p)
+    if d.get("puesto_portatil") == ficha["id"]:
+        d.pop("puesto_portatil", None)
     elegidas = d.setdefault("elegidas", {})
     for k in list(elegidas):
         if elegidas[k] == token:
@@ -157,7 +216,10 @@ def menu(p, catalogo, vigente, filas, factor, sede):
                 app.cerrar(m)
             if en(origen):
                 origen.refrescar(False)
-                app.decir(tr("En tu colección. {nombre}").format(nombre=etiqueta), True)
+                mensaje = tr("En tu colección. {nombre}").format(nombre=etiqueta)
+                if portatil and a is not None and j.arma == a["id"]:
+                    mensaje += " " + aviso(p)
+                app.decir(mensaje, True)
 
         ops = []
         for a in ([None] if tipo == "fijo" and tienda else _bases(p, tienda)):
@@ -167,7 +229,7 @@ def menu(p, catalogo, vigente, filas, factor, sede):
             ops.append(Opcion(texto, lambda ficha=a, n=coste: elegir(ficha, n)))
         if not ops:
             return app.decir(tr("No tienes un modelo compatible de Puerto Bravo."), True)
-        intro = (tr("Solo cambia el nombre de un modelo que tienes. La plaza fija sigue en la base.")
+        intro = (tr("Elige un modelo propio para el puesto portátil. A pie, lo guardas para volver a moverte. No ocupas una plaza fija.")
                  if portatil else tr("Elige una ficha de Puerto Bravo. Escape cancela."))
         m = Menu(app, etiqueta, ops, intro=intro)
         app.abrir(m)
@@ -212,6 +274,7 @@ def menu(p, catalogo, vigente, filas, factor, sede):
     def restaurar():
         if en(inicio):
             d.pop("elegidas", None)
+            d.pop("puesto_portatil", None)
             app.decir(tr("Vuelves a los nombres de Puerto Bravo."), True)
 
     nombres = {"personal": tr("Ediciones personales"), "fijo": tr("Instalaciones fijas")}

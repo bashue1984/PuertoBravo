@@ -142,6 +142,11 @@ def test_datos_coherentes(app):
 
 def test_carretera_autobus_y_mar(robot):
     p = robot.nueva_partida()
+    # En la carretera se gira en los cruces y en el mar se mantiene el timón a babor.
+    # Con brújula soltar izquierda no reanudaría la flecha arriba que ya estaba pulsada.
+    p.cfg["conduccion"] = "asistida"
+    p.cfg["movimiento_vehiculo"] = p.cfg["movimiento_agua"] = "giro"
+    p.cfg["piloto_gps"] = False
     j = p.j
     j.dinero = 100000
     # en coche por la carretera a Villaseca
@@ -177,8 +182,9 @@ def test_carretera_autobus_y_mar(robot):
     robot.tecla(pygame.K_RETURN)
     _elegir(robot, "Alquilar")
     assert p.mundo.id == "mar" and j.veh is not None and j.veh.modelo.get("barco")
-    x0, y0 = j.veh.x, j.veh.y
+    x0, y0, rumbo = j.veh.x, j.veh.y, j.veh.rumbo
     robot.frames(30, mantener=(pygame.K_UP, pygame.K_LEFT))
+    assert j.veh.rumbo != rumbo and j.veh.vel > 0
     robot.frames(170, mantener=(pygame.K_UP,))
     assert math.hypot(j.veh.x - x0, j.veh.y - y0) > 30
     for k in (pygame.K_c, pygame.K_TAB, pygame.K_g, pygame.K_v, pygame.K_l):
@@ -218,10 +224,22 @@ def test_comercios(robot):
     j = p.j
     j.dinero = 500000
     p.completadas.append("m05")
+    # La ruta comprueba servicios, no horarios. Comprar por nombre antes del barrido:
+    # el astillero y las familias de vehículos también tienen entradas en este menú.
+    p.cfg["horarios"] = "nada"
+    tienda = p.lugares["nautica_pb"]
+    p.teletransportar(tienda.x, tienda.y)
+    menus_juego.lugar(p, tienda)
+    modelo = p.modelos["lancha"]
+    efectivo, cantidad = j.dinero, len(j.barcos)
+    ayudas.elegir(robot, modelo["nombre"] + ":")
+    assert j.dinero == efectivo - modelo["precio"] and len(j.barcos) == cantidad + 1
+    assert j.barcos[-1]["modelo"] == modelo["id"] and j.barcos[-1]["en"] == tienda.get("embarcadero")
+    _cerrar_menus(robot, tienda.id)
+    # Reservar los servicios comprobados antes de que el resto de catálogos agote el efectivo.
     vistos = set()
-    # Entrenar antes de comprar barcos: el catálogo completo puede agotar
-    # el presupuesto de la ruta antes de pagar los 60 euros del gimnasio.
-    for l in sorted(p.lugares.values(), key=lambda l: l.tipo != "gimnasio"):
+    prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2}
+    for l in sorted(p.lugares.values(), key=lambda l: prioridad.get(l.tipo, 3)):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)
@@ -364,6 +382,9 @@ def test_mono_ampliado(robot):
 def test_helicoptero_y_helipuertos(robot):
     p = robot.nueva_partida()
     ayudas.camino_corto(robot.app)              # sin vuelo real ni trayecto (de serie, se prueban en test_171_vuelo y test_transporte)
+    p.cfg["movimiento_vehiculo"] = p.cfg["movimiento_aire"] = "giro"
+    p.cfg["vuelo_descenso"] = "seguro"
+    p.cfg["piloto_gps"] = False
     j = p.j
     h = p.lugares["helipuerto_pb"]
     x, y, d = p.mundo.plaza_junto_a(h)
@@ -371,6 +392,11 @@ def test_helicoptero_y_helipuertos(robot):
     j.x, j.y = p.mundo.punto_libre(x + 2, y + 2)
     robot.tecla(pygame.K_f)
     assert j.veh is v and not p.modo_asistido()
+    assert v.fase == "tierra" and not p.en_el_aire()
+    robot.tecla(pygame.K_d)
+    assert v.fase == "despegue" and v.alt == 0
+    robot.frames(1)
+    assert v.fase == "vuelo" and v.alt > 0 and p.en_el_aire()
     v.rumbo = 0.0
     y0 = v.y
     debajo = set()
@@ -383,7 +409,7 @@ def test_helicoptero_y_helipuertos(robot):
     v.x, v.y, v.vel = 45.0, 45.0 + 90 * 3, 0.0
     assert p.mundo.superficie(v.x, v.y) == "pared"
     robot.tecla(pygame.K_f)
-    assert j.veh is v
+    assert j.veh is v and v.fase == "vuelo" and p.en_el_aire()
     # volar a otra localidad desde el helipuerto
     v.x, v.y = h.x, h.y
     robot.frames(15)

@@ -24,6 +24,10 @@
     "Colección de Frente Sonoro": "Frente Sonoro collection",
     "Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.": "New weapons, {n}. New Frente Sonoro entries, {m}. Open I and choose Weapons.",
     "Edición portátil de {nombre}": "Portable edition of {nombre}",
-    "Solo cambia el nombre de un modelo que tienes. La plaza fija sigue en la base.": "This changes the name of a model you own. The fixed seat stays at the base."
+    "Movimiento normal.": "Normal movement.",
+    "Quitar el puesto portátil": "Remove the portable post",
+    "Usar como puesto portátil": "Use as a portable post",
+    "Puesto portátil. A pie te quedas en el sitio. Pulsa {tecla} para guardarlo y volver a moverte.": "Portable post. On foot you stay in place. Press {tecla} to put it away and move again.",
+    "Elige un modelo propio para el puesto portátil. A pie, lo guardas para volver a moverte. No ocupas una plaza fija.": "Choose a model you own for the portable post. Put it away to walk again. Fixed seats stay free."
   }
 }

@@ -4,7 +4,7 @@ import json
 import pygame
 import pytest
 
-from juego import catalogo_frente as C, ediciones_frente as F, menus_lugar
+from juego import catalogo_frente as C, ediciones_frente as F, menus_lugar, menus_juego, puesto_fijo as P
 from pruebas.test_182_trucos import _partida
 from pruebas.test_cheats_inventario import _elegir
 
@@ -118,7 +118,7 @@ def test_sede_sin_suma_repetida_y_sin_red(robot, monkeypatch, tmp_path):
     assert not F.opcion(p, factor=1.) and not F.conceder(p)
 
 
-def test_portatil_cambia_solo_la_edicion_y_deja_la_plaza_en_la_base(robot, monkeypatch, tmp_path):
+def test_portatil_conserva_el_equipo_y_deja_la_plaza_en_la_base(robot, monkeypatch, tmp_path):
     p = partida(robot, monkeypatch, tmp_path)
     p.truco_hacer("todas_las_armas")
     fijo = next(k for k, (_, tipo) in p.datos["coleccion_frente"].items() if tipo == "fijo")
@@ -134,6 +134,23 @@ def test_portatil_cambia_solo_la_edicion_y_deja_la_plaza_en_la_base(robot, monke
     assert p.j.armas == antes
     assert "Costa" in F.opcion(p, sede=sede, vigente_sede=lambda: True)[0].texto
     assert sede == {"resistencia": 40, "exposicion_frente": fijo}
+    p.app.pila[:] = [p]
+    assert p.j.arma == ficha["id"] and P.quieto(p) and not P.sentado(p)
+    sitio = p.pos()
+    robot.tecla(pygame.K_UP)
+    p.app.teclas.add(pygame.K_UP)
+    p.caminar(.1)
+    p.app.teclas.discard(pygame.K_UP)
+    assert p.pos() == sitio
+    robot.tecla(pygame.K_0)
+    assert p.j.arma == "punos" and not P.quieto(p) and "Costa" in robot.dicho()
+    p.tecla(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_0, mod=0, nueva_pulsacion=False))
+    assert p.j.arma == "punos"
+    robot.tecla(pygame.K_0)
+    assert p.j.arma == ficha["id"] and P.quieto(p)
+    assert p.j.armas == antes and not P.sentado(p)
+    monkeypatch.delitem(p.datos, "coleccion_frente")
+    assert not P.quieto(p)
 
 
 def test_al_cargar_datos_solo_nombres_locales_fuera_del_servidor(tmp_path, monkeypatch):
@@ -153,3 +170,23 @@ def test_al_cargar_datos_solo_nombres_locales_fuera_del_servidor(tmp_path, monke
         assert modelos[par[0]]["nombre"].startswith("Costa")
     for dl in (mundo.cargar_datos(traducir=False), mundo.cargar_datos(con_mods=False)):
         assert "coleccion_frente" not in dl and not dl.get("nombres_flota_local")
+
+
+
+def test_puesto_personal_sin_catalogo_local_se_puede_quitar(robot):
+    p = _partida(robot)
+    p.app.pila[:] = [p]
+    p.truco_hacer("todas_las_armas")
+    ficha = next(F._bases(p, False))
+    p.elegir_arma(ficha["id"])
+    assert not P.quieto(p)
+    menus_juego.menu_armas(p)
+    _elegir(robot, "Usar como puesto portátil")
+    assert p.app.pila[-1] is p and P.quieto(p)
+    robot.tecla(pygame.K_0)
+    assert not P.quieto(p)
+    robot.tecla(pygame.K_0)
+    assert P.quieto(p)
+    menus_juego.menu_armas(p)
+    _elegir(robot, "Quitar el puesto portátil")
+    assert not P.quieto(p) and p.j.arma == ficha["id"]

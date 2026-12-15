@@ -358,6 +358,8 @@ class Sedes(Subsistema):
 
         ops = [Opcion(tr("Quitar la designación de base militar") if militar else tr("Designar esta sede como base militar"),
                       cambiar, ayuda=tr("Solo una sede puede ser base militar. Elegir otra traslada la designación y conserva ambas sedes."))]
+        if self.p.j.veh is None:
+            ops.append(puesto_fijo.opcion(self.p, x, menu, presente))
         if militar:
             jugador = self.p.j
 
@@ -378,8 +380,6 @@ class Sedes(Subsistema):
                 x["resistencia"] = min(maximo, actual + AJ.entero("refuerzo"))
                 return tr("Victoria en Frente Sonoro. Tu banda refuerza la puerta. Aguante: {r} de {m}.").format(r=x["resistencia"], m=maximo)
 
-            if self.p.j.veh is None:
-                ops.append(puesto_fijo.opcion(self.p, x, menu, vigente))
             if self.p.datos.get("coleccion_frente"):
                 ops += ediciones_frente.opcion(self.p, sede=x, vigente_sede=vigente)
             ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
@@ -450,8 +450,9 @@ class Sedes(Subsistema):
                 if not self.activo():
                     self._firma = None
                 self.colocar()
-                if self.activo() and any(x.get("militar") for x in self.lista()):
-                    puesto_fijo.actualizar(self.p)
+            if (getattr(getattr(self.p, "mundo", None), "id", None) in puesto_fijo.PUBLICOS
+                    or (self.activo() and getattr(self.j, "territorios", None))):
+                puesto_fijo.actualizar(self.p)
         st = self.j.sedes
         if st.asalto and self.activo():
             a = st.asalto
@@ -624,6 +625,9 @@ class Sedes(Subsistema):
             banda = l.d.get("banda", "")
             ops = [Opcion(AJ.frase("frases_base", banda=banda), ayuda=tr("La base de esta banda rival. Asaltarla es un golpe de reconquista."))]
             ops += self._opcion_tomar(l, lambda: mm)
+            if p.j.veh is None and self._aqui(l):
+                jugador = p.j
+                ops.append(puesto_fijo.opcion(p, l.d, lambda: mm, lambda: p.j is jugador and self._aqui(l)))
             if hasattr(p, "golpe_motivo"):
                 motivo = p.golpe_motivo(banda)
                 ops.append(Opcion(tr("Dar un golpe a la base de {b}").format(b=banda) + (". " + motivo if motivo else ""),

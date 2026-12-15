@@ -1,25 +1,73 @@
-"""Asiento fijo de la base. La sesión ocupa una plaza, sin fabricar un vehículo ni un objeto."""
-from . import espiritu_estado, posesion_estado, movimiento_modos
+"""Puestos compartidos en la calle. Cada ocupación pertenece al lugar, nunca al inventario."""
+from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente
 from .i18n import tr
 from .menus import Opcion
 
 
+PUBLICOS = {
+    "puerto_campanas": "pdc_jardin",
+    "villaseca": "vs_fuente",
+    "san_lucero": "sl_fuente",
+    "new_calder": "nc_parque",
+}
+
+
+def _a_pie(p):
+    return (not p.j.veh and p.j.salud > 0 and not p.transicion and not p.nadando
+            and not p.caida and not getattr(p, "interior", None) and not getattr(p, "forzando", None)
+            and getattr(p, "pasajero", None) is None and movimiento_modos.modo(p) == "pie"
+            and espiritu_estado.local(p) and not espiritu_estado.en_espiritu(p) and not posesion_estado.activa(p))
+
+
 def _ubicacion(p):
-    if (not getattr(p.j, "territorios", None) or p.j.veh or p.j.salud <= 0 or p.transicion or p.nadando
-            or p.caida or getattr(p, "interior", None) or getattr(p, "forzando", None)
-            or getattr(p, "pasajero", None) is not None or movimiento_modos.modo(p) != "pie"
-            or not espiritu_estado.local(p) or espiritu_estado.en_espiritu(p) or posesion_estado.activa(p)):
+    """Solo lugares visibles de este mapa. La puerta exterior sigue siendo un lugar, sin cambiar de dueño."""
+    mundo = p.mundo
+    publico = PUBLICOS.get(mundo.id)
+    propias = getattr(p.j, "territorios", None)
+    if not (publico or propias) or not _a_pie(p):
         return None
+    px, py = p.pos()
+    opciones = []
+
+    def cerca(l, ficha):
+        distancia = (px - l.x) ** 2 + (py - l.y) ** 2
+        if distancia <= 49:
+            opciones.append((distancia, ficha, l))
+
+    if publico:
+        l = mundo.lugares.get(publico)
+        if (l is not None and l.mapa == mundo.id and p.lugares.get(publico) is l and l.tipo == "monumento"
+                and (mundo.epoca == 1929 if mundo.id == "new_calder" else not mundo.epoca)):
+            cerca(l, l.d)
     sedes = p.sis.sedes
-    for x in sedes.lista():
-        if not x.get("militar"):
-            continue
-        lugar = x.get("lugar") or "sede_banda_" + str(x["uid"])
-        l = p.lugares.get(lugar)
-        if (l is not None and sedes._aqui(l) and sedes.sede_de_lugar(l) is x
-                and (not x.get("lugar") or lugar in p.j.propiedades)):
-            return x, l
+    if propias and sedes.activo():
+        for x in sedes.lista():
+            lugar = x.get("lugar") or "sede_banda_" + str(x["uid"])
+            l = mundo.lugares.get(lugar)
+            if (l is not None and sedes._aqui(l) and sedes.sede_de_lugar(l) is x
+                    and (not x.get("lugar") or lugar in p.j.propiedades)):
+                cerca(l, x)
+        for l in mundo.lugares.values():
+            if l.tipo == "base_rival" and sedes._aqui(l):
+                cerca(l, l.d)
+    if opciones:
+        return min(opciones, key=lambda item: item[0])[1:]
     return None
+
+
+def aviso(p, l):
+    if l.tipo not in ("sede_banda", "base_rival") and l.id != PUBLICOS.get(p.mundo.id) and not getattr(p.j, "territorios", None):
+        return ""
+    sitio = _ubicacion(p)
+    if sitio and sitio[1] is l:
+        return tr(" Hay un puesto fijo al aire libre. F para sentarte o levantarte.")
+    return ""
+
+
+def quieto(p):
+    if sentado(p):
+        return True
+    return (ediciones_frente.portatil(p) and movimiento_modos.controlador(p) is p and _a_pie(p))
 
 
 def _persona(p, q, l):
@@ -31,9 +79,10 @@ def _ocupacion(p):
     turno = getattr(p, "_puesto_fijo", None)
     if turno is None:
         return None
-    jugador, mapa, sede, lugar, ocupante, origen, hasta = turno
+    jugador, mapa, sede, lugar, ocupante, origen, hasta, militar = turno
     estado = _ubicacion(p)
     if (p.j is jugador and p.mundo is mapa and estado and estado[0] is sede and estado[1] is lugar
+            and bool(sede.get("militar")) == militar
             and ((ocupante is jugador and p.pos() == origen)
                  or (ocupante is not jugador and p.t < hasta and _persona(p, ocupante, lugar)))):
         return ocupante
@@ -46,6 +95,10 @@ def sentado(p):
 
 
 def nombre(p, x):
+    if x.get("tipo") == "monumento":
+        return tr("Puesto público")
+    if not x.get("militar"):
+        return tr("Puesto exterior de la banda")
     ficha = p.datos.get("coleccion_frente", {}).get(x.get("exposicion_frente"))
     return ficha[0] if ficha and ficha[1] == "fijo" else tr("Torreta de la base")
 
@@ -75,7 +128,7 @@ def entrar(p):
         return True
     p.parar_paseo()
     p._paso_manual_credito = None
-    p._puesto_fijo = (p.j, p.mundo, x, l, p.j, p.pos(), None)
+    p._puesto_fijo = (p.j, p.mundo, x, l, p.j, p.pos(), None, bool(x.get("militar")))
     p.decir(tr("{nombre}. Estás en el asiento fijo. F para levantarte.").format(nombre=nombre(p, x)), True)
     return True
 
@@ -91,7 +144,7 @@ def actualizar(p):
     candidatos = [q for q in p.personas if _persona(p, q, l)]
     if candidatos:
         q = min(candidatos, key=lambda q: q.dist(l.x, l.y))
-        p._puesto_fijo = (p.j, p.mundo, x, l, q, None, p.t + 8.)
+        p._puesto_fijo = (p.j, p.mundo, x, l, q, None, p.t + 8., bool(x.get("militar")))
         p._turno_asiento = p.t + 14.
 
 
