@@ -4,6 +4,10 @@ This community release builds on Héctor J. Benítez Corredera's Puerto Bravo 1.
 
 ## The Testament of Truth
 
+Visit The Testament of Truth under Communities, beliefs and politics on your phone or laptop. Your character receives full reading credit on the first visit, even with no internet connection or installed files. Removing the collection closes the site in the story. Reinstalling it reopens the site. Your reading credit and bookmarks stay in the save.
+
+After a visit, you can discuss non-retaliation at a local assembly. Listen to a delegation first. Respect its reply and try helping both sides. Participation is optional.
+
 Open Options → Updates → Religious components to install or remove the optional collection. You can also use Communities, beliefs and politics on your phone or laptop. The game asks before downloading 1.72 GB. Allow 4 GB free during installation. Standard updates leave your choice alone.
 
 For offline installation, put the unopened [companion ZIP](https://github.com/bashue1984/PuertoBravo/releases/download/cheats-stable/PuertoBravo-The-Testament-of-Truth-2.zip) beside the game and use the same Install option. The game verifies the package and all 1,674 supplied files. Only the separate Adult Feeling Easy Seminar folder is excluded. All included files retain their original contents.

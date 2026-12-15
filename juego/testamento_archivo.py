@@ -17,7 +17,7 @@ _RAICES = (("data", "truestar"), ("truestar",), ("data", "testamento_comunidad",
 _EXCLUIDA = "adult feeling easy seminar"
 _TEXTO = {".txt", ".html", ".htm"}
 _LIMITE = 2048
-_BYTES = 192 * 1024
+_BYTES = 640 * 1024
 _TRAMO = 12
 # Archivos sin conexión, puntos de reanálisis (incluidas uniones) y recuperación a petición.
 _NO_LOCAL = 0x1000 | 0x400 | 0x40000 | 0x400000

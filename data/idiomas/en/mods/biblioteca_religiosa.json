@@ -3,8 +3,6 @@
     "Componentes religiosos": "Religious components",
     "Instala o desinstala El Testamento de la Verdad. No forma parte de la descarga automática.": "Install or uninstall The Testament of Truth. Automatic updates leave this choice alone.",
     "Espera a que finalice la otra descarga.": "Wait for the other download to finish.",
-    "Colección instalada. Ábrela en Comunidades, creencias y política.": "Collection installed. Open it under Communities, beliefs and politics.",
-    "Colección desinstalada. Puedes volver a descargarla cuando quieras.": "Collection uninstalled. You can download it again at any time.",
     "La colección contiene cambios o no coincide con el paquete. Se conserva sin modificar.": "The collection has changed or does not match the package. All files have been kept.",
     "No se pudo completar la operación. Revisa el espacio, los archivos y los permisos.": "Could not complete the operation. Check disk space, files and permissions.",
     "Verificando la colección para desinstalarla": "Checking the collection before removal",
@@ -21,6 +19,19 @@
     "Verificando la colección. {n} por ciento.": "Checking the collection. {n} percent.",
     "Falta espacio para la colección y sus archivos temporales.": "There is not enough space for the collection and its temporary files.",
     "Descargando la colección. {n} por ciento.": "Downloading the collection. {n} percent.",
-    "La colección local de El Testamento de la Verdad no está disponible. Abre Componentes religiosos aquí o en Opciones, Actualizaciones. También puedes usar tu carpeta truestar.": "The local collection of The Testament of Truth is unavailable. Open Religious components here or under Options, Updates. You can also use your own truestar folder."
+    "El Testamento de la Verdad. Lectura completa": "The Testament of Truth. Reading complete",
+    "Tu personaje ha leído todo el sitio de El Testamento de la Verdad.": "Your character has read the entire Testament of Truth website.",
+    "No se puede abrir esta carpeta de la colección local.": "This folder in the local collection could not be opened.",
+    "En Puerto Bravo, el sitio ha cerrado. Si quieres consultar la colección local, abre Componentes religiosos.": "In Puerto Bravo, the website has closed. To browse the optional local collection, open Religious components.",
+    "La visita cuenta como lectura de todo el sitio. La colección de textos y grabaciones es opcional.": "A visit counts as reading the entire website. The collection of texts and recordings is optional.",
+    "Colección instalada. El sitio vuelve a estar disponible en Puerto Bravo. Ábrelo en Comunidades, creencias y política.": "Collection installed. The website is back online in Puerto Bravo. Open it under Communities, beliefs and politics.",
+    "Colección desinstalada. En Puerto Bravo, el sitio ha cerrado porque su responsable no encontró a nadie que lo alojara. Puedes reinstalarlo cuando quieras.": "Collection uninstalled. In Puerto Bravo, the website has closed because its steward could not find anyone to host it. You can reinstall the collection at any time.",
+    "Intro avanza. Con las flechas recorres el texto. Punto repite. Escape conserva la posición al guardar la partida.": "Enter advances. Use the arrows to browse and period to repeat. Escape keeps your place for the next game save.",
+    "Intro reproduce o pausa. Izquierda y derecha saltan treinta segundos. Escape detiene el audio y conserva la posición al guardar la partida.": "Enter plays or pauses. Left and right jump thirty seconds. Escape stops playback and keeps your place for the next game save.",
+    "Compartir El Testamento de la Verdad con {grupo}": "Discuss The Testament of Truth with {grupo}",
+    "Propón ayudar sin tomar represalias. El grupo puede aceptar o negarse. Solo puedes proponérselo una vez en esta asamblea.": "Offer to help without retaliating. The group can accept or decline. You can ask each group once per assembly.",
+    "{grupo} rechaza la propuesta en pleno conflicto. Te retiras sin tomar represalias.": "{grupo} refuses to discuss the proposal during the conflict. You leave without retaliating.",
+    "{grupo} prefiere no hablar de creencias. Respetas su decisión.": "{grupo} would prefer to leave beliefs out of the discussion. You respect their decision.",
+    "{grupo} se suma al reparto. Cuidáis de las familias de ambos lados sin tomar represalias.": "{grupo} joins the relief effort. You care for families on both sides without retaliating."
   }
 }

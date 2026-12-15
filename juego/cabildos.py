@@ -1,5 +1,5 @@
 """Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
-from . import conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
+from . import testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -168,7 +168,7 @@ def resolver(p, sello, accion):
         d = d or _nuevo(p)
         caso = d["serie"] % len(causas(era))
         d.update(serie=d["serie"] + 1, mapa=localizacion(p)[1], caso=caso, activa=True, guerra=False, tregua=False,
-                 escuchados=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
+                 escuchados=[], dialogo_lectura=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
         CB.preparar(p, d)
         return _noticia(p, d, causas(era)[caso][1])
     if isinstance(accion, tuple) and len(accion) == 2 and accion[0] == "ruta":
@@ -185,6 +185,24 @@ def resolver(p, sello, accion):
         clave = str(d["caso"]) + accion
         d["confianza"][clave] = min(100, d["confianza"].get(clave, 0) + 1)
         return _noticia(p, d, tr("{grupo} presenta su petición. Confianza {n}.").format(grupo=grupo, n=d["confianza"][clave]))
+    if accion in ("lectura_a", "lectura_b"):
+        lado = accion[-1]
+        if (not testamento.leido(p) or lado not in d["escuchados"]
+                or lado in d.get("dialogo_lectura", ())):
+            return ""
+        grupo = a if lado == "a" else b
+        d.setdefault("dialogo_lectura", []).append(lado)
+        d["revision"] += 1
+        clave = str(d["caso"]) + lado
+        if d["guerra"] and not d["tregua"]:
+            texto = tr("{grupo} rechaza la propuesta en pleno conflicto. Te retiras sin tomar represalias.")
+        elif not d["ayuda"] and len(d["escuchados"]) < 2 and d["confianza"][clave] < 2:
+            texto = tr("{grupo} prefiere no hablar de creencias. Respetas su decisión.")
+        else:
+            d["ayuda"] = True
+            d["confianza"][clave] = min(100, d["confianza"][clave] + 1)
+            texto = tr("{grupo} se suma al reparto. Cuidáis de las familias de ambos lados sin tomar represalias.")
+        return _noticia(p, d, texto.format(grupo=grupo))
     if accion == "ayuda" and not d["ayuda"]:
         d["revision"] += 1
         d["ayuda"] = True
@@ -292,6 +310,11 @@ def menu(p):
                     elif libre:
                         filas.append(fila(tr("Respaldar a {grupo}").format(grupo=grupo), "voto_" + clave,
                                           tr("Tu apoyo decide la votación y cierra este asunto.")))
+                    if (testamento.leido(p) and clave in d["escuchados"]
+                            and clave not in d.get("dialogo_lectura", ())):
+                        filas.append(fila(tr("Compartir El Testamento de la Verdad con {grupo}").format(grupo=grupo),
+                                          "lectura_" + clave,
+                                          tr("Propón ayudar sin tomar represalias. El grupo puede aceptar o negarse. Solo puedes proponérselo una vez en esta asamblea.")))
                 if not d["ayuda"]:
                     filas.append(fila(tr("Ayudar sin represalias"), "ayuda",
                                       tr("Acompaña a las familias de ambos lados. Abre la vía de la mediación.")))

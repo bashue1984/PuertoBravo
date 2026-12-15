@@ -26,9 +26,9 @@ def abrir(app):
 
         def fin(resultado, error):
             if resultado == "instalada":
-                frase = tr("Colección instalada. Ábrela en Comunidades, creencias y política.")
+                frase = tr("Colección instalada. El sitio vuelve a estar disponible en Puerto Bravo. Ábrelo en Comunidades, creencias y política.")
             elif resultado == "ausente":
-                frase = tr("Colección desinstalada. Puedes volver a descargarla cuando quieras.")
+                frase = tr("Colección desinstalada. En Puerto Bravo, el sitio ha cerrado porque su responsable no encontró a nadie que lo alojara. Puedes reinstalarlo cuando quieras.")
             elif isinstance(error, A.Cancelado):
                 frase = tr("Cancelado.")
             elif isinstance(error, B.Conservada):

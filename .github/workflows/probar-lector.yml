@@ -1,0 +1,171 @@
+name: Portable NVDA menu smoke
+
+on:
+  push:
+    branches: ['work/next-update-implementation-20261215']
+
+permissions:
+  contents: read
+
+jobs:
+  reader:
+    name: NVDA and speech
+    if: github.repository == 'bashue1984/PuertoBravo' && contains(github.event.head_commit.message, '[verify-nvda]')
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PUERTOBRAVO_IDIOMA: en
+      PYTHONUTF8: "1"
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      PYGAME_HIDE_SUPPORT_PROMPT: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            juego
+            data/idiomas/en
+          lfs: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+
+      - name: Install the game's menu and screen reader dependencies
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          wanted = {"pygame-ce", "accessible-output2", "pywin32"}
+          pins = [line for line in Path("requirements.txt").read_text(encoding="utf-8").splitlines()
+                  if line.partition("==")[0] in wanted]
+          assert sys.flags.optimize == 0
+          assert len(pins) == len(wanted) and {s.partition("==")[0] for s in pins} == wanted
+          subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *pins],
+                         check=True, timeout=180)
+
+      - name: Check the official signed NV Access download
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Published checksum on https://github.com/nvaccess/nvda/releases/tag/release-2026.3.2
+          $src = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $src -OutFile $exe -TimeoutSec 100 -MaximumRetryCount 1
+          if ((Get-Item -LiteralPath $exe).Length -ne 70215952) { throw 'Unexpected NVDA download length' }
+          if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') {
+            throw 'NVDA checksum mismatch'
+          }
+          $signature = Get-AuthenticodeSignature -LiteralPath $exe
+          if ($signature.Status -ne 'Valid') { throw "NVDA signature validation failed ($($signature.Status))" }
+          Write-Host "NVDA 2026.3.2 verified. Publisher $($signature.SignerCertificate.Subject)"
+
+      - name: Verify controller RPC and receive game key events in the NVDA speech log
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+          import time
+          from types import SimpleNamespace
+
+          sys.path.insert(0, os.environ["GITHUB_WORKSPACE"])
+          import pygame
+          from juego import lector
+          from juego.menus import Menu, Opcion
+          from juego.voz import Voz
+
+          lector.preparar_cache_com()
+          from accessible_output2.outputs.nvda import NVDA
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          root = Path(tempfile.mkdtemp(prefix="pb-reader-", dir=temp))
+          portable, profile, log = root / "portable", root / "profile", root / "speech.log"
+          profile.mkdir()
+          # Keep NVDA speech processing active with a silent synth. Hosted runners
+          # do not need a hardware audio endpoint. This does not test audible sound.
+          (profile / "nvda.ini").write_text(
+              "[general]\nshowWelcomeDialogAtStartup = False\naskToExit = False\n"
+              "[update]\nautoCheck = False\naskedAllowUsageStats = True\nallowUsageStats = False\n"
+              "[speech]\nsynth = silence\n", encoding="utf-8")
+          client = NVDA().lib
+
+          def running():
+              return client.nvdaController_testIfRunning() == 0
+
+          def wait_for(probe, seconds, reason):
+              end = time.monotonic() + seconds
+              while time.monotonic() < end:
+                  if probe():
+                      return
+                  time.sleep(0.2)
+              raise RuntimeError(reason)
+
+          if running():
+              raise RuntimeError("Unexpected pre-existing screen reader on the runner")
+          quiet = ["--minimal", "--disable-addons", "--no-sr-flag"]
+          subprocess.run([temp / "nvda_2026.3.2.exe", "--create-portable-silent",
+                          "--portable-path", portable, *quiet], cwd=root, check=True, timeout=120)
+          exe = portable / "nvda.exe"
+          if not exe.is_file() or running():
+              raise RuntimeError("Expected an idle portable NVDA copy")
+          proc = subprocess.Popen([exe, *quiet, "--lang=en", "-c", profile, "--log-file", log,
+                                   "--log-level=12"], cwd=portable)
+          try:
+              def log_lines():
+                  try:
+                      return log.read_text(encoding="utf-8", errors="replace").splitlines()
+                  except OSError:
+                      return []
+
+              wait_for(lambda: any("NVDA initialized" in line for line in log_lines()) and running(),
+                       60, "NVDA did not finish starting or its controller was unavailable")
+              # A successful RPC only queues text. Require NVDA's own speech
+              # pipeline to log every unique marker. Never publish the raw log.
+              def heard(marker):
+                  return any("Speaking " in line and marker in line for line in log_lines())
+
+              def verify(marker):
+                  wait_for(lambda: heard(marker), 15, "Missing NVDA speech marker " + marker)
+                  print("NVDA received", marker, flush=True)
+
+              assert client.nvdaController_speakText("Copper beacon") == 0
+              verify("Copper beacon")
+              assert client.nvdaController_cancelSpeech() == 0
+              voz = Voz(sapi=False, muda=False)
+              assert not voz.muda and not voz.sapi and voz.salida is not None
+              assert any(isinstance(x, NVDA) and x.is_active() for x in voz.salida.outputs), "No live game NVDA output"
+
+              # Use the game's real Menu, key handling and Voz. Only the window
+              # host, sound effects and sample menu contents are synthetic.
+              closed = []
+              host = SimpleNamespace(cfg={"menu_posicion": True, "detalle_voz": "normal"},
+                                     son=lambda *a, **kw: None, voz=voz, decir=voz.decir,
+                                     cerrar=closed.append)
+              menu = Menu(host, "Puerto Bravo", [
+                  Opcion("Harbour office"),
+                  Opcion("Garden tram", accion=lambda: voz.decir("Journey confirmed", True),
+                         ayuda="Check the timetable"),
+              ])
+              menu.al_entrar()
+              verify("Harbour office")
+              for key, marker in ((pygame.K_DOWN, "Garden tram"), (pygame.K_F1, "Check the timetable"),
+                                  (pygame.K_RETURN, "Journey confirmed")):
+                  assert not heard(marker), "Premature announcement"
+                  menu.tecla(pygame.event.Event(pygame.KEYDOWN, key=key, mod=0, unicode=""))
+                  assert menu.i == 1
+                  verify(marker)
+              menu.tecla(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, mod=0, unicode=""))
+              assert closed == [menu]
+              voz.callar()
+          finally:
+              if running() or proc.poll() is None:
+                  subprocess.run([exe, "--quit"], cwd=portable, check=True, timeout=20)
+              proc.wait(timeout=30)
+              wait_for(lambda: not running(), 10, "NVDA did not exit")
+              print("Portable reader stopped")

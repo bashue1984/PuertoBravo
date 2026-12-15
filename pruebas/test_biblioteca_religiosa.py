@@ -1,4 +1,5 @@
 """Instalación, retirada, lectura y permanencia de las decisiones de la biblioteca."""
+import copy
 from hashlib import sha256
 import io
 import json
@@ -11,6 +12,7 @@ import pytest
 
 from juego import actualizador as A, biblioteca_religiosa as B, menus_actualizar as MA
 from juego import i18n, menus_civicos, rutas, testamento_archivo as lector
+from juego import testamento
 from pruebas.test_182_trucos import _partida
 
 
@@ -171,6 +173,7 @@ def test_ingles(monkeypatch):
     finally:
         i18n.cargar(anterior)
 
+
 def test_no_activa_una_descarga_desde_una_sesion_anterior(robot):
     p = _partida(robot)
     menus_civicos.abrir(p)
@@ -187,6 +190,7 @@ def test_la_red_no_instala_contenido_incorrecto(tmp_path, paquete):
     assert B.estado() == "ausente"
     assert not list((tmp_path / "data").iterdir())
 
+
 @pytest.mark.parametrize("nombre,codec,frase", [
     ("windows-1250", "cp1250", "Šťastný deň"),
     ("x-sjis", "cp932", "日本語"),
@@ -196,3 +200,113 @@ def test_la_red_no_instala_contenido_incorrecto(tmp_path, paquete):
 def test_paginas_heredadas_sin_reescribir_el_original(nombre, codec, frase):
     original = ('<meta http-equiv="Content-Type" content="text/html; charset=' + nombre + '">' + frase).encode(codec)
     assert lector._decodificar(original, False).endswith(frase)
+
+
+def test_visita_cuenta_sin_red_ni_descarga_y_sobrevive_a_recarga(robot, tmp_path, monkeypatch):
+    p = _partida(robot, trucos=False)
+    assert not testamento.leido(p)
+    with monkeypatch.context() as mp:
+        mp.setattr(rutas, "base", lambda: str(tmp_path))
+        mp.setattr(A, "abrir_red", lambda *a, **kw: pytest.fail("Una visita no descarga nada"))
+        mp.setattr(B, "instalar", lambda *a, **kw: pytest.fail("La instalación requiere confirmación"))
+        menus_civicos.abrir(p)
+        menu = p.app.pila[-1]
+        fila = next(o for o in menu.opciones if o.texto == "El Testamento de la Verdad")
+        assert not testamento.leido(p)
+        antes = p.dia, p.reloj, p.j.dinero
+        for vez in range(2):
+            menu.i = menu.opciones.index(fila)
+            robot.tecla(pygame.K_RETURN)
+            assert testamento.leido(p) and "Lectura completa" in fila.texto
+            assert p.app.pila[-1] is menu and "todo el sitio" in robot.dicho()
+            assert not list(tmp_path.iterdir())
+            assert (p.dia, p.reloj, p.j.dinero) == antes
+        robot.tecla(pygame.K_ESCAPE)
+    p.app.empezar_partida(copy.deepcopy(p.a_dict()))
+    assert testamento.leido(robot.p)
+
+
+def test_instalar_no_cuenta_como_leer_y_quitar_no_borra_la_lectura(robot, tmp_path, paquete):
+    p = _partida(robot)
+    (tmp_path / B.ARCHIVO).write_bytes(paquete)
+    B.instalar(tarea())
+    assert not testamento.leido(p)
+    assert testamento.menu_testamento(p) is p.app.pila[-1]
+    assert testamento.leido(p)
+    robot.tecla(pygame.K_ESCAPE)
+    B.quitar(tarea())
+    assert testamento.leido(p)
+    assert testamento.menu_testamento(p) is None
+    assert "el sitio ha cerrado" in robot.dicho()
+    B.instalar(tarea())
+    assert testamento.leido(p) and testamento.menu_testamento(p) is not None
+
+
+def test_guarda_marcas_por_partida_sin_rutas_y_sobrevive_a_reinstalar(robot, tmp_path, paquete):
+    p = _partida(robot)
+    (tmp_path / B.ARCHIVO).write_bytes(paquete)
+    B.instalar(tarea())
+    raiz = lector.instalada()
+    firma = next(f for n, _, f in lector.listar(raiz, ("AUDIO",))[0] if n == "uno.mp3")
+    ficha = (raiz, ("AUDIO", "uno.mp3"), firma)
+    testamento._guardar(p, ficha, 25.5)
+    assert testamento._posicion(p, ficha) == 25.5
+    guardado = copy.deepcopy(p.a_dict())
+    marcas = p.j.comunidad.bienestar["marcas_testamento"]
+    assert "uno.mp3" not in str(marcas) and "AUDIO" not in str(marcas)
+    B.quitar(tarea())
+    B.instalar(tarea())
+    firma2 = next(f for n, _, f in lector.listar(raiz, ("AUDIO",))[0] if n == "uno.mp3")
+    p.app.empezar_partida(guardado)
+    assert testamento._posicion(robot.p, (raiz, ficha[1], firma2)) == 25.5
+
+
+def test_reanuda_descarga_interrumpida_y_solo_instala_el_paquete_verificado(tmp_path, paquete):
+    inicio = 91
+    pedidos = []
+
+    class Corte(io.BytesIO):
+        def read(self, n=-1):
+            if self.tell():
+                raise OSError("corte")
+            return super().read(inicio)
+
+    def abrir(url, desde=0):
+        pedidos.append((url, desde))
+        if not desde:
+            return Corte(paquete)
+        parte = io.BytesIO(paquete[desde:])
+        parte.status = 206
+        return parte
+
+    assert B.instalar(tarea(), abrir) == "instalada"
+    assert [n for _, n in pedidos] == [0, inicio]
+    assert all(url == B.E.BASE_URL + B.ARCHIVO for url, _ in pedidos)
+    assert B.quitar(tarea()) == "ausente"
+
+
+def test_compartir_es_opcional_solo_tras_visitar_y_respeta_la_negativa(robot, tmp_path, monkeypatch):
+    from juego import cabildos
+    from pruebas.test_cabildos import ciudad, hacer
+
+    p = ciudad(robot)
+    hacer(p, "abrir")
+    hacer(p, "a")
+    assert not cabildos.resolver(p, cabildos.ficha(p), "lectura_a")
+    monkeypatch.setattr(rutas, "base", lambda: str(tmp_path))
+    testamento.menu_testamento(p)
+    assert "Respetas" in hacer(p, "lectura_a")
+    d = cabildos.consultar(p)
+    assert not d["ayuda"] and not cabildos.resolver(p, cabildos.ficha(p), "lectura_a")
+    assert not cabildos.resolver(p, cabildos.ficha(p), "lectura_b")
+    hacer(p, "b")
+    cabildos.menu(p)
+    menu = p.app.pila[-1]
+    filas = [i for i, o in enumerate(menu.opciones) if o.texto.startswith("Compartir El Testamento")]
+    assert len(filas) == 1
+    menu.i = filas[0]
+    robot.tecla(pygame.K_RETURN)
+    assert d["ayuda"] and d["dialogo_lectura"] == ["a", "b"]
+    assert not any(o.texto.startswith("Compartir El Testamento") for o in menu.opciones)
+    hacer(p, "paz")
+    assert d["resultado"] == "paz"

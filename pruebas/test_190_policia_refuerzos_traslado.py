@@ -137,12 +137,42 @@ def test_los_lleva_una_unidad_como_antes(robot, datos_de_serie):
     assert p.trabajo["aviso"] is None and not p.trabajo.get("custodia")
 
 
+def _robo_para_traslado(robot, p, n=1):
+    # Recibir el aviso en comisaría activa la distancia mínima normal del
+    # reparto. Desde el bar puede salir el mercado, justo enfrente del destino:
+    # en ese caso la entrega a pie se completa en el primer fotograma.
+    com = p.lugares["comisaria"]
+    p.j.x, p.j.y = com.x, com.y
+    a = _robo(robot, p, n=n, plan="quieto")
+    comisarias = [l for l in p.mundo.lugares.values() if l.tipo == "comisaria"]
+    for s in a["sospechosos"]:
+        assert min(s.dist(l.x, l.y) for l in comisarias) > AG.AJ("entrega_metros") + 1, a["lugar"].id
+    return a
+
+
+def test_frente_a_comisaria_se_entrega_a_pie_sin_subir_a_la_patrulla(robot, datos_de_serie):
+    p = _turno(robot, policia_traslado="tu")
+    a = _robo(robot, p, n=1, plan="quieto")
+    mercado, com = p.lugares["mercado_pb"], p.lugares["comisaria"]
+    s = a["sospechosos"][0]
+    s.x, s.y = mercado.x, mercado.y
+    assert s.dist(com.x, com.y) < AG.AJ("entrega_metros")
+    detenido = _esposar(robot, p, a)
+    assert detenido is s
+    t = p.trabajo
+    assert p.j.veh is None and len(t["custodia"]) == 1 and not t["custodia"][0]["bordo"]
+    robot.frames(2)
+    assert t["aviso"] is None and not t["custodia"] and s not in p.personas
+    assert p.j.policia["traslados"] == 1 and not p.j.policia.get("fugas")
+    assert any(f.format(lugar=com.nombre, nombres=s.nombre) in _todo(robot) for f in AG.AJ.lista("frases_entrega"))
+
+
 @pytest.mark.parametrize("junto_a_pared", [False, True])
 def test_llevarlo_tu_a_comisaria_cobra_un_extra(robot, datos_de_serie, junto_a_pared):
     p = _turno(robot, policia_traslado="tu")
     pat = p.trabajo["patrulla"]
     com = p.lugares["comisaria"]
-    a = _robo(robot, p, n=1, plan="quieto")
+    a = _robo_para_traslado(robot, p, n=1)
     s = _esposar(robot, p, a)
     assert s in p.personas and getattr(s, "esposado", False) and not s.hostil
     assert any(f in _todo(robot) for f in AG.AJ.lista("frases_esposado_tuyo"))
@@ -184,7 +214,7 @@ def test_llevarlo_tu_a_comisaria_cobra_un_extra(robot, datos_de_serie, junto_a_p
 
 def test_si_tardas_demasiado_se_escapa_o_se_lo_lleva_otra_unidad(robot, datos_de_serie):
     p = _turno(robot, policia_traslado="tu")
-    a = _robo(robot, p, n=2, plan="quieto")
+    a = _robo_para_traslado(robot, p, n=2)
     s1 = _esposar(robot, p, a)
     s2 = _esposar(robot, p, a)
     robot.frames(2)
@@ -206,7 +236,7 @@ def test_si_tardas_demasiado_se_escapa_o_se_lo_lleva_otra_unidad(robot, datos_de
 
 def test_al_acabar_el_turno_una_unidad_recoge_a_los_que_llevas(robot, datos_de_serie):
     p = _turno(robot, policia_traslado="tu")
-    a = _robo(robot, p, n=1, plan="quieto")
+    a = _robo_para_traslado(robot, p, n=1)
     s = _esposar(robot, p, a)
     robot.frames(2)
     dinero = p.j.dinero

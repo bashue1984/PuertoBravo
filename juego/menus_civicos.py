@@ -40,8 +40,8 @@ def abrir(p):
     filas.append(Opcion(tr("Crónicas sobrenaturales"), abrir_si(sobrenatural.menu_sobrenatural),
                         ayuda=tr("Activa los misterios de esta época o repasa sus noticias.")))
     if not E.observador(p):
-        filas.append(Opcion(tr("El Testamento de la Verdad"), abrir_si(testamento.menu_testamento),
-                            ayuda=tr("Lee textos y escucha grabaciones locales sin cambiar los originales.")))
+        filas.append(Opcion(lambda: testamento.titulo(p), abrir_si(testamento.menu_testamento),
+                            ayuda=tr("La visita cuenta como lectura de todo el sitio. La colección de textos y grabaciones es opcional.")))
         componente = menus_religiosos.opcion(p.app)
         componente.accion = abrir_si(lambda partida: menus_religiosos.abrir(partida.app))
         filas.append(componente)

@@ -1,4 +1,7 @@
 """Lector opcional de The Testament of Truth para el teléfono y el portátil."""
+import hashlib
+import math
+
 from . import espiritu_estado, sintesis, testamento_archivo as archivo
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -11,14 +14,36 @@ def _aviso(app, texto):
     app.decir(texto, True)
 
 
-def _guardar(app, ficha, posicion):
-    # Las marcas de esta sesión viven en memoria, fuera de la colección y de la partida.
-    marcas = app._marcas_testamento
-    marcas.pop(ficha, None)
+def _identificador(ficha):
+    raiz, partes, firma = ficha
+    # Nunca incluir en una partida nombres o rutas de la biblioteca personal.
+    # Los originales de la edición verificada conservan sus marcas al reinstalar.
+    identidad = (raiz, partes, firma[2] if raiz == ("data", "testamento_comunidad", "truestar") else firma)
+    return hashlib.sha256(repr(identidad).encode("utf-8")).hexdigest()
+
+
+def _posicion(p, ficha):
+    marcas = p.j.comunidad.bienestar.get("marcas_testamento")
+    if not isinstance(marcas, dict):
+        return 0
+    v = marcas.get(_identificador(ficha))
+    if type(v) in (int, float) and 0 < v <= 640 * 1024 and math.isfinite(v):
+        return v
+    return 0
+
+
+def _guardar(p, ficha, posicion):
+    if not espiritu_estado.local(p):
+        return
+    estado = p.j.comunidad.bienestar
+    marcas = estado.get("marcas_testamento")
+    if not isinstance(marcas, dict):
+        marcas = {}
+    clave = _identificador(ficha)
+    marcas.pop(clave, None)
     if posicion > 0:
-        if len(marcas) >= 128:
-            marcas.pop(next(iter(marcas)))
-        marcas[ficha] = posicion
+        marcas[clave] = posicion
+    estado["marcas_testamento"] = dict(list(marcas.items())[-128:])
 
 
 def _activa(menu):
@@ -101,11 +126,11 @@ class _Lectura(Menu):
             avisos.append(tr("Este documento contiene una referencia a la carpeta excluida de la colección."))
         if not partes:
             avisos.append(tr("No hay texto legible en esta vista."))
-        ayuda = tr("Intro avanza. Con las flechas recorres el texto. Punto repite. Escape conserva la posición durante esta sesión.")
+        ayuda = tr("Intro avanza. Con las flechas recorres el texto. Punto repite. Escape conserva la posición al guardar la partida.")
         opciones = [Opcion(tr("Fragmento {n} de {total}. {texto}").format(n=i, total=self.total, texto=texto),
                            self._siguiente, ayuda=ayuda) for i, texto in enumerate(partes, 1)]
         super().__init__(p.app, ficha[1][-1], opciones, intro=" ".join(avisos), espiritu=True)
-        self.i = min(self.total, self.app._marcas_testamento.get(ficha, 0))
+        self.i = min(max(0, self.total - 1), int(_posicion(p, ficha)))
 
     def _siguiente(self):
         if _activa(self):
@@ -114,17 +139,17 @@ class _Lectura(Menu):
             self.leer()
 
     def cerrado(self):
-        _guardar(self.app, self.ficha, self.i if self.i < self.total else 0)
+        _guardar(self.p, self.ficha, self.i if self.i < self.total else 0)
 
 
 class _Grabacion(Menu):
     def __init__(self, p, ficha):
         self.p, self.ficha = p, ficha
         self.canal = None
-        self.desde = p.app._marcas_testamento.get(ficha, 0)
+        self.desde = min(14400, _posicion(p, ficha))
         self.hasta = self.total = 0
         self.usados = set()
-        ayuda = tr("Intro reproduce o pausa. Izquierda y derecha saltan treinta segundos. Escape detiene el audio y conserva la posición durante esta sesión.")
+        ayuda = tr("Intro reproduce o pausa. Izquierda y derecha saltan treinta segundos. Escape detiene el audio y conserva la posición al guardar la partida.")
         opciones = [
             Opcion(self._accion, self._alternar, ajuste=self._saltar, ayuda=ayuda),
             Opcion(tr("Oír la posición"), self._posicion, ayuda=tr("Anuncia cuánto has escuchado de la grabación.")),
@@ -214,19 +239,28 @@ class _Grabacion(Menu):
 
     def cerrado(self):
         self._pausar()
-        _guardar(self.app, self.ficha, self.desde)
+        _guardar(self.p, self.ficha, self.desde)
         for nombre in self.usados:
             self.app.mez.registrar(nombre, ())
             self.app.mez.sonidos.pop(nombre, None)
 
 
+def leido(p):
+    """Un hito de la partida, independiente de los archivos locales y los marcadores de audio."""
+    return p.j.comunidad.bienestar.get("testamento_leido") is True
+
+
+def titulo(p):
+    return tr("El Testamento de la Verdad. Lectura completa") if leido(p) else tr("El Testamento de la Verdad")
+
+
 def menu_testamento(p):
-    """Abre la biblioteca instalada por el jugador. No hay descargas ni rutas de la partida."""
+    """La visita cuenta por sí sola. No inicia descargas ni abre un navegador."""
     app = p.app
     if not espiritu_estado.local(p):
         return _aviso(app, tr("Esta biblioteca está disponible en partidas sin conexión."))
-    if not hasattr(app, "_marcas_testamento"):
-        app._marcas_testamento = {}
+    p.j.comunidad.bienestar["testamento_leido"] = True
+    lectura = tr("Tu personaje ha leído todo el sitio de El Testamento de la Verdad.")
     raiz = archivo.instalada()
     if raiz:
         try:
@@ -234,6 +268,8 @@ def menu_testamento(p):
         except archivo.ERRORES:
             menu = None
         if menu is not None:
+            menu.intro = " ".join(filter(None, (lectura, menu.intro)))
             app.abrir(menu)
             return menu
-    _aviso(app, tr("La colección local de El Testamento de la Verdad no está disponible. Abre Componentes religiosos aquí o en Opciones, Actualizaciones. También puedes usar tu carpeta truestar."))
+        return _aviso(app, lectura + " " + tr("No se puede abrir esta carpeta de la colección local."))
+    app.decir(lectura + " " + tr("En Puerto Bravo, el sitio ha cerrado. Si quieres consultar la colección local, abre Componentes religiosos."), True)
