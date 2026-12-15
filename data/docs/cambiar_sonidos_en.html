@@ -26,7 +26,7 @@ li { margin-bottom: .3em; }
 <h2>1. Where everything is</h2>
 <ul>
 <li><code>data\sonidos</code>: all the sound effects, spread over subfolders.</li>
-<li><code>data\sonidos\por_defecto</code>: the standard sounds, one file per sound. There are 843 files. If one is missing or you delete it, the game creates it again.</li>
+<li><code>data\sonidos\por_defecto</code>: the standard sounds, one file per sound. There are 848 files. If one is missing or you delete it, the game creates it again.</li>
 <li><code>data\radio</code>: the music of the radio stations, one file per station.</li>
 <li><code>data\radio\mi_musica</code>: your own station. Copy here the songs you want.</li>
 <li><code>data\musica</code>: the ambient music, with one folder per situation and several pieces in each.</li>
@@ -62,7 +62,7 @@ li { margin-bottom: .3em; }
 <p>Every recording comes at a different volume. So that this doesn't spoil the game's balance, when it loads a sound you have changed the game brings it to the same level the original had: it measures the loudest stretch of your file, compares it with the original sound's and raises or lowers it as needed, without letting it clip. That way some footsteps can't end up louder than a gunshot, or a beacon inaudible. You can turn this off in Options, Sound and music, Even out the volume of the changed sounds.</p>
 <p>If a particular sound still seems loud or soft to you, go to Options, Sound and music, Adjust the volume of each sound. They are all there, in the same groups as the list at the end of this document: Enter plays it and the left and right arrows lower or raise it, from 30 to 200 percent. Search for a sound finds it by a word of its name, without having to know which group it is in. The menu says how many sounds you have changed, in total and in each group, and lets you return a single one, a whole group or all of them to their standard volume. The setting is saved with your options and goes by the file name, so it isn't lost when you update the game.</p>
 <h3>Listening to any sound inside the game</h3>
-<p>In the main menu and the pause menu, Learn the sounds has the game's 843 sounds: first the group The most important, then Search for a sound and then all of them, in the same groups as the list at the end of this document and in the same order. Go into a group and press Enter on a sound: the game says what it is called and what it means, and plays it on its own, with the pack you have chosen. With Search for a sound you type a word, for example siren, and you get all the ones that have it in their name or in their explanation. It is useful to check how one of your recordings turned out without having to trigger the sound while playing.</p>
+<p>In the main menu and the pause menu, Learn the sounds has the game's 848 sounds: first the group The most important, then Search for a sound and then all of them, in the same groups as the list at the end of this document and in the same order. Go into a group and press Enter on a sound: the game says what it is called and what it means, and plays it on its own, with the pack you have chosen. With Search for a sound you type a word, for example siren, and you get all the ones that have it in their name or in their explanation. It is useful to check how one of your recordings turned out without having to trigger the sound while playing.</p>
 
 <h2>3. Sound packs</h2>
 <p>A pack is a folder with files named the same as the game's sounds. Packs go inside <code>data\sonidos</code>, each in its own subfolder, next to <code>por_defecto</code>, and you choose them inside the game in Options, Sound and music, Sound pack, with the left and right arrows. The change is heard at once and doesn't touch your files in <code>data\sonidos\por_defecto</code>: to go back, choose «default».</p>
@@ -71,7 +71,7 @@ li { margin-bottom: .3em; }
 <li>The volume of each sound in the pack is evened out to the original's, as explained above.</li>
 <li>The packs that come with the game bring exactly the same files as <code>por_defecto</code>, with the same names: not one more and not one less. Their recordings are public domain (CC0 licence) and come from kenney.nl, opengameart.org, freesound.org and bigsoundbank.com.</li>
 <li>The tones of the role-play channels (<code>chat_personaje</code>, <code>chat_fuera</code> and <code>chat_accion</code>) and the one for waiting for the server (<code>espera_servidor</code>) are the standard ones in every pack, on purpose: they are a code of tones and it helps if they always sound the same.</li>
-<li>The packs installed as standard are «Alchemy», with 843 sounds, «Alternative», with 843 sounds, «Surround», with 843 sounds, «Genny», with 843 sounds, «Physical modelling», with 843 sounds, «Realistic», with 843 sounds, «Retro», with 843 sounds. Each one brings all the game's sounds: they replace with public domain recordings everything that is not orientation, and keep the original for the orientation sounds: beacons, tones, traffic lights, radar, locators and the sounds of places. Each pack's <code>CREDITOS.txt</code> file says where each sound comes from and which ones are original.</li>
+<li>The packs installed as standard are «Alchemy», with 848 sounds, «Alternative», with 848 sounds, «Surround», with 848 sounds, «Genny», with 848 sounds, «Physical modelling», with 848 sounds, «Realistic», with 848 sounds, «Retro», with 848 sounds. Each one brings all the game's sounds: they replace with public domain recordings everything that is not orientation, and keep the original for the orientation sounds: beacons, tones, traffic lights, radar, locators and the sounds of places. Each pack's <code>CREDITOS.txt</code> file says where each sound comes from and which ones are original.</li>
 </ul>
 <h3>Normal and extended packs</h3>
 <p>When you choose a pack in Options, the game says what kind of pack it is. A normal pack brings game sounds with the same names. An extended pack also brings sounds the game only uses if the pack has them:</p>
@@ -149,7 +149,7 @@ li { margin-bottom: .3em; }
 <li>Orientation and GPS: 38 sounds.</li>
 <li>Sounds of places: 40 sounds.</li>
 <li>Moving on foot and swimming: 27 sounds.</li>
-<li>Vehicles and driving: 38 sounds.</li>
+<li>Vehicles and driving: 43 sounds.</li>
 <li>Breakdowns, repair shop, gas and vehicle theft: 16 sounds.</li>
 <li>Boats, helicopters, train, tram and plane: 25 sounds.</li>
 <li>Tuning, jumps, parachute and diving: 27 sounds.</li>
@@ -299,7 +299,7 @@ li { margin-bottom: .3em; }
 <li><code>bajo_agua</code>: Underwater. You are diving: a muffled rumble with bubbles. It plays in a loop. It lasts 3.00 seconds.</li>
 </ul>
 <h3>Vehicles and driving</h3>
-<p>38 sounds. Engines play in a loop and the game raises their pitch with speed. Record the engine at idle, at a constant rpm.</p>
+<p>43 sounds. Engines play in a loop and the game raises their pitch with speed. Record the engine at idle, at a constant rpm.</p>
 <ul>
 <li><code>motor_nc_berlina</code>: 1928 sedan engine. The New Calder car, in 1929: four slow, rough cylinders, deeper than a modern car, with the rattle of the tappets and the bodywork. It rises in pitch with speed. It plays in a loop. It lasts 1.00 seconds.</li>
 <li><code>freno_aire</code>: Air brake. A valve click and air escaping hard: you release the semi&#x27;s brake, or you stop with it at a stop on the road. It lasts 0.95 seconds.</li>
@@ -307,9 +307,12 @@ li { margin-bottom: .3em; }
 <li><code>claxon_bici</code>: Bicycle bell. A bicycle bell. It lasts 0.54 seconds.</li>
 <li><code>motor_coche</code>: Car engine. The engine of a car. It rises in pitch with speed. It plays in a loop. It lasts 1.00 seconds.</li>
 <li><code>claxon</code>: Car horn. You honk the horn, or another driver honks at you. Your driver honks twice on arrival, and your mechanic when he drops off a vehicle. It lasts 0.45 seconds.</li>
+<li><code>carga_electrica</code>: Charging an electric vehicle. The click of the connector, a short beep and the soft hum of the current: you plug your electric vehicle into the charging post. It lasts 1.50 seconds.</li>
 <li><code>crucero_soltar</code>: Cruise control off. A click and two falling beeps: the speed is free again. Also when you stop a burst of fire with one press. It lasts 0.50 seconds.</li>
 <li><code>crucero_fijar</code>: Cruise control on. A click and two rising beeps: the car stays at the speed you&#x27;ve set, without holding the up arrow. It lasts 0.50 seconds.</li>
 <li><code>motor_chopper</code>: Custom motorcycle engine. Two V-twin cylinders rumbling with deep, uneven beats: the Bisonte custom. It plays in a loop. It lasts 1.00 seconds.</li>
+<li><code>motor_autobus_electrico</code>: Electric bus engine. The hum of an electric motor, deeper and broader, with the air compressor in the background: an electric bus. It rises in pitch with speed. It plays in a loop. It lasts 2.50 seconds.</li>
+<li><code>motor_coche_electrico</code>: Electric car engine. A clean hum with a high whine and some road noise, no combustion: an electric car. It rises in pitch with speed. It plays in a loop. It lasts 2.00 seconds.</li>
 <li><code>motor_electrico</code>: Electric motorcycle motor. A clean hum that rises with speed, almost silent: the Voltio electric motorcycle. It plays in a loop. It lasts 1.00 seconds.</li>
 <li><code>cinturon_abrochar</code>: Fastening a seatbelt. Your companion gets into a car with you and fastens their seatbelt: the strap and the click of the buckle, from their seat. It lasts 0.55 seconds.</li>
 <li><code>marcha</code>: Gear change. Your vehicle changes gear as you speed up or slow down: the clunk of the gear lever. It lasts 0.26 seconds.</li>
@@ -328,6 +331,8 @@ li { margin-bottom: .3em; }
 <li><code>motor_superdeportivo</code>: Supercar engine. The engine of the supercars, like the Zafiro Relámpago or the Tormenta Ónice: twelve smooth cylinders, higher and rounder than a sports car&#x27;s. It plays in a loop. It lasts 1.00 seconds.</li>
 <li><code>suspension</code>: Suspension. At speed, your wheels cross from one surface to another and the springs feel it. It isn&#x27;t the curb: that one warns you that you&#x27;re leaving the road. It lasts 0.34 seconds.</li>
 <li><code>motor_apagar</code>: Switching off the engine. You turn the key and the engine winds down until it stops: you switched it off with Shift E. It plays in a loop. It lasts 1.29 seconds.</li>
+<li><code>puerta_autobus_cerrar</code>: The bus door closes. A short beep, the hiss of air and the rubber thud of the panels meeting: the bus doors close. It lasts 1.50 seconds.</li>
+<li><code>puerta_autobus_abrir</code>: The bus door opens. The puff of air and the thud of the folding panels: the bus doors open at the stop. It lasts 1.50 seconds.</li>
 <li><code>casco_moto</code>: The helmet. The rustle of the padding and the click of the buckle: you put on or take off the helmet when getting on or off a motorcycle. It lasts 0.80 seconds.</li>
 <li><code>rodadura</code>: Tires on asphalt. The noise of your vehicle&#x27;s tires. The faster you go, the louder it gets. It plays in a loop. It lasts 1.44 seconds.</li>
 <li><code>motor_tractor</code>: Tractor engine. The engine of a tractor, slow and chugging. It plays in a loop. It lasts 1.00 seconds.</li>

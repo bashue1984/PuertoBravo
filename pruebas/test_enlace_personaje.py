@@ -104,3 +104,18 @@ def test_sin_intercambio_fuera_de_partida_local_apta(robot, tmp_path, monkeypatc
     with pytest.raises(ValueError):
         EP.exportar(p, None)
     assert not r.exists()
+
+
+def test_no_recuperar_objetos_consumidos_y_conservar_el_equipo_del_otro_juego(robot, tmp_path, monkeypatch):
+    p, ruta = inicio(robot, tmp_path, monkeypatch)
+    clave = next(x["id"] for x in p.datos["objetos"] if x["id"] != "botiquin" and x.get("precio"))
+    p.j.objetos[clave] = 1
+    d = EP.exportar(p, None)
+    assert d["objetos"][clave] == 1
+    d["objetos"]["fs_documentos"] = 1
+    respuesta = P.guardar(ruta, d, "fs", d["revision"])
+    EP._recibir(p, respuesta)
+    del p.j.objetos[clave]
+    nuevo = EP.exportar(p, respuesta)
+    assert clave not in nuevo["objetos"]
+    assert nuevo["objetos"]["fs_documentos"] == 1

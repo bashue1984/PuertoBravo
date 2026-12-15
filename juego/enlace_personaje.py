@@ -56,7 +56,8 @@ def exportar(p, anterior, reemplazar=False):
     d = previo or P.nuevo(j.nombre, j.apellido, j.genero)
     # Solo se exportan cantidades. Nunca etiquetas, objetivos ni contenido de módulos.
     d.update(nombre=j.nombre, apellido=j.apellido, genero=j.genero, dinero=int(j.dinero), salud=_salud(j))
-    d["objetos"] = {k: n for k, n in d["objetos"].items() if k.startswith("fs_") or k not in j.objetos}
+    catalogo = {x.get("id") for x in p.datos.get("objetos", ()) if isinstance(x, dict)}
+    d["objetos"] = {k: n for k, n in d["objetos"].items() if k.startswith("fs_") or k not in catalogo}
     d["objetos"].update({k: v for k, v in j.objetos.items() if type(v) is int and v > 0})
     d["objetos"]["botiquin"] = j.objetos.get("botiquin", 0)
     d["armas"] = {k: a for k, a in d["armas"].items() if k not in p.armas_d}

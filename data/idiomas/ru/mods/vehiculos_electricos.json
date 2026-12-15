@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Motor de coche eléctrico": "Двигатель электромобиля",
+    "Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.": "Ровное гудение с высоким свистом и лёгким шумом шин, без звуков сгорания топлива. Чем быстрее едет электромобиль, тем выше тон.",
+    "Motor de autobús eléctrico": "Двигатель электробуса",
+    "El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.": "Гул двигателя электробуса ниже и насыщеннее. На заднем плане слышен воздушный компрессор. С ростом скорости тон повышается.",
+    "La puerta del autobús se abre": "Дверь автобуса открывается",
+    "El soplido del aire y el golpe de las hojas plegables: se abren las puertas del autobús en la parada.": "Когда на остановке открываются двери автобуса, слышны шипение воздуха и стук складывающихся створок.",
+    "La puerta del autobús se cierra": "Дверь автобуса закрывается",
+    "Un pitido corto, el siseo del aire y el golpe de goma de las hojas al juntarse: se cierran las puertas del autobús.": "Короткий сигнал, шипение воздуха и глухой стук резиновых уплотнителей, когда створки дверей автобуса смыкаются.",
+    "Cargar un vehículo eléctrico": "Зарядка электротранспорта",
+    "El clic del conector, un pitido corto y el zumbido suave de la corriente: enchufas tu vehículo eléctrico al poste de carga.": "При подключении к зарядной станции слышны щелчок разъёма, короткий сигнал и тихое гудение тока."
+  }
+}

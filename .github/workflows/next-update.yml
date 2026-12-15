@@ -9,6 +9,36 @@ permissions:
   contents: read
 
 jobs:
+  verify-fs:
+    name: Verify official Frente Sonoro source hooks
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            herramientas
+            enlace_frente
+          lfs: false
+      - uses: actions/checkout@v4
+        with:
+          repository: hxebolax/FrenteSonoro
+          ref: e79008abfd3ffce2ee8e94fdd0313f70f36cca74
+          path: fs-src
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            juego
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+      - name: Validate official source and compile character bridge in memory
+        run: python -B herramientas/preparar_enlace_frente.py --source fs-src --check
+
   architecture:
     name: Architecture and lint
     runs-on: windows-latest
@@ -150,7 +180,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [link, setup]
+        group: [link, setup, adapter, sounds]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +215,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"link":["pruebas/test_enlace_personaje.py","pruebas/test_pasaporte.py","pruebas/test_184_movil.py","pruebas/test_estado_comunidad.py"],"setup":["pruebas/test_frente_instalar.py","pruebas/test_frente_sonoro.py","pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py"]}
+          suites = {"link":["pruebas/test_enlace_personaje.py","pruebas/test_pasaporte.py","pruebas/test_184_movil.py","pruebas/test_estado_comunidad.py"],"setup":["pruebas/test_frente_instalar.py","pruebas/test_frente_sonoro.py","pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py"],"adapter":["pruebas/test_adaptador_fs.py","pruebas/test_preparar_enlace_frente.py"],"sounds":["pruebas/test_171_sonidos.py","pruebas/test_vehiculos_electricos.py","pruebas/test_electricos_comunidad.py","pruebas/test_electricos_sonido.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
