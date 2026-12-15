@@ -144,7 +144,8 @@ def test_una_ficha_vieja_sin_palmares_carga_y_vale_lo_de_siempre(robot):
 def test_el_desguace_paga_mas_con_tope_y_repetir_rinde_menos(robot):
     p = partida(robot)
     l = _desguace(p)
-    v = _coche(p, x=l.x + 4, y=l.y)
+    v = _coche(p, "utilitario", x=l.x + 4, y=l.y)               # no figura entre los modelos que pide el receptador
+    assert p.prima_receptador(v, l) == 0
     sin = D.precio(p, v, l)
     assert sin > 0
     v.palmares = {"legales": {"c1": 1}}
@@ -183,7 +184,8 @@ def test_el_receptador_paga_mas_por_los_piques(robot):
 def test_al_tasar_y_al_vender_se_dice_lo_que_ha_ganado(robot):
     p = partida(robot, dinero=0)
     l = _desguace(p)
-    v = _coche(p, x=l.x + 4, y=l.y)
+    v = _coche(p, "utilitario", x=l.x + 4, y=l.y)               # no figura entre los modelos que pide el receptador
+    assert p.prima_receptador(v, l) == 0
     v.palmares = {"legales": {"c1": 3, "c2": 1}, "ilegales": {"t": 7}}
     p.j.x, p.j.y = v.x, v.y
     menus_juego._desguace(p, l)
@@ -194,6 +196,28 @@ def test_al_tasar_y_al_vender_se_dice_lo_que_ha_ganado(robot):
     n = D.precio(p, v, l)
     robot.tecla(pygame.K_RETURN)
     assert p.j.dinero >= n and "4 carreras" in robot.dicho() and "7 piques" in robot.dicho()
+
+
+def test_la_oferta_de_hoy_cambia_la_tasacion_y_la_frase_de_venta(robot):
+    p = partida(robot, dinero=0)
+    l = _desguace(p)
+    modelo = next(mo["id"] for lugar, mo, _ in p.receptadores_hoy() if lugar.id == l.id)
+    v = _coche(p, modelo, x=l.x + 4, y=l.y)
+    p.j.x, p.j.y = v.x, v.y
+    assert p.prima_receptador(v, l) > 0
+    sin = D.precio(p, v, l)
+    v.palmares = {"legales": {"c1": 1}, "ilegales": {"t": 1}}
+    assert D.precio(p, v, l) - sin == int(sin * (D.AJ("palmares_legal_pct") + D.AJ("palmares_receptador_pct")) / 100)
+    v.palmares = {"legales": {"c1": 3, "c2": 1}, "ilegales": {"t": 7}}
+    precio = p.precio_receptador(v, D.precio(p, v, l), l)
+    menus_juego._desguace(p, l)
+    m = robot.app.pila[-1]
+    assert isinstance(m, Menu)
+    t = texto(m.opciones[0])
+    assert t.startswith("Vender") and "prima del receptador" in t and "7 piques" in t, t
+    robot.tecla(pygame.K_RETURN)
+    assert p.j.dinero >= precio and "7 piques" in robot.dicho()
+    assert p.prima_receptador(v, l) == 0                         # una sola prima por modelo, desguace y día
 
 
 def test_al_tasar_sin_la_opcion_no_se_dice(robot):

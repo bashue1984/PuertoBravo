@@ -544,13 +544,21 @@ def test_un_corte_de_conexion_tambien_se_espera_y_lo_comprado_justo_antes_no_se_
     b, p = _preparar(robot, tmp_path)
     try:
         ja = b.srv.jugadores[p.red.id]
-        p.sv_guardar(ya=True)
+        assert p.sv_guardar(ya=True)
         total = p.j.dinero + p.j.banco
-        assert hasta(lambda: ja.total_guardado == total, robot, robot)
+        assert hasta(lambda: ja.total_guardado == ja.saldo == total and ja.gasto_pend == 0, robot, robot), (
+            ja.total_guardado, ja.saldo, ja.gasto_pend, total)
         botiquines = p.j.objetos.get("botiquin", 0)
         p.j.objetos["botiquin"] = botiquines + 3                 # compra, y el cable se va antes de que se guarde
         assert p.pagar(300)
-        assert hasta(lambda: ja.gasto_pend == 300, robot, robot, 3)
+        # Un envío de estado cada 0,1 s. Avanzamos solo cuatro fotogramas y
+        # esperamos al hilo del servidor en tiempo real. Seguir dando pasos
+        # mientras contesta puede alcanzar el autoguardado de la compra (2,5 s)
+        # y borrar el gasto pendiente antes del corte que queremos probar.
+        robot.frames(4)
+        assert _esperar(lambda: ja.gasto_pend == 300 and ja.saldo == total - 300
+                        and ja.total_guardado == total, 3), (
+            ja.total_guardado, ja.saldo, ja.gasto_pend, total, p.sv.get("t_gasto"))
         p.red.sock.close()
         e = _espera(robot)
         assert e.causa == "corte" and "Se ha cortado la conexión con el servidor" in robot.dicho() and "Voy a intentar volver a entrar yo solo" in robot.dicho()
