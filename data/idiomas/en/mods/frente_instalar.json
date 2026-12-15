@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "No se ha podido verificar el paquete de Frente Sonoro.": "Couldn't verify the Frente Sonoro package.",
+    "No hay espacio suficiente para instalar Frente Sonoro.": "There isn't enough space to install Frente Sonoro.",
+    "Paquete verificado. Extrayendo Frente Sonoro.": "Package verified. Extracting Frente Sonoro.",
+    "Extrayendo Frente Sonoro. Archivo {n} de {total}.": "Extracting Frente Sonoro. File {n} of {total}.",
+    "Instalando Frente Sonoro": "Installing Frente Sonoro",
+    "Terminando la instalación de Frente Sonoro.": "Finishing the Frente Sonoro installation.",
+    "Verificando el archivo de Frente Sonoro.": "Verifying the Frente Sonoro download.",
+    "Frente Sonoro instalado. Elige Abrir Frente Sonoro cuando quieras jugar.": "Frente Sonoro is installed. Choose Open Frente Sonoro when you're ready to play.",
+    "Instalación de Frente Sonoro cancelada.": "Frente Sonoro installation cancelled.",
+    "El paquete de Frente Sonoro no es válido. No se ha instalado.": "The Frente Sonoro package is invalid. Installation stopped.",
+    "No se ha podido descargar Frente Sonoro. Comprueba la conexión y vuelve a intentarlo.": "Couldn't download Frente Sonoro. Check the connection and try again.",
+    "No se ha podido instalar Frente Sonoro. Comprueba el espacio libre y los permisos de la carpeta.": "Couldn't install Frente Sonoro. Check free disk space and folder permissions.",
+    "No se pudo limpiar la carpeta temporal {ruta}.": "Couldn't clean up the temporary folder {ruta}.",
+    "Ya hay una instalación o una carpeta FrenteSonoro. Se conserva sin cambios.": "An installation or a FrenteSonoro folder already exists. It was left unchanged.",
+    "Vuelve a la base militar cuando hayan terminado las demás descargas.": "Return to the military base when the other downloads have finished.",
+    "No se puede instalar Frente Sonoro en esta ubicación.": "Can't install Frente Sonoro in this location.",
+    "¿Descargar de GitHub el Frente Sonoro oficial {version} e instalarlo en {ruta}?": "Download the official Frente Sonoro {version} from GitHub and install it in {ruta}?",
+    "No, volver a la base": "No, return to the base",
+    "No descarga ni instala nada.": "Leave everything as it is.",
+    "Sí, descargar e instalar el juego oficial": "Yes, download and install the official game",
+    "No se abre al instalar. Escape cancela durante la descarga o la extracción. Ambos juegos conservan sus propios actualizadores.": "The game stays closed after installation. Escape cancels during download or extraction. Each game keeps its own updater.",
+    "Descarga de 642 MB para uso no comercial. El juego oficial se abre en otra ventana. Solo puedes compartir el resultado de una partida local, no el personaje.": "642 MB download for non-commercial use. The official game opens in its own window. Only an offline match result can transfer. Characters stay separate.",
+    "Instalar Frente Sonoro en la carpeta de Puerto Bravo": "Install Frente Sonoro in the Puerto Bravo folder",
+    "Descarga opcional del juego oficial completo de GitHub. Se pide confirmación y no se sustituye ninguna instalación.": "Optionally download the complete official game from GitHub. You'll be asked to confirm. Existing installations stay untouched."
+  }
+}

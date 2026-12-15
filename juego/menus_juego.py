@@ -11,7 +11,7 @@ import zlib
 
 from . import NOMBRE, VERSION, ayuda, categorias_lugar, cifrado, i18n, packs, rutas
 from . import mundo as M
-from . import menus_infancia, combate_sin_armas, menus_pertenencias_infancia
+from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertenencias_infancia
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
 from .menus import Dialogo, Menu, Opcion, _llana
@@ -34,6 +34,7 @@ def principal(app):
         lista += [
             Opcion(tr("Nueva partida"), lambda: __import__("juego.menus_vida", fromlist=["x"]).elegir_personaje(app),
                    ayuda=tr("Eliges con qué personaje juegas y empiezas la historia desde el principio. Tus partidas guardadas no se tocan.")),
+            *enlace_personaje.opcion_inicio(app),
             Opcion(tr("Nueva partida desde el nacimiento"), lambda: menus_infancia.elegir(app),
                    ayuda=tr("Empieza con una familia que te cuida, vive la escuela y llega después a la historia de adulto.")),
             Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una.")),

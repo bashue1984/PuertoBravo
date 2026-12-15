@@ -25,7 +25,7 @@ Con «como antes», la sede es un nombre, como antes de la 1.8.5. Subsistema p.s
 """
 import random
 
-from . import contenido, espiritu_estado, frente_sonoro
+from . import contenido, espiritu_estado, frente_instalar, frente_sonoro
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -378,6 +378,10 @@ class Sedes(Subsistema):
 
             ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
                               ayuda=tr("Se pausa Puerto Bravo hasta que cierres Frente Sonoro. Puedes registrar el resultado local y ganar un refuerzo para esta base.")))
+            if frente_sonoro._ejecutable() is None:
+                ops.append(Opcion(tr("Instalar Frente Sonoro en la carpeta de Puerto Bravo"),
+                                  lambda: frente_instalar.confirmar(app, menu(), vigente),
+                                  ayuda=tr("Descarga opcional del juego oficial completo de GitHub. Se pide confirmación y no se sustituye ninguna instalación.")))
             datos = x.get("frente_sonoro")
             if datos:
                 ops.append(Opcion(tr("Frente Sonoro en esta base. Victorias: {v}. Empates: {e}. Derrotas: {d}.").format(

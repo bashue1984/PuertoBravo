@@ -13,12 +13,13 @@ def _ejecutable():
     """Preferir el componente interno. Nunca aceptar rutas de partidas o mods."""
     try:
         base = Path(rutas.base()).resolve(strict=True)
-        for raiz in (base, base.parent):
-            carpeta = raiz / "FrenteSonoro"
-            for lugar in (carpeta, carpeta / "FrenteSonoro"):
-                exe = lugar / "FrenteSonoro.exe"
-                if exe.is_file() and exe.resolve(strict=True) == exe and exe.stat().st_nlink == 1:
-                    return exe
+        for nombre in ("FrenteSonoroEnlace", "FrenteSonoro"):
+            for raiz in (base, base.parent):
+                carpeta = raiz / nombre
+                for lugar in (carpeta, carpeta / "FrenteSonoro"):
+                    exe = lugar / "FrenteSonoro.exe"
+                    if exe.is_file() and exe.resolve(strict=True) == exe and exe.stat().st_nlink == 1:
+                        return exe
     except (OSError, RuntimeError):
         return None
     return None

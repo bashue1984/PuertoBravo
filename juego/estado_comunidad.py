@@ -24,4 +24,5 @@ class EstadoComunidad(Estado):
         ("vuelos_npc", "vuelos_npc", {}),
         ("sobrenatural", "cronicas_sobrenaturales", {}),
         ("cabildos", "asambleas_civicas", {}),
+        ("enlace_frente", "intercambio_frente", {}),
     )
