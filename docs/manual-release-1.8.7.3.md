@@ -12,6 +12,8 @@ In solo play, **Armour fusion** remembers the best armour rating for the current
 
 The two options work independently. If you already have every weapon, run All weapons again to fill in missing upgrades. In solo play, it also includes your registered special equipment. The menu reports what changed. Press F1 to hear the help for either option.
 
+Loading a save now preserves the internal ammunition selection across languages and repairs the affected default selection in older saves, including the profile in the other era.
+
 ## Other changes included from 1.8.7.2
 
 The Testament of Truth is optional. Visit it through Communities, beliefs and politics on your phone or laptop to receive full reading credit, even without downloading the files. Open Options → Updates → Religious components to install or remove the collection. Removing it closes the site in the story, and reinstalling reopens it. Your reading credit and bookmarks stay in your save.
