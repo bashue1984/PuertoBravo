@@ -248,3 +248,4 @@ pruebas/test_componentes_incluidos_comunidad.py
 pruebas/test_puesto_fijo.py
 pruebas/test_veteranos_campanas.py
 pruebas/test_sueno_marmota.py
+pruebas/test_variedad_nk2.py

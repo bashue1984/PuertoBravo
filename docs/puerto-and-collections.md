@@ -4,7 +4,7 @@ These features are on the development branch. The **Local road vehicles**, **Loc
 
 ## Visit Puerto de las Campanas
 
-Follow the east coast road from Ronda de Levante or look for a connection by bus, train or small plane. From the sea, look for the dock between Puerto Bravo and Cala Brava. Explore four neighbourhoods and 24 places, including two fishing spots, a fish market, lodging, a home and a bell foundry. This is an original Puerto Bravo town. It does not load Frente Sonoro maps, campaigns or missions.
+Follow the east coast road from Ronda de Levante or look for a connection by bus, train or small plane. From the sea, look for the dock between Puerto Bravo and Cala Brava. Explore four neighbourhoods and 24 places, including two fishing spots, a fish market, lodging, a home and a bell foundry. An air journey stays in the era in which it began. This also applies to changes of destination, scenery announcements and unplanned landings. This is an original Puerto Bravo town. It does not load Frente Sonoro maps, campaigns or missions.
 
 ## Meet the veterans
 
