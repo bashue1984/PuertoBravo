@@ -716,6 +716,8 @@ def opciones(app, abrir=True, construir=False):
             lista("orden_lugares", tr("Orden de la lista de lugares"),
                   tr("Cómo se ordenan los lugares en la lista del móvil, la L: en orden alfabético, que es como viene, o de más cerca a más lejos, para encontrar enseguida "
                      "la gasolinera, el taller o el hospital más próximos. Dentro de la lista, el Tabulador, o el botón Vista, Crear o Share del mando, cambia de uno a otro.")),
+            si_no("cuenta_lugares", tr("Decir cuántos lugares hay en cada grupo de la lista de lugares"),
+                  tr("Con sí, en la lista de lugares, la L, cada grupo dice detrás cuántos lugares tiene: Tiendas y comida, 12. Con no, que es como viene, solo su nombre.")),
             lista("dia_semana", tr("Cómo se dicen los días"),
                   tr("Con la T y en los avisos del día. Con su nombre y su número, que es como viene; solo con el número, como antes; o solo con el nombre. "
                   "La partida empieza en lunes, y los locales que cierran algún día, con los horarios activados, cierran según el día de la semana.")),

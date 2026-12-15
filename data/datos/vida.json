@@ -11719,5 +11719,216 @@
         "Entra un señor que ya ha visitado todos los concesionarios de la comarca."
       ]
     }
+  ],
+  "tipos_lugar": [],
+  "categorias_lugar": [
+    {
+      "id": "todos",
+      "nombre": "Todos los lugares",
+      "orden": 10,
+      "filtro": "todos"
+    },
+    {
+      "id": "propios",
+      "nombre": "Mis casas y negocios",
+      "orden": 20,
+      "filtro": "propio"
+    },
+    {
+      "id": "sin_visitar",
+      "nombre": "Sin visitar",
+      "orden": 30,
+      "filtro": "nuevo"
+    },
+    {
+      "id": "tiendas",
+      "nombre": "Tiendas y comida",
+      "orden": 40,
+      "tipos": [
+        "tienda",
+        "comida",
+        "pizzeria",
+        "farmacia",
+        "bar",
+        "taberna",
+        "pescaderia",
+        "trapero"
+      ]
+    },
+    {
+      "id": "armerias",
+      "nombre": "Armerías",
+      "orden": 50,
+      "tipos": [
+        "armeria"
+      ]
+    },
+    {
+      "id": "talleres",
+      "nombre": "Talleres y desguace",
+      "orden": 60,
+      "tipos": [
+        "taller",
+        "desguace"
+      ]
+    },
+    {
+      "id": "en_venta",
+      "nombre": "Casas y negocios en venta",
+      "orden": 70,
+      "filtro": "venta"
+    },
+    {
+      "id": "servicios",
+      "nombre": "Servicios: hospital, comisaría y taxi",
+      "orden": 80,
+      "tipos": [
+        "hospital",
+        "comisaria",
+        "taxi",
+        "periodico"
+      ]
+    },
+    {
+      "id": "ocio",
+      "nombre": "Ocio: casino, carreras, ferias y clubes",
+      "orden": 90,
+      "tipos": [
+        "casino",
+        "carrera",
+        "feria",
+        "club",
+        "centro_ocio"
+      ]
+    },
+    {
+      "id": "tiempo_libre",
+      "nombre": "Tiempo libre: bolera, deporte, apuestas y caza",
+      "orden": 100,
+      "tipos": [
+        "bolera",
+        "club_deportivo",
+        "apuestas",
+        "coto",
+        "ring",
+        "galeria",
+        "tesoro",
+        "estadio"
+      ]
+    },
+    {
+      "id": "monumentos",
+      "nombre": "Monumentos y sitios de interés",
+      "orden": 110,
+      "tipos": [
+        "monumento"
+      ]
+    },
+    {
+      "id": "viajes",
+      "nombre": "Viajes: carreteras, autobuses, trenes, tranvías, aviones y embarcaderos",
+      "orden": 120,
+      "tipos": [
+        "salida",
+        "estacion",
+        "embarcadero",
+        "muelle",
+        "nautica",
+        "tren",
+        "tranvia",
+        "aeropuerto",
+        "helipuerto"
+      ]
+    },
+    {
+      "id": "otros_servicios",
+      "nombre": "Bancos, gimnasios, cines y otros servicios",
+      "orden": 130,
+      "tipos": [
+        "banco",
+        "gimnasio",
+        "cine",
+        "hotel",
+        "ropa",
+        "loteria",
+        "empenos",
+        "joyeria",
+        "concesionario",
+        "pesca"
+      ]
+    },
+    {
+      "id": "crimen",
+      "nombre": "Negocios del crimen: nave, almacén y taller",
+      "orden": 140,
+      "tipos": [
+        "exportacion",
+        "contrabando",
+        "taller_armas"
+      ]
+    },
+    {
+      "id": "obras",
+      "nombre": "Obras: parcelas, urbanismo y materiales",
+      "orden": 150,
+      "tipos": [
+        "solar",
+        "urbanismo",
+        "inmobiliaria",
+        "materiales",
+        "obra_ajena",
+        "edificio_ajeno"
+      ]
+    },
+    {
+      "id": "salud",
+      "nombre": "Salud: hospitales y farmacias",
+      "orden": 160,
+      "tipos": [
+        "hospital",
+        "farmacia"
+      ]
+    },
+    {
+      "id": "casas",
+      "nombre": "Todas las casas y negocios, tuyos o no",
+      "orden": 170,
+      "tipos": [
+        "casa",
+        "negocio",
+        "casa_pareja"
+      ]
+    },
+    {
+      "id": "trabajo_ayuda",
+      "nombre": "Trabajo, estudios y ayuda: empleo, academias, ONG y protectoras",
+      "orden": 180,
+      "tipos": [
+        "empleo",
+        "academia",
+        "ong",
+        "protectora",
+        "universidad",
+        "biblioteca"
+      ]
+    },
+    {
+      "id": "bajos_fondos",
+      "nombre": "Bajos fondos: escondites, trastiendas y bandas",
+      "orden": 190,
+      "tipos": [
+        "escondite",
+        "proveedor",
+        "sede_banda",
+        "base_rival"
+      ]
+    },
+    {
+      "id": "otros",
+      "nombre": "Otros lugares",
+      "orden": 900,
+      "filtro": "otros",
+      "ocultar_vacia": true
+    }
   ]
 }

@@ -21,7 +21,8 @@ apuestas se le piden a él, que las cobra, las apunta y las paga. Las taquillas 
 resultado no se sabe antes. En un servidor anterior, o en uno que ha quitado la liga, se ve la temporada propia, la
 entrada es gratis y no se apuesta: el dinero lo arbitra él.
 """
-from .i18n import tr, tr_servidor
+from .i18n import tr
+from . import tipos_lugar, tr_servidor
 from .formato import euros
 import math
 import random
@@ -159,7 +160,7 @@ def lugares():
 
 
 def es_estadio(p, l):
-    return l is not None and activo(p) and getattr(l, "id", l) in lugares()
+    return l is not None and activo(p) and (getattr(l, "id", l) in lugares() or tipos_lugar.servicio(l) == "estadio")
 
 
 def es_plan(act):

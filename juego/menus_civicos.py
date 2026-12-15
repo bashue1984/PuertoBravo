@@ -1,5 +1,5 @@
 """Acceso local desde el móvil o el portátil. Las decisiones se revalidan en cada módulo."""
-from . import cabildos, comunidades, espiritu_estado as E, sobrenatural
+from . import cabildos, comunidades, testamento, espiritu_estado as E, sobrenatural
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -39,6 +39,9 @@ def abrir(p):
                             ayuda=tr("Consulta las peticiones de esta época, toma partido o media sin represalias.")))
     filas.append(Opcion(tr("Crónicas sobrenaturales"), abrir_si(sobrenatural.menu_sobrenatural),
                         ayuda=tr("Activa los misterios de esta época o repasa sus noticias.")))
+    if not E.observador(p):
+        filas.append(Opcion(tr("El Testamento de la Verdad"), abrir_si(testamento.menu_testamento),
+                            ayuda=tr("Lee textos y escucha grabaciones locales sin cambiar los originales.")))
     menu = Menu(p.app, tr("Comunidades, creencias y política"), filas, espiritu=E.observador(p))
     p.app.abrir(menu)
     return menu

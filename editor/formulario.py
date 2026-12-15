@@ -294,7 +294,11 @@ class DialogoFormulario(wx.Dialog):
 
     def _opciones(self, cp):
         if cp["t"] in ("opcion",):
-            return list(cp["ops"])
+            opciones = list(cp["ops"])
+            if cp.get("mas"):
+                base = dict(opciones)
+                opciones.extend(o for o in cp["mas"](self.cat, self.mod) if o[0] not in base)
+            return opciones
         return self.cat.opciones(cp["ref"], self.mod)
 
     def _campo(self, panel, sizer, cp, usadas):

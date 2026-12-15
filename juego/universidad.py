@@ -21,6 +21,7 @@ mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta all�
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
 from .i18n import tr
+from . import tipos_lugar
 from .formato import euros
 import random
 
@@ -138,7 +139,7 @@ def activo(p):
 
 
 def es_universidad(p, l):
-    return l is not None and activo(p) and getattr(l, "id", l) in AJ.lista("lugares")
+    return l is not None and activo(p) and (getattr(l, "id", l) in AJ.lista("lugares") or tipos_lugar.servicio(l) == "universidad")
 
 
 def carrera(ident):

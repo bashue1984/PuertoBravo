@@ -7,7 +7,7 @@ import re
 
 from juego import mundo as M
 from juego import cifrado
-from juego import rutas
+from juego import ambito, rutas
 from juego import vigia
 from juego.mundo_abierto import FORMATO_MODS
 
@@ -274,6 +274,7 @@ class Catalogo:
                  "empleo_fijo": ("empleos_fijos", b.get("empleos_fijos", [])),
                  "museo": ("museos", b.get("museos", [])), "sala_museo": ("salas_museo", b.get("salas_museo", [])), "pieza_museo": ("piezas_museo", b.get("piezas_museo", [])),
                  "herramienta_taller": ("herramientas_taller", b.get("herramientas_taller", [])), "pieza_taller": ("piezas_taller", b.get("piezas_taller", [])),
+                 "categoria_lugar": ("categorias_lugar", b.get("categorias_lugar", [])),
                  "categoria_truco": ("categorias_trucos", b.get("categorias_trucos", [])),
                  "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", [])),
                  "actividad_infancia": ("infancia_actividades", b.get("infancia_actividades", [])),
@@ -409,7 +410,8 @@ def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
                 if "maximo" in cp and v > cp["maximo"]:
                     errores.append(tr('{donde}: «{e}» no puede ser mayor que {maximo}.').format(donde=(donde), e=(cp['e']), maximo=(cp['maximo'])))
         elif t == "opcion":
-            if v not in [o[0] for o in cp["ops"]]:
+            otros = cp["mas"](cat, mod) if cp.get("mas") else ()
+            if v not in dict(cp["ops"]) and v not in dict(otros):
                 errores.append(tr('{donde}: «{e}» tiene un valor desconocido: {v}.').format(donde=(donde), e=(cp['e']), v=(v)))
         elif t == "ref":
             if v not in dict(cat.opciones(cp["ref"], mod)):
@@ -489,9 +491,10 @@ def comprobar(mod, cat):
             ident = d.get("id") or d.get("clave") or d.get("nombre") or tr("sin nombre")
             donde = f"{titulo}, «{ident}»"
             if "id" in [cp["k"] for cp in ESQUEMAS[esq]["campos"]]:
-                if d.get("id") in vistos:
+                llave = (d.get("id"), ambito.clave(d)) if clave == "categorias_lugar" else d.get("id")
+                if llave in vistos:
                     errores.append(tr('{donde}: el identificador está repetido dentro del mod.').format(donde=(donde)))
-                vistos.add(d.get("id"))
+                vistos.add(llave)
                 if d.get("id") and not re.fullmatch(r"[a-z0-9_]+", str(d["id"])):
                     avisos.append(tr('{donde}: conviene que el identificador solo tenga minúsculas, números y guiones bajos.').format(donde=(donde)))
             _recorrer(esq, d, cat, mod, donde, errores, avisos)

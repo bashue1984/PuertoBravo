@@ -11,7 +11,7 @@ import math
 import os
 import random
 
-from . import rutas, comunidades_datos
+from . import rutas, comunidades_datos, ambito, categorias_lugar, tipos_lugar
 
 B = 90.0          # separación entre vías
 CALZADA = 6.0     # media anchura de la calzada
@@ -89,7 +89,7 @@ SECCIONES_VIDA = ("recogida_pareja", "sucesos", "prendas", "complementos", "prot
                   # trabajar detrás del mostrador y los locales tuyos (issue 55, 1.8.0)
                   "dependiente", "clientes_tienda", "mostradores", "locales_propios", "tomar_locales", "concesionario_propio", "compradores_coches",
                   # el gas pimienta y el suceso de noche en que alguien te sigue (1.8.1, defensa.py)
-                  "defensa")
+                  "defensa", "tipos_lugar", "categorias_lugar")
 # El tiempo libre (1.8.0, ocio.json): billar, dardos, bolos, golf, tenis, pulsos, póquer, caballos, caza y carreras deportivas.
 # Cómo suena el mundo (acustica.json, acustica.py): los ajustes, los grupos de la mezcla, el eco de cada sitio y las suelas
 SECCIONES_ACUSTICA = ("ajustes_acustica", "grupos_sonido", "ecos_lugares", "suelas_sonido")
@@ -899,6 +899,12 @@ def cargar_datos(con_mods=True, traducir=True):
             for clave in secciones_mod:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
+                    if clave == categorias_lugar.SECCION:
+                        ambito.poner(lista, nuevo)
+                        continue
+                    if clave == "tipos_lugar":
+                        lista.append(nuevo)      # prioridad y localidad se resuelven al construir los mapas
+                        continue
                     ident = nuevo.get("id")
                     pos = next((k for k, x in enumerate(lista) if ident and x.get("id") == ident), None)
                     if pos is None:
@@ -946,6 +952,8 @@ def cargar_datos(con_mods=True, traducir=True):
             else:
                 lista[pos] = nuevo
     comunidades_datos.instalar(d)
+    d["errores_mods"] += tipos_lugar.revisar(d)
+    d["errores_mods"] += categorias_lugar.revisar(d)
     for c in d["mapas"]:
         if not isinstance(c, dict):
             continue
@@ -1164,22 +1172,7 @@ class Lugar:
                 self.x, self.y = bi * B + 7.5, bj * B + ACERA + pos
             else:
                 self.x, self.y = (bi + 1) * B - 7.5, bj * B + ACERA + pos
-        self.sonido = d.get("sonido") or {
-            "casa": "lugar_casa", "bar": "lugar_bar", "tienda": "lugar_tienda", "farmacia": "lugar_hospital",
-            "comisaria": "lugar_comisaria", "hospital": "lugar_hospital", "armeria": "lugar_armeria",
-            "periodico": "lugar_periodico", "pizzeria": "lugar_comida", "comida": "lugar_comida",
-            "taxi": "lugar_taxi", "casino": "lugar_casino", "taller": "lugar_taller",
-            "desguace": "lugar_taller", "negocio": "lugar_bar", "carrera": "lugar_taxi",
-            "banco": "lugar_banco", "gimnasio": "lugar_gimnasio", "ropa": "lugar_tienda", "cine": "lugar_cine",
-            "hotel": "lugar_casa", "concesionario": "lugar_taller", "nautica": "lugar_embarcadero",
-            "estacion": "lugar_estacion", "embarcadero": "lugar_embarcadero", "muelle": "lugar_boya",
-            "salida": "lugar_salida", "loteria": "lugar_tienda", "empenos": "lugar_banco", "pescaderia": "lugar_comida",
-            "taberna": "lugar_bar", "pesca": "lugar_boya", "helipuerto": "lugar_helipuerto",
-            "protectora": "lugar_protectora", "feria": "lugar_casino", "tesoro": "lugar_boya", "club": "lugar_club", "proveedor": "lugar_proveedor",
-            "empleo": "lugar_empleo", "academia": "lugar_academia", "ong": "lugar_ong",
-            "tranvia": "lugar_tranvia", "tren": "lugar_tren", "aeropuerto": "lugar_aeropuerto",
-            "exportacion": "lugar_taller", "taller_armas": "lugar_taller",
-        }.get(self.tipo, "lugar_generico")
+        self.sonido = d.get("sonido") or tipos_lugar.sonido_de_tipo(self.tipo)
 
     def get(self, k, defecto=None):
         return self.d.get(k, defecto)
@@ -1260,9 +1253,11 @@ def crear_mapas(datos):
     for c in datos["mapas"]:
         try:
             m = Mar(c) if c.get("tipo") == "mar" else Mundo(c)
+            m.perfil = str(c.get("perfil") or "").strip() or None
             mapas[m.id] = m
         except (KeyError, ValueError, TypeError, IndexError) as e:
             datos["errores_mods"].append(tr('mapa {get}: {e}').format(get=(c.get('id', '?')), e=(e)))
+    tipos_lugar.aplicar(mapas, datos)
     return mapas
 
 

@@ -1877,3 +1877,6 @@ esquema_emisoras_locales.aplicar(ESQUEMAS, SECCIONES)
 
 from . import esquema_infancia_compras  # noqa: E402
 esquema_infancia_compras.aplicar(ESQUEMAS, SECCIONES)
+
+from . import esquema_categorias_lugar  # noqa: E402
+esquema_categorias_lugar.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
