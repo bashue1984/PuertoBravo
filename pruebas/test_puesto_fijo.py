@@ -198,3 +198,32 @@ def test_control_y_no_espacio_usa_el_techo_y_no_gasta_el_equipo(robot, tecla, mo
     assert p.j.armas == antes and p.j.arma == "punos"
     p.en_servidor = True
     assert not P.techo(p) and not P.perfil(p)
+
+
+
+def test_una_sola_accion_por_pulso_con_valor_doble_y_simple(robot, monkeypatch):
+    p, _, _ = crear(robot)
+    p.truco_hacer("todas_las_armas")
+    p.elegir_arma(next(F._bases(p, False))["id"])
+    menus_juego.menu_armas(p)
+    elegir(robot, "Usar como puesto portátil")
+    robot.tecla(pygame.K_f)
+    assert P.sentado(p) and F.portatil(p)
+    original = copy.deepcopy(p.j.armas)
+    p.cfg["punteria"] = "completa"
+    q = Persona("enemigo", p.j.x + 1, p.j.y, nombre="Prueba")
+    p.personas = [q]
+    p.objetivo = q
+    valores = []
+    monkeypatch.setattr(p, "danar_persona", lambda actor, valor, *a, **kw: valores.append((actor, valor)))
+    monkeypatch.setattr("juego.combate.random.random", lambda: 0.)
+    for combinado in (True, False):
+        assert F.portatil(p) == combinado and P.sentado(p)
+        p.j.t_ataque = 0
+        robot.tecla(pygame.K_SPACE)
+        assert p.j.t_ataque > 0
+        if combinado:
+            robot.tecla(pygame.K_0)
+    assert len(valores) == 2 and all(o is q for o, _ in valores)
+    assert valores[0][1] == pytest.approx(2 * valores[1][1]) and valores[1][1] > 0
+    assert p.j.armas == original

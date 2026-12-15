@@ -6,7 +6,7 @@ import pygame
 import pytest
 
 import ayudas
-from juego import menus_juego
+from juego import menus_juego, vidas_epocas as V
 from juego.menus import Dialogo, Menu
 
 
@@ -243,10 +243,16 @@ def test_comercios(robot):
     # Reservar los servicios comprobados antes de que el resto de catálogos agote el efectivo.
     vistos = set()
     prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2, "nautica": 3}
-    ultimo = "Compra de la lancha"
     def verificar_amarre(lugar):
-        assert j.barcos, (lugar, ultimo, p.mundo.id, j.dinero, p.j is j, robot.dicho()[-450:])
-    for l in sorted(p.lugares.values(), key=lambda l: prioridad.get(l.tipo, 4)):
+        # El cambio de protagonista no entrega el barco del presente al personaje de 1929.
+        barcos = j.barcos
+        if V.epoca(p) == V.PASADO:
+            barcos = V.actual(p)["perfiles"][V.PRESENTE]["barcos"]
+            assert not any(b.get("en") == tienda.get("embarcadero") for b in j.barcos)
+        assert any(b.get("modelo") == modelo["id"] and b.get("en") == tienda.get("embarcadero")
+                   for b in barcos), (lugar, p.mundo.id, robot.dicho()[-450:])
+
+    for l in sorted(p.lugares.values(), key=lambda l: (p.mapas[l.mapa].epoca is not None, prioridad.get(l.tipo, 4))):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)
@@ -264,8 +270,7 @@ def test_comercios(robot):
                     break
                 cima.i = k
                 texto = cima.opciones[k].texto.lower()
-                ultimo = texto
-                if any(q in texto for q in ("vender", "zarpar", "sacar del amarre", "atracar", "guardar la partida", "despedir", "tablón", "boxeo", "galería", "encargo", "memoria", "caseta", "detector", "bucear", "dejar a")):
+                if any(q in texto for q in ("atracar", "guardar la partida", "despedir", "tablón", "boxeo", "galería", "encargo", "memoria", "caseta", "detector", "bucear", "dejar a")):
                     continue
                 robot.tecla(pygame.K_RETURN)
                 robot.frames(2)
@@ -284,9 +289,15 @@ def test_comercios(robot):
         _cerrar_menus(robot, f"{l.mapa}/{l.id} ({l.tipo})")
         robot.frames(5)
         verificar_amarre(l.id)
+        if l.tipo == "taberna":
+            # Los escoltas se comprueban al contratarlos. No cruzan al otro cuerpo.
+            assert any(e.tipo == "aliado" for e in p.personas)
+    if V.epoca(p) == V.PASADO:
+        p.cambiar_mapa(tienda.mapa, tienda.x, tienda.y)
+    assert V.epoca(p) == V.PRESENTE
+    verificar_amarre(tienda.id)
     assert {"casa", "armeria", "banco", "gimnasio", "taberna", "casino", "concesionario", "nautica"} <= vistos
     assert j.salud_max > 100 and j.barcos and len(j.armas) > 3
-    assert any(e.tipo == "aliado" for e in p.personas)
 
 
 def test_trabajos_y_explosivos(robot):

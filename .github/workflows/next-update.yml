@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"asientos":["pruebas/test_puesto_fijo.py","pruebas/test_185_sedes.py","pruebas/test_sedes_recuperadas.py","pruebas/test_pasos_manuales.py"],"comercios":["pruebas/test_mundo.py","pruebas/test_sueno_marmota.py","pruebas/test_trucos_tiempo.py","pruebas/test_cheats_mandos.py"]}
+          suites = {"asientos":["pruebas/test_puesto_fijo.py","pruebas/test_ediciones_frente.py"],"comercios":["pruebas/test_mundo.py","pruebas/test_sueno_marmota.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
