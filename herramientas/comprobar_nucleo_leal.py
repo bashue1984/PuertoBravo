@@ -26,8 +26,12 @@ CONTROLES = {
         "N.conservar = lambda p, q: N.humano(q) and (N.justicia_npc.sometido(p, q) or N.activo(p) and bool(getattr(q, 'necesidades_npc', {}).get('fase')))\n",
         "test_nucleo_poblacion.py::test_poblacion_lejana_conserva_cuerpo_bolsillo_y_guardado"),
     "preflight": (
-        "from juego import nucleo_banda as NB, nucleo_espiritu as NS\n"
-        "NB._actores_preparar = NS._actores\n",
+        # Los dos buscadores nativos ya protegen a terceros. Reintroducir
+        # el recorrido antiguo de forma explícita para probar la regresión.
+        "from juego import nucleo_banda as NB, ciclo_vida as C, necesidades_npc as N\n"
+        "def enlazar_a_todos(p, ident, caidos=False):\n"
+        "    return [q for q in N.actores(p) if C.cuerpo(p, q).get('id') == ident]\n"
+        "NB._actores_preparar = enlazar_a_todos\n",
         "test_nucleo_salida_banda.py::test_preflight_fallido_no_inicializa_cuerpo_ni_alias_social_del_testigo"),
     "procedencia": (
         "from juego import nucleo_banda as NB\n"
@@ -94,7 +98,14 @@ if __name__ == "__main__":
     cambio, caso = CONTROLES[clave]
     seleccion = "pruebas/" + caso
     codigo = cambio + "\nimport pytest\nraise SystemExit(pytest.main(" + repr([seleccion, "-q"]) + "))"
-    resultado = subprocess.run([sys.executable, "-c", codigo], check=False)
+    if clave == "preflight":
+        resultado = subprocess.run([sys.executable, "-c", codigo], check=False, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        print(resultado.stdout)
+        if "AssertionError: CORE_PREFLIGHT_READ_ONLY" not in resultado.stdout:
+            raise SystemExit("El control debe detectar que se modificó al testigo durante la comprobación.")
+    else:
+        resultado = subprocess.run([sys.executable, "-c", codigo], check=False)
     if resultado.returncode != 1:
         raise SystemExit("El control debe detectar el fallo con una aserción, no pasar ni fallar al recoger pruebas.")
     print("La prueba detectó el fallo intencionado de " + clave + ".")
