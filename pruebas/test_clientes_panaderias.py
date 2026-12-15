@@ -21,7 +21,7 @@ def barrio(robot, local):
     p, _ = preparar(robot)
     l = p.lugares[local]
     p.cambiar_mapa(l.mapa, l.x, l.y)
-    assert p.mundo.id == l.mapa and (p.mundo.epoca == 1929) == (local == "nc_panaderia")
+    assert p.mundo.id == l.mapa and (p.mundo.epoca == 1929) == (local in ("nc_panaderia", "nc_almacenes"))
     p.mision = p.trabajo = None
     p.reloj = 12 * 60
     p.personas, p.vehiculos, p.objetos, p.explosiones = [], [], [], []

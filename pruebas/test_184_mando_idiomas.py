@@ -74,6 +74,38 @@ EJEMPLOS = {
            ("A 和二算一。", "PANTALLA", None)],
 }
 
+# La misma muestra se verifica también tras las mejoras de la edición comunitaria.
+EJEMPLOS["en"].extend([
+    ("Enter skips ahead.", "pie", "The A button skips ahead."),
+    ("The left and right arrows turn it down and up.", "pie", "Use the left stick sideways to turn it down and up."),
+    ("D climbs and A descends.", "coche", "Move the right stick right to climb and left to descend."),
+    ("D climbs and A descends.", "PANTALLA", "Move the right stick right to climb and left to descend."),
+    ("Alt and comma to switch songs.", "pie", None),
+    ("You walk away hand in hand. Home.", "PANTALLA", None),
+    ("Meet me at the corner. Enter at the back door.", "PANTALLA", None),
+    ("Home", "PANTALLA", "The LB button"),
+])
+EJEMPLOS["pt"].extend([
+    ("Premir Espaço.", "pie", "Premir o gatilho direito."),
+    ("Alt e a vírgula para ir à anterior.", "pie", None),
+])
+EJEMPLOS["ru"].extend([
+    ("Enter берёт вашу фигуру.", "pie", "Кнопка A берёт вашу фигуру."),
+    ("Стрелки переходят к следующему.", "pie", "Левый стик переходит к следующему."),
+])
+EJEMPLOS["pl"].extend([
+    ("Escape otwiera menu.", "pie", "Przycisk Menu otwiera menu."),
+    ("Strzałki przechodzą do następnego.", "pie", "Lewa gałka przechodzi do następnego."),
+])
+EJEMPLOS["vi"].extend([
+    ("Enter để xác nhận.", "pie", "Nút A để xác nhận."),
+    ("Pulsa Intro para entrar.", "PANTALLA", "Pulsa nút A para entrar."),
+])
+EJEMPLOS["zh"].extend([
+    ("用手柄时按 X 或方块键。", "pie", None),
+    ("Pulsa Intro para entrar.", "PANTALLA", "Pulsa A按钮 para entrar."),
+])
+
 # lo que corre en cada proceso: los ejemplos y, para una muestra del catálogo, en qué contextos cambia cada texto
 _HIJO = r'''
 import json, os, re, sys
@@ -195,11 +227,22 @@ def test_la_cobertura_comunitaria_parcial_es_explicita():
     muestra = _muestra_actual()
     assert len(muestra) == declarado["cantidad_muestra_comunidad"]
     assert firma(muestra) == declarado["firma_muestra_comunidad"]
+    # El contrato de 1.8.7.1 sigue intacto. Verificamos la lista exacta de esta
+    # revisión y rechazamos también cualquier regresión respecto al contrato.
+    with open(os.path.join(RAIZ, "pruebas", "datos", "mandos_comunidad_1872.json"), encoding="utf-8") as f:
+        actual = json.load(f)
+    assert actual["firma_muestra_comunidad"] == firma(muestra)
+    assert set(actual["cobertura_comunidad"]) == set(IDIOMAS)
     resultados = _recoger_resultados(muestra)
     es = resultados["es"]["cambian"]
     for cod in IDIOMAS:
         xx = resultados[cod]["cambian"]
-        esperado = declarado["cobertura_comunidad"][cod]
+        anterior = declarado["cobertura_comunidad"][cod]
+        esperado = actual["cobertura_comunidad"][cod]
+        assert esperado["total"] == anterior["total"], cod
+        assert esperado["correct"] > anterior["correct"], cod
+        for grupo in ("missing", "false_positive"):
+            assert set(esperado[grupo]) <= set(anterior[grupo]), cod
         faltan = sorted(k for k, ctx in es.items() if not all(c in xx.get(k, ()) for c in ctx))
         falsos = sorted(k for k in xx if k not in es)
         assert len(es) == esperado["total"]

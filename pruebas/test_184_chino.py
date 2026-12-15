@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_1871.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_1872.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -283,12 +283,15 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+    expected = [juego.VERSION, "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
                 "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.6", "1.8.5"]
     counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
     actual = contract["novedades_comunidad_actual"]
     assert actual["version"] == juego.VERSION
+    publicada = _leer("pruebas", "datos", "chino_comunidad_1871.json")["novedades_comunidad_actual"]
+    assert publicada["version"] == "1.8.7.1" and publicada["id"] == "community-next-unreleased"
+    estructura_actual = None
     for idioma in ("en", "es", "zh"):
         text = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
                     encoding="utf-8").read()
@@ -297,6 +300,24 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         versions = [re.search(r"\d+(?:\.\d+){2,3}", p.split("</h2>", 1)[0]).group(0)
                     for p in parts[:len(expected)]]
         assert versions == expected
+        # Las anclas internas publicadas siguen perteneciendo al bloque de 1.8.7.1.
+        assert re.findall(r'\bid="(community-[^"]+)"', text) == [
+            "community-next-unreleased", "community-1871", "community-next-core", "community-next-interiors",
+            "community-1-8-6-1", "community-1-8-5-8", "community-1-8-5-7", "community-1-8-5-6",
+            "community-1-8-5-5", "community-1-8-5-4", "community-1-8-5-3",
+        ]
+        anterior = re.findall(r'<section id="community-1871">.*?</section>', text, re.S)
+        assert len(anterior) == 1
+        assert re.findall(r'\bid="([^"]+)"', anterior[0]) == [
+            "community-1871", "community-next-core", "community-next-interiors",
+        ]
+        assert anterior[0].count("<li>") == publicada["cantidad_puntos"]
+        assert anterior[0].count("<h3>") == publicada["apartados"] == 22
+        assert anterior[0].count("<p>") == publicada["parrafos"] == 63
+        # Solo cambió el identificador exterior. Se comprueba hasta el último byte
+        # contra la edición publicada en 48c04456a2b7121eb837b605d0cbbbebe162923a.
+        original = anterior[0].replace('<section id="community-1871">', '<section id="community-next-unreleased">', 1)
+        assert hashlib.sha256(original.encode("utf-8")).hexdigest() == publicada["bloques_revisados"][idioma]
         for version, count in counts.items():
             part = parts[versions.index(version)]
             assert part.count("<li>") == count
@@ -316,8 +337,14 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         block = re.findall(r'<section id="' + re.escape(actual["id"]) + r'">.*?</section>', text, re.S)
         assert len(block) == 1
         assert block[0].count("<li>") == actual["cantidad_puntos"]
-        assert block[0].count("<h3>") == actual["apartados"] == 22
-        assert block[0].count("<p>") == actual["parrafos"] == 63
+        assert block[0].count("<h3>") == actual["apartados"] == 0
+        assert block[0].count("<p>") == actual["parrafos"] == 5
+        entrada = _Documento()
+        entrada.feed(block[0])
+        assert entrada.ids == {actual["id"]}
+        if estructura_actual is None:
+            estructura_actual = entrada.etiquetas
+        assert entrada.etiquetas == estructura_actual, idioma
         assert hashlib.sha256(block[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
 
 

@@ -1,6 +1,6 @@
 # Future update: religions and supernatural events
 
-Status: proposal only. These features are excluded from community 1.8.6.1.
+This document records the original proposal for work after 1.8.6.1. For current behaviour see the [1.8.7.2 guide](manual-release-1.8.7.2.md) and [optional collection record](testament-collection.md).
 
 Start this work only after the current community build has completed release acceptance and the original author publishes another update. Review that published update first; an unpublished development branch is not the trigger.
 

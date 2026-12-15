@@ -16,9 +16,9 @@ import re
 
 import pygame
 
-from . import rutas, movimiento_modos as MM
+from . import rutas, movimiento_modos as MM, posesion_estado as PE
 from .pantallas_mando import PANTALLA, INTERIOR as INTERIOR
-from . import i18n
+from . import i18n, mando_idiomas as pistas_idioma
 from .menus import Dialogo, Menu, Opcion
 
 BOTONES_SDL = {0: "a", 1: "b", 2: "x", 3: "y", 4: "back", 5: "guide", 6: "start", 7: "l3", 8: "r3", 9: "lb", 10: "rb",
@@ -437,6 +437,14 @@ def menu_acciones(app):
     app.abrir(menu)
 
 
+def _perfil(p):
+    """Una persona al volante usa su propio vehículo sin prestárselo al espíritu."""
+    if p is None:
+        return "pie"
+    v = p.sis.posesion.vehiculo_dirigido() if PE.activa(p) else p.j.veh
+    return "coche" if v is not None else "pie"
+
+
 class Mando:
     ZONA = 0.35
 
@@ -513,7 +521,7 @@ class Mando:
             pant = self._tablas_textos()
             if pant is not None:                                 # en una pantalla aparte: sus botones (1.8.4)
                 return textos_pantalla(texto, pant[0], self.nombres, pant[1])
-            return textos_mando(texto, self.mapa, self.nombres, "coche" if p is not None and p.j.veh else "pie")
+            return textos_mando(texto, self.mapa, self.nombres, _perfil(p))
         except Exception:
             return texto
 
@@ -530,7 +538,7 @@ class Mando:
 
     def _respaldo_partida(self, key, mod, frase):
         p = getattr(self.app, "partida", None)
-        ctx = "coche" if p is not None and p.j.veh else "pie"
+        ctx = _perfil(p)
         return _boton_de(self.mapa, key, mod, ctx, frase, self.nombres, con_menu=True)
 
     def _tablas_textos(self):
@@ -674,10 +682,10 @@ class Mando:
             return "menu"
         cima = self.app.pila[-1]
         if isinstance(cima, Partida):
-            return "coche" if cima.j.veh else "pie"
+            return _perfil(cima)
         p = getattr(self.app, "partida", None)
         if p is not None and MM.controlador(p) is cima:
-            return "coche" if p.j.veh else "pie"
+            return _perfil(p)
         if isinstance(cima, (Menu, Dialogo)):
             return "menu"
         return "pantalla"
@@ -713,6 +721,8 @@ class Mando:
         retenida = getattr(self, "_direccion_retenida", None)
         if nombre in ("lx", "ly") and retenida is not None and MM.palanca(self) != retenida:
             self._direccion_retenida = None  # También ve un centro y nueva pulsación entre fotogramas.
+        if nombre == "rx" and (abs(valor) < .5 or valor * antes < 0):
+            self._altura_retenida = False
         if nombre in ("lt", "rt"):              # los gatillos se tratan como botones
             if antes < 0.3 <= valor:
                 self.boton(nombre, True)
@@ -758,9 +768,12 @@ class Mando:
     def _accion(self, accion, ctx):
         p = self.app.partida if ctx in ("pie", "coche") else self.app.pila[-1]
         if accion == "menu_acciones":
-            menu_acciones(self.app)
+            if PE.activa(p):
+                self._tecla(K.K_m)
+            else:
+                menu_acciones(self.app)
             return
-        if ctx == "coche":
+        if ctx == "coche" and not PE.activa(p):
             if accion in ('gritar', 'reir'):
                 risa_personaje.accion(p, 'grito' if accion == 'gritar' else 'risa')
                 return
@@ -806,6 +819,8 @@ class Mando:
             self._direccion_retenida = retenida = None
         if ctx in ("pie", "coche") and retenida is not None:
             lx = ly = 0.
+        if getattr(self, "_altura_retenida", False):
+            rx = 0.
         quiero = set()
         if ctx in ("menu", "pantalla"):
             # palanca izquierda como cruceta, con repetición al mantenerla
@@ -865,17 +880,19 @@ class Mando:
                 if max(abs(lx), abs(ly)) >= self.ZONA:
                     quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
                                else (K.K_RIGHT if lx > 0 else K.K_LEFT))
-            elif p.modo_asistido():
+            elif not PE.activa(p) and p.modo_asistido():
                 self._toque("lx", lx, K.K_LEFT, K.K_RIGHT)
             else:
                 if lx <= -self.ZONA:
                     quiero.add(K.K_LEFT)
                 elif lx >= self.ZONA:
                     quiero.add(K.K_RIGHT)
-            if rx <= -0.5:
-                quiero.add(K.K_a)
-            elif rx >= 0.5:
-                quiero.add(K.K_d)
+            if abs(rx) >= .5:
+                k = K.K_a if rx < 0 else K.K_d
+                if PE.activa(p) and k not in self.mis_teclas:
+                    # Un cambio de asiento invalida el dueño de las teclas anteriores.
+                    app.evento_tecla(_Ev(k))
+                quiero.add(k)
             if abs(ry) > abs(rx):
                 n = self._toque("vry", ry, K.K_p, K.K_r)
             # palanca izquierda arriba, de un toque: el nitro (issue 58)
@@ -906,6 +923,29 @@ class Mando:
         self.mis_teclas = quiero
 
     # -------------------------------------------------------------------- ayuda
+    def ayuda_conductor(self, p, v):
+        """Nombra las asignaciones reales, incluidas las combinaciones personalizadas."""
+        def boton(accion):
+            for grupo in ("coche", "coche_combo"):
+                for b in ORDEN_BOTONES:
+                    if (grupo != "coche" and b == COMBINAR) or (b == "touchpad" and self.nombres == "xbox"):
+                        continue
+                    if self.mapa[grupo].get(b) == accion:
+                        return _frase(self.nombres, b if grupo == "coche" else "+" + b)
+            return tr("sin asignar")
+
+        movimiento = (tr("La palanca izquierda elige el punto cardinal. La dirección opuesta frena antes de invertir la marcha.")
+                      if MM.cardinal(p) else tr("Gira con la palanca izquierda. Acelera con {acelera} y frena o retrocede con {frena}.").format(
+                          acelera=boton("acelerar"), frena=boton("frenar")))
+        if v.modelo.get("vuela"):
+            movimiento += " " + tr("Palanca derecha hacia la derecha para despegar o subir y hacia la izquierda para bajar.")
+        if v.modelo.get("barco"):
+            movimiento += " " + tr("En el muelle, zarpa o atraca con {boton}.").format(boton=boton("interactuar"))
+        return movimiento + " " + tr("Freno de mano con {freno}. Posición con {lugar}. Estado del vehículo con {estado}. "
+                                     "Baja al parar o solicita el aterrizaje con {salir}. Menú del cuerpo con {menu}.").format(
+            freno=boton("freno_mano"), lugar=boton("donde"), estado=boton("velocidad"),
+            salir=boton("vehiculo"), menu=boton("movil"))
+
     def lineas_ayuda(self, contextos=("pie", "coche", "menu")):
         titulos = {"pie": tr("Mando, a pie"), "coche": tr("Mando, al volante"), "menu": tr("Mando")}
         out = []
@@ -1036,8 +1076,6 @@ def _textos_mando_es(texto, mapa, tipo="xbox", contexto="pie"):
     import re
     if not texto or not isinstance(texto, str):
         return texto
-    if not i18n.es_origen():
-        return _textos_mando_en(texto, mapa, tipo, contexto)
 
     def una_frase(frase):
         def tecla_de(nombre):
@@ -1218,7 +1256,7 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
         return texto
     if isinstance(tablas, dict):
         tablas = [tablas]
-    if not i18n.es_origen():                                     # los demás idiomas, con el motor de idiomas (1.8.4)
+    if not i18n.es_origen() and not pistas_idioma.original(texto):
         m = _motor_idioma()
         return texto if m is None else m.pantalla(texto, tablas, tipo, respaldo, nombres)
 
@@ -1246,7 +1284,7 @@ def textos_pantalla(texto, tablas, tipo="xbox", respaldo=None, nombres=False):
             k, verbo, art, tec, mod_t = m.group("k"), m.group("verbo"), m.group("art"), m.group("tec"), m.group("mod")
             orig = m.group(0)
             con_algo = bool(verbo or art or tec or mod_t)
-            key = _tecla_suelta(k)
+            key = _tecla_suelta(k) if i18n.es_origen() else _TECLAS_TXT.get(k.lower()) or _tecla_suelta(k)
             if key is None:
                 return orig
             if len(k) == 1 and not nombres:
@@ -1465,7 +1503,7 @@ def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
     (data/idiomas/<código>/mando_teclas.json). Sin esos datos, como antes: el polaco con lo suyo y los demás como el inglés."""
     if not texto or not isinstance(texto, str):
         return texto
-    if i18n.es_origen():
+    if i18n.es_origen() or pistas_idioma.original(texto):
         return _textos_mando_es(texto, mapa, tipo, contexto)
     m = _motor_idioma()
     if m is None:
@@ -1521,7 +1559,8 @@ class _MotorTeclas:
     """Las teclas de un idioma dichas como botones, con los datos de su mando_teclas.json."""
 
     def __init__(self, d):
-        self.d = d
+        self.cod = i18n.actual()
+        self.d = d = pistas_idioma.reglas(self.cod, d)
         B = d.get("limite", r"\w")                               # lo que es letra de palabra en el idioma
         self.B = B
         sep = d.get("sep", r"\s+")
@@ -1687,8 +1726,10 @@ class _MotorTeclas:
         """¿Parece una tecla pero no lo es? El atajo de un menú («Salir<tab>Ctrl+Q»), una letra que también es palabra sin
         nada que la haga tecla («A key click»), o un nombre que también es palabra y no va como tecla («Enter the lab»)."""
         antes, despues, k = m.string[:m.start()], m.string[m.end():], m.group("k")
-        if antes.endswith("\t"):
+        if antes.endswith("\t") or pistas_idioma.literal(self.cod, m):
             return True
+        if pistas_idioma.despues(self.cod, m):
+            return False
         if k in self.no_sueltas and not (tec or tec2) and not (verbo and self._caso_verbo(verbo) == "acc" and not self._prep(verbo)) \
                 and not (art and self.ambigua_verbo is not None and self.ambigua_verbo.match(despues)):
             return True                                          # «com espaço» no es la tecla; «a tecla espaço», «нажмите пробел», sí
@@ -1735,7 +1776,7 @@ class _MotorTeclas:
             verbo, tec, tec2, art = self._g(m, "verbo"), self._g(m, "tec"), self._g(m, "tec2"), self._g(m, "art")
             mod = self._mod(m)
             implicito = bool(self.casos_verbo) and (self.caso_tecla.get(m.group("k")) in self.casos_verbo or self._caso(m) in self.casos_verbo)
-            if not (verbo or tec or tec2 or mod or implicito):
+            if not (verbo or tec or tec2 or mod or implicito or pistas_idioma.sujeto(self.cod, m) or pistas_idioma.despues(self.cod, m)):
                 return m.group(0)                                # en la partida, una tecla suelta no se toca (como en español)
             key = self._tecla(m.group("k"), False)
             if key is None:
@@ -1754,6 +1795,8 @@ class _MotorTeclas:
         frase = self.re_partida.sub(cambia, frase)
         if self.re_lista is not None:
             def lista(m):
+                if pistas_idioma.literal(self.cod, m):
+                    return m.group(0)
                 key = self._tecla(m.group("k"), False)
                 b = _boton_de(mapa, key, 0, contexto, original, tipo) if key is not None else None
                 if b is None:
@@ -1798,7 +1841,7 @@ class _MotorTeclas:
                 return pre + (_cap(t) if m.group(0)[:1].isupper() and not pre else t)
             return f
         def minuscula(f):                                        # en la partida, como en español: «Flechas arriba y abajo eligen», al empezar, no
-            return (lambda m: m.group(0) if m.group(0)[:1].isupper() else f(m)) if d.get("flechas_partida_minuscula") else f
+            return (lambda m: f(m) if pistas_idioma.direcciones(self.cod, m) else m.group(0)) if d.get("flechas_partida_minuscula") else f
         for r, caso, modo in self.flechas:
             if modo != "pantalla":
                 frase = r.sub(plural(caso) if caso in self.casos_verbo else minuscula(plural(caso)), frase)
@@ -1807,17 +1850,26 @@ class _MotorTeclas:
                 frase = r.sub(singular(caso) if caso in self.casos_verbo else minuscula(singular(caso)), frase)
         for r, t in self.shift:
             frase = r.sub(lambda m: _cap(t) if m.group(0)[:1].isupper() else t, frase)
-        return frase
+        if frase != original:
+            frase = pistas_idioma.concordancia(self.cod, frase)
+        return pistas_idioma.altura(self.cod, frase) if contexto == "coche" else frase
 
     # ---------------------------------------------------------- las pantallas aparte
     def pantalla(self, texto, tablas, tipo="xbox", respaldo=None, nombres=False):
         out = []
+        previa = ""
         for frase in self._frases(texto, False):
-            out.append(self._pantalla_frase(frase, tablas, tipo, respaldo, nombres) if frase.strip() else frase)
+            cambiar = frase.strip() and (nombres or not pistas_idioma.destino(self.cod, frase, previa))
+            out.append(self._pantalla_frase(frase, tablas, tipo, respaldo, nombres) if cambiar else frase)
+            if frase.strip():
+                previa = frase
         return "".join(out)
 
     def _pantalla_frase(self, frase, tablas, tipo, respaldo, nombres):
         d = self.d
+
+        if not nombres:
+            frase = pistas_idioma.altura(self.cod, frase)
 
         def plural(caso):
             def f(m):

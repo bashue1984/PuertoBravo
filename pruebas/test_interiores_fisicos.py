@@ -362,10 +362,11 @@ def test_datos_del_plano_pasan_el_validador_nativo_sin_errores_ni_claves_ocultas
     datos = cifrado.leer_json(os.path.join(rutas.DATOS, "interiores_fisicos.json"))
     assert any(k == "interiores_fisicos" and esquema == "interior_fisico"
                for k, _, esquema in SECCIONES)
-    assert len(datos["interiores_fisicos"]) == 1
+    assert len(datos["interiores_fisicos"]) == 9
     mod = modelo.Mod.desde_crudo(datos)
     errores, _ = modelo.comprobar(mod, modelo.Catalogo())
     assert errores == []
     assert _claves_desconocidas(mod.secciones["interiores_fisicos"], "interiores_fisicos", []) == []
-    plano = plano_interior.Plano(datos["interiores_fisicos"][0])
-    assert plano.ruta(*plano.entrada, plano.mostrador["x"], plano.mostrador["y"])
+    for fila in datos["interiores_fisicos"]:
+        plano = plano_interior.Plano(fila)
+        assert plano.ruta(*plano.entrada, plano.mostrador["x"], plano.mostrador["y"])

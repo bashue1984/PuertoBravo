@@ -70,6 +70,8 @@ def tipos_declarados(cat, mod):
 def aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR):
     TIPOS_LUGAR.extend(s for s in SERVICIOS if s[0] not in dict(TIPOS_LUGAR))
     tipo = next(cp for cp in ESQUEMAS["lugar"]["campos"] if cp["k"] == "tipo")
+    # Los marcadores de los recintos nativos no son servicios para una calle.
+    tipo["en_recinto"] = (("ring", tr("Ring del pabellón")), ("galeria", tr("Puesto de tiro")))
     tipo["mas"] = tipos_declarados                           # los tipos que declara el mod (o los datos) en Tipos de lugar
     tipo["ayuda"] += " " + tr("Al final de la lista salen los tipos que declara tu mod en la sección Tipos de lugar de los mods.")
     menus = [(k, v) for k, v in TIPOS_LUGAR]

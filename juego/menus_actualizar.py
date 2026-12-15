@@ -467,7 +467,7 @@ def _instalar(app, bat, confirmado=False):
 
 
 def opciones(app):
-    from . import edicion_comunidad as E
+    from . import edicion_comunidad as E, menus_religiosos
     cfg = app.cfg
 
     def fuente(d):
@@ -533,6 +533,7 @@ def opciones(app):
         Opcion(tr("Componentes: idiomas, voces, documentación, sonidos y mods"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar(app),
                ayuda=(tr("PuertoBravo cheats acepta componentes firmados de su propio canal y del GitHub o servidor oficial del autor, excepto música y radio, que solo vienen de nuestro canal y respetan las opciones de cada carpeta. Solo pueden cambiar las carpetas de su tipo: nunca el programa, sus fuentes ni la identidad de esta edición. Conserva los cambios locales; combina los cambios compatibles de JSON y guarda aparte los conflictos. Los mods desactivados siguen desactivados.") if E.activa() else tr("Lo que se publica aparte del juego, sin esperar a una versión nueva: un idioma, sus voces, la documentación corregida, un pack de sonidos o un mod. "
                      "Se busca en la misma fuente que las versiones. Los lotes sin voces se instalan sin cerrar el juego. En la versión compilada, un lote con voces se descarga y comprueba antes de cerrar el juego, instalarse y volver a abrirlo. Todo va firmado por quien publica el juego."))),
+        menus_religiosos.opcion(app),
         Opcion(tr("Novedades de los componentes"), lambda: __import__("juego.menus_componentes", fromlist=["x"]).buscar_novedades(app),
                ayuda=tr("Qué ha traído cada versión de cada componente publicado, lo tengas o no: un idioma, unas voces, un pack de sonidos o un mod. "
                      "Intro abre uno y lees sus versiones, de la más nueva a la más antigua. Hace falta conexión.")),

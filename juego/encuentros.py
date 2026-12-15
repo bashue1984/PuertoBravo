@@ -211,12 +211,12 @@ def horario_local(p, l):
     return abre, cierra, [DIAS.index(d) for d in h["cierra_dias"]]
 
 
-def local_abierto(p, l):
+def local_abierto(p, l, *, cliente=False):
     """(abierto, texto) para entrar en un local ahora. Con los horarios de los locales apagados, todo abre siempre."""
     origen = PI.origen(p, l)
     if origen is None:
         return False, tr("Esta puerta ya no está disponible.")
-    if modo(p) != "todo" or origen.id in p.j.propiedades or p.mision or p.trabajo:
+    if modo(p) != "todo" or (not cliente and (origen.id in p.j.propiedades or p.mision or p.trabajo)):
         return True, ""
     h = horario_local(p, l)
     if h is None:
