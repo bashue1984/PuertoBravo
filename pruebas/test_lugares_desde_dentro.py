@@ -87,7 +87,12 @@ def _ir(robot, p, lugar):
     elegir(robot, ficha["nombre"])
     if lugar.mapa != p.mundo.id:
         elegir(robot, "Otras localidades")
-        elegir(robot, p.mapas[lugar.mapa].nombre + ".")
+        destino = p.mapas[lugar.mapa]
+        nombre = destino.nombre
+        # Comprobar también la época anunciada, sin confundir dos localidades del mismo nombre.
+        if destino.epoca != p.mundo.epoca:
+            nombre += ", en " + (str(destino.epoca) if destino.epoca else "el presente")
+        elegir(robot, nombre + ".")
     elegir(robot, "Todos los lugares")
     m = p.app.pila[-1]
     m.i = next(i for i, o in enumerate(m.opciones) if getattr(o, "lugar", None) is lugar)
