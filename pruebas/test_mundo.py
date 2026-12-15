@@ -240,9 +240,16 @@ def test_comercios(robot):
     assert j.dinero == efectivo - modelo["precio"] and len(j.barcos) == cantidad + 1
     assert j.barcos[-1]["modelo"] == modelo["id"] and j.barcos[-1]["en"] == tienda.get("embarcadero")
     _cerrar_menus(robot, tienda.id)
+    taberna = p.lugares["taberna_puerto"]
+    p.teletransportar(taberna.x, taberna.y)
+    menus_juego.lugar(p, taberna)
+    ayudas.elegir(robot, "Contratar un guardaespaldas")
+    assert any(e.tipo == "aliado" and not e.muerto for e in p.personas)
+    _cerrar_menus(robot, taberna.id)
     # Reservar los servicios comprobados antes de que el resto de catálogos agote el efectivo.
     vistos = set()
     prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2, "nautica": 3}
+
     def verificar_amarre(lugar):
         # El cambio de protagonista no entrega el barco del presente al personaje de 1929.
         barcos = j.barcos
@@ -252,7 +259,7 @@ def test_comercios(robot):
         assert any(b.get("modelo") == modelo["id"] and b.get("en") == tienda.get("embarcadero")
                    for b in barcos), (lugar, p.mundo.id, robot.dicho()[-450:])
 
-    for l in sorted(p.lugares.values(), key=lambda l: (p.mapas[l.mapa].epoca is not None, prioridad.get(l.tipo, 4))):
+    for l in sorted(p.lugares.values(), key=lambda l: (V.epoca(p, l.mapa) == V.PASADO, prioridad.get(l.tipo, 4))):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)

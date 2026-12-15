@@ -236,3 +236,15 @@ pruebas/test_enlace_personaje.py
 pruebas/test_frente_instalar.py
 pruebas/test_adaptador_fs.py
 pruebas/test_preparar_enlace_frente.py
+pruebas/test_ediciones_frente.py
+pruebas/test_cheats_inventario.py
+pruebas/test_flota_local.py
+pruebas/test_mundo.py
+pruebas/test_transporte.py
+pruebas/test_tren_vuelos.py
+pruebas/test_puerto_de_las_campanas.py
+pruebas/test_181_rocaviva.py
+pruebas/test_componentes_incluidos_comunidad.py
+pruebas/test_puesto_fijo.py
+pruebas/test_veteranos_campanas.py
+pruebas/test_sueno_marmota.py

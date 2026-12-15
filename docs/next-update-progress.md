@@ -2,6 +2,10 @@
 
 This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). The downloadable game remains at 1.8.6.1. Earlier notes below describe individual checkpoints in date order. Check the current workflow for the combined result.
 
+## Playing inside Puerto Bravo
+
+Read the [port and collection guide](puerto-and-collections.md) for the 13 local vehicles, the coastal town of Puerto de las Campanas, its two groups of veterans, shared seats outside gang bases and the four public posts. Press **F** to sit or stand and **0** to put away a portable post. While seated, a portable post doubles the game effect. In a vehicle, **0** toggles a temporary roof post and **Ctrl** uses it. Personal catalogue names are optional. The original town, residents and vehicle models work without a second game. The character exchange below remains an independent option.
+
 ## Linked characters and town life
 
 - The [character guide](linked-characters.md) explains how to start in either game, resume each story independently and return cash, health and first aid changes. The optional linked edition adds a local, unranked practice mode and a shared locker. The military base also supports an optional verified download of the original 1.4.10 game. The original edition only offers a launch and an optional local result at the base.
