@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Noche en casa con {nombre}": "Sleepover with {nombre}",
+    "Invitar a {nombre} a pasar la noche en tu casa": "Invite {nombre} to stay overnight at your home",
+    "Pasar la noche en casa de {nombre}": "Stay overnight at {nombre}’s home",
+    "Elige en qué casa pasar ocho horas de descanso. Al terminar vuelves al mismo lugar.": "Choose whose home to stay at. You’ll rest for eight hours and return to where you started.",
+    "{nombre} se queda en tu casa. Charláis hasta que os vence el sueño. A la mañana siguiente os despedís.": "{nombre} stays at your place. You talk until you fall asleep and say goodbye in the morning.",
+    "Pasas la noche en casa de {nombre}. Después de ocho horas de descanso vuelves a casa.": "You stay at {nombre}’s place. After eight hours of rest you head home."
+  }
+}

@@ -264,6 +264,8 @@ def resumen(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")
         lineas.append(tr("{nombre}: {edad} años; {estado}.").format(nombre=_nombre(r), edad=anos, estado=estado))
+        if _vivo(r):
+            lineas[-1] += " " + tr("Afecto: {n} de 100.").format(n=int(_numero(r.get("afecto"))))
     edad_tia = edad_encarna(s)
     if edad_tia is not None:
         lineas.append(tr("Encarna, tu tía: {edad} años (personaje de la historia).").format(edad=int(edad_tia)))

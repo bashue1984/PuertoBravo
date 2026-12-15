@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [last, checks]
+        group: [care, adults, child]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"last":["pruebas/test_ultima_decision_fisica.py","pruebas/test_ultima_decision.py","pruebas/test_herencias_hogares.py","pruebas/test_compraventa_familiar.py","pruebas/test_amistad_infancia.py","pruebas/test_nucleo_espiritu.py","pruebas/test_nucleo_leal.py"],"checks":["pruebas/test_combate_interiores.py","pruebas/test_familia_cuidados.py","pruebas/test_nucleo_agenda.py","pruebas/test_nucleo_bajas.py","pruebas/test_nucleo_banda_cuerpo.py","pruebas/test_nucleo_combate.py","pruebas/test_nucleo_equipo_especial.py","pruebas/test_nucleo_espiritu.py","pruebas/test_nucleo_leal.py","pruebas/test_nucleo_lealtad_banda.py","pruebas/test_nucleo_poblacion.py","pruebas/test_nucleo_regalos.py","pruebas/test_nucleo_riesgos_banda.py","pruebas/test_nucleo_salida_banda.py"]}
+          suites = {"care":["pruebas/test_visitas_amistad.py","pruebas/test_afecto_cotidiano.py","pruebas/test_amistad_infancia.py","pruebas/test_infancia_familia_adulta.py","pruebas/test_infancia_integracion.py","pruebas/test_ultima_decision_fisica.py","pruebas/test_ultima_decision.py"],"adults":["pruebas/test_alimentacion_alivio.py","pruebas/test_alivio_actividades.py","pruebas/test_alivio_resultados.py","pruebas/test_servicios_carretera.py","pruebas/test_180_ocio.py","pruebas/test_186_clientela.py"],"child":["pruebas/test_infancia_familia.py","pruebas/test_familia_cuidados.py","pruebas/test_contactos_vivos.py","pruebas/test_familia_contactos_hogares.py","pruebas/test_plan_infancia.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

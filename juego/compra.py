@@ -14,6 +14,7 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import afecto_cotidiano as AC
 from . import premisas_identidad as PI
 from . import negocio_legalidad as NL
 from . import estres_personas as EP
@@ -565,6 +566,8 @@ class Compra:
         cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
         EP.aliviar_actividad(self, alivio)
         self.sis.comida_peligrosa.consumida(j, lote)
+        if not info["bebida"] and (info["hambre"] or info["plato"]):
+            AC.comida(self, alivio)
         v = tr('Te bebes') if info['bebida'] else tr('Te tomas una de las') if info.get("cafeina") and not info["hambre"] and not info["sed"] else tr('Te comes')
         return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=v, lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
 

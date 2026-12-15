@@ -5,7 +5,7 @@ import math
 from . import estres_personas as EP, infancia_rutina as R
 from . import ciclo_vida as C
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
-from . import infancia_familia as F
+from . import infancia_familia as F, afecto_cotidiano as AC
 from . import infancia_pertenencias as P
 from . import menus_infancia, prision_prologo
 from .encuentros import dia_semana, local_abierto
@@ -160,6 +160,7 @@ class Infancia(Subsistema):
         d["dia_ultimo"] = self.p.dia
         d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
         self.j.hambre = self.j.sed = self.j.sueno = 0.0
+        AC.infancia(self.p, puntos=2)  # Una comida y un descanso por día ya transcurrido.
         if (asistencia and 6 <= self.edad < 18 and dia_semana(self.p) < 5
                 and d.get("asistencia_ultimo_dia") != self.p.dia):
             d["asistencias"] = max(0, int(_numero(d.get("asistencias")))) + 1
@@ -437,6 +438,8 @@ class Infancia(Subsistema):
             EP.aliviar_actividad(self.p, alivio_comida)
         elif resultado["cuidado"] == "descanso":
             jugador.sueno = 0.0
+        if acierto and not resultado["practica"] and resultado["cuidado"] in ("alimentacion", "descanso"):
+            AC.infancia(self.p)
         if ocio and acierto:
             EP.aliviar_actividad(self.p, alivio_comida)
         NI.confirmar(self, nota)
@@ -445,7 +448,8 @@ class Infancia(Subsistema):
             R.registrar(self, ficha)
         elif avance is not None and ficha.get("id") in R.FORMAL:
             R.registrar(self, ficha)
-        if ficha.get("tipo") in ("amistad", "nota") and self.p.datos.get("infancia_amistad"):
+        if (acierto and not resultado["practica"] and ficha.get("tipo") in ("amistad", "nota")
+                and self.p.datos.get("infancia_amistad")):
             self.p.sis.amistad_infancia.actividad(ficha)
         return resultado
 

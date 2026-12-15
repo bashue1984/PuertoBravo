@@ -6,6 +6,7 @@
   sueldo cada medianoche y acuden cuando los llamas.
 - Interior de las casas: en una casa tuya puedes recorrer las habitaciones y hacer en cada una lo suyo.
 """
+from . import afecto_cotidiano as AC
 from . import estres_personas as EP
 from .i18n import tr
 import random
@@ -547,6 +548,7 @@ class Interior:
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
+        self._hogar_compartido = lugar
         self.habitaciones = list(HABITACIONES)
         if int(lugar.get("garaje", 0)):
             self.habitaciones.append((tr("el garaje"), tr('Sitio para {int} vehículos. Huele a gasolina.').format(int=(int(lugar.get('garaje', 0)))), "garaje"))
@@ -671,6 +673,7 @@ class Interior:
             p.son("comer", cat="interfaz")
             p.ha_bebido(100)                                 # en casa, el agua del grifo no falta
             EP.aliviar_actividad(p, alivio)
+            AC.comida(p, alivio, lugar=self.l)
             app.decir(tr('Te preparas {v}. Salud {int}.{necesidades_txt}{extra}').format(v=(tr('una buena comida en tu cocina nueva') if 'cocina' in self.muebles else tr('algo con lo que hay en la nevera')), int=(int(j.salud)), necesidades_txt=(p.necesidades_txt()), extra=(extra)), True)
 
     def actualizar(self, dt):
@@ -1305,6 +1308,8 @@ def con_acompanante_en_local(p, lugar, menu, Opcion):
         if not p.pagar(precio):
             return
         a.setdefault("detalles", []).append(clave)
+        if clave == "invitado" and p.acompanante is a:
+            AC.premiar(p)
         a["puntos"] += 2
         p.cambiar_animo(1)
         p.son("trato", cat="interfaz")

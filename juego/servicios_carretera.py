@@ -1,6 +1,7 @@
 """Surtidores y alojamiento de carretera con identidad, presencia y menú vigentes."""
 import math
 
+from . import afecto_cotidiano as AC
 from . import areas_servicio, ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -187,6 +188,7 @@ class ServicioCarretera(Menu):
             eventos.dejar("tiempo", tiempo)
         if not valido or not self.vigente(generacion, horario=False) or transcurrido < 480 - 1e-7:
             return False
+        AC.premiar(p)
         menus_lugares.recuperar_hotel(p, self.l, j)
         return True
 

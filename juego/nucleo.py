@@ -119,6 +119,8 @@ class Nucleo(Subsistema):
             q.hostil = q.agresor = q.provocado = False
             if q.estado == "ataca":
                 q.estado = "quieto"
+            if NL.vincular(p, q):
+                NB.guardar_actor(p, q)
         if r:
             r["salud"] = max(1., getattr(q, "salud", 100.))
         p.decir(tr("{nombre} elige unirse a tu núcleo como espíritu.").format(nombre=nombre), True)

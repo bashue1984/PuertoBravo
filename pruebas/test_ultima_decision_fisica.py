@@ -114,3 +114,12 @@ def test_si_declina_la_baja_familiar_sigue_su_curso(robot, monkeypatch):
     p.herir_por_otro(q, salud, None)
     assert observadas == [(f["cuerpo"], q, False, salud)]
     assert q.muerto and f["muerto"] and f["cuerpo"]["muerto"] and not NE.miembro(p, q)
+
+
+def test_baja_de_aliado_ya_inconsciente_en_otra_ruta(robot):
+    p, q, f = madre(robot)
+    q.tipo = "aliado"
+    q.noqueado, q.salud = 5., 0.
+    assert NC.ultima_decision(p, q)
+    comprobar(p, q, f)
+    assert q.noqueado == 0

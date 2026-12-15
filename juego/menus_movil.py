@@ -12,7 +12,7 @@ from . import justicia_entrega, contactos_vivos as CV
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
-from . import menus_espiritu, espiritu_estado
+from . import menus_espiritu, espiritu_estado, visitas_amistad
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -339,6 +339,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.banda_negocios.opciones_movil(Opcion),
                  *p.sis.banda_viva.opciones_movil(Opcion),
                  *p.sis.nucleo.opciones_movil(Opcion),
+                 *_grupo_movil(visitas_amistad.opciones(p), "gente"),
                  *p.sis.metas.opciones_movil(Opcion),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
                  *p.sis.familia_prota.opciones_movil(Opcion),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
                  *p.sis.oficios.opciones_movil(Opcion),                 # trabajos turbios sin sitio fijo (oficios_jugados.py, issue 143)

@@ -7,6 +7,7 @@ repartidor te llama, espera un rato en la puerta y se va con el pedido.
 La carta está en los datos (vida.json, carta_domicilio), los tiempos y las frases en la sección domicilio, y el envío
 en las tarifas (domicilio_envio). Un mod puede cambiarlo todo.
 """
+from . import afecto_cotidiano as AC
 from . import estres_personas as EP
 from .i18n import tr
 import math
@@ -167,6 +168,8 @@ class Domicilio:
         j.salud = min(j.salud_max, j.salud + salud)
         if comida or bebida:
             EP.aliviar_actividad(self, alivio)
+        if comida:
+            AC.comida(self, alivio, lugar=casa)
         self.cambiar_animo(2)
         if casa.id == j.convive_casa and j.convive:              # era lo que te había pedido quien vive contigo
             self.peticion_cumplida("cena")

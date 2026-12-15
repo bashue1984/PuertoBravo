@@ -10,7 +10,7 @@ from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
-from . import infancia_actualidad
+from . import infancia_actualidad, visitas_amistad
 
 
 def elegir(app):
@@ -218,6 +218,7 @@ class MenuInfancia(Menu):
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
             ops.extend(plan.opciones(s, self))
+            ops.extend(visitas_amistad.opciones(s.p))
             reglas = Reglas(s.p.datos.get("infancia_actividades", []))
             for ficha in s.opciones():
                 if ficha["id"] == "faltar_clase" and R.acelerable(s):
@@ -229,6 +230,8 @@ class MenuInfancia(Menu):
                           tr("Completada este año; puedes repetirla como práctica sin otro premio.")
                           if reglas.completada(s.datos, ficha["id"], s.p.dia) else
                           tr("Pendiente este año; se completa por separado de todas las demás actividades."))
+                if ficha.get("cuidado") in ("alimentacion", "descanso"):
+                    estado += " " + tr("Comer o descansar juntos suma un punto de afecto a cada familiar presente y, cuando os conozcáis, a tu amistad de la infancia. Los cuidados diarios automáticos incluyen ambas actividades.")
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
                                   ayuda=tr(ficha["ayuda"]) + " " + estado))
             ops.append(Opcion(tr("Terminar turno"), self.anio,

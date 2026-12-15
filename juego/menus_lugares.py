@@ -1,4 +1,5 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
+from . import afecto_cotidiano as AC
 from .i18n import tr
 from . import estres_personas as EP
 from . import alivio_actividades as AA
@@ -906,7 +907,7 @@ def hotel(p, l):
             p.app.son("error")
             p.app.decir(tr("El recepcionista no admite huéspedes con la policía detrás."), True)
         elif p.pagar(int(l.get("precio_noche", p.precio("hotel_noche", 70)))):
-            p.pasar_horas(8, dormir=True)
+            AC.descansar(p, 8)
             recuperar_hotel(p, l, j)
     noche = [Opcion(tr('Pasar la noche: {int} euros').format(int=(int(l.get('precio_noche', p.precio('hotel_noche', 70))))), dormir,
                     ayuda=tr("Duermes ocho horas y sales con la salud al máximo, duchado y sin sed. Con la policía detrás no te admiten."))]
@@ -930,6 +931,7 @@ def taberna(p, l):
             j.salud = min(j.salud_max, j.salud + 10)
             p.son("comer", cat="interfaz")
             EP.aliviar_actividad(p, alivio)
+            AC.comida(p, alivio)
             app.decir(tr('Una caña y una tapa. Salud {int}.').format(int=(int(j.salud))), True)
 
     def dados(apuesta):

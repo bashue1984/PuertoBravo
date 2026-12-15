@@ -40,6 +40,7 @@ def ultima_decision(p, q, *, derribado=False):
     # El primer golpe de un aliado no es mortal. Al segundo, aunque siga
     # vivo, sus cero puntos lo ocultan de la lista de actores del núcleo.
     salud = q.salud
+    derribado = derribado or (salud == 0 and getattr(q, "noqueado", 0) > 0)
     if derribado and salud == 0:
         q.salud = 1.
     acepto = False

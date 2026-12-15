@@ -1,6 +1,7 @@
 """Las pantallas de los trucos (versión 1.8.2): la sección de Opciones, la sección Trucos del móvil, por categorías, y los
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
+from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
 import random
@@ -865,7 +866,7 @@ def _tienda_campana(p, t):
     def descansar():
         horas = T.AJ("tienda_horas")
         app.cerrar(m)
-        p.pasar_horas(horas, dormir=True)
+        AC.descansar(p, horas)
         if p.app.partida is not p or p.j is not j or j.salud <= 0 or (getattr(j, "ciclo_vida", None) or {}).get("muerte_pendiente"):
             return
         j.salud = j.salud_max

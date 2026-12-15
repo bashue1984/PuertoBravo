@@ -86,7 +86,10 @@ class AmistadInfancia(Subsistema):
 
     def actividad(self, ficha):
         if ficha.get("tipo") in ("amistad", "nota") and self.datos.get("fase") == "infancia":
-            self.preparar()
+            r = self.preparar()
+            if r is not None and _vivo(r):
+                r["amistad_conocida"] = True
+                r["afecto"] = min(100, max(0, r.get("afecto", 0), self.datos.get("amistad", 0)))
 
     def liberar(self):
         """Solo la transición inicial del prólogo puede programar el encuentro."""

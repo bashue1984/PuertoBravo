@@ -1,6 +1,7 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
+from . import afecto_cotidiano as AC
 from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
@@ -407,6 +408,8 @@ def _comprar_comida(p, c, factor=1.0):
             cafe = cafeina.tomar(p, c)                           # el café, el té o la bebida energética (cafeina.py, 1.8.4)
             p.sis.salud.al_comer(c, getattr(p, "_local", None))      # lo de un puesto de la calle a veces sienta mal (salud.py)
             EP.aliviar_actividad(p, alivio)
+            if not bebida:
+                AC.comida(p, alivio)
             p.app.decir(tr('{nombre}. Salud {int}.{hambre}').format(nombre=(c['nombre']), int=(int(j.salud)), hambre=(p.necesidades_txt())) + cafe, True)
     return f
 
@@ -576,6 +579,7 @@ def _casa(p, l):
         ops = familia_origen.opciones_hogar(p, l, familia_cuidados.menu_persona)
         ops.extend(PE.opcion_familiar(p, l, envolver))
         menu = _menu_lugar(p, l, ops)
+        menu._hogar_compartido = l
         familia_origen.proteger_opciones(p, ops, lambda: menu)
         return
     ajena = l.tipo == mudanza.TIPO and l.id not in j.propiedades                           # la casa de tu pareja (mudanza.py, issue 83): no es tuya
@@ -625,7 +629,7 @@ def _casa(p, l):
             app.son("error")
             app.decir(tr("No puedes descansar con la policía en la puerta."), True)
             return
-        p.pasar_horas(8, dormir=True)
+        AC.descansar(p, 8, lugar=l)
         j.salud = j.salud_max
         p.son("pasan_horas", cat="interfaz")
         app.decir(tr('Duermes ocho horas. Salud al máximo.{al_dormir_en_casa} Son las {hora_txt} del día {dia}.').format(al_dormir_en_casa=(sistemas.al_dormir_en_casa(p, l)), hora_txt=(p.hora_txt()), dia=(p.dia)), True)
@@ -773,6 +777,7 @@ def _casa(p, l):
             tr('Garaje: {len} de {get} plazas ocupadas').format(len=(len(garaje)), get=(l.get('garaje', 0))) + ("." if not garaje else ": " + ", ".join(d.get("nombre", d["modelo"]) for d in garaje) + ".") +
             tr(" Para sacar un vehículo, usa el menú de la casa."), True)}))
     m = _menu_lugar(p, l, ops, " ".join(x for x in (aviso, p.saludo_de_casa(l)) if x) or None)
+    m._hogar_compartido = l
 
 
 SIN_SILENCIADOR = ("escopeta", "escopeta_combate", "ametralladora", "minigun", "lanzacohetes", "ballesta")
@@ -1416,6 +1421,7 @@ def _bar(p, l):
             j.salud = min(j.salud_max, j.salud + 10)
             p.son("comer", cat="interfaz")
             EP.aliviar_actividad(p, alivio)
+            AC.comida(p, alivio)
             app.decir(tr('Una caña y una tapa. Salud {int}.').format(int=(int(j.salud))), True)
 
     def hablar():
