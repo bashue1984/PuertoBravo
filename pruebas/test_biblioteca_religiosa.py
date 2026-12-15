@@ -147,6 +147,8 @@ def test_menu_en_ambas_rutas_y_decision_de_quitar(robot, tmp_path, paquete):
 
     pulsar("Componentes religiosos")
     pulsar("Instalar El Testamento")
+    robot.tecla(pygame.K_F1)
+    assert "sin cambiar la colección" in robot.dicho()
     robot.tecla(pygame.K_RETURN)
     assert B.estado() == "ausente"
     pulsar("Instalar El Testamento")
@@ -158,6 +160,9 @@ def test_menu_en_ambas_rutas_y_decision_de_quitar(robot, tmp_path, paquete):
     MA.opciones(app)
     pulsar("Componentes religiosos")
     pulsar("Desinstalar El Testamento")
+    robot.tecla(pygame.K_DOWN)
+    robot.tecla(pygame.K_F1)
+    assert "antes de retirarlos" in robot.dicho()
     pulsar("Desinstalar")
     robot.frames(3)
     assert B.estado() == "ausente"

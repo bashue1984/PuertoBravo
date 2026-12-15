@@ -54,15 +54,19 @@ def abrir(app):
         if not quitar:
             pregunta = pregunta.format(gb=4)
         confirmar_menu = Menu(app, pregunta, [
-            Opcion(tr("Ahora no"), lambda: app.cerrar(confirmar_menu)),
-            Opcion(tr("Desinstalar") if quitar else tr("Instalar"), lambda: ejecutar(confirmar_menu, quitar))])
+            Opcion(tr("Ahora no"), lambda: app.cerrar(confirmar_menu),
+                   ayuda=tr("Vuelve sin cambiar la colección ni descargar nada.")),
+            Opcion(tr("Desinstalar") if quitar else tr("Instalar"), lambda: ejecutar(confirmar_menu, quitar),
+                   ayuda=tr("Comprueba los archivos antes de retirarlos. La lectura sigue contando en tu partida.")
+                   if quitar else tr("Instala el ZIP local o descarga una copia verificada. Escape cancela la operación."))])
         app.abrir(confirmar_menu)
 
     def opciones():
         estado = B.estado()
         if estado == "protegida":
             frase = tr("La carpeta del componente contiene otros archivos. No se modificará.")
-            return [Opcion(frase, lambda: app.decir(frase, True))]
+            return [Opcion(frase, lambda: app.decir(frase, True),
+                           ayuda=tr("La carpeta se conserva tal como está. Escape vuelve al menú anterior."))]
         quitar = estado == "instalada"
         texto = tr("Desinstalar El Testamento de la Verdad") if quitar else tr(
             "Instalar El Testamento de la Verdad. {mb} MB").format(mb=(B.TAMANO + 999999) // 1000000)
