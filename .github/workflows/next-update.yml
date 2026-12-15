@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"places":["pruebas/test_223_issues188_189_lista_lugares.py","pruebas/test_lugares_desde_dentro.py","pruebas/test_lugares_recintos.py","pruebas/test_184_movil.py","pruebas/test_movil_objetivo_sin_mision.py"],"library":["pruebas/test_testamento.py","pruebas/test_cabildos.py","pruebas/test_comunidades.py"],"sounds":["pruebas/test_171_sonidos.py","pruebas/test_vehiculos_electricos.py","pruebas/test_electricos_comunidad.py","pruebas/test_electricos_sonido.py"]}
+          suites = {"places":["pruebas/test_223_issues188_189_lista_lugares.py","pruebas/test_lugares_desde_dentro.py","pruebas/test_lugares_recintos.py","pruebas/test_184_movil.py","pruebas/test_movil_objetivo_sin_mision.py"],"library":["pruebas/test_testamento.py","pruebas/test_cabildos.py","pruebas/test_comunidades.py","pruebas/test_pasaporte.py"],"sounds":["pruebas/test_171_sonidos.py","pruebas/test_vehiculos_electricos.py","pruebas/test_electricos_comunidad.py","pruebas/test_electricos_sonido.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
