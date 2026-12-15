@@ -481,5 +481,100 @@
       "a_mapa": "puerto_campanas",
       "a_lugar": "pdc_muelle"
     }
+  ],
+  "rutinas_vehiculos": [
+    {
+      "id": "cliente_aprendices_1",
+      "nombre": "Cliente habitual de la Panadería Los Aprendices",
+      "mapa": "puerto_campanas",
+      "lugar": "pdc_horno",
+      "modelo": "utilitario",
+      "activo": true,
+      "radio_aparicion": 210,
+      "distancia_origen": 130,
+      "dinero_inicial": 40,
+      "hambre_inicial": 66,
+      "pausa_minutos": 75
+    }
+  ],
+  "interiores_fisicos": [
+    {
+      "id": "horno_aprendices",
+      "lugar": "pdc_horno",
+      "mapa": "puerto_campanas",
+      "nombre": "Interior de la Panadería Los Aprendices",
+      "x_min": 40,
+      "x_max": 60,
+      "y_min": 42,
+      "y_max": 58,
+      "celda": 1,
+      "radio_interaccion": 2,
+      "personal": "Dependiente de la Panadería Los Aprendices",
+      "personal_x": 55,
+      "personal_y": 57,
+      "obstaculos": [
+        {
+          "id": "isla",
+          "nombre": "Mesa central de pan y bollería",
+          "x_min": 46,
+          "x_max": 51,
+          "y_min": 48,
+          "y_max": 50
+        },
+        {
+          "id": "caja",
+          "nombre": "Mostrador junto a los hornos",
+          "x_min": 53,
+          "x_max": 58,
+          "y_min": 55,
+          "y_max": 56
+        }
+      ],
+      "puntos": [
+        {
+          "id": "salida",
+          "tipo": "salida",
+          "nombre": "Puerta a la calle",
+          "x": 50,
+          "y": 43
+        },
+        {
+          "id": "mostrador",
+          "tipo": "mostrador",
+          "nombre": "Mostrador y caja",
+          "x": 55,
+          "y": 53
+        },
+        {
+          "id": "pan",
+          "tipo": "estante",
+          "nombre": "Cestos de pan y bollería",
+          "x": 44,
+          "y": 49,
+          "pasillos": [
+            "panaderia"
+          ]
+        }
+      ],
+      "clientes": [
+        {
+          "x": 52,
+          "y": 53
+        },
+        {
+          "x": 50,
+          "y": 53
+        },
+        {
+          "x": 48,
+          "y": 53
+        },
+        {
+          "x": 46,
+          "y": 53
+        }
+      ],
+      "aproximaciones_max": 6
+    }
   ]
 }

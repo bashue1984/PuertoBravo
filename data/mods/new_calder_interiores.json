@@ -156,5 +156,20 @@
         }
       ]
     }
+  ],
+  "rutinas_vehiculos": [
+    {
+      "id": "cliente_sorrentino_1",
+      "nombre": "Cliente habitual de la Panadería Sorrentino",
+      "mapa": "new_calder",
+      "lugar": "nc_panaderia",
+      "modelo": "nc_berlina",
+      "activo": true,
+      "radio_aparicion": 230,
+      "distancia_origen": 130,
+      "dinero_inicial": 35,
+      "hambre_inicial": 68,
+      "pausa_minutos": 90
+    }
   ]
 }

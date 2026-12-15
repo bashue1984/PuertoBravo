@@ -5,20 +5,21 @@ from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
-    assert VERSION_BASE == '1.8.6'
+    assert VERSION_BASE == '1.8.7'
+    assert VERSION == '1.8.7.1'
     partes = VERSION.split('.')
     assert len(partes) == 4 and partes[:3] == VERSION_BASE.split('.')
     assert partes[3].isdigit() and int(partes[3]) > 0
     assert A.es_mas_nueva(VERSION, VERSION_BASE)
-    assert A.es_mas_nueva('1.8.7', VERSION)
+    assert A.es_mas_nueva('1.8.8', VERSION)
     assert not A.es_mas_nueva(VERSION_BASE, VERSION)
 
 
 def test_fuentes_predeterminadas_son_la_base_oficial_no_la_revision(instalacion):
     red = servidor(version=VERSION_BASE)
     resultado = F.sincronizar(abrir=red)
-    assert resultado['receipt']['tag'] == 'v1.8.6'
-    assert any('/git/ref/tags/v1.8.6' in u for u in red.pedidos)
+    assert resultado['receipt']['tag'] == 'v1.8.7'
+    assert any('/git/ref/tags/v1.8.7' in u for u in red.pedidos)
     assert not any('v' + VERSION in u for u in red.pedidos)
 
 
