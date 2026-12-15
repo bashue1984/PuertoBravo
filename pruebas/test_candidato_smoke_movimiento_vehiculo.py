@@ -8,6 +8,10 @@ from herramientas import candidato_smoke_movimiento_vehiculo as V
 
 
 def test_sondas_movimiento_vehiculo_nativas(robot):
+    # La sonda de carretera anterior dejó una pulsación de otra partida en este mismo App.
+    R._adulto(robot.app, pygame)
+    robot.app.inyectar(pygame.K_UP)
+    robot.app.inyectar(pygame.K_LEFT)
     recibo = {"checks": [{"name": "anterior", "passed": True}]}
     V.ejecutar(robot.app, pygame, recibo, S.comprobar, S.elegir, {"_adulto": R._adulto})
     assert recibo["checks"][0] == {"name": "anterior", "passed": True}

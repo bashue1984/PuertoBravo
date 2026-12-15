@@ -4,8 +4,10 @@ COMPROBACIONES = ("vehicle_explicit_takeoff", "vehicle_cardinal_native_controls"
 
 def _pasos(app, teclas=(), n=1):
     try:
+        # La pulsación vincula cada flecha al vehículo actual, incluso tras otra partida.
+        for tecla in teclas:
+            app.inyectar(tecla, soltar=False)
         for _ in range(n):
-            app.teclas.update(teclas)
             app.paso(.05)
             app.mez.render(256)
     finally:
@@ -47,7 +49,6 @@ def ejecutar(app, pygame, recibo, comprobar, elegir, nativas):
     _pasos(app, (pygame.K_LEFT,), 5)
     normal = p.cfg["movimiento_vehiculo"] == "giro" and (v.x, v.y) == xy and v.rumbo == rumbo
     p.cfg["movimiento_vehiculo"] = "brujula"
-    app.inyectar(pygame.K_LEFT)
     _pasos(app, (pygame.K_LEFT,), 10)
     comprobar(recibo, "vehicle_cardinal_native_controls",
               normal and v.x < xy[0] and abs(v.y - xy[1]) < .001 and v.rumbo == 270.
