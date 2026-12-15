@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from herramientas import incluir_componentes_comunidad as I, publicar_componentes as PC, cifrar_datos as CD, exportar_mundo_compilado as EM
-from juego import componentes as C, rutas, voces, packs, cifrado
+from herramientas import candidato_smoke_componentes as smoke
+from juego import VERSION_BASE, componentes as C, rutas, voces, packs, cifrado
 
 
 def mini(tmp_path):
@@ -83,6 +84,14 @@ def test_fuera_de_la_fuente_y_mod_editable_se_conservan(tmp_path):
     assert not editable.with_suffix(".pbm").exists()
 
 
+def test_los_recibos_del_candidato_siguen_la_base_verificada():
+    m = I.leer()
+    assert m["version_base"] == VERSION_BASE
+    assert smoke.INCLUIDOS == {cid: comp["version"] for cid, comp in m["componentes"].items()}
+    assert all(m["versiones_autor"][cid] == version for cid, version in smoke.INCLUIDOS.items())
+    assert smoke.IDIOMA_EN == m["versiones_autor"]["idioma-en"]
+
+
 def test_assets_reales_puente_packs_y_componentes_nativos(tmp_path, monkeypatch):
     runtime = tmp_path / "PuertoBravo"
     docs = {p["id"]: p for p in I.packs_documentados()}
@@ -117,7 +126,7 @@ def test_assets_reales_puente_packs_y_componentes_nativos(tmp_path, monkeypatch)
     for cid, version in esperado.items():
         assert instalados[cid] == version
     assert "sonidos-modelado_fisico" not in instalados
-    publicados = {cid: SimpleNamespace(id=cid, tipo=c["tipo"], nombre=cid, version=c["version"], requiere="1.8.6")
+    publicados = {cid: SimpleNamespace(id=cid, tipo=c["tipo"], nombre=cid, version=c["version"], requiere=VERSION_BASE)
                   for cid, c in manifest["componentes"].items()}
     assert C.novedades(publicados) == []
     for c in publicados.values():

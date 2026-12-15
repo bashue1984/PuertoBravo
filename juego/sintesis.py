@@ -20,7 +20,6 @@ from .sintesis_vida import _sonidos_vida_protagonista, _sonidos_mejoras_foro, _s
 from .sintesis_social import _sonidos_trucos, _sonidos_acustica, _sonidos_ocio_mesa, _sonidos_servidor_social, _sonidos_social_foro  # noqa: F401
 from .sintesis_ocio import _ocio  # noqa: F401
 from .sintesis_carretera import _sonidos_carretera  # noqa: F401
-from .sintesis_electricos import _sonidos_electricos
 from .sintesis_suenos import _sonidos_suenos  # noqa: F401
 from .sintesis_rescates import _sonidos_rescates  # noqa: F401
 from .sintesis_casino import _sonidos_casino  # noqa: F401
@@ -1063,7 +1062,6 @@ def generar(semilla=7):
     S["paso_nivel"] = _norm(pn[:n_pn] + pn[n_pn:], 0.4)
     S.update(_ocio())
     S.update(_sonidos_carretera())                              # las carreteras y los tráileres (issue 156)
-    S.update(_sonidos_electricos())
     S.update(_sonidos_suenos())                                 # los sueños al dormir y las sustancias que quitan la voluntad
     S.update(_sonidos_rescates())                               # los rescates graves y la rotativa del informante del periódico
     S.update(_sonidos_casino())                                 # la guerra, la escoba, el truco, el bingo y la tragaperras con historia

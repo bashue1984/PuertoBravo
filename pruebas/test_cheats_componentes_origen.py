@@ -420,12 +420,19 @@ def test_bucle_actualizacion_principal_auto_prepara_y_cierra_sin_confirmacion(ro
     assert app.act_aviso.version == m["version"]
     robot.frames(3)
     assert app.activo is (not instalar) and app.pila == [base]
-    nueva = tmp_path / "trabajo/juego/nueva" / A.EJECUTABLE
+    preparada = getattr(app, "act_preparacion", None)
+    assert bool(preparada) is instalar
+    raiz = tmp_path / "trabajo"
+    trabajo = Path(preparada["trabajo"]) if instalar else raiz / "juego"
+    assert trabajo.parent == raiz
+    nueva = trabajo / "nueva" / A.EJECUTABLE
     assert nueva.exists() is instalar
+    if not instalar:
+        assert not list(raiz.glob("*/nueva/" + A.EJECUTABLE))
     assert (m["url"] in app.act_abrir.pedidas) is instalar
     if instalar:
         assert nueva.read_bytes() == b"MZ falso"
-        bat = (tmp_path / "trabajo/juego/instalar_actualizacion.bat").read_text(encoding="utf-8")
+        bat = (trabajo / "instalar_actualizacion.bat").read_text(encoding="utf-8")
         assert "--tras-actualizar" in bat and str(os.getpid()) in bat
         assert "se actualiza y vuelve a abrirse" in robot.dicho()
 

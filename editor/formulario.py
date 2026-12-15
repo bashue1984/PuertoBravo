@@ -309,6 +309,10 @@ class DialogoFormulario(wx.Dialog):
                 base = dict(opciones)
                 opciones.extend(o for o in cp["mas"](self.cat, self.mod) if o[0] not in base)
             return opciones
+        if cp["t"] == "papel":
+            return [("jugador", tr("Jugador, quien juega")), ("narrador", tr("Narrador, sin protagonista"))] + [
+                (rol, tr("{nombre}, papel {rol}").format(nombre=p.get("nombre") or p.get("personaje") or p.get("persona") or rol, rol=rol))
+                for rol, p in self._papeles().items()]
         return self.cat.opciones(cp["ref"], self.mod)
 
     def _papeles(self):

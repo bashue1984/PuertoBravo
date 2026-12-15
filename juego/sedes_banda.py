@@ -205,7 +205,9 @@ class Sedes(Subsistema):
                     barrio = ganada["barrio"]
                 elif libres:
                     suyos = [x for x in libres if (p.banda_de_barrio(x) if hasattr(p, "banda_de_barrio") else x.get("banda")) == b["nombre"]]
-                    barrio = random.Random(f"base:{getattr(p.j, 'semilla', 0)}:{b['nombre']}").choice(suyos or libres)["id"]
+                    if not suyos:
+                        continue
+                    barrio = random.Random(f"base:{getattr(p.j, 'semilla', 0)}:{b['nombre']}").choice(suyos)["id"]
                 else:
                     continue
                 out[lid] = (m.id, {"id": lid, "nombre": tr("La base de {banda}").format(banda=b["nombre"]), "tipo": "base_rival", "desc": tr("Una banda rival se reúne aquí."),
@@ -239,7 +241,7 @@ class Sedes(Subsistema):
             xy = ganada["xy"] if ganada else xy_guardado.get(clave)
             if lid in m.lugares:
                 lugar = m.lugares[lid]
-                if not xy or [lugar.x, lugar.y] == xy:
+                if (not xy or [lugar.x, lugar.y] == xy) and (ganada or not barrio or _barrio(m, lugar) == barrio):
                     lugar.nombre = lugar.d["nombre"] = dl["nombre"]
                     p.lugares[lid] = lugar
                     continue
@@ -251,8 +253,8 @@ class Sedes(Subsistema):
             d = dict(dl)
             d["xy"] = list(xy or [ancla.x, ancla.y])
             lugar = Lugar(d, m)
-            if xy_guardado.get(lid) and barrio and _barrio(m, lugar) != barrio:      # trasladada, o una base que estaba donde su banda no manda
-                xy_guardado.pop(lid, None)
+            if not ganada and ancla is not None and xy_guardado.get(clave) and barrio and _barrio(m, lugar) != barrio:      # trasladada, o una base que estaba donde su banda no manda
+                xy_guardado.pop(clave, None)
                 d["xy"] = [ancla.x, ancla.y]
                 lugar = Lugar(d, m)
                 xy = None

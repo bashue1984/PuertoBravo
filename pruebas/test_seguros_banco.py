@@ -9,12 +9,12 @@ from juego import golpes_oficios, menus_capo, menus_lugares, oficios_jugados, vi
 
 class SegurosBanco(TestCase):
     def setUp(self):
-        self.app = Mock(cfg={'menu_posicion': False, 'detalle_voz': 'poco'})
+        self.app = Mock(_espiritu_menus_permitidos=0, partida=None, cfg={'menu_posicion': False, 'detalle_voz': 'poco'})
         self.p = D(app=self.app, cfg={'credito': False, 'seguros': True}, en_servidor=False, hon=lambda: {'embargo': 0}, hon_cobro_txt=lambda: 'Sin pagos pendientes',
                    j=D(creditos=[], dinero=250, banco=1000, banda=0, vida_mas=D(seguros=[], deuda=0, cronica='')))
         self.vida = vida_mas.VidaMas(self.p)
         otros = {k: D(opciones_lugar=lambda _: []) for k in ('bano', 'votar', 'esquiva', 'joyas', 'seguridad', 'negocios', 'desgaste', 'mascotas', 'sedes')}
-        self.p.sis = D(vida_mas=self.vida, golpes_red=D(opciones_local=lambda *_: []), **otros)
+        self.p.sis = D(salud=D(inmune=lambda: False), vida_mas=self.vida, golpes_red=D(opciones_local=lambda *_: []), **otros)
         banco_intereses = patch.object(menus_lugares.banco_intereses, "ultimo_txt", return_value="Intereses")
         banco_intereses.start()
         self.addCleanup(banco_intereses.stop)

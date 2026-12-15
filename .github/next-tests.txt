@@ -326,3 +326,4 @@ pruebas/test_171_calle.py
 pruebas/test_cheats_calendario.py
 pruebas/test_posesion_trayectos.py
 pruebas/test_184_relevo_coherente.py
+pruebas/test_recibos_idiomas_comunidad.py

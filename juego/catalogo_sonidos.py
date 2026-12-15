@@ -178,11 +178,6 @@ SONIDOS = {
     "conducir": [
         ("crucero_fijar", tr("Velocidad fija puesta"), tr("Un clic y dos pitidos que suben: el coche se queda a la velocidad que has fijado, sin mantener la flecha arriba.")),
         ("crucero_soltar", tr("Velocidad fija quitada"), tr("Un clic y dos pitidos que bajan: la velocidad vuelve a ser libre. También cuando paras una ráfaga de disparos con una pulsación.")),
-        ("motor_coche_electrico", tr("Motor de coche eléctrico"), tr("Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.")),
-        ("motor_autobus_electrico", tr("Motor de autobús eléctrico"), tr("El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.")),
-        ("puerta_autobus_abrir", tr("La puerta del autobús se abre"), tr("El soplido del aire y el golpe de las hojas plegables: se abren las puertas del autobús en la parada.")),
-        ("puerta_autobus_cerrar", tr("La puerta del autobús se cierra"), tr("Un pitido corto, el siseo del aire y el golpe de goma de las hojas al juntarse: se cierran las puertas del autobús.")),
-        ("carga_electrica", tr("Cargar un vehículo eléctrico"), tr("El clic del conector, un pitido corto y el zumbido suave de la corriente: enchufas tu vehículo eléctrico al poste de carga.")),
         ("motor_coche", tr("Motor de coche"), tr("El motor de un coche. Sube de tono con la velocidad.")),
         ("motor_deportivo", tr("Motor de deportivo"), tr("El motor de un deportivo, más bronco que el de un coche normal.")),
         ("motor_superdeportivo", tr("Motor de superdeportivo"), tr("El motor de los superdeportivos, como el Zafiro Relámpago o el Tormenta Ónice: doce cilindros finos, más agudo y redondo que el de un deportivo.")),

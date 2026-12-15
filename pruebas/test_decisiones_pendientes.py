@@ -117,7 +117,7 @@ class Decisiones(TestCase):
         self.p.alc_resolver_asunto.assert_not_called()
         self.app.tecla(pygame.K_RETURN)
         self.app.pila[-1].opciones[1].accion()
-        self.p.alc_resolver_asunto.assert_called_once_with('puerto_bravo', 0, 0)
+        self.p.alc_resolver_asunto.assert_called_once_with('puerto_bravo', 0, 0, self.a)
 
     def test_pacto_lee_tres_mil_y_no_cobra_dos_veces(self):
         def pactar(mid, grupo):

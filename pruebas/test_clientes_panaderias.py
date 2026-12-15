@@ -57,7 +57,13 @@ def test_viaje_completo_compra_fisica_y_regreso_al_mismo_coche(robot, caso):
     assert v.conductor is q and q not in p.personas and v.pasajeros == [q]
     escena = abrir(robot, p, l)
     caja = p.sis.interiores_fisicos.caja
-    hasta(robot, lambda: q in escena.gente and caja.esperando(q))
+    class Viaje:
+        def __repr__(self):
+            return repr((r.get("fase"), r.get("ruta"), (v.x, v.y, getattr(v, "vel", 0)), (q.x, q.y),
+                         (l.x, l.y), q.necesidades_npc, q in escena.gente, v.plaza, escenario()))
+    def escenario():
+        return (p.mundo.id, p.dia, p.reloj, type(p.app.pila[-1]).__name__)
+    hasta(robot, lambda: q in escena.gente and caja.esperando(q), diagnostico=Viaje())
     assert v.conductor is None and v.plaza in p.plazas_activas and p.litros(v) < litros
     assert q.dinero == antes and not q.necesidades_npc.get("pagado")
     llegar(robot, escena, q, caja)
@@ -82,7 +88,7 @@ def test_no_compra_sin_fondos_ni_recibe_otra_cartera(robot, caso):
     antes = p.j.dinero
     robot.frames(20, dt=.05)
     s.poblar()
-    assert r["fase"] == "reposo" and v.conductor is None
+    assert r["fase"] == "reposo" and getattr(v, "conductor", None) is None
     assert s.actores[r["id"]] is q and q.dinero == q.tr_bolsillo["dinero"] == 0
     assert not getattr(q, "necesidades_compras", 0) and p.j.dinero == antes
 

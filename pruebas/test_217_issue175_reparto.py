@@ -257,7 +257,7 @@ def _antes(p, m, k, paso):
     """Lo que hacía el juego con un paso de diálogo antes del reparto: el nombre de quien juega en lo escrito para Dani, y
     la grabación de cada frase según su personaje, su trato y su voz."""
     return ([(p.txt_jugador(q), p.txt_jugador(tx)) for q, tx in paso["lineas"]],
-            voces.de_dialogo(m["id"], k, paso["lineas"], p.j) if p.voces_activas() else None)
+            voces.de_dialogo(m["id"], k, paso["lineas"], p.j, p=p) if p.voces_activas() else None)
 
 
 def test_las_misiones_de_serie_y_los_mods_de_serie_se_leen_y_suenan_como_antes(robot):

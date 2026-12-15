@@ -393,9 +393,12 @@ def main(args):
         comps.append(extra)
     cambios = []
     for cid, tipo, nombre, arch in comps:
-        arch = [a for a in arch if not MP.es_personal(destino_de(a))]
-        if not arch:
+        publicos = [a for a in arch if not MP.es_personal(destino_de(a))]
+        # No anunciar carpetas compuestas sólo por música privada. Un idioma
+        # declarado sin archivos sí genera manifiesto y debe validar su id.
+        if not publicos and (arch or tipo != "idioma"):
             continue
+        arch = publicos
         hu = huella(DIST, arch)
         antes = estado.get(cid, {})
         version = int(antes.get("version", 0)) + (0 if antes.get("huella") == hu else 1)
