@@ -33,6 +33,11 @@ def test_practica_con_personaje_local(data_temporal, app_robot, monkeypatch):
     c.abrir()
     tecla(app, pygame.K_RETURN)
     assert c.sesion.perfil == inicial
+    c.inventario()
+    filas = [o.texto_completo() for o in app.pila[-1].opciones]
+    assert any("equipo. 5" in item for item in filas)
+    assert any("conduccion. 4" in item for item in filas)
+    tecla(app, pygame.K_ESCAPE)
     nombre = app.cfg.obtener("general.nombre_jugador")
     c.mapas()
     assert len(app.pila[-1].opciones) >= 2
@@ -48,6 +53,7 @@ def test_practica_con_personaje_local(data_temporal, app_robot, monkeypatch):
     frames(app, 20)
     assert juego.ronda.iniciada and juego.yo.get("vivo")
     tecla(app, pygame.K_ESCAPE)
+    assert juego.red.grabador is None
     assert "Personaje y trucos" in app.pila[-1].opciones[1].texto_completo()
     tecla(app, pygame.K_DOWN)
     tecla(app, pygame.K_RETURN)

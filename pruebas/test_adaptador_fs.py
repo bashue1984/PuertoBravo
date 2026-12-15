@@ -287,3 +287,17 @@ def test_descubrimiento_local_y_rival_que_solo_se_oye():
         rival["detectado"] = False
     s.auto = True
     assert not r.recoger(3) and not r.recoger(automatico=True)
+
+
+def test_botiquin_reutilizable_exige_existencias_y_no_modifica_otros_perfiles():
+    f, s = Fuente(), _sesion()
+    r = A.Ronda(s, f, Fuente, CLASES)
+    r.paso([])
+    assert not s.reutilizar
+    s.reutilizar = True
+    s.perfil["objetos"]["botiquin"] = 0
+    assert not r.botiquin()
+    s.perfil["objetos"]["botiquin"] = 1
+    assert r.botiquin() and r.botiquin() and not r.botiquin()
+    assert s.perfil["salud"] == 100 and s.perfil["objetos"]["botiquin"] == 1
+    assert not _sesion().reutilizar

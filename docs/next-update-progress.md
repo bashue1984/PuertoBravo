@@ -2,6 +2,15 @@
 
 This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). The downloadable game remains at 1.8.6.1. Earlier notes below describe individual checkpoints in date order. Check the current workflow for the combined result.
 
+## Linked characters and town life
+
+- The [character guide](linked-characters.md) explains how to start in either game, resume each story independently and return cash, health and first aid changes. The optional linked edition adds a local, unranked practice mode and a shared locker. The military base also supports an optional verified download of the original 1.4.10 game. The original edition only offers a launch and an optional local result at the base.
+- The phone and laptop now offer **Communities, beliefs and politics**. Look for local meeting places and readings or open **Assembly and local chronicle**. In the present, choices involve shelter, a procession and airtime. In 1929 they concern a sanatorium review, a healer and historical records. Fictional community conflicts can escalate. Hear both sides, choose a response or request mediation. The results affect local trust, news and future options. Time in another era does not advance a pending dispute.
+- Local gatherings offer meals and events. Opening external readings is optional. Seven supernatural stories have their own witnesses and outcomes. The player enables each era separately. These systems use local decisions and chronicles. They do not yet simulate citywide street battles.
+- The Testament of Truth reader looks for a supplied collection in `data/truestar` or `truestar`. It skips the top-level Adult Feeling Easy Seminar folder and leaves the files untouched. Text and HTML previews are bounded. For recordings, Enter plays or pauses, Left and Right seek 30 seconds and Escape exits. No archive is bundled in this source update.
+- Parts of [1.8.7](upstream-review-1.8.7.md) have been integrated. All seven sound replacement guides now list 848 entries. The public download remains unchanged.
+- The [first official-source smoke test](https://github.com/bashue1984/PuertoBravo/actions/runs/49444461810) ran both menu paths and a local practice transfer with dummy audio and video. Check the latest branch run for the combined result. Testing of the packaged applications and live audio remains outstanding.
+
 ## Changes since the first route diagnostic
 
 - End turn can repeat school activities. School and home study can accelerate progress without a false absence. University enrolment, exams and family clinic visits have independent checks. The childhood news menu reads back events. A surviving parent or caregiver can take a guided walk around the child's home town.
@@ -10,7 +19,7 @@ This is a source checkpoint on [the development branch](https://github.com/bashu
 - In solo play, automatic pickup completes one accepted water cleanup without taking over an active mission. The workshop loans a real vehicle to the mechanic. F enters it and M offers its repair and tuning cheats. Actual repairs and beneficial improvements are checked once at handover. Manual labour takes time. An instant job does not advance the clock. Taking the car away requires confirmation and forfeits this job.
 - Former owners can run extended hours with low prices. Disabling the enforced-price cheat restores the manager's previous manual choices. Businesses can change trading mode and finance purchases. The optional shared inventory crosses between eras, respecting separate accounts, history and identity.
 - A captured rival headquarters can become a gang base, with one military designation. The optional handoff opens the separately installed Frente Sonoro through a confirmed offline launch and restores audio on return. Its process boundary has automated coverage only.
-- See the [review of the author's published 1.8.7](upstream-review-1.8.7.md). Integrating that release, checking components, broadening the range of mapped interiors, and completing the wider historical faction and library work remain separate tasks before publication decisions.
+- See the [review of the author's published 1.8.7](upstream-review-1.8.7.md). The rest of the upstream integration, component comparison, wider interior coverage and packaged checks remain open.
 
 ## Family time and continuity
 

@@ -24,7 +24,7 @@ class Sesion:
         self.perfil = deepcopy(perfil)
         self.base = _firma(anterior)
         self.pendiente = not perfil["revision"]
-        self.alias = self.auto = self.recuperar = False
+        self.alias = self.auto = self.recuperar = self.reutilizar = False
 
     @property
     def reemplaza(self):
@@ -133,7 +133,8 @@ class Ronda:
         inventario = self.sesion.perfil["objetos"]
         if not self.iniciada or s is None or s.vida >= self._maximo(s) or not inventario.get("botiquin"):
             return False
-        inventario["botiquin"] -= 1
+        if not self.sesion.reutilizar:
+            inventario["botiquin"] -= 1
         s.vida = min(self._maximo(s), s.vida + self._maximo(s) / 4)
         self.sesion.pendiente = True
         self._recordar(s)
@@ -196,6 +197,18 @@ class _AppLocal:
         self.cfg.quitar_forzadas()
         self.cfg.poner("general.nombre_jugador", _nombre(control.sesion.perfil), guardar=False)
 
+    def poner(self, pantalla):
+        # Intercalar la entrada antes de que el lector de pantalla diga cuántas hay.
+        partida = self.__dict__.get("_abriendo_pausa")
+        c = self.control
+        if partida is not None and isinstance(pantalla, c.u.m.Menu):
+            self._abriendo_pausa = None
+            ops = pantalla.opciones
+            ops.insert(1, c.u.m.Opcion(c.t("Personaje y trucos", "Character and cheats"),
+                                       lambda: c.menu_ronda(partida)))
+            pantalla.poner_opciones(ops)
+        self.control.app.poner(pantalla)
+
     def __getattr__(self, nombre):
         return getattr(self.control.app, nombre)
 
@@ -214,13 +227,11 @@ class _PartidaEnlace:
         fuente.oyentes.append(self.ronda.paso)
 
     def _pausa(self):
-        super()._pausa()
-        menu = self.app.pila[-1]
-        ops = menu.opciones
-        c = self.control
-        ops.insert(1, c.u.m.Opcion(c.t("Personaje y trucos", "Character and cheats"),
-                                   lambda: c.menu_ronda(self)))
-        menu.poner_opciones(ops)
+        self.app._abriendo_pausa = self
+        try:
+            super()._pausa()
+        finally:
+            self.app._abriendo_pausa = None
 
     def _cerrar_ronda(self):
         if self.ronda.paso in self.f.oyentes:
@@ -296,10 +307,15 @@ class Control:
             elif clave == "fs_documentos":
                 nombre = t("Documentos", "Documents")
             else:
-                continue
+                nombre = t("Objeto guardado, ", "Stored item, ") + clave.replace("_", " ")
             if cantidad:
                 filas.append(f"{nombre}. {cantidad}")
-        self.app.poner(m.Menu(self.app, t("Recuerdos de Frente Sonoro", "Frente Sonoro keepsakes"),
+        for clave, equipo in sorted(perfil["armas"].items()):
+            filas.append(t("Equipo guardado, ", "Stored equipment, ") + clave.replace("_", " ") +
+                         ". " + str(equipo["cargador"] + equipo["reserva"]))
+        for clave, valor in sorted(perfil["habilidades"].items()):
+            filas.append(t("Habilidad, ", "Skill, ") + clave.replace("_", " ") + f". {valor:g}")
+        self.app.poner(m.Menu(self.app, t("Taquilla compartida", "Shared locker"),
                               [m.Opcion(x, lambda x=x: self.decir(x)) for x in filas]))
 
     def _cambiar(self, accion):
@@ -387,7 +403,10 @@ class Control:
                               t("25 euros por rival visible, una vez por práctica.",
                                 "25 euros per visible opponent, once per round.")),
                 self._casilla("recuperar", t("Recuperar salud mientras estés en pie",
-                                             "Restore health while active"))]
+                                             "Restore health while active")),
+                self._casilla("reutilizar", t("Botiquín reutilizable", "Reusable first aid kit"),
+                              t("Necesitas al menos un botiquín y seguir en pie.",
+                                "You need at least one kit and must still be active."))]
 
     def menu_ronda(self, juego):
         m, t = self.u.m, self.t
@@ -405,7 +424,8 @@ class Control:
 
         ops = [m.Opcion(t("Robar al bot seleccionado", "Rob selected bot"), robar),
                m.Opcion(t("Usar un botiquín", "Use a first aid kit"), curar),
-               *self.trucos(), m.Opcion(self.resumen, self.inventario)]
+               *self.trucos(), m.Opcion(self.resumen, self.inventario),
+               m.Opcion(t("Enviar a Puerto Bravo", "Send to Puerto Bravo"), self.enviar)]
         self.app.poner(m.Menu(juego.app, t("Práctica sin clasificación", "Unranked practice"), ops))
 
     def mapas(self):
@@ -433,8 +453,8 @@ class Control:
                         m.Opcion(t("Práctica sin clasificación", "Unranked practice"), self.mapas),
                         *self.trucos(),
                         self._casilla("alias", t("Usar el nombre en campañas locales", "Use name in local campaigns"),
-                                      t("Elige Campañas en el menú principal. Solo cambia el nombre genérico.",
-                                        "Choose Campaigns in the main menu. Only the default name changes.")),
+                                      t("Elige Jugar y después Campañas. Solo cambia el nombre genérico.",
+                                        "Choose Play, then Campaigns. Only the default name changes.")),
                         m.Opcion(t("Enviar a Puerto Bravo", "Send to Puerto Bravo"), self.enviar)])
         return ops
 

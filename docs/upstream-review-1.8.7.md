@@ -4,6 +4,12 @@ Héctor published [1.8.7](https://github.com/hxebolax/PuertoBravo/releases/tag/v
 
 The comparison spans 217 commits and the GitHub file list stops at 300. Comparing the module trees by file hash found 265 changed game modules, 114 test files and 31 game data files. Of these, 118 game modules, 22 tests and seven data files already differed in both directions at the community checkpoint `26f80901`. Recompute before merging.
 
+## Community integration in progress
+
+The development branch has integrated selected changes for workshop tuning and persistence, electric vehicles, bus audio, family and successor choices, and Places categories. The community controls for vehicle travel, battery cheats, family continuity and prison access have their own tests. Five new vehicle sounds and all seven replacement guides are in the branch.
+
+Outstanding work includes the rest of the market, staff and stock changes, route and freight behaviours, race records, online and mod compatibility, and checking components and release packaging. The list below records the original review scope. It is not a claim that all 410 changed files have been merged.
+
 ## Integration order
 
 1. Reconcile the changed data, tests and editor support for electric vehicles, bus doors, driving records, market stock and workshop tuning. Verify the new tuning fields through parking, garage storage, saved games and historical crossings. Keep the separate player conversion prices.
@@ -13,4 +19,4 @@ The comparison spans 217 commits and the GitHub file list stops at 300. Comparin
 5. Check the upstream mod and server contracts separately from offline changes. Review the new hearse work, roadside visits, campaign data, town controls and race records with their native tests. Update in-game documentation and translated menus alongside the integrated features.
 6. Keep the community updater, signature verification, account boundaries, user music folders and local settings intact. Check component changes separately. Never publish an official binary as a community release.
 
-This is a source comparison. The complete 1.8.7 integration, component comparison, release tests and packaged game checks are still outstanding.
+The complete 1.8.7 integration, component comparison, release tests and packaged game checks are still outstanding.
