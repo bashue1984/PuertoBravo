@@ -8,6 +8,7 @@ import math
 
 import pygame
 import pytest
+from ayudas import partida
 from ayudas.menus import cambiar_opcion
 
 from juego import caos, config, menus_justicia as MJ
@@ -119,14 +120,21 @@ def _nadie_te_busca(robot, p, segundos=40):
 
 @pytest.mark.parametrize("como", ["detenido", "caido"])
 @pytest.mark.parametrize("opcion", [PRINCIPIO, CONTROL])
-def test_al_reintentar_tras_la_detencion_o_la_caida_nadie_te_busca(robot, datos_de_serie, como, opcion):
-    p = _empezar(robot)
+def test_al_reintentar_tras_la_detencion_o_la_caida_nadie_te_busca(robot, datos_de_serie, azar_fijo, como, opcion):
+    # Se simulan 40 segundos. Sin tráfico ni transeúntes que puedan resolver el segundo tramo por su cuenta.
+    p = partida(robot, dinero=5000)
+    robot.saltar_dialogos()
     _en_busqueda_en_el_ultimo_tramo(robot, p, "ir")
     menu = _detenido(robot, p) if como == "detenido" else _caido(robot, p)
     assert [_texto(o).split(" de la")[0] for o in menu.opciones][:2] == [CONTROL, PRINCIPIO]
     _elegir(robot, menu, opcion)
     assert p.mision and p.mision["def"]["id"] == "prueba_detenido"
     assert p.j.estrellas == 0 and p.j.puntos_busqueda == 0
+    if opcion == PRINCIPIO:
+        assert _hasta(robot, lambda: p.mision["paso"] == 1 and p.mision["enemigos"], 5)
+        assert any(not e.muerto and not getattr(e, "rendido", False) for e in p.mision["enemigos"])
+    else:
+        assert p.mision["paso"] == 2
     _nadie_te_busca(robot, p)
     assert p.mision and p.mision["paso"] == (2 if opcion == CONTROL else 1)
 
