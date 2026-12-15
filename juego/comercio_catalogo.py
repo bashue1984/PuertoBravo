@@ -20,6 +20,16 @@ class _Consulta(list):
     """Índice efímero de una consulta. Un identificador ambiguo nunca se ofrece."""
     def __init__(self, filas):
         super().__init__(filas)
+        self.productos = None
+        self.ofertas = {}
+        self.tipos = {}
+        self.negocios = None
+        if all(f.get("negocio") is None or isinstance(f["negocio"], str) for f in filas):
+            self.negocios = {}
+            for f in filas:
+                for ident in (f.get("lugar"), f.get("negocio")):
+                    if isinstance(ident, str):
+                        self.negocios.setdefault(ident, set()).add(f.get("negocio"))
         self.gestionados = {i for f in filas if not f.get("anexo")
                             for i in (f.get("lugar"), f.get("negocio")) if isinstance(i, str)}
         self.por_lugar = None
@@ -81,5 +91,9 @@ def negocio(p, l):
     comun = areas_catalogo.negocio(p, l)
     if comun is not None:
         return comun
-    ids = {s.get("negocio") for s in registros(p) if l.id in (s.get("lugar"), s.get("negocio"))}
+    indice = getattr(getattr(p, "_consulta_catalogo_comercio", None), "negocios", None)
+    if indice is not None and isinstance(l.id, str):
+        ids = indice.get(l.id, ())
+    else:
+        ids = {s.get("negocio") for s in registros(p) if l.id in (s.get("lugar"), s.get("negocio"))}
     return p.lug(next(iter(ids))) if len(ids) == 1 and None not in ids else None

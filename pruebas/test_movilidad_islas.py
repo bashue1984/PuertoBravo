@@ -95,7 +95,8 @@ def test_cruzar_orilla_nadar_bucear_y_salir_en_misma_isla(robot, infinito):
 def test_buceador_no_atraviesa_suelo_de_isla_hasta_salir_a_superficie(robot):
     p, isla, _ = _isla(robot)
     cx, cy, radio = float(isla["x"]), float(isla["y"]), float(isla["r"])
-    p.j.x, p.j.y = cx + radio + .01, cy
+    # La primera brazada acelerada avanza 2,125 mm. La orilla ya la bloquea.
+    p.j.x, p.j.y = cx + radio + .001, cy
     assert A.caer_al_agua(p, *p.pos())
     robot.tecla(pygame.K_x)
     xy = p.pos()

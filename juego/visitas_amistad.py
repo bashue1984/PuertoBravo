@@ -40,19 +40,7 @@ def _casa(p):
 def _dormir(p, infancia):
     if infancia:
         return p.sis.infancia._avanzar_reloj(480) >= 480 - 1e-7
-    dormido = 0.
-
-    def contar(horas=0., dormir=False):
-        nonlocal dormido
-        if dormir:
-            dormido += max(0., horas)
-
-    p.eventos.escuchar("pasar_horas", contar)
-    try:
-        p.pasar_horas(8, dormir=True)
-    finally:
-        p.eventos.dejar("pasar_horas", contar)
-    return dormido >= 8 - 1e-7
+    return AC.dormir_medido(p, 8)[1]
 
 
 def opciones(p):

@@ -348,6 +348,17 @@ def salir_de_menus(app, nueva):
     return True
 
 
+class MenuCesta(Menu):
+    """Un menú de productos: con las flechas izquierda y derecha se coge o se devuelve, y lo que se oye es lo que dice la
+    cesta, sin releer la opción encima."""
+
+    def tecla(self, ev):
+        if ev.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.opciones and self.opciones[self.i].ajuste:
+            self.opciones[self.i].ajuste(1 if ev.key == pygame.K_RIGHT else -1)
+        else:
+            super().tecla(ev)
+
+
 class Dialogo:
     """Escena de texto: Intro avanza, flecha arriba repite, Escape la salta entera.
 

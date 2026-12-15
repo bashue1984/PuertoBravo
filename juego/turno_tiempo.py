@@ -5,8 +5,7 @@ from contextvars import ContextVar
 import pygame
 
 from . import ciclo_vida, epocas, posesion_estado, trucos_tiempo
-from .compra import MenuCesta
-from .menus import Menu
+from .menus import Menu, MenuCesta
 
 _LIQUIDANDO = ContextVar("turno_liquidando", default=None)
 

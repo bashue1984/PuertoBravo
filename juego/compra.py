@@ -27,7 +27,7 @@ import pygame
 from . import sistemas, trucos_supervivencia as TS
 from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
-from .menus import Menu, Opcion
+from .menus import Menu, MenuCesta, Opcion
 
 AJ = Ajustes("cocina", {"capacidad_despensa": 30, "capacidad_nevera": 14, "nevera_grande": 10, "capacidad_encima": 20, "falta_prob": 10, "oferta_descuento": 25,
                         "prob_especial": 12, "prob_quemado": 14, "practica_plato": 5, "practica_especial": 15, "practica_quemado": 75, "bono_especial": 30,
@@ -276,6 +276,15 @@ class Compra:
 
     # ================================================================== productos y tiendas
     def producto(self, ident):
+        consulta = getattr(self, "_consulta_catalogo_comercio", None)
+        if consulta is not None and isinstance(ident, str):
+            if consulta.productos is None:
+                indice = {}
+                for prod in productos(self):
+                    if isinstance(prod["id"], str):
+                        indice.setdefault(prod["id"], prod)
+                consulta.productos = indice
+            return consulta.productos.get(ident)
         return next((x for x in productos(self) if x["id"] == ident), None)
 
     def tipo_tienda(self, l):
@@ -283,13 +292,19 @@ class Compra:
         l = PI.origen(self, l)
         if l is None or l.tipo != "tienda":
             return None
+        tipos_vistos = getattr(getattr(self, "_consulta_catalogo_comercio", None), "tipos", None)
+        if tipos_vistos is not None and id(l) in tipos_vistos:
+            return tipos_vistos[id(l)]
         tipos = tipos_tienda(self)
         nombre = l.nombre.lower()
         t = next((x for x in tipos if x["id"] == l.get("surtido")), None) if l.get("surtido") else None
         t = t or next((x for x in tipos if l.id in (x.get("lugares") or [])), None)
         t = t or next((x for x in tipos if any(str(w).lower() in nombre for w in (x.get("palabras") or []) if str(w).strip())), None)
         t = t or next((x for x in tipos if x.get("resto")), None)
-        return t if t and self.surtido(l, t) else None
+        tipo = t if t and self.surtido(l, t) else None
+        if tipos_vistos is not None:
+            tipos_vistos[id(l)] = tipo
+        return tipo
 
     def surtido(self, l, tipo=None):
         """Los pasillos de una tienda, cada uno con sus productos: [(pasillo, [productos])]. Sin pasillos con género, lista vacía."""
@@ -311,8 +326,18 @@ class Compra:
         l = PI.origen(self, l)
         if l is None or AJ("oferta_descuento") <= 0:
             return None
+        # Agotado y precio preguntan por la misma oferta para cada producto.
+        # Comparte solo el sorteo privado de cada tienda durante la consulta.
+        ofertas = getattr(getattr(self, "_consulta_catalogo_comercio", None), "ofertas", None)
+        if ofertas is not None:
+            clave = id(l), self.dia, str(self.j.semilla)
+            if clave in ofertas:
+                return ofertas[clave]
         genero = [x["id"] for _, lista in self.surtido(l) for x in lista]
-        return random.Random(f"{self.j.semilla}-{self.dia}-oferta-{l.id}").choice(genero) if genero else None
+        oferta = random.Random(f"{self.j.semilla}-{self.dia}-oferta-{l.id}").choice(genero) if genero else None
+        if ofertas is not None:
+            ofertas[clave] = oferta
+        return oferta
 
     def agotado(self, l, prod):
         """Hoy no queda de eso en esa tienda. Cambia cada día y en cada tienda; lo que está de oferta no se agota."""
@@ -967,17 +992,6 @@ class Tienda(sistemas.Local):
         if self.despedida:
             self.app.decir(self.despedida)
             self.despedida = None
-
-
-class MenuCesta(Menu):
-    """Un menú de productos: con las flechas izquierda y derecha se coge o se devuelve, y lo que se oye es lo que dice la
-    cesta, sin releer la opción encima."""
-
-    def tecla(self, ev):
-        if ev.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.opciones and self.opciones[self.i].ajuste:
-            self.opciones[self.i].ajuste(1 if ev.key == pygame.K_RIGHT else -1)
-        else:
-            super().tecla(ev)
 
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)

@@ -206,3 +206,5 @@ pruebas/test_alimentacion_alivio.py
 pruebas/test_alivio_actividades.py
 pruebas/test_alivio_resultados.py
 pruebas/test_nucleo_busqueda_actor.py
+pruebas/test_movilidad_islas.py
+pruebas/test_tutorial_combate.py

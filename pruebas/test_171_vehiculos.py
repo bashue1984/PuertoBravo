@@ -356,7 +356,12 @@ def test_el_resumen_de_la_mision_dice_lo_del_vehiculo(robot):
     if por_id["m06"] in p.misiones_disponibles():
         robot.tecla(pygame.K_m)
         _elegir(robot, "Misiones disponibles")
-        assert any("Te dejan un vehículo, Furgoneta de reparto" in o.texto for o in robot.app.pila[-1].opciones)
+        grupos = robot.app.pila[-1]
+        mid = p.lugares[por_id["m06"]["lugar"]].mapa
+        grupos.i = next(i for i, o in enumerate(grupos.opciones) if getattr(o, "localidad", None) == mid)
+        robot.tecla(pygame.K_RETURN)
+        assert any(getattr(o, "mision", None) is por_id["m06"] and "Te dejan un vehículo, Furgoneta de reparto" in o.texto
+                   for o in robot.app.pila[-1].opciones)
 
 
 def _mision_reparto(p, libre):

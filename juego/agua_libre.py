@@ -480,6 +480,10 @@ def nadar(self, dt):
         if self.mundo.transitable(nx, ny) or (not self.buceando and tierra_firme(self, nx, ny)):
             j.x, j.y = nx, ny
             AA._estres().aliviar_continuo(self, dt)
+        elif MM.cardinal(self):
+            # No se acumula velocidad empujando contra una orilla bajo el agua.
+            # Conservamos el crédito temporal de una pulsación manual.
+            self._marcha_fluida = None
         distancia = math.hypot(j.x - ox, j.y - oy)
         j.stats["metros_nadando"] = j.stats.get("metros_nadando", 0.0) + distancia
         if tierra_firme(self):

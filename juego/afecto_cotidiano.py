@@ -135,12 +135,8 @@ def comida(p, recibo, *, lugar=None):
     return premiar(p, lugar=lugar)
 
 
-def descansar(p, horas, *, lugar=None):
-    """El reloj puede detenerse antes del final. Revalidar también a los acompañantes."""
-    antes = list(_presentes(p, lugar)) if _actual(p) else []
-    if not antes or horas <= 0:
-        return p.pasar_horas(horas, dormir=True)
-    j, cuerpo = p.j, _vida(p)["jugador"]
+def dormir_medido(p, horas):
+    """Conserva el resultado del motor y suma los tramos realmente dormidos."""
     dormido = 0.
 
     def tiempo(horas=0., dormir=False):
@@ -154,6 +150,16 @@ def descansar(p, horas, *, lugar=None):
         resultado = p.pasar_horas(horas, dormir=True)
     finally:
         eventos.dejar("pasar_horas", tiempo)
+    return resultado, dormido >= horas - 1e-7
+
+
+def descansar(p, horas, *, lugar=None):
+    """El reloj puede detenerse antes del final. Revalidar también a los acompañantes."""
+    antes = list(_presentes(p, lugar)) if _actual(p) else []
+    if not antes or horas <= 0:
+        return p.pasar_horas(horas, dormir=True)
+    j, cuerpo = p.j, _vida(p)["jugador"]
+    resultado, completo = dormir_medido(p, horas)
     if completo and p.j is j and _vida(p).get("jugador") is cuerpo and _actual(p):
         premiar(p, [r for r in _presentes(p, lugar) if any(f is r for f in antes)])
     return resultado
