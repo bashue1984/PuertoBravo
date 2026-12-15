@@ -182,14 +182,14 @@ def quitar(p, v, motivo, texto=None):
 def reanudar(p, v):
     """La Y, con el piloto quitado a mano en este barco o aparato y el piloto del GPS aún puesto: vuelve a llevarlo. True si lo ha hecho."""
     pil = de(v)
-    if pil is None or pil.estado != "cancelado" or not p.cfg["piloto_gps"] or not p.gps:
+    if pil is None or pil.estado != "cancelado" or pil.motivo == "sin_destino" or not p.cfg["piloto_gps"] or not p.gps:
         return False
     pil.estado, pil.motivo, pil.clave, pil.dicho = "navega", "", None, ""
     p.decir(tr("El piloto vuelve a llevarlo hacia {nombre}.").format(nombre=p.gps.get("nombre", tr("el destino"))), True)
     return True
 
 
-def paso(p, v, dt, teclas, ruta_agua):
+def paso(p, v, dt, teclas, ruta_agua, *, convertido=False):
     """Un fotograma del piloto en el agua o en el aire. True si este fotograma conduce él."""
     aire = bool(v.modelo.get("vuela"))
     pil = de(v)
@@ -198,24 +198,29 @@ def paso(p, v, dt, teclas, ruta_agua):
             quitar(p, v, "sin_destino")
             v.vel = 0.0
         return False
+    if aire and (getattr(v, "fase", "tierra") != "vuelo" or float(getattr(v, "alt", 0.0)) <= 0):
+        return False                                             # también en vuelo sencillo: despega con D y aterriza a mano
     if pil is None:
         pil = v.piloto_gps = Piloto()
     pil.ruta_agua = ruta_agua
     if any(k in teclas for k in MANUAL):                         # tus manos mandan, al momento y sin pelear
-        quitar(p, v, "mano", tr("Tomas el mando: el piloto se quita. La Y lo vuelve a poner."))
+        if not convertido:                                       # en un vehículo convertido la flecha solo manda mientras se pulsa
+            quitar(p, v, "mano", tr("Tomas el mando: el piloto se quita. La Y lo vuelve a poner."))
         return False
     if pil.estado == "cancelado":
         if pil.motivo == "mano":
             return False
         pil.estado, pil.motivo = "navega", ""                    # se quitó al quitar el destino o el piloto: con los dos puestos, sigue
-    if aire and p.vuelo_real() and getattr(v, "fase", "vuelo") != "vuelo":
-        return False                                             # despegar y aterrizar, a mano
     g = p.gps
     sigue = g.get("sigue") or g.get("cosa")
     meta = (sigue.x, sigue.y) if sigue is not None and hasattr(sigue, "x") else tuple(g["dest"])
     clave = (p.mundo.id, aire)
-    if pil.clave != clave or pil.destino is None or math.hypot(meta[0] - pil.destino[0], meta[1] - pil.destino[1]) > 8.0:
-        pil.clave, pil.destino = clave, (float(meta[0]), float(meta[1]))     # un destino que se mueve poco no recalcula nada
+    radio = float(g.get("radio") or 12.0)
+    # Un cambio de posición después de llegar (por ejemplo, un traslado) no debe dejarlo parado para siempre.
+    fuera = pil.estado == "llegado" and math.hypot(meta[0] - v.x, meta[1] - v.y) > radio
+    if (pil.clave != clave or pil.destino is None or fuera
+            or math.hypot(meta[0] - pil.destino[0], meta[1] - pil.destino[1]) > (0.0 if aire else min(8.0, radio))):
+        pil.clave, pil.destino = clave, (float(meta[0]), float(meta[1]))
         pil.estado, pil.motivo, pil.esperado = "navega", "", None
         if not _calcular(p, v, pil, aire, ruta_agua):
             _pausar(p, v, pil, "sin_camino", tr("El piloto no encuentra un camino por el agua hasta ese destino."))
@@ -270,7 +275,7 @@ def paso(p, v, dt, teclas, ruta_agua):
     fx, fy = pil.ruta[-1]
     d = math.hypot(tx - v.x, ty - v.y)
     falta = math.hypot(fx - v.x, fy - v.y)
-    if len(pil.ruta) == 1 and falta <= float(g.get("radio") or 12.0):
+    if len(pil.ruta) == 1 and falta <= radio:
         v.vel = 0.0
         pil.estado, pil.motivo, pil.esperado = "llegado", "", (v.x, v.y)
         pil.dicho = "llegado"
@@ -279,6 +284,29 @@ def paso(p, v, dt, teclas, ruta_agua):
         return True
     # el timón: hacia el punto, con un giro máximo por segundo
     pil.rumbo_deseado = math.degrees(math.atan2(tx - v.x, ty - v.y)) % 360
+    giro = 0.0
+    if aire and convertido:
+        # El truco conserva el rumbo directo y la velocidad punta del vehículo de origen.
+        pil.limite = 1.0
+        v.rumbo = pil.rumbo_deseado
+        v.vel = min(vmax, max(3.0, d), abs(v.vel) + float(v.modelo["acel"]) * dt)
+    else:
+        giro = _timon(v, pil, dt, vmax, falta)
+    if aire:
+        # La altura y el consumo ya los lleva vuelo_controles. Respetar la frontera y la travesía manuales.
+        x0, y0 = v.x, v.y
+        v.vel = min(v.vel, d / dt) if dt > 0 else 0.0
+        p._conducir_libre(v, dt, frozenset())
+        p.j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
+    else:
+        _navegar(p, v, dt, d, tx, ty, giro)
+    pil.esperado = (v.x, v.y)
+    if v.canal:
+        v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / max(1, v.modelo["vel_max"])))
+    return True
+
+
+def _timon(v, pil, dt, vmax, falta):
     giro = _angulo(v.rumbo, pil.rumbo_deseado)
     v.rumbo = (v.rumbo + max(-GIRO * dt, min(GIRO * dt, giro))) % 360
     # el acelerador: hasta su tope, más despacio al girar mucho y al acercarse al final, sin tirones
@@ -288,18 +316,18 @@ def paso(p, v, dt, teclas, ruta_agua):
     vel = abs(v.vel)
     vel = min(obj, vel + acel * dt) if vel < obj else max(obj, vel - acel * FRENO * dt)
     v.vel = vel
-    paso_ = min(d, vel * dt) if abs(giro) < 1.0 else vel * dt
+    return giro
+
+
+def _navegar(p, v, dt, d, tx, ty, giro):
+    paso_ = min(d, v.vel * dt) if abs(giro) < 1.0 else v.vel * dt
     rad = math.radians(v.rumbo)
     nx, ny = v.x + math.sin(rad) * paso_, v.y + math.cos(rad) * paso_
-    if not _libre(p.mundo, aire, nx, ny):                        # girando, el casco rozaría tierra: recto al punto, que es agua
+    if not _libre(p.mundo, False, nx, ny):                        # girando, el casco rozaría tierra: recto al punto, que es agua
         nx, ny = v.x + (tx - v.x) / max(d, 0.01) * min(d, paso_), v.y + (ty - v.y) / max(d, 0.01) * min(d, paso_)
-    if _libre(p.mundo, aire, nx, ny):
+    if _libre(p.mundo, False, nx, ny):
         v.x, v.y = nx, ny
         p.j.stats["metros_coche"] += paso_
-    pil.esperado = (v.x, v.y)
-    if v.canal:
-        v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / max(1, v.modelo["vel_max"])))
-    return True
 
 
 def al_volver(p):

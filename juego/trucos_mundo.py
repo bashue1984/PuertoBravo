@@ -168,6 +168,7 @@ def volar_sincronizar(p):
             return
         en_agua = agua_libre.en_agua(p, viejo)
         altura = -agua_libre.profundidad(viejo) if en_agua else 0.0
+        viejo.piloto_gps, viejo._truco_pilota = None, False
         viejo.modelo = getattr(viejo, "_truco_modelo", viejo.modelo)
         vehiculo_ajustado.aplicar(viejo, vehiculo_ajustado.ajuste(viejo))      # lo ajustado mientras volaba no se pierde
         viejo.alt, viejo.fase = altura, "tierra"
@@ -180,6 +181,7 @@ def volar_sincronizar(p):
         return
     if v is not None and viejo is None and quiere and not v.modelo.get("vuela") and not getattr(v, "volando", False):
         altura = -agua_libre.profundidad(v) if agua_libre.en_agua(p, v) else 0.0
+        v.piloto_gps, v._truco_pilota = None, False
         v._truco_modelo = v.modelo
         v.modelo = dict(v.modelo, vuela=True)                    # una copia para este vehículo: el modelo de los demás no cambia
         # La capacidad de vuelo no es un despegue ni una salida del agua. Poner
@@ -282,7 +284,8 @@ def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000, margen=0.0):
 
 def piloto_tipo(p, v):
     """El GPS normal también lleva lo convertido en aeronave, mientras siga ese truco."""
-    if v is None or v is not p.j.veh:
+    # La navegación admite un casco explícito sin asiento y nunca sustituye al vehículo ocupado.
+    if v is None or (p.j.veh is not None and v is not p.j.veh):
         return None
     if v.modelo.get("vuela"):
         convertido = (p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
@@ -294,72 +297,24 @@ def piloto_tipo(p, v):
 
 
 def pilotar(p, v, dt, teclas):
-    """El piloto del GPS para barcos y aviones (con su truco, o con la opción piloto_todos). True si este fotograma conduce él."""
-    import pygame
+    """El piloto compartido conserva la ruta de cada vehículo, incluso al volver al servidor."""
+    if v is None or (p.j.veh is not None and v is not p.j.veh):
+        return False
     tipo = piloto_tipo(p, v)
-    aire = tipo == "aire"
-    if (tipo is None or not p.piloto_puesto() or not p.gps
-            or p.gps.get("mapa", p.mundo.id) != p.mundo.id
-            or v.muerto or v.ardiendo >= 0 or getattr(v, "motor_apagado", False)):
+    if (tipo is None or (p.gps and p.gps.get("mapa", p.mundo.id) != p.mundo.id)
+            or getattr(v, "muerto", False) or getattr(v, "ardiendo", -1) >= 0
+            or getattr(v, "motor_apagado", False)):
+        piloto_vehiculos.quitar(p, v, "sin_destino")
         if getattr(v, "_truco_pilota", False):
             v._truco_pilota = False
             v.vel = 0.0
         return False
-    if any(k in teclas for k in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_SPACE)):
-        return False                                             # tus manos mandan
-    if aire and (getattr(v, "fase", "tierra") != "vuelo" or float(getattr(v, "alt", 0.0)) <= 0):
-        return False                                             # despegar y aterrizar, a mano
-    g = p.gps
-    sigue = g.get("sigue") or g.get("cosa")
-    meta = (sigue.x, sigue.y) if sigue is not None and hasattr(sigue, "x") else tuple(g["dest"])
-    clave = (p.mundo.id, round(meta[0]), round(meta[1]), aire)
-    if getattr(v, "_truco_ruta_clave", None) != clave:
-        v._truco_ruta = [meta] if aire else _ruta_agua(p.mundo, (v.x, v.y), meta)
-        v._truco_ruta_clave = clave
-        v._truco_llegado = False
-        if not v._truco_ruta:
-            p.decir(tr("El piloto no encuentra un camino por el agua hasta ese destino."), True)
-    ruta = v._truco_ruta
-    v._truco_pilota = True
-    if v._truco_llegado and math.hypot(meta[0] - v.x, meta[1] - v.y) > float(g.get("radio") or 12.0):
-        v._truco_llegado = False                                # volver a ponerlo tras alejarse a mano sigue el mismo destino
-    if not ruta or v._truco_llegado:
-        v.vel = 0.0
-        return True
-    while len(ruta) > 1 and math.hypot(ruta[0][0] - v.x, ruta[0][1] - v.y) < 3.0:
-        ruta.pop(0)
-    tx, ty = ruta[0]
-    d = math.hypot(tx - v.x, ty - v.y)
-    if len(ruta) == 1 and d <= float(g.get("radio") or 12.0):
-        v.vel = 0.0
-        v._truco_llegado = True
-        p.app.son("llegada")
-        p.decir(tr("El piloto se detiene en {nombre}.").format(nombre=g.get("nombre", "")) + (tr(" Para aterrizar, la F.") if aire else ""), True)
-        return True
-    if not aire and not p.gastar_combustible(v, dt):
-        v.vel = 0.0
-        return True
-    convertido = (aire and p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
-                  and getattr(v, "alt", 0) > 0 and getattr(v, "fase", "tierra") == "vuelo")
-    vel = min(float(v.modelo["vel_max"]) * (1.0 if convertido else 0.7), max(3.0, d))
-    v.vel = min(vel, abs(v.vel) + float(v.modelo["acel"]) * dt)
-    paso_ = min(d, v.vel * dt)
-    nx, ny = v.x + (tx - v.x) / d * paso_, v.y + (ty - v.y) / d * paso_
-    v.rumbo = math.degrees(math.atan2(tx - v.x, ty - v.y)) % 360
-    x0, y0 = v.x, v.y
-    if aire:
-        # La misma frontera y travesía que al pilotar a mano; nunca se sale del mapa por asignar x/y.
-        v.vel = min(v.vel, d / dt) if dt > 0 else 0.0
-        p._conducir_libre(v, dt, frozenset())
-    elif p.mundo.transitable(nx, ny):
-        v.x, v.y = nx, ny
+    convertido = tipo == "aire" and p.tr_volador is v and getattr(v, "_truco_modelo", None) is not None
+    conduce = piloto_vehiculos.paso(p, v, dt, teclas, _ruta_agua, convertido=convertido)
+    v._truco_pilota = conduce
+    if conduce and tipo == "agua":
         v.dir = M.dir_de_rumbo(v.rumbo)
-    else:
-        v._truco_ruta_clave = None                               # algo en medio: se vuelve a calcular la ruta
-    p.j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
-    if v.canal:
-        v.canal.tono(v.modelo["tono"] * (0.6 + 1.3 * abs(v.vel) / max(1, v.modelo["vel_max"])))
-    return True
+    return conduce
 
 
 # ====================================================================== las armas de los trucos

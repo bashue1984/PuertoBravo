@@ -69,7 +69,7 @@ from . import agente, recompensas
 from . import desguace
 from . import desapariciones_noticias
 from . import loteria, familia_origen, patrimonio_epocas as PE
-from . import oficios_jugados, areas_servicio
+from . import oficios_jugados
 from . import tragaperras
 from . import menus_carretera
 from . import vehiculos_electricos as EL
@@ -89,7 +89,7 @@ def _ampliar_edificio(p, l, menu):
     ciclo_vida.opciones_lugar(p, l, menu)
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
-    ampliar_menu(menu, "areas_servicio", lambda: areas_servicio.opciones_lugar(p, l))
+    # Los turnos de las áreas ya los aporta oficios_jugados.extras, incluso al refrescar el menú.
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
     ampliar_menu(menu, "produccion_sustancias", lambda: p.sis.produccion_sustancias.opciones_lugar(l))
     ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
@@ -1450,9 +1450,9 @@ def _taxi(p, l):
         menu_viaje(p)
     llaves = taxi_alquilado.opciones_parada(p, l, lambda: app.cerrar(m))      # con sus llaves, para devolverlo (taxi_alquilado.py)
     m = _menu_lugar(p, l, [Opcion(tr("Que te lleven a otro lugar"), viajar,
-                                  ayuda=tr("Eliges el destino y el taxi te lleva. El precio depende de la distancia, y pasa el tiempo del viaje. No te llevan si te busca la policía ni durante una misión.")),
-                           Opcion(tr('Alquilar un taxi para trabajar de taxista: {precio} euros').format(precio=(p.precio('alquiler_taxi', 40))), alquilar,
-                                  ayuda=tr("Te dejan un taxi aparcado en la calle. Súbete con F y pulsa J para empezar a hacer carreras y cobrar por cada una."))] + otros)
+                                  ayuda=tr("Eliges el destino y el taxi te lleva. El precio depende de la distancia, y pasa el tiempo del viaje. No te llevan si te busca la policía ni durante una misión."))]
+                    + (llaves or [Opcion(tr('Alquilar un taxi para trabajar de taxista: {precio} euros').format(precio=(p.precio('alquiler_taxi', 40))), alquilar,
+                                         ayuda=tr("Te dejan un taxi aparcado en la calle. Súbete con F y pulsa J para empezar a hacer carreras y cobrar por cada una."))]) + otros)
 
 
 def _carrera(p, l):

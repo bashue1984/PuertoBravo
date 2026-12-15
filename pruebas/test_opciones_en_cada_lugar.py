@@ -88,8 +88,18 @@ def test_sin_la_opcion_no_salen_y_la_plaza_mayor_se_queda_sin_menu(robot, monkey
         t = _textos(_entrar(robot, p, p.lugares[ident]))
         assert not any(x.startswith(("Alquilar un", "Jugar un partido de fútbol")) for x in t), t
         al_juego(robot)
-    if not oficios_jugados.extras(p, p.lugares["plaza_mayor"]):
-        assert _entrar(robot, p, p.lugares["plaza_mayor"]) is None
+    plaza = p.lugares["plaza_mayor"]
+    # En la edición comunitaria se puede beber también sin tener sed ni activar vida realista.
+    assert p.tiene_fuente(plaza)
+    m = _entrar(robot, p, plaza)
+    assert _textos(m).count("Beber agua de la fuente") == 1
+    assert not any(x.startswith(("Alquilar un", "Alquilar una", "Jugar un partido de fútbol")) for x in _textos(m))
+    elegir(robot, "Beber agua de la fuente")
+    assert "Bebes agua fresca" in robot.dicho()
+    al_juego(robot)
+    if not oficios_jugados.extras(p, plaza):
+        monkeypatch.setattr(type(p), "tiene_fuente", lambda self, l: False)
+        assert _entrar(robot, p, plaza) is None
         assert "delfines" in robot.dicho()
 
 

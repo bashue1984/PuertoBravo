@@ -832,11 +832,12 @@ class Conduccion:
             v.piloto_gps = None                                  # el piloto del agua y del aire empieza de cero (piloto_vehiculos.py)
             if not self.cfg["piloto_gps"]:
                 self.decir(tr("Piloto del GPS desactivado."), True)
+            elif (piloto_vehiculos.activo(self) and self.tr_volador is not v
+                  and (v.modelo.get("barco") or v.modelo.get("vuela") or self.mundo.tipo == "mar")):
+                self.decir(piloto_vehiculos.aviso_y(self, v), True)              # también en el agua y en el aire (issue 156)
             elif trucos_mundo.piloto_tipo(self, v):
                 self.decir(tr("Piloto del GPS activado: dirige el vehículo hasta el destino marcado. Con cualquier flecha o el espacio mandas tú.")
                            + (tr(" Para despegar y aterrizar, usa los mandos de vuelo.") if v.modelo.get("vuela") else ""), True)
-            elif (v.modelo.get("barco") or v.modelo.get("vuela") or self.mundo.tipo == "mar") and piloto_vehiculos.activo(self):
-                self.decir(piloto_vehiculos.aviso_y(self, v), True)              # también en el agua y en el aire (issue 156)
             elif v.modelo.get("barco") or self.mundo.tipo == "mar":
                 self.decir(tr("Piloto del GPS activado, pero en el agua no conduce: solo en tierra."), True)
             elif v.modelo.get("vuela"):
