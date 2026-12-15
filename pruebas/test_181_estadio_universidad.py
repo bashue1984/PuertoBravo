@@ -121,8 +121,12 @@ def test_la_liga_se_juega_sola_y_siempre_igual(robot):
 
 def test_final_de_temporada_con_ascenso_y_nueva_temporada(robot):
     p = _partida(robot)
+    # La fuerza afecta a las probabilidades. Fijar la misma temporada
+    # para que los partidos y el calendario reales se puedan reproducir.
+    p.j.semilla = 20261215
+    p._est_cache.clear()
     st = p.est()
-    st["fuerza"] = 99.0                                       # el equipo de su vida: lo gana todo
+    st["fuerza"] = 99.0
     n = p.est_jornadas()
     p.dia = p.est_dia(n - 1) + 1
     tabla = p.est_clasificacion()
@@ -138,6 +142,10 @@ def test_final_de_temporada_con_ascenso_y_nueva_temporada(robot):
 
 def test_descenso_y_varias_temporadas_seguidas(robot):
     p = _partida(robot)
+    # La fuerza afecta a las probabilidades. Fijar la misma temporada
+    # para que los partidos y el calendario reales se puedan reproducir.
+    p.j.semilla = 20261215
+    p._est_cache.clear()
     st = p.est()
     st["liga"] = 1
     st["fuerza"] = 5.0
