@@ -116,3 +116,40 @@ def test_sede_sin_suma_repetida_y_sin_red(robot, monkeypatch, tmp_path):
     assert valor == sede["resistencia"] > 20
     p.en_servidor = True
     assert not F.opcion(p, factor=1.) and not F.conceder(p)
+
+
+def test_portatil_cambia_solo_la_edicion_y_deja_la_plaza_en_la_base(robot, monkeypatch, tmp_path):
+    p = partida(robot, monkeypatch, tmp_path)
+    p.truco_hacer("todas_las_armas")
+    fijo = next(k for k, (_, tipo) in p.datos["coleccion_frente"].items() if tipo == "fijo")
+    sede = {"resistencia": 40, "exposicion_frente": fijo}
+    antes = json.loads(json.dumps(p.j.armas))
+    F.opcion(p)[0].accion()
+    _elegir(robot, "Instalaciones fijas")
+    _elegir(robot, "Costa")
+    assert p.app.pila[-1].titulo.startswith("Edición portátil")
+    ficha = next(F._bases(p, False))
+    robot.tecla(pygame.K_RETURN)
+    assert F.nombre(p, ficha).startswith("Edición portátil")
+    assert p.j.armas == antes
+    assert "Costa" in F.opcion(p, sede=sede, vigente_sede=lambda: True)[0].texto
+    assert sede == {"resistencia": 40, "exposicion_frente": fijo}
+
+
+def test_al_cargar_datos_solo_nombres_locales_fuera_del_servidor(tmp_path, monkeypatch):
+    from juego import flota_local, mundo, rutas
+
+    carpeta(tmp_path)
+    real = rutas.base
+    monkeypatch.setattr(C, "carpetas", lambda base: iter([tmp_path / "data" / "catalogos_locales" / "FrenteSonoro"]))
+    d = mundo.cargar_datos()
+    assert rutas.base is real
+    assert len(d["coleccion_frente"]) == 4
+    assert set(d["nombres_flota_local"]) == {"agua", "tierra", "aire"}
+    modelos = flota_local.Catalogo(((x["id"], x) for x in d["vehiculos"]), nombres=d["nombres_flota_local"])
+    for familia in ("fl_verbena", "fl_mirlo", "fl_estela"):
+        par, = modelos.etiquetas(familia)
+        assert par[0] in d["solo_sin_conexion"]["vehiculos"]
+        assert modelos[par[0]]["nombre"].startswith("Costa")
+    for dl in (mundo.cargar_datos(traducir=False), mundo.cargar_datos(con_mods=False)):
+        assert "coleccion_frente" not in dl and not dl.get("nombres_flota_local")

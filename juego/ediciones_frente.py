@@ -36,9 +36,12 @@ def nombre(p, ficha):
     d = _coleccion(p)
     token = d.get("elegidas", {}).get(ficha["id"])
     par = p.datos["coleccion_frente"].get(token)
-    if par and par[1] == "personal" and token in d.get("propias", {}):
+    if par and token in d.get("propias", {}):
+        edicion = par[0]
+        if par[1] == "fijo":
+            edicion = tr("Edición portátil de {nombre}").format(nombre=edicion)
         return tr("{edicion}. Modelo de Puerto Bravo, {nombre}").format(
-            edicion=par[0], nombre=ficha["nombre"])
+            edicion=edicion, nombre=ficha["nombre"])
     return ficha["nombre"]
 
 
@@ -127,8 +130,9 @@ def menu(p, catalogo, vigente, filas, factor, sede):
                 app.decir(tr("{nombre}. Resistencia de la base, {n}.").format(
                     nombre=etiqueta, n=sede["resistencia"]), True)
             return
-        if tipo == "fijo" and not tienda:
-            return app.decir(tr("Elige esta instalación en tu base militar."), True)
+        portatil = tipo == "fijo" and not tienda
+        if portatil:
+            etiqueta = tr("Edición portátil de {nombre}").format(nombre=etiqueta)
 
         def elegir(a, coste):
             if not en(m) or token not in filas(tipo):
@@ -156,14 +160,16 @@ def menu(p, catalogo, vigente, filas, factor, sede):
                 app.decir(tr("En tu colección. {nombre}").format(nombre=etiqueta), True)
 
         ops = []
-        for a in ([None] if tipo == "fijo" else _bases(p, tienda)):
+        for a in ([None] if tipo == "fijo" and tienda else _bases(p, tienda)):
             etiqueta_base = a["nombre"] if a is not None else tr("Instalación para la base")
             coste = _precio(p, a, factor) if tienda else 0
             texto = tr("{nombre}. {precio} euros").format(nombre=etiqueta_base, precio=coste) if tienda else etiqueta_base
             ops.append(Opcion(texto, lambda ficha=a, n=coste: elegir(ficha, n)))
         if not ops:
             return app.decir(tr("No tienes un modelo compatible de Puerto Bravo."), True)
-        m = Menu(app, etiqueta, ops, intro=tr("Elige una ficha de Puerto Bravo. Escape cancela."))
+        intro = (tr("Solo cambia el nombre de un modelo que tienes. La plaza fija sigue en la base.")
+                 if portatil else tr("Elige una ficha de Puerto Bravo. Escape cancela."))
+        m = Menu(app, etiqueta, ops, intro=intro)
         app.abrir(m)
 
     def pagina(tipo, claves, origen):
