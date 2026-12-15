@@ -330,7 +330,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.walkman_al_empezar()
         if self.veh_guardado:
             d = self.veh_guardado
-            v = self._veh_de_dict(dict(d, modelo=d.get("modelo")), self.j.x, self.j.y)
+            v = self.veh_guardado_de_dict(d)
             if d.get("mio"):
                 v.mio, v.mio_n = True, int(d["mio"]) if isinstance(d["mio"], (int, float)) else 1
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo

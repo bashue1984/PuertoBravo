@@ -33,7 +33,8 @@ import random
 from .trucos_ajustes import AJ
 from .entidades import Vehiculo
 from . import realismo_vehiculos, nucleo_combate as NC
-from . import sistemas
+from types import SimpleNamespace
+from . import sistemas, astillero, vehiculo_ajustado, ajustes_vehiculo
 from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
@@ -105,6 +106,7 @@ TIPOS = {
     "personas_cercanas": (M, "solo"), "hacer_aparecer": (M, "solo"), "quitar_caidos": (A, "solo"), "despejar_civiles": (A, "solo"),
     # vehículos
     "reparar_vehiculo": (A, "servidor"), "llenar_combustible": (A, "servidor"), "quitar_averias": (A, "servidor"), "mejoras_al_maximo": (A, "amigos"),
+    "mejoras_al_maximo_todos": (A, "amigos"),
     "traer_vehiculo": (M, "amigos"), "vehiculos_cercanos": (M, "solo"), "ajustar_vehiculo": (M, "amigos"), "hacer_mio": (A, "amigos"),
     "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "convertir_vehiculo": (I, "solo"), "vehiculo_indestructible": (I, "personaje"),
     "combustible_infinito": (I, "servidor"), "volar_con_cualquiera": (I, "solo"), "entrar_en_cualquiera": (I, "solo"),
@@ -1137,9 +1139,101 @@ def _a_mejoras_al_maximo(p, t):
     v = p.j.veh
     if v is None:
         raise _NoSePuede(tr("Súbete antes al vehículo que quieras mejorar."))
-    sistemas.poner(v, {k: sistemas.niveles(k) for k in sistemas.MEJORAS})
+    if v.modelo.get("barco"):
+        if not astillero.activo(p):
+            raise _NoSePuede(tr("Los barcos se mejoran en el astillero, y está apagado en Opciones."))
+        if not p.ast_mio(v):
+            raise _NoSePuede(tr("Este barco no es tuyo: el astillero solo trabaja en los barcos que compras en una náutica."))
+        if not _barco_al_maximo(p, v):
+            raise _NoSePuede(tr("{nombre} ya lleva todas las mejoras del astillero al máximo.").format(nombre=v.nombre))
+        return tr("{nombre} lleva todas las mejoras del astillero al máximo. Se guardan con tu barco.").format(nombre=v.nombre)
+    cambiado = _vivo_al_maximo(p, v) or v.salud < v.salud_max
     v.salud = v.salud_max
-    return tr("{nombre} lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre)
+    suyo = ajustes_vehiculo.registrar(p, v)      # como en el taller: lo que mejoras es tuyo y no se pierde en la calle
+    if suyo:
+        v.robado = False
+    elif not cambiado:
+        raise _NoSePuede(tr("{nombre} ya lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre))
+    return (tr("{nombre} lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre)
+            + (" " + tr("Queda a tu nombre: se guarda con sus mejoras y lo tienes en Mis vehículos.") if suyo else ""))
+
+
+def _vivo_al_maximo(p, v):
+    """Un vehículo de la calle con todas las mejoras del taller que le valen al máximo. True si ha cambiado algo."""
+    nuevas = tuneo.al_maximo(p, getattr(v, "_truco_modelo", None) or v.modelo, getattr(v, "mejoras", None))
+    if nuevas == dict(getattr(v, "mejoras", None) or {}):
+        return False
+    sistemas.poner(v, nuevas)                                   # la resistencia que da el blindaje se suma a la que tenía
+    if v.canal and v is p.j.veh:                                # el escape nuevo se oye ya
+        v.canal.volumen(0.42 * sistemas.factor_motor_volumen(v))
+    return True
+
+
+def _barco_al_maximo(p, v=None, b=None):
+    """Tu barco (el que llevas, o su ficha en un amarre) con todas las mejoras del astillero al máximo. True si ha cambiado."""
+    b = p.j.barco_actual if b is None else b
+    nuevas = astillero.al_maximo(b.get("astillero"))
+    if nuevas == dict(b.get("astillero") or {}):
+        return False
+    b["astillero"] = nuevas                                     # en su ficha: al amarrarlo y al guardar la partida, siguen
+    if v is not None:
+        antes = float(v.salud_max)
+        v.mejoras_barco = dict(nuevas)
+        v.salud_max = float(v.modelo["salud"]) * sistemas.factor_blindaje(v)
+        v.salud = min(v.salud_max, float(v.salud) + max(0.0, v.salud_max - antes))
+        v.deposito_barco = astillero.deposito(v.modelo)
+    return True
+
+
+def _ficha_al_maximo(p, f):
+    """Un vehículo tuyo guardado como ficha (en un garaje, un hangar o aparcado en otra localidad) con las mejoras al
+    máximo. La resistencia que gana con el blindaje se le suma, como al montarlo en el taller. True si ha cambiado."""
+    modelo = p.modelos.get(f.get("modelo"))
+    if modelo is None:
+        return False
+    antes = dict(f.get("mejoras") or {})
+    nuevas = tuneo.al_maximo(p, modelo, antes)
+    if nuevas == antes:
+        return False
+    base = float(vehiculo_ajustado.limpio(f.get("ajuste") or f.get("ajustes_truco")).get("salud", modelo["salud"]))
+    maximo = lambda m: base * sistemas.factor_blindaje(SimpleNamespace(mejoras=m))      # noqa: E731
+    try:
+        salud = float(f.get("salud", maximo(antes)))
+    except (TypeError, ValueError):
+        salud = maximo(antes)
+    f["mejoras"] = nuevas
+    f["salud"] = min(maximo(nuevas), salud + max(0.0, maximo(nuevas) - maximo(antes)))
+    return True
+
+
+def _a_mejoras_al_maximo_todos(p, t):
+    j = p.j
+    hay = cambiados = 0
+    for v in p.mis_vivos():                                     # en la calle de esta localidad, también el que llevas
+        hay += 1
+        cambiados += _vivo_al_maximo(p, v)
+    fichas = list(p.mis_lejos) + [f for g in j.garajes.values() for f in g]
+    fichas += [f for h in (getattr(j, "hangares", None) or {}).values() if isinstance(h, dict) for f in h.get("naves") or []]
+    for f in fichas:
+        if isinstance(f, dict):
+            hay += 1
+            cambiados += _ficha_al_maximo(p, f)
+    if astillero.activo(p):                                     # los barcos: el que llevas y los amarrados
+        v = j.veh if p.ast_mio(j.veh) else None
+        if j.barco_actual:
+            hay += 1
+            cambiados += _barco_al_maximo(p, v)
+        for b in j.barcos:
+            if isinstance(b, dict):
+                hay += 1
+                cambiados += _barco_al_maximo(p, b=b)
+    if not hay:
+        raise _NoSePuede(tr("No tienes ningún vehículo: los que compras, los que mejoras en el taller y los que haces tuyos salen en Mis vehículos."))
+    if not cambiados:
+        raise _NoSePuede(tr("Todos tus vehículos llevan ya todas las mejoras al máximo."))
+    if cambiados == 1:
+        return tr("Un vehículo tuyo lleva ahora todas las mejoras al máximo, y se guarda así con la partida.")
+    return tr("{n} vehículos tuyos llevan ahora todas las mejoras al máximo, estén en la calle, en un garaje, en un hangar o amarrados. Se guardan así con la partida.").format(n=cambiados)
 
 
 def _a_hacer_mio(p, t):
@@ -1267,7 +1361,8 @@ ACCIONES = {
     "llamar_helicoptero": _a_llamar_helicoptero, "quitar_helicoptero": _a_quitar_helicoptero, "limpiar_vetos": _a_limpiar_vetos,
     "eliminar_hostiles": _a_eliminar_hostiles, "pacificar": _a_pacificar, "quitar_caidos": _a_quitar_caidos, "despejar_civiles": _a_despejar_civiles,
     "reparar_vehiculo": _a_reparar_vehiculo, "llenar_combustible": _a_llenar_combustible, "quitar_averias": _a_quitar_averias,
-    "mejoras_al_maximo": _a_mejoras_al_maximo, "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
+    "mejoras_al_maximo": _a_mejoras_al_maximo, "mejoras_al_maximo_todos": _a_mejoras_al_maximo_todos,
+    "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
     "vender_vehiculo": _a_vender_vehiculo, "ir_al_gps": _a_ir_al_gps, "cambiar_lluvia": _a_cambiar_lluvia,
     "todas_las_propiedades": _a_todas_las_propiedades, "conquistar_barrio": _a_conquistar_barrio, "conquistar_todos": _a_conquistar_todos,
     "llamar_banda": _a_llamar_banda,

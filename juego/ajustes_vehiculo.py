@@ -2,6 +2,7 @@
 import math
 
 from .i18n import tr
+from . import sistemas, vehiculo_ajustado
 
 CAMPOS = {
     'vel_max': (5.0, 5.0, 200.0),
@@ -12,7 +13,7 @@ CAMPOS = {
 
 
 def valor(v, clave):
-    return float(v.salud_max if clave == 'salud' else v.modelo[clave])
+    return float(v.modelo[clave])
 
 
 def poner(v, clave, numero):
@@ -21,38 +22,37 @@ def poner(v, clave, numero):
     if not math.isfinite(numero) or not lo <= numero <= hi:
         raise ValueError('range')
     numero = round(numero, 2)
-    if not getattr(v, '_truco_modelo_propio', False):
-        v.modelo = dict(v.modelo)
-        if hasattr(v, '_truco_modelo'):
-            v._truco_modelo = dict(v._truco_modelo)
-        v._truco_modelo_propio = True
+    vehiculo_ajustado.aplicar(v, dict(vehiculo_ajustado.ajuste(v), **{clave: numero}))
+    if hasattr(v, '_truco_modelo') and isinstance(v._truco_modelo, dict):
+        v._truco_modelo = dict(v._truco_modelo, **{clave: numero})
     if clave == 'salud':
-        v.salud_max = numero
-        v.salud = min(numero, max(float(v.salud), 1.0))
-    else:
-        v.modelo[clave] = numero
-        if hasattr(v, '_truco_modelo'):
-            v._truco_modelo[clave] = numero
-    v._tr_ajustes = dict(getattr(v, '_tr_ajustes', {}), **{clave: numero})
+        v.salud_max = numero * sistemas.factor_blindaje(v)
+        v.salud = min(v.salud_max, max(float(v.salud), 1.0))
+    v._tr_ajustes = vehiculo_ajustado.ajuste(v)
 
 
 def guardar(v, ficha):
-    datos = getattr(v, '_tr_ajustes', None)
+    datos = vehiculo_ajustado.ajuste(v)
     if datos:
         ficha['ajustes_truco'] = dict(datos)
+        ficha['ajuste'] = dict(datos)
     return ficha
 
 
 def cargar(v, ficha):
-    datos = ficha.get('ajustes_truco')
-    if not isinstance(datos, dict):
-        return
-    for clave in CAMPOS:
-        if clave in datos:
-            try:
-                poner(v, clave, datos[clave])
-            except (TypeError, ValueError, OverflowError):
-                pass
+    datos = vehiculo_ajustado.limpio(ficha.get('ajuste'))
+    if not datos:
+        datos = vehiculo_ajustado.limpio(ficha.get('ajustes_truco'))
+    for clave, n in datos.items():
+        poner(v, clave, n)
+
+
+def registrar(p, v):
+    """Un préstamo, un vehículo de misión y el de otra persona del núcleo siguen siendo suyos."""
+    if (p.es_mio(v) or getattr(v, "alquilado", False) or p.sis.rutinas_vehiculos.protegido(v)
+            or getattr(v, "tag", None) or getattr(v, "cliente_taller", False)):
+        return False
+    return p.hacer_mio(v, callar=True)
 
 
 def abrir(p, v):
@@ -80,8 +80,10 @@ def abrir(p, v):
             app.son('error')
             return
         poner(v, clave, n)
+        nuevo = registrar(p, v)
         p.trucos_usar()
-        app.decir('{n}: {v:g}'.format(n=nombres[clave], v=valor(v, clave)), True)
+        aviso = tr("{nombre} queda a tu nombre: se guarda así y lo tienes en Mis vehículos.").format(nombre=v.nombre) if nuevo else ""
+        app.decir(('{n}: {v:g} '.format(n=nombres[clave], v=valor(v, clave)) + aviso).strip(), True)
 
     def ajustar(clave, d):
         _, lo, hi = CAMPOS[clave]

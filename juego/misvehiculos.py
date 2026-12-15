@@ -367,6 +367,14 @@ class MisVehiculos:
         return (tr('Seguro de tus vehículos: {cubre}. Pagas {seguro_cuota} euros al día por cada uno en la calle; ahora, {v}. Llevas pagados {int} euros, franquicias incluidas.{espera}').format(cubre=(cubre), seguro_cuota=(AJUSTES['seguro_cuota']), v=(AJUSTES['seguro_cuota'] * n), int=(int(j.stats.get('seguro_pagado', 0))), espera=(espera)))
 
     # ------------------------------------------------------------------ guardar y cargar
+    def veh_guardado_de_dict(self, d):
+        v = self._veh_de_dict(d, self.j.x, self.j.y)
+        if v.modelo.get("barco") and self.j.barco_actual:
+            astillero.al_zarpar(self, v, self.j.barco_actual, v.salud)
+            if "litros" in d:
+                v.litros = float(d["litros"])
+        return v
+
     def _veh_de_dict(self, d, x=None, y=None):
         """Pone en la calle un vehículo guardado como datos, con su estado, sus mejoras, su combustible y su desgaste."""
         v = self.crear_vehiculo(d["modelo"], float(d.get("x", self.j.x)) if x is None else x, float(d.get("y", self.j.y)) if y is None else y,
@@ -1122,14 +1130,14 @@ def _estado_txt(salud, salud_max):
     return tr('estado {int} por ciento').format(int=(int(100 * max(0.0, float(salud)) / max(1.0, float(salud_max)))))
 
 
-def _salud_max(p, modelo_id, mejoras):
+def _salud_max(p, modelo_id, mejoras, base=None):
 
     class _V:
         pass
     v = _V()
     v.mejoras = {k: n for k, n in dict(mejoras or {}).items() if k in sistemas.MEJORAS}
     mo = p.modelos.get(modelo_id) or {"salud": 100}
-    return float(mo["salud"]) * sistemas.factor_blindaje(v)
+    return float(mo["salud"] if base is None else base) * sistemas.factor_blindaje(v)
 
 
 def vehiculos_de_trabajo(p):
@@ -1160,12 +1168,12 @@ def lista_mis_vehiculos(p):
     def ficha_d(d, tipo, donde, **kw):
         nombre = d.get("nombre") or _modelo_nombre(p, d["modelo"])
         smax = _salud_max(p, d["modelo"], d.get("mejoras"))
-        ajuste = d.get("ajustes_truco")
+        ajuste = d.get("ajuste") or d.get("ajustes_truco")
         if isinstance(ajuste, dict):
             try:
-                resistencia = float(ajuste.get("salud", smax))
+                resistencia = float(ajuste.get("salud", 0))
                 if 50 <= resistencia <= 5000:
-                    smax = resistencia
+                    smax = _salud_max(p, d["modelo"], d.get("mejoras"), resistencia)
             except (TypeError, ValueError, OverflowError):
                 pass
         fichas.append(dict(kw, tipo=tipo, datos=d, nombre=nombre,

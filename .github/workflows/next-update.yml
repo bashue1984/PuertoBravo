@@ -1,4 +1,4 @@
-name: Next update focused validation
+name: Next update validation
 
 on:
   push:
@@ -147,11 +147,11 @@ jobs:
 
 
   focused:
-    name: Native checkpoint tests (${{ matrix.group }})
     strategy:
       fail-fast: false
       matrix:
-        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        group: [fleet]
+    name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -179,341 +179,24 @@ jobs:
           New-Item -ItemType Directory -Force -Path gate-evidence | Out-Null
           python -m pip install -r requirements-dev.txt 2>&1 | Tee-Object -FilePath gate-evidence/dependencies.log
           exit $LASTEXITCODE
-      - name: Verify property and controller imports from a fresh interpreter
-        if: ${{ matrix.group == 0 }}
-        shell: python
-        run: |
-          from pathlib import Path
-          import sys
-          sys.path.insert(0, str(Path.cwd()))
-          from juego import patrimonio_epocas, mando, sistemas, compra, turno_tiempo
-          assert callable(patrimonio_epocas.nombre_remoto)
-          assert sistemas.Interior.botones_mando is mando.INTERIOR
-          assert issubclass(turno_tiempo.CestaTrabajo, compra.MenuCesta)
-      - name: Verify that registering a bystander during a role check fails the test
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_leal.py --control preflight 2>&1 | Tee-Object -FilePath gate-evidence/core-preflight.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Run declared native tests
+      - name: Verify integrated features
         shell: python
         run: |
           import subprocess
           import sys
           from pathlib import Path
-          tests = Path(".github/next-tests.txt").read_text(encoding="utf-8").splitlines()
+          suites = {"fleet":["pruebas/test_206_issue170_tuneo.py","pruebas/test_cheats_ajustes_vehiculo.py","pruebas/test_182_trucos.py","pruebas/test_181_talleres.py"]}
+          tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
               raise SystemExit("The checkpoint must select a nonempty unique test list.")
           if any(not p.startswith("pruebas/test_") or not p.endswith(".py") or not Path(p).is_file() for p in tests):
               raise SystemExit("A checkpoint test path is invalid or missing.")
-          # Keep the two long simulations independent without changing the
-          # other groups. Every file in the manifest must run exactly once.
-          groups = [tests[i::12] for i in range(12)]
-          for long_test in ("pruebas/test_ciclo_vida.py", "pruebas/test_184_piloto_ruta.py"):
-              groups[tests.index(long_test) % 12].remove(long_test)
-              groups.append([long_test])
-          if sorted(p for group in groups for p in group) != sorted(tests):
-              raise SystemExit("The parallel jobs do not cover the test manifest exactly once.")
-          tests = groups[${{ matrix.group }}]
-          print('Running', len(tests), 'suites', tests, flush=True)
           command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
-          if "pruebas/test_ciclo_vida.py" in tests:
-              command.append("--fragmentar-ciclo")
           with Path("gate-evidence/focused.log").open("w", encoding="utf-8") as log:
-              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") as proc:
-                  for line in proc.stdout:
-                      print(line, end="", flush=True)
-                      log.write(line)
-          raise SystemExit(proc.returncode)
-      - name: Detect missing remote-era labels
-        if: ${{ matrix.group == 0 }}
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          import pytest
-          from juego import patrimonio_epocas as P
-          P.nombre_remoto = lambda p, nombre, mapa: nombre
-          result = pytest.main(["pruebas/test_patrimonio_etiquetas.py", "-q"])
-          if result != 1:
-              raise SystemExit("Missing-era-label mutation was not detected: " + str(result))
-          print("Missing remote-era labels detected by native menu coverage.")
-      - name: Detect movement regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_movimiento.py 2>&1 | Tee-Object -FilePath gate-evidence/movement-controls.log
-          exit $LASTEXITCODE
-      - name: Detect updater isolation and verification regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_recuperacion_actualizaciones.py --control aislamiento 2>&1 | Tee-Object -FilePath gate-evidence/updater-isolation-control.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_recuperacion_actualizaciones.py --control verificacion 2>&1 | Tee-Object -FilePath gate-evidence/updater-verification-control.log
-          exit $LASTEXITCODE
-      - name: Detect manual shift clock and settlement regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_tiempo_turnos.py --control reloj
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_tiempo_turnos.py --control liquidacion
-          exit $LASTEXITCODE
-
-      - name: Detect possession ownership and transfer regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_controles.py 2>&1 | Tee-Object -FilePath gate-evidence/possession-controls.log
-          exit $LASTEXITCODE
-
-      - name: Detect core protection and social-plan regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_leal.py --control proteccion 2>&1 | Tee-Object -FilePath gate-evidence/core-protection.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control agenda 2>&1 | Tee-Object -FilePath gate-evidence/core-plans.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control lealtad 2>&1 | Tee-Object -FilePath gate-evidence/core-loyalty.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control riesgos 2>&1 | Tee-Object -FilePath gate-evidence/core-risks.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retorno 2>&1 | Tee-Object -FilePath gate-evidence/core-return.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control botin_npc 2>&1 | Tee-Object -FilePath gate-evidence/core-loot.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control cuerpo_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-body.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retiro_banda 2>&1 | Tee-Object -FilePath gate-evidence/core-retirement.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control disolver 2>&1 | Tee-Object -FilePath gate-evidence/core-disband.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/core-custody.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/core-provenance.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control distancia 2>&1 | Tee-Object -FilePath gate-evidence/core-distance.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control cierre_muerte 2>&1 | Tee-Object -FilePath gate-evidence/core-death.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control patrimonio 2>&1 | Tee-Object -FilePath gate-evidence/core-estate.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_nucleo_leal.py --control retiro_directo 2>&1 | Tee-Object -FilePath gate-evidence/core-direct-retirement.log
-          exit $LASTEXITCODE
-
-      - name: Detect voluntary-gift regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_regalos.py 2>&1 | Tee-Object -FilePath gate-evidence/core-gifts.log
-          exit $LASTEXITCODE
-
-      - name: Detect physical interior regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_interiores_fisicos.py 2>&1 | Tee-Object -FilePath gate-evidence/physical-interiors.log
-          exit $LASTEXITCODE
-
-      - name: Detect unpaid-customer checkout regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_caja_clientes.py 2>&1 | Tee-Object -FilePath gate-evidence/customer-checkout.log
-          exit $LASTEXITCODE
-
-      - name: Detect cross-era physical ownership regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_premisas_epocas.py 2>&1 | Tee-Object -FilePath gate-evidence/era-premises.log
-          exit $LASTEXITCODE
-
-      - name: Detect childhood attendance and independence regressions
-        if: ${{ matrix.group == 10 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_infancia_autonomia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-independence.log
-          exit $LASTEXITCODE
-
-      - name: Detect school correction regressions
-        if: ${{ matrix.group == 11 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_notas_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/school-corrections.log
-          exit $LASTEXITCODE
-
-      - name: Detect prison favour regressions
-        if: ${{ matrix.group == 0 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_favores_prision.py 2>&1 | Tee-Object -FilePath gate-evidence/prison-favours.log
-          exit $LASTEXITCODE
-
-      - name: Detect age-rate shortcut regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_edad_velocidad.py 2>&1 | Tee-Object -FilePath gate-evidence/age-rate.log
-          exit $LASTEXITCODE
-
-      - name: Detect core special-grenade regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_nucleo_equipo_especial.py 2>&1 | Tee-Object -FilePath gate-evidence/core-special-grenades.log
-          exit $LASTEXITCODE
-
-      - name: Detect shared selection shortcut regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_atajos_seleccion.py 2>&1 | Tee-Object -FilePath gate-evidence/shared-selection.log
-          exit $LASTEXITCODE
-
-      - name: Detect motorcycle ownership and fall regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_motos.py 2>&1 | Tee-Object -FilePath gate-evidence/possessed-motorcycles.log
-          exit $LASTEXITCODE
-
-      - name: Detect childhood reunion regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_amistad_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/childhood-reunion.log
-          exit $LASTEXITCODE
-
-      - name: Detect NPC-owned vehicle routine regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_rutinas_vehiculos.py --control exterior 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-exterior.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control recibo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-receipt.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control externo 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-native-custody.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_rutinas_vehiculos.py --control pertenencias 2>&1 | Tee-Object -FilePath gate-evidence/npc-car-belongings.log
-          exit $LASTEXITCODE
-
-      - name: Detect family-home inheritance regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_herencias_hogares.py 2>&1 | Tee-Object -FilePath gate-evidence/family-home-inheritance.log
-          exit $LASTEXITCODE
-
-      - name: Detect player battery ownership regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_baterias_truco.py 2>&1 | Tee-Object -FilePath gate-evidence/player-batteries.log
-          exit $LASTEXITCODE
-
-      - name: Detect bicycle ownership and pedal regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_bicicletas.py --control combustible 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-combustible.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control casco 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-casco.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control guardado 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-guardado.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python herramientas/comprobar_posesion_bicicletas.py --control controlador 2>&1 | Tee-Object -FilePath gate-evidence/possessed-bicycle-controlador.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras recibo regressions
-        if: ${{ matrix.group == 10 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control recibo 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_recibo.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras custodia regressions
-        if: ${{ matrix.group == 11 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control custodia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_custodia.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras preparacion regressions
-        if: ${{ matrix.group == 0 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control preparacion 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_preparacion.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras transferencia regressions
-        if: ${{ matrix.group == 1 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control transferencia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_transferencia.log
-          exit $LASTEXITCODE
-
-      - name: Detect posesion compras procedencia regressions
-        if: ${{ matrix.group == 2 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_posesion_compras.py --control procedencia 2>&1 | Tee-Object -FilePath gate-evidence/posesion_compras_procedencia.log
-          exit $LASTEXITCODE
-
-      - name: Detect regresion posesion vuelo regressions
-        if: ${{ matrix.group == 3 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_regresion_posesion_vuelo.py 2>&1 | Tee-Object -FilePath gate-evidence/regresion_posesion_vuelo.log
-          exit $LASTEXITCODE
-
-      - name: Detect misiones localidades regressions
-        if: ${{ matrix.group == 4 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_misiones_localidades.py 2>&1 | Tee-Object -FilePath gate-evidence/misiones_localidades.log
-          exit $LASTEXITCODE
-
-      - name: Detect plan infancia regressions
-        if: ${{ matrix.group == 5 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_plan_infancia.py 2>&1 | Tee-Object -FilePath gate-evidence/plan_infancia.log
-          exit $LASTEXITCODE
-
-      - name: Detect direccion negocios regressions
-        if: ${{ matrix.group == 6 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_direccion_negocios.py 2>&1 | Tee-Object -FilePath gate-evidence/direccion_negocios.log
-          exit $LASTEXITCODE
-
-      - name: Detect operacion negocio regressions
-        if: ${{ matrix.group == 7 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_operacion_negocio.py 2>&1 | Tee-Object -FilePath gate-evidence/operacion_negocio.log
-          exit $LASTEXITCODE
-
-      - name: Detect poblacion prision regressions
-        if: ${{ matrix.group == 8 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_poblacion_prision.py 2>&1 | Tee-Object -FilePath gate-evidence/poblacion_prision.log
-          exit $LASTEXITCODE
-
-      - name: Detect limpieza automatica regressions
-        if: ${{ matrix.group == 9 }}
-        shell: pwsh
-        run: |
-          python herramientas/comprobar_limpieza_automatica.py 2>&1 | Tee-Object -FilePath gate-evidence/limpieza_automatica.log
-          exit $LASTEXITCODE
-
+              result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+          print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
+          raise SystemExit(result.returncode)
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

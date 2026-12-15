@@ -23,7 +23,7 @@ import pygame
 
 from . import mundo as M
 from .ajustes import Ajustes
-from . import sistemas
+from . import sistemas, robo_vehiculos
 
 AJ = Ajustes("tuneo", {
     "nitro_segundos": 3, "nitro_cargas": 2, "nitro_acel": 9, "nitro_recarga": 80, "nitro_espera": 1.5, "nitro_minima": 3,
@@ -321,3 +321,23 @@ class Tuneo:
             return ""
         self.decir(AJ.frase("frases_oculto_falla"))
         return lleva
+
+
+def ofrecidas(p, modelo):
+    """Las mejoras que el taller monta en un vehículo de ese modelo: a lo que vuela, solo las que valen para aeronaves; la
+    seguridad contra el robo, solo con los robos de vehículos. Los barcos no pasan por el taller: tienen el astillero."""
+    if modelo.get("barco"):
+        return []
+    robos = robo_vehiculos.activo(p)
+    return [k for k, m in sistemas.MEJORAS.items()
+            if (m.get("aeronaves") or not modelo.get("vuela")) and (robos or m["efecto"] not in robo_vehiculos.SEGURIDAD)]
+
+
+def al_maximo(p, modelo, mejoras):
+    """Las mejoras de un vehículo de ese modelo con todas las del taller en su nivel más alto. El claxon se queda el que
+    lleva, que se elige de oído, y el nitro sale recargado."""
+    nuevas = {k: n for k, n in dict(mejoras or {}).items() if k != "nitro_usado"}
+    for k in ofrecidas(p, modelo):
+        if sistemas.MEJORAS[k]["efecto"] != "claxon":
+            nuevas[k] = sistemas.niveles(k)
+    return nuevas

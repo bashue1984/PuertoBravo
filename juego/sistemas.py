@@ -191,7 +191,6 @@ def poner(v, mejoras):
     v.mejoras = mejoras
     base = float(v.modelo["salud"])
     nueva = base * factor_blindaje(v)
-    nueva = getattr(v, "_tr_ajustes", {}).get("salud", nueva)
     if nueva != v.salud_max:
         v.salud = min(nueva, v.salud + max(0.0, nueva - base * antes))
         v.salud_max = nueva
