@@ -23,7 +23,7 @@ def test_las_opciones_existen_con_sus_grados():
 
 
 def test_los_clientes_gastan_genero_aunque_atienda_el_encargado(robot):
-    p, l, e = _tienda(robot, llamadas_plantilla="no")
+    p, l, e = _tienda(robot, llamadas_plantilla="no", clientela_escala="antes")      # una unidad por venta (con la realista, test_225)
     antes = sum(e["genero"].values())
     random.seed(1)
     for h in range(9, 21):
@@ -34,7 +34,7 @@ def test_los_clientes_gastan_genero_aunque_atienda_el_encargado(robot):
 
 
 def test_lo_que_no_hay_no_se_vende_y_ese_dia_da_menos(robot):
-    p, l, e = _tienda(robot, llamadas_plantilla="no")
+    p, l, e = _tienda(robot, llamadas_plantilla="no", clientela_escala="antes")      # justo el suelo (con la realista, test_225)
     for k in e["genero"]:
         e["genero"][k] = 0
     random.seed(2)
@@ -77,6 +77,7 @@ def test_cuando_se_acaba_te_llaman_y_decides_en_el_movil(robot):
     p, l, e = _tienda(robot)
     st = p.j.clientela
     s = {"id": next(iter(e["genero"])), "nombre": "Fruta"}
+    e["genero"][s["id"]] = 0                                     # se llama cuando la sección se queda a cero
     p.sis.clientela._agotado(l, e, s)
     assert st.avisos and st.avisos[0]["tipo"] == "genero"
     assert "Avisos de tus negocios" in robot.dicho() or "Avisos de tus negocios" in str(robot.app.voz.historial)

@@ -39,3 +39,27 @@ def aplicar(esquemas, secciones):
         ],
     }
     secciones.append(("espiritu_acciones", tr("Acciones del espíritu"), "espiritu_acciones"))
+
+    esquemas["posesion"] = {
+        "titulo": tr("Posesión de cuerpos"),
+        "resumen": lambda d: d.get("id", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="texto", req=True),
+            dict(k="factor_correr", e=tr("Factor de velocidad al correr"), t="decimal", minimo=1, maximo=10),
+            dict(k="gasto_correr", e=tr("Aliento gastado por segundo de carrera"), t="decimal", minimo=.01, maximo=100),
+            dict(k="recuperar_aliento", e=tr("Aliento recuperado por segundo"), t="decimal", minimo=.01, maximo=100),
+            dict(k="giro", e=tr("Grados de giro"), t="decimal", minimo=.1, maximo=360),
+            dict(k="alcance_seleccion", e=tr("Distancia para seleccionar personas"), t="decimal", minimo=.1, maximo=1000),
+            dict(k="nado_velocidad", e=tr("Velocidad de nado del cuerpo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="buceo_velocidad", e=tr("Velocidad de buceo del cuerpo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="nado_gasto", e=tr("Aliento gastado al nadar por segundo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="nado_reposo", e=tr("Aliento gastado al flotar por segundo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="aire_segundos", e=tr("Segundos de aire al bucear"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="aire_recuperar", e=tr("Aire recuperado por segundo en superficie"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="aire_dano", e=tr("Daño al quedarse sin aire"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="ahogo_dano", e=tr("Daño por intervalo de ahogo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="ahogo_intervalo", e=tr("Segundos entre daños por ahogo"), t="decimal", minimo=.01, maximo=1000),
+            dict(k="muelle_distancia", e=tr("Distancia corporal de acceso al muelle"), t="decimal", minimo=.01, maximo=1000),
+        ],
+    }
+    secciones.append(("posesion", tr("Posesión de cuerpos"), "posesion"))

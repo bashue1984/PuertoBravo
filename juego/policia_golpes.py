@@ -30,7 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
-from . import proteccion_jugador as PJ, espiritu_estado as espiritu
+from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
@@ -199,6 +199,11 @@ class PoliciaGolpes:
             self._pd = pd = None
         return pd
 
+    def pd_olvidar(self):
+        """Vuelves a una misión fallida: el golpe de antes (el cerco, si ya disparaban a matar) no sigue. Si la misión es
+        un golpe, empieza otro desde cero al jugarla."""
+        self._pd = None
+
     def pd_en_golpe(self):
         return self.pd_estado() is not None
 
@@ -286,6 +291,8 @@ class PoliciaGolpes:
                               hecho_denunciado=hecho_denunciado, testigo_denuncia=testigo_denuncia)
 
     def atacar(self):
+        if PE.activa(self):
+            return super().atacar()
         if espiritu.observador(self) or infancia_activa(self) or not self.sis.salud_social.puede_combatir():
             return
         if self.pd_en_golpe() and activo(self) and not self.transicion:
@@ -331,11 +338,11 @@ class PoliciaGolpes:
         if a and not a["asalto"]:
             return
         # el perro y los pinchos salen antes que en una persecución cualquiera
-        if self.cfg["perros_policia"] and not j.veh and self.pol_perro is None and self._pol_ciudad() and not self.nadando and AJ("perro_cada") > 0 \
+        if self.cfg["perros_policia"] and not j.veh and self.pol_perro is None and self._pol_ciudad("perros") and not self.nadando and AJ("perro_cada") > 0 \
                 and self.t >= pd["t_perro"]:
             pd["t_perro"] = self.t + AJ("perro_cada")
             self.pol_soltar_perro()
-        if self.cfg["controles_pinchos"] and self.pol_pinchos is None and self._pol_ciudad() and self._pol_coche() and abs(j.veh.vel) > 5 \
+        if self.cfg["controles_pinchos"] and self.pol_pinchos is None and self._pol_ciudad("controles") and self._pol_coche() and abs(j.veh.vel) > 5 \
                 and AJ("pinchos_cada") > 0 and self.t >= pd["t_pinchos"]:
             pd["t_pinchos"] = self.t + AJ("pinchos_cada")
             self.pol_tirar_pinchos()
@@ -581,6 +588,8 @@ class PoliciaGolpes:
             return
         if PJ.evitar_muerte(self):
             return
+        if self.sis.marli.salvar_de_la_muerte():                 # La Protección de Última Hora de Marli: una vez, muy mal herido (marli.py)
+            return None
         if not self.transicion:
             pd = self.pd_estado()
             if pd is not None and activo(self):
@@ -687,7 +696,7 @@ class PoliciaGolpes:
         if j.veh:
             self.salir_vehiculo(forzado=True)
         presos, delatores = self._pd_banda_presa()
-        self._fin_persecucion()
+        self._cuentas_saldadas(cogido=True)
         if self.trabajo:
             self.terminar_trabajo(None)
         conserva = self.truco_conserva()                          # con el truco, no te quitan nada (trucos.py)

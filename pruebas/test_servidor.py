@@ -614,8 +614,8 @@ def test_administrar_y_aguantar_a_los_pesados(banco):
     assert "Hay 2" in banco.hacer(banco.srv.orden, "jugadores")
     a.enviar({"t": "chat", "texto": "/aviso mantenimiento a las diez"})      # Ana administra: fue la primera
     assert "mantenimiento" in b.leer("aviso")["texto"]
-    b.enviar({"t": "chat", "texto": "/apagar"})                   # Blas no: su barra es un mensaje más
-    assert a.leer("chat")["texto"] == "/apagar"
+    b.enviar({"t": "chat", "texto": "/apagar"})                   # Blas no: su orden no llega a nadie ni se le contesta (issue 163)
+    assert a.nada("chat", 0.6) and b.nada("aviso", 0.2) and banco.srv.activo
     assert "vetado" in banco.hacer(banco.srv.orden, "vetar Blas")
     assert "administrador" in b.leer("expulsado")["motivo"]
     time.sleep(0.5)

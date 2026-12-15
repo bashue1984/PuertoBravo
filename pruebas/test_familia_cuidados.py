@@ -310,6 +310,7 @@ def test_cuerpo_canonico_muerte_mapa_y_reutilizar_guardado_sin_resurreccion(robo
     assert CI.abrir(p, l)
     escena = p.app.pila[-1]
     with escena.contexto():
+        C.cuerpo(p, q)["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
         p.herir_por_otro(q, 1000, None)
     p.app.cerrar(escena)
     assert f["muerto"] and f["cuerpo"]["muerto"] and not f["causa_jugador"]

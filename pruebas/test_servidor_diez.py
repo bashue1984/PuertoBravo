@@ -279,7 +279,7 @@ def test_diez_entran_por_las_tres_puertas_y_se_hablan_por_todos_los_canales(tmp_
         assert raro["texto"] == "traje elegante" + "x" * 186 and vacio["texto"] == ""
         assert banco.hacer(lambda: banco.srv.jugadores[g[2].id].aspecto) == ""
         limpiar(g)
-        # ---- quien administra da órdenes por el chat con una barra; para los demás, la barra es texto
+        # ---- quien administra da órdenes por el chat con una barra; las de los demás no llegan a nadie (issue 163)
         g[0].enviar({"t": "chat", "texto": "/aviso en diez minutos, carrera"})
         tras(g[0], g)
         assert "Aviso enviado" in g[0].leer("aviso", filtro=lambda m: "enviado" in m["texto"])["texto"]
@@ -287,7 +287,7 @@ def test_diez_entran_por_las_tres_puertas_y_se_hablan_por_todos_los_canales(tmp_
             assert avisos(c, "Aviso del servidor: en diez minutos, carrera")
         g[6].enviar({"t": "chat", "texto": "/apagar"})
         tras(g[6], g)
-        assert [len(sacar(c, "chat")) for c in g] == [1, 1, 1, 1, 1, 1, 0, 1, 1, 1] and banco.srv.activo
+        assert [len(sacar(c, "chat")) for c in g] == [0] * 10 and not avisos(g[6], "") and banco.srv.activo
         # ---- mensajes rotos, de otra versión o con mala idea: no tumban nada ni echan a nadie
         for basura in ({"t": "cosa_que_no_existe"}, {"t": "estado", "e": "basura"}, {"t": "estado", "e": {"m": "puerto_bravo", "x": "aquí", "y": None}},
                        {"t": "dinero", "a": "x", "n": "mucho"}, {"t": "veh_subir", "id": [1, 2]}, {"t": "ataque", "a": {}}, {"t": 7}, {"t": "__init__"},
@@ -1460,7 +1460,7 @@ def test_diez_y_quien_administra_anuncia_expulsa_veta_copia_recarga_cierra_y_vue
         assert g[1].leer("aviso", filtro=lambda m: "Hay 10" in m["texto"])
         assert "ya no administra" in o("quitaradmin Blas")
         g[1].enviar({"t": "chat", "texto": "/jugadores"})
-        assert g[0].leer("chat")["texto"] == "/jugadores"
+        assert g[0].nada("chat", 0.6) and g[1].nada("aviso", 0.2)
         banco.hacer(srv.aplicar_config, {"admins": "blas, Juan"})
         assert J(banco, g[1]).admin and J(banco, g[9]).admin and not J(banco, g[5]).admin
         assert "sigue administrando" in o("quitaradmin Juan")

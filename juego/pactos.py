@@ -80,7 +80,7 @@ class Pactos:
         if b["id"] not in self.j.territorios:
             banda = banda or self.banda_de_barrio(b)
         mapa = mapa or next((m for m in self.mapas.values() if any(x is b for x in getattr(m, "barrios", []) or [])), None) or self.mundo
-        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None)      # las de la época de ese barrio (1.8.4)
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None))      # las de la época y la localidad de ese barrio
         if banda or not bandas:
             return banda or ""
         return bandas[zlib.crc32(f"trato:{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]
@@ -421,7 +421,7 @@ def menu_pactos(p):
         if p.rec_nivel():                                        # con la reconquista: treguas, también con las bandas forasteras
             for banda in p.rec_nombres():
                 lista.append(Opcion(lambda banda=banda: (tr('Tregua con {banda} en vigor hasta el día {tregua}').format(banda=(banda), tregua=(p.rec_banda(banda)['tregua'])) if p.dia <= p.rec_banda(banda)["tregua"]
-                                                         else tr('Pactar una tregua con {banda}: {v}').format(banda=(banda), v=(p.rec_banda_txt(banda).split(': ', 1)[1]))),
+                                                         else tr('Pactar una tregua con {banda}: {v}').format(banda=(banda), v=(p.rec_banda_estado_txt(banda)))),
                                     lambda banda=banda: menu_tregua(p, banda, lambda: m.refrescar(False)), ayuda=AYUDA_TREGUA))
         return lista
     m = Menu(app, tr('Negociar con las bandas de {nombre}').format(nombre=(p.mundo.nombre)), ops, intro=tr("Devolver un barrio por dinero, comprar uno o cobrar un tributo. F1 explica cada trato"))

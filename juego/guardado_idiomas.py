@@ -3,7 +3,7 @@ import copy
 
 from . import i18n, mundo_compartido as MC
 
-RESPETAR = ("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos", "comercio_local_datos", "reparto_leche_datos", "trapero_datos", "alma", "empresa") + MC.CLAVES
+RESPETAR = ("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto", "banda_paga", "ferro_servicio", "guerra", "cuerpo_npc", "pensiones", "carreras_pension", "sucesion_laboral", "ciclo_vida", "herencia_personaje", "equipo_especial", "denuncias", "disciplina_npc", "conversiones_objetivo", "infancia_datos", "cuidados_mayores_datos", "comercio_local_datos", "reparto_leche_datos", "trapero_datos", "alma", "empresa", "locales") + MC.CLAVES
 CAMPOS_VISIBLES = ("ropa", "calzado", "vestuario", "accesorios")
 
 

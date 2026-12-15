@@ -2759,7 +2759,15 @@
   {
    "id": "general",
    "viaje_factor": 6,
-   "minimos_juego": 5
+   "minimos_juego": 5,
+   "aviso_minutos": 5,
+   "horas_cuerpo_max": 24,
+   "frases_al_abrir": [
+    "Con la hora del ordenador, en el juego han pasado {tiempo} desde que guardaste: son las {hora} del día {dia}."
+   ],
+   "frases_adelantado": [
+    "El reloj del juego va {tiempo} por delante del de tu ordenador, por las horas que pasaste de golpe durmiendo o esperando. No vuelve atrás: sigue en las {hora} del día {dia}, y se pondrá en hora cuando pase ese tiempo sin que juegues."
+   ]
   }
  ]
 }

@@ -232,8 +232,7 @@ def vida_social(p, directo=None):
             if j.pareja == pid:
                 app.decir(tr("Ya sois pareja."), True)
             elif j.pareja:
-                otra = p.persona_social(j.pareja)
-                app.decir(tr('Ya tienes pareja: {nombre}. Tendrías que romper antes.').format(nombre=(otra['nombre'])), True)
+                app.decir(tr('Ya tienes pareja: {nombre}. Tendrías que romper antes.').format(nombre=p.nombre_social(j.pareja)), True)
             elif p.hielo_ex(r):
                 app.decir(p.frase_hielo("pedir", pers), True)
             elif p.sis.esquiva.veto_decir(pid, "pareja"):        # la persona que no se deja conquistar pide más (esquiva.py)
@@ -481,6 +480,8 @@ def vida_social(p, directo=None):
             lista += __import__("juego.social_foro", fromlist=["x"]).opciones_ficha(p, pid, pers, lambda: mf.refrescar(False))      # que te lleve, su coche y su sueño (1.8.3)
             lista += p.sis.esquiva.opciones_ficha(pid, pers)       # lo que sabes de la persona que no se deja conquistar (esquiva.py)
             lista += p.sis.joyas.opciones_ficha(pid)               # las joyas que le regalaste y lleva (joyas_puestas.py)
+            lista += p.sis.adicciones.opciones_ficha(pid, pers, cara, lambda: mf.refrescar(False))     # su adicción, si la tiene (adicciones_pareja.py)
+            lista += p.sis.complices.opciones_ficha(pid, pers, cara, lambda: mf.refrescar(False))      # proponerle el lado malo (pareja_complice.py)
             if herida:
                 lista.append(Opcion(tr("Pedirle perdón"), exige(lambda: (encuentros.pedir_perdon(p, pers), mf.refrescar(False))),
                                     ayuda=tr("En persona, una vez al día. Si te escucha, la herida se cierra antes; si no, insistir hoy no sirve.")))
@@ -551,6 +552,7 @@ def vida_social(p, directo=None):
                                         else tr("Es el último paso de la relación. Si rompéis, se acaba también el matrimonio.")))
                     lista += menus_mejoras.opciones_casados(p, pers, lambda: mf.refrescar(False))
                 lista += menus_familia.opciones_ficha(p, pers, lambda: mf.refrescar(False))     # tener un hijo y vuestra familia (familia.py)
+                lista += p.sis.padrinos.opciones_pareja(pid, pers, lambda: mf.refrescar(False))         # los padrinos de la boda y la renovación de los votos (padrinos.py)
                 lista.append(Opcion(tr("Romper la relación"), romper,
                                     ayuda=tr("Lo dejáis al momento, sin pedir confirmación. La relación cae mucho, tu ánimo baja y, si vivíais juntos, se va de casa.")))
             elif r.get("sep"):                                   # separados: reconciliarse o divorciarse (divorcio.py)
@@ -588,12 +590,21 @@ def vida_social(p, directo=None):
             app.pila[-1].refrescar(False)
 
     def recuperar():
+        def restaurar(pers):
+            pid = pers["id"]
+            if (app.partida is not p or p.j is not j or pid not in j.ocultos_social
+                    or not familia_cuidados.social_vivo(p, pid)):
+                return
+            j.ocultos_social.remove(pid)
+            app.decir(tr('{nombre} vuelve a salir en tu móvil.').format(nombre=pers["nombre"]), True)
+            mo.refrescar(False)
+
         def ops_ocultos():
             lista = []
             for pers in p.dato_adulto("personas"):
-                if pers["id"] in j.ocultos_social:
-                    lista.append(Opcion(pers["nombre"], (lambda pers=pers: (j.ocultos_social.remove(pers["id"]), app.decir(tr('{nombre} vuelve a salir en tu móvil.').format(nombre=pers["nombre"]), True),
-                                                                           mo.refrescar(False))), ayuda=tr("Intro la vuelve a poner en Vida social.")))
+                if pers["id"] in j.ocultos_social and familia_cuidados.social_vivo(p, pers["id"]):
+                    lista.append(Opcion(pers["nombre"], lambda pers=pers: restaurar(pers),
+                                        ayuda=tr("Intro la vuelve a poner en Vida social.")))
             return lista + [Opcion(tr("Volver"), lambda: app.cerrar())]
         mo = Menu(app, tr("Personas que has quitado de tu móvil"), ops_ocultos, al_cerrar=lambda: m_social.refrescar(False) if m_social else None)
         app.abrir(mo)

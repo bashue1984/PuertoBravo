@@ -19,6 +19,9 @@ def test_rafaga_alterna_nativa_y_cadencia_comunitaria_mundo_parado(robot, montad
     if montado:
         v = p.crear_vehiculo("sedan", *p.pos(), 0)
         p._subir(v, False, callar=True)
+        p.cfg["ventanillas"] = "realista"
+        robot.tecla(pygame.K_p, pygame.KMOD_SHIFT)
+        assert v.ventanillas  # La cadencia se mide con la ventana realmente abierta.
     p.dar_arma("uzi", 80)
     p.j.arma = "uzi"
     tecla = pygame.K_LCTRL if montado else pygame.K_SPACE
@@ -50,6 +53,9 @@ def test_taps_manuales_inmediatos_y_mantener_cadencia(robot, monkeypatch, ident,
     if montado:
         v = p.crear_vehiculo('sedan', *p.pos(), 0)
         p._subir(v, False, callar=True)
+        p.cfg["ventanillas"] = "realista"
+        robot.tecla(pygame.K_p, pygame.KMOD_SHIFT)
+        assert v.ventanillas  # La cadencia se mide con la ventana realmente abierta.
     p.dar_arma(ident, 40)
     p.j.arma = ident
     ataques = []
@@ -86,6 +92,9 @@ def test_automaticas_no_aceleran_con_taps_y_siguen_mantenidas(robot, montado):
     if montado:
         v = p.crear_vehiculo('sedan', *p.pos(), 0)
         p._subir(v, False, callar=True)
+        p.cfg["ventanillas"] = "realista"
+        robot.tecla(pygame.K_p, pygame.KMOD_SHIFT)
+        assert v.ventanillas  # La cadencia se mide con la ventana realmente abierta.
     p.dar_arma('uzi', 80)
     p.j.arma = 'uzi'
     tecla = pygame.K_LCTRL if montado else pygame.K_SPACE
@@ -121,7 +130,7 @@ def test_manual_apagado_sin_municion_y_guardado(robot):
 def test_mayus_u_vehiculo_conserva_control_altura_y_pasajero(robot, modelo, volador):
     p = _partida(robot)
     x,y = _calle_despejada(p)
-    _poner(p, 'teletransporte_u', 'sin_busqueda')
+    _poner(p, 'teletransporte_u', 'sin_busqueda', 'alcance_mapa')
     v = p.crear_vehiculo(modelo,x,y,0)
     p._subir(v,False,callar=True)
     if volador:
@@ -134,7 +143,11 @@ def test_mayus_u_vehiculo_conserva_control_altura_y_pasajero(robot, modelo, vola
     p.personas.append(pasajero)
     q = Persona('enemigo',*p.mundo.punto_libre(x+120,y),'Destino')
     p.personas.append(q)
-    p.objetivo = q
+    for _ in range(3):
+        p.fijar(any_=True)
+        if p.objetivo is q:
+            break
+    assert p.objetivo is q
     salud, rumbo, alt = v.salud, v.rumbo, getattr(v,'alt',None)
     robot.tecla(pygame.K_u,pygame.KMOD_SHIFT)
     assert p.j.veh is v and math.dist(p.pos(),(q.x,q.y)) < 10

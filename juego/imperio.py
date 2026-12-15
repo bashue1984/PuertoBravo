@@ -26,11 +26,12 @@ rutas, las bandas que piden armas y las opciones de la discoteca están en los d
 encargos_exportacion, contrabando, rutas_contrabando, taller_armas, pedidos_armas, discoteca y discoteca_opciones).
 """
 from .i18n import tr
+from . import negocio_legalidad as NL
 import math
 import random
 
 from . import gente as G
-from . import taller_modelos, produccion_anexos
+from . import taller_modelos, produccion_anexos, venta_lugares
 from .ajustes import Ajustes
 from . import bolsa as B
 from . import desguace
@@ -229,13 +230,14 @@ class Imperio:
     def imp_comprar(self, l):
         if self.imp_motivo():
             return False, self.imp_motivo()
-        if self.imp_tuyo(l):
+        if self.imp_tuyo(l) or l.id in self.j.propiedades:
             return False, tr("Ya es tuyo.")
-        precio = int(l.get("precio", 0) or 0)
+        if not venta_lugares.se_vende(l):                        # nunca por cero: sin precio, no está en venta (issue 178)
+            return False, venta_lugares.no_en_venta_txt(l)
+        precio = venta_lugares.precio_valido(l)
         if not self.pagar(precio):
             return False, ""
-        self.imp()["locales"].append(l.id)
-        self.j.stats["locales_crimen"] = self.j.stats.get("locales_crimen", 0) + 1
+        NL.registrar(self, l)
         self.son("mision_ok", cat="interfaz")
         return True, tr('{nombre} es tuyo. Te ha costado {precio} euros.').format(nombre=l.nombre, precio=precio)
 
@@ -271,6 +273,8 @@ class Imperio:
         """Pasar dinero negro por la caja de un negocio tuyo del crimen: facturas de exportación, ventas del almacén, encargos
         del taller o la caja de la discoteca. Sale limpio, menos la comisión, hasta un tope al día, y alguna vez llama la
         atención de Hacienda. Devuelve (euros blanqueados, texto)."""
+        if NL.legalizado(self, l):
+            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
         if not self.blanqueo_activo():
             return 0, tr("Ahora no hace falta: el dinero negro solo pesa con el nivel de consecuencias y los impuestos activados, en Opciones.")
         j = self.j
@@ -340,6 +344,8 @@ class Imperio:
 
     def exp_meter(self, l, modelo, estado, nombre=None):
         """Guarda un coche en la nave para su pedido. Devuelve (hecho, texto)."""
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         e = self.exp()
         pedido = self.exp_pedido_de(modelo)
         mo = self.modelos.get(modelo) or {"nombre": modelo}
@@ -372,6 +378,8 @@ class Imperio:
 
     def exp_buscar(self, l, pedido):
         """Un encargo para llenar el pedido: el coche aparece aparcado en algún sitio; se roba y se trae a la nave, entero."""
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
         mo = self.modelos.get(pedido["modelo"])
@@ -405,7 +413,7 @@ class Imperio:
         pct = AJ_EXP("inspeccion_base") + n * AJ_EXP("inspeccion_coche") + float(e.get("calor", 0.0)) * AJ_EXP("inspeccion_calor")
         if soborno:
             pct *= 1.0 - AJ_EXP("soborno_quita") / 100.0
-        return max(0.0, min(95.0, pct))
+        return max(0.0, min(95.0, pct * self.sis.estilos.factor("inspeccion")))
 
     def exp_valor_carga(self):
         e = self.exp()
@@ -421,6 +429,8 @@ class Imperio:
 
     def exp_embarcar(self, l, soborno=False):
         """Embarca los coches de la nave en el carguero. Devuelve (hecho, texto)."""
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         e = self.exp()
         if self.imp_precintado(l):
             return False, AJ_EXP.frase("frases_precinto", dias=_dias(self.imp_precintado(l)))
@@ -491,6 +501,8 @@ class Imperio:
 
     def con_empezar(self, l, r):
         """Sale a por la carga de una ruta. Devuelve (hecho, texto)."""
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         c = self.con()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
@@ -528,11 +540,13 @@ class Imperio:
         return True, ""
 
     def con_vender(self, l, n):
+        if NL.legalizado(self, l):
+            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
         c = self.con()
         k = min(int(n), int(c["cajas"]))
         if k <= 0:
             return 0, tr("No tienes cajas que vender.")
-        euros = int(k * float(c.get("valor", 0.0)) * self.con_mercado() / 100.0)
+        euros = int(k * float(c.get("valor", 0.0)) * self.con_mercado() / 100.0 * self.sis.estilos.factor("contrabando_venta"))
         c["cajas"] = int(c["cajas"]) - k
         if c["cajas"] <= 0:
             c["valor"] = 0.0
@@ -540,7 +554,7 @@ class Imperio:
         self.j.dinero += euros
         self.j.stats["dinero_ganado"] += euros
         self.son("dinero", cat="interfaz")
-        return euros, AJ_CON.frase("frases_venta", n=k, euros=euros) + " " + tr('Te quedan {n}.').format(n=c["cajas"])
+        return euros, AJ_CON.frase("frases_venta", n=k, euros=euros) + " " + tr('Te quedan {n}.').format(n=c["cajas"]) + self.sis.estilos.nota("contrabando_venta")
 
     # el viaje de vuelta: guardacostas en el mar, radar en el aire, controles en la carretera
     def _con_paso_carga(self):
@@ -670,7 +684,9 @@ class Imperio:
     def arm(self):
         return self.imp()["armas"]
 
-    def arm_material(self, n):
+    def arm_material(self, n, l=None):
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         a = self.arm()
         n = min(int(n), AJ_ARM.entero("material_tope") - int(a["material"]))
         if n <= 0:
@@ -702,6 +718,8 @@ class Imperio:
 
     def arm_entregar(self, l, pedido):
         """Lleva un pedido a la banda que lo pidió. A veces es una trampa; a veces, la policía estaba avisada."""
+        if NL.legalizado(self, l):
+            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
         a = self.arm()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
@@ -742,8 +760,10 @@ class Imperio:
         base = sum(x["precio"] for x in PEDIDOS) / max(1, len(PEDIDOS))
         return int(base * AJ_ARM("suelto_precio_pct") / 100.0)
 
-    def arm_vender_suelto(self):
+    def arm_vender_suelto(self, l=None):
         """Vender unas pocas a compradores sueltos: menos dinero y más ruido. En un servidor, a otros jugadores se les da en mano."""
+        if NL.legalizado(self, l):
+            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
         if self.en_servidor:
             return 0, tr("En un servidor en línea las armas que vendas a otro jugador se le dan en mano, desde el menú de los jugadores que tienes cerca, y que te pague con dinero.")
         a = self.arm()
@@ -836,6 +856,8 @@ class Imperio:
 
     def disco_sotano(self, l, que, n):
         """Bajar al sótano cajas del almacén o armas del taller (n positivo) o subirlas (n negativo). Devuelve el texto."""
+        if NL.legalizado(self, l):
+            return tr("Esta actividad no está disponible en un negocio legítimo.")
         d = self.disco(l)
         fuente = self.con() if que == "cajas" else self.arm()
         campo_fuente = "cajas" if que == "cajas" else "armas"
@@ -879,7 +901,7 @@ class Imperio:
         costes = (dj["coste"] if dj else 0) + (seg["coste"] if seg else 0)
         caja = max(0, int(base * (1 + extra)))
         euros = int(base * extra) - costes                       # lo de más (o de menos) sobre lo que da el negocio cada medianoche
-        if _prob(AJ_DIS("redada_prob") * (1 - seguridad / 200.0)):
+        if not NL.legalizado(self, l) and _prob(AJ_DIS("redada_prob") * (1 - seguridad / 200.0)) and not self.sis.tratos_hampa.avisa_redada(l.nombre, avisos):      # tu infiltrado avisa (tratos_hampa.py)
             multa = AJ_DIS.entero("redada_multa")
             self.imp_multa(multa)
             euros, caja = -costes, 0
@@ -892,6 +914,7 @@ class Imperio:
             self.son("redada", cat="interfaz")
         j = self.j
         if euros >= 0:
+            NL.ingreso(self, l, euros)
             j.dinero += euros
             j.stats["dinero_ganado"] += euros
         else:                                                    # una mala noche: los sueldos se pagan igual
@@ -918,8 +941,10 @@ class Imperio:
         arm["calor"] = max(0.0, float(arm.get("calor", 0.0)) - AJ_ARM("calor_baja"))
         # el almacén de contrabando: si guardas mucho, redada
         for l in self.imp_tuyos("contrabando"):
+            if NL.legalizado(self, l):
+                continue
             cajas = int(con["cajas"])
-            if cajas and _prob(AJ_CON("redada_base") + cajas * AJ_CON("redada_caja") + float(con["calor"]) * AJ_CON("redada_calor")):
+            if cajas and _prob(AJ_CON("redada_base") + cajas * AJ_CON("redada_caja") + float(con["calor"]) * AJ_CON("redada_calor")) and not self.sis.tratos_hampa.avisa_redada(l.nombre, avisos):
                 multa = AJ_CON.entero("redada_multa")
                 con["cajas"], con["valor"], con["calor"] = 0, 0.0, 0.0
                 self.imp_multa(multa)
@@ -939,7 +964,7 @@ class Imperio:
 
     def _arm_noche(self, l):
         """Una noche real de un taller propio; reutilizada al liquidar la ausencia."""
-        if not produccion_anexos.lugar_armas(self, l):
+        if NL.legalizado(self, l) or not produccion_anexos.lugar_armas(self, l):
             return []
         arm, avisos = self.arm(), []
         if self.imp_precintado(l):

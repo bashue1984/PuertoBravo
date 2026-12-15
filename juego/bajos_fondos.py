@@ -12,10 +12,15 @@
 - Infiltrados: con una banda de unos cuantos, la policía puede colarte a alguien. Llegan pistas por el móvil; puedes
   pagar a quien investigue y señalar al que crees que es. Si aciertas, se va y la calle lo sabe; si te equivocas,
   ofendes a uno de los tuyos. Si no lo encuentras a tiempo, la policía llega con lo que le ha contado.
+- Mover mercancía en el sótano: de vez en cuando, desde el móvil, bajas a un sótano a cargar cajas (tabaco, teléfonos,
+  relojes, tarjetas) hasta la furgoneta, con calma o deprisa: deprisa cargas más, pero haces ruido y puede llegar una
+  redada que se lo lleva todo. Al salir te pagan tu parte de lo que vale lo cargado. En un servidor es una escena privada
+  (servidor/instancias.py), solo o con tu grupo, y lo que vale lo cargado lo calcula el servidor con los precios de los
+  datos (botin_para_servidor).
 
 Los números y las frases están en los datos (evolucion.json, ajuste_bajos_fondos) y en el editor. Cada parte tiene su
-opción (Opciones, La calle: gente, policía y bandas): sí o no. Solo sin conexión. Subsistema p.sis.bajos_fondos; el
-estado en j.bajos_fondos (estado_evolucion.py).
+opción (Opciones, La calle: gente, policía y bandas): sí o no. En un servidor, con los delitos por tu cuenta encendidos
+(contenido.py); si no, el móvil dice por qué. Subsistema p.sis.bajos_fondos; el estado en j.bajos_fondos (estado_evolucion.py).
 """
 import random
 
@@ -35,6 +40,9 @@ AJ = Ajustes("bajos_fondos", {
     "pillado_conducta": 15, "motin_pct": 3, "motin_conducta": 25, "motin_salud": 15, "motin_dias": 5, "motin_dias_pct": 30, "ayudar_conducta": 20,
     "infiltrado_pct": 3, "infiltrado_banda": 3, "infiltrado_dias": 14, "pista_pct": 35, "investigar_precio": 600, "redada_busqueda": 2,
     "acierto_fama": 2, "error_lealtad": 25,
+    "sotano_horas": 12, "sotano_rondas": 4, "sotano_unidades": 6, "sotano_prisa": 1.6, "sotano_redada_pct": 5, "sotano_redada_prisa_pct": 14,
+    "sotano_parte_pct": 35, "sotano_busqueda": 2, "sotano_max": 60,
+    "precio_tabaco": 30, "precio_telefonos": 90, "precio_relojes": 140, "precio_tarjetas": 220,
 }, {
     "frases_cara": [tr("Una camilla en un sótano que huele a lejía. Al despertar, la cara te arde bajo las vendas. Cuando te las quiten, nadie te va a reconocer.")],
     "frases_cara_espera": [tr("La doctora no repite tan pronto: vuelve el {dia}.")],
@@ -57,8 +65,29 @@ AJ = Ajustes("bajos_fondos", {
     "frases_acierto": [tr("{nombre} no niega nada. Recoge sus cosas y se va. En la calle se sabe que contigo no se juega.")],
     "frases_error": [tr("{nombre} te mira como si le hubieras dado una bofetada. No era quien buscabas.")],
     "frases_redada": [tr("La policía llega con lo que le han contado. {nombre} no vuelve a aparecer.")],
-}, cero=("oferta_pct", "motin_pct", "infiltrado_pct", "pista_pct", "recurso_rebaja", "oferta_fama", "acierto_fama"))
+    "nombres_mercancia": [tr("cartones de tabaco"), tr("teléfonos sin dueño"), tr("relojes de imitación"), tr("tarjetas clonadas")],
+    "frases_sotano": [tr("Una puerta de hierro en un callejón, una escalera que baja y huele a humedad. Abajo, cajas sin etiqueta y una furgoneta esperando en el muelle de atrás.")],
+    "frases_sotano_espera": [tr("En el sótano no hay nada que mover hasta las {hora} del {dia}.")],
+    "frases_sotano_carga": [tr("Subes {n} {cosa} hasta la furgoneta."), tr("Cargas {n} {cosa} sin que nadie pregunte.")],
+    "frases_sotano_redada": [tr("¡Luces azules en el callejón! Sueltas las cajas y sales corriendo por el muelle. Lo cargado se queda allí.")],
+    "frases_sotano_cobras": [tr("El de la trastienda cuenta los billetes sin levantar la vista: {euros} para ti.")],
+    "frases_sotano_nada": [tr("Te vas con las manos vacías.")],
+}, cero=("oferta_pct", "motin_pct", "infiltrado_pct", "pista_pct", "recurso_rebaja", "oferta_fama", "acierto_fama", "sotano_redada_pct", "sotano_redada_prisa_pct",
+         "sotano_busqueda"))
+MERCANCIAS = ("tabaco", "telefonos", "relojes", "tarjetas")       # en el orden de la lista «nombres_mercancia»; su precio, en precio_<id>
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
+
+
+def botin_para_servidor():
+    """Los precios del botín del sótano, para que el servidor valore lo que se carga en su escena privada
+    (servidor/arbitro.cn_valorar): {"precios", "parte_pct", "max"}."""
+    return {"precios": {m: AJ.entero("precio_" + m) for m in MERCANCIAS}, "parte_pct": AJ.entero("sotano_parte_pct"), "max": AJ.entero("sotano_max")}
+
+
+def valor_carga(carga):
+    """Tu parte de lo que vale lo cargado, como la calcula el servidor: carga es {id: unidades}."""
+    total = sum(AJ.entero("precio_" + m) * max(0, min(AJ.entero("sotano_max"), int(n))) for m, n in carga.items() if m in MERCANCIAS)
+    return int(total * AJ.entero("sotano_parte_pct") / 100.0)
 
 
 def _cfg(p, k, serie=True):
@@ -74,6 +103,8 @@ class BajosFondos(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("dia_nuevo", self._al_dia)
+        self.carga = {}                                          # lo cargado en el sótano: {mercancía: unidades}
+        self.ronda = 0
 
     def activo(self, parte):
         p = self.p
@@ -296,6 +327,8 @@ class BajosFondos(Subsistema):
                 return
             if p.dia - int(inf.get("desde", p.dia)) >= AJ.entero("infiltrado_dias"):
                 st.infiltrado = {}
+                if p.sis.tratos_hampa.avisa_redada(tr("tu banda")):      # tu infiltrado en la comisaría avisa a tiempo (tratos_hampa.py)
+                    return p.banda_echar(f.get("id"), callar=True)
                 self.j.estrellas = max(0, min(5, int(self.j.estrellas or 0) + AJ.entero("redada_busqueda")))
                 if justicia.activo(p):
                     p.jus_apuntar(tr("lo que contó un infiltrado en tu banda"), 3)
@@ -338,15 +371,116 @@ class BajosFondos(Subsistema):
         f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("error_lealtad"))
         return AJ.frase("frases_error", rng=azar, nombre=nombre)
 
+    # ------------------------------------------------------------------ el sótano
+    def _minuto(self):
+        p = self.p
+        return int(p.dia) * 1440 + int(p.reloj)
+
+    def sotano_listo(self):
+        """El minuto del juego desde el que se puede volver a bajar al sótano."""
+        return int(self.st().sotano) + int(AJ("sotano_horas") * 60)
+
+    def sotano(self, azar=_AZAR):
+        """Bajar al sótano a mover mercancía. Devuelve el texto de por qué no se puede, o cadena vacía si se empieza."""
+        p, st = self.p, self.st()
+        if not self.activo("sotano_mercancia"):
+            return tr("Mover mercancía en el sótano está apagado en Opciones.")
+        if p.mision or getattr(p, "trabajo", None):
+            return tr("Termina antes lo que tienes entre manos.")
+        listo = self.sotano_listo()
+        if self._minuto() < listo:
+            return AJ.frase("frases_sotano_espera", rng=azar, hora="%02d:%02d" % (listo % 1440 // 60, listo % 60), dia=p.fecha_txt(listo // 1440))
+        st.sotano = self._minuto()
+        self.carga = {}
+        self.ronda = 0
+        p.sis.contenido.instancia_abrir("bajos_fondos", "sotano", p.sis.robo_casas.grupo_cerca())      # en un servidor, una escena privada
+        p.son("llaves_local", vol=0.6)
+        p.decir(AJ.frase("frases_sotano", rng=azar))
+        self._sotano_menu(azar)
+        return ""
+
+    def _sotano_menu(self, azar):
+        p = self.p
+        nombres = dict(zip(MERCANCIAS, AJ.lista("nombres_mercancia")))
+        ops = []
+        if self.ronda < AJ.entero("sotano_rondas"):
+            hoy = azar.sample(MERCANCIAS, 2)
+            for m in hoy:
+                ops.append(Opcion(tr("Cargar {cosa} con calma").format(cosa=nombres.get(m, m)), (lambda m=m: self._cargar(m, False, azar)),
+                                  ayuda=tr("Poco ruido: casi nunca llega nadie. Cada una vale {euros}.").format(euros=euros(AJ.entero("precio_" + m)))))
+                ops.append(Opcion(tr("Cargar {cosa} deprisa").format(cosa=nombres.get(m, m)), (lambda m=m: self._cargar(m, True, azar)),
+                                  ayuda=tr("Cargas más, pero haces ruido y es más fácil que llegue una redada que se lo lleve todo.")))
+        ops.append(Opcion(tr("Salir y cobrar tu parte"), lambda: self._sotano_salir(azar),
+                          ayuda=tr("Te pagan tu parte de lo que vale lo cargado: {pct} por ciento.").format(pct=AJ.entero("sotano_parte_pct"))))
+        llevas = ", ".join("%d %s" % (n, nombres.get(m, m)) for m, n in self.carga.items()) or tr("nada")
+        rondas = max(0, AJ.entero("sotano_rondas") - self.ronda)
+        titulo = tr("El sótano. Llevas {llevas}. Te queda tiempo para {n} cargas.").format(llevas=llevas, n=rondas) if rondas else \
+            tr("El sótano. Llevas {llevas}. La furgoneta está llena: toca salir.").format(llevas=llevas)
+        p.app.abrir(Menu(p.app, titulo, ops, escapable=False))
+
+    def _cerrar_menu(self):
+        p = self.p
+        if isinstance(p.app.pila[-1], Menu) and p.app.pila[-1] is not p:
+            p.app.cerrar(p.app.pila[-1])
+
+    def _cargar(self, m, prisa, azar):
+        p = self.p
+        self._cerrar_menu()
+        self.ronda += 1
+        p.pasar_horas(0.25)
+        p.son("caza_pasos", vol=0.5)
+        if azar.random() * 100 < AJ("sotano_redada_prisa_pct" if prisa else "sotano_redada_pct"):
+            return self._redada(azar)
+        n = max(1, int(round(AJ("sotano_unidades") * (AJ("sotano_prisa") if prisa else 1.0) * azar.uniform(0.6, 1.4))))
+        self.carga[m] = min(AJ.entero("sotano_max"), self.carga.get(m, 0) + n)
+        nombres = dict(zip(MERCANCIAS, AJ.lista("nombres_mercancia")))
+        p.decir(AJ.frase("frases_sotano_carga", rng=azar, n=n, cosa=nombres.get(m, m)))
+        p.sis.contenido.instancia_punto(valor_carga(self.carga))
+        self._sotano_menu(azar)
+
+    def _redada(self, azar):
+        p, j = self.p, self.j
+        p.son("sirena_lejana", vol=0.7)
+        p.decir(AJ.frase("frases_sotano_redada", rng=azar), True)
+        self.carga = {}
+        busqueda = AJ.entero("sotano_busqueda")
+        if busqueda and not getattr(p, "en_servidor", False):
+            j.estrellas = max(int(j.estrellas or 0), busqueda)
+        p.sis.contenido.instancia_cerrar(0, float(busqueda), "redada")
+        j.stats["redadas_sotano"] = j.stats.get("redadas_sotano", 0) + 1
+
+    def _sotano_salir(self, azar):
+        p, j = self.p, self.j
+        self._cerrar_menu()
+        neto = valor_carga(self.carga)
+        botin = [[m, n] for m, n in self.carga.items()]
+        self.carga = {}
+        if neto <= 0:
+            p.sis.contenido.instancia_cerrar(0, 0.0, "nada")
+            p.decir(AJ.frase("frases_sotano_nada", rng=azar))
+            return
+        parte = p.sis.contenido.instancia_cerrar(neto, 0.0, "ok", botin)     # en un servidor: su escena privada, valorada por él
+        if parte is None:
+            contenido.ingreso(p, "bajos_fondos", neto)                       # o, sin escena, un ingreso que se justifica
+        else:
+            neto = parte
+        j.dinero += neto
+        if hasattr(p, "hon_negro"):
+            p.hon_negro(neto)
+        j.stats["sotanos"] = j.stats.get("sotanos", 0) + 1
+        p.son("dinero", cat="interfaz", vol=0.5)
+        p.decir(AJ.frase("frases_sotano_cobras", rng=azar, euros=euros(neto)))
+
     # ------------------------------------------------------------------ el móvil
     def opciones_movil(self, Opcion_):
         p = self.p
         if not contenido.permite(p, "bajos_fondos"):
-            return []
-        partes = [k for k in ("cara_nueva", "condena_por_otro", "infiltrados") if self.activo(k)]
+            return contenido.opciones_fuera(p, "bajos_fondos", Opcion_, tr("Bajos fondos"))
+        partes = [k for k in ("cara_nueva", "condena_por_otro", "infiltrados", "sotano_mercancia") if self.activo(k)]
         if not partes:
             return []
-        return [Opcion_(tr("Bajos fondos"), self.menu, ayuda=tr("La clínica clandestina, quien paga por que cumplas su condena y buscar al infiltrado en tu banda."))]
+        return [Opcion_(tr("Bajos fondos"), self.menu, ayuda=tr("La clínica clandestina, quien paga por que cumplas su condena, buscar al infiltrado en tu banda "
+                                                                "y mover mercancía en el sótano."))]
 
     def menu(self):
         p, st = self.p, self.st()
@@ -358,6 +492,13 @@ class BajosFondos(Subsistema):
                     p.app.decir(t, True)
                 m.refrescar(False)
             return f
+
+        def ir_sotano():
+            p.app.cerrar(m)
+            texto = self.sotano()
+            if texto:
+                p.app.son("error")
+                p.app.decir(texto, True)
 
         def senalar():
             def ops():
@@ -379,6 +520,12 @@ class BajosFondos(Subsistema):
                                     lambda: (p.app.cerrar(m), self.aceptar_oferta()),
                                     ayuda=tr("Cobras ya y entras en la cárcel en su lugar. Te queda el antecedente.")))
                 lista.append(Opcion(tr("Rechazar la oferta"), decir(lambda: (setattr(st, "oferta", {}), tr("Borras el mensaje."))[1]), ayuda=tr("No vuelven a preguntar.")))
+            if self.activo("sotano_mercancia"):
+                listo = self.sotano_listo()
+                lista.append(Opcion(tr("Mover mercancía en el sótano") + ("" if self._minuto() >= listo else tr(": hasta las {hora} no hay nada").format(
+                                    hora="%02d:%02d" % (listo % 1440 // 60, listo % 60))), ir_sotano,
+                                    ayuda=tr("Bajas a un sótano a cargar cajas hasta una furgoneta, con calma o deprisa. Deprisa cargas más, pero puede llegar una "
+                                             "redada que se lo lleve todo. Al salir te pagan tu parte. En un servidor, es una escena privada para ti y tu grupo.")))
             if self.activo("infiltrados") and p.j.banda and hasattr(p, "banda_fichas"):
                 lista.append(Opcion(tr("Pagar a alguien para que investigue a los tuyos: {euros}").format(euros=euros(AJ.entero("investigar_precio"))), decir(self.investigar),
                                     ayuda=tr("Te trae una pista. No siempre es buena.")))
@@ -401,6 +548,10 @@ def opciones(si_no):
             si_no("sociedad_carcel", tr("La sociedad de la cárcel: negocios y motines"),
                   tr("Con sí, que es lo de serie, en la cárcel se trapichea con tabaco y teléfonos, hay funcionarios que se dejan comprar y de vez en cuando hay motines en "
                      "los que eliges de qué lado estás. Hace falta tener activado el juicio y la cárcel. Con no, nada de eso.")),
+            si_no("sotano_mercancia", tr("Mover mercancía en el sótano"),
+                  tr("Con sí, que es lo de serie, en el móvil, en Bajos fondos, puedes bajar de vez en cuando a un sótano a cargar cajas de tabaco, teléfonos, "
+                     "relojes o tarjetas hasta una furgoneta: con calma o deprisa, que carga más pero puede traer una redada que se lo lleva todo. Al salir te "
+                     "pagan tu parte. En un servidor es una escena privada para ti y tu grupo, y lo que vale lo cargado lo calcula el servidor. Con no, no sale.")),
             si_no("infiltrados", tr("Infiltrados en tu banda"),
                   tr("Con sí, que es lo de serie, con una banda de unos cuantos la policía puede colarte a alguien: llegan pistas, puedes pagar a quien investigue y señalar "
                      "al que crees que es. Si no lo encuentras a tiempo, llega una redada. Con no, no hay infiltrados."))]

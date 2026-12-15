@@ -34,7 +34,7 @@ class OcioInstalaciones(Subsistema):
     def aqui(self, l):
         p = self.p
         return (p.cfg.v.get("instalaciones_ocio", True) and F.local(p) and getattr(p.app, "partida", None) is p and not E.observador(p)
-                and C.adulto(p) and p.j.salud > 0 and not p.j.veh and not p.caida
+                and C.adulto(p) and p.j.salud > 0 and (not p.j.veh or p.truco_en_vehiculo_al_sitio()) and not p.caida
                 and not movilidad_personal.activo(p) and not equipo_especial.incapacitado(p, p.j)
                 and F._aqui(p, l) and p.lugar_abierto(l) and encuentros.local_abierto(p, l)[0]
                 and not (p.j.locales_vetados.get(l.id) and p.dia <= numero(p.j.locales_vetados[l.id].get("hasta"))))

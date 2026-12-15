@@ -8,13 +8,13 @@ import copy
 import math
 import random
 
-from . import gente as G, mundo as M
+from . import gente as G, mundo as M, nucleo_estado as NE
 from .entidades import Persona
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 from . import necesidades_npc
 from . import justicia_npc
-from . import equipo_especial
+from . import equipo_especial, inventario_npc as I, nucleo_combate as NC
 
 
 def local(p):
@@ -93,7 +93,7 @@ def objetivo(p, q):
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):
         return None
     radio = AJ("conflictos_radio")
-    cerca = [e for e in p.personas if e is not q and _valido(p, e) and not _propio(p, e) and _dist(q, e) <= radio]
+    cerca = [e for e in p.personas if e is not q and _valido(p, e) and not _propio(p, e) and not NE.unidos(p, q, e) and (NC.mapa(p, q) or _dist(q, e) <= radio)]
     if activo(p, "enemigos_priorizan_policia"):
         policias = [e for e in cerca if e.tipo == "policia"]
         if policias:
@@ -109,17 +109,18 @@ def objetivo(p, q):
 
 def combatir(p, q, e, dt):
     """Un ataque real de q contra e: movimiento, arma, cadencia, sonido y autor."""
-    if dt <= 0 or not _valido(p, q) or not _valido(p, e) or not p.sis.salud_social.puede_combatir(q):
+    if dt <= 0 or NE.unidos(p, q, e) or not _valido(p, q) or not _valido(p, e) or not p.sis.salud_social.puede_combatir(q):
         return
     if equipo_especial.incapacitado(p,q) or not equipo_especial.vision(p,q,e) or equipo_especial.turno_npc(p,q,dt,e):
         return
     q._tr_conflictos_objetivo = e
     q._tr_conflictos_hasta = p.t + 2.0
-    a = p.armas_d.get(q.arma or "punos", p.armas_d["punos"])
+    a = I.arma(p, q)
     cuerpo = a["tipo"] == "cuerpo"
     alcance = float(a["alcance"]) if cuerpo else min(float(a["alcance"]), 30.0)
     d = _dist(q, e)
-    if d > (1.5 if cuerpo else alcance * 0.6):
+    mapa = NC.mapa(p, q)
+    if not mapa and d > (1.5 if cuerpo else alcance * 0.6):
         antes = q.x, q.y
         p._andar_hacia(q, e.x, e.y, 3.7 if q.tipo == "policia" else 3.3, dt)
         # Las escuadras autónomas no invaden otro barrio durante la persecución.
@@ -131,9 +132,11 @@ def combatir(p, q, e, dt):
             q.t_paso = 0.33
             p.son("paso_npc", xy=(q.x, q.y), ref=3, maxd=30, vol=0.9, tono=0.85)
     q.t_disparo -= dt
-    if d > alcance or q.t_disparo > 0:
+    if (not mapa and d > alcance) or q.t_disparo > 0:
         return
     q.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
+    if not I.gastar(p, q, a):
+        return
     justicia_npc.registrar(p, q, e, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 14, maxd=220, vol=0.9)
     from . import retransmisiones
@@ -150,7 +153,9 @@ def combatir(p, q, e, dt):
         p._tr_conflictos_tiradores[q] = _id(p, "tiroteo")
         _registrar(p, "tiroteo", tr("{autor} abre fuego contra {victima}.").format(autor=q.nombre, victima=e.nombre),
                    q.x, q.y, [q.nombre, e.nombre], autor=q.nombre, victima=e.nombre)
-    prob = 0.7 if cuerpo else getattr(q, "punteria", G.PUNTERIA) * (1.0 - 0.5 * d / max(0.1, alcance))
+    if NC.ataque(p, q, e, a):
+        return
+    prob = 0.7 if cuerpo else NE.punteria(p, q, getattr(q, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * d / max(0.1, alcance))
     if random.random() < prob * necesidades_npc.punteria_total(p, q):
         p.herir_por_otro(e, a["dano"] * (0.5 if cuerpo else 0.6), q)
     elif not cuerpo:

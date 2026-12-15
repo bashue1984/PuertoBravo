@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Acerca este cuerpo a un concesionario de motos abierto y baja del vehículo para comprar su casco.": "Bring this body to an open motorcycle dealership and get off the vehicle to buy its helmet.",
+    "Este cuerpo ya tiene casco y se lo pone al montar.": "This body already owns a helmet and puts it on when riding.",
+    "Este cuerpo no tiene dinero suficiente para el casco.": "This body does not have enough money for the helmet.",
+    "{nombre} compra su propio casco por {precio} euros. Se lo pondrá al montar.": "{nombre} buys their own helmet for {precio} euros. They will put it on when riding.",
+    "Este cuerpo conduce sin casco. Puede comprar el suyo en un concesionario de motos abierto.": "This body is riding without a helmet. It can buy its own at an open motorcycle dealership.",
+    "Comprar casco para este cuerpo: {precio} euros": "Buy a helmet for this body: {precio} euros",
+    "Este cuerpo necesita un coche, una moto o un barco libre, abierto y detenido junto a él.": "This body needs a free, unlocked, stationary car, motorcycle or boat beside it.",
+    "{nombre} conduce con el combustible, la mecánica y las consecuencias de ese vehículo.": "{nombre} drives with that vehicle's fuel, mechanical condition and consequences.",
+    "Detén el vehículo antes de salir del cuerpo conductor.": "Stop the vehicle before leaving the driving body.",
+    "Entrar en un coche, una moto o un barco cercano con este cuerpo": "Enter a nearby car, motorcycle or boat with this body",
+    "Usa un coche, una moto o un barco abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Las caídas de moto afectan a ese cuerpo y a su propio casco. Detén el vehículo antes de salir.": "Use a free, unlocked car, motorcycle or boat. Its breakdowns, fuel and consequences belong to the actual driver. Motorcycle falls affect that body and its own helmet. Stop the vehicle before getting off.",
+    "Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche, una moto o un barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos, las bicicletas y los trenes todavía requieren liberarlo primero.": "Possession: use the arrows to move, Shift to run with limited stamina, Q to select, Space to attack, and Enter to pick up money, ammunition or a weapon. M, I or Escape open the body menu and let you release it. M lets you enter a nearby open building on foot. F enters a free, unlocked car, motorcycle or boat. From M you can set sail or start swimming at a pier. In water, X toggles diving and Enter lets you leave through a pier. Aircraft, bicycles and trains still require you to release the body first.",
+    "Debes estar a pie, fuera de un interior físico y junto a un concesionario de motos abierto. El cuerpo paga el casco con su propio dinero y lo usa al montar; el casco del espíritu no lo protege.": "Be on foot, outside a physical interior and beside an open motorcycle dealership. The body pays for the helmet with its own money and wears it when riding; the spirit's helmet does not protect it.",
+    "Para iniciar una posesión, tú y la persona debéis estar disponibles a pie, fuera de un recinto y sin viaje, misión o tarea activa.": "To begin possession, you and the person must be available on foot, outside an enclosed scene and without an active journey, mission or task."
+  }
+}

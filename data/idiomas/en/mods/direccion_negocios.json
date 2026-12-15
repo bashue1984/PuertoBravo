@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "bajos": "low",
+    "normales": "normal",
+    "altos": "high",
+    "ampliado": "extended",
+    "normal": "normal",
+    "Cada empleado cobra un sueldo diario y aumenta los ingresos del local.": "Each employee earns a daily wage and increases the shop's revenue.",
+    "El truco mantiene los precios bajos y el horario ampliado. Desactívalo para recuperar tus ajustes.": "The cheat keeps prices low and hours extended. Turn it off to restore your settings.",
+    "Precios {precios}. Horario {horario}.": "Prices {precios}. Opening hours {horario}.",
+    "Para abrir más horas necesitas un encargado o al menos un empleado.": "You need a manager or at least one employee to extend your opening hours.",
+    "El horario ampliado aumenta los ingresos un {porcentaje} por ciento. Basta con un encargado, incluido el antiguo propietario, o un empleado.": "Extended hours increase revenue by {porcentaje} percent. One manager or employee is enough. A former owner who stays on as manager counts."
+  }
+}

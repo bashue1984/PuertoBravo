@@ -1776,6 +1776,46 @@
         }
       ],
       "ignorar": 1
+    },
+    {
+      "id": "turnos_del_salon",
+      "texto": "Dos coaliciones del pleno se disputan el salón municipal. Los cocineros de la comunidad de fe El Faro y de la asociación laica El Patio apoyan a Mesa Larga para dar cenas. Los músicos de ambas asociaciones apoyan a Escena Abierta para celebrar un concierto. Piden el mismo turno.",
+      "movil": true,
+      "opciones": [
+        {
+          "texto": "Pagar el cambio de sala entre la cena y el concierto",
+          "arcas": -600,
+          "aprobacion": 1,
+          "grupos": {
+            "comerciantes": 2,
+            "jovenes": 2
+          },
+          "resultado": "Mesa Larga servirá la cena y Escena Abierta dará el concierto después. El ayuntamiento pagará el cambio de sala."
+        },
+        {
+          "texto": "Reservar el salón para la cena y aplazar el concierto",
+          "grupos": {
+            "comerciantes": 2,
+            "jovenes": -2
+          },
+          "resultado": "Mesa Larga conserva el salón para la cena. Escena Abierta buscará otra fecha para el concierto."
+        },
+        {
+          "texto": "Mantener el concierto y pagar envases para repartir las cenas",
+          "arcas": -150,
+          "grupos": {
+            "comerciantes": -1,
+            "jovenes": 2
+          },
+          "resultado": "Escena Abierta conserva la fecha. Mesa Larga repartirá las cenas para llevar con ayuda municipal."
+        },
+        {
+          "texto": "Dejar el turno sin asignar",
+          "aprobacion": -2,
+          "resultado": "El salón queda sin reservar. Mesa Larga y Escena Abierta pierden el turno que habían pedido."
+        }
+      ],
+      "ignorar": 3
     }
   ],
   "corrupcion_alcaldia": [
@@ -2095,6 +2135,42 @@
             "pescadores": -2
           },
           "fuerza": 1
+        }
+      ]
+    },
+    {
+      "id": "debate_del_salon",
+      "tipo": "radio",
+      "texto": "Los equipos de cocina y música de El Faro y El Patio piden el mismo salón para una cena y un concierto. ¿Cómo repartiría los turnos?",
+      "respuestas": [
+        {
+          "texto": "Publicaría un horario compartido y contrataría a vecinos para preparar la sala",
+          "grupos": {
+            "comerciantes": 2,
+            "jovenes": 1
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Daría prioridad al comedor y buscaría otra fecha para los músicos",
+          "grupos": {
+            "comerciantes": 2,
+            "jovenes": -1
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Respetaría la fecha del concierto y financiaría cenas para llevar",
+          "grupos": {
+            "comerciantes": -1,
+            "jovenes": 2
+          },
+          "fuerza": 1
+        },
+        {
+          "texto": "Dejaría que los dos equipos negociaran sin mi intervención",
+          "grupos": {},
+          "fuerza": 0
         }
       ]
     }

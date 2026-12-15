@@ -9,7 +9,7 @@ import random
 import pygame
 import pytest
 
-from juego import catalogo_sonidos, menus_juego, menus_museo as MM, museos as MU, mundo as M, rutas, sintesis
+from juego import catalogo_sonidos, menus_juego, menus_museo as MM, museos as MU, mundo as M, oficios_jugados, rutas, sintesis
 from juego.entidades import Jugador
 from juego.menus import Dialogo, Menu
 from juego.menus_iglesia import Ceremonia
@@ -423,8 +423,17 @@ def test_un_recuerdo_con_voz_grabada(robot, tmp_path, monkeypatch):
 
 def test_el_cementerio_de_noche_esta_cerrado(robot):
     p = _partida(robot)
+    p.cfg["sepulturero_noche"] = "no"                           # sin el turno de noche del sepulturero (sepulturero.py), no se entra
     _entrar(robot, p, _ir(robot, p, "cementerio", hora=22 * 60))
     assert robot.app.pila[-1] is p and "Cementerio de la Alameda está cerrado" in robot.dicho()
+
+
+def test_de_noche_cerrado_solo_se_entra_a_hacer_el_turno_de_noche(robot):
+    p = _partida(robot)
+    _entrar(robot, p, _ir(robot, p, "cementerio", hora=22 * 60))
+    m = robot.app.pila[-1]
+    assert isinstance(m, Menu) and "Cementerio de la Alameda está cerrado" in m.titulo
+    assert [o.texto for o in m.opciones][0].startswith("Trabajar de sepulturero: el turno de noche")
 
 
 # ====================================================================== servidor, opción, partidas, datos y sonidos
@@ -452,10 +461,14 @@ def test_en_un_servidor(robot):
 
 def test_con_la_opcion_apagada_son_monumentos(robot):
     p = _partida(robot, vida_museos=False)
-    _entrar(robot, p, _ir(robot, p, "museo"))
-    assert robot.app.pila[-1] is p and "esqueleto de ballena" in robot.dicho()
-    _entrar(robot, p, _ir(robot, p, "cementerio"))
-    assert robot.app.pila[-1] is p
+    for ident in ("museo", "cementerio"):
+        l = _ir(robot, p, ident)
+        m = _entrar(robot, p, l)
+        if m is not p:                                         # un monumento con algo que hacer (un oficio, un funeral...) tiene menú, pero sin lo del museo
+            otras = {o.texto for o in oficios_jugados.extras(p, l)} | {l.desc, "Volver"}
+            assert isinstance(m, Menu) and all(o.texto in otras for o in m.opciones), [o.texto for o in m.opciones]
+            robot.app.cerrar(m)
+        assert ident != "museo" or "esqueleto de ballena" in robot.dicho()
     from juego import config
     assert config.POR_DEFECTO["vida_museos"] is True
     assert cambiar_opcion(robot, "vida_museos").texto_antes.startswith("Los museos y el cementerio")

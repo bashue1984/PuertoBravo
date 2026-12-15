@@ -8,7 +8,7 @@ import zipfile
 
 import pytest
 
-from herramientas import candidato_ci as C, preparar_release as R, verificar_release as V
+from herramientas import candidato_ci as C, preparar_release as R, publicar_release as P, verificar_release as V
 from juego import actualizador as A, componentes_comunidad as CC, ed25519, edicion_comunidad as E
 from pruebas.test_cheats_componentes_origen import _base, _instalar, _pack
 
@@ -28,7 +28,7 @@ def build(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "CLAVES_PUBLICAS", (ed25519.publica(TEST_SEED).hex(),))
     monkeypatch.setattr(E, "activa", lambda: False)
 
-    def make(version="1.8.5.8", extra_source=None, extra_runtime=None, omit_runtime=()):
+    def make(version="1.8.5.8", extra_source=None, extra_runtime=None, omit_runtime=(), *, base="1.8.5"):
         root = tmp_path / "source"
         root.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
@@ -41,7 +41,7 @@ def build(tmp_path, monkeypatch):
             name: CC._fila(content, name) for name, content in originals.items()}})
         source = {
             V.COMPONENT_BASE: baseline.decode("utf-8"),
-            "juego/__init__.py": 'VERSION = "' + version + '"\nVERSION_BASE = "1.8.5"\n',
+            "juego/__init__.py": 'VERSION = "' + version + '"\nVERSION_BASE = "' + base + '"\n',
             "juego/example.py": "answer = 42\n", "requirements.txt": "# fixture\n",
             "traduccion/en/en.json": json.dumps({"textos": {}}),
             "data/idiomas/en/mods/new.json": json.dumps({"textos": {"Nuevo texto": "New text"}}),
@@ -59,7 +59,7 @@ def build(tmp_path, monkeypatch):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8", newline="\n")
         source_sha = commit(root)
-        edition = V.marker(version, "1.8.5")
+        edition = V.marker(version, base)
         runtime = {
             **originals,
             V.COMPONENT_BASE: baseline,
@@ -86,7 +86,7 @@ def build(tmp_path, monkeypatch):
                     "runtime-files.json": V.json_bytes(inventory),
                     "compiled-smoke.json": V.json_bytes({
                         "schema": 1, "kind": "compiled-library-smoke", "passed": True,
-                        "version": version, "version_base": "1.8.5",
+                        "version": version, "version_base": base,
                         "checks": [{"name": n, "passed": True} for n in
                                    ("compiled_module_provenance", "community_identity", "game_workers_closed",
                                      "childhood_public_venue_binding",
@@ -290,6 +290,17 @@ def test_public_life_smoke_routines_use_real_game_menus(robot):
         "adult_public_saved_receipt",
         "civic_cafe_native_purchase"
     } <= {check["name"] for check in receipt["checks"]}
+
+
+def test_paquetes_de_la_revision_actual_pasan_el_control_de_publicacion(build):
+    f = build(P.VERSION, base=P.BASE_VERSION)
+    notas = P.NOTES_FILE.read_text(encoding="utf-8").strip()
+    resultado = package(f, previous_version=P.PREVIOUS_VERSION, notes=notas)
+    contexto = {"source_sha": f.source_sha, "run_id": "12345", "run_attempt": "1"}
+    informe, archivos = P.verified_packages(f.output, resultado["receipt_sha256"], contexto, f.candidate_hash)
+    assert informe["notes"] == notas and informe["edition"] == V.marker(P.VERSION, P.BASE_VERSION)
+    assert set(archivos) == {P.RECEIPT, *("PuertoBravo-" + P.TAG + "-" + tipo + ".zip" for tipo in P.KINDS)}
+    assert not (f.output / "version.json").exists()
 
 
 def test_packages_have_native_update_layout_matching_source_and_valid_signature(build, tmp_path):

@@ -1,4 +1,8 @@
-"""La Q es una identidad real: dinero una vez, desaparición sin una baja ficticia."""
+"""Conversión de una elección explícita: dinero una vez, sin una baja ficticia.
+
+Estas pruebas preparan el registro canónico para aislar la liquidación; las
+pulsaciones nativas Q/Tab/B se prueban en test_atajos_seleccion.
+"""
 import copy
 
 import pygame
@@ -6,7 +10,7 @@ import pytest
 
 from juego import target_conversion as T, vehicle_conversion as V, cifrado, ciclo_vida as C
 from juego import combate_interiores as CI, familia_cuidados as F, sucesion_laboral as S
-from juego import desapariciones_noticias as D
+from juego import desapariciones_noticias as D, seleccion_robo
 from juego.entidades import Objeto, Persona
 from pruebas.test_182_trucos import _partida, _poner
 from pruebas.test_cheats_misiones_captura import _inicio, _final
@@ -45,6 +49,7 @@ def test_q_persona_real_desaparece_una_vez_sin_baja_cuerpo_ni_botin(robot, tipo)
     noticias = D.eventos(p)
     assert len(noticias) == 1 and noticias[0]["id"] in recibos
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     _tecla(robot)
     assert p.j.dinero == dinero + T.valor(p, q) and len(T._registro(p)["recibos"]) == 1
     assert D.eventos(p) == noticias
@@ -56,6 +61,7 @@ def test_no_convierte_objetivo_remoto_caducado_ni_opcion_desactivada(robot, bloq
     q = Persona("civil", p.j.x + 2, p.j.y, "Objetivo exacto")
     p.personas.append(q)
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     if bloqueo != "opcion":
         _poner(p, "convertir_vehiculo")
     if bloqueo == "maestro":
@@ -83,6 +89,7 @@ def test_q_objeto_gps_cosa_valor_nativo_sin_recoger_ni_convertir_objetivo_anteri
     q = Persona("civil", p.j.x + 2, p.j.y, "No seleccionado")
     p.personas.append(q)
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     p.objetos = []
     o = Objeto(tipo, "Paquete exacto", p.j.x + 2, p.j.y)
     o.valor = 17
@@ -110,6 +117,7 @@ def test_casete_convertido_no_da_logros_ni_reaparece_guardado_cambio_mapa(robot,
     p.objetivo = None
     p.fijar_gps(o.x, o.y, o.nombre, callar=True)
     p.gps["cosa"] = o
+    seleccion_robo.anotar(p, o, "q")
     casetes = list(p.j.casetes)
     assert T.convertir(p)[0] and p.j.casetes == casetes
     p = _guardar(robot, p, tmp_path)
@@ -126,6 +134,7 @@ def test_conversion_vehiculo_a_pie_no_sube_no_desmonta_ni_paga_otro_igual(robot,
     v = p.crear_vehiculo("sedan", p.j.x + 2, p.j.y, 0, "aparcado")
     otro = p.crear_vehiculo("sedan", p.j.x + 4, p.j.y, 0, "aparcado")
     p.objetivo = v
+    seleccion_robo.anotar(p, v, "q")
     def prohibido(*a, **kw):
         pytest.fail("La conversión a pie no monta ni desmonta al jugador")
     monkeypatch.setattr(p, "_subir", prohibido)
@@ -140,6 +149,7 @@ def test_objetivo_vehicular_mision_convertido_a_pie_sigue_pasos_y_solo_premio_no
     p, ms, v, q = _inicio(robot)
     _poner(p, "convertir_vehiculo")
     p.objetivo = v
+    seleccion_robo.anotar(p, v, "q")
     dinero = p.j.dinero
     _tecla(robot)
     p.actualizar_mision(.01)
@@ -152,6 +162,7 @@ def test_tripulante_objetivo_desaparecido_abandona_mision_sin_baja_ni_premio(rob
     p, ms, v, q = _inicio(robot)
     _poner(p, "convertir_vehiculo")
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     dinero, salud = p.j.dinero, q.salud
     assert T.convertir(p)[0]
     assert p.mision is None and "m10" not in p.completadas
@@ -173,6 +184,7 @@ def test_jefe_interior_desaparece_sin_herencia_ni_resurreccion_en_recarga(robot,
     escena = p.app.pila[-1]
     with escena.contexto():
         p.objetivo = q
+        seleccion_robo.anotar(p, q, "q")
     robot.tecla(pygame.K_F7 if reasignada else pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
     with escena.contexto():
         assert q not in p.personas and q not in escena.gente
@@ -206,6 +218,7 @@ def test_familiar_real_desaparecido_no_muere_ni_reaparece_en_su_programa(robot, 
     escena = p.app.pila[-1]
     with escena.contexto():
         p.objetivo = q
+        seleccion_robo.anotar(p, q, "q")
     _tecla(robot)
     assert q.desaparecido
     p.app.cerrar(escena)
@@ -227,6 +240,7 @@ def test_objetivo_seguimiento_desaparece_como_ruta_sin_fabricar_cuerpo(robot):
     o = S.objetivo(p)
     assert o is not None
     p.objetivo = o
+    seleccion_robo.anotar(p, o, "q")
     dinero, objetos = p.j.dinero, list(p.objetos)
     assert T.convertir(p)[0]
     assert p.mision is None and "eo1" not in p.completadas and not S.valido(p, o)
@@ -244,6 +258,7 @@ def test_cantidad_ficticia_personas_configurable_no_es_su_bolsillo(robot, monkey
     q.dinero = 37
     p.personas.append(q)
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     dinero = p.j.dinero
     assert T.convertir(p)[0] and p.j.dinero == dinero + 4321
     assert q.dinero == 37 and not q.muerto and not getattr(q, "atracado", False)
@@ -284,6 +299,7 @@ def test_editor_guarda_importe_en_mod_cifrado_y_conversion_real_paga_una_vez(rob
         q.dinero = 37
         p.personas.append(q)
         p.objetivo = q
+        seleccion_robo.anotar(p, q, "q")
         dinero = p.j.dinero
         _tecla(robot)
         assert q.desaparecido and not q.muerto and q.dinero == 37
@@ -291,11 +307,13 @@ def test_editor_guarda_importe_en_mod_cifrado_y_conversion_real_paga_una_vez(rob
         recibos = copy.deepcopy(T._registro(p)["recibos"])
         assert len(recibos) == 1 and next(iter(recibos.values()))["euros"] == 4321
         p.objetivo = q
+        seleccion_robo.anotar(p, q, "q")
         _tecla(robot)
         assert p.j.dinero == dinero + 4321 and T._registro(p)["recibos"] == recibos
         p = _guardar(robot, p, tmp_path)
         assert p.j.dinero == dinero + 4321 and T._registro(p)["recibos"] == recibos
         p.objetivo = q
+        seleccion_robo.anotar(p, q, "q")
         assert not T.convertir(p)[0]
         assert p.j.dinero == dinero + 4321 and T._registro(p)["recibos"] == recibos
     finally:
@@ -321,6 +339,7 @@ def test_barrera_convertida_retira_solo_su_ficha_sin_reaparecer(robot):
     assert len(objetos) == 2
     o, otro = objetos
     p.objetivo = o
+    seleccion_robo.anotar(p, o, "q")
     assert T.convertir(p)[0]
     O.sincronizar(p)
     assert o not in p.objetos and otro in p.objetos
@@ -337,6 +356,7 @@ def test_conductor_real_desaparece_sin_conductor_fantasma_ni_perder_otro_pasajer
     v = p.llegar_en_vehiculo("sedan", [q, otro] if pasajero else [q])
     assert v is not None and v.ocupado and v.pasajeros[0] is q
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     assert T.convertir(p)[0]
     assert v in p.vehiculos and not v.muerto and v.ia == "aparcado" and v.vel == v.vel_obj == 0
     assert v.pasajeros == ([otro] if pasajero else []) and v.ocupado is pasajero and v.hostil is pasajero
@@ -356,6 +376,7 @@ def test_perro_real_desaparece_sin_muerte_y_no_es_recreado_por_guardado(robot, t
     q = p.crear_perro()
     salud = q.salud
     p.objetivo = q
+    seleccion_robo.anotar(p, q, "q")
     assert T.convertir(p)[0]
     assert p.perro() is None and not p.j.perro and q.desaparecido and not q.muerto and q.salud == salud
     p = _guardar(robot, p, tmp_path)

@@ -968,7 +968,13 @@ def test_las_opciones_estan_en_el_menu_con_su_ayuda(robot):
              "robo_casas": True,                                         # y robar en casas, de la 1.8.6 (issue 143)
              "redadas_agencia": "normal",                                # y las redadas sorpresa en El Purgatorio, de la 1.8.6 (PR 153)
              "calle_ausencia": "acecho",                                 # y la calle al pasar horas dentro (1.8.6, foro)
-             "cara_nueva": True, "condena_por_otro": True, "recursos_juicio": True, "sociedad_carcel": True, "infiltrados": True}   # y los bajos fondos (issue 143)
+             "cara_nueva": True, "condena_por_otro": True, "recursos_juicio": True, "sociedad_carcel": True, "infiltrados": True,   # y los bajos fondos (issue 143)
+             "sotano_mercancia": True,                                   # y el sótano de los bajos fondos (issue 154)
+             "policia_jurisdiccion": True,                               # y la búsqueda donde no hay policía (issues 177 y 179)
+             "ventaja_mision": True,                                     # y la ventaja al volver a una misión tras la detención (aviso en GitHub)
+             "proteccion_ayuda": True, "proteccion_prensa": True,        # y los vecinos según lo que cobras de protección (foro)
+             "contrabando_trailer": True, "retenes": "normal", "contrabando_avion": True, "trastiendas": True, "banda_confianza": True,   # y el contrabando pesado (foro 1202)
+             "infiltrado_comisaria": "normal", "abogado_banda": "normal", "tratos_casino": "normal", "golpes_policia": True}      # y los tratos sucios (foro 1202)
     for k, v in serie.items():
         assert config.POR_DEFECTO[k] == v, k
     menus_juego.opciones(robot.app)

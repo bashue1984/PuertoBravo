@@ -18,6 +18,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Opcion
@@ -81,6 +82,8 @@ class BandaRomance(Subsistema):
     def contacto(self, f):
         """Su ficha en tu Vida social, la primera vez."""
         p = self.p
+        if not NL.romance_permitido(p, f):
+            return None
         pid = self.pid(f)
         r = p.relacion(pid)
         if not r.get("contacto"):
@@ -98,7 +101,7 @@ class BandaRomance(Subsistema):
         return r
 
     def opciones_ficha(self, f, hablar):
-        if not self.activo():
+        if not self.activo() or not NL.romance_permitido(self.p, f):
             return []
         if self.es_tuyo(f):
             return [Opcion(tr("Lo vuestro, en tu Vida social"), lambda: hablar(tr("{n} está en tu Vida social: desde allí quedáis, os veis y pasáis la noche.").format(n=f["n"])),
@@ -113,7 +116,7 @@ class BandaRomance(Subsistema):
     def coquetear(self, f):
         p = self.p
         p.sis.banda_viva.charlar(f)
-        if not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40:
+        if not NL.romance_permitido(p, f) or not self.le_gustas(f) or int(f.get("lealtad", 50)) < 40:
             return AJ.frase("frases_coqueteo_no", n=f["n"])
         self.contacto(f)
         p.son("afinidad_sube", cat="interfaz")
@@ -131,10 +134,10 @@ class BandaRomance(Subsistema):
         f = p.sis.banda_viva.ficha(x["id"])
         if f is None:
             return ""
-        if como == "si":
+        if como == "si" and NL.romance_permitido(p, f):
             self.contacto(f)
             return AJ.frase("frases_acepta", n=f["n"])
-        f["lealtad"] = max(0, int(f.get("lealtad", 50)) - 5)
+        NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - 5))
         self.j.banda_viva.romance.pop("no_" + str(f["id"]), None)
         self.j.banda_viva.romance["no_" + str(f["id"])] = {"dia": p.dia}
         return AJ.frase("frases_rechaza", n=f["n"])
@@ -146,7 +149,7 @@ class BandaRomance(Subsistema):
             return ""
         for o in self.p.banda_fichas():
             if o is not f:
-                o["lealtad"] = max(0, int(o.get("lealtad", 50)) - AJ.entero("favoritismo_lealtad"))
+                NL.poner(self.p, o, max(0, int(o.get("lealtad", 50)) - AJ.entero("favoritismo_lealtad")))
         jefa = self.p.j.genero == "m"
         lista = [x for x in AJ.lista("frases_favoritismo") if ("jefa" in x) == jefa] or AJ.lista("frases_favoritismo")
         return random.choice(lista).format(n=f["n"]) if lista else ""
@@ -174,11 +177,13 @@ class BandaRomance(Subsistema):
             ahora = (r or {}).get("estado", "conocida")
             st.romance[k]["estado"] = ahora
             if ahora == "ex" and antes != "ex":
-                f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("ruptura_lealtad"))
-                if f["lealtad"] < AJ("se_va_lealtad"):
+                NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("ruptura_lealtad")))
+                if not NL.leal(p, f) and f["lealtad"] < AJ("se_va_lealtad"):
                     p.banda_echar(f["id"], callar=True)
                     st.romance.pop(k, None)
                     avisos.append(AJ.frase("frases_ruptura_se_va", n=f["n"]))
+                elif NL.leal(p, f):
+                    avisos.append(tr("{n} acepta que la relación ha terminado y conserva su lealtad.").format(n=f["n"]))
                 else:
                     avisos.append(AJ.frase("frases_ruptura", n=f["n"]))
                 continue
@@ -188,11 +193,11 @@ class BandaRomance(Subsistema):
             elif not f.get("detenido"):
                 st.romance[k].pop("aviso_det", None)
             if ahora != "ex" and azar.random() * 100 < AJ("lealtad_dia_pct"):
-                f["lealtad"] = min(100, int(f.get("lealtad", 50)) + 1)
+                NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
             otros = [o for o in vivos.values() if o is not f and not self.es_tuyo(o)]
             if ahora != "ex" and otros and azar.random() * 100 < AJ("celos_pct"):
                 o = azar.choice(otros)
-                o["lealtad"] = max(0, int(o.get("lealtad", 50)) - 2)
+                NL.poner(self.p, o, max(0, int(o.get("lealtad", 50)) - 2))
                 avisos.append(AJ.frase("frases_celos", n=o["n"], m=f["n"]))
         if self.activo():
             self._empieza(vivos, azar)
@@ -208,7 +213,7 @@ class BandaRomance(Subsistema):
         p, st = self.p, self.j.banda_viva
         if azar.random() * 100 >= AJ("empieza_pct") or any(x["tipo"] == "romance" for x in st.avisos):
             return
-        cand = [f for f in vivos.values() if int(f.get("lealtad", 50)) >= AJ("empieza_lealtad") and not self.es_tuyo(f) and self.le_gustas(f)
+        cand = [f for f in vivos.values() if NL.romance_permitido(p, f) and int(f.get("lealtad", 50)) >= AJ("empieza_lealtad") and not self.es_tuyo(f) and self.le_gustas(f)
                 and "no_" + str(f["id"]) not in st.romance and p.sis.banda_viva.pareja_de(f) is None]
         if cand:
             f = azar.choice(cand)

@@ -296,6 +296,9 @@ def test_muerte_cancela_reserva_una_vez_sin_reembolsar_leche(robot):
 
 def test_reloj_detenido_y_groundhog_no_reponen_las_cuentas(robot):
     p, l = _base(robot)
+    # La contabilidad incluye todas las estadísticas. No sortear una enfermedad
+    # al simular el aviso de medianoche sin avanzar la fecha.
+    p.cfg["enfermedades"] = "no"
     _aceptar(robot, p)
     elegir(robot, "Cancelar el reparto")
     antes = _cuentas(p)

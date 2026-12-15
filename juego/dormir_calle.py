@@ -19,6 +19,7 @@ servidor en línea no se puede (el reloj es de todos), ni en una localidad de ot
 import math
 import random
 
+from . import afecto_cotidiano as AC
 from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
@@ -186,7 +187,10 @@ class DormirCalle:
             descanso *= 0.5
         else:
             horas_reales = horas
-        self.pasar_horas(horas_reales, dormir=True)
+        if horas_reales == horas:
+            AC.descansar(self, horas_reales)
+        else:
+            self.pasar_horas(horas_reales, dormir=True)
         if self.vida_realista():                                 # en la calle no se descansa como en una cama
             j.sueno = min(100.0, j.sueno + horas_reales * 60 * 100.0 / (7 * 60) * (1.0 - max(0.0, min(1.0, descanso))))
         j.salud = min(j.salud_max, j.salud + AJ("salud_dormir") * descanso)

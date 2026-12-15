@@ -7,6 +7,7 @@ from juego import gente as G, trucos_conflictos as C, trucos_robo as R
 from juego.entidades import Persona
 from juego.trucos import AJ
 from pruebas.test_182_trucos import _partida, _poner, _enemigo
+from pruebas.test_robo_seleccion import elegir
 
 
 def _policia(p, x, y, salud=1000):
@@ -239,11 +240,11 @@ def test_guerra_historial_acotado_sin_falsas_bajas_repetidas(robot):
 def test_guerra_bolsillo_vaciado_no_reaparece_al_quitar_y_cargar(robot):
     p = _partida(robot)
     b, g = _guerra(p)
-    _poner(p, "robar_objetivo")
+    _poner(p, "robar_objetivo", "categorias_objetivo", "alcance_mapa")
     q = next(iter(p._tr_conflictos_personas))
     q.dinero = 37
     q.tr_bolsillo = {"dinero": 37, "objetos": [], "municion": 0}
-    p.objetivo = q
+    elegir(robot, q, "q")
     antes = p.j.dinero
     assert R.objetivo(p)
     assert R.tomado(q) and p.j.dinero == antes + 37
@@ -255,6 +256,6 @@ def test_guerra_bolsillo_vaciado_no_reaparece_al_quitar_y_cargar(robot):
     p = robot.p
     C.paso(p, .05)
     robado = next(q for q in p._tr_conflictos_personas if R.tomado(q))
-    p.objetivo = robado
+    elegir(robot, robado, "q")
     assert R.objetivo(p) and p.j.dinero == antes + 37
     assert robado.dinero == 0 and robado.tr_bolsillo["dinero"] == 0 and robado.arma is None

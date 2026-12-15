@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "El cuerpo se sumerge con su aire limitado.": "The body dives using its own limited air.",
+    "El cuerpo vuelve a la superficie.": "The body returns to the surface.",
+    "El cuerpo sube a la superficie tragando agua.": "The body surfaces, swallowing water.",
+    "{nombre} llega a {lugar} con sus pertenencias y sus límites físicos.": "{nombre} reaches {lugar} with their belongings and physical limits.",
+    "Este traslado corporal no está disponible mientras otro servicio controla personas, vehículos o carga de esta localidad.": "This body cannot make the crossing while another service controls people, vehicles or cargo in this area.",
+    "Salir del vehículo del cuerpo": "Leave the body's vehicle",
+    "Entrar en un coche o barco cercano con este cuerpo": "Enter a nearby car or boat with this body",
+    "Usa un coche o barco abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Detén el vehículo antes de salir.": "Use an unlocked, unoccupied car or boat. Its faults, fuel and consequences belong to its actual driver. Stop the vehicle before getting out.",
+    "Alternar motor del vehículo del cuerpo": "Toggle the body's vehicle engine",
+    "Acerca el cuerpo a un muelle enlazado y detén el barco antes de viajar.": "Bring the body to a linked dock and stop the boat before travelling.",
+    "Zarpar, atracar o salir nadando por el muelle": "Launch, dock or swim ashore through the dock",
+    "Viaja con el mismo cuerpo y barco. El alma conserva su mapa y sus bienes hasta que liberes el cuerpo.": "Travel with the same body and boat. Your spirit keeps its map and belongings until you release the body.",
+    "Cuerpo conductor: flechas conducen, Espacio frena, Control dispara, E alterna el motor y F sale del vehículo detenido. Enter zarpa o atraca junto a un muelle enlazado. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican.": "Driving a body: arrows steer, Space brakes, Control fires, E toggles the engine and F leaves the stopped vehicle. Enter launches or docks at a linked dock. M opens the body's resources. The spirit's personal cheats do not apply.",
+    "Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un coche o barco abierto y libre. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Los vehículos aéreos, las motos y los trenes todavía requieren liberarlo primero.": "Possession: arrows move, Shift runs with limited breath, Q selects, Space attacks and Enter picks up cash, ammunition or a weapon. M, I or Escape open the body menu and let you release it. M also enters a nearby open building on foot. F enters an unlocked, unoccupied car or boat. At a dock, M can launch or begin swimming. In the water, X toggles diving and Enter can take you ashore through a dock. Aircraft, motorcycles and trains still require you to release the body first.",
+    "Este cuerpo necesita un coche o barco libre, abierto y detenido junto a él.": "This body needs an unlocked, unoccupied, stopped car or boat beside it.",
+    "Velocidad de nado del cuerpo": "Body swimming speed",
+    "Velocidad de buceo del cuerpo": "Body diving speed",
+    "Aliento gastado al nadar por segundo": "Breath spent per second swimming",
+    "Aliento gastado al flotar por segundo": "Breath spent per second floating",
+    "Segundos de aire al bucear": "Seconds of air when diving",
+    "Aire recuperado por segundo en superficie": "Air recovered per second at the surface",
+    "Daño al quedarse sin aire": "Damage from running out of air",
+    "Daño por intervalo de ahogo": "Damage per drowning interval",
+    "Segundos entre daños por ahogo": "Seconds between drowning damage",
+    "Distancia corporal de acceso al muelle": "Body's dock access distance"
+  }
+}

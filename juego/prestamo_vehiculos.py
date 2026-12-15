@@ -13,8 +13,9 @@ Necesita el contenido para adultos (la mercancía es la de tus armarios) y no ha
 para protagonistas hombres y mujeres. Los números, las frases, las clases de vehículo y lo que paga cada localidad están
 en data/datos/foro_banda.json (prestamo_vehiculos, clases_prestamo y localidades_prestamo), que un mod puede cambiar.
 """
-from . import contenido
+from . import contenido, nucleo_banda as NB
 from .i18n import tr
+from . import nucleo_lealtad as NL
 import random
 
 from .ajustes import Ajustes
@@ -220,6 +221,7 @@ class PrestamoVehiculos:
                                   "carga": carga, "vuelve": self.dia + AJ.entero("dias")})
         f["tarea"] = "prestamo:" + loc["mapa"]
         for e in [e for e in self.personas if getattr(e, "de_banda", False) and getattr(e, "bid", None) == f["id"]]:
+            NB.guardar_actor(self, e)
             self.personas.remove(e)                              # se va: deja de ir contigo
         self.j.stats["prestamos_banda"] = self.j.stats.get("prestamos_banda", 0) + 1
         self.son("prestamo_sale", cat="interfaz")
@@ -260,7 +262,7 @@ class PrestamoVehiculos:
         k = self.pres_factor()
         from .capo import AJ as CAPO
         # se queda con todo y desaparece
-        if (self.cfg["prestamo_fugas"] and int(f.get("lealtad", 50)) < AJ("fuga_lealtad")
+        if (not NL.leal(self, f) and self.cfg["prestamo_fugas"] and int(f.get("lealtad", 50)) < AJ("fuga_lealtad")
                 and azar.random() * 100 < AJ("fuga_pct") * k):
             self.banda_echar(f["id"])
             self.j.stats["traiciones"] = self.j.stats.get("traiciones", 0) + 1
@@ -288,11 +290,11 @@ class PrestamoVehiculos:
         u = sum(carga.values())
         bruto = sum(self.precio_calle(s) * n for s, n in carga.items()) * max(AJ("ganancia_minima_pct"), loc["ganancia_pct"]) / 100.0 * cl["ganancia_pct"] / 100.0
         para_ti = int(bruto * (1 - AJ("comision_pct") / 100.0))
-        if int(f.get("lealtad", 50)) < CAPO("sisa_lealtad") and CAPO("sisa_pct"):
+        if not NL.leal(self, f) and int(f.get("lealtad", 50)) < CAPO("sisa_lealtad") and CAPO("sisa_pct"):
             para_ti = int(para_ti * (1 - CAPO("sisa_pct") / 100.0))
             partes.append(AJ.frase("frases_sisa", azar, **kw))
         else:
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("lealtad_bien"))
+            NL.poner(self, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("lealtad_bien")))
         self.bp_merito(f, AJ.entero("merito"))
         if para_ti:
             self.j.dinero += para_ti

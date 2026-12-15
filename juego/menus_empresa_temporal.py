@@ -5,14 +5,17 @@ from .i18n import tr
 from .menus import Menu, Opcion
 
 
-def opciones_movil(p):
-    return [Opcion(tr("Empresa entre épocas"), lambda: abrir(p),
-        ayuda=tr("Prepara mercancía para tu próximo viaje, administra inmuebles y consulta los planos introducidos en ambas épocas."))]
+def opciones_movil(p, *, solo_inmuebles=False):
+    ayuda = (tr("Compra y administra edificios de la otra época, incluidos monumentos, sin viajar. Los títulos adquiridos se conservan entre tus dos vidas; cada retorno real desde 1929 liquida los alquileres contratados y negocios operativos.")
+             if solo_inmuebles else tr("Prepara mercancía para tu próximo viaje, administra inmuebles y consulta los planos introducidos en ambas épocas."))
+    return [Opcion(tr("Empresa entre épocas"), lambda: abrir(p, solo_inmuebles=solo_inmuebles), ayuda=ayuda)]
 
 
-def abrir(p):
+def abrir(p, *, solo_inmuebles=False):
     from . import patrimonio_epocas, vehiculos_epocas, produccion_objetos
     def opciones():
+        if solo_inmuebles:
+            return patrimonio_epocas.opciones_movil(p)
         return ([Opcion(tr("Preparar o recuperar carga"), lambda: carga(p),
             ayuda=tr("Elige existencias reales que viajan contigo. Lo no seleccionado sigue perteneciendo a su cuerpo original.")),
             Opcion(tr("Planos compartidos"), lambda: planos(p),

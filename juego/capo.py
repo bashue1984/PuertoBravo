@@ -22,6 +22,7 @@ sitios están en los datos (vida.json, sección capo; el mueble con caja fuerte 
 propios datos).
 """
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
 import random
@@ -110,13 +111,13 @@ class Capo:
 
     def banda_impago(self):
         """No llega para pagar: uno se va, el menos leal, y los demás se enfadan. Devuelve la frase."""
-        fichas = self.banda_fichas()
+        fichas = [f for f in self.banda_fichas() if not NL.leal(self, f)]
         peor = min(fichas, key=lambda f: f["lealtad"]) if fichas else None
         if peor is None:
             return ""
         self.banda_echar(peor["id"])
         for f in self.banda_fichas():
-            f["lealtad"] = max(0, int(f["lealtad"]) - AJ.entero("impago_resta"))
+            NL.poner(self, f, max(0, int(f["lealtad"]) - AJ.entero("impago_resta")))
         return tr('No te llega para pagar a tu gente. Uno se marcha: {n}, el que menos te quería. Los demás se quedan, pero enfadados.').format(n=(peor['n']))
 
     def _lealtad_del_dia(self):
@@ -131,7 +132,7 @@ class Capo:
                 d += AJ.entero("lealtad_alta_suma")
             if self.dia - ultimo > AJ.entero("olvido_dias"):
                 d -= AJ.entero("olvido_resta")                   # olvidado: ni una charla en días
-            f["lealtad"] = max(0, min(100, int(f["lealtad"]) + d))
+            NL.poner(self, f, max(0, min(100, int(f["lealtad"]) + d)))
 
     # ------------------------------------------------------------------ las tareas
     def tarea_txt(self, f):
@@ -181,16 +182,16 @@ class Capo:
             texto = AJ.frase("frases_camello_detenido", n=f["n"], u=vendido)
             self.det_detener(f, "vender")                        # con la opción, se queda dentro hasta que hagas algo (detenidos.py, 1.8.3)
             casas = [c for c, _, _ in self._mercancia_guardada()]
-            if f["lealtad"] < AJ("sisa_lealtad") and casas:     # y si no te es leal, canta dónde guardas el resto
+            if not NL.leal(self, f) and f["lealtad"] < AJ("sisa_lealtad") and casas:     # y si no te es leal, canta dónde guardas el resto
                 texto += tr(" Y ha cantado: ") + self.redada_casa(random.choice(casas))
             return 0, texto
         para_ti = int(bruto * (1 - AJ("camello_comision") / 100.0))
         frase = AJ.frase("frases_ventas", n=f["n"], u=vendido, euros="{euros}")
-        if f["lealtad"] < AJ("sisa_lealtad") and AJ("sisa_pct"):     # uno poco leal se queda con algo más
+        if not NL.leal(self, f) and f["lealtad"] < AJ("sisa_lealtad") and AJ("sisa_pct"):     # uno poco leal se queda con algo más
             para_ti = int(para_ti * (1 - AJ("sisa_pct") / 100.0))
             frase += " " + AJ.frase("frases_sisa", n=f["n"])
         else:
-            f["lealtad"] = min(100, int(f["lealtad"]) + AJ.entero("camello_lealtad"))
+            NL.poner(self, f, min(100, int(f["lealtad"]) + AJ.entero("camello_lealtad")))
         self.j.stats["vendido_banda"] = self.j.stats.get("vendido_banda", 0) + para_ti
         return para_ti, frase.replace("{euros}", str(para_ti))
 
@@ -215,11 +216,14 @@ class Capo:
         j.material = int(j.material) - 1
         if random.random() * 100 < AJ("cocinero_incendio"):
             j.laboratorios.remove(casa_id)
-            f["baja"] = self.dia + 2
+            if not NL.protegido(self, f):
+                f["baja"] = self.dia + 2
             f["tarea"] = ""
             from . import foro_183c                              # sin ti allí, no te «han visto»: la policía investiga (1.8.3)
             policia = foro_183c.incendio_sin_ti(self, f, l)
-            return AJ.frase("frases_cocina_incendio", n=f["n"], casa=self.nombre_lugar(l)) + (" " + policia if policia else "")
+            frase = (tr("El laboratorio de {casa} ha ardido. {n} sale sin heridas y los vecinos llaman a la policía.").format(n=f["n"], casa=self.nombre_lugar(l))
+                     if NL.protegido(self, f) else AJ.frase("frases_cocina_incendio", n=f["n"], casa=self.nombre_lugar(l)))
+            return frase + (" " + policia if policia else "")
         u = random.randint(AJ.entero("cocinero_min"), max(AJ.entero("cocinero_min"), AJ.entero("cocinero_max")))
         a = self.almacen(casa_id)["sust"]
         a[s["id"]] = a.get(s["id"], 0) + u
@@ -229,6 +233,8 @@ class Capo:
 
     # ------------------------------------------------------------------ las traiciones
     def _traicion(self, f):
+        if NL.leal(self, f):
+            return ""
         j = self.j
         tipo = random.choice(["robo", "rival", "chivato"])
         casas = [c for c in (getattr(j, "almacen", None) or {}) if c in j.propiedades and self.lug(c) is not None]
@@ -356,14 +362,14 @@ class Capo:
                 self.hon_negro(traido)
                 self.son("dinero", cat="interfaz", vol=0.6)
             for f in list(self.banda_fichas()):
-                if f["lealtad"] <= AJ("traicion_lealtad") and random.random() * 100 < AJ("traicion_prob"):
+                if not NL.leal(self, f) and f["lealtad"] <= AJ("traicion_lealtad") and random.random() * 100 < AJ("traicion_prob"):
                     avisos.append(self._traicion(f))
         casas_robo = [c for c in (getattr(j, "almacen", None) or {}) if c in j.propiedades]
         con_baul = __import__("juego.epocas", fromlist=["x"]).casa_baul(self)             # la casa donde guardas el baúl de la herencia (1.8.4)
         if con_baul is not None and con_baul.id not in casas_robo:
             casas_robo.append(con_baul.id)
         for casa_id in casas_robo:
-            prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0) * (1 - self.sis.seguridad.reduce_robo(casa_id))      # la seguridad contratada (1.8.5)
+            prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0) * (1 - self.sis.seguridad.reduce_robo(casa_id)) * self.sis.marli.hogar()      # la seguridad contratada; El Guardián del Hogar de Marli
             if random.random() * 100 < prob:
                 t = self._robo_casa(casa_id)
                 if t:

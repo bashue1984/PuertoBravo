@@ -34,13 +34,18 @@ def _robo(robot, p, n=2, plan="huye"):
     a = _aviso(robot, p)
     l = a["lugar"]
     p.j.x, p.j.y = p.mundo.punto_libre(l.x, l.y)
-    robot.frames(2)
+    # El primer fotograma los crea. En el segundo ya se aplica el plan
+    # aleatorio, que puede hacer que se rindan antes de fijar el del caso.
+    robot.frames(1)
     assert a["fase"] == "actuar" and len(a["sospechosos"]) == n
     for s in a["sospechosos"]:
+        s.rendido = False                       # en esos dos fotogramas alguno puede rendirse por azar
         if plan == "huye":
             s.plan, s.estado, s.t_estado, s.hostil = "huye", "huye", 60.0, False
         else:
             s.plan, s.estado, s.hostil = "quieto", "quieto", False
+    robot.frames(1)
+    assert len(p.sis.policia_servicio.activos(a)) == n
     return a
 
 
@@ -84,6 +89,19 @@ def test_con_refuerzos_quien_huye_no_se_pierde_tan_pronto(robot, datos_de_serie)
     assert not sv.perdido(a, s, x, y) and sv.sostiene(a)
 
 
+def test_central_no_envia_refuerzos_si_el_unico_sospechoso_se_rinde(robot, datos_de_serie):
+    p = _turno(robot)
+    sv = p.sis.policia_servicio
+    a = _robo(robot, p, n=1, plan="quieto")
+    s = a["sospechosos"][0]
+    s.plan = "entrega"
+    s.x, s.y = p.pos()
+    robot.frames(1)
+    assert s.rendido and not sv.activos(a)
+    assert not sv.pedir_refuerzos() and not sv.refuerzos_activos(a)
+    assert "sospechosos a pie a los que detener" in robot.dicho()
+
+
 def test_hay_un_tope_de_peticiones_y_una_opcion_para_apagarlos(robot, datos_de_serie):
     p = _turno(robot)
     sv = p.sis.policia_servicio
@@ -119,7 +137,8 @@ def test_los_lleva_una_unidad_como_antes(robot, datos_de_serie):
     assert p.trabajo["aviso"] is None and not p.trabajo.get("custodia")
 
 
-def test_llevarlo_tu_a_comisaria_cobra_un_extra(robot, datos_de_serie):
+@pytest.mark.parametrize("junto_a_pared", [False, True])
+def test_llevarlo_tu_a_comisaria_cobra_un_extra(robot, datos_de_serie, junto_a_pared):
     p = _turno(robot, policia_traslado="tu")
     pat = p.trabajo["patrulla"]
     com = p.lugares["comisaria"]
@@ -131,12 +150,19 @@ def test_llevarlo_tu_a_comisaria_cobra_un_extra(robot, datos_de_serie):
     t = p.trabajo
     assert t["aviso"] is None and len(t["custodia"]) == 1                 # el aviso se cobra; él sigue contigo
     ganado = t["ganado"]
-    # te sigue esposado
-    p.j.x += 10
+    # En una acera vertical, sumar diez a x podía situar al jugador
+    # dentro de una pared. Repetimos también la esquina que lo reveló.
+    if junto_a_pared:
+        s.x, s.y = 637.5, 324.2914
+        assert p.mundo.transitable(s.x, s.y) and not p.mundo.transitable(s.x + 11, s.y)
+    dx, dy = next((dx, dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                  if all(p.mundo.transitable(s.x + dx * i / 4, s.y + dy * i / 4) for i in range(57)))
+    p.j.x, p.j.y = s.x + 11 * dx, s.y + 11 * dy
+    assert s.dist(*p.pos()) == pytest.approx(11)
     robot.frames(60)
     assert s.dist(*p.pos()) < 4
     # Intro junto al coche patrulla, traído hasta aquí, le mete detrás
-    pat.x, pat.y = p.j.x + 3, p.j.y
+    pat.x, pat.y = p.j.x + 3 * dx, p.j.y + 3 * dy
     robot.tecla(pygame.K_RETURN)
     assert t["custodia"][0]["bordo"] and s not in p.personas
     assert any(f.split("{")[0] in _todo(robot) for f in AG.AJ.lista("frases_subir_detenido"))

@@ -13,6 +13,7 @@ Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y
 """
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 
 from .ajustes import Ajustes
 
@@ -53,7 +54,7 @@ class Funeraria:
 
     def fun_caido(self, f, avisar=True):
         """Uno de los tuyos ha caído: se apunta para poder despedirle."""
-        if not activo(self) or not isinstance(f, dict) or not f.get("n"):
+        if not activo(self) or not isinstance(f, dict) or not f.get("n") or NL.protegido(self, f, mortal=True):
             return
         if not isinstance(self.j.banda_propia, dict):
             self.j.banda_propia = {}
@@ -73,7 +74,7 @@ class Funeraria:
             if not c.get("olvido") and self.dia - int(c.get("dia", self.dia)) > AJ.entero("plazo_dias"):
                 c["olvido"] = True
                 for o in self.banda_fichas():
-                    o["lealtad"] = max(0, int(o.get("lealtad", 50)) - AJ.entero("olvido_lealtad"))
+                    NL.poner(self, o, max(0, int(o.get("lealtad", 50)) - AJ.entero("olvido_lealtad")))
                 if self.j.banda:
                     self.decir(AJ.frase("frases_olvido", n=c["n"]))
 
@@ -120,7 +121,7 @@ def entierro(p, l, c):
         p.pasar_horas(AJ("horas"))
         p.cambiar_animo(AJ.entero("animo"))
         for o in p.banda_fichas():
-            o["lealtad"] = min(100, int(o.get("lealtad", 50)) + AJ.entero("banda_lealtad"))
+            NL.poner(p, o, min(100, int(o.get("lealtad", 50)) + AJ.entero("banda_lealtad")))
         if estado["palabras"] == "venganza":
             p.cambiar_reputacion(AJ.entero("venganza_fama"))
         p.j.stats["funerales_banda"] = p.j.stats.get("funerales_banda", 0) + 1

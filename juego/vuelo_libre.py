@@ -10,6 +10,7 @@ from .i18n import tr
 from . import agua_libre
 from . import necesidades_npc
 from . import trucos_armas, trucos_contacto
+from . import vuelo_actor_estado as VE
 
 GRAVEDAD = 9.81
 FASE = "caida_libre"
@@ -164,9 +165,9 @@ def motor_disponible(p, v, avisar=False):
     return motivo is None
 
 
-def despegar(p, v):
+def despegar(p, v, *, actor=None):
     """D starts powered lift immediately; altitude changes in the next real frame."""
-    if v is not p.j.veh or not v.modelo.get("vuela"):
+    if not VE.pertenece(p, v, actor) or not v.modelo.get("vuela"):
         return False
     p.vuelo_prep(v)
     if v.fase not in ("tierra", "despegue"):
@@ -176,6 +177,7 @@ def despegar(p, v):
     if v.fase == "despegue" and getattr(v, "_vl_despegue_directo", False):
         return True
     agua_libre.al_despegar(p, v)
+    VE.anclar(p, actor)
     v.fase = "despegue"
     v.alt = max(0.0, float(getattr(v, "alt", 0.0)))
     v._vl_despegue_directo = True
@@ -186,9 +188,9 @@ def despegar(p, v):
     return True
 
 
-def soltar(p, v):
+def soltar(p, v, *, actor=None):
     """Start a real fall at the current position; F is not an exit in mid-air."""
-    if v is not p.j.veh or v.muerto or float(getattr(v, "alt", 0.0)) <= 0:
+    if not VE.pertenece(p, v, actor) or float(getattr(v, "alt", 0.0)) <= 0:
         return False
     if v.fase == FASE:
         p.decir(tr("Ya estás en caída libre."), True)
@@ -245,19 +247,22 @@ def _contactos(p, v, a, b):
     return sorted(filas, key=lambda f: f[0])
 
 
-def _destruir(p, v):
+def _destruir(p, v, *, actor=None):
     """The native explosion owns insurance, passengers, mission, crime and fire."""
     if v.muerto:
         return
     v._vl_siniestro = True
     v._vl_impacto = (v.x, v.y, float(getattr(v, "alt", 0.0)))
-    v._rn_causa_jugador = True
+    v._rn_causa_jugador = actor is None
+    v._rn_autor = actor
     # A physical collision is local even when the weapon range cheat is enabled.
     v._tr_alcance_area = False
     p.explotar(v)
+    if actor is not None:
+        p.sis.vuelos_npc.terminar(v)
 
 
-def _golpear(p, v, o, vehiculo, velocidad):
+def _golpear(p, v, o, vehiculo, velocidad, *, actor=None):
     protegido = p.truco_veh_intacto(v)
     previo = getattr(p, "_tr_contacto_explosion", None)
     if protegido:
@@ -268,27 +273,30 @@ def _golpear(p, v, o, vehiculo, velocidad):
         }
     try:
         if vehiculo:
-            trucos_armas.con_area(p, True, False, p.danar_vehiculo, o,
-                                  max(10.0, velocidad * 12.0), responsable=True)
+            trucos_armas.con_area(p, actor is None, False, p.danar_vehiculo, o,
+                                  max(10.0, velocidad * 12.0), responsable=actor is None, autor=actor)
             o._tr_alcance_area = False
             if o.salud <= 0 and not o.muerto:
-                _destruir(p, o)
+                _destruir(p, o, actor=actor)
         else:
             # Apply the ordinary hit/loot/self-defence/witness path to this actor.
-            trucos_armas.con_area(p, True, False, p.danar_persona, o,
-                                  max(5.0, velocidad * 8.0), atropello=True)
+            if actor is None:
+                trucos_armas.con_area(p, True, False, p.danar_persona, o,
+                                      max(5.0, velocidad * 8.0), atropello=True)
+            else:
+                p.herir_por_otro(o, max(5.0, velocidad * 8.0), actor)
     finally:
         p._tr_contacto_explosion = previo
     if not protegido and not v.muerto:
-        _destruir(p, v)
+        _destruir(p, v, actor=actor)
 
 
-def _suelo(p, v):
+def _suelo(p, v, *, actor=None):
     v.alt, v.fase, v.vel = 0.0, "tierra", 0.0
     v._vl_vel_caida = 0.0
     v._vl_tocados = set()
     if not p.truco_veh_intacto(v):
-        _destruir(p, v)
+        _destruir(p, v, actor=actor)
         return
     p.son("choque", xy=(v.x, v.y), vol=1.0)
     p.app.vibrar(1.0, .8, 600)
@@ -296,21 +304,21 @@ def _suelo(p, v):
     v._toca_forzoso = True
     agua_libre.al_posarse(p, v)
     # A crash is not a successful runway arrival or a commercial flight reward.
-    p.vuelo_al_posarse(v, None)
+    p.vuelo_al_posarse(v, None, actor=actor)
 
 
-def paso(p, v, dt):
+def paso(p, v, dt, *, actor=None):
     """Consume one player frame while falling; collision uses swept 3-D positions."""
     if v.fase != FASE:
         return False
     if not math.isfinite(dt) or dt <= 0:
         return True
     restante = dt
-    while restante > 1e-9 and not v.muerto and p.j.veh is v and v.fase == FASE:
+    while restante > 1e-9 and VE.pertenece(p, v, actor) and v.fase == FASE:
         z = max(0.0, float(v.alt))
         w = max(0.0, float(getattr(v, "_vl_vel_caida", 0.0)))
         if z <= 0:
-            _suelo(p, v)
+            _suelo(p, v, actor=actor)
             break
         hasta_suelo = (math.sqrt(w * w + 2 * GRAVEDAD * z) - w) / GRAVEDAD
         h = min(restante, .05, hasta_suelo)
@@ -320,21 +328,23 @@ def paso(p, v, dt):
              max(0.0, min(p.mundo.alto, v.y + math.cos(rad) * v.vel * h)),
              max(0.0, z - w * h - .5 * GRAVEDAD * h * h))
         for t, o, vehiculo in _contactos(p, v, a, b):
-            if o.muerto or v.muerto or p.j.veh is not v:
+            if o.muerto or not VE.pertenece(p, v, actor):
                 continue
             v.x, v.y, v.alt = tuple(x + (y - x) * t for x, y in zip(a, b))
+            VE.sincronizar(v, actor)
             v._vl_tocados.add(o)
-            _golpear(p, v, o, vehiculo, math.hypot(v.vel, w + GRAVEDAD * h * t))
-        if v.muerto or p.j.veh is not v:
+            _golpear(p, v, o, vehiculo, math.hypot(v.vel, w + GRAVEDAD * h * t), actor=actor)
+        if not VE.pertenece(p, v, actor):
             break
         v.x, v.y, v.alt = b
+        VE.sincronizar(v, actor)
         v._vl_vel_caida = w + GRAVEDAD * h
-        p.j.stats["metros_coche"] += math.hypot(b[0] - a[0], b[1] - a[1])
+        VE.metros(p, math.hypot(b[0] - a[0], b[1] - a[1]), actor)
         # An occupied engine remains listener-relative; only world sources move.
         if v.canal and v.canal.xy is not None:
             v.canal.mover(v.x, v.y)
         restante -= h
         if h >= hasta_suelo - 1e-9:
-            _suelo(p, v)
+            _suelo(p, v, actor=actor)
             break
     return True

@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Localidad no disponible": "Location unavailable",
+    "No hay misiones en esta localidad.": "There are no missions in this town.",
+    "Vuelve atrás para consultar otra localidad.": "Go back to check another town.",
+    "Misiones ordenadas por lugar de inicio. Pulsa F1 para oír qué hace Intro.": "Missions are grouped by starting point. Press F1 to hear what Enter does.",
+    "{nombre}. Misiones: {n}.": "{nombre}. Missions: {n}.",
+    "Intro abre todas las misiones de esta localidad, juntas por lugar de inicio.": "Press Enter for all missions here, grouped by starting point.",
+    "Esta misión ya no está disponible. Vuelve a abrir la lista.": "This mission is no longer available. Reopen the list.",
+    "Tu localidad va primero. Intro abre sus misiones. Si hay una en curso, también puedes volver a su objetivo al final de la lista.": "Your current town comes first. Press Enter for its missions. An active mission also has a shortcut to its objective below the towns.",
+    "Por dónde vas en la historia y las decisiones que has tomado.": "Your story so far and the choices you've made.",
+    "Elige una localidad para repetir una misión. Después de las localidades están el resumen y tus decisiones.": "Choose a town to replay a mission. Your story and decisions follow the list of towns.",
+    "Elige una localidad y una misión para marcar su inicio en el GPS. Tu localidad va primero.": "Choose a town and a mission to mark its starting point on the GPS. Your current town comes first.",
+    "Consulta tu historia y repite misiones por localidad y lugar de inicio.": "Review your story and replay missions by town and starting point.",
+    "Toma la carretera a pie": "Take the road on foot",
+    "Pulsa Intro para tomar la carretera a pie{a}.": "Press Enter to take the road on foot{a}."
+  }
+}

@@ -121,8 +121,12 @@ def test_la_liga_se_juega_sola_y_siempre_igual(robot):
 
 def test_final_de_temporada_con_ascenso_y_nueva_temporada(robot):
     p = _partida(robot)
+    # La fuerza afecta a las probabilidades. Fijar la misma temporada
+    # para que los partidos y el calendario reales se puedan reproducir.
+    p.j.semilla = 20261215
+    p._est_cache.clear()
     st = p.est()
-    st["fuerza"] = 99.0                                       # el equipo de su vida: lo gana todo
+    st["fuerza"] = 99.0
     n = p.est_jornadas()
     p.dia = p.est_dia(n - 1) + 1
     tabla = p.est_clasificacion()
@@ -138,6 +142,10 @@ def test_final_de_temporada_con_ascenso_y_nueva_temporada(robot):
 
 def test_descenso_y_varias_temporadas_seguidas(robot):
     p = _partida(robot)
+    # La fuerza afecta a las probabilidades. Fijar la misma temporada
+    # para que los partidos y el calendario reales se puedan reproducir.
+    p.j.semilla = 20261215
+    p._est_cache.clear()
     st = p.est()
     st["liga"] = 1
     st["fuerza"] = 5.0
@@ -246,7 +254,7 @@ def test_el_partido_de_fuera_por_la_radio_y_las_apuestas(robot):
     cuotas = p.est_cuotas(k, a, b)
     assert all(c >= 1.1 for c in cuotas.values())
     _entrar(robot, p, l)
-    _elegir(robot, "Apostar a los caballos") if robot.app.pila[-1].opciones[0].texto.startswith("Apostar a los caballos") else None
+    _elegir(robot, "Apostar a las carreras de caballos") if robot.app.pila[-1].opciones[0].texto.startswith("Apostar a las carreras de caballos") else None
     t = _textos(robot)
     assert any(x.startswith("Oír por la radio el partido del Atlético") for x in t), t
     _elegir(robot, "Oír por la radio")

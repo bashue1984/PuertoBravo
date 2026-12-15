@@ -1,0 +1,13 @@
+# Shared selection shortcuts
+
+Backtick teleport (and its Shift+U alias), Shift+backtick money conversion and E robbery consult the same explicit Q, Tab or B choice. The latest real selection wins even when combat or a service subsequently changes `objetivo` or GPS.
+
+The registry binds the exact object to the current player body, game instance and map. A removed target, changed body or invalidated map selection remains a stale choice: the shortcuts require another selection rather than acting on another vehicle or destination. Canonical tailing-mission markers remain valid only while their exact native mission and moving target are active. A same-name replacement is never adopted.
+
+With no explicit selection, money conversion uses the occupied vehicle, or the active native public journey when there is no physical occupied vehicle. A GPS object alone is not a conversion choice. Successful target conversion retains its existing one-time payment, mission and disappearance rules; it does not explode the target or change Space destruction.
+
+With no explicit selection, ordinary teleport uses the GPS. Its physical carrier checks are unchanged: engine-off and pre-takeoff operation, flight altitude/phase, occupants and water requirements remain native. A valid explicit selection during a public trip, tram ride, flight cruise or railway cab leaves that screen without running its former arrival callback. Native cab departure accounting remains, but the service is not completed or rewarded and the player does not walk to a different station. Existing tram vehicles remain in the world and release only their aboard flag. A stale selection leaves the journey untouched. With no selection, the native arrival/next-stop teleport callbacks remain. Key remapping, fresh-key gating, local permission and existing childhood/possession gates remain in their original paths.
+
+Validation is authored, not yet executed: `pruebas/test_atajos_seleccion.py` drives real Q, Tab, B, backtick, Shift+backtick and Shift+U through the app, both on foot and aboard; it checks automatic-target conflicts, stale choices, public-trip sale priority, remapping, flight state and valid/stale selections across all four native journey screens. Existing conversion settlement fixtures now explicitly register their selected identity; their payment, death, mission and reload assertions are unchanged. Existing native conversion, target-conversion, aboard-conversion, robbery-selection and movement-key suites remain regression coverage.
+
+`herramientas/comprobar_atajos_seleccion.py` injects a false target lookup and a lost stale-selection flag. Each must make a native assertion fail; an import error is not an accepted fault detection.

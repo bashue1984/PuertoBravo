@@ -4,11 +4,13 @@ import random
 import pygame
 
 from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
-from . import menus_infancia_diario as expediente
+from . import infancia_rutina as R, menus_plan_infancia as plan
+from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia, notas_infancia, retos_deberes
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
+from . import infancia_actualidad, visitas_amistad
 
 
 def elegir(app):
@@ -27,6 +29,7 @@ def resultado(s, r):
     if not r.get("ok"):
         s.p.app.son("error")
         mensajes = {
+            "asistencia_cubierta": tr("La asistencia de este período escolar ya está completada. No se registra ninguna falta, no se quitan salidas y no pasa tiempo."),
             "asistencia_realizada": tr("La jornada lectiva de hoy ya está registrada. No puedes contar otra clase en casa o en el centro hasta el siguiente día lectivo."),
             "no_lectivo": tr("Las actividades escolares están disponibles de lunes a viernes. Los cuidados y los deberes siguen disponibles."),
             "interrumpida": tr("La actividad no terminó. No recibes recompensas por completarla."),
@@ -58,11 +61,7 @@ def pregunta(actividad, azar):
         colores = [tr("rojo"), tr("azul"), tr("verde")]
         secuencia = [azar.randrange(3) for _ in range(3)]
         return tr("Recuerda: {lista}. ¿Cuál era el segundo color?").format(lista=", ".join(colores[n] for n in secuencia)), colores, secuencia[1]
-    a, b = azar.randint(1, 9), azar.randint(1, 9)
-    correcta = a + b
-    valores = [correcta - 1, correcta, correcta + 1]
-    azar.shuffle(valores)
-    return tr("¿Cuánto es {a} más {b}?").format(a=a, b=b), [str(n) for n in valores], valores.index(correcta)
+    return retos_deberes.presentar(retos_deberes.crear(azar))
 
 
 
@@ -93,7 +92,10 @@ def ofrecer_espera(s, ficha, menu, motivo):
 def actividad(s, ficha, menu):
     if not vigente(s, menu) or s.datos.get("fase") != "infancia" or s.avanzando:
         return
-    validacion = s.reglas.realizar(s.datos, s.edad, ficha["id"], s.p.dia, acierto=False)
+    if plan.salto(s, ficha, menu):
+        return
+    edad = R.edad_actividad(s, ficha["id"], s.edad)
+    validacion = s.reglas.realizar(s.datos_actividad(), edad, ficha["id"], s.p.dia, acierto=False)
     motivo = s.motivo_lugar(ficha["id"]) or (validacion["motivo"] if not validacion["ok"] else "")
     if motivo:
         if not ofrecer_espera(s, ficha, menu, motivo):
@@ -196,6 +198,12 @@ class MenuInfancia(Menu):
                       ayuda=tr("Abre el teléfono durante la infancia: trucos, permisos, pertenencias, familia y opciones. Escape vuelve a este menú.")),
                Opcion(tr("Tu familia y sus edades"), self.familia,
                       ayuda=tr("Escucha quién te cuida. Los familiares envejecen con el calendario, igual que los demás habitantes."))]
+        ops += infancia_actualidad.opciones(s, self)
+        if notas_infancia.pendiente(s) is not None:
+            ops.append(notas_infancia.opcion(s, self))
+        if 16 <= s.edad < 18:
+            ops.append(Opcion(tr("Autonomía: actividades apropiadas para tu edad") if autonomia.demostrada(s.p) else tr("Autonomía: revisa las notas y la asistencia"),
+                              ayuda=tr("Con dieciséis o diecisiete años, solo las malas notas realmente evaluadas y la baja asistencia juntas limitan la autonomía. Se exigen al menos cuatro evaluaciones y cuatro jornadas registradas; ambos porcentajes deben quedar por debajo del cincuenta por ciento. Los errores de práctica, pasar notas, un año nuevo y los datos desconocidos no demuestran malos resultados. Las acciones para adultos siguen bloqueadas.")))
         if ciclo_vida.cuerpo(s.p).get("muerto"):
             ops.append(Opcion(tr("Continuar después de esta vida"), s.continuar_muerte,
                               ayuda=tr("Usa la sucesión o la Nueva partida más del juego.")))
@@ -209,16 +217,26 @@ class MenuInfancia(Menu):
             ops.append(Opcion(tr("Continuar con la historia de adulto"), self.historia,
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
+            ops.extend(plan.opciones(s, self))
+            ops.extend(visitas_amistad.opciones(s.p))
             reglas = Reglas(s.p.datos.get("infancia_actividades", []))
-            for ficha in reglas.opciones(s.edad):
+            for ficha in s.opciones():
+                if ficha["id"] == "faltar_clase" and R.acelerable(s):
+                    ops.append(Opcion(tr("Saltar cursos tras asistir al centro y estudiar en casa"),
+                                      lambda f=ficha: actividad(s, f, self),
+                                      ayuda=tr("Reduce otra vez a la mitad el tiempo de estudio. Avanzas cuatro cursos por año mientras mantengas ambas modalidades. No cuenta como falta.")))
+                    continue
                 estado = (tr("Cuidado disponible siempre.") if ficha.get("cuidado") else
                           tr("Completada este año; puedes repetirla como práctica sin otro premio.")
                           if reglas.completada(s.datos, ficha["id"], s.p.dia) else
                           tr("Pendiente este año; se completa por separado de todas las demás actividades."))
+                if ficha.get("cuidado") in ("alimentacion", "descanso"):
+                    estado += " " + tr("Comer o descansar juntos suma un punto de afecto a cada familiar presente y, cuando os conozcáis, a tu amistad de la infancia. Los cuidados diarios automáticos incluyen ambas actividades.")
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
                                   ayuda=tr(ficha["ayuda"]) + " " + estado))
             ops.append(Opcion(tr("Terminar turno"), self.anio,
-                              ayuda=tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
+                              ayuda=tr("El plan realiza las actividades elegidas y se detiene cuando aparece una nueva etapa, se abre otra actividad o terminas la escuela. Puedes pausar y guardar. El día de la marmota impide avanzar.") if R.activo(s) else
+                              tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),

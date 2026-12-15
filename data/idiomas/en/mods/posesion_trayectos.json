@@ -1,0 +1,25 @@
+{
+  "textos": {
+    "Consulta caducidades. Pulsa Intro sobre un alimento o bebida aptos para tomar una unidad con este cuerpo.": "Check expiry dates. Press Enter on ready-to-eat food or a drink to consume one serving with this body.",
+    "Viajar en tren con este cuerpo": "Travel by train with this body",
+    "Junto a la estación, el cuerpo paga su billete y viaja como pasajero con sus pertenencias.": "At a station the body buys its own ticket and travels as a passenger with its belongings.",
+    "Volar a otra localidad con este cuerpo": "Fly to another town with this body",
+    "En tierra, detén la aeronave junto a un campo y deja el motor en marcha. El vuelo directo consume tiempo y el queroseno del aparato.": "Stop the aircraft on the ground at an airfield and leave its engine running. A direct flight uses time and the aircraft’s own fuel.",
+    "Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco. M abre sus recursos y los vuelos directos desde un campo. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla.": "Use the arrows to drive, Space to brake, Control to fire and E to toggle the engine. Bicycles use no fuel or stamina. In an aircraft, D takes off and climbs, A descends and F requests a safe descent, free fall or the body’s own hyperdrive. W reports altitude and fuel. Once stopped, F exits on the ground. Enter sails or docks by boat. M opens the body’s resources and direct flights from an airfield. Releasing a pilot in flight leaves the controls neutral and returns the spirit to its anchor.",
+    "Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un vehículo abierto, libre y detenido, incluidas aeronaves posadas. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Desde M puedes tomar un tren en la estación, volar desde un campo con una aeronave o consumir alimentos de este cuerpo.": "Move with the arrows and run with Shift using limited stamina. Q selects, Space attacks and Enter picks up money, ammunition or a weapon. M, I or Escape open the body menu and allow release. Use M on foot to enter an open building nearby. F enters a stationary, unlocked and available vehicle, including a grounded aircraft. Use M at a pier to sail or swim. In the water X toggles diving and Enter exits at a pier. M also offers trains at stations, flights from airfields in an aircraft and the body’s groceries.",
+    "Este lote se conserva. El cuerpo solo puede tomar alimentos y bebidas aptos.": "This lot stays in the bag. The body can only consume suitable food and drinks.",
+    "{nombre} ha tomado {producto}. Hambre {hambre}, sed {sed}.": "{nombre} consumed {producto}. Hunger {hambre}, thirst {sed}.",
+    "Pulsa Intro para tomar una unidad con este cuerpo.": "Press Enter to consume one serving with this body.",
+    "Ese trayecto ya no está disponible para este cuerpo.": "That route is no longer available to this body.",
+    "Este cuerpo no tiene suficiente dinero para el billete.": "This body cannot afford the ticket.",
+    "Falta queroseno para llegar. Reposta antes de salir.": "There is too little fuel for this flight. Refuel before leaving.",
+    "{nombre} llega a {lugar}. Son las {hora}.": "{nombre} arrives at {lugar}. The time is {hora}.",
+    "Billete de {precio} euros": "Ticket for {precio} euros",
+    "{pct} por ciento de queroseno": "{pct} percent of a tank",
+    "{ciudad}, {lugar}. {coste}. {minutos} minutos.": "{ciudad}, {lugar}. {coste}. {minutos} minutes.",
+    "Sin trenes disponibles. Acércate a una estación abierta. La huelga o la búsqueda de este cuerpo impiden viajar.": "No trains available. Approach an open station. A strike or an active search for this body prevents travel.",
+    "Sin vuelos disponibles. Detén la aeronave en un campo abierto y deja el motor en marcha.": "No flights available. Stop at an open airfield and leave the engine running.",
+    "Billetes de tren del cuerpo": "Train tickets for this body",
+    "Vuelos directos del cuerpo": "Direct flights for this body"
+  }
+}

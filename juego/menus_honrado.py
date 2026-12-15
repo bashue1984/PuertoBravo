@@ -1,6 +1,7 @@
 """Menús de la vida honrada y sus consecuencias: la consulta del móvil, los contratos fijos, los estudios con título,
 la dirección de un negocio, los créditos y las obligaciones, los antecedentes y los asuntos pendientes."""
 from .i18n import tr
+from . import negocio_legalidad as NL
 from .honrado import AJ, GRAVEDAD, NIVELES, _n
 from .menus import Menu, Opcion
 from . import trabajos_mundo as TM
@@ -8,7 +9,9 @@ from . import pensiones
 from . import sucesion_laboral
 from . import museos
 from . import talleres
+from . import direccion_negocios as DN
 from . import locales
+from . import venta_lugares
 
 NIVEL_TXT = {"apagado": tr("apagado, como en versiones anteriores"), "suave": "suave", "normal": "normal", "exigente": "exigente"}
 
@@ -375,9 +378,9 @@ def opciones_negocio(p, l, refrescar):
            Opcion(lambda: (tr('Encargado: sí. Cobra {sueldo} euros al día') if e.get("encargado") else tr('Encargado: no. Contratarlo cuesta {sueldo} euros al día')).format(sueldo=(int(int(dato_negocio(p, l, "ingresos", 0)) * AJ("encargado_sueldo") / 100.0))),
                   hacer(p.hon_encargado),
                   ayuda=tr('Intro lo contrata o lo despide. El encargado lleva el negocio por ti: no hace falta que pases ni que eches horas, nunca se da por abandonado y su nombre sube solo hasta un {entero} sobre 100. Cobra al día un {entero2} por ciento de lo que da el negocio de base. Cómo va cada negocio lo ves en el móvil, en Vida, reputación y consecuencias, Negocios.').format(entero=(AJ.entero('encargado_tope')), entero2=(AJ.entero('encargado_sueldo')))),
-           Opcion(lambda: tr('Precios: {precios}').format(precios=(e['precios'])), hacer(p.hon_precios), ayuda=tr("Intro cambia entre bajos, normales y altos. Bajos: ganas menos y sube el nombre. Altos: ganas más y baja.")),
-           Opcion(lambda: tr('Horario: {horario}').format(horario=(e['horario'])), hacer(p.hon_horario), ayuda=tr('Con horario ampliado da un {entero} por ciento más, pero necesitas al menos un empleado.').format(entero=(AJ.entero('horario_ingreso'))))]
-    if p.hon_nivel():
+           Opcion(lambda: tr('Precios: {precios}').format(precios=DN.precios(p.hon_emp(l))), hacer(p.hon_precios), ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Intro cambia entre bajos, normales y altos. Bajos: ganas menos y sube el nombre. Altos: ganas más y baja.")),
+           Opcion(lambda: tr('Horario: {horario}').format(horario=DN.horario(p.hon_emp(l))), hacer(p.hon_horario), ayuda=DN.ayuda(e, AJ.entero("horario_ingreso")))]
+    if p.hon_nivel() and not NL.legalizado(p, l):
         ops.append(Opcion(lambda: tr("Tapadera: ") + (tr("sí, blanquea tu dinero sin justificar") if e["tapadera"] else tr("no, es un negocio limpio")), hacer(p.hon_tapadera),
                           ayuda=tr("Para quien lleva doble vida. Cada medianoche pasa por la caja parte del dinero que no podrías justificar, a cambio de una comisión. "
                                 "Si una inspección lo encuentra: sanción, y si intentas sobornar y sale mal, antecedentes y portada en el periódico.")))
@@ -386,7 +389,7 @@ def opciones_negocio(p, l, refrescar):
 
 def opcion_hipoteca(p, l, al_comprar):
     """La opción de comprar una casa o un negocio con hipoteca, para su menú de compra."""
-    if p.en_servidor or int(l.get("precio", 0)) <= 0:
+    if p.en_servidor or not venta_lugares.se_vende(l):
         return []
 
     def comprar():

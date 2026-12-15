@@ -281,7 +281,7 @@ def test_mando_acento_grave_y_alias_teletransportan_sin_arrancar_ni_convertir(ro
 @pytest.mark.parametrize("tipo", ["xbox", "ps"])
 @pytest.mark.parametrize("abordo", [False, True])
 def test_mando_conversion_usa_objetivo_a_pie_o_carrier_exacto_apagado(robot, tipo, abordo):
-    from juego import target_conversion as TC, vehicle_conversion as VC, teclado
+    from juego import target_conversion as TC, vehicle_conversion as VC, seleccion_robo as S, teclado
     from pruebas.test_171_mando import Md
     p = _partida(robot, sin_policia=True)
     _poner(p, "convertir_vehiculo")
@@ -305,16 +305,22 @@ def test_mando_conversion_usa_objetivo_a_pie_o_carrier_exacto_apagado(robot, tip
         assert q not in p.personas and q.desaparecido and not q.muerto and q.salud == salud
         recibos = p.tru()["conversiones_objetivo"]["recibos"]
         assert len(recibos) == 1 and next(iter(recibos.values()))["euros"] == precio
+        # Una elección caducada sigue protegiendo al vehículo ocupado.
+        # El objetivo automático y el GPS no sustituyen una elección expresa.
+        assert S.estado(p) == (True, None)
+        _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
+        assert p.j.veh is v and p.j.dinero == saldo + precio and len(recibos) == 1
+        assert otro in p.vehiculos and not otro.muerto
+        # Q sin enemigos borra la selección mediante el propio mando.
+        md.pulsar("lb" if abordo else "lt")
+        assert S.estado(p) == (False, None) and robot.app.pila[-1] is p
         if abordo:
-            # La selección expresa gana al vehículo propio; sin selección se vende este último.
             assert v in p.vehiculos and not v.muerto and v.motor_apagado
-            p.objetivo, p.gps = None, None
             precio += VC.quote(p, v)
             _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
             assert p.j.veh is None and v.muerto and v not in p.vehiculos and v.motor_apagado
             assert p.j.stats["vehiculos_convertidos"] == 1 and p.j.dinero == saldo + precio
         # La misma acción sin selección no vende el coche cercano ni repite el pago.
-        p.objetivo, p.gps = None, None
         _mando_accion(md, p, pygame.K_BACKQUOTE, pygame.KMOD_SHIFT)
         assert p.j.dinero == saldo + precio and otro in p.vehiculos and not otro.muerto
     finally:

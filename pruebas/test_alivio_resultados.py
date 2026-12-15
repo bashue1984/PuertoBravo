@@ -311,7 +311,9 @@ def test_nado_real_proporcional_ni_inmovil_ni_bloqueado_y_guardado(robot, monkey
     monkeypatch.setitem(MN.AJE.n, "baja_hora", 0)
     monkeypatch.setitem(MN.AJE.n, "crisis", 100)
     cx, cy, r = float(isla["x"]), float(isla["y"]), float(isla["r"])
-    p.j.x, p.j.y = cx + r + .01, cy
+    # Con aceleración, el primer tramo es de 2,125 mm. A 1 mm ya queda
+    # bloqueado. A 1 cm todavía es posible nadar dos fotogramas reales.
+    p.j.x, p.j.y = cx + r + .001, cy
     assert agua_libre.caer_al_agua(p, *p.pos())
     p.mv()["estres"] = 90
     p.aire = p.aguante = 100
@@ -324,6 +326,7 @@ def test_nado_real_proporcional_ni_inmovil_ni_bloqueado_y_guardado(robot, monkey
     xy = p.pos()
     robot.frames(3, mantener=(pygame.K_LEFT,), dt=.05)
     assert p.pos() == xy and p.mv()["estres"] == 90
+    assert not getattr(p, "_marcha_fluida", None)
     robot.frames(4, mantener=(pygame.K_RIGHT,), dt=.05)
     assert p.j.x > xy[0] and p.mv()["estres"] < 90
     progreso = copy.deepcopy(C.cuerpo(p)["alivio_actividad"]["nadar"])
@@ -465,3 +468,31 @@ def test_familia_original_llamadas_visitas_y_favor_real_con_limites_nativos(robo
     p.mv()["estres"] = 90
     accion()
     assert p.mv()["estres"] == 90
+
+
+@pytest.mark.parametrize("parado", [False, True])
+def test_bucear_ante_la_orilla_cuenta_solo_los_tramos_recorridos(robot, monkeypatch, parado):
+    p, isla, _ = _isla(robot, estres="fuerte", vida_realista=False, suenos_noche=False,
+                       movimiento_agua="brujula")
+    monkeypatch.setitem(MN.AJE.n, "baja_hora", 0)
+    monkeypatch.setitem(MN.AJE.n, "crisis", 100)
+    p.j.x, p.j.y = float(isla["x"]) + float(isla["r"]) + .01, float(isla["y"])
+    assert agua_libre.caer_al_agua(p, *p.pos())
+    p.mv()["estres"] = 90
+    p.aire = p.aguante = 100
+    if parado:
+        _poner(p, "velocidad_mundo")
+        p.tru()["velocidad"] = 0
+    robot.frames(2, dt=.05)
+    robot.tecla(pygame.K_x)
+    x = p.j.x
+    robot.frames(2, mantener=(pygame.K_LEFT,), dt=.05)
+    assert x - .01 < p.j.x < x
+    assert p.mv()["estres"] < 90
+    antes = p.pos(), p.mv()["estres"]
+    robot.frames(3, mantener=(pygame.K_LEFT,), dt=.05)
+    assert (p.pos(), p.mv()["estres"]) == antes
+    assert not getattr(p, "_marcha_fluida", None)
+    robot.frames(1, mantener=(pygame.K_RIGHT,), dt=.05)
+    assert p.j.x > antes[0][0]
+    assert p.mv()["estres"] < antes[1]

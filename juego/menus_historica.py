@@ -47,6 +47,8 @@ def abrir(s):
             ayuda=tr("Consulta la identidad y la edad del cuerpo que controlas ahora. Esta fila no cambia de personaje.")),
             Opcion(tr("Cada cuerpo conserva sus pertenencias, su edad y sus contactos. Las vidas comparten un alma; solo la primera experiencia como espíritu revela esa conexión."),
                 ayuda=tr("Las pertenencias y la familia pertenecen a cada persona. Los recuerdos del alma se revelan al experimentar la forma de espíritu."))]
+        if p.truco("inventario_epocas"):
+            ops[1] = Opcion(tr("Compartes el inventario con tu otra vida. Tu edad y tus contactos siguen siendo tuyos."), ayuda=tr("Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."))
         if f.get("iniciada"):
             pareja = F.pareja(s) if V.epoca(p) == V.PASADO else None
             nombre = (pareja or {}).get("nombre") or tr("la pareja histórica")

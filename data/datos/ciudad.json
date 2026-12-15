@@ -123,7 +123,10 @@
         "bici",
         "scooter",
         "ciclomotor",
-        "moto_electrica"
+        "moto_electrica",
+        "taxi_electrico",
+        "autobus_electrico",
+        "coche_electrico"
       ],
       "descripcion": "Comercios, oficinas, la comisaría y el hospital. Siempre hay tráfico y gente."
     },
@@ -151,7 +154,9 @@
         "zafiro",
         "tormenta",
         "moto_rayo",
-        "moto_electrica"
+        "moto_electrica",
+        "taxi_electrico",
+        "coche_electrico"
       ],
       "descripcion": "El distrito financiero: rascacielos de cristal, el casino y los negocios de la familia Belmonte."
     },
@@ -193,7 +198,8 @@
         "utilitario",
         "todoterreno",
         "bici",
-        "funebre"
+        "funebre",
+        "coche_electrico"
       ],
       "descripcion": "Zona residencial tranquila alrededor del gran Parque de la Alameda."
     },
@@ -219,7 +225,8 @@
         "caravana",
         "quimera",
         "tormenta",
-        "chopper"
+        "chopper",
+        "coche_electrico"
       ],
       "descripcion": "Chalés con piscina, coches caros y vigilancia privada. Aquí vive quien manda."
     }
@@ -426,7 +433,10 @@
       "lado": "S",
       "pos": 20,
       "desc": "La parada principal de taxis. Puedes pedir que te lleven a cualquier sitio o ponerte tú al volante y hacer carreras.",
-      "vehiculo": "taxi"
+      "vehiculo": "taxi",
+      "vehiculos_oficio": [
+        "taxi_electrico"
+      ]
     },
     {
       "id": "plaza_mayor",
@@ -531,7 +541,8 @@
         "limusina",
         "zafiro",
         "quimera",
-        "tormenta"
+        "tormenta",
+        "coche_electrico"
       ]
     },
     {
@@ -1038,7 +1049,10 @@
       "pos": 36,
       "precio": 20,
       "vehiculo": "autobus",
-      "desc": "De aquí salen los autobuses a San Lucero, Villaseca y Cala Brava."
+      "desc": "De aquí salen los autobuses a San Lucero, Villaseca y Cala Brava.",
+      "vehiculos_oficio": [
+        "autobus_electrico"
+      ]
     },
     {
       "id": "salida_norte",
@@ -1714,7 +1728,7 @@
       "pos": 36,
       "adultos": true,
       "factor": {
-        "hierba": 1,
+        "hierba": 1.0,
         "polvo": 0.9,
         "pastillas": 1.1,
         "cristal": 1.2
@@ -2027,99 +2041,6 @@
       "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."
     },
     {
-      "id": "lyons_entrada",
-      "nombre": "Lyons Corner House: entrada",
-      "tipo": "salida",
-      "puerta_interior": true,
-      "edificio_id": "lyons_entrada",
-      "a_pie": true,
-      "a_lugar": "lyons_vestibulo",
-      "horas": 0,
-      "opcion": "Entrar en Lyons Corner House",
-      "desc": "Un edificio con tienda de alimentación, mostrador Wimpy, comedor y salón de té. La entrada lleva al vestíbulo, con escalera y ascensor a la planta alta.",
-      "horario_tipo": "tienda",
-      "bloque": [
-        3,
-        4
-      ],
-      "lado": "N",
-      "pos": 18,
-      "sin_conexion": true,
-      "precio": 80000
-    },
-    {
-      "id": "freiduria_historica",
-      "nombre": "Freiduría del barrio histórico",
-      "tipo": "comida",
-      "edificio_id": "freiduria_historica",
-      "bloque": [
-        3,
-        4
-      ],
-      "lado": "N",
-      "pos": 42,
-      "desc": "Una freiduría vecina de Lyons: pescado y patatas para llevar.",
-      "sin_conexion": true,
-      "precio": 18000
-    },
-    {
-      "id": "confiteria_historica",
-      "nombre": "Confitería del barrio histórico",
-      "tipo": "tienda",
-      "edificio_id": "confiteria_historica",
-      "bloque": [
-        3,
-        4
-      ],
-      "lado": "N",
-      "pos": 66,
-      "desc": "Una tienda de dulces, con paquetes y productos para llevar.",
-      "sin_conexion": true,
-      "precio": 14000
-    },
-    {
-      "id": "trapero_hierro",
-      "nombre": "Trapero del Polígono Hierro",
-      "tipo": "trapero",
-      "edificio_id": "trapero_hierro",
-      "bloque": [
-        2,
-        6
-      ],
-      "lado": "E",
-      "pos": 36,
-      "horario_tipo": "tienda",
-      "sonido": "lugar_tienda",
-      "sin_conexion": true,
-      "desc": "Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas."
-    },
-    {
-      "id": "casa_padres",
-      "sin_conexion": true,
-      "nombre": "Casa de tus padres",
-      "tipo": "casa",
-      "bloque": [
-        1,
-        3
-      ],
-      "lado": "S",
-      "pos": 10,
-      "desc": "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta."
-    },
-    {
-      "id": "casa_tutora_familia",
-      "sin_conexion": true,
-      "nombre": "Casa de la tutora de la familia",
-      "tipo": "casa",
-      "bloque": [
-        1,
-        3
-      ],
-      "lado": "S",
-      "pos": 50,
-      "desc": "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita."
-    },
-    {
       "id": "pb_lavado",
       "nombre": "Lavadero Burbujas",
       "tipo": "negocio",
@@ -2377,6 +2298,25 @@
       "desc": "Montañas de chatarra, una radial que no para y coches que entran enteros y salen en piezas."
     },
     {
+      "id": "pb_funeraria",
+      "nombre": "Funeraria La Alameda",
+      "tipo": "negocio",
+      "especial": "funeraria",
+      "bloque": [
+        5,
+        7
+      ],
+      "lado": "O",
+      "pos": 36,
+      "precio": 60000,
+      "ingresos": 500,
+      "sonido": "lugar_iglesia",
+      "solo_sin_conexion": true,
+      "vehiculo": "funebre",
+      "vehiculo_texto": "Coger el coche fúnebre y empezar un turno",
+      "desc": "Una casa de dos plantas frente a los cipreses de la Alameda: la sala de velatorio, una oficina que huele a flores y, en la trastienda, el taller donde se hacen los ataúdes."
+    },
+    {
       "id": "pb_cargas",
       "nombre": "Central de cargas del Polígono",
       "tipo": "monumento",
@@ -2405,6 +2345,101 @@
       "sonido": "lugar_taxi",
       "solo_sin_conexion": true,
       "desc": "La barrera de un recinto de tierra en lo alto de La Colina. Dentro, sin tráfico ni policía, solo hay rampas para saltar con lo que lleves."
+    },
+    {
+      "id": "lyons_entrada",
+      "nombre": "Lyons Corner House: entrada",
+      "tipo": "salida",
+      "puerta_interior": true,
+      "edificio_id": "lyons_entrada",
+      "a_pie": true,
+      "a_lugar": "lyons_vestibulo",
+      "horas": 0,
+      "opcion": "Entrar en Lyons Corner House",
+      "desc": "Un edificio con tienda de alimentación, mostrador Wimpy, comedor y salón de té. La entrada lleva al vestíbulo, con escalera y ascensor a la planta alta.",
+      "horario_tipo": "tienda",
+      "bloque": [
+        3,
+        4
+      ],
+      "lado": "N",
+      "pos": 18,
+      "sin_conexion": true,
+      "precio": 80000
+    },
+    {
+      "id": "freiduria_historica",
+      "nombre": "Freiduría del barrio histórico",
+      "tipo": "comida",
+      "edificio_id": "freiduria_historica",
+      "bloque": [
+        3,
+        4
+      ],
+      "lado": "N",
+      "pos": 42,
+      "desc": "Una freiduría vecina de Lyons: pescado y patatas para llevar.",
+      "sin_conexion": true,
+      "precio": 18000
+    },
+    {
+      "id": "confiteria_historica",
+      "nombre": "Confitería del barrio histórico",
+      "tipo": "tienda",
+      "edificio_id": "confiteria_historica",
+      "bloque": [
+        3,
+        4
+      ],
+      "lado": "N",
+      "pos": 66,
+      "desc": "Una tienda de dulces, con paquetes y productos para llevar.",
+      "sin_conexion": true,
+      "precio": 14000
+    },
+    {
+      "id": "trapero_hierro",
+      "nombre": "Trapero del Polígono Hierro",
+      "tipo": "trapero",
+      "edificio_id": "trapero_hierro",
+      "bloque": [
+        2,
+        6
+      ],
+      "lado": "E",
+      "pos": 36,
+      "horario_tipo": "tienda",
+      "sonido": "lugar_tienda",
+      "sin_conexion": true,
+      "desc": "Un puesto de objetos usados y componentes para vehículos. Compra y vende lo que hay en el mostrador, con existencias y caja limitadas."
+    },
+    {
+      "id": "casa_padres",
+      "sin_conexion": true,
+      "precio": 0,
+      "nombre": "Casa de tus padres",
+      "tipo": "casa",
+      "bloque": [
+        1,
+        3
+      ],
+      "lado": "S",
+      "pos": 10,
+      "desc": "La casa de tus padres, junto al piso de la abuela. Es una vivienda familiar, no está en venta."
+    },
+    {
+      "id": "casa_tutora_familia",
+      "sin_conexion": true,
+      "precio": 0,
+      "nombre": "Casa de la tutora de la familia",
+      "tipo": "casa",
+      "bloque": [
+        1,
+        3
+      ],
+      "lado": "S",
+      "pos": 50,
+      "desc": "La casa de la tutora, junto al piso de la abuela. Conserva su hogar propio y puedes venir de visita."
     },
     {
       "id": "pat_vauxhall",

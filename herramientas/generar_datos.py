@@ -343,6 +343,27 @@ def html_mando(nivel=3):
     return "\n".join(partes)
 
 
+def _atajos_comunidad(texto):
+    """La guía independiente comparte los atajos de la edición local con el manual del mismo idioma."""
+    ruta = os.path.join(rutas.carpeta_data("docs"), f"manual_{i18n.actual()}.html")
+    if not os.path.isfile(ruta):
+        return texto
+    with open(ruta, encoding="utf-8") as f:
+        manual = f.read()
+    inicio = "<!-- COMUNIDAD:ATAJOS:INICIO -->"
+    fin = "<!-- COMUNIDAD:ATAJOS:FIN -->"
+    if inicio not in manual and fin not in manual:
+        return texto
+    if inicio in texto:
+        return texto
+    if manual.count(inicio) != 1 or manual.count(fin) != 1 or manual.index(fin) < manual.index(inicio):
+        raise ValueError(f"Marcadores de atajos incorrectos en {ruta}")
+    bloque = manual[manual.index(inicio):manual.index(fin) + len(fin)]
+    # En el manual son una subsección de la versión. En la guía son una sección propia.
+    bloque = bloque.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+    return texto.replace("<h2>", bloque + "\n<h2>", 1)
+
+
 def generar_teclas():
     try:
         botones = "<h2>" + tr("El mando, por categorías") + "</h2>\n" + html_mando(3)
@@ -392,7 +413,7 @@ def generar_teclas():
 </body>
 </html>
 """).format(estilo=ESTILO, menus=_lista(MENUS), teclas="<h2>" + tr("El teclado, por categorías") + "</h2>\n" + html_teclas(3), botones=botones)
-    return _escribir("teclas.html", texto)
+    return _escribir("teclas.html", _atajos_comunidad(texto))
 
 
 def cifras():

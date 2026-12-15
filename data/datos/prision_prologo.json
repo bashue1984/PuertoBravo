@@ -49,6 +49,20 @@
       "nombre": "Oficina, al sureste",
       "x": 60,
       "y": 40
+    },
+    {
+      "id": "guardia_galeria",
+      "nombre": "Iris Costa",
+      "guardia": "m",
+      "x": 51,
+      "y": 46
+    },
+    {
+      "id": "guardia_patio",
+      "nombre": "Raúl Soler",
+      "guardia": "h",
+      "x": 49,
+      "y": 58
     }
   ]
 }

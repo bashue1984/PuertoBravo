@@ -4,20 +4,24 @@ lo que justifica cada jugador sin tener el juego.
 
 Va en el mundo que se manda al servidor (enlinea._mundo_servidor, clave «techos»), que no entra en la huella: un servidor
 anterior no lo mira, y uno de la 1.8.6 que no lo tiene usa sus cifras de serie (servidor/liquidacion.TECHOS_DE_SERIE).
-También van las máquinas de las tragaperras (para repetir cada tirada con la semilla del servidor), los días de las fiestas
-y las reglas del mundo que el servidor puede anunciar a todos a la vez.
+También van las máquinas de las tragaperras y los caballos (para repetir cada tirada y cada carrera con la semilla del
+servidor), los días de las fiestas, las reglas del mundo que el servidor puede anunciar a todos a la vez, dónde caen los
+golpes (heridas), el premio de las peleas con las bandas, los precios del botín de los bajos fondos, los modelos del taller
+de armas de las bandas (material y horas de cada uno) y las cajas de los locales con las que el servidor valora un golpe
+grande (servidor/arsenal_bandas.py y servidor/golpes_grandes.py).
 
 Se llama con los datos ya cargados y los módulos configurados (mundo.cargar_datos).
 """
-from . import ajustes, fiestas, ocio
+from . import ajustes, bajos_fondos, fiestas, guerra, heridas, ocio, taller_modelos
+from . import gente as G
 from . import tragaperras as T
 from .clima import dias_estacion
 
 # Lo de serie cuando no se puede sacar de los datos: euros por hora del juego, como servidor/liquidacion.TECHOS_DE_SERIE.
 SERIE = {"negocios": 3000, "clientela": 1000, "banda": 2000, "robo_casas": 3000, "trabajos_turbios": 2500, "bajos_fondos": 3000,
          "joyeria": 6000, "oficios": 800, "deportes": 1500, "vida": 800, "alquileres": 1000, "pesca": 2000, "historias": 5000,
-         "tragaperras": 6000, "caballos": 4000, "fiestas": 600, "reglas": 600, "ciudad": 600}
-DELITOS = {"robo_casas": 4.0, "trabajos_turbios": 4.0, "bajos_fondos": 5.0, "joyeria": 8.0}
+         "tragaperras": 6000, "caballos": 4000, "fiestas": 600, "reglas": 600, "ciudad": 600, "golpes": 130000}
+DELITOS = {"robo_casas": 4.0, "trabajos_turbios": 4.0, "bajos_fondos": 5.0, "joyeria": 8.0, "golpes": 20.0}
 REGLAS_CUANDO = ("hora", "amanece", "anochece", "dia_nuevo", "cambia_estacion", "llueve", "escampa")
 REGLAS_SI = ("hora", "lluvia", "noche", "estacion")
 
@@ -65,6 +69,8 @@ def _tragaperras(datos):
     maquinas = {}
     tope = 0
     for m in T.maquinas():
+        if m.get("modo") == "historia":                          # las de historia no se juegan en un servidor
+            continue
         sims = [{k: s.get(k) for k in ("id", "peso", "paga", "dispersa", "bote") if s.get(k) is not None} for s in m.get("simbolos") or []]
         apuestas = [int(_n(x)) for x in m.get("apuestas") or [5]]
         lineas = [int(_n(x)) for x in m.get("lineas") or [1]]
@@ -133,6 +139,37 @@ def _reglas(datos, fi):
     return out
 
 
+def _caballos(datos):
+    """Los caballos, para que el servidor rehaga quién corre cada carrera y la repita (azar_comun.caballos_campo)."""
+    todos = [x for x in datos.get("caballos") or [] if isinstance(x, dict) and x.get("id")]
+    juego = next((g for g in datos.get("juegos_ocio") or [] if isinstance(g, dict) and g.get("id") == "caballos"), {})
+    return {"caballos": [{"id": str(x["id"]), "velocidad": _n(x.get("velocidad"), 70), "regularidad": _n(x.get("regularidad"), 60)} for x in todos],
+            "n": max(2, min(len(todos), ocio.AJ.entero("caballos_corredores"))), "margen": ocio.AJ("caballos_margen"), "colocado": ocio.AJ("caballos_colocado"),
+            "apuestas": [int(_n(x)) for x in juego.get("apuestas") or [20]], "pasos": ocio.PASOS_CABALLOS}
+
+
+def _taller_armas(datos):
+    """Los modelos del taller de armas (taller_modelos.py) con su material y sus horas, el precio y el tope del material
+    (imperio.py) y las balas con que sale cada arma (arsenal_banda.py): el taller de las bandas que lleva el servidor."""
+    armas = {str(a.get("id")) for a in datos.get("armas") or [] if isinstance(a, dict)}
+    modelos = {str(m["id"]): {"material": max(1, int(_n(m.get("material"), 1))), "horas": max(1, int(_n(m.get("horas"), 1)))}
+               for m in taller_modelos.modelos() if str(m.get("id")) in armas}
+    return {"modelos": modelos, "material_precio": int(_aj("taller_armas", "material_precio", 80)), "material_tope": int(_aj("taller_armas", "material_tope", 60)),
+            "balas": int(_aj("arsenal_banda", "balas_por_arma", 24))}
+
+
+def _golpes(datos):
+    """Las cajas de los locales (la sección «Caja de los locales») y los papeles de un golpe: lo que el servidor necesita para
+    valorar un golpe grande y repartir los papeles."""
+    locales = {}
+    for c in datos.get("cajas_locales") or []:
+        caja = G.caja_local(c.get("id")) if isinstance(c, dict) else None
+        if caja and caja["maximo"] > 0:
+            locales[str(c["id"])] = {"minimo": caja["minimo"], "maximo": caja["maximo"], "busqueda": max(1, caja["busqueda"])}
+    papeles = [str(x["id"]) for x in datos.get("papeles_golpe") or [] if isinstance(x, dict) and x.get("id")]
+    return {"locales": locales, "papeles": papeles}
+
+
 def para_servidor(datos):
     """Los techos de lo privado, para el mundo que se manda al servidor."""
     out = {"v": 1, "fuentes": _fuentes(datos), "delitos": dict(DELITOS), "objetos": {}}
@@ -146,6 +183,13 @@ def para_servidor(datos):
                          "bajos_fondos": {"botin": out["fuentes"]["bajos_fondos"], "delito": DELITOS["bajos_fondos"]},
                          "historia": {"botin": out["fuentes"]["historias"], "delito": 4.0},
                          "joyeria": {"botin": out["fuentes"]["joyeria"], "delito": DELITOS["joyeria"]}}
+    out["caballos"] = _caballos(datos)
+    out["heridas"] = {k: heridas.AJ(k) for k in ("zona_pct", "cabeza_pct", "brazo_pct", "pierna_pct")}
+    out["guerra"] = {"premio_pelea": int(guerra.aj("premio_pelea"))}
+    out["botines"] = {"bajos_fondos": bajos_fondos.botin_para_servidor()}
+    out["taller_armas"] = _taller_armas(datos)
+    out["golpes"] = _golpes(datos)
+    out["fuentes"]["golpes"] = int(max([SERIE["golpes"]] + [x["maximo"] * 10 for x in out["golpes"]["locales"].values()]))
     try:
         out["fiestas"] = _fiestas(datos)
         out["reglas"] = _reglas(datos, out["fiestas"])

@@ -8,7 +8,10 @@
 - La sede está viva: se oye a los tuyos jugar a las cartas, ver el fútbol o la tele, discutir, reír o cocinar, según la
   hora; de madrugada, casi todos duermen.
 - Te llaman: para pedirte dinero, ayuda con un problema suyo o consejo, para contarte algo o quejarse de otro, o solo
-  para charlar. Lo que piden se decide en el móvil, en Lo que te piden los tuyos.
+  para charlar. Cada petición dice qué pide, por qué, hasta cuándo y qué puedes contestar (pagar, decir que no y, si es
+  dinero, pedir tiempo una vez), y se contesta desde su notificación del móvil o en Lo que te piden los tuyos. Acaba
+  siempre: pagada, rechazada, caducada (se lo toma como un no) o cancelada, si quien la pedía ya no está en tu banda o
+  su problema se arregla solo; al acabar sale de la lista y su notificación dice cómo terminó.
 - Opinan de lo que haces: si matas a gente que no se mete con nadie o si repartes bien el botín. Si les tratas mal,
   se van, y alguno monta su propia banda en tu contra.
 - Momentos juntos, desde la sede: una cena, ver el fútbol o una noche de discoteca. Y los de siempre: las fiestas, los
@@ -22,6 +25,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -34,7 +38,7 @@ AJ = Ajustes("banda_viva", {
     "llamada_pct": 25, "llamadas_dia": 1, "plazo_horas": 24, "dinero_min": 100, "dinero_max": 600, "ayuda_precio": 400,
     "dar_lealtad": 8, "negar_lealtad": 6, "consejo_lealtad": 4, "matar_lealtad": 3, "botin_lealtad": 4,
     "propia_lealtad": 15, "propia_pct": 35, "cena_precio": 40, "futbol_precio": 15, "disco_precio": 60, "momento_lealtad": 4,
-    "momento_relacion": 6, "momento_dias": 3, "vida_cada": 25,
+    "momento_relacion": 6, "momento_dias": 3, "vida_cada": 25, "tiempo_horas": 24, "tiempo_lealtad": 1, "arregla_pct": 20,
 }, {
     "historias": [tr("Creció en el puerto, descargando barcos con su padre desde los catorce."), tr("Se crio con su abuela en un piso de los bloques; no conoció a su madre."),
                   tr("Estuvo a punto de ser boxeador, hasta que una lesión lo dejó todo en nada."), tr("Llegó a la ciudad con una mochila y sin conocer a nadie."),
@@ -71,6 +75,17 @@ AJ = Ajustes("banda_viva", {
                      tr("«Jefa, tengo un problema: {problema} ¿Me echas una mano? Serían {euros}».")],
     "problemas": [tr("a mi madre le han subido el alquiler y la quieren echar."), tr("mi hermano debe dinero a gente peligrosa."), tr("mi hijo necesita unas gafas y un dentista."),
                   tr("me han robado el coche y lo necesito para todo."), tr("tengo que pagar un abogado por una multa vieja.")],
+    "arreglos": [tr("a mi madre le han dejado quedarse en el piso."), tr("mi hermano ha llegado a un trato con los que le reclamaban."),
+                 tr("la seguridad social le paga las gafas y el dentista al niño."), tr("la policía ha encontrado mi coche y ya lo tengo."),
+                 tr("el abogado me ha arreglado lo de la multa sin cobrarme.")],
+    "frases_plazo": [tr("Tienes hasta el día {dia} a las {hora} para contestar: {acciones}.")],
+    "frases_donde": [tr("Se contesta en el móvil, desde Notificaciones o en Lo que te piden los tuyos.")],
+    "frases_sin_dinero": [tr("No tienes {euros}. Puedes pedirle tiempo o decirle que no.")],
+    "frases_tiempo": [tr("Le pides unos días a {n}. «Vale, pero no te olvides». Tienes hasta el día {dia} a las {hora}.")],
+    "frases_caduca": [tr("No le has contestado a {n} a tiempo: se lo toma como un no.")],
+    "frases_cancelada": [tr("{n} ya no está en tu banda: lo que te pedía queda cancelado.")],
+    "frases_arreglado": [tr("Te escribe {n}: «Olvídalo, jefe: {arreglo}». Ya no necesita el dinero."),
+                         tr("Te escribe {n}: «Olvídalo, jefa: {arreglo}». Ya no necesita el dinero.")],
     "frases_consejo": [tr("«Necesito un consejo. {duda}»"), tr("«Tú que sabes de esto: {duda}»")],
     "dudas": [tr("¿Le digo a mi familia a qué me dedico?"), tr("¿Me compro un coche o ahorro?"), tr("¿Vuelvo con mi ex?"), tr("¿Dejo de fumar de una vez?"),
               tr("¿Me mudo a otro barrio?")],
@@ -96,12 +111,24 @@ AJ = Ajustes("banda_viva", {
     "frases_vida_noche": [tr("Casi todos duermen. Se oye roncar a {n}."), tr("La sede está en silencio; {n} vela con la tele bajita.")],
     "frases_vida": [tr("{n} y {m} juegan a las cartas."), tr("Están viendo el fútbol: {n} grita al árbitro."), tr("{n} cocina algo que huele de maravilla."),
                     tr("{n} y {m} discuten por una tontería."), tr("{n} cuenta un chiste y se ríen todos."), tr("{n} ve la tele tumbado en el sofá.")],
-}, cero=("pelea_pct", "pareja_pct", "boda_regalo", "llamada_pct", "matar_lealtad", "botin_lealtad", "propia_pct", "cena_precio", "futbol_precio", "disco_precio"))
+}, cero=("pelea_pct", "pareja_pct", "boda_regalo", "llamada_pct", "matar_lealtad", "botin_lealtad", "propia_pct", "cena_precio", "futbol_precio", "disco_precio",
+         "tiempo_lealtad", "arregla_pct"))
 
 # El sonido de cada escena de la sede (frases_vida, en el mismo orden): los sonidos que ya tiene el juego.
 _SONIDOS_VIDA = ["mesa_barajar", "estadio_gol", "cocina_freir", "grito_hombre", "risa", "tele_concurso"]
 _AZAR = random.Random()                                         # lo de cada rato no toca el azar del resto del juego
 LLAMADAS = ("dinero", "ayuda", "consejo", "cuenta", "queja", "charla")
+CON_DINERO = ("dinero", "ayuda")                                  # las peticiones que se pagan, y a las que se les puede pedir tiempo
+
+
+def uid(x):
+    """El identificador de una petición, el mismo en la lista y en su notificación (las de partidas anteriores no lo llevan)."""
+    return str(x.get("uid") or "{t}:{i}:{o}:{h}".format(t=x.get("tipo"), i=x.get("id"), o=x.get("otro"), h=x.get("hasta")))
+
+
+def _hora(minuto):
+    m = int(minuto) % 1440
+    return "%d:%02d" % (m // 60, m % 60)
 
 
 def _cfg(p, k, serie):
@@ -165,7 +192,7 @@ class BandaViva(Subsistema):
         trato = f.setdefault("trato", {})
         if trato.get("charla") != p.dia:
             trato["charla"] = p.dia
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("charla_lealtad"))
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("charla_lealtad")))
 
     def opciones_ficha(self, f, hablar):
         """Lo que se puede hablar con alguien de tu banda (en su menú de la banda)."""
@@ -238,7 +265,7 @@ class BandaViva(Subsistema):
             ahora = self.cambiar_relacion(a, b, azar.uniform(-AJ("deriva"), AJ("deriva") * 1.2))
             if antes < AJ("amigos") <= ahora:
                 avisos.append(AJ.frase("frases_amigos", a=a["n"], b=b["n"]))
-            if ahora <= AJ("pelea_bajo") and azar.random() * 100 < AJ("pelea_pct") and not self._aviso("pelea", a, b):
+            if not NL.mutuos(self.p, a, b) and ahora <= AJ("pelea_bajo") and azar.random() * 100 < AJ("pelea_pct") and not self._aviso("pelea", a, b):
                 self._nuevo_aviso("pelea", a, otro=b, texto=AJ.frase("frases_pelea", a=a["n"], b=b["n"]))
             if ahora >= AJ("pareja_alto") and self.pareja_de(a) is None and self.pareja_de(b) is None and azar.random() * 100 < AJ("pareja_pct") \
                     and not self.p.sis.banda_romance.es_tuyo(a) and not self.p.sis.banda_romance.es_tuyo(b):
@@ -262,13 +289,58 @@ class BandaViva(Subsistema):
         return any(x["tipo"] == tipo and str(x["id"]) == str(a["id"]) and (b is None or str(x.get("otro")) == str(b["id"])) for x in self.j.banda_viva.avisos)
 
     def _nuevo_aviso(self, tipo, f, otro=None, texto="", **kw):
+        """Una petición de uno de los tuyos: se dice entera (qué pide, hasta cuándo y qué puedes contestar) y queda en
+        Notificaciones con su acción y en Lo que te piden los tuyos."""
         p = self.p
-        x = {"tipo": tipo, "id": f["id"], "otro": otro["id"] if otro else None, "texto": texto, "hasta": p.dia * 1440 + int(p.reloj) + AJ.entero("plazo_horas") * 60}
+        x = {"tipo": tipo, "id": f["id"], "n": f.get("n", ""), "otro": otro["id"] if otro else None, "texto": texto,
+             "hasta": p.dia * 1440 + int(p.reloj) + AJ.entero("plazo_horas") * 60}
         x.update(kw)
+        x["uid"] = "{d}.{r}.{i}.{t}.{k}".format(d=p.dia, r=int(p.reloj), i=f["id"], t=tipo, k=len(self.j.banda_viva.avisos))
         self.j.banda_viva.avisos.append(x)
         p.son("movil", cat="interfaz", vol=0.7)
-        p.decir(texto)
+        completo = self.texto_peticion(x)
+        p.decir(completo)
+        p.sis.movil.peticion(completo, self.nombre, x["uid"])
         return x
+
+    def plazo_txt(self, x):
+        hasta = int(x.get("hasta", 0))
+        return AJ.frase("frases_plazo", dia=hasta // 1440, hora=_hora(hasta), acciones="; ".join(t for t, _ in self.opciones_aviso(x)))
+
+    def texto_peticion(self, x):
+        """Lo que se dice y se guarda de una petición: lo que pide, hasta cuándo, qué se puede contestar y dónde."""
+        partes = [x.get("texto", ""), self.plazo_txt(x)]
+        if x.get("tipo") not in ("pelea", "boda"):              # esas dos ya dicen en su frase dónde se contestan
+            partes.append(AJ.frase("frases_donde"))
+        return " ".join(t for t in partes if t)
+
+    def quedan_txt(self, x):
+        falta = int(x.get("hasta", 0)) - (self.p.dia * 1440 + int(self.p.reloj))
+        if falta <= 60:
+            return tr("queda menos de una hora")
+        return tr("quedan {h} horas").format(h=falta // 60)
+
+    def _acabar(self, x, estado):
+        """La petición termina: sale de la lista y su notificación dice cómo acabó."""
+        st = self.j.banda_viva
+        if x in st.avisos:
+            st.avisos.remove(x)
+        self.p.sis.movil.resuelta(self.nombre, uid(x), estado)
+        return estado
+
+    def peticion(self, ref):
+        return next((x for x in self.j.banda_viva.avisos if uid(x) == str(ref)), None)
+
+    def abrir_peticion(self, ref, al_resolver=None):
+        """Desde la notificación del móvil: abre lo que se puede contestar. False si ya no espera respuesta."""
+        x = self.peticion(ref)
+        if x is None:
+            return False
+        if self.ficha(x["id"]) is None:
+            self.p.app.decir(self._acabar(x, AJ.frase("frases_cancelada", n=x.get("n") or tr("Quien te lo pedía"))), True)
+            return True
+        self.menu_peticion(x, al_resolver)
+        return True
 
     def _llamar(self, azar):
         p, st = self.p, self.j.banda_viva
@@ -293,9 +365,10 @@ class BandaViva(Subsistema):
             n = azar.randint(*sorted((AJ.entero("dinero_min"), AJ.entero("dinero_max"))))
             return self._nuevo_aviso("dinero", f, texto=cab + " " + frase("frases_dinero", euros=euros(n)), euros=n)
         if tipo == "ayuda":
-            problema = azar.choice(AJ.lista("problemas")) if AJ.lista("problemas") else ""
+            problemas = AJ.lista("problemas")
+            i = azar.randrange(len(problemas)) if problemas else -1
             n = AJ.entero("ayuda_precio")
-            return self._nuevo_aviso("ayuda", f, texto=cab + " " + frase("frases_ayuda", problema=problema, euros=euros(n)), euros=n)
+            return self._nuevo_aviso("ayuda", f, texto=cab + " " + frase("frases_ayuda", problema=problemas[i] if problemas else "", euros=euros(n)), euros=n, problema=i)
         if tipo == "consejo":
             duda = azar.choice(AJ.lista("dudas")) if AJ.lista("dudas") else ""
             return self._nuevo_aviso("consejo", f, texto=cab + " " + frase("frases_consejo", duda=duda))
@@ -322,8 +395,11 @@ class BandaViva(Subsistema):
         t = x["tipo"]
         if t == "romance":
             return self.p.sis.banda_romance.opciones_aviso(x)          # alguien de tu banda se lanza (banda_romance.py)
-        if t in ("dinero", "ayuda"):
-            return [(tr("Dárselo: {e}").format(e=euros(x.get("euros", 0))), "dar"), (tr("Decirle que no"), "negar")]
+        if t in CON_DINERO:
+            ops = [(tr("Dárselo: {e}").format(e=euros(x.get("euros", 0))), "dar"), (tr("Decirle que no"), "negar")]
+            if not x.get("prorroga"):
+                ops.append((tr("Pedirle tiempo: {h} horas más").format(h=AJ.entero("tiempo_horas")), "tiempo"))
+            return ops
         if t == "consejo":
             return [(tr("Que sí, que lo haga"), "si"), (tr("Que mejor no"), "no"), (tr("Que lo piense con calma"), "calma")]
         if t == "queja":
@@ -336,21 +412,40 @@ class BandaViva(Subsistema):
         return []
 
     def resolver(self, x, como):
-        p, st = self.p, self.j.banda_viva
-        if x in st.avisos:
-            st.avisos.remove(x)
+        """Contesta una petición. Lo que la termina la quita de la lista y lo apunta en su notificación; pagar sin dinero
+        o pedir tiempo la dejan esperando. Una ya resuelta no se vuelve a pagar."""
+        if x not in self.j.banda_viva.avisos:
+            return tr("Eso ya está resuelto.")
+        texto = self._resolver(x, como)
+        if x in self.j.banda_viva.avisos and not (x["tipo"] in CON_DINERO and como in ("dar", "tiempo") and x.get("esperando")):
+            self._acabar(x, texto)
+        x.pop("esperando", None)
+        return texto
+
+    def _resolver(self, x, como):
+        p = self.p
         f = self.ficha(x["id"])
         if f is None:
-            return ""
+            return AJ.frase("frases_cancelada", n=x.get("n") or tr("Quien te lo pedía"))
         t = x["tipo"]
         if t == "romance":
             return p.sis.banda_romance.resolver(x, como)
-        sube = lambda q, n: q.__setitem__("lealtad", max(0, min(100, int(q.get("lealtad", 50)) + n)))
-        if t in ("dinero", "ayuda"):
+        sube = lambda q, n: NL.poner(p, q, max(0, min(100, int(q.get("lealtad", 50)) + n)))
+        if t in CON_DINERO:
+            if como == "tiempo" and not x.get("prorroga"):
+                x["prorroga"], x["esperando"] = True, True
+                x["hasta"] = int(x.get("hasta", 0)) + AJ.entero("tiempo_horas") * 60
+                sube(f, -AJ.entero("tiempo_lealtad"))
+                for n in p.sis.movil.st().notifs:                  # la notificación sigue esperando, con el plazo nuevo
+                    if n.get("accion", {}).get("ref") == uid(x):
+                        n["t"] = self.texto_peticion(x)
+                return AJ.frase("frases_tiempo", n=f["n"], dia=int(x["hasta"]) // 1440, hora=_hora(x["hasta"]))
             if como == "dar":
                 n = int(x.get("euros", 0))
                 if p.j.dinero + p.j.banco < n:
-                    return tr("No tienes {e}.").format(e=euros(n))
+                    x["esperando"] = True
+                    p.app.son("error")
+                    return AJ.frase("frases_sin_dinero", euros=euros(n))
                 quita = min(p.j.dinero, n)
                 p.j.dinero -= quita
                 p.j.banco -= n - quita
@@ -407,51 +502,83 @@ class BandaViva(Subsistema):
         return ""
 
     def _caducar(self):
-        """Lo que nadie decide a tiempo: una pelea sin parar acaba mal, y lo demás se lo toman como un no."""
+        """Lo que nadie decide a tiempo: una pelea sin parar acaba mal, y lo demás se lo toman como un no. Lo de quien ya
+        no está en tu banda se cancela. Cada una lo dice y lo apunta en su notificación."""
         p, st = self.p, self.j.banda_viva
         ahora = p.dia * 1440 + int(p.reloj)
-        for x in [x for x in st.avisos if int(x.get("hasta", 0)) < ahora]:
-            st.avisos.remove(x)
+        for x in list(st.avisos):
             f, o = self.ficha(x["id"]), self.ficha(x.get("otro"))
             if f is None:
+                p.decir(self._acabar(x, AJ.frase("frases_cancelada", n=x.get("n") or tr("Quien te lo pedía"))))
+                continue
+            if int(x.get("hasta", 0)) >= ahora:
                 continue
             if x["tipo"] == "pelea" and o is not None:
+                if NL.mutuos(p, f, o) or NL.protegido(p, o):
+                    self._acabar(x, AJ.frase("frases_paz"))
+                    continue
                 o["baja"] = max(int(o.get("baja", 0) or 0), p.dia + 2)
                 for z in (f, o):
-                    z["lealtad"] = max(0, int(z.get("lealtad", 50)) - AJ.entero("ignorar_lealtad"))
-                p.decir(AJ.frase("frases_pelea_sola", a=f["n"], b=o["n"]))
+                    NL.poner(self.p, z, max(0, int(z.get("lealtad", 50)) - AJ.entero("ignorar_lealtad")))
+                p.decir(self._acabar(x, AJ.frase("frases_pelea_sola", a=f["n"], b=o["n"])))
             elif x["tipo"] == "boda":
-                self.resolver(x, "no")
+                p.decir(self.resolver(x, "no"))
             elif x["tipo"] == "romance":
-                p.sis.banda_romance.resolver(x, "no")
+                p.decir(self._acabar(x, p.sis.banda_romance.resolver(x, "no")))
             else:
-                f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("ignorar_lealtad") // 2)
+                NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("ignorar_lealtad") // 2))
+                p.decir(self._acabar(x, AJ.frase("frases_caduca", n=f["n"])))
+
+    def _arreglos(self, azar):
+        """Cada día, el problema por el que alguien te pedía ayuda puede arreglarse solo: la petición se cancela."""
+        p, st = self.p, self.j.banda_viva
+        arreglos = AJ.lista("arreglos")
+        for x in [x for x in st.avisos if x["tipo"] == "ayuda" and isinstance(x.get("problema"), int)]:
+            i = x["problema"]
+            if 0 <= i < len(arreglos) and azar.random() * 100 < AJ("arregla_pct"):
+                f = self.ficha(x["id"])
+                jefa = p.j.genero == "m"
+                lista = [y for y in AJ.lista("frases_arreglado") if ("jefa" in y) == jefa] or AJ.lista("frases_arreglado")
+                texto = azar.choice(lista).format(n=f["n"] if f else x.get("n", ""), arreglo=arreglos[i]) if lista else ""
+                p.son("movil", cat="interfaz", vol=0.5)
+                p.decir(self._acabar(x, texto))
 
     def opciones_movil(self, Opcion_):
         st = self.j.banda_viva
-        if not self.activo() or not st.avisos:
+        if not st.avisos:
             return []
+        if not self.activo():                                   # en un servidor que no lo tiene: lo dice, y caducan a su hora
+            return contenido.opciones_fuera(self.p, "banda_viva", Opcion_, tr("Lo que te piden los tuyos"))
         return [Opcion_(lambda: tr("Lo que te piden los tuyos: {n}").format(n=len(st.avisos)), self.menu_avisos,
-                        ayuda=tr("Lo que te han pedido los de tu banda y espera respuesta: dinero, ayuda, consejo, una pelea, una boda. Si no contestas, se lo toman a mal."))]
+                        ayuda=tr("Lo que te han pedido los de tu banda y espera respuesta: dinero, ayuda, consejo, una pelea, una boda. Cada una dice hasta cuándo "
+                                 "tienes y qué puedes contestar. Si no contestas a tiempo, se lo toman como un no."))]
+
+    def menu_peticion(self, x, al_resolver=None):
+        """Lo que se puede contestar a una petición: su texto entero de título, y cada respuesta."""
+        p = self.p
+
+        def hacer(como):
+            def h():
+                p.app.cerrar(mm)
+                p.app.decir(self.resolver(x, como), True)
+                if al_resolver:
+                    al_resolver()
+            return h
+        ayudas = {"dar": tr("Le das el dinero, de lo que llevas y, si no llega, del banco. Le sube la lealtad."),
+                  "negar": tr("Le dices que no. Le baja la lealtad, y la petición se acaba."),
+                  "tiempo": tr("Le pides unas horas más para contestar. Solo una vez, y le baja un poco la lealtad.")}
+        mm = Menu(p.app, self.texto_peticion(x), [Opcion(t, hacer(c), ayuda=ayudas.get(c, tr("Lo que le contestas. Cuenta para su lealtad.")))
+                                                   for t, c in self.opciones_aviso(x)]
+                  + [Opcion(tr("Volver"), lambda: p.app.cerrar(mm), ayuda=tr("Sin contestar todavía: la petición sigue esperando hasta su plazo."))])
+        p.app.abrir(mm)
+        return mm
 
     def menu_avisos(self):
         p, st = self.p, self.j.banda_viva
 
-        def abrir(x):
-            def g():
-                def hacer(como):
-                    def h():
-                        p.app.cerrar(mm)
-                        p.app.decir(self.resolver(x, como), True)
-                        m.refrescar(False)
-                    return h
-                mm = Menu(p.app, x["texto"], [Opcion(t, hacer(c), ayuda=tr("Lo que le contestas. Cuenta para su lealtad.")) for t, c in self.opciones_aviso(x)]
-                          + [Opcion(tr("Volver"), lambda: p.app.cerrar(mm))])
-                p.app.abrir(mm)
-            return g
-
         def ops():
-            return [Opcion(x["texto"], abrir(x), ayuda=tr("Intro para contestar.")) for x in st.avisos] + [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
+            return [Opcion(lambda x=x: "{t}. {q}".format(t=x["texto"], q=self.quedan_txt(x)), (lambda x=x: self.menu_peticion(x, lambda: m.refrescar(False))),
+                           ayuda=tr("Intro para contestar.")) for x in st.avisos] + [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
         m = Menu(p.app, tr("Lo que te piden los tuyos"), ops)
         p.app.abrir(m)
 
@@ -468,10 +595,10 @@ class BandaViva(Subsistema):
         if f is None:
             return ""
         if int(f.get("nervios", 50)) >= 70:
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + 1)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
             t = AJ.frase("frases_matar_le_gusta", n=f["n"])
         else:
-            f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("matar_lealtad"))
+            NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("matar_lealtad")))
             t = AJ.frase("frases_matar", n=f["n"])
         st.opiniones = (st.opiniones + [t])[-5:]
         return t
@@ -484,7 +611,7 @@ class BandaViva(Subsistema):
         if not d:
             return ""
         for f in self.fichas():
-            f["lealtad"] = max(0, min(100, int(f.get("lealtad", 50)) + d))
+            NL.poner(self.p, f, max(0, min(100, int(f.get("lealtad", 50)) + d)))
         t = AJ.frase("frases_botin_bien" if d > 0 else "frases_botin_mal")
         self.j.banda_viva.opiniones = (self.j.banda_viva.opiniones + [t])[-5:]
         return t
@@ -493,7 +620,7 @@ class BandaViva(Subsistema):
         """Quien está muy quemado puede irse y montar su propia banda en tu contra."""
         p = self.p
         for f in list(self.fichas()):
-            if int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
+            if not NL.leal(p, f) and int(f.get("lealtad", 50)) < AJ("propia_lealtad") and azar.random() * 100 < AJ("propia_pct") / 10.0:
                 try:
                     p.sis.negocios.echado(f)                     # puede volver como rival, como quien echas (negocios_vida.py)
                 except (AttributeError, TypeError, KeyError):
@@ -526,7 +653,7 @@ class BandaViva(Subsistema):
         st.momento = p.dia
         extra = 2 if que == "disco" else 0
         for f in fichas:
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("momento_lealtad") + extra)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("momento_lealtad") + extra))
             self.charlar(f)
         for i, a in enumerate(fichas):
             for b in fichas[i + 1:]:
@@ -537,7 +664,14 @@ class BandaViva(Subsistema):
 
     # ------------------------------------------------------------------ la sede viva
     def _al_tiempo(self, minutos, dt=0.0):
-        if not dt or not self.activo():
+        if not dt:
+            return
+        if not self.activo():                                   # sin banda viva aquí, lo que esperaba respuesta acaba igual a su hora
+            if self.j.banda_viva.avisos:
+                self._t_llamada = getattr(self, "_t_llamada", 0.0) - dt
+                if self._t_llamada <= 0:
+                    self._t_llamada = 60.0
+                    self._caducar()
             return
         p = self.p
         self._t_llamada = getattr(self, "_t_llamada", 0.0) - dt
@@ -580,6 +714,7 @@ class BandaViva(Subsistema):
             return
         p, st = self.p, self.j.banda_viva
         st.llamadas_hoy = 0
+        self._arreglos(azar)
         avisos = self._deriva(azar)
         t = self._quemados(azar)
         if t:

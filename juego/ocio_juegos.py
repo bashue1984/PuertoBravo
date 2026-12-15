@@ -9,7 +9,7 @@ Las teclas de dentro son las de las demás pantallas del juego, así que con el 
 las flechas, Intro, Escape, Tabulador, la N, la D y F1. Están en la ayuda (ayuda.TECLAS_OCIO) y F1 las dice dentro.
 Los números, las frases y el contenido salen de ocio.py, que los lee de los datos.
 """
-from . import contenido
+from . import azar_comun, contenido
 from .i18n import tr
 from . import alivio_actividades as AA
 import math
@@ -995,11 +995,17 @@ class Pulsos(JuegoSonoro):
 
 # ======================================================================== carrera de caballos
 class CarreraCaballos(JuegoSonoro):
+    """La carrera, de oído. En un servidor que repite las carreras (ctx["carrera"]["sv"]), la apuesta se paga cuando el
+    servidor la acepta y la carrera sale de la semilla que da entonces; hasta que llega, no salen."""
     juego = "caballos"
+    ESPERA_MAX = 15.0                                            # segundos que se espera al servidor antes de dejarlo
 
     def __init__(self, app, p, ctx, rng=None):
         super().__init__(app, p, ctx, rng)
-        self.hist, self.llegada = ocio.simular_caballos(ctx["carrera"], self.rng)
+        self.servidor = bool(ctx["carrera"].get("sv"))
+        self.hist, self.llegada = (None, None) if self.servidor else ocio.simular_caballos(ctx["carrera"], self.rng)
+        self.espera = 0.0
+        self.salir_ya = False
         self.k = -1
         self.t_paso = 0.0
         self.canal = None
@@ -1013,17 +1019,21 @@ class CarreraCaballos(JuegoSonoro):
 
     def intro(self):
         cab = self._mio()
-        donde = tr("Estás en la grada del hipódromo.") if self.ctx.get("directo") else tr("En la casa de apuestas ponen la radio de las carreras.")
+        donde = tr("Estás en la grada del hipódromo.") if self.ctx.get("directo") else \
+            tr("En la sala de apuestas del casino la dan en las pantallas, con el locutor.") if self.ctx.get("pantallas") else tr("En la casa de apuestas ponen la radio de las carreras.")
         return donde + " " + tr("Has apostado {v} a {c}, a {t}. Intro dice cómo van; Escape deja de oírla y te dicen el resultado.").format(
             v=ocio.euros(self.ctx["apuesta"]), c=cab, t=tr("ganador") if self.ctx["tipo"] == "ganador" else tr("colocado"))
 
     def al_entrar(self):
         super().al_entrar()
-        if not self.ctx.get("directo"):
+        if not self.ctx.get("directo") and not self.ctx.get("pantallas"):
             self.son("radio_cambio", vol=0.6)
         self.despues(5.0, self._salida)
 
     def _salida(self):
+        if self.hist is None:                                    # el servidor aún no ha aceptado la apuesta: salen al llegar
+            self.salir_ya = True
+            return
         self.son("hipodromo_salida")
         self.canal = self.son("caballos_galope", bucle=True, vol=0.75 if self.ctx.get("directo") else 0.35)
         self.k = 0
@@ -1036,7 +1046,36 @@ class CarreraCaballos(JuegoSonoro):
     def _puesto_mio(self, orden):
         return orden.index(self.ctx["caballo"]) + 1
 
+    def _esperar_servidor(self, dt):
+        est = self.p.sis.contenido.caballo_estado()
+        if est.get("estado") == "ok":
+            if not self.p.pagar(self.ctx["apuesta"]):
+                return self._cancelar("")
+            self.ctx = dict(self.ctx, bid=est["bid"])
+            self.hist, self.llegada = azar_comun.caballos_correr(self.ctx["carrera"]["corredores"], azar_comun.Generador(est["semilla"], 0), ocio.PASOS_CABALLOS)
+            if self.salir_ya:
+                self._salida()
+        elif est.get("estado") == "no":
+            self._cancelar(est.get("motivo") or tr("La casa de apuestas no acepta la apuesta."))
+        else:
+            self.espera += dt
+            if self.espera > self.ESPERA_MAX:
+                self._cancelar(tr("La casa de apuestas no contesta. No se ha hecho la apuesta ni has pagado nada."))
+
+    def _cancelar(self, texto):
+        """La apuesta no se ha hecho: sin cobrar ni contar la partida."""
+        self.acabado = True
+        self.cola = []
+        self.app.cerrar(self)
+        if texto:
+            self.app.son("error")
+            self.p.decir(texto, True)
+
     def paso(self, dt):
+        if self.hist is None:
+            if not self.acabado:
+                self._esperar_servidor(dt)
+            return
         if self.k < 0:
             return
         total = len(self.hist)
@@ -1070,7 +1109,8 @@ class CarreraCaballos(JuegoSonoro):
         premio, puesto = ocio.cobrar_caballos(self.p, self.ctx, self.llegada)
         txt = AJ.frase("frases_caballos_meta", **self._top(self.llegada)) + " " + tr("{c} llega {p}.").format(c=self._mio(), p=_ordinal(puesto))
         if premio:
-            contenido.ingreso(self.p, "caballos", premio)         # en un servidor con el azar en privado, se justifica (contenido.py)
+            mas = {"ap": self.ctx["bid"]} if self.ctx.get("bid") is not None else {}
+            contenido.ingreso(self.p, "caballos", premio, **mas)  # en un servidor con el azar encendido, se justifica; si las repite, la repite
             self.p.dar_dinero(premio)
             txt += " " + tr("¡Cobras {v}!").format(v=ocio.euros(premio))
         else:
@@ -1084,12 +1124,16 @@ class CarreraCaballos(JuegoSonoro):
             self.decir(self.marcador())
 
     def marcador(self):
+        if self.hist is None:
+            return tr("La casa de apuestas aún no ha confirmado tu apuesta.")
         if self.k < 0:
             return tr("Aún no han salido.")
         orden = self.hist[self.k]
         return tr("Van {a}, {b} y {c}.").format(**self._top(orden)) + " " + self._tuyo(orden)
 
     def abandonar(self):
+        if self.hist is None:
+            return self._cancelar(tr("Te vas antes de que acepten la apuesta: no la has hecho."))
         self._meta()
 
     def cerrado(self):

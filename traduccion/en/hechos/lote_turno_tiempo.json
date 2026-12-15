@@ -1,0 +1,10 @@
+{
+  "Estás trabajando en {lugar}. Flechas izquierda y derecha para ir de una sección a otra, Intro para usar el sitio donde estás, {tecla} para oír qué pide el cliente, qué llevas y las tareas pendientes, y Escape para terminar la jornada. Ahora estás en {sitio}: con Intro, {aqui}. En cada sección, Intro o flecha derecha coge un artículo y flecha izquierda lo devuelve. La paciencia depende del tiempo del mundo, también en los menús del mostrador. Retroceso abre el control del tiempo cuando está permitido; Escape vuelve al mismo pedido.": "You are working at {lugar}. Use the left and right arrows to move between sections, Enter to use your current spot, {tecla} to hear the customer's order, what you are carrying and pending tasks, and Escape to end the shift. You are now at {sitio}: Enter lets you {aqui}. In each section, Enter or right arrow takes an item and left arrow puts it back. Patience follows world time, including in counter menus. Backspace opens the time control when permitted; Escape returns to the same order.",
+  "Unidades de paciencia antes de irse": "Patience units before leaving",
+  "Cada unidad consume los segundos de mundo indicados. Un cliente puede tener su propio número de unidades.": "Each unit uses the specified world seconds. A customer can have a separate number of units.",
+  "Unidades de paciencia de quien tiene prisa": "Patience units for customers in a hurry",
+  "Segundos de mundo por unidad de paciencia": "World seconds per patience unit",
+  "De serie, treinta: ocho unidades son cuatro minutos a velocidad normal. Al detener el mundo no se consume paciencia.": "Thirty by default: eight units last four minutes at normal speed. Stopping the world stops patience from running out.",
+  "Probabilidad de oír al ladrón por unidad de paciencia, por ciento": "Chance of hearing the thief per patience unit, percent",
+  "Unidades de paciencia": "Patience units"
+}

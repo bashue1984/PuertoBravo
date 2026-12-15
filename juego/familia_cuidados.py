@@ -10,7 +10,7 @@ import uuid
 
 from .entidades import Persona
 from .i18n import tr
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos as CV
 from .menus import Menu, Opcion, EntradaTexto
 from . import ciclo_vida
 from . import ciclo_vida as C
@@ -333,7 +333,9 @@ def _todos(p):
 def guardar(p):
     if not local(p):
         return
-    for q, f in getattr(p, "_familia_actores", {}).items():
+    for q, f in list(getattr(p, "_familia_actores", {}).items()):
+        if q.muerto and not f.get("cuerpo", {}).get("muerto"):
+            baja(p, q, f.get("causa_jugador", False))
         fisico = necesidades_npc.guardar_persona(q)
         fisico.pop("ciclo_vida", None)
         f.update(fisico=fisico, salud=max(0., q.salud), arma=q.arma,
@@ -391,10 +393,13 @@ def baja(p, q, causa_jugador, autor=None):
     if not local(p) or not q.muerto:
         return False
     f = getattr(p, "_familia_actores", {}).get(q)
-    if not f or q.ciclo_vida is not f["cuerpo"] or f.get("muerto"):
+    if not f or q.ciclo_vida is not f["cuerpo"] or f.get("muerto") and f["cuerpo"].get("muerto"):
         return False
     f.update(muerto=True, salud=0., causa_jugador=bool(causa_jugador), dia_muerte=p.dia)
     f["cuerpo"]["muerto"] = True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if herencias is not None:
+        herencias.fallecimiento(f["cuerpo"])
     return True
 
 
@@ -443,7 +448,9 @@ def resumen(p, f):
 def disponible(p, q):
     """Oferta a una persona presente y libre, nunca a través de una pared."""
     a = getattr(q, "necesidades_npc", {}) or {}
-    if (not local(p) or not N.humano(q) or q not in p.personas or p.j.veh is not None
+    if (not local(p) or not N.humano(q) or q not in p.personas
+            or p.j.veh is not None and not (p.truco_en_vehiculo_al_sitio() and
+                (getattr(p, "_combate_interior", None) or getattr(p, "_local", None)))
             or p.j.salud <= 0 or (getattr(p.j, "ciclo_vida", None) or {}).get("muerte_pendiente")
             or N.oculto(p, q) or q.dist(*p.pos()) > 5 or trucos_robo.portador(p, q) is not None
             or getattr(q, "mapa", p.mundo.id) != p.mundo.id or q.hostil
@@ -692,7 +699,8 @@ def _pareja_familiar_presente(p):
     """Comprueba dos padres canónicos y su vínculo mutuo, sin inventar pareja."""
     e = getattr(p.j, "ciclo_vida", None) or {}
     if (not local(p) or getattr(p.app, "partida", None) is not p or p.j.salud <= 0
-            or e.get("muerte_pendiente") or e.get("jugador", {}).get("muerto") or p.j.veh is not None):
+            or e.get("muerte_pendiente") or e.get("jugador", {}).get("muerto")
+            or p.j.veh is not None and not p.truco_en_vehiculo_al_sitio()):
         return None
     ids = e.get("jugador", {}).get("padres", [])
     if len(ids) != 2 or ids[0] == ids[1]:
@@ -783,10 +791,19 @@ def menu(p):
         return
     _vida(p)                    # abrir explícitamente Familia sí crea el estado
     ops = []
+    def localizar(f):
+        if not any(actual is f for actual in _beneficiarios(p).values()) or not CV.disponible(p, f):
+            return
+        lugar = p.lugares.get(f.get("lugar"))
+        if lugar is not None:
+            p.gps_a_lugar(lugar)
+
     for f in _beneficiarios(p).values():
+        if not CV.disponible(p, f):
+            continue
         l = p.lugares.get(f.get("lugar"))
-        ops.append(Opcion(resumen(p, f) + (tr(" Ha fallecido.") if not _vivo(f) else ""),
-            (lambda l=l: p.gps_a_lugar(l)) if l else None,
+        ops.append(Opcion(resumen(p, f),
+            (lambda f=f: localizar(f)) if l else None,
             ayuda=tr("Marca su lugar real en el GPS. La matrícula, los pagos y el cuerpo se conservan al guardar.")))
     if not ops:
         ops.append(Opcion(tr("No tienes familiares registrados todavía"),

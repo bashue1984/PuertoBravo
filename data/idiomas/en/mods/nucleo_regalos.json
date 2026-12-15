@@ -1,0 +1,24 @@
+{
+  "textos": {
+    "Una unidad de munición de {arma}": "One round of {arma} ammunition",
+    "Ese regalo ya no está disponible. Todas las pertenencias siguen con sus dueños.": "That gift is no longer available. All belongings remain with their owners.",
+    "{nombre} no ofrece ninguna pertenencia ahora. Conserva su equipo personal.": "{nombre} is not offering any belongings now. They keep their personal equipment.",
+    "Regalo entregado por decisión de su dueño.": "Gift transferred with its owner's consent.",
+    "¿Entregar {objeto} a {nombre}?": "Give {objeto} to {nombre}?",
+    "{nombre} ofrece {objeto}. ¿Aceptas el regalo?": "{nombre} offers {objeto}. Accept the gift?",
+    "Aceptar regalo": "Accept gift",
+    "Mueve solamente la pertenencia ofrecida, una vez. No roba ni cambia su procedencia.": "Transfers only the offered belonging, once. This does not steal it or change its provenance.",
+    "Rechazar regalo": "Decline gift",
+    "No entrega nada. El objeto sigue con su dueño.": "Transfers nothing. The item stays with its owner.",
+    "Abre una confirmación. No entrega el regalo todavía.": "Opens a confirmation. The gift is not transferred yet.",
+    "No tienes un regalo compatible disponible.": "You have no compatible gift available.",
+    "Se conservan los límites de edad. Un miembro no sustituye su arma ni su protección equipada al recibir regalos.": "Age restrictions still apply. Receiving gifts does not replace a member's equipped weapon or protection.",
+    "Elegir un regalo propio": "Choose one of your belongings to give",
+    "Los regalos requieren un miembro presente y su cuerpo disponible.": "Gifts require a present member whose body is available.",
+    "Regalos voluntarios con {nombre}": "Voluntary gifts with {nombre}",
+    "Ofrecer un regalo propio": "Offer one of your belongings",
+    "Elige una pertenencia real y confirma su entrega. Nunca reemplaza ni borra equipo ajeno.": "Choose an actual belonging and confirm the gift. This never replaces or deletes someone else's equipment.",
+    "Preguntar si quiere hacerte un regalo": "Ask whether they would like to give you a gift",
+    "El miembro elige un objeto de su bolsillo o munición sobrante. Tú puedes aceptar o rechazar; conserva su arma y protección.": "The member chooses a pocket item or spare ammunition. You can accept or decline; they keep their weapon and protection."
+  }
+}

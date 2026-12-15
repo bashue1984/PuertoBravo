@@ -14,8 +14,10 @@ def comunitaria():
 
 def contrato():
     import juego
-    datos = json.loads((RAIZ / "pruebas/datos/idiomas_comunidad_1851.json").read_text(encoding="utf-8"))
+    datos = json.loads((RAIZ / "pruebas/datos/idiomas_comunidad_1871.json").read_text(encoding="utf-8"))
     assert datos["version"] == juego.VERSION and datos["version_base"] == juego.VERSION_BASE
+    publicados = json.loads((RAIZ / "herramientas/componentes_incluidos_comunidad.json").read_bytes())
+    assert datos["manifiesto_sha256"] == publicados["manifiesto_sha256"]
     return datos
 
 def comprobar_valores(cat, detalle):
@@ -30,7 +32,8 @@ def comprobar_valores(cat, detalle):
 def comprobar_catalogo(cat, origen, cod):
     detalle = contrato()["idiomas"][cod]
     comprobar_valores(cat, detalle)
-    assert sorted(k for k in origen if not cat.get(k)) == detalle["sin_traducir"]
+    assert not set(detalle["suplementos"]).intersection(detalle["sin_traducir"])
+    assert sorted(k for k in origen if not cat.get(k)) == sorted(detalle["sin_traducir"] + list(detalle["suplementos"]))
     assert sorted(set(cat) - set(origen)) == detalle["claves_antiguas_conservadas"]
     trabajo = json.loads((RAIZ / f"traduccion/{cod}/{cod}.json").read_text(encoding="utf-8"))["textos"]
     assert trabajo == cat

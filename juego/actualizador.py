@@ -446,7 +446,7 @@ def comprobar_preparacion():
     try:
         AC.comprobar(carpeta_trabajo())
     except ValueError as e:
-        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+        raise ErrorActualizacion(tr("No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ") + A_MANO) from e
     except OSError as e:
         raise error_de_disco(e, tr("preparar la actualización")) from e
 
@@ -456,9 +456,16 @@ def preparar_preparacion():
     try:
         return AC.preparar(carpeta_trabajo(), carpeta_programa())
     except ValueError as e:
-        raise ErrorActualizacion(tr("Hay una preparación anterior en la carpeta de actualización. No se sobrescribe ni se borra. ") + A_MANO) from e
+        raise ErrorActualizacion(tr("No se pudo reservar una carpeta segura para la actualización. No se ha cambiado nada. ") + A_MANO) from e
     except OSError as e:
         raise error_de_disco(e, tr("preparar la actualización")) from e
+
+
+def token_preparacion(trabajo):
+    valor = AC.token(carpeta_trabajo(), carpeta_programa(), trabajo)
+    if valor is None:
+        raise ErrorActualizacion(tr("La preparación no pertenece a esta actualización. No se instala."))
+    return valor
 
 
 def sha256_de(ruta):
@@ -805,7 +812,10 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
     if comunitaria and any(c in version for c in '%"!^&<>|\r\n'):
         raise ErrorFirma(tr("La actualización no pertenece a PuertoBravo cheats. No se instala."))
     trabajo = os.path.dirname(nueva)
-    copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", str(time.time_ns())) if comunitaria
+    reinicio = AC.argumentos_reinicio(os.path.dirname(trabajo), programa, trabajo)
+    credencial = AC.token(os.path.dirname(trabajo), programa, trabajo)
+    nombre_copia = "juego-" + credencial if credencial else str(time.time_ns())
+    copia = (os.path.join(programa, "data", "recuperacion_actualizaciones", nombre_copia) if comunitaria
              else os.path.join(trabajo, "anterior"))
     excluir = " ".join(INTOCABLES + VIVO_SERVIDOR)           # lo vivo de un servidor no lo trae una versión; si lo trajera, no se copia
     if comunitaria:
@@ -934,13 +944,14 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         'if exist "%APP%\\data\\voces_serie" rmdir /s /q "%APP%\\data\\voces_serie"',     # las voces van ahora en data\voces
         # lo que trae de serie la versión nueva en data\mods, para saber en la próxima si has cambiado alguno (B7b)
         f'if exist "{registro_mods}" copy /y "{registro_mods}" "%APP%\\data\\{REGISTRO_MODS}" >nul',
+        f'if exist "%APP%\\data\\{REGISTRO_MODS}" if exist "{registro_mods}" del /f /q "{registro_mods}"',   # ya está en data: no queda en la carpeta de trabajo
         'rmdir /s /q "%NUEVA%"',
         apunta("RECUPERACION %COPIA%") if comunitaria else 'rmdir /s /q "%COPIA%"',
         apunta("TERMINADA bien %date% %time%"),
         # Si antes de actualizar había un servidor en línea abierto, se vuelve a arrancar igual que estaba. Lo hace el
         # propio juego, ya actualizado, que sabe leer la nota y lo apunta en este mismo registro.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
-        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR}',
+        f'start "" "%APP%\\{EJECUTABLE}" {ARG_TRAS_ACTUALIZAR}{reinicio}',
         "goto fin",
         ":fallo",
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=copia"),
@@ -970,7 +981,7 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
         apunta("TERMINADA mal %date% %time%"),
         # La instalación ha fallado, pero el servidor que hubiera abierto vuelve a arrancar igualmente, con la versión de antes.
         f'if exist "%NOTA%" start "" /wait "%APP%\\{EJECUTABLE}" {ARG_RELANZAR} "%NOTA%"',
-        f'start "" "%APP%\\{EJECUTABLE}" --actualizacion-fallida',
+        f'start "" "%APP%\\{EJECUTABLE}" --actualizacion-fallida{reinicio}',
         "goto fin",
         ":restauracion_fallida",
         apunta("FALLO paso=%PASO% codigo=%RC% motivo=restauracion"),
@@ -987,6 +998,8 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
     ruta = os.path.join(trabajo, "instalar_actualizacion.bat")
     with open(ruta, "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join(lineas) + "\n")
+    AC.vincular_instalador(os.path.dirname(trabajo), programa, trabajo, copia, version,
+                          os.path.join(trabajo, "comunidad-instalar.json") if comunitaria else None)
     return ruta
 
 
@@ -1622,15 +1635,8 @@ def lanzar_instalador(ruta_bat):
     subprocess.Popen([de_windows("cmd.exe"), "/c", ruta_bat], cwd=os.path.dirname(ruta_bat), creationflags=banderas, close_fds=True, startupinfo=info)
 
 
-def limpiar():
-    """Limpia solo la preparación principal propia; conserva componentes y copias."""
-    programa, raiz = carpeta_programa(), carpeta_trabajo()
-    limpio = AC.limpiar(raiz, programa)
-    if ARG_TRAS_ACTUALIZAR in sys.argv and E.activa():
-        try:
-            E.validar(programa)
-            AC.archivar_legado(raiz, programa,
-                               sha256_de(os.path.join(programa, "data", E.MARCADOR)), REGISTRO_MODS)
-        except (OSError, ErrorActualizacion):
-            pass  # Una preparación ambigua se conserva para recuperación manual.
-    return limpio
+def limpiar(token=None):
+    """La cancelación retira su intento; el arranque sano confirma sus copias."""
+    if token is None and (ARG_TRAS_ACTUALIZAR in sys.argv or "--actualizacion-fallida" in sys.argv):
+        return False
+    return AC.limpiar(carpeta_trabajo(), carpeta_programa(), token=token)

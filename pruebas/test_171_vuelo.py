@@ -6,11 +6,12 @@ import json
 import math
 import os
 import time
+from types import SimpleNamespace
 
 import pygame
 import pytest
 
-from juego import mundo as M, rutas, vuelo as V, vuelo_pantalla as VP
+from juego import mundo as M, rutas, vuelo as V, vuelo_pantalla as VP, flota_local
 from juego.menus import Menu
 from juego.vuelo_pantalla import Crucero
 from test_171_mando import Md, _a, _empezar, _hasta
@@ -412,7 +413,11 @@ def test_una_travesia_de_principio_a_fin_con_la_torre_y_el_piloto_automatico(rob
     assert plan.titulo.startswith(f"Plan de vuelo desde {campo.nombre}. Combustible, 80 por ciento")
     textos = [o.texto for o in plan.opciones]
     # dos maneras de llegar a cada sitio, la más cercana primero, y la última opción no vuela
-    assert textos[0].startswith("Villaseca: ") or textos[0].startswith("Cala Brava: ")
+    origen = V.punto_aire(p.mundo.id)
+    cercanos = [m for m in p.mapas.values() if m is not p.mundo and m.tipo not in ("mar", "recinto", "interior")
+                and m.epoca == p.mundo.epoca and _campos_de(p, m.id, False)]
+    cercano = min(cercanos, key=lambda m: math.dist(origen, V.punto_aire(m.id)))
+    assert cercano.id == "puerto_campanas" and textos[0].startswith(cercano.nombre + ": ")
     assert sum(1 for t in textos if t.startswith("Monteferro: ")) == 2 and textos[-1] == "Volver"
     sl = next(t for t in textos if t.startswith("San Lucero: ") and "Aterrizar en" in t)
     assert "44 kilómetros, rumbo 085, este" in sl and "unos 16 minutos" in sl and "Helipuerto del campus" in sl
@@ -710,19 +715,21 @@ def test_aterrizar_a_mano_frustrada_guiada_y_aterrizaje_duro(robot, datos_de_ser
     assert any(f.replace("{campo}", "Aeródromo de Villaseca") in _desde(robot, n) for f in AJ.lista("frases_aterrizaje_duro"))
 
 
-def test_el_menu_de_vuelo_cambiar_de_destino_y_entrar_volando_bajo(robot, datos_de_serie):
+@pytest.mark.parametrize("modo, avance", [("giro", pygame.K_UP), ("brujula", pygame.K_RIGHT)])
+def test_el_menu_de_vuelo_cambiar_de_destino_y_entrar_volando_bajo(robot, datos_de_serie, modo, avance):
     p = _vuelo(robot)
     j = p.j
     v, campo = _aparato(p)
     _despegar(robot, p, v)
     # al borde de la localidad se abre el plan de vuelo, con lo que tienes delante en primer lugar
+    p.cfg["movimiento_aire"] = modo
     v.rumbo, v.x, v.y, v.vel = 90.0, p.mundo.ancho - 8, 300.0, 30.0
-    robot.frames(30, mantener=(pygame.K_UP,))
+    robot.frames(30, mantener=(avance,))
     plan = robot.app.pila[-1]
     assert isinstance(plan, Menu) and plan.titulo.startswith("Plan de vuelo desde Puerto Bravo"), robot.dicho()
     assert plan.opciones[0].texto.startswith(("San Lucero: ", "Cala Brava: ")) and v.vel == 0
     robot.tecla(pygame.K_ESCAPE)                                 # quedarse: no vuelve a salir al instante
-    robot.frames(10, mantener=(pygame.K_UP,))
+    robot.frames(10, mantener=(avance,))
     assert robot.app.pila[-1] is p
     v.x = p.mundo.ancho - 60
     c = _crucero(robot, p, v, "san_lucero")
@@ -790,7 +797,10 @@ def test_sin_combustible_en_plena_travesia(robot, datos_de_serie):
     assert "Sin motor, el aparato baja solo" in robot.dicho()
     _volar_hasta_el_final(robot, c)
     # acabas en las afueras de la localidad más cercana, con el aparato hecho polvo y tú tocado
-    assert p.mundo.id in ("villaseca", "puerto_bravo") and j.veh is v and v.fase == "tierra" and v.queroseno == 0
+    candidatas = [m for m in p.mapas.values() if m.tipo not in ("mar", "recinto", "interior")
+                  and m.epoca == getattr(c.origen, "epoca", None)]
+    assert p.mundo is min(candidatas, key=lambda m: math.dist(c.pos, V.punto_aire(m.id)))
+    assert j.veh is v and v.fase == "tierra" and v.queroseno == 0
     pct = 100 * (1 - v.salud / v.salud_max)
     assert AJ("caida_min") - 0.01 <= pct <= AJ("caida_max") + 0.01 and j.salud < salud and j.stats["aterrizajes_forzosos"] == 1
     assert any(f in _desde(robot, n) for f in AJ.lista("frases_caida")) and p.mundo.transitable(v.x, v.y)
@@ -1489,7 +1499,9 @@ def test_las_opciones_los_datos_el_editor_y_la_documentacion(robot, datos_de_ser
         assert g[k] == v, k
     for k, v in AJ._l.items():
         assert g[k] == v, k
-    assert d["aeronaves"] == V.AERONAVES_SERIE and d["mapa_aire"] == V.MAPA_SERIE
+    extra = [dict(perfil, id=ident) for ident, perfil in flota_local.VUELO.items()]
+    assert {a["id"] for a in extra} == {"fl_mirlo", "fl_nacar", "fl_azahar"}
+    assert d["aeronaves"] == V.AERONAVES_SERIE + extra and d["mapa_aire"] == V.MAPA_SERIE
     assert {t["id"] for t in d["tarifas"]} >= {"queroseno", "queroseno_domicilio", "hangar_alquiler", "hangar_compra", "hangar_revision", "mandar_hangar"}
     assert any(t["id"] == "piloto" for t in d["titulos"])
     # un mod cambia un aparato, mueve una localidad y toca números
@@ -1650,8 +1662,16 @@ def test_en_un_servidor_se_vuela_de_una_localidad_a_otra_y_el_otro_jugador_lo_ve
 
 
 @pytest.mark.parametrize("origen", ["puerto_bravo", "puerto_bravo_1929"])
-def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
+def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen, monkeypatch):
     p = _vuelo(robot)
+    # La salida a pie de 1929 no instala un aeropuerto. Con una pista de prueba
+    # sí hay candidatos al otro lado de la fecha en ambos sentidos.
+    pasado = p.mapas["puerto_bravo_1929"]
+    assert not any(l.tipo in V.CAMPOS for l in pasado.lugares.values())
+    pista = M.Lugar({"id": "pista_prueba_1929", "nombre": "Campo de prueba", "tipo": "aeropuerto",
+                     "bloque": [1, 1], "lado": "O", "pos": 30}, pasado)
+    for indice in (pasado.lugares, pasado.lugares_todos, p.lugares):
+        monkeypatch.setitem(indice, pista.id, pista)
     mapa = p.mapas[origen]
     campo = next(l for l in mapa.lugares.values() if l.tipo in V.CAMPOS)
     p.cambiar_mapa(origen, campo.x, campo.y)
@@ -1665,6 +1685,14 @@ def test_destinos_aereos_no_cruzan_epocas(robot, datos_de_serie, origen):
                   and any(l.tipo in V.CAMPOS for l in m.lugares.values())}
     assert contrarios and not destinos.intersection(contrarios)
     assert p.j.veh is v and p.mundo is mapa
+    contrario = p.mapas[sorted(contrarios)[0]]
+    c = SimpleNamespace(p=p, v=v, origen=mapa, a=V.aeronave(v.modelo), pos=V.punto_aire(contrario.id))
+    desvios = {d["mapa"].id for d in VP._destinos_desde(c)}
+    assert desvios == esperados | {origen}
+    assert VP._localidad_cercana(c).epoca == mapa.epoca
+    # Un menú ya abierto tampoco puede cambiar el destino a la otra época.
+    VP.Crucero.cambiar_destino(c, {"mapa": contrario}, "campo")
+    assert not hasattr(c, "destino")
 
     ofertas = p.piloto_ofertas(campo)
     encargo = p.secuestro_encargo(campo)

@@ -10,7 +10,7 @@ import math
 import uuid
 
 from . import comercio_catalogo
-from . import estres_personas as EP
+from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from .i18n import tr
 from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
@@ -20,11 +20,11 @@ from . import realismo_npc
 from . import justicia_npc
 from . import trucos_robo
 from . import reacciones_derrota
-from . import sistemas
+from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as NB
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 _EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
-           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada")
+           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
 
@@ -95,6 +95,7 @@ def _preparar(p, q):
     enlazar(p, q)
     for k in CAMPOS:
         setattr(q, k, min(100.0, max(0.0, _num(getattr(q, k, 0)))))
+    NE.necesidades(p, q)
     if not _num(getattr(q, "necesidades_id", None)) > 0:
         e = _estado(p)
         e["siguiente"] += 1
@@ -115,6 +116,14 @@ def enlazar(p, q):
     if bid is None or getattr(q, "_necesidades_banda_cargada", None) == bid:
         return
     r = e.get("miembros", {}).get(str(bid))
+    ficha = p.banda_ficha(bid)
+    if NE.banda(p, ficha) is not None:
+        # La creación autorizada la hace nucleo_banda; un bid no cambia un cuerpo.
+        if NE.ficha(p, q) is NE.banda(p, ficha):
+            q._necesidades_banda_cargada = bid
+        return
+    if isinstance(r, dict) and NE.estate(p, r.get("cuerpo", {}).get("ciclo_vida")):
+        return
     if not isinstance(r, dict) or _num(r.get("salud")) <= 0 or p.banda_ficha(bid) is None:
         return
     cargar_persona(q, r.get("cuerpo"))
@@ -136,10 +145,14 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
+    if NE.ilimitado(p, q) or NE.espiritual(p, q):
+        return 1.0
     return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
+    if NE.ilimitado(p, q) or NE.espiritual(p, q):
+        return 1.0
     return factor_punteria(p, q) * realismo_npc.factor_punteria(p, q)
 
 
@@ -182,6 +195,8 @@ def _ocupado(p, q):
 
 
 def _libre(p, q):
+    if PE.dirigido(p, q):
+        return False
     if justicia_npc.sometido(p, q):
         return False
     if getattr(q, "_cuidados_compartidos", False):
@@ -208,7 +223,9 @@ def _libre(p, q):
 
 def disponible_para_servicio(p, q):
     """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
-    return humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    return (humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+            and not (rutinas is not None and rutinas.reserva_trayecto(q)))
 
 
 def interrumpir(p, q):
@@ -220,8 +237,16 @@ def interrumpir(p, q):
 
 
 def conservar(p, q):
-    return humano(q) and (justicia_npc.sometido(p, q)
-                          or activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
+    if not humano(q):
+        return False
+    r = NE.ficha(p, q)
+    nucleo = bool(r and r.get("necesidades_id") == getattr(q, "necesidades_id", None)
+                  and r.get("necesidades_id") and isinstance(r.get("vida"), dict)
+                  and getattr(q, "ciclo_vida", None) is r["vida"]
+                  and not r["vida"].get("muerto") and not r["vida"].get("desaparecido"))
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    return nucleo or rutinas is not None and rutinas.conserva(q) or justicia_npc.sometido(p, q) or (
+        activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
 
 
 def _abierto(p, l):
@@ -241,7 +266,7 @@ def _abierto(p, l):
 def _ofertas(p, l, necesidad):
     """El mismo género y precio nativos. Nunca se llama a pagar/tomar del jugador."""
     comercio = getattr(p.sis, "comercio_local", None)
-    if comercio is not None and comercio.servicios(l) and necesidad in ("hambre", "sed"):
+    if necesidad in ("hambre", "sed") and comercio is not None and comercio.servicios(l):
         yield from comercio.ofertas_npc(l, necesidad)
         return
     from .menus_juego import carta_de
@@ -280,7 +305,56 @@ def _ofertas(p, l, necesidad):
                "minutos": 8 * 60, "limpia": 100, "sed": 100}
 
 
-def _planear(p, q):
+class _BusquedaSalto(dict):
+    """Fallos por persona y ofertas comunes durante un único avance del reloj.
+
+    Cada persona comprueba su dinero y su derecho a ayuda, escoge su propia
+    ruta y vuelve a consultar al llegar. Nunca se comparte la oferta elegida.
+    """
+    def __init__(self):
+        super().__init__()
+        self.firma = self.datos = None
+        self.por_necesidad = {}
+
+    def preparar(self, p):
+        datos = p.sis.comercio_local.datos
+        firma = (id(p.mundo), id(p.mundo.lugares), id(p.j), p.dia, p.reloj)
+        if self.firma != firma or self.datos is not datos:
+            self.clear()
+            self.por_necesidad.clear()
+            self.firma, self.datos = firma, datos
+
+    def llegada(self, p, lugar, venta):
+        if self.datos is p.sis.comercio_local.datos:
+            return
+        if not venta:
+            self.preparar(p)
+            return
+        # Una venta nativa cambia las existencias de un solo mostrador. La
+        # misma mercancía puede satisfacer tanto la sed como el hambre.
+        self.clear()
+        self.datos = p.sis.comercio_local.datos
+        for locales in self.por_necesidad.values():
+            locales.pop(lugar, None)
+
+
+def _propuestas(p, necesidad, destino, busqueda):
+    compartidas = (busqueda.por_necesidad.setdefault(necesidad, {})
+                   if isinstance(busqueda, _BusquedaSalto) and destino is None else None)
+    for l in p.mundo.lugares.values():
+        if destino is not None and l.id != destino:
+            continue
+        if compartidas is None:
+            if _abierto(p, l):
+                yield l, _ofertas(p, l, necesidad)
+            continue
+        if l.id not in compartidas:
+            compartidas[l.id] = tuple(_ofertas(p, l, necesidad)) if _abierto(p, l) else ()
+        if compartidas[l.id]:
+            yield l, compartidas[l.id]
+
+
+def _planear(p, q, destino=None, *, sin_ofertas=None):
     centro = sucesion_laboral.centro_de(p, q) if q.tag == "sucesion_laboral" else None
     if centro is not None and hasattr(q, "_interior_pos_original"):
         return False                 # no abandonar una proyección interior todavía activa
@@ -289,22 +363,45 @@ def _planear(p, q):
         return False
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
-    candidatos = []
+    firma = None
+    if sin_ofertas is not None and destino is None:
+        # Un cambio del reloj o de las existencias invalida también los fallos.
+        if isinstance(sin_ofertas, _BusquedaSalto):
+            sin_ofertas.preparar(p)
+        comercio = getattr(p.sis, "comercio_local", None)
+        firma = (id(p.mundo), p.mundo.id, p.dia, p.reloj, necesidad, dinero,
+                 getattr(q, "necesidades_ayuda_dia", None), id(getattr(comercio, "datos", None)))
+        if sin_ofertas.get(id(q)) == firma:
+            q.necesidades_npc = {"espera": 15.0}
+            return False
+        sin_ofertas.pop(id(q), None)
+    mejor = None
     with comercio_catalogo.consulta(p):
-        for l in p.mundo.lugares.values():
-            if not _abierto(p, l):
-                continue
-            for oferta in _ofertas(p, l, necesidad):
+        for l, ofertas in _propuestas(p, necesidad, destino, sin_ofertas):
+            distancia = None
+            for oferta in ofertas:
                 if oferta.get("socorro") and (dinero > 0 or getattr(q, "necesidades_ayuda_dia", None) == p.dia):
                     continue
                 if oferta["precio"] <= dinero:
                     # Duchas completas preferidas a repetir indefinidamente un lavabo.
                     parcial = 150 if necesidad == "suciedad" and oferta.get("limpia", 0) < 100 else 0
-                    candidatos.append((q.dist(l.x, l.y) + parcial, oferta["precio"], l.id, l, oferta))
-    if not candidatos:
+                    # En una salida programada en coche, comprar una ración suficiente
+                    # en el destino en vez de volver a casa con hambre por ahorrar un euro.
+                    if destino is not None and necesidad in ("hambre", "sed"):
+                        parcial = max(0., getattr(q, necesidad) - _num(oferta.get(necesidad)) - 45.)
+                    if distancia is None:
+                        distancia = q.dist(l.x, l.y)
+                    clave = (distancia + parcial, oferta["precio"], l.id)
+                    if mejor is None or clave < mejor[0]:
+                        mejor = clave, l, oferta
+    if mejor is None:
+        if firma is not None:
+            sin_ofertas[id(q)] = firma
         q.necesidades_npc = {"espera": 15.0}
         return False
-    _, _, _, l, oferta = min(candidatos, key=lambda x: x[:3])
+    _, l, oferta = mejor
+    if isinstance(sin_ofertas, _BusquedaSalto):
+        oferta = copy.deepcopy(oferta)
     # La ruta de calles pasa por su eje incluso si el peatón ya está en la
     # misma puerta. Ahí no debe alejarse antes de pagar y empezar el cuidado.
     ruta = [] if q.dist(l.x, l.y) <= 1.0 else p.mundo.ruta(q.x, q.y, l.x, l.y)
@@ -340,6 +437,8 @@ def _entrar(p, q):
         interrumpir(p, q)
         return False
     oferta = a["oferta"] = fresca
+    if p.sis.interiores_fisicos.caja.admitir(q, l):
+        return True
     bolsillo = trucos_robo._bolsillo(p, q)
     precio = oferta["precio"]
     if _num(bolsillo.get("dinero")) < precio:
@@ -434,11 +533,16 @@ def _cuerpo(p, q, minutos):
                                  "ruta": [list(xy) for xy in p.mundo.ruta(q.x, q.y, x, y)] or [[x, y]]}
     accion = a.get("oferta", {}).get("accion") if a.get("fase") == "cuidado" and _libre(p, q) else None
     dormido = accion in ("dormir", "descansar")
-    q.hambre = min(100.0, q.hambre + minutos * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
-    q.sed = min(100.0, q.sed + minutos * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1))
-    q.suciedad = min(100.0, q.suciedad + minutos * 100 / (realismo.aj("higiene_horas") * 60))
+    NE.necesidades(p, q)
+    libre_necesidades = NE.compartido(p, q, "sin_necesidades")
+    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + minutos * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
+    q.sed = 0.0 if libre_necesidades else min(100.0, q.sed + minutos * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1))
+    q.suciedad = 0.0 if NE.compartido(p, q, "sin_suciedad") else min(100.0, q.suciedad + minutos * 100 / (realismo.aj("higiene_horas") * 60))
     q.sueno = max(0.0, q.sueno - minutos * 100 / ((14 if accion == "descansar" else 7) * 60)) if dormido else min(100.0, q.sueno + minutos * SUENO_POR_MINUTO)
+    if libre_necesidades:
+        q.sueno = 0.0
     dano = minutos * ((.05 if q.hambre >= 100 or q.sueno >= 100 else 0) + (.08 if q.sed >= 100 else 0))
+    dano = NE.limitar_dano(p, q, dano)
     if q.salud > 10:
         if dano > 0:
             salud_referencia(p, q)
@@ -460,13 +564,15 @@ def avanzar(p, minutos, catchup=False):
     # Las horas saltadas se procesan en bloques, nunca con miles de fotogramas.
     # Hasta un día de cuidados; el resto del tiempo siempre cuenta para el cuerpo.
     restante, vueltas = _num(minutos), 0
+    # Se desecha antes de avanzar el reloj. No se guarda en el mapa ni en el cuerpo.
+    sin_ofertas = _BusquedaSalto() if catchup and restante > 15 else None
     while restante > 0:
         tramo = min(restante, 15.0) if catchup and vueltas < 96 else restante
         for q in gente:
             if not humano(q):
                 continue
             if catchup and vueltas < 96:
-                persona(p, q, tramo * 2, salto=True)
+                persona(p, q, tramo * 2, salto=True, sin_ofertas=sin_ofertas)
             _cuerpo(p, q, tramo)
         restante -= tramo
         vueltas += 1
@@ -489,20 +595,25 @@ def avanzar_fisiologia(p, minutos, personas):
         _cuerpo(p, q, _num(minutos))
 
 
-def persona(p, q, dt, salto=False):
+def persona(p, q, dt, salto=False, *, sin_ofertas=None):
     if not activo(p) or not humano(q) or dt <= 0:
         return False
     _preparar(p, q)
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None and rutinas.maneja(q):
+        return True
     if not _libre(p, q):
         if q.necesidades_npc.get("fase"):
             interrumpir(p, q)
         return False
     a = q.necesidades_npc
+    if p.sis.interiores_fisicos.caja.esperando(q):
+        return True
     if a.get("fase") in ("cuidado", "salir"):
         return True
     if _num(a.get("espera")) > 0:
         return False
-    if not a.get("fase") and not _planear(p, q):
+    if not a.get("fase") and not _planear(p, q, sin_ofertas=sin_ofertas):
         return False
     a = q.necesidades_npc
     if a.get("mapa") != p.mundo.id:
@@ -513,15 +624,23 @@ def persona(p, q, dt, salto=False):
     # en tramos cortos para no atravesar edificios ni ignorar obstáculos.
     velocidad = p.sis.servicios_mayores.velocidad_npc(q)
     segundos = min(float(dt), 30.0 if salto else float(dt))
+    # En un salto solo cambia la posición entre estos pasos. Volvemos a
+    # calcular la movilidad después de atender el cuerpo en cada tramo.
+    factor = None
     while ruta and segundos > 0:
         tx, ty = ruta[0]
         d = q.dist(tx, ty)
         if d <= 1.0:
             ruta.pop(0)
             continue
-        paso = min(segundos, .25, d / max(.1, velocidad * paso_total(p, q)))
+        if factor is None or not salto:
+            factor = paso_total(p, q)
+        paso = min(segundos, .25, d / max(.1, velocidad * factor))
         antes = (q.x, q.y)
-        p._andar_hacia(q, tx, ty, velocidad, paso)
+        if salto:
+            p._andar_hacia(q, tx, ty, velocidad, paso, factor_paso=factor)
+        else:
+            p._andar_hacia(q, tx, ty, velocidad, paso)
         segundos -= paso
         a["sin_mover"] = _num(a.get("sin_mover")) + paso if antes == (q.x, q.y) else 0
         if a["sin_mover"] > 10:
@@ -539,16 +658,26 @@ def persona(p, q, dt, salto=False):
                     sucesion_laboral.situar_en_centro(p, q, centro)
             q.necesidades_npc = {"espera": 2.0}
         else:
-            _entrar(p, q)
+            if isinstance(sin_ofertas, _BusquedaSalto):
+                sin_ofertas.preparar(p)
+                lugar = a.get("lugar")
+                entrada = _entrar(p, q)
+                sin_ofertas.llegada(p, lugar, entrada and a.get("recibo_comercio"))
+            else:
+                if sin_ofertas is not None:
+                    sin_ofertas.clear()
+                _entrar(p, q)
     return True
 
 
-def guardar_persona(q):
+def guardar_persona(q, actualizar_alias=True):
     ficha = getattr(q, "ficha", None)
-    if isinstance(ficha, dict) and ficha.get("contacto_id"):
+    if actualizar_alias and isinstance(ficha, dict) and ficha.get("contacto_id"):
         q._vida_social_id = ficha["contacto_id"]
     campos = CAMPOS + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
     d = {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
+    if isinstance(ficha, dict) and ficha.get("contacto_id"):
+        d["_vida_social_id"] = ficha["contacto_id"]
     d.update(reacciones_derrota.guardar_persona(q))
     return d
 
@@ -596,7 +725,8 @@ def cargar_persona(q, d):
                 a[k] = max(0, _num(a[k]))
 
 
-def guardar(p, actores=None, mapa=None):
+def guardar(p, actores=None, mapa=None, actor_vista=False):
+    actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
     if not local(p) or not (activo(p) or getattr(p, "_necesidades_npc", None) or any(
             getattr(q, "lesion_npc", None) or getattr(q, "ciclo_vida", None) or getattr(q,"equipo_especial",None)
@@ -610,21 +740,29 @@ def guardar(p, actores=None, mapa=None):
         if not humano(q):
             continue
         _preparar(p, q)
+        rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+        if rutinas is not None and rutinas.guarda_actor(q):
+            continue
         if getattr(q, "de_banda", False):
             bid = getattr(q, "bid", None)
+            if NE.miembro(p, q):
+                NB.guardar_actor(p, q)
+                continue
             if bid is not None and str(bid) in miembros:
                 e["miembros"][str(bid)] = {"cuerpo": guardar_persona(q), "salud": q.salud, "arma": q.arma}
                 q._necesidades_banda_cargada = bid
             continue
         # Los módulos de misión/guerra/policía guardan su actor y estos campos
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado"):
+        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q))):
             continue
         xy = posicion_guardada(p, q)
         r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
         r.update(x=xy[0], y=xy[1], cuerpo=guardar_persona(q))
+        NB.marcar_retirado(p, q, r)
         filas.append(r)
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id
+    filas.extend(NB.pendientes(p, mapa, filas))
     e["mapas"][mapa] = filas
     return copy.deepcopy(e)
 
@@ -634,11 +772,14 @@ def cargar(p, d):
         return
     # cargar_dict también se puede usar sobre la Partida existente. Una partida
     # antigua no hereda la gente ni las necesidades de la que se cargó antes.
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None:
+        rutinas.invalidar()
     p.__dict__.pop("_necesidades_npc", None)
     for q in actores(p):
         for k in CAMPOS:
             setattr(q, k, 0.0)
-        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas"):
+        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
             q.__dict__.pop(k, None)
         q.necesidades_npc = {}
         q.necesidades_lugar = q.necesidades_mapa = None
@@ -657,18 +798,22 @@ def salir_mapa(p):
     guardar(p)
 
 
-def restaurar(p):
+def restaurar(p, aislados=False):
     from . import ciclo_vida
     ciclo_vida.soltar_pendientes(p)
     if not local(p) or not isinstance(getattr(p, "_necesidades_npc", None), dict):
         return
     e = _estado(p)
+    aislados = aislados or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     filas = e["mapas"].pop(p.mundo.id, [])
     presentes = {getattr(q, "necesidades_id", None) for q in actores(p)}
     aliados = iter(q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)
                    and not getattr(q, "necesidades_id", None))
-    for r in filas:
-        if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado") or _num(r.get("salud")) <= 0:
+    # Primero se consumen los guardaespaldas ordinarios que la carga ya creó.
+    for r in sorted(filas, key=lambda fila: bool(NB.retirado(p, fila))):
+        if not NS.instantanea(p, r):
+            continue
+        if not isinstance(r, dict) or r.get("muerto") or r.get("tipo") not in ("civil", "banda", "policia", "aliado", "enemigo") or _num(r.get("salud")) <= 0:
             continue
         cuerpo = r.get("cuerpo", {})
         if isinstance(cuerpo, dict) and isinstance(cuerpo.get("ciclo_vida"), dict):
@@ -682,10 +827,18 @@ def restaurar(p):
         x, y = _num(r.get("x"), -1), _num(r.get("y"), -1)
         if not (0 <= x <= p.mundo.ancho and 0 <= y <= p.mundo.alto):
             continue
-        if r["tipo"] == "aliado":
-            q = next(aliados, None)       # los mismos guardaespaldas que la carga nativa ya ha repuesto
-            if q is None:
-                continue
+        retirado = NB.retirado(p, r)
+        if "nucleo_rol_retirado" in r and not retirado:
+            continue
+        q = next(aliados, None) if r["tipo"] == "aliado" else None
+        if r["tipo"] == "aliado" and q is None and not retirado and not aislados:
+            continue                    # los guardaespaldas ordinarios los crea la carga nativa
+        if q is not None:
+            if retirado:
+                q.x, q.y = x, y
+                for k in _BASE:
+                    if k in r and k != "tag":
+                        setattr(q, k, copy.deepcopy(r[k]))
             q.salud = max(0, _num(r.get("salud"), q.salud))
             q.arma = r.get("arma")
         else:
@@ -704,3 +857,6 @@ def restaurar(p):
             q.ciclo_vida = cuerpo["ciclo_vida"]
         presentes.add(ident)
         e["siguiente"] = max(e["siguiente"], int(_num(ident)))
+    rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
+    if rutinas is not None:
+        rutinas.restaurar()

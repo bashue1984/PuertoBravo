@@ -343,7 +343,8 @@ def test_cada_persecucion_nativa_conserva_giver_y_pasos_posteriores(robot, ident
     assert p.mision is ms and ms["paso"] == k + 1 and p.j.dinero == antes
 
 
-def test_dialogo_mejorado_con_truco_respeta_escena_nativa_y_nitro_gastado(robot):
+@pytest.mark.parametrize("modo", ["intro", "saltar", "abandonar", "recargar", "reiniciar"])
+def test_dialogo_mejorado_con_truco_respeta_escena_nativa_y_nitro_gastado(robot, modo):
     from juego.menus import Dialogo
     from juego import vozgen
     p, ms, v, k = _persecucion_catalogo(robot, "m20")
@@ -357,12 +358,77 @@ def test_dialogo_mejorado_con_truco_respeta_escena_nativa_y_nitro_gastado(robot)
     antes = p.j.dinero
     p.interactuar()
     humor = p.app.pila[-1]
-    assert isinstance(humor, Dialogo) and humor is not ms["pantalla"]
-    assert ms["pantalla"] in p.app.pila and p.j.dinero == antes
-    usos = p.j.trucos["usos"]
-    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(humor, Dialogo) and humor is ms["pantalla"]
+    assert ms["paso"] == k and p.mision_en_escena() and p.j.dinero == antes
+    assert [d for d in p.app.pila if isinstance(d, Dialogo)] == [humor]
+    usos, prima = p.j.trucos["usos"], ms["captura_prima"]
+    assert not C.interactuar(p) and prima > 0
+    p.actualizar_mision(.1)
+    assert p.mision is ms and ms["paso"] == k and ms["captura_prima"] == prima
+    terminar = humor.al_terminar
+    if modo == "abandonar":
+        p.abandonar_mision()
+        terminar()
+        assert p.mision is None and humor not in p.app.pila and ms["paso"] == k
+        return
+    if modo in ("recargar", "reiniciar"):
+        datos = copy.deepcopy(p.a_dict())
+        if modo == "reiniciar":
+            p.app.empezar_partida(datos)
+            p = robot.p
+        else:
+            p.cargar_dict(datos)
+        p.actualizar(.01)
+        terminar()
+        ms = p.mision
+        humor = ms["pantalla"]
+        assert p.app.pila[-1] is humor and ms["paso"] == k and ms["captura_prima"] == prima
+        assert sum(1 for x in p.vehiculos if getattr(x, "_captura_entregado", None) == ms["def"]["lugar"]) == 1
+        terminar = humor.al_terminar
+    if modo == "saltar":
+        robot.tecla(pygame.K_ESCAPE)
+    else:
+        p.cfg["voces_seguidas"] = False
+        for i, (_, frase) in enumerate(lineas):
+            assert humor.i == i and frase in humor.lineas[i][1]
+            humor.actualizar(120.)
+            assert humor.i == i and p.app.pila[-1] is humor and ms["paso"] == k
+            robot.tecla(pygame.K_RETURN)
     assert humor not in p.app.pila and p.app.pila[-1] is ms["pantalla"]
+    assert isinstance(ms["pantalla"], Dialogo) and ms["paso"] == k + 1
+    escena = ms["pantalla"]
+    terminar()
+    assert p.app.pila[-1] is escena and ms["paso"] == k + 1 and ms["captura_prima"] == prima
     assert p.j.trucos["usos"] == usos and p.j.dinero == antes
+
+
+def test_entrega_espera_el_final_de_cada_grabacion_antes_de_la_escena(robot, monkeypatch):
+    from juego import voces
+    from pruebas.test_184_escenas import _Canal
+    p, ms, v, k = _persecucion_catalogo(robot, "m20")
+    _f(robot, p, v)
+    p.truco_hacer("mejoras_al_maximo")
+    _puerta(p, v)
+    p.cfg["voces_grabadas"] = p.cfg["voces_seguidas"] = True
+    canales = []
+
+    def sonar(app, ruta):
+        assert all(not c.activo for c in canales)
+        canales.append(_Canal())
+        return canales[-1]
+
+    monkeypatch.setattr(voces, "sonar", sonar)
+    monkeypatch.setattr(C.voces_dialogo, "preparar", lambda p, clave, lineas: ["data/voces/broma.ogg"] * len(lineas))
+    p.interactuar()
+    humor = ms["pantalla"]
+    for i in range(3):
+        humor.actualizar(60.)
+        assert humor.i == i and len(canales) == i + 1 and canales[-1].activo
+        assert ms["paso"] == k and p.app.pila[-1] is humor
+        canales[-1].activo = False
+        humor.actualizar(.1)
+        humor.actualizar(.5)
+    assert ms["paso"] == k + 1 and p.app.pila[-1] is ms["pantalla"] and ms["pantalla"] is not humor
 
 
 def test_entrega_a_pie_tras_bajar_del_vehiculo_de_mision(robot):

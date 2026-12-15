@@ -23,6 +23,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -337,6 +338,8 @@ class BandaTareas(Subsistema):
         tipo, _, x = arg.partition("|")
         objetivo = self._objetivo_txt(arg)
         if azar.random() * 100 < AJ("seguir_pillado") * (1.5 - f.get("nervios", 50) / 100.0):
+            if NL.protegido(p, f):
+                return tr("{n} es descubierto siguiendo a {objetivo}, pero regresa sin heridas ni información.").format(n=f["n"], objetivo=objetivo)
             f["baja"] = p.dia + AJ.entero("seguir_baja")
             return AJ.frase("frases_seguir_pillado", n=f["n"], objetivo=objetivo)
         if azar.random() * 100 >= AJ("seguir_prob") * (0.5 + f.get("nervios", 50) / 100.0):
@@ -375,6 +378,8 @@ class BandaTareas(Subsistema):
 
     def _venganza(self, f, banda, azar):
         p = self.p
+        if not any(actual is f for actual in p.j.banda_gente) or NB.pendiente(p, f):
+            return ""
         fuerza = (f.get("punteria", 50) + f.get("nervios", 50)) / 2.0
         if azar.random() * 100 < AJ("venganza_prob") * (0.5 + fuerza / 100.0):
             botin = azar.randint(AJ.entero("venganza_botin") // 2, AJ.entero("venganza_botin")) if AJ.entero("venganza_botin") else 0
@@ -382,17 +387,22 @@ class BandaTareas(Subsistema):
                 self._caja(botin)
             p.cambiar_reputacion(AJ("venganza_fama"))
             for o in p.banda_fichas():
-                o["lealtad"] = min(100, int(o.get("lealtad", 50)) + AJ.entero("venganza_lealtad"))
+                NL.poner(self.p, o, min(100, int(o.get("lealtad", 50)) + AJ.entero("venganza_lealtad")))
             f["tarea"] = ""
             return AJ.frase("frases_venganza", n=f["n"], banda=banda, euros=euros(botin))
         tirada = azar.random() * 100
-        f["tarea"] = ""
-        if tirada < AJ("venganza_muere"):
-            if hasattr(p, "fun_caido"):
-                p.fun_caido(f, avisar=False)
-            p.banda_echar(f["id"], callar=True)
+        if tirada < AJ("venganza_muere") and not NL.protegido(p, f, mortal=True):
+            if NB.reclama(p, f):
+                if not NM.morir(p, f, "venganza"):
+                    return ""
+            else:
+                if hasattr(p, "fun_caido"):
+                    p.fun_caido(f, avisar=False)
+                p.banda_echar(f["id"], callar=True)
+            f["tarea"] = ""
             return AJ.frase("frases_venganza_muere", n=f["n"], banda=banda)
-        if tirada < AJ("venganza_muere") + AJ("venganza_herido"):
+        f["tarea"] = ""
+        if tirada < AJ("venganza_muere") + AJ("venganza_herido") and not NL.protegido(p, f):
             f["baja"] = p.dia + AJ.entero("herido_dias")
             return AJ.frase("frases_venganza_herido", n=f["n"], banda=banda)
         return ""

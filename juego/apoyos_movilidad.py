@@ -6,6 +6,7 @@ from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F
 from . import necesidades_npc as N, trucos_robo, movilidad_personal, encuentros
 from . import trucos_supervivencia as TS
 from .i18n import tr
+from . import baterias_truco as BI
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -64,7 +65,12 @@ class ApoyosMovilidad(Subsistema):
         s = self.estado(q)
         ident = s.get("activo")
         f = self.ficha(ident)
-        return (f, s["equipo"][ident]) if f and isinstance(s["equipo"].get(ident), dict) else (None, None)
+        e = s["equipo"].get(ident)
+        if f and isinstance(e, dict):
+            if f["tipo"] == "motor" and BI.activo(self.p, q):
+                e["carga"] = 100.0
+            return f, e
+        return None, None
 
     def factor(self, q=None):
         p = self.p
@@ -97,7 +103,7 @@ class ApoyosMovilidad(Subsistema):
         return (self.local() and p.cfg.v.get("ayudas_movilidad", True) and not E.observador(p) and C.adulto(p) and l is not None
                 and l.tipo in ("hospital", "farmacia") and F._aqui(p, l) and p.lugar_abierto(l)
                 and encuentros.local_abierto(p, l)[0] and not (p.j.locales_vetados.get(l.id) and p.dia <= numero(p.j.locales_vetados[l.id].get("hasta")))
-                and p.j.veh is None)
+                and (p.j.veh is None or p.truco_en_vehiculo_al_sitio()))
 
     def _stock(self, l, f):
         s = self.j.comunidad.movilidad.get("stock", {}).get(l.id, {})
@@ -123,7 +129,7 @@ class ApoyosMovilidad(Subsistema):
         return True
 
     def equipar(self, ident):
-        if not self.local() or not self.p.cfg.v.get("ayudas_movilidad", True) or E.observador(self.p) or self.j.veh is not None or movilidad_personal.activo(self.p):
+        if not self.local() or not self.p.cfg.v.get("ayudas_movilidad", True) or E.observador(self.p) or (self.j.veh is not None and not self.p.truco_en_vehiculo_al_sitio()) or movilidad_personal.activo(self.p):
             return False
         s = self.estado(crear=True)
         if ident is not None and (ident not in s["equipo"] or self.ficha(ident) is None):
@@ -135,7 +141,7 @@ class ApoyosMovilidad(Subsistema):
         p = self.p
         f, e = self.actual()
         if (not self.local() or E.observador(p) or not f or f["tipo"] != "motor"
-                or p.j.veh is not None or p.ritmo_reloj() <= 0 or numero(e.get("carga")) >= 100):
+                or (p.j.veh is not None and not p.truco_en_vehiculo_al_sitio()) or p.ritmo_reloj() <= 0 or numero(e.get("carga")) >= 100):
             return False
         l = p.lugar_al_alcance()
         if l is None or not F._aqui(p, l) or l.tipo not in ("hospital", "farmacia", "casa", "casa_pareja", "hotel"):
@@ -183,6 +189,9 @@ class ApoyosMovilidad(Subsistema):
         if not .0001 < distancia <= 25:
             return
         if f["tipo"] == "motor":
+            if BI.activo(self.p, q):
+                e["carga"] = 100.0
+                return
             autonomia = max(1., numero(f.get("autonomia_minutos"), 240))
             e["carga"] = max(0., min(100., numero(e.get("carga"))) - 100 * dt / (60 * autonomia))
         elif f["tipo"] == "manual" and q is self.j and not TS.activo(self.p, "reservas_fisicas"):

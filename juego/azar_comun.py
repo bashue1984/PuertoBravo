@@ -5,10 +5,15 @@ En un servidor que lleva el azar de los juegos de dinero, el juego no tira los d
 al servidor y cada tirada sale de esa semilla y de su número. Así el servidor puede repetir la tirada y saber cuánto pudo
 pagar de verdad antes de reconocer el premio.
 
+Las carreras de caballos van igual: los caballos que corren cada carrera y sus cuotas salen de una semilla que el
+servidor da al abrir la casa de apuestas, y la carrera misma, de otra que solo da después de apostar. Así nadie sabe
+quién gana antes de jugarse el dinero, y el servidor la repite para saber cuánto paga de verdad.
+
 El generador es propio (un contador y SHA-256), sin el módulo random, para que dé lo mismo en cualquier versión de Python
 desde la 3.8 y en cualquier máquina. Solo usa la biblioteca de serie.
 """
 import hashlib
+import math
 
 # Las diez líneas de la máquina de cinco rodillos: la fila de cada rodillo, de izquierda a derecha.
 DIBUJOS = ((1, 1, 1, 1, 1), (0, 0, 0, 0, 0), (2, 2, 2, 2, 2), (0, 1, 2, 1, 0), (2, 1, 0, 1, 2),
@@ -41,6 +46,19 @@ class Generador:
 
     def choice(self, seq):
         return seq[min(len(seq) - 1, int(self.random() * len(seq)))]
+
+    def gauss(self, mu=0.0, sigma=1.0):
+        """Box-Muller con dos números del generador: siempre los mismos dos, sin guardar el segundo."""
+        u = max(1e-12, self.random())
+        return mu + sigma * math.sqrt(-2.0 * math.log(u)) * math.cos(2.0 * math.pi * self.random())
+
+    def sample(self, poblacion, k):
+        """k elementos distintos, en el orden en que salen."""
+        resto = list(poblacion)
+        out = []
+        for _ in range(min(int(k), len(resto))):
+            out.append(resto.pop(min(len(resto) - 1, int(self.random() * len(resto)))))
+        return out
 
     def choices(self, poblacion, weights=None, k=1):
         pesos = [max(0.0, float(w)) for w in (weights if weights is not None else [1] * len(poblacion))]
@@ -143,3 +161,48 @@ def tirada(semilla, idx, maquina, apuesta, lineas=1, decisiones=None, giros_grat
         return out
     out["paga"] = g
     return out
+
+
+# ------------------------------------------------------------------ las carreras de caballos
+def caballos_campo(rng, caballos, n, margen_pct):
+    """Los que corren una carrera, con su fuerza de hoy, su probabilidad y su cuota. caballos: [{"id", "velocidad",
+    "regularidad"}...]. Lo mismo hace el juego sin conexión con su propio azar (ocio.carreras_del_dia)."""
+    corredores = rng.sample(caballos, n) if len(caballos) >= n else list(caballos)
+    fuerzas = [max(1.0, float(c.get("velocidad", 70)) * rng.uniform(0.85, 1.15)) for c in corredores]
+    pesos = [f ** 4 for f in fuerzas]
+    total = sum(pesos) or 1.0
+    margen = 1 - float(margen_pct) / 100.0
+    out = []
+    for c, f, w in zip(corredores, fuerzas, pesos):
+        prob = w / total
+        out.append({"id": c["id"], "fuerza": f, "regularidad": float(c.get("regularidad", 60)), "prob": prob,
+                    "cuota": max(1.1, round((1 / prob) * margen * 2) / 2)})
+    return out
+
+
+def caballos_correr(corredores, rng, pasos=60):
+    """La carrera, paso a paso: el orden de cabeza a cola en cada paso, y el de llegada."""
+    pos = {x["id"]: 0.0 for x in corredores}
+    hist = []
+    for k in range(pasos):
+        for x in corredores:
+            ruido = (100 - x["regularidad"]) / 100.0
+            pos[x["id"]] += x["fuerza"] * (1 + rng.gauss(0, 0.06 + 0.12 * ruido)) * (1.04 if k > pasos * 0.75 and x["regularidad"] > 70 else 1.0)
+        hist.append(sorted(pos, key=lambda i: -pos[i]))
+    return hist, hist[-1]
+
+
+def caballos_cuota(cab, tipo, colocado_pct):
+    """Lo que se paga por cada euro: a ganador, su cuota; a colocado, una parte."""
+    return cab["cuota"] if tipo == "ganador" else max(1.1, round(cab["cuota"] * float(colocado_pct) / 100.0 * 2) / 2)
+
+
+def caballos_premio(corredores, caballo, tipo, apuesta, llegada, colocado_pct):
+    """Lo que paga una apuesta según cómo han llegado: (premio, puesto)."""
+    cab = next((x for x in corredores if x["id"] == caballo), None)
+    if cab is None or caballo not in llegada:
+        return 0, 0
+    puesto = list(llegada).index(caballo) + 1
+    if not (puesto == 1 if tipo == "ganador" else puesto <= 2):
+        return 0, puesto
+    return int(round(int(apuesta) * caballos_cuota(cab, tipo, colocado_pct))), puesto

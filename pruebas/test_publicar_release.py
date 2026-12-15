@@ -10,8 +10,33 @@ import pytest
 
 from herramientas import publicar_release as P
 from herramientas.github_publicacion import ApiError, Github, PREFIX, REPOSITORY
+from juego import VERSION, VERSION_BASE, actualizador
 
 pytestmark = pytest.mark.unit
+
+
+def test_versiones_y_archivos_del_flujo_de_publicacion():
+    assert (P.BASE_VERSION, P.VERSION, P.PREVIOUS_VERSION) == ("1.8.7", "1.8.7.1", "1.8.6.1")
+    assert (P.BASE_VERSION, P.VERSION) == (VERSION_BASE, VERSION)
+    assert actualizador.es_mas_nueva(VERSION, P.PREVIOUS_VERSION)
+    assert P.TAG == "cheats-v" + VERSION
+    assert P.NOTES_FILE == P.ROOT / "docs" / ("manual-release-" + VERSION + ".md")
+    notas = P.NOTES_FILE.read_text(encoding="utf-8")
+    limite = ("Only the separately verified signed update channel advertises automatic updates. "
+              "Publishing these manual packages alone does not activate that channel.")
+    assert notas.startswith("# PuertoBravo cheats " + VERSION + "\n")
+    anuncio = (f"Automatic updates now advertise these verified {VERSION} packages through the existing "
+               "cheats-stable channel and community signing key. Existing local music remains protected.")
+    assert notas.count(limite) == 1 and len(notas) <= 6000
+    assert len(notas.replace(limite, anuncio)) <= 6000
+    flujo = (P.ROOT / ".github/workflows/pruebas.yml").read_text(encoding="utf-8")
+    assert flujo.count("github.ref == 'refs/heads/" + P.BRANCH + "'") == 2
+    assert flujo.count("startsWith(github.event.head_commit.message, '" + P.MARKER + "')") == 2
+    assert "group: publish-puertobravo-" + P.TAG in flujo
+    archivos = [linea.strip().split("release-ready/", 1)[1] for linea in flujo.splitlines()
+                if linea.strip().startswith("path: ") and "release-ready/" in linea]
+    assert sorted(archivos) == sorted([P.RECEIPT] + ["PuertoBravo-" + P.TAG + "-" + tipo + ".zip" for tipo in P.KINDS])
+    assert "PUERTOBRAVO_COMMUNITY_SIGNING_SEED" not in flujo
 
 
 def ctx():

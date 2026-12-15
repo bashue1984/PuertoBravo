@@ -364,7 +364,7 @@ def test_en_un_servidor_solo_sin_conexion(robot, ajustes_caos):
     p.en_servidor = True
     try:
         assert not caos.golpe_a_mano(p, p.armas_d["bate"], *p.pos())
-        assert "sin conexión" in robot.dicho()
+        assert "versión anterior" in robot.dicho()                # dice por qué: este servidor no sabe arbitrar los destrozos
         q = _persona(p)
         assert not caos.peaton_herido(p, q, 5)
         assert not caos.fijable(p, v, *p.pos())

@@ -1,7 +1,7 @@
 """Continuación del alma y móvil de observación, con callbacks ligados al cuerpo."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import ciclo_vida as C, espiritu_estado as E
+from . import menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 
 
 def _vivo(p, jugador, cuerpo, modo, menu):
@@ -33,6 +33,8 @@ def resumen(p):
 
 
 def abrir(p):
+    if PE.activa(p):
+        return PE.sistema(p).menu()
     app, jugador, cuerpo, modo = p.app, p.j, C.cuerpo(p)["id"], E.en_espiritu(p)
 
     def valido():
@@ -70,6 +72,7 @@ def abrir(p):
     def opciones():
         lista = [Opcion(lambda: resumen(p), ayuda=tr("El alma conserva sus recuerdos aunque cambie el cuerpo."))]
         if E.en_espiritu(p):
+            lista.append(p.sis.posesion.opcion_entrada(valido))
             lista.append(Opcion(tr("Reencarnar"), confirmar, ayuda=tr("Vuelve a vivir como adulto en el mundo actual.")))
         elif E.local(p) and C.edad(p) >= 18:
             if E.datos(p).get("fin_1929") or p.truco_vale_aqui("volver_espiritu"):
@@ -109,6 +112,7 @@ def movil_observador(p):
             ayuda=tr("Escucha tu posición y lo que hay a tu alrededor sin cambiar de lugar.")),
         Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True)),
             ayuda=tr("Escucha la información de la persona, el vehículo u otro objetivo que tengas seleccionado.")),
+        menus_civicos.opcion(p),
         *p.sis.emisoras_locales.opciones_movil(),
     ], espiritu=True)
     app.abrir(menu)

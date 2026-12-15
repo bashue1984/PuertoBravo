@@ -10,15 +10,25 @@ import pygame
 from juego.menus import Menu
 
 
+def _abrir_localidad(robot, titulo):
+    p = robot.p
+    mision = next(x for x in p.misiones_disponibles() if x["titulo"] == titulo)
+    mid = p.lugares[mision["lugar"]].mapa
+    grupos = robot.app.pila[-1]
+    grupos.i = next(i for i, o in enumerate(grupos.opciones) if getattr(o, "localidad", None) == mid)
+    robot.tecla(pygame.K_RETURN)
+    assert any(getattr(o, "mision", None) is mision for o in robot.app.pila[-1].opciones)
+
+
 def _empezar_desde_el_movil(robot, titulo="Aprende a defenderte"):
     p = robot.p
     p.cfg["sucesos"] = False
-    from juego import menus_juego
     robot.tecla(pygame.K_m)
     m = robot.app.pila[-1]
     assert isinstance(m, Menu), robot.dicho()
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Misiones"))
     robot.tecla(pygame.K_RETURN)
+    _abrir_localidad(robot, titulo)
     m = robot.app.pila[-1]
     m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Tutorial: " + titulo))
     assert "el tutorial te lleva allí él mismo" in m.opciones[m.i].ayuda
@@ -219,6 +229,7 @@ def test_los_tutoriales_del_mar_y_de_los_amigos_desde_lejos(robot):
     mv = robot.app.pila[-1]
     mv.i = next(k for k, o in enumerate(mv.opciones) if o.texto.startswith("Misiones"))
     robot.tecla(pygame.K_RETURN)
+    _abrir_localidad(robot, "Aprende a jugar con amigos")
     mm = robot.app.pila[-1]
     assert not any(o.texto.startswith("Tutorial: Aprende a jugar con amigos") for o in mm.opciones)
     mm.i = next(k for k, o in enumerate(mm.opciones) if o.texto.startswith("Explicación: Aprende a jugar con amigos"))

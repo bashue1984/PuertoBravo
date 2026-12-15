@@ -11,6 +11,9 @@ REFERENCE_DATE = "2026-11-28"
 REFERENCE_EUROS = {
     "utilitario": 14500,
     "sedan": 30050,
+    "coche_electrico": 30050,
+    "autobus_electrico": 550000,
+    "taxi_electrico": 35000,
     "furgoneta": 44000,
     "todoterreno": 60000,
     "deportivo": 80000,

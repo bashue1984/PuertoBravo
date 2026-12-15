@@ -1,5 +1,35 @@
 # Cómo colaborar con Puerto Bravo
 
+## Sobre las peticiones y el uso de la IA
+
+Puerto Bravo es gratuito, de código abierto y colaborativo. Pedir y proponer está muy bien, y hasta ahora he atendido todo lo que ha llegado. Pero cada propuesta grande supone estudiar el código, programarla, probarla, traducirla a seis idiomas y documentarla, y gran parte de ese trabajo se hace con IA, que tiene un coste. Hasta ahora ese coste lo he puesto yo solo.
+
+Últimamente llegan muchas propuestas escritas con IA a partir del código del juego, a un ritmo que no se puede seguir. Si alguien usa la IA para estudiar el código y redactar una propuesta, lo justo es que use esa misma IA para hacer el cambio y mandarlo como PR. Si no, yo tengo que poner los míos, y los necesito también para otros proyectos. Por eso, desde ahora, el tiempo y los recursos que dedico a Puerto Bravo serán menos.
+
+Desde ahora:
+
+- Las peticiones que se vea que están hechas con IA y no vienen con código no se atenderán.
+- Las PR se revisan con gusto: cuanto más pequeñas y probadas, mejor. En `docs/` y `AGENTS.md` están las normas del código.
+- Los avisos de fallos de quienes juegan, con su informe, se siguen atendiendo como siempre.
+- Si no puedes aportar código, una donación al proyecto también ayuda: https://www.paypal.com/paypalme/hjbcdonaciones
+
+Gracias por entenderlo y por jugar.
+
+## About requests and the use of AI
+
+Puerto Bravo is free, open-source and collaborative. Asking and proposing is great, and until now I have handled everything that has come in. But every big proposal means studying the code, programming it, testing it, translating it into six languages and documenting it, and much of that work is done with AI, which has a cost. Until now I have covered that cost alone.
+
+Lately many proposals written with AI from the game's code have been arriving, at a pace that can't be kept up with. If someone uses AI to study the code and draft a proposal, it's only fair that they use the same AI to make the change and send it as a pull request. Otherwise I have to spend my own, and I also need them for other projects. That's why, from now on, the time and resources I put into Puerto Bravo will be smaller.
+
+From now on:
+
+- Requests that appear to be AI-generated and don't come with code won't be handled.
+- Pull requests are gladly reviewed: the smaller and better tested, the better. The code rules are in `docs/` and `AGENTS.md`.
+- Bug reports from players, with their report file, are still handled as always.
+- If you can't contribute code, a donation to the project also helps: https://www.paypal.com/paypalme/hjbcdonaciones
+
+Thank you for understanding, and for playing.
+
 Gracias por querer ayudar. No hace falta saber programar: lo que más falta hace ahora mismo es sonido.
 
 ## Sonidos: la ayuda más valiosa

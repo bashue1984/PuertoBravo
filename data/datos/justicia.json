@@ -340,14 +340,18 @@
       ],
       "frases_estigma": [
         "En la entrevista te preguntan qué has hecho este último tiempo. Cuando dices que vienes de la cárcel, se hace un silencio."
-      ]
+      ],
+      "favor_bueno_dias": 1,
+      "favor_bueno_conducta": 5,
+      "donacion_base_euros": 1000,
+      "donacion_dias": 7
     }
   ],
   "cargos_justicia": [
     {
       "id": "resistencia",
       "nombre": "resistencia y desobediencia a los agentes, con búsqueda de nivel {n}",
-      "dias": 1.0,
+      "dias": 1,
       "prueba": "El atestado: te persiguieron con búsqueda de nivel {n} hasta que te cogieron."
     },
     {
@@ -359,7 +363,7 @@
     {
       "id": "armas",
       "nombre": "tenencia ilícita de armas: {n}",
-      "dias": 1.0,
+      "dias": 1,
       "prueba": "Las armas que te requisaron: {n}."
     },
     {
@@ -377,31 +381,31 @@
     {
       "id": "helicoptero",
       "nombre": "daños a {n} helicópteros de la policía",
-      "dias": 4.0,
+      "dias": 4,
       "prueba": "Las fotos de los restos de {n} helicópteros de la policía."
     },
     {
       "id": "obstruccion",
       "nombre": "intento de comprar a un testigo",
-      "dias": 3.0,
+      "dias": 3,
       "prueba": "El sobre con el dinero que le diste a un testigo, con tus huellas."
     },
     {
       "id": "amenazas",
       "nombre": "amenazas a un testigo",
-      "dias": 3.0,
+      "dias": 3,
       "prueba": "La denuncia del testigo al que amenazaste."
     },
     {
       "id": "rebeldia",
       "nombre": "no presentarte a tu juicio",
-      "dias": 2.0,
+      "dias": 2,
       "prueba": "La orden de busca y captura por no presentarte al juicio."
     },
     {
       "id": "fuga",
       "nombre": "quebrantamiento de condena: la fuga",
-      "dias": 10.0,
+      "dias": 10,
       "prueba": "El informe de la prisión sobre tu fuga."
     }
   ],
@@ -499,6 +503,14 @@
       ],
       "favores": [
         "«Llévale este libro al Profe, a la biblioteca. Dentro va una carta para mi hermana, y no quiero que la lea nadie»."
+      ],
+      "favores_positivos": [
+        {
+          "id": "familia_abuelo",
+          "tipo": "donacion",
+          "texto": "«Mi hermana necesita ayuda para su casa. ¿Podrías enviarle efectivo por el servicio autorizado de la prisión?»",
+          "destinatario": "la hermana de Tomás Ferrán"
+        }
       ]
     },
     {
@@ -552,8 +564,13 @@
         "{apodo} te recomienda un libro de la biblioteca: «Es de un preso que escribió aquí dentro. Se nota».",
         "«Aquí hay quien aprende a leer con cincuenta años. Eso también es la cárcel»."
       ],
-      "favores": [
-        "«Ayúdame a ordenar la biblioteca esta tarde. El funcionario dice que no, pero lo dice sin ganas»."
+      "favores": [],
+      "favores_positivos": [
+        {
+          "id": "ordenar_biblioteca",
+          "tipo": "trabajo",
+          "texto": "«Ayúdame a ordenar la biblioteca esta tarde. El funcionario dice que no, pero lo dice sin ganas»."
+        }
       ]
     },
     {
@@ -611,6 +628,14 @@
       ],
       "favores": [
         "«Hazme de recadera esta semana: llevas, traes y no preguntas»."
+      ],
+      "favores_positivos": [
+        {
+          "id": "familia_jefa",
+          "tipo": "donacion",
+          "texto": "«Mi hija necesita ayuda fuera. ¿Podrías enviarle efectivo por el servicio autorizado de la prisión?»",
+          "destinatario": "la hija de Rosa Dueñas"
+        }
       ]
     },
     {
@@ -662,8 +687,13 @@
       "charla": [
         "«Come aunque no tengas hambre y duerme aunque no tengas sueño. Lo demás, poco a poco»."
       ],
-      "favores": [
-        "«Ayúdame a coser estas sábanas para la enfermería. Así nos ven trabajar»."
+      "favores": [],
+      "favores_positivos": [
+        {
+          "id": "coser_enfermeria",
+          "tipo": "trabajo",
+          "texto": "«Ayúdame a coser estas sábanas para la enfermería. Así nos ven trabajar»."
+        }
       ]
     },
     {

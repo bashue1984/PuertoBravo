@@ -13,6 +13,7 @@
 
 Los números y las frases están en los datos (vida.json: escuelas y retos; las carreras, en vehiculos.json).
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 
@@ -145,6 +146,7 @@ def menu_carreras_aire(p, l):
             while app.pila and app.pila[-1] is not p:
                 app.pila.pop()
             if not propio:
+                acceso_vehiculo.relevar(p)
                 modelo = c.get("vehiculo") if c.get("vehiculo") in p.modelos else "avioneta"
                 x, y, d = p.mundo.plaza_junto_a(l)
                 v = p.crear_vehiculo(modelo, x, y, d, None)
@@ -169,12 +171,12 @@ def opciones_campo(p, l):
     from .menus import Opcion
     j = p.j
     ops = []
-    if retos_de(p, l, "vuelo") and not j.veh:
+    if retos_de(p, l, "vuelo") and (not j.veh or p.truco_en_vehiculo_al_sitio()):
         ops.append(Opcion(lambda: tr("Escuela de vuelo: retos con medalla. Llevas {n} de oro").format(n=sum(1 for r in RETOS if (j.retos.get(r["id"]) or {}).get("m") == 3)),
                           lambda: menu_retos(p, l, "vuelo"), ayuda=tr("Retos como los de una escuela: aterrizar en una pista corta, volar bajo un puente... Te prestan el aparato.")))
     if carreras_aire(p, l.mapa):
         ops.append(Opcion(tr("Carreras aéreas"), lambda: menu_carreras_aire(p, l), ayuda=tr("Carreras contra el reloj por puntos de control en el aire, con premio.")))
-    if not j.veh:
+    if not j.veh or p.truco_en_vehiculo_al_sitio():
         def comprar():
             if p.pagar(acrobacias.AJP.entero("precio")):
                 j.paracaidas += 1
@@ -203,6 +205,7 @@ class Escuelas:
         if r["escuela"] == "barco":
             ml._zarpar(self, l, r["vehiculo"], nombre=tr("Lancha de la escuela"))
         else:
+            acceso_vehiculo.relevar(self)
             x, y, d = self.mundo.plaza_junto_a(l)
             v = self.crear_vehiculo(r["vehiculo"], x, y, d, None, tr("Aparato de la escuela"))
             v.cerrado, v.propio, v.alquilado = False, True, True

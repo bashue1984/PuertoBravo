@@ -379,6 +379,7 @@ def crear_lugar(p, pers, mapas):
     l = Lugar(dl, m)
     dl.pop("xy", None)
     _situar(l, ancla, m)
+    p.sis.herencias_hogares.ajustar_lugar(l)
     return l
 
 
@@ -435,6 +436,7 @@ class Mudanza:
                 pers = self.persona_social(pid)
                 if pers is not None and vivienda_de(pers)["ofrece"]:
                     quiere[pid] = pers
+        self.sis.herencias_hogares.parejas_conservadas(quiere)
         ids = {PREFIJO + x for x in quiere}
         hay = {k for m in mapas.values() for k in m.lugares_todos if es_suya(k)}
         if hay == ids and {k for m in mapas.values() for k in m.lugares if es_suya(k)} == ids and {k for k in self.lugares if es_suya(k)} == ids:

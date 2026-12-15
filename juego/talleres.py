@@ -419,7 +419,7 @@ class Talleres:
     def tal_motivo_turno(self, l):
         """Por qué no puedes hacer un turno de mecánico ahora, o cadena vacía."""
         j = self.j
-        if j.veh:
+        if j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate antes del vehículo.")
         if j.estrellas:
             return tr("Con la policía buscándote no te dejan ni ponerte el mono.")

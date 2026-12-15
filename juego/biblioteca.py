@@ -20,8 +20,10 @@ no se puede esperar a que abra. En un servidor anterior se escucha y se estudia 
 préstamos, ni multas.
 """
 from .i18n import tr
+from . import tipos_lugar
 
 from .ajustes import Ajustes
+from .formato import euros
 from . import registro
 
 AJ = Ajustes("vida_biblioteca", {
@@ -88,15 +90,12 @@ def activo(p):
 
 
 def es_biblioteca(p, l):
-    return l is not None and activo(p) and getattr(l, "id", l) in AJ.lista("lugares")
+    """¿Abre este lugar el menú? Si está en la lista de los datos, o si su tipo dice que es este servicio (tipos_lugar.py)."""
+    return l is not None and activo(p) and (getattr(l, "id", l) in AJ.lista("lugares") or tipos_lugar.servicio(l) == "biblioteca")
 
 
 def libro(ident):
     return _POR_ID.get(ident)
-
-
-def euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 # ---------------------------------------------------------------------- lo que se aprende, con efecto en el juego
@@ -444,7 +443,7 @@ def menu_estantes(p, tipo, refrescar):
 def menu_lugar(p, l):
     from .menus import Menu, Opcion
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     if not p.bib_abierta():

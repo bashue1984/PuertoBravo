@@ -6,7 +6,7 @@ import pygame
 import pytest
 
 import ayudas
-from juego import menus_juego
+from juego import menus_juego, vidas_epocas as V
 from juego.menus import Dialogo, Menu
 
 
@@ -28,9 +28,60 @@ def _elegir(robot, texto):
     raise AssertionError(f"no hay opción «{texto}» en {[o.texto for o in m.opciones]}")
 
 
-def _cerrar_menus(robot):
-    while robot.app.pila[-1] is not robot.p:
-        robot.tecla(pygame.K_ESCAPE)
+def _tecla_salida(p, cima):
+    # En un local con plano, Escape alterna entre la sala y su lista de puntos.
+    # La ruta entra sin caminar: solo pulsamos Intro si lo que hay junto al jugador es la puerta.
+    if cima is getattr(p, "_combate_interior", None) and cima.plano is not None:
+        plano = cima.plano
+        punto = plano.cerca(*cima.xy, plano.datos["radio_interaccion"])
+        if punto and punto["tipo"] == "salida":
+            return pygame.K_RETURN
+    return pygame.K_ESCAPE
+
+
+def _cerrar_menus(robot, origen):
+    """Salir por teclado, sin quitar pantallas de la pila ni confirmar decisiones obligatorias."""
+    p = robot.p
+    recorrido = []
+    for _ in range(30):
+        if not robot.app.pila or robot.p is not p or p is None:
+            break
+        cima = robot.app.pila[-1]
+        if cima is p:
+            return
+        tecla = _tecla_salida(p, cima)
+        nombre = type(cima).__name__
+        if isinstance(cima, Menu):
+            nombre += f"({cima.titulo!r}, escapable={cima.escapable})"
+        recorrido.append(f"{nombre} [Intro]" if tecla == pygame.K_RETURN else f"{nombre} [Escape]")
+        robot.tecla(tecla)
+    if p is not None and robot.p is p and robot.app.pila and robot.app.pila[-1] is p:
+        return
+    pila = [type(s).__name__ for s in robot.app.pila]
+    pytest.fail(f"No se pudo volver a la partida desde {origen} tras {len(recorrido)} pulsaciones. "
+                f"Pila: {pila}. Últimos pasos: {recorrido[-6:]}. Voz: {robot.dicho()[-400:]}")
+
+
+def test_cierre_por_puerta_fisica_y_limite_ante_decision(robot):
+    p = ayudas.partida(robot, horarios="nada", vida_realista=False)
+    p.reloj = 12 * 60
+    l = p.lugares["tienda_paco"]
+    if l.mapa != p.mundo.id:
+        p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.j.x, p.j.y = l.x, l.y
+    menus_juego.lugar(p, l)
+    _elegir(robot, "Paseo libre dentro del edificio")
+    sala = robot.app.pila[-1]
+    assert sala is p._combate_interior and sala.xy == sala.plano.entrada
+    robot.tecla(pygame.K_ESCAPE)
+    assert isinstance(robot.app.pila[-1], Menu)
+    _cerrar_menus(robot, l.id)
+    assert robot.app.pila[-1] is p and p._combate_interior is None
+    decision = Menu(robot.app, "Decisión pendiente", [], escapable=False)
+    robot.app.abrir(decision)
+    with pytest.raises(pytest.fail.Exception, match="Decisión pendiente"):
+        _cerrar_menus(robot, "menú obligatorio")
+    assert robot.app.pila[-1] is decision
 
 
 def test_datos_coherentes(app):
@@ -91,6 +142,11 @@ def test_datos_coherentes(app):
 
 def test_carretera_autobus_y_mar(robot):
     p = robot.nueva_partida()
+    # En la carretera se gira en los cruces y en el mar se mantiene el timón a babor.
+    # Con brújula soltar izquierda no reanudaría la flecha arriba que ya estaba pulsada.
+    p.cfg["conduccion"] = "asistida"
+    p.cfg["movimiento_vehiculo"] = p.cfg["movimiento_agua"] = "giro"
+    p.cfg["piloto_gps"] = False
     j = p.j
     j.dinero = 100000
     # en coche por la carretera a Villaseca
@@ -126,14 +182,15 @@ def test_carretera_autobus_y_mar(robot):
     robot.tecla(pygame.K_RETURN)
     _elegir(robot, "Alquilar")
     assert p.mundo.id == "mar" and j.veh is not None and j.veh.modelo.get("barco")
-    x0, y0 = j.veh.x, j.veh.y
+    x0, y0, rumbo = j.veh.x, j.veh.y, j.veh.rumbo
     robot.frames(30, mantener=(pygame.K_UP, pygame.K_LEFT))
+    assert j.veh.rumbo != rumbo and j.veh.vel > 0
     robot.frames(170, mantener=(pygame.K_UP,))
     assert math.hypot(j.veh.x - x0, j.veh.y - y0) > 30
     for k in (pygame.K_c, pygame.K_TAB, pygame.K_g, pygame.K_v, pygame.K_l):
         robot.tecla(k)
         robot.frames(2)
-    _cerrar_menus(robot)
+    _cerrar_menus(robot, "exploración en el mar")
     # pesca
     j.veh.vel = 0
     robot.tecla(pygame.K_p)
@@ -162,15 +219,72 @@ def test_carretera_autobus_y_mar(robot):
     assert "Isla Tortuga" in " ".join(robot.app.voz.registro[-60:])
 
 
+def test_guardia_del_hospital_permite_seguir_y_salir_por_teclado(robot):
+    p = ayudas.partida(robot, horarios="nada", rescates_graves="normal", suenos_noche="no")
+    p.reloj = 11 * 60
+    l = p.lugares["hospital"]
+    p.teletransportar(l.x, l.y)
+    menus_juego.lugar(p, l)
+    antes = p.j.emergencias.rescates
+    ayudas.elegir(robot, "Hacer una guardia de emergencias")
+    escena = p.app.pila[-1]
+    assert escena is not p and not isinstance(escena, Menu)
+    robot.tecla(pygame.K_ESCAPE)
+    pausa = p.app.pila[-1]
+    assert isinstance(pausa, Menu) and not pausa.escapable
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is pausa and p.j.emergencias.rescates == antes
+    ayudas.elegir(robot, "Seguir en el rescate")
+    assert p.app.pila[-1] is escena
+    robot.tecla(pygame.K_ESCAPE)
+    ayudas.elegir(robot, "Salir ya")
+    assert escena.hecho and p.app.pila[-1] is p and p.j.emergencias.rescates == antes + 1
+
+
 def test_comercios(robot):
     p = robot.nueva_partida()
     j = p.j
     j.dinero = 500000
     p.completadas.append("m05")
+    # La ruta comprueba servicios, no horarios. Comprar por nombre antes del barrido:
+    # el astillero y las familias de vehículos también tienen entradas en este menú.
+    p.cfg["horarios"] = "nada"
+    # Descansar puede programar un sueño para la siguiente visita. Probar los comercios
+    # con sus clientes, sin que una escena aleatoria sustituya al menú del local.
+    p.cfg["suenos_noche"] = "no"
+    p.cfg["sucesos"] = False
+    # La guardia hospitalaria abre su propia escena y exige decidir si se abandona.
+    # Sus dos salidas se prueban arriba con la guardia activada.
+    p.cfg["rescates_graves"] = "no"
+    tienda = p.lugares["nautica_pb"]
+    p.teletransportar(tienda.x, tienda.y)
+    menus_juego.lugar(p, tienda)
+    modelo = p.modelos["lancha"]
+    efectivo, cantidad = j.dinero, len(j.barcos)
+    ayudas.elegir(robot, modelo["nombre"] + ":")
+    assert j.dinero == efectivo - modelo["precio"] and len(j.barcos) == cantidad + 1
+    assert j.barcos[-1]["modelo"] == modelo["id"] and j.barcos[-1]["en"] == tienda.get("embarcadero")
+    _cerrar_menus(robot, tienda.id)
+    taberna = p.lugares["taberna_puerto"]
+    p.teletransportar(taberna.x, taberna.y)
+    menus_juego.lugar(p, taberna)
+    ayudas.elegir(robot, "Contratar un guardaespaldas")
+    assert any(e.tipo == "aliado" and not e.muerto for e in p.personas)
+    _cerrar_menus(robot, taberna.id)
+    # Reservar los servicios comprobados antes de que el resto de catálogos agote el efectivo.
     vistos = set()
-    # Entrenar antes de comprar barcos: el catálogo completo puede agotar
-    # el presupuesto de la ruta antes de pagar los 60 euros del gimnasio.
-    for l in sorted(p.lugares.values(), key=lambda l: l.tipo != "gimnasio"):
+    prioridad = {"gimnasio": 0, "taberna": 1, "armeria": 2, "nautica": 3}
+
+    def verificar_amarre(lugar):
+        # El cambio de protagonista no entrega el barco del presente al personaje de 1929.
+        barcos = j.barcos
+        if V.epoca(p) == V.PASADO:
+            barcos = V.actual(p)["perfiles"][V.PRESENTE]["barcos"]
+            assert not any(b.get("en") == tienda.get("embarcadero") for b in j.barcos)
+        assert any(b.get("modelo") == modelo["id"] and b.get("en") == tienda.get("embarcadero")
+                   for b in barcos), (lugar, p.mundo.id, robot.dicho()[-450:])
+
+    for l in sorted(p.lugares.values(), key=lambda l: (V.epoca(p, l.mapa) == V.PASADO, prioridad.get(l.tipo, 4))):
         if l.tipo in vistos or l.tipo in ("salida", "muelle", "embarcadero", "estacion", "pesca", "carrera", "taller", "desguace"):
             continue
         vistos.add(l.tipo)
@@ -202,12 +316,20 @@ def test_comercios(robot):
                         sub.i = 0
                         robot.tecla(pygame.K_RETURN)
                     else:
-                        robot.tecla(pygame.K_ESCAPE)
-        _cerrar_menus(robot)
+                        robot.tecla(_tecla_salida(p, sub))
+                verificar_amarre(l.id)
+        _cerrar_menus(robot, f"{l.mapa}/{l.id} ({l.tipo})")
         robot.frames(5)
+        verificar_amarre(l.id)
+        if l.tipo == "taberna":
+            # Los escoltas se comprueban al contratarlos. No cruzan al otro cuerpo.
+            assert any(e.tipo == "aliado" for e in p.personas)
+    if V.epoca(p) == V.PASADO:
+        p.cambiar_mapa(tienda.mapa, tienda.x, tienda.y)
+    assert V.epoca(p) == V.PRESENTE
+    verificar_amarre(tienda.id)
     assert {"casa", "armeria", "banco", "gimnasio", "taberna", "casino", "concesionario", "nautica"} <= vistos
     assert j.salud_max > 100 and j.barcos and len(j.armas) > 3
-    assert any(e.tipo == "aliado" for e in p.personas)
 
 
 def test_trabajos_y_explosivos(robot):
@@ -313,6 +435,9 @@ def test_mono_ampliado(robot):
 def test_helicoptero_y_helipuertos(robot):
     p = robot.nueva_partida()
     ayudas.camino_corto(robot.app)              # sin vuelo real ni trayecto (de serie, se prueban en test_171_vuelo y test_transporte)
+    p.cfg["movimiento_vehiculo"] = p.cfg["movimiento_aire"] = "giro"
+    p.cfg["vuelo_descenso"] = "seguro"
+    p.cfg["piloto_gps"] = False
     j = p.j
     h = p.lugares["helipuerto_pb"]
     x, y, d = p.mundo.plaza_junto_a(h)
@@ -320,6 +445,11 @@ def test_helicoptero_y_helipuertos(robot):
     j.x, j.y = p.mundo.punto_libre(x + 2, y + 2)
     robot.tecla(pygame.K_f)
     assert j.veh is v and not p.modo_asistido()
+    assert v.fase == "tierra" and not p.en_el_aire()
+    robot.tecla(pygame.K_d)
+    assert v.fase == "despegue" and v.alt == 0
+    robot.frames(1)
+    assert v.fase == "vuelo" and v.alt > 0 and p.en_el_aire()
     v.rumbo = 0.0
     y0 = v.y
     debajo = set()
@@ -332,7 +462,7 @@ def test_helicoptero_y_helipuertos(robot):
     v.x, v.y, v.vel = 45.0, 45.0 + 90 * 3, 0.0
     assert p.mundo.superficie(v.x, v.y) == "pared"
     robot.tecla(pygame.K_f)
-    assert j.veh is v
+    assert j.veh is v and v.fase == "vuelo" and p.en_el_aire()
     # volar a otra localidad desde el helipuerto
     v.x, v.y = h.x, h.y
     robot.frames(15)

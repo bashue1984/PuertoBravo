@@ -24,6 +24,7 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -247,7 +248,7 @@ class BandaNegocios(Subsistema):
         if turno == "noche" and azar.random() * 100 < AJ("riesgo_pct"):
             hecho, texto_riesgo = self._riesgo(l, f, hecho, azar)
         sisa = 0
-        if hecho > 0 and int(f.get("lealtad", 50)) < AJ("sisa_lealtad") and azar.random() * 100 < AJ("sisa_prob"):
+        if not NL.leal(p, f) and hecho > 0 and int(f.get("lealtad", 50)) < AJ("sisa_lealtad") and azar.random() * 100 < AJ("sisa_prob"):
             sisa = max(1, int(hecho * azar.uniform(0.1, AJ("sisa_max_pct") / 100.0)))
             hecho -= sisa
             if azar.random() * 100 < AJ("pillar_prob"):
@@ -261,7 +262,7 @@ class BandaNegocios(Subsistema):
         except (AttributeError, TypeError, KeyError):
             pass
         if azar.random() * 100 < AJ("lealtad_turno_pct"):
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + 1)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 1))
         if texto_riesgo:
             p.decir(texto_riesgo)
         if hecho <= 0:
@@ -271,6 +272,19 @@ class BandaNegocios(Subsistema):
         clave = "frases_cierra_caja" if self.modo() == "caja" else "frases_cierra"
         p.decir(AJ.frase(clave, n=f["n"], turno=turno_txt(turno), local=l.nombre, euros=euros(hecho)))
         return hecho
+
+    def sisa(self, f, l, n, azar=_AZAR):
+        """Lo que se queda quien tiene poca lealtad de n euros que pasan por sus manos (un turno, o el género que pides por
+        teléfono, llamar_encargado.py). Si le pillan, decides tú en el móvil. Devuelve lo que se ha quedado."""
+        if n <= 0 or int(f.get("lealtad", 50)) >= AJ("sisa_lealtad") or azar.random() * 100 >= AJ("sisa_prob"):
+            return 0
+        sisa = max(1, int(n * azar.uniform(0.1, AJ("sisa_max_pct") / 100.0)))
+        if azar.random() * 100 < AJ("pillar_prob"):
+            p = self.p
+            self.j.banda_negocios.pillados.append({"id": f["id"], "n": f["n"], "local": l.id, "euros": sisa, "dia": p.dia})
+            p.son("movil", cat="interfaz", vol=0.7)
+            p.decir(AJ.frase("frases_sisa", n=f["n"], local=l.nombre, euros=euros(sisa)))
+        return sisa
 
     def _ingresar(self, n):
         p, j = self.p, self.j
@@ -304,13 +318,13 @@ class BandaNegocios(Subsistema):
             return hecho, AJ.frase("frases_control", n=f["n"], local=l.nombre)
         if que == "atraco":
             if azar.random() * 100 < planta:
-                f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("atraco_lealtad"))
+                NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("atraco_lealtad")))
                 try:
                     p.bp_merito(f, 2)
                 except (AttributeError, TypeError, KeyError):
                     pass
                 return hecho, AJ.frase("frases_atraco_repele", n=f["n"], local=l.nombre)
-            if azar.random() < 0.35:
+            if azar.random() < 0.35 and not NL.protegido(p, f):
                 f["baja"] = p.dia + AJ.entero("herido_dias")
                 p.son("dolor", cat="interfaz", vol=0.5)
                 return 0, AJ.frase("frases_atraco_herido", n=f["n"], local=l.nombre)
@@ -328,7 +342,7 @@ class BandaNegocios(Subsistema):
             e["dano"] = max(int(e.get("dano", 0)), AJ.entero("banda_dano"))
         except (AttributeError, TypeError, KeyError):
             pass
-        if azar.random() < 0.4:
+        if azar.random() < 0.4 and not NL.protegido(p, f):
             f["baja"] = p.dia + AJ.entero("herido_dias")
         return hecho // 2, AJ.frase("frases_banda", n=f["n"], local=l.nombre, banda=banda)
 
@@ -450,10 +464,10 @@ class BandaNegocios(Subsistema):
         if f is None:
             return ""
         if como == "perdonar":
-            f["lealtad"] = min(100, int(f.get("lealtad", 50)) + 10)
+            NL.poner(self.p, f, min(100, int(f.get("lealtad", 50)) + 10))
             return AJ.frase("frases_perdonar", n=f["n"])
         if como == "descontar":
-            f["lealtad"] = max(0, int(f.get("lealtad", 50)) - 10)
+            NL.poner(self.p, f, max(0, int(f.get("lealtad", 50)) - 10))
             self._ingresar(int(x.get("euros", 0)))
             return AJ.frase("frases_descontar", n=f["n"])
         p.banda_echar(f["id"])

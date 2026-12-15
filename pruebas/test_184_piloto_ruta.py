@@ -28,7 +28,11 @@ def _jugar_ruta(robot, ident):
     lejos = max((l for l in p.mundo.lugares.values() if l.mapa == p.mundo.id), key=lambda l: math.hypot(l.x - primero.x, l.y - primero.y))
     p.iniciar_mision(dict(m, pasos=[paso, {"tipo": "ir", "texto": "Vuelve.", "lugar": lejos.id}], requiere=[]))
     vistos, pausas = {0}, 0
-    for _ in range(int(paso.get("limite", 300) * 60)):
+    muestras = []
+    for frame in range(int(paso.get("limite", 300) * 60)):
+        if frame % 300 == 0 and p.mision:
+            muestras.append((frame // 60, p.mision.get("ruta_i", 0), round(v.x), round(v.y),
+                             v.dir, round(v.vel, 1), round(getattr(p, "t_atasco", 0.), 1)))
         p.j.puntos_busqueda, p.j.estrellas = 0, 0       # lo que se mide es el piloto: que la policía de otras pruebas no detenga por el camino
         robot.frames(1)
         if robot.app.pila[-1] is not p:                   # un aviso que se abre por el camino: se cierra, como haría el jugador
@@ -37,6 +41,9 @@ def _jugar_ruta(robot, ident):
             break
         vistos.add(p.mision.get("ruta_i", 0))
         pausas += bool(getattr(p, "piloto_en_pausa", False))
+    if p.mision is None or p.mision["paso"] != 1:
+        pytest.fail(f"{ident}, límite {paso.get('limite')}, puntos {vistos}, pausas {pausas}. "
+                    f"Segundos, punto, x, y, dirección, velocidad, atasco: {muestras}. {robot.dicho()[-400:]}")
     return p, paso, vistos, pausas
 
 

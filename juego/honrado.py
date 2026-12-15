@@ -11,6 +11,7 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
+from . import negocio_legalidad as NL, venta_lugares
 from . import alivio_actividades as AA
 import random
 
@@ -22,6 +23,7 @@ from . import sucesion_laboral
 from . import genero
 from . import joyeria
 from . import honrado_cuentas
+from . import direccion_negocios as DN
 from .comercio_catalogo import gestionado
 
 NIVELES = ("apagado", "suave", "normal", "exigente")
@@ -942,9 +944,7 @@ class Honrado:
         """El estado de un negocio tuyo."""
         e = self.j.empresa.setdefault(l.id, {"nivel": 1, "emp": 0, "rep": AJ("rep_inicial"), "precios": "normales", "horario": "normal", "tapadera": False,
                                                  "visto": self.dia, "dano": 0})
-        if l.id in self.j.propiedades and self.truco("negocios_preferidos"):
-            e.update(precios="bajos", horario="ampliado")
-        return e
+        return DN.empresa(self, l, e)
 
     def hon_mejoras(self):
         return sorted((m for m in self.datos.get("mejoras_negocio", []) if isinstance(m, dict) and _n(m, "nivel") >= 2), key=lambda m: _n(m, "nivel"))
@@ -972,7 +972,7 @@ class Honrado:
         if gestionado(self, l):
             return (0, 0) if detalle else 0
         base = int(dato_negocio(self, l, "ingresos", 0))
-        if self.en_servidor or l.id not in self.j.empresa:
+        if self.en_servidor or (l.id not in self.j.empresa and not (l.id in self.j.propiedades and self.truco("negocios_preferidos"))):
             return (base, 0) if detalle else base
         e = self.hon_emp(l)
         m = self.hon_mejora(int(e["nivel"]))
@@ -980,7 +980,7 @@ class Honrado:
         bruto *= 1.0 + e["emp"] * AJ("empleado_rinde") / 100.0
         bruto *= self.hon_rep_factor(e)
         bruto *= 1.0 + {"bajos": -AJ("precios_bajos_ingreso"), "altos": AJ("precios_altos_ingreso")}.get(e["precios"], 0.0) / 100.0
-        if e["horario"] == "ampliado" and (e["emp"] or self.truco("negocios_preferidos")):
+        if e["horario"] == "ampliado" and DN.ampliar(e):
             bruto *= 1.0 + AJ("horario_ingreso") / 100.0
         if e.get("dano", 0) > 0:
             bruto *= 1.0 - AJ("extorsion_dano") / 100.0
@@ -995,7 +995,7 @@ class Honrado:
         rep = e["rep"]
         nombre = tr("por los suelos") if rep < 20 else "flojo" if rep < 40 else "normal" if rep < 60 else "bueno" if rep < 85 else "excelente"
         dias = self.dia - e["visto"]
-        return (tr('{hon_nivel_txt}, nivel {int}. Da {ingreso_negocio} euros al día. Empleados: {emp} de {hon_max_empleados}. Su nombre entre la clientela es {nombre}. Precios {precios}, horario {horario}. ').format(hon_nivel_txt=(self.hon_nivel_txt(int(e['nivel']))), int=(int(e['nivel'])), ingreso_negocio=(self.ingreso_negocio(l)), emp=(e['emp']), hon_max_empleados=(self.hon_max_empleados(e)), nombre=(nombre), precios=(e['precios']), horario=(e['horario']))
+        return (tr('{hon_nivel_txt}, nivel {int}. Da {ingreso_negocio} euros al día. Empleados: {emp} de {hon_max_empleados}. Su nombre entre la clientela es {nombre}. Precios {precios}, horario {horario}. ').format(hon_nivel_txt=(self.hon_nivel_txt(int(e['nivel']))), int=(int(e['nivel'])), ingreso_negocio=(self.ingreso_negocio(l)), emp=(e['emp']), hon_max_empleados=(self.hon_max_empleados(e)), nombre=(nombre), precios=DN.precios(e), horario=DN.horario(e))
                 + (tr("Lo has atendido hoy") if dias <= 0 else tr('Hace {dias} {v} que no pasas por aquí').format(dias=(dias), v=(tr('día') if dias == 1 else tr('días'))))
                 + (tr(". Lo lleva un encargado") if e.get("encargado") else "") + self.sis.banda_negocios.turnos_txt(l) + (tr(". Sirve de tapadera") if e["tapadera"] else ""))
 
@@ -1027,6 +1027,7 @@ class Honrado:
         if e.get("antiguo_propietario"):
             return self.decir(tr("El antiguo propietario sigue contratado como encargado."), True)
         e["encargado"] = not e.get("encargado")
+        DN.revisar(e)
         if e["encargado"]:
             return self.decir(tr('Contratas a un encargado para {nombre}: cobra {sueldo} euros al día, que salen de la caja. Ya no hace falta que pases a diario: el negocio no se descuida y su nombre sube solo, poco a poco. Cómo va lo ves en el móvil, en Vida, reputación y consecuencias, Negocios. Ahora da {ingreso_negocio} euros al día.').format(
                 nombre=(l.nombre), sueldo=(sueldo), ingreso_negocio=(self.ingreso_negocio(l))), True)
@@ -1069,30 +1070,36 @@ class Honrado:
             self.app.son("menu_borde")
             return self.decir(tr("No tienes a nadie contratado.") if n < 0 else tr('Con este nivel no caben más de {hon_max_empleados}. Mejora el negocio para contratar más.').format(hon_max_empleados=(self.hon_max_empleados(e))), True)
         e["emp"] = n
-        if not n and e["horario"] == "ampliado":
-            e["horario"] = "normal"
+        DN.revisar(e)
         from .rehabilitacion import dato_negocio
         sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("empleado_sueldo") / 100.0)
         self.decir((tr('Contratas a una persona: cobra {sueldo} euros al día, que salen de la caja. ').format(sueldo=(sueldo)) if d > 0 else tr("Despides a una persona. ")) + tr('Tienes {n}. El negocio da ahora {ingreso_negocio} euros al día.').format(n=(n), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
-    def hon_precios(self, l):
+    def hon_precios(self, l, valor=None):
         e = self.hon_emp(l)
+        if DN.avisar(self, e):
+            return
         orden = list(PRECIOS)
-        e["precios"] = orden[(orden.index(e["precios"]) + 1) % len(orden)] if e["precios"] in orden else "normales"
+        e["precios"] = valor if valor in orden else orden[(orden.index(e["precios"]) + 1) % len(orden)] if e["precios"] in orden else "normales"
         ayuda = {"bajos": tr("Se gana menos en cada venta, pero la clientela lo agradece: el nombre del negocio sube poco a poco."), "normales": tr("Lo de siempre."),
                  "altos": tr("Se gana más en cada venta, pero la clientela protesta: el nombre del negocio baja poco a poco.")}[e["precios"]]
-        self.decir(tr('Precios {precios}. {ayuda} Ahora da {ingreso_negocio} euros al día.').format(precios=(e['precios']), ayuda=(ayuda), ingreso_negocio=(self.ingreso_negocio(l))), True)
+        self.decir(tr('Precios {precios}. {ayuda} Ahora da {ingreso_negocio} euros al día.').format(precios=DN.precios(e), ayuda=(ayuda), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
-    def hon_horario(self, l):
+    def hon_horario(self, l, valor=None):
         e = self.hon_emp(l)
-        if e["horario"] == "normal" and not e["emp"]:
+        if DN.avisar(self, e):
+            return
+        valor = valor if valor in ("normal", "ampliado") else "ampliado" if e["horario"] == "normal" else "normal"
+        if valor == "ampliado" and not DN.ampliar(e):
             self.app.son("error")
-            return self.decir(tr("Para abrir más horas necesitas al menos un empleado."), True)
-        e["horario"] = "ampliado" if e["horario"] == "normal" else "normal"
-        self.decir(tr('Horario {horario}. Ahora da {ingreso_negocio} euros al día.').format(horario=(e['horario']), ingreso_negocio=(self.ingreso_negocio(l))), True)
+            return self.decir(DN.requisito(), True)
+        e["horario"] = valor
+        self.decir(tr('Horario {horario}. Ahora da {ingreso_negocio} euros al día.').format(horario=DN.horario(e), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
     def hon_tapadera(self, l):
         """Usar el negocio de tapadera: blanquea cada día parte de tu dinero sin justificar, con su comisión y su riesgo."""
+        if NL.legalizado(self, l):
+            return
         e = self.hon_emp(l)
         e["tapadera"] = not e["tapadera"]
         cap = int(AJ("tapadera_capacidad") * e["nivel"])
@@ -1137,7 +1144,7 @@ class Honrado:
                 elif e["emp"]:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
-            if e["tapadera"] and h["negro"] > 0:
+            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l):
                 lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)
@@ -1243,7 +1250,7 @@ class Honrado:
 
     def hon_hipoteca_datos(self, l):
         """(entrada, cuota, número de cuotas) de comprar con hipoteca una casa o un negocio."""
-        precio = int(l.get("precio", 0))
+        precio = self.sis.mercado_precios.precio_lugar(l)        # el de siempre, o el del mercado con los precios vivos
         entrada = int(precio * AJ("hipoteca_entrada") / 100.0)
         n = AJ.entero("hipoteca_cuotas")
         cuota = -int(-round((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0), 4) // n)
@@ -1252,6 +1259,10 @@ class Honrado:
     def hon_hipoteca(self, l):
         """Compra una casa o un negocio pagando la entrada y el resto en cuotas."""
         j = self.j
+        # La oferta puede haber cambiado mientras se leían las cuotas.
+        if (self.en_servidor or self.lugares.get(l.id) is not l or not venta_lugares.se_vende(l)
+                or l.id in j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(self, l))):
+            return False
         motivo = self.hon_credito_motivo("hipoteca")
         if motivo:
             self.app.son("error")
@@ -1261,7 +1272,7 @@ class Honrado:
         if not self.pagar_sin_fiar(entrada):
             return False
         j.creditos.append({"tipo": "hipoteca", "lugar": l.id, "cuota": cuota, "quedan": n, "prox": self.dia + AJ.entero("cuota_dias"), "impagos": 0, "atraso": 0})
-        j.propiedades.append(l.id)
+        NL.registrar(self, l)
         j.stats["hipotecas"] = j.stats.get("hipotecas", 0) + 1
         self.app.son("mision_ok")
         self.decir(tr('Firmas la hipoteca: {nombre} es {v}. Has pagado {entrada} euros de entrada y quedan {n} cuotas de {cuota} euros, una cada {entero} días.').format(nombre=(l.nombre), v=(tr('tuya') if l.tipo == 'casa' else tr('tuyo')), entrada=(entrada), n=(n), cuota=(cuota), entero=(AJ.entero('cuota_dias'))), True)
@@ -1448,7 +1459,7 @@ class Honrado:
             if banda:
                 return banda
         mapa = self.mapas.get(l.mapa) if l is not None else None
-        nombres = G.nombres_bandas(getattr(mapa, "epoca", None) or None) if mapa is not None else G.nombres_bandas()      # las de la época del negocio (1.8.4)
+        nombres = G.nombres_bandas(getattr(mapa, "epoca", None) or None, mapa.id) if mapa is not None else G.nombres_bandas()      # las de la época y la localidad del negocio
         return random.Random(f"{self.j.semilla}-extorsion").choice(nombres) if nombres else tr("una banda")
 
     def _hon_extorsion_dano(self, negocios, banda, frase="frases_extorsion_dano"):

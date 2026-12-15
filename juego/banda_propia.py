@@ -25,6 +25,7 @@ las sedes están en los datos (data/datos/banda_propia.json) y en el editor de m
 """
 from . import contenido
 from .i18n import tr
+from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 import random
 
 from . import sistemas
@@ -304,7 +305,7 @@ class BandaPropia:
             self.app.son("error")
             return False, motivo
         f["rango"] = sig["id"]
-        f["lealtad"] = min(100, int(f.get("lealtad", 50)) + AJ.entero("ascenso_lealtad"))
+        NL.poner(self, f, min(100, int(f.get("lealtad", 50)) + AJ.entero("ascenso_lealtad")))
         f["pide"] = 0
         self.j.stats["ascensos_banda"] = self.j.stats.get("ascensos_banda", 0) + 1
         self.son("banda_ascenso", cat="interfaz")
@@ -318,7 +319,7 @@ class BandaPropia:
             self.app.son("error")
             return False, tr("Ya tiene el rango más bajo.")
         f["rango"] = baja["id"]
-        f["lealtad"] = max(0, int(f.get("lealtad", 50)) - AJ.entero("degradar_lealtad"))
+        NL.poner(self, f, max(0, int(f.get("lealtad", 50)) - AJ.entero("degradar_lealtad")))
         self.son("rechazo", cat="interfaz")
         return True, AJ.frase("frases_degradar", n=f["n"], rango=rango_txt(f, baja))
 
@@ -368,6 +369,8 @@ class BandaPropia:
             return self.sis.banda_negocios.tarea_txt(bid)           # lleva un negocio tuyo en su turno (banda_negocios.py, issue 140)
         if que == "prestamo":
             return self.pres_tarea_txt(bid)                      # de viaje con un vehículo tuyo (prestamo_vehiculos.py, 1.8.3)
+        if que == "encargo":
+            return self.sis.banda_encargos.tarea_txt(bid)        # fuera, de encargo (banda_encargos.py)
         return self.sis.banda_tareas.tarea_txt(que, bid)            # las tareas nuevas (banda_tareas.py, issue 139)
 
     def bp_en_barrio(self, que, bid):
@@ -395,16 +398,23 @@ class BandaPropia:
         if defs and azar.random() * 100 < min(92, AJ("defender_repele") * peso(len(defs))):
             f = azar.choice(defs)
             texto = AJ.frase("frases_defender_repele", n=f["n"], banda=banda, barrio=barrio)
-            for x in defs:
-                self.bp_merito(x, AJ.entero("merito_defensa"))
             herido = azar.choice(defs)
             tirada = azar.random() * 100
-            if tirada < AJ("defender_muere"):
-                self.fun_caido(herido, avisar=False)              # para poder despedirle en el cementerio (funeraria.py, 1.8.3)
-                self.banda_echar(herido["id"])
+            if (tirada < AJ("defender_muere") and not NL.protegido(self, herido, mortal=True)
+                    and NB.reclama(self, herido) and NM.preparar(self, herido) is None):
+                return ""
+            for x in defs:
+                self.bp_merito(x, AJ.entero("merito_defensa"))
+            if tirada < AJ("defender_muere") and not NL.protegido(self, herido, mortal=True):
+                if NB.reclama(self, herido):
+                    if not NM.morir(self, herido, "defensa_barrio"):
+                        return texto
+                else:
+                    self.fun_caido(herido, avisar=False)
+                    self.banda_echar(herido["id"])
                 self.j.stats["bajas_banda"] = self.j.stats.get("bajas_banda", 0) + 1
                 texto += " " + AJ.frase("frases_defensor_muere", n=herido["n"])
-            elif tirada < AJ("defender_muere") + AJ("defender_herido"):
+            elif tirada < AJ("defender_muere") + AJ("defender_herido") and not NL.protegido(self, herido):
                 herido["baja"] = self.dia + AJ.entero("herido_dias")
                 texto += " " + AJ.frase("frases_defensor_herido", n=herido["n"])
             return texto
@@ -421,6 +431,10 @@ class BandaPropia:
                 f["tarea"] = ""                                  # ese barrio ya no es tuyo: se queda sin tarea
                 avisos.append(tr('{n} se queda sin tarea: {barrio} ya no es vuestro.').format(n=f["n"], barrio=_barrio_nombre(self, bid)))
                 continue
+            if que == "proteccion" and self.prot_factor(bid) <= 0:
+                f["tarea"] = "vigilar:" + bid                    # allí ya no se cobra: lo vigila (proteccion_vecinos.py)
+                que = "vigilar"
+                avisos.append(tr('{n} deja de cobrar en {barrio}, que ya no paga protección: ahora lo vigila.').format(n=f["n"], barrio=_barrio_nombre(self, bid)))
             if que == "proteccion":
                 if random.random() * 100 < AJ("proteccion_detencion"):
                     f["baja"] = self.dia + AJ.entero("proteccion_baja_dias")
@@ -431,7 +445,7 @@ class BandaPropia:
                     continue
                 euros = int(random.randint(*sorted((AJ.entero("proteccion_min"), AJ.entero("proteccion_max")))) * self.bp_rinde(f)
                             * self.prot_factor(bid))                 # con el precio que hayas puesto en ese barrio (proteccion_barrios.py, 1.8.3)
-                if int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
+                if not NL.leal(self, f) and int(f.get("lealtad", 50)) < self._capo_aj("sisa_lealtad"):
                     euros = int(euros * (1 - self._capo_aj("sisa_pct") / 100.0))     # uno poco leal se queda con algo
                 caja += euros
                 avisos.append(AJ.frase("frases_proteccion", n=f["n"], barrio=_barrio_nombre(self, bid), euros=euros))
@@ -471,19 +485,19 @@ class BandaPropia:
         grupo = sum(rango_de(f)["lealtad_grupo"] for f in mandos)
         if sueltos and AJ("descontrol_resta"):
             for f in sueltos:
-                f["lealtad"] = max(0, int(f["lealtad"]) - AJ.entero("descontrol_resta"))
+                NL.poner(self, f, max(0, int(f["lealtad"]) - AJ.entero("descontrol_resta")))
             avisos.append(AJ.frase("frases_descontrol", cuantos=len(sueltos)))
         if grupo:
             for f in tropa:
                 if f not in sueltos:
-                    f["lealtad"] = min(100, int(f["lealtad"]) + min(2, grupo))
+                    NL.poner(self, f, min(100, int(f["lealtad"]) + min(2, grupo)))
         for f in fichas:
             sig, motivo = self.bp_ascenso(f)
             if sig is not None and not motivo:
                 f["pide"] = int(f.get("pide", 0)) + 1
                 if f["pide"] >= AJ.entero("pide_ascenso_dias"):
                     f["pide"] = 0
-                    f["lealtad"] = max(0, int(f["lealtad"]) - AJ.entero("pide_ascenso_resta"))
+                    NL.poner(self, f, max(0, int(f["lealtad"]) - AJ.entero("pide_ascenso_resta")))
                     avisos.append(AJ.frase("frases_pide_ascenso", n=f["n"], rango=rango_txt(f)))
             else:
                 f["pide"] = 0
@@ -670,6 +684,10 @@ class BandaPropia:
         """Se acaba la banda: despedidas, barrios devueltos, la caja para ti, una parte de lo invertido y unos días hasta que
         las bandas te olviden. Devuelve el texto que se dice."""
         j, bp = self.j, self.bp()
+        if not j.banda and not j.territorios and not sede(j):
+            return tr("No tienes banda que disolver.")
+        if not NB.retirar_grupo(self, list(j.banda_gente)):
+            return tr("La banda sigue intacta: hay una identidad, pertenencias o una custodia pendientes de recuperación.")
         nombre = j.banda_nombre or tr("tu banda")
         from .sistemas import alias_de
         alias = alias_de(j)
@@ -732,6 +750,7 @@ class BandaPropia:
         j.banda_gente = []
         j.banda_nombre = ""
         j.banda_paga = "normal"
+        self.sis.sedes.soltar_bases()
         bp.update(sede="", caja=0, invertido=0, candidatos=[], desde=0, maximo=0)
         bp["refundar"] = self.dia + AJ.entero("refundar_dias") if voluntaria else 0      # si te has quedado sin barrios, puedes rehacerla en cuanto tengas otro
         enemigas = [b for b, x in j.rep_bandas.items() if x < 0]

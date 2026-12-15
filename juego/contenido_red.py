@@ -6,9 +6,11 @@ Lo que decide qué se juega está en contenido.py (permite, motivo...). Aquí, l
 - cada hora del juego, y al salir, la liquidación ({"t": "liq"}), con su número, que no se repite, y la firma de la sesión;
   la que no tiene respuesta se guarda en j.contenido y se vuelve a mandar al volver a entrar;
 - los negocios propios que compras se apuntan en el libro del servidor;
-- las escenas privadas (instancia_abrir, instancia_punto, instancia_cerrar);
-- la semilla del azar de las tragaperras;
-- lo que el servidor cuenta: el perfil nuevo, lo liberado, las fiestas y los sucesos comunes.
+- las escenas privadas (instancia_abrir, instancia_punto, instancia_cerrar); los golpes grandes y el armero de la banda
+  tienen sus mensajes en golpes_red.py y arsenal_red.py;
+- la semilla del azar de las tragaperras y de los caballos, y las apuestas a los caballos que acepta el servidor;
+- lo que el servidor cuenta: el perfil nuevo, lo liberado, las fiestas y los sucesos comunes;
+- lo que arbitra del combate (las heridas, los destrozos y las peleas con las bandas), en contenido_arbitro.py.
 
 Sin conexión, o con un servidor que no sabe de esto, no hace nada. consultar() pregunta a un servidor qué se juega en él sin
 entrar.
@@ -19,8 +21,8 @@ import json
 import os
 import time
 
-from . import contenido, red, registro
-from .enlinea import PUERTO, ClienteServidor, _Lineas
+from . import contenido, contenido_arbitro, red, registro
+from . import enlinea
 from .i18n import tr, tr_servidor
 from .formato import euros
 from .subsistemas import Subsistema, registrar
@@ -55,6 +57,8 @@ class ContenidoRed(Subsistema):
         self._azar = {}               # máquina -> [sid, semilla, último número de tirada]
         self._azar_pedido = set()
         self.botes = {}
+        self.caballo = {}             # la apuesta a los caballos que espera al servidor: {"estado": espera | ok | no, ...}
+        self._azar_no = set()         # las máquinas de las que el servidor no da semilla
         self.de = None                # la fuente de la búsqueda que se sube ahora (una escena privada)
         self.fiestas = []
         self.marca = False
@@ -102,6 +106,7 @@ class ContenidoRed(Subsistema):
         self._sid = os.urandom(4).hex()
         self._acum, self._obj, self._dicho = {}, {}, set()
         self._azar, self._azar_pedido = {}, set()
+        self.caballo, self._azar_no = {}, set()
         st = self.j.contenido
         for liq in list(st.pend)[-4:]:
             if isinstance(liq, dict) and liq.get("id"):
@@ -125,6 +130,11 @@ class ContenidoRed(Subsistema):
         a[0] += int(n)
         a[2] += 1
         return self.enviar("ing", f=fuente, n=int(n), **mas)
+
+    def cobrado(self, fuente, n):
+        """Dinero que ha pagado el propio servidor (el botín de un golpe grande): va en la liquidación de la hora."""
+        if contenido.sabe(self.p) and fuente in contenido.FUENTES and n > 0:
+            self._acum.setdefault(fuente, [0, 0, 0])[0] += int(n)
 
     def gasto(self, fuente, n):
         if contenido.sabe(self.p) and fuente in contenido.FUENTES and n > 0:
@@ -236,6 +246,33 @@ class ContenidoRed(Subsistema):
         s[2] += 1
         return s[0], s[1], s[2]
 
+    def olvidar_azar(self, maquina):
+        """La semilla de esa máquina ya no vale (el servidor guarda solo las últimas): se pedirá otra."""
+        self._azar.pop(maquina, None)
+        self._azar_pedido.discard(maquina)
+
+    def caballos_semilla(self):
+        """(sid, semilla) de la casa de apuestas en un servidor que repite las carreras; "espera" si aún no ha llegado (y se
+        pide); None sin conexión o si no las repite: entonces las carreras son las de siempre."""
+        if not contenido.repite(self.p, "caballos") or not self.activo() or "caballos" in self._azar_no:
+            return None
+        s = self._azar.get("caballos")
+        if s is None:
+            if "caballos" not in self._azar_pedido:
+                self._azar_pedido.add("caballos")
+                self.enviar("azar", m="caballos")
+            return "espera"
+        return s[0], s[1]
+
+    def caballo_apostar(self, sv, caballo, tipo, apuesta):
+        """Pide al servidor que acepte una apuesta: contesta con la semilla de la carrera (caballo_ok) o que no."""
+        self.caballo = {"estado": "espera"}
+        if not self.enviar("caballo", sid=int(sv[0]), idx=int(sv[1]), c=str(caballo), tipo=tipo, a=int(apuesta)):
+            self.caballo = {"estado": "no", "motivo": tr("Se ha perdido la conexión con el servidor.")}
+
+    def caballo_estado(self):
+        return self.caballo
+
     def apuesta_bote(self, maquina, n):
         if contenido.comun(self.p, "tragaperras"):
             self.enviar("apuesta", m=maquina, n=int(n))
@@ -269,6 +306,8 @@ class ContenidoRed(Subsistema):
                 self.botes[str(m.get("m"))] = int(m["bote"])
         elif que == "ins_ok":
             self.j.contenido.ins = {"id": m.get("id"), "tipo": m.get("tipo"), "n": len(m.get("miembros") or [1])}
+        elif que == "recuperar" and m.get("tipo") == "golpe":
+            p.sis.golpes_red.recuperar(m)                       # un golpe grande va por su cuenta (golpes_red.py)
         elif que == "recuperar":
             self.j.contenido.ins = {"id": m.get("id"), "tipo": m.get("tipo")}
             p.decir(tr("Tenías una escena privada a medias: sigue donde la dejaste."))
@@ -289,6 +328,10 @@ class ContenidoRed(Subsistema):
             self.fiestas = [str(x) for x in m.get("nombres") or []][:4]
         elif que == "suceso" and m.get("texto"):
             p.decir(tr_servidor(str(m["texto"])))
+        elif que == "azar_no":
+            self._azar_no.add(str(m.get("m")))
+        elif not contenido_arbitro.mensaje(self, m) and not p.sis.arsenal_red.mensaje(m):
+            p.sis.golpes_red.mensaje(m)                         # el armero de la banda y los golpes grandes (arsenal_red.py, golpes_red.py)
 
 
 def consultar(servidor, timeout=6):
@@ -299,15 +342,15 @@ def consultar(servidor, timeout=6):
         return None
     host, puerto = d
     if ":" not in servidor.get("dir", "").replace(red.PREFIJO, ""):
-        puerto = PUERTO
-    cli = ClienteServidor()
+        puerto = enlinea.PUERTO
+    cli = enlinea.ClienteServidor()
     for tls in (True, False):
         s = None
         try:
             s, _ = cli._abrir(host, puerto, timeout, tls)
             s.settimeout(timeout)
             s.sendall(b'{"t": "consulta"}\n')
-            r = _Lineas(s).leer()
+            r = enlinea._Lineas(s).leer()
             if r and r.get("t") == "consulta":
                 return r
         except (OSError, ValueError):

@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "Velocidad de envejecimiento: {valor}": "Ageing rate: {valor}",
+    "Izquierda y derecha cambian cuánto envejecen las personas por cada día del calendario. 1.0 significa un día de edad por cada día de calendario: envejecimiento normal. Este ajuste no adelanta el reloj ni cumple la condena. La inmortalidad conserva su efecto.": "Left and Right change how much people age per calendar day. 1.0 means one biological day per calendar day: normal ageing. This setting neither advances the clock nor serves your sentence. Immortality keeps its existing effect."
+  }
+}

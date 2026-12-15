@@ -407,6 +407,9 @@ a { color: #9fd0ff; }
 <li><code>release (liberar) nome</code>: devolve a ele o que o servidor tinha retido por ganhos estranhos e tira a marca.</li>
 <li><code>revert (revertir) nome euros</code>: tira esses euros do que ele leva, no máximo o que tiver; nunca toca em casas, negócios nem veículos.</li>
 <li><code>instances (instancias)</code>: as cenas privadas em andamento e as que podem ser recuperadas.</li>
+<li><code>settings (ajustes)</code>: as opções do servidor sem mexer em arquivos: sem nada, as seções; ajustes e uma seção, suas opções com seu valor; ajustes e uma opção, sua ajuda e seu valor; ajustes, a opção e o valor a altera, aplica se for possível sem reiniciar e salva em servidor.conf. Para deixar um texto vazio, duas aspas seguidas.</li>
+<li><code>leaderboard (clasificacion)</code>: as classificações: se estão ligadas, suas tabelas, a temporada e quanta gente aparece; clasificacion ver e uma tabela diz seus primeiros; clasificacion ocultar, descalificar ou rehabilitar, um nome e, se quiser, uma tabela depois; clasificacion borrar e uma tabela a zera (é preciso repeti-lo com confirmar no final); clasificacion temporada cerrar fecha a temporada e salva sua foto.</li>
+<li><code>mayor (alcaldia)</code>: a prefeitura online, se estiver ligada: sozinho, como está; alcaldia nombrar e um nome o nomeia prefeito ou prefeita; alcaldia cesar; alcaldia elecciones as convoca; alcaldia vetar e o número de um projeto o para e devolve o que foi gasto, ou tira o seu efeito se já terminou; alcaldia suspender e alcaldia reanudar; alcaldia ajustar e uns euros (com um menos na frente, tira) muda o orçamento; alcaldia registro e um número diz as últimas contas; alcaldia proyectos e alcaldia recargar, a lista de alcaldia.json; alcaldia reiniciar confirmar a deixa como nova, sem tocar em nenhum personagem.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Os nomes dos jogadores são digitados como estão, com seus espaços. Por exemplo,<code>expulsar Ana la Rápida</code>ou<code>decir Ana la Rápida: turn the music down</code>.</p>
@@ -770,6 +773,103 @@ a { color: #9fd0ff; }
 <li>Não muda a impressão digital do mundo: o novo é privado. Os tetos de cada fonte chegam com o mundo da 1.8.6, que traz o primeiro jogador que entra com essa versão; enquanto isso, o servidor usa os seus de fábrica.</li>
 </ul>
 
+<h3>O que se joga online, sistema por sistema</h3>
+<p>Desde a 1.8.7, a tabela que segue sai da mesma lista que o jogo usa. De cada sistema diz se se joga online, numa cena privada, em parte, se é só offline de propósito ou se não faz sentido online; o perfil mais simples em que se joga, onde se entra e, se não for inteiro, por quê. Os jogadores a veem no celular, em On-line, Dados e regras deste servidor, A lista inteira, sistema por sistema, e ao consultar o seu servidor pela lista sem entrar.</p>
+<!-- PARIDAD:INICIO -->
+<ul id="paridad">
+<li><strong>A saúde diária, as doenças e os remédios</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No posto de saúde, na farmácia e no dentista.</li>
+<li><strong>O celular vivo: contatos e aplicativos</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular: Notificações, a caixa postal e as configurações do celular.</li>
+<li><strong>As carteiras de habilitação e seus exames</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Na autoescola e no clube de tiro.</li>
+<li><strong>Os treze ofícios jogáveis</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Em cada lugar de trabalho; os sujos, pelo celular.</li>
+<li><strong>O esporte e as competições da academia</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Na academia, nas praias e na baia.</li>
+<li><strong>As metas de vida</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Suas metas de vida.</li>
+<li><strong>Os aluguéis</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Nos aeroportos, nas estações, na Plaza Mayor, na Playa Dorada e nos cais.</li>
+<li><strong>A família do protagonista</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Sua família, e nas cidades onde vivem.</li>
+<li><strong>A vida que segue: estresse, diário, gostos, aniversários e envelhecer</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Por todo o jogo; o diário, no celular.</li>
+<li><strong>A história do protagonista e suas relações</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, sua história e seus relacionamentos.</li>
+<li><strong>A noite para adultos da cidade</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Nos seus estabelecimentos, à noite, com o conteúdo adulto.</li>
+<li><strong>A ama e a creche</strong>: joga-se online. Versão: 1.8.5. Perfil mínimo: role-play completo. Onde se entra: No celular e na sua casa.</li>
+<li><strong>A roupa dos filhos</strong>: joga-se online. Versão: 1.8.5. Perfil mínimo: role-play completo. Onde se entra: Nas lojas de roupas.</li>
+<li><strong>A aparência: cabeleireiro, tatuagens e o corpo</strong>: joga-se online. Versão: 1.8.2. Perfil mínimo: básico. Onde se entra: No cabeleireiro, no tatuador e na academia.</li>
+<li><strong>Que seu parceiro busque você, o carro do seu parceiro e se encontrar pessoalmente</strong>: joga-se online. Versão: 1.8.1. Perfil mínimo: role-play completo. Onde se entra: No celular, Vida social.</li>
+<li><strong>O humor, o estresse e a reputação</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Por todo o jogo.</li>
+<li><strong>As notas dos cursos e a universidade</strong>: joga-se online. Versão: 1.8.4. Perfil mínimo: role-play completo. Onde se entra: Na universidade e na escola de adultos.</li>
+<li><strong>O teatro, os shows e os funerais</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: básico. Onde se entra: No teatro, na casa de shows e no cemitério.</li>
+<li><strong>Os clientes de verdade e o gênero</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Nos seus negócios com balcão, e a parte deles no celular.</li>
+<li><strong>Os dezesseis negócios novos</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Em cada negócio à venda.</li>
+<li><strong>Os negócios vivos: avaliações, inspeções e guerra de preços</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Nos seus negócios e no celular.</li>
+<li><strong>A pesca de verdade e o mercado de peixe</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No cais, no seu barco e na lonja.</li>
+<li><strong>A vida da cidade e a economia dos bairros</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Pela cidade; as compras pela internet, no celular.</li>
+<li><strong>Os treze trabalhos sujos</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular e em cada lugar.</li>
+<li><strong>Roubar casas</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Roubar uma casa.</li>
+<li><strong>Os subúrbios do crime</strong>: online, numa cena privada. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Submundo.</li>
+<li><strong>As oito Histórias da cidade</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Missões disponíveis.</li>
+<li><strong>As sete missões de A urna</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Missões disponíveis.</li>
+<li><strong>Os golpes planejados, as falcatruas e as encomendas</strong>: online, numa cena privada. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Nos lugares da rua e no celular.</li>
+<li><strong>A joalheria e seu roubo</strong>: online, numa cena privada. Versão: 1.8.4. Perfil mínimo: role-play completo. Onde se entra: Na joalheria.</li>
+<li><strong>O roubo de veículos e os seguros</strong>: joga-se online. Versão: 1.8.4, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: Na rua, ao lado de um carro estacionado; o alarme, na oficina.</li>
+<li><strong>As festas e o calendário</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Pelo calendário do servidor, que é o de todos.</li>
+<li><strong>As regras do mundo e seus acontecimentos</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Por todo o jogo.</li>
+<li><strong>O jornal, o debate do rádio e a crônica</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Na banca de jornal e no celular.</li>
+<li><strong>Os grupos da cidade, os segredos dos poderosos e votar</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Na prefeitura e nas seções eleitorais.</li>
+<li><strong>Os boatos, as conspirações, o receptador e a vigilância</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Pela rua e na delegacia.</li>
+<li><strong>Investigar a cena de um crime</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: No seu ofício de detetive.</li>
+<li><strong>Os torneios e a memória dos rivais</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Nos bares e no clube social.</li>
+<li><strong>A prefeitura e as eleições para prefeito</strong>: só offline. Versão: 1.8.4. Perfil mínimo: nenhum. Onde se entra: Na prefeitura. Por quê: neste servidor a prefeitura só se joga offline: a cidade de todos é cuidada por quem administra o servidor, e ele não ligou a prefeitura online. Candidatar-se, governar e as obras se jogam na sua partida, offline.</li>
+<li><strong>Sua gangue: sedes, pessoal, tarefas, romance e motorista</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Sua gangue e O que os seus te pedem.</li>
+<li><strong>Os negócios que a sua gangue administra</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Desvios nos seus negócios, e em cada negócio.</li>
+<li><strong>A unidade da polícia contra as gangues</strong>: joga-se online. Versão: 1.8.4. Perfil mínimo: role-play completo. Onde se entra: No celular, Territórios.</li>
+<li><strong>Os ferimentos, a munição, o silenciador, os ricochetes e o vento</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: realismo sem combate entre jogadores. Onde se entra: Em qualquer briga.</li>
+<li><strong>Os veículos a fundo: marchas, carga, piso, avarias e combustível</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Ao volante, e no celular, Seu veículo agora.</li>
+<li><strong>Destruir veículos e a reação das pessoas</strong>: joga-se online. Versão: 1.8.4, mudou na 1.8.7. Perfil mínimo: realismo sem combate entre jogadores. Onde se entra: Na rua, contra os carros estacionados e os que passam.</li>
+<li><strong>As guerras de gangues na rua, as ambulâncias, as viaturas e a rendição</strong>: joga-se online. Versão: 1.7.1, mudou na 1.8.7. Perfil mínimo: realismo sem combate entre jogadores. Onde se entra: Na rua, contra as gangues.</li>
+<li><strong>As viagens a outras épocas e New Calder, 1929</strong>: online, numa cena privada. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: No baú do sótão e na estação de 1929.</li>
+<li><strong>As partidas extremas, a morte definitiva e a duração do dia</strong>: só offline. Versão: 1.8.3. Perfil mínimo: nenhum. Onde se entra: Ao começar uma partida. Por quê: num servidor o personagem é guardado pelo servidor e o relógio é o mesmo para todos.</li>
+<li><strong>Os caça-níqueis, os cavalos e a bolsa</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: Nos bares, no cassino, no hipódromo e na bolsa.</li>
+<li><strong>Ligar para os seus gerentes pelo celular</strong>: joga-se online. Versão: 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Ligar para os seus gerentes.</li>
+<li><strong>O que se sabe de você na rua e na polícia</strong>: joga-se online. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Nos lugares da rua.</li>
+<li><strong>O histórico de corridas de cada veículo</strong>: online, em parte. Versão: 1.8.7. Perfil mínimo: básico. Onde se entra: No celular, Meus veículos, e na garagem. Por quê: as corridas que ele vence são anotadas e guardadas com o veículo também num servidor, mas o que a polícia sabe dos rachas de um carro roubado só conta offline: num servidor o nível de procurado fica a cargo da polícia comum.</li>
+<li><strong>As classificações e o Hall da Fama</strong>: joga-se online. Versão: 1.8.7. Perfil mínimo: básico. Onde se entra: No menu principal, Classificações.</li>
+<li><strong>A torre de controle, com o H num helicóptero ou num monomotor</strong>: joga-se online. Versão: 1.8.7. Perfil mínimo: básico. Onde se entra: No comando de um helicóptero ou de um monomotor, o H.</li>
+<li><strong>O piloto automático do GPS em barcos e aeronaves</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: básico. Onde se entra: No leme ou nos comandos, o Y.</li>
+<li><strong>As configurações do servidor pelo jogo, para quem o administra</strong>: joga-se online. Versão: 1.8.7. Perfil mínimo: básico. Onde se entra: No celular, On-line, Configurações do servidor.</li>
+<li><strong>A comunidade de um servidor: alianças, imprensa, fundo mútuo, padrinhos, contratos e leilões</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: básico. Onde se entra: No celular, On-line, A rua.</li>
+<li><strong>O modo construtor</strong>: só offline. Versão: 1.8.4. Perfil mínimo: nenhum. Onde se entra: No modo construtor. Por quê: construir muda o mapa de todos; num servidor não é possível.</li>
+<li><strong>O clima e a duração do dia</strong>: só offline. Versão: 1.8.3. Perfil mínimo: nenhum. Onde se entra: Em Opções, o clima e a duração do dia. Por quê: o tempo e a hora são ditados pelo relógio comum do servidor.</li>
+<li><strong>O mundo que se abre aos poucos</strong>: só offline. Versão: 1.8.5. Perfil mínimo: nenhum. Onde se entra: Ao começar uma partida. Por quê: num servidor o mundo está completo para todos.</li>
+<li><strong>A prisão e o ofício de policial</strong>: só offline. Versão: 1.8.1. Perfil mínimo: nenhum. Onde se entra: Ao ir para a prisão. Por quê: colidem com a polícia comum que o servidor administra.</li>
+<li><strong>Os bairros da sua gangue de personagens</strong>: só offline. Versão: 1.7.1. Perfil mínimo: nenhum. Onde se entra: No celular, Territórios. Por quê: os bairros pertencem às gangues dos jogadores, e o servidor os administra.</li>
+<li><strong>As ambulâncias</strong>: só offline. Versão: 1.7.1. Perfil mínimo: nenhum. Onde se entra: Ao cair ferid[o|a]. Por quê: quem cai num servidor é resolvido pelo servidor.</li>
+<li><strong>Os empréstimos, os impostos e as hipotecas</strong>: só offline. Versão: 1.8.1. Perfil mínimo: nenhum. Onde se entra: No banco. Por quê: o dinheiro do banco é administrado pelo servidor, e ele não empresta.</li>
+<li><strong>Parar o presente enquanto você viaja a outra época</strong>: só offline. Versão: 1.8.5. Perfil mínimo: nenhum. Onde se entra: Ao viajar para outra época. Por quê: o relógio do servidor não para por ninguém.</li>
+<li><strong>Dirigir a estrada entre cidades</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: Numa saída da cidade, ao volante. Por quê: num servidor a viagem entre cidades é a mesma para todos e a estrada de cada um ninguém mais veria: pega-se a estrada como sempre, sem dirigi-la quilômetro a quilômetro.</li>
+<li><strong>Descer para explorar na estrada</strong>: não se aplica online. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na estrada, o F. Por quê: vem junto com dirigir a estrada, que não se joga online.</li>
+<li><strong>Os vidros na estrada</strong>: não se aplica online. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na estrada, Shift P. Por quê: vêm junto com dirigir a estrada, que não se joga online. Na cidade, Shift P sobe e desce os vidros, sim.</li>
+<li><strong>As carretas e os fretes de carga</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: Nas centrais de cargas. Por quê: os fretes são levados pela estrada entre cidades, que num servidor não se dirige.</li>
+<li><strong>O parque de rampas La Colina</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: No alto de La Colina. Por quê: é um recinto só para você, sem trânsito nem polícia, com os saltos pagos; num servidor a rua e a polícia são de todos.</li>
+<li><strong>Os sonhos ao dormir</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: Ao dormir algumas horas. Por quê: num servidor o mundo não para enquanto você dorme: os sonhos jogáveis são para jogar offline.</li>
+<li><strong>O clima real e a hora do computador</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: Em Opções, a duração do dia. Por quê: a hora é dada pelo relógio comum do servidor.</li>
+<li><strong>Os golpes preparados com a sua gangue</strong>: só offline. Versão: 1.7.1. Perfil mínimo: nenhum. Onde se entra: No celular, Golpes. Por quê: num servidor a sua gente são os outros jogadores, e o butim e a polícia ficam a cargo do servidor. Lá, se quem o mantém os ligar, jogam-se os golpes grandes com o seu grupo ou a sua gangue de jogadores, a partir da porta de um estabelecimento com caixa ou do banco; e o assalto de sempre também.</li>
+<li><strong>Marli, a curandeira de Fuentefría, e suas proteções</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na cabana de Marli, no alto do monte de Fuentefría. Por quê: as proteções dela mudam o quanto te veem, o quanto te acertam e a sua sorte, e num servidor quem arbitra isso é o servidor, para todos por igual. A cabana, as consultas e as proteções dela se jogam no seu jogo, sem conexão.</li>
+<li><strong>A história «O segredo das crianças desaparecidas»</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na cabana de Marli, com a opção Histórias com temas delicados. Por quê: é uma história para um só protagonista, com decisões que mudam Marli e Fuentefría, e num servidor o mundo é de todos. Joga-se no seu jogo, sem conexão.</li>
+<li><strong>Os tratos sujos: o infiltrado na delegacia, o advogado da gangue, o dono do cassino e os golpes contra a polícia</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: No celular, Tratos sujos; e no cassino, o encontro com quem manda. Por quê: mudam quando a polícia sai, as batidas, as provas e os julgamentos, e num servidor a polícia e a justiça são de todos. Jogam-se na sua partida, sem conexão.</li>
+</ul>
+<!-- PARIDAD:FIN -->
+<h3>A prefeitura online</h3>
+<p>Desde a 1.8.7, a prefeitura pode ser jogada no seu servidor, mas vem desligada (<code>alcaldia = no</code>), porque a cidade é de todos. Ao ligá-la você escolhe o método, eleições entre jogadores ou nomeação por quem administra; o mandato; as horas das eleições e os dias de conta para votar e se candidatar. No seu dinheiro e projetos você define o orçamento inicial, a receita de cada dia, o máximo dos cofres, o imposto mínimo e máximo (o que a prefeitura retém dos salários que o servidor paga, então não se cria dinheiro), o teto de cada gasto, o do dia e as obras ao mesmo tempo.</p>
+<ul>
+<li>As obras estão no arquivo alcaldia.json da pasta de dados do servidor: na primeira vez ele é escrito com as obras padrão para você mudar, e o comando <code>alcaldia recargar</code> o lê de novo. Cada uma leva identificador, nome, custo, horas, probabilidade de dar certo, o que se devolve se der errado, dias de efeito, localidade e efeito: tarifas mais baratas ou mais caras na sua localidade, ou uma porcentagem a mais nos salários.</li>
+<li>Quem governa propõe o imposto e as obras; o servidor confere cada gasto com o orçamento e os tetos, cobra-o uma só vez mesmo que chegue repetido e o anota no seu livro de contas.</li>
+<li>O comando <code>alcaldia</code> (em inglês <code>mayor</code>) diz como está, e além disso: <code>nombrar</code> e um nome, <code>cesar</code>, <code>elecciones</code>, <code>vetar</code> e o número de uma obra (em andamento, devolve o gasto; concluída, tira o seu efeito), <code>suspender</code>, <code>reanudar</code>, <code>ajustar</code> e alguns euros, <code>registro</code> e um número (o livro de contas), <code>proyectos</code> e <code>reiniciar confirmar</code>, que a deixa como nova sem tocar em nenhum personagem e conserva o livro.</li>
+<li>Tudo é guardado no banco de dados e continua depois de reiniciar. Com a prefeitura desligada, a prefeitura, o celular e Dados e regras dizem aos jogadores que no seu servidor ela só se joga offline.</li>
+</ul>
+<h3>O mercado de casas, negócios, armas e veículos</h3>
+<p>Desde a 1.8.7 o jogo tem um aplicativo de mercado, no celular e no notebook, com o preço de cada casa, negócio, arma e veículo à venda e o que rende cada negócio ou casa alugada. No seu servidor, com <code>mercado_precios = si</code> (desligado por padrão), os preços ficam por conta do servidor com a mesma fórmula do jogo: mudam pouco a pouco com o dia, a chuva, as festas em comum, os acontecimentos da temporada e a demanda dos negócios. Os jogos só leem as cotações; nenhum pode mudar um preço. Ao comprar uma casa ou um negócio, o servidor respeita o preço da cotação que o jogador viu se for de menos de <code>mercado_ventana</code> minutos atrás (10 por padrão); se não, o de agora, e o jogo diz o preço novo antes de cobrar. Com o mercado desligado, tudo é como antes.</p>
+<h3>O arsenal, a oficina de armas e os golpes grandes das gangues</h3>
+<ul>
+<li>Com <code>taller_bandas</code>, cada gangue de jogadores tem um arsenal e uma oficina de armas que ficam por conta do servidor. O chefe e o braço direito compram material com o caixa da gangue e encomendam modelos, com acabamento normal ou fino; a bancada da oficina trabalha <code>taller_horas_dia</code> horas por dia, com até <code>taller_cola_max</code> encomendas na fila, e o arsenal guarda até <code>armero_max</code> armas. Todos veem o mesmo, só entram armas que saem da oficina, e a arma que alguém leva volta ao arsenal se ele a devolve, deixa a gangue, é expulso, cai ou é preso. É guardado com o servidor e continua depois de reiniciar.</li>
+<li>Com <code>golpes_grandes</code> (e os crimes ligados no conteúdo online), um grupo ou uma gangue pode dar um golpe grande a partir da porta de um local com caixa ou do banco, cada um com o seu papel, numa cena privada. São necessárias <code>golpe_grupo_min</code> pessoas; o servidor avalia o butim sobre o caixa do local conforme os dados (<code>golpe_botin_pct</code>), divide-o em partes iguais e põe o nível de procura, com uma estrela a menos se alguém vigia. Só paga se chegarem à fuga e tiverem passado <code>golpe_segundos_min</code> segundos, e o local e cada um esperam <code>golpe_espera_minutos</code> antes do seguinte. Se quem comanda sai ou o servidor cai, a cena espera <code>instancia_minutos</code>; se ele não volta, fecha sem butim nem procura. O butim é a fonte golpes, que só o servidor paga e que fica na auditoria; o comando <code>instancias</code> mostra os golpes em andamento e os arsenais.</li>
+</ul>
 <h2 id="opciones">25. Todas as opções de configuração</h2>
 <p>Cada opção fica em uma linha de<code>servidor.conf</code>, na forma<code>nombre = valor</code>(nome = valor). As linhas que começam com um sinal de cerquilha são comentários. No painel eles estão em Configurações, Control+P, cada grupo em sua aba.</p>
 <p>A maioria se aplica com o servidor em execução: no painel, quando você aceita; em modo texto, com o<code>recargar</code>comando. Algumas regras, como trânsito, polícia, pedestres, combate, conteúdo adulto e preços, chegam ao jogo de cada jogador quando ele entra: quem já está dentro vai notá-las quando voltar.</p>
@@ -805,9 +905,9 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Conteúdo adulto: <code>adultos</code></h4>
-<p>Sem não, quem entra joga sem conteúdo adulto mesmo que esteja com ele ativado no jogo.</p>
+<p>Se desativado, quem entra joga sem conteúdo adulto mesmo que esteja com ele ativado no jogo.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>no</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -890,9 +990,9 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Registre o endereço de quem se conecta: <code>registro_ip</code></h4>
-<p>Com si, o log registra o endereço de rede de cada conexão e o painel mostra isso. Por padrão, não: o servidor não mantém dados pessoais.</p>
+<p>Se ativado, o log registra o endereço de rede de cada conexão e o painel mostra isso. Por padrão, desativado: o servidor não mantém dados pessoais.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>no</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -924,9 +1024,9 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>A primeira conta é um administrador: <code>primer_admin</code></h4>
-<p>Com si, a primeira conta criada no servidor é um administrador: normalmente é você.</p>
+<p>Se ativado, a primeira conta criada no servidor é um administrador: normalmente é você.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -945,7 +1045,7 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Que truques podem ser usados: <code>permitir_trucos</code></h4>
-<p>Os truques do jogo, para quem os tiver permitidos nas suas opções. Com no, o padrão, nenhum: a seção Truques do celular diz que aqui não há. Com si, só os que não dão vantagem sobre os outros nem criam dinheiro: curar-se, tirar a fome e o sono, consertar e encher o veículo, o combustível infinito, ir na hora a um lugar, entrar nos lugares sem descer, os pilotos do GPS para barcos e aviões e escolher o que a Q fixa. Com personaje, também os que só afetam o próprio personagem: munição infinita e encher a munição, não receber dano, a mochila sem limite, o veículo que não quebra e pôr a hora só para ele. Nunca valem os que criam dinheiro ou objetos do nada, os que causam dano a outros jogadores nem os que mudam o mundo de todos. O dinheiro continua sendo coisa do servidor.</p>
+<p>Os truques do jogo, para quem os tiver permitidos nas suas opções. Desativados (no, o padrão), nenhum: a seção Truques do celular diz que aqui não há. Só com os inofensivos (si), só os que não dão vantagem sobre os outros nem criam dinheiro: curar-se, tirar a fome e o sono, consertar e encher o veículo, o combustível infinito, ir na hora a um lugar, entrar nos lugares sem descer, os pilotos do GPS para barcos e aviões e escolher o que a Q fixa. Também com os do personagem (personaje), também os que só afetam o próprio personagem: munição infinita e encher a munição, não receber dano, a mochila sem limite, o veículo que não quebra e pôr a hora só para ele. Nunca valem os que criam dinheiro ou objetos do nada, os que causam dano a outros jogadores nem os que mudam o mundo de todos. O dinheiro continua sendo coisa do servidor.</p>
 <ul>
 <li>Valores:<ul>
 <li><code>no</code>: nenhum truque.</li>
@@ -956,18 +1056,18 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Permitir duas sessões com a mesma identidade: <code>varias_sesiones</code></h4>
-<p>Apenas para teste. Por padrão, não: se alguém entrar com seu personagem de outro lugar, a sessão anterior será encerrada.</p>
+<p>Apenas para teste. Por padrão, desativado: se alguém entrar com seu personagem de outro lugar, a sessão anterior será encerrada.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>no</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h3>Versões do jogo</h3>
 <p>Quais versões do jogo podem ser jogadas juntas neste servidor.</p>
 <h4>Verifique os dados do jogo de quem entra: <code>comprobar_datos</code></h4>
-<p>Com si, o servidor verifica se o mundo que o jogo do jogador que chega traz é o seu, de outra versão real ou alterado com mods, e age de acordo com as seguintes opções. Sem não, não verifica nada: qualquer um entra com o que traz, e o servidor não acompanha o mundo das novas versões.</p>
+<p>Se ativado, o servidor verifica se o mundo que o jogo do jogador que chega traz é o seu, de outra versão real ou alterado com mods, e age de acordo com as seguintes opções. Se desativado, não verifica nada: qualquer um entra com o que traz, e o servidor não acompanha o mundo das novas versões.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1040,32 +1140,32 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Salve o registro em um arquivo: <code>registro_archivo</code></h4>
-<p>Com si, o que o servidor diz também é gravado em registro.txt, dentro da pasta de dados.</p>
+<p>Se ativado, o que o servidor diz também é gravado em registro.txt, dentro da pasta de dados.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>no</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h3>Combate jogador contra jogador</h3>
 <p>As regras para brigas, roubos e recompensas.</p>
 <h4>Combate jogador contra jogador: <code>pvp</code></h4>
-<p>Com não, os jogadores não podem ferir, assaltar nem roubar uns aos outros, nem os veículos que deixam estacionados.</p>
+<p>Se desativado, os jogadores não podem ferir, assaltar nem roubar uns aos outros, nem os veículos que deixam estacionados.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Zonas seguras: <code>zonas_seguras</code></h4>
-<p>Com o si, ninguém pode machucar ninguém em hospitais, delegacias, residências e locais internos.</p>
+<p>Se ativado, ninguém pode machucar ninguém em hospitais, delegacias, residências e locais internos.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Permitir modo passivo: <code>modo_pasivo</code></h4>
-<p>Com si, cada jogador pode mudar para o modo passivo: eles não machucam outros jogadores nem se machucam.</p>
+<p>Se ativado, cada jogador pode mudar para o modo passivo: eles não machucam outros jogadores nem se machucam.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1121,9 +1221,9 @@ a { color: #9fd0ff; }
 <h3>Mundo vivo</h3>
 <p>Trânsito, pessoas na rua, a polícia e os personagens que o servidor comanda.</p>
 <h4>Tráfego compartilhado: <code>trafico</code></h4>
-<p>Com si, os carros na estrada são administrados pelo servidor e são iguais para todos. Sem, cada jogador vê seu próprio tráfego.</p>
+<p>Se ativado, os carros na estrada são administrados pelo servidor e são iguais para todos. Se desativado, cada jogador vê seu próprio tráfego.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1149,16 +1249,16 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Polícia compartilhada: <code>policia</code></h4>
-<p>Com si, o nível de procurado, a perseguição e a prisão são executadas pelo servidor, e todos os que estão por perto os veem e ouvem. Sem não, o jogo de cada jogador os comanda.</p>
+<p>Se ativado, o nível de procurado, a perseguição e a prisão são executadas pelo servidor, e todos os que estão por perto os veem e ouvem. Se desativado, o jogo de cada jogador os comanda.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Pessoas de rua compartilhadas: <code>peatones</code></h4>
-<p>Com si, os pedestres são controlados pelo servidor e são iguais para todos.</p>
+<p>Se ativado, os pedestres são controlados pelo servidor e são iguais para todos.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1193,9 +1293,9 @@ a { color: #9fd0ff; }
 <h3>Economia e veículos</h3>
 <p>O dinheiro que o servidor reconhece e os veículos deixados na rua.</p>
 <h4>O servidor controla o dinheiro: <code>economia</code></h4>
-<p>Com si, o servidor acompanha o dinheiro de cada jogador e não aceita o que não pode justificar.</p>
+<p>Se ativado, o servidor acompanha o dinheiro de cada jogador e não aceita o que não pode justificar.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1299,6 +1399,20 @@ a { color: #9fd0ff; }
 <li>Padrão: <code>3</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
+<h4>Mercado de casas, negócios, armas e veículos: <code>mercado_precios</code></h4>
+<p>Com si, o servidor controla os preços: cada casa, negócio, arma e veículo à venda vale conforme o seu distrito, a demanda e a oferta, a chuva, as festas, os eventos de temporada e a demanda dos negócios, e muda pouco a cada dia. Os jogadores o consultam no Mercado do celular e do notebook e pagam esse preço na loja; ao comprar uma casa ou um negócio, o servidor confere que é o que ele informou. É preciso a versão 1.8.7 do jogo ou uma posterior. Com no, os preços são os de sempre.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Minutos que vale um preço do mercado: <code>mercado_ventana</code></h4>
+<p>De quantos em quantos minutos reais o servidor gera preços novos, e por quanto tempo depois um anterior ainda vale ao comprar. Com o mercado desligado não conta.</p>
+<ul>
+<li>Um número inteiro entre 1 e 1440.</li>
+<li>Padrão: <code>10</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
 <h3>Gangues e territórios</h3>
 <p>Quanto custa fundar uma gangue, reivindicar uma vizinhança e declarar guerra.</p>
 <h4>Preço de fundar uma gangue: <code>precio_banda</code></h4>
@@ -1353,9 +1467,9 @@ a { color: #9fd0ff; }
 <h3>Interpretação de personagem e convivência</h3>
 <p>Os canais de bate-papo para interpretar seu personagem e o que você ouve dos outros jogadores.</p>
 <h4>Canais de interpretação de personagem: <code>rol</code></h4>
-<p>Com si, os jogadores têm um canal para falar no personagem, ouvido apenas por quem está próximo, outro para falar fora do personagem, ouvido por todo o servidor, um comando para descrever o que seu personagem faz e uma linha de perfil que outros podem ler. Sem não, resta apenas o chat habitual.</p>
+<p>Se ativado, os jogadores têm um canal para falar no personagem, ouvido apenas por quem está próximo, outro para falar fora do personagem, ouvido por todo o servidor, um comando para descrever o que seu personagem faz e uma linha de perfil que outros podem ler. Se desativado, resta apenas o chat habitual.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1367,18 +1481,18 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Rádio do carro de outros jogadores: <code>radio_coches</code></h4>
-<p>Com si, quem está perto do veículo de outro jogador ouve, fracamente, a estação de rádio do jogo em que está ligado. Apenas a estação de jogo é compartilhada: nenhuma música ou qualquer coisa pessoal viaja. Sem não, o rádio de ninguém é ouvido.</p>
+<p>Se ativado, quem está perto do veículo de outro jogador ouve, fracamente, a estação de rádio do jogo em que está ligado. Apenas a estação de jogo é compartilhada: nenhuma música ou qualquer coisa pessoal viaja. Se desativado, o rádio de ninguém é ouvido.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h3>Vida honesta</h3>
 <p>Os contratos fixos com seu salário, o tratamento das lojas conforme o prestígio de cada jogador e os mecânicos entre jogadores.</p>
 <h4>Contracheques para contratos permanentes: <code>nominas</code></h4>
-<p>Com o si, quem assina contrato permanente no centro de emprego recebe o contracheque ao final de cada período. O servidor paga: conta o turnos e define o valor, que vem dos dados do jogo e não esgota o ganho por hora. Sem, não há contratos permanentes neste servidor. O mundo do servidor deve ser da versão 1.7.1 ou posterior.</p>
+<p>Se ativado, quem assina contrato permanente no centro de emprego recebe o contracheque ao final de cada período. O servidor paga: conta o turnos e define o valor, que vem dos dados do jogo e não esgota o ganho por hora. Se desativado, não há contratos permanentes neste servidor. O mundo do servidor deve ser da versão 1.7.1 ou posterior.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1397,16 +1511,16 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Descontos permanentes em lojas: <code>trato_prestigio</code></h4>
-<p>Com o si, as lojas dão um pequeno desconto para quem tem bom nome entre os vizinhos e cobram mais para quem tem um péssimo nome, como quando se joga offline no nível soft. Somente jogadores com a versão 1.7.1 ou posterior percebem isso. Sem não, todos pagam o mesmo.</p>
+<p>Se ativado, as lojas dão um pequeno desconto para quem tem bom nome entre os vizinhos e cobram mais para quem tem um péssimo nome, como quando se joga offline no nível soft. Somente jogadores com a versão 1.7.1 ou posterior percebem isso. Se desativado, todos pagam o mesmo.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Mecânicos entre jogadores: <code>mecanicos_jugadores</code></h4>
-<p>Com sim, quem trabalha de mecânico numa oficina pode consertar o carro de outro jogador que chega a essa oficina, atender os chamados de defeito que os outros pedem pelo celular (consertar na estrada ou rebocar até uma oficina) e se juntar a outro mecânico num conserto grande. O servidor define o preço, cobra do cliente, paga os mecânicos conforme o que cada um fez e deixa o carro consertado; ele verifica se todos estão na mesma oficina e se o trabalho foi feito. Se não houver ninguém de mecânico, as oficinas consertam como sempre. É preciso a versão 1.8.1 do jogo ou posterior. Com não, tudo continua como antes.</p>
+<p>Se ativado, quem trabalha de mecânico numa oficina pode consertar o carro de outro jogador que chega a essa oficina, atender os chamados de defeito que os outros pedem pelo celular (consertar na estrada ou rebocar até uma oficina) e se juntar a outro mecânico num conserto grande. O servidor define o preço, cobra do cliente, paga os mecânicos conforme o que cada um fez e deixa o carro consertado; ele verifica se todos estão na mesma oficina e se o trabalho foi feito. Se não houver ninguém de mecânico, as oficinas consertam como sempre. É preciso a versão 1.8.1 do jogo ou posterior. Se desativado, tudo continua como antes.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1434,9 +1548,9 @@ a { color: #9fd0ff; }
 <h3>A cidade</h3>
 <p>A liga do Atlético Bravo com as suas apostas, e ficar a salvo nas cenas por partes.</p>
 <h4>Liga do Atlético Bravo e as suas apostas: <code>liga_futbol</code></h4>
-<p>Com si, a temporada do Atlético Bravo é levada pelo servidor e é a mesma para todos: os mesmos jogos, os mesmos resultados e a mesma classificação. Os resultados não se sabem até cada jogo começar. Pode-se apostar no estádio e nas casas de apostas: o servidor cobra a aposta, anota e paga o que sair quando o jogo acaba, sem gastar o ganho por hora. É preciso a versão 1.8.1 do jogo ou posterior. Com no, a entrada do estádio é grátis e não se aposta.</p>
+<p>Se ativado, a temporada do Atlético Bravo é levada pelo servidor e é a mesma para todos: os mesmos jogos, os mesmos resultados e a mesma classificação. Os resultados não se sabem até cada jogo começar. Pode-se apostar no estádio e nas casas de apostas: o servidor cobra a aposta, anota e paga o que sair quando o jogo acaba, sem gastar o ganho por hora. É preciso a versão 1.8.1 do jogo ou posterior. Se desativado, a entrada do estádio é grátis e não se aposta.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1455,39 +1569,39 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>A salvo nas cenas: <code>escenas_a_salvo</code></h4>
-<p>Com si, quem está no meio de uma cena por partes dentro de um edifício (uma aula, uma prova, um turno do museu, um jogo na arquibancada, uma missa) não pode ser ferido nem assaltado, nem ferir ninguém, até sair dela. Quem vem de uma briga não escapa entrando numa cena. Com no, pode ser atacado como qualquer um. Quem joga com a versão 1.8.1 ou posterior percebe isso.</p>
+<p>Se ativado, quem está no meio de uma cena por partes dentro de um edifício (uma aula, uma prova, um turno do museu, um jogo na arquibancada, uma missa) não pode ser ferido nem assaltado, nem ferir ninguém, até sair dela. Quem vem de uma briga não escapa entrando numa cena. Se desativado, pode ser atacado como qualquer um. Quem joga com a versão 1.8.1 ou posterior percebe isso.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h3>Rua, mercado e temporada</h3>
 <p>As notas e os ecos que os jogadores deixam, a lonja de encomendas, o boletim econômico e os eventos de temporada.</p>
 <h4>Notas dos jogadores: <code>notas_jugadores</code></h4>
-<p>Com sim, cada jogador pode deixar notas faladas onde está, feitas com frases de uma lista (Cuidado: polícia, Bom esconderijo), sem texto livre. Quem passa perto as ouve e pode avaliá-las; as que saem mal paradas desaparecem, e todas vencem. Veem-se e apagam-se pelo painel e com a ordem notas. É preciso a versão 1.8.3 do jogo ou posterior. Com não, não se deixam nem se ouvem.</p>
+<p>Se ativado, cada jogador pode deixar notas faladas onde está, feitas com frases de uma lista (Cuidado: polícia, Bom esconderijo), sem texto livre. Quem passa perto as ouve e pode avaliá-las; as que saem mal paradas desaparecem, e todas vencem. Veem-se e apagam-se pelo painel e com a ordem notas. É preciso a versão 1.8.3 do jogo ou posterior. Se desativado, não se deixam nem se ouvem.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Ecos dos que caem: <code>ecos_caidas</code></h4>
-<p>Com sim, onde um jogador cai fica por alguns minutos um eco: quem passa perto ouve um som e pode escutar o que aconteceu com ele. Com não, não fica nada.</p>
+<p>Se ativado, onde um jogador cai fica por alguns minutos um eco: quem passa perto ouve um som e pode escutar o que aconteceu com ele. Se desativado, não fica nada.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Lonja de encomendas entre jogadores: <code>lonja</code></h4>
-<p>Com sim, um jogador pode pedir objetos ou mercadorias a um preço pelo celular. O servidor cobra o total na hora e o guarda em depósito; outro jogador cumpre mesmo que não estejam ao mesmo tempo, e o servidor faz a troca de uma vez. O que não for cumprido a tempo, ou for anulado, volta a quem pediu. Com não, não há lonja; as encomendas que já existem continuam guardadas e voltam quando vencem.</p>
+<p>Se ativado, um jogador pode pedir objetos ou mercadorias a um preço pelo celular. O servidor cobra o total na hora e o guarda em depósito; outro jogador cumpre mesmo que não estejam ao mesmo tempo, e o servidor faz a troca de uma vez. O que não for cumprido a tempo, ou for anulado, volta a quem pediu. Se desativado, não há lonja; as encomendas que já existem continuam guardadas e voltam quando vencem.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Comunidade de jogadores: <code>comunidad_jugadores</code></h4>
-<p>Com sim, pelo menu Online os jogadores podem fundar alianças, publicar manchetes na imprensa dos jogadores, contribuir para um fundo mútuo que ajuda quem cai, pedir ou oferecer-se como padrinho, fazer contratos com depósito e leiloar artigos da lonja. É preciso a versão 1.8.6 do jogo ou uma posterior. Com não, nada disso.</p>
+<p>Se ativado, pelo menu Online os jogadores podem fundar alianças, publicar manchetes na imprensa dos jogadores, contribuir para um fundo mútuo que ajuda quem cai, pedir ou oferecer-se como padrinho, fazer contratos com depósito e leiloar artigos da lonja. É preciso a versão 1.8.6 do jogo ou uma posterior. Se desativado, nada disso.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1506,16 +1620,16 @@ a { color: #9fd0ff; }
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Boletim econômico: <code>boletin_economico</code></h4>
-<p>Com sim, os preços do mercado negro (os carros roubados do ferro-velho e os objetos roubados das lojas de penhores) dependem do que todos os jogadores vendem, entre os limites dos dados do jogo, e toda segunda-feira do jogo o rádio lê um boletim com como mudaram. Ajustam-se e se lê com a ordem mercado. Com não, os preços são os de sempre.</p>
+<p>Se ativado, os preços do mercado negro (os carros roubados do ferro-velho e os objetos roubados das lojas de penhores) dependem do que todos os jogadores vendem, entre os limites dos dados do jogo, e toda segunda-feira do jogo o rádio lê um boletim com como mudaram. Ajustam-se e se lê com a ordem mercado. Se desativado, os preços são os de sempre.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Eventos de temporada: <code>sucesos_temporada</code></h4>
-<p>Com sim, quem administra pode lançar um evento da lista dos dados do jogo (um cerco da Guarda Portuária, uma carga para interceptar, uma festa com bônus nas entregas), na hora ou num horário, pelo painel ou com o comando temporada. Uma rádio pirata o anuncia, tem efeito de verdade e se anuncia como termina. Com não, nenhum é lançado e o que estiver em andamento termina.</p>
+<p>Se ativado, quem administra pode lançar um evento da lista dos dados do jogo (um cerco da Guarda Portuária, uma carga para interceptar, uma festa com bônus nas entregas), na hora ou num horário, pelo painel ou com o comando temporada. Uma rádio pirata o anuncia, tem efeito de verdade e se anuncia como termina. Se desativado, nenhum é lançado e o que estiver em andamento termina.</p>
 <ul>
-<li>Valores: sim ou não.</li>
+<li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
@@ -1757,6 +1871,315 @@ a { color: #9fd0ff; }
 <ul>
 <li>Um número inteiro entre 1 e 16.</li>
 <li>Padrão: <code>4</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>Conteúdo online: combate</h3>
+<p>Com os ferimentos ligados no conteúdo online, os estragos em veículos e as brigas com as gangues da rua, arbitrados pelo servidor.</p>
+<h4>Estragos em veículos: <code>destrozos_en_linea</code></h4>
+<p>Se ativado, quem tem os ferimentos ligados (em privado ou em comum) pode bater e destruir os carros do trânsito comum, com seus vidros, seu alarme, sua fumaça e suas consequências. O servidor valida cada golpe: tem que estar perto e não passar do dano da opção seguinte. Com os ferimentos em comum, além disso, a reação de quem dirige sai do dado do servidor e quem está perto ouve os golpes. Se desativado, destruir veículos só se joga offline. Percebe isso quem joga com a versão 1.8.7 ou posterior.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Dano a veículos a cada dez segundos: <code>destrozos_dano_max</code></h4>
+<p>O máximo que um jogador com os ferimentos ligados pode tirar dos veículos da rua em dez segundos, somando todos os seus golpes e disparos. O que passar disso não conta.</p>
+<ul>
+<li>Um número inteiro entre 50 e 100000.</li>
+<li>Padrão: <code>600</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Brigas com as gangues da rua: <code>guerras_en_linea</code></h4>
+<p>Se ativado, quem tem os ferimentos ligados pode procurar briga com uma gangue da rua (no celular, em Territórios): eles vêm atrás dele em levas, sem bairro em jogo. Quem começa é o jogo dele e o servidor a registra, e é o servidor quem considera válida a vitória e paga o prêmio dos dados. Com os ferimentos em comum, quem está perto a ouve começar e acabar. Se desativado, só offline. Percebe isso quem joga com a versão 1.8.7 ou posterior.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Prêmio de uma briga, no máximo: <code>guerra_calle_premio</code></h4>
+<p>O máximo que o servidor paga por vencer uma briga com uma gangue da rua, em euros. O prêmio sai dos dados do jogo (por padrão não há prêmio); isto é o teto dele. Com 0, nunca se paga nada.</p>
+<ul>
+<li>Um número inteiro entre 0 e 1000000.</li>
+<li>Padrão: <code>2000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Minutos entre brigas: <code>guerra_calle_espera</code></h4>
+<p>Quantos minutos de relógio um jogador tem que esperar para procurar outra briga com uma gangue desde que começou a anterior.</p>
+<ul>
+<li>Um número inteiro entre 0 e 1440.</li>
+<li>Padrão: <code>5</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Segundos por leva, no mínimo: <code>guerra_calle_segundos</code></h4>
+<p>Uma briga vencida em menos destes segundos por cada leva da gangue não é considerada válida: não é paga e fica anotada no registro.</p>
+<ul>
+<li>Um número inteiro entre 0 e 600.</li>
+<li>Padrão: <code>8</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>Oficina, arsenal e golpes grandes das gangues</h3>
+<p>A oficina de armas e o arsenal que cada gangue de jogadores compartilha, e os golpes grandes preparados em grupo, que o servidor controla.</p>
+<h4>Oficina de armas e arsenal das gangues: <code>taller_bandas</code></h4>
+<p>Com si, cada gangue de jogadores tem seu arsenal e sua oficina de armas, que o servidor controla: todos da gangue veem o mesmo, em Online, Sua gangue. O chefe e o braço direito compram o material com o caixa, encomendam modelos à bancada e distribuem as armas; cada um pode levar uma, que volta ao arsenal se a devolver, sair da gangue, cair ou acabar na prisão. Só saem armas da oficina: o jogo de ninguém pode colocá-las. Com no, não há nem oficina nem arsenal, e quem procura ouve o porquê. Percebe quem joga com a versão 1.8.7 ou posterior.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Horas de bancada por dia: <code>taller_horas_dia</code></h4>
+<p>As horas que a bancada da oficina de cada gangue trabalha em cada dia do servidor, distribuídas por horas. Cada modelo pede as suas: uma pistola, duas; um rifle, seis; com o acabamento fino, metade a mais.</p>
+<ul>
+<li>Um número inteiro entre 1 e 24.</li>
+<li>Padrão: <code>6</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Encomendas na fila da oficina: <code>taller_cola_max</code></h4>
+<p>Quantas encomendas cabem ao mesmo tempo na fila da bancada de cada gangue. Cada encomenda é de um modelo, de uma a dez armas.</p>
+<ul>
+<li>Um número inteiro entre 1 e 100.</li>
+<li>Padrão: <code>10</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Armas no arsenal, no máximo: <code>armero_max</code></h4>
+<p>As armas que o arsenal de uma gangue pode guardar. Com o arsenal cheio, a oficina para o que vai para o arsenal até haver espaço.</p>
+<ul>
+<li>Um número inteiro entre 1 e 10000.</li>
+<li>Padrão: <code>200</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Golpes grandes em grupo: <code>golpes_grandes</code></h4>
+<p>Com si, quem tem os delitos ligados no conteúdo online pode preparar um golpe grande na porta de um local com caixa, com os do seu grupo ou da sua gangue que estiverem ao lado, cada um com seu papel. Acontece numa cena privada: o servidor avalia o butim, divide em partes iguais e põe a procura. Se quem o comanda sair ou o servidor cair, espera os minutos das cenas privadas e, se não voltar, se encerra sem butim nem procura. Com no, quem procura ouve o porquê. Percebe quem joga com a versão 1.8.7 ou posterior.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Pessoas para um golpe grande, no mínimo: <code>golpe_grupo_min</code></h4>
+<p>Quantas pessoas são necessárias no mínimo, contando quem o prepara. No máximo, as que cabem numa cena privada.</p>
+<ul>
+<li>Um número inteiro entre 1 e 16.</li>
+<li>Padrão: <code>2</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Butim de um golpe grande, por cento: <code>golpe_botin_pct</code></h4>
+<p>O butim sai do caixa desse tipo de local nos dados do jogo, ao acaso entre o pouco e o muito que ele tem, por esta porcentagem. Com 150, metade a mais que um assalto dos de sempre.</p>
+<ul>
+<li>Um número inteiro entre 10 e 1000.</li>
+<li>Padrão: <code>150</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Minutos de espera entre golpes grandes: <code>golpe_espera_minutos</code></h4>
+<p>Minutos de relógio que o local fica em alerta, e que cada um tem que esperar para outro golpe grande, desde que um começa, dê certo ou errado.</p>
+<ul>
+<li>Um número inteiro entre 0 e 10080.</li>
+<li>Padrão: <code>60</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Segundos que dura um golpe grande, no mínimo: <code>golpe_segundos_min</code></h4>
+<p>Um golpe dado por terminado antes destes segundos, ou sem chegar à fuga, não é pago e fica no registro.</p>
+<ul>
+<li>Um número inteiro entre 0 e 3600.</li>
+<li>Padrão: <code>45</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>Classificações e Hall da Fama</h3>
+<p>Se há classificações no servidor, as temporadas e o Hall da Fama de cada cidade.</p>
+<h4>Classificações do servidor: <code>clasificaciones</code></h4>
+<p>Se ativado, o servidor mantém classificações dos seus jogadores: ele as calcula com o que guarda e verifica (as missões que pagou, os bairros que existem no seu mundo, o dinheiro que reconhece, as casas que viu pagar, o histórico dos veículos, as missões em grupo e as baixas entre jogadores), nunca com o que o jogo diz. Só aparece quem autoriza, com seu nome ou como anônimo; o que tem trapaças ou usa um jogo modificado aparece à parte, sem pontuar. Podem ser vistas no menu principal do jogo, sem entrar, no celular e no Hall da Fama de cada cidade. São só honra: não dão dinheiro nem vantagens. É preciso a versão 1.8.7 do jogo ou posterior. Se desativado, que é o padrão, não há classificações; o que foi guardado se conserva.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Temporadas: <code>clasif_temporadas</code></h4>
+<p>Se ativado, além da classificação geral há temporadas: cada uma dura os dias da opção abaixo e, ao terminar, salva-se sua foto com os primeiros de cada tabela e começa outra. Também se fecha com o comando clasificacion temporada cerrar. Se desativado, só a geral.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Dias que dura cada temporada: <code>clasif_temporada_dias</code></h4>
+<p>Dias de relógio. Quando passam, a temporada se fecha sozinha.</p>
+<ul>
+<li>Um número inteiro entre 1 e 365.</li>
+<li>Padrão: <code>30</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Hall da Fama de Puerto Bravo: <code>clasif_salon_puerto_bravo</code></h4>
+<p>Se ativado, na Plaza Mayor de Puerto Bravo, junto à Fonte dos Golfinhos, os jogadores veem o Hall da Fama deste servidor. Se desativado, lá não há.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Hall da Fama de San Lucero: <code>clasif_salon_san_lucero</code></h4>
+<p>Se ativado, na praça da Fonte dos Leões de San Lucero há Hall da Fama. Se desativado, lá não há.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Hall da Fama de Monteferro: <code>clasif_salon_monteferro</code></h4>
+<p>Se ativado, na esplanada dos Escritórios da Compañía Minera de Monteferro há Hall da Fama. Se desativado, lá não há.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>Classificações: as tabelas</h3>
+<p>Quais tabelas das classificações estão ligadas. Desligar uma não apaga o que ela tem guardado.</p>
+<h4>Tabela: história: <code>clasif_historia</code></h4>
+<p>As missões da história que o servidor pagou a cada um. Desempata quem chegou antes ao número.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: exploração: <code>clasif_exploracion</code></h4>
+<p>Os bairros e localidades diferentes que cada personagem visitou, dos que o mundo do servidor tem. Dá para ver por cidade. Desempata quem chegou antes ao número.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: fortuna: <code>clasif_fortuna</code></h4>
+<p>O dinheiro que o servidor reconhece a cada um, no bolso e no banco. Só com a economia do servidor ligada. Desempata quem chegou antes ao número.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: propriedades: <code>clasif_propiedades</code></h4>
+<p>As casas e os negócios de cada um que o servidor viu pagar. Dá para ver por cidade. Desempata quem chegou antes ao número.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: corridas vencidas: <code>clasif_carreras</code></h4>
+<p>As corridas e os rachas que os veículos de cada um estacionados no servidor venceram (o histórico deles). Desempata quem venceu mais corridas diferentes, e depois quem chegou antes.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: missões em grupo: <code>clasif_grupo</code></h4>
+<p>As missões em grupo que o servidor distribuiu: conta quem ajuda e recebe sua parte, e uma vez quem conduz o grupo. Desempata quem chegou antes ao número.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Tabela: duelos entre jogadores: <code>clasif_duelos</code></h4>
+<p>Os jogadores que cada um derrubou em brigas arbitradas pelo servidor. Desempata quem caiu menos vezes.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>A prefeitura online</h3>
+<p>Se há prefeitura no servidor, como se chega a ela, quanto dura o mandato e quem pode votar e se candidatar.</p>
+<h4>Prefeitura online: <code>alcaldia</code></h4>
+<p>Com si, o servidor tem prefeitura: um jogador governa a cidade com as regras desta seção, propõe o imposto e os projetos de alcaldia.json (na pasta de dados, que é escrito com os padrão na primeira vez) e o servidor confere cada gasto com o orçamento e o anota no seu livro. Ninguém cria dinheiro nem mexe no mundo: os projetos que dão certo barateiam tarifas ou aumentam os salários de todos por alguns dias. Quem administra o controla com o comando alcaldia (vetar, suspender, nombrar, reiniciar, registro). É preciso a versão 1.8.7 do jogo ou uma posterior. Com no, que é o padrão, a prefeitura só se joga offline, e o jogo explica isso na prefeitura e no celular; o que foi salvo é mantido.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Como se chega à prefeitura: <code>alcaldia_metodo</code></h4>
+<p>Com elecciones, quando ninguém governa elas são convocadas sozinhas: quem pode se candidata na prefeitura, vota-se durante as horas abaixo e ganha quem tiver mais votos (se empatarem, quem se candidatou antes). Com nombramiento, só quem administra põe alguém, com o comando alcaldia nombrar; também pode convocar eleições quando quiser.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>elecciones</code>: eleições entre quem se candidata.</li>
+<li><code>nombramiento</code>: quem administra nomeia.</li>
+</ul></li>
+<li>Padrão: <code>elecciones</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Dias que dura um mandato: <code>alcaldia_mandato_dias</code></h4>
+<p>Dias de relógio desde que alguém ganha ou é nomeado. Ao terminar, a prefeitura fica livre.</p>
+<ul>
+<li>Um número inteiro entre 1 e 365.</li>
+<li>Padrão: <code>14</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Horas que duram umas eleições: <code>alcaldia_eleccion_horas</code></h4>
+<p>Horas de relógio para se candidatar e votar. Ao fechar, faz-se a apuração.</p>
+<ul>
+<li>Um número inteiro entre 1 e 720.</li>
+<li>Padrão: <code>48</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Dias de conta para votar e se candidatar: <code>alcaldia_antiguedad_dias</code></h4>
+<p>Quantos dias a conta de um jogador tem que ter neste servidor para votar ou se candidatar. Com 0, qualquer um pode.</p>
+<ul>
+<li>Um número inteiro entre 0 e 365.</li>
+<li>Padrão: <code>0</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Repetir mandato: <code>alcaldia_reeleccion</code></h4>
+<p>Com si, que é o padrão, quem governa pode se candidatar outra vez. Com no, não.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>A prefeitura online: dinheiro e projetos</h3>
+<p>O orçamento da cidade, o imposto sobre os salários e os tetos do que quem governa pode gastar.</p>
+<h4>Orçamento inicial: <code>alcaldia_presupuesto_inicial</code></h4>
+<p>Os euros que a cidade tem ao ligar a prefeitura ou ao reiniciá-la. Não são de ninguém: só se gastam em projetos.</p>
+<ul>
+<li>Um número inteiro entre 0 e 100000000.</li>
+<li>Padrão: <code>50000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Receita de cada dia: <code>alcaldia_ingreso_dia</code></h4>
+<p>Os euros que a cidade recebe a cada dia de relógio, além do imposto. Com o servidor parado, recuperam-se três dias no máximo.</p>
+<ul>
+<li>Um número inteiro entre 0 e 10000000.</li>
+<li>Padrão: <code>10000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Orçamento máximo: <code>alcaldia_presupuesto_max</code></h4>
+<p>O máximo que a cidade pode ter nos seus cofres. O que passar disso não entra.</p>
+<ul>
+<li>Um número inteiro entre 0 e 1000000000.</li>
+<li>Padrão: <code>500000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Imposto mínimo: <code>alcaldia_impuesto_min</code></h4>
+<p>A porcentagem mais baixa que quem governa pode pôr. É o que a prefeitura retém dos salários que o servidor paga; ao começar, o imposto está aqui.</p>
+<ul>
+<li>Um número inteiro entre 0 e 50.</li>
+<li>Padrão: <code>0</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Imposto máximo: <code>alcaldia_impuesto_max</code></h4>
+<p>A porcentagem mais alta que quem governa pode pôr. Se for menor que o mínimo, vale o mínimo.</p>
+<ul>
+<li>Um número inteiro entre 0 e 50.</li>
+<li>Padrão: <code>15</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Teto de cada gasto: <code>alcaldia_gasto_max</code></h4>
+<p>O máximo que um projeto pode custar. Um mais caro não pode ser começado.</p>
+<ul>
+<li>Um número inteiro entre 0 e 100000000.</li>
+<li>Padrão: <code>60000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Teto de gasto de cada dia: <code>alcaldia_gasto_dia</code></h4>
+<p>O máximo que quem governa pode gastar num dia de relógio, somando todos os projetos.</p>
+<ul>
+<li>Um número inteiro entre 0 e 100000000.</li>
+<li>Padrão: <code>80000</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Projetos em obras ao mesmo tempo: <code>alcaldia_obras_a_la_vez</code></h4>
+<p>Quantos projetos pode haver em obras ao mesmo tempo.</p>
+<ul>
+<li>Um número inteiro entre 1 e 10.</li>
+<li>Padrão: <code>2</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <!-- OPCIONES:FIN -->

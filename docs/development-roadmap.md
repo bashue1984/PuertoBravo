@@ -1,5 +1,7 @@
 # Community development order and current baseline
 
+For work following release 1.8.6.1, start with the [next-update research and resumable plan](next-update-research.md). It records the corrected movement controls, inspected source gaps, remaining scope and implementation checkpoints. Those next-update features are research only at this checkpoint.
+
 The current integrated source targets **community 1.8.6.1**, based on the author's published **1.8.6**. Unreleased upstream development is not substituted for that baseline. The community foundation retains its existing controls, cheats, family records, music protection and update channel.
 
 The current batch includes spirit/hospital/heir continuation, separate historical family lives, health and therapy, public welfare, mobility aids and senior services, leisure and cafeterias, heritage activities and supervised shopping, service-area work and accounting, NPC milk rounds, electric floats, bottle returns, furniture repair and evening venue stations. See [the complete guide](community-1.8.6.1.md) and [the combined scope](combined-build-scope.md).

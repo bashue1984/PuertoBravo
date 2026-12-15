@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS propiedades (lugar TEXT PRIMARY KEY, cuenta INTEGER, 
 CREATE TABLE IF NOT EXISTS liquidaciones (id TEXT, cuenta INTEGER, momento REAL, fuente TEXT, bruto INTEGER, gastos INTEGER, aceptado INTEGER, tope INTEGER,
     recortado INTEGER, anomalia REAL, marca INTEGER);
 CREATE INDEX IF NOT EXISTS liquidaciones_cuenta ON liquidaciones (cuenta, momento);
+CREATE TABLE IF NOT EXISTS clasif_cuentas (cuenta INTEGER PRIMARY KEY, permiso TEXT DEFAULT '', huella_ok INTEGER DEFAULT 1, grupo INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS clasif_puntos (cuenta INTEGER, tabla TEXT, valor TEXT, fecha REAL, PRIMARY KEY (cuenta, tabla));
+CREATE TABLE IF NOT EXISTS clasif_base (temporada INTEGER, cuenta INTEGER, tabla TEXT, valor TEXT, PRIMARY KEY (temporada, cuenta, tabla));
+CREATE TABLE IF NOT EXISTS clasif_marcas (cuenta INTEGER, tabla TEXT, que TEXT, momento REAL, PRIMARY KEY (cuenta, tabla));
+CREATE TABLE IF NOT EXISTS clasif_temporadas (numero INTEGER PRIMARY KEY, inicio REAL, fin REAL, foto TEXT);
 """
 
 
@@ -123,6 +128,8 @@ class Almacen:
         self.db.execute("DELETE FROM propiedades WHERE cuenta=?", (ident,))
         self.db.execute("DELETE FROM miembros WHERE cuenta=?", (ident,))
         self.db.execute("UPDATE invitaciones SET usada_por=0 WHERE usada_por=?", (ident,))
+        for tabla in ("clasif_cuentas", "clasif_puntos", "clasif_base", "clasif_marcas"):      # lo suyo en las clasificaciones
+            self.db.execute("DELETE FROM " + tabla + " WHERE cuenta=?", (ident,))
         self.db.execute("DELETE FROM cuentas WHERE id=?", (ident,))
         self.db.commit()
 

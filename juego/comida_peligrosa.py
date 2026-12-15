@@ -1,5 +1,7 @@
 """Raciones reales: vuelo, soborno, consumo y consecuencias ficticias con autoría."""
 import copy
+
+from . import nucleo_estado as NE
 import math
 import random
 import uuid
@@ -233,6 +235,9 @@ class ComidaPeligrosa(Subsistema):
 
     def impacto(self, q, e):
         p = self.p
+        autor = e.get("fuente", {}).get("cuerpo")
+        if NE.unidos(p, p.j if autor == _cuerpo(p) else autor, q):
+            return
         estado = _propio(p, q)
         # Se decide por experiencias observadas, no por información secreta del lote.
         acepta = not estado.get("cautela") and not estado.get("comida") and random.random() < AJ("aceptacion")
@@ -251,13 +256,16 @@ class ComidaPeligrosa(Subsistema):
         p = self.p
         if not L.activo(p) or not (L.envenenado(lote) or L.caducado(p, lote)):
             return False
-        if q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")):
+        if NE.inmune(p, q) or (q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))):
             return False
         if fuente is None:
             marca = lote.get("comida_alterada", {})
             fuente = _fuente(p)
             fuente["cuerpo"] = marca.get("autor", _cuerpo(p))
             fuente["nombre"] = marca.get("nombre", p.j.nombre)
+        autor = p.j if fuente.get("cuerpo") == _cuerpo(p) else fuente.get("cuerpo")
+        if NE.unidos(p, autor, q):
+            return False
         estado = _propio(p, q)
         estado.setdefault("efectos", []).append({
             "id": str(uuid.uuid4()), "tipo": "veneno" if L.envenenado(lote) else "podrida",
@@ -287,7 +295,8 @@ class ComidaPeligrosa(Subsistema):
         p = self.p
         fuente = efecto["fuente"]
         propio = fuente.get("jugador") is True and fuente.get("cuerpo") == _cuerpo(p)
-        if q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")):
+        if (NE.inmune(p, q) or NE.unidos(p, p.j if propio else fuente.get("cuerpo"), q)
+                or q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))):
             return
         self.aprender(q)
         antes = getattr(p, "_rn_lesion_en_curso", None)

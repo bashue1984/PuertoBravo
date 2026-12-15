@@ -225,7 +225,9 @@ def test_el_camion_del_transporte_va_siempre_por_carretera_y_lo_explica(robot):
     dicho = robot.dicho()
     assert "La carga ya va en el camión: no hay que recoger nada." in dicho and "sin bajarte, pulsa Intro para tomar la carretera" in dicho
     assert "Se entrega sola al parar delante del destino" in dicho and "si dejas el camión, se acaba el trabajo" in dicho
-    destinos = [m for m in p.mapas.values() if m.id != "puerto_bravo" and m.tipo != "mar" and any(l.tipo == "salida" for l in m.lugares.values())]
+    # Una puerta a una planta superior también es una salida, pero no una carretera.
+    destinos = [m for m in p.mapas.values() if m.id != "puerto_bravo" and m.tipo not in ("mar", "interior", "recinto")
+                and any(l.tipo == "salida" and not l.get("a_pie") and not l.get("puerta_interior") for l in m.lugares.values())]
     assert len(destinos) >= 6
     for m in destinos:                                           # a cualquier localidad con carretera, el camino empieza en una salida
         l = next(x for x in m.lugares.values() if x.tipo in ("tienda", "taller", "negocio", "comida", "desguace", "armeria", "pescaderia"))
@@ -316,6 +318,13 @@ def test_con_todo_conquistado_ningun_texto_dice_que_manda_otro(robot):
         if m.tipo == "mar":
             continue
         _limpio(p, m, m.ancho / 2, m.alto / 2)
+        # El personaje de 1929 tiene una banda y territorios independientes.
+        # Preparar el mismo dominio completo para ambas identidades.
+        if getattr(m, "epoca", None) == 1929:
+            j.banda_nombre = "Los Nuestros"
+            for b in m.barrios:
+                if b["id"] not in j.territorios:
+                    j.territorios.append(b["id"])
         textos = [p.barrio_desc(b, m) for b in m.barrios]
         textos += [l.nombre for l in m.lugares.values()] + [l.desc for l in m.lugares.values()]
         textos += sistemas.tablon_policia(p)

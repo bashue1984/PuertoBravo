@@ -315,7 +315,16 @@ def _ajustes(monkeypatch, **valores):
         monkeypatch.setitem(DC.AJ.n, k, v)
 
 
+def _tirada_calle(monkeypatch):
+    # El portal y el barrio pueden reducir incluso el riesgo base del 100 %.
+    # Solo fijamos la tirada de esta actividad. El mundo avanza con su azar.
+    azar = random.Random(4)
+    monkeypatch.setattr(azar, "random", lambda: .01)
+    monkeypatch.setattr(DC, "random", azar)
+
+
 def test_duermes_en_la_calle_y_te_roban(robot, monkeypatch):
+    _tirada_calle(monkeypatch)
     p = _partida(robot)
     _ajustes(monkeypatch, policia_pct=0, robo_pct=100, amable_pct=0, busqueda_policia=0)
     p.lluvia = False
@@ -329,6 +338,7 @@ def test_duermes_en_la_calle_y_te_roban(robot, monkeypatch):
 
 
 def test_la_policia_te_multa_o_te_manda_circular(robot, monkeypatch):
+    _tirada_calle(monkeypatch)
     p = _partida(robot)
     _ajustes(monkeypatch, policia_pct=100, robo_pct=0, amable_pct=0, busqueda_policia=0, multa_pct=100, riesgo_bajo=1.0)
     p.lluvia = False

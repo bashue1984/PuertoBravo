@@ -4,7 +4,8 @@ modelos (taller_modelos.py: números, modelos y mejoras), los que esperan un asc
 banco (banco_intereses.py)."""
 from juego.i18n import tr
 from juego import (apagones, arsenal_banda, salud, movil_vivo, fiestas_mas, carnes, oficios_jugados, deportes, metas, alquileres, familia_prota, reglas as reglas_mundo, vigia, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, banda_chofer, banda_negocios, banda_romance, banda_tareas, banda_viva, clientela, negocios_mas, tragaperras, ascensos, avisos_juego, banco_intereses, banda_heridos, desgaste, habilidades_mas, joyas_puestas, mascotas_mas, mercado_vivo,
-                   mundo_abierto, negocios_vida, ninera, novatos, ropa_hijos, sedes_banda, seguridad_privada, taller_modelos, calle_ausencia)
+                   mundo_abierto, negocios_vida, ninera, novatos, ropa_hijos, sedes_banda, seguridad_privada, taller_modelos, calle_ausencia, llamar_encargado, mercado_precios, afluencia, tratos_hampa,
+                   coaliciones, asociacion_bandas)
 
 
 def c(k, e, t="texto", ayuda="", **kw):
@@ -89,7 +90,52 @@ _NUMEROS["sedes_mapa"] = {
     "escondite_estrellas": (tr("Búsqueda hasta la que una sede escondite te esconde"), "", 0, 5), "registro_pct": (tr("Probabilidad de registro de la policía cada día"), _PCT, 0, 100),
     "registro_por_arma": (tr("Y de más por cada arma del armero"), "", 0, 10), "registro_max_armas": (tr("Y como mucho por las armas"), _PCT, 0, 100),
     "registro_droga": (tr("Y de más si la caja recibe lo de la venta"), _PCT, 0, 100), "registro_armas_pct": (tr("Armas que se lleva la policía"), _PCT, 0, 100),
-    "registro_multa": (tr("Multa del registro"), "", 0, 1000000)}
+    "registro_multa": (tr("Multa del registro"), "", 0, 1000000),
+    "traslado_precio": (tr("Euros de trasladar una sede a otro de tus barrios"), tr("Elegir el barrio al comprarla es gratis."), 0, 10000000),
+    "traslado_dias": (tr("Días entre dos traslados de la misma sede"), "", 0, 365),
+    "traslado_resistencia_pct": (tr("Aguante de la puerta que se conserva al trasladarla"), _PCT, 0, 100)}
+_NUMEROS["coaliciones_bandas"] = {
+    "minimo_barrios": (tr("Barrios tuyos a partir de los que puede haber coaliciones"), tr("Con menos, cada banda va sola o con una aliada, como siempre."), 1, 500),
+    "barrios_tramo": (tr("Cada cuántos barrios tuyos"), tr("Junto con el siguiente: cuántas bandas van juntas por cada tantos barrios tuyos."), 1, 500),
+    "bandas_tramo": (tr("Cuántas bandas van juntas por cada tramo de barrios"), tr("De serie, tres por cada diez barrios. Siempre al menos dos."), 1, 50),
+    "prob_base": (tr("Probabilidad de que un asalto sea una coalición, con el mínimo de barrios"), _PCT, 0, 100),
+    "prob_por_barrio": (tr("Y de más por cada barrio tuyo por encima del mínimo"), _PCT, 0, 100), "prob_max": (tr("Y como mucho"), _PCT, 0, 100),
+    "raras_pct": (tr("Con coaliciones raras, por ciento de esa probabilidad"), "", 1, 100), "frecuentes_pct": (tr("Con frecuentes, por ciento"), "", 100, 1000),
+    "gran_bandas": (tr("Bandas a partir de las que es un asalto a gran escala"), "", 2, 50),
+    "oleadas_gran": (tr("Oleadas de más en un asalto a gran escala"), "", 0, 5),
+    "llamada_extra": (tr("De los tuyos que acuden de más al llamarlos en un asalto a gran escala"), "", 0, 50),
+    "sede_minimo_barrios": (tr("Barrios tuyos a partir de los que una coalición asalta una sede"), "", 1, 500),
+    "sede_prob": (tr("Probabilidad de que el asalto a una sede sea de una coalición"), _PCT, 0, 100),
+    "sede_fuerza_pct": (tr("Fuerza de más de un asalto a una sede por cada banda de más"), _PCT, 0, 500),
+    "sede_enemigos": (tr("Atacantes de más por cada banda de más, si la defiendes tú"), "", 0, 20)}
+_NUMEROS["asociacion_bandas"] = {
+    "inscripcion": (tr("Euros de la inscripción"), tr("Se paga una vez, con la primera cuota."), 0, 10000000),
+    "cuota_mensual": (tr("Cuota mensual"), "", 0, 10000000), "cuota_anual": (tr("Cuota anual"), tr("Mejor que salga más barata por día que la mensual."), 0, 100000000),
+    "dias_mes": (tr("Días que cubre la cuota mensual"), "", 1, 365), "dias_anio": (tr("Días que cubre la cuota anual"), "", 1, 3650),
+    "gracia_dias": (tr("Días sin pagar antes de que te echen"), "", 0, 60), "minimo_barrios": (tr("Barrios que hacen falta para inscribirse"), "", 0, 500),
+    "fama_inscripcion": (tr("Fama en la calle que da inscribirse"), "", 0, 100), "respeto_inscripcion": (tr("Respeto que gana tu banda con cada banda al inscribirse"), "", 0, 100),
+    "veto_dias": (tr("Días que no te dejan volver tras echarte"), "", 0, 365),
+    "congreso_cada": (tr("Cada cuántos días hay congreso"), "", 1, 60), "congreso_hora": (tr("Hora a la que empieza"), "", 0, 23),
+    "congreso_horas": (tr("Horas que está abierto para entrar"), "", 1, 24), "congreso_dura": (tr("Horas que pasan en el congreso"), "", 0, 12),
+    "faltas_subida": (tr("Congresos seguidos sin ir tras los que te suben la cuota"), "", 1, 50), "subida_pct": (tr("Lo que te la suben, por ciento"), _PCT, 0, 500),
+    "cuota_max_pct": (tr("Lo más que puede llegar a pagar, por ciento de la cuota"), "", 100, 1000),
+    "acuerdo_base": (tr("Puntos de partida de una propuesta"), tr("Las posibilidades, de 0 a 100, antes de sumar y restar lo demás."), -100, 100),
+    "acuerdo_respeto": (tr("Puntos por cada punto de respeto de las bandas"), tr("El respeto va de -100 a 100: con la tregua, el de esa banda; con lo demás, la media."), 0, 5),
+    "acuerdo_por_barrio": (tr("Puntos de menos por cada barrio tuyo"), tr("Cuantos más barrios dominas, más miedo te tienen y menos ceden."), 0, 20),
+    "acuerdo_fondo": (tr("Puntos de más con el fondo para la policía al día"), "", 0, 100),
+    "acuerdo_min": (tr("Posibilidades como poco"), _PCT, 0, 100), "acuerdo_max": (tr("Posibilidades como mucho"), _PCT, 0, 100),
+    "tregua_dias": (tr("Días que dura una tregua"), "", 1, 365), "no_agresion_dias": (tr("Días que dura un pacto de no agresión"), "", 1, 365),
+    "no_agresion_dificil": (tr("Puntos de menos de un pacto de no agresión"), "", 0, 100), "reparto_dias": (tr("Días que dura un reparto de zonas"), "", 1, 365),
+    "reparto_dificil": (tr("Puntos de menos de un reparto de zonas"), "", 0, 100),
+    "reparto_proteccion_pct": (tr("Lo que pagan de más tus barrios con un reparto, por ciento"), _PCT, 0, 500),
+    "romper_respeto": (tr("Respeto que pierdes con cada banda al romper un acuerdo o si te echan"), "", 0, 100),
+    "romper_multa": (tr("Multa por romper un acuerdo"), "", 0, 10000000), "romper_fama": (tr("Fama que pierdes al romperlo"), "", 0, 100),
+    "fondo_dias_mil": (tr("Días que cubren cada mil euros del fondo"), "", 1, 365),
+    "fondo_retraso": (tr("Segundos de más que tarda la primera patrulla con el fondo al día"), "", 0, 120),
+    "fondo_registro_pct": (tr("Registros de tus sedes con el fondo al día, por ciento de los de siempre"), _PCT, 0, 100),
+    "escandalo_pct": (tr("Probabilidad cada día de que el fondo salga a la luz"), _PCT, 0, 100),
+    "escandalo_busqueda": (tr("Búsqueda de la policía si sale a la luz"), "", 0, 5), "escandalo_multa": (tr("Multa si sale a la luz"), "", 0, 10000000),
+    "escandalo_prestigio": (tr("Prestigio que pierdes si sale a la luz"), "", 0, 100)}
 _NUMEROS["seguridad_privada"] = {
     "ampliar_paso": (tr("Cajas de más en cada ampliación de un almacén"), "", 1, 1000), "ampliar_precio": (tr("Euros de la primera ampliación"), tr("La segunda, el doble; la tercera, el triple."), 0, 10000000),
     "ampliar_max": (tr("Ampliaciones como mucho"), "", 0, 20)}
@@ -152,6 +198,90 @@ _NUMEROS["clientela"] = {
     "famoso_prestigio": (tr("Prestigio por un cliente famoso"), "", 0, 100), "ladron_prestigio": (tr("Prestigio por dejar ir al ladrón, o que pierdes por el susto"), "", 0, 100),
     "susto_fama": (tr("Fama en la calle por darle un susto"), "", 0, 100),
     "taller_piezas_mecanico": (tr("Piezas que gasta cada mecánico tuyo al día"), "", 0, 50)}
+_NUMEROS["tratos_hampa"] = {
+    "topo_precio": (tr("Lo que cuesta comprar a alguien de la comisaría"), "", 0, 10000000), "topo_sueldo": (tr("Lo que se le paga cada día"), "", 0, 100000),
+    "topo_retraso": (tr("Segundos que tarda de más la primera patrulla cuando avisa"), "", 0, 120),
+    "topo_aviso_pct": (tr("Probabilidad de que avise antes de una redada"), _PCT, 0, 100),
+    "topo_espera_dias": (tr("Días hasta poder comprar a otro tras perderlo"), "", 0, 365),
+    "sospecha_persecucion": (tr("Sospecha que suma avisar de una persecución"), "", 0, 100), "sospecha_redada": (tr("Sospecha que suma avisar de una redada"), "", 0, 100),
+    "sospecha_pregunta": (tr("Sospecha que suma preguntarle por un infiltrado"), "", 0, 100), "sospecha_golpe": (tr("Sospecha que suma pasarte el plano del almacén"), "", 0, 100),
+    "sospecha_baja": (tr("Sospecha que baja cada día"), "", 0, 100), "sospecha_turno": (tr("Sospecha con la que lo cambian de turno"), "", 1, 100),
+    "turno_dias": (tr("Días que no puede ayudarte al cambiarlo de turno"), "", 1, 60),
+    "sospecha_investiga": (tr("Sospecha con la que asuntos internos lo investiga"), "", 1, 100), "investiga_dias": (tr("Días que dura la investigación"), "", 1, 60),
+    "descubierto_pct": (tr("Probabilidad cada día de investigación de que lo descubran"), _PCT, 0, 100),
+    "delata_busqueda": (tr("Búsqueda de la policía cuando te delata"), "", 0, 5), "delata_puntos": (tr("Lo que pesa en tu causa lo que cuenta"), "", 0, 20),
+    "retirar_precio": (tr("Lo que cuesta retirarlo mientras lo investigan"), "", 0, 10000000),
+    "desconfiada_pct": (tr("Sospecha con una policía desconfiada, por ciento"), "", 1, 1000), "confiada_pct": (tr("Sospecha con una policía confiada, por ciento"), "", 1, 1000),
+    "abogado_precio": (tr("Minuta del abogado de la banda la primera vez"), "", 0, 10000000), "abogado_subida": (tr("Lo que sube su minuta cada vez"), "", 0, 10000000),
+    "abogado_plazo": (tr("Días para pagarle la minuta"), "", 1, 365), "abogado_horas": (tr("Horas en comisaría cuando viene"), "", 0, 24),
+    "abogado_multa_pct": (tr("Lo que rebaja la multa en comisaría, por ciento"), _PCT, 0, 100),
+    "abogado_libre_pct": (tr("Probabilidad de que te saque sin fianza ante el juez de guardia"), _PCT, 0, 100),
+    "abogado_fianza_pct": (tr("Si no, lo que rebaja la fianza, por ciento"), _PCT, 0, 100),
+    "abogado_rebaja": (tr("Lo que rebaja la pena en el juicio, por ciento"), _PCT, 0, 100), "abogado_absolucion": (tr("Lo que suma a la absolución, por ciento"), _PCT, 0, 100),
+    "exigente_precio_pct": (tr("Su minuta con el abogado exigente, por ciento"), "", 1, 1000), "exigente_plazo": (tr("Días para pagar con el abogado exigente"), "", 1, 365),
+    "lavar_comision": (tr("Comisión del dueño del casino por lavar, por ciento"), _PCT, 0, 100),
+    "lavar_minimo": (tr("Lo menos que lava de una vez"), "", 0, 10000000), "prestamo_interes": (tr("Interés de su préstamo, por ciento"), "", 0, 1000),
+    "prestamo_plazo": (tr("Días para devolver el préstamo"), "", 1, 365),
+    "favor_min": (tr("Días hasta que te cobra el favor, como poco"), "", 0, 365), "favor_max": (tr("Y como mucho"), "", 0, 365),
+    "favor_plazo": (tr("Días para responder a lo que te pide"), "", 1, 60), "favor_horas": (tr("Horas que lleva el trabajo"), "", 0, 24),
+    "favor_busqueda": (tr("Búsqueda de la policía que puede traer el trabajo"), "", 0, 5),
+    "favor_busqueda_pct": (tr("Probabilidad de que el trabajo traiga a la policía"), _PCT, 0, 100),
+    "favor_animo": (tr("Ánimo que pierdes con el trabajo"), "", 0, 100), "favor_fama": (tr("Fama en la calle que ganas con el trabajo"), "", 0, 10),
+    "entregar_lealtad": (tr("Lealtad que pierden los tuyos si entregas a uno"), "", 0, 100),
+    "traicion_pct": (tr("Probabilidad de que te venda aunque cumplas"), _PCT, 0, 100),
+    "traicionero_pct": (tr("Y con el dueño traicionero"), _PCT, 0, 100), "traicion_busqueda": (tr("Búsqueda de la policía cuando te vende"), "", 0, 5),
+    "traicion_puntos": (tr("Lo que pesa en tu causa su chivatazo"), "", 0, 20),
+    "venganza_salud": (tr("Salud que te quitan sus hombres si te niegas"), "", 0, 100), "venganza_euros": (tr("Deuda que te suma si te niegas"), "", 0, 10000000),
+    "cobro_salud": (tr("Salud que te quitan al cobrar una deuda vencida"), "", 0, 100), "veto_dias": (tr("Días que no te recibe tras negarte"), "", 0, 365),
+    "golpe_espera": (tr("Días entre un asalto al almacén de pruebas y el siguiente"), "", 0, 365), "golpe_horas": (tr("Horas que lleva un golpe"), "", 0, 24),
+    "golpe_sigilo_pct": (tr("Probabilidad de que salga bien de noche y sin ruido"), _PCT, 0, 100),
+    "golpe_fuerza_pct": (tr("Probabilidad de que salga bien por la fuerza"), _PCT, 0, 100),
+    "golpe_por_miembro": (tr("Lo que suma cada uno de tu banda, por ciento"), "", 0, 100), "golpe_miembros_max": (tr("Los de tu banda que cuentan, como mucho"), "", 1, 50),
+    "golpe_topo_pct": (tr("Lo que suma el plano de tu infiltrado, por ciento"), "", 0, 100),
+    "golpe_fuerza_busqueda": (tr("Búsqueda de la policía tras entrar por la fuerza"), "", 0, 5),
+    "golpe_fallo_busqueda": (tr("Búsqueda de la policía si sale mal"), "", 0, 5), "golpe_puntos": (tr("Lo que pesa en tu causa un golpe que sale mal"), "", 0, 20),
+    "furgon_pct": (tr("Probabilidad de que salga bien la emboscada al furgón"), _PCT, 0, 100),
+    "furgon_busqueda": (tr("Búsqueda de la policía tras la emboscada al furgón"), "", 0, 5)}
+_NUMEROS["afluencia"] = {
+    "nivel2_pct": (tr("Gente que entra con el nivel 2, por ciento del nivel 1"), "", 1, 2000), "nivel3_pct": (tr("Con el nivel 3"), "", 1, 2000),
+    "nivel4_pct": (tr("Con el nivel 4 o más"), "", 1, 2000),
+    "personas_base": (tr("Personas que atienden sin empleados ni encargado"), tr("Quien está detrás del mostrador."), 0, 20),
+    "encargado_personas": (tr("Personas que suma el encargado"), "", 0, 20),
+    "queja_espera_pct": (tr("De los que se van sin que los atiendan, los que se quejan"), _PCT, 0, 100),
+    "nota_pct": (tr("Gente de más o de menos por cada estrella por encima o por debajo de tres, por ciento"), "", 0, 100),
+    "afluencia_max": (tr("Lo más que cuenta la gente de un día frente a uno corriente, en veces"), "", 1, 20),
+    "ampliado_horas": (tr("Horas de más que abre con horario ampliado"), "", 0, 12),
+    "sonido_ritmo_max": (tr("Lo más rápido que suenan los clientes si estás dentro, en veces"), "", 1, 20),
+    "evento_exito_pct": (tr("Gente atendida en un evento para que salga bien, por ciento de la que vino"), _PCT, 0, 100)}
+_NUMEROS["llamar_encargado"] = {
+    "madrugada_desde": (tr("Hora desde la que llamar es de madrugada y tu encargado se queja"), "", 0, 23),
+    "madrugada_hasta": (tr("Hora hasta la que es de madrugada"), "", 0, 23),
+    "llamadas_dia": (tr("Llamadas al día a un mismo encargado sin que se queje"), "", 0, 50),
+    "llamadas_tope": (tr("Llamadas al día a partir de las que ya no coge el teléfono"), "", 1, 100),
+    "queja_lealtad": (tr("Lealtad que pierde uno de tu banda cuando se queja"), "", 0, 100),
+    "queja_rencor": (tr("Rencor que gana el antiguo dueño cuando se queja"), "", 0, 100),
+    "cuarto_pct": (tr("La cantidad rápida pequeña, por ciento de lo que cabe en una sección"), _PCT, 1, 100),
+    "mitad_pct": (tr("La cantidad rápida mediana, por ciento de lo que cabe en una sección"), _PCT, 1, 100)}
+_NUMEROS["mercado_precios"] = {
+    "cambio_max_pct": (tr("Lo más que cambia un precio de un día para otro, por ciento"), "", 0.1, 50),
+    "min_pct": (tr("Lo más bajo que llega un precio, por ciento del de los datos"), "", 1, 100),
+    "max_pct": (tr("Lo más alto que llega un precio, por ciento del de los datos"), "", 100, 1000),
+    "vuelta_pct": (tr("Cuánto vuelven cada día la demanda, la oferta y el vaivén a lo normal"), _PCT, 0, 100),
+    "demanda_max_pct": (tr("Lo más que sube un precio por la demanda"), _PCT, 0, 90), "oferta_max_pct": (tr("Lo más que baja por la oferta"), _PCT, 0, 90),
+    "dias_max": (tr("Días que se ponen al día de golpe como mucho"), "", 1, 365),
+    "vol_casa": (tr("Vaivén diario de las casas, por ciento"), "", 0, 20), "vol_negocio": (tr("Vaivén diario de los negocios, por ciento"), "", 0, 20),
+    "vol_arma": (tr("Vaivén diario de las armas, por ciento"), "", 0, 20), "vol_vehiculo": (tr("Vaivén diario de los vehículos, por ciento"), "", 0, 20),
+    "moda_pct": (tr("Lo que suben las casas y los negocios del barrio de moda, por ciento"), "", -50, 50),
+    "decae_pct": (tr("Lo que cambian en el barrio que decae, por ciento (negativo: bajan)"), "", -50, 50),
+    "genero_pct": (tr("Parte de las ventas de un negocio que es género, por ciento"), _PCT, 0, 90),
+    "margen_pct": (tr("Horquilla de lo que da un negocio, por ciento arriba y abajo"), _PCT, 0, 100),
+    "usado_arma_min": (tr("Reventa de un arma en mal estado, por ciento de su precio"), _PCT, 0, 100),
+    "usado_arma_max": (tr("Reventa de un arma en buen estado, por ciento de su precio"), _PCT, 0, 100),
+    "usado_vehiculo_min": (tr("Reventa de un vehículo en mal estado, por ciento de su precio"), _PCT, 0, 100),
+    "usado_vehiculo_max": (tr("Reventa de un vehículo en buen estado, por ciento de su precio"), _PCT, 0, 100),
+    "ventana_minutos": (tr("Minutos del juego que vale un precio sin conexión"), "", 1, 1440),
+    "vende_presion": (tr("Lo que baja el precio de las armas por cada una que vendes, por ciento"), "", 0, 20),
+    "comparar_max": (tr("Cosas que se comparan a la vez"), "", 2, 3), "espera_red": (tr("Segundos entre dos preguntas al servidor"), "", 1, 120)}
 _NUMEROS["banda_negocios"] = {
     "dia_desde": (tr("Hora a la que empieza el turno de día"), "", 0, 23), "noche_desde": (tr("Hora a la que empieza el turno de noche"), "", 0, 23),
     "dia_pct": (tr("Lo que deja un turno de día, por ciento de lo que da el negocio en un día"), _PCT, 0, 500),
@@ -182,7 +312,9 @@ _NUMEROS["banda_viva"] = {
     "propia_lealtad": (tr("Lealtad por debajo de la cual puede irse a montar su banda"), "", 0, 100), "propia_pct": (tr("Probabilidad, por diez días"), _PCT, 0, 100),
     "cena_precio": (tr("Cena, por cabeza"), "", 0, 100000), "futbol_precio": (tr("Fútbol, por cabeza"), "", 0, 100000), "disco_precio": (tr("Discoteca, por cabeza"), "", 0, 100000),
     "momento_lealtad": (tr("Lealtad por un momento juntos"), "", 0, 100), "momento_relacion": (tr("Lo que se acercan entre ellos"), "", 0, 100),
-    "momento_dias": (tr("Días entre un momento juntos y otro"), "", 0, 60), "vida_cada": (tr("Segundos entre una escena y otra en la sede"), "", 1, 600)}
+    "momento_dias": (tr("Días entre un momento juntos y otro"), "", 0, 60), "vida_cada": (tr("Segundos entre una escena y otra en la sede"), "", 1, 600),
+    "tiempo_horas": (tr("Horas de más al pedirle tiempo"), "", 1, 168), "tiempo_lealtad": (tr("Lealtad que pierde al pedirle tiempo"), "", 0, 100),
+    "arregla_pct": (tr("Probabilidad cada día de que su problema se arregle solo y ya no necesite la ayuda"), _PCT, 0, 100)}
 _NUMEROS["banda_tareas"] = {
     "robar_prob": (tr("Probabilidad de traer un coche"), _PCT, 0, 100), "robar_min": (tr("Lo que da un coche, como poco"), "", 0, 1000000), "robar_max": (tr("Y como mucho"), "", 0, 1000000),
     "robar_detencion": (tr("Probabilidad de que le detengan robando"), _PCT, 0, 100), "seguir_prob": (tr("Probabilidad de sacar algo siguiendo"), _PCT, 0, 100),
@@ -298,7 +430,15 @@ _NUMEROS["bajos_fondos"] = {
     "infiltrado_pct": (tr("Probabilidad de que te cuelen un infiltrado cada día"), _PCT, 0, 100), "infiltrado_banda": (tr("Gente en la banda para que pase"), "", 1, 100),
     "infiltrado_dias": (tr("Días hasta la redada si no lo encuentras"), "", 1, 365), "pista_pct": (tr("Probabilidad de una pista cada día"), _PCT, 0, 100),
     "investigar_precio": (tr("Lo que cuesta que alguien investigue"), "", 0, 1000000), "redada_busqueda": (tr("Búsqueda tras la redada"), "", 0, 5),
-    "acierto_fama": (tr("Fama en la calle al dar con él"), "", 0, 10), "error_lealtad": (tr("Lealtad que pierde a quien señalas sin razón"), "", 0, 100)}
+    "acierto_fama": (tr("Fama en la calle al dar con él"), "", 0, 10), "error_lealtad": (tr("Lealtad que pierde a quien señalas sin razón"), "", 0, 100),
+    "sotano_horas": (tr("Sótano: horas del juego hasta poder volver a bajar"), "", 0, 720), "sotano_rondas": (tr("Sótano: cargas que caben en la furgoneta"), "", 1, 20),
+    "sotano_unidades": (tr("Sótano: unidades de cada carga, más o menos"), "", 1, 100), "sotano_prisa": (tr("Sótano: lo que cargas de más deprisa, en veces"), "", 1, 5),
+    "sotano_redada_pct": (tr("Sótano: probabilidad de una redada en cada carga con calma"), _PCT, 0, 100),
+    "sotano_redada_prisa_pct": (tr("Sótano: y en cada carga deprisa"), _PCT, 0, 100),
+    "sotano_parte_pct": (tr("Sótano: tu parte de lo que vale lo cargado, por ciento"), _PCT, 0, 100),
+    "sotano_busqueda": (tr("Sótano: búsqueda tras una redada"), "", 0, 5), "sotano_max": (tr("Sótano: unidades de cada mercancía, como mucho"), "", 1, 1000),
+    "precio_tabaco": (tr("Sótano: lo que vale un cartón de tabaco"), "", 0, 100000), "precio_telefonos": (tr("Sótano: lo que vale un teléfono"), "", 0, 100000),
+    "precio_relojes": (tr("Sótano: lo que vale un reloj"), "", 0, 100000), "precio_tarjetas": (tr("Sótano: lo que vale una tarjeta clonada"), "", 0, 100000)}
 _NUMEROS["heridas"] = {
     "zona_pct": (tr("Probabilidad de que se diga dónde te dan"), _PCT, 0, 100), "cabeza_pct": (tr("De ellas, en la cabeza"), _PCT, 0, 100),
     "brazo_pct": (tr("En un brazo"), _PCT, 0, 100), "pierna_pct": (tr("En una pierna"), _PCT, 0, 100), "cabeza_dano": (tr("Daño en la cabeza, en veces"), "", 1, 5),
@@ -448,6 +588,15 @@ _NUMEROS["mundo_abierto"] = {"fuera_dias_max": (tr("Días que cuentan mientras n
 _NUMEROS["novatos"] = {"fragmentos": (tr("Trozos de la ayuda que se le pasan a la IA"), "", 1, 30), "respuestas_sin_ia": (tr("Líneas que se dicen sin IA"), "", 1, 10),
                        "minimo": (tr("Palabras de la pregunta que tienen que salir, como poco"), "", 1, 10)}
 _LISTAS = {
+    "nombre": tr("El nombre de la asociación de bandas, en la primera línea. Un nombre de ficción, como La Mesa del Rompeolas."),
+    "lugares": tr("Los identificadores de los lugares donde se reúne la asociación de bandas, uno por línea: en su menú sale la trastienda. "
+                  "Un mod que trae su propia entrada con otro identificador suma sus lugares a estos."),
+    "aportes_fondo": tr("Lo que se puede poner de una vez en el fondo de la asociación para la policía, en euros, una cantidad por línea."),
+    "duenos_casino": tr("Quién manda en cada casino, uno por línea, como lugar=Nombre|h o |m: casino=Octavio Belmonte|h. Donde no se dice, alguien de la calle."),
+    "lavar_cantidades": tr("Lo que se puede lavar de una vez con el dueño del casino, en euros, una cantidad por línea."),
+    "prestamo_cantidades": tr("Lo que te puede prestar el dueño del casino, en euros, una cantidad por línea."),
+    "trabajos_favor": tr("Los trabajos que te pide el dueño del casino para devolverle un favor, uno por línea, como se dicen tras «Necesito que»."),
+    "nombres_mercancia": tr("Cómo se dice cada mercancía del sótano, una por línea y en este orden: tabaco, teléfonos, relojes y tarjetas."),
     "repartidores": tr("Las empresas de reparto que traen el género a tus negocios, una por línea."),
     "ranuras": tr("Los sitios del cuerpo, uno por línea, como id=cómo se dice: mano_derecha=en la mano derecha."),
     "clases": tr("Dónde va cada clase de joya, una por línea, como clase=sitios: anillo=mano_derecha,mano_izquierda."),
@@ -463,10 +612,16 @@ _LISTAS = {
     "familias": tr("Su familia, una por línea."), "miedos": tr("Lo que le da miedo, una por línea."), "suenos": tr("Con qué sueña, una por línea."),
     "problemas": tr("Los problemas por los que te piden ayuda, uno por línea, en minúscula y con su punto."),
     "dudas": tr("Las dudas por las que te piden consejo, una por línea."),
+    "arreglos": tr("Cómo se arregla solo cada problema, en el mismo orden que los problemas, uno por línea, en minúscula y con su punto."),
     "noticias": tr("Lo que te cuentan por teléfono, una por línea."),
     "jugadas": tr("Las jugadas de un partido, una por línea."), "rivales_liga": tr("Los equipos rivales de la liga, uno por línea."),
     "preguntas_conducir": tr("Las preguntas del examen teórico, una por línea, como pregunta|respuesta buena|mala|mala."),
     "frases_acecha": tr("Una por línea; se dice una al azar al salir. {nombre} es quien te esperaba junto a la puerta."),
+    "frases_baja": tr("Una por línea. {nombre} es lo que sigues, {euros} su precio de ahora y {umbral} el que pusiste."),
+    "frases_sube": tr("Una por línea. {nombre} es lo que sigues, {euros} su precio de ahora y {umbral} el que pusiste."),
+    "frases_cambiado": tr("Una por línea. {euros} es el precio nuevo."),
+    "frases_contesta": tr("Una por línea; se dice una al azar al coger el teléfono. {n} es quien contesta y {local}, el negocio."),
+    "frases_madrugada": tr("Una por línea. {n} es quien contesta, {local} el negocio y {o} la o o la a de dormido o dormida, según sea hombre o mujer."),
 }
 _NUMEROS["calle_ausencia"] = {"horas_min": (tr("Horas que tienen que pasar para que se vayan los que te atacaban"), "", 1, 24),
                               "acecho_min": (tr("Metros de la puerta a los que te espera quien te buscaba, como poco"), "", 1, 50),
@@ -474,8 +629,8 @@ _NUMEROS["calle_ausencia"] = {"horas_min": (tr("Horas que tienen que pasar para 
                               "acecho_espera": (tr("Segundos que te da al salir antes de atacar"), "", 0, 30)}
 _MODULOS = {"calle_ausencia": calle_ausencia, "joyas_puestas": joyas_puestas, "arsenal_banda": arsenal_banda, "taller_modelos": taller_modelos, "ascensos_banda": ascensos, "intereses_banco": banco_intereses,
             "avisos_juego": avisos_juego, "apagones": apagones, "sedes_mapa": sedes_banda, "seguridad_privada": seguridad_privada,
-            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos, "banda_heridos": banda_heridos, "ninera": ninera, "ropa_hijos": ropa_hijos, "clientela": clientela, "negocios_mas": negocios_mas, "tragaperras": tragaperras, "banda_negocios": banda_negocios,
-            "banda_viva": banda_viva, "banda_tareas": banda_tareas, "banda_romance": banda_romance, "banda_chofer": banda_chofer, "salud_vida": salud, "movil_vivo": movil_vivo, "fiestas_mas": fiestas_mas, "carnes": carnes, "oficios_jugados_aj": oficios_jugados, "deportes": deportes, "metas_aj": metas, "alquileres": alquileres, "familia_prota_aj": familia_prota, "robo_casas": robo_casas, "bajos_fondos": bajos_fondos, "heridas": heridas, "combate_mas": combate_mas, "vehiculos_mas": vehiculos_mas, "negocios_vivos": negocios_vivos, "pesca_mas": pesca_mas, "ciudad_mas": ciudad_mas, "vida_mas": vida_mas, "mundo_vida": mundo_vida, "sonido_mas": sonido_mas, "historia_mas": historia_mas, "adultos_ciudad": adultos_ciudad, "cruces": cruces}
+            "habilidades_mas": habilidades_mas, "mascotas_mas": mascotas_mas, "desgaste": desgaste, "mercado_vivo": mercado_vivo, "negocios_vida": negocios_vida, "mundo_abierto": mundo_abierto, "novatos": novatos, "banda_heridos": banda_heridos, "ninera": ninera, "ropa_hijos": ropa_hijos, "clientela": clientela, "afluencia": afluencia, "tratos_hampa": tratos_hampa, "coaliciones_bandas": coaliciones, "asociacion_bandas": asociacion_bandas, "negocios_mas": negocios_mas, "tragaperras": tragaperras, "banda_negocios": banda_negocios,
+            "llamar_encargado": llamar_encargado, "mercado_precios": mercado_precios, "banda_viva": banda_viva, "banda_tareas": banda_tareas, "banda_romance": banda_romance, "banda_chofer": banda_chofer, "salud_vida": salud, "movil_vivo": movil_vivo, "fiestas_mas": fiestas_mas, "carnes": carnes, "oficios_jugados_aj": oficios_jugados, "deportes": deportes, "metas_aj": metas, "alquileres": alquileres, "familia_prota_aj": familia_prota, "robo_casas": robo_casas, "bajos_fondos": bajos_fondos, "heridas": heridas, "combate_mas": combate_mas, "vehiculos_mas": vehiculos_mas, "negocios_vivos": negocios_vivos, "pesca_mas": pesca_mas, "ciudad_mas": ciudad_mas, "vida_mas": vida_mas, "mundo_vida": mundo_vida, "sonido_mas": sonido_mas, "historia_mas": historia_mas, "adultos_ciudad": adultos_ciudad, "cruces": cruces}
 _TITULOS = {"calle_ausencia": tr("La calle mientras pasan horas sin ti: quién se va y quién te espera"),
             "joyas_puestas": tr("Las joyas que llevas puestas y tu elegancia"), "arsenal_banda": tr("El armero de tu banda"),
             "taller_modelos": tr("El taller de armas por modelos: números y frases"), "ascensos_banda": tr("Los que esperan un ascenso"),
@@ -489,6 +644,12 @@ _TITULOS = {"calle_ausencia": tr("La calle mientras pasan horas sin ti: quién s
             "banda_heridos": tr("Los tuyos reciben en los tiroteos: noqueados y bajas"),
             "ninera": tr("La niñera y la guardería"), "ropa_hijos": tr("La ropa de tus hijos: números y frases"),
             "clientela": tr("La clientela de tus negocios, los repartidores y las llamadas de tu plantilla"),
+            "afluencia": tr("Cuánta gente entra en tus negocios y sus eventos: números y frases"),
+            "tratos_hampa": tr("Tratos sucios: el infiltrado en la comisaría, el abogado de la banda, el casino y los golpes a la policía"),
+            "coaliciones_bandas": tr("Coaliciones de bandas contra ti y la llamada a gran escala"),
+            "asociacion_bandas": tr("La asociación de bandas: cuota, congresos, acuerdos y el fondo para la policía"),
+            "llamar_encargado": tr("Llamar a tus encargados desde el móvil: quejas, llamadas y cantidades"),
+            "mercado_precios": tr("El mercado de casas, negocios, armas y vehículos: números y frases"),
             "negocios_mas": tr("Los negocios nuevos: números y frases"), "tragaperras": tr("Las tragaperras: números"),
             "banda_negocios": tr("Los tuyos llevan tus negocios: turnos, riesgos y sisas"),
             "banda_viva": tr("Una banda viva: charlas, relaciones, llamadas y momentos juntos"), "banda_tareas": tr("Más tareas para tu banda"),
@@ -575,7 +736,11 @@ ESQUEMAS["miembro_familia"] = {"titulo": tr("Miembro de la familia del protagoni
     c("personaje", tr("De qué protagonista"), req=True, ayuda=tr("dani, alex, sam, cris o el de un mod.")), c("id", tr("Identificador"), req=True),
     c("nombre", tr("Nombre"), req=True), c("parentesco", tr("Parentesco, como se dice"), req=True, ayuda=tr("tu madre, tu hermano pequeño, tu prima...")),
     c("genero", tr("Género"), "opcion", ops=[("h", tr("hombre")), ("m", tr("mujer"))], req=True),
-    c("lugar", tr("Dónde está de día"), "ref", tr("Allí se le visita."), ref="lugar"), c("desc", tr("Quién es"), "largo")]}
+    c("lugar", tr("Dónde está de día"), "ref", tr("Allí se le visita."), ref="lugar"), c("desc", tr("Quién es"), "largo"),
+    c("rol", tr("Qué es del protagonista"), "opcion", tr("Para saber qué es de quien sigue la historia cuando muere el protagonista. Vacío: se deduce del identificador (madre, padre, hermano, prima...)."),
+      ops=[("", tr("según el identificador")), ("progenitor", tr("madre o padre")), ("hermano", tr("hermano o hermana")), ("abuelo", tr("abuelo o abuela")),
+           ("tio", tr("tío o tía")), ("primo", tr("primo o prima")), ("sobrino", tr("sobrino o sobrina")), ("pariente", tr("otro pariente"))], defecto=""),
+    c("edad", tr("Edad"), "entero", tr("Sus años. Un hermano o una hermana mayor de edad puede seguir la historia si el protagonista muere sin hijos mayores de edad."), minimo=0, maximo=120)]}
 ESQUEMAS["condicion_regla"] = {"titulo": tr("Condición de una regla"), "resumen": lambda d: "{q} {o} {v}".format(q=d.get("que", "?"), o=d.get("op", "=="), v=d.get("valor", "")), "campos": [
     c("que", tr("Qué se mira"), "opcion", req=True, ops=sorted(reglas_mundo.CONDICIONES.items())),
     c("dato", tr("Cuál"), "texto", tr("Para una marca, una estadística, una opción o un dato del evento: su nombre.")),
@@ -633,6 +798,35 @@ ESQUEMAS["especialidad_negocio"] = {"titulo": tr("Especialidad de un negocio"), 
     c("sin_prestigio_pct", tr("Lo que da de más sin ese prestigio"), "entero", minimo=-100, maximo=500, defecto=0),
     c("lealtad_dia", tr("Lealtad que gana el barrio cada día"), "decimal", minimo=0, maximo=10, defecto=0),
     c("jaleo_pct", tr("Probabilidad de jaleo cada día"), "decimal", _PCT, minimo=0, maximo=100, defecto=0), c("multa", tr("Multa por el jaleo"), "entero", minimo=0, maximo=100000, defecto=0)]}
+_SON_EVENTO = tr("Un sonido del juego, por su nombre. Vacío: ninguno.")
+_HORA = tr("De 0 a 30: más de 24 es de madrugada, del día siguiente (25 es la una).")
+ESQUEMAS["tipo_afluencia"] = {"titulo": tr("Clase de negocio y su gente"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
+    c("id", tr("Identificador"), req=True, ayuda=tr("La de id general vale para lo que no encaje con ninguna.")), c("nombre", tr("Nombre"), req=True),
+    c("encaja", tr("Con qué negocios encaja"), "textos", tr("Uno por línea: el identificador de un lugar, su marca especial, discoteca, su clase de local o su mostrador.")),
+    c("clientes_dia", tr("Clientes de un día corriente con el nivel 1"), "decimal", minimo=0, maximo=100000, defecto=40),
+    c("abre", tr("Hora a la que abre"), "entero", minimo=0, maximo=23, defecto=9), c("cierra", tr("Hora a la que cierra"), "entero", _HORA, minimo=1, maximo=30, defecto=21),
+    c("pico_desde", tr("Horas fuertes: desde"), "entero", _HORA, minimo=0, maximo=30, defecto=12), c("pico_hasta", tr("Hasta"), "entero", _HORA, minimo=0, maximo=30, defecto=14),
+    c("pico2_desde", tr("Otras horas fuertes: desde"), "entero", tr("Cero en las dos: ninguna."), minimo=0, maximo=30, defecto=0),
+    c("pico2_hasta", tr("Hasta"), "entero", minimo=0, maximo=30, defecto=0),
+    c("pico_pct", tr("Gente de más en las horas fuertes, por ciento"), "entero", minimo=0, maximo=1000, defecto=50),
+    c("entre_semana_pct", tr("De lunes a jueves, por ciento de un día corriente"), "entero", minimo=0, maximo=1000, defecto=100),
+    c("viernes_pct", tr("El viernes"), "entero", minimo=0, maximo=1000, defecto=100), c("sabado_pct", tr("El sábado"), "entero", minimo=0, maximo=1000, defecto=100),
+    c("domingo_pct", tr("El domingo"), "entero", minimo=0, maximo=1000, defecto=100),
+    c("por_persona", tr("Clientes que atiende cada persona de la plantilla en una hora"), "decimal", minimo=0.1, maximo=1000, defecto=10),
+    c("compra_pct", tr("Clientes que compran algo"), "entero", _PCT, minimo=0, maximo=100, defecto=75),
+    c("ventas_por_unidad", tr("Ventas que da cada unidad de género"), "decimal", minimo=1, maximo=1000, defecto=5),
+    c("margen_pct", tr("Lo que deja cada cliente de más sobre un día corriente, por ciento"), "entero", tr("Lo demás se va en género, sueldos y gastos."), minimo=0, maximo=100, defecto=40),
+    c("gasto_cliente", tr("Euros de limpieza, seguridad y mantenimiento por cada cliente de más"), "decimal", minimo=0, maximo=10000, defecto=0.5),
+    c("fiesta_pct", tr("Gente de más mientras hay fiesta en la ciudad, por ciento"), "entero", minimo=0, maximo=1000, defecto=30),
+    c("lluvia_pct", tr("Gente de más o de menos con lluvia, por ciento"), "entero", minimo=-100, maximo=1000, defecto=-20)]}
+ESQUEMAS["evento_negocio"] = {"titulo": tr("Evento en un negocio"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
+    c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre, con su artículo"), req=True, ayuda=tr("Como se dice: un concierto en directo.")),
+    c("desc", tr("Qué es"), "largo"), c("tipos", tr("Clases de negocio que lo pueden organizar"), "textos", tr("Identificadores de las clases de negocio, uno por línea: club, bar, tienda...")),
+    c("precio", tr("Lo que cuesta"), "entero", minimo=0, maximo=10000000, defecto=500), c("dias", tr("Días que se tarda en prepararlo"), "entero", minimo=1, maximo=60, defecto=1),
+    c("demanda_pct", tr("Gente de más esa noche, por ciento"), "entero", minimo=0, maximo=2000, defecto=100),
+    c("espera_dias", tr("Días hasta poder organizar otro en el mismo negocio"), "entero", minimo=0, maximo=365, defecto=7),
+    c("nota", tr("Estrellas que sube la nota si sale bien"), "decimal", tr("Si sale mal, baja la mitad."), minimo=0, maximo=5, defecto=0.3),
+    c("prestigio", tr("Prestigio si sale bien"), "decimal", minimo=0, maximo=100, defecto=0), c("sonido", tr("Sonido al empezar"), ayuda=_SON_EVENTO)]}
 ESQUEMAS["prenda_hijo"] = {"titulo": tr("Prenda para los hijos"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
     c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre, con su artículo"), req=True, ayuda=tr("Como se dice: un anorak, unas botas de agua.")),
     c("etapas", tr("Edades a las que vale"), "textos", tr("Una por línea: bebe, nino, adolescente.")),
@@ -659,6 +853,40 @@ ESQUEMAS["programa_negocio_mas"] = {"titulo": tr("Forma de llevar un negocio nue
 ESQUEMAS["suceso_negocio_mas"] = {"titulo": tr("Suceso de un negocio nuevo"), "resumen": lambda d: d.get("texto", "?")[:60], "campos": [
     c("texto", tr("Lo que pasa"), req=True), c("ingreso", tr("Euros de más o de menos"), "entero", minimo=-10000000, maximo=10000000, defecto=0),
     c("prestigio", tr("Prestigio"), "decimal", minimo=-100, maximo=100, defecto=0)]}
+_SENALES = [("fiesta", tr("Hay fiesta en la ciudad")), ("lluvia", tr("Llueve")), ("tormenta", tr("Hay temporal")),
+            ("combustible", tr("El combustible está caro: cortes de carretera o huelga de transportes")), ("redada", tr("Mano dura: más patrullas por orden del ayuntamiento")),
+            ("turistas", tr("Hay turistas: un crucero o el verano")), ("rebajas", tr("Día de rebajas en las armerías")), ("escasez", tr("No llega género"))]
+ESQUEMAS["evento_mercado"] = {"titulo": tr("Suceso que mueve el mercado"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
+    c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("Lo que se dice en el mercado: Fiestas en la ciudad, Temporal.")),
+    c("senal", tr("Cuándo pasa"), "opcion", tr("Lo que tiene que estar pasando en el mundo; en un servidor lo dice el servidor."), ops=_SENALES, req=True, defecto="fiesta"),
+    c("casa", tr("Lo que cambian las casas, por ciento"), "entero", tr("Negativo: bajan."), minimo=-80, maximo=300, defecto=0),
+    c("negocio", tr("Lo que cambian los negocios, por ciento"), "entero", tr("Negativo: bajan."), minimo=-80, maximo=300, defecto=0),
+    c("arma", tr("Lo que cambian las armas, por ciento"), "entero", tr("Negativo: bajan."), minimo=-80, maximo=300, defecto=0),
+    c("vehiculo", tr("Lo que cambian los vehículos, por ciento"), "entero", tr("Negativo: bajan."), minimo=-80, maximo=300, defecto=0),
+    c("distritos", tr("Solo en estos distritos"), "textos", tr("Un identificador de barrio por línea (playa, sl_marina). Vacío: en todas partes."))]}
+ESQUEMAS["distrito_mercado"] = {"titulo": tr("Lo que vale un distrito"), "resumen": lambda d: "{i}: {p}".format(i=d.get("id", "?"), p=d.get("pct", 100)), "campos": [
+    c("id", tr("Identificador del barrio"), req=True, ayuda=tr("El del barrio en el mapa: centro, colina, sl_marina.")),
+    c("pct", tr("Precios allí, por ciento de lo normal"), "entero", tr("100: lo normal. 135: un 35 por ciento más caro."), minimo=10, maximo=1000, defecto=100)]}
+ESQUEMAS["venta_lugar"] = {"titulo": tr("Lo que le hace falta a un lugar de compra"), "resumen": lambda d: d.get("id", "?"), "campos": [
+    c("id", tr("Tipo de lugar"), req=True, ayuda=tr("El tipo de los lugares que se compran: casa, negocio, taller_armas, exportacion o contrabando. "
+                                                     "Un tipo que no esté en esta lista no se vende.")),
+    c("precio", tr("Hace falta un precio mayor que cero"), "si_no", tr("Sin precio, o con cero o menos, el lugar no se vende: su menú dice que no está en venta y por qué, "
+                                                                        "y al cargar el mod se avisa con la localidad y el lugar. Nunca se vende gratis."), defecto=True),
+    c("ingresos", tr("Hace falta lo que da al día, mayor que cero"), "si_no", tr("Para los negocios: sin lo que dan cada medianoche, no se venden."), defecto=False),
+    c("cero_no_se_vende", tr("Un precio cero escrito a propósito quiere decir que no se vende"), "si_no",
+      tr("Sin aviso: es lo que se hace con la casa del principio, que ya es tuya. Sin precio escrito, en cambio, sí se avisa."), defecto=False)]}
+ESQUEMAS["moneda"] = {"titulo": tr("La moneda"), "resumen": lambda d: "{n}, {p}".format(n=d.get("nombre", "?"), p=d.get("plural", "?")), "campos": [
+    c("id", tr("Identificador"), req=True, defecto="moneda", ayuda=tr("Déjalo en moneda: la de un mod, con el mismo identificador y lo que diga en Dónde vale, "
+                                                                       "sustituye a la del juego solo allí.")),
+    c("nombre", tr("Cómo se dice una"), req=True, ayuda=tr("En singular y en minúscula: euro, doblón, dólar.")),
+    c("plural", tr("Y varias"), ayuda=tr("En plural: euros, doblones, dólares. Vacío: lo mismo que una.")),
+    c("simbolo", tr("Símbolo"), ayuda=tr("El que se pone en las cantidades escritas con símbolo: €, $. Vacío: ninguno; donde una frase traía el símbolo, se dice el nombre.")),
+    c("decimales", tr("Decimales que se dicen"), "entero", tr("El dinero del juego va en unidades enteras: con 2, 15 se dice 15,00. 0: sin decimales, como el euro de serie."),
+      minimo=0, maximo=3, defecto=0),
+    c("separador_decimal", tr("Separador de los decimales"), ayuda=tr("Vacío: la coma.")),
+    c("separador_miles", tr("Separador de los miles"), ayuda=tr("Un punto, un espacio... Vacío: ninguno, como siempre: 1500.")),
+    c("formato", tr("Cómo se dice una cantidad"), ayuda=tr("Con {n}, la cifra; {nombre}, el nombre (una o varias, según la cifra), y {simbolo}, el símbolo: "
+                                                             "{simbolo}{n} dice $15. Vacío: la cifra y el nombre, 15 doblones."))]}
 ESQUEMAS["tipo_negocio_mas"] = {"titulo": tr("Clase de negocio nuevo"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
     c("id", tr("Identificador"), req=True, ayuda=tr("Lo que pone en «especial» el lugar del mapa que es de esta clase.")), c("nombre", tr("Nombre de la clase"), req=True),
     c("desc", tr("Qué es")), c("ilegal", tr("Del lado oscuro"), "si_no", defecto=False),
@@ -673,6 +901,14 @@ ESQUEMAS["tipo_negocio_mas"] = {"titulo": tr("Clase de negocio nuevo"), "resumen
     c("produccion_riesgo_pct", tr("Producción: probabilidad de redada cada noche"), "decimal", _PCT, minimo=0, maximo=100, defecto=0, grupo=tr("Producción")),
     c("produccion_multa", tr("Producción: multa de la redada"), "entero", minimo=0, maximo=10000000, defecto=0, grupo=tr("Producción")),
     c("produccion_sonido", tr("Producción: sonido"), "texto", _SON, grupo=tr("Producción")),
+    c("produccion_coste_noche", tr("Producción: lo que cuesta cada noche"), "entero", tr("Sueldos, luz, alquiler: se resta de lo que da cada noche, y si cuesta más de lo que da, "
+                                                                                       "se pierde dinero. 0: no cuesta nada, como los de serie."), minimo=0, maximo=10000000, defecto=0, grupo=tr("Producción")),
+    c("produccion_material", tr("Producción: el material que gasta"), "texto", tr("Cómo se dice: papel y tinta, piezas. Se compra en el menú del negocio, al por mayor."), grupo=tr("Producción")),
+    c("produccion_material_noche", tr("Producción: unidades de material cada noche"), "entero", tr("Sin ellas en el almacén, esa noche no se produce. 0: no gasta material."),
+      minimo=0, maximo=100000, defecto=0, grupo=tr("Producción")),
+    c("produccion_material_precio", tr("Producción: precio de cada unidad de material"), "entero", tr("Lo que cuesta al por mayor: lo que deja cada noche es lo que da menos el material y los gastos."),
+      minimo=0, maximo=1000000, defecto=0, grupo=tr("Producción")),
+    c("produccion_material_tope", tr("Producción: unidades que caben en el almacén"), "entero", tr("0: las de diez noches."), minimo=0, maximo=1000000, defecto=0, grupo=tr("Producción")),
     c("juegos", tr("Juegos del sitio"), "textos", tr("Uno por línea: tragaperras, ruleta, blackjack o poquer.")),
     c("servicios", tr("Servicios"), "lista", tr("Lo que se compra como cliente, o lo que hace el dueño."), sub="servicio_negocio_mas"),
     c("programas", tr("Formas de llevarlo"), "lista", tr("La primera es la de serie."), sub="programa_negocio_mas"),
@@ -681,15 +917,29 @@ ESQUEMAS["simbolo_tragaperras"] = {"titulo": tr("Símbolo o casilla de una traga
     c("id", tr("Identificador"), req=True), c("nombre", tr("Cómo se dice"), req=True),
     c("peso", tr("Lo a menudo que sale"), "decimal", tr("En relación con los demás."), minimo=0, maximo=1000, defecto=10),
     c("paga", tr("Veces la apuesta que paga"), "decimal", minimo=0, maximo=100000, defecto=0),
-    c("dispersa", tr("Estrella: da giros gratis en cualquier sitio"), "si_no", defecto=False), c("bote", tr("Corona: tres se llevan el bote"), "si_no", defecto=False)]}
+    c("dispersa", tr("Estrella: da giros gratis en cualquier sitio"), "si_no", defecto=False), c("bote", tr("Corona: tres se llevan el bote"), "si_no", defecto=False),
+    c("avanza", tr("Hace avanzar la historia"), "si_no", tr("Solo en las máquinas con historia: cada uno que sale cuenta para el capítulo, y no paga."), defecto=False)]}
+ESQUEMAS["capitulo_tragaperras"] = {"titulo": tr("Capítulo de una tragaperras con historia"), "resumen": lambda d: d.get("titulo", "?"), "campos": [
+    c("titulo", tr("Título"), req=True), c("texto", tr("Lo que se narra al completarlo"), "largo", req=True),
+    c("bonus", tr("Su premio"), "opcion", ops=[("cofres", tr("elegir uno con premio escondido")), ("giros", tr("giros gratis con multiplicador"))], defecto="cofres"),
+    c("premios", tr("Premios escondidos, en veces la apuesta"), "textos", tr("Con elegir: uno por línea, uno por cada cosa que se elige.")),
+    c("giros", tr("Giros gratis"), "entero", minimo=1, maximo=100, defecto=5), c("multiplica", tr("Lo que multiplican los giros gratis"), "entero", minimo=1, maximo=20, defecto=2)]}
 ESQUEMAS["maquina_tragaperras"] = {"titulo": tr("Tragaperras"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
     c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("desc", tr("Cómo se juega"), req=True),
     c("modo", tr("Forma de jugar"), "opcion", ops=[("clasica", tr("clásica")), ("retener", tr("retener rodillos")), ("lineas", tr("cinco rodillos por líneas")),
-                                                   ("rueda", tr("rueda de la fortuna")), ("escalera", tr("escalera: doblar a alto o bajo")), ("bote", tr("con bote"))], req=True),
+                                                   ("rueda", tr("rueda de la fortuna")), ("escalera", tr("escalera: doblar a alto o bajo")), ("bote", tr("con bote")),
+                                                   ("historia", tr("con historia por capítulos"))], req=True),
     c("apuestas", tr("Apuestas"), "textos", tr("Una por línea, en euros.")), c("lineas", tr("Líneas que se pueden jugar"), "textos", tr("Solo en la de cinco rodillos. Una por línea: 1, 5, 10.")),
     c("dobles", tr("Veces la apuesta que paga una pareja"), "decimal", minimo=0, maximo=1000, defecto=2),
     c("sitios", tr("Dónde está"), "textos", tr("Uno por línea: una clase de sitio (bar, taberna, casino, recreativo, feria) o el identificador de un lugar.")),
-    c("simbolos", tr("Símbolos o casillas"), "lista", sub="simbolo_tragaperras", req=True)]}
+    c("simbolos", tr("Símbolos o casillas"), "lista", sub="simbolo_tragaperras", req=True),
+    c("pista", tr("Con historia: cómo se dicen los símbolos que la hacen avanzar"), ayuda=tr("En plural: «trozos de mapa», «pistas»...")),
+    c("pasos", tr("Con historia: cuántos hacen falta para cada capítulo"), "entero", minimo=1, maximo=50, defecto=4),
+    c("prologo", tr("Con historia: lo que se cuenta la primera vez"), "largo"),
+    c("capitulos", tr("Con historia: los capítulos"), "lista", tr("En orden. Tras el último, el final y la historia vuelve a empezar."), sub="capitulo_tragaperras"),
+    c("cofres", tr("Con historia: entre qué se elige"), "textos", tr("Uno por línea: «el cofre de la izquierda»...")),
+    c("final", tr("Con historia: el final"), "largo"),
+    c("premio_final", tr("Con historia: premio del final, en veces la apuesta"), "entero", minimo=0, maximo=100000, defecto=50)]}
 ESQUEMAS["apertura"] = {"titulo": tr("Lo que abre una localidad"), "resumen": lambda d: d.get("mapa", "?"), "campos": [
     c("id", tr("Identificador"), req=True), c("mapa", tr("La localidad"), "ref", ref="mapa", req=True),
     c("requiere", tr("Lo que hace falta"), "opcion", ops=[("barco", tr("tener un barco")), ("misiones", tr("misiones completadas")), ("dinero", tr("dinero ahorrado"))], req=True),
@@ -716,7 +966,19 @@ SECCIONES = [("joyas_puestas", _TITULOS["joyas_puestas"], "ajuste_joyas_puestas"
              ("ninera", _TITULOS["ninera"], "ajuste_ninera"), ("ropa_hijos", _TITULOS["ropa_hijos"], "ajuste_ropa_hijos"),
              ("prendas_hijos", tr("La ropa de tus hijos: las prendas"), "prenda_hijo"),
              ("clientela", _TITULOS["clientela"], "ajuste_clientela"),
+             ("afluencia", _TITULOS["afluencia"], "ajuste_afluencia"),
+             ("tratos_hampa", _TITULOS["tratos_hampa"], "ajuste_tratos_hampa"),
+             ("coaliciones_bandas", _TITULOS["coaliciones_bandas"], "ajuste_coaliciones_bandas"),
+             ("asociacion_bandas", _TITULOS["asociacion_bandas"], "ajuste_asociacion_bandas"),
+             ("afluencia_negocios", tr("Cuánta gente entra en tus negocios: cada clase"), "tipo_afluencia"),
+             ("eventos_negocio", tr("Los eventos que se organizan en tus negocios"), "evento_negocio"),
+             ("llamar_encargado", _TITULOS["llamar_encargado"], "ajuste_llamar_encargado"),
+             ("mercado_precios", _TITULOS["mercado_precios"], "ajuste_mercado_precios"),
+             ("eventos_mercado", tr("El mercado: los sucesos que mueven los precios"), "evento_mercado"),
+             ("distritos_mercado", tr("El mercado: lo que vale cada distrito"), "distrito_mercado"),
              ("negocios_mas", _TITULOS["negocios_mas"], "ajuste_negocios_mas"), ("tipos_negocio_mas", tr("Los negocios nuevos: cada clase"), "tipo_negocio_mas"),
+             ("moneda", tr("La moneda: cómo se dice el dinero en cada localidad o época"), "moneda"),
+             ("venta_lugares", tr("Lo que les hace falta a las casas y los negocios para venderse"), "venta_lugar"),
              ("banda_negocios", _TITULOS["banda_negocios"], "ajuste_banda_negocios"),
              ("banda_viva", _TITULOS["banda_viva"], "ajuste_banda_viva"), ("banda_tareas", _TITULOS["banda_tareas"], "ajuste_banda_tareas"),
              ("banda_romance", _TITULOS["banda_romance"], "ajuste_banda_romance"), ("banda_chofer", _TITULOS["banda_chofer"], "ajuste_banda_chofer"),

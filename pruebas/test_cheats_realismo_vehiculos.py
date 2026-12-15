@@ -287,11 +287,34 @@ def test_guardar_en_hangar_no_restaura_altura_ni_despegue_antiguos(robot):
     v = _veh(p,"helicoptero")
     v._rv_retomar_alt = 80.
     d = RV.guardar_vehiculo(v,{})
+    assert "vuelo_fisico" not in d and "rv_movimiento" not in d
     otro = _veh(p,"helicoptero")
     otro.alt,otro.fase = 0.,"tierra"
     RV.cargar_vehiculo(otro,json.loads(json.dumps(d)))
     assert otro.alt == 0 and otro.fase == "tierra" and not hasattr(otro,"_rv_retomar_alt")
     assert otro.queroseno == v.queroseno
+
+
+@pytest.mark.parametrize("modelo", ["helicoptero", "avioneta"])
+def test_ficha_antigua_solo_recupera_el_vuelo_para_un_actor_en_movimiento(robot, modelo):
+    p = _partida(robot, vuelo_combustible=True)
+    v = _veh(p, modelo)
+    v.fase, v._vl_vel_caida, v._rv_retomar_alt = "caida_libre", 12., 80.
+    d = json.loads(json.dumps(RV.guardar_vehiculo(v, {}, movimiento=True)))
+    assert d["vuelo_fisico"]["alt"] == 30. and d["rv_movimiento"]["_rv_retomar_alt"] == 80.
+
+    guardado = _veh(p, modelo)
+    guardado.alt, guardado.fase, guardado.queroseno = 0., "tierra", 0.
+    RV.cargar_vehiculo(guardado, d)
+    assert (guardado.alt, guardado.fase, guardado.queroseno) == (0., "tierra", 80.)
+    assert not hasattr(guardado, "_rv_retomar_alt") and not getattr(guardado, "_vl_vel_caida", 0.)
+
+    activo = _veh(p, modelo)
+    activo.alt, activo.fase = 0., "tierra"
+    RV.cargar_vehiculo(activo, d, movimiento=True)
+    assert (activo.alt, activo.fase, activo._vl_vel_caida, activo._rv_retomar_alt) == (30., "caida_libre", 12., 80.)
+    RV.guardar_vehiculo(guardado, d)
+    assert "vuelo_fisico" not in d and "rv_movimiento" not in d
 
 
 def test_hangar_repostado_y_revisado_prevalece_sobre_copia_auxiliar_al_sacar(robot):

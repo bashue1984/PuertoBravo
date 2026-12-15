@@ -2,8 +2,11 @@
 
     .venv\\Scripts\\python.exe herramientas\\preparar_carpeta_servidor.py --guia
         Reescribe en cada guía del servidor que haya (data\\docs\\servidor_es.html, servidor_en.html...) el apartado de
-        las opciones y la lista de órdenes, que salen de la descripción de las opciones (servidor\\opciones.py) y de las
-        órdenes del servidor, en el idioma de esa guía. Así ninguna guía se queda atrás.
+        las opciones, la lista de órdenes y la tabla de lo que se juega en línea, sistema a sistema, que salen de la
+        descripción de las opciones (servidor\\opciones.py), de las órdenes del servidor y de la lista del juego
+        (data\\datos\\contenido_en_linea.json, servidor\\paridad.py), en el idioma de esa guía. La tabla va entre las
+        marcas PARIDAD:INICIO y PARIDAD:FIN si la guía las tiene; si no, al final del apartado de las opciones. Así
+        ninguna guía se queda atrás.
 
     .venv\\Scripts\\python.exe herramientas\\preparar_carpeta_servidor.py dist\\PuertoBravo
         Crea dist\\PuertoBravo\\servidor con todo lo que hace falta para montar un servidor de cualquier manera:
@@ -31,7 +34,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
-from servidor import idioma, opciones          # noqa: E402
+from servidor import idioma, opciones, paridad          # noqa: E402
 from servidor.nucleo import Servidor           # noqa: E402
 
 DOCS = os.path.join(RAIZ, "data", "docs")
@@ -62,7 +65,7 @@ def html_ordenes():
 
 
 def _generado_aqui():
-    return {"OPCIONES": opciones.html_opciones(3), "ORDENES": html_ordenes(), "conf": opciones.texto_conf()}
+    return {"OPCIONES": opciones.html_opciones(3), "ORDENES": html_ordenes(), "PARIDAD": paridad.html_paridad(3), "conf": opciones.texto_conf()}
 
 
 _hechos = {}
@@ -100,13 +103,16 @@ def guias(carpeta=DOCS, prefijo="servidor"):
 
 def poner_bloques(texto, cod=idioma.ORIGEN):
     """Devuelve el texto de una guía con los apartados generados al día, en el idioma ``cod``."""
-    hecho = generado(cod)
-    for nombre in ("OPCIONES", "ORDENES"):
+    hecho = dict(generado(cod))
+    con_paridad = "<!-- PARIDAD:INICIO -->" in texto and "<!-- PARIDAD:FIN -->" in texto
+    if not con_paridad and hecho.get("PARIDAD"):                 # sin sus marcas, la tabla va al final de las opciones
+        hecho["OPCIONES"] = hecho["OPCIONES"] + "\n" + hecho["PARIDAD"]
+    for nombre in ("OPCIONES", "ORDENES") + (("PARIDAD",) if con_paridad else ()):
         inicio, fin = "<!-- %s:INICIO -->" % nombre, "<!-- %s:FIN -->" % nombre
         if inicio not in texto or fin not in texto:
             raise ValueError("A la guía del servidor le faltan las marcas %s y %s." % (inicio, fin))
         a, b = texto.index(inicio) + len(inicio), texto.index(fin)
-        texto = texto[:a] + "\n" + hecho[nombre] + "\n" + texto[b:]
+        texto = texto[:a] + "\n" + hecho.get(nombre, "") + "\n" + texto[b:]
     return texto
 
 

@@ -2,6 +2,7 @@
 from .i18n import tr
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
+from . import conocidos_mas
 
 
 def conversar(p, q):
@@ -90,6 +91,7 @@ def conversar(p, q):
                  Opcion(tr("Pedirle un favor"), favor, ayuda=tr("Hace falta confianza, y uno al día por persona. Lo que haga depende de cómo estés: si te busca la policía con poco nivel, te esconde; "
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
+        lista += p.sis.veteranos_campanas.opciones(q)
         lista += familia_cuidados.opciones_persona(p, q)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor:
@@ -130,12 +132,11 @@ def conversar(p, q):
 
 def conocidos(p):
     app = p.app
-    j = p.j
 
     def ops():
         familia_origen.preparar(p)
         lista = []
-        for k in reversed(j.conocidos):
+        for k in reversed(CV.conocidos(p)):
             if k.get("familia_id"):
                 lista += familia_origen.opciones_contacto(p, k, lambda: m)
                 continue
@@ -145,6 +146,7 @@ def conocidos(p):
                                 (lambda k=k: app.decir(p.llamar_conocido(k), True)), ayuda=tr("Intro para llamar. Cada día te cuenta una cosa.")))
             lista.append(Opcion(tr('Quedar con {nombre} para tomar algo').format(nombre=(k['nombre'])), (lambda k=k: encuentros.menu_quedar_conocido(p, k)),
                                 ayuda=tr("Eliges la hora y quedáis en un bar de su localidad. Si vas, invitas tú, os hacéis más amigos, se te sube el ánimo y te cuenta lo que se dice por ahí.")))
+            lista += conocidos_mas.opcion(p, k)                  # mensajes, regalos, echarle una mano y favores (conocidos_mas.py)
         if not lista:
             lista = [Opcion(tr("Aún no tienes conocidos. Habla con la gente de la calle con la tecla J y, cuando le caigas bien a alguien, pídele el número"),
                             ayuda=tr("Tus conocidos aparecen aquí: puedes llamarlos y quedar con ellos para tomar algo."))]
@@ -371,7 +373,7 @@ def local(app):
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)
 from . import ia
-from . import familia_cuidados, familia_origen
+from . import familia_cuidados, familia_origen, contactos_vivos as CV
 from . import menus_mente_vida
 from . import encuentros
 

@@ -16,7 +16,8 @@ import re
 
 import pygame
 
-from . import rutas
+from . import rutas, movimiento_modos as MM
+from .pantallas_mando import PANTALLA, INTERIOR as INTERIOR
 from . import i18n
 from .menus import Dialogo, Menu, Opcion
 
@@ -216,14 +217,9 @@ POR_DEFECTO = {
 }
 MENU = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "x": K.K_PERIOD, "lb": K.K_PAGEUP, "rb": K.K_PAGEDOWN, "back": K.K_TAB,
         "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT}
-PANTALLA = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "x": K.K_TAB, "y": K.K_n, "lb": K.K_HOME, "rb": K.K_d, "back": K.K_F1,
-            "rt": K.K_SPACE, "arriba": K.K_UP, "abajo": K.K_DOWN, "izquierda": K.K_LEFT, "derecha": K.K_RIGHT,
-            "l3": K.K_PAGEUP, "r3": K.K_PAGEDOWN}          # repasar los mensajes, también al recorrer un local por dentro (1.8.5)
 # Pantallas con teclas propias (1.8.4): las de siempre y, en los botones que allí quedan libres, las suyas.
 # Las faenas de la mina, el campo y el ferry (faenas.py): R descansa, H la bocina, A la megafonía, W cómo vas.
 FAENA = dict(PANTALLA, lt=K.K_r, lb=K.K_h, rb=K.K_a, r3=K.K_w)
-# Una casa, un local o una tienda por dentro (sistemas.py): el móvil, el estado, la hora, el cuerpo y el portátil.
-INTERIOR = dict(PANTALLA, lt=K.K_m, lb=K.K_v, rb=K.K_t, l3=(K.K_v, S), r3=(K.K_m, S))
 # La lista de lugares (menus_juego.py): F2, el horario del sitio elegido.
 MENU_LUGARES = dict(MENU, rt=K.K_F2)
 PALANCAS_AYUDA = {
@@ -323,6 +319,7 @@ MENU_ACCIONES = [
     (tr("Dónde está tu vehículo, y marcarlo en el GPS"), K.K_l, S, "ambos", None, tr("El último que has usado. Si tienes más, están en el móvil, en Mis vehículos."), False),
     (tr("Dónde estoy, con las coordenadas"), K.K_c, S, "ambos", None, None, False),
     (tr("Cambiar el filtro del radar"), K.K_F6, 0, "ambos", None, tr("Todo, solo lugares, solo vehículos, solo personas o solo objetos."), False),
+    (tr("Volver al filtro anterior del radar"), K.K_F6, S, "ambos", None, None, False),
     (tr("Lo que tienes a los cuatro lados"), K.K_k, S, "ambos", None, tr("Lo más importante delante, a la derecha, detrás y a la izquierda, con su distancia, y un toque desde cada lado."), False),
     (tr("Cómo va el enemigo fijado"), K.K_HOME, 0, "ambos", None, None, False),
     (tr("Velocidad fija: fijarla o soltarla"), K.K_END, 0, "coche", None, tr("En conducción asistida, deja el coche a la velocidad que llevas, sin mantener el acelerador."), False),
@@ -345,6 +342,10 @@ MENU_ACCIONES = [
     (tr("Pregúntale al juego"), K.K_F1, S, "ambos", None, tr("Escribes lo que quieres saber y el juego lo busca en la ayuda."), False),
     (tr("Poner una marca en el registro de la sesión"), K.K_F12, 0, "ambos", None, tr("Para cuando notes algo raro: quien revise el registro sabrá en qué momento fue."), False),
     (tr("Reír con la voz del personaje"), K.K_h, 0, "pie", None, tr("Una risa breve; espera a que termine antes de repetir."), False),
+    # al final, para que la R, el punto y la coma sin Alt sigan encontrando antes lo suyo (aquí solo se mira Mayúsculas y Control)
+    (tr("Volver a la emisora anterior"), K.K_r, pygame.KMOD_ALT, "ambos", "radio", tr("En la radio del vehículo o en el reproductor con auriculares puesto."), True),
+    (tr("Mi música: canción siguiente"), K.K_PERIOD, pygame.KMOD_ALT, "ambos", "radio", tr("Cuando suena Mi música en la radio del vehículo o en los auriculares. El menú no se cierra."), True),
+    (tr("Mi música: canción anterior"), K.K_COMMA, pygame.KMOD_ALT, "ambos", "radio", None, True),
 ]
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que
 # tener botón, combinación o sitio en el menú de acciones, o estar aquí con su razón.
@@ -395,6 +396,8 @@ def _condicion(p, cual):
         return bool(getattr(p, "caida", None)) or (bool(j.veh and j.veh.modelo.get("vuela")) and j.paracaidas > 0)
     if cual == "ventanillas":
         return ventanillas.tiene(p)
+    if cual == "radio":
+        return p.sis.radio_propia.suena()
     if cual == "mar_o_sirena":
         return bool(getattr(p, 'pesca', None)) or p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
     return True
@@ -672,6 +675,9 @@ class Mando:
         cima = self.app.pila[-1]
         if isinstance(cima, Partida):
             return "coche" if cima.j.veh else "pie"
+        p = getattr(self.app, "partida", None)
+        if p is not None and MM.controlador(p) is cima:
+            return "coche" if p.j.veh else "pie"
         if isinstance(cima, (Menu, Dialogo)):
             return "menu"
         return "pantalla"
@@ -704,6 +710,9 @@ class Mando:
         valor = max(-1.0, min(1.0, valor))
         antes = self.ejes[nombre]
         self.ejes[nombre] = valor
+        retenida = getattr(self, "_direccion_retenida", None)
+        if nombre in ("lx", "ly") and retenida is not None and MM.palanca(self) != retenida:
+            self._direccion_retenida = None  # También ve un centro y nueva pulsación entre fotogramas.
         if nombre in ("lt", "rt"):              # los gatillos se tratan como botones
             if antes < 0.3 <= valor:
                 self.boton(nombre, True)
@@ -711,10 +720,11 @@ class Mando:
                 self.boton(nombre, False)
 
     def boton(self, b, abajo):
-        if b is None:
+        if b is None or abajo and b in self.pulsados:
             return
         ctx = self.contexto()
         if not abajo:
+            getattr(self, "_botones_retenidos", set()).discard(b)
             self.pulsados.discard(b)
             self._de_combo.discard(b)
             if b == COMBINAR and self._combinar_pendiente:
@@ -746,7 +756,7 @@ class Mando:
         self._accion(self.mapa[ctx].get(b, "nada"), ctx)
 
     def _accion(self, accion, ctx):
-        p = self.app.pila[-1]
+        p = self.app.partida if ctx in ("pie", "coche") else self.app.pila[-1]
         if accion == "menu_acciones":
             menu_acciones(self.app)
             return
@@ -762,10 +772,16 @@ class Mando:
             if accion == "recargar" and hasattr(p, "recargar"):     # al volante la R es la radio: el botón recarga de verdad
                 p.recargar()
                 return
-        _, key, mod, _ = ACCIONES[accion]
+        _, key, mod, mantener = ACCIONES[accion]
         if key is not None:
+            if mantener and key in MM.FLECHAS:
+                notificadas = getattr(self, "_direcciones_notificadas", set())
+                self._direcciones_notificadas = notificadas | {key}
             self.app.evento_tecla(_Ev(key, mod))
-            self.app.teclas.discard(key)
+            if mantener and key in MM.FLECHAS:
+                self.mis_teclas.add(key)
+            else:
+                self.app.teclas.discard(key)
 
     # ------------------------------------------------------------- por fotograma
     def _toque(self, clave, valor, tecla_neg, tecla_pos, umbral=0.6):
@@ -785,6 +801,11 @@ class Mando:
         app = self.app
         ctx = self.contexto()
         lx, ly, rx, ry = self.ejes["lx"], -self.ejes["ly"], self.ejes["rx"], -self.ejes["ry"]     # arriba positivo
+        retenida = getattr(self, "_direccion_retenida", None)
+        if retenida is not None and MM.palanca(self) != retenida:
+            self._direccion_retenida = retenida = None
+        if ctx in ("pie", "coche") and retenida is not None:
+            lx = ly = 0.
         quiero = set()
         if ctx in ("menu", "pantalla"):
             # palanca izquierda como cruceta, con repetición al mantenerla
@@ -805,9 +826,13 @@ class Mando:
                     self.t_rep = 0.14
                     self._tecla(d)
         elif ctx == "pie":
-            p = app.pila[-1]
+            p = app.partida
             mag = math.hypot(lx, ly)
-            if p.cfg["movimiento"] == "brujula":
+            if MM.cardinal(p) and MM.modo(p) != "pie":
+                if max(abs(lx), abs(ly)) >= self.ZONA:
+                    quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
+                               else (K.K_RIGHT if lx > 0 else K.K_LEFT))
+            elif MM.cardinal(p):
                 if mag >= self.ZONA:
                     ang = math.degrees(math.atan2(lx, ly)) % 360
                     sector = int((ang + 22.5) // 45) % 8
@@ -835,8 +860,12 @@ class Mando:
                 self._toque("rx", rx, K.K_a, K.K_d)
                 self._toque("ry", 0.0, K.K_s, K.K_w)
         elif ctx == "coche":
-            p = app.pila[-1]
-            if p.modo_asistido():
+            p = app.partida
+            if MM.cardinal(p):
+                if max(abs(lx), abs(ly)) >= self.ZONA:
+                    quiero.add((K.K_UP if ly > 0 else K.K_DOWN) if abs(ly) >= abs(lx)
+                               else (K.K_RIGHT if lx > 0 else K.K_LEFT))
+            elif p.modo_asistido():
                 self._toque("lx", lx, K.K_LEFT, K.K_RIGHT)
             else:
                 if lx <= -self.ZONA:
@@ -851,7 +880,7 @@ class Mando:
                 n = self._toque("vry", ry, K.K_p, K.K_r)
             # palanca izquierda arriba, de un toque: el nitro (issue 58)
             est = self.flick.get("nitro", 0)
-            nuevo = 1 if ly >= 0.8 and ly > abs(lx) else 0 if ly < 0.3 else est
+            nuevo = 0 if MM.cardinal(p) else 1 if ly >= 0.8 and ly > abs(lx) else 0 if ly < 0.3 else est
             if nuevo != est:
                 self.flick["nitro"] = nuevo
                 if nuevo:
@@ -859,7 +888,7 @@ class Mando:
         # botones que se mantienen (acelerar, frenar, disparar...)
         if ctx in ("pie", "coche"):
             for b in self.pulsados:
-                if b in self._de_combo or (b == COMBINAR and self._combinar_pendiente):
+                if b in getattr(self, "_botones_retenidos", set()) or b in self._de_combo or (b == COMBINAR and self._combinar_pendiente):
                     continue
                 accion = self.mapa[ctx].get(b, "nada")
                 _, key, mod, mantener = ACCIONES[accion]
@@ -867,8 +896,13 @@ class Mando:
                     quiero.add(key)
         for k in self.mis_teclas - quiero:
             app.teclas.discard(k)
+        notificadas = getattr(self, "_direcciones_notificadas", set())
+        for k in MM.ORDEN:
+            if k in quiero - self.mis_teclas - notificadas:
+                app.evento_tecla(_Ev(k))
         for k in quiero:
             app.teclas.add(k)
+        self._direcciones_notificadas = set()
         self.mis_teclas = quiero
 
     # -------------------------------------------------------------------- ayuda
@@ -881,7 +915,11 @@ class Mando:
                     a = self.mapa[c].get(b, "nada")
                     if a != "nada":
                         out.append(f"{titulos[c]}. {self.nombre_boton(b).capitalize()}: {ACCIONES[a][0]}.")
-            for linea in PALANCAS_AYUDA.get(c, []):
+            lineas = PALANCAS_AYUDA.get(c, [])
+            p = getattr(self.app, "partida", None)
+            if c == "coche" and p is not None and MM.cardinal(p):
+                lineas = lineas[1:-1]  # El rumbo cardinal sustituye al volante y al gesto del nitro.
+            for linea in lineas:
                 out.append(f"{titulos[c]}. {rellenar(linea)}.")             # con la nomenclatura de ahora (1.8.4)
             if c + "_combo" in self.mapa:
                 mod = self.nombre_boton(COMBINAR).capitalize()
@@ -891,6 +929,9 @@ class Mando:
                     if a != "nada" and b != COMBINAR and (a, b in ("touchpad", "misc")) not in vistas:
                         vistas.add((a, b in ("touchpad", "misc")))
                         out.append(tr('{v}. {mod}, mantenido, más {nombre_boton}: {v2}.').format(v=(titulos[c]), mod=(mod), nombre_boton=(self.nombre_boton(b)), v2=(ACCIONES[a][0])))
+        p = getattr(self.app, "partida", None)
+        if p is not None and MM.cardinal(p) and MM.modo(p) != "pie":
+            out.append(tr("Con brújula al conducir, nadar o volar, la palanca izquierda elige un único punto cardinal. El eje dominante gana; los empates son verticales. Soltar permite perder velocidad sin cambiar el rumbo. Los botones asignados a arriba y abajo también son direcciones cardinales. En conducción con brújula, el gesto de la palanca hacia delante no activa el nitro; usa su acción asignada."))
         return out
 
 
@@ -945,7 +986,8 @@ def _sin_articulos():
 
 def _en_menu_acciones(mapa, key, mod, contexto):
     """Si esa tecla (con su modificador) está en el menú de acciones, «menu:entrada:botón que lo abre». None si no."""
-    i = next((n for n, e in enumerate(MENU_ACCIONES) if e[1] == key and (e[2] & (S | C)) == (mod & (S | C)) and e[3] in ("ambos", contexto)), None)
+    m = S | C | K.KMOD_ALT                                        # Alt R, Alt punto y Alt coma: la radio, solo en este menú
+    i = next((n for n, e in enumerate(MENU_ACCIONES) if e[1] == key and (e[2] & m) == (mod & m) and e[3] in ("ambos", contexto)), None)
     if i is None:
         return None
     b = next((b for b in ORDEN_BOTONES if mapa.get(contexto, {}).get(b) == "menu_acciones"), None)
@@ -957,7 +999,7 @@ def _en_menu_acciones(mapa, key, mod, contexto):
 def _boton_de(mapa, key, mod, contexto, frase, tipo, con_menu=False):
     """El botón que hace lo mismo que esa tecla. None si ninguno, o si no se sabe cuál de sus dos usos es.
     Con con_menu, lo que solo está en el menú de acciones (Control G, Mayúsculas O) se dice con su entrada de ese menú."""
-    acciones = [a for a, d in ACCIONES.items() if d[1] == key and (d[2] & (S | C)) == (mod & (S | C)) and a != "nada"]
+    acciones = [a for a, d in ACCIONES.items() if d[1] == key and (d[2] & (S | C)) == (mod & (S | C)) and a != "nada" and not mod & K.KMOD_ALT]
     if not acciones:
         return _en_menu_acciones(mapa, key, mod, contexto) if con_menu else None
     if len(acciones) > 1:
@@ -988,7 +1030,7 @@ def _frase(tipo, b):
     return _frase_boton(tipo, b)
 
 
-def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
+def _textos_mando_es(texto, mapa, tipo="xbox", contexto="pie"):
     """Cambia en una frase las teclas por los botones del mando que hacen lo mismo. Lo que no tiene botón se deja como está,
     porque el teclado sigue funcionando con el mando conectado."""
     import re
@@ -1416,9 +1458,6 @@ def _textos_mando_pl(texto, mapa, tipo="xbox", contexto="pie"):
         return frase
 
     return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
-
-
-_textos_mando_es = textos_mando
 
 
 def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):

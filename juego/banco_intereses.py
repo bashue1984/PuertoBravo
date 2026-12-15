@@ -8,14 +8,20 @@ de serie, el interés va por tramos (menos cuanto más tienes) y tiene un tope a
 - «generosos»: como antes de la 1.8.5, para quien lo prefiera.
 - «no»: el banco no da intereses.
 
-Lo llama Extras.cobrar_banco cada medianoche. Los números están en los datos (evolucion.json, sección intereses_banco).
+Lo llama Extras.cobrar_banco cada medianoche. Lo que te da se dice en el parte de la noche («El banco te ha dado...»),
+salvo con la opción «aviso_intereses» apagada, y el banco recuerda lo que te dio la última vez (j.banco_intereses, que se
+guarda con la partida y con el personaje en línea). Los números y la frase están en los datos (evolucion.json, sección
+intereses_banco).
 """
 from .i18n import tr
 from .ajustes import Ajustes
+from .formato import euros
 
 AJ = Ajustes("intereses_banco", {
     "tramo_1": 20000, "tasa_1": 0.3, "tramo_2": 200000, "tasa_2": 0.1, "tasa_3": 0.0, "tope_dia": 300, "prestigio": 75, "prestigio_pct": 50,
     "antes": 0.5, "antes_prestigio": 1.0,
+}, {
+    "frases_cobrados": [tr("El banco te ha dado {euros} de intereses.")],
 }, cero=("tasa_1", "tasa_2", "tasa_3", "prestigio_pct"))
 
 MODOS = ("realistas", "generosos", "no")
@@ -46,11 +52,45 @@ def interes(p, saldo, prestigio):
     return int(min(i, AJ("tope_dia")))
 
 
-def opciones(lista_p):
+def avisar(p):
+    try:
+        return bool(p.cfg["aviso_intereses"])
+    except (KeyError, TypeError, AttributeError):
+        return True
+
+
+def cobrados(p, n):
+    """El banco acaba de dar n euros: se apunta y se dice (a medianoche, dentro del parte de la noche)."""
+    p.j.banco_intereses.ultimo = int(n)
+    p.j.banco_intereses.dia = int(getattr(p, "dia", -1))
+    if avisar(p):
+        p.decir(AJ.frase("frases_cobrados", euros=euros(int(n))))
+
+
+def ultimo_txt(p):
+    """Lo que dice el banco de sus últimos intereses."""
+    e = p.j.banco_intereses
+    if modo(p) == "no":
+        return tr("Intereses: este banco no da intereses. Se cambia en Opciones, Vida, reputación y consecuencias")
+    if e.ultimo <= 0:
+        return tr("Intereses: todavía no te ha dado ninguno. Los da cada medianoche si tienes dinero en la cuenta")
+    hace = int(getattr(p, "dia", e.dia)) - int(e.dia)
+    if hace <= 0:
+        return tr("Intereses: esta medianoche te ha dado {euros}").format(euros=euros(e.ultimo))
+    if hace == 1:
+        return tr("Intereses: la última vez te dio {euros}, ayer").format(euros=euros(e.ultimo))
+    return tr("Intereses: la última vez te dio {euros}, hace {n} días").format(euros=euros(e.ultimo), n=hace)
+
+
+def opciones(lista_p, si_no):
     return [lista_p("intereses_banco", tr("Intereses del banco"),
                     {"realistas": tr("realistas, por tramos y con tope"), "generosos": tr("generosos, como antes"), "no": tr("sin intereses")},
                     tr("Lo que te da el banco cada medianoche por el dinero que tienes en él. Con realistas, que es lo de serie, el {t1} por ciento hasta {e1} euros, "
                        "el {t2} por ciento de ahí hasta {e2} y nada más allá, con un tope de {tope} euros al día; con mucho prestigio, la mitad más. Con generosos, como antes "
                        "de esta versión: el medio por ciento de todo, o el uno con mucho prestigio, sin tope, y el dinero se dobla solo en unos meses de juego. Con sin "
                        "intereses, el banco solo guarda.").format(t1=("%g" % AJ("tasa_1")).replace(".", ","), e1=AJ.entero("tramo_1"),
-                                                                  t2=("%g" % AJ("tasa_2")).replace(".", ","), e2=AJ.entero("tramo_2"), tope=AJ.entero("tope_dia")))]
+                                                                  t2=("%g" % AJ("tasa_2")).replace(".", ","), e2=AJ.entero("tramo_2"), tope=AJ.entero("tope_dia"))),
+            si_no("aviso_intereses", tr("Decir los intereses del banco"),
+                  tr("Con sí, que es lo de serie, cada medianoche en que el banco te da intereses se dice en el parte de la noche, por ejemplo «El banco te ha "
+                     "dado 60 euros de intereses». Con no, se suman igual pero en silencio. Lo que te dio la última vez lo dice siempre el banco, junto al "
+                     "saldo. También en línea."))]

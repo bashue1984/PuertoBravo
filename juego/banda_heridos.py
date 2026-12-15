@@ -17,6 +17,7 @@ Subsistema p.sis.heridos. No guarda nada en la partida: es cosa del tiroteo. Los
 import random
 
 from .i18n import tr
+from . import nucleo_estado as NE, nucleo_combate as NC, justicia_npc as J, nucleo_banda as NB, nucleo_baja as NM
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 
@@ -55,7 +56,7 @@ class Heridos(Subsistema):
         if self.modo() == "no" or p.j.veh or not AJ("blanco_pct"):
             return False
         cerca = [a for a in p.personas if a.tipo == "aliado" and not a.muerto and a.dist(enemigo.x, enemigo.y) <= alcance
-                 and (not self.noqueado(a) or self.modo() == "realista")]
+                 and not NE.unidos(p, enemigo, a) and (not self.noqueado(a) or self.modo() == "realista")]
         if not cerca:
             return False
         a = min(cerca, key=lambda x: x.dist(enemigo.x, enemigo.y))
@@ -65,17 +66,21 @@ class Heridos(Subsistema):
             pct /= 3.0                                           # en el suelo es peor blanco: casi siempre siguen contigo
         if random.random() * 100 >= pct:
             return False
+        J.registrar(p, enemigo, a, tipo="ataque")
+        if NC.ataque(p, enemigo, a, arma):
+            return True
         prob = getattr(enemigo, "punteria", 0.5) * (1.0 - 0.6 * d / max(1.0, alcance))
         if random.random() < prob:
             p.son("bala_impacto", xy=(a.x, a.y), ref=6, maxd=60, vol=0.7)
-            self.herir(a, float(arma.get("dano", 20)) * AJ("dano_pct") / 100.0)
+            self.herir(a, float(arma.get("dano", 20)) * AJ("dano_pct") / 100.0, autor=enemigo)
         else:
             p.son("bala_silbido", xy=(a.x, a.y), ref=6, maxd=40, vol=0.5)
         return True
 
-    def herir(self, a, dano):
+    def herir(self, a, dano, autor=None):
         """Uno de los tuyos recibe un golpe del enemigo."""
         p = self.p
+        dano = NE.limitar_dano(p, a, NC.golpe(p, autor, a, dano), autor)
         if a.muerto or dano <= 0:
             return
         if not getattr(a, "salud_max", 0):
@@ -84,6 +89,7 @@ class Heridos(Subsistema):
             if self.modo() == "realista":
                 self._muere(a)
             return
+        NC.antes_dano(p, autor, a)
         antes = float(a.salud)
         a.salud = antes - dano
         if a.salud <= 0:
@@ -101,14 +107,27 @@ class Heridos(Subsistema):
 
     def _muere(self, a):
         p, j = self.p, self.j
-        a.muerto = True
-        a.noqueado = 0.0
-        a.t_estado = p.t
+        if a.muerto:
+            return
+        if NE.espiritual(p, a) or NE.compartido(p, a, "invencible") or NE.compartido(p, a, "inmortal"):
+            a.salud = max(1., a.salud)
+            a.noqueado = 0.
+            return
+        ficha = next((f for f in j.banda_gente if f.get("id") == getattr(a, "bid", None)), None) if getattr(a, "de_banda", False) else None
+        if NE.miembro(p, a) or NB.reclama(p, ficha):
+            if not NM.morir(p, ficha, "violencia", actor=a):
+                return
+        else:
+            if NC.ultima_decision(p, a, derribado=True):
+                return
+            a.muerto = True
+            a.noqueado = 0.0
+            a.t_estado = p.t
+            if getattr(a, "de_banda", False):
+                p.fun_caido(ficha, avisar=False)
+                j.banda = max(0, j.banda - 1)
+                p.banda_quitar_ficha(getattr(a, "bid", None))
         p.son("muerte_npc", xy=(a.x, a.y), ref=6, tono=getattr(a, "tono", 1.0))
-        if getattr(a, "de_banda", False):
-            j.banda = max(0, j.banda - 1)
-            p.fun_caido(p.banda_ficha(getattr(a, "bid", None)), avisar=False)      # para despedirle en el cementerio (funeraria.py)
-            p.banda_quitar_ficha(getattr(a, "bid", None))
         p.decir(AJ.frase("frases_muere", n=a.nombre), True)
 
     # ------------------------------------------------------------------ en el suelo

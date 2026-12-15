@@ -75,10 +75,11 @@ def update(monkeypatch, tmp_path):
     folder = tmp_path / "community"
     folder.mkdir()
     root = folder / "data" / "actualizacion"
-    stage = root / "juego"
+    reserva = {"stage": root / "juego"}
     calls = dict(download=0, extract=0, prepare=0, cleanup=0, launch=0, close=0)
     def download(info, **kwargs):
         calls["download"] += 1
+        stage = Path(kwargs["carpeta"])
         stage.mkdir(parents=True, exist_ok=True)
         p = stage / info.archivo
         p.write_bytes(b"verified archive fixture")
@@ -91,6 +92,7 @@ def update(monkeypatch, tmp_path):
         return str(p)
     def prepare(new, version):
         calls["prepare"] += 1
+        stage = Path(new).parent
         guard = stage / "comunidad-instalar.exe"
         if guard.exists():
             raise ErrorActualizacion("foreign verifier collision")
@@ -98,9 +100,9 @@ def update(monkeypatch, tmp_path):
         p = stage / "instalar_actualizacion.bat"
         p.write_bytes(b"native close-install-reopen fixture")
         return str(p)
-    def clean():
+    def clean(token=None):
         calls["cleanup"] += 1
-        paths.limpiar(str(root), str(folder))
+        return paths.limpiar(str(root), str(folder), token=token)
     def launch(path):
         assert Path(path).is_file()
         calls["launch"] += 1
@@ -130,9 +132,19 @@ def update(monkeypatch, tmp_path):
             paths.comprobar(str(root))
         except (OSError, ValueError) as e:
             raise ErrorActualizacion(str(e)) from e
-    a.carpeta_preparacion = lambda: str(stage)
+    def reserve():
+        result = paths.preparar(str(root), str(folder))
+        reserva["stage"] = Path(result)
+        return result
+    def own_token(work):
+        token = paths.token(str(root), str(folder), work)
+        if token is None:
+            raise ErrorActualizacion("La preparación no pertenece a esta actualización.")
+        return token
+    a.carpeta_preparacion = lambda: paths.carpeta(str(root))
     a.comprobar_preparacion = check
-    a.preparar_preparacion = lambda: paths.preparar(str(root), str(folder))
+    a.preparar_preparacion = reserve
+    a.token_preparacion = own_token
     menus = load("menus")
     update = load("menus_actualizar")
     if compiled or (source / "actualizacion_preparada.py").is_file():
@@ -182,8 +194,12 @@ def update(monkeypatch, tmp_path):
             assert t.paso_fondo()
         else:
             t.actualizar(0)
-    return types.SimpleNamespace(U=update, A=a, app=app, info=info, calls=calls, start=start, finish=finish,
-                                 stage=stage, pg=pg, menus=menus, folder=folder, load=load)
+    class Context(types.SimpleNamespace):
+        @property
+        def stage(self):
+            return reserva["stage"]
+    return Context(U=update, A=a, app=app, info=info, calls=calls, start=start, finish=finish,
+                   pg=pg, menus=menus, folder=folder, load=load)
 
 
 @pytest.mark.parametrize("background", [False, True])
@@ -298,13 +314,18 @@ def test_different_signed_package_does_not_replace_ready_preparation(update, cha
     assert x.calls["download"] == 1 and x.calls["cleanup"] == x.calls["launch"] == 0
 
 
-def test_foreign_staging_is_not_overwritten_or_deleted(update):
+def test_foreign_staging_does_not_block_or_supply_the_installer(update):
     x = update
-    x.stage.mkdir(parents=True)
-    foreign = x.stage / "comunidad-instalar.exe"
+    previous = x.stage
+    previous.mkdir(parents=True)
+    foreign = previous / "comunidad-instalar.exe"
     foreign.write_bytes(b"another preparation")
-    x.U.descargar(x.app, x.info)
-    assert x.calls["download"] == x.calls["prepare"] == x.calls["cleanup"] == 0
+    task = x.start(True)
+    x.finish(task)
+    assert x.calls["download"] == x.calls["prepare"] == x.calls["launch"] == 1
+    assert x.stage != previous and x.stage.parent == previous.parent
+    assert Path(x.app.act_lista[0]).parent == x.stage
+    assert x.calls["cleanup"] == 0
     assert foreign.read_bytes() == b"another preparation"
 
 

@@ -4,7 +4,7 @@ import copy
 import pygame
 import pytest
 
-from juego import combate_interiores as CI, necesidades_npc as N
+from juego import combate_interiores as CI, menus_juego, necesidades_npc as N, seleccion_robo, vida_sigue as VS
 from juego.entidades import Persona, Objeto
 from juego.menus import Menu, Opcion
 
@@ -128,7 +128,8 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     p.truco_alternar("robar_objetivo")
     p.j.armas["pistola"] = {"cargador": 10, "reserva": 0}
     s = abrir(p, l)
-    s.objetivo = q
+    robot.tecla(pygame.K_q, pygame.KMOD_SHIFT)
+    assert s.objetivo is q
     robot.tecla(pygame.K_i)
     menu = p.app.pila[-1]
     menu.i = next(i for i, o in enumerate(menu.opciones) if o.texto == "Armas")
@@ -137,6 +138,8 @@ def test_inventario_armas_y_robo_nativos_sin_duplicar_cliente(robot):
     armas.i = next(i for i, o in enumerate(armas.opciones) if o.texto.startswith(p.armas_d["pistola"]["nombre"]))
     robot.tecla(pygame.K_RETURN)
     assert p.app.pila[-1] is s and p.j.arma == "pistola"
+    with s.contexto():
+        assert seleccion_robo.obtener_seleccion(p) is q
     robot.tecla(pygame.K_e)
     dinero = p.j.dinero
     assert q.tr_robo_tomado
@@ -364,17 +367,23 @@ def _oferta_honrada_ayuntamiento(robot):
     return p, l, mision, menu
 
 
-def test_oferta_honrada_rechazada_vuelve_a_partida_sin_abrir_recinto(robot, monkeypatch):
-    from juego import vida_sigue as VS
-    p, l, mision, menu = _oferta_honrada_ayuntamiento(robot)
-    # Desde 1.8.3 hay notaría y desde 1.8.4 alcaldía. Este caso aísla
-    # un monumento sin ambos servicios: rechazar no abre el recinto genérico.
+def _sin_despachos(p, l, monkeypatch):
     assert p.vs_es_notaria(l)
     assert p.alc_es_despacho(l)
     p.cfg["alcaldia"] = "no"
-    monkeypatch.setitem(VS.AJV.l, "lugares_notario", [ident for ident in VS.AJV.lista("lugares_notario") if ident != l.id])
+    monkeypatch.setitem(VS.AJV.l, "lugares_notario", [lid for lid in VS.AJV.lista("lugares_notario") if lid != l.id])
     assert not p.vs_es_notaria(l)
     assert not p.alc_es_despacho(l)
+
+
+def test_oferta_honrada_rechazada_vuelve_a_partida_sin_abrir_recinto(robot, monkeypatch):
+    p, l, mision, menu = _oferta_honrada_ayuntamiento(robot)
+    # Aísla el monumento sin notaría, alcaldía, oficina de correos ni servicios
+    # cívicos. Sin otra actividad, rechazar no abre el recinto genérico.
+    p.cfg["oficios_jugados"] = False
+    p.cfg["informante_prensa"] = p.cfg["juicios_orales"] = "no"
+    assert not p.sis.oficios.opciones_lugar(l) and not p.sis.civica.es_suyo(l)
+    _sin_despachos(p, l, monkeypatch)
     completadas, dinero = list(p.completadas), p.j.dinero
     menu.i = 1
     robot.tecla(pygame.K_RETURN)
@@ -397,6 +406,24 @@ def test_oferta_honrada_rechazada_vuelve_a_partida_sin_abrir_recinto(robot, monk
     assert isinstance(p.app.pila[-1], Menu) and mision["titulo"] in p.app.pila[-1].titulo
     robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is p and p.mision is None
+
+
+def test_rechazar_oferta_conserva_archivo_y_cartero_sin_iniciar_otra_actividad(robot, monkeypatch):
+    p, l, mision, oferta = _oferta_honrada_ayuntamiento(robot)
+    _sin_despachos(p, l, monkeypatch)
+    p.cfg["informante_prensa"] = "si"
+    p.cfg["oficios_jugados"] = True
+    antes = list(p.completadas), p.j.dinero, p.pos()
+    oferta.i = 1
+    robot.tecla(pygame.K_RETURN)
+    m = p.app.pila[-1]
+    assert isinstance(m, Menu) and m.escapable and m.titulo.startswith(l.nombre)
+    assert sum(o.texto.startswith("Buscar pruebas en el archivo") for o in m.opciones) == 1
+    assert sum(o.texto.startswith("Trabajar de carter") for o in m.opciones) == 1
+    assert p.mision is None and not getattr(p, "_combate_interior", None)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is p and p.mision_en_lugar(l.id) is mision
+    assert (p.completadas, p.j.dinero, p.pos()) == antes
 
 
 def test_oferta_honrada_rechazada_conserva_notaria_nativa_sin_mision(robot):
@@ -475,7 +502,6 @@ def test_oferta_honrada_entrada_explicita_revalida_cierre_real_del_lugar(robot, 
 
 
 def _entrada_movil(robot, p):
-    from juego import menus_juego
     menus_juego.movil(p)
     m = p.app.pila[-1]
     assert isinstance(m, Menu)
@@ -488,9 +514,11 @@ def _entrada_movil(robot, p):
 @pytest.mark.parametrize("ident,opcion", [("estadio", "vida_estadio"), ("biblioteca", "vida_biblioteca"),
                                         ("sl_universidad", "vida_universidad"), ("iglesia", "vida_iglesias")])
 def test_actividad_apagada_conserva_descripcion_y_movil_permite_entrada_explicita(robot, ident, opcion):
-    from juego import menus_juego
     p, _ = preparar(robot)
     p.cfg[opcion] = False
+    # Dani puede visitar a su hermano aunque no haya clases. Aquí no hay visita.
+    if ident == "sl_universidad":
+        p.cfg["familia_prota"] = False
     l = p.lugares[ident]
     if l.mapa != p.mundo.id:
         p.cambiar_mapa(l.mapa, l.x, l.y)
@@ -508,8 +536,25 @@ def test_actividad_apagada_conserva_descripcion_y_movil_permite_entrada_explicit
     assert not p.mision
 
 
+def test_universidad_apagada_conserva_visita_a_nico_y_permite_salir(robot):
+    p, _ = preparar(robot)
+    p.cfg["vida_universidad"] = False
+    p.cfg["familia_prota"] = True
+    l = p.lugares["sl_universidad"]
+    p.cambiar_mapa(l.mapa, l.x, l.y)
+    p.teletransportar(l.x, l.y)
+    p.reloj = 11 * 60
+    menus_juego.lugar(p, l)
+    m = p.app.pila[-1]
+    assert isinstance(m, Menu) and m.escapable and m.titulo.startswith(l.nombre)
+    assert sum(o.texto.startswith("Visitar a Nico") for o in m.opciones) == 1
+    assert p.mision is None and not getattr(p, "_combate_interior", None)
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is p and not p.mision
+
+
 def test_entrada_explicita_respeta_iglesia_cerrada_y_congregacion_precintada(robot):
-    from juego import iglesias as I, menus_juego
+    from juego import iglesias as I
     p, _ = preparar(robot)
     p.cfg["vida_iglesias"] = True
     l = p.lugares["iglesia"]
@@ -537,7 +582,6 @@ def test_entrada_explicita_respeta_iglesia_cerrada_y_congregacion_precintada(rob
 
 
 def test_entrada_movil_revalida_distancia_red_y_conserva_vehiculo(robot):
-    from juego import menus_juego
     from pruebas.test_182_trucos import _poner
     p, _ = preparar(robot)
     l = p.lugares["fabrica"]

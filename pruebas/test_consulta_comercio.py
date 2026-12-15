@@ -92,3 +92,47 @@ def test_fallo_de_oferta_descarta_consulta_antes_de_otra_busqueda(robot, monkeyp
             N._planear(p, q)
     assert not hasattr(p, "_consulta_catalogo_comercio")
     assert _plan(p, q)["fase"] == "camino"
+
+
+def test_la_oferta_se_resuelve_una_vez_sin_cambiar_precios_ni_agotados(robot, monkeypatch):
+    p = _base(robot)
+    l = p.lug("tienda_paco")
+    productos = [x for _, filas in p.surtido(l) for x in filas]
+    assert len(productos) > 1
+
+    def comprobar():
+        return [(x["id"], p.agotado(l, x), p.precio_producto(l, x)) for x in productos]
+
+    esperado = comprobar()
+    dia = p.dia
+    p.dia += 1
+    siguiente = comprobar()
+    p.dia = dia
+    llamadas, original = [], p.surtido
+
+    def contar(local, tipo=None):
+        llamadas.append(local.id)
+        return original(local, tipo)
+
+    monkeypatch.setattr(p, "surtido", contar)
+    with K.consulta(p):
+        assert comprobar() == esperado
+        assert comprobar() == esperado
+        assert len(llamadas) <= 2
+        p.dia += 1
+        assert comprobar() == siguiente
+    assert not hasattr(p, "_consulta_catalogo_comercio")
+    assert comprobar() == siguiente
+
+
+def test_productos_repetidos_conservan_el_primero_y_se_renuevan(robot):
+    p = _base(robot)
+    p.datos = copy.deepcopy(p.datos)
+    primero = {"id": "pan", "nombre": "Uno"}
+    segundo = {"id": "pan", "nombre": "Dos"}
+    p.datos["productos"] = [primero, segundo]
+    with K.consulta(p):
+        assert p.producto("pan") is primero and p.producto("otro") is None
+    p.datos["productos"].reverse()
+    with K.consulta(p):
+        assert p.producto("pan") is segundo

@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Puerta principal, al sur de las celdas": "Front door, south of the cells",
+    "Cancela exterior oeste": "West outer gate",
+    "Cancela exterior este": "East outer gate",
+    "Puerta del patio": "Courtyard door",
+    "Valla oeste del patio": "West courtyard fence",
+    "Valla este del patio": "East courtyard fence",
+    "Valla norte del patio": "North courtyard fence",
+    "Has llegado. {nombre}. Pulsa Intro.": "You've reached {nombre}. Press Enter.",
+    "Hacia {nombre}. Sigue al {rumbo} durante {metros} metros.": "Heading for {nombre}. Go {rumbo} for {metros} metres.",
+    "Recorrer la prisión a pie": "Explore the prison on foot",
+    "Camina por el módulo y el patio, habla con la gente y usa las instalaciones. G da indicaciones. Escape vuelve a este menú.": "Walk around the wing and courtyard, talk to people and use the facilities. G gives directions. Escape returns to this menu.",
+    "Has completado el circuito del patio. Ya has hecho el ejercicio de hoy.": "You've finished the courtyard circuit. That counts as today's exercise.",
+    "Ahora no puedes recorrer el módulo. Sigues en el menú de prisión.": "You can't walk around the wing right now. You're still in the prison menu.",
+    "Monteferro. Muévete con las flechas. Tabulador o C anuncia dónde estás. Intro usa la zona. Escape vuelve al menú de prisión.": "Monteferro. Use the arrows to move. Tab or C reads your position. Enter uses the nearest facility. Escape returns to the prison menu.",
+    "G guía a cada zona. Al norte está el patio. La puerta principal da al recinto de las cancelas, al sur.": "Press G for directions. The courtyard is to the north. The front door leads south to the outer gates.",
+    "{nombre}, a {metros} metros": "{nombre}, {metros} metres away",
+    "Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. Tabulador repite la indicación.": "Press Enter for walking directions. You'll hear the next instruction at each turn. Tab repeats it.",
+    "Hacer el circuito del patio a pie": "Walk the courtyard circuit",
+    "Con el patio abierto, llega a la valla oeste, después a la este y vuelve al centro. Cuenta como el ejercicio diario.": "During exercise hours, reach the west fence, then the east fence, then return to the centre. This counts as your daily exercise.",
+    "Dejar de seguir las indicaciones": "Stop giving directions",
+    "Vuelves a caminar sin seguir una ruta.": "Keep walking without directions.",
+    "Zonas de la prisión": "Prison locations",
+    "Solo puedes hacer el circuito cuando tengas permiso para usar el patio y esté abierto.": "The courtyard must be open and you need permission to use it to start the circuit.",
+    "Hoy ya has hecho ejercicio.": "You've already exercised today.",
+    "Cruza al sur para llegar a las dos cancelas exteriores. Al norte vuelves al módulo.": "Head south to the two outer gates. Head north to return to the wing.",
+    "Cruza al norte para entrar al patio. Al sur vuelves al módulo.": "Head north into the courtyard. Head south to return to the wing.",
+    "La valla cierra el patio. Vuelve al centro para hacer ejercicio o hablar con los demás.": "The fence encloses the courtyard. Head back to the centre to exercise or talk to people.",
+    "La cancela está cerrada.": "The gate is locked."
+  }
+}

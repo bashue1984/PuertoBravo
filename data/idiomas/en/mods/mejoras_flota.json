@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "El vehículo en el que vas recibe todas las mejoras que el taller le puede montar, en su nivel más alto: a lo que vuela, solo las de aeronaves, y a tu barco, las del astillero. El claxon sigue siendo el que elegiste y el nitro sale recargado. Como en el taller, el vehículo queda a tu nombre y se guarda con sus mejoras.": "Maximise compatible workshop upgrades, using aircraft parts for aircraft and the shipyard for boats. Keep the selected horn and refill nitro. Eligible vehicles become yours and retain their upgrades.",
+    "Todas las mejoras al máximo en todos tus vehículos": "Maximise upgrades on all your vehicles",
+    "De una vez, todos tus vehículos reciben todas las mejoras que les valen en su nivel más alto: los de la calle, los aparcados en otras localidades, los de tus garajes y hangares, y tus barcos, con las del astillero. Se guardan así con la partida.": "Install all compatible upgrades on your vehicles on the street, parked out of town, in garages or hangars, and on your boats. Upgrades are saved with the game.",
+    "Los barcos se mejoran en el astillero, y está apagado en Opciones.": "Boat upgrades need the shipyard. It is off in Options.",
+    "Este barco no es tuyo: el astillero solo trabaja en los barcos que compras en una náutica.": "You do not own this boat. The shipyard only works on boats you buy from a dealer.",
+    "{nombre} ya lleva todas las mejoras del astillero al máximo.": "{nombre} already has every shipyard upgrade at maximum.",
+    "{nombre} lleva todas las mejoras del astillero al máximo. Se guardan con tu barco.": "{nombre} now has all shipyard upgrades at maximum. They are saved with your boat.",
+    "{nombre} ya lleva todas las mejoras del taller al máximo.": "{nombre} already has every workshop upgrade at maximum.",
+    "Queda a tu nombre: se guarda con sus mejoras y lo tienes en Mis vehículos.": "It is now yours. Find it with its upgrades under My vehicles.",
+    "No tienes ningún vehículo: los que compras, los que mejoras en el taller y los que haces tuyos salen en Mis vehículos.": "You own no vehicles. Vehicles you buy, upgrade at the workshop or claim appear under My vehicles.",
+    "Todos tus vehículos llevan ya todas las mejoras al máximo.": "All your vehicles already have every upgrade at maximum.",
+    "Un vehículo tuyo lleva ahora todas las mejoras al máximo, y se guarda así con la partida.": "One of your vehicles now has all upgrades at maximum. They are saved with your game.",
+    "{n} vehículos tuyos llevan ahora todas las mejoras al máximo, estén en la calle, en un garaje, en un hangar o amarrados. Se guardan así con la partida.": "{n} of your vehicles now have all upgrades at maximum, on the street, in garages and hangars or at their moorings. They are saved with your game.",
+    "{nombre} queda a tu nombre: se guarda así y lo tienes en Mis vehículos.": "{nombre} is now yours. Your adjustments are saved under My vehicles."
+  }
+}

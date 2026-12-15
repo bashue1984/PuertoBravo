@@ -20,6 +20,8 @@ def aplicar(esquemas, secciones):
                 ("patio", tr("Patio")), ("comedor", tr("Comedor")),
                 ("taller", tr("Taller")), ("visitas", tr("Locutorio")),
                 ("oficina", tr("Oficina"))]),
+            c("guardia", tr("Personal de vigilancia"), "opcion", ops=[
+                ("", tr("Sin guardia")), ("m", tr("Funcionaria")), ("h", tr("Funcionario"))]),
             c("x", tr("Coordenada X"), "decimal", minimo=38, maximo=62),
             c("y", tr("Coordenada Y"), "decimal", minimo=38, maximo=62),
         ],

@@ -19,6 +19,7 @@ Todo lo que es un número, una frase, una línea, una parada, un límite, un hor
 datos (data/datos/ferrocarril.json: ferrocarril, trenes, lineas_tren y sucesos_tren), que los mods amplían con el editor.
 En un servidor en línea y jugando con amigos no se conduce: el mundo se para mientras vas en la cabina.
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 import random
@@ -1448,6 +1449,9 @@ class Cabina:
     def puede_bajar(self):
         return self.v < 0.05
 
+    def salir_teletransporte(self):
+        self._terminar("teletransporte")
+
     def _terminar(self, motivo, cerrar=True):
         """Se acaba la cabina: te bajas donde toque, pasa el tiempo y, si era un servicio, se cobra."""
         if self.hecho:
@@ -1466,12 +1470,18 @@ class Cabina:
         textos = []
         P = self.R["paradas"]
         completo = motivo == "fin"
-        if self.tranvia:
+        if motivo == "teletransporte":
+            # La posición ya es la elección expresa. No caminamos a otro andén,
+            # ni completamos el servicio, ni activamos policía de otra estación.
+            t = self.sv.get("tranvia_mundo")
+            if t is not None:
+                t["a_bordo"], t["espera"] = False, 6.0
+        elif self.tranvia:
             m = p.mundo
             s_abs = (self.R["via0"] + self.s) % m.via_largo
             st = self._anden_aqui()
             x, y = (st["lugar"].x, st["lugar"].y) if st is not None and st["lugar"] is not None else m.fuera_de_la_via(*m.via_punto(s_abs))
-            p.teletransportar(x, y)
+            acceso_vehiculo.llegar(p, x, y)
             t = self.sv.get("tranvia_mundo")
             if t is not None:
                 t["a_bordo"], t["s"], t["espera"] = False, s_abs, 6.0
@@ -1488,7 +1498,7 @@ class Cabina:
             if l is not None:
                 if l.mapa != p.mundo.id:
                     p.cambiar_mapa(l.mapa, l.x, l.y, None, None)
-                p.teletransportar(l.x, l.y)
+                acceso_vehiculo.llegar(p, l.x, l.y)
             if st.get("policia") and self.modo == "robo" and p.mundo.policia:
                 p.poner_busqueda(min(5, p.j.estrellas + 1))
                 textos.append(tr("La policía te esperaba en el andén."))
@@ -1623,7 +1633,7 @@ def motivo(p, trabajo=True):
     """Por qué no se puede conducir ahora, o vacío."""
     if getattr(p, "en_servidor", False) or p.online_activo():
         return tr("En un servidor en línea y jugando con amigos no se conducen trenes ni tranvías: mientras vas en la cabina el mundo se para, y eso no se puede hacer con más gente.")
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return tr("Bájate antes del vehículo.")
     if trabajo and p.j.estrellas:
         return tr("Con la policía buscándote no te dejan ni acercarte a la cabina.")

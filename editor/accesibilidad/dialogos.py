@@ -7,7 +7,7 @@ Reglas que aplican todas las funciones de este módulo:
 - Botón predeterminado (Intro) y botón de escape (Esc) definidos.
 - Escape cierra el diálogo, SALVO si hay un desplegable abierto: entonces
   Escape solo cierra el desplegable (es lo que espera el usuario).
-- Ctrl+H anuncia la ayuda del control enfocado en cualquier diálogo.
+- Ctrl+H (y F1, como en el juego) anuncia la ayuda del control enfocado en cualquier diálogo.
 - Mensajes largos o de varias líneas en un campo de SOLO LECTURA: el lector
   puede recorrerlos línea a línea y copiarlos (un ``StaticText`` no).
 - Foco inicial útil y, al cerrar, el foco vuelve a donde estaba.
@@ -67,7 +67,7 @@ def preparar_dialogo(
 	foco_inicial: wx.Window | None = None,
 	ayudas_genericas: bool = True,
 ) -> None:
-	"""Aplica Escape, Ctrl+H, ayudas y foco inicial a cualquier diálogo.
+	"""Aplica Escape, Ctrl+H y F1, ayudas y foco inicial a cualquier diálogo.
 
 	:param id_escape: código con el que se cierra al pulsar Escape.
 	:param foco_inicial: control que recibe el foco al abrirse.
@@ -77,7 +77,7 @@ def preparar_dialogo(
 
 	def al_pulsar(evento: wx.KeyEvent) -> None:
 		tecla, modificadores = evento.GetKeyCode(), evento.GetModifiers()
-		if modificadores == wx.MOD_CONTROL and tecla == ord("H"):
+		if (modificadores == wx.MOD_CONTROL and tecla == ord("H")) or (modificadores == wx.MOD_NONE and tecla == wx.WXK_F1):
 			describir_control_enfocado(dialogo)
 			return
 		if tecla == wx.WXK_ESCAPE and modificadores == wx.MOD_NONE:

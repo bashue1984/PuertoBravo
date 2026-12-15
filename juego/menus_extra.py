@@ -3,6 +3,7 @@ from .i18n import tr
 import math
 import random
 
+from . import contenido
 from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
@@ -31,14 +32,14 @@ def _volver_al_juego(p):
 
 
 # ==================================================================== helipuerto
-def helipuerto(p, l):
+def helipuerto(p, l, *, pasajero=False):
     app = p.app
     j = p.j
-    volando = j.veh is not None and j.veh.modelo.get("vuela")
+    volando = not pasajero and j.veh is not None and j.veh.modelo.get("vuela")
     if volando and p.vuelo_real():                               # a bordo, con el vuelo real: plan de vuelo, combustible y hangar
         vuelo_pantalla.menu_campo(p, l)
         return
-    if j.veh and not volando:
+    if j.veh and not volando and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo: aquí solo despegan helicópteros.').format(nombre=(l.nombre)), True)
         return
     if j.estrellas and not volando:
@@ -764,9 +765,11 @@ def territorios(p):
     ops.append(Opcion(lambda: tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else tr("Tu banda: necesitas un territorio para tenerla"),
                       lambda: sistemas.menu_banda(p, Menu, Opcion, EntradaTexto),
                       ayuda=tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más.")))
-    if not p.en_servidor:
+    if contenido.juega(p, "guerra_calle", "guerra"):           # en un servidor, si tiene las heridas encendidas y la arbitra él
         ops.append(Opcion(tr("Buscar pelea con una banda, sin conquistar nada"), lambda: buscar_pelea(p),
-                          ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")))
+                          ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")
+                          + (" " + tr("En este servidor la pelea la apunta el servidor, que es quien la da por buena.") if p.en_servidor else "")))
+    ops += contenido.opciones_fuera(p, "guerra_calle", Opcion, tr("Buscar pelea con una banda"), "guerra")
     # la explicación va la primera, salvo que haya algo que atender ya (un ataque, un asalto, un pacto): eso sigue arriba del todo
     ops.insert(len(arriba) + len(urgente), Opcion(tr("Cómo funciona esto: para qué sirven los territorios y cómo se ganan y se defienden"), lambda: como_funcionan_territorios(p),
                          ayuda=tr("Una explicación corta, con las cifras de tu partida: lo que paga cada barrio, la banda, cómo se conquista, cómo se defiende y qué pasa si lo pierdes.")))

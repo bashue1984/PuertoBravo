@@ -17,7 +17,7 @@ funciones están en los datos (foro_183.json: espectaculos, salas_espectaculo y 
 """
 from .i18n import tr
 from . import estres_personas as EP
-from . import alivio_actividades as AA
+from . import alivio_actividades as AA, contactos_vivos as CV
 import random
 
 from .ajustes import Ajustes
@@ -227,6 +227,8 @@ def funcion(p, l, f, compania=None, cita=None):
         if f["id"] not in vistas:
             vistas.append(f["id"])
         for cp in compania:
+            if not CV.invitado(p, cp):
+                continue
             if cp["tipo"] == "pareja" and cp.get("pid"):
                 p.sumar_afinidad(cp["pid"], AJ.entero("afinidad"))
             elif cp["tipo"] == "acompanante" and p.acompanante:
@@ -235,10 +237,10 @@ def funcion(p, l, f, compania=None, cita=None):
                 cp["ficha"]["amistad"] = min(100, int(cp["ficha"].get("amistad", 0) or 0) + AJ.entero("amistad"))
                 cp["ficha"]["ultimo"] = p.dia
         partes = [AJ.frase("frases_sales", sala=sala, hora=hora_dicha(p.reloj))]
-        if n_comp:
+        if n_comp and CV.invitado(p, compania[0]):
             partes.insert(0, AJ.frase("frases_comp_final", n=n_comp))
         c.final = " ".join(x for x in partes if x)
-        if cita is not None:
+        if cita is not None and CV.social(p, cita[0]["id"]):
             from . import encuentros
             pers, act = cita
             texto, c.final = c.final, None
@@ -372,7 +374,12 @@ def taquilla(p, l, minuto, f, cerrar=None):
     def ir(cand):
         def g():
             from . import encuentros
+            if app.partida is not p or not app.pila or app.pila[-1] is not m:
+                return
             if cand is not None:
+                if not CV.invitado(p, cand):
+                    app.son("error")
+                    return app.decir(AJ.frase("frases_comp_no", n=cand["nombre"]), True)
                 if cand["tipo"] == "pareja" and encuentros.rechaza_por_planton(p, cand["nombre"], p.relacion(cand["pid"])):
                     return
                 if cand["tipo"] == "amigo":
@@ -392,9 +399,10 @@ def taquilla(p, l, minuto, f, cerrar=None):
             if espera > 0:
                 p.son("pasan_horas", cat="interfaz")
                 p.pasar_horas(espera / 60.0)
-            if cand is not None and cand["tipo"] != "acompanante":
+            invitados = [cand] if cand is not None and CV.invitado(p, cand) else []
+            if invitados and cand["tipo"] != "acompanante":
                 p.decir(AJ.frase("frases_comp_viene", n=cand["nombre"]))
-            funcion(p, l, f, [cand] if cand is not None else [])
+            funcion(p, l, f, invitados)
         return g
     ops = [Opcion(tr("Ir sol[o|a]: una entrada, {e}").format(e=euros_txt(pr)) if pr else tr("Ir sol[o|a]"), ir(None), callado=True,
                   ayuda=tr("Una butaca. Si falta un rato, esperas sentad[o|a] en la sala."))]
@@ -451,6 +459,9 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
     if lugar is None or sala_de(lugar) is None:
         return False
     app = p.app
+    if not CV.social(p, pers["id"]):
+        app.decir(tr("Esta persona ha fallecido."), True)
+        return True
     s = sala_de(lugar)
     hoy = _hoy(p, s)
     if hoy is None or hoy[1]["tipo"] != tipo:
@@ -464,6 +475,11 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
     nombre = pers["nombre"]
 
     def entrar():
+        if app.partida is not p or not app.pila or app.pila[-1] is not m:
+            return
+        if not CV.social(p, pers["id"]):
+            app.decir(tr("Esta persona ha fallecido."), True)
+            return
         if pr and not p.pagar(pr):
             return
         app.cerrar(m)
@@ -474,6 +490,8 @@ def cita(p, pers, act, lugar=None, al_confirmar=None):
         if espera > 0:
             p.son("pasan_horas", cat="interfaz")
             p.pasar_horas(espera / 60.0)
+        if not CV.social(p, pers["id"]):
+            return funcion(p, lugar, f, [])
         funcion(p, lugar, f, [{"tipo": "pareja", "nombre": nombre, "pid": pers["id"]}], cita=(pers, act))
     texto = tr("Entrar juntos: dos entradas, {e}").format(e=euros_txt(pr)) if pr else tr("Entrar juntos")
     ayuda = tr("Veis la función juntos: lo que os susurráis, el intermedio y la salida. Al acabar cuenta como una cita y os acerca. Si os vais antes, no cuenta.")

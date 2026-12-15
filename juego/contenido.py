@@ -26,7 +26,7 @@ CON_COMUN = ("negocios", "pesca", "reglas", "fiestas", "azar", "heridas", "delit
 SISTEMAS = {
     # negocios propios
     "negocios_mas": "negocios", "negocios_vivos": "negocios", "negocios_vida": "negocios", "mercado_vivo": "negocios", "astillero": "negocios",
-    "antiguo_dueno": "negocios", "inquilinos_trato": "negocios",
+    "antiguo_dueno": "negocios", "inquilinos_trato": "negocios", "llamar_encargado": "negocios",
     "clientela": "clientela",
     # tu banda de personajes
     "banda_propia": "banda", "sedes_banda": "banda", "banda_viva": "banda", "banda_tareas": "banda", "banda_romance": "banda", "banda_chofer": "banda",
@@ -35,8 +35,8 @@ SISTEMAS = {
     "robo_casas": "delitos", "trabajos_turbios": "delitos", "bajos_fondos": "delitos", "disfraces": "delitos", "suplantacion": "delitos",
     "robo_vehiculos": "delitos", "carreras_ilegales": "delitos", "duelos": "delitos", "fraude_seguro": "delitos", "reconocimiento": "delitos",
     "tactica": "delitos", "crimen_memoria": "delitos", "testigos": "delitos", "poder": "delitos", "sitios_abandonados": "delitos",
-    "torneos": "delitos", "joyeria": "delitos", "menus_crimen": "delitos",
-    "heridas": "heridas", "combate_mas": "heridas",
+    "torneos": "delitos", "joyeria": "delitos", "menus_crimen": "delitos", "golpes_grandes": "delitos",
+    "heridas": "heridas", "combate_mas": "heridas", "caos": "heridas", "guerra": "heridas",
     "vehiculos_mas": "vehiculos", "realismo": "vehiculos", "combustible": "vehiculos", "desgaste": "vehiculos", "destinos": "vehiculos",
     # la vida
     "salud": "vida", "movil_vivo": "vida", "carnes": "vida", "deportes": "vida", "metas": "vida", "alquileres": "vida", "familia_prota": "vida",
@@ -58,7 +58,7 @@ SISTEMAS = {
 FUENTES = {"negocios": "negocios", "clientela": "clientela", "banda": "banda", "robo_casas": "delitos", "trabajos_turbios": "delitos",
            "bajos_fondos": "delitos", "joyeria": "delitos", "oficios": "oficios", "deportes": "vida", "vida": "vida", "alquileres": "vida",
            "pesca": "pesca", "historias": "historias", "tragaperras": "azar", "caballos": "azar", "fiestas": "fiestas", "reglas": "reglas",
-           "ciudad": "ciudad"}
+           "ciudad": "ciudad", "golpes": "delitos"}
 
 
 def nombre_cap(cap):
@@ -78,6 +78,13 @@ def nombre_cap(cap):
             "epocas": tr("los viajes a otras épocas"),
             "vehiculos": tr("los vehículos a fondo: marchas, carga, averías y combustible"),
             "heridas": tr("las heridas y el combate realista")}.get(cap, cap)
+
+
+def nombre_cap_corto(cap):
+    """Cómo se dice cada capacidad en una lista: sin el detalle de lo que lleva."""
+    return {"vida": tr("la vida diaria"),
+            "delitos": tr("los delitos por tu cuenta"),
+            "ciudad": tr("la vida de la ciudad")}.get(cap) or nombre_cap(cap)
 
 
 def nombre_modo(modo):
@@ -117,9 +124,18 @@ def techo(cfg, cap):
     return "comun"
 
 
+# Lo que el juego sabe dejar en manos del servidor, si el servidor dice que lo arbitra (perfil["arbitra"]): dónde cae cada
+# golpe entre jugadores, los destrozos de vehículos, las peleas con las bandas y el botín de los bajos fondos. Un servidor
+# de la 1.8.6 no dice nada: todo eso sigue como en la 1.8.6 (los destrozos y las peleas, sin conexión).
+ARBITRA = ("heridas", "destrozos", "guerra", "bajos_fondos")
+# Los juegos de azar cuyas jugadas repite el servidor antes de pagar el premio (perfil["repite"]).
+REPITE = ("tragaperras", "caballos")
+
+
 def techo_saludo(cfg):
-    """Lo que el juego dice al saludar: qué capacidades conoce y su techo. Lo lee un servidor de la 1.8.6; uno anterior, no."""
-    return {"v": 1, "caps": list(CAPACIDADES), "techo": {c: techo(cfg, c) for c in CAPACIDADES}}
+    """Lo que el juego dice al saludar: qué capacidades conoce, su techo y qué azar sabe jugar con la semilla del servidor.
+    Lo lee un servidor de la 1.8.6 o posterior; uno anterior, no."""
+    return {"v": 1, "caps": list(CAPACIDADES), "techo": {c: techo(cfg, c) for c in CAPACIDADES}, "repite": list(REPITE)}
 
 
 def modo_servidor(p, cap):
@@ -134,10 +150,13 @@ def nivel(p, cap):
 
 
 def entrada(p, ident):
-    """La ficha de un sistema de la lista de contenido en línea (data/datos/contenido_en_linea.json), o None."""
-    for e in (getattr(p, "datos", None) or {}).get("contenido_en_linea") or ():
-        if isinstance(e, dict) and e.get("id") == ident:
-            return e
+    """La ficha de un sistema de la lista de contenido en línea (data/datos/contenido_en_linea.json), o None. Busca también
+    en lo que nunca se juega en línea (nunca_en_linea), que no tiene capacidad."""
+    datos = getattr(p, "datos", None) or {}
+    for clave in ("contenido_en_linea", "nunca_en_linea"):
+        for e in datos.get(clave) or ():
+            if isinstance(e, dict) and e.get("id") == ident:
+                return e
     return None
 
 
@@ -190,6 +209,61 @@ def motivo(p, sistema):
     return ""
 
 
+def arbitra(p, que):
+    """¿Arbitra el servidor esto (uno de ARBITRA)? Solo en un servidor que lo dice en su perfil."""
+    return que in ((perfil(p) or {}).get("arbitra") or ())
+
+
+def repite(p, juego):
+    """¿Repite el servidor las jugadas de este juego de azar antes de pagar? Solo con el azar encendido para los dos."""
+    return juego in ((perfil(p) or {}).get("repite") or ()) and permite(p, juego)
+
+
+def juega(p, sistema, arbitro=None):
+    """¿Se juega esto aquí? Sin conexión, siempre. En un servidor, si lo permite su perfil y, con arbitro, si además el
+    servidor arbitra esa parte (uno de ARBITRA): lo que necesita al servidor no se juega con uno que no sabe hacerlo."""
+    if not getattr(p, "en_servidor", False):
+        return True
+    return permite(p, sistema) and (arbitro is None or arbitra(p, arbitro))
+
+
+def fuera(p, sistema, arbitro=None):
+    """En un servidor, por qué esto no se juega aquí, en una frase entera; sin conexión, o si se juega, cadena vacía."""
+    if juega(p, sistema, arbitro):
+        return ""
+    texto = motivo(p, sistema)
+    if texto:
+        return texto
+    if permite(p, sistema):                                     # lo permite, pero el servidor no sabe arbitrarlo
+        e = entrada(p, sistema) or {}
+        nombre = e.get("nombre") or nombre_cap(cap_de(p, sistema))
+        return tr("En este servidor no está {nombre}: es de una versión anterior que no sabe llevarlo.").format(nombre=nombre[:1].lower() + nombre[1:])
+    return tr("Esto no se juega en este servidor.")
+
+
+def puerta(p, sistema, arbitro=None):
+    """Al entrar en algo: True si se juega aquí. Si no, lo dice con el sistema y el motivo, con el sonido de error, y
+    devuelve False. Sin conexión, siempre True."""
+    texto = fuera(p, sistema, arbitro)
+    if not texto:
+        return True
+    try:
+        p.app.son("error")
+    except AttributeError:
+        pass
+    p.decir(texto, True)
+    return False
+
+
+def opciones_fuera(p, sistema, Opcion_, etiqueta, arbitro=None):
+    """La entrada de un menú para algo que en este servidor no se juega: en vez de desaparecer, dice que no y por qué. Sin
+    conexión, o si se juega, una lista vacía (quien llama pone su entrada de siempre)."""
+    texto = fuera(p, sistema, arbitro)
+    if not texto:
+        return []
+    return [Opcion_(tr("{que}: no se juega en este servidor").format(que=etiqueta), lambda: puerta(p, sistema, arbitro), ayuda=texto)]
+
+
 def resumen(c):
     """El perfil de un servidor en una frase: «Ampliado: tus negocios propios, la vida diaria...». c es el perfil, o None."""
     if not isinstance(c, dict):
@@ -197,7 +271,7 @@ def resumen(c):
     caps = [cap for cap in CAPACIDADES if (c.get("sis") or {}).get(cap) in ("privado", "comun")]
     if not caps:
         return tr("Básico: lo de siempre")
-    return nombre_nivel(c.get("nivel", "mixto")).capitalize() + ": " + ", ".join(nombre_cap(x).split(":")[0] for x in caps)
+    return nombre_nivel(c.get("nivel", "mixto")).capitalize() + ": " + ", ".join(nombre_cap_corto(x) for x in caps)
 
 
 def bienvenida(p):

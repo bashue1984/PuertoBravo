@@ -249,6 +249,9 @@ class Trafico:
             n = max(0.0, min(500.0, float(m.get("n", 0))))
         except (TypeError, ValueError):
             return
+        n = self.cn_destrozo(j, c, n)                           # con las heridas en línea, validado y, en común, oído por quien está cerca
+        if n <= 0:
+            return
         c["salud"] -= n
         c["vel"] *= 0.5
         if c["salud"] <= 0:

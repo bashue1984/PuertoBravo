@@ -407,6 +407,9 @@ a { color: #9fd0ff; }
 <li><code>liberar nombre</code>: le devuelve lo que el servidor le tenía retenido por ganancias raras y le quita la marca.</li>
 <li><code>revertir nombre euros</code>: le quita esos euros de lo que lleva, como mucho lo que tenga; nunca toca casas, negocios ni vehículos.</li>
 <li><code>instancias</code>: las escenas privadas en marcha y las que se pueden recuperar.</li>
+<li><code>ajustes</code>: las opciones del servidor sin tocar archivos: sin nada, las secciones; ajustes y una sección, sus opciones con su valor; ajustes y una opción, su ayuda y su valor; ajustes, la opción y el valor la cambia, la aplica si se puede sin reiniciar y la guarda en servidor.conf. Para dejar un texto vacío, dos comillas seguidas.</li>
+<li><code>clasificacion</code>: las clasificaciones: si están encendidas, sus tablas, la temporada y cuánta gente aparece; clasificacion ver y una tabla dice sus primeros; clasificacion ocultar, descalificar o rehabilitar, un nombre y, si se quiere, una tabla detrás; clasificacion borrar y una tabla la deja a cero (hay que repetirla con confirmar al final); clasificacion temporada cerrar cierra la temporada y guarda su foto.</li>
+<li><code>alcaldia</code>: la alcaldía en línea, si está encendida: sola, cómo está; alcaldia nombrar y un nombre lo nombra alcalde o alcaldesa; alcaldia cesar; alcaldia elecciones las convoca; alcaldia vetar y el número de un proyecto lo para y devuelve lo gastado, o le quita su efecto si ya acabó; alcaldia suspender y alcaldia reanudar; alcaldia ajustar y unos euros (con un menos delante, quita) cambia el presupuesto; alcaldia registro y un número dice las últimas cuentas; alcaldia proyectos y alcaldia recargar, la lista de alcaldia.json; alcaldia reiniciar confirmar la deja como nueva, sin tocar a ningún personaje.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Los nombres de jugador se escriben tal cual, con sus espacios. Por ejemplo, <code>expulsar Ana la Rápida</code> o <code>decir Ana la Rápida: baja la música</code>.</p>
@@ -770,6 +773,103 @@ a { color: #9fd0ff; }
 <li>No cambia la huella del mundo: lo nuevo es privado. Los topes de cada fuente llegan con el mundo de la 1.8.6, que trae el primer jugador que entra con esa versión; mientras tanto, el servidor usa los suyos de serie.</li>
 </ul>
 
+<h3>Lo que se juega en línea, sistema a sistema</h3>
+<p>Desde la 1.8.7, la tabla que sigue sale de la misma lista que usa el juego. De cada sistema dice si se juega en línea, en una escena privada, en parte, si es solo sin conexión a propósito o si no tiene sentido en línea; el perfil más sencillo en que se juega, dónde se entra y, si no es entero, por qué. Los jugadores la ven en el móvil, en En línea, Datos y reglas de este servidor, La lista entera, sistema a sistema, y al consultar tu servidor desde la lista sin entrar.</p>
+<!-- PARIDAD:INICIO -->
+<ul id="paridad">
+<li><strong>La salud diaria, las enfermedades y las medicinas</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el centro de salud, la farmacia y el dentista.</li>
+<li><strong>El móvil vivo: contactos y aplicaciones</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En el móvil: Notificaciones, el buzón de voz y los ajustes del móvil.</li>
+<li><strong>Los carnés y sus exámenes</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En la autoescuela y en el club de tiro.</li>
+<li><strong>Los trece oficios jugables</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En cada sitio de trabajo; los turbios, desde el móvil.</li>
+<li><strong>El deporte y las competiciones del gimnasio</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el gimnasio, las playas y la cuadra.</li>
+<li><strong>Las metas de vida</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Tus metas de vida.</li>
+<li><strong>Los alquileres</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En los aeropuertos, las estaciones, la plaza Mayor, la Playa Dorada y los embarcaderos.</li>
+<li><strong>La familia del protagonista</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Tu familia, y en los pueblos donde viven.</li>
+<li><strong>La vida que sigue: estrés, diario, gustos, cumpleaños y envejecer</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: Por todo el juego; el diario, en el móvil.</li>
+<li><strong>La historia del protagonista y sus relaciones</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, tu historia y tus relaciones.</li>
+<li><strong>La noche para adultos de la ciudad</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En tus locales, de noche, con el contenido para adultos.</li>
+<li><strong>La niñera y la guardería</strong>: se juega en línea. Versión: 1.8.5. Perfil mínimo: rol completo. Dónde se entra: En el móvil y en tu casa.</li>
+<li><strong>La ropa de los hijos</strong>: se juega en línea. Versión: 1.8.5. Perfil mínimo: rol completo. Dónde se entra: En las tiendas de ropa.</li>
+<li><strong>El aspecto: peluquería, tatuajes y el cuerpo</strong>: se juega en línea. Versión: 1.8.2. Perfil mínimo: básico. Dónde se entra: En la peluquería, el tatuador y el gimnasio.</li>
+<li><strong>Que te recoja tu pareja, el coche de tu pareja y quedar en persona</strong>: se juega en línea. Versión: 1.8.1. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Vida social.</li>
+<li><strong>El ánimo, el estrés y la reputación</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: Por todo el juego.</li>
+<li><strong>Las notas de los cursos y la universidad</strong>: se juega en línea. Versión: 1.8.4. Perfil mínimo: rol completo. Dónde se entra: En la universidad y en la escuela de adultos.</li>
+<li><strong>El teatro, los conciertos y los funerales</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: básico. Dónde se entra: En el teatro, la sala de conciertos y el cementerio.</li>
+<li><strong>Los clientes de verdad y el género</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En tus negocios con mostrador, y su parte en el móvil.</li>
+<li><strong>Los dieciséis negocios nuevos</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En cada negocio en venta.</li>
+<li><strong>Los negocios vivos: reseñas, inspecciones y guerra de precios</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En tus negocios y en el móvil.</li>
+<li><strong>La pesca de verdad y la lonja</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el muelle, en tu barco y en la lonja.</li>
+<li><strong>La vida de la ciudad y la economía de los barrios</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: Por la ciudad; las compras por internet, en el móvil.</li>
+<li><strong>Los trece trabajos turbios</strong>: en línea, en una escena privada. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil y en cada sitio.</li>
+<li><strong>Robar en casas</strong>: en línea, en una escena privada. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Robar en una casa.</li>
+<li><strong>Los bajos fondos</strong>: en línea, en una escena privada. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Bajos fondos.</li>
+<li><strong>Las ocho Historias de la ciudad</strong>: en línea, en una escena privada. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Misiones disponibles.</li>
+<li><strong>Las siete misiones de La urna</strong>: en línea, en una escena privada. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Misiones disponibles.</li>
+<li><strong>Los golpes preparados, los chanchullos y los encargos</strong>: en línea, en una escena privada. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En los sitios de la calle y en el móvil.</li>
+<li><strong>La joyería y su robo</strong>: en línea, en una escena privada. Versión: 1.8.4. Perfil mínimo: rol completo. Dónde se entra: En la joyería.</li>
+<li><strong>El robo de vehículos y los seguros</strong>: se juega en línea. Versión: 1.8.4, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En la calle, junto a un coche aparcado; la alarma, en el taller.</li>
+<li><strong>Las fiestas y el calendario</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: Por el calendario del servidor, que es el de todos.</li>
+<li><strong>Las reglas del mundo y sus sucesos</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: Por todo el juego.</li>
+<li><strong>El periódico, la tertulia de la radio y la crónica</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En el quiosco y en el móvil.</li>
+<li><strong>Los grupos de la ciudad, los secretos de los poderosos y votar</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En el ayuntamiento y en los colegios electorales.</li>
+<li><strong>Los rumores, las conspiraciones, el perista y la vigilancia</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: Por la calle y en la comisaría.</li>
+<li><strong>Investigar la escena de un crimen</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En tu oficio de detective.</li>
+<li><strong>Los torneos y la memoria de los rivales</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En los bares y en el club social.</li>
+<li><strong>La alcaldía y las elecciones a alcalde</strong>: solo sin conexión. Versión: 1.8.4. Perfil mínimo: ninguno. Dónde se entra: En el ayuntamiento. Por qué: en este servidor la alcaldía solo se juega sin conexión: la ciudad de todos la lleva quien administra el servidor, y no ha encendido la alcaldía en línea. Presentarte, gobernar y las obras se juegan en tu partida, sin conexión.</li>
+<li><strong>Tu banda: sedes, gente, tareas, romance y chófer</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Tu banda y Lo que te piden los tuyos.</li>
+<li><strong>Los negocios que lleva tu banda</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Sisas en tus negocios, y en cada negocio.</li>
+<li><strong>La unidad de la policía contra las bandas</strong>: se juega en línea. Versión: 1.8.4. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Territorios.</li>
+<li><strong>Las heridas, la munición, la supresión, los rebotes y el viento</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: realismo sin combate entre jugadores. Dónde se entra: En cualquier pelea.</li>
+<li><strong>Los vehículos a fondo: marchas, carga, firme, averías y combustible</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: rol completo. Dónde se entra: Al volante, y en el móvil, Tu vehículo ahora.</li>
+<li><strong>Destrozar vehículos y la reacción de la gente</strong>: se juega en línea. Versión: 1.8.4, cambió en la 1.8.7. Perfil mínimo: realismo sin combate entre jugadores. Dónde se entra: En la calle, contra los coches aparcados y los que pasan.</li>
+<li><strong>Las guerras de bandas en la calle, las ambulancias, las patrullas y rendirse</strong>: se juega en línea. Versión: 1.7.1, cambió en la 1.8.7. Perfil mínimo: realismo sin combate entre jugadores. Dónde se entra: En la calle, contra las bandas.</li>
+<li><strong>Los viajes a otras épocas y New Calder, 1929</strong>: en línea, en una escena privada. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En el baúl del desván y en la estación de 1929.</li>
+<li><strong>Las partidas extremas, la muerte definitiva y la duración del día</strong>: solo sin conexión. Versión: 1.8.3. Perfil mínimo: ninguno. Dónde se entra: Al empezar una partida. Por qué: en un servidor el personaje lo guarda el servidor y el reloj es el mismo para todos.</li>
+<li><strong>Las tragaperras, los caballos y la bolsa</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En los bares, el casino, el hipódromo y la bolsa.</li>
+<li><strong>Llamar a tus encargados desde el móvil</strong>: se juega en línea. Versión: 1.8.7. Perfil mínimo: rol completo. Dónde se entra: En el móvil, Llamar a tus encargados.</li>
+<li><strong>Lo que se sabe de ti en la calle y en la policía</strong>: se juega en línea. Versión: 1.8.3. Perfil mínimo: rol completo. Dónde se entra: En los sitios de la calle.</li>
+<li><strong>El palmarés de cada vehículo</strong>: en línea, en parte. Versión: 1.8.7. Perfil mínimo: básico. Dónde se entra: En el móvil, Mis vehículos, y en el garaje. Por qué: las carreras que gana se apuntan y se guardan con el vehículo también en un servidor, pero lo que la policía sabe de los piques de un coche robado solo cuenta sin conexión: en un servidor la búsqueda la lleva la policía común.</li>
+<li><strong>Las clasificaciones y el Salón de la Fama</strong>: se juega en línea. Versión: 1.8.7. Perfil mínimo: básico. Dónde se entra: En el menú principal, Clasificaciones.</li>
+<li><strong>La torre de control, con la H en un helicóptero o una avioneta</strong>: se juega en línea. Versión: 1.8.7. Perfil mínimo: básico. Dónde se entra: Al mando de un helicóptero o una avioneta, la H.</li>
+<li><strong>El piloto del GPS en barcos y aeronaves</strong>: se juega en línea. Versión: 1.8.6, cambió en la 1.8.7. Perfil mínimo: básico. Dónde se entra: Al timón o a los mandos, la Y.</li>
+<li><strong>Los ajustes del servidor desde el juego, para quien lo administra</strong>: se juega en línea. Versión: 1.8.7. Perfil mínimo: básico. Dónde se entra: En el móvil, En línea, Ajustes del servidor.</li>
+<li><strong>La comunidad de un servidor: alianzas, prensa, fondo mutuo, padrinos, contratos y subastas</strong>: se juega en línea. Versión: 1.8.6. Perfil mínimo: básico. Dónde se entra: En el móvil, En línea, La calle.</li>
+<li><strong>El modo constructor</strong>: solo sin conexión. Versión: 1.8.4. Perfil mínimo: ninguno. Dónde se entra: En el modo de construcción. Por qué: construir cambia el mapa de todos; en un servidor no se puede.</li>
+<li><strong>El clima y la duración del día</strong>: solo sin conexión. Versión: 1.8.3. Perfil mínimo: ninguno. Dónde se entra: En Opciones, el tiempo y la duración del día. Por qué: el tiempo y la hora los manda el reloj común del servidor.</li>
+<li><strong>El mundo que se abre poco a poco</strong>: solo sin conexión. Versión: 1.8.5. Perfil mínimo: ninguno. Dónde se entra: Al empezar una partida. Por qué: en un servidor el mundo está entero para todos.</li>
+<li><strong>La cárcel y el oficio de policía</strong>: solo sin conexión. Versión: 1.8.1. Perfil mínimo: ninguno. Dónde se entra: Al ir a la cárcel. Por qué: chocan con la policía común que lleva el servidor.</li>
+<li><strong>Los barrios de tu banda de personajes</strong>: solo sin conexión. Versión: 1.7.1. Perfil mínimo: ninguno. Dónde se entra: En el móvil, Territorios. Por qué: los barrios son de las bandas de los jugadores, y los lleva el servidor.</li>
+<li><strong>Las ambulancias</strong>: solo sin conexión. Versión: 1.7.1. Perfil mínimo: ninguno. Dónde se entra: Al caer herido. Por qué: quien cae en un servidor lo resuelve el servidor.</li>
+<li><strong>Los préstamos, los impuestos y las hipotecas</strong>: solo sin conexión. Versión: 1.8.1. Perfil mínimo: ninguno. Dónde se entra: En el banco. Por qué: el dinero del banco lo lleva el servidor, y no presta.</li>
+<li><strong>Parar el presente mientras viajas a otra época</strong>: solo sin conexión. Versión: 1.8.5. Perfil mínimo: ninguno. Dónde se entra: Al viajar a otra época. Por qué: el reloj del servidor no se para por nadie.</li>
+<li><strong>Conducir la carretera entre localidades</strong>: solo sin conexión. Versión: 1.8.6. Perfil mínimo: ninguno. Dónde se entra: En una salida de la localidad, al volante. Por qué: en un servidor el viaje entre localidades es el mismo para todos y la carretera de cada uno no la vería nadie más: se toma la carretera como siempre, sin conducirla kilómetro a kilómetro.</li>
+<li><strong>Bajarse a explorar en la carretera</strong>: no aplica en línea. Versión: 1.8.7. Perfil mínimo: ninguno. Dónde se entra: En la carretera, la F. Por qué: va con conducir la carretera, que no se juega en línea.</li>
+<li><strong>Las ventanillas en la carretera</strong>: no aplica en línea. Versión: 1.8.7. Perfil mínimo: ninguno. Dónde se entra: En la carretera, Mayúsculas P. Por qué: van con conducir la carretera, que no se juega en línea. En la ciudad, Mayúsculas P sí sube y baja las ventanillas.</li>
+<li><strong>Los tráileres y los encargos de carga</strong>: solo sin conexión. Versión: 1.8.6. Perfil mínimo: ninguno. Dónde se entra: En las centrales de cargas. Por qué: los encargos se llevan por la carretera entre localidades, que en un servidor no se conduce.</li>
+<li><strong>El parque de rampas La Colina</strong>: solo sin conexión. Versión: 1.8.6. Perfil mínimo: ninguno. Dónde se entra: En lo alto de La Colina. Por qué: es un recinto para ti solo, sin tráfico ni policía, con sus saltos pagados; en un servidor la calle y la policía son de todos.</li>
+<li><strong>Los sueños al dormir</strong>: solo sin conexión. Versión: 1.8.6. Perfil mínimo: ninguno. Dónde se entra: Al dormir unas horas. Por qué: en un servidor el mundo no se para mientras duermes: los sueños que se juegan son para jugar sin conexión.</li>
+<li><strong>El tiempo real y la hora del ordenador</strong>: solo sin conexión. Versión: 1.8.6. Perfil mínimo: ninguno. Dónde se entra: En Opciones, la duración del día. Por qué: la hora la manda el reloj común del servidor.</li>
+<li><strong>Los golpes preparados con tu banda</strong>: solo sin conexión. Versión: 1.7.1. Perfil mínimo: ninguno. Dónde se entra: En el móvil, Golpes. Por qué: en un servidor tu gente son los demás jugadores, y el botín y la policía los lleva el servidor. Allí, si quien lo lleva los enciende, se juegan los golpes grandes con tu grupo o tu banda de jugadores, desde la puerta de un local con caja o el banco; y el atraco de siempre también.</li>
+<li><strong>Marli, la curandera de Fuentefría, y sus protecciones</strong>: solo sin conexión. Versión: 1.8.7. Perfil mínimo: ninguno. Dónde se entra: En la cabaña de Marli, en lo alto del monte de Fuentefría. Por qué: sus protecciones cambian lo que te ven, lo que te aciertan y tu suerte, y en un servidor eso lo arbitra el servidor para todos por igual. Su cabaña, sus consultas y sus protecciones se juegan en tu partida, sin conexión.</li>
+<li><strong>La historia «El secreto de los niños desaparecidos»</strong>: solo sin conexión. Versión: 1.8.7. Perfil mínimo: ninguno. Dónde se entra: En la cabaña de Marli, con la opción Historias con temas delicados. Por qué: es una historia para un solo protagonista, con decisiones que cambian a Marli y a Fuentefría, y en un servidor el mundo es de todos. Se juega en tu partida, sin conexión.</li>
+<li><strong>Los tratos sucios: el infiltrado en la comisaría, el abogado de la banda, el dueño del casino y los golpes a la policía</strong>: solo sin conexión. Versión: 1.8.7. Perfil mínimo: ninguno. Dónde se entra: En el móvil, Tratos sucios; y en el casino, la cita con quien lo manda. Por qué: cambian cuándo sale la policía, las redadas, las pruebas y los juicios, y en un servidor la policía y la justicia son de todos. Se juegan en tu partida, sin conexión.</li>
+</ul>
+<!-- PARIDAD:FIN -->
+<h3>La alcaldía en línea</h3>
+<p>Desde la 1.8.7, la alcaldía puede jugarse en tu servidor, pero viene apagada (<code>alcaldia = no</code>), porque la ciudad es de todos. Al encenderla eliges el método, elecciones entre jugadores o nombramiento por quien administra; el mandato; las horas de las elecciones y los días de cuenta para votar y presentarse. En su dinero y proyectos pones el presupuesto inicial, el ingreso de cada día, el máximo de las arcas, el impuesto mínimo y máximo (lo que el ayuntamiento retiene de las nóminas que paga el servidor, así que no se crea dinero), el tope de cada gasto, el del día y las obras a la vez.</p>
+<ul>
+<li>Las obras están en el archivo alcaldia.json de la carpeta de datos del servidor: la primera vez se escribe con las de serie para que las cambies, y la orden <code>alcaldia recargar</code> lo vuelve a leer. Cada una lleva identificador, nombre, coste, horas, probabilidad de salir bien, lo que se devuelve si sale mal, días de efecto, localidad y efecto: tarifas más baratas o más caras en su localidad, o un tanto por ciento más en las nóminas.</li>
+<li>Quien gobierna propone el impuesto y las obras; el servidor comprueba cada gasto con el presupuesto y los topes, lo cobra una sola vez aunque llegue repetido y lo apunta en su libro de cuentas.</li>
+<li>La orden <code>alcaldia</code> (en inglés <code>mayor</code>) dice cómo está, y además: <code>nombrar</code> y un nombre, <code>cesar</code>, <code>elecciones</code>, <code>vetar</code> y el número de una obra (en marcha, devuelve lo gastado; acabada, le quita el efecto), <code>suspender</code>, <code>reanudar</code>, <code>ajustar</code> y unos euros, <code>registro</code> y un número (el libro de cuentas), <code>proyectos</code> y <code>reiniciar confirmar</code>, que la deja como nueva sin tocar ningún personaje y conserva el libro.</li>
+<li>Todo se guarda en la base de datos y sigue tras reiniciar. Con la alcaldía apagada, el ayuntamiento, el móvil y Datos y reglas dicen a los jugadores que en tu servidor solo se juega sin conexión.</li>
+</ul>
+<h3>El mercado de casas, negocios, armas y vehículos</h3>
+<p>Desde la 1.8.7 el juego tiene una aplicación de mercado, en el móvil y el portátil, con el precio de cada casa, negocio, arma y vehículo en venta y lo que deja cada negocio o casa alquilada. En tu servidor, con <code>mercado_precios = si</code> (apagado de serie), los precios los lleva el servidor con la misma fórmula que el juego: se mueven poco a poco con el día, la lluvia, las fiestas en común, los sucesos de temporada y la demanda de los negocios. Los juegos solo leen las cotizaciones; ninguno puede cambiar un precio. Al comprar una casa o un negocio, el servidor espera el precio de la cotización que vio el jugador si es de hace menos de <code>mercado_ventana</code> minutos (10 de serie); si no, el de ahora, y el juego dice el precio nuevo antes de cobrar. Con el mercado apagado, todo es como antes.</p>
+<h3>El armero, el taller de armas y los golpes grandes de las bandas</h3>
+<ul>
+<li>Con <code>taller_bandas</code>, cada banda de jugadores tiene un armero y un taller de armas que lleva el servidor. El jefe y la mano derecha compran material con la caja de la banda y encargan modelos, con acabado normal o fino; el banco del taller trabaja <code>taller_horas_dia</code> horas al día, con hasta <code>taller_cola_max</code> encargos en cola, y el armero guarda hasta <code>armero_max</code> armas. Todos ven lo mismo, solo entran armas que salen del taller, y el arma que lleva alguien vuelve al armero si la devuelve, deja la banda, le echan, cae o le detienen. Se guarda con el servidor y sigue tras reiniciar.</li>
+<li>Con <code>golpes_grandes</code> (y los delitos encendidos en el contenido en línea), un grupo o una banda puede dar un golpe grande desde la puerta de un local con caja o el banco, cada uno con su papel, en una escena privada. Hacen falta <code>golpe_grupo_min</code> personas; el servidor valora el botín sobre la caja del local según los datos (<code>golpe_botin_pct</code>), lo reparte a partes iguales y pone la búsqueda, con una estrella menos si alguien vigila. Solo paga si se llega a la huida y han pasado <code>golpe_segundos_min</code> segundos, y el local y cada uno esperan <code>golpe_espera_minutos</code> antes del siguiente. Si quien lo lleva se va o se cae el servidor, la escena espera <code>instancia_minutos</code>; si no vuelve, se cierra sin botín ni búsqueda. El botín es la fuente golpes, que solo paga el servidor y queda en la auditoría; la orden <code>instancias</code> enseña los golpes en marcha y los armeros.</li>
+</ul>
 <h2 id="opciones">25. Todas las opciones de configuración</h2>
 <p>Cada opción va en una línea de <code>servidor.conf</code>, con la forma <code>nombre = valor</code>. Las líneas que empiezan por almohadilla son comentarios. En el panel están en Configuración, Control+P, cada grupo en su pestaña.</p>
 <p>La mayoría se aplica con el servidor en marcha: desde el panel, al aceptar; por texto, con la orden <code>recargar</code>. Algunas reglas, como el tráfico, la policía, los peatones, el combate, el contenido para adultos y los precios, las recibe el juego de cada jugador al entrar: quien ya esté dentro las notará del todo al volver a entrar. Las que piden reiniciar el servidor lo dicen.</p>
@@ -1299,6 +1399,20 @@ a { color: #9fd0ff; }
 <li>De serie: <code>3</code>.</li>
 <li>Se aplica sin reiniciar el servidor.</li>
 </ul>
+<h4>Mercado de casas, negocios, armas y vehículos: <code>mercado_precios</code></h4>
+<p>Con si, el servidor lleva los precios: cada casa, negocio, arma y vehículo en venta vale según su distrito, la demanda y la oferta, la lluvia, las fiestas, los sucesos de temporada y la demanda de los negocios, y cambia poco cada día. Los jugadores lo consultan en el Mercado del móvil y del portátil y pagan ese precio en la tienda; al comprar una casa o un negocio, el servidor comprueba que es el que le dijo. Hace falta la versión 1.8.7 del juego o una posterior. Con no, los precios son los de siempre.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Minutos que vale un precio del mercado: <code>mercado_ventana</code></h4>
+<p>Cada cuántos minutos de verdad saca el servidor precios nuevos, y cuánto tiempo después vale todavía uno anterior al comprar. Con el mercado apagado no cuenta.</p>
+<ul>
+<li>Un número entero entre 1 y 1440.</li>
+<li>De serie: <code>10</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
 <h3>Bandas y territorios</h3>
 <p>Lo que cuesta fundar una banda, reclamar un barrio y declarar una guerra.</p>
 <h4>Precio de fundar una banda: <code>precio_banda</code></h4>
@@ -1757,6 +1871,315 @@ a { color: #9fd0ff; }
 <ul>
 <li>Un número entero entre 1 y 16.</li>
 <li>De serie: <code>4</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Contenido en línea: combate</h3>
+<p>Con las heridas encendidas en el contenido en línea, los destrozos de vehículos y las peleas con las bandas de la calle, que arbitra el servidor.</p>
+<h4>Destrozos de vehículos: <code>destrozos_en_linea</code></h4>
+<p>Con si, quien tiene las heridas encendidas (en privado o en común) puede golpear y destrozar los coches del tráfico común, con sus cristales, su alarma, su humo y sus consecuencias. El servidor valida cada golpe: tiene que estar cerca y no pasar del daño de la opción siguiente. Con las heridas en común, además, la reacción de quien conduce sale del dado del servidor y quien está cerca oye los golpes. Con no, destrozar vehículos solo se juega sin conexión. Lo nota quien juega con la versión 1.8.7 o posterior.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Daño a vehículos cada diez segundos: <code>destrozos_dano_max</code></h4>
+<p>Lo más que puede quitar un jugador con las heridas encendidas a los vehículos de la calle en diez segundos, sumando todos sus golpes y disparos. Lo que pase de ahí no cuenta.</p>
+<ul>
+<li>Un número entero entre 50 y 100000.</li>
+<li>De serie: <code>600</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Peleas con las bandas de la calle: <code>guerras_en_linea</code></h4>
+<p>Con si, quien tiene las heridas encendidas puede buscar pelea con una banda de la calle (en el móvil, en Territorios): vienen a por él en tandas, sin barrio en juego. La empieza su juego y el servidor la apunta, y es el servidor quien da por buena la victoria y paga el premio de los datos. Con las heridas en común, quien está cerca la oye empezar y acabar. Con no, solo sin conexión. Lo nota quien juega con la versión 1.8.7 o posterior.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Premio de una pelea, como mucho: <code>guerra_calle_premio</code></h4>
+<p>Lo más que paga el servidor por ganar una pelea con una banda de la calle, en euros. El premio sale de los datos del juego (de serie no hay premio); esto es su tope. Con 0, nunca se paga nada.</p>
+<ul>
+<li>Un número entero entre 0 y 1000000.</li>
+<li>De serie: <code>2000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Minutos entre peleas: <code>guerra_calle_espera</code></h4>
+<p>Cuántos minutos de reloj tiene que esperar un jugador para buscar otra pelea con una banda desde que empezó la anterior.</p>
+<ul>
+<li>Un número entero entre 0 y 1440.</li>
+<li>De serie: <code>5</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Segundos por tanda, como poco: <code>guerra_calle_segundos</code></h4>
+<p>Una pelea que se gana en menos de estos segundos por cada tanda de la banda no se da por buena: no se paga y se apunta en el registro.</p>
+<ul>
+<li>Un número entero entre 0 y 600.</li>
+<li>De serie: <code>8</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Taller, armero y golpes grandes de las bandas</h3>
+<p>El taller de armas y el armero que comparte cada banda de jugadores, y los golpes grandes preparados en grupo, que lleva el servidor.</p>
+<h4>Taller de armas y armero de las bandas: <code>taller_bandas</code></h4>
+<p>Con si, cada banda de jugadores tiene su armero y su taller de armas, que lleva el servidor: todos los de la banda ven lo mismo, en En línea, Tu banda. El jefe y la mano derecha compran el material con la caja, encargan modelos al banco y reparten las armas; cada uno puede llevar una, que vuelve al armero si la devuelve, deja la banda, cae o le detienen. Solo salen armas del taller: el juego de nadie puede meterlas. Con no, no hay ni taller ni armero, y quien lo busca oye por qué. Lo nota quien juega con la versión 1.8.7 o posterior.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Horas de banco al día: <code>taller_horas_dia</code></h4>
+<p>Las horas que trabaja el banco del taller de cada banda en cada día del servidor, repartidas por horas. Cada modelo pide las suyas: una pistola, dos; un rifle, seis; con el acabado fino, la mitad más.</p>
+<ul>
+<li>Un número entero entre 1 y 24.</li>
+<li>De serie: <code>6</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Encargos en la cola del taller: <code>taller_cola_max</code></h4>
+<p>Cuántos encargos caben a la vez en la cola del banco de cada banda. Cada encargo es de un modelo, de una a diez armas.</p>
+<ul>
+<li>Un número entero entre 1 y 100.</li>
+<li>De serie: <code>10</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Armas en el armero, como mucho: <code>armero_max</code></h4>
+<p>Las armas que puede guardar el armero de una banda. Con el armero lleno, el taller para lo que va al armero hasta que haya sitio.</p>
+<ul>
+<li>Un número entero entre 1 y 10000.</li>
+<li>De serie: <code>200</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Golpes grandes en grupo: <code>golpes_grandes</code></h4>
+<p>Con si, quien tiene los delitos encendidos en el contenido en línea puede preparar un golpe grande en la puerta de un local con caja, con los de su grupo o su banda que tenga al lado, cada uno con su papel. Va en una escena privada: el servidor valora el botín, lo reparte a partes iguales y pone la búsqueda. Si quien lo lleva se va o se cae el servidor, espera los minutos de las escenas privadas y, si no vuelve, se cierra sin botín ni búsqueda. Con no, quien lo busca oye por qué. Lo nota quien juega con la versión 1.8.7 o posterior.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Gente para un golpe grande, como poco: <code>golpe_grupo_min</code></h4>
+<p>Cuántas personas hacen falta como poco, contando a quien lo prepara. Como mucho, las que caben en una escena privada.</p>
+<ul>
+<li>Un número entero entre 1 y 16.</li>
+<li>De serie: <code>2</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Botín de un golpe grande, por ciento: <code>golpe_botin_pct</code></h4>
+<p>El botín sale de la caja de ese tipo de local en los datos del juego, al azar entre lo poco y lo mucho que tiene, por este tanto por ciento. Con 150, la mitad más que un atraco de los de siempre.</p>
+<ul>
+<li>Un número entero entre 10 y 1000.</li>
+<li>De serie: <code>150</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Minutos de espera entre golpes grandes: <code>golpe_espera_minutos</code></h4>
+<p>Minutos de reloj que el local queda en alerta, y que cada uno tiene que esperar para otro golpe grande, desde que empieza uno, salga bien o mal.</p>
+<ul>
+<li>Un número entero entre 0 y 10080.</li>
+<li>De serie: <code>60</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Segundos que dura un golpe grande, como poco: <code>golpe_segundos_min</code></h4>
+<p>Un golpe que se da por acabado antes de estos segundos, o sin llegar a la huida, no se paga y queda en el registro.</p>
+<ul>
+<li>Un número entero entre 0 y 3600.</li>
+<li>De serie: <code>45</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Clasificaciones y Salón de la Fama</h3>
+<p>Si hay clasificaciones en el servidor, las temporadas y el Salón de la Fama de cada ciudad.</p>
+<h4>Clasificaciones del servidor: <code>clasificaciones</code></h4>
+<p>Con si, el servidor lleva clasificaciones de sus jugadores: las calcula él con lo que guarda y comprueba (las misiones que ha pagado, los barrios que existen en su mundo, el dinero que reconoce, las casas que vio pagar, el palmarés de los vehículos, las misiones en grupo y las bajas entre jugadores), nunca con lo que diga el juego. Solo aparece quien lo autoriza, con su nombre o como anónimo; lo que tiene trucos o va con un juego modificado sale aparte, sin puntuar. Se ven desde el menú principal del juego, sin entrar, desde el móvil y en el Salón de la Fama de cada ciudad. Son solo honor: no dan dinero ni ventajas. Hace falta la versión 1.8.7 del juego o una posterior. Con no, que es lo de serie, no hay clasificaciones; lo guardado se conserva.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Temporadas: <code>clasif_temporadas</code></h4>
+<p>Con si, además de la clasificación de siempre hay temporadas: cada una dura los días de la opción de abajo y, al acabar, se guarda su foto con los primeros de cada tabla y empieza otra. También se cierra con la orden clasificacion temporada cerrar. Con no, solo la de siempre.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Días que dura cada temporada: <code>clasif_temporada_dias</code></h4>
+<p>Días de reloj. Al pasar, la temporada se cierra sola.</p>
+<ul>
+<li>Un número entero entre 1 y 365.</li>
+<li>De serie: <code>30</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Salón de la Fama de Puerto Bravo: <code>clasif_salon_puerto_bravo</code></h4>
+<p>Con si, en la Plaza Mayor de Puerto Bravo, junto a la Fuente de los Delfines, los jugadores ven el Salón de la Fama de este servidor. Con no, allí no hay.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Salón de la Fama de San Lucero: <code>clasif_salon_san_lucero</code></h4>
+<p>Con si, en la plaza de la Fuente de los Leones de San Lucero hay Salón de la Fama. Con no, allí no hay.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Salón de la Fama de Monteferro: <code>clasif_salon_monteferro</code></h4>
+<p>Con si, en la explanada de las Oficinas de la Compañía Minera de Monteferro hay Salón de la Fama. Con no, allí no hay.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>Clasificaciones: las tablas</h3>
+<p>Qué tablas de las clasificaciones están encendidas. Apagar una no borra lo que tiene guardado.</p>
+<h4>Tabla: historia: <code>clasif_historia</code></h4>
+<p>Las misiones de la historia que el servidor ha pagado a cada uno. Desempata quien llegó antes a la cifra.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: exploración: <code>clasif_exploracion</code></h4>
+<p>Los barrios y localidades distintos que ha pisado cada personaje, de los que tiene el mundo del servidor. Se puede ver por ciudad. Desempata quien llegó antes a la cifra.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: fortuna: <code>clasif_fortuna</code></h4>
+<p>El dinero que el servidor reconoce a cada uno, en el bolsillo y en el banco. Solo con la economía del servidor encendida. Desempata quien llegó antes a la cifra.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: propiedades: <code>clasif_propiedades</code></h4>
+<p>Las casas y los negocios de cada uno que el servidor vio pagar. Se puede ver por ciudad. Desempata quien llegó antes a la cifra.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: carreras ganadas: <code>clasif_carreras</code></h4>
+<p>Las carreras y los piques que han ganado los vehículos de cada uno aparcados en el servidor (su palmarés). Desempata quien ha ganado más carreras distintas, y luego quien llegó antes.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: misiones en grupo: <code>clasif_grupo</code></h4>
+<p>Las misiones en grupo que el servidor ha repartido: cuenta a quien ayuda y cobra su parte, y una vez a quien lleva el grupo. Desempata quien llegó antes a la cifra.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tabla: duelos entre jugadores: <code>clasif_duelos</code></h4>
+<p>Los jugadores que cada uno ha tumbado en peleas que ha arbitrado el servidor. Desempata quien ha caído menos veces.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>La alcaldía en línea</h3>
+<p>Si hay alcaldía en el servidor, cómo se llega a ella, cuánto dura el mandato y quién puede votar y presentarse.</p>
+<h4>Alcaldía en línea: <code>alcaldia</code></h4>
+<p>Con si, el servidor tiene alcaldía: un jugador gobierna la ciudad con las reglas de esta sección, propone el impuesto y los proyectos de alcaldia.json (en la carpeta de datos, que se escribe con los de serie la primera vez) y el servidor comprueba cada gasto con el presupuesto y lo apunta en su libro. Nadie crea dinero ni toca el mundo: los proyectos que salen bien abaratan tarifas o suben las nóminas de todos unos días. Quien administra lo lleva con la orden alcaldia (vetar, suspender, nombrar, reiniciar, registro). Hace falta la versión 1.8.7 del juego o una posterior. Con no, que es lo de serie, la alcaldía solo se juega sin conexión, y el juego lo explica en el ayuntamiento y en el móvil; lo guardado se conserva.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>no</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Cómo se llega a la alcaldía: <code>alcaldia_metodo</code></h4>
+<p>Con elecciones, cuando no gobierna nadie se convocan solas: quien puede se presenta en el ayuntamiento, se vota durante las horas de abajo y gana quien más votos saca (si empatan, quien se presentó antes). Con nombramiento, solo quien administra pone a alguien, con la orden alcaldia nombrar; también puede convocar elecciones cuando quiera.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>elecciones</code>: elecciones entre quienes se presentan.</li>
+<li><code>nombramiento</code>: lo nombra quien administra.</li>
+</ul></li>
+<li>De serie: <code>elecciones</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Días que dura un mandato: <code>alcaldia_mandato_dias</code></h4>
+<p>Días de reloj desde que alguien gana o es nombrado. Al acabar, la alcaldía queda libre.</p>
+<ul>
+<li>Un número entero entre 1 y 365.</li>
+<li>De serie: <code>14</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Horas que duran unas elecciones: <code>alcaldia_eleccion_horas</code></h4>
+<p>Horas de reloj para presentarse y votar. Al cerrarse se hace el recuento.</p>
+<ul>
+<li>Un número entero entre 1 y 720.</li>
+<li>De serie: <code>48</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Días de cuenta para votar y presentarse: <code>alcaldia_antiguedad_dias</code></h4>
+<p>Cuántos días tiene que tener la cuenta de un jugador en este servidor para votar o presentarse. Con 0, puede cualquiera.</p>
+<ul>
+<li>Un número entero entre 0 y 365.</li>
+<li>De serie: <code>0</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Repetir mandato: <code>alcaldia_reeleccion</code></h4>
+<p>Con si, que es lo de serie, quien gobierna puede presentarse otra vez. Con no, no.</p>
+<ul>
+<li>Valores: si o no.</li>
+<li>De serie: <code>si</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h3>La alcaldía en línea: dinero y proyectos</h3>
+<p>El presupuesto de la ciudad, el impuesto de las nóminas y los topes de lo que puede gastar quien gobierna.</p>
+<h4>Presupuesto inicial: <code>alcaldia_presupuesto_inicial</code></h4>
+<p>Los euros que tiene la ciudad al encender la alcaldía o al reiniciarla. No son de nadie: solo se gastan en proyectos.</p>
+<ul>
+<li>Un número entero entre 0 y 100000000.</li>
+<li>De serie: <code>50000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Ingreso de cada día: <code>alcaldia_ingreso_dia</code></h4>
+<p>Los euros que recibe la ciudad cada día de reloj, además del impuesto. Con el servidor parado se recuperan tres días como mucho.</p>
+<ul>
+<li>Un número entero entre 0 y 10000000.</li>
+<li>De serie: <code>10000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Presupuesto máximo: <code>alcaldia_presupuesto_max</code></h4>
+<p>Lo más que puede tener la ciudad en sus arcas. Lo que pase de aquí no entra.</p>
+<ul>
+<li>Un número entero entre 0 y 1000000000.</li>
+<li>De serie: <code>500000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Impuesto mínimo: <code>alcaldia_impuesto_min</code></h4>
+<p>El tanto por ciento más bajo que puede poner quien gobierna. Es lo que el ayuntamiento retiene de las nóminas que paga el servidor; al empezar, el impuesto está aquí.</p>
+<ul>
+<li>Un número entero entre 0 y 50.</li>
+<li>De serie: <code>0</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Impuesto máximo: <code>alcaldia_impuesto_max</code></h4>
+<p>El tanto por ciento más alto que puede poner quien gobierna. Si es menor que el mínimo, vale el mínimo.</p>
+<ul>
+<li>Un número entero entre 0 y 50.</li>
+<li>De serie: <code>15</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tope de cada gasto: <code>alcaldia_gasto_max</code></h4>
+<p>Lo más que puede costar un proyecto. Uno más caro no se puede empezar.</p>
+<ul>
+<li>Un número entero entre 0 y 100000000.</li>
+<li>De serie: <code>60000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Tope de gasto de cada día: <code>alcaldia_gasto_dia</code></h4>
+<p>Lo más que puede gastar quien gobierna en un día de reloj, sumando todos los proyectos.</p>
+<ul>
+<li>Un número entero entre 0 y 100000000.</li>
+<li>De serie: <code>80000</code>.</li>
+<li>Se aplica sin reiniciar el servidor.</li>
+</ul>
+<h4>Proyectos en obras a la vez: <code>alcaldia_obras_a_la_vez</code></h4>
+<p>Cuántos proyectos puede haber en obras al mismo tiempo.</p>
+<ul>
+<li>Un número entero entre 1 y 10.</li>
+<li>De serie: <code>2</code>.</li>
 <li>Se aplica sin reiniciar el servidor.</li>
 </ul>
 <!-- OPCIONES:FIN -->

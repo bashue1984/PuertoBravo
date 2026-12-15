@@ -2,6 +2,8 @@
 import copy
 
 from .i18n import tr
+from . import negocio_legalidad as NL
+from . import menus_operacion_negocio as MON
 from .formato import euros
 from .ciclo_vida import ANIO
 from .menus import Menu, Opcion
@@ -176,7 +178,7 @@ class MenuNegocio(_MenuComercio):
             opcion.comercio_caja = True
             return [Opcion(tr("Ventas: {ventas}. Ya retirado: {cobrado}.").format(
                 ventas=euros(caja["ventas"]), cobrado=euros(caja["cobrado"])),
-                ayuda=tr("Resumen de las ventas realmente pagadas y de lo que ya retiraste. Consultarlo no mueve dinero.")), opcion]
+                ayuda=tr("Resumen de las ventas realmente pagadas y de lo que ya retiraste. Consultarlo no mueve dinero.")), opcion] + MON.opciones(self.p, self.l, lambda: self, self.aqui)
         if not oferta["disponible"]:
             return [Opcion(tr("Este negocio no está en venta."),
                            ayuda=tr("Vuelve al servicio para consultar los pedidos disponibles."))]
@@ -258,7 +260,9 @@ class MenuPedido(MenuProductos):
         token, fase = None, "cotizacion"
         servicio = copy.deepcopy(self.servicio(self.ident))
         minutos = _demora(servicio, self.modo)
-        contexto = lambda: self.vigente(generacion) and self.servicio(self.ident) == servicio
+        operacion = NL.firma(self.p, self.l)
+        contexto = lambda: (self.vigente(generacion) and self.servicio(self.ident) == servicio
+                            and NL.firma(self.p, self.l) == operacion)
         permiso = lambda: contexto() and fase in ("cotizacion", "servido")
 
         def comprar():

@@ -44,7 +44,7 @@ def abrir_opciones(robot):
     _ir_a(robot, m, o, "Opciones")
     robot.tecla(pygame.K_RETURN)
     op = _cima(robot)
-    assert isinstance(op, Menu) and op.titulo == tr("Opciones") and getattr(op, "registro", None) is not None, op
+    assert isinstance(op, Menu) and op.titulo.startswith(tr("Opciones")) and getattr(op, "registro", None) is not None, op
     assert app.pila[-1] is op
     return op
 

@@ -44,7 +44,7 @@ def menu_rapido(p, l):
                 def texto(prod=prod, pa=pa):
                     if p.agotado(l, prod):
                         return tr('{nombre}: hoy no queda').format(nombre=(prod['nombre']))
-                    return (f"{prod['nombre']}: {C._euros(p.precio_producto(l, prod))}" + (tr(", de oferta") if prod["id"] == oferta else "") + tr('. De {nombre}, ').format(nombre=(pa['nombre']))
+                    return (f"{prod['nombre']}: {C.euros(p.precio_producto(l, prod))}" + (tr(", de oferta") if prod["id"] == oferta else "") + tr('. De {nombre}, ').format(nombre=(pa['nombre']))
                             + C.uso_txt(prod))
                 lista.append(Opcion(texto, comprar(prod), ayuda=p.producto_ayuda(prod), callado=True))
         return lista
