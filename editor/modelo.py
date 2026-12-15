@@ -26,6 +26,13 @@ def desempaquetar(nombre_esq, crudo):
     esq = ESQUEMAS[nombre_esq]
     d = {}
     conocidas = set()
+    # El formato antiguo usaba la misma clave para la cifra o para una lista
+    # de frases. Una lista bien formada se edita en su propio campo.
+    for numero, frases in esq.get("listas_compartidas", {}).items():
+        v = crudo.get(numero)
+        if frases not in crudo and isinstance(v, list) and all(isinstance(x, str) for x in v):
+            crudo = dict(crudo)
+            crudo[frases] = crudo.pop(numero)
     for otro, clave in esq.get("alias", {}).items():         # otro nombre de la misma clave (elenco, reparto): se edita con el suyo
         if otro in crudo and clave not in crudo:
             crudo = {clave if k == otro else k: v for k, v in crudo.items()}
@@ -102,6 +109,10 @@ def empaquetar(nombre_esq, d):
         if v is False and cp.get("defecto") is not True:
             continue
         crudo[k] = v
+    # Conserva el formato anterior cuando solo se han definido las frases.
+    for numero, frases in esq.get("listas_compartidas", {}).items():
+        if frases in crudo and numero not in crudo:
+            crudo[numero] = crudo.pop(frases)
     crudo.update(d.get("_extra", {}))
     return crudo
 
@@ -232,6 +243,37 @@ class Catalogo:
     def __init__(self, base=None):
         self.base = base or M.cargar_datos(con_mods=False, traducir=False)
         self.refrescar_sonidos()
+        self._localidades_serie = {}
+
+    def para_datos_de_serie(self, complementos):
+        """Geografía de los mapas suministrados, solo para los servicios de los datos comunes.
+
+        Nunca se leen los mods del usuario ni se ofrecen sus localidades en otros mods.
+        Los pueblos se validan por separado con el catálogo original.
+        """
+        cat = copy.copy(self)
+        cat._localidades_serie = {
+            m["id"]: {l["id"] for l in m.get("lugares", ()) if l.get("id")}
+            for extension in complementos for m in extension.secciones["mapas"]
+            if m.get("id") and m.get("nombre") and m.get("tipo") in ("ciudad", "pueblo", "isla")
+        }
+        return cat
+
+    def referencias(self, ref, mod, esquema, campo, fila):
+        """Una orilla o un ayuntamiento de otra localidad no sirve aunque exista."""
+        validas = set(dict(self.opciones(ref, mod)))
+        localidades = self._localidades_serie
+        if not localidades:
+            return validas
+        if esquema == "sitio_agua" and campo == "mapa":
+            return validas | localidades.keys()
+        if esquema == "sitio_agua" and campo == "lugar":
+            return localidades.get(fila.get("mapa"), validas)
+        if esquema == "localidad_alcaldia" and campo == "despacho":
+            return localidades.get(fila.get("id"), validas)
+        if esquema == "iglesia" and campo == "lugar":
+            return validas.union(*localidades.values())
+        return validas
 
     def refrescar_sonidos(self):
         """Los sonidos que se pueden elegir: los del juego y los propios de los mods (data/mods/sonidos)."""
@@ -286,9 +328,12 @@ class Catalogo:
         if ref == "habilidad":
             return [("conduccion", tr("Conducción")), ("punteria", tr("Puntería")), ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]
         if ref == "vendible":                                    # lo que una tienda puede vender además de comida
-            out = {o["id"]: str(o.get("nombre", o["id"])) for o in b.get("objetos", []) if o.get("id") in ("botiquin", "ganzua", "walkman", "pienso")}
-            for a in list(b.get("armas", [])) + list(sec.get("armas", [])):
-                if a.get("id") and a.get("donde") == "tienda":
+            # menus_lugar._tienda acepta cualquier objeto de su lista explícita.
+            objetos = _por_id(b.get("objetos", []), sec.get("objetos", []))
+            out = {o["id"]: str(o.get("nombre", o["id"])) for o in objetos if o.get("id")}
+            for a in _por_id(b.get("armas", []), sec.get("armas", [])):
+                otros = a.get("tambien_en")
+                if a.get("id") and (a.get("donde") == "tienda" or isinstance(otros, list) and "tienda" in otros):
                     out[a["id"]] = str(a.get("nombre", a["id"]))
             return sorted(out.items(), key=lambda e: e[1].lower())
         if ref == "mapa":
@@ -445,7 +490,7 @@ def renombrar_referencias_mapa(mod, viejo, nuevo):
 
 
 # ================================================================== comprobación
-def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
+def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos, *, recinto=False):
     esq = ESQUEMAS[nombre_esq]
     for cp in todos_los_campos(esq):
         k, t = cp["k"], cp["t"]
@@ -466,12 +511,16 @@ def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
                     errores.append(tr('{donde}: «{e}» no puede ser menor que {minimo}.').format(donde=(donde), e=(cp['e']), minimo=(cp['minimo'])))
                 if "maximo" in cp and v > cp["maximo"]:
                     errores.append(tr('{donde}: «{e}» no puede ser mayor que {maximo}.').format(donde=(donde), e=(cp['e']), maximo=(cp['maximo'])))
+        elif t == "textos" and k in esq.get("listas_compartidas", {}).values():
+            if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+                errores.append(tr('{donde}: «{e}» tiene un valor desconocido: {v}.').format(donde=donde, e=cp["e"], v=v))
         elif t == "opcion":
             otros = cp["mas"](cat, mod) if cp.get("mas") else ()
-            if v not in dict(cp["ops"]) and v not in dict(otros):
+            propios = cp.get("en_recinto", ()) if recinto else ()
+            if v not in dict(cp["ops"]) and v not in dict(otros) and v not in dict(propios):
                 errores.append(tr('{donde}: «{e}» tiene un valor desconocido: {v}.').format(donde=(donde), e=(cp['e']), v=(v)))
         elif t == "ref":
-            if v not in dict(cat.opciones(cp["ref"], mod)):
+            if v not in cat.referencias(cp["ref"], mod, nombre_esq, k, d):
                 errores.append(tr('{donde}: «{e}» apunta a «{v}», que no existe.').format(donde=(donde), e=(cp['e']), v=(v))
                                + (pista_mapa(v, mod) if cp["ref"] == "mapa" else ""))
         elif t == "refs":
@@ -481,7 +530,8 @@ def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
                     errores.append(tr('{donde}: «{e}» incluye «{x}», que no existe.').format(donde=(donde), e=(cp['e']), x=(x)))
         elif t == "lista":
             for n, x in enumerate(v, 1):
-                _recorrer(cp["sub"], x, cat, mod, tr('{donde}, {lower}, elemento {n}').format(donde=(donde), lower=(cp['e'].lower()), n=(n)), errores, avisos)
+                _recorrer(cp["sub"], x, cat, mod, tr('{donde}, {lower}, elemento {n}').format(donde=(donde), lower=(cp['e'].lower()), n=(n)),
+                          errores, avisos, recinto=nombre_esq == "mapa" and k == "lugares" and d.get("tipo") == "recinto")
         elif t == "objeto":
             _recorrer(cp["sub"], v, cat, mod, f"{donde}, {cp['e'].lower()}", errores, avisos)
 

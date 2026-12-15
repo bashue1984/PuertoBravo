@@ -8,7 +8,7 @@
     "requiere": [
       "new_calder"
     ],
-    "descripcion": "Un plano físico de la Panadería Sorrentino: estanterías, mostrador y personas reales, con las compras nativas de 1929."
+    "descripcion": "Recorre la Panadería Sorrentino y la sección de alimentación de los Grandes Almacenes Pemberton en 1929. Sigue a la clientela hasta la caja o haz tu propia compra."
   },
   "interiores_fisicos": [
     {
@@ -113,6 +113,134 @@
         }
       ],
       "aproximaciones_max": 6
+    },
+    {
+      "id": "sala_pemberton",
+      "lugar": "nc_almacenes",
+      "mapa": "new_calder",
+      "nombre": "Alimentación de los Grandes Almacenes Pemberton",
+      "x_min": 37,
+      "x_max": 63,
+      "y_min": 37,
+      "y_max": 63,
+      "celda": 1,
+      "radio_interaccion": 2,
+      "personal": "Edith, en la caja de Grandes Almacenes Pemberton",
+      "personal_x": 50,
+      "personal_y": 62,
+      "obstaculos": [
+        {
+          "id": "caja",
+          "nombre": "Mueble del mostrador",
+          "x_min": 45,
+          "x_max": 55,
+          "y_min": 60,
+          "y_max": 61
+        },
+        {
+          "id": "frescos",
+          "nombre": "Vitrina de alimentos frescos",
+          "x_min": 42,
+          "x_max": 44,
+          "y_min": 47,
+          "y_max": 53
+        },
+        {
+          "id": "pan",
+          "nombre": "Estantería de pan y despensa",
+          "x_min": 56,
+          "x_max": 58,
+          "y_min": 46,
+          "y_max": 55
+        },
+        {
+          "id": "bebidas",
+          "nombre": "Expositor de bebidas y comida preparada",
+          "x_min": 42,
+          "x_max": 46,
+          "y_min": 38,
+          "y_max": 40
+        }
+      ],
+      "puntos": [
+        {
+          "id": "salida",
+          "tipo": "salida",
+          "nombre": "Puerta a la calle",
+          "x": 50,
+          "y": 39
+        },
+        {
+          "id": "mostrador",
+          "tipo": "mostrador",
+          "nombre": "Mostrador y caja",
+          "x": 50,
+          "y": 58
+        },
+        {
+          "id": "frescos",
+          "tipo": "estante",
+          "nombre": "Fruta, lácteos y otros frescos",
+          "x": 46,
+          "y": 50,
+          "pasillos": [
+            "fruteria",
+            "carniceria",
+            "pescaderia",
+            "lacteos"
+          ]
+        },
+        {
+          "id": "pan",
+          "tipo": "estante",
+          "nombre": "Pan y productos de despensa",
+          "x": 54,
+          "y": 50,
+          "pasillos": [
+            "panaderia",
+            "despensa"
+          ]
+        },
+        {
+          "id": "bebidas",
+          "tipo": "estante",
+          "nombre": "Bebidas, platos preparados y artículos del hogar",
+          "x": 44,
+          "y": 42,
+          "pasillos": [
+            "bebidas",
+            "preparados",
+            "drogueria"
+          ]
+        }
+      ],
+      "clientes": [
+        {
+          "x": 48,
+          "y": 57
+        },
+        {
+          "x": 52,
+          "y": 57
+        },
+        {
+          "x": 48,
+          "y": 55
+        },
+        {
+          "x": 52,
+          "y": 55
+        },
+        {
+          "x": 48,
+          "y": 53
+        },
+        {
+          "x": 52,
+          "y": 53
+        }
+      ],
+      "aproximaciones_max": 6
     }
   ],
   "premisas_epocas": [
@@ -169,6 +297,19 @@
       "distancia_origen": 130,
       "dinero_inicial": 35,
       "hambre_inicial": 68,
+      "pausa_minutos": 90
+    },
+    {
+      "id": "cliente_pemberton_1",
+      "nombre": "Walter, cliente de Grandes Almacenes Pemberton",
+      "mapa": "new_calder",
+      "lugar": "nc_almacenes",
+      "modelo": "nc_berlina",
+      "activo": true,
+      "radio_aparicion": 140,
+      "distancia_origen": 100,
+      "dinero_inicial": 35,
+      "hambre_inicial": 70,
       "pausa_minutos": 90
     }
   ]

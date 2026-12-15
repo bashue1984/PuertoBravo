@@ -518,8 +518,12 @@ def test_chofer_viene_te_recoge_y_te_lleva(robot):
     assert _esperar(robot, lambda: v.vel > 2 and math.hypot(v.x - x0, v.y - y0) > 5, 30), (
         dest.id, v.vel, v.motor_apagado, p.libre_temp, p.modo_asistido(), p.piloto_completo(), robot.dicho()[-400:])
     assert any(f in robot.dicho() for f in MV.LISTAS["chofer_frases_marcha"])
-    assert _esperar(robot, lambda: math.hypot(dest.x - v.x, dest.y - v.y) < 30 and v.vel < 0.6, 240), (math.hypot(dest.x - v.x, dest.y - v.y), v.vel, robot.dicho()[-300:])
-    assert _esperar(robot, lambda: "Con F te bajas, y te espera" in robot.dicho(), 10), robot.dicho()[-400:]
+    # La frase «Con F te bajas» también se oye al subir. Una parada ante el
+    # semáforo de la última esquina no cuenta como llegada: el GPS sigue activo.
+    assert _esperar(robot, lambda: p.gps is None and math.hypot(dest.x - v.x, dest.y - v.y) < 30
+                    and v.vel < 0.6, 240), (dest.id, p.gps, v.dist(dest.x, dest.y), v.vel, robot.dicho()[-400:])
+    assert _esperar(robot, lambda: "Con F te bajas, y te espera" in robot.dicho()
+                    and any(f in robot.dicho() for f in MV.LISTAS["chofer_frases_llegada"]), 10), robot.dicho()[-400:]
     assert f"Has llegado a {dest.nombre}" in robot.dicho() and p.chofer_conduce()
     # te bajas: te espera
     robot.tecla(pygame.K_f)

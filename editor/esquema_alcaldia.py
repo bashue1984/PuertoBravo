@@ -241,6 +241,10 @@ ESQUEMAS = {
                         "campos": _campos_ajuste()},
     "factor_alcaldia": {"titulo": tr("Factor de una tarifa"), "resumen": lambda d: f"{d.get('clave', '?')}: {d.get('valor', '?')}", "campos": [
         c("clave", tr("Tarifa"), req=True, ayuda=TARIFA), c("valor", tr("Factor"), "decimal", req=True, defecto=1.0, minimo=0, maximo=100)]},
+    # En el presupuesto se suma la variación por nivel a 1, a diferencia del factor directo de una ordenanza.
+    "tarifa_nivel_alcaldia": {"titulo": tr("Tarifas de cada nivel"), "resumen": lambda d: f"{d.get('clave', '?')}: {d.get('valor', '?')}", "campos": [
+        c("clave", tr("Tarifa"), req=True, ayuda=TARIFA),
+        c("valor", tr("Cantidad por nivel"), "decimal", req=True, defecto=0, minimo=-1, maximo=100)]},
     "peso_alcaldia": {"titulo": tr("Grupo de vecinos"), "resumen": lambda d: f"{d.get('clave', '?')}: {d.get('valor', '?')}", "campos": [
         c("clave", tr("Grupo"), "ref", ref="grupo_alcaldia", req=True), c("valor", tr("Cantidad"), "decimal", req=True, defecto=1, minimo=-1000, maximo=1000)]},
     "persona_alcaldia": {"titulo": tr("Persona"), "resumen": lambda d: d.get("nombre", "?"), "campos": [
@@ -275,7 +279,7 @@ ESQUEMAS = {
         c("limpieza_nivel", tr("Limpieza del agua de cada nivel, al día"), "decimal", minimo=-100, maximo=100),
         c("efectos_nivel", tr("Efectos de cada nivel"), "lista", tr("patrullas, peatones, trafico... o impuestos y licencias (0,1 es un 10 por ciento más)."),
           sub="efecto_alcaldia", como_dicc=("clave", "valor")),
-        c("tarifas_nivel", tr("Tarifas de cada nivel"), "lista", tr("0,15 es un 15 por ciento más cara por nivel."), sub="factor_alcaldia", como_dicc=("clave", "valor")),
+        c("tarifas_nivel", tr("Tarifas de cada nivel"), "lista", tr("0,15 es un 15 por ciento más cara por nivel."), sub="tarifa_nivel_alcaldia", como_dicc=("clave", "valor")),
         c("grupos_nivel", tr("Opinión de los grupos por nivel, cada día"), "lista", "", sub="peso_alcaldia", como_dicc=("clave", "valor"))]},
     "efecto_alcaldia": {"titulo": tr("Efecto"), "resumen": lambda d: f"{d.get('clave', '?')}: {d.get('valor', '?')}", "campos": [
         c("clave", tr("Efecto"), "opcion", ops=[(k, k) for k in alcaldia.SUMAN + alcaldia.MULTIPLICAN], req=True, defecto="patrullas"),

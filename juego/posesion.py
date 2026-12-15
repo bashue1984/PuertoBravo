@@ -9,6 +9,7 @@ from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
 from . import combate_interiores as CI, control_recinto as CR, vehiculo_actor as VA, moto_actor as MA
 from . import agua_actor as AA, vista_posesion as VP, compra_actor as CA, trayecto_actor as TA
+from . import servicio_conductor as SC
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -42,6 +43,17 @@ class Posesion(Subsistema):
 
     def supervisando(self):
         return self.activa() and self._supervision
+
+    def vehiculo_dirigido(self):
+        """El asiento válido del cuerpo, sin contar pasajeros ni visitas de supervisión."""
+        q = self.actor()
+        if not PE.dirigido(self.p, q) or q.muerto or q.salud <= 0 or NE.miembro(self.p, q):
+            return None
+        v = VA.vehiculo(self.p, q)
+        if (v is not None and VE.pertenece(self.p, v, q) and v.salud > 0
+                and VA.restaurable(self.p, q, self.p.j.posesion.datos)):
+            return v
+        return None
 
     def autorizada(self):
         p = self.p
@@ -353,7 +365,8 @@ class Posesion(Subsistema):
         if q is None or q.muerto or q.salud <= 0 or self._retorno_forzoso:
             return
         def valido():
-            return self.activa() and self.generacion == generacion and self.actor() is q and p.app.pila[-1] is menu
+            return (self.activa() and self.generacion == generacion and self.actor() is q
+                    and bool(p.app.pila) and p.app.pila[-1] is menu)
         def liberar():
             if valido():
                 self.liberar()
@@ -405,8 +418,6 @@ class Posesion(Subsistema):
                 ayuda=tr("Debes estar a pie, fuera de un interior físico y junto a un concesionario de motos abierto. El cuerpo paga el casco con su propio dinero y lo usa al montar; el casco del espíritu no lo protege.")),
             Opcion(lambda: tr("Comprar hiperimpulsor para este cuerpo: {precio} euros").format(precio=EA.precio()), hiperimpulsor,
                 ayuda=tr("A pie junto a un campo aéreo abierto, paga el precio normal con el dinero del cuerpo. El equipo del espíritu no sirve. El hiperimpulsor conserva las restricciones de pista y suelo.")),
-            Opcion(tr("Repostar la aeronave del cuerpo"), queroseno,
-                ayuda=tr("En tierra y detenido junto a un campo abierto. Cobra el queroseno al cuerpo una sola vez y no usa dinero del espíritu.")),
             Opcion(tr("Entregarse y confesar"), rendirse, ayuda=tr("Las consecuencias judiciales pertenecen al cuerpo y continúan después de liberarlo.")),
         ]
         v = VA.vehiculo(p, q)
@@ -426,6 +437,8 @@ class Posesion(Subsistema):
             if v is not None and not VA.bicicleta(v):
                 opciones.append(Opcion(tr("Alternar motor del vehículo del cuerpo"), motor,
                     ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
+            if v is not None and self.vehiculo_dirigido() is v:
+                opciones.extend(SC.opciones(p, q, v, valido))
         def trayecto():
             if valido() and not self.supervisando() and VA.vehiculo(p, q) is v:
                 TA.menu(p, q, v)
@@ -442,6 +455,8 @@ class Posesion(Subsistema):
             opciones.append(Opcion(tr("Viajar en tren con este cuerpo"), trayecto,
                 ayuda=tr("Junto a la estación, el cuerpo paga su billete y viaja como pasajero con sus pertenencias.")))
         elif not self.supervisando() and v is not None and v.modelo.get("vuela"):
+            opciones.append(Opcion(tr("Repostar la aeronave del cuerpo"), queroseno,
+                ayuda=tr("En tierra y detenido junto a un campo abierto. Cobra el queroseno al cuerpo una sola vez y no usa dinero del espíritu.")))
             opciones.append(Opcion(tr("Volar a otra localidad con este cuerpo"), trayecto,
                 ayuda=tr("En tierra, detén la aeronave junto a un campo y deja el motor en marcha. El vuelo directo consume tiempo y el queroseno del aparato.")))
         if self.supervisando():
@@ -485,15 +500,19 @@ class Posesion(Subsistema):
                 VA.motor(p, q)
             elif k == pygame.K_q:
                 A.seleccionar(p, q)
-            elif k in (pygame.K_w, pygame.K_c, pygame.K_v):
-                v = VA.vehiculo(p, q)
-                p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud))
-                        + p.altura_txt(v) + (tr(" Queroseno: {porcentaje} por ciento.").format(porcentaje=int(v.queroseno))
-                                            if v.modelo.get("vuela") else ""), True)
+            elif k in (pygame.K_w, pygame.K_c, pygame.K_v, pygame.K_k):
+                v = self.vehiculo_dirigido()
+                if v is not None:
+                    p.decir(SC.informar(p, q, v, k), True)
             elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
                 self.menu()
+            elif k == pygame.K_F1 and p.app.mando.habla_botones():
+                v = self.vehiculo_dirigido()
+                if v is not None:
+                    p.app.decir(p.app.mando.ayuda_conductor(p, v), True)
             elif k == pygame.K_F1:
-                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco. M abre sus recursos y los vuelos directos desde un campo. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla."), True)
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco. M abre sus recursos y los vuelos directos desde un campo. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla.")
+                        + " " + tr("C anuncia tu posición, K el rumbo y W el estado del vehículo. M permite repostar con el dinero del cuerpo."), True)
             return True
         if k == pygame.K_f:
             VA.cercano(p, q)

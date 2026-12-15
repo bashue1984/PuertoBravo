@@ -2,6 +2,7 @@
 import copy
 import math
 import uuid
+from collections import Counter
 
 from . import necesidades_npc as N, ciclo_vida as C, nucleo_estado as NE
 from . import posesion_estado as PE, vehiculo_actor as VA, vista_posesion as VP
@@ -39,20 +40,34 @@ class RutinasVehiculos(Subsistema):
         eventos.escuchar("antes_cambiar_vista_actor", self._vista_antes)
         eventos.escuchar("vista_actor_cargada", self._vista_despues)
 
-    def definiciones(self):
+    def definiciones(self, mapa=None):
         p = self.p
-        return [d for d in p.datos.get("rutinas_vehiculos", []) if isinstance(d, dict)
-                and d.get("activo") is True and d.get("id") and d.get("mapa") in p.mapas
-                and d.get("lugar") in p.lugares and p.lugares[d["lugar"]].mapa == d["mapa"]
-                and p.lugares[d["lugar"]].tipo == "tienda" and d.get("modelo") in p.modelos
-                and not any(p.modelos[d["modelo"]].get(k) for k in ("barco", "vuela", "ferroviario", "moto", "bici", "bicicleta"))
-                and isinstance(d.get("nombre"), str) and d["nombre"]
-                and all(isinstance(d.get(k), (int, float)) and not isinstance(d[k], bool) and math.isfinite(d[k]) and d[k] >= 0
-                        for k in ("radio_aparicion", "distancia_origen", "dinero_inicial", "hambre_inicial", "pausa_minutos"))
-                and sum(x.get("id") == d["id"] for x in p.datos["rutinas_vehiculos"] if isinstance(x, dict)) == 1][:4]
+        filas = [d for d in p.datos.get("rutinas_vehiculos", []) if isinstance(d, dict)
+                 and isinstance(d.get("id"), str) and d["id"]]
+        # El recibo del dueño se guarda por ID en toda la partida. En cambio,
+        # las cuatro plazas de población se reparten en cada mapa por separado.
+        ids = Counter(d["id"] for d in filas)
+        cupos, resultado = Counter(), []
+        for d in filas:
+            if mapa is not None and d.get("mapa") != mapa:
+                continue
+            if (d.get("activo") is not True or ids[d["id"]] != 1
+                    or not all(isinstance(d.get(k), str) and d[k] for k in ("mapa", "lugar", "modelo", "nombre"))
+                    or d["mapa"] not in p.mapas or cupos[d["mapa"]] >= 4):
+                continue
+            l, modelo = p.lugares.get(d["lugar"]), p.modelos.get(d["modelo"])
+            if (l is None or l.mapa != d["mapa"] or l.tipo != "tienda" or modelo is None
+                    or any(modelo.get(k) for k in ("barco", "vuela", "ferroviario", "moto", "bici", "bicicleta"))
+                    or not all(isinstance(d.get(k), (int, float)) and not isinstance(d[k], bool)
+                               and math.isfinite(d[k]) and d[k] >= 0
+                               for k in ("radio_aparicion", "distancia_origen", "dinero_inicial", "hambre_inicial", "pausa_minutos"))):
+                continue
+            cupos[d["mapa"]] += 1
+            resultado.append(d)
+        return resultado
 
     def definicion(self, r):
-        return next((d for d in self.definiciones() if d["id"] == r.get("id")), None)
+        return next((d for d in self.definiciones(r.get("mapa")) if d["id"] == r.get("id")), None)
 
     def _registro_actor(self, q):
         if q is None:
@@ -142,8 +157,8 @@ class RutinasVehiculos(Subsistema):
                 or getattr(p, "_combate_interior", None) is not None or PE.activa(p)):
             return
         self.restaurar()
-        for d in self.definiciones():
-            if d["mapa"] != p.mundo.id or d["id"] in self.datos:
+        for d in self.definiciones(p.mundo.id):
+            if d["id"] in self.datos:
                 continue
             l = p.lugares[d["lugar"]]
             if math.dist(p.pos(), (l.x, l.y)) > d["radio_aparicion"]:

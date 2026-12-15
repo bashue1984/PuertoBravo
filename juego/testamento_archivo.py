@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from html.parser import HTMLParser
 import os
 from pathlib import Path
+import re
 import stat
 import textwrap
 from urllib.parse import unquote
@@ -12,11 +13,11 @@ import soundfile as sf
 
 from . import rutas, rutas_audio, sintesis
 
-_RAICES = (("data", "truestar"), ("truestar",))
+_RAICES = (("data", "truestar"), ("truestar",), ("data", "testamento_comunidad", "truestar"))
 _EXCLUIDA = "adult feeling easy seminar"
 _TEXTO = {".txt", ".html", ".htm"}
 _LIMITE = 2048
-_BYTES = 192 * 1024
+_BYTES = 640 * 1024
 _TRAMO = 12
 # Archivos sin conexión, puntos de reanálisis (incluidas uniones) y recuperación a petición.
 _NO_LOCAL = 0x1000 | 0x400 | 0x40000 | 0x400000
@@ -26,7 +27,7 @@ ERRORES = (OSError, ValueError, RuntimeError, OverflowError)
 def _nombre(nombre):
     return (nombre not in ("", ".", "..") and not nombre.endswith((" ", "."))
             and not any(c in nombre for c in "/\\:") and nombre.isprintable()
-            and not (os.name == "nt" and os.path.isreserved(nombre)))
+            and not (os.name == "nt" and (os.path.isreserved(nombre) if hasattr(os.path, "isreserved") else Path(nombre).is_reserved())))
 
 
 def _tipo(ficha):
@@ -45,6 +46,14 @@ def _ruta(raiz, partes, archivo=False):
     ruta = Path(rutas.base()).absolute()
     if str(ruta).startswith(("\\\\", "//")) or _tipo(os.lstat(ruta)) != "carpeta":
         raise ValueError
+    # Windows puede entregar la base con nombres cortos (8.3). Resolver solo
+    # la base, nunca aceptar una unión en la ruta ni en la colección.
+    real = Path(rutas_audio.real(ruta))
+    if real != ruta:
+        if (str(real).startswith(("\\\\", "//")) or not real.samefile(ruta)
+                or any(p.is_symlink() or p.is_junction() for p in (ruta, *ruta.parents))):
+            raise ValueError
+        ruta = real
     camino = raiz + partes
     for i, nombre in enumerate(camino, 1):
         if not _nombre(nombre):
@@ -169,7 +178,13 @@ def _decodificar(datos, recortado):
     try:
         return codecs.getincrementaldecoder("utf-8-sig")().decode(datos, final=not recortado)
     except UnicodeDecodeError:
-        return datos.decode("cp1252")
+        # Las páginas antiguas tienen códigos regionales distintos. No aceptar
+        # nombres de códec arbitrarios de los documentos personales.
+        declarada = re.search(rb"""(?i)<meta\b[^>]{0,500}?\bcharset\s*=\s*["']?([\w-]+)""", datos[:4096])
+        legados = {b"windows-1250": "cp1250", b"x-sjis": "cp932", b"shift_jis": "cp932",
+                   b"euc-kr": "euc_kr", b"gb_2312-80": "gbk", b"gb2312": "gbk"}
+        pagina = legados.get(declarada[1].lower(), "cp1252") if declarada else "cp1252"
+        return codecs.getincrementaldecoder(pagina)().decode(datos, final=not recortado)
 
 
 def fragmentos(ficha):

@@ -22,6 +22,10 @@ class Ajustes:
         self.l = {k: list(v) for k, v in self._l.items()}
         _TODOS.append(self)
 
+    def clave_lista(self, k):
+        """Distingue la frase y la cifra que en datos antiguos compartían nombre."""
+        return "frases_" + k if k in self._n else k
+
     def configurar(self, datos):
         c = next((x for x in datos.get(self.seccion, []) if isinstance(x, dict)), {})
         for k, serie in self._n.items():
@@ -31,7 +35,7 @@ class Ajustes:
             except (TypeError, ValueError):
                 self.n[k] = serie
         for k, serie in self._l.items():
-            v = c.get(k)
+            v = c.get(self.clave_lista(k), c.get(k))
             self.l[k] = [str(x) for x in v if str(x).strip()] if isinstance(v, list) and any(str(x).strip() for x in v) else list(serie)
         # Los lugares que son el estadio, la universidad o la biblioteca: un mod que trae su propia entrada (con otro
         # identificador) suma los suyos a los de serie, sin tener que copiar y sustituir la de serie (1.8.3).

@@ -1,5 +1,5 @@
 """Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
-from . import espiritu_estado as E, reloj_epocas as RE
+from . import testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -110,6 +110,9 @@ def _fin(p, d, resultado):
             texto += " " + acuerdo
     else:
         texto = tr("Sin acuerdo. La asamblea se disuelve y la decisión queda aplazada.")
+    balance = CB.cerrar(p, d, resultado)
+    if balance:
+        texto += " " + balance
     if era == "presente" and p.cfg["politica_municipal"] == "efectos" and p.cfg["alcaldia"] == "todo" and mid in p.alc_localidades() and p.alc_gobiernas(mid):
         p._alc_aplicar(mid, {"aprobacion": {"paz": 2, "a": 0, "b": 1}.get(resultado, -1)})
     return _noticia(p, d, texto)
@@ -125,18 +128,29 @@ def actualizar(p):
             continue
         if d.get("mapa") not in p.mapas:
             continue
-        if _marca(p) >= d["vence"]:
+        if "barrios" not in d:
+            CB.preparar(p, d)
+        ahora = _marca(p)
+        avance = CB.ampliar(p, d, ahora)
+        if ahora >= d["vence"]:
             _fin(p, d, "aplazada")
-        elif not d["guerra"] and _marca(p) >= d["aviso"]:
+        elif not d["guerra"] and ahora >= d["aviso"]:
             d["guerra"] = True
             d["guerras"] += 1
             d["revision"] += 1
-            _noticia(p, d, tr("Estalla una guerra entre facciones. Los voluntarios abren un refugio. Se necesita una tregua antes de votar."))
+            texto = tr("Estalla una guerra entre facciones. Los voluntarios abren un refugio. Se necesita una tregua antes de votar.")
+            _noticia(p, d, " ".join(filter(None, (texto, avance))))
+        elif avance:
+            d["revision"] += 1
+            _noticia(p, d, avance)
 
 
 def ficha(p):
     d = consultar(p)
-    return _lugar(p), d.get("revision", 0), p.j
+    vida = p.j.ciclo_vida
+    cuerpo = vida.get("jugador") if isinstance(vida, dict) else None
+    identidad = cuerpo.get("id") if isinstance(cuerpo, dict) else None
+    return _lugar(p), d.get("revision", 0), p.j, identidad, posesion_estado.firma(p)
 
 
 def resolver(p, sello, accion):
@@ -154,8 +168,11 @@ def resolver(p, sello, accion):
         d = d or _nuevo(p)
         caso = d["serie"] % len(causas(era))
         d.update(serie=d["serie"] + 1, mapa=localizacion(p)[1], caso=caso, activa=True, guerra=False, tregua=False,
-                 escuchados=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
+                 escuchados=[], dialogo_lectura=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
+        CB.preparar(p, d)
         return _noticia(p, d, causas(era)[caso][1])
+    if isinstance(accion, tuple) and len(accion) == 2 and accion[0] == "ruta":
+        return CB.marcar(p, d, accion[1])
     if not d.get("activa"):
         return ""
     _, _, a, b, _ = causas(era)[d["caso"]]
@@ -168,6 +185,24 @@ def resolver(p, sello, accion):
         clave = str(d["caso"]) + accion
         d["confianza"][clave] = min(100, d["confianza"].get(clave, 0) + 1)
         return _noticia(p, d, tr("{grupo} presenta su petición. Confianza {n}.").format(grupo=grupo, n=d["confianza"][clave]))
+    if accion in ("lectura_a", "lectura_b"):
+        lado = accion[-1]
+        if (not testamento.leido(p) or lado not in d["escuchados"]
+                or lado in d.get("dialogo_lectura", ())):
+            return ""
+        grupo = a if lado == "a" else b
+        d.setdefault("dialogo_lectura", []).append(lado)
+        d["revision"] += 1
+        clave = str(d["caso"]) + lado
+        if d["guerra"] and not d["tregua"]:
+            texto = tr("{grupo} rechaza la propuesta en pleno conflicto. Te retiras sin tomar represalias.")
+        elif not d["ayuda"] and len(d["escuchados"]) < 2 and d["confianza"][clave] < 2:
+            texto = tr("{grupo} prefiere no hablar de creencias. Respetas su decisión.")
+        else:
+            d["ayuda"] = True
+            d["confianza"][clave] = min(100, d["confianza"][clave] + 1)
+            texto = tr("{grupo} se suma al reparto. Cuidáis de las familias de ambos lados sin tomar represalias.")
+        return _noticia(p, d, texto.format(grupo=grupo))
     if accion == "ayuda" and not d["ayuda"]:
         d["revision"] += 1
         d["ayuda"] = True
@@ -179,6 +214,11 @@ def resolver(p, sello, accion):
         return _noticia(p, d, tr("Ambas partes acuerdan una tregua. Hay un día más para negociar."))
     if accion == "salir":
         return _fin(p, d, "aplazada")
+    if accion == "pacto" and CB.permitido(p) and CB.puede_pactar(p, d):
+        d["pacto"] = True
+        d["tregua"] = bool(d["guerra"])
+        d["pactos"] = d.get("pactos", 0) + 1
+        return _fin(p, d, "paz")
     if d["guerra"] and not d["tregua"]:
         return ""
     if accion == "paz" and len(d["escuchados"]) == 2 and (d["ayuda"] or _legado(p)):
@@ -194,6 +234,32 @@ class Cabildos(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("dia_nuevo", self._dia)
+        eventos.escuchar("hora", self._hora)
+        eventos.escuchar("pasar_horas", self._salto)
+        eventos.escuchar("entra_lugar", self._llegada)
+
+    def _hora(self, hora):
+        if _estado(self.p):
+            actualizar(self.p)
+
+    def _salto(self, horas, dormir=False):
+        if _estado(self.p):
+            actualizar(self.p)
+
+    def _llegada(self, lugar, tipo):
+        p = self.p
+        if not _estado(p) or not CB.permitido(p):
+            return
+        d = consultar(p)
+        if not d.get("barrios") or not CB._vigente(p, d):
+            return
+        for i, b, l, nombre in CB.puestos(p, d):
+            if l.id == lugar and CB._participan(d, i, b):
+                p.decir(tr("Puesto vecinal en {lugar}. Pulsa Intro en la puerta para consultar los turnos.").format(lugar=l.nombre))
+                return
+
+    def opciones_lugar(self, l, m):
+        return CB.opciones_lugar(self.p, l, m, consultar, ficha, _noticia, actualizar)
 
     def _dia(self, dia):
         if _estado(self.p):
@@ -244,6 +310,11 @@ def menu(p):
                     elif libre:
                         filas.append(fila(tr("Respaldar a {grupo}").format(grupo=grupo), "voto_" + clave,
                                           tr("Tu apoyo decide la votación y cierra este asunto.")))
+                    if (testamento.leido(p) and clave in d["escuchados"]
+                            and clave not in d.get("dialogo_lectura", ())):
+                        filas.append(fila(tr("Compartir El Testamento de la Verdad con {grupo}").format(grupo=grupo),
+                                          "lectura_" + clave,
+                                          tr("Propón ayudar sin tomar represalias. El grupo puede aceptar o negarse. Solo puedes proponérselo una vez en esta asamblea.")))
                 if not d["ayuda"]:
                     filas.append(fila(tr("Ayudar sin represalias"), "ayuda",
                                       tr("Acompaña a las familias de ambos lados. Abre la vía de la mediación.")))
@@ -253,6 +324,9 @@ def menu(p):
                 if libre and len(d["escuchados"]) == 2 and (d["ayuda"] or _legado(p)):
                     filas.append(fila(tr("Mediar y firmar la paz"), "paz",
                                       tr("Un acuerdo histórico deja una red de ayuda para el presente.")))
+                if CB.permitido(p) and CB.puede_pactar(p, d):
+                    filas.append(fila(tr("Firmar el pacto entre barrios"), "pacto",
+                                      tr("Ambas delegaciones acuerdan el alto el fuego y abren todas las mesas durante un día.")))
                 filas.append(fila(tr("Declinar y aplazar el asunto"), "salir",
                                   tr("La asamblea termina sin decisión. Puedes salir con Escape sin aplazarla.")))
         elif _valido(p):
@@ -264,6 +338,10 @@ def menu(p):
                                   tr("Dispones de un día para evitar una guerra de facciones y de tres para resolver el asunto. Escucha a ambos y ayuda a las familias para mediar.")))
         else:
             filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos."), ayuda=tr("Puedes consultar las decisiones aunque no puedas intervenir.")))
+        filas.extend(CB.rutas(p, d, fila, _valido(p)))
+        if d.get("pactos"):
+            filas.append(Opcion(tr("Pactos entre barrios, {n}.").format(n=d["pactos"]),
+                                ayuda=tr("Acuerdos firmados tras un reparto y una audiencia en barrios distintos de esta localidad.")))
         if _legado(p):
             filas.append(Opcion(tr("La red solidaria de 1929 sigue activa. Puedes mediar tras escuchar a ambos grupos."), ayuda=tr("Escucha a los dos grupos para poder mediar en el conflicto.")))
         filas.append(Opcion(tr("Acuerdos de paz, {paz}. Guerras, {n}.").format(paz=d.get("paz", 0), n=d.get("guerras", 0)), ayuda=tr("Consulta el balance de los acuerdos y conflictos de esta época.")))
