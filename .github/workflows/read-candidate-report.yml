@@ -1,0 +1,28 @@
+name: Read the compiled 1.8.7.1 check report
+on:
+  push:
+    branches: [work/read-candidate-49486234314]
+permissions:
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49486234314
+          artifact-ids: 16854897534
+          path: reports
+      - name: Inspect only the test result
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          report, = Path("reports").rglob("compiled-smoke.json")
+          data = json.loads(report.read_bytes())
+          print("Checks", [(x["name"], x["passed"]) for x in data["checks"][-10:]])
+          for key in ("error", "traceback", "cleanup_error"):
+              if data.get(key):
+                  print("Failure", json.dumps(data[key])[:2600])
