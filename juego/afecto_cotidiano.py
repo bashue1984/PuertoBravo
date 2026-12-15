@@ -141,13 +141,13 @@ def descansar(p, horas, *, lugar=None):
     if not antes or horas <= 0:
         return p.pasar_horas(horas, dormir=True)
     j, cuerpo = p.j, _vida(p)["jugador"]
-    completo = False
+    dormido = 0.
 
-    def tiempo(horas, dormir):
-        nonlocal completo
-        completo = dormir and horas >= previsto - 1e-7
+    def tiempo(horas=0., dormir=False):
+        nonlocal dormido
+        if dormir:
+            dormido += max(0., horas)
 
-    previsto = horas
     eventos = p.eventos
     eventos.escuchar("pasar_horas", tiempo)
     try:

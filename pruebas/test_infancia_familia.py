@@ -119,6 +119,8 @@ def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypa
     f = familiares(s)
     madre = f["madre"]
     madre["cuerpo"]["limite_dias"] = 18 * C.ANIO + 1
+    # El caso requiere que decline. La aceptación se prueba con una partida completa.
+    monkeypatch.setattr(s.p.sis.nucleo, "_elige_nucleo", lambda c, afinidad: False)
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s.p.dia += 1
 
@@ -128,6 +130,7 @@ def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypa
     C.paso(s.p, C.AGONIA_MINUTOS)
     F.actualizar(s)
 
+    assert madre["cuerpo"]["ultima_decision"] == "rechaza"
     assert madre["muerto"] and madre["cuerpo"]["muerto"]
     assert madre["fisico"]["dinero"] == 0
     assert madre["fisico"]["tr_bolsillo"]["objetos"] == []

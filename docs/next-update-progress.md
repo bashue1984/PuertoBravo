@@ -1,6 +1,39 @@
-# Next-update implementation checkpoint
+# Combined community update
 
-The branch contains the next combined community update. It is not a new downloadable build; the published baseline remains 1.8.6.1. Work and validation use GitHub; no local installation is claimed.
+This is a source checkpoint on [the development branch](https://github.com/bashue1984/PuertoBravo/tree/work/next-update-implementation-20261213). The downloadable game remains at 1.8.6.1. Earlier notes below describe individual checkpoints in date order. Check the current workflow for the combined result.
+
+## Changes since the first route diagnostic
+
+- End turn can repeat school activities. School and home study can accelerate progress without a false absence. University enrolment, exams and family clinic visits have independent checks. The childhood news menu reads back events. A surviving parent or caregiver can take a guided walk around the child's home town.
+- The first prison sentence starts on foot. Monteferro has a courtyard, gates, a front door, inmates, staff and a route selector. The player can keep a prison or home scene open when using Places. Shift+Escape backs out of ordinary menu layers and stops before choices with consequences. Returning to the title requires confirmation.
+- The phone groups missions by town and starting location. A road can be marked for teleportation. The upgrade joke plays before the handover. With vehicle access enabled, a stationary driver can reach a selected door, work counter or mission stop from up to 45 metres. The original street, height and engine state stay with the driver's vehicle during indoor movement.
+- In solo play, automatic pickup completes one accepted water cleanup without taking over an active mission. The workshop loans a real vehicle to the mechanic. F enters it and M offers its repair and tuning cheats. Actual repairs and beneficial improvements are checked once at handover. Manual labour takes time. An instant job does not advance the clock. Taking the car away requires confirmation and forfeits this job.
+- Former owners can run extended hours with low prices. Disabling the enforced-price cheat restores the manager's previous manual choices. Businesses can change trading mode and finance purchases. The optional shared inventory crosses between eras, respecting separate accounts, history and identity.
+- A captured rival headquarters can become a gang base, with one military designation. The optional handoff opens the separately installed Frente Sonoro through a confirmed offline launch and restores audio on return. Its process boundary has automated coverage only.
+- See the [review of the author's published 1.8.7](upstream-review-1.8.7.md). Integrating that release, checking components, broadening the range of mapped interiors, and completing the wider historical faction and library work remain separate tasks before publication decisions.
+
+## Family time and continuity
+
+- Shared meals and completed rests add one affection point per participant up to 100. The two daily care activities count once each. Your childhood friend joins after you meet. In adult life the meal or rest must involve actual company. The sleepover menu lets you choose either home, from age six during childhood and from the phone after your reunion. Visits take eight hours and grant no pay, vouchers or mission progress.
+- Before a fatal outcome, family members, caregivers and your childhood friend have a personal chance to join the core gang in spirit. During childhood this extends to other people as well. The starting chance of 50% increases by half a percentage point per point of the strongest bond, reaching certainty at 100. The same person in the same game gets a stable decision. Ordinary invitations still require 100. A core member keeps their belongings and property.
+- The phone and cinema check current availability, including a second check at selection. Family homes support purchase and inheritance with surviving co-owners. A title can be managed across eras before missions unlock physical travel.
+- The first municipal dispute involves religious and secular groups who want different events at a shared hall. It uses campaign and council decisions, spending and news in the present. The historical faction systems remain in development.
+
+## Evidence for the current changes
+
+The GitHub runners use fresh test games and simulated inputs with silent audio. They do not verify a physical screen reader, live controller, the separate game executable, or the signed updater end to end. The single combined release still requires its final acceptance and packaging checks.
+
+- [Automatic cleanup and business ownership](https://github.com/bashue1984/PuertoBravo/actions/runs/49417990000) includes 106 passing cleanup-related cases and 110 passing business cases. The long calendar test is a separate job.
+- [First combined vehicle checks](https://github.com/bashue1984/PuertoBravo/actions/runs/49419911248) include 227 interior, 87 workshop, 63 menu and custody, and 202 control cases. Two police setup failures and the import budget prompted follow-up work.
+- [Workshop clock, optional exits and service follow-up](https://github.com/bashue1984/PuertoBravo/actions/runs/49420652943) uses actual input paths for instant repairs, a single paid job, mixed manual time and a controlled surrender.
+
+- [Family contacts, tickets, remote access and property management](https://github.com/bashue1984/PuertoBravo/actions/runs/49423223392) passed 129, 84 and 104 checks. In two profiled fresh games the 18 purchase and improvement actions took 964 ms [before](https://github.com/bashue1984/PuertoBravo/actions/runs/49422255271) and 407 ms after sharing shop queries during a single clock advance. The slowest press fell from 344 to 79 ms. Hardware and profiling affect these numbers.
+- [Five repeated lessons, changes of subject, shops and natural end-of-life decisions](https://github.com/bashue1984/PuertoBravo/actions/runs/49423837627) included a fresh town with five businesses and eight people. The three driving lessons and two aiming lessons took 55 to 61 ms each. A reported delay of about twenty seconds has not been reproduced in a player's long-running game.
+- [Last choices after injuries and protection of existing members](https://github.com/bashue1984/PuertoBravo/actions/runs/49424501240) passed 111 and 227 checks. The combined workflow also covers people who are already unconscious, bystanders and shared family time.
+
+Community development and testing assistance by OpenAI Codex. Héctor J. Benítez Corredera and the original contributors are credited for their games.
+
+## Earlier implementation notes
 
 ## Implemented source
 

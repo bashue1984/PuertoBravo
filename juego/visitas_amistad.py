@@ -78,10 +78,16 @@ def opciones(p):
             app.cerrar(menu)
             if not vigente() or (en_casa and (not casa or _casa(p) is not casa)):
                 return
-            if not _dormir(p, infancia) or not vigente():
+            origen = app.pila[-1] if app.pila else None
+            completo = _dormir(p, infancia) and vigente()
+            if completo:
+                j.sueno = 0.
+                AC.premiar(p, personas=[f])
+            if (infancia and p.j is j and app.partida is p and app.pila and app.pila[-1] is origen
+                    and isinstance(origen, Menu)):
+                origen.refrescar(False)
+            if not completo:
                 return
-            j.sueno = 0.
-            AC.premiar(p, personas=[f])
             texto = (tr("{nombre} se queda en tu casa. Charláis hasta que os vence el sueño. A la mañana siguiente os despedís.")
                      if en_casa else tr("Pasas la noche en casa de {nombre}. Después de ocho horas de descanso vuelves a casa."))
             app.decir(texto.format(nombre=f["nombre"]), True)

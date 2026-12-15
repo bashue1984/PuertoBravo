@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-from juego import ciclo_vida as C, visitas_amistad as VA
+from juego import ciclo_vida as C, visitas_amistad as VA, prision_prologo as PP
 from pruebas.test_infancia_integracion import nueva, elegir
 from pruebas.test_amistad_infancia import adulto_en_prision, salir, fila, al_bar
 
@@ -80,3 +80,25 @@ def test_despues_de_prision_desde_el_telefono(robot, visita):
     assert r["amistad"] == antes + 1 and p.pos() == sitio
     p.j.estrellas = 1
     assert not VA.opciones(p)
+
+
+def test_de_la_visita_a_la_reunion_y_la_eleccion_final(robot):
+    p = conocer(robot)
+    d = p.j.infancia.datos
+    f = fila(p)
+    d["amistad"] = f["afecto"] = 99
+    VA.opciones(p)[0].accion()
+    elegir(p.app, "Invitar a ")
+    assert d["amistad"] == f["afecto"] == 100
+    p.dia += 365
+    C.dia(p)
+    p.sis.infancia._actualizar_etapa()
+    assert PP.ingresar(p.sis.infancia)
+    robot.tecla(pygame.K_ESCAPE)
+    p.sis.infancia.bloquear()
+    q = salir(robot, p)
+    pid = d["amistad_persona"]["id"]
+    assert p.j.relaciones[pid]["afinidad"] == 100
+    assert q.ciclo_vida is f["cuerpo"]
+    assert p.sis.nucleo.ultima_decision(f["cuerpo"], f, q)
+    assert f["cuerpo"]["ultima_decision"] == "acepta"

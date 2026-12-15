@@ -5,6 +5,7 @@ import uuid
 
 from . import nucleo_estado as NE, ciclo_vida as C, ciclo_epocas as CE
 from . import necesidades_npc as N, espiritu as E, posesion_estado as PE
+from . import sucesion_laboral as SL
 from .i18n import tr
 from .menus import Opcion
 
@@ -83,7 +84,27 @@ def registros(p, vistos):
             yield None, r["vida"], None
 
 
+def _identidad_actor(p, q):
+    """Misma prioridad que C.cuerpo, sin crear una vida al examinar a un tercero."""
+    propia = NE.identidad(p, q)
+    if getattr(q, "tag", None) == SL.TAG:
+        r = SL.registro_actor(p, q)
+        if r is not None:
+            datos = r.get("cuerpo") or {}
+            return NE.identidad(p, datos.get("ciclo_vida")) or propia or "laboral:" + r["id"]
+    ficha = getattr(q, "ficha", None)
+    pid = getattr(q, "_vida_social_id", None) or (ficha.get("contacto_id") if isinstance(ficha, dict) else None)
+    if pid and any(f.get("id") == pid for f in p.dato_adulto("personas")):
+        clave = "social:" + str(pid)
+        vida = getattr(p.j, "ciclo_vida", None) or {}
+        r = vida.get("sociales", {}).get(clave)
+        return NE.identidad(p, r.get("cuerpo")) if isinstance(r, dict) else propia or clave
+    return propia
+
+
 def _actores(p, ident):
+    if not isinstance(ident, str) or not ident:
+        return []
     gente = list(N.actores(p))
     contexto = getattr(getattr(p, "_combate_interior", None), "_contexto", None)
     if contexto:
@@ -91,7 +112,8 @@ def _actores(p, ident):
         candidatos = list(exterior.get("personas", [])) + [q for v in exterior.get("vehiculos", [])
                       if not v.muerto for q in getattr(v, "pasajeros", ())]
         gente += [q for q in candidatos if N.humano(q) and q not in gente]
-    return [q for q in gente if C.cuerpo(p, q).get("id") == ident]
+    # Solo la coincidencia se vincula a su registro canónico, incluso al cargar una copia.
+    return [q for q in gente if _identidad_actor(p, q) == ident and C.cuerpo(p, q).get("id") == ident]
 
 
 def _filas(p, r):

@@ -30,7 +30,7 @@ The maintained plan is on `work/next-update-research-20261213`. It starts from t
 | Manual grocery shift time controls | Next update. Patience is currently action-count based, so an intentional timing conversion is required. |
 | Physical counterpart businesses in the other era | Next update after the interior/ownership foundations. A remote menu alone is not a physical counterpart. |
 | More realistic weapon audio and corrected historical voices | Optional remaining asset work. Sources and concrete blockers are recorded below; no unlicensed replacements or silent cast changes. |
-| Religions, celebrations/diets, supernatural events and optional Testament library | Conditional later phase. Its required new published author release has not happened as of this snapshot. Research can be prepared, but implementation does not silently bypass that condition. |
+| Religions, celebrations/diets, supernatural events and optional Testament library | Conditional later phase. The official release condition was met on 14 December. See [the upstream review](upstream-review-1.8.7.md). Track civic conflicts separately from religious observance and from the optional library. |
 | City of Division and CrimLife assets/maps | Source-specific redistribution and usable formats remain unresolved. Do not substitute availability, a free game or reported AI generation for asset provenance. |
 
 The [current backlog checklist](backlog-status-1.8.6.1.md) and [1.8.6.1 guide](community-1.8.6.1.md) supersede archived proposals. README.md and README_en.md still have three obsolete future-work statements about continuation and milk deliveries; correct these during the next documentation pass. Other reviewed planning documents already contain supersession banners.
@@ -131,3 +131,10 @@ Never weaken existing tests to hide a regression. The old cardinal diagonal expe
 6. Stop at a coherent boundary if the session ends. No feature is called complete from a plan, a static read or an unverified build. Do not start new owned background jobs without monitoring them to completion.
 
 This scope is large enough to plan across multiple sessions. The completed audit reduces repeated discovery, but it cannot predict account usage, guarantee completion next week, or replace the native acceptance work.
+
+
+## Political and religious factions
+
+Extend the fictional disputes to political organisations. Coalitions can be religious, secular, or mixed. Groups can disagree with one another even if they share a belief. Use specific civic goals and individual actions to drive rivalry, cooperation and reputation. Political alignment and religious affiliation are separate from each other, age, family ties, and gang status.
+
+Begin in the present with competing petitions over the same public space. Let the player mediate, take a side or decline. Honour the actual local election results, deadlines, budget, local broadcasts and newspaper. No repeated settlement on reload. The paused timeline cannot advance a conflict. For 1929 use historical community petitions and a local chronicle instead of importing the present-day mayor's office. The wider conflict system, celebrations, dietary choices, historical stories and optional unmodified library each need separate checks.
