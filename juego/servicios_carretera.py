@@ -1,6 +1,7 @@
 """Surtidores y alojamiento de carretera con identidad, presencia y menú vigentes."""
 import math
 
+from . import afecto_cotidiano as AC
 from . import areas_servicio, ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -143,7 +144,7 @@ class ServicioCarretera(Menu):
                        self.accion(lambda g: self.dormir(g, precio), precio, self.precio_noche),
                        ayuda=tr("Pagas al comenzar y duermes ocho horas. Al terminar recuperas la salud, te duchas y quitas la sed. Una interrupción conserva el pago de la habitación y cancela la recuperación pendiente. No se admite a quien tiene a la policía detrás."))]
         opciones[0]._carretera_servicio = True
-        if self.jugador.veh is None:
+        if self.jugador.veh is None or self.p.truco_en_vehiculo_al_sitio():
             opciones.append(Opcion(tr("Recorrer el local por dentro"),
                 lambda: self.app.abrir(RecorridoCarretera(self)),
                 ayuda=tr("Entras y vas de una sala a otra con las flechas izquierda y derecha. En el mostrador te atienden: vuelves a este menú, que es donde se compra o se pide. Dentro, F1 te explica dónde estás.")))
@@ -187,6 +188,7 @@ class ServicioCarretera(Menu):
             eventos.dejar("tiempo", tiempo)
         if not valido or not self.vigente(generacion, horario=False) or transcurrido < 480 - 1e-7:
             return False
+        AC.premiar(p)
         menus_lugares.recuperar_hotel(p, self.l, j)
         return True
 

@@ -6,6 +6,7 @@ import random
 import pygame
 
 from . import mundo as M, tiempo_real
+from . import vehiculos_electricos as EL
 from . import trucos_juegos
 from . import vehicle_conversion
 
@@ -458,6 +459,7 @@ class Viaje:
         self.con_tren = bool(autobus) and random.random() < 0.75      # en autobús, entre localidades: si en este trayecto pasa un tren junto a la carretera
         self.tren_en = random.uniform(0.25, 0.55)       # y en qué momento
         self.tren_paso = None
+        self.cerrar_puerta = None       # en el autobús, cuándo se cierra la puerta después de subir
 
     def al_entrar(self):
         app = self.app
@@ -471,7 +473,7 @@ class Viaje:
                        "avioneta": tr("La avioneta carretea por la pista y despega")}[self.medio] +
                       tr(', camino de {destino}. Pulsa Intro si quieres llegar ya.').format(destino=(self.destino)), True)
             return
-        app.son("puerta_coche")
+        self._puerta(True)
         if self.vuelo:
             self.motor = app.son("motor_helicoptero", bucle=True, vol=0.4)
             self.canales = [self.motor, app.son("viento_playa", bucle=True, vol=0.15)]
@@ -488,7 +490,8 @@ class Viaje:
         radio = tr(' En la radio, {emisora}.').format(emisora=(emisora)) if emisora else ""
         app.decir(tr('{quien}, camino de {destino}.{radio} Pulsa Intro si quieres llegar ya.').format(quien=(quien), destino=(self.destino), radio=(radio)), True)
 
-    def _fin(self):
+    def salir_teletransporte(self):
+        """Abandona el trayecto; no ejecuta su llegada ni cambia el destino elegido."""
         if self.hecho:
             return
         self.hecho = True
@@ -499,8 +502,21 @@ class Viaje:
         except Exception:
             pass
         self.app.cerrar(self)
-        self.app.son("puerta_coche")
+
+    def _fin(self):
+        if self.hecho:
+            return
+        self.salir_teletransporte()
+        self._puerta(False)
         self.al_llegar()
+
+    def _puerta(self, subir):
+        """La puerta al subir y al bajar; en el autobús, con su opción, la neumática que se abre (y al subir, se cierra)."""
+        if not (self.autobus and self.app.cfg["puerta_autobus"]):
+            self.app.son("puerta_coche")
+            return
+        self.app.son(EL.sonido("sonido_puerta_abrir"), vol=0.8)
+        self.cerrar_puerta = EL.AJ("puerta_subir") if subir else None
 
     def tecla(self, ev):
         if vehicle_conversion.tecla(self.app.partida, ev, self):
@@ -514,6 +530,9 @@ class Viaje:
         if self.hecho:
             return
         self.t += dt
+        if self.cerrar_puerta is not None and self.t >= self.cerrar_puerta:
+            self.cerrar_puerta = None
+            self.app.son(EL.sonido("sonido_puerta_cerrar"), vol=0.8)
         f = self.t / self.total
         # el motor sube al arrancar, se mantiene y baja al llegar
         tono = 0.75 + 0.55 * min(1.0, f / 0.15) if f < 0.8 else 0.75 + 0.55 * max(0.0, (1.0 - f) / 0.2)
@@ -625,6 +644,18 @@ class LineaTranvia:
         self.tramo = self._duracion(self.i)
         self.app.son("tranvia_campana", vol=0.6)
         self.app.decir(tr('{nombre}. Próxima parada: {nombre2}.').format(nombre=(self.nombre(parada)), nombre2=(self.nombre(self.paradas[self.i]))))
+
+    def salir_teletransporte(self):
+        """Deja el tranvía real donde circula, sin fingir otra parada."""
+        if self.hecho:
+            return
+        self.hecho = True
+        if self.motor is not None:
+            self.motor.parar()
+        for t in getattr(self.app.partida, "tranvias", ()):
+            if t["a_bordo"]:
+                t["a_bordo"], t["espera"] = False, 4.0
+        self.app.cerrar(self)
 
     def _fin(self, parada):
         if self.hecho:

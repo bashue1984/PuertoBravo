@@ -1,0 +1,77 @@
+"""Consultas sin crear otra persona ni borrar el historial de un número."""
+from . import nucleo_estado as NE
+
+
+def _ausente(r):
+    return r.get("desaparecido") or r.get("pendiente")
+
+
+def disponible(p, f):
+    """Un contacto familiar o social exige un cuerpo vigente verificable."""
+    if not isinstance(f, dict) or _ausente(f):
+        return False
+    c = f.get("cuerpo")
+    if not isinstance(c, dict) or not c.get("id") or _ausente(c) or c.get("muerto"):
+        return False
+    if NE.miembros(p):
+        if NE.historica(p, c) is not None:
+            return False
+        r = NE.ficha(p, c)
+        if r is not None:
+            vida = r.get("vida")
+            if (not isinstance(vida, dict) or vida.get("id") != c["id"]
+                    or _ausente(vida) or vida.get("muerto")):
+                return False
+            if NE.espiritual(p, c):
+                return True
+    return not f.get("muerto") and not any(
+        registro is f and (q.muerto or getattr(q, "desaparecido", False))
+        for q, registro in getattr(p, "_familia_actores", {}).items())
+
+
+def social(p, pid):
+    """Consultar una invitación no debe dar de alta el cuerpo de la persona."""
+    e = getattr(p.j, "ciclo_vida", None) or {}
+    f = e.get("sociales", {}).get("social:" + str(pid))
+    return f is None or disponible(p, f)
+
+
+def conocido(p, k):
+    if not isinstance(k, dict) or k.get("muerto") or _ausente(k):
+        return False
+    if k.get("familia_id"):
+        e = getattr(p.j, "ciclo_vida", None) or {}
+        f = e.get("familia", {}).get(k["familia_id"])
+        return disponible(p, f) and f.get("origen") == "infancia"
+    if k.get("doble_id"):
+        return p.sis.doble_jugador.contacto_vivo(k)
+    if k.get("social_id") and not social(p, k["social_id"]):
+        return False
+    return "cuerpo" not in k or disponible(p, k)
+
+
+def conocidos(p):
+    return [k for k in (getattr(p.j, "conocidos", None) or ()) if conocido(p, k)]
+
+
+def vigente(p, k):
+    return any(x is k for x in p.j.conocidos) and conocido(p, k)
+
+
+def baja(p, c):
+    """El nombre nunca identifica un contacto de la calle, ni siquiera al morir."""
+    if c.get("id"):
+        for k in getattr(p.j, "conocidos", None) or ():
+            if isinstance(k, dict) and k.get("vida_id") == c["id"]:
+                k["muerto"] = True
+
+
+def invitado(p, cand):
+    if cand["tipo"] == "amigo":
+        return vigente(p, cand.get("ficha"))
+    if cand["tipo"] == "acompanante":
+        a = p.acompanante
+        return bool(a and not a.get("muerto") and not _ausente(a)
+                    and cand.get("pid") == a.get("pid") and cand["nombre"] == a.get("nombre")
+                    and social(p, a.get("pid")))
+    return social(p, cand.get("pid"))

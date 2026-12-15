@@ -14,6 +14,9 @@ def test_las_omisiones_de_la_comunidad_usan_el_texto_original(cod, monkeypatch):
             entorno.setenv("PUERTOBRAVO_IDIOMA", cod)
             assert i18n.cargar(cod) == cod
             comprobar_valores(i18n.catalogo(cod), detalle)
+            for texto, traducido in detalle["suplementos"].items():
+                assert texto not in i18n.catalogo(cod)
+                assert i18n.tr(texto) == traducido
             for texto in detalle["sin_traducir"]:
                 assert texto not in i18n.catalogo(cod)
                 assert i18n.tr(texto) == texto

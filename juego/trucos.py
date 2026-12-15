@@ -27,19 +27,22 @@ al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los con
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
 from .i18n import tr
-import math
+from . import ediciones_frente
 import random
 
-from .trucos_ajustes import AJ
-from . import realismo_vehiculos
-from . import sistemas
+from .trucos_ajustes import AJ, ARMAS, _num
+from .entidades import Vehiculo
+from . import realismo_vehiculos, nucleo_combate as NC
+from types import SimpleNamespace
+from . import sistemas, astillero, vehiculo_ajustado, ajustes_vehiculo
 from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
-from . import combustible
-from . import vehicle_conversion
-from . import espiritu_estado as espiritu, espiritu_guardas
+from . import combustible, baterias_truco
+from . import direccion_negocios as DN
+from . import vehicle_conversion, seleccion_robo, epocas
+from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -71,6 +74,8 @@ TIPOS = {
     "guerras_entre_bandas": (I, "solo"), "policias_rebeldes": (I, "solo"), "directos_portatiles": (I, "solo"),
     "vehiculos_delincuentes": (I, "solo"),
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
+    "inventario_epocas": (I, "solo"),
+    "baterias_infinitas": (I, "solo"),
     "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
     "negocios_preferidos": (I, "solo"),
@@ -101,6 +106,7 @@ TIPOS = {
     "personas_cercanas": (M, "solo"), "hacer_aparecer": (M, "solo"), "quitar_caidos": (A, "solo"), "despejar_civiles": (A, "solo"),
     # vehículos
     "reparar_vehiculo": (A, "servidor"), "llenar_combustible": (A, "servidor"), "quitar_averias": (A, "servidor"), "mejoras_al_maximo": (A, "amigos"),
+    "mejoras_al_maximo_todos": (A, "amigos"),
     "traer_vehiculo": (M, "amigos"), "vehiculos_cercanos": (M, "solo"), "ajustar_vehiculo": (M, "amigos"), "hacer_mio": (A, "amigos"),
     "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "convertir_vehiculo": (I, "solo"), "vehiculo_indestructible": (I, "personaje"),
     "combustible_infinito": (I, "servidor"), "volar_con_cualquiera": (I, "solo"), "entrar_en_cualquiera": (I, "solo"),
@@ -122,6 +128,14 @@ TIPOS = {
     "noticias_mundo": (I, "solo"), "mis_periodicos": (M, "solo"), "fondos_ayuntamiento": (M, "solo"), "helicopteros_prensa": (I, "solo"), "helicopteros_medicos": (I, "solo"),
     "fuego_propagable": (I, "solo"), "vida_personajes": (I, "solo"), "negocios_personajes": (I, "solo"), "vida_conocidos": (M, "solo"),
 }
+# Simulación global: poseer un cuerpo no cambia estos interruptores del mundo.
+TRUCOS_MUNDO = frozenset((
+    "velocidad_mundo", "dia_marmota", "helicopteros_ataque", "helicopteros_prensa",
+    "helicopteros_medicos", "enemigos_priorizan_policia", "guerras_entre_bandas",
+    "policias_rebeldes", "guerras_persistentes", "vehiculos_delincuentes",
+    "fuego_propagable", "vida_personajes", "negocios_personajes", "noticias_mundo",
+    "envejecimiento_instantaneo",
+))
 DONDE = ("solo", "amigos", "personaje", "servidor")
 # Los niveles de trucos que puede dejar un servidor (su opción permitir_trucos) y los «donde» que valen con cada uno.
 NIVELES_SERVIDOR = {"no": (), "si": ("servidor",), "personaje": ("personaje", "servidor")}
@@ -139,7 +153,6 @@ def nivel_servidor(info):
 CATEGORIAS = []        # [{"id", "nombre", "ayuda"}]
 TRUCOS = []            # los trucos que valen: con código en el juego y disponibles, en el orden de los datos
 POR_ID = {}
-ARMAS = []             # la mina, el lanzallamas y el extintor (armas_trucos)
 CATEGORIAS_OBJETIVO = ("enemigos", "mision", "personas", "vehiculos", "objetos")
 CATEGORIAS_ATRACO = ("peatones", "todos", "enemigos", "policias", "bandas", "mision", "aliados")
 
@@ -152,14 +165,6 @@ def nombre_categoria_objetivo(k):
 def nombre_categoria_atraco(k):
     return {"peatones": tr("peatones"), "todos": tr("cualquiera"), "enemigos": tr("enemigos que quieren atacarte"), "policias": tr("policías"),
             "bandas": tr("pandilleros"), "mision": tr("objetivos de la misión"), "aliados": tr("los tuyos")}.get(k, k)
-
-
-def _num(v, serie=0.0):
-    try:
-        n = float(v)
-        return n if math.isfinite(n) else serie
-    except (TypeError, ValueError):
-        return serie
 
 
 def configurar(datos):
@@ -235,6 +240,12 @@ class Trucos:
 
     def trucos_motivo(self, t=None):
         """Por qué no se pueden usar los trucos (o ese truco) ahora; vacío si se puede."""
+        if posesion_estado.activa(self) and (t is None or t.get("id") not in TRUCOS_MUNDO):
+            return tr("Los trucos personales están suspendidos mientras controlas otro cuerpo.")
+        return self.trucos_permiso(t)
+
+    def trucos_permiso(self, t=None):
+        """Permiso nativo de la fuente; no cambia según el cuerpo controlado."""
         if not self.cfg["permitir_trucos"]:
             return tr("Los trucos están apagados. Se activan en Opciones, Trucos, Permitir trucos.")
         if getattr(self.app, "enlace", None) is not None:
@@ -265,6 +276,12 @@ class Trucos:
             return False
         t = POR_ID.get(ident)
         return t is not None and not self.trucos_motivo(t)
+
+    def truco_fuente(self, ident):
+        """Elección autorizada del alma para protección compartida explícita."""
+        d = getattr(self.j, "trucos", None)
+        t = POR_ID.get(ident)
+        return bool(d and ident in d.get("activos", ()) and t is not None and not self.trucos_permiso(t))
 
     def truco_vale_aqui(self, ident):
         """¿Se puede usar ese truco aquí y ahora (opción puesta, nivel del servidor o de la partida con amigos)?"""
@@ -306,6 +323,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "baterias_infinitas":
+            baterias_truco.sincronizar(self)
         if ident == "progreso_protegido":
             PP.sincronizar(self)
         if ident == "estres_seguro":
@@ -322,10 +341,7 @@ class Trucos:
         if ident in ("sin_necesidades", "sin_suciedad", "aire_infinito"):
             (TS.aire if ident == "aire_infinito" else TS.necesidades)(self)
         elif ident == "negocios_preferidos":
-            for mapa in self.mapas.values():
-                for lugar in mapa.lugares.values():
-                    if lugar.id in self.j.propiedades and (lugar.tipo == "negocio" or lugar.get("ingresos", 0)):
-                        self.hon_emp(lugar)
+            DN.sincronizar(self)
         if ident == "sin_busqueda" and (self.j.estrellas or self.j.puntos_busqueda):
             self.limpiar_busqueda()
         elif ident == "ultima_casa_y_tienda":
@@ -336,6 +352,10 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "negocios_preferidos":
+            DN.sincronizar(self)
+        if ident == "espiritu_poderes" and posesion_estado.activa(self):
+            posesion_estado.sistema(self).vigilar()
         if ident == "doble_mortal":
             self.sis.doble_jugador.retirar()
         if ident == "obstaculos_jugador":
@@ -556,7 +576,6 @@ class Trucos:
         """La lista que recorre la Q con el truco de las categorías, o None para la de siempre."""
         if not self.truco("categorias_objetivo"):
             return None
-        from .entidades import Vehiculo
         cat = self.tru().get("cat_objetivo", "enemigos")
         from . import trucos_armas
         mapa = trucos_armas.activo(self, "alcance_mapa")
@@ -577,7 +596,6 @@ class Trucos:
 
     def truco_fijar_objeto(self):
         """La Q con la categoría de objetos: marca en el GPS el siguiente objeto suelto. Devuelve True si se ha encargado."""
-        from . import seleccion_robo
         if not self.truco("categorias_objetivo") or self.tru().get("cat_objetivo") != "objetos":
             return False
         x, y = self.pos()
@@ -628,22 +646,24 @@ class Trucos:
 
     # ------------------------------------------------------------------ enganches: vehículos
     def truco_veh_intacto(self, v):
-        return v is not None and v is self.j.veh and self.truco("vehiculo_indestructible")
+        return (v is not None and v is self.j.veh and self.truco("vehiculo_indestructible")) or NC.vehiculo(self, v)
 
     def truco_sin_gasto(self, v):
-        return v is not None and v is self.j.veh and self.truco("combustible_infinito")
+        return (v is not None and v is self.j.veh and self.truco("combustible_infinito")) or NC.vehiculo(self, v, "combustible_infinito")
 
     def truco_entrar(self):
         """La F con un vehículo fijado lejos: te sube a él. Devuelve True si se ha encargado."""
-        from .entidades import Vehiculo
         o = self.objetivo
         if not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             gps = self.gps or {}
             o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
+        if self.sis.rutinas_vehiculos.rechazar(o):
+            return True
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
+        self.sis.rutinas_vehiculos.desembarcar(o)
         if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
@@ -664,7 +684,7 @@ class Trucos:
         return trucos_mundo.pilotar(self, v, dt, teclas)
 
     # ------------------------------------------------------------------ enganches: mundo
-    def truco_u(self):
+    def truco_u(self, al_teletransportar=None):
         """Mayúsculas U, a pie o dentro de un vehículo. True si se ha encargado."""
         if not self.truco("teletransporte_u"):
             return False
@@ -675,6 +695,8 @@ class Trucos:
             self.decir(str(e), True)
             return True                                         # no empieza un paseo ni da media vuelta al fallar
         self.trucos_usar()
+        if al_teletransportar is not None:
+            al_teletransportar()
         self.decir(texto, True)
         return True
 
@@ -769,12 +791,24 @@ def _veh_cerca(p):
 
 
 def _ir_al_objetivo(p):
-    """Te lleva al objetivo fijado o al destino del GPS. Devuelve lo dicho."""
-    o = getattr(p, "objetivo", None)
-    if o is not None and not getattr(o, "muerto", False) and (o in p.personas or o in p.vehiculos):
+    """Te lleva a la elección expresa o, si no hay ninguna, al destino del GPS."""
+    elegida, o = seleccion_robo.estado(p)
+    if elegida and not seleccion_robo.ruta_elegida(p):
+        if o is None:
+            raise _NoSePuede(tr("La selección ya no está disponible. Elige de nuevo con Q, Tabulador o B."))
         x, y, nombre = o.x, o.y, o.nombre
     elif p.gps:
         sigue = p.gps.get("sigue") or p.gps.get("cosa")
+        if sigue is None:
+            # También se revalida una ruta guardada antes de cambiar las reglas del mundo.
+            final = p.gps.get("final")
+            lugar = p.lug(final) if final else p._lugar_del_gps()
+            if final and lugar is None:
+                raise _NoSePuede(tr("Ese destino no está disponible."))
+            if lugar is not None:
+                motivo = epocas.motivo_destino(p, lugar)
+                if motivo:
+                    raise _NoSePuede(motivo)
         x, y = (sigue.x, sigue.y) if sigue is not None and hasattr(sigue, "x") else p.gps["dest"]
         nombre = p.gps.get("nombre") or tr("el destino")
     else:
@@ -856,6 +890,10 @@ def _a_todas_las_armas(p, t):
         nuevas += 1
         cap = int(_num(a.get("cargador"), 0))
         p.j.armas[a["id"]] = {"cargador": cap, "reserva": max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0}
+    if local(p) and p.datos.get("coleccion_frente"):
+        ediciones = ediciones_frente.conceder(p)
+        if ediciones:
+            return tr("Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.").format(n=nuevas, m=ediciones)
     if not nuevas:
         raise _NoSePuede(tr("Ya tienes todas las armas."))
     return tr("Tienes {n} armas nuevas, con su munición. Abre I y elige Armas.").format(n=nuevas)
@@ -1096,16 +1134,109 @@ def _a_mejoras_al_maximo(p, t):
     v = p.j.veh
     if v is None:
         raise _NoSePuede(tr("Súbete antes al vehículo que quieras mejorar."))
-    sistemas.poner(v, {k: sistemas.niveles(k) for k in sistemas.MEJORAS})
+    if v.modelo.get("barco"):
+        if not astillero.activo(p):
+            raise _NoSePuede(tr("Los barcos se mejoran en el astillero, y está apagado en Opciones."))
+        if not p.ast_mio(v):
+            raise _NoSePuede(tr("Este barco no es tuyo: el astillero solo trabaja en los barcos que compras en una náutica."))
+        if not _barco_al_maximo(p, v):
+            raise _NoSePuede(tr("{nombre} ya lleva todas las mejoras del astillero al máximo.").format(nombre=v.nombre))
+        return tr("{nombre} lleva todas las mejoras del astillero al máximo. Se guardan con tu barco.").format(nombre=v.nombre)
+    cambiado = _vivo_al_maximo(p, v) or v.salud < v.salud_max
     v.salud = v.salud_max
-    return tr("{nombre} lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre)
+    suyo = ajustes_vehiculo.registrar(p, v)      # como en el taller: lo que mejoras es tuyo y no se pierde en la calle
+    if suyo:
+        v.robado = False
+    elif not cambiado:
+        raise _NoSePuede(tr("{nombre} ya lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre))
+    return (tr("{nombre} lleva todas las mejoras del taller al máximo.").format(nombre=v.nombre)
+            + (" " + tr("Queda a tu nombre: se guarda con sus mejoras y lo tienes en Mis vehículos.") if suyo else ""))
+
+
+def _vivo_al_maximo(p, v):
+    """Un vehículo de la calle con todas las mejoras del taller que le valen al máximo. True si ha cambiado algo."""
+    nuevas = tuneo.al_maximo(p, getattr(v, "_truco_modelo", None) or v.modelo, getattr(v, "mejoras", None))
+    if nuevas == dict(getattr(v, "mejoras", None) or {}):
+        return False
+    sistemas.poner(v, nuevas)                                   # la resistencia que da el blindaje se suma a la que tenía
+    if v.canal and v is p.j.veh:                                # el escape nuevo se oye ya
+        v.canal.volumen(0.42 * sistemas.factor_motor_volumen(v))
+    return True
+
+
+def _barco_al_maximo(p, v=None, b=None):
+    """Tu barco (el que llevas, o su ficha en un amarre) con todas las mejoras del astillero al máximo. True si ha cambiado."""
+    b = p.j.barco_actual if b is None else b
+    nuevas = astillero.al_maximo(b.get("astillero"))
+    if nuevas == dict(b.get("astillero") or {}):
+        return False
+    b["astillero"] = nuevas                                     # en su ficha: al amarrarlo y al guardar la partida, siguen
+    if v is not None:
+        antes = float(v.salud_max)
+        v.mejoras_barco = dict(nuevas)
+        v.salud_max = float(v.modelo["salud"]) * sistemas.factor_blindaje(v)
+        v.salud = min(v.salud_max, float(v.salud) + max(0.0, v.salud_max - antes))
+        v.deposito_barco = astillero.deposito(v.modelo)
+    return True
+
+
+def _ficha_al_maximo(p, f):
+    """Un vehículo tuyo guardado como ficha (en un garaje, un hangar o aparcado en otra localidad) con las mejoras al
+    máximo. La resistencia que gana con el blindaje se le suma, como al montarlo en el taller. True si ha cambiado."""
+    modelo = p.modelos.get(f.get("modelo"))
+    if modelo is None:
+        return False
+    antes = dict(f.get("mejoras") or {})
+    nuevas = tuneo.al_maximo(p, modelo, antes)
+    if nuevas == antes:
+        return False
+    base = float(vehiculo_ajustado.limpio(f.get("ajuste") or f.get("ajustes_truco")).get("salud", modelo["salud"]))
+    maximo = lambda m: base * sistemas.factor_blindaje(SimpleNamespace(mejoras=m))      # noqa: E731
+    try:
+        salud = float(f.get("salud", maximo(antes)))
+    except (TypeError, ValueError):
+        salud = maximo(antes)
+    f["mejoras"] = nuevas
+    f["salud"] = min(maximo(nuevas), salud + max(0.0, maximo(nuevas) - maximo(antes)))
+    return True
+
+
+def _a_mejoras_al_maximo_todos(p, t):
+    j = p.j
+    hay = cambiados = 0
+    for v in p.mis_vivos():                                     # en la calle de esta localidad, también el que llevas
+        hay += 1
+        cambiados += _vivo_al_maximo(p, v)
+    fichas = list(p.mis_lejos) + [f for g in j.garajes.values() for f in g]
+    fichas += [f for h in (getattr(j, "hangares", None) or {}).values() if isinstance(h, dict) for f in h.get("naves") or []]
+    for f in fichas:
+        if isinstance(f, dict):
+            hay += 1
+            cambiados += _ficha_al_maximo(p, f)
+    if astillero.activo(p):                                     # los barcos: el que llevas y los amarrados
+        v = j.veh if p.ast_mio(j.veh) else None
+        if j.barco_actual:
+            hay += 1
+            cambiados += _barco_al_maximo(p, v)
+        for b in j.barcos:
+            if isinstance(b, dict):
+                hay += 1
+                cambiados += _barco_al_maximo(p, b=b)
+    if not hay:
+        raise _NoSePuede(tr("No tienes ningún vehículo: los que compras, los que mejoras en el taller y los que haces tuyos salen en Mis vehículos."))
+    if not cambiados:
+        raise _NoSePuede(tr("Todos tus vehículos llevan ya todas las mejoras al máximo."))
+    if cambiados == 1:
+        return tr("Un vehículo tuyo lleva ahora todas las mejoras al máximo, y se guarda así con la partida.")
+    return tr("{n} vehículos tuyos llevan ahora todas las mejoras al máximo, estén en la calle, en un garaje, en un hangar o amarrados. Se guardan así con la partida.").format(n=cambiados)
 
 
 def _a_hacer_mio(p, t):
-    from .entidades import Vehiculo
     v = p.j.veh or (p.objetivo if isinstance(p.objetivo, Vehiculo) and not p.objetivo.muerto else None)
     if v is None:
         raise _NoSePuede(tr("Súbete a un vehículo o fíjalo con la Q."))
+    if p.sis.rutinas_vehiculos.protegido(v):
+        raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     if p.es_mio(v):
         raise _NoSePuede(tr("Ese vehículo ya es tuyo."))
     p.hacer_mio(v, callar=True)
@@ -1113,10 +1244,11 @@ def _a_hacer_mio(p, t):
 
 
 def _a_explotar_fijado(p, t):
-    from .entidades import Vehiculo
     o = p.objetivo
     if not isinstance(o, Vehiculo) or o.muerto or o is p.j.veh:
         raise _NoSePuede(tr("Fija antes con la Q un vehículo que no sea el tuyo."))
+    if p.sis.rutinas_vehiculos.protegido(o):
+        raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     p.explotar(o)
     return ""
 
@@ -1124,7 +1256,7 @@ def _a_explotar_fijado(p, t):
 def _a_limpiar_trafico(p, t):
     n = 0
     for v in list(p.vehiculos):
-        if v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False):
+        if v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False) and not p.sis.rutinas_vehiculos.protegido(v):
             p.quitar_vehiculo(v)
             n += 1
     if not n:
@@ -1224,7 +1356,8 @@ ACCIONES = {
     "llamar_helicoptero": _a_llamar_helicoptero, "quitar_helicoptero": _a_quitar_helicoptero, "limpiar_vetos": _a_limpiar_vetos,
     "eliminar_hostiles": _a_eliminar_hostiles, "pacificar": _a_pacificar, "quitar_caidos": _a_quitar_caidos, "despejar_civiles": _a_despejar_civiles,
     "reparar_vehiculo": _a_reparar_vehiculo, "llenar_combustible": _a_llenar_combustible, "quitar_averias": _a_quitar_averias,
-    "mejoras_al_maximo": _a_mejoras_al_maximo, "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
+    "mejoras_al_maximo": _a_mejoras_al_maximo, "mejoras_al_maximo_todos": _a_mejoras_al_maximo_todos,
+    "hacer_mio": _a_hacer_mio, "explotar_fijado": _a_explotar_fijado, "limpiar_trafico": _a_limpiar_trafico,
     "vender_vehiculo": _a_vender_vehiculo, "ir_al_gps": _a_ir_al_gps, "cambiar_lluvia": _a_cambiar_lluvia,
     "todas_las_propiedades": _a_todas_las_propiedades, "conquistar_barrio": _a_conquistar_barrio, "conquistar_todos": _a_conquistar_todos,
     "llamar_banda": _a_llamar_banda,

@@ -257,7 +257,7 @@ def test_recorrer_la_tienda_coger_devolver_y_pagar_en_la_caja(robot, datos_de_se
     assert pasillo.titulo.startswith("La frutería") and len(pasillo.opciones) == 9 + 2            # los productos, la cesta y volver
     tomates = p.producto("tomates")
     precio_t = p.precio_producto(l, tomates)
-    assert _texto(pasillo.opciones[0]) == f"Tomates, un kilo: {C._euros(precio_t)}. Para cocinar"
+    assert _texto(pasillo.opciones[0]) == f"Tomates, un kilo: {C.euros(precio_t)}. Para cocinar"
     assert "Para comer tal cual" in _texto(_opcion(pasillo, "Manzanas"))
     robot.tecla(pygame.K_F1)
     assert "arroz con pollo" in _ultimo(robot) and "nevera" in _ultimo(robot) and "Caduca a los 5 días" in _ultimo(robot)
@@ -293,7 +293,7 @@ def test_recorrer_la_tienda_coger_devolver_y_pagar_en_la_caja(robot, datos_de_se
     son.clear()
     _elegir(robot, "Pagar")
     assert "caja" in son and j.dinero == 100 - total and t.cesta == {} and robot.app.pila[-1] is t
-    assert any(f.replace("{total}", C._euros(total)) in _ultimo(robot) for f in C.AJ.lista("frases_caja")) and "Llevas encima 3 cosas" in _ultimo(robot)
+    assert any(f.replace("{total}", C.euros(total)) in _ultimo(robot) for f in C.AJ.lista("frases_caja")) and "Llevas encima 3 cosas" in _ultimo(robot)
     # lo comprado lo llevas encima, con su fecha: lo fresco caduca y el arroz no
     assert {x["id"]: (x["n"], x["cad"]) for x in j.encima} == {"tomates": (1, p.dia + 5), "huevos": (1, p.dia + 10), "arroz": (1, 0)}
     assert j.stats["compras"] == 1 and j.stats["gastado_comida"] == total

@@ -10,8 +10,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Los módulos que aún tienen su propia euros()/_euros() al poner la prueba. Se van quitando al pasarlos a juego/formato.py
 # (y entonces se quitan de aquí); no se añaden.
 COPIAS_EUROS = {
-    "biblioteca.py", "bolsa.py", "compra.py", "constructor.py", "dependiente.py", "mecanico_mas.py", "menus_museo.py",
-    "ocio_mesa.py", "policia_golpes.py", "taller_red.py", "torneos.py",
+    "bolsa.py", "constructor.py", "dependiente.py", "mecanico_mas.py", "menus_museo.py", "policia_golpes.py",
 }
 
 

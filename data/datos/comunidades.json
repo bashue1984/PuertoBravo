@@ -1,0 +1,261 @@
+{
+  "comunidades": [
+    {
+      "id": "cristiana",
+      "nombre": "Comunidad cristiana",
+      "actividad": "Ensayar con el coro vecinal",
+      "texto": "El tenor te enseña a entrar después del silencio. El acorde final resuena bajo la bóveda.",
+      "fiesta": "Concierto de Navidad",
+      "celebracion": "El público canta la última estrofa y los vecinos llevan una cena caliente a quienes no han podido venir.",
+      "lectura": "La Biblia",
+      "dia": 25,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "iglesia",
+      "pasado": "nc_san_rocco"
+    },
+    {
+      "id": "musulmana",
+      "nombre": "Comunidad musulmana",
+      "actividad": "Colaborar en el comedor de la mezquita",
+      "texto": "Mientras sirves sopa, un cocinero te enseña los nombres de quienes vienen cada tarde.",
+      "fiesta": "Encuentro de Eid al-Fitr",
+      "celebracion": "Ayudas a repartir cajas de dulces. Desde el patio llegan felicitaciones en tres idiomas.",
+      "lectura": "El Corán",
+      "dia": 1,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_musulmana",
+      "pasado": "nc_com_musulmana"
+    },
+    {
+      "id": "judia",
+      "nombre": "Comunidad judía",
+      "actividad": "Escuchar historias del barrio en la sinagoga",
+      "texto": "Una mujer lee una carta de su abuelo. Buscáis en un plano el primer taller de la familia.",
+      "fiesta": "Encuentro de Janucá",
+      "celebracion": "Mientras arden las velas, los vecinos cantan y te invitan a compartir buñuelos.",
+      "lectura": "El Tanaj",
+      "dia": 5,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_judia",
+      "pasado": "nc_com_judia"
+    },
+    {
+      "id": "hindu",
+      "nombre": "Comunidad hindú",
+      "actividad": "Asistir al taller de música del templo",
+      "texto": "La percusionista marca un ciclo con las palmas. Repites el patrón mientras suena la melodía.",
+      "fiesta": "Encuentro de Diwali",
+      "celebracion": "Sigues un camino de pequeñas lámparas hasta el patio, donde varias familias completan un dibujo de colores.",
+      "lectura": "La Bhagavad Gita",
+      "dia": 9,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_hindu",
+      "pasado": "nc_com_hindu"
+    },
+    {
+      "id": "budista",
+      "nombre": "Comunidad budista",
+      "actividad": "Participar en la meditación guiada",
+      "texto": "Una campana marca el comienzo. La guía te invita a escuchar la lluvia en el canalón y luego tu respiración.",
+      "fiesta": "Encuentro de Vesak",
+      "celebracion": "Los vecinos cuelgan faroles de papel. Abren las puertas del jardín y comparten una lectura sobre la compasión.",
+      "lectura": "Textos budistas de SuttaCentral",
+      "dia": 13,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_budista",
+      "pasado": "nc_com_budista"
+    },
+    {
+      "id": "humanista",
+      "nombre": "Asociación humanista",
+      "actividad": "Ayudar en la red vecinal de acompañamiento",
+      "texto": "Acompañas a una vecina a la compra. De vuelta te cuenta cómo aprendió a leer en el puerto.",
+      "fiesta": "Feria de ciencia y solidaridad",
+      "celebracion": "Un carpintero y una maestra construyen un reloj de sol. Ayudas a orientar la esfera mientras el público prueba sus cálculos.",
+      "lectura": "Declaración de Ámsterdam",
+      "dia": 17,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_humanista",
+      "pasado": "nc_com_humanista"
+    },
+    {
+      "id": "cultural",
+      "nombre": "Ateneo del puerto",
+      "actividad": "Compartir relatos de la ciudad",
+      "texto": "El grupo intercambia recuerdos del puerto. Alguien reconoce la melodía que tarareas y añade una estrofa.",
+      "fiesta": "Festival de teatro del puerto",
+      "celebracion": "El telón se atasca. Improvisas el ruido de una tormenta y el reparto incorpora el incidente a la obra.",
+      "lectura": "Biblioteca del Proyecto Gutenberg",
+      "dia": 21,
+      "cada": 28,
+      "minutos": 45,
+      "minutos_fiesta": 90,
+      "animo": 3,
+      "presente": "pb_com_cultural",
+      "pasado": "nc_com_cultural"
+    }
+  ],
+  "sedes_comunitarias": [
+    {
+      "id": "pb_com_musulmana",
+      "mapa": "puerto_bravo",
+      "nombre": "Mezquita del Jardín",
+      "desc": "Al otro lado del patio hay una sala de oración y una cocina vecinal con un amplio ventanal.",
+      "x": 262.5,
+      "y": 135
+    },
+    {
+      "id": "nc_com_musulmana",
+      "mapa": "new_calder",
+      "nombre": "Mezquita de la Dársena",
+      "desc": "Al otro lado del patio hay una sala de oración y una cocina vecinal con un amplio ventanal.",
+      "x": 187.5,
+      "y": 225
+    },
+    {
+      "id": "pb_com_judia",
+      "mapa": "puerto_bravo",
+      "nombre": "Sinagoga del Mirador",
+      "desc": "Los bancos de madera rodean la sala. En la biblioteca se conservan cartas de las primeras familias del barrio.",
+      "x": 442.5,
+      "y": 315
+    },
+    {
+      "id": "nc_com_judia",
+      "mapa": "new_calder",
+      "nombre": "Sinagoga del Muelle",
+      "desc": "Los bancos de madera rodean la sala. En la biblioteca se conservan cartas de las primeras familias del barrio.",
+      "x": 352.5,
+      "y": 225
+    },
+    {
+      "id": "pb_com_hindu",
+      "mapa": "puerto_bravo",
+      "nombre": "Templo hindú de la Alameda",
+      "desc": "Un patio con árboles separa el santuario de la sala de música. La puerta del comedor queda a la izquierda.",
+      "x": 367.5,
+      "y": 495
+    },
+    {
+      "id": "nc_com_hindu",
+      "mapa": "new_calder",
+      "nombre": "Templo hindú de la Colina",
+      "desc": "Un patio con árboles separa el santuario de la sala de música. La puerta del comedor queda a la izquierda.",
+      "x": 277.5,
+      "y": 405
+    },
+    {
+      "id": "pb_com_budista",
+      "mapa": "puerto_bravo",
+      "nombre": "Templo budista del Estanque",
+      "desc": "Un camino de piedra conduce desde el jardín hasta una sala de meditación de techo bajo.",
+      "x": 637.5,
+      "y": 225
+    },
+    {
+      "id": "nc_com_budista",
+      "mapa": "new_calder",
+      "nombre": "Templo budista de los Cedros",
+      "desc": "Un camino de piedra conduce desde el jardín hasta una sala de meditación de techo bajo.",
+      "x": 262.5,
+      "y": 495
+    },
+    {
+      "id": "pb_com_humanista",
+      "mapa": "puerto_bravo",
+      "nombre": "Casa Humanista de la Bahía",
+      "desc": "Este centro laico tiene un salón de debate, un pequeño laboratorio y una mesa de ayuda vecinal.",
+      "x": 457.5,
+      "y": 495
+    },
+    {
+      "id": "nc_com_humanista",
+      "mapa": "new_calder",
+      "nombre": "Casa Humanista del Puente",
+      "desc": "Este centro laico tiene un salón de debate, un pequeño laboratorio y una mesa de ayuda vecinal.",
+      "x": 352.5,
+      "y": 495
+    },
+    {
+      "id": "pb_com_cultural",
+      "mapa": "puerto_bravo",
+      "nombre": "Ateneo de las Artes",
+      "desc": "Un escenario de madera ocupa el fondo de esta sala de barrio. Las paredes están cubiertas de carteles de teatro.",
+      "x": 547.5,
+      "y": 405
+    },
+    {
+      "id": "nc_com_cultural",
+      "mapa": "new_calder",
+      "nombre": "Ateneo de los Estibadores",
+      "desc": "Un escenario de madera ocupa el fondo de esta sala de barrio. Las paredes están cubiertas de carteles de teatro.",
+      "x": 187.5,
+      "y": 405
+    }
+  ],
+  "platos_comunitarios": [
+    {
+      "id": "com_halal",
+      "nombre": "Guiso halal de pollo y limón",
+      "desc": "Pollo halal, arroz, limón y aceitunas. La cocina lo prepara aparte, sin alcohol.",
+      "precio": 8,
+      "hambre": 53,
+      "sed": 7,
+      "salud": 10
+    },
+    {
+      "id": "com_kosher",
+      "nombre": "Sopa kosher de lentejas",
+      "desc": "Lentejas, zanahorias y hierbas. La cocina kosher sirve el plato en su propia vajilla.",
+      "precio": 6,
+      "hambre": 43,
+      "sed": 18,
+      "salud": 7
+    },
+    {
+      "id": "com_vegetariano",
+      "nombre": "Pimientos vegetarianos rellenos",
+      "desc": "Pimientos asados, arroz, espinacas y queso fresco. Contiene leche.",
+      "precio": 7,
+      "hambre": 48,
+      "sed": 4,
+      "salud": 8
+    },
+    {
+      "id": "com_vegano",
+      "nombre": "Arroz vegano con garbanzos",
+      "desc": "Garbanzos, arroz integral, calabaza asada y aceite de oliva.",
+      "precio": 5,
+      "hambre": 50,
+      "sed": 3,
+      "salud": 8
+    },
+    {
+      "id": "com_sin_cerdo",
+      "nombre": "Pescado al horno sin cerdo ni alcohol",
+      "desc": "Merluza con patatas, ajo y perejil. Contiene pescado.",
+      "precio": 9,
+      "hambre": 55,
+      "sed": 8,
+      "salud": 10
+    }
+  ]
+}

@@ -407,6 +407,9 @@ a { color: #9fd0ff; }
 <li><code>release (liberar) tên</code>: trả lại cho người đó số tiền máy chủ đã giữ vì khoản thu bất thường và gỡ dấu.</li>
 <li><code>revert (revertir) tên euro</code>: trừ số euro đó khỏi số người đó đang mang, tối đa bằng số có; không bao giờ đụng đến nhà, cơ sở kinh doanh hay phương tiện.</li>
 <li><code>instances (instancias)</code>: các cảnh riêng tư đang diễn ra và những cảnh có thể khôi phục.</li>
+<li><code>settings (ajustes)</code>: các tùy chọn của máy chủ mà không cần sửa tệp: không kèm gì, các mục; ajustes và một mục, các tùy chọn của mục đó kèm giá trị; ajustes và một tùy chọn, phần trợ giúp và giá trị của nó; ajustes, tùy chọn và giá trị thì thay đổi nó, áp dụng nếu được mà không cần khởi động lại và lưu vào servidor.conf. Để đặt một văn bản trống, gõ hai dấu nháy liền nhau.</li>
+<li><code>leaderboard (clasificacion)</code>: bảng xếp hạng: có đang bật không, các bảng, mùa và bao nhiêu người xuất hiện; clasificacion ver và một bảng cho biết những người đứng đầu; clasificacion ocultar, descalificar hoặc rehabilitar, một cái tên và, nếu muốn, một bảng phía sau; clasificacion borrar và một bảng thì đưa bảng đó về không (phải lặp lại với confirmar ở cuối); clasificacion temporada cerrar khép lại mùa và lưu ảnh chụp của mùa.</li>
+<li><code>mayor (alcaldia)</code>: chức thị trưởng trực tuyến, nếu đang bật: gõ một mình, cho biết tình trạng; alcaldia nombrar và một cái tên thì bổ nhiệm người đó làm thị trưởng; alcaldia cesar; alcaldia elecciones thì tổ chức bầu cử; alcaldia vetar và số của một dự án thì dừng dự án và hoàn lại số đã chi, hoặc hủy hiệu lực của nó nếu đã kết thúc; alcaldia suspender và alcaldia reanudar; alcaldia ajustar và một số euro (có dấu trừ phía trước thì bớt đi) thì thay đổi ngân sách; alcaldia registro và một con số thì đọc các khoản gần nhất; alcaldia proyectos và alcaldia recargar, danh sách trong alcaldia.json; alcaldia reiniciar confirmar đưa nó về như mới, không động đến nhân vật nào.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Tên người chơi được gõ nguyên văn như vốn có, bao gồm cả khoảng trắng. Ví dụ: <code>expulsar Ana la Rápida</code> hoặc <code>decir Ana la Rápida: vặn nhỏ nhạc xuống</code>.</p>
@@ -771,6 +774,103 @@ a { color: #9fd0ff; }
 <li>Không làm thay đổi dấu vân tay của thế giới: những thứ mới là riêng tư. Các mức trần của từng nguồn đến cùng thế giới của bản 1.8.6, do người chơi đầu tiên vào bằng phiên bản đó mang tới; trong lúc chờ, máy chủ dùng các mức mặc định của mình.</li>
 </ul>
 
+<h3>Những gì chơi được trực tuyến, từng hệ thống</h3>
+<p>Từ bản 1.8.7, bảng dưới đây được lấy từ chính danh sách mà trò chơi dùng. Với từng hệ thống, bảng cho biết nó chơi được trực tuyến, trong cảnh riêng tư, một phần, cố ý chỉ có khi ngoại tuyến hay không có ý nghĩa khi trực tuyến; cấu hình đơn giản nhất có thể chơi nó, nơi vào và, nếu không đầy đủ, vì sao. Người chơi xem được bảng này trên điện thoại, trong Trực tuyến, Thông tin và luật lệ của máy chủ này, Toàn bộ danh sách, từng hệ thống, và khi tra cứu máy chủ của bạn từ danh sách mà không cần vào.</p>
+<!-- PARIDAD:INICIO -->
+<ul id="paridad">
+<li><strong>Sức khỏe hằng ngày, bệnh tật và thuốc men</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở trạm y tế, nhà thuốc và nha sĩ.</li>
+<li><strong>Điện thoại sống động: danh bạ và ứng dụng</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại: Thông báo, hộp thư thoại và cài đặt điện thoại.</li>
+<li><strong>Các bằng lái và kỳ thi của chúng</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở trường dạy lái xe và câu lạc bộ bắn súng.</li>
+<li><strong>Mười ba nghề có thể chơi</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở mỗi nơi làm việc; việc mờ ám thì từ điện thoại.</li>
+<li><strong>Thể thao và các giải đấu của phòng tập</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở phòng tập, các bãi biển và chuồng ngựa.</li>
+<li><strong>Các mục tiêu cuộc đời</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Mục tiêu sống của bạn.</li>
+<li><strong>Việc thuê nhà</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các sân bay, nhà ga, Quảng Trường Lớn, Bãi biển Playa Dorada và các bến tàu.</li>
+<li><strong>Gia đình của nhân vật chính</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Gia đình của bạn, và ở các thị trấn nơi họ sống.</li>
+<li><strong>Cuộc sống cứ thế trôi: căng thẳng, nhật ký, sở thích, sinh nhật và tuổi già</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khắp trò chơi; nhật ký thì trên điện thoại.</li>
+<li><strong>Câu chuyện của nhân vật chính và các mối quan hệ</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, câu chuyện của bạn và các mối quan hệ của bạn.</li>
+<li><strong>Đêm dành cho người lớn của thành phố</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các cơ sở của bạn, vào ban đêm, với nội dung người lớn.</li>
+<li><strong>Người trông trẻ và nhà trẻ</strong>: chơi được trực tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại và ở nhà bạn.</li>
+<li><strong>Quần áo của các con</strong>: chơi được trực tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các cửa hàng quần áo.</li>
+<li><strong>Diện mạo: tiệm cắt tóc, hình xăm và cơ thể</strong>: chơi được trực tuyến. Phiên bản: 1.8.2. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Ở tiệm làm tóc, tiệm xăm và phòng tập.</li>
+<li><strong>Để người yêu đón bạn, xe của người yêu và hẹn gặp trực tiếp</strong>: chơi được trực tuyến. Phiên bản: 1.8.1. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Đời sống xã hội.</li>
+<li><strong>Tâm trạng, căng thẳng và danh tiếng</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khắp trò chơi.</li>
+<li><strong>Điểm các khóa học và đại học</strong>: chơi được trực tuyến. Phiên bản: 1.8.4. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở trường đại học và trường bổ túc cho người lớn.</li>
+<li><strong>Nhà hát, các buổi hòa nhạc và đám tang</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Ở nhà hát, phòng hòa nhạc và nghĩa trang.</li>
+<li><strong>Khách hàng thật và giới tính</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các cơ sở có quầy của bạn, và phần của nó trên điện thoại.</li>
+<li><strong>Mười sáu cơ sở kinh doanh mới</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở mỗi cơ sở kinh doanh đang rao bán.</li>
+<li><strong>Cơ sở kinh doanh sống động: đánh giá, thanh tra và chiến tranh giá cả</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các cơ sở của bạn và trên điện thoại.</li>
+<li><strong>Câu cá thật và chợ cá</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở bến cảng, trên thuyền của bạn và ở chợ cá.</li>
+<li><strong>Đời sống thành phố và kinh tế các khu phố</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khắp thành phố; mua sắm qua mạng thì trên điện thoại.</li>
+<li><strong>Mười ba công việc mờ ám</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại và ở từng nơi.</li>
+<li><strong>Trộm nhà</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Trộm một ngôi nhà.</li>
+<li><strong>Dưới đáy xã hội</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Thế giới ngầm.</li>
+<li><strong>Tám Câu chuyện của thành phố</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Nhiệm vụ hiện có.</li>
+<li><strong>Bảy nhiệm vụ của Chiếc thùng phiếu</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Nhiệm vụ hiện có.</li>
+<li><strong>Các phi vụ được chuẩn bị, các vụ làm ăn mờ ám và các đơn hàng</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở những nơi trên đường phố và trên điện thoại.</li>
+<li><strong>Tiệm kim hoàn và vụ cướp tiệm</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.4. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở tiệm kim hoàn.</li>
+<li><strong>Trộm phương tiện và bảo hiểm</strong>: chơi được trực tuyến. Phiên bản: 1.8.4, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên đường phố, cạnh một chiếc xe đang đỗ; báo động thì ở xưởng sửa xe.</li>
+<li><strong>Các lễ hội và lịch</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Theo lịch của máy chủ, là lịch chung của mọi người.</li>
+<li><strong>Luật lệ của thế giới và các sự kiện của nó</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khắp trò chơi.</li>
+<li><strong>Tờ báo, buổi tọa đàm trên đài và bài phóng sự</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở sạp báo và trên điện thoại.</li>
+<li><strong>Các nhóm của thành phố, bí mật của kẻ quyền thế và bỏ phiếu</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở tòa thị chính và ở các điểm bỏ phiếu.</li>
+<li><strong>Tin đồn, âm mưu, tay buôn đồ gian và giám sát</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên đường phố và ở đồn cảnh sát.</li>
+<li><strong>Điều tra hiện trường một vụ án</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trong nghề thám tử của bạn.</li>
+<li><strong>Các giải đấu và trí nhớ về đối thủ</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các quán bar và câu lạc bộ xã hội.</li>
+<li><strong>Tòa thị chính và cuộc bầu cử thị trưởng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.4. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở tòa thị chính. Lý do: trên máy chủ này chức thị trưởng chỉ chơi ngoại tuyến: thành phố chung do quản trị viên máy chủ điều hành, và họ chưa bật chức thị trưởng trực tuyến. Ra tranh cử, điều hành và các công trình được chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Băng của bạn: trụ sở, thành viên, nhiệm vụ, chuyện tình cảm và tài xế</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Băng nhóm của bạn và Người của bạn nhờ gì.</li>
+<li><strong>Các cơ sở kinh doanh do băng của bạn quản lý</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Ăn bớt ở cơ sở của bạn, và ở từng cơ sở.</li>
+<li><strong>Đơn vị cảnh sát chống các băng đảng</strong>: chơi được trực tuyến. Phiên bản: 1.8.4. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Các địa bàn.</li>
+<li><strong>Vết thương, đạn dược, giảm thanh, đạn nảy và gió</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: chân thực không có chiến đấu giữa người chơi. Vào từ đâu: Trong bất kỳ cuộc ẩu đả nào.</li>
+<li><strong>Phương tiện chuyên sâu: số xe, tải trọng, mặt đường, hỏng hóc và nhiên liệu</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khi lái xe, và trên điện thoại, Xe của bạn lúc này.</li>
+<li><strong>Phá hoại phương tiện và phản ứng của mọi người</strong>: chơi được trực tuyến. Phiên bản: 1.8.4, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: chân thực không có chiến đấu giữa người chơi. Vào từ đâu: Trên đường phố, nhắm vào những xe đang đỗ và xe chạy ngang qua.</li>
+<li><strong>Các cuộc chiến băng đảng trên phố, xe cứu thương, xe tuần tra và đầu hàng</strong>: chơi được trực tuyến. Phiên bản: 1.7.1, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: chân thực không có chiến đấu giữa người chơi. Vào từ đâu: Trên đường phố, đối đầu với các băng nhóm.</li>
+<li><strong>Các chuyến du hành đến các thời đại khác và New Calder, 1929</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trong chiếc rương trên gác xép và ở nhà ga năm 1929.</li>
+<li><strong>Chế độ chơi khắc nghiệt, cái chết vĩnh viễn và độ dài của ngày</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi bắt đầu một ván chơi. Lý do: trên máy chủ, nhân vật do máy chủ lưu giữ và đồng hồ giống nhau cho tất cả mọi người.</li>
+<li><strong>Máy đánh bạc, đua ngựa và sàn chứng khoán</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các quán bar, sòng bạc, trường đua ngựa và sàn chứng khoán.</li>
+<li><strong>Gọi cho các người quản lý từ điện thoại</strong>: chơi được trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Gọi cho các người quản lý.</li>
+<li><strong>Những gì đường phố và cảnh sát biết về bạn</strong>: chơi được trực tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở những nơi trên đường phố.</li>
+<li><strong>Thành tích đua của từng phương tiện</strong>: trực tuyến, một phần. Phiên bản: 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trên điện thoại, Phương tiện của tôi, và ở gara. Lý do: các cuộc đua mà xe thắng được ghi lại và lưu cùng xe, kể cả trên máy chủ, nhưng những gì cảnh sát biết về các cuộc đua đường phố của một chiếc xe ăn cắp chỉ tính khi chơi ngoại tuyến: trên máy chủ, việc truy nã do cảnh sát chung đảm nhận.</li>
+<li><strong>Bảng xếp hạng và Đại sảnh Danh vọng</strong>: chơi được trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trong menu chính, Bảng xếp hạng.</li>
+<li><strong>Đài kiểm soát không lưu, với phím H trên trực thăng hoặc máy bay hạng nhẹ</strong>: chơi được trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Khi điều khiển trực thăng hoặc máy bay hạng nhẹ, phím H.</li>
+<li><strong>Lái tự động GPS trên tàu thuyền và máy bay</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Khi cầm lái hoặc điều khiển, phím Y.</li>
+<li><strong>Cài đặt máy chủ ngay trong trò chơi, dành cho quản trị viên</strong>: chơi được trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trên điện thoại, Trực tuyến, Cài đặt máy chủ.</li>
+<li><strong>Cộng đồng của một máy chủ: liên minh, báo chí, quỹ tương trợ, người đỡ đầu, hợp đồng và đấu giá</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trên điện thoại, Trực tuyến, Đường phố.</li>
+<li><strong>Chế độ xây dựng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.4. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong chế độ xây dựng. Lý do: việc xây dựng làm thay đổi bản đồ của mọi người; trên máy chủ thì không thể.</li>
+<li><strong>Thời tiết và độ dài của ngày</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong Tùy chọn, thời tiết và độ dài của ngày. Lý do: thời gian và giờ giấc do đồng hồ chung của máy chủ quyết định.</li>
+<li><strong>Thế giới dần dần mở ra</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi bắt đầu một ván chơi. Lý do: trên máy chủ, thế giới nguyên vẹn dành cho tất cả mọi người.</li>
+<li><strong>Nhà tù và nghề cảnh sát</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi vào tù. Lý do: va chạm với cảnh sát chung do máy chủ điều hành.</li>
+<li><strong>Các khu phố của băng nhân vật của bạn</strong>: chỉ ngoại tuyến. Phiên bản: 1.7.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, Các địa bàn. Lý do: các khu phố thuộc về băng của người chơi, và do máy chủ điều hành.</li>
+<li><strong>Xe cứu thương</strong>: chỉ ngoại tuyến. Phiên bản: 1.7.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi bị thương ngã xuống. Lý do: ai gục ngã trên máy chủ thì do máy chủ giải quyết.</li>
+<li><strong>Các khoản vay, thuế và thế chấp</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở ngân hàng. Lý do: tiền ngân hàng do máy chủ quản lý, và ngân hàng không cho vay.</li>
+<li><strong>Dừng hiện tại trong khi bạn du hành đến thời đại khác</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi du hành sang thời đại khác. Lý do: đồng hồ của máy chủ không dừng lại vì bất kỳ ai.</li>
+<li><strong>Lái xe trên đường giữa các địa phương</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở một lối ra khỏi địa phương, khi cầm lái. Lý do: trên máy chủ, chuyến đi giữa các địa phương là như nhau cho mọi người và con đường của mỗi người thì không ai khác thấy: bạn vẫn đi đường như mọi khi, nhưng không lái từng cây số một.</li>
+<li><strong>Xuống xe khám phá trên đường đi</strong>: không áp dụng trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên đường lộ, phím F. Lý do: đi kèm với việc lái xe trên đường lộ, vốn không chơi trực tuyến.</li>
+<li><strong>Kính cửa sổ trên đường đi</strong>: không áp dụng trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên đường lộ, Shift P. Lý do: đi kèm với việc lái xe trên đường lộ, vốn không chơi trực tuyến. Trong thành phố, Shift P vẫn nâng hạ cửa kính.</li>
+<li><strong>Xe đầu kéo và các đơn chở hàng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở các trung tâm hàng hóa. Lý do: các đơn hàng được chở theo đường giữa các địa phương, mà trên máy chủ thì không lái được.</li>
+<li><strong>Công viên đường dốc Đồi La Colina</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên đỉnh Đồi La Colina. Lý do: đây là một khu vực chỉ dành riêng cho bạn, không có xe cộ hay cảnh sát, với những cú nhảy được trả tiền; trên máy chủ, đường phố và cảnh sát là của mọi người.</li>
+<li><strong>Giấc mơ khi ngủ</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi ngủ vài tiếng. Lý do: trên máy chủ, thế giới không dừng lại khi bạn ngủ: những giấc mơ có thể chơi là để chơi ngoại tuyến.</li>
+<li><strong>Thời tiết thật và giờ của máy tính</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong Tùy chọn, độ dài của ngày. Lý do: giờ giấc do đồng hồ chung của máy chủ quyết định.</li>
+<li><strong>Các phi vụ chuẩn bị cùng băng của bạn</strong>: chỉ ngoại tuyến. Phiên bản: 1.7.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, Phi vụ. Lý do: trên máy chủ, người của bạn là những người chơi khác, còn chiến lợi phẩm và cảnh sát do máy chủ quản lý. Ở đó, nếu quản trị viên bật lên, bạn có thể chơi các phi vụ lớn với nhóm hoặc băng người chơi của bạn, từ cửa một cơ sở có két tiền hoặc ngân hàng; và vụ cướp quen thuộc cũng vậy.</li>
+<li><strong>Marli, bà lang ở Fuentefría, và những bùa hộ thân của bà</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong căn chòi của Marli, trên đỉnh núi Fuentefría. Lý do: các bùa hộ thân của bà thay đổi việc người khác nhìn thấy bạn, việc họ bắn trúng bạn và vận may của bạn, mà trên máy chủ thì máy chủ phải phân xử điều đó như nhau cho mọi người. Căn chòi, các buổi xem bói và bùa hộ thân của bà được chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Câu chuyện «Bí mật của những đứa trẻ mất tích»</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong căn chòi của Marli, khi bật tùy chọn Những câu chuyện có chủ đề nhạy cảm. Lý do: là câu chuyện dành cho một nhân vật chính, với những quyết định làm thay đổi Marli và Fuentefría, mà trên máy chủ thì thế giới là của mọi người. Chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Những giao dịch bẩn: kẻ nằm vùng trong đồn cảnh sát, luật sư của băng, chủ sòng bạc và các phi vụ nhắm vào cảnh sát</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, mục Giao dịch bẩn; và ở sòng bạc, cuộc hẹn với kẻ cầm trịch. Lý do: thay đổi lúc cảnh sát xuất quân, các cuộc đột kích, chứng cứ và phiên tòa, còn trên máy chủ thì cảnh sát và công lý là của tất cả mọi người. Chúng diễn ra trong ván chơi của bạn, không cần kết nối.</li>
+</ul>
+<!-- PARIDAD:FIN -->
+<h3>Chức thị trưởng trực tuyến</h3>
+<p>Từ bản 1.8.7, chức thị trưởng có thể chơi trên máy chủ của bạn, nhưng mặc định bị tắt (<code>alcaldia = no</code>), vì thành phố là của mọi người. Khi bật, bạn chọn cách thức: bầu cử giữa người chơi hoặc do quản trị viên bổ nhiệm; nhiệm kỳ; số giờ của cuộc bầu cử và số ngày tuổi tài khoản cần có để bỏ phiếu và ra ứng cử. Trong phần tiền và dự án, bạn đặt ngân sách ban đầu, khoản thu mỗi ngày, mức tối đa của ngân khố, mức thuế tối thiểu và tối đa (phần tòa thị chính giữ lại từ tiền lương máy chủ trả, nên không tạo ra tiền mới), giới hạn mỗi khoản chi, giới hạn mỗi ngày và số công trình cùng lúc.</p>
+<ul>
+<li>Các công trình nằm trong tệp alcaldia.json ở thư mục dữ liệu của máy chủ: lần đầu tệp được ghi với các công trình mặc định để bạn sửa, và lệnh <code>alcaldia recargar</code> đọc lại tệp. Mỗi công trình có mã định danh, tên, chi phí, số giờ, xác suất thành công, phần được trả lại nếu thất bại, số ngày có hiệu lực, thị trấn và hiệu ứng: phí rẻ hơn hoặc đắt hơn ở thị trấn đó, hoặc tăng lương thêm một tỷ lệ phần trăm.</li>
+<li>Người cầm quyền đề xuất thuế và công trình; máy chủ kiểm tra từng khoản chi so với ngân sách và các giới hạn, chỉ thu một lần dù yêu cầu đến lặp lại, và ghi vào sổ sách của nó.</li>
+<li>Lệnh <code>alcaldia</code> (tiếng Anh là <code>mayor</code>) cho biết tình hình, và thêm: <code>nombrar</code> kèm một tên, <code>cesar</code>, <code>elecciones</code>, <code>vetar</code> kèm số của một công trình (đang thi công thì trả lại số tiền đã chi; đã xong thì bỏ hiệu ứng của nó), <code>suspender</code>, <code>reanudar</code>, <code>ajustar</code> kèm một số euro, <code>registro</code> kèm một con số (sổ sách), <code>proyectos</code> và <code>reiniciar confirmar</code>, lệnh này đưa chức thị trưởng về như mới mà không đụng đến nhân vật nào và vẫn giữ sổ sách.</li>
+<li>Mọi thứ được lưu trong cơ sở dữ liệu và vẫn còn sau khi khởi động lại. Khi chức thị trưởng bị tắt, tòa thị chính, điện thoại và Thông tin và luật lệ cho người chơi biết rằng trên máy chủ của bạn nó chỉ chơi khi ngoại tuyến.</li>
+</ul>
+<h3>Thị trường nhà, cơ sở kinh doanh, vũ khí và phương tiện</h3>
+<p>Từ bản 1.8.7, trò chơi có một ứng dụng thị trường, trên điện thoại và máy tính xách tay, với giá của từng căn nhà, cơ sở kinh doanh, vũ khí và phương tiện đang bán, và số tiền mỗi cơ sở kinh doanh hoặc căn nhà cho thuê mang lại. Trên máy chủ của bạn, với <code>mercado_precios = si</code> (mặc định tắt), giá do máy chủ quản lý theo cùng công thức với trò chơi: thay đổi dần theo ngày, mưa, các lễ hội chung, các sự kiện theo mùa và nhu cầu của các cơ sở kinh doanh. Trò chơi chỉ đọc bảng giá; không ai có thể đổi giá. Khi mua nhà hoặc cơ sở kinh doanh, máy chủ giữ giá theo bảng giá mà người chơi đã thấy nếu nó chưa quá <code>mercado_ventana</code> phút (mặc định 10); nếu không, dùng giá hiện tại, và trò chơi báo giá mới trước khi thu tiền. Khi thị trường tắt, mọi thứ như trước.</p>
+<h3>Kho vũ khí, xưởng vũ khí và các phi vụ lớn của các băng</h3>
+<ul>
+<li>Với <code>taller_bandas</code>, mỗi băng người chơi có một kho vũ khí và một xưởng vũ khí do máy chủ quản lý. Đại ca và cánh tay phải mua vật liệu bằng quỹ của băng và đặt làm các mẫu, với hoàn thiện thường hoặc tinh xảo; bàn làm việc của xưởng làm <code>taller_horas_dia</code> giờ mỗi ngày, với tối đa <code>taller_cola_max</code> đơn trong hàng đợi, và kho chứa tối đa <code>armero_max</code> vũ khí. Mọi người thấy giống nhau, chỉ vũ khí làm ra từ xưởng mới vào kho, và vũ khí ai đó đang giữ sẽ về lại kho nếu họ trả lại, rời băng, bị đuổi, gục ngã hoặc bị bắt. Được lưu cùng máy chủ và vẫn còn sau khi khởi động lại.</li>
+<li>Với <code>golpes_grandes</code> (và tội phạm được bật trong nội dung trực tuyến), một nhóm hoặc một băng có thể làm một phi vụ lớn từ cửa một cơ sở có két tiền hoặc ngân hàng, mỗi người một vai trò, trong cảnh riêng tư. Cần <code>golpe_grupo_min</code> người; máy chủ định giá chiến lợi phẩm dựa trên két tiền của cơ sở theo dữ liệu (<code>golpe_botin_pct</code>), chia đều và đặt mức truy nã, giảm một sao nếu có người canh gác. Chỉ trả tiền nếu đến được giai đoạn tẩu thoát và đã qua <code>golpe_segundos_min</code> giây, và cơ sở cũng như từng người phải chờ <code>golpe_espera_minutos</code> phút trước phi vụ tiếp theo. Nếu người cầm đầu rời đi hoặc máy chủ sập, cảnh chờ <code>instancia_minutos</code> phút; nếu họ không quay lại, cảnh đóng lại, không có chiến lợi phẩm và không bị truy nã. Chiến lợi phẩm là nguồn golpes, chỉ máy chủ trả và được ghi lại trong nhật ký kiểm tra; lệnh <code>instancias</code> hiện các phi vụ đang diễn ra và các kho vũ khí.</li>
+</ul>
 <h2 id="opciones">25. Tất cả các tùy chọn cấu hình</h2>
 <p>Mỗi tùy chọn nằm trên một dòng của tệp <code>servidor.conf</code>, theo định dạng <code>nombre = valor</code> (tên = giá trị). Các dòng bắt đầu bằng dấu thăng (#) là dòng chú thích. Trong bảng điều khiển các tùy chọn nằm ở phần Cài đặt (Control+P), mỗi nhóm nằm trong một thẻ riêng.</p>
 <p>Hầu hết các tùy chọn đều có hiệu lực ngay khi máy chủ đang chạy: từ bảng điều khiển khi bạn nhấn Đồng ý; ở chế độ dòng lệnh dùng lệnh <code>reload</code>. Một số luật chơi như giao thông, cảnh sát, người đi bộ, chiến đấu, nội dung người lớn và giá cả sẽ gửi tới trò chơi của từng người khi họ tham gia: ai đang trực tuyến sẽ nhận thấy trọn vẹn khi họ tham gia lại. Những tùy chọn nào cần khởi động lại máy chủ đều có ghi chú rõ ràng.</p>
@@ -806,9 +906,9 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Nội dung người lớn: <code>adultos</code></h4>
-<p>Chọn no: người tham gia sẽ chơi không có nội dung 18+ kể cả khi họ đã bật tính năng này trong bản game của họ.</p>
+<p>Khi tắt: người tham gia sẽ chơi không có nội dung 18+ kể cả khi họ đã bật tính năng này trong bản game của họ.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>no</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -859,7 +959,7 @@ a { color: #9fd0ff; }
 <li>Cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Mã hóa kết nối: <code>cifrado</code></h4>
-<p>Chọn auto: máy chủ sẽ tự khởi tạo chứng chỉ riêng trong lần chạy đầu tiên và mã hóa kết nối; bạn không cần cài đặt thêm gì.</p>
+<p>Ở chế độ tự động (auto), máy chủ sẽ tự khởi tạo chứng chỉ riêng trong lần chạy đầu tiên và mã hóa kết nối; bạn không cần cài đặt thêm gì.</p>
 <ul>
 <li>Các giá trị:<ul>
 <li><code>auto</code>: mã hóa nếu có thể, và hầu như luôn có thể.</li>
@@ -891,9 +991,9 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Ghi lại địa chỉ IP của người kết nối: <code>registro_ip</code></h4>
-<p>Chọn si: nhật ký sẽ ghi lại địa chỉ IP của mỗi kết nối và hiển thị trên bảng điều khiển. Mặc định là no: máy chủ không lưu trữ bất kỳ thông tin cá nhân nào.</p>
+<p>Khi bật: nhật ký sẽ ghi lại địa chỉ IP của mỗi kết nối và hiển thị trên bảng điều khiển. Mặc định là tắt: máy chủ không lưu trữ bất kỳ thông tin cá nhân nào.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>no</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -925,9 +1025,9 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Tài khoản đầu tiên là quản trị viên: <code>primer_admin</code></h4>
-<p>Chọn si: tài khoản đầu tiên tạo trên máy chủ sẽ được cấp quyền quản trị viên (thường chính là bạn).</p>
+<p>Khi bật: tài khoản đầu tiên tạo trên máy chủ sẽ được cấp quyền quản trị viên (thường chính là bạn).</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -946,7 +1046,7 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Những mã gian lận được dùng: <code>permitir_trucos</code></h4>
-<p>Các mã gian lận của trò chơi, cho người chơi đã cho phép chúng trong tùy chọn. Với no, mặc định, không có mã nào: mục Mã gian lận trên điện thoại báo ở đây không có. Với si, chỉ những mã không tạo lợi thế so với người khác và không tạo ra tiền: hồi máu, hết đói và buồn ngủ, sửa và đổ đầy xăng cho phương tiện của mình, nhiên liệu vô hạn, đến ngay một nơi, vào các địa điểm mà không cần xuống xe, lái tự động GPS cho thuyền và máy bay và chọn thứ mà phím Q khóa vào. Với personaje, thêm cả những mã chỉ ảnh hưởng đến nhân vật của chính mình: đạn vô hạn và nạp đầy đạn, không nhận sát thương, ba lô không giới hạn, phương tiện không bị hỏng và đặt giờ chỉ cho riêng mình. Không bao giờ được dùng các mã tạo ra tiền hay đồ vật từ hư không, gây hại cho người chơi khác hoặc thay đổi thế giới chung. Tiền vẫn do máy chủ quản lý.</p>
+<p>Các mã gian lận của trò chơi, cho người chơi đã cho phép chúng trong tùy chọn. Khi tắt (no, mặc định), không có mã nào: mục Mã gian lận trên điện thoại báo ở đây không có. Khi chỉ cho phép mã vô hại (si), chỉ những mã không tạo lợi thế so với người khác và không tạo ra tiền: hồi máu, hết đói và buồn ngủ, sửa và đổ đầy xăng cho phương tiện của mình, nhiên liệu vô hạn, đến ngay một nơi, vào các địa điểm mà không cần xuống xe, lái tự động GPS cho thuyền và máy bay và chọn thứ mà phím Q khóa vào. Khi cho phép cả mã dành cho nhân vật (personaje), thêm cả những mã chỉ ảnh hưởng đến nhân vật của chính mình: đạn vô hạn và nạp đầy đạn, không nhận sát thương, ba lô không giới hạn, phương tiện không bị hỏng và đặt giờ chỉ cho riêng mình. Không bao giờ được dùng các mã tạo ra tiền hay đồ vật từ hư không, gây hại cho người chơi khác hoặc thay đổi thế giới chung. Tiền vẫn do máy chủ quản lý.</p>
 <ul>
 <li>Các giá trị:<ul>
 <li><code>no</code>: không mã nào.</li>
@@ -957,18 +1057,18 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Cho phép hai phiên đăng nhập cùng thông tin định danh: <code>varias_sesiones</code></h4>
-<p>Chỉ dùng để thử nghiệm. Mặc định là no: nếu ai đó đăng nhập nhân vật từ nơi khác, phiên đăng nhập trước sẽ bị ngắt.</p>
+<p>Chỉ dùng để thử nghiệm. Mặc định là tắt: nếu ai đó đăng nhập nhân vật từ nơi khác, phiên đăng nhập trước sẽ bị ngắt.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>no</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h3>Các phiên bản trò chơi</h3>
 <p>Những phiên bản game nào có thể chơi chung trên máy chủ này.</p>
 <h4>Kiểm tra dữ liệu trò chơi của người kết nối: <code>comprobar_datos</code></h4>
-<p>Chọn si: máy chủ kiểm tra xem thế giới từ bản game của người vào có khớp không, có phải bản chính thức hay bản mod, rồi xử lý theo các tùy chọn tiếp theo. Chọn no: không kiểm tra gì, ai mang gì vào cũng được và máy chủ không cập nhật thế giới từ các phiên bản mới.</p>
+<p>Khi bật: máy chủ kiểm tra xem thế giới từ bản game của người vào có khớp không, có phải bản chính thức hay bản mod, rồi xử lý theo các tùy chọn tiếp theo. Khi tắt: không kiểm tra gì, ai mang gì vào cũng được và máy chủ không cập nhật thế giới từ các phiên bản mới.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1041,9 +1141,9 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Lưu nhật ký vào tệp: <code>registro_archivo</code></h4>
-<p>Chọn si: mọi thông báo từ máy chủ sẽ được ghi vào tệp registro.txt bên trong thư mục dữ liệu.</p>
+<p>Khi bật: mọi thông báo từ máy chủ sẽ được ghi vào tệp registro.txt bên trong thư mục dữ liệu.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>no</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1052,21 +1152,21 @@ a { color: #9fd0ff; }
 <h4>Đấu người chơi với người chơi (PvP): <code>pvp</code></h4>
 <p>Với không, người chơi không thể làm bị thương, cướp hay trộm của nhau, kể cả những chiếc xe họ để đỗ.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Khu vực an toàn: <code>zonas_seguras</code></h4>
-<p>Chọn si: tại bệnh viện, đồn cảnh sát, nhà riêng và bên trong các cơ sở kinh doanh, không ai có thể làm tổn thương ai.</p>
+<p>Khi bật: tại bệnh viện, đồn cảnh sát, nhà riêng và bên trong các cơ sở kinh doanh, không ai có thể làm tổn thương ai.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Cho phép chế độ hòa bình: <code>modo_pasivo</code></h4>
-<p>Chọn si: từng người chơi có thể tự bật chế độ hòa bình: không gây hại cho ai và cũng không ai hại được mình.</p>
+<p>Khi bật: từng người chơi có thể tự bật chế độ hòa bình: không gây hại cho ai và cũng không ai hại được mình.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1122,9 +1222,9 @@ a { color: #9fd0ff; }
 <h3>Thế giới sống động</h3>
 <p>Giao thông, người qua đường, cảnh sát và các nhân vật do máy chủ điều khiển.</p>
 <h4>Giao thông dùng chung: <code>trafico</code></h4>
-<p>Chọn si: phương tiện giao thông trên đường do máy chủ điều phối và đồng bộ cho tất cả người chơi. Chọn no: mỗi người chơi tự thấy lưu lượng giao thông riêng của mình.</p>
+<p>Khi bật: phương tiện giao thông trên đường do máy chủ điều phối và đồng bộ cho tất cả người chơi. Khi tắt: mỗi người chơi tự thấy lưu lượng giao thông riêng của mình.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1150,16 +1250,16 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Cảnh sát dùng chung: <code>policia</code></h4>
-<p>Chọn si: mức truy nã, các cuộc rượt đuổi và bắt giữ sẽ do máy chủ xử lý, mọi người ở gần đều thấy và nghe thấy. Chọn no: máy khách của từng người tự xử lý.</p>
+<p>Khi bật: mức truy nã, các cuộc rượt đuổi và bắt giữ sẽ do máy chủ xử lý, mọi người ở gần đều thấy và nghe thấy. Khi tắt: máy khách của từng người tự xử lý.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Người đi đường dùng chung: <code>peatones</code></h4>
-<p>Chọn si: người đi bộ do máy chủ điều phối và đồng bộ cho tất cả người chơi.</p>
+<p>Khi bật: người đi bộ do máy chủ điều phối và đồng bộ cho tất cả người chơi.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1194,9 +1294,9 @@ a { color: #9fd0ff; }
 <h3>Kinh tế và phương tiện</h3>
 <p>Số tiền máy chủ công nhận và các phương tiện để ngoài đường.</p>
 <h4>Máy chủ kiểm soát tiền tệ: <code>economia</code></h4>
-<p>Chọn si: máy chủ sẽ theo dõi sát sao số tiền của từng người chơi và từ chối các khoản tiền không rõ nguồn gốc.</p>
+<p>Khi bật: máy chủ sẽ theo dõi sát sao số tiền của từng người chơi và từ chối các khoản tiền không rõ nguồn gốc.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1300,6 +1400,20 @@ a { color: #9fd0ff; }
 <li>Mặc định: <code>3</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
+<h4>Thị trường nhà, cơ sở kinh doanh, vũ khí và phương tiện: <code>mercado_precios</code></h4>
+<p>Khi bật (si), máy chủ quản lý giá cả: mỗi căn nhà, cơ sở kinh doanh, vũ khí và phương tiện đang bán có giá tùy theo quận, cung và cầu, mưa, lễ hội, các sự kiện theo mùa và nhu cầu của các cơ sở kinh doanh, và thay đổi chút ít mỗi ngày. Người chơi tra cứu trong mục Thị trường trên điện thoại và máy tính xách tay và trả đúng giá đó tại cửa hàng; khi mua nhà hoặc cơ sở kinh doanh, máy chủ kiểm tra đó đúng là giá nó đã báo. Cần phiên bản 1.8.7 của trò chơi trở lên. Khi tắt (no), giá như mọi khi.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút một mức giá thị trường còn hiệu lực: <code>mercado_ventana</code></h4>
+<p>Cứ bao nhiêu phút thực máy chủ đưa ra giá mới, và sau đó bao lâu một mức giá cũ vẫn còn hiệu lực khi mua. Khi tắt thị trường thì không tính.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 1440.</li>
+<li>Mặc định: <code>10</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
 <h3>Băng đảng và địa bàn</h3>
 <p>Chi phí thành lập băng đảng, chiếm cứ địa bàn và phát động chiến tranh.</p>
 <h4>Chi phí thành lập băng đảng: <code>precio_banda</code></h4>
@@ -1354,9 +1468,9 @@ a { color: #9fd0ff; }
 <h3>Nhập vai và cộng đồng</h3>
 <p>Các kênh chat để nhập vai nhân vật và phạm vi nghe thấy từ những người chơi khác.</p>
 <h4>Kênh nhập vai: <code>rol</code></h4>
-<p>Chọn si: người chơi có kênh nói chuyện nhập vai (chỉ người ở gần nghe thấy), kênh ngoài vai (toàn máy chủ nghe thấy), lệnh mô tả hành động và một dòng hồ sơ để người khác đọc. Chọn no: chỉ dùng khung chat thông thường.</p>
+<p>Khi bật: người chơi có kênh nói chuyện nhập vai (chỉ người ở gần nghe thấy), kênh ngoài vai (toàn máy chủ nghe thấy), lệnh mô tả hành động và một dòng hồ sơ để người khác đọc. Khi tắt: chỉ dùng khung chat thông thường.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1368,18 +1482,18 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Đài radio trên xe của người chơi khác: <code>radio_coches</code></h4>
-<p>Chọn si: người đứng gần xe của người chơi khác sẽ nghe thấy tiếng đài radio trong game phát nhỏ. Chỉ chia sẻ thông tin kênh radio trong game: tuyệt đối không truyền file nhạc hay dữ liệu cá nhân. Chọn no: không ai nghe thấy radio của ai.</p>
+<p>Khi bật: người đứng gần xe của người chơi khác sẽ nghe thấy tiếng đài radio trong game phát nhỏ. Chỉ chia sẻ thông tin kênh radio trong game: tuyệt đối không truyền file nhạc hay dữ liệu cá nhân. Khi tắt: không ai nghe thấy radio của ai.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h3>Cuộc sống lương thiện</h3>
 <p>Hợp đồng cố định kèm lương, cách cửa hàng đối xử theo uy tín của từng người chơi và thợ máy giữa người chơi.</p>
 <h4>Tiền lương hợp đồng dài hạn: <code>nominas</code></h4>
-<p>Chọn si: người ký hợp đồng dài hạn tại trung tâm việc làm sẽ nhận lương khi hết kỳ. Máy chủ trực tiếp chi trả: máy chủ đếm số ca làm và định ra mức tiền theo dữ liệu game, không tính vào hạn mức kiếm tiền mỗi giờ. Chọn no: không có hợp đồng dài hạn trên máy chủ này. Yêu cầu dữ liệu thế giới của máy chủ từ bản 1.7.1 trở lên.</p>
+<p>Khi bật: người ký hợp đồng dài hạn tại trung tâm việc làm sẽ nhận lương khi hết kỳ. Máy chủ trực tiếp chi trả: máy chủ đếm số ca làm và định ra mức tiền theo dữ liệu game, không tính vào hạn mức kiếm tiền mỗi giờ. Khi tắt: không có hợp đồng dài hạn trên máy chủ này. Yêu cầu dữ liệu thế giới của máy chủ từ bản 1.7.1 trở lên.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1398,16 +1512,16 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Giảm giá theo uy tín tại các cửa hàng: <code>trato_prestigio</code></h4>
-<p>Chọn si: người có danh tiếng tốt trong khu phố sẽ được các cửa hàng giảm giá chút ít, còn kẻ có tiếng xấu sẽ bị đội giá, tương tự như khi chơi offline ở mức độ mềm mỏng. Chỉ người chơi bản 1.7.1 trở lên mới nhận thấy điều này. Chọn no: mọi người đều trả giá như nhau.</p>
+<p>Khi bật: người có danh tiếng tốt trong khu phố sẽ được các cửa hàng giảm giá chút ít, còn kẻ có tiếng xấu sẽ bị đội giá, tương tự như khi chơi offline ở mức độ mềm mỏng. Chỉ người chơi bản 1.7.1 trở lên mới nhận thấy điều này. Khi tắt: mọi người đều trả giá như nhau.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Thợ máy giữa người chơi: <code>mecanicos_jugadores</code></h4>
 <p>Nếu chọn có, người làm thợ máy ở một xưởng có thể sửa xe của người chơi khác đến xưởng đó, nhận các tin báo hỏng xe mà người khác gửi từ điện thoại (sửa ngay trên đường hoặc kéo về một xưởng) và vào làm cùng một thợ máy khác trong lần sửa chữa lớn. Máy chủ đặt giá, thu tiền của khách, trả tiền cho các thợ máy theo phần việc mỗi người đã làm và giao xe đã sửa xong; máy chủ kiểm tra để mọi người ở cùng một xưởng và công việc đã thật sự hoàn thành. Nếu không có ai làm thợ máy, các xưởng sửa xe như thường lệ. Cần phiên bản game 1.8.1 trở lên. Nếu chọn không, mọi thứ vẫn như trước.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1435,9 +1549,9 @@ a { color: #9fd0ff; }
 <h3>Thành phố</h3>
 <p>Giải đấu của Atlético Bravo cùng cá cược, và được an toàn trong các cảnh diễn ra từng phần.</p>
 <h4>Giải đấu của Atlético Bravo và cá cược: <code>liga_futbol</code></h4>
-<p>Với si, mùa giải của Atlético Bravo do máy chủ quản lý và giống nhau cho mọi người: cùng các trận đấu, cùng kết quả và cùng bảng xếp hạng. Kết quả không ai biết cho đến khi mỗi trận bắt đầu. Có thể cá cược ở sân vận động và ở các nhà cái: máy chủ thu tiền cược, ghi lại và trả tiền thắng khi trận kết thúc, không tính vào mức kiếm tiền theo giờ. Cần phiên bản 1.8.1 của trò chơi trở lên. Với no, vé vào sân miễn phí và không có cá cược.</p>
+<p>Khi bật, mùa giải của Atlético Bravo do máy chủ quản lý và giống nhau cho mọi người: cùng các trận đấu, cùng kết quả và cùng bảng xếp hạng. Kết quả không ai biết cho đến khi mỗi trận bắt đầu. Có thể cá cược ở sân vận động và ở các nhà cái: máy chủ thu tiền cược, ghi lại và trả tiền thắng khi trận kết thúc, không tính vào mức kiếm tiền theo giờ. Cần phiên bản 1.8.1 của trò chơi trở lên. Khi tắt, vé vào sân miễn phí và không có cá cược.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1456,39 +1570,39 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>An toàn trong các cảnh: <code>escenas_a_salvo</code></h4>
-<p>Với si, người đang ở giữa một cảnh diễn ra từng phần bên trong một tòa nhà (một buổi học, một bài thi, một ca làm ở bảo tàng, một trận đấu trên khán đài, một thánh lễ) không thể bị làm bị thương hay bị trấn lột, và cũng không thể làm hại ai, cho đến khi rời cảnh. Người vừa đánh nhau xong không thể thoát bằng cách vào một cảnh. Với no, họ có thể bị tấn công như bất kỳ ai. Người chơi bản 1.8.1 trở lên sẽ thấy điều này.</p>
+<p>Khi bật, người đang ở giữa một cảnh diễn ra từng phần bên trong một tòa nhà (một buổi học, một bài thi, một ca làm ở bảo tàng, một trận đấu trên khán đài, một thánh lễ) không thể bị làm bị thương hay bị trấn lột, và cũng không thể làm hại ai, cho đến khi rời cảnh. Người vừa đánh nhau xong không thể thoát bằng cách vào một cảnh. Khi tắt, họ có thể bị tấn công như bất kỳ ai. Người chơi bản 1.8.1 trở lên sẽ thấy điều này.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h3>Đường phố, chợ và mùa</h3>
 <p>Ghi chú và tiếng vọng người chơi để lại, chợ cá nhận đơn đặt hàng, bản tin kinh tế và các sự kiện theo mùa.</p>
 <h4>Ghi chú của người chơi: <code>notas_jugadores</code></h4>
-<p>Với si, mỗi người chơi có thể để lại ghi chú bằng giọng nói nơi họ đứng, làm từ các câu trong một danh sách (Cẩn thận: cảnh sát, Chỗ trốn tốt), không có văn bản tự do. Ai đi ngang gần sẽ nghe thấy và có thể đánh giá; ghi chú bị đánh giá kém sẽ biến mất, và tất cả đều hết hạn. Xem và xóa từ bảng điều khiển và bằng lệnh notas. Cần game phiên bản 1.8.3 trở lên. Với no, không để lại và không nghe được.</p>
+<p>Khi bật, mỗi người chơi có thể để lại ghi chú bằng giọng nói nơi họ đứng, làm từ các câu trong một danh sách (Cẩn thận: cảnh sát, Chỗ trốn tốt), không có văn bản tự do. Ai đi ngang gần sẽ nghe thấy và có thể đánh giá; ghi chú bị đánh giá kém sẽ biến mất, và tất cả đều hết hạn. Xem và xóa từ bảng điều khiển và bằng lệnh notas. Cần game phiên bản 1.8.3 trở lên. Khi tắt, không để lại và không nghe được.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Tiếng vọng của những người gục ngã: <code>ecos_caidas</code></h4>
-<p>Với si, nơi một người chơi gục ngã sẽ còn một tiếng vọng trong vài phút: ai đi ngang gần nghe một âm thanh và có thể nghe chuyện gì đã xảy ra với họ. Với no, không còn gì.</p>
+<p>Khi bật, nơi một người chơi gục ngã sẽ còn một tiếng vọng trong vài phút: ai đi ngang gần nghe một âm thanh và có thể nghe chuyện gì đã xảy ra với họ. Khi tắt, không còn gì.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Chợ cá nhận đơn đặt hàng giữa các người chơi: <code>lonja</code></h4>
-<p>Với si, một người chơi có thể đặt đồ hoặc hàng hóa với một mức giá từ điện thoại. Máy chủ thu tổng số tiền ngay lập tức và giữ trong kho; người chơi khác hoàn thành dù không cùng lúc, và máy chủ thực hiện trao đổi một lần. Những gì không hoàn thành kịp thời, hoặc bị hủy, trả lại cho người đã đặt. Với no, không có chợ cá; các đơn đã có vẫn được giữ và trả lại khi hết hạn.</p>
+<p>Khi bật, một người chơi có thể đặt đồ hoặc hàng hóa với một mức giá từ điện thoại. Máy chủ thu tổng số tiền ngay lập tức và giữ trong kho; người chơi khác hoàn thành dù không cùng lúc, và máy chủ thực hiện trao đổi một lần. Những gì không hoàn thành kịp thời, hoặc bị hủy, trả lại cho người đã đặt. Khi tắt, không có chợ cá; các đơn đã có vẫn được giữ và trả lại khi hết hạn.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Cộng đồng người chơi: <code>comunidad_jugadores</code></h4>
 <p>Với «có», từ menu Trực tuyến người chơi có thể thành lập liên minh, đăng tít trên báo chí của người chơi, góp vào quỹ tương trợ giúp đỡ ai gục ngã, xin hoặc nhận làm người đỡ đầu, làm hợp đồng có đặt cọc và đấu giá hàng hóa ở chợ cá. Cần phiên bản 1.8.6 của trò chơi trở lên. Với «không», không có gì trong số này.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1507,16 +1621,16 @@ a { color: #9fd0ff; }
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Bản tin kinh tế: <code>boletin_economico</code></h4>
-<p>Với si, giá chợ đen (xe bị trộm ở bãi rã xe và đồ bị trộm ở các tiệm cầm đồ) phụ thuộc vào những gì tất cả người chơi bán, trong giới hạn của dữ liệu game, và mỗi thứ Hai trong game đài đọc một bản tin về những thay đổi. Chỉnh và đọc bằng lệnh mercado. Với no, giá như mọi khi.</p>
+<p>Khi bật, giá chợ đen (xe bị trộm ở bãi rã xe và đồ bị trộm ở các tiệm cầm đồ) phụ thuộc vào những gì tất cả người chơi bán, trong giới hạn của dữ liệu game, và mỗi thứ Hai trong game đài đọc một bản tin về những thay đổi. Chỉnh và đọc bằng lệnh mercado. Khi tắt, giá như mọi khi.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Sự kiện theo mùa: <code>sucesos_temporada</code></h4>
 <p>Với «có», người quản trị có thể kích hoạt một sự kiện trong danh sách của dữ liệu trò chơi (một cuộc vây ráp của Guardia Portuaria, một chuyến hàng cần chặn, một bữa tiệc có thưởng cho các chuyến giao hàng), ngay lập tức hoặc vào một giờ định sẵn, từ bảng điều khiển hoặc bằng lệnh temporada. Một đài phát thanh lậu thông báo, nó có tác dụng thật và kết quả được thông báo. Với «không», không kích hoạt sự kiện nào và sự kiện đang diễn ra sẽ kết thúc.</p>
 <ul>
-<li>Các giá trị: si (có) hoặc no (không).</li>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
@@ -1758,6 +1872,315 @@ a { color: #9fd0ff; }
 <ul>
 <li>Một số nguyên từ 1 đến 16.</li>
 <li>Mặc định: <code>4</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Nội dung trực tuyến: chiến đấu</h3>
+<p>Khi bật vết thương trong nội dung trực tuyến, việc phá phương tiện và các trận đánh với băng nhóm đường phố, do máy chủ phân xử.</p>
+<h4>Phá phương tiện: <code>destrozos_en_linea</code></h4>
+<p>Nếu chọn có, người bật vết thương (riêng tư hoặc chung) có thể đập và phá xe hơi trong dòng xe chung, với kính vỡ, còi báo động, khói và các hậu quả. Máy chủ xác nhận từng cú đánh: phải ở gần và không vượt quá mức sát thương của tùy chọn tiếp theo. Khi bật vết thương chung, ngoài ra, phản ứng của người lái được quyết định bằng xúc xắc của máy chủ và ai ở gần sẽ nghe thấy tiếng đập. Nếu chọn không, phá phương tiện chỉ có khi chơi ngoại tuyến. Người chơi phiên bản 1.8.7 trở lên mới thấy thay đổi này.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Sát thương lên phương tiện mỗi mười giây: <code>destrozos_dano_max</code></h4>
+<p>Mức tối đa mà một người chơi bật vết thương có thể gây ra cho phương tiện trên đường phố trong mười giây, cộng tất cả các cú đánh và phát bắn. Phần vượt quá không được tính.</p>
+<ul>
+<li>Một số nguyên từ 50 đến 100000.</li>
+<li>Mặc định: <code>600</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đánh nhau với băng nhóm đường phố: <code>guerras_en_linea</code></h4>
+<p>Nếu chọn có, người bật vết thương có thể gây sự với một băng nhóm đường phố (trên điện thoại, trong mục Địa bàn): chúng kéo đến từng đợt, không có địa bàn nào bị đem ra tranh. Trò chơi của người đó bắt đầu trận đánh và máy chủ ghi nhận, và chính máy chủ công nhận chiến thắng và trả phần thưởng theo dữ liệu. Khi bật vết thương chung, ai ở gần sẽ nghe thấy trận đánh bắt đầu và kết thúc. Nếu chọn không, chỉ có khi chơi ngoại tuyến. Người chơi phiên bản 1.8.7 trở lên mới thấy thay đổi này.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Phần thưởng tối đa của một trận đánh: <code>guerra_calle_premio</code></h4>
+<p>Số tiền tối đa máy chủ trả khi thắng một trận đánh với băng nhóm đường phố, tính bằng euro. Phần thưởng lấy từ dữ liệu của trò chơi (mặc định không có thưởng); đây là mức trần. Với 0, không bao giờ trả gì.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000000.</li>
+<li>Mặc định: <code>2000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút giữa các trận đánh: <code>guerra_calle_espera</code></h4>
+<p>Một người chơi phải chờ bao nhiêu phút thực tế để gây sự với một băng nhóm khác kể từ khi trận trước bắt đầu.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1440.</li>
+<li>Mặc định: <code>5</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giây mỗi đợt, tối thiểu: <code>guerra_calle_segundos</code></h4>
+<p>Một trận đánh thắng trong thời gian ít hơn số giây này cho mỗi đợt của băng nhóm sẽ không được công nhận: không trả thưởng và được ghi vào nhật ký.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 600.</li>
+<li>Mặc định: <code>8</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Xưởng, kho vũ khí và các phi vụ lớn của các băng</h3>
+<p>Xưởng vũ khí và kho vũ khí dùng chung của mỗi băng nhóm người chơi, và các phi vụ lớn chuẩn bị theo nhóm, do máy chủ quản lý.</p>
+<h4>Xưởng vũ khí và kho vũ khí của các băng: <code>taller_bandas</code></h4>
+<p>Khi bật (si), mỗi băng nhóm người chơi có kho vũ khí và xưởng vũ khí riêng, do máy chủ quản lý: mọi thành viên trong băng đều thấy giống nhau, trong Trực tuyến, Băng nhóm của bạn. Đại ca và phó tướng mua vật liệu bằng tiền trong két của băng, đặt các mẫu cho bàn thợ làm và phân phát vũ khí; mỗi người có thể mang một khẩu, khẩu này trở về kho vũ khí nếu người đó trả lại, rời băng, gục ngã hoặc bị bắt. Vũ khí chỉ đến từ xưởng: trò chơi của không ai có thể đưa vũ khí vào. Khi tắt (no), không có xưởng lẫn kho vũ khí, và ai tìm đến sẽ được nghe lý do. Chỉ người chơi dùng phiên bản 1.8.7 trở lên mới thấy được điều này.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giờ bàn thợ mỗi ngày: <code>taller_horas_dia</code></h4>
+<p>Số giờ bàn thợ trong xưởng của mỗi băng làm việc trong mỗi ngày của máy chủ, chia theo giờ. Mỗi mẫu cần số giờ riêng: súng ngắn, hai giờ; súng trường, sáu giờ; với hoàn thiện tinh xảo, thêm một nửa.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 24.</li>
+<li>Mặc định: <code>6</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đơn đặt hàng trong hàng chờ của xưởng: <code>taller_cola_max</code></h4>
+<p>Số đơn đặt hàng tối đa cùng lúc trong hàng chờ bàn thợ của mỗi băng. Mỗi đơn là một mẫu, từ một đến mười khẩu.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 100.</li>
+<li>Mặc định: <code>10</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số vũ khí tối đa trong kho vũ khí: <code>armero_max</code></h4>
+<p>Số vũ khí kho vũ khí của một băng có thể cất giữ. Khi kho đầy, xưởng tạm dừng những gì làm cho kho vũ khí đến khi có chỗ.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 10000.</li>
+<li>Mặc định: <code>200</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Phi vụ lớn theo nhóm: <code>golpes_grandes</code></h4>
+<p>Khi bật (si), người bật tội ác trong nội dung trực tuyến có thể chuẩn bị một phi vụ lớn ở cửa một cơ sở có két tiền, cùng những người trong nhóm hoặc băng của mình đang đứng cạnh, mỗi người một vai trò. Phi vụ diễn ra trong một cảnh riêng tư: máy chủ ước tính chiến lợi phẩm, chia đều và đặt mức truy nã. Nếu người dẫn đầu rời đi hoặc máy chủ bị sập, máy chủ chờ số phút của cảnh riêng tư và, nếu người đó không quay lại, phi vụ kết thúc mà không có chiến lợi phẩm lẫn truy nã. Khi tắt (no), ai tìm đến sẽ được nghe lý do. Chỉ người chơi dùng phiên bản 1.8.7 trở lên mới thấy được điều này.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số người tối thiểu cho một phi vụ lớn: <code>golpe_grupo_min</code></h4>
+<p>Số người tối thiểu cần có, tính cả người chuẩn bị. Tối đa là số người vừa trong một cảnh riêng tư.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 16.</li>
+<li>Mặc định: <code>2</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Chiến lợi phẩm của một phi vụ lớn, phần trăm: <code>golpe_botin_pct</code></h4>
+<p>Chiến lợi phẩm lấy từ két tiền của loại cơ sở đó trong dữ liệu trò chơi, ngẫu nhiên giữa mức ít và mức nhiều nó có, nhân với tỷ lệ phần trăm này. Với 150, nhiều hơn một nửa so với một vụ cướp thông thường.</p>
+<ul>
+<li>Một số nguyên từ 10 đến 1000.</li>
+<li>Mặc định: <code>150</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút chờ giữa các phi vụ lớn: <code>golpe_espera_minutos</code></h4>
+<p>Số phút thực cơ sở ở trạng thái cảnh giác, và mỗi người phải chờ trước phi vụ lớn tiếp theo, kể từ khi một phi vụ bắt đầu, dù thành công hay thất bại.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 10080.</li>
+<li>Mặc định: <code>60</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giây tối thiểu của một phi vụ lớn: <code>golpe_segundos_min</code></h4>
+<p>Một phi vụ bị coi là kết thúc trước số giây này, hoặc chưa đến giai đoạn tẩu thoát, sẽ không được trả tiền và được ghi vào nhật ký.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 3600.</li>
+<li>Mặc định: <code>45</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Bảng xếp hạng và Đại sảnh Danh vọng</h3>
+<p>Máy chủ có bảng xếp hạng hay không, các mùa và Đại sảnh Danh vọng của mỗi thành phố.</p>
+<h4>Bảng xếp hạng của máy chủ: <code>clasificaciones</code></h4>
+<p>Nếu chọn có, máy chủ có bảng xếp hạng người chơi: máy chủ tự tính với dữ liệu nó lưu và kiểm tra (các nhiệm vụ đã trả tiền, các khu phố có trong thế giới của nó, số tiền nó công nhận, các ngôi nhà nó thấy đã trả tiền, thành tích đua của các phương tiện, các nhiệm vụ tổ đội và số lần hạ gục giữa người chơi), không bao giờ dựa vào những gì trò chơi báo lên. Chỉ ai cho phép mới xuất hiện, với tên mình hoặc ẩn danh; những gì có mã gian lận hoặc dùng trò chơi đã bị sửa đổi bị tách riêng, không tính điểm. Xem được từ menu chính của trò chơi mà không cần vào, từ điện thoại và tại Đại sảnh Danh vọng của mỗi thành phố. Chỉ là danh dự: không cho tiền hay lợi thế. Cần trò chơi phiên bản 1.8.7 trở lên. Nếu chọn không, là mặc định, không có bảng xếp hạng; dữ liệu đã lưu vẫn được giữ.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Các mùa: <code>clasif_temporadas</code></h4>
+<p>Nếu chọn có, ngoài bảng xếp hạng từ trước đến nay còn có các mùa: mỗi mùa kéo dài số ngày của tùy chọn bên dưới và, khi kết thúc, ảnh chụp với những người đứng đầu mỗi bảng được lưu lại và mùa khác bắt đầu. Cũng có thể khép lại bằng lệnh clasificacion temporada cerrar. Nếu chọn không, chỉ có bảng từ trước đến nay.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số ngày của mỗi mùa: <code>clasif_temporada_dias</code></h4>
+<p>Số ngày thực tế. Khi hết, mùa tự khép lại.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 365.</li>
+<li>Mặc định: <code>30</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đại sảnh Danh vọng ở Puerto Bravo: <code>clasif_salon_puerto_bravo</code></h4>
+<p>Nếu chọn có, ở Quảng Trường Lớn của Puerto Bravo, cạnh Đài phun nước Cá Heo, người chơi thấy Đại sảnh Danh vọng của máy chủ này. Nếu chọn không, ở đó không có.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đại sảnh Danh vọng ở San Lucero: <code>clasif_salon_san_lucero</code></h4>
+<p>Nếu chọn có, ở quảng trường Đài phun nước Sư tử tại San Lucero có Đại sảnh Danh vọng. Nếu chọn không, ở đó không có.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Đại sảnh Danh vọng ở Monteferro: <code>clasif_salon_monteferro</code></h4>
+<p>Nếu chọn có, trên bãi đất trống trước Văn phòng Công ty Khai thác Mỏ ở Monteferro có Đại sảnh Danh vọng. Nếu chọn không, ở đó không có.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Bảng xếp hạng: các bảng</h3>
+<p>Những bảng nào của bảng xếp hạng đang bật. Tắt một bảng không xóa dữ liệu đã lưu của nó.</p>
+<h4>Bảng: cốt truyện: <code>clasif_historia</code></h4>
+<p>Các nhiệm vụ cốt truyện mà máy chủ đã trả tiền cho mỗi người. Nếu bằng nhau, ai đạt con số đó trước sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: khám phá: <code>clasif_exploracion</code></h4>
+<p>Các khu phố và địa phương khác nhau mà mỗi nhân vật đã đặt chân tới, trong số những nơi có trong thế giới của máy chủ. Có thể xem theo thành phố. Nếu bằng nhau, ai đạt con số đó trước sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: tài sản: <code>clasif_fortuna</code></h4>
+<p>Số tiền máy chủ công nhận cho mỗi người, trong túi và trong ngân hàng. Chỉ khi bật nền kinh tế của máy chủ. Nếu bằng nhau, ai đạt con số đó trước sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: bất động sản: <code>clasif_propiedades</code></h4>
+<p>Nhà và cơ sở kinh doanh của mỗi người mà máy chủ thấy đã trả tiền. Có thể xem theo thành phố. Nếu bằng nhau, ai đạt con số đó trước sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: đua xe đã thắng: <code>clasif_carreras</code></h4>
+<p>Các cuộc đua và đua đường phố mà phương tiện của mỗi người đỗ trên máy chủ đã thắng (thành tích đua của chúng). Nếu bằng nhau, ai thắng nhiều cuộc đua khác nhau hơn sẽ đứng trên, sau đó là ai đạt được trước.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: nhiệm vụ tổ đội: <code>clasif_grupo</code></h4>
+<p>Các nhiệm vụ tổ đội mà máy chủ đã phân chia: tính cho người giúp và nhận phần của mình, và một lần cho người dẫn nhóm. Nếu bằng nhau, ai đạt con số đó trước sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Bảng: đấu tay đôi giữa người chơi: <code>clasif_duelos</code></h4>
+<p>Số người chơi mà mỗi người đã hạ gục trong các trận đánh do máy chủ phân xử. Nếu bằng nhau, ai bị hạ ít lần hơn sẽ đứng trên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Chức thị trưởng trực tuyến</h3>
+<p>Nếu máy chủ có chức thị trưởng, cách lên chức, nhiệm kỳ kéo dài bao lâu và ai được bỏ phiếu và ra tranh cử.</p>
+<h4>Chức thị trưởng trực tuyến: <code>alcaldia</code></h4>
+<p>Khi bật (si), máy chủ có chức thị trưởng: một người chơi điều hành thành phố theo các quy tắc của mục này, đề xuất thuế và các dự án trong alcaldia.json (trong thư mục dữ liệu, được tạo với các dự án mặc định ở lần đầu tiên) và máy chủ kiểm tra từng khoản chi với ngân sách và ghi vào sổ sách. Không ai tạo ra tiền hay can thiệp vào thế giới: các dự án thành công sẽ giảm giá dịch vụ hoặc tăng lương cho mọi người trong vài ngày. Quản trị viên điều hành bằng lệnh alcaldia (vetar, suspender, nombrar, reiniciar, registro). Cần phiên bản 1.8.7 của trò chơi trở lên. Khi tắt (no), là mặc định, chức thị trưởng chỉ chơi được khi ngoại tuyến, và trò chơi giải thích điều đó tại tòa thị chính và trên điện thoại; dữ liệu đã lưu được giữ nguyên.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Cách lên chức thị trưởng: <code>alcaldia_metodo</code></h4>
+<p>Với bầu cử (elecciones), khi không ai nắm quyền thì bầu cử tự được tổ chức: ai đủ điều kiện thì ra tranh cử tại tòa thị chính, bỏ phiếu trong số giờ ở bên dưới và người được nhiều phiếu nhất sẽ thắng (nếu hòa, người ra tranh cử trước thắng). Với bổ nhiệm (nombramiento), chỉ quản trị viên chỉ định người nắm quyền, bằng lệnh alcaldia nombrar; quản trị viên cũng có thể tổ chức bầu cử bất cứ lúc nào.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>elecciones</code>: bầu cử giữa những người ra tranh cử.</li>
+<li><code>nombramiento</code>: quản trị viên bổ nhiệm.</li>
+</ul></li>
+<li>Mặc định: <code>elecciones</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số ngày của một nhiệm kỳ: <code>alcaldia_mandato_dias</code></h4>
+<p>Số ngày thực kể từ khi ai đó thắng cử hoặc được bổ nhiệm. Khi hết, chức thị trưởng bỏ trống.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 365.</li>
+<li>Mặc định: <code>14</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giờ một cuộc bầu cử kéo dài: <code>alcaldia_eleccion_horas</code></h4>
+<p>Số giờ thực để ra tranh cử và bỏ phiếu. Khi kết thúc thì kiểm phiếu.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 720.</li>
+<li>Mặc định: <code>48</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số ngày của tài khoản để bỏ phiếu và ra tranh cử: <code>alcaldia_antiguedad_dias</code></h4>
+<p>Tài khoản của người chơi trên máy chủ này phải được bao nhiêu ngày để bỏ phiếu hoặc ra tranh cử. Với 0, ai cũng được.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 365.</li>
+<li>Mặc định: <code>0</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Tái nhiệm: <code>alcaldia_reeleccion</code></h4>
+<p>Khi bật (si), là mặc định, người đang nắm quyền có thể ra tranh cử lần nữa. Khi tắt (no), thì không.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Chức thị trưởng trực tuyến: tiền và dự án</h3>
+<p>Ngân sách của thành phố, thuế trên tiền lương và các mức trần chi tiêu của người nắm quyền.</p>
+<h4>Ngân sách ban đầu: <code>alcaldia_presupuesto_inicial</code></h4>
+<p>Số euro thành phố có khi bật hoặc khởi động lại chức thị trưởng. Không thuộc về ai: chỉ được chi cho các dự án.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 100000000.</li>
+<li>Mặc định: <code>50000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Thu nhập mỗi ngày: <code>alcaldia_ingreso_dia</code></h4>
+<p>Số euro thành phố nhận mỗi ngày thực, ngoài tiền thuế. Khi máy chủ dừng, chỉ bù lại tối đa ba ngày.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 10000000.</li>
+<li>Mặc định: <code>10000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Ngân sách tối đa: <code>alcaldia_presupuesto_max</code></h4>
+<p>Số tiền tối đa thành phố có thể có trong ngân quỹ. Phần vượt quá sẽ không được nhận vào.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 1000000000.</li>
+<li>Mặc định: <code>500000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Thuế tối thiểu: <code>alcaldia_impuesto_min</code></h4>
+<p>Tỷ lệ phần trăm thấp nhất mà người nắm quyền có thể đặt. Đây là phần tòa thị chính khấu trừ từ tiền lương máy chủ trả; lúc bắt đầu, thuế ở mức này.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 50.</li>
+<li>Mặc định: <code>0</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Thuế tối đa: <code>alcaldia_impuesto_max</code></h4>
+<p>Tỷ lệ phần trăm cao nhất mà người nắm quyền có thể đặt. Nếu thấp hơn mức tối thiểu, lấy mức tối thiểu.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 50.</li>
+<li>Mặc định: <code>15</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Mức trần mỗi khoản chi: <code>alcaldia_gasto_max</code></h4>
+<p>Chi phí tối đa của một dự án. Dự án đắt hơn không thể khởi công.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 100000000.</li>
+<li>Mặc định: <code>60000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Mức trần chi tiêu mỗi ngày: <code>alcaldia_gasto_dia</code></h4>
+<p>Số tiền tối đa người nắm quyền có thể chi trong một ngày thực, cộng tất cả các dự án.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 100000000.</li>
+<li>Mặc định: <code>80000</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số dự án thi công cùng lúc: <code>alcaldia_obras_a_la_vez</code></h4>
+<p>Số dự án có thể thi công cùng một lúc.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 10.</li>
+<li>Mặc định: <code>2</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <!-- OPCIONES:FIN -->

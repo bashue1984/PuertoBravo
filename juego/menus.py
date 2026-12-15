@@ -7,6 +7,11 @@ import pygame
 from . import registro, cuadro_windows
 
 
+def _firma_control(p):
+    sistema = getattr(getattr(p, "sis", None), "posesion", None)
+    return getattr(sistema, "generacion", None)
+
+
 def _espiritu_observador(app):
     p = getattr(app, "partida", None)
     sistema = getattr(getattr(p, "sis", None), "espiritu", None)
@@ -50,10 +55,13 @@ def _espiritu_proteger(app, funcion, lectura=None):
     comunidad = getattr(jugador, "comunidad", None)
     ciclo = getattr(comunidad, "ciclo_vida", {})
     cuerpo = ciclo.get("jugador", {}).get("id")
+    control = _firma_control(p)
 
     @wraps(funcion)
     def protegida(*args, **kw):
         if p is not None and (getattr(app, "partida", None) is not p or getattr(p, 'j', None) is not jugador):
+            return False
+        if _firma_control(p) != control:
             return False
         actual = getattr(getattr(jugador, "comunidad", None), "ciclo_vida", {})
         if cuerpo is not None and actual.get("jugador", {}).get("id") != cuerpo:
@@ -91,6 +99,15 @@ class Opcion:
         self.ajuste = ajuste      # función(delta) para opciones que se cambian con izquierda/derecha
         self.ayuda = ayuda
         self.varios = varios      # función(n): Mayúsculas Intro pregunta cuántos y hace eso n veces de una vez (foro 1057)
+
+    @property
+    def ayuda(self):
+        """La explicación de F1: un texto, o una función que la da según cómo está todo al pulsarla."""
+        return self._ayuda() if callable(self._ayuda) else self._ayuda
+
+    @ayuda.setter
+    def ayuda(self, valor):
+        self._ayuda = valor
 
     @property
     def texto(self):
@@ -268,6 +285,8 @@ class Menu:
             if self.escapable:
                 self.app.son("menu_atras")
                 self.app.cerrar(self)
+            elif getattr(self.app, "partida", None) is not None:
+                _dice_menu(self.app, tr("Este menú requiere una decisión. Mayúsculas más Escape ofrece volver al menú principal."))
         elif k == pygame.K_F1:
             if self.opciones and self.opciones[self.i].ayuda:
                 _dice_menu(self.app, self.opciones[self.i].ayuda)
@@ -304,6 +323,49 @@ class Menu:
     def cerrado(self):
         if self.al_cerrar:
             self.al_cerrar()
+
+
+def salir_de_menus(app, nueva):
+    """Cierra solo las capas originales. Nunca confirma una compra ni elige una respuesta."""
+    from .menus_iglesia import Ceremonia
+    if not app.pila or not isinstance(app.pila[-1], (Menu, Ceremonia)):
+        return False
+    if not nueva:
+        return True
+    if getattr(app.pila[-1], "_salida_segura", False):
+        app.cerrar()
+        return True
+    partida = app.partida
+    # Al volver, un callback puede abrir una pantalla nueva o incluso reabrirse.
+    # No repetirlo en un bucle ni saltar una decisión obligatoria.
+    for pantalla in reversed(tuple(app.pila)):
+        if not app.pila or app.pila[-1] is not pantalla or not isinstance(pantalla, Menu):
+            break
+        # Escape ordinario puede elegir prisión preventiva o resolver otra decisión al cerrar.
+        if not pantalla.escapable or pantalla.al_cerrar is not None or len(app.pila) == 1:
+            break
+        app.cerrar(pantalla)
+        if app.partida is not partida:
+            return True
+    if partida is not None and app.pila and isinstance(app.pila[-1], (Menu, Ceremonia)):
+        aviso = Menu(app, tr("¿Salir al menú principal? Se perderá lo que no hayas guardado"), [
+            Opcion(tr("No, seguir jugando"), lambda: app.cerrar(aviso)),
+            Opcion(tr("Sí, salir"), app.volver_al_menu, ayuda=tr("Vuelves al menú principal. Lo que no hayas guardado se pierde.")),
+        ], espiritu=True)
+        aviso._salida_segura = True
+        app.abrir(aviso)
+    return True
+
+
+class MenuCesta(Menu):
+    """Un menú de productos: con las flechas izquierda y derecha se coge o se devuelve, y lo que se oye es lo que dice la
+    cesta, sin releer la opción encima."""
+
+    def tecla(self, ev):
+        if ev.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.opciones and self.opciones[self.i].ajuste:
+            self.opciones[self.i].ajuste(1 if ev.key == pygame.K_RIGHT else -1)
+        else:
+            super().tecla(ev)
 
 
 class Dialogo:

@@ -15,7 +15,7 @@ Subsistema p.sis.muelle; lo que has hecho hoy va en j.muelle (estado_muelle.py).
 """
 import random
 
-from . import contenido
+from . import contenido, contactos_vivos as CV
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -59,8 +59,8 @@ class MuelleGente(Subsistema):
             q = p.persona_social(pid) if hasattr(p, "persona_social") else None
             if q:
                 out.append(("s:" + pid, q["nombre"], "amigo", pid))
-        for k in getattr(j, "conocidos", None) or []:
-            if isinstance(k, dict) and k.get("nombre"):
+        for k in CV.conocidos(p):
+            if k.get("nombre"):
                 out.append(("c:" + k["nombre"], k["nombre"], "conocido", k))
         return out
 
@@ -87,6 +87,8 @@ class MuelleGente(Subsistema):
     def reaccionar(self, pub, que):
         """que: gusta, bonito o borde. Devuelve la frase."""
         p, st = self.p, self.j.muelle
+        if (not CV.vigente(p, pub["ref"]) if pub["tipo"] == "conocido" else not CV.social(p, pub["ref"])):
+            return tr("Esta persona ha fallecido.")
         if st.dia != p.dia:
             st.dia, st.hechos = p.dia, {}
         if pub["id"] in st.hechos:

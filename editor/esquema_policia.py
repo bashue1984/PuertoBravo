@@ -11,6 +11,7 @@ def c(k, e, t="texto", ayuda="", **kw):
 
 
 CONTROLES, PINCHOS, PERROS, ESPECIALES, RADIO = tr("Controles"), tr("Pinchos"), tr("Perros"), tr("Unidades especiales"), tr("Radio")
+JURISDICCION = tr("Jurisdicción")
 # clave: (etiqueta, pestaña, ayuda, mínimo, máximo). La pestaña General no se pone: es la primera.
 _NUMEROS = {
     "control_nivel": (tr("Nivel de búsqueda desde el que hay controles de carretera"), CONTROLES, tr("De 1 a 5. Solo yendo en un vehículo por la calle."), 1, 5),
@@ -79,6 +80,9 @@ _NUMEROS = {
     "radio_cada_min": (tr("Segundos entre dos avisos de la radio, como poco"), RADIO, tr("Lo que dice de ti mientras te buscan. Los controles, los pinchos y los refuerzos se dicen al momento."), 3, 600),
     "radio_cada_max": (tr("Y como mucho"), RADIO, "", 3, 600),
     "radio_hueco": (tr("Segundos que deja la radio entre frase y frase"), RADIO, tr("Lo que no corre prisa no pisa a lo último que dijo."), 0.5, 120),
+    "jurisdiccion_seg": (tr("Segundos buscado donde no hay policía hasta que la búsqueda se pierde"), JURISDICCION,
+                         tr("En una localidad sin policía, o en el mar sin lanchas detrás, nadie te persigue: pasado este tiempo el juego dice que te has ido de su jurisdicción "
+                            "y la búsqueda se acaba, y con ella el paso de la misión que esperaba a que despistaras a la policía. Se quita con la opción «La búsqueda se pierde donde no hay policía»."), 1, 600),
 }
 _ENTEROS = {"control_nivel", "pinchos_nivel", "perro_nivel", "especial_nivel", "salidas_nivel", "lancha_nivel", "control_agentes", "especial_max", "lancha_max"}
 # clave: (etiqueta, pestaña, huecos o ayuda, tipo de referencia si es una lista de identificadores)
@@ -131,6 +135,12 @@ _LISTAS = {
     "radio_especial": (tr("Sale la unidad especial"), RADIO, "{calle}", None),
     "radio_lancha": (tr("Sale una lancha"), RADIO, "{donde}", None),
     "radio_helicoptero": (tr("Despega el helicóptero"), RADIO, "{calle}", None),
+    "frases_jurisdiccion": (tr("Te buscan donde no hay policía y la búsqueda se pierde"), JURISDICCION, "{localidad}, {jurisdiccion}", None),
+    "frases_frontera": (tr("Cambias de localidad y los pierdes en la frontera"), JURISDICCION, "{origen}, {destino}", None),
+    "frases_relevo": (tr("Cambias de localidad y la policía de allí toma el relevo"), JURISDICCION, "{destino}, {jurisdiccion}, {nivel}", None),
+    "frases_control_frontera": (tr("Cambias de localidad y te espera un control en la entrada"), JURISDICCION, "{destino}, {jurisdiccion}, {nivel}", None),
+    "radio_sin_unidades": (tr("Radio: donde no hay policía, no hay unidades"), RADIO, "{localidad}, {jurisdiccion}", None),
+    "radio_relevo": (tr("Radio: el sospechoso llega de otra localidad"), RADIO, "{origen}, {calle}, {jurisdiccion}", None),
 }
 _NUMEROS_CAZA = {
     "por_dia": (tr("Buscados en el tablón de cada localidad, cada día"), tr("General"), "", 0, 20),

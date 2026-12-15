@@ -1,11 +1,13 @@
 """Equipo local comprado: proyectiles nativos y efectos limitados al mundo real."""
 import copy
 import math
+
+from . import nucleo_estado as NE, nucleo_combate as NC
 import uuid
 
 from .i18n import tr
 from .menus import Opcion
-from .entidades import Persona
+from .entidades import Persona, Vehiculo
 from . import defensa_propia as D, necesidades_npc as N, trucos_armas as A
 from . import justicia_npc as J
 from . import justicia_npc
@@ -87,7 +89,7 @@ def _num(x):
 
 
 def inmune(p, q):
-    return local(p) and (q is p.j or q is p.j.veh) and p.truco("inmunidad_equipo_especial")
+    return NE.compartido(p, q, "inmunidad_equipo_especial") or (isinstance(q, Vehiculo) and NC.vehiculo(p, q, "inmunidad_equipo_especial")) or (local(p) and (q is p.j or q is p.j.veh) and p.truco("inmunidad_equipo_especial"))
 
 
 def incapacitado(p, q):
@@ -118,6 +120,38 @@ def _nubes(p):
     return p._equipo_nubes.setdefault(_escena(p), [])
 
 
+def _altura(p, e):
+    return (local(p) and e.get("alcance_nucleo") is True and e.get("jugador") is False
+            and isinstance(e.get("autor_id"), str) and bool(e["autor_id"])) or A.altura_libre(
+                p, jugador=e.get("jugador"), alcance=e.get("tr_alcance", False))
+
+
+def _distancia(p, e, a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1]) if _altura(p, e) else math.dist(a, b)
+
+
+def _autor(p, e):
+    return p.j if e.get("jugador") and not e.get("cm_autor_npc") else e.get("autor") or e.get("cm_autor_npc")
+
+
+def _amigos(p, e, q):
+    if NE.unidos(p, _autor(p, e), q):
+        return True
+    ident, cuerpo = e.get("autor_nucleo"), e.get("cuerpo_nucleo")
+    r = NE.miembros(p).get(ident) if isinstance(ident, str) else None
+    procedencia = (NE.local(p) and isinstance(r, dict) and r.get("id") == ident
+                  and isinstance(cuerpo, str) and bool(cuerpo)
+                  and (cuerpo == r.get("cuerpo", r.get("id")) or cuerpo in r.get("cuerpos", ())))
+    return bool(procedencia and (q is p.j or NE.miembro(p, q)))
+
+
+def _vehiculo_amigo(p, v, e):
+    if v is p.j.veh and _amigos(p, e, p.j):
+        return True
+    ocupantes = list(getattr(v, "pasajeros", ())) + [getattr(v, "conductor", None)]
+    return any(NC.vigente(p, q) and _amigos(p, e, q) for q in ocupantes)
+
+
 def vision(p, origen, destino):
     """Intersección exacta segmento/esfera; no muros ni alcances inventados."""
     if not local(p) or inmune(p, origen):
@@ -127,12 +161,12 @@ def vision(p, origen, destino):
         if e["tipo"] != "humo" or e["t"] <= 0:
             continue
         c = (e["x"], e["y"], e["z"])
-        dimensiones = 2 if A.altura_libre(p, jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) else 3
-        delta = tuple(b[i]-a[i] for i in range(dimensiones))
-        norma = sum(x*x for x in delta)
+        dimensiones = 2 if _altura(p, e) else 3
+        delta = tuple(b[i]-a[i] for i in range(3))
+        norma = sum(x*x for x in delta[:dimensiones])
         u = max(0., min(1., sum((c[i]-a[i])*delta[i] for i in range(dimensiones))/norma)) if norma else 0.
         cercano = tuple(a[i]+u*(b[i]-a[i]) for i in range(3))
-        if A.distancia_area(p, c, cercano, jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) <= e["radio"]:
+        if _distancia(p, e, c, cercano) <= e["radio"]:
             return False
     return True
 
@@ -181,7 +215,7 @@ def _herir(p, q, dano, e):
         if q is p.j:
             if isinstance(e.get("autor"),Persona) and not e.get("jugador"):
                 D.recibir(p,e["autor"])
-            p.danar_jugador(dano, (e["x"], e["y"]))
+            p.danar_jugador(dano, (e["x"], e["y"]), atacante=e.get("autor"))
         elif e.get("jugador"):
             p.danar_persona(q, dano)
         else:
@@ -203,16 +237,17 @@ def _afectar(p, e, dt):
     escena = _escena(p)
     if tipo == "chaff":
         for v in p.vehiculos:
-            if not v.muerto and not inmune(p, v) and A.distancia_area(p, centro, A.posicion(p, v), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) <= e["radio"]:
+            if (not v.muerto and not inmune(p, v) and not _vehiculo_amigo(p, v, e)
+                    and _distancia(p, e, centro, A.posicion(p, v)) <= e["radio"]):
                 _denunciar(p, v, e)
                 s = estado(v)
                 s["chaff"] = max(_num(s.get("chaff")), 30.)
-                if e.get("jugador") and p.truco("chaff_permanente"):
+                if e.get("chaff_nucleo") is True or e.get("jugador") and p.truco("chaff_permanente"):
                     s["chaff_permanente"] = True
         return
     for q in [p.j] + _personas(p):
-        if (getattr(q, "muerto", False) or getattr(q, "salud", 0) <= 0 or inmune(p, q)
-                or q is not p.j and N.oculto(p, q) or A.distancia_area(p, centro, A.posicion(p, q), jugador=e.get("jugador"), alcance=e.get("tr_alcance", False)) > e["radio"]):
+        if (_amigos(p, e, q) or getattr(q, "muerto", False) or getattr(q, "salud", 0) <= 0 or inmune(p, q)
+                or q is not p.j and N.oculto(p, q) or _distancia(p, e, centro, A.posicion(p, q)) > e["radio"]):
             continue
         s = estado(q)
         antes, hostil = RD.incapacitado(q), RD.enemigo(p, q)
@@ -269,6 +304,12 @@ def estallar(p, proyectil):
         e["autor_id"] = fuente_id(e["autor"])
     elif isinstance(proyectil.get("autor_id"),str):
         e["autor_id"] = proyectil["autor_id"]
+    if e.get("autor_id") and e["jugador"] is False:
+        e["alcance_nucleo"] = proyectil.get("alcance_nucleo") is True
+        e["chaff_nucleo"] = proyectil.get("chaff_nucleo") is True
+        for clave in ("autor_nucleo", "cuerpo_nucleo"):
+            if isinstance(proyectil.get(clave), str):
+                e[clave] = proyectil[clave]
     if e.get("autor_id") and proyectil.get("cm_autor_npc") == e["autor_id"]:
         e["cm_autor_npc"] = e["autor_id"]
     p.son("explosion" if tipo == "aturdidora" else "espray", xy=xyz[:2], ref=30 if tipo == "aturdidora" else 8, maxd=400 if tipo == "aturdidora" else 80)
@@ -303,15 +344,22 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
     if not especial(p, q.arma):
         return False
     destino = p.j if objetivo is None else objetivo
+    jugador = bool(jugador and not NE.miembro(p, q))
+    if NE.unidos(p, q, destino):
+        return True
     if incapacitado(p, q) or not q.activo or (objetivo is None and not q.hostil) or not vision(p, q, destino):
         return True
     if destino is p.j and q.tipo == "policia" and not p.j.estrellas and not getattr(q, "tr_atacante", False):
         return True
     a = p.armas_d[q.arma]
-    if math.dist(A.posicion(p, q), A.posicion(p,destino)) > a["alcance"]:
+    if not NC.mapa(p, q) and math.dist(A.posicion(p, q), A.posicion(p,destino)) > a["alcance"]:
         return True
     s = estado(q)
     if _num(s.get("recarga_npc")) <= 0:
+        from . import inventario_npc as IN  # depende de este catálogo; solo se consulta al disparar
+        if not IN.gastar(p, q, a):
+            s["recarga_npc"] = max(1.3, float(a["cadencia"]))
+            return True
         # El aliado conserva el reparto de daño nativo, pero no inventa un acto
         # personal del protagonista. Se captura antes de una posible devolución.
         autor_cm = fuente_id(q) if jugador and isinstance(q, Persona) else None
@@ -327,6 +375,10 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
                 trucos_robo.al_atacar(p, q)
         if q.muerto:
             return True
+        autor = q
+        if NC.proyectil_especial(p, q, destino):
+            autor, destino, jugador = destino, q, False
+            autor_cm, risa_ajena = None, True
         devuelto_jugador = False
         if destino is p.j and p.truco("devolver_disparos") and J.contexto(p, evento, trucos_robo.antes_de_devolver, p, q):
             devuelto_jugador = not jugador and not risa_ajena
@@ -334,9 +386,14 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         defensa = D.iniciar(p, destino) if jugador else False
         x, y, z = A.posicion(p,destino)
         p.explosiones.append({"t": .35+math.dist(A.posicion(p, q),(x,y,z))/45., "x": x,"y": y,"z": z,
-                             "arma": a["id"],"radio": 8,"dano": 0,"jugador": bool(jugador),"autor": q,
+                             "arma": a["id"],"radio": 8,"dano": 0,"jugador": bool(jugador),"autor": autor,
                              "tr_alcance": A.altura_libre(p, jugador=jugador),
-                             "autor_id":fuente_id(q),"defensa_uso":defensa})
+                             "autor_id":fuente_id(autor),"defensa_uso":defensa,
+                             "alcance_nucleo": not jugador and NC.mapa(p, autor),
+                             "chaff_nucleo": not jugador and NE.compartido(p, autor, "chaff_permanente")})
+        miembro = NE.ficha(p, autor) if not jugador else None
+        if miembro:
+            p.explosiones[-1].update(autor_nucleo=miembro["id"], cuerpo_nucleo=NE.identidad(p, autor))
         if autor_cm is not None:
             p.explosiones[-1]["cm_autor_npc"] = autor_cm
         if devuelto_jugador:
@@ -375,8 +432,14 @@ def cargar(p, d):
                      tr_alcance=f.get("tr_alcance") is True and f.get("jugador") is True)
             if isinstance(f.get("autor_id"),str) and len(f["autor_id"])<=64:
                 e["autor_id"]=f["autor_id"]
+                e["alcance_nucleo"] = bool(e["autor_id"]) and not e["jugador"] and f.get("alcance_nucleo") is True
+                e["chaff_nucleo"] = bool(e["autor_id"]) and not e["jugador"] and f.get("chaff_nucleo") is True
                 if e["autor_id"] and f.get("cm_autor_npc") == e["autor_id"]:
                     e["cm_autor_npc"] = e["autor_id"]
+            if not e["jugador"] and e.get("autor_id"):
+                for clave in ("autor_nucleo", "cuerpo_nucleo"):
+                    if isinstance(f.get(clave), str) and 0 < len(f[clave]) <= 128:
+                        e[clave] = f[clave]
             if f.get("_risa_autor_ajeno") is True:
                 e["_risa_autor_ajeno"] = True
             if (f.get("_risa_devuelto_jugador") is True and e["jugador"]

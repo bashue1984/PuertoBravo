@@ -51,7 +51,7 @@ def comparar(a, b):
             if cambian:
                 lineas.append("  En los dos, con cambios (si se cargan juntos, gana el segundo): " + "; ".join(cambian))
     ia, ib = a.get("info") or {}, b.get("info") or {}
-    for k in ("nombre", "version", "formato", "requiere", "incompatible", "juego_min"):
+    for k in ("nombre", "id", "version", "formato", "requiere", "incompatible", "juego_min", "sustituye_a_proposito"):
         if ia.get(k) != ib.get(k):
             lineas.append(f"Ficha, {k}: {ia.get(k)} / {ib.get(k)}")
     return lineas or ["Los dos mods traen exactamente lo mismo."]

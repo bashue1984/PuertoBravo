@@ -1,0 +1,275 @@
+"""Directorio, visitas y mesas abiertas del barrio. La participación siempre es voluntaria."""
+import math
+from types import MappingProxyType
+import webbrowser
+
+from . import acceso_vehiculo, ciclo_vida as C, comunidades_datos as CD, encuentros, epocas
+from . import espiritu_estado as E, estado_infancia, estres_personas as EP, iglesias, posesion_estado, reloj_epocas
+from .i18n import tr
+from .menus import Menu, Opcion
+
+
+# El destino que se anuncia y se abre nunca viene de datos editables ni del guardado.
+LECTURAS = MappingProxyType({
+    "cristiana": "https://www.biblegateway.com/",
+    "musulmana": "https://quran.com/",
+    "judia": "https://www.sefaria.org/texts/Tanakh",
+    "hindu": "https://heritage.iitk.ac.in/gitasupersite",
+    "budista": "https://suttacentral.net/pitaka/sutta",
+    "humanista": "https://humanists.international/what-is-humanism/the-amsterdam-declaration/",
+    "cultural": "https://www.gutenberg.org/",
+})
+
+
+def _activo(p):
+    return (E.local(p) and p.cfg["vida_comunidades"] and E.puede_actuar(p)
+            and not posesion_estado.activa(p) and not estado_infancia.en_curso(p)
+            and not p.jus_preso() and p.j.salud > 0 and not p.j.ciclo_vida.get("muerte_pendiente"))
+
+
+def sede(p, l):
+    """Las iglesias existentes conservan su entrada y su horario propios."""
+    return bool(l.get("sede_comunitaria") and _activo(p))
+
+
+def _sedes(p):
+    clave = "pasado" if reloj_epocas.epoca(p) == "1929" else "presente"
+    for grupo in CD.fichas(p.datos):
+        l = p.lugares.get(grupo[clave])
+        if l is None or not epocas.de_aqui(p, l):
+            continue
+        if grupo["id"] == "cristiana":
+            if not iglesias.es_templo(p, l):
+                continue
+        elif l.get("sede_comunitaria") != grupo["id"]:
+            continue
+        yield grupo, l
+
+
+def _vigencia(p):
+    j, c, mapa = p.j, C.cuerpo(p), p.mundo
+
+    def vigente(menu):
+        return (p.app.pila and p.app.pila[-1] is menu and p.j is j and p.mundo is mapa
+                and _activo(p) and C.cuerpo(p) is c and not c.get("muerto") and not c.get("pendiente"))
+    return vigente
+
+
+def _aqui(p, l):
+    if (p.mundo.id != l.mapa or p.lugares.get(l.id) is not l or epocas.motivo_destino(p, l)
+            or not encuentros.local_abierto(p, l)[0]):
+        return False
+    v = p.j.veh
+    if v and (not p.truco_en_vehiculo_al_sitio() or v.muerto or abs(v.vel) > 3):
+        return False
+    if math.dist(p.pos(), (l.x, l.y)) > acceso_vehiculo.radio(p, l, 16 if v else 7):
+        return False
+    ig = iglesias.templo(l)
+    return ig is None or p.igl_abierta(ig)
+
+
+def _registro(p, grupo):
+    c = C.cuerpo(p)
+    return c.setdefault("visitas_comunitarias", {}).setdefault(reloj_epocas.epoca(p), {}).setdefault(grupo["id"], {})
+
+
+def _faltan(p, grupo):
+    return (grupo["dia"] - p.dia) % grupo["cada"]
+
+
+def _anuncio(p, grupo):
+    dias = _faltan(p, grupo)
+    if not dias:
+        return tr("Hoy se celebra {fiesta}.").format(fiesta=grupo["fiesta"])
+    return tr("{fiesta} se celebra el día {dia}.").format(fiesta=grupo["fiesta"], dia=p.dia + dias)
+
+
+def _archivo(p, grupo):
+    memoria = p.j.comunidad.bienestar.get("fiestas_1929", {})
+    if reloj_epocas.epoca(p) == "presente" and grupo["id"] in memoria:
+        return tr("El archivo del barrio conserva el programa de {fiesta} que ayudaste a organizar en 1929.").format(
+            fiesta=grupo["fiesta"])
+    return ""
+
+
+def _lectura(p, grupo, permiso):
+    url = LECTURAS[grupo["id"]]
+
+    def abrir():
+        if not permiso(confirmacion):
+            return
+        p.app.cerrar(confirmacion)
+        try:
+            ok = webbrowser.open_new_tab(url)
+        except (OSError, webbrowser.Error):
+            ok = False
+        if not ok:
+            p.decir(tr("No se pudo abrir el navegador. La dirección es {url}.").format(url=url), True)
+
+    def cancelar():
+        if p.app.pila and p.app.pila[-1] is confirmacion:
+            p.app.cerrar(confirmacion)
+
+    confirmacion = Menu(p.app, tr("¿Abrir {titulo} en tu navegador? {url}").format(
+        titulo=grupo["lectura"], url=url), [
+            Opcion(tr("Cancelar"), cancelar, ayuda=tr("Regresa sin abrir ninguna página.")),
+            Opcion(tr("Abrir la página externa"), abrir, ayuda=url)])
+    p.app.abrir(confirmacion)
+
+
+def _participar(p, grupo, fiesta, menu, permiso):
+    if not permiso(menu) or getattr(menu, "_en_actividad", False):
+        return False
+    clave, dia = ("fiesta" if fiesta else "visita"), p.dia
+    registro = _registro(p, grupo)
+    if registro.get(clave) == dia or (fiesta and _faltan(p, grupo)):
+        return False
+    minutos = grupo["minutos_fiesta" if fiesta else "minutos"]
+    alivio = EP.preparar_alivio(p)
+    completados, valido = 0., True
+
+    def tiempo(minutos, dt=0.):
+        nonlocal completados, valido
+        valido = valido and bool(permiso(menu))
+        completados += max(0., minutos)
+
+    eventos = p.eventos
+    menu._en_actividad = True
+    eventos.escuchar("tiempo", tiempo)
+    try:
+        p.pasar_horas(minutos / 60.)
+    finally:
+        eventos.dejar("tiempo", tiempo)
+        menu._en_actividad = False
+    if (not valido or not permiso(menu) or completados < minutos - 1e-7
+            or registro is not _registro(p, grupo) or registro.get(clave) == dia):
+        return False
+    registro[clave] = dia
+    if fiesta and reloj_epocas.epoca(p) == "1929":
+        p.j.comunidad.bienestar.setdefault("fiestas_1929", {})[grupo["id"]] = dia
+    p.cambiar_animo(grupo["animo"])
+    EP.aliviar_actividad(p, alivio)
+    menu.refrescar(False)
+    p.decir(grupo["celebracion" if fiesta else "texto"], True)
+    return True
+
+
+def _programa(p, grupo, l, presencial):
+    vigente = _vigencia(p)
+
+    def permiso(menu):
+        return (vigente(menu) and any(f is grupo and lugar is l for f, lugar in _sedes(p))
+                and (not presencial or _aqui(p, l)))
+
+    def ruta():
+        if permiso(m):
+            p.gps_a_lugar(l, elegido=True)
+
+    def opciones():
+        filas = []
+        if presencial:
+            registro = _registro(p, grupo)
+            for fiesta in (False, True):
+                if fiesta and _faltan(p, grupo):
+                    continue
+                nombre = grupo["fiesta" if fiesta else "actividad"]
+                minutos = grupo["minutos_fiesta" if fiesta else "minutos"]
+                if registro.get("fiesta" if fiesta else "visita") == p.dia:
+                    filas.append(Opcion(tr("{nombre}. Ya participaste hoy.").format(nombre=nombre),
+                                        ayuda=tr("Puedes volver en la próxima convocatoria.")))
+                else:
+                    filas.append(Opcion(tr("{nombre}, {n} minutos").format(nombre=nombre, n=minutos),
+                        lambda f=fiesta: _participar(p, grupo, f, m, permiso),
+                        ayuda=tr("Compartes tiempo con el barrio. Al terminar mejora tu ánimo y se reduce el estrés. No hay cuota ni afiliación.")))
+        else:
+            filas.append(Opcion(tr("Marcar {lugar} en el GPS").format(lugar=l.nombre), ruta,
+                                 ayuda=tr("Ve en persona y pulsa Intro en la puerta para participar.")))
+        filas.append(Opcion(_anuncio(p, grupo), ayuda=tr("Las jornadas siguen el calendario ficticio del barrio. Las fechas no corresponden al calendario religioso real.")))
+        memoria = _archivo(p, grupo)
+        if memoria:
+            filas.append(Opcion(memoria, ayuda=memoria))
+        if grupo["id"] in LECTURAS:
+            filas.append(Opcion(tr("Lectura en internet. {nombre}").format(nombre=grupo["lectura"]),
+                                 lambda: _lectura(p, grupo, permiso) if permiso(m) else None,
+                                 ayuda=tr("Primero oirás la dirección y podrás cancelar. El navegador usa tu conexión a internet.")))
+        return filas
+
+    m = Menu(p.app, l.nombre, opciones, intro=l.desc)
+    p.app.abrir(m)
+
+
+def menu_comunidades(p):
+    """El directorio permite buscar direcciones y leer. Las actividades se hacen en la sede."""
+    if not _activo(p):
+        p.decir(tr("Los encuentros solo están disponibles en una partida local con las visitas activadas y libertad de movimiento."), True)
+        return False
+    vigente = _vigencia(p)
+
+    def elegir(grupo, l):
+        if vigente(m) and any(f is grupo and lugar is l for f, lugar in _sedes(p)):
+            _programa(p, grupo, l, False)
+
+    opciones = [Opcion(tr("{sede}, {ciudad}. {acto}").format(sede=l.nombre, ciudad=p.mapas[l.mapa].nombre,
+                acto=_anuncio(p, g)), lambda g=g, l=l: elegir(g, l), ayuda=g["nombre"] + ". " + l.desc)
+                for g, l in sorted(_sedes(p), key=lambda par: (par[1].mapa != p.mundo.id, _faltan(p, par[0])))]
+    if not opciones:
+        p.decir(tr("No hay sedes disponibles en esta época."), True)
+        return False
+    m = Menu(p.app, tr("Comunidades del barrio"), opciones,
+             intro=tr("Todas las visitas son voluntarias. Las fiestas siguen el calendario del juego."))
+    p.app.abrir(m)
+    return True
+
+
+def _comedor(p, l, comprar, vigente, origen):
+    def factor():
+        return (3. if l.get("caro") else 1.) * p.mercado("comida", l.id)
+
+    def pedir(plato, precio):
+        if (not vigente(menu) or not _aqui(p, l) or not any(c is plato for c in CD.platos(p))
+                or precio != int(plato["precio"] * factor())):
+            return
+        # Un pedido por selección. Cerrar antes de pagar invalida el botón ya pulsado.
+        p.app.cerrar(menu)
+        if not vigente(origen) or not _aqui(p, l) or not any(c is plato for c in CD.platos(p)):
+            return
+        actual = factor()
+        if precio == int(plato["precio"] * actual):
+            comprar(p, plato, actual)()
+
+    def opciones():
+        filas = []
+        for c in CD.platos(p):
+            precio = int(c["precio"] * factor())
+            filas.append(Opcion(tr("{nombre}, {precio} euros").format(nombre=c["nombre"], precio=precio),
+                lambda c=c, precio=precio: pedir(c, precio), ayuda=c["desc"]))
+        return filas
+
+    menu = Menu(p.app, tr("Mesa comunitaria"), opciones,
+                intro=tr("Elige cualquier plato. F1 anuncia sus ingredientes y preparación. El pedido se consume al pagar."))
+    p.app.abrir(menu)
+
+
+def opciones_lugar(p, l, menu, comprar):
+    sirve_comida = l.tipo in ("comida", "pizzeria", "bar", "taberna", "heladeria")
+    if not sirve_comida and not (l.get("sede_comunitaria") or iglesias.templo(l)):
+        return []
+    if not _activo(p):
+        return []
+    grupo = next((f for f, lugar in _sedes(p) if lugar is l), None)
+    if grupo is None and not sirve_comida:
+        return []
+    vigente = _vigencia(p)
+    filas = []
+    if grupo:
+        def visitar():
+            if vigente(menu) and _aqui(p, l):
+                _programa(p, grupo, l, True)
+        filas.append(Opcion(tr("Actividades y celebraciones del barrio"), visitar, ayuda=_anuncio(p, grupo)))
+    if any(CD.platos(p)):
+        def comer():
+            if vigente(menu) and _aqui(p, l):
+                _comedor(p, l, comprar, vigente, menu)
+        filas.append(Opcion(tr("Mesa comunitaria"), comer,
+                            ayuda=tr("Platos halal, kosher, vegetarianos, veganos y sin cerdo ni alcohol. Elige libremente en cada visita.")))
+    return filas

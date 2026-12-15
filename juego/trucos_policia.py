@@ -5,7 +5,7 @@ import random
 
 from .entidades import Persona
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 from . import justicia_npc
 from . import necesidades_npc
 from . import trucos_robo

@@ -297,6 +297,8 @@ class Astillero:
         if mo is None:
             return ""
         partes = [ficha_vehiculo.ficha(mo, {"barco:" + k: n for k, n in (b.get("astillero") or {}).items()})]
+        if b.get("palmares"):
+            partes.append(self.sis.palmares.ficha_txt(b))       # las regatas que ha ganado (palmares.py)
         o = _Barco(b)
         if self.combustible_activo():
             cap = self.ast_capacidad(b)
@@ -383,3 +385,8 @@ def menu_barco(p, b, Menu, Opcion):
     mb = Menu(app, b.get("nombre") or b.get("modelo"), ops)
     app.abrir(mb)
     return mb
+
+
+def al_maximo(mejoras):
+    """Las mejoras del astillero de un barco con todas en su nivel más alto (el truco de las mejoras al máximo)."""
+    return dict(mejoras or {}, **{m["id"]: m["niveles"] for m in MEJORAS})

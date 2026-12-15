@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from juego import menus_juego, menus_lugares as ml, pantallas
+from juego import bano, menus_juego, menus_lugares as ml, pantallas
 from juego.menus import Dialogo, Menu
 
 
@@ -133,7 +133,7 @@ def test_tren_entre_localidades(robot):
     textos = [o.texto for o in m.opciones if o.texto.startswith("Tren a ")]
     assert len(textos) == sum(1 for s in saltos.values() if s) and textos[0].endswith(": 22 euros")         # las vecinas primero, y más baratas
     assert not any("Isla" in t or "Plataforma" in t for t in textos) and any("Fuentefría: 46 euros" in t for t in textos)
-    # la estación de autobuses ya solo vende autobuses
+    # Los autobuses y los trenes mantienen taquillas separadas.
     bus = p.lugares["estacion_pb"]
     assert est.id != bus.id and math.hypot(est.x - bus.x, est.y - bus.y) > 10
     # viaje con trayecto a una localidad lejana
@@ -162,9 +162,16 @@ def test_tren_entre_localidades(robot):
     textos = [o.texto for o in m.opciones]
     combatir = "Combatir dentro del edificio"
     assert textos.count(combatir) == 1
-    servicios = [t for t in textos if t != combatir]
-    assert any(t.startswith("Autobús a ") for t in servicios)
-    assert all(t.startswith(("Autobús a ", "Volver", "Cajero automático")) for t in servicios)      # y el cajero de la estación
+    lineas = [f"Autobús a {p.mapas[e.mapa].nombre}: {int(e.get('precio', p.precio('autobus', 20)))} euros"
+              for e in p.lugares.values() if e.tipo == "estacion" and e.mapa != p.mundo.id
+              and not p.mapas[e.mapa].epoca and p.mapa_jugable(e.mapa)]
+    oficios = [f"Coger {p.modelos[k]['nombre'].lower()} y empezar a trabajar" for k in ("autobus", "autobus_electrico")]
+    servicios = [combatir, "Cajero automático: sacar o ingresar dinero", "Volver"]
+    if bano.activo(p) and j.bano.ganas >= bano.AJ("muestra"):
+        servicios.append("Ir al baño")
+    assert lineas and len(set(oficios)) == 2
+    assert sorted(textos) == sorted(lineas + oficios + servicios)
+    assert all(callable(o.accion) for o in m.opciones if o.texto in oficios)
     # La nueva entrada al recinto no sustituye rutas, cobra otro billete ni mueve la puerta.
     from juego import combate_interiores as CI
     dinero, posicion = j.dinero, p.pos()
@@ -177,6 +184,38 @@ def test_tren_entre_localidades(robot):
     assert [o.texto for o in m.opciones] == textos
     assert p.pos() == posicion and j.dinero == dinero and j.stats["trenes"] == 2
     _al_juego(app)
+
+
+def test_billetes_respetan_la_epoca_incluso_con_terminales_explicitas(robot, monkeypatch):
+    p = robot.nueva_partida()
+    app = robot.app
+    p.j.dinero = 10000
+    for lugar, abrir, billete in (("estacion_pb", ml.estacion, "Autobús a San Lucero:"),
+                                  ("puerto_bravo_tren", ml.tren, "Tren a San Lucero:"),
+                                  ("puerto_bravo_aeropuerto", ml.aeropuerto, "Vuelo a San Lucero:"),
+                                  ("puerto_bravo_aeropuerto", ml.aeropuerto, "Avioneta de línea a Villaseca:"),
+                                  ("puerto_bravo_aeropuerto", ml.aeropuerto, "Helicóptero de línea a Claro del helicóptero,")):
+        origen = p.lugares[lugar]
+        p.teletransportar(origen.x, origen.y)
+        abrir(p, origen)
+        menu = app.pila[-1]
+        anterior = next(o for o in menu.opciones if o.texto.startswith(billete))
+        with monkeypatch.context() as cambio:
+            # Simula un mod histórico con estaciones propias, sin eliminar ninguna del índice.
+            for mid in ("san_lucero", "villaseca", "isla_tortuga"):
+                cambio.setattr(p.mapas[mid], "epoca", 1929)
+            antes = p.j.dinero, p.mundo, p.pos()
+            anterior.accion()
+            assert app.pila[-1] is menu and (p.j.dinero, p.mundo, p.pos()) == antes
+            app.cerrar(menu)
+            abrir(p, origen)
+            assert not any(o.texto.startswith(billete) for o in app.pila[-1].opciones)
+            app.cerrar(app.pila[-1])
+            # La misma relación sigue disponible entre dos localidades de la misma época.
+            cambio.setattr(p.mundo, "epoca", 1929)
+            abrir(p, origen)
+            assert sum(o.texto.startswith(billete) for o in app.pila[-1].opciones) == 1
+            app.cerrar(app.pila[-1])
 
 
 def test_aeropuerto(robot):
@@ -192,6 +231,7 @@ def test_aeropuerto(robot):
     vuelos = [t for t in textos if t.startswith("Vuelo a ")]
     otras = sum(1 for m in p.mapas.values() if m.tipo == "ciudad" and m.id != p.mundo.id and not m.epoca)      # New Calder, 1929, no
     assert len(vuelos) == otras == 4 and all(": 180 euros" in t for t in vuelos)       # a las otras ciudades: tres y Rocaviva (1.8.1)
+    assert not any("1929" in t for t in vuelos)
     assert "Alquilar una avioneta: 600 euros" in textos and "Alquilar un helicóptero: 900 euros" in textos
     # vuelo de pasajeros con trayecto: despegue, cabina, y aterrizas en el otro aeropuerto
     sonidos = []

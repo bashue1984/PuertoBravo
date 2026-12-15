@@ -123,6 +123,10 @@ class Seguridad(Subsistema):
                     app.cerrar(m)
                     app.decir(tr("Das de baja la seguridad de {l}.").format(l=l.nombre), True)
                     return
+                if st.contratos.get(l.id) == n["id"]:              # la que ya tienes: se dice, y no se cobra otra vez
+                    app.son("error")
+                    app.decir(tr("{l} ya tiene {n}: no se te cobra nada.").format(l=l.nombre, n=n["nombre"]), True)
+                    return
                 if not p.pagar(int(n.get("precio", 0))):
                     return
                 st.contratos[l.id] = n["id"]
@@ -130,8 +134,11 @@ class Seguridad(Subsistema):
                 app.cerrar(m)
                 app.decir(tr("Instalan {n} en {l}. Cuota: {c} euros cada medianoche.").format(n=n["nombre"], l=l.nombre, c=n.get("cuota", 0)), True)
             return g
-        ops = [Opcion(tr("{n}: {p} euros y {c} al día. Robos, {r} por ciento menos; extorsiones, {e} por ciento menos").format(
-            n=str(n["nombre"]).capitalize(), p=n.get("precio", 0), c=n.get("cuota", 0), r=n.get("robo_pct", 0), e=n.get("extorsion_pct", 0)), poner(n), ayuda=tr("Contratas esta seguridad: lo que cuesta al principio, lo que pagas cada día y cuánto bajan los robos.")) for n in niveles()]
+        ops = [Opcion(tr("{n}: la que tienes, {c} euros al día").format(n=str(n["nombre"]).capitalize(), c=n.get("cuota", 0)) if st.contratos.get(l.id) == n["id"] else
+                      tr("{n}: {p} euros y {c} al día. Robos, {r} por ciento menos; extorsiones, {e} por ciento menos").format(
+            n=str(n["nombre"]).capitalize(), p=n.get("precio", 0), c=n.get("cuota", 0), r=n.get("robo_pct", 0), e=n.get("extorsion_pct", 0)), poner(n),
+                      ayuda=tr("Contratas esta seguridad: lo que cuesta al principio, lo que pagas cada día y cuánto bajan los robos. La que ya tienes no se vuelve a cobrar; "
+                               "cambiar a otra cuesta lo de la nueva.")) for n in niveles()]
         if st.contratos.get(l.id):
             ops.append(Opcion(tr("Dar de baja la seguridad"), poner(None), ayuda=tr("Dejas de pagar la seguridad de este sitio.")))
         ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape.")))

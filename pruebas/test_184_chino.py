@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_1851.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_1871.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -102,7 +102,10 @@ def _comprobar_manual_comunidad(ingles, chino, contrato):
         en.feed(equivalentes[0])
         zh.feed(texto)
         assert en.etiquetas == zh.etiquetas
-        assert en.ids == zh.ids == {ident}
+        ids = {ident}
+        if ident == "community-next-controls":
+            ids.update({"community-next-core", "community-next-interiors"})
+        assert en.ids == zh.ids == ids
         base_china = base_china.replace(texto, "", 1)
     base = _Documento()
     base.feed(GENERADOS.sub("", base_china))
@@ -280,9 +283,9 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
-                "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.5"]
-    counts = {"1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
+    expected = [juego.VERSION, "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+                "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.6", "1.8.5"]
+    counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
     actual = contract["novedades_comunidad_actual"]
     assert actual["version"] == juego.VERSION
@@ -301,16 +304,20 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
                 assert 'href="updater_storage_en.html"' in part
         # Reviewed hashes are anchored in the previously published source, not
         # regenerated from whichever history happens to be in this checkout.
-        for entry in contract["historial_conservado_1858"][idioma]:
+        for entry in contract["historial_conservado_1861"][idioma]:
             blocks = re.findall(entry["patron"], text, re.S)
             assert len(blocks) == 1, entry["id"]
             assert hashlib.sha256(blocks[0].strip().encode("utf-8")).hexdigest() == entry["sha256"], entry["id"]
         previous = re.findall(r'<section id="community-1-8-5-7">.*?</section>', text, re.S)
         assert len(previous) == 1
         assert hashlib.sha256(previous[0].encode("utf-8")).hexdigest() == contract["historial_novedades_1857"][idioma]
-        block = re.findall(r'<section id="community-' + juego.VERSION.replace(".", "-") + r'">.*?</section>', text, re.S)
+        # Se conserva el destino de los enlaces que se publicaron durante el desarrollo.
+        assert actual["id"] == "community-next-unreleased"
+        block = re.findall(r'<section id="' + re.escape(actual["id"]) + r'">.*?</section>', text, re.S)
         assert len(block) == 1
         assert block[0].count("<li>") == actual["cantidad_puntos"]
+        assert block[0].count("<h3>") == actual["apartados"] == 22
+        assert block[0].count("<p>") == actual["parrafos"] == 63
         assert hashlib.sha256(block[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
 
 

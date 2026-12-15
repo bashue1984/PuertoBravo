@@ -254,12 +254,6 @@ def depende(quien, texto):
     return bool(_DANI.search(texto)), bool(genero._MARCA.search(texto)), quien == PROTA or (not i18n.es_origen() and i18n.original(quien) == "Dani")
 
 
-def idioma_de_ruta(ruta):
-    """El idioma de la carpeta de historia de una grabación (historia_principal_en: en). None si no lo dice."""
-    rel = os.path.relpath(ruta, carpeta())
-    return idioma_de_carpeta(rel.split(os.sep)[0]) if not rel.startswith("..") else None
-
-
 def texto_grabado(texto, cod):
     """La frase de los datos (en el idioma del juego) en el idioma en que está grabada: así se sabe si la grabación de
     ese idioma cambia con el nombre o con el género del protagonista."""
@@ -298,15 +292,18 @@ def formas(quien, texto):
     return out
 
 
-def de_dialogo(mision, paso, lineas, j, *, p=None):
-    """La grabación de cada frase de un paso de diálogo para este protagonista (None donde no hay). None si no hay ninguna."""
-    lista = []
+def de_dialogo(mision, paso, lineas, j, escena=None, *, p=None):
+    """La grabación de cada frase de un paso de diálogo para este protagonista (None donde no hay). None si no hay ninguna.
+    Con el reparto de la misión (`escena`, reparto.Escena), las frases que no dependen de quien juega tienen una sola
+    grabación: las de un protagonista fijo o un narrador, y las de los papeles que no le nombran ni cambian con su trato."""
+    lista, generadas = [], None
     for n, linea in enumerate(lineas):
         quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
         original = texto
         base = buscar(mision, paso, n)                       # la grabación de serie dice en qué idioma suena esta historia
         texto = texto_grabado(texto, idioma_de_ruta(base) if base else None)
-        f = forma(quien, texto, j.personaje, j.genero, getattr(j, "voz", "dani"))
+        mira = (quien, texto) if escena is None else escena.para_forma(quien, texto)
+        f = "" if mira is None else forma(mira[0], mira[1], j.personaje, j.genero, getattr(j, "voz", "dani"))
         if f is not None:
             lista.append(buscar(mision, paso, n, f))
             continue
@@ -367,6 +364,20 @@ def sonar(app, ruta):
     return app.mez.sonar(SONIDO, cat="interfaz")
 
 
+def _guion_reparto(escena):
+    """Las líneas del guion que presentan el reparto de una misión: cada papel con su nombre, su trato y quién lo graba."""
+    papeles, vista = escena.papeles, escena.vista
+    if not papeles and vista == "jugador":
+        return []
+    out = [tr("Protagonista: quien juega.") if vista == "jugador" else tr("La cuenta un narrador.") if vista == "narrador"
+           else tr("Protagonista fijo: {nombre}.").format(nombre=papeles[vista].get("nombre", vista))]
+    for p in papeles.values():
+        actor = tr(", lo graba {actor}").format(actor=p["actor"]) if p.get("actor") else ""
+        out.append(tr("  {rol}: {nombre}, {trato}{actor}.").format(rol=p["rol"], nombre=f"{p.get('nombre', '')} {p.get('apellido', '')}".strip(),
+                                                                trato=genero.NOMBRES[p["genero"]], actor=actor))
+    return out + [""]
+
+
 def guion(misiones, titulo="", existentes=None):
     """Texto del guion de grabación de unas misiones: cada frase con quién la dice y cómo se llama su archivo."""
     existentes = _archivos() if existentes is None else existentes
@@ -376,6 +387,7 @@ def guion(misiones, titulo="", existentes=None):
               tr("Las frases marcadas con la palabra GRABADA ya tienen archivo."),
               tr("El archivo sin nada detrás es para el protagonista Dani en masculino. Las frases que le nombran, que cambian"),
               tr("si es hombre o mujer, o que dice él mismo, tienen más formas: se indican debajo de cada una."), ""]
+    from . import reparto                                    # reparto importa este módulo en su cabecera
     total = hechas = 0
     personajes = {}
     for m in misiones:
@@ -383,11 +395,16 @@ def guion(misiones, titulo="", existentes=None):
         for k, paso in enumerate(m.get("pasos", [])):
             if paso.get("tipo") != "dialogo":
                 continue
+            escena = reparto.Escena(m, paso) if reparto.declara(m, paso) else None
             for n, linea in enumerate(paso.get("lineas", [])):
                 quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
+                crudo = texto
+                if escena is not None:                       # con reparto: con los nombres de sus papeles, como se oye
+                    quien, texto = escena.quien(quien), escena.texto(texto)
                 texto = genero.resolver(texto, "h")              # las voces se graban para el protagonista en masculino
                 if not cab:
                     lineas += [tr('Misión {get}: {get2}').format(get=(m.get('id')), get2=(m.get('titulo', ''))), ""]
+                    lineas += _guion_reparto(reparto.Escena(m))
                     cab = True
                 arch = nombre(m.get("id"), k, n)
                 hecha = arch.lower() in existentes
@@ -395,7 +412,9 @@ def guion(misiones, titulo="", existentes=None):
                 hechas += hecha
                 personajes[quien] = personajes.get(quien, 0) + 1
                 lineas += [f"{arch}{tr('  GRABADA') if hecha else ''}", f"{quien}: {texto}"]
-                otras = [x for x in formas(quien, linea.get("texto") if isinstance(linea, dict) else linea[1]) if x[0]]
+                mira = (linea.get("quien") if isinstance(linea, dict) else linea[0], crudo)
+                mira = mira if escena is None else escena.para_forma(*mira)
+                otras = [x for x in formas(*mira) if x[0]] if mira is not None else []
                 if otras:                                        # cambia según quién sea el protagonista: sus otras formas
                     lineas.append(tr("  Esta frase cambia con el protagonista. Para que suene con todos, grábala también así:"))
                     for suf, pj, g in otras:

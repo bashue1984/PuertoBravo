@@ -1,6 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
-from . import proteccion_jugador as PJ, continuacion_vida, espiritu
+from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
+from . import ediciones_frente, puesto_fijo
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -10,8 +11,9 @@ import pygame
 from . import caos, combate_sin_armas, infancia_pertenencias
 from . import gente as G
 from . import mundo as M
-from . import necesidades_npc as NN
+from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
+from . import policia_mapa as PM
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -130,6 +132,8 @@ HUIDA_LEJOS = 60.0
 class Combate:
     # ------------------------------------------------------------------ armas
     def arma(self):
+        if PE.activa(self):
+            return IN.arma(self, PE.actor(self))
         return combate_sin_armas.arma(self, self.armas_d.get(self.j.arma, self.armas_d["punos"]))
 
     def dar_arma(self, ident, balas=0):
@@ -173,9 +177,15 @@ class Combate:
         a = self.arma()
         self.son("amartillar", vol=0.4, cat="interfaz")
         t = a["nombre"]
+        if self.datos.get("coleccion_frente"):
+            t = ediciones_frente.nombre(self, a)
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             m = j.armas[j.arma]
             t += ", " + municion_txt(a, m)
+        if ediciones_frente.portatil(self):
+            self.parar_paseo()
+            self._paso_manual_credito = None
+            t += ". " + (puesto_fijo.estado(self) or ediciones_frente.aviso(self))
         self.decir(t, True)
 
     def tecla_enfundar_txt(self):
@@ -189,9 +199,11 @@ class Combate:
         j = self.j
         if j.arma and j.arma != "punos":
             j.arma_guardada = j.arma
-            nombre = self.arma()["nombre"]
+            nombre = ediciones_frente.nombre(self, self.arma()) if self.datos.get("coleccion_frente") else self.arma()["nombre"]
             j.arma = "punos"
             self.son("amartillar", vol=0.3, cat="interfaz", tono=0.7)
+            if puesto_fijo.sentado(self):
+                return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
         if guardada in j.armas and guardada != "punos":
@@ -318,6 +330,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if PE.activa(self):
+            return CA.atacar(self, PE.actor(self))
         if infancia_activa(self) or espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
             return
         j = self.j
@@ -327,18 +341,19 @@ class Combate:
             return
         if misiones_seguimiento.atacar(self):
             return
-        if vigilancia_armas.atacar(self):
+        puesto = puesto_fijo.perfil(self)
+        if puesto is None and vigilancia_armas.atacar(self):
             return
-        if j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
+        if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if self.rendido:
             self._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
         self._t_ultimo_ataque = self.t                   # quien te ve, sabe que la acabas de usar (ia.arma_a_la_vista)
-        a = self.arma()
+        a = puesto or self.arma()
         if a.get("especial") and not equipo_especial.local(self):
             return
         x, y = self.pos()
-        if trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a):
+        if puesto is None and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
             return
         fuego = a["tipo"] == "fuego"
         if a.get("truco") and self.truco_usar_arma(a):            # la mina, el lanzallamas y el extintor (trucos_mundo.py)
@@ -354,7 +369,10 @@ class Combate:
             j.t_ataque = 0.5
             return
         ruido = False
-        if fuego:
+        if puesto is not None:
+            self.son(a["sonido"])
+            ruido = True
+        elif fuego:
             m = j.armas[j.arma]
             if m["cargador"] <= 0 and self.truco_municion(a):       # munición infinita (trucos.py)
                 m["cargador"] = max(1, self.capacidad(j.arma))
@@ -670,6 +688,10 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+        autor_nucleo = getattr(self, "_cm_autor_npc", None) or self.j
+        dano = NE.limitar_dano(self, p, dano, autor_nucleo)
+        if dano <= 0:
+            return
         if ((infancia_activa(self) or espiritu.observador(self)) and getattr(self, "_cm_autor_npc", None) is None
                 and not self.sis.comida_peligrosa.dano_pendiente(p)):
             return
@@ -685,7 +707,6 @@ class Combate:
         if not defensa_propia.local(self):
             defensa = bool(self.es_agresor(p) and not getattr(p, "provocado", False)
                            and p.tag in (None, "evento") and p.tipo not in ("civil", "policia"))
-        trucos_robo.antes_de_dano(self, p, dano)                 # el bolsillo se vacía antes del contacto o cualquier baja
         if p.tipo in ("aliado", "perro"):                        # los tuyos: solo con fuego amigo, y sin volverse enemigos a la primera
             self.herir_amigo(p, dano)
             return
@@ -698,10 +719,20 @@ class Combate:
         self.sv_golpe_peaton(p, dano)                            # y si es alguien de la calle, que es de todos, también
         self.sv_golpe_agente(p, dano)                            # o un agente de los que lleva el servidor
         dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado)  # el crecimiento de una explosión ya se aplicó antes de la distancia
+        dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if getattr(self, "_cosechando", None) is not p and self.se_rinde_con(p, dano):  # la recolección confirmada es letal
+            trucos_robo.antes_de_dano(self, p, dano)
             return
+        recinto = getattr(self, "_combate_interior", None)
+        if (getattr(p, "prision_id", None) and dano > 0 and not defensa and getattr(self, "_cm_autor_npc", None) is None
+                and not getattr(self, "_riesgo_sin_testigo", False) and hasattr(recinto, "infraccion_prision")):
+            recinto.infraccion_prision(p)
         if self.sis.noqueo.al_golpe(p, dano, atropello):
+            trucos_robo.antes_de_dano(self, p, dano)
             return
+        if dano >= p.salud and NC.ultima_decision(self, p):
+            return
+        trucos_robo.antes_de_dano(self, p, dano)                 # antes del daño, salvo si acaba de incorporarse al núcleo
         if not getattr(self, "_riesgo_sin_testigo", False):
             p.activo = True                                      # solo un autor identificado provoca una respuesta contra él
         p.salud -= dano
@@ -724,6 +755,9 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         caos.peaton_muere(self, p, atropello)
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
+                if (not atropello and not defensa and not getattr(self, "_riesgo_sin_testigo", False)
+                        and getattr(self, "_cm_autor_npc", None) is None):
+                    self.sis.estilos.al_civil()
                 opina = self.sis.banda_viva.al_matar()           # a los tuyos que lo ven, les parece bien o mal (issue 139)
                 if opina:
                     self.decir(opina)
@@ -778,6 +812,9 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         self.cm_suceso("agresion", p.x, p.y, victima=p)
                     self.delito(2, tr("agresión"), victima=p)
+                    if (not atropello and not getattr(self, "_riesgo_sin_testigo", False)
+                            and getattr(self, "_cm_autor_npc", None) is None):
+                        self.sis.estilos.al_civil()
             elif not getattr(self, "_riesgo_sin_testigo", False):
                 self.rv_herido(p, atropello)
                 if not p.hostil:
@@ -785,6 +822,10 @@ class Combate:
                     p.estado = "ataca"
 
     def danar_jugador(self, dano, origen, *, atacante=None, causa=None):
+        if NE.unidos(self, atacante, self.j):
+            return
+        if PE.activa(self) and PE.sistema(self).recibir(dano, atacante=atacante):
+            return
         if infancia_activa(self) or espiritu.en_espiritu(self):
             return
         j = self.j
@@ -817,6 +858,8 @@ class Combate:
                 break
 
     def danar_vehiculo(self, v, dano, *, arma_jugador=False, responsable=None, autor=None, crecimiento_aplicado=False):
+        if self.sis.rutinas_vehiculos.no_danar(v, self.j if arma_jugador or responsable is True else autor):
+            return
         if (infancia_activa(self) or espiritu.observador(self)) and (arma_jugador or responsable is True or responsable is None and autor is None):
             return
         if v.ardiendo < 0:
@@ -917,17 +960,38 @@ class Combate:
                     self.herir_por_otro(p, 300, getattr(v, "_rn_autor", None))
                 else:
                     self.danar_persona(p, 300)
-        for q in getattr(v, "pasajeros", []):                    # los enemigos que venían dentro y no se habían bajado caen con él
+        for q in list(getattr(v, "pasajeros", [])):              # los supervivientes del núcleo abandonan el vehículo destruido
             if not q.muerto and not trucos_contacto.protegido(self, q):
                 if not jugador:
                     self.herir_por_otro(q, max(1, q.salud), getattr(v, "_rn_autor", None))
+                    if not q.muerto and NE.miembro(self, q):
+                        v.pasajeros.remove(q)
+                        q.x, q.y = x, y
+                        if q not in self.personas:
+                            self.personas.append(q)
                     continue
+                if NE.miembro(self, q):
+                    self.danar_persona(q, max(1, q.salud))
+                    if not q.muerto:
+                        v.pasajeros.remove(q)
+                        q.x, q.y = x, y
+                        if q not in self.personas:
+                            self.personas.append(q)
+                    continue
+                if NC.ultima_decision(self, q):
+                    continue  # La salida de supervivientes se encarga de este mismo pasajero.
                 trucos_robo.antes_de_dano(self, q, max(1, q.salud))
                 q.muerto = True
                 causas_combate.baja(self, q, True)
                 trucos_policia.baja(self, q, autor="jugador")
                 trucos_conflictos.baja(self, q, autor="jugador")
                 j.stats["enemigos"] += 1
+        for q in list(getattr(v, "pasajeros", [])):
+            if not q.muerto and NE.miembro(self, q):
+                v.pasajeros.remove(q)
+                q.x, q.y = x, y
+                if q not in self.personas:
+                    self.personas.append(q)
         if v.tag == "objetivo" and self.mision:
             self.mision["restos"] = (x, y)
         from .incendios_persistentes import FLAME_HEIGHT
@@ -1056,9 +1120,11 @@ class Combate:
             return
         j = self.j
         n = sum(1 for u in UMBRAL if j.puntos_busqueda >= u)
+        if not self.sv_policia_comun():
+            n = min(n, PM.tope_nivel(self.mundo))                # la policía de esta localidad no pasa de su nivel (policia_mapa.py)
         if n > j.estrellas:
             if j.estrellas == 0:
-                self.t_policia = 5.0 if not j.veh else 3.0          # la primera patrulla tarda en salir: da tiempo a reaccionar
+                self.t_policia = (5.0 if not j.veh else 3.0) + PM.de(self.mundo)["retraso"]      # la primera patrulla tarda en salir: da tiempo a reaccionar
                 self.patrulla_enviada = False
             self.son("estrella_sube", cat="interfaz")
             self.app.vibrar(0.5, 0.5, 250)
@@ -1067,7 +1133,8 @@ class Combate:
             motivo = getattr(self, "_ultimo_delito", None)
             por = tr(' Delito: {texto}.').format(texto=motivo[0]) if j.estrellas > 0 and motivo and self.t - motivo[1] < 10 else ""
             self._ultimo_delito = None
-            self.decir(tr('Nivel de búsqueda {n} de 5.{pista}').format(n=(n), pista=(pista)) + por + (" " + aviso if aviso else ""))
+            self.decir(tr('Nivel de búsqueda {n} de 5.{pista}').format(n=(n), pista=(pista)) + por + (" " + aviso if aviso else "")
+                       + self.sis.policia_equipo.pista_rendirse(j.estrellas, n))      # ya disparan: cómo rendirse (policia_equipo.py)
             j.estrellas = n
             self.pol_nivel_sube(n)                               # la radio de la policía da tu descripción (persecucion.py)
         j.estrellas = n
@@ -1102,7 +1169,7 @@ class Combate:
         if self.t_policia <= 0:
             self.t_policia = RITMO_PATRULLAS.get(n, 5.0)
             total = sum(1 for v in self.vehiculos if v.ia == "policia" and not v.muerto)
-            tope = PATRULLAS.get(n, 4) - (1 if self.cfg["dificultad"] == "facil" and n >= 3 else 0)
+            tope = PM.con_densidad(self.mundo, PATRULLAS.get(n, 4) - (1 if self.cfg["dificultad"] == "facil" and n >= 3 else 0))
             if total < tope and self.t_evasion < 6 and self.mundo.policia:
                 self._llegar_patrulla(x, y)
             self.patrulla_enviada = True
@@ -1149,13 +1216,13 @@ class Combate:
         self.pol_radio("radio_refuerzos", calle=self._pol_calle_de(x, y))      # la radio de la policía lo cuenta, si la oyes
 
     # ---------------------------------------------------------------- personas
-    def _andar_hacia(self, p, tx, ty, vel, dt):
+    def _andar_hacia(self, p, tx, ty, vel, dt, *, factor_paso=None):
         antes_obstaculo = (p.x, p.y)
         dx, dy = tx - p.x, ty - p.y
         d = math.hypot(dx, dy)
         if d < 0.1:
             return
-        paso = vel * dt * NN.paso_total(self, p)
+        paso = vel * dt * (NN.paso_total(self, p) if factor_paso is None else factor_paso)
         nx, ny = p.x + dx / d * paso, p.y + dy / d * paso
         if self.mundo.transitable(nx, ny):
             p.x, p.y = nx, ny
@@ -1201,6 +1268,8 @@ class Combate:
         vel_j = abs(j.veh.vel) if j.veh else 0.0
         for p in list(self.personas):
             NN.enlazar(self, p)
+            if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
+                continue
             if p.muerto:
                 continue
             if NN.oculto(self, p):
@@ -1237,12 +1306,18 @@ class Combate:
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
                 continue
+            if PE.activa(self) and PE.sistema(self).controlar_persona(p, dt):
+                continue
             if p.tipo == "policia" and self.agente_auxilia(p, dt):      # hay cerca alguien que te ha atacado: va a por él
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
                 continue
-            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self):   # un agente que estaba a otra cosa: ahora te buscan a ti
+            if p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self) and not NE.miembro(self, p):   # un agente que estaba a otra cosa: ahora te buscan a ti
                 p.hostil, p.estado = True, "ataca"
+            if getattr(p, "prision_id", None):
+                recinto = getattr(self, "_combate_interior", None)
+                if hasattr(recinto, "turno_prision") and recinto.turno_prision(p, dt):
+                    continue
             if NN.persona(self, p, dt):
                 continue
             if p.tipo == "policia" and j.estrellas == 0:
@@ -1307,10 +1382,14 @@ class Combate:
                     self._pos_perimetro(p, antes_obstaculo)
                 continue
             # ------------------------------------------------------ hostiles
+            if NE.miembro(self, p):
+                p.hostil = p.agresor = p.provocado = False
+                p.estado = "pasea" if p.bloque is not None else "quieto"
+                continue
             if getattr(p, "inofensivo", False):
                 continue
             if not p.activo:
-                if d < 42:
+                if d < 42 * self.sis.marli.deteccion():         # con El Velo de las Sombras te notan más de cerca (marli.py)
                     p.activo = True
                 else:
                     continue
@@ -1320,7 +1399,7 @@ class Combate:
                 p.avisado, p.hostil = True, False                # buena gente: te ha visto y te deja pasar mientras no le toques
                 continue
             if p.tipo == "banda" and not p.avisado:
-                if d > 26 or not ventanillas.ve_banda(self, d):
+                if d > 26 * self.sis.marli.deteccion() or not ventanillas.ve_banda(self, d):
                     antes_obstaculo = (p.x, p.y, p.u)
                     p.u += p.sentido * p.vel * dt * NN.paso_total(self, p)
                     self._pos_perimetro(p, antes_obstaculo)
@@ -1350,7 +1429,7 @@ class Combate:
                 self.marcar_agresor(p)
             if not equipo_especial.vision(self,p,j) or equipo_especial.turno_npc(self,p,dt):
                 continue
-            a = self.armas_d.get(p.arma or "punos", self.armas_d["punos"])
+            a = IN.arma(self, p)
             cuerpo = a["tipo"] == "cuerpo"
             alcance = a["alcance"] if cuerpo else min(a["alcance"], 30.0)
             arresto = p.tipo == "policia" and j.estrellas == 1
@@ -1381,19 +1460,25 @@ class Combate:
             if p.t_disparo > 0:
                 continue
             p.amartillado = False
+            if not IN.gastar(self, p, a):
+                p.t_disparo = max(.6, float(a.get("cadencia", 1)))
+                continue
+            p.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
+            if not cuerpo:
+                self.son(a["sonido"], xy=(p.x, p.y), ref=14, maxd=220, vol=0.9)
+                self.susto_por_tiros(p.x, p.y)
+                if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):
+                    continue
             self.marcar_agresor(p)                               # te ataca sin que tú le hayas tocado: lo tuyo ya es defensa propia
             trucos_robo.al_atacar(self, p)                        # antes de golpes, disparos fallidos y disparos devueltos
             p.ha_resistido = True
-            p.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
             if cuerpo:
                 self.son(a["sonido"], xy=(p.x, p.y), ref=4)
                 if self.amen_esquivado(p):
                     continue
-                if random.random() < 0.7 * NN.punteria_total(self, p):
+                if random.random() < 0.7 * self.sis.marli.esquiva() * NN.punteria_total(self, p):
                     self.danar_jugador(a["dano"] * 0.5, (p.x, p.y), atacante=p)
                 continue
-            self.son(a["sonido"], xy=(p.x, p.y), ref=14, maxd=220, vol=0.9)
-            self.susto_por_tiros(p.x, p.y)                       # también los tiros de los demás espantan a la gente
             if j.veh and "disparo_veh" not in j.recordado:       # la primera vez que te disparan yendo en un vehículo
                 j.recordado.append("disparo_veh")
                 self.son("notificacion", cat="interfaz")
@@ -1402,8 +1487,8 @@ class Combate:
                 continue
             if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):      # a veces apunta a uno de los tuyos (banda_heridos.py, foro 1047)
                 continue
-            prob = (getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
-                    * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p))
+            prob = (NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
+                    * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p) * self.sis.marli.esquiva())
             if j.agachado:
                 prob *= 0.45
             if j.veh:
@@ -1427,6 +1512,7 @@ class Combate:
     def actualizar_combate(self, dt):
         escena = self.mundo
         trucos_armas.paso(self, dt)
+        NC.contactos(self, dt)
         if self.transicion or self.mundo is not escena:
             return
         j = self.j
@@ -1443,8 +1529,12 @@ class Combate:
         espacio_contacto = trucos_contacto.espacio_ocupado(self)
         sostenido = ((pygame.K_LCTRL in t or pygame.K_RCTRL in t) if j.veh
                      else not espacio_contacto and not self.pesca and pygame.K_SPACE in t)
-        if not espiritu.observador(self) and (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
-            self.atacar()
+        if not espiritu.observador(self):
+            if puesto_fijo.techo(self) or puesto_fijo.quieto(self):
+                if sostenido:
+                    self.atacar()
+            elif (sostenido or self.rafaga_activa(bool(j.veh))) and trucos_mandos.repetir(self):
+                self.atacar()
         o = self.objetivo
         if o is not None:
             x, y = self.pos()
@@ -1480,6 +1570,16 @@ class Combate:
             self.quitar_vehiculo(v)
         self.objetivo = None
 
+    def _cuentas_saldadas(self, cogido=False):
+        """Te detienen, caes o vuelves a una misión fallida: la persecución se acaba y lo que aún iba de camino a la
+        policía (la llamada de quien vio un destrozo, el testigo que corría a denunciarte) ya no cuenta: si contara, al
+        salir de comisaría o del hospital, o al reintentar la misión, una llamada de antes te pondría otra vez en búsqueda.
+        Con «cogido» (detenid[o|a] o caíd[o|a] en una misión), al reintentarla hay ventaja antes de que vuelvan a buscarte."""
+        self.ventaja_al_volver = bool(cogido and self.mision)
+        self._fin_persecucion()
+        caos.olvidar_llamadas(self)
+        self._tm_soltar()
+
     def morir(self, *, causa=None):
         if infancia_activa(self):
             return
@@ -1493,12 +1593,13 @@ class Combate:
         j = self.j
         self.sv_al_morir()
         guerras_persistentes.muerte_jugador(self, causa)
+        self.sis.arsenal_red.al_caer("muerte")                  # el arma del armero de tu banda de jugadores vuelve al armero
         self.guerra_retirada(tr("Caes en mitad de la pelea."))       # si había una guerra de barrio en marcha, se acaba
         j.stats["muertes"] += 1
         self.son("mision_fallo", cat="interfaz")
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        self._fin_persecucion()
+        self._cuentas_saldadas(cogido=True)
         if self.vs_al_morir():                                   # con la muerte permanente: el testamento y tu heredero (vida_sigue.py)
             self.transicion = False
             if self.app.partida is not self:
@@ -1530,6 +1631,7 @@ class Combate:
         j.agachado = False
         continuacion_vida.preparar_hospital(self)
         continuacion_vida.horas_hospital(self)
+        self.despejar_escena()
         self.cancelar_gps()
 
         def fin():
@@ -1598,12 +1700,13 @@ class Combate:
             self._trato_policia()                                # con poca búsqueda y dinero en el bolsillo, se puede arreglar
             return
         self.transicion = True
+        self.sis.arsenal_red.al_caer("detenido")
         self.guerra_retirada(tr("Te detienen en mitad de la pelea."))
         j.stats["detenciones"] += 1
         self.son("esposas", cat="interfaz")
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        self._fin_persecucion()
+        self._cuentas_saldadas(cogido=True)
         if self.trabajo:
             self.terminar_trabajo(None)
         multa = min(j.dinero, max(self.precio("multa_minima", 100), j.dinero // 10))
@@ -1649,6 +1752,8 @@ class Combate:
             j.cargos_helicoptero = 0
         caos_euros, caos_txt = caos.al_detener(self)           # los destrozos que te reclama la aseguradora (caos.py, 1.8.4)
         multa += caos_euros
+        horas, multa, abogado_txt = self.sis.tratos_hampa.abogado_detencion(horas, multa, juez)      # el abogado de la banda (tratos_hampa.py)
+        caos_txt += abogado_txt
         c = self._reaparecer("comisaria")
         j.agachado = False
         self.pasar_horas(horas)

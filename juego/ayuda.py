@@ -29,6 +29,7 @@ TECLAS = {
         ("B", tr("pone el GPS y la baliza hacia lo último que dijo el radar. Si ya ibas a algún sitio, es un desvío: al subir a ese vehículo, llegar junto a esa persona, llegar a ese objeto o recogerlo, o llegar a ese lugar, "
               "el GPS vuelve solo a lo que llevabas, y lo dice")),
         ("F6", tr("cambia el filtro del radar: todo, lugares, vehículos, personas, objetos o tus marcadores")),
+        (tr("Mayúsculas F6"), tr("cambia el filtro del radar hacia atrás, al anterior")),
         ("L", tr("lista de lugares de la ciudad para marcar un destino. Dentro de un grupo, Tabulador cambia el orden: alfabético, o de más cerca a más lejos. "
               "Con los horarios de los locales, F2 dice el horario del lugar y si ahora está abierto; F1 lo dice también, tras la descripción")),
         ("G", tr("repite la indicación del GPS. En una misión, sin destino marcado, vuelve a marcar lo que pide la misión; sin misión, recupera el último destino que quitaste")),
@@ -66,8 +67,8 @@ TECLAS = {
         (tr("Control F7 y Control F8"), tr("callan la música y el ambiente un rato, para oír bien una conversación, y los devuelven")),
         ("F12", tr("pone una marca en el registro de la sesión. Púlsala cuando notes algo raro: así, quien revise el registro sabrá en qué momento fue")),
         (tr("Mayúsculas U"), tr("teletransportarte al objetivo o al GPS, con su truco: funciona a pie y sin abandonar el vehículo que ocupas")),
-        ("`", tr("con el truco de teletransporte, ir al objetivo o al GPS a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. U conserva sus controles normales")),
-        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero el objetivo Q, a pie o a bordo; sin Q usa el objeto del GPS. Sin selección externa convierte el vehículo ocupado. Una selección no disponible no vende tu vehículo. En una pantalla de viaje público sin vehículo ocupado convierte el viaje activo. Empieza desactivado")),
+        ("`", tr("con el truco de teletransporte, ir a la última selección expresa de Q, Tabulador o B, a pie o dentro del mismo vehículo, también con el motor apagado o antes de despegar. Sin selección usa el GPS o el destino del viaje; si la selección dejó de estar disponible, selecciona de nuevo. U conserva sus controles normales")),
+        (tr("Mayúsculas `"), tr("con su truco local, convertir una vez en dinero la última selección expresa de Q, Tabulador o B, a pie o a bordo. Sin selección externa convierte el vehículo ocupado o el viaje público activo. Una selección no disponible no vende tu vehículo: selecciona de nuevo. Empieza desactivado")),
         (tr("Escape"), tr("menú de pausa")),
     ],
     "pie": [
@@ -77,6 +78,8 @@ TECLAS = {
         (tr("Espacio"), tr("atacar o disparar. Con armas automáticas, mantenla pulsada; o, con el disparo automático con una pulsación de Opciones, una pulsación empieza la ráfaga y otra la para")),
         ("R", tr("recargar")),
         (tr("Mayúsculas R"), tr("el reproductor con auriculares, si lo has comprado: lo enciende y pasa de emisora, para oír la radio y tu música a pie. Una de las emisoras es apagado")),
+        (tr("Alt R"), tr("con el reproductor con auriculares puesto, vuelve a la emisora anterior")),
+        (tr("Alt punto y Alt coma"), tr("con los auriculares puestos en Mi música, pasan a la canción siguiente y a la anterior")),
         ("X", tr("agacharte o levantarte. Al agacharte te aciertan menos, pero vas más lento")),
         (tr("Mayúsculas X"), tr("ponerte a cubierto tras una pared o un vehículo parado, o salir. A cubierto te alcanzan mucho menos; si te mueves, sales")),
         (tr("Retroceso"), tr("tiempo lento: todo va más despacio mientras te quede concentración. Otra pulsación lo quita")),
@@ -98,7 +101,7 @@ TECLAS = {
                              "Lo que se ve te lo llevas si robas el coche; pulsándola otra vez enseguida, rompes la ventanilla y coges solo eso")),
     ],
     "coche": [
-        (tr("Movimiento en vehículos"), tr("en Opciones, Movimiento y conducción, eliges giros, que conserva los mandos habituales, o brújula, que dirige cada flecha hacia un punto cardinal. Dos flechas permiten ir en diagonal y Espacio frena. No cambia el movimiento a pie ni los mandos propios de las cabinas ferroviarias y las travesías aéreas")),
+        (tr("Movimiento en vehículos"), tr("Esta elección controla los vehículos que están en tierra, incluidos los aviones antes de despegar. Con giros se conserva la conducción habitual. Con brújula, arriba conduce al norte, abajo al sur, izquierda al oeste y derecha al este. La última flecha pulsada cambia inmediatamente el rumbo perpendicular sin perder velocidad; la opuesta frena hasta parar antes de invertir la marcha. Soltar conserva el rumbo y deja perder velocidad. Espacio frena. El motor, los choques, el combustible y los límites siguen funcionando. El piloto del GPS retoma sus mandos al soltar y el chófer conserva los suyos. Natación y vuelo tienen elecciones independientes. D solicita el despegue.")),
         (tr("Flecha arriba"), tr("con Movimiento en vehículos en giros, acelerar sin despegar. Con brújula, conducir hacia el norte")),
         (tr("Flecha abajo"), tr("con Movimiento en vehículos en giros, frenar y, parado, marcha atrás. Con brújula, conducir hacia el sur")),
         (tr("Espacio"), tr("freno de mano")),
@@ -269,6 +272,18 @@ TECLAS_OCIO = {
         ("D", tr("tus piezas y las suyas, con sus casillas")),
         ("F1", tr("estas teclas")),
     ],
+    "bingo": [
+        (tr("Intro"), tr("cantar lo que se juega ahora: línea, cuando tienes una fila entera, o bingo, cuando tienes el cartón entero")),
+        (tr("Espacio"), tr("marcar la última bola en tus cartones, si la opción del bingo dice que lo marcas tú")),
+        ("N", tr("la última bola y cuántas van")),
+        ("D", tr("lo que te falta en cada fila de todos tus cartones")),
+        (tr("Flecha arriba y flecha abajo"), tr("pasar de un cartón a otro: dice lo que te falta en ese")),
+        (tr("Flecha izquierda"), tr("las últimas bolas que han salido")),
+        (tr("Flecha derecha"), tr("pedir al locutor que espere, y seguir")),
+        (tr("Tabulador"), tr("qué se juega ahora, lo que paga y lo que llevas ganado")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("pulsado dos veces, dejar la partida: lo pagado no se devuelve")),
+    ],
     "karaoke": [
         (tr("Flecha izquierda, flecha arriba, flecha abajo y flecha derecha"), tr("la nota que acaba de sonar: izquierda, la grave; arriba o abajo, la del centro; derecha, la aguda")),
         (tr("Tabulador"), tr("las notas que llevas acertadas")),
@@ -387,7 +402,7 @@ TECLAS_TALLER = [
 # Cómo se llama cada juego en la ayuda y en la lista de teclas.
 TITULOS_OCIO = {"comunes": tr("En todos los juegos del tiempo libre"), "billar": tr("Billar"), "dardos": tr("Dardos"), "bolos": tr("Bolos"), "golf": tr("Golf"),
                 "tenis": tr("Tenis"), "pulsos": tr("Pulsos"), "caballos": tr("Carreras de caballos"), "caza": tr("Caza"), "pruebas": tr("Carreras deportivas"),
-                "ajedrez": tr("Ajedrez"), "karaoke": tr("Karaoke"), "pesca": tr("Concurso de pesca de los torneos"),
+                "ajedrez": tr("Ajedrez"), "bingo": tr("Bingo"), "karaoke": tr("Karaoke"), "pesca": tr("Concurso de pesca de los torneos"),
                 "duelo": tr("Duelo a navaja"), "grabacion": tr("Escuchar una grabación por capas"), "oido": tr("Juegos de oído de los rituales y las asignaturas")}
 
 INTRO = [

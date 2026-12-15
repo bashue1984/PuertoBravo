@@ -101,13 +101,13 @@ CLASES_SERIE = [
     {"id": "tranvia", "nombre": tr("el tranvía"), "masa": 35000, "largo": 0, "ancho": 0, "vel_mortal": 6, "mortal_pct": 85, "dano_ms": 12, "fractura_vel": 0, "fractura_pct": 100,
      "herida_pct": 100, "sonido": "atropello_pesado", "modelos": [], "motores": []},
     {"id": "pesado", "nombre": tr("un vehículo pesado"), "masa": 12000, "largo": 9, "ancho": 2.5, "vel_mortal": 8, "mortal_pct": 90, "dano_ms": 9, "fractura_vel": 3,
-     "fractura_pct": 85, "herida_pct": 100, "sonido": "atropello_pesado", "modelos": ["camion", "autobus", "bomberos", "grua", "blindado", "monster", "tractor"],
+     "fractura_pct": 85, "herida_pct": 100, "sonido": "atropello_pesado", "modelos": ["camion", "autobus", "bomberos", "grua", "blindado", "monster", "tractor", "autobus_electrico"],
      "motores": ["motor_camion", "motor_tractor"]},
     {"id": "furgoneta", "nombre": tr("una furgoneta"), "masa": 2600, "largo": 5.5, "ancho": 2.1, "vel_mortal": 14, "mortal_pct": 60, "dano_ms": 5, "fractura_vel": 6,
      "fractura_pct": 55, "herida_pct": 45, "sonido": "golpe", "modelos": ["furgoneta", "todoterreno", "pickup", "ambulancia", "furgon_asalto", "caravana", "heladero", "limusina"],
      "motores": ["motor_furgoneta"]},
     {"id": "turismo", "nombre": tr("un coche"), "masa": 1300, "largo": 4.6, "ancho": 1.9, "vel_mortal": 17, "mortal_pct": 50, "dano_ms": 4, "fractura_vel": 7, "fractura_pct": 45,
-     "herida_pct": 40, "sonido": "golpe", "modelos": [], "motores": ["motor_coche", "motor_deportivo"]},
+     "herida_pct": 40, "sonido": "golpe", "modelos": ["taxi_electrico", "coche_electrico"], "motores": ["motor_coche", "motor_deportivo"]},
     {"id": "moto", "nombre": tr("una moto"), "masa": 220, "largo": 2.2, "ancho": 0.9, "vel_mortal": 0, "mortal_pct": 0, "dano_ms": 2.2, "fractura_vel": 6, "fractura_pct": 55,
      "herida_pct": 50, "sonido": "golpe", "modelos": ["moto", "cross", "scooter", "quad", "buggy", "moto_rayo", "chopper", "trail", "ciclomotor",
      "moto_electrica"], "motores": ["motor_moto", "motor_chopper", "motor_electrico"]},
@@ -242,6 +242,21 @@ class VehiculosCalle:
         self.t_vc_sangra = 0.0
         self.t_vc_choque_voz = -9.0
         self.vc_ultimo_pie = None
+
+    def despejar_escena(self):
+        """Tras caer (horas en el hospital) o al volver a una misión: lo que dejó la pelea ya no está. Los restos de los
+        vehículos que ardían están apagados, y lo que soltaron los caídos (dinero, munición, armas) y los objetos de una
+        misión que ya no está en marcha, recogidos. Lo demás que hay en el suelo (objetos de valor, casquillos) sigue."""
+        for f in [f for f in self.vc_fuegos if f.get("restos")]:
+            self.vc_fuegos.remove(f)
+            if f.get("canal") is not None:
+                f["canal"].parar()
+        actual = (self.mision or {}).get("objeto")
+        for o in [o for o in self.objetos if o.tag == "botin" or (o.tipo == "mision" and o is not actual)]:
+            if o.canal is not None:
+                o.canal.parar()
+                o.canal = None
+            self.objetos.remove(o)
 
     def vc_cambio_mapa(self):
         from .incendios_persistentes import stop_audio
@@ -545,6 +560,8 @@ class VehiculosCalle:
         f = self.vc_incendio(v.x, v.y, tr("los restos de {vehiculo}").format(vehiculo=v.nombre.lower()), AJ("restos_segundos"),
                              responsable=getattr(v, "_rn_causa_jugador", None) is True,
                              autor=getattr(v, "_rn_autor", None), forzar=caida)
+        if f is not None:
+            f["restos"] = True
         if f is not None and f["d"] < 120:
             self.decir(frase("frases_restos", vehiculo=v.nombre.lower()))
 
@@ -877,7 +894,14 @@ class VehiculosCalle:
         m, mv = self.x_margen()
         v = self.j.veh
         vel = AJ("x_parado_vel") if vel is None else vel
-        return self._dist(l) <= radio * m and (v is None or abs(v.vel) < vel * mv)
+        # Solo la parada del servicio admite el acceso desde la calzada.
+        # La X libre conserva el margen elegido para objetos y vehículos.
+        t = self.trabajo
+        return ((v is None or abs(v.vel) < vel * mv)
+                and (self._dist(l) <= radio * m
+                     or (v is not None and t is not None and t.get("veh") is v and t.get("lugar") is l
+                         and t.get("tipo") in ("ambulancia", "grua")
+                         and self.truco_en_vehiculo_al_sitio() and self._parado_en(l, radio * m))))
 
     def x_donde(self, x, y):
         """A cuántos metros y hacia dónde queda (x, y), mirado desde el vehículo: delante, detrás, a la izquierda..."""
@@ -1038,9 +1062,18 @@ class VehiculosCalle:
                 return
             self.decir((desguace.frase_lleno() if n > 0 else desguace.por_que_no(o)), True)
             return
-        if l is not None and l.tipo == "taller":
-            if self.es_mio(o):
-                return self.decir(frase("frases_taller_tuyo", vehiculo=nombre), True)
+        from . import talleres
+        if l is not None and (l.tipo == "taller" or talleres.es_taller(self, l)):
+            if self.es_mio(o):                                   # el tuyo, averiado o no: se repara entrando a pie (menus_lugar._taller)
+                o.dejado_en = l.id
+                return self.decir(frase("frases_taller_tuyo", vehiculo=nombre) + " "
+                                  + tr("Bájate de la grúa y entra a pie en el taller: lo tienen en la puerta para repararlo."), True)
+            if talleres.activo(self) and talleres.es_mio(self, l):      # a tu taller: entra en la cola de tu próximo turno, como con el servicio de grúa
+                self.quitar_vehiculo(o)
+                self.tal_mio(l)["cola"].append(random.choice(talleres.AVERIAS)["id"])
+                return self.decir(talleres.AJ.frase("frases_auxilio_tuyo", coche=nombre), True)
+            if l.tipo != "taller":
+                return self.decir(frase("frases_soltar", vehiculo=nombre), True) if hablar else None
             self.quitar_vehiculo(o)
             n = int(AJ("grua_taller"))
             self.decir(frase("frases_taller", vehiculo=nombre, euros=n), True)
@@ -1049,6 +1082,11 @@ class VehiculosCalle:
             return
         if hablar:
             self.decir(frase("frases_soltar", vehiculo=nombre), True)
+
+    def vc_dejado_en(self, l, radio=30):
+        """Tu vehículo que dejaste con la grúa en la puerta del taller l, si sigue allí."""
+        return next((v for v in self.vehiculos if getattr(v, "dejado_en", None) == l.id and not v.muerto and v.ardiendo < 0
+                     and v is not self.j.veh and getattr(v, "remolcado_por", None) is None and v.dist(l.x, l.y) < radio), None)
 
     def _vc_poner_detras(self, g, o):
         rad = math.radians(g.rumbo)

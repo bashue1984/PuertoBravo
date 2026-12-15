@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Ruta de compra con coche": "Shopping route by car",
+    "Rutinas de propietarios de vehículos": "Vehicle owner routines",
+    "Cliente habitual de Paco": "Paco's regular customer",
+    "Radio para activar la presencia": "Presence activation radius",
+    "Distancia inicial al comercio": "Initial distance from the shop",
+    "Dinero inicial del propietario": "Owner's starting cash",
+    "Hambre inicial del propietario": "Owner's starting hunger",
+    "Espera mínima entre compras, en minutos del mundo": "Minimum wait between shopping trips, in world minutes",
+    "Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias.": "That vehicle belongs to a core member. You cannot take their belongings.",
+    "Activado": "Enabled",
+    "Modelo": "Model"
+  }
+}

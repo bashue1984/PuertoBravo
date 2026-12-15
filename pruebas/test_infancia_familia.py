@@ -12,6 +12,7 @@ from juego import mochila
 from juego.entidades import Jugador, Objeto, Persona
 from juego.calle import Calle
 from juego.partida import Partida
+from juego.nucleo import Nucleo
 
 
 class PartidaFamilia(mochila.Mochila):
@@ -23,10 +24,11 @@ class PartidaFamilia(mochila.Mochila):
         self.j = j or Jugador()
         if j is None:
             self.j.infancia.datos.update(fase="infancia", hogar="casa_abuela")
-        self.app = SimpleNamespace(enlace=None)
+        self.app = SimpleNamespace(enlace=None, partida=self)
+        self.sis = SimpleNamespace(nucleo=Nucleo(self))
         self.en_servidor = False
         self.dia, self.t = 1, 0
-        self.cfg = {"vida_realista": True, "velocidad_edad": 1,
+        self.cfg = {"epoca_presente": "pausa", "vida_realista": True, "velocidad_edad": 1,
                     "brotes_ficticios": False, "brotes_delictivos": False}
         self.trucos, self.mensajes, self.sonidos = set(), [], []
         self.personas, self.vehiculos, self.objetos = [], [], []
@@ -84,6 +86,7 @@ def familiares(s):
 def fallecer(s, rol="madre"):
     """Agota la agonía real de un cuerpo canónico; no fabrica su botín."""
     r = familiares(s)[rol]
+    r["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(r["cuerpo"], "vejez")
     C.paso(s.p, C.AGONIA_MINUTOS)
     F.actualizar(s)
@@ -116,6 +119,8 @@ def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypa
     f = familiares(s)
     madre = f["madre"]
     madre["cuerpo"]["limite_dias"] = 18 * C.ANIO + 1
+    # El caso requiere que decline. La aceptación se prueba con una partida completa.
+    monkeypatch.setattr(s.p.sis.nucleo, "_elige_nucleo", lambda c, afinidad: False)
     monkeypatch.setattr(C.random, "random", lambda: 1.0)
     s.p.dia += 1
 
@@ -125,6 +130,7 @@ def test_edad_nativa_llega_a_muerte_y_suelta_bienes_exactamente_una_vez(monkeypa
     C.paso(s.p, C.AGONIA_MINUTOS)
     F.actualizar(s)
 
+    assert madre["cuerpo"]["ultima_decision"] == "rechaza"
     assert madre["muerto"] and madre["cuerpo"]["muerto"]
     assert madre["fisico"]["dinero"] == 0
     assert madre["fisico"]["tr_bolsillo"]["objetos"] == []
@@ -271,6 +277,7 @@ def muerte_callejera(s):
 
     p.herir_por_otro = dano_natural
     p.voz_persona = lambda *args: None
+    C.cuerpo(p, q)["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(C.cuerpo(p, q), "vejez")
     antes = set(p.objetos)
     C.paso(p, C.AGONIA_MINUTOS)

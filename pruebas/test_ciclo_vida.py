@@ -92,10 +92,17 @@ def test_calendario_real_365_dias_edad_ajustable_y_apagado_sin_recuperacion_retr
     p = _base(robot, monkeypatch)
     q = _persona(p)
     e, c = C.estado(p), C.cuerpo(p, q)
+    # La enfermedad social sortea riesgos por identificador y fecha, al margen de C.random.random.
+    # El calendario se mide con dos personas sanas durante el año completo.
+    social = p.sis.salud_social
+    catalogo = [dict(d, riesgo=0) for d in social.catalogo()]
+    monkeypatch.setattr(social, "catalogo", lambda: catalogo)
+    social.estado(q)["fuma"] = False
     edad_j, edad_q, dia = C.edad(p), C.edad(p, q), p.dia
     p.cfg["velocidad_edad"] = velocidad
     p.pasar_horas(365 * 24)
     assert p.dia == dia + 365
+    assert not q.muerto and not c.get("muerto") and not c.get("desaparecido")
     assert C.edad(p) == pytest.approx(edad_j + velocidad)
     assert C.edad(p, q) == pytest.approx(edad_q + velocidad)
     assert c["marca"] == e["tiempo_edad"] == pytest.approx(365 * velocidad)

@@ -17,7 +17,7 @@ import random
 
 import pygame
 
-from . import talleres as T
+from . import talleres as T, taller_cliente as TC
 from . import taller_red as TR
 from . import mecanico_mas as MM, taller_pistas as TP
 from .talleres import AJ, euros, paso_txt
@@ -27,6 +27,8 @@ from . import desguace
 from . import genero
 from . import ayuda
 from . import sistemas
+from .taller_restaurar import (chatarras_hoy, precio_chatarra, precio_restaurado, menu_restaurar,
+                              vender_restaurado, quedar_restaurado, concesionarios, al_concesionario)
 from .menus_taller_auxilio import grua_averias, taller_destino, auxilio_reparado, menu_auxilio, remolque_entregado
 
 INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER)
@@ -64,6 +66,7 @@ class Turno:
         self.jefe = self.info["jefe"] or tr("tu jefe")
         self.companero = self.info["companero"] or tr("tu compañero")
         self.minutos = 0.0
+        self.instantaneos = 0
         self.n = 1 if suelto else self.rng.randint(*sorted((AJ.entero("coches_min"), AJ.entero("coches_max"))))
         if propio and not suelto:
             self.n += int(max(0.0, float(propio.get("fama", 50)) - AJ("coches_fama")) // 15)
@@ -126,9 +129,11 @@ class Turno:
     # ------------------------------------------------------------------ llega un coche
     def _modelo_nombre(self):
         if self.vehiculo == "tractor":
+            self.modelo_cliente = "tractor"
             return tr("tractor")
         ids = [m for m in MODELOS_CLIENTE if m in self.p.modelos] or list(self.p.modelos)[:1]
-        mo = self.p.modelos.get(self.rng.choice(ids)) if ids else None
+        self.modelo_cliente = self.rng.choice(ids) if ids else None
+        mo = self.p.modelos.get(self.modelo_cliente)
         return (mo or {}).get("nombre", tr("coche")).lower()
 
     def _elegir_averia(self):
@@ -173,6 +178,7 @@ class Turno:
         cl = self.cliente_fijo or self.rng.choices(T.CLIENTES, weights=pesos)[0]
         modelo = self._modelo_nombre()
         self.coche = c = self._coche(a, cl, modelo, remolcado)
+        c["modelo_id"] = self.modelo_cliente
         self.son("arranque" if self.vehiculo == "coche" else "motor_tractor", vol=0.5)
         if remolcado:
             partes = [tr("El {coche} que remolcaste con tu grúa está en la puerta. Su dueño llama por teléfono:").format(coche=modelo)]
@@ -660,7 +666,10 @@ class Turno:
             self.p.app.son("error")
             return AJ.frase("frases_bajar_antes", self.rng)
         self.son("ralenti_sano" if self.vehiculo == "coche" else "motor_tractor", vol=0.7)
-        self.gastar(5)
+        if c.get("instantaneo"):
+            self.instantaneos += 1
+        else:
+            self.gastar(5)
         olvido_antes, olvido_despues = ("", "") if c.get("red") else MM.al_probar(self)
         partes = [olvido_antes, AJ.frase("frases_prueba_final", self.rng)]
         if c.get("red"):
@@ -705,6 +714,7 @@ class Turno:
             if self.propio is not None:
                 self.p.tal_cambiar_fama(self.l, -AJ("fama_enfado") * 2)
         partes.append(olvido_despues)
+        partes.append(TC.abonar(self, c, contento))
         partes.append(MM.al_entregar(self, c, nota, contento))
         self.notas.append(max(0.0, min(100.0, nota)))
         self.atendidos += 1
@@ -868,7 +878,7 @@ class Turno:
                 cuenta = {pz["id"]: int(self.propio["piezas"].get(pz["id"], 0)) for pz in muestra}
             else:
                 cuenta = {pz["id"]: self.rng.randint(3, 9) for pz in muestra}
-                cuenta[muestra[0]["id"]] = self.rng.randint(0, 1)
+                cuenta[self.rng.choice(muestra)["id"]] = self.rng.randint(0, 1)      # la que escasea, en cualquier puesto de la lista
             t["cuenta"] = cuenta
             self.tarea = t
             return AJ.frase("frases_tarea_pedido", self.rng) + " " + tr("Intro para hacer el pedido.")
@@ -1082,10 +1092,14 @@ class PantallaTaller:
     def tecla(self, ev):
         k = ev.key
         t = self.turno
+        if k == pygame.K_f:
+            if not getattr(ev, "repeat", False):
+                return TC.entrar(self)
+            return
         if k == pygame.K_ESCAPE:
             return self.menu()
         if k == pygame.K_F1:
-            return self.decir(self.ayuda_txt())
+            return self.decir(self.ayuda_txt() + (" " + tr("Entrar en el vehículo del cliente, F") if TC.posible(t) else ""))
         if k == pygame.K_TAB:
             return self.decir(self.estado_txt())
         if k == pygame.K_n:
@@ -1253,6 +1267,8 @@ class PantallaTaller:
                Opcion(tr("El banco: dejar o coger herramientas"), hacer(lambda: MM.menu_banco(self)), callado=True,
                       ayuda=tr("Como la tecla B: lo que tienes a mano en el banco o el carrito.")),
                Opcion(tr("Subir o bajar el elevador"), hacer(lambda: self.decir(t.elevar())), callado=True, ayuda=tr("Como la tecla E."))]
+        if TC.posible(t):
+            mas.append(Opcion(tr("Entrar en el vehículo del cliente, F"), hacer(lambda: TC.entrar(self)), ayuda=tr("Pulsa F o Intro para revisar el vehículo sin salir del turno.")))
         if MM.puede_extra(t):
             mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
                               ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))
@@ -1357,7 +1373,10 @@ def terminar(p, t):
     orden = MM.revisar_orden(p, t)                               # la revisión del jefe: herramientas fuera, perdidas, orden
     nota = max(0, min(100, int(round(t.nota() + orden["nota"]))))
     horas = max(1.0, min(AJ("turno_horas") + 2, t.minutos / 60.0 if t.minutos else AJ("turno_horas") / 2))
-    p.pasar_horas(horas)
+    if t.instantaneos:
+        horas = max(0., t.minutos / 60.)
+    if horas > 0:
+        p.pasar_horas(horas)
     j.stats["turnos_taller"] = j.stats.get("turnos_taller", 0) + 1
     j.stats["coches_reparados"] = j.stats.get("coches_reparados", 0) + t.hechos
     p.son("jornada", cat="interfaz")
@@ -1463,7 +1482,7 @@ def opciones_pie(p, l, con_vehiculo=False):
         ops.append(Opcion(tr("Llevar el negocio: mecánicos, máquinas, piezas, precios y restauraciones"), lambda: menu_negocio(p, l),
                           ayuda=tr("Todo lo de tu taller: contratar mecánicos, comprar máquinas que abren trabajos, pedir piezas, poner precios y restaurar coches del desguace.")))
         if l.tipo != "taller" and not p.j.veh:                   # un taller comprado no tiene la puerta de reparar: tu vehículo, aparcado al lado
-            v = p.tu_vehiculo(30)
+            v = p.vc_dejado_en(l) or p.tu_vehiculo(30)          # el que trajiste con la grúa, o del que te has bajado
             if v is not None and not v.muerto and v.dist(l.x, l.y) < 30:
                 ops += opciones_vehiculo(p, l, v)
     else:
@@ -1774,144 +1793,3 @@ def precios(p, l):
     e = p.tal_mio(l)
     e["precios"] = T.PRECIOS[(T.PRECIOS.index(e["precios"]) + 1) % len(T.PRECIOS)] if e["precios"] in T.PRECIOS else "normales"
     p.decir(tr("Precios {pre}.").format(pre=PRECIOS_TXT.get(e["precios"], "")), True)
-
-
-# ============================================================================ restaurar coches
-def chatarras_hoy(p):
-    """Los tres coches que el desguace tiene hoy para restaurar, siempre los mismos en el día."""
-    cand = [mo for mo in p.datos.get("vehiculos", []) if int(mo.get("valor", 0) or 0) >= 1500 and not mo.get("barco") and not mo.get("vuela") and not mo.get("trabajo")]
-    rng = random.Random(f"{p.j.semilla}-chatarra-{p.dia}")
-    return rng.sample(cand, min(3, len(cand))) if cand else []
-
-
-def precio_chatarra(mo):
-    return max(100, int(int(mo.get("valor", 0) or 0) * AJ("chatarra_pct") / 100.0))
-
-
-def precio_restaurado(mo):
-    return int(int(mo.get("valor", 0) or 0) * AJ("restaurado_pct") / 100.0)
-
-
-def menu_restaurar(p, l):
-    app = p.app
-
-    def comprar(mo):
-        def f():
-            e = p.tal_mio(l)
-            if len(e["restauraciones"]) >= 3:
-                app.son("error")
-                return p.decir(tr("En tu taller no caben más coches a medio restaurar: acaba antes alguno."), True)
-            if not p.pagar_sin_fiar(precio_chatarra(mo)):
-                return None
-            e["restauraciones"].append({"modelo": mo["id"], "fases": [x for x in T.FASES_RESTAURACION if T.averia(x)], "dia": p.dia})
-            p.son("grua_cabrestante", cat="interfaz", vol=0.7)
-            p.decir(AJ.frase("frases_chatarra", coche=mo["nombre"], euros=euros(precio_chatarra(mo))), True)
-            m.refrescar(False)
-        return f
-
-    def trabajar(r):
-        def f():
-            fase = T.averia(r["fases"][0])
-            mo = p.modelos.get(r["modelo"]) or {"nombre": r["modelo"], "valor": 1000}
-            if fase["requiere"] and fase["requiere"] not in p.tal_maquinas(l):
-                app.son("error")
-                mq = T.maquina(fase["requiere"])
-                return p.decir(tr("Para {fase} hace falta {m} en tu taller.").format(fase=fase["nombre"].lower(), m=mq["nombre"].lower() if mq else fase["requiere"]), True)
-            coste = int(int(mo.get("valor", 0) or 0) * AJ("restaurar_piezas_pct") / 100.0)
-            if not p.pagar_sin_fiar(coste):
-                return None
-
-            def fin(t):
-                if not t.hechos:
-                    return tr("Lo dejas a medias. Las piezas ya las habías pagado.")
-                r["fases"].pop(0)
-                p.j.stats["fases_restauradas"] = p.j.stats.get("fases_restauradas", 0) + 1
-                if not r["fases"]:
-                    return AJ.frase("frases_restauracion_lista", coche=mo["nombre"])
-                return AJ.frase("frases_restauracion_fase", fase=_may(fase["nombre"]), coche=mo["nombre"], quedan=", ".join(T.averia(x)["nombre"].lower() for x in r["fases"]))
-            app.cerrar(m)
-            trabajo_suelto(p, l, fase, fin, coche=mo["nombre"].lower())
-        return f
-
-    def ops():
-        e = p.tal_mio(l)
-        lista = []
-        for r in list(e["restauraciones"]):
-            mo = p.modelos.get(r["modelo"]) or {"nombre": r["modelo"], "valor": 1000}
-            if r["fases"]:
-                fase = T.averia(r["fases"][0])
-                lista.append(Opcion(tr("{coche}: trabajar en {fase}. Quedan {n} fases").format(coche=mo["nombre"], fase=fase["nombre"].lower() if fase else "", n=len(r["fases"])), trabajar(r), callado=True,
-                                    ayuda=tr("Cada fase se trabaja como una reparación, paso a paso, y cuesta sus piezas.")))
-            else:
-                lista += [Opcion(tr("{coche} restaurado: venderlo por {euros}").format(coche=mo["nombre"], euros=euros(precio_restaurado(mo))), (lambda r=r: (vender_restaurado(p, l, r), m.refrescar(False))), callado=True,
-                                 ayuda=tr("Un coleccionista te lo compra al momento, por más de lo que vale nuevo.")),
-                          Opcion(tr("{coche} restaurado: quedártelo").format(coche=mo["nombre"]), (lambda r=r: (quedar_restaurado(p, l, r), m.refrescar(False))), callado=True,
-                                 ayuda=tr("Queda aparcado en la puerta, y es tuyo."))]
-                if concesionarios(p):
-                    lista.append(Opcion(tr("{coche} restaurado: llevarlo a tu concesionario").format(coche=mo["nombre"]), (lambda r=r: (al_concesionario(p, l, r), m.refrescar(False))), callado=True,
-                                        ayuda=tr("Pasa a la exposición de tu concesionario, como si lo hubieras comprado: lo vendes allí con tu margen.")))
-        for mo in chatarras_hoy(p):
-            lista.append(Opcion(tr("Comprar en el desguace un {coche} para restaurar: {euros}").format(coche=mo["nombre"], euros=euros(precio_chatarra(mo))), comprar(mo), callado=True,
-                                ayuda=tr("Llega hecho polvo. Restaurado vale {euros}. Hay que hacerle la carrocería, el motor, la pintura (con cabina) y el interior.").format(euros=euros(precio_restaurado(mo)))))
-        return lista
-    m = Menu(app, tr("Restaurar coches"), ops)
-    app.abrir(m)
-    return m
-
-
-def _quitar_restauracion(p, l, r):
-    e = p.tal_mio(l)
-    if r in e["restauraciones"]:
-        e["restauraciones"].remove(r)
-
-
-def vender_restaurado(p, l, r):
-    mo = p.modelos.get(r["modelo"]) or {"nombre": r["modelo"], "valor": 1000}
-    _quitar_restauracion(p, l, r)
-    n = precio_restaurado(mo)
-    p.j.stats["coches_restaurados"] = p.j.stats.get("coches_restaurados", 0) + 1
-    p.dar_dinero(n, tr("Vendes el {coche} restaurado").format(coche=mo["nombre"]))
-
-
-def quedar_restaurado(p, l, r):
-    _quitar_restauracion(p, l, r)
-    p.j.stats["coches_restaurados"] = p.j.stats.get("coches_restaurados", 0) + 1
-    if l.mapa == p.mundo.id:
-        x, y, d = p.mundo.plaza_junto_a(l)
-        p._despejar_plaza(x, y)
-        v = p.crear_vehiculo(r["modelo"], x, y, d, "aparcado")
-        p.hacer_mio(v, callar=True)
-        return p.decir(tr("El {coche} restaurado está aparcado en la puerta. Es tuyo.").format(coche=v.nombre), True)
-    return p.decir(tr("El {coche} restaurado te espera en la puerta del taller.").format(coche=(p.modelos.get(r["modelo"]) or {}).get("nombre", r["modelo"])), True)
-
-
-def concesionarios(p):
-    out = []
-    for lid in list(p.j.locales) + list(p.j.propiedades):
-        l = p.lug(lid)
-        if l is None or not (locales.clase_de(p, l) or {}).get("concesionario"):
-            continue
-        if locales.es_tomado(p, l) and (locales.estado(p, l) or {}).get("modo") == "propio":
-            out.append(l)
-        elif l.id in p.j.propiedades:
-            out.append(l)
-    return list(dict.fromkeys(out))
-
-
-def al_concesionario(p, l, r):
-    con = concesionarios(p)
-    if not con:
-        return None
-    c = con[0]
-    e = locales.estado(p, c) if locales.es_tomado(p, c) else locales.estado_comprado(p, c)
-    if len(e.setdefault("coches", [])) >= locales.AJC.entero("exposicion_max"):
-        p.app.son("error")
-        return p.decir(tr("La exposición de {c} está llena.").format(c=c.nombre), True)
-    _quitar_restauracion(p, l, r)
-    mo = p.modelos.get(r["modelo"]) or {"nombre": r["modelo"]}
-    e["coches"].append({"modelo": r["modelo"], "coste": int(precio_chatarra(mo) * AJ("concesionario_pct") / 100.0), "robado": False, "dano": 0})
-    p.j.stats["coches_restaurados"] = p.j.stats.get("coches_restaurados", 0) + 1
-    p.decir(tr("El {coche} restaurado ya está en la exposición de {c}.").format(coche=mo["nombre"], c=c.nombre), True)
-
-
-# ============================================================================ la grúa: coches averiados en la carretera

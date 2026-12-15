@@ -1,0 +1,580 @@
+{
+  "info": {
+    "nombre": "Puerto de las Campanas",
+    "autor": "Comunidad de Puerto Bravo",
+    "version": "1.0",
+    "formato": 2,
+    "sin_conexion": true,
+    "descripcion": "Un puerto pesquero donde cada barco tiene su propio toque de campana. Sigue la costa desde Puerto Bravo o llega en autobús, tren, avioneta o barco. Solo sin conexión. Con J puedes escuchar a dos cuadrillas de veteranos en Las Boyas y Las Arcadas."
+  },
+  "mapas": [
+    {
+      "id": "puerto_campanas",
+      "nombre": "Puerto de las Campanas",
+      "tipo": "pueblo",
+      "avenidas": [
+        "Ronda de las Nasas",
+        "Avenida de la Boya Roja",
+        "Avenida del Diapasón",
+        "Avenida de las Arcadas",
+        "Cuesta de los Ecos"
+      ],
+      "calles": [
+        "Paseo de las Amarras",
+        "Calle de las Redes Secas",
+        "Calle del Andén Viejo",
+        "Calle de los Moldes",
+        "Camino del Campanero"
+      ],
+      "barrios": [
+        {
+          "id": "pdc_boyas",
+          "nombre": "Las Boyas",
+          "i": [
+            0,
+            1
+          ],
+          "j": [
+            0,
+            1
+          ],
+          "ambiente": "amb_puerto",
+          "vehiculos": [
+            "furgoneta",
+            "pickup",
+            "bici",
+            "autobus"
+          ],
+          "descripcion": "Las Boyas. Cuando la niebla tapa el espigón, cada patrón reconoce la llamada de su familia desde el muelle. Las barcas contestan con su propia campana. La cuadrilla de veteranos El Último Relevo pasea alrededor de la manzana del embarcadero."
+        },
+        {
+          "id": "pdc_arcadas",
+          "nombre": "Las Arcadas",
+          "i": [
+            2,
+            3
+          ],
+          "j": [
+            0,
+            1
+          ],
+          "ambiente": "amb_playa",
+          "vehiculos": [
+            "taxi",
+            "utilitario",
+            "bici",
+            "scooter"
+          ],
+          "descripcion": "Las Arcadas. Los soportales de la plaza llevan el murmullo del mercado hasta la playa. A mediodía los vendedores guardan silencio para contar los barcos que vuelven. En la acera que rodea la plaza se reúnen los veteranos de Las Postales."
+        },
+        {
+          "id": "pdc_bronce",
+          "nombre": "Patios del Bronce",
+          "i": [
+            0,
+            1
+          ],
+          "j": [
+            2,
+            3
+          ],
+          "ambiente": "amb_industrial",
+          "vehiculos": [
+            "furgoneta",
+            "camion",
+            "utilitario"
+          ],
+          "descripcion": "Patios del Bronce. Aquí nacen las campanas de la flota. En las puertas de los talleres, cada aprendiz cuelga la primera que afinó sin ayuda."
+        },
+        {
+          "id": "pdc_ecos",
+          "nombre": "Altos del Eco",
+          "i": [
+            2,
+            3
+          ],
+          "j": [
+            2,
+            3
+          ],
+          "ambiente": "amb_residencial",
+          "vehiculos": [
+            "sedan",
+            "taxi",
+            "bici"
+          ],
+          "descripcion": "Altos del Eco. Entre las casas y la pista de vuelo hay un jardín desde el que se distinguen hasta los toques más suaves del puerto."
+        }
+      ],
+      "bloques": {
+        "0,0": "muelle",
+        "3,0": "arena",
+        "2,1": "plaza",
+        "2,3": "hierba"
+      },
+      "trafico": 5,
+      "peatones": 7,
+      "aparcados": true,
+      "lugares": [
+        {
+          "id": "pdc_salida",
+          "nombre": "Salida oeste, ruta costera de Puerto Bravo",
+          "tipo": "salida",
+          "bloque": [
+            0,
+            1
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "Tras el túnel del puerto empieza la carretera de los acantilados. Desemboca en la Ronda de Levante de Puerto Bravo.",
+          "a_mapa": "puerto_bravo",
+          "a_lugar": "pb_salida_campanas",
+          "km": 34,
+          "horas": 0.75
+        },
+        {
+          "id": "pdc_muelle",
+          "nombre": "Embarcadero de Las Boyas",
+          "tipo": "embarcadero",
+          "bloque": [
+            0,
+            0
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "Tres toques breves y uno largo. La tripulación del Mirlo ya está en casa. Aquí puedes alquilar una lancha o zarpar en tu barco.",
+          "a_mapa": "mar",
+          "a_lugar": "mar_campanas"
+        },
+        {
+          "id": "pdc_espigon",
+          "nombre": "Espigón de la Boya Roja",
+          "tipo": "pesca",
+          "bloque": [
+            0,
+            0
+          ],
+          "xy": [
+            20,
+            38
+          ],
+          "desc": "Un banco bajo de madera tiene muescas para apoyar la caña. La boya roja se mece al otro lado de los pilotes."
+        },
+        {
+          "id": "pdc_lonja",
+          "nombre": "Lonja del Mirlo",
+          "tipo": "pescaderia",
+          "bloque": [
+            1,
+            0
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "La familia del Mirlo compra la pesca del día y anota el peso en una pizarra que aún conserva el nombre del barco."
+        },
+        {
+          "id": "pdc_nautica",
+          "nombre": "Náutica Las Boyas",
+          "tipo": "nautica",
+          "bloque": [
+            1,
+            0
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "El dueño entrega cada barco en el embarcadero de Las Boyas, justo al oeste de la tienda.",
+          "embarcadero": "pdc_muelle"
+        },
+        {
+          "id": "pdc_estacion",
+          "nombre": "Estación de autobuses de Puerto de las Campanas",
+          "tipo": "estacion",
+          "bloque": [
+            1,
+            1
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "En el lado sur sale el autobús a Puerto Bravo. Para el tren, rodea la manzana hasta la entrada norte.",
+          "precio": 18,
+          "vehiculo": "autobus"
+        },
+        {
+          "id": "pdc_tren",
+          "nombre": "Estación de tren de Puerto de las Campanas",
+          "tipo": "tren",
+          "bloque": [
+            1,
+            1
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "El tren costero para al norte de la estación de autobuses. Sobre la taquilla cuelga la antigua campana del jefe de estación."
+        },
+        {
+          "id": "pdc_taxi",
+          "nombre": "Parada de taxis de Las Boyas",
+          "tipo": "taxi",
+          "bloque": [
+            1,
+            1
+          ],
+          "lado": "E",
+          "pos": 36,
+          "desc": "Los taxistas se turnan para recoger a quienes llegan en tren y autobús. En la marquesina hay un plano de los cuatro barrios.",
+          "vehiculo": "taxi"
+        },
+        {
+          "id": "pdc_hostal",
+          "nombre": "Hostal La Caracola",
+          "tipo": "hotel",
+          "bloque": [
+            2,
+            0
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "En la mesita de noche hay un cuaderno. Los huéspedes apuntan la hora a la que oyeron llegar al primer barco.",
+          "precio_noche": 28
+        },
+        {
+          "id": "pdc_cocina",
+          "nombre": "Casa de comidas El Relevo",
+          "tipo": "comida",
+          "bloque": [
+            2,
+            0
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "Las mesas se llenan al cambiar el turno de la lonja. La cocinera reserva la mesa del rincón para los que llegan tarde."
+        },
+        {
+          "id": "pdc_playa",
+          "nombre": "Playa de los Corchos",
+          "tipo": "pesca",
+          "bloque": [
+            3,
+            0
+          ],
+          "xy": [
+            36,
+            24
+          ],
+          "desc": "La arena forma una lengua estrecha detrás de las rocas. Desde la punta se puede pescar sin que estorben las redes del puerto."
+        },
+        {
+          "id": "pdc_plaza",
+          "nombre": "Fuente del Barco Perdido",
+          "tipo": "monumento",
+          "bloque": [
+            2,
+            1
+          ],
+          "xy": [
+            36,
+            36
+          ],
+          "desc": "Cuatro arcos rodean la fuente. Bajo el último, una placa recuerda al Mirlo, perdido tres días en la niebla antes de que su tripulación oyera la campana de casa.",
+          "sonido": "lugar_fuente"
+        },
+        {
+          "id": "pdc_tienda",
+          "nombre": "Colmado La Dársena",
+          "tipo": "tienda",
+          "bloque": [
+            3,
+            1
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "Tras el mostrador, una libreta guarda los pedidos que los vecinos recogerán al volver del muelle.",
+          "vende": [
+            "botiquin",
+            "pienso",
+            "walkman"
+          ]
+        },
+        {
+          "id": "pdc_banco",
+          "nombre": "Caja de Las Arcadas",
+          "tipo": "banco",
+          "bloque": [
+            3,
+            1
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "Antes de que hubiera banco, la cooperativa de pescadores pagaba aquí los jornales en sobres."
+        },
+        {
+          "id": "pdc_taller",
+          "nombre": "Taller Vuelta de Costa",
+          "tipo": "taller",
+          "bloque": [
+            0,
+            2
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "Un patio con espacio para maniobrar da acceso al taller. Los conductores de la línea costera traen aquí sus coches."
+        },
+        {
+          "id": "pdc_surtidor",
+          "nombre": "Estación de servicio El Molde",
+          "tipo": "tienda",
+          "bloque": [
+            0,
+            2
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "La última parada para repostar antes de salir hacia Puerto Bravo. La tienda también tiene un cajero.",
+          "surtidor": true,
+          "cajero": true,
+          "vende": [
+            "botiquin",
+            "pienso"
+          ]
+        },
+        {
+          "id": "pdc_fundicion",
+          "nombre": "Fundición de campanas El Mirlo",
+          "tipo": "negocio",
+          "bloque": [
+            1,
+            2
+          ],
+          "lado": "E",
+          "pos": 36,
+          "desc": "El taller que hizo la campana del Mirlo busca a quien lo compre. En el patio secan los moldes del próximo encargo.",
+          "sonido": "lugar_taller",
+          "precio": 24500,
+          "ingresos": 430
+        },
+        {
+          "id": "pdc_empleo",
+          "nombre": "Oficina de empleo de Patios del Bronce",
+          "tipo": "empleo",
+          "bloque": [
+            1,
+            2
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "Junto a la puerta, un tablón reúne las ofertas de trabajo. Dentro te ayudan a buscar tu primer oficio."
+        },
+        {
+          "id": "pdc_horno",
+          "nombre": "Panadería Los Aprendices",
+          "tipo": "tienda",
+          "bloque": [
+            1,
+            3
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "Del horno salen panecillos con forma de campana. Quienes empiezan temprano vienen a por el desayuno.",
+          "surtido": "panaderia"
+        },
+        {
+          "id": "pdc_salud",
+          "nombre": "Hospital de Altos del Eco",
+          "tipo": "hospital",
+          "bloque": [
+            2,
+            2
+          ],
+          "lado": "S",
+          "pos": 36,
+          "desc": "La entrada de urgencias queda frente al andén. En la sala de espera hay maquetas de barcos donadas por los vecinos.",
+          "vehiculo": "ambulancia"
+        },
+        {
+          "id": "pdc_casa",
+          "nombre": "Casa del Afinador",
+          "tipo": "casa",
+          "bloque": [
+            2,
+            2
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "Una casa en venta frente al jardín, con garaje y un balcón orientado al puerto.",
+          "precio": 13500,
+          "garaje": 1
+        },
+        {
+          "id": "pdc_jardin",
+          "nombre": "Jardín de los Cuatro Toques",
+          "tipo": "monumento",
+          "bloque": [
+            2,
+            3
+          ],
+          "xy": [
+            34,
+            38
+          ],
+          "desc": "Al pie de un banco se lee la señal del Mirlo. Tres toques breves y uno largo significan que ya están todos en casa.",
+          "sonido": "amb_parque"
+        },
+        {
+          "id": "pdc_farmacia",
+          "nombre": "Farmacia del Eco",
+          "tipo": "farmacia",
+          "bloque": [
+            3,
+            2
+          ],
+          "lado": "O",
+          "pos": 36,
+          "desc": "El personal del hospital cruza la avenida para recoger encargos en esta farmacia."
+        },
+        {
+          "id": "pdc_aerodromo",
+          "nombre": "Aeródromo de Puerto de las Campanas",
+          "tipo": "aeropuerto",
+          "bloque": [
+            3,
+            3
+          ],
+          "lado": "N",
+          "pos": 36,
+          "desc": "Una pista corta al final del Camino del Campanero. Aquí llegan las avionetas de línea y puedes alquilar una para pilotarla tú.",
+          "precio": 120,
+          "aerodromo": true
+        }
+      ],
+      "tren_eje": "H",
+      "tren_n": 2
+    }
+  ],
+  "lugares": [
+    {
+      "id": "pb_salida_campanas",
+      "nombre": "Salida este, ruta costera de Puerto de las Campanas",
+      "tipo": "salida",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        9,
+        2
+      ],
+      "lado": "E",
+      "pos": 36,
+      "desc": "La carretera sigue los acantilados hasta el barrio de Las Boyas, junto al puerto pesquero.",
+      "a_mapa": "puerto_campanas",
+      "a_lugar": "pdc_salida",
+      "km": 34,
+      "horas": 0.75
+    },
+    {
+      "id": "mar_campanas",
+      "nombre": "Bocana de Puerto de las Campanas",
+      "tipo": "muelle",
+      "mapa": "mar",
+      "xy": [
+        1000,
+        1440
+      ],
+      "desc": "Dos boyas señalan el canal entre Puerto Bravo y Cala Brava. Al fondo está el muelle de Las Boyas.",
+      "a_mapa": "puerto_campanas",
+      "a_lugar": "pdc_muelle"
+    }
+  ],
+  "rutinas_vehiculos": [
+    {
+      "id": "cliente_aprendices_1",
+      "nombre": "Cliente habitual de la Panadería Los Aprendices",
+      "mapa": "puerto_campanas",
+      "lugar": "pdc_horno",
+      "modelo": "utilitario",
+      "activo": true,
+      "radio_aparicion": 210,
+      "distancia_origen": 130,
+      "dinero_inicial": 40,
+      "hambre_inicial": 66,
+      "pausa_minutos": 75
+    }
+  ],
+  "interiores_fisicos": [
+    {
+      "id": "horno_aprendices",
+      "lugar": "pdc_horno",
+      "mapa": "puerto_campanas",
+      "nombre": "Interior de la Panadería Los Aprendices",
+      "x_min": 40,
+      "x_max": 60,
+      "y_min": 42,
+      "y_max": 58,
+      "celda": 1,
+      "radio_interaccion": 2,
+      "personal": "Dependiente de la Panadería Los Aprendices",
+      "personal_x": 55,
+      "personal_y": 57,
+      "obstaculos": [
+        {
+          "id": "isla",
+          "nombre": "Mesa central de pan y bollería",
+          "x_min": 46,
+          "x_max": 51,
+          "y_min": 48,
+          "y_max": 50
+        },
+        {
+          "id": "caja",
+          "nombre": "Mostrador junto a los hornos",
+          "x_min": 53,
+          "x_max": 58,
+          "y_min": 55,
+          "y_max": 56
+        }
+      ],
+      "puntos": [
+        {
+          "id": "salida",
+          "tipo": "salida",
+          "nombre": "Puerta a la calle",
+          "x": 50,
+          "y": 43
+        },
+        {
+          "id": "mostrador",
+          "tipo": "mostrador",
+          "nombre": "Mostrador y caja",
+          "x": 55,
+          "y": 53
+        },
+        {
+          "id": "pan",
+          "tipo": "estante",
+          "nombre": "Cestos de pan y bollería",
+          "x": 44,
+          "y": 49,
+          "pasillos": [
+            "panaderia"
+          ]
+        }
+      ],
+      "clientes": [
+        {
+          "x": 52,
+          "y": 53
+        },
+        {
+          "x": 50,
+          "y": 53
+        },
+        {
+          "x": 48,
+          "y": 53
+        },
+        {
+          "x": 46,
+          "y": 53
+        }
+      ],
+      "aproximaciones_max": 6
+    }
+  ]
+}

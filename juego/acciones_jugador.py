@@ -6,7 +6,7 @@ from .i18n import tr
 
 
 def recoger(self, o):
-    if espiritu.observador(self):
+    if getattr(o, "_recogido_por_vecino", False) or espiritu.observador(self):
         return
     if getattr(o, "tr_obstaculo", None) is not None:
         self.decir(o.nombre + ". " + tr("Usa Retirar tus pinchos y barreras del mapa en el menú de Trucos."))

@@ -4,7 +4,7 @@ import re
 import time
 from collections import deque
 
-from . import genero, palabras, registro
+from . import formato, genero, palabras, registro
 
 # Mientras repasas el historial, los mensajes que llegan no te llevan al final: si no, con el GPS o los partes del día
 # hablando, Re Pág se quedaba siempre en el mismo mensaje. Se deja de repasar al llegar al último o tras este rato quieto.
@@ -90,6 +90,7 @@ class Voz:
             return
         texto = genero.resolver(str(texto))          # «Bienvenid[o|a]» queda como le corresponde al protagonista
         texto = palabras.pulir(texto)                # en otro idioma, ninguna palabra suelta en español
+        texto = formato.en_moneda(texto)             # el dinero, en la moneda de donde estás (sin una propia, tal cual)
         if self.detalle == "poco":
             texto = resumir(texto)
         registro.voz(texto)
@@ -117,6 +118,7 @@ class Voz:
         """Para cuando suena una voz grabada: el texto no se lee, pero va al braille, al historial y al registro."""
         texto = genero.resolver(str(texto))
         texto = palabras.pulir(texto)
+        texto = formato.en_moneda(texto)
         registro.voz(texto)
         self._guardar(texto)
         if self.muda:

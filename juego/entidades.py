@@ -6,17 +6,28 @@ import random
 
 from .estado_loteria import EstadoLoteria
 from .estado_comunidad import EstadoComunidad
+from .estado_posesion import EstadoPosesion
 from .estado_deterioro import EstadoDeterioro
 from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
 from .estado_esquiva import EstadoEsquiva
-from .estado_carretera import EstadoCarretera
+from .estado_carretera import EstadoCarretera, EstadoContrabando
 from .estado_contenido import EstadoContenido
 from .estado_suenos_noche import EstadoSuenosNoche
-from .estado_evolucion import (EstadoApagones, EstadoBandaNegocios, EstadoBandaViva, EstadoSaludVida, EstadoMovilVivo, EstadoFiestasMas, EstadoCarnes, EstadoOficiosJugados, EstadoDeportes, EstadoMetas, EstadoAlquiler, EstadoFamiliaProta, EstadoReglasMundo, EstadoRoboCasas, EstadoBajosFondos, EstadoHeridas, EstadoNegociosVivos, EstadoPescaMas, EstadoCiudadMas, EstadoVidaMas, EstadoMundoVida, EstadoSonidoMas, EstadoHistoriaMas, EstadoAdultosCiudad, EstadoClientela, EstadoNegociosMas, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado,
-                               EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas)
+from .estado_funeraria import EstadoFuneraria
+from .estado_marli import EstadoMarli
+from .estado_vida_civica import EstadoEmergencias, EstadoInformante, EstadoJuicios
+from .estado_estilos import EstadoEstilos
+from .estado_relaciones import EstadoAdicciones, EstadoComplices, EstadoPadrinos
+from .estado_naturaleza import EstadoNaturaleza
+from .estado_asociacion import EstadoAsociacion
+from .estado_almacenes import EstadoAlmacenes
+from .estado_policia_equipo import EstadoPoliciaEquipo
+from .estado_vida_honrada import EstadoCharlaPasajeros, EstadoLicitaciones, EstadoPlantillaOficina, EstadoPuestoMercado
+from .estado_evolucion import (EstadoApagones, EstadoBandaNegocios, EstadoBandaViva, EstadoBandaEncargos, EstadoProteccionVecinos, EstadoSaludVida, EstadoMovilVivo, EstadoFiestasMas, EstadoCarnes, EstadoOficiosJugados, EstadoDeportes, EstadoMetas, EstadoAlquiler, EstadoFamiliaProta, EstadoReglasMundo, EstadoRoboCasas, EstadoBajosFondos, EstadoHeridas, EstadoNegociosVivos, EstadoPescaMas, EstadoCiudadMas, EstadoVidaMas, EstadoMundoVida, EstadoSonidoMas, EstadoHistoriaMas, EstadoAdultosCiudad, EstadoClientela, EstadoNegociosMas, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoIntereses, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado, EstadoLlamarEncargado, EstadoMercadoPrecios,
+                               EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas, EstadoTratosHampa)
 from .subsistemas import Estado
 from .estado_infancia import EstadoInfancia
 from .estado_cuidados_mayores import EstadoCuidadosMayores
@@ -42,6 +53,7 @@ class Jugador:
         self.mapa = "puerto_bravo"
         self.banco = 0
         self.comunidad = EstadoComunidad()
+        self.posesion = EstadoPosesion()
         self.infancia = EstadoInfancia()
         self.cuidados_mayores = EstadoCuidadosMayores()
         self.comercio_local = EstadoComercioLocal()
@@ -68,6 +80,7 @@ class Jugador:
         self.mascotas_mas = EstadoMascotasMas()   # tu perro que espera o vigila, su salud y tu gato (mascotas_mas.py)
         self.desgaste = EstadoDesgaste()     # armas sucias y averías de tus locales (desgaste.py)
         self.mercado_vivo = EstadoMercado()  # lo que has vendido estos días (mercado_vivo.py)
+        self.banco_intereses = EstadoIntereses()  # lo que te dio el banco la última medianoche (banco_intereses.py, issue 163)
         self.negocios_vida = EstadoNegocios()  # la plantilla, la especialidad y quién falta (negocios_vida.py)
         self.mundo_abierto = EstadoMundoAbierto()  # las localidades que ya se han abierto (mundo_abierto.py)
         self.deterioro = EstadoDeterioro()  # el último nivel de deterioro que se te ha dicho (estado_deterioro.py, issue 122)
@@ -94,11 +107,34 @@ class Jugador:
         self.salud_vida = EstadoSaludVida()           # enfermedades, seguro médico, muletas y cicatrices (salud.py, issue 141)
         self.banda_viva = EstadoBandaViva()           # la vida de tu banda: relaciones, avisos, romance y chófer (issue 139)
         self.banda_negocios = EstadoBandaNegocios()   # los turnos de los tuyos en tus negocios (banda_negocios.py, 1.8.6)
+        self.banda_encargos = EstadoBandaEncargos()   # los tuyos de encargo, su experiencia y el reparto (banda_encargos.py)
+        self.proteccion_vecinos = EstadoProteccionVecinos()   # la prensa y la ayuda de los barrios según lo que cobras (proteccion_vecinos.py)
         self.clientela = EstadoClientela()  # clientes, ventas, repartos y avisos de tus negocios (clientela.py, 1.8.6)
+        self.llamar_encargado = EstadoLlamarEncargado()  # las llamadas a tus encargados desde el móvil (llamar_encargado.py)
+        self.mercado_precios = EstadoMercadoPrecios()  # el mercado de casas, negocios, armas y vehículos (mercado_precios.py)
+        self.almacenes = EstadoAlmacenes()  # la gestión de stock: políticas, caja común, almacenes, fletes, limpieza y producción (gestion_locales.py)
         self.negocios_mas = EstadoNegociosMas()  # los negocios nuevos y los botes de las tragaperras (negocios_mas.py, 1.8.6)
         self.carretera = EstadoCarretera()  # el encargo de carga, las cuentas del camionero y el récord del parque de rampas (carretera.py)
+        self.contrabando = EstadoContrabando()  # la mercancía escondida en el tráiler, las deudas con las bandas y las trastiendas (contrabando_pesado.py)
         self.contenido = EstadoContenido()  # las liquidaciones, la escena privada y los negocios propios en línea (contenido_red.py)
         self.suenos_noche = EstadoSuenosNoche()  # qué has soñado y cuándo, y tu diario de sueños (suenos_noche.py)
+        self.funeraria = EstadoFuneraria()  # el coche fúnebre, el sepulturero, el taller de ataúdes y tu funeraria (issue 168)
+        self.tratos_hampa = EstadoTratosHampa()  # tu infiltrado en la comisaría, el abogado de la banda y el casino (tratos_hampa.py)
+        self.marli = EstadoMarli()  # Marli, la curandera de Fuentefría, sus protecciones y su historia (marli.py)
+        self.plantilla_oficina = EstadoPlantillaOficina()  # tus negocios en la bolsa de la Oficina de Empleo (plantilla_oficina.py)
+        self.licitaciones = EstadoLicitaciones()  # los concursos grandes de tu empresa (licitaciones.py)
+        self.charla_pasajeros = EstadoCharlaPasajeros()  # lo que oyes trabajando de taxista o de repartidor (charla_pasajeros.py)
+        self.puesto_mercado = EstadoPuestoMercado()  # tu puesto en el mercado y tu equipo (puesto_mercado.py)
+        self.policia_equipo = EstadoPoliciaEquipo()  # de agente: quién patrulla contigo, la cámara corporal, informes y denuncias (policia_equipo.py)
+        self.emergencias = EstadoEmergencias()  # las guardias de emergencias y los barrios que te conocen (emergencias.py)
+        self.juicios = EstadoJuicios()  # tu carrera en la sala: defensa, fiscal o juez (juicios_orales.py)
+        self.informante = EstadoInformante()  # las pruebas que llevas a la redacción y los expedientes (informante.py)
+        self.estilos = EstadoEstilos()  # el estilo de tu banda, de tu vida honrada y de tu policía, y lo que lleva cada uno (estilos.py)
+        self.adicciones = EstadoAdicciones()  # las adicciones de la gente de tu vida social: señales, apoyo, terapia (adicciones_pareja.py)
+        self.complices = EstadoComplices()  # lo que has hecho con tu gente al margen de la ley (pareja_complice.py)
+        self.padrinos = EstadoPadrinos()  # los padrinos y madrinas de tus ceremonias (padrinos.py)
+        self.naturaleza = EstadoNaturaleza()  # tu cuaderno de campo y tus paseos por la naturaleza (naturaleza.py)
+        self.asociacion = EstadoAsociacion()  # tu banda en la asociación de bandas: cuota, acuerdos, fondo y congresos (asociacion_bandas.py)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)

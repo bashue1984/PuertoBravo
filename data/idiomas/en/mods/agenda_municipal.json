@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Dos coaliciones del pleno se disputan el salón municipal. Los cocineros de la comunidad de fe El Faro y de la asociación laica El Patio apoyan a Mesa Larga para dar cenas. Los músicos de ambas asociaciones apoyan a Escena Abierta para celebrar un concierto. Piden el mismo turno.": "Two council coalitions want the same slot at the town hall. Cooks from the Beacon faith community and the secular Courtyard Association back the Long Table proposal for a community supper. Musicians from both groups back Open Stage and want to hold a concert.",
+    "Pagar el cambio de sala entre la cena y el concierto": "Pay the crew to reset the hall between supper and the concert",
+    "Mesa Larga servirá la cena y Escena Abierta dará el concierto después. El ayuntamiento pagará el cambio de sala.": "Long Table will serve supper, followed by an Open Stage concert. The council will pay the crew to reset the hall.",
+    "Reservar el salón para la cena y aplazar el concierto": "Book the hall for supper and postpone the concert",
+    "Mesa Larga conserva el salón para la cena. Escena Abierta buscará otra fecha para el concierto.": "Long Table has the hall for supper. Open Stage will seek another concert date.",
+    "Mantener el concierto y pagar envases para repartir las cenas": "Keep the concert and pay for takeaway supper boxes",
+    "Escena Abierta conserva la fecha. Mesa Larga repartirá las cenas para llevar con ayuda municipal.": "Open Stage keeps its concert date. Long Table will serve takeaway meals with council funding.",
+    "Dejar el turno sin asignar": "Leave the slot unallocated",
+    "El salón queda sin reservar. Mesa Larga y Escena Abierta pierden el turno que habían pedido.": "The hall remains unbooked. Long Table and Open Stage both lose their requested slot.",
+    "Los equipos de cocina y música de El Faro y El Patio piden el mismo salón para una cena y un concierto. ¿Cómo repartiría los turnos?": "The Beacon and Courtyard cooking and music teams want the same hall for supper and a concert. How would you allocate the slot?",
+    "Publicaría un horario compartido y contrataría a vecinos para preparar la sala": "Publish a shared timetable and hire local people to reset the hall",
+    "Daría prioridad al comedor y buscaría otra fecha para los músicos": "Give the supper team priority and find another date for the musicians",
+    "Respetaría la fecha del concierto y financiaría cenas para llevar": "Keep the concert date and fund takeaway suppers",
+    "En {loc}, venció el plazo. {resultado}": "In {loc}, the deadline passed. {resultado}",
+    "El pleno de {loc} ha decidido. {resultado}": "The council in {loc} has reached a decision. {resultado}",
+    "Dejaría que los dos equipos negociaran sin mi intervención": "Let the two teams negotiate without my involvement"
+  }
+}

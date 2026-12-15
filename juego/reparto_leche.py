@@ -58,6 +58,7 @@ class Solicitud:
     mochila: list
     configuracion: dict
     cantidad: int
+    vehiculo: object
 
 
 @registrar
@@ -230,17 +231,27 @@ class RepartoLeche(Subsistema):
         b["caja"] += t.get("reserva", 0)
         t["reserva"], t["estado"] = 0, estado
 
+    def _junto_al_local(self, l):
+        p, v = self.p, self.j.veh
+        if v is not None and (not p.truco_en_vehiculo_al_sitio() or v not in p.vehiculos or v.muerto):
+            return False
+        x, y = (v.x, v.y) if v is not None else (self.j.x, self.j.y)
+        if not all(isinstance(n, (int, float)) and math.isfinite(n) for n in (l.x, l.y, x, y)):
+            return False
+        if v is None:
+            return math.hypot(l.x - x, l.y - y) <= 7
+        return abs(v.vel) < 2.5 and p._cerca_lugar(l, x, y, 7)
+
     def aqui(self, l, *, jugador=None, cuerpo=None, mundo=None):
         p, j = self.p, self.j
         if (getattr(p.app, "partida", None) is not p or not necesidades_npc.local(p)
                 or jugador is not None and j is not jugador or mundo is not None and p.mundo is not mundo
                 or l is None or p.lugares.get(l.id) is not l or p.mundo.lugares.get(l.id) is not l
                 or p.mapas.get(p.mundo.id) is not p.mundo or l.mapa != p.mundo.id
-                or j.veh is not None or p.transicion or p.caida or j.salud <= 0
+                or p.transicion or p.caida or j.salud <= 0
                 or infancia_activa(p) or equipo_especial.incapacitado(p, j)
                 or movilidad_personal.activo(p) or IP.menor(p)
-                or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (l.x, l.y, j.x, j.y))
-                or math.hypot(l.x - j.x, l.y - j.y) > 7):
+                or not self._junto_al_local(l)):
             return False
         c = (getattr(j, "ciclo_vida", {}) or {}).get("jugador", {})
         if (c.get("edad_dias", 0) < 18 * C.ANIO or c.get("muerto") or c.get("desaparecido")
@@ -270,7 +281,7 @@ class RepartoLeche(Subsistema):
                       self.p.mundo, l, self.p.app.pila[-1], permiso, self.j.reparto_leche.datos,
                       b, copy.deepcopy(b), self.p.precio_producto(d, self.p.producto(c["producto"])),
                       int(c["salario"] * self.p.mult_trabajo("leche")), b["secuencia"], self.j.dinero, copy.deepcopy(self.j.encima), copy.deepcopy(self.j.mochila),
-                      copy.deepcopy(c), sum(x["cantidad"] for x in c["clientes"]))
+                      copy.deepcopy(c), sum(x["cantidad"] for x in c["clientes"]), self.j.veh)
         self._solicitudes[s] = False
         return s
 
@@ -278,6 +289,7 @@ class RepartoLeche(Subsistema):
         def igual():
             return (isinstance(s, Solicitud) and self._solicitudes.get(s) is False
                     and not self._contabilizando and s.lugar is l and s.jugador is self.j
+                    and s.vehiculo is self.j.veh
                     and s.generacion == self.j.stats.get("generacion", 0)
                     and s.datos is self.j.reparto_leche.datos and self._libro() is s.libro
                     and s.configuracion == self.configuracion()
@@ -292,7 +304,9 @@ class RepartoLeche(Subsistema):
         if not self._vigente(l, s):
             return self._resultado(False, "contexto")
         p, j = self.p, self.j
-        copia = copy.deepcopy(j)
+        # La contabilidad no debe clonar la furgoneta del mundo, sus
+        # pasajeros ni los canales de sonido activos de su motor.
+        copia = copy.deepcopy(j, {id(j.veh): j.veh} if j.veh is not None else {})
         avisos, restaurar = [], []
         caches = [(k, hasattr(p, k), getattr(p, k, None)) for k in ("_sucesion_actores", "_sucesion_empleados")]
         for k, _, _ in caches:
@@ -308,7 +322,8 @@ class RepartoLeche(Subsistema):
         try:
             p.j = copia
             cambiar(copia.reparto_leche.datos[self.configuracion()["id"]])
-            if (p.j is not copia or copia.stats.get("generacion", 0) != s.generacion
+            if (p.j is not copia or copia.veh is not s.vehiculo
+                    or copia.stats.get("generacion", 0) != s.generacion
                     or copia.ciclo_vida.get("jugador", {}).get("id") != s.cuerpo
                     or not self._valido(copia.reparto_leche.datos[self.configuracion()["id"]], self.configuracion())):
                 raise ValueError("identidad o cuentas cambiadas durante la contabilidad")

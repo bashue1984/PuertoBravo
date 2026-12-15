@@ -1,5 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
+from . import ediciones_frente
 import json
 import math
 import os
@@ -9,12 +10,13 @@ import time
 
 import zlib
 
-from . import NOMBRE, VERSION, ayuda, cifrado, i18n, packs, rutas
+from . import NOMBRE, VERSION, ayuda, categorias_lugar, cifrado, i18n, packs, rutas
 from . import mundo as M
-from . import menus_infancia, combate_sin_armas, menus_pertenencias_infancia
+from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertenencias_infancia
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
-from .menus import Dialogo, Menu, Opcion
+from .menus import Dialogo, Menu, Opcion, _llana
+from . import menus_clasificaciones
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
 from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, estado_ranura, ranura_libre, VACIA, DANADA, BUENA, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
@@ -34,6 +36,7 @@ def principal(app):
         lista += [
             Opcion(tr("Nueva partida"), lambda: __import__("juego.menus_vida", fromlist=["x"]).elegir_personaje(app),
                    ayuda=tr("Eliges con qué personaje juegas y empiezas la historia desde el principio. Tus partidas guardadas no se tocan.")),
+            *enlace_personaje.opcion_inicio(app),
             Opcion(tr("Nueva partida desde el nacimiento"), lambda: menus_infancia.elegir(app),
                    ayuda=tr("Empieza con una familia que te cuida, vive la escuela y llega después a la historia de adulto.")),
             Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una.")),
@@ -46,6 +49,9 @@ def principal(app):
             Opcion(tr("Jugar con amigos"), lambda: app.decir(tr("Para jugar con amigos, empieza o carga tu partida, abre el móvil con la tecla M y entra en Jugar con amigos. "
                                                         "Desde ahí puedes abrir tu partida, con o sin contraseña, y darles tu dirección, o unirte a la de un amigo."), True),
                    ayuda=tr("El propio juego monta el servidor en tu ordenador. No hace falta ningún programa más.")),
+            Opcion(tr("Clasificaciones"), lambda: menus_clasificaciones.principal(app),
+                   ayuda=tr("Las clasificaciones de tus partidas en este ordenador, sin verificar, y las de los servidores de tu lista, sin entrar en ellos. "
+                         "Cada tabla mide una cosa: la historia, la exploración, la fortuna, las carreras... Son solo honor.")),
             Opcion(tr("Aprender los sonidos del juego"), lambda: sonidos(app),
                    ayuda=tr("Escucha cada sonido del juego con su explicación: primero los más importantes y después todos, por grupos, con un buscador.")),
             Opcion(tr("Opciones"), lambda: opciones(app), ayuda=tr("Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.")),
@@ -154,18 +160,7 @@ def pausa(p):
 
 
 # ========================================================================== móvil
-GRUPOS = [(tr("Todos los lugares"), None), (tr("Mis casas y negocios"), "propio"), (tr("Sin visitar"), "nuevo"),
-          (tr("Tiendas y comida"), ("tienda", "comida", "pizzeria", "farmacia", "bar")), (tr("Armerías"), ("armeria",)),
-          (tr("Talleres y desguace"), ("taller", "desguace")), (tr("Casas y negocios en venta"), "venta"),
-          (tr("Servicios: hospital, comisaría y taxi"), ("hospital", "comisaria", "taxi", "periodico")),
-          (tr("Ocio: casino y carreras"), ("casino", "carrera")), (tr("Tiempo libre: bolera, deporte, apuestas y caza"), ("bolera", "club_deportivo", "apuestas", "coto")),
-          (tr("Monumentos y sitios de interés"), ("monumento",))]
-
-
-GRUPOS += [(tr("Viajes: carreteras, autobuses y embarcaderos"), ("salida", "estacion", "embarcadero", "muelle", "nautica")),
-           (tr("Bancos, gimnasios, cines y otros servicios"), ("banco", "gimnasio", "cine", "hotel", "ropa", "loteria", "empenos", "joyeria", "concesionario", "pescaderia", "taberna", "pesca")),
-           (tr("Negocios del crimen: nave, almacén y taller"), ("exportacion", "contrabando", "taller_armas")),
-           (tr("Obras: parcelas, urbanismo y materiales"), ("solar", "urbanismo", "inmobiliaria", "materiales", "obra_ajena", "edificio_ajeno"))]      # constructor.py, issue 91
+# Los grupos y los tipos de la L viven en vida.json (issues 188 y 189).
 
 
 def _salida_txt(app):
@@ -205,10 +200,53 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     from . import encuentros, mando as mando_
     app = p.app
     mundo = mapa or p.mundo
-    titulo = titulo or tr('Lugares de {nombre}').format(nombre=(mundo.nombre))
+    actual = p.mundo
+
+    def nombre_localidad(m):
+        epoca = getattr(m, "epoca", None)
+        if epoca == getattr(actual, "epoca", None):
+            return m.nombre
+        return tr("{nombre}, en {epoca}").format(nombre=m.nombre, epoca=str(epoca) if epoca else tr("el presente"))
+
+    titulo = titulo or tr('Lugares de {nombre}').format(nombre=nombre_localidad(mundo))
+
+    # La lista puede venir del móvil abierto en una casa, una visita o el módulo.
+    # Solo se quitan los menús que hay encima de la pantalla de origen.
+    origen = tuple(app.pila)
+    limite = len(origen)
+    while limite:
+        pantalla = origen[limite - 1]
+        if not isinstance(pantalla, Menu) or not pantalla.escapable or pantalla is getattr(p, "_jus_menu", None):
+            break
+        limite -= 1
+
+    def cerrar_lista(menu):
+        if app.partida is not p or p not in origen or tuple(app.pila[:len(origen)]) != origen:
+            return False
+        if mp not in app.pila or app.pila[-1] is not menu:
+            return False
+        pendientes = app.pila[limite:]
+        if any(not isinstance(s, Menu) or not s.escapable for s in pendientes):
+            return False
+        for s in reversed(pendientes):
+            # Al cerrarse, una capa puede abrir otro menú o cambiar de partida.
+            if app.partida is not p or not app.pila or app.pila[-1] is not s:
+                return False
+            app.cerrar(s)
+        if app.partida is not p or tuple(app.pila) != origen[:limite]:
+            return False
+        app.teclas.clear()
+        return True
+
+    def nombre_localidad(m):
+        """El nombre de otra localidad; si es de otra época que la tuya, con su época, para no confundir los mundos."""
+        epoca = getattr(m, "epoca", None)
+        if epoca == getattr(p.mundo, "epoca", None):
+            return m.nombre
+        return tr("{nombre}, en {epoca}").format(nombre=m.nombre, epoca=(str(epoca) if epoca else tr("el presente")))
 
     def otras_localidades():
-        ops = [Opcion(f"{m.nombre}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
+        ops = [Opcion(f"{nombre_localidad(m)}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
                       ayuda=tr("Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí."))
                for m in p.mapas.values() if m.id != p.mundo.id and m.tipo != "recinto"]
         app.abrir(Menu(app, tr("Otras localidades"), ops, intro=tr("El GPS te guiará hasta la carretera, la estación o el embarcadero que lleva allí")))
@@ -221,11 +259,32 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     def orden_txt():
         return tr("De más cerca a más lejos") if por_cercania() else tr("En orden alfabético")
 
-    def ordenados():
+    def ordenados(lugares):
         if por_cercania():
             x, y = p.pos()
-            return sorted(mundo.lugares.values(), key=lambda l: (math.hypot(l.x - x, l.y - y), l.nombre.lower()))
-        return sorted(mundo.lugares.values(), key=lambda l: l.nombre.lower())
+            return sorted(lugares, key=lambda l: (math.hypot(l.x - x, l.y - y), l.nombre.lower()))
+        return sorted(lugares, key=lambda l: l.nombre.lower())
+
+    class OpcionLugar(Opcion):
+        """Solo se calculan las indicaciones y el horario de la fila que se lee."""
+        def __init__(self, l, ir):
+            self.lugar = l
+            super().__init__(self.situar, ir)
+
+        def situar(self):
+            l = self.lugar
+            texto = p.situar(l.x, l.y, l.nombre) if aqui and p.mundo is mundo else l.nombre
+            return texto if l.id in p.j.visitados else texto + tr(", sin visitar")
+
+        @property
+        def ayuda(self):
+            horario = encuentros.horario_consulta(p, self.lugar)
+            desc = self._ayuda or self.lugar.desc
+            return f"{desc} {horario}" if horario else desc
+
+        @ayuda.setter
+        def ayuda(self, texto):
+            self._ayuda = texto
 
     class MenuLugares(Menu):
         """Un grupo de la lista: el Tabulador, o el botón Vista del mando, cambia el orden y lo deja apuntado en Opciones."""
@@ -245,7 +304,21 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
                     _dice_menu_l(horario)
                 return
             if ev.key != pygame.K_TAB:
-                return super().tecla(ev)
+                # Saltar por inicial no necesita calcular la distancia de cada lugar descartado.
+                letra = _llana((getattr(ev, "unicode", "") or "")[:1])
+                if not letra or not letra.isalnum():
+                    return super().tecla(ev)
+                n = len(self.opciones)
+                for d in range(1, n + 1):
+                    q = (self.i + d) % n
+                    op = self.opciones[q]
+                    texto = op.lugar.nombre if isinstance(op, OpcionLugar) else op.texto
+                    if _llana(texto[:1]) == letra:
+                        app.son("menu_mover")
+                        self.i = q
+                        self.leer()
+                        break
+                return
             if not aqui:
                 app.son("error")
                 _dice_menu_l(tr("Los lugares de otra localidad van siempre en orden alfabético: desde aquí, la distancia no dice nada."))
@@ -260,45 +333,44 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     def _dice_menu_l(texto):
         app.decir_menu(texto)
 
-    def abrir_grupo(nombre, filtro):
+    cats = categorias_lugar.para(p.datos, mundo)
+    por_grupo = categorias_lugar.agrupar(p, mundo.lugares.values(), cats)
+
+    def abrir_grupo(nombre, cat):
+        if app.partida is not p or p.mundo is not actual or not app.pila or app.pila[-1] is not mp:
+            return
+
+        def existe(l):
+            return p.mundo is actual and p.mapas.get(mundo.id) is mundo and mundo.lugares.get(l.id) is l
+
         def ops():
             lista = []
-            for l in ordenados():
-                if filtro == "propio" and l.id not in p.j.propiedades and l.tipo != "casa_pareja":     # y la casa de tu pareja que conoces (mudanza.py)
-                    continue
-                if filtro == "nuevo" and l.id in p.j.visitados:
-                    continue
-                if filtro == "venta" and (l.tipo not in ("casa", "negocio") or l.id in p.j.propiedades):    # lo tuyo ya no está en venta
-                    continue
-                if isinstance(filtro, tuple) and l.tipo not in filtro:
-                    continue
-                marca = "" if l.id in p.j.visitados else tr(", sin visitar")
-
+            for l in ordenados(por_grupo[cat["id"]]):
                 def ir(l=l):
-                    while len(app.pila) > 1 and app.pila[-1] is not p:
-                        app.pila.pop()
-                    app.teclas.clear()
+                    if not existe(l) or not cerrar_lista(mg) or not existe(l):
+                        return
                     if al_elegir:
                         al_elegir(l)
                     else:
-                        p.gps_a_lugar(l)
-                texto = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else l.nombre
-                horario = encuentros.horario_consulta(p, l)
-                op = Opcion(texto + marca, ir, ayuda=(f"{l.desc} {horario}" if horario else l.desc))
-                op.lugar = l
-                lista.append(op)
+                        p.gps_a_lugar(l, elegido=True)
+                lista.append(OpcionLugar(l, ir))
             return lista or [Opcion(tr("No hay ningún lugar en esta lista"), ayuda=tr("En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares."))]
         mg = MenuLugares(app, nombre, ops, intro=orden_txt() + tr(". Pulsa una letra para saltar, Intro para elegir, F1 para la descripción y Tabulador para cambiar el orden"))
         app.abrir(mg)
-    grupos = [Opcion(n, (lambda n=n, f=f: abrir_grupo(n, f)),
-                     ayuda=tr("Los lugares de este grupo, con dónde está cada uno, en orden alfabético o de más cerca a más lejos, según Opciones, Orientación y avisos. "
-                              "Dentro, el Tabulador cambia el orden. Sobre un lugar, F1 dice cómo es.")) for n, f in GRUPOS]
+    ayuda_grupo = tr("Los lugares de este grupo, con dónde está cada uno, en orden alfabético o de más cerca a más lejos, según Opciones, Orientación y avisos. "
+                     "Dentro, el Tabulador cambia el orden. Sobre un lugar, F1 dice cómo es.")
+    grupos = []
+    for c in cats:
+        nombre = str(c.get("nombre") or c["id"])
+        cuantos = len(por_grupo[c["id"]])
+        if c.get("ocultar_vacia") and not cuantos:
+            continue
+        texto = tr("{grupo}, {n}").format(grupo=nombre, n=cuantos) if p.cfg["cuenta_lugares"] else nombre
+        grupos.append(Opcion(texto, lambda nombre=nombre, c=c: abrir_grupo(nombre, c), ayuda=str(c.get("ayuda") or "") or ayuda_grupo))
     if al_elegir is None and mapa is None and (p.mision or p.trabajo):
         def al_objetivo():
-            while len(app.pila) > 1 and app.pila[-1] is not p:
-                app.pila.pop()
-            app.teclas.clear()
-            p.enfocar_objetivo()
+            if cerrar_lista(mp):
+                p.enfocar_objetivo()
         grupos.insert(0, Opcion(lambda: tr("Objetivo de la misión. ") + (p.objetivo_posicion_txt() or tr("Pulsa Intro para oír qué toca ahora.")), al_objetivo,
                                 ayuda=tr("El sitio, el vehículo o la persona que pide ahora la misión o el trabajo, con su nombre tal como sale en el mapa. Intro lo marca en el GPS, dejando cualquier desvío. "
                                       "Sin abrir esta lista se hace con Mayúsculas O.")))
@@ -340,6 +412,8 @@ def menu_armas(p, al_elegir=None):
         if ident in j.armas:
             a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
             t = tr("Combate sin armas") + ": " + a["nombre"] if ident == "punos" else a["nombre"]
+            if ident != "punos" and p.datos.get("coleccion_frente"):
+                t = ediciones_frente.nombre(p, a)
             if a.get("vigilancia"):
                 t += ", " + municion_txt(a, j.armas[ident])
             elif a["tipo"] in ("fuego", "explosivo"):
@@ -347,6 +421,9 @@ def menu_armas(p, al_elegir=None):
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
             ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
+    if p.datos.get("coleccion_frente"):
+        ops += ediciones_frente.opcion(p)
+    ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
     m.i = next((k for k, i in enumerate([i for i in p.orden_armas if i in j.armas]) if i == j.arma), 0)

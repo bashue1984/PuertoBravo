@@ -1,4 +1,4 @@
-"""Publish only verified manual 1.8.6.1 packages; never alter the updater channel."""
+"""Publish verified manual downloads while leaving the updater channel unchanged."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -13,10 +13,11 @@ import sys
 from herramientas.github_publicacion import ApiError, Github, PREFIX, REPOSITORY
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.8.6.1"
-BASE_VERSION = "1.8.6"
-PREVIOUS_VERSION = "1.8.5.8"
+VERSION = "1.8.7.1"
+BASE_VERSION = "1.8.7"
+PREVIOUS_VERSION = "1.8.6.1"
 TAG = "cheats-v" + VERSION
+NOTES_FILE = ROOT / "docs" / ("manual-release-" + VERSION + ".md")
 BRANCH = "community/next-update"
 KINDS = ("windows-x64", "portable", "source")
 RECEIPT = "release-receipt.json"
@@ -188,7 +189,7 @@ def verified_packages(directory, receipt_sha256, ctx, candidate_sha256):
 
 def release_body(report, receipt_sha256):
     return (report["notes"].strip() + "\n\n"
-            "Manual packages only. The cheats-stable channel is unchanged; automatic updates do not yet advertise 1.8.6.1.\n\n"
+            f"Manual packages only. The cheats-stable channel is unchanged; automatic updates do not yet advertise {VERSION}.\n\n"
             "Source: https://github.com/" + REPOSITORY + "/commit/" + report["source_sha"] + "\n"
             "Candidate run: https://github.com/" + REPOSITORY + "/actions/runs/" + report["run_id"] + "\n"
             "Candidate attempt: " + report["run_attempt"] + "\n"
@@ -335,7 +336,7 @@ def prepare(api, ctx, args):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if head != ctx["source_sha"]:
         raise ValueError("The publication checkout differs from candidate source")
-    notes = regular(ROOT / "docs/manual-release-1.8.6.1.md")
+    notes = regular(NOTES_FILE)
     note_copy = Path(os.environ["RUNNER_TEMP"]) / "puertobravo-release-notes.txt"
     if note_copy.exists():
         raise FileExistsError("Release notes staging already exists")

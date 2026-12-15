@@ -15,7 +15,7 @@ import random
 import pygame
 
 from juego import carretera as C, carretera_viaje as CV, config, menus_carretera, menus_lugares, mundo as M, parque_rampas as PR, sintesis, sistemas
-from juego import catalogo_sonidos, opciones_dep as dep, packs, rutas
+from juego import catalogo_sonidos, opciones_dep as dep, packs, piloto_vehiculos, rutas
 from juego.enlinea import huella_datos
 from juego.menus import Menu
 from ayudas import al_juego, elegir, partida, texto
@@ -606,6 +606,25 @@ def test_el_piloto_del_gps_lleva_el_barco_sin_trucos(robot):
     assert (v.x, v.y) != antes
 
 
+def test_el_timon_manual_espera_a_la_y_y_no_sigue_un_destino_de_otro_mapa(robot):
+    p = partida(robot)
+    v = _en_el_mar(p)
+    robot.tecla(pygame.K_y)
+    robot.frames(8)
+    pil = piloto_vehiculos.de(v)
+    assert pil.estado == "navega" and pil.ruta
+    robot.frames(2, mantener=(pygame.K_LEFT,))
+    robot.frames(2)
+    assert pil.estado == "cancelado" and pil.motivo == "mano"
+    robot.tecla(pygame.K_y)
+    robot.frames(2)
+    assert p.cfg["piloto_gps"] and pil.estado == "navega"
+    p.gps["mapa"] = "puerto_bravo"
+    antes = (v.x, v.y)
+    assert not p.truco_pilotar(v, 0.1, frozenset())
+    assert (v.x, v.y) == antes and v.vel == 0 and pil.estado == "cancelado"
+
+
 def test_sin_la_opcion_el_barco_no_va_solo(robot):
     p = partida(robot)
     p.cfg["piloto_todos"] = False
@@ -625,5 +644,9 @@ def test_el_piloto_del_gps_vuela_el_helicoptero_hasta_el_destino(robot):
     p.fijar_gps(x + 200, y, "Destino", callar=True)
     robot.tecla(pygame.K_y)
     assert "vuela solo hasta el destino" in robot.dicho()
+    robot.frames(10)
+    assert v.fase == "tierra" and v.alt == 0 and (v.x, v.y) == (x, y)
+    robot.tecla(pygame.K_d)  # incluso en el vuelo sencillo la Y no debe despegar por su cuenta
     robot.frames(150)
+    assert v.fase == "vuelo" and v.alt > 0
     assert v.x > x + 20

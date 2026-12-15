@@ -48,6 +48,7 @@ AJ = Ajustes("justicia", {
     "conducta_inicial": 50, "conducta_dia": 2, "conducta_redencion": 60, "redencion_dia": 0.5,
     "taller_horas": 4, "taller_paga": 12, "taller_conducta": 2, "taller_certificado": 5, "patio_horas": 2, "comedor_horas": 1, "comedor_animo": 2,
     "charla_confianza": 6, "favor_confianza": 15, "favor_riesgo": 20, "favor_conducta": 15, "rechazo_confianza": 3,
+    "favor_bueno_dias": 1, "favor_bueno_conducta": 5, "donacion_base_euros": 1000, "donacion_dias": 7,
     "banda_confianza": 40, "fuga_confianza": 60, "contacto_confianza": 50, "presos_patio": 4,
     "pelea_pct": 15, "pelea_banda_extra": 10, "pelea_ayuda_banda": 20, "pelea_pillado": 50, "pelea_conducta": 20, "pelea_dano": 20, "pelea_animo": 6,
     "aislamiento_dias": 2, "aviso_conducta": 5, "aviso_confianza": 5,
@@ -351,6 +352,17 @@ class Justicia:
     def jus_causa(self):
         return self.jus().get("causa") if activo(self) else None
 
+    def jus_tras_rebobinar(self, actual, copia):
+        """Al reintentar una misión, el jugador vuelve a como estaba al empezarla o en el punto de control, pero lo de la
+        justicia no se deshace: la causa, la cárcel, la fuga y el sumario son los de ahora («actual»). Solo la fianza
+        pagada después de la copia se da por devuelta, porque el dinero ya vuelve con la copia: si no, se cobraría dos
+        veces al acabar el juicio."""
+        self.j.justicia = actual
+        c = actual.get("causa") if isinstance(actual, dict) else None
+        if c and c.get("pagada"):
+            antes = ((copia.get("justicia") or {}).get("causa") or {}) if isinstance(copia, dict) else {}
+            c["pagada"] = min(int(c["pagada"]), int(antes.get("pagada", 0) or 0)) if antes.get("id") == c.get("id") else 0
+
     def jus_buscado(self):
         """¿Te busca la justicia aunque no te busque una patrulla? Fugad[o|a] o en rebeldía: no hay multa que lo arregle."""
         d = self.jus()
@@ -519,11 +531,15 @@ class Justicia:
         rebaja, absol = a["rebaja"], a["absolucion"]
         if c.get("abogado") == "confianza":
             rebaja, absol = AJ("confianza_rebaja"), AJ("confianza_absolucion")
+        elif c.get("abogado") == "banda":                        # el abogado de la banda (tratos_hampa.py)
+            rebaja, absol = self.sis.tratos_hampa.defensa()
         return rebaja, absol
 
     def jus_abogado_nombre(self, c):
         if c.get("abogado") == "confianza":
             return tr("tu abogado de confianza")
+        if c.get("abogado") == "banda":
+            return self.sis.tratos_hampa.abogado_nombre()
         a = abogado_def(c.get("abogado")) or abogado_def("oficio") or ABOGADOS[0]
         return a["nombre"]
 
@@ -573,6 +589,8 @@ class Justicia:
             if not self.hon_abogado():
                 return False
             c["abogado"] = "confianza"
+        elif ident == "banda":                                   # dice él mismo cómo te saca (tratos_hampa.py)
+            return self.sis.tratos_hampa.abogado_en_causa(c)
         else:
             a = abogado_def(ident)
             if a is None or (a["precio"] and not self.jus_cobrar(a["precio"])):
@@ -740,7 +758,7 @@ class Justicia:
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
         presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
-        if _prision_prologo(self):
+        if _prision_prologo(self) or (self.jus_preso() or {}).get("recinto_prision"):
             registros = getattr(self.j, "ciclo_vida", {}).get("sociales", {})
             presos = [x for x in presos if not any(
                 registros.get("prision:" + x["id"], {}).get(k)

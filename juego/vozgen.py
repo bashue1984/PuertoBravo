@@ -32,6 +32,7 @@ import threading
 import time
 
 from . import genero, i18n, registro, rutas
+from . import reparto as reparto_mision
 from .rutas_audio import sistema as _ruta_fs, abrir as _abrir_audio
 
 PROTA = tr("Dani")                                       # con este nombre figuran en los datos las frases del protagonista
@@ -529,19 +530,40 @@ def pendientes(pj, misiones, rep=None):
         for k, paso in enumerate(m.get("pasos", [])):
             if paso.get("tipo") != "dialogo":
                 continue
+            escena = reparto_mision.Escena(m, paso) if reparto_mision.declara(m, paso) else None
+            if escena is not None and not escena.del_jugador:  # un protagonista fijo o un narrador: nada nombra a quien juega
+                continue
             for n, linea in enumerate(paso.get("lineas", [])):
                 quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
                 texto = texto_en_idioma(texto)
-                if not isinstance(texto, str) or not nombra(texto):
+                mira = texto if escena is None else escena.para_forma(quien, texto)[1]
+                if not isinstance(mira, str) or not nombra(mira):
                     continue
-                if quien == PROTA or i18n.original(quien) == "Dani":
-                    voz = rep["protagonista"].get(f"{pj.voz}_{pj.genero}")
-                else:                                           # en otro idioma el nombre viene traducido: el reparto va por el español
-                    voz = rep["personajes"].get(quien) or rep["personajes"].get(i18n.original(quien))
+                voz = _voz_de_frase(rep, pj, quien, escena)
                 if not voz:
                     continue
-                out.append((os.path.join(destino, f"{m.get('id')}_{k + 1}_{n + 1}.ogg"), voz, pj.texto(texto), str(m.get("id"))))
+                dicho = pj.texto(texto) if escena is None else escena.texto(texto, pj.texto)
+                out.append((os.path.join(destino, f"{m.get('id')}_{k + 1}_{n + 1}.ogg"), voz, dicho, str(m.get("id"))))
     return out
+
+
+def _voz_de_frase(rep, pj, quien, escena=None):
+    """Con qué voz del generador se dice una frase: la del protagonista, la que el reparto de la misión da a su papel o la
+    del personaje de la historia que la dice. None si no tiene."""
+    if escena is not None:
+        if escena.rol(quien) == reparto_mision.PROTAGONISTA:
+            quien = PROTA
+        voz, gen = escena.voz_de(quien)
+        if voz in VOCES_PROTA:
+            return rep["protagonista"].get(f"{voz}_{gen}")
+        if voz and os.path.exists(os.path.join(carpeta_voces_motor(), voz + ".safetensors")):
+            return voz
+        if quien == PROTA and not escena.del_jugador:
+            return None                                          # un protagonista fijo o un narrador sin voz: nunca la de quien juega
+        quien = escena.quien(quien) if escena.rol(quien) not in (None, reparto_mision.PROTAGONISTA) else quien
+    if quien == PROTA or i18n.original(quien) == "Dani":
+        return rep["protagonista"].get(f"{pj.voz}_{pj.genero}")
+    return rep["personajes"].get(quien) or rep["personajes"].get(i18n.original(quien))     # en otro idioma el nombre viene traducido: el reparto va por el español
 
 
 def _limpio(pcm, sr):

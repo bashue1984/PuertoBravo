@@ -40,7 +40,8 @@ def _escenario(robot, medio="tierra", **ajustes):
         _al_descubierto(p)
         v = p.crear_vehiculo("sedan", p.j.x, p.j.y, 0, None)
         p._subir(v, False, callar=True)
-    p.cfg["movimiento_vehiculo"] = "brujula"
+    for clave in ("movimiento_vehiculo", "movimiento_agua", "movimiento_aire"):
+        p.cfg[clave] = "brujula"
     v.motor_apagado, v.arranque_hasta, v.vel = False, None, 0.
     return p, v
 
@@ -64,12 +65,12 @@ def test_flechas_cardinales_mueven_por_fisica_nativa(robot, medio, tecla, rumbo,
         assert not p.en_el_aire()
 
 
-def test_diagonal_no_duplica_velocidad_y_espacio_frena(robot):
+def test_simultaneas_tienen_desempate_cardinal_y_espacio_frena(robot):
     p, v = _escenario(robot)
     xy = v.x, v.y
     robot.frames(10, mantener=(pygame.K_UP, pygame.K_RIGHT), dt=.05)
-    assert v.rumbo == 45.
-    assert v.x - xy[0] == pytest.approx(v.y - xy[1])
+    assert v.rumbo == 90.
+    assert v.x > xy[0] and v.y == pytest.approx(xy[1])
     velocidad = v.vel
     robot.frames(1, mantener=(pygame.K_SPACE,), dt=.1)
     assert 0 <= v.vel < velocidad
@@ -113,7 +114,7 @@ def test_desplazamiento_gasta_combustible_y_respeta_limite_real_del_mapa(robot):
     robot.frames(20, mantener=(pygame.K_RIGHT,), dt=.05)
     assert p.litros(v) < antes
     fuera = next(float(x) for x in range(0, -200, -1) if p.mundo.superficie(x, 90.) == "fuera")
-    v.x, v.y, v.vel = fuera + 1., 90., 8.
+    v.x, v.y, v.vel, v.rumbo = fuera + 1., 90., 8., 270.
     assert p.mundo.superficie(v.x, v.y) != "fuera"
     x, salud = v.x, v.salud
     robot.frames(1, mantener=(pygame.K_LEFT,), dt=.1)
@@ -123,7 +124,7 @@ def test_desplazamiento_gasta_combustible_y_respeta_limite_real_del_mapa(robot):
 def test_choque_real_no_se_salta_al_desplazarse_al_oeste(robot):
     p, v = _escenario(robot)
     otro = p.crear_vehiculo("sedan", v.x - 2, v.y, 0, None)
-    v.vel = 10.
+    v.rumbo, v.vel = 270., 10.  # Ya viaja al oeste: no es una orden de invertir la marcha.
     salud = v.salud, otro.salud
     robot.frames(1, mantener=(pygame.K_LEFT,), dt=.05)
     assert v.salud < salud[0] and otro.salud < salud[1]

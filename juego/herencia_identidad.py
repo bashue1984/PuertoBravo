@@ -55,6 +55,10 @@ def pareja_disponible(p, ident):
 
 
 def candidato(p, relevo):
+    if relevo.startswith("f:"):
+        x = p.sis.familia_prota.miembro(relevo[2:])
+        if x and x.get("familia_id"):
+            return C.estado(p)["familia"].get(x["familia_id"])
     return C.social(p, relevo[2:]) if relevo.startswith("p:") else None
 
 

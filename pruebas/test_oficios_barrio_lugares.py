@@ -13,7 +13,8 @@ from juego import enlinea, mundo, rutas
 from pruebas.ayudas import partida
 
 TRAPERO = "trapero_hierro"
-CIUDAD_CONSERVADA = "ea348dea6b73be48b2259a7e7e4a011f14404c663f473e9ed388e4fa9bf7559a"
+# Huella de ciudad.json en v1.8.7 (2550d60e), sin los locales ni los dos cambios de la comunidad.
+CIUDAD_CONSERVADA = "c6394caa1d1c0cf75a5d25ab1222395031fd28068e919523a2b2230ec5e328f5"
 LOCALES_COMUNIDAD = {
     "lyons_entrada", "freiduria_historica", "confiteria_historica", TRAPERO,
     "casa_padres", "casa_tutora_familia", "pat_vauxhall", "pat_automat",
@@ -56,7 +57,8 @@ def test_ciudad_conserva_los_datos_oficiales_con_los_locales_comunitarios():
     viviendas = [l for l in añadidos if l["id"] in {"casa_padres", "casa_tutora_familia"}]
     assert len(viviendas) == 2 and all(l["tipo"] == "casa" for l in viviendas)
     ciudad["lugares"] = [l for l in ciudad["lugares"] if l["id"] not in LOCALES_COMUNIDAD]
-    assert len(ciudad["lugares"]) == 147
+    assert len(ciudad["lugares"]) == 148
+    assert sum(l["id"] == "pb_funeraria" for l in ciudad["lugares"]) == 1
     parque = next(l for l in ciudad["lugares"] if l["id"] == "parque")
     assert parque["desc"] == ("El estanque de los patos, en mitad del Parque de la Alameda. "
                               "Bancos a la sombra y una zona de juegos infantiles para las salidas acompañadas.")

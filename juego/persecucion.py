@@ -16,6 +16,10 @@ especiales con el nivel de búsqueda más alto y la radio de la policía.
 - La radio: con un escáner de frecuencias o en una patrulla robada, cuando te buscan se oye lo que dicen de ti: tu
   vehículo y su color, o tu ropa, hacia dónde vas y por qué calle, los controles, los pinchos, los refuerzos y cuando te
   pierden. Suena la emisora y el lector dice el texto.
+- La policía de cada localidad (policia_mapa.py): sale, y la radio cuenta una persecución, solo donde puede actuar
+  (_pol_ciudad y pol_actua, un mismo predicado). Donde no hay policía, la radio dice una vez que no hay unidades. Al
+  cambiar de localidad buscado, el perfil dice si la búsqueda sigue, te espera un control o los pierdes en la frontera
+  (pol_al_salir y pol_al_llegar).
 
 Los números y las frases están en los datos (vida.json, sección policia_persecucion), que un mod puede cambiar. Cada
 parte se quita en Opciones, La calle. En un servidor con policía común la policía la lleva el servidor: aquí no se pone
@@ -27,6 +31,7 @@ import random
 
 from . import gente as G
 from . import mundo as M
+from . import policia_mapa as PM
 from .ajustes import Ajustes
 from .entidades import Persona, Vehiculo
 from . import sistemas
@@ -54,6 +59,8 @@ AJ = Ajustes("policia_persecucion", {
     "lancha_alcance": 40, "lancha_disparo_cada": 2.2, "lancha_dano": 10, "lancha_punteria": 35, "lancha_contacto": 120,
     # la radio
     "radio_cada_min": 18, "radio_cada_max": 32, "radio_hueco": 6,
+    # la policía de cada localidad (policia_mapa.py, jurisdiccion.py)
+    "jurisdiccion_seg": 10,
 }, {
     "colores": [tr("gris"), tr("azul"), tr("verde"), tr("granate"), tr("beige"), tr("naranja"), tr("marrón"), tr("burdeos"), tr("turquesa"), tr("gris plata")],
     "radio_vehiculos": ["patrulla", "furgon_asalto"],
@@ -123,6 +130,19 @@ AJ = Ajustes("policia_persecucion", {
     "radio_especial": [tr("Central: sale la Unidad Especial en el furgón blindado, hacia {calle}."), tr("Atención: la Unidad Especial toma el mando. Furgón blindado hacia {calle}.")],
     "radio_lancha": [tr("Central a guardacostas: lancha patrullera tras el sospechoso, {donde}."), tr("Patrullera {unidad} saliendo. Rumbo al sospechoso, {donde}.")],
     "radio_helicoptero": [tr("Central: el helicóptero despega. Rumbo a {calle}."), tr("Helicóptero en el aire. Busca al sospechoso por {calle}.")],
+    # la policía de cada localidad. Huecos: {jurisdiccion}, {localidad}, {origen}, {destino}, {calle}, {nivel}
+    "frases_jurisdiccion": [tr("Aquí no hay policía que pueda seguirte: te has ido de su jurisdicción. Ya no te buscan."),
+                            tr("En {localidad} no hay nadie que te persiga: estás fuera de su jurisdicción. La búsqueda se acaba.")],
+    "frases_frontera": [tr("Cruzas a {destino} y la policía de {origen} se queda en la frontera: los has perdido. Ya no te buscan."),
+                        tr("Al pasar a {destino}, {origen} se queda atrás: los has perdido en la frontera.")],
+    "frases_relevo": [tr("Llegas a {destino} con la policía detrás: {jurisdiccion} toma el relevo. Nivel de búsqueda {nivel} de 5."),
+                      tr("En {destino} te siguen buscando: {jurisdiccion} ya sabe que vienes. Nivel de búsqueda {nivel} de 5.")],
+    "frases_control_frontera": [tr("¡Control de {jurisdiccion} en la entrada de {destino}! Te estaban esperando. Nivel de búsqueda {nivel} de 5."),
+                                tr("En la entrada de {destino} te espera {jurisdiccion}, con las patrullas cruzadas. Nivel de búsqueda {nivel} de 5.")],
+    "radio_sin_unidades": [tr("Central: no hay unidades en esta jurisdicción. El sospechoso queda fuera de nuestro alcance."),
+                           tr("Central a todas las unidades: el sospechoso está en {localidad}, donde no tenemos unidades. Nadie puede seguirle.")],
+    "radio_relevo": [tr("Central: el sospechoso ha cruzado desde {origen}. Último avistamiento allí, en {calle}. Las unidades de {jurisdiccion} toman el relevo."),
+                     tr("Aviso de {origen}: el sospechoso ha pasado a esta localidad. Lo vieron por última vez allí, en {calle}. Unidades de {jurisdiccion}, atentas.")],
 }, cero=("control_busqueda", "control_agentes", "control_dano", "perro_derriba", "perro_pienso", "perro_busqueda", "perro_dano", "pinchos_tiron",
          "especial_max", "lancha_max", "lancha_dano", "lancha_punteria", "especial_primero", "lancha_primero"))
 
@@ -146,6 +166,18 @@ def quitar_pinchos(v):
         v.pinchos = False
 
 
+def vehiculos_con_radio():
+    """Los modelos en los que se oye la radio de la policía sin escáner: los de la lista de la radio y los vehículos de las
+    patrullas y las unidades especiales de la tabla de la policía de los datos (un mod que trae su coche patrulla, también)."""
+    ids = set(AJ.lista("radio_vehiculos"))
+    tipos = [t for n in G.POLICIA.values() for t in (n.get("tipos") or [])] + list(AJ.lista("tipos_especial"))
+    for t in tipos:
+        v = (G.TIPOS.get(t) or {}).get("vehiculo")
+        if v:
+            ids.add(str(v))
+    return ids
+
+
 class Persecucion:
     """Mixin de Partida."""
 
@@ -163,15 +195,22 @@ class Persecucion:
         self.pol_aviso_sv = False
         self.pol_aviso_mar = False
         self.pol_contacto_dicho = False
+        self.pol_sin_unidades = None     # el mapa donde la radio ya ha dicho que no hay unidades
 
     # ------------------------------------------------------------------ cuándo vale cada cosa
     def pol_local(self):
         """La policía la lleva tu juego: ni en un servidor con policía común, ni sin policía."""
         return not self.cfg["sin_policia"] and not self.sv_policia_comun() and not self.transicion
 
-    def _pol_ciudad(self):
-        m = self.mundo
-        return m.tipo != "mar" and m.policia and m.NX >= 2 and m.NY >= 2
+    def _pol_ciudad(self, medio=None):
+        """La policía de este mapa puede salir aquí (y, con medio, tiene controles, perros...): policia_mapa.actua_en."""
+        return PM.actua_en(self.mundo, medio)
+
+    def pol_actua(self):
+        """El mismo predicado, para la radio: en tierra, el de las patrullas; en el mar, las lanchas de una huida por mar."""
+        if self.mundo.tipo == "mar":
+            return bool(self.cfg["unidades_especiales"]) and self.j.estrellas >= AJ("lancha_nivel")
+        return self._pol_ciudad()
 
     def _pol_coche(self):
         """Vas al volante de algo que rueda por la calle: ni barco, ni lo que vuela."""
@@ -192,6 +231,7 @@ class Persecucion:
     # ------------------------------------------------------------------ el paso de cada fotograma
     def actualizar_persecucion(self, dt):
         j = self.j
+        self.sis.jurisdiccion.paso(dt)                           # buscado donde no hay policía: se pierde (jurisdiccion.py)
         if j.estrellas <= 0:
             if self.pol_control or self.pol_salidas or self.pol_pinchos or self.pol_perro or self.pol_lanchas:
                 self.pol_limpiar()
@@ -239,29 +279,69 @@ class Persecucion:
                 self.quitar_vehiculo(v)
         self.pol_lanchas = []
         self.pol_t_frenado = self.pol_t_derribado = -99.0
+        self.pol_sin_unidades = None
 
     def pol_bajo_techo(self):
         """Entras en un edificio: el perro se queda en la puerta."""
         if self.pol_perro is not None and not self.pol_perro.muerto:
             self._pol_perder_perro(AJ.frase("frases_perro_puerta", perro=self.pol_perro.perro_nombre))
 
-    def pol_por_mar(self, mapa_id):
-        """Huyes por mar con el nivel más alto: la búsqueda no se acaba al zarpar. Devuelve los puntos que hay que
-        conservar, o None si al cambiar de localidad se acaba como siempre."""
+    def pol_al_salir(self, mapa_id):
+        """Cambias de localidad con la policía detrás. Devuelve lo que hay que hacer al llegar (pol_al_llegar), o None si
+        la búsqueda se acaba como siempre, sin decir nada.
+
+        - Huyendo por mar con el nivel de las lanchas, la búsqueda sigue en el agua (si esta policía tiene lanchas).
+        - Si no, manda el perfil de la policía de la localidad a la que llegas, o el de la que dejas (policia_mapa.py):
+          «sigue» y «control» siguen con el mismo nivel, «frontera» los pierde y lo dice. Adonde no hay policía, siempre
+          se pierden en la frontera."""
         j = self.j
         destino = self.mapas.get(mapa_id)
-        if destino is None or destino.tipo != "mar" or self.mundo.tipo == "mar" or not self.cfg["unidades_especiales"] or not self.pol_local():
+        if destino is None or j.estrellas <= 0 or not self.pol_local():
             return None
-        if j.estrellas < AJ("lancha_nivel"):
-            return None
-        return float(j.puntos_busqueda), int(j.estrellas)
+        if destino.tipo == "mar" and self.mundo.tipo != "mar":
+            if not (self.cfg["unidades_especiales"] and j.estrellas >= AJ("lancha_nivel") and PM.de(self.mundo)["lanchas"]):
+                return None
+            modo = "mar"
+        else:
+            modo = PM.de(destino)["persecucion"] or PM.de(self.mundo)["persecucion"]
+            if not modo:
+                return None
+            if modo != "frontera" and not PM.actua_en(destino):
+                modo = "frontera"
+        return {"modo": modo, "puntos": float(j.puntos_busqueda), "estrellas": int(j.estrellas), "origen": self.mundo, "calle": self._pol_calle_de(*self.pos())}
 
-    def pol_seguir_por_mar(self, guardado):
+    def pol_al_llegar(self, guardado):
+        """Ya en la otra localidad: la búsqueda sigue con su policía, te espera un control, o los has perdido en la frontera."""
         j = self.j
-        j.puntos_busqueda, j.estrellas = guardado
+        modo = guardado["modo"]
+        if modo == "mar":
+            j.puntos_busqueda, j.estrellas = guardado["puntos"], guardado["estrellas"]
+            self.t_evasion = 0.0
+            self.patrulla_enviada = True
+            self.pol_aviso_mar = True
+            return
+        origen = guardado["origen"]
+        if modo == "frontera":
+            self.son("policia_perdida", cat="interfaz")
+            self.decir(AJ.frase("frases_frontera", origen=PM.jurisdiccion(origen), destino=self.mundo.nombre))
+            return
+        from .combate import UMBRAL
+        n = max(1, min(int(guardado["estrellas"]), PM.tope_nivel(self.mundo)))
+        j.puntos_busqueda, j.estrellas = min(guardado["puntos"], float(UMBRAL[n - 1])), n
         self.t_evasion = 0.0
-        self.patrulla_enviada = True
-        self.pol_aviso_mar = True
+        self.patrulla_enviada = False
+        self.t_policia = (3.0 if j.veh else 5.0) + PM.de(self.mundo)["retraso"]
+        self.pol_ultimo = None
+        self.pol_t = {}
+        huecos = {"destino": self.mundo.nombre, "jurisdiccion": PM.jurisdiccion(self.mundo), "nivel": n}
+        self.son("estrella_sube", cat="interfaz")
+        control = modo == "control" and self.cfg["controles_pinchos"] and self._pol_ciudad("controles") and self._pol_coche()
+        self.decir(AJ.frase("frases_control_frontera" if control else "frases_relevo", **huecos))
+        self.pol_radio("radio_relevo", prioridad=True, origen=origen.nombre, calle=guardado["calle"], jurisdiccion=huecos["jurisdiccion"])
+        if modo == "control":
+            self.t_policia = min(self.t_policia, 0.5)            # te estaban esperando: la primera patrulla sale ya
+            if control:
+                self.pol_poner_control()
 
     def pol_factor_pie(self):
         """Lo que te frena el perro policía a pie: en el suelo no te mueves, y mordido vas más despacio."""
@@ -321,7 +401,7 @@ class Persecucion:
                 return
             self._pol_control_paso(c)
             return
-        if not self.cfg["controles_pinchos"] or j.estrellas < AJ("control_nivel") or not self._pol_ciudad() or not self._pol_coche() or abs(j.veh.vel) < 3:
+        if not self.cfg["controles_pinchos"] or j.estrellas < AJ("control_nivel") or not self._pol_ciudad("controles") or not self._pol_coche() or abs(j.veh.vel) < 3:
             return
         if not self._pol_toca("control", "control_cada_min", "control_cada_max"):
             return
@@ -460,7 +540,7 @@ class Persecucion:
     # ------------------------------------------------------------------ 4b. controles en las salidas de la localidad
     def _pol_salidas(self, dt):
         j = self.j
-        vale = self.cfg["unidades_especiales"] and j.estrellas >= AJ("salidas_nivel") and self._pol_ciudad()
+        vale = self.cfg["unidades_especiales"] and j.estrellas >= AJ("salidas_nivel") and self._pol_ciudad("controles")
         if not vale:
             if self.pol_salidas:
                 for c in self.pol_salidas.values():
@@ -512,7 +592,7 @@ class Persecucion:
             return
         if v is not None and pinchado_por_pinchos(v) and not self.modo_asistido() and abs(v.vel) > 5:
             v.rumbo = (v.rumbo + math.sin(self.t * 1.7) * AJ("pinchos_tiron") * dt) % 360      # en conducción libre, la rueda reventada tira
-        if not self.cfg["controles_pinchos"] or j.estrellas < AJ("pinchos_nivel") or not self._pol_ciudad() or not self._pol_coche() or abs(v.vel) < 5:
+        if not self.cfg["controles_pinchos"] or j.estrellas < AJ("pinchos_nivel") or not self._pol_ciudad("controles") or not self._pol_coche() or abs(v.vel) < 5:
             return
         if not self._pol_toca("pinchos", "pinchos_cada_min", "pinchos_cada_max"):
             return
@@ -584,7 +664,7 @@ class Persecucion:
                 return
             self._pol_perro_paso(d, dt)
             return
-        if not self.cfg["perros_policia"] or j.estrellas < AJ("perro_nivel") or j.veh or not self._pol_ciudad() or self.nadando:
+        if not self.cfg["perros_policia"] or j.estrellas < AJ("perro_nivel") or j.veh or not self._pol_ciudad("perros") or self.nadando or self.rendido:
             return
         if not self._pol_toca("perro", "perro_llega_min", "perro_llega_max"):
             return
@@ -730,7 +810,7 @@ class Persecucion:
     # ------------------------------------------------------------------ 4. unidades especiales
     def _pol_especiales(self):
         j = self.j
-        if not self.cfg["unidades_especiales"] or j.estrellas < AJ("especial_nivel") or not self._pol_ciudad():
+        if not self.cfg["unidades_especiales"] or j.estrellas < AJ("especial_nivel") or not self._pol_ciudad("especiales"):
             self.pol_t.pop("especial", None)
             return
         if not self._pol_toca("especial", "especial_primero"):
@@ -845,7 +925,7 @@ class Persecucion:
             self.son("choque_leve", xy=(v.x, v.y))
             self.danar_vehiculo(j.veh, 6)
             v.vel *= 0.5
-        if d > AJ("lancha_alcance") or sin_guia or not equipo_especial.vision(self,v,j):
+        if d > AJ("lancha_alcance") or self.rendido or sin_guia or not equipo_especial.vision(self,v,j):
             return
         v.t_disparo -= dt
         if v.t_disparo > 0:
@@ -867,19 +947,35 @@ class Persecucion:
 
     # ------------------------------------------------------------------ 5. la radio de la policía
     def pol_radio_oye(self):
-        """¿Oyes la radio de la policía? Con un escáner encima, o en un coche de la policía que no es el de tu turno."""
+        """¿Oyes la radio de la policía? Con un escáner encima, o en un vehículo de la policía robado (sin escáner): los de
+        la lista de la radio y los que lleva la policía de los datos en sus patrullas. En el de tu turno de agente, no."""
         if not self.cfg["radio_policia"] or self.de_servicio():
             return False
         j = self.j
         if j.objetos.get("escaner"):
             return True
-        return bool(j.veh and j.veh.modelo.get("id") in AJ.lista("radio_vehiculos"))
+        return bool(j.veh and j.veh.modelo.get("id") in vehiculos_con_radio())
+
+    def _pol_radio_sin_unidades(self):
+        """Donde la policía no puede salir, la radio no cuenta una persecución: dice una vez que no hay unidades, y calla."""
+        if self.pol_sin_unidades == self.mundo.id:
+            return False
+        self.pol_sin_unidades = self.mundo.id
+        texto = AJ.frase("radio_sin_unidades", jurisdiccion=PM.jurisdiccion(self.mundo), localidad=self.mundo.nombre)
+        if not texto:
+            return False
+        self.pol_t_radio = self.t
+        self.son("emisora", cat="interfaz", vol=0.75)
+        self.decir(tr("Radio: ") + texto)
+        return True
 
     def pol_radio(self, clave, prioridad=False, **huecos):
         """Lo que se oye por la radio de la policía, si la oyes: el chasquido de la emisora y la frase, que dice el lector.
         Sin prioridad, no pisa a lo último que se dijo por ella. Devuelve si se ha dicho."""
         if not self.j.estrellas or not self.pol_radio_oye():
             return False
+        if not self.pol_actua():                                # aquí no hay policía que pueda perseguirte
+            return self._pol_radio_sin_unidades()
         if not prioridad and self.t - self.pol_t_radio < AJ("radio_hueco"):
             return False
         u = random.randint(10, 99)

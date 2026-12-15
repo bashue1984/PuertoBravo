@@ -10,7 +10,7 @@ from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import defensa_propia as DP, mente as MN
-from . import trucos_supervivencia as TS, espiritu_estado as ES
+from . import trucos_supervivencia as TS, espiritu_estado as ES, nucleo_estado as NE
 
 AJ = Ajustes("estres_personas", {"radio_peligro": 40, "radio_dolor": 1, "delito": 4}, {
     "actitudes_npc": ["rechaza", "rechaza", "indiferente", "disfruta"],
@@ -97,8 +97,10 @@ def permite(p, n, categoria):
     return not categoria or not TS.activo(p, "sin_estres_" + categoria)
 
 
-def sumar_npc(p, q, n):
+def sumar_npc(p, q, n, *, fuente=None):
     if not activo(p) or q is p.j or not isinstance(q, Persona) or not _npc(p, q):
+        return
+    if n > 0 and (NE.ilimitado(p, q) or NE.espiritual(p, q) or fuente and NE.compartido(p, q, "sin_estres_" + fuente)):
         return
     d = estado(p, q)
     if n > 0:
@@ -126,7 +128,7 @@ def delito(p, autor, victima=None, cantidad=None):
     if autor is p.j:
         p.mv_estres(n, callar=True, fuente="delitos")
     elif actitud(p, autor) == "rechaza":
-        sumar_npc(p, autor, n)
+        sumar_npc(p, autor, n, fuente="delitos")
 
 
 def baja(p, q, causa_jugador, autor=None):
@@ -156,7 +158,7 @@ def sonido(p, nombre, xy, n):
             tiempos = q._estres_sonidos = {}
         if ahora - tiempos.get(categoria, -1e9) >= MN.AJE("cada_seg"):
             tiempos[categoria] = ahora
-            sumar_npc(p, q, n)
+            sumar_npc(p, q, n, fuente=categoria or "salud")
 
 
 def factor_punteria(p, q):

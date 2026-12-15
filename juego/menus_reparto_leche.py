@@ -51,7 +51,7 @@ def opciones_lugar(p, l, refrescar=None, padre=None):
     if (c is None or l.id not in [c["deposito"]] + [x["lugar"] for x in c["clientes"]]
             or not s.preparar(l)):
         return []
-    jugador, mundo = p.j, p.mundo
+    jugador, mundo, vehiculo = p.j, p.mundo, p.j.veh
     cuerpo = (getattr(jugador, "ciclo_vida", {}) or {}).get("jugador", {}).get("id")
     generacion = jugador.stats.get("generacion", 0)
     usado = False
@@ -59,7 +59,7 @@ def opciones_lugar(p, l, refrescar=None, padre=None):
     def abrir():
         nonlocal usado
         if (usado or padre is None or not p.app.pila or p.app.pila[-1] is not padre
-                or opcion not in padre.opciones
+                or opcion not in padre.opciones or p.j.veh is not vehiculo
                 or p.j is not jugador or p.mundo is not mundo or p.j.stats.get("generacion", 0) != generacion
                 or (getattr(p.j, "ciclo_vida", {}) or {}).get("jugador", {}).get("id") != cuerpo):
             return
@@ -74,6 +74,7 @@ class MenuReparto(Menu):
     def __init__(self, p, l):
         self.p, self.l, self.s = p, l, p.sis.reparto_leche
         self.jugador, self.cuerpo, self.mundo = p.j, C.cuerpo(p)["id"], p.mundo
+        self.vehiculo = p.j.veh
         self.datos = p.j.reparto_leche.datos
         self.generacion_personaje = p.j.stats.get("generacion", 0)
         self.generacion = 0
@@ -81,6 +82,7 @@ class MenuReparto(Menu):
 
     def aqui(self):
         return (self.p.sis.reparto_leche is self.s
+                and self.vehiculo is self.p.j.veh
                 and self.datos is self.p.j.reparto_leche.datos
                 and self.generacion_personaje == self.p.j.stats.get("generacion", 0)
                 and self.s.aqui(self.l, jugador=self.jugador, cuerpo=self.cuerpo, mundo=self.mundo))
@@ -101,7 +103,9 @@ class MenuReparto(Menu):
         super().al_entrar()
 
     def _volver(self):
-        if self.vigente():
+        # Aunque el vehículo se haya movido y la compra haya caducado,
+        # el jugador siempre puede cerrar el menú que tiene delante.
+        if self.app.pila and self.app.pila[-1] is self:
             super()._volver()
 
     def accion(self, funcion):

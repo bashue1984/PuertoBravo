@@ -1,0 +1,17 @@
+{
+  "rutinas_vehiculos": [
+    {
+      "id": "cliente_paco_1",
+      "nombre": "Cliente habitual de Paco",
+      "mapa": "puerto_bravo",
+      "lugar": "tienda_paco",
+      "modelo": "sedan",
+      "activo": true,
+      "radio_aparicion": 220,
+      "distancia_origen": 130,
+      "dinero_inicial": 60,
+      "hambre_inicial": 70,
+      "pausa_minutos": 60
+    }
+  ]
+}

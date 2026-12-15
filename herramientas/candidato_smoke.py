@@ -379,6 +379,9 @@ def main():
                             and bool(recibo["checks"]) and all(c["passed"] for c in recibo["checks"]))
         salida.parent.mkdir(parents=True, exist_ok=True)
         salida.write_text(json.dumps(recibo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if not recibo["passed"]:
+        print(json.dumps({"failed_checks": [c["name"] for c in recibo["checks"] if not c["passed"]],
+                          "error": recibo.get("error", "")[:500]}))
     print(json.dumps(dict(passed=recibo["passed"], receipt=str(salida), checks=len(recibo["checks"]))))
     return 0 if recibo["passed"] else 1
 

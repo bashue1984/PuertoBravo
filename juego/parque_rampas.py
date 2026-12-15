@@ -10,7 +10,7 @@ Los números y las frases están en carreteras.json (ajuste_parque_rampas) y las
 Opción «parque_rampas». Subsistema p.sis.parque_rampas; el récord, en j.carretera. Solo sin conexión.
 """
 from .i18n import tr
-from . import acrobacias, mundo as M
+from . import acrobacias, contenido, mundo as M
 from .ajustes import Ajustes
 from .formato import euros
 from .menus import Menu, Opcion
@@ -169,7 +169,7 @@ class ParqueRampas(Subsistema):
         p, app = self.p, self.p.app
         if not self.activo():
             app.son("error")
-            app.decir(tr("{nombre}. Está cerrado.").format(nombre=l.nombre) + " " + (tr("En un servidor en línea no se juega aquí.") if getattr(p, "en_servidor", False)
+            app.decir(tr("{nombre}. Está cerrado.").format(nombre=l.nombre) + " " + ((contenido.fuera(p, "parque_rampas") or tr("En un servidor en línea no se juega aquí.")) if getattr(p, "en_servidor", False)
                                                                                       else tr("Con el parque de rampas quitado en Opciones, no abre.")), True)
             return
 

@@ -6,7 +6,8 @@ import shutil
 import sys
 import tempfile
 
-INCLUIDOS = {"mod-marisma_negra": 10, "sonidos-alquimia": 1, "sonidos-genny": 9, "sonidos-modelado-fisico": 4}
+INCLUIDOS = {"mod-marisma_negra": 10, "sonidos-alquimia": 2, "sonidos-genny": 10, "sonidos-modelado-fisico": 5}
+IDIOMA_EN = 19
 PACKS = ("genny", "modelado_fisico", "alquimia")
 
 
@@ -21,7 +22,7 @@ def comprobar_packs(raiz, recibo, comprobar):
               and "sonidos-modelado_fisico" not in serie["de_serie"],
               installed={cid: instalados.get(cid) for cid in INCLUIDOS})
     comprobar(recibo, "components_author_version_not_invented",
-              serie["de_serie"].get("idioma-en") == 17 and instalados.get("idioma-en") == 17)
+              serie["de_serie"].get("idioma-en") == IDIOMA_EN and instalados.get("idioma-en") == IDIOMA_EN)
     comprobar(recibo, "components_voice_bridge_consumed",
               not (raiz / "data/datos/voces_puente").exists()
               and (raiz / "data/voces/marisma_negra_es").is_dir()

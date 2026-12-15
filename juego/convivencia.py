@@ -10,6 +10,7 @@ Los planes nuevos (un paseo, el cine, una cena, una travesía en barco...) son p
 cada uno se cuenta con una escena hablada distinta cada vez. Los planes están en los datos (vida.json, planes_pareja) y
 los números y las frases, en la sección convivencia.
 """
+from . import afecto_cotidiano as AC
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
@@ -362,6 +363,7 @@ class Convivencia:
         self.ha_comido(AJ("cocina_hambre"))
         self.ha_bebido(60)
         EP.aliviar_actividad(self, alivio)
+        AC.comida(self, alivio, lugar=self.lug(j.convive_casa))
         self.mez.sonar("comer", cat="interfaz")
         self.pasar_horas(1)
         self.sumar_afinidad(j.convive, 4 if tu else 2)
@@ -434,6 +436,9 @@ class Convivencia:
         elegidas = random.sample(frescas, min(2, len(frescas)))
         r["escenas"][pl["id"]] = vistas + elegidas
         self.pasar_horas(float(pl.get("horas", 2)))
+        if pl["id"] == "cena_fuera" and self.j is j:
+            vida = getattr(j, "ciclo_vida", None) or {}
+            AC.premiar(self, personas=[vida.get("sociales", {}).get("social:" + pid)])
         self.sumar_afinidad(pid, int(pl.get("afinidad", 6)))
         self.cambiar_animo(int(pl.get("animo", 5)))
         j.stats["planes_pareja"] = j.stats.get("planes_pareja", 0) + 1

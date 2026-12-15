@@ -4,7 +4,8 @@ import math
 import uuid
 import weakref
 
-from . import ciclo_vida as C, infancia_familia as F, infancia_pertenencias as IP
+from . import ciclo_vida as C, infancia_familia as F, infancia_pertenencias as IP, infancia_autonomia as A
+from . import negocio_legalidad as NL
 from .comercio_local import Solicitud
 from .formato import euros
 from .i18n import tr
@@ -36,6 +37,11 @@ class InfanciaCompras(Subsistema):
                      and F._vivo(r) and C.edad(self.p, r) >= 18
                      and r.get("salud", 100) > 0 and not r.get("cuerpo", {}).get("agonia")), None)
 
+    def autonoma(self, actividad):
+        s = self.p.sis.infancia
+        ficha = next((a for a in s.reglas.opciones(s.edad) if a["id"] == actividad), {})
+        return A.permitida(self.p, ficha)
+
     def _vigente(self, v):
         p, s = self.p, self.p.sis.infancia
         c, r = C.cuerpo(p), self._tutor()
@@ -45,8 +51,9 @@ class InfanciaCompras(Subsistema):
                 and c.get("id") == v["cuerpo"] and p.mundo is v["mundo"]
                 and (self.j.x, self.j.y) == v["posicion"] and self.j.veh is None
                 and bool(p.app.pila) and p.app.pila[-1] is v.get("menu")
-                and r is not None and r.get("id") == v["tutor"]
-                and r["cuerpo"].get("id") == v["tutor_cuerpo"]
+                and 0 <= s.edad < 18 and self.autonoma(v["actividad"]) == v["autonoma"]
+                and (v["autonoma"] or r is not None and r.get("id") == v["tutor"]
+                     and r["cuerpo"].get("id") == v["tutor_cuerpo"])
                 and p.lugares.get(v["lugar"].id) is v["lugar"]
                 and self.ficha(v["actividad"]) == v["ficha"]
                 and p.sis.comercio_local._abierto(v["lugar"]))
@@ -82,19 +89,21 @@ class InfanciaCompras(Subsistema):
     def abrir(self, actividad, origen):
         p, s = self.p, self.p.sis.infancia
         ficha, tutor = self.ficha(actividad), self._tutor()
-        if (not ficha or tutor is None or not s.activa() or s.avanzando
+        autonoma = self.autonoma(actividad)
+        if (not ficha or tutor is None and not autonoma or not s.activa() or s.avanzando
                 or not p.app.pila or p.app.pila[-1] is not origen
                 or p.app.partida is not p or C.edad(p) >= 18):
             p.decir(tr("Esta compra necesita un familiar adulto disponible para acompañarte."), True)
             return False
-        prueba = s.reglas.realizar(copy.deepcopy(s.datos), s.edad, actividad, p.dia, acierto=False)
+        prueba = s.reglas.realizar(s.datos_actividad(), s.edad, actividad, p.dia, acierto=False)
         l = p.lugares.get(ficha.get("lugar"))
         actividad_nativa = next((a for a in s.reglas.opciones(s.edad) if a["id"] == actividad), {})
         if (not prueba["ok"] or s.motivo_lugar(actividad) or l is None
                 or actividad_nativa.get("lugar") != l.id or not p.sis.comercio_local._abierto(l)):
             return False
         v = dict(actividad=actividad, ficha=copy.deepcopy(ficha), lugar=l, jugador=self.j,
-                 cuerpo=C.cuerpo(p)["id"], tutor=tutor["id"], tutor_cuerpo=tutor["cuerpo"]["id"],
+                 cuerpo=C.cuerpo(p)["id"], autonoma=autonoma, tutor=tutor["id"] if tutor and not autonoma else None,
+                 tutor_cuerpo=tutor["cuerpo"]["id"] if tutor and not autonoma else None,
                  mundo=p.mundo, posicion=(self.j.x, self.j.y))
         def opciones():
             if not self._vigente(v):
@@ -112,11 +121,11 @@ class InfanciaCompras(Subsistema):
                     self.comprar(v, o)
                 filas.append(Opcion(tr("Comprar {nombre}: {precio}. Quedan {n}.").format(
                     nombre=o["nombre"], precio=euros(o["precio"]), n=o["disponibles"]),
-                    comprar, callado=True, ayuda=tr("Compras una unidad con tu dinero, acompañado por tu familiar. La salida consume tiempo real del calendario. La comida queda en tu inventario con su caducidad. Repetir paga de nuevo, sin duplicar el progreso anual.") + " " + p.producto_ayuda(p.producto(o["id"]))))
+                    comprar, callado=True, ayuda=(tr("Compras una unidad con tu dinero por tu cuenta. La salida consume tiempo del calendario y conserva existencias, precio y caducidad. Repetir paga de nuevo sin duplicar el progreso anual.") if autonoma else tr("Compras una unidad con tu dinero, acompañado por tu familiar. La salida consume tiempo real del calendario. La comida queda en tu inventario con su caducidad. Repetir paga de nuevo, sin duplicar el progreso anual.")) + " " + p.producto_ayuda(p.producto(o["id"]))))
             return filas
-        menu = Menu(p.app, tr("Compras acompañadas en {lugar}. Tienes {dinero}.").format(
+        menu = Menu(p.app, (tr("Compras por tu cuenta en {lugar}. Tienes {dinero}.") if autonoma else tr("Compras acompañadas en {lugar}. Tienes {dinero}.")).format(
             lugar=l.nombre, dinero=euros(self.j.dinero)), opciones,
-            intro=tr("Tu familiar te acompaña y regresas a casa después de comprar. Esta visita es narrada; no abre la exploración libre ni las acciones adultas."))
+            intro=(tr("Puedes comprar por tu cuenta. Regresas a casa después de la visita narrada; se mantienen las restricciones escolares demostradas y los productos y acciones para adultos siguen bloqueados.") if autonoma else tr("Tu familiar te acompaña y regresas a casa después de comprar. Esta visita es narrada; no abre la exploración libre ni las acciones adultas.")))
         v["menu"] = menu
         menu._infancia_jugador = self.j
         menu._compra_infantil = v
@@ -142,7 +151,7 @@ class InfanciaCompras(Subsistema):
                 return False
             pedido = Solicitud(uuid.uuid4().hex, self.j, v["cuerpo"], p.mundo, v["lugar"],
                                c.negocio(v["lugar"]), None, v["menu"], lambda: self._vigente(v),
-                               v["ficha"]["servicio"], "llevar", {producto: precio}, c.datos)
+                               v["ficha"]["servicio"], "llevar", {producto: precio}, c.datos, NL.firma(p, v["lugar"]))
             self._pedidos[pedido] = dict(v, producto=producto, precio=precio, ficha_producto=oferta["ficha_producto"])
             try:
                 resultado.update(c.comprar(v["lugar"], pedido.servicio, producto, solicitud=pedido))
@@ -159,6 +168,6 @@ class InfanciaCompras(Subsistema):
                 p.decir(tr(actividad["texto"]) + " " + resultado["texto"], True)
                 p.app.cerrar(v["menu"])
             else:
-                p.decir(resultado.get("texto") or tr("La compra acompañada se interrumpió. No recibes objetos ni progreso anual."), True)
+                p.decir(resultado.get("texto") or tr("La compra se interrumpió. No recibes objetos ni progreso anual."), True)
                 v["menu"].refrescar(False)
         return actividad["ok"]

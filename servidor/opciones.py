@@ -11,6 +11,7 @@ Solo usa la biblioteca de serie: el servidor tiene que poder funcionar con Pytho
 """
 import html
 import os
+import shutil
 import textwrap
 
 from . import idioma
@@ -39,6 +40,18 @@ SECCIONES = (
     ("contenido_mas", tr("Contenido en línea: más"), tr("Con el perfil a medida, el azar, la ciudad, las fiestas, las reglas del mundo, la banda, las épocas, "
                                                        "los vehículos a fondo y las heridas.")),
     ("liquidacion", tr("Liquidación y escenas privadas"), tr("Los topes del dinero de lo privado, la auditoría, las anomalías y las escenas privadas.")),
+    ("arbitro", tr("Contenido en línea: combate"), tr("Con las heridas encendidas en el contenido en línea, los destrozos de vehículos y las peleas con las "
+                                                     "bandas de la calle, que arbitra el servidor.")),
+    ("bandas_golpes", tr("Taller, armero y golpes grandes de las bandas"), tr("El taller de armas y el armero que comparte cada banda de jugadores, y "
+                                                                              "los golpes grandes preparados en grupo, que lleva el servidor.")),
+    ("clasificaciones", tr("Clasificaciones y Salón de la Fama"), tr("Si hay clasificaciones en el servidor, las temporadas y el Salón de la Fama de "
+                                                                    "cada ciudad.")),
+    ("clasificaciones_tablas", tr("Clasificaciones: las tablas"), tr("Qué tablas de las clasificaciones están encendidas. Apagar una no borra lo "
+                                                                      "que tiene guardado.")),
+    ("alcaldia", tr("La alcaldía en línea"), tr("Si hay alcaldía en el servidor, cómo se llega a ella, cuánto dura el mandato y quién puede votar y "
+                                               "presentarse.")),
+    ("alcaldia_dinero", tr("La alcaldía en línea: dinero y proyectos"), tr("El presupuesto de la ciudad, el impuesto de las nóminas y los topes de "
+                                                                          "lo que puede gastar quien gobierna.")),
 )
 
 SI_NO = (("si", "sí"), ("no", "no"))
@@ -297,6 +310,15 @@ OPCIONES = (
     _o("forzosa_dias", "negocios", tr("Días de protección de un negocio recién comprado"),
        tr("Durante estos días de verdad después de comprarlo, nadie puede quedarse a la fuerza con ese negocio."),
        ENTERO, 3, 0, 365),
+    _o("mercado_precios", "negocios", tr("Mercado de casas, negocios, armas y vehículos"),
+       tr("Con si, el servidor lleva los precios: cada casa, negocio, arma y vehículo en venta vale según su distrito, la demanda y "
+       "la oferta, la lluvia, las fiestas, los sucesos de temporada y la demanda de los negocios, y cambia poco cada día. Los "
+       "jugadores lo consultan en el Mercado del móvil y del portátil y pagan ese precio en la tienda; al comprar una casa o un "
+       "negocio, el servidor comprueba que es el que le dijo. Hace falta la versión 1.8.7 del juego o una posterior. Con no, los "
+       "precios son los de siempre."), SINO, "no"),
+    _o("mercado_ventana", "negocios", tr("Minutos que vale un precio del mercado"),
+       tr("Cada cuántos minutos de verdad saca el servidor precios nuevos, y cuánto tiempo después vale todavía uno anterior "
+       "al comprar. Con el mercado apagado no cuenta."), ENTERO, 10, 1, 1440),
     _o("vehiculos_horas", "economia", tr("Horas que dura un vehículo en la calle"),
        tr("Horas de verdad que un vehículo dejado en la calle sigue ahí."), ENTERO, 12, 1, 8760),
     _o("vehiculos_por_jugador", "economia", tr("Vehículos aparcados por jugador"),
@@ -513,6 +535,136 @@ OPCIONES = (
        "búsqueda, y queda en la auditoría."), ENTERO, 30, 1, 1440),
     _o("instancia_grupo_max", "liquidacion", tr("Gente en una escena privada"),
        tr("Cuántos jugadores caben como mucho en una escena privada."), ENTERO, 4, 1, 16),
+    # ---------------------------------------------------------------- arbitro
+    _o("destrozos_en_linea", "arbitro", tr("Destrozos de vehículos"),
+       tr("Con si, quien tiene las heridas encendidas (en privado o en común) puede golpear y destrozar los coches del tráfico común, con "
+       "sus cristales, su alarma, su humo y sus consecuencias. El servidor valida cada golpe: tiene que estar cerca y no pasar del daño de "
+       "la opción siguiente. Con las heridas en común, además, la reacción de quien conduce sale del dado del servidor y quien está cerca "
+       "oye los golpes. Con no, destrozar vehículos solo se juega sin conexión. Lo nota quien juega con la versión 1.8.7 o posterior."), SINO, "si"),
+    _o("destrozos_dano_max", "arbitro", tr("Daño a vehículos cada diez segundos"),
+       tr("Lo más que puede quitar un jugador con las heridas encendidas a los vehículos de la calle en diez segundos, sumando todos sus "
+       "golpes y disparos. Lo que pase de ahí no cuenta."), ENTERO, 600, 50, 100000),
+    _o("guerras_en_linea", "arbitro", tr("Peleas con las bandas de la calle"),
+       tr("Con si, quien tiene las heridas encendidas puede buscar pelea con una banda de la calle (en el móvil, en Territorios): vienen a "
+       "por él en tandas, sin barrio en juego. La empieza su juego y el servidor la apunta, y es el servidor quien da por buena la victoria "
+       "y paga el premio de los datos. Con las heridas en común, quien está cerca la oye empezar y acabar. Con no, solo sin conexión. Lo "
+       "nota quien juega con la versión 1.8.7 o posterior."), SINO, "si"),
+    _o("guerra_calle_premio", "arbitro", tr("Premio de una pelea, como mucho"),
+       tr("Lo más que paga el servidor por ganar una pelea con una banda de la calle, en euros. El premio sale de los datos del juego "
+       "(de serie no hay premio); esto es su tope. Con 0, nunca se paga nada."), ENTERO, 2000, 0, 1000000),
+    _o("guerra_calle_espera", "arbitro", tr("Minutos entre peleas"),
+       tr("Cuántos minutos de reloj tiene que esperar un jugador para buscar otra pelea con una banda desde que empezó la anterior."),
+       ENTERO, 5, 0, 1440),
+    _o("guerra_calle_segundos", "arbitro", tr("Segundos por tanda, como poco"),
+       tr("Una pelea que se gana en menos de estos segundos por cada tanda de la banda no se da por buena: no se paga y se apunta en el "
+       "registro."), ENTERO, 8, 0, 600),
+    # ---------------------------------------------------------- bandas_golpes
+    _o("taller_bandas", "bandas_golpes", tr("Taller de armas y armero de las bandas"),
+       tr("Con si, cada banda de jugadores tiene su armero y su taller de armas, que lleva el servidor: todos los de la banda ven lo mismo, en "
+       "En línea, Tu banda. El jefe y la mano derecha compran el material con la caja, encargan modelos al banco y reparten las armas; cada "
+       "uno puede llevar una, que vuelve al armero si la devuelve, deja la banda, cae o le detienen. Solo salen armas del taller: el juego de "
+       "nadie puede meterlas. Con no, no hay ni taller ni armero, y quien lo busca oye por qué. Lo nota quien juega con la versión 1.8.7 o posterior."), SINO, "si"),
+    _o("taller_horas_dia", "bandas_golpes", tr("Horas de banco al día"),
+       tr("Las horas que trabaja el banco del taller de cada banda en cada día del servidor, repartidas por horas. Cada modelo pide las suyas: "
+       "una pistola, dos; un rifle, seis; con el acabado fino, la mitad más."), ENTERO, 6, 1, 24),
+    _o("taller_cola_max", "bandas_golpes", tr("Encargos en la cola del taller"),
+       tr("Cuántos encargos caben a la vez en la cola del banco de cada banda. Cada encargo es de un modelo, de una a diez armas."), ENTERO, 10, 1, 100),
+    _o("armero_max", "bandas_golpes", tr("Armas en el armero, como mucho"),
+       tr("Las armas que puede guardar el armero de una banda. Con el armero lleno, el taller para lo que va al armero hasta que haya sitio."),
+       ENTERO, 200, 1, 10000),
+    _o("golpes_grandes", "bandas_golpes", tr("Golpes grandes en grupo"),
+       tr("Con si, quien tiene los delitos encendidos en el contenido en línea puede preparar un golpe grande en la puerta de un local con caja, "
+       "con los de su grupo o su banda que tenga al lado, cada uno con su papel. Va en una escena privada: el servidor valora el botín, lo "
+       "reparte a partes iguales y pone la búsqueda. Si quien lo lleva se va o se cae el servidor, espera los minutos de las escenas privadas y, "
+       "si no vuelve, se cierra sin botín ni búsqueda. Con no, quien lo busca oye por qué. Lo nota quien juega con la versión 1.8.7 o posterior."), SINO, "si"),
+    _o("golpe_grupo_min", "bandas_golpes", tr("Gente para un golpe grande, como poco"),
+       tr("Cuántas personas hacen falta como poco, contando a quien lo prepara. Como mucho, las que caben en una escena privada."), ENTERO, 2, 1, 16),
+    _o("golpe_botin_pct", "bandas_golpes", tr("Botín de un golpe grande, por ciento"),
+       tr("El botín sale de la caja de ese tipo de local en los datos del juego, al azar entre lo poco y lo mucho que tiene, por este tanto por "
+       "ciento. Con 150, la mitad más que un atraco de los de siempre."), ENTERO, 150, 10, 1000),
+    _o("golpe_espera_minutos", "bandas_golpes", tr("Minutos de espera entre golpes grandes"),
+       tr("Minutos de reloj que el local queda en alerta, y que cada uno tiene que esperar para otro golpe grande, desde que empieza uno, salga "
+       "bien o mal."), ENTERO, 60, 0, 10080),
+    _o("golpe_segundos_min", "bandas_golpes", tr("Segundos que dura un golpe grande, como poco"),
+       tr("Un golpe que se da por acabado antes de estos segundos, o sin llegar a la huida, no se paga y queda en el registro."), ENTERO, 45, 0, 3600),
+    # ---------------------------------------------------------- clasificaciones
+    _o("clasificaciones", "clasificaciones", tr("Clasificaciones del servidor"),
+       tr("Con si, el servidor lleva clasificaciones de sus jugadores: las calcula él con lo que guarda y comprueba (las misiones que ha pagado, "
+       "los barrios que existen en su mundo, el dinero que reconoce, las casas que vio pagar, el palmarés de los vehículos, las misiones en grupo "
+       "y las bajas entre jugadores), nunca con lo que diga el juego. Solo aparece quien lo autoriza, con su nombre o como anónimo; lo que tiene "
+       "trucos o va con un juego modificado sale aparte, sin puntuar. Se ven desde el menú principal del juego, sin entrar, desde el móvil y en el "
+       "Salón de la Fama de cada ciudad. Son solo honor: no dan dinero ni ventajas. Hace falta la versión 1.8.7 del juego o una posterior. Con no, "
+       "que es lo de serie, no hay clasificaciones; lo guardado se conserva."), SINO, "no"),
+    _o("clasif_temporadas", "clasificaciones", tr("Temporadas"),
+       tr("Con si, además de la clasificación de siempre hay temporadas: cada una dura los días de la opción de abajo y, al acabar, se guarda su foto "
+       "con los primeros de cada tabla y empieza otra. También se cierra con la orden clasificacion temporada cerrar. Con no, solo la de siempre."), SINO, "no"),
+    _o("clasif_temporada_dias", "clasificaciones", tr("Días que dura cada temporada"),
+       tr("Días de reloj. Al pasar, la temporada se cierra sola."), ENTERO, 30, 1, 365),
+    _o("clasif_salon_puerto_bravo", "clasificaciones", tr("Salón de la Fama de Puerto Bravo"),
+       tr("Con si, en la Plaza Mayor de Puerto Bravo, junto a la Fuente de los Delfines, los jugadores ven el Salón de la Fama de este servidor. Con no, allí no hay."),
+       SINO, "si"),
+    _o("clasif_salon_san_lucero", "clasificaciones", tr("Salón de la Fama de San Lucero"),
+       tr("Con si, en la plaza de la Fuente de los Leones de San Lucero hay Salón de la Fama. Con no, allí no hay."), SINO, "si"),
+    _o("clasif_salon_monteferro", "clasificaciones", tr("Salón de la Fama de Monteferro"),
+       tr("Con si, en la explanada de las Oficinas de la Compañía Minera de Monteferro hay Salón de la Fama. Con no, allí no hay."), SINO, "si"),
+    _o("clasif_historia", "clasificaciones_tablas", tr("Tabla: historia"),
+       tr("Las misiones de la historia que el servidor ha pagado a cada uno. Desempata quien llegó antes a la cifra."), SINO, "si"),
+    _o("clasif_exploracion", "clasificaciones_tablas", tr("Tabla: exploración"),
+       tr("Los barrios y localidades distintos que ha pisado cada personaje, de los que tiene el mundo del servidor. Se puede ver por ciudad. "
+       "Desempata quien llegó antes a la cifra."), SINO, "si"),
+    _o("clasif_fortuna", "clasificaciones_tablas", tr("Tabla: fortuna"),
+       tr("El dinero que el servidor reconoce a cada uno, en el bolsillo y en el banco. Solo con la economía del servidor encendida. Desempata quien "
+       "llegó antes a la cifra."), SINO, "si"),
+    _o("clasif_propiedades", "clasificaciones_tablas", tr("Tabla: propiedades"),
+       tr("Las casas y los negocios de cada uno que el servidor vio pagar. Se puede ver por ciudad. Desempata quien llegó antes a la cifra."), SINO, "si"),
+    _o("clasif_carreras", "clasificaciones_tablas", tr("Tabla: carreras ganadas"),
+       tr("Las carreras y los piques que han ganado los vehículos de cada uno aparcados en el servidor (su palmarés). Desempata quien ha ganado más "
+       "carreras distintas, y luego quien llegó antes."), SINO, "si"),
+    _o("clasif_grupo", "clasificaciones_tablas", tr("Tabla: misiones en grupo"),
+       tr("Las misiones en grupo que el servidor ha repartido: cuenta a quien ayuda y cobra su parte, y una vez a quien lleva el grupo. Desempata quien "
+       "llegó antes a la cifra."), SINO, "si"),
+    _o("clasif_duelos", "clasificaciones_tablas", tr("Tabla: duelos entre jugadores"),
+       tr("Los jugadores que cada uno ha tumbado en peleas que ha arbitrado el servidor. Desempata quien ha caído menos veces."), SINO, "si"),
+    # ---------------------------------------------------------- la alcaldía en línea (alcaldia.py)
+    _o("alcaldia", "alcaldia", tr("Alcaldía en línea"),
+       tr("Con si, el servidor tiene alcaldía: un jugador gobierna la ciudad con las reglas de esta sección, propone el impuesto y los proyectos de "
+       "alcaldia.json (en la carpeta de datos, que se escribe con los de serie la primera vez) y el servidor comprueba cada gasto con el presupuesto "
+       "y lo apunta en su libro. Nadie crea dinero ni toca el mundo: los proyectos que salen bien abaratan tarifas o suben las nóminas de todos "
+       "unos días. Quien administra lo lleva con la orden alcaldia (vetar, suspender, nombrar, reiniciar, registro). Hace falta la versión 1.8.7 "
+       "del juego o una posterior. Con no, que es lo de serie, la alcaldía solo se juega sin conexión, y el juego lo explica en el ayuntamiento "
+       "y en el móvil; lo guardado se conserva."), SINO, "no"),
+    _o("alcaldia_metodo", "alcaldia", tr("Cómo se llega a la alcaldía"),
+       tr("Con elecciones, cuando no gobierna nadie se convocan solas: quien puede se presenta en el ayuntamiento, se vota durante las horas de "
+       "abajo y gana quien más votos saca (si empatan, quien se presentó antes). Con nombramiento, solo quien administra pone a alguien, con la "
+       "orden alcaldia nombrar; también puede convocar elecciones cuando quiera."),
+       ELECCION, "elecciones", valores=(("elecciones", tr("elecciones entre quienes se presentan")), ("nombramiento", tr("lo nombra quien administra")))),
+    _o("alcaldia_mandato_dias", "alcaldia", tr("Días que dura un mandato"),
+       tr("Días de reloj desde que alguien gana o es nombrado. Al acabar, la alcaldía queda libre."), ENTERO, 14, 1, 365),
+    _o("alcaldia_eleccion_horas", "alcaldia", tr("Horas que duran unas elecciones"),
+       tr("Horas de reloj para presentarse y votar. Al cerrarse se hace el recuento."), ENTERO, 48, 1, 720),
+    _o("alcaldia_antiguedad_dias", "alcaldia", tr("Días de cuenta para votar y presentarse"),
+       tr("Cuántos días tiene que tener la cuenta de un jugador en este servidor para votar o presentarse. Con 0, puede cualquiera."), ENTERO, 0, 0, 365),
+    _o("alcaldia_reeleccion", "alcaldia", tr("Repetir mandato"),
+       tr("Con si, que es lo de serie, quien gobierna puede presentarse otra vez. Con no, no."), SINO, "si"),
+    _o("alcaldia_presupuesto_inicial", "alcaldia_dinero", tr("Presupuesto inicial"),
+       tr("Los euros que tiene la ciudad al encender la alcaldía o al reiniciarla. No son de nadie: solo se gastan en proyectos."),
+       ENTERO, 50000, 0, 100000000),
+    _o("alcaldia_ingreso_dia", "alcaldia_dinero", tr("Ingreso de cada día"),
+       tr("Los euros que recibe la ciudad cada día de reloj, además del impuesto. Con el servidor parado se recuperan tres días como mucho."),
+       ENTERO, 10000, 0, 10000000),
+    _o("alcaldia_presupuesto_max", "alcaldia_dinero", tr("Presupuesto máximo"),
+       tr("Lo más que puede tener la ciudad en sus arcas. Lo que pase de aquí no entra."), ENTERO, 500000, 0, 1000000000),
+    _o("alcaldia_impuesto_min", "alcaldia_dinero", tr("Impuesto mínimo"),
+       tr("El tanto por ciento más bajo que puede poner quien gobierna. Es lo que el ayuntamiento retiene de las nóminas que paga el servidor; "
+       "al empezar, el impuesto está aquí."), ENTERO, 0, 0, 50),
+    _o("alcaldia_impuesto_max", "alcaldia_dinero", tr("Impuesto máximo"),
+       tr("El tanto por ciento más alto que puede poner quien gobierna. Si es menor que el mínimo, vale el mínimo."), ENTERO, 15, 0, 50),
+    _o("alcaldia_gasto_max", "alcaldia_dinero", tr("Tope de cada gasto"),
+       tr("Lo más que puede costar un proyecto. Uno más caro no se puede empezar."), ENTERO, 60000, 0, 100000000),
+    _o("alcaldia_gasto_dia", "alcaldia_dinero", tr("Tope de gasto de cada día"),
+       tr("Lo más que puede gastar quien gobierna en un día de reloj, sumando todos los proyectos."), ENTERO, 80000, 0, 100000000),
+    _o("alcaldia_obras_a_la_vez", "alcaldia_dinero", tr("Proyectos en obras a la vez"),
+       tr("Cuántos proyectos puede haber en obras al mismo tiempo."), ENTERO, 2, 1, 10),
 )
 
 POR_CLAVE = {o.clave: o for o in OPCIONES}
@@ -674,15 +826,69 @@ def texto_conf(cfg=None):
 
 
 def guardar(ruta, cfg):
-    """Escribe servidor.conf, comentado, sin dejarlo a medias si algo falla. Devuelve los problemas que tenía lo pedido."""
+    """Escribe servidor.conf, comentado, sin dejarlo a medias si algo falla: primero en un archivo aparte, que se pasa a
+    disco, y luego lo cambia por el de antes de una vez. El de antes queda en servidor.conf.bak. Devuelve los problemas
+    que tenía lo pedido."""
     limpio, problemas = validar(cfg)
     carpeta = os.path.dirname(os.path.abspath(ruta))
     os.makedirs(carpeta, exist_ok=True)
     temporal = ruta + ".nuevo"
     with open(temporal, "w", encoding="utf-8", newline="\n") as f:
         f.write(texto_conf(limpio))
+        f.flush()
+        os.fsync(f.fileno())
+    if os.path.exists(ruta):
+        shutil.copy2(ruta, ruta + ".bak")
     os.replace(temporal, ruta)
     return problemas
+
+
+# Las opciones con las que quien administra puede quedarse fuera, o dejar fuera a otros: el panel del juego pide
+# confirmación antes de cambiarlas. Lo secreto (la contraseña) también lo es, y nunca se enseña.
+DELICADAS = frozenset(("puerto", "interfaz", "cifrado", "certificado", "llave", "entrada", "clave", "admins", "primer_admin", "vetados", "datos",
+                       "conexiones_por_ip", "version_minima", "versiones", "mundo_distinto"))
+OCULTO = "********"
+
+
+def delicada(clave):
+    o = POR_CLAVE.get(clave)
+    return o is not None and (o.clave in DELICADAS or o.tipo == SECRETO)
+
+
+def mostrar(clave, valor):
+    """Un valor para enseñarlo o apuntarlo: lo secreto, oculto; lo vacío, dicho."""
+    o = POR_CLAVE.get(clave)
+    if o is not None and o.tipo == SECRETO:
+        return OCULTO if valor not in ("", None) else tr("vacía")
+    return str(valor) if valor not in ("", None) else tr("vacío")
+
+
+def describir(cfg, pendientes=None):
+    """Todas las opciones, por secciones, para el panel del juego. Los textos van en español (el de origen), para que el
+    juego de cada jugador los diga en su idioma; los valores secretos no van: solo si hay uno puesto."""
+    pendientes = pendientes or {}
+    out = []
+    for ident, titulo, que in SECCIONES:
+        ops = []
+        for o in de_seccion(ident):
+            valor = cfg.get(o.clave, o.defecto)
+            d = {"clave": o.clave, "etiqueta": idioma.origen(o.etiqueta), "ayuda": idioma.origen(o.ayuda), "tipo": o.tipo,
+                 "reinicio": bool(o.reinicio), "delicada": delicada(o.clave), "largo": o.largo, "defecto": "" if o.tipo == SECRETO else o.defecto}
+            if o.tipo == ENTERO:
+                d.update(min=o.minimo, max=o.maximo)
+            if o.tipo == ELECCION:
+                d["valores"] = [[v, idioma.origen(t)] for v, t in o.valores]
+            if o.tipo == SECRETO:
+                d.update(valor="", puesto=bool(valor))
+                if o.clave in pendientes:
+                    d["pendiente_puesto"] = bool(pendientes[o.clave])
+            else:
+                d["valor"] = valor
+                if o.clave in pendientes:
+                    d["pendiente"] = pendientes[o.clave]
+            ops.append(d)
+        out.append({"id": ident, "titulo": idioma.origen(titulo), "que": idioma.origen(que), "opciones": ops})
+    return out
 
 
 def cambios(antes, despues):

@@ -18,6 +18,7 @@ def _politica(p, e):
         # La política anterior ya pudo cobrar por la vía diaria nativa.
         # No atribuir ese intervalo a una ausencia nueva ni a otro cuerpo.
         e["salidas"].clear()
+        e.pop("fecha_rentas", None)
         e["dias"] = {k: politica["epocas"].get(k.rsplit(":", 1)[-1], 0.)
                      for k in e["dias"]}
     e["politica"] = revision
@@ -57,6 +58,22 @@ def _negocio(p, l):
     return 0
 
 
+def _mover_perdon(a, dias):
+    trato = a.get("trato") or {}
+    if isinstance(trato, dict) and "perdon_hasta" in trato:
+        trato["perdon_hasta"] = int(trato["perdon_hasta"] or 0) + dias
+
+
+def trasladar_perdones(p, ids, fecha_anterior):
+    """Conservar los días pendientes al cambiar de calendario, sin ejecutar un día de los inquilinos."""
+    desfase = p.dia - fecha_anterior
+    if not desfase:
+        return
+    for lid, a in p.j.alquiladas.items():
+        if lid in ids and lid in p.j.propiedades:
+            _mover_perdon(a, desfase)
+
+
 def ingresos(p, ids, dias=1, ausencia=False):
     """Solo cobros propios: no despierta inquilinos, bandas, familia ni contratos."""
     negocios, locales = {}, 0
@@ -87,12 +104,11 @@ def ingresos(p, ids, dias=1, ausencia=False):
             p.j.dinero += locales
         p.j.stats["dinero_ganado"] += locales
     rentas = {lid: a for lid, a in p.j.alquiladas.items() if lid in ids and lid in p.j.propiedades}
+    # Cada vencimiento consume exactamente un día, incluso con la fecha repetida.
     for _ in range(dias if rentas else 0):
-        if ausencia:
+        if ausencia or RE.epoca(p) == V.PASADO:
             for a in rentas.values():
-                trato = a.get("trato") or {}
-                if "perdon_hasta" in trato:
-                    trato["perdon_hasta"] -= 1
+                _mover_perdon(a, -1)
         p._dia_rentas(rentas, IT)
 
 
@@ -139,7 +155,7 @@ def salir(p):
     revisar(p)
     if not RE.activo(p):
         return
-    dia(p)
+    # PatrimonioEpocas.preparar ya liquidó el día antes de copiar los títulos.
     c = C.cuerpo(p)["id"]
     viejo = estado(p)["salidas"].get(c, {})
     estado(p)["salidas"][c] = {
@@ -157,9 +173,11 @@ def volver(p):
     if not RE.activo(p):
         return
     c = C.cuerpo(p)["id"]
-    s = estado(p)["salidas"].get(c)
+    datos = estado(p)
+    s = datos["salidas"].get(c)
     resto_activo = s.get("activo_resto", 0.) if isinstance(s, dict) else 0.
-    estado(p)["dias"][c + ":" + RE.epoca(p)] = RE.transcurrido(p, RE.epoca(p)) - resto_activo
+    datos["dias"][c + ":" + RE.epoca(p)] = RE.transcurrido(p, RE.epoca(p)) - resto_activo
+    datos["fecha_rentas"] = p.dia
     if not isinstance(s, dict) or s.get("epoca") != RE.epoca(p) or s.get("minutos") is None:
         return
     minutos = max(0., RE.transcurrido(p) - s["minutos"]) + s.get("resto", 0.)
@@ -179,7 +197,13 @@ def dia(p):
     revisar(p)
     if not RE.activo(p) or not E.local(p) or RE.epoca(p) != V.PASADO:
         return
-    e = estado(p)["dias"]
+    datos = estado(p)
+    # Primero neutralizar el salto de fecha. Solo los minutos transcurridos
+    # pueden vencer las rentas, aunque haya varias medianoches en un salto.
+    if datos.get("fecha_rentas") != p.dia:
+        trasladar_perdones(p, p.j.alquiladas, datos.get("fecha_rentas", p.dia))
+        datos["fecha_rentas"] = p.dia
+    e = datos["dias"]
     k = C.cuerpo(p)["id"] + ":" + RE.epoca(p)
     ahora = RE.transcurrido(p, RE.epoca(p))
     antes = e.setdefault(k, ahora)

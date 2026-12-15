@@ -8,7 +8,7 @@ from .i18n import tr
 import os
 import time
 
-from . import cifrado
+from . import cifrado, ficha_mod
 from .menus import Menu, Opcion
 
 RANURA = "recuperado"
@@ -44,6 +44,7 @@ def guardar(p, motivo="fallo"):
     d["id_partida"] = mj.id_partida(p)
     from . import opciones_dep
     d["opciones_juego"] = opciones_dep.foto(p.cfg)               # sus opciones de juego, como en una ranura (1.8.3)
+    d["mods"] = ficha_mod.para_guardar()                         # y sus mods (ficha_mod.py)
     r = getattr(p, "ranura", None)
     d["recuperado_de"] = r if r in mj.NUMERADAS else ""
     d["recuperado_motivo"] = motivo

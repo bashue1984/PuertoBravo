@@ -74,7 +74,8 @@ def test_puntos_fisicos_usan_comedor_nativo_y_q_j_hablan_con_presos_reales(robot
     robot.tecla(pygame.K_RETURN)
     assert p.j.hambre < 80 and p.j.sed < 80
     assert p.jus_preso()["hoy"]["comedor:13"] == p.dia
-    assert escena.gente and all(q.prision_id in {f["id"] for f in p.jus_presos_modulo()} for q in escena.gente)
+    assert {q.prision_id for q in escena.gente if not q.prision_guardia} == {f["id"] for f in p.jus_presos_modulo()}
+    assert sum(q.prision_guardia for q in escena.gente) == 2
     objetivo = escena.gente[0]
     escena.objetivo = objetivo
     robot.tecla(pygame.K_j)

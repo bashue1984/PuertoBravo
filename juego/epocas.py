@@ -28,7 +28,8 @@ respeta:
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
-from . import contenido
+from . import ambito, contenido, premisas_identidad as PI, vehiculos_electricos
+from .transiciones_mapa import localidad
 from .i18n import tr
 import random
 
@@ -124,6 +125,14 @@ def mapa_presente(p):
     return p.mapas.get("puerto_bravo") or next((m for m in p.mapas.values() if epoca_mapa(p, m) is None and m.tipo != "mar"), p.mundo)
 
 
+def mapa_de_barrio(p, bid, preferido=None):
+    """La localidad (Mundo) de un barrio por su id, mirando antes la preferida (la de donde estás); None si no se encuentra."""
+    mapas = list((getattr(p, "mapas", None) or {}).values())
+    if preferido is not None:
+        mapas = [preferido] + [m for m in mapas if m is not preferido]
+    return next((m for m in mapas if any(b.get("id") == bid for b in getattr(m, "barrios", []) or [])), None)
+
+
 def epoca_barrio(p, bid):
     """La época del barrio (por su id): la de su localidad. None si es de hoy o no se encuentra."""
     for m in p.mapas.values():
@@ -175,6 +184,8 @@ def vale_en(d, epoca, clase="arma"):
 def se_vende_aqui(p, d, clase="arma"):
     """La producción introducida amplía el catálogo nativo de cada época."""
     from . import empresa_temporal as ET
+    if clase == "vehiculo" and vehiculos_electricos.fuera_de_linea(p, d.get("id")):
+        return False
     return vale_en(d, actual(p), clase) or ET.conocido(p, clase, d.get("id"))
 
 
@@ -338,10 +349,28 @@ def guia_llegada(p, mapa):
     return quien_es(tr(texto))
 
 
+def vale_aqui(p, x):
+    """¿Vale aquí una entrada que dice dónde («mapas», «epocas», «perfil»: ambito.py), como una misión de un mod que solo se
+    ofrece en sus localidades? Se mira la localidad donde estás, su época y su perfil. Sin nada de eso, vale en todas."""
+    if not ambito.tiene(x):
+        return True
+    m = getattr(p, "mundo", None)
+    return ambito.encaja(x, getattr(m, "id", None), actual(p), getattr(m, "perfil", None))
+
+
+def situar(p):
+    """La partida está en una localidad (al empezar, al cargarla y al cambiar): las bandas de su época y los datos con
+    ámbito (ambito.py) que valen allí, con su localidad, su época y su perfil."""
+    from . import gente
+    m = getattr(p, "mundo", None)
+    ambito.situar(getattr(m, "id", None), actual(p), getattr(m, "perfil", None))      # puede reconfigurar los módulos
+    gente.EPOCA[0] = actual(p)
+    gente.MAPA[0] = getattr(m, "id", None)
+
+
 def al_cambiar_mapa(p, antes_id):
     """Lo llama la partida después de cambiar de localidad. Si ha cambiado la época, el baúl y la guía hablada."""
-    from . import gente
-    gente.EPOCA[0] = actual(p)
+    situar(p)
     antes = epoca_mapa(p, antes_id) if antes_id in p.mapas else None
     despues = actual(p)
     if antes == despues:
@@ -447,12 +476,77 @@ def lugar_baul(p):
     return next((l for l in p.lugares.values() if es_baul(p, l) and p.lugar_abierto(l)), None)
 
 
+def cerrado_hasta(p, l):
+    """Qué misión abre un sitio cerrado hasta completarla (foro 978: no se sabía por qué seguía cerrado)."""
+    m = next((x for x in p.datos["misiones"] if x["id"] == l.get("requiere")), None)
+    if m is None:
+        return ""
+    if not p.cumple_decision(m):
+        return " " + tr("Con lo que has decidido en la historia, este sitio ya no se abrirá para ti.")
+    q = p.lugares.get(m.get("lugar"))
+    if q is None:
+        return " " + tr("Se abre al completar la misión «{titulo}».").format(titulo=m.get("titulo", ""))
+    return " " + tr("Se abre al completar la misión «{titulo}», que se coge en {lugar}.").format(titulo=m.get("titulo", ""), lugar=q.nombre)
+
+
+def _cerrado(p, l):
+    return tr('{nombre}. Está cerrado: aquí todavía no te conocen.').format(nombre=l.nombre) + cerrado_hasta(p, l)
+
+
+def motivo_destino(p, l):
+    """Acceso físico: el título no sustituye a la misión, al viaje ni a la apertura de la localidad."""
+    mapa = p.mapas.get(l.mapa)
+    if mapa is None or mapa.lugares.get(l.id) is not l or p.lugares.get(l.id) is not l:
+        return tr("Ese destino no está disponible.")
+    for mid in dict.fromkeys((localidad(mapa), mapa.id)):
+        if mid not in p.mapas or not p.mapa_jugable(mid):
+            return p.aviso_sin_conexion(mid)
+        cierre = p.sis.mundo_abierto.cerrada(mid)
+        if cierre:
+            return cierre
+    # También Puerto Bravo de 1929 se alcanza por el diario de New Calder.
+    # La vuelta al presente nunca depende de volver a abrir el diario.
+    anio = epoca_mapa(p, mapa)
+    if anio is not None and anio != actual(p):
+        puertas = [q for q in p.lugares.values() if es_baul(p, q) and epoca_mapa(p, q.get("a_mapa")) == anio]
+        if not any(p.lugar_abierto(q) for q in puertas):
+            return _cerrado(p, puertas[0]) if puertas else tr("Ese destino no está disponible.")
+    origen = PI.origen(p, l)
+    if origen is None:
+        return tr("Ese destino no está disponible.")
+    edificio = l.get("edificio_id") or getattr(mapa, "edificio_id", "")
+    if edificio and edificio not in p.lugares:
+        return tr("Ese destino no está disponible.")
+    for sitio in (l, origen, p.lugares.get(edificio)):
+        if sitio is not None and not p.lugar_abierto(sitio):
+            return _cerrado(p, sitio)
+    return ""
+
+
+def comprobar_destino(p, l, *, entrada=False):
+    """Revalidar al elegir una dirección, antes de pagar, entrar o cambiar de mapa."""
+    if entrada:
+        # No interferir con una salida desde el interior ni con menús ajenos a la propiedad.
+        if l.get("puerta_interior") and p.mundo.tipo == "interior":
+            return True
+        if not PI.es_alias(l) and l.id not in p.j.propiedades and l.get("edificio_id") not in p.j.propiedades:
+            return True
+    motivo = motivo_destino(p, l)
+    if entrada and not motivo and p.mundo is not p.mapas[l.mapa]:
+        motivo = tr("Ese destino no está disponible.")
+    if not motivo:
+        return True
+    p.app.son("error")
+    p.decir(motivo, True)
+    return False
+
+
 def _casas_presente(p):
     """Tus casas de hoy, donde puede ir el baúl."""
     out = []
     for pid in p.j.propiedades:
         c = p.lug(pid)
-        if c is not None and c.tipo == "casa" and del_presente(p, c):
+        if c is not None and c.tipo == "casa" and del_presente(p, c) and not motivo_destino(p, c):
             out.append(c)
     return out
 
@@ -464,7 +558,8 @@ def casa_baul(p):
         return None
     historica = getattr(getattr(p, "sis", None), "historica", None)
     if historica is not None and actual(p) == 1929:
-        return historica.casa_baul_presente()
+        casa = historica.casa_baul_presente()
+        return casa if casa is not None and not motivo_destino(p, casa) else None
     cid = baul(p).get("casa") or ""
     return next((c for c in _casas_presente(p) if c.id == cid), None)
 
@@ -536,6 +631,9 @@ def sacar(p, k, clase, x):
 
 def llevar_a_casa(p, casa):
     """El baúl, de la notaría a tu casa. Devuelve la frase."""
+    motivo = motivo_destino(p, casa)
+    if motivo:
+        return motivo
     baul(p)["casa"] = casa.id
     p.son("nc_baul", cat="interfaz", vol=0.6)
     return AJ.frase("frases_baul_llevar", casa=p.nombre_lugar(casa))

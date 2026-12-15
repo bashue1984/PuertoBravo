@@ -231,12 +231,12 @@ def menu_testamento(p):
             app.cerrar(m)
             app.decir(frase, True)
     ops = [Opcion(lambda que=que, txt=txt: tr("{q}: para {n}").format(q=txt, n=nombre(rep[que], herederos)), ajuste=cambiar(que, herederos),
-                  ayuda=tr("Izquierda y derecha para elegir quién lo hereda: tus hijos, tu pareja o el comedor social."))
+                  ayuda=tr("Con izquierda y derecha eliges a un familiar disponible, tu pareja o el comedor social."))
            for que, txt in (("casas", tr("Tus casas")), ("negocios", tr("Tus negocios")), ("dinero", tr("Tu dinero")), ("banda", tr("Tu banda")))
            + ((("joyas", tr("Tus joyas")),) if __import__("juego.joyeria", fromlist=["x"]).activo(p) else ())]      # las joyas de tu joyero (joyeria.py, 1.8.4)
     ops.append(Opcion(lambda: tr("Quién sigue tu historia: {n}").format(n=nombre(rep["relevo"], relevos) if relevos else tr("nadie, aún no hay quien pueda")),
                       ajuste=cambiar("relevo", relevos) if relevos else None,
-                      ayuda=tr("Solo cuenta con la muerte permanente. Puede ser una hija o un hijo adulto, o tu pareja. Lo que no le dejes a quien sigue, lo pierde.")))
+                      ayuda=tr("Con muerte permanente, elige a un hijo adulto o a tu pareja. Sin hijos adultos, puedes nombrar a un hermano adulto. Solo recibe lo que le dejes.")))
     ops.append(Opcion(tr("Firmar ante notario: {e} euros").format(e=VS.AJV.entero("notario_precio")), firmar, callado=True,
                       ayuda=tr("Firmas el testamento ante notario y se queda como lo has dejado.")))
     ops.append(Opcion(tr("Volver sin firmar"), lambda: app.cerrar(m)))

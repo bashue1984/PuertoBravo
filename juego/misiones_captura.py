@@ -1,6 +1,5 @@
 """Alternate pursuit settlement: the same live vehicle, returned to its giver."""
 import copy
-import math
 import uuid
 
 from .entidades import Persona
@@ -8,7 +7,7 @@ from .i18n import tr
 from . import necesidades_npc as N, realismo_vehiculos as RV
 from . import voces_dialogo
 from . import vozgen
-from . import sistemas
+from . import sistemas, tuneo
 
 
 def local(p):
@@ -161,12 +160,12 @@ def interactuar(p):
     if not c or c["fase"] != "devolver":
         return False
     l = p.lugares.get(c["lugar"])
-    if l is None or l.mapa != p.mundo.id or math.dist((l.x, l.y), p.pos()) > 12:
+    if l is None or not p._cerca_lugar(l, *p.pos(), 12):
         return False
     v = p.mision.get("veh_objetivo")
     from .trucos_armas import posicion
     if (v is None or v not in p.vehiculos or v.muerto or v.salud <= 0 or v.ardiendo >= 0
-            or v.dist(l.x, l.y) > 12 or abs(v.vel) > 1 or posicion(p, v)[2] > 1
+            or not p._cerca_lugar(l, v.x, v.y, 12) or abs(v.vel) > 1 or posicion(p, v)[2] > 1
             or (p.j.veh is not None and p.j.veh is not v)):
         p.decir(tr("Trae el mismo vehículo objetivo, detenlo junto a la puerta y apaga cualquier incendio antes de entregarlo."), True)
         return True
@@ -186,32 +185,49 @@ def interactuar(p):
     if activos is None:
         activos = p._capturas_entregadas = {}
     activos[v._rv_id] = {"veh": v, "mapa": p.mundo.id, "lugar": l.id}
-    mejorado = completo(v)
+    mejorado = completo(v, p)
     humor = mejorado and bool(getattr(p.j, "trucos", {}).get("usos"))
-    ms["captura_prima"] = ms.get("captura_prima", 0.) + prima(v, len(c["muertes"]))
+    ms["captura_prima"] = ms.get("captura_prima", 0.) + prima(v, len(c["muertes"]), p)
     for q in c["tripulacion"]:
         q.tag = None
     ms["veh_objetivo"], ms["restos"] = None, (v.x, v.y)
     ms.pop("captura", None)
     p.decir(tr("No era lo que te había pedido, pero es mejor. Me quedo con este vehículo; la recompensa de la misión incluirá la entrega y los enemigos de su tripulación que hayas eliminado."))
-    p._paso_hecho()
     if humor:
-        clave, lineas = dialogo(p, ms, c)
-        p.app.abrir(voces_dialogo.crear(p, clave, lineas))
+        _broma(p, ms, {"lugar": c["lugar"], "plazo": c["plazo"]})
+    else:
+        p._paso_hecho()
     return True
 
 
-def completo(v):
+def _broma(p, ms, datos):
+    """La voz del encargo empieza al cerrar la última frase, también al saltarla."""
+    paso = ms["paso"]
+    clave, lineas = dialogo(p, ms, datos)
+
+    def seguir():
+        if p.mision is ms and ms["paso"] == paso and ms.get("pantalla") is escena:
+            ms["pantalla"] = None
+            ms.pop("broma_entrega", None)
+            p._paso_hecho()
+
+    escena = voces_dialogo.crear(p, clave, lineas, al_terminar=seguir)
+    escena.escena = True
+    ms["broma_entrega"] = datos
+    ms["pantalla"] = escena
+    p.app.abrir(escena)
+
+
+def completo(v, p=None):
+    """Exige las mejoras funcionales que ofrece este taller. El claxon es una elección de sonido."""
     modelo = getattr(v, "_truco_modelo", None) or v.modelo
-    mejoras = {k: m for k, m in sistemas.MEJORAS.items()
-               if not modelo.get("vuela") or m.get("aeronaves")}
-    return bool(mejoras) and all(sistemas.nivel(v, k) >=
-        (1 if m["efecto"] == "claxon" else sistemas.niveles(k)) for k, m in mejoras.items())
+    claves = [k for k in tuneo.ofrecidas(p, modelo) if sistemas.MEJORAS[k]["efecto"] != "claxon"]
+    return bool(claves) and all(sistemas.nivel(v, k) >= sistemas.niveles(k) for k in claves)
 
 
-def prima(v, muertos):
+def prima(v, muertos, p=None):
     intacto = v.salud >= v.salud_max and not any(getattr(v, k, False) for k in RV.BOOLEANOS)
-    return (1. if intacto else .5) + (.5 if completo(v) else 0.) + .1 * min(3, muertos)
+    return (1. if intacto else .5) + (.5 if completo(v, p) else 0.) + .1 * min(3, muertos)
 
 
 def limpiar(p):
@@ -270,6 +286,8 @@ def guardar(p, d):
          "reloj": ms["reloj"], "dia": ms["dia"], "limite": ms["limite"],
          "repeticion": bool(ms.get("repeticion")), "prima": ms.get("captura_prima", 0.),
          "restos": ms.get("restos"), "recogido": ms.get("recogido", False)}
+    if ms.get("broma_entrega"):
+        s["broma_entrega"] = dict(ms["broma_entrega"])
     if c:
         v = ms.get("veh_objetivo")
         s["captura"] = {k: copy.deepcopy(x) for k, x in c.items() if k != "tripulacion"}
@@ -338,6 +356,8 @@ def entrando(p):
     s = getattr(p, "_captura_pendiente", None)
     if not s:
         return
+    if s.get("broma_entrega") and (getattr(p.app, "partida", None) is not p or p not in p.app.pila):
+        return  # El primer fotograma abre la escena una vez instalada la nueva partida.
     p._captura_pendiente = None  # consume before materialization or UI callbacks
     m = s["def"]
     if not s["repeticion"] and not m.get("repetible") and m["id"] in p.completadas:
@@ -347,6 +367,9 @@ def entrando(p):
         "veh": None, "enemigos": [], "objeto": None, "generado": False, "recogido": s.get("recogido", False),
         "restos": s.get("restos"), "avisos": set(), "quedan": None, "pendiente": False}
     c = s.get("captura")
+    if s.get("broma_entrega"):
+        _broma(p, ms, s["broma_entrega"])
+        return
     if not c:
         if m["pasos"][ms["paso"]]["tipo"] in ("dialogo", "decision"):
             ms["paso"] -= 1

@@ -41,6 +41,17 @@
       "dormir_horas": 7,
       "animo_mirador": 4,
       "animo_descanso": 2,
+      "fm_sobre": 3,
+      "fm_bajo": 8,
+      "piloto_respeta_s": 60,
+      "reductora_vel": 8,
+      "reductora_acel": 1.2,
+      "arcen_vel": 20,
+      "vent_aire": 0.3,
+      "vent_rodar": 1.6,
+      "vent_trafico": 1.8,
+      "vent_ambiente": 0.3,
+      "ambiente_cerrado": 0.04,
       "frases_empieza": [
         "Tomas {carretera} hacia {destino}: {km}. {tramo}"
       ],
@@ -179,6 +190,12 @@
         "un tráiler",
         "un camión cisterna",
         "un autobús de línea"
+      ],
+      "frases_fm_respeta": [
+        "El piloto deja el freno motor como dices hasta que acabe este tramo."
+      ],
+      "frases_fm_piloto": [
+        "El piloto vuelve a llevar el freno motor."
       ]
     }
   ],
@@ -261,7 +278,9 @@
       "firme": "asfalto",
       "trafico": 5,
       "camiones": 35,
-      "contrario": 0
+      "contrario": 0,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, el arcén y la autovía; a la derecha, la valla y detrás campos de cereal que se pierden de vista."
     },
     {
       "id": "autovia_dos",
@@ -272,7 +291,9 @@
       "firme": "asfalto",
       "trafico": 4,
       "camiones": 30,
-      "contrario": 0
+      "contrario": 0,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, el arcén y la autovía; a la derecha, un talud con hierba y olivos."
     },
     {
       "id": "nacional",
@@ -283,7 +304,9 @@
       "firme": "asfalto",
       "trafico": 2.5,
       "camiones": 25,
-      "contrario": 2
+      "contrario": 2,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, la carretera nacional; a la derecha, una cuneta con hierba alta, un prado y unos árboles."
     },
     {
       "id": "puerto_sube",
@@ -294,7 +317,9 @@
       "firme": "asfalto",
       "trafico": 1.5,
       "camiones": 40,
-      "contrario": 0
+      "contrario": 0,
+      "ambiente": "amb_montana",
+      "paisaje": "A la izquierda, la carretera del puerto; a la derecha, la ladera del monte, con pinos, roca y el viento que baja de la cumbre."
     },
     {
       "id": "puerto_baja",
@@ -305,7 +330,9 @@
       "firme": "asfalto",
       "trafico": 1.5,
       "camiones": 40,
-      "contrario": 0
+      "contrario": 0,
+      "ambiente": "amb_montana",
+      "paisaje": "A la izquierda, la carretera del puerto; a la derecha, la ladera del monte, con pinos, roca y el valle allá abajo."
     },
     {
       "id": "lomas_sube",
@@ -316,7 +343,9 @@
       "firme": "asfalto",
       "trafico": 1.5,
       "camiones": 20,
-      "contrario": 1.5
+      "contrario": 1.5,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, la carretera; a la derecha, los cerros: lomas de matorral y encinas sueltas."
     },
     {
       "id": "lomas_baja",
@@ -327,7 +356,9 @@
       "firme": "asfalto",
       "trafico": 1.5,
       "camiones": 20,
-      "contrario": 1.5
+      "contrario": 1.5,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, la carretera; a la derecha, los cerros: lomas de matorral, encinas y algún sembrado."
     },
     {
       "id": "terraceria",
@@ -338,7 +369,9 @@
       "firme": "tierra",
       "trafico": 0.3,
       "camiones": 10,
-      "contrario": 0.3
+      "contrario": 0.3,
+      "ambiente": "amb_campo",
+      "paisaje": "A la izquierda, el camino de tierra; a la derecha, el campo abierto, con matorral, piedras y polvo."
     },
     {
       "id": "terraceria_sube",
@@ -349,7 +382,9 @@
       "firme": "tierra",
       "trafico": 0.2,
       "camiones": 10,
-      "contrario": 0.2
+      "contrario": 0.2,
+      "ambiente": "amb_montana",
+      "paisaje": "A la izquierda, la subida de tierra; a la derecha, el monte bajo, con jaras y piedra suelta."
     },
     {
       "id": "terraceria_baja",
@@ -360,7 +395,9 @@
       "firme": "tierra",
       "trafico": 0.2,
       "camiones": 10,
-      "contrario": 0.2
+      "contrario": 0.2,
+      "ambiente": "amb_montana",
+      "paisaje": "A la izquierda, la bajada de tierra; a la derecha, el monte bajo y un barranco seco."
     }
   ],
   "carreteras": [
@@ -691,6 +728,389 @@
       "texto": "Piedras caídas en el camino a {metros}. Pasa por debajo de {vel}."
     }
   ],
+  "ajuste_carretera_pie": [
+    {
+      "id": "general",
+      "paso_m": 1.5,
+      "paso_s": 0.45,
+      "andar_ms": 1.3,
+      "lejos_max": 400,
+      "calzada_m": 1.5,
+      "subir_m": 4,
+      "tocar_m": 5,
+      "cerca_m": 40,
+      "oir_m": 150,
+      "ref_m": 12,
+      "hallazgos_n": 4,
+      "compresion": 4,
+      "vol_motor": 0.35,
+      "vol_emergencia": 0.5,
+      "vol_ambiente": 0.45,
+      "vol_hallazgo": 0.6,
+      "llamada_s": 6,
+      "trafico_cada_s": 20,
+      "trafico_vol": 0.6,
+      "multa": 200,
+      "multa_metros": 120,
+      "multa_minutos": 20,
+      "multa_pct": 50,
+      "sonidos_paso_campo": [
+        "paso_hierba0",
+        "paso_hierba1"
+      ],
+      "sonidos_paso_tierra": [
+        "grava_pasos"
+      ],
+      "sonidos_paso_arcen": [
+        "paso_calzada0",
+        "paso_calzada1"
+      ],
+      "ambiente_noche": [
+        "amb_noche"
+      ],
+      "frases_bajas": [
+        "Te apartas al arcén, dejas el motor al ralentí, pones las luces de emergencia y te bajas en el kilómetro {km}."
+      ],
+      "frases_paisaje": [
+        "A la izquierda, la carretera; a la derecha, el campo."
+      ],
+      "frases_vuelves": [
+        "Te subes, quitas las luces de emergencia y sigues el viaje en el kilómetro {km}."
+      ],
+      "frases_vuelves_andando": [
+        "Vuelves andando hasta el vehículo: {metros}."
+      ],
+      "frases_calzada": [
+        "Ahí empieza la calzada y pasan vehículos: no la cruzas."
+      ],
+      "frases_lejos": [
+        "No te alejas más: perderías de oído el vehículo."
+      ],
+      "frases_llegas": [
+        "Junto a ti: {nombre}. Pulsa Intro."
+      ],
+      "frases_nada": [
+        "Aquí no hay nada a mano. Lo más cerca: {nombre}, a {metros}, {hacia}."
+      ],
+      "frases_nada_todo": [
+        "Por aquí no queda nada más que ver."
+      ],
+      "frases_vehiculo": [
+        "El vehículo está a {metros}, {hacia}."
+      ],
+      "frases_junto_vehiculo": [
+        "Estás junto al vehículo. Escape o la F para subir."
+      ],
+      "frases_ya_usado": [
+        "Ya has estado aquí. {desc}"
+      ],
+      "frases_multa": [
+        "A lo lejos, una patrulla de tráfico se para junto a tu vehículo y, al no verte, deja una multa en el parabrisas por dejarlo mal parado en el arcén."
+      ],
+      "frases_sin": [
+        "Con la opción de bajarse en la carretera quitada en Opciones, solo se para en las paradas."
+      ],
+      "frases_arcen_lejos": [
+        "Para bajarte, ponte en el carril derecho y baja de {vel} por hora; con el piloto puesto, la F le pide que se aparte."
+      ],
+      "frases_arcen_pide": [
+        "El piloto se aparta al arcén y para; luego te bajas."
+      ],
+      "frases_arcen_anula": [
+        "El piloto sigue el viaje sin pararse."
+      ]
+    }
+  ],
+  "hallazgos_carretera": [
+    {
+      "id": "mirador_murete",
+      "nombre": "un mirador de piedra",
+      "tramos": [
+        "puerto",
+        "lomas"
+      ],
+      "sonido": "amb_montana",
+      "bucle": true,
+      "desc": "Un murete de piedra al borde del barranco, con el valle entero a tus pies.",
+      "usar_sonido": "calma_respiro",
+      "frase": "Te asomas al murete. Abajo, el valle, los tejados de un pueblo y la carretera como un hilo gris. Te quedas un rato mirando.",
+      "animo": 4,
+      "minutos": 10,
+      "lejos_min": 40,
+      "lejos_max": 200,
+      "peso": 1
+    },
+    {
+      "id": "arroyo",
+      "nombre": "un arroyo",
+      "tramos": [
+        "lomas",
+        "terraceria",
+        "nacional",
+        "puerto"
+      ],
+      "sonido": "lugar_rio",
+      "bucle": true,
+      "desc": "Un arroyo de agua clara corre entre piedras con musgo.",
+      "usar_sonido": "beber",
+      "frase": "Te agachas en la orilla y bebes del agua fría del arroyo.",
+      "sed": 40,
+      "minutos": 5,
+      "lejos_min": 40,
+      "lejos_max": 220,
+      "peso": 1.2
+    },
+    {
+      "id": "fuente_cano",
+      "nombre": "una fuente de caño",
+      "tramos": [
+        "nacional",
+        "puerto",
+        "autovia",
+        "lomas"
+      ],
+      "sonido": "lugar_fuente",
+      "bucle": true,
+      "desc": "Un caño de hierro echa agua fresca en un pilón de piedra.",
+      "usar_sonido": "beber",
+      "frase": "Bebes a gusto y te mojas la cara y la nuca.",
+      "sed": 60,
+      "minutos": 5,
+      "lejos_min": 25,
+      "lejos_max": 150,
+      "peso": 1
+    },
+    {
+      "id": "ermita",
+      "nombre": "una ermita",
+      "tramos": [
+        "lomas",
+        "puerto",
+        "nacional",
+        "terraceria"
+      ],
+      "sonido": "lugar_iglesia",
+      "bucle": true,
+      "desc": "Una ermita pequeña de piedra encalada, con una espadaña sin campana.",
+      "usar_sonido": "puerta_iglesia",
+      "frase": "La puerta está entornada. Dentro huele a cera y a piedra fría; te sientas en un banco y descansas un rato.",
+      "animo": 3,
+      "minutos": 15,
+      "lejos_min": 80,
+      "lejos_max": 300,
+      "peso": 0.8
+    },
+    {
+      "id": "cabras",
+      "nombre": "un rebaño de cabras",
+      "tramos": [
+        "puerto",
+        "lomas",
+        "terraceria"
+      ],
+      "sonido": "campanilla",
+      "bucle": false,
+      "desc": "Un rebaño de cabras pasta en la ladera; suenan los cencerros.",
+      "frase": "Las cabras te miran sin dejar de rumiar. Una se acerca, te olisquea la mano y vuelve con las demás.",
+      "animo": 2,
+      "lejos_min": 40,
+      "lejos_max": 250,
+      "peso": 1
+    },
+    {
+      "id": "vacas",
+      "nombre": "unas vacas en un prado",
+      "tramos": [
+        "nacional",
+        "autovia",
+        "terraceria",
+        "lomas"
+      ],
+      "sonido": "vaca",
+      "bucle": false,
+      "desc": "Unas vacas pastan detrás de una cerca de alambre.",
+      "frase": "Levantan la cabeza al verte y vuelven a pastar. Una muge despacio.",
+      "animo": 2,
+      "lejos_min": 30,
+      "lejos_max": 200,
+      "peso": 1
+    },
+    {
+      "id": "moras",
+      "nombre": "unas zarzas con moras",
+      "tramos": [
+        "nacional",
+        "terraceria",
+        "lomas"
+      ],
+      "momento": "dia",
+      "sonido": "",
+      "bucle": false,
+      "desc": "Unas zarzas cargadas de moras maduras junto a la cuneta.",
+      "usar_sonido": "comer",
+      "frase": "Coges un puñado de moras. Te pinchas un poco, pero están dulces.",
+      "hambre": 10,
+      "sed": 5,
+      "minutos": 5,
+      "lejos_min": 10,
+      "lejos_max": 60,
+      "peso": 1
+    },
+    {
+      "id": "higuera",
+      "nombre": "una higuera silvestre",
+      "tramos": [
+        "nacional",
+        "lomas",
+        "terraceria",
+        "autovia"
+      ],
+      "sonido": "",
+      "bucle": false,
+      "desc": "Una higuera vieja junto a una tapia caída.",
+      "usar_sonido": "comer",
+      "frase": "Comes unos cuantos higos, blandos y dulces.",
+      "hambre": 15,
+      "minutos": 5,
+      "lejos_min": 30,
+      "lejos_max": 180,
+      "peso": 0.8
+    },
+    {
+      "id": "sombra_pino",
+      "nombre": "la sombra de un pino grande",
+      "tramos": [
+        "puerto",
+        "lomas",
+        "autovia",
+        "nacional"
+      ],
+      "momento": "dia",
+      "sonido": "pajaro",
+      "bucle": false,
+      "desc": "Un pino grande con una sombra ancha y el suelo cubierto de agujas.",
+      "usar_sonido": "calma_respiro",
+      "frase": "Te tumbas un rato a la sombra. Huele a resina y cantan los pájaros.",
+      "animo": 3,
+      "minutos": 20,
+      "lejos_min": 20,
+      "lejos_max": 150,
+      "peso": 1
+    },
+    {
+      "id": "aguila",
+      "nombre": "un águila sobre el cerro",
+      "tramos": [
+        "puerto",
+        "lomas"
+      ],
+      "momento": "dia",
+      "sonido": "pajaro",
+      "bucle": false,
+      "desc": "Un águila da vueltas muy alta, sobre la cumbre del cerro.",
+      "usar_sonido": "camara_foto",
+      "frase": "Sacas el móvil y le haces una foto mientras planea. Sale bastante bien.",
+      "animo": 2,
+      "lejos_min": 60,
+      "lejos_max": 250,
+      "peso": 0.8
+    },
+    {
+      "id": "girasoles",
+      "nombre": "un campo de girasoles",
+      "tramos": [
+        "autovia",
+        "nacional"
+      ],
+      "momento": "dia",
+      "sonido": "",
+      "bucle": false,
+      "desc": "Un campo de girasoles enorme; el viento hace sonar sus hojas secas.",
+      "usar_sonido": "camara_foto",
+      "frase": "Haces una foto del campo, con todos los girasoles mirando hacia el mismo lado.",
+      "animo": 2,
+      "lejos_min": 20,
+      "lejos_max": 120,
+      "peso": 1
+    },
+    {
+      "id": "mojon",
+      "nombre": "un mojón viejo",
+      "tramos": [
+        "nacional",
+        "terraceria"
+      ],
+      "sonido": "",
+      "bucle": false,
+      "desc": "Una piedra blanca y roja, gastada, que marcaba los kilómetros cuando la carretera era de tierra.",
+      "frase": "Alguien ha grabado en ella dos iniciales y un corazón.",
+      "lejos_min": 5,
+      "lejos_max": 40,
+      "peso": 0.8
+    },
+    {
+      "id": "casa_caminera",
+      "nombre": "las ruinas de una casa de peones camineros",
+      "tramos": [
+        "nacional",
+        "puerto",
+        "terraceria"
+      ],
+      "sonido": "",
+      "bucle": false,
+      "desc": "Paredes sin tejado y una chimenea de ladrillo.",
+      "frase": "En la fachada aún se lee, borroso, el número del kilómetro. Dentro solo hay ortigas y un nido de golondrinas.",
+      "minutos": 5,
+      "lejos_min": 30,
+      "lejos_max": 150,
+      "peso": 0.7
+    },
+    {
+      "id": "buho",
+      "nombre": "un búho en una encina",
+      "tramos": [],
+      "momento": "noche",
+      "sonido": "buho",
+      "bucle": false,
+      "desc": "Un búho posado en una rama baja de una encina.",
+      "frase": "Gira la cabeza hacia ti, te mira un momento y sigue a lo suyo.",
+      "animo": 1,
+      "lejos_min": 30,
+      "lejos_max": 200,
+      "peso": 1.2
+    },
+    {
+      "id": "ciervo",
+      "nombre": "un ciervo en el linde del monte",
+      "tramos": [
+        "puerto",
+        "lomas",
+        "terraceria"
+      ],
+      "sonido": "caza_pasos",
+      "bucle": false,
+      "desc": "Un ciervo ramonea en el borde del monte.",
+      "frase": "Te huele, levanta la cabeza y se pierde entre los árboles de dos saltos.",
+      "animo": 2,
+      "lejos_min": 60,
+      "lejos_max": 280,
+      "peso": 0.8
+    },
+    {
+      "id": "camino_servicio",
+      "nombre": "un camino de servicio junto a la valla",
+      "tramos": [
+        "autovia"
+      ],
+      "sonido": "",
+      "bucle": false,
+      "desc": "Un camino de tierra corre junto a la valla de la autovía.",
+      "frase": "Al otro lado, campos de cereal y un tractor que trabaja a lo lejos.",
+      "lejos_min": 8,
+      "lejos_max": 40,
+      "peso": 1
+    }
+  ],
   "cargas_trailer": [
     {
       "id": "ladrillos",
@@ -949,6 +1369,275 @@
       "velocidad": 90,
       "largo": 40,
       "pista": "Por la Recta de la meta hacia el oeste. Solo para valientes."
+    }
+  ],
+  "ajuste_contrabando_trailer": [
+    {
+      "id": "general",
+      "ofertas": 3,
+      "esconder_minutos": 20,
+      "reten_pct": 55,
+      "blandos_reten_pct": 60,
+      "duros_reten_pct": 140,
+      "blandos_duro_pct": 30,
+      "duros_duro_pct": 250,
+      "sospecha_factor": 1.0,
+      "sospecha_pide_pct": 250,
+      "regateo_pct": 40,
+      "registro_pct": 35,
+      "registro_sospecha_pct": 70,
+      "registro_control_pct": 30,
+      "saltar_pct": 45,
+      "saltar_busqueda": 3,
+      "saltar_dano": 20,
+      "pillado_multa": 3000,
+      "pillado_gravedad": 2,
+      "pillado_prestigio": 3,
+      "abandonar_horas": 3,
+      "abandonar_busqueda": 1,
+      "rep_entrega": 5,
+      "rep_minima": -30,
+      "rep_perdida": 8,
+      "rep_perdida_mil": 2,
+      "deuda_pct": 50,
+      "rep_saldar": 6,
+      "avion_rep": 30,
+      "avion_entregas": 3,
+      "avion_ofertas": 2,
+      "avion_soborno": 1500,
+      "avion_generoso": 3500,
+      "avion_riesgo_sin": 60,
+      "avion_riesgo": 20,
+      "avion_riesgo_generoso": 6,
+      "avion_nuevo_pct": 25,
+      "avion_nuevo_pide": 2000,
+      "avion_horas": 3,
+      "avion_parte_pct": 60,
+      "avion_multa": 6000,
+      "avion_busqueda": 3,
+      "rep_vuelo": 8,
+      "rep_aborta": 2,
+      "trastienda_precio": 6000,
+      "trastienda_tope": 25,
+      "trastienda_lote": 5,
+      "trastienda_redada_base": 0.5,
+      "trastienda_redada_caja": 0.04,
+      "trastienda_multa": 2000,
+      "frases_esconder": [
+        "Dos de {banda} meten {nombre} entre los palés, detrás de la carga buena. En la central nadie ha visto nada."
+      ],
+      "frases_entrega": [
+        "Mientras descargan en {destino}, alguien de {banda} se lleva lo escondido sin que nadie lo note. Te pasan {euros} en un sobre."
+      ],
+      "frases_anula": [
+        "Sin encargo no hay viaje: los de {banda} sacan su mercancía del tráiler y se la llevan."
+      ],
+      "frases_reten": [
+        "Luces de un retén en la calzada, un poco más adelante. Un agente te hace señas para que pares en el arcén."
+      ],
+      "frases_soborno_ok": [
+        "El agente dobla los billetes dentro de los papeles y te hace un gesto: sigue."
+      ],
+      "frases_regateo_no": [
+        "El agente aparta el dinero: «¿Me tomas por tonto?». Ahora quiere abrir la caja."
+      ],
+      "frases_registro_bien": [
+        "Abren las puertas, alumbran los palés y los cuentan por encima. No ven nada: te dejan seguir."
+      ],
+      "frases_registro_mal": [
+        "Apartan dos palés y aparece lo escondido. Te requisan la mercancía y te multan con {multa}."
+      ],
+      "frases_saltar_ok": [
+        "Metes la marcha y aceleras contra la barrera. Saltan los conos y la sirena suena detrás de ti: has pasado, pero ahora te buscan."
+      ],
+      "frases_saltar_mal": [
+        "Aceleras, pero un coche patrulla se te cruza y te cierra el paso. Te bajan de la cabina, abren la caja y encuentran lo escondido."
+      ],
+      "frases_abandonar": [
+        "Echas el freno, sales por la puerta del otro lado y te pierdes campo a través. El tráiler se queda en el retén, con todo dentro. Tras {horas} horas andando llegas a {lugar}."
+      ],
+      "frases_vuelta": [
+        "Das media vuelta antes de llegar al retén. El agente te ve maniobrar y apunta algo en su libreta."
+      ],
+      "frases_control": [
+        "El agente del control quiere ver también la caja. Debajo de la carga aparece lo escondido: te lo requisan."
+      ],
+      "frases_perdida": [
+        "{banda} ha perdido {valor} con este cargamento, y era su dinero. Te reclaman {deuda} y ya no se fían de ti."
+      ],
+      "frases_saldar": [
+        "Pagas a {banda} los {euros} que les debías. Vuelven a hablar contigo."
+      ],
+      "frases_no_se_fian": [
+        "{banda} no te da nada: no se fían de ti."
+      ],
+      "frases_avion_despega": [
+        "El avión de carga despega de noche con las bodegas llenas. Ahora todo depende de quién esté de guardia en la pista."
+      ],
+      "frases_avion_nuevo": [
+        "Por la radio te avisan: en la pista hay un agente que no conoces. Ha visto la carga y pide {euros} para callarse."
+      ],
+      "frases_avion_ok": [
+        "El avión aterriza de madrugada y los agentes de la pista miran hacia otro lado. Tu gente lleva {n} cajas al almacén; el resto es de {banda}."
+      ],
+      "frases_avion_mal": [
+        "En la pista esperan coches patrulla: alguien ha hablado. Requisan el avión entero y te multan con {multa}."
+      ],
+      "frases_avion_aborta": [
+        "Das orden de que el avión vuelva por donde vino. No se pierde la mercancía, pero {banda} se queda con las ganas."
+      ],
+      "frases_trastienda": [
+        "Un carpintero de confianza levanta una pared falsa en {lugar}: detrás queda una trastienda que no sale en ningún plano."
+      ],
+      "frases_trastienda_redada": [
+        "Una inspección en {lugar} da con la pared falsa de la trastienda: se llevan {n} cajas y te multan con {multa}."
+      ],
+      "frases_trastienda_vendida": [
+        "{lugar} ya no es tuyo: tu gente saca las {n} cajas de la trastienda y las lleva al almacén."
+      ],
+      "frases_explica": [
+        "Con un encargo cargado en el tráiler, las bandas te ofrecen esconder su mercancía entre la carga. Si llega al destino, cobras al descargar. Por el camino puede haber retenes: unos se arreglan con poco dinero, en otros el agente pide más, y otros no aceptan nada. Si la mercancía se pierde, la banda pierde su dinero y la confianza en ti, y te reclama una parte."
+      ]
+    }
+  ],
+  "alijos": [
+    {
+      "id": "tabaco",
+      "nombre": "cajas de tabaco sin precinto",
+      "banda": "Los Tiburones",
+      "medio": "trailer",
+      "valor": 6000,
+      "paga": 1800,
+      "sospecha": 10,
+      "peso": 3,
+      "desc": "Lo de siempre: pesa poco y huele menos. Si te paran, cuesta verlo."
+    },
+    {
+      "id": "licor",
+      "nombre": "garrafas de licor sin papeles",
+      "banda": "Los Lagartos",
+      "medio": "trailer",
+      "valor": 5000,
+      "paga": 1500,
+      "sospecha": 15,
+      "peso": 3,
+      "desc": "Garrafas sin etiqueta, bien tapadas entre la carga."
+    },
+    {
+      "id": "piezas",
+      "nombre": "piezas de coches robados",
+      "banda": "Los Calaveras",
+      "medio": "trailer",
+      "valor": 9000,
+      "paga": 2600,
+      "sospecha": 25,
+      "peso": 2,
+      "desc": "Motores y cajas de cambio sin número. Pesan, y eso se nota en un registro."
+    },
+    {
+      "id": "medicinas",
+      "nombre": "medicinas falsificadas",
+      "banda": "Los Cuervos",
+      "medio": "trailer",
+      "valor": 12000,
+      "paga": 3500,
+      "sospecha": 30,
+      "peso": 2,
+      "desc": "Cajas que parecen de farmacia. Valen mucho y hay quien las busca."
+    },
+    {
+      "id": "armas_desmontadas",
+      "nombre": "cajas de armas desmontadas",
+      "banda": "Los Barrenos",
+      "medio": "trailer",
+      "valor": 20000,
+      "paga": 6000,
+      "sospecha": 45,
+      "peso": 1,
+      "desc": "Lo que más paga y lo que más preocupa: si lo encuentran, es un problema muy serio."
+    },
+    {
+      "id": "avion_tabaco",
+      "nombre": "un cargamento de tabaco y licor",
+      "banda": "Los Tiburones",
+      "medio": "avion",
+      "valor": 30000,
+      "cajas": 30,
+      "sospecha": 20,
+      "peso": 2,
+      "desc": "Un avión de carga lleno hasta arriba. Los Tiburones ponen la mercancía; tú, el avión y los sobornos."
+    },
+    {
+      "id": "avion_electronica",
+      "nombre": "electrónica sin factura",
+      "banda": "Los Cuervos",
+      "medio": "avion",
+      "valor": 40000,
+      "cajas": 25,
+      "sospecha": 25,
+      "peso": 1,
+      "desc": "Teléfonos, ordenadores y cámaras que no han pasado por ninguna aduana."
+    },
+    {
+      "id": "avion_piezas",
+      "nombre": "motores y piezas sin número",
+      "banda": "Los Calaveras",
+      "medio": "avion",
+      "valor": 35000,
+      "cajas": 28,
+      "sospecha": 30,
+      "peso": 1,
+      "desc": "Media flota de coches robados, en piezas, dentro de un avión."
+    }
+  ],
+  "retenes": [
+    {
+      "id": "joven_aburrido",
+      "tipo": "barato",
+      "soborno": 150,
+      "peso": 4,
+      "sonido": "sirena",
+      "texto": "Un agente joven y aburrido, con el talonario en la mano, mira los papeles sin ganas."
+    },
+    {
+      "id": "dos_charlando",
+      "tipo": "barato",
+      "soborno": 250,
+      "peso": 3,
+      "sonido": "sirena",
+      "texto": "Dos agentes charlan junto al coche patrulla. Uno se acerca sin prisa: «Papeles»."
+    },
+    {
+      "id": "nudillos",
+      "tipo": "sospecha",
+      "soborno": 300,
+      "peso": 3,
+      "sonido": "sirena",
+      "texto": "El agente golpea la caja con los nudillos y escucha. Algo no le cuadra: «Esto pesa más de lo que dice el albarán»."
+    },
+    {
+      "id": "perro",
+      "tipo": "sospecha",
+      "soborno": 400,
+      "peso": 2,
+      "sonido": "sirena",
+      "texto": "Un perro olisquea las ruedas del tráiler y se sienta junto a las puertas de la caja. La agente te mira despacio."
+    },
+    {
+      "id": "sargento",
+      "tipo": "honrado",
+      "soborno": 0,
+      "peso": 2,
+      "sonido": "sirena",
+      "texto": "Una sargento veterana, con fama de no aceptar ni un café, te pide que abras la caja."
+    },
+    {
+      "id": "control_grande",
+      "tipo": "honrado",
+      "soborno": 0,
+      "peso": 1,
+      "sonido": "sirena",
+      "texto": "Un retén grande, con varias patrullas y una cámara. Aquí nadie va a coger dinero delante de los demás."
     }
   ]
 }

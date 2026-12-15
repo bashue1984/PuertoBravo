@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Compartir inventario entre épocas": "Share inventory across eras",
+    "Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión.": "When you cross between 1929 and the present, both lives use the items you carry without packing. Switch this off to leave the items with their current holder. Money, homes and relationships stay separate. Offline only.",
+    "Compartes el inventario con tu otra vida. Tu edad y tus contactos siguen siendo tuyos.": "You share inventory with your other life. Your age and contacts remain your own.",
+    "Cambias de vida terrenal: {nombre}. Compartes inventario con tu otra vida.": "You now live as {nombre}. You share inventory with your other life."
+  }
+}

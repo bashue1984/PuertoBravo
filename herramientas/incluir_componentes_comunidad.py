@@ -89,6 +89,25 @@ def incluir(destino, raiz=RAIZ, manifiesto=None):
     return len(entradas)
 
 
+def _ajustar_idioma(destino, cid, version, base):
+    """Mantiene el recibo de fábrica y su ficha local en la misma versión del autor."""
+    if not cid.startswith(C.PREFIJO_IDIOMA):
+        return
+    cod = cid[len(C.PREFIJO_IDIOMA):]
+    if not cod.replace("-", "").replace("_", "").isalnum():
+        raise ValueError("Código de idioma no válido: " + cid)
+    ruta = _dentro(destino, f"data/idiomas/{cod}/{C.MANIFIESTO}")
+    ficha = C.leer_manifiesto(str(ruta))
+    if not ficha or ficha["id"] != cid or not ficha["de_serie"]:
+        return
+    # instalada() toma la mayor de ambas versiones. Una huella distinta por
+    # las traducciones de la comunidad no debe ocultar la próxima publicación.
+    ficha["version"] = version
+    if base:
+        ficha["requiere_juego"] = base
+    ruta.write_text(json.dumps(ficha, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def registrar(destino, raiz=RAIZ, manifiesto=None):
     manifiesto = leer(raiz) if manifiesto is None else manifiesto
     entradas = plan(raiz, destino, manifiesto, compilado=True)
@@ -104,6 +123,7 @@ def registrar(destino, raiz=RAIZ, manifiesto=None):
         if canonico is None:
             continue
         datos["de_serie"][canonico] = publicados[canonico]
+        _ajustar_idioma(destino, canonico, publicados[canonico], manifiesto.get("version_base"))
         if cid != canonico:
             datos["de_serie"].pop(cid)
             if cid in datos.get("archivos", {}):

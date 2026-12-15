@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Espera a que un cliente del taller te deje su vehículo.": "Wait for a workshop customer to leave a vehicle with you.",
+    "Baja el elevador, monta las piezas y revisa el vano antes de subir.": "Lower the lift, refit the parts and check the engine bay before getting in.",
+    "Debes estar en tu propio cuerpo para conducir el vehículo del cliente.": "You need your own body to drive the customer's vehicle.",
+    "Este modelo no está disponible. Puedes repararlo a mano.": "This model is unavailable. You can still repair it by hand.",
+    "Trucos del vehículo del cliente": "Customer vehicle cheats",
+    "Probar y devolver el vehículo al cliente": "Test and return the vehicle to the customer",
+    "Llevarte el vehículo y abandonar el turno": "Take the vehicle and abandon the shift",
+    "Volver al puesto de trabajo": "Back to the workbench",
+    "{nombre} del cliente. Estado {salud} por ciento. M para trucos. F o Escape para volver.": "Customer's {nombre}. Condition {salud} percent. M for cheats. F or Escape to get out.",
+    "El vehículo sigue dañado. Repáralo o vuelve al puesto de trabajo.": "The vehicle is still damaged. Repair it or return to the workbench.",
+    "El cliente pidió una mejora. Ajusta el vehículo antes de devolverlo.": "The customer asked for an upgrade. Tune the vehicle before returning it.",
+    "¿Abandonar el turno con el vehículo? Es un robo y no cobrarás este encargo.": "Leave the shift with the vehicle? This counts as theft and you won't be paid for this job.",
+    "No, seguir trabajando": "No, keep working",
+    "Sí, llevarte el vehículo": "Yes, take the vehicle",
+    "El cliente añade {n} euros por la rapidez o las mejoras.": "The customer adds {n} euros for quick service or upgrades.",
+    "Entrar en el vehículo del cliente, F": "Enter the customer's vehicle, F"
+  }
+}

@@ -21,6 +21,7 @@ import math
 import random
 
 from .ajustes import Ajustes, quien_es
+from . import vehiculos_calle, vehiculos_electricos
 
 AJ = Ajustes("caidas_moto", {
     "vel_minima": 9, "dano_base": 12, "dano_ms": 2.6, "casco_pct": 45, "metros_despedido": 6, "lesion_vel": 12, "lesion_pct": 45,
@@ -44,14 +45,18 @@ MOTORES_DOS_RUEDAS = ("motor_moto", "motor_bici", "motor_chopper", "motor_electr
 
 
 def dos_ruedas(modelo):
-    """¿Es una moto, una bici, un quad o un scooter? Por su motor, o porque el modelo lo dice."""
+    """¿Es una moto, una bici, un quad o un scooter? Porque el modelo lo dice, o por su motor, salvo que su clase de masa
+    lo ponga con los coches o los pesados (el taxi eléctrico lleva el zumbido de la moto eléctrica y es un coche)."""
     modelo = modelo or {}
-    return bool(modelo.get("dos_ruedas")) or modelo.get("motor", "") in MOTORES_DOS_RUEDAS
+    if modelo.get("dos_ruedas"):
+        return True
+    if modelo.get("motor", "") not in MOTORES_DOS_RUEDAS:
+        return False
+    return not any(modelo.get("id") in c["modelos"] for c in vehiculos_calle.CLASES if c["id"] not in ("moto", "bici"))
 
 
 def puede_caer(modelo):
     """Los que te tiran al suelo al chocar: los de las clases de masa de la lista (moto y bici), salvo los excluidos."""
-    from . import vehiculos_calle
     modelo = modelo or {}
     if modelo.get("barco") or modelo.get("vuela") or modelo.get("id") in AJ.lista("excluidos"):
         return False
@@ -99,12 +104,57 @@ def opcion_casco(p, l, Opcion):
                   comprar, ayuda=o.get("desc") or "")
 
 
+def preparar_caida(p, v, imp):
+    """La misma caída física, antes de soltar al ocupante y detener su vehículo."""
+    nivel = p.cfg["caidas_moto"]
+    f_dano = AJ(nivel + "_dano") if nivel in ("leve", "realista") else 1.0
+    f_vel = AJ(nivel + "_vel") if nivel in ("leve", "realista") else 1.0
+    minima = AJ("vel_minima") * f_vel
+    if (v is None or not isinstance(imp, (int, float)) or not math.isfinite(imp)
+            or nivel == "sin" or imp < minima or not puede_caer(v.modelo)
+            or getattr(v, "fase", None) not in (None, "tierra")):
+        return None
+    rad = math.radians(v.rumbo)
+    sx, sy = math.sin(rad), math.cos(rad)
+    if v.vel < 0:
+        sx, sy = -sx, -sy
+    lejos = AJ("metros_despedido") * min(1.5, imp / 20.0) + 1.0
+    x, y = v.x, v.y
+    for k in range(int(lejos * 2), 0, -1):
+        px, py = v.x + sx * k * 0.5, v.y + sy * k * 0.5
+        if p.mundo.transitable(px, py):
+            x, y = px, py
+            break
+    if (x, y) == (v.x, v.y) or not p.mundo.transitable(x, y):
+        x, y = p.mundo.punto_libre(v.x, v.y)
+    return dict(nivel=nivel, f_dano=f_dano, f_vel=f_vel, minima=minima, x=x, y=y)
+
+
+def dano_caida(imp, caida, casco):
+    dano = (AJ("dano_base") + max(0.0, imp - caida["minima"]) * AJ("dano_ms")) * caida["f_dano"]
+    return dano * max(0.0, 1.0 - AJ("casco_pct") / 100.0) if casco else dano
+
+
+def lesion_caida(p, imp, caida, casco):
+    """Sorteo nativo compartido; cada controlador aplica la lesión a su propio cuerpo."""
+    if p.cfg["atropellos_realistas"] and caida["nivel"] != "leve" and imp >= AJ("lesion_vel") * caida["f_vel"]:
+        from . import vehiculos_calle as VC
+        prob = AJ("lesion_pct") * ((1.0 - AJ("casco_lesion_pct") / 100.0) if casco else 1.0) * (AJ("realista_lesion") if caida["nivel"] == "realista" else 1.0)
+        if random.random() * 100 < prob:
+            ops = [x for x in VC.LESIONES if x["fractura"] and x["peso"] > 0]
+            if ops and random.random() < 0.6:
+                return random.choices(ops, weights=[x["peso"] for x in ops])[0]["id"]
+            if VC.lesion("herida"):
+                return "herida"
+    return None
+
+
 class Motos:
     """Mixin de Partida."""
 
     def mt_en_calle(self, ident):
-        """¿Puede salir este modelo en el tráfico o aparcado? Las motos nuevas, solo con su opción."""
-        return self.cfg["motos_calle"] or ident not in AJ.lista("modelos_nuevos")
+        """¿Puede salir este modelo en el tráfico o aparcado? Las motos nuevas y los eléctricos nuevos, solo con su opción."""
+        return (self.cfg["motos_calle"] or ident not in AJ.lista("modelos_nuevos")) and vehiculos_electricos.en_calle(self, ident)
 
     def mt_tiene_casco(self):
         return self.j.objetos.get(id_casco(), 0) > 0
@@ -134,58 +184,29 @@ class Motos:
             self.son("casco_moto", vol=0.45, tono=0.85)          # te lo quitas
 
     def mt_caida(self, v, imp):
-        """Un choque en tu vehículo a imp metros por segundo. Si es de los que tiran al suelo y vas rápido, sales despedid[o|a].
-        Devuelve True si te has caído (el daño al cuerpo ya está hecho)."""
+        """Caída del jugador; los NPC usan el mismo cálculo con su propio controlador."""
         j = self.j
-        nivel = self.cfg["caidas_moto"]
-        f_dano = AJ(nivel + "_dano") if nivel in ("leve", "realista") else 1.0
-        f_vel = AJ(nivel + "_vel") if nivel in ("leve", "realista") else 1.0
-        minima = AJ("vel_minima") * f_vel
-        if (v is None or j.veh is not v or nivel == "sin" or imp < minima or not puede_caer(v.modelo)
-                or self.transicion or self.chofer_conduce() or getattr(v, "fase", None) not in (None, "tierra")):
+        if v is None or j.veh is not v or self.transicion or self.chofer_conduce():
+            return False
+        caida = preparar_caida(self, v, imp)
+        if caida is None:
             return False
         casco = self.mt_tiene_casco()
-        rad = math.radians(v.rumbo)
-        sx, sy = math.sin(rad), math.cos(rad)
-        if v.vel < 0:
-            sx, sy = -sx, -sy
         self.salir_vehiculo(forzado=True)
-        self.pas_veh = None                                      # quien iba contigo cae también: sin puertas (pasajeros.py)
+        self.pas_veh = None
         self.mt_casco_puesto = False
-        v.vel = 0.0
-        v.tumbada = True
-        v.en_marcha = False
-        v.motor_apagado = True
-        lejos = AJ("metros_despedido") * min(1.5, imp / 20.0) + 1.0
-        x, y = v.x, v.y
-        for k in range(int(lejos * 2), 0, -1):                   # despedid[o|a] hacia delante, hasta donde no haya pared
-            px, py = v.x + sx * k * 0.5, v.y + sy * k * 0.5
-            if self.mundo.transitable(px, py):
-                x, y = px, py
-                break
-        if (x, y) == (v.x, v.y) or not self.mundo.transitable(x, y):
-            x, y = self.mundo.punto_libre(v.x, v.y)
-        j.x, j.y = x, y
+        v.vel, v.tumbada, v.en_marcha, v.motor_apagado = 0.0, True, False, True
+        j.x, j.y = caida["x"], caida["y"]
         j.agachado = False
         self.son("caida_moto", xy=(v.x, v.y), ref=6, maxd=90, vol=1.0)
         self.app.vibrar(1.0, 1.0, 600)
         j.stats["caidas_moto"] = j.stats.get("caidas_moto", 0) + 1
-        dano = (AJ("dano_base") + max(0.0, imp - minima) * AJ("dano_ms")) * f_dano
-        if casco:
-            dano *= max(0.0, 1.0 - AJ("casco_pct") / 100.0)
-        texto = _frase("frases_caida", vehiculo=v.nombre) + " " + _frase("frases_casco" if casco else "frases_sin_casco")
-        self.decir(texto, True)
-        self.danar_jugador(dano, None)
+        self.decir(_frase("frases_caida", vehiculo=v.nombre) + " " + _frase("frases_casco" if casco else "frases_sin_casco"), True)
+        self.danar_jugador(dano_caida(imp, caida, casco), None)
         if self.transicion or j.salud <= 0:
             return True
-        if self.cfg["atropellos_realistas"] and nivel != "leve" and imp >= AJ("lesion_vel") * f_vel:
-            from . import vehiculos_calle as VC
-            prob = AJ("lesion_pct") * ((1.0 - AJ("casco_lesion_pct") / 100.0) if casco else 1.0) * (AJ("realista_lesion") if nivel == "realista" else 1.0)
-            if random.random() * 100 < prob:
-                ops = [x for x in VC.LESIONES if x["fractura"] and x["peso"] > 0]
-                if ops and random.random() < 0.6:
-                    self.vc_lesionar(random.choices(ops, weights=[x["peso"] for x in ops])[0]["id"])
-                elif VC.lesion("herida"):
-                    self.vc_lesionar("herida")
+        lesion = lesion_caida(self, imp, caida, casco)
+        if lesion:
+            self.vc_lesionar(lesion)
         self.decir(_frase("frases_tumbada", vehiculo=v.nombre))
         return True

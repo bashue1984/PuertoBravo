@@ -39,6 +39,17 @@ def _viento_txt(kmh, de):
     return tr('{int} kilómetros por hora del {cardinal}').format(int=(int(round(kmh))), cardinal=(M.cardinal(de)))
 
 
+def _misma_epoca(origen, mapa):
+    """Los campos, el paisaje y los desvíos comparten la fecha de salida, incluso desde el mar."""
+    return (mapa.tipo not in ("mar", "recinto", "interior")
+            and getattr(mapa, "epoca", None) == getattr(origen, "epoca", None))
+
+
+def _localidad_cercana(c):
+    candidatas = (m for m in c.p.mapas.values() if _misma_epoca(c.origen, m))
+    return min(candidatas, key=lambda m: V.distancia(c.pos, V.punto_aire(m.id)))
+
+
 class Crucero:
     """La travesía. Se abre con el aparato ya en el aire, o despegando de un campo."""
     pausa_mundo = True
@@ -560,7 +571,7 @@ class Crucero:
         if self.fase not in ("crucero", "ascenso") or AJ("peso_paisaje") <= 0:
             return
         for m in self.p.mapas.values():
-            if m.id in self.paisajes or m.id in (self.origen.id, self.destino["mapa"].id) or m.tipo in ("mar", "recinto") or getattr(m, "epoca", None):
+            if m.id in self.paisajes or m.id in (self.origen.id, self.destino["mapa"].id) or not _misma_epoca(self.origen, m):
                 continue
             pt = V.punto_aire(m.id)
             d = V.distancia(self.pos, pt)
@@ -586,7 +597,7 @@ class Crucero:
     def _forzoso(self):
         """Te quedas sin altura lejos de un campo: te posas donde puedes, y apareces en la localidad más cercana."""
         p, v = self.p, self.v
-        cerca = min((m for m in p.mapas.values() if m.tipo not in ("mar", "recinto") and not getattr(m, "epoca", None)), key=lambda m: V.distancia(self.pos, V.punto_aire(m.id)))
+        cerca = _localidad_cercana(self)
         self.hecho = True
         self._callar()
         self.app.cerrar(self)
@@ -666,6 +677,15 @@ class Crucero:
             self.alt_obj = min(self.alt_obj, AJ("aprox_alt"))
             self.torre(AJ.frase("torre_guiada"))
 
+    def salir_teletransporte(self):
+        """Sale con el mismo aparato; no acredita una llegada al campo anterior."""
+        if self.hecho:
+            return
+        self.hecho = True
+        self._callar()
+        self.app.cerrar(self)
+        self.p.pasar_horas(self.t_vuelo / 3600.0)
+
     def _llegar(self, forzado=False):
         if self.hecho:
             return
@@ -679,6 +699,9 @@ class Crucero:
                                      "horas": self.t_vuelo / 3600.0, "segundos": self.t, "duro": self.duro, "km": self.km_hechos, "confort": self.confort})
 
     def cambiar_destino(self, destino, modo):
+        mapa = destino["mapa"]
+        if self.p.mapas.get(mapa.id) is not mapa or not _misma_epoca(self.origen, mapa):
+            return
         self._poner_destino(destino, modo)
         self.fase = "crucero"
         self.via = None
@@ -698,7 +721,7 @@ def _destinos_desde(c):
     out = []
     pista = c.a["pista"]
     for m in p.mapas.values():
-        if m.tipo in ("mar", "recinto"):
+        if not _misma_epoca(c.origen, m):
             continue
         campos = [l for l in m.lugares.values() if l.tipo in V.CAMPOS]
         if not campos:
@@ -878,7 +901,7 @@ def opciones_campo(p, l):
     if p.hon_titulo("piloto") is not None or p.vuelo_trabajo:
         lista.append(Opcion(lambda: tr("Vuelos comerciales: ") + (p.piloto_txt() if p.vuelo_trabajo else tr("pasaje y carga para pilotos con licencia")), lambda: menu_piloto(p, l),
                             ayuda=tr("Trabajo legal de piloto: llevas pasaje o carga a otra localidad, volando de verdad, y cobras al aterrizar. Hace falta la licencia de piloto comercial, que se saca en una academia.")))
-    if not p.j.veh and not p.en_servidor and p.vuelo_real():
+    if (not p.j.veh or p.truco_en_vehiculo_al_sitio()) and not p.en_servidor and p.vuelo_real():
         lista.append(Opcion(tr("Secuestrar el aparato de línea que está a punto de salir"), lambda: menu_secuestro(p, l),
                             ayuda=tr("Con un arma de fuego en la mano. Es un delito mayor: búsqueda muy alta, un antecedente grave y el radar siguiéndote. Dentro se explica.")))
     from . import escuelas, movilidad_personal
@@ -1021,6 +1044,8 @@ def como_funciona(p, solo=None):
         tr('Despegar y la altura. Al subir estás en tierra. Flecha arriba despega. En el aire, la D sube y la A baja; con mando, la palanca derecha hacia los lados. Una nota suena al cambiar de altura: cuanto más aguda, más alto. Por debajo de {alta} metros vuelas bajo, como siempre. Por encima, la policía de tierra te pierde de vista.').format(alta=(alta)),
         tr("Aterrizar. Frena y pulsa F: el aparato baja solo y, al tocar tierra, te bajas. Un helicóptero se posa en un helipuerto, una calle o un espacio abierto. "
         "Una avioneta necesita la pista de un aeropuerto o un aeródromo; en otro sitio es un aterrizaje forzoso, que el juego te hace confirmar y que daña el aparato."),
+        tr("La torre. En el aparato, la H abre la radio con la torre de control: pides permiso para despegar, con el viento y por dónde salir, o te piden esperar si hay tráfico; "
+        "permiso para aterrizar, y te marca el campo en el GPS; el parte del tiempo; una emergencia, si el aparato está en apuros; y dónde estás. En Opciones puedes volver a poner el claxon en la H."),
         tr('Combustible. Cada aparato tiene su depósito: un helicóptero hace unos {int} kilómetros y una avioneta unos {int2}. Se reposta con Intro en un helipuerto, un aeropuerto o un aeródromo. El juego avisa en la reserva y cuando queda muy poco. Si se acaba, el motor se para y planeas hasta donde llegues. Se puede quitar en Opciones.').format(int=(int(V.aeronave({'id': 'helicoptero'})['autonomia'])), int2=(int(V.aeronave({'id': 'avioneta'})['autonomia']))),
         tr("La travesía. Al llegar volando al borde de la localidad, o con Intro en un campo, eliges destino y cómo llegar. Entonces vuelas de verdad: la torre te da el viento y el rumbo, subes a tu nivel y cruzas la comarca. "
         "El piloto automático lo hace todo si quieres, y la N acelera el viaje. Intro te dice en cualquier momento cuánto falta."),

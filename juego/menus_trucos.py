@@ -1,13 +1,14 @@
 """Las pantallas de los trucos (versión 1.8.2): la sección de Opciones, la sección Trucos del móvil, por categorías, y los
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
+from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
 import random
 
 from .menus import Menu, Opcion
 from . import trucos as T, progreso_protegido as PP
-from . import gente, espiritu_estado as E, espiritu_guardas as G
+from . import gente, justicia, espiritu_estado as E, espiritu_guardas as G
 from . import trucos_mundo as TM
 from . import trucos_juegos
 from . import charla
@@ -18,7 +19,7 @@ from . import trucos_tiempo
 from . import tienda_portatil
 from . import guardar_escaso
 from . import mochila
-from . import world_news
+from . import world_news, epocas
 
 
 # ====================================================================== Opciones
@@ -569,10 +570,24 @@ def _ir_a_lugar(p, t):
     from . import menus_juego as mj
 
     def ir(l):
-        while p.app.pila and p.app.pila[-1] is not p:
-            p.app.cerrar(p.app.pila[-1])
+        if l.id == justicia.PRISION and p.jus_preso():
+            p.decir(tr("Estás en la Prisión de Monteferro."), True)
+            return
+        app = p.app
+        if app.partida is not p or p not in app.pila or not epocas.comprobar_destino(p, l):
+            return
+        for pantalla in reversed(app.pila[app.pila.index(p) + 1:]):
+            if app.partida is not p or not app.pila or app.pila[-1] is not pantalla:
+                return
+            app.cerrar(pantalla)
+        if app.partida is not p or not app.pila or app.pila[-1] is not p:
+            return
+        if not epocas.comprobar_destino(p, l):
+            return
         if l.mapa != p.mundo.id:
             p.llevarte_a(l.mapa, l.x, l.y)
+            if p.mundo.id != l.mapa:
+                return
         else:
             v = p.j.veh
             if v is not None and (v.modelo.get("vuela") or p.mundo.transitable(l.x, l.y)):
@@ -813,17 +828,15 @@ def _reputacion_bandas(p, t):
     _lista(p, tr("Cómo te ven las bandas"), lambda: [Opcion(tr("Todas a la vez"), ajuste=todas, ayuda=tr("Suben o bajan todas de diez en diez."))] + [op(b) for b in gente.nombres_bandas()])
 
 
-def _categoria(clave, nombres, nombre_fn, titulo):
-    def f(p, t):
-        def poner(k):
-            def g():
-                p.tru()[clave] = k
-                p.app.decir(tr("Elegido: {n}.").format(n=nombre_fn(k)), True)
-                p.app.cerrar(m)
-            return g
-        actual = p.tru().get(clave, nombres[0])
-        m = _lista(p, titulo, [Opcion(nombre_fn(k) + (tr(", elegida") if k == actual else ""), poner(k), ayuda=tr("Intro: la elige y vuelve al menú de trucos.")) for k in nombres])
-    return f
+def _categoria(p, clave, nombres, nombre_fn, titulo):
+    def poner(k):
+        def g():
+            p.tru()[clave] = k
+            p.app.decir(tr("Elegido: {n}.").format(n=nombre_fn(k)), True)
+            p.app.cerrar(m)
+        return g
+    actual = p.tru().get(clave, nombres[0])
+    m = _lista(p, titulo, [Opcion(nombre_fn(k) + (tr(", elegida") if k == actual else ""), poner(k), ayuda=tr("Intro: la elige y vuelve al menú de trucos.")) for k in nombres])
 
 
 class _Tienda:
@@ -851,7 +864,7 @@ def _tienda_campana(p, t):
     def descansar():
         horas = T.AJ("tienda_horas")
         app.cerrar(m)
-        p.pasar_horas(horas, dormir=True)
+        AC.descansar(p, horas)
         if p.app.partida is not p or p.j is not j or j.salud <= 0 or (getattr(j, "ciclo_vida", None) or {}).get("muerte_pendiente"):
             return
         j.salud = j.salud_max
@@ -926,6 +939,7 @@ SUBMENUS = {
     "ir_a_lugar": _ir_a_lugar, "poner_hora": _poner_hora, "pasar_horas": _pasar_horas, "tipo_de_dia": _tipo_de_dia, "ajustar_velocidad": _ajustar_velocidad,
     "provocar_suceso": _provocar_suceso, "reputacion_bandas": _reputacion_bandas, "tienda_campana": _tienda_campana, "mis_periodicos": _mis_periodicos,
     "vida_conocidos": _vida_conocidos, "fondos_ayuntamiento": _fondos_ayuntamiento,
-    "elegir_categoria_objetivo": _categoria("cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
-    "elegir_categoria_atraco": _categoria("cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
+    # El catálogo y el idioma se consultan al abrir el menú, una vez cargado trucos.
+    "elegir_categoria_objetivo": lambda p, t: _categoria(p, "cat_objetivo", T.CATEGORIAS_OBJETIVO, T.nombre_categoria_objetivo, tr("Qué recorre la Q")),
+    "elegir_categoria_atraco": lambda p, t: _categoria(p, "cat_atraco", T.CATEGORIAS_ATRACO, T.nombre_categoria_atraco, tr("A quién atraca la E")),
 }

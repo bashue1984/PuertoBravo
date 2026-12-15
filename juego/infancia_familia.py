@@ -1,7 +1,7 @@
 """Familia inicial persistente y pertenencias del prólogo infantil."""
 import math
 
-from . import ciclo_vida as C
+from . import ciclo_vida as C, infancia_salud
 from . import familia_cuidados as F
 from . import mochila, recogida_automatica, familia_origen
 from .entidades import Objeto
@@ -214,10 +214,12 @@ def actualizar(s):
     if not activa(s.p):
         return
     _sin_avatar(s)
+    infancia_salud.atender(s.p, C.estado(s.p), C.curar)
     avisadas = s.datos.setdefault("familia_bajas_avisadas", [])
     for r in _registros(s):
         if not _vivo(r) and r["id"] not in avisadas:
             avisadas.append(r["id"])
+            infancia_salud.anotar(s.p, "baja", _nombre(r))
             s.p.son("muerte_npc", cat="interfaz")
             s.p.decir(tr("{nombre} ha fallecido. Sus pertenencias quedan en la casa familiar.").format(nombre=_nombre(r)))
     _tutela(s)
@@ -262,6 +264,8 @@ def resumen(s):
         anos = int(C.edad(s.p, r["cuerpo"]))
         estado = tr("con vida") if _vivo(r) else tr("ha fallecido")
         lineas.append(tr("{nombre}: {edad} años; {estado}.").format(nombre=_nombre(r), edad=anos, estado=estado))
+        if _vivo(r):
+            lineas[-1] += " " + tr("Afecto: {n} de 100.").format(n=int(_numero(r.get("afecto"))))
     edad_tia = edad_encarna(s)
     if edad_tia is not None:
         lineas.append(tr("Encarna, tu tía: {edad} años (personaje de la historia).").format(edad=int(edad_tia)))

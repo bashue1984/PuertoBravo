@@ -1,6 +1,8 @@
 """Tercera ampliación: perro compañero, guerras de territorio y bolsa."""
 from . import contenido
+from . import negocio_legalidad as NL
 from .i18n import tr
+from . import nucleo_estado as NE, nucleo_combate as NC, trucos_robo
 import math
 import random
 
@@ -79,6 +81,8 @@ class Extras3:
 
     def herir_amigo(self, p, dano):
         """Le has dado a tu perro o a uno de los tuyos. Con el fuego amigo quitado, no pasa nada."""
+        if NE.unidos(self, self.j, p):
+            return
         j = self.j
         if not self.cfg["fuego_amigo"]:
             return
@@ -96,6 +100,9 @@ class Extras3:
             else:
                 self.decir(tr('¡Le has dado a {nombre}! Gañe y se encoge. Ten cuidado: si le das otra vez, dejará de fiarse de ti.').format(nombre=(p.nombre)), True)
             return
+        if dano >= p.salud and NC.ultima_decision(self, p):
+            return
+        trucos_robo.antes_de_dano(self, p, dano)
         if self.t - getattr(p, "t_agravio", -999.0) > 120:        # con el tiempo se olvida
             p.agravios = 0
         p.agravios = getattr(p, "agravios", 0) + int(not getattr(self, "_riesgo_sin_testigo", False))
@@ -330,7 +337,7 @@ class Extras3:
         barrio y de sus lugares) para no seguir diciendo que manda quien ya no manda."""
         j = self.j
         if self.en_servidor:
-            return any(t.get("barrio") == bid for t in self.sv["territorios"].get("barrios", []))
+            return any(t.get("barrio") == bid for t in (self.sv.get("territorios") or {}).get("barrios", []))      # sin la lista del servidor aún, no ha cambiado
         if bid in j.territorios:
             return True
         ahora = j.barrios_banda.get(bid)
@@ -396,9 +403,13 @@ class Extras3:
     def cobro_txt(self):
         return COBROS[self.j.cobro_negocios if self.j.cobro_negocios in COBROS else "mano"][0]
 
-    def repartir_ingresos_negocios(self, total):
-        """A medianoche: lo que han dado tus negocios, cobrado como hayas elegido."""
+    def repartir_ingresos_negocios(self, total, ingresos=None):
+        """A medianoche: lo que han dado tus negocios, cobrado como hayas elegido. «ingresos» dice lo de cada uno."""
         j = self.j
+        fletes = self.sis.almacenes.cobrar_fletes() if ingresos is not None and not self.en_servidor else {}
+        for lid, n in fletes.items():                            # los repartos que ha hecho tu mensajería (gestion_locales.py)
+            ingresos[lid] = ingresos.get(lid, 0) + n
+            total += n
         if total <= 0:
             return
         embargado = 0
@@ -409,6 +420,15 @@ class Extras3:
             if total <= 0:
                 return
         modo = j.cobro_negocios
+        if ingresos and not self.en_servidor and modo != "recoger":      # la reserva de cada negocio se queda en su caja (gestion_locales.py)
+            pendiente = embargado
+            total = 0
+            for lid, n in ingresos.items():
+                quita = min(pendiente, n)
+                pendiente -= quita
+                total += self.sis.almacenes.reservar(lid, n - quita)
+        if total <= 0:
+            return
         if modo != "recoger":                                    # en un servidor con los negocios en privado, se justifica (contenido.py)
             contenido.ingreso(self, "negocios", total)
         if modo == "banco":
@@ -423,7 +443,7 @@ class Extras3:
                 quita = min(embargado, self.ingreso_negocio(l))  # lo embargado no llega a la caja
                 embargado -= quita
                 saldo = int(j.cajas.get(l.id, 0))
-                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) - quita))
+                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) + fletes.get(l.id, 0) - quita))
                 llenas += j.cajas[l.id] >= tope
             en_caja = sum(int(v) for v in j.cajas.values())
             self.decir(tr('Tus negocios han hecho {total} euros de caja. Te esperan {en_caja} euros por recoger.').format(total=(total), en_caja=(en_caja))
@@ -439,6 +459,7 @@ class Extras3:
             self.decir(tr("La caja está vacía. Se llena cada medianoche."), True)
             return 0
         j.cajas[l.id] = 0
+        NL.retirar(self, l.id, n, extra=True)
         n += n // 10
         contenido.ingreso(self, "negocios", n)
         self.dar_dinero(n)
@@ -451,6 +472,8 @@ class Extras3:
         j.cobro_negocios = orden[(orden.index(j.cobro_negocios) + 1) % len(orden)] if j.cobro_negocios in orden else "mano"
         if j.cobro_negocios != "recoger":                        # lo que quedaba en las cajas no se pierde
             resto = sum(int(v) for v in j.cajas.values())
+            for lid, saldo in j.cajas.items():
+                NL.retirar(self, lid, int(saldo))
             j.cajas = {}
             if resto:
                 if j.cobro_negocios == "banco":

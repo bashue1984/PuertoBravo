@@ -576,6 +576,8 @@ class TareaSueno:
     def __init__(self, sis, ficha, donde):
         self.sis, self.p, self.ficha, self.donde = sis, sis.p, ficha, donde
         self.n = 0
+        pila = sis.p.app.pila
+        self.origen = pila[-1] if pila and type(pila[-1]) is Menu else None    # el menú desde el que te has acostado, si lo hay
 
     def paso_fondo(self):
         """True cuando ya ha hecho lo suyo (o se descarta)."""
@@ -587,7 +589,8 @@ class TareaSueno:
         if t < AJ("espera_inicio"):
             return False
         cima = app.pila[-1] if app.pila else None
-        libre = cima is self.p or type(cima) is Menu or getattr(cima, "admite_sueno", False)
+        # sobre el juego, o sobre el menú desde el que te acostaste; no encima de otro que hayas abierto luego (la lotería de un bar)
+        libre = cima is self.p or (cima is not None and cima is self.origen) or getattr(cima, "admite_sueno", False)
         if not libre:
             return t >= AJ("espera_max")
         self.sis.sonar_ficha(self.ficha, self.donde)

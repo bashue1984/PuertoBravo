@@ -223,3 +223,35 @@ def tr(texto):
     if not _estado["textos"] or not isinstance(texto, str):
         return texto
     return _estado["textos"].get(texto, texto)
+
+
+def origen(texto):
+    """El texto en español del que salió uno ya traducido con tr(): lo que se manda al juego, que lo dice en el idioma de
+    cada jugador. Si no se encuentra (o el servidor está en español), el mismo texto."""
+    if _estado["idioma"] is None:
+        cargar()
+    textos = _estado["textos"]
+    if not textos or not isinstance(texto, str):
+        return texto
+    if _estado.get("al_reves_de") is not textos:
+        al_reves = {}
+        for k, v in textos.items():
+            al_reves.setdefault(v, k)
+        _estado.update(al_reves=al_reves, al_reves_de=textos)
+    return _estado["al_reves"].get(texto, texto)
+
+
+class espanol:
+    """Mientras dura el bloque «with», tr() devuelve el español: para los textos con huecos que se mandan a los jugadores
+    (el juego de cada uno los reconoce por su plantilla y los dice en su idioma). El servidor va en un solo hilo."""
+
+    def __enter__(self):
+        if _estado["idioma"] is None:
+            cargar()
+        self._textos = _estado["textos"]
+        _estado["textos"] = {}
+        return self
+
+    def __exit__(self, *exc):
+        _estado["textos"] = self._textos
+        return False

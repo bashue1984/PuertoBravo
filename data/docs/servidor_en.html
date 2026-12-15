@@ -407,6 +407,9 @@ a { color: #9fd0ff; }
 <li><code>release (liberar) name</code>: gives back what the server was holding from them for strange earnings and removes the flag.</li>
 <li><code>revert (revertir) name euros</code>: takes those euros from what they carry, at most what they have; never touches houses, businesses or vehicles.</li>
 <li><code>instances (instancias)</code>: the private scenes running and those that can be recovered.</li>
+<li><code>settings (ajustes)</code>: the server options without editing files: on its own, the sections; ajustes and a section, its options with their value; ajustes and an option, its help and value; ajustes, the option and the value changes it, applies it if possible without restarting and saves it to servidor.conf. To leave a text empty, two quotes in a row.</li>
+<li><code>leaderboard (clasificacion)</code>: the standings: whether they&#x27;re on, their tables, the season and how many people appear; clasificacion ver and a table gives its leaders; clasificacion ocultar, descalificar or rehabilitar, a name and, optionally, a table after it; clasificacion borrar and a table resets it to zero (you have to repeat it with confirmar at the end); clasificacion temporada cerrar closes the season and saves its snapshot.</li>
+<li><code>mayor (alcaldia)</code>: the online mayor&#x27;s office, if it&#x27;s turned on: alone, its status; alcaldia nombrar and a name appoints them mayor; alcaldia cesar; alcaldia elecciones calls an election; alcaldia vetar and a project&#x27;s number stops it and returns what was spent, or removes its effect if it already finished; alcaldia suspender and alcaldia reanudar; alcaldia ajustar and some euros (with a minus in front, it subtracts) changes the budget; alcaldia registro and a number reads the latest accounts; alcaldia proyectos and alcaldia recargar, the list in alcaldia.json; alcaldia reiniciar confirmar leaves it as new, without touching any character.</li>
 </ul>
 <!-- ORDENES:FIN -->
 <p>Player names are typed as they are, with their spaces. For example, <code>expulsar Ana la Rápida</code> or <code>decir Ana la Rápida: turn the music down</code>.</p>
@@ -771,6 +774,103 @@ a { color: #9fd0ff; }
 <li>It doesn&#x27;t change the world fingerprint: what is new is private. The caps of each source arrive with the 1.8.6 world, which the first player who joins with that version brings; meanwhile, the server uses its own default ones.</li>
 </ul>
 
+<h3>What is played online, system by system</h3>
+<p>Since 1.8.7, the table that follows comes from the same list the game uses. For each system it says whether it is played online, in a private scene, partly, whether it is offline only on purpose or whether it makes no sense online; the simplest profile in which it is played, where you get in and, if it is not whole, why. Players see it on the phone, in Online, Data and rules of this server, The whole list, system by system, and when they check your server from the list without joining.</p>
+<!-- PARIDAD:INICIO -->
+<ul id="paridad">
+<li><strong>Daily health, illnesses and medicines</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the health center, the pharmacy and the dentist.</li>
+<li><strong>The living phone: contacts and apps</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone: Notifications, voicemail and the phone settings.</li>
+<li><strong>Licenses and their tests</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the driving school and at the shooting club.</li>
+<li><strong>The thirteen playable trades</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At each workplace; the shady ones, from the phone.</li>
+<li><strong>Sports and the gym competitions</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the gym, the beaches and the stable.</li>
+<li><strong>Life goals</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Your life goals.</li>
+<li><strong>Rentals</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the airports, the stations, Plaza Mayor, Playa Dorada and the piers.</li>
+<li><strong>The main character&#x27;s family</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Your family, and in the towns where they live.</li>
+<li><strong>Life goes on: stress, diary, tastes, birthdays and growing old</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: Throughout the game; the journal, on the phone.</li>
+<li><strong>The main character&#x27;s story and relationships</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, your story and your relationships.</li>
+<li><strong>The city&#x27;s adult nightlife</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: In your venues, at night, with the adult content.</li>
+<li><strong>The babysitter and the nursery</strong>: played online. Version: 1.8.5. Minimum profile: full role-play. Where you enter: On the phone and at your home.</li>
+<li><strong>The children&#x27;s clothes</strong>: played online. Version: 1.8.5. Minimum profile: full role-play. Where you enter: At the clothing stores.</li>
+<li><strong>Your look: hair salons, tattoos and the body</strong>: played online. Version: 1.8.2. Minimum profile: basic. Where you enter: At the hairdresser, the tattoo artist and the gym.</li>
+<li><strong>Having your partner pick you up, your partner&#x27;s car and meeting up in person</strong>: played online. Version: 1.8.1. Minimum profile: full role-play. Where you enter: On the phone, Social life.</li>
+<li><strong>Mood, stress and reputation</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: Throughout the game.</li>
+<li><strong>Course grades and the university</strong>: played online. Version: 1.8.4. Minimum profile: full role-play. Where you enter: At the university and at the adult school.</li>
+<li><strong>The theater, concerts and funerals</strong>: played online. Version: 1.8.3. Minimum profile: basic. Where you enter: At the theater, the concert hall and the cemetery.</li>
+<li><strong>Real customers and gender</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: In your businesses with a counter, and their part on the phone.</li>
+<li><strong>The sixteen new businesses</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At each business for sale.</li>
+<li><strong>Living businesses: reviews, inspections and price wars</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: In your businesses and on the phone.</li>
+<li><strong>Real fishing and the fish market</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the dock, on your boat and at the fish market.</li>
+<li><strong>City life and the neighborhood economy</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: Around the city; online shopping, on the phone.</li>
+<li><strong>The thirteen shady jobs</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone and at each place.</li>
+<li><strong>House burglary</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Rob a house.</li>
+<li><strong>The underworld</strong>: online, in a private scene. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Underworld.</li>
+<li><strong>The eight City Stories</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Available missions.</li>
+<li><strong>The seven missions of The ballot box</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Available missions.</li>
+<li><strong>Prepared heists, scams and jobs</strong>: online, in a private scene. Version: 1.8.3. Minimum profile: full role-play. Where you enter: At the street places and on the phone.</li>
+<li><strong>The jewelry store and robbing it</strong>: online, in a private scene. Version: 1.8.4. Minimum profile: full role-play. Where you enter: At the jewelry store.</li>
+<li><strong>Vehicle theft and insurance</strong>: played online. Version: 1.8.4, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the street, next to a parked car; the alarm, at the garage.</li>
+<li><strong>Festivals and the calendar</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: By the server&#x27;s calendar, which is everyone&#x27;s.</li>
+<li><strong>The rules of the world and its events</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: Throughout the game.</li>
+<li><strong>The newspaper, the radio talk show and the news report</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: At the newsstand and on the phone.</li>
+<li><strong>The city&#x27;s groups, the secrets of the powerful and voting</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: At the town hall and at the polling stations.</li>
+<li><strong>Rumors, conspiracies, the fence and surveillance</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: On the street and at the police station.</li>
+<li><strong>Investigating a crime scene</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: In your detective work.</li>
+<li><strong>Tournaments and the memory of your rivals</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: In the bars and at the social club.</li>
+<li><strong>City hall and the mayoral elections</strong>: offline only. Version: 1.8.4. Minimum profile: none. Where you enter: At the town hall. Why: on this server the mayor&#x27;s office is played offline only: everyone&#x27;s city is run by whoever administers the server, and they haven&#x27;t turned on the online mayor&#x27;s office. Running for office, governing and public works are played in your own game, offline.</li>
+<li><strong>Your gang: headquarters, crew, tasks, romance and driver</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Your gang and What your people ask of you.</li>
+<li><strong>The businesses your gang runs</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Skimming at your businesses, and at each business.</li>
+<li><strong>The police anti-gang unit</strong>: played online. Version: 1.8.4. Minimum profile: full role-play. Where you enter: On the phone, Territories.</li>
+<li><strong>Wounds, ammo, suppression, ricochets and wind</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: realism without player combat. Where you enter: In any fight.</li>
+<li><strong>Vehicles in depth: gears, cargo, road surface, breakdowns and fuel</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the wheel, and on the phone, Your vehicle now.</li>
+<li><strong>Wrecking vehicles and how people react</strong>: played online. Version: 1.8.4, changed in 1.8.7. Minimum profile: realism without player combat. Where you enter: On the street, against parked cars and passing ones.</li>
+<li><strong>Gang wars in the street, ambulances, patrols and surrendering</strong>: played online. Version: 1.7.1, changed in 1.8.7. Minimum profile: realism without player combat. Where you enter: On the street, against the gangs.</li>
+<li><strong>Trips to other eras and New Calder, 1929</strong>: online, in a private scene. Version: 1.8.3. Minimum profile: full role-play. Where you enter: In the attic trunk and at the 1929 station.</li>
+<li><strong>Extreme games, permadeath and the length of the day</strong>: offline only. Version: 1.8.3. Minimum profile: none. Where you enter: When you start a game. Why: on a server the server keeps the character and the clock is the same for everyone.</li>
+<li><strong>The slot machines, the horses and the stock market</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: In the bars, the casino, the racetrack and the stock market.</li>
+<li><strong>Call your managers from the phone</strong>: played online. Version: 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Call your managers.</li>
+<li><strong>What&#x27;s known about you on the street and by the police</strong>: played online. Version: 1.8.3. Minimum profile: full role-play. Where you enter: At the street places.</li>
+<li><strong>Each vehicle&#x27;s record</strong>: online, partly. Version: 1.8.7. Minimum profile: basic. Where you enter: On the phone, My vehicles, and in the garage. Why: the races it wins are recorded and saved with the vehicle on a server too, but what the police know about a stolen car&#x27;s street races only counts offline: on a server the wanted level is handled by the shared police.</li>
+<li><strong>The standings and the Hall of Fame</strong>: played online. Version: 1.8.7. Minimum profile: basic. Where you enter: In the main menu, Standings.</li>
+<li><strong>The control tower, with H in a helicopter or a light aircraft</strong>: played online. Version: 1.8.7. Minimum profile: basic. Where you enter: At the controls of a helicopter or a light aircraft, H.</li>
+<li><strong>The GPS autopilot on boats and aircraft</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: basic. Where you enter: At the helm or at the controls, Y.</li>
+<li><strong>The server settings from inside the game, for whoever runs it</strong>: played online. Version: 1.8.7. Minimum profile: basic. Where you enter: On the phone, Online, Server settings.</li>
+<li><strong>A server&#x27;s community: alliances, press, mutual fund, mentors, contracts and auctions</strong>: played online. Version: 1.8.6. Minimum profile: basic. Where you enter: On the phone, Online, The street.</li>
+<li><strong>Builder mode</strong>: offline only. Version: 1.8.4. Minimum profile: none. Where you enter: In builder mode. Why: building changes everyone&#x27;s map; on a server it can&#x27;t be done.</li>
+<li><strong>The weather and the length of the day</strong>: offline only. Version: 1.8.3. Minimum profile: none. Where you enter: In Options, the weather and the length of the day. Why: time and the hour are set by the server&#x27;s shared clock.</li>
+<li><strong>The world that opens up little by little</strong>: offline only. Version: 1.8.5. Minimum profile: none. Where you enter: When you start a game. Why: on a server the whole world is there for everyone.</li>
+<li><strong>Prison and the police career</strong>: offline only. Version: 1.8.1. Minimum profile: none. Where you enter: When you go to prison. Why: clash with the regular police that the server runs.</li>
+<li><strong>The neighborhoods of your gang of characters</strong>: offline only. Version: 1.7.1. Minimum profile: none. Where you enter: On the phone, Territories. Why: the neighborhoods belong to the players&#x27; gangs, and the server runs them.</li>
+<li><strong>The ambulances</strong>: offline only. Version: 1.7.1. Minimum profile: none. Where you enter: When you go down wounded. Why: whoever falls on a server is handled by the server.</li>
+<li><strong>Loans, taxes and mortgages</strong>: offline only. Version: 1.8.1. Minimum profile: none. Where you enter: At the bank. Why: the bank&#x27;s money is run by the server, and it doesn&#x27;t lend.</li>
+<li><strong>Stopping the present while you travel to another era</strong>: offline only. Version: 1.8.5. Minimum profile: none. Where you enter: When you travel to another era. Why: the server&#x27;s clock doesn&#x27;t stop for anyone.</li>
+<li><strong>Driving the road between towns</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: At a town exit, at the wheel. Why: on a server the trip between towns is the same for everyone and nobody else would see your own road: you take the road as always, without driving it kilometer by kilometer.</li>
+<li><strong>Get out and explore on the road</strong>: not applicable online. Version: 1.8.7. Minimum profile: none. Where you enter: On the road, F. Why: it goes with driving the road, which isn&#x27;t played online.</li>
+<li><strong>Windows on the road</strong>: not applicable online. Version: 1.8.7. Minimum profile: none. Where you enter: On the road, Shift P. Why: they go with driving the road, which isn&#x27;t played online. In the city, Shift P does roll the windows up and down.</li>
+<li><strong>Semis and freight jobs</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: At the freight centers. Why: the jobs are carried along the road between towns, which isn&#x27;t driven on a server.</li>
+<li><strong>The La Colina ramp park</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: At the top of La Colina. Why: it&#x27;s a venue just for you, with no traffic or police, with its paid jumps; on a server the street and the police belong to everyone.</li>
+<li><strong>The dreams while you sleep</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: When you sleep a few hours. Why: on a server the world doesn&#x27;t stop while you sleep: the playable dreams are for offline play.</li>
+<li><strong>Real weather and the computer&#x27;s time</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: In Options, the length of the day. Why: the time is set by the server&#x27;s shared clock.</li>
+<li><strong>The heists prepared with your gang</strong>: offline only. Version: 1.7.1. Minimum profile: none. Where you enter: On the phone, Heists. Why: on a server your people are the other players, and the loot and the police are handled by the server. There, if whoever runs it turns them on, the big heists are played with your group or your player gang, from the door of a business with a register or the bank; and the usual robbery too.</li>
+<li><strong>Marli, the healer of Fuentefría, and her protections</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: In Marli&#x27;s cabin, high on the mountain above Fuentefría. Why: her protections change how others see you, how often they hit you and your luck, and on a server that would have to be refereed by the server for everyone alike. Her cabin, her consultations and her protections are played in your own game, offline.</li>
+<li><strong>The story &quot;The secret of the missing children&quot;</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: In Marli&#x27;s cabin, with the Stories with sensitive themes option. Why: it&#x27;s a story for a single protagonist, with decisions that change Marli and Fuentefría, and on a server the world belongs to everyone. It&#x27;s played in your own game, offline.</li>
+<li><strong>Dirty deals: the mole in the police station, the gang&#x27;s lawyer, the casino owner and the hits on the police</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: On your phone, Dirty Deals; and at the casino, the meeting with whoever runs it. Why: they change when the police come out, the raids, the evidence and the trials, and on a server the police and the courts belong to everyone. They&#x27;re played in your own game, offline.</li>
+</ul>
+<!-- PARIDAD:FIN -->
+<h3>The mayor's office online</h3>
+<p>Since 1.8.7, the mayor's office can be played on your server, but it comes turned off (<code>alcaldia = no</code>), because the city belongs to everyone. When you turn it on you choose the method, elections between players or appointment by whoever administers; the term; the hours of the elections and the days an account must have to vote and to stand. In its money and projects you set the starting budget, the daily income, the maximum of the coffers, the minimum and maximum tax (what the town hall keeps from the wages the server pays, so no money is created), the cap on each expense, the daily one and the works at the same time.</p>
+<ul>
+<li>The works are in the file alcaldia.json in the server's data folder: the first time it is written with the default ones for you to change, and the <code>alcaldia recargar</code> command reads it again. Each one has an identifier, name, cost, hours, probability of going well, what is returned if it goes badly, days of effect, town and effect: cheaper or dearer fees in its town, or a percentage more on wages.</li>
+<li>Whoever governs proposes the tax and the works; the server checks each expense against the budget and the caps, charges it only once even if it arrives repeated and writes it in its ledger.</li>
+<li>The <code>alcaldia</code> command (in English <code>mayor</code>) says how it stands, and also: <code>nombrar</code> and a name, <code>cesar</code>, <code>elecciones</code>, <code>vetar</code> and the number of a work (under way, it returns what was spent; finished, it removes its effect), <code>suspender</code>, <code>reanudar</code>, <code>ajustar</code> and some euros, <code>registro</code> and a number (the ledger), <code>proyectos</code> and <code>reiniciar confirmar</code>, which leaves it as new without touching any character and keeps the ledger.</li>
+<li>Everything is saved in the database and carries on after restarting. With the mayor's office turned off, the town hall, the phone and Data and rules tell players that on your server it is only played offline.</li>
+</ul>
+<h3>The market for houses, businesses, weapons and vehicles</h3>
+<p>Since 1.8.7 the game has a market app, on the phone and the laptop, with the price of each house, business, weapon and vehicle for sale and what each business or rented house brings in. On your server, with <code>mercado_precios = si</code> (off by default), the server handles the prices with the same formula as the game: they move little by little with the day, the rain, the shared festivals, the seasonal events and the demand of the businesses. The games only read the quotes; none can change a price. When buying a house or a business, the server honors the price of the quote the player saw if it is less than <code>mercado_ventana</code> minutes old (10 by default); if not, the current one, and the game says the new price before charging. With the market off, everything is as before.</p>
+<h3>The armory, the weapons workshop and the big heists of the gangs</h3>
+<ul>
+<li>With <code>taller_bandas</code>, each player gang has an armory and a weapons workshop run by the server. The boss and the right hand buy material with the gang's funds and order models, with a normal or fine finish; the workshop bench works <code>taller_horas_dia</code> hours a day, with up to <code>taller_cola_max</code> orders in the queue, and the armory holds up to <code>armero_max</code> weapons. Everyone sees the same, only weapons that come out of the workshop go in, and the weapon someone carries goes back to the armory if they return it, leave the gang, are thrown out, go down or are arrested. It is saved with the server and carries on after restarting.</li>
+<li>With <code>golpes_grandes</code> (and crimes turned on in the online content), a group or a gang can pull a big heist from the door of a place with a till or the bank, each one with their role, in a private scene. It takes <code>golpe_grupo_min</code> people; the server values the loot on the place's till according to the data (<code>golpe_botin_pct</code>), splits it equally and sets the wanted level, with one star less if someone keeps watch. It only pays if they reach the getaway and <code>golpe_segundos_min</code> seconds have passed, and the place and each person wait <code>golpe_espera_minutos</code> before the next one. If whoever leads it leaves or the server crashes, the scene waits <code>instancia_minutos</code>; if they don't come back, it is closed with no loot and no wanted level. The loot is the golpes source, which only the server pays and which stays in the audit; the <code>instancias</code> command shows the heists under way and the armories.</li>
+</ul>
 <h2 id="opciones">25. All the configuration options</h2>
 <p>Each option goes on one line of <code>servidor.conf</code>, in the form <code>nombre = valor</code> (name = value). Lines that start with a hash sign are comments. In the panel they are in Settings, Control+P, each group in its own tab.</p>
 <p>Most apply with the server running: from the panel, when you accept; in text mode, with the <code>reload</code> command. Some rules, such as traffic, police, pedestrians, combat, adult content and prices, reach each player's game when they come in: whoever is already in will fully notice them when they come back in. The ones that need a server restart say so.</p>
@@ -806,9 +906,9 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Adult content: <code>adultos</code></h4>
-<p>With no, whoever comes in plays without adult content even if they have it turned on in their game.</p>
+<p>When off, whoever comes in plays without adult content even if they have it turned on in their game.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>no</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -891,9 +991,9 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Log the address of whoever connects: <code>registro_ip</code></h4>
-<p>With si, the log records the network address of each connection and the panel shows it. By default, no: the server keeps no personal data.</p>
+<p>When on, the log records the network address of each connection and the panel shows it. By default, off: the server keeps no personal data.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>no</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -925,9 +1025,9 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>The first account is an admin: <code>primer_admin</code></h4>
-<p>With si, the first account created on the server is an admin: normally that is you.</p>
+<p>When on, the first account created on the server is an admin: normally that is you.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -946,7 +1046,7 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Which cheats can be used: <code>permitir_trucos</code></h4>
-<p>The game&#x27;s cheats, for whoever has them allowed in their options. With no, the default, none: the Cheats section of the phone says there are none here. With si, only those that give no advantage over others and don&#x27;t create money: healing, getting rid of hunger and sleepiness, repairing and filling their vehicle, infinite fuel, going to a place instantly, entering places without getting out, the GPS autopilots for boats and planes and choosing what Q locks onto. With personaje, also those that only affect their own character: infinite ammo and filling ammo, taking no damage, the unlimited backpack, the vehicle that doesn&#x27;t break and setting the time just for them. Those that create money or items out of thin air, harm other players or change everyone&#x27;s world are never allowed. Money is still the server&#x27;s business.</p>
+<p>The game&#x27;s cheats, for whoever has them allowed in their options. When off (no, the default), none: the Cheats section of the phone says there are none here. With only the harmless ones (si), only those that give no advantage over others and don&#x27;t create money: healing, getting rid of hunger and sleepiness, repairing and filling their vehicle, infinite fuel, going to a place instantly, entering places without getting out, the GPS autopilots for boats and planes and choosing what Q locks onto. With the character ones too (personaje), also those that only affect their own character: infinite ammo and filling ammo, taking no damage, the unlimited backpack, the vehicle that doesn&#x27;t break and setting the time just for them. Those that create money or items out of thin air, harm other players or change everyone&#x27;s world are never allowed. Money is still the server&#x27;s business.</p>
 <ul>
 <li>Values:<ul>
 <li><code>no</code>: no cheats.</li>
@@ -957,18 +1057,18 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Allow two sessions with the same identity: <code>varias_sesiones</code></h4>
-<p>For testing only. By default, no: if someone comes in with their character from somewhere else, the previous session is closed.</p>
+<p>For testing only. By default, off: if someone comes in with their character from somewhere else, the previous session is closed.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>no</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h3>Game versions</h3>
 <p>Which versions of the game can play together on this server.</p>
 <h4>Check the game data of whoever comes in: <code>comprobar_datos</code></h4>
-<p>With si, the server checks whether the world the incoming player&#x27;s game brings is its own, that of another real version, or one changed with mods, and acts according to the following options. With no, it checks nothing: anyone comes in with whatever they bring, and the server does not catch up with the world of new versions.</p>
+<p>When on, the server checks whether the world the incoming player&#x27;s game brings is its own, that of another real version, or one changed with mods, and acts according to the following options. When off, it checks nothing: anyone comes in with whatever they bring, and the server does not catch up with the world of new versions.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1041,32 +1141,32 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Save the log to a file: <code>registro_archivo</code></h4>
-<p>With si, what the server says is also written to registro.txt, inside the data folder.</p>
+<p>When on, what the server says is also written to registro.txt, inside the data folder.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>no</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h3>Player-versus-player combat</h3>
 <p>The rules for fights, robberies and bounties.</p>
 <h4>Player-versus-player combat: <code>pvp</code></h4>
-<p>With no, players cannot hurt, mug or rob each other, nor take the vehicles they leave parked.</p>
+<p>When off, players cannot hurt, mug or rob each other, nor take the vehicles they leave parked.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Safe zones: <code>zonas_seguras</code></h4>
-<p>With si, nobody can hurt anybody in hospitals, police stations, houses and inside venues.</p>
+<p>When on, nobody can hurt anybody in hospitals, police stations, houses and inside venues.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Allow passive mode: <code>modo_pasivo</code></h4>
-<p>With si, each player can switch to passive mode: they neither hurt other players nor get hurt.</p>
+<p>When on, each player can switch to passive mode: they neither hurt other players nor get hurt.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1122,9 +1222,9 @@ a { color: #9fd0ff; }
 <h3>Living world</h3>
 <p>Traffic, people on the street, the police and the characters the server runs.</p>
 <h4>Shared traffic: <code>trafico</code></h4>
-<p>With si, the cars on the road are run by the server and are the same for everyone. With no, each player sees their own traffic.</p>
+<p>When on, the cars on the road are run by the server and are the same for everyone. When off, each player sees their own traffic.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1150,16 +1250,16 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Shared police: <code>policia</code></h4>
-<p>With si, the wanted level, the chase and the arrest are run by the server, and everyone nearby sees and hears them. With no, each player&#x27;s game runs them.</p>
+<p>When on, the wanted level, the chase and the arrest are run by the server, and everyone nearby sees and hears them. When off, each player&#x27;s game runs them.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Shared street people: <code>peatones</code></h4>
-<p>With si, pedestrians are run by the server and are the same for everyone.</p>
+<p>When on, pedestrians are run by the server and are the same for everyone.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1194,9 +1294,9 @@ a { color: #9fd0ff; }
 <h3>Economy and vehicles</h3>
 <p>The money the server recognises and the vehicles left on the street.</p>
 <h4>The server keeps track of money: <code>economia</code></h4>
-<p>With si, the server keeps track of each player&#x27;s money and does not accept what it cannot justify.</p>
+<p>When on, the server keeps track of each player&#x27;s money and does not accept what it cannot justify.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1300,6 +1400,20 @@ a { color: #9fd0ff; }
 <li>Default: <code>3</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
+<h4>Market for houses, businesses, weapons and vehicles: <code>mercado_precios</code></h4>
+<p>With si, the server runs the prices: every house, business, weapon and vehicle for sale is worth according to its district, supply and demand, rain, festivals, seasonal events and business demand, and changes a little each day. Players check it in the Market on the phone and the laptop and pay that price in the shop; when buying a house or a business, the server checks it&#x27;s the one it told them. Version 1.8.7 of the game or later is needed. With no, prices are the usual ones.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minutes a market price is valid: <code>mercado_ventana</code></h4>
+<p>How many real minutes between the server issuing new prices, and how long afterwards an earlier one is still valid when buying. With the market turned off it doesn&#x27;t count.</p>
+<ul>
+<li>A whole number between 1 and 1440.</li>
+<li>Default: <code>10</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
 <h3>Gangs and territories</h3>
 <p>What it costs to found a gang, claim a neighborhood and declare a war.</p>
 <h4>Price of founding a gang: <code>precio_banda</code></h4>
@@ -1354,9 +1468,9 @@ a { color: #9fd0ff; }
 <h3>Role-play and living together</h3>
 <p>The chat channels to play your character and what you hear from the other players.</p>
 <h4>Role-play channels: <code>rol</code></h4>
-<p>With si, players have a channel to talk in character, heard only by those nearby, another to talk out of character, heard by the whole server, a command to describe what their character does and a profile line others can read. With no, only the usual chat remains.</p>
+<p>When on, players have a channel to talk in character, heard only by those nearby, another to talk out of character, heard by the whole server, a command to describe what their character does and a profile line others can read. When off, only the usual chat remains.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1368,18 +1482,18 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Other players&#x27; car radio: <code>radio_coches</code></h4>
-<p>With si, whoever is near another player&#x27;s vehicle hears, faintly, the game radio station they have on. Only which game station it is gets shared: no music or anything personal ever travels. With no, nobody&#x27;s radio is heard.</p>
+<p>When on, whoever is near another player&#x27;s vehicle hears, faintly, the game radio station they have on. Only which game station it is gets shared: no music or anything personal ever travels. When off, nobody&#x27;s radio is heard.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h3>Honest life</h3>
 <p>Permanent contracts with their paycheck, how shops treat each player based on their standing, and mechanics between players.</p>
 <h4>Paychecks for permanent contracts: <code>nominas</code></h4>
-<p>With si, whoever signs a permanent contract at the job center gets their paycheck at the end of each period. The server pays it: it counts the shifts and sets the amount, which comes from the game data and does not use up the hourly earnings. With no, there are no permanent contracts on this server. The server&#x27;s world must be from version 1.7.1 or later.</p>
+<p>When on, whoever signs a permanent contract at the job center gets their paycheck at the end of each period. The server pays it: it counts the shifts and sets the amount, which comes from the game data and does not use up the hourly earnings. When off, there are no permanent contracts on this server. The server&#x27;s world must be from version 1.7.1 or later.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1398,16 +1512,16 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Standing discounts in shops: <code>trato_prestigio</code></h4>
-<p>With si, shops give a small discount to those with a good name among the neighbors, and charge extra to those with a very bad one, as when playing offline on the soft level. Only players with version 1.7.1 or later notice it. With no, everyone pays the same.</p>
+<p>When on, shops give a small discount to those with a good name among the neighbors, and charge extra to those with a very bad one, as when playing offline on the soft level. Only players with version 1.7.1 or later notice it. When off, everyone pays the same.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Mechanics between players: <code>mecanicos_jugadores</code></h4>
-<p>With yes, whoever works as a mechanic at a repair shop can repair another player’s car that arrives at that repair shop, answer the breakdown calls others make from their phone (fixing the car on the road or towing it to a repair shop) and join another mechanic on a big repair. The server sets the price, charges the customer, pays the mechanics based on what each one has done and leaves the car fixed; it checks that everyone is at the same repair shop and that the work is done. If nobody is working as a mechanic, repair shops repair as usual. It requires version 1.8.1 of the game or later. With no, everything stays as before.</p>
+<p>When on, whoever works as a mechanic at a repair shop can repair another player’s car that arrives at that repair shop, answer the breakdown calls others make from their phone (fixing the car on the road or towing it to a repair shop) and join another mechanic on a big repair. The server sets the price, charges the customer, pays the mechanics based on what each one has done and leaves the car fixed; it checks that everyone is at the same repair shop and that the work is done. If nobody is working as a mechanic, repair shops repair as usual. It requires version 1.8.1 of the game or later. When off, everything stays as before.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1435,9 +1549,9 @@ a { color: #9fd0ff; }
 <h3>The city</h3>
 <p>The Atlético Bravo league with its bets, and staying safe during step-by-step scenes.</p>
 <h4>Atlético Bravo league and its bets: <code>liga_futbol</code></h4>
-<p>With si, the Atlético Bravo season is run by the server and is the same for everyone: the same matches, the same results and the same table. Results aren&#x27;t known until each match starts. Bets can be placed at the stadium and at betting shops: the server charges the bet, records it and pays out whatever wins when the match ends, without using up the hourly earnings. It needs version 1.8.1 of the game or later. With no, the stadium ticket is free and there is no betting.</p>
+<p>When on, the Atlético Bravo season is run by the server and is the same for everyone: the same matches, the same results and the same table. Results aren&#x27;t known until each match starts. Bets can be placed at the stadium and at betting shops: the server charges the bet, records it and pays out whatever wins when the match ends, without using up the hourly earnings. It needs version 1.8.1 of the game or later. When off, the stadium ticket is free and there is no betting.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1456,39 +1570,39 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Safe during scenes: <code>escenas_a_salvo</code></h4>
-<p>With si, whoever is in the middle of a step-by-step scene inside a building (a class, an exam, a museum shift, a match from the stands, a mass) can&#x27;t be hurt or robbed, nor hurt anyone, until they leave it. Coming from a fight doesn&#x27;t let anyone escape by entering a scene. With no, they can be attacked like anyone else. Players on version 1.8.1 or later notice it.</p>
+<p>When on, whoever is in the middle of a step-by-step scene inside a building (a class, an exam, a museum shift, a match from the stands, a mass) can&#x27;t be hurt or robbed, nor hurt anyone, until they leave it. Coming from a fight doesn&#x27;t let anyone escape by entering a scene. When off, they can be attacked like anyone else. Players on version 1.8.1 or later notice it.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h3>Street, market and season</h3>
 <p>The notes and echoes players leave, the job exchange, the economic bulletin and the seasonal events.</p>
 <h4>Player notes: <code>notas_jugadores</code></h4>
-<p>With si, each player can leave spoken notes where they are, made with phrases from a list (Careful: police, Good hideout), with no free text. Whoever passes nearby hears them and can rate them; the ones that fare badly disappear, and all of them expire. They are viewed and deleted from the panel and with the notas command. It needs game version 1.8.3 or later. With no, none are left or heard.</p>
+<p>When on, each player can leave spoken notes where they are, made with phrases from a list (Careful: police, Good hideout), with no free text. Whoever passes nearby hears them and can rate them; the ones that fare badly disappear, and all of them expire. They are viewed and deleted from the panel and with the notas command. It needs game version 1.8.3 or later. When off, none are left or heard.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Echoes of those who fall: <code>ecos_caidas</code></h4>
-<p>With si, where a player falls an echo remains for a few minutes: whoever passes nearby hears a sound and can listen to what happened to them. With no, nothing remains.</p>
+<p>When on, where a player falls an echo remains for a few minutes: whoever passes nearby hears a sound and can listen to what happened to them. When off, nothing remains.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Job exchange between players: <code>lonja</code></h4>
-<p>With si, a player can request items or product at a price from the phone. The server charges the total right away and holds it on deposit; another player fulfills it even if they aren&#x27;t there at the same time, and the server makes the exchange at once. Whatever is not fulfilled in time, or is canceled, goes back to whoever requested it. With no, there is no job exchange; the jobs that already exist stay saved and return when they expire.</p>
+<p>When on, a player can request items or product at a price from the phone. The server charges the total right away and holds it on deposit; another player fulfills it even if they aren&#x27;t there at the same time, and the server makes the exchange at once. Whatever is not fulfilled in time, or is canceled, goes back to whoever requested it. When off, there is no job exchange; the jobs that already exist stay saved and return when they expire.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Player community: <code>comunidad_jugadores</code></h4>
-<p>With yes, from the Online menu players can found alliances, publish headlines in the player press, contribute to a mutual fund that helps whoever falls, ask for or offer to be a mentor, make contracts with deposit and auction items from the job exchange. Version 1.8.6 of the game or later is needed. With no, none of this.</p>
+<p>When on, from the Online menu players can found alliances, publish headlines in the player press, contribute to a mutual fund that helps whoever falls, ask for or offer to be a mentor, make contracts with deposit and auction items from the job exchange. Version 1.8.6 of the game or later is needed. When off, none of this.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1507,16 +1621,16 @@ a { color: #9fd0ff; }
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Economic bulletin: <code>boletin_economico</code></h4>
-<p>With si, black market prices (stolen cars at the scrapyard and stolen items at pawn shops) depend on what all the players sell, within the limits of the game data, and every in-game Monday the radio reads a bulletin on how they have changed. They are adjusted and read with the mercado command. With no, prices are the usual ones.</p>
+<p>When on, black market prices (stolen cars at the scrapyard and stolen items at pawn shops) depend on what all the players sell, within the limits of the game data, and every in-game Monday the radio reads a bulletin on how they have changed. They are adjusted and read with the mercado command. When off, prices are the usual ones.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Seasonal events: <code>sucesos_temporada</code></h4>
-<p>With yes, the administrator can launch an event from the list in the game data, a Port Guard siege, a shipment to intercept, a party with a bonus on deliveries, now or at a set time, from the panel or with the temporada command. A pirate radio announces it, it has a real effect and how it ends is announced. With no, none is launched and the one in progress ends.</p>
+<p>When on, the administrator can launch an event from the list in the game data, a Port Guard siege, a shipment to intercept, a party with a bonus on deliveries, now or at a set time, from the panel or with the temporada command. A pirate radio announces it, it has a real effect and how it ends is announced. When off, none is launched and the one in progress ends.</p>
 <ul>
-<li>Values: si or no.</li>
+<li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
@@ -1758,6 +1872,315 @@ a { color: #9fd0ff; }
 <ul>
 <li>A whole number between 1 and 16.</li>
 <li>Default: <code>4</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Online content: combat</h3>
+<p>With wounds turned on in the online content, vehicle damage and fights with the street gangs, which the server referees.</p>
+<h4>Vehicle damage: <code>destrozos_en_linea</code></h4>
+<p>When on, anyone with wounds turned on (private or shared) can hit and smash the cars in the shared traffic, with their glass, their alarm, their smoke and their consequences. The server validates each hit: they have to be close and not exceed the damage in the next option. With shared wounds, besides, the driver&#x27;s reaction comes from the server&#x27;s dice and anyone nearby hears the hits. When off, smashing vehicles is only played offline. Players on version 1.8.7 or later notice it.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Damage to vehicles every ten seconds: <code>destrozos_dano_max</code></h4>
+<p>The most damage a player with wounds turned on can do to street vehicles in ten seconds, adding up all their hits and shots. Anything beyond that doesn&#x27;t count.</p>
+<ul>
+<li>A whole number between 50 and 100000.</li>
+<li>Default: <code>600</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Fights with the street gangs: <code>guerras_en_linea</code></h4>
+<p>When on, anyone with wounds turned on can pick a fight with a street gang (on the phone, in Territories): they come for them in waves, with no neighborhood at stake. Their game starts it and the server records it, and it&#x27;s the server that accepts the victory and pays the prize from the data. With shared wounds, anyone nearby hears it start and end. When off, only offline. Players on version 1.8.7 or later notice it.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Fight prize, at most: <code>guerra_calle_premio</code></h4>
+<p>The most the server pays for winning a fight with a street gang, in euros. The prize comes from the game data (by default there&#x27;s no prize); this is its cap. With 0, nothing is ever paid.</p>
+<ul>
+<li>A whole number between 0 and 1000000.</li>
+<li>Default: <code>2000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minutes between fights: <code>guerra_calle_espera</code></h4>
+<p>How many real-time minutes a player has to wait to pick another fight with a gang since the previous one started.</p>
+<ul>
+<li>A whole number between 0 and 1440.</li>
+<li>Default: <code>5</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Seconds per wave, at least: <code>guerra_calle_segundos</code></h4>
+<p>A fight won in less than these seconds per gang wave isn&#x27;t accepted: it isn&#x27;t paid and it&#x27;s logged.</p>
+<ul>
+<li>A whole number between 0 and 600.</li>
+<li>Default: <code>8</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Gang workshop, armory and big heists</h3>
+<p>The weapons workshop and the armory each player gang shares, and the big heists planned in a group, run by the server.</p>
+<h4>Gang weapons workshop and armory: <code>taller_bandas</code></h4>
+<p>With si, each player gang has its armory and its weapons workshop, run by the server: everyone in the gang sees the same thing, in Online, Your gang. The boss and the right hand buy materials with the till, order models at the workbench and hand out the weapons; each member can carry one, which goes back to the armory if they return it, leave the gang, go down or get arrested. Only weapons from the workshop come out: nobody&#x27;s game can put them in. With no, there&#x27;s neither workshop nor armory, and whoever looks for it hears why. Noticed by those playing version 1.8.7 or later.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Workbench hours per day: <code>taller_horas_dia</code></h4>
+<p>The hours each gang&#x27;s workshop bench works on each server day, spread across the hours. Each model needs its own: a pistol, two; a rifle, six; with the fine finish, half again as many.</p>
+<ul>
+<li>A whole number between 1 and 24.</li>
+<li>Default: <code>6</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Orders in the workshop queue: <code>taller_cola_max</code></h4>
+<p>How many orders fit at once in each gang&#x27;s workbench queue. Each order is for one model, from one to ten weapons.</p>
+<ul>
+<li>A whole number between 1 and 100.</li>
+<li>Default: <code>10</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Weapons in the armory, at most: <code>armero_max</code></h4>
+<p>The weapons a gang&#x27;s armory can store. With the armory full, the workshop stops what goes to the armory until there&#x27;s room.</p>
+<ul>
+<li>A whole number between 1 and 10000.</li>
+<li>Default: <code>200</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Big group heists: <code>golpes_grandes</code></h4>
+<p>With si, whoever has crimes turned on in the online content can plan a big heist at the door of a place with a till, with members of their group or gang beside them, each with their role. It takes place in a private scene: the server values the loot, splits it equally and sets the wanted level. If whoever leads it leaves or the server goes down, it waits the private scene minutes and, if they don&#x27;t come back, it closes with no loot and no wanted level. With no, whoever looks for it hears why. Noticed by those playing version 1.8.7 or later.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>People for a big heist, at least: <code>golpe_grupo_min</code></h4>
+<p>How many people are needed at least, counting whoever plans it. At most, as many as fit in a private scene.</p>
+<ul>
+<li>A whole number between 1 and 16.</li>
+<li>Default: <code>2</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Loot from a big heist, percent: <code>golpe_botin_pct</code></h4>
+<p>The loot comes from the till of that type of place in the game data, at random between the little and the lot it holds, by this percentage. With 150, half again as much as an ordinary robbery.</p>
+<ul>
+<li>A whole number between 10 and 1000.</li>
+<li>Default: <code>150</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minutes of waiting between big heists: <code>golpe_espera_minutos</code></h4>
+<p>Real minutes the place stays on alert, and that each person has to wait for another big heist, from when one starts, whether it goes well or badly.</p>
+<ul>
+<li>A whole number between 0 and 10080.</li>
+<li>Default: <code>60</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Seconds a big heist lasts, at least: <code>golpe_segundos_min</code></h4>
+<p>A heist declared over before these seconds, or without reaching the getaway, doesn&#x27;t pay and is recorded in the log.</p>
+<ul>
+<li>A whole number between 0 and 3600.</li>
+<li>Default: <code>45</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Standings and Hall of Fame</h3>
+<p>Whether the server has standings, the seasons and each city&#x27;s Hall of Fame.</p>
+<h4>Server standings: <code>clasificaciones</code></h4>
+<p>When on, the server keeps standings of its players: it calculates them with what it stores and checks (the missions it has paid, the neighborhoods that exist in its world, the money it recognizes, the houses it saw paid for, the vehicles&#x27; race records, the group missions and the kills between players), never with what the game says. Only those who allow it appear, with their name or as anonymous; anything with cheats or a modified game appears separately, without scoring. They can be viewed from the game&#x27;s main menu, without joining, from the phone and in each city&#x27;s Hall of Fame. They&#x27;re honor only: they give no money or advantages. Version 1.8.7 of the game or later is needed. When off, the default, there are no standings; what&#x27;s stored is kept.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Seasons: <code>clasif_temporadas</code></h4>
+<p>When on, besides the all-time standings there are seasons: each one lasts the days of the option below and, when it ends, its snapshot with the leaders of each table is saved and another begins. It&#x27;s also closed with the command clasificacion temporada cerrar. When off, only the all-time ones.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Days each season lasts: <code>clasif_temporada_dias</code></h4>
+<p>Real-time days. When they pass, the season closes by itself.</p>
+<ul>
+<li>A whole number between 1 and 365.</li>
+<li>Default: <code>30</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Puerto Bravo Hall of Fame: <code>clasif_salon_puerto_bravo</code></h4>
+<p>When on, in the Plaza Mayor of Puerto Bravo, next to the Dolphin Fountain, players see this server&#x27;s Hall of Fame. When off, there isn&#x27;t one there.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>San Lucero Hall of Fame: <code>clasif_salon_san_lucero</code></h4>
+<p>When on, there&#x27;s a Hall of Fame in the square of the Lion Fountain in San Lucero. When off, there isn&#x27;t one there.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Monteferro Hall of Fame: <code>clasif_salon_monteferro</code></h4>
+<p>When on, there&#x27;s a Hall of Fame on the esplanade of the Monteferro Mining Company Offices. When off, there isn&#x27;t one there.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Standings: the tables</h3>
+<p>Which standings tables are turned on. Turning one off doesn&#x27;t delete what it has stored.</p>
+<h4>Table: story: <code>clasif_historia</code></h4>
+<p>The story missions the server has paid each player. Ties go to whoever reached the figure first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: exploration: <code>clasif_exploracion</code></h4>
+<p>The different neighborhoods and towns each character has visited, among those in the server&#x27;s world. It can be viewed by city. Ties go to whoever reached the figure first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: fortune: <code>clasif_fortuna</code></h4>
+<p>The money the server recognizes for each player, in their pocket and in the bank. Only with the server economy turned on. Ties go to whoever reached the figure first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: properties: <code>clasif_propiedades</code></h4>
+<p>Each player&#x27;s houses and businesses that the server saw paid for. It can be viewed by city. Ties go to whoever reached the figure first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: races won: <code>clasif_carreras</code></h4>
+<p>The races and street races won by each player&#x27;s vehicles parked on the server (their race record). Ties go to whoever has won more different races, then whoever got there first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: group missions: <code>clasif_grupo</code></h4>
+<p>The group missions the server has handed out: it counts whoever helps and collects their share, and once for whoever leads the group. Ties go to whoever reached the figure first.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Table: duels between players: <code>clasif_duelos</code></h4>
+<p>The players each one has knocked down in fights refereed by the server. Ties go to whoever has gone down fewer times.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>The online mayor&#x27;s office</h3>
+<p>If there&#x27;s a mayor&#x27;s office on the server, how one reaches it, how long the term lasts and who can vote and run.</p>
+<h4>Online mayor&#x27;s office: <code>alcaldia</code></h4>
+<p>With si, the server has a mayor&#x27;s office: a player governs the city with the rules of this section, proposes the tax and the projects from alcaldia.json (in the data folder, written with the default ones the first time) and the server checks each expense against the budget and records it in its ledger. Nobody creates money or touches the world: projects that go well lower fees or raise everyone&#x27;s paychecks for a few days. The administrator manages it with the alcaldia command (vetar, suspender, nombrar, reiniciar, registro). Version 1.8.7 of the game or later is needed. With no, the default, the mayor&#x27;s office is only played offline, and the game explains it at the town hall and on the phone; what&#x27;s saved is kept.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>How one reaches the mayor&#x27;s office: <code>alcaldia_metodo</code></h4>
+<p>With elecciones, when nobody governs an election is called automatically: whoever can runs at the town hall, voting lasts the hours below and whoever gets the most votes wins (in a tie, whoever ran first). With nombramiento, only the administrator puts someone in, with the alcaldia nombrar command; they can also call an election whenever they like.</p>
+<ul>
+<li>Values:<ul>
+<li><code>elecciones</code>: election among those who run.</li>
+<li><code>nombramiento</code>: appointed by the administrator.</li>
+</ul></li>
+<li>Default: <code>elecciones</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Days a term lasts: <code>alcaldia_mandato_dias</code></h4>
+<p>Real days since someone wins or is appointed. When it ends, the mayor&#x27;s office is vacant.</p>
+<ul>
+<li>A whole number between 1 and 365.</li>
+<li>Default: <code>14</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Hours an election lasts: <code>alcaldia_eleccion_horas</code></h4>
+<p>Real hours to run and vote. When it closes, the count is held.</p>
+<ul>
+<li>A whole number between 1 and 720.</li>
+<li>Default: <code>48</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Account days to vote and run: <code>alcaldia_antiguedad_dias</code></h4>
+<p>How many days old a player&#x27;s account on this server must be to vote or run. With 0, anyone can.</p>
+<ul>
+<li>A whole number between 0 and 365.</li>
+<li>Default: <code>0</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Repeat term: <code>alcaldia_reeleccion</code></h4>
+<p>With si, the default, whoever governs can run again. With no, they can&#x27;t.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>The online mayor&#x27;s office: money and projects</h3>
+<p>The city&#x27;s budget, the payroll tax and the caps on what whoever governs can spend.</p>
+<h4>Starting budget: <code>alcaldia_presupuesto_inicial</code></h4>
+<p>The euros the city has when the mayor&#x27;s office is turned on or reset. They belong to nobody: they&#x27;re only spent on projects.</p>
+<ul>
+<li>A whole number between 0 and 100000000.</li>
+<li>Default: <code>50000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Daily income: <code>alcaldia_ingreso_dia</code></h4>
+<p>The euros the city receives each real day, in addition to the tax. With the server stopped, three days at most are recovered.</p>
+<ul>
+<li>A whole number between 0 and 10000000.</li>
+<li>Default: <code>10000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Maximum budget: <code>alcaldia_presupuesto_max</code></h4>
+<p>The most the city can hold in its coffers. Anything above this doesn&#x27;t come in.</p>
+<ul>
+<li>A whole number between 0 and 1000000000.</li>
+<li>Default: <code>500000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minimum tax: <code>alcaldia_impuesto_min</code></h4>
+<p>The lowest percentage whoever governs can set. It&#x27;s what the town hall withholds from the paychecks the server pays; at the start, the tax is here.</p>
+<ul>
+<li>A whole number between 0 and 50.</li>
+<li>Default: <code>0</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Maximum tax: <code>alcaldia_impuesto_max</code></h4>
+<p>The highest percentage whoever governs can set. If it&#x27;s lower than the minimum, the minimum applies.</p>
+<ul>
+<li>A whole number between 0 and 50.</li>
+<li>Default: <code>15</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Cap on each expense: <code>alcaldia_gasto_max</code></h4>
+<p>The most a project can cost. A more expensive one can&#x27;t be started.</p>
+<ul>
+<li>A whole number between 0 and 100000000.</li>
+<li>Default: <code>60000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Daily spending cap: <code>alcaldia_gasto_dia</code></h4>
+<p>The most whoever governs can spend in a real day, adding up all the projects.</p>
+<ul>
+<li>A whole number between 0 and 100000000.</li>
+<li>Default: <code>80000</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Projects under construction at once: <code>alcaldia_obras_a_la_vez</code></h4>
+<p>How many projects can be under construction at the same time.</p>
+<ul>
+<li>A whole number between 1 and 10.</li>
+<li>Default: <code>2</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <!-- OPCIONES:FIN -->

@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "{nombre} recibió atención médica y se recuperó.": "{nombre} received medical care and recovered.",
+    "Recibiste atención médica y te recuperaste.": "You received medical care and recovered.",
+    "Se ha declarado un brote de fiebre brava.": "A Brava fever outbreak has been reported.",
+    "Ha terminado el brote de fiebre brava.": "The Brava fever outbreak has ended.",
+    "Ha fallecido {nombre}.": "{nombre} has died.",
+    "Salida familiar a {nombre}.": "Family outing to {nombre}.",
+    "Actividad familiar o escolar: {nombre}.": "School or family activity. {nombre}.",
+    "Día {dia}. {texto}": "Day {dia}. {texto}",
+    "Aún no hay noticias guardadas.": "There is no news to review yet.",
+    "Intro vuelve a leer esta noticia.": "Press Enter to read this item again.",
+    "Noticias y actualidad": "News and current events",
+    "Recorre las calles con esta persona. Escape vuelve a la infancia.": "Walk around town as this adult. Escape returns to Childhood.",
+    "No hay familiares disponibles para salir.": "No family member is available to go out.",
+    "Elige a la persona que saldrá": "Choose who goes out",
+    "Revisa las noticias de la ciudad, la escuela y tu familia. La familia recibe atención médica automática durante la infancia.": "Review news from town, school and home. Your family automatically receives medical care during childhood.",
+    "Explorar con un progenitor o con quien te cuida": "Free roam as a parent or caregiver",
+    "Camina por la ciudad con una persona adulta hasta que cumplas dieciocho años. Tu personaje se queda en casa.": "Walk around town as an adult until your eighteenth birthday. Your character stays home.",
+    "Flechas para caminar, Mayús para correr. W indica tu posición, L el lugar más cercano e Intro lo visita. M llama al servicio médico familiar. Escape vuelve a casa.": "Use the arrows to walk and hold Shift to run. W reads your position. L identifies the nearest place. Enter visits it. M calls the family clinic. Escape returns home.",
+    "{nombre}. {calle}. Rumbo {rumbo}. {hora}.": "{nombre}. {calle}. Facing {rumbo}. {hora}.",
+    "El servicio médico ha atendido a {n} familiares.": "Family members treated by the clinic, {n}.",
+    "Nadie en casa necesita tratamiento ahora.": "Nobody at home needs treatment right now.",
+    "{nombre} visita {lugar} durante quince minutos.": "{nombre} visits {lugar} for fifteen minutes."
+  }
+}

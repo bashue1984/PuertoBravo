@@ -82,6 +82,12 @@ class Reglas:
                 actividad[campo] = int(valor)
             self._actividades[ident] = actividad
 
+    def asistencia_cubierta(self, datos, dia):
+        anio = anio_calendario(dia)
+        return (datos.get("asistencia_ultimo_dia") == dia
+                or any(recibo == anio and self._actividades.get(ident, {}).get("tipo") == "escuela"
+                       for ident, recibo in completadas(datos, self._actividades).items()))
+
     def opciones(self, edad):
         edad = _edad_valida(edad)
         if edad is None:
@@ -124,6 +130,8 @@ class Reglas:
         # siguen disponibles con cuidados durante el fin de semana.
         if edad >= 6 and a.get("tipo") in ("escuela", "ausencia", "nota") and (dia - 1) % 7 >= 5:
             return _resultado(motivo="no_lectivo")
+        if a.get("tipo") == "ausencia" and self.asistencia_cubierta(datos, dia):
+            return _resultado(motivo="asistencia_cubierta")
         if a.get("salida") and datos.get("sin_salidas_dia") == dia:
             return _resultado(motivo="sin_salidas")
         resultado = _resultado(ok=True)
@@ -160,7 +168,8 @@ class Reglas:
             elif tipo in ("ausencia", "nota"):
                 campo = "faltas" if tipo == "ausencia" else "avisos"
                 nuevo[campo] = _cuenta(nuevo, campo) + 1
-                nuevo["sin_salidas_dia"] = dia
+                if tipo == "ausencia":
+                    nuevo["sin_salidas_dia"] = dia
             resultado.update(texto=a.get("texto", ""), texto_en=a.get("texto_en", ""))
         # La asistencia conserva su fecha, sin bloquear otra clase ni su premio.
         if a.get("tipo") == "escuela" and nuevo.get("asistencia_ultimo_dia") != dia:

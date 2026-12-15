@@ -13,7 +13,10 @@ Cómo funciona:
    versión, su ZIP con tamaño y SHA-256, y la versión mínima del juego que necesita.
 3. Un componente solo puede escribir en las carpetas de su tipo: un idioma, en data/idiomas y en los documentos de ese
    idioma; un pack, en data/sonidos; un mod, en data/mods... Cualquier otra ruta en el ZIP hace que se rechace entero.
-4. Lo instalado se apunta en data/componentes.json: qué versión de cada uno. Así se sabe qué hay nuevo.
+4. Lo instalado se apunta en data/componentes.json: qué versión de cada uno. Así se sabe qué hay nuevo. Cada idioma lleva
+   además su identidad dentro de su carpeta, data/idiomas/<código>/componente.json ({"id", "version",
+   "requiere_juego"}, y "de_serie" si viene con el juego), que escribe herramientas/publicar_componentes.py: así se sabe
+   qué versión es un idioma copiado a mano, sin recibo. Ver instalada() y estado().
 5. Nunca toca partidas, opciones, tu música ni tus grabaciones propias.
 6. Cada componente lleva sus novedades: qué trae cada versión, de la más nueva a la más antigua, en cada idioma
    («novedades» del manifiesto). Se leen antes de instalar y en Opciones, Actualizaciones, Novedades de los componentes.
@@ -25,7 +28,7 @@ import shutil
 import urllib.parse
 import zipfile
 
-from . import VERSION, actualizador as A, rutas
+from . import VERSION, actualizador as A, registro, rutas
 from .i18n import es, tr
 from . import edicion_comunidad as E
 from . import componentes_comunidad as CC
@@ -193,6 +196,134 @@ def instalados(solo_propios=False, comprobar=True):
     return r
 
 
+MANIFIESTO = "componente.json"      # en data/idiomas/<código>: qué componente es esa carpeta y qué versión trae
+PREFIJO_IDIOMA = "idioma-"
+
+# De dónde sale la versión instalada de un componente (instalada()).
+RECIBO, DE_LA_CARPETA, DESCONOCIDA, NO_ESTA = "recibo", "manifiesto", "desconocida", "no_esta"
+
+# Qué pasa con un componente publicado frente al que tienes (estado()). Los de OFRECIBLES salen para instalar.
+NUEVO, TRADUCCION, COMPATIBILIDAD, VERSION_NUEVA = "nuevo", "traduccion", "compatibilidad", "version"
+SIN_VERSION, INCOMPATIBLE, AL_DIA, MAS_NUEVA = "desconocida", "incompatible", "al_dia", "mas_nueva"
+OFRECIBLES = (NUEVO, TRADUCCION, COMPATIBILIDAD, VERSION_NUEVA, SIN_VERSION)
+
+
+def leer_manifiesto(ruta):
+    """El manifiesto de un idioma, comprobado: {"id", "version", "requiere_juego", "de_serie"}, o None si no hay o no vale
+    (sin id de idioma, con una versión que no es un entero o con una versión del juego mal escrita)."""
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            d = json.load(f)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        registro.info("componentes", "Manifiesto de idioma que no se puede leer", ruta=ruta)
+        return None
+    if not isinstance(d, dict):
+        return None
+    cid, version, requiere = d.get("id"), d.get("version"), str(d.get("requiere_juego") or "")
+    if (not isinstance(cid, str) or not cid.startswith(PREFIJO_IDIOMA) or isinstance(version, bool) or not isinstance(version, int)
+            or version < 1 or not A.version_valida(requiere)):
+        registro.info("componentes", "Manifiesto de idioma no válido", ruta=ruta)
+        return None
+    return {"id": cid, "version": version, "requiere_juego": requiere, "de_serie": d.get("de_serie") is True}
+
+
+def manifiestos():
+    """Los idiomas que dicen quiénes son: {id: manifiesto} de cada data/idiomas/<carpeta>/componente.json. Se casan por el
+    id, no por el nombre de la carpeta; si dos carpetas dicen ser el mismo, vale la de versión más alta."""
+    carpeta = rutas.data("idiomas")
+    try:
+        nombres = sorted(os.listdir(carpeta))
+    except OSError:
+        return {}
+    r = {}
+    for cod in nombres:
+        m = leer_manifiesto(os.path.join(carpeta, cod, MANIFIESTO))
+        if m and (m["id"] not in r or m["version"] > r[m["id"]]["version"]):
+            r[m["id"]] = m
+    return r
+
+
+def _idioma_sin_manifiesto(cid):
+    """¿Hay en data/idiomas/<código> un idioma sin manifiesto, en la carpeta donde instalaría este componente? Una copia a
+    mano de antes, de la que no se sabe la versión."""
+    cod = cid[len(PREFIJO_IDIOMA):] if cid.startswith(PREFIJO_IDIOMA) else ""
+    if not cod or not cod.replace("-", "").replace("_", "").isalnum():
+        return False
+    carpeta = rutas.data("idiomas", cod)
+    return os.path.isfile(os.path.join(carpeta, "textos.json")) and not os.path.exists(os.path.join(carpeta, MANIFIESTO))
+
+
+def instalada(cid, hay=None, man=None):
+    """La versión que tienes de un componente y de dónde sale: (versión, origen).
+    1. El recibo (data/componentes.json, o lo que trae el juego de serie): (v, RECIBO). Si la carpeta del idioma dice una
+       versión más alta, vale esa, (v, DE_LA_CARPETA): se copió encima después, y nunca se ofrece una versión menor.
+    2. Sin recibo, el manifiesto de la carpeta del idioma: (v, DE_LA_CARPETA).
+    3. Sin ninguno, pero con el idioma en su carpeta: (None, DESCONOCIDA), que no es lo mismo que anticuado.
+    4. Si no lo tienes: (0, NO_ESTA)."""
+    hay = instalados() if hay is None else hay
+    man = manifiestos() if man is None else man
+    v, m = hay.get(cid) or 0, man.get(cid)
+    if v:
+        return (m["version"], DE_LA_CARPETA) if m and m["version"] > v else (v, RECIBO)
+    if m:
+        return m["version"], DE_LA_CARPETA
+    if _idioma_sin_manifiesto(cid):
+        return None, DESCONOCIDA
+    return 0, NO_ESTA
+
+
+def compatible(c):
+    """¿Sirve el componente publicado con esta versión del juego? Una versión mal escrita no sirve."""
+    try:
+        return A.clave_version(VERSION) >= A.clave_version(c.requiere)
+    except ValueError:
+        return False
+
+
+class Estado:
+    """Lo que pasa con un componente publicado frente al tuyo: la versión que tienes (None si no se sabe), de dónde sale,
+    el motivo (NUEVO, TRADUCCION, COMPATIBILIDAD, VERSION_NUEVA, SIN_VERSION, INCOMPATIBLE, AL_DIA o MAS_NUEVA) y la
+    versión del juego que pedía la tuya, si su carpeta lo dice."""
+
+    def __init__(self, instalada, origen, motivo, requiere_tuya=""):
+        self.instalada, self.origen, self.motivo, self.requiere_tuya = instalada, origen, motivo, requiere_tuya
+
+    @property
+    def ofrecible(self):
+        return self.motivo in OFRECIBLES
+
+
+def estado(c, hay=None, man=None):
+    """Compara el componente publicado con el tuyo, solo por su id y su versión entera. Se ofrece solo si la publicada es
+    mayor que la tuya y sirve con este juego; con una igual o menor, nunca."""
+    man = manifiestos() if man is None else man
+    v, origen = instalada(c.id, hay, man)
+    tuya = (man.get(c.id) or {}).get("requiere_juego", "")
+    if origen in (RECIBO, DE_LA_CARPETA) and c.version <= v:
+        return Estado(v, origen, AL_DIA if c.version == v else MAS_NUEVA, tuya)
+    if not compatible(c):
+        return Estado(v, origen, INCOMPATIBLE, tuya)
+    if origen == NO_ESTA:
+        return Estado(0, origen, NUEVO)
+    if origen == DESCONOCIDA:
+        return Estado(None, origen, SIN_VERSION)
+    if c.tipo != "idioma":
+        return Estado(v, origen, VERSION_NUEVA, tuya)
+    try:
+        mas_reciente = bool(tuya) and A.clave_version(c.requiere) > A.clave_version(tuya)
+    except ValueError:
+        mas_reciente = False
+    return Estado(v, origen, COMPATIBILIDAD if mas_reciente else TRADUCCION, tuya)
+
+
+def estados(publicados):
+    """{id: Estado} de todos los publicados, leyendo una sola vez los recibos y los manifiestos."""
+    hay, man = instalados(), manifiestos()
+    return {cid: estado(c, hay, man) for cid, c in publicados.items()}
+
+
 def _apuntar(cid, version, archivos=None):
     # Conserva también los recibos incompletos: otra instalación no debe borrar
     # la versión que permite reparar sin pisar los archivos que aún existen.
@@ -263,14 +394,10 @@ def consultar(fuente="servidor", url_personalizada="", abrir=None, claves=None):
 
 
 def novedades(publicados):
-    """Los que se pueden instalar o actualizar con este juego: [(Componente, versión instalada o 0)]."""
-    hay = instalados()
-    r = []
-    for c in publicados.values():
-        if A.clave_version(VERSION) < A.clave_version(c.requiere):
-            continue
-        if c.version > hay.get(c.id, 0):
-            r.append((c, hay.get(c.id, 0)))
+    """Los que se pueden instalar o actualizar con este juego: [(Componente, versión instalada o 0)]. Deja fuera los que
+    piden un juego más nuevo y los que ya tienes en la misma versión o en una más nueva (estado())."""
+    e = estados(publicados)
+    r = [(c, e[cid].instalada or 0) for cid, c in publicados.items() if e[cid].ofrecible]
     return sorted(r, key=lambda x: (x[0].tipo, x[0].nombre))
 
 

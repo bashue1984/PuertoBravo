@@ -6,18 +6,22 @@ misma ruta que caminar; las partidas de red nunca simulan este sistema.
 import copy
 import math
 import random
+
 import uuid
+
+from . import nucleo_estado as NE, nucleo_espiritu as NS, edad_velocidad as EV
 
 from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
+from . import infancia_salud
 from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral
 from . import mochila
 from . import herencia_personaje
-from . import justicia_npc
+from . import justicia_npc, contactos_vivos as CV
 from . import trucos_robo
 from . import equipo_especial
 
@@ -54,13 +58,11 @@ def calendario_activo(p):
 
 
 def velocidad(p):
-    return min(3650.0, max(.01, _num(p.cfg["velocidad_edad"], 1.0)))
+    return EV.velocidad(p)
 
 
 def cambiar_velocidad(app, direccion):
-    opciones = [.1, 1.0, 12.0, 365.0, 3650.0]
-    actual = min(range(len(opciones)), key=lambda n: abs(opciones[n] - _num(app.cfg["velocidad_edad"], 1)))
-    app.cfg["velocidad_edad"] = opciones[(actual + (1 if direccion > 0 else -1)) % len(opciones)]
+    EV.cambiar(app, direccion)
 
 
 def nuevo_cuerpo(p, edad=30, ident=None):
@@ -93,7 +95,7 @@ def cuerpo(p, q=None):
     if q is None or q is p.j:
         return estado(p)["jugador"]
     if isinstance(q, dict):
-        return q.get("cuerpo", q)
+        return canonico(p, q.get("cuerpo", q))
     if getattr(q, "tag", None) == "sucesion_laboral":
         r = sucesion_laboral.registro_actor(p, q)
         if r is not None:
@@ -104,8 +106,8 @@ def cuerpo(p, q=None):
                 if not isinstance(anterior, dict) or not anterior.get("id"):
                     anterior = nuevo_cuerpo(p, 45 if getattr(q, "_sucesion_jefe", None) else 30, "laboral:" + r["id"])
                 datos["ciclo_vida"] = anterior
-            q.ciclo_vida = anterior
-            return anterior
+            datos["ciclo_vida"] = q.ciclo_vida = canonico(p, anterior)
+            return q.ciclo_vida
     ficha = getattr(q, "ficha", {})
     ident = getattr(q, "_vida_social_id", None) or (ficha.get("contacto_id") if isinstance(ficha, dict) else None)
     if ident:
@@ -115,7 +117,7 @@ def cuerpo(p, q=None):
             previo = getattr(q, "ciclo_vida", None)
             if anterior is None and isinstance(previo, dict) and previo.get("id"):
                 r["cuerpo"] = previo
-            q.ciclo_vida = r["cuerpo"]
+            r["cuerpo"] = q.ciclo_vida = canonico(p, r["cuerpo"])
             return q.ciclo_vida
     if not isinstance(getattr(q, "ciclo_vida", None), dict) or not q.ciclo_vida.get("id"):
         q.ciclo_vida = nuevo_cuerpo(p, edad=max(18, _num(getattr(q, "edad", ficha.get("edad", 30) if isinstance(ficha, dict) else 30), 30)))
@@ -127,6 +129,9 @@ def canonico(p, c):
     """Una copia guardada del mismo cuerpo nunca prima sobre su registro."""
     if not isinstance(c, dict) or not c.get("id"):
         return c
+    propio = NS.canonico(p, c)
+    if propio is not None:
+        return propio
     e = getattr(p.j, "ciclo_vida", {}) or {}
     for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
         for r in e.get(grupo, {}).values():
@@ -192,12 +197,13 @@ def _registros(p):
               + list(e.get("personal_cuidados", {}).values()) + list(e.get("residentes", {}).values())):
         if not isinstance(r, dict) or r.get("pendiente") or r.get("desaparecido"):
             continue
-        c = cuerpo(p, r)
+        c = r["cuerpo"] = cuerpo(p, r)
         ident = c.get("id")
         if ident and ident not in vistos and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(ident)
             yield por_id.get(ident), c, r
     for r, c in sucesion_laboral.cuerpos_guardados(p, crear=True):
+        c = r["cuerpo"]["ciclo_vida"] = canonico(p, c)
         if c["id"] not in vistos and not r.get("desaparecido") and not c.get("desaparecido") and CE.vigente(p, r, c):
             vistos.add(c["id"])
             yield por_id.get(c["id"]), c, r
@@ -214,6 +220,8 @@ def _registros(p):
         if not CE.vigente(p, mapa=mapa):
             continue
         for r in filas:
+            if not NS.instantanea(p, r):
+                continue
             datos = r.get("cuerpo", {})
             c = canonico(p, datos.get("ciclo_vida"))
             if isinstance(c, dict):
@@ -221,14 +229,17 @@ def _registros(p):
             if isinstance(c, dict) and c.get("id") and c["id"] not in vistos and not c.get("desaparecido"):
                 vistos.add(c["id"])
                 yield None, c, r
+    yield from NS.registros(p, vistos)
 
 
-def _inmune(p):
+def _inmune(p, q=None):
+    if q is not None and q is not p.j:
+        return NE.inmune(p, q)
     return espiritu.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades")
 
 
 def infectar(p, q=None, *, grave=False, origen="natural", causa_jugador=False, autor=None):
-    if not local(p) or (q is None or q is p.j) and _inmune(p):
+    if not local(p) or _inmune(p, q):
         return False
     c = cuerpo(p, q)
     if c.get("muerto") or c.get("enfermedad") or c.get("agonia"):
@@ -264,11 +275,11 @@ def _edad_dia(p, c, dias, jugador=False):
     delta = max(0.0, _num(e.get("tiempo_edad")) - _num(c.get("marca")))
     salud = max(0.0, _num(e.get("tiempo_salud")) - _num(c.get("marca_salud")))
     c["marca"], c["marca_salud"] = e["tiempo_edad"], e["tiempo_salud"]
-    if c.get("muerto"):
+    if c.get("muerto") or NE.espiritual(p, c):
         return
     if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)):
         return
-    if jugador and p.truco("inmortal"):
+    if jugador and p.truco("inmortal") or NE.compartido(p, c, "inmortal"):
         edad_actual = max(0.0, _num(c.get("edad_dias")))
         c["edad_dias"] = min(18 * ANIO, edad_actual + delta) if edad_actual < 18 * ANIO else edad_actual
         c["enfermedad"] = {}
@@ -285,11 +296,14 @@ def _edad_dia(p, c, dias, jugador=False):
             c["edad_dias"] = espiritu.edad_espiritu() * ANIO
             p.sis.espiritu.entrar("vejez")
             return
+    elif NS.vejez(p, c):
+        if NE.espiritual(p, c):
+            return
     elif c["edad_dias"] >= _num(c.get("limite_dias"), 90 * ANIO):
         _terminal(c, "vejez")
     enfermedad = c.get("enfermedad")
-    if jugador and _inmune(p):
-        curar(p)
+    if _inmune(p, None if jugador else c):
+        curar(p, None if jugador else c)
     elif isinstance(enfermedad, dict) and enfermedad:
         enfermedad["dias"] = _num(enfermedad.get("dias")) + salud
         if enfermedad["dias"] >= _num(enfermedad.get("duracion"), 14):
@@ -335,10 +349,13 @@ def dia(p):
                 infectar(p, None if c is e["jugador"] else c, grave=random.random() < .2,
                          origen=e["brote"]["origen"], causa_jugador=e["brote"].get("causa_jugador", False),
                          autor=e["brote"].get("autor"))
+    infancia_salud.atender(p, e, curar)
     e["seguimiento_enfermedad"] = any(c.get("enfermedad") and not c.get("muerto") for _, c, _ in _registros(p))
 
 
 def _botin(p, q, c):
+    if p.sis.nucleo.conservar_bienes(q):
+        return
     if c.get("botin_solto"):
         return
     if N.oculto(p, q):
@@ -361,7 +378,7 @@ def _botin(p, q, c):
     for item in objetos:
         ident = item.get("id") if isinstance(item, dict) else item
         if ident in mochila.CATALOGO:
-            p.moc_soltar(q.x, q.y, ident, False)
+            p.moc_soltar(q.x, q.y, ident, isinstance(item, dict) and item.get("robado") is True)
     a = p.armas_d.get(q.arma or "")
     if a and a["id"] != "punos":
         o = Objeto("arma", a["nombre"], q.x, q.y)
@@ -383,6 +400,8 @@ def _guardar_botin(p, c, r=None, q=None):
     if q is None and copias and not any(k in r.get("fisico", r.get("cuerpo", {})) for k in ("tr_bolsillo", "dinero")):
         r = copias[0]
     datos = q.__dict__ if q is not None else r.get("fisico", r.get("cuerpo", {}))
+    if p.sis.nucleo.conservar_bienes(c, datos):
+        return
     bolsillo = datos.get("tr_bolsillo", {})
     bolsillo = bolsillo if isinstance(bolsillo, dict) else {}
     dinero = max(0, int(_num(datos.get("dinero", r.get("dinero", bolsillo.get("dinero", 0))))))
@@ -444,7 +463,7 @@ def soltar_pendientes(p, lugar=None):
             p.objetos.append(o)
         for item in d.get("objetos", []):
             clave = item.get("id") if isinstance(item, dict) else item
-            p.moc_soltar(x, y, clave, False)
+            p.moc_soltar(x, y, clave, isinstance(item, dict) and item.get("robado") is True)
         a = p.armas_d.get(d.get("arma") or "")
         if a and a["id"] != "punos":
             o = Objeto("arma", a["nombre"], x, y)
@@ -476,29 +495,48 @@ def baja(p, q, causa_jugador, autor=None):
         return
     if not isinstance(getattr(q, "ciclo_vida", None), dict) and not activo(p) and not getattr(p.j, "ciclo_vida", None):
         return
-    c = cuerpo(p, q)
+    cerrar_cuerpo(p, cuerpo(p, q), causa_jugador)
+
+
+def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
+    """Una muerte comprobada cierra el cuerpo canónico y sus alias guardados."""
+    if not local(p) or not isinstance(c, dict) or not c.get("id"):
+        return False
     c["muerto"] = True
-    c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", "violencia"))
+    CV.baja(p, c)
+    c.setdefault("causa_muerte", c.get("agonia", {}).get("causa", causa))
     c["causa_jugador"] = bool(causa_jugador)
     e = getattr(p.j, "ciclo_vida", {}) or {}
     for grupo in ("familia", "sociales", "personal_cuidados", "residentes"):
         for r in e.get(grupo, {}).values():
             if r.get("cuerpo", {}).get("id") == c["id"]:
                 r["cuerpo"], r["muerto"] = c, True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if herencias is not None:
+        herencias.fallecimiento(c)
+    return True
 
 
 def _agonia(p, q, c, r, minutos, jugador):
     a = c.get("agonia")
     if not a or c.get("muerto"):
         return
+    if NE.compartido(p, c, "inmortal") or a.get("causa") == "enfermedad" and NE.inmune(p, c):
+        c.pop("agonia", None)
+        return
     if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)
                     or p.truco("inmortal") or a.get("causa") == "enfermedad" and _inmune(p)
                     or a.get("causa") == "vejez" and espiritu.envejecimiento(p)):
         c.pop("agonia", None)
         return
+    if not jugador and a.get("causa") == "vejez" and NS.vejez(p, c):
+        return
     restante = max(0.0, _num(a.get("restante"), AGONIA_MINUTOS) - minutos)
     causa_jugador = a.get("causa") == "enfermedad" and c.get("enfermedad", {}).get("causa_jugador") is True
     a["restante"] = restante
+    nucleo = getattr(getattr(p, "sis", None), "nucleo", None)
+    if restante <= 0 and not jugador and nucleo is not None and nucleo.ultima_decision(c, r, q):
+        return
     if q is not None or jugador:
         real = p.j if jugador else q
         a.setdefault("salud", max(1.0, _num(real.salud)))
@@ -523,6 +561,11 @@ def _agonia(p, q, c, r, minutos, jugador):
             sucesion_laboral.baja_guardada(p, r, c, causa_jugador, c.get("enfermedad", {}).get("autor"))
             _guardar_botin(p, c, r=r)
         r["muerto"] = True
+    herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
+    if not jugador:
+        CV.baja(p, c)
+        if herencias is not None:
+            herencias.fallecimiento(c)
     if jugador:
         estado(p)["muerte_pendiente"] = True
         p.decir(tr("Tu vida llega a su fin por una causa natural."), True)
@@ -539,7 +582,7 @@ def siguiente_plazo(p, maximo):
         return plazo
     e, rapido = estado(p), p.truco("envejecimiento_instantaneo")
     for _, c, _ in _registros(p):
-        if c.get("muerto"):
+        if c.get("muerto") or NE.espiritual(p, c) or NE.compartido(p, c, "inmortal"):
             continue
         jugador = c is e["jugador"]
         a = c.get("agonia", {})
@@ -559,26 +602,30 @@ def paso(p, minutos):
     if not activo(p) or minutos <= 0:
         return
     e = estado(p)
+    infancia_salud.atender(p, e, curar)
     rapido = p.truco("envejecimiento_instantaneo")
     for q, c, r in list(_registros(p)):
-        if c.get("muerto"):
+        if c.get("muerto") or NE.espiritual(p, c) or NE.compartido(p, c, "inmortal"):
             continue
         jugador = c is e["jugador"]
         if jugador and (espiritu.en_espiritu(p) or getattr(p, "_continuacion_hospital_tiempo", False)):
             continue
-        if jugador and _inmune(p):
-            curar(p)
+        if _inmune(p, None if jugador else c):
+            curar(p, None if jugador else c)
         restantes = minutos
         if rapido and not (jugador and p.truco("inmortal")) and not c.get("agonia"):
             antes = min(55.0, max(0.0, _num(c.get("minutos_rapidos"))))
             despues = min(55.0, antes + minutos)
             c.setdefault("edad_rapida_inicial", _num(c.get("edad_dias")))
             c["minutos_rapidos"] = despues
-            limite = max(espiritu.edad_espiritu() * ANIO if jugador and espiritu.envejecimiento(p)
-                         else _num(c.get("limite_dias"), 90 * ANIO), c["edad_rapida_inicial"])
+            normal = (espiritu.edad_espiritu() * ANIO if jugador and espiritu.envejecimiento(p)
+                      else _num(c.get("limite_dias"), 90 * ANIO))
+            limite = max(NS.limite(p, c, normal), c["edad_rapida_inicial"])
             c["edad_dias"] = max(c["edad_dias"], c["edad_rapida_inicial"] + (limite - c["edad_rapida_inicial"]) * despues / 55)
             if despues >= 55 and jugador and espiritu.envejecimiento(p):
                 p.sis.espiritu.entrar("vejez")
+                continue
+            if despues >= 55 and not jugador and NS.vejez(p, c):
                 continue
             if despues >= 55:
                 _terminal(c, "vejez")
@@ -720,7 +767,7 @@ def menu(p):
     if not local(p):
         return
     texto = descripcion(p) or tr("La vida realista está desactivada.")
-    opciones = [Opcion(texto, ayuda=texto)]
+    opciones = [Opcion(texto, ayuda=texto), EV.opcion(p, lambda: m)]
     from . import familia_cuidados
     opciones.append(Opcion(tr("Familia, escuela y cuidados"), lambda: familia_cuidados.menu(p),
                            ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados.")))
@@ -735,7 +782,8 @@ def menu(p):
             p.app.abrir(m)
         opciones.append(Opcion(lambda: tr("Provocar una plaga ficticia: {precio} euros").format(precio=p.precio("plaga_delictiva", 5000)), confirmar,
             ayuda=tr("Una acción criminal abstracta del juego. Los testigos pueden denunciarte. La inmunidad solo protege al jugador.")))
-    p.app.abrir(Menu(p.app, tr("Edad, salud y familia"), opciones))
+    m = Menu(p.app, tr("Edad, salud y familia"), opciones)
+    p.app.abrir(m)
 
 
 def opciones_lugar(p, l, menu):

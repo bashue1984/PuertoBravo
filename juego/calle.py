@@ -6,14 +6,16 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
 from .i18n import tr
+from . import inventario_npc as IN
 import math
 import random
 
 from . import gente as G
 from . import mundo as M
 from . import noqueo
+from . import policia_mapa as PM
 from .entidades import Objeto, Persona, Vehiculo
-from . import botin_caidos
+from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
 
 _AJUSTES = {
     "reaccion_cada": 8, "grito_prob": 50, "panico_personas": 3, "panico_segundos": 3, "panico_cada": 20,
@@ -25,11 +27,11 @@ _AJUSTES = {
     "helicoptero_nivel": 5, "helicoptero_llega": 20, "helicoptero_salud": 260, "helicoptero_altura": 40, "helicoptero_radio": 45,
     "helicoptero_pierde": 8, "helicoptero_busca": 35, "helicoptero_reconoce": 4, "helicoptero_vuelve": 90,
     "helicoptero_dano_minimo": 40, "helicoptero_multa": 2000,
-    "disparos_cada": 5, "disparos_nivel_max": 2,
+    "disparos_cada": 5, "disparos_nivel_max": 2, "ventaja_mision": 20,
 }
 # Los que pueden valer cero: una probabilidad a cero apaga esa parte, y cero patrullas es ninguna.
 _CERO = ("grito_prob", "parejas", "municion_prob", "arma_prob", "patrullas", "patrullas_noche", "auxilio_prob", "ambulancia_prob",
-         "rendicion_dinero", "helicoptero_multa", "helicoptero_dano_minimo", "disparos_cada")
+         "rendicion_dinero", "helicoptero_multa", "helicoptero_dano_minimo", "disparos_cada", "ventaja_mision")
 _LISTAS = {
     "frases_huye": [tr("{quien} sale corriendo."), tr("{quien} grita y echa a correr."), tr("{quien} huye calle abajo."), tr("{quien} se asusta y corre.")],
     "frases_huyen": [tr("{n} personas salen corriendo."), tr("La gente huye: {n} personas echan a correr."), tr("{n} personas gritan y se dispersan.")],
@@ -40,6 +42,7 @@ _LISTAS = {
                      "movil", "compras_ropa", "casa_alquiler", "agua_sequia", "ricos_jefes", "familia", "hijos", "coches", "musica", "mar_playa", "puerto"],
     "frases_auxilio": [tr("¡Policía! ¡Suelta el arma!"), tr("¡Alto, policía!"), tr("¡Quieto ahí! ¡Policía!")],
     "frases_rendicion": [tr("¡Las manos donde yo las vea! ¡No te muevas!"), tr("¡Quiet[o|a]! ¡Al suelo, despacio!"), tr("¡No hagas ninguna tontería! ¡Las manos arriba!")],
+    "frases_ventaja_mision": [tr("Tienes unos {segundos} segundos de ventaja antes de que la policía vuelva a buscarte: aprovéchalos para alejarte.")],
     "megafono": [tr("Le tenemos localizado. Deténgase y salga con las manos en alto."), tr("Aquí la policía. No tiene escapatoria: ríndase."),
                  tr("Le habla la policía. Tire el arma y quédese donde está."), tr("Le vemos desde el aire. No empeore las cosas: entréguese.")],
     "helicoptero_sin_techo": ["monumento", "salida", "pesca", "muelle", "embarcadero", "carrera", "helipuerto", "tesoro", "tranvia", "taxi", "feria"],
@@ -234,7 +237,7 @@ class Calle:
             return True
         if vehiculos_delincuentes_policia.agente(self, p, dt):
             return True
-        cand = self._agresores(p.x, p.y, 45)
+        cand = [q for q in self._agresores(p.x, p.y, float("inf") if NC.mapa(self, p) else 45) if not NE.unidos(self, p, q)]
         if not cand:
             return False
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
@@ -246,10 +249,11 @@ class Calle:
             return True
         if noqueo.indefenso(e):                                  # KO, reducido, rendido o cegado: se lo llevan, sin dispararle
             return self.sis.noqueo.agente_detiene(p, e, dt)
-        a = self.armas_d.get(p.arma or "pistola", self.armas_d["punos"])
+        a = IN.arma(self, p)
         cuerpo = a["tipo"] == "cuerpo"
         alcance = 1.8 if cuerpo else min(a["alcance"], 28.0)
-        if de > alcance * 0.6:
+        mapa = NC.mapa(self, p)
+        if not mapa and de > alcance * 0.6:
             self._andar_hacia(p, e.x, e.y, 3.7, dt)
             p.t_paso -= dt
             if p.t_paso <= 0 and p.dist(px, py) < 30:
@@ -261,17 +265,22 @@ class Calle:
                 self.t_aviso_auxilio = self.t
                 self.decir(f"{p.nombre}: {random.choice(LISTAS['frases_auxilio'])}")
         p.t_disparo -= dt
-        if de > alcance or p.t_disparo > 0:
+        if (not mapa and de > alcance) or p.t_disparo > 0:
             return True
         p.t_disparo = random.uniform(0.9, 1.6)
+        if not IN.gastar(self, p, a):
+            return True
         justicia_npc.registrar(self, p, e, tipo="ataque")
         self.son(a["sonido"], xy=(p.x, p.y), ref=4 if cuerpo else 12, maxd=200, vol=0.8)
-        if random.random() < getattr(p, "punteria", G.PUNTERIA) * (1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
+        if NC.ataque(self, p, e, a):
+            return True
+        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
             self.herir_por_otro(e, a["dano"] * 0.6, p)
         return True
 
     def herir_por_otro(self, e, dano, autor):
         """Daño ajeno sin crédito del jugador; el robo de sus agresores sigue siendo independiente."""
+        dano = NE.limitar_dano(self, e, NC.golpe(self, autor, e, dano), autor)
         if e.muerto or dano <= 0 or (necesidades_npc.oculto(self, e) and getattr(self, "_rn_lesion_en_curso", None) is not e):
             return
         necesidades_npc.salud_referencia(self, e)
@@ -279,7 +288,10 @@ class Calle:
         visto = justicia_npc.testigo_actual(self)
         if visto is None:
             visto = justicia_npc.observado(self, autor, e)
-        if trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
+        if dano >= e.salud and NC.ultima_decision(self, e):
+            return
+        NC.antes_dano(self, autor, e)
+        if not NE.miembro(self, autor) and trucos_robo.activo(self, "robar_agresores") and trucos_robo.atacante(self, e):
             trucos_robo.antes_de_dano(self, e, dano)
         e.salud -= dano
         if not legal:
@@ -517,7 +529,7 @@ class Calle:
     # ------------------------------------------------------------------ 4. munición y armas de los caídos
     def soltar_botin(self, p):
         """Un enemigo caído suelta munición de su arma, si tú llevas una igual; con la opción de dificultad, a veces el arma entera."""
-        if trucos_robo.tomado(p):
+        if self.sis.nucleo.conservar_bienes(p) or trucos_robo.tomado(p):
             return None
         a = self.armas_d.get(p.arma or "")
         if not a or a["id"] == "punos" or p.tipo in ("civil", "aliado", "perro"):
@@ -535,6 +547,7 @@ class Calle:
         o = Objeto(tipo, tr('{nombre} en el suelo').format(nombre=(a['nombre'])) if tipo == "arma" else tr('Munición de {nombre}').format(nombre=(a['nombre'])), x, y)
         o.arma = a["id"]
         o.valor = balas
+        o.tag = "botin"                                          # lo que suelta un caído: se recoge solo tras caer tú (despejar_escena)
         self.objetos.append(o)
         return o
 
@@ -572,7 +585,7 @@ class Calle:
         if not self.patrullas_activas() or self.j.estrellas or self.transicion:
             return
         quiero = int(aj("patrullas_noche" if self.es_noche() else "patrullas")) + self.mc_patrullas()      # el verano, las fiestas y las noticias (mundo_cuenta.py)
-        quiero = max(0, quiero + self.po_patrullas())             # lo que ha decidido el ayuntamiento (politica.py)
+        quiero = PM.con_densidad(self.mundo, max(0, quiero + self.po_patrullas() + self.sis.estilos.patrullas_aqui()))      # y los barrios que refuerzas de comisario (estilos.py)      # lo que ha decidido el ayuntamiento (politica.py) y la policía de aquí
         if sum(1 for v in self.vehiculos if getattr(v, "ronda", False) and not v.muerto) >= quiero:
             return
         self._crear_patrulla(*self.pos(), ronda=True)
@@ -755,6 +768,8 @@ class Calle:
             self._romper_rendicion(tr("Te has movido: se acabó la rendición."))
             return
         r["t"] += dt
+        if self.sis.policia_equipo.rendicion(r):                 # el agente no llega hasta ti: al rato, otro te esposa
+            return
         if r["t"] > 50 and not self._agentes_cerca(90):
             self.rendido = None
             self.decir(tr("Nadie viene a detenerte. Bajas las manos."))
@@ -785,7 +800,7 @@ class Calle:
 
     # ------------------------------------------------------------------ 8. helicóptero de la policía
     def heli_activo(self):
-        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and self.mundo.policia and self.mundo.tipo != "mar" \
+        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and PM.actua_en(self.mundo, "helicoptero") \
             and not self.sv_policia_comun() and "helicoptero" in self.modelos
 
     def heli_te_tiene(self):

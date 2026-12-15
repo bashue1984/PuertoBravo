@@ -1287,6 +1287,11 @@
       "precio": 40
     },
     {
+      "id": "fianza_taxi",
+      "nombre": "Fianza del taxi alquilado con sus llaves: te la devuelven al devolverlo en una parada",
+      "precio": 60
+    },
+    {
       "id": "taxi_base",
       "nombre": "Viaje en taxi: bajada de bandera, a la que se suma la distancia",
       "precio": 10
@@ -1300,16 +1305,6 @@
       "id": "cura_punto",
       "nombre": "Hospital: cada punto de salud que te curan",
       "precio": 2
-    },
-    {
-      "id": "fiebre_brava_tratamiento",
-      "nombre": "Tratamiento de la fiebre brava",
-      "precio": 250
-    },
-    {
-      "id": "plaga_delictiva",
-      "nombre": "Provocar una plaga ficticia",
-      "precio": 5000
     },
     {
       "id": "hospital_urgencias",
@@ -1625,6 +1620,16 @@
       "id": "mandar_hangar",
       "nombre": "Mandar tu aeronave a uno de tus hangares",
       "precio": 250
+    },
+    {
+      "id": "fiebre_brava_tratamiento",
+      "nombre": "Tratamiento de la fiebre brava",
+      "precio": 250
+    },
+    {
+      "id": "plaga_delictiva",
+      "nombre": "Provocar una plaga ficticia",
+      "precio": 5000
     }
   ],
   "ambiente": [
@@ -1648,7 +1653,9 @@
         "armeria"
       ],
       "volumen_auriculares": 70,
-      "volumen_local": 30
+      "volumen_local": 30,
+      "noticias_movil_min": 90,
+      "noticias_movil_max": 150
     }
   ],
   "vehiculos_propios": [
@@ -1658,10 +1665,10 @@
       "chofer_espera_min": 25,
       "chofer_espera_max": 75,
       "chofer_busqueda_max": 2,
-      "motor_parado": 1,
+      "motor_parado": 1.0,
       "motor_danado_pct": 15,
       "motor_fallo_pct": 50,
-      "motor_puente_segundos": 3,
+      "motor_puente_segundos": 3.0,
       "seguro_cuota": 12,
       "seguro_franquicia_pct": 10,
       "seguro_franquicia_min": 150,
@@ -1812,6 +1819,10 @@
       "auxilio_prob": 60,
       "disparos_cada": 5,
       "disparos_nivel_max": 2,
+      "ventaja_mision": 20,
+      "frases_ventaja_mision": [
+        "Tienes unos {segundos} segundos de ventaja antes de que la policía vuelva a buscarte: aprovéchalos para alejarte."
+      ],
       "frases_auxilio": [
         "¡Policía! ¡Suelta el arma!",
         "¡Alto, policía!",
@@ -2818,6 +2829,7 @@
       "espera_puerta": 20,
       "busqueda_max": 1,
       "radio_casa": 28,
+      "margen_reloj": 25,
       "locales": [
         "Casa Paca",
         "El Fogón de Lola",
@@ -3821,6 +3833,7 @@
       "conocido_amistad": 10,
       "planton_dias": 3,
       "planton_amistad": 15,
+      "ya_juntos_horas": 18,
       "invitacion_cada_dias": 3,
       "invitacion_pct": 60,
       "invitacion_afinidad": 35,
@@ -3839,6 +3852,10 @@
       "frases_planton": [
         "{n} te escribe: «Te he estado esperando en {lugar}. Ya me voy.» No le ha sentado nada bien.",
         "{n} se ha cansado de esperarte en {lugar}. No contesta a tus mensajes."
+      ],
+      "frases_ya_juntos": [
+        "Ya estás con {n}, así que vuestra quedada queda hecha: nadie espera a nadie.",
+        "Como {n} ya está contigo, la quedada que teníais cuenta como cumplida."
       ],
       "frases_llega": [
         "{n} ya está en {lugar}, esperándote. Te saluda con un beso.",
@@ -4898,6 +4915,19 @@
       "mejoras_pct": 35,
       "chatarra_precio_pct": 20,
       "radio_aparcado": 25,
+      "palmares_legal_pct": 4,
+      "palmares_ilegal_pct": 3,
+      "palmares_receptador_pct": 6,
+      "palmares_repetida_pct": 50,
+      "palmares_tope_pct": 30,
+      "palmares_tope_euros": 4000,
+      "palmares_policia_pct": 5,
+      "palmares_policia_tope": 50,
+      "palmares_reconocer_pct": 3,
+      "palmares_reconocer_tope": 25,
+      "palmares_reconocer_radio": 70,
+      "palmares_reconocer_cada": 20,
+      "palmares_reconocer_busqueda": 2,
       "chatarra": [
         "autobus=1800"
       ],
@@ -4923,6 +4953,31 @@
       "frases_saturado": [
         "Otro {modelo}... Esta semana ya me han traído {n}. No me lo quitan de las manos, así que pago menos.",
         "¿Otro {modelo}? Tengo {n} en el patio de estos días. Te doy lo que te doy."
+      ],
+      "frases_palmares": [
+        "Este ha ganado {carreras} y {piques}, y eso se paga.",
+        "Con {carreras} y {piques} en el palmarés, este tiene nombre. Eso se nota en lo que te doy."
+      ],
+      "frases_palmares_carreras": [
+        "Este ha ganado {carreras}, y eso se paga.",
+        "Con {carreras} en el palmarés, este vale algo más."
+      ],
+      "frases_palmares_piques": [
+        "Este ha ganado {piques} en la calle, y eso se paga.",
+        "Me han hablado de este: lleva {piques} de noche, y los ha ganado. Te doy algo más."
+      ],
+      "frases_palmares_receptador": [
+        "El receptador conoce este coche por sus piques en la calle: lleva {piques}. A su gente eso le gusta, y lo paga."
+      ],
+      "frases_palmares_suma_carrera": [
+        "{vehiculo} suma una victoria más a su palmarés: ya lleva {carreras}."
+      ],
+      "frases_palmares_suma_pique": [
+        "{vehiculo} suma un pique más a su palmarés: ya lleva {piques}."
+      ],
+      "frases_palmares_policia": [
+        "Una patrulla se fija en {vehiculo}: es el de los piques de la noche, y consta como robado. ¡Te buscan!",
+        "Por la radio de una patrulla: «Ese es el coche robado de las carreras ilegales». Te han reconocido."
       ]
     }
   ],
@@ -5295,6 +5350,177 @@
       ],
       "frases_dotacion_devuelta": [
         "Devuelves en el armero la dotación del turno: {lista}."
+      ]
+    }
+  ],
+  "policia_equipo": [
+    {
+      "id": "general",
+      "rendicion_espera": 20,
+      "rendicion_metros": 10,
+      "companero_metros": 35,
+      "companero_trae_min": 6,
+      "companero_trae_max": 40,
+      "companero_trae_vel": 9,
+      "companero_vel": 5.6,
+      "recogida_llegada": 25,
+      "recogida_paga": 50,
+      "rango_patrulla_fija": 3,
+      "patrulla_fija_blindaje": 160,
+      "rango_equipo": 2,
+      "equipo_chaleco": 50,
+      "equipo_municion": 36,
+      "rango_escuadron": 4,
+      "escuadron_n": 3,
+      "escuadron_salud": 140,
+      "vivo_extra": 25,
+      "denuncia_pct": 20,
+      "denuncia_pocas": 50,
+      "denuncia_muchas": 200,
+      "denuncia_min": 15,
+      "denuncia_max": 40,
+      "chantaje_pct": 50,
+      "chantaje_euros": 300,
+      "denuncia_prospera": 40,
+      "companeros": [
+        "Julián Ortega",
+        "Marcos Ibarra",
+        "Tomás Llorente",
+        "Rafael Montes"
+      ],
+      "companeras": [
+        "Lucía Benavides",
+        "Marta Quiroga",
+        "Elena Soto",
+        "Carmen Rius"
+      ],
+      "trato_companero": [
+        "tu compañero"
+      ],
+      "trato_companera": [
+        "tu compañera"
+      ],
+      "agentes_escuadron": [
+        "el agente Robles",
+        "la agente Lozano",
+        "el agente Cid",
+        "la agente Prieto",
+        "el agente Medina",
+        "la agente Varela"
+      ],
+      "denunciantes": [
+        "El detenido",
+        "Una vecina que lo vio desde el portal",
+        "Un vecino que pasaba",
+        "La hermana del detenido"
+      ],
+      "equipo_armas": [
+        "pistola"
+      ],
+      "nombre_chaleco": [
+        "un chaleco antibalas"
+      ],
+      "nombre_patrulla_fija": [
+        "Tu patrulla fija"
+      ],
+      "frases_rendirse_pista": [
+        "Con este nivel ya no vienen a esposarte: disparan. Si quieres que te detengan, para, quédate quiet[o|a] y pulsa Mayúsculas H con un agente cerca: dejan de disparar y vienen a ponerte las esposas."
+      ],
+      "frases_rendicion_llega": [
+        "Un agente da la vuelta a lo que le cortaba el paso, llega hasta ti con las manos arriba y te pone las esposas.",
+        "Por detrás llega otro agente, te baja los brazos a la espalda y te esposa."
+      ],
+      "frases_turno_companero": [
+        "Hoy patrullas con {nombre}, {quien}: va contigo en el coche y a pie te sigue. Si corres detrás de alguien y dejas lejos la patrulla, va a por ella y te la trae para subir al detenido."
+      ],
+      "frases_trae": [
+        "{nombre}: «Quédate con él, voy a por la patrulla». Sale corriendo hacia el coche.",
+        "{nombre}, por la emisora: «Te llevo el coche, no te muevas de ahí»."
+      ],
+      "frases_trae_llega": [
+        "{nombre} llega con la patrulla y para a tu lado: {situar}. Sube a los detenidos con Intro.",
+        "Frenazo a tu lado: {nombre} te trae la patrulla. {situar}. Intro junto a ella para meter detrás a los detenidos."
+      ],
+      "frases_companero_caido": [
+        "{nombre} ha caído. La central manda una ambulancia; terminas el turno sin compañía."
+      ],
+      "frases_lleno_queda": [
+        "{nombre} no cabe: la patrulla está llena, con {plazas} detrás como mucho. Pide por la emisora, con Mayúsculas J, una unidad que venga a recogerle, y él la espera esposado donde está; o vuelve a por él en otro viaje. Si te vas sin más, se escapará."
+      ],
+      "frases_recogida_pedida": [
+        "Central: recibido. Mandamos una unidad a recoger a {nombres}; llega en unos {segundos} segundos. Esperan esposados donde están.",
+        "Central: una unidad va para allá a por {nombres}. Unos {segundos} segundos."
+      ],
+      "frases_recogida_llega": [
+        "Llega la unidad con la sirena y se lleva a {nombres} a comisaría. El traslado se paga en parte.",
+        "La unidad de recogida se hace cargo de {nombres}. Firmas el parte; te pagan una parte del traslado."
+      ],
+      "frases_recogida_no": [
+        "Central: no tiene a nadie esposado esperando fuera del coche. La unidad se pide con detenidos a tu cargo que no van en la patrulla."
+      ],
+      "frases_patrulla_fija": [
+        "Con tu rango tienes patrulla fija: un coche patrulla reforzado, siempre el mismo, y la misma persona de compañera de patrulla si la llevas."
+      ],
+      "frases_equipo": [
+        "El armero te da el equipo de tu rango: {lista}. Las armas se devuelven al acabar el turno."
+      ],
+      "frases_escuadron": [
+        "Te acompaña el escuadrón de la unidad contra las bandas: {nombres}. Te siguen y disparan a los de la banda; se retiran al acabar la operación."
+      ],
+      "frases_escuadron_fin": [
+        "El escuadrón vuelve a comisaría."
+      ],
+      "frases_vivos": [
+        "Por traerlos vivos, {euros} euros más.",
+        "La central valora que vengan vivos: {euros} euros más."
+      ],
+      "frases_informe": [
+        "Informe de la baja: {nombre}. Motivo: {motivo}."
+      ],
+      "motivo_resistia": [
+        "se resistía y te atacó; la fuerza estaba justificada"
+      ],
+      "motivo_rendido": [
+        "se había rendido o no se resistía; asuntos internos lo revisa"
+      ],
+      "frases_camara_estado": [
+        "Tu cámara corporal está {estado}: se enciende y se apaga en la emisora, con Mayúsculas J, o en la comisaría."
+      ],
+      "frases_camara_on": [
+        "Enciendes la cámara corporal: un pitido y una luz roja en el pecho. Desde ahora graba todo lo que pasa a tu alrededor."
+      ],
+      "frases_camara_off": [
+        "Apagas la cámara corporal. Lo que pase desde ahora no queda grabado, ni para bien ni para mal."
+      ],
+      "frases_camara_investiga": [
+        "Tu cámara corporal lo ha grabado todo: asuntos internos abre una investigación y retiene la paga de este aviso."
+      ],
+      "frases_camara_falta": [
+        "Tu cámara corporal lo ha grabado: asuntos internos abre una investigación."
+      ],
+      "frases_chantaje": [
+        "{nombre} te para por la calle: dice que te pasaste en el último aviso y que, si no le das {euros} euros, te denuncia."
+      ],
+      "frases_chantaje_grabado": [
+        "{nombre} te para por la calle para pedirte dinero a cambio de no denunciarte. Le dices que tu cámara corporal lo grabó todo y se va sin decir nada."
+      ],
+      "frases_pagas": [
+        "Le das {euros} euros. Se los guarda y se va. Asuntos internos no se ha enterado... de momento."
+      ],
+      "frases_denuncia": [
+        "{nombre} ha puesto una denuncia contra ti por abuso en el último aviso."
+      ],
+      "frases_denuncia_grabada": [
+        "La grabación de tu cámara corporal lo desmiente: asuntos internos archiva la denuncia."
+      ],
+      "frases_denuncia_archivada": [
+        "Sin grabación es tu palabra contra la suya. Esta vez asuntos internos la archiva por falta de pruebas."
+      ],
+      "motivo_denuncia": [
+        "una denuncia por abuso que no pudiste rebatir sin grabación"
+      ],
+      "motivo_investigacion": [
+        "lo que grabó tu cámara corporal"
       ]
     }
   ],
@@ -6046,6 +6272,217 @@
       "sitio": "nevera",
       "bebida": true,
       "desc": "Una bebida con proteínas para después del ejercicio."
+    }
+  ],
+  "tipos_lugar": [],
+  "categorias_lugar": [
+    {
+      "id": "todos",
+      "nombre": "Todos los lugares",
+      "orden": 10,
+      "filtro": "todos"
+    },
+    {
+      "id": "propios",
+      "nombre": "Mis casas y negocios",
+      "orden": 20,
+      "filtro": "propio"
+    },
+    {
+      "id": "sin_visitar",
+      "nombre": "Sin visitar",
+      "orden": 30,
+      "filtro": "nuevo"
+    },
+    {
+      "id": "tiendas",
+      "nombre": "Tiendas y comida",
+      "orden": 40,
+      "tipos": [
+        "tienda",
+        "comida",
+        "pizzeria",
+        "farmacia",
+        "bar",
+        "taberna",
+        "pescaderia",
+        "trapero"
+      ]
+    },
+    {
+      "id": "armerias",
+      "nombre": "Armerías",
+      "orden": 50,
+      "tipos": [
+        "armeria"
+      ]
+    },
+    {
+      "id": "talleres",
+      "nombre": "Talleres y desguace",
+      "orden": 60,
+      "tipos": [
+        "taller",
+        "desguace"
+      ]
+    },
+    {
+      "id": "en_venta",
+      "nombre": "Casas y negocios en venta",
+      "orden": 70,
+      "filtro": "venta"
+    },
+    {
+      "id": "servicios",
+      "nombre": "Servicios: hospital, comisaría y taxi",
+      "orden": 80,
+      "tipos": [
+        "hospital",
+        "comisaria",
+        "taxi",
+        "periodico"
+      ]
+    },
+    {
+      "id": "ocio",
+      "nombre": "Ocio: casino, carreras, ferias y clubes",
+      "orden": 90,
+      "tipos": [
+        "casino",
+        "carrera",
+        "feria",
+        "club",
+        "centro_ocio"
+      ]
+    },
+    {
+      "id": "tiempo_libre",
+      "nombre": "Tiempo libre: bolera, deporte, apuestas y caza",
+      "orden": 100,
+      "tipos": [
+        "bolera",
+        "club_deportivo",
+        "apuestas",
+        "coto",
+        "ring",
+        "galeria",
+        "tesoro",
+        "estadio"
+      ]
+    },
+    {
+      "id": "monumentos",
+      "nombre": "Monumentos y sitios de interés",
+      "orden": 110,
+      "tipos": [
+        "monumento"
+      ]
+    },
+    {
+      "id": "viajes",
+      "nombre": "Viajes: carreteras, autobuses, trenes, tranvías, aviones y embarcaderos",
+      "orden": 120,
+      "tipos": [
+        "salida",
+        "estacion",
+        "embarcadero",
+        "muelle",
+        "nautica",
+        "tren",
+        "tranvia",
+        "aeropuerto",
+        "helipuerto"
+      ]
+    },
+    {
+      "id": "otros_servicios",
+      "nombre": "Bancos, gimnasios, cines y otros servicios",
+      "orden": 130,
+      "tipos": [
+        "banco",
+        "gimnasio",
+        "cine",
+        "hotel",
+        "ropa",
+        "loteria",
+        "empenos",
+        "joyeria",
+        "concesionario",
+        "pesca"
+      ]
+    },
+    {
+      "id": "crimen",
+      "nombre": "Negocios del crimen: nave, almacén y taller",
+      "orden": 140,
+      "tipos": [
+        "exportacion",
+        "contrabando",
+        "taller_armas"
+      ]
+    },
+    {
+      "id": "obras",
+      "nombre": "Obras: parcelas, urbanismo y materiales",
+      "orden": 150,
+      "tipos": [
+        "solar",
+        "urbanismo",
+        "inmobiliaria",
+        "materiales",
+        "obra_ajena",
+        "edificio_ajeno"
+      ]
+    },
+    {
+      "id": "salud",
+      "nombre": "Salud: hospitales y farmacias",
+      "orden": 160,
+      "tipos": [
+        "hospital",
+        "farmacia"
+      ]
+    },
+    {
+      "id": "casas",
+      "nombre": "Todas las casas y negocios, tuyos o no",
+      "orden": 170,
+      "tipos": [
+        "casa",
+        "negocio",
+        "casa_pareja"
+      ]
+    },
+    {
+      "id": "trabajo_ayuda",
+      "nombre": "Trabajo, estudios y ayuda: empleo, academias, ONG y protectoras",
+      "orden": 180,
+      "tipos": [
+        "empleo",
+        "academia",
+        "ong",
+        "protectora",
+        "universidad",
+        "biblioteca"
+      ]
+    },
+    {
+      "id": "bajos_fondos",
+      "nombre": "Bajos fondos: escondites, trastiendas y bandas",
+      "orden": 190,
+      "tipos": [
+        "escondite",
+        "proveedor",
+        "sede_banda",
+        "base_rival"
+      ]
+    },
+    {
+      "id": "otros",
+      "nombre": "Otros lugares",
+      "orden": 900,
+      "filtro": "otros",
+      "ocultar_vacia": true
     }
   ],
   "tipos_tienda": [
@@ -8506,6 +8943,108 @@
       "y": -13
     }
   ],
+  "torre": [
+    {
+      "id": "general",
+      "radio_campo": 90,
+      "trafico_pct": 25,
+      "espera_min": 6,
+      "espera_max": 15,
+      "dano_pct": 50,
+      "letras_seg": 15,
+      "frases_despegue": [
+        "Aquí {torre}: autorizado a despegar. Viento {viento}. Sal por {salida}.",
+        "{torre} al habla. Pista libre: puedes despegar. Viento {viento}; sal por {salida}.",
+        "Recibido. {torre}: despegue autorizado. Tienes viento {viento}. Salida por {salida}. Buen vuelo."
+      ],
+      "frases_espera": [
+        "Aquí {torre}: tengo tráfico en la zona. Mantén posición unos {seg} segundos; te aviso yo.",
+        "{torre}: espera, hay un aparato en final. Unos {seg} segundos y te doy paso."
+      ],
+      "frases_sigue_esperando": [
+        "{torre}: sigue en espera, todavía tengo tráfico. Te llamo en unos {seg} segundos."
+      ],
+      "frases_tras_espera": [
+        "{torre}: tráfico despejado. Autorizado a despegar. Viento {viento}. Sal por {salida}.",
+        "Aquí {torre}: ya puedes. Despegue autorizado, viento {viento}, salida por {salida}."
+      ],
+      "frases_ya_en_aire": [
+        "{torre}: ya te tengo en el aire. El permiso de despegue se pide en tierra.",
+        "Aquí {torre}: vuelas ya. No necesitas permiso para despegar."
+      ],
+      "frases_fuera_zona": [
+        "Aquí {torre}: no estás en ningún campo, estás fuera de mi zona. Despega bajo tu responsabilidad y con cuidado.",
+        "{torre}: no te tengo en ningún helipuerto ni en ninguna pista. Si despegas de ahí, es cosa tuya: vuela con cuidado."
+      ],
+      "frases_sin_pista": [
+        "{torre}: aquí no hay pista para tu aparato. Necesitas la de un aeropuerto o un aeródromo; si sales de aquí, es bajo tu responsabilidad."
+      ],
+      "frases_aterrizaje": [
+        "Aquí {torre}: autorizado a aproximarte a {campo}. Te queda a {distancia}, rumbo {rumbo}. Viento {viento}. Te lo marco en el GPS.",
+        "{torre}: recibido. {campo} está a {distancia}, rumbo {rumbo}. Viento {viento}. Lo tienes en el GPS; frena encima y baja con la F."
+      ],
+      "frases_aterrizaje_en_tierra": [
+        "{torre}: ya estás en tierra. Si vas a volver a salir, pide permiso para despegar."
+      ],
+      "frases_sin_campo": [
+        "Aquí {torre}: en {localidad} no hay ningún campo donde pueda posarse tu aparato. Sal volando por el borde de la localidad o busca otra.",
+        "{torre}: no tengo campo para ti en {localidad}. Para aterrizar en un campo, vuela a otra localidad."
+      ],
+      "frases_parte": [
+        "Aquí {torre}, parte del tiempo. {cielo} Viento {viento}. {luz}",
+        "{torre}, el tiempo: {cielo} Tienes viento {viento}. {luz}"
+      ],
+      "parte_dia": [
+        "Hay buena luz.",
+        "Es de día: buena visibilidad."
+      ],
+      "parte_noche": [
+        "Es de noche: las luces de pista están encendidas.",
+        "Noche cerrada: vuela con instrumentos."
+      ],
+      "parte_niebla": [
+        "Hay niebla: la visibilidad es muy mala. Vuela bajo y despacio."
+      ],
+      "parte_lluvia": [
+        "Llueve: pista mojada, frena con tiempo."
+      ],
+      "frases_emergencia": [
+        "¡Recibido, {motivo}! Aquí {torre}: despejamos la pista de {campo}. Te queda a {distancia}, rumbo {rumbo}. Te lo marco en el GPS; los servicios de emergencia te esperan.",
+        "{torre}: emergencia recibida, {motivo}. Pista de {campo} despejada para ti, a {distancia}, rumbo {rumbo}. Lo tienes en el GPS. Tranquilidad: te esperamos abajo."
+      ],
+      "frases_emergencia_sin_campo": [
+        "¡Recibido, {motivo}! Aquí {torre}: en {localidad} no hay campo para ti. Busca una calle ancha o un espacio abierto y baja ya, con la F.",
+        "{torre}: emergencia recibida, {motivo}. No tienes campo cerca: posa el aparato en el primer espacio abierto que encuentres."
+      ],
+      "frases_emergencia_tierra": [
+        "{torre}: recibido, {motivo}. Estás en tierra: apaga el motor y baja del aparato. Que lo revisen antes de volver a volar."
+      ],
+      "frases_en_vano": [
+        "Aquí {torre}: no veo ninguna emergencia. Esta frecuencia es para cosas serias: no la uses en vano.",
+        "{torre}: tu aparato está bien y vuela bien. Deja libre la frecuencia de emergencia, por favor.",
+        "{torre}: ¿emergencia? Aquí no consta nada. Si vuelves a usar la frecuencia en vano, te abrimos un expediente."
+      ],
+      "motivo_sin_motor": [
+        "motor parado"
+      ],
+      "motivo_averia": [
+        "motor averiado"
+      ],
+      "motivo_combustible": [
+        "poco combustible"
+      ],
+      "motivo_dano": [
+        "aparato dañado"
+      ],
+      "frases_posicion": [
+        "Aquí {torre}: te tengo sobre {lugar}. Rumbo {rumbo}, {altura}.",
+        "{torre}: estás en {lugar}. Llevas rumbo {rumbo}, {altura}."
+      ],
+      "frases_posicion_campo": [
+        "{campo} te queda a {distancia}, rumbo {rumbo}."
+      ]
+    }
+  ],
   "exportacion": [
     {
       "id": "general",
@@ -9133,6 +9672,7 @@
       "radio_cada_min": 18,
       "radio_cada_max": 32,
       "radio_hueco": 6,
+      "jurisdiccion_seg": 10,
       "colores": [
         "gris",
         "azul",
@@ -9336,6 +9876,30 @@
       "radio_helicoptero": [
         "Central: el helicóptero despega. Rumbo a {calle}.",
         "Helicóptero en el aire. Busca al sospechoso por {calle}."
+      ],
+      "frases_jurisdiccion": [
+        "Aquí no hay policía que pueda seguirte: te has ido de su jurisdicción. Ya no te buscan.",
+        "En {localidad} no hay nadie que te persiga: estás fuera de su jurisdicción. La búsqueda se acaba."
+      ],
+      "frases_frontera": [
+        "Cruzas a {destino} y la policía de {origen} se queda en la frontera: los has perdido. Ya no te buscan.",
+        "Al pasar a {destino}, {origen} se queda atrás: los has perdido en la frontera."
+      ],
+      "frases_relevo": [
+        "Llegas a {destino} con la policía detrás: {jurisdiccion} toma el relevo. Nivel de búsqueda {nivel} de 5.",
+        "En {destino} te siguen buscando: {jurisdiccion} ya sabe que vienes. Nivel de búsqueda {nivel} de 5."
+      ],
+      "frases_control_frontera": [
+        "¡Control de {jurisdiccion} en la entrada de {destino}! Te estaban esperando. Nivel de búsqueda {nivel} de 5.",
+        "En la entrada de {destino} te espera {jurisdiccion}, con las patrullas cruzadas. Nivel de búsqueda {nivel} de 5."
+      ],
+      "radio_sin_unidades": [
+        "Central: no hay unidades en esta jurisdicción. El sospechoso queda fuera de nuestro alcance.",
+        "Central a todas las unidades: el sospechoso está en {localidad}, donde no tenemos unidades. Nadie puede seguirle."
+      ],
+      "radio_relevo": [
+        "Central: el sospechoso ha cruzado desde {origen}. Último avistamiento allí, en {calle}. Las unidades de {jurisdiccion} toman el relevo.",
+        "Aviso de {origen}: el sospechoso ha pasado a esta localidad. Lo vieron por última vez allí, en {calle}. Unidades de {jurisdiccion}, atentas."
       ]
     }
   ],
@@ -10143,7 +10707,7 @@
     {
       "id": "general",
       "cuenta": 3,
-      "penal_metro": 1,
+      "penal_metro": 1.0,
       "penal_forzoso": 60,
       "golpe_muelle": 4,
       "puente_grosor": 15,
@@ -10461,7 +11025,7 @@
       "deteccion": 260,
       "cada": 4,
       "ping_min": 0.6,
-      "ping_max": 3,
+      "ping_max": 3.0,
       "frases_llegas": [
         "Llegas a {nombre}. {desc}"
       ],
@@ -10649,6 +11213,7 @@
       "genero_tope": 8,
       "genero_coste": 45,
       "charla_minutos": 20,
+      "paciencia_segundos": 30,
       "nota_inicio": 60,
       "nota_contento": 6,
       "nota_enfado": 8,
@@ -11595,6 +12160,10 @@
       "frases_noche": [
         "Tus locales te dejan {euros} euros esta noche.",
         "Lo que dan tus locales esta noche: {euros} euros."
+      ],
+      "frases_comprado": [
+        "Le compras {local} a {dueno}, con papeles y todo: ya es tuyo de verdad, sin rencores ni represalias.",
+        "{dueno} firma la venta de {local} y se guarda el dinero. Ahora es tuyo legalmente: se acabaron el tributo y las represalias."
       ]
     }
   ],
@@ -11619,6 +12188,8 @@
       "presupuesto_holgura": 10,
       "horas": 8,
       "radio_robado": 25,
+      "encargado_intentos": 2,
+      "encargado_comision_pct": 20,
       "frases_inicio": [
         "Abres {lugar}: los coches relucen en la exposición y la cafetera ya está caliente.",
         "Enciendes las luces de la exposición de {lugar}. A esperar clientes."
@@ -11666,6 +12237,27 @@
       "frases_fin": [
         "Cierras {lugar}: has vendido {ventas} y has hecho {euros} euros. Son las {hora}.",
         "Fin de la jornada en la exposición: {ventas} vendidos, {euros} euros. Son las {hora}."
+      ],
+      "frases_encargado_vende_banco": [
+        "El encargado de {local} ha vendido el {coche} por {precio}. Se queda {comision} de comisión y te ingresa {neto} en el banco."
+      ],
+      "frases_encargado_vende_mano": [
+        "El encargado de {local} ha vendido el {coche} por {precio}. Se queda {comision} de comisión y te trae {neto} en mano."
+      ],
+      "frases_encargado_vende_caja": [
+        "El encargado de {local} ha vendido el {coche} por {precio}. Se queda {comision} de comisión y deja {neto} en la caja, para cuando pases a recogerla."
+      ],
+      "frases_encargado_no_puede": [
+        "En {local} nadie puede vender coches por ti: hace falta un encargado con al menos un empleado."
+      ],
+      "frases_encargado_parado": [
+        "Los coches que dejaste al encargado de {local} siguen sin vender: hace falta un encargado con al menos un empleado. Contrata, o quítaselos en la exposición para venderlos tú."
+      ],
+      "frases_encargado_dejar": [
+        "El {coche} queda a cargo del encargado de {local}: cada medianoche intentará venderlo a precio de lista, quedándose un {pct} por ciento."
+      ],
+      "frases_encargado_quitar": [
+        "Le quitas el {coche} al encargado: lo vendes tú cuando atiendas la exposición."
       ]
     }
   ],

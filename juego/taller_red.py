@@ -23,6 +23,7 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .formato import euros
 from .menus import Menu, Opcion
 from . import talleres as T
 from . import mundo as M
@@ -71,18 +72,18 @@ MENSAJES = ("no", "mecanicos", "fuera_turno", "en_cola", "cogido", "diagnostico"
             "enganchado")
 
 
-def euros(n):
-    from .talleres import euros as e
-    return e(n)
-
-
 def para_servidor(datos):
     """Lo del oficio de mecánico que lleva un servidor desde la 1.8.1: los talleres (para comprobar que el coche, el
     cliente y el mecánico están en el mismo), las averías que pueden llegar con cuántos pasos tienen, y las tarifas. No
     entra en la huella: un servidor anterior no lo mira, y uno nuevo, si no viene, no lleva mecánicos entre jugadores."""
     try:
         ids = {t["lugar"] for t in T.TALLERES}
+        locales = M.solo_sin_conexion(datos, "mapas")
         for m in datos.get("mapas") or []:
+            # Esta ampliación privada del mundo no aporta talleres al registro
+            # del servidor del autor. Sus otros talleres de serie sí se conservan.
+            if m.get("id") == "puerto_campanas" and m["id"] in locales:
+                continue
             for l in m.get("lugares") or []:
                 if isinstance(l, dict) and l.get("tipo") == "taller" and l.get("id"):
                     ids.add(l["id"])

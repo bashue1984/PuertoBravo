@@ -8,9 +8,9 @@ from .entidades import Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
-from . import espiritu_estado as espiritu, espiritu_guardas as G
-from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N
-from . import iglesias, sucesion_laboral
+from . import espiritu_estado as espiritu, espiritu_guardas as G, posesion_estado as PE
+from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N, nucleo_estado as NE
+from . import iglesias, sucesion_laboral, movimiento_modos as MM
 from . import menus_juego as MJ, combate_interiores as CI
 
 AJ = Ajustes("espiritu_acciones", {
@@ -79,14 +79,14 @@ class EspirituAcciones(Subsistema):
 
     def tecla(self, ev):
         p = self.p
-        if not espiritu.en_espiritu(p):
+        if PE.activa(p) or not espiritu.en_espiritu(p):
             return False
         k, mod = ev.key, getattr(ev, "mod", 0)
         if k in FLECHAS and p.j.veh is None:
             if p.cfg["movimiento"] != "brujula" and k in (pygame.K_LEFT, pygame.K_RIGHT):
                 p.j.rumbo = (p.j.rumbo + _numero("giro") * (1 if k == pygame.K_RIGHT else -1)) % 360
                 p.decir(p.rumbo_txt(), True)
-            elif p.truco("pasos_manuales_libres") and not getattr(ev, "repeat", False):
+            elif p.truco("pasos_manuales_libres") and getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
                 velocidad = self.velocidad()
                 self._mover({k}, _numero("paso_manual") / velocidad)
                 self.credito += _numero("paso_manual") / velocidad
@@ -125,6 +125,7 @@ class EspirituAcciones(Subsistema):
 
     def _mover(self, teclas, dt):
         p, j = self.p, self.j
+        teclas = MM.entrada(p, teclas)
         if p.cfg["movimiento"] == "brujula":
             dx = int(pygame.K_RIGHT in teclas) - int(pygame.K_LEFT in teclas)
             dy = int(pygame.K_UP in teclas) - int(pygame.K_DOWN in teclas)
@@ -141,7 +142,7 @@ class EspirituAcciones(Subsistema):
         j.y = max(0., min(p.mundo.alto, j.y + dy * self.velocidad() * dt))
 
     def mover(self, dt):
-        if not espiritu.en_espiritu(self.p) or self.j.veh is not None:
+        if PE.activa(self.p) or not espiritu.en_espiritu(self.p) or self.j.veh is not None:
             self.credito = 0
             return False
         dt = max(0., min(.05, dt))
@@ -225,7 +226,7 @@ class EspirituAcciones(Subsistema):
 
     def actualizar(self, dt):
         p = self.p
-        if not espiritu.en_espiritu(p) or not espiritu.puede_actuar(p):
+        if PE.activa(p) or not espiritu.en_espiritu(p) or not espiritu.puede_actuar(p):
             self.exposicion.clear()
             self.recarga.clear()
             self.dueno = None
@@ -257,7 +258,12 @@ class EspirituAcciones(Subsistema):
             if q.dist(*p.pos()) > _numero("radio") or C.edad(p, q) < 18:
                 self.exposicion.pop(ident, None)
                 continue
+            if NE.miembro(p, q) and (q.tipo == "policia" or q.hostil):
+                self.exposicion.pop(ident, None)
+                continue
             if q.tipo == "policia":
+                if p.sis.sobrenatural.reconoce(q):
+                    continue
                 if ahora >= self.recarga.get(ident, -1):
                     q.estado, q.t_estado = "huye", _numero("miedo_segundos")
                     E.sumar_npc(p, q, _numero("alivio"))

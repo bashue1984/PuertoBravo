@@ -6,7 +6,7 @@ import pygame
 import pytest
 
 from editor import modelo
-from juego import ciclo_vida as C, vidas_epocas as V, familia_historica as F
+from juego import ciclo_vida as C, vidas_epocas as V, familia_historica as F, empresa_temporal as ET
 from juego import familia_cuidados as FC, infancia_diario as ID, espiritu_estado as E
 from juego import menus_historica as UI, doble_jugador as D
 from juego.historia_ajustes import AJ
@@ -46,6 +46,7 @@ def padres(p):
         ids.append(r["id"])
         p.j.conocidos.append({"familia_id": r["id"], "nombre": nombre})
     c["padres"] = ids
+    p.sis.herencias_hogares.preparar()
     return ids, copy.deepcopy(e["familia"])
 
 
@@ -98,7 +99,8 @@ def test_ida_vuelta_no_copia_bienes_edad_ni_padres(robot):
     assert C.cuerpo(p).get("padres") == []
     assert not set(ids).intersection(C.estado(p)["familia"])
     assert p.j.dinero != 45678 and p.j.objetos.get("linterna", 0) != 7
-    assert "casa_abuela" not in p.j.propiedades and p.j.conocidos != contactos
+    assert p.j.propiedades.count("casa_abuela") == 1 and p.j.conocidos != contactos
+    assert "casa_abuela" in ET.consultar(p)["patrimonio"]["lineas"][V.actual(p)["id"]]["titulos"]
     assert p.j.hab["punteria"] == 1234
     assert not p.j.comunidad.alma["revelada"]
     p.j.nombre = "Persona histórica"
@@ -325,13 +327,24 @@ def test_menu_nativo_decision_obsoleta_no_cambia_otra_vida(robot):
 
 
 def test_casa_baul_del_presente_sigue_siendo_destino_historico(robot):
-    from juego import epocas
+    from juego import epocas, patrimonio_epocas as P
     p = partida(robot)
-    p.j.propiedades.append("casa_abuela")
+    assert p.j.propiedades.count("casa_abuela") == 1
     p.j.baul_epoca["casa"] = "casa_abuela"
+    cuerpo_presente = C.cuerpo(p)["id"]
     pasado(p)
+    assert C.cuerpo(p)["id"] != cuerpo_presente
     assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
-    assert "casa_abuela" not in p.j.propiedades
+    # La cartera compartida conserva un título, no otra casa ni otro baúl.
+    assert p.j.propiedades.count("casa_abuela") == 1
+    assert P.cartera(p)["titulos"]["casa_abuela"]["id"] == "casa_abuela"
+    perfil = V.actual(p)["perfiles"][V.PRESENTE]
+    assert perfil["propiedades"].count("casa_abuela") == 1
+    assert perfil["baul_epoca"]["casa"] == "casa_abuela"
+    ir(p, "casa_abuela")
+    assert C.cuerpo(p)["id"] == cuerpo_presente
+    assert epocas.casa_baul(p) is p.lugares["casa_abuela"]
+    assert p.j.propiedades.count("casa_abuela") == 1
 
 def test_caja_stock_y_recibos_reales_son_unicos_entre_epocas_y_protagonistas(robot):
     p = partida(robot)

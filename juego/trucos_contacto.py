@@ -4,6 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
+from . import posesion_estado as PE
 
 
 def altura(p, v=None):
@@ -18,6 +19,8 @@ def _tripulacion(p, v):
 
 def protegido(p, entidad):
     """Se consulta antes del daño y de sus consecuencias, nunca se revive a nadie."""
+    if PE.controlado(p, entidad):
+        return False
     c = getattr(p, "_tr_contacto_explosion", None)
     if c is None:
         return False
@@ -37,7 +40,7 @@ def protegido(p, entidad):
 
 
 def _detonar(p, v, propio=None):
-    if v is propio or v.muerto or v not in p.vehiculos:
+    if v is propio or v.muerto or v not in p.vehiculos or p.sis.rutinas_vehiculos.protegido(v):
         return False
     anterior = getattr(p, "_tr_contacto_explosion", None)
     p._tr_contacto_explosion = {"vehiculo": propio, "tripulacion": _tripulacion(p, propio) if propio else (),

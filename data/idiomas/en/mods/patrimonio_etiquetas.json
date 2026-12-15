@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{nombre}. Presente. Gestión remota": "{nombre}. Present day. Remote management",
+    "{nombre}. 1929 / época pasada. Gestión remota": "{nombre}. 1929 / Past era. Remote management",
+    "{nombre}. Época {anio}. Gestión remota": "{nombre}. Era {anio}. Remote management",
+    "Abre el precio, la compra y la dirección del inmueble. La etiqueta indica su época; solo gestionas la propiedad, sin viajar ni usar sus servicios a distancia. El menú permanece abierto después de cada gestión.": "Open the property's price, purchase and management options. The label identifies its era; you only manage ownership, without traveling or using its services remotely. The menu stays open after each action."
+  }
+}

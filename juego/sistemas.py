@@ -6,8 +6,13 @@
   sueldo cada medianoche y acuden cuando los llamas.
 - Interior de las casas: en una casa tuya puedes recorrer las habitaciones y hacer en cada una lo suyo.
 """
+from . import afecto_cotidiano as AC
+from .pantallas_mando import INTERIOR
 from . import estres_personas as EP
 from .i18n import tr
+from .formato import euros
+from . import coaliciones, robo_vehiculos
+from . import vehiculos_electricos
 import random
 
 import pygame
@@ -21,6 +26,7 @@ from . import epocas
 from . import estadio
 from . import museos
 from . import menus_museo
+from . import nucleo_estado as NE, nucleo_banda as NB
 
 # ============================================================ mejoras de vehículos
 # Lo que puede hacer una mejora, y cuánto da cada nivel de serie, en tanto por ciento. Cada mejora de los datos dice cuál
@@ -188,7 +194,6 @@ def poner(v, mejoras):
     v.mejoras = mejoras
     base = float(v.modelo["salud"])
     nueva = base * factor_blindaje(v)
-    nueva = getattr(v, "_tr_ajustes", {}).get("salud", nueva)
     if nueva != v.salud_max:
         v.salud = min(nueva, v.salud + max(0.0, nueva - base * antes))
         v.salud_max = nueva
@@ -200,9 +205,33 @@ def resumen(v):
     return tr("Mejoras: ") + ", ".join(partes) if partes else tr("Sin mejoras")
 
 
+def es_seguridad(cual):
+    """¿Es una mejora que protege del robo (la alarma, el inmovilizador, el localizador)? Esas se instalan una vez y luego,
+    si tienen más niveles, se suben: la misma pulsación repetida no instala otra (ver opciones_taller)."""
+    return cual in MEJORAS and MEJORAS[cual]["efecto"] in robo_vehiculos.SEGURIDAD
+
+
+AYUDA_SEGURIDAD = tr("Se instala una vez: si ya la lleva, el taller lo dice y no cobra nada, y si tiene otro nivel, se sube aparte. Va con el vehículo: "
+                     "en el garaje, si la policía lo recupera y en un servidor en línea. Se pierde si lo vendes, lo despiezas o queda destrozado; el seguro te "
+                     "lo devuelve sin las mejoras del taller, salvo que tu póliza las cubra, y entonces se vuelve a instalar.")
+
+
+def texto_seguridad(v, cual):
+    """Cómo se dice en el taller una mejora de seguridad: sin instalar, instalada con su nivel, o al máximo."""
+    n, tope, nombre = nivel(v, cual), niveles(cual), tr(MEJORAS[cual]["nombre"]).lower()
+    if n <= 0:
+        return tr("Instalar {nombre}: {e}").format(nombre=nombre, e=euros(precio(v, cual)))
+    if n < tope:
+        return tr("Ya lleva {nombre}, nivel {n} de {tope}. Subir al nivel {m}: {e}").format(nombre=nombre, n=n, tope=tope, m=n + 1, e=euros(precio(v, cual)))
+    return tr("Ya lleva {nombre}, nivel {n} de {tope}: al máximo").format(nombre=nombre, n=n, tope=tope)
+
+
 def opciones_taller(p, v, Opcion):
-    """Las opciones de mejora que se añaden al menú del taller."""
+    """Las opciones de mejora que se añaden al menú del taller. Las de seguridad son una compra que no se repite sin
+    querer: lo que se cobra es el nivel siguiente al que se ha dicho en el menú, y si ya lo lleva (una pulsación de más,
+    el menú que se quedó abierto), lo dice y no cobra nada."""
     app = p.app
+    oido = {}                                                    # el nivel de cada mejora de seguridad que se ha dicho en el menú
 
     def comprar(cual):
         def f():
@@ -211,8 +240,14 @@ def opciones_taller(p, v, Opcion):
                 app.son("error")
                 app.decir(p.motivo_ajeno(v), True)
             elif n >= niveles(cual):
-                app.decir(tr('{nombre} ya está al máximo.').format(nombre=(tr(MEJORAS[cual]['nombre']))), True)
+                app.decir(tr('{nombre} ya está al máximo.').format(nombre=(tr(MEJORAS[cual]['nombre']))) + " " + tr("No se te cobra nada."), True)
+            elif es_seguridad(cual) and n > oido.get(cual, n):
+                oido[cual] = n                                   # dicho: otro Intro sí la sube
+                app.son("error")
+                app.decir(tr("{coche} ya lleva {nombre}, nivel {n} de {tope}: no se te cobra nada. Para subir al nivel {m}, por {e}, pulsa Intro otra vez.").format(
+                    coche=v.nombre, nombre=tr(MEJORAS[cual]["nombre"]).lower(), n=n, tope=niveles(cual), m=n + 1, e=euros(precio(v, cual))), True)
             elif p.pagar(precio(v, cual)):
+                oido[cual] = n
                 m = dict(getattr(v, "mejoras", {}))
                 m[cual] = n + 1
                 poner(v, m)
@@ -228,20 +263,20 @@ def opciones_taller(p, v, Opcion):
     def texto(cual):
         def f():
             n = nivel(v, cual)
+            if es_seguridad(cual):
+                oido[cual] = n
+                return texto_seguridad(v, cual)
             return tr('Mejorar {lower}: nivel {n} de {niveles}').format(lower=(tr(MEJORAS[cual]['nombre']).lower()), n=(n), niveles=(niveles(cual))) + (tr('. Subir cuesta {precio} euros').format(precio=(precio(v, cual))) if n < niveles(cual) else tr(". Al máximo"))
         return f
-    from . import robo_vehiculos, tuneo
+    from . import tuneo
     ops = []
-    for k in MEJORAS:
-        if v.modelo.get("vuela") and not MEJORAS[k].get("aeronaves"):         # a un helicóptero, nada de neumáticos ni frenos (foro, 1.7.6)
-            continue
-        if MEJORAS[k]["efecto"] in robo_vehiculos.SEGURIDAD and not robo_vehiculos.activo(p):      # sin robos (o en 1929), ni alarma ni localizador (1.8.4)
-            continue
+    for k in tuneo.ofrecidas(p, v.modelo):                   # a un helicóptero, nada de neumáticos ni frenos; sin robos, ni alarma ni localizador
         if MEJORAS[k]["efecto"] in tuneo.ESPECIALES:                           # el claxon se elige de oído, y el nitro se recarga (issue 58)
             ops += tuneo.opciones_taller(p, v, k, Opcion, comprar(k), texto(k))
             continue
         ops.append(Opcion(texto(k), comprar(k), ayuda=tr(MEJORAS[k]["desc"]) + tr(" Las mejoras van con este vehículo, que desde la primera queda a tu nombre: no se pierde aunque lo dejes en la calle o cojas otro, "
-                                                                   "y se conservan en el garaje. Vale también para los vehículos de trabajo.")))
+                                                                   "y se conservan en el garaje. Vale también para los vehículos de trabajo.")
+                          + (" " + AYUDA_SEGURIDAD if es_seguridad(k) else "")))
     return ops
 
 
@@ -311,27 +346,41 @@ def llamar(p):
     de_baja = sum(1 for f in fichas if f.get("baja", 0) >= p.dia and f["id"] not in aqui)      # los heridos en un golpe no acuden hasta curarse
     from . import banda_propia as BP
     # acuden primero los que tienen la tarea de acompañarte y los de más rango; los que vigilan, defienden o cobran siguen a lo suyo
-    libres = [f for f in fichas if f["id"] not in aqui and f.get("baja", 0) < p.dia and p.bp_tarea(f)[0] in ("", "acompanar", "escoltar")]
-    libres.sort(key=lambda f: (p.bp_tarea(f)[0] not in ("acompanar", "escoltar"), -BP.rango_de(f)["nivel"], -int(f.get("lealtad", 0))))
-    ocupados = sum(1 for f in fichas if f["id"] not in aqui and f.get("baja", 0) < p.dia and p.bp_tarea(f)[0] not in ("", "acompanar", "escoltar"))
-    hueco = max(0, BP.AJ.entero("acompanan_max") - len(presentes))
+    extra = p.sis.coaliciones.llamada_extra()                   # un asalto a gran escala: acuden más, también los ocupados (coaliciones.py)
+    libres = [f for f in fichas if f["id"] not in aqui and f.get("baja", 0) < p.dia and (extra or p.bp_tarea(f)[0] in ("", "acompanar", "escoltar"))
+              and not (extra and f.get("detenido"))]
+    libres.sort(key=lambda f: (p.bp_tarea(f)[0] not in ("", "acompanar", "escoltar"), p.bp_tarea(f)[0] not in ("acompanar", "escoltar"), -BP.rango_de(f)["nivel"], -int(f.get("lealtad", 0))))
+    ocupados = sum(1 for f in fichas if f["id"] not in aqui and f.get("baja", 0) < p.dia and p.bp_tarea(f)[0] not in ("", "acompanar", "escoltar")) if not extra else 0
+    hueco = max(0, BP.AJ.entero("acompanan_max") + extra - len(presentes))
     faltan = min(hueco, len(libres))
     if faltan <= 0:
         if libres and not hueco:
             return 0, tr('Ya llevas contigo a {n}: más a la vez no caben en la calle. Manda a alguno a casa si quieres que venga otro.').format(n=len(presentes))
         return 0, tr("Ya está toda tu gente contigo.") + (tr(' {v} de baja, curándose.').format(v=(tr('Falta uno, que está') if de_baja == 1 else tr('Faltan {de_baja}, que están').format(de_baja=(de_baja)))) if de_baja else "") \
             + (tr(' Otros {n} siguen con sus tareas.').format(n=ocupados) if ocupados else "")
+    llegaron = 0
     for f in libres[:faltan]:
+        if NE.banda(p, f) is not None:
+            a = NB.llamar(p, f)
+            if a is not None:
+                llegaron += 1
+            continue
         a = p.crear_aliado()
         a.nombre = tr('{n}, de {v}').format(n=(f['n']), v=(j.banda_nombre or tr('tu banda')))
         a.salud = 95.0
         a.arma = p.sis.arsenal.arma_de(f) or random.choice(["pistola", "pistola", "bate", "navaja"])      # la suya del armero (arsenal_banda.py, 1.8.5)
         a.de_banda = True
         a.bid = f["id"]
+        llegaron += 1
+    faltan = llegaron
+    if not faltan:
+        return 0, tr("No hay ningún miembro disponible que pueda acudir ahora.")
     p.banda_ligar()                                              # cada uno es alguien de tu gente, con su nombre
     p.son("notificacion", cat="interfaz", vol=0.5)
     resto = len(libres) - faltan
     comenta = p.vp_comentario("banda", libres[0]["n"])           # lo primero que ven es tu aspecto nuevo (vida_protagonista.py)
+    if extra:
+        comenta = (coaliciones.AJ.frase("frases_llamada") + " " + comenta).strip()
     return faltan, (comenta + " " if comenta else "") + tr('{v} {faltan} de {banda_nombre} y se {v2} a tu lado.').format(v=(tr('Llega') if faltan == 1 else tr('Llegan')), faltan=(faltan), banda_nombre=(j.banda_nombre), v2=(tr('pone') if faltan == 1 else tr('ponen'))) \
         + (tr(' Los otros {n} se quedan esperando: más a la vez no caben en la calle.').format(n=resto) if resto else "") \
         + (tr(' Otros {n} siguen con sus tareas.').format(n=ocupados) if ocupados else "")
@@ -339,6 +388,7 @@ def llamar(p):
 
 def despedir(p):
     for a in miembros_presentes(p):
+        NB.guardar_actor(p, a)
         p.personas.remove(a)
     return tr("Tu gente se dispersa. Vuelven cuando los llames.")
 
@@ -349,8 +399,7 @@ def paga(p):
     if not j.banda:
         return
     if not j.territorios:
-        despedir(p)
-        p.decir(tr("Te has quedado sin territorios y tu banda se ha disuelto.") + " " + p.bp_disolver(voluntaria=False))
+        p.decir(p.bp_disolver(voluntaria=False))
         return
     j.banda = min(j.banda, cupo(j))
     total = p.bp_nomina()                                        # la paga que hayas elegido (capo.py), según el rango de cada uno (banda_propia.py)
@@ -521,14 +570,14 @@ def al_dormir_en_casa(p, lugar):
                 arreglados += 1
         if arreglados:
             texto += tr(' En el garaje, {arreglados} {v}.').format(arreglados=(arreglados), v=(tr('vehículo ha quedado reparado') if arreglados == 1 else tr('vehículos han quedado reparados')))
-    return texto
+    return texto + vehiculos_electricos.al_dormir_en_casa(p, lugar)      # la carga de los eléctricos del garaje (issue 169)
 
 
 class Interior:
     """Recorrer una casa tuya: flechas izquierda y derecha para ir de una habitación a otra, Intro para usarla."""
     pausa_mundo = True
     pared = tr("Pared. No hay más casa por ahí.")
-    botones_mando = __import__("juego.mando", fromlist=["x"]).INTERIOR     # con mando: el móvil, el estado y la hora sin salir (1.8.4)
+    botones_mando = INTERIOR     # con mando: el móvil, el estado y la hora sin salir (1.8.4)
 
     def ayuda(self):
         return tr("Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. "
@@ -536,6 +585,7 @@ class Interior:
 
     def __init__(self, p, lugar, acciones):
         self.p, self.app, self.l, self.acciones = p, p.app, lugar, acciones
+        self._hogar_compartido = lugar
         self.habitaciones = list(HABITACIONES)
         if int(lugar.get("garaje", 0)):
             self.habitaciones.append((tr("el garaje"), tr('Sitio para {int} vehículos. Huele a gasolina.').format(int=(int(lugar.get('garaje', 0)))), "garaje"))
@@ -660,6 +710,7 @@ class Interior:
             p.son("comer", cat="interfaz")
             p.ha_bebido(100)                                 # en casa, el agua del grifo no falta
             EP.aliviar_actividad(p, alivio)
+            AC.comida(p, alivio, lugar=self.l)
             app.decir(tr('Te preparas {v}. Salud {int}.{necesidades_txt}{extra}').format(v=(tr('una buena comida en tu cocina nueva') if 'cocina' in self.muebles else tr('algo con lo que hay en la nevera')), int=(int(j.salud)), necesidades_txt=(p.necesidades_txt()), extra=(extra)), True)
 
     def actualizar(self, dt):
@@ -1131,37 +1182,48 @@ def personas_aqui(p, lugar):
     return [x for x in p.dato_adulto("personas") if x.get("lugar") == lugar.id and encuentros.presente(p, x)]
 
 
-def empezar_paseo(p, pers, plan=None):
+def empezar_paseo(p, pers, plan=None, noche=False):
     """Se viene contigo. Con `plan` (una actividad), es una cita: el plan pasa al llegar a un sitio que sirve para él."""
     from . import familia_cuidados
     if not familia_cuidados.social_vivo(p, pers["id"]) or not familia_cuidados.jugador_adulto(p):
         return False
     j = p.j
+    amistad = p.sis.amistad_infancia if pers.get("origen") == "amistad_infancia" else None
+    if amistad is not None and not amistad.paseo.disponible(pers):
+        p.decir(tr("Ahora no podéis empezar un paseo con ese cuerpo."), True)
+        return False
     r = p.relacion(pers["id"])
     if p.acompanante:
         p.decir(tr('Ya vas con {nombre}.').format(nombre=(p.acompanante['nombre'])), True)
         return False
-    if p._hecho_hoy(r, "paseo"):
+    if p._hecho_hoy(r, "paseo") and not noche:
         p.decir(tr('Hoy ya habéis salido. {nombre} tiene cosas que hacer.').format(nombre=(pers['nombre'])), True)
         return False
     x, y = p.pos()
     p.acompanante = {"pid": pers["id"], "nombre": pers["nombre"], "lugar": pers["lugar"], "x": x, "y": y, "t_paso": 0.0, "metros": 0.0, "puntos": 0,
                      "px": x, "py": y, "hasta": p.dia * 1440 + p.reloj + 180, "sitios": [], "plan": plan["id"] if plan else None}
+    if amistad is not None and not amistad.paseo.iniciar(p.acompanante):
+        p.acompanante = None
+        return False
     p.app.son("llegada")
+    from . import encuentros
+    cumplida = encuentros.ya_juntos(p, pers["id"], decir=False)  # la quedada que teníais para más tarde ya está hecha
+    cumplida = " " + cumplida if cumplida else ""
     if plan is not None:
-        from . import encuentros
         sitio = encuentros.sitio_para(p, plan, p.lugar_cercano(16) or p.lug(pers["lugar"]))
         if sitio is not None and encuentros.sitios_de(plan):
             p.gps_a_lugar(sitio)
-            p.decir(tr('{nombre} se viene contigo: {lower}. El GPS te lleva a {nombre2}; también vale otro sitio parecido. El plan pasa al llegar.').format(nombre=(pers['nombre']), lower=(plan['nombre'].lower()), nombre2=(sitio.nombre)), True)
+            p.decir(tr('{nombre} se viene contigo: {lower}. El GPS te lleva a {nombre2}; también vale otro sitio parecido. El plan pasa al llegar.').format(nombre=(pers['nombre']), lower=(plan['nombre'].lower()), nombre2=(sitio.nombre)) + cumplida, True)
             return True
-    p.decir(tr('{nombre} se viene contigo. Te sigue a pie y sube al vehículo que cojas. Llévale a dar una vuelta, a comer o al cine; para despedirte, vuelve a dejarle donde estaba o díselo desde su ficha.').format(nombre=(pers['nombre'])), True)
+    p.decir(tr('{nombre} se viene contigo. Te sigue a pie y sube al vehículo que cojas. Llévale a dar una vuelta, a comer o al cine; para despedirte, vuelve a dejarle donde estaba o díselo desde su ficha.').format(nombre=(pers['nombre'])) + cumplida, True)
     return True
 
 
 def terminar_paseo(p, motivo=""):
     a = p.acompanante
     if not a:
+        return
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.terminar(a):
         return
     p.acompanante = None
     if a["puntos"]:
@@ -1215,6 +1277,8 @@ def paso_acompanante(p, dt):
     """Cada fotograma: te sigue, cuenta el paseo y reacciona a los sitios a los que le llevas."""
     import math
     a = p.acompanante
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.paso(a):
+        return
     from . import familia_cuidados
     if not familia_cuidados.social_vivo(p, a["pid"]):
         p.acompanante = None
@@ -1237,6 +1301,8 @@ def paso_acompanante(p, dt):
             a["t_paso"] = (.31 if d > 12 else .42) + .008 * andar
             # un solo sonido por paso, el de los demás (paso_npc): con su ritmo y su tono, y distinto de tus propios pasos
             p.son("paso_npc", xy=(a["x"], a["y"]), ref=4, maxd=40, vol=0.8, tono=.94 + .015 * andar)
+    if a.get("amistad_recibo") and not p.sis.amistad_infancia.paseo.paso(a):
+        return
     a["metros"] += math.hypot(x - a["px"], y - a["py"]) if math.hypot(x - a["px"], y - a["py"]) < 30 else 0.0
     a["px"], a["py"] = x, y
     if a["metros"] >= 400 and a["puntos"] < 8:                       # el paseo en sí también cuenta
@@ -1261,6 +1327,15 @@ def con_acompanante_en_local(p, lugar, menu, Opcion):
     a = p.acompanante
     if not a:
         return
+    if a.get("noche") and a["noche"] == lugar.id:               # habéis venido a pasar la noche: se empieza desde aquí mismo
+        texto = tr("Pasar la noche con {nombre}").format(nombre=a["nombre"])
+        ayuda = tr("Abre su ficha de Vida social, la misma del móvil: allí, Pasar la noche juntos.")
+
+        def hacer():
+            from . import menus_adultos
+            menus_adultos.vida_social(p, directo=a["pid"])
+        menu.opciones.insert(max(0, len(menu.opciones) - 1), Opcion(texto, hacer, ayuda=ayuda))
+        return
     if lugar.tipo in ("comida", "pizzeria", "bar", "taberna", "heladeria"):
         clave, precio = "invitado", p.precio("invitar_acompanante", 12)
         texto = tr('Invitar a {nombre} a tomar algo: {precio} euros').format(nombre=a["nombre"], precio=precio)
@@ -1281,6 +1356,8 @@ def con_acompanante_en_local(p, lugar, menu, Opcion):
         if not p.pagar(precio):
             return
         a.setdefault("detalles", []).append(clave)
+        if clave == "invitado" and p.acompanante is a:
+            AC.premiar(p)
         a["puntos"] += 2
         p.cambiar_animo(1)
         p.son("trato", cat="interfaz")
@@ -1302,6 +1379,12 @@ def visita_con_acompanante(p, lugar):
     """Al entrar en un sitio con tu acompañante: si es un buen plan, le gusta. Si es donde estaba, se queda."""
     a = p.acompanante
     if not a:
+        return
+    if a.get("noche") and a["noche"] == lugar.id:               # habéis venido juntos a pasar la noche: no se despide en la puerta
+        if not a.get("llegada_noche"):
+            a["llegada_noche"] = True
+            from . import noches
+            p.decir(noches.AJ.frase("frases_llegais_noche", n=a["nombre"], donde=lugar.nombre))
         return
     if a.get("plan"):                                            # una cita en persona: el plan pasa al llegar a un sitio que sirve (encuentros.py)
         from . import encuentros

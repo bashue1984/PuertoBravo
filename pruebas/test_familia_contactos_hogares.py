@@ -215,6 +215,7 @@ def test_heredero_no_adopta_a_los_abuelos_como_padres_ni_resucita(robot):
     terminar_familia(p)
     fs = registros(p)
     madre = next(a for a, r in p._familia_actores.items() if r is fs["madre"])
+    fs["madre"]["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._dano_natural(p, madre, madre.salud + 1)
     assert madre.muerto and fs["madre"]["muerto"] and fs["madre"]["cuerpo"]["muerto"]
     heredero = hijo(p)

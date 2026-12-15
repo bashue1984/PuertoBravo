@@ -26,6 +26,7 @@ import time
 import unicodedata
 
 from .i18n import tr
+from . import baterias_truco as BI
 from .ajustes import Ajustes, quien_es
 from . import i18n
 from .menus import Menu, Opcion
@@ -96,6 +97,8 @@ def estado(p):
         j.portatil = d
     d.setdefault("modelo", "")
     d.setdefault("bateria", 100.0)
+    if d["modelo"] and BI.activo(p):
+        d["bateria"] = 100.0
     d.setdefault("donde", "")
     d.setdefault("externa", 0)
     if not isinstance(d.get("apps"), dict):
@@ -412,7 +415,7 @@ def gastar(p, segundos, enchufado=False):
     """El uso del portátil abierto durante unos segundos de verdad: cada uno vale uso_minutos minutos de uso.
     Enchufado, carga en lugar de gastar. Devuelve la batería que queda."""
     st = estado(p)
-    if not con_bateria(p):
+    if not con_bateria(p) or st["modelo"] and BI.activo(p):
         return 100.0
     minutos = max(0.0, segundos) / 60.0 * AJ("uso_minutos")
     antes = float(st["bateria"])
@@ -501,7 +504,7 @@ def abrir(p, casa=None):
                 return None
         apagado = st.get("cerrado") is None or _ahora(p) - float(st.get("cerrado", 0)) > AJ("suspension_minutos") or st.get("apagado")
         st["apagado"] = False
-        if con_bateria(p) and enchufe is None:
+        if con_bateria(p) and enchufe is None and not BI.activo(p):
             st["bateria"] = max(0.0, float(st["bateria"]) - (AJ("arranque_pct") if apagado else 0))
         app.teclas.difference_update(_flechas())              # a pie te paras: no sigues andando con el portátil abierto
         if p.j.veh is not None:
@@ -578,6 +581,8 @@ def usar_externa(p, hablar=True):
     st = estado(p)
     if int(st.get("externa", 0)) <= 0:
         return False
+    if st["modelo"] and BI.activo(p):
+        return True
     st["externa"] = int(st["externa"]) - 1
     st["bateria"] = min(100.0, float(st["bateria"]) + AJ("externa_carga_pct"))
     p.app.son("portatil_cargar")

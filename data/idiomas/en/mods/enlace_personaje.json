@@ -1,0 +1,28 @@
+{
+  "textos": {
+    "Necesitas la edición enlazada de Frente Sonoro, junto a Puerto Bravo o dentro, en FrenteSonoroEnlace. El juego oficial solo comunica resultados.": "You need the linked edition in the FrenteSonoroEnlace folder beside or inside Puerto Bravo. The original game supports match results only.",
+    "No se pudo completar el intercambio. Revisa el personaje, la revisión y los archivos. No se ha cargado ninguna partida del otro juego.": "Could not exchange the character. Check the character, revision and files. No save from the other game was loaded.",
+    "{nombre}. Revisión {n}. Salud {salud} por ciento. {dinero} euros. Botiquines, {bot}.": "{nombre}. Revision {n}. Health {salud} percent. {dinero} euros. First aid kits, {bot}.",
+    "No, volver": "No, go back",
+    "Sí, continuar": "Yes, continue",
+    "El intercambio es local y la partida se marca con trucos.": "The exchange is local and marks the game as using cheats.",
+    "Envía primero el personaje desde Frente Sonoro.": "First send your character from Frente Sonoro.",
+    "¿Empezar la historia de Puerto Bravo con este personaje? {resumen}": "Start the Puerto Bravo story with this character? {resumen}",
+    "Nueva partida desde Frente Sonoro": "New game from Frente Sonoro",
+    "Empieza de cero con el personaje importado. Para seguir una historia, cárgala y abre el enlace desde el móvil.": "Start from the beginning with your imported character. To continue a story, load that save and use the link on the phone.",
+    "Personaje enviado. Guarda la partida antes de cambiar de juego.": "Character sent. Save your game before switching games.",
+    "Cambios recibidos una vez. Tus misiones siguen donde estaban.": "Changes received once. Your missions remain where you left them.",
+    "Recibir cambios de Frente Sonoro": "Receive changes from Frente Sonoro",
+    "Se ajustan el dinero, la salud y los botiquines una sola vez. El equipo exclusivo queda en la taquilla.": "Apply cash, health and first aid kit changes once. Exclusive gear stays in the locker.",
+    "Hay otra revisión. Carga la partida usada en el último envío.": "There is another revision. Load the save used for the last transfer.",
+    "¿Sustituir solo el personaje del intercambio? {resumen}": "Replace only the exchange character? {resumen}",
+    "¿Enviar el personaje actual a Frente Sonoro?": "Send the current character to Frente Sonoro?",
+    "Enviar a Frente Sonoro": "Send to Frente Sonoro",
+    "Comparte el nombre, la salud, el dinero, los objetos, el equipo y las habilidades. Las historias quedan separadas.": "Share name, health, money, items, equipment and skills. Stories remain separate.",
+    "Para usar otro personaje sin sustituir el tuyo, elige Nueva partida desde Frente Sonoro en el menú principal.": "To play as a different character without replacing yours, choose New game from Frente Sonoro on the main menu.",
+    "Taquilla compartida. El equipo sin equivalente se conserva aquí.": "Shared locker. Equipment with no equivalent is kept here.",
+    "{nombre}, {n} en el enlace.": "{nombre}, {n} in the link.",
+    "Enlace de personaje con Frente Sonoro": "Frente Sonoro character link",
+    "Envía tu personaje o recibe su regreso sin reiniciar la campaña.": "Send your character or receive their return without restarting the campaign."
+  }
+}

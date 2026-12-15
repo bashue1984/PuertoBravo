@@ -60,15 +60,35 @@ def elegir(robot, trozo, contiene=False, refrescar=False):
     return m
 
 
+def pila_txt(app):
+    """La pila de pantallas, de abajo arriba, con el título y las primeras opciones de cada una: para los mensajes."""
+    def una(m):
+        ops = [texto(o) if hasattr(o, "texto") else str(o[0] if isinstance(o, tuple) else o)
+               for o in list(getattr(m, "opciones", None) or [])[:6]]
+        return f"{type(m).__name__}«{getattr(m, 'titulo', '') or ''}» {ops}"
+    return " > ".join(una(m) for m in app.pila)
+
+
 def al_juego(robot, tope=30):
-    """Cierra con Escape lo que haya encima de la partida hasta volver a ella."""
-    p = robot.p
+    """Cierra con Escape lo que haya encima de la partida hasta volver a ella. Lo que no se cierra con Escape se cierra a
+    mano (app.cerrar, que avisa a la pantalla): una pregunta sin salida, o una pantalla en la que Escape abre su pausa y
+    el Escape siguiente la cierra (el sueño que se cuenta, suenos_noche_escena), que dejaba la prueba dando vueltas para
+    siempre. Con tope vueltas sin volver a la partida, falla diciendo qué pantallas quedan abiertas."""
+    app, p = robot.app, robot.p
     for _ in range(tope):
-        if robot.app.pila[-1] is p:
+        if app.pila and app.pila[-1] is p:
             return
+        if p not in app.pila:
+            break
+        cima, antes = app.pila[-1], len(app.pila)
         robot.tecla(pygame.K_ESCAPE)
-    while robot.app.pila[-1] is not p:           # algo que no se cierra con Escape (un menú sin salida): se quita
-        robot.app.pila.pop()
+        if cima in app.pila and len(app.pila) >= antes:          # Escape no la ha cerrado: se cierra a mano, con lo de encima
+            for _ in range(tope):
+                if cima not in app.pila:
+                    break
+                app.cerrar(app.pila[-1])
+    if not (app.pila and app.pila[-1] is p):
+        raise AssertionError(f"no se vuelve a la partida tras {tope} intentos; la pila: {pila_txt(app)} | {robot.dicho()}")
 
 
 def camino_corto(app):

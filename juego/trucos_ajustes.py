@@ -1,6 +1,21 @@
 """Ajustes compartidos de trucos sin cargar el mundo ni sus controles."""
+import math
+
 from .ajustes import Ajustes
 from .i18n import tr
+
+# configurar() rellena esta lista sin sustituirla. El catálogo y las consultas
+# del mundo necesitan la misma referencia incluso al arrancar por separado.
+ARMAS = []             # la mina, el lanzallamas y el extintor (armas_trucos)
+
+
+def _num(v, serie=0.0):
+    try:
+        n = float(v)
+        return n if math.isfinite(n) else serie
+    except (TypeError, ValueError):
+        return serie
+
 
 AJ = Ajustes("ajustes_trucos", {
     "obstaculos_max": 12, "obstaculos_radio": 3, "obstaculos_delante": 4, "obstaculos_explosion": 6, "obstaculos_dano": 80,

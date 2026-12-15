@@ -51,8 +51,15 @@ class Ronda:
         j = p.j
         j.salud = j.salud_max
         j.dinero = max(j.dinero, 60000)
+        # sin sueños al dormir: tienen sus propias pruebas (test_194_suenos_noche.py), y la ronda no sabe despertar
+        # de ellos (su pausa se abre y se cierra con Escape), así que se quedaría dando vueltas dentro de uno
+        p.cfg["suenos_noche"] = "no"
         if j.estrellas:
             p._fin_persecucion()
+
+    def pila_txt(self):
+        """Lo de arriba de la pila de pantallas, para decir dónde se ha quedado la ronda."""
+        return [(type(x).__name__, str(getattr(x, "titulo", ""))[:60], getattr(x, "escapable", None)) for x in self.app.pila[-4:]]
 
     def volver_a(self, base):
         app = self.app
@@ -156,7 +163,7 @@ class Ronda:
             self.revisar_voz(f"{donde} > {texto[:40]}")
             if base not in app.pila:
                 return i if i < min(len(base.opciones), tope) else None      # la opción ha cerrado el menú: se sigue por la siguiente
-            assert self.volver_a(base), f"{donde}: después de «{texto}» no se puede volver al menú"
+            assert self.volver_a(base), f"{donde}: después de «{texto}» no se puede volver al menú; arriba: {self.pila_txt()}"
         return None
 
 
@@ -197,9 +204,13 @@ def test_ronda_de_menus_opciones_y_movil(robot):
     # y con todo lo pulsado se puede seguir jugando
     p.desconectar_online()
     x0, y0 = p.pos()
-    robot.frames(30, mantener=(pygame.K_UP,))
-    robot.frames(30, mantener=(pygame.K_RIGHT,))
-    assert p.pos() != (x0, y0)
+    # Tras recorrer todos los destinos puede haber una pared a uno u otro lado.
+    for tecla in (pygame.K_UP, pygame.K_RIGHT, pygame.K_DOWN, pygame.K_LEFT):
+        robot.tecla(tecla)
+        robot.frames(30, mantener=(tecla,))
+        if p.pos() != (x0, y0):
+            break
+    assert p.pos() != (x0, y0), (p.mundo.id, p.pos(), p.j.salud, p.j.veh, p.transicion, r.pila_txt(), p.app.voz.registro[-3:])
 
 
 def test_ronda_de_todos_los_lugares(robot):

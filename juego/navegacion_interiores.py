@@ -1,7 +1,7 @@
 """Puertas, escaleras y ascensores entre mapas de un mismo edificio."""
 import math
 
-from . import combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc, cafeterias
+from . import acceso_vehiculo, combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc, cafeterias
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -63,9 +63,10 @@ def presente(p, l, *, jugador=None, cuerpo=_AUSENTE, origen=None, vehiculo=_AUSE
             if (l.get("servicio_carretera") != "surtidor" or l.tipo != "tienda"
                     or not combustible.tiene_surtidor(l) or not vehiculo_repostable(p, v)):
                 return False
-        elif not p.truco_en_vehiculo_al_sitio():
+        elif not p.truco_en_vehiculo_al_sitio() and not (m.tipo == "interior" and l.get("puerta_interior")):
             return False
-    radio = 16 if v is not None else 7
+    # Desde dentro debe seguir siendo posible volver aunque se apague el truco.
+    radio = acceso_vehiculo.radio(p, l, 16) if v is not None else 7
     if math.hypot(l.x - p.pos()[0], l.y - p.pos()[1]) > radio:
         return False
     e = edificio(p, l)

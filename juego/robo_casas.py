@@ -185,7 +185,7 @@ class RoboCasas(Subsistema):
         else:
             p.son("caza_crujido", vol=0.6)
         c["dentro"] = {"ruido": ruido, "botin": 0, "cosas": [], "hechas": [], "alarma": c["alarma"], "ladrado": False}
-        p.sis.contenido.instancia_abrir("robo_casa", c.get("barrio", ""), self._grupo())      # en un servidor, una escena privada
+        p.sis.contenido.instancia_abrir("robo_casa", c.get("barrio", ""), self.grupo_cerca())      # en un servidor, una escena privada
         p.decir(AJ.frase("frases_entras"))
         if c["alarma"]:
             p.son("alarma", vol=0.5)
@@ -331,7 +331,7 @@ class RoboCasas(Subsistema):
         if hasattr(p, "cancelar_gps"):
             p.cancelar_gps()
 
-    def _grupo(self):
+    def grupo_cerca(self):
         """En un servidor, los de tu grupo que están contigo entran en la escena privada (contenido_red.py)."""
         p = self.p
         sv = getattr(p, "sv", None) or {}
@@ -353,7 +353,7 @@ class RoboCasas(Subsistema):
     # ------------------------------------------------------------------ el móvil
     def opciones_movil(self, Opcion_):
         if not self.activo():
-            return []
+            return contenido.opciones_fuera(self.p, "robo_casas", Opcion_, tr("Robar en una casa"))      # en un servidor que no lo tiene, dice por qué
         return [Opcion_(tr("Robar en una casa"), self.menu, ayuda=tr("Buscar una casa, vigilarla para saber cuándo está vacía y entrar con sigilo. Todo hace ruido."))]
 
     def menu(self):

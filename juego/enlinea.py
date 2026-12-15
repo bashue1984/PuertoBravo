@@ -18,7 +18,7 @@ import socket
 import threading
 import time
 
-from . import contenido, contenido_techos, ed25519, red, registro, rutas
+from . import ajustes_servidor, contenido, contenido_techos, ed25519, mercado_precios, palmares, piloto_vehiculos, policia_mapa, red, registro, rutas, venta_lugares
 from . import mundo as M
 from .entidades import Persona
 from .online import Remoto
@@ -38,8 +38,8 @@ SABE = ("rol", "radio", "pasajeros", "mis_vehiculos", "topes", "encargos",
         "talleres",
         # 1.8.3: la calle entre jugadores: notas y ecos, la lonja de encargos, el boletín económico y los sucesos de temporada
         "social",
-        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155)
-        "contenido")
+        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155); y la alcaldía del servidor (alcaldia_red.py)
+        "contenido", "alcaldia")
 CANALES_ROL = {"ic": (tr("en personaje"), "chat_personaje"), "ooc": (tr("fuera de personaje"), "chat_fuera"), "yo": (tr("acción"), "chat_accion")}
 ORDENES_ROL = {"yo": "yo", "me": "yo", "ep": "ic", "ic": "ic", "fp": "ooc", "ooc": "ooc"}
 MAX_FICHA = 200
@@ -109,13 +109,13 @@ def _mundo_servidor():
         out["mapas"][ident] = {
             "nombre": m.nombre, "tipo": m.tipo, "ancho": round(float(m.ancho), 1), "alto": round(float(m.alto), 1),
             "lugares": [{"id": l.id, "tipo": l.tipo, "nombre": l.nombre, "x": round(float(l.x), 1), "y": round(float(l.y), 1), "adultos": bool(l.get("adultos")),
-                         "precio": int(l.get("precio", 0) or 0), "ingresos": int(l.get("ingresos", 0) or 0)}
+                         "precio": venta_lugares.precio_valido(l), "ingresos": venta_lugares.entero(l, "ingresos")}
                         for l in m.lugares.values() if l.id not in fuera["lugares"]],
             # para el tráfico común: cuántas calles hay a lo largo y a lo ancho, cuánto tráfico y qué coches
             "nx": int(getattr(m, "NX", 0)) if m.tipo != "mar" else 0, "ny": int(getattr(m, "NY", 0)) if m.tipo != "mar" else 0,
             "trafico": int(getattr(m, "trafico", 0)) if m.tipo != "mar" else 0,
-            "peatones": int(getattr(m, "peatones", 0)) if m.tipo != "mar" else 0, "policia": int(bool(getattr(m, "policia", True))),
-            "coches": sorted({v for b in c.get("barrios", []) for v in b.get("vehiculos", [])}),
+            "peatones": int(getattr(m, "peatones", 0)) if m.tipo != "mar" else 0, **policia_mapa.para_servidor(m),
+            "coches": sorted({v for b in c.get("barrios", []) for v in b.get("vehiculos", []) if v not in fuera["vehiculos"]}),
             # para los agentes a pie: las manzanas por las que se puede andar (parques, plazas, descampados)
             "abiertos": sorted([int(k[0]), int(k[1])] for k, v in getattr(m, "bloques", {}).items() if v != "pared") if m.tipo != "mar" else [],
             "barrios": [{"id": b["id"], "nombre": b.get("nombre", b["id"])} for b in c.get("barrios", [])]}
@@ -161,6 +161,7 @@ def _mundo_servidor():
     if social:
         out["social"] = social
     out["techos"] = contenido_techos.para_servidor(datos)      # lo más que da cada fuente de lo privado (contenido en línea)
+    out["mercado"] = mercado_precios.para_servidor(datos, mapas)      # el mercado de casas, negocios, armas y vehículos (issue 171)
     return out
 
 
@@ -714,10 +715,10 @@ class EnLinea:
         v = self.j.veh
         if v is None or not getattr(v, "red_mio", False) or getattr(v, "id_red", None) is None:
             return
-        mejoras = dict(getattr(v, "mejoras", {}) or {})
-        if mejoras != getattr(v, "red_mejoras", None):
-            v.red_mejoras = mejoras
-            self.red.enviar({"t": "veh_mejoras", "id": v.id_red, "mejoras": mejoras})
+        mejoras, pal = dict(getattr(v, "mejoras", {}) or {}), palmares.limpio(getattr(v, "palmares", None))
+        if mejoras != getattr(v, "red_mejoras", None) or pal != getattr(v, "red_palmares", {}):      # y una carrera ganada (issue 158)
+            v.red_mejoras, v.red_palmares = mejoras, pal
+            self.red.enviar({"t": "veh_mejoras", "id": v.id_red, "mejoras": mejoras, "palmares": pal})
 
     def _sv_reenganche_paso(self):
         """Tras volver, y con tu posición ya enviada: pide al servidor el vehículo en el que ibas."""
@@ -772,6 +773,7 @@ class EnLinea:
                   + (tr(', al volante de tu {nombre}').format(nombre=(self.j.veh.nombre)) if self.j.veh is not None else "") + "."]
         if espera.get("pasajero"):
             partes.append(tr('Ibas de pasajero con {pasajero}: te has quedado a pie donde estabais.').format(pasajero=(espera['pasajero'])))
+        partes.append(piloto_vehiculos.al_volver(self))          # el piloto del barco o del aparato: sigue desde un punto seguro, o se quita
         g = espera.get("grupo")
         if g and g.get("otros"):
             self.sv["regrupo"] = dict(g, hasta=self.t + 180.0, invitados=set())
@@ -785,7 +787,7 @@ class EnLinea:
         if quienes:
             partes.append(tr('Están: {quienes}.').format(quienes=(quienes)))
         registro.info("red", "De vuelta en el servidor con la partida que había en memoria")
-        return " ".join(partes)
+        return " ".join(t for t in partes if t)
 
     def _sv_regrupo_paso(self):
         """Rehacer el grupo de misión tras volver: quien lo llevaba invita otra vez, por su nombre, a quienes iban con él
@@ -877,7 +879,7 @@ class EnLinea:
             v = self.j.veh
             if v is not None and getattr(v, "red_mio", False):
                 self.red.enviar({"t": "veh_dejar", "id": v.id_red, "x": round(v.x, 1), "y": round(v.y, 1), "r": round(v.rumbo), "salud": round(v.salud, 1),
-                                 "mejoras": dict(getattr(v, "mejoras", {}) or {})})
+                                 "mejoras": dict(getattr(v, "mejoras", {}) or {}), "palmares": palmares.limpio(getattr(v, "palmares", None))})
             self.sis.contenido.al_salir()            # la última liquidación de lo privado (contenido_red.py)
             self.sv_guardar(ya=True)
             time.sleep(0.15)
@@ -1143,8 +1145,16 @@ class EnLinea:
             registro.excepcion("red", "Un mensaje del servidor no tiene la forma que este juego espera", tipo=str(m.get("t"))[:30])
         return True
 
-    def _svm_cn(self, m):                        # lo del contenido en línea: contenido_red.py
-        self.sis.contenido.mensaje(m)
+    def _svm_ajustes(self, m):                   # los ajustes del servidor, para quien administra: ajustes_servidor.py
+        ajustes_servidor.mensaje(self, m)
+
+    def _svm_cn(self, m): self.sis.contenido.mensaje(m)                    # lo del contenido en línea: contenido_red.py
+
+    def _svm_mk(self, m): self.sis.mercado_precios.del_servidor(m)       # las cotizaciones del mercado: mercado_precios.py
+
+    def _svm_clasif(self, m): self.sis.clasif.mensaje(m)                   # las clasificaciones del servidor: clasif_partida.py
+
+    def _svm_alcaldia(self, m): self.sis.alcaldia_red.mensaje(m)           # la alcaldía del servidor: alcaldia_red.py
 
     def _svm_aviso(self, m):
         if m.get("son") and m["son"] in self.mez.sonidos:
@@ -1353,7 +1363,7 @@ class EnLinea:
     # --------------------------------------------- la policía que lleva el servidor
     def sv_policia_comun(self):
         """¿La búsqueda, la persecución y la detención las lleva el servidor? Entonces tu juego no pone su policía."""
-        return self.en_servidor and bool(self.sv["info"].get("policia"))
+        return self.en_servidor and bool((self.sv.get("info") or {}).get("policia"))      # sin saludo del servidor aún: tu policía
 
     def sv_delito(self, puntos):
         if self.sv_policia_comun() and puntos > 0:
@@ -1717,6 +1727,8 @@ class EnLinea:
             if orden.lower() == "ficha":
                 self.sv_poner_ficha(resto)
                 return True
+            if ajustes_servidor.del_chat(self, texto):      # barra ajustes, sola: el panel de ajustes del servidor
+                return True
             if orden.lower() in ORDENES_ROL:
                 canal, texto = ORDENES_ROL[orden.lower()], resto.strip()
         if not texto:
@@ -1947,7 +1959,7 @@ class EnLinea:
         """Has comprado una casa o un negocio: en un servidor queda a tu nombre para todos."""
         if self.en_servidor and int(l.get("precio", 0) or 0) > 0:
             self.sv["props"][l.id] = {"cuenta": self.sv.get("cuenta"), "nombre": self.red.nombre}
-            self.red.enviar({"t": "prop_comprar", "lugar": l.id})
+            self.red.enviar(dict({"t": "prop_comprar", "lugar": l.id}, **self.sis.mercado_precios.cot_red()))      # y la versión del precio, si hay mercado
 
     def _sv_cuadrar_propiedades(self):
         """Al entrar: lo tuyo que el servidor aún no tiene apuntado se apunta, y lo que ya es de otro se te devuelve."""
@@ -1964,7 +1976,7 @@ class EnLinea:
     def _sv_devolver(self, l, nombre):
         if l.id in self.j.propiedades:
             self.j.propiedades.remove(l.id)
-            precio = int(l.get("precio", 0) or 0)
+            precio = self.sis.mercado_precios.pagado(l)              # lo que pagaste, con el precio del mercado si lo hay
             self.j.dinero += precio
             self.app.son("error")
             self.decir(tr('{nombre} ya es de {nombre2}: se te ha adelantado. Te devuelven los {precio} euros.').format(nombre=(l.nombre), nombre2=(nombre), precio=(precio)))
@@ -1999,7 +2011,7 @@ class EnLinea:
         if l is not None and m.get("tope"):                      # el tope de negocios del servidor: sigue en venta para otros
             if l.id in self.j.propiedades:
                 self.j.propiedades.remove(l.id)
-                self.j.dinero += int(l.get("precio", 0) or 0)
+                self.j.dinero += self.sis.mercado_precios.pagado(l)     # lo que pagaste, con el precio del mercado si lo hay
             self.app.son("error")
             self.decir(tr('En este servidor nadie puede tener más de {n} negocios. {nombre} no es tuyo: te devuelven lo que pagaste.').format(n=int(m["tope"]), nombre=l.nombre))
             return
@@ -2145,8 +2157,8 @@ class EnLinea:
         if self.en_servidor and arma_id:
             self.red.enviar({"t": "explosion", "x": round(x, 1), "y": round(y, 1), "arma": arma_id})
 
-    def _sv_agresor(self, ident, nombre):
-        self.sv["agresor"], self.sv["t_agresor"] = ident, self.t
+    def _sv_agresor(self, ident, nombre, golpe=None):            # golpe: el «herido» del servidor, con dónde cae si lo arbitra él (heridas.py)
+        self.sv["agresor"], self.sv["t_agresor"], self.sv["golpe"] = ident, self.t, golpe
         r = self.remotos.get(ident)
         if r is not None:
             if not r.hostil:
@@ -2154,7 +2166,7 @@ class EnLinea:
             r.hostil, r.t_hostil = True, self.t
 
     def _svm_herido(self, m):
-        self._sv_agresor(m.get("de"), str(m.get("nombre", "Alguien")))
+        self._sv_agresor(m.get("de"), str(m.get("nombre", "Alguien")), m)
         a = self.armas_d.get(m.get("arma"))
         ox, oy = float(m.get("x", self.j.x)), float(m.get("y", self.j.y))
         if a is not None:
@@ -2278,6 +2290,7 @@ class EnLinea:
         v.rumbo = float(d.get("r", 0))
         v.salud = min(v.salud_max, float(d.get("salud", v.salud_max)))
         v.id_red, v.red_mio, v.cerrado = d["id"], False, False
+        v.palmares = palmares.limpio(d.get("palmares"))          # un servidor anterior no lo trae
         if d.get("mejoras"):
             sistemas.poner(v, d.get("mejoras"))
         return v
@@ -2291,14 +2304,14 @@ class EnLinea:
             return
         v.red_ref = v.id
         self.red.enviar({"t": "veh_tomar", "modelo": v.modelo["id"], "nombre": v.nombre, "salud": round(v.salud, 1), "ref": v.id,
-                         "mejoras": dict(getattr(v, "mejoras", {}) or {})})
+                         "mejoras": dict(getattr(v, "mejoras", {}) or {}), "palmares": palmares.limpio(getattr(v, "palmares", None))})
 
     def sv_bajado(self, v):
         if self.en_servidor and getattr(v, "red_mio", False) and not v.muerto:
             v.red_mio, v.red_dueno = False, True
             d = {"id": v.id_red, "modelo": v.modelo["id"], "nombre": v.nombre, "m": self.mundo.id, "x": round(v.x, 1), "y": round(v.y, 1),
                  "r": round(v.rumbo), "salud": round(v.salud, 1), "por": None,
-                 "mejoras": dict(getattr(v, "mejoras", {}) or {})}      # issue 94: con las del taller (un servidor anterior no las mira)
+                 "mejoras": dict(getattr(v, "mejoras", {}) or {}), "palmares": palmares.limpio(getattr(v, "palmares", None))}      # con las del taller y su palmarés (un servidor anterior no los mira)
             v.red_mejoras = d["mejoras"]
             self.sv["vehs"][v.id_red] = d
             self.sv.setdefault("mios", set()).add(v.id_red)
@@ -2459,7 +2472,7 @@ class EnLinea:
                 return
             self.pagar(int(pend.get("precio", 0)))
             ficha = {"modelo": d["modelo"], "salud": float(d.get("salud") or self.modelos[d["modelo"]]["salud"]), "nombre": d.get("nombre") or self.modelos[d["modelo"]]["nombre"],
-                     "mejoras": dict(d.get("mejoras") or {})}
+                     "mejoras": dict(d.get("mejoras") or {}), "palmares": palmares.limpio(d.get("palmares"))}
             self.j.garajes.setdefault(casa.id, []).append(ficha)
             self.son("arranque", vol=0.6)
             self.decir(tr('Tu mecánico se lleva {nombre} al garaje de {nombre_lugar}.').format(nombre=(ficha['nombre']), nombre_lugar=(self.nombre_lugar(casa))), True)
@@ -2594,7 +2607,7 @@ class EnLinea:
             self.sv["territorios"] = m["territorios"]
 
     def sv_dueno_barrio(self, mapa, barrio):
-        return next((t for t in self.sv["territorios"].get("barrios", []) if t["mapa"] == mapa and t["barrio"] == barrio), None)
+        return next((t for t in (self.sv.get("territorios") or {}).get("barrios", []) if t["mapa"] == mapa and t["barrio"] == barrio), None)
 
     def sv_relacion(self, r):
         """Qué es para ti otro jugador: de tu banda, del grupo, o nada."""

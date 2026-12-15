@@ -35,6 +35,8 @@ AJ = Ajustes("ajuste_carretera", {
     "aviso_lejos": 2.0, "aviso_cerca": 0.5, "vel_parada": 35, "ventana_parada": 0.2,
     "autonomia_km": 500, "precio_gasoleo": 1.3, "cafe_precio": 2, "comida_precio": 12, "descanso_horas": 1, "dormir_horas": 7,
     "animo_mirador": 4, "animo_descanso": 2,
+    "fm_sobre": 3, "fm_bajo": 8, "piloto_respeta_s": 60, "reductora_vel": 8, "reductora_acel": 1.2, "arcen_vel": 20,
+    "vent_aire": 0.3, "vent_rodar": 1.6, "vent_trafico": 1.8, "vent_ambiente": 0.3, "ambiente_cerrado": 0.04,
 }, {
     "frases_empieza": [tr("Tomas {carretera} hacia {destino}: {km}. {tramo}")],
     "frases_tramo": [tr("Empieza {tramo}: {carriles}, a {limite} por hora como mucho.")],
@@ -78,8 +80,11 @@ AJ = Ajustes("ajuste_carretera", {
     "nombres_venta": [tr("Venta del Camino")],
     "nombres_trafico_coche": [tr("un coche")],
     "nombres_trafico_camion": [tr("un camión")],
+    "frases_fm_respeta": [tr("El piloto deja el freno motor como dices hasta que acabe este tramo.")],
+    "frases_fm_piloto": [tr("El piloto vuelve a llevar el freno motor.")],
 }, cero=("pendiente_fuerza", "bache_cada_km", "bache_dano", "dano_choque", "suceso_cada_km", "cafe_precio", "comida_precio", "animo_mirador",
-         "animo_descanso", "precio_gasoleo", "trafico_poco", "calor_sube"))
+         "animo_descanso", "precio_gasoleo", "trafico_poco", "calor_sube", "piloto_respeta_s", "reductora_acel", "vent_aire", "vent_ambiente",
+         "ambiente_cerrado"))
 
 AJT = Ajustes("ajuste_trailer", {
     "trailer_precio": 32000, "tara": 16, "peso_max": 40, "empresa_pct": 50, "paga_km": 9, "paga_ton": 0.03,
@@ -254,7 +259,7 @@ def ruta(datos, de, a, km, dia=0):
                        "carriles": max(1, int(_num(t.get("carriles", base.get("carriles")), 1))), "limite": max(10, int(_num(base.get("limite"), 90))),
                        "pendiente": pendiente, "firme": base.get("firme") if base.get("firme") in FIRMES else "asfalto",
                        "trafico": max(0.0, _num(base.get("trafico"), 2)), "camiones": max(0.0, _num(base.get("camiones"), 25)),
-                       "contrario": max(0.0, _num(base.get("contrario"), 0))})
+                       "contrario": max(0.0, _num(base.get("contrario"), 0)), "ambiente": str(base.get("ambiente") or "amb_campo")})
         ini += largo
     paradas = []
     for q in c.get("paradas", []):
@@ -413,6 +418,9 @@ class Carretera(Subsistema):
         p.son("explosion", vol=0.4)
         p.decir(AJT.frase("frases_peligrosa"), True)
         p.multar(tr("un vertido de mercancía peligrosa"), AJT.entero("multa_vertido"), 0)
+        perdido = p.sis.contrabando.perder_alijo()               # lo escondido se pierde con la carga
+        if perdido:
+            p.decir(perdido)
 
     def _mirar_entrega(self, v):
         p, enc = self.p, self.encargo()
@@ -450,6 +458,7 @@ class Carretera(Subsistema):
         if p.gps and p.gps.get("nombre") == l.nombre:
             p.cancelar_gps()
         p.decir(texto, True)
+        p.sis.contrabando.al_entregar(l)                         # y lo que iba escondido entre la carga (contrabando_pesado.py)
 
     # ------------------------------------------------------------------ la central de cargas
     def ofertas(self, l):
@@ -562,6 +571,7 @@ class Carretera(Subsistema):
         p.j.dinero -= multa
         self.j.carretera.encargo = {}
         p.quitar_gps_auto(fin=True)
+        p.sis.contrabando.al_anular()
         return AJT.frase("frases_cancela", euros=euros(multa))
 
     def encargo_txt(self):
@@ -614,6 +624,7 @@ class Carretera(Subsistema):
         p.multar(tr("saltarte una báscula abierta"), AJT.entero("multa_bascula"), AJT.entero("puntos_bascula"))
         if self.peso_total() > AJT("peso_max"):
             p.multar(tr("circular con sobrepeso"), AJT.entero("multa_sobrepeso"), AJT.entero("puntos_sobrepeso"))
+        p.sis.contrabando.al_control(azar)                       # y puede mirar la caja (contrabando_pesado.py)
         return True
 
 
@@ -650,5 +661,17 @@ def opciones(si_no, lista_p, D):
             si_no("basculas", tr("Básculas y controles de peso"),
                   tr("Con sí, que es lo de serie, en las carreteras hay básculas; si están abiertas, el tráiler cargado tiene que pasar: con sobrepeso, multa. "
                      "Si te la saltas, al llegar a la siguiente localidad te puede parar un control y multarte. Con no, las básculas pesan, pero nunca multan."),
-                  depende=D("trailers"))]
+                  depende=D("trailers")),
+            si_no("carretera_bajarse", tr("Bajarse a explorar en la carretera"),
+                  tr("Con sí, que es lo de serie, en el viaje por carretera la F te aparta al arcén y te bajas a explorar a pie: los cerros, el monte "
+                     "o el campo, según el tramo. Hay miradores, arroyos, fuentes, ermitas, animales y fruta silvestre; las flechas te llevan, Intro dice "
+                     "lo que hay cerca, la V dónde queda el vehículo, que suena con las luces de emergencia, y Escape o la F te suben y sigues el viaje. "
+                     "Con el piloto puesto, la F le pide que se aparte y pare. Con no, solo se para en las paradas."), depende=conducir),
+            si_no("carretera_bajarse_multa", tr("Multa por dejar el vehículo mucho rato en el arcén"),
+                  tr("Con sí, que es lo de serie, si te alejas mucho del vehículo aparcado en el arcén y tardas en volver, puede pasar una patrulla de "
+                     "tráfico y multarte por dejarlo mal parado. Con no, nunca te multan por eso."), depende=D("carretera_bajarse")),
+            si_no("carretera_ventanillas", tr("Las ventanillas en la carretera"),
+                  tr("Con sí, que es lo de serie, en el viaje por carretera Mayúsculas P sube y baja las ventanillas, como en la ciudad. Bajadas, se oye "
+                     "más el aire, el camino, el tráfico y el campo; subidas, casi nada de fuera. Intro dice cómo van. Con no, van siempre subidas. "
+                     "Si quitas las ventanillas del vehículo en Opciones, tampoco se bajan en la carretera."), depende=conducir)]
 

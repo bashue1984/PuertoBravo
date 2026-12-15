@@ -172,7 +172,7 @@ class CarrerasIlegales:
             tramos.append(math.hypot(x - ant[0], y - ant[1]) * 1.35)          # las calles no van en línea recta
             ant = (x, y)
         tiempos = {r["id"]: [t / max(5.0, C.num(r.get("velocidad"), 20)) * random.uniform(0.9, 1.12) for t in tramos] for r in rivales}
-        d["actual"] = {"pts": pts, "idx": 0, "t": 0.0, "marcas": [], "rivales": rivales, "tiempos": tiempos, "apuesta": apuesta, "sin_coche": 0.0}
+        d["actual"] = {"pts": pts, "idx": 0, "t": 0.0, "marcas": [], "rivales": rivales, "tiempos": tiempos, "apuesta": apuesta, "sin_coche": 0.0, "lugar": l.id}
         d["corridas"] += 1
         self.son("go_salida_carrera", cat="interfaz", vol=0.9)
         self.decir(AJ.frase("frases_salida"), True)
@@ -210,7 +210,7 @@ class CarrerasIlegales:
         if a["idx"] >= len(a["pts"]):
             return self._ci_meta(a, puesto)
         self.decir(quien_es(AJ.frase("frases_punto", n=a["idx"], de=len(a["pts"]), puesto=puesto_txt(puesto))))
-        if random.random() * 100 < AJ("policia_pct") * riesgo(self):
+        if random.random() * 100 < AJ("policia_pct") * riesgo(self) * self.sis.palmares.factor_policia(self.j.veh):      # un coche robado conocido por sus piques
             self.son("sirena", vol=0.8)
             self.decir(AJ.frase("frases_policia"))
             if AJ.entero("busqueda"):
@@ -230,7 +230,8 @@ class CarrerasIlegales:
                 self.cambiar_reputacion(AJ("fama"))
             self.son("mision_ok", cat="interfaz")
             self.j.stats["carreras_ilegales_ganadas"] = self.j.stats.get("carreras_ilegales_ganadas", 0) + 1
-            return self.decir(quien_es(C.huecos(AJ.frase("frases_gana", euros=bote, rival=mejor["nombre"]), mejor)), True)
+            suma = self.sis.palmares.ganada("ilegales", a.get("lugar") or "calle")      # uno más en el palmarés del coche (palmares.py)
+            return self.decir(quien_es(C.huecos(AJ.frase("frases_gana", euros=bote, rival=mejor["nombre"]), mejor)) + suma, True)
         self.app.son("error")
         self.decir(quien_es(C.huecos(AJ.frase("frases_pierde", puesto=puesto_txt(puesto), rival=mejor["nombre"]), mejor)), True)
 

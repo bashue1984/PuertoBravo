@@ -1,0 +1,175 @@
+{
+  "info": {
+    "nombre": "Interiores físicos de New Calder",
+    "autor": "Puerto Bravo Community",
+    "version": "1.0",
+    "formato": 2,
+    "sin_conexion": true,
+    "requiere": [
+      "new_calder"
+    ],
+    "descripcion": "Un plano físico de la Panadería Sorrentino: estanterías, mostrador y personas reales, con las compras nativas de 1929."
+  },
+  "interiores_fisicos": [
+    {
+      "id": "sorrentino",
+      "lugar": "nc_panaderia",
+      "mapa": "new_calder",
+      "nombre": "Interior de la Panadería Sorrentino",
+      "x_min": 40,
+      "x_max": 60,
+      "y_min": 40,
+      "y_max": 60,
+      "celda": 1,
+      "radio_interaccion": 2,
+      "personal": "Dependiente de la Panadería Sorrentino",
+      "personal_x": 50,
+      "personal_y": 59,
+      "obstaculos": [
+        {
+          "id": "pan",
+          "nombre": "Estantería de pan y bollería",
+          "x_min": 42,
+          "x_max": 44,
+          "y_min": 47,
+          "y_max": 53
+        },
+        {
+          "id": "provisiones",
+          "nombre": "Estantería de provisiones y bebidas",
+          "x_min": 56,
+          "x_max": 58,
+          "y_min": 47,
+          "y_max": 53
+        },
+        {
+          "id": "mostrador",
+          "nombre": "Mostrador de la panadería",
+          "x_min": 45,
+          "x_max": 55,
+          "y_min": 57,
+          "y_max": 58
+        }
+      ],
+      "puntos": [
+        {
+          "id": "salida",
+          "tipo": "salida",
+          "nombre": "Puerta a la calle",
+          "x": 50,
+          "y": 42
+        },
+        {
+          "id": "mostrador",
+          "tipo": "mostrador",
+          "nombre": "Mostrador y caja",
+          "x": 50,
+          "y": 55
+        },
+        {
+          "id": "pan",
+          "tipo": "estante",
+          "nombre": "Pan y bollería",
+          "x": 46,
+          "y": 50,
+          "pasillos": [
+            "panaderia"
+          ]
+        },
+        {
+          "id": "provisiones",
+          "tipo": "estante",
+          "nombre": "Provisiones y bebidas",
+          "x": 54,
+          "y": 50,
+          "pasillos": [
+            "fruteria",
+            "carniceria",
+            "pescaderia",
+            "lacteos",
+            "despensa",
+            "preparados",
+            "drogueria",
+            "bebidas"
+          ]
+        }
+      ],
+      "clientes": [
+        {
+          "x": 48,
+          "y": 54
+        },
+        {
+          "x": 50,
+          "y": 52
+        },
+        {
+          "x": 52,
+          "y": 54
+        },
+        {
+          "x": 48,
+          "y": 52
+        }
+      ],
+      "aproximaciones_max": 6
+    }
+  ],
+  "premisas_epocas": [
+    {
+      "id": "paco_calder",
+      "nombre": "Tienda Paco de New Calder",
+      "descripcion": "La segunda puerta de Tienda Paco. Comparte el título y el catálogo de la empresa original; este local tiene su propia puerta y su propio personal.",
+      "origen": "tienda_paco",
+      "mapa": "new_calder",
+      "personal": "Dependiente de Tienda Paco en New Calder",
+      "reservas": [
+        {
+          "bloque": [
+            8,
+            5
+          ],
+          "lado": "O",
+          "pos": 36,
+          "frente": 14,
+          "separacion": 12
+        }
+      ]
+    },
+    {
+      "id": "sorrentino_bravo",
+      "nombre": "Panadería Sorrentino de Puerto Bravo",
+      "descripcion": "La segunda puerta de la Panadería Sorrentino. Comparte el título y el catálogo de la empresa original; este local tiene su propia puerta y su propio personal.",
+      "origen": "nc_panaderia",
+      "mapa": "puerto_bravo",
+      "personal": "Dependiente de la Panadería Sorrentino en Puerto Bravo",
+      "reservas": [
+        {
+          "bloque": [
+            8,
+            5
+          ],
+          "lado": "O",
+          "pos": 36,
+          "frente": 14,
+          "separacion": 12
+        }
+      ]
+    }
+  ],
+  "rutinas_vehiculos": [
+    {
+      "id": "cliente_sorrentino_1",
+      "nombre": "Cliente habitual de la Panadería Sorrentino",
+      "mapa": "new_calder",
+      "lugar": "nc_panaderia",
+      "modelo": "nc_berlina",
+      "activo": true,
+      "radio_aparicion": 230,
+      "distancia_origen": 130,
+      "dinero_inicial": 35,
+      "hambre_inicial": 68,
+      "pausa_minutos": 90
+    }
+  ]
+}

@@ -20,7 +20,7 @@ from juego.partida import FORMATO, migrar
 
 CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "partidas_antiguas")
 # Lo que escribe escribir_ranura alrededor de la partida, o cambia con la hora del guardado: no es la partida.
-DEL_GUARDADO = {"momento", "fecha", "resumen", "id_partida", "opciones_juego", "ranura", "lugar"}
+DEL_GUARDADO = {"momento", "fecha", "resumen", "id_partida", "opciones_juego", "mods", "ranura", "lugar"}
 
 
 def _antigua(nombre):

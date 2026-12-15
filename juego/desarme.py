@@ -14,6 +14,7 @@ frases están en los datos (vida_cotidiana.json, sección desarme) y en el edito
 import random
 
 from .i18n import tr
+from . import nucleo_estado as NE
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 
@@ -87,6 +88,8 @@ class Desarme(Subsistema):
         q = self.objetivo()
         if q is None:
             return False
+        if NE.estate(p, q):
+            return True
         if p.t < self.t_listo:
             p.decir(AJ.frase("frases_espera"), True)
             return True

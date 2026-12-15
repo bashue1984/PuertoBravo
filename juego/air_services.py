@@ -1,7 +1,7 @@
 """Optional local news and medical flights, independent of police pursuit."""
 import math
 import random
-from . import mundo as M
+from . import mundo as M, flota_local
 from .i18n import tr
 from .entidades import Vehiculo
 NEWS = 'heli_noticias'
@@ -47,6 +47,8 @@ def ensure_models(p):
 def network_model_id(p, v):
     """Friends hear the ordinary helicopter; local ownership/role stays intact."""
     ident = v.modelo['id']
+    if v.modelo.get('familia_local'):
+        return flota_local.red(v.modelo)
     if getattr(p, '_air_service_models', {}).get(ident) is v.modelo:
         return 'helicoptero'
     return ident
@@ -125,6 +127,10 @@ def _spawn(p, kind, x, y, airborne=False):
     model = p.modelos.get(MODELS[kind])
     if not model or model.get('servicio_aereo') != kind:
         return None
+    if kind == NEWS and getattr(p, 'dia', 1) % 2 == 0 and not getattr(p.mundo, 'epoca', None):
+        relevo = p.modelos.get('fl_mirlo')
+        if relevo and relevo.get('familia_local') == 'fl_mirlo':
+            model = relevo
     v = Vehiculo(model, x, y, 0, kind if airborne else 'aparcado')
     v.air_service_role = kind
     v.hostil = False

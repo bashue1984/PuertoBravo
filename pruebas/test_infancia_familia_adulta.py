@@ -60,6 +60,7 @@ def test_familiar_fallecido_no_resucita_y_sus_bienes_esperan_en_el_hogar(robot):
     familia = C.estado(p)["familia"]
     madre_id = next(i for i in s.datos["familia_ids"] if familia[i]["parentesco"] == "madre")
     madre = familia[madre_id]
+    madre["cuerpo"]["ultima_decision"] = "rechaza"  # Este caso prueba el desenlace mortal.
     C._terminal(madre["cuerpo"], "vejez")
     C.paso(p, C.AGONIA_MINUTOS)
     F.actualizar(s)

@@ -1,5 +1,7 @@
-"""Esquema del editor para volar de verdad: los números y las frases, cómo vuela cada aparato y dónde está cada localidad."""
+"""Esquema del editor para volar de verdad: los números y las frases, cómo vuela cada aparato, dónde está cada localidad
+y la radio con la torre de control."""
 from juego.i18n import tr
+from juego.torre import AJ as AJ_TORRE
 from juego.vuelo import AJ
 
 
@@ -144,7 +146,59 @@ def _campos_ajuste():
     return campos
 
 
+# La radio con la torre (torre.py): clave: (etiqueta, ayuda, mínimo, máximo) de los números y (etiqueta, huecos) de las frases.
+_TORRE_NUMEROS = {
+    "radio_campo": (tr("Metros alrededor de un campo en que la torre te da permiso para despegar"), tr("Más lejos, estás fuera de su zona y despegas bajo tu responsabilidad."), 5, 1000),
+    "trafico_pct": (tr("Probabilidad de que haya tráfico al pedir permiso para despegar, por ciento"), tr("Entonces la torre te pide esperar unos segundos y te llama cuando puedes. Con cero, nunca."), 0, 100),
+    "espera_min": (tr("Segundos de espera por tráfico, como poco"), "", 1, 300),
+    "espera_max": (tr("Y como mucho"), "", 1, 300),
+    "dano_pct": (tr("Estado del aparato, por ciento, por debajo del cual se puede declarar emergencia por daños"), tr("También son emergencia el motor parado o averiado y el combustible en la reserva."), 1, 100),
+    "letras_seg": (tr("Letras por segundo que tarda en decirse una respuesta"), tr("Para que los pitidos de cierre de la radio suenen al acabar de hablar la torre."), 5, 60),
+}
+_TORRE_FRASES = {
+    "frases_despegue": (tr("Permiso para despegar"), tr("{torre}, {viento} y {salida}")),
+    "frases_espera": (tr("Hay tráfico: espera"), tr("{torre} y {seg}")),
+    "frases_sigue_esperando": (tr("Vuelves a pedirlo mientras esperas"), tr("{torre} y {seg}")),
+    "frases_tras_espera": (tr("La torre te llama al acabar la espera"), tr("{torre}, {viento} y {salida}")),
+    "frases_ya_en_aire": (tr("Pides despegar volando"), "{torre}"),
+    "frases_fuera_zona": (tr("Pides despegar lejos de un campo"), "{torre}"),
+    "frases_sin_pista": (tr("Pides despegar con una avioneta en un helipuerto"), "{torre}"),
+    "frases_aterrizaje": (tr("Permiso para aterrizar"), tr("{torre}, {campo}, {distancia}, {rumbo} y {viento}")),
+    "frases_aterrizaje_en_tierra": (tr("Pides aterrizar estando en tierra"), "{torre}"),
+    "frases_sin_campo": (tr("No hay campo para tu aparato en la localidad"), tr("{torre} y {localidad}")),
+    "frases_parte": (tr("El parte del tiempo"), tr("{torre}, {cielo}, {viento} y {luz}")),
+    "parte_dia": (tr("En el parte, de día"), ""),
+    "parte_noche": (tr("En el parte, de noche"), ""),
+    "parte_niebla": (tr("En el parte, con niebla"), ""),
+    "parte_lluvia": (tr("En el parte, con lluvia"), ""),
+    "frases_emergencia": (tr("Emergencia: te guían al campo"), tr("{torre}, {motivo}, {campo}, {distancia} y {rumbo}")),
+    "frases_emergencia_sin_campo": (tr("Emergencia sin campo en la localidad"), tr("{torre}, {motivo} y {localidad}")),
+    "frases_emergencia_tierra": (tr("Emergencia estando en tierra"), tr("{torre} y {motivo}")),
+    "frases_en_vano": (tr("Emergencia sin motivo: te llaman la atención"), "{torre}"),
+    "motivo_sin_motor": (tr("Motivo: el motor se ha parado"), ""),
+    "motivo_averia": (tr("Motivo: el motor está averiado"), ""),
+    "motivo_combustible": (tr("Motivo: queda poco combustible"), ""),
+    "motivo_dano": (tr("Motivo: el aparato está dañado"), ""),
+    "frases_posicion": (tr("Dónde estás"), tr("{torre}, {lugar}, {rumbo} y {altura}")),
+    "frases_posicion_campo": (tr("Y dónde queda el campo más cercano"), tr("{campo}, {distancia} y {rumbo}")),
+}
+
+
+def _campos_torre():
+    campos = [c("id", tr("Identificador"), req=True, defecto="general", ayuda=tr("Déjalo en general: solo se usa el primero."))]
+    for k, serie in AJ_TORRE._n.items():
+        e, ayuda, minimo, maximo = _TORRE_NUMEROS[k]
+        campos.append(c(k, e, "entero", ayuda, minimo=minimo, maximo=maximo, defecto=int(serie)))
+    for k in AJ_TORRE._l:
+        e, huecos = _TORRE_FRASES[k]
+        campos.append(c(k, e, "textos", (tr("Una por línea; se dice una al azar. ") + (tr("Huecos: ") + huecos + "." if huecos else "")).strip(), grupo=tr("Frases")))
+    return campos
+
+
 ESQUEMAS = {
+    "ajuste_torre": {"titulo": tr("La torre de control: números y frases"),
+                     "resumen": lambda d: tr('Permiso para despegar a {get} metros de un campo; tráfico el {get2} por ciento de las veces').format(get=(d.get('radio_campo', 90)), get2=(d.get('trafico_pct', 25))),
+                     "campos": _campos_torre()},
     "ajuste_vuelo": {"titulo": tr("Volar: números y frases"),
                      "resumen": lambda d: tr('Se vuela alto desde {get} metros; la travesía va {get2} veces más deprisa que el reloj').format(get=(d.get('alt_alta', 150)), get2=(d.get('compresion', 12))),
                      "campos": _campos_ajuste()},
@@ -163,7 +217,7 @@ ESQUEMAS = {
         c("y", tr("Kilómetros hacia el norte"), "decimal", tr("Negativo, hacia el sur, que es donde está el mar."), minimo=-5000, maximo=5000, defecto=0),
     ]},
 }
-SECCIONES = [("vuelo", tr("Volar: números y frases"), "ajuste_vuelo"), ("aeronaves", tr("Aeronaves: cómo vuela cada una"), "aeronave"), ("mapa_aire", tr("Mapa del aire: dónde está cada localidad"), "punto_aire")]
+SECCIONES = [("vuelo", tr("Volar: números y frases"), "ajuste_vuelo"), ("torre", tr("La torre de control: números y frases"), "ajuste_torre"), ("aeronaves", tr("Aeronaves: cómo vuela cada una"), "aeronave"), ("mapa_aire", tr("Mapa del aire: dónde está cada localidad"), "punto_aire")]
 CAMPO_LUGAR = c("hangar_precio", tr("Precio de la plaza de hangar"), "entero", tr("Lo que cuesta comprar una plaza de hangar en este campo. Con cero o sin valor, el de las tarifas."),
                 si=lambda d: d.get("tipo") in ("helipuerto", "aeropuerto"), minimo=0, maximo=100000000)
 

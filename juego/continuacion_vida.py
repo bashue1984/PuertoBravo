@@ -17,8 +17,13 @@ def _relevos(p):
     reales.sort(key=lambda par: (-par[1], str(par[0]["id"])))
     opciones = [("familia", r["id"], " ".join((r["nombre"], r.get("apellido", ""))).strip())
                 for r, edad in reales if edad >= 18]
-    opciones.extend(("testamento", ident, nombre) for ident, nombre in p.vs_relevos())
-    return opciones
+    # En automático un hermano solo toma el relevo por voluntad expresa. Sin heredero sigue el hospital.
+    voluntad = (p.vs_testamento() or {}).get("relevo")
+    preguntar = p.cfg["muerte_permanente_relevo"] == "preguntar"
+    opciones.extend(("testamento", ident, nombre) for ident, nombre in p.vs_relevos()
+                    if not ident.startswith("f:") or ident == voluntad
+                    or preguntar and p.sis.familia_prota.familiar_conocido(ident[2:]))
+    return sorted(opciones, key=lambda o: o[1] != voluntad)
 
 
 def _heredar_familia(p, ident):
@@ -54,6 +59,7 @@ def _heredar_familia(p, ident):
     e["familia"].setdefault(viejo["id"], {"id": viejo["id"], "nombre": p.j.nombre,
         "apellido": p.j.apellido, "genero": p.j.genero, "padres": [], "cuerpo": viejo})
     with HI.cambio(p):
+        familia = p.sis.familia_prota.al_relevo("hijo", heredero=ident)
         anterior = HI.cambiar(p, edad, persona)
         for k in p.PERSONAL:
             if hasattr(base, k):
@@ -88,7 +94,7 @@ def _heredar_familia(p, ident):
     p.son("cambio_protagonista", cat="interfaz")
     p.app.abrir(Dialogo(p.app, [(tr("Narrador"),
         tr("La historia continúa con {nombre}, de {edad} años. El mundo y el patrimonio siguen aquí.").format(
-            nombre=" ".join((p.j.nombre, p.j.apellido)).strip(), edad=int(edad)))]))
+            nombre=" ".join((p.j.nombre, p.j.apellido)).strip(), edad=int(edad)))] + [(tr("Narrador"), t) for t in familia]))
     return True
 
 
@@ -157,7 +163,21 @@ def abrir_eleccion(p, opciones=None):
         p.transicion = True
         p.continuar_hospital()
 
-    ops = [Opcion(tr("Continuar como {nombre}").format(nombre=o[2]), lambda o=o: continuar(o),
+    candidatos = {c["clave"]: c for c in p.vs_candidatos()}
+
+    def descripcion(o):
+        if o[0] == "familia":
+            r = C.estado(p)["familia"][o[1]]
+            sexo = r.get("genero", "h")
+            que = tr("tu hija") if sexo == "m" else tr("tu hijo")
+            edad = int(C.edad(p, r))
+        else:
+            c = candidatos[o[1]]
+            sexo, que, edad = c["genero"], c["que"], c["edad"]
+        return tr("Continuar como {nombre}, {que}, {sexo} de {edad} años").format(
+            nombre=o[2], que=que, sexo=tr("mujer") if sexo == "m" else tr("hombre"), edad=edad)
+
+    ops = [Opcion(descripcion(o), lambda o=o: continuar(o),
                   ayuda=tr("Sigues como este heredero adulto y vivo, en el mismo mundo, con el patrimonio que le corresponde."))
            for o in opciones]
     ops.append(Opcion(tr("Despertar en el hospital con dieciocho años"), continuar,

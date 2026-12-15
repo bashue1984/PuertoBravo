@@ -4,7 +4,7 @@ from . import defensa_propia, sucesion_laboral
 from . import reacciones_derrota
 from . import misiones_captura
 from . import familia_cuidados
-from . import ciclo_vida
+from . import ciclo_vida, posesion_estado as PE
 
 
 def baja(p, q, causa_jugador, autor=None):
@@ -17,6 +17,8 @@ def baja(p, q, causa_jugador, autor=None):
     if getattr(q, "_causa_baja_notificada", False):
         return
     q._causa_baja_notificada = True
+    if PE.controlado(p, q):
+        PE.sistema(p).al_baja(q)
     q._causa_baja_jugador = causa_jugador
     EP.baja(p, q, causa_jugador, autor)
     reacciones_derrota.baja(p, q, causa_jugador, autor)

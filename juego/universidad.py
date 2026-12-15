@@ -1,4 +1,4 @@
-"""La Universidad de San Lucero (versión 1.8.1): matricularse en una carrera, ir a clase, estudiar, aprobar los exámenes
+"""La universidad (la de San Lucero, y la que ponga un mod en su localidad): matricularse en una carrera, ir a clase, estudiar, aprobar los exámenes
 y graduarse, con compañeros, becas y alguna fiesta de la facultad. Amplía los estudios con título que ya había (las
 academias, honrado.py): un grado cuenta como los títulos de academia a los que equivale, paga más en su contrato fijo,
 acerca los ascensos y abre trabajos de titulado en la Oficina de empleo.
@@ -21,6 +21,7 @@ mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta all�
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
 from .i18n import tr
+from . import tipos_lugar
 from .formato import euros
 import random
 
@@ -36,7 +37,7 @@ AJ = Ajustes("vida_universidad", {
     "plus_nomina": 15, "atajo_ascenso": 1, "abogado_descuento": 40,
 }, {
     "lugares": ["sl_universidad"],
-    "frases_entrar": [tr("Cruzas el patio de la Universidad de San Lucero entre estudiantes con carpetas, bicicletas y prisas. En el tablón, horarios, pisos compartidos y una fiesta el viernes.")],
+    "frases_entrar": [tr("Llegas a {lugar}. Cruzas el patio entre estudiantes con carpetas, bicicletas y prisas. En el tablón, horarios, pisos compartidos y una fiesta el viernes.")],
     "frases_cerrada": [tr("La universidad está cerrada a estas horas. Abre a las {abre}.")],
     "frases_fuera_horario": [tr("Ahora no hay clase. Se puede entrar a clase de lunes a viernes, de {desde} a {ultima}: la última empieza a las {ultima} y acaba a las {acaba}.")],
     "frases_clase_entra": [tr("Suena el timbre. Entras en el aula y te sientas. {profesor} deja sus papeles en la mesa: «Seguimos con {asignatura}»."),
@@ -138,7 +139,28 @@ def activo(p):
 
 
 def es_universidad(p, l):
-    return l is not None and activo(p) and getattr(l, "id", l) in AJ.lista("lugares")
+    """¿Abre este lugar el menú? Si está en la lista de los datos, o si su tipo dice que es este servicio (tipos_lugar.py)."""
+    return l is not None and activo(p) and (getattr(l, "id", l) in AJ.lista("lugares") or tipos_lugar.servicio(l) == "universidad")
+
+
+def en_la_localidad(p, mapa=None):
+    """Las universidades de una localidad (la de donde estás, sin decirla): sus lugares."""
+    m = mapa or p.mundo
+    return [l for l in (getattr(m, "lugares_todos", None) or m.lugares).values() if es_universidad(p, l)]
+
+
+def opciones_academia(p, l, Opcion):
+    """En una academia (los cursos de siempre): dónde está la universidad de la localidad, para no confundirlas."""
+    if not activo(p):
+        return []
+    unis = en_la_localidad(p, p.mapas.get(l.mapa) if l is not None else None)
+    if not unis:
+        return []
+    u = min(unis, key=lambda u: (u.x - l.x) ** 2 + (u.y - l.y) ** 2)
+    return [Opcion(tr("Las carreras están en {lugar}: llevarte allí con el GPS").format(lugar=u.nombre),
+                   lambda: p.fijar_gps(u.x, u.y, u.nombre, radio=3),
+                   ayuda=tr("Aquí se dan los cursos de siempre, de cuatro horas. Matricularte en una carrera, ir a clase, los exámenes, las asignaturas y "
+                            "las fiestas de la facultad son en la universidad: este GPS te lleva a su puerta."))]
 
 
 def carrera(ident):
@@ -427,11 +449,12 @@ class Universidad:
             return AJ.frase("frases_numero", companero=comp["nombre"])
         return ""
 
-    def uni_fin_clase(self, c):
+    def uni_fin_clase(self, c, *, tiempo_contado=False):
         pr = self.uni_prog(c["id"])
         pr["clases"] += 1
         self.j.stats["clases_universidad"] = self.j.stats.get("clases_universidad", 0) + 1
-        self.pasar_horas(AJ("clase_horas"))
+        if not tiempo_contado:
+            self.pasar_horas(AJ("clase_horas"))
         if self.vida_realista() and AJ("clase_sueno"):
             self.j.sueno = min(100.0, self.j.sueno + AJ("clase_sueno"))
 
@@ -462,7 +485,7 @@ class Universidad:
         base = (10.0 - maxp) * aciertos / max(1, total)
         return round(min(10.0, base + min(maxp, float(pr["prep"]) * AJ("prep_nota"))), 1)
 
-    def uni_corregir(self, c, nota):
+    def uni_corregir(self, c, nota, *, continua=False):
         """La nota de un examen: aprobada, la asignatura siguiente; suspensa, a repetir. Devuelve lo dicho."""
         pr = self.uni_prog(c["id"])
         from . import trucos_juegos
@@ -488,17 +511,19 @@ class Universidad:
             else:
                 t += " " + tr("La siguiente: {asignatura}.").format(asignatura=self.uni_asignatura(c))
             return t
-        pr["suspenso"] = self.dia
+        if not continua:
+            pr["suspenso"] = self.dia
         pr["prep"] = round(float(pr["prep"]) / 2.0, 2)              # algo se queda
         self.son("examen_suspenso", cat="interfaz")
         self.cambiar_animo(-3)
-        t = AJ.frase("frases_suspenso", nota=nota_txt(nota), profesor=profesor, dias=AJ.entero("recuperar_dias"))
+        t = (tr("Nota: {nota}. Suspenso. Puedes repetir el examen ahora.").format(nota=nota_txt(nota)) if continua else
+             AJ.frase("frases_suspenso", nota=nota_txt(nota), profesor=profesor, dias=AJ.entero("recuperar_dias")))
         if pr["beca"]:
             pr["beca"] = False
             t += " " + AJ.frase("frases_beca_pierdes")
         return t
 
-    def uni_graduar(self, c):
+    def uni_graduar(self, c, *, tiempo_contado=False):
         u = self.uni()
         if c["id"] not in u["graduados"]:
             u["graduados"].append(c["id"])
@@ -507,7 +532,8 @@ class Universidad:
             u["carrera"] = ""
         self.j.stats["titulos"] = self.j.stats.get("titulos", 0) + 1
         self.j.stats["grados"] = self.j.stats.get("grados", 0) + 1
-        self.pasar_horas(AJ("graduacion_horas"))
+        if not tiempo_contado:
+            self.pasar_horas(AJ("graduacion_horas"))
         self.cambiar_ciudadania(AJ("titulo_prestigio"))
         self.cambiar_animo(AJ("titulo_animo"))
         partes = [AJ.frase("frases_titulo", nombre=c["nombre"], abre=c["abre"])]
@@ -711,7 +737,7 @@ def menu_lugar(p, l):
     from .menus import Menu, Opcion
     from .encuentros import dia_semana
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
         return None
     fiesta_ahora = dia_semana(p) == AJ.entero("fiesta_dia") and p.reloj >= AJ("fiesta_hora") * 60 and (not p.en_servidor or p.sv_ciudad())
@@ -781,14 +807,14 @@ def menu_lugar(p, l):
                               lambda cc=cc: menu_carrera(p, cc, refrescar), ayuda=cc["desc"]))
         ops += __import__("juego.asignaturas", fromlist=["x"]).opciones_universidad(p, l, refrescar)      # las asignaturas sueltas que abren algo (1.8.3)
         return ops
-    m = Menu(app, titulo, opciones, intro=AJ.frase("frases_entrar") if p.uni_una_vez("entrar") else None)
+    m = Menu(app, titulo, opciones, intro=AJ.frase("frases_entrar", lugar=l.nombre) if p.uni_una_vez("entrar") else None)
     app.abrir(m)
     return m
 
 
 def menu_movil(p):
     from .menus import Menu, Opcion
-    ops = [Opcion(lambda: p.uni_resumen(), ayuda=tr("A clase y a los exámenes se va en la Universidad de San Lucero."))]
+    ops = [Opcion(lambda: p.uni_resumen(), ayuda=tr("A clase y a los exámenes se va a la universidad: la de San Lucero, o la de la localidad de un mod que tenga una."))]
     for i in p.uni()["graduados"]:
         c = carrera(i)
         if c:

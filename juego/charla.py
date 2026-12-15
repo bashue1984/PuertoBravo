@@ -15,7 +15,7 @@ import math
 import random
 
 from . import gente as G
-from . import familia_origen
+from . import familia_origen, contactos_vivos as CV
 from . import mundo as M
 
 # Los nombres, los apellidos, los oficios y los caracteres de la gente salen de los datos (data/datos/gente.json): los lleva gente.py.
@@ -47,6 +47,10 @@ def oficio_para(edad, rng=random, genero="h"):
 def ficha(persona, rng=random):
     """Da a una persona de la calle su identidad, la primera vez que hace falta."""
     if getattr(persona, "_familia_id", None):
+        anterior = getattr(persona, "ficha", None)
+        if isinstance(anterior, dict) and anterior.get("oficio") == tr("Familia y cuidados"):
+            anterior.update(disponible=False, le_atraen="", edad=int(persona.ciclo_vida["edad_dias"] / 365))
+            return anterior
         # Identidad ya existente: jamás sortear una edad adulta ni una
         # disponibilidad romántica para un familiar o profesional de cuidados.
         persona.ficha = {"nombre": persona.nombre, "apellido": getattr(persona, "apellido", ""),
@@ -259,12 +263,17 @@ class Charla:
                 self._trato(f, 4)
                 AA.terminar(self, alivio)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
-            if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in j.conocidos):
+            if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in CV.conocidos(self)):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
             nuevo = {"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0}
             self.sis.doble_jugador.marcar_contacto(q, nuevo)
+            cuerpo = getattr(q, "ciclo_vida", None)
+            if not nuevo.get("doble_id") and isinstance(cuerpo, dict) and cuerpo.get("id"):
+                nuevo["vida_id"] = cuerpo["id"]
+            if getattr(q, "_vida_social_id", None):
+                nuevo["social_id"] = q._vida_social_id
             j.conocidos.append(nuevo)
             familia_origen.recortar(j.conocidos)
             self.son("pareja", cat="interfaz", vol=0.5)
@@ -331,6 +340,8 @@ class Charla:
             return self.sis.doble_jugador.no_responde(k)
         if k.get("familia_id"):
             return familia_origen.llamar(self, k)
+        if not CV.conocido(self, k):
+            return tr("Esta persona ha fallecido.")
         if k.get("ultimo") == self.dia:
             return tr('{nombre} ya te ha contado hoy todo lo que sabía.').format(nombre=(k['nombre']))
         alivio = AA.preparar(self)

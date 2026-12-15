@@ -1,7 +1,9 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
+from . import acceso_vehiculo, flota_local
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
+from . import puesto_fijo
 import math
 import random
 import time
@@ -9,12 +11,12 @@ import time
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
-from . import acciones_jugador, espiritu_estado as espiritu
-from . import guardado_idiomas
+from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
+from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
-from .adultos import Adultos
+from .adultos import Adultos, reparar_contacto
 from .azar import Azar
 from .entidades import Jugador, Objeto, Persona, Vehiculo
 from .extras import Extras
@@ -47,6 +49,9 @@ from .persecucion import Persecucion
 from .recompensas import Recompensas
 from .alquiler import Alquiler
 from . import desguace
+from . import movilidad_personal, equipo_especial, vigilancia_armas, agua_libre, trucos_ferrocarril
+from . import riesgos_persistentes, misiones_captura, misiones_seguimiento, risa_personaje, air_services
+from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto
 from .mochila import Mochila
 from .bolsa import Bolsa
 from .capo import Capo
@@ -178,10 +183,11 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mapas = app.mapas
         __import__("juego.mudanza", fromlist=["x"]).limpiar_mapas(self.mapas)     # la casa de la pareja de otra partida, fuera (mudanza.py)
         __import__("juego.constructor", fromlist=["x"]).limpiar_mapas(self.mapas)  # las parcelas y edificios de otra partida, fuera (constructor.py, issue 91)
+        premisas_identidad.limpiar_mapas(self.mapas)
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
-        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
+        __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.pesca = None
         self.interior = None
         self.explosiones = []
@@ -191,8 +197,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.t_logros = 5.0
         self.sirena_propia = None
         self.atracadas = {}
-        self.modelos = {m["id"]: m for m in self.datos["vehiculos"]}
-        from . import air_services
+        self.modelos = flota_local.Catalogo(((m["id"], m) for m in self.datos["vehiculos"]),
+                                             nombres=self.datos.get("nombres_flota_local"))
         air_services.ensure_models(self)
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
         self.orden_armas = [a["id"] for a in self.datos["armas"]]
@@ -227,7 +233,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.buceando = False
         self.aguante = 100.0            # fuerzas para nadar
         self.aire = 100.0               # aire que te queda buceando
-        from . import movilidad_personal
         movilidad_personal.iniciar(self)
         self.t_brazada = 0.0
         self.t_fondo = 0.0
@@ -311,9 +316,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.agenda_iniciar()            # la agenda del móvil y sus avisos (agenda.py, 1.8.3)
         self.ayudas_iniciar()            # la velocidad fija, la ráfaga con una pulsación y cómo va el fijado (ayudas_juego.py)
         self.trucos_iniciar()            # los trucos: sus armas y lo que se mueve solo (trucos.py)
-        from . import equipo_especial
         equipo_especial.registrar(self)
-        from . import vigilancia_armas
         vigilancia_armas.registrar(self)
         if guardado:
             self.cargar_dict(guardado)
@@ -328,7 +331,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.walkman_al_empezar()
         if self.veh_guardado:
             d = self.veh_guardado
-            v = self._veh_de_dict(dict(d, modelo=d.get("modelo")), self.j.x, self.j.y)
+            v = self.veh_guardado_de_dict(d)
             if d.get("mio"):
                 v.mio, v.mio_n = True, int(d["mio"]) if isinstance(d["mio"], (int, float)) else 1
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo
@@ -336,20 +339,17 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             v.red_guardado = d.get("red")                        # en un servidor, el número que tenía allí (enlinea.py, issue 94)
             self._subir(v, False, callar=True)
         elif not guardado and self.mundo.tipo == "mar" and not movilidad_personal.activo(self):
-            from . import agua_libre
             agua_libre.caer_al_agua(self, self.j.x, self.j.y)
-        from . import agua_libre
         if guardado:
             agua_libre.cargar(self, guardado)
             from . import vuelo_libre
             vuelo_libre.cargar(self, guardado)
         self._reponer_veh_fuera()
         self._reponer_mis_vehiculos()
-        for _ in range(int(self.j.guardaespaldas)):
+        for _ in range(0 if self.sis.posesion.vista_remota() else int(self.j.guardaespaldas)):
             self.crear_aliado()
-        if self.j.perro and self.mundo.tipo != "mar" and not self.j.perro_en_casa:
+        if self.j.perro and self.mundo.tipo != "mar" and not self.j.perro_en_casa and not self.sis.posesion.vista_remota():
             self.crear_perro()
-        from . import trucos_ferrocarril
         trucos_ferrocarril.cargar(self)
         from . import necesidades_npc, realismo_vehiculos, sucesion_laboral
         necesidades_npc.restaurar(self)
@@ -360,11 +360,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             ciclo_vida.estado(self)
         familia_cuidados.entrando_mapa(self)
 
-        from . import riesgos_persistentes
         riesgos_persistentes.cargar(self)
-        from . import misiones_captura
         misiones_captura.entrando(self)
-        from . import misiones_seguimiento
         misiones_seguimiento.entrando(self)
 
     def _reponer_veh_fuera(self):
@@ -492,7 +489,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def decir(self, texto, interrumpir=False):
         self.voz.detalle = self.cfg["detalle_voz"]
-        from . import teclado
         self.voz.decir(teclado.textos(self.cfg, self.app.mando.textos(texto)), interrumpir)      # con tus botones y tus teclas
 
     def son(self, nombre, xy=None, **kw):
@@ -568,14 +564,22 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self._pitido = self.mez.sonar(random.choice(ext["pitidos"]), vol=min(1., .35 + fuerza * .5), cat="interfaz")
 
     def pos(self):
+        control = posesion_estado.sistema(self)
+        host = control.posicion() if control is not None else None
+        if host is not None:
+            return host
         v = self.j.veh
         return (v.x, v.y) if v else (self.j.x, self.j.y)
 
     def frente(self):
         """Rumbo hacia el que mira el oyente."""
+        control = posesion_estado.sistema(self)
+        host = control.rumbo() if control is not None else None
+        if host is not None:
+            return host if movimiento_modos.preferencia(self) == "giro" else 0.0
         if self.j.veh:
             return self.oy_rumbo
-        if self.cfg["movimiento"] == "giro":
+        if movimiento_modos.preferencia(self) == "giro":
             return self.j.rumbo
         return 0.0
 
@@ -585,7 +589,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         modo = self.cfg["direcciones"]
         if modo == "reloj":
             return M.texto_reloj(M.norm180(rumbo - self.frente()))
-        if modo == "relativa" and (self.j.veh or self.cfg["movimiento"] == "giro"):
+        if modo == "relativa" and (self.j.veh or movimiento_modos.preferencia(self) == "giro"):
             return M.texto_relativo(M.norm180(rumbo - self.frente()))
         return tr("al ") + M.cardinal(rumbo)
 
@@ -633,18 +637,17 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return mejor[1] if mejor else None
 
     def lugar_al_alcance(self):
-        """El lugar con el que se trata al pulsar Intro. Al volante manda el destino del GPS si está a mano y, si no, una
-        salida por carretera: que otro lugar quede un par de metros más cerca no debe impedir salir de la localidad."""
-        j = self.j
-        mar = self.mundo.tipo == "mar"
+        """Al volante manda la puerta señalada al aparcar, luego el destino cercano y la carretera."""
+        if (puerta := acceso_vehiculo.puerta_gps(self)) is not None:
+            return puerta
+        j, mar = self.j, self.mundo.tipo == "mar"
         radio = 26 if mar else 16 if j.veh else 7
         l = self.lugar_cercano(radio)
         if l is None or not j.veh or mar:
             return l
         px, py = self.pos()
         cerca = sorted((q for q in self.mundo.lugares.values() if math.hypot(q.x - px, q.y - py) <= radio), key=lambda q: math.hypot(q.x - px, q.y - py))
-        g = self.gps
-        if g:
+        if (g := self.gps):
             for q in cerca:
                 if abs(q.x - g["dest"][0]) < 0.5 and abs(q.y - g["dest"][1]) < 0.5:
                     return q
@@ -660,15 +663,17 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         dest = self.lug(l.get("a_lugar")) if l.get("a_lugar") else None
         a = tr(' a {nombre}').format(nombre=(self.mapas[dest.mapa].nombre)) if dest is not None and dest.mapa in self.mapas else ""
         if l.tipo == "salida" and l.get("a_pie"):
-            return tr("Bájate del vehículo con F y pulsa Intro.") if v and not (l.get("puerta_interior") and self.truco_en_vehiculo_al_sitio()) else tr("Pulsa Intro.")
+            return tr("Bájate del vehículo con F y pulsa Intro.") if v and not (l.get("puerta_interior") and (self.mundo.tipo == "interior" or self.truco_en_vehiculo_al_sitio())) else tr("Pulsa Intro.")
         if l.tipo == "salida":
             if v:
                 return tr('Ya estás en el sitio: no hace falta acercarse más. Sin bajarte del vehículo, pulsa Intro para tomar la carretera{a}.').format(a=(a))
+            if not self.en_servidor:
+                return tr("Pulsa Intro para tomar la carretera a pie{a}.").format(a=a)
             return tr('Por esta carretera solo se sale en un vehículo: llega hasta aquí al volante y pulsa Intro sin bajarte. A pie se viaja en autobús, desde la estación.')
         if l.tipo in ("estacion", "tren", "tranvia", "aeropuerto"):
-            return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v else tr("Pulsa Intro para sacar el billete.")
+            return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para sacar el billete.")
         if l.tipo == "embarcadero":
-            return tr("Bájate del vehículo con F y pulsa Intro para elegir barco.") if v else tr("Pulsa Intro para elegir barco y zarpar.")
+            return tr("Bájate del vehículo con F y pulsa Intro para elegir barco.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para elegir barco y zarpar.")
         if l.tipo == "muelle":
             return tr('Pulsa Intro para atracar{v}.').format(v=(tr(' en') + a[2:] if a else ''))
         return ""
@@ -708,12 +713,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return escena.guardado(self.a_dict)
         from . import guardado_mundo
         px, py = guardado_mundo.preparar(self)
-        j = self.j.a_dict()
-        j["x"], j["y"] = px, py
-        j["mapa"] = self.mundo.id
-        if self.mundo.tipo == "recinto":                         # en el pabellón o la galería no se queda nadie: la partida te deja en su puerta
-            j["mapa"], j["x"], j["y"] = self.vuelta_arena()
-        j["guardaespaldas"] = sum(1 for p in self.personas if p.tipo == "aliado" and not p.muerto and not getattr(p, "de_banda", False))
+        j = guardado_mundo.jugador(self, px, py)
         d = {"version": FORMATO, "jugador": j, "reloj": self.reloj, "dia": self.dia, "momento": time.time(),
              "fallos": dict(self.fallos), "decisiones": dict(self.decisiones), "saltadas": list(self.saltadas),
              "completadas": list(self.completadas), "lluvia": self.lluvia, "atracadas": self.atracadas,
@@ -750,17 +750,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         interiores = combate_interiores.guardar(self)
         if interiores is not None:
             d["interiores_combate"] = interiores
-        from . import equipo_especial
         nubes = equipo_especial.guardar(self)
         if nubes is not None:
             d["equipo_nubes"] = nubes
-        from . import misiones_captura
         misiones_captura.guardar(self, d)
-        from . import misiones_seguimiento
         misiones_seguimiento.guardar(self, d)
-        from . import movilidad_personal
         d["movilidad_personal"] = movilidad_personal.guardar(self)
-        from . import agua_libre
         agua_libre.guardar(self, d)
         from . import vuelo_libre
         vuelo_libre.guardar(self, d)
@@ -783,10 +778,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return u
 
     def cargar_dict(self, d):
+        self.sis.posesion.invalidar_carga()
         d = migrar(d)
-        from . import misiones_captura
         misiones_captura.cargar(self, d)
-        from . import misiones_seguimiento
         misiones_seguimiento.cargar(self, d)
         jug = d.get("jugador", {})
         if isinstance(jug, dict):
@@ -801,8 +795,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 r.setdefault("dia_invitacion", -999)
                 if r.get("invitacion") is not None and not isinstance(r["invitacion"], dict):
                     r.pop("invitacion")
-                if r.get("contacto") is not None and not (isinstance(r["contacto"], dict) and r["contacto"].get("id")):
-                    r.pop("contacto")
+                reparar_contacto(r)                              # sus datos rotos fuera, y su nombre en la relación (adultos.py)
         genero.poner(self.j.genero)
         if self.j.personaje == "propio":
             registro.ocultar(self.j.nombre)
@@ -813,13 +806,14 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.saltadas = list(d.get("saltadas", []))
         self.id_partida = d.get("id_partida") or None        # quién es esta partida: así su guardado no pisa el de otra
         self.correr_fijo = bool(d.get("correr_fijo", False))     # si ibas corriendo con Mayúsculas, sigues corriendo
-        fecha = d.get("momento")
-        # si hace días que no juegas, al volver se te recuerda por dónde ibas
-        self.resumen_pendiente = isinstance(fecha, (int, float)) and time.time() - fecha > 2 * 86400
-        self.sis.mundo_abierto.al_cargar(fecha if isinstance(fecha, (int, float)) else None)      # tus negocios, mientras no estabas (mundo_abierto.py)
+        fecha = d.get("momento") if isinstance(d.get("momento"), (int, float)) else None      # cuándo se guardó, en segundos del ordenador
+        self.resumen_pendiente = fecha is not None and time.time() - fecha > 2 * 86400      # si hace días que no juegas, se te recuerda por dónde ibas
+        self.sis.mundo_abierto.al_cargar(fecha)                  # tus negocios, mientras no estabas (mundo_abierto.py)
+        self.sis.tiempo_real.al_cargar(fecha)                    # el reloj con la hora del ordenador, al abrirla (tiempo_real.py)
         self.mundo = self.mapas.get(self.j.mapa) or self.app.mundo
         self.j.mapa = self.mundo.id
-        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
+        self.mundo = self.sis.posesion.mapa_carga(d) or self.mundo
+        __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.veh_guardado = d.get("veh")
         self.veh_fuera = d.get("veh_fuera")
         self.mis_cargar(d)
@@ -839,8 +833,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             puntos = 0.0
         self.j.puntos_busqueda = 0.0 if self.cfg["sin_policia"] else puntos
         self.j.estrellas = 0
-        from . import agua_libre
-        if self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y):
+        if not self.sis.posesion.vista_remota() and (self.veh_guardado or not agua_libre.tierra_firme(self, self.j.x, self.j.y)):
             self.j.x, self.j.y = self.mundo.punto_libre(self.j.x, self.j.y)
         from . import trucos_armas
         if self.j.arma not in self.j.armas and not trucos_armas.pendiente(self, self.j.arma):
@@ -850,20 +843,17 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # una partida anterior a la vida con consecuencias: empieza en neutro, con su periodo de gracia y su aviso, una vez
         self._hon_cargada = not self.j.honra.get("v") and (len(self.j.propiedades) > 1 or self.dia > 2)
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
+        self.sis.premisas_epocas.restaurar()
         necesidades_npc.cargar(self, d.get("necesidades_npc"))
         realismo_vehiculos.cargar(self, d)
         combate_interiores.cargar(self, d.get("interiores_combate"))
-        from . import sucesion_laboral
         sucesion_laboral.cargar(self)
         from . import familia_cuidados
         familia_cuidados.cargar(self)
-        from . import equipo_especial
         equipo_especial.cargar(self, d.get("equipo_nubes"))
-        from . import movilidad_personal
         movilidad_personal.cargar(self, d.get("movilidad_personal"), original_jugador=d.get("jugador"))
         from . import guerras_persistentes
         guerras_persistentes.cargar(self)
-        from . import riesgos_persistentes
         riesgos_persistentes.cargar_estado(self)
         self.mud_colocar()                                       # si vives en casa de tu pareja, su casa vuelve a estar en el mapa (mudanza.py)
         __import__("juego.constructor", fromlist=["x"]).colocar(self, forzar=True)     # tus parcelas, tus obras y tus edificios, en el mapa (constructor.py, issue 91)
@@ -1001,7 +991,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return None
         # Al volante se va por carretera siempre que se pueda llegar así, aunque haya que cruzar más localidades: el
         # autobús parecía más corto, pero obliga a dejar el vehículo (y con el camión del trabajo, a perder la carga).
-        return (buscar("salida") if en_coche and not volando else None) or buscar()
+        return (buscar("salida") if en_coche and not volando else navegacion_partida.salida_teletransporte(self, mapa_dest)) or buscar()
 
     def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
         if mapa_id not in self.mapas:
@@ -1016,20 +1006,18 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
         from . import necesidades_npc, realismo_vehiculos, combate_interiores
         self.sis.historica.preparar_mapa(mapa_id)
+        gps_final, gps_marca, gps_auto, ruta_elegida = navegacion_partida.viaje_actual(self)
+        self._puesto_fijo = None
         self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
-        from . import misiones_captura
         misiones_captura.cambiar(self)
-        from . import air_services, riesgos_persistentes
         air_services.reset(self)
         riesgos_persistentes.guardar(self)
-        from . import sucesion_laboral
         sucesion_laboral.cambiar_mapa(self)
         from . import familia_cuidados
         familia_cuidados.cambiar_mapa(self)
         necesidades_npc.salir_mapa(self)
         realismo_vehiculos.cambiar_mapa(self)
-        from . import trucos_ferrocarril
         trucos_ferrocarril.guardar(self, cambio=True)
         from . import trucos_policia, trucos_conflictos, trucos_armas
         trucos_policia.guardar(self)
@@ -1043,9 +1031,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mis_al_cambiar_mapa(u)                             # y los que son tuyos, todos: cada uno donde lo dejaste
         self.chofer_al_cambiar_mapa()
         self.ultimo_veh = None
-        gps_final = self.gps.get("final") if self.gps else None
-        gps_marca = self.gps.get("final_marca") if self.gps else None      # ibas a un marcador de esa localidad (marcadores.py)
-        gps_auto = self.gps.get("auto") if self.gps else False
         for o in self.vehiculos:
             if o is not v:
                 o.callar()
@@ -1077,7 +1062,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.forzando = None
         self.gps = None
         self.guerra_retirada(callar=True)                       # una guerra de barrio no sigue desde otra localidad
-        por_mar = self.pol_por_mar(mapa_id)                     # huyendo por mar con el nivel más alto, la búsqueda sigue (persecucion.py)
+        busqueda = self.pol_al_salir(mapa_id)                   # la búsqueda al cambiar de localidad: por mar, sigue, un control o la frontera (persecucion.py)
         self._fin_persecucion()
         self.calle_cambio_mapa()
         self.vc_cambio_mapa()                                   # los fuegos, los bomberos y el coche remolcado (vehiculos_calle.py)
@@ -1086,8 +1071,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         antes_mapa = self.mundo.id
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
-        if por_mar:
-            self.pol_seguir_por_mar(por_mar)
+        if busqueda:
+            self.pol_al_llegar(busqueda)
         if v:
             v.x, v.y = x, y
             v.vel = 0.0
@@ -1097,7 +1082,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.oy_rumbo = v.rumbo
             self.preparar_conduccion()
         else:
-            from . import agua_libre
             j.x, j.y = ((x, y) if agua_libre.tierra_firme(self, x, y)
                         else self.mundo.punto_libre(x, y))
         for p in self.personas:
@@ -1126,7 +1110,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         familia_cuidados.entrando_mapa(self)
         self.eventos.emitir("mapa_cargado")
         if gps_final and self.lug(gps_final) and (not self.gps or (self.gps["auto"] and not gps_auto)):      # tu viaje sigue, aunque la misión haya marcado lo suyo
-            self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True)
+            self.gps_a_lugar(self.lug(gps_final), auto=gps_auto, callar=True, elegido=ruta_elegida)
             if gps_marca:
                 self.marc_al_cambiar_mapa(gps_marca)
             self.repetir_gps_suave()
@@ -1157,6 +1141,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr('Te quedas a la deriva hasta que un pesquero te recoge medio ahogad[o|a] y te deja en {nombre}. Salud {int}.').format(nombre=(dest.nombre), int=(int(j.salud))))
 
     def al_entrar(self):
+        self.sis.posesion.restaurar()
         if self.sis.infancia.bloquear():
             return
         self.salir_interior()
@@ -1166,6 +1151,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             menus_juego.intro(self)
 
     def tecla(self, ev):
+        if self.sis.posesion.tecla(ev):
+            return
         if self.sis.espiritu_acciones.tecla(ev):
             return
         if self.sis.infancia.bloquear():
@@ -1182,7 +1169,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         from . import vehicle_conversion
         if vehicle_conversion.tecla(self, ev):
             return
-        from . import movilidad_personal, agua_libre
         if movilidad_personal.tecla(self, ev) or agua_libre.tecla(self, ev):
             return
         if self.caida and self.tecla_caida(ev):                  # en el aire, con el paracaídas (acrobacias.py)
@@ -1197,6 +1183,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             __import__("juego.aprender_teclas", fromlist=["x"]).abrir(self)      # cada tecla dice lo que hace, sin hacerlo (1.8.3)
         elif k == pygame.K_F1:
             mj.ayuda_teclas(self.app, "coche" if j.veh else "pie", bool(getattr(ev, "mando", False)))      # con el mando, primero el mando
+        elif ev.mod & pygame.KMOD_ALT and self.sis.radio_propia.tecla_alt(k):
+            pass                                                 # Alt R, Alt punto y Alt coma: la radio y tu música (radio_propia.py)
         elif k == pygame.K_c:
             self.donde(mayus)
         elif k == pygame.K_v:
@@ -1262,7 +1250,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.baliza_radar()
         elif k == pygame.K_F6:
             ops = ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"]
-            self.cfg["radar_filtro"] = ops[(ops.index(self.cfg["radar_filtro"]) + 1) % len(ops)]
+            self.cfg["radar_filtro"] = ops[(ops.index(self.cfg["radar_filtro"]) + (-1 if mayus else 1)) % len(ops)]      # Mayúsculas F6, hacia atrás
             self.radar_lista = []
             self.decir(tr("Radar: ") + {"todo": tr("todo"), "lugares": tr("solo lugares"), "vehiculos": tr("solo vehículos"), "personas": tr("solo personas"), "objetos": tr("solo objetos"), "marcadores": tr("solo tus marcadores")}[self.cfg["radar_filtro"]], True)
         elif k == pygame.K_F2:
@@ -1289,10 +1277,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.voz.repasar_extremo(k == pygame.K_PAGEDOWN)
         elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD) and ev.mod & pygame.KMOD_SHIFT:
             self.voz.repasar_mensajes({pygame.K_PAGEUP: -1, pygame.K_PAGEDOWN: 1}.get(k, 0))      # los del chat y del servidor, aparte
-        elif k == pygame.K_PAGEUP:
-            self.voz.repasar(-1)
-        elif k == pygame.K_PAGEDOWN:
-            self.voz.repasar(1)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            self.voz.repasar(-1 if k == pygame.K_PAGEUP else 1)
         elif k == pygame.K_PERIOD:
             self.voz.repasar(0)
         elif k == pygame.K_q:
@@ -1300,7 +1286,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if not mayus or not objetivos_mision.menu(self):
                 self.fijar(any_=mayus)
         elif k == pygame.K_SPACE:
-            from . import trucos_contacto
             if trucos_contacto.espacio(self, ev):
                 pass
             elif self.pesca:
@@ -1314,7 +1299,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             elif j.veh and (j.veh.modelo.get("sirena") or (self.res_cubierto() and not j.veh.modelo.get("vuela") and not j.veh.modelo.get("barco"))):
                 self.alternar_sirena()
             elif not j.veh:
-                from . import risa_personaje
                 risa_personaje.accion(self, 'grito')
             else:
                 self.decir(tr("La tecla P pesca cuando estás en el mar y enciende la sirena en los vehículos de emergencias, y en tu coche durante un encargo especial de la reserva."), True)
@@ -1354,15 +1338,25 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.son("agacharse" if j.agachado else "levantarse")
                 self.decir(tr("Te agachas.") if j.agachado else tr("Te levantas."), True)
         elif k == pygame.K_0:
-            self.enfundar_arma()
+            if getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+                if not j.veh or not puesto_fijo.alternar_techo(self):
+                    self.enfundar_arma()
         elif pygame.K_1 <= k <= pygame.K_9:
             self.elegir_arma(k - pygame.K_1)
         elif k == pygame.K_COMMA:
             self.elegir_arma(None, -1 if mayus else 1)
         elif k == pygame.K_f:
+            simple = not (mayus or ctrl or ev.mod & pygame.KMOD_ALT)
+            if puesto_fijo.sentado(self):
+                if simple and getattr(ev, "nueva_pulsacion", True):
+                    puesto_fijo.salir(self)
+                return
             if mayus and self.en_servidor and not self.j.veh:    # en un servidor: sacar a otro jugador de su vehículo
                 if not self.sv_asaltar_cerca():
                     self.decir(tr("No hay ningún jugador al volante a tu lado."), True)
+            elif simple and self.j.veh is None and puesto_fijo._ubicacion(self):
+                if getattr(ev, "nueva_pulsacion", True):
+                    self.entrar_salir(asiento=True)
             else:
                 self.entrar_salir()
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -1370,7 +1364,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k == pygame.K_h and mayus:
             self.rendirse()
         elif k == pygame.K_e and not mayus and self.truco("robar_objetivo"):
-            from . import trucos_robo
             if not trucos_robo.objetivo(self):
                 if j.veh:
                     self.tecla_coche(ev, mayus)
@@ -1392,9 +1385,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.son("salpicadura", vol=0.8)
         self.decir((antes + " " if antes else "") + tr("Estás en el agua. Nadas con las flechas. La X te sumerge para bucear y te vuelve a sacar. "
                    "Para subir a un barco, acércate y pulsa F. Si llegas nadando a un muelle, sales a tierra. No te quedes sin fuerzas: la V te dice cuántas te quedan."))
-
     def _fin_agua(self):
         self.nadando = self.buceando = False
+        movimiento_modos.detener(self)
         self._agua_profundidad = 0.
         self._agua_entrada = None
         self.propulsor_sonido(False)
@@ -1418,7 +1411,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.decir(tr("Aún no has recuperado el aliento."), True)
         else:
             self.buceando = True
-            from . import agua_libre
             self._agua_profundidad = agua_libre.PROFUNDIDAD
             self.t_fondo = 5.0
             self.son("salpicadura", vol=0.6, tono=0.7)
@@ -1432,7 +1424,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.decir(tr("Te sumerges. Aguantas la respiración una media hora de reloj de arena: unos treinta segundos. Con la X vuelves a subir."), True)
 
     def nadar(self, dt):
-        from . import agua_libre
         return agua_libre.nadar(self, dt)
 
     def alternar_lento(self):
@@ -1457,6 +1448,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
 
     def _paso_lento(self, dt):
         """Gasta o recupera la concentración. Devuelve el tiempo de mundo que corresponde a este fotograma."""
+        if self.sis.posesion.activa():
+            return self.truco_tiempo(dt)
         j = self.j
         if self.truco("velocidad_mundo"):
             # Este control persistente es independiente de la concentración
@@ -1544,7 +1537,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif k in (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d):
             base = {pygame.K_w: 0, pygame.K_d: 90, pygame.K_s: 180, pygame.K_a: 270}[k]
             self.mirar((base + self.frente()) % 360)
-        elif self.cfg["movimiento"] == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
+        elif movimiento_modos.preferencia(self) == "giro" and k in (pygame.K_LEFT, pygame.K_RIGHT):
             j.rumbo = (round(j.rumbo / 45.0) * 45 + (45 if k == pygame.K_RIGHT else -45)) % 360
             self.app.son("menu_mover")
             self.decir(M.cardinal(j.rumbo).capitalize(), True)
@@ -1566,7 +1559,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             else:
                 self.hablar()
         elif k == pygame.K_h:
-            from . import risa_personaje
             risa_personaje.accion(self, 'risa')
 
     # ------------------------------------------------------------- información
@@ -1584,7 +1576,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             t += tr(' Coordenadas: {int} este, {int2} norte, en una ciudad de {int3} por {int4} metros.').format(int=(int(x)), int2=(int(y)), int3=(int(self.mundo.ancho)), int4=(int(self.mundo.alto)))
         l = self.lugar_cercano(16)
         if l:
-            t += " " + self.situar(l.x, l.y, l.nombre) + "."
+            t += " " + self.situar(l.x, l.y, l.nombre) + "." + puesto_fijo.aviso(self, l)
         self.decir(t, True)
 
     def estado(self):
@@ -1606,6 +1598,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             t += tr('Concentración {int} por ciento. ').format(int=(int(j.foco)))
         if self.nadando:
             t += tr('Estás {v}. Fuerzas {int} por ciento, aire {int2}. ').format(v=(tr('buceando') if self.buceando else tr('nadando')), int=(int(self.aguante)), int2=(int(self.aire)))
+        if estado_puesto := puesto_fijo.estado(self):
+            t += estado_puesto + " "
         t += tr("Arma: ") + a["nombre"]
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             from .combate import municion_txt
@@ -1722,12 +1716,13 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         No sustituye las colisiones ni la marcha normal. Las flechas de giro
         conservan su función y ninguna otra pantalla puede mover al personaje.
         """
-        from . import agua_libre
         flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
+        if ev.key in flechas and puesto_fijo.quieto(self):
+            return True
         if (ev.key not in flechas or self.j.veh or self.caida or self.nadando
                 or (self.mundo.tipo == "mar" and not agua_libre.tierra_firme(self))
                 or self.transicion or self.j.salud <= 0
-                or not self.app.pila or self.app.pila[-1] is not self
+                or movimiento_modos.controlador(self) is None
                 or self.en_servidor or self.online_activo() or self.es_anfitrion()
                 or getattr(self.app, "enlace", None) is not None
                 or not self.truco("pasos_manuales_libres")):
@@ -1756,7 +1751,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             pendiente -= dt
             usado += dt
             if (self.mundo is not mapa or self.j is not jugador or self.app.partida is not self
-                    or not self.app.pila or self.app.pila[-1] is not self or self.j.veh
+                    or movimiento_modos.controlador(self) is None or self.j.veh
                     or self.transicion or self.caida or self.nadando or self.j.salud <= 0
                     or not self.truco("pasos_manuales_libres") or self.en_servidor
                     or self.online_activo() or self.es_anfitrion() or getattr(self.app, "enlace", None) is not None):
@@ -1772,11 +1767,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie() * self.vc_factor_pie())
 
     def caminar(self, dt, manual=False):
-        from . import equipo_especial
+        if puesto_fijo.quieto(self):
+            return
         if equipo_especial.incapacitado(self, self.j):
             return
         j = self.j
-        t = self.app.teclas
+        t = movimiento_modos.entrada(self, self.app.teclas)
         credito = getattr(self, "_paso_manual_credito", None)
         if credito and not manual:
             flechas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT}
@@ -1870,7 +1866,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             return
 
         def libre(x, y):                                         # un vehículo parado tampoco se atraviesa (vehiculos_calle.py)
-            from . import agua_libre
             return agua_libre.transitable_pie(self, x, y) and self.vc_bloquea(x, y, ox, oy) is None
         if libre(nx, ny):
             movido = paso
@@ -1909,7 +1904,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if movido <= 0:
             return
         j.stats["metros_pie"] += movido
-        from . import agua_libre
         if self.mundo.tipo == "mar" and agua_libre.agua_real(self):
             agua_libre.caer_al_agua(self, j.x, j.y)
             return
@@ -2001,13 +1995,14 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.decir(tr("Correr.") if self.correr_fijo else tr("Andar."), True)
 
     def actualizar(self, dt):
+        self.sis.posesion.vigilar()
+        if getattr(self, "_puesto_techo", None) is not None:
+            puesto_fijo.techo(self)
         if self.sis.infancia.bloquear():
             return
         if getattr(self, "_seguimiento_pendiente", None):
-            from . import misiones_seguimiento
             misiones_seguimiento.entrando(self)
         if getattr(self, "_captura_pendiente", None):
-            from . import misiones_captura
             misiones_captura.entrando(self)
         from . import ciclo_vida
         if ciclo_vida.procesar_muerte(self):
@@ -2055,10 +2050,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # puede dispararse incluso con dt=0. Tus mandos conservan su tiempo.
         if dt > 0:
             from . import realismo_vehiculos
-            from . import riesgos_persistentes
             riesgos_persistentes.antes(self)
             realismo_vehiculos.antes(self, dt)
-            from . import equipo_especial
             equipo_especial.paso(self, dt)
             if self.acompanante:
                 from . import sistemas
@@ -2075,8 +2068,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         elif tiempo_mundo:
             from . import trucos_mundo
             trucos_mundo.volar_sincronizar(self)                  # poner o quitar el vuelo propio también responde con el mundo parado
-        from . import movilidad_personal, agua_libre
-        vuelo_personal = self.sis.espiritu_acciones.mover(dt_jugador)
+        vuelo_personal = self.sis.posesion.mover(dt) or self.sis.espiritu_acciones.mover(dt_jugador)
         if not vuelo_personal:
             agua_libre.paso(self, dt_jugador)
             vuelo_personal = movilidad_personal.paso(self, dt_jugador)
@@ -2108,7 +2100,6 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.actualizar_persecucion(dt)                      # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
         self.actualizar_combate(dt_jugador)
         self.eventos.emitir("jugador", dt=dt_jugador)
-        from . import trucos_ferrocarril
         trucos_ferrocarril.paso(self, dt_jugador)
         if dt == 0:
             self.actualizar_tuneo(dt_jugador)                    # el sonido del motor propio se apaga también con el mundo parado
@@ -2203,6 +2194,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if not espiritu.observador(self):
             trucos_trabajos.paso(self)
         ciclo_vida.procesar_muerte(self)
+        self.sis.posesion.vigilar()
 
     def _situar_oyente(self, forzar=False):
         """Contexto acústico; nunca modifica la posición física ni avanza el mundo."""
@@ -2242,52 +2234,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 self.mez.altura = min(110.0, 20.0 + self.caida["alt"] * 0.15)
 
     def _tiempo(self, dt):
-        minuto_antes = int(self.reloj)
-        antes = int(self.reloj // 60)
-        minutos = dt * self.ritmo_reloj()
-        self.reloj += minutos
-        if not espiritu.en_espiritu(self):
-            self.pasar_necesidades(minutos)
-        self.pasar_perro(minutos)
-        from . import necesidades_npc
-        necesidades_npc.avanzar(self, minutos)
-        from . import justicia_npc
-        justicia_npc.avanzar(self, minutos)
-        from . import ciclo_vida, familia_cuidados
-        ciclo_vida.paso(self, minutos)
-        familia_cuidados.avanzar(self, minutos)
-        self.eventos.emitir("tiempo", minutos=minutos, dt=dt)    # la lotería, las ventanillas y lo que escuche (eventos.py)
-        if self.en_servidor:
-            self.reloj = min(self.reloj, 1439.9)                 # en un servidor, el día lo cambia el servidor para todos a la vez
-        elif self.reloj >= 1440:
-            self.reloj -= 1440
-            self._avanzar_dia()
-        if self.j.relaciones and int(self.reloj) != minuto_antes and not self.en_servidor:
-            from . import encuentros                             # una invitación a salir: el móvil suena si no molesta (1.7.7)
-            encuentros.avisar_llamada(self)
-        hora = int(self.reloj // 60)
-        if hora != antes:
-            r = 1.0 if self.en_servidor or self.cl_activo() else random.random()     # y también si llueve (con el tiempo variado, lo decide clima.py)
-            if self.cl_activo():
-                self.cl_hora()
-            if self.lluvia and r < 0.4:
-                self.lluvia = False
-                self.son("pajaro", cat="ambiente")
-                self.decir(tr("Deja de llover."))
-            elif not self.lluvia and r < 0.08:
-                self.lluvia = True
-                self.son("trueno", cat="ambiente")
-                self.decir(tr("Empieza a llover. El asfalto mojado alarga las frenadas."))
-            # las horas del día también se oyen
-            h = hora % 24
-            if h == 7:
-                self.son("gallo" if self.mundo.tipo != "mar" else "gaviota", cat="ambiente", vol=0.6)
-                self.decir(tr("Amanece."))
-            elif h == 21:
-                self.son("buho" if self.mundo.tipo != "mar" else "sirena_barco", cat="ambiente", vol=0.5)
-                self.decir(tr("Anochece."))
-            elif h == 0 and self.mundo.tipo != "mar":
-                self.son("campanadas", cat="ambiente", vol=0.5)
+        reloj_juego.avanzar(self, dt)
 
     def _avanzar_dia(self):
         """Avanza el calendario local salvo durante el día de la marmota."""
@@ -2312,12 +2259,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         pensiones.dia(self)
         sucesion_laboral.dia(self)
         from .rehabilitacion import restaurado
-        total = 0
+        ingresos = {}
         for pid in self.j.propiedades:
             l = self.lugares.get(pid)
             if l and (l.tipo == "negocio" or restaurado(self, l)):
-                total += int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # incluye los negocios restaurados y los factores nuevos de 1.8.6
-        self.repartir_ingresos_negocios(total)
+                ingresos[pid] = int(self.ingreso_negocio(l) * self.sis.apagones.factor_negocio(l) * self.sis.negocios.factor(l) * self.sis.desgaste.factor_negocio(l) * self.sis.clientela.factor(l) * self.sis.negocios_mas.factor(l))      # incluye los negocios restaurados y los factores nuevos de 1.8.6
+        NL.repartir(self, ingresos)
         self.cobrar_banco()
         self.ingresos_territorios()
         from . import locales
@@ -2439,10 +2386,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if b["id"] != self.barrio_act:
             primera = self.barrio_act is None
             self.barrio_act = b["id"]
-            nuevo = b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
+            nuevo = not posesion_estado.activa(self) and b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
             if nuevo:
                 j.barrios_vistos.append(b["id"])
-            if self.cfg["anunciar_barrios"] and not primera:
+            if self.cfg["anunciar_barrios"] and not primera and not self.piloto_calla("barrios"):      # con el piloto, según Opciones
                 # la primera vez que pisas un barrio, además del nombre, cómo es
                 if nuevo and self.cfg["describir_zonas"] and b.get("descripcion"):
                     self.decir(tr('Entras en {nombre} por primera vez. {barrio_desc}').format(nombre=(b['nombre']), barrio_desc=(self.barrio_desc(b))))
@@ -2498,7 +2445,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             d = math.hypot(l.x - x, l.y - y)
             if d <= radio and (mejor is None or d < mejor[0]):
                 mejor = (d, l)
-            alc = 160 * self.ast_alcance_mar() if self.mundo.tipo == "mar" else 48      # de noche, con las luces del astillero, más lejos
+            alc = 160 * (1 if posesion_estado.activa(self) else self.ast_alcance_mar()) if self.mundo.tipo == "mar" else 48      # de noche, con las luces del astillero, más lejos
             if d < alc + 7 and self.cfg["localizador"]:
                 activos.add(l.id)
                 if l.id not in self.canales_lugar:
@@ -2523,18 +2470,18 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     self.canales_lugar[clave] = self.son("loc_mision", xy=(l.x, l.y), bucle=True, ref=6, maxd=80, vol=0.9, cat="ambiente")
         for k in [k for k in self.canales_lugar if k not in activos]:
             self.canales_lugar.pop(k).parar()
-        nuevo = self.lugar_al_alcance() if mejor else None
+        nuevo = self.lugar_al_alcance() if mejor or j.veh and self.gps else None
         if nuevo is not self.lugar_act:
             self.lugar_act = nuevo
             if nuevo:
-                if nuevo.id not in j.visitados and self.mundo.tipo not in ("recinto", "interior"):
+                if not posesion_estado.activa(self) and nuevo.id not in j.visitados and self.mundo.tipo not in ("recinto", "interior"):
                     j.visitados.append(nuevo.id)
                 if self.cfg["anunciar_lugares"]:
                     extra = ""
                     if nuevo.id in marcas and (m := self.mision_en_lugar(nuevo.id)) is not None:     # foro 960: sin misión, como un sitio más
                         aviso = self.mision_vehiculo_txt(m)      # antes de aceptarla: si te dan vehículo, si hay que traerlo o si puedes elegir
                         extra = __import__("juego.mision_al_entrar", fromlist=["x"]).anuncio_txt(self, m, aviso)     # según la opción: empezarla o elegir (1.8.4, foro)
-                    elif j.veh and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
+                    elif j.veh and not self.truco_en_vehiculo_al_sitio() and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
                         extra = ""
                     elif nuevo.tipo == "salida":
                         extra = " " + self.pista_de_llegada(nuevo)
@@ -2542,9 +2489,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                         extra = tr(" Pulsa Intro.")
                     elif nuevo.tipo != "monumento" or self.es_iglesia_activa(nuevo) or self.es_ciudad_activa(nuevo) or self.es_trabajo_mundo(nuevo) or self.es_museo_activo(nuevo) or self.es_juzgado_activo(nuevo) or self.alc_es_despacho(nuevo):
                         extra = tr(" Pulsa Intro para entrar.")
-                    if not j.veh and nuevo.id not in marcas:
+                    if (not j.veh or self.truco_en_vehiculo_al_sitio()) and nuevo.id not in marcas:
                         extra = __import__("juego.nochevieja", fromlist=["x"]).anuncio_txt(self, nuevo) or extra     # en Nochevieja, la plaza (1.8.4, foro)
-                    self.decir(nuevo.nombre + "." + extra)
+                    self.decir(nuevo.nombre + "." + extra + puesto_fijo.aviso(self, nuevo))
         # objetos: bucle localizador y recogida automática del dinero
         for o in list(self.objetos):
             d = o.dist(x, y)
@@ -2634,8 +2581,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             s = random.choice(ops)
             self.son(s, xy=pos, ref=10, maxd=80, cat="ambiente", vol=0.7)
 
-    # ---------------------------------------------------------------- poblar
     def _poblar(self):
+        self.sis.rutinas_vehiculos.poblar()
         from . import necesidades_npc
         from . import vigilancia_bugs
         j = self.j
@@ -2643,7 +2590,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         m = self.mundo
         noche = self.es_noche()
         for v in list(self.vehiculos):
-            if vigilancia_bugs.conservar(self, v):
+            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v) or self.sis.vuelos_npc.conserva(v):
                 continue
             if v is getattr(getattr(self, "_tr_ferro_cabina", None), "_tr_vehiculo_vuelo", None):
                 continue
@@ -2653,8 +2600,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if (v.ia == "trafico" and d > 240) or (v.ia in ("aparcado", None) and d > 170) or \
                (v.ia == "policia" and (d > 330 or (j.estrellas == 0 and d > (260 if getattr(v, "ronda", False) or getattr(v, "auxilio", None) else 110)))) or (v.ia == "trafico" and v.t_parado > 15 and d > 50) or (v.ia == "trafico" and v.t_parado > 40):   # un atasco eterno se disuelve
                 self.quitar_vehiculo(v)
+        veteranos = self.sis.veteranos_campanas.poblar()
         for p in list(self.personas):
-            if p.tag and not p.muerto:
+            if p in veteranos or p.tag and not p.muerto:
                 continue
             if necesidades_npc.conservar(self, p) or vigilancia_bugs.conservar(self, p):
                 continue
@@ -2673,6 +2621,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 bx, by = x + math.sin(a) * d, y + math.cos(a) * d
                 if m.transitable(bx, by):
                     ids = [i for i in m.barrios[0]["vehiculos"] if i in self.modelos] or ["lancha"]
+                    ids = flota_local.trafico(self, ids, "agua")
                     v = Vehiculo(self.modelos[random.choice(ids)], bx, by, 0, "barco")
                     v.ocupado = True
                     v.rumbo = random.uniform(0, 360)
@@ -2698,19 +2647,21 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if math.hypot(pos[0] - x, pos[1] - y) > 90 and m.cruce(pos[0], pos[1], 14) is None and \
                all(o.dist(pos[0], pos[1]) > 25 for o in self.vehiculos):
                 ids = [i for i in m.barrio(pos[0], pos[1])["vehiculos"] if i in self.modelos and not self.modelos[i].get("ferroviario") and self.mt_en_calle(i)] or ["utilitario"]
+                ids = flota_local.trafico(self, ids, "tierra")
                 v = Vehiculo(self.modelos[random.choice(ids)], pos[0], pos[1], d, "trafico")
                 v.ocupado = True
                 v.vel = v.vel_obj = random.uniform(9, 13)
                 self.vehiculos.append(v)
         # coches aparcados
-        mios = [v for v in self.vehiculos if getattr(v, "mio", False)]
+        mios = [(v.x, v.y) for v in self.vehiculos if getattr(v, "mio", False)]
         for pl in m.aparcados:
             if pl["id"] in self.plazas_activas or pl["id"] in self.plazas_usadas:
                 continue
             if abs(pl["x"] - x) < 130 and abs(pl["y"] - y) < 130:
-                if any(o.dist(pl["x"], pl["y"]) < 5 for o in mios):      # en esa plaza hay aparcado un vehículo tuyo
+                if desguace.plaza_tapada(pl, mios):                    # en esa plaza hay aparcado un vehículo tuyo
                     continue
                 ids = [i for i in m.barrio(pl["x"], pl["y"])["vehiculos"] if i in self.modelos and not self.modelos[i].get("ferroviario") and self.mt_en_calle(i)] or ["utilitario"]
+                ids = flota_local.trafico(self, ids, "tierra")
                 mod = desguace.modelo_de_plaza(self, pl, ids, m.id)      # cada día, otro: los caros, menos (desguace.py)
                 if mod is None:                                          # hoy esta plaza amanece vacía
                     self.plazas_usadas.add(pl["id"])
@@ -2736,8 +2687,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 v.plaza = clave
                 self.plazas_activas[clave] = v
                 self.vehiculos.append(v)
-        # peatones
-        n = sum(1 for p in self.personas if p.tipo in ("civil", "banda") and not p.tag and not p.muerto)
+        n = sum(1 for p in self.personas if p.tipo in ("civil", "banda") and not p.tag and not p.muerto and p not in veteranos)
         tope = max(1, round((max(1, m.peatones // 3) if noche else m.peatones) * self.azar_factor("peatones")))
         if self.lluvia:
             tope = max(1, tope // 2)
@@ -2793,23 +2743,20 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sv_quitado(v)
         v.callar()
         v.muerto = True
+        self.sis.vuelos_npc.terminar(v)
         if v.plaza is not None:
             self.plazas_activas.pop(v.plaza, None)
         if v in self.vehiculos:
             self.vehiculos.remove(v)
         if self.objetivo is v:
             self.objetivo = None
-
     def silenciar(self):
         """Detiene todos los sonidos del mundo (al salir de la partida)."""
-        from . import risa_personaje
         risa_personaje.cerrar(self)
-        from . import agua_libre, movilidad_personal
         agua_libre.silenciar(self)
         movilidad_personal.silenciar(self)
         from . import seguimiento_remoto
         seguimiento_remoto.cerrar(self)
-        from . import air_services
         air_services.reset(self)
         from . import incendios_persistentes
         incendios_persistentes.stop_audio(self)

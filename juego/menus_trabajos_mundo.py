@@ -54,7 +54,7 @@ def _opciones_contrato(p, ident, refrescar):
 # ====================================================================== la mina
 def menu_mina(p, l, mina):
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
 
     def titulo():
@@ -131,7 +131,7 @@ def menu_mina(p, l, mina):
 # ====================================================================== el campo
 def menu_campo(p, l, campo):
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
     jefe = str(campo.get("jefe", ""))
 
@@ -271,7 +271,7 @@ def opciones_ferry(p, l, refrescar=None):
             def f():
                 if p.j.estrellas:
                     return _no(p, tr("En el control de embarque hay un agente mirando una foto tuya. Hoy no viajas."))
-                if p.j.veh:
+                if p.j.veh and not p.truco_en_vehiculo_al_sitio():
                     return _no(p, tr("Bájate del vehículo: el ferry de las islas solo lleva pasaje."))
                 if falta > AJ("ferry_espera_max") * 60:
                     return _no(p, tr("Esa sale dentro de mucho. Elige una más cercana."))
@@ -326,7 +326,7 @@ def opciones_ferry(p, l, refrescar=None):
 
 def menu_terminal(p, l):
     app = p.app
-    if p.j.veh:
+    if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
     m = Menu(app, lambda: tr("{nombre}. Son las {hora}. Tienes {dinero} euros").format(nombre=l.nombre, hora=p.hora_txt(), dinero=p.j.dinero),
              lambda: opciones_ferry(p, l, lambda: m.refrescar(False)))

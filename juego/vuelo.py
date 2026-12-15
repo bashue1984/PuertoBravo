@@ -15,6 +15,7 @@ Hasta ahora volar era ir por encima de todo, y cambiar de localidad, un salto de
 
 Todo lo que es un número o una frase está en los datos (vida.json: vuelo, aeronaves y mapa_aire).
 """
+from . import acceso_vehiculo
 from .i18n import tr
 import math
 import random
@@ -31,6 +32,7 @@ from . import air_services
 from . import trucos_robo
 from . import calle
 from . import trucos_trabajos
+from . import vuelo_actor_estado as VE, equipo_aereo_actor as EA
 
 AJ = Ajustes("vuelo", {
     # dentro de una localidad
@@ -145,6 +147,8 @@ def configurar(datos):
 def aeronave(modelo):
     """Cómo vuela un modelo: lo que digan los datos o, si no está, algo razonable sacado de su velocidad."""
     a = AERONAVES.get(modelo.get("id"))
+    if not a and modelo.get("familia_local") in AERONAVES:
+        a = dict(AERONAVES[modelo["familia_local"]], id=modelo["id"])
     if a:
         return a
     return {"id": modelo.get("id"), "crucero": max(60.0, float(modelo.get("vel_max", 46)) * 3.6), "alt_crucero": 600.0, "techo": 1200.0, "autonomia": 300.0, "ascenso": 10.0, "pista": False}
@@ -259,7 +263,7 @@ class Vuelo:
 
     def vuelo_alt(self):
         """A qué altura va el jugador, en metros; 0 si no vuela o está en tierra."""
-        v = self.j.veh
+        v = VE.vehiculo(self) or self.j.veh
         if v is None:
             from . import movilidad_personal
             return movilidad_personal.altura(self)
@@ -316,16 +320,18 @@ class Vuelo:
         t += tr(": con este aparato hace falta una pista, la de un aeropuerto o un aeródromo.") if a["pista"] else tr(" sobre una calle, un helipuerto o un espacio abierto.")
         if self.vuelo_con_combustible():
             t += tr(' Combustible, {int} por ciento.').format(int=(int(v.queroseno)))
+        if self.cfg["torre_h"] == "torre":
+            t += tr(" La H abre la radio con la torre de control.")
         return t + tr(" En el borde de la localidad, o con Intro en un helipuerto o un aeropuerto, empiezas una travesía a otra localidad.")
 
     # ------------------------------------------------------------------ volar dentro de una localidad
-    def vuelo_controles(self, v, dt, t):
+    def vuelo_controles(self, v, dt, t, *, actor=None):
         """Cada fotograma, antes de mover el aparato: despegue, altura, combustible y motor parado. Devuelve las teclas
         que valen (en tierra o aterrizando, ninguna de las de moverse)."""
         self.vuelo_prep(v)
         if agua_libre.en_agua(self, v) and v.fase != "despegue":
             if pygame.K_d in t:
-                vuelo_libre.despegar(self, v)
+                vuelo_libre.despegar(self, v, actor=actor)
             if agua_libre.en_agua(self, v) and v.fase != "despegue":
                 return t
         a = aeronave(v.modelo)
@@ -336,7 +342,7 @@ class Vuelo:
         if fase == "tierra":
             v.alt = 0.0
             if pygame.K_d in t:
-                vuelo_libre.despegar(self, v)
+                vuelo_libre.despegar(self, v, actor=actor)
                 return sin
             if any(k in t for k in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)) and not vuelo_libre.motor_disponible(self, v, avisar=True):
                 v.vel = 0.0
@@ -372,13 +378,13 @@ class Vuelo:
             if int(antes // paso) != int(v.alt // paso):
                 self._tono_alt(v.alt, a["techo"])
             if v.alt <= 0:
-                self._vuelo_toca_tierra(v)
+                self._vuelo_toca_tierra(v, actor=actor)
             return sin
         if fase == "sin_motor":
             v.alt = max(0.0, v.alt - AJ("planeo") * dt)
             v.vel = max(v.vel - 2.5 * dt, min(v.vel, 14.0))
             if v.alt <= 0:
-                self._vuelo_caida(v)
+                self._vuelo_caida(v, actor=actor)
             return frozenset(k for k in t if k not in (pygame.K_UP,))
         if fase == "caida_libre":
             return sin
@@ -433,17 +439,20 @@ class Vuelo:
         campos = [l for l in self.mundo.lugares.values() if l.tipo in CAMPOS and (not pista or l.tipo == "aeropuerto") and math.hypot(l.x - v.x, l.y - v.y) <= r]
         return min(campos, key=lambda l: math.hypot(l.x - v.x, l.y - v.y)) if campos else None
 
-    def vuelo_aterrizar(self, v):
+    def vuelo_aterrizar(self, v, *, actor=None):
         """La F en el aire. Devuelve True si se ha encargado (aterriza, o dice por qué no)."""
         self.vuelo_prep(v)
         if not vuelo_libre._finito(v.alt) or v.alt <= 0:
             return False
-        hiper = (self.cfg["vuelo_descenso"] == "hiperimpulso" and hiperimpulso.disponible(self)
-                 and v is self.j.veh and v in self.vehiculos and not v.muerto and v.salud > 0)
+        if actor is not None and not VE.pertenece(self, v, actor):
+            return False
+        hiper = (self.cfg["vuelo_descenso"] == "hiperimpulso"
+                 and (hiperimpulso.disponible(self) if actor is None else EA.disponible(self, actor))
+                 and VE.pertenece(self, v, actor) and v.salud > 0)
         if self.cfg["vuelo_descenso"] == "hiperimpulso" and not hiper:
             self.decir(tr("No tienes un hiperimpulsor disponible. Se mantiene el descenso seguro; una caída en curso continúa."), True)
         if not hiper and (v.fase == vuelo_libre.FASE or self.cfg["vuelo_descenso"] == "caida"):
-            return vuelo_libre.soltar(self, v)
+            return vuelo_libre.soltar(self, v, actor=actor)
         if not hiper and v.fase in ("aterrizando", "sin_motor"):
             self.decir(tr("Ya estás bajando."), True)
             return True
@@ -454,7 +463,7 @@ class Vuelo:
             self.decir(tr("Frena antes de aterrizar."), True)
             return True
         a = aeronave(v.modelo)
-        aqui = vuelo_libre.puede_aterrizar_aqui(self, v)
+        aqui = vuelo_libre.puede_aterrizar_aqui(self, v) if actor is None else False
         if hiper and (not 0 <= v.x <= self.mundo.ancho or not 0 <= v.y <= self.mundo.alto
                       or self.mundo.superficie(v.x, v.y) == "fuera"):
             self.decir(tr("No puedes aterrizar fuera del mapa."), True)
@@ -484,8 +493,9 @@ class Vuelo:
             v._vl_aterrizar_aqui = self.mundo.superficie(v.x, v.y) not in ("agua", "fuera")
             v.bajar_al_tocar, v.forzoso = False, False
             v._vl_vel_caida, v._vl_tocados = 0.0, set()
-            self.crucero_quitar(hablar=False)
-            self._vuelo_toca_tierra(v)
+            if actor is None:
+                self.crucero_quitar(hablar=False)
+            self._vuelo_toca_tierra(v, actor=actor)
             self.decir(tr("El hiperimpulsor completa el aterrizaje al instante en el mismo punto."), True)
             return True
         v.fase = "aterrizando"
@@ -493,14 +503,15 @@ class Vuelo:
         v.bajar_al_tocar = not aqui
         if aqui:
             v.vel = 0.0  # descend at the chosen XY, without residual speed or cruise
-            self.crucero_quitar(hablar=False)
-        if (air_services.role(v) == air_services.MEDICAL and self.trabajo
+            if actor is None:
+                self.crucero_quitar(hablar=False)
+        if (actor is None and air_services.role(v) == air_services.MEDICAL and self.trabajo
                 and self.trabajo.get("veh") is v and self.trabajo.get("tipo") == "ambulancia"):
             v.bajar_al_tocar = False  # Aterrizar recoge/entrega; otra F en tierra abandona el aparato.
         self.decir(tr('Desciendes desde {int} metros.').format(int=(int(v.alt))), True)
         return True
 
-    def _vuelo_toca_tierra(self, v):
+    def _vuelo_toca_tierra(self, v, *, actor=None):
         v.alt, v.fase, v.vel = 0.0, "tierra", 0.0
         v._vl_despegue_directo = False
         self.son("aterrizaje", vol=0.8)
@@ -508,7 +519,7 @@ class Vuelo:
         if agua_libre.al_posarse(self, v):
             v.bajar_al_tocar = False
             v._toca_forzoso = False
-            self.vuelo_al_posarse(v, None)
+            self.vuelo_al_posarse(v, None, actor=actor)
             return
         v._toca_forzoso = bool(getattr(v, "forzoso", False))
         if getattr(v, "forzoso", False):
@@ -520,12 +531,12 @@ class Vuelo:
             self.decir(AJ.frase("frases_forzoso") + tr(' Estado, {int} por ciento.').format(int=(int(100 * v.salud / v.salud_max))))
         # A building footprint does not become an airport merely by using a cheat.
         campo = self._campo_cerca(v) if not getattr(v, "_vl_aterrizar_aqui", False) or self.mundo.transitable(v.x, v.y) else None
-        self.vuelo_al_posarse(v, campo)
+        self.vuelo_al_posarse(v, campo, actor=actor)
         if getattr(v, "bajar_al_tocar", False) and self.j.veh is v:
             v.bajar_al_tocar = False
             self.salir_vehiculo()
 
-    def _vuelo_caida(self, v):
+    def _vuelo_caida(self, v, *, actor=None):
         """Sin motor y sin altura: te posas como puedas o te estrellas, según lo que haya debajo."""
         v.alt, v.fase, v.vel = 0.0, "tierra", 0.0
         libre = self.mundo.transitable(v.x, v.y) and self.mundo.tipo != "mar"
@@ -537,18 +548,26 @@ class Vuelo:
         self.son("choque", vol=0.9)
         self.son("aterrizaje", vol=0.7)
         self.app.vibrar(1.0, 0.8, 600)
-        self.decir(AJ.frase("frases_forzoso" if libre else "frases_caida") + tr(' Estado del aparato, {int} por ciento. No queda combustible: se pide desde el móvil, en Mis vehículos.').format(int=(int(100 * v.salud / v.salud_max))))
+        aviso = (tr(" Estado del aparato, {int} por ciento. No queda combustible: el cuerpo debe repostar junto a un campo aéreo abierto.")
+                 if actor is not None else tr(' Estado del aparato, {int} por ciento. No queda combustible: se pide desde el móvil, en Mis vehículos.'))
+        self.decir(AJ.frase("frases_forzoso" if libre else "frases_caida") + aviso.format(int=int(100 * v.salud / v.salud_max)))
         if not libre:
-            self.vuelo_herida(v)
-        self.vuelo_al_posarse(v, None)
+            self.vuelo_herida(v, actor=actor)
+        self.vuelo_al_posarse(v, None, actor=actor)
 
-    def vuelo_herida(self, v):
+    def vuelo_herida(self, v, *, actor=None):
         """Lo que te llevas tú en una caída: duele, pero no te mata."""
         dano = random.uniform(*sorted((AJ("caida_herida_min"), AJ("caida_herida_max"))))
-        self.danar_jugador(min(dano, max(0.0, self.j.salud - 5.0)), (v.x, v.y))
+        if actor is None:
+            self.danar_jugador(min(dano, max(0.0, self.j.salud - 5.0)), (v.x, v.y))
+        elif not actor.muerto:
+            self.herir_por_otro(actor, min(dano, max(0.0, actor.salud - 5.0)), None)
 
-    def vuelo_al_posarse(self, v, campo):
-        """El aparato acaba de tocar tierra: lo que eso significa para un secuestro o para un vuelo comercial."""
+    def vuelo_al_posarse(self, v, campo, *, actor=None):
+        """El aparato acaba de tocar tierra: lo que eso significa para su ocupante."""
+        if actor is not None:
+            VE.posado(self, v, actor)
+            return
         s = self.secuestro
         if s and s["veh"] is v:
             self._secuestro_al_posarse(v, campo)
@@ -557,9 +576,15 @@ class Vuelo:
         if trab and trab.get("veh") is v and campo is not None and campo.mapa == trab["destino_mapa"]:
             self._piloto_cobrar(campo)
 
-    def vuelo_borde(self, v):
+    def vuelo_borde(self, v, *, actor=None):
         """Has llegado volando al borde de la localidad: empieza la travesía, si quieres."""
         v.vel = 0.0
+        if actor is not None:
+            if self.t - getattr(v, "_vuelo_borde_t", -99.) >= 4:
+                v._vuelo_borde_t = self.t
+                if VE.actor(self) is actor:
+                    self.decir(tr("Fin del mapa. Este cuerpo puede volar aquí; las travesías aéreas todavía requieren liberar el cuerpo."), True)
+            return
         if self.t - self._vuelo_borde_t < 4.0:
             return
         self._vuelo_borde_t = self.t
@@ -865,7 +890,7 @@ class Vuelo:
         if es_ficha:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
-            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision") if k in cosa}
+            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision", "palmares", "ajuste") if k in cosa}
             trucos_robo.guardar_vehiculo(cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)
@@ -932,7 +957,7 @@ class Vuelo:
             return tr("Para secuestrar un aparato hace falta el vuelo real, que tienes apagado en Opciones, Movimiento y conducción.")
         if self.secuestro:
             return tr("Ya tienes un aparato secuestrado.")
-        if self.j.veh:
+        if self.j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate del vehículo.")
         if self.mision or self.trabajo or self.guerra or self.vuelo_trabajo:
             return tr("Termina antes lo que tienes entre manos.")
@@ -996,6 +1021,7 @@ class Vuelo:
         self.vuelo_prep(v)
         v.queroseno = random.uniform(70, 100)
         self.son("grito", vol=0.5)
+        acceso_vehiculo.relevar(self)
         self._subir(v, False, callar=True)
         nivel = AJ.entero("secuestro_busqueda")
         if self.heli_activo():                                   # con el helicóptero de la policía encendido, viene a por ti

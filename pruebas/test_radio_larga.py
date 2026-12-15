@@ -59,65 +59,77 @@ def test_leer_solo_un_tramo_de_un_archivo(tmp_path):
 
 def test_una_hora_de_radio_no_llena_la_memoria(tmp_path):
     m, r, usuario = _radio(tmp_path, [("una_hora.ogg", 62)])
-    tracemalloc.start()
-    texto = r.sintonizar(usuario)
-    assert texto.startswith("Mi música: una hora")
-    _esperar_carga(r)
-    actual, pico = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-    assert r.canal is not None and not r.canal.fin and r._larga is not None and r._larga["total"] == 62
-    assert pico < 400 * 1048576, f"pico de {pico // 1048576} megas"            # antes: unos 8000
-    assert actual < 120 * 1048576, f"quedan {actual // 1048576} megas"
-    assert abs(len(m.sonidos[r._nombre_pista]) / SR - (musica.TROZO + musica.SOLAPE)) < 0.1      # en memoria, un minuto
-    nivel = musica.nivel_musica(m.sonidos[r._nombre_pista][SR:-SR])
-    assert abs(nivel - musica.NIVEL_RADIO) < 0.03                              # y al nivel de las demás canciones
-    r.apagar()
-    assert r._larga is None and r._prox is None
+    try:
+        tracemalloc.start()
+        texto = r.sintonizar(usuario)
+        assert texto.startswith("Mi música: una hora")
+        _esperar_carga(r)
+        actual, pico = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        assert r.canal is not None and not r.canal.fin and r._larga is not None and r._larga["total"] == 62
+        assert pico < 400 * 1048576, f"pico de {pico // 1048576} megas"            # antes: unos 8000
+        assert actual < 120 * 1048576, f"quedan {actual // 1048576} megas"
+        assert abs(len(m.sonidos[r._nombre_pista]) / SR - (musica.TROZO + musica.SOLAPE)) < 0.1      # en memoria, un minuto
+        nivel = musica.nivel_musica(m.sonidos[r._nombre_pista][SR:-SR])
+        assert abs(nivel - musica.NIVEL_RADIO) < 0.03                              # y al nivel de las demás canciones
+        r.apagar()
+        assert r._larga is None and r._prox is None
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 def test_la_cancion_larga_suena_seguida_sin_cortes(tmp_path):
     m, r, usuario = _radio(tmp_path, [("siete.ogg", 7)])
-    m.vols["maestro"], m.vols["musica"] = 1.0, 1.0
-    r.sintonizar(usuario)
-    _esperar_carga(r)
-    assert r._larga["total"] == 7 and r._larga["trozo"] == 0
-    paso = 2048
-    dt = paso / SR
-    oido, tramos = [], [0]
-    for k in range(int(7.3 * 60 / dt)):
-        if r.pendiente and r._listo is None:
-            r._cargador.join(2)
-        lector = getattr(r, "_lector", None)
-        if r._leyendo and lector is not None:
-            lector.join(2)
-        r.actualizar(dt)
-        bloque = m.render(paso)
-        oido.append(float(np.sqrt(np.mean(bloque[:, 0].astype(np.float64) ** 2))))
-        if r._larga is not None and r._larga["trozo"] != tramos[-1]:
-            tramos.append(r._larga["trozo"])
-        if len(tramos) > 7:
-            break
-    assert tramos[:8] == [0, 1, 2, 3, 4, 5, 6, 0], tramos                      # todos los tramos, en orden, y al acabar vuelve a empezar
-    oido = np.array(oido[20:int(6.9 * 60 / dt)])                               # sin el arranque ni el final
-    medio = float(np.median(oido))
-    assert medio > 0.05
-    assert oido.min() > 0.8 * medio and oido.max() < 1.2 * medio, (oido.min() / medio, oido.max() / medio)       # ni huecos ni golpes en las costuras
-    m.actualizar()                                                             # el juego lo hace en cada fotograma
-    assert len([c for c in m.canales if not c.fin]) <= 2                       # los tramos ya tocados no se quedan sonando
+    try:
+        m.vols["maestro"], m.vols["musica"] = 1.0, 1.0
+        r.sintonizar(usuario)
+        _esperar_carga(r)
+        assert r._larga["total"] == 7 and r._larga["trozo"] == 0
+        paso = 2048
+        dt = paso / SR
+        oido, tramos = [], [0]
+        for k in range(int(7.3 * 60 / dt)):
+            if r.pendiente and r._listo is None:
+                r._cargador.join(2)
+            lector = getattr(r, "_lector", None)
+            if r._leyendo and lector is not None:
+                lector.join(2)
+            r.actualizar(dt)
+            bloque = m.render(paso)
+            oido.append(float(np.sqrt(np.mean(bloque[:, 0].astype(np.float64) ** 2))))
+            if r._larga is not None and r._larga["trozo"] != tramos[-1]:
+                tramos.append(r._larga["trozo"])
+            if len(tramos) > 7:
+                break
+        assert tramos[:8] == [0, 1, 2, 3, 4, 5, 6, 0], tramos                      # todos los tramos, en orden, y al acabar vuelve a empezar
+        oido = np.array(oido[20:int(6.9 * 60 / dt)])                               # sin el arranque ni el final
+        medio = float(np.median(oido))
+        assert medio > 0.05
+        assert oido.min() > 0.8 * medio and oido.max() < 1.2 * medio, (oido.min() / medio, oido.max() / medio)       # ni huecos ni golpes en las costuras
+        m.actualizar()                                                             # el juego lo hace en cada fotograma
+        assert len([c for c in m.canales if not c.fin]) <= 2                       # los tramos ya tocados no se quedan sonando
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 def test_las_canciones_normales_siguen_como_siempre(tmp_path):
     m, r, usuario = _radio(tmp_path, [("a_corta.ogg", 1), ("b_larga.ogg", 6)])
-    r.sintonizar(usuario)
-    _esperar_carga(r)
-    assert r._larga is None and abs(len(m.sonidos[r._nombre_pista]) / SR - 60.0) < 0.5      # la corta, entera
-    texto = r.siguiente_pista()
-    assert texto == "Mi música: b larga"
-    _esperar_carga(r)
-    assert r._larga is not None and r._larga["total"] == 6                     # la larga, por tramos
-    texto = r.siguiente_pista()
-    _esperar_carga(r)
-    assert texto == "Mi música: a corta" and r._larga is None and r._prox is None
+    try:
+        r.sintonizar(usuario)
+        _esperar_carga(r)
+        assert r._larga is None and abs(len(m.sonidos[r._nombre_pista]) / SR - 60.0) < 0.5      # la corta, entera
+        texto = r.siguiente_pista()
+        assert texto == "Mi música: b larga"
+        _esperar_carga(r)
+        assert r._larga is not None and r._larga["total"] == 6                     # la larga, por tramos
+        texto = r.siguiente_pista()
+        _esperar_carga(r)
+        assert texto == "Mi música: a corta" and r._larga is None and r._prox is None
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 # Solicitudes obsoletas: coordinación por eventos, sin pausas ni semillas aleatorias.

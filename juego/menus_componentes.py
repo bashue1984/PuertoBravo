@@ -7,6 +7,8 @@ o ya instalaste, al día, no sale. Si no hay nada, se dice y no se abre ninguna 
 e «Instalar todo» los pone todos de una vez. Al arrancar, si está activado, se mira si hay componentes nuevos y se avisa.
 F1 sobre un componente dice qué es y qué traen sus versiones nuevas; Novedades de los componentes (aquí y en Opciones,
 Actualizaciones) abre el historial de cada uno, versión a versión, lo tengas o no (issue 63).
+Cada línea dice la versión que tienes (o que es desconocida), la que hay, el juego que pide y el motivo; lo que pide un
+juego más nuevo no se ofrece, se dice que no es compatible (componentes.estado(), issue 167).
 """
 from .i18n import es, tr
 
@@ -28,12 +30,40 @@ def tamano_txt(n):
     return tr("{n} megas").format(n=t)
 
 
-def _linea(c, hay):
-    v = hay.get(c.id, 0)
-    if v:
-        return tr("{tipo}: {nombre}, actualización a la versión {version}, {tamano}").format(tipo=c.tipo_txt, nombre=c.nombre, version=c.version,
-                                                                                          tamano=tamano_txt(c.tamano))
-    return tr("{tipo}: {nombre}, nuevo, {tamano}").format(tipo=c.tipo_txt, nombre=c.nombre, tamano=tamano_txt(c.tamano))
+def _linea(c, e):
+    """La línea de un componente para instalar: la versión que tienes (o desconocida), la que hay, el juego que pide y el
+    motivo (traducción nueva, actualización de compatibilidad, versión nueva o nuevo)."""
+    datos = dict(tipo=c.tipo_txt, nombre=c.nombre, version=c.version, tuya=e.instalada, requiere=c.requiere, tamano=tamano_txt(c.tamano))
+    if e.motivo == C.TRADUCCION:
+        return tr("{tipo}: {nombre}, traducción nueva, versión {version}: tienes la {tuya}, pide el juego {requiere} o posterior, {tamano}").format(**datos)
+    if e.motivo == C.COMPATIBILIDAD:
+        return tr("{tipo}: {nombre}, actualización de compatibilidad a la versión {version}: tienes la {tuya}, pide el juego {requiere} o posterior, {tamano}").format(**datos)
+    if e.motivo == C.SIN_VERSION:
+        return tr("{tipo}: {nombre}, versión {version}: la que tienes es de versión desconocida, pide el juego {requiere} o posterior, {tamano}").format(**datos)
+    if e.motivo == C.VERSION_NUEVA:
+        return tr("{tipo}: {nombre}, actualización a la versión {version}: tienes la {tuya}, pide el juego {requiere} o posterior, {tamano}").format(**datos)
+    return tr("{tipo}: {nombre}, nuevo, {tamano}").format(**datos)
+
+
+def detalle_txt(c, e):
+    """Para F1: la versión que tienes, la que hay, el juego que pide y por qué sale, en frases enteras."""
+    datos = dict(version=c.version, tuya=e.instalada, requiere=c.requiere, antes=e.requiere_tuya)
+    if e.motivo == C.TRADUCCION:
+        return tr("Traducción nueva: tienes la versión {tuya} y hay la {version}, que pide el juego {requiere} o posterior.").format(**datos)
+    if e.motivo == C.COMPATIBILIDAD:
+        return tr("Actualización de compatibilidad: la versión {version} está hecha para el juego {requiere}, y la que tienes, la {tuya}, para el {antes}.").format(**datos)
+    if e.motivo == C.SIN_VERSION:
+        return tr("La copia que tienes no dice qué versión es: puede ser más antigua o más nueva. Hay la versión {version}, que pide el juego "
+                  "{requiere} o posterior. Si la pusiste a mano y está al día, no hace falta instalarla; no se instala sola.").format(**datos)
+    if e.motivo == C.VERSION_NUEVA:
+        return tr("Tienes la versión {tuya} y hay la {version}, que pide el juego {requiere} o posterior.").format(**datos)
+    if e.motivo == C.INCOMPATIBLE:
+        return tr("La versión {version} no es compatible con esta versión del juego: pide el juego {requiere} o posterior. Actualiza antes el juego.").format(**datos)
+    if e.motivo == C.MAS_NUEVA:
+        return tr("Tu copia es más nueva: tienes la versión {tuya}, y la publicada es la {version}.").format(**datos)
+    if e.motivo == C.AL_DIA:
+        return tr("Lo tienes al día, en la versión {tuya}.").format(**datos)
+    return tr("No lo tienes. Hay la versión {version}, que pide el juego {requiere} o posterior.").format(**datos)
 
 
 def buscar(app):
@@ -52,7 +82,11 @@ def buscar(app):
             return
         if not lista(app, publicados or {}):
             app.son("guardado")
-            app.decir(tr("Tienes todos los componentes al día: no hay nada que instalar ni que actualizar."), True)
+            texto = tr("Tienes todos los componentes al día: no hay nada que instalar ni que actualizar.")
+            n = len(incompatibles(app, publicados or {}))
+            if n:
+                texto += " " + tr("Hay {n} con una versión nueva que no es compatible con esta versión del juego: actualiza antes el juego.").format(n=n)
+            app.decir(texto, True)
     app.abrir(Tarea(app, tr("Buscando componentes en {v}").format(v=TEXTO_FUENTE[cfg["act_fuente"]]), trabajo, fin))
 
 
@@ -81,10 +115,22 @@ def interesa(app, c):
     return c.tipo not in (app.cfg["comp_sin_interes"] or [])
 
 
-def pendientes(app, publicados):
-    """Lo que puedes instalar o actualizar de las categorías que te interesan."""
-    candidatos = [c for c, _ in C.novedades(publicados) if interesa(app, c)]
-    return MC.permitidos(candidatos, MC.leer(app.cfg)) if E.activa() else candidatos
+def pendientes(app, publicados, solo_seguros=False):
+    """Lo que puedes instalar o actualizar de las categorías que te interesan. novedades() ya deja fuera los que piden un
+    juego más nuevo y los que tienes iguales o más nuevos. Con ``solo_seguros``, tampoco los de versión desconocida (un
+    idioma copiado a mano sin manifiesto): no se avisa de ellos al arrancar ni se instalan solos o con Instalar todo,
+    porque tu copia puede ser más nueva."""
+    r = [c for c, _ in C.novedades(publicados) if interesa(app, c)]
+    if solo_seguros:
+        e = C.estados({c.id: c for c in r})
+        r = [c for c in r if e[c.id].motivo != C.SIN_VERSION]
+    return MC.permitidos(r, MC.leer(app.cfg)) if E.activa() else r
+
+
+def incompatibles(app, publicados):
+    """Los de las categorías que te interesan con una versión nueva que pide un juego más nuevo que el tuyo."""
+    e = C.estados(publicados)
+    return [c for cid, c in publicados.items() if e[cid].motivo == C.INCOMPATIBLE and interesa(app, c)]
 
 
 def lista(app, publicados, antes=None):
@@ -97,16 +143,22 @@ def lista(app, publicados, antes=None):
 
     def ops():
         nuevos = pendientes(app, publicados)
+        seguros = pendientes(app, publicados, solo_seguros=True)
         lista_ = []
-        if len(nuevos) > 1:
-            lista_.append(Opcion(tr("Instalar todo lo que te interesa: {n} componentes, {tamano}").format(n=len(nuevos), tamano=tamano_txt(sum(c.tamano for c in nuevos))),
-                                 lambda: instalar(app, nuevos, publicados),
+        if len(seguros) > 1:
+            lista_.append(Opcion(tr("Instalar todo lo que te interesa: {n} componentes, {tamano}").format(n=len(seguros), tamano=tamano_txt(sum(c.tamano for c in seguros))),
+                                 lambda: instalar(app, seguros, publicados),
                                  ayuda=tr("Descarga e instala, uno tras otro, todos los componentes de las categorías que te interesan.")))
         for tipo in sorted({c.tipo for c in nuevos}, key=_orden):
             suyos = [c for c in nuevos if c.tipo == tipo]
             lista_.append(Opcion(tr("{tipo}: {n} para instalar o actualizar, {tamano}").format(tipo=suyos[0].tipo_txt, n=len(suyos), tamano=tamano_txt(sum(c.tamano for c in suyos))),
                                  lambda t=tipo: categoria(app, publicados, t),
                                  ayuda=(que_trae(tipo) + " " + tr("Intro abre los componentes de esta categoría: puedes instalar solo esos, todos o uno a uno.")).strip()))
+        malos = incompatibles(app, publicados)
+        if malos:
+            lista_.append(Opcion(tr("No compatibles con esta versión del juego: {n}").format(n=len(malos)), lambda: historial(app, publicados),
+                                 ayuda=tr("Tienen una versión nueva que pide un juego más nuevo que el tuyo, así que no se ofrecen para instalar: "
+                                          "actualiza antes el juego. Intro abre las novedades de los componentes, donde se dice qué versión pide cada uno.")))
         ocultos = sum(not interesa(app, c) for c in todos)
         conservados = len(todos) - len(nuevos) - ocultos
         if conservados:
@@ -133,17 +185,18 @@ def lista(app, publicados, antes=None):
 
 def categoria(app, publicados, tipo):
     """Los componentes de una sola categoría: así se pueden poner al día solo los idiomas, solo los packs..."""
-    hay = C.instalados()
     suyos = sorted((c for c in pendientes(app, publicados) if c.tipo == tipo), key=lambda c: c.nombre)
     if not suyos:
         return
+    e = C.estados({c.id: c for c in suyos})
+    seguros = [c for c in suyos if e[c.id].motivo != C.SIN_VERSION]
     ops = []
-    if len(suyos) > 1:
-        ops.append(Opcion(tr("Instalar todo en {tipo}: {n} componentes, {tamano}").format(tipo=suyos[0].tipo_txt, n=len(suyos), tamano=tamano_txt(sum(c.tamano for c in suyos))),
-                          lambda: instalar(app, suyos, publicados),
+    if len(seguros) > 1:
+        ops.append(Opcion(tr("Instalar todo en {tipo}: {n} componentes, {tamano}").format(tipo=suyos[0].tipo_txt, n=len(seguros), tamano=tamano_txt(sum(c.tamano for c in seguros))),
+                          lambda: instalar(app, seguros, publicados),
                           ayuda=tr("Descarga e instala, uno tras otro, todos los de esta categoría, y nada más.")))
     for c in suyos:
-        ops.append(Opcion(_linea(c, hay), lambda c=c: instalar(app, [c], publicados), ayuda=ayuda_de(c, hay.get(c.id, 0))))
+        ops.append(Opcion(_linea(c, e[c.id]), lambda c=c: instalar(app, [c], publicados), ayuda=ayuda_de(c, e[c.id].instalada or 0, e[c.id])))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
     m = Menu(app, tr("{tipo} para instalar o actualizar: {n}").format(tipo=suyos[0].tipo_txt, n=len(suyos)), ops,
              intro=tr("Intro instala o actualiza el componente elegido. F1 dice qué trae"))
@@ -152,27 +205,40 @@ def categoria(app, publicados, tipo):
     return m
 
 
-def ayuda_de(c, tienes=0):
-    """Lo que dice F1 sobre un componente para instalar: qué es y qué traen las versiones que aún no tienes."""
+def ayuda_de(c, tienes=0, e=None):
+    """Lo que dice F1 sobre un componente para instalar: qué es, qué versión tienes, cuál hay, qué juego pide y por qué
+    sale, y qué traen las versiones que aún no tienes."""
     partes = [c.descripcion or tr("Intro lo instala o lo actualiza.")]
+    if e is not None:
+        partes.append(detalle_txt(c, e))
     nuevas = C.novedades_txt(c, tienes)
     if nuevas:
         partes.append(tr("Novedades: {t}").format(t=nuevas))
     return " ".join(partes)
 
 
-def _estado_txt(c, hay):
-    v = hay.get(c.id, 0)
-    if not v:
+def _estado_txt(c, e):
+    v = e.instalada
+    if e.motivo == C.INCOMPATIBLE:
+        if e.origen == C.NO_ESTA:
+            return tr("no lo tienes, y no es compatible con esta versión del juego: pide el juego {requiere}").format(requiere=c.requiere)
+        if v is None:
+            return tr("tienes una copia de versión desconocida, y esta no es compatible con esta versión del juego: pide el juego {requiere}").format(requiere=c.requiere)
+        return tr("tienes la versión {v}, y la nueva no es compatible con esta versión del juego: pide el juego {requiere}").format(v=v, requiere=c.requiere)
+    if e.motivo == C.NUEVO:
         return tr("no lo tienes")
-    if v >= c.version:
+    if e.motivo == C.SIN_VERSION:
+        return tr("tienes una copia de versión desconocida")
+    if e.motivo == C.AL_DIA:
         return tr("lo tienes al día")
+    if e.motivo == C.MAS_NUEVA:
+        return tr("tu copia es más nueva: tienes la versión {v}").format(v=v)
     return tr("tienes la versión {v}").format(v=v)
 
 
 def historial(app, publicados):
     """Todos los componentes publicados, los tengas o no, por categorías y por nombre. Intro abre las versiones de uno."""
-    hay = C.instalados()
+    e = C.estados(publicados)
     todos = sorted(publicados.values(), key=lambda c: (_orden(c.tipo), c.nombre.lower()))
     if not todos:
         app.decir(tr("No hay componentes publicados."), True)
@@ -180,8 +246,8 @@ def historial(app, publicados):
     ops = []
     for c in todos:
         ultima = C.version_txt(c.novedades[0]) if c.novedades else tr("Este componente no trae notas de sus versiones.")
-        ops.append(Opcion(tr("{tipo}: {nombre}, versión {version}, {estado}").format(tipo=c.tipo_txt, nombre=c.nombre, version=c.version, estado=_estado_txt(c, hay)),
-                          lambda c=c: versiones(app, c), ayuda=ultima + " " + tr("Intro abre todas sus versiones.")))
+        ops.append(Opcion(tr("{tipo}: {nombre}, versión {version}, {estado}").format(tipo=c.tipo_txt, nombre=c.nombre, version=c.version, estado=_estado_txt(c, e[c.id])),
+                          lambda c=c: versiones(app, c), ayuda=" ".join((detalle_txt(c, e[c.id]), ultima, tr("Intro abre todas sus versiones.")))))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
     m = Menu(app, tr("Novedades de los componentes: {n}").format(n=len(todos)), ops,
              intro=tr("Intro abre las versiones del componente elegido. F1 dice lo que trae la última"))
@@ -349,7 +415,7 @@ def mirar_al_arrancar(app):
     try:
         app.comp_publicados = C.consultar(app.cfg["act_fuente"], app.cfg["act_url"],
                                          abrir=_abrir(app), claves=getattr(app, "act_claves", None))
-        app.comp_aviso = len(pendientes(app, app.comp_publicados))      # solo de las categorías que te interesan
+        app.comp_aviso = len(pendientes(app, app.comp_publicados, solo_seguros=True))      # solo de las categorías que te interesan
         registro.info("componentes", "Comprobación al arrancar", nuevos=app.comp_aviso)
     except Exception as e:
         registro.info("componentes", "Comprobación de componentes al arrancar sin resultado", motivo=f"{type(e).__name__}: {e}")
@@ -368,7 +434,7 @@ def paso(app):
     app.comp_aviso = 0
     app.son("evento")
     publicados = getattr(app, "comp_publicados", None)
-    cuales = pendientes(app, publicados) if publicados else []
+    cuales = pendientes(app, publicados, solo_seguros=True) if publicados else []
     permitidos = R.bloqueados(cuales)
     bloqueados = len(cuales) - len(permitidos)
     cuales = permitidos

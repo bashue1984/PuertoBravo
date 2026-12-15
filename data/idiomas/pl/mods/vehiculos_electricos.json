@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Motor de coche eléctrico": "Silnik samochodu elektrycznego",
+    "Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.": "Czyste buczenie, wysoki świst i lekki szum opon samochodu elektrycznego. Nie słychać odgłosów spalania. Im szybciej jedzie samochód, tym wyższy jest dźwięk.",
+    "Motor de autobús eléctrico": "Silnik autobusu elektrycznego",
+    "El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.": "Głębsze, pełniejsze buczenie silnika elektrycznego autobusu. W tle słychać sprężarkę powietrza. Ton rośnie wraz z prędkością.",
+    "La puerta del autobús se abre": "Drzwi autobusu się otwierają",
+    "El soplido del aire y el golpe de las hojas plegables: se abren las puertas del autobús en la parada.": "Na przystanku otwierają się drzwi autobusu. Słychać syk powietrza i stukot składanych skrzydeł drzwi.",
+    "La puerta del autobús se cierra": "Drzwi autobusu się zamykają",
+    "Un pitido corto, el siseo del aire y el golpe de goma de las hojas al juntarse: se cierran las puertas del autobús.": "Krótki sygnał, syk powietrza i głuche stuknięcie gumowych uszczelek, gdy zamykają się drzwi autobusu.",
+    "Cargar un vehículo eléctrico": "Ładowanie pojazdu elektrycznego",
+    "El clic del conector, un pitido corto y el zumbido suave de la corriente: enchufas tu vehículo eléctrico al poste de carga.": "Gdy podłączasz pojazd elektryczny do stacji ładowania, słychać kliknięcie wtyczki, krótki sygnał i ciche buczenie prądu."
+  }
+}

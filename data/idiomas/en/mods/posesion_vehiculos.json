@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Este cuerpo necesita un coche terrestre libre, abierto y detenido junto a él.": "This body needs a nearby unoccupied, unlocked ground car at rest.",
+    "{nombre} conduce con el combustible, la mecánica y las consecuencias de ese coche.": "{nombre} drives using that car's actual fuel and mechanical condition, and bears the consequences.",
+    "Detén el coche antes de salir del cuerpo conductor.": "Stop the car before leaving the driver's seat.",
+    "Motor apagado.": "Engine off.",
+    "Motor encendido.": "Engine on.",
+    "Salir del coche del cuerpo": "Leave this body's car",
+    "Entrar en un coche cercano con este cuerpo": "Enter a nearby car in this body",
+    "Usa un coche terrestre abierto y libre. Sus averías, combustible y consecuencias pertenecen al conductor real. Detén el coche antes de salir.": "Use an unlocked, unoccupied ground car. Its breakdowns, fuel and consequences belong to the real driver. Stop the car before getting out.",
+    "Alternar motor del coche del cuerpo": "Toggle this body's car engine",
+    "Enciende o apaga su motor. No repone combustible ni repara averías.": "Start or stop its engine. This does not refill fuel or repair damage.",
+    "Cuerpo conductor: flechas conducen, Espacio frena, Control dispara su arma, E alterna el motor y F sale cuando el coche está detenido. M abre los recursos del cuerpo. Los trucos personales del espíritu no se aplican.": "Possessed driver: arrows drive, Space brakes, Control fires the body's weapon, E toggles the engine and F leaves when the car is stopped. M opens the body's resources. The spirit's personal cheats do not apply.",
+    "Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F permite entrar en un coche terrestre abierto y libre. Los viajes y los demás vehículos todavía requieren liberarlo primero.": "Possession: arrows move, Shift runs with limited stamina, Q selects, Space attacks and Enter picks up cash, ammunition or a weapon. M, I or Escape open the body menu and allow release. M also lets the body enter a nearby open building on foot. F enters an unlocked, unoccupied ground car. World travel and other vehicles still require release first."
+  }
+}

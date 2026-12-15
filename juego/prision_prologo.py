@@ -4,9 +4,11 @@ import math
 
 import pygame
 
-from . import ciclo_vida as C, combate_interiores as CI
+from . import ciclo_vida as C, combate_interiores as CI, edad_velocidad as EV
 from . import justicia as J, menus_justicia as MJ, menus_juego
-from . import infancia_familia as F
+from . import infancia_familia as F, plano_prision
+from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
+from . import posesion_estado as PE, nucleo_estado as NE
 from . import menus_infancia_diario as expediente
 from .entidades import Persona
 from .estado_infancia import prision
@@ -67,6 +69,8 @@ def ingresar(s):
     if p.lugares.get(J.PRISION) is None:
         p.decir(tr("No está disponible la prisión de Monteferro. La condena no ha comenzado."), True)
         return False
+    if p.datos.get("infancia_amistad"):
+        p.sis.amistad_infancia.preparar()
     d = datos(p)
     d.pop("avance", None)
     d.update(fase="prision", prision_desde=p.dia, prision_rapida=False)
@@ -94,6 +98,8 @@ def finalizar(s):
     d.pop("avance", None)
     s._sincronizar()
     s._situar(bar, -25)
+    if p.datos.get("infancia_amistad"):
+        p.sis.amistad_infancia.liberar()
     p.intro_pendiente = True
     p.al_entrar()
     return True
@@ -187,27 +193,71 @@ def registro(p, ficha):
     return registros[clave]
 
 
-def abrir(p):
-    if not prision(p) or not p.jus_preso() or not vigente(p):
+def abrir(p, menu_adulto=None):
+    adulto = menu_adulto is not None
+    if adulto and (menu_adulto is not p._jus_menu or not p.app.pila or p.app.pila[-1] is not menu_adulto):
         return False
-    if getattr(p, "_combate_interior", None) is not None:
-        return True
     lugar = p.lugares.get(J.PRISION)
-    if lugar is None:
+    if (adulto == prision(p) or not p.jus_preso() or not vigente(p) or lugar is None
+            or (adulto and (not CI.permitido(p, lugar) or PE.activa(p)))):
+        if adulto:
+            p.decir(tr("Ahora no puedes recorrer el módulo. Sigues en el menú de prisión."), True)
         return False
+    if adulto:
+        if p.jus_revisar():
+            return True
+        p._jus_cerrar_menu()
+        if not p.app.pila or p.app.pila[-1] is not p:
+            return False
+    anterior = getattr(p, "_combate_interior", None)
+    if anterior is not None:
+        if anterior in p.app.pila:
+            return True
+        if (isinstance(anterior, Escena) and anterior.p is p and anterior.l is lugar
+                and anterior.ingreso is p.jus_preso() and not anterior.terminada and anterior.control_valido()):
+            anterior.restaurar()
+            if not adulto:
+                datos(p)["prision_rapida"] = False
+            p.app.abrir(anterior)
+            return True
+        if not isinstance(anterior, CI.Escena) or anterior.p is not p:
+            return False
+        anterior.cerrado()
     # Cargar requiere una elección nueva: nunca reanuda la aceleración por sí solo.
-    datos(p)["prision_rapida"] = False
-    s = Escena(p, lugar, datos(p).get("recinto_prision"))
+    estado = p.jus_preso() if adulto else datos(p)
+    if not adulto:
+        estado["prision_rapida"] = False
+    s = Escena(p, lugar, estado.get("recinto_prision"))
     p._combate_interior = s
     CI._cache(p)[CI._clave(lugar)] = s
     p.app.abrir(s)
     return True
 
 
+CAMPOS_ACTOR = ("salud", "muerto", "hostil", "estado", "activo", "tono", "t_paso", "t_estado", "t_disparo",
+                "ko", "reducido", "t_gas", "prision_ruta", "prision_aislamiento")
+
+
+class Parte(Menu):
+    def tecla(self, ev):
+        if ev.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+            return self.opciones[0].accion()
+        return super().tecla(ev)
+
+
 class Escena(CI.Escena):
     def __init__(self, p, lugar, guardado=None):
         super().__init__(p, lugar, guardado)
+        self.prologo = prision(p)
+        self.plano = None  # el recinto usa el reloj judicial, no la actividad de una tienda
+        self.mundo.plano = plano_prision.Monteferro(zonas(p))
+        for o in self.objetos:
+            o.x, o.y = self.mundo.punto_libre(o.x, o.y)
         d = guardado if isinstance(guardado, dict) else {}
+        self.destino = self.mundo.plano.por_id.get(str(d.get("destino", "")))
+        self._tramo = None
+        self._dia_circuito = (p.dia if d.get("dia_circuito") == p.dia
+                              and d.get("destino") in ("valla_oeste", "valla_este", "patio") else None)
         xy = d.get("xy", (50., 44.))
         if isinstance(xy, (list, tuple)) and len(xy) == 2:
             try:
@@ -216,32 +266,51 @@ class Escena(CI.Escena):
             except (ValueError, TypeError):
                 pass
         self._zona = None
+        self.ingreso = p.jus_preso()
+        self.ruta = self.mundo.plano.rondas(False)
+        self.ruta_guardias = self.mundo.plano.rondas(True)
+        self.ronda = d.get("ronda", True)
+        self.parte = d.get("parte") if isinstance(d.get("parte"), dict) else None
         self.actualizar_actores(d.get("presos", {}))
+        self.guardar_fuera_de_turno()
 
     def actualizar_actores(self, guardados=None):
         guardados = guardados if isinstance(guardados, dict) else {}
         self.gente = []
-        for i, f in enumerate(self.p.jus_presos_modulo()):
+        presos = self.p.jus_presos_modulo()
+        guardias = [dict(z, genero=z["guardia"]) for z in self.p.datos.get("prision_prologo", ())
+                    if z.get("guardia") in ("m", "h") and z.get("nombre") and not z.get("accion")]
+        for i, f in enumerate(presos + guardias):
             r = registro(self.p, f)
             if r.get("desaparecido") or r["cuerpo"].get("desaparecido"):
                 continue
             q = Persona("civil", self.l.x, self.l.y, f["nombre"])
             q.prision_id, q.genero = f["id"], f["genero"]
-            q.ficha = copy.deepcopy(f)
-            q.ciclo_vida = r["cuerpo"]
-            q.estado = "quieto"
+            q.prision_guardia = i >= len(presos)
+            q.prision_ruta, q.prision_aislamiento = i, False
+            q.tag, q.estado = "prision_modulo", "quieto"
             q.mapa = self.l.mapa
             q.necesidades_lugar, q.necesidades_mapa = self.l.id, self.l.mapa
             anterior = guardados.get(f["id"], {})
-            for campo in ("salud", "muerto", "hambre", "sed", "sueno", "suciedad", "hostil"):
+            if not isinstance(anterior, dict):
+                anterior = {}
+            N.cargar_persona(q, anterior)
+            q.ficha = copy.deepcopy(f)
+            q.ciclo_vida = r["cuerpo"]
+            for campo in CAMPOS_ACTOR:
                 if campo in anterior:
                     setattr(q, campo, anterior[campo])
+            if q.prision_guardia and q.hostil:
+                q.tipo, q.estado = "enemigo", "ataca"
+            if not isinstance(q.prision_ruta, int):
+                q.prision_ruta = i
             q.muerto = bool(q.muerto or r.get("muerto") or r["cuerpo"].get("muerto"))
             if q.muerto:
                 q.salud = 0
             self.gente.append(q)
             self.posiciones[q] = (44. + (i % 5) * 3, 52. + ((i // 5) % 3) * 3)
-            pos = anterior.get("xy")
+            inicio = (f.get("x", 50.), f.get("y", 50.)) if q.prision_guardia else None
+            pos = anterior.get("xy", inicio)
             if isinstance(pos, (list, tuple)) and len(pos) == 2:
                 try:
                     if all(math.isfinite(float(v)) for v in pos):
@@ -253,10 +322,14 @@ class Escena(CI.Escena):
         d = super().a_dict()
         presos = {}
         for q in self.gente:
-            fila = {k: getattr(q, k) for k in ("salud", "muerto", "hambre", "sed", "sueno", "suciedad", "hostil")}
+            fila = N.guardar_persona(q, actualizar_alias=False)
+            fila.pop("ciclo_vida", None)  # Solo el registro social envejece.
+            fila.pop("ficha", None)
+            fila.update({k: getattr(q, k) for k in CAMPOS_ACTOR if hasattr(q, k)})
             fila["xy"] = list(self.posiciones[q])
             presos[q.prision_id] = fila
-        d.update(xy=list(self.xy), presos=presos)
+        d.update(xy=list(self.xy), presos=presos, ronda=self.ronda, parte=copy.deepcopy(self.parte),
+                 destino=self.destino.get("id") if self.destino else None, dia_circuito=self._dia_circuito)
         return d
 
     def restaurar(self):
@@ -267,25 +340,296 @@ class Escena(CI.Escena):
                 q.muerto, q.salud = True, 0.
             if q.muerto:
                 r["muerto"] = r["cuerpo"]["muerto"] = True
-        datos(self.p)["recinto_prision"] = self.a_dict()
+        self.guardar_fuera_de_turno()
+
+    def vigente_en(self, pantalla):
+        p = self.p
+        return (not self.terminada and getattr(p, "_combate_interior", None) is self
+                and self in self.app.pila and self.app.pila[-1] is pantalla
+                and prision(p) == self.prologo and vigente(p) and self.control_valido()
+                and p.jus_preso() is self.ingreso and self.ingreso is not None
+                and p.j.salud > 0 and not p.transicion and not PE.activa(p))
+
+    def disponible(self, q):
+        # Se comprueba en el plano interior, donde los cuerpos están presentes.
+        return (q in self.gente and q in self.p.personas and not A.inmovil(self.p, q)
+                and not any(getattr(q, k, False) for k in ("rehen", "dormido", "inconsciente", "desaparecido"))
+                and not q.ciclo_vida.get("desaparecido") and not q.ciclo_vida.get("muerto"))
+
+    def turno_prision(self, q, dt):
+        """Los pasos comparten el reloj, obstáculos y limitaciones de los demás peatones."""
+        p = self.p
+        if p.mundo is not self.mundo or q not in self.gente or q.hostil or q.estado in ("huye", "sigue"):
+            return False
+        ruta = self.ruta_guardias if q.prision_guardia else self.ruta
+        if not self.ronda or not ruta or not self.disponible(q) or q is self.control.host:
+            return True
+        z = ruta[q.prision_ruta % len(ruta)]
+        if q.dist(z["x"], z["y"]) < 1.:
+            q.prision_ruta = (q.prision_ruta + (1 if q.prision_guardia else -1)) % len(ruta)
+            if q.prision_guardia and z["accion"] == "cancela":
+                p.son("cancela_prision", xy=(q.x, q.y), ref=3, maxd=24, vol=.3)
+            return True
+        antes = q.x, q.y
+        tx, ty = self.mundo.plano.destino(antes, z)
+        p._andar_hacia(q, tx, ty, q.vel, dt)
+        if antes != (q.x, q.y):
+            q.t_paso -= dt
+            if q.t_paso <= 0:
+                q.t_paso = .55
+                p.son("paso_npc", xy=(q.x, q.y), ref=3, maxd=24, vol=.45, tono=q.tono)
+        return True
+
+    def testigo_prision(self):
+        p = self.p
+        if not self.app.pila or not self.vigente_en(self.app.pila[-1]):
+            return None
+        with self.contexto():
+            candidatos = (q for q in self.gente if q.prision_guardia and not q.hostil
+                          and self.disponible(q) and not NE.miembro(p, q)
+                          and p.sis.salud_social.puede_combatir(q) and JN._ve(p, q, p.j))
+            return min(candidatos, key=lambda q: q.dist(*p.pos()), default=None)
+
+    def infraccion_prision(self, victima):
+        p = self.p
+        if (p.mundo is not self.mundo or victima not in self.gente or self.parte
+                or any(q.prision_guardia and q.hostil and not q.muerto for q in self.gente)):
+            return
+        guardia = self.testigo_prision()
+        if guardia is not None:
+            self.anotar_parte(guardia)
+            p.jus_conducta(-J.AJ("pelea_conducta"))
+            self.ingreso["incidente"] = p.dia
+
+    def anotar_parte(self, guardia, aislamiento=False):
+        if not self.parte:
+            self.parte = {"guardia": guardia.prision_id, "aislamiento": aislamiento}
+            if self.prologo:
+                datos(self.p)["prision_rapida"] = False
+            self.guardar_fuera_de_turno()
+
+    def guardar_fuera_de_turno(self):
+        if self._contexto is None and self.ingreso is not None and self.ingreso is self.p.jus_preso():
+            estado = datos(self.p) if self.prologo else self.ingreso
+            estado["recinto_prision"] = self.a_dict()
+
+    def mostrar_parte(self, desde_favor=False):
+        p, parte = self.p, self.parte
+        if not parte or self not in self.app.pila:
+            return False
+        if desde_favor and self.vigente_en(self.app.pila[-1]):
+            # Solo al salir de una conversación. Una transición tiene prioridad.
+            encima = self.app.pila[self.app.pila.index(self) + 1:]
+            if all(isinstance(m, Menu) for m in encima):
+                for m in reversed(encima):
+                    if self.app.pila[-1] is m:
+                        self.app.cerrar(m)
+        if not self.vigente_en(self):
+            return False
+        q = next((q for q in self.gente if q.prision_guardia and q.prision_id == parte.get("guardia")), None)
+        with self.contexto():
+            if not self.disponible(q) or NE.miembro(p, q):
+                self.parte = None
+                return False
+
+        def responder(plantar):
+            if not self.vigente_en(m) or self.parte is not parte:
+                return
+            self.app.cerrar(m)
+            if not self.vigente_en(self):
+                return
+            with self.contexto():
+                self.parte = None
+                if not self.disponible(q) or NE.miembro(p, q):
+                    return
+                if plantar:
+                    q.tipo, q.estado = "enemigo", "ataca"
+                    q.hostil = q.activo = q.provocado = True
+                    q.prision_aislamiento = parte.get("aislamiento", False)
+                    p.objetivo, p.t_objetivo = q, 0.
+                    p.decir(tr("Vuelves al recinto. Flechas para moverte, Espacio para luchar y J para rendirte."), True)
+                else:
+                    self.acatar(q, parte.get("aislamiento"))
+
+        p.son("timbre_carcel", cat="interfaz", vol=.6)
+        m = Parte(self.app, tr("{nombre} te ha visto. ¿Qué haces?").format(nombre=q.nombre), [
+            Opcion(tr("Acatar la orden"), lambda: responder(False),
+                   ayuda=tr("Pones fin al incidente y aceptas la medida disciplinaria. No se vuelve a descontar conducta. También sirve Escape.")),
+            Opcion(tr("Plantar cara en el recinto"), lambda: responder(True),
+                   ayuda=tr("Vuelves al mismo lugar y te enfrentas a la persona que te ha visto. Usa los controles habituales. J permite rendirte."))],
+                 escapable=False)
+        m.margen_espacio = .5
+        self.app.abrir(m)
+        return True
+
+    def acatar(self, q, aislamiento=False):
+        p = self.p
+        q.tipo, q.estado = "civil", "quieto"
+        q.hostil = q.agresor = q.provocado = q.prision_aislamiento = False
+        if p.objetivo is q:
+            p.objetivo = None
+        if aislamiento:
+            dias = J.AJ.entero("aislamiento_dias")
+            self.ingreso["aislado"] = p.dia + dias
+            p.decir(J.AJ.frase("frases_aislamiento", dias=MJ.dias_txt(dias)), True)
+        else:
+            p.decir(tr("El incidente ha terminado.") + " " + MJ._estado_preso_txt(p), True)
+
+    def conversar(self, q):
+        p = self.p
+        if not self.vigente_en(self):
+            return
+        with self.contexto():
+            if not self.disponible(q):
+                p.decir(tr("Esa persona no está disponible."), True)
+                return
+            if q.prision_guardia:
+                if q.hostil:
+                    self.acatar(q, q.prision_aislamiento)
+                else:
+                    p.decir(q.nombre + ". " + MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True)
+                return
+        self.guardado(lambda: MJ.hablar_preso(p, q.ficha))
+
+    def lista_modulo(self):
+        if not self.vigente_en(self):
+            return
+
+        def elegir(q):
+            if self.vigente_en(m):
+                self.app.cerrar(m)
+                self.conversar(q)
+
+        opciones = []
+        with self.contexto():
+            for q in sorted(self.gente, key=lambda q: q.dist(*self.p.pos())):
+                if not self.disponible(q):
+                    continue
+                if q.prision_guardia:
+                    rol = tr("Guardia del módulo")
+                    ayuda = tr("Consulta la condena y la conducta. Si te enfrentas a este guardia, te rindes.")
+                else:
+                    rol = tr("Persona presa")
+                    ayuda = tr("Habla con esta persona y consulta los favores disponibles.")
+                texto = self.p.situar(q.x, q.y, tr("{rol}, {nombre}").format(rol=rol, nombre=q.nombre))
+                opciones.append(Opcion(texto, lambda q=q: elegir(q), ayuda=ayuda))
+        if opciones:
+            m = Menu(self.app, tr("Personas del módulo, por distancia"), opciones)
+            self.app.abrir(m)
+        else:
+            self.p.decir(tr("No hay nadie disponible en el módulo."), True)
+
+    def cambiar_ronda(self, menu):
+        if self.vigente_en(menu):
+            self.ronda = not self.ronda
+            self.guardar_fuera_de_turno()
+            self.app.cerrar(menu)
+            self.p.decir(tr("Rondas del módulo activadas.") if self.ronda else tr("Rondas del módulo desactivadas."), True)
 
     def al_entrar(self):
         self.app.mez.entorno = "interior"
-        self.app.decir(tr(reglas(self.p).get("ayuda", "")), True)
+        vivos = [q for q in self.gente if not q.muerto and not getattr(q, "desaparecido", False)]
+        guardias = sum(q.prision_guardia for q in vivos)
+        ayuda = tr("En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J permite rendirte durante un enfrentamiento con un guardia.").format(
+            presos=len(vivos) - guardias, guardias=guardias)
+        texto = (tr(reglas(self.p).get("ayuda", "")) if self.prologo else
+                 tr("Monteferro. Muévete con las flechas. Tabulador o C anuncia dónde estás. Intro usa la zona. Escape vuelve al menú de prisión."))
+        self.app.decir(texto + " " + ayuda + " " + tr("G guía a cada zona. Al norte está el patio. La puerta principal da al recinto de las cancelas, al sur."), True)
 
     def zona(self):
-        return min(zonas(self.p), key=lambda z: math.hypot(self.xy[0] - z["x"], self.xy[1] - z["y"]), default=None)
+        return min(self.mundo.plano.puntos, key=lambda z: math.dist(self.xy, (z["x"], z["y"])), default=None)
 
     def situacion(self):
         z = self.zona()
         if z is not None:
-            self.p.decir(tr("{zona}. Posición {x}, {y}.").format(zona=tr(z["nombre"]), x=round(self.xy[0], 1), y=round(self.xy[1], 1)), True)
+            texto = tr("{zona}. Posición {x}, {y}.").format(zona=tr(z["nombre"]), x=round(self.xy[0], 1), y=round(self.xy[1], 1))
+            if self.destino:
+                texto += " " + self.mundo.plano.indicacion(self.xy, self.destino)
+            self.p.decir(texto, True)
+
+    def guia(self):
+        if not self.vigente_en(self):
+            return
+        plano = self.mundo.plano
+
+        def elegir(z, vuelta=False):
+            if not self.vigente_en(m):
+                return
+            self.app.cerrar(m)
+            if not self.vigente_en(self):
+                return
+            if vuelta and not self._puede_correr():
+                return
+            self._dia_circuito = self.p.dia if vuelta else None
+            self.destino = z
+            self._tramo = None
+            self.guardar_fuera_de_turno()
+            self.situacion()
+
+        ops = [Opcion(tr("{nombre}, a {metros} metros").format(nombre=tr(z["nombre"]), metros=round(math.dist(self.xy, (z["x"], z["y"])))),
+                      lambda z=z: elegir(z), ayuda=tr("Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. Tabulador repite la indicación."))
+               for z in plano.puntos]
+        if math.dist(self.xy, (50, 60)) <= 3 and "patio" in plano.por_id:
+            ops.append(Opcion(tr("Hacer el circuito del patio a pie"), lambda: elegir(plano.por_id["valla_oeste"], True),
+                              ayuda=tr("Con el patio abierto, llega a la valla oeste, después a la este y vuelve al centro. Cuenta como el ejercicio diario.")))
+        ops.append(Opcion(tr("Dejar de seguir las indicaciones"), lambda: elegir(None), ayuda=tr("Vuelves a caminar sin seguir una ruta.")))
+        m = Menu(self.app, tr("Zonas de la prisión"), ops)
+        self.app.abrir(m)
+
+    def _puede_correr(self):
+        if self.p.jus_aislado() or self.p.jus_abierto("patio") is not None:
+            self.p.decir(tr("Solo puedes hacer el circuito cuando tengas permiso para usar el patio y esté abierto."), True)
+            return False
+        if self.ingreso["hoy"].get("ejercicio") == self.p.dia:
+            self.p.decir(tr("Hoy ya has hecho ejercicio."), True)
+            return False
+        return True
+
+    def orientar(self):
+        plano, z = self.mundo.plano, self.destino
+        if self._dia_circuito is not None and (self.xy[1] < 57 or self._dia_circuito != self.p.dia):
+            self._dia_circuito = self.destino = None
+            self.guardar_fuera_de_turno()
+            return
+        if math.dist(self.xy, (z["x"], z["y"])) <= 1.5:
+            self.destino = None
+            self._tramo = None
+            if self._dia_circuito is not None:
+                if not self._puede_correr():
+                    self._dia_circuito = None
+                elif z["id"] == "patio":
+                    self._dia_circuito = None
+                    MJ._ejercicio(self.p, vuelta=True)
+                else:
+                    self.destino = plano.por_id["valla_este" if z["id"] == "valla_oeste" else "patio"]
+                    self.p.decir(plano.indicacion(self.xy, self.destino), True)
+            else:
+                self.p.decir(plano.indicacion(self.xy, z), True)
+            self.guardar_fuera_de_turno()
+            return
+        tramo = plano.destino(self.xy, z)
+        if tramo != self._tramo:
+            if self._tramo is not None:
+                self.p.decir(plano.indicacion(self.xy, z), True)
+            self._tramo = tramo
 
     def interactuar(self):
         z = self.zona()
         if z is None or math.hypot(self.xy[0] - z["x"], self.xy[1] - z["y"]) > 3:
             self.p.decir(tr("Acércate a una zona de la prisión y pulsa Intro. Tabulador anuncia la más cercana."), True)
             return
+        if not self.vigente_en(self) or self.p.jus_revisar():
+            return
+        if z["accion"] == "puerta":
+            self.p.son("cancela_prision", cat="interfaz", vol=.5)
+            aviso = (tr("Cruza al sur para llegar a las dos cancelas exteriores. Al norte vuelves al módulo.")
+                     if z["id"] == "principal" else tr("Cruza al norte para entrar al patio. Al sur vuelves al módulo."))
+            return self.p.decir(aviso, True)
+        if z["accion"] == "valla":
+            return self.p.decir(tr("La valla cierra el patio. Vuelve al centro para hacer ejercicio o hablar con los demás."), True)
+        if z["accion"] == "cancela":
+            self.p.son("cancela_prision", cat="interfaz", vol=.5)
+            return self.p.decir(tr("La cancela está cerrada.") + " " + MJ._estado_preso_txt(self.p) + " " + MJ.condena_txt(self.p), True)
         acciones = {"celda": MJ.dormir, "patio": MJ.patio, "comedor": MJ.comedor,
                     "taller": MJ.taller, "visitas": MJ.visitas, "oficina": self.menu_estado}
         funcion = acciones.get(z["accion"])
@@ -293,14 +637,26 @@ class Escena(CI.Escena):
             self.guardado(lambda: funcion(self.p))
 
     def menu_estado(self, p):
-        m = Menu(self.app, tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
+        if not self.prologo:
+            if self.vigente_en(self):
+                self.guardar_fuera_de_turno()
+                self.app.cerrar(self)
+                if self.app.pila and self.app.pila[-1] is p:
+                    p.jus_actualizar(0.)
+            return
+        preso = p.jus_preso()
+        m = Menu(self.app, lambda: tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
             edad=round(C.edad(p), 2), salida=round(edad_salida(p), 2)), [
             Opcion(tr("Consultar la condena y la conducta"), lambda: p.decir(MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True),
                    ayuda=tr("Lee el tiempo de condena pendiente, tu conducta y tu situación en prisión. Esta consulta no adelanta el calendario.")),
+            EV.opcion(p, lambda: m, lambda: p.jus_preso() is preso and not self.terminada and self.control_valido()),
             Opcion(tr("Cumplir la condena más deprisa"), lambda: pedir_rapido(p),
                    ayuda=tr("Abre la confirmación con el tiempo pendiente y tu edad prevista al salir. El avance solo empieza si confirmas; el día de la marmota debe estar desactivado.")),
             Opcion(tr("Pausar el avance de la condena"), lambda: datos(p).update(prision_rapida=False),
                    ayuda=tr("Detiene el avance automático de la condena. Cuando vuelvas a caminar, el tiempo continúa al ritmo normal de tus ajustes.")),
+            Opcion(tr("Desactivar las rondas del módulo") if self.ronda else tr("Activar las rondas del módulo"),
+                   lambda: self.cambiar_ronda(m),
+                   ayuda=tr("Activa o detiene los paseos y las rondas en esta prisión. La vigilancia y los enfrentamientos siguen funcionando.")),
             expediente.opcion(p, lambda: m),
             Opcion(tr("Guardar partida"), lambda: menus_juego.menu_guardar(p),
                    ayuda=tr("Abre el menú de guardado para conservar tu personaje, posición en la prisión y condena pendiente. Cargar la partida deja pausado el avance rápido.")),
@@ -311,14 +667,17 @@ class Escena(CI.Escena):
         self.app.abrir(m)
 
     def tecla(self, ev):
-        if not prision(self.p) or not vigente(self.p) or not self.p.jus_preso():
+        if self.ingreso is not self.p.jus_preso() or self.prologo != prision(self.p) or not vigente(self.p):
             return
         if ev.key == pygame.K_F1:
             return self.al_entrar()
         if ev.key in (pygame.K_TAB, pygame.K_c):
             return self.situacion()
+        if ev.key == pygame.K_g:
+            return self.guia()
         if ev.key == pygame.K_ESCAPE:
-            datos(self.p)["prision_rapida"] = False
+            if self.prologo:
+                datos(self.p)["prision_rapida"] = False
             return self.menu_estado(self.p)
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             with self.contexto():
@@ -327,31 +686,37 @@ class Escena(CI.Escena):
                     self.p.recoger(min(cerca, key=lambda o: o.dist(*self.p.pos())))
                     return
             return self.interactuar()
-        if ev.key == pygame.K_j:
-            objetivo = self.objetivo
-            if objetivo not in self.gente or objetivo.muerto:
-                cerca = [q for q in self.gente if not q.muerto and math.dist(self.xy, self.posiciones[q]) <= 3]
-                objetivo = min(cerca, key=lambda q: math.dist(self.xy, self.posiciones[q]), default=None)
-            ficha = getattr(objetivo, "ficha", None)
-            if ficha:
-                return self.guardado(lambda: MJ.hablar_preso(self.p, ficha))
+        if ev.key == pygame.K_l:
+            return self.lista_modulo()
+        if ev.key == pygame.K_j and self.vigente_en(self):
+            with self.contexto():
+                activos = [q for q in self.gente if self.disponible(q)]
+                objetivo = next((q for q in activos if q.prision_guardia and q.hostil), self.objetivo)
+                if objetivo not in activos:
+                    cerca = (q for q in activos if q.dist(*self.p.pos()) <= 3)
+                    objetivo = min(cerca, key=lambda q: q.dist(*self.p.pos()), default=None)
+            if objetivo:
+                return self.conversar(objetivo)
         super().tecla(ev)
 
     def actualizar(self, dt):
         if self.terminada:
             return
-        if not self.p.jus_preso():
+        if self.ingreso is not self.p.jus_preso() or self.prologo != prision(self.p):
             CI.antes_transicion(self.p)
             return
-        if datos(self.p).get("prision_rapida"):
+        if self.prologo and datos(self.p).get("prision_rapida"):
             self.guardado(lambda: paso_rapido(self.p))
             return
         super().actualizar(dt)
         if not self.terminada and vigente(self.p) and self.app.pila and self.app.pila[-1] is self:
-            if self.p.jus_revisar():
+            if self.p.jus_revisar() or self.mostrar_parte():
                 return
             z = self.zona()
             clave = z.get("id") if z else None
-            if clave != self._zona:
+            if self.destino:
+                self._zona = clave
+                self.orientar()
+            elif clave != self._zona:
                 self._zona = clave
                 self.situacion()

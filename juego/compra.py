@@ -14,6 +14,9 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import afecto_cotidiano as AC
+from . import premisas_identidad as PI
+from . import negocio_legalidad as NL
 from . import estres_personas as EP
 from . import comida_lotes as CL
 from .i18n import tr
@@ -24,7 +27,8 @@ import pygame
 from . import sistemas, trucos_supervivencia as TS
 from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
-from .menus import Menu, Opcion
+from .formato import euros
+from .menus import Menu, MenuCesta, Opcion
 
 AJ = Ajustes("cocina", {"capacidad_despensa": 30, "capacidad_nevera": 14, "nevera_grande": 10, "capacidad_encima": 20, "falta_prob": 10, "oferta_descuento": 25,
                         "prob_especial": 12, "prob_quemado": 14, "practica_plato": 5, "practica_especial": 15, "practica_quemado": 75, "bono_especial": 30,
@@ -236,8 +240,11 @@ def _cuantos(n, uno, varios):
     return _ile_pl(n, uno, varios) if _pl() else f"{n} {tr(uno) if n == 1 else tr(varios)}"       # la unidad, traducida (issue 121, B8e3)
 
 
-def _euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
+def _unidades():
+    """No se llama: está para que el extractor de textos recoja las unidades que se pasan a _cuantos, que no salen como
+    tr("...") en ningún otro sitio y por eso no llegaban a los catálogos («You store 3 raciones»)."""
+    return (tr("ración"), tr("raciones"), tr("cosa"), tr("cosas"), tr("día"), tr("días"), tr("pasillo"), tr("pasillos"),
+            tr("producto"), tr("productos"), tr("receta"), tr("recetas"))
 
 
 def _junta(nombres):
@@ -273,19 +280,35 @@ class Compra:
 
     # ================================================================== productos y tiendas
     def producto(self, ident):
+        consulta = getattr(self, "_consulta_catalogo_comercio", None)
+        if consulta is not None and isinstance(ident, str):
+            if consulta.productos is None:
+                indice = {}
+                for prod in productos(self):
+                    if isinstance(prod["id"], str):
+                        indice.setdefault(prod["id"], prod)
+                consulta.productos = indice
+            return consulta.productos.get(ident)
         return next((x for x in productos(self) if x["id"] == ident), None)
 
     def tipo_tienda(self, l):
         """La clase de tienda que es un lugar (qué pasillos tiene y cómo de cara es), o None si allí no se vende comida para casa."""
+        l = PI.origen(self, l)
         if l is None or l.tipo != "tienda":
             return None
+        tipos_vistos = getattr(getattr(self, "_consulta_catalogo_comercio", None), "tipos", None)
+        if tipos_vistos is not None and id(l) in tipos_vistos:
+            return tipos_vistos[id(l)]
         tipos = tipos_tienda(self)
         nombre = l.nombre.lower()
         t = next((x for x in tipos if x["id"] == l.get("surtido")), None) if l.get("surtido") else None
         t = t or next((x for x in tipos if l.id in (x.get("lugares") or [])), None)
         t = t or next((x for x in tipos if any(str(w).lower() in nombre for w in (x.get("palabras") or []) if str(w).strip())), None)
         t = t or next((x for x in tipos if x.get("resto")), None)
-        return t if t and self.surtido(l, t) else None
+        tipo = t if t and self.surtido(l, t) else None
+        if tipos_vistos is not None:
+            tipos_vistos[id(l)] = tipo
+        return tipo
 
     def surtido(self, l, tipo=None):
         """Los pasillos de una tienda, cada uno con sus productos: [(pasillo, [productos])]. Sin pasillos con género, lista vacía."""
@@ -304,18 +327,35 @@ class Compra:
 
     def oferta_de(self, l):
         """El producto que esa tienda tiene hoy de oferta (su identificador), o None. Cambia cada día y en cada tienda."""
-        if AJ("oferta_descuento") <= 0:
+        l = PI.origen(self, l)
+        if l is None or AJ("oferta_descuento") <= 0:
             return None
+        # Agotado y precio preguntan por la misma oferta para cada producto.
+        # Comparte solo el sorteo privado de cada tienda durante la consulta.
+        ofertas = getattr(getattr(self, "_consulta_catalogo_comercio", None), "ofertas", None)
+        if ofertas is not None:
+            clave = id(l), self.dia, str(self.j.semilla)
+            if clave in ofertas:
+                return ofertas[clave]
         genero = [x["id"] for _, lista in self.surtido(l) for x in lista]
-        return random.Random(f"{self.j.semilla}-{self.dia}-oferta-{l.id}").choice(genero) if genero else None
+        oferta = random.Random(f"{self.j.semilla}-{self.dia}-oferta-{l.id}").choice(genero) if genero else None
+        if ofertas is not None:
+            ofertas[clave] = oferta
+        return oferta
 
     def agotado(self, l, prod):
         """Hoy no queda de eso en esa tienda. Cambia cada día y en cada tienda; lo que está de oferta no se agota."""
+        l = PI.origen(self, l)
+        if l is None:
+            return True
         if prod["id"] == self.oferta_de(l):
             return False
         return random.Random(f"{self.j.semilla}-{self.dia}-falta-{l.id}-{prod['id']}").random() * 100 < AJ("falta_prob")
 
     def precio_producto(self, l, prod):
+        l = PI.origen(self, l)
+        if l is None:
+            return 0
         tipo = self.tipo_tienda(l) or {}
         f = self.mercado("comida", l.id) * (_num(tipo, "recargo", 100) or 100) / 100.0
         if prod["id"] == self.oferta_de(l):
@@ -346,7 +386,7 @@ class Compra:
     @staticmethod
     def _meter(lotes, lote):
         """Añade un lote a una lista, juntándolo con otro igual que caduque el mismo día."""
-        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada")
+        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio")
         for x in lotes:
             if all(x.get(k) == lote.get(k) for k in claves):
                 x["n"] = int(x.get("n", 0)) + int(lote["n"])
@@ -375,12 +415,16 @@ class Compra:
         if not cad:
             return tr("no caduca")
         d = cad - self.dia
-        return "caducado" if d < 0 else tr("caduca hoy") if d == 0 else tr("caduca mañana") if d == 1 else tr('caduca en {d} días').format(d=(d))
+        return tr("caducado") if d < 0 else tr("caduca hoy") if d == 0 else tr("caduca mañana") if d == 1 else tr('caduca en {d} días').format(d=(d))
 
     def lote_txt(self, lote):
         info = self.lote_info(lote)
         n = int(lote.get("n", 0))
-        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "")
+        origen = lote.get("procedencia_negocio") or {}
+        aviso = ""
+        if origen.get("generacion", 0) > 0:
+            aviso = tr(", procedencia delictiva") if origen.get("modo") == "criminal" else tr(", procedencia legítima")
+        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "") + aviso
 
     def _sanear(self, lotes):
         """Quita lo que ya no existe (un producto de un mod que no está) y lo que se ha quedado a cero."""
@@ -434,6 +478,8 @@ class Compra:
 
     def comprar_productos(self, l, cosas, *, servicio=None, permiso=None, solicitud=None):
         """Paga unos productos ({identificador: cantidad}) y te los llevas encima. Devuelve True si se ha comprado."""
+        if not PI.permite_compra(self, l):
+            return False
         comercio = getattr(self.sis, "comercio_local", None)
         if comercio is not None and comercio.negocio(l) is not None:
             if not isinstance(cosas, dict) or len(cosas) != 1:
@@ -451,11 +497,14 @@ class Compra:
         total = self.compra_total(l, cosas)
         if self.j.dinero < total:
             self.app.son("error")
-            self.decir(AJ.frase("frases_no_llega", total=_euros(total), dinero=_euros(self.j.dinero), falta=_euros(total - self.j.dinero)), True)
+            self.decir(AJ.frase("frases_no_llega", total=euros(total), dinero=euros(self.j.dinero), falta=euros(total - self.j.dinero)), True)
             return False
         self.pagar(total)
         for pid, k in cosas.items():
-            self._meter(self.j.encima, self._lote_de(self.producto(pid), k))
+            lote = self._lote_de(self.producto(pid), k)
+            if NL.convertido(self, l):
+                lote["procedencia_negocio"] = NL.procedencia(self, l)
+            self._meter(self.j.encima, lote)
         self.j.stats["compras"] = self.j.stats.get("compras", 0) + 1
         self.j.stats["gastado_comida"] = self.j.stats.get("gastado_comida", 0) + total
         return True
@@ -463,6 +512,8 @@ class Compra:
     def robar_productos(self, l, cosas, rng=random):
         """Sales de la tienda con la cesta sin pasar por caja. Te lo llevas todo; si te ven, es un hurto: cae búsqueda,
         baja tu prestigio y la tienda te recuerda unos días. Devuelve (te_han_visto, frase)."""
+        if not PI.permite_compra(self, l):
+            return False, ""
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
         n = sum(cosas.values())
         quedan = self.encima_cabe(n)
@@ -476,7 +527,7 @@ class Compra:
         if not visto:
             return False, AJ.frase("frases_robo_limpio", rng)
         if AJ("robo_recuerdo") >= 1:
-            self.j.locales_vetados[l.id] = {"hasta": self.dia + AJ.entero("robo_recuerdo"), "modo": "cerrado"}
+            self.j.locales_vetados[PI.clave(self, l)] = {"hasta": self.dia + AJ.entero("robo_recuerdo"), "modo": "cerrado"}
         self.son("grito", vol=0.5)
         if AJ("robo_puntos") > 0:
             self.delito(AJ("robo_puntos"), tr("hurto en una tienda"), siempre=True)
@@ -501,7 +552,7 @@ class Compra:
             return tr("Ahora no tienes hambre.") if j.hambre < 15 and (j.sed < 15 or not info["sed"]) and lleno else ""
         return tr("No te hace falta: tu salud está al máximo.") if lleno and info["animo"] <= 0 else ""
 
-    def comer_lote(self, lotes, lote, *, confirmar=None):
+    def comer_lote(self, lotes, lote, servido=False, *, confirmar=None):
         """Te comes o te bebes una unidad de un lote. Devuelve la frase, o None si no se puede (y lo dice)."""
         if IP.bloquear(self) or IP.bloquear_lote(self, lotes, lote):
             return None
@@ -544,6 +595,10 @@ class Compra:
         cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
         EP.aliviar_actividad(self, alivio)
         self.sis.comida_peligrosa.consumida(j, lote)
+        if not info["bebida"] and (info["hambre"] or info["plato"]):
+            AC.comida(self, alivio)
+        if servido:
+            return tr('Te sirves un plato. Salud {int}.{necesidades_txt}').format(int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
         v = tr('Te bebes') if info['bebida'] else tr('Te tomas una de las') if info.get("cafeina") and not info["hambre"] and not info["sed"] else tr('Te comes')
         return tr('{v} {lower}. Salud {int}.{necesidades_txt}').format(v=v, lower=(info['nombre'].lower()), int=(int(j.salud)), necesidades_txt=(self.necesidades_txt())) + cafe
 
@@ -685,9 +740,10 @@ class Compra:
         temporal = [dict(plato, n=1)]
         info = self.lote_info(temporal[0])
         if not self._sin_ganas(info, automatico=True):
-            comido = self.comer_lote(temporal, temporal[0])
+            comido = self.comer_lote(temporal, temporal[0], servido=True)
             raciones -= 1
-            partes.append(tr("Te sirves un plato. ") + comido.split(". ", 1)[1])
+            if comido:
+                partes.append(comido)
         else:
             partes.append(tr("Ahora no tienes hambre: lo guardas todo."))
         if raciones > 0:
@@ -742,7 +798,7 @@ class Tienda(sistemas.Local):
             return tr("La cesta está vacía.")
         p = self.p
         return (tr('En la cesta, {_cuantos}: ').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')))
-                + "; ".join(f"{p.producto(pid)['nombre'].lower()}, {n}" for pid, n in self.cesta.items()) + tr('. Total, {_euros}. Tienes {dinero}.').format(_euros=(_euros(self.total())), dinero=(p.j.dinero)))
+                + "; ".join(f"{p.producto(pid)['nombre'].lower()}, {n}" for pid, n in self.cesta.items()) + tr('. Total, {_euros}. Tienes {dinero}.').format(_euros=(euros(self.total())), dinero=(p.j.dinero)))
 
     def coger(self, prod, delta=1):
         """Coge un producto del estante (o lo devuelve, con delta negativo). Devuelve True si la cesta ha cambiado."""
@@ -759,7 +815,7 @@ class Tienda(sistemas.Local):
                 return False
             self.cesta[pid] = self.cesta.get(pid, 0) + 1
             app.son("cesta")
-            app.decir(tr('{nombre}, a la cesta. Llevas {v} de esto; en total {_cuantos}, {_euros}.').format(nombre=(prod['nombre']), v=(self.cesta[pid]), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total()))), True)
+            app.decir(tr('{nombre}, a la cesta. Llevas {v} de esto; en total {_cuantos}, {_euros}.').format(nombre=(prod['nombre']), v=(self.cesta[pid]), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total()))), True)
             return True
         if not self.cesta.get(pid):
             app.son("menu_borde")
@@ -769,7 +825,7 @@ class Tienda(sistemas.Local):
         if self.cesta[pid] <= 0:
             del self.cesta[pid]
         app.son("cesta", tono=0.75, vol=0.7)
-        app.decir(tr('Devuelves {lower} al estante. Te quedan {get}; en total {_cuantos}, {_euros}.').format(lower=(prod['nombre'].lower()), get=(self.cesta.get(pid, 0)), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total()))), True)
+        app.decir(tr('Devuelves {lower} al estante. Te quedan {get}; en total {_cuantos}, {_euros}.').format(lower=(prod['nombre'].lower()), get=(self.cesta.get(pid, 0)), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total()))), True)
         return True
 
     # ------------------------------------------------------------------ recorrido
@@ -784,7 +840,7 @@ class Tienda(sistemas.Local):
         self.app.mez.entorno = "interior"
         nombre, desc, _ = self.habitaciones[self.i]
         if self.visto:                                           # al volver de un pasillo o de la caja: solo dónde estás y cómo va la cesta
-            self.app.decir(f"{nombre.capitalize()}. " + (tr('Cesta: {_cuantos}, {_euros}.').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total()))) if self.cesta else tr("Cesta vacía.")), True)
+            self.app.decir(f"{nombre.capitalize()}. " + (tr('Cesta: {_cuantos}, {_euros}.').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total()))) if self.cesta else tr("Cesta vacía.")), True)
             return
         self.visto = True
         p = self.p
@@ -801,7 +857,7 @@ class Tienda(sistemas.Local):
             genero = next(lista for pa, lista in self.surtido if pa["id"] == que[1])
             extra = f" {_cuantos(len(genero), 'producto', 'productos')}."
         elif que == "caja" and self.cesta:
-            extra = tr(' Llevas {_cuantos}: {_euros}.').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total())))
+            extra = tr(' Llevas {_cuantos}: {_euros}.').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total())))
         self.app.decir(tr('{capitalize}. {desc}{extra} {v} de {len}.').format(capitalize=(nombre.capitalize()), desc=(desc), extra=(extra), v=(self.i + 1), len=(len(self.habitaciones))), True)
 
     def _tecla_cesta(self):
@@ -836,7 +892,7 @@ class Tienda(sistemas.Local):
 
         def texto(prod):
             def f():
-                t = f"{prod['nombre']}: {_euros(p.precio_producto(self.l, prod))}"
+                t = f"{prod['nombre']}: {euros(p.precio_producto(self.l, prod))}"
                 if prod["id"] == oferta:
                     t += tr(", de oferta")
                 if p.agotado(self.l, prod):
@@ -854,7 +910,7 @@ class Tienda(sistemas.Local):
         def ops():
             lista = [Opcion(texto(prod), mover(prod), ajuste=mover(prod), ayuda=p.producto_ayuda(prod) + tr(" Intro o flecha derecha lo echa a la cesta; flecha izquierda lo devuelve."), callado=True)
                      for prod in genero]
-            lista.append(Opcion(lambda: tr("La cesta: ") + (f"{_cuantos(self.n_cesta(), 'producto', 'productos')}, {_euros(self.total())}" if self.cesta else tr("vacía")),
+            lista.append(Opcion(lambda: tr("La cesta: ") + (f"{_cuantos(self.n_cesta(), 'producto', 'productos')}, {euros(self.total())}" if self.cesta else tr("vacía")),
                                 lambda: app.decir(self.cesta_txt(), True), ayuda=tr("Dice lo que llevas en la cesta y lo que suma. Se paga en la caja.")))
             return lista
         app.abrir(MenuCesta(app, lambda: tr('{capitalize}. Tienes {dinero} euros').format(capitalize=(pa['nombre'].capitalize()), dinero=(p.j.dinero)), ops, intro=tr("Intro echa un producto a la cesta; flecha izquierda lo devuelve")))
@@ -886,16 +942,16 @@ class Tienda(sistemas.Local):
                 n = self.n_cesta()
                 self.cesta = {}
                 app.cerrar(m)
-                app.decir(AJ.frase("frases_caja", total=_euros(total)) + tr(' Llevas encima {_cuantos}{v}. Te quedan {_euros}. Guárdalo en la cocina de una casa tuya.').format(_cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas')), v=(', ' + str(n) + tr(' de ahora') if p._total(p.encima()) != n else ''), _euros=(_euros(p.j.dinero))), True)
+                app.decir(AJ.frase("frases_caja", total=euros(total)) + tr(' Llevas encima {_cuantos}{v}. Te quedan {_euros}. Guárdalo en la cocina de una casa tuya.').format(_cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas')), v=(', ' + str(n) + tr(' de ahora') if p._total(p.encima()) != n else ''), _euros=(euros(p.j.dinero))), True)
 
         def ops():
-            lista = [Opcion(lambda pid=pid: tr('{nombre}: {get}, {_euros}. Intro devuelve uno').format(nombre=(p.producto(pid)['nombre']), get=(self.cesta.get(pid, 0)), _euros=(_euros(p.precio_producto(self.l, p.producto(pid)) * self.cesta.get(pid, 0)))),
+            lista = [Opcion(lambda pid=pid: tr('{nombre}: {get}, {_euros}. Intro devuelve uno').format(nombre=(p.producto(pid)['nombre']), get=(self.cesta.get(pid, 0)), _euros=(euros(p.precio_producto(self.l, p.producto(pid)) * self.cesta.get(pid, 0)))),
                             lambda pid=pid: cambiar(pid)(-1), ajuste=cambiar(pid), callado=True,
                             ayuda=tr("Intro o flecha izquierda devuelve uno al estante; flecha derecha coge otro. ") + p.producto_ayuda(p.producto(pid))) for pid in list(self.cesta)]
-            lista.insert(0, Opcion(lambda: tr('Pagar {_euros} por {_cuantos}').format(_euros=(_euros(self.total())), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos'))), pagar, callado=True,
+            lista.insert(0, Opcion(lambda: tr('Pagar {_euros} por {_cuantos}').format(_euros=(euros(self.total())), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos'))), pagar, callado=True,
                                    ayuda=tr("Pagas la cesta entera y te lo llevas encima. Si no te llega el dinero, te dicen cuánto falta y puedes devolver algo aquí mismo.")))
             return lista
-        m = MenuCesta(app, lambda: tr('La caja. Cesta: {_cuantos}, {_euros}. Tienes {_euros2}').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total())), _euros2=(_euros(p.j.dinero))), ops)
+        m = MenuCesta(app, lambda: tr('La caja. Cesta: {_cuantos}, {_euros}. Tienes {_euros2}').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total())), _euros2=(euros(p.j.dinero))), ops)
         app.abrir(m)
 
     def _salir(self):
@@ -930,7 +986,7 @@ class Tienda(sistemas.Local):
             app.teclas.clear()
             p.salir_interior(silencio=visto)
             p.decir(frase + tr(' Llevas encima {_cuantos}.').format(_cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas'))), True)
-        m = Menu(app, tr('Llevas {_cuantos} sin pagar, {_euros}').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(_euros(self.total()))), [
+        m = Menu(app, tr('Llevas {_cuantos} sin pagar, {_euros}').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total()))), [
             Opcion(tr("Ir a la caja a pagar"), a_la_caja, ayuda=tr("Te lleva a la caja con la cesta como está. Allí pagas, o devuelves algo si no te llega.")),
             Opcion(tr("Dejar la cesta y salir"), dejar, callado=True, ayuda=tr("La cesta se queda en la tienda con todo dentro. No pasa nada más.")),
             Opcion(tr("Salir sin pagar"), robar, callado=True,
@@ -943,17 +999,6 @@ class Tienda(sistemas.Local):
         if self.despedida:
             self.app.decir(self.despedida)
             self.despedida = None
-
-
-class MenuCesta(Menu):
-    """Un menú de productos: con las flechas izquierda y derecha se coge o se devuelve, y lo que se oye es lo que dice la
-    cesta, sin releer la opción encima."""
-
-    def tecla(self, ev):
-        if ev.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.opciones and self.opciones[self.i].ajuste:
-            self.opciones[self.i].ajuste(1 if ev.key == pygame.K_RIGHT else -1)
-        else:
-            super().tecla(ev)
 
 
 from .i18n import polaco as _pl  # noqa: E402  una sola copia para todo el juego (issue 121, B8e3)

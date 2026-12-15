@@ -19,7 +19,7 @@ import math
 import random
 
 from . import mundo as M
-from . import registro
+from . import astillero, registro, vehiculo_ajustado
 from .menus import EntradaTexto, Menu, Opcion
 from . import sistemas
 from . import trucos_servicio_ferro
@@ -198,7 +198,7 @@ class MisVehiculos:
         viejo = viejos[0][1]
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
-            ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in viejo}
+            ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision", "palmares", "ajuste") if k in viejo}
             trucos_robo.guardar_vehiculo(viejo, ficha)
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
@@ -371,6 +371,7 @@ class MisVehiculos:
         """Pone en la calle un vehículo guardado como datos, con su estado, sus mejoras, su combustible y su desgaste."""
         v = self.crear_vehiculo(d["modelo"], float(d.get("x", self.j.x)) if x is None else x, float(d.get("y", self.j.y)) if y is None else y,
                                 M.dir_de_rumbo(d.get("rumbo", 0)), None, d.get("nombre"))
+        vehiculo_ajustado.de_dict(v, d)                          # lo cambiado con el truco Ajustar tu vehículo, antes que el blindaje
         sistemas.poner(v, d.get("mejoras"))
         ajustes_vehiculo.cargar(v, d)
         trucos_servicio_ferro.restaurar_marca(v, d)
@@ -386,6 +387,15 @@ class MisVehiculos:
             v.salud = 0
             v.ardiendo = 4.5
             v.fuego = self.son("fuego", bucle=True, xy=(v.x, v.y), ref=8, maxd=90)
+        return v
+
+    def veh_guardado_de_dict(self, d):
+        """El vehículo en el que ibas al guardar la partida. Si era tu barco, con sus mejoras del astillero, como al zarpar."""
+        v = self._veh_de_dict(dict(d, modelo=d.get("modelo")), self.j.x, self.j.y)
+        if v.modelo.get("barco") and self.j.barco_actual:
+            astillero.al_zarpar(self, v, self.j.barco_actual, v.salud)
+            if "litros" in d:                                    # el gasóleo que le quedaba al guardar, no el de cuando zarpaste
+                v.litros = float(d["litros"])
         return v
 
     def mis_a_dict(self, d, ultimo=None):
@@ -764,7 +774,7 @@ class MisVehiculos:
             return False
         if es_ficha:
             self.mis_lejos.remove(cosa)
-            g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in cosa}))
+            g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision", "palmares", "ajuste") if k in cosa}))
             nombre = cosa.get("nombre") or _modelo_nombre(self, cosa["modelo"])
         else:
             g.append(self._ficha_garaje(cosa))
@@ -982,6 +992,8 @@ class MisVehiculos:
         c = self.chofer
         if c and c.get("veh") is v and c["estado"] in ("aqui", "viene"):
             c["estado"] = "contigo"
+            # Ya conduce el chófer. El arranque manual solo se aplica si tomas el volante.
+            v.en_marcha = True
             c["sin_destino"] = 0.0
             c["tenia_gps"] = None
             if c.get("pareja"):                                  # tu pareja te lleva sola al sitio de la cita
@@ -1120,14 +1132,14 @@ def _estado_txt(salud, salud_max):
     return tr('estado {int} por ciento').format(int=(int(100 * max(0.0, float(salud)) / max(1.0, float(salud_max)))))
 
 
-def _salud_max(p, modelo_id, mejoras):
+def _salud_max(p, modelo_id, mejoras, base=None):
 
     class _V:
         pass
     v = _V()
     v.mejoras = {k: n for k, n in dict(mejoras or {}).items() if k in sistemas.MEJORAS}
     mo = p.modelos.get(modelo_id) or {"salud": 100}
-    return float(mo["salud"]) * sistemas.factor_blindaje(v)
+    return float(mo["salud"] if base is None else base) * sistemas.factor_blindaje(v)
 
 
 def vehiculos_de_trabajo(p):
@@ -1158,19 +1170,22 @@ def lista_mis_vehiculos(p):
     def ficha_d(d, tipo, donde, **kw):
         nombre = d.get("nombre") or _modelo_nombre(p, d["modelo"])
         smax = _salud_max(p, d["modelo"], d.get("mejoras"))
-        ajuste = d.get("ajustes_truco")
+        ajuste = d.get("ajuste") or d.get("ajustes_truco")
         if isinstance(ajuste, dict):
             try:
-                resistencia = float(ajuste.get("salud", smax))
+                resistencia = float(ajuste.get("salud", 0))
                 if 50 <= resistencia <= 5000:
-                    smax = resistencia
+                    smax = _salud_max(p, d["modelo"], d.get("mejoras"), resistencia)
             except (TypeError, ValueError, OverflowError):
                 pass
         fichas.append(dict(kw, tipo=tipo, datos=d, nombre=nombre,
                            texto=f"{nombre_completo(p, nombre, d['modelo'])}. {donde}. {_estado_txt(d.get('salud', smax), smax).capitalize()}. {_mejoras_txt(d.get('mejoras'))}"))
 
     def en_calle(v):
-        return tr('En la calle: {describir}, {v}').format(describir=(p.mundo.describir(v.x, v.y)), v=(p.situar(v.x, v.y, 'está').split(', ', 1)[-1]))
+        px, py = p.pos()
+        d = math.hypot(v.x - px, v.y - py)
+        lejos = tr("aquí mismo") if d < 1.5 else f"{M.metros(d)}, {p.direccion_txt(v.x, v.y)}"
+        return tr('En la calle: {describir}, {v}').format(describir=(p.mundo.describir(v.x, v.y)), v=lejos)
 
     if getattr(p, "en_servidor", False):
         for d, v in p.sv_mis_vehiculos():
@@ -1237,8 +1252,9 @@ def menu_mis_vehiculos(p):
                 l = p.lug(f["garaje"])
                 if l is not None:
                     _volver_al_juego(p)
+                    anterior = p.gps
                     p.gps_a_lugar(l)
-                    if p.gps is not None:
+                    if p.gps is not None and p.gps is not anterior:
                         p.gps["para"] = cosa                     # se va a por este vehículo: si te lo traen, sobra
 
             def gps_lejos():
@@ -1247,8 +1263,9 @@ def menu_mis_vehiculos(p):
                     return
                 l = min(mapa.lugares.values(), key=lambda q: math.hypot(q.x - float(d.get("x", 0)), q.y - float(d.get("y", 0))))
                 _volver_al_juego(p)
+                anterior = p.gps
                 p.gps_a_lugar(l)                                 # el GPS dice cómo se llega a esa localidad; allí, Mayúsculas L o esta lista
-                if p.gps is not None:
+                if p.gps is not None and p.gps is not anterior:
                     p.gps["para"] = cosa
 
             def traer():
@@ -1285,7 +1302,7 @@ def menu_mis_vehiculos(p):
             def sv_datos():
                 if d is not None:
                     return d
-                return p.sv["vehs"].get(v.id_red) or {"id": v.id_red, "modelo": v.modelo["id"], "nombre": v.nombre, "salud": v.salud, "mejoras": dict(getattr(v, "mejoras", {}) or {})}
+                return p.sv["vehs"].get(v.id_red) or {"id": v.id_red, "modelo": v.modelo["id"], "nombre": v.nombre, "salud": v.salud, "mejoras": dict(getattr(v, "mejoras", {}) or {}), "palmares": getattr(v, "palmares", None)}
 
             def sv_traer():
                 if p.mundo.tipo == "mar":
@@ -1405,6 +1422,8 @@ def menu_mis_vehiculos(p):
                 mejoras = d.get("mejoras") if d is not None else getattr(v, "mejoras", None)
                 ops.append(Opcion(tr("Ficha técnica: ") + ficha_vehiculo.ficha(modelo, mejoras),
                                   ayuda=tr("Las cifras de este vehículo con las mejoras del taller que lleva. En el concesionario, F1 sobre cada modelo dice su ficha y cómo queda frente al tuyo.")))
+                ops.append(Opcion(p.sis.palmares.ficha_txt(d if d is not None else v),      # issue 158
+                                  ayuda=tr("Las carreras legales y los piques que ha ganado este vehículo, y cuáles. Con la opción del palmarés, suben lo que paga el desguace.")))
             if tipo == 'llevas' and v is j.veh:
                 ops += risa_personaje.opciones_menu(p, lambda: risa_personaje.volver_al_juego(p), v)
             ops.append(Opcion(f["texto"], ayuda=tr("Su nombre, dónde está, cómo está de daños y las mejoras que lleva.")))

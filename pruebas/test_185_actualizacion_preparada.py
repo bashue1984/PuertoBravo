@@ -53,21 +53,23 @@ def test_si_lo_preparado_cambia_no_se_instala(robot, tmp_path, monkeypatch):
     app, info, trabajo, bajadas, instalados = _preparar(robot, tmp_path, monkeypatch)
     MA.descargar(app, info)
     robot.frames(3)
-    with open(trabajo / "juego" / "nueva" / A.EJECUTABLE, "ab") as f:
+    with open(os.path.join(app.act_preparacion["trabajo"], "nueva", A.EJECUTABLE), "ab") as f:
         f.write(b"tocado")
     MA.descargar(app, info)
     robot.frames(3)
     assert len(instalados) == 1 and "ha cambiado" in robot.dicho()
 
 
-def test_los_restos_de_otra_sesion_se_conservan_sin_descargar(robot, tmp_path, monkeypatch):
+def test_los_restos_de_otra_sesion_se_conservan_y_se_descarga_aparte(robot, tmp_path, monkeypatch):
     app, info, trabajo, bajadas, instalados = _preparar(robot, tmp_path, monkeypatch)
     os.makedirs(trabajo / "nueva")
     (trabajo / "de_otra_sesion.parcial").write_bytes(b"x" * 10)
     MA.descargar(app, info)
     robot.frames(3)
-    assert not instalados and not bajadas
+    assert len(instalados) == len(bajadas) == 1
     assert (trabajo / "de_otra_sesion.parcial").read_bytes() == b"x" * 10
+    assert os.path.dirname(instalados[0]) == app.act_preparacion["trabajo"]
+    assert os.path.dirname(instalados[0]) != str(trabajo)
     assert not (trabajo / "juego").exists()
 
 

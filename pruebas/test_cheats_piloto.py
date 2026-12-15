@@ -94,6 +94,7 @@ def test_piloto_convertido_altura_manual_cede_mandos_y_se_queda_sin_motor(robot)
 @pytest.mark.parametrize("modelo", ["helicoptero", "avioneta"])
 def test_piloto_aeronave_nativa_conserva_su_opcion_separada(robot, modelo):
     p, v = _vuela(robot, modelo)
+    p.cfg["piloto_todos"] = False      # desactivar la opción de serie de 1.8.7 para aislar el truco
     p.fijar_gps(v.x + 70, v.y + 20, "Campo", radio=4, callar=True)
     xy = v.x, v.y
     robot.frames(20)

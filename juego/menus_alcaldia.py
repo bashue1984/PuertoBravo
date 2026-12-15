@@ -3,8 +3,9 @@ candidaturas y tu despacho), y en el móvil, La alcaldía: tu candidatura y la c
 llegan al móvil, las crisis y la valoración; con un títere, todo) y tomar un ayuntamiento sin elecciones."""
 from .i18n import tr
 
+from .formato import euros
 from .menus import Menu, Opcion
-from . import alcaldia as AL, poder as PO
+from . import alcaldia as AL, menus_alcaldia_red, poder as PO
 from . import justicia
 from . import menus_justicia
 from . import menus_mejoras
@@ -167,10 +168,8 @@ def menu_lugar(p, l):
     app = p.app
     mid = l.mapa
     ops = [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))]
-    if getattr(p, "en_servidor", False):
-        ops.append(Opcion(tr("La alcaldía: en un servidor en línea no se puede"),
-                          ayuda=tr("En un servidor no hay alcaldía: el dinero del ayuntamiento y los votos los tendría que arbitrar el servidor, y no los lleva. "
-                                   "Presentarte, gobernar y las obras se juegan sin conexión, en tu partida.")))
+    if getattr(p, "en_servidor", False):                        # la del servidor, o por qué no la hay (menus_alcaldia_red.py)
+        ops += menus_alcaldia_red.opciones_lugar(p)
     else:
         a = p.alc_alcalde(mid)
         ops.append(Opcion(PO.huecos(tr("El ayuntamiento de {loc}. Manda {n}.").format(loc=p.alc_nombre_loc(mid), n=tr("tú") if a.get("tu") and p.alc_eres_alcalde(mid) else a["nombre"])),
@@ -302,22 +301,86 @@ def _efecto_txt(op):
     return "; ".join(partes)
 
 
-def _menu_opciones(p, titulo, opciones, elegir):
+def efecto_municipal_txt(p, mid, op):
+    """Lo que trae una opción, con lo que de verdad sale de las arcas (los servicios abaratan: alcaldia.alc_impacto_arcas)."""
+    return _efecto_txt(dict(op, arcas=p.alc_impacto_arcas(mid, op)))
+
+
+def _confirmar_arcas(p, mid, coste, hacer, vigente):
+    """Antes de sacar dinero de las arcas: lo que cuesta, lo que hay y lo que quedaría, y Sí o No. vigente() dice si la
+    decisión y el saldo siguen como estaban al preguntar. Con la opción alcaldia_confirmar_gasto en no, se hace sin preguntar."""
+    if not AL._cfg(p, "alcaldia_confirmar_gasto", True):
+        return hacer()
+    app = p.app
+    saldo = int(p.alc_l(mid).get('arcas') or 0)
+    confirmado = False
+    if saldo < coste:
+        texto = tr('Gasto único: {c} de las arcas. Hay {s}; quedarían {r}. Las arcas quedarían en deuda.')
+    else:
+        texto = tr('Gasto único: {c} de las arcas. Hay {s}; quedarían {r}.')
+    texto = texto.format(c=euros(coste), s=euros(saldo), r=euros(saldo - coste))
+
+    def si():
+        nonlocal confirmado
+        if confirmado:
+            return
+        confirmado = True
+        app.cerrar(menu)
+        if int(p.alc_l(mid).get('arcas') or 0) != saldo or not vigente():
+            return _decir(p, tr('Cambió la decisión o el saldo. Vuelve a revisarlo. No se ha cobrado nada.'), True)
+        hacer()
+
+    menu = Menu(app, texto, [Opcion(tr('No, volver'), lambda: app.cerrar(menu)),
+                             Opcion(tr('Sí, confirmar el gasto'), si,
+                                    ayuda=tr('Se paga de las arcas y se hace lo que has elegido. Si mientras tanto ha cambiado el saldo o la decisión, no se cobra nada. '
+                                             'Esta pregunta se quita en Opciones, La alcaldía.'))])
+    app.abrir(menu)
+
+
+def _menu_opciones(p, titulo, opciones, elegir, mid=None, vigente=None):
     app = p.app
     mr = [None]
     padre = app.pila[-1]
 
     def f(i):
-        def g():
+        def ejecutar():
+            if not app.pila or app.pila[-1] is not mr[0]:
+                return
+            if vigente is not None and not vigente():
+                return _decir(p, tr('El asunto ya no está pendiente.'), True)
             app.cerrar(mr[0])
             t = elegir(i)
             _decir(p, t, not t)
-            if hasattr(app.pila[-1], "refrescar") and app.pila[-1] is padre:
+            if app.pila and app.pila[-1] is padre and hasattr(padre, 'refrescar'):
                 padre.refrescar(False)
+        def g():
+            if not app.pila or app.pila[-1] is not mr[0]:
+                return
+            coste = -p.alc_impacto_arcas(mid, opciones[i]) if mid is not None else 0
+            if coste > 0:
+                _confirmar_arcas(p, mid, coste, ejecutar,
+                                 lambda: vigente() and -p.alc_impacto_arcas(mid, opciones[i]) == coste)
+            else:
+                ejecutar()
         return g
-    ops = [Opcion(op["texto"], f(i), ayuda=_efecto_txt(op) or None) for i, op in enumerate(opciones)]
+    ops = [Opcion(op['texto'], f(i), ayuda=(efecto_municipal_txt(p, mid, op) if mid is not None else _efecto_txt(op)) or None)
+           for i, op in enumerate(opciones)]
     mr[0] = Menu(app, titulo, ops + [Opcion(tr("Volver"), lambda: app.cerrar(mr[0]))])
     app.abrir(mr[0])
+
+
+def abrir_asunto(p, mid, asunto, desde_movil=False):
+    def hallar():
+        if not p.alc_gobiernas(mid) or not AL.gobierno(p) or int(asunto['plazo']) < p.dia:
+            return None
+        return next(((k, d) for k, a, d in p.alc_asuntos(mid, desde_movil) if a is asunto), None)
+
+    par = hallar()
+    if par is None:
+        return _decir(p, tr('El asunto ya no está pendiente.'), True)
+    _, d = par
+    _menu_opciones(p, d['texto'], d['opciones'], lambda i: p.alc_resolver_asunto(mid, hallar()[0], i, asunto),
+                   mid=mid, vigente=lambda: hallar() is not None)
 
 
 def menu_asuntos(p, mid, movil=False):
@@ -328,7 +391,7 @@ def menu_asuntos(p, mid, movil=False):
         lista = []
         for k, a, d in p.alc_asuntos(mid, movil):
             lista.append(Opcion(tr("{texto} Plazo: día {d}.").format(texto=d["texto"], d=a.get("plazo")),
-                                (lambda k=k, d=d: _menu_opciones(p, d["texto"], d["opciones"], lambda i: p.alc_resolver_asunto(mid, k, i))),
+                                lambda a=a: abrir_asunto(p, mid, a, desde_movil=movil),
                                 ayuda=tr("Intro: lo que decides.")))
         if not lista:
             lista.append(Opcion(tr("No hay nada pendiente."), ayuda=tr("Cada día llegan asuntos nuevos.")))
@@ -340,10 +403,13 @@ def menu_asuntos(p, mid, movil=False):
 
 def menu_crisis(p, mid):
     l = p.alc_l(mid)
-    d = AL.crisis_def((l.get("crisis") or {}).get("id"))
-    if not d:
-        return
-    _menu_opciones(p, d["texto"], d["opciones"], lambda i: p.alc_resolver_crisis(mid, i))
+    crisis = l.get('crisis')
+    def vigente():
+        return (p.alc_gobiernas(mid) and AL.gobierno(p) and crisis is not None
+                and l.get('crisis') is crisis and p.dia <= int(crisis['plazo']))
+    d = AL.crisis_def(crisis.get('id')) if vigente() else None
+    if d:
+        _menu_opciones(p, d['texto'], d['opciones'], lambda i: p.alc_resolver_crisis(mid, i), mid=mid, vigente=vigente)
 
 
 def menu_presupuesto(p, mid):
@@ -381,9 +447,18 @@ def menu_pleno(p, mid):
 
     def negociar():
         pesos = (AL.loc_def(p, mid) or {}).get("grupos", {})
-        mm = Menu(app, tr("¿Para quién es la partida que ofreces?"),
-                  [Opcion(PO.may(AL.grupo_def(g)["nombre"]), _hecho(p, None, (lambda g=g: p.alc_negociar(mid, g)), mr[0]),
-                          ayuda=tr("Sale de las arcas y gusta a ese grupo.")) for g in pesos] + [Opcion(tr("Volver"), lambda: app.cerrar(mm))])
+        pleno = p.alc_pleno(mid)
+        coste = AL.AJ.entero('negociar_euros')
+
+        def oferta(g):
+            pactar = _hecho(p, None, lambda: p.alc_negociar(mid, g), mr[0])
+            _confirmar_arcas(p, mid, coste, pactar, lambda: pleno is not None and p.alc_pleno(mid) is pleno
+                             and p.alc_gobiernas(mid) and AL.gobierno(p) and AL.AJ.entero('negociar_euros') == coste)
+
+        mm = Menu(app, tr('¿Para quién es la partida que ofreces?'),
+                  [Opcion(PO.may(AL.grupo_def(g)['nombre']), lambda g=g: oferta(g),
+                          ayuda=tr('Sale de las arcas y gusta a ese grupo. Antes de pagar, se dice lo que cuesta y lo que quedaría en las arcas.')) for g in pesos]
+                  + [Opcion(tr('Volver'), lambda: app.cerrar(mm))])
         app.abrir(mm)
 
     def ops():
@@ -592,6 +667,8 @@ def _preguntas(p, mid, lista, factor, fin):
 
         def resp(i):
             def g():
+                if not app.pila or app.pila[-1] is not mr[0]:
+                    return
                 app.cerrar(mr[0])
                 estado["fuerza"] += p.alc_responder(mid, q["id"], i, factor)
                 estado["k"] += 1
