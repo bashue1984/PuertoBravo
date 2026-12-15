@@ -1,0 +1,169 @@
+"""Familias de transporte de Puerto Bravo, solo para partidas sin conexión."""
+import re
+from zlib import crc32
+
+from .i18n import es
+
+
+def _modelo(ident, nombre, descripcion, motor, tono, velocidad, aceleracion, freno, salud,
+            deposito, precio, referencia, **opciones):
+    return dict(id=ident, nombre=nombre, desc=descripcion, motor=motor, tono=tono,
+                vel_max=velocidad, acel=aceleracion, freno=freno, salud=salud,
+                deposito=deposito, precio=precio, valor_real_euros=referencia,
+                valor=0 if opciones.get("barco") or opciones.get("vuela") else precio // 6,
+                solo_sin_conexion=True, **opciones)
+
+
+SERIE = (
+    _modelo("fl_chispa", es("Moto de reparto Chispa"),
+            es("Sale deprisa de las esquinas y frena en poco sitio. J inicia el reparto de paquetes."),
+            "motor_moto", 1.18, 32, 13, 18, 72, 14, 5100, 9600, trabajo="paqueteria"),
+    _modelo("fl_alba", es("Taxi panorámico Alba"),
+            es("Taxi de techo alto y marcha suave. J permite recoger pasajeros."),
+            "motor_coche", .86, 30, 7.4, 15, 146, 62, 8800, 38200, trabajo="taxi"),
+    _modelo("fl_noria", es("Microbús Noria"),
+            es("Ágil en los recorridos urbanos. J comienza una línea de autobús."),
+            "motor_furgoneta", .88, 24, 6.2, 12, 196, 94, 17600, 84000, trabajo="autobus"),
+    _modelo("fl_cumbre", es("Camión de montaña Cumbre"),
+            es("Tiene una gran reserva de combustible para viajes largos. J abre los portes entre localidades."),
+            "motor_camion", .81, 20, 4.1, 10, 325, 270, 33500, 136000, trabajo="camion", claxon="claxon_camion"),
+    _modelo("fl_rueda", es("Grúa de plataforma Rueda"),
+            es("Vehículo de asistencia pesado con buena frenada. J inicia el servicio de grúa."),
+            "motor_camion", 1.11, 21, 4.8, 13, 280, 164, 28900, 118000, trabajo="grua", claxon="claxon_camion"),
+    _modelo("fl_timon", es("Furgón sanitario Timón"),
+            es("Transporta pacientes por carretera. Pulsa J para trabajar de ambulancia."),
+            "motor_furgoneta", 1.08, 31, 8, 16, 190, 85, 25100, 145000,
+            trabajo="ambulancia", sirena="sirena_ambulancia"),
+    _modelo("fl_estela", es("Lancha correo Estela"),
+            es("Una lancha ligera para encargos urgentes. J acepta repartos en el mar."),
+            "motor_lancha", 1.19, 26, 7.2, 8, 94, 86, 9700, 44000, barco=True, trabajo="mensajeria"),
+    _modelo("fl_junco", es("Gabarra Junco"),
+            es("Transporta carga pesada. Tarda en parar y resiste bien los golpes. J inicia los repartos marítimos."),
+            "motor_barco", .76, 12, 2.4, 3.6, 365, 385, 24300, 249000, barco=True, trabajo="mensajeria"),
+    _modelo("fl_ria", es("Crucero costero Ría"),
+            es("Embarcación de recreo de dos cascos, con buena autonomía para explorar la costa."),
+            "motor_barco", 1.09, 20, 4.5, 6, 235, 240, 51400, 490000, barco=True),
+    _modelo("fl_mirlo", es("Helicóptero Mirlo"),
+            es("Helicóptero civil que asciende deprisa y puede usar helipuertos. También lo emplea la prensa."),
+            "motor_helicoptero", .91, 52, 8.5, 11, 170, 340, 145000, 880000, vuela=True),
+    _modelo("fl_nacar", es("Avión regional Nácar"),
+            es("Avión de pasajeros de largo alcance. Usa una pista para los vuelos de línea."),
+            "motor_avioneta", .83, 83, 9.4, 8, 196, 690, 189000, 1980000, vuela=True),
+    _modelo("fl_azahar", es("Carguero aéreo Azahar"),
+            es("Avión de carga robusto. Su aceleración es lenta y necesita pista en los vuelos comerciales."),
+            "motor_avioneta", .72, 62, 6.1, 7, 260, 820, 211000, 2560000, vuela=True),
+)
+
+VUELO = {
+    "fl_mirlo": dict(crucero=190, alt_crucero=560, techo=1190, autonomia=315, ascenso=15, pista=False),
+    "fl_nacar": dict(crucero=305, alt_crucero=1840, techo=3000, autonomia=890, ascenso=17, pista=True),
+    "fl_azahar": dict(crucero=225, alt_crucero=1520, techo=2550, autonomia=710, ascenso=11, pista=True),
+}
+# Las familias respetan el tipo de tráfico de cada barrio. Ninguna aeronave circula por la calle.
+REFERENCIAS = {"moto": "fl_chispa", "taxi": "fl_alba", "autobus": "fl_noria",
+               "camion": "fl_cumbre", "grua": "fl_rueda", "furgoneta": "fl_timon",
+               "lancha": "fl_estela", "pesquero": "fl_junco", "yate": "fl_ria"}
+CLASES = ("tierra", "agua", "aire")
+TIPOS = {m["id"]: "aire" if m.get("vuela") else "agua" if m.get("barco") else "tierra" for m in SERIE}
+SLUG = re.compile(r"[a-z0-9_]{1,32}")
+
+
+def _anadir(d, mo, familia):
+    ident = mo["id"]
+    d["vehiculos"].append(mo)
+    fuera = d.setdefault("solo_sin_conexion", {}).setdefault("vehiculos", [])
+    if ident not in fuera:
+        fuera.append(ident)
+    if familia in VUELO:
+        naves = d.setdefault("aeronaves", [])
+        if not any(isinstance(a, dict) and a.get("id") == ident for a in naves):
+            naves.append(dict(VUELO[familia], id=ident))
+
+
+def instalar(d):
+    """Las claves que pertenezcan a un mod no se pisan."""
+    existentes = {m["id"] for m in d.setdefault("vehiculos", []) if isinstance(m, dict) and m.get("id")}
+    for m in SERIE:
+        if m["id"] not in existentes:
+            _anadir(d, dict(m, familia_local=m["id"]), m["id"])
+
+
+def instalar_variantes(d, filas):
+    """Solo nombres visibles. Ni ficheros, ni atributos, ni sonidos proceden de las filas."""
+    cuentas = dict.fromkeys((*CLASES, "fijo"), 0)
+    modelos = {m["id"]: m for m in d.get("vehiculos", ()) if isinstance(m, dict) and m.get("id")}
+    grupos = {clase: [k for k, tipo in TIPOS.items() if tipo == clase] for clase in CLASES}
+    for fila in filas or ():
+        if (not isinstance(fila, (tuple, list)) or len(fila) != 3
+                or not all(isinstance(s, str) for s in fila)):
+            continue
+        slug, nombre, clase = fila
+        nombre = nombre.strip()
+        if (clase not in grupos or not SLUG.fullmatch(slug) or not 1 <= len(nombre) <= 80
+                or not nombre.isprintable() or any(c in nombre for c in "{}[]<>")):
+            continue
+        opciones = grupos[clase]
+        familia = opciones[crc32(slug.encode("ascii")) % len(opciones)]
+        padre = modelos.get(familia)
+        ident = familia + "__" + slug
+        if not padre or padre.get("familia_local") != familia or ident in modelos:
+            continue
+        mo = dict(padre, id=ident, nombre=nombre)
+        # Solo figuran bajo su familia, sin añadir centenares de ofertas a otras tiendas.
+        mo.pop("precio", None)
+        _anadir(d, mo, familia)
+        modelos[ident] = mo
+        cuentas[clase] += 1
+    return cuentas
+
+
+class Catalogo(dict):
+    """Si falta una lista opcional, el vehículo guardado conserva su medio y su familia."""
+
+    def _respaldo(self, ident):
+        if isinstance(ident, str):
+            familia, _, slug = ident.partition("__")
+            if familia in TIPOS and SLUG.fullmatch(slug):
+                original = super().get(familia)
+                if original and original.get("familia_local") == familia:
+                    return original
+        return None
+
+    def __missing__(self, ident):
+        modelo = self._respaldo(ident)
+        if modelo is None:
+            raise KeyError(ident)
+        return modelo
+
+    def get(self, ident, defecto=None):
+        if super().__contains__(ident):
+            return super().__getitem__(ident)
+        return self._respaldo(ident) or defecto
+
+    def __contains__(self, ident):
+        return super().__contains__(ident) or self._respaldo(ident) is not None
+
+
+def local(p):
+    return (not getattr(p, "en_servidor", False) and getattr(p.app, "enlace", None) is None
+            and not p.online_activo() and not p.es_anfitrion())
+
+
+def trafico(p, ids, medio):
+    """Como máximo dos plazas más en la selección. No cambia el número de vehículos."""
+    if not local(p) or getattr(p.mundo, "epoca", None) or p.mundo.tipo == "recinto":
+        return ids
+    disponibles = [k for ref, k in REFERENCIAS.items()
+                   if ref in ids and TIPOS[k] == medio and p.modelos.get(k, {}).get("familia_local") == k]
+    if not disponibles:
+        return ids
+    inicio = p.dia % len(disponibles)
+    return ids + (disponibles[inicio:] + disponibles[:inicio])[:2]
+
+
+def red(modelo):
+    if modelo.get("vuela"):
+        return "helicoptero" if modelo.get("motor") == "motor_helicoptero" else "avioneta"
+    if modelo.get("barco"):
+        return "lancha"
+    return {"motor_moto": "moto", "motor_camion": "camion", "motor_furgoneta": "furgoneta"}.get(modelo["motor"], "sedan")

@@ -6,6 +6,7 @@ from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
+from . import ediciones_frente
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
@@ -909,7 +910,6 @@ def _armeria(p, l):
         lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
         if p.datos.get("coleccion_frente"):
-            from . import ediciones_frente
             lista += ediciones_frente.opcion(p, factor=factor)
         lista += p.sis.heridas.opciones_armeria(Opcion, factor, lambda: m.refrescar(False))      # munición especial (heridas.py, issue 143)
         lista.append(Opcion(tr('Galería de tiro: {precio} euros la tanda').format(precio=(p.precio('galeria_tiro', 20))), tiro, ayuda=tr("Diez dianas que suenan a la izquierda, al centro o a la derecha. Mejora tu puntería y da premio con siete aciertos.")))

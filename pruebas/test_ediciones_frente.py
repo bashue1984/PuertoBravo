@@ -63,9 +63,11 @@ def test_inventario_truco_paginacion_y_equipo_original(robot, monkeypatch, tmp_p
     _elegir(robot, "Armas")
     _elegir(robot, "Colección de Frente")
     _elegir(robot, "Ediciones personales")
-    assert len(p.app.pila[-1].opciones) == 3
+    assert len(p.app.pila[-1].opciones) == 4
+    assert p.app.pila[-1].opciones[-1].texto == "Volver"
     robot.tecla(pygame.K_RETURN)
-    assert len(p.app.pila[-1].opciones) == F.PAGINA
+    assert len(p.app.pila[-1].opciones) == F.PAGINA + 1
+    assert p.app.pila[-1].opciones[-1].texto == "Volver"
     _elegir(robot, "Luz de día")
     ficha = next(F._bases(p, False))
     robot.tecla(pygame.K_RETURN)

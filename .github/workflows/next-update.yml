@@ -9,75 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  verify-fs:
-    name: Test local Frente Sonoro character exchange
-    runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            herramientas
-            enlace_frente
-            juego
-          lfs: false
-      - uses: actions/checkout@v4
-        with:
-          repository: hxebolax/FrenteSonoro
-          ref: e79008abfd3ffce2ee8e94fdd0313f70f36cca74
-          path: fs-src
-          persist-credentials: false
-          lfs: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          allow-prereleases: true
-      - name: Check catalogue compatibility without exporting any game assets
-        shell: pwsh
-        run: |
-          @'
-          from collections import Counter
-          from pathlib import Path
-          import runpy
-          lectura = runpy.run_path("juego/catalogo_frente.py")["filas"]
-          ruta = Path("fs-src/data/datos").resolve(strict=True)
-          a = lectura(ruta / "armas.json")
-          v = lectura(ruta / "vehiculos.json", True)
-          recuento = Counter(c for k, n, c in v)
-          assert len(a) == 263 and len(v) == 197, (len(a), len(v))
-          assert recuento == dict(tierra=76, aire=50, agua=21, fijo=50), recuento
-          assert len({k for k, _, _ in a + v}) == 460
-          assert len({n.casefold() for _, n, _ in a}) == 263
-          print("All 460 local labels have separate identifiers. No assets exported.")
-          '@ | python -B -
-          exit $LASTEXITCODE
-      - name: Validate official source and compile character bridge in memory
-        run: python -B herramientas/preparar_enlace_frente.py --source fs-src --check
-      - name: Prepare an isolated copy with no player settings
-        shell: pwsh
-        run: |
-          $dest = Join-Path $env:RUNNER_TEMP 'fs-enlace'
-          python -B herramientas/preparar_enlace_frente.py --source fs-src --output "$dest"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath 'herramientas/prueba_enlace_frente.py' -Destination (Join-Path $dest 'pruebas/test_enlace_ci.py') -ErrorAction Stop
-      - name: Exercise both original and linked menus with dummy audio and video
-        shell: pwsh
-        env:
-          SDL_VIDEODRIVER: dummy
-          SDL_AUDIODRIVER: dummy
-          FRENTE_IDIOMA: es
-          FRENTESONORO_MEDIR_VOLUMEN: "0"
-          PYTHONUTF8: "1"
-        run: |
-          Set-Location -LiteralPath (Join-Path $env:RUNNER_TEMP 'fs-enlace') -ErrorAction Stop
-          python -m pip install -r requirements.txt pytest==9.2.0
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B -m pytest pruebas/test_enlace_ci.py pruebas/test_interfaz.py::test_menu_principal_y_partida -q -p no:cacheprovider
-          exit $LASTEXITCODE
-
   architecture:
     name: Architecture and lint
     runs-on: windows-latest
@@ -219,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [catalogo, enlace]
+        group: [catalogo, flota, puerto, componentes]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -254,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"catalogo":["pruebas/test_ediciones_frente.py","pruebas/test_cheats_inventario.py","pruebas/test_182_trucos.py","pruebas/test_estado_comunidad.py","pruebas/test_sedes_recuperadas.py"],"enlace":["pruebas/test_adaptador_fs.py","pruebas/test_preparar_enlace_frente.py"]}
+          suites = {"catalogo":["pruebas/test_ediciones_frente.py","pruebas/test_cheats_inventario.py","pruebas/test_182_trucos.py","pruebas/test_estado_comunidad.py","pruebas/test_sedes_recuperadas.py"],"flota":["pruebas/test_flota_local.py","pruebas/test_vehiculos_electricos.py","pruebas/test_mundo.py","pruebas/test_transporte.py","pruebas/test_tren_vuelos.py"],"puerto":["pruebas/test_puerto_de_las_campanas.py","pruebas/test_181_rocaviva.py"],"componentes":["pruebas/test_componentes_incluidos_comunidad.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

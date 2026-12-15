@@ -27,6 +27,7 @@ al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los con
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
 from .i18n import tr
+from . import ediciones_frente
 import math
 import random
 
@@ -900,7 +901,6 @@ def _a_todas_las_armas(p, t):
         cap = int(_num(a.get("cargador"), 0))
         p.j.armas[a["id"]] = {"cargador": cap, "reserva": max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0}
     if local(p) and p.datos.get("coleccion_frente"):
-        from . import ediciones_frente
         ediciones = ediciones_frente.conceder(p)
         if ediciones:
             return tr("Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.").format(n=nuevas, m=ediciones)

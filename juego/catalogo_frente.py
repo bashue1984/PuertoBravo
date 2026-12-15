@@ -70,11 +70,8 @@ def filas(ruta, vehiculos=False):
     return resultado
 
 
-def consultar(base=None):
+def consultar(base):
     try:
-        if base is None:
-            from . import rutas
-            base = rutas.base()
         base = Path(base).resolve(strict=True)
         for d in carpetas(base):
             if (d / "vehiculos.json").is_file() or (d / "armas.json").is_file():
@@ -84,7 +81,7 @@ def consultar(base=None):
     return [], []
 
 
-def instalar(d, registrar=None, base=None):
+def instalar(d, registrar=None, *, base):
     personal, flota = consultar(base)
     if not personal and not flota:
         return

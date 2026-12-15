@@ -11,7 +11,7 @@ import math
 import os
 import random
 
-from . import rutas, comunidades_datos, ambito, categorias_lugar, tipos_lugar
+from . import rutas, flota_local, catalogo_frente, comunidades_datos, ambito, categorias_lugar, tipos_lugar
 
 B = 90.0          # separación entre vías
 CALZADA = 6.0     # media anchura de la calzada
@@ -951,9 +951,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 lista.append(nuevo)
             else:
                 lista[pos] = nuevo
-    if con_mods and traducir:
-        from . import catalogo_frente
-        catalogo_frente.instalar(d)
+    flota_local.instalar(d)
     comunidades_datos.instalar(d)
     d["errores_mods"] += tipos_lugar.revisar(d)
     d["errores_mods"] += categorias_lugar.revisar(d)
@@ -970,6 +968,8 @@ def cargar_datos(con_mods=True, traducir=True):
             revisar_bloques(c, d["errores_mods"], tr('Localidad {mapa}').format(mapa=c.get("nombre") or c.get("id", "?")))
     if traducir:
         i18n.traducir_datos(d)
+        if con_mods:
+            catalogo_frente.instalar(d, flota_local.instalar_variantes, base=rutas.base())
     configurar_modulos(d)
     global _ULTIMOS_DEL_JUEGO
     if traducir:

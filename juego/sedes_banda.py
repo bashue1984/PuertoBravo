@@ -27,6 +27,7 @@ import random
 
 from . import contenido, espiritu_estado, frente_instalar, frente_sonoro
 from .i18n import tr
+from . import ediciones_frente
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from . import banda_propia as BP, gente as G, menus_banda, mudanza
@@ -377,7 +378,6 @@ class Sedes(Subsistema):
                 return tr("Victoria en Frente Sonoro. Tu banda refuerza la puerta. Aguante: {r} de {m}.").format(r=x["resistencia"], m=maximo)
 
             if self.p.datos.get("coleccion_frente"):
-                from . import ediciones_frente
                 ops += ediciones_frente.opcion(self.p, sede=x, vigente_sede=vigente)
             ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
                               ayuda=tr("Se pausa Puerto Bravo hasta que cierres Frente Sonoro. Puedes registrar el resultado local y ganar un refuerzo para esta base.")))

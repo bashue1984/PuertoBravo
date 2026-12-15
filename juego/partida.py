@@ -1,5 +1,5 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
-from . import acceso_vehiculo
+from . import acceso_vehiculo, flota_local
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
@@ -193,7 +193,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.t_logros = 5.0
         self.sirena_propia = None
         self.atracadas = {}
-        self.modelos = {m["id"]: m for m in self.datos["vehiculos"]}
+        self.modelos = flota_local.Catalogo((m["id"], m) for m in self.datos["vehiculos"])
         from . import air_services
         air_services.ensure_models(self)
         self.armas_d = {a["id"]: a for a in self.datos["armas"]}
@@ -2642,6 +2642,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 bx, by = x + math.sin(a) * d, y + math.cos(a) * d
                 if m.transitable(bx, by):
                     ids = [i for i in m.barrios[0]["vehiculos"] if i in self.modelos] or ["lancha"]
+                    ids = flota_local.trafico(self, ids, "agua")
                     v = Vehiculo(self.modelos[random.choice(ids)], bx, by, 0, "barco")
                     v.ocupado = True
                     v.rumbo = random.uniform(0, 360)
@@ -2667,6 +2668,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if math.hypot(pos[0] - x, pos[1] - y) > 90 and m.cruce(pos[0], pos[1], 14) is None and \
                all(o.dist(pos[0], pos[1]) > 25 for o in self.vehiculos):
                 ids = [i for i in m.barrio(pos[0], pos[1])["vehiculos"] if i in self.modelos and not self.modelos[i].get("ferroviario") and self.mt_en_calle(i)] or ["utilitario"]
+                ids = flota_local.trafico(self, ids, "tierra")
                 v = Vehiculo(self.modelos[random.choice(ids)], pos[0], pos[1], d, "trafico")
                 v.ocupado = True
                 v.vel = v.vel_obj = random.uniform(9, 13)
@@ -2680,6 +2682,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 if any(o.dist(pl["x"], pl["y"]) < 5 for o in mios):      # en esa plaza hay aparcado un vehículo tuyo
                     continue
                 ids = [i for i in m.barrio(pl["x"], pl["y"])["vehiculos"] if i in self.modelos and not self.modelos[i].get("ferroviario") and self.mt_en_calle(i)] or ["utilitario"]
+                ids = flota_local.trafico(self, ids, "tierra")
                 mod = desguace.modelo_de_plaza(self, pl, ids, m.id)      # cada día, otro: los caros, menos (desguace.py)
                 if mod is None:                                          # hoy esta plaza amanece vacía
                     self.plazas_usadas.add(pl["id"])

@@ -1,5 +1,5 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
-from . import afecto_cotidiano as AC
+from . import afecto_cotidiano as AC, menus_flota
 from .i18n import tr
 from . import estres_personas as EP
 from . import alivio_actividades as AA
@@ -441,6 +441,7 @@ def aeropuerto(p, l, *, pasajero=False):
     if not pequeno:
         ops.append(Opcion(tr('Alquilar un helicóptero: {precio} euros').format(precio=(p.precio('alquiler_helicoptero', ALQUILER['helicoptero']))), alquilar("helicoptero"),
                           ayuda=tr("Te lo dejan en la pista y lo pilotas tú. Más lento que la avioneta, pero se detiene en el aire y aterriza en menos sitio.")))
+    menus_flota.ofrecer(p, ops, "aire", lambda mo: _comprar_en_exposicion(p, l, m, mo))
     ops += vuelo_pantalla.opciones_campo(p, l)
     m = _menu(p, l, ops, intro=tr("Avionetas de línea a las ciudades, a los otros pueblos y helicópteros a las islas, y avionetas de alquiler") if pequeno
               else tr("Aviones de pasajeros a las otras ciudades, avionetas de línea a los pueblos, helicópteros a las islas, y avionetas y helicópteros de alquiler"))
@@ -606,7 +607,8 @@ def nautica(p, l):
                 app.son("mision_ok")
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
-    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
+    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio") and not mo.get("familia_local")]
+    menus_flota.ofrecer(p, ops, "agua", comprar)
     ops.extend(movilidad_personal.opciones_tienda(p))
     ops.extend(hiperimpulso.opciones_tienda(p))
     ops.append(pecios.opcion_nautica(p))                         # el equipo de buceo con propulsor (issue 58)
@@ -616,28 +618,37 @@ def nautica(p, l):
     _menu(p, l, ops, tr("F1 dice cómo es cada embarcación, su ficha técnica y cómo queda frente a la tuya"))
 
 
+def _comprar_en_exposicion(p, l, menu, mo):
+    def f():
+        if p.pagar(int(mo["precio"])):
+            x, y, d = p.mundo.plaza_junto_a(l)
+            v = p.crear_vehiculo(mo["id"], x, y, d, None)
+            v.propio = True
+            if mo.get("vuela"):
+                p.vuelo_prep(v)
+            p.app.cerrar(menu)
+            p.app.son("mision_ok")
+            p.app.decir(tr('¡{nombre} es tuyo, con papeles y todo! {situar}. ').format(
+                nombre=mo["nombre"], situar=p.situar(x, y, tr("Te espera"))) +
+                (tr("Guárdalo en el garaje de una de tus casas.") if p.en_servidor else
+                 tr("No se pierde aunque lo dejes en la calle: lo tienes en el móvil, en Mis vehículos.")), True)
+            p.hacer_mio(v)
+    return f
+
+
 def concesionario(p, l):
     app = p.app
 
     def comprar(mo):
-        def f():
-            if p.pagar(int(mo["precio"])):
-                x, y, d = p.mundo.plaza_junto_a(l)
-                v = p.crear_vehiculo(mo["id"], x, y, d, None)
-                v.propio = True
-                app.cerrar(m)
-                app.son("mision_ok")
-                app.decir(tr('¡{nombre} es tuyo, con papeles y todo! {situar}. ').format(nombre=(mo['nombre']), situar=(p.situar(x, y, tr('Te espera')))) + (tr("Guárdalo en el garaje de una de tus casas.") if p.en_servidor else
-                          tr("No se pierde aunque lo dejes en la calle: lo tienes en el móvil, en Mis vehículos.")), True)
-                p.hacer_mio(v)
-        return f
+        return lambda: _comprar_en_exposicion(p, l, m, mo)()
+
     def vender():
         app.cerrar(m)
         p.jornada_vendedor(l)
 
     def elegir_para_llevarse():
         """Antes te llevabas siempre el mismo, el de precio medio: ahora eliges cuál pides para «probarlo»."""
-        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")), key=lambda mo: mo["precio"])
+        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("familia_local") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")), key=lambda mo: mo["precio"])
         if not caros:
             return
         if p.mision:
@@ -670,7 +681,8 @@ def concesionario(p, l):
         app.decir(tr('{situar}. Sube con F y sal de aquí.').format(situar=(p.situar(v.x, v.y, tr('El coche está')))))
     marcas = l.get("modelos")
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
-           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")]
+           for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("familia_local") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")]
+    menus_flota.ofrecer(p, ops, "tierra", comprar)
     casco = motos.opcion_casco(p, l, Opcion)                     # en las tiendas de motos, el casco (1.8.3)
     if casco is not None:
         ops.append(casco)

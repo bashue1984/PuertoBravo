@@ -1,5 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
+from . import ediciones_frente
 import json
 import math
 import os
@@ -401,7 +402,6 @@ def menu_armas(p, al_elegir=None):
             a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
             t = tr("Combate sin armas") + ": " + a["nombre"] if ident == "punos" else a["nombre"]
             if ident != "punos" and p.datos.get("coleccion_frente"):
-                from . import ediciones_frente
                 t = ediciones_frente.nombre(p, a)
             if a.get("vigilancia"):
                 t += ", " + municion_txt(a, j.armas[ident])
@@ -411,7 +411,6 @@ def menu_armas(p, al_elegir=None):
                 t += ", " + municion_txt(a, j.armas[ident])
             ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
     if p.datos.get("coleccion_frente"):
-        from . import ediciones_frente
         ops += ediciones_frente.opcion(p)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))

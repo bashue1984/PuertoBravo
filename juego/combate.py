@@ -1,6 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
+from . import ediciones_frente
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -176,7 +177,6 @@ class Combate:
         self.son("amartillar", vol=0.4, cat="interfaz")
         t = a["nombre"]
         if self.datos.get("coleccion_frente"):
-            from . import ediciones_frente
             t = ediciones_frente.nombre(self, a)
         if a["tipo"] in ("fuego", "explosivo", "defensa"):
             m = j.armas[j.arma]
