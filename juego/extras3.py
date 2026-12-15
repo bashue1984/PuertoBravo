@@ -337,7 +337,7 @@ class Extras3:
         barrio y de sus lugares) para no seguir diciendo que manda quien ya no manda."""
         j = self.j
         if self.en_servidor:
-            return any(t.get("barrio") == bid for t in self.sv["territorios"].get("barrios", []))
+            return any(t.get("barrio") == bid for t in (self.sv.get("territorios") or {}).get("barrios", []))      # sin la lista del servidor aún, no ha cambiado
         if bid in j.territorios:
             return True
         ahora = j.barrios_banda.get(bid)
@@ -403,9 +403,13 @@ class Extras3:
     def cobro_txt(self):
         return COBROS[self.j.cobro_negocios if self.j.cobro_negocios in COBROS else "mano"][0]
 
-    def repartir_ingresos_negocios(self, total):
-        """A medianoche: lo que han dado tus negocios, cobrado como hayas elegido."""
+    def repartir_ingresos_negocios(self, total, ingresos=None):
+        """A medianoche: lo que han dado tus negocios, cobrado como hayas elegido. «ingresos» dice lo de cada uno."""
         j = self.j
+        fletes = self.sis.almacenes.cobrar_fletes() if ingresos is not None and not self.en_servidor else {}
+        for lid, n in fletes.items():                            # los repartos que ha hecho tu mensajería (gestion_locales.py)
+            ingresos[lid] = ingresos.get(lid, 0) + n
+            total += n
         if total <= 0:
             return
         embargado = 0
@@ -416,6 +420,15 @@ class Extras3:
             if total <= 0:
                 return
         modo = j.cobro_negocios
+        if ingresos and not self.en_servidor and modo != "recoger":      # la reserva de cada negocio se queda en su caja (gestion_locales.py)
+            pendiente = embargado
+            total = 0
+            for lid, n in ingresos.items():
+                quita = min(pendiente, n)
+                pendiente -= quita
+                total += self.sis.almacenes.reservar(lid, n - quita)
+        if total <= 0:
+            return
         if modo != "recoger":                                    # en un servidor con los negocios en privado, se justifica (contenido.py)
             contenido.ingreso(self, "negocios", total)
         if modo == "banco":
@@ -430,7 +443,7 @@ class Extras3:
                 quita = min(embargado, self.ingreso_negocio(l))  # lo embargado no llega a la caja
                 embargado -= quita
                 saldo = int(j.cajas.get(l.id, 0))
-                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) - quita))
+                j.cajas[l.id] = max(saldo, min(tope, saldo + self.ingreso_negocio(l) + fletes.get(l.id, 0) - quita))
                 llenas += j.cajas[l.id] >= tope
             en_caja = sum(int(v) for v in j.cajas.values())
             self.decir(tr('Tus negocios han hecho {total} euros de caja. Te esperan {en_caja} euros por recoger.').format(total=(total), en_caja=(en_caja))

@@ -13,6 +13,7 @@ from . import modelo
 from .accesibilidad.dialogos import confirmar, crear_botonera, enfocar, mostrar_error, preparar_dialogo
 from .accesibilidad.nombres import crear_campo
 from .esquema import ESQUEMAS
+from .esquema_ambito import DONDE, todos_los_campos
 
 SIN_VALOR = tr("(sin valor)")
 LETRAS = "abcdefghijklmnopqrstuvwxyz"
@@ -139,7 +140,12 @@ class PanelElementos(wx.Panel):
             dlg.Destroy()
 
     def anadir(self):
-        nuevo = self._formulario(modelo.nuevo_elemento(self.nombre_esq), tr("Nuevo: ") + ESQUEMAS[self.nombre_esq]["titulo"].lower())
+        datos = modelo.nuevo_elemento(self.nombre_esq)
+        if self.mod is not None and any(self.elementos is v for v in self.mod.secciones.values()) and not datos.get("id"):
+            ident = modelo.proponer_id(self.mod, self.nombre_esq, self.elementos)      # con el prefijo del mod, para que no choque
+            if ident:
+                datos["id"] = ident
+        nuevo = self._formulario(datos, tr("Nuevo: ") + ESQUEMAS[self.nombre_esq]["titulo"].lower())
         if nuevo is not None:
             self.elementos.append(nuevo)
             self._cambio(len(self.elementos) - 1)
@@ -234,7 +240,7 @@ class DialogoFormulario(wx.Dialog):
 
     # ------------------------------------------------------------ construcción
     def _visibles(self):
-        return [cp for cp in self.esq["campos"] if cp.get("si") is None or cp["si"](self.datos)]
+        return [cp for cp in todos_los_campos(self.esq) if cp.get("si") is None or cp["si"](self.datos)]
 
     def _construir(self, foco=None):
         self.Freeze()
@@ -245,6 +251,8 @@ class DialogoFormulario(wx.Dialog):
             self.lectores = {}
             self.controles = {}
             visibles = self._visibles()
+            donde = [cp for cp in visibles if cp.get("grupo") == DONDE]      # dónde vale la entrada (esquema_ambito.py): siempre en su pestaña, al final
+            visibles = [cp for cp in visibles if cp not in donde]
             grupos = []
             for cp in visibles:
                 g = cp.get("grupo", tr("General"))
@@ -254,6 +262,8 @@ class DialogoFormulario(wx.Dialog):
             if len(grupos) == 1 and len(visibles) > 11:
                 # formulario largo sin pestañas definidas: se reparte para que cada página tenga pocas letras de acceso
                 reparto = [(tr("General") if n == 0 else tr("Más datos") if n == 10 else tr('Más datos, {v}').format(v=(n // 10)), visibles[n:n + 10]) for n in range(0, len(visibles), 10)]
+            reparto += [(DONDE, donde)] if donde else []
+            visibles += donde
             if len(reparto) > 1:
                 self.cuerpo = wx.Notebook(self)
                 for g, campos in reparto:
@@ -301,6 +311,35 @@ class DialogoFormulario(wx.Dialog):
             return opciones
         return self.cat.opciones(cp["ref"], self.mod)
 
+    def _papeles(self):
+        """{rol: papel} del reparto que vale aquí: el de la misión que se está editando y, encima, el de su paso de diálogo.
+        Se busca en este formulario y en los que lo han abierto (misión, paso, frase)."""
+        cadena, w = [], self
+        while w is not None:
+            if isinstance(w, DialogoFormulario) and w.nombre_esq in ("mision", "paso"):
+                cadena.append(w.datos)
+            w = w.GetParent()
+        out = {}
+        for datos in reversed(cadena):                       # de la misión hacia dentro: lo del paso manda
+            for p in datos.get("reparto") or []:
+                if isinstance(p, dict) and p.get("rol"):
+                    out[str(p["rol"])] = p
+        return out
+
+    def _quien(self, panel, sizer, etq, v, ayuda):
+        """«Quién habla»: un cuadro combinado que se puede escribir, con los papeles del reparto, el protagonista y el narrador."""
+        ops = [(rol, tr("{nombre}, papel {rol}").format(nombre=p.get("nombre") or p.get("personaje") or p.get("persona") or rol, rol=rol))
+               for rol, p in self._papeles().items()]
+        if ops:
+            ops.append(("protagonista", tr("Protagonista de la escena")))
+        ops.append((tr("Narrador"), tr("Narrador")))
+        de_texto = {t: k for k, t in ops}
+        valor = next((t for k, t in ops if k == v), "" if v is None else str(v))
+        if ops[:-1]:
+            ayuda = (ayuda + " " + tr("Papeles de esta misión: {lista}.").format(lista="; ".join(t for _, t in ops[:-1]))).strip()
+        _, ctrl = crear_campo(panel, etq + ":", wx.ComboBox, value=valor, choices=[t for _, t in ops], style=wx.CB_DROPDOWN, ayuda=ayuda, sizer=sizer)
+        return ctrl, (lambda c=ctrl: de_texto.get(c.GetValue().strip(), c.GetValue().strip()))
+
     def _campo(self, panel, sizer, cp, usadas):
         k, t = cp["k"], cp["t"]
         v = self.datos.get(k)
@@ -333,7 +372,9 @@ class DialogoFormulario(wx.Dialog):
             ctrl.SetHelpText(ayuda or tr("Casilla de verificación. Espacio la marca o la desmarca."))
             sizer.Add(ctrl, 0, wx.ALL, 5)
             self.lectores[k] = lambda c=ctrl: bool(c.GetValue())
-        elif t in ("opcion", "ref"):
+        elif t == "quien":
+            ctrl, self.lectores[k] = self._quien(panel, sizer, etq, v, ayuda)
+        elif t in ("opcion", "ref", "papel"):
             ops = self._opciones(cp)
             valores = [o[0] for o in ops]
             textos = [o[1] for o in ops]
@@ -399,6 +440,9 @@ class DialogoFormulario(wx.Dialog):
             if dlg.ShowModal() == wx.ID_OK:
                 self.datos[k] = dlg.elementos
             dlg.Destroy()
+            if cp.get("recarga"):                            # otros campos dependen de esta lista (el protagonista, del reparto)
+                self._recargar(k)
+                return
         else:
             dlg = DialogoFormulario(self, cp["sub"], self.datos.get(k) or modelo.nuevo_elemento(cp["sub"]), self.cat, self.mod, cp["e"])
             if dlg.ShowModal() == wx.ID_OK:
@@ -453,7 +497,7 @@ class DialogoFormulario(wx.Dialog):
                 enfocar(ctrl)
             return
         visibles = {cp["k"] for cp in self._visibles()}
-        for cp in self.esq["campos"]:
+        for cp in todos_los_campos(self.esq):
             if cp["k"] not in visibles:
                 self.datos.pop(cp["k"], None)       # campos de otro tipo que ya no proceden
         self.EndModal(wx.ID_OK)

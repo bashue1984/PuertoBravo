@@ -6,7 +6,7 @@ import sys
 import pygame
 
 from . import NOMBRE, VERSION, rutas
-from . import menus_juego, mundo, packs, registro, sintesis, movimiento_modos, turno_tiempo
+from . import menus_juego, mundo, opciones_propias, packs, registro, sintesis, movimiento_modos, turno_tiempo
 from .audio import Mezclador
 from .config import Config
 from .mando import Mando
@@ -118,6 +118,7 @@ class App:
         self.radio = Radio(self.mez, rutas.carpeta_data("radio"))
         self.ambiente = MusicaAmbiente(self.mez, rutas.carpeta_data("musica"))
         self.datos = mundo.cargar_datos()
+        mundo.Lugar.cambiado = None                             # aún no hay partida que diga de quién es cada barrio
         self.mapas = mundo.crear_mapas(self.datos)
         self.mundo = self.mapas.get("puerto_bravo") or next(iter(self.mapas.values()))
         self.aplicar_adultos()
@@ -285,6 +286,7 @@ class App:
         registro.info("partida", "Empieza una partida", cargada=bool(guardado), personaje=(personaje or {}).get("id", "") if isinstance(personaje, dict) else str(personaje or ""))
         if self.partida:
             self.partida.sv_salir()
+        opciones_propias.al_empezar(self, guardado, sigue=not avisar)      # con opciones propias, las de esta partida
         try:
             self.partida = Partida(self, guardado, personaje)
         except Exception:                                    # una partida con algo que no se puede leer: se dice, no se cierra el juego (1.8.3)
@@ -292,6 +294,7 @@ class App:
                 raise
             registro.excepcion("partida", "No se pudo cargar la partida")
             self.partida = None
+            opciones_propias.quitar(self)
             menus_juego.principal(self)
             self.son("error")
             self.decir(tr("No se pudo cargar la partida: tiene algo que esta versión del juego no sabe leer. "
@@ -304,10 +307,14 @@ class App:
         enlace, self.enlace = getattr(self, "enlace", None), None
         if enlace is not None:                               # la partida es de un servidor en línea
             self.partida.sv_entrar(enlace)
+        self.partida.sis.tiempo_real.al_abrir()             # con el tiempo real, la hora del ordenador antes de decirla (tiempo_real.py)
         if guardado and avisar:
             self.son("guardado")
             p = self.partida
             self.decir(tr('Partida cargada. {describir}. Son las {hora_txt}. {objetivo_txt}').format(describir=(p.mundo.describir(p.j.x, p.j.y)), hora_txt=(p.hora_txt()), objetivo_txt=(p.objetivo_txt())) + p.agenda_al_cargar_txt(), True)      # y lo pendiente de hoy en la agenda (1.8.3)
+            aviso = opciones_propias.aviso_al_cargar(self, guardado)
+            if aviso:
+                self.decir(aviso)
         if infancia and not guardado and enlace is None:
             self.partida.sis.infancia.iniciar()
         self.partida.al_entrar()
@@ -321,6 +328,7 @@ class App:
             self.partida.silenciar()
         self.partida = None
         self.pila.clear()
+        opciones_propias.quitar(self)                    # sin partida, las opciones generales
         self.cfg.guardar()
         menus_juego.principal(self)
 
@@ -344,6 +352,8 @@ class App:
         return type(self.pila[-1]).__name__ not in ("EntradaTexto", "Captura")
 
     def evento_tecla(self, ev):
+        if ev.key == pygame.K_F4 and (getattr(ev, "mod", 0) or 0) & pygame.KMOD_ALT and not getattr(ev, "mando", False):
+            return                                               # Alt+F4 cierra la ventana: no es la F4 del juego (quitaba la baliza al cerrar)
         repetida = bool(getattr(ev, "repeat", False))
         if self.cfg["teclas"] and not getattr(ev, "mando", False) and self._teclas_propias():      # lo del mando ya viene como función, no como tecla física
             # cada tecla hace la función que el jugador le haya puesto

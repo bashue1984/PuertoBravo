@@ -15,6 +15,7 @@ from . import alivio_actividades as AA, contactos_vivos as CV
 from .formato import euros
 import random
 
+from . import azar_comun
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
 
@@ -91,7 +92,8 @@ def estado(p):
 def juegos_en(p, l):
     """Los juegos de los datos que hay en ese lugar: por su tipo, por su identificador o por su campo «ocio»."""
     propios = l.get("ocio") or []
-    return [g for g in lista(p, "juegos_ocio") if l.tipo in (g.get("tipos") or []) or l.id in (g.get("lugares") or []) or g["id"] in propios]
+    return [g for g in lista(p, "juegos_ocio") if (l.tipo in (g.get("tipos") or []) or l.id in (g.get("lugares") or []) or g["id"] in propios)
+            and not (g["id"] == "caballos" and l.tipo == "casino" and not p.cfg["casino_caballos"])]       # la sala de apuestas del casino, con su opción
 
 
 def caracter_txt(r):
@@ -368,7 +370,7 @@ def _titulo_juego(p, l, g):
     if g["id"] == "caza":
         return tr("Salir de caza")
     if g["id"] == "caballos":
-        return tr("Apostar a los caballos")
+        return tr("Apostar a las carreras de caballos")
     return tr("Jugar al {v}").format(v=g["nombre"].lower()) if g["id"] in ("billar", "golf", "tenis", "poquer") else tr("Jugar a los {v}").format(v=g["nombre"].lower()) \
         if g["id"] in ("dardos", "bolos", "pulsos") else g["nombre"]
 
@@ -393,16 +395,21 @@ def _entrar(p, l, g, intro=None):
     return f
 
 
-def menu_lugar(p, l):
+def menu_lugar(p, l, mas=False):
     """Un lugar que no tiene menú propio pero sí juegos (la bolera, el club deportivo, el hipódromo, el coto o el campo de
-    golf): su descripción y lo que se hace allí. Devuelve False si allí no hay nada."""
+    golf): su descripción y lo que se hace allí. Devuelve False si allí no hay nada. Con mas, el sitio tiene además otras
+    cosas (las clases de equitación del hipódromo, montar a caballo en el coto: oficios_jugados.extras, que menus_lugar
+    pone después en el menú)."""
     ops = opciones(p, l)
     if not ops:
         return False
     juegos = juegos_en(p, l)
-    if len(ops) == 1 and len(juegos) == 1 and juegos[0]["id"] in ("caza", "caballos", "pruebas"):     # un sitio para una sola cosa: su menú, directamente
-        _entrar(p, l, juegos[0], intro=l.desc)()
-        return True
+    if len(ops) == 1 and len(juegos) == 1 and juegos[0]["id"] in ("caza", "caballos", "pruebas"):     # un sitio para una sola cosa
+        if not mas:
+            _entrar(p, l, juegos[0], intro=l.desc)()             # su menú, directamente
+            return True
+        p.app.abrir(Menu(p.app, lambda: tr("{nombre}. Tienes {v}").format(nombre=l.nombre, v=euros(p.j.dinero)), ops, intro=l.desc or None))
+        return True                                              # y si hay más, lo suyo lo primero: Intro lleva a las apuestas o a la caza
     if l.desc:
         ops.insert(0, Opcion(l.desc, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")))
     p.app.abrir(Menu(p.app, lambda: tr("{nombre}. Tienes {v}").format(nombre=l.nombre, v=euros(p.j.dinero)), ops))
@@ -648,28 +655,37 @@ def multa_caza(p, presa, motivo):
 
 
 # ===================================================================== caballos
+PASOS_CABALLOS = 60                                              # los pasos de cada carrera: los mismos en el juego y en el servidor
+
+
+def semilla_caballos(p):
+    """En un servidor que repite las carreras (contenido.repite): (sid, semilla) de su casa de apuestas, o "espera" si
+    todavía no ha llegado (ya se ha pedido). Sin conexión, o con un servidor que no las repite, None."""
+    sis = getattr(getattr(p, "sis", None), "contenido", None)
+    return sis.caballos_semilla() if sis is not None else None
+
+
 def carreras_del_dia(p, l):
-    """Las carreras de hoy en este sitio, siempre las mismas en el mismo día: hora, caballos y cuotas."""
+    """Las carreras de hoy en este sitio, siempre las mismas en el mismo día: hora, caballos y cuotas. En un servidor que
+    las repite, salen de la semilla de su casa de apuestas (cada carrera lleva entonces "sv": [sid, número]); si aún no
+    ha llegado, no hay ninguna."""
+    sv = semilla_caballos(p)
+    if sv == "espera":
+        return []
     rng = random.Random(f"caballos:{p.dia}:{l.id}:{p.j.semilla}")
     todos = lista(p, "caballos")
+    nombres = {c["id"]: c.get("nombre", c["id"]) for c in todos}
     n = max(2, min(len(todos), AJ.entero("caballos_corredores")))
     out = []
     for k in range(max(1, AJ.entero("caballos_carreras_dia"))):
-        hora = 16 * 60 + k * 45
-        corredores = rng.sample(todos, n) if len(todos) >= n else list(todos)
-        fuerzas = []
-        for c in corredores:
-            forma = rng.uniform(0.85, 1.15)                    # cómo viene hoy
-            fuerzas.append(max(1.0, float(c.get("velocidad", 70)) * forma))
-        pesos = [f ** 4 for f in fuerzas]
-        total = sum(pesos)
-        margen = 1 - AJ("caballos_margen") / 100.0
-        lista_c = []
-        for c, f, w in zip(corredores, fuerzas, pesos):
-            prob = w / total
-            cuota = max(1.1, round((1 / prob) * margen * 2) / 2)
-            lista_c.append({"id": c["id"], "nombre": c["nombre"], "fuerza": f, "regularidad": float(c.get("regularidad", 60)), "prob": prob, "cuota": cuota})
-        out.append({"n": k + 1, "hora": hora, "corredores": lista_c, "id": f"{p.dia}:{l.id}:{k}"})
+        idx = ((int(p.dia) % 100000) * 4096 + sum(ord(ch) for ch in str(l.id)) % 256 * 16 + k) % 2 ** 31
+        lista_c = azar_comun.caballos_campo(azar_comun.Generador(sv[1], idx) if sv else rng, todos, n, AJ("caballos_margen"))
+        for c in lista_c:
+            c["nombre"] = nombres.get(c["id"], c["id"])
+        carrera = {"n": k + 1, "hora": 16 * 60 + k * 45, "corredores": lista_c, "id": f"{p.dia}:{l.id}:{k}"}
+        if sv:
+            carrera["sv"] = [sv[0], idx]
+        out.append(carrera)
     return out
 
 
@@ -681,6 +697,7 @@ def cuota_txt(c):
 def menu_caballos(p, l, g, intro=None):
     app = p.app
     hipodromo = bool(l.get("directo"))                           # en el hipódromo se ven en directo; en una casa de apuestas, por la radio
+    pantallas = l.tipo == "casino"                               # y en el casino, en las pantallas de su sala de apuestas
     apuestas = [int(x) for x in (g.get("apuestas") or [20])]
     hechas = estado(p).setdefault("carreras_vistas", [])
 
@@ -691,7 +708,11 @@ def menu_caballos(p, l, g, intro=None):
             def apostar():
                 cab = c["corredores"][sel["caballo"]]
                 a = apuestas[sel["apuesta"]]
-                if not p.pagar(a):
+                if c.get("sv"):                                  # en un servidor que repite las carreras: se paga cuando la acepta
+                    if p.j.dinero < a:
+                        return p.pagar(a)
+                    p.sis.contenido.caballo_apostar(c["sv"], cab["id"], sel["tipo"], a)
+                elif not p.pagar(a):
                     return
                 app.cerrar(mc)
                 app.cerrar(m)
@@ -700,12 +721,12 @@ def menu_caballos(p, l, g, intro=None):
                     del hechas[:-30]
                 from . import ocio_juegos as oj
                 app.abrir(oj.CarreraCaballos(app, p, {"juego": "caballos", "carrera": c, "caballo": cab["id"], "tipo": sel["tipo"], "apuesta": a,
-                                                      "directo": bool(hipodromo), "lugar": l.id, "rival": {"tipo": "solo"}}))
+                                                      "directo": bool(hipodromo), "pantallas": pantallas, "lugar": l.id, "rival": {"tipo": "solo"}}))
 
             def ops2():
                 def caballo_txt():
                     cab = c["corredores"][sel["caballo"]]
-                    cuota = cab["cuota"] if sel["tipo"] == "ganador" else max(1.1, round(cab["cuota"] * AJ("caballos_colocado") / 100.0 * 2) / 2)
+                    cuota = azar_comun.caballos_cuota(cab, sel["tipo"], AJ("caballos_colocado"))
                     return tr("Caballo: {n}, se paga {c}").format(n=cab["nombre"], c=cuota_txt({"cuota": cuota}))
                 return [Opcion(caballo_txt, None,
                                ajuste=lambda d: sel.update(caballo=(sel["caballo"] + d) % len(c["corredores"])),
@@ -715,7 +736,7 @@ def menu_caballos(p, l, g, intro=None):
                                ayuda=tr("A ganador cobras si llega primero. A colocado cobras si llega primero o segundo, pero se paga menos.")),
                         Opcion(lambda: tr("Cantidad: {v}").format(v=euros(apuestas[sel["apuesta"]])), None,
                                ajuste=lambda d: sel.update(apuesta=(sel["apuesta"] + d) % len(apuestas)), ayuda=tr("Con izquierda y derecha.")),
-                        Opcion(lambda: tr("Apostar {v} y {w}").format(v=euros(apuestas[sel["apuesta"]]), w=tr("verla en directo") if hipodromo else tr("oírla por la radio")), apostar,
+                        Opcion(lambda: tr("Apostar {v} y {w}").format(v=euros(apuestas[sel["apuesta"]]), w=tr("verla en directo") if hipodromo else tr("verla en las pantallas") if pantallas else tr("oírla por la radio")), apostar,
                                ayuda=tr("La carrera sale enseguida. Si ganas, te pagan la apuesta por la cuota. Si dejas de oírla con Escape, te dicen al momento cómo ha acabado.")),
                         Opcion(tr("Volver"), lambda: app.cerrar(mc))]
             mc = Menu(app, tr("Carrera {n}, a las {h}").format(n=c["n"], h=_hora(c["hora"])), ops2)
@@ -724,6 +745,9 @@ def menu_caballos(p, l, g, intro=None):
 
     def ops():
         o = []
+        if semilla_caballos(p) == "espera":
+            o.append(Opcion(tr("Las carreras de este servidor están llegando. Intro para volver a mirarlas"), lambda: m.refrescar(False),
+                            ayuda=tr("En este servidor las carreras las sortea el servidor, para que nadie sepa quién gana antes de apostar.")))
         for c in carreras_del_dia(p, l):
             fav = max(c["corredores"], key=lambda x: x["prob"])
             vista = c["id"] in hechas
@@ -744,28 +768,14 @@ def _hora(minutos):
     return f"{int(minutos) // 60:02d}:{int(minutos) % 60:02d}"
 
 
-def simular_caballos(c, rng=random, pasos=60):
+def simular_caballos(c, rng=random, pasos=PASOS_CABALLOS):
     """La carrera, paso a paso: lista de (orden de ids de cabeza a cola) en cada paso, y el orden de llegada."""
-    pos = {x["id"]: 0.0 for x in c["corredores"]}
-    hist = []
-    for k in range(pasos):
-        for x in c["corredores"]:
-            ruido = (100 - x["regularidad"]) / 100.0
-            pos[x["id"]] += x["fuerza"] * (1 + rng.gauss(0, 0.06 + 0.12 * ruido)) * (1.04 if k > pasos * 0.75 and x["regularidad"] > 70 else 1.0)
-        hist.append(sorted(pos, key=lambda i: -pos[i]))
-    return hist, hist[-1]
+    return azar_comun.caballos_correr(c["corredores"], rng, pasos)
 
 
 def cobrar_caballos(p, ctx, llegada):
-    """Lo que te pagan por la apuesta, según cómo han llegado."""
-    c = ctx["carrera"]
-    cab = next(x for x in c["corredores"] if x["id"] == ctx["caballo"])
-    puesto = llegada.index(cab["id"]) + 1
-    gana = puesto == 1 if ctx["tipo"] == "ganador" else puesto <= 2
-    if not gana:
-        return 0, puesto
-    cuota = cab["cuota"] if ctx["tipo"] == "ganador" else max(1.1, round(cab["cuota"] * AJ("caballos_colocado") / 100.0 * 2) / 2)
-    return int(round(ctx["apuesta"] * cuota)), puesto
+    """Lo que te pagan por la apuesta, según cómo han llegado: (premio, puesto)."""
+    return azar_comun.caballos_premio(ctx["carrera"]["corredores"], ctx["caballo"], ctx["tipo"], ctx["apuesta"], llegada, AJ("caballos_colocado"))
 
 
 # ===================================================================== pruebas deportivas

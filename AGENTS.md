@@ -87,6 +87,8 @@ La batería entera tarda unas dos horas. No la pases entera para un cambio peque
 
 - `juego/ed25519.py` y `servidor/firma.py` son el mismo archivo, byte a byte (el servidor se instala solo con su copia).
   Un cambio en uno se copia al otro (`pruebas/test_servidor.py`).
+- `juego/cotizacion.py` y `servidor/cotizacion.py`: las cuentas del mercado de casas, negocios, armas y vehículos, iguales
+  sin conexión y en el servidor. También byte a byte (`pruebas/test_215_issue171_mercado.py`).
 - `VERSION_RED` y `PROTOCOLO_MIN` de `juego/enlinea.py` y de `servidor/nucleo.py`: el protocolo del servidor dedicado
   (`pruebas/test_versiones_en_un_sitio.py`). La `VERSION_RED` de `juego/red.py` es otra cosa: la de jugar con amigos.
 - La versión del juego está solo en `juego/__init__.py` (`VERSION`); `herramientas/poner_version.py` la copia a
@@ -113,7 +115,8 @@ El flujo está en el README («Traducir el juego»). Las instrucciones para quie
 
 - textos del juego al inglés: `traduccion/en/INSTRUCCIONES.md`;
 - las guías HTML al inglés: `traduccion/en/docs/INSTRUCCIONES_DOCS.md`;
-- la ayuda de F1 de cada opción de menú: `traduccion/INSTRUCCIONES_AYUDA_F1.md`.
+- la ayuda de F1 de cada opción de menú: `traduccion/INSTRUCCIONES_AYUDA_F1.md`;
+- la revisión del chino simplificado: `docs/traduccion_zh.md`.
 
 ## Al terminar un cambio
 

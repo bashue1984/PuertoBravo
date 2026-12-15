@@ -16,7 +16,7 @@ from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
-from .adultos import Adultos
+from .adultos import Adultos, reparar_contacto
 from .azar import Azar
 from .entidades import Jugador, Objeto, Persona, Vehiculo
 from .extras import Extras
@@ -184,7 +184,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = app.mundo
-        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
+        __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.pesca = None
         self.interior = None
         self.explosiones = []
@@ -810,8 +810,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 r.setdefault("dia_invitacion", -999)
                 if r.get("invitacion") is not None and not isinstance(r["invitacion"], dict):
                     r.pop("invitacion")
-                if r.get("contacto") is not None and not (isinstance(r["contacto"], dict) and r["contacto"].get("id")):
-                    r.pop("contacto")
+                reparar_contacto(r)                              # sus datos rotos fuera, y su nombre en la relación (adultos.py)
         genero.poner(self.j.genero)
         if self.j.personaje == "propio":
             registro.ocultar(self.j.nombre)
@@ -822,14 +821,14 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.saltadas = list(d.get("saltadas", []))
         self.id_partida = d.get("id_partida") or None        # quién es esta partida: así su guardado no pisa el de otra
         self.correr_fijo = bool(d.get("correr_fijo", False))     # si ibas corriendo con Mayúsculas, sigues corriendo
-        fecha = d.get("momento")
-        # si hace días que no juegas, al volver se te recuerda por dónde ibas
-        self.resumen_pendiente = isinstance(fecha, (int, float)) and time.time() - fecha > 2 * 86400
-        self.sis.mundo_abierto.al_cargar(fecha if isinstance(fecha, (int, float)) else None)      # tus negocios, mientras no estabas (mundo_abierto.py)
+        fecha = d.get("momento") if isinstance(d.get("momento"), (int, float)) else None      # cuándo se guardó, en segundos del ordenador
+        self.resumen_pendiente = fecha is not None and time.time() - fecha > 2 * 86400      # si hace días que no juegas, se te recuerda por dónde ibas
+        self.sis.mundo_abierto.al_cargar(fecha)                  # tus negocios, mientras no estabas (mundo_abierto.py)
+        self.sis.tiempo_real.al_cargar(fecha)                    # el reloj con la hora del ordenador, al abrirla (tiempo_real.py)
         self.mundo = self.mapas.get(self.j.mapa) or self.app.mundo
         self.j.mapa = self.mundo.id
         self.mundo = self.sis.posesion.mapa_carga(d) or self.mundo
-        __import__("juego.gente", fromlist=["x"]).EPOCA[0] = __import__("juego.epocas", fromlist=["x"]).actual(self)      # las bandas de la época donde estás (epocas.py, 1.8.4)
+        __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.veh_guardado = d.get("veh")
         self.veh_fuera = d.get("veh_fuera")
         self.mis_cargar(d)
@@ -1087,7 +1086,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.forzando = None
         self.gps = None
         self.guerra_retirada(callar=True)                       # una guerra de barrio no sigue desde otra localidad
-        por_mar = self.pol_por_mar(mapa_id)                     # huyendo por mar con el nivel más alto, la búsqueda sigue (persecucion.py)
+        busqueda = self.pol_al_salir(mapa_id)                   # la búsqueda al cambiar de localidad: por mar, sigue, un control o la frontera (persecucion.py)
         self._fin_persecucion()
         self.calle_cambio_mapa()
         self.vc_cambio_mapa()                                   # los fuegos, los bomberos y el coche remolcado (vehiculos_calle.py)
@@ -1096,8 +1095,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         antes_mapa = self.mundo.id
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
-        if por_mar:
-            self.pol_seguir_por_mar(por_mar)
+        if busqueda:
+            self.pol_al_llegar(busqueda)
         if v:
             v.x, v.y = x, y
             v.vel = 0.0
@@ -1210,6 +1209,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             __import__("juego.aprender_teclas", fromlist=["x"]).abrir(self)      # cada tecla dice lo que hace, sin hacerlo (1.8.3)
         elif k == pygame.K_F1:
             mj.ayuda_teclas(self.app, "coche" if j.veh else "pie", bool(getattr(ev, "mando", False)))      # con el mando, primero el mando
+        elif ev.mod & pygame.KMOD_ALT and self.sis.radio_propia.tecla_alt(k):
+            pass                                                 # Alt R, Alt punto y Alt coma: la radio y tu música (radio_propia.py)
         elif k == pygame.K_c:
             self.donde(mayus)
         elif k == pygame.K_v:
@@ -1275,7 +1276,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.baliza_radar()
         elif k == pygame.K_F6:
             ops = ["todo", "lugares", "vehiculos", "personas", "objetos", "marcadores"]
-            self.cfg["radar_filtro"] = ops[(ops.index(self.cfg["radar_filtro"]) + 1) % len(ops)]
+            self.cfg["radar_filtro"] = ops[(ops.index(self.cfg["radar_filtro"]) + (-1 if mayus else 1)) % len(ops)]      # Mayúsculas F6, hacia atrás
             self.radar_lista = []
             self.decir(tr("Radar: ") + {"todo": tr("todo"), "lugares": tr("solo lugares"), "vehiculos": tr("solo vehículos"), "personas": tr("solo personas"), "objetos": tr("solo objetos"), "marcadores": tr("solo tus marcadores")}[self.cfg["radar_filtro"]], True)
         elif k == pygame.K_F2:
@@ -1302,10 +1303,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.voz.repasar_extremo(k == pygame.K_PAGEDOWN)
         elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD) and ev.mod & pygame.KMOD_SHIFT:
             self.voz.repasar_mensajes({pygame.K_PAGEUP: -1, pygame.K_PAGEDOWN: 1}.get(k, 0))      # los del chat y del servidor, aparte
-        elif k == pygame.K_PAGEUP:
-            self.voz.repasar(-1)
-        elif k == pygame.K_PAGEDOWN:
-            self.voz.repasar(1)
+        elif k in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            self.voz.repasar(-1 if k == pygame.K_PAGEUP else 1)
         elif k == pygame.K_PERIOD:
             self.voz.repasar(0)
         elif k == pygame.K_q:
@@ -2432,7 +2431,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             nuevo = not posesion_estado.activa(self) and b["id"] not in j.barrios_vistos and self.mundo.tipo not in ("recinto", "interior")
             if nuevo:
                 j.barrios_vistos.append(b["id"])
-            if self.cfg["anunciar_barrios"] and not primera:
+            if self.cfg["anunciar_barrios"] and not primera and not self.piloto_calla("barrios"):      # con el piloto, según Opciones
                 # la primera vez que pisas un barrio, además del nombre, cómo es
                 if nuevo and self.cfg["describir_zonas"] and b.get("descripcion"):
                     self.decir(tr('Entras en {nombre} por primera vez. {barrio_desc}').format(nombre=(b['nombre']), barrio_desc=(self.barrio_desc(b))))
@@ -2696,12 +2695,12 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 v.vel = v.vel_obj = random.uniform(9, 13)
                 self.vehiculos.append(v)
         # coches aparcados
-        mios = [v for v in self.vehiculos if getattr(v, "mio", False)]
+        mios = [(v.x, v.y) for v in self.vehiculos if getattr(v, "mio", False)]
         for pl in m.aparcados:
             if pl["id"] in self.plazas_activas or pl["id"] in self.plazas_usadas:
                 continue
             if abs(pl["x"] - x) < 130 and abs(pl["y"] - y) < 130:
-                if any(o.dist(pl["x"], pl["y"]) < 5 for o in mios):      # en esa plaza hay aparcado un vehículo tuyo
+                if desguace.plaza_tapada(pl, mios):                    # en esa plaza hay aparcado un vehículo tuyo
                     continue
                 ids = [i for i in m.barrio(pl["x"], pl["y"])["vehiculos"] if i in self.modelos and not self.modelos[i].get("ferroviario") and self.mt_en_calle(i)] or ["utilitario"]
                 ids = flota_local.trafico(self, ids, "tierra")

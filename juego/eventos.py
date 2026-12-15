@@ -30,6 +30,7 @@ Los eventos que emite la partida (añade aquí los nuevos, con lo que llevan):
                  cuerpo_destino). vigente comprueba la llegada; cada oyente conserva su recibo de aplicación.
     epoca_cambia al cruzar de una época a otra (epocas.al_cambiar_mapa), con antes= y despues= (el año, o None para hoy) y
                  textos= (la lista de lo que dirá la voz al llegar, a la que se puede añadir una frase).
+    claxon       al tocar el claxon al volante (la H), con veh= (el vehículo).
     evento       cada evento público del vigía (vigia.py, 1.8.6), con cual= (su nombre: hora, llueve, entra_lugar, detenido...,
                  la lista entera en vigia.EVENTOS) y datos= (lo que lleva). Lo escuchan las reglas del mundo (reglas.py), que
                  también lanzan los suyos propios por aquí. Cada evento público se emite además con su propio nombre.

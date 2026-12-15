@@ -524,8 +524,8 @@ def test_canales_de_rol_alcance_ordenes_y_ficha(tmp_path):
         assert "Hay 4" in a.leer("aviso")["texto"]
         a.enviar({"t": "chat", "texto": "/yo saluda con la mano"})
         assert c.leer("chat")["canal"] == "yo"
-        c.enviar({"t": "chat", "texto": "/jugadores"})           # quien no administra no da órdenes: es un mensaje más
-        assert a.leer("chat")["texto"] == "/jugadores"
+        c.enviar({"t": "chat", "texto": "/jugadores"})           # quien no administra no da órdenes, ni se reenvían (issue 163)
+        assert a.nada("chat", 0.6)
         # la ficha: una frase, limpia y con tope; se lee pidiéndola
         a.enviar({"t": "ficha", "texto": "  Camarera del   bar La Gaviota.\x07 No se fía de nadie. " + "x" * 400})
         f = a.leer("ficha")

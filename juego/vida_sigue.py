@@ -27,6 +27,8 @@ import math
 import random
 import zlib
 
+import pygame
+
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
 from . import registro, ciclo_vida, continuacion_vida, espiritu, contactos_vivos as CV
@@ -562,6 +564,13 @@ class VidaSigue:
     def vs_relevos(self):
         return [(c["clave"], c["nombre"]) for c in self.vs_candidatos()]
 
+    def vs_candidato(self, clave):
+        return next((c for c in self.vs_candidatos() if c["clave"] == clave), None)
+
+    def vs_candidato_txt(self, c):
+        """Quién es, para el menú: «Nora: tu hija, mujer de 30 años»."""
+        return tr("{n}: {que}, {sexo} de {edad} años").format(n=c["nombre"], que=c["que"], sexo=tr("mujer") if c["genero"] == "m" else tr("hombre"), edad=c["edad"])
+
     def vs_nombre_de(self, clave):
         if isinstance(clave, str) and clave.startswith("f:"):
             x = self.sis.familia_prota.miembro(clave[2:])
@@ -609,7 +618,6 @@ class VidaSigue:
 
     def _vs_terminar(self, lineas, difunto, frase):
         """Aquí acaba la partida: la frase del final y el resumen de la vida, y al menú principal."""
-        from .menus import Dialogo
         lineas = list(lineas) + [(tr("Narrador"), quien_es(frase)), (tr("Narrador"), self.vs_resumen_vida())]
         self.transicion = True
         self.app.abrir(Dialogo(self.app, lineas, self.app.volver_al_menu))
@@ -717,6 +725,7 @@ class VidaSigue:
                 if j.convive == j.pareja:
                     j.convive, j.convive_casa, j.convive_desde = "", "", 0
                 j.pareja = ""
+            familia_txt = fp.al_relevo("hijo")                   # sus otros hijos son tus hermanos, no tus hijos
         else:
             pid = relevo[2:]
             pers = self.persona_social(pid) or {}
@@ -991,6 +1000,22 @@ class VidaSigue:
             e["g"] = min(100.0, antes + AJR("desgaste_dia") * self._vs_factor())
             if antes < AJR("gastada") <= e["g"]:
                 self.decir(quien_es(AJR.frase("frases_gastada")))
+
+
+class MenuMuerte(Menu):
+    """El menú de cómo sigue la historia al morir: no tiene «Volver»; Escape sigue como el primero de los que pueden seguir
+    tu historia, y sin nadie que siga no hace nada (hay que elegir)."""
+
+    def __init__(self, app, titulo, opciones, intro=None, al_escape=None):
+        self.al_escape = al_escape
+        super().__init__(app, titulo, opciones, escapable=False, intro=intro)
+
+    def tecla(self, ev):
+        if ev.key == pygame.K_ESCAPE and self.al_escape is not None:
+            self.app.son("menu_ok")
+            self.al_escape()
+            return
+        super().tecla(ev)
 
 
 def AJD_frase(clave, **kw):

@@ -21,7 +21,7 @@ Los números, las frases, los horarios de los locales y las escenas de cada plan
 secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
 from . import premisas_identidad as PI
-from . import contenido, nucleo_agenda as NA, nucleo_estado as NE
+from . import contenido, foro_183c, nucleo_agenda as NA, nucleo_estado as NE
 from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
@@ -51,6 +51,8 @@ AJ = Ajustes("encuentros", {
     "llamada_afinidad": 2, "aviso_minutos": 30, "espera_minutos": 30, "persona_abre": 10, "persona_cierra": 20, "variacion_horas": 1,
     "conocido_precio": 8, "conocido_animo": 5, "conocido_amistad": 10, "planton_dias": 3, "planton_amistad": 15,
     "hielo_ex_dias": 7,
+    # si ya estás con esa persona (se viene contigo, una cita, la noche), su quedada de las próximas horas queda cumplida
+    "ya_juntos_horas": 18,
     # invitaciones y llamadas (1.7.7): cada cuántos días como poco, la probabilidad de cada día, con cuánta afinidad,
     # cuántos días después de la última vez que os visteis, a qué horas puede sonar el móvil y cuántos minutos suena
     "invitacion_cada_dias": 3, "invitacion_pct": 60, "invitacion_afinidad": 35, "invitacion_dias_min": 1, "invitacion_dias_max": 5,
@@ -60,6 +62,8 @@ AJ = Ajustes("encuentros", {
 }, {
     "frases_planton": [tr("{n} te escribe: «Te he estado esperando en {lugar}. Ya me voy.» No le ha sentado nada bien."),
                        tr("{n} se ha cansado de esperarte en {lugar}. No contesta a tus mensajes.")],
+    "frases_ya_juntos": [tr("Ya estás con {n}, así que vuestra quedada queda hecha: nadie espera a nadie."),
+                         tr("Como {n} ya está contigo, la quedada que teníais cuenta como cumplida.")],
     "frases_llega": [tr("{n} ya está en {lugar}, esperándote. Te saluda con un beso."), tr("Ahí está {n}, en la puerta de {lugar}. Llegas a tiempo.")],
     "frases_planton_no": [tr("{n} lee tu mensaje y tarda en contestar: «Después del plantón del otro día, mejor lo dejamos para más adelante.» Prueba dentro de {d} días."),
                           tr("«¿Otra vez? La última vez me dejaste esperando», te contesta {n}. Todavía no quiere quedar contigo: dale {d} días.")],
@@ -642,7 +646,7 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
         frase_ropa = (frase_ropa + " " if frase_ropa else "") + NEC.frase("frases_cita_sucio", n=pers["nombre"])
     p.sumar_afinidad(pid, gana)
     if hasattr(p, "visto_con_pareja"):
-        p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa (1.8.4, foro)
+        p.visto_con_pareja(pid)                                  # una cita juntos cuenta como pasar por casa
     r["citas"] = r.get("citas", 0) + 1
     alivio = AA.pasar(p, act["horas"])
     p.cambiar_animo(8 if gusta else 3)
@@ -650,9 +654,12 @@ def vivir_cita(p, pers, act, lugar=None, cobrar=True, al_confirmar=None, solo_de
     AA.terminar(p, alivio, not solo_despedida)
     lineas = [(tr("Narrador"), x) for x in (previo or []) if x]
     lineas += [(tr("Narrador"), tr('{nombre} con {nombre2}').format(nombre=(act['nombre']), nombre2=(pers['nombre'])) + (tr(', en {nombre}').format(nombre=(lugar.nombre)) if lugar is not None else "") + ".")]
+    cumplida = ya_juntos(p, pid, decir=False)                    # la quedada que teníais para más tarde ya está hecha
+    if cumplida:
+        lineas.append((tr("Narrador"), cumplida))
     if frase_ropa:
         lineas.append((tr("Narrador"), frase_ropa))
-    lleva = p.sis.joyas.en_cita(pid, pers)                       # lleva lo que le regalaste (joyas_puestas.py, 1.8.5)
+    lleva = p.sis.joyas.en_cita(pid, pers)                       # lleva lo que le regalaste (joyas_puestas.py)
     if lleva:
         lineas.append((tr("Narrador"), lleva))
     p.app.abrir(Dialogo(p.app, lineas + escenas(p, pers, act, gusta, solo_despedida)))
@@ -972,6 +979,28 @@ def _baja_quedada(p, q):
     return not CV.social(p, q["con"])
 
 
+def ya_juntos(p, pid, decir=True):
+    """Ya estás con esa persona antes de vuestra quedada (se viene contigo, una cita, la noche juntos): la quedada con ella de
+    las próximas horas (ya_juntos_horas; con cero, cualquiera) queda cumplida, sin plantón. Las de otras personas no se
+    tocan, ni la de quien viene a buscarte en su coche, que se cumple al llegar al sitio. Devuelve lo que se dice ("" si no
+    había ninguna); con `decir` en False no lo dice, para que quien llama lo junte con lo suyo."""
+    horas = AJ.entero("ya_juntos_horas")
+    hasta = ahora(p) + horas * 60
+    textos = [_cumplida(p, q) for q in list(quedadas(p))
+              if q["con"] == pid and q.get("estado") == "pendiente" and not foro_183c.te_lleva(p, q) and (not horas or q["min"] <= hasta)]
+    texto = " ".join(textos)
+    if texto and decir:
+        p.decir(texto)
+    return texto
+
+
+def _cumplida(p, q):
+    """La quedada se da por hecha porque ya estáis juntos: se quita sin plantón y devuelve la frase que lo cuenta."""
+    quedadas(p).remove(q)
+    p.son("cita", cat="interfaz", vol=0.4)
+    return AJ.frase("frases_ya_juntos", n=q["nombre"])
+
+
 def actualizar(p, dt):
     """Cada poco: avisos, llegadas y plantones de las quedadas."""
     p._t_quedadas = getattr(p, "_t_quedadas", 0.0) - dt
@@ -979,6 +1008,7 @@ def actualizar(p, dt):
         return
     p._t_quedadas = 1.0
     lista = quedadas(p)
+    from . import recogida
     recogida.actualizar(p)                                       # tu pareja sale a buscarte a su hora, o se da la vuelta
     foro_183c.en_camino(p)                                       # y con ella al volante, el atasco y los tiros (1.8.3)
     if not lista:
@@ -1006,6 +1036,10 @@ def actualizar(p, dt):
             lista.remove(q)
             recogida.al_llegar(p, q)                             # si te ha traído, aparca y bajáis juntos
             _encuentro(p, q, l)
+            continue
+        if (q.get("estado") == "pendiente" and t >= q["min"] - AJ.entero("espera_minutos") and p.acompanante
+                and p.acompanante.get("pid") == q["con"]):
+            p.decir(_cumplida(p, q))                             # llega la hora y ya va contigo: cumplida, nunca un plantón
             continue
         if q.get("estado") == "pendiente" and t > q["min"] + AJ.entero("espera_minutos") and foro_183c.te_lleva(p, q):
             foro_183c.retrasar(p, q)                             # vais juntos en su coche (o viene a por ti): nunca se cansa de esperarte
@@ -1067,6 +1101,9 @@ def _encuentro(p, q, l):
     p.decir(AJ.frase("frases_llega", n=pers["nombre"], lugar=l.nombre))
     act = next((a for a in p.dato_adulto("actividades") if a["id"] == q.get("act")), None)
     if act is None or act["id"] == "paseo":
+        if p.acompanante and p.acompanante.get("pid") == pers["id"]:
+            return                                               # ya ibais juntos: seguís el paseo
+        from . import sistemas
         sistemas.empezar_paseo(p, pers)
         return
     if p.j.estrellas:

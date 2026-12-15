@@ -3,6 +3,7 @@ from .i18n import tr
 import math
 import random
 
+from . import contenido
 from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
@@ -764,9 +765,11 @@ def territorios(p):
     ops.append(Opcion(lambda: tr('Tu banda: {v}, {banda} de {cupo}').format(v=(j.banda_nombre or tr('sin nombre')), banda=(j.banda), cupo=(sistemas.cupo(j))) if j.territorios else tr("Tu banda: necesitas un territorio para tenerla"),
                       lambda: sistemas.menu_banda(p, Menu, Opcion, EntradaTexto),
                       ayuda=tr("Con un territorio puedes reclutar gente. Te siguen, suben a tu vehículo y pelean a tu lado. Cada territorio te deja mantener a uno más.")))
-    if not p.en_servidor:
+    if contenido.juega(p, "guerra_calle", "guerra"):           # en un servidor, si tiene las heridas encendidas y la arbitra él
         ops.append(Opcion(tr("Buscar pelea con una banda, sin conquistar nada"), lambda: buscar_pelea(p),
-                          ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")))
+                          ayuda=tr("Para pelear por pelear: eliges una banda y vienen a por ti donde estés. No hay barrio en juego ni premio, y esa banda te cogerá más manía.")
+                          + (" " + tr("En este servidor la pelea la apunta el servidor, que es quien la da por buena.") if p.en_servidor else "")))
+    ops += contenido.opciones_fuera(p, "guerra_calle", Opcion, tr("Buscar pelea con una banda"), "guerra")
     # la explicación va la primera, salvo que haya algo que atender ya (un ataque, un asalto, un pacto): eso sigue arriba del todo
     ops.insert(len(arriba) + len(urgente), Opcion(tr("Cómo funciona esto: para qué sirven los territorios y cómo se ganan y se defienden"), lambda: como_funcionan_territorios(p),
                          ayuda=tr("Una explicación corta, con las cifras de tu partida: lo que paga cada barrio, la banda, cómo se conquista, cómo se defiende y qué pasa si lo pierdes.")))

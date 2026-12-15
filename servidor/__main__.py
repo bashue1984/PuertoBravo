@@ -130,6 +130,7 @@ def main(args=None):
         print(tr("No se puede arrancar con la carpeta de datos «%s»: %s: %s") % (cfg["datos"], type(e).__name__, e))
         return 2
     srv.ruta_conf = os.path.abspath(ruta) if os.path.exists(ruta) else None
+    srv.ruta_destino = os.path.abspath(ruta)                 # donde se guardan los ajustes cambiados en marcha, si aún no hay archivo
     srv.log = lambda t: print("%s  %s" % (_hora(), t), flush=True)
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)

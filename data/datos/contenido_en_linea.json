@@ -11,7 +11,12 @@
    "contrato": "estado",
    "sistemas": [
     "salud"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el centro de salud, la farmacia y el dentista",
+   "prueba": "pruebas/test_187_salud.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "movil_vivo",
@@ -24,7 +29,12 @@
    "contrato": "estado",
    "sistemas": [
     "movil_vivo"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En el móvil: Notificaciones, el buzón de voz y los ajustes del móvil",
+   "prueba": "pruebas/test_187_movil_vivo.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "carnes",
@@ -37,7 +47,12 @@
    "contrato": "gasto",
    "sistemas": [
     "carnes"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la autoescuela y en el club de tiro",
+   "prueba": "pruebas/test_187_carnes.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "oficios",
@@ -52,7 +67,12 @@
     "oficios_jugados",
     "rituales",
     "seguridad_privada"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En cada sitio de trabajo; los turbios, desde el móvil",
+   "prueba": "pruebas/test_187_oficios_metas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "deportes",
@@ -65,7 +85,12 @@
    "contrato": "liquidacion",
    "sistemas": [
     "deportes"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el gimnasio, las playas y la cuadra",
+   "prueba": "pruebas/test_187_deportes.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "metas",
@@ -78,7 +103,12 @@
    "contrato": "estado",
    "sistemas": [
     "metas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, Tus metas de vida",
+   "prueba": "pruebas/test_187_oficios_metas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "alquileres",
@@ -91,7 +121,12 @@
    "contrato": "gasto",
    "sistemas": [
     "alquileres"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En los aeropuertos, las estaciones, la plaza Mayor, la Playa Dorada y los embarcaderos",
+   "prueba": "pruebas/test_187_alquileres.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "familia_prota",
@@ -106,7 +141,12 @@
     "familia_prota",
     "familia",
     "familia_peligro"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En el móvil, Tu familia, y en los pueblos donde viven",
+   "prueba": "pruebas/test_187_familia_prota.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "vida_sigue",
@@ -121,7 +161,12 @@
     "vida_mas",
     "mundo_vida",
     "mente"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por todo el juego; el diario, en el móvil",
+   "prueba": "pruebas/test_187_vida_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "historia_relaciones",
@@ -134,7 +179,12 @@
    "contrato": "estado",
    "sistemas": [
     "historia_mas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, tu historia y tus relaciones",
+   "prueba": "pruebas/test_187_historia_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "adultos_ciudad",
@@ -148,7 +198,12 @@
    "sistemas": [
     "adultos_ciudad",
     "noches"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En tus locales, de noche, con el contenido para adultos",
+   "prueba": "pruebas/test_187_adultos_ciudad.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "ninera",
@@ -161,7 +216,12 @@
    "contrato": "gasto",
    "sistemas": [
     "ninera"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil y en tu casa",
+   "prueba": "pruebas/test_185_issue114_hijos.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "ropa_hijos",
@@ -174,7 +234,12 @@
    "contrato": "estado",
    "sistemas": [
     "ropa_hijos"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En las tiendas de ropa",
+   "prueba": "pruebas/test_185_issue114_hijos.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "aspecto",
@@ -186,7 +251,12 @@
    "capacidad": "vida",
    "contrato": "gasto",
    "sistemas": [],
-   "ya": true
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la peluquería, el tatuador y el gimnasio",
+   "prueba": "pruebas/test_182_vida_protagonista.py",
+   "perfil_min": "basico"
   },
   {
    "id": "pareja",
@@ -205,7 +275,12 @@
     "mudanza",
     "divorcio",
     "esquiva"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, Vida social",
+   "prueba": "pruebas/test_185_esquiva.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "animo",
@@ -223,7 +298,12 @@
     "mascotas",
     "recados",
     "dormir_calle"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por todo el juego",
+   "prueba": "pruebas/test_183_foro856_social.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "asignaturas",
@@ -236,7 +316,12 @@
    "contrato": "estado",
    "sistemas": [
     "asignaturas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la universidad y en la escuela de adultos",
+   "prueba": "pruebas/test_181_estadio_universidad.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "espectaculos",
@@ -248,7 +333,12 @@
    "capacidad": "ciudad",
    "contrato": "gasto",
    "sistemas": [],
-   "ya": true
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el teatro, la sala de conciertos y el cementerio",
+   "prueba": "pruebas/test_183_foro_mejoras.py",
+   "perfil_min": "basico"
   },
   {
    "id": "clientela",
@@ -261,7 +351,12 @@
    "contrato": "liquidacion",
    "sistemas": [
     "clientela"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En tus negocios con mostrador, y su parte en el móvil",
+   "prueba": "pruebas/test_186_clientela.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "negocios_nuevos",
@@ -277,7 +372,12 @@
     "astillero",
     "antiguo_dueno",
     "inquilinos_trato"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En cada negocio en venta",
+   "prueba": "pruebas/test_186_negocios_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "negocios_vivos",
@@ -292,7 +392,12 @@
     "negocios_vivos",
     "negocios_vida",
     "mercado_vivo"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En tus negocios y en el móvil",
+   "prueba": "pruebas/test_187_negocios_vivos.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "pesca",
@@ -305,7 +410,12 @@
    "contrato": "liquidacion",
    "sistemas": [
     "pesca_mas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el muelle, en tu barco y en la lonja",
+   "prueba": "pruebas/test_187_pesca_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "ciudad_viva",
@@ -321,7 +431,12 @@
     "cruces",
     "apagones",
     "avisos_juego"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por la ciudad; las compras por internet, en el móvil",
+   "prueba": "pruebas/test_187_ciudad_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "trabajos_turbios",
@@ -334,7 +449,12 @@
    "contrato": "instancia",
    "sistemas": [
     "trabajos_turbios"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En el móvil y en cada sitio",
+   "prueba": "pruebas/test_187_bajos_fondos.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "robo_casas",
@@ -347,7 +467,12 @@
    "contrato": "instancia",
    "sistemas": [
     "robo_casas"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En el móvil, Robar en una casa",
+   "prueba": "pruebas/test_187_robo_casas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "bajos_fondos",
@@ -361,7 +486,12 @@
    "sistemas": [
     "bajos_fondos",
     "disfraces"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "1.8.7",
+   "entrada": "En el móvil, Bajos fondos",
+   "prueba": "pruebas/test_199_issue154_pendiente.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "historias_ciudad",
@@ -374,7 +504,12 @@
    "contrato": "instancia",
    "sistemas": [
     "historias"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En el móvil, Misiones disponibles",
+   "prueba": "pruebas/test_195_contenido_en_linea.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "la_urna",
@@ -387,7 +522,12 @@
    "contrato": "instancia",
    "sistemas": [
     "historias"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En el móvil, Misiones disponibles",
+   "prueba": "pruebas/test_195_contenido_en_linea.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "golpes",
@@ -403,8 +543,14 @@
     "tactica",
     "carreras_ilegales",
     "duelos",
-    "sitios_abandonados"
-   ]
+    "sitios_abandonados",
+    "golpes_grandes"
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En los sitios de la calle y en el móvil",
+   "prueba": "pruebas/test_183_golpes_oficios.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "joyeria",
@@ -417,7 +563,12 @@
    "contrato": "instancia",
    "sistemas": [
     "joyeria"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En la joyería",
+   "prueba": "pruebas/test_184_joyeria.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "robo_vehiculos",
@@ -431,7 +582,12 @@
    "sistemas": [
     "robo_vehiculos",
     "fraude_seguro"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En la calle, junto a un coche aparcado; la alarma, en el taller",
+   "prueba": "pruebas/test_184_robo_vehiculos.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "fiestas",
@@ -446,7 +602,12 @@
     "fiestas",
     "nochevieja",
     "iglesias"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por el calendario del servidor, que es el de todos",
+   "prueba": "pruebas/test_187_fiestas_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "reglas",
@@ -459,7 +620,12 @@
    "contrato": "anfitrion",
    "sistemas": [
     "reglas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por todo el juego",
+   "prueba": "pruebas/test_187_reglas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "prensa",
@@ -473,7 +639,12 @@
    "sistemas": [
     "periodico",
     "cronica"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el quiosco y en el móvil",
+   "prueba": "pruebas/test_183_mundo_cuenta.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "poder",
@@ -487,7 +658,12 @@
    "sistemas": [
     "poder",
     "votar"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el ayuntamiento y en los colegios electorales",
+   "prueba": "pruebas/test_183_poder.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "rumores",
@@ -502,7 +678,12 @@
     "crimen_memoria",
     "testigos",
     "suplantacion"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Por la calle y en la comisaría",
+   "prueba": "pruebas/test_183_crimen_memoria.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "escena_crimen",
@@ -515,7 +696,12 @@
    "contrato": "estado",
    "sistemas": [
     "grabaciones"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En tu oficio de detective",
+   "prueba": "pruebas/test_183_golpes_oficios.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "torneos",
@@ -528,7 +714,12 @@
    "contrato": "estado",
    "sistemas": [
     "torneos"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En los bares y en el club social",
+   "prueba": "pruebas/test_183_ocio_mesa.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "alcaldia",
@@ -540,7 +731,13 @@
    "capacidad": "ciudad",
    "contrato": "ninguno",
    "sistemas": [],
-   "motivo": "mandar en la ciudad de todos no es de un solo jugador: en un servidor la ciudad la lleva quien lo administra. Votar en las elecciones de tu barrio sí se juega, con la vida de la ciudad."
+   "modulo": "alcaldia",
+   "motivo": "en este servidor la alcaldía solo se juega sin conexión: la ciudad de todos la lleva quien administra el servidor, y no ha encendido la alcaldía en línea. Presentarte, gobernar y las obras se juegan en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version_cambio": "",
+   "entrada": "En el ayuntamiento",
+   "prueba": "pruebas/test_184_alcalde.py",
+   "perfil_min": "ninguno"
   },
   {
    "id": "banda_viva",
@@ -562,7 +759,12 @@
     "funeraria",
     "prestamo_vehiculos",
     "foro_banda"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En el móvil, Tu banda y Lo que te piden los tuyos",
+   "prueba": "pruebas/test_212_issue171_paridad.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "banda_negocios",
@@ -575,7 +777,12 @@
    "contrato": "liquidacion",
    "sistemas": [
     "banda_negocios"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, Sisas en tus negocios, y en cada negocio",
+   "prueba": "pruebas/test_187_banda_negocios.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "antibandas",
@@ -588,7 +795,12 @@
    "contrato": "estado",
    "sistemas": [
     "banda_propia"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, Territorios",
+   "prueba": "pruebas/test_181_banda_propia.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "heridas",
@@ -602,7 +814,12 @@
    "sistemas": [
     "heridas",
     "combate_mas"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En cualquier pelea",
+   "prueba": "pruebas/test_187_heridas.py",
+   "perfil_min": "pve_realista"
   },
   {
    "id": "vehiculos",
@@ -619,7 +836,12 @@
     "combustible",
     "desgaste",
     "destinos"
-   ]
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Al volante, y en el móvil, Tu vehículo ahora",
+   "prueba": "pruebas/test_187_vehiculos_mas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "destrozos",
@@ -630,7 +852,14 @@
    "oleada": 5,
    "capacidad": "heridas",
    "contrato": "golpe",
-   "sistemas": []
+   "sistemas": [
+    "caos"
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En la calle, contra los coches aparcados y los que pasan",
+   "prueba": "pruebas/test_184_caos.py",
+   "perfil_min": "pve_realista"
   },
   {
    "id": "guerra_calle",
@@ -641,7 +870,14 @@
    "oleada": 5,
    "capacidad": "heridas",
    "contrato": "golpe",
-   "sistemas": []
+   "sistemas": [
+    "guerra"
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En la calle, contra las bandas",
+   "prueba": "pruebas/test_171_calle.py",
+   "perfil_min": "pve_realista"
   },
   {
    "id": "epocas",
@@ -654,7 +890,12 @@
    "contrato": "instancia",
    "sistemas": [
     "epocas"
-   ]
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En el baúl del desván y en la estación de 1929",
+   "prueba": "pruebas/test_184_epocas.py",
+   "perfil_min": "rol_completo"
   },
   {
    "id": "partidas_extremas",
@@ -666,59 +907,366 @@
    "capacidad": "vida",
    "contrato": "ninguno",
    "sistemas": [],
-   "motivo": "en un servidor el personaje lo guarda el servidor y el reloj es el mismo para todos."
+   "motivo": "en un servidor el personaje lo guarda el servidor y el reloj es el mismo para todos.",
+   "estado": "offline_by_design",
+   "version_cambio": "",
+   "entrada": "Al empezar una partida",
+   "prueba": "pruebas/test_195_contenido_en_linea.py",
+   "perfil_min": "ninguno"
+  },
+  {
+   "id": "azar",
+   "n": 49,
+   "nombre": "Las tragaperras, los caballos y la bolsa",
+   "version": "1.8.6",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "azar",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "tragaperras",
+    "caballos",
+    "bolsa"
+   ],
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "En los bares, el casino, el hipódromo y la bolsa",
+   "prueba": "pruebas/test_195_contenido_en_linea.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "llamar_encargado",
+   "n": 50,
+   "nombre": "Llamar a tus encargados desde el móvil",
+   "version": "1.8.7",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "negocios",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "llamar_encargado"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, Llamar a tus encargados",
+   "prueba": "pruebas/test_203_llamar_encargado.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "crimen_menus",
+   "n": 51,
+   "nombre": "Lo que se sabe de ti en la calle y en la policía",
+   "version": "1.8.3",
+   "clase": "C",
+   "oleada": 3,
+   "capacidad": "delitos",
+   "contrato": "estado",
+   "sistemas": [
+    "menus_crimen"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En los sitios de la calle",
+   "prueba": "pruebas/test_183_crimen_memoria.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "palmares",
+   "n": 52,
+   "nombre": "El palmarés de cada vehículo",
+   "version": "1.8.7",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vehiculos",
+   "contrato": "estado",
+   "sistemas": [],
+   "ya": true,
+   "motivo": "las carreras que gana se apuntan y se guardan con el vehículo también en un servidor, pero lo que la policía sabe de los piques de un coche robado solo cuenta sin conexión: en un servidor la búsqueda la lleva la policía común.",
+   "estado": "partial",
+   "version_cambio": "",
+   "entrada": "En el móvil, Mis vehículos, y en el garaje",
+   "prueba": "pruebas/test_197_issue158_palmares.py",
+   "perfil_min": "basico"
+  },
+  {
+   "id": "clasificaciones",
+   "n": 53,
+   "nombre": "Las clasificaciones y el Salón de la Fama",
+   "version": "1.8.7",
+   "clase": "C",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "anfitrion",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el menú principal, Clasificaciones",
+   "prueba": "pruebas/test_200_issue165_clasificaciones.py",
+   "perfil_min": "basico"
+  },
+  {
+   "id": "torre",
+   "n": 54,
+   "nombre": "La torre de control, con la H en un helicóptero o una avioneta",
+   "version": "1.8.7",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vehiculos",
+   "contrato": "estado",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "Al mando de un helicóptero o una avioneta, la H",
+   "prueba": "pruebas/test_204_torre_aeronaves.py",
+   "perfil_min": "basico"
+  },
+  {
+   "id": "piloto_agua",
+   "n": 55,
+   "nombre": "El piloto del GPS en barcos y aeronaves",
+   "version": "1.8.6",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vehiculos",
+   "contrato": "estado",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "1.8.7",
+   "entrada": "Al timón o a los mandos, la Y",
+   "prueba": "pruebas/test_212_issue171_paridad.py",
+   "perfil_min": "basico"
+  },
+  {
+   "id": "ajustes_servidor",
+   "n": 56,
+   "nombre": "Los ajustes del servidor desde el juego, para quien lo administra",
+   "version": "1.8.7",
+   "clase": "C",
+   "oleada": 1,
+   "capacidad": "ciudad",
+   "contrato": "anfitrion",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, En línea, Ajustes del servidor",
+   "prueba": "pruebas/test_198_issue163_ajustes_servidor.py",
+   "perfil_min": "basico"
+  },
+  {
+   "id": "comunidad_servidor",
+   "n": 57,
+   "nombre": "La comunidad de un servidor: alianzas, prensa, fondo mutuo, padrinos, contratos y subastas",
+   "version": "1.8.6",
+   "clase": "C",
+   "oleada": 1,
+   "capacidad": "ciudad",
+   "contrato": "anfitrion",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el móvil, En línea, La calle",
+   "prueba": "pruebas/test_212_issue171_paridad.py",
+   "perfil_min": "basico"
   }
  ],
  "nunca_en_linea": [
   {
    "id": "constructor",
    "nombre": "El modo constructor",
-   "motivo": "construir cambia el mapa de todos; en un servidor no se puede."
+   "motivo": "construir cambia el mapa de todos; en un servidor no se puede.",
+   "estado": "offline_by_design",
+   "version": "1.8.4",
+   "entrada": "En el modo de construcción",
+   "prueba": "pruebas/test_184_constructor.py"
   },
   {
    "id": "alcaldia",
    "nombre": "La alcaldía y la política",
-   "motivo": "la ciudad de todos la lleva quien administra el servidor."
+   "modulo": "alcaldia",
+   "motivo": "la ciudad de todos la lleva quien administra el servidor; solo hay alcaldía en línea si la enciende.",
+   "estado": "offline_by_design",
+   "version": "1.8.4",
+   "entrada": "En el ayuntamiento",
+   "prueba": "pruebas/test_184_alcalde.py"
   },
   {
    "id": "clima",
    "nombre": "El clima y la duración del día",
-   "motivo": "el tiempo y la hora los manda el reloj común del servidor."
+   "motivo": "el tiempo y la hora los manda el reloj común del servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.3",
+   "entrada": "En Opciones, el tiempo y la duración del día",
+   "prueba": "pruebas/test_212_issue171_paridad.py"
   },
   {
    "id": "partidas_extremas",
    "nombre": "Las partidas extremas y la muerte definitiva",
-   "motivo": "el personaje lo guarda el servidor."
+   "motivo": "el personaje lo guarda el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.3",
+   "entrada": "Al empezar una partida",
+   "prueba": "pruebas/test_195_contenido_en_linea.py"
   },
   {
    "id": "mundo_abierto",
    "nombre": "El mundo que se abre poco a poco",
-   "motivo": "en un servidor el mundo está entero para todos."
+   "motivo": "en un servidor el mundo está entero para todos.",
+   "estado": "offline_by_design",
+   "version": "1.8.5",
+   "entrada": "Al empezar una partida",
+   "prueba": "pruebas/test_185_mundo_abierto.py"
   },
   {
    "id": "carcel",
    "nombre": "La cárcel y el oficio de policía",
-   "motivo": "chocan con la policía común que lleva el servidor."
+   "motivo": "chocan con la policía común que lleva el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.1",
+   "entrada": "Al ir a la cárcel",
+   "prueba": "pruebas/test_181_justicia_carcel.py"
   },
   {
    "id": "barrios",
    "nombre": "Los barrios de tu banda de personajes",
-   "motivo": "los barrios son de las bandas de los jugadores, y los lleva el servidor."
+   "motivo": "los barrios son de las bandas de los jugadores, y los lleva el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.7.1",
+   "entrada": "En el móvil, Territorios",
+   "prueba": "pruebas/test_171_reconquista.py"
   },
   {
    "id": "ambulancias",
    "nombre": "Las ambulancias",
-   "motivo": "quien cae en un servidor lo resuelve el servidor."
+   "motivo": "quien cae en un servidor lo resuelve el servidor.",
+   "estado": "offline_by_design",
+   "version": "1.7.1",
+   "entrada": "Al caer herido",
+   "prueba": "pruebas/test_171_calle.py"
   },
   {
    "id": "prestamos",
    "nombre": "Los préstamos, los impuestos y las hipotecas",
-   "motivo": "el dinero del banco lo lleva el servidor, y no presta."
+   "motivo": "el dinero del banco lo lleva el servidor, y no presta.",
+   "estado": "offline_by_design",
+   "version": "1.8.1",
+   "entrada": "En el banco",
+   "prueba": "pruebas/test_212_issue171_paridad.py"
   },
   {
    "id": "presente_pausa",
    "nombre": "Parar el presente mientras viajas a otra época",
-   "motivo": "el reloj del servidor no se para por nadie."
+   "motivo": "el reloj del servidor no se para por nadie.",
+   "estado": "offline_by_design",
+   "version": "1.8.5",
+   "entrada": "Al viajar a otra época",
+   "prueba": "pruebas/test_185_foro965_presente_pausa.py"
+  },
+  {
+   "id": "carretera",
+   "nombre": "Conducir la carretera entre localidades",
+   "motivo": "en un servidor el viaje entre localidades es el mismo para todos y la carretera de cada uno no la vería nadie más: se toma la carretera como siempre, sin conducirla kilómetro a kilómetro.",
+   "estado": "offline_by_design",
+   "version": "1.8.6",
+   "entrada": "En una salida de la localidad, al volante",
+   "prueba": "pruebas/test_192_issue156_carreteras.py"
+  },
+  {
+   "id": "carretera_a_pie",
+   "nombre": "Bajarse a explorar en la carretera",
+   "motivo": "va con conducir la carretera, que no se juega en línea.",
+   "estado": "not_applicable",
+   "version": "1.8.7",
+   "entrada": "En la carretera, la F",
+   "prueba": "pruebas/test_201_issue166_carretera.py"
+  },
+  {
+   "id": "ventanillas_carretera",
+   "nombre": "Las ventanillas en la carretera",
+   "motivo": "van con conducir la carretera, que no se juega en línea. En la ciudad, Mayúsculas P sí sube y baja las ventanillas.",
+   "estado": "not_applicable",
+   "version": "1.8.7",
+   "entrada": "En la carretera, Mayúsculas P",
+   "prueba": "pruebas/test_212_issue171_paridad.py"
+  },
+  {
+   "id": "trailers",
+   "nombre": "Los tráileres y los encargos de carga",
+   "motivo": "los encargos se llevan por la carretera entre localidades, que en un servidor no se conduce.",
+   "estado": "offline_by_design",
+   "version": "1.8.6",
+   "entrada": "En las centrales de cargas",
+   "prueba": "pruebas/test_192_issue156_carreteras.py"
+  },
+  {
+   "id": "parque_rampas",
+   "nombre": "El parque de rampas La Colina",
+   "motivo": "es un recinto para ti solo, sin tráfico ni policía, con sus saltos pagados; en un servidor la calle y la policía son de todos.",
+   "estado": "offline_by_design",
+   "version": "1.8.6",
+   "entrada": "En lo alto de La Colina",
+   "prueba": "pruebas/test_192_issue156_carreteras.py"
+  },
+  {
+   "id": "suenos_noche",
+   "nombre": "Los sueños al dormir",
+   "motivo": "en un servidor el mundo no se para mientras duermes: los sueños que se juegan son para jugar sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.6",
+   "entrada": "Al dormir unas horas",
+   "prueba": "pruebas/test_194_suenos_noche.py"
+  },
+  {
+   "id": "tiempo_real",
+   "nombre": "El tiempo real y la hora del ordenador",
+   "motivo": "la hora la manda el reloj común del servidor.",
+   "estado": "offline_by_design",
+   "version": "1.8.6",
+   "entrada": "En Opciones, la duración del día",
+   "prueba": "pruebas/test_212_issue171_paridad.py"
+  },
+  {
+   "id": "golpes_preparados",
+   "nombre": "Los golpes preparados con tu banda",
+   "motivo": "en un servidor tu gente son los demás jugadores, y el botín y la policía los lleva el servidor. Allí, si quien lo lleva los enciende, se juegan los golpes grandes con tu grupo o tu banda de jugadores, desde la puerta de un local con caja o el banco; y el atraco de siempre también.",
+   "estado": "offline_by_design",
+   "version": "1.7.1",
+   "entrada": "En el móvil, Golpes",
+   "prueba": "pruebas/test_171_golpes.py"
+  },
+  {
+   "id": "marli",
+   "nombre": "Marli, la curandera de Fuentefría, y sus protecciones",
+   "modulo": "marli",
+   "motivo": "sus protecciones cambian lo que te ven, lo que te aciertan y tu suerte, y en un servidor eso lo arbitra el servidor para todos por igual. Su cabaña, sus consultas y sus protecciones se juegan en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.7",
+   "entrada": "En la cabaña de Marli, en lo alto del monte de Fuentefría",
+   "prueba": "pruebas/test_226_marli_curandera.py"
+  },
+  {
+   "id": "desaparecidos",
+   "nombre": "La historia «El secreto de los niños desaparecidos»",
+   "modulo": "marli_historia",
+   "motivo": "es una historia para un solo protagonista, con decisiones que cambian a Marli y a Fuentefría, y en un servidor el mundo es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.7",
+   "entrada": "En la cabaña de Marli, con la opción Historias con temas delicados",
+   "prueba": "pruebas/test_227_historia_desaparecidos.py"
+  },
+  {
+   "id": "tratos_hampa",
+   "nombre": "Los tratos sucios: el infiltrado en la comisaría, el abogado de la banda, el dueño del casino y los golpes a la policía",
+   "modulo": "tratos_hampa",
+   "motivo": "cambian cuándo sale la policía, las redadas, las pruebas y los juicios, y en un servidor la policía y la justicia son de todos. Se juegan en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.7",
+   "entrada": "En el móvil, Tratos sucios; y en el casino, la cita con quien lo manda",
+   "prueba": "pruebas/test_232_infiltrado_abogado_casino.py"
   }
  ]
 }

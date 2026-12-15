@@ -31,9 +31,21 @@ class Policia:
     def _po_activo(self):
         return str(self.cfg["policia"]).strip().lower() in ("si", "sí", "1", "true", "yes")
 
+    def _po_perfil(self, mapa):
+        """El perfil de la policía de un mapa, si el juego lo ha mandado (solo los mapas que lo declaran, issues 177 y 179):
+        el nivel de búsqueda más alto y la densidad de patrullas. Sin él, lo de siempre: hasta el 5 y las patrullas de serie."""
+        m = (self.mundo.get("mapas") or {}).get(mapa) if mapa is not None else None
+        pf = (m or {}).get("policia_perfil")
+        if not isinstance(pf, dict):
+            return 5, 1.0
+        try:
+            return max(1, min(5, int(pf.get("nivel_max", 5)))), max(0.1, min(3.0, float(pf.get("densidad", 1.0))))
+        except (TypeError, ValueError):
+            return 5, 1.0
+
     # ------------------------------------------------------------- la búsqueda
     def _po_nivel(self, j, motivo=None):
-        n = sum(1 for u in UMBRAL if j.puntos >= u)
+        n = min(sum(1 for u in UMBRAL if j.puntos >= u), self._po_perfil(j.mapa)[0])
         if n == j.estrellas:
             return
         if j.estrellas == 0:
@@ -147,7 +159,9 @@ class Policia:
             if j.t_poli <= 0:
                 j.t_poli = RITMO.get(n, 5.0)
                 total = sum(1 for c in self.trafico.values() if c.get("obj") == j.id)
-                if total < PATRULLAS.get(n, 4) and j.t_evasion < 6 and int(self.mundo["mapas"][j.mapa].get("policia", 1)):
+                densidad = self._po_perfil(j.mapa)[1]
+                tope = PATRULLAS.get(n, 4) if densidad == 1.0 else max(1, int(round(PATRULLAS.get(n, 4) * densidad)))
+                if total < tope and j.t_evasion < 6 and int(self.mundo["mapas"][j.mapa].get("policia", 1)):
                     self._po_llegar(j)
                 j.poli_enviada = True
         # los agentes que se han quedado sin nadie a quien perseguir: o encuentran a otro buscado, o se van

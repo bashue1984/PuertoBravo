@@ -299,7 +299,7 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
             # está en la lista de lugares y en el radar
             assert l.id in p.lugares and l in [x for x in p.mundo.lugares.values()]
             visitados[l.tipo] += 1
-    assert visitados == {"tranvia": 68, "tren": 11, "aeropuerto": 11}, visitados          # cinco aeropuertos (con Rocaviva, 1.8.1) y seis aeródromos; New Calder (1.8.3), ocho paradas
+    assert visitados == {"tranvia": 68, "tren": 12, "aeropuerto": 12}, visitados          # cinco aeropuertos (con Rocaviva, 1.8.1) y siete aeródromos (con Tierra Mansa, 1.8.7); New Calder (1.8.3), ocho paradas
     assert metros > 6000
 
 
@@ -363,7 +363,7 @@ def test_el_transporte_esta_escrito_en_los_datos_y_se_puede_editar(robot):
     campos_mapa = [cp["k"] for cp in esquema.ESQUEMAS["mapa"]["campos"]]
     campos_lugar = [cp["k"] for cp in esquema.ESQUEMAS["lugar"]["campos"]]
     assert "vias" in campos_mapa and "transporte" in campos_mapa and "orden" in campos_lugar and "cruce_via" in esquema.ESQUEMAS
-    mod = modelo.Mod.desde_crudo(json.load(open(os.path.join(rutas.MODS, "bahia_del_ocaso.json"), encoding="utf-8")))
+    mod = modelo.Mod.cargar(os.path.join(rutas.MODS, "bahia_del_ocaso.json"))      # como lo abre el editor: sabe cuál es y no choca consigo
     errores, avisos = modelo.comprobar(mod, modelo.Catalogo())
     assert not errores and not avisos, (errores, avisos)
     mapa = mod.secciones["mapas"][0]

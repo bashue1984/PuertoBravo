@@ -47,6 +47,12 @@ class EstadoAvisos(Estado):
               ("semana", "av_semana", -1))            # el día en que empezaron los retos de esta semana
 
 
+class EstadoIntereses(Estado):
+    """j.banco_intereses (banco_intereses.py): lo que te dio el banco la última vez, y qué día."""
+    CAMPOS = (("ultimo", "bi_ultimo", 0),             # euros
+              ("dia", "bi_dia", -1))
+
+
 class EstadoApagones(Estado):
     """j.apagones (apagones.py): el apagón de hoy, si lo hay."""
     CAMPOS = (("mapa", "apg_mapa", ""),
@@ -122,7 +128,24 @@ class EstadoClientela(Estado):
               ("rival", "cl_rival", {}),             # {id del negocio: hasta qué día le quita clientes un rival}
               ("llamadas_hoy", "cl_llamadas_hoy", 0),
               ("ultima", "cl_ultima", None),         # el último minuto del juego en que se contaron los clientes
-              ("t_sonido", "cl_t_sonido", 0.0))      # segundos hasta el siguiente sonido de clientela, si estás dentro
+              ("t_sonido", "cl_t_sonido", 0.0),      # segundos hasta el siguiente sonido de clientela, si estás dentro
+              ("eventos", "cl_eventos", {}),         # {id del negocio: {"id", "dia", "c", "r", "v"}}: el evento preparado (afluencia.py)
+              ("eventos_hechos", "cl_eventos_hechos", {}))   # {id del negocio: {"id", "dia"}}: el último, para la espera hasta el siguiente
+
+
+class EstadoMercadoPrecios(Estado):
+    """j.mercado_precios (mercado_precios.py, issue 171): el mercado de casas, negocios, armas y vehículos sin conexión, lo
+    que sigues y lo que comparas. Una partida anterior no lo trae y empieza con el mercado de hoy, sin pasar por nada."""
+    CAMPOS = (("estado", "mkp_estado", {}),          # el estado del mercado (cotizacion.py): índices, sucesos y versión
+              ("vigila", "mkp_vigila", {}),          # {activo: {"u": umbral, "d": "baja" | "sube", "ul": último precio visto}}
+              ("comparar", "mkp_comparar", []))      # los activos que comparas, como mucho tres
+
+
+class EstadoLlamarEncargado(Estado):
+    """j.llamar_encargado (llamar_encargado.py, 1.8.7): las veces que has llamado hoy a cada encargado y quién es cada uno."""
+    CAMPOS = (("dia", "le_dia", -1),                 # el día al que se refieren las llamadas
+              ("llamadas", "le_llamadas", {}),       # {id del negocio: veces que le has llamado ese día}
+              ("nombres", "le_nombres", {}))         # {id del negocio: {"n": nombre, "g": "h" | "m"}}: el encargado que contrataste
 
 
 class EstadoBandaNegocios(Estado):
@@ -143,6 +166,24 @@ class EstadoBandaViva(Estado):
               ("momento", "bv_momento", -1),         # el último día en que hicisteis algo juntos
               ("opiniones", "bv_opiniones", []),     # lo último que han dicho de tus decisiones: [texto]
               ("chofer", "bv_chofer", {}))           # {"id", "hasta"}: quien conduce por ti hoy
+
+
+class EstadoBandaEncargos(Estado):
+    """j.banda_encargos (banda_encargos.py): los tuyos que están fuera de encargo, su experiencia y el reparto de estos días."""
+    CAMPOS = (("fuera", "bec_fuera", []),            # [{"id", "enc", "arg", "sale", "vuelve", "antes", "prob"}]: minutos absolutos del juego
+              ("exp", "bec_exp", {}),                # {id del miembro: experiencia en encargos}
+              ("historial", "bec_historial", []),    # [{"id", "dia"}]: quién ha salido estos días
+              ("desplazados", "bec_desplazados", {}),   # {id del miembro: días seguidos sintiéndose desplazado}
+              ("hechos", "bec_hechos", 0))           # los que han salido bien desde siempre
+
+
+class EstadoProteccionVecinos(Estado):
+    """j.proteccion_vecinos (proteccion_vecinos.py): la prensa y la ayuda de los barrios según lo que cobras de protección."""
+    CAMPOS = (("prensa", "pvc_prensa", {}),          # {barrio: hasta qué día venden menos sus negocios}
+              ("avisado", "pvc_avisado", -1),        # hasta qué minuto absoluto del juego vale el aviso de un operativo
+              ("chivatazo", "pvc_chivatazo", {}),    # {banda: hasta qué día vale el chivatazo para robarles}
+              ("escondido", "pvc_escondido", -1),    # el último minuto absoluto en que un barrio pudo esconderte
+              ("ayudas", "pvc_ayudas", 0))           # las veces que te han ayudado
 
 
 class EstadoSaludVida(Estado):
@@ -199,12 +240,14 @@ class EstadoMetas(Estado):
 
 
 class EstadoAlquiler(Estado):
-    """j.alquiler (alquileres.py, 1.8.6, issue 141): lo que tienes alquilado y desde qué día."""
-    CAMPOS = (("que", "al_que", ""), ("nombre", "al_nombre", ""), ("dia", "al_dia", -1))
+    """j.alquiler (alquileres.py, 1.8.6, issue 141): lo que tienes alquilado, desde qué día y, la moto de agua, en qué
+    embarcadero está amarrada ("" si no lo está)."""
+    CAMPOS = (("que", "al_que", ""), ("nombre", "al_nombre", ""), ("dia", "al_dia", -1), ("en", "al_en", ""))
 
 
 class EstadoFamiliaProta(Estado):
-    """j.familia_prota (familia_prota.py, 1.8.6, issue 141): el cariño con cada uno de tu familia y lo que te piden."""
+    """j.familia_prota (familia_prota.py): el cariño con cada uno de tu familia, lo que te piden y la familia que viene de
+    quien murió cuando la historia sigue con otra persona (extra: sus hermanos, sus abuelos...)."""
     CAMPOS = (("gente", "fp_gente", {}), ("favor", "fp_favor", {}), ("preocupada", "fp_preocupada", -99), ("extra", "fp_extra", []))
 
 
@@ -293,14 +336,28 @@ class EstadoHeridas(Estado):
 
 
 class EstadoBajosFondos(Estado):
-    """j.bajos_fondos (bajos_fondos.py, 1.8.6, issue 143): la cara nueva, la oferta de cumplir condena por otro, el recurso y el infiltrado."""
+    """j.bajos_fondos (bajos_fondos.py, issue 143): la cara nueva, la oferta de cumplir condena por otro, el recurso, el infiltrado y
+    la última vez que moviste mercancía en el sótano."""
     CAMPOS = (("cara", "bf_cara", -999),             # el día de la última cara nueva
+              ("sotano", "bf_sotano", -99999),       # el minuto del juego (día por 1440 más la hora) en que bajaste al sótano
               ("oferta", "bf_oferta", {}),           # {"dias", "euros", "quien", "hasta"}: quien paga por que cumplas su condena
               ("recurso", "bf_recurso", {}),         # {"dia"}: cuándo llega la respuesta del recurso
               ("infiltrado", "bf_infiltrado", {}))   # {"id", "desde"}: quién de tu banda trabaja para la policía
 
 
+class EstadoTratosHampa(Estado):
+    """j.tratos_hampa (tratos_hampa.py): tu infiltrado en la comisaría, el abogado de la banda, lo tuyo con el dueño del casino y
+    el último golpe contra la policía."""
+    CAMPOS = (("topo", "th_topo", {}),              # {"n", "g", "desde", "usos", "sospecha", "turno", "investiga"}: quien te avisa desde dentro
+              ("topo_fin", "th_topo_fin", -999),     # el día en que perdiste al último, para la espera hasta el siguiente
+              ("abogado", "th_abogado", {}),         # {"n", "g", "contratado", "usos", "debe", "hasta"}
+              ("casino", "th_casino", {}),           # {"n", "g", "favores", "favor_dia", "favor", "deuda", "deuda_hasta", "veto"}
+              ("golpe", "th_golpe", -999))           # el día del último asalto al almacén de pruebas
+
+
 class EstadoNegociosMas(Estado):
-    """j.negocios_mas (negocios_mas.py y tragaperras.py, 1.8.6): lo de cada negocio nuevo tuyo y los botes de las máquinas."""
+    """j.negocios_mas (negocios_mas.py, tragaperras.py y tragaperras_historia.py): lo de cada negocio nuevo tuyo, los botes de
+    las máquinas y por dónde vas en cada tragaperras con historia."""
     CAMPOS = (("negocios", "nm_negocios", {}),       # {id del negocio: {"flota": n, "programa": id, "produce": bool}}
-              ("botes", "nm_botes", {}))             # {id de la máquina: euros del bote}
+              ("botes", "nm_botes", {}),             # {id de la máquina: euros del bote}
+              ("historias", "nm_historias", {}))     # {id de una tragaperras con historia: {"cap", "avance", "ultimo"}}

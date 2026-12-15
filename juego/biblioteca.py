@@ -23,6 +23,7 @@ from .i18n import tr
 from . import tipos_lugar
 
 from .ajustes import Ajustes
+from .formato import euros
 from . import registro
 
 AJ = Ajustes("vida_biblioteca", {
@@ -89,15 +90,12 @@ def activo(p):
 
 
 def es_biblioteca(p, l):
+    """¿Abre este lugar el menú? Si está en la lista de los datos, o si su tipo dice que es este servicio (tipos_lugar.py)."""
     return l is not None and activo(p) and (getattr(l, "id", l) in AJ.lista("lugares") or tipos_lugar.servicio(l) == "biblioteca")
 
 
 def libro(ident):
     return _POR_ID.get(ident)
-
-
-def euros(n):
-    return tr("1 euro") if int(n) == 1 else tr("{n} euros").format(n=int(n))
 
 
 # ---------------------------------------------------------------------- lo que se aprende, con efecto en el juego

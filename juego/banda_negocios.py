@@ -273,6 +273,19 @@ class BandaNegocios(Subsistema):
         p.decir(AJ.frase(clave, n=f["n"], turno=turno_txt(turno), local=l.nombre, euros=euros(hecho)))
         return hecho
 
+    def sisa(self, f, l, n, azar=_AZAR):
+        """Lo que se queda quien tiene poca lealtad de n euros que pasan por sus manos (un turno, o el género que pides por
+        teléfono, llamar_encargado.py). Si le pillan, decides tú en el móvil. Devuelve lo que se ha quedado."""
+        if n <= 0 or int(f.get("lealtad", 50)) >= AJ("sisa_lealtad") or azar.random() * 100 >= AJ("sisa_prob"):
+            return 0
+        sisa = max(1, int(n * azar.uniform(0.1, AJ("sisa_max_pct") / 100.0)))
+        if azar.random() * 100 < AJ("pillar_prob"):
+            p = self.p
+            self.j.banda_negocios.pillados.append({"id": f["id"], "n": f["n"], "local": l.id, "euros": sisa, "dia": p.dia})
+            p.son("movil", cat="interfaz", vol=0.7)
+            p.decir(AJ.frase("frases_sisa", n=f["n"], local=l.nombre, euros=euros(sisa)))
+        return sisa
+
     def _ingresar(self, n):
         p, j = self.p, self.j
         if self.modo() == "caja":

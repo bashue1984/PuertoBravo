@@ -93,7 +93,7 @@ def test_los_datos_se_cargan_y_un_mod_los_cambia(tmp_path, monkeypatch):
 
 def test_lugares_nuevos_y_lo_que_se_juega_en_cada_sitio(robot):
     p = robot.nueva_partida()
-    esperado = {"bar_gaviota": {"billar", "dardos"}, "taberna_puerto": {"billar", "dardos", "pulsos", "poquer"}, "casino": {"poquer"}, "golf": {"golf"},
+    esperado = {"bar_gaviota": {"billar", "dardos"}, "taberna_puerto": {"billar", "dardos", "pulsos", "poquer"}, "casino": {"poquer", "caballos"}, "golf": {"golf"},
                 "bolera_pb": {"bolos"}, "club_deportivo_pb": {"tenis", "pruebas"}, "pistas_playa": {"tenis", "pruebas"}, "hipodromo": {"caballos"},
                 "sl_apuestas": {"caballos"}, "sl_bolera": {"bolos"}, "vs_coto": {"caza"}, "ff_coto": {"caza"}}
     for lid, juegos in esperado.items():
@@ -414,7 +414,9 @@ def test_caballos_cuotas_y_carrera_en_directo(robot, monkeypatch):
     monkeypatch.setitem(AJ.n, "caballos_duracion", 4)
     from juego import menus_juego
     menus_juego.lugar(p, l)
-    assert "Cuatro carreras cada tarde" in robot.dicho()            # el hipódromo abre directamente sus carreras, con su descripción
+    assert "Cuatro carreras cada tarde" in robot.dicho()            # el hipódromo abre su menú, con su descripción
+    assert robot.app.pila[-1].opciones[0].texto == "Apostar a las carreras de caballos"
+    elegir(robot, "Apostar a las carreras de caballos")             # lo primero: Intro lleva a las carreras
     elegir(robot, "Carrera 1")
     assert any("se paga" in t for t in _textos(robot))
     elegir(robot, "Apostar")
@@ -430,8 +432,12 @@ def test_caballos_cuotas_y_carrera_en_directo(robot, monkeypatch):
     assert p.j.dinero == 480 + int(round(20 * cab["cuota"]))
     # la casa de apuestas de San Lucero: por la radio, y la misma carrera no se puede volver a apostar
     menus_juego.lugar(p, l)
+    elegir(robot, "Apostar a las carreras de caballos")
     assert any("Ya corrida" in x for x in _textos(robot))
-    robot.app.cerrar(robot.app.pila[-1])
+    for _ in range(4):                                              # las carreras y el menú del hipódromo, que desde la 1.8.7 se abre antes
+        if robot.app.pila[-1] is p:
+            break
+        robot.app.cerrar(robot.app.pila[-1])
     assert robot.app.pila[-1] is p
     assert not p.lug("sl_apuestas").get("directo")
 
@@ -716,7 +722,7 @@ def test_las_teclas_de_los_juegos_tienen_mando_y_estan_en_la_ayuda():
             for k, mod in teclas:
                 assert mod == 0 and k in mando.PANTALLA.values(), (juego, etiqueta)
     assert set(ayuda.TECLAS_OCIO) - {"comunes"} == {"billar", "dardos", "bolos", "golf", "tenis", "pulsos", "caballos", "caza", "pruebas",
-                                                          "ajedrez", "karaoke", "pesca", "duelo", "grabacion", "oido"}      # los de la 1.8.3 (test_183_ocio_mesa.py y test_183_golpes_oficios.py)
+                                                          "ajedrez", "karaoke", "pesca", "duelo", "grabacion", "oido", "bingo"}      # los de la 1.8.3 (test_183_ocio_mesa.py y test_183_golpes_oficios.py)
     from herramientas import generar_datos
     html = generar_datos.html_teclas()
     assert "Tiempo libre: caza" in html and "el reclamo" in html

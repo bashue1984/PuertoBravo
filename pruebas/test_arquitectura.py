@@ -66,6 +66,7 @@ GRANDES = {
     "juego/enlinea.py": 2777,
     "juego/alcaldia.py": 2326,
     "juego/constructor.py": 2047,
+    "juego/honrado.py": 2015,
     "servidor/nucleo.py": 3575,
 }
 

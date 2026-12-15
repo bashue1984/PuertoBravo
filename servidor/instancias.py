@@ -6,7 +6,8 @@ El juego de cada uno pone la escena; el servidor le da un número, la vigila y d
   pone en ella tráfico, gente ni policía: los demás le ven entrar por una puerta y volver a salir;
 - un punto de control por minuto como mucho, con lo que lleva el botín;
 - al acabar, el servidor reconoce como mucho el techo de ese tipo de escena por cada uno, lo reparte a partes iguales por el
-  mismo camino que los encargos repetibles y aplica la búsqueda, con su tope;
+  mismo camino que los encargos repetibles y aplica la búsqueda, con su tope; si el tipo tiene precios en los datos (los
+  bajos fondos), el botín lo valora él con lo que dice el juego que se lleva (arbitro.cn_valorar), no con lo que declara;
 - si se cae el servidor o el juego, la escena se guarda y se puede recuperar al volver; si caduca, se reconoce el último
   punto, sin búsqueda, y queda en la auditoría. Si se va quien la empezó, se abandona sin botín.
 
@@ -80,6 +81,8 @@ class Instancias:
         ins = self.cn_ins.get(_entero(m.get("id"), -1))
         if ins is None or j.cuenta not in ins["miembros"]:
             return self._cn_enviar(j, "ins_no", id=m.get("id"), motivo=es("Esa escena ya no existe."))
+        if ins["tipo"] not in TIPOS:                            # un golpe grande va por sus mensajes (golpes_grandes.py)
+            return self._cn_m_golpe(j, dict(m, op="salir")) if op in ("salir", "abandonar") else None
         if op == "punto":
             if self.ahora() - ins.get("t_punto", 0) >= 60:
                 ins["t_punto"] = self.ahora()
@@ -136,6 +139,10 @@ class Instancias:
     def _ins_fin(self, ins, j, m):
         """Acaba la escena: el botín, con su techo, a partes iguales; y la búsqueda, con la suya."""
         valor = max(0, _entero(m.get("valor")))
+        valorado = self.cn_valorar(ins["tipo"], m.get("botin"))
+        if valorado is not None:
+            valor = min(valor, valorado)
+            self.cn_tel["botin_valorado"] += 1
         n = max(1, len(ins["miembros"]))
         reconoce = min(valor, ins["techo_botin"] * n)
         parte = reconoce // n
@@ -184,7 +191,7 @@ class Instancias:
                 if j.cuenta == ins["lider"]:
                     ins["estado"] = "activa"
                     ins["creada"] = self.ahora()
-                self._cn_enviar(j, "recuperar", id=ins["id"], tipo=ins["tipo"], punto=ins.get("punto", 0))
+                self._cn_enviar(j, "recuperar", id=ins["id"], tipo=ins["tipo"], punto=ins.get("punto", 0), lider=j.cuenta == ins["lider"])
 
     def instancias_sale(self, j):
         for ins in self.cn_ins.values():
@@ -205,6 +212,8 @@ class Instancias:
 
     def _ins_caducar(self, ins):
         """Una escena que nadie ha acabado: se reconoce su último punto de control, sin búsqueda, y queda apuntado."""
+        if ins["tipo"] not in TIPOS:                            # un golpe grande se cierra sin botín (golpes_grandes.py)
+            return self._gg_cerrar(ins, "caducada")
         n = max(1, len(ins["miembros"]))
         parte = min(int(ins.get("punto", 0)), ins["techo_botin"] * n) // n
         fuente = TIPOS[ins["tipo"]][1]

@@ -9,7 +9,7 @@ import math
 import random
 import re
 
-from . import genero, registro
+from . import genero, registro, reparto
 
 PROPIO = "propio"            # el id del personaje que se hace el jugador
 MAX_NOMBRE = 20
@@ -114,7 +114,19 @@ class Vida:
             a = self.armas_d[pj["arma"]]
             j.armas[a["id"]] = {"cargador": a.get("cargador", 0), "reserva": int(pj.get("balas", a.get("balas", 0)) or 0)}
 
-    def txt(self, texto):
+    def txt(self, texto, m=None):
+        """Un texto de la historia tal como se dice. Los de una misión con reparto (la que se pasa, o la que se está jugando)
+        pasan por su reparto (reparto.py); los demás llevan el nombre del personaje elegido donde dicen Dani Roca."""
+        ms = getattr(self, "mision", None)
+        en_curso = ms.get("def") if isinstance(ms, dict) else None
+        m = en_curso if m is None else m
+        if m is not None and reparto.declara(m):
+            pasos = m.get("pasos") or []
+            paso = pasos[ms["paso"]] if m is en_curso and 0 <= ms.get("paso", -1) < len(pasos) else None
+            return reparto.de_partida(self, m, paso).texto(texto, self.txt_jugador)
+        return self.txt_jugador(texto)
+
+    def txt_jugador(self, texto):
         """Pone el nombre del personaje elegido en los textos de la historia, escritos para Dani Roca."""
         j = self.j
         if not isinstance(texto, str) or (j.nombre == "Dani" and j.apellido == "Roca") or "Dani" not in texto:

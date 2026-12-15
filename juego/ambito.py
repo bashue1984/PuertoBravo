@@ -1,11 +1,42 @@
-"""Ámbitos de tipos y grupos de lugares, sin estado global por localidad.
+"""El ámbito de los datos: de qué localidad, de qué época y de qué perfil es cada entrada (issues 173 y 176).
 
-Adaptación de Puerto Bravo de Héctor J. Benítez Corredera y colaboradores,
-hxebolax/PuertoBravo, 2550d60e, CC BY-NC 4.0. Edición comunitaria.
+Cualquier entrada de una sección de los datos o de un mod puede decir dónde vale:
+
+    {"id": "general", "mapas": ["new_calder"], "epocas": [1929], "perfil": "ley_seca", "sueldo": 4}
+
+- «mapas»: las localidades (sus identificadores) donde vale. Sin la lista, o vacía, en todas.
+- «epocas»: los años donde vale; «presente» (o 0) es la época de hoy. Sin la lista, en todas.
+- «perfil»: un nombre que una localidad declara en su mapa («perfil» del mapa). Sin él, en todas.
+- «sustituir»: con sí, las listas de esta entrada ocupan el sitio de las de la entrada general; sin él, se le suman.
+
+Así varios mods de conversión total conviven: cada uno pone sus sueldos, precios, frases y listas para su localidad o su
+época y, donde no dice nada, vale lo del juego. Cómo se elige, para cada identificador de una sección:
+
+1. Se toma la entrada sin ámbito (la de siempre). Si no la hay y ninguna con ámbito encaja, el identificador no está aquí.
+2. Encima se ponen las que encajan con dónde estás, de la menos concreta a la más concreta: época, perfil, perfil y
+   época, localidad, localidad y época. Las listas se suman, con lo de la más concreta delante (o se sustituyen con
+   «sustituir»), y los números y textos de la más concreta mandan.
+3. Las entradas sin identificador que tienen ámbito valen solo donde encajan; las demás, siempre.
+
+Esto se hace en un solo sitio, sobre los datos ya cargados: mundo.cargar_datos llama a preparar(), que guarda las listas
+enteras de las secciones con ámbito y deja en los datos solo lo que vale aquí; y al cambiar de localidad la partida llama
+(por epocas.situar) a situar(), que vuelve a elegir y, si algo cambia, reconfigura los módulos. Todo lo que lee los datos
+(los Ajustes, cada configurar() y lo que mira p.datos al jugar: jornadas, tarifas, buenas acciones...) ve ya lo de aquí.
+Sin entradas con ámbito no se hace nada: el juego de serie va igual y no gasta nada al cambiar de localidad.
 """
+
 CAMPOS = ("mapas", "epocas", "perfil")
 SUSTITUIR = "sustituir"
 PRESENTE = 0                     # la época de hoy, en la lista «epocas»
+# Lo que no es una tabla de ajustes ni una colección de entradas: las localidades, las misiones y lo que se construye con ellas.
+FIJAS = frozenset(("mapas", "misiones", "armas", "objetos", "vehiculos", "carreras", "comidas", "personajes", "errores_mods", "capitulos"))
+# Las secciones cuyas entradas ya usan «mapas» a su manera, al jugar (un pez de un río, un suceso de un pueblo, la caza de un
+# coto, la gente buscada de un tablón, las llamadas de un taller) y la tabla de tipos de lugar, que mira la localidad del
+# propio lugar (tipos_lugar.py): no se tocan aquí.
+PROPIAS = frozenset(("sucesos", "peces", "presas_caza", "buscados", "llamadas_mecanico", "tipos_lugar"))
+
+_ACTUAL = [None, None, None]     # localidad, época (None, la de hoy) y perfil de donde estás
+_REG = {"datos": None, "completas": {}}
 
 
 def _textos(v):
@@ -40,19 +71,13 @@ def tiene(x):
     return bool(m or e or p)
 
 
-def clave(x):
+def clave(x, seccion=None):
+    """Lo que distingue dos entradas con el mismo identificador: su ámbito. En las secciones que miran «mapas» a su manera
+    y en las fijas (las misiones, las armas, los personajes...), nada: una entrada nueva sustituye a la vieja, como siempre."""
+    if seccion in PROPIAS or seccion in FIJAS:
+        return ()                                # una misión, un arma o un personaje con el mismo id es el mismo: se sustituye
     m, e, p = de(x)
     return tuple(sorted(m)), tuple(sorted(e)), p
-
-
-def poner(lista, nuevo):
-    """Un cambio en una localidad no sustituye a los grupos de las demás."""
-    ident, alcance = nuevo.get("id"), clave(nuevo)
-    for n, previo in enumerate(lista):
-        if ident and isinstance(previo, dict) and previo.get("id") == ident and clave(previo) == alcance:
-            lista[n] = nuevo
-            return
-    lista.append(nuevo)
 
 
 def encaja(x, mapa, epoca, perfil):
@@ -68,7 +93,7 @@ def peso(x):
 
 def _llave(x):
     if isinstance(x, dict):
-        return ("id", str(x["id"])) if x.get("id") else ("nombre", str(x["nombre"])) if x.get("nombre") else None
+        return ("id", x["id"]) if x.get("id") else ("nombre", x["nombre"]) if x.get("nombre") else None
     return None
 
 
@@ -118,6 +143,82 @@ def resolver(lista, mapa=None, epoca=None, perfil=None):
     return out
 
 
+def preparar(d, propio=True):
+    """Deja en los datos recién cargados lo que vale donde estás. Con propio (los datos con los que se juega), guarda las
+    listas enteras para volver a elegir al cambiar de localidad; si no (el mundo que se manda a un servidor, que tiene
+    todas las localidades), vale lo de todas: las entradas sin ámbito."""
+    completas = {k: v for k, v in d.items() if k not in FIJAS and k not in PROPIAS and isinstance(v, list)
+                 and any(isinstance(x, dict) and tiene(x) for x in v)}
+    sitio = list(_ACTUAL) if propio else [None, None, None]
+    for k, v in completas.items():
+        d[k] = resolver(v, *sitio)
+    if propio:
+        _REG["datos"], _REG["completas"] = d, completas
+    return completas
+
+
+def actual():
+    return tuple(_ACTUAL)
+
+
 def completa(d, seccion):
-    """Los datos conservan los grupos de todas las localidades. Se eligen al abrir la lista."""
+    """La lista entera de una sección, con las entradas de todas las localidades y épocas: preparar() deja en los datos
+    solo lo que vale donde estás, y quien mira otra localidad (la lista de lugares de otra) la vuelve a elegir para ella."""
+    if d is not None and d is _REG["datos"] and seccion in _REG["completas"]:
+        return _REG["completas"][seccion]
     return (d or {}).get(seccion)
+
+
+def situar(mapa, epoca=None, perfil=None):
+    """Estás en otra localidad (o en otra época, o en otro perfil). Si los datos tienen entradas con ámbito y lo que vale
+    aquí cambia, se vuelve a elegir y se reconfigura cada parte del juego. Devuelve si se ha reconfigurado."""
+    nuevo = [mapa, epoca, perfil or None]
+    if nuevo == _ACTUAL:
+        return False
+    _ACTUAL[:] = nuevo
+    d, completas = _REG["datos"], _REG["completas"]
+    if d is None or not completas:
+        return False
+    cambia = False
+    for k, v in completas.items():
+        r = resolver(v, *nuevo)
+        if r != d.get(k):
+            d[k] = r
+            cambia = True
+    if cambia:
+        from . import mundo                        # mundo importa este módulo al cargar los datos
+        mundo.configurar_modulos(d)
+    return cambia
+
+
+def reiniciar():
+    """Vuelve al sitio de partida, sin localidad (las pruebas, al acabar)."""
+    _ACTUAL[:] = [None, None, None]
+    _REG["datos"], _REG["completas"] = None, {}
+
+
+def poner(lista, nuevo, seccion=None, choques=None):
+    """Pone una entrada de un mod en su sección: sustituye a la que tiene el mismo identificador y el mismo ámbito, o se
+    añade. Lo que sustituye lo apunta choques (choques_mods.py), que al acabar dice lo que se ha pisado sin querer."""
+    ident = nuevo.get("id")
+    c = clave(nuevo, seccion)
+    pos = next((k for k, x in enumerate(lista) if ident and isinstance(x, dict) and x.get("id") == ident and clave(x, seccion) == c), None)
+    if pos is None:
+        lista.append(nuevo)
+    else:
+        lista[pos] = nuevo
+    if choques is not None:
+        choques.anotar(seccion, ident, c)
+
+
+def poner_gente(lista, nuevo, fusion):
+    """La gente de la calle de un mod: sin ámbito, se mezcla con la general (gente.fusionar_gente); con ámbito, queda aparte
+    y se mezcla al jugar donde encaja."""
+    if tiene(nuevo):
+        lista.append(dict(nuevo, id=nuevo.get("id") or "general"))
+        return
+    pos = next((k for k, x in enumerate(lista) if not tiene(x)), None)
+    if pos is None:
+        lista.insert(0, fusion({}, nuevo))
+    else:
+        lista[pos] = fusion(lista[pos], nuevo)

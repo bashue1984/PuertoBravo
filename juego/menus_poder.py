@@ -3,12 +3,12 @@ los poderosos, y quien te chantajea a ti) y de politica.py (las elecciones, la c
 from .i18n import tr
 
 from .menus import Menu, Opcion
-from . import poder as PO, politica as PL
+from . import menus_alcaldia_red, poder as PO, politica as PL
 
 
 def opciones_movil(p, Opcion_):
-    if getattr(p, "en_servidor", False):
-        return []
+    if getattr(p, "en_servidor", False):                        # en un servidor, solo la alcaldía del servidor, o por qué no la hay
+        return menus_alcaldia_red.opciones_movil(p, Opcion_) if p.cfg["alcaldia"] != "no" else []
     lista = []
     if PO.activo(p):
         lista.append(Opcion_(lambda: tr("Lo que sé de la gente: {n}").format(n=_cuantos(p)), lambda: menu_gente(p),

@@ -6,7 +6,7 @@ from . import alivio_actividades as AA
 import math
 import random
 
-from . import contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje
+from . import banco_intereses, contenido, contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje, menus_contrabando, oficios_jugados
 from .extras import agua_de
 from .menus import Menu, Opcion, pedir_numero
 from . import limpieza
@@ -42,6 +42,7 @@ PELICULAS = [
 ]
 def _menu(p, l, ops, intro=None):
     ops = __import__("juego.golpes_oficios", fromlist=["x"]).con_lugar(p, l, ops)      # uniformes, retos a navaja, sitios, materiales, asignaturas (1.8.3)
+    ops = oficios_jugados.con_lugar(p, l, ops)                   # los oficios, los deportes, los alquileres... como en menus_lugar._menu_lugar
     m = Menu(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
     p.app.abrir(m)
     return m
@@ -105,6 +106,7 @@ def salida(p, l):
         p.son("lugar_salida", cat="interfaz")
         p.cambiar_mapa(mapa.id, x, y, d * 90.0,
                        tr('Tras {get} kilómetros de carretera llegas a {nombre}. Son las {hora_txt}. Vas hacia el {v} por {describir}.').format(get=(l.get('km', 20)), nombre=(mapa.nombre), hora_txt=(p.hora_txt()), v=(M.NOMBRE_DIR[d]), describir=(mapa.describir(x, y))))
+        menus_contrabando.tras_salto(p)                          # con algo escondido en el tráiler, a veces un retén a la entrada
     ops = [Opcion(tr('Tomar la carretera hasta {nombre}, {get} kilómetros').format(nombre=(mapa.nombre), get=(l.get('km', 20))), ir, ayuda=p.desc_localidad(mapa))]
     if carretera.conducible(p, j.veh):                            # conducirla de verdad, kilómetro a kilómetro (issue 156)
         km = int(round(float(l.get("km", 20) or 20) * carretera.factor_largo(p)))
@@ -112,6 +114,8 @@ def salida(p, l):
                           lambda: (app.cerrar(m), carretera_viaje.empezar(p, l, dest, mapa)),
                           ayuda=tr("Con sus carriles, sus cuestas, el tráfico y las paradas por el camino. El Tabulador pone el piloto automático y F1 lo explica todo."))
         ops = [conducir] if p.cfg["carretera_conducir"] == "siempre" else ops + [conducir]
+    elif p.en_servidor and j.veh is not None and not j.veh.modelo.get("vuela") and not j.veh.modelo.get("barco"):
+        ops += contenido.opciones_fuera(p, "carretera", Opcion, tr("Conducir la carretera"))      # en un servidor no se conduce: dice por qué
     m = _menu(p, l, ops)
 
 
@@ -534,7 +538,7 @@ def embarcadero(p, l):
                 lista.append(Opcion(tr('Zarpar con tu barco: {get}').format(get=(b.get('nombre', b['modelo']))), con_propio(k),
                                     ayuda=tr("Sales al mar con tu barco, gratis y con el estado en que lo dejaste. Al atracar en otro muelle, queda amarrado allí.")))
         lista.append(Opcion(tr('Alquilar una lancha: {precio} euros').format(precio=(p.precio('alquiler_lancha', 60))), alquilar, ayuda=tr("La lancha de alquiler se devuelve sola al atracar en cualquier muelle.")))
-        lista += p.sis.alquileres.moto_agua(lambda modelo, nombre: (app.cerrar(m), _zarpar(p, l, modelo, nombre=nombre)))      # alquileres.py, 1.8.6
+        lista += p.sis.alquileres.moto_agua(l, lambda modelo, nombre: (app.cerrar(m), _zarpar(p, l, modelo, nombre=nombre)))      # alquilarla, o zarpar con la que tienes amarrada aquí (alquileres.py)
         lista += p.sis.pesca_mas.opciones_embarcadero(l, lambda: app.cerrar(m))      # salir con turistas (pesca_mas.py, issue 144)
         lista.append(Opcion(tr("Robar una embarcación amarrada"), robar, ayuda=tr("Gratis, pero puede que te vean.")))
         lista.append(Opcion(tr("Pescar desde el muelle"), pescar, ayuda=tr("Desde tierra solo pican peces pequeños. Los grandes están mar adentro.")))
@@ -571,7 +575,7 @@ def muelle(p, l):
 
     def atracar():
         app.cerrar(m)
-        extra = ""
+        extra = p.sis.alquileres.al_atracar(v, dest)              # la moto de agua alquilada queda amarrada aquí hasta medianoche
         if j.barco_actual:
             j.barcos.append(p.averias_a_dict(v, astillero.guardar(j.barco_actual, v, dest.id)))
             extra = tr(' Tu barco queda amarrado en {nombre}.').format(nombre=(dest.nombre))
@@ -609,17 +613,20 @@ def nautica(p, l):
     j = p.j
     emb = p.lug(l.get("embarcadero")) or next((e for e in p.mundo.lugares.values() if e.tipo == "embarcadero"), None)
 
+    mk = p.sis.mercado_precios
+
     def comprar(mo):
         def f():
             if emb is None:
                 app.decir(tr("No hay amarre disponible."), True)
                 return
-            if p.pagar(int(mo["precio"])):
+            n, aid = mk.precio_compra("vehiculo", l, mo["id"], int(mo["precio"]))      # lo que dice el mercado, si se mueve (mercado_precios.py)
+            if mk.confirmar(aid, n) and p.pagar(n):
                 j.barcos.append({"modelo": mo["id"], "nombre": mo["nombre"], "salud": mo["salud"], "en": emb.id})
                 app.son("mision_ok")
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
-    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio") and not mo.get("familia_local")]
+    ops = [Opcion(lambda mo=mo: tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=mk.precio_dicho("vehiculo", l, mo["id"], int(mo["precio"]))), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio") and not mo.get("familia_local")]
     menus_flota.ofrecer(p, ops, "agua", comprar)
     ops.extend(movilidad_personal.opciones_tienda(p))
     ops.extend(hiperimpulso.opciones_tienda(p))
@@ -650,6 +657,7 @@ def _comprar_en_exposicion(p, l, menu, mo):
 
 def concesionario(p, l):
     app = p.app
+    mk = p.sis.mercado_precios
 
     def comprar(mo):
         return lambda: _comprar_en_exposicion(p, l, m, mo)()
@@ -692,7 +700,7 @@ def concesionario(p, l):
         p.cambiar_ciudadania(-2.0)
         app.decir(tr('{situar}. Sube con F y sal de aquí.').format(situar=(p.situar(v.x, v.y, tr('El coche está')))))
     marcas = l.get("modelos")
-    ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
+    ops = [Opcion(lambda mo=mo: tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=mk.precio_dicho("vehiculo", l, mo["id"], int(mo["precio"]))), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo))
            for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("familia_local") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")]
     menus_flota.ofrecer(p, ops, "tierra", comprar)
     casco = motos.opcion_casco(p, l, Opcion)                     # en las tiendas de motos, el casco (1.8.3)
@@ -761,6 +769,8 @@ def banco(p, l):
     AY_INGRESAR = tr("Pasas esa cantidad del efectivo a tu cuenta, si la llevas encima. Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar.")
     AY_RETIRAR = tr("Sacas esa cantidad de tu cuenta, si la tienes, y la llevas encima, donde no está a salvo si te detienen o acabas en el hospital.")
     ops = [Opcion(lambda: tr('Saldo de tu cuenta: {banco} euros').format(banco=(j.banco)), ayuda=tr("El dinero del banco no se pierde si te detienen o acabas en el hospital, y da un pequeño interés cada día.")),
+           Opcion(lambda: banco_intereses.ultimo_txt(p), ayuda=tr("Lo que te dio el banco la última medianoche por el dinero de tu cuenta. Cuánto da se elige en Opciones, "
+                                                                  "Vida, reputación y consecuencias, en Intereses del banco; y si se dice cada noche, en Decir los intereses del banco.")),
            Opcion(tr("Ingresar todo el efectivo"), mover(None, True), ayuda=tr("Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar: por encima, pide explicaciones, "
                                                                           "no te lo admite y avisa a Hacienda. Ingresar poco a poco, día a día, es una manera de blanquear.")),
            Opcion(tr("Ingresar 100 euros"), mover(100, True), ayuda=AY_INGRESAR), Opcion(tr("Ingresar 500 euros"), mover(500, True), ayuda=AY_INGRESAR),
@@ -777,10 +787,12 @@ def banco(p, l):
     if j.banda and not p.en_servidor:
         from .atracos import AYUDA_GOLPE, TEXTO_GOLPE
         ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
+    ops += p.sis.golpes_red.opciones_local(l, Opcion)        # en un servidor, el golpe grande con tu grupo o tu banda (golpes_red.py)
     if not p.en_servidor:
         ops.insert(12, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
                              ayuda=tr("Pedir un crédito personal, ver tus cuotas y liquidarlas, y consultar lo que te van a cobrar de facturas e impuestos. "
                                    "Lo que te prestan depende de tu prestigio, de tus ingresos estables y de tus antecedentes.")))
+        ops[14:14] = p.sis.vida_mas.opciones_seguros()
     _menu(p, l, ops)
 
 

@@ -28,7 +28,7 @@ respeta:
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
-from . import contenido, premisas_identidad as PI, vehiculos_electricos
+from . import ambito, contenido, premisas_identidad as PI, vehiculos_electricos
 from .transiciones_mapa import localidad
 from .i18n import tr
 import random
@@ -123,6 +123,14 @@ def mapa_presente(p):
     if actual(p) is None:
         return p.mundo
     return p.mapas.get("puerto_bravo") or next((m for m in p.mapas.values() if epoca_mapa(p, m) is None and m.tipo != "mar"), p.mundo)
+
+
+def mapa_de_barrio(p, bid, preferido=None):
+    """La localidad (Mundo) de un barrio por su id, mirando antes la preferida (la de donde estás); None si no se encuentra."""
+    mapas = list((getattr(p, "mapas", None) or {}).values())
+    if preferido is not None:
+        mapas = [preferido] + [m for m in mapas if m is not preferido]
+    return next((m for m in mapas if any(b.get("id") == bid for b in getattr(m, "barrios", []) or [])), None)
 
 
 def epoca_barrio(p, bid):
@@ -341,10 +349,28 @@ def guia_llegada(p, mapa):
     return quien_es(tr(texto))
 
 
+def vale_aqui(p, x):
+    """¿Vale aquí una entrada que dice dónde («mapas», «epocas», «perfil»: ambito.py), como una misión de un mod que solo se
+    ofrece en sus localidades? Se mira la localidad donde estás, su época y su perfil. Sin nada de eso, vale en todas."""
+    if not ambito.tiene(x):
+        return True
+    m = getattr(p, "mundo", None)
+    return ambito.encaja(x, getattr(m, "id", None), actual(p), getattr(m, "perfil", None))
+
+
+def situar(p):
+    """La partida está en una localidad (al empezar, al cargarla y al cambiar): las bandas de su época y los datos con
+    ámbito (ambito.py) que valen allí, con su localidad, su época y su perfil."""
+    from . import gente
+    m = getattr(p, "mundo", None)
+    ambito.situar(getattr(m, "id", None), actual(p), getattr(m, "perfil", None))      # puede reconfigurar los módulos
+    gente.EPOCA[0] = actual(p)
+    gente.MAPA[0] = getattr(m, "id", None)
+
+
 def al_cambiar_mapa(p, antes_id):
     """Lo llama la partida después de cambiar de localidad. Si ha cambiado la época, el baúl y la guía hablada."""
-    from . import gente
-    gente.EPOCA[0] = actual(p)
+    situar(p)
     antes = epoca_mapa(p, antes_id) if antes_id in p.mapas else None
     despues = actual(p)
     if antes == despues:

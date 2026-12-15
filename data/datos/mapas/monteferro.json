@@ -794,6 +794,21 @@
       "desc": "En las afueras: una terminal pequeña, una pista y un hangar. Salen aviones de pasajeros a las otras ciudades, y se alquilan avionetas y helicópteros."
     },
     {
+      "id": "mf_cargas",
+      "nombre": "Central de cargas de La Fundición",
+      "tipo": "monumento",
+      "especial": "central_cargas",
+      "bloque": [
+        1,
+        1
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "lugar_estacion",
+      "solo_sin_conexion": true,
+      "desc": "La explanada de carga junto a la fundición: tráileres de mineral, palés y el pitido de las carretillas. Tráileres y encargos de carga."
+    },
+    {
       "id": "mf_venta_carretera",
       "nombre": "Venta de la carretera",
       "tipo": "comida",
@@ -824,21 +839,6 @@
       "edificio_id": "mf_venta_surtidor",
       "sin_conexion": true,
       "servicio_carretera": "surtidor"
-    },
-    {
-      "id": "mf_cargas",
-      "nombre": "Central de cargas de La Fundición",
-      "tipo": "monumento",
-      "especial": "central_cargas",
-      "bloque": [
-        1,
-        1
-      ],
-      "lado": "N",
-      "pos": 36,
-      "sonido": "lugar_estacion",
-      "solo_sin_conexion": true,
-      "desc": "La explanada de carga junto a la fundición: tráileres de mineral, palés y el pitido de las carretillas. Tráileres y encargos de carga."
     }
   ],
   "tren_eje": "H",

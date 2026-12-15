@@ -352,6 +352,17 @@ class Justicia:
     def jus_causa(self):
         return self.jus().get("causa") if activo(self) else None
 
+    def jus_tras_rebobinar(self, actual, copia):
+        """Al reintentar una misión, el jugador vuelve a como estaba al empezarla o en el punto de control, pero lo de la
+        justicia no se deshace: la causa, la cárcel, la fuga y el sumario son los de ahora («actual»). Solo la fianza
+        pagada después de la copia se da por devuelta, porque el dinero ya vuelve con la copia: si no, se cobraría dos
+        veces al acabar el juicio."""
+        self.j.justicia = actual
+        c = actual.get("causa") if isinstance(actual, dict) else None
+        if c and c.get("pagada"):
+            antes = ((copia.get("justicia") or {}).get("causa") or {}) if isinstance(copia, dict) else {}
+            c["pagada"] = min(int(c["pagada"]), int(antes.get("pagada", 0) or 0)) if antes.get("id") == c.get("id") else 0
+
     def jus_buscado(self):
         """¿Te busca la justicia aunque no te busque una patrulla? Fugad[o|a] o en rebeldía: no hay multa que lo arregle."""
         d = self.jus()
@@ -520,11 +531,15 @@ class Justicia:
         rebaja, absol = a["rebaja"], a["absolucion"]
         if c.get("abogado") == "confianza":
             rebaja, absol = AJ("confianza_rebaja"), AJ("confianza_absolucion")
+        elif c.get("abogado") == "banda":                        # el abogado de la banda (tratos_hampa.py)
+            rebaja, absol = self.sis.tratos_hampa.defensa()
         return rebaja, absol
 
     def jus_abogado_nombre(self, c):
         if c.get("abogado") == "confianza":
             return tr("tu abogado de confianza")
+        if c.get("abogado") == "banda":
+            return self.sis.tratos_hampa.abogado_nombre()
         a = abogado_def(c.get("abogado")) or abogado_def("oficio") or ABOGADOS[0]
         return a["nombre"]
 
@@ -574,6 +589,8 @@ class Justicia:
             if not self.hon_abogado():
                 return False
             c["abogado"] = "confianza"
+        elif ident == "banda":                                   # dice él mismo cómo te saca (tratos_hampa.py)
+            return self.sis.tratos_hampa.abogado_en_causa(c)
         else:
             a = abogado_def(ident)
             if a is None or (a["precio"] and not self.jus_cobrar(a["precio"])):

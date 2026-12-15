@@ -25,14 +25,18 @@ Sobre lo que ya había (combate.py, calle.py, testigos.py, crimen_memoria.py...)
   nombre) y las enemistades: quien te reconoció puede cruzarse contigo días después en su barrio, y encararte o
   denunciarte.
 
-En un servidor en línea los peatones y la policía los lleva el servidor: allí atacar a la gente es lo de siempre, y
-destrozar vehículos y las reacciones nuevas solo se juegan sin conexión (el juego lo dice). Todo vale igual para hombres y
+En un servidor en línea los peatones y la policía los lleva el servidor: allí atacar a la gente es lo de siempre, y las
+reacciones nuevas de la gente, el seguro y las enemistades solo se juegan sin conexión. Destrozar los coches del tráfico
+común se juega si el servidor tiene las heridas encendidas y sabe arbitrarlo (contenido.py): él valida cada golpe y, con
+las heridas en común, su dado decide cómo reacciona quien conduce y los demás lo oyen (contenido_arbitro.py). Si no, el
+juego dice por qué. Todo vale igual para hombres y
 mujeres: conductores, dueños, víctimas y quienes intervienen son de los dos sexos. Los números y las frases están en
 data/datos/caos.json, editables con el editor de mods.
 """
 import random
 
 from . import estres_personas as EP
+from . import contenido
 from .ajustes import Ajustes
 from .i18n import tr
 from . import gente as G
@@ -110,7 +114,7 @@ def en_red(p):
 
 
 def vehiculos_ok(p):
-    return bool(_op(p, "caos_vehiculos", True)) and not en_red(p)
+    return bool(_op(p, "caos_vehiculos", True)) and contenido.juega(p, "destrozos", "destrozos")
 
 
 def factor(p):
@@ -164,12 +168,13 @@ def _g(q):
     return calle.genero_de(q)
 
 
-def _elegir(pesos):
+def _elegir(pesos, tirada=None):
+    """Una de las claves, según su peso. tirada: el dado, de 0 a 1, si no lo tira el juego (el del servidor)."""
     pesos = [(k, max(0.0, float(w))) for k, w in pesos if w and w > 0]
     total = sum(w for _k, w in pesos)
     if total <= 0:
         return None
-    r = random.random() * total
+    r = (random.random() if tirada is None else float(tirada)) * total
     for k, w in pesos:
         r -= w
         if r <= 0:
@@ -335,7 +340,7 @@ def _aviso_red(p):
     rt = _rt(p)
     if not rt["aviso_red"]:
         rt["aviso_red"] = True
-        p.decir(AJ.frase("frases_solo_sin_conexion"))
+        p.decir(contenido.fuera(p, "destrozos", "destrozos") or AJ.frase("frases_solo_sin_conexion"))
 
 
 def golpe_a_mano(p, a, x, y):
@@ -345,7 +350,7 @@ def golpe_a_mano(p, a, x, y):
     cand = [v for v in p.vehiculos if _de_la_calle(p, v) and v.ardiendo < 0 and v.dist(x, y) <= float(a.get("alcance", 2.5)) + AJ("margen_coche")]
     if not cand:
         return False
-    if en_red(p):
+    if not contenido.juega(p, "destrozos", "destrozos"):
         _aviso_red(p)
         return False
     if not vehiculos_ok(p):
@@ -384,6 +389,8 @@ def golpear(p, v, a, fuego):
                 _decir(p, AJ.frase("frases_mano"), cada=False)
     antes = v.salud / max(1.0, v.salud_max)
     p.danar_vehiculo(v, dano, arma_jugador=True)
+    if del_servidor(v):                                          # el daño lo lleva el servidor: aquí, lo que se espera hasta que lo diga
+        v.salud = max(0.0, v.salud - dano)
     tras_golpe(p, v, dano, antes, fuego, a.get("id") == "punos")
 
 
@@ -453,8 +460,8 @@ def tras_golpe(p, v, dano, antes, fuego=False, punos=False):
     if primero:
         j.stats["coches_destrozados"] = j.stats.get("coches_destrozados", 0) + 1
         _consecuencias(p, "vehiculo")
-        if v.ia == "trafico" and getattr(v, "ocupado", False):
-            _conductor(p, v, fuego)
+        if (v.ia == "trafico" or del_servidor(v) and not contenido.comun(p, "destrozos")) and getattr(v, "ocupado", False):
+            _conductor(p, v, fuego)                              # en común, el dado lo tira el servidor (destrozo_servidor)
         elif v.ia == "aparcado" and not es_patrulla(p, v):
             prob = AJ("dueno_prob") + (AJ("dueno_alarma_prob") if v.alarma is not None else 0)
             if random.random() * 100 < prob:
@@ -484,27 +491,56 @@ def _pesos_conductor(p, fuego, lista):
     return pesos
 
 
-def _conductor(p, v, fuego):
-    """Quien va al volante del coche que golpeas reacciona."""
+def del_servidor(v):
+    """¿Es un coche del tráfico común de un servidor? Lo mueve el servidor, no este juego."""
+    return getattr(v, "tr_id", None) is not None and getattr(v, "ia", None) == "servidor"
+
+
+def destrozo_servidor(p, m, mio):
+    """El servidor cuenta cómo va un coche del tráfico común que alguien golpea (contenido_arbitro.py): su estado para todos;
+    a quien golpea, la primera vez, el dado de cómo reacciona quien conduce; a los demás que están cerca, el golpe."""
+    v = ((getattr(p, "sv", None) or {}).get("trafico") or {}).get(m.get("tr"))
+    if v is not None and not v.muerto:
+        try:
+            v.salud = min(v.salud, max(0.0, v.salud_max * float(m.get("pct", 100)) / 100.0))
+        except (TypeError, ValueError):
+            pass
+    if not mio:
+        try:
+            x, y = float(m.get("x", 0)), float(m.get("y", 0))
+        except (TypeError, ValueError):
+            return
+        p.son("golpe_chapa", xy=(x, y), ref=6, maxd=80, vol=0.8, tono=random.uniform(0.85, 1.15))
+        return
+    if v is not None and m.get("r") is not None and not v.muerto and vehiculos_ok(p):
+        _conductor(p, v, False, tirada=m.get("r"))
+
+
+def _conductor(p, v, fuego, tirada=None):
+    """Quien va al volante del coche que golpeas reacciona. tirada: el dado del servidor, en un coche del tráfico común, que
+    sigue moviéndolo él (huye para todos si el dado lo dice, y si no, sigue su camino: aquí se oye cómo reacciona)."""
     g = random.choice("hm")
     v.caos_g = g
-    que = _elegir(_pesos_conductor(p, fuego, ("conductor_huye", "conductor_baja", "conductor_ataca", "conductor_llama"))) or "conductor_huye"
+    que = _elegir(_pesos_conductor(p, fuego, ("conductor_huye", "conductor_baja", "conductor_ataca", "conductor_llama")), tirada) or "conductor_huye"
     x, y = v.x, v.y
     if que == "conductor_huye":
         p.son("frenazo", xy=(x, y), ref=8, maxd=90, vol=0.7)
         p.son(v.modelo.get("claxon", "claxon"), xy=(x, y))
-        v.vel = max(abs(v.vel), AJ("huye_vel"))
+        if not del_servidor(v):
+            v.vel = max(abs(v.vel), AJ("huye_vel"))
         _decir(p, _frase("frases_conductor_huye", g), cada=False)
         return
-    v.vel = 0.0
-    v.ia = None                                                  # se queda parado en mitad de la calle
+    if not del_servidor(v):
+        v.vel = 0.0
+        v.ia = None                                              # se queda parado en mitad de la calle
     if que == "conductor_llama":
         _decir(p, _frase("frases_conductor_llama", g), cada=False)
         _denuncia_luego(p, AJ("puntos_denuncia") * factor(p), tr("daños a un vehículo"))
         _identificado(p, v, _nombre_de(g), g, x, y)
         return
-    v.ocupado = False
-    v.en_marcha = True
+    if not del_servidor(v):
+        v.ocupado = False
+        v.en_marcha = True
     p.son_puerta(v, xy=(x, y))
     q = _persona(p, x + 2, y + 2, g)
     if que == "conductor_baja":
@@ -757,6 +793,13 @@ def dia(p):
         quien = hoy[-1].get("quien") or tr("quien sufrió los destrozos")
         c["avisado"] = p.dia
         p.decir(AJ.frase("frases_seguro", quien=quien, euros=n))
+
+
+def olvidar_llamadas(p):
+    """Las llamadas a la policía que aún no habían llegado se pierden: te han detenido, has caído o vuelves a empezar
+    una misión. Lo que iban a denunciar ya no te pone en búsqueda cuando has salido de comisaría o del hospital."""
+    rt = _rt(p)
+    rt["pendientes"] = [ev for ev in rt["pendientes"] if ev.get("tipo") != "denuncia"]
 
 
 def al_detener(p):

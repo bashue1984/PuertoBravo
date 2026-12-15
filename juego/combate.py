@@ -13,6 +13,7 @@ from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
+from . import policia_mapa as PM
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -754,6 +755,8 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         caos.peaton_muere(self, p, atropello)
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
+                if not atropello:
+                    self.sis.estilos.al_civil()                  # con código, se rompe (estilos.py)
                 opina = self.sis.banda_viva.al_matar()           # a los tuyos que lo ven, les parece bien o mal (issue 139)
                 if opina:
                     self.decir(opina)
@@ -1113,9 +1116,11 @@ class Combate:
             return
         j = self.j
         n = sum(1 for u in UMBRAL if j.puntos_busqueda >= u)
+        if not self.sv_policia_comun():
+            n = min(n, PM.tope_nivel(self.mundo))                # la policía de esta localidad no pasa de su nivel (policia_mapa.py)
         if n > j.estrellas:
             if j.estrellas == 0:
-                self.t_policia = 5.0 if not j.veh else 3.0          # la primera patrulla tarda en salir: da tiempo a reaccionar
+                self.t_policia = (5.0 if not j.veh else 3.0) + PM.de(self.mundo)["retraso"]      # la primera patrulla tarda en salir: da tiempo a reaccionar
                 self.patrulla_enviada = False
             self.son("estrella_sube", cat="interfaz")
             self.app.vibrar(0.5, 0.5, 250)
@@ -1124,7 +1129,8 @@ class Combate:
             motivo = getattr(self, "_ultimo_delito", None)
             por = tr(' Delito: {texto}.').format(texto=motivo[0]) if j.estrellas > 0 and motivo and self.t - motivo[1] < 10 else ""
             self._ultimo_delito = None
-            self.decir(tr('Nivel de búsqueda {n} de 5.{pista}').format(n=(n), pista=(pista)) + por + (" " + aviso if aviso else ""))
+            self.decir(tr('Nivel de búsqueda {n} de 5.{pista}').format(n=(n), pista=(pista)) + por + (" " + aviso if aviso else "")
+                       + self.sis.policia_equipo.pista_rendirse(j.estrellas, n))      # ya disparan: cómo rendirse (policia_equipo.py)
             j.estrellas = n
             self.pol_nivel_sube(n)                               # la radio de la policía da tu descripción (persecucion.py)
         j.estrellas = n
@@ -1159,7 +1165,7 @@ class Combate:
         if self.t_policia <= 0:
             self.t_policia = RITMO_PATRULLAS.get(n, 5.0)
             total = sum(1 for v in self.vehiculos if v.ia == "policia" and not v.muerto)
-            tope = PATRULLAS.get(n, 4) - (1 if self.cfg["dificultad"] == "facil" and n >= 3 else 0)
+            tope = PM.con_densidad(self.mundo, PATRULLAS.get(n, 4) - (1 if self.cfg["dificultad"] == "facil" and n >= 3 else 0))
             if total < tope and self.t_evasion < 6 and self.mundo.policia:
                 self._llegar_patrulla(x, y)
             self.patrulla_enviada = True
@@ -1379,7 +1385,7 @@ class Combate:
             if getattr(p, "inofensivo", False):
                 continue
             if not p.activo:
-                if d < 42:
+                if d < 42 * self.sis.marli.deteccion():         # con El Velo de las Sombras te notan más de cerca (marli.py)
                     p.activo = True
                 else:
                     continue
@@ -1389,7 +1395,7 @@ class Combate:
                 p.avisado, p.hostil = True, False                # buena gente: te ha visto y te deja pasar mientras no le toques
                 continue
             if p.tipo == "banda" and not p.avisado:
-                if d > 26 or not ventanillas.ve_banda(self, d):
+                if d > 26 * self.sis.marli.deteccion() or not ventanillas.ve_banda(self, d):
                     antes_obstaculo = (p.x, p.y, p.u)
                     p.u += p.sentido * p.vel * dt * NN.paso_total(self, p)
                     self._pos_perimetro(p, antes_obstaculo)
@@ -1466,7 +1472,7 @@ class Combate:
                 self.son(a["sonido"], xy=(p.x, p.y), ref=4)
                 if self.amen_esquivado(p):
                     continue
-                if random.random() < 0.7 * NN.punteria_total(self, p):
+                if random.random() < 0.7 * self.sis.marli.esquiva() * NN.punteria_total(self, p):
                     self.danar_jugador(a["dano"] * 0.5, (p.x, p.y), atacante=p)
                 continue
             if j.veh and "disparo_veh" not in j.recordado:       # la primera vez que te disparan yendo en un vehículo
@@ -1475,8 +1481,10 @@ class Combate:
                 self.decir(tr("¡Te disparan! ") + self.DISPARO_VEH)
             if self.truco_devolver(p, a):                        # con el truco, el disparo vuelve al tirador (trucos.py)
                 continue
+            if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):      # a veces apunta a uno de los tuyos (banda_heridos.py, foro 1047)
+                continue
             prob = (NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 - 0.6 * d / alcance) * NN.punteria_total(self, p)
-                    * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p))
+                    * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p) * self.sis.marli.esquiva())
             if j.agachado:
                 prob *= 0.45
             if j.veh:
@@ -1558,6 +1566,16 @@ class Combate:
             self.quitar_vehiculo(v)
         self.objetivo = None
 
+    def _cuentas_saldadas(self, cogido=False):
+        """Te detienen, caes o vuelves a una misión fallida: la persecución se acaba y lo que aún iba de camino a la
+        policía (la llamada de quien vio un destrozo, el testigo que corría a denunciarte) ya no cuenta: si contara, al
+        salir de comisaría o del hospital, o al reintentar la misión, una llamada de antes te pondría otra vez en búsqueda.
+        Con «cogido» (detenid[o|a] o caíd[o|a] en una misión), al reintentarla hay ventaja antes de que vuelvan a buscarte."""
+        self.ventaja_al_volver = bool(cogido and self.mision)
+        self._fin_persecucion()
+        caos.olvidar_llamadas(self)
+        self._tm_soltar()
+
     def morir(self, *, causa=None):
         if infancia_activa(self):
             return
@@ -1571,12 +1589,13 @@ class Combate:
         j = self.j
         self.sv_al_morir()
         guerras_persistentes.muerte_jugador(self, causa)
+        self.sis.arsenal_red.al_caer("muerte")                  # el arma del armero de tu banda de jugadores vuelve al armero
         self.guerra_retirada(tr("Caes en mitad de la pelea."))       # si había una guerra de barrio en marcha, se acaba
         j.stats["muertes"] += 1
         self.son("mision_fallo", cat="interfaz")
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        self._fin_persecucion()
+        self._cuentas_saldadas(cogido=True)
         if self.vs_al_morir():                                   # con la muerte permanente: el testamento y tu heredero (vida_sigue.py)
             self.transicion = False
             if self.app.partida is not self:
@@ -1608,6 +1627,7 @@ class Combate:
         j.agachado = False
         continuacion_vida.preparar_hospital(self)
         continuacion_vida.horas_hospital(self)
+        self.despejar_escena()
         self.cancelar_gps()
 
         def fin():
@@ -1676,12 +1696,13 @@ class Combate:
             self._trato_policia()                                # con poca búsqueda y dinero en el bolsillo, se puede arreglar
             return
         self.transicion = True
+        self.sis.arsenal_red.al_caer("detenido")
         self.guerra_retirada(tr("Te detienen en mitad de la pelea."))
         j.stats["detenciones"] += 1
         self.son("esposas", cat="interfaz")
         if j.veh:
             self.salir_vehiculo(forzado=True)
-        self._fin_persecucion()
+        self._cuentas_saldadas(cogido=True)
         if self.trabajo:
             self.terminar_trabajo(None)
         multa = min(j.dinero, max(self.precio("multa_minima", 100), j.dinero // 10))
@@ -1727,6 +1748,8 @@ class Combate:
             j.cargos_helicoptero = 0
         caos_euros, caos_txt = caos.al_detener(self)           # los destrozos que te reclama la aseguradora (caos.py, 1.8.4)
         multa += caos_euros
+        horas, multa, abogado_txt = self.sis.tratos_hampa.abogado_detencion(horas, multa, juez)      # el abogado de la banda (tratos_hampa.py)
+        caos_txt += abogado_txt
         c = self._reaparecer("comisaria")
         j.agachado = False
         self.pasar_horas(horas)

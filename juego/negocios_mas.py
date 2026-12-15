@@ -9,7 +9,10 @@ trae lo suyo, descrito en los datos (evolucion.json, sección tipos_negocio_mas)
 - programas: la forma de llevarlo (la cartelera del cine, la carta del restaurante, las tarifas, lo que se emite...), con
   lo que da de más o de menos, el prestigio de cada día y el riesgo de una multa.
 - producción: lo ilegal que se hace de noche (billetes falsos, papeles, piezas de coches robados, la carga especial): da
-  dinero negro cada noche, con su riesgo de redada.
+  dinero negro cada noche, con su riesgo de redada. Puede gastar material (lo que se compra al por mayor, «material»,
+  «material_noche», «material_precio», «material_tope») y costar algo cada noche («coste_noche»: sueldos, luz, alquiler):
+  sin material no se produce, y lo que se gana es lo que da menos lo que cuesta, que puede ser una pérdida (issue 187).
+  Sin esos campos, como las de serie, da lo que dice cada noche.
 - servicios: lo que se compra como cliente (lavar el coche, ver una película, cenar, una ronda de golf, un vuelo por la
   costa, un helado, papeles nuevos...), gratis si el negocio es tuyo; algunos abren el menú de otro sitio del juego (el
   desguace, el taxi) o te dan un vehículo de trabajo.
@@ -38,6 +41,8 @@ AJ = Ajustes("negocios_mas", {"suceso_pct": 6, "redada_multa_pct": 100, "redada_
     "frases_redada": [tr("La policía entra de madrugada en {local}: se lleva lo que había, para la producción y te pone una multa de {euros}.")],
     "frases_produccion": [tr("{local} deja esta noche {euros} en negro.")],
     "frases_multa": [tr("{local}: una multa de {euros} por {programa}.")],
+    "frases_sin_material": [tr("{local} no produce esta noche: no queda {material}.")],
+    "frases_produccion_perdida": [tr("{local} pierde esta noche {euros}: lo que se saca no llega para pagar lo que cuesta hacerlo.")],
 }, cero=("suceso_pct", "redada_multa_pct", "redada_sospecha", "venta_flota_pct"))
 
 
@@ -154,7 +159,7 @@ def tipo_de(l):
 
 
 _FLOTA = ("unidad", "unidades", "precio", "rinde", "max", "sonido")
-_PRODUCCION = ("nombre", "por_noche", "riesgo_pct", "multa", "sonido")
+_PRODUCCION = ("nombre", "por_noche", "riesgo_pct", "multa", "sonido", "material", "material_noche", "material_precio", "material_tope", "coste_noche")
 
 
 def _parte(t, clave, campos):
@@ -183,6 +188,22 @@ def _n(d, k, serie=0.0):
         return float(d.get(k, serie))
     except (TypeError, ValueError, AttributeError):
         return float(serie)
+
+
+def material(prod):
+    """Lo que gasta una producción cada noche: (cómo se llama, unidades por noche, precio de cada una al por mayor, cuántas
+    caben). None si no gasta nada, como las de serie."""
+    n = int(_n(prod, "material_noche"))
+    if not prod or n <= 0:
+        return None
+    return str(prod.get("material") or tr("material")), n, max(0, int(_n(prod, "material_precio"))), max(n, int(_n(prod, "material_tope")) or n * 10)
+
+
+def neto(prod):
+    """Lo que deja una noche de producción: lo que da menos lo que cuesta (coste_noche y el material que gasta). Puede ser
+    negativo."""
+    m = material(prod)
+    return int(_n(prod, "por_noche")) - int(_n(prod, "coste_noche")) - (m[1] * m[2] if m else 0)
 
 
 @registrar
@@ -259,26 +280,38 @@ class NegociosMas(Subsistema):
                     p.j.banco -= multa
                     p.decir(AJ.frase("frases_multa", local=l.nombre, euros=euros(multa), programa=pr.get("nombre", "")))
             prod = _parte(t, "produccion", _PRODUCCION)
-            if prod and e.get("produce"):
+            mat = material(prod) if prod else None
+            if prod and e.get("produce") and mat and int(e.get("material", 0) or 0) < mat[1]:
+                p.son("menu_borde", cat="interfaz", vol=0.5)
+                p.decir(AJ.frase("frases_sin_material", local=l.nombre, material=mat[0]))
+            elif prod and e.get("produce"):
                 legal = NL.legalizado(p, l)
                 if not legal and random.random() * 100 < _n(prod, "riesgo_pct"):
                     multa = int(_n(prod, "multa") * AJ("redada_multa_pct") / 100.0)
                     p.j.banco -= multa
                     e["produce"] = False
+                    if mat:
+                        e["material"] = 0                   # la policía se lleva lo que había
                     p.hon_sospechar(AJ("redada_sospecha"))
                     p.son("estrella_sube", cat="interfaz", vol=0.6)
                     p.decir(AJ.frase("frases_redada", local=l.nombre, euros=euros(multa)))
                 else:
-                    n = int(_n(prod, "por_noche"))
-                    if not legal:
-                        p.hon_negro(n)
-                    contenido.ingreso(p, "negocios", n)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
-                    p.j.dinero += n
-                    p.j.stats["dinero_ganado"] += n
-                    if legal:
-                        p.decir(tr("{local} vende su producción legítima por {euros}.").format(local=l.nombre, euros=euros(n)))
+                    if mat:
+                        e["material"] = int(e.get("material", 0) or 0) - mat[1]
+                    n = int(_n(prod, "por_noche")) - int(_n(prod, "coste_noche"))      # el material ya se pagó al comprarlo
+                    if n >= 0:
+                        if not legal:
+                            p.hon_negro(n)
+                        contenido.ingreso(p, "negocios", n)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
+                        p.j.dinero += n
+                        p.j.stats["dinero_ganado"] += n
+                        if legal:
+                            p.decir(tr("{local} vende su producción legítima por {euros}.").format(local=l.nombre, euros=euros(n)))
+                        else:
+                            p.decir(AJ.frase("frases_produccion", local=l.nombre, euros=euros(n)))
                     else:
-                        p.decir(AJ.frase("frases_produccion", local=l.nombre, euros=euros(n)))
+                        p.j.banco += n
+                        p.decir(AJ.frase("frases_produccion_perdida", local=l.nombre, euros=euros(-n)))
             if t.get("sucesos") and random.random() * 100 < AJ("suceso_pct"):
                 s = random.choice(t["sucesos"])
                 n = int(_n(s, "ingreso"))
@@ -331,6 +364,14 @@ class NegociosMas(Subsistema):
             app.decir(texto.strip() or tr("Hecho."), True)
         return f
 
+    def _costes(self, prod):
+        """Lo que cuesta producir, para decirlo junto a lo que da. Vacío si no cuesta nada, como las de serie."""
+        mat, coste = material(prod), int(_n(prod, "coste_noche"))
+        if not mat and not coste:
+            return ""
+        partes = ([tr("{n} de {material}").format(n=mat[1], material=mat[0])] if mat else []) + ([tr("{euros} de gastos").format(euros=euros(coste))] if coste else [])
+        return " " + tr("Cada noche gasta {lista}: deja {euros}.").format(lista=tr(" y ").join(partes), euros=euros(neto(prod)))
+
     def _juego(self, l, g):
         p = self.p
         if g == "tragaperras":
@@ -346,18 +387,20 @@ class NegociosMas(Subsistema):
     def opciones_cliente(self, l):
         """Lo que se puede hacer como cliente en uno de estos negocios que no es tuyo."""
         t = tipo_de(l)
+        extra = self.p.sis.funeraria_propia.opciones_lugar(l, False)     # el taller de ataúdes y el coche fúnebre (funeraria_propia.py)
         if not t or not self.activa():
-            return []
+            return extra
         ops = [Opcion(s["nombre"] + (": " + euros(int(_n(s, "precio"))) if _n(s, "precio") else ""), self._servicio(l, s, False), ayuda=s.get("texto") or None)
                for s in t.get("servicios") or [] if not s.get("solo_dueno")]
         ops += [o for o in (self._juego(l, g) for g in t.get("juegos") or []) if o is not None]
-        return ops
+        return ops + extra
 
     def opciones_negocio(self, l, refrescar):
         """Lo propio de este negocio, para su dueño: la flota, el programa, la producción, los servicios y los juegos."""
         t = tipo_de(l)
+        extra = self.p.sis.funeraria_propia.opciones_lugar(l, True)      # el almacén, las familias y el lado turbio de tu funeraria
         if not t or not self.activa():
-            return []
+            return extra
         p = self.p
         app = p.app
         e = self.estado(l)
@@ -398,6 +441,25 @@ class NegociosMas(Subsistema):
             ops.append(Opcion(lambda: tr("Cómo se lleva: {n}").format(n=(self.programa(l) or {}).get("nombre", "")), cambiar, callado=True,
                               ayuda=" ".join(tr("{n}: {d}").format(n=x.get("nombre", ""), d=x.get("desc", "")) for x in progs)))
         prod = _parte(t, "produccion", _PRODUCCION)
+        mat = material(prod) if prod else None
+        if mat:
+            def comprar_material():
+                tiene = int(e.get("material", 0) or 0)
+                falta = mat[3] - tiene
+                if falta <= 0:
+                    app.son("menu_borde")
+                    return app.decir(tr("El almacén está lleno: {n} de {m}.").format(n=tiene, m=mat[3]), True)
+                if p.pagar_sin_fiar(falta * mat[2]):
+                    e["material"] = mat[3]
+                    p.son("reponer", cat="interfaz", vol=0.6)
+                    app.decir(tr("Compras {n} de {material} por {euros}: el almacén queda lleno, para {noches} noches.").format(
+                        n=falta, material=mat[0], euros=euros(falta * mat[2]), noches=mat[3] // mat[1]), True)
+                    refrescar()
+            ops.append(Opcion(lambda: tr("Comprar {material}: {euros}. Tienes {n} de {m}").format(
+                material=mat[0], euros=euros(max(0, mat[3] - int(e.get("material", 0) or 0)) * mat[2]), n=int(e.get("material", 0) or 0), m=mat[3]),
+                comprar_material, callado=True,
+                ayuda=tr("Lo que gasta la producción, comprado al por mayor a {euros} cada unidad: cada noche se gastan {n}, y sin ello no se produce. "
+                         "Se llena el almacén entero.").format(euros=euros(mat[2]), n=mat[1])))
         if prod and NL.legalizado(p, l):
             def alternar_legal():
                 if NL.legalizado(p, l):
@@ -411,15 +473,15 @@ class NegociosMas(Subsistema):
                 if e["produce"] and prod.get("sonido"):
                     p.son(prod["sonido"], cat="interfaz", vol=0.6)
                 app.decir((tr("En marcha: {n}. Cada noche da {euros} en negro, con un riesgo de redada.") if e["produce"] else tr("Paras: {n}.")).format(
-                    n=prod["nombre"], euros=euros(int(_n(prod, "por_noche")))), True)
+                    n=prod["nombre"], euros=euros(int(_n(prod, "por_noche")))) + (self._costes(prod) if e["produce"] else ""), True)
                 refrescar()
             ops.append(Opcion(lambda: tr("{n}: {e}").format(n=prod["nombre"][:1].upper() + prod["nombre"][1:], e=tr("en marcha") if e.get("produce") else tr("parado")), alternar,
                               callado=True, ayuda=tr("Lo ilegal de este sitio: cada noche da {euros} en negro, y una de cada {r} noches, más o menos, hay redada, con multa de {m} y la policía fijándose en ti.").format(
-                                  euros=euros(int(_n(prod, "por_noche"))), r=max(1, int(round(100 / max(1.0, _n(prod, "riesgo_pct"))))), m=euros(int(_n(prod, "multa"))))))
+                                  euros=euros(int(_n(prod, "por_noche"))), r=max(1, int(round(100 / max(1.0, _n(prod, "riesgo_pct"))))), m=euros(int(_n(prod, "multa")))) + self._costes(prod)))
         if not (t.get("ilegal") and NL.legalizado(p, l)):
             ops += [Opcion(s["nombre"], self._servicio(l, s, True), ayuda=s.get("texto") or None) for s in t.get("servicios") or []]
         ops += [o for o in (self._juego(l, g) for g in t.get("juegos") or []) if o is not None]
-        return ops
+        return ops + extra
 
 
 def opcion(si_no):

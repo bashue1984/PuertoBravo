@@ -7,7 +7,7 @@ import random
 import shutil
 import time
 import zlib
-from . import cifrado, rutas
+from . import cifrado, ficha_mod, rutas
 from .menus import Menu, Opcion
 from . import registro
 from . import guardar_escaso
@@ -128,6 +128,7 @@ def escribir_ranura(p, ranura):
     d["resumen"] = tr('{len} misiones, {dinero} euros, día {dia}').format(len=len(d.get("completadas") or []), dinero=d["jugador"].get("dinero", 0), dia=d.get("dia", p.dia)) + (tr(", con trucos") if p.trucos_marcada() else "")
     d["id_partida"] = id_partida(p)
     d["opciones_juego"] = opciones_dep.foto(p.cfg)           # las opciones de juego con las que se guarda (1.8.3)
+    d["mods"] = ficha_mod.para_guardar()                     # y los mods con que se juega: al cargarla, se dice si falta alguno
     ranura = str(ranura)
     if ranura in NUMERADAS:
         d["ranura"] = ranura
@@ -229,6 +230,7 @@ def cargar(app, ranura, anterior=False):
         return False
     p.ranura = ranura if ranura in NUMERADAS else (d.get("ranura") if d.get("ranura") in NUMERADAS else None)
     opciones_dep.al_cargar(p, d)                             # si sus opciones de juego eran otras, se dice o se ponen (1.8.3)
+    ficha_mod.al_cargar(p, d)                                # si usaba un mod que ahora no se carga, se dice una vez
     return True
 
 

@@ -10,7 +10,8 @@ Es parte de Servidor (nucleo.py), como mixin.
   techos, lo gastado, los objetos), lo apunta en la auditoría y lleva la cuenta de las anomalías: con unas cuantas, marca
   la cuenta; con más, lo que reconozca después se queda retenido hasta que quien administra lo libere. Lo que se revierte,
   se revierte a mano y del dinero que lleve, nunca de casas, negocios ni vehículos.
-- El azar de las tragaperras: el servidor da una semilla y repite cada tirada premiada antes de reconocer el premio.
+- El azar de las tragaperras y de los caballos: el servidor da una semilla y repite cada tirada premiada, o cada carrera,
+  antes de reconocer el premio (los caballos, en arbitro.py).
 - La búsqueda de lo privado: el mensaje «delito» puede decir de dónde viene, y entonces tiene un tope por hora.
 
 Solo la biblioteca de serie.
@@ -29,11 +30,13 @@ from .idioma import es, tr
 FUENTES = {"negocios": "negocios", "clientela": "clientela", "banda": "banda", "robo_casas": "delitos", "trabajos_turbios": "delitos",
            "bajos_fondos": "delitos", "joyeria": "delitos", "oficios": "oficios", "deportes": "vida", "vida": "vida", "alquileres": "vida",
            "pesca": "pesca", "historias": "historias", "tragaperras": "azar", "caballos": "azar", "fiestas": "fiestas", "reglas": "reglas",
-           "ciudad": "ciudad"}
+           "ciudad": "ciudad", "golpes": "delitos"}
 # Lo más que da cada fuente en una hora del juego si el mundo del servidor no lo dice (uno de un juego anterior a la 1.8.6).
 TECHOS_DE_SERIE = {"negocios": 3000, "clientela": 1000, "banda": 2000, "robo_casas": 3000, "trabajos_turbios": 2500, "bajos_fondos": 3000,
                    "joyeria": 6000, "oficios": 800, "deportes": 1500, "vida": 800, "alquileres": 1000, "pesca": 2000, "historias": 5000,
-                   "tragaperras": 6000, "caballos": 4000, "fiestas": 600, "reglas": 600, "ciudad": 600}
+                   "tragaperras": 6000, "caballos": 4000, "fiestas": 600, "reglas": 600, "ciudad": 600, "golpes": 130000}
+# Las fuentes que solo paga el servidor (el botín de un golpe grande, golpes_grandes.py): el juego no las puede justificar él.
+SOLO_SERVIDOR = ("golpes",)
 DELITO_DE_SERIE = 6.0             # puntos de búsqueda por hora del juego de una fuente privada
 OBJETO_DE_SERIE = 12              # unidades de un objeto por hora del juego
 HORAS_JUEGO = 30                  # una hora de reloj son treinta horas del juego (un minuto del juego, dos segundos)
@@ -100,13 +103,17 @@ class Liquidacion:
         f = str(m.get("f", ""))[:30]
         n = max(0, _entero(m.get("n")))
         cap = FUENTES.get(f)
-        if cap is None or n <= 0 or self.cn_modo(j, cap) == "no":
+        if cap is None or f in SOLO_SERVIDOR or n <= 0 or self.cn_modo(j, cap) == "no":
             self.cn_tel["ingresos_no"] += 1
             return
         if j.bot or j.cuenta is None or str(self.cfg["economia"]).lower() not in ("si", "sí"):
             return
         if f == "tragaperras":
             n = self._cn_azar_premio(j, m, n)
+            if n <= 0:
+                return
+        if f == "caballos" and "caballos" in j.cn.repite and self.cn_caballos() is not None:
+            n = self._cn_caballo_premio(j, m, n)                # su juego apuesta con la semilla del servidor: se repite la carrera
             if n <= 0:
                 return
         if f == "historias" and m.get("mision"):                # la recompensa de cada misión de las historias, una vez por cuenta
@@ -306,7 +313,8 @@ class Liquidacion:
 
     def _cn_m_azar(self, j, m):
         mid = str(m.get("m", ""))[:40]
-        if self.cn_modo(j, "azar") == "no" or self._cn_maquina(mid) is None:
+        conocida = self.cn_caballos() is not None if mid == "caballos" else self._cn_maquina(mid) is not None
+        if self.cn_modo(j, "azar") == "no" or not conocida:
             return self._cn_enviar(j, "azar_no", m=mid)
         n = int(self.alm.meta("cn_azar_n", 0) or 0) + 1
         self.alm.poner_meta("cn_azar_n", n)

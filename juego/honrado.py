@@ -1075,24 +1075,25 @@ class Honrado:
         sueldo = int(int(dato_negocio(self, l, "ingresos", 0)) * AJ("empleado_sueldo") / 100.0)
         self.decir((tr('Contratas a una persona: cobra {sueldo} euros al día, que salen de la caja. ').format(sueldo=(sueldo)) if d > 0 else tr("Despides a una persona. ")) + tr('Tienes {n}. El negocio da ahora {ingreso_negocio} euros al día.').format(n=(n), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
-    def hon_precios(self, l):
+    def hon_precios(self, l, valor=None):
         e = self.hon_emp(l)
         if DN.avisar(self, e):
             return
         orden = list(PRECIOS)
-        e["precios"] = orden[(orden.index(e["precios"]) + 1) % len(orden)] if e["precios"] in orden else "normales"
+        e["precios"] = valor if valor in orden else orden[(orden.index(e["precios"]) + 1) % len(orden)] if e["precios"] in orden else "normales"
         ayuda = {"bajos": tr("Se gana menos en cada venta, pero la clientela lo agradece: el nombre del negocio sube poco a poco."), "normales": tr("Lo de siempre."),
                  "altos": tr("Se gana más en cada venta, pero la clientela protesta: el nombre del negocio baja poco a poco.")}[e["precios"]]
         self.decir(tr('Precios {precios}. {ayuda} Ahora da {ingreso_negocio} euros al día.').format(precios=DN.precios(e), ayuda=(ayuda), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
-    def hon_horario(self, l):
+    def hon_horario(self, l, valor=None):
         e = self.hon_emp(l)
         if DN.avisar(self, e):
             return
-        if e["horario"] == "normal" and not DN.ampliar(e):
+        valor = valor if valor in ("normal", "ampliado") else "ampliado" if e["horario"] == "normal" else "normal"
+        if valor == "ampliado" and not DN.ampliar(e):
             self.app.son("error")
             return self.decir(DN.requisito(), True)
-        e["horario"] = "ampliado" if e["horario"] == "normal" else "normal"
+        e["horario"] = valor
         self.decir(tr('Horario {horario}. Ahora da {ingreso_negocio} euros al día.').format(horario=DN.horario(e), ingreso_negocio=(self.ingreso_negocio(l))), True)
 
     def hon_tapadera(self, l):
@@ -1249,7 +1250,7 @@ class Honrado:
 
     def hon_hipoteca_datos(self, l):
         """(entrada, cuota, número de cuotas) de comprar con hipoteca una casa o un negocio."""
-        precio = int(l.get("precio", 0))
+        precio = self.sis.mercado_precios.precio_lugar(l)        # el de siempre, o el del mercado con los precios vivos
         entrada = int(precio * AJ("hipoteca_entrada") / 100.0)
         n = AJ.entero("hipoteca_cuotas")
         cuota = -int(-round((precio - entrada) * (1.0 + (AJ("hipoteca_interes") + (self.hon_interes() - AJ("interes_bueno")) / 2.0) / 100.0), 4) // n)
@@ -1456,7 +1457,7 @@ class Honrado:
             if banda:
                 return banda
         mapa = self.mapas.get(l.mapa) if l is not None else None
-        nombres = G.nombres_bandas(getattr(mapa, "epoca", None) or None) if mapa is not None else G.nombres_bandas()      # las de la época del negocio (1.8.4)
+        nombres = G.nombres_bandas(getattr(mapa, "epoca", None) or None, mapa.id) if mapa is not None else G.nombres_bandas()      # las de la época y la localidad del negocio
         return random.Random(f"{self.j.semilla}-extorsion").choice(nombres) if nombres else tr("una banda")
 
     def _hon_extorsion_dano(self, negocios, banda, frase="frases_extorsion_dano"):

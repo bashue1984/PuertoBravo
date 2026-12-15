@@ -309,7 +309,10 @@
       "prestigio": 75,
       "prestigio_pct": 50,
       "antes": 0.5,
-      "antes_prestigio": 1
+      "antes_prestigio": 1,
+      "frases_cobrados": [
+        "El banco te ha dado {euros} de intereses."
+      ]
     }
   ],
   "avisos_juego": [
@@ -501,6 +504,16 @@
       ],
       "frases_base": [
         "La base de {banda}. Desde fuera se oye que hay gente dentro."
+      ],
+      "traslado_precio": 2000,
+      "traslado_dias": 7,
+      "traslado_resistencia_pct": 50,
+      "frases_traslado": [
+        "Recogéis la caja, las armas y los colchones y os mudáis a {barrio}. La puerta nueva todavía no aguanta como la vieja.",
+        "Una noche de furgonetas y cajas: la sede está ahora en {barrio}. En el barrio de antes ya no os ven."
+      ],
+      "frases_elegida": [
+        "La sede queda en {barrio}: la tienes en el GPS, en Lugares."
       ]
     }
   ],
@@ -730,6 +743,225 @@
       "frases_satura": [
         "Con tanto de lo mismo, ya te pagan menos."
       ]
+    }
+  ],
+  "mercado_precios": [
+    {
+      "id": "general",
+      "cambio_max_pct": 4,
+      "min_pct": 60,
+      "max_pct": 160,
+      "vuelta_pct": 25,
+      "demanda_max_pct": 30,
+      "oferta_max_pct": 30,
+      "dias_max": 30,
+      "vol_casa": 0.6,
+      "vol_negocio": 0.9,
+      "vol_arma": 1.5,
+      "vol_vehiculo": 1.0,
+      "moda_pct": 6,
+      "decae_pct": -6,
+      "genero_pct": 30,
+      "margen_pct": 15,
+      "usado_arma_min": 55,
+      "usado_arma_max": 80,
+      "usado_vehiculo_min": 45,
+      "usado_vehiculo_max": 75,
+      "ventana_minutos": 60,
+      "vende_presion": 1,
+      "comparar_max": 3,
+      "espera_red": 6,
+      "frases_baja": [
+        "Mercado: {nombre} ha bajado a {euros}, por debajo de los {umbral} que vigilabas."
+      ],
+      "frases_sube": [
+        "Mercado: {nombre} ha subido a {euros}, por encima de los {umbral} que vigilabas."
+      ],
+      "frases_cambiado": [
+        "El precio ha cambiado desde que lo miraste: ahora es {euros}. Vuelve a pulsar para comprar."
+      ],
+      "frases_caducado": [
+        "El precio que tenías ha caducado: se lo pido al servidor. Vuelve a pulsar en un momento."
+      ]
+    }
+  ],
+  "eventos_mercado": [
+    {
+      "id": "fiesta",
+      "nombre": "Fiestas en la ciudad",
+      "senal": "fiesta",
+      "casa": 2,
+      "negocio": 5,
+      "arma": 0,
+      "vehiculo": 0,
+      "distritos": []
+    },
+    {
+      "id": "lluvia",
+      "nombre": "Días de lluvia",
+      "senal": "lluvia",
+      "casa": -1,
+      "negocio": -2,
+      "arma": 0,
+      "vehiculo": 1,
+      "distritos": []
+    },
+    {
+      "id": "temporal",
+      "nombre": "Temporal",
+      "senal": "tormenta",
+      "casa": -3,
+      "negocio": -4,
+      "arma": 0,
+      "vehiculo": 3,
+      "distritos": []
+    },
+    {
+      "id": "combustible",
+      "nombre": "Combustible caro",
+      "senal": "combustible",
+      "casa": 0,
+      "negocio": -2,
+      "arma": 0,
+      "vehiculo": -6,
+      "distritos": []
+    },
+    {
+      "id": "mano_dura",
+      "nombre": "Mano dura de la policía",
+      "senal": "redada",
+      "casa": 0,
+      "negocio": -3,
+      "arma": 12,
+      "vehiculo": 0,
+      "distritos": []
+    },
+    {
+      "id": "turistas",
+      "nombre": "Temporada de turistas",
+      "senal": "turistas",
+      "casa": 4,
+      "negocio": 6,
+      "arma": 0,
+      "vehiculo": 0,
+      "distritos": [
+        "playa",
+        "puerto",
+        "sl_marina",
+        "cd_marina",
+        "cala_brava",
+        "isla_tortuga"
+      ]
+    },
+    {
+      "id": "rebajas",
+      "nombre": "Rebajas en las armerías",
+      "senal": "rebajas",
+      "casa": 0,
+      "negocio": 0,
+      "arma": -15,
+      "vehiculo": 0,
+      "distritos": []
+    },
+    {
+      "id": "escasez",
+      "nombre": "No llega género",
+      "senal": "escasez",
+      "casa": 0,
+      "negocio": 0,
+      "arma": 15,
+      "vehiculo": 5,
+      "distritos": []
+    }
+  ],
+  "distritos_mercado": [
+    {
+      "id": "puerto",
+      "pct": 85
+    },
+    {
+      "id": "playa",
+      "pct": 115
+    },
+    {
+      "id": "viejo",
+      "pct": 90
+    },
+    {
+      "id": "centro",
+      "pct": 105
+    },
+    {
+      "id": "torres",
+      "pct": 125
+    },
+    {
+      "id": "poligono",
+      "pct": 80
+    },
+    {
+      "id": "jardines",
+      "pct": 100
+    },
+    {
+      "id": "colina",
+      "pct": 135
+    },
+    {
+      "id": "sl_casco",
+      "pct": 100
+    },
+    {
+      "id": "sl_ensanche",
+      "pct": 105
+    },
+    {
+      "id": "sl_campus",
+      "pct": 95
+    },
+    {
+      "id": "sl_marina",
+      "pct": 115
+    },
+    {
+      "id": "mf_fundicion",
+      "pct": 85
+    },
+    {
+      "id": "mf_alto",
+      "pct": 110
+    },
+    {
+      "id": "villaseca",
+      "pct": 85
+    },
+    {
+      "id": "fuentefria",
+      "pct": 90
+    },
+    {
+      "id": "cala_brava",
+      "pct": 110
+    },
+    {
+      "id": "isla_tortuga",
+      "pct": 120
+    },
+    {
+      "id": "cd_marina",
+      "pct": 115
+    },
+    {
+      "id": "cd_pueblo",
+      "pct": 95
+    },
+    {
+      "id": "oc_centro",
+      "pct": 100
+    },
+    {
+      "id": "oc_muelles",
+      "pct": 90
     }
   ],
   "negocios_vida": [
@@ -1359,6 +1591,21 @@
       "frases_repone_solo": [
         "En {local} se acababa {seccion}: tu encargado ha pedido más con el dinero de la caja, {euros}."
       ],
+      "frases_repone_solo_tuyo": [
+        "En {local} se acababa {seccion}: en la caja no había bastante y tu encargado ha pedido más con tu dinero, {euros}."
+      ],
+      "frases_genero_sin_dinero": [
+        "«Jefe, se nos ha acabado {seccion}. Iba a pedir más, pero cuesta {euros} y no llega ni con la caja ni con tu dinero. ¿Lo pido cuando lo haya?»"
+      ],
+      "frases_aviso_sin_dinero": [
+        "No llega para pedirlo: cuesta {euros}, y en la caja de {local} hay {caja}, encima llevas {dinero} y en el banco tienes {banco}. El aviso sigue en el móvil hasta que caduque."
+      ],
+      "frases_aviso_en_camino": [
+        "Ya viene de camino género de {seccion} para {local}: no hace falta pedir más."
+      ],
+      "frases_aviso_lleno": [
+        "En {local} ya hay {seccion} de sobra: no hace falta pedir más."
+      ],
       "frases_llama": [
         "Te llama {quien}, de {local}:"
       ],
@@ -1422,6 +1669,624 @@
       ]
     }
   ],
+  "afluencia": [
+    {
+      "id": "general",
+      "nivel2_pct": 150,
+      "nivel3_pct": 220,
+      "nivel4_pct": 320,
+      "personas_base": 1,
+      "encargado_personas": 1,
+      "queja_espera_pct": 20,
+      "nota_pct": 10,
+      "afluencia_max": 5,
+      "ampliado_horas": 2,
+      "sonido_ritmo_max": 4,
+      "evento_exito_pct": 80,
+      "frases_parte": [
+        "En {local}: {c} clientes y {v} ventas."
+      ],
+      "frases_parte_fuera": [
+        "{r} se fueron sin que nadie los atendiera: faltaba gente trabajando."
+      ],
+      "frases_parte_quejas_espera": [
+        "{q} se quejaron de la espera."
+      ],
+      "frases_parte_gastos": [
+        "Tanta gente también gasta: {euros} en limpieza, seguridad y mantenimiento."
+      ],
+      "frases_organizas": [
+        "Organizas {evento} en {local} para dentro de {dias} días. Se pegan carteles por el barrio y se anuncia en El Muelle."
+      ],
+      "frases_organizas_manana": [
+        "Organizas {evento} en {local} para mañana. Se pegan carteles por el barrio y se anuncia en El Muelle."
+      ],
+      "frases_evento_hoy": [
+        "Hoy es {evento} en {local}. Que no falte género ni gente para atender."
+      ],
+      "frases_evento_empieza": [
+        "Empieza {evento}: {local} se llena de gente."
+      ],
+      "frases_evento_bien": [
+        "{evento} en {local}: {c} personas y {v} ventas en una sola noche. Se habla de ello por toda la ciudad."
+      ],
+      "frases_evento_mal": [
+        "{evento} en {local}: vinieron {c} personas, pero {r} se quedaron fuera sin que nadie las atendiera. Hacía falta más gente trabajando."
+      ],
+      "frases_muelle_bien": [
+        "«Lo de anoche en {local} fue increíble. ¡Hay que repetir!»",
+        "«{evento} en {local}: lleno hasta la bandera y un ambiente de diez.»",
+        "«No me lo esperaba de {local}. Volveremos seguro.»"
+      ],
+      "frases_muelle_mal": [
+        "«Dos horas de cola en {local} para nada. No vuelvo.»",
+        "«{evento} en {local}: más gente que sitio y nadie que atendiera.»"
+      ],
+      "frases_muelle_anuncio": [
+        "«Pronto en {local}: {evento}. ¡No os lo perdáis!»"
+      ],
+      "frases_muelle": [
+        "En El Muelle: {texto}"
+      ],
+      "frases_espera": [
+        "En {local} aún es pronto para otro evento: faltan {dias} días."
+      ],
+      "frases_ya_hay": [
+        "Ya hay uno preparado en {local}: {evento}."
+      ]
+    }
+  ],
+  "tratos_hampa": [
+    {
+      "id": "general",
+      "topo_precio": 3000,
+      "topo_sueldo": 120,
+      "topo_retraso": 12,
+      "topo_aviso_pct": 85,
+      "topo_espera_dias": 10,
+      "sospecha_persecucion": 6,
+      "sospecha_redada": 14,
+      "sospecha_pregunta": 18,
+      "sospecha_golpe": 25,
+      "sospecha_baja": 3,
+      "sospecha_turno": 45,
+      "turno_dias": 4,
+      "sospecha_investiga": 70,
+      "investiga_dias": 6,
+      "descubierto_pct": 20,
+      "delata_busqueda": 3,
+      "delata_puntos": 4,
+      "retirar_precio": 2500,
+      "desconfiada_pct": 160,
+      "confiada_pct": 60,
+      "abogado_precio": 800,
+      "abogado_subida": 600,
+      "abogado_plazo": 7,
+      "abogado_horas": 2,
+      "abogado_multa_pct": 50,
+      "abogado_libre_pct": 75,
+      "abogado_fianza_pct": 60,
+      "abogado_rebaja": 45,
+      "abogado_absolucion": 20,
+      "exigente_precio_pct": 150,
+      "exigente_plazo": 4,
+      "lavar_comision": 8,
+      "lavar_minimo": 5000,
+      "prestamo_interes": 30,
+      "prestamo_plazo": 10,
+      "favor_min": 3,
+      "favor_max": 7,
+      "favor_plazo": 3,
+      "favor_horas": 4,
+      "favor_busqueda": 2,
+      "favor_busqueda_pct": 50,
+      "favor_animo": 8,
+      "favor_fama": 2,
+      "entregar_lealtad": 15,
+      "traicion_pct": 12,
+      "traicionero_pct": 35,
+      "traicion_busqueda": 3,
+      "traicion_puntos": 3,
+      "venganza_salud": 30,
+      "venganza_euros": 3000,
+      "cobro_salud": 20,
+      "veto_dias": 15,
+      "golpe_espera": 7,
+      "golpe_horas": 2,
+      "golpe_sigilo_pct": 40,
+      "golpe_fuerza_pct": 55,
+      "golpe_por_miembro": 6,
+      "golpe_miembros_max": 5,
+      "golpe_topo_pct": 25,
+      "golpe_fuerza_busqueda": 3,
+      "golpe_fallo_busqueda": 4,
+      "golpe_puntos": 6,
+      "furgon_pct": 45,
+      "furgon_busqueda": 4,
+      "duenos_casino": [
+        "casino=Octavio Belmonte|h"
+      ],
+      "lavar_cantidades": [
+        "5000",
+        "15000",
+        "40000"
+      ],
+      "prestamo_cantidades": [
+        "5000",
+        "15000",
+        "40000"
+      ],
+      "frases_topo_captar": [
+        "Un café en un bar lejos del centro. {n}, con años de servicio y más deudas que sueldo, coge el sobre: «Te aviso de lo que oiga. Pero no me quemes».",
+        "{n} lleva doce años en la comisaría y ninguno ascendiendo. Cuenta los billetes debajo de la mesa: «Desde hoy tienes un amigo dentro»."
+      ],
+      "frases_topo_espera": [
+        "Después de lo de tu último contacto, nadie de dentro quiere ni oír tu nombre. Vuelve a intentarlo el {dia}."
+      ],
+      "frases_topo_persecucion": [
+        "Te vibra el móvil. {n}: «Retraso la salida de la patrulla. Tienes unos segundos, aprovéchalos».",
+        "Un mensaje de {n}: «He mandado a los de la zona al otro lado. Corre».",
+        "{n} te escribe desde dentro: «Les he dado mal la dirección. No te quedes ahí»."
+      ],
+      "frases_topo_redada": [
+        "Tu contacto en comisaría, {n}, te avisa la noche antes: redada en {lugar}. Cuando llega la policía, no encuentra nada.",
+        "«Mañana entran en {lugar}», te dice {n} por teléfono. Vacías todo a tiempo y la redada se queda en nada."
+      ],
+      "frases_topo_infiltrado": [
+        "{n} baja la voz: «En tu gente hay uno que habla con nosotros: {nombre}». Lo que hagas con eso, es cosa tuya."
+      ],
+      "frases_topo_sin_infiltrado": [
+        "{n} lo ha mirado: «Nadie de los tuyos habla con nosotros. De momento»."
+      ],
+      "frases_topo_turno": [
+        "{n} te escribe: «Me han cambiado de turno. Hacen preguntas. Unos días no puedo hacer nada»."
+      ],
+      "frases_topo_investiga": [
+        "{n} te llama con la voz rota: «Asuntos internos me investiga. Si me cogen, no sé lo que voy a decir». Decide en el móvil, en Tratos sucios: retirarlo ya o arriesgarte."
+      ],
+      "frases_topo_cerrada": [
+        "{n} respira por fin: asuntos internos cierra la investigación sin encontrar nada. Pero ahora lo miran de lado."
+      ],
+      "frases_topo_delata": [
+        "Han descubierto a {n}. Para salvarse, cuenta a asuntos internos todo lo que sabe de ti. La policía te busca."
+      ],
+      "frases_topo_retirar": [
+        "{n} recoge sus cosas, pide la baja y se va de la ciudad con lo que le has dado. Nadie le preguntará nada."
+      ],
+      "frases_topo_dejar": [
+        "Le dices a {n} que se acabó. Se queda callado un momento y cuelga. Mejor así."
+      ],
+      "frases_topo_sin_sueldo": [
+        "Esta vez no hay sobre para {n}. Deja de contestar a tus mensajes: has perdido a tu contacto en la comisaría."
+      ],
+      "frases_abogado_contratar": [
+        "{abogado} acepta llevar los asuntos de la banda: «Llámame si te detienen. Y paga a tiempo»."
+      ],
+      "frases_abogado_comisaria": [
+        "Al poco llega {abogado} a la comisaría, con su maletín y prisa. Sales en {horas} horas y la multa se queda en {multa} euros. Su minuta, {minuta}: págala antes del {dia}, en el móvil, en Tratos sucios."
+      ],
+      "frases_abogado_guardia_libre": [
+        "{abogado} habla un momento a solas con el juez. Sales en libertad esa misma mañana, sin fianza. El juicio: el {dia} a las {hora}, en {juzgado}. Su minuta, {minuta}: págala antes del {plazo}."
+      ],
+      "frases_abogado_guardia_fianza": [
+        "{abogado} discute la fianza y la deja en {fianza}. Su minuta, {minuta}: págala antes del {plazo}."
+      ],
+      "frases_abogado_moroso": [
+        "{abogado} no te coge el teléfono. Le debes {euros} desde el {dia}, y hasta que no se los pagues no mueve un dedo por ti."
+      ],
+      "frases_abogado_pagar": [
+        "Transfieres {euros} a {abogado}. «Así me gusta. Ya sabes dónde estoy»."
+      ],
+      "frases_abogado_despedir": [
+        "Le dices a {abogado} que la banda ya no necesita sus servicios. Se encoge de hombros: «Volverás»."
+      ],
+      "frases_casino_entrada": [
+        "Un guardia te lleva por una puerta sin cartel hasta el despacho de arriba. Moqueta gruesa, el ruido de la sala amortiguado y {quien}, que no se levanta: «Siéntate. Aquí todo tiene un precio, y lo cobro yo»."
+      ],
+      "frases_casino_veto": [
+        "El guardia ni te deja pasar: «No quiere verte hasta el {dia}»."
+      ],
+      "frases_casino_lavar": [
+        "{quien} manda que te cambien {euros} en fichas y te los devuelvan como premio, con su papel. Se queda {comision}. «Esto es un favor, y los favores se devuelven»."
+      ],
+      "frases_casino_prestamo": [
+        "{quien} desliza un maletín por la mesa: {euros}. «Me devuelves {deuda} antes del {dia}. Y me deberás un favor»."
+      ],
+      "frases_casino_devolver": [
+        "Dejas {euros} sobre la mesa de {quien}. Los cuenta despacio. «Estamos en paz. Con el dinero»."
+      ],
+      "frases_casino_cobradores": [
+        "Dos hombres de {quien} te esperan en el portal. Te vacían la cartera y la cuenta, {euros}, y te dejan un recuerdo en las costillas."
+      ],
+      "frases_casino_favor": [
+        "Te llama {quien}: «Ha llegado la hora de devolverme el favor. Necesito que {trabajo}. Tienes hasta el {dia}». Decide en el móvil, en Tratos sucios."
+      ],
+      "trabajos_favor": [
+        "le des un susto al dueño de un bar que no quiere pagar",
+        "quemes el coche de un periodista que hace demasiadas preguntas",
+        "saques del puerto un contenedor que no existe",
+        "hagas desaparecer los libros de cuentas de un socio",
+        "convenzas a una testigo de que no vio nada"
+      ],
+      "frases_casino_trabajo": [
+        "Haces lo que te pide. No es algo de lo que vayas a hablar nunca. A {quien} le basta: el favor está pagado."
+      ],
+      "frases_casino_entregar": [
+        "Le das a {quien} el nombre de {nombre}. Esa noche no vuelve a casa. Los demás de la banda se miran y no dicen nada."
+      ],
+      "frases_casino_negarte": [
+        "Le dices a {quien} que no. Al otro lado del teléfono hay un silencio largo: «Muy bien. Tú sabrás»."
+      ],
+      "frases_venganza_chivatazo": [
+        "{quien} se cobra la negativa: una llamada anónima a la policía con tu nombre y lo que has hecho."
+      ],
+      "frases_venganza_matones": [
+        "{quien} se cobra la negativa: te esperan a la salida y te dan una paliza que no olvidarás."
+      ],
+      "frases_venganza_deuda": [
+        "{quien} se cobra la negativa: ahora le debes {euros} más, y sus hombres saben dónde vives."
+      ],
+      "frases_casino_traicion": [
+        "Te la ha jugado: {quien} ha vendido tu nombre a la policía para quedar bien con ella. Te buscan."
+      ],
+      "frases_golpe_sigilo_ok": [
+        "Entráis de madrugada por la puerta de los garajes. En el almacén, cajas con números; las tuyas acaban en una bolsa y luego en el fuego. Nadie se entera hasta el cambio de turno."
+      ],
+      "frases_golpe_fuerza_ok": [
+        "Entráis a cara tapada, con gritos y armas. Mientras los tuyos cubren el pasillo, vacías los estantes de tus pruebas. Al salir, las sirenas ya suenan."
+      ],
+      "frases_golpe_mal": [
+        "Salta una alarma antes de llegar al almacén. Salís corriendo con las manos vacías y toda la comisaría detrás."
+      ],
+      "frases_furgon_ok": [
+        "Cortáis el paso al furgón en una calle estrecha. Abrís las puertas de atrás y os lleváis las cajas de tu causa. Hay disparos y sirenas por todas partes."
+      ],
+      "frases_furgon_mal": [
+        "El furgón da marcha atrás y pide refuerzos antes de que lleguéis. Las pruebas siguen camino del juzgado, y ahora hay una más."
+      ]
+    }
+  ],
+  "afluencia_negocios": [
+    {
+      "id": "tienda",
+      "nombre": "tienda de barrio",
+      "encaja": [
+        "tienda",
+        "supermercado",
+        "barrio",
+        "panaderia"
+      ],
+      "clientes_dia": 45,
+      "abre": 9,
+      "cierra": 21,
+      "pico_desde": 12,
+      "pico_hasta": 14,
+      "pico2_desde": 18,
+      "pico2_hasta": 20,
+      "pico_pct": 50,
+      "entre_semana_pct": 95,
+      "viernes_pct": 105,
+      "sabado_pct": 120,
+      "domingo_pct": 70,
+      "por_persona": 14,
+      "compra_pct": 85,
+      "ventas_por_unidad": 8,
+      "margen_pct": 40,
+      "gasto_cliente": 0.3,
+      "fiesta_pct": 20,
+      "lluvia_pct": -15
+    },
+    {
+      "id": "ropa",
+      "nombre": "tienda de ropa",
+      "encaja": [
+        "ropa"
+      ],
+      "clientes_dia": 30,
+      "abre": 10,
+      "cierra": 21,
+      "pico_desde": 17,
+      "pico_hasta": 20,
+      "pico2_desde": 0,
+      "pico2_hasta": 0,
+      "pico_pct": 60,
+      "entre_semana_pct": 85,
+      "viernes_pct": 110,
+      "sabado_pct": 150,
+      "domingo_pct": 60,
+      "por_persona": 8,
+      "compra_pct": 45,
+      "ventas_por_unidad": 3,
+      "margen_pct": 40,
+      "gasto_cliente": 0.5,
+      "fiesta_pct": 30,
+      "lluvia_pct": -20
+    },
+    {
+      "id": "bar",
+      "nombre": "bar",
+      "encaja": [
+        "bar",
+        "taberna",
+        "pub"
+      ],
+      "clientes_dia": 60,
+      "abre": 8,
+      "cierra": 25,
+      "pico_desde": 13,
+      "pico_hasta": 15,
+      "pico2_desde": 20,
+      "pico2_hasta": 23,
+      "pico_pct": 60,
+      "entre_semana_pct": 85,
+      "viernes_pct": 125,
+      "sabado_pct": 145,
+      "domingo_pct": 100,
+      "por_persona": 16,
+      "compra_pct": 85,
+      "ventas_por_unidad": 20,
+      "margen_pct": 30,
+      "gasto_cliente": 0.4,
+      "fiesta_pct": 50,
+      "lluvia_pct": -10
+    },
+    {
+      "id": "club",
+      "nombre": "discoteca o club",
+      "encaja": [
+        "discoteca",
+        "club"
+      ],
+      "clientes_dia": 45,
+      "abre": 22,
+      "cierra": 30,
+      "pico_desde": 24,
+      "pico_hasta": 27,
+      "pico2_desde": 0,
+      "pico2_hasta": 0,
+      "pico_pct": 80,
+      "entre_semana_pct": 45,
+      "viernes_pct": 160,
+      "sabado_pct": 200,
+      "domingo_pct": 80,
+      "por_persona": 20,
+      "compra_pct": 85,
+      "ventas_por_unidad": 30,
+      "margen_pct": 20,
+      "gasto_cliente": 1,
+      "fiesta_pct": 60,
+      "lluvia_pct": -10
+    },
+    {
+      "id": "taller",
+      "nombre": "taller",
+      "encaja": [
+        "taller"
+      ],
+      "clientes_dia": 8,
+      "abre": 8,
+      "cierra": 20,
+      "pico_desde": 9,
+      "pico_hasta": 11,
+      "pico2_desde": 0,
+      "pico2_hasta": 0,
+      "pico_pct": 40,
+      "entre_semana_pct": 105,
+      "viernes_pct": 105,
+      "sabado_pct": 70,
+      "domingo_pct": 30,
+      "por_persona": 1.5,
+      "compra_pct": 90,
+      "ventas_por_unidad": 2,
+      "margen_pct": 45,
+      "gasto_cliente": 2,
+      "fiesta_pct": 0,
+      "lluvia_pct": 15
+    },
+    {
+      "id": "restaurante",
+      "nombre": "restaurante",
+      "encaja": [
+        "restaurante"
+      ],
+      "clientes_dia": 40,
+      "abre": 10,
+      "cierra": 24,
+      "pico_desde": 13,
+      "pico_hasta": 15,
+      "pico2_desde": 21,
+      "pico2_hasta": 23,
+      "pico_pct": 100,
+      "entre_semana_pct": 85,
+      "viernes_pct": 120,
+      "sabado_pct": 140,
+      "domingo_pct": 110,
+      "por_persona": 10,
+      "compra_pct": 95,
+      "ventas_por_unidad": 10,
+      "margen_pct": 40,
+      "gasto_cliente": 1,
+      "fiesta_pct": 40,
+      "lluvia_pct": -10
+    },
+    {
+      "id": "general",
+      "nombre": "negocio",
+      "encaja": [],
+      "clientes_dia": 40,
+      "abre": 9,
+      "cierra": 21,
+      "pico_desde": 12,
+      "pico_hasta": 14,
+      "pico2_desde": 18,
+      "pico2_hasta": 20,
+      "pico_pct": 50,
+      "entre_semana_pct": 95,
+      "viernes_pct": 105,
+      "sabado_pct": 120,
+      "domingo_pct": 85,
+      "por_persona": 12,
+      "compra_pct": 75,
+      "ventas_por_unidad": 8,
+      "margen_pct": 40,
+      "gasto_cliente": 0.5,
+      "fiesta_pct": 30,
+      "lluvia_pct": -20
+    }
+  ],
+  "eventos_negocio": [
+    {
+      "id": "concierto",
+      "nombre": "un concierto en directo",
+      "tipos": [
+        "club",
+        "bar"
+      ],
+      "precio": 3000,
+      "dias": 2,
+      "demanda_pct": 200,
+      "espera_dias": 7,
+      "nota": 0.6,
+      "prestigio": 2,
+      "sonido": "concierto_rock",
+      "desc": "Un grupo de la ciudad toca en tu local: cartel, equipo de sonido y bebida de sobra para la noche, todo pagado."
+    },
+    {
+      "id": "pinchadiscos",
+      "nombre": "una noche con un pinchadiscos invitado",
+      "tipos": [
+        "club"
+      ],
+      "precio": 1200,
+      "dias": 1,
+      "demanda_pct": 100,
+      "espera_dias": 4,
+      "nota": 0.3,
+      "prestigio": 1,
+      "sonido": "concierto_pop",
+      "desc": "Alguien conocido pincha toda la noche. Más gente y más joven."
+    },
+    {
+      "id": "partido",
+      "nombre": "el partido en pantalla grande",
+      "tipos": [
+        "bar",
+        "restaurante"
+      ],
+      "precio": 400,
+      "dias": 1,
+      "demanda_pct": 80,
+      "espera_dias": 3,
+      "nota": 0.2,
+      "prestigio": 0,
+      "sonido": "multitud",
+      "desc": "Pantalla grande, raciones y el barrio entero gritando los goles."
+    },
+    {
+      "id": "degustacion",
+      "nombre": "una noche de degustación",
+      "tipos": [
+        "restaurante"
+      ],
+      "precio": 800,
+      "dias": 2,
+      "demanda_pct": 90,
+      "espera_dias": 5,
+      "nota": 0.4,
+      "prestigio": 1,
+      "sonido": "aplausos",
+      "desc": "Un menú especial a buen precio para que la ciudad pruebe tu cocina."
+    },
+    {
+      "id": "rebajas",
+      "nombre": "unas rebajas con anuncios en el barrio",
+      "tipos": [
+        "tienda",
+        "ropa",
+        "general"
+      ],
+      "precio": 500,
+      "dias": 1,
+      "demanda_pct": 70,
+      "espera_dias": 7,
+      "nota": 0.2,
+      "prestigio": 0,
+      "sonido": "multitud",
+      "desc": "Carteles, cuñas en la radio y precios rebajados un día: el género extra va incluido."
+    },
+    {
+      "id": "revision",
+      "nombre": "una revisión gratis para quien pase",
+      "tipos": [
+        "taller"
+      ],
+      "precio": 400,
+      "dias": 1,
+      "demanda_pct": 60,
+      "espera_dias": 7,
+      "nota": 0.3,
+      "prestigio": 1,
+      "sonido": "",
+      "desc": "Niveles, luces y ruedas gratis: muchos se quedan para el arreglo."
+    }
+  ],
+  "llamar_encargado": [
+    {
+      "id": "general",
+      "madrugada_desde": 0,
+      "madrugada_hasta": 7,
+      "llamadas_dia": 3,
+      "llamadas_tope": 6,
+      "queja_lealtad": 2,
+      "queja_rencor": 3,
+      "cuarto_pct": 25,
+      "mitad_pct": 50,
+      "frases_contesta": [
+        "«{local}, dígame.» Es {n}, tu encargado.",
+        "«¿Sí? Aquí {n}, en {local}. ¿Qué necesitas?»"
+      ],
+      "frases_contesta_banda": [
+        "«¡Jefe! Aquí {n}, en {local}. Tú dirás.»",
+        "«Dime, jefe», contesta {n} desde {local}."
+      ],
+      "frases_contesta_dueno": [
+        "«{local}, dígame», contesta {n}, sin muchas ganas: todavía no te lo perdona del todo."
+      ],
+      "frases_madrugada": [
+        "«¿Sabes la hora que es? Estaba dormid{o}», protesta {n}. «Bueno, dime.»",
+        "«Son las tantas, jefe. Esto podía esperar a mañana», se queja {n}."
+      ],
+      "frases_pesado": [
+        "«¿Otra vez tú? Así no hay quien atienda a la clientela», se queja {n}.",
+        "«Jefe, que me llamas cada rato y tengo la tienda llena», protesta {n}."
+      ],
+      "frases_no_contesta": [
+        "Suena y suena, pero {n} no coge el teléfono: hoy ya le has llamado demasiadas veces.",
+        "Salta el buzón de voz de {n}. Por hoy, ya no te lo coge."
+      ],
+      "frases_hecho": [
+        "«Hecho.»",
+        "«Entendido, me pongo con ello.»",
+        "«Como digas.»"
+      ],
+      "frases_cerrar": [
+        "«Bajo la persiana y hasta mañana.» {local} cierra por hoy."
+      ],
+      "frases_abrir": [
+        "«Subo la persiana otra vez.» {local} vuelve a abrir hoy."
+      ],
+      "frases_lleno": [
+        "«Las estanterías de {seccion} están llenas, o lo que falta ya viene de camino. No cabe más.»"
+      ],
+      "frases_en_persona": [
+        "«Eso tendrás que venir a verlo en persona.»"
+      ],
+      "frases_como_va": [
+        "«Te cuento cómo va», dice {n}.",
+        "«Pues mira», empieza {n}."
+      ]
+    }
+  ],
   "negocios_mas": [
     {
       "id": "general",
@@ -1437,6 +2302,12 @@
       ],
       "frases_multa": [
         "{local}: una multa de {euros} por {programa}."
+      ],
+      "frases_sin_material": [
+        "{local} no produce esta noche: no queda {material}."
+      ],
+      "frases_produccion_perdida": [
+        "{local} pierde esta noche {euros}: lo que se saca no llega para pagar lo que cuesta hacerlo."
       ]
     }
   ],
@@ -1991,6 +2862,63 @@
       "produccion_riesgo_pct": 6,
       "produccion_multa": 5000,
       "produccion_sonido": "chapa_martillo"
+    },
+    {
+      "id": "funeraria",
+      "nombre": "Funeraria",
+      "blanqueo": 2.5,
+      "desc": "Velatorios, entierros, flores y un taller de ataúdes en la trastienda. Nunca le faltan clientes, y lava el dinero mejor que casi ningún otro negocio.",
+      "servicios": [
+        {
+          "id": "ramo",
+          "nombre": "Encargar un ramo para una tumba",
+          "precio": 25,
+          "animo": 3,
+          "sonido": "flores_tumba",
+          "texto": "Lirios blancos y una cinta con un nombre. Los llevarán hoy mismo al cementerio."
+        }
+      ],
+      "programas": [
+        {
+          "id": "justos",
+          "nombre": "precios justos",
+          "prestigio_dia": 0.1,
+          "desc": "Cada familia paga lo que necesita, ni más ni menos."
+        },
+        {
+          "id": "completo",
+          "nombre": "servicio completo, con todo incluido",
+          "ingreso_pct": 15,
+          "desc": "Velatorio, esquelas y coche de acompañamiento: da más."
+        },
+        {
+          "id": "caro",
+          "nombre": "lo más caro a quien llora",
+          "ingreso_pct": 35,
+          "prestigio_dia": -0.3,
+          "riesgo_pct": 3,
+          "multa": 1500,
+          "desc": "Da mucho más, pero el barrio lo sabe y alguna familia denuncia."
+        }
+      ],
+      "sucesos": [
+        {
+          "texto": "Muere alguien muy querido en el barrio y media ciudad pasa por tu velatorio.",
+          "ingreso": 600,
+          "prestigio": 1
+        },
+        {
+          "texto": "Una familia cuenta en El Muelle lo que le cobraste.",
+          "ingreso": -300,
+          "prestigio": -1
+        }
+      ],
+      "flota_unidad": "coche fúnebre",
+      "flota_unidades": "coches fúnebres",
+      "flota_precio": 14000,
+      "flota_rinde": 110,
+      "flota_max": 4,
+      "flota_sonido": "coche_funebre"
     }
   ],
   "maquinas_tragaperras": [
@@ -2298,6 +3226,290 @@
           "bote": true
         }
       ]
+    },
+    {
+      "id": "capitan_brea",
+      "nombre": "El tesoro del capitán Brea",
+      "modo": "historia",
+      "apuestas": [
+        2,
+        10,
+        25
+      ],
+      "dobles": 2,
+      "sitios": [
+        "casino",
+        "recreativo"
+      ],
+      "desc": "Tres rodillos con historia de piratas. Tres iguales pagan y dos iguales doblan; cada trozo de mapa que sale hace avanzar la historia, y al juntar cuatro se cuenta un capítulo, con su premio.",
+      "pista": "trozos de mapa",
+      "pasos": 4,
+      "prologo": "Dicen en el puerto que el capitán Brea, el pirata más temido de esta costa, escondió su tesoro antes de que lo ahorcaran. Su mapa se rompió en mil trozos, y los trozos andan perdidos por las tabernas. Hoy has encontrado el primero en el fondo de una jarra.",
+      "simbolos": [
+        {
+          "id": "ancla",
+          "nombre": "ancla",
+          "peso": 30,
+          "paga": 4
+        },
+        {
+          "id": "loro",
+          "nombre": "loro",
+          "peso": 24,
+          "paga": 8
+        },
+        {
+          "id": "catalejo",
+          "nombre": "catalejo",
+          "peso": 18,
+          "paga": 15
+        },
+        {
+          "id": "sable",
+          "nombre": "sable",
+          "peso": 12,
+          "paga": 30
+        },
+        {
+          "id": "calavera",
+          "nombre": "calavera",
+          "peso": 6,
+          "paga": 80
+        },
+        {
+          "id": "mapa",
+          "nombre": "trozo de mapa",
+          "peso": 12,
+          "paga": 0,
+          "avanza": true
+        }
+      ],
+      "cofres": [
+        "el cofre de madera",
+        "el cofre de hierro",
+        "el cofre forrado de terciopelo"
+      ],
+      "capitulos": [
+        {
+          "titulo": "El mapa roto",
+          "bonus": "cofres",
+          "premios": [
+            "3",
+            "6",
+            "15"
+          ],
+          "texto": "Juntas los trozos sobre la mesa de la taberna. Las líneas dibujan la costa, una cruz junto a la Cueva de las Gaviotas y una frase en la esquina: «Quien llegue, que no se fíe del agua». El tabernero te mira de reojo y saca tres cofrecillos que guardaba el viejo Brea: «Uno es tuyo, elige»."
+        },
+        {
+          "titulo": "La Cueva de las Gaviotas",
+          "bonus": "giros",
+          "giros": 6,
+          "multiplica": 2,
+          "texto": "Entras en la cueva con la marea baja. El agua te llega a las rodillas y las gaviotas chillan sobre tu cabeza. En la pared, a la luz de la linterna, alguien grabó una brújula que apunta mar adentro. Cada paso que das suena a monedas bajo tus pies: ¡giros gratis!"
+        },
+        {
+          "titulo": "El barco hundido",
+          "bonus": "cofres",
+          "premios": [
+            "5",
+            "10",
+            "30"
+          ],
+          "texto": "Un pescador te lleva en su barca hasta donde apunta la brújula. Bajo el agua, entre las algas, asoma el casco del Gaviota Negra, el barco de Brea. Bajas aguantando el aire y en la bodega te esperan tres arcones cerrados. Solo te da tiempo a abrir uno."
+        }
+      ],
+      "final": "En el último arcón, envuelta en una bandera negra, está la carta del capitán: «A quien encuentre esto: el tesoro nunca fue el oro, sino el camino. Pero por si acaso, ahí tienes el oro». Debajo de la carta brillan cientos de monedas.",
+      "premio_final": 60
+    },
+    {
+      "id": "noche_faro",
+      "nombre": "La noche del faro",
+      "modo": "historia",
+      "apuestas": [
+        1,
+        5,
+        20
+      ],
+      "dobles": 2,
+      "sitios": [
+        "casino",
+        "bar",
+        "taberna"
+      ],
+      "desc": "Tres rodillos con una historia de misterio. Tres iguales pagan y dos iguales doblan; cada pista que sale hace avanzar la historia, y al juntar tres se cuenta un capítulo, con su premio.",
+      "pista": "pistas",
+      "pasos": 3,
+      "prologo": "Una noche de temporal, el faro de Punta Brava se apagó, y Clotilde, la farera, no volvió a aparecer. Nadie en el pueblo quiere hablar de ello. Tú sí quieres saber qué pasó.",
+      "simbolos": [
+        {
+          "id": "farol",
+          "nombre": "farol",
+          "peso": 30,
+          "paga": 3
+        },
+        {
+          "id": "gaviota",
+          "nombre": "gaviota",
+          "peso": 26,
+          "paga": 6
+        },
+        {
+          "id": "reloj",
+          "nombre": "reloj de bolsillo",
+          "peso": 18,
+          "paga": 12
+        },
+        {
+          "id": "llave",
+          "nombre": "llave oxidada",
+          "peso": 12,
+          "paga": 25
+        },
+        {
+          "id": "ojo",
+          "nombre": "ojo del faro",
+          "peso": 6,
+          "paga": 70
+        },
+        {
+          "id": "pista",
+          "nombre": "pista",
+          "peso": 14,
+          "paga": 0,
+          "avanza": true
+        }
+      ],
+      "cofres": [
+        "la puerta de la izquierda",
+        "la puerta del centro",
+        "la puerta de la derecha"
+      ],
+      "capitulos": [
+        {
+          "titulo": "La última anotación",
+          "bonus": "cofres",
+          "premios": [
+            "2",
+            "5",
+            "12"
+          ],
+          "texto": "En el cuaderno del faro, la última línea está escrita con prisa: «Luces en el agua a las tres. No son barcos. Bajo a mirar». La escalera de caracol baja hasta tres puertas que nunca habías visto."
+        },
+        {
+          "titulo": "Las luces en el agua",
+          "bonus": "giros",
+          "giros": 5,
+          "multiplica": 3,
+          "texto": "A las tres en punto, desde la roca, ves las luces: son farolillos atados a boyas, marcando un camino entre los arrecifes. Alguien usa el faro apagado para pasar mercancía sin que lo vea nadie. Contienes la respiración y cuentas cada luz que pasa."
+        },
+        {
+          "titulo": "La farera",
+          "bonus": "cofres",
+          "premios": [
+            "4",
+            "8",
+            "25"
+          ],
+          "texto": "Sigues el camino de luces hasta una cala escondida. Allí está Clotilde, viva, cuidando de los farolillos. «No me fui», te dice, «me escondí. Vieron lo que no debían ver, y yo con ellos». Te señala tres cajas: «Lo que dejaron atrás. Coge una y no digas que me has visto»."
+        }
+      ],
+      "final": "Al amanecer el faro vuelve a encenderse. En el pueblo dicen que fue el viento. Tú sabes que fue Clotilde, y que esa noche los contrabandistas encontraron el paso cerrado para siempre.",
+      "premio_final": 40
+    },
+    {
+      "id": "fiebre_filon",
+      "nombre": "La fiebre del filón",
+      "modo": "historia",
+      "apuestas": [
+        5,
+        20,
+        50
+      ],
+      "dobles": 2,
+      "sitios": [
+        "casino",
+        "recreativo",
+        "feria"
+      ],
+      "desc": "Tres rodillos con una historia de mineros. Tres iguales pagan y dos iguales doblan; cada veta que sale hace avanzar la historia, y al juntar cinco se cuenta un capítulo, con su premio.",
+      "pista": "vetas",
+      "pasos": 5,
+      "prologo": "En los montes de Monteferro corre la voz: alguien ha visto brillar oro en la mina vieja, la que cerraron hace cuarenta años. Coges un pico, una lámpara y te unes a la cuadrilla de Asun la Barrenera.",
+      "simbolos": [
+        {
+          "id": "pico",
+          "nombre": "pico",
+          "peso": 30,
+          "paga": 4
+        },
+        {
+          "id": "lampara",
+          "nombre": "lámpara",
+          "peso": 24,
+          "paga": 7
+        },
+        {
+          "id": "vagoneta",
+          "nombre": "vagoneta",
+          "peso": 18,
+          "paga": 14
+        },
+        {
+          "id": "dinamita",
+          "nombre": "dinamita",
+          "peso": 12,
+          "paga": 28
+        },
+        {
+          "id": "pepita",
+          "nombre": "pepita de oro",
+          "peso": 6,
+          "paga": 90
+        },
+        {
+          "id": "veta",
+          "nombre": "veta",
+          "peso": 14,
+          "paga": 0,
+          "avanza": true
+        }
+      ],
+      "cofres": [
+        "la galería norte",
+        "el pozo viejo",
+        "la galería del río"
+      ],
+      "capitulos": [
+        {
+          "titulo": "La galería tapiada",
+          "bonus": "cofres",
+          "premios": [
+            "3",
+            "6",
+            "14"
+          ],
+          "texto": "Asun golpea la pared con el mango del pico y suena hueca. Detrás hay una galería que no sale en ningún plano. «De aquí salen tres caminos», dice, «y no nos da la lámpara para los tres. Elige»."
+        },
+        {
+          "titulo": "El derrumbe",
+          "bonus": "giros",
+          "giros": 7,
+          "multiplica": 2,
+          "texto": "Un crujido, polvo, y la salida se cierra a vuestra espalda. La cuadrilla cava sin parar, turnándose el pico, mientras Asun canta para que nadie se desanime. Con cada palada aparece algo que brilla."
+        },
+        {
+          "titulo": "El filón",
+          "bonus": "cofres",
+          "premios": [
+            "6",
+            "12",
+            "35"
+          ],
+          "texto": "Al otro lado del derrumbe, la lámpara ilumina una pared entera surcada de oro. Asun se queda callada un buen rato. «Cuarenta años», susurra, «y estaba aquí». Hay que sacarlo por uno de los tres pozos antes de que vuelva a temblar el monte."
+        }
+      ],
+      "final": "Salís a la luz con las vagonetas cargadas. La cuadrilla reparte a partes iguales, como manda la costumbre de la mina, y esa noche en Monteferro no queda una botella sin abrir.",
+      "premio_final": 80
     }
   ],
   "oficios_jugados": [
@@ -9271,6 +10483,1392 @@
       "frases_acecha": [
         "{nombre} no se ha cansado de esperar: estaba junto a la puerta y, en cuanto sales, viene a por ti.",
         "Al salir, alguien se despega de la pared junto a la puerta: {nombre} te estaba esperando."
+      ]
+    }
+  ],
+  "coche_funebre": [
+    {
+      "id": "general",
+      "paga": 140,
+      "paga_region": 380,
+      "region_pct": 15,
+      "vel_calma": 12,
+      "vel_lluvia": 9,
+      "radio": 22,
+      "plazo_base": 45,
+      "plazo_metro": 0.12,
+      "misa_seg": 14,
+      "casa_seg": 6,
+      "frenazo_resta": 8,
+      "claxon_resta": 6,
+      "golpe_resta": 12,
+      "rapido_resta": 2,
+      "aviso_seg": 6,
+      "exigente_pct": 150,
+      "tranquilo_pct": 50,
+      "tarde_pct": 30,
+      "calma_min_pct": 30,
+      "irse_resta": 25,
+      "atasco_pct": 20,
+      "obra_pct": 15,
+      "casa_pct": 20,
+      "atasco_seg": 40,
+      "obra_seg": 30,
+      "propina_casa": 40,
+      "cortejo_seg": 20,
+      "impecable": 90,
+      "difuntos": [
+        "don Julián Ferrer",
+        "doña Remedios Alcántara",
+        "don Anselmo Prieto",
+        "doña Carmen Vidal",
+        "don Tomás Seoane",
+        "doña Pilar Ortuño",
+        "don Esteban Lloret",
+        "doña Lucía Barragán",
+        "don Mateo Iriarte",
+        "doña Amparo Quiles"
+      ],
+      "frases_empezar": [
+        "Empiezas a trabajar de {oficio}. Pulsa J otra vez para terminar."
+      ],
+      "frases_recoger": [
+        "Coche fúnebre: recoge el ataúd de {difunto} en {lugar}."
+      ],
+      "frases_cargado": [
+        "Abren el portón de atrás y cargan el ataúd de {difunto} con cuidado. Detrás arrancan los coches de la familia. Ahora a {lugar}, despacio."
+      ],
+      "frases_a_iglesia": [
+        "Coche fúnebre: lleva a {difunto} a {lugar}, para el funeral."
+      ],
+      "frases_a_cementerio": [
+        "Coche fúnebre: lleva a {difunto} a {lugar}."
+      ],
+      "frases_region": [
+        "Este entierro es en {localidad}: lleva a {difunto} por carretera hasta {lugar}. Es más largo, y se paga mejor."
+      ],
+      "frases_misa": [
+        "Llegáis a {lugar}. Sacan el ataúd a hombros y empieza el funeral. Espera aquí, parado, a que acabe."
+      ],
+      "frases_misa_fin": [
+        "Acaba el funeral. Vuelven a meter el ataúd y la familia sube a sus coches. Ahora a {lugar}."
+      ],
+      "frases_te_vas": [
+        "Te vas antes de que acabe el funeral. La familia tiene que llamarte para que vuelvas a por el ataúd, y no les ha gustado nada."
+      ],
+      "frases_entierro": [
+        "Llegáis a {lugar}. Bajan el ataúd de {difunto} entre cuatro y la familia lo sigue a pie, en silencio. Tu parte ha terminado."
+      ],
+      "frases_frenazo": [
+        "El ataúd se desliza dentro. Detrás, alguien de la familia se lleva la mano a la boca.",
+        "Un frenazo con el ataúd dentro. Por el retrovisor ves que la familia se mira."
+      ],
+      "frases_rapido": [
+        "Vas demasiado deprisa: los coches de la familia se quedan atrás. Levanta el pie.",
+        "Más despacio: el cortejo te pierde de vista."
+      ],
+      "frases_claxon": [
+        "¿El claxon, en un entierro? La familia no da crédito.",
+        "Suena el claxon del coche fúnebre. Un silencio incómodo detrás."
+      ],
+      "frases_golpe": [
+        "¡Un golpe! El ataúd se mueve dentro y la familia se asusta.",
+        "Un golpe con el coche fúnebre. Eso no se olvida en un entierro."
+      ],
+      "frases_tarde": [
+        "Vas con retraso: en {lugar} ya os esperan y la gente mira el reloj."
+      ],
+      "frases_plazo": [
+        "Te quedan unos {seg} segundos para llegar a {lugar}."
+      ],
+      "frases_lluvia": [
+        "Llueve: con el suelo mojado hay que ir aún más despacio."
+      ],
+      "frases_atasco": [
+        "Un atasco: la calle entera parada. Te dan más tiempo, pero detrás la familia se impacienta. Paciencia, y nada de claxon."
+      ],
+      "frases_obra": [
+        "Calle cortada por obras más adelante. El GPS te lleva por un desvío, junto a {lugar}; luego sigues."
+      ],
+      "frases_desvio_hecho": [
+        "Desvío hecho. Sigue hacia {lugar}."
+      ],
+      "frases_casa_pide": [
+        "Un familiar te pide por la ventanilla: «¿Podríamos pasar por su casa una última vez? Está junto a {lugar}»"
+      ],
+      "frases_casa_llegas": [
+        "Paras delante de la casa de {difunto}. Nadie dice nada. Un vecino se asoma al balcón y se santigua."
+      ],
+      "frases_casa_hecho": [
+        "La familia te da las gracias en voz baja y te deja una propina. Sigue hacia {lugar}."
+      ],
+      "frases_casa_no": [
+        "Le dices que no hay tiempo. Asiente, sin decir nada."
+      ],
+      "frases_cobro": [
+        "Servicio terminado: conducción {calma}{tarde}."
+      ],
+      "calma_impecable": [
+        "impecable"
+      ],
+      "calma_tranquila": [
+        "tranquila"
+      ],
+      "calma_sobresaltos": [
+        "con algún sobresalto"
+      ],
+      "calma_brusca": [
+        "brusca"
+      ],
+      "frases_tarde_cobro": [
+        ", y con retraso"
+      ],
+      "frases_sin_ruta": [
+        "En esta localidad no hay iglesia ni cementerio a los que llevar a nadie: lleva el coche fúnebre a otra."
+      ],
+      "frases_sin_recogida": [
+        "En esta localidad no hay funeraria ni hospital donde recoger un ataúd."
+      ],
+      "frases_apagado": [
+        "El trabajo del coche fúnebre está apagado en Opciones, en Vida, reputación y consecuencias."
+      ],
+      "recogidas": [
+        "pb_funeraria",
+        "hospital",
+        "clinica",
+        "mf_hospital",
+        "sl_hospital",
+        "vs_consultorio"
+      ],
+      "iglesias": [
+        "iglesia",
+        "sl_catedral",
+        "vs_iglesia",
+        "ff_ermita"
+      ],
+      "cementerios": [
+        "cementerio"
+      ],
+      "region": [
+        "vs_iglesia",
+        "ff_ermita",
+        "sl_catedral"
+      ],
+      "sonidos_cargar": [
+        "coche_funebre"
+      ],
+      "sonidos_misa": [
+        "campanas_misa",
+        "organo",
+        "rezo_murmullo"
+      ],
+      "sonidos_entierro": [
+        "toque_difuntos"
+      ],
+      "sonidos_atasco": [
+        "claxon_lejano"
+      ],
+      "sonidos_obra": [
+        "lugar_obra"
+      ],
+      "sonidos_casa": [
+        "timbre"
+      ],
+      "sonidos_cortejo": [
+        "motor_coche"
+      ]
+    }
+  ],
+  "sepulturero": [
+    {
+      "id": "general",
+      "paga_bien": 35,
+      "regular_pct": 40,
+      "santos_pct": 50,
+      "noche_pct": 30,
+      "entierro_pct": 75,
+      "tareas_dia": 3,
+      "tareas_santos": 2,
+      "tareas_noche": 3,
+      "horas_dia": 6,
+      "horas_noche": 6,
+      "noche_desde": 22,
+      "noche_hasta": 6,
+      "seg_paso": 5,
+      "prestigio_bien": 0.3,
+      "frases_dia": [
+        "Te pones el mono, coges la pala del cobertizo y el capataz te da el parte del día. Grava, cipreses y mucho silencio."
+      ],
+      "frases_entierro": [
+        "Hoy hay entierro a mediodía: hay que tenerlo todo listo antes de que llegue el coche fúnebre."
+      ],
+      "frases_sin_entierro": [
+        "Hoy no hay ningún entierro: toca lo de cada día."
+      ],
+      "frases_santos": [
+        "Es Todos los Santos: el cementerio se llena de gente con flores desde primera hora. Hoy no se para."
+      ],
+      "frases_noche": [
+        "Cierras la verja por dentro y enciendes la linterna. De noche el cementerio es otro: el viento entre los cipreses, la grava, y una lechuza que no se calla."
+      ],
+      "frases_fin": [
+        "Se acaba tu turno de sepulturer[o|a]: {bien} bien, {regular} regular y {mal} mal. Cobras {euros}."
+      ],
+      "frases_fin_corto": [
+        "Te vas antes de acabar el turno. Te pagan lo hecho: {euros}."
+      ],
+      "frases_hoy": [
+        "Hoy ya has hecho tu {turno} en el cementerio. Vuelve mañana."
+      ],
+      "frases_fuera_hora": [
+        "El turno de noche es de {a} a {b}."
+      ],
+      "frases_sin_tareas": [
+        "Hoy no hay nada que hacer en el cementerio."
+      ],
+      "frases_dejar": [
+        "Lo dejas para luego. Alguien tendrá que hacerlo."
+      ],
+      "bucles_dia": [
+        "cementerio"
+      ],
+      "bucles_noche": [
+        "cementerio"
+      ],
+      "sonidos_noche": [
+        "buho",
+        "viento_playa",
+        "grava_pasos"
+      ]
+    }
+  ],
+  "tareas_cementerio": [
+    {
+      "id": "cavar",
+      "turno": "entierro",
+      "orden": 1,
+      "nombre": "cavar la fosa",
+      "sonido": "palada_mineral",
+      "texto": "Antes del entierro hay que abrir la fosa en la parcela que te ha marcado el capataz. ¿Cómo cavas?",
+      "opciones": [
+        {
+          "t": "A buen ritmo, cuadrando las paredes y dejando la tierra sobre una lona",
+          "nota": "bien",
+          "r": "Dos horas de pala. La fosa queda recta y limpia, y la tierra, tapada para que no se vea."
+        },
+        {
+          "t": "Deprisa, para acabar cuanto antes",
+          "nota": "regular",
+          "r": "Acabas pronto, pero una pared se desmorona y tienes que sanearla con la familia ya en la puerta."
+        },
+        {
+          "t": "Lo justo, que nadie mira el fondo",
+          "nota": "mal",
+          "r": "Se queda corta. Cuando llega el ataúd no cabe, y hay que cavar delante de todos.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bajar",
+      "turno": "entierro",
+      "orden": 2,
+      "nombre": "bajar el ataúd",
+      "sonido": "cabo_amarre",
+      "texto": "Llega el ataúd. Lo bajáis entre cuatro con las cuerdas, despacio, con la familia alrededor. ¿Cómo lo haces?",
+      "opciones": [
+        {
+          "t": "Contando a la vez, en voz baja, y soltando cuerda al mismo ritmo que los demás",
+          "nota": "bien",
+          "r": "Baja recto y se posa en el fondo sin un ruido. La familia ni lo nota: así tiene que ser.",
+          "efectos": {
+            "animo": 2
+          }
+        },
+        {
+          "t": "Mirando a los compañeros y siguiendo su ritmo como puedes",
+          "nota": "regular",
+          "r": "Se inclina un poco al bajar, pero lo enderezáis a tiempo."
+        },
+        {
+          "t": "Soltando tu cuerda cuando te cansas",
+          "nota": "mal",
+          "r": "El ataúd da un golpe seco contra el fondo. Alguien de la familia ahoga un grito.",
+          "efectos": {
+            "animo": -3,
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cubrir",
+      "turno": "entierro",
+      "orden": 3,
+      "nombre": "cubrir la fosa",
+      "sonido": "tierra_pala",
+      "texto": "La familia se despide y se va despacio hacia la salida. Toca cubrir la fosa. ¿Cómo lo haces?",
+      "opciones": [
+        {
+          "t": "Esperar a que se vayan y luego, con calma, palada a palada, apisonando cada poco",
+          "nota": "bien",
+          "r": "La tierra queda firme y lisa. Mañana, cuando vuelvan, no verán ningún hundimiento."
+        },
+        {
+          "t": "Echar toda la tierra de golpe en cuanto se van",
+          "nota": "regular",
+          "r": "Rápido, pero con las primeras lluvias se hundirá y habrá que rellenar."
+        },
+        {
+          "t": "Empezar antes de que se vayan, para ganar tiempo",
+          "nota": "mal",
+          "r": "Las primeras paladas suenan sobre la madera delante de ellos. Alguien te pide, con la voz rota, que esperes.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "flores",
+      "turno": "entierro",
+      "orden": 4,
+      "nombre": "dejar las flores",
+      "sonido": "flores_tumba",
+      "texto": "Quedan las coronas y los ramos de la familia junto a la tumba. ¿Qué haces con ellos?",
+      "opciones": [
+        {
+          "t": "Colocarlos con cuidado, con las cintas a la vista para que se lean",
+          "nota": "bien",
+          "r": "Las cintas se leen bien: «Tu mujer y tus hijos», «Tus amigos del bar». Queda bonito.",
+          "efectos": {
+            "animo": 2
+          }
+        },
+        {
+          "t": "Apilarlos a un lado de la tumba",
+          "nota": "regular",
+          "r": "Están, pero amontonados. Nadie se queja."
+        },
+        {
+          "t": "Dejarlos en el cobertizo hasta mañana",
+          "nota": "mal",
+          "r": "Por la tarde vuelve una hija y no encuentra las flores. Le cuesta perdonarlo.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "lapidas",
+      "turno": "dia",
+      "orden": 0,
+      "nombre": "limpiar lápidas",
+      "sonido": "manguera",
+      "texto": "Unas lápidas del paseo de los cipreses están verdes de musgo y apenas se leen los nombres. ¿Cómo las limpias?",
+      "opciones": [
+        {
+          "t": "Con agua, un cepillo suave y paciencia",
+          "nota": "bien",
+          "r": "El musgo sale y los nombres vuelven a leerse. Una señora que pasa te da las gracias.",
+          "efectos": {
+            "prestigio": 1
+          }
+        },
+        {
+          "t": "Con agua a presión",
+          "nota": "regular",
+          "r": "Queda limpio, pero en una de las más viejas se ha saltado un trozo de letra."
+        },
+        {
+          "t": "Con lejía, que es más rápido",
+          "nota": "mal",
+          "r": "La piedra se mancha para siempre. El capataz se lleva las manos a la cabeza.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "hierba",
+      "turno": "dia",
+      "orden": 0,
+      "nombre": "cortar la hierba",
+      "sonido": "tijera_vendimia",
+      "texto": "La hierba ha crecido entre las tumbas del cuartel viejo y tapa alguna lápida. ¿Cómo la cortas?",
+      "opciones": [
+        {
+          "t": "Con las tijeras alrededor de cada lápida y la desbrozadora en lo abierto",
+          "nota": "bien",
+          "r": "Te lleva la mañana, pero queda como un jardín."
+        },
+        {
+          "t": "Solo lo que se ve desde el paseo",
+          "nota": "regular",
+          "r": "De lejos parece bien. De cerca, no tanto."
+        },
+        {
+          "t": "Con la desbrozadora a todo gas, rozando las lápidas",
+          "nota": "mal",
+          "r": "Rápido, pero dejas marcas en dos lápidas y una cruz de madera, partida.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cambiar_flores",
+      "turno": "dia",
+      "orden": 0,
+      "nombre": "cambiar las flores",
+      "sonido": "flores_tumba",
+      "texto": "En los jarrones de los nichos hay muchas flores secas y agua estancada. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Quitar las secas, cambiar el agua y dejar las que aún aguantan",
+          "nota": "bien",
+          "r": "Los nichos lucen otra vez. Se nota que alguien los cuida."
+        },
+        {
+          "t": "Quitarlas todas, secas o no",
+          "nota": "regular",
+          "r": "Queda limpio, pero alguna familia echará de menos las suyas."
+        },
+        {
+          "t": "Dejarlas, que ya las cambiará cada familia",
+          "nota": "mal",
+          "r": "Huele a agua estancada en todo el pasillo de los nichos."
+        }
+      ]
+    },
+    {
+      "id": "nicho",
+      "turno": "dia",
+      "orden": 0,
+      "nombre": "abrir un nicho",
+      "sonido": "ladrillo_paleta",
+      "texto": "Mañana hay un entierro en nicho: toca abrir el de la cuarta fila. ¿Cómo lo haces?",
+      "opciones": [
+        {
+          "t": "Quitar la lápida con la palanca y los ladrillos uno a uno, con la escalera bien sujeta",
+          "nota": "bien",
+          "r": "Sale la lápida entera y el hueco queda limpio para mañana."
+        },
+        {
+          "t": "Con el martillo, que es más rápido",
+          "nota": "regular",
+          "r": "Se abre, pero la lápida se raja y habrá que encargar otra."
+        },
+        {
+          "t": "Sin escalera, estirándote desde abajo",
+          "nota": "mal",
+          "r": "Pierdes el equilibrio y te das contra el muro.",
+          "efectos": {
+            "salud": -10
+          }
+        }
+      ]
+    },
+    {
+      "id": "visitante",
+      "turno": "dia",
+      "orden": 0,
+      "nombre": "ayudar a una visitante",
+      "sonido": "grava_pasos",
+      "texto": "Una señora mayor no encuentra la tumba de su marido; dice que estaba junto a un ciprés, pero hay cientos. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Buscar el número en el registro de la oficina y acompañarla",
+          "nota": "bien",
+          "r": "La dejas ante la tumba. Te coge las manos y no sabe cómo darte las gracias.",
+          "efectos": {
+            "animo": 3,
+            "prestigio": 1
+          }
+        },
+        {
+          "t": "Indicarle más o menos por dónde puede estar",
+          "nota": "regular",
+          "r": "Se va despacio por el paseo. Esperas que la encuentre."
+        },
+        {
+          "t": "Decirle que ahora no tienes tiempo",
+          "nota": "mal",
+          "r": "Se queda sola entre los cipreses. Al rato la ves sentada en un banco.",
+          "efectos": {
+            "animo": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "santos_cola",
+      "turno": "santos",
+      "orden": 0,
+      "nombre": "la cola de los nichos",
+      "sonido": "campanilla_tienda",
+      "texto": "Todos los Santos: la cola para coger agua y las escaleras de los nichos llega hasta la verja. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Organizar la cola y subir tú las flores a los nichos de arriba",
+          "nota": "bien",
+          "r": "La gente se va contenta. Más de uno te da una propina que no aceptas.",
+          "efectos": {
+            "prestigio": 1,
+            "animo": 2
+          }
+        },
+        {
+          "t": "Dejar que cada uno se apañe",
+          "nota": "regular",
+          "r": "Hay empujones en las escaleras, pero sin más."
+        },
+        {
+          "t": "Cobrar por subir las escaleras",
+          "nota": "mal",
+          "r": "Ganas cuatro monedas y te miran como a un buitre.",
+          "efectos": {
+            "prestigio": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "santos_coches",
+      "turno": "santos",
+      "orden": 0,
+      "nombre": "los coches de la entrada",
+      "sonido": "claxon_lejano",
+      "texto": "Los coches mal aparcados tapan la entrada y no podrá pasar el coche fúnebre de la tarde. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Dirigir tú el tráfico y pedir a cada uno que se mueva",
+          "nota": "bien",
+          "r": "En media hora la entrada está libre, y sin una mala palabra."
+        },
+        {
+          "t": "Llamar a la grúa",
+          "nota": "regular",
+          "r": "La grúa se lleva dos coches entre protestas, pero la entrada queda libre."
+        },
+        {
+          "t": "No hacer nada",
+          "nota": "mal",
+          "r": "El coche fúnebre tiene que dejar el ataúd en la calle y la familia lo lleva a hombros hasta dentro.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "verja",
+      "turno": "cierre",
+      "orden": 1,
+      "nombre": "cerrar la verja",
+      "sonido": "cancela_prision",
+      "texto": "Es la hora de cerrar el cementerio. Antes de echar la cadena, ¿qué haces?",
+      "opciones": [
+        {
+          "t": "Recorrer los paseos avisando de que se cierra",
+          "nota": "bien",
+          "r": "Una pareja se había quedado ante una tumba. Les acompañas hasta la salida y cierras."
+        },
+        {
+          "t": "Avisar en voz alta desde la puerta y cerrar",
+          "nota": "regular",
+          "r": "Cierras. Esperas que no quede nadie dentro."
+        },
+        {
+          "t": "Cerrar sin mirar",
+          "nota": "mal",
+          "r": "Al rato se oyen golpes en la verja: alguien se había quedado dentro. Toca volver a abrir.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ronda",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "la ronda",
+      "sonido": "grava_pasos",
+      "texto": "Haces la ronda con la linterna. En el cuartel viejo, una lápida parece movida. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Acercarte y comprobarla con calma",
+          "nota": "bien",
+          "r": "Es el viento, que ha tirado un jarrón. Lo pones en su sitio."
+        },
+        {
+          "t": "Apuntarlo para mañana",
+          "nota": "regular",
+          "r": "Mañana lo verá el capataz."
+        },
+        {
+          "t": "Pasar de largo, deprisa",
+          "nota": "mal",
+          "r": "Al día siguiente resulta que la lápida estaba suelta y casi le cae a un visitante.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "verja_noche",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "la verja del fondo",
+      "sonido": "cancela_prision",
+      "texto": "La verja del fondo, la que da al descampado, chirría con el viento. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Revisar el candado y asegurarla bien",
+          "nota": "bien",
+          "r": "El candado estaba flojo. Ahora no entra nadie."
+        },
+        {
+          "t": "Atarla con un alambre",
+          "nota": "regular",
+          "r": "Aguantará esta noche."
+        },
+        {
+          "t": "Dejarla así",
+          "nota": "mal",
+          "r": "El chirrido no te deja en paz en toda la noche.",
+          "efectos": {
+            "animo": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "lechuza",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "la lechuza",
+      "sonido": "buho",
+      "texto": "Una lechuza ulula en el ciprés grande y algo se mueve entre los nichos. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Iluminar despacio para ver qué es",
+          "nota": "bien",
+          "r": "Un gato. Te mira y sigue con lo suyo."
+        },
+        {
+          "t": "Llamar en voz alta",
+          "nota": "regular",
+          "r": "Lo que fuera se va corriendo. No sabrás qué era."
+        },
+        {
+          "t": "Volver corriendo a la caseta",
+          "nota": "mal",
+          "r": "Tropiezas en la grava y te pelas las manos.",
+          "efectos": {
+            "salud": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "ladrones",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "ladrones de tumbas",
+      "sonido": "pico_roca",
+      "texto": "Golpes secos al fondo del cementerio: dos sombras con una palanca intentan abrir un panteón. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Esconderte y avisar a la policía en voz baja",
+          "nota": "bien",
+          "r": "Llegan dos patrullas sin sirena y los pillan con las manos en la masa. Al día siguiente sale en El Muelle.",
+          "efectos": {
+            "prestigio": 2
+          }
+        },
+        {
+          "t": "Encender todas las luces y gritar",
+          "nota": "regular",
+          "r": "Salen corriendo por el descampado. No se han llevado nada, pero se han escapado."
+        },
+        {
+          "t": "Plantarles cara tú solo",
+          "nota": "mal",
+          "r": "Uno te da un empujón contra una lápida antes de huir.",
+          "efectos": {
+            "salud": -15
+          }
+        }
+      ],
+      "suceso": true
+    },
+    {
+      "id": "chavales",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "chavales en el cementerio",
+      "sonido": "risa",
+      "texto": "Risas y música por el muro norte: unos chavales han saltado para beber entre las tumbas. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Hablarles con calma y acompañarles a la salida",
+          "nota": "bien",
+          "r": "Se van algo avergonzados. Uno hasta te pide perdón."
+        },
+        {
+          "t": "Echarles a gritos",
+          "nota": "regular",
+          "r": "Se van, pero dejan las botellas y una pintada en el muro."
+        },
+        {
+          "t": "Hacer como que no los oyes",
+          "nota": "mal",
+          "r": "Por la mañana hay latas por todas partes y un jarrón roto.",
+          "efectos": {
+            "prestigio": -1
+          }
+        }
+      ],
+      "suceso": true
+    },
+    {
+      "id": "llanto",
+      "turno": "noche",
+      "orden": 0,
+      "nombre": "alguien llora a medianoche",
+      "sonido": "susurro",
+      "texto": "A medianoche, una persona llora en silencio ante una tumba reciente. Se ha quedado dentro al cerrar. ¿Qué haces?",
+      "opciones": [
+        {
+          "t": "Acercarte despacio, escucharla un rato y acompañarla a la puerta",
+          "nota": "bien",
+          "r": "Te cuenta que no podía dormir sin venir. Al salir te da las gracias.",
+          "efectos": {
+            "animo": 2,
+            "prestigio": 1
+          }
+        },
+        {
+          "t": "Decirle con educación que está cerrado",
+          "nota": "regular",
+          "r": "Se va sin mirarte."
+        },
+        {
+          "t": "Echarla con la linterna en la cara",
+          "nota": "mal",
+          "r": "Se va llorando más. Te sientes fatal.",
+          "efectos": {
+            "animo": -4
+          }
+        }
+      ],
+      "suceso": true
+    }
+  ],
+  "carpinteria": [
+    {
+      "id": "general",
+      "encargos_dia": 3,
+      "min_paso": 25,
+      "min_mal_paso": 15,
+      "min_herramienta": 3,
+      "nota_mal_paso": 10,
+      "nota_herramienta": 5,
+      "nota_madera": 25,
+      "tarde_pct": 40,
+      "buena_nota": 70,
+      "taller_buenos": 5,
+      "taller_precio": 8000,
+      "comarca_pct": 100,
+      "paga_min_pct": 20,
+      "prestigio_bien": 0.2,
+      "frases_entrar": [
+        "Huele a serrín y a barniz. Sobre los caballetes, tablas a medio cortar; en la pared, la estantería de las herramientas."
+      ],
+      "frases_encargo": [
+        "Encargo de la funeraria: {pieza}. Lo necesitan en {horas} horas. Primero, la madera: elígela en el montón."
+      ],
+      "frases_por_tu_cuenta": [
+        "Por tu cuenta: {pieza}. Primero, la madera: elígela en el montón. La pagas tú."
+      ],
+      "frases_madera": [
+        "Coges unas tablas de {madera}. Ahora, la herramienta del primer paso en la estantería."
+      ],
+      "frases_madera_mal": [
+        "Coges unas tablas de {madera}, pero el encargo pedía otra madera. Lo notarán."
+      ],
+      "frases_sin_herramienta": [
+        "Con las manos no se puede: coge antes la herramienta de la estantería."
+      ],
+      "frases_herramienta_mal": [
+        "Con {herramienta} no se hace eso. Pierdes un rato."
+      ],
+      "frases_paso_mal": [
+        "Eso no toca todavía. Lo deshaces y pierdes un rato."
+      ],
+      "frases_paso_bien": [
+        "Hecho: {paso}.",
+        "{paso}: hecho, y bien."
+      ],
+      "frases_coger": [
+        "Coges {herramienta}."
+      ],
+      "frases_fin_encargo": [
+        "Terminas {pieza} en {horas}. Ha quedado {calidad}. La funeraria te paga {euros}."
+      ],
+      "frases_fin_tarde": [
+        "Llegas tarde al plazo: te pagan menos."
+      ],
+      "frases_fin_venta": [
+        "Terminas {pieza} de {madera} en {horas}. Ha quedado {calidad}, y se vende por {euros}."
+      ],
+      "frases_fin_almacen": [
+        "Terminas {pieza} de {madera} en {horas}. Ha quedado {calidad}, y va al almacén de tu funeraria."
+      ],
+      "frases_dejar": [
+        "Dejas la pieza a medias. Las tablas se quedan en el caballete."
+      ],
+      "frases_sin_encargos": [
+        "Hoy la funeraria no tiene más encargos. Vuelve mañana."
+      ],
+      "frases_taller": [
+        "Alquilas el taller de atrás y lo pones a tu nombre: desde hoy puedes trabajar por tu cuenta."
+      ],
+      "calidad_muy_buena": [
+        "impecable"
+      ],
+      "calidad_buena": [
+        "bien"
+      ],
+      "calidad_regular": [
+        "regular"
+      ],
+      "calidad_mala": [
+        "mal"
+      ],
+      "frases_apagado": [
+        "El taller de ataúdes está apagado en Opciones, en Vida, reputación y consecuencias."
+      ]
+    }
+  ],
+  "maderas_ataud": [
+    {
+      "id": "pino",
+      "nombre": "Pino",
+      "desc": "clara, ligera y blanda",
+      "coste": 60,
+      "calidad": 100,
+      "sonido": "carga_cajas"
+    },
+    {
+      "id": "roble",
+      "nombre": "Roble",
+      "desc": "dura, pesada y de veta marcada",
+      "coste": 180,
+      "calidad": 125,
+      "sonido": "golpe"
+    },
+    {
+      "id": "nogal",
+      "nombre": "Nogal",
+      "desc": "oscura, noble y cara",
+      "coste": 320,
+      "calidad": 150,
+      "sonido": "taller_golpe"
+    }
+  ],
+  "pasos_carpinteria": [
+    {
+      "id": "cortar",
+      "nombre": "Cortar las tablas a medida",
+      "hecho": "las tablas, cortadas a medida",
+      "herramienta": "sierra",
+      "herramienta_nombre": "la sierra de costilla",
+      "sonido": "tijera_vendimia"
+    },
+    {
+      "id": "cepillar",
+      "nombre": "Cepillar las tablas",
+      "hecho": "las tablas, cepilladas",
+      "herramienta": "cepillo",
+      "herramienta_nombre": "el cepillo de carpintero",
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "montar",
+      "nombre": "Montar la caja y la tapa con cola y clavos",
+      "hecho": "la caja y la tapa, montadas",
+      "herramienta": "martillo",
+      "herramienta_nombre": "el martillo",
+      "sonido": "martillo"
+    },
+    {
+      "id": "tallar",
+      "nombre": "Tallar la cruz y las molduras de la tapa",
+      "hecho": "la tapa, tallada",
+      "herramienta": "gubia",
+      "herramienta_nombre": "la gubia",
+      "sonido": "cocina_cortar"
+    },
+    {
+      "id": "lijar",
+      "nombre": "Lijar toda la pieza",
+      "hecho": "lijada y suave al tacto",
+      "herramienta": "lija",
+      "herramienta_nombre": "el taco de lija",
+      "sonido": "casco_lijado"
+    },
+    {
+      "id": "barnizar",
+      "nombre": "Dar el barniz",
+      "hecho": "barnizada",
+      "herramienta": "brocha",
+      "herramienta_nombre": "la brocha del barniz",
+      "sonido": "pintura"
+    },
+    {
+      "id": "lacar",
+      "nombre": "Lacar de blanco",
+      "hecho": "lacada de blanco",
+      "herramienta": "pistola",
+      "herramienta_nombre": "la pistola de lacar",
+      "sonido": "pistola_pintura"
+    },
+    {
+      "id": "asas",
+      "nombre": "Atornillar las asas",
+      "hecho": "las asas, atornilladas",
+      "herramienta": "destornillador",
+      "herramienta_nombre": "el destornillador",
+      "sonido": "carraca"
+    },
+    {
+      "id": "forro",
+      "nombre": "Grapar el forro de raso por dentro",
+      "hecho": "el forro, puesto",
+      "herramienta": "grapadora",
+      "herramienta_nombre": "la grapadora de tapicero",
+      "sonido": "sello_documentos"
+    }
+  ],
+  "piezas_carpinteria": [
+    {
+      "id": "sencillo",
+      "nombre": "Ataúd sencillo",
+      "desc": "De pino, con su barniz, sus asas y su forro. El que más se pide.",
+      "mueble": false,
+      "encargo": true,
+      "maderas": [
+        "pino"
+      ],
+      "pasos": [
+        "cortar",
+        "montar",
+        "lijar",
+        "barnizar",
+        "asas",
+        "forro"
+      ],
+      "plazo_horas": 5,
+      "paga": 110,
+      "venta": 420,
+      "servicio": 1800,
+      "proveedor": 600
+    },
+    {
+      "id": "lujo",
+      "nombre": "Ataúd de lujo",
+      "desc": "De roble o de nogal, cepillado, con la tapa tallada y forro de raso.",
+      "mueble": false,
+      "encargo": true,
+      "maderas": [
+        "roble",
+        "nogal"
+      ],
+      "pasos": [
+        "cortar",
+        "cepillar",
+        "montar",
+        "tallar",
+        "lijar",
+        "barnizar",
+        "asas",
+        "forro"
+      ],
+      "plazo_horas": 9,
+      "paga": 260,
+      "venta": 1100,
+      "servicio": 4500,
+      "proveedor": 1600
+    },
+    {
+      "id": "blanco",
+      "nombre": "Ataúd pequeño y blanco",
+      "desc": "Pequeño, de pino lacado en blanco. El encargo que nadie quiere recibir.",
+      "mueble": false,
+      "encargo": true,
+      "maderas": [
+        "pino"
+      ],
+      "pasos": [
+        "cortar",
+        "montar",
+        "lijar",
+        "lacar",
+        "asas",
+        "forro"
+      ],
+      "plazo_horas": 5,
+      "paga": 130,
+      "venta": 380,
+      "servicio": 1500,
+      "proveedor": 550
+    },
+    {
+      "id": "mesa",
+      "nombre": "Mesa de comedor",
+      "desc": "Una mesa grande, para toda la familia.",
+      "mueble": true,
+      "encargo": false,
+      "maderas": [
+        "pino",
+        "roble",
+        "nogal"
+      ],
+      "pasos": [
+        "cortar",
+        "cepillar",
+        "montar",
+        "lijar",
+        "barnizar"
+      ],
+      "plazo_horas": 6,
+      "paga": 0,
+      "venta": 350,
+      "servicio": 0,
+      "proveedor": 0
+    },
+    {
+      "id": "silla",
+      "nombre": "Silla",
+      "desc": "Una silla recia, de las que duran toda la vida.",
+      "mueble": true,
+      "encargo": false,
+      "maderas": [
+        "pino",
+        "roble",
+        "nogal"
+      ],
+      "pasos": [
+        "cortar",
+        "montar",
+        "lijar",
+        "barnizar"
+      ],
+      "plazo_horas": 3,
+      "paga": 0,
+      "venta": 140,
+      "servicio": 0,
+      "proveedor": 0
+    },
+    {
+      "id": "armario",
+      "nombre": "Armario",
+      "desc": "Un armario de dos puertas, con sus tiradores.",
+      "mueble": true,
+      "encargo": false,
+      "maderas": [
+        "pino",
+        "roble",
+        "nogal"
+      ],
+      "pasos": [
+        "cortar",
+        "cepillar",
+        "montar",
+        "lijar",
+        "barnizar",
+        "asas"
+      ],
+      "plazo_horas": 8,
+      "paga": 0,
+      "venta": 800,
+      "servicio": 0,
+      "proveedor": 0
+    }
+  ],
+  "funeraria_propia": [
+    {
+      "id": "general",
+      "familias_min": 1,
+      "familias_max": 3,
+      "por_empleado": 1,
+      "capacidad": 2,
+      "flores_entierro": 3,
+      "flores_precio": 12,
+      "flores_venta": 30,
+      "flores_dia": 2,
+      "flores_santos": 12,
+      "sin_flores_pct": 70,
+      "atender_dia": 2,
+      "caro_pct": 160,
+      "amigo_pct": 50,
+      "prestigio_bien": 0.5,
+      "prestigio_caro": 1,
+      "prestigio_amigo": 1.5,
+      "rumor_pct": 30,
+      "turbio_pct": 35,
+      "turbio_paga": 6000,
+      "turbio_sube": 25,
+      "investigacion_baja": 3,
+      "investigacion_pct": 25,
+      "busqueda": 8,
+      "multa": 12000,
+      "precinto_dias": 5,
+      "sospecha": 15,
+      "callar_precio": 3000,
+      "callar_baja": 30,
+      "frases_almacen": [
+        "En el almacén: {ataudes}; y {flores} ramos de flores."
+      ],
+      "frases_compra": [
+        "El proveedor te trae {pieza}. Lo dejan en el almacén."
+      ],
+      "frases_flores": [
+        "Te traen diez ramos frescos: lirios, crisantemos y claveles blancos."
+      ],
+      "frases_parte": [
+        "{local}: hoy han venido {familias} familias: {hechos} entierros, {euros}."
+      ],
+      "frases_perdidas": [
+        "{n} familias no han encontrado lo que buscaban y se han ido a otra funeraria. Revisa el almacén."
+      ],
+      "frases_flores_dia": [
+        "{local}: han vendido {n} ramos de flores a quien venía a ver a los suyos, {euros}."
+      ],
+      "familias": [
+        "una mujer mayor que acaba de perder a su marido después de cincuenta años juntos",
+        "dos hermanos que no se hablaban y hoy no se separan",
+        "un hombre joven con los ojos rojos que ha perdido a su madre",
+        "una familia entera, con los niños callados, que despide al abuelo",
+        "una viuda joven que no sabe por dónde empezar"
+      ],
+      "frases_familia": [
+        "Entra {familia}. Se sientan frente a tu mesa. ¿Cómo les atiendes?"
+      ],
+      "frases_familia_bien": [
+        "Les escuchas sin prisa, les explicas cada paso y eliges con ellos lo que necesitan. Al irse, te dan las gracias de corazón."
+      ],
+      "frases_familia_caro": [
+        "Les hablas del ataúd de nogal, de las flores, del coche más elegante. Firman sin mirar el precio. Al salir, alguien murmura."
+      ],
+      "frases_familia_amigo": [
+        "Ves que no les llega y les haces un precio de amigo. No lo olvidarán, y el barrio tampoco."
+      ],
+      "frases_familia_sin": [
+        "No te queda ningún ataúd en el almacén. La familia se va a otra funeraria."
+      ],
+      "frases_atendidas": [
+        "Hoy ya has atendido a todas las familias que podías. El resto lo lleva tu plantilla."
+      ],
+      "frases_turbio": [
+        "A última hora entra alguien sin quitarse el abrigo. Habla bajo: necesita que en el entierro de mañana el ataúd lleve doble fondo, y que nadie pregunte. Paga {euros} en negro."
+      ],
+      "frases_turbio_si": [
+        "Al día siguiente el entierro sale a su hora. Nadie nota nada. El sobre ya está en tu bolsillo."
+      ],
+      "frases_turbio_no": [
+        "Le dices que aquí no se hace eso. Se va sin decir nada."
+      ],
+      "frases_turbio_sin": [
+        "Para eso hace falta un ataúd en el almacén."
+      ],
+      "frases_investigacion": [
+        "La policía entra de madrugada en {local}: alguien ha hablado de los ataúdes con doble fondo. Precintan la funeraria {dias} días, te ponen una multa de {euros} y te buscan."
+      ],
+      "frases_rumor": [
+        "Se dice por ahí que la policía hace preguntas sobre {local}."
+      ],
+      "frases_callar": [
+        "Unos sobres en los bolsillos adecuados. Las preguntas sobre la funeraria se enfrían."
+      ],
+      "frases_precinto": [
+        "{local} sigue precintada por la policía: hoy no viene nadie."
+      ],
+      "frases_apagado": [
+        "Tu propia funeraria está apagada en Opciones, en Vida, reputación y consecuencias."
+      ]
+    }
+  ],
+  "moneda": [
+    {
+      "id": "moneda",
+      "nombre": "euro",
+      "plural": "euros",
+      "simbolo": "€",
+      "decimales": 0
+    }
+  ],
+  "venta_lugares": [
+    {
+      "id": "casa",
+      "precio": true,
+      "cero_no_se_vende": true
+    },
+    {
+      "id": "negocio",
+      "precio": true,
+      "ingresos": true
+    },
+    {
+      "id": "taller_armas",
+      "precio": true
+    },
+    {
+      "id": "exportacion",
+      "precio": true
+    },
+    {
+      "id": "contrabando",
+      "precio": true
+    }
+  ],
+  "coaliciones_bandas": [
+    {
+      "id": "general",
+      "minimo_barrios": 6,
+      "barrios_tramo": 10,
+      "bandas_tramo": 3,
+      "prob_base": 25,
+      "prob_por_barrio": 3,
+      "prob_max": 85,
+      "raras_pct": 50,
+      "frecuentes_pct": 160,
+      "gran_bandas": 3,
+      "oleadas_gran": 1,
+      "llamada_extra": 4,
+      "sede_minimo_barrios": 8,
+      "sede_prob": 35,
+      "sede_fuerza_pct": 45,
+      "sede_enemigos": 2,
+      "frases_coalicion": [
+        "No es una banda: {bandas} se han aliado contra ti. Mandas en {barrios} barrios y eso les ha puesto de acuerdo. Es un asalto a gran escala: esta vez, al llamar a los tuyos, acuden más de los que suelen caber.",
+        "Una coalición: {bandas} van juntas a por lo tuyo. Con {barrios} barrios eres demasiado grande para ellas solas. Llama a tu gente: en un asalto así acuden más que de costumbre."
+      ],
+      "frases_llamada": [
+        "Es un asalto a gran escala: vienen también los que estaban con otras tareas."
+      ]
+    }
+  ],
+  "asociacion_bandas": [
+    {
+      "id": "general",
+      "inscripcion": 4000,
+      "cuota_mensual": 1200,
+      "cuota_anual": 12000,
+      "dias_mes": 30,
+      "dias_anio": 360,
+      "gracia_dias": 5,
+      "minimo_barrios": 1,
+      "fama_inscripcion": 3,
+      "respeto_inscripcion": 8,
+      "veto_dias": 30,
+      "congreso_cada": 7,
+      "congreso_hora": 21,
+      "congreso_horas": 3,
+      "congreso_dura": 2,
+      "faltas_subida": 2,
+      "subida_pct": 25,
+      "cuota_max_pct": 200,
+      "acuerdo_base": 45,
+      "acuerdo_respeto": 0.4,
+      "acuerdo_por_barrio": 1.5,
+      "acuerdo_fondo": 10,
+      "acuerdo_min": 5,
+      "acuerdo_max": 95,
+      "tregua_dias": 10,
+      "no_agresion_dias": 14,
+      "no_agresion_dificil": 15,
+      "reparto_dias": 21,
+      "reparto_dificil": 5,
+      "reparto_proteccion_pct": 20,
+      "romper_respeto": 20,
+      "romper_multa": 4000,
+      "romper_fama": 4,
+      "fondo_dias_mil": 10,
+      "fondo_retraso": 10,
+      "fondo_registro_pct": 50,
+      "escandalo_pct": 2,
+      "escandalo_busqueda": 2,
+      "escandalo_multa": 3000,
+      "escandalo_prestigio": 6,
+      "nombre": [
+        "La Mesa del Rompeolas"
+      ],
+      "lugares": [
+        "taberna_puerto"
+      ],
+      "aportes_fondo": [
+        "1000",
+        "3000",
+        "8000"
+      ],
+      "frases_entrada": [
+        "Por una puerta del fondo de {lugar} se baja a la trastienda: una mesa larga, humo, una silla para cada banda y un libro de actas. Aquí se reúne {asociacion}."
+      ],
+      "frases_inscripcion": [
+        "Firmas en el libro de {asociacion} y pagas {euros}. Desde hoy, {banda} se sienta a la mesa con las demás. La cuota está pagada hasta el {dia}."
+      ],
+      "frases_cuota": [
+        "{asociacion} cobra la cuota: {euros}. Pagada hasta el {dia}."
+      ],
+      "frases_impago": [
+        "{asociacion} te reclama la cuota, {euros}, y no hay con qué pagarla. Si no la pagas antes del {dia}, te echan."
+      ],
+      "frases_expulsion": [
+        "{asociacion} te ha echado por no pagar. Las demás bandas te respetan menos, y no te dejarán volver hasta el {dia}."
+      ],
+      "frases_baja": [
+        "Te das de baja de {asociacion}. Te despiden sin una palabra; los acuerdos que tenías se acaban."
+      ],
+      "frases_congreso_hoy": [
+        "Hoy a las {hora} hay congreso de {asociacion} en {lugar}."
+      ],
+      "frases_congreso": [
+        "Empieza el congreso. Los jefes de cada banda se sientan alrededor de la mesa y alguien cierra la puerta con llave. Se lee el acta del último y se abre el turno de propuestas.",
+        "Golpe de mazo: empieza el congreso. Nadie lleva armas a la vista, pero todo el mundo sabe quién las lleva. Turno de propuestas."
+      ],
+      "frases_acuerdo_si": [
+        "Votan a mano alzada y sale adelante: {acuerdo}, hasta el {dia}."
+      ],
+      "frases_acuerdo_no": [
+        "Se miran entre ellos y lo rechazan: {acuerdo} no sale. Otra vez será."
+      ],
+      "frases_escuchar": [
+        "Escuchas sin proponer nada. Se habla de precios, de un chivato y de quién debe qué a quién. Te ven en tu silla, y eso cuenta."
+      ],
+      "frases_sin_ti": [
+        "{asociacion} se ha reunido sin ti otra vez y ha acordado subirte la cuota: no ir también se paga."
+      ],
+      "frases_rompes": [
+        "Has roto el acuerdo de {asociacion}: {acuerdo}. Te multan con {euros}, y las demás bandas te miran de otra manera."
+      ],
+      "frases_fondo": [
+        "Dejas {euros} en el fondo común de {asociacion}. Hasta el {dia}, la policía mira un poco para otro lado."
+      ],
+      "frases_fondo_ayuda": [
+        "Alguien pagado por el fondo de la asociación retrasa la primera patrulla. Tienes unos segundos de más."
+      ],
+      "frases_escandalo": [
+        "Sale a la luz el fondo de sobornos de {asociacion}: la policía va a por las bandas que pagaban. Te buscan, te multan con {euros} y tu nombre sale en los periódicos."
       ]
     }
   ]

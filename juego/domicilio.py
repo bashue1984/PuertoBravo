@@ -6,6 +6,10 @@ repartidor te llama, espera un rato en la puerta y se va con el pedido.
 
 La carta está en los datos (vida.json, carta_domicilio), los tiempos y las frases en la sección domicilio, y el envío
 en las tarifas (domicilio_envio). Un mod puede cambiarlo todo.
+
+El pedido cuenta con el reloj del juego y también con el tiempo que pasa jugando (1.8.7): si el reloj se para o va hacia
+atrás (el truco de la hora, la hora que corrige el servidor, una partida recuperada), llega igual, como mucho un poco más
+tarde de lo que le tocaba (margen_reloj), y lo que le faltaba se conserva.
 """
 from . import afecto_cotidiano as AC
 from . import estres_personas as EP
@@ -16,7 +20,7 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 
-AJ = Ajustes("domicilio", {"espera_min": 22, "espera_max": 40, "lluvia_extra": 25, "tope_cosas": 4, "espera_puerta": 20, "busqueda_max": 1, "radio_casa": 28},
+AJ = Ajustes("domicilio", {"espera_min": 22, "espera_max": 40, "lluvia_extra": 25, "tope_cosas": 4, "espera_puerta": 20, "busqueda_max": 1, "radio_casa": 28, "margen_reloj": 25},
              {"locales": [tr("Casa Paca"), tr("El Fogón de Lola"), tr("Bocatería La Esquina"), tr("Asador El Puerto"), tr("La Cazuela"), tr("Pollos Remigio"), tr("Wok del Muelle")],
               "frases_pedido": [tr("{local}, dígame. Apuntado: {cosas}. En unos {minutos} minutos lo tiene en {casa}."),
                                 tr("{local}. Marchando: {cosas}. Tardamos unos {minutos} minutos, que hoy hay faena."),
@@ -28,7 +32,7 @@ AJ = Ajustes("domicilio", {"espera_min": 22, "espera_max": 40, "lluvia_extra": 2
               "frases_se_va": [tr("{nombre}, de {local}, se ha cansado de esperar en la puerta de {casa} y se ha llevado el pedido. No te devuelven el dinero."),
                                tr("Nadie abrió en {casa}: {nombre} se ha vuelto a {local} con tu pedido. Lo pagado, pagado está.")],
               "frases_come": [tr("Te lo tomas en la cocina, sin prisa."), tr("Cenas en el sofá, con la tele puesta."), tr("Te lo comes de pie, junto a la ventana."), tr("Pones la mesa para ti y das cuenta de todo.")]},
-             cero=("lluvia_extra", "busqueda_max"))
+             cero=("lluvia_extra", "busqueda_max", "margen_reloj"))
 
 CARTA = [
     {"id": "bocadillo", "nombre": tr("Bocadillo de calamares"), "tipo": "comida", "precio": 7, "hambre": 40, "sed": 0, "salud": 15},
@@ -90,7 +94,9 @@ class Domicilio:
         donde = self.nombre_lugar(casa) if casa else tr("tu casa")
         if d.get("estado") == "puerta":
             return tr('{nombre}, de {local}, espera en la puerta de {donde} con tu pedido.').format(nombre=(d['nombre']), local=(d['local']), donde=(donde))
-        falta = max(1, int(round(d["llega"] - self._ahora())))
+        falta = int(round(d["llega"] - self._ahora()))
+        if falta <= 1:
+            return tr('Tu pedido de {local} está a punto de llegar a {donde}.').format(local=(d['local']), donde=(donde))
         return tr('Tu pedido de {local} llega a {donde} en unos {falta} minutos.').format(local=(d['local']), donde=(donde), falta=(falta))
 
     def pedir_domicilio(self, cosas, rng=random):
@@ -108,7 +114,8 @@ class Domicilio:
         minutos = AJ.entre("espera_min", "espera_max", rng) * (1.0 + AJ("lluvia_extra") / 100.0 if self.lluvia else 1.0)
         local = rng.choice(AJ.lista("locales"))
         nombre = rng.choice(G.nombres(rng.choice("hm")))
-        j.pedido = {"casa": casa.id, "cosas": [dict(c) for c in cosas], "llega": self._ahora() + minutos, "estado": "camino", "local": local, "nombre": nombre, "total": total}
+        j.pedido = {"casa": casa.id, "cosas": [dict(c) for c in cosas], "llega": self._ahora() + minutos, "estado": "camino", "local": local, "nombre": nombre, "total": total,
+                    "minutos": minutos, "t_real": 0.0, "ult": self._ahora()}
         j.stats["pedidos"] = j.stats.get("pedidos", 0) + 1
         self.son("movil", cat="interfaz", vol=0.6)
         lista = ", ".join(c["nombre"].lower() for c in cosas)
@@ -130,7 +137,16 @@ class Domicilio:
             self.j.pedido = None
             return
         ahora = self._ahora()
-        if ahora < d["llega"]:
+        ult = d.get("ult")
+        if ult is not None and ahora < ult - 0.01:               # el reloj ha ido hacia atrás: lo que faltaba se conserva
+            atras = ult - ahora
+            d["llega"] -= atras
+            if "hasta" in d:
+                d["hasta"] -= atras
+        d["ult"] = ahora
+        d["t_real"] = d.get("t_real", 0.0) + dt                  # y el tiempo jugando, por si el reloj se para
+        margen = (1.0 + AJ("margen_reloj") / 100.0) * self.segundos_por_minuto()
+        if ahora < d["llega"] and d["t_real"] < float(d.get("minutos", AJ("espera_max"))) * margen:
             return
         casa = self._en_esa_casa(d)
         if casa is not None:
@@ -138,10 +154,11 @@ class Domicilio:
         elif d.get("estado") == "camino":
             d["estado"] = "puerta"
             d["hasta"] = ahora + AJ("espera_puerta")
+            d["t_puerta"] = d["t_real"]
             lugar = self.lug(d["casa"])
             self.son("movil", cat="interfaz")
             self.decir(AJ.frase("frases_espera", nombre=d["nombre"], local=d["local"], casa=self.nombre_lugar(lugar), minutos=AJ.entero("espera_puerta")))
-        elif ahora > d.get("hasta", ahora):
+        elif ahora > d.get("hasta", ahora) or d["t_real"] - d.get("t_puerta", d["t_real"]) >= AJ("espera_puerta") * margen:
             lugar = self.lug(d["casa"])
             self.j.pedido = None
             self.son("animo_baja", cat="interfaz", vol=0.6)

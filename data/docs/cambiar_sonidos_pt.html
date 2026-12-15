@@ -155,17 +155,17 @@ li { margin-bottom: .3em; }
 <li>Tunagem, saltos, paraquedas e mergulho: 27 sons.</li>
 <li>Armas, o tiro de cada uma: 16 sons.</li>
 <li>Combate, mira e ferimentos: 35 sons.</li>
-<li>Polícia e serviços de emergência: 37 sons.</li>
-<li>Pessoas na rua e animais: 22 sons.</li>
+<li>Polícia e serviços de emergência: 44 sons.</li>
+<li>Pessoas na rua e animais: 24 sons.</li>
 <li>Casa, cozinha e comida: 32 sons.</li>
 <li>Lojas, dinheiro e itens: 14 sons.</li>
-<li>Menus, telefone e alertas de jogos: 34 sons.</li>
+<li>Menus, telefone e alertas de jogos: 35 sons.</li>
 <li>Missões, trabalho, reputação e humor: 21 sons.</li>
 <li>Territórios e gangues: 26 sons.</li>
 <li>Jogo on-line e interpretação de personagem: 13 sons.</li>
-<li>Jogos de mesa, karaokê e torneios: 22 sons.</li>
-<li>Pesca, cassino e jogos: 39 sons.</li>
-<li>Caça-níqueis e negócios novos: 10 sons.</li>
+<li>Jogos de mesa, karaokê e torneios: 25 sons.</li>
+<li>Pesca, cassino e jogos: 42 sons.</li>
+<li>Caça-níqueis e negócios novos: 13 sons.</li>
 <li>Igrejas, missa, festas e casamentos: 22 sons.</li>
 <li>Estádio, teatro, shows, universidade e biblioteca: 34 sons.</li>
 <li>A mina, o campo e a balsa: 26 sons.</li>
@@ -177,7 +177,7 @@ li { margin-bottom: .3em; }
 <li>Família e filhos: 26 sons.</li>
 <li>Vozes interiores, estresse, gostos e testamento: 16 sons.</li>
 <li>Golpes, ofícios e encomendas: 22 sons.</li>
-<li>Ambiente e clima: 43 sons.</li>
+<li>Ambiente e clima: 45 sons.</li>
 <li>Relacionamentos, apenas com conteúdo adulto: 12 sons.</li>
 <li>Substâncias e tráfico, apenas com conteúdo adulto: 20 sons.</li>
 </ol>
@@ -303,6 +303,8 @@ li { margin-bottom: .3em; }
 <ul>
 <li><code>puerta_autobus_abrir</code>: A porta do ônibus se abre. Quando as portas do ônibus se abrem no ponto, você ouve o sopro do ar e a batida das folhas ao se dobrarem. Dura 1.50 segundos.</li>
 <li><code>puerta_autobus_cerrar</code>: A porta do ônibus se fecha. Um bipe curto, o chiado do ar e a batida das borrachas quando as portas do ônibus se fecham. Dura 1.50 segundos.</li>
+<li><code>puerta_autobus_abrir</code>: A porta do ônibus se abre. O sopro do ar e a batida das folhas dobráveis: as portas do ônibus se abrem no ponto. Dura 1.50 segundos.</li>
+<li><code>puerta_autobus_cerrar</code>: A porta do ônibus se fecha. Um bipe curto, o chiado do ar e a batida de borracha das folhas ao se juntarem: as portas do ônibus se fecham. Dura 1.50 segundos.</li>
 <li><code>choque</code>: Acidente grave. Uma pancada forte com o veículo: ele sofre danos. Dura 0.60 segundos.</li>
 <li><code>choque_leve</code>: Acidente leve. Um arranhão ou um leve impacto no veículo. Dura 0.30 segundos.</li>
 <li><code>cinturon_abrochar</code>: Afivelar o cinto. Quem está com você entra no carro e afivela o cinto: a fita e o clique da fivela, do assento dessa pessoa. Dura 0.55 segundos.</li>
@@ -312,6 +314,7 @@ li { margin-bottom: .3em; }
 <li><code>claxon_camion</code>: Caminhão buzina. O buzina de um caminhão ou ônibus. Dura 0.70 segundos.</li>
 <li><code>claxon_bici</code>: Campainha de bicicleta. Uma campainha de bicicleta. Dura 0.54 segundos.</li>
 <li><code>carga_electrica</code>: Carregar um veículo elétrico. Ao ligar seu veículo elétrico à estação de recarga, você ouve o clique do conector, um bipe curto e o zumbido suave da corrente elétrica. Dura 1.50 segundos.</li>
+<li><code>carga_electrica</code>: Carregar um veículo elétrico. O clique do conector, um bipe curto e o zumbido suave da corrente: você liga o seu veículo elétrico no poste de recarga. Dura 1.50 segundos.</li>
 <li><code>claxon</code>: Carro buzina. Você buzina ou outro motorista buzina para você. Seu motorista buzina duas vezes na chegada e seu mecânico quando deixa o veículo. Dura 0.45 segundos.</li>
 <li><code>motor_apagar</code>: Desligar o motor. Você gira a chave e o motor perde rotação até parar: você o desligou com Shift E. Ele toca em loop. Dura 1.29 segundos.</li>
 <li><code>freno_aire</code>: Freio a ar. Um estalo de válvula e o ar que escapa com força: você solta o freio da carreta, ou para com ele em uma parada da estrada. Dura 0.95 segundos.</li>
@@ -322,11 +325,13 @@ li { margin-bottom: .3em; }
 <li><code>motor_trailer</code>: Motor de carreta. Um diesel grande e grave, com o matraquear dos injetores e o assobio do turbo: a carreta com baú. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_coche</code>: Motor de carro. O motor de um carro. Ele aumenta de tom com velocidade. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_coche_electrico</code>: Motor de carro elétrico. Um zumbido limpo com um assobio agudo e um leve ruído dos pneus, sem o som da combustão. O tom sobe conforme o carro elétrico ganha velocidade. Ele toca em loop. Dura 2.00 segundos.</li>
+<li><code>motor_coche_electrico</code>: Motor de carro elétrico. Um zumbido limpo com um gemido agudo e um pouco de rolagem, sem explosões: um carro elétrico. Fica mais agudo com a velocidade. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>motor_deportivo</code>: Motor de carro esportivo. O motor de um carro esportivo, mais áspero que um carro normal. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_chopper</code>: Motor de moto custom. Dois cilindros em V que retumbam em golpes graves e desiguais: a custom Bisonte. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_electrico</code>: Motor de moto elétrica. Um zumbido limpo que sobe com a velocidade, quase sem ruído: a elétrica Voltio. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_moto</code>: Motor de motocicleta. O motor de uma motocicleta. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_autobus_electrico</code>: Motor de ônibus elétrico. O zumbido do motor elétrico do ônibus é mais grave e encorpado, com o compressor de ar ao fundo. O tom sobe com a velocidade. Ele toca em loop. Dura 2.50 segundos.</li>
+<li><code>motor_autobus_electrico</code>: Motor de ônibus elétrico. O zumbido de um motor elétrico, mais grave e largo, com o compressor de ar ao fundo: um ônibus elétrico. Fica mais agudo com a velocidade. Ele toca em loop. Dura 2.50 segundos.</li>
 <li><code>motor_nc_berlina</code>: Motor de sedã de 1928. O carro de New Calder, em 1929: quatro cilindros lentos e ásperos, mais graves que um carro de hoje, com o chacoalhar dos tuchos e da lataria. Fica mais agudo com a velocidade. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_superdeportivo</code>: Motor de superesportivo. O motor dos superesportivos, como o Zafiro Relámpago ou o Tormenta Ónice: doze cilindros finos, mais agudo e redondo que o de um esportivo. Ele toca em loop. Dura 1.00 segundos.</li>
 <li><code>motor_tractor</code>: Motor de trator. O motor de um trator, lento e barulhento. Ele toca em loop. Dura 1.00 segundos.</li>
@@ -485,9 +490,10 @@ li { margin-bottom: .3em; }
 <li><code>dolor</code>: Você foi ferido. Você sofreu danos. Dura 0.30 segundos.</li>
 </ul>
 <h3>Polícia e serviços de emergência</h3>
-<p>37 sons. Alertas de nível de procurado, sirenes e helicóptero da polícia.</p>
+<p>44 sons. Alertas de nível de procurado, sirenes e helicóptero da polícia.</p>
 <ul>
 <li><code>taller_golpe</code>: A bancada da oficina. Duas marteladas sobre aço: você encomenda armas na bancada da sua oficina, reforça uma porta ou amplia um armazém. Dura 0.90 segundos.</li>
+<li><code>estructura_cruje</code>: A estrutura range. As vigas e a laje que gemem sob o peso, com o concreto rachando: num resgate, o prédio está prestes a cair. Cada vez mais seguido; quando cai, quem ainda estiver dentro se perde. Dura 2.40 segundos.</li>
 <li><code>camilla_recoger</code>: A maca é recolhida. As rodas, as pernas que se dobram e a batida ao encaixar: você recolhe a maca com a X, com o ferido dentro ou já no pronto-socorro. Dura 1.30 segundos.</li>
 <li><code>camilla_desplegar</code>: A maca se abre. A trava, as pernas de alumínio que descem e as rodas: na ambulância, você tira a maca com a X; mais agudo, o ferido já está em cima. Dura 1.30 segundos.</li>
 <li><code>manguera</code>: A mangueira. Água sob pressão: os bombeiros apagam um fogo, ou você, com a mangueira do seu caminhão de bombeiros. Ele toca em loop. Dura 2.88 segundos.</li>
@@ -503,8 +509,11 @@ li { margin-bottom: .3em; }
 <li><code>testigo_denuncia</code>: Denunciaram você. O estalo de um rádio e dois tons que descem: a testemunha chegou à polícia, ou ligou, e a busca aumenta. Dura 1.30 segundos.</li>
 <li><code>reserva_placa</code>: Distintivo novo da reserva. O clique de um estojo e três notas que sobem: com as missões cumpridas você ganha um distintivo novo, que paga mais. Dura 1.60 segundos.</li>
 <li><code>buscando</code>: Eles estão procurando por você. Eles estão procurando por você, mas não podem vê-lo: continue assim por alguns segundos e você os afastará. Mais agudo, é o helicóptero que não consegue ver você. Dura 0.12 segundos.</li>
+<li><code>chispas_cable</code>: Faíscas de um cabo. Estalos secos em rajadas e o zumbido da corrente: num resgate, um cabo desencapado ou um quadro elétrico. Corte com Espaço; se o gás ainda estiver aberto, explode. Dura 1.30 segundos.</li>
 <li><code>pinchos</code>: Faixa de pregos. Uma viatura joga uma faixa de pregos na sua faixa: soa de onde caiu. Se você passar por cima, um pneu estoura. Dura 0.90 segundos.</li>
 <li><code>fuego_apagado</code>: Fogo apagado. O chiado do vapor e umas gotas: um fogo se apagou. Dura 1.60 segundos.</li>
+<li><code>quejido_debil</code>: Gemido fraco de um homem. Um gemido de homem quase sem voz e uma respiração trêmula: num resgate, alguém muito grave que aguenta pouco. Tire-o primeiro. Dura 2.30 segundos.</li>
+<li><code>quejido_debil_mujer</code>: Gemido fraco de uma mulher. Um gemido de mulher quase sem voz e uma respiração trêmula: num resgate, alguém muito grave que aguenta pouco. Tire-a primeiro. Dura 2.30 segundos.</li>
 <li><code>helicoptero_policia</code>: Helicóptero da polícia. No ponto mais alto, nível de procurado, o helicóptero da polícia: você o ouve chegar e circular acima. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>guardacostas</code>: Lancha patrulha da guarda costeira. Você leva contrabando por mar e foi visto: o motor da lancha patrulha e sua sirene, no lugar de onde ela vem. Afaste-se até deixar de ouvi-la. Ele toca em loop. Dura 2.32 segundos.</li>
 <li><code>taller_armas_listo</code>: Melhoria pronta. Dois sininhos de oficina: uma melhoria da sua oficina de armas está pronta. Dura 1.00 segundos.</li>
@@ -522,15 +531,20 @@ li { margin-bottom: .3em; }
 <li><code>sirena_bomberos</code>: Sirene de bombeiros. Um uivo grave que sobe e desce devagar, com a buzina: o caminhão de bombeiros que vai a um incêndio, ou o seu. Ele toca em loop. Dura 2.94 segundos.</li>
 <li><code>sirena</code>: Sirene de polícia. Uma viatura vindo atrás de você, ou a sua, se você dirige uma. Ele toca em loop. Dura 2.00 segundos.</li>
 <li><code>pd_taser</code>: Taser. Um estalo seco e um crepitar elétrico: um agente dispara o taser em você de onde está. Se acertar, você cai e não consegue se mexer por alguns segundos. Dura 1.30 segundos.</li>
+<li><code>rescate_atrapado</code>: Um homem preso sob os escombros. Uma voz de homem, abafada pelos entulhos, que pede ajuda e bate numa pedra: num resgate, um homem preso que ainda tem forças. Soa de onde ele está. Dura 2.40 segundos.</li>
+<li><code>rescate_atrapada</code>: Uma mulher presa sob os escombros. Uma voz de mulher, abafada pelos entulhos, que pede ajuda e bate numa pedra: num resgate, uma mulher presa que ainda tem forças. Soa de onde ela está. Dura 2.40 segundos.</li>
 <li><code>caza_pista</code>: Uma pista. A folha de uma caderneta, um lápis que anota e duas notas que sobem: um vizinho te deu uma pista de quem você procura por uma recompensa, e a zona do GPS se estreita. Dura 0.90 segundos.</li>
+<li><code>fuga_gas</code>: Vazamento de gás. O chiado agudo de um cano ou um botijão vazando: num resgate, gás solto. Vá até o lugar e feche com Espaço antes que saltem faíscas. Dura 1.50 segundos.</li>
 <li><code>testigo_alcanzado</code>: Você alcança a testemunha. Uma freada de solas na calçada e um ofegar assustado: você alcançou quem corria para te denunciar. Está ao seu lado: pressione Enter. Dura 1.20 segundos.</li>
 </ul>
 <h3>Pessoas na rua e animais</h3>
-<p>22 sons. Vozes sem palavras, passos alheios e o cachorro.</p>
+<p>24 sons. Vozes sem palavras, passos alheios e o cachorro.</p>
 <ul>
 <li><code>vertido</code>: Alguém joga lixo. Um barco ou um caminhão joga lixo perto da água onde você está: o motor e os sacos que caem. Soa de onde acontece. Dura 2.20 segundos.</li>
 <li><code>acecho</code>: Alguém segue você. À noite, alguém segue você a pé: um zumbido grave que cresce. Volta a soar quando ele apressa o passo e quando barra o seu caminho. Dura 1.80 segundos.</li>
+<li><code>tm_mono_aullador</code>: Bugios. Rugidos graves e ocos de vários macacos nas copas, longe: em La Espesura de Tierra Mansa, um bando de bugios. Dura 4.00 segundos.</li>
 <li><code>mascota_perro</code>: Cachorro perdido. Dois latidos e um gemido, e silêncio até os próximos: toca em loop de onde está o cachorro perdido que você procura. Aproxime-se seguindo o som. Dura 4.60 segundos.</li>
+<li><code>tm_cencerro</code>: Chocalhos. Uns chocalhos de lata que soam a cada passo de cada vaca: no campo e nas fazendas de Tierra Mansa, o rebanho caminha perto. Dura 2.60 segundos.</li>
 <li><code>mascota_entregar</code>: Devolver o animal. Um gemidinho contente e duas notas que sobem: você o devolveu a quem o perdeu. Dura 1.30 segundos.</li>
 <li><code>evento</code>: Evento de rua. Algo está acontecendo nas proximidades: um assalto, alguns membros da gangue ou uma pasta perdida. Ajudar é opcional. Dura 0.74 segundos.</li>
 <li><code>mascota_gato</code>: Gato perdido. Um miado longo e choroso, e silêncio até o próximo: toca em loop de onde está o gato perdido que você procura. Aproxime-se seguindo o som. Dura 4.20 segundos.</li>
@@ -606,10 +620,11 @@ li { margin-bottom: .3em; }
 <li><code>campanilla_tienda</code>: Sininho da porta da loja. Trabalhando atrás do balcão, entra um cliente: dois toques de sininho. Dura 0.90 segundos.</li>
 </ul>
 <h3>Menus, telefone e alertas de jogos</h3>
-<p>34 sons. Sons de interface curtos. Devem ser breves e discretos.</p>
+<p>35 sons. Sons de interface curtos. Devem ser breves e discretos.</p>
 <ul>
 <li><code>cronica_pluma</code>: A crônica é escrita. Uns traços rápidos de pena sobre o papel: algo do que aconteceu entra na crônica de Puerto Bravo. Dura 0.90 segundos.</li>
 <li><code>buho</code>: A noite cai. São nove da noite: uma coruja. Dura 1.60 segundos.</li>
+<li><code>rotativa</code>: A rotativa imprime sua exclusiva. Os rolos da gráfica ganhando velocidade, o papel correndo e a folha caindo: as provas que você deu ao seu contato da redação saem hoje na primeira página. Dura 2.60 segundos.</li>
 <li><code>notificacion</code>: Alerta. Alerta geral: uma nova missão, um destino definido ou uma mensagem. O que é é dito logo em seguida. Dura 0.54 segundos.</li>
 <li><code>gallo</code>: Amanhecer. São sete da manhã: um galo canta. Dura 1.10 segundos.</li>
 <li><code>aprender_teclas</code>: Aprender as teclas. O clique de uma tecla e duas notas suaves que sobem: você entra no modo para aprender as teclas, com Ctrl F1, ou sai dele. Dura 0.55 segundos.</li>
@@ -716,13 +731,15 @@ li { margin-bottom: .3em; }
 <li><code>radio_pirata</code>: Rádio pirata. Num servidor, quem o administra lança um evento de temporada: o dial que se move entre interferências até sintonizar a rádio pirata. Depois se diz o anúncio. Dura 1.60 segundos.</li>
 </ul>
 <h3>Jogos de mesa, karaokê e torneios</h3>
-<p>22 sons. As cartas, o dado, as peças do parchís e as peças do xadrez, as notas e as bases do karaokê, os aplausos e a vinheta dos torneios. As notas do karaokê devem se distinguir pela altura: grave, média e aguda. As bases se repetem sem corte e duram oito pulsos exatos: se você mudar uma, mantenha o ritmo dela.</p>
+<p>25 sons. As cartas, o dado, as peças do parchís e as peças do xadrez, as notas e as bases do karaokê, os aplausos e a vinheta dos torneios. As notas do karaokê devem se distinguir pela altura: grave, média e aguda. As bases se repetem sem corte e duram oito pulsos exatos: se você mudar uma, mantenha o ritmo dela.</p>
 <ul>
+<li><code>mesa_guerra</code>: A guerra, empate. Duas cartas que batem na mesa ao mesmo tempo e um rufar curto de caixa: na guerra, as duas cartas valem o mesmo e há batalha. Dura 1.00 segundos.</li>
 <li><code>aplausos</code>: Aplausos. Um bar inteiro que aplaude: você cantou bem no karaokê ou ganhou um torneio. Dura 2.60 segundos.</li>
 <li><code>mesa_cante</code>: Cantar no tute. Duas cartas que batem na mesa e duas notas que sobem: alguém canta as vinte ou as quarenta. Dura 0.90 segundos.</li>
 <li><code>mesa_carta</code>: Carta na mesa. Um roçar curto e o baque seco do papelão no feltro: alguém joga uma carta. Dura 0.30 segundos.</li>
 <li><code>mesa_repartir</code>: Distribuir as cartas. Várias cartas que deslizam pelo feltro, uma atrás da outra: distribui-se a mão. Dura 1.20 segundos.</li>
 <li><code>mesa_barajar</code>: Embaralhar. Dezenas de cartas que caem rápidas uma sobre a outra e o golpe do baralho ao ajeitá-lo: embaralha-se para começar uma partida de cartas. Dura 1.30 segundos.</li>
+<li><code>mesa_escoba</code>: Escova. Uma varrida rápida de cartas pelo pano e três notas alegres que sobem: alguém leva todas as cartas da mesa e faz escova. Dura 1.00 segundos.</li>
 <li><code>karaoke_base_2</code>: Karaokê, base de balada. Acordes longos e suaves, um baixo e um estalar de dedos: a base das baladas do karaokê. Se repete sem corte. Ele toca em loop. Dura 6.32 segundos.</li>
 <li><code>karaoke_base_3</code>: Karaokê, base de rock. Bumbo, caixa e uma guitarra distorcida: a base das músicas de rock do karaokê. Se repete sem corte. Ele toca em loop. Dura 3.81 segundos.</li>
 <li><code>karaoke_base_1</code>: Karaokê, base de rumba. Violão dedilhado, palmas e baixo, sem melodia nem letra: a base das rumbas do karaokê. Se repete sem corte. Ele toca em loop. Dura 4.80 segundos.</li>
@@ -736,17 +753,21 @@ li { margin-bottom: .3em; }
 <li><code>parchis_come</code>: Parchís, capturar. Uma batida de peça contra peça e outra que se afasta rolando: alguém captura uma peça e a manda para casa. Dura 1.10 segundos.</li>
 <li><code>parchis_casa</code>: Parchís, chegar à meta. Uma peça que entra e um arpejo curto que sobe: uma peça chega à meta. Dura 1.00 segundos.</li>
 <li><code>torneo_anuncio</code>: Torneio. Um rufar curto e três notas de trompete que sobem: o rádio anuncia um torneio ou começa um. Dura 1.50 segundos.</li>
+<li><code>truco_canto</code>: Um canto no truco. Um tapa na mesa e uma batida de metais enérgica: no truco, alguém canta truco, envido ou flor. Dura 0.70 segundos.</li>
 <li><code>abucheos</code>: Vaias. Vozes graves que descem num longo «uuuh» e um assobio: o karaokê não foi bem. Dura 2.20 segundos.</li>
 <li><code>ajedrez_captura</code>: Xadrez, capturar. Dois toques de madeira, um contra o outro, e uma peça que sai deslizando: uma peça é capturada. Dura 0.70 segundos.</li>
 <li><code>ajedrez_mueve</code>: Xadrez, mover peça. Um toque grave de madeira com feltro: uma peça pousa na sua casa. Dura 0.35 segundos.</li>
 <li><code>ajedrez_jaque</code>: Xadrez, xeque. Duas badaladas de aviso, a segunda mais aguda: um rei está em xeque. Dura 1.00 segundos.</li>
 </ul>
 <h3>Pesca, cassino e jogos</h3>
-<p>39 sons. Pesca e jogos de casino, feiras e ginásio.</p>
+<p>42 sons. Pesca e jogos de casino, feiras e ginásio.</p>
 <ul>
 <li><code>diana_ok</code>: Alvo atingido. Você acertou um alvo na galeria de tiro. Dura 0.20 segundos.</li>
 <li><code>diana</code>: Alvo de tiro. Um alvo aparece: atire na direção do som. Dura 0.25 segundos.</li>
 <li><code>silbato</code>: Apito de partida. Começa uma corrida esportiva. Dura 0.60 segundos.</li>
+<li><code>bingo_premio</code>: Bingo, prêmio. Um aplauso curto de todo o salão e uns sininhos: você ganhou a linha ou o bingo. Dura 1.50 segundos.</li>
+<li><code>bingo_bola</code>: Bingo, sai uma bola. O globo que gira com as bolas dentro e uma bola que cai na bandeja: sai um número novo no bingo. Dura 1.00 segundos.</li>
+<li><code>bingo_tienes</code>: Bingo, você tem. Duas notas suaves e claras, a segunda mais aguda: com esse número você tem linha ou bingo. Grite. Dura 0.50 segundos.</li>
 <li><code>bolos_rodar</code>: Boliche, a bola rola. A bola vai pela pista em direção aos pinos, do lado para onde você a jogou. Dura 1.30 segundos.</li>
 <li><code>bolos_pleno</code>: Boliche, os pinos caem. Os pinos caem: quanto mais, mais forte. Dura 0.90 segundos.</li>
 <li><code>caza_reclamo</code>: Caça, chamariz. Você usa o chamariz para atrair os animais que respondem a ele. Dura 0.70 segundos.</li>
@@ -785,11 +806,14 @@ li { margin-bottom: .3em; }
 <li><code>basura_sacar</code>: Tirar lixo da água. Você recolhe uma peça de lixo da água: o chapinhar e a água que escorre. Dura 1.00 segundos.</li>
 </ul>
 <h3>Caça-níqueis e negócios novos</h3>
-<p>10 sons. Os caça-níqueis de cada lugar (os rolos, o prêmio, o grande jackpot e a roda da fortuna) e o que soa nos negócios novos: o lava-rápido, o cinema, a gráfica, o despachante, o fliperama e a sua rádio.</p>
+<p>13 sons. Os caça-níqueis de cada lugar (os rolos, o prêmio, o grande jackpot e a roda da fortuna) e o que soa nos negócios novos: o lava-rápido, o cinema, a gráfica, o despachante, o fliperama e a sua rádio.</p>
 <ul>
 <li><code>imprenta_billetes</code>: A gráfica à noite. O golpe da prensa e a folha que sai, uma e outra vez: a gráfica começa a trabalhar. Dura 3.00 segundos.</li>
 <li><code>rueda_fortuna</code>: A roda da fortuna. A roda gira com sua catraca, vai freando e para numa casa. Dura 3.40 segundos.</li>
 <li><code>emisora_sintonia</code>: A vinheta da sua rádio. Cinco notas com seu acorde, como no rádio: começa o seu programa. Dura 2.30 segundos.</li>
+<li><code>tragaperras_capitulo</code>: Caça-níqueis com história, capítulo completo. Uma fanfarra curta de máquina, notas que sobem e um acorde final com sininhos: você completou um capítulo da história. Dura 2.00 segundos.</li>
+<li><code>tragaperras_cofre</code>: Caça-níqueis com história, o cofre. A trava, a tampa de madeira que range ao abrir e as moedas que brilham lá dentro: você abre um cofre da história do caça-níqueis. Dura 1.00 segundos.</li>
+<li><code>tragaperras_pista</code>: Caça-níqueis com história, uma pista. Um clinc metálico da máquina e um acorde de mistério que fica flutuando: a história do caça-níqueis avança. Dura 0.60 segundos.</li>
 <li><code>tragaperras_bote</code>: Caça-níqueis, o grande jackpot ou giros grátis. Sinos que não param, uma sirene e uma chuva de moedas: o Grande Jackpot, ou três estrelas com seus giros grátis. Dura 3.20 segundos.</li>
 <li><code>tragaperras_giro</code>: Caça-níqueis, os rolos. Você faz uma jogada: os rolos chacoalham depressa e param um após o outro com um golpe seco. Dura 1.70 segundos.</li>
 <li><code>tragaperras_premio</code>: Caça-níqueis, prêmio. Uma jogada que paga: sininhos que sobem e as moedas que caem na bandeja. Dura 1.50 segundos.</li>
@@ -1079,15 +1103,17 @@ li { margin-bottom: .3em; }
 <li><code>go_rebobinar</code>: Voltar a gravação. Um rangido que sobe rápido: você volta ou avança uma gravação na tela de escuta do detetive. Dura 0.40 segundos.</li>
 </ul>
 <h3>Ambiente e clima</h3>
-<p>43 sons. Longos loops que tocam ao fundo em cada bairro, com chuva e à noite, e sons únicos que aparecem de vez em quando ao seu redor.</p>
+<p>45 sons. Longos loops que tocam ao fundo em cada bairro, com chuva e à noite, e sons únicos que aparecem de vez em quando ao seu redor.</p>
 <ul>
 <li><code>niebla_sirena</code>: A sirene da balsa na neblina. Um bramido grave e longo, pelo lado do mar: com neblina, os barcos avisam onde estão. Dura 3.00 segundos.</li>
 <li><code>amb_campo</code>: Ambiente campestre. Você está no campo: pássaros e sinos. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_rv_fundicion</code>: Ambiente da fundição fechada, em Rocaviva. Você está no Barrio del Horno de Rocaviva: o vento dentro de um galpão enorme e vazio, uma chapa solta que bate numa viga e gotas que caem do teto. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_rv_embalse</code>: Ambiente da represa, em Rocaviva. Você está junto à represa de Peñanegra: a água lambe a margem, a barragem zumbe ao longe e, às vezes, soa bem baixinho um sino. Ele toca em loop. Dura 11.70 segundos.</li>
 <li><code>amb_nc_muelles</code>: Ambiente das docas, em New Calder. Você está nas docas de New Calder, em 1929: a água batendo nas estacas, a corrente de um guindaste, gaivotas e, às vezes, a sirene distante de um vapor. Ele toca em loop. Dura 16.00 segundos.</li>
+<li><code>amb_tm_dunas</code>: Ambiente das dunas, em Tierra Mansa. Você está em Las Dunas de Arenisca: vento seco que vai e vem, areia que se arrasta e, de vez em quando, o zumbido grave da areia que canta. Ele toca em loop. Dura 12.00 segundos.</li>
 <li><code>amb_rv_cantera</code>: Ambiente das pedreiras, em Rocaviva. Você está em Las Canteras de Rocaviva: o vento assobia entre os cortes de pedra, rolam seixos e, muito longe, soa um cinzel. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_nc_gull</code>: Ambiente de Gull Point, em New Calder. Você está no calçadão de New Calder, em 1929: as ondas, um realejo de parque tocando a sua valsa, gente passeando e risadas. Ele toca em loop. Dura 12.00 segundos.</li>
+<li><code>amb_tm_selva</code>: Ambiente de La Espesura, em Tierra Mansa. Você está em La Espesura: ar úmido, insetos, pássaros de muitos tipos, o gotejar das folhas, bugios muito longe e algum aguaceiro sobre as copas. Ele toca em loop. Dura 14.00 segundos.</li>
 <li><code>amb_mar</code>: Ambiente de mar aberto. Você está no mar, longe da costa. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_montana</code>: Ambiente de montanha. Você está nas montanhas: vento. Ele toca em loop. Dura 9.70 segundos.</li>
 <li><code>amb_nc_irpinia</code>: Ambiente de Piccola Irpinia, em New Calder. Você está no bairro italiano de New Calder, em 1929: paralelepípedos, um bandolim ao longe, vozes nas janelas e uma carroça puxada a cavalo passando. Ele toca em loop. Dura 12.00 segundos.</li>

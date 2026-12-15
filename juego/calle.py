@@ -13,6 +13,7 @@ import random
 from . import gente as G
 from . import mundo as M
 from . import noqueo
+from . import policia_mapa as PM
 from .entidades import Objeto, Persona, Vehiculo
 from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
 
@@ -26,11 +27,11 @@ _AJUSTES = {
     "helicoptero_nivel": 5, "helicoptero_llega": 20, "helicoptero_salud": 260, "helicoptero_altura": 40, "helicoptero_radio": 45,
     "helicoptero_pierde": 8, "helicoptero_busca": 35, "helicoptero_reconoce": 4, "helicoptero_vuelve": 90,
     "helicoptero_dano_minimo": 40, "helicoptero_multa": 2000,
-    "disparos_cada": 5, "disparos_nivel_max": 2,
+    "disparos_cada": 5, "disparos_nivel_max": 2, "ventaja_mision": 20,
 }
 # Los que pueden valer cero: una probabilidad a cero apaga esa parte, y cero patrullas es ninguna.
 _CERO = ("grito_prob", "parejas", "municion_prob", "arma_prob", "patrullas", "patrullas_noche", "auxilio_prob", "ambulancia_prob",
-         "rendicion_dinero", "helicoptero_multa", "helicoptero_dano_minimo", "disparos_cada")
+         "rendicion_dinero", "helicoptero_multa", "helicoptero_dano_minimo", "disparos_cada", "ventaja_mision")
 _LISTAS = {
     "frases_huye": [tr("{quien} sale corriendo."), tr("{quien} grita y echa a correr."), tr("{quien} huye calle abajo."), tr("{quien} se asusta y corre.")],
     "frases_huyen": [tr("{n} personas salen corriendo."), tr("La gente huye: {n} personas echan a correr."), tr("{n} personas gritan y se dispersan.")],
@@ -41,6 +42,7 @@ _LISTAS = {
                      "movil", "compras_ropa", "casa_alquiler", "agua_sequia", "ricos_jefes", "familia", "hijos", "coches", "musica", "mar_playa", "puerto"],
     "frases_auxilio": [tr("¡Policía! ¡Suelta el arma!"), tr("¡Alto, policía!"), tr("¡Quieto ahí! ¡Policía!")],
     "frases_rendicion": [tr("¡Las manos donde yo las vea! ¡No te muevas!"), tr("¡Quiet[o|a]! ¡Al suelo, despacio!"), tr("¡No hagas ninguna tontería! ¡Las manos arriba!")],
+    "frases_ventaja_mision": [tr("Tienes unos {segundos} segundos de ventaja antes de que la policía vuelva a buscarte: aprovéchalos para alejarte.")],
     "megafono": [tr("Le tenemos localizado. Deténgase y salga con las manos en alto."), tr("Aquí la policía. No tiene escapatoria: ríndase."),
                  tr("Le habla la policía. Tire el arma y quédese donde está."), tr("Le vemos desde el aire. No empeore las cosas: entréguese.")],
     "helicoptero_sin_techo": ["monumento", "salida", "pesca", "muelle", "embarcadero", "carrera", "helipuerto", "tesoro", "tranvia", "taxi", "feria"],
@@ -545,6 +547,7 @@ class Calle:
         o = Objeto(tipo, tr('{nombre} en el suelo').format(nombre=(a['nombre'])) if tipo == "arma" else tr('Munición de {nombre}').format(nombre=(a['nombre'])), x, y)
         o.arma = a["id"]
         o.valor = balas
+        o.tag = "botin"                                          # lo que suelta un caído: se recoge solo tras caer tú (despejar_escena)
         self.objetos.append(o)
         return o
 
@@ -582,7 +585,7 @@ class Calle:
         if not self.patrullas_activas() or self.j.estrellas or self.transicion:
             return
         quiero = int(aj("patrullas_noche" if self.es_noche() else "patrullas")) + self.mc_patrullas()      # el verano, las fiestas y las noticias (mundo_cuenta.py)
-        quiero = max(0, quiero + self.po_patrullas())             # lo que ha decidido el ayuntamiento (politica.py)
+        quiero = PM.con_densidad(self.mundo, max(0, quiero + self.po_patrullas() + self.sis.estilos.patrullas_aqui()))      # y los barrios que refuerzas de comisario (estilos.py)      # lo que ha decidido el ayuntamiento (politica.py) y la policía de aquí
         if sum(1 for v in self.vehiculos if getattr(v, "ronda", False) and not v.muerto) >= quiero:
             return
         self._crear_patrulla(*self.pos(), ronda=True)
@@ -765,6 +768,8 @@ class Calle:
             self._romper_rendicion(tr("Te has movido: se acabó la rendición."))
             return
         r["t"] += dt
+        if self.sis.policia_equipo.rendicion(r):                 # el agente no llega hasta ti: al rato, otro te esposa
+            return
         if r["t"] > 50 and not self._agentes_cerca(90):
             self.rendido = None
             self.decir(tr("Nadie viene a detenerte. Bajas las manos."))
@@ -795,7 +800,7 @@ class Calle:
 
     # ------------------------------------------------------------------ 8. helicóptero de la policía
     def heli_activo(self):
-        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and self.mundo.policia and self.mundo.tipo != "mar" \
+        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and PM.actua_en(self.mundo, "helicoptero") \
             and not self.sv_policia_comun() and "helicoptero" in self.modelos
 
     def heli_te_tiene(self):

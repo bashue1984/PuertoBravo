@@ -1,73 +1,1280 @@
 {
   "vehiculos": [
-    {"id": "utilitario", "nombre": "Brisa utilitario", "vel_max": 24, "acel": 6.0, "freno": 14, "salud": 100, "motor": "motor_coche", "tono": 1.1, "valor": 400, "precio": 2500, "desc": "Pequeño, lento y fácil de aparcar."},
-    {"id": "sedan", "nombre": "Atlas sedán", "vel_max": 28, "acel": 7.0, "freno": 14, "salud": 120, "motor": "motor_coche", "tono": 0.95, "valor": 800, "precio": 5000, "desc": "Una berlina cómoda y equilibrada."},
-    {"id": "furgoneta", "nombre": "Furgoneta Mulo", "vel_max": 22, "acel": 5.0, "freno": 11, "salud": 160, "motor": "motor_furgoneta", "tono": 1.0, "valor": 600, "precio": 4500, "desc": "Lenta y dura como una piedra."},
-    {"id": "todoterreno", "nombre": "Roca cuatro por cuatro", "vel_max": 26, "acel": 6.5, "freno": 12, "salud": 180, "motor": "motor_furgoneta", "tono": 1.15, "valor": 1500, "precio": 9000, "desc": "Aguanta golpes y no se frena fuera del asfalto."},
-    {"id": "deportivo", "nombre": "Centella deportivo", "vel_max": 38, "acel": 11.0, "freno": 18, "salud": 90, "motor": "motor_deportivo", "tono": 1.0, "valor": 4000, "precio": 24000, "desc": "Rapidísimo y delicado."},
-    {"id": "lujo", "nombre": "Platino GT", "vel_max": 43, "acel": 12.5, "freno": 20, "salud": 110, "motor": "motor_deportivo", "tono": 0.85, "valor": 9000, "precio": 55000, "desc": "El gran turismo de siempre: rápido, cómodo y caro."},
-    {"id": "zafiro", "nombre": "Zafiro Relámpago", "vel_max": 46, "acel": 14.0, "freno": 22, "salud": 95, "motor": "motor_superdeportivo", "tono": 1.1, "valor": 14000, "precio": 120000, "desc": "Un superdeportivo de motor central, bajo y ancho: acelera como un avión y se pega al asfalto."},
-    {"id": "quimera", "nombre": "Quimera Doce", "vel_max": 49, "acel": 14.8, "freno": 23, "salud": 100, "motor": "motor_superdeportivo", "tono": 0.95, "valor": 18000, "precio": 175000, "desc": "Doce cilindros que se oyen tres calles más allá. Para quien quiere que lo oigan llegar."},
-    {"id": "tormenta", "nombre": "Tormenta Ónice", "vel_max": 52, "acel": 15.5, "freno": 24, "salud": 90, "motor": "motor_superdeportivo", "tono": 0.85, "valor": 24000, "precio": 240000, "desc": "El superdeportivo más rápido de la comarca, hecho a mano: después de un coche de carreras, lo más rápido que rueda por la calle."},
-    {"id": "moto", "nombre": "Moto Avispa", "vel_max": 35, "acel": 12.0, "freno": 16, "salud": 60, "motor": "motor_moto", "tono": 1.0, "valor": 900, "precio": 4000, "desc": "Acelera como un rayo, pero no te protege de nada.", "trabajo": "paqueteria"},
-    {"id": "moto_rayo", "nombre": "Rayo Negro deportiva", "vel_max": 44, "acel": 15.0, "freno": 20, "salud": 55, "motor": "motor_moto", "tono": 1.35, "valor": 3200, "precio": 16000, "deposito": 17, "desc": "Una deportiva de carenado afilado: acelera más que casi cualquier coche y frena en un palmo, pero al primer error vuelas. Con casco, mejor.", "trabajo": "paqueteria"},
-    {"id": "chopper", "nombre": "Custom Bisonte", "vel_max": 32, "acel": 9.0, "freno": 13, "salud": 85, "motor": "motor_chopper", "tono": 1.0, "valor": 2400, "precio": 11000, "deposito": 19, "desc": "Una custom de horquilla larga y manillar alto. Va sin prisa, retumbando: su motor de dos cilindros se oye llegar desde lejos."},
-    {"id": "trail", "nombre": "Trail Lince", "vel_max": 36, "acel": 11.0, "freno": 15, "salud": 75, "motor": "motor_moto", "tono": 0.85, "valor": 1900, "precio": 8500, "deposito": 22, "campo": true, "desc": "Una moto de aventura con depósito grande: tan cómoda en la carretera como en la tierra, la hierba o la arena, donde no se frena.", "trabajo": "paqueteria"},
-    {"id": "ciclomotor", "nombre": "Ciclomotor Hormiga de reparto", "vel_max": 15, "acel": 5.5, "freno": 11, "salud": 40, "motor": "motor_moto", "tono": 1.75, "valor": 200, "precio": 900, "deposito": 6, "desc": "Un ciclomotor pequeño con su caja de reparto atrás. Lento y barato, gasta casi nada y cabe en cualquier sitio.", "trabajo": "paqueteria"},
-    {"id": "moto_electrica", "nombre": "Voltio eléctrica", "vel_max": 34, "acel": 13.0, "freno": 16, "salud": 55, "motor": "motor_electrico", "tono": 1.0, "valor": 1600, "precio": 9800, "deposito": 10, "electrico": true, "desc": "Una moto eléctrica: no ruge, solo zumba, así que la gente casi no la oye llegar. La batería se carga en los surtidores, como el combustible.", "trabajo": "paqueteria"},
-    {"id": "camion", "nombre": "Camión Titán", "vel_max": 18, "acel": 3.5, "freno": 9, "salud": 300, "motor": "motor_camion", "tono": 1.0, "valor": 1200, "claxon": "claxon_camion", "trabajo": "camion", "desc": "Un mastodonte: lento, pero lo aplasta todo. Con la tecla J haces transportes entre localidades."},
-    {"id": "trailer", "nombre": "Tráiler Mastín con caja", "vel_max": 17, "acel": 2.6, "freno": 8, "salud": 380, "motor": "motor_trailer", "tono": 1.0, "valor": 2500, "claxon": "claxon_trompeta", "deposito": 400, "trailer": true, "solo_sin_conexion": true, "desc": "Una cabeza tractora con litera y una caja de trece metros. Motor diésel, bocina de aire y freno de aire. Cargado, acelera y frena mucho peor: en las cuestas se nota. Se compra en las centrales de cargas, donde te dan encargos."},
-    {"id": "taxi", "nombre": "Taxi", "vel_max": 27, "acel": 7.0, "freno": 14, "salud": 130, "motor": "motor_coche", "tono": 1.0, "valor": 700, "trabajo": "taxi", "desc": "Con un taxi puedes hacer carreras de pasajeros pulsando la tecla J."},
-    {"id": "taxi_electrico", "nombre": "Taxi eléctrico", "vel_max": 29, "acel": 8.5, "freno": 14, "salud": 130, "motor": "motor_coche_electrico", "tono": 1.0, "valor": 900, "deposito": 60, "electrico": true, "solo_sin_conexion": true, "trabajo": "taxi", "desc": "Un taxi eléctrico: arranca con fuerza y casi no se oye. Como con cualquier taxi, con la tecla J haces carreras de pasajeros. Se alquila en las paradas de taxis."},
-    {"id": "patrulla", "nombre": "Coche patrulla", "vel_max": 33, "acel": 9.5, "freno": 17, "salud": 150, "motor": "motor_coche", "tono": 1.2, "valor": 0, "trabajo": "vigilante", "sirena": "sirena", "desc": "Un coche de policía. Robarlo no pasa desapercibido. Con J persigues sospechosos."},
-    {"id": "descapotable", "nombre": "Brisa Cabrio descapotable", "vel_max": 31, "acel": 8.5, "freno": 15, "salud": 95, "motor": "motor_coche", "tono": 1.25, "valor": 1800, "precio": 9500, "desc": "Para pasear por la playa con el viento en la cara."},
-    {"id": "coche_electrico", "nombre": "Voltio Sereno", "vel_max": 34, "acel": 10.5, "freno": 15, "salud": 115, "motor": "motor_coche_electrico", "tono": 1.05, "valor": 2400, "precio": 16000, "deposito": 75, "electrico": true, "solo_sin_conexion": true, "desc": "La berlina eléctrica de la casa Voltio, para cinco: arranca con fuerza, no ruge, solo zumba, y la gente casi no la oye llegar. La batería se carga en el punto de carga de las gasolineras o, durmiendo, en el garaje de casa."},
-    {"id": "pickup", "nombre": "Mulo Pickup", "vel_max": 25, "acel": 6.0, "freno": 12, "salud": 170, "motor": "motor_furgoneta", "tono": 1.1, "valor": 900, "precio": 6000, "desc": "La camioneta de campo: resistente y sin pretensiones."},
-    {"id": "limusina", "nombre": "Limusina Platino", "vel_max": 26, "acel": 5.5, "freno": 11, "salud": 160, "motor": "motor_coche", "tono": 0.8, "valor": 5000, "precio": 40000, "desc": "Larguísima, pesada y con minibar."},
-    {"id": "autobus", "nombre": "Autobús urbano", "vel_max": 19, "acel": 3.8, "freno": 9, "salud": 280, "motor": "motor_camion", "tono": 1.15, "valor": 0, "claxon": "claxon_camion", "trabajo": "autobus", "desc": "Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan."},
-    {"id": "autobus_electrico", "nombre": "Autobús urbano eléctrico", "vel_max": 20, "acel": 4.2, "freno": 9, "salud": 280, "motor": "motor_autobus_electrico", "tono": 1.0, "valor": 0, "claxon": "claxon_trompeta", "deposito": 350, "electrico": true, "solo_sin_conexion": true, "trabajo": "autobus", "desc": "El autobús de la línea, pero eléctrico: suave al arrancar y casi sin ruido. Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan. Se coge en las estaciones de autobuses."},
-    {"id": "ambulancia", "nombre": "Ambulancia", "vel_max": 29, "acel": 7.5, "freno": 14, "salud": 170, "motor": "motor_furgoneta", "tono": 1.2, "valor": 0, "trabajo": "ambulancia", "sirena": "sirena_ambulancia", "desc": "Con la tecla J recoges heridos y los llevas al hospital contrarreloj."},
-    {"id": "bomberos", "nombre": "Camión de bomberos", "vel_max": 23, "acel": 4.5, "freno": 10, "salud": 320, "motor": "motor_camion", "tono": 1.1, "valor": 0, "claxon": "claxon_camion", "sirena": "sirena_bomberos", "desc": "Enorme, rojo y con sirena. Con la tecla J acudes a apagar incendios, y con la X abres la manguera.", "trabajo": "bomberos"},
-    {"id": "quad", "nombre": "Quad Cangrejo", "vel_max": 27, "acel": 9.0, "freno": 13, "salud": 70, "motor": "motor_moto", "tono": 0.8, "valor": 700, "precio": 3500, "desc": "Cuatro ruedas gordas para la playa y el campo."},
-    {"id": "cross", "nombre": "Moto de cross Tábano", "vel_max": 37, "acel": 13.0, "freno": 16, "salud": 55, "motor": "motor_moto", "tono": 1.2, "valor": 1100, "precio": 5500, "desc": "La moto más rápida. Un golpe serio y se acabó.", "trabajo": "paqueteria"},
-    {"id": "tractor", "nombre": "Tractor", "vel_max": 11, "acel": 3.0, "freno": 8, "salud": 220, "motor": "motor_tractor", "tono": 1.0, "valor": 900, "claxon": "claxon_camion", "desc": "Lento como él solo, pero pasa por encima de lo que sea."},
-    {"id": "furgon_asalto", "nombre": "Furgón de la Unidad Borrasca", "vel_max": 27, "acel": 6.5, "freno": 13, "salud": 320, "motor": "motor_furgoneta", "tono": 0.85, "valor": 0, "claxon": "claxon_camion", "sirena": "sirena", "desc": "El furgón oscuro de la unidad de asalto de la policía. Solo sale con el nivel de búsqueda más alto, y dentro vienen tres agentes con fusil."},
-    {"id": "blindado", "nombre": "Furgón blindado", "vel_max": 20, "acel": 4.0, "freno": 10, "salud": 400, "motor": "motor_camion", "tono": 1.2, "valor": 0, "claxon": "claxon_camion", "desc": "Transporta el dinero de los bancos. Si lo revientas, suelta una fortuna, y toda la policía irá a por ti."},
-    {"id": "lancha", "nombre": "Lancha neumática", "barco": true, "vel_max": 14, "acel": 4.0, "freno": 5, "salud": 80, "motor": "motor_lancha", "tono": 0.9, "valor": 0, "precio": 3000, "desc": "Una lancha sencilla para moverse por la bahía.", "trabajo": "mensajeria"},
-    {"id": "moto_agua", "nombre": "Moto de agua", "barco": true, "vel_max": 22, "acel": 9.0, "freno": 7, "salud": 50, "motor": "motor_lancha", "tono": 1.3, "valor": 0, "precio": 6000, "desc": "Rápida y muy ágil, pero frágil.", "trabajo": "mensajeria"},
-    {"id": "pesquero", "nombre": "Pesquero Virgen del Carmen", "barco": true, "vel_max": 9, "acel": 2.0, "freno": 3, "salud": 250, "motor": "motor_barco", "tono": 1.0, "valor": 0, "precio": 9000, "desc": "Lento y robusto. Un barco de trabajo de toda la vida.", "trabajo": "mensajeria"},
-    {"id": "lancha_rapida", "nombre": "Lancha rápida Marlín", "barco": true, "vel_max": 27, "acel": 8.0, "freno": 7, "salud": 120, "motor": "motor_lancha", "tono": 0.7, "valor": 0, "precio": 18000, "desc": "La embarcación más veloz del Mar de Poniente.", "trabajo": "mensajeria"},
-    {"id": "velero", "epoca": "siempre", "nombre": "Velero Brisa del Sur", "barco": true, "vel_max": 8, "acel": 1.5, "freno": 2, "salud": 140, "motor": "motor_barco", "tono": 0.7, "valor": 0, "precio": 14000, "desc": "Un velero tranquilo con motor auxiliar. Para pescar sin prisa."},
-    {"id": "yate", "nombre": "Yate Reina del Sur", "barco": true, "vel_max": 16, "acel": 3.0, "freno": 4, "salud": 300, "motor": "motor_barco", "tono": 1.3, "valor": 0, "precio": 90000, "desc": "Veinte metros de lujo flotante. Solo para quien ya lo tiene todo."},
-    {"id": "helicoptero", "nombre": "Helicóptero Colibrí", "vuela": true, "vel_max": 46, "acel": 7.0, "freno": 9, "salud": 140, "motor": "motor_helicoptero", "tono": 1.0, "valor": 0, "precio": 120000, "desc": "Vuela por encima de edificios y tráfico. Se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."},
-    {"id": "avioneta", "nombre": "Avioneta Gaviota", "vuela": true, "vel_max": 68, "acel": 9.0, "freno": 6, "salud": 120, "motor": "motor_avioneta", "tono": 1.0, "valor": 0, "precio": 95000, "desc": "Más rápida que el helicóptero y más barata. Vuela por encima de edificios y tráfico, se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."},
-    {"id": "bici", "epoca": "siempre", "nombre": "Bicicleta", "vel_max": 9, "acel": 4.0, "freno": 10, "salud": 30, "motor": "motor_bici", "tono": 1.0, "valor": 40, "precio": 150, "claxon": "claxon_bici", "desc": "Silenciosa, lenta y ecológica. No necesita llave.", "trabajo": "paqueteria"},
-    {"id": "scooter", "nombre": "Scooter Abeja", "vel_max": 18, "acel": 6.0, "freno": 12, "salud": 45, "motor": "motor_moto", "tono": 1.5, "valor": 250, "precio": 1200, "desc": "El ciclomotor de los repartidores.", "trabajo": "paqueteria"},
-    {"id": "buggy", "nombre": "Buggy Duna", "vel_max": 30, "acel": 9.5, "freno": 14, "salud": 100, "motor": "motor_moto", "tono": 0.65, "valor": 1400, "precio": 7000, "desc": "Ligero y rápido, ideal para la playa y el campo."},
-    {"id": "carreras", "nombre": "Fórmula Centella", "vel_max": 54, "acel": 16.0, "freno": 26, "salud": 70, "motor": "motor_deportivo", "tono": 1.35, "valor": 20000, "precio": 150000, "desc": "Un coche de carreras de verdad. Lo más rápido que rueda, y lo más frágil."},
-    {"id": "monster", "nombre": "Monster Titán", "vel_max": 24, "acel": 6.0, "freno": 11, "salud": 400, "motor": "motor_camion", "tono": 1.35, "valor": 6000, "precio": 30000, "claxon": "claxon_camion", "desc": "Ruedas de dos metros. Pasa por encima de casi todo."},
-    {"id": "caravana", "nombre": "Autocaravana Nómada", "vel_max": 20, "acel": 4.0, "freno": 9, "salud": 190, "motor": "motor_furgoneta", "tono": 0.9, "valor": 3000, "precio": 22000, "desc": "Una casa con ruedas. Lenta, pero muy resistente."},
-    {"id": "grua", "nombre": "Grúa municipal", "vel_max": 19, "acel": 4.0, "freno": 9, "salud": 260, "motor": "motor_camion", "tono": 1.1, "valor": 1500, "claxon": "claxon_camion", "desc": "La grúa que se lleva los coches mal aparcados. Con la tecla J haces el servicio.", "trabajo": "grua"},
-    {"id": "funebre", "nombre": "Coche fúnebre", "vel_max": 23, "acel": 5.0, "freno": 11, "salud": 150, "motor": "motor_coche", "tono": 0.75, "valor": 1200, "desc": "Nadie tiene prisa cuando va en uno de estos."},
-    {"id": "heladero", "nombre": "Furgoneta de helados", "vel_max": 20, "acel": 4.5, "freno": 10, "salud": 150, "motor": "motor_furgoneta", "tono": 1.1, "valor": 800, "claxon": "claxon_helados", "trabajo": "helados", "desc": "Con la tecla J haces la ruta del heladero. El claxon es una musiquilla."},
-    {"id": "remolcador", "nombre": "Remolcador Hércules", "barco": true, "vel_max": 10, "acel": 2.5, "freno": 4, "salud": 420, "motor": "motor_barco", "tono": 0.8, "valor": 0, "precio": 20000, "trabajo": "mensajeria", "desc": "Un tanque flotante. Lento e indestructible."},
-    {"id": "catamaran", "nombre": "Catamarán Alisio", "barco": true, "vel_max": 20, "acel": 5.0, "freno": 5, "salud": 160, "motor": "motor_lancha", "tono": 0.6, "valor": 0, "precio": 45000, "trabajo": "mensajeria", "desc": "Rápido, estable y elegante."},
-    {"id": "ferro_regional", "ferroviario": true, "nombre": "Tren regional eléctrico", "vel_max": 33.333333, "acel": 0.8, "freno": 1.0, "salud": 1200, "motor": "tranvia", "tono": 0.7, "valor": 0, "claxon": "tren_silbato", "desc": "El tren que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."},
-    {"id": "ferro_tranvia", "ferroviario": true, "nombre": "Tranvía articulado", "vel_max": 13.888889, "acel": 1.1, "freno": 1.3, "salud": 700, "motor": "tranvia", "tono": 1.0, "valor": 0, "claxon": "tranvia_campana", "desc": "El tranvía que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."},
-    {"id": "ferro_mercancias", "ferroviario": true, "nombre": "Tren de mercancías", "vel_max": 25, "acel": 0.25, "freno": 0.45, "salud": 1800, "motor": "motor_locomotora", "tono": 1.0, "valor": 0, "claxon": "tren_silbato", "desc": "El tren de mercancías que has sacado de la línea con el truco de volar. Conserva su servicio y carga al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."}
+    {
+      "id": "utilitario",
+      "nombre": "Brisa utilitario",
+      "vel_max": 24,
+      "acel": 6.0,
+      "freno": 14,
+      "salud": 100,
+      "motor": "motor_coche",
+      "tono": 1.1,
+      "valor": 400,
+      "precio": 2500,
+      "desc": "Pequeño, lento y fácil de aparcar."
+    },
+    {
+      "id": "sedan",
+      "nombre": "Atlas sedán",
+      "vel_max": 28,
+      "acel": 7.0,
+      "freno": 14,
+      "salud": 120,
+      "motor": "motor_coche",
+      "tono": 0.95,
+      "valor": 800,
+      "precio": 5000,
+      "desc": "Una berlina cómoda y equilibrada."
+    },
+    {
+      "id": "furgoneta",
+      "nombre": "Furgoneta Mulo",
+      "vel_max": 22,
+      "acel": 5.0,
+      "freno": 11,
+      "salud": 160,
+      "motor": "motor_furgoneta",
+      "tono": 1.0,
+      "valor": 600,
+      "precio": 4500,
+      "desc": "Lenta y dura como una piedra."
+    },
+    {
+      "id": "todoterreno",
+      "nombre": "Roca cuatro por cuatro",
+      "vel_max": 26,
+      "acel": 6.5,
+      "freno": 12,
+      "salud": 180,
+      "motor": "motor_furgoneta",
+      "tono": 1.15,
+      "valor": 1500,
+      "precio": 9000,
+      "desc": "Aguanta golpes y no se frena fuera del asfalto."
+    },
+    {
+      "id": "deportivo",
+      "nombre": "Centella deportivo",
+      "vel_max": 38,
+      "acel": 11.0,
+      "freno": 18,
+      "salud": 90,
+      "motor": "motor_deportivo",
+      "tono": 1.0,
+      "valor": 4000,
+      "precio": 24000,
+      "desc": "Rapidísimo y delicado."
+    },
+    {
+      "id": "lujo",
+      "nombre": "Platino GT",
+      "vel_max": 43,
+      "acel": 12.5,
+      "freno": 20,
+      "salud": 110,
+      "motor": "motor_deportivo",
+      "tono": 0.85,
+      "valor": 9000,
+      "precio": 55000,
+      "desc": "El gran turismo de siempre: rápido, cómodo y caro."
+    },
+    {
+      "id": "zafiro",
+      "nombre": "Zafiro Relámpago",
+      "vel_max": 46,
+      "acel": 14.0,
+      "freno": 22,
+      "salud": 95,
+      "motor": "motor_superdeportivo",
+      "tono": 1.1,
+      "valor": 14000,
+      "precio": 120000,
+      "desc": "Un superdeportivo de motor central, bajo y ancho: acelera como un avión y se pega al asfalto."
+    },
+    {
+      "id": "quimera",
+      "nombre": "Quimera Doce",
+      "vel_max": 49,
+      "acel": 14.8,
+      "freno": 23,
+      "salud": 100,
+      "motor": "motor_superdeportivo",
+      "tono": 0.95,
+      "valor": 18000,
+      "precio": 175000,
+      "desc": "Doce cilindros que se oyen tres calles más allá. Para quien quiere que lo oigan llegar."
+    },
+    {
+      "id": "tormenta",
+      "nombre": "Tormenta Ónice",
+      "vel_max": 52,
+      "acel": 15.5,
+      "freno": 24,
+      "salud": 90,
+      "motor": "motor_superdeportivo",
+      "tono": 0.85,
+      "valor": 24000,
+      "precio": 240000,
+      "desc": "El superdeportivo más rápido de la comarca, hecho a mano: después de un coche de carreras, lo más rápido que rueda por la calle."
+    },
+    {
+      "id": "moto",
+      "nombre": "Moto Avispa",
+      "vel_max": 35,
+      "acel": 12.0,
+      "freno": 16,
+      "salud": 60,
+      "motor": "motor_moto",
+      "tono": 1.0,
+      "valor": 900,
+      "precio": 4000,
+      "desc": "Acelera como un rayo, pero no te protege de nada.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "moto_rayo",
+      "nombre": "Rayo Negro deportiva",
+      "vel_max": 44,
+      "acel": 15.0,
+      "freno": 20,
+      "salud": 55,
+      "motor": "motor_moto",
+      "tono": 1.35,
+      "valor": 3200,
+      "precio": 16000,
+      "deposito": 17,
+      "desc": "Una deportiva de carenado afilado: acelera más que casi cualquier coche y frena en un palmo, pero al primer error vuelas. Con casco, mejor.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "chopper",
+      "nombre": "Custom Bisonte",
+      "vel_max": 32,
+      "acel": 9.0,
+      "freno": 13,
+      "salud": 85,
+      "motor": "motor_chopper",
+      "tono": 1.0,
+      "valor": 2400,
+      "precio": 11000,
+      "deposito": 19,
+      "desc": "Una custom de horquilla larga y manillar alto. Va sin prisa, retumbando: su motor de dos cilindros se oye llegar desde lejos."
+    },
+    {
+      "id": "trail",
+      "nombre": "Trail Lince",
+      "vel_max": 36,
+      "acel": 11.0,
+      "freno": 15,
+      "salud": 75,
+      "motor": "motor_moto",
+      "tono": 0.85,
+      "valor": 1900,
+      "precio": 8500,
+      "deposito": 22,
+      "campo": true,
+      "desc": "Una moto de aventura con depósito grande: tan cómoda en la carretera como en la tierra, la hierba o la arena, donde no se frena.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "ciclomotor",
+      "nombre": "Ciclomotor Hormiga de reparto",
+      "vel_max": 15,
+      "acel": 5.5,
+      "freno": 11,
+      "salud": 40,
+      "motor": "motor_moto",
+      "tono": 1.75,
+      "valor": 200,
+      "precio": 900,
+      "deposito": 6,
+      "desc": "Un ciclomotor pequeño con su caja de reparto atrás. Lento y barato, gasta casi nada y cabe en cualquier sitio.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "moto_electrica",
+      "nombre": "Voltio eléctrica",
+      "vel_max": 34,
+      "acel": 13.0,
+      "freno": 16,
+      "salud": 55,
+      "motor": "motor_electrico",
+      "tono": 1.0,
+      "valor": 1600,
+      "precio": 9800,
+      "deposito": 10,
+      "electrico": true,
+      "desc": "Una moto eléctrica: no ruge, solo zumba, así que la gente casi no la oye llegar. La batería se carga en los surtidores, como el combustible.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "camion",
+      "nombre": "Camión Titán",
+      "vel_max": 18,
+      "acel": 3.5,
+      "freno": 9,
+      "salud": 300,
+      "motor": "motor_camion",
+      "tono": 1.0,
+      "valor": 1200,
+      "claxon": "claxon_camion",
+      "trabajo": "camion",
+      "desc": "Un mastodonte: lento, pero lo aplasta todo. Con la tecla J haces transportes entre localidades."
+    },
+    {
+      "id": "trailer",
+      "nombre": "Tráiler Mastín con caja",
+      "vel_max": 17,
+      "acel": 2.6,
+      "freno": 8,
+      "salud": 380,
+      "motor": "motor_trailer",
+      "tono": 1.0,
+      "valor": 2500,
+      "claxon": "claxon_trompeta",
+      "deposito": 400,
+      "trailer": true,
+      "solo_sin_conexion": true,
+      "desc": "Una cabeza tractora con litera y una caja de trece metros. Motor diésel, bocina de aire y freno de aire. Cargado, acelera y frena mucho peor: en las cuestas se nota. Se compra en las centrales de cargas, donde te dan encargos."
+    },
+    {
+      "id": "taxi",
+      "nombre": "Taxi",
+      "vel_max": 27,
+      "acel": 7.0,
+      "freno": 14,
+      "salud": 130,
+      "motor": "motor_coche",
+      "tono": 1.0,
+      "valor": 700,
+      "trabajo": "taxi",
+      "desc": "Con un taxi puedes hacer carreras de pasajeros pulsando la tecla J."
+    },
+    {
+      "id": "taxi_electrico",
+      "nombre": "Taxi eléctrico",
+      "vel_max": 29,
+      "acel": 8.5,
+      "freno": 14,
+      "salud": 130,
+      "motor": "motor_coche_electrico",
+      "tono": 1.0,
+      "valor": 900,
+      "deposito": 60,
+      "electrico": true,
+      "solo_sin_conexion": true,
+      "trabajo": "taxi",
+      "desc": "Un taxi eléctrico: arranca con fuerza y casi no se oye. Como con cualquier taxi, con la tecla J haces carreras de pasajeros. Se alquila en las paradas de taxis."
+    },
+    {
+      "id": "patrulla",
+      "nombre": "Coche patrulla",
+      "vel_max": 33,
+      "acel": 9.5,
+      "freno": 17,
+      "salud": 150,
+      "motor": "motor_coche",
+      "tono": 1.2,
+      "valor": 0,
+      "trabajo": "vigilante",
+      "sirena": "sirena",
+      "desc": "Un coche de policía. Robarlo no pasa desapercibido. Con J persigues sospechosos."
+    },
+    {
+      "id": "descapotable",
+      "nombre": "Brisa Cabrio descapotable",
+      "vel_max": 31,
+      "acel": 8.5,
+      "freno": 15,
+      "salud": 95,
+      "motor": "motor_coche",
+      "tono": 1.25,
+      "valor": 1800,
+      "precio": 9500,
+      "desc": "Para pasear por la playa con el viento en la cara."
+    },
+    {
+      "id": "coche_electrico",
+      "nombre": "Voltio Sereno",
+      "vel_max": 34,
+      "acel": 10.5,
+      "freno": 15,
+      "salud": 115,
+      "motor": "motor_coche_electrico",
+      "tono": 1.05,
+      "valor": 2400,
+      "precio": 16000,
+      "deposito": 75,
+      "electrico": true,
+      "solo_sin_conexion": true,
+      "desc": "La berlina eléctrica de la casa Voltio, para cinco: arranca con fuerza, no ruge, solo zumba, y la gente casi no la oye llegar. La batería se carga en el punto de carga de las gasolineras o, durmiendo, en el garaje de casa."
+    },
+    {
+      "id": "pickup",
+      "nombre": "Mulo Pickup",
+      "vel_max": 25,
+      "acel": 6.0,
+      "freno": 12,
+      "salud": 170,
+      "motor": "motor_furgoneta",
+      "tono": 1.1,
+      "valor": 900,
+      "precio": 6000,
+      "desc": "La camioneta de campo: resistente y sin pretensiones."
+    },
+    {
+      "id": "limusina",
+      "nombre": "Limusina Platino",
+      "vel_max": 26,
+      "acel": 5.5,
+      "freno": 11,
+      "salud": 160,
+      "motor": "motor_coche",
+      "tono": 0.8,
+      "valor": 5000,
+      "precio": 40000,
+      "desc": "Larguísima, pesada y con minibar."
+    },
+    {
+      "id": "autobus",
+      "nombre": "Autobús urbano",
+      "vel_max": 19,
+      "acel": 3.8,
+      "freno": 9,
+      "salud": 280,
+      "motor": "motor_camion",
+      "tono": 1.15,
+      "valor": 0,
+      "claxon": "claxon_camion",
+      "trabajo": "autobus",
+      "desc": "Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan."
+    },
+    {
+      "id": "autobus_electrico",
+      "nombre": "Autobús urbano eléctrico",
+      "vel_max": 20,
+      "acel": 4.2,
+      "freno": 9,
+      "salud": 280,
+      "motor": "motor_autobus_electrico",
+      "tono": 1.0,
+      "valor": 0,
+      "claxon": "claxon_trompeta",
+      "deposito": 350,
+      "electrico": true,
+      "solo_sin_conexion": true,
+      "trabajo": "autobus",
+      "desc": "El autobús de la línea, pero eléctrico: suave al arrancar y casi sin ruido. Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan. Se coge en las estaciones de autobuses."
+    },
+    {
+      "id": "ambulancia",
+      "nombre": "Ambulancia",
+      "vel_max": 29,
+      "acel": 7.5,
+      "freno": 14,
+      "salud": 170,
+      "motor": "motor_furgoneta",
+      "tono": 1.2,
+      "valor": 0,
+      "trabajo": "ambulancia",
+      "sirena": "sirena_ambulancia",
+      "desc": "Con la tecla J recoges heridos y los llevas al hospital contrarreloj."
+    },
+    {
+      "id": "bomberos",
+      "nombre": "Camión de bomberos",
+      "vel_max": 23,
+      "acel": 4.5,
+      "freno": 10,
+      "salud": 320,
+      "motor": "motor_camion",
+      "tono": 1.1,
+      "valor": 0,
+      "claxon": "claxon_camion",
+      "sirena": "sirena_bomberos",
+      "desc": "Enorme, rojo y con sirena. Con la tecla J acudes a apagar incendios, y con la X abres la manguera.",
+      "trabajo": "bomberos"
+    },
+    {
+      "id": "quad",
+      "nombre": "Quad Cangrejo",
+      "vel_max": 27,
+      "acel": 9.0,
+      "freno": 13,
+      "salud": 70,
+      "motor": "motor_moto",
+      "tono": 0.8,
+      "valor": 700,
+      "precio": 3500,
+      "desc": "Cuatro ruedas gordas para la playa y el campo."
+    },
+    {
+      "id": "cross",
+      "nombre": "Moto de cross Tábano",
+      "vel_max": 37,
+      "acel": 13.0,
+      "freno": 16,
+      "salud": 55,
+      "motor": "motor_moto",
+      "tono": 1.2,
+      "valor": 1100,
+      "precio": 5500,
+      "desc": "La moto más rápida. Un golpe serio y se acabó.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "tractor",
+      "nombre": "Tractor",
+      "vel_max": 11,
+      "acel": 3.0,
+      "freno": 8,
+      "salud": 220,
+      "motor": "motor_tractor",
+      "tono": 1.0,
+      "valor": 900,
+      "claxon": "claxon_camion",
+      "desc": "Lento como él solo, pero pasa por encima de lo que sea."
+    },
+    {
+      "id": "furgon_asalto",
+      "nombre": "Furgón de la Unidad Borrasca",
+      "vel_max": 27,
+      "acel": 6.5,
+      "freno": 13,
+      "salud": 320,
+      "motor": "motor_furgoneta",
+      "tono": 0.85,
+      "valor": 0,
+      "claxon": "claxon_camion",
+      "sirena": "sirena",
+      "desc": "El furgón oscuro de la unidad de asalto de la policía. Solo sale con el nivel de búsqueda más alto, y dentro vienen tres agentes con fusil."
+    },
+    {
+      "id": "blindado",
+      "nombre": "Furgón blindado",
+      "vel_max": 20,
+      "acel": 4.0,
+      "freno": 10,
+      "salud": 400,
+      "motor": "motor_camion",
+      "tono": 1.2,
+      "valor": 0,
+      "claxon": "claxon_camion",
+      "desc": "Transporta el dinero de los bancos. Si lo revientas, suelta una fortuna, y toda la policía irá a por ti."
+    },
+    {
+      "id": "lancha",
+      "nombre": "Lancha neumática",
+      "barco": true,
+      "vel_max": 14,
+      "acel": 4.0,
+      "freno": 5,
+      "salud": 80,
+      "motor": "motor_lancha",
+      "tono": 0.9,
+      "valor": 0,
+      "precio": 3000,
+      "desc": "Una lancha sencilla para moverse por la bahía.",
+      "trabajo": "mensajeria"
+    },
+    {
+      "id": "moto_agua",
+      "nombre": "Moto de agua",
+      "barco": true,
+      "vel_max": 22,
+      "acel": 9.0,
+      "freno": 7,
+      "salud": 50,
+      "motor": "motor_lancha",
+      "tono": 1.3,
+      "valor": 0,
+      "precio": 6000,
+      "desc": "Rápida y muy ágil, pero frágil.",
+      "trabajo": "mensajeria"
+    },
+    {
+      "id": "pesquero",
+      "nombre": "Pesquero Virgen del Carmen",
+      "barco": true,
+      "vel_max": 9,
+      "acel": 2.0,
+      "freno": 3,
+      "salud": 250,
+      "motor": "motor_barco",
+      "tono": 1.0,
+      "valor": 0,
+      "precio": 9000,
+      "desc": "Lento y robusto. Un barco de trabajo de toda la vida.",
+      "trabajo": "mensajeria"
+    },
+    {
+      "id": "lancha_rapida",
+      "nombre": "Lancha rápida Marlín",
+      "barco": true,
+      "vel_max": 27,
+      "acel": 8.0,
+      "freno": 7,
+      "salud": 120,
+      "motor": "motor_lancha",
+      "tono": 0.7,
+      "valor": 0,
+      "precio": 18000,
+      "desc": "La embarcación más veloz del Mar de Poniente.",
+      "trabajo": "mensajeria"
+    },
+    {
+      "id": "velero",
+      "epoca": "siempre",
+      "nombre": "Velero Brisa del Sur",
+      "barco": true,
+      "vel_max": 8,
+      "acel": 1.5,
+      "freno": 2,
+      "salud": 140,
+      "motor": "motor_barco",
+      "tono": 0.7,
+      "valor": 0,
+      "precio": 14000,
+      "desc": "Un velero tranquilo con motor auxiliar. Para pescar sin prisa."
+    },
+    {
+      "id": "yate",
+      "nombre": "Yate Reina del Sur",
+      "barco": true,
+      "vel_max": 16,
+      "acel": 3.0,
+      "freno": 4,
+      "salud": 300,
+      "motor": "motor_barco",
+      "tono": 1.3,
+      "valor": 0,
+      "precio": 90000,
+      "desc": "Veinte metros de lujo flotante. Solo para quien ya lo tiene todo."
+    },
+    {
+      "id": "helicoptero",
+      "nombre": "Helicóptero Colibrí",
+      "vuela": true,
+      "vel_max": 46,
+      "acel": 7.0,
+      "freno": 9,
+      "salud": 140,
+      "motor": "motor_helicoptero",
+      "tono": 1.0,
+      "valor": 0,
+      "precio": 120000,
+      "desc": "Vuela por encima de edificios y tráfico. Se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."
+    },
+    {
+      "id": "avioneta",
+      "nombre": "Avioneta Gaviota",
+      "vuela": true,
+      "vel_max": 68,
+      "acel": 9.0,
+      "freno": 6,
+      "salud": 120,
+      "motor": "motor_avioneta",
+      "tono": 1.0,
+      "valor": 0,
+      "precio": 95000,
+      "desc": "Más rápida que el helicóptero y más barata. Vuela por encima de edificios y tráfico, se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."
+    },
+    {
+      "id": "bici",
+      "epoca": "siempre",
+      "nombre": "Bicicleta",
+      "vel_max": 9,
+      "acel": 4.0,
+      "freno": 10,
+      "salud": 30,
+      "motor": "motor_bici",
+      "tono": 1.0,
+      "valor": 40,
+      "precio": 150,
+      "claxon": "claxon_bici",
+      "desc": "Silenciosa, lenta y ecológica. No necesita llave.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "scooter",
+      "nombre": "Scooter Abeja",
+      "vel_max": 18,
+      "acel": 6.0,
+      "freno": 12,
+      "salud": 45,
+      "motor": "motor_moto",
+      "tono": 1.5,
+      "valor": 250,
+      "precio": 1200,
+      "desc": "El ciclomotor de los repartidores.",
+      "trabajo": "paqueteria"
+    },
+    {
+      "id": "buggy",
+      "nombre": "Buggy Duna",
+      "vel_max": 30,
+      "acel": 9.5,
+      "freno": 14,
+      "salud": 100,
+      "motor": "motor_moto",
+      "tono": 0.65,
+      "valor": 1400,
+      "precio": 7000,
+      "desc": "Ligero y rápido, ideal para la playa y el campo."
+    },
+    {
+      "id": "carreras",
+      "nombre": "Fórmula Centella",
+      "vel_max": 54,
+      "acel": 16.0,
+      "freno": 26,
+      "salud": 70,
+      "motor": "motor_deportivo",
+      "tono": 1.35,
+      "valor": 20000,
+      "precio": 150000,
+      "desc": "Un coche de carreras de verdad. Lo más rápido que rueda, y lo más frágil."
+    },
+    {
+      "id": "monster",
+      "nombre": "Monster Titán",
+      "vel_max": 24,
+      "acel": 6.0,
+      "freno": 11,
+      "salud": 400,
+      "motor": "motor_camion",
+      "tono": 1.35,
+      "valor": 6000,
+      "precio": 30000,
+      "claxon": "claxon_camion",
+      "desc": "Ruedas de dos metros. Pasa por encima de casi todo."
+    },
+    {
+      "id": "caravana",
+      "nombre": "Autocaravana Nómada",
+      "vel_max": 20,
+      "acel": 4.0,
+      "freno": 9,
+      "salud": 190,
+      "motor": "motor_furgoneta",
+      "tono": 0.9,
+      "valor": 3000,
+      "precio": 22000,
+      "desc": "Una casa con ruedas. Lenta, pero muy resistente."
+    },
+    {
+      "id": "grua",
+      "nombre": "Grúa municipal",
+      "vel_max": 19,
+      "acel": 4.0,
+      "freno": 9,
+      "salud": 260,
+      "motor": "motor_camion",
+      "tono": 1.1,
+      "valor": 1500,
+      "claxon": "claxon_camion",
+      "desc": "La grúa que se lleva los coches mal aparcados. Con la tecla J haces el servicio.",
+      "trabajo": "grua"
+    },
+    {
+      "id": "funebre",
+      "nombre": "Coche fúnebre",
+      "vel_max": 23,
+      "acel": 5.0,
+      "freno": 11,
+      "salud": 150,
+      "motor": "motor_coche",
+      "tono": 0.75,
+      "valor": 1200,
+      "trabajo": "funebre",
+      "desc": "Nadie tiene prisa cuando va en uno de estos."
+    },
+    {
+      "id": "heladero",
+      "nombre": "Furgoneta de helados",
+      "vel_max": 20,
+      "acel": 4.5,
+      "freno": 10,
+      "salud": 150,
+      "motor": "motor_furgoneta",
+      "tono": 1.1,
+      "valor": 800,
+      "claxon": "claxon_helados",
+      "trabajo": "helados",
+      "desc": "Con la tecla J haces la ruta del heladero. El claxon es una musiquilla."
+    },
+    {
+      "id": "remolcador",
+      "nombre": "Remolcador Hércules",
+      "barco": true,
+      "vel_max": 10,
+      "acel": 2.5,
+      "freno": 4,
+      "salud": 420,
+      "motor": "motor_barco",
+      "tono": 0.8,
+      "valor": 0,
+      "precio": 20000,
+      "trabajo": "mensajeria",
+      "desc": "Un tanque flotante. Lento e indestructible."
+    },
+    {
+      "id": "catamaran",
+      "nombre": "Catamarán Alisio",
+      "barco": true,
+      "vel_max": 20,
+      "acel": 5.0,
+      "freno": 5,
+      "salud": 160,
+      "motor": "motor_lancha",
+      "tono": 0.6,
+      "valor": 0,
+      "precio": 45000,
+      "trabajo": "mensajeria",
+      "desc": "Rápido, estable y elegante."
+    },
+    {
+      "id": "ferro_regional",
+      "ferroviario": true,
+      "nombre": "Tren regional eléctrico",
+      "vel_max": 33.333333,
+      "acel": 0.8,
+      "freno": 1.0,
+      "salud": 1200,
+      "motor": "tranvia",
+      "tono": 0.7,
+      "valor": 0,
+      "claxon": "tren_silbato",
+      "desc": "El tren que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+    },
+    {
+      "id": "ferro_tranvia",
+      "ferroviario": true,
+      "nombre": "Tranvía articulado",
+      "vel_max": 13.888889,
+      "acel": 1.1,
+      "freno": 1.3,
+      "salud": 700,
+      "motor": "tranvia",
+      "tono": 1.0,
+      "valor": 0,
+      "claxon": "tranvia_campana",
+      "desc": "El tranvía que has sacado de la línea con el truco de volar. Conserva su servicio y viajeros al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+    },
+    {
+      "id": "ferro_mercancias",
+      "ferroviario": true,
+      "nombre": "Tren de mercancías",
+      "vel_max": 25,
+      "acel": 0.25,
+      "freno": 0.45,
+      "salud": 1800,
+      "motor": "motor_locomotora",
+      "tono": 1.0,
+      "valor": 0,
+      "claxon": "tren_silbato",
+      "desc": "El tren de mercancías que has sacado de la línea con el truco de volar. Conserva su servicio y carga al guardar. J permite atender las paradas reales, volver a la vía o terminar el servicio."
+    }
   ],
   "carreras": [
-    {"id": "c1", "nombre": "Vuelta al Polígono", "mapa": "puerto_bravo", "premio": 400, "tiempo": 75, "puntos": [[2, 7], [0, 7], [0, 5], [3, 5], [3, 7], [2, 7]]},
-    {"id": "c2", "nombre": "De costa a costa", "mapa": "puerto_bravo", "premio": 900, "tiempo": 95, "puntos": [[2, 7], [2, 4], [6, 4], [6, 1], [10, 1], [10, 0]]},
-    {"id": "c3", "nombre": "Gran Premio de Puerto Bravo", "mapa": "puerto_bravo", "premio": 2500, "tiempo": 170, "puntos": [[2, 7], [10, 7], [10, 1], [5, 1], [5, 4], [0, 4], [0, 8], [2, 8], [2, 7]]},
-    {"id": "c4", "nombre": "Rally universitario de San Lucero", "mapa": "san_lucero", "premio": 1200, "tiempo": 100, "puntos": [[4, 2], [6, 2], [6, 5], [0, 5], [0, 0], [4, 0], [4, 2]]},
-    {"id": "c5", "nombre": "Regata de las boyas", "mapa": "mar", "xy": true, "premio": 1500, "tiempo": 260, "puntos": [[800, 1200], [600, 800], [1100, 500], [1700, 700], [1300, 1200], [800, 1200]]},
-    {"id": "c6", "nombre": "Gran Premio de la Era, solo para valientes", "mapa": "villaseca", "premio": 500, "tiempo": 80, "puntos": [[1, 2], [3, 2], [3, 0], [0, 0], [0, 3], [1, 3], [1, 2]]},
-    {"id": "c7", "nombre": "Subida a la Curva del Diablo", "mapa": "monteferro", "premio": 1400, "tiempo": 105, "puntos": [[2, 4], [6, 4], [6, 0], [0, 0], [0, 3], [2, 3], [2, 4]]},
-    {"id": "c8", "nombre": "Vuelta a Isla Tortuga", "mapa": "mar", "xy": true, "premio": 2500, "tiempo": 330, "puntos": [[800, 1200], [1250, 420], [1500, 200], [1760, 420], [1500, 640], [800, 1200]]},
-    {"id": "c9", "nombre": "Maratón de la bahía", "mapa": "puerto_bravo", "premio": 4000, "tiempo": 230, "puntos": [[2, 7], [2, 0], [10, 0], [10, 8], [0, 8], [0, 4], [6, 4], [6, 7], [2, 7]]},
-    {"id": "c10", "nombre": "Circuito aéreo de la bahía", "tipo": "aire", "mapa": "puerto_bravo", "xy": true, "vehiculo": "avioneta", "inscripcion": 300, "premio": 1800, "tiempo": 170, "puntos": [[864, 8], [700, 150], [300, 100], [100, 400], [450, 650], [850, 600], [864, 100]], "alturas": [[100, 0], [0, 70], [150, 0], [0, 80], [100, 0], [0, 0]]},
-    {"id": "c11", "nombre": "Gran Premio de helicópteros de Las Torres", "tipo": "aire", "mapa": "puerto_bravo", "xy": true, "vehiculo": "helicoptero", "inscripcion": 300, "premio": 1500, "tiempo": 160, "puntos": [[675, 352], [728, 450], [495, 225], [315, 100], [135, 405], [409, 585], [675, 352]], "alturas": [[200, 0], [0, 60], [0, 0], [0, 60], [0, 0], [0, 0]]},
-    {"id": "c12", "nombre": "Regata del islote de las Gaviotas", "mapa": "mar", "xy": true, "premio": 1200, "tiempo": 220, "puntos": [[800, 1200], [600, 790], [510, 700], [690, 620], [800, 1200]]}
+    {
+      "id": "c1",
+      "nombre": "Vuelta al Polígono",
+      "mapa": "puerto_bravo",
+      "premio": 400,
+      "tiempo": 75,
+      "puntos": [
+        [
+          2,
+          7
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "c2",
+      "nombre": "De costa a costa",
+      "mapa": "puerto_bravo",
+      "premio": 900,
+      "tiempo": 95,
+      "puntos": [
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          10,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "c3",
+      "nombre": "Gran Premio de Puerto Bravo",
+      "mapa": "puerto_bravo",
+      "premio": 2500,
+      "tiempo": 170,
+      "puntos": [
+        [
+          2,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "c4",
+      "nombre": "Rally universitario de San Lucero",
+      "mapa": "san_lucero",
+      "premio": 1200,
+      "tiempo": 100,
+      "puntos": [
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "c5",
+      "nombre": "Regata de las boyas",
+      "mapa": "mar",
+      "xy": true,
+      "premio": 1500,
+      "tiempo": 260,
+      "puntos": [
+        [
+          800,
+          1200
+        ],
+        [
+          600,
+          800
+        ],
+        [
+          1100,
+          500
+        ],
+        [
+          1700,
+          700
+        ],
+        [
+          1300,
+          1200
+        ],
+        [
+          800,
+          1200
+        ]
+      ]
+    },
+    {
+      "id": "c6",
+      "nombre": "Gran Premio de la Era, solo para valientes",
+      "mapa": "villaseca",
+      "premio": 500,
+      "tiempo": 80,
+      "puntos": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "c7",
+      "nombre": "Subida a la Curva del Diablo",
+      "mapa": "monteferro",
+      "premio": 1400,
+      "tiempo": 105,
+      "puntos": [
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "c8",
+      "nombre": "Vuelta a Isla Tortuga",
+      "mapa": "mar",
+      "xy": true,
+      "premio": 2500,
+      "tiempo": 330,
+      "puntos": [
+        [
+          800,
+          1200
+        ],
+        [
+          1250,
+          420
+        ],
+        [
+          1500,
+          200
+        ],
+        [
+          1760,
+          420
+        ],
+        [
+          1500,
+          640
+        ],
+        [
+          800,
+          1200
+        ]
+      ]
+    },
+    {
+      "id": "c9",
+      "nombre": "Maratón de la bahía",
+      "mapa": "puerto_bravo",
+      "premio": 4000,
+      "tiempo": 230,
+      "puntos": [
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "c10",
+      "nombre": "Circuito aéreo de la bahía",
+      "tipo": "aire",
+      "mapa": "puerto_bravo",
+      "xy": true,
+      "vehiculo": "avioneta",
+      "inscripcion": 300,
+      "premio": 1800,
+      "tiempo": 170,
+      "puntos": [
+        [
+          864,
+          8
+        ],
+        [
+          700,
+          150
+        ],
+        [
+          300,
+          100
+        ],
+        [
+          100,
+          400
+        ],
+        [
+          450,
+          650
+        ],
+        [
+          850,
+          600
+        ],
+        [
+          864,
+          100
+        ]
+      ],
+      "alturas": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          70
+        ],
+        [
+          150,
+          0
+        ],
+        [
+          0,
+          80
+        ],
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "c11",
+      "nombre": "Gran Premio de helicópteros de Las Torres",
+      "tipo": "aire",
+      "mapa": "puerto_bravo",
+      "xy": true,
+      "vehiculo": "helicoptero",
+      "inscripcion": 300,
+      "premio": 1500,
+      "tiempo": 160,
+      "puntos": [
+        [
+          675,
+          352
+        ],
+        [
+          728,
+          450
+        ],
+        [
+          495,
+          225
+        ],
+        [
+          315,
+          100
+        ],
+        [
+          135,
+          405
+        ],
+        [
+          409,
+          585
+        ],
+        [
+          675,
+          352
+        ]
+      ],
+      "alturas": [
+        [
+          200,
+          0
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "c12",
+      "nombre": "Regata del islote de las Gaviotas",
+      "mapa": "mar",
+      "xy": true,
+      "premio": 1200,
+      "tiempo": 220,
+      "puntos": [
+        [
+          800,
+          1200
+        ],
+        [
+          600,
+          790
+        ],
+        [
+          510,
+          700
+        ],
+        [
+          690,
+          620
+        ],
+        [
+          800,
+          1200
+        ]
+      ]
+    }
   ]
 }

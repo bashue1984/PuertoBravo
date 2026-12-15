@@ -51,8 +51,15 @@ class Ronda:
         j = p.j
         j.salud = j.salud_max
         j.dinero = max(j.dinero, 60000)
+        # sin sueños al dormir: tienen sus propias pruebas (test_194_suenos_noche.py), y la ronda no sabe despertar
+        # de ellos (su pausa se abre y se cierra con Escape), así que se quedaría dando vueltas dentro de uno
+        p.cfg["suenos_noche"] = "no"
         if j.estrellas:
             p._fin_persecucion()
+
+    def pila_txt(self):
+        """Lo de arriba de la pila de pantallas, para decir dónde se ha quedado la ronda."""
+        return [(type(x).__name__, str(getattr(x, "titulo", ""))[:60], getattr(x, "escapable", None)) for x in self.app.pila[-4:]]
 
     def volver_a(self, base):
         app = self.app
@@ -156,7 +163,7 @@ class Ronda:
             self.revisar_voz(f"{donde} > {texto[:40]}")
             if base not in app.pila:
                 return i if i < min(len(base.opciones), tope) else None      # la opción ha cerrado el menú: se sigue por la siguiente
-            assert self.volver_a(base), f"{donde}: después de «{texto}» no se puede volver al menú"
+            assert self.volver_a(base), f"{donde}: después de «{texto}» no se puede volver al menú; arriba: {self.pila_txt()}"
         return None
 
 

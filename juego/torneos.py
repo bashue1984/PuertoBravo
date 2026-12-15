@@ -22,6 +22,7 @@ from .ajustes import Ajustes
 from . import accesibilidad
 from . import ocio
 from . import ayuda as AY
+from .formato import euros
 
 AJ = Ajustes("ajustes_torneos", {
     "anuncio_hora": 9, "abierto_horas": 3, "factor_pocos": 2.0, "factor_muchos": 0.5, "periodo_minimo": 2, "animo_campeon": 6,
@@ -104,11 +105,6 @@ def lugar_txt(p, t):
 def hora_txt(t):
     h = float(t.get("hora", 18) or 18)
     return f"{int(h):02d}:{int(round((h - int(h)) * 60)):02d}"
-
-
-def euros(n):
-    from .ocio import euros as e
-    return e(n)
 
 
 def premios(t):

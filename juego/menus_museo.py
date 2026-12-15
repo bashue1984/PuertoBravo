@@ -823,6 +823,11 @@ def menu_cementerio(p, l):
     if MU.cementerio(l) is None:
         return None
     if not p.en_servidor and not (CEM("abre") <= p.reloj / 60.0 < CEM("cierra")):
+        noche = p.sis.sepulturero.opciones_cementerio(l, abierto=False)     # con la verja cerrada, el turno de noche (sepulturero.py)
+        if noche:
+            mn = Menu(app, CEM.frase("frases_cerrado", abre=_hora(CEM.entero("abre") * 60)), noche)
+            app.abrir(mn)
+            return mn
         app.son("error")
         app.decir(CEM.frase("frases_cerrado", abre=_hora(CEM.entero("abre") * 60)), True)
         return None
@@ -834,6 +839,7 @@ def menu_cementerio(p, l):
                  Opcion(tr("Sentarte en un banco"), lambda: banco(p), callado=True, ayuda=tr("Un rato en silencio. Te tranquiliza."))]
         from . import funeraria
         lista += funeraria.opciones_cementerio(p, l, Menu, Opcion)       # despedir a los tuyos que han caído (1.8.3)
+        lista += p.sis.sepulturero.opciones_cementerio(l)                  # el turno de sepulturero (sepulturero.py)
         return lista
     intro = CEM.frase("frases_entrar") if p.mus_una_vez("cementerio", d) else None
     mc = Menu(app, l.nombre, ops, intro=intro)

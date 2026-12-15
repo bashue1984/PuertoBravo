@@ -39,6 +39,7 @@ def _robo(robot, p, n=2, plan="huye"):
     robot.frames(1)
     assert a["fase"] == "actuar" and len(a["sospechosos"]) == n
     for s in a["sospechosos"]:
+        s.rendido = False                       # en esos dos fotogramas alguno puede rendirse por azar
         if plan == "huye":
             s.plan, s.estado, s.t_estado, s.hostil = "huye", "huye", 60.0, False
         else:

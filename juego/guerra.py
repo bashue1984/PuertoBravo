@@ -5,7 +5,9 @@ Con el modo apagado, los barrios se conquistan y se defienden desde el móvil, c
 - un barrio se conquista yendo allí: al plantar cara a los suyos empieza la guerra, que son varias oleadas que vienen
   a por ti; tu banda acude a ayudarte, y no hay que salir del barrio;
 - cuando una banda ataca un barrio tuyo, lo defiendes entrando en él: las oleadas empiezan al llegar.
-En un servidor en línea los barrios son de las bandas de los jugadores y este modo no hace nada.
+En un servidor en línea los barrios son de las bandas de los jugadores y este modo no hace nada; buscar pelea con una
+banda, sin barrio en juego, sí se juega si el servidor tiene las heridas encendidas y sabe arbitrarla: él la apunta, da
+por buena la victoria y paga el premio (contenido_arbitro.py).
 
 Los números y las frases salen de los datos (data/datos/vida.json, sección guerra_barrios).
 """
@@ -13,6 +15,7 @@ from .i18n import tr
 import random
 import zlib
 
+from . import contenido, contenido_arbitro
 from . import gente as G
 from . import guerras_persistentes as GP
 from . import foro_183c
@@ -71,7 +74,7 @@ class Guerra:
         if not self.guerra_activa() or b["id"] in self.j.territorios:
             return ""
         mapa = next((m for m in self.mapas.values() if any(x is b for x in m.barrios)), None)
-        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None)      # las de la época de ese barrio: en 1929, las de 1929 (1.8.4)
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None))      # las de la época y la localidad de ese barrio
         if mapa is None or mapa.tipo != "ciudad" or not bandas:
             return ""
         return bandas[zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]
@@ -151,6 +154,8 @@ class Guerra:
         banda = banda or self.banda_de_barrio(b) or random.choice(G.nombres_bandas())
         if not rec and not defensa and hasattr(self, "romper_tregua"):
             self.romper_tregua(banda)                            # ir a quitarles un barrio rompe la tregua que tuvieras con ellos
+        if not rec and not defensa:
+            self.sis.asociacion.al_conquistar(banda)             # y un acuerdo de la asociación de bandas que lo prohíba
         n = max(1, int(rec["oleadas"] if rec else aj("defensa_oleadas" if defensa else "oleadas")))
         self.guerra = {"tipo": "defensa" if defensa else "conquista", "barrio": b["id"], "nombre": b["nombre"], "banda": banda, "oleada": 0, "total": n,
                        "vivos": [], "veh": [], "t": random.uniform(3.0, 5.0), "fuera": 0.0, "quedan": None, "limpia": True, "avisado": False,
@@ -178,8 +183,9 @@ class Guerra:
 
     def pelea_motivo(self):
         """Por qué no se puede buscar pelea ahora mismo, o cadena vacía si se puede."""
-        if getattr(self, "en_servidor", False):
-            return tr("En un servidor en línea no se puede: allí las peleas son con los demás jugadores y sus bandas.")
+        fuera = contenido.fuera(self, "guerra_calle", "guerra")
+        if fuera:
+            return fuera
         if self.mundo.tipo == "mar" or self.interior is not None:
             return tr("Aquí no pueden venir a buscarte: sal a la calle.")
         if self.guerra:
@@ -222,6 +228,7 @@ class Guerra:
             llegan, frase = sistemas.llamar(self)
             if llegan:
                 self.decir(frase)
+        contenido_arbitro.pelea_empieza(self)                    # en un servidor, que la apunte: el resultado lo da por bueno él
         return True
 
     # ------------------------------------------------------------------ oleadas
@@ -349,10 +356,12 @@ class Guerra:
                 self.cambiar_reputacion(1)
             self.decir(random.choice(LISTAS["frases_pelea_gana"]).format(banda=g["banda"], barrio=g["nombre"])
                        + tr(' No has ganado ningún barrio: {nombre} sigue como estaba. Con {banda}, {rep_banda_txt}.').format(nombre=(g['nombre']), banda=(g['banda']), rep_banda_txt=(self.rep_banda_txt(self.rep_banda(g['banda'])))))
+            self.cambiar_animo(3)
+            if contenido_arbitro.pelea_fin(self, g, "gana"):     # en un servidor, la fama y el premio llegan si la da por buena
+                return
             premio = int(aj("premio_pelea") * paga)
             if premio:
                 self.dar_dinero(premio, tr("Lo que se han dejado en la huida"))
-            self.cambiar_animo(3)
             return
         frase = random.choice(LISTAS["frases_gana"]).format(banda=g["banda"], barrio=g["nombre"])
         self.son("territorio", cat="interfaz")
@@ -390,6 +399,7 @@ class Guerra:
             return False
         GP.finalizar(self, g)
         self.guerra = None
+        contenido_arbitro.pelea_fin(self, g, "pierde")
         self.t_guerra_enfria = self.t + 40.0
         for e in g["vivos"]:
             if e in self.personas and not e.muerto:

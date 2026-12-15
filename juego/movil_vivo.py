@@ -2,7 +2,9 @@
 
 - Notificaciones: todo lo que te llega al móvil (las llamadas de tu plantilla, de los tuyos, de tu pareja, los avisos de
   la banda...) suena con tu tono y queda guardado, con su hora. En el móvil, «Notificaciones», con las que no has leído
-  primero; y con Control M oyes la última sin abrir el móvil.
+  primero; y con Control M oyes la última sin abrir el móvil. Lo que pide respuesta (los tuyos que te piden dinero, tu
+  familia que necesita un favor) se contesta desde la propia notificación: Intro abre lo que se puede contestar, y al
+  resolverse deja de pedirla y dice cómo acabó (peticion, resuelta).
 - Llamadas de desconocidos: números equivocados, anuncios, estafas (si das tus datos, te vacían parte de la cuenta), el
   banco, el centro de salud o una oferta de trabajo. Suenan un rato: se contestan en el móvil, arriba del todo; si no
   contestas, queda como llamada perdida y, si es alguien que deja recado, en el buzón de voz.
@@ -166,12 +168,36 @@ class Movil(Subsistema):
         if o is not None and len(o["textos"]) < 3:
             o["textos"].append(str(texto))
 
-    def notificar(self, texto, tipo="aviso"):
+    def notificar(self, texto, tipo="aviso", accion=None):
+        """Guarda lo que te llega. Con accion ({"sis": subsistema, "ref": identificador}), pide respuesta: Intro en
+        Notificaciones llama a p.sis.<sis>.abrir_peticion(ref)."""
         st = self.st()
         if not texto:
             return
-        st.notifs.append({"t": str(texto), "tipo": tipo, "dia": self.p.dia, "hora": self.p.hora_txt(), "leida": False})
+        n = {"t": str(texto), "tipo": tipo, "dia": self.p.dia, "hora": self.p.hora_txt(), "leida": False}
+        if accion:
+            n["accion"] = {"sis": str(accion.get("sis", "")), "ref": str(accion.get("ref", ""))}
+        st.notifs.append(n)
         del st.notifs[:-AJ.entero("guardadas")]
+
+    def peticion(self, texto, sis, ref):
+        """Lo que te piden y espera respuesta: se guarda con su acción, una sola vez (no también como lo oído al sonar)."""
+        self._oyendo = None
+        self.notificar(texto, "peticion", {"sis": sis, "ref": ref})
+
+    def resuelta(self, sis, ref, estado):
+        """Lo que te pedían ya no espera respuesta: la notificación deja de pedirla y dice cómo acabó."""
+        clave = [str(sis), str(ref)]
+        for n in self.st().notifs:
+            a = n.get("accion")
+            if a and a.get("sis") == sis and a.get("ref") == str(ref):
+                n.pop("accion", None)
+                n["hecha"], n["estado"] = clave, str(estado or "")
+            elif n.get("hecha") == clave and estado:             # quien la resolvió dice después cómo acabó
+                n["estado"] = str(estado)
+
+    def pendientes(self):
+        return [n for n in self.st().notifs if n.get("accion")]
 
     def sin_leer(self):
         return sum(1 for n in self.st().notifs if not n.get("leida"))
@@ -186,7 +212,8 @@ class Movil(Subsistema):
         n = st.notifs[-1]
         n["leida"] = True
         resto = self.sin_leer()
-        p.decir(tr("{hora}: {t}").format(hora=n["hora"], t=n["t"]) + (tr(" Te quedan {n} sin leer.").format(n=resto) if resto else ""), True)
+        p.decir(tr("{hora}: {t}").format(hora=n["hora"], t=n["t"]) + (" " + tr("Espera tu respuesta: en el móvil, Notificaciones, Intro sobre ella.") if n.get("accion") else "")
+                + (tr(" Te quedan {n} sin leer.").format(n=resto) if resto else ""), True)
 
     # ------------------------------------------------------------------ cada rato
     def _al_tiempo(self, minutos, dt=0.0):
@@ -309,19 +336,28 @@ class Movil(Subsistema):
         def leer(n):
             def f():
                 n["leida"] = True
-                p.app.decir(n["t"], True)
+                a = n.get("accion")
+                if a:
+                    sis = getattr(p.sis, a.get("sis", ""), None)
+                    abrir = getattr(sis, "abrir_peticion", None)
+                    if abrir is not None and abrir(a.get("ref"), lambda: m.refrescar(False)):
+                        return
+                    self.resuelta(a.get("sis"), a.get("ref"), tr("Ya no espera respuesta."))
+                p.app.decir(n["t"] + ((" " + n["estado"]) if n.get("estado") else ""), True)
                 m.refrescar(False)
             return f
 
         def borrar():
-            st.notifs.clear()
-            p.app.decir(tr("Notificaciones borradas."), True)
+            st.notifs[:] = self.pendientes()                    # lo que espera respuesta no se borra: se contesta
+            p.app.decir(tr("Notificaciones borradas.") + (" " + tr("Quedan las {n} que esperan tu respuesta.").format(n=len(st.notifs)) if st.notifs else ""), True)
             m.refrescar(False)
 
         def ops():
-            orden = sorted(reversed(st.notifs), key=lambda n: bool(n.get("leida")))
-            lista = [Opcion(tr("{nueva}{hora}, día {dia}: {t}").format(nueva="" if n.get("leida") else tr("Sin leer. "), hora=n["hora"], dia=n["dia"], t=n["t"]),
-                            leer(n), ayuda=tr("Intro la lee y la marca como leída.")) for n in orden]
+            orden = sorted(reversed(st.notifs), key=lambda n: (not n.get("accion"), bool(n.get("leida"))))
+            lista = [Opcion(tr("{nueva}{hora}, día {dia}: {t}").format(nueva=(tr("Espera tu respuesta. ") if n.get("accion") else "") + ("" if n.get("leida") else tr("Sin leer. ")),
+                                                                     hora=n["hora"], dia=n["dia"], t=n["t"]) + ((" " + n["estado"]) if n.get("estado") else ""),
+                            leer(n), ayuda=tr("Intro abre lo que puedes contestar: pagar, decir que no o pedir tiempo, según lo que te pidan.") if n.get("accion")
+                            else tr("Intro la lee y la marca como leída.")) for n in orden]
             if st.notifs:
                 lista.append(Opcion(tr("Borrar todas"), borrar, ayuda=tr("Vacía la lista.")))
             else:

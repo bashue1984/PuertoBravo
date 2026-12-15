@@ -166,8 +166,10 @@ def test_las_oficinas_y_los_solares_estan_en_el_mapa_y_en_la_lista_de_lugares(ro
         assert l.mapa == "puerto_bravo" and lid in p.mapas["puerto_bravo"].lugares
     assert p.lugares["cons_par_pb_puerto"].tipo == "solar"
     assert "cons_urbanismo_mf" in p.mapas["monteferro"].lugares
-    from juego import menus_juego
-    assert any("solar" in g[1] for g in menus_juego.GRUPOS if isinstance(g[1], tuple))
+    from juego import categorias_lugar as CL
+    grupos = CL.para(p.datos, p.mapas["puerto_bravo"])          # los grupos de la lista de lugares, la L, en los datos
+    for lid in ("cons_urbanismo_pb", "cons_par_pb_puerto"):
+        assert any(CL.en(p, c, p.lugares[lid], grupos) for c in grupos if not CL.filtro(c)), lid
     C.colocar(p)                                                 # otra vez: no cambia nada ni se mueve
     xy = (p.lugares["cons_par_pb_puerto"].x, p.lugares["cons_par_pb_puerto"].y)
     C.colocar(p, forzar=True)

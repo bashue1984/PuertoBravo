@@ -168,8 +168,8 @@ def test_new_calder_negociado_no_habilita_el_mapa_familiar_comunitario(datos_de_
 # ------------------------------------------------------------------ la lista de la issue 155 y el 80 por ciento
 def test_la_lista_tiene_los_48_sistemas_con_su_clase_oleada_y_capacidad():
     lista = _datos()["contenido_en_linea"]
-    assert [e["n"] for e in lista] == list(range(1, 49))
-    assert len({e["id"] for e in lista}) == 48
+    assert [e["n"] for e in lista] == list(range(1, len(lista) + 1)) and len(lista) >= 48      # los 48 de la issue 155 y los de después (171)
+    assert len({e["id"] for e in lista}) == len(lista)
     for e in lista:
         assert e["clase"] in "ABCDEF" and e["capacidad"] in contenido.CAPACIDADES and e["contrato"], e["id"]
         assert (e["oleada"] == 0) == (e["clase"] == "F"), e["id"]
@@ -223,7 +223,7 @@ def test_cada_fuente_tiene_su_techo_y_el_mundo_del_servidor_no_cambia_de_huella(
     assert m["huella"] == "1d0b33876ae40ff3"
     assert set(t["fuentes"]) == set(contenido.FUENTES) and all(int(v) > 0 for v in t["fuentes"].values())
     assert set(t["instancias"]) == set(contenido_red.TIPOS_INSTANCIA)
-    assert set(t["tragaperras"]["maquinas"]) == {x["id"] for x in TG.maquinas()}
+    assert set(t["tragaperras"]["maquinas"]) == {x["id"] for x in TG.maquinas() if x.get("modo") != "historia"}      # las de historia no se juegan en un servidor
     assert t["fiestas"]["ano"] > 0 and t["fiestas"]["dias"]
     try:
         reglas = M.cargar_datos(traducir=False)["reglas"]

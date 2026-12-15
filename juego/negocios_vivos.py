@@ -134,10 +134,16 @@ class NegociosVivos(Subsistema):
             nota = self.nota(l)
             if d.get("v", 0) + d.get("p", 0) > 0:
                 nota += (d["v"] / float(d["v"] + d["p"]) - 0.75) * AJ("nota_ventas")
-            nota += AJ("nota_elogio") * int(d.get("e", 0)) - AJ("nota_queja") * int(d.get("q", 0))
+            peso = float(d.get("peso", 1.0))                     # con la escala realista, cada queja pesa por cliente lo de antes (afluencia.py)
+            nota += (AJ("nota_elogio") * int(d.get("e", 0)) - AJ("nota_queja") * (int(d.get("q", 0)) + int(d.get("qr", 0)))) * peso
             plantilla = bool(e.get("encargado")) or int(e.get("emp", 0) or 0) > 0
             limpia = max(0.0, self.limpieza(l) - AJ("limpieza_dia_plantilla" if plantilla else "limpieza_dia"))
             st.limpieza[l.id] = limpia
+            if p.sis.almacenes.limpiar_al_cierre(l, limpia, p.dia - 1, AJ.entero("limpiar_precio")):      # la limpieza automática (gestion_locales.py)
+                limpia = st.limpieza[l.id] = 100.0
+                p.son("agua_limpia", vol=0.4)
+                self._aviso(tr("El encargado ha limpiado {local} al cierre por {euros}, de la caja del local y la caja común.").format(
+                    local=l.nombre, euros=euros(AJ.entero("limpiar_precio"))))
             if limpia < AJ("sucio"):
                 nota -= AJ("nota_sucio")
             if azar.random() * 100 < AJ("inspeccion_pct"):
@@ -200,11 +206,13 @@ class NegociosVivos(Subsistema):
             self._aviso(AJ.frase("frases_premio", local=l.nombre, euros=euros(AJ.entero("premio_dinero"))))
 
     # ------------------------------------------------------------------ lo que se hace en el local
-    def limpiar(self, l):
+    def limpiar(self, l, a_distancia=False):
+        """Limpiar a fondo: en persona te lleva unas horas; mandado por teléfono (llamar_encargado.py), lo hace tu plantilla."""
         p = self.p
         if not p.pagar(AJ.entero("limpiar_precio")):
             return ""
-        if hasattr(p, "pasar_horas"):
+        p.sis.almacenes.limpiado(l.id, p.dia)                   # hoy ya está limpio: la limpieza automática no la repite (gestion_locales.py)
+        if hasattr(p, "pasar_horas") and not a_distancia:
             p.pasar_horas(AJ("limpiar_horas"))
         self.st().limpieza[l.id] = 100.0
         p.son("agua_limpia", vol=0.6)

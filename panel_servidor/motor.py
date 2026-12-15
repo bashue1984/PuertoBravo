@@ -133,6 +133,7 @@ class Motor:
             cfg = self._resolver(cfg)
             srv = Servidor(cfg)
             srv.ruta_conf = self.ruta_conf if os.path.exists(self.ruta_conf) else None
+            srv.ruta_destino = self.ruta_conf             # donde guarda los ajustes que cambia quien administra desde el juego
             srv.log = self._linea
             for a in avisos:
                 self._linea(tr("Configuración: ") + a)

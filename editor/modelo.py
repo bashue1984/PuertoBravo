@@ -4,14 +4,19 @@ import copy
 import json
 import os
 import re
+import unicodedata
 
 from juego import mundo as M
+from juego import policia_mapa, reparto
 from juego import cifrado
 from juego import ambito, rutas
 from juego import vigia
+from juego import venta_lugares
 from juego.mundo_abierto import FORMATO_MODS
 
+from . import comprobar_ambito
 from .esquema import ESQUEMAS, SECCIONES
+from .esquema_ambito import todos_los_campos
 
 VACIOS = (None, "", [], {})
 
@@ -21,12 +26,23 @@ def desempaquetar(nombre_esq, crudo):
     esq = ESQUEMAS[nombre_esq]
     d = {}
     conocidas = set()
-    for cp in esq["campos"]:
+    for otro, clave in esq.get("alias", {}).items():         # otro nombre de la misma clave (elenco, reparto): se edita con el suyo
+        if otro in crudo and clave not in crudo:
+            crudo = {clave if k == otro else k: v for k, v in crudo.items()}
+    for cp in todos_los_campos(esq):
         k = cp["k"]
         conocidas.add(k)
+        if cp.get("junto_a"):
+            # un objeto que en el archivo va dentro de otra clave (el perfil de la policía, dentro de «policia»)
+            v = crudo.get(cp["junto_a"])
+            if isinstance(v, dict):
+                d[k] = desempaquetar(cp["sub"], {kk: vv for kk, vv in v.items() if kk != "activa"})
+            continue
         if k not in crudo:
             continue
         v = crudo[k]
+        if cp["t"] == "si_no" and isinstance(v, dict):
+            v = bool(v.get("activa", True))          # «policia» con un perfil: aquí, solo si la hay
         if cp["t"] == "lista":
             sub = cp["sub"]
             if cp.get("como_dicc"):
@@ -58,7 +74,7 @@ def empaquetar(nombre_esq, d):
     """Convierte la forma editable en el dato que se guarda en el archivo. Omite lo que está vacío."""
     esq = ESQUEMAS[nombre_esq]
     crudo = {}
-    for cp in esq["campos"]:
+    for cp in todos_los_campos(esq):
         k = cp["k"]
         if k not in d:
             continue
@@ -79,6 +95,10 @@ def empaquetar(nombre_esq, d):
             v = empaquetar(cp["sub"], v) if isinstance(v, dict) else {}
         if v in VACIOS:
             continue
+        if cp.get("junto_a"):
+            activa = crudo.get(cp["junto_a"], d.get(cp["junto_a"], True))
+            crudo[cp["junto_a"]] = dict(v, activa=bool(activa if not isinstance(activa, dict) else activa.get("activa", True)))
+            continue
         if v is False and cp.get("defecto") is not True:
             continue
         crudo[k] = v
@@ -89,10 +109,38 @@ def empaquetar(nombre_esq, d):
 def nuevo_elemento(nombre_esq):
     """Elemento nuevo con los valores por defecto del esquema."""
     d = {}
-    for cp in ESQUEMAS[nombre_esq]["campos"]:
+    for cp in todos_los_campos(ESQUEMAS[nombre_esq]):
         if "defecto" in cp:
             d[cp["k"]] = copy.deepcopy(cp["defecto"])
     return d
+
+
+def prefijo(mod):
+    """El prefijo de los identificadores de lo nuevo de un mod: su identificador, o el nombre de su archivo, o su nombre, en
+    minúsculas, sin acentos y con guiones bajos. Vacío si no hay nada de eso."""
+    info = (mod.info if mod is not None else None) or {}
+    archivo = os.path.basename(mod.ruta).split(".")[0] if mod is not None and mod.ruta else ""
+    for fuente in (info.get("id"), archivo, info.get("nombre")):
+        limpio = unicodedata.normalize("NFKD", str(fuente or "")).encode("ascii", "ignore").decode().lower()
+        limpio = re.sub(r"[^a-z0-9]+", "_", limpio).strip("_")
+        if limpio:
+            return limpio
+    return ""
+
+
+def proponer_id(mod, nombre_esq, elementos=()):
+    """El identificador que el editor propone para una entrada nueva de una sección: el prefijo del mod, lo que es y un
+    número que no tenga otra (mimod_mision_1). None si esa sección no tiene identificador o el mod no da prefijo."""
+    if not any(cp["k"] == "id" for cp in ESQUEMAS[nombre_esq]["campos"]):
+        return None
+    pre = prefijo(mod)
+    if not pre:
+        return None
+    usados = {str(x.get("id")) for x in elementos if isinstance(x, dict)}
+    n = 1
+    while f"{pre}_{nombre_esq}_{n}" in usados:
+        n += 1
+    return f"{pre}_{nombre_esq}_{n}"
 
 
 def resumen(nombre_esq, d):
@@ -231,6 +279,10 @@ class Catalogo:
                 if x.get("id"):
                     out[x["id"]] = str(x.get("nombre", x["id"])) + tr(", del mod")
             return sorted(out.items(), key=lambda e: e[1].lower())
+        if ref == "voz_papel":                                   # la voz de un papel del reparto (issue 175)
+            return voces_de_papel()
+        if ref == "objeto_suceso":                               # lo que se encuentra en un suceso: un objeto de tienda o de valor (issue 176)
+            return sorted(dict(self.opciones("objeto", mod) + self.opciones("objeto_valor", mod)).items(), key=lambda e: e[1].lower())
         if ref == "habilidad":
             return [("conduccion", tr("Conducción")), ("punteria", tr("Puntería")), ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]
         if ref == "vendible":                                    # lo que una tienda puede vender además de comida
@@ -276,7 +328,12 @@ class Catalogo:
                  "herramienta_taller": ("herramientas_taller", b.get("herramientas_taller", [])), "pieza_taller": ("piezas_taller", b.get("piezas_taller", [])),
                  "categoria_lugar": ("categorias_lugar", b.get("categorias_lugar", [])),
                  "categoria_truco": ("categorias_trucos", b.get("categorias_trucos", [])),
-                 "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", [])),
+                 "categoria_lugar": ("categorias_lugar", b.get("categorias_lugar", [])),
+                 "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", [])), "personaje": ("personajes", b.get("personajes", [])),
+                 "entorno_naturaleza": ("entornos_naturaleza", b.get("entornos_naturaleza", [])),
+                 "plano_constructor": ("planos_constructor", b.get("planos_constructor", [])), "constructora": ("constructoras", b.get("constructoras", [])),
+                 "sueno": ("suenos", b.get("suenos", [])), "peinado": ("peinados", b.get("peinados", [])), "barba": ("barbas", b.get("barbas", [])),
+                 "tatuaje": ("tatuajes", b.get("tatuajes", [])), "zona_tatuaje": ("zonas_tatuaje", b.get("zonas_tatuaje", [])),
                  "actividad_infancia": ("infancia_actividades", b.get("infancia_actividades", [])),
                  "comercio_historico": ("comercios_historicos", b.get("comercios_historicos", []))}
         if ref in tabla:
@@ -390,7 +447,7 @@ def renombrar_referencias_mapa(mod, viejo, nuevo):
 # ================================================================== comprobación
 def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
     esq = ESQUEMAS[nombre_esq]
-    for cp in esq["campos"]:
+    for cp in todos_los_campos(esq):
         k, t = cp["k"], cp["t"]
         visible = cp.get("si") is None or cp["si"](d)
         v = d.get(k)
@@ -427,6 +484,31 @@ def _recorrer(nombre_esq, d, cat, mod, donde, errores, avisos):
                 _recorrer(cp["sub"], x, cat, mod, tr('{donde}, {lower}, elemento {n}').format(donde=(donde), lower=(cp['e'].lower()), n=(n)), errores, avisos)
         elif t == "objeto":
             _recorrer(cp["sub"], v, cat, mod, f"{donde}, {cp['e'].lower()}", errores, avisos)
+
+
+def _por_id(base, propios):
+    """Una sección de los datos con la del mod encima, por identificador (como al cargar el juego)."""
+    out = {str(x.get("id")): x for x in base if isinstance(x, dict) and x.get("id")}
+    out.update({str(x.get("id")): x for x in propios if isinstance(x, dict) and x.get("id")})
+    return list(out.values())
+
+
+def _comprobar_policia(mod, cat, avisos):
+    """Una localidad sin policía con un banco, o con locales cuyo atraco pone mucha búsqueda: se avisa (issue 177)."""
+    cajas = {}
+    for c in list(cat.base.get("cajas_locales", [])) + [empaquetar("caja_local", x) for x in mod.secciones.get("cajas_locales", [])]:
+        if isinstance(c, dict) and c.get("id"):
+            cajas[c["id"]] = c.get("busqueda", 2)
+    sueltos = [empaquetar("lugar", l) for l in mod.secciones.get("lugares", [])]
+    for m in mod.secciones.get("mapas", []):
+        crudo = empaquetar("mapa", m)
+        if crudo.get("tipo") == "mar":
+            continue
+        ident = crudo.get("id")
+        lugares = [(l.get("tipo"), l.get("nombre") or l.get("id")) for l in list(crudo.get("lugares") or []) + [l for l in sueltos if l.get("mapa") == ident]]
+        a = policia_mapa.aviso_mapa(crudo.get("nombre") or ident or tr("sin nombre"), policia_mapa.perfil(crudo.get("policia", True)), lugares, cajas)
+        if a:
+            avisos.append(a)
 
 
 def _mapa_crudo(cat, mod, ident):
@@ -491,10 +573,8 @@ def comprobar(mod, cat):
             ident = d.get("id") or d.get("clave") or d.get("nombre") or tr("sin nombre")
             donde = f"{titulo}, «{ident}»"
             if "id" in [cp["k"] for cp in ESQUEMAS[esq]["campos"]]:
-                llave = (d.get("id"), ambito.clave(d)) if clave == "categorias_lugar" else d.get("id")
-                if llave in vistos:
-                    errores.append(tr('{donde}: el identificador está repetido dentro del mod.').format(donde=(donde)))
-                vistos.add(llave)
+                if comprobar_ambito.repetido(d, clave, vistos):         # el mismo id en otra localidad o época no se repite (issue 173)
+                    errores.append(tr('{donde}: el identificador está repetido dentro del mod, con el mismo ámbito.').format(donde=(donde)))
                 if d.get("id") and not re.fullmatch(r"[a-z0-9_]+", str(d["id"])):
                     avisos.append(tr('{donde}: conviene que el identificador solo tenga minúsculas, números y guiones bajos.').format(donde=(donde)))
             _recorrer(esq, d, cat, mod, donde, errores, avisos)
@@ -546,12 +626,17 @@ def comprobar(mod, cat):
                 _comprobar_tranvia(mod, m, crudo, mm, donde, errores, avisos)
         except Exception as e:
             errores.append(tr('{donde}: no se puede construir el mapa: {e}').format(donde=(donde), e=(e)))
+    _comprobar_policia(mod, cat, avisos)
     # lugares: su posición tiene que existir y poder pisarse
     lugares = [(l, l.get("mapa", "puerto_bravo")) for l in mod.secciones.get("lugares", [])]
     for m in mod.secciones.get("mapas", []):
         lugares += [(l, m.get("id")) for l in m.get("lugares", [])]
+    reglas_venta = venta_lugares.reglas_de(_por_id(cat.base.get("venta_lugares", []), mod.secciones.get("venta_lugares", [])))
     for l, mapa_id in lugares:
         donde = tr('Lugares, «{get}»').format(get=(l.get('id', tr('sin nombre'))))
+        for lid, tipo, txt in venta_lugares.problemas([empaquetar("lugar", l)], reglas_venta):      # nunca se vende por cero (issue 178)
+            avisos.append(tr('{donde}, en la localidad {mapa}, de tipo {tipo}: {motivo} No se venderá: ponle un precio mayor que cero, '
+                             'y en un negocio también los ingresos diarios.').format(donde=donde, mapa=mapa_id, tipo=tipo, motivo=txt))
         crudo = _mapa_crudo(cat, mod, mapa_id)
         if crudo is None:
             continue
@@ -585,7 +670,9 @@ def comprobar(mod, cat):
                 errores.append(tr('{donde}: la posición cae dentro de un edificio. Una posición interior solo vale en plazas, parques, playas y muelles.').format(donde=(donde)))
         except Exception as e:
             errores.append(tr('{donde}: posición incorrecta: {e}').format(donde=(donde), e=(e)))
-    # misiones: coherencia de los pasos
+    # misiones: coherencia de los pasos, y su reparto (con los personajes y las personas de los que pueden salir sus papeles)
+    fichas = {"personajes": list(cat.base.get("personajes", [])) + list(mod.secciones.get("personajes", [])),
+              "adultos": {"personas": list(cat.base.get("adultos", {}).get("personas", [])) + list(mod.secciones.get("personas", []))}}
     for mi in mod.secciones.get("misiones", []):
         donde = tr('Misiones, «{get}»').format(get=(mi.get('id', tr('sin nombre'))))
         hay_vehiculo = False
@@ -624,11 +711,31 @@ def comprobar(mod, cat):
                 avisos.append(tr('{donde}, paso {n}: no tiene texto; el jugador no sabrá qué hacer.').format(donde=(donde), n=(n)))
         if mi.get("id") in (mi.get("requiere") or []):
             errores.append(tr('{donde}: no puede exigirse a sí misma.').format(donde=(donde)))
+        e_rep, a_rep = reparto.problemas(mi, fichas)
+        errores += e_rep
+        avisos += a_rep
     for pe in mod.secciones.get("personas", []):
         if isinstance(pe.get("edad"), (int, float)) and pe["edad"] < 18:
             errores.append(tr('Personas, «{get}»: tiene que ser una persona adulta, de 18 años o más.').format(get=(pe.get('id', ''))))
     _comprobar_reglas(mod, cat, errores, avisos)
+    comprobar_ambito.campos_sin_uso(mod, SECCIONES, avisos)     # lo que el juego no lee (issue 176)
+    comprobar_ambito.choques(mod, SECCIONES, avisos, mod.ruta)  # lo que otro mod también cambia para todo el juego (issue 173)
+    comprobar_ambito.pisadas(mod, cat, avisos, mod.ruta)        # lo que sustituye del juego o pone también otro mod (issues 180 y 182)
+    comprobar_ambito.tipos(mod, cat, empaquetar, avisos)        # los tipos de lugar del mod (issue 174)
+    for k in sorted(mod.extra):
+        avisos.append(tr("La sección {seccion} no la conoce el juego: lo que tenga no hará nada.").format(seccion=k))
     return errores, avisos
+
+
+def voces_de_papel():
+    """Las voces que puede llevar un papel del reparto: las de los cuatro protagonistas de la historia y las del generador
+    de voces, cada una con el personaje de las historias que la usa."""
+    from juego import vozgen
+    out = [(v, tr("Protagonista, {voz}").format(voz=vozgen.NOMBRE_VOZ[v])) for v in vozgen.VOCES_PROTA]
+    quienes = {}
+    for nombre, voz in sorted((vozgen.reparto().get("personajes") or {}).items()):
+        quienes.setdefault(voz, []).append(nombre)
+    return out + [(v, tr("{voz}, la de {quien}").format(voz=v, quien=", ".join(q))) for v, q in sorted(quienes.items())]
 
 
 EXT_MODS = (".json", rutas.EXT_MOD)

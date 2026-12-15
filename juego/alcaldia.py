@@ -26,8 +26,8 @@ tomar el ayuntamiento sin elecciones). Va sobre la política municipal de la 1.8
    valoración en la radio, El Muelle y las encuestas; la reelección; y la corrupción, con su investigación, que acaba en
    el juicio de la 1.8.1 (justicia.py): juicio, destitución, inhabilitación y cárcel. Tu otra vida sigue y la doble vida
    sube. Si la aprobación se hunde sin mayoría propia, la oposición te echa con una moción de censura.
-3. En un servidor en línea no hay nada de esto (como la política municipal): el dinero y los votos los arbitraría el
-   servidor, y no los lleva. El juego lo dice al entrar en el ayuntamiento.
+3. En un servidor en línea no hay nada de esto: la alcaldía es la del servidor, si quien lo lleva la enciende (alcaldia_red.py
+   y servidor/alcaldia.py), y si no, el ayuntamiento y el móvil dicen por qué.
 
 Todo el contenido (números, frases, localidades, grupos, promesas, partidas del presupuesto, ordenanzas, obras, crisis,
 asuntos, corrupción, delitos, preguntas y escenarios) está en data/datos/alcaldia.json, editable con el editor de mods.
@@ -453,7 +453,7 @@ def opciones(lista_p, si_no, D):
     """Las entradas de la sección «La alcaldía» de Opciones (menus_juego.opciones)."""
     CON = D("politica_municipal", "alcaldia", cuando=lambda c: c["politica_municipal"] == "efectos" and c["alcaldia"] != "no", cadena=False)
     TODO = D("politica_municipal", "alcaldia", cuando=lambda c: c["politica_municipal"] == "efectos" and c["alcaldia"] == "todo", cadena=False)
-    SERV = tr("En un servidor en línea no hay alcaldía: el dinero y los votos los tendría que arbitrar el servidor, y no los lleva. Se juega sin conexión.")
+    SERV = tr("En un servidor en línea, la alcaldía es la del servidor: solo la hay si quien lo lleva la enciende, con sus reglas; si no, se juega sin conexión.")
     return [
         lista_p("alcaldia", tr("La alcaldía: ser alcalde o alcaldesa"),
                 {"todo": tr("todo: candidatura, alcaldía, presupuesto y obras"), "candidatura": tr("solo la candidatura"), "no": tr("no")},
@@ -1627,13 +1627,13 @@ class Alcaldia:
         return tr("Reparada {obra}, por {c} euros. Ahora sí funciona.").format(obra=o["nombre"], c=coste)
 
     # ------------------------------------------------------------------ asuntos y crisis
-    def _alc_aplicar(self, mid, op):
-        """Lo que trae una decisión de un asunto o una crisis."""
-        l = self.alc_l(mid)
+    def alc_impacto_arcas(self, mid, op):
         arcas = _num(op.get("arcas"), 0)
-        if arcas < 0 and op.get("servicio") and self.alc_nivel_partida(mid, op["servicio"]) > 0:
-            arcas *= 1 - AJ("servicio_ahorro") / 100.0
-        l["arcas"] = int(l.get("arcas") or 0) + int(arcas)
+        return int(arcas * (1 - AJ("servicio_ahorro") / 100.0)) if arcas < 0 and op.get("servicio") and self.alc_nivel_partida(mid, op["servicio"]) > 0 else int(arcas)
+
+    def _alc_aplicar(self, mid, op):
+        l = self.alc_l(mid)
+        l["arcas"] = int(l.get("arcas") or 0) + self.alc_impacto_arcas(mid, op)
         self._alc_tocar(mid, op.get("grupos"), _num(op.get("aprobacion"), 0))
         if _num(op.get("prestigio"), 0):
             self.cambiar_ciudadania(_num(op.get("prestigio"), 0))
@@ -2292,7 +2292,7 @@ class Alcaldia:
             m.peatones = max(0, int(base[1] + ef["peatones"])) if base[1] else 0
             tarifas = ef["tarifas"]
             tipos = ef["camaras"]
-        self._alc_tarifas = tarifas
+        self._alc_tarifas = self.sis.alcaldia_red.tarifas() if getattr(self, "en_servidor", False) else tarifas      # en un servidor, las de sus proyectos
         for l in self.lugares.values():
             d = getattr(l, "d", None)
             if not isinstance(d, dict) or l.mapa != m.id:

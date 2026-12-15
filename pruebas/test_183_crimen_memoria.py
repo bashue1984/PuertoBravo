@@ -525,8 +525,9 @@ def test_el_movil(robot):
         f(p)
         assert robot.app.pila[-1].opciones
     _cerrar(robot)
-    p.en_servidor = True
-    assert not MC.opciones_movil(p, __import__("juego.menus", fromlist=["x"]).Opcion)
+    p.en_servidor = True                                     # en un servidor que no lo tiene: una entrada que dice por qué
+    fuera = MC.opciones_movil(p, __import__("juego.menus", fromlist=["x"]).Opcion)
+    assert len(fuera) == 1 and "no se juega en este servidor" in fuera[0].texto and "versión anterior" in fuera[0].ayuda
     p.en_servidor = False
 
 

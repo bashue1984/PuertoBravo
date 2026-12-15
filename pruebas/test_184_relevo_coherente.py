@@ -12,7 +12,9 @@ from ayudas.menus import cambiar_opcion
 
 def _partida(robot, gen="h", **opciones):
     p = robot.nueva_partida()
-    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", muerte_permanente=True), **opciones).items():
+    # sin «Tu familia»: el hermano de Dani también podría seguir la historia (eso se prueba en test_211_heredero_familia.py)
+    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", muerte_permanente=True, familia_prota=False),
+                     **opciones).items():
         p.cfg[k] = v
     p.t_evento = 1e9
     p.personas = []
@@ -157,7 +159,8 @@ def test_preguntar_y_seguir_como_el_heredero(robot):
     _vida_dura(p)
     m = _menu_muerte(robot, p)
     textos = [o.texto for o in m.opciones]
-    assert textos == ["Seguir como Lucía", "Empezar una partida nueva", "Terminar con el resumen de tu vida"]
+    edad = p.persona_social("lucia")["edad"]
+    assert textos == [f"Seguir como Lucía: tu pareja, mujer de {edad} años", "Empezar una partida nueva", "Terminar con el resumen de tu vida"]
     assert all(o.ayuda for o in m.opciones)
     assert p.j.nombre == "Dani"                                    # hasta que eliges, nada cambia
     m.opciones[0].accion()

@@ -85,7 +85,7 @@ def preguntar(p, l, m):
         callar_hoy(p, l)
         app.cerrar(menu)
         mj.lugar(p, l)
-    resumen = p.txt(m.get("resumen", "")) if m.get("resumen") else ""
+    resumen = p.txt(m.get("resumen", ""), m) if m.get("resumen") else ""
     aviso = p.mision_vehiculo_txt(m)
     ops = [Opcion(tr("Hacer la misión: {titulo}").format(titulo=m["titulo"]), hacer,
                   ayuda=" ".join(x for x in (resumen, aviso, tr("Intro la empieza ahora.")) if x)),

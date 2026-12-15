@@ -162,6 +162,7 @@ _FRA_TOM = {
     "frases_redada": (tr("Encuentran tu mercancía"), tr("Frases de la tapadera"), "{dueno}, {local}"),
     "frases_tapadera": (tr("El local blanquea"), tr("Frases de la tapadera"), "{local}, {euros}"),
     "frases_tapadera_pillada": (tr("Hacienda lo nota"), tr("Frases de la tapadera"), "{local}, {euros}"),
+    "frases_comprado": (tr("Compras un local que habías tomado"), tr("Frases de las consecuencias"), "{dueno}, {local}"),
 }
 _NUM_CON = {
     "compra_pct": (tr("Lo que cuesta un coche para la exposición, por ciento de su precio"), tr("General"), "", 0, 200),
@@ -183,6 +184,10 @@ _NUM_CON = {
                      tr("El que hayas robado y aparcado así de cerca se puede meter en la exposición; si está más lejos, el juego dice a cuántos metros."), 5, 200),
     "robado_riesgo": (tr("Probabilidad de que descubran que era robado, por ciento"), tr("Pruebas y robados"), "", 0, 100),
     "robado_delito": (tr("Puntos de búsqueda si lo descubren"), tr("Pruebas y robados"), "", 0, 20),
+    "encargado_intentos": (tr("Compradores que atiende el encargado cada noche, por empleado"), tr("El encargado vende"),
+                           tr("Con los coches restaurados que le dejas: cada uno es un comprador con su presupuesto, que se lleva el primero que puede pagar a precio de lista."), 0, 20),
+    "encargado_comision_pct": (tr("Comisión del encargado, por ciento del precio"), tr("El encargado vende"),
+                               tr("Lo que se queda de cada coche que vende. Que sea más que lo que se pierde regateando, para que en persona se gane más."), 0, 100),
 }
 _FRA_CON = {
     "frases_inicio": (tr("Abres la exposición"), tr("Frases"), "{lugar}"),
@@ -197,6 +202,13 @@ _FRA_CON = {
     "frases_venta": (tr("Venta cerrada"), tr("Frases"), "{coche}, {euros}"),
     "frases_robado_pillado": (tr("Descubren que era robado"), tr("Frases"), "{coche}"),
     "frases_fin": (tr("Cierras la exposición"), tr("Frases"), "{lugar}, {ventas}, {euros}, {hora}"),
+    "frases_encargado_vende_banco": (tr("El encargado vende un coche y te lo ingresa en el banco"), tr("El encargado vende"), "{local}, {coche}, {precio}, {comision}, {neto}"),
+    "frases_encargado_vende_mano": (tr("El encargado vende un coche y te lo trae en mano"), tr("El encargado vende"), "{local}, {coche}, {precio}, {comision}, {neto}"),
+    "frases_encargado_vende_caja": (tr("El encargado vende un coche y lo deja en la caja del negocio"), tr("El encargado vende"), "{local}, {coche}, {precio}, {comision}, {neto}"),
+    "frases_encargado_no_puede": (tr("No hay quien venda por ti: falta encargado o empleados"), tr("El encargado vende"), "{local}"),
+    "frases_encargado_parado": (tr("A medianoche, los coches del encargado siguen sin vender porque falta gente"), tr("El encargado vende"), "{local}"),
+    "frases_encargado_dejar": (tr("Le dejas un coche al encargado"), tr("El encargado vende"), "{coche}, {local}, {pct}"),
+    "frases_encargado_quitar": (tr("Le quitas un coche al encargado"), tr("El encargado vende"), "{coche}"),
 }
 
 
@@ -247,14 +259,18 @@ ESQUEMAS = {
         c("sitio", tr("Cómo se llama el mostrador"), ayuda=tr("Vacío: el mostrador. En un bar, la barra.")),
         c("pide_pista", tr("Los clientes dicen lo que les pasa, no lo que quieren"), "si_no", tr("Como en un taller: cuentan la avería y tú sabes qué arreglo hace falta.")),
         c("clientes", tr("Clientes que vienen"), "textos", tr("Uno por línea: clases o identificadores. Vacío, todos.")),
-        c("secciones", tr("Secciones propias"), "lista", tr("Sin ninguna, las de la tienda de comida."), sub="seccion_mostrador")]},
+        c("secciones", tr("Secciones propias"), "lista", tr("Sin ninguna, las de la tienda de comida."), sub="seccion_mostrador"),
+        c("genero_coste", tr("Lo que cuesta el género al por mayor, por ciento"), "entero", tr("Lo que le cuesta al dueño el género que encarga, por ciento de su precio de venta: con 45, lo que se vende a 10 se compra a 4,50, y el resto es el margen. 0: el general de Trabajar detrás del mostrador (45)."), minimo=0, maximo=100, defecto=0)]},
     "seccion_mostrador": {"titulo": tr("Sección"), "resumen": lambda d: f"{d.get('nombre', '?')}: {len(d.get('articulos') or [])}", "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("Como se dice: las camisetas.")),
-        c("desc", tr("Cómo es"), "largo"), c("articulos", tr("Lo que hay"), "lista", sub="articulo_mostrador", req=True)]},
+        c("desc", tr("Cómo es"), "largo"), c("articulos", tr("Lo que hay"), "lista", sub="articulo_mostrador", req=True),
+        c("genero_coste", tr("Lo que cuesta el género al por mayor, por ciento"), "entero", tr("Solo en esta sección. 0: el del mostrador."), minimo=0, maximo=100, defecto=0)]},
     "articulo_mostrador": {"titulo": tr("Artículo"), "resumen": lambda d: f"{d.get('nombre', '?')}: {d.get('precio', '?')}", "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True),
         c("precio", tr("Precio"), "entero", req=True, minimo=1, maximo=1000000, defecto=5),
-        c("pista", tr("Lo que dice el cliente que lo necesita"), ayuda=tr("En un mostrador de averías: «le chirría al frenar».") )]},
+        c("pista", tr("Lo que dice el cliente que lo necesita"), ayuda=tr("En un mostrador de averías: «le chirría al frenar».") ),
+        c("coste", tr("Lo que le cuesta al dueño, al por mayor"), "entero", tr("El precio de compra de cada unidad: el margen es el precio menos esto. 0: el por ciento de la sección o del mostrador."),
+          minimo=0, maximo=1000000, defecto=0)]},
     "local_propio": {"titulo": tr("Clase de local que se puede tomar y llevar"), "resumen": lambda d: f"{d.get('nombre', '?')}: {d.get('ingresos', '?')}", "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("En minúscula: tienda de ropa.")),
         c("tipos_lugar", tr("Tipos de lugar"), "textos", tr("Uno por línea: tienda, ropa, bar, taberna, club, taller, concesionario...")),

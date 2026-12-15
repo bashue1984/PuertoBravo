@@ -26,7 +26,7 @@ from . import trucos_trabajos
 from . import guerras_persistentes
 from . import epocas, recogida_automatica
 from . import espiritu_estado as espiritu
-from . import piloto_vehiculos
+from . import piloto_vehiculos, vehiculo_ajustado, venta_lugares
 
 
 # ====================================================================== noticias
@@ -169,6 +169,7 @@ def volar_sincronizar(p):
         en_agua = agua_libre.en_agua(p, viejo)
         altura = -agua_libre.profundidad(viejo) if en_agua else 0.0
         viejo.modelo = getattr(viejo, "_truco_modelo", viejo.modelo)
+        vehiculo_ajustado.aplicar(viejo, vehiculo_ajustado.ajuste(viejo))      # lo ajustado mientras volaba no se pierde
         viejo.alt, viejo.fase = altura, "tierra"
         p.tr_volador = None
         if viejo is v:
@@ -240,14 +241,18 @@ def _aliados(p, dt):
 
 
 # ====================================================================== pilotos del GPS para barcos y aviones
-def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000):
-    """Una ruta por el agua (o por donde se pueda pasar en el mar) de desde a hasta, por una rejilla. [] si no hay."""
+def _ruta_agua(mundo, desde, hasta, paso=6.0, tope=4000, margen=0.0):
+    """Una ruta por el agua (o por donde se pueda pasar en el mar) de desde a hasta, por una rejilla. [] si no hay. Con
+    margen, cada punto deja esos metros de agua a su alrededor (el piloto, para no rozar la costa)."""
     import heapq
 
-    def libre(x, y):
+    def agua(x, y):
         if mundo.tipo == "mar":
             return mundo.transitable(x, y)
         return mundo.superficie(x, y) == "agua"
+
+    def libre(x, y):
+        return agua(x, y) and (not margen or all(agua(x + a, y + b) for a, b in ((margen, 0), (-margen, 0), (0, margen), (0, -margen))))
     sx, sy = desde
     gx, gy = hasta
     ini = (round(sx / paso), round(sy / paso))
@@ -537,7 +542,7 @@ def _guerra_pendiente(p):
 # ====================================================================== los negocios
 def opciones_negocio(p, l, Opcion, cerrar):
     """En un negocio en venta, con el truco: comprarlo a plazos y sin entrada."""
-    if not p.truco("negocios_a_plazos") or l.id in p.j.propiedades or (l.tipo in NL.TIPOS and not NL.en_venta(p, l)):
+    if not p.truco("negocios_a_plazos") or l.id in p.j.propiedades or not venta_lugares.se_vende(l) or (l.tipo in NL.TIPOS and not NL.en_venta(p, l)):
         return []
     precio = int(_num(l.get("precio"), 0))
     total = int(precio * (100 + AJ("plazos_recargo")) / 100.0)

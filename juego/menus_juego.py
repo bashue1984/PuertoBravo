@@ -16,6 +16,7 @@ from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertene
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
 from .menus import Dialogo, Menu, Opcion, _llana
+from . import menus_clasificaciones
 
 # Lo que vive en otros módulos (issue 102, 1.8.5): se importa aquí para que todo se siga llamando como antes.
 from .menus_partidas import NUMERADAS, RANURAS, NOMBRE_RANURA, ANTERIORES, _archivo, _archivos_validos, leer_ranura, estado_ranura, ranura_libre, VACIA, DANADA, BUENA, _apartar_anterior, id_partida, escribir_ranura, por_ranura, _libre_o_nuestra, ranura_para, guardar_por_si_acaso, texto_ranura, mas_reciente, cargar, autoguardar, guardado_rapido, menu_guardar, menu_cargar, CONSERVA, partida_mas  # noqa: E402,F401
@@ -48,6 +49,9 @@ def principal(app):
             Opcion(tr("Jugar con amigos"), lambda: app.decir(tr("Para jugar con amigos, empieza o carga tu partida, abre el móvil con la tecla M y entra en Jugar con amigos. "
                                                         "Desde ahí puedes abrir tu partida, con o sin contraseña, y darles tu dirección, o unirte a la de un amigo."), True),
                    ayuda=tr("El propio juego monta el servidor en tu ordenador. No hace falta ningún programa más.")),
+            Opcion(tr("Clasificaciones"), lambda: menus_clasificaciones.principal(app),
+                   ayuda=tr("Las clasificaciones de tus partidas en este ordenador, sin verificar, y las de los servidores de tu lista, sin entrar en ellos. "
+                         "Cada tabla mide una cosa: la historia, la exploración, la fortuna, las carreras... Son solo honor.")),
             Opcion(tr("Aprender los sonidos del juego"), lambda: sonidos(app),
                    ayuda=tr("Escucha cada sonido del juego con su explicación: primero los más importantes y después todos, por grupos, con un buscador.")),
             Opcion(tr("Opciones"), lambda: opciones(app), ayuda=tr("Sonido, voz, movimiento, orientación, dificultad, teclas, mando y el resto de ajustes, por secciones. Los cambios se guardan al salir.")),
@@ -233,6 +237,13 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
             return False
         app.teclas.clear()
         return True
+
+    def nombre_localidad(m):
+        """El nombre de otra localidad; si es de otra época que la tuya, con su época, para no confundir los mundos."""
+        epoca = getattr(m, "epoca", None)
+        if epoca == getattr(p.mundo, "epoca", None):
+            return m.nombre
+        return tr("{nombre}, en {epoca}").format(nombre=m.nombre, epoca=(str(epoca) if epoca else tr("el presente")))
 
     def otras_localidades():
         ops = [Opcion(f"{nombre_localidad(m)}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),

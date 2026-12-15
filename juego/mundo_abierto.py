@@ -7,8 +7,8 @@ guardadas; y El tiempo, las noticias y las fiestas).
 - Guardar cada pocos minutos de juego, sin hacer nada (si el modo de guardar de Opciones lo deja).
 - Mientras no estabas (desactivado de serie): al volver a una partida tras días sin jugar, tus negocios han dado algo,
   con un tope de días, como en un servidor.
-- La ficha de un mod («info») puede decir qué otros mods necesita («requiere»), con cuáles choca («incompatible») y desde
-  qué versión del juego vale («juego_min»). Si no se cumple, el mod no se carga y se dice por qué, como los demás errores
+- La ficha de un mod («info») puede decir qué otros mods necesita («requiere»), con cuáles choca («incompatible»), por su
+  identificador fijo o por el nombre de su archivo (ficha_mod.py), y desde qué versión del juego vale («juego_min»). Si no se cumple, el mod no se carga y se dice por qué, como los demás errores
   de los mods.
 
 Subsistema p.sis.mundo_abierto; el estado en j.mundo_abierto (estado_evolucion.py). Los números, lo que abre cada
@@ -50,12 +50,14 @@ def _version(texto):
 FORMATO_MODS = 2          # la versión del formato de los mods: 1 hasta la 1.8.5, 2 desde la 1.8.6 (reglas del mundo, issue 146)
 
 
-def problema_mod(mod, nombre, presentes, version):
-    """Lo que falla en la ficha de un mod, o vacío (mundo.cargar_datos). presentes: los nombres de los mods de la carpeta."""
+def problema_mod(mod, nombre, presentes, version, ids=()):
+    """Lo que falla en la ficha de un mod, o vacío (mundo.cargar_datos). presentes: los nombres de los mods de la carpeta;
+    ids: sus identificadores (el «id» de su ficha, o el nombre del archivo: ficha_mod.py). «requiere» e «incompatible» valen
+    con cualquiera de los dos."""
     info = mod.get("info") if isinstance(mod, dict) else None
     if not isinstance(info, dict):
         return ""
-    bases = {n.rsplit(".", 1)[0].lower() for n in presentes}
+    bases = {n.rsplit(".", 1)[0].lower() for n in presentes} | {str(i).lower() for i in ids}
     try:
         formato = int(info.get("formato", 1) or 1)
     except (TypeError, ValueError):

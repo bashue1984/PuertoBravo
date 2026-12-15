@@ -15,7 +15,7 @@ from . import contenido
 from .i18n import tr
 import random
 
-from . import ventanillas
+from . import palmares, vehiculo_ajustado, ventanillas
 from . import realismo_vehiculos
 from . import realismo_vehiculos as RV
 from . import persecucion
@@ -174,6 +174,11 @@ class Realismo:
         if getattr(v, "alquilado", False):
             d["alquilado"] = True
         realismo_vehiculos.guardar_vehiculo(v, d)
+        if getattr(v, "fianza_taxi", 0):                         # el taxi alquilado con sus llaves: lo que te devuelven (taxi_alquilado.py)
+            d["fianza_taxi"] = int(v.fianza_taxi)
+            d["de_trabajo"] = True
+        palmares.a_dict(v, d)                                    # las carreras que ha ganado (issue 158)
+        vehiculo_ajustado.a_dict(v, d)                           # lo cambiado con el truco Ajustar tu vehículo
         return d
 
     def averias_de_dict(self, v, d):
@@ -191,6 +196,13 @@ class Realismo:
         v.robado = bool(d.get("robado"))
         realismo_vehiculos.cargar_vehiculo(v, d)
         v.alquilado = bool(d.get("alquilado"))
+        try:
+            v.fianza_taxi = max(0, int(d.get("fianza_taxi", 0) or 0))
+        except (TypeError, ValueError):
+            v.fianza_taxi = 0
+        if v.fianza_taxi:
+            v.de_trabajo = True
+        palmares.de_dict(v, d)
 
     # ------------------------------------------------------------------ normas de tráfico
     def normas_activas(self):

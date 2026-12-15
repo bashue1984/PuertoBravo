@@ -88,6 +88,14 @@ _FRASES_VOLUNTAD = {
 _NUM_TIEMPO = {
     "viaje_factor": (tr("Con los viajes reales, por cuánto se alargan los trayectos"), tr("El tiempo real"), tr("En taxi, autobús, tren o avión."), 1, 120),
     "minimos_juego": (tr("Segundos jugados en los que una partida cuenta como nueva"), tr("El tiempo real"), tr("Una partida nueva toma la hora del ordenador de golpe."), 0, 600),
+    "aviso_minutos": (tr("Minutos de avance desde los que se dice al abrir la partida"), tr("El tiempo real"),
+                      tr("Al abrir una partida, si el reloj avanza o va por delante del ordenador al menos estos minutos, se dice."), 1, 600),
+    "horas_cuerpo_max": (tr("Horas que pasa el cuerpo, como mucho, al abrir la partida"), tr("El tiempo real"),
+                         tr("El hambre, la sed, el sueño, el perro y las sustancias cuentan como mucho estas horas; los demás días pasan solo en el reloj y el calendario."), 1, 240),
+}
+_FRASES_TIEMPO = {
+    "frases_al_abrir": (tr("Al abrir la partida, el reloj se pone en hora"), "{tiempo}, {hora}, {dia}"),
+    "frases_adelantado": (tr("Al abrir la partida, el reloj va por delante del ordenador"), "{tiempo}, {hora}, {dia}"),
 }
 
 
@@ -195,7 +203,7 @@ ESQUEMAS = {
     "ajuste_voluntad": {"titulo": tr("Las sustancias que quitan la voluntad: números y frases"), "resumen": lambda d: tr("Como mucho {n} segundos").format(n=d.get("max_segundos", 45)),
                         "campos": _campos(voluntad.AJ, _NUM_VOLUNTAD, _FRASES_VOLUNTAD)},
     "ajuste_tiempo_real": {"titulo": tr("El tiempo real: números"), "resumen": lambda d: tr("Viajes {n} veces más largos").format(n=d.get("viaje_factor", 6)),
-                           "campos": _campos(tiempo_real.AJ, _NUM_TIEMPO)},
+                           "campos": _campos(tiempo_real.AJ, _NUM_TIEMPO, _FRASES_TIEMPO)},
     "voluntad_sustancia": {"titulo": tr("La sustancia y la voluntad"), "campos": [
         c("fase", tr("En qué fase te la quita"), "opcion", ops=[("subida", tr("La subida")), ("pico", tr("El pico")), ("bajada", tr("La bajada"))], defecto="pico"),
         c("segundos", tr("Segundos sin voluntad"), "entero", tr("Como mucho, los de los ajustes."), minimo=1, maximo=600, defecto=40),

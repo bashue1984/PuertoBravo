@@ -19,7 +19,7 @@ def algo_activo(p):
 
 def opciones_movil(p, Opcion_):
     if not contenido.permite(p, "menus_crimen"):
-        return []
+        return contenido.opciones_fuera(p, "menus_crimen", Opcion_, tr("La calle y la policía: lo que se sabe de ti"))
     if not algo_activo(p):
         return []
     return [Opcion_(tr("La calle y la policía: lo que se sabe de ti"), lambda: menu(p),

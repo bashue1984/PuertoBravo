@@ -360,6 +360,7 @@ def con_atraco(p, lugar, menu, Opcion):
         nuevas = [Opcion(texto, lambda: p.atracar_local(lugar), ayuda=ayuda)]
         if p.j.banda and not p.en_servidor:                      # con gente en la banda, se puede preparar antes
             nuevas.append(Opcion(TEXTO_GOLPE, preparar, ayuda=AYUDA_GOLPE))
+        nuevas += p.sis.golpes_red.opciones_local(lugar, Opcion)       # en un servidor, con tu grupo o tu banda (golpes_red.py)
         pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
         lista[pos:pos] = nuevas
         return lista

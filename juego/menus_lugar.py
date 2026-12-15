@@ -74,6 +74,7 @@ from . import tragaperras
 from . import menus_carretera
 from . import vehiculos_electricos as EL
 from .formato import euros
+from . import bingo, menus_contrabando, venta_lugares, taxi_alquilado
 
 
 # ========================================================================= lugares
@@ -205,6 +206,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         f = menus_joyeria.menu_lugar
     if f is None and menus_carretera.es_suyo(p, l):             # la central de cargas y el parque de rampas (issue 156)
         f = menus_carretera.menu_lugar
+    if f is None and p.sis.marli.es_suyo(l):                     # la cabaña de Marli, la curandera (marli_menus.py)
+        f = p.sis.marli.menu_lugar
     if f is None and not solo_vehiculo and p.alc_es_despacho(l):      # el ayuntamiento: el registro, tu despacho, y lo que ya había (alcaldia.py, 1.8.4, issue 87)
         from . import menus_alcaldia
         f = menus_alcaldia.menu_lugar
@@ -221,13 +224,17 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         f = acrobacias.menu_edificio
     if f is None and not solo_vehiculo and __import__("juego.nochevieja", fromlist=["x"]).es_suyo(p, l):     # la plaza en Nochevieja (nochevieja.py, 1.8.4, foro)
         f = __import__("juego.nochevieja", fromlist=["x"]).menu_lugar
+    if f is None and not solo_vehiculo and p.sis.civica.es_suyo(l):        # el Parque de bomberos o los juzgados sin otro menú (vida_civica.py)
+        f = p.sis.civica.menu_lugar
+    if f is None and not solo_vehiculo and p.sis.naturaleza.es_sitio(l):  # un sitio de naturaleza o una cuadra: pasear, observar, escuchar, montar (naturaleza.py)
+        f = _sitio_naturaleza
     if f is None and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
         _ampliar_edificio(p, l, m)
         return
     if f is None:
-        if not solo_vehiculo and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
+        if not solo_vehiculo and ocio.menu_lugar(p, l, mas=bool(oficios_jugados.extras(p, l))):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
             if app.pila:
                 _ampliar_edificio(p, l, app.pila[-1])
             return
@@ -242,6 +249,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         else:
             app.decir(f"{l.nombre}. {l.desc}", True)
             return
+    arriba = app.pila[-1] if app.pila else None
     if p.acompanante and l.tipo in ("casa", "casa_pareja"):  # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         sistemas.visita_con_acompanante(p, l)
     if not solo_vehiculo and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
@@ -251,6 +259,7 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         f(p, l, pasajero=True)
     else:
         f(p, l)
+    p.sis.civica.tras_menu_lugar(l, solo_vehiculo)
     if menus_trapero.es_suyo(p, l):
         if not solo_vehiculo and app.pila and isinstance(app.pila[-1], menus_trapero.MenuTrapero):
             _ampliar_edificio(p, l, app.pila[-1])
@@ -364,10 +373,23 @@ def menu_agua(p):
     zonas = list(L.ZONAS) + [p.limpieza_zona_id(i) for i in d["zonas"] if ":" in i]
     ops = [Opcion(tr("Bolsa de basura: ") + (", ".join(x.get("n", "") for x in d["bolsa"]) if d["bolsa"] else tr("vacía")),
                   ayuda=tr("Lo que has sacado con la caña y no es un pez. Se deja en un contenedor del puerto o de la lonja: la cooperativa paga un poco o, si no cobras, sube tu prestigio."))]
+    def gps(z):
+        def f():
+            from . import menus_extra
+            if p._limpieza_sitio_aqui(z) is not None and p.mundo.tipo == "mar" and not any(s["xy"] for s in z["sitios"] if s["mapa"] == p.mundo.id):
+                return app.decir(tr("Ya estás en {zona}: aquí mismo se limpia.").format(zona=z["nombre"]), True)
+            menus_extra._volver_al_juego(p)
+            if not p.limpieza_gps_zona(z):
+                app.son("error")
+                p.decir(tr("No encuentro cómo llevarte a {zona}.").format(zona=z["nombre"]), True)
+        return f
     for z in [z for z in zonas if z]:
         kg = L._num(d["kilos"].get(z["id"]), 0.0)
-        ops.append(Opcion(tr("{zona}: {estado}. Has sacado {kilos}").format(zona=z["nombre"][:1].upper() + z["nombre"][1:], estado=L.estado_txt(p.limpieza_valor(z)), kilos=L.kilos_txt(kg)),
-                          ayuda=tr("Cuanto más limpia está, menos basura sacas pescando y más peces buenos pican. Si nadie limpia, empeora un poco cada día.")))
+        ops.append(Opcion(tr("{zona}: {estado}. Has sacado {kilos}. Intro lo marca en el GPS").format(zona=z["nombre"][:1].upper() + z["nombre"][1:], estado=L.estado_txt(p.limpieza_valor(z)), kilos=L.kilos_txt(kg)),
+                          gps(z),
+                          ayuda=tr("Cuanto más limpia está, menos basura sacas pescando y más peces buenos pican. Si nadie limpia, empeora un poco cada día. "
+                                   "Intro marca en el GPS dónde se limpia esa agua: en el mar, su zona; en tierra, su embarcadero o su punto de pesca, "
+                                   "donde se empieza la limpieza. Si está en otra localidad, te guía hasta el camino.")))
     app.abrir(Menu(app, p.limpieza_txt(), ops))
 
 
@@ -377,6 +399,11 @@ def _menu_lugar(p, l, ops, intro=None):
     m = Menu(p.app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(p.j.dinero)), ops, intro=intro)
     p.app.abrir(m)
     return m
+
+
+def _sitio_naturaleza(p, l):
+    """Un camino, un prado, la ribera, la espesura, las dunas o una cuadra: lo que se hace lo ponen los subsistemas (naturaleza y deportes)."""
+    _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
 
 
 def _comprar_comida(p, c, factor=1.0):
@@ -594,7 +621,7 @@ def _casa(p, l):
     if ajena and not mudanza.es_hogar(p, l):                 # y si era la última, te ha echado
         return
     if l.id not in j.propiedades and not ajena:
-        precio = int(l.get("precio", 0))
+        precio, aid = p.sis.mercado_precios.precio_compra("casa", l, l.id, venta_lugares.precio_valido(l))      # lo que dice el mercado, si se mueve
 
         dueno = p.sv_dueno(l)
         if dueno:                                            # en un servidor: ya es de otro jugador
@@ -613,13 +640,21 @@ def _casa(p, l):
                                Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))])
             return
 
+        if not venta_lugares.se_vende(l):                    # sin un precio válido no se vende, y menos por cero (issue 178)
+            _menu_lugar(p, l, [Opcion(venta_lugares.no_en_venta_txt(l), ayuda=tr("Aquí no hay nada que comprar. Si es de un mod, a quien lo hizo le falta ponerle precio.")),
+                               Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))])
+            return
+
         def comprar():
-            if not p.sis.herencias_hogares.ajena(l.id) and p.pagar(precio):
+            n, cual = p.sis.mercado_precios.precio_compra("casa", l, l.id, venta_lugares.precio_valido(l))      # el de ahora: si ha cambiado, se dice antes
+            if not p.sis.herencias_hogares.ajena(l.id) and p.sis.mercado_precios.confirmar(cual, n) and p.pagar(n):
+                p.sis.mercado_precios.pagado(l, n)
                 j.propiedades.append(l.id)
                 p.sv_comprado(l)
                 app.cerrar(m)
                 app.son("mision_ok")
                 app.decir(tr('¡{nombre} es tuya! Aquí puedes guardar la partida, descansar y dejar {get} vehículos.').format(nombre=(l.nombre), get=(l.get('garaje', 0))), True)
+        p.sis.mercado_precios.visto(aid, precio)
         m = _menu_lugar(p, l, [Opcion(tr('Comprar por {precio} euros').format(precio=(precio)), comprar, ayuda=l.desc)] + __import__("juego.menus_honrado", fromlist=["x"]).opcion_hipoteca(p, l, lambda: app.cerrar(m))
                         + [Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))], tr("Esta vivienda está en venta"))
         return
@@ -845,13 +880,19 @@ def _armeria(p, l):
     app = p.app
     j = p.j
     factor = float(l.get("descuento", 1.0)) * p.mercado("armas", l.id)
+    mk = p.sis.mercado_precios
+
+    def precio_arma(a):
+        """Lo de siempre, o lo que dice el mercado con los precios vivos (mercado_precios.py)."""
+        return mk.precio_compra("arma", l, a["id"], int(a["precio"] * factor))
 
     def comprar(a):
         def f():
             if (a.get("especial") or a.get("vigilancia")) and not equipo_especial.local(p):
                 return
             if a["id"] not in j.armas:
-                if p.pagar(int(a["precio"] * factor)):
+                n, aid = precio_arma(a)
+                if mk.confirmar(aid, n) and p.pagar(n):
                     p.dar_arma(a["id"], a.get("balas", 0))
                     p.son("dinero", cat="interfaz")
                     m.refrescar(False)
@@ -887,7 +928,8 @@ def _armeria(p, l):
                     continue
                 if not epocas.se_vende_aqui(p, a, "arma"):      # cada armería, lo de su época (1.8.4)
                     continue
-                lista.append(Opcion(tr('{nombre}: {int} euros. {capitalize}').format(nombre=(a['nombre']), int=(int(a['precio'] * factor)), capitalize=(ficha_corta(a).capitalize())), comprar(a), ayuda=ayuda_arma(a)))
+                n, aid = precio_arma(a)
+                lista.append(Opcion(tr('{nombre}: {int} euros. {capitalize}').format(nombre=(a['nombre']), int=(mk.visto(aid, n)), capitalize=(ficha_corta(a).capitalize())), comprar(a), ayuda=ayuda_arma(a)))
             elif a["tipo"] in ("fuego", "explosivo"):
                 from .combate import unidad
                 lista.append(Opcion(tr('Munición para {nombre}, {balas} {unidad}: {int} euros. Tienes {reserva} de reserva').format(nombre=(a['nombre']), balas=(a['balas']), unidad=(unidad(a, a['balas'])), int=(int(a['precio_balas'] * factor)), reserva=(j.armas[a['id']]['reserva'])), comprar(a), ayuda=ayuda_arma(a)))
@@ -1122,7 +1164,7 @@ def _taller(p, l):
     aparcado = None
     if not j.veh:                                                # a pie: el tuyo, o el de tu chófer, aparcado aquí al lado también vale
         c = getattr(p, "chofer", None)
-        cerca = [u for u in (p.tu_vehiculo(30), c.get("veh") if c else None)
+        cerca = [u for u in (p.vc_dejado_en(l), p.tu_vehiculo(30), c.get("veh") if c else None)      # primero el que trajiste con la grúa
                  if u is not None and not u.muerto and u.ardiendo < 0 and u.dist(l.x, l.y) < 30 and not u.modelo.get("vuela")]
         aparcado = cerca[0] if cerca else None
     if not j.veh and aparcado is None and talleres.es_taller(p, l):          # el oficio de mecánico y tu taller (issue 72, menus_taller.py)
@@ -1249,7 +1291,7 @@ def _desguace(p, l):
     v = j.veh or aparcado
 
     def precio():
-        return p.precio_receptador(v, desguace.precio(p, v), l)       # si hoy lo busca el receptador de este desguace, con su prima (tactica.py)
+        return p.precio_receptador(v, desguace.precio(p, v, l), l)       # si hoy lo busca el receptador de este desguace, con su prima (tactica.py)
 
     def vender():
         if v not in p.vehiculos or v.muerto or p.mundo.id != l.mapa or (j.veh is not v and v.dist(l.x, l.y) > radio):
@@ -1263,7 +1305,7 @@ def _desguace(p, l):
             app.son("error")
             app.decir(desguace.frase_lleno(), True)
             return
-        dicho = desguace.comentario(p, v)
+        dicho = " ".join(x for x in (desguace.comentario(p, v), p.sis.palmares.frase_tasar(v, l)) if x)      # y lo que ha ganado (palmares.py)
         n = precio()
         if n <= 0:
             app.son("error")
@@ -1291,9 +1333,9 @@ def _desguace(p, l):
         if n <= 0:
             return tr('{nombre}: aquí no lo compran. {motivo}').format(nombre=(v.nombre), motivo=(desguace.por_que_no(v)))
         extra = desguace.gastado_en_mejoras(v) and not desguace.robado(v)
-        return tr('Vender {nombre} por {precio} euros').format(nombre=(v.nombre), precio=(n)) +             (tr(', aparcado a {metros}').format(metros=M.metros(v.dist(*p.pos()))) if v is not j.veh else "") + (tr(", con parte de lo que pagaste en mejoras") if extra else "") +             (tr(", con la prima del receptador: hoy busca este modelo") if p.prima_receptador(v, l) else "")
+        return tr('Vender {nombre} por {precio} euros').format(nombre=(v.nombre), precio=(n)) +             (tr(', aparcado a {metros}').format(metros=M.metros(v.dist(*p.pos()))) if v is not j.veh else "") + (tr(", con parte de lo que pagaste en mejoras") if extra else "") +             (tr(", con la prima del receptador: hoy busca este modelo") if p.prima_receptador(v, l) else "") + (". " + p.sis.palmares.frase_tasar(v, l) if p.sis.palmares.extra(v, n, l) else "")
     m = _menu_lugar(p, l, [Opcion(texto, vender,
-                                  ayuda=tr("Te pagan al momento y el vehículo desaparece. Dan más cuanto más vale y mejor está, y menos si es robado o si ya les has vendido otros del mismo modelo. "
+                                  ayuda=tr("Te pagan al momento y el vehículo desaparece. Dan más cuanto más vale y mejor está, y por las carreras que ha ganado, y menos si es robado o si ya les has vendido otros del mismo modelo. "
                                            "De uno tuyo, comprado o mejorado en un taller, te devuelven además parte de lo que pagaste en mejoras. Un autobús, un barco o una aeronave se pagan como chatarra; "
                                            "un vehículo oficial o uno alquilado no se compran. Cada desguace compra unos pocos al día."))]
                    + ([pedir] if j.veh and p.truco_en_vehiculo_al_sitio() else [])
@@ -1303,8 +1345,8 @@ def _desguace(p, l):
 def _negocio(p, l):
     app = p.app
     j = p.j
-    precio = int(l.get("precio", 0))
-    ingresos = int(l.get("ingresos", 0))
+    precio, aid = p.sis.mercado_precios.precio_compra("negocio", l, l.id, venta_lugares.precio_valido(l))      # lo que dice el mercado, si se mueve
+    ingresos = venta_lugares.entero(l, "ingresos")
     if l.get("solo_sin_conexion") and not contenido.permite(p, "negocios_mas"):          # los negocios nuevos de la 1.8.6 no existen en el mundo común
         p.sis.contenido.avisar("negocios_mas")                   # por qué, una vez por sesión
         _menu_lugar(p, l, [Opcion(tr("Este negocio solo se lleva jugando sin conexión: en un servidor, los negocios son los del mundo común."),
@@ -1322,8 +1364,10 @@ def _negocio(p, l):
             + menus_imperio.opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + locales.opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l)
-            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False))
-            + MON.opciones(p, l, lambda: mm))
+            + menus_contrabando.opciones_negocio(p, l, lambda: mm.refrescar(False))      # la trastienda oculta (contrabando_pesado.py)
+            + p.sis.negocios_mas.opciones_negocio(l, lambda: mm.refrescar(False))      # lo propio de los negocios nuevos (1.8.6)
+            + p.sis.produccion.opciones_lugar(l)
+            + MON.opciones(p, l, lambda: mm))      # lo que produce si es una planta (produccion_legal.py)
         return
 
     suyo = regalado_a(p, l)
@@ -1349,15 +1393,25 @@ def _negocio(p, l):
             Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))])
         return
 
+    if not venta_lugares.se_vende(l):                        # sin precio o sin lo que da no se vende, y menos por cero (issue 178)
+        _menu_lugar(p, l, p.sis.negocios_mas.opciones_cliente(l) + [
+            Opcion(venta_lugares.no_en_venta_txt(l), ayuda=tr("Puedes entrar como cliente, pero no comprarlo. Si es de un mod, a quien lo hizo le falta ponerle precio y lo que da al día.")),
+            Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=tr("Dice cómo es este sitio."))])
+        return
+
     def comprar():
         if p.sv_sin_sitio_negocio(l):
             return
-        if p.pagar(precio):
+        n, cual = p.sis.mercado_precios.precio_compra("negocio", l, l.id, venta_lugares.precio_valido(l))      # el de ahora: si ha cambiado, se dice antes
+        if p.sis.mercado_precios.confirmar(cual, n) and p.pagar(n):
+            p.sis.mercado_precios.pagado(l, n)
             j.propiedades.append(l.id)
             p.sv_comprado(l)
             app.cerrar(m)
             app.son("mision_ok")
             app.decir(tr('¡{nombre} es tuyo! Ganarás {ingresos} euros cada día.').format(nombre=(l.nombre), ingresos=(ingresos)), True)
+            locales.comprar_tomado(p, l)                     # si lo habías tomado, deja de estarlo: no sale ni paga dos veces
+    p.sis.mercado_precios.visto(aid, precio)
     m = _menu_lugar(p, l, p.sis.negocios_mas.opciones_cliente(l) + [Opcion(tr('Comprar el negocio por {precio} euros. Da {ingresos} euros al día').format(precio=(precio), ingresos=(ingresos)), comprar, ayuda=l.desc)]
                     + p.truco_opciones_negocio(l, Opcion, lambda: app.cerrar(m))      # a plazos y sin entrada, con el truco (trucos_mundo.py)
                     + ([] if p.sv_sin_sitio_negocio(l, callar=True) else __import__("juego.menus_honrado", fromlist=["x"]).opcion_hipoteca(p, l, lambda: app.cerrar(m))))
@@ -1391,6 +1445,7 @@ def _taxi(p, l):
             return
         app.cerrar(m)
         menu_viaje(p)
+    llaves = taxi_alquilado.opciones_parada(p, l, lambda: app.cerrar(m))      # con sus llaves, para devolverlo (taxi_alquilado.py)
     m = _menu_lugar(p, l, [Opcion(tr("Que te lleven a otro lugar"), viajar,
                                   ayuda=tr("Eliges el destino y el taxi te lleva. El precio depende de la distancia, y pasa el tiempo del viaje. No te llevan si te busca la policía ni durante una misión.")),
                            Opcion(tr('Alquilar un taxi para trabajar de taxista: {precio} euros').format(precio=(p.precio('alquiler_taxi', 40))), alquilar,
@@ -1467,9 +1522,10 @@ def _bar(p, l):
 # ========================================================================== casino
 def _casino(p, l):
     app = p.app
-    _menu_lugar(p, l, [Opcion(tr("Las tragaperras"), lambda: _tragaperras(p, l), ayuda=tr("Las máquinas del casino, cada una con su forma de jugar: tres rodillos, cinco rodillos por líneas, la rueda de la fortuna o el Gran Bote.")),
+    _menu_lugar(p, l, [Opcion(tr("Las tragaperras"), lambda: _tragaperras(p, l), ayuda=tr("Las máquinas del casino, cada una con su forma de jugar: tres rodillos, cinco rodillos por líneas, la rueda de la fortuna, el Gran Bote o las que cuentan una historia.")),
                        Opcion(tr("Mesa de blackjack"), lambda: _blackjack(p), ayuda=tr("Apuestas 20, 100 o 500 euros y juegas contra la banca a acercarte a 21 sin pasarte.")),
-                       Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes."))])
+                       Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes."))]
+               + bingo.opciones_lugar(p, l))
 
 
 def _tragaperras(p, l=None):

@@ -22,6 +22,7 @@ import random
 import pygame
 
 from . import mundo as M
+from . import robo_vehiculos, sistemas
 from .ajustes import Ajustes
 from . import sistemas, robo_vehiculos
 
@@ -99,6 +100,26 @@ def resumen_mejora(v, k, n):
 
 
 # ====================================================================== el taller
+def ofrecidas(p, modelo):
+    """Las mejoras que el taller monta en un vehículo de ese modelo: a lo que vuela, solo las que valen para aeronaves; la
+    seguridad contra el robo, solo con los robos de vehículos. Los barcos no pasan por el taller: tienen el astillero."""
+    if modelo.get("barco"):
+        return []
+    robos = robo_vehiculos.activo(p)
+    return [k for k, m in sistemas.MEJORAS.items()
+            if (m.get("aeronaves") or not modelo.get("vuela")) and (robos or m["efecto"] not in robo_vehiculos.SEGURIDAD)]
+
+
+def al_maximo(p, modelo, mejoras):
+    """Las mejoras de un vehículo de ese modelo con todas las del taller en su nivel más alto. El claxon se queda el que
+    lleva, que se elige de oído, y el nitro sale recargado."""
+    nuevas = {k: n for k, n in dict(mejoras or {}).items() if k != "nitro_usado"}
+    for k in ofrecidas(p, modelo):
+        if sistemas.MEJORAS[k]["efecto"] != "claxon":
+            nuevas[k] = sistemas.niveles(k)
+    return nuevas
+
+
 def opciones_taller(p, v, k, Opcion, comprar, texto):
     """Las opciones del taller para el claxon y el nitro."""
     app = p.app

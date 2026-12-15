@@ -376,14 +376,6 @@
       "ayuda": "Con la vida realista, nunca tienes hambre, sed ni sueño. La suciedad sigue como siempre."
     },
     {
-      "id": "sin_suciedad",
-      "categoria": "salud",
-      "tipo": "interruptor",
-      "donde": "solo",
-      "nombre": "Siempre limpio y sin mal olor",
-      "ayuda": "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión."
-    },
-    {
       "id": "concentracion_infinita",
       "categoria": "salud",
       "tipo": "interruptor",
@@ -430,14 +422,6 @@
       "donde": "amigos",
       "nombre": "Todas las habilidades al máximo",
       "ayuda": "Conducción, puntería, resistencia, pesca y las demás suben al nivel diez, y la práctica de cocina al cien."
-    },
-    {
-      "id": "progreso_protegido",
-      "categoria": "salud",
-      "tipo": "interruptor",
-      "donde": "amigos",
-      "nombre": "Proteger estadísticas y habilidades completadas",
-      "ayuda": "Con este interruptor puesto, tus estadísticas beneficiosas que alcanzan cien y tus habilidades que alcanzan el nivel diez conservan su mayor valor guardado para este cuerpo. Incluye salud, salud máxima, blindaje, concentración, ánimo, prestigio, fama, cocina, forma física, joyería y Espíritu. Las habilidades conservan también la experiencia superior a seis mil, aunque el nivel y sus efectos siguen limitados a diez. Puedes seguir aumentando los valores. Quitar el truco o perder el permiso deja que bajen inmediatamente; volver a ponerlo recupera los mínimos de este mismo cuerpo. No protege a los NPC ni fija hambre, sed, sueño, suciedad, estrés o búsqueda policial. Permitir trucos sin poner este interruptor no cambia nada."
     },
     {
       "id": "habilidades",
@@ -774,7 +758,7 @@
       "tipo": "menu",
       "donde": "amigos",
       "nombre": "Ajustar tu vehículo",
-      "ayuda": "La velocidad máxima, la aceleración, la frenada y la resistencia del vehículo en el que vas, solo de ese. Se cambian con las flechas izquierda y derecha."
+      "ayuda": "La velocidad máxima, la aceleración, la frenada y la resistencia del vehículo en el que vas, solo de ese. Se cambian con las flechas izquierda y derecha. El vehículo queda a tu nombre y se guarda así con la partida, también en el garaje o en el hangar."
     },
     {
       "id": "hacer_mio",
@@ -831,38 +815,6 @@
       "donde": "solo",
       "nombre": "Volar con cualquier vehículo",
       "ayuda": "El coche, la moto o el barco en el que vas se maneja como un aparato que vuela mientras vas en él. Al bajarte vuelve a ser lo que era; si lo quitas en el aire, aterriza."
-    },
-    {
-      "id": "aterrizar_donde_sea",
-      "categoria": "vehiculos",
-      "tipo": "interruptor",
-      "donde": "solo",
-      "nombre": "Aterrizar en cualquier lugar",
-      "ayuda": "Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos."
-    },
-    {
-      "id": "navegar_con_cualquiera",
-      "categoria": "vehiculos",
-      "tipo": "interruptor",
-      "donde": "solo",
-      "nombre": "Navegar con cualquier vehículo",
-      "ayuda": "Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido."
-    },
-    {
-      "id": "sumergir_vehiculos",
-      "categoria": "vehiculos",
-      "tipo": "interruptor",
-      "donde": "solo",
-      "nombre": "Sumergir el vehículo ocupado",
-      "ayuda": "En el agua, X sumerge el vehículo que ocupas o lo devuelve a la superficie. Conserva las reglas de aire y protección del jugador."
-    },
-    {
-      "id": "vuelo_personal",
-      "categoria": "vehiculos",
-      "tipo": "interruptor",
-      "donde": "solo",
-      "nombre": "Volar sin vehículo ni mochila propulsora",
-      "ayuda": "En Inventario, Herramientas y equipo, inicia el vuelo personal. Las flechas mueven, D sube, A baja y F aterriza. No concede invulnerabilidad."
     },
     {
       "id": "entrar_en_cualquiera",
@@ -1130,6 +1082,14 @@
       "ayuda": "Los periódicos que has comprado, del último al primero, y lo último que ha pasado."
     },
     {
+      "id": "fondos_ayuntamiento",
+      "categoria": "ciudad",
+      "tipo": "menu",
+      "donde": "solo",
+      "nombre": "Fondos del ayuntamiento",
+      "ayuda": "Pon dinero en las arcas del ayuntamiento que elijas, sin sacarlo del tuyo: para pagar obras, servicios y lo que haga falta, gobiernes o no. Elige la cantidad con las flechas izquierda y derecha y el ayuntamiento con Intro."
+    },
+    {
       "id": "helicopteros_prensa",
       "categoria": "ciudad",
       "tipo": "interruptor",
@@ -1176,6 +1136,54 @@
       "donde": "solo",
       "nombre": "La vida de tus conocidos",
       "ayuda": "Cada conocido con su dinero, lo que ha estudiado, cómo está de forma y su negocio, si tiene."
+    },
+    {
+      "id": "sin_suciedad",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Siempre limpio y sin mal olor",
+      "ayuda": "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión."
+    },
+    {
+      "id": "progreso_protegido",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "amigos",
+      "nombre": "Proteger estadísticas y habilidades completadas",
+      "ayuda": "Con este interruptor puesto, tus estadísticas beneficiosas que alcanzan cien y tus habilidades que alcanzan el nivel diez conservan su mayor valor guardado para este cuerpo. Incluye salud, salud máxima, blindaje, concentración, ánimo, prestigio, fama, cocina, forma física, joyería y Espíritu. Las habilidades conservan también la experiencia superior a seis mil, aunque el nivel y sus efectos siguen limitados a diez. Puedes seguir aumentando los valores. Quitar el truco o perder el permiso deja que bajen inmediatamente; volver a ponerlo recupera los mínimos de este mismo cuerpo. No protege a los NPC ni fija hambre, sed, sueño, suciedad, estrés o búsqueda policial. Permitir trucos sin poner este interruptor no cambia nada."
+    },
+    {
+      "id": "aterrizar_donde_sea",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Aterrizar en cualquier lugar",
+      "ayuda": "Con descenso seguro, F aterriza en cualquier punto de tierra, incluidos patios y zonas de edificios, sin exigir una pista. Permaneces a bordo en ese punto; D vuelve a despegar. No concede flotación, inmersión ni protección: el agua conserva sus permisos habituales y la caída libre sigue causando impactos."
+    },
+    {
+      "id": "navegar_con_cualquiera",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Navegar con cualquier vehículo",
+      "ayuda": "Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido."
+    },
+    {
+      "id": "sumergir_vehiculos",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sumergir el vehículo ocupado",
+      "ayuda": "En el agua, X sumerge el vehículo que ocupas o lo devuelve a la superficie. Conserva las reglas de aire y protección del jugador."
+    },
+    {
+      "id": "vuelo_personal",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Volar sin vehículo ni mochila propulsora",
+      "ayuda": "En Inventario, Herramientas y equipo, inicia el vuelo personal. Las flechas mueven, D sube, A baja y F aterriza. No concede invulnerabilidad."
     },
     {
       "id": "misiones_continuas",
@@ -1520,14 +1528,6 @@
       "donde": "solo",
       "nombre": "Mayúsculas y acento grave: convertir en dinero",
       "ayuda": "Mayúsculas con acento grave, también llamado backtick o ¬ en algunos teclados, convierte una vez el objetivo real elegido por última vez con Q, Tabulador o B, incluidos vehículos, personas y objetos, tanto a pie como a bordo. El GPS y el objetivo automáticos no sustituyen esa elección. Solo si no hay otra selección expresa convierte el vehículo ocupado o el viaje público activo. Si la selección ya no está disponible, no vende tu vehículo ni el viaje como alternativa: elige de nuevo. Los vehículos conservan su valor de referencia; las personas y los objetivos de seguimiento usan un importe ficticio ajustable, y los objetos su valor nativo, que puede ser cero. Una persona desaparece sin muerte, botín ni herencia. Los objetivos pendientes cancelan su misión o servicio sin premio; solo convertir con éxito el vehículo de un objetivo de destrucción conserva la recompensa normal de esa misión, sin primas de entrega. Empieza apagado y solo funciona sin conexión. El acento grave sin Mayúsculas conserva su teletransporte."
-    },
-    {
-      "id": "fondos_ayuntamiento",
-      "categoria": "ciudad",
-      "tipo": "menu",
-      "donde": "solo",
-      "nombre": "Fondos del ayuntamiento",
-      "ayuda": "Pon dinero en las arcas del ayuntamiento que elijas, sin sacarlo del tuyo: para pagar obras, servicios y lo que haga falta, gobiernes o no. Elige la cantidad con las flechas izquierda y derecha y el ayuntamiento con Intro."
     },
     {
       "id": "sin_estres_peligro",

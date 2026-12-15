@@ -284,7 +284,7 @@ class Golpes:
     def golpe_bloqueo(self):
         """Por qué no se puede preparar un golpe ahora, o una cadena vacía."""
         if self.en_servidor:
-            return tr("En un servidor en línea los golpes no se preparan con la banda: allí tu gente son los demás jugadores, y el botín y la policía los lleva el servidor. El atraco de siempre sigue funcionando.")
+            return tr("En un servidor en línea los golpes no se preparan con la banda de personajes: allí tu gente son los demás jugadores. En la puerta del local, Preparar un golpe grande con tu grupo o tu banda; el botín y la policía los lleva el servidor. El atraco de siempre sigue funcionando.")
         if self.online_activo():
             return tr("Jugando con amigos los golpes no se preparan con la banda. El atraco de siempre sigue funcionando.")
         if not self.j.banda:
@@ -344,6 +344,9 @@ class Golpes:
              "veh": None, "veh_tuyo": False, "subido": False, "t_tirador": 0.0, "t0": self.t, "detenidos": [], "heridos": [], "fallos": {},
              "caja_dicho": set(), "heroe": None, "alarma_antes": None, "tarde": None, "nivel": 1, "botin": int(m.get("botin_bruto", 0))}
         g["nivel"] = next((int(p.get("nivel", 1)) for p in m["pasos"] if p["tipo"] == "policia"), 0)
+        if g["nivel"]:                                           # golpe y fuga: más botín, y la policía llega con más (estilos.py)
+            g["nivel"] = min(5, g["nivel"] + int(round(self.sis.estilos.suma("golpe_busqueda"))))
+        g["botin"] = int(round(g["botin"] * self.sis.estilos.factor("golpe_botin")))
         g["guardias"] = any(p["tipo"] == "eliminar" for p in m["pasos"])
         for bid, pid in (plan.get("papeles") or {}).items():
             par = pares.get(int(bid))
@@ -816,6 +819,7 @@ class Golpes:
                     self.decir(opina)
             if g["heridos"] and not callar:
                 self.decir(tr('{_lista_txt} cobra igual, pero no podrá trabajar hasta que se cure.').format(_lista_txt=(_lista_txt(g['heridos']))))
+            self.sis.estilos.al_golpe(True, fichas)              # el escondite enfría la búsqueda (estilos.py)
             return
         if m is not None and g["botin"]:
             m.setdefault("recompensa", {})["dinero"] = int(g["botin"])       # un reintento empieza con el botín entero
@@ -829,6 +833,7 @@ class Golpes:
             if not callar:
                 self.decir(AJ.frase("frases_se_va", nombre=f["n"]) + tr(' Quedáis {banda}.').format(banda=(self.j.banda)))
         self.j.stats["golpes_fallidos"] = self.j.stats.get("golpes_fallidos", 0) + 1
+        self.sis.estilos.al_golpe(False, fichas)                 # con golpe y fuga, la banda se puede desarmar (estilos.py)
 
     def golpe_estado_txt(self):
         """Para la tecla del objetivo: en qué fase va el golpe y quién hace qué."""

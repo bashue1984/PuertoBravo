@@ -101,6 +101,15 @@ class Opcion:
         self.varios = varios      # función(n): Mayúsculas Intro pregunta cuántos y hace eso n veces de una vez (foro 1057)
 
     @property
+    def ayuda(self):
+        """La explicación de F1: un texto, o una función que la da según cómo está todo al pulsarla."""
+        return self._ayuda() if callable(self._ayuda) else self._ayuda
+
+    @ayuda.setter
+    def ayuda(self, valor):
+        self._ayuda = valor
+
+    @property
     def texto(self):
         return self._texto() if callable(self._texto) else self._texto
 

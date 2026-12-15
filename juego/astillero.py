@@ -126,6 +126,11 @@ class _Barco:
         self.mejoras_barco = dict((b or {}).get("astillero") or {})
 
 
+def al_maximo(mejoras):
+    """Las mejoras del astillero de un barco con todas en su nivel más alto (el truco de las mejoras al máximo)."""
+    return dict(mejoras or {}, **{m["id"]: m["niveles"] for m in MEJORAS})
+
+
 def guardar(b_actual, v, en):
     """La ficha de tu barco al amarrarlo: con su estado, su gasóleo y sus mejoras (nada se pierde por el camino)."""
     d = dict(b_actual or {})
@@ -297,6 +302,8 @@ class Astillero:
         if mo is None:
             return ""
         partes = [ficha_vehiculo.ficha(mo, {"barco:" + k: n for k, n in (b.get("astillero") or {}).items()})]
+        if b.get("palmares"):
+            partes.append(self.sis.palmares.ficha_txt(b))       # las regatas que ha ganado (palmares.py)
         o = _Barco(b)
         if self.combustible_activo():
             cap = self.ast_capacidad(b)

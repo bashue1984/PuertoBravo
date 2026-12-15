@@ -4,6 +4,7 @@ from .i18n import tr
 from . import negocio_legalidad as NL
 from .menus import Menu, Opcion
 from . import imperio as I, menus_operacion_negocio as MON, menus_honrado as MH
+from . import menus_contrabando, venta_lugares
 
 
 def _volver_al_juego(p):
@@ -59,6 +60,9 @@ def _menu_lugar(p, l, ops, intro=None):
 
 
 def _comprar(p, l, que):
+    if not venta_lugares.se_vende(l):                            # sin precio no se vende, y menos por cero (issue 178)
+        return [Opcion(venta_lugares.no_en_venta_txt(l), ayuda=tr("Aquí no hay nada que comprar. Si es de un mod, a quien lo hizo le falta ponerle precio.")), _como(p)]
+
     def comprar():
         ok, texto = p.imp_comprar(l)
         if ok:
@@ -69,7 +73,7 @@ def _comprar(p, l, que):
         p.app.cerrar(p.app.pila[-1])
 
     financiacion = MH.opcion_hipoteca(p, l, cerrar) + p.truco_opciones_negocio(l, Opcion, cerrar)
-    contado = Opcion(tr('Comprar {que} por {precio} euros').format(que=que, precio=int(l.get("precio", 0) or 0)), comprar, ayuda=l.desc)
+    contado = Opcion(tr('Comprar {que} por {precio} euros').format(que=que, precio=venta_lugares.precio_valido(l)), comprar, ayuda=l.desc)
     for opcion in [contado] + financiacion:
         opcion.compra_local = True
     return [contado, _como(p)] + financiacion
@@ -232,6 +236,7 @@ def contrabando(p, l):
             Opcion(tr('Vender {n} cajas').format(n=lote), vender(lote), ayuda=tr("Al precio de hoy, a un comprador de confianza. Dinero en mano y sin justificar.")),
             Opcion(tr("Vender todas las cajas"), vender(10 ** 6), ayuda=tr("Todas al precio de hoy.")),
         ] + p.sis.seguridad.opcion_ampliar("almacen", I.AJ_CON.entero("almacen_tope"), Opcion, lambda: mm.refrescar(False)) \
+            + menus_contrabando.opciones_almacen(p, l, lambda: mm.refrescar(False)) \
             + _blanquear(p, l, I.AJ_CON, como=tr("Haces pasar por ventas del almacén")) + [_como(p)]      # ampliarlo (seguridad_privada.py, 1.8.5)
     mm = _menu_lugar(p, l, ops)
 

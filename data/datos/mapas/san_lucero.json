@@ -773,7 +773,7 @@
       ],
       "lado": "N",
       "pos": 36,
-      "desc": "Cursos abiertos a todo el mundo, de cualquier habilidad."
+      "desc": "Cursos abiertos a todo el mundo, de cualquier habilidad. Las carreras, con sus clases y sus exámenes, se estudian en la Universidad de San Lucero, en la manzana de al lado."
     },
     {
       "id": "sl_banco_alimentos",
@@ -935,6 +935,21 @@
       "desc": "Surtidores bajo una marquesina y una tienda pequeña. Aquí se llena el depósito."
     },
     {
+      "id": "sl_cargas",
+      "nombre": "Central de cargas del Ensanche",
+      "tipo": "monumento",
+      "especial": "central_cargas",
+      "bloque": [
+        4,
+        0
+      ],
+      "lado": "S",
+      "pos": 36,
+      "sonido": "lugar_estacion",
+      "solo_sin_conexion": true,
+      "desc": "Naves de reparto en las afueras del Ensanche, con muelles de carga y una báscula en la entrada. Tráileres y encargos de carga."
+    },
+    {
       "id": "sl_welcome_break",
       "nombre": "Welcome Break, comida y tienda",
       "tipo": "comida",
@@ -981,21 +996,6 @@
       "edificio_id": "sl_welcome_break_descanso",
       "sin_conexion": true,
       "servicio_carretera": "descanso"
-    },
-    {
-      "id": "sl_cargas",
-      "nombre": "Central de cargas del Ensanche",
-      "tipo": "monumento",
-      "especial": "central_cargas",
-      "bloque": [
-        4,
-        0
-      ],
-      "lado": "S",
-      "pos": 36,
-      "sonido": "lugar_estacion",
-      "solo_sin_conexion": true,
-      "desc": "Naves de reparto en las afueras del Ensanche, con muelles de carga y una báscula en la entrada. Tráileres y encargos de carga."
     }
   ],
   "tren_eje": "H",

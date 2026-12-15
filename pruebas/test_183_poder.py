@@ -86,7 +86,9 @@ def test_en_servidor_no_hay_nada(robot):
         assert p.po_patrullas() == 0 and p.po_factor("impuestos") == 1.0
         from juego import menus_poder
         from juego.menus import Opcion
-        assert menus_poder.opciones_movil(p, Opcion) == []
+        from juego.menus_alcaldia_red import titulo_apagada
+        # en un servidor, solo la alcaldía del servidor; sin ella, por qué no la hay (issue 171)
+        assert [o.texto for o in menus_poder.opciones_movil(p, Opcion)] == [titulo_apagada()]
     finally:
         p.en_servidor = False
 

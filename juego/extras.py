@@ -250,3 +250,4 @@ class Extras:
             interes = banco_intereses.interes(self, j.banco, j.ciudadania)      # por tramos y con tope (banco_intereses.py, 1.8.5)
             if interes:
                 j.banco += interes
+                banco_intereses.cobrados(self, interes)          # se dice en el parte de la noche y lo recuerda el banco

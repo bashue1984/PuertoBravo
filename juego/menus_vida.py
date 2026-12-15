@@ -1,8 +1,9 @@
 """Menús de la elección de personaje y de la vida honrada: oficina de empleo, academias y voluntariado."""
 from .i18n import tr
-from . import genero
+from . import genero, reparto
 from .menus import EntradaTexto, Menu, Opcion
 from .trabajos import NOMBRE_TRABAJO
+from . import universidad, vida_honrada
 from .vida import HAB_NOMBRE, MAX_NIVEL, MAX_NOMBRE, PUNTOS, RANGOS, VENTAJAS, limpiar_nombre, personaje_propio
 from . import personajes_propios as PP
 from . import voces
@@ -13,7 +14,7 @@ from . import realismo as R
 
 DONDE = {"taxi": tr("un taxi"), "ambulancia": tr("una ambulancia"), "autobus": tr("un autobús"), "vigilante": tr("un coche patrulla"), "camion": tr("un camión"),
          "helados": tr("una furgoneta de helados"), "bomberos": tr("un camión de bomberos"), "grua": tr("una grúa"), "paqueteria": tr("una bicicleta, un scooter o una moto"),
-         "mensajeria": tr("cualquier barco, ya en el mar")}
+         "mensajeria": tr("cualquier barco, ya en el mar"), "funebre": tr("un coche fúnebre")}
 
 
 TRATO = {"h": tr("en masculino"), "m": tr("en femenino")}
@@ -221,7 +222,7 @@ def frase_grabada(app, voz, gen):
     o None si no hay grabaciones. Es lo que suena en la partida, así que es lo que hay que oír al elegir la voz."""
     for m in app.datos.get("misiones", []):
         for k, paso in enumerate(m.get("pasos", [])):
-            if paso.get("tipo") != "dialogo":
+            if paso.get("tipo") != "dialogo" or reparto.declara(m, paso):      # con reparto, «Dani» puede no ser quien juega
                 continue
             for n, linea in enumerate(paso.get("lineas", [])):
                 quien, texto = (linea.get("quien"), linea.get("texto")) if isinstance(linea, dict) else (linea[0], linea[1])
@@ -452,6 +453,7 @@ def empleo(p, l):
     ops.append(Opcion(lambda: tr("Contratos fijos: carrera con jefe, nómina y ascensos. ") + p.hon_contrato_txt(), lambda: mh.menu_empleos(p, l),
                       ayuda=tr("Opcional. Firmas con una empresa: te pide unos turnos cada periodo, te evalúa, te paga una nómina además de cada turno y te asciende si cumples. "
                             "Si faltas o lo haces mal, avisos y despido. Sin contrato, todo sigue como siempre.")))
+    ops += vida_honrada.opciones_lugar(p, l)                     # la bolsa de empleo para tus negocios (plantilla_oficina.py)
     _menu(p, l, ops, tr("Aquí están todos los trabajos honrados del juego"))
 
 
@@ -463,6 +465,7 @@ def academia(p, l):
         ops.append(Opcion(lambda: tr('Curso de recuperación de puntos del carné: {int} euros y cuatro horas.').format(int=(int(R.aj('precio_carne')))) + p.carne_txt(), p.recuperar_carne,
                           ayuda=tr('Devuelve {int} puntos, hasta el tope de {int2}. Si te lo han retirado, con el curso vuelves a tenerlo.').format(int=(int(R.aj('puntos_curso'))), int2=(int(R.aj('puntos_carne'))))))
     ops += p.sis.carnes.opciones_academia(l)                     # el carné de moto, el de coche y la licencia de armas (carnes.py, 1.8.6)
+    ops += universidad.opciones_academia(p, l, Opcion)          # las carreras son en la universidad, no aquí
     if p.datos.get("titulos"):
         ops.append(Opcion(lambda: tr("Estudios con título. ") + mh.estudios_txt(p), lambda: mh.menu_estudios(p, l),
                           ayuda=tr("Títulos que llevan varias sesiones, una al día, y dinero. Abren puestos mejores en los contratos fijos y mejoras para tus negocios. Se puede estudiar y trabajar el mismo día.")))
@@ -484,6 +487,7 @@ def ong(p, l):
                              p.hon_chavales,
                              ayuda=tr('Sin cobrar, para que no acaben en la calle. Baja tu fama en la calle unos {fama} puntos sin tocar tu prestigio ni tu empleo, y los vecinos lo ven con buenos ojos. '
                                       'Una vez al día. Sirve si la fama te ha subido sin buscarla: con mucho prestigio y algo de fama, el barrio empieza a sospechar que llevas una doble vida.').format(fama=HON.entero("chavales_fama"))))
+    ops += vida_honrada.opciones_lugar(p, l)                     # echar una mano en el banco de alimentos (puesto_mercado.py)
     _menu(p, l, ops)
 
 
