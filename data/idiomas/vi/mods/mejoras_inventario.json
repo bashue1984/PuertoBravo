@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas.": "Bạn nhận các vũ khí còn thiếu, đã nạp đạn và có đạn dự trữ. Mọi nâng cấp tương thích đều được áp dụng cho cả vũ khí mới lẫn vũ khí đang có. Lượng đạn hiện có và lựa chọn của bạn vẫn giữ nguyên. Khi chơi một mình, bạn cũng nhận được các trang bị đặc biệt đã đăng ký mà không bật các mã gian lận khác. Nhấn I rồi chọn Vũ khí.",
+    "Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.": "Vũ khí mới, {n}. Nâng cấp đã thêm, {m}. Nhấn I rồi chọn Vũ khí.",
+    "Fichas nuevas de Frente Sonoro, {n}.": "Thẻ Frente Sonoro mới, {n}.",
+    "Ya tienes todas las armas y sus mejoras compatibles.": "Bạn đã có đủ mọi vũ khí và các nâng cấp tương thích."
+  }
+}

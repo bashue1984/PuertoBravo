@@ -9,6 +9,8 @@ from .i18n import tr
 from . import espiritu_estado as EE
 
 TRUCO = "progreso_protegido"
+FUSION = "fusion_armadura"
+TOPE_BLINDAJE = 100.0
 CLAVE = "progreso_protegido"
 ATRIBUTOS = frozenset(("salud", "salud_max", "blindaje", "foco", "animo",
                        "ciudadania", "reputacion", "cocina_practica"))
@@ -284,7 +286,41 @@ class Progreso(Subsistema):
         v = (r.get(grupo) or {}).get(clave) if r and isinstance(r.get(grupo), dict) else None
         return v if numero(v) and v >= umbral else None
 
+    def fusion(self, j, valor=None):
+        """El equipo fija un valor absoluto. Se conserva el mejor, sin acumular lecturas ni prendas."""
+        if (self.consultando or self.suspendido or self.p.j is not j
+                or getattr(self.p.app, "partida", None) is not self.p):
+            return None
+        self.consultando = True
+        try:
+            if not self.p.truco(FUSION):
+                return None
+            positivo = numero(valor) and valor > 0
+            cuerpo = self.cuerpo(j, crear=positivo)
+            if cuerpo is None:
+                return None
+            registro = cuerpo.get(FUSION)
+            if registro is not None:
+                if (not isinstance(registro, dict) or registro.get("v") != 1
+                        or registro.get("persona") != cuerpo["id"]
+                        or not numero(registro.get("blindaje")) or registro["blindaje"] <= 0):
+                    return None
+                if not positivo or valor <= registro["blindaje"]:
+                    return registro
+            if not positivo:
+                return None
+            # Nunca se guarda inf: las compras, los menús y la carga necesitan un número finito.
+            cuerpo[FUSION] = {"v": 1, "persona": cuerpo["id"], "blindaje": valor,
+                              "infinito": valor >= TOPE_BLINDAJE}
+            return cuerpo[FUSION]
+        finally:
+            self.consultando = False
+
     def ajustar(self, j, grupo, clave, valor):
+        if grupo == "atributos" and clave == "blindaje":
+            registro = self.fusion(j, valor)
+            if registro is not None:
+                valor = registro["blindaje"]
         umbral = self.umbral(grupo, clave)
         if umbral is None or not self.permitido(j, grupo):
             return valor
@@ -318,6 +354,11 @@ class Progreso(Subsistema):
     def sincronizar(self):
         j = self.p.j
         if not (self.permitido(j, "atributos") or self.permitido(j, "hab")):
+            # Sin protección general basta con restaurar la pieza de este cuerpo.
+            valor = object.__getattribute__(j, "__dict__").get("blindaje")
+            registro = self.fusion(j, valor)
+            if registro is not None and registro["blindaje"] != valor:
+                object.__setattr__(j, "blindaje", registro["blindaje"])
             return
         for nombre in ATRIBUTOS:
             valor = object.__getattribute__(j, "__dict__").get(nombre)
@@ -357,7 +398,31 @@ def minimo(p, nombre):
     return p.sis.progreso_protegido.minimo(p.j, grupo, clave)
 
 
+def fusion_actual(p):
+    actual = getattr(p.j, VINCULO, None)
+    return actual.fusion(p.j) if actual is not None and actual.p is p else None
+
+
+def _infinito(registro):
+    return bool(registro and registro.get("infinito") is True and registro["blindaje"] >= TOPE_BLINDAJE)
+
+
+def blindaje_infinito(p):
+    return _infinito(fusion_actual(p))
+
+
+def sufijo_fusion(p):
+    registro = fusion_actual(p)
+    if registro is None:
+        return ""
+    return tr(" [fusionado, infinito]") if _infinito(registro) else tr(" [fusionado]")
+
+
 def sufijo(p, nombre):
+    if nombre == "blindaje":
+        fusion = sufijo_fusion(p)
+        if fusion:
+            return fusion
     n = minimo(p, nombre)
     if n is not None and EE.minimos(p) is not None:
         return tr(" [ilimitado]")

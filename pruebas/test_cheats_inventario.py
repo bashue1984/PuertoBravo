@@ -246,10 +246,16 @@ def test_todas_las_armas_incluye_arsenal_local_cargado_y_seleccionable(robot):
     nuevas = {"mina_incendiaria", "lanzallamas", "extintor"} | {a["id"] for a in E.ARMAS}
     p.truco_hacer("todas_las_armas")
     assert set(p.armas_d) <= set(p.j.armas)
-    assert p.j.armas["pistola"] == conservada
+    assert p.j.armas["pistola"] == dict(conservada, silenciador=True)
     for ident in sorted(nuevas):
         a, municion = p.armas_d[ident], p.j.armas[ident]
-        assert municion["cargador"] == a["cargador"] > 0
+        assert municion["cargador"] == p.capacidad(ident) > 0
+        if ident == "lanzallamas":
+            assert municion["ampliado"] and not municion.get("silenciador")
+            assert municion["cargador"] == int(a["cargador"] * 1.5)
+        else:
+            assert municion["cargador"] == a["cargador"]
+            assert not municion.get("ampliado") and not municion.get("silenciador")
         assert municion["reserva"] >= 200 if a["tipo"] in ("fuego", "explosivo") else municion["reserva"] == 0
         robot.tecla(pygame.K_i)
         _elegir(robot, "Armas")
@@ -272,6 +278,58 @@ def test_todas_las_armas_usa_registro_actual_sin_mutar_catalogo_ni_saltar_maestr
     assert p.j.armas == antes
     p.cfg["permitir_trucos"] = True
     p.truco_hacer("todas_las_armas")
-    assert p.j.armas[extra["id"]]["cargador"] == extra["cargador"]
+    assert p.j.armas[extra["id"]]["cargador"] == p.capacidad(extra["id"]) == int(extra["cargador"] * 1.5)
+    assert p.j.armas[extra["id"]]["silenciador"] and p.j.armas[extra["id"]]["ampliado"]
     assert p.j.armas[extra["id"]]["reserva"] >= 200
     assert p.app.datos["armas"] == base and p.armas_d[extra["id"]] is extra
+
+
+def test_todas_las_armas_desde_el_movil_conserva_eleccion_estado_y_mejoras_al_cargar(robot, tmp_path):
+    p = _partida(robot, sin_policia=True)
+    p.dar_arma("pistola", 5)
+    p.j.arma = "pistola"
+    mia = p.j.armas[p.j.arma]
+    assert not mia.get("silenciador") and not mia.get("ampliado") and not p.trucos_marcada()
+    mia.update(cargador=2, reserva=5, silenciador=True, silenciador_usos=3, municion="normal")
+    original = copy.deepcopy(mia)
+    dinero = p.j.dinero
+    robot.tecla(pygame.K_m)
+    _elegir(robot, "Trucos")
+    _elegir(robot, "Sí, ver los trucos")
+    _elegir(robot, "Dinero y objetos")
+    _elegir(robot, "Todas las armas")
+    assert p.j.arma == "pistola" and p.j.armas[p.j.arma] is mia
+    assert mia == dict(original, ampliado=True) and p.j.dinero == dinero
+    assert p.trucos_marcada() and p.tru()["usos"] == 1
+    inventario = copy.deepcopy(p.j.armas)
+    _elegir(robot, "Todas las armas")
+    assert p.j.armas == inventario and p.tru()["usos"] == 1
+    archivo = tmp_path / "mejoras-inventario.pbs"
+    cifrado.escribir_json(str(archivo), p.a_dict(), cifrado=True)
+    robot.app.empezar_partida(cifrado.leer_json(str(archivo)))
+    p = robot.p
+    assert p.j.arma == "pistola" and p.j.armas == inventario
+    assert p.tru()["usos"] == 1
+    # Con el catálogo completo la acción aún puede reponer una mejora que falte.
+    p.j.armas["pistola"].pop("ampliado")
+    p.truco_hacer("todas_las_armas")
+    assert p.j.armas == inventario and p.tru()["usos"] == 2
+
+
+def test_todas_las_armas_respeta_exclusiones_y_objetos_por_recuperar(robot):
+    p = _partida(robot)
+    modelos = (("sin_ruido", dict(ruido=0), {"ampliado"}),
+               ("una_plaza", dict(cargador=1), {"silenciador"}),
+               ("excluido", dict(sin_silenciador=True, cargador=1), set()),
+               ("otro_tipo", dict(tipo="defensa"), set()))
+    for ident, cambios, _ in modelos:
+        p.armas_d[ident] = dict(p.armas_d["pistola"], id=ident, **cambios)
+    pendiente = dict(arma="navaja", estado="suelo", datos=dict(cargador=0, reserva=0, marca="propia"))
+    p.j.armas.pop("navaja", None)
+    p.tru()["arrojadas"] = [copy.deepcopy(pendiente)]
+    p.truco_hacer("todas_las_armas")
+    assert p.tru()["arrojadas"] == [pendiente] and "navaja" not in p.j.armas
+    assert not p.j.armas["escopeta"].get("silenciador")
+    assert not p.j.armas["punos"].get("ampliado") and not p.j.armas["punos"].get("silenciador")
+    for ident, _, esperadas in modelos:
+        assert {k for k in ("ampliado", "silenciador") if p.j.armas[ident].get(k)} == esperadas

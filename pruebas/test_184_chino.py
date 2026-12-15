@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_1872.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_1873.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -283,7 +283,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+    expected = [juego.VERSION, "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
                 "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.6", "1.8.5"]
     counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
@@ -291,6 +291,9 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     assert actual["version"] == juego.VERSION
     publicada = _leer("pruebas", "datos", "chino_comunidad_1871.json")["novedades_comunidad_actual"]
     assert publicada["version"] == "1.8.7.1" and publicada["id"] == "community-next-unreleased"
+    publicada_1872 = _leer("pruebas", "datos", "chino_comunidad_1872.json")["novedades_comunidad_actual"]
+    assert publicada_1872["version"] == "1.8.7.2" and publicada_1872["id"] == "community-next-unreleased"
+    estructura_1872 = None
     estructura_actual = None
     for idioma in ("en", "es", "zh"):
         text = open(os.path.join(RAIZ, "data", "docs", f"novedades_{idioma}.html"),
@@ -302,10 +305,26 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert versions == expected
         # Las anclas internas publicadas siguen perteneciendo al bloque de 1.8.7.1.
         assert re.findall(r'\bid="(community-[^"]+)"', text) == [
-            "community-next-unreleased", "community-1871", "community-next-core", "community-next-interiors",
+            "community-next-unreleased", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
             "community-1-8-6-1", "community-1-8-5-8", "community-1-8-5-7", "community-1-8-5-6",
             "community-1-8-5-5", "community-1-8-5-4", "community-1-8-5-3",
         ]
+        # La entrada de 1.8.7.2 conserva su contenido y estructura en los tres idiomas.
+        entrada_1872 = re.findall(r'<section id="community-1872">.*?</section>', text, re.S)
+        assert len(entrada_1872) == 1
+        bloque_1872 = entrada_1872[0]
+        assert bloque_1872.count("<li>") == publicada_1872["cantidad_puntos"] == 0
+        assert bloque_1872.count("<h3>") == publicada_1872["apartados"] == 0
+        assert bloque_1872.count("<p>") == publicada_1872["parrafos"] == 5
+        historico = _Documento()
+        historico.feed(bloque_1872)
+        assert historico.ids == {"community-1872"}
+        if estructura_1872 is None:
+            estructura_1872 = historico.etiquetas
+        assert historico.etiquetas == estructura_1872, idioma
+        original_1872 = bloque_1872.replace(
+            '<section id="community-1872">', '<section id="community-next-unreleased">', 1)
+        assert hashlib.sha256(original_1872.encode("utf-8")).hexdigest() == publicada_1872["bloques_revisados"][idioma]
         anterior = re.findall(r'<section id="community-1871">.*?</section>', text, re.S)
         assert len(anterior) == 1
         assert re.findall(r'\bid="([^"]+)"', anterior[0]) == [
@@ -338,7 +357,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert len(block) == 1
         assert block[0].count("<li>") == actual["cantidad_puntos"]
         assert block[0].count("<h3>") == actual["apartados"] == 0
-        assert block[0].count("<p>") == actual["parrafos"] == 5
+        assert block[0].count("<p>") == actual["parrafos"] == 2
         entrada = _Documento()
         entrada.feed(block[0])
         assert entrada.ids == {actual["id"]}

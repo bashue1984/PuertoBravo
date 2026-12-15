@@ -84,3 +84,26 @@ def test_control_sin_etiquetas_aparcadas_deja_la_ropa_en_otro_idioma(robot, monk
     monkeypatch.setattr(GI, "CAMPOS_VISIBLES", ())
     with pytest.raises(AssertionError, match="ropa aparcada sin localizar"):
         _cargar_y_viajar(robot, "en", monkeypatch)
+
+
+@pytest.mark.parametrize("idioma", ["es", "en", "pt", "ru", "vi", "pl", "zh"])
+def test_guardado_no_traduce_identificadores_de_equipo(idioma, monkeypatch):
+    anterior = i18n.actual()
+    claves = ("normal", "perforante", "expansiva", "subsonica", "tipo_mod", "normales")
+    armas = {str(i): {"municion": clave, "ampliado": True, "reserva": i} for i, clave in enumerate(claves)}
+    perfil = {"armas": copy.deepcopy(armas)}
+    entrada = {"armas": armas, "alma": {"eras": {"lineas": {"uno": {"perfiles": {"1929": perfil}}}}}}
+    copia = copy.deepcopy(entrada)
+    try:
+        monkeypatch.setenv("PUERTOBRAVO_IDIOMA", idioma)
+        assert i18n.cargar(idioma) == idioma
+        salida = GI.jugador(entrada)
+        assert entrada == copia
+        esperado = copy.deepcopy(armas)
+        esperado["5"]["municion"] = "normal"
+        assert salida["armas"] == esperado
+        assert salida["alma"]["eras"]["lineas"]["uno"]["perfiles"]["1929"]["armas"] == esperado
+        assert GI.jugador(salida) == salida
+    finally:
+        monkeypatch.setenv("PUERTOBRAVO_IDIOMA", anterior)
+        i18n.cargar(anterior)

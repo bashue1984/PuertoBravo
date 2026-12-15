@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Fusión de armadura": "Слияние с бронёй",
+    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Пока чит включён, тело сохраняет наибольший уровень брони, который у вас есть или который вы получите. Одинаковые предметы не суммируются. При 100 и выше броня бесконечна, но здоровье всё ещё можно потерять. Выключите чит для обычного износа брони. При повторном включении восстановится лучший результат для этого тела. Только в одиночной игре.",
+    " [fusionado]": " [слияние]",
+    " [fusionado, infinito]": " [слияние, бесконечная броня]"
+  }
+}

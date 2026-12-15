@@ -27,7 +27,7 @@ al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los con
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
 from .i18n import tr
-from . import ediciones_frente
+from . import ediciones_frente, mejoras_inventario, trucos_armas
 import random
 
 from .trucos_ajustes import AJ, ARMAS, _num
@@ -58,6 +58,7 @@ TIPOS = {
     "envejecimiento_espiritual": (I, "solo"), "espiritu_poderes": (I, "solo"),
     "volver_espiritu": (A, "solo"),
     "sin_estres_salud": (I, "solo"), "progreso_protegido": (I, "amigos"),
+    "fusion_armadura": (I, "solo"),
     "sin_estres_relaciones": (I, "solo"),
     "sin_estres_crianza": (I, "solo"),
     "sin_estres_facturas": (I, "solo"),
@@ -325,7 +326,7 @@ class Trucos:
     def _truco_al_poner(self, ident):
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
-        if ident == "progreso_protegido":
+        if ident in ("progreso_protegido", "fusion_armadura"):
             PP.sincronizar(self)
         if ident == "estres_seguro":
             TS.estres(self)
@@ -577,7 +578,6 @@ class Trucos:
         if not self.truco("categorias_objetivo"):
             return None
         cat = self.tru().get("cat_objetivo", "enemigos")
-        from . import trucos_armas
         mapa = trucos_armas.activo(self, "alcance_mapa")
         x, y = self.pos()
         if cat == "enemigos":
@@ -880,23 +880,30 @@ def _armas_de_verdad(p):
 def _a_todas_las_armas(p, t):
     from .defensa_propia import local
     n = cantidad(t, 200)
-    nuevas = 0
-    armas = p.armas_d.values() if local(p) else _armas_de_verdad(p)
+    nuevas = mejoras = 0
+    solitario = local(p)
+    armas = p.armas_d.values() if solitario else _armas_de_verdad(p)
     for a in armas:
-        if a.get("id") == "punos":
+        ident = a["id"]
+        if ident == "punos" or trucos_armas.pendiente(p, ident):
             continue
-        if a["id"] in p.j.armas:
-            continue
-        nuevas += 1
-        cap = int(_num(a.get("cargador"), 0))
-        p.j.armas[a["id"]] = {"cargador": cap, "reserva": max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0}
-    if local(p) and p.datos.get("coleccion_frente"):
-        ediciones = ediciones_frente.conceder(p)
-        if ediciones:
-            return tr("Armas nuevas, {n}. Fichas nuevas de Frente Sonoro, {m}. Abre I y elige Armas.").format(n=nuevas, m=ediciones)
-    if not nuevas:
-        raise _NoSePuede(tr("Ya tienes todas las armas."))
-    return tr("Tienes {n} armas nuevas, con su munición. Abre I y elige Armas.").format(n=nuevas)
+        nueva = ident not in p.j.armas
+        mio = p.j.armas.setdefault(ident, {})
+        faltan = mejoras_inventario.pendientes(a, mio)
+        for clave in faltan:
+            mio[clave] = True
+        mejoras += len(faltan)
+        if nueva:
+            nuevas += 1
+            cap = p.capacidad(ident) if "ampliado" in faltan else int(_num(a.get("cargador"), 0))
+            mio.update(cargador=cap, reserva=max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0)
+    ediciones = ediciones_frente.conceder(p) if solitario and p.datos.get("coleccion_frente") else 0
+    if not (nuevas or mejoras or ediciones):
+        raise _NoSePuede(tr("Ya tienes todas las armas y sus mejoras compatibles."))
+    texto = tr("Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.").format(n=nuevas, m=mejoras)
+    if ediciones:
+        texto += " " + tr("Fichas nuevas de Frente Sonoro, {n}.").format(n=ediciones)
+    return texto
 
 
 def _a_llenar_municion(p, t):
