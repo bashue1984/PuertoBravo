@@ -151,7 +151,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -208,7 +208,15 @@ jobs:
               raise SystemExit("The checkpoint must select a nonempty unique test list.")
           if any(not p.startswith("pruebas/test_") or not p.endswith(".py") or not Path(p).is_file() for p in tests):
               raise SystemExit("A checkpoint test path is invalid or missing.")
-          tests = tests[${{ matrix.group }}::12]
+          # Keep the two long simulations independent without changing the
+          # other groups. Every file in the manifest must run exactly once.
+          groups = [tests[i::12] for i in range(12)]
+          for long_test in ("pruebas/test_ciclo_vida.py", "pruebas/test_184_piloto_ruta.py"):
+              groups[tests.index(long_test) % 12].remove(long_test)
+              groups.append([long_test])
+          if sorted(p for group in groups for p in group) != sorted(tests):
+              raise SystemExit("The parallel jobs do not cover the test manifest exactly once.")
+          tests = groups[${{ matrix.group }}]
           print('Running', len(tests), 'suites', tests, flush=True)
           command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
           if "pruebas/test_ciclo_vida.py" in tests:

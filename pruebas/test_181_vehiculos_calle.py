@@ -9,7 +9,7 @@ import time
 import pygame
 import pytest
 
-from juego import catalogo_sonidos, mundo as M, rutas, sintesis, vehiculos_calle as VC
+from juego import catalogo_sonidos, heridas as H, mundo as M, rutas, sintesis, vehiculos_calle as VC
 from juego.entidades import Jugador, Persona
 from juego.menus import Menu                                            # noqa: F401
 from test_enlinea import banco                                          # noqa: F401  (el servidor de pruebas)
@@ -202,22 +202,30 @@ def test_las_lesiones_se_curan_solas_y_al_morir(robot):
     assert p.j.lesion == {}
 
 
-def test_el_trafico_te_atropella_segun_la_opcion(robot, monkeypatch):
+@pytest.mark.parametrize("cabeza", [False, True])
+def test_el_trafico_te_atropella_segun_la_opcion(robot, monkeypatch, cabeza):
     _azar(monkeypatch, 0.99)
-    p = _partida(robot)
+    p = _partida(robot, heridas_zonas=True, hemorragia="no")
+    # Las heridas tienen su propio generador, independiente del de tráfico.
+    monkeypatch.setitem(H.AJ.n, "zona_pct", 0)
     v = p.crear_vehiculo("sedan", p.j.x, p.j.y, 0, "trafico")
     v.vel = 11.0
     v.t_choque = 0
     robot.frames(1)
     assert "Te arrolla" in robot.dicho() or "se te lleva por delante" in robot.dicho() or "Te golpea" in robot.dicho()
-    # con la opción apagada, lo de siempre: algo de salud y la frase de siempre, sin lesiones
+    # Sin atropellos realistas no hay fractura de tráfico. Las zonas de
+    # impacto siguen siendo una opción independiente con su propio efecto.
     p.cfg["atropellos_realistas"] = False
+    monkeypatch.setitem(H.AJ.n, "zona_pct", 100 if cabeza else 0)
+    monkeypatch.setitem(H.AJ.n, "cabeza_pct", 100)
     p.j.salud = 100.0
     p.j.lesion = {}
     v = p.crear_vehiculo("camion", p.j.x, p.j.y, 0, "trafico")
     v.vel = 15.0
     p.vc_atropello(v)
-    assert p.j.salud == pytest.approx(100 - 15 * 2.2 * p.dificultad(), abs=1) and not p.j.lesion and not p.transicion
+    factor = H.AJ("cabeza_dano") if cabeza else 1
+    assert p.j.salud == pytest.approx(100 - 15 * 2.2 * p.dificultad() * factor, abs=1)
+    assert not p.j.lesion and not p.transicion
     assert "¡Te ha atropellado un vehículo!" in robot.dicho()
 
 
