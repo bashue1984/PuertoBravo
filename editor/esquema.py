@@ -92,6 +92,7 @@ ESQUEMAS = {
         c("adultos", tr("Solo con el contenido para adultos"), "si_no", tr("Si se marca, el lugar solo existe con esa opción activada.")),
         c("requiere", tr("Misión necesaria para que abra"), "ref", ref="mision"),
         c("vehiculo", tr("Vehículo siempre aparcado en la puerta"), "ref", ref="modelo"),
+        c("sede_comunitaria", tr("Identificador de la comunidad")),
         c("vehiculo_texto", tr("Opción del menú para coger ese vehículo y trabajar"), ayuda=tr(
             "Si el vehículo de la puerta es de un oficio (el de los helados, el taxi...), el menú del local ofrece cogerlo, como tuyo de servicio, "
             "y empezar a trabajar al momento. Esto es lo que dice esa opción; vacío, «Coger» y el vehículo. Solo en los locales de comida, como la heladería.")),
@@ -287,6 +288,10 @@ ESQUEMAS = {
         c("motor", tr("Sonido del motor"), "ref", ref="sonido", req=True, defecto="motor_coche"),
         c("tono", tr("Tono del motor"), "decimal", tr("1 es normal; más alto suena más agudo."), req=True, defecto=1.0),
         c("valor", tr("Valor en el desguace"), "entero", defecto=0),
+        c("familia_local", tr("Familia local del vehículo")),
+        c("valor_real_euros", tr("Valor real en euros"), "entero", minimo=0),
+        c("orugas", tr("Vehículo de orugas"), "si_no"),
+        c("todoterreno", tr("Vehículo todoterreno"), "si_no"),
         c("precio", tr("Precio en concesionario o náutica"), "entero", tr("Con precio, se vende en todos los concesionarios que no limitan sus modelos, o en las náuticas si es una embarcación; "
           "para que solo lo venda uno, márcalo en los Modelos a la venta de ese concesionario. Sin precio no se puede comprar en ningún sitio.")),
         c("claxon", tr("Claxon"), "ref", ref="sonido"), c("sirena", tr("Sirena"), "ref", ref="sonido"),

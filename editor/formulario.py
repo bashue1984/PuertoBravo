@@ -40,6 +40,24 @@ def con_letra(etiqueta, usadas):
     return etiqueta
 
 
+def _paginas_con_letras(reparto):
+    """También los grupos con nombre pueden agotar las letras de una página."""
+    limite = len(LETRAS) - 2  # Aceptar y Cancelar están disponibles en todas las pestañas.
+    for nombre, campos in reparto:
+        pagina, coste, numero = [], 0, 1
+        for cp in campos:
+            # _campo asigna una letra a la etiqueta y, en un par, otra a cada valor.
+            letras = 3 if cp["t"] == "par" else 1
+            if pagina and coste + letras > limite:
+                yield (nombre if numero == 1 else f"{nombre} ({numero})"), pagina
+                numero += 1
+                pagina, coste = [], 0
+            pagina.append(cp)
+            coste += letras
+        if pagina:
+            yield (nombre if numero == 1 else f"{nombre} ({numero})"), pagina
+
+
 def _numero(texto, decimal):
     texto = texto.strip().replace(",", ".")
     if not texto:
@@ -263,6 +281,7 @@ class DialogoFormulario(wx.Dialog):
                 # formulario largo sin pestañas definidas: se reparte para que cada página tenga pocas letras de acceso
                 reparto = [(tr("General") if n == 0 else tr("Más datos") if n == 10 else tr('Más datos, {v}').format(v=(n // 10)), visibles[n:n + 10]) for n in range(0, len(visibles), 10)]
             reparto += [(DONDE, donde)] if donde else []
+            reparto = list(_paginas_con_letras(reparto))
             visibles += donde
             if len(reparto) > 1:
                 self.cuerpo = wx.Notebook(self)
