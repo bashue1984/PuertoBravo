@@ -61,7 +61,7 @@ def _prima(t, c, v):
     cambios = [ajustes.valor(v, k) - valor for k, valor in serie.items()]
     if min(cambios) < 0:
         return 0
-    extra = 2 * base if completo(v) else base if max(cambios) > 0 else 0
+    extra = 2 * base if completo(v, t.p) else base if max(cambios) > 0 else 0
     return extra + (max(1, base // 2) if c["minutos"] <= 5 and c["fase"] != "probar" else 0)
 
 
@@ -139,7 +139,7 @@ class CabinaCliente(Menu):
             return self.pant.decir(tr("El vehículo sigue dañado. Repáralo o vuelve al puesto de trabajo."))
         extra = _prima(t, c, v)
         if c["averia"]["clase"] == "tuneo" and c["fase"] != "probar" and not (
-                completo(v) or any(ajustes.valor(v, k) > n for k, n in c["serie"].items())):
+                completo(v, self.p) or any(ajustes.valor(v, k) > n for k, n in c["serie"].items())):
             return self.pant.decir(tr("El cliente pidió una mejora. Ajusta el vehículo antes de devolverlo."))
         if c["fase"] in ("diagnostico", "presupuesto"):
             c["precio"] = t.precio_fijo if t.precio_fijo is not None else t.precio_lista()

@@ -7,7 +7,7 @@ from .i18n import tr
 from . import necesidades_npc as N, realismo_vehiculos as RV
 from . import voces_dialogo
 from . import vozgen
-from . import sistemas
+from . import sistemas, tuneo
 
 
 def local(p):
@@ -185,9 +185,9 @@ def interactuar(p):
     if activos is None:
         activos = p._capturas_entregadas = {}
     activos[v._rv_id] = {"veh": v, "mapa": p.mundo.id, "lugar": l.id}
-    mejorado = completo(v)
+    mejorado = completo(v, p)
     humor = mejorado and bool(getattr(p.j, "trucos", {}).get("usos"))
-    ms["captura_prima"] = ms.get("captura_prima", 0.) + prima(v, len(c["muertes"]))
+    ms["captura_prima"] = ms.get("captura_prima", 0.) + prima(v, len(c["muertes"]), p)
     for q in c["tripulacion"]:
         q.tag = None
     ms["veh_objetivo"], ms["restos"] = None, (v.x, v.y)
@@ -218,17 +218,16 @@ def _broma(p, ms, datos):
     p.app.abrir(escena)
 
 
-def completo(v):
+def completo(v, p=None):
+    """Exige las mejoras funcionales que ofrece este taller. El claxon es una elección de sonido."""
     modelo = getattr(v, "_truco_modelo", None) or v.modelo
-    mejoras = {k: m for k, m in sistemas.MEJORAS.items()
-               if not modelo.get("vuela") or m.get("aeronaves")}
-    return bool(mejoras) and all(sistemas.nivel(v, k) >=
-        (1 if m["efecto"] == "claxon" else sistemas.niveles(k)) for k, m in mejoras.items())
+    claves = [k for k in tuneo.ofrecidas(p, modelo) if sistemas.MEJORAS[k]["efecto"] != "claxon"]
+    return bool(claves) and all(sistemas.nivel(v, k) >= sistemas.niveles(k) for k in claves)
 
 
-def prima(v, muertos):
+def prima(v, muertos, p=None):
     intacto = v.salud >= v.salud_max and not any(getattr(v, k, False) for k in RV.BOOLEANOS)
-    return (1. if intacto else .5) + (.5 if completo(v) else 0.) + .1 * min(3, muertos)
+    return (1. if intacto else .5) + (.5 if completo(v, p) else 0.) + .1 * min(3, muertos)
 
 
 def limpiar(p):

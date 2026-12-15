@@ -328,7 +328,8 @@ def ofrecidas(p, modelo):
     seguridad contra el robo, solo con los robos de vehículos. Los barcos no pasan por el taller: tienen el astillero."""
     if modelo.get("barco"):
         return []
-    robos = robo_vehiculos.activo(p)
+    # Sin partida, una consulta de prestaciones solo puede exigir las mejoras incondicionales.
+    robos = p is not None and robo_vehiculos.activo(p)
     return [k for k, m in sistemas.MEJORAS.items()
             if (m.get("aeronaves") or not modelo.get("vuela")) and (robos or m["efecto"] not in robo_vehiculos.SEGURIDAD)]
 

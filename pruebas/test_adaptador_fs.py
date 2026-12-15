@@ -178,6 +178,14 @@ class _Config:
 
 
 def test_ronda_en_pausa_y_fin_usan_solo_el_perfil_aislado():
+    class Menu:
+        def __init__(self, app, titulo, ops, **k):
+            self.opciones = ops
+            self.al_escape = k.get("al_escape")
+
+        def poner_opciones(self, ops):
+            self.opciones = ops
+
     class Pantalla:
         def __init__(self, app, f, info):
             self.app, self.f, self.estado, self.info = app, f, f.estado, info
@@ -187,9 +195,7 @@ def test_ronda_en_pausa_y_fin_usan_solo_el_perfil_aislado():
                 accion([])
 
         def _pausa(self):
-            menu = Caja(opciones=["continuar", "abandonar"])
-            menu.poner_opciones = lambda ops: setattr(menu, "opciones", ops)
-            self.app.poner(menu)
+            self.app.poner(Menu(self.app, "Pausa", ["continuar", "abandonar"]))
 
         def salir_partida(self):
             self.app.pila.clear()
@@ -200,7 +206,7 @@ def test_ronda_en_pausa_y_fin_usan_solo_el_perfil_aislado():
     pila, avisos = [], []
     app = Caja(pila=pila, poner=pila.append, cfg=_Config(), voz=Caja(aviso=lambda *a: avisos.append(a)))
     partida = Caja(FuenteLocal=Fuente, datos=Caja(clases=lambda: CLASES), servidor_activo=lambda: None)
-    menus = Caja(Opcion=lambda *a, **k: a, Menu=lambda app, titulo, ops, **k: Caja(opciones=ops, **k))
+    menus = Caja(Opcion=lambda *a, **k: a, Menu=Menu)
     c = A.Control(app, Caja(partida=partida, m=menus, i18n=Caja(actual=lambda: "en")))
     c.sesion = _sesion()
     c.sesion.auto = True

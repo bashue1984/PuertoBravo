@@ -41,7 +41,8 @@ def test_f_m_repara_mejora_y_entrega_una_sola_vez(robot, maximo):
     assert v.salud == v.salud_max and p.trucos_marcada()
     if maximo:
         _elegir(app, 2)
-        assert TC.completo(v)
+        assert TC.completo(v) and TC.completo(v, p)
+        assert not p.es_mio(v)
     app.inyectar(pygame.K_ESCAPE)
     _elegir(app, 1)
     assert app.pila[-1] is pant and p.j.veh is None and v not in p.vehiculos
@@ -149,3 +150,25 @@ def test_salida_rapida_desde_trucos_aparca_sin_entregar(robot):
     p.app.inyectar(pygame.K_ESCAPE, pygame.KMOD_SHIFT)
     assert p.app.pila[-1] is pant and p.j.veh is None and v not in p.vehiculos
     assert not t.entregados and not t.terminado
+
+
+@pytest.mark.parametrize("seguridad", [False, True])
+def test_maximo_real_respeta_la_oferta_del_taller_y_el_claxon(robot, monkeypatch, seguridad):
+    from juego import robo_vehiculos, sistemas, tuneo
+    from juego.misiones_captura import prima
+
+    p, pant, t = _abrir(robot)
+    monkeypatch.setattr(robo_vehiculos, "activo", lambda partida: seguridad)
+    v = p.crear_vehiculo("sedan", *p.pos(), 0)
+    horn = tuneo.ident_efecto("claxon")
+    for eleccion in ({}, {horn: 1}):
+        mejoras = tuneo.al_maximo(p, v.modelo, eleccion)
+        assert mejoras.get(horn) == eleccion.get(horn)
+        sistemas.poner(v, mejoras)
+        v.salud = v.salud_max
+        assert TC.completo(v, p) and prima(v, 0, p) == 1.5
+        ofrecidas = [k for k in tuneo.ofrecidas(p, v.modelo) if k != horn]
+        assert ofrecidas
+        for k in ofrecidas:
+            sistemas.poner(v, {**mejoras, k: sistemas.niveles(k) - 1})
+            assert not TC.completo(v, p)
