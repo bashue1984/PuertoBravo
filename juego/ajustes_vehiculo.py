@@ -2,6 +2,7 @@
 import math
 
 from .i18n import tr
+from .menus import Opcion, EntradaTexto
 from . import sistemas, vehiculo_ajustado
 
 CAMPOS = {
@@ -56,7 +57,6 @@ def registrar(p, v):
 
 
 def abrir(p, v):
-    from .menus import Menu, Opcion, EntradaTexto
     from .menus_trucos import _lista
     from . import trucos as T
     app = p.app

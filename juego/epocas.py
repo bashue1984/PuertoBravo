@@ -28,7 +28,7 @@ respeta:
 
 Los números y las frases están en los datos (foro_183.json, sección epocas) y en el editor de mods.
 """
-from . import contenido, premisas_identidad as PI
+from . import contenido, premisas_identidad as PI, vehiculos_electricos
 from .transiciones_mapa import localidad
 from .i18n import tr
 import random
@@ -176,6 +176,8 @@ def vale_en(d, epoca, clase="arma"):
 def se_vende_aqui(p, d, clase="arma"):
     """La producción introducida amplía el catálogo nativo de cada época."""
     from . import empresa_temporal as ET
+    if clase == "vehiculo" and vehiculos_electricos.fuera_de_linea(p, d.get("id")):
+        return False
     return vale_en(d, actual(p), clase) or ET.conocido(p, clase, d.get("id"))
 
 

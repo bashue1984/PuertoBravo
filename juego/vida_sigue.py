@@ -21,7 +21,7 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay nada de esto. Todo el contenido está en
 data/datos/mente_vida.json (secciones gustos, temas_gustos, ropa_olor, manchas, envejecer y fans).
 """
-from . import proteccion_jugador as PJ, herencia_identidad as HI
+from . import proteccion_jugador as PJ, herencia_identidad as HI, nucleo_estado as NE
 from .i18n import tr
 import math
 import random
@@ -512,26 +512,61 @@ class VidaSigue:
         out = []
         if hasattr(self, "fam_hijos"):
             for h in self.fam_hijos():
-                out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
+                if not h.get("tutela"):
+                    out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
         if self.j.pareja:
             pers = self.persona_social(self.j.pareja)
             if pers:
                 out.append(("p:" + self.j.pareja, pers["nombre"]))
+        if muerte_permanente(self):
+            out.extend((k, n) for k, n in self.vs_relevos() if k.startswith("f:"))
         out.append(("caridad", tr("el comedor social")))
         return out
 
-    def vs_relevos(self):
-        """Quien puede seguir tu historia: tus hijos adultos y tu pareja. [(clave, nombre)]"""
+    def vs_anios_hijo(self, h):
+        edad = self.fam_anios(h)
+        if envejecer_activo(self) and self.fam_es_adulto(h):
+            edad += int(max(0, self.fam_edad_dias(h) - self.fam_dias_para(edad)) / self._vs_dias_anio())
+        return edad
+
+    def vs_candidatos(self):
+        """Las fichas de hijos, la pareja y a falta de hijos adultos los hermanos disponibles."""
+        hijos = [h for h in self.fam_hijos() if self.fam_es_adulto(h) and not h.get("tutela")
+                 and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente"))]
         out = []
-        if hasattr(self, "fam_hijos"):
-            for h in self.fam_hijos():
-                if self.fam_es_adulto(h):
-                    out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
-        if self.j.pareja and self.persona_social(self.j.pareja) and HI.pareja_disponible(self, self.j.pareja):
-            out.append(("p:" + self.j.pareja, self.persona_social(self.j.pareja)["nombre"]))
-        return out
+        for h in sorted(hijos, key=self.fam_edad_dias, reverse=True):
+            que = tr("tu hija") if h.get("genero") == "m" else tr("tu hijo")
+            out.append(dict(clave="h:" + str(h["id"]), nombre=h.get("nombre") or que,
+                            edad=self.vs_anios_hijo(h), genero=h.get("genero", "h"), que=que))
+        pid = self.j.pareja
+        pers = self.persona_social(pid) if pid else None
+        if pers and HI.pareja_disponible(self, pid):
+            r = self.j.ciclo_vida.get("sociales", {}).get("social:" + pid)
+            edad = ciclo_vida.edad(self, r) if r else _num(pers.get("edad"), AJV("edad_inicial"))
+            if edad >= 18:
+                out.append(dict(clave="p:" + pid, nombre=pers["nombre"], genero=pers.get("genero", "h"),
+                                edad=int(edad), que=tr("tu pareja")))
+        if (muerte_permanente(self) and not hijos and ciclo_vida.local(self)
+                and not any(ciclo_vida.edad(self, r) >= 18 for r in ciclo_vida.hijos(self))):
+            fp = self.sis.familia_prota
+            for x in fp.hermanos_adultos():
+                if x.get("familia_id"):
+                    r = ciclo_vida.estado(self)["familia"].get(x["familia_id"])
+                    if not r or NE.espiritual(self, r) or not HI.disponible_personal(self, r):
+                        continue
+                out.append(dict(clave="f:" + x["id"], nombre=x["nombre"], edad=fp.edad(x),
+                                genero=x.get("genero", "h"), que=x["parentesco"]))
+        voluntad = (self.vs_testamento() or {}).get("relevo")
+        return sorted(out, key=lambda c: c["clave"] != voluntad)
+
+    def vs_relevos(self):
+        return [(c["clave"], c["nombre"]) for c in self.vs_candidatos()]
 
     def vs_nombre_de(self, clave):
+        if isinstance(clave, str) and clave.startswith("f:"):
+            x = self.sis.familia_prota.miembro(clave[2:])
+            if x:
+                return x["nombre"]
         return next((n for k, n in self.vs_herederos() if k == clave), tr("nadie"))
 
     def vs_firmar_testamento(self, reparto):
@@ -552,7 +587,7 @@ class VidaSigue:
         if hijos:
             mayor = max((h for h in self.fam_hijos() if "h:" + str(h.get("id")) in hijos), key=self.fam_edad_dias)
             return "h:" + str(mayor.get("id"))
-        return rel[0][0] if rel else None
+        return next((k for k, _ in rel if not k.startswith("f:")), None)
 
     def vs_al_morir(self):
         """El mundo continúa como espíritu, heredero o paciente del hospital."""
@@ -562,16 +597,10 @@ class VidaSigue:
 
     def vs_relevo_txt(self, relevo):
         """Quien puede seguir tu historia, dicho para el menú de la muerte: «Lucía, tu pareja, de 29 años»."""
-        nombre = self.vs_nombre_de(relevo)
-        if relevo.startswith("h:"):
-            h = next((h for h in self.fam_hijos() if "h:" + str(h.get("id")) == relevo), {})
-            que = tr("tu hija") if h.get("genero") == "m" else tr("tu hijo")
-            edad = self.fam_anios(h) if h else AJV.entero("edad_inicial")
-        else:
-            pers = self.persona_social(relevo[2:]) or {}
-            que = tr("tu pareja")
-            edad = int(_num(pers.get("edad"), AJV("edad_inicial")))
-        return tr("Puede seguir tu historia {n}, {que}, de {edad} años.").format(n=nombre, que=que, edad=edad)
+        c = next((x for x in self.vs_candidatos() if x["clave"] == relevo), None)
+        if not c:
+            return tr("No hay nadie que pueda seguir tu historia.")
+        return tr("Puede seguir tu historia {n}, {que}, de {edad} años.").format(n=c["nombre"], que=c["que"], edad=c["edad"])
 
     def vs_menu_muerte(self, relevo, difunto):
         """Elige un heredero adulto real o la recuperación en el hospital."""
@@ -652,11 +681,24 @@ class VidaSigue:
         edad = AJV.entero("edad_inicial")
         aspecto, parentesco = {}, "hijo"
         superviviente = None
-        if relevo.startswith("h:"):
+        if relevo.startswith("f:"):
+            parentesco = "hermano"
+            x = self.sis.familia_prota.miembro(relevo[2:])
+            nuevo = {"nombre": x["nombre"], "genero": x.get("genero", "h")}
+            edad = self.sis.familia_prota.edad(x)
+            aspecto = x.get("hijo", {}).get("aspecto") or {}
+            if j.pareja:
+                r = j.relaciones.get(j.pareja)
+                if isinstance(r, dict):
+                    r.update(estado="conocida", parentesco="cunado")
+                if j.convive == j.pareja:
+                    j.convive, j.convive_casa, j.convive_desde = "", "", 0
+                j.pareja = ""
+        elif relevo.startswith("h:"):
             h = next((h for h in self.fam_hijos() if "h:" + str(h.get("id")) == relevo), None)
             if h is not None:
                 nuevo = {"nombre": h.get("nombre") or (tr("tu hija") if h.get("genero") == "m" else tr("tu hijo")), "genero": h.get("genero", "h")}
-                edad = self.fam_anios(h)
+                edad = self.vs_anios_hijo(h)
                 aspecto = h.get("aspecto") if isinstance(h.get("aspecto"), dict) else {}
                 self.fam()["hijos"].remove(h)
                 otro = h.get("pareja")                           # su otra madre o su otro padre, aunque ya no fuera pareja de quien murió (foro 1142)
@@ -697,6 +739,7 @@ class VidaSigue:
             for h in self.fam_hijos(pid):                        # sus hijos con quien murió ya son solo tuyos
                 h["pareja"] = ""
                 h["custodia"] = "tuya"
+        familia = self.sis.familia_prota.al_relevo(parentesco, relevo[2:] if parentesco == "hermano" else "")
         self._vs_relaciones_heredadas(difunto)
         f = self.fam()
         e = f.get("embarazo")
@@ -750,7 +793,7 @@ class VidaSigue:
         d.pop("fan_min", None)
         genero.poner(j.genero)
         self._vs_aspecto_nuevo(aspecto, edad)
-        if parentesco == "hijo" and j.nombre:
+        if parentesco in ("hijo", "hermano") and j.nombre:
             try:
                 registro.ocultar(j.nombre)                       # el nombre de un hijo lo puso el jugador
             except Exception:
@@ -766,7 +809,7 @@ class VidaSigue:
         frase = huecos(AJV.frase("frases_relevo"), nuevo)
         if superviviente:
             frase += " " + huecos(AJV.frase("frases_duelo_pareja"), superviviente, difunto=difunto)
-        return frase, self.vs_quien_eres(difunto, parentesco, antes, donde)
+        return frase, self.vs_quien_eres(difunto, parentesco, antes, donde) + familia
 
     # lo de una relación que era de quien murió y no pasa a quien sigue: el romance, las citas y la historia juntos
     ROMANCE = ("compromiso", "compromiso_dia", "boda_dia", "pareja_dia", "ruptura_dia", "desconfia_hasta", "hoy", "citas", "contrato_boda", "sep")
@@ -828,7 +871,7 @@ class VidaSigue:
     def vs_quien_eres(self, difunto, parentesco, antes, donde=None):
         """Las frases de quién eres ahora y qué ha cambiado: tu nombre y tu edad, tu salud, tu aspecto y lo heredado."""
         j = self.j
-        que = tr("hij[o|a] de {d}") if parentesco == "hijo" else tr("quien fue la pareja de {d}")
+        que = {"hijo": tr("hij[o|a] de {d}"), "hermano": tr("herman[o|a] de {d}")}.get(parentesco, tr("quien fue la pareja de {d}"))
         out = [quien_es(tr("Ahora eres {n}, {que}, de {edad} años.").format(n=(j.nombre + " " + j.apellido).strip(), que=que.format(d=difunto),
                                                                               edad=self.vs_edad()))]
         out.append(quien_es(tr("Tu salud es tuya: {s} de {m}, sin las heridas, las enfermedades, las adicciones, el cansancio ni los antecedentes de {d}. "

@@ -123,7 +123,10 @@
         "bici",
         "scooter",
         "ciclomotor",
-        "moto_electrica"
+        "moto_electrica",
+        "taxi_electrico",
+        "autobus_electrico",
+        "coche_electrico"
       ],
       "descripcion": "Comercios, oficinas, la comisaría y el hospital. Siempre hay tráfico y gente."
     },
@@ -151,7 +154,9 @@
         "zafiro",
         "tormenta",
         "moto_rayo",
-        "moto_electrica"
+        "moto_electrica",
+        "taxi_electrico",
+        "coche_electrico"
       ],
       "descripcion": "El distrito financiero: rascacielos de cristal, el casino y los negocios de la familia Belmonte."
     },
@@ -193,7 +198,8 @@
         "utilitario",
         "todoterreno",
         "bici",
-        "funebre"
+        "funebre",
+        "coche_electrico"
       ],
       "descripcion": "Zona residencial tranquila alrededor del gran Parque de la Alameda."
     },
@@ -219,7 +225,8 @@
         "caravana",
         "quimera",
         "tormenta",
-        "chopper"
+        "chopper",
+        "coche_electrico"
       ],
       "descripcion": "Chalés con piscina, coches caros y vigilancia privada. Aquí vive quien manda."
     }
@@ -426,7 +433,10 @@
       "lado": "S",
       "pos": 20,
       "desc": "La parada principal de taxis. Puedes pedir que te lleven a cualquier sitio o ponerte tú al volante y hacer carreras.",
-      "vehiculo": "taxi"
+      "vehiculo": "taxi",
+      "vehiculos_oficio": [
+        "taxi_electrico"
+      ]
     },
     {
       "id": "plaza_mayor",
@@ -531,7 +541,8 @@
         "limusina",
         "zafiro",
         "quimera",
-        "tormenta"
+        "tormenta",
+        "coche_electrico"
       ]
     },
     {
@@ -1038,7 +1049,10 @@
       "pos": 36,
       "precio": 20,
       "vehiculo": "autobus",
-      "desc": "De aquí salen los autobuses a San Lucero, Villaseca y Cala Brava."
+      "desc": "De aquí salen los autobuses a San Lucero, Villaseca y Cala Brava.",
+      "vehiculos_oficio": [
+        "autobus_electrico"
+      ]
     },
     {
       "id": "salida_norte",

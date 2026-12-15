@@ -8,6 +8,7 @@ diésel ferroviarios y a los vehículos de otros conductores y trabajos. Las aer
 de vuelo; bicicletas y ferrocarriles eléctricos no consumen gasolina. El servidor conserva sus propias reglas.
 """
 from . import contenido, energia_vehiculos
+from . import vehiculos_electricos as EL
 from .i18n import tr
 from . import infancia_pertenencias as IP
 import random
@@ -49,7 +50,7 @@ def configurar(datos):
 def deposito(modelo):
     """Los litros que caben. Cero si el vehículo no gasta combustible."""
     if (modelo.get("vuela") or modelo.get("id") in SIN_MOTOR or modelo.get("sin_motor")
-            or modelo.get("motor") in ("motor_bici", "tranvia") or modelo.get("electrico")):
+            or modelo.get("motor") in ("motor_bici", "tranvia") or (modelo.get("electrico") and not modelo.get("deposito"))):
         return 0.0
     return float(modelo.get("deposito") or DEPOSITOS.get(modelo.get("motor"), DEPOSITOS.get("otros", 45)))
 
@@ -82,6 +83,8 @@ class Combustible:
     def litros(self, v):
         """Los litros que lleva. Un vehículo que no se había mirado aún aparece con el depósito a medias, como en la vida."""
         cap = capacidad(v)
+        if EL.electrico(v.modelo) and energia_vehiculos.infinita(self, v):
+            v.litros = cap
         if getattr(v, "litros", None) is None:
             v.litros = cap * (1.0 if getattr(v, "propio", False) else random.uniform(0.4, 1.0))
         v.litros = max(0.0, min(cap, float(v.litros)))
@@ -102,6 +105,10 @@ class Combustible:
         electrico = energia_vehiculos.gastar(self, v, dt, metros)
         if electrico is not None:
             return electrico
+        if self.gasta(v) and EL.electrico(v.modelo) and energia_vehiculos.infinita(self, v):
+            v.litros = capacidad(v)
+            v.seco = False
+            return True
         if not self.gasta(v) or self.truco_sin_gasto(v):
             v.seco = False
             return True
@@ -119,6 +126,9 @@ class Combustible:
             if v is not self.j.veh:
                 return False
             self.son("motor_seco", cat="interfaz")
+            if EL.electrico(v.modelo):
+                self.decir(EL.frase("frases_sin_bateria"))
+                return False
             if v.modelo.get("barco"):
                 from .astillero import AJ as AST
                 self.decir(AST.frase("frases_seco"))
@@ -128,13 +138,17 @@ class Combustible:
             return False
         if v is not self.j.veh:
             return True
+        el = EL.electrico(v.modelo)
         if a > 0.05 >= b:
             self.son("reserva", cat="interfaz")
-            self.decir(tr("Casi no queda combustible. Reposta ya."))
+            self.decir(EL.frase("frases_casi") if el else tr("Casi no queda combustible. Reposta ya."))
         elif a > RESERVA >= b:
             self.son("reserva", cat="interfaz")
             g = self.surtidor_cercano()
-            self.decir(tr("Entras en reserva: queda poco combustible.") + (tr(' La gasolinera más cercana: {situar}.').format(situar=(self.situar(g.x, g.y, g.nombre))) if g else ""))
+            if el:
+                self.decir(EL.frase("frases_reserva") + (tr(' El punto de carga más cercano, en la gasolinera {situar}.').format(situar=self.situar(g.x, g.y, g.nombre)) if g else ""))
+            else:
+                self.decir(tr("Entras en reserva: queda poco combustible.") + (tr(' La gasolinera más cercana: {situar}.').format(situar=(self.situar(g.x, g.y, g.nombre))) if g else ""))
         v.seco = False
         return True
 
@@ -150,6 +164,9 @@ class Combustible:
             return ""
         cap = capacidad(v)
         l = self.litros(v)
+        if EL.electrico(v.modelo):
+            return (tr(' Batería al {pct} por ciento, {kwh} kilovatios hora').format(pct=int(round(100 * l / cap)), kwh=int(round(l)))
+                    + (tr(", en reserva.") if l / cap <= RESERVA else "."))
         return tr(' Depósito al {int} por ciento, {int2} litros').format(int=(int(round(100 * l / cap))), int2=(int(round(l)))) + (tr(", en reserva.") if l / cap <= RESERVA else ".")
 
     def repostar(self, v, litros=None, gratis=False, precio=None):
@@ -165,7 +182,7 @@ class Combustible:
             return 0
         v.litros = min(cap, v.litros + n)
         v.seco = False
-        self.son("repostar", cat="interfaz")
+        self.son(EL.sonido("sonido_carga") if EL.electrico(v.modelo) else "repostar", cat="interfaz")
         return n
 
     def vehiculo_para_repostar(self, radio=45):
@@ -183,6 +200,9 @@ class Combustible:
         elif v is None or deposito(v.modelo) <= 0:
             self.app.son("error")
             self.decir(tr("Tienes que estar en tu vehículo o al lado de él."), True)
+        elif EL.electrico(v.modelo):
+            self.app.son("error")
+            self.decir(EL.frase("frases_bidon", vehiculo=v.nombre), True)
         elif self.repostar(v, LITROS_BIDON, gratis=True):
             j.objetos["bidon"] -= 1
             self.decir(tr('Vacías el bidón en el depósito de {nombre}.{combustible_txt}').format(nombre=(v.nombre), combustible_txt=(self.combustible_txt(v))), True)
@@ -208,5 +228,8 @@ class Combustible:
             return False
         self.pasar_horas(0.5)
         self.repostar(v, LITROS_ASISTENCIA, gratis=True)
+        if EL.electrico(v.modelo):
+            self.decir(EL.frase("frases_asistencia", kwh=LITROS_ASISTENCIA) + self.combustible_txt(v), True)
+            return True
         self.decir(tr('En media hora llega la asistencia y te echa {LITROS_ASISTENCIA} litros.{combustible_txt}').format(LITROS_ASISTENCIA=(LITROS_ASISTENCIA), combustible_txt=(self.combustible_txt(v))), True)
         return True

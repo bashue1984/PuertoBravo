@@ -27,6 +27,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
+from .familia_prota import parentesco_txt
 
 AJ = Ajustes("historia_mas", {
     "origen_dias": 7, "impuesto_herencia": 20, "caso_paga": 600, "caso_fama": 1, "caso_fallo_animo": 5,
@@ -155,19 +156,36 @@ class HistoriaMas(Subsistema):
             lineas.append(tr("{n}: tu pareja").format(n=p.j.pareja))
         for h in (p.j.familia or {}).get("hijos", []) if isinstance(p.j.familia, dict) else []:
             if isinstance(h, dict) and h.get("nombre"):
-                lineas.append(tr("{n}: {h}").format(n=h["nombre"], h=tr("tu hija") if h.get("genero") == "f" else tr("tu hijo")))
+                que = tr("tu hija") if h.get("genero") in ("m", "f") else tr("tu hijo")
+                if h.get("tutela"):
+                    que = parentesco_txt(h["tutela"], h.get("genero"))
+                lineas.append(tr("{n}: {h}").format(n=h["nombre"], h=que))
         return lineas
 
     def candidatos(self):
         p = self.p
-        out = []
-        for h in (p.j.familia or {}).get("hijos", []) if isinstance(p.j.familia, dict) else []:
-            if isinstance(h, dict) and h.get("nombre"):
-                out.append({"nombre": h["nombre"], "genero": "m" if h.get("genero") == "f" else "h"})
-        return out
+        return [{"nombre": h["nombre"], "genero": "m" if h.get("genero") in ("m", "f") else "h", "id": h.get("id")}
+                for h in p.fam_hijos() if h.get("nombre") and not h.get("tutela")
+                and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente"))
+                and (p.fam_es_adulto(h) or set(h) <= {"nombre", "genero"})]
 
     def pasar_testigo(self, c):
         p, st, j = self.p, self.st(), self.j
+        if c not in self.candidatos():
+            return tr("Esa persona ya no está disponible.")
+        h = next(h for h in p.fam_hijos() if h.get("id") == c["id"] and h.get("nombre") == c["nombre"])
+        p.fam()["hijos"].remove(h)
+        if j.pareja:
+            r = j.relaciones.get(j.pareja)
+            if isinstance(r, dict):
+                r.update(estado="conocida", parentesco="progenitor")
+                for k in p.ROMANCE:
+                    r.pop(k, None)
+            if j.convive == j.pareja:
+                j.convive, j.convive_casa, j.convive_desde = "", "", 0
+            j.pareja = ""
+        p.sis.familia_prota.al_relevo("hijo")
+        j.personaje = "propio"
         imp = AJ("impuesto_herencia") / 100.0
         j.dinero = int(j.dinero * (1 - imp))
         j.banco = int(j.banco * (1 - imp))

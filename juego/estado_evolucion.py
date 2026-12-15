@@ -205,7 +205,7 @@ class EstadoAlquiler(Estado):
 
 class EstadoFamiliaProta(Estado):
     """j.familia_prota (familia_prota.py, 1.8.6, issue 141): el cariño con cada uno de tu familia y lo que te piden."""
-    CAMPOS = (("gente", "fp_gente", {}), ("favor", "fp_favor", {}), ("preocupada", "fp_preocupada", -99))
+    CAMPOS = (("gente", "fp_gente", {}), ("favor", "fp_favor", {}), ("preocupada", "fp_preocupada", -99), ("extra", "fp_extra", []))
 
 
 class EstadoReglasMundo(Estado):

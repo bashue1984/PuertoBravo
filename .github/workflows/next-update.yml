@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [fleet, civic, spirits, front]
+        group: [ev, family, bus]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"fleet":["pruebas/test_206_issue170_tuneo.py","pruebas/test_cheats_ajustes_vehiculo.py","pruebas/test_182_trucos.py","pruebas/test_181_talleres.py"],"civic":["pruebas/test_cabildos.py","pruebas/test_comunidades.py","pruebas/test_184_movil.py","pruebas/test_agenda_municipal.py"],"spirits":["pruebas/test_sobrenatural.py","pruebas/test_estado_comunidad.py"],"front":["pruebas/test_frente_sonoro.py","pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py"]}
+          suites = {"ev":["pruebas/test_vehiculos_electricos.py","pruebas/test_electricos_comunidad.py","pruebas/test_recursos_oficios.py","pruebas/test_baterias_truco.py"],"family":["pruebas/test_relevo_familia.py","pruebas/test_sucesion_estres.py","pruebas/test_herencia_identidad.py","pruebas/test_herencia_personaje.py","pruebas/test_187_familia_prota.py","pruebas/test_187_historia_mas.py","pruebas/test_183_mente_vida.py"],"bus":["pruebas/test_171_sonidos.py","pruebas/test_186_foro1066.py","pruebas/test_movilidad_personal.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
