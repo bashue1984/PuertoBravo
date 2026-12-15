@@ -1,5 +1,6 @@
 """Una misma ayuda emocional en consultas, centros religiosos y por teléfono."""
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F, mente as M, iglesias as I
+from . import comunidades_datos as CD
 from .ajustes import quien_es
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -18,7 +19,9 @@ class Terapia(Subsistema):
         return C.local(p) and p.app.partida is p and E.puede_actuar(p)
 
     def religioso(self, l):
-        return l is not None and (l.tipo in RELIGIOSOS or I.templo(l) is not None)
+        return l is not None and (l.tipo in RELIGIOSOS or I.templo(l) is not None
+                                  or getattr(l, "d", {}).get("sede_comunitaria") in CD.CULTOS
+                                  and self.p.cfg["vida_comunidades"])
 
     def lugar(self, l):
         return l is not None and (l.tipo in MEDICOS or self.religioso(l) or l.id in M.AJE.lista("lugares_terapia"))

@@ -22,4 +22,6 @@ class EstadoComunidad(Estado):
         ("negocios_operacion", "negocios_operacion_datos", {}),
         ("rutinas_vehiculos", "rutinas_vehiculos", {}),
         ("vuelos_npc", "vuelos_npc", {}),
+        ("sobrenatural", "cronicas_sobrenaturales", {}),
+        ("cabildos", "asambleas_civicas", {}),
     )

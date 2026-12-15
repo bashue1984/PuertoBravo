@@ -544,6 +544,7 @@ POR_DEFECTO = {
     "lecciones_clase": 3,          # lecciones que cuenta el profesor en cada clase de la universidad: 2, 3 o 4 (1.8.4, issue 96, universidad.py)
     "combates_gimnasio": "deporte",  # lo que dan los combates del gimnasio: deporte (prestigio y forma) o calle (fama en la calle, como antes) (1.8.4, issue 96)
     "guardias_robo": False,        # los vigilantes de una misión de sigilo te persiguen al coger lo que guardaban (1.8.2, robo_guardias.py)
+    "vida_comunidades": True,
     "vida_iglesias": True,         # la vida en las iglesias (1.8.1): misa, confesión, fiestas, coro, boda por la iglesia y, por el lado oscuro, el cepillo y la congregación
     "boda_iglesia_casados": True,  # casarse por la iglesia también después de la boda civil, con su ceremonia aparte (1.8.3)
     "trabajos_mundo": True,        # la mina de Monteferro, el campo de Villaseca con su parcela y el ferry a las islas (1.8.1, trabajos_mundo.py)

@@ -1630,6 +1630,8 @@ def opciones(app, abrir=True, construir=False):
                   "está la tumba de tu padre, con sus flores y sus recuerdos, que llegan según avanza la historia. Para quien va por el lado oscuro, un golpe al museo "
                   "con ayuda desde dentro. Con no, son monumentos, como antes. En un servidor en línea se visitan sin pagar; en uno de la versión 1.8.1 o posterior "
                   "se trabaja de conservador y se vende al museo, pero el golpe es solo sin conexión.")),
+            si_no("vida_comunidades", tr("Encuentros comunitarios y culturales"),
+                  tr("Activa las visitas, el calendario de encuentros y la mesa comunitaria en las dos épocas. La participación es libre. Los enlaces externos siempre piden confirmación.")),
             si_no("vida_iglesias", tr("La vida en las iglesias"),
                   tr("Con sí, que es lo de serie, en las iglesias se entra: la misa a sus horas, más los domingos, vivida por partes y con su sonido (las campanas, el órgano, "
                   "las lecturas, la homilía, la colecta, la paz, la comunión y la bendición); la confesión, que cuenta lo que de verdad has hecho y nunca te denuncia; "

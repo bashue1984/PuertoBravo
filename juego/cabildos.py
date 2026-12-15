@@ -1,0 +1,275 @@
+"""Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
+from . import espiritu_estado as E, reloj_epocas as RE
+from .i18n import tr
+from .menus import Menu, Opcion
+from .subsistemas import Subsistema, registrar
+
+
+def causas(era):
+    """Los expedientes de 1929 son ficción local, no una reconstrucción de procesos históricos."""
+    if era == "1929":
+        return (
+            (tr("La puerta del sanatorio"),
+             tr("El patronato retiene a vecinos por sus creencias. Una enfermera y un capellán piden que un juez revise los ingresos."),
+             tr("Patronato del orden"), tr("Red de altas libres"),
+             tr("El juez abre las puertas y devuelve a los vecinos la decisión sobre sus cuidados.")),
+            (tr("El juicio de la curandera"),
+             tr("Una acusación de brujería divide el pueblo. Dos testigos se retractan y la parroquia se divide sobre si cancelar el juicio."),
+             tr("Junta de pureza"), tr("Comité de testigos"),
+             tr("Los vecinos retiran los cargos y la curandera vuelve a casa.")),
+            (tr("Los legajos de la Inquisición"),
+             tr("Dos familias buscan sus nombres en copias de procesos de las inquisiciones española y romana. El archivo quiere mantener los expedientes sellados."),
+             tr("Custodios del archivo"), tr("Círculo de memoria"),
+             tr("Las familias reciben sus expedientes y deciden qué compartir.")),
+        )
+    return (
+        (tr("Las llaves del refugio"),
+         tr("El Frente del Puerto quiere reservar las camas a sus afiliados. Una cooperativa de creyentes y humanistas reclama acceso por necesidad."),
+         tr("Frente del Puerto"), tr("Techo Abierto"),
+         tr("Se reparten las camas por necesidad. La cooperativa publica las cuentas.")),
+        (tr("La plaza y la procesión"),
+         tr("La liga reclama la plaza todo el día de la fiesta. Comerciantes y varios fieles proponen compartir el espacio con la feria vecinal."),
+         tr("Liga de la procesión"), tr("Feria de todos"),
+         tr("La procesión sale por la mañana y la feria abre después de comer.")),
+        (tr("Una voz en la radio"),
+         tr("El partido gobernante intenta reservarse las emisiones. Dos rivales políticos y la radio parroquial piden un debate abierto."),
+         tr("Consejo de gobierno"), tr("Onda común"),
+         tr("El estudio abre sus puertas a preguntas en directo sin filtro de partido.")),
+    )
+
+
+def localizacion(p):
+    mid = getattr(p.mundo, "localidad", None) or p.mundo.id
+    return RE.epoca(p), str(mid).split("::interior::", 1)[0]
+
+
+def _valido(p):
+    return E.local(p) and localizacion(p)[1] in p.mapas and not p.transicion and p.cfg["politica_municipal"] == "efectos" and E.puede_actuar(p)
+
+
+def _estado(p):
+    d = getattr(p.j.comunidad, "cabildos", None)
+    return d if isinstance(d, dict) else {}
+
+
+def _lugar(p):
+    return "/".join(localizacion(p))
+
+
+def consultar(p):
+    d = _estado(p).get(_lugar(p))
+    return d if isinstance(d, dict) and d.get("v") == 1 else {}
+
+
+def _marca(p):
+    return RE.transcurrido(p, RE.epoca(p))
+
+
+def _legado(p):
+    return sum(1 for k, d in _estado(p).items() if k.startswith("1929/") and isinstance(d, dict)
+               and d.get("garantias")) if RE.epoca(p) == "presente" else 0
+
+
+def _nuevo(p):
+    if not isinstance(p.j.comunidad.cabildos, dict):
+        p.j.comunidad.cabildos = {}
+    d = {"v": 1, "serie": 0, "revision": 0, "confianza": {}, "cronica": [], "proxima": 0,
+         "activa": False, "garantias": False, "paz": 0, "guerras": 0}
+    p.j.comunidad.cabildos[_lugar(p)] = d
+    return d
+
+
+def _noticia(p, d, texto):
+    era, mid = RE.epoca(p), d["mapa"]
+    loc = getattr(p.mapas.get(mid), "nombre", mid)
+    titulo = causas(era)[d["caso"]][0]
+    t = tr("{lugar}, día {dia}. {titulo}. {texto}").format(
+        lugar=loc, dia=p.dia, titulo=titulo, texto=texto)
+    d["cronica"].append(t)
+    del d["cronica"][:-18]
+    if era == "presente":
+        p.po_noticia(t)
+        p.pe_apuntar("asunto_municipal", texto=t, mapa=mid, donde=loc, barrio="", que="cabildo")
+    return t
+
+
+def _fin(p, d, resultado):
+    era, mid = RE.epoca(p), d["mapa"]
+    _, _, a, b, acuerdo = causas(era)[d["caso"]]
+    d["activa"] = False
+    d["resultado"] = resultado
+    d["proxima"] = _marca(p) + 1440
+    d["revision"] += 1
+    if resultado == "paz":
+        d["paz"] += 1
+        d["garantias"] = True
+        texto = tr("Se firma la paz. {final}").format(final=acuerdo)
+    elif resultado in ("a", "b"):
+        texto = tr("Gana {grupo} por votación.").format(grupo=a if resultado == "a" else b)
+        if resultado == "b":
+            texto += " " + acuerdo
+    else:
+        texto = tr("Sin acuerdo. La asamblea se disuelve y la decisión queda aplazada.")
+    if era == "presente" and p.cfg["politica_municipal"] == "efectos" and p.cfg["alcaldia"] == "todo" and mid in p.alc_localidades() and p.alc_gobiernas(mid):
+        p._alc_aplicar(mid, {"aprobacion": {"paz": 2, "a": 0, "b": 1}.get(resultado, -1)})
+    return _noticia(p, d, texto)
+
+
+def actualizar(p):
+    """El reloj de la otra época y las consultas desde menús no adelantan una guerra."""
+    if not E.local(p) or p.cfg["politica_municipal"] == "no" or p.transicion:
+        return
+    era = RE.epoca(p)
+    for clave, d in list(_estado(p).items()):
+        if not isinstance(d, dict) or not d.get("activa") or not clave.startswith(era + "/"):
+            continue
+        if d.get("mapa") not in p.mapas:
+            continue
+        if _marca(p) >= d["vence"]:
+            _fin(p, d, "aplazada")
+        elif not d["guerra"] and _marca(p) >= d["aviso"]:
+            d["guerra"] = True
+            d["guerras"] += 1
+            d["revision"] += 1
+            _noticia(p, d, tr("Estalla una guerra entre facciones. Los voluntarios abren un refugio. Se necesita una tregua antes de votar."))
+
+
+def ficha(p):
+    d = consultar(p)
+    return _lugar(p), d.get("revision", 0), p.j
+
+
+def resolver(p, sello, accion):
+    if not _valido(p):
+        return ""
+    actualizar(p)
+    if ficha(p) != sello:
+        return ""
+    d = consultar(p)
+    ahora = _marca(p)
+    era, _ = localizacion(p)
+    if accion == "abrir":
+        if d.get("activa") or ahora < d.get("proxima", 0):
+            return ""
+        d = d or _nuevo(p)
+        caso = d["serie"] % len(causas(era))
+        d.update(serie=d["serie"] + 1, mapa=localizacion(p)[1], caso=caso, activa=True, guerra=False, tregua=False,
+                 escuchados=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
+        return _noticia(p, d, causas(era)[caso][1])
+    if not d.get("activa"):
+        return ""
+    _, _, a, b, _ = causas(era)[d["caso"]]
+    if accion in ("a", "b"):
+        if accion in d["escuchados"]:
+            return ""
+        d["escuchados"].append(accion)
+        d["revision"] += 1
+        grupo = a if accion == "a" else b
+        clave = str(d["caso"]) + accion
+        d["confianza"][clave] = min(100, d["confianza"].get(clave, 0) + 1)
+        return _noticia(p, d, tr("{grupo} presenta su petición. Confianza {n}.").format(grupo=grupo, n=d["confianza"][clave]))
+    if accion == "ayuda" and not d["ayuda"]:
+        d["revision"] += 1
+        d["ayuda"] = True
+        return _noticia(p, d, tr("La red de no violencia acompaña a las familias y resguarda a los heridos."))
+    if accion == "tregua" and d["guerra"] and d["ayuda"] and not d["tregua"]:
+        d["tregua"] = True
+        d["revision"] += 1
+        d["vence"] += 1440
+        return _noticia(p, d, tr("Ambas partes acuerdan una tregua. Hay un día más para negociar."))
+    if accion == "salir":
+        return _fin(p, d, "aplazada")
+    if d["guerra"] and not d["tregua"]:
+        return ""
+    if accion == "paz" and len(d["escuchados"]) == 2 and (d["ayuda"] or _legado(p)):
+        return _fin(p, d, "paz")
+    if accion in ("voto_a", "voto_b") and accion[-1] in d["escuchados"]:
+        return _fin(p, d, accion[-1])
+    return ""
+
+
+@registrar
+class Cabildos(Subsistema):
+    nombre = "cabildos"
+
+    def conectar(self, eventos):
+        eventos.escuchar("dia_nuevo", self._dia)
+
+    def _dia(self, dia):
+        if _estado(self.p):
+            actualizar(self.p)
+
+
+def _horas(minutos):
+    return max(0, int((minutos + 59.9999) // 60))
+
+
+def menu(p):
+    actualizar(p)
+    contexto = (_lugar(p), p.j)
+
+    def vigente():
+        return (E.local(p) and contexto == (_lugar(p), p.j) and p.app.pila and p.app.pila[-1] is m)
+
+    def opciones():
+        era, mid = localizacion(p)
+        sello = ficha(p)
+        def fila(texto, accion, ayuda):
+            def hacer():
+                if not vigente():
+                    return
+                resultado = resolver(p, sello, accion)
+                m.refrescar(False)
+                if resultado:
+                    p.app.decir(resultado, True)
+                else:
+                    p.app.son("error")
+                    p.app.decir(tr("La situación ha cambiado. Vuelve a consultar la asamblea."), True)
+            return Opcion(texto, hacer, ayuda=ayuda)
+
+        d = consultar(p)
+        actual = _marca(p)
+        filas = []
+        if d.get("activa"):
+            titulo, historia, a, b, _ = causas(era)[d["caso"]]
+            estado = tr("tregua") if d["tregua"] else tr("guerra de facciones") if d["guerra"] else tr("petición")
+            filas.append(Opcion(tr("{titulo}. Hay {estado}. Quedan {h} horas. {historia}").format(
+                titulo=titulo, estado=estado, h=_horas(d["vence"] - actual), historia=historia)))
+            if _valido(p):
+                libre = not d["guerra"] or d["tregua"]
+                for clave, grupo in (("a", a), ("b", b)):
+                    if clave not in d["escuchados"]:
+                        filas.append(fila(tr("Escuchar a {grupo}").format(grupo=grupo), clave,
+                                          tr("Oír su petición mejora la confianza y no compromete tu voto.")))
+                    elif libre:
+                        filas.append(fila(tr("Respaldar a {grupo}").format(grupo=grupo), "voto_" + clave,
+                                          tr("Tu apoyo decide la votación y cierra este asunto.")))
+                if not d["ayuda"]:
+                    filas.append(fila(tr("Ayudar sin represalias"), "ayuda",
+                                      tr("Acompaña a las familias de ambos lados. Abre la vía de la mediación.")))
+                if not libre and d["ayuda"]:
+                    filas.append(fila(tr("Negociar una tregua"), "tregua",
+                                      tr("Permite volver a votar y da un día más de plazo.")))
+                if libre and len(d["escuchados"]) == 2 and (d["ayuda"] or _legado(p)):
+                    filas.append(fila(tr("Mediar y firmar la paz"), "paz",
+                                      tr("Un acuerdo histórico deja una red de ayuda para el presente.")))
+                filas.append(fila(tr("Declinar y aplazar el asunto"), "salir",
+                                  tr("La asamblea termina sin decisión. Puedes salir con Escape sin aplazarla.")))
+        elif _valido(p):
+            if actual < d.get("proxima", 0):
+                filas.append(Opcion(tr("Próxima reunión dentro de {n} horas.").format(n=_horas(d["proxima"] - actual))))
+            else:
+                titulo = causas(era)[d.get("serie", 0) % len(causas(era))][0]
+                filas.append(fila(tr("Abrir asamblea. {titulo}").format(titulo=titulo), "abrir",
+                                  tr("Dispones de un día para evitar una guerra de facciones y de tres para resolver el asunto. Escucha a ambos y ayuda a las familias para mediar.")))
+        else:
+            filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos.")))
+        if _legado(p):
+            filas.append(Opcion(tr("La red solidaria de 1929 sigue activa. Puedes mediar tras escuchar a ambos grupos.")))
+        filas.append(Opcion(tr("Acuerdos de paz, {paz}. Guerras, {n}.").format(paz=d.get("paz", 0), n=d.get("guerras", 0))))
+        filas.extend(Opcion(t) for t in reversed(d.get("cronica", [])))
+        return filas
+
+    m = Menu(p.app, tr("Asamblea y crónica local"), opciones, espiritu=E.observador(p))
+    p.app.abrir(m)
+    return m

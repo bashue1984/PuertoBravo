@@ -1711,6 +1711,8 @@ from . import esquema_defensa      # noqa: E402  (el gas pimienta: números y fr
 esquema_defensa.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_iglesias     # noqa: E402  (la vida en las iglesias, 1.8.1: números y frases, iglesias, sermones, pecados, penitencias y la congregación)
 esquema_iglesias.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_comunidades  # noqa: E402
+esquema_comunidades.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_estadio_universidad     # noqa: E402  (el estadio, la universidad y la biblioteca, 1.8.1: números y frases, ligas, carreras y libros)
 esquema_estadio_universidad.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_trabajos_mundo  # noqa: E402  (la mina, el campo y el ferry, issue 68: números y frases, minas, cooperativas, faenas, cultivos y líneas del ferry)

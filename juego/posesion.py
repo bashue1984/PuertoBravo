@@ -106,6 +106,8 @@ class Posesion(Subsistema):
             self.p.decir(motivo, True)
             return False
         p = self.p
+        if not restaurando and p.sis.sobrenatural.objecion(q):
+            return False
         N._preparar(p, q)
         c = C.cuerpo(p, q)
         I.preparar(p, q)

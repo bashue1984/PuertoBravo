@@ -12,7 +12,7 @@ from . import justicia_entrega, contactos_vivos as CV
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
-from . import menus_espiritu, espiritu_estado, visitas_amistad
+from . import menus_civicos, menus_espiritu, espiritu_estado, visitas_amistad
 
 
 GRUPOS_MOVIL = ("ahora", "moverse", "tu", "gente", "calle", "ciudad", "final")
@@ -437,6 +437,8 @@ def movil(p, aparato="movil", enchufe=None):
         lista += p.sis.historica.opciones_movil()
         lista += p.sis.servicios_mayores.opciones_movil()
         lista += p.sis.emisoras_locales.opciones_movil()
+        if espiritu_estado.local(p):
+            lista.append(menus_civicos.opcion(p))
         lista.append(menus_espiritu.opcion(p))
         return ordenar_movil(lista)
     def ops_y_llamada():

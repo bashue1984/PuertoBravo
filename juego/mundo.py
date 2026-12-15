@@ -11,7 +11,7 @@ import math
 import os
 import random
 
-from . import rutas
+from . import rutas, comunidades_datos
 
 B = 90.0          # separación entre vías
 CALZADA = 6.0     # media anchura de la calzada
@@ -161,7 +161,7 @@ SECCIONES_ESPIRITU = ("espiritu", "espiritu_acciones", "posesion", "historica", 
 SECCIONES_PRODUCCION_OBJETOS = ("produccion_objetos", "recetas_produccion_objetos")
 SECCIONES_PATRIMONIO = ("patrimonio_lugares", "patrimonio_actividades", "areas_servicio", "oficios_jugados_carretera")
 SECCIONES_BIENESTAR = ("salud_social", "afecciones_sociales", "bienestar")
-SECCIONES_MOVILIDAD_OCIO = ("ajuste_movimiento", "ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores", "emisoras_locales")
+SECCIONES_MOVILIDAD_OCIO = ("ajuste_movimiento", "ayudas_movilidad", "cafeterias", "instalaciones_ocio", "servicios_mayores", "emisoras_locales") + comunidades_datos.SECCIONES
 # Los juegos de mesa, el karaoke, los torneos y el modo de guardar (ocio_mesa.json, 1.8.3): ocio_mesa.py, mesa_ajedrez.py,
 # karaoke.py, torneos.py y guardar_escaso.py
 SECCIONES_OCIO_MESA = ("ocio_mesa", "juegos_mesa", "rivales_mesa", "caracteres_mesa", "karaoke", "canciones_karaoke", "ajustes_torneos", "torneos", "guardar_partida")
@@ -634,7 +634,9 @@ def cargar_datos(con_mods=True, traducir=True):
                            ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
                            ("apoyos_movilidad.json", "ayudas_movilidad"), ("movimiento.json", "ajuste_movimiento"), ("cafeterias.json", "cafeterias"),
                            ("instalaciones_ocio.json", "instalaciones_ocio"), ("servicios_mayores.json", "servicios_mayores"),
-                           ("emisoras_locales.json", "emisoras_locales")):
+                           ("emisoras_locales.json", "emisoras_locales"),
+                           ("comunidades.json", "comunidades"), ("comunidades.json", "sedes_comunitarias"),
+                           ("comunidades.json", "platos_comunitarios")):
         try:
             infancia = _leer_json(os.path.join(rutas.DATOS, archivo))
         except (OSError, ValueError):
@@ -942,6 +944,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 lista.append(nuevo)
             else:
                 lista[pos] = nuevo
+    comunidades_datos.instalar(d)
     for c in d["mapas"]:
         if not isinstance(c, dict):
             continue

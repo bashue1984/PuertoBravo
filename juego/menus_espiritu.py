@@ -1,7 +1,7 @@
 """Continuación del alma y móvil de observación, con callbacks ligados al cuerpo."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
+from . import menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 
 
 def _vivo(p, jugador, cuerpo, modo, menu):
@@ -112,6 +112,7 @@ def movil_observador(p):
             ayuda=tr("Escucha tu posición y lo que hay a tu alrededor sin cambiar de lugar.")),
         Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True)),
             ayuda=tr("Escucha la información de la persona, el vehículo u otro objetivo que tengas seleccionado.")),
+        menus_civicos.opcion(p),
         *p.sis.emisoras_locales.opciones_movil(),
     ], espiritu=True)
     app.abrir(menu)

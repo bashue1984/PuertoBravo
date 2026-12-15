@@ -9,7 +9,7 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import espiritu_estado as espiritu, espiritu_guardas as G, posesion_estado as PE
-from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N
+from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N, nucleo_estado as NE
 from . import iglesias, sucesion_laboral, movimiento_modos as MM
 from . import menus_juego as MJ, combate_interiores as CI
 
@@ -258,7 +258,12 @@ class EspirituAcciones(Subsistema):
             if q.dist(*p.pos()) > _numero("radio") or C.edad(p, q) < 18:
                 self.exposicion.pop(ident, None)
                 continue
+            if NE.miembro(p, q) and (q.tipo == "policia" or q.hostil):
+                self.exposicion.pop(ident, None)
+                continue
             if q.tipo == "policia":
+                if p.sis.sobrenatural.reconoce(q):
+                    continue
                 if ahora >= self.recarga.get(ident, -1):
                     q.estado, q.t_estado = "huye", _numero("miedo_segundos")
                     E.sumar_npc(p, q, _numero("alivio"))

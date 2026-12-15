@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [fleet]
+        group: [fleet, civic, spirits, front]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"fleet":["pruebas/test_206_issue170_tuneo.py","pruebas/test_cheats_ajustes_vehiculo.py","pruebas/test_182_trucos.py","pruebas/test_181_talleres.py"]}
+          suites = {"fleet":["pruebas/test_206_issue170_tuneo.py","pruebas/test_cheats_ajustes_vehiculo.py","pruebas/test_182_trucos.py","pruebas/test_181_talleres.py"],"civic":["pruebas/test_cabildos.py","pruebas/test_comunidades.py","pruebas/test_184_movil.py","pruebas/test_agenda_municipal.py"],"spirits":["pruebas/test_sobrenatural.py","pruebas/test_estado_comunidad.py"],"front":["pruebas/test_frente_sonoro.py","pruebas/test_sedes_recuperadas.py","pruebas/test_185_sedes.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):

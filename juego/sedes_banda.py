@@ -357,10 +357,32 @@ class Sedes(Subsistema):
         ops = [Opcion(tr("Quitar la designación de base militar") if militar else tr("Designar esta sede como base militar"),
                       cambiar, ayuda=tr("Solo una sede puede ser base militar. Elegir otra traslada la designación y conserva ambas sedes."))]
         if militar:
+            jugador = self.p.j
+
             def vigente():
-                return presente() and x.get("militar") is True
-            ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente),
-                              ayuda=tr("Juego independiente instalado junto a Puerto Bravo. Se pide confirmación y la partida queda en pausa hasta que lo cierres.")))
+                return (app.partida is self.p and self.p.j is jugador and presente() and x.get("militar") is True)
+
+            def anotar(resultado):
+                registro = x.setdefault("frente_sonoro", {})
+                registro[resultado] = registro.get(resultado, 0) + 1
+                if resultado == "empate":
+                    return tr("Empate en Frente Sonoro.")
+                if resultado == "derrota":
+                    return tr("Derrota en Frente Sonoro. La puerta no pierde aguante.")
+                actual = int(x.get("resistencia", 0))
+                maximo = AJ.entero("resistencia_max")
+                if actual >= maximo:
+                    return tr("Victoria en Frente Sonoro. La puerta ya está al máximo.")
+                x["resistencia"] = min(maximo, actual + AJ.entero("refuerzo"))
+                return tr("Victoria en Frente Sonoro. Tu banda refuerza la puerta. Aguante: {r} de {m}.").format(r=x["resistencia"], m=maximo)
+
+            ops.append(Opcion(tr("Abrir Frente Sonoro"), lambda: frente_sonoro.confirmar(app, menu(), vigente, anotar),
+                              ayuda=tr("Se pausa Puerto Bravo hasta que cierres Frente Sonoro. Puedes registrar el resultado local y ganar un refuerzo para esta base.")))
+            datos = x.get("frente_sonoro")
+            if datos:
+                ops.append(Opcion(tr("Frente Sonoro en esta base. Victorias: {v}. Empates: {e}. Derrotas: {d}.").format(
+                    v=datos.get("victoria", 0), e=datos.get("empate", 0), d=datos.get("derrota", 0)),
+                    ayuda=tr("Solo se cuentan las partidas que eliges registrar aquí. Cada victoria refuerza la puerta hasta su máximo.")))
         return ops
 
     def base_de(self, banda):
