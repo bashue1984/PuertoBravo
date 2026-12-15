@@ -211,13 +211,14 @@ def quitar(tarea):
     aislada = zona / CARPETA
     try:
         raiz.rename(aislada)
+        aprobada = False
         try:
             archivos, carpetas = _verificar(aislada, tarea)
             _vigilar(tarea)
-        except Exception:
-            if not os.path.lexists(raiz):
+            aprobada = True
+        finally:
+            if not aprobada and not os.path.lexists(raiz):
                 aislada.rename(raiz)
-            raise
         # No borrar recursivamente una carpeta de usuario. Solo se eliminan las rutas comprobadas.
         for nombre in archivos:
             (aislada / nombre).unlink()

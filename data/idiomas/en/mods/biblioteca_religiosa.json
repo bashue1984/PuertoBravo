@@ -32,6 +32,10 @@
     "Propón ayudar sin tomar represalias. El grupo puede aceptar o negarse. Solo puedes proponérselo una vez en esta asamblea.": "Offer to help without retaliating. The group can accept or decline. You can ask each group once per assembly.",
     "{grupo} rechaza la propuesta en pleno conflicto. Te retiras sin tomar represalias.": "{grupo} refuses to discuss the proposal during the conflict. You leave without retaliating.",
     "{grupo} prefiere no hablar de creencias. Respetas su decisión.": "{grupo} would prefer to leave beliefs out of the discussion. You respect their decision.",
-    "{grupo} se suma al reparto. Cuidáis de las familias de ambos lados sin tomar represalias.": "{grupo} joins the relief effort. You care for families on both sides without retaliating."
+    "{grupo} se suma al reparto. Cuidáis de las familias de ambos lados sin tomar represalias.": "{grupo} joins the relief effort. You care for families on both sides without retaliating.",
+    "Vuelve sin cambiar la colección ni descargar nada.": "Return without changing the collection or downloading anything.",
+    "Comprueba los archivos antes de retirarlos. La lectura sigue contando en tu partida.": "Verify the files before removing them. Your reading credit stays in your save.",
+    "Instala el ZIP local o descarga una copia verificada. Escape cancela la operación.": "Install from the local ZIP or download a verified copy. Press Escape to cancel.",
+    "La carpeta se conserva tal como está. Escape vuelve al menú anterior.": "The folder stays intact. Escape returns to the previous menu."
   }
 }
