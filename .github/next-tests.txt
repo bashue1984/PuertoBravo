@@ -410,3 +410,4 @@ pruebas/test_cheats_componentes_reinicio.py
 pruebas/test_185_musica_al_actualizar.py
 pruebas/test_musica_componentes.py
 pruebas/test_musica_player.py
+pruebas/test_187_radio_recuerda.py
