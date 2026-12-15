@@ -46,6 +46,14 @@ def _ruta(raiz, partes, archivo=False):
     ruta = Path(rutas.base()).absolute()
     if str(ruta).startswith(("\\\\", "//")) or _tipo(os.lstat(ruta)) != "carpeta":
         raise ValueError
+    # Windows puede entregar la base con nombres cortos (8.3). Resolver solo
+    # la base, nunca aceptar una unión en la ruta ni en la colección.
+    real = Path(rutas_audio.real(ruta))
+    if real != ruta:
+        if (str(real).startswith(("\\\\", "//")) or not real.samefile(ruta)
+                or any(p.is_symlink() or p.is_junction() for p in (ruta, *ruta.parents))):
+            raise ValueError
+        ruta = real
     camino = raiz + partes
     for i, nombre in enumerate(camino, 1):
         if not _nombre(nombre):

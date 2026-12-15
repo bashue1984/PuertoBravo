@@ -310,3 +310,12 @@ def test_compartir_es_opcional_solo_tras_visitar_y_respeta_la_negativa(robot, tm
     assert not any(o.texto.startswith("Compartir El Testamento") for o in menu.opciones)
     hacer(p, "paz")
     assert d["resultado"] == "paz"
+
+
+def test_no_admite_destino_sustituido_al_expandir_una_ruta(tmp_path, paquete, monkeypatch):
+    (tmp_path / B.ARCHIVO).write_bytes(paquete)
+    B.instalar(tarea())
+    otra = tmp_path / "ajena"
+    otra.mkdir()
+    monkeypatch.setattr(lector.rutas_audio, "real", lambda ruta: str(otra))
+    assert lector.instalada() is None

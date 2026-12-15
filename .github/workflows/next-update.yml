@@ -60,6 +60,8 @@ jobs:
               t = SimpleNamespace(cancelada=False)
               assert B.estado() == "ausente"
               assert B.instalar(t) == "instalada"
+              print("Windows canonical base differs:", Path(work) != Path(lector.rutas_audio.real(work)))
+              lector._ruta(("data", B.CARPETA, "truestar"), ())
               ruta = lector.instalada()
               assert ruta == ("data", B.CARPETA, "truestar")
               root = Path(work).joinpath(*ruta)
@@ -86,7 +88,7 @@ jobs:
                           vacios += not fragmentos
                           recortes += recorte
               print("Texts, MP3 recordings, empty pages, excerpts:", textos, audios, vacios, recortes)
-              assert (textos, audios) == (856, 24)
+              assert (textos, audios, recortes) == (856, 24, 0)
               assert B.quitar(t) == "ausente" and B.estado() == "ausente"
               assert not (data / B.CARPETA).exists()
               E.validar()
