@@ -1,14 +1,14 @@
 {
   "textos": {
-    "Motor de coche eléctrico": "电动汽车电机",
-    "Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.": "电动汽车行驶时发出清晰的嗡鸣，夹杂着高频啸声和轻微的轮胎滚动声，没有燃油发动机的轰鸣。车速越快，音调越高。",
-    "Motor de autobús eléctrico": "电动公交车电机",
-    "El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.": "电动公交车的电机嗡鸣更加低沉浑厚，背景里还能听到空气压缩机的声音。音调随车速升高。",
-    "La puerta del autobús se abre": "公交车门开启",
-    "El soplido del aire y el golpe de las hojas plegables: se abren las puertas del autobús en la parada.": "公交车到站开门时，能听到气流声和折叠车门的碰撞声。",
+    "Motor de coche eléctrico": "电动汽车发动机",
+    "Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.": "干净的嗡嗡声，带一点尖锐的鸣音和些许轮胎滚动声，没有爆燃声：一辆电动汽车。音调随速度升高。",
+    "Motor de autobús eléctrico": "电动公交车发动机",
+    "El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.": "电动机的嗡嗡声，更低沉更宽厚，背景里有空气压缩机的声音：一辆电动公交车。音调随速度升高。",
+    "La puerta del autobús se abre": "公交车门打开",
+    "El soplido del aire y el golpe de las hojas plegables: se abren las puertas del autobús en la parada.": "一阵放气声和折叠门板的撞击声：公交车在站台打开了车门。",
     "La puerta del autobús se cierra": "公交车门关闭",
-    "Un pitido corto, el siseo del aire y el golpe de goma de las hojas al juntarse: se cierran las puertas del autobús.": "公交车关门时，先响起一声短促的提示音，接着是气流的嘶嘶声和两扇门的橡胶条合拢时的闷响。",
-    "Cargar un vehículo eléctrico": "为电动车充电",
-    "El clic del conector, un pitido corto y el zumbido suave de la corriente: enchufas tu vehículo eléctrico al poste de carga.": "将电动车接上充电桩时，会听到接头卡入的咔哒声、一声短促的提示音和轻微的电流嗡鸣声。"
+    "Un pitido corto, el siseo del aire y el golpe de goma de las hojas al juntarse: se cierran las puertas del autobús.": "一声短促的提示音、放气的嘶嘶声和门板合拢时的橡胶撞击声：公交车门关上了。",
+    "Cargar un vehículo eléctrico": "给电动车充电",
+    "El clic del conector, un pitido corto y el zumbido suave de la corriente: enchufas tu vehículo eléctrico al poste de carga.": "插头咔嗒一声，一声短促的提示音，然后是电流轻柔的嗡嗡声：你把电动车插上了充电桩。"
   }
 }
