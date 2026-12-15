@@ -22,7 +22,7 @@ jobs:
           from pathlib import Path
           report, = Path("reports").rglob("compiled-smoke.json")
           data = json.loads(report.read_bytes())
-          print("Checks", [(x["name"], x["passed"]) for x in data["checks"][-10:]])
+          print("Checks", [x for x in data["checks"] if not x.get("passed")])
           for key in ("error", "traceback", "cleanup_error"):
               if data.get(key):
                   print("Failure", json.dumps(data[key])[:2600])
