@@ -493,22 +493,34 @@ def test_chofer_viene_te_recoge_y_te_lleva(robot):
     assert "es de tu banda" in p.motivo_ajeno(v)
     p.j.x, p.j.y = p.mundo.punto_libre(v.x + 2.5, v.y)
     p.cancelar_gps()
+    p.cfg["motor_al_subir"] = False    # como pasajero no puedes arrancar con Mayúsculas E
     robot.tecla(pygame.K_f)
+    assert not v.motor_apagado and p.cfg["motor_al_subir"] is False
     assert p.j.veh is v and p.chofer["estado"] == "contigo" and p.chofer_conduce() and "de pasajero" in robot.dicho() and v.sirena is None
     # sin destino no se mueve, y lo pide; las teclas de conducir no hacen nada
     robot.frames(30, mantener=(pygame.K_UP,))
     assert v.vel == 0 and "La L abre la lista de lugares" in robot.dicho()
     robot.tecla(pygame.K_y)
     assert p.cfg["piloto_gps"] is False and "tú vas de pasajero" in robot.dicho()
-    # marcas un destino y te lleva él
-    dest = min((l for l in p.mundo.lugares.values() if 180 < math.hypot(l.x - v.x, l.y - v.y) < 450), key=lambda l: math.hypot(l.x - v.x, l.y - v.y))
+    # Según la acera de recogida, el sitio más cercano a más de 180 m puede ser
+    # el Almacén Siete. Antes de m05, el GPS rechaza ese destino también con chófer.
+    cerrado = p.mundo.lugares["almacen_rusa"]
+    assert not p.lugar_abierto(cerrado)
+    p.gps_a_lugar(cerrado)
+    robot.frames(3)
+    assert p.gps is None and v.vel == 0 and p.chofer_conduce() and cerrado.nombre in robot.dicho()
+    destinos = [l for l in p.mundo.lugares.values() if p.lugar_abierto(l) and 180 < v.dist(l.x, l.y) < 450]
+    dest = min(destinos, key=lambda l: v.dist(l.x, l.y))
     p.gps_a_lugar(dest)
+    assert p.gps and p.gps["dest"] == (dest.x, dest.y) and p.piloto_completo(), (dest.id, robot.dicho()[-400:])
     x0, y0 = v.x, v.y
-    robot.frames(90)
-    assert v.vel > 2 and math.hypot(v.x - x0, v.y - y0) > 5, (v.vel, p.libre_temp, p.modo_asistido())
+    # El conductor respeta el tráfico. El rojo puede durar 14 segundos.
+    assert _esperar(robot, lambda: v.vel > 2 and math.hypot(v.x - x0, v.y - y0) > 5, 30), (
+        dest.id, v.vel, v.motor_apagado, p.libre_temp, p.modo_asistido(), p.piloto_completo(), robot.dicho()[-400:])
+    assert any(f in robot.dicho() for f in MV.LISTAS["chofer_frases_marcha"])
     assert _esperar(robot, lambda: math.hypot(dest.x - v.x, dest.y - v.y) < 30 and v.vel < 0.6, 240), (math.hypot(dest.x - v.x, dest.y - v.y), v.vel, robot.dicho()[-300:])
     assert _esperar(robot, lambda: "Con F te bajas, y te espera" in robot.dicho(), 10), robot.dicho()[-400:]
-    assert f"Has llegado a {dest.nombre}" in robot.dicho() and any(f in robot.dicho() for f in MV.LISTAS["chofer_frases_marcha"])
+    assert f"Has llegado a {dest.nombre}" in robot.dicho() and p.chofer_conduce()
     # te bajas: te espera
     robot.tecla(pygame.K_f)
     robot.frames(3)

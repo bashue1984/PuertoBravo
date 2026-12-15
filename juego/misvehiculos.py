@@ -982,6 +982,8 @@ class MisVehiculos:
         c = self.chofer
         if c and c.get("veh") is v and c["estado"] in ("aqui", "viene"):
             c["estado"] = "contigo"
+            # Ya conduce el chófer. El arranque manual solo se aplica si tomas el volante.
+            v.en_marcha = True
             c["sin_destino"] = 0.0
             c["tenia_gps"] = None
             if c.get("pareja"):                                  # tu pareja te lleva sola al sitio de la cita

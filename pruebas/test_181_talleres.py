@@ -10,6 +10,7 @@ import random
 import pygame
 
 from juego import catalogo_sonidos, enlinea, locales, menus_juego, menus_taller as MT, mundo as M, rutas, sintesis, talleres as T
+from juego import mecanico_mas as MM
 from juego.entidades import Jugador
 from juego.menus import Menu
 from pruebas.cuentas import SONIDOS
@@ -61,7 +62,7 @@ def _dicho(robot):
     return robot.dicho()
 
 
-def _reparar_entero(robot, t, pant):
+def _reparar_entero(robot, t, pant, presupuesto=None):
     """Juega con las teclas un coche entero de un turno: diagnóstico bueno, presupuesto, herramienta, pasos y entrega."""
     c = t.coche
     a = c["averia"]
@@ -74,7 +75,7 @@ def _reparar_entero(robot, t, pant):
     robot.tecla(pygame.K_RETURN)
     m = robot.app.pila[-1]
     claves = [k for k, _, _ in t.opciones_presupuesto()]
-    buena = next(k for k in ("lista", "verdad", "ensenar", "explicar", "firme", "descuento") if k in claves)
+    buena = presupuesto or next(k for k in ("lista", "verdad", "ensenar", "explicar", "firme", "descuento") if k in claves)
     m.i = claves.index(buena)
     robot.tecla(pygame.K_RETURN)
     if t.coche is None or t.coche is not c:
@@ -120,30 +121,52 @@ def test_el_taller_a_pie_ofrece_el_turno_jugado_y_el_rapido(robot):
 
 
 def test_un_turno_entero_con_las_teclas_cobra_y_da_practica(robot, monkeypatch):
-    p = _partida(robot)
+    p = _partida(robot, taller_orden="normal")
     l = _ir(robot, p, "taller_chispas")
     _entrar(robot, p, l)
-    random.seed(7)
-    # Este caso completa dos reparaciones; las negativas se prueban por separado.
-    monkeypatch.setattr(T, "CLIENTES", [next(c for c in T.CLIENTES if c["clase"] == "normal")])
+    # El turno usa su propio generador. Fijamos la cantidad antes de abrirlo
+    # para que la nómina también se calcule sobre dos coches.
+    monkeypatch.setitem(T.AJ.n, "coches_min", 2)
+    monkeypatch.setitem(T.AJ.n, "coches_max", 2)
+    turno = MT.Turno
+
+    def programado(partida, lugar):
+        t = turno(partida, lugar, rng=random.Random(7))
+        t.fijas = ["pastillas", "aceite"]
+        t.cliente_fijo = next(c for c in T.CLIENTES if c["clase"] == "barato")
+        t.sin_tareas = True
+        return t
+
+    monkeypatch.setattr(MT, "Turno", programado)
     _elegir(robot, "Trabajar aquí de mecánico")
     pant = robot.app.pila[-1]
     assert isinstance(pant, MT.PantallaTaller) and pant.a_salvo and p.j.jornada_dia == p.dia
     t = pant.turno
-    t.n = 2
-    t.tarea = None
-    assert t.coche is not None and t.coche["fase"] in ("diagnostico", "presupuesto")
+    assert isinstance(t, turno) and t.n == t.n_base == 2 and t.coche["clase"] == "barato"
     dinero, practica = p.j.dinero, p.tal()["practica"]
-    for _ in range(2):
+    facturado = 0
+    for averia, presupuesto in (("pastillas", "descuento"), ("aceite", "lista")):
         if t.coche is None:
-            if t.tarea:
-                t.tarea = None
+            t.cliente_fijo = next(c for c in T.CLIENTES if c["clase"] == "normal")
             robot.tecla(pygame.K_RETURN)
-        assert _reparar_entero(robot, t, pant)
-    t.tarea = None
+        assert t.coche["fase"] == "diagnostico" and t.coche["averia"]["id"] == averia
+        precio = t.precio_lista()
+        facturado += int(precio * (1 - T.AJ("descuento_pct") / 100.)) if presupuesto == "descuento" else precio
+        assert _reparar_entero(robot, t, pant, presupuesto)
+        assert robot.app.pila[-1] is pant and t.coche is None and t.facturado == facturado
+        # Al entregar, la herramienta pasa al banco. Si se pierde en el motor
+        # siguiente, el coste de la llave de impacto puede consumir toda la paga.
+        assert t.banco == [T.averia(averia)["herramienta"]]
+        robot.tecla(pygame.K_g)
+        assert not t.banco and not t.perdidas and t.mano is t.olvidada is None
+    assert t.hechos == t.entregados == t.contentos == 2 and not t.errores
+    sueldo = int(T.AJ("sueldo_turno") * p.mult_trabajo("jornada"))
+    prima = 2 * (T.AJ.entero("prima_bien") + T.AJ.entero("prima_contento"))
     robot.tecla(pygame.K_RETURN)                                 # ya no quedan coches: se acaba el turno
     assert pant not in robot.app.pila and t.terminado
-    assert p.j.dinero > dinero and p.tal()["practica"] > practica and p.j.stats["turnos_taller"] == 1
+    assert p.j.dinero - dinero == sueldo + prima + t.propinas + MM.AJ.entero("orden_plus") > 0
+    assert p.tal()["practica"] == practica + 2 * T.AJ("practica_buena") > practica
+    assert p.j.stats["turnos_taller"] == 1 and p.j.stats["coches_reparados"] == 2
 
 
 def test_las_pruebas_suenan_y_dicen_lo_que_toca(robot):

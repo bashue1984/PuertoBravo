@@ -211,23 +211,23 @@ def test_el_taller_ajeno_ofrece_las_formas_nuevas_y_la_opcion_las_quita(robot):
     assert any(t.startswith("Trabajar aquí de mecánico, jugando el turno") for t in textos)
 
 
-def test_medio_turno_dos_coches_media_paga_y_no_cuenta_para_el_contrato(robot):
-    p = _partida(robot)
+def test_medio_turno_dos_coches_media_paga_y_no_cuenta_para_el_contrato(robot, monkeypatch):
+    p = _partida(robot, taller_orden="normal")
     l = _ir(robot, p, "taller_chispas")
+    monkeypatch.setattr(T, "CLIENTES", [next(c for c in T.CLIENTES if c["clase"] == "normal")])
     pant = MM.turno(p, l, "medio")
     t = pant.turno
     assert t.modo == "medio" and t.n == MM.AJ.entero("medio_coches")
     assert "medio turno" in pant.ultimo.lower()
     dinero = p.j.dinero
-    hechos = 0
-    while t.coche is not None:
-        _reparar(robot, t)
-        hechos += 1
-        if t.coche is None and t.tarea:
-            t.tarea = None
-        if t.coche is None and t.quedan():
+    t.sin_tareas = True
+    for _ in range(2):
+        assert _reparar(robot, t)
+        robot.tecla(pygame.K_g)
+        assert not t.banco and not t.perdidas
+        if t.quedan():
             robot.tecla(pygame.K_RETURN)
-    assert hechos == 2
+    assert t.entregados == t.hechos == 2
     robot.tecla(pygame.K_RETURN)
     assert t.terminado and robot.app.pila[-1] is p
     sueldo = int(T.AJ("sueldo_turno") * MM.AJ("medio_pct") / 100.0 * p.mult_trabajo("jornada"))

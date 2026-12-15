@@ -150,10 +150,16 @@ def guardar_vehiculo(v, d, movimiento=False):
         d["rv_propietario"] = bool(v._rv_propietario)
     if estado:
         d["realismo_vehiculo"] = estado
-    if (vuelo := VE.guardar(v)) is not None:
+    # La ficha del hangar solo conserva recursos. El vuelo del jugador
+    # se valida por separado en vuelo_libre y los actores usan movimiento.
+    if movimiento and (vuelo := VE.guardar(v)) is not None:
         d["vuelo_fisico"] = vuelo
+    else:
+        d.pop("vuelo_fisico", None)
     if movimiento:
         d["rv_movimiento"] = {k:getattr(v,k) for k in ("alt","fase","_rv_retomar_alt") if hasattr(v,k)}
+    else:
+        d.pop("rv_movimiento", None)
     VV.guardar(v, d)
     return d
 
@@ -201,7 +207,7 @@ def cargar_vehiculo(v, d, movimiento=False):
                 setattr(v,k,max(0.,float(n)))
         if m.get("fase") in ("tierra","vuelo","despegue","aterrizando","sin_motor"):
             v.fase = m["fase"]
-    if "vuelo_fisico" in d:
+    if movimiento and "vuelo_fisico" in d:
         VE.cargar(v, d["vuelo_fisico"])
     from . import agua_libre
     agua_libre.cargar_vehiculo(v, d)

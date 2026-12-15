@@ -150,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [water, menus, affection, shops]
+        group: [rides, service, hangar]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -185,7 +185,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"water":["pruebas/test_movilidad_islas.py","pruebas/test_alivio_resultados.py","pruebas/test_movimiento_medios.py"],"menus":["pruebas/test_tutorial_combate.py","pruebas/test_robo_seleccion.py","pruebas/test_misiones_localidades.py","pruebas/test_turno_tiempo.py"],"affection":["pruebas/test_afecto_cotidiano.py","pruebas/test_visitas_amistad.py","pruebas/test_nucleo_busqueda_actor.py","pruebas/test_infancia_familia.py","pruebas/test_ultima_decision_fisica.py"],"shops":["pruebas/test_consulta_comercio.py","pruebas/test_necesidades_npc.py","pruebas/test_busqueda_salto_npc.py","pruebas/test_tiempos_academia.py","pruebas/test_ritmo_inmuebles.py","pruebas/test_186_clientela.py"]}
+          suites = {"rides":["pruebas/test_171_vehiculos.py","pruebas/test_responsabilidad_chofer.py","pruebas/test_180_motor_piloto.py"],"service":["pruebas/test_181_talleres.py","pruebas/test_184_mecanico_mas.py","pruebas/test_taller_cliente.py","pruebas/test_taller_prueba.py","pruebas/test_181_mecanico_en_linea.py"],"hangar":["pruebas/test_cheats_realismo_vehiculos.py","pruebas/test_vuelo_libre.py","pruebas/test_posesion_vuelo.py","pruebas/test_171_vuelo.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
@@ -197,24 +197,6 @@ jobs:
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
           print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
-      - name: Detect missing remote-era labels
-        if: ${{ matrix.group == 'menus' }}
-        shell: python
-        run: |
-          import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd()))
-          import pytest
-          from juego import patrimonio_epocas as P
-          P.nombre_remoto = lambda p, nombre, mapa: nombre
-          result = pytest.main(["pruebas/test_patrimonio_etiquetas.py", "-q"])
-          if result != 1:
-              raise SystemExit("Missing-era-label mutation was not detected: " + str(result))
-          print("Missing remote-era labels detected by native menu coverage.")
-      - name: Verify the mission vehicle in its town
-        if: ${{ matrix.group == 'menus' }}
-        shell: pwsh
-        run: python -m pytest pruebas/test_171_vehiculos.py::test_el_resumen_de_la_mision_dice_lo_del_vehiculo -q
       - name: Preserve checkpoint evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
