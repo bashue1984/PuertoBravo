@@ -135,7 +135,10 @@ class Clientela(Subsistema):
             l = p.lugares.get(lid)
             if l is None or any(l is x for x, _ in out):
                 continue
-            if lid in p.j.propiedades and getattr(l, "tipo", "") != "negocio":
+            # La escritura de un local de otra época figura también en propiedades.
+            # Conserva un único mostrador con su género y el turno elegido.
+            if (lid in p.j.propiedades and getattr(l, "tipo", "") != "negocio"
+                    and not locales.adquirido_como_local((p.j.locales or {}).get(lid))):
                 continue
             if not locales.mostrador_local(p, l):
                 continue

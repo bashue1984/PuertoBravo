@@ -755,8 +755,9 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         caos.peaton_muere(self, p, atropello)
                 self.decir(tr("Has atropellado a un peatón.") if atropello else tr('{nombre} cae al suelo.').format(nombre=(p.nombre)))
-                if not atropello:
-                    self.sis.estilos.al_civil()                  # con código, se rompe (estilos.py)
+                if (not atropello and not defensa and not getattr(self, "_riesgo_sin_testigo", False)
+                        and getattr(self, "_cm_autor_npc", None) is None):
+                    self.sis.estilos.al_civil()
                 opina = self.sis.banda_viva.al_matar()           # a los tuyos que lo ven, les parece bien o mal (issue 139)
                 if opina:
                     self.decir(opina)
@@ -811,6 +812,9 @@ class Combate:
                     if not getattr(self, "_riesgo_sin_testigo", False) and getattr(self, "_cm_autor_npc", None) is None:
                         self.cm_suceso("agresion", p.x, p.y, victima=p)
                     self.delito(2, tr("agresión"), victima=p)
+                    if (not atropello and not getattr(self, "_riesgo_sin_testigo", False)
+                            and getattr(self, "_cm_autor_npc", None) is None):
+                        self.sis.estilos.al_civil()
             elif not getattr(self, "_riesgo_sin_testigo", False):
                 self.rv_herido(p, atropello)
                 if not p.hostil:

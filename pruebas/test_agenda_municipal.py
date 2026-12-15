@@ -48,6 +48,10 @@ def test_el_movil_mueve_la_opinion_y_publica_una_vez_en_el_municipio_correcto(ro
     elegir(robot, d["texto"])
     op = d["opciones"][i]
     repetir = elegir(robot, op["texto"])
+    if coste:
+        assert l["arcas"] == arcas and l["asuntos"] == [a] and l["grupos"] == grupos
+        confirmar = elegir(robot, "Sí, confirmar el gasto")
+        confirmar()
     repetir()
     assert p.app.pila[-1] is menu and not l["asuntos"]
     assert l["arcas"] == arcas - coste and p.j.dinero == dinero

@@ -12,7 +12,7 @@ from pruebas.test_185_sedes import _banda, _comprar
 
 
 def _ciudad(robot):
-    p = _banda(_partida(robot, sin_policia=True, vida_realista=False))
+    p = _banda(_partida(robot, sin_policia=True, vida_realista=False, guerra_calle=True))
     p.sis.sedes.colocar(forzar=True)
     base = next(l for l in p.mundo.lugares.values() if l.tipo == "base_rival")
     p.rec_banda(base.d["banda"]).update(fuerza=90, golpe=-100, fuera=-1, derrotas=0)

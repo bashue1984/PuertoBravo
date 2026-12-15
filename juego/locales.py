@@ -181,15 +181,18 @@ def estado(p, l):
     return e
 
 
+def adquirido_como_local(e):
+    """Un título entre épocas puede tener un mostrador propio sin una segunda empresa que lo explote."""
+    return isinstance(e, dict) and e.get("modo") == "propio" and e.get("como") == "compraventa"
+
+
 def legalizar(p):
     """Un local tomado que luego compras deja de estar tomado: es un negocio comprado, con su género y lo que vendes, sin dueño
     antiguo, rencor ni represalias. Así no sale dos veces ni paga dos veces (y se arreglan las partidas que ya lo tenían)."""
     for lid in p.j.propiedades:
         e = p.j.locales.get(lid)
         if isinstance(e, dict) and e.get("modo") in MODOS:
-            # Una tienda adquirida por título entre épocas se lleva como local:
-            # no hay otra empresa que la explote ni un tributo que eliminar.
-            if e.get("modo") == "propio" and e.get("como") == "compraventa":
+            if adquirido_como_local(e):
                 continue
             for k in ("como", "dueno", "rencor", "amenaza", "oferta", "barrio", "barrio_tuyo", "tapadera", "dano"):
                 e.pop(k, None)

@@ -515,6 +515,7 @@ class BandaViva(Subsistema):
                 continue
             if x["tipo"] == "pelea" and o is not None:
                 if NL.mutuos(p, f, o) or NL.protegido(p, o):
+                    self._acabar(x, AJ.frase("frases_paz"))
                     continue
                 o["baja"] = max(int(o.get("baja", 0) or 0), p.dia + 2)
                 for z in (f, o):

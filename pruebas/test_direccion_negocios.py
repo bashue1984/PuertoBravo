@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from juego import clientela as CL, dependiente, locales as LO, menus_honrado as MH
+from juego import afluencia as AF, clientela as CL, dependiente, locales as LO, menus_honrado as MH
 from juego import patrimonio_epocas as P, propietarios_contratados as PC
 from pruebas.ayudas import elegir
 from pruebas.test_182_trucos import _poner
@@ -38,8 +38,23 @@ def renta(p, l, clase):
 
 
 @pytest.mark.parametrize("clase", ["empresa", "local"])
-def test_encargado_permanente_y_solo_rinde_con_horario_ampliado(robot, clase):
+@pytest.mark.parametrize("escala", ["antes", "realista"])
+def test_encargado_permanente_y_solo_rinde_con_horario_ampliado(robot, clase, escala):
     p, l, m = remoto(robot, clase)
+    p.cfg["clientela_escala"] = escala
+    assert p.sis.afluencia.realista() == (escala == "realista")
+    # El cierre de un bar puede caer ya de madrugada. La escala anterior comparte una sola hora de cierre.
+    if escala == "realista":
+        tipo = AF.tipo_de(p, l)
+        abre, cierre = int(tipo["abre"]), int(tipo["cierra"])
+        ampliado = cierre + AF.AJ.entero("ampliado_horas")
+    else:
+        abre, cierre, ampliado = (CL.AJ.entero(k) for k in ("abre", "cierra", "cierra_ampliado"))
+    assert abre < cierre < ampliado <= abre + 24
+
+    def horas():
+        return {h for h in range(24) if p.sis.clientela.abierto(l, h)}
+
     e = registro(p, l, clase)
     sueldo = PC.sueldo(p, l)
     assert e["encargado"] and e["emp"] == 0 and e["antiguo_propietario"] and sueldo > 0
@@ -49,10 +64,10 @@ def test_encargado_permanente_y_solo_rinde_con_horario_ampliado(robot, clase):
     elegir(robot, "Cambiar precios")
     assert e["precios"] == "bajos" and renta(p, l, clase) < coste_normal
     normal = renta(p, l, clase)
-    assert not p.sis.clientela.abierto(l, CL.AJ("cierra"))
+    assert horas() == {h % 24 for h in range(abre, cierre)}
     elegir(robot, "Cambiar horario")
     assert e["horario"] == "ampliado" and renta(p, l, clase) > normal
-    assert p.sis.clientela.abierto(l, CL.AJ("cierra"))
+    assert horas() == {h % 24 for h in range(abre, ampliado)}
     assert p.sis.clientela._empresa(l)[:2] == ("bajos", "ampliado")
     assert any(o.texto == "Precios bajos. Horario ampliado." for o in m.opciones)
     elegir(robot, "Contratar personal")
@@ -195,3 +210,35 @@ def test_llamar_al_titular_anterior_conserva_la_gestion_y_el_truco(robot, clase)
     p.truco_alternar("negocios_preferidos")
     assert (e["precios"], e["horario"]) == ("altos", "normal")
     assert le.encargado(l)["n"] == nombre and le._empresa(l) is e
+
+
+def test_el_local_comprado_recibe_una_sola_clientela_durante_el_turno_extra(robot):
+    p, l, menu = remoto(robot, "local")
+    p.app.cerrar(menu)
+    ir(p, "casa_abuela")
+    p.cfg["clientela_escala"] = "realista"
+    p.cfg["llamadas_plantilla"] = "no"
+    cl = p.sis.clientela
+    e = registro(p, l, "local")
+    assert l.id in p.j.propiedades and LO.adquirido_como_local(e) and e["genero"]
+    lista = cl.negocios()
+    mostradores = [estado for x, estado in lista if x.id == l.id]
+    assert len(mostradores) == 1 and mostradores[0] is e
+    assert all(x.id != "casa_abuela" for x, _ in lista)
+    hora = int(AF.tipo_de(p, l)["cierra"]) % 24
+
+    def referencia():
+        return p.j.clientela.hoy.get(l.id, {}).get("ref", 0)
+
+    antes = referencia()
+    cl._hora(hora)
+    assert referencia() == antes
+    assert p.sis.llamar_encargado.poner_horario(l, "ampliado")
+    # La afluencia de referencia se suma una vez aunque las compras concretas sean aleatorias.
+    _, demanda, _ = AF.demanda(p, cl, l, hora)
+    assert demanda > 0
+    cl._hora(hora)
+    assert referencia() == pytest.approx(antes + demanda)
+    cl.cerrar_hoy(l)
+    cl._hora(hora)
+    assert referencia() == pytest.approx(antes + demanda)
