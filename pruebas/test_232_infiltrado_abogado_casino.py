@@ -321,7 +321,7 @@ def test_si_te_niegas_se_venga_y_no_te_recibe(robot):
 
 
 # ====================================================================== los golpes contra la policía
-def test_el_asalto_al_almacen_de_pruebas_borra_lo_que_tienen_de_ti(robot):
+def test_el_asalto_al_almacen_de_pruebas_borra_lo_que_tienen_de_ti(robot, monkeypatch):
     p = _p(robot, banda=4, justicia_carcel=True, pruebas_crimen="todo")
     _tratos(robot)
     elegir(robot, "Asaltar el almacén de pruebas")
@@ -329,7 +329,9 @@ def test_el_asalto_al_almacen_de_pruebas_borra_lo_que_tienen_de_ti(robot):
     cm = p.cm()
     cm["pruebas"].append({"id": 1, "tipo": "huellas", "donde": "la joyería", "dia": p.dia, "hallada": True})
     p.jus_apuntar("disparos en la vía pública", 3.0)
-    T.AJ.n["golpe_sigilo_pct"] = 100
+    monkeypatch.setitem(T.AJ.n, "golpe_sigilo_pct", 100)
+    # También en este caso hay un tope del 95 %. Solo se fija el sorteo del caso de éxito.
+    monkeypatch.setattr(T._AZAR, "random", lambda: 0.5)
     elegir(robot, "Asaltar el almacén de pruebas")
     m = robot.app.pila[-1]
     assert m.titulo.startswith("El almacén de pruebas") and texto(m.opciones[0]).startswith("De noche y sin ruido: 95 de cada 100")
