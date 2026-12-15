@@ -153,7 +153,7 @@ def menu_lotes(p, q):
 
     def opcion(i, lote):
         if not L.valido(p, lote):
-            return Opcion(tr("Lote de un mod: conservado sin modificar."))
+            return Opcion(tr("Lote de un mod: conservado sin modificar."), ayuda=tr("Los productos de un mod se guardan sin abrirlos ni consumirlos."))
         texto, info = p.lote_txt(lote), _alimento(p, lote)
         if info is None:
             return Opcion(texto, ayuda=tr("Este lote se conserva. El cuerpo solo puede tomar alimentos y bebidas aptos."))
@@ -185,8 +185,8 @@ def menu_lotes(p, q):
         return Opcion(texto, consumir, ayuda=tr("Pulsa Intro para tomar una unidad con este cuerpo."))
 
     opciones = ([opcion(i, lote) for i, lote in enumerate(lotes)] if isinstance(lotes, list)
-                else [Opcion(tr("Lote de un mod: conservado sin modificar."))])
+                else [Opcion(tr("Lote de un mod: conservado sin modificar."), ayuda=tr("Los productos de un mod se guardan sin abrirlos ni consumirlos."))])
     menu = Menu(p.app, tr("Compra que lleva este cuerpo"),
-                opciones or [Opcion(tr("Este cuerpo no lleva compra."))], espiritu=True)
+                opciones or [Opcion(tr("Este cuerpo no lleva compra."), ayuda=tr("Compra alimentos con este cuerpo para encontrarlos aquí."))], espiritu=True)
     p.app.abrir(menu)
     return True

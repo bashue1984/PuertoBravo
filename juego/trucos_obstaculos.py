@@ -8,7 +8,7 @@ import math
 import random
 
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 
 
 def local(p):

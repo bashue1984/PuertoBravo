@@ -28,10 +28,9 @@ trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/t
 """
 from .i18n import tr
 from . import ediciones_frente
-import math
 import random
 
-from .trucos_ajustes import AJ
+from .trucos_ajustes import AJ, ARMAS, _num
 from .entidades import Vehiculo
 from . import realismo_vehiculos, nucleo_combate as NC
 from types import SimpleNamespace
@@ -154,7 +153,6 @@ def nivel_servidor(info):
 CATEGORIAS = []        # [{"id", "nombre", "ayuda"}]
 TRUCOS = []            # los trucos que valen: con código en el juego y disponibles, en el orden de los datos
 POR_ID = {}
-ARMAS = []             # la mina, el lanzallamas y el extintor (armas_trucos)
 CATEGORIAS_OBJETIVO = ("enemigos", "mision", "personas", "vehiculos", "objetos")
 CATEGORIAS_ATRACO = ("peatones", "todos", "enemigos", "policias", "bandas", "mision", "aliados")
 
@@ -167,14 +165,6 @@ def nombre_categoria_objetivo(k):
 def nombre_categoria_atraco(k):
     return {"peatones": tr("peatones"), "todos": tr("cualquiera"), "enemigos": tr("enemigos que quieren atacarte"), "policias": tr("policías"),
             "bandas": tr("pandilleros"), "mision": tr("objetivos de la misión"), "aliados": tr("los tuyos")}.get(k, k)
-
-
-def _num(v, serie=0.0):
-    try:
-        n = float(v)
-        return n if math.isfinite(n) else serie
-    except (TypeError, ValueError):
-        return serie
 
 
 def configurar(datos):

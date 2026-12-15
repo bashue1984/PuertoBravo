@@ -11,7 +11,7 @@ import random
 from . import gente as G, mundo as M, nucleo_estado as NE
 from .entidades import Persona
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 from . import necesidades_npc
 from . import justicia_npc
 from . import equipo_especial, inventario_npc as I, nucleo_combate as NC

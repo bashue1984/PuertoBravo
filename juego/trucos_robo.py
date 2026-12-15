@@ -6,7 +6,7 @@ from . import nucleo_estado as NE
 
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 from . import mochila, espiritu_estado as espiritu, seleccion_robo
 from . import defensa_propia
 from . import trucos_contacto

@@ -72,9 +72,9 @@ class CabinaCliente(Menu):
         self.devuelto = False
         self.saliendo = False
         super().__init__(pant.app, self.resumen, [
-            Opcion(tr("Trucos del vehículo del cliente"), self.trucos),
-            Opcion(tr("Probar y devolver el vehículo al cliente"), self.entregar),
-            Opcion(tr("Llevarte el vehículo y abandonar el turno"), self.avisar),
+            Opcion(tr("Trucos del vehículo del cliente"), self.trucos, ayuda=tr("Abre los ajustes de este vehículo mientras lo tienes a tu cargo.")),
+            Opcion(tr("Probar y devolver el vehículo al cliente"), self.entregar, ayuda=tr("Comprueba el estado del vehículo y entrégaselo al cliente.")),
+            Opcion(tr("Llevarte el vehículo y abandonar el turno"), self.avisar, ayuda=tr("Pide confirmación antes de terminar el turno con el vehículo.")),
             Opcion(tr("Volver al puesto de trabajo"), self._volver),
         ])
 
@@ -168,7 +168,7 @@ class CabinaCliente(Menu):
                 self.aparcar()
         aviso = Menu(self.app, tr("¿Abandonar el turno con el vehículo? Es un robo y no cobrarás este encargo."), [
             Opcion(tr("No, seguir trabajando"), lambda: self.app.cerrar(aviso)),
-            Opcion(tr("Sí, llevarte el vehículo"), salir),
+            Opcion(tr("Sí, llevarte el vehículo"), salir, ayuda=tr("Confirma que dejas el trabajo y te llevas el vehículo del cliente.")),
         ])
         self.app.abrir(aviso)
 

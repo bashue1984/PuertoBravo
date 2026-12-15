@@ -123,7 +123,7 @@ def menu(p, q, v):
                  else tr("{pct} por ciento de queroseno").format(pct=math.ceil(ruta.combustible)))
         texto = tr("{ciudad}, {lugar}. {coste}. {minutos} minutos.").format(
             ciudad=p.mapas[l.mapa].nombre, lugar=l.nombre, coste=coste, minutos=round(60 * ruta.horas))
-        opciones.append(Opcion(texto, elegir(ruta)))
+        opciones.append(Opcion(texto, elegir(ruta), ayuda=tr("Viaja con el cuerpo actual. El trayecto consume el tiempo y los recursos indicados.")))
     if not opciones:
         p.decir(tr("Sin trenes disponibles. Acércate a una estación abierta. La huelga o la búsqueda de este cuerpo impiden viajar.")
                 if v is None else tr("Sin vuelos disponibles. Detén la aeronave en un campo abierto y deja el motor en marcha."), True)

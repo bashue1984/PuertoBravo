@@ -217,7 +217,7 @@ def ofrecer(p, x, anterior):
                          lambda n: confirmar(c, m, f, n), tope=10 ** 7)
         else:
             confirmar(c, m, f)
-    opciones = [Opcion(J.hueco(tr(f["texto"]), apodo=x["apodo"]), lambda f=f: elegir(f)) for f in catalogo(p, x)]
+    opciones = [Opcion(J.hueco(tr(f["texto"]), apodo=x["apodo"]), lambda f=f: elegir(f), ayuda=tr("Consulta el favor que solicita este recluso antes de aceptarlo.")) for f in catalogo(p, x)]
     opciones.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
     m = Menu(p.app, tr("Favores para {apodo}").format(apodo=x["apodo"]), opciones)
     p.app.abrir(m)

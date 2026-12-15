@@ -1268,7 +1268,7 @@ class PantallaTaller:
                       ayuda=tr("Como la tecla B: lo que tienes a mano en el banco o el carrito.")),
                Opcion(tr("Subir o bajar el elevador"), hacer(lambda: self.decir(t.elevar())), callado=True, ayuda=tr("Como la tecla E."))]
         if TC.posible(t):
-            mas.append(Opcion(tr("Entrar en el vehículo del cliente, F"), hacer(lambda: TC.entrar(self))))
+            mas.append(Opcion(tr("Entrar en el vehículo del cliente, F"), hacer(lambda: TC.entrar(self)), ayuda=tr("Pulsa F o Intro para revisar el vehículo sin salir del turno.")))
         if MM.puede_extra(t):
             mas.append(Opcion(tr("Pedir horas extra: un coche más"), hacer(lambda: MM.horas_extra(self)), callado=True,
                               ayuda=tr("Como la tecla O, al acabar los coches del turno: uno más, pagado aparte, si no estás demasiado cansad[o|a].")))

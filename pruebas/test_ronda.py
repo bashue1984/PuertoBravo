@@ -204,9 +204,13 @@ def test_ronda_de_menus_opciones_y_movil(robot):
     # y con todo lo pulsado se puede seguir jugando
     p.desconectar_online()
     x0, y0 = p.pos()
-    robot.frames(30, mantener=(pygame.K_UP,))
-    robot.frames(30, mantener=(pygame.K_RIGHT,))
-    assert p.pos() != (x0, y0)
+    # Tras recorrer todos los destinos puede haber una pared a uno u otro lado.
+    for tecla in (pygame.K_UP, pygame.K_RIGHT, pygame.K_DOWN, pygame.K_LEFT):
+        robot.tecla(tecla)
+        robot.frames(30, mantener=(tecla,))
+        if p.pos() != (x0, y0):
+            break
+    assert p.pos() != (x0, y0), (p.mundo.id, p.pos(), p.j.salud, p.j.veh, p.transicion, r.pila_txt(), p.app.voz.registro[-3:])
 
 
 def test_ronda_de_todos_los_lugares(robot):

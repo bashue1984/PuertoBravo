@@ -15,7 +15,7 @@ from pruebas.test_184_constructor import _con_casa, NADA
 
 def base(robot):
     p = partida(robot, vida_realista=False, suenos_noche=False, sucesos=False,
-        constructor_inspecciones="nunca", permitir_trucos=False)
+        constructor_inspecciones="nunca", trucos=False)
     p.personas[:] = []
     p.j.dinero = 1000000
     RE.guardar(p)
@@ -396,7 +396,7 @@ def test_casa_pagada_usa_tiempo_real_incluso_con_marmota_y_no_solo_fecha(robot, 
 
 
 @pytest.mark.parametrize("cargar", [False, True])
-def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar):
+def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar, monkeypatch):
     p = base(robot)
     l = negocio(p)
     p.j.propiedades.append(l.id)
@@ -407,9 +407,27 @@ def test_cambiar_pausa_sigue_y_volver_no_cobra_ausencia_antigua(robot, cargar):
     p.cfg["epoca_presente"] = "sigue"
     liquidado = regresar_con_negocio(p, l.id, inicial)
     # Este día ya cobra por la contabilidad nativa del presente.
-    p.pasar_horas(24)
+    assert p.j.dinero == liquidado
+    dia = p.dia
+    pagos = []
+    original = p.repartir_ingresos_negocios
+
+    def registrar(total):
+        antes = p.j.dinero
+        tasa = PE.ingreso_diario(p, p.lugares[l.id])
+        resultado = original(total)
+        pagos.append((total, tasa, p.j.dinero - antes))
+        return resultado
+
+    p.j.cobro_negocios = "mano"
+    with monkeypatch.context() as cambios:
+        cambios.setattr(p, "repartir_ingresos_negocios", registrar)
+        p.pasar_horas(24)
+    assert p.dia == dia + 1, (dia, p.dia, p.j.trucos)
+    assert len(pagos) == 1, (pagos, p.j.propiedades)
+    total, tasa, abono = pagos[0]
+    assert tasa > 0 and total == tasa == abono, (pagos, p.j.propiedades, l.id)
     pagado = p.j.dinero
-    assert pagado > liquidado
     pasado(p)
     p.cfg["epoca_presente"] = "pausa"
     if cargar:

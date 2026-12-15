@@ -216,18 +216,18 @@ def menu(p):
         try:
             anterior, d = _guardado(p), P.leer(r)
         except (ValueError, OSError):
-            return [Opcion(_error())]
+            return [Opcion(_error(), ayuda=tr("Comprueba que el enlace existe y que se puede leer."))]
         filas = []
         mismo = bool(d and anterior and d["id"] == anterior["id"])
         pendiente = mismo and d["revision"] > anterior["revision"]
         if d:
-            filas.append(Opcion(_resumen(d)))
+            filas.append(Opcion(_resumen(d), ayuda=tr("Revisa los datos del personaje antes de intercambiar cambios.")))
         if pendiente and d["origen"] == "fs":
             filas.append(Opcion(tr("Recibir cambios de Frente Sonoro"),
                 lambda: _confirmar(app, _resumen(d), lambda: recibir(d)),
                 ayuda=tr("Se ajustan el dinero, la salud y los botiquines una sola vez. El equipo exclusivo queda en la taquilla.")))
         elif mismo and d["revision"] != anterior["revision"]:
-            filas.append(Opcion(tr("Hay otra revisión. Carga la partida usada en el último envío.")))
+            filas.append(Opcion(tr("Hay otra revisión. Carga la partida usada en el último envío."), ayuda=tr("Abre el último guardado del intercambio antes de continuar.")))
         else:
             reemplazo = bool(d and not mismo)
             aviso = tr("¿Sustituir solo el personaje del intercambio? {resumen}").format(resumen=_resumen(d)) if reemplazo else tr("¿Enviar el personaje actual a Frente Sonoro?")
@@ -235,14 +235,14 @@ def menu(p):
                                 lambda: _confirmar(app, aviso, lambda: enviar(d, reemplazo)),
                                 ayuda=tr("Comparte el nombre, la salud, el dinero, los objetos, el equipo y las habilidades. Las historias quedan separadas.")))
         if d and not mismo:
-            filas.append(Opcion(tr("Para usar otro personaje sin sustituir el tuyo, elige Nueva partida desde Frente Sonoro en el menú principal.")))
+            filas.append(Opcion(tr("Para usar otro personaje sin sustituir el tuyo, elige Nueva partida desde Frente Sonoro en el menú principal."), ayuda=tr("Inicia otra partida desde el menú principal para conservar la actual.")))
         if anterior:
-            filas.append(Opcion(tr("Taquilla compartida. El equipo sin equivalente se conserva aquí.")))
+            filas.append(Opcion(tr("Taquilla compartida. El equipo sin equivalente se conserva aquí."), ayuda=tr("La taquilla conserva los objetos sin equivalente entre los dos juegos.")))
             for k in ("objetos", "armas", "habilidades", "fs"):
                 for nombre, valor in sorted(anterior[k].items()):
                     if k == "armas":
                         valor = valor["cargador"] + valor["reserva"]
-                    filas.append(Opcion(tr("{nombre}, {n} en el enlace.").format(nombre=nombre.replace("_", " "), n=valor)))
+                    filas.append(Opcion(tr("{nombre}, {n} en el enlace.").format(nombre=nombre.replace("_", " "), n=valor), ayuda=tr("Cantidad guardada en la taquilla compartida.")))
         return filas
 
     m = Menu(app, tr("Enlace de personaje con Frente Sonoro"), opciones)

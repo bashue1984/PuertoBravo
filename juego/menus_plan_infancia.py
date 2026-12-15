@@ -240,7 +240,7 @@ def universidad(s, origen):
                                       ayuda=tr("Contesta las preguntas de tu carrera. Puedes repetir el examen sin esperar al día siguiente.")))
             def ver_apuntes():
                 notas = prog.get("apuntes_infancia", {})
-                filas = [Opcion(tr("{materia}. {texto}").format(materia=materia, texto=nota)) for n, materia in enumerate(c["asignaturas"])
+                filas = [Opcion(tr("{materia}. {texto}").format(materia=materia, texto=nota), ayuda=tr("Apunte guardado. Usa las flechas para repasar los demás.")) for n, materia in enumerate(c["asignaturas"])
                          for nota in dict.fromkeys(notas.get(str(n), []))]
                 if filas:
                     _abrir(s, tr("Apuntes de esta carrera"), filas)
@@ -257,7 +257,7 @@ def universidad(s, origen):
                 nombre=otra["nombre"], prestigio=otra["prestigio"]), accion(lambda otra=otra: p.uni_matricular(otra)),
                 ayuda=otra["desc"] or tr("Elegir carrera conserva el progreso de las anteriores. Tú decides cuándo pagar.")))
         if not ops:
-            ops.append(Opcion(tr("Ya has terminado todas las carreras disponibles.")))
+            ops.append(Opcion(tr("Ya has terminado todas las carreras disponibles."), ayuda=tr("Ya no quedan asignaturas pendientes en esta lista.")))
         return ops
 
     menu = _abrir(s, tr("Universidad durante la infancia"), opciones_uni)

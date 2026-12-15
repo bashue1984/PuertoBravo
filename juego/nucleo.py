@@ -289,11 +289,11 @@ class Nucleo(Subsistema):
                     pers = p.persona_social(pid)
                     if pers is not None:
                         out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=pers["nombre"]),
-                            lambda pid=pid: invitar(pid)))
+                            lambda pid=pid: invitar(pid), ayuda=tr("Invita a esta persona a compartir la protección del núcleo y conservar sus pertenencias.")))
             for fid, familiar in C.estado(p)["familia"].items():
                 if self.acepta(familiar=fid) and not NE.miembro(p, familiar):
                     out.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=familiar.get("nombre", "")),
-                        lambda fid=fid: invitar(fid, True)))
+                        lambda fid=fid: invitar(fid, True), ayuda=tr("Invita a esta persona a compartir la protección del núcleo y conservar sus pertenencias.")))
             return out
         menu = Menu(p.app, tr("Núcleo leal"), opciones)
         p.app.abrir(menu)

@@ -234,7 +234,7 @@ def menu(p):
             titulo, historia, a, b, _ = causas(era)[d["caso"]]
             estado = tr("tregua") if d["tregua"] else tr("guerra de facciones") if d["guerra"] else tr("petición")
             filas.append(Opcion(tr("{titulo}. Hay {estado}. Quedan {h} horas. {historia}").format(
-                titulo=titulo, estado=estado, h=_horas(d["vence"] - actual), historia=historia)))
+                titulo=titulo, estado=estado, h=_horas(d["vence"] - actual), historia=historia), ayuda=tr("Escucha a los grupos antes de decidir. El plazo sigue corriendo.")))
             if _valido(p):
                 libre = not d["guerra"] or d["tregua"]
                 for clave, grupo in (("a", a), ("b", b)):
@@ -257,17 +257,17 @@ def menu(p):
                                   tr("La asamblea termina sin decisión. Puedes salir con Escape sin aplazarla.")))
         elif _valido(p):
             if actual < d.get("proxima", 0):
-                filas.append(Opcion(tr("Próxima reunión dentro de {n} horas.").format(n=_horas(d["proxima"] - actual))))
+                filas.append(Opcion(tr("Próxima reunión dentro de {n} horas.").format(n=_horas(d["proxima"] - actual)), ayuda=tr("Vuelve al terminar la espera para conocer la próxima petición.")))
             else:
                 titulo = causas(era)[d.get("serie", 0) % len(causas(era))][0]
                 filas.append(fila(tr("Abrir asamblea. {titulo}").format(titulo=titulo), "abrir",
                                   tr("Dispones de un día para evitar una guerra de facciones y de tres para resolver el asunto. Escucha a ambos y ayuda a las familias para mediar.")))
         else:
-            filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos.")))
+            filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos."), ayuda=tr("Puedes consultar las decisiones aunque no puedas intervenir.")))
         if _legado(p):
-            filas.append(Opcion(tr("La red solidaria de 1929 sigue activa. Puedes mediar tras escuchar a ambos grupos.")))
-        filas.append(Opcion(tr("Acuerdos de paz, {paz}. Guerras, {n}.").format(paz=d.get("paz", 0), n=d.get("guerras", 0))))
-        filas.extend(Opcion(t) for t in reversed(d.get("cronica", [])))
+            filas.append(Opcion(tr("La red solidaria de 1929 sigue activa. Puedes mediar tras escuchar a ambos grupos."), ayuda=tr("Escucha a los dos grupos para poder mediar en el conflicto.")))
+        filas.append(Opcion(tr("Acuerdos de paz, {paz}. Guerras, {n}.").format(paz=d.get("paz", 0), n=d.get("guerras", 0)), ayuda=tr("Consulta el balance de los acuerdos y conflictos de esta época.")))
+        filas.extend(Opcion(t, ayuda=tr("Entrada de la crónica. Usa las flechas para recorrer las noticias.")) for t in reversed(d.get("cronica", [])))
         return filas
 
     m = Menu(p.app, tr("Asamblea y crónica local"), opciones, espiritu=E.observador(p))

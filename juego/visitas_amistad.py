@@ -83,9 +83,9 @@ def opciones(p):
         ops = []
         if casa:
             ops.append(Opcion(tr("Invitar a {nombre} a pasar la noche en tu casa").format(nombre=f["nombre"]),
-                              lambda: pasar(True)))
+                              lambda: pasar(True), ayuda=tr("Pasáis la noche en casa de tu amistad y descansáis juntos.")))
         ops.append(Opcion(tr("Pasar la noche en casa de {nombre}").format(nombre=f["nombre"]),
-                          lambda: pasar(False)))
+                          lambda: pasar(False), ayuda=tr("Pasáis la noche en tu casa y descansáis juntos.")))
         menu = Menu(app, titulo, ops)
         app.abrir(menu)
 

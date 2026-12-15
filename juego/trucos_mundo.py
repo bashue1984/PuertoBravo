@@ -14,7 +14,7 @@ import math
 import random
 
 from . import mundo as M
-from .trucos import AJ, ARMAS, _num
+from .trucos_ajustes import AJ, ARMAS, _num
 from . import air_services
 from . import world_news
 from . import trucos_obstaculos
