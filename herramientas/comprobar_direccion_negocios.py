@@ -9,9 +9,13 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 CONTROLES = [
     ("ignorar al encargado", "from juego import direccion_negocios as D\nD.ampliar = lambda e: int(e.get('emp', 0)) > 0",
-     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[empresa]"),
+     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[antes-empresa]"),
+    ("ignorar al encargado con horario realista", "from juego import direccion_negocios as D\nD.ampliar = lambda e: int(e.get('emp', 0)) > 0",
+     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[realista-empresa]"),
     ("ignorar al encargado del local", "from juego import direccion_negocios as D\nD.ampliar = lambda e: int(e.get('emp', 0)) > 0",
-     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[local]"),
+     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[antes-local]"),
+    ("ignorar al encargado del local con horario realista", "from juego import direccion_negocios as D\nD.ampliar = lambda e: int(e.get('emp', 0)) > 0",
+     "test_encargado_permanente_y_solo_rinde_con_horario_ampliado[realista-local]"),
     ("anunciar un cambio ficticio", "from juego import direccion_negocios as D\nD.avisar = lambda p, e: False",
      "test_el_truco_se_oye_y_recupera_la_eleccion_guardada[empresa]"),
 ]
