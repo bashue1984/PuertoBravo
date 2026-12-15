@@ -44,57 +44,73 @@ def _cargada(r):
 # ------------------------------------------------------------------ pausa y reanudación
 def test_la_radio_se_pausa_y_sigue_justo_donde_quedo(tmp_path):
     m, r, usuario = _radio(tmp_path, [("programa.ogg", 6)])
-    assert r.pausa is True
-    r.sintonizar(usuario)
-    assert _cargada(r) and r._larga is not None and r._larga.get("base", 0) == 0
-    r._t_ini_larga = time.time() - 137.0                        # lleva dos minutos y diecisiete segundos sonando
-    r.apagar()
-    ruta, pos = r.recuerdo_de("usuario")
-    assert ruta.endswith("programa.ogg") and 136.5 <= pos <= 138.5
-    time.sleep(0.3)                                              # el tiempo que pasas fuera del vehículo no cuenta
-    assert abs(r.recuerdo_de("usuario")[1] - pos) < 0.01
-    r.sintonizar(usuario)
-    assert _cargada(r)
-    assert 136.5 <= r._larga["base"] <= 138.5                    # arranca en ese segundo, no en el minuto entero
-    assert r._larga["total"] == int(np.ceil((360 - r._larga["base"]) / musica.TROZO))
-    assert 136.0 <= time.time() - r._t_ini_larga <= 141.0        # y la cuenta sigue desde ahí
-    r.apagar()
+    try:
+        assert r.pausa is True
+        r.sintonizar(usuario)
+        assert _cargada(r) and r._larga is not None and r._larga.get("base", 0) == 0
+        r._t_ini_larga = time.time() - 137.0                        # lleva dos minutos y diecisiete segundos sonando
+        r.apagar()
+        ruta, pos = r.recuerdo_de("usuario")
+        assert ruta.endswith("programa.ogg") and 136.5 <= pos <= 138.5
+        time.sleep(0.3)                                              # el tiempo que pasas fuera del vehículo no cuenta
+        assert abs(r.recuerdo_de("usuario")[1] - pos) < 0.01
+        r.sintonizar(usuario)
+        assert _cargada(r)
+        assert 136.5 <= r._larga["base"] <= 138.5                    # arranca en ese segundo, no en el minuto entero
+        assert r._larga["total"] == int(np.ceil((360 - r._larga["base"]) / musica.TROZO))
+        assert 136.0 <= time.time() - r._t_ini_larga <= 141.0        # y la cuenta sigue desde ahí
+        r.apagar()
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 def test_sin_pausa_la_emisora_sigue_sonando_sin_ti(tmp_path):
     m, r, usuario = _radio(tmp_path, [("programa.ogg", 6)])
-    r.pausa = False
-    r.sintonizar(usuario)
-    assert _cargada(r)
-    r._t_ini_larga = time.time() - 100.0
-    r.apagar()
-    r._recuerdos["usuario"]["cuando"] -= 50.0                    # como si hubieran pasado cincuenta segundos
-    r._recuerdo = r._recuerdos["usuario"]
-    assert 149.0 <= r.recuerdo_de("usuario")[1] <= 152.0
-    r._recuerdo["cuando"] -= 300.0                                # y da la vuelta al acabar
-    assert r.recuerdo_de("usuario")[1] < 360
+    try:
+        r.pausa = False
+        r.sintonizar(usuario)
+        assert _cargada(r)
+        r._t_ini_larga = time.time() - 100.0
+        r.apagar()
+        r._recuerdos["usuario"]["cuando"] -= 50.0                    # como si hubieran pasado cincuenta segundos
+        r._recuerdo = r._recuerdos["usuario"]
+        assert 149.0 <= r.recuerdo_de("usuario")[1] <= 152.0
+        r._recuerdo["cuando"] -= 300.0                                # y da la vuelta al acabar
+        assert r.recuerdo_de("usuario")[1] < 360
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 def test_cada_emisora_recuerda_su_cancion(tmp_path):
     m, r, usuario = _radio(tmp_path, [("a.ogg", 4)])
-    r._recuerdos["bravo"] = {"ruta": "x:/rock.ogg", "pos": 61.0, "cuando": time.time(), "dur": 200.0}
-    r._recuerdos["sol"] = {"ruta": "x:/pop.ogg", "pos": 12.0, "cuando": time.time(), "dur": 180.0}
-    assert r.recuerdo_de("bravo") == ("x:/rock.ogg", 61.0) and r.recuerdo_de("sol") == ("x:/pop.ogg", 12.0)
-    assert r.recuerdo_de("ninguna") is None
-    r._recuerdos["sol"]["pos"] = 179.0                           # se quedó en el final: se elige otra
-    assert r.recuerdo_de("sol") is None
+    try:
+        r._recuerdos["bravo"] = {"ruta": "x:/rock.ogg", "pos": 61.0, "cuando": time.time(), "dur": 200.0}
+        r._recuerdos["sol"] = {"ruta": "x:/pop.ogg", "pos": 12.0, "cuando": time.time(), "dur": 180.0}
+        assert r.recuerdo_de("bravo") == ("x:/rock.ogg", 61.0) and r.recuerdo_de("sol") == ("x:/pop.ogg", 12.0)
+        assert r.recuerdo_de("ninguna") is None
+        r._recuerdos["sol"]["pos"] = 179.0                           # se quedó en el final: se elige otra
+        assert r.recuerdo_de("sol") is None
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 def test_el_volumen_de_la_radio(tmp_path):
     m, r, usuario = _radio(tmp_path, [("a.ogg", 3)])
-    r.poner_nivel(0.3)
-    r.sintonizar(usuario)
-    assert _cargada(r) and abs(r.canal.vol - 0.3) < 1e-6 and r.sonando_ahora()
-    r.poner_nivel(1.0)
-    assert abs(r.canal.vol - 1.0) < 1e-6
-    assert all(r.emisoras[k]["id"] not in ("apagada", "noticias", "usuario") for k in r.musicales())
-    r.apagar()
-    assert not r.sonando_ahora()
+    try:
+        r.poner_nivel(0.3)
+        r.sintonizar(usuario)
+        assert _cargada(r) and abs(r.canal.vol - 0.3) < 1e-6 and r.sonando_ahora()
+        r.poner_nivel(1.0)
+        assert abs(r.canal.vol - 1.0) < 1e-6
+        assert all(r.emisoras[k]["id"] not in ("apagada", "noticias", "usuario") for k in r.musicales())
+        r.apagar()
+        assert not r.sonando_ahora()
+    finally:
+        r.cancelar()
+        m.cerrar()
 
 
 # ------------------------------------------------------------------ reproductor con auriculares

@@ -441,8 +441,13 @@ def social_vivo(p, ident):
 
 
 def resumen(p, f):
+    nombre = familia_origen.nombre(f)
+    if f.get("parentesco"):
+        ficha = familia_origen.ficha(p, f)
+        if ficha.get("nombre_rol") and ficha.get("nombre"):
+            nombre = f"{nombre} ({ficha['nombre']})"
     return tr("{nombre}, {edad} años. Bienestar {bienestar}; educación {educacion}.").format(
-        nombre=f["nombre"], edad=int(_edad(p, f)), bienestar=int(f.get("bienestar", 50)), educacion=int(f.get("educacion", 0)))
+        nombre=nombre, edad=int(_edad(p, f)), bienestar=int(f.get("bienestar", 50)), educacion=int(f.get("educacion", 0)))
 
 
 def disponible(p, q):

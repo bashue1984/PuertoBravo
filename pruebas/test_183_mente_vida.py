@@ -248,8 +248,12 @@ def test_chispa_frenazo_y_regalo_de_cumple(robot):
     assert p.relacion(pid)["afinidad"] <= afin + VS.AJG.entero("chispa_afinidad")
     regalo = next((t["regalo"] for t in VS.TEMAS if t["id"] in f["g"] and t.get("regalo")), None)
     if regalo:
+        # La fecha inicial aleatoria también podría ser su cumpleaños.
+        p.dia = int(f["cumple"]) + VS.AJG.entero("anio_dias") - 1
+        assert p.vs_cumple_en(clave) == 1
         normal, _ = p.vs_regalo(pid, pers, regalo, 5)
-        p.dia = int(f["cumple"]) + VS.AJG.entero("anio_dias")
+        p.dia += 1
+        assert p.vs_cumple_en(clave) == 0
         cumple, txt = p.vs_regalo(pid, pers, regalo, 5)
         assert cumple > normal and txt
     p.cfg["gustos_cumples"] = False
