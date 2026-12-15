@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas.": "You get any missing weapons, loaded and with ammunition. All compatible upgrades are added to both new and owned weapons. Your existing ammunition and selection stay the same. In single player, this includes registered special equipment without enabling other cheats. Press I and choose Weapons.",
+    "Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.": "New weapons, {n}. Upgrades added, {m}. Press I and choose Weapons.",
+    "Fichas nuevas de Frente Sonoro, {n}.": "New Frente Sonoro cards, {n}.",
+    "Ya tienes todas las armas y sus mejoras compatibles.": "You already have all weapons and their compatible upgrades."
+  }
+}

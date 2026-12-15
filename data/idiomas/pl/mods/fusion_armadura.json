@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Fusión de armadura": "Zespolenie z pancerzem",
+    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Po włączeniu kodu ciało zachowuje najwyższą wartość pancerza, jaką masz lub zdobędziesz. Powtórzone elementy nie sumują się. Od 100 punktów pancerz jest nieskończony, ale nadal możesz tracić zdrowie. Po wyłączeniu kodu pancerz zużywa się normalnie. Ponowne włączenie przywraca najwyższą zapisaną wartość dla tego ciała. Tylko w grze jednoosobowej.",
+    " [fusionado]": " [zespolony]",
+    " [fusionado, infinito]": " [zespolony, nieskończony]"
+  }
+}

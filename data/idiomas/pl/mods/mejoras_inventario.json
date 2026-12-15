@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas.": "Otrzymujesz brakującą broń, załadowaną i z zapasem amunicji. Wszystkie zgodne ulepszenia zostaną dodane do nowej i posiadanej broni. Bieżący wybór i zapas amunicji w posiadanej broni pozostaną bez zmian. W grze jednoosobowej otrzymasz też zarejestrowane wyposażenie specjalne bez włączania innych kodów. Naciśnij I i wybierz Broń.",
+    "Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.": "Nowa broń, {n}. Dodane ulepszenia, {m}. Naciśnij I i wybierz Broń.",
+    "Fichas nuevas de Frente Sonoro, {n}.": "Nowe karty Frente Sonoro, {n}.",
+    "Ya tienes todas las armas y sus mejoras compatibles.": "Masz już całą broń i wszystkie zgodne z nią ulepszenia."
+  }
+}

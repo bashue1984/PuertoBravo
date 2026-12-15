@@ -1,7 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
-from . import ediciones_frente, puesto_fijo
+from . import ediciones_frente, puesto_fijo, progreso_protegido as PP
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -838,8 +838,10 @@ class Combate:
             dano *= 0.3                                          # a cubierto te llega mucho menos
         antes = j.salud
         if j.blindaje > 0:
-            abs_ = min(j.blindaje, dano * 0.8)
-            j.blindaje -= abs_
+            abs_ = dano * 0.8
+            if not PP.blindaje_infinito(self):
+                abs_ = min(j.blindaje, abs_)
+                j.blindaje -= abs_
             dano -= abs_
             if j.blindaje <= 0:
                 self.decir(tr("El chaleco ya no aguanta más."))

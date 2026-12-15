@@ -17,11 +17,11 @@ sys.path.remove(os.path.join(RAIZ, "herramientas"))
 
 
 def test_version_comunitaria_no_acumula_sufijos_al_compilar():
-    texto = "Puerto Bravo\nCommunity version 1.8.7.1, based on official 1.8.7.\n"
-    nuevo, anterior = poner_version._cambiar(texto, "1.8.7.2")
-    assert anterior == "1.8.7.1"
-    assert nuevo == "Puerto Bravo\nCommunity version 1.8.7.2, based on official 1.8.7.\n"
-    assert poner_version._cambiar(nuevo, "1.8.7.2") == (nuevo, "1.8.7.2")
+    texto = "Puerto Bravo\nCommunity version 1.8.7.2, based on official 1.8.7.\n"
+    nuevo, anterior = poner_version._cambiar(texto, "1.8.7.3")
+    assert anterior == "1.8.7.2"
+    assert nuevo == "Puerto Bravo\nCommunity version 1.8.7.3, based on official 1.8.7.\n"
+    assert poner_version._cambiar(nuevo, "1.8.7.3") == (nuevo, "1.8.7.3")
 
 
 def _constantes(ruta, nombres):

@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Fusión de armadura": "Hợp nhất giáp",
+    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Khi bật mã này, cơ thể bạn giữ mức giáp cao nhất mà bạn đang có hoặc nhận được. Vật phẩm trùng lặp không cộng dồn. Từ 100 trở lên, giáp là vô hạn nhưng bạn vẫn có thể mất máu. Tắt mã để giáp hao mòn như bình thường. Bật lại để khôi phục mức giáp cao nhất đã lưu cho cơ thể này. Chỉ dùng khi chơi một mình.",
+    " [fusionado]": " [đã hợp nhất]",
+    " [fusionado, infinito]": " [đã hợp nhất, vô hạn]"
+  }
+}
