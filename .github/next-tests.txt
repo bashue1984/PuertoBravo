@@ -426,3 +426,6 @@ pruebas/test_184_chino.py
 pruebas/test_185_excepciones.py
 pruebas/test_traduccion_pt.py
 pruebas/test_idiomas_comunidad.py
+pruebas/test_fusion_armadura.py
+pruebas/test_menus_equipo_comunidad.py
+pruebas/test_cheats_armas.py

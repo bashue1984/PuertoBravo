@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import equipo_especial
+from . import equipo_especial, progreso_protegido as PP
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones
 from . import menus_trucos, trucos_robo
@@ -36,7 +36,7 @@ def salud(p):
     def opciones():
         return [Opcion(lambda: _cantidad(p, "botiquin", tr("Botiquines")), _accion(p, lambda: m, p.usar_botiquin), callado=True,
                        ayuda=tr("Intro usa un botiquín con las mismas reglas que Z: te cura, o ayuda a un aliado herido cercano si tú estás bien. No se gasta si nadie lo necesita.")),
-                Opcion(lambda: tr("Blindaje: {int}").format(int=int(p.j.blindaje)),
+                Opcion(lambda: tr("Blindaje: {int}").format(int=int(p.j.blindaje)) + PP.sufijo_fusion(p),
                        ayuda=tr("La protección que llevas puesta absorbe daño antes que tu salud. Se repone en la armería."))] + equipo_especial.opciones_proteccion(p) + p.sis.apoyos_movilidad.opciones_inventario()
     m = Menu(p.app, tr("Salud y protección"), opciones)
     p.app.abrir(m)

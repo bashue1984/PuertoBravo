@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas.": "Вы получите недостающее оружие заряженным и с запасом боеприпасов. Все совместимые улучшения добавятся и к новому оружию, и к тому, что у вас уже есть. Текущий выбор и боезапас вашего оружия сохранятся. В одиночной игре вы также получите зарегистрированное особое снаряжение. Другие читы не включатся. Нажмите I и выберите «Оружие».",
+    "Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.": "Получено нового оружия — {n}. Добавлено улучшений — {m}. Нажмите I и выберите «Оружие».",
+    "Fichas nuevas de Frente Sonoro, {n}.": "Новых карточек Frente Sonoro — {n}.",
+    "Ya tienes todas las armas y sus mejoras compatibles.": "У вас уже есть всё оружие и все совместимые с ним улучшения."
+  }
+}

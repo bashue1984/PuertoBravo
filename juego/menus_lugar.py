@@ -47,7 +47,7 @@ from . import menus_constructor
 from . import joyeria
 from . import menus_joyeria
 from . import justicia
-from . import menus_mejoras
+from . import menus_mejoras, mejoras_inventario
 from . import menus_familia
 from . import menus_mente_vida
 from . import acrobacias
@@ -822,7 +822,7 @@ def _casa(p, l):
     m._hogar_compartido = l
 
 
-SIN_SILENCIADOR = ("escopeta", "escopeta_combate", "ametralladora", "minigun", "lanzacohetes", "ballesta")
+SIN_SILENCIADOR = mejoras_inventario.SIN_SILENCIADOR
 
 
 def donde_se_vende(a):
@@ -939,10 +939,11 @@ def _armeria(p, l):
         for a in p.datos["armas"]:                              # mejoras para las armas de fuego que ya tienes
             if a["id"] in j.armas and a["tipo"] == "fuego":
                 mio = j.armas[a["id"]]
-                if not mio.get("silenciador") and a.get("ruido", 2) > 0 and a["id"] not in SIN_SILENCIADOR and not a.get("sin_silenciador"):
+                pendientes = mejoras_inventario.pendientes(a, mio)
+                if "silenciador" in pendientes:
                     lista.append(Opcion(tr('Silenciador para {nombre}: {int} euros').format(nombre=(a['nombre']), int=(int(p.precio('silenciador', 900) * factor))), mejorar(a, "silenciador", p.precio("silenciador", 900)),
                                         ayuda=tr("Los disparos dejan de oírse desde lejos: la gente no huye y nadie llama a la policía por el ruido. Lo que hagas a la vista de alguien se sigue viendo. Se pierde con el arma si te detienen.")))
-                if not mio.get("ampliado") and a.get("cargador", 0) > 1:
+                if "ampliado" in pendientes:
                     lista.append(Opcion(tr('Cargador ampliado para {nombre}, de {cargador} a {int} balas: {int2} euros').format(nombre=(a['nombre']), cargador=(a['cargador']), int=(int(a['cargador'] * 1.5)), int2=(int(p.precio('cargador_ampliado', 600) * factor))), mejorar(a, "ampliado", p.precio("cargador_ampliado", 600)),
                                         ayuda=tr("Caben la mitad más de balas, así que recargas menos veces. Se pierde con el arma si te detienen.")))
         lista.append(_comprar_objeto(p, "chaleco"))

@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Fusión de armadura": "Fusão de armadura",
+    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Enquanto este truque estiver ativo, seu corpo conserva o maior valor de armadura que você tiver ou conseguir. Peças repetidas não se acumulam. A partir de 100, a armadura é infinita, mas você ainda pode perder vida. Desative o truque para voltar ao desgaste normal. Ao reativá-lo, você recupera o melhor valor salvo para esse corpo. Só no modo solo.",
+    " [fusionado]": " [fundida]",
+    " [fusionado, infinito]": " [fundida, infinita]"
+  }
+}

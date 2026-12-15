@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas.": "你将获得所有缺少的武器，均已装弹并配有备用弹药。新旧武器都会加装所有兼容的升级，已有武器的弹药和当前选择保持不变。单人游戏还会发放已登记的特殊装备，不会开启其他作弊功能。按 I，选择“武器”。",
+    "Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.": "新增武器 {n} 件，已添加 {m} 项升级。按 I，选择“武器”。",
+    "Fichas nuevas de Frente Sonoro, {n}.": "新增 Frente Sonoro 卡片 {n} 张。",
+    "Ya tienes todas las armas y sus mejoras compatibles.": "你已拥有所有武器及其兼容的升级。"
+  }
+}

@@ -225,7 +225,7 @@
       "cantidad": 200,
       "donde": "amigos",
       "nombre": "Todas las armas",
-      "ayuda": "Te da las armas que aún no tienes, cargadas y con munición. En una partida local incluye todo el catálogo registrado: minas, lanzallamas, extintor y las seis granadas especiales y el micrófono y localizador. No cambia la munición ni las mejoras de las armas que ya posees. Las opciones de minas y de lanzallamas y extintor siguen siendo independientes. Abre I y elige Armas."
+      "ayuda": "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas."
     },
     {
       "id": "llenar_municion",
@@ -1144,6 +1144,14 @@
       "donde": "solo",
       "nombre": "Siempre limpio y sin mal olor",
       "ayuda": "Mantiene limpio solo al jugador y evita el mal olor. Los demás personajes siguen necesitando lavarse con la vida realista. Apagado de serie y solo sin conexión."
+    },
+    {
+      "id": "fusion_armadura",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Fusión de armadura",
+      "ayuda": "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario."
     },
     {
       "id": "progreso_protegido",
