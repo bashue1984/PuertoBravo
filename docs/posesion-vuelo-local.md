@@ -1,4 +1,4 @@
-# Local flight with an NPC body
+# Flying with an NPC body
 
 An ordinary possessed adult can board an actual free, unlocked, stationary native aircraft on the ground. The same canonical person becomes its sole physical pilot and passenger. This does not grant the source player's keys, vehicle conversions, damage protection, fuel cheat or inventory. Core members remain autonomous and use their existing passive hosting rules.
 
@@ -20,7 +20,9 @@ NPC landing does not settle the source player's commercial flight, hijack, radar
 
 ## Implementation boundaries and acceptance
 
-The optional actor port is limited to local Vuelo/VueloLibre physics. No temporary replacement of p.j is used. Full cross-map Crucero service, aircraft contracts and rail controllers remain separate work. Native owned/service aircraft restrictions are retained; this does not create a free aircraft or an NPC rental ledger. Existing flight tuning data and editor fields are reused without new balance defaults.
+For a direct trip, stop on the ground at an open airfield with the engine running. Press M and choose **Fly to another town with this body**. Pick a landing field in the current era. The menu announces the journey time and fuel needed. Aircraft requiring a runway can only use airports. Direct trips advance the clock by the distance at cruising speed with a minimum of three game minutes. The aircraft uses its own fuel under the normal flight fuel setting.
+
+The same pilot and aircraft arrive together on the ground. Leaving the pilot returns the spirit to its original anchor. Direct trips skip the interactive cruise screen. Commercial contracts, rental and driving the train remain outside the body's controls. Train tickets are available on foot through M. Native checks for these trips and the grocery menu are in `pruebas/test_posesion_trayectos.py`.
 
 Native acceptance is in pruebas/test_posesion_vuelo.py (48 parameterized cases), together with existing player flight, hyperdrive, water travel, body controls, motorcycling and cycling suites. Deliberate fault controls run with:
 

@@ -82,38 +82,6 @@ def parentesco_txt(rol, gen):
     return nombres[1 if gen == "m" and len(nombres) > 1 else 0]
 
 
-# Cada relevo se calcula respecto a quien sigue, nunca por coincidencias de nombres.
-_ROL = {"madre": "progenitor", "padre": "progenitor", "hermana": "hermano", "hermano": "hermano",
-        "prima": "primo", "primo": "primo", "abuela": "abuelo", "abuelo": "abuelo", "tia": "tio", "tio": "tio"}
-_RELEVO = {
-    "hijo": {"hijo": "hermano", "progenitor": "abuelo", "hermano": "tio", "abuelo": "bisabuelo",
-             "sobrino": "primo", "cunado": "tio", "suegro": "abuelo"},
-    "hermano": {**{k: k for k in ("progenitor", "hermano", "abuelo", "tio", "primo", "sobrino")}, "hijo": "sobrino"},
-    "pareja": {"progenitor": "suegro", "hermano": "cunado", "sobrino": "sobrino", "cunado": "hermano", "suegro": "progenitor"},
-}
-
-
-def rol_de(x):
-    return x.get("rol") or _ROL.get(x["id"], "pariente")
-
-
-def parentesco_txt(rol, gen):
-    nombres = {
-        "progenitor": (tr("tu padre"), tr("tu madre")),
-        "hermano": (tr("tu hermano"), tr("tu hermana")),
-        "abuelo": (tr("tu abuelo"), tr("tu abuela")),
-        "bisabuelo": (tr("tu bisabuelo"), tr("tu bisabuela")),
-        "tio": (tr("tu tío"), tr("tu tía")),
-        "primo": (tr("tu primo"), tr("tu prima")),
-        "sobrino": (tr("tu sobrino"), tr("tu sobrina")),
-        "cunado": (tr("tu cuñado"), tr("tu cuñada")),
-        "suegro": (tr("tu suegro"), tr("tu suegra")),
-        "su_progenitor": (tr("su padre"), tr("su madre")),
-        "pariente": (tr("un pariente tuyo"), tr("una pariente tuya")),
-    }
-    return nombres.get(rol, nombres["pariente"])[int(gen == "m")]
-
-
 def _f(**kw):
     return kw
 
@@ -183,103 +151,18 @@ class FamiliaProta(Subsistema):
                 r = e["familia"].get(x["familia_id"])
                 if not CV.disponible(p, r) or r.get("jugador") or r["cuerpo"]["id"] == e["jugador"]["id"]:
                     continue
-            todos.append(dict(x, parentesco=parentesco_txt(x["rol"], x.get("genero"))))
+            todos.append(dict(x, parentesco=parentesco_txt(rol_de(x), x.get("genero"))))
         return todos
 
     def miembro(self, ident):
         return next((x for x in self.miembros() if x["id"] == ident), None)
 
-    def edad(self, x):
-        if x.get("familia_id"):
-            r = ciclo_vida.estado(self.p)["familia"].get(x["familia_id"])
-            return int(ciclo_vida.edad(self.p, r)) if r else 0
-        if x.get("hijo"):
-            return self.p.vs_anios_hijo(x["hijo"])
-        return int(x["edad"]) if isinstance(x.get("edad"), (int, float)) else 0
-
-    def es_adulto(self, x):
-        return self.edad(x) >= 18
-
     def familiar_conocido(self, ident):
         """La familia que no conoces queda disponible en la notaría, sin sustituir al hospital."""
         st = self.st()
         r = st.gente.get(ident, {})
-        return (any(x.get("id") == ident for x in st.extra) or r.get("llamada", -1) >= 0
+        return (any(isinstance(x, dict) and x.get("id") == ident for x in st.extra or []) or r.get("llamada", -1) >= 0
                 or r.get("visita", -1) >= 0)
-
-    def hermanos_adultos(self):
-        return sorted((x for x in self.miembros() if rol_de(x) == "hermano" and self.es_adulto(x)),
-                      key=lambda x: -self.edad(x))
-
-    def _pariente(self, h, rol):
-        base = "hijo_" + str(h["id"]) + "_"
-        i = 1
-        while base + str(i) in self.st().gente:
-            i += 1
-        x = {"id": base + str(i), "nombre": h.get("nombre") or parentesco_txt(rol, h.get("genero")), "genero": h.get("genero", "h"), "rol": rol,
-             "hijo": {k: h[k] for k in ("id", "nacio", "edad", "edad_dia", "aspecto") if k in h}}
-        self.reg(x)["carino"] = int(max(0, min(100, h.get("carino", 60) or 0)))
-        return x
-
-    def _tutor(self, h, abuelos):
-        p, pid = self.p, h.get("pareja")
-        otro = p.persona_social(pid) if pid and CV.social(p, pid) else None
-        if otro:
-            return tr("{n}, {que}").format(n=otro["nombre"], que=parentesco_txt("su_progenitor", otro.get("genero")))
-        return self.quien(abuelos[0]) if abuelos else ""
-
-    def al_relevo(self, tipo, quita="", heredero=None):
-        """Conserva el registro físico de cada familiar. Los demás usan la ficha de su familia."""
-        p, st = self.p, self.st()
-        tabla = _RELEVO[tipo]
-        nuevos, abuelos, frases = [], [], []
-        for x in self._todos():
-            if x["id"] == quita:
-                continue
-            rol = tabla.get(rol_de(x), "pariente")
-            y = dict(x, rol=rol, parentesco=parentesco_txt(rol, x.get("genero")))
-            y.pop("personaje", None)
-            nuevos.append(y)
-            if rol_de(x) == "progenitor":
-                abuelos.append(y)
-        if tipo != "pareja":
-            for r in ciclo_vida.hijos(p):
-                if r["id"] != heredero and CV.disponible(p, r):
-                    nuevos.append({"id": "vida:" + r["id"], "familia_id": r["id"], "rol": tabla["hijo"],
-                                   "nombre": r["nombre"], "genero": r.get("genero", "h")})
-            for h in p.fam_hijos():
-                if h.get("muerto") or h.get("desaparecido") or h.get("pendiente"):
-                    continue
-                rol = tabla.get(h.get("tutela") or "hijo", "pariente")
-                que = parentesco_txt(rol, h.get("genero"))
-                nombre = h.get("nombre") or que
-                adulto = p.fam_es_adulto(h)
-                tutor = "" if adulto else self._tutor(h, abuelos)
-                if not adulto and not tutor:
-                    h.update(tutela=rol, custodia="tuya", pareja="")
-                    frases.append(tr("{n}, {que}, vive contigo bajo tu tutela hasta la mayoría de edad.").format(n=nombre, que=que))
-                    continue
-                nuevos.append(dict(self._pariente(h, rol), vive_con=tutor))
-                p.fam()["hijos"].remove(h)
-                if adulto:
-                    frases.append(tr("{n}, {que}, ya es mayor de edad y hace su vida.").format(n=nombre, que=que))
-                else:
-                    frases.append(tr("{n}, {que}, aún es menor de edad y vive con {tutor}.").format(n=nombre, que=que, tutor=tutor))
-        st.extra = nuevos
-        if st.favor and all(x["id"] != st.favor.get("id") for x in nuevos):
-            st.favor = {}
-        return frases
-
-    def _mayores_a_cargo(self):
-        if not isinstance(self.j.familia, dict) or not self.j.familia.get("hijos"):
-            return
-        for h in self.p.fam_hijos():
-            if h.get("tutela") and self.p.fam_es_adulto(h) and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente")):
-                x = self._pariente(h, h["tutela"])
-                self.st().extra.append(x)
-                self.p.fam()["hijos"].remove(h)
-                self.p.decir(tr("{n}, {que}, ya es mayor de edad y se va a vivir por su cuenta.").format(
-                    n=x["nombre"], que=parentesco_txt(x["rol"], x["genero"])))
 
     def es_madre(self, x):
         return rol_de(x) == "progenitor" and x.get("genero") == "m"
@@ -312,6 +195,8 @@ class FamiliaProta(Subsistema):
 
     def visitar(self, x):
         p = self.p
+        if self.miembro(x["id"]) is None:
+            return tr("Esa persona ya no está disponible.")
         r = self.reg(x)
         if r["visita"] == p.dia:
             return tr("Hoy ya has estado con {n}.").format(n=x["nombre"])
@@ -370,7 +255,7 @@ class FamiliaProta(Subsistema):
                 if dar and p.pagar(n):
                     r["carino"] = min(100, int(r["carino"]) + 10)
                     AA.terminar(p, alivio, n > 0)
-                    p.app.decir(tr("Le mandas {e} a {n}. Te lo agradece de corazón.").format(e=euros(n), n=x["nombre"]), True)
+                    texto = tr("Le mandas {e} a {n}. Te lo agradece de corazón.").format(e=euros(n), n=x["nombre"])
                 else:
                     r["carino"] = max(0, int(r["carino"]) - 5)
                     texto = tr("Le dices a {n} que ahora no puedes.").format(n=x["nombre"])
@@ -434,8 +319,11 @@ class FamiliaProta(Subsistema):
     # ------------------------------------------------------------------ cuando la historia sigue con otra persona
     def edad(self, x):
         """Los años de un miembro: los de su ficha de hijo si lo fue de quien murió, o los de los datos (None si no los dicen)."""
+        if x.get("familia_id"):
+            r = ciclo_vida.estado(self.p)["familia"].get(x["familia_id"])
+            return int(ciclo_vida.edad(self.p, r)) if CV.disponible(self.p, r) else None
         if isinstance(x.get("hijo"), dict):
-            return self.p.fam_anios(x["hijo"])
+            return self.p.vs_anios_hijo(x["hijo"])
         try:
             return int(x["edad"]) if x.get("edad") not in (None, "") else None
         except (TypeError, ValueError):
@@ -447,22 +335,19 @@ class FamiliaProta(Subsistema):
         e = self.edad(x)
         return e is not None and e >= F.ETAPAS[-1]["edad_desde"]
 
-    def miembro(self, ident):
-        return next((x for x in self._todos() if x.get("id") == ident), None)
-
     def hermanos_adultos(self):
         """Tus hermanos mayores de edad, los que pueden seguir tu historia si no dejas hijos mayores: del mayor al menor."""
         out = [x for x in self.miembros() if rol_de(x) == "hermano" and self.es_adulto(x)]
         return sorted(out, key=lambda x: -(self.edad(x) or 0))
 
     def _nuevo_id(self, base):
-        ids = {x.get("id") for x in self._todos()}
+        ids = {x.get("id") for x in self._todos()} | set(self.st().gente)
         n = 1
         while f"{base}_{n}" in ids:
             n += 1
         return f"{base}_{n}"
 
-    def al_relevo(self, tipo, quita=""):
+    def al_relevo(self, tipo, quita="", heredero=None):
         """La historia sigue con otra persona, que es «hijo», «hermano» o «pareja» de quien murió (`quita`: el miembro de la
         familia que pasa a ser tú). Cada uno de la familia pasa a ser lo que es de quien sigue (RELEVO), y los demás hijos
         de quien murió dejan de ser tus hijos: los mayores de edad hacen su vida y los menores se quedan con quien les
@@ -482,7 +367,16 @@ class FamiliaProta(Subsistema):
                 abuelos.append(y)
         lineas = []
         if tipo != "pareja":
-            for h in list(p.fam_hijos()):
+            # Los hijos del ciclo de vida tienen cuerpo propio. Se conserva el
+            # vínculo por identificador, sin crear una copia del nuevo jugador.
+            vinculados = {x.get("familia_id") for x in nuevos}
+            for r in ciclo_vida.hijos(p):
+                if r["id"] != heredero and r["id"] not in vinculados and CV.disponible(p, r):
+                    nuevos.append({"id": "vida:" + r["id"], "familia_id": r["id"], "rol": tabla["hijo"],
+                                   "nombre": r["nombre"], "genero": r.get("genero", "h")})
+            for h in p.fam_hijos():
+                if any(h.get(k) for k in ("muerto", "desaparecido", "pendiente")):
+                    continue
                 rol = tabla.get(h.get("tutela") or "hijo", "pariente")
                 que = parentesco_txt(rol, h.get("genero"))
                 nombre = h.get("nombre") or que
@@ -508,7 +402,7 @@ class FamiliaProta(Subsistema):
     def _de_hijo(self, h, rol, que):
         """Un hijo de quien murió, como miembro de tu familia: su nombre y su ficha de hijo, para saber su edad."""
         ident = self._nuevo_id("hijo%s" % h.get("id", ""))
-        self.st().gente[ident] = {"carino": int(max(0, min(100, float(h.get("carino", 60) or 60)))), "llamada": -1, "visita": -1, "ultimo": self.p.dia}
+        self.st().gente[ident] = {"carino": int(max(0, min(100, float(h.get("carino", 60) or 0)))), "llamada": -1, "visita": -1, "ultimo": self.p.dia}
         return {"id": ident, "nombre": h.get("nombre") or que, "genero": h.get("genero", "h"), "rol": rol, "parentesco": que, "lugar": "", "desc": "",
                 "hijo": {k: v for k, v in h.items() if k in ("id", "nombre", "genero", "nacio", "edad", "edad_dia", "aspecto", "pareja", "via")}}
 
@@ -516,7 +410,7 @@ class FamiliaProta(Subsistema):
         """Con quién se queda un menor de edad de quien murió: "a_tu_cargo", el texto de quién le cuida, o "" si nadie (acogida)."""
         p = self.p
         for quien in AJ.lista("cuidan_menores"):
-            if quien == "otro_progenitor" and h.get("pareja"):
+            if quien == "otro_progenitor" and h.get("pareja") and CV.social(p, h["pareja"]):
                 pers = p.persona_social(h["pareja"]) if hasattr(p, "persona_social") else None
                 if pers:
                     return tr("{n}, {que}").format(n=pers["nombre"], que=parentesco_txt("su_progenitor", pers.get("genero")))
@@ -529,9 +423,11 @@ class FamiliaProta(Subsistema):
 
     def _mayores_a_cargo(self):
         """Los hermanos o sobrinos que quedaron a tu cargo, al hacerse mayores de edad, se van a vivir por su cuenta."""
+        if not isinstance(self.j.familia, dict) or not self.j.familia.get("hijos"):
+            return
         p = self.p
-        for h in list(p.fam_hijos()):
-            if h.get("tutela") and p.fam_es_adulto(h):
+        for h in p.fam_hijos():
+            if h.get("tutela") and p.fam_es_adulto(h) and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente")):
                 que = parentesco_txt(h["tutela"], h.get("genero"))
                 self.st().extra = list(self.st().extra or []) + [self._de_hijo(h, h["tutela"], que)]
                 p.fam()["hijos"].remove(h)

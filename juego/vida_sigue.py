@@ -27,8 +27,6 @@ import math
 import random
 import zlib
 
-import pygame
-
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
 from . import registro, ciclo_vida, continuacion_vida, espiritu, contactos_vivos as CV
@@ -616,12 +614,6 @@ class VidaSigue:
         return continuacion_vida.abrir_eleccion(self)
 
 
-    def _vs_terminar(self, lineas, difunto, frase):
-        """Aquí acaba la partida: la frase del final y el resumen de la vida, y al menú principal."""
-        lineas = list(lineas) + [(tr("Narrador"), quien_es(frase)), (tr("Narrador"), self.vs_resumen_vida())]
-        self.transicion = True
-        self.app.abrir(Dialogo(self.app, lineas, self.app.volver_al_menu))
-
     def vs_hacer_relevo(self, relevo, difunto):
         """El reparto del testamento y el relevo. Devuelve las líneas para el diálogo: lo que va a cada cual, quién eres ahora
         y qué ha cambiado."""
@@ -725,7 +717,6 @@ class VidaSigue:
                 if j.convive == j.pareja:
                     j.convive, j.convive_casa, j.convive_desde = "", "", 0
                 j.pareja = ""
-            familia_txt = fp.al_relevo("hijo")                   # sus otros hijos son tus hermanos, no tus hijos
         else:
             pid = relevo[2:]
             pers = self.persona_social(pid) or {}
@@ -1000,22 +991,6 @@ class VidaSigue:
             e["g"] = min(100.0, antes + AJR("desgaste_dia") * self._vs_factor())
             if antes < AJR("gastada") <= e["g"]:
                 self.decir(quien_es(AJR.frase("frases_gastada")))
-
-
-class MenuMuerte(Menu):
-    """El menú de cómo sigue la historia al morir: no tiene «Volver»; Escape sigue como el primero de los que pueden seguir
-    tu historia, y sin nadie que siga no hace nada (hay que elegir)."""
-
-    def __init__(self, app, titulo, opciones, intro=None, al_escape=None):
-        self.al_escape = al_escape
-        super().__init__(app, titulo, opciones, escapable=False, intro=intro)
-
-    def tecla(self, ev):
-        if ev.key == pygame.K_ESCAPE and self.al_escape is not None:
-            self.app.son("menu_ok")
-            self.al_escape()
-            return
-        super().tecla(ev)
 
 
 def AJD_frase(clave, **kw):

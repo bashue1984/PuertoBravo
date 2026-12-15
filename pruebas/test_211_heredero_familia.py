@@ -1,8 +1,8 @@
 """Quién sigue tu historia al morir, y la familia que queda (aviso en el foro, 1.8.7).
 
 Con la muerte permanente, al morir con varios que pueden seguir tu historia (tus hijas e hijos mayores de edad, tu pareja
-y, si no hay hijos mayores, tus hermanos adultos) se elige en un menú: cada uno con su nombre, lo que es de ti, si es
-hombre o mujer y su edad; Escape sigue con el primero. Quien sigue es hija o hijo de quien murió: sus demás hijos son sus
+y, si no hay hijos mayores, tus hermanos adultos conocidos) se elige en un menú: cada uno con su nombre, lo que es de ti, si es
+hombre o mujer y su edad; Escape deja elegir entre heredar y despertar en el hospital. Quien sigue es hija o hijo de quien murió: sus demás hijos son sus
 hermanos, no sus hijos. Los mayores de edad hacen su vida y se les llama en Tu familia; los menores se van con su otro
 padre o su otra madre, con sus abuelos o, si no hay nadie, quedan a tu cargo sin dejar de ser tus hermanos. La madre de
 quien murió es tu abuela, y su hermano, tu tío. Lo heredado (dinero, casas y negocios) sigue como antes."""
@@ -14,7 +14,8 @@ from juego.menus import Dialogo, Menu
 
 def _partida(robot, **opciones):
     p = robot.nueva_partida()
-    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", muerte_permanente=True), **opciones).items():
+    for k, v in dict(dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", muerte_permanente=True,
+                          muerte_permanente_relevo="preguntar"), **opciones).items():
         p.cfg[k] = v
     p.t_evento = 1e9
     p.personas = []
@@ -45,7 +46,7 @@ def _morir_hasta_el_menu(robot, p):
     while isinstance(robot.app.pila[-1], Dialogo):
         robot.tecla(pygame.K_ESCAPE)
     m = robot.app.pila[-1]
-    assert isinstance(m, Menu) and m.titulo == "Has muerto. ¿Cómo sigue la historia?"
+    assert isinstance(m, Menu) and m.titulo == "¿Cómo continúa tu vida?"
     return m
 
 
@@ -71,10 +72,10 @@ def test_eliges_quien_sigue_y_tus_hermanos_son_tus_hermanos(robot):
     m = _morir_hasta_el_menu(robot, p)
     textos = [o.texto for o in m.opciones]
     edad_lucia = p.persona_social("lucia")["edad"]
-    assert textos[:3] == ["Seguir como Nora: tu hija, mujer de 18 años", "Seguir como Leo: tu hijo, hombre de 18 años",
-                          f"Seguir como Lucía: tu pareja, mujer de {edad_lucia} años"]
-    assert textos[3:] == ["Empezar una partida nueva", "Terminar con el resumen de tu vida"]
-    assert "Pueden seguir tu historia 3 personas" in robot.dicho()
+    assert textos[:3] == ["Continuar como Nora, tu hija, mujer de 18 años", "Continuar como Leo, tu hijo, hombre de 18 años",
+                          f"Continuar como Lucía, tu pareja, mujer de {edad_lucia} años"]
+    assert textos[3:] == ["Despertar en el hospital con dieciocho años"]
+    assert textos[0] in robot.dicho()
     assert p.j.nombre == "Dani"                                   # hasta que eliges, nada cambia
     # eliges a Leo, el segundo, con las flechas y Intro
     robot.tecla(pygame.K_DOWN)
@@ -108,14 +109,15 @@ def test_eliges_quien_sigue_y_tus_hermanos_son_tus_hermanos(robot):
     robot.tecla(pygame.K_ESCAPE)
 
 
-def test_escape_sigue_con_el_mayor(robot):
+def test_escape_conserva_la_eleccion_y_el_mayor_va_primero(robot):
     p = _partida(robot)
     _adulto(p, "Marcos", "h", mas_dias=3)
     _adulto(p, "Irene", "m", mas_dias=60)                         # la mayor, aunque nació después en la lista
     m = _morir_hasta_el_menu(robot, p)
-    assert m.opciones[0].texto.startswith("Seguir como Irene: tu hija, mujer")
-    assert "Escape sigue con Irene" in robot.dicho()
+    assert m.opciones[0].texto.startswith("Continuar como Irene, tu hija, mujer")
     robot.tecla(pygame.K_ESCAPE)
+    assert robot.app.pila[-1] is m and p.j.nombre == "Dani"
+    robot.tecla(pygame.K_RETURN)
     assert p.j.nombre == "Irene" and p.j.genero == "m"
     assert _familia(p)["Marcos"]["parentesco"] == "tu hermano"
     robot.saltar_dialogos()
@@ -125,8 +127,9 @@ def test_con_uno_solo_dice_quien_es(robot):
     p = _partida(robot)
     _adulto(p, "Alba", "m")
     m = _morir_hasta_el_menu(robot, p)
-    assert "Solo puede seguir tu historia Alba: tu hija, mujer de 18 años" in robot.dicho()
-    assert [o.texto for o in m.opciones][0] == "Seguir como Alba: tu hija, mujer de 18 años"
+    assert len(m.opciones) == 2 and m.opciones[1].texto == "Despertar en el hospital con dieciocho años"
+    assert m.opciones[0].texto in robot.dicho()
+    assert [o.texto for o in m.opciones][0] == "Continuar como Alba, tu hija, mujer de 18 años"
     m.opciones[0].accion()
     assert p.j.nombre == "Alba"
     robot.saltar_dialogos()
@@ -138,8 +141,10 @@ def test_el_testamento_va_primero(robot):
     menor = _adulto(p, "Benjamina", "m", mas_dias=2)
     p.mv()["testamento"] = {"relevo": "h:" + str(menor["id"]), "dia": p.dia}
     m = _morir_hasta_el_menu(robot, p)
-    assert m.opciones[0].texto.startswith("Seguir como Benjamina")
+    assert m.opciones[0].texto.startswith("Continuar como Benjamina")
     robot.tecla(pygame.K_ESCAPE)
+    assert robot.app.pila[-1] is m and p.j.nombre == "Dani"
+    robot.tecla(pygame.K_RETURN)
     assert p.j.nombre == "Benjamina" and _familia(p)["Mayor"]["parentesco"] == "tu hermano"
     robot.saltar_dialogos()
 
@@ -156,10 +161,14 @@ def test_seguir_con_el_heredero_como_antes(robot):
     robot.saltar_dialogos()
 
 
-def test_sin_hijos_sigue_tu_hermano(robot):
+def test_sin_hijos_sigue_tu_hermano_conocido(robot):
     p = _partida(robot)
+    fp = p.sis.familia_prota
+    assert not fp.familiar_conocido("hermano")
+    fp.llamar(fp.miembro("hermano"))
+    assert fp.familiar_conocido("hermano")
     m = _morir_hasta_el_menu(robot, p)
-    assert m.opciones[0].texto == "Seguir como Nico: tu hermano pequeño, hombre de 21 años"
+    assert m.opciones[0].texto == "Continuar como Nico, tu hermano pequeño, hombre de 21 años"
     m.opciones[0].accion()
     j = p.j
     assert j.nombre == "Nico" and j.genero == "h" and p.vs_edad() == 21
@@ -170,9 +179,9 @@ def test_sin_hijos_sigue_tu_hermano(robot):
     robot.saltar_dialogos()
 
 
-def test_un_menor_sin_nadie_queda_a_tu_cargo_y_crece(robot):
+def test_un_menor_sin_nadie_queda_a_tu_cargo_y_crece(robot, monkeypatch):
     p = _partida(robot)
-    FP.AJ.l["cuidan_menores"] = ["a_tu_cargo"]
+    monkeypatch.setitem(FP.AJ.l, "cuidan_menores", ["a_tu_cargo"])
     _adulto(p, "Clara", "m")
     dani_hijo = _menor(p, "Teo", "h", anios=17)
     m = _morir_hasta_el_menu(robot, p)

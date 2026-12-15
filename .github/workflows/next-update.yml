@@ -152,7 +152,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [upstream0, upstream1, upstream2, upstream3, upstream4, native, routes]
+        group: [upstream0, upstream1, upstream2, upstream3, upstream4, native, routes, life]
     name: Native tests (${{ matrix.group }})
     runs-on: windows-latest
     timeout-minutes: 60
@@ -187,7 +187,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"upstream0":["pruebas/test_197_issue158_palmares.py","pruebas/test_202_issue167_idiomas_version.py","pruebas/test_208_quedada_ya_juntos.py","pruebas/test_213_issue171_banda_golpes.py","pruebas/test_219_issue177_179_policia_mapa.py","pruebas/test_225_clientela_escala.py","pruebas/test_230_nombre_de_contactos.py","pruebas/test_235_vida_honrada_empresa.py","pruebas/test_alt_f4_baliza.py","pruebas/test_decisiones_pendientes.py","pruebas/test_logistica_locales.py","pruebas/test_piloto_taxi_grua_agua.py","pruebas/test_tiroteo_caer_y_sonido.py"],"upstream1":["pruebas/test_198_issue163_ajustes_servidor.py","pruebas/test_203_llamar_encargado.py","pruebas/test_209_foro_policia_genero.py","pruebas/test_214_issue171_alcaldia.py","pruebas/test_220_issue178_precios.py","pruebas/test_226_marli_curandera.py","pruebas/test_231_banda_encargos.py","pruebas/test_236_rescates_juicios.py","pruebas/test_amigos_en_el_mismo_coche.py","pruebas/test_decisiones_pendientes_partida.py","pruebas/test_noche_ir_juntos.py","pruebas/test_radio_propia.py","pruebas/test_venta_encargado.py"],"upstream2":["pruebas/test_199_issue154_pendiente.py","pruebas/test_204_torre_aeronaves.py","pruebas/test_210_tiempo_real_al_abrir.py","pruebas/test_215_issue171_mercado.py","pruebas/test_221_issues180_184_mods.py","pruebas/test_227_historia_desaparecidos.py","pruebas/test_232_infiltrado_abogado_casino.py","pruebas/test_237_estilos.py","pruebas/test_buscar_aparcados.py","pruebas/test_editor_referencias.py","pruebas/test_nombres_femeninos_se_traducen.py","pruebas/test_relaciones_vida_social.py"],"upstream3":["pruebas/test_200_issue165_clasificaciones.py","pruebas/test_205_domicilio_reloj.py","pruebas/test_211_heredero_familia.py","pruebas/test_216_issue173_174_mods.py","pruebas/test_222_issues185_187_economia.py","pruebas/test_228_detenido_en_mision.py","pruebas/test_233_contrabando.py","pruebas/test_238_bandas_agua_universidad.py","pruebas/test_casino_juegos.py","pruebas/test_gimnasio_sin_gps.py","pruebas/test_opciones_en_cada_lugar.py","pruebas/test_seguros_banco.py"],"upstream4":["pruebas/test_201_issue166_carretera.py","pruebas/test_207_issue168_funeraria.py","pruebas/test_212_issue171_paridad.py","pruebas/test_217_issue175_reparto.py","pruebas/test_224_opciones_por_partida.py","pruebas/test_229_clasificaciones_copiar.py","pruebas/test_234_policia_companero.py","pruebas/test_almacenes_negocios.py","pruebas/test_cocinar_en_otros_idiomas.py","pruebas/test_locales_comprar_tomado.py","pruebas/test_pareja_conduce_arranca.py","pruebas/test_tierra_mansa.py"],"native":["pruebas/test_194_suenos_noche.py","pruebas/test_suenos_narracion_manual.py","pruebas/test_171_sonidos.py","pruebas/test_171_voces.py","pruebas/test_voces_revision.py","pruebas/test_revision_comunidad.py","pruebas/test_preparar_release.py","pruebas/test_publicar_release.py","pruebas/test_cheats_componentes_origen.py","pruebas/test_185_actualizacion_preparada.py","pruebas/test_versiones_en_un_sitio.py","pruebas/test_integrar_componentes_187.py"],"routes":["pruebas/test_clientes_panaderias.py","pruebas/test_rutinas_vehiculos.py","pruebas/test_caja_clientes.py","pruebas/test_interior_panaderia.py","pruebas/test_interiores_fisicos.py","pruebas/test_186_negocios_mas.py","pruebas/test_171_calle.py","pruebas/test_187_banda_negocios.py","pruebas/test_187_familia_prota.py","pruebas/test_trucos_tiempo.py","pruebas/test_cheats_calendario.py"]}
+          suites = {"upstream0":["pruebas/test_197_issue158_palmares.py","pruebas/test_202_issue167_idiomas_version.py","pruebas/test_208_quedada_ya_juntos.py","pruebas/test_213_issue171_banda_golpes.py","pruebas/test_219_issue177_179_policia_mapa.py","pruebas/test_225_clientela_escala.py","pruebas/test_230_nombre_de_contactos.py","pruebas/test_235_vida_honrada_empresa.py","pruebas/test_alt_f4_baliza.py","pruebas/test_decisiones_pendientes.py","pruebas/test_logistica_locales.py","pruebas/test_piloto_taxi_grua_agua.py","pruebas/test_tiroteo_caer_y_sonido.py"],"upstream1":["pruebas/test_198_issue163_ajustes_servidor.py","pruebas/test_203_llamar_encargado.py","pruebas/test_209_foro_policia_genero.py","pruebas/test_214_issue171_alcaldia.py","pruebas/test_220_issue178_precios.py","pruebas/test_226_marli_curandera.py","pruebas/test_231_banda_encargos.py","pruebas/test_236_rescates_juicios.py","pruebas/test_amigos_en_el_mismo_coche.py","pruebas/test_decisiones_pendientes_partida.py","pruebas/test_noche_ir_juntos.py","pruebas/test_radio_propia.py","pruebas/test_venta_encargado.py"],"upstream2":["pruebas/test_199_issue154_pendiente.py","pruebas/test_204_torre_aeronaves.py","pruebas/test_210_tiempo_real_al_abrir.py","pruebas/test_215_issue171_mercado.py","pruebas/test_221_issues180_184_mods.py","pruebas/test_227_historia_desaparecidos.py","pruebas/test_232_infiltrado_abogado_casino.py","pruebas/test_237_estilos.py","pruebas/test_buscar_aparcados.py","pruebas/test_editor_referencias.py","pruebas/test_nombres_femeninos_se_traducen.py","pruebas/test_relaciones_vida_social.py"],"upstream3":["pruebas/test_200_issue165_clasificaciones.py","pruebas/test_205_domicilio_reloj.py","pruebas/test_211_heredero_familia.py","pruebas/test_216_issue173_174_mods.py","pruebas/test_222_issues185_187_economia.py","pruebas/test_228_detenido_en_mision.py","pruebas/test_233_contrabando.py","pruebas/test_238_bandas_agua_universidad.py","pruebas/test_casino_juegos.py","pruebas/test_gimnasio_sin_gps.py","pruebas/test_opciones_en_cada_lugar.py","pruebas/test_seguros_banco.py"],"upstream4":["pruebas/test_201_issue166_carretera.py","pruebas/test_207_issue168_funeraria.py","pruebas/test_212_issue171_paridad.py","pruebas/test_217_issue175_reparto.py","pruebas/test_224_opciones_por_partida.py","pruebas/test_229_clasificaciones_copiar.py","pruebas/test_234_policia_companero.py","pruebas/test_almacenes_negocios.py","pruebas/test_cocinar_en_otros_idiomas.py","pruebas/test_locales_comprar_tomado.py","pruebas/test_pareja_conduce_arranca.py","pruebas/test_tierra_mansa.py"],"native":["pruebas/test_194_suenos_noche.py","pruebas/test_suenos_narracion_manual.py","pruebas/test_171_sonidos.py","pruebas/test_171_voces.py","pruebas/test_voces_revision.py","pruebas/test_revision_comunidad.py","pruebas/test_preparar_release.py","pruebas/test_publicar_release.py","pruebas/test_cheats_componentes_origen.py","pruebas/test_185_actualizacion_preparada.py","pruebas/test_versiones_en_un_sitio.py","pruebas/test_integrar_componentes_187.py"],"routes":["pruebas/test_clientes_panaderias.py","pruebas/test_rutinas_vehiculos.py","pruebas/test_caja_clientes.py","pruebas/test_interior_panaderia.py","pruebas/test_interiores_fisicos.py","pruebas/test_186_negocios_mas.py","pruebas/test_171_calle.py","pruebas/test_187_banda_negocios.py","pruebas/test_187_familia_prota.py","pruebas/test_trucos_tiempo.py","pruebas/test_cheats_calendario.py"],"life":["pruebas/test_187_historia_mas.py","pruebas/test_relevo_familia.py","pruebas/test_herencia_identidad.py","pruebas/test_herencia_personaje.py","pruebas/test_posesion_trayectos.py","pruebas/test_184_relevo_coherente.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
@@ -260,6 +260,7 @@ jobs:
           sparse-checkout: |
             herramientas
             data/datos
+            data/idiomas
             componentes_extra
       - uses: actions/download-artifact@v4
         with:
@@ -273,6 +274,8 @@ jobs:
           root=Path(os.environ['RUNNER_TEMP'])/'checked187'
           mandatory={'data/componentes_base_comunidad.json','herramientas/componentes_incluidos_comunidad.json'}
           allowed=mandatory|{'componentes_extra/sonidos_'+s+'/pack/CREDITOS.txt' for s in ('alquimia','genny','modelado_fisico')}|{'componentes_extra/sonidos_modelado_fisico/pack/pack.json'}
+          catalogs={'data/idiomas/'+lang+'/textos.json' for lang in ('en','vi','ru','pt','zh','pl')}
+          allowed.update(catalogs)
           paths={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
           assert mandatory<=paths<=allowed
           for name in paths:
@@ -281,6 +284,11 @@ jobs:
               content=(root/name).read_bytes()
               if name in mandatory:
                   assert json.loads(content)['version_base']=='1.8.7'
+              elif name in catalogs:
+                  orig=json.loads(dst.read_bytes())
+                  added=json.loads(content)
+                  assert orig.keys()==added.keys() and all(orig[k]==added[k] for k in orig if k!='textos')
+                  assert len(added['textos'])>len(orig['textos']) and all(added['textos'].get(k)==v for k,v in orig['textos'].items())
               else:
                   assert dst.read_bytes().replace(b'\r\n',b'\n')==content.replace(b'\r\n',b'\n')
               dst.write_bytes(content)

@@ -8,7 +8,7 @@ from . import ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 from . import necesidades_npc as N, inventario_npc as I, control_actor as A
 from . import justicia_npc as J, seleccion_robo, movimiento_modos as MM, nucleo_estado as NE
 from . import combate_interiores as CI, control_recinto as CR, vehiculo_actor as VA, moto_actor as MA
-from . import agua_actor as AA, vista_posesion as VP, compra_actor as CA
+from . import agua_actor as AA, vista_posesion as VP, compra_actor as CA, trayecto_actor as TA
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -399,7 +399,7 @@ class Posesion(Subsistema):
             Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja a la persona con su estado real y toma sus pertenencias. A pie vuelves al espíritu en su posición; tras pilotar una aeronave vuelves a tu ancla y el aparato sigue físicamente, sin mandos prestados.")),
             Opcion(tr("Desactivar poderes y liberar"), apagar, ayuda=tr("Conserva los demás ajustes de trucos y termina la posesión.")),
             Opcion(tr("Alternar puños y arma del cuerpo"), arma, ayuda=tr("Solo utiliza el arma y la munición reales de esta persona.")),
-            Opcion(tr("Compra que lleva este cuerpo"), compra, ayuda=tr("Consulta sus lotes y caducidad. La compra sigue perteneciendo al cuerpo; aquí no se consume ni se transfiere.")),
+            Opcion(tr("Compra que lleva este cuerpo"), compra, ayuda=tr("Consulta caducidades. Pulsa Intro sobre un alimento o bebida aptos para tomar una unidad con este cuerpo.")),
             Opcion(tr("Solicitar atención médica"), tratar, ayuda=tr("Requiere llegar a un centro abierto y sigue las reglas normales de atención a los NPC.")),
             Opcion(lambda: tr("Comprar casco para este cuerpo: {precio} euros").format(precio=MA.precio_casco(p)), casco,
                 ayuda=tr("Debes estar a pie, fuera de un interior físico y junto a un concesionario de motos abierto. El cuerpo paga el casco con su propio dinero y lo usa al montar; el casco del espíritu no lo protege.")),
@@ -426,6 +426,9 @@ class Posesion(Subsistema):
             if v is not None and not VA.bicicleta(v):
                 opciones.append(Opcion(tr("Alternar motor del vehículo del cuerpo"), motor,
                     ayuda=tr("Enciende o apaga su motor. No repone combustible ni repara averías.")))
+        def trayecto():
+            if valido() and not self.supervisando() and VA.vehiculo(p, q) is v:
+                TA.menu(p, q, v)
         def navegar():
             if valido() and not self.supervisando():
                 if not AA.viajar(p, q, v):
@@ -436,6 +439,11 @@ class Posesion(Subsistema):
         if not self.supervisando() and v is None and getattr(p, "_combate_interior", None) is None:
             opciones.append(Opcion(tr("Entrar en el edificio cercano con este cuerpo"), entrar_edificio,
                 ayuda=tr("Acércate a una puerta abierta. El cuerpo camina dentro con sus recursos y límites; Escape lo devuelve a la puerta. No usa las pertenencias ni los permisos del espíritu.")))
+            opciones.append(Opcion(tr("Viajar en tren con este cuerpo"), trayecto,
+                ayuda=tr("Junto a la estación, el cuerpo paga su billete y viaja como pasajero con sus pertenencias.")))
+        elif not self.supervisando() and v is not None and v.modelo.get("vuela"):
+            opciones.append(Opcion(tr("Volar a otra localidad con este cuerpo"), trayecto,
+                ayuda=tr("En tierra, detén la aeronave junto a un campo y deja el motor en marcha. El vuelo directo consume tiempo y el queroseno del aparato.")))
         if self.supervisando():
             opciones = [Opcion(resumen, ayuda=tr("El miembro del núcleo decide y actúa por sí mismo. No cede sus pertenencias ni su voluntad.")),
                         Opcion(tr("Retirarse del miembro del núcleo"), liberar, ayuda=tr("La persona conserva sus bienes y su bendición. Volver a acompañarla refuerza sus capacidades beneficiosas.")),
@@ -485,7 +493,7 @@ class Posesion(Subsistema):
             elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
                 self.menu()
             elif k == pygame.K_F1:
-                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco; no inicia travesías aéreas. M abre sus recursos. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla."), True)
+                p.decir(tr("Cuerpo conductor: flechas conducen, Espacio frena, Control dispara y E alterna el motor. Las bicicletas usan pedales sin combustible ni gasto de aliento. En una aeronave, D despega y sube, A baja y F solicita el descenso seguro, libre o con su hiperimpulsor. W dice altura y queroseno. En tierra, F sale detenido. Enter zarpa o atraca en barco. M abre sus recursos y los vuelos directos desde un campo. Al liberar un piloto en vuelo, el aparato continúa con mandos neutros y el espíritu vuelve a su ancla."), True)
             return True
         if k == pygame.K_f:
             VA.cercano(p, q)
@@ -505,7 +513,7 @@ class Posesion(Subsistema):
         elif k in (pygame.K_m, pygame.K_i, pygame.K_ESCAPE):
             self.menu()
         elif k == pygame.K_F1:
-            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un vehículo abierto, libre y detenido, incluidas aeronaves posadas. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Las aeronaves usan vuelo local; las travesías aéreas y los trenes todavía requieren liberarlo primero."), True)
+            p.decir(tr("Posesión: flechas para moverte, Mayúsculas para correr con aliento limitado, Q para seleccionar, Espacio para atacar y Enter para recoger dinero, munición o un arma. M, I o Escape abren el cuerpo y permiten liberarlo. M permite entrar a pie en un edificio cercano abierto. F entra en un vehículo abierto, libre y detenido, incluidas aeronaves posadas. Desde M puedes zarpar o salir a nadar en un muelle. En el agua, X alterna buceo y Enter permite salir por un muelle. Desde M puedes tomar un tren en la estación, volar desde un campo con una aeronave o consumir alimentos de este cuerpo."), True)
         elif k in (pygame.K_v, pygame.K_c):
             p.decir(tr("{nombre}: salud {salud}.").format(nombre=q.nombre, salud=int(q.salud)), True)
         elif k not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):

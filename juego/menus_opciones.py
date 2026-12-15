@@ -2,7 +2,6 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import vehiculos_electricos
 from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, contrabando_pesado, parque_rampas, piloto_vehiculos, palmares, torre      # carreteras, tráileres y su contrabando, piloto en todo, parque de rampas, palmarés y la radio con la torre
@@ -26,8 +25,7 @@ from . import adicciones_pareja, conocidos_mas, padrinos, pareja_complice      #
 from . import radio_propia, taxi_alquilado      # Mi música como una emisora más y las noticias a pie; el taxi alquilado con sus llaves
 from .config import OPCIONES
 from .menus import Menu, Opcion
-from . import baja_vision
-from . import opciones_dep as dep
+from . import baja_vision, opciones_dep as dep
 from . import vida_sigue as VSG
 from . import vehiculos_calle as VCA
 from . import i18n, voces
@@ -613,7 +611,6 @@ def opciones(app, abrir=True, construir=False):
                        "Los coches del tráfico atascados dan media vuelta, y los que están lejos se van. Con sí, que es lo de serie, a los {n} segundos parado; "
                        "enseguida, a los {r}; con paciencia, a los {pa}. Con no, se espera como antes: el tráfico atascado solo se va pasado un buen rato. "
                        "Los segundos se cambian en el editor de mods.").format(n=VCA.AJ.entero("atasco_normal"), r=VCA.AJ.entero("atasco_rapido"), pa=VCA.AJ.entero("atasco_paciente"))),
-            *vehiculos_electricos.opciones(si_no),
             si_no("motos_calle", tr("Las motos nuevas también por la calle"),
                   tr("Con sí, que es lo de serie, las motos que llegan en la 1.8.3 (la deportiva Rayo Negro, la custom Bisonte, la trail Lince, el ciclomotor Hormiga de reparto y la eléctrica Voltio) "
                      "circulan en el tráfico y aparecen aparcadas por los barrios. Con no, solo se compran en las tiendas de motos y no salen por la calle.")),

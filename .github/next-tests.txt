@@ -324,3 +324,5 @@ pruebas/test_integrar_componentes_187.py
 pruebas/test_clientes_panaderias.py
 pruebas/test_171_calle.py
 pruebas/test_cheats_calendario.py
+pruebas/test_posesion_trayectos.py
+pruebas/test_184_relevo_coherente.py

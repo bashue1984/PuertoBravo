@@ -236,11 +236,12 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
     if f is None:
         if not solo_vehiculo and ocio.menu_lugar(p, l, mas=bool(oficios_jugados.extras(p, l))):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
             if app.pila:
+                oficios_jugados.en_menu(p, l, app.pila[-1])
                 _ampliar_edificio(p, l, app.pila[-1])
             return
         if ((ampliar_sin_menu or j.veh and not solo_vehiculo) and rehabilitacion.local(p)
                 and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))
-                and not menus_cuidados_mayores.es_suyo(p, l)):
+                and not menus_cuidados_mayores.es_suyo(p, l)) or (not solo_vehiculo and oficios_jugados.extras(p, l)):
             m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
             _ampliar_edificio(p, l, m)
             return
@@ -259,6 +260,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
         f(p, l, pasajero=True)
     else:
         f(p, l)
+    if not solo_vehiculo and app.pila and app.pila[-1] is not arriba:
+        oficios_jugados.en_menu(p, l, app.pila[-1])
     p.sis.civica.tras_menu_lugar(l, solo_vehiculo)
     if menus_trapero.es_suyo(p, l):
         if not solo_vehiculo and app.pila and isinstance(app.pila[-1], menus_trapero.MenuTrapero):

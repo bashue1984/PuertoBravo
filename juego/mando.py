@@ -1030,7 +1030,7 @@ def _frase(tipo, b):
     return _frase_boton(tipo, b)
 
 
-def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
+def _textos_mando_es(texto, mapa, tipo="xbox", contexto="pie"):
     """Cambia en una frase las teclas por los botones del mando que hacen lo mismo. Lo que no tiene botón se deja como está,
     porque el teclado sigue funcionando con el mando conectado."""
     import re
@@ -1458,9 +1458,6 @@ def _textos_mando_pl(texto, mapa, tipo="xbox", contexto="pie"):
         return frase
 
     return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
-
-
-_textos_mando_es = textos_mando
 
 
 def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):

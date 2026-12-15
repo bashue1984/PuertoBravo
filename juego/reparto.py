@@ -254,10 +254,10 @@ def dialogo(p, m, k, paso):
     """Las frases de un paso de diálogo tal como se leen [(quien, texto)] y sus grabaciones (None si no hay ninguna)."""
     lineas = paso["lineas"]
     if not declara(m, paso):
-        return [(p.txt(q), p.txt(tx)) for q, tx in lineas], (voces.de_dialogo(m["id"], k, lineas, p.j) if p.voces_activas() else None)
+        return [(p.txt(q), p.txt(tx)) for q, tx in lineas], (voces.de_dialogo(m["id"], k, lineas, p.j, p=p) if p.voces_activas() else None)
     e = de_partida(p, m, paso)
     return ([(e.quien(q, p.txt_jugador), e.texto(tx, p.txt_jugador)) for q, tx in lineas],
-            voces.de_dialogo(m["id"], k, lineas, p.j, escena=e) if p.voces_activas() else None)
+            voces.de_dialogo(m["id"], k, lineas, p.j, escena=e, p=p) if p.voces_activas() else None)
 
 
 # ------------------------------------------------------------------ el comprobador

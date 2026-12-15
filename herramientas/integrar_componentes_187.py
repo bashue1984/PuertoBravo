@@ -51,8 +51,6 @@ FINES_DE_LINEA = {
     "componentes_extra/sonidos_modelado_fisico/pack/CREDITOS.txt",
     "componentes_extra/sonidos_modelado_fisico/pack/pack.json",
 }
-SONIDOS_PROPIOS = {"carga_electrica.flac", "motor_autobus_electrico.flac", "motor_coche_electrico.flac",
-                   "puerta_autobus_abrir.flac", "puerta_autobus_cerrar.flac"}
 
 
 def _sha(datos):
@@ -188,7 +186,7 @@ CANTIDADES = {
 }
 
 
-def _comprobar_fuente(raiz, fila, rel, datos):
+def _comprobar_fuente(raiz, fila, rel, datos, salida):
     """Contrasta con la fusión. La base siempre registra el original firmado."""
     cid, tipo = fila["id"], fila["tipo"]
     sufijo = cid.split("-", 1)[1]
@@ -206,9 +204,19 @@ def _comprobar_fuente(raiz, fila, rel, datos):
             originales = remoto.get("textos", remoto)
             fusion = local.get("textos", local)
             if (not isinstance(originales, dict) or not isinstance(fusion, dict)
-                    or not originales or not originales.keys() <= fusion.keys()
+                    or not originales or not fusion or not (originales.keys() & fusion.keys())
                     or len(datos) > CC.MAX_CATALOGO_JSON):
                 raise ValueError("Falta fusionar el catálogo: " + rel)
+            faltan = originales.keys() - fusion.keys()
+            if faltan:
+                # Solo añade las frases del original ausentes en la edición.
+                for clave in sorted(faltan):
+                    fusion[clave] = originales[clave]
+                combinado = _json(local)
+                if len(combinado) > CC.MAX_CATALOGO_JSON:
+                    raise ValueError("El catálogo combinado excede el límite: " + rel)
+                _escribir(salida, rel, combinado)
+                print(f"{rel}: {len(faltan)} textos originales recuperados")
         return
     if tipo == "mod" and rel == f"data/mods/{sufijo}.pbm":
         local = json.loads(_archivo(raiz, rel[:-4] + ".json").read_bytes())
@@ -225,7 +233,7 @@ def _comprobar_fuente(raiz, fila, rel, datos):
             if not isinstance(local, dict) or not isinstance(remoto, dict) or not remoto.keys() <= local.keys():
                 raise ValueError("Falta fusionar la ficha del pack: " + rel)
             return
-        if nombre == "CREDITOS.txt" or nombre in SONIDOS_PROPIOS:
+        if nombre == "CREDITOS.txt":
             _archivo(raiz, rel)
             return
         if rel.endswith((".ogg", ".flac")) and _archivo(raiz, rel).read_bytes() == datos:
@@ -278,7 +286,7 @@ def _paquete(raiz, salida, fila, ruta, archivos, vistos):
             if cid in EXTRAS:
                 extras[rel] = _incluir(raiz, salida, cid, rel, datos)
             else:
-                _comprobar_fuente(raiz, fila, rel, datos)
+                _comprobar_fuente(raiz, fila, rel, datos, salida)
             archivos[rel] = CC._fila(datos, rel) if rel.endswith(".json") else {"sha256": _sha(datos)}
     if tipo == "idioma":
         prefijo = "data/idiomas/" + cid.split("-", 1)[1] + "/"

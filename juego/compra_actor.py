@@ -5,6 +5,7 @@ import uuid
 from . import ciclo_vida as C, posesion_estado as PE, control_recinto as CR, control_actor as A
 from . import necesidades_npc as N, inventario_npc as I, inventario_lotes as L
 from . import premisas_identidad as PI, negocio_legalidad as NL
+from . import comida_lotes as CL, estres_personas as EP, nucleo_estado as NE
 from .compra import AJ as COCINA
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -135,14 +136,57 @@ def pagar(p, s, presupuesto, permiso):
     return True
 
 
+def _alimento(p, lote):
+    if (not L.valido(p, lote) or not CL.alimento(p, lote) or CL.caducado(p, lote)
+            or lote.get("comida_alterada") is not None):
+        return None
+    info = p.lote_info(lote)
+    return info if info["comestible"] else None
+
+
 def menu_lotes(p, q):
-    """Consulta sin consumir ni retirar productos; los lotes siguen en su dueño."""
-    if PE.actor(p) is not q or not PE.dirigido(p, q) or not N.humano(q):
+    """Una opción consume una unidad de la misma bolsa, nunca de la del espíritu."""
+    if not PE.dirigido(p, q) or not N.humano(q):
         return False
-    textos = [p.lote_txt(lote) if L.valido(p, lote) else tr("Lote de un mod: conservado sin modificar.")
-              for lote in L.guardados(q)] if isinstance(L.guardados(q), list) else [tr("Lote de un mod: conservado sin modificar.")]
-    if not textos:
-        textos = [tr("Este cuerpo no lleva compra.")]
-    p.app.abrir(Menu(p.app, tr("Compra que lleva este cuerpo"), [
-        Opcion(texto, ayuda=tr("Es una consulta. No come, vende ni transfiere este lote.")) for texto in textos], espiritu=True))
+    firma, bolsillo, lotes = PE.firma(p), q.tr_bolsillo, L.guardados(q)
+    cuerpo = C.cuerpo(p, q)["id"]
+
+    def opcion(i, lote):
+        if not L.valido(p, lote):
+            return Opcion(tr("Lote de un mod: conservado sin modificar."))
+        texto, info = p.lote_txt(lote), _alimento(p, lote)
+        if info is None:
+            return Opcion(texto, ayuda=tr("Este lote se conserva. El cuerpo solo puede tomar alimentos y bebidas aptos."))
+        original = copy.deepcopy(lote)
+
+        def consumir():
+            if (not p.app.pila or p.app.pila[-1] is not menu or PE.firma(p) != firma
+                    or not PE.dirigido(p, q) or not p.sis.posesion.autorizada() or NE.miembro(p, q)
+                    or not N.humano(q) or A.inmovil(p, q) or C.cuerpo(p, q)["id"] != cuerpo
+                    or not (CR.pertenece(p, q) or any(a is q for a in N.actores(p)))
+                    or p.j.posesion.datos.get("cuerpo") != cuerpo or q.tr_bolsillo is not bolsillo
+                    or L.guardados(q) is not lotes or i >= len(lotes) or lotes[i] is not lote
+                    or lote != original or _alimento(p, lote) != info):
+                return False
+            N._preparar(p, q)
+            alivio = EP.preparar_alivio(p, q)
+            lote["n"] -= 1
+            if not lote["n"]:
+                lotes.pop(i)
+            q.hambre = max(0., min(100., q.hambre - info["hambre"]))
+            q.sed = max(0., min(100., q.sed - info["sed"]))
+            EP.aliviar_actividad(p, alivio)
+            p.app.cerrar(menu)
+            p.son("beber" if info["bebida"] else "comer", cat="interfaz")
+            p.decir(tr("{nombre} ha tomado {producto}. Hambre {hambre}, sed {sed}.").format(
+                nombre=q.nombre, producto=info["nombre"], hambre=int(q.hambre), sed=int(q.sed)), True)
+            return True
+
+        return Opcion(texto, consumir, ayuda=tr("Pulsa Intro para tomar una unidad con este cuerpo."))
+
+    opciones = ([opcion(i, lote) for i, lote in enumerate(lotes)] if isinstance(lotes, list)
+                else [Opcion(tr("Lote de un mod: conservado sin modificar."))])
+    menu = Menu(p.app, tr("Compra que lleva este cuerpo"),
+                opciones or [Opcion(tr("Este cuerpo no lleva compra."))], espiritu=True)
+    p.app.abrir(menu)
     return True

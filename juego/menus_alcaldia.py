@@ -354,6 +354,8 @@ def _menu_opciones(p, titulo, opciones, elegir, mid=None, vigente=None):
             if app.pila and app.pila[-1] is padre and hasattr(padre, 'refrescar'):
                 padre.refrescar(False)
         def g():
+            if not app.pila or app.pila[-1] is not mr[0]:
+                return
             coste = -p.alc_impacto_arcas(mid, opciones[i]) if mid is not None else 0
             if coste > 0:
                 _confirmar_arcas(p, mid, coste, ejecutar,
@@ -377,7 +379,7 @@ def abrir_asunto(p, mid, asunto, desde_movil=False):
     if par is None:
         return _decir(p, tr('El asunto ya no está pendiente.'), True)
     _, d = par
-    _menu_opciones(p, d['texto'], d['opciones'], lambda i: p.alc_resolver_asunto(mid, hallar()[0], i),
+    _menu_opciones(p, d['texto'], d['opciones'], lambda i: p.alc_resolver_asunto(mid, hallar()[0], i, asunto),
                    mid=mid, vigente=lambda: hallar() is not None)
 
 

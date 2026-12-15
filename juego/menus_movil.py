@@ -186,13 +186,13 @@ def movil(p, aparato="movil", enchufe=None):
                     p.gps_a_lugar(l, elegido=True)
 
             if m.get("explicacion"):
-                texto = tr("Explicación: {titulo}. {txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"]))
+                texto = tr("Explicación: {titulo}. {txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"], m))
                 ayuda = tr("Pulsa Intro para leerla ahora. No es una misión: no hay que ir a ningún sitio ni hacer nada. Al llegar al final cuenta como hecha.")
             elif m.get("tutorial") and m["id"] != "tut01":
-                texto = tr("Tutorial: {titulo}. {txt} {mision_vehiculo_txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"]), mision_vehiculo_txt=p.mision_vehiculo_txt(m)).rstrip()
+                texto = tr("Tutorial: {titulo}. {txt} {mision_vehiculo_txt}").format(titulo=m["titulo"], txt=p.txt(m["resumen"], m), mision_vehiculo_txt=p.mision_vehiculo_txt(m)).rstrip()
                 ayuda = tr("Pulsa Intro para empezarlo ahora, estés donde estés. Si estás lejos de donde se hace, el tutorial te lleva allí él mismo.")
             else:
-                texto = f"{m['titulo']}. {p.txt(m['resumen'])} {p.mision_vehiculo_txt(m)}".strip()
+                texto = f"{m['titulo']}. {p.txt(m['resumen'], m)} {p.mision_vehiculo_txt(m)}".strip()
                 ayuda = tr("Pulsa Intro para marcar el lugar en el GPS.")
             return Opcion(f"{texto} {donde}", elegir, ayuda=ayuda)
 
@@ -311,7 +311,7 @@ def movil(p, aparato="movil", enchufe=None):
         def fila(m, l):
             nota = tr(", saltada") if m["id"] in p.saltadas else ""
             donde = p.nombre_lugar(l) if l and l.mapa in p.mapas else tr("Localidad no disponible")
-            return Opcion(f"{m['titulo']}{nota}. {donde}. {p.txt(m.get('resumen', ''))}", repetir(m),
+            return Opcion(f"{m['titulo']}{nota}. {donde}. {p.txt(m.get('resumen', ''), m)}", repetir(m),
                           ayuda=tr("Intro para jugar esta misión que te saltaste. Si la acabas, cobras la recompensa que quedó pendiente; la historia no cambia.") if nota
                           else tr("Intro para volver a jugar esta misión. Repetirla no da recompensa ni cambia la historia."))
 

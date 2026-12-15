@@ -254,12 +254,6 @@ def depende(quien, texto):
     return bool(_DANI.search(texto)), bool(genero._MARCA.search(texto)), quien == PROTA or (not i18n.es_origen() and i18n.original(quien) == "Dani")
 
 
-def idioma_de_ruta(ruta):
-    """El idioma de la carpeta de historia de una grabación (historia_principal_en: en). None si no lo dice."""
-    rel = os.path.relpath(ruta, carpeta())
-    return idioma_de_carpeta(rel.split(os.sep)[0]) if not rel.startswith("..") else None
-
-
 def texto_grabado(texto, cod):
     """La frase de los datos (en el idioma del juego) en el idioma en que está grabada: así se sabe si la grabación de
     ese idioma cambia con el nombre o con el género del protagonista."""

@@ -30,7 +30,6 @@ from .i18n import tr
 from . import ediciones_frente
 import math
 import random
-from types import SimpleNamespace
 
 from .trucos_ajustes import AJ
 from .entidades import Vehiculo

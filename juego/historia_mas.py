@@ -181,7 +181,7 @@ class HistoriaMas(Subsistema):
         return [{"nombre": h["nombre"], "genero": "m" if h.get("genero") in ("m", "f") else "h", "id": h.get("id")}
                 for h in p.fam_hijos() if h.get("nombre") and not h.get("tutela")
                 and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente"))
-                and (p.fam_es_adulto(h) or set(h) <= {"nombre", "genero"})]
+                and p.fam_es_adulto(h)]
 
     def pasar_testigo(self, c):
         """Sigues como tu hija o tu hijo: deja de ser tu hijo, y sus hermanos son tus hermanos (familia_prota.al_relevo)."""
@@ -190,6 +190,12 @@ class HistoriaMas(Subsistema):
             return tr("Esa persona ya no está disponible.")
         h = next(h for h in p.fam_hijos() if h.get("id") == c["id"] and h.get("nombre") == c["nombre"])
         p.fam()["hijos"].remove(h)
+        otro = h.get("pareja")
+        if otro and otro != j.pareja and isinstance(j.relaciones.get(otro), dict):
+            r = j.relaciones[otro]
+            r.update(estado="conocida", parentesco="progenitor")
+            for k in p.ROMANCE:
+                r.pop(k, None)
         if j.pareja:
             r = j.relaciones.get(j.pareja)
             if isinstance(r, dict):

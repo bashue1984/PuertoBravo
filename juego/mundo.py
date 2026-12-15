@@ -1057,8 +1057,6 @@ def cargar_datos(con_mods=True, traducir=True):
         d["errores_mods"] += choques.frases(d["mapas"])
     flota_local.instalar(d)
     comunidades_datos.instalar(d)
-    d["errores_mods"] += tipos_lugar.revisar(d)
-    d["errores_mods"] += categorias_lugar.revisar(d)
     for c in d["mapas"]:
         if not isinstance(c, dict):
             continue

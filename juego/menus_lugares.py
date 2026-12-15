@@ -639,7 +639,9 @@ def nautica(p, l):
 
 def _comprar_en_exposicion(p, l, menu, mo):
     def f():
-        if p.pagar(int(mo["precio"])):
+        mk = p.sis.mercado_precios
+        n, aid = mk.precio_compra("vehiculo", l, mo["id"], int(mo["precio"]))
+        if mk.confirmar(aid, n) and p.pagar(n):
             x, y, d = p.mundo.plaza_junto_a(l)
             v = p.crear_vehiculo(mo["id"], x, y, d, None)
             v.propio = True
@@ -789,7 +791,7 @@ def banco(p, l):
         ops.append(Opcion(TEXTO_GOLPE, preparar_golpe, ayuda=AYUDA_GOLPE))
     ops += p.sis.golpes_red.opciones_local(l, Opcion)        # en un servidor, el golpe grande con tu grupo o tu banda (golpes_red.py)
     if not p.en_servidor:
-        ops.insert(12, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
+        ops.insert(13, Opcion(lambda: tr("Créditos, hipotecas y obligaciones. ") + mh.banco_txt(p), lambda: mh.menu_banco(p, l),
                              ayuda=tr("Pedir un crédito personal, ver tus cuotas y liquidarlas, y consultar lo que te van a cobrar de facturas e impuestos. "
                                    "Lo que te prestan depende de tu prestigio, de tus ingresos estables y de tus antecedentes.")))
         ops[14:14] = p.sis.vida_mas.opciones_seguros()

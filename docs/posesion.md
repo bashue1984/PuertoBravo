@@ -9,7 +9,8 @@ identity, memories, progression and account.
 Activate Spirit powers, select an eligible adult and choose Possess selected
 person from Spirit and reincarnation. This checkpoint supports ordinary outdoor
 civilians, enemies, gang members and police who have no competing controller.
-Mission roles, network actors, interiors, passengers and travel remain excluded.
+Start outdoors on foot. Mission roles, network actors and people who already
+have another controller remain unavailable.
 
 Use arrows to walk, Shift to run with the body's finite stamina, Q to select,
 Space to attack and Enter to pick up nearby money, ammunition for the current
@@ -74,10 +75,16 @@ the actual body and inventory. Rebinding waits until the new Partida is active,
 then requires exactly one matching saved actor. Invalid or unsupported contexts
 return safely to spirit without creating or reviving a body.
 
-Vehicle control, interior travel, cross-map/era control and special controllers
-remain pending. Entering an unsupported context ends this checkpoint's hosted
-view without removing a core member's blessing or autonomy. Native acceptance
-must cover every added context before possession can be called complete.
+Use M to enter an open building or check groceries. Press Enter on suitable
+food or drink to use one serving. See [Grocery checkout](possession-shopping.md).
+
+On foot, stand by an open train station and choose **Travel by train with this
+body** from M. Each ticket costs the normal fare from the body's cash and
+advances the game clock by half an hour per hop. Strikes and a search for that
+person prevent boarding. The spirit normally emerges where the passenger is
+released. See [Flying with a body](posesion-vuelo-local.md) for the flight
+return rule. Both kinds of trip stay within the current era. A service that
+cannot safely leave the current map prevents departure without charging you.
 
 The posesion data section and editor form configure running speed, stamina
 cost/recovery, turning and selection range. Ordinary world physiology and
