@@ -5,7 +5,7 @@ import random
 
 from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
-from .trucos import AJ
+from .trucos_ajustes import AJ
 from . import posesion_estado as PE
 
 

@@ -39,9 +39,10 @@ def _leer_f1(robot, menu, opcion, fugas_encontradas=None):
     dicho = robot.app.voz.registro
     assert len(dicho) == 1, (opcion.texto, dicho)
     assert dicho[0] == palabras.pulir(genero.resolver(ayuda)), (opcion.texto, ayuda, dicho)
-    # «Cafés» y «órdago» son préstamos conservados por el catálogo inglés.
+    # «Cafés», «órdago» y el nombre del juego «chinchón» se conservan en inglés.
     muestra = re.sub(r"\bcafés\b", "cafes", dicho[0])
     muestra = re.sub(r"\bórdago\b", "all-in bet", muestra)
+    muestra = re.sub(r"\bchinchón\b", "Chinchon", muestra, flags=re.IGNORECASE)
     malas = fugas.fugas(muestra)
     if fugas_encontradas is not None:
         fugas_encontradas.extend((opcion.texto, frase) for frase in malas)
@@ -146,7 +147,7 @@ def test_control_negativo_f1_detecta_catalogo_perdido(robot, monkeypatch, cambio
     originales = [es for es, en in catalogo.items() if en == ayuda]
     assert originales and all(es != ayuda for es in originales)
     if clave == "movimiento_vehiculo":
-        fragmento = json.loads((Path(i18n.carpeta("en")) / "mods" / "conduccion_cardinal.json").read_text(encoding="utf-8"))["textos"]
+        fragmento = json.loads((Path(i18n.carpeta("en")) / "mods" / "movimiento_medios.json").read_text(encoding="utf-8"))["textos"]
         assert any(es in fragmento for es in originales), "La ayuda debe estar cubierta por un fragmento"
     for es in originales:
         if cambio == "ausente":

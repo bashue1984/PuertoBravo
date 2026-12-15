@@ -5,6 +5,7 @@ import math
 import pygame
 import pytest
 
+from juego import realismo_vehiculos as RV
 from pruebas.test_caja_clientes import llegar
 from pruebas.test_interiores_fisicos import preparar, abrir, caminar, elegir
 from pruebas.test_rutinas_vehiculos import conducir, hasta, reales
@@ -50,6 +51,14 @@ def propietario(robot, ident, local, modelo):
 
 @pytest.mark.parametrize("caso", PANADERIAS)
 def test_viaje_completo_compra_fisica_y_regreso_al_mismo_coche(robot, caso):
+    _ida_y_vuelta(robot, caso)
+
+
+def test_pinchazo_al_volver_de_sorrentino_espera_y_reanuda_la_misma_ruta(robot):
+    _ida_y_vuelta(robot, PANADERIAS[0], pinchar=True)
+
+
+def _ida_y_vuelta(robot, caso, pinchar=False):
     p, l, s, r, q, v = propietario(robot, *caso)
     antes, cuerpo, coche = q.dinero, r["cuerpo"], r["vehiculo"]
     cartera, litros = p.j.dinero, p.litros(v)
@@ -58,13 +67,23 @@ def test_viaje_completo_compra_fisica_y_regreso_al_mismo_coche(robot, caso):
     assert not s._paso_puerta(r["plaza"], l.x, l.y)
     escena = abrir(robot, p, l)
     caja = p.sis.interiores_fisicos.caja
+
     class Viaje:
         def __repr__(self):
-            return repr((r.get("fase"), r.get("ruta"), r.get("plaza"), (v.x, v.y, getattr(v, "vel", 0)), (q.x, q.y),
-                         (l.x, l.y), q.necesidades_npc, q in escena.gente, v.plaza, escenario()))
-    def escenario():
-        return (p.mundo.id, p.dia, p.reloj, type(p.app.pila[-1]).__name__)
-    hasta(robot, lambda: q in escena.gente and caja.esperando(q), diagnostico=Viaje())
+            return repr({
+                "fase": r.get("fase"), "ruta": r.get("ruta"), "plaza": r.get("plaza"),
+                "coche": (v.x, v.y, v.dir, v.vel, v.ia, v.plaza), "dueno": (q.x, q.y, q.estado),
+                "al_volante": getattr(v, "conductor", None) is q, "pasajero": q in v.pasajeros,
+                "gasolina": getattr(v, "litros", None), "salud": v.salud,
+                "averias": [k for k in RV.BOOLEANOS if getattr(v, k, False)],
+                "asistencia": (getattr(v, "_rv_servicio", None), getattr(v, "rv_asistencia", None)),
+                "frenos": (p._obstaculo(v), p._piloto_gente(v), p._semaforo_rojo(v)) if p.mundo is escena.mundo.origen else None,
+                "tienda": (l.x, l.y, q in escena.gente), "compra": q.necesidades_npc,
+                "mundo": (p.mundo.id, p.dia, p.reloj, type(p.app.pila[-1]).__name__),
+            })
+
+    viaje = Viaje()
+    hasta(robot, lambda: q in escena.gente and caja.esperando(q), diagnostico=viaje)
     assert v.conductor is None and v.plaza in p.plazas_activas and p.litros(v) < litros
     assert q.dinero == antes and not q.necesidades_npc.get("pagado")
     llegar(robot, escena, q, caja)
@@ -72,14 +91,44 @@ def test_viaje_completo_compra_fisica_y_regreso_al_mismo_coche(robot, caso):
     assert math.dist(escena.posiciones[q], (destino["x"], destino["y"])) <= 2.1
     coste = q.necesidades_npc["pagado"]
     assert coste > 0 and not caja.cobrar(escena)
-    hasta(robot, lambda: r["fase"] == "volver_coche")
+    hasta(robot, lambda: r["fase"] == "volver_coche", diagnostico=viaje)
     assert v.conductor is q and v.pasajeros == [q] and q not in p.personas
-    hasta(robot, lambda: r["vueltas"] == 1)
+    km, gasolina = v.km, p.litros(v)
+    salida = v.x, v.y
+    if pinchar:
+        hasta(robot, lambda: v.vel > 4 and not getattr(v, "pinchada", False), diagnostico=viaje)
+        p.pinchar(v)
+        lugar, plaza = (v.x, v.y), r["plaza"]["id"]
+        robot.frames(1, dt=.05)
+        assert RV.danado(p, v) and v._rv_servicio == "rueda" and v.vel == 0, viaje
+        espera, reserva = v.rv_asistencia, p.litros(v)
+        robot.frames(100, dt=.05)
+        assert 0 < v.rv_asistencia < espera and p.litros(v) == reserva
+        assert (v.x, v.y) == lugar and r["fase"] == "volver_coche" and r["vueltas"] == 0
+        assert v.conductor is q and v.pasajeros == [q] and p.plazas_activas[plaza] is v
+        hasta(robot, lambda: not getattr(v, "_rv_servicio", None), pasos=650, diagnostico=viaje)
+        assert not v.pinchada and v.rv_asistencia == 0 and (v.x, v.y) == lugar
+        assert r["plaza"]["id"] == plaza and v.conductor is q and v.pasajeros == [q]
+    hasta(robot, lambda: r["vueltas"] == 1, diagnostico=viaje)
     assert r["fase"] == "reposo" and v.plaza in p.plazas_activas
+    assert v.km > km and p.litros(v) < gasolina and math.dist(salida, (v.x, v.y)) > 10
+    assert v.plaza == r["plaza"]["id"] and v.dist(r["plaza"]["x"], r["plaza"]["y"]) < 1
     assert q in p.personas and q not in v.pasajeros and reales(p, cuerpo) == [q]
     assert q.dinero == q.tr_bolsillo["dinero"] == antes - coste
     assert q.necesidades_compras == 1 and s.propietario(v) is r and v._rv_id == coche
     assert p.j.dinero == cartera and p.app.pila[-1] is escena
+
+
+def test_la_asistencia_no_autoriza_coger_un_coche_danado_ni_elimina_otros_danos(robot):
+    p, _, s, r, q, v = propietario(robot, *PANADERIAS[0])
+    p.pinchar(v)
+    assert RV.danado(p, v) and not s._libre_coche(v, q)
+    p.pasar_revision(v)
+    conducir(robot, r)
+    v.rv_averiado = True
+    assert RV.danado(p, v) and s._libre_coche(v, q)
+    v.salud -= 1
+    assert not s._libre_coche(v, q)
 
 
 @pytest.mark.parametrize("caso", PANADERIAS)

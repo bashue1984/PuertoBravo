@@ -43,11 +43,17 @@ def ruedas(v):
     return not (m.get("barco") or m.get("vuela") or m.get("ferroviario"))
 
 
-def danado(p, v):
+def danado(p, v, *, en_asistencia=False):
+    # El conductor de una ruta en marcha espera a npc_motor, que atiende
+    # estas dos averías incluso desde el primer fotograma del pinchazo.
+    exentos = ("viaje_npc", "vista_npc")
+    if (en_asistencia and p.cfg["averias"] and (getattr(v, "pinchada", False) or getattr(v, "rv_averiado", False))
+            and actor(p, v)):
+        exentos += ("pinchada", "rv_averiado")
     t = getattr(p, "trabajo", None)
     auxilio = isinstance(t, dict) and t.get("fase") == "averia" and t.get("objetivo") is v
-    return (v.salud < v.salud_max or v.ardiendo >= 0 or any(getattr(v, k, False) for k in BOOLEANOS if k not in ("viaje_npc", "vista_npc"))
-            or auxilio)
+    return (v.salud < v.salud_max or v.ardiendo >= 0 or auxilio
+            or any(getattr(v, k, False) for k in BOOLEANOS if k not in exentos))
 
 
 def consentimiento(p, v):

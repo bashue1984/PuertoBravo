@@ -261,13 +261,15 @@ class RutinasVehiculos(Subsistema):
         return [list(t) for t in self.p.mundo.ruta(q.x, q.y, x, y)] or [[x, y]]
 
     def _libre_coche(self, v, q):
+        al_volante = (getattr(v, "ia", None) == "rutina" and getattr(v, "conductor", None) is q
+                      and q in getattr(v, "pasajeros", ()))
         return (v is not None and v in self.p.vehiculos and not v.muerto and v is not self.p.j.veh
                 and not VA.controlado(self.p, v) and not getattr(v, "id_red", None)
                 and not getattr(v, "propio", False) and not getattr(v, "mio", False)
                 and getattr(v, "conductor", None) in (None, q)
                 and all(a is q for a in getattr(v, "pasajeros", ()))
                 and (not v.ocupado or q in getattr(v, "pasajeros", ()))
-                and v.ardiendo < 0 and not RV.danado(self.p, v)
+                and v.ardiendo < 0 and not RV.danado(self.p, v, en_asistencia=al_volante)
                 and not (self.p.gasta(v) and self.p.litros(v) <= 0))
 
     def _subir(self, r, q, v):
@@ -347,7 +349,8 @@ class RutinasVehiculos(Subsistema):
         if RV.activo(p):
             for v, x, y in antes:
                 metros = math.hypot(v.x - x, v.y - y)
-                if self.conserva_coche(v) and metros <= max(100., v.modelo["vel_max"] * dt * 4):
+                if (self.conserva_coche(v) and not getattr(v, "_rv_servicio", None)
+                        and metros <= max(100., v.modelo["vel_max"] * dt * 4)):
                     RV._anotar(p, v, metros, dt)
 
     def paso(self, minutos, dt):

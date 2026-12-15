@@ -14,6 +14,8 @@ RAIZ = Path(__file__).resolve().parents[1]
     "import sys; from juego import areas_catalogo; assert 'juego.areas_servicio' not in sys.modules",
     "import sys; from juego import comercio_catalogo; assert 'juego.areas_servicio' not in sys.modules; "
     "assert 'juego.ciclo_vida' not in sys.modules",
+    "import sys; from juego import trucos_armas, trucos_ajustes; "
+    "assert trucos_armas.AJ is trucos_ajustes.AJ; assert 'juego.trucos' not in sys.modules",
     "from herramientas import generar_datos; assert callable(generar_datos.generar_docs)",
 ])
 def test_catalogos_y_generador_arrancan_sin_precargar_partida(codigo):

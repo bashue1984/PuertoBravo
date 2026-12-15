@@ -219,6 +219,28 @@ def test_carretera_autobus_y_mar(robot):
     assert "Isla Tortuga" in " ".join(robot.app.voz.registro[-60:])
 
 
+def test_guardia_del_hospital_permite_seguir_y_salir_por_teclado(robot):
+    p = ayudas.partida(robot, horarios="nada", rescates_graves="normal", suenos_noche="no")
+    p.reloj = 11 * 60
+    l = p.lugares["hospital"]
+    p.teletransportar(l.x, l.y)
+    menus_juego.lugar(p, l)
+    antes = p.j.emergencias.rescates
+    ayudas.elegir(robot, "Hacer una guardia de emergencias")
+    escena = p.app.pila[-1]
+    assert escena is not p and not isinstance(escena, Menu)
+    robot.tecla(pygame.K_ESCAPE)
+    pausa = p.app.pila[-1]
+    assert isinstance(pausa, Menu) and not pausa.escapable
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is pausa and p.j.emergencias.rescates == antes
+    ayudas.elegir(robot, "Seguir en el rescate")
+    assert p.app.pila[-1] is escena
+    robot.tecla(pygame.K_ESCAPE)
+    ayudas.elegir(robot, "Salir ya")
+    assert escena.hecho and p.app.pila[-1] is p and p.j.emergencias.rescates == antes + 1
+
+
 def test_comercios(robot):
     p = robot.nueva_partida()
     j = p.j
@@ -231,6 +253,9 @@ def test_comercios(robot):
     # con sus clientes, sin que una escena aleatoria sustituya al menú del local.
     p.cfg["suenos_noche"] = "no"
     p.cfg["sucesos"] = False
+    # La guardia hospitalaria abre su propia escena y exige decidir si se abandona.
+    # Sus dos salidas se prueban arriba con la guardia activada.
+    p.cfg["rescates_graves"] = "no"
     tienda = p.lugares["nautica_pb"]
     p.teletransportar(tienda.x, tienda.y)
     menus_juego.lugar(p, tienda)

@@ -344,10 +344,11 @@ def test_el_asalto_al_almacen_de_pruebas_borra_lo_que_tienen_de_ti(robot):
     assert "Espera al" in robot.dicho()[-300:] and not cm["pruebas"][1].get("limpia")
 
 
-def test_si_sale_mal_te_buscan_y_se_suma_un_cargo_y_el_furgon_de_tu_causa(robot):
+def test_si_sale_mal_te_buscan_y_se_suma_un_cargo_y_el_furgon_de_tu_causa(robot, monkeypatch):
     p = _p(robot, justicia_carcel=True)
     p.cm()["pruebas"].append({"id": 1, "tipo": "huellas", "donde": "la joyería", "dia": p.dia, "hallada": True})
-    T.AJ.n["golpe_sigilo_pct"], T.AJ.n["golpe_por_miembro"] = 0, 0
+    monkeypatch.setitem(T.AJ.n, "golpe_sigilo_pct", 0)
+    monkeypatch.setitem(T.AJ.n, "golpe_por_miembro", 0)
     _tratos(robot)
     elegir(robot, "Asaltar el almacén de pruebas")
     elegir(robot, "De noche y sin ruido")
@@ -358,7 +359,9 @@ def test_si_sale_mal_te_buscan_y_se_suma_un_cargo_y_el_furgon_de_tu_causa(robot)
     # una causa con pruebas, esperando juicio en libertad: el furgón
     p.jus()["causa"] = {"id": 1, "dia": p.dia, "nivel": 3, "cargos": [], "pruebas": ["Tus huellas en la joyería."], "testigos": [], "fianza": 0,
                         "situacion": "libertad", "juicio": p.dia + 3, "abogado": "oficio", "juez": "", "juzgado": "", "fiscal": "", "pagada": 0}
-    T.AJ.n["furgon_pct"] = 100
+    # El porcentaje real está limitado a 95. Fijar solo la tirada de este subsistema.
+    monkeypatch.setitem(T.AJ.n, "furgon_pct", 95)
+    monkeypatch.setattr(T._AZAR, "random", lambda: 0.5)
     _tratos(robot)
     elegir(robot, "Emboscar el furgón que lleva tus pruebas al juzgado")
     assert p.jus_causa()["pruebas"] == [] and p.j.puntos_busqueda >= UMBRAL[T.AJ.entero("furgon_busqueda") - 1]
