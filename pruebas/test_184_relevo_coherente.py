@@ -2,10 +2,11 @@
 edad y su aspecto (sin las heridas, las adicciones, el cansancio, la ropa sucia ni los antecedentes de quien murió), deja de
 estar por la ciudad como alguien aparte (ni en el chiringuito ni en tus contactos), quien era su pareja ya no lo es y quien
 murió queda como recuerdo con su duelo. Lo heredado según el testamento se conserva. Con «Al morir con muerte permanente»
-en preguntar, un menú deja elegir: seguir como el heredero, una partida nueva o terminar con el resumen de la vida."""
+en preguntar, eliges entre el heredero y el hospital. Sin heredero, vuelves al hospital en el mismo mundo."""
+import pygame
 import pytest
 
-from juego import config, genero, opciones_dep as dep
+from juego import ciclo_vida as C, config, familia as F, genero, opciones_dep as dep
 from juego.menus import Dialogo, Menu
 from ayudas.menus import cambiar_opcion
 
@@ -24,7 +25,6 @@ def _partida(robot, gen="h", **opciones):
 
 
 def _hijo_adulto(p, nombre="Mateo", sexo="h"):
-    from juego import familia as F
     return p.fam_nacer(nombre, sexo=sexo, edad=p.fam_dias_para(F.ETAPAS[-1]["edad_desde"]) + 1)
 
 
@@ -53,6 +53,7 @@ def _vida_dura(p):
     j.carne_puntos = 0
     j.contrato = {"empleo": "taxi"}
     j.ropa = "traje manchado"
+    C.cuerpo(p)["edad_dias"] = 71 * C.ANIO
     p.mv()["edad"] = 71
     p.mv()["ropa"] = {"m": {"sangre": 80}, "g": 90}
     vp = p.vp()
@@ -69,11 +70,12 @@ def _dialogo(robot):
 
 # ====================================================================== la opción
 def test_la_opcion(robot):
-    assert config.POR_DEFECTO["muerte_permanente_relevo"] == "preguntar"
+    assert config.POR_DEFECTO["muerte_permanente_relevo"] == "heredero"
     assert config.OPCIONES["muerte_permanente_relevo"] == ["preguntar", "heredero"]
     assert "muerte_permanente_relevo" in dep.FOTO
     r = cambiar_opcion(robot, "muerte_permanente_relevo", con={"muerte_permanente": True})
-    assert r.antes == "preguntar" and r.despues == "heredero"
+    assert r.antes == "heredero" and r.despues == "preguntar"
+    assert robot.app.cfg["muerte_permanente_relevo"] == "heredero"
 
 
 # ====================================================================== la pareja sigue: es otra persona
@@ -107,6 +109,7 @@ def test_sigue_tu_pareja_con_su_salud_su_edad_y_su_aspecto(robot):
     assert all(x["id"] != "lucia" for x in p.dato_adulto("personas"))
     assert j.pareja == "" and j.convive == "" and "lucia" not in j.relaciones
     # quien murió es un recuerdo, con su duelo
+    assert p.mv()["antepasados"][-1]["edad"] == 71
     assert p.mv()["antepasados"][-1]["nombre"] == "Dani Roca" and p.mv()["duelo"]["difunto"] == "Dani Roca"
     dicho = _dialogo(robot)
     assert "Ahora eres Lucía" in dicho and "Tu salud es tuya" in dicho and "Heredas" in dicho
@@ -144,62 +147,85 @@ def test_partida_guardada_tras_el_relevo(robot):
 
 # ====================================================================== el menú al morir
 def _menu_muerte(robot, p):
+    p.j.salud = 0.0
     p.morir()
-    assert isinstance(robot.app.pila[-1], Dialogo)
-    while isinstance(robot.app.pila[-1], Dialogo):
-        robot.app.pila[-1]._fin()
     m = robot.app.pila[-1]
     assert isinstance(m, Menu) and not m.escapable
+    assert m is p._continuacion_menu and m.titulo == "¿Cómo continúa tu vida?"
+    assert m.opciones[-1].texto == "Despertar en el hospital con dieciocho años"
+    assert m.opciones[0].texto in robot.dicho()
     return m
 
 
 def test_preguntar_y_seguir_como_el_heredero(robot):
-    p = _partida(robot)
+    p = _partida(robot, muerte_permanente_relevo="preguntar")
     _con_pareja(p)
     _vida_dura(p)
     m = _menu_muerte(robot, p)
     textos = [o.texto for o in m.opciones]
     edad = p.persona_social("lucia")["edad"]
-    assert textos == [f"Seguir como Lucía: tu pareja, mujer de {edad} años", "Empezar una partida nueva", "Terminar con el resumen de tu vida"]
+    assert textos == [f"Continuar como Lucía, tu pareja, mujer de {edad} años", "Despertar en el hospital con dieciocho años"]
     assert all(o.ayuda for o in m.opciones)
     assert p.j.nombre == "Dani"                                    # hasta que eliges, nada cambia
-    m.opciones[0].accion()
+    robot.tecla(pygame.K_RETURN)
     assert p.j.nombre == "Lucía" and p.j.salud == 100.0
     assert "Ahora eres Lucía" in _dialogo(robot)
     robot.saltar_dialogos()
     assert robot.app.pila[-1] is p
 
 
-def test_preguntar_y_empezar_una_partida_nueva(robot):
-    p = _partida(robot)
-    _con_pareja(p)
-    m = _menu_muerte(robot, p)
-    m.opciones[1].accion()
+def _comprobar_hospital(robot, p, anterior):
+    assert "Horas después despiertas" in _dialogo(robot)
     robot.saltar_dialogos()
-    cima = robot.app.pila[-1]
-    assert robot.app.partida is None
-    assert isinstance(cima, Menu) and cima.titulo == "Elige tu personaje"
+    assert robot.app.partida is p and robot.app.pila[-1] is p and not p.transicion
+    assert getattr(p, "_continuacion_menu", None) is None
+    assert C.cuerpo(p)["id"] != anterior and C.edad(p) == p.vs_edad() == 18
+    assert p.j.salud == p.j.salud_max and p.j.stats["muertes"] == 1
+    assert (p.j.nombre, p.j.apellido) == ("Dani", "Roca")
 
 
-def test_preguntar_sin_heredero(robot, monkeypatch):
-    p = _partida(robot)
-    vuelta = []
-    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: vuelta.append(1))
-    m = _menu_muerte(robot, p)
-    assert [o.texto for o in m.opciones] == ["Empezar una partida nueva", "Terminar con el resumen de tu vida"]
-    m.opciones[-1].accion()
-    assert "Una vida de" in _dialogo(robot)
-    robot.saltar_dialogos()
-    assert vuelta
-
-
-def test_sin_muerte_permanente_todo_como_antes(robot):
-    p = _partida(robot, muerte_permanente=False)
+def test_preguntar_y_despertar_en_el_hospital_con_pareja(robot):
+    p = _partida(robot, muerte_permanente_relevo="preguntar")
     _con_pareja(p)
+    anterior = C.cuerpo(p)["id"]
+    p.j.dinero, p.j.banco = 1800, 2500
+    coste = min(p.j.dinero, p.precio("hospital_urgencias", 150))
+    m = _menu_muerte(robot, p)
+    assert len(m.opciones) == 2 and m.opciones[0].texto.startswith("Continuar como Lucía")
+    robot.tecla(pygame.K_END)
+    robot.tecla(pygame.K_RETURN)
+    _comprobar_hospital(robot, p, anterior)
+    assert (p.j.dinero, p.j.banco) == (1800 - coste, 2500)
+    assert p.j.pareja == p.j.convive == "lucia" and p.persona_social("lucia") is not None
+    # Al volver del hospital no puede ejecutarse la antigua opción de heredar.
+    nuevo = C.cuerpo(p)["id"]
+    m.opciones[0].accion()
+    assert C.cuerpo(p)["id"] == nuevo and p.j.pareja == "lucia" and p.j.stats["muertes"] == 1
+
+
+def test_preguntar_sin_heredero_conserva_partida(robot, monkeypatch):
+    p = _partida(robot, muerte_permanente_relevo="preguntar")
+    monkeypatch.setattr(robot.app, "volver_al_menu", lambda: pytest.fail("La historia continúa"))
+    monkeypatch.setattr(robot.app, "empezar_partida", lambda *a, **k: pytest.fail("No se reinicia la partida"))
+    anterior = C.cuerpo(p)["id"]
+    p.completadas.append("historia_ya_completada")
     p.j.salud = 0.0
     p.morir()
+    _comprobar_hospital(robot, p, anterior)
+    assert "historia_ya_completada" in p.completadas
+
+
+def test_sin_continuacion_por_testamento_no_se_aplica_el_relevo_automatico(robot):
+    p = _partida(robot, muerte_permanente=False, muerte_permanente_relevo="heredero")
+    _con_pareja(p)
+    anterior = C.cuerpo(p)["id"]
+    m = _menu_muerte(robot, p)
+    assert len(m.opciones) == 2 and m.opciones[0].texto.startswith("Continuar como Lucía")
     assert p.j.nombre == "Dani" and p.j.pareja == "lucia" and p.persona_social("lucia") is not None
-    robot.saltar_dialogos()
+    robot.tecla(pygame.K_END)
+    robot.tecla(pygame.K_RETURN)
+    _comprobar_hospital(robot, p, anterior)
+    assert p.j.pareja == "lucia" and p.persona_social("lucia") is not None
 
 
 def test_la_gente_de_quien_murio_no_es_la_tuya(robot):

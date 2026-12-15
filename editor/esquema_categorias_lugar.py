@@ -1,64 +1,61 @@
-"""Formularios para los grupos y los tipos de la L. Issues 188 y 189.
-Adaptación de Puerto Bravo de Héctor J. Benítez Corredera y colaboradores,
-hxebolax/PuertoBravo, 2550d60e, CC BY-NC 4.0. Edición comunitaria.
+"""Esquema del editor para los grupos de la lista de lugares (issues 188 y 189: juego/categorias_lugar.py).
+
+- La sección «categorias_lugar» (Grupos de la lista de lugares), con su formulario y su pestaña «Dónde vale».
+- En un lugar y en un tipo de lugar de un mod, el campo «categoria»: el grupo donde sale, en vez del de su tipo.
 """
-from juego import categorias_lugar, tipos_lugar
 from juego.i18n import tr
-from .esquema_infancia import c
+from juego import categorias_lugar
+from . import esquema_ambito
 
 
-def declarados(cat, mod):
-    extra = {}
-    for origen in (cat.base if cat else {}, mod.secciones if mod else {}):
-        for e in tipos_lugar.entradas(origen):
-            t = str(e["tipo"]).strip()
-            extra[t] = tr("{tipo}, menú de {menu}").format(tipo=e.get("nombre") or t, menu=tipos_lugar.menu_de(e) or "?")
-    return sorted(extra.items())
+def c(k, e, t="texto", ayuda="", **kw):
+    d = {"k": k, "e": e, "t": t, "ayuda": ayuda}
+    d.update(kw)
+    return d
 
 
-def _ambito():
-    return [c("mapas", tr("Solo en estas localidades"), "refs", ref="mapa"),
-            c("epocas", tr("Épocas, un año por línea o presente"), "textos"),
-            c("perfil", tr("Solo en localidades con este perfil"))]
+FILTROS = [("", tr("Ninguno: los lugares de sus tipos")), ("todos", tr("Todos los lugares de la localidad")),
+           ("propio", tr("Los tuyos: tus casas y negocios, y la casa de tu pareja")), ("nuevo", tr("Los que aún no has visitado")),
+           ("venta", tr("Casas y negocios en venta, que no son tuyos")),
+           ("otros", tr("Los que no salen en ningún grupo de tipos"))]
 
 
-def _categoria():
-    return c("categoria", tr("Grupo en la lista de lugares"), "ref", ref="categoria_lugar",
-             ayuda=tr("Elige un grupo de tipos para sustituir al habitual. Los filtros de propiedad y visitas se conservan."))
+def campo_grupo(ayuda):
+    return c("categoria", tr("Grupo en la lista de lugares"), "ref", ayuda, ref="categoria_lugar")
 
 
-def aplicar(esquemas, secciones, tipos):
-    servicios = [("biblioteca", tr("Biblioteca")), ("universidad", tr("Universidad")), ("estadio", tr("Estadio"))]
-    tipos.extend(s for s in servicios if s[0] not in dict(tipos))
-    campos = esquemas["lugar"]["campos"]
-    next(cp for cp in campos if cp["k"] == "tipo")["mas"] = declarados
-    campos.append(_categoria())
-    esquemas["mapa"]["campos"].append(c("perfil", tr("Perfil de la localidad")))
-    esquemas["tipo_lugar_mod"] = dict(titulo=tr("Tipo de lugar del mod"),
-        resumen=lambda d: d.get("nombre") or d.get("tipo", ""), campos=[
-            c("tipo", tr("Tipo de lugar"), req=True),
-            c("nombre", tr("Nombre")),
-            c("menu", tr("Menú que abre"), "opcion", ops=list(tipos), req=True, defecto="monumento"),
-            c("servicio", tr("Servicio adicional"), "opcion", ops=[("", tr("Ninguno"))] + servicios),
-            c("prioridad", tr("Prioridad"), "entero", defecto=0),
-            c("surtido", tr("Tipo de tienda de comida"), "ref", ref="tipo_tienda"),
-            c("carta", tr("Carta de comida"), "ref", ref="carta"),
-            c("campos_requeridos", tr("Campos obligatorios del lugar, uno por línea"), "textos"),
-            _categoria(), *_ambito()])
-    secciones.append(("tipos_lugar", tr("Tipos de lugar de los mods"), "tipo_lugar_mod"))
-    filtros = [("", tr("Por tipos de lugar")), ("todos", tr("Todos los lugares")),
-               ("propio", tr("Mis casas y negocios")), ("nuevo", tr("Sin visitar")),
-               ("venta", tr("Casas y negocios en venta")), ("otros", tr("Otros lugares"))]
-    esquemas["categoria_lugar"] = dict(titulo=tr("Grupo de la lista de lugares"),
-        resumen=lambda d: d.get("nombre") or d.get("id", ""), campos=[
-            c("id", tr("Identificador"), req=True),
-            c("nombre", tr("Nombre"), ayuda=tr("Sin nombre, se conserva el del grupo original.")),
-            c("orden", tr("Orden"), "entero", ayuda=tr("Los valores menores se anuncian primero.")),
-            c("tipos", tr("Tipos de lugar, uno por línea"), "textos"),
-            c("filtro", tr("Filtro"), "opcion", ops=filtros),
-            c("ayuda", tr("Explicación con F1"), "largo"),
-            c("ocultar_vacia", tr("Ocultar el grupo si no tiene lugares"), "si_no"),
-            c("oculta", tr("Quitar este grupo"), "si_no"),
-            c("sustituir", tr("Sustituir la lista de tipos en vez de ampliarla"), "si_no"),
-            *_ambito()])
-    secciones.append((categorias_lugar.SECCION, tr("Grupos de la lista de lugares"), "categoria_lugar"))
+def aplicar(ESQUEMAS, SECCIONES):
+    ESQUEMAS["categoria_lugar"] = {"titulo": tr("Grupo de la lista de lugares"),
+                                   "resumen": lambda d: tr("{nombre}: {n} tipos").format(nombre=d.get("nombre") or d.get("id", "?"), n=len(d.get("tipos") or []))
+                                   if not d.get("filtro") else tr("{nombre}: filtro {filtro}").format(nombre=d.get("nombre") or d.get("id", "?"), filtro=d["filtro"]),
+                                   "campos": [
+        c("id", tr("Identificador"), "texto", tr("Un nombre corto, en minúsculas y sin espacios, que no cambia aunque cambie el nombre: viajes, salud... "
+                                                  "Con uno nuevo, añades un grupo. Con el de un grupo del juego y sin Dónde vale, tu entrada ocupa su sitio (copia el del juego y cámbialo); "
+                                                  "con Dónde vale, solo en esa localidad o esa época, y sus tipos se suman a los del grupo del juego."), req=True),
+        c("nombre", tr("Nombre"), "texto", tr("Lo que se oye en la lista de lugares. Empieza por la palabra que lo distingue, para saltar a él con su letra."), req=True),
+        c("orden", tr("Orden"), "entero", tr("Dónde va en la lista: los de menos, antes. Los del juego van de 10 en 10, de Todos los lugares (10) a Trabajo, estudios y ayuda (180); "
+                                             "Otros lugares, en 900. Para ponerlo entre dos, usa un número intermedio."), defecto=500),
+        c("tipos", tr("Tipos de lugar que lleva"), "textos", tr(
+            "Uno por línea, como en el campo Tipo de los lugares: tienda, hospital, tren... También los tipos de tu mod (los de Tipos de lugar de los mods) "
+            "y los servicios biblioteca, universidad y estadio. Un tipo puede ir en varios grupos. Los lugares de un tipo que no esté en ningún grupo salen en Otros lugares.")),
+        c("filtro", tr("Filtro"), "opcion", tr(
+            "Para los grupos que no son de tipos, como Sin visitar o Mis casas y negocios. Con filtro y tipos a la vez, el lugar tiene que cumplir los dos: "
+            "por ejemplo, el filtro de los tuyos con el tipo negocio da tus negocios."), ops=FILTROS),
+        c("ayuda", tr("Explicación con F1"), "largo", tr("Lo que dice F1 sobre el grupo en la lista. Sin ella, la explicación general de los grupos.")),
+        c("ocultar_vacia", tr("No sale si no tiene lugares"), "si_no", tr("Con sí, el grupo solo sale en la lista cuando tiene algún lugar en esa localidad. "
+                                                                         "Con no, sale siempre, como los del juego, y vacío dice que no hay ninguno.")),
+        c("oculta", tr("Quitar este grupo"), "si_no", tr("Con sí, el grupo no sale. Sirve, junto con Dónde vale, para quitar un grupo del juego en tu localidad o tu época, "
+                                                         "como los aviones en 1929: pon su identificador, marca esto y elige la localidad o la época.")),
+    ]}
+    ESQUEMAS["categoria_lugar"]["ambito"] = [cp for cp in esquema_ambito.campos_ambito() if cp["k"] in ("mapas", "epocas", "perfil", "sustituir")]
+    for cp in ESQUEMAS["categoria_lugar"]["ambito"]:
+        if cp["k"] == "mapas":
+            cp["ayuda"] = tr("Este grupo, o este cambio de un grupo, vale en la lista de lugares de estas localidades: la tuya, o la que eliges en Otras localidades. "
+                             "Sin marcar ninguna, en todas.")
+    SECCIONES.append((categorias_lugar.SECCION, tr("Grupos de la lista de lugares"), "categoria_lugar"))
+    ESQUEMAS["lugar"]["campos"].append(campo_grupo(tr(
+        "El grupo de la lista de lugares, la L, donde sale este lugar, en vez del de su tipo. Vacío, lo normal: el de su tipo. "
+        "Los grupos que no son de tipos, como Sin visitar, siguen valiendo.")))
+    ESQUEMAS["tipo_lugar_mod"]["campos"].append(campo_grupo(tr(
+        "El grupo de la lista de lugares, la L, donde salen los lugares de este tipo. Vacío: el del tipo de su menú (una biblioteca de un mod, "
+        "en Monumentos y en Trabajo, estudios y ayuda, como las del juego).")))

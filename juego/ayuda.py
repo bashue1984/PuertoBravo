@@ -101,7 +101,7 @@ TECLAS = {
                              "Lo que se ve te lo llevas si robas el coche; pulsándola otra vez enseguida, rompes la ventanilla y coges solo eso")),
     ],
     "coche": [
-        (tr("Movimiento en vehículos"), tr("en Opciones, Movimiento y conducción, eliges giros, que conserva los mandos habituales, o brújula, que dirige cada flecha hacia un punto cardinal. Dos flechas permiten ir en diagonal y Espacio frena. No cambia el movimiento a pie ni los mandos propios de las cabinas ferroviarias y las travesías aéreas")),
+        (tr("Movimiento en vehículos"), tr("Esta elección controla los vehículos que están en tierra, incluidos los aviones antes de despegar. Con giros se conserva la conducción habitual. Con brújula, arriba conduce al norte, abajo al sur, izquierda al oeste y derecha al este. La última flecha pulsada cambia inmediatamente el rumbo perpendicular sin perder velocidad; la opuesta frena hasta parar antes de invertir la marcha. Soltar conserva el rumbo y deja perder velocidad. Espacio frena. El motor, los choques, el combustible y los límites siguen funcionando. El piloto del GPS retoma sus mandos al soltar y el chófer conserva los suyos. Natación y vuelo tienen elecciones independientes. D solicita el despegue.")),
         (tr("Flecha arriba"), tr("con Movimiento en vehículos en giros, acelerar sin despegar. Con brújula, conducir hacia el norte")),
         (tr("Flecha abajo"), tr("con Movimiento en vehículos en giros, frenar y, parado, marcha atrás. Con brújula, conducir hacia el sur")),
         (tr("Espacio"), tr("freno de mano")),

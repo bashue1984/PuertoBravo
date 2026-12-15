@@ -68,7 +68,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
+          python -m pytest pruebas/test_arquitectura.py pruebas/test_orden_de_partida.py pruebas/test_importaciones.py pruebas/test_formato.py pruebas/test_versiones_en_un_sitio.py -q --tb=short --junitxml=gate-evidence/architecture.xml 2>&1 | Tee-Object -FilePath gate-evidence/architecture.log
           exit $LASTEXITCODE
 
       - name: Verify native strict English catalog before dependent gates
@@ -187,7 +187,7 @@ jobs:
           import subprocess
           import sys
           from pathlib import Path
-          suites = {"upstream0":["pruebas/test_197_issue158_palmares.py","pruebas/test_202_issue167_idiomas_version.py","pruebas/test_208_quedada_ya_juntos.py","pruebas/test_213_issue171_banda_golpes.py","pruebas/test_219_issue177_179_policia_mapa.py","pruebas/test_225_clientela_escala.py","pruebas/test_230_nombre_de_contactos.py","pruebas/test_235_vida_honrada_empresa.py","pruebas/test_alt_f4_baliza.py","pruebas/test_decisiones_pendientes.py","pruebas/test_logistica_locales.py","pruebas/test_piloto_taxi_grua_agua.py","pruebas/test_tiroteo_caer_y_sonido.py"],"upstream1":["pruebas/test_198_issue163_ajustes_servidor.py","pruebas/test_203_llamar_encargado.py","pruebas/test_209_foro_policia_genero.py","pruebas/test_214_issue171_alcaldia.py","pruebas/test_220_issue178_precios.py","pruebas/test_226_marli_curandera.py","pruebas/test_231_banda_encargos.py","pruebas/test_236_rescates_juicios.py","pruebas/test_amigos_en_el_mismo_coche.py","pruebas/test_decisiones_pendientes_partida.py","pruebas/test_noche_ir_juntos.py","pruebas/test_radio_propia.py","pruebas/test_venta_encargado.py"],"upstream2":["pruebas/test_199_issue154_pendiente.py","pruebas/test_204_torre_aeronaves.py","pruebas/test_210_tiempo_real_al_abrir.py","pruebas/test_215_issue171_mercado.py","pruebas/test_221_issues180_184_mods.py","pruebas/test_227_historia_desaparecidos.py","pruebas/test_232_infiltrado_abogado_casino.py","pruebas/test_237_estilos.py","pruebas/test_buscar_aparcados.py","pruebas/test_editor_referencias.py","pruebas/test_nombres_femeninos_se_traducen.py","pruebas/test_relaciones_vida_social.py"],"upstream3":["pruebas/test_200_issue165_clasificaciones.py","pruebas/test_205_domicilio_reloj.py","pruebas/test_211_heredero_familia.py","pruebas/test_216_issue173_174_mods.py","pruebas/test_222_issues185_187_economia.py","pruebas/test_228_detenido_en_mision.py","pruebas/test_233_contrabando.py","pruebas/test_238_bandas_agua_universidad.py","pruebas/test_casino_juegos.py","pruebas/test_gimnasio_sin_gps.py","pruebas/test_opciones_en_cada_lugar.py","pruebas/test_seguros_banco.py"],"upstream4":["pruebas/test_201_issue166_carretera.py","pruebas/test_207_issue168_funeraria.py","pruebas/test_212_issue171_paridad.py","pruebas/test_217_issue175_reparto.py","pruebas/test_224_opciones_por_partida.py","pruebas/test_229_clasificaciones_copiar.py","pruebas/test_234_policia_companero.py","pruebas/test_almacenes_negocios.py","pruebas/test_cocinar_en_otros_idiomas.py","pruebas/test_locales_comprar_tomado.py","pruebas/test_pareja_conduce_arranca.py","pruebas/test_tierra_mansa.py"],"native":["pruebas/test_194_suenos_noche.py","pruebas/test_suenos_narracion_manual.py","pruebas/test_171_sonidos.py","pruebas/test_171_voces.py","pruebas/test_voces_revision.py","pruebas/test_revision_comunidad.py","pruebas/test_preparar_release.py","pruebas/test_publicar_release.py","pruebas/test_cheats_componentes_origen.py","pruebas/test_185_actualizacion_preparada.py","pruebas/test_versiones_en_un_sitio.py","pruebas/test_integrar_componentes_187.py"],"routes":["pruebas/test_clientes_panaderias.py","pruebas/test_rutinas_vehiculos.py","pruebas/test_caja_clientes.py","pruebas/test_interior_panaderia.py","pruebas/test_interiores_fisicos.py","pruebas/test_186_negocios_mas.py","pruebas/test_171_calle.py","pruebas/test_187_banda_negocios.py","pruebas/test_187_familia_prota.py","pruebas/test_trucos_tiempo.py","pruebas/test_cheats_calendario.py"],"life":["pruebas/test_187_historia_mas.py","pruebas/test_relevo_familia.py","pruebas/test_herencia_identidad.py","pruebas/test_herencia_personaje.py","pruebas/test_posesion_trayectos.py","pruebas/test_184_relevo_coherente.py"]}
+          suites = {"upstream0":["pruebas/test_197_issue158_palmares.py","pruebas/test_202_issue167_idiomas_version.py","pruebas/test_208_quedada_ya_juntos.py","pruebas/test_213_issue171_banda_golpes.py","pruebas/test_219_issue177_179_policia_mapa.py","pruebas/test_225_clientela_escala.py","pruebas/test_230_nombre_de_contactos.py","pruebas/test_235_vida_honrada_empresa.py","pruebas/test_alt_f4_baliza.py","pruebas/test_decisiones_pendientes.py","pruebas/test_logistica_locales.py","pruebas/test_piloto_taxi_grua_agua.py","pruebas/test_tiroteo_caer_y_sonido.py"],"upstream1":["pruebas/test_198_issue163_ajustes_servidor.py","pruebas/test_203_llamar_encargado.py","pruebas/test_209_foro_policia_genero.py","pruebas/test_214_issue171_alcaldia.py","pruebas/test_220_issue178_precios.py","pruebas/test_226_marli_curandera.py","pruebas/test_231_banda_encargos.py","pruebas/test_236_rescates_juicios.py","pruebas/test_amigos_en_el_mismo_coche.py","pruebas/test_decisiones_pendientes_partida.py","pruebas/test_noche_ir_juntos.py","pruebas/test_radio_propia.py","pruebas/test_venta_encargado.py"],"upstream2":["pruebas/test_199_issue154_pendiente.py","pruebas/test_204_torre_aeronaves.py","pruebas/test_210_tiempo_real_al_abrir.py","pruebas/test_215_issue171_mercado.py","pruebas/test_221_issues180_184_mods.py","pruebas/test_227_historia_desaparecidos.py","pruebas/test_232_infiltrado_abogado_casino.py","pruebas/test_237_estilos.py","pruebas/test_buscar_aparcados.py","pruebas/test_editor_referencias.py","pruebas/test_nombres_femeninos_se_traducen.py","pruebas/test_relaciones_vida_social.py"],"upstream3":["pruebas/test_200_issue165_clasificaciones.py","pruebas/test_205_domicilio_reloj.py","pruebas/test_211_heredero_familia.py","pruebas/test_216_issue173_174_mods.py","pruebas/test_222_issues185_187_economia.py","pruebas/test_228_detenido_en_mision.py","pruebas/test_233_contrabando.py","pruebas/test_238_bandas_agua_universidad.py","pruebas/test_casino_juegos.py","pruebas/test_gimnasio_sin_gps.py","pruebas/test_opciones_en_cada_lugar.py","pruebas/test_seguros_banco.py"],"upstream4":["pruebas/test_201_issue166_carretera.py","pruebas/test_207_issue168_funeraria.py","pruebas/test_212_issue171_paridad.py","pruebas/test_217_issue175_reparto.py","pruebas/test_224_opciones_por_partida.py","pruebas/test_229_clasificaciones_copiar.py","pruebas/test_234_policia_companero.py","pruebas/test_almacenes_negocios.py","pruebas/test_cocinar_en_otros_idiomas.py","pruebas/test_locales_comprar_tomado.py","pruebas/test_pareja_conduce_arranca.py","pruebas/test_tierra_mansa.py"],"native":["pruebas/test_194_suenos_noche.py","pruebas/test_suenos_narracion_manual.py","pruebas/test_171_sonidos.py","pruebas/test_171_voces.py","pruebas/test_voces_revision.py","pruebas/test_revision_comunidad.py","pruebas/test_preparar_release.py","pruebas/test_publicar_release.py","pruebas/test_cheats_componentes_origen.py","pruebas/test_185_actualizacion_preparada.py","pruebas/test_versiones_en_un_sitio.py","pruebas/test_integrar_componentes_187.py","pruebas/test_223_issues188_189_lista_lugares.py"],"routes":["pruebas/test_clientes_panaderias.py","pruebas/test_rutinas_vehiculos.py","pruebas/test_caja_clientes.py","pruebas/test_interior_panaderia.py","pruebas/test_interiores_fisicos.py","pruebas/test_186_negocios_mas.py","pruebas/test_171_calle.py","pruebas/test_187_banda_negocios.py","pruebas/test_187_familia_prota.py","pruebas/test_trucos_tiempo.py","pruebas/test_cheats_calendario.py"],"life":["pruebas/test_187_historia_mas.py","pruebas/test_relevo_familia.py","pruebas/test_herencia_identidad.py","pruebas/test_herencia_personaje.py","pruebas/test_posesion_trayectos.py","pruebas/test_184_relevo_coherente.py"]}
           tests = suites["${{ matrix.group }}"]
           tests = [p.strip() for p in tests if p.strip() and not p.startswith("#")]
           if not tests or len(tests) != len(set(tests)):
@@ -197,7 +197,14 @@ jobs:
           command = [sys.executable, "herramientas/probar_rapido.py", *tests, "-n", "4"]
           with Path("gate-evidence/focused.log").open("w", encoding="utf-8") as log:
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
-          print(Path("gate-evidence/focused.log").read_text(encoding="utf-8", errors="replace"))
+          import re
+          s=Path("gate-evidence/focused.log").read_text(encoding="utf-8",errors="replace")
+          parts=re.split(r"(?m)(?=^Fallo [0-9]+ de [0-9]+: )",s)
+          for i,part in enumerate(parts):
+              if not i: print(part[-2100:])
+              elif len(parts)<16 or i<=4: print(part[:4400])
+              else: print('\n'.join(x[:260] for x in part.splitlines() if x.startswith(('Fallo ', 'E  ','failed on setup', 'AssertionError:', 'TypeError:', 'AttributeError:', 'ValueError:', 'NameError:')))[:750])
+          print('\n'.join(re.findall(r"(?m)^Resultado:.*",s)))
           raise SystemExit(result.returncode)
       - name: Preserve checkpoint evidence
         if: always()
@@ -207,95 +214,3 @@ jobs:
           path: gate-evidence/
           if-no-files-found: error
           retention-days: 5
-
-  baseline:
-    name: Verify signed author components
-    runs-on: windows-latest
-    timeout-minutes: 35
-    permissions:
-      contents: read
-    env:
-      PUERTOBRAVO_IDIOMA: es
-      PUERTOBRAVO_SIN_PAUSA: "1"
-      SDL_VIDEODRIVER: dummy
-      SDL_AUDIODRIVER: dummy
-      PYTHONUTF8: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          lfs: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          allow-prereleases: true
-          cache: pip
-      - name: Verify component helper and upstream feed
-        shell: pwsh
-        run: |
-          python -m pip install -r requirements-dev.txt
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -m unittest discover -s pruebas -p test_integrar_componentes_187.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -m herramientas.integrar_componentes_187 --salida "$env:RUNNER_TEMP/base187"
-          exit $LASTEXITCODE
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: baseline-${{ github.sha }}
-          path: ${{ runner.temp }}/base187/
-          if-no-files-found: error
-          retention-days: 2
-
-  storebaseline:
-    name: Save verified manifests in development
-    needs: baseline
-    if: github.repository == 'bashue1984/PuertoBravo' && github.ref == 'refs/heads/work/next-update-implementation-20261213' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          sparse-checkout: |
-            herramientas
-            data/datos
-            data/idiomas
-            componentes_extra
-      - uses: actions/download-artifact@v4
-        with:
-          name: baseline-${{ github.sha }}
-          path: ${{ runner.temp }}/checked187
-      - name: Record the two signed-source ledgers and byte-exact credits
-        shell: python
-        run: |
-          from pathlib import Path
-          import json,os,subprocess
-          root=Path(os.environ['RUNNER_TEMP'])/'checked187'
-          mandatory={'data/componentes_base_comunidad.json','herramientas/componentes_incluidos_comunidad.json'}
-          allowed=mandatory|{'componentes_extra/sonidos_'+s+'/pack/CREDITOS.txt' for s in ('alquimia','genny','modelado_fisico')}|{'componentes_extra/sonidos_modelado_fisico/pack/pack.json'}
-          catalogs={'data/idiomas/'+lang+'/textos.json' for lang in ('en','vi','ru','pt','zh','pl')}
-          allowed.update(catalogs)
-          paths={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
-          assert mandatory<=paths<=allowed
-          for name in paths:
-              dst=Path(name)
-              assert dst.is_file() and not dst.is_symlink() and (root/name).resolve().is_relative_to(root.resolve())
-              content=(root/name).read_bytes()
-              if name in mandatory:
-                  assert json.loads(content)['version_base']=='1.8.7'
-              elif name in catalogs:
-                  orig=json.loads(dst.read_bytes())
-                  added=json.loads(content)
-                  assert orig.keys()==added.keys() and all(orig[k]==added[k] for k in orig if k!='textos')
-                  assert len(added['textos'])>len(orig['textos']) and all(added['textos'].get(k)==v for k,v in orig['textos'].items())
-              else:
-                  assert dst.read_bytes().replace(b'\r\n',b'\n')==content.replace(b'\r\n',b'\n')
-              dst.write_bytes(content)
-          def git(*args): return subprocess.check_output(['git',*args]).decode().strip()
-          assert git('rev-parse','HEAD')==os.environ['GITHUB_SHA']
-          git('add','--',*sorted(paths))
-          if git('diff','--cached','--name-only'):
-              git('-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m','Registra la base firmada de los componentes 1.8.7 sin tocar música ni radio','-m','Development assistance by OpenAI Codex.')
-              git('push','origin','HEAD:refs/heads/work/next-update-implementation-20261213')
-              print("COMBINED",git("rev-parse","HEAD"))
