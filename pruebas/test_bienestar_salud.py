@@ -135,6 +135,9 @@ def test_npc_desempleado_camino_oficina_paga_y_trabajador_aporta_impuesto(robot)
     assert p.sis.bienestar._persona(q)[1]["paro"]
     trabajador = _persona(p, tipo="medico", lugar=l, dinero=100)
     C.cuerpo(p, trabajador)
+    # La prestación y la cuota se miden sin una compra aleatoria de tabaco ese día.
+    for persona in (q, trabajador):
+        p.sis.salud_social.estado(persona)["fuma"] = False
     antes = p.sis.bienestar.estado()["saldo"]
     fecha(p)
     assert q.tr_bolsillo["dinero"] == 10 + B.AJ.entero("paro_diario")
