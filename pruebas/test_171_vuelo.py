@@ -5,6 +5,7 @@ import itertools
 import json
 import math
 import os
+import random
 import time
 from types import SimpleNamespace
 
@@ -546,6 +547,9 @@ def test_turbulencias_trafico_y_paisaje(robot, datos_de_serie, monkeypatch):
     monkeypatch.setattr(robot.app, "son", lambda nombre, *a, **k: (sonados.append(nombre), son_real(nombre, *a, **k))[1])
     assert _hasta(robot, lambda: c.fase == "crucero", 40)
     n = len(robot.app.voz.registro)
+    # La muestra cubre varias sacudidas distintas. El generador es exclusivo
+    # de la pantalla de vuelo en esta prueba y no cambia el azar del juego.
+    monkeypatch.setattr(VP, "random", random.Random(42))
     # turbulencia: se oye, zarandea la altitud y pasa
     c.plan = [(c.km_hechos, "turbulencia")]
     robot.tecla(pygame.K_n)
