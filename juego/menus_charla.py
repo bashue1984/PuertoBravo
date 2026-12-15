@@ -90,6 +90,7 @@ def conversar(p, q):
                  Opcion(tr("Pedirle un favor"), favor, ayuda=tr("Hace falta confianza, y uno al día por persona. Lo que haga depende de cómo estés: si te busca la policía con poco nivel, te esconde; "
                                                          "si vienes con poca salud, te apaña; si no, te da una pista de algo que hay cerca o habla bien de ti en el barrio.")),
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
+        lista += p.sis.veteranos_campanas.opciones(q)
         lista += familia_cuidados.opciones_persona(p, q)
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor:

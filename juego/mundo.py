@@ -1208,7 +1208,8 @@ def completar_transporte(c):
     mid = c.get("id", "puerto_bravo")
     nx, ny = len(c["avenidas"]) - 1, len(c["calles"]) - 1            # manzanas a lo ancho y a lo alto
     ciudad = c.get("tipo", "ciudad") == "ciudad"
-    por_tierra = "salida" in tipos
+    # El baúl y los pasos a pie de la historia no son conexiones ferroviarias.
+    por_tierra = any(l.get("tipo") == "salida" and not l.get("a_pie") for l in lugares)
     if ciudad and "tranvia" not in tipos:
         n = 0
         for b in c.get("barrios", []):
@@ -1234,6 +1235,8 @@ def completar_transporte(c):
         lugares.append({"id": f"{mid}_tren", "nombre": tr('Estación de tren de {nombre}').format(nombre=(c['nombre'])), "tipo": "tren", "bloque": list(bloque), "lado": lado,
                         "pos": _hueco(lugares, bloque, lado, 45),
                         "desc": tr("Un andén, una taquilla y el panel de salidas. De aquí salen los trenes a las demás localidades a las que se llega por tierra.")})
+    if c.get("epoca"):      # En otras épocas solo hay pistas si el mapa las trae expresamente.
+        return
     if ciudad and "aeropuerto" not in tipos:
         esquinas = [(0, 0), (nx - 1, 0), (0, ny - 1), (nx - 1, ny - 1)]
         bloque = min(esquinas, key=lambda e: sum(1 for l in lugares if tuple(l.get("bloque", (-1, -1))) == e))      # la esquina más despejada de las afueras

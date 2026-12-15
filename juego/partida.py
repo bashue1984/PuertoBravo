@@ -2636,8 +2636,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if (v.ia == "trafico" and d > 240) or (v.ia in ("aparcado", None) and d > 170) or \
                (v.ia == "policia" and (d > 330 or (j.estrellas == 0 and d > (260 if getattr(v, "ronda", False) or getattr(v, "auxilio", None) else 110)))) or (v.ia == "trafico" and v.t_parado > 15 and d > 50) or (v.ia == "trafico" and v.t_parado > 40):   # un atasco eterno se disuelve
                 self.quitar_vehiculo(v)
+        veteranos = self.sis.veteranos_campanas.poblar()
         for p in list(self.personas):
-            if p.tag and not p.muerto:
+            if p in veteranos or p.tag and not p.muerto:
                 continue
             if necesidades_npc.conservar(self, p) or vigilancia_bugs.conservar(self, p):
                 continue
@@ -2722,8 +2723,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                 v.plaza = clave
                 self.plazas_activas[clave] = v
                 self.vehiculos.append(v)
-        # peatones
-        n = sum(1 for p in self.personas if p.tipo in ("civil", "banda") and not p.tag and not p.muerto)
+        n = sum(1 for p in self.personas if p.tipo in ("civil", "banda") and not p.tag and not p.muerto and p not in veteranos)
         tope = max(1, round((max(1, m.peatones // 3) if noche else m.peatones) * self.azar_factor("peatones")))
         if self.lluvia:
             tope = max(1, tope // 2)

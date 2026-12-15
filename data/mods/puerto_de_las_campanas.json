@@ -5,7 +5,7 @@
     "version": "1.0",
     "formato": 2,
     "sin_conexion": true,
-    "descripcion": "Un puerto pesquero donde cada barco tiene su propio toque de campana. Sigue la costa desde Puerto Bravo o llega en autobús, tren, avioneta o barco. Solo sin conexión."
+    "descripcion": "Un puerto pesquero donde cada barco tiene su propio toque de campana. Sigue la costa desde Puerto Bravo o llega en autobús, tren, avioneta o barco. Solo sin conexión. Con J puedes escuchar a dos cuadrillas de veteranos en Las Boyas y Las Arcadas."
   },
   "mapas": [
     {
@@ -45,7 +45,7 @@
             "bici",
             "autobus"
           ],
-          "descripcion": "Las Boyas. Cuando la niebla tapa el espigón, cada patrón reconoce la llamada de su familia desde el muelle. Las barcas contestan con su propia campana."
+          "descripcion": "Las Boyas. Cuando la niebla tapa el espigón, cada patrón reconoce la llamada de su familia desde el muelle. Las barcas contestan con su propia campana. La cuadrilla de veteranos El Último Relevo pasea alrededor de la manzana del embarcadero."
         },
         {
           "id": "pdc_arcadas",
@@ -65,7 +65,7 @@
             "bici",
             "scooter"
           ],
-          "descripcion": "Las Arcadas. Los soportales de la plaza llevan el murmullo del mercado hasta la playa. A mediodía los vendedores guardan silencio para contar los barcos que vuelven."
+          "descripcion": "Las Arcadas. Los soportales de la plaza llevan el murmullo del mercado hasta la playa. A mediodía los vendedores guardan silencio para contar los barcos que vuelven. En la acera que rodea la plaza se reúnen los veteranos de Las Postales."
         },
         {
           "id": "pdc_bronce",

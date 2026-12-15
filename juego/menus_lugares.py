@@ -220,6 +220,12 @@ def cruzar_a_pie(p, l):
     _cruzar(p, l, dest, p.mapas[dest.mapa], float(l.get("horas", 1)))
 
 
+def _destino_pasajeros(p, origen, dest):
+    """Los billetes ordinarios no sirven para cambiar de época, ni siquiera desde un menú antiguo."""
+    return (origen.mapa == p.mundo.id and dest.mapa != origen.mapa
+            and epocas.de_aqui(p, dest) and p.mapa_jugable(dest.mapa))
+
+
 def estacion(p, l):
     app = p.app
     if p.sis.mundo_vida.huelga_transporte():                     # huelga de transporte (mundo_vida.py, 1.8.6)
@@ -240,6 +246,9 @@ def estacion(p, l):
 
     def viajar(dest):
         def f():
+            if not _destino_pasajeros(p, l, dest):
+                app.son("error")
+                return app.decir(tr("Ese destino no está disponible."), True)
             precio = int(dest.get("precio", p.precio("autobus", 20)))
             if not p.pagar(precio):
                 return
@@ -250,11 +259,10 @@ def estacion(p, l):
                 p.pasar_horas(1.5)
                 p.cambiar_mapa(dest.mapa, dest.x, dest.y, None,
                                tr('El autobús te deja en {nombre}, {nombre2}. Son las {hora_txt}.').format(nombre=(dest.nombre), nombre2=(p.mapas[dest.mapa].nombre), hora_txt=(p.hora_txt())))
-            from .pantallas import viajar as trayecto
-            trayecto(app, 50.0, llegar, autobus=True, destino=p.mapas[dest.mapa].nombre)
+            pantallas.viajar(app, 50.0, llegar, autobus=True, destino=p.mapas[dest.mapa].nombre)
         return f
     ops = [Opcion(tr('Autobús a {nombre}: {int} euros').format(nombre=(p.mapas[e.mapa].nombre), int=(int(e.get('precio', p.precio('autobus', 20))))), viajar(e), ayuda=p.desc_localidad(p.mapas[e.mapa]))
-           for e in p.lugares.values() if e.tipo == "estacion" and e.mapa != p.mundo.id and p.mapa_jugable(e.mapa)]
+           for e in p.lugares.values() if e.tipo == "estacion" and _destino_pasajeros(p, l, e)]
     ops = ops or [Opcion(tr("Hoy no sale ningún autobús"), ayuda=tr("Ninguna otra localidad tiene estación de autobuses. Para salir de aquí, prueba el tren o tu propio vehículo."))]
     m = _menu(p, l, ops + p.opciones_vehiculo_oficio(l, Opcion, lambda: app.cerrar(m)))      # trabajar de conductor: el autobús de la puerta o el eléctrico (issue 169)
 
@@ -333,6 +341,9 @@ def tren(p, l):
 
     def ir(dest, saltos):
         def f():
+            if not _destino_pasajeros(p, l, dest):
+                app.son("error")
+                return app.decir(tr("Ese destino no está disponible."), True)
             if not p.pagar(precio(saltos)):
                 return
             app.cerrar(m)
@@ -341,14 +352,13 @@ def tren(p, l):
                 p.pasar_horas(0.5 * saltos)
                 p.j.stats["trenes"] = p.j.stats.get("trenes", 0) + 1
                 p.cambiar_mapa(dest.mapa, dest.x, dest.y, None, tr('El tren te deja en {nombre}. Son las {hora_txt}.').format(nombre=(dest.nombre), hora_txt=(p.hora_txt())))
-            from .pantallas import viajar as trayecto
-            trayecto(app, min(60.0, 25.0 + 10.0 * saltos), llegar, destino=p.mapas[dest.mapa].nombre, medio="tren")
+            pantallas.viajar(app, min(60.0, 25.0 + 10.0 * saltos), llegar, destino=p.mapas[dest.mapa].nombre, medio="tren")
         return f
 
     def precio(saltos):
         return p.precio("tren_base", 10) + p.precio("tren_salto", 12) * saltos
     ops = []
-    for e in sorted((x for x in p.lugares.values() if x.tipo == "tren" and x.mapa != p.mundo.id and p.mapa_jugable(x.mapa)), key=lambda x: (p.saltos_por_tierra(p.mundo.id, x.mapa) or 99, x.mapa)):
+    for e in sorted((x for x in p.lugares.values() if x.tipo == "tren" and _destino_pasajeros(p, l, x)), key=lambda x: (p.saltos_por_tierra(p.mundo.id, x.mapa) or 99, x.mapa)):
         saltos = p.saltos_por_tierra(p.mundo.id, e.mapa)
         if saltos:
             ops.append(Opcion(tr('Tren a {nombre}: {precio} euros').format(nombre=(p.mapas[e.mapa].nombre), precio=(precio(saltos))), ir(e, saltos),
@@ -380,6 +390,9 @@ def aeropuerto(p, l, *, pasajero=False):
 
     def volar(dest, medio):
         def f():
+            if not _destino_pasajeros(p, l, dest):
+                app.son("error")
+                return app.decir(tr("Ese destino no está disponible."), True)
             aviso, factor = cruces.vuelos(p)                     # el tiempo y los vuelos (cruces.py, 1.8.6)
             if not factor:
                 app.son("error")
@@ -395,11 +408,10 @@ def aeropuerto(p, l, *, pasajero=False):
                 p.pasar_horas({"avion": 1.0, "avioneta": 0.7, "helicoptero": 0.5}[medio])
                 j.stats["vuelos"] = j.stats.get("vuelos", 0) + 1
                 p.cambiar_mapa(dest.mapa, dest.x, dest.y, None, (tr('Aterrizas en el {nombre}.').format(nombre=(dest.nombre)) if dest.tipo == "aeropuerto" else tr('Aterrizas en {nombre}, {nombre2}.').format(nombre=(dest.nombre), nombre2=(p.mapas[dest.mapa].nombre))) + tr(' Son las {hora_txt}.').format(hora_txt=(p.hora_txt())))
-            from .pantallas import viajar as trayecto
             if medio == "helicoptero":
-                trayecto(app, 35.0, llegar, destino=p.mapas[dest.mapa].nombre, vuelo=True)
+                pantallas.viajar(app, 35.0, llegar, destino=p.mapas[dest.mapa].nombre, vuelo=True)
             else:
-                trayecto(app, 45.0 if medio == "avion" else 38.0, llegar, destino=p.mapas[dest.mapa].nombre, medio=medio)
+                pantallas.viajar(app, 45.0 if medio == "avion" else 38.0, llegar, destino=p.mapas[dest.mapa].nombre, medio=medio)
         return f
 
     def precio_de(dest, medio):
@@ -425,7 +437,7 @@ def aeropuerto(p, l, *, pasajero=False):
     pequeno = bool(l.get("aerodromo"))
     ops = []
     con_pista = set()
-    for a in sorted((x for x in p.lugares.values() if x.tipo == "aeropuerto" and x.mapa != p.mundo.id and p.mapa_jugable(x.mapa)), key=lambda x: (bool(x.get("aerodromo")), x.mapa)):
+    for a in sorted((x for x in p.lugares.values() if x.tipo == "aeropuerto" and _destino_pasajeros(p, l, x)), key=lambda x: (bool(x.get("aerodromo")), x.mapa)):
         con_pista.add(a.mapa)
         # el avión grande solo va de aeropuerto a aeropuerto; a un aeródromo, o desde él, se va en avioneta de línea
         medio = "avioneta" if pequeno or a.get("aerodromo") else "avion"
@@ -433,7 +445,7 @@ def aeropuerto(p, l, *, pasajero=False):
                           ayuda=(tr("Avión de pasajeros, para los trayectos largos entre ciudades. ") if medio == "avion"
                                  else tr("Una avioneta de ocho plazas con piloto, que aterriza en las pistas cortas de los pueblos. ")) + p.desc_localidad(p.mapas[a.mapa])))
     # a las islas, donde no cabe una pista, se llega en helicóptero de línea
-    for h in sorted((x for x in p.lugares.values() if x.tipo == "helipuerto" and x.mapa != p.mundo.id and x.mapa not in con_pista and p.mapa_jugable(x.mapa)), key=lambda x: x.mapa):
+    for h in sorted((x for x in p.lugares.values() if x.tipo == "helipuerto" and x.mapa not in con_pista and _destino_pasajeros(p, l, x)), key=lambda x: x.mapa):
         ops.append(Opcion(tr('Helicóptero de línea a {nombre}, en {nombre2}: {precio_de} euros').format(nombre=(h.nombre), nombre2=(p.mapas[h.mapa].nombre), precio_de=(precio_de(h, 'helicoptero'))), volar(h, "helicoptero"),
                           ayuda=tr("Allí no hay pista: se llega en helicóptero con piloto. ") + p.desc_localidad(p.mapas[h.mapa])))
     ops.append(Opcion(tr('Alquilar una avioneta: {precio} euros').format(precio=(p.precio('alquiler_avioneta', ALQUILER['avioneta']))), alquilar("avioneta"),

@@ -378,7 +378,7 @@ def _botin(p, q, c):
     for item in objetos:
         ident = item.get("id") if isinstance(item, dict) else item
         if ident in mochila.CATALOGO:
-            p.moc_soltar(q.x, q.y, ident, False)
+            p.moc_soltar(q.x, q.y, ident, isinstance(item, dict) and item.get("robado") is True)
     a = p.armas_d.get(q.arma or "")
     if a and a["id"] != "punos":
         o = Objeto("arma", a["nombre"], q.x, q.y)
@@ -463,7 +463,7 @@ def soltar_pendientes(p, lugar=None):
             p.objetos.append(o)
         for item in d.get("objetos", []):
             clave = item.get("id") if isinstance(item, dict) else item
-            p.moc_soltar(x, y, clave, False)
+            p.moc_soltar(x, y, clave, isinstance(item, dict) and item.get("robado") is True)
         a = p.armas_d.get(d.get("arma") or "")
         if a and a["id"] != "punos":
             o = Objeto("arma", a["nombre"], x, y)
