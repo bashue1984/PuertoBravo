@@ -15,6 +15,7 @@ _ESCRITORIO = (
     "Mods: activar o desactivar", "Lo que juegas en línea, a tu medida",
     "Sonido y música", "Mi música: poner tus canciones en la radio",
     "Aprender los sonidos", "Aprender los sonidos del juego",
+    "Exportar e importar tus opciones", "Asistente de configuración",
 )
 _ACCESOS = (
     ("m", "Phone"), ("c", "Where am I?"), ("o", "Current objective"),
@@ -27,34 +28,14 @@ _ACCESOS = (
 class Original:
     def __init__(self, carpeta):
         self.sonidos = []
-        self.app = crear(carpeta, self.sonidos)
+        self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
         from juego import menus
-        from juego.i18n import tr
         self.menus = menus
-        self.ocultas = frozenset(tr(t) for t in _ESCRITORIO)
         self.ultimo = ""
         self.vista = None
         self.serie = 0
+        self.campo = 0
         self.filas = ()
-        self.seleccion = 0
-        self._filtrar()
-
-    def _filtrar(self):
-        m = self.app.pila[-1]
-        if not isinstance(m, self.menus.Menu) or getattr(m, "_movil_filtrada", None) is m.opciones:
-            return
-        antes = len(m.opciones)
-        if antes:
-            m.opciones = [o for o in m.opciones if o.texto not in self.ocultas]
-            m.i = min(m.i, max(0, len(m.opciones) - 1))
-            if antes != len(m.opciones):
-                m._opciones_base = tuple(m.opciones)
-                if self.app.voz.registro:
-                    n = len(m.opciones)
-                    texto = self.app.voz.registro[-1]
-                    if texto.endswith(f" of {antes}"):
-                        self.app.voz.registro[-1] = texto[:-len(str(antes))] + str(n)
-        m._movil_filtrada = m.opciones
 
     def _menu(self, m):
         filas = tuple(o.texto for o in m.opciones)
@@ -124,7 +105,15 @@ class Original:
             a.decir("The Android preview is offline.", True)
             return
         if tipo != "pulsar" or k not in a.teclas:
-            a.inyectar(k, mod, texto, soltar=tipo != "pulsar")
+            flecha = k in (CODIGO["left"], CODIGO["up"], CODIGO["right"], CODIGO["down"])
+            movimiento = flecha and m is a.partida
+            a.inyectar(k, mod, texto, soltar=tipo != "pulsar" and not movimiento)
+            if movimiento and a.pila[-1] is m:
+                # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
+                # Tiene que existir al menos un fotograma con la flecha pulsada.
+                a.paso(1 / 12)
+                if tipo != "pulsar":
+                    a.teclas.discard(k)
 
     def _pantalla(self, m):
         if isinstance(m, self.menus.Menu):
@@ -153,7 +142,8 @@ class Original:
             a.cfg.guardar()
             return {"salir": True, "reloj": False}
         m = a.pila[-1]
-        self._filtrar()
+        if m is a.partida and m is not antes and not a.voz.registro:
+            a.partida.donde(False)
         mensajes = a.voz.registro
         sonidos = self.sonidos[:12]
         self.sonidos.clear()
@@ -162,12 +152,21 @@ class Original:
         if (clave == "tick" or clave.startswith("soltar:")) and m is self.vista and not mensajes:
             return {"sonidos": sonidos} if sonidos else {}
         titulo, opciones = self._pantalla(m)
+        entrada = isinstance(m, self.menus.EntradaTexto)
+        if entrada and m is not self.vista:
+            self.campo += 1
         self.vista = m
+        texto = ""
         if mensajes:
             self.ultimo = " ".join(mensajes[-5:])
+            texto = self.ultimo
             mensajes.clear()
-        entrada = isinstance(m, self.menus.EntradaTexto)
+        elif clave == "inicio":
+            texto = self.ultimo
         menu = isinstance(m, self.menus.Menu)
-        return dict(titulo=titulo, texto=self.ultimo, opciones=opciones, sonidos=sonidos,
-                    caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
-                    escribir=entrada, reloj=not (menu or entrada))
+        datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
+                     caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
+                     calle=m is a.partida, escribir=entrada, reloj=not (menu or entrada))
+        if entrada:
+            datos.update(campo=self.campo, valor="" if m.secreto else m.texto, secreto=m.secreto)
+        return datos

@@ -56,11 +56,17 @@ def sin_dispositivos():
             sys.modules.pop(nombre, None)
 
 
-def crear(carpeta, sonidos):
+def crear(carpeta, sonidos, ocultas):
     preparar(carpeta)
     with sin_dispositivos():
-        from juego import app, audio, audio_al, menus_actualizar, acustica
+        from juego import app, audio, audio_al, menus_actualizar, acustica, testamento_archivo
     from juego.config import Config
+    from juego.menus import Menu
+    from juego.i18n import tr
+    escritorio = {tr(t) for t in ocultas}
+
+    def visible(o):
+        return o.texto not in escritorio and not o.texto.startswith("Language:")
 
     class MezcladorMovil(audio.Mezclador):
         def __init__(self):
@@ -90,6 +96,24 @@ def crear(carpeta, sonidos):
             return c
 
     class Juego(app.App):
+        def abrir(self, pantalla):
+            # Filtrar la fuente antes del primer anuncio y de cada actualización.
+            # Así coinciden siempre la voz, el índice y el botón de Android.
+            if isinstance(pantalla, Menu) and not getattr(pantalla, "_android", False):
+                pantalla._android = True
+                if any(not visible(o) for o in pantalla.opciones):
+                    fuente = pantalla._fuente
+                    if callable(fuente):
+                        pantalla._fuente = lambda: [o for o in fuente() if visible(o)]
+                    else:
+                        pantalla._fuente = [o for o in fuente if visible(o)]
+            super().abrir(pantalla)
+
+        def decir(self, texto, interrumpir=False, guardar=True):
+            if interrumpir:
+                self.voz.registro.clear()
+            super().decir(texto, interrumpir, guardar)
+
         def aplicar_volumenes(self):
             if not getattr(self, "_config_movil", False):
                 self._config_movil = True
@@ -99,7 +123,7 @@ def crear(carpeta, sonidos):
                 voces.usar_config(self.cfg)
             self.cfg.v.update(voz_sapi=False, voces_grabadas=False, voces_propias=False,
                               voces_seguidas=False, musica_ambiente=False, ia_activa=False,
-                              red_upnp=False, teclas={}, teclas_menus=False)
+                              red_upnp=False, teclas={}, teclas_menus=False, cuadro_windows="no")
             super().aplicar_volumenes()
 
     # El constructor sin ventana es el del banco de pruebas del juego. Cambiar

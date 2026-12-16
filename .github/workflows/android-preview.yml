@@ -60,10 +60,16 @@ jobs:
           test -e /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/puerto-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           image='system-images;android-34;google_apis;x86_64'
           sdkmanager --install "$image" 'platform-tools' 'emulator' > "$RUNNER_TEMP/packages.log" || { tail -c 1500 "$RUNNER_TEMP/packages.log"; exit 1; }
-          echo no | avdmanager create avd --force --name puerto --package "$image" --device pixel_6
+          echo no | avdmanager create avd --force --name puerto --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/puerto.avd"
+          avdmanager list avd
+          emulator -list-avds | grep -x puerto
           adb start-server
           emulator -avd puerto -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 3072 -no-metrics > "$RUNNER_TEMP/avd.log" 2>&1 &
           pid=$!

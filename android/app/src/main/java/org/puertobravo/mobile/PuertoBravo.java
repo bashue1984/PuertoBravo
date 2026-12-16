@@ -114,7 +114,9 @@ public final class PuertoBravo extends Activity {
         soltar();
         panel=true;
         ventana=d;
-        d.setOnDismissListener(x->{panel=false;ventana=null;});
+        d.setOnDismissListener(x->{
+            if(ventana==d){panel=false;ventana=null;}
+        });
         d.show();
     }
     private void abrir(String tipo){
@@ -228,26 +230,31 @@ public final class PuertoBravo extends Activity {
         if(!v.has("opciones"))return;
         JSONArray lista=v.optJSONArray("opciones");
         if(lista==null)return;
-        caminar=v.optBoolean("caminar");
+        caminar=v.optBoolean("calle",v.optBoolean("caminar"));
         boolean escribir=v.optBoolean("escribir");
-        String id=lista.toString()+caminar+escribir;
-        boolean cambioTipo=vista==null || caminar!=vista.optBoolean("caminar");
+        String id=lista.toString()+caminar+escribir+(escribir?t+"#"+v.optInt("campo"):"");
+        boolean cambioTipo=vista==null || caminar!=vista.optBoolean("calle",vista.optBoolean("caminar"));
         vista=v;
         if(cambioTipo)dibujarPad();
+        if(entrada!=null && escribir && clave.equals("tecla:tab") && id.equals(firma)){
+            entrada.setText(v.optString("valor"));
+            entrada.setSelection(entrada.length());
+        }
         if(!id.equals(firma)){
             firma=id;
             if(entrada!=null && !escribir){
                 ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
                     .hideSoftInputFromWindow(entrada.getWindowToken(),0);
             }
-            String previo=entrada!=null && !nueva?entrada.getText().toString():"";
             entrada=null;
             acciones.removeAllViews();
             if(escribir){
                 entrada=new EditText(this);
-                entrada.setHint("Enter text");
-                entrada.setText(previo);
-                entrada.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+                entrada.setHint(t.isEmpty()?"Enter text":t);
+                entrada.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|
+                    (v.optBoolean("secreto")?InputType.TYPE_TEXT_VARIATION_PASSWORD:0));
+                entrada.setText(v.optString("valor"));
+                entrada.setSelection(entrada.length());
                 entrada.setSingleLine(true);
                 entrada.setImeOptions(EditorInfo.IME_ACTION_DONE);
                 entrada.setOnEditorActionListener((a,b,d)->{if(d==null || d.getAction()==KeyEvent.ACTION_DOWN)aceptar(); return true;});

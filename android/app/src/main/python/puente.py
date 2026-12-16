@@ -10,6 +10,8 @@ def accion(modo, clave, raiz):
     if modo not in ("original", "paseo"):
         raise ValueError("Unknown game mode")
     if modo not in _sesiones:
+        if clave != "inicio":
+            return ""
         carpeta = os.path.join(raiz, modo)
         os.makedirs(carpeta, exist_ok=True)
         if modo == "original":
