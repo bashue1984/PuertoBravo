@@ -35,6 +35,7 @@ public final class PuertoBravo extends Activity {
     private String modo="", firma="", ultimo="", pantalla="";
     private int generacion, enCurso;
     private boolean activo, reloj, pendiente, panel, inicializando, caminar;
+    private String locutor="";
     private JSONObject vista;
     private AlertDialog ventana;
 
@@ -154,7 +155,13 @@ public final class PuertoBravo extends Activity {
     private boolean explora(){return lector.isEnabled() && lector.isTouchExplorationEnabled();}
     private void hablar(String texto) {
         if(!activo || texto==null || texto.trim().isEmpty())return;
-        if(explora()) raiz.announceForAccessibility(texto);
+        boolean usarLector=explora();
+        String siguiente=usarLector?"touch exploration":"Android TTS";
+        if(!locutor.equals(siguiente)){
+            locutor=siguiente;
+            Log.i("PuertoBravo","Speech route: "+locutor);
+        }
+        if(usarLector) raiz.announceForAccessibility(texto);
         else sonido.decir(texto,true);
     }
     private final Runnable pulso=new Runnable(){
@@ -375,8 +382,11 @@ public final class PuertoBravo extends Activity {
     @Override public void onBackPressed(){volver();}
     @Override public boolean dispatchKeyEvent(KeyEvent e){
         int cod=e.getKeyCode();
-        if(modo.isEmpty() || panel || cod==KeyEvent.KEYCODE_BACK || (entrada!=null && entrada.hasFocus()))
+        if(modo.isEmpty() || (panel && ventana!=null && ventana.isShowing()) ||
+                cod==KeyEvent.KEYCODE_BACK || (entrada!=null && entrada.hasFocus()))
             return super.dispatchKeyEvent(e);
+        if(cod==KeyEvent.KEYCODE_ESCAPE && e.getAction()==KeyEvent.ACTION_DOWN)
+            Log.i("PuertoBravo","Escape received in game");
         String t=Teclas.nombre(cod);
         if(t==null || e.isMetaPressed())return super.dispatchKeyEvent(e);
         boolean original=modo.equals("original");

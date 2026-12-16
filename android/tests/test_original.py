@@ -144,3 +144,20 @@ class Historia(unittest.TestCase):
         self.assertIn("childhood", self.vista["titulo"])
         self.ir("atras")
         self.assertIn("Your childhood", self.vista["titulo"])
+
+    def test_primer_destino_de_la_historia(self):
+        self.empezar("As male")
+        p = self.original.app.partida
+        self.ir("pulsar:right")
+        inicio = p.t
+        sonidos = set()
+        for _ in range(105):
+            datos = self.ir("tick")
+            sonidos.update(fila[0] for fila in datos.get("sonidos", []))
+        self.ir("soltar:right")
+        self.assertAlmostEqual(p.t - inicio, 105 * .075)
+        self.assertTrue(any(nombre.startswith("paso_") for nombre in sonidos))
+        self.assertTrue(any(nombre.startswith("baliza") for nombre in sonidos))
+        self.ir("aceptar")
+        self.assertIn("Welcome Home", self.vista["titulo"])
+        self.assertTrue(any("La Gaviota" in nombre for _, nombre in self.vista["opciones"]))

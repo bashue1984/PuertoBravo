@@ -82,6 +82,7 @@ public final class Sonido {
     private void iniciarVoz(int estado) {
         if (cerrado) return;
         lista = estado == TextToSpeech.SUCCESS && voz.setLanguage(Locale.ENGLISH) >= 0;
+        Log.i(TAG, lista ? "English TTS initialized" : "English TTS unavailable");
         if (!lista) {
             mensajes.clear();
             voz.shutdown();

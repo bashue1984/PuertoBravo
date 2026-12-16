@@ -4,6 +4,7 @@ from movil_motor import crear
 
 
 _MAX_FILAS = 20
+_PULSO = .075          # intervalo de PuertoBravo.pulso en la actividad
 # No se ofrece el actualizador de ejecutables, el juego en red ni las opciones
 # de programas, dispositivos o ficheros que sólo existen en la edición de PC.
 _ESCRITORIO = (
@@ -111,7 +112,7 @@ class Original:
             if movimiento and a.pila[-1] is m:
                 # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
                 # Tiene que existir al menos un fotograma con la flecha pulsada.
-                a.paso(1 / 12)
+                a.paso(.05)
                 if tipo != "pulsar":
                     a.teclas.discard(k)
 
@@ -135,7 +136,11 @@ class Original:
             a.cfg.guardar()
             return {}
         if clave == "tick":
-            a.paso(1 / 12)
+            # Partida limita cada paso a 50 ms. Dos medios pasos conservan los
+            # 75 ms de la actividad y no acumulan tiempo al volver de una pausa.
+            a.paso(_PULSO / 2)
+            if a.activo and a.pila and a.pila[-1] is antes:
+                a.paso(_PULSO / 2)
         else:
             self._entrada(antes, clave)
         if not a.activo or not a.pila:

@@ -88,11 +88,30 @@ jobs:
       - name: Play by touch and keyboard on Android
         timeout-minutes: 12
         run: python android/tests/emulador.py
+      - name: Check TalkBack speech routing on the disposable emulator
+        timeout-minutes: 2
+        run: |
+          set -eu
+          phone() { adb -s emulator-5554 "$@"; }
+          test "$(phone shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          service=com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+          phone shell settings put secure enabled_accessibility_services "$service"
+          phone shell settings put secure accessibility_enabled 1
+          for attempt in {1..15}; do
+            if phone shell dumpsys accessibility | grep -qi 'touchExplorationEnabled=true\|mIsTouchExplorationEnabled: true'; then break; fi
+            sleep 1
+          done
+          phone shell am force-stop org.puertobravo.mobile.preview
+          phone shell am start -W -n org.puertobravo.mobile.preview/org.puertobravo.mobile.PuertoBravo
+          sleep 3
+          phone logcat -d -s PuertoBravo:I | grep -F 'Speech route: touch exploration'
+          phone shell dumpsys accessibility | grep -i 'talkback' | cut -c1-160 | head -n 6
+          echo "PASS Android touch exploration selected screen-reader announcements"
       - name: Collect crash details and close the emulator
         if: always()
         run: |
           if adb devices | grep -q 'emulator-5554.*device'; then
-            adb -s emulator-5554 logcat -d -s PuertoBravo:E AndroidRuntime:E python.stderr:E | tail -n 85
+            adb -s emulator-5554 logcat -d -s PuertoBravo:I AndroidRuntime:E python.stderr:E | tail -n 85
             adb -s emulator-5554 emu kill || true
           fi
       - name: Keep the tested Android preview
