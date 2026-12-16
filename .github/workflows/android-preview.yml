@@ -1,0 +1,99 @@
+name: Android offline preview
+on:
+  push:
+    branches: ['development/android-preview']
+    paths: ['android/**', '.github/workflows/android-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puerto-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PUERTOBRAVO_IDIOMA: en
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            android
+            juego
+            enlace_frente
+            data/datos
+            data/idiomas/en
+            data/sonidos/por_defecto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Check Python modes and package original assets
+        run: |
+          python -m unittest discover -s android/tests -v
+          python -m pip install --disable-pip-version-check numpy==2.2.6 soundfile==0.13.1
+          python android/preparar.py
+          python -S android/tests/puente_ci.py
+      - name: Compile preview for 64-bit phones and emulator
+        working-directory: android
+        run: |
+          gradle --console=plain --no-daemon :app:assemblePreview
+          cp app/build/outputs/apk/preview/app-preview.apk PuertoBravo-Android-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose PuertoBravo-Android-preview.apk
+          python tests/apk.py PuertoBravo-Android-preview.apk
+      - name: Start local Android emulator on the runner
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager --install "$image" 'platform-tools' 'emulator' > "$RUNNER_TEMP/packages.log" || { tail -c 1500 "$RUNNER_TEMP/packages.log"; exit 1; }
+          echo no | avdmanager create avd --force --name puerto --package "$image" --device pixel_6
+          adb start-server
+          emulator -avd puerto -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 3072 -no-metrics > "$RUNNER_TEMP/avd.log" 2>&1 &
+          pid=$!
+          for i in {1..100}; do
+            if ! kill -0 "$pid"; then tail -n 60 "$RUNNER_TEMP/avd.log"; exit 1; fi
+            if [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 3
+          done
+          adb -s emulator-5554 shell input keyevent 82
+          for key in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb -s emulator-5554 shell settings put global "$key" 0
+          done
+          adb -s emulator-5554 shell settings put system screen_off_timeout 1800000
+          adb -s emulator-5554 shell pm list packages | grep -iE 'talkback|\.tts' || true
+          adb -s emulator-5554 install android/PuertoBravo-Android-preview.apk
+      - name: Play by touch and keyboard on Android
+        timeout-minutes: 12
+        run: python android/tests/emulador.py
+      - name: Collect crash details and close the emulator
+        if: always()
+        run: |
+          if adb devices | grep -q 'emulator-5554.*device'; then
+            adb -s emulator-5554 logcat -d -s PuertoBravo:E AndroidRuntime:E python.stderr:E | tail -n 85
+            adb -s emulator-5554 emu kill || true
+          fi
+      - name: Keep the tested Android preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: PuertoBravo-Android-preview
+          path: android/PuertoBravo-Android-preview.apk
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

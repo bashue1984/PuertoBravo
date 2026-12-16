@@ -1,0 +1,200 @@
+"""Recorre la APK recién instalada en un emulador de pruebas sin datos previos."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+PAQUETE = "org.puertobravo.mobile.preview"
+ACTIVIDAD = PAQUETE + "/org.puertobravo.mobile.PuertoBravo"
+ADB = ["adb", "-s", "emulator-5554"]
+FALLOS = (
+    "isn't responding", "is not responding", "has stopped", "keeps stopping",
+    "runtime error", "unable to save", "traceback (most recent call last)", "python error",
+    "this action could not run in the android preview",
+)
+# Cada volcado usa un archivo vacío, de modo que una ventana ocupada no devuelva la pantalla previa.
+VOLCAR = (
+    'f=$(mktemp /data/local/tmp/puertobravo.XXXXXX) || exit 1; '
+    'trap \'rm -f "$f"\' EXIT; uiautomator dump "$f" >/dev/null && cat "$f"'
+)
+
+
+def adb(*args, espera=15):
+    r = subprocess.run([*ADB, *map(str, args)], capture_output=True, timeout=espera, check=False)
+    if r.returncode:
+        raise RuntimeError(f"adb {args[0]} failed: {r.stderr[-300:]!r} {r.stdout[-300:]!r}")
+    return r.stdout.decode("utf-8", errors="replace").strip()
+
+
+def normal(texto):
+    return " ".join(texto.casefold().replace("’", "'").split())
+
+
+def limites(nodo):
+    return tuple(map(int, re.findall(r"-?\d+", nodo.get("bounds", ""))))
+
+
+def texto(nodo):
+    return normal(nodo.get("text") or nodo.get("content-desc") or "")
+
+
+def comprobar_proceso():
+    # También detecta una caída seguida de un reinicio automático sin diálogo visible.
+    datos = adb("logcat", "-b", "events", "-d", "-s", "am_crash:I", "am_anr:I")
+    errores = [l for l in datos.splitlines() if PAQUETE in l]
+    if errores:
+        raise RuntimeError("Crash or ANR: " + errores[-1][:450])
+    errores = adb("logcat", "-b", "main", "-d", "-s", "PuertoBravo:E")
+    if "PuertoBravo" in errores:
+        raise RuntimeError("PuertoBravo runtime failure: " + errores[-1000:])
+
+
+def deslizar(nodos, bajar):
+    for nodo in nodos:
+        if nodo.get("scrollable") != "true":
+            continue
+        x, y, derecha, abajo = limites(nodo)
+        if abajo - y < 140:
+            continue
+        mitad = (x + derecha) // 2
+        margen = (abajo - y) // 5
+        inicio, fin = abajo - margen, y + margen
+        if not bajar:
+            inicio, fin = fin, inicio
+        adb("shell", "input", "swipe", mitad, inicio, mitad, fin, 530)
+        return True
+    return False
+
+
+def buscar(*frases, boton=None, segundos=25):
+    """Busca en la jerarquía visible. No repite una pulsación si la respuesta tarda."""
+    final = time.monotonic() + segundos
+    abajo, limite, ultimo, visible = bool(boton), 0, None, ""
+    while time.monotonic() < final:
+        try:
+            raiz = ET.fromstring(adb("shell", VOLCAR))
+        except (subprocess.TimeoutExpired, ET.ParseError):
+            comprobar_proceso()
+            time.sleep(.4)
+            continue
+        todos = list(raiz.iter("node"))
+        nodos = [n for n in todos if n.get("package") == PAQUETE]
+        visible = " | ".join(texto(n) for n in nodos if texto(n))
+        if any(f in texto(n) for n in todos for f in FALLOS):
+            raise RuntimeError("Android error dialog or app failure: " + visible[:460])
+        if nodos and all(normal(f) in visible for f in frases):
+            if boton is None:
+                return
+            for n in nodos:
+                if not (n.get("clickable") == "true" and n.get("enabled") == "true"):
+                    continue
+                etiqueta = texto(n)
+                if etiqueta != normal(boton) and not (boton == "Dani Roca" and etiqueta.startswith("dani roca")):
+                    continue
+                x, y, derecha, fondo = limites(n)
+                if derecha > x and fondo - y >= 20:
+                    return (x + derecha) // 2, (y + fondo) // 2
+        if limite < 6 and visible != ultimo and deslizar(nodos, abajo):
+            ultimo = visible
+            limite += 1
+            continue
+        if visible == ultimo and limite < 6:
+            abajo = not abajo
+            ultimo = None
+            limite += 1
+        comprobar_proceso()
+        time.sleep(.35)
+    raise AssertionError(f"Missing {boton or frases}. Visible: {visible[:1200]}")
+
+
+def tocar(boton, segundos=25):
+    x, y = buscar(boton=boton, segundos=segundos)
+    adb("shell", "input", "tap", x, y)
+
+
+def tecla(codigo):
+    adb("shell", "input", "keyevent", "KEYCODE_" + codigo)
+
+
+def paso(texto):
+    print("PASS " + texto, flush=True)
+
+
+def lanzar():
+    salida = adb("shell", "am", "start", "-W", "-n", ACTIVIDAD, espera=60)
+    if "Error" in salida or "Status: ok" not in salida:
+        raise RuntimeError(salida)
+    buscar(boton="Play Puerto Bravo", segundos=50)
+
+
+def paseo():
+    tocar("Guided city walk")
+    buscar("Go west for 10 metres", segundos=60)
+    tocar("West")
+    buscar("Go west for 7 metres")
+    tocar("Status")
+    buscar("Go west for 7 metres", "Deliveries completed, 0")
+    tocar("East")
+    buscar("Go west for 10 metres")
+    paso("Guided walk moved west and east with matching spoken status text")
+    tocar("Courier jobs")
+    tocar("Grandma's Apartment for 14 euros")
+    buscar("Parcel collected for Grandma")
+    for rumbo in ("west for 7 metres", "west for 4 metres", "west for 1 metre", "north for 15 metres",
+                  "north for 12 metres", "north for 9 metres", "north for 6 metres", "north for 3 metres",
+                  "At Grandma's Apartment"):
+        tocar("Follow route one step")
+        buscar(rumbo)
+    tocar("Deliver parcel and collect 14 euros")
+    buscar("You earned 14 euros", "Balance, 14 euros")
+    paso("Nine route steps, arrival and 14 euro payment")
+    adb("shell", "am", "force-stop", PAQUETE)
+    lanzar()
+    tocar("Guided city walk")
+    buscar("At Grandma's Apartment", segundos=60)
+    tocar("Wallet and transport")
+    buscar("14 euros. Deliveries completed, 1")
+    tecla("BACK")
+    buscar("At Grandma's Apartment")
+    tocar("Home")
+    tocar("Guided city walk")
+    tocar("Status")
+    buscar("At Grandma's Apartment", "14 euros. Deliveries completed, 1")
+    tocar("Home")
+    paso("Position, balance and completed delivery restored after force-stop and Home")
+
+
+def original():
+    tocar("Play Puerto Bravo")
+    tocar("New game", segundos=90)
+    buscar("Choose your character")
+    tocar("Keys")
+    buscar("Keys and messages")
+    tocar("Close")
+    tecla("ESCAPE")
+    tocar("New game")
+    tocar("Dani Roca")
+    tocar("As male")
+    tocar("Skip scene")
+    tocar("No, I know how to play")
+    buscar(boton="Phone", segundos=60)
+    buscar(boton="Quick save", segundos=45)
+    paso("Original menu, Escape, character selection and live game actions")
+    tecla("BACK")
+    tocar("Resume")
+    buscar(boton="Phone")
+    tocar("Home")
+    buscar(boton="Guided city walk")
+    paso("Android Back, resume and Home")
+
+
+if __name__ == "__main__":
+    lanzar()
+    tocar("Help and credits")
+    buscar("Touch", "Help and credits")
+    tocar("Close")
+    paso("Launcher and help")
+    paseo()
+    original()
+    comprobar_proceso()
+    paso("No errors, Android crashes or ANRs recorded for this package")

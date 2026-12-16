@@ -1,0 +1,57 @@
+"""Prepara en un directorio vacío los datos de serie, sin perfiles ni descargas."""
+from pathlib import Path
+import re
+import shutil
+from preparar_mundo import preparar
+
+BASE = Path(__file__).resolve().parents[1]
+SALIDA = BASE / "android/generated"
+PY = SALIDA / "python"
+ASSETS = SALIDA / "assets"
+
+
+def copiar(carpeta, patron):
+    archivos = sorted((BASE / carpeta).glob(patron))
+    if not archivos:
+        raise FileNotFoundError(carpeta)
+    for f in archivos:
+        if f.is_symlink() or not f.resolve().is_relative_to(BASE):
+            raise ValueError(f)
+        dest = PY / f.relative_to(BASE)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dest)
+
+
+def efectos():
+    import soundfile as sf
+    import numpy as np
+    destino = ASSETS / "sonidos"
+    destino.mkdir(parents=True)
+    archivos = sorted((BASE / "data/sonidos/por_defecto").glob("*.flac"))
+    if len(archivos) < 800:
+        raise ValueError("Missing default sounds")
+    for archivo in archivos:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", archivo.stem) or archivo.is_symlink():
+            raise ValueError(archivo)
+        onda, hz = sf.read(archivo, frames=480000, dtype="float32", always_2d=True)
+        mono = onda.mean(axis=1)
+        if not len(mono) or not np.isfinite(mono).all():
+            raise ValueError(archivo)
+        if len(mono) == 480000:
+            mono[-2048:] *= np.linspace(1, 0, 2048)
+        sf.write(destino / (archivo.stem + ".ogg"), np.clip(mono, -1, 1), hz, subtype="VORBIS")
+    print(len(archivos), "original sounds")
+
+
+if __name__ == "__main__":
+    SALIDA.mkdir()
+    copiar("juego", "*.py")
+    copiar("enlace_frente", "__init__.py")
+    copiar("enlace_frente", "pasaporte.py")
+    copiar("data/datos", "**/*.json")
+    copiar("data/idiomas/en", "*.json")
+    (PY / "data/__init__.py").write_text("", encoding="utf-8")
+    preparar(PY)
+    ASSETS.mkdir()
+    shutil.copyfile(BASE / "LICENSE", ASSETS / "LICENSE.txt")
+    efectos()

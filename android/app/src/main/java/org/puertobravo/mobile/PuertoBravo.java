@@ -1,0 +1,417 @@
+package org.puertobravo.mobile;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Typeface;
+import android.os.*;
+import android.text.InputType;
+import android.util.Log;
+import android.view.*;
+import android.view.accessibility.AccessibilityManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.*;
+import com.chaquo.python.Python;
+import com.chaquo.python.android.AndroidPlatform;
+import org.json.*;
+import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import static org.puertobravo.mobile.Controles.*;
+
+/** Una partida por modo, siempre en el mismo hilo de Python. */
+public final class PuertoBravo extends Activity {
+    private static final ExecutorService MOTOR=Executors.newSingleThreadExecutor();
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private final Map<Integer,String> pulsadas=new HashMap<>();
+    private final ArrayList<String> historial=new ArrayList<>();
+    private Controles c;
+    private Sonido sonido;
+    private AccessibilityManager lector;
+    private LinearLayout raiz, zona, acciones, cruceta;
+    private ScrollView pagina;
+    private TextView titulo, mensaje;
+    private EditText entrada;
+    private String modo="", firma="", ultimo="", pantalla="";
+    private int generacion, enCurso;
+    private boolean activo, reloj, pendiente, panel, inicializando, caminar;
+    private JSONObject vista;
+    private AlertDialog ventana;
+
+    @Override protected void onCreate(Bundle guardado) {
+        super.onCreate(guardado);
+        lector=(AccessibilityManager)getSystemService(ACCESSIBILITY_SERVICE);
+        c=new Controles(this);
+        sonido=new Sonido(this);
+        raiz=c.caja(false);
+        raiz.setGravity(Gravity.TOP);
+        raiz.setBackgroundColor(FONDO);
+        if (Build.VERSION.SDK_INT>=30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            raiz.setOnApplyWindowInsetsListener((v,ins)->{
+                android.graphics.Insets i=ins.getInsets(WindowInsets.Type.systemBars()|
+                    WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(i.left,i.top,i.right,i.bottom);
+                return ins;
+            });
+        } else raiz.setFitsSystemWindows(true);
+        setContentView(raiz);
+        inicio();
+    }
+
+    private void nuevaPagina() {
+        pagina=new ScrollView(this);
+        pagina.setFillViewport(false);
+        raiz.addView(pagina,new LinearLayout.LayoutParams(-1,0,1));
+        zona=c.caja(false);
+        int m=c.dp(16);
+        zona.setPadding(m,c.dp(8),m,c.dp(28));
+        pagina.addView(zona,new ScrollView.LayoutParams(-1,-2));
+    }
+    private void inicio(){
+        soltar();
+        if(modo.equals("original")) enviar("pausa");
+        generacion++;
+        modo=""; reloj=false; pantalla=""; panel=false; inicializando=false;
+        pendiente=false; enCurso=0; firma=""; vista=null; entrada=null;
+        ui.removeCallbacks(pulso);
+        raiz.removeAllViews();
+        nuevaPagina();
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW",13,MENTA,true);
+        marca.setLetterSpacing(.08f);
+        c.poner(zona,marca,15);
+        TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
+        principal.setTypeface(Typeface.create("sans-serif-black",0));
+        c.titulo(principal);
+        c.poner(zona,principal,4);
+        Costa costa=new Costa(this);
+        c.poner(zona,costa,12);
+        costa.getLayoutParams().height=c.dp(138);
+        c.poner(zona,c.boton("Play Puerto Bravo",SOL,()->abrir("original")),20);
+        c.poner(zona,c.texto("Start or load the original offline story. Experimental.",16,SUAVE,false),7);
+        c.poner(zona,c.boton("Guided city walk",MENTA,()->abrir("paseo")),18);
+        c.poner(zona,c.texto("Follow street directions, deliver parcels and explore eight maps. Saves automatically.",16,SUAVE,false),7);
+        c.accion(zona,"Help and credits",this::acerca);
+        c.poner(zona,c.texto("Community edition  /  Offline  ·  English",14,SUAVE,false),15);
+        ultimo="Puerto Bravo. Android preview. Play Puerto Bravo, guided city walk, or help and credits.";
+        if(activo) hablar(ultimo);
+    }
+    private void acerca(){
+        String t="Play Puerto Bravo opens the original offline menus. Select an option by touch or use the arrows and Select. Use Back to go up one level. Save in the game before closing it. Home returns to the launcher.\n\n"+
+            "Guided city walk has an independent save. Choose Courier jobs for your first delivery. Follow the route one step at a time, or use the compass. East sounds on your right, west on your left.\n\n"+
+            "With TalkBack, swipe between controls and double-tap to activate. The game speaks through Android if touch exploration is off. Repeat reads the latest message. Keys includes shortcuts and recent messages. A hardware keyboard also works.\n\n"+
+            "This early build does not connect to servers. Desktop updates, external programs, downloaded voices and music are unavailable. Some desktop menus may still refer to them.\n\n"+
+            "Puerto Bravo by Héctor J. Benítez Corredera and contributors. https://github.com/hxebolax/PuertoBravo\n\n"+
+            "Adapted for Android by the Puerto Bravo community with OpenAI Codex. Original maps, sounds and game code used under Creative Commons Attribution-NonCommercial 4.0 International. https://creativecommons.org/licenses/by-nc/4.0/";
+        mostrar("Help and credits",t);
+    }
+    private void mostrar(String titulo,String texto) {
+        abrirVentana(new AlertDialog.Builder(this).setTitle(titulo).setMessage(texto)
+            .setPositiveButton("Close",null).create());
+        if(!explora()) hablar(texto);
+    }
+    private void abrirVentana(AlertDialog d) {
+        soltar();
+        panel=true;
+        ventana=d;
+        d.setOnDismissListener(x->{panel=false;ventana=null;});
+        d.show();
+    }
+    private void abrir(String tipo){
+        generacion++; modo=tipo; inicializando=true;
+        raiz.removeAllViews();
+        historial.clear();
+        LinearLayout barra=c.caja(true);
+        barra.setPadding(c.dp(12),c.dp(6),c.dp(12),c.dp(4));
+        c.accion(barra,"Home",this::inicio);
+        c.accion(barra,"Repeat",()->hablar(ultimo));
+        c.accion(barra,"Keys",this::atajos);
+        c.poner(raiz,barra,0);
+        nuevaPagina();
+        titulo=c.texto(tipo.equals("original")?"Puerto Bravo":"Guided city walk",24,MENTA,true);
+        c.titulo(titulo);
+        c.poner(zona,titulo,4);
+        mensaje=c.texto("Opening the city…",18,TEXTO,false);
+        mensaje.setBackground(c.fondo(TARJETA,0));
+        mensaje.setPadding(c.dp(13),c.dp(12),c.dp(13),c.dp(12));
+        c.poner(zona,mensaje,10);
+        cruceta=c.caja(false);
+        c.poner(zona,cruceta,5);
+        acciones=c.caja(false);
+        c.poner(zona,acciones,3);
+        LinearLayout pie=c.caja(true);
+        pie.setPadding(c.dp(12),0,c.dp(12),c.dp(6));
+        c.accion(pie,"Back",this::volver);
+        c.accion(pie,"Status",()->enviar("estado"));
+        c.accion(pie,"Help",()->enviar("ayuda"));
+        c.poner(raiz,pie,0);
+        ultimo=mensaje.getText().toString();
+        hablar(ultimo);
+        enviar("inicio");
+    }
+    private boolean explora(){return lector.isEnabled() && lector.isTouchExplorationEnabled();}
+    private void hablar(String texto) {
+        if(!activo || texto==null || texto.trim().isEmpty())return;
+        if(explora()) raiz.announceForAccessibility(texto);
+        else sonido.decir(texto,true);
+    }
+    private final Runnable pulso=new Runnable(){
+        @Override public void run(){
+            if(!activo || modo.isEmpty() || !reloj)return;
+            if(!panel && !pendiente && enCurso==0)enviar("tick");
+            ui.postDelayed(this,75);
+        }
+    };
+    private void enviar(String clave){
+        if(modo.isEmpty() || (inicializando && !clave.equals("inicio") && !clave.equals("pausa")))return;
+        final boolean tick=clave.equals("tick");
+        if(tick)pendiente=true;
+        if(enCurso>10 && !clave.startsWith("soltar:") && !clave.equals("pausa"))return;
+        enCurso++;
+        final int n=generacion;
+        final String tipo=modo;
+        Context ctx=getApplicationContext();
+        MOTOR.execute(()->{
+            try {
+                if(!Python.isStarted())Python.start(new AndroidPlatform(ctx));
+                String s=Python.getInstance().getModule("puente").callAttr("accion",tipo,clave,
+                    ctx.getFilesDir().getAbsolutePath()).toString();
+                JSONObject dato=s.isEmpty()?null:new JSONObject(s);
+                ui.post(()->{
+                    if(n!=generacion || isDestroyed())return;
+                    enCurso--;
+                    if(tick)pendiente=false;
+                    if(clave.equals("inicio"))inicializando=false;
+                    if(dato!=null && !clave.equals("pausa"))actualizar(dato,clave);
+                });
+            } catch(Exception e){
+                Log.e("PuertoBravo","Offline mode failed: "+tipo,e);
+                ui.post(()->{
+                    if(n!=generacion || isDestroyed())return;
+                    enCurso--; inicializando=false; pendiente=false; reloj=false;
+                    ui.removeCallbacks(pulso);
+                    ultimo="This action could not run in the Android preview. Try Back or Home.";
+                    mensaje.setText(ultimo);
+                    hablar(ultimo);
+                });
+            }
+        });
+    }
+    private void actualizar(JSONObject v,String clave) {
+        if(v.optBoolean("salir")){inicio();return;}
+        if(v.has("reloj") && v.optBoolean("reloj")!=reloj){
+            reloj=v.optBoolean("reloj");
+            ui.removeCallbacks(pulso);
+            if(reloj && activo)ui.postDelayed(pulso,75);
+        }
+        if(activo && !panel){
+            if(v.has("efecto"))sonido.efecto(v.optString("efecto"),.86f,(float)v.optDouble("balance",0),1);
+            JSONArray sonidos=v.optJSONArray("sonidos");
+            if(sonidos!=null)for(int j=0;j<sonidos.length();j++){
+                JSONArray a=sonidos.optJSONArray(j);
+                if(a!=null)sonido.efecto("pb/"+a.optString(0),(float)a.optDouble(1,1),
+                    (float)a.optDouble(2,0),(float)a.optDouble(3,1));
+            }
+        }
+        String t=v.optString("titulo",pantalla), texto=v.optString("texto","");
+        boolean nueva=!pantalla.equals(t);
+        if(nueva){pantalla=t;titulo.setText(t);}
+        if(!texto.isEmpty()){
+            ultimo=texto;
+            if(!texto.contentEquals(mensaje.getText()))mensaje.setText(texto);
+            if(historial.isEmpty() || !historial.get(historial.size()-1).equals(texto)) {
+                if(historial.size()==30)historial.remove(0);
+                historial.add(texto);
+            }
+            if(!panel)hablar(texto);
+        }
+        if(!v.has("opciones"))return;
+        JSONArray lista=v.optJSONArray("opciones");
+        if(lista==null)return;
+        caminar=v.optBoolean("caminar");
+        boolean escribir=v.optBoolean("escribir");
+        String id=lista.toString()+caminar+escribir;
+        boolean cambioTipo=vista==null || caminar!=vista.optBoolean("caminar");
+        vista=v;
+        if(cambioTipo)dibujarPad();
+        if(!id.equals(firma)){
+            firma=id;
+            if(entrada!=null && !escribir){
+                ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(entrada.getWindowToken(),0);
+            }
+            String previo=entrada!=null && !nueva?entrada.getText().toString():"";
+            entrada=null;
+            acciones.removeAllViews();
+            if(escribir){
+                entrada=new EditText(this);
+                entrada.setHint("Enter text");
+                entrada.setText(previo);
+                entrada.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+                entrada.setSingleLine(true);
+                entrada.setImeOptions(EditorInfo.IME_ACTION_DONE);
+                entrada.setOnEditorActionListener((a,b,d)->{if(d==null || d.getAction()==KeyEvent.ACTION_DOWN)aceptar(); return true;});
+                c.poner(acciones,entrada,4);
+                c.accion(acciones,"Submit",this::aceptar);
+            }
+            for(int j=0;j<lista.length();j++){
+                JSONArray a=lista.optJSONArray(j);
+                if(a==null || a.length()<2)continue;
+                String key=a.optString(0);
+                c.accion(acciones,a.optString(1),()->enviar(key));
+            }
+            if(escribir)entrada.requestFocus();
+        }
+        if(nueva && !escribir)pagina.post(()->pagina.scrollTo(0,0));
+    }
+    private void aceptar(){
+        if(entrada!=null)enviar("texto:"+entrada.getText());
+        else enviar("aceptar");
+    }
+    private void dibujarPad(){
+        cruceta.removeAllViews();
+        boolean original=modo.equals("original");
+        if(!original && !caminar)return;
+        LinearLayout f=c.caja(true);
+        c.poner(cruceta,f,2);
+        direccion(f,original?"Up":"North","norte","up");
+        direccion(f,original?"Down":"South","sur","down");
+        f=c.caja(true);
+        c.poner(cruceta,f,3);
+        direccion(f,original?"Left":"West","oeste","left");
+        if(original)c.poner(f,c.boton("Select",SOL,this::aceptar),6);
+        direccion(f,original?"Right":"East","este","right");
+    }
+    private void direccion(LinearLayout f,String label,String accion,String tecla){
+        Button b=c.accion(f,label,()->enviar(accion));
+        b.setOnTouchListener(new View.OnTouchListener(){
+            boolean sostenida;
+            final Runnable repetir=new Runnable(){
+                @Override public void run(){
+                    if(!activo || !caminar || !b.isPressed() || !b.isAttachedToWindow())return;
+                    if(modo.equals("original")){
+                        enviar("pulsar:"+tecla);
+                    }else{
+                        enviar(accion);
+                        b.postDelayed(this,270);
+                    }
+                    sostenida=true;
+                }
+            };
+            @Override public boolean onTouch(View v,MotionEvent e){
+                if(e.getActionMasked()==MotionEvent.ACTION_DOWN){
+                    sostenida=false;
+                    if(caminar && !explora())b.postDelayed(repetir,270);
+                }else if(e.getActionMasked()==MotionEvent.ACTION_UP || e.getActionMasked()==MotionEvent.ACTION_CANCEL){
+                    b.removeCallbacks(repetir);
+                    if(sostenida){
+                        if(modo.equals("original"))enviar("soltar:"+tecla);
+                        sostenida=false;
+                        b.setPressed(false);
+                        return true;
+                    }
+                }
+                return false;
+            }
+        });
+    }
+    private void atajos(){
+        if(modo.isEmpty())return;
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout l=c.caja(false);
+        l.setPadding(c.dp(12),c.dp(8),c.dp(12),c.dp(16));
+        scroll.addView(l);
+        c.accion(l,"Recent messages",()->{
+            ventana.dismiss();
+            mostrar("Recent messages",historial.isEmpty()?"No messages yet.":android.text.TextUtils.join("\n\n",historial));
+        });
+        if(modo.equals("original")){
+            String[][] rapidas={{"Phone","m"},{"Inventory","i"},{"Interact","enter"},{"Use vehicle","f"},
+                {"Read location","c"},{"Previous message","pageup"},{"Next message","pagedown"},
+                {"Space","space"},{"Backspace","backspace"},{"Tab","tab"},{"Escape","escape"}};
+            for(String[] a:rapidas)c.accion(l,a[0],()->{ventana.dismiss();enviar("tecla:"+a[1]);});
+            c.accion(l,"Keyboard shortcuts",()->{ventana.dismiss();teclado();});
+        }else c.accion(l,"Walking help",()->{ventana.dismiss();enviar("ayuda");});
+        abrirVentana(new AlertDialog.Builder(this).setTitle("Keys and messages").setView(scroll)
+            .setNegativeButton("Close",null).create());
+    }
+    private void teclado(){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout l=c.caja(false);
+        scroll.addView(l);
+        LinearLayout mods=c.caja(true);
+        c.poner(l,mods,6);
+        CheckBox[] bits=new CheckBox[3];
+        String[] nombres={"Shift","Ctrl","Alt"};
+        for(int i=0;i<3;i++){bits[i]=new CheckBox(this);bits[i].setText(nombres[i]);c.poner(mods,bits[i],1);}
+        String teclas="up down left right enter space backspace escape tab home end pageup pagedown " +
+            "a b c d e f g h i j k l m n o p q r s t u v w x y z 1 2 3 4 5 6 7 8 9 0 " +
+            "f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 backquote comma period slash minus equals leftbracket rightbracket semicolon quote backslash delete";
+        LinearLayout fila=null;
+        int num=0;
+        for(String t:teclas.split(" ")){
+            if(num++%3==0){fila=c.caja(true);c.poner(l,fila,3);}
+            c.accion(fila,t.toUpperCase(Locale.ROOT),()->{
+                String key="";
+                for(int j=0;j<3;j++)if(bits[j].isChecked())key+=nombres[j].toLowerCase(Locale.ROOT)+"+";
+                ventana.dismiss();enviar("tecla:"+key+t);
+            });
+        }
+        abrirVentana(new AlertDialog.Builder(this).setTitle("Keyboard shortcuts").setView(scroll)
+            .setNegativeButton("Close",null).create());
+    }
+    private void volver(){
+        if(modo.isEmpty())finish();
+        else if(inicializando)inicio();
+        else enviar("atras");
+    }
+    @Override public void onBackPressed(){volver();}
+    @Override public boolean dispatchKeyEvent(KeyEvent e){
+        int cod=e.getKeyCode();
+        if(modo.isEmpty() || panel || cod==KeyEvent.KEYCODE_BACK || (entrada!=null && entrada.hasFocus()))
+            return super.dispatchKeyEvent(e);
+        String t=Teclas.nombre(cod);
+        if(t==null || e.isMetaPressed())return super.dispatchKeyEvent(e);
+        boolean original=modo.equals("original");
+        if(!original){
+            String dir=Teclas.rumbo(t);
+            if(!caminar || dir==null)return super.dispatchKeyEvent(e);
+            if(e.getAction()==KeyEvent.ACTION_DOWN)enviar(dir);
+            return true;
+        }
+        if(e.getAction()==KeyEvent.ACTION_UP){
+            String k=pulsadas.remove(cod);
+            if(k!=null)enviar("soltar:"+k);
+        }else if(e.getAction()==KeyEvent.ACTION_DOWN && e.getRepeatCount()==0){
+            String k=(e.isCtrlPressed()?"ctrl+":"")+(e.isShiftPressed()?"shift+":"")+(e.isAltPressed()?"alt+":"")+t;
+            if(caminar){
+                pulsadas.put(cod,k);
+                enviar("pulsar:"+k);
+            }else enviar("tecla:"+k);
+        }
+        return true;
+    }
+    private void soltar(){
+        for(String t:pulsadas.values())enviar("soltar:"+t);
+        pulsadas.clear();
+    }
+    @Override protected void onPause(){
+        activo=false;ui.removeCallbacks(pulso);soltar();
+        if(modo.equals("original"))enviar("pausa");
+        sonido.pausar();
+        super.onPause();
+    }
+    @Override protected void onResume(){
+        super.onResume();activo=true;sonido.reanudar();
+        if(!panel)hablar(ultimo);
+        ui.removeCallbacks(pulso);
+        if(reloj)ui.postDelayed(pulso,75);
+    }
+    @Override protected void onDestroy(){
+        generacion++;
+        ui.removeCallbacksAndMessages(null);
+        if(ventana!=null)ventana.dismiss();
+        sonido.cerrar();
+        super.onDestroy();
+    }
+}

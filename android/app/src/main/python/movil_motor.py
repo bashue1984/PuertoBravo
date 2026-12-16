@@ -1,0 +1,124 @@
+"""Adaptación de las salidas de escritorio a una actividad Android sin SDL."""
+from contextlib import contextmanager
+import math
+import os
+from pathlib import Path
+import shutil
+import sys
+from types import SimpleNamespace
+
+import movil_entrada
+
+
+def preparar(carpeta):
+    os.environ["PUERTOBRAVO_IDIOMA"] = "en"
+    from juego import rutas
+    base = Path(rutas.base()) / "data"
+    datos = Path(carpeta).resolve() / "data"
+    # No trasladar perfiles ni escribir en los archivos extraídos por Chaquopy.
+    for sub in ("datos", "idiomas/en"):
+        if not (base / sub).is_dir():
+            raise FileNotFoundError(base / sub)
+        for archivo in (base / sub).rglob("*.json"):
+            destino = datos / archivo.relative_to(base)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            temporal = destino.with_suffix(".partial")
+            shutil.copyfile(archivo, temporal)
+            temporal.replace(destino)
+    anterior = rutas.DATA
+    for clave, valor in tuple(vars(rutas).items()):
+        if clave.isupper() and isinstance(valor, str) and valor.startswith(anterior + os.sep):
+            setattr(rutas, clave, str(datos / os.path.relpath(valor, anterior)))
+    rutas.DATA = str(datos)
+    movil_entrada.aplicar()
+
+
+@contextmanager
+def sin_dispositivos():
+    """Importar sólo la geometría de audio y los datos, sin salidas de escritorio.
+
+    El juego comparte módulos de secuenciación con el sintetizador de escritorio.
+    En Android los búferes PCM y las grabaciones los maneja SoundPool. Los únicos
+    valores numéricos que necesita el motor sin dispositivo son pi y los índices.
+    """
+    def sin_archivo(*args, **kwargs):
+        raise OSError("Optional audio file not installed")
+
+    valores = {"numpy": SimpleNamespace(pi=math.pi, float64=float, arange=lambda n, dtype: range(n)),
+               "soundfile": SimpleNamespace(info=sin_archivo, read=sin_archivo)}
+    pendientes = [k for k in valores if k not in sys.modules]
+    try:
+        for nombre in pendientes:
+            sys.modules[nombre] = valores[nombre]
+        yield
+    finally:
+        for nombre in pendientes:
+            sys.modules.pop(nombre, None)
+
+
+def crear(carpeta, sonidos):
+    preparar(carpeta)
+    with sin_dispositivos():
+        from juego import app, audio, audio_al, menus_actualizar, acustica
+    from juego.config import Config
+
+    class MezcladorMovil(audio.Mezclador):
+        def __init__(self):
+            super().__init__(dispositivo=False)
+            self.sincrono = True
+
+        def sonar(self, nombre, vol=1., tono=1., bucle=False, xy=None, pan=0., ref=5., maxd=70.,
+                  cat="efectos", toma=None, reflejo=False):
+            c = audio.Canal()
+            c.nombre, c.cat, c.xy, c.pan, c.vol = nombre, cat, xy, pan, vol
+            c.rate = c.rate_obj = tono
+            c.ref, c.maxd, c.bucle, c.reflejo = ref, maxd, bucle, reflejo
+            c.senal = nombre.startswith(audio.SENALES)
+            c.protegido = c.senal or acustica.protegido(nombre)
+            c.grupo = acustica.grupo_sonoro(nombre, cat)
+            # Conserva atenuación, dirección, oclusiones y niveles del propio juego.
+            # El filtro de muestras sólo se aplica en el mezclador de escritorio.
+            c.apag = ()
+            self._calcular(c)
+            mayor = max(c.gl_obj, c.gr_obj)
+            if mayor > .001 and cat != "musica":
+                balance = 0. if self.mono else (c.gr_obj - c.gl_obj) / mayor
+                volumen = min(1., mayor * self.vols["maestro"])
+                if volumen > .001 and (not bucle or cat == "interfaz"):
+                    sonidos.append([nombre, volumen, balance, max(.5, min(2., tono))])
+            c.fin = True
+            return c
+
+    class Juego(app.App):
+        def aplicar_volumenes(self):
+            if not getattr(self, "_config_movil", False):
+                self._config_movil = True
+                self.cfg = Config()
+                self.voz.cfg = self.cfg
+                from juego import voces
+                voces.usar_config(self.cfg)
+            self.cfg.v.update(voz_sapi=False, voces_grabadas=False, voces_propias=False,
+                              voces_seguidas=False, musica_ambiente=False, ia_activa=False,
+                              red_upnp=False, teclas={}, teclas_menus=False)
+            super().aplicar_volumenes()
+
+    # El constructor sin ventana es el del banco de pruebas del juego. Cambiar
+    # sólo los puntos de inicio. Nada de generar música, buscar actualizaciones
+    # o inicializar bibliotecas de Windows, ni siquiera en segundo plano.
+    def omitir(*args, **kw):
+        return None
+    cambios = [
+        (app.packs, "cargar", lambda *args: {}),
+        (app.Radio, "_preparar", omitir),
+        (app.MusicaAmbiente, "_preparar", omitir),
+        (menus_actualizar, "al_arrancar", omitir),
+        (audio_al, "crear", lambda *args: MezcladorMovil()),
+    ]
+    anteriores = [(obj, nombre, getattr(obj, nombre)) for obj, nombre, _ in cambios]
+    try:
+        for obj, nombre, valor in cambios:
+            setattr(obj, nombre, valor)
+        return Juego(pruebas=True)
+    finally:
+        for obj, nombre, valor in anteriores:
+            setattr(obj, nombre, valor)
