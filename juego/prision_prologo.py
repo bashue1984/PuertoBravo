@@ -6,7 +6,7 @@ import pygame
 
 from . import ciclo_vida as C, combate_interiores as CI, edad_velocidad as EV
 from . import justicia as J, menus_justicia as MJ, menus_juego
-from . import infancia_familia as F, plano_prision
+from . import infancia_familia as F, plano_prision, pacifismo
 from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
 from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP
@@ -498,6 +498,48 @@ class Escena(CI.Escena):
                     p.decir(q.nombre + ". " + MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True)
                 return
         self.guardado(lambda: MJ.hablar_preso(p, q.ficha))
+
+    def preso_para_fuga(self, ident, pantalla):
+        p = self.p
+        if (not self.vigente_en(pantalla) or not NE.local(p) or not p.truco("proteger_presos")
+                or self.parte or IP.expediente(p, ident).get("fuga_ayudada")):
+            return None
+        return next((q for q in self.gente if q.prision_id == ident and not q.prision_guardia
+                     and not q.hostil and not q.muerto and q.salud > 0), None)
+
+    def ayudar_fuga(self, ident, menu):
+        p = self.p
+        q = self.preso_para_fuga(ident, menu)
+        if q is None:
+            return p.decir(tr("Esa persona no está disponible."), True)
+        if pacifismo.avisar(p):
+            return
+        if not self.ingreso.get("puerta_forzada"):
+            return p.decir(tr("Primero fuerza la puerta principal, al norte de las cancelas."), True)
+        with self.contexto():
+            if not self.disponible(q):
+                return p.decir(tr("Esa persona no está disponible."), True)
+            guardia = self.testigo_prision()
+        # La ficha sigue viva y conserva sus contactos y pertenencias al salir.
+        # Cambiar solo el censo de la prisión, sin simular una muerte ni soltar botín.
+        IP.expediente(p, ident)["fuga_ayudada"] = True
+        if self.ingreso.get("celda") == ident:
+            self.ingreso["celda"] = ""
+        self.gente.remove(q)
+        self.posiciones.pop(q, None)
+        if self.objetivo is q:
+            self.objetivo = None
+        texto = tr("{nombre} ha escapado. Sigues en el módulo.").format(nombre=q.nombre)
+        if guardia is not None:
+            guardia.tipo, guardia.estado = "enemigo", "ataca"
+            guardia.hostil = guardia.activo = guardia.provocado = True
+            guardia._tr_conflictos_objetivo = None
+            self.objetivo = guardia
+            texto += " " + tr("{nombre} te ha visto y va a por ti. Pulsa J para rendirte.").format(nombre=guardia.nombre)
+            p.son("alarma_fuga", cat="interfaz")
+        self.guardar_fuera_de_turno()
+        self.app.cerrar(menu)
+        p.decir(texto, True)
 
     def lista_modulo(self):
         if not self.vigente_en(self):

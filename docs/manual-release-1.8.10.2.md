@@ -13,6 +13,12 @@ Open **Neighbourhood assistance** on the phone in an offline game. This menu let
 * Follow Aurora’s three directional pulses on foot, use the phone for directions or send a scout. You can return to your starting point when safe. A civilian rescue credits the civilian.
 * If you personally rescue a pilot, a breakdown can bring a call offering a tow to a garage or a lift to hospital. Your vehicle travels with you. You may ask for directions, wait or decline without spending the favour or losing trust.
 
+## Prison and live broadcasts
+
+In a solo game, turn on **Cheats → Police and criminal record → Protect non-hostile prisoners** to prevent fire and combat damage to friendly and neutral inmates while you are in prison. Outside pacifist mode, force the main door north of the gates, press **L** to speak to an inmate and choose **Help this prisoner escape**. You remain in prison. If guards see you helping, they confront you first.
+
+With **Auto-pickup** enabled, you still collect items while watching or listening to a live broadcast on a phone, radio or TV. Picking up a lost police badge alone brings no accusation. Crimes you commit still count.
+
 ## Spirit and movement
 
 At **100 Spirit or higher**, eligible attacks that deal damage to an enemy now defeat it in one hit, even if your Spirit cap is higher. This includes ordinary player weapon hits. Protected targets keep their protection. An attack still needs to connect.

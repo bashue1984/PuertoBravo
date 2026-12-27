@@ -115,6 +115,7 @@ TIPOS = {
     "comer_saciado": (I, "amigos"), "max_habilidades": (A, "amigos"), "habilidades": (M, "amigos"), "estadisticas": (M, "amigos"),
     "adoptar_perro": (A, "amigos"), "guardaespaldas": (M, "amigos"),
     # policía
+    "proteger_presos": (I, "solo"),
     "quitar_busqueda": (A, "amigos"), "poner_estrellas": (M, "solo"), "sin_busqueda": (I, "amigos"), "no_detienen": (I, "amigos"),
     "borrar_antecedentes": (A, "amigos"), "antecedentes_comisaria": (I, "amigos"), "llamar_patrulla": (A, "solo"),
     "llamar_helicoptero": (A, "solo"), "quitar_helicoptero": (A, "solo"), "atropellos_letales": (I, "amigos"), "limpiar_vetos": (A, "solo"),
