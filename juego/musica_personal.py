@@ -1,12 +1,22 @@
-"""Sustituciones privadas por nombre, independientes de la música de serie."""
+"""Sustituciones privadas de música, radio y efectos por nombre de archivo."""
 import os
 
 
 def es_personal(relativa):
-    """Reserva player dentro de música y radio; no otras carpetas del programa."""
-    partes = os.fspath(relativa).replace("\\", "/").strip("/").casefold().split("/")
-    return (len(partes) >= 3 and partes[0] == "data" and partes[1] in ("musica", "radio")
-            and "player" in partes[2:])
+    """Reserva player en música y radio y dentro de cada pack, incluso en sus tomas."""
+    partes = [p.rstrip(" .") for p in os.fspath(relativa).replace("\\", "/").casefold().split("/")
+              if p not in ("", ".")]
+    if len(partes) < 3:
+        return False
+    if partes[0] == "componentes_extra" and partes[1].startswith("sonidos_") and partes[2] == "pack":
+        # Los extras se empaquetan desde el árbol de fuentes.
+        return "player" in partes[3:]
+    if partes[0] != "data":
+        return False
+    if partes[1] == "sonidos":
+        # El propio pack puede llamarse player; solo es privada la subcarpeta.
+        return "player" in partes[3:]
+    return partes[1] in ("musica", "radio") and "player" in partes[2:]
 
 
 def sustituir(archivo):

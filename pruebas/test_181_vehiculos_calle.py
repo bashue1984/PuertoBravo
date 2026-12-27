@@ -328,6 +328,17 @@ def test_el_fuego_quema_y_se_apaga_solo(robot):
     assert f not in p.vc_fuegos
 
 
+def test_un_coche_aparcado_que_revienta_no_vuelve_a_su_plaza(robot):
+    p = _partida(robot)
+    x, y = p.pos()
+    v = p.crear_vehiculo("sedan", x + 40, y, 0, "aparcado")
+    v.plaza = "P:prueba"
+    p.plazas_activas[v.plaza] = v
+    p.explotar(v)
+    assert v.plaza in p.plazas_usadas and v.plaza not in p.plazas_activas
+    assert v not in p.vehiculos
+
+
 def test_sin_la_opcion_o_en_un_servidor_no_arde_nada(robot):
     p = _partida(robot, bomberos_acuden=False)
     x, y = p.pos()
@@ -467,7 +478,7 @@ def test_las_opciones_estan_en_opciones_con_su_ayuda(robot):
     for r in cambiar_opciones(robot, ("atropellos_realistas", "coches_obstaculo", "bomberos_acuden")).values():
         assert r.antes is True and r.despues is False and r.ayuda, r
     assert any(e == "X" and "manguera" in q and "grúa" in q for e, q in ayuda.TECLAS["coche"])
-    for idioma in ("es", "en", "pt", "ru", "vi", "pl", "zh"):
+    for idioma in ("es", "en", "pt", "ru", "vi", "pl", "zh", "de"):
         assert "manguera" in open(os.path.join(rutas.DOCS, f"teclas_{idioma}.html"), encoding="utf-8").read() or idioma != "es"
 
 

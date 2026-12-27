@@ -1,6 +1,7 @@
 """Optional local news and medical flights, independent of police pursuit."""
 import math
 import random
+from . import traje_sigilo_estado as TS
 from . import mundo as M, flota_local
 from .i18n import tr
 from .entidades import Vehiculo
@@ -308,7 +309,7 @@ def _news(p, dt):
     state = _state(p)
     flight = state['flights'].get(NEWS)
     from .trucos import AJ
-    event = p.j.estrellas >= AJ('prensa_estrellas')
+    event = p.j.estrellas >= AJ('prensa_estrellas') and not TS.activo(p)
     if not event:
         if flight:
             _remove(p, NEWS)

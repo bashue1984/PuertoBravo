@@ -38,8 +38,8 @@ SABE = ("rol", "radio", "pasajeros", "mis_vehiculos", "topes", "encargos",
         "talleres",
         # 1.8.3: la calle entre jugadores: notas y ecos, la lonja de encargos, el boletín económico y los sucesos de temporada
         "social",
-        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155); y la alcaldía del servidor (alcaldia_red.py)
-        "contenido", "alcaldia")
+        # 1.8.6: lo que se juega en línea de lo que hay sin conexión, por perfiles (contenido.py; issues 154 y 155); la alcaldía del servidor (alcaldia_red.py); y los encargos entre jugadores (encargos_red.py, 1.8.9)
+        "contenido", "alcaldia", "encargos_jugadores")
 CANALES_ROL = {"ic": (tr("en personaje"), "chat_personaje"), "ooc": (tr("fuera de personaje"), "chat_fuera"), "yo": (tr("acción"), "chat_accion")}
 ORDENES_ROL = {"yo": "yo", "me": "yo", "ep": "ic", "ic": "ic", "fp": "ooc", "ooc": "ooc"}
 MAX_FICHA = 200
@@ -1178,7 +1178,7 @@ class EnLinea:
         if llueve != self.lluvia:
             self.lluvia = llueve
             self.son("trueno" if llueve else "pajaro", cat="ambiente")
-            self.decir(tr("Empieza a llover. El asfalto mojado alarga las frenadas.") if llueve else tr("Deja de llover."))
+            self.sis.avisos_voz.corto(tr("Empieza a llover. El asfalto mojado alarga las frenadas.") if llueve else tr("Deja de llover."), prioridad="secundario")
         if dia != self.dia:
             self.dia_nuevo(dia)                                  # como al pasar la medianoche sin conexión (partida.py)
         desfase = float(getattr(self, "tr_hora_desfase", 0.0) or 0.0)
@@ -2472,7 +2472,7 @@ class EnLinea:
                 return
             self.pagar(int(pend.get("precio", 0)))
             ficha = {"modelo": d["modelo"], "salud": float(d.get("salud") or self.modelos[d["modelo"]]["salud"]), "nombre": d.get("nombre") or self.modelos[d["modelo"]]["nombre"],
-                     "mejoras": dict(d.get("mejoras") or {}), "palmares": palmares.limpio(d.get("palmares"))}
+                     "mejoras": dict(d.get("mejoras") or {}), "palmares": palmares.limpio(d.get("palmares")), **self.sis.aspecto_vehiculos.a_la_ficha(d)}      # y tu descripción
             self.j.garajes.setdefault(casa.id, []).append(ficha)
             self.son("arranque", vol=0.6)
             self.decir(tr('Tu mecánico se lleva {nombre} al garaje de {nombre_lugar}.').format(nombre=(ficha['nombre']), nombre_lugar=(self.nombre_lugar(casa))), True)

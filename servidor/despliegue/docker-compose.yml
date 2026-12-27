@@ -20,6 +20,11 @@ services:
     ports:
       # Si cambias el puerto en servidor.conf, cambia aquí los dos números.
       - "47820:47820"
+      # La administración remota (panel de Windows desde otro equipo, o navegador) está apagada y su puerto no se abre. Para
+      # usarla: en servidor.conf, remota = si y remota_interfaz = 0.0.0.0; deja la clave en un archivo clave_administracion.txt
+      # dentro de datos/datos_servidor; quita la almohadilla de la línea siguiente y repite docker compose up -d.
+      # Con 127.0.0.1:47830:47830 solo se llega desde la propia máquina, por ejemplo con un túnel de SSH.
+      # - "47830:47830"
     volumes:
       - ./datos:/datos
     # Tiempo para avisar a los jugadores y guardarlo todo al parar.

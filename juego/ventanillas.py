@@ -37,6 +37,7 @@ AJ = Ajustes("ventanillas", {
     "exige_radio_fuego": 45, "exige_pesada_pct": 35, "control_cada": 150, "control_pct": 6, "control_segundos": 15,
     "control_delito": 2, "hablar_kmh": 4, "escucha_cada": 45, "escucha_pct": 35, "escucha_metros": 9,
     "amortiguar_poco": 0.4, "amortiguar_normal": 0.7, "amortiguar_mucho": 1.0,
+    "golpe_kmh": 20, "golpe_bajada_pct": 50, "golpe_abierto_pct": 80, "golpe_chapa": 0.3, "golpe_suave": 0.4,
 }, {
     "armas_pesadas": ["subfusil", "fusil", "escopeta_combate"],
     "frases_baja": [tr("Bajas las ventanillas.")],
@@ -54,10 +55,12 @@ AJ = Ajustes("ventanillas", {
     "frases_control_huye": [tr("Te saltas el control policial. El agente da el aviso por radio.")],
     "frases_escucha": [tr("Por la ventanilla oyes a los de al lado: «{texto}»")],
     "frases_hablar_lejos": [tr("Junto al coche no hay nadie con quien hablar.")],
-}, cero=("exige_pct", "exige_pesada_pct", "control_pct", "escucha_pct"))
+    "frases_golpe_chapa": [tr("Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.")],
+}, cero=("exige_pct", "exige_pesada_pct", "control_pct", "escucha_pct", "golpe_bajada_pct", "golpe_abierto_pct", "golpe_chapa", "golpe_suave"))
 
 MODOS = ("realista", "sencillo", "no")
 AMORTIGUAR = ("no", "poco", "normal", "mucho")
+GOLPES = ("realista", "suave", "antes")
 
 
 def modo(p):
@@ -80,6 +83,17 @@ def tiene(p):
 
 def bajadas(v):
     return bool(getattr(v, "ventanillas", False))
+
+
+def a_dict(v, d):
+    """Con el vehículo se guarda cómo llevas las ventanillas: siguen igual al aparcarlo, al cambiar de localidad o al cargar."""
+    if bajadas(v):
+        d["ventanillas"] = True
+    return d
+
+
+def de_dict(v, d):
+    v.ventanillas = d.get("ventanillas") is True
 
 
 def tintado(v):
@@ -156,6 +170,37 @@ class Ventanillas(Subsistema):
         if self.exige is not None:
             self._exige_ok()
         return False
+
+    # ------------------------------------------------------------------ los golpes a mano contra quien va en un vehículo
+    def para_golpe(self, q, a):
+        """El enemigo q te lanza un golpe con las manos o con un arma blanca y vas en un vehículo (combate.py). En marcha casi
+        no acierta, y a partir de golpe_kmh, nunca. Parado, con las ventanillas subidas el golpe se lo lleva la chapa; bajadas,
+        a veces te alcanza; en una moto o en un descapotable, casi siempre. True si no te llega."""
+        p = self.p
+        v = p.j.veh
+        grado = p.cfg["golpes_vehiculo"]
+        if v is None or grado == "antes":
+            return False
+        suave = AJ("golpe_suave") if grado == "suave" else 1.0
+        if random.random() * AJ("golpe_kmh") < _kmh(v):
+            p.son("golpe_aire", xy=(q.x, q.y), ref=4, vol=0.7)
+            return True
+        cabina = con_ventanillas(v)
+        if cabina and (modo(p) == "no" or not bajadas(v)):
+            pct = 0.0
+        else:
+            pct = AJ("golpe_bajada_pct" if cabina else "golpe_abierto_pct") * suave
+        if random.random() * 100 < pct:
+            return False
+        if not cabina:
+            p.son("golpe_aire", xy=(q.x, q.y), ref=4, vol=0.7)
+            return True
+        p.son("golpe_chapa", xy=(q.x, q.y), ref=6, maxd=60, vol=0.7, tono=random.uniform(0.85, 1.15))
+        p.danar_vehiculo(v, float(a["dano"]) * AJ("golpe_chapa") * suave)
+        if pct == 0.0 and "golpe_chapa" not in p.j.recordado:         # se explica una sola vez
+            p.j.recordado.append("golpe_chapa")
+            p.decir(AJ.frase("frases_golpe_chapa"), canal="combate")
+        return True
 
     # ------------------------------------------------------------------ hablar por la ventanilla
     def hablar(self):
@@ -303,9 +348,9 @@ class Ventanillas(Subsistema):
         c["t"] -= dt
         if bajadas(v) and _kmh(v) < 2:
             self.control = None
-            if not VD.chofer_npc(p, v) and getattr(p.j, "carne_puntos", 1) <= 0 and p.normas_activas():
+            if not VD.chofer_npc(p, v) and (getattr(p.j, "carne_puntos", 1) <= 0 or p.sis.carnes.sin_carne(v)) and p.normas_activas():
                 p.decir(AJ.frase("frases_control_sin_carne"), True)
-                p.delito(2, tr("Un agente te reconoce: conduces sin carné."), siempre=True)
+                p.delito(2, p.sis.carnes.frase_delito(v), siempre=True)
             else:
                 p.son("menu_ok", cat="interfaz", vol=0.4)
                 p.decir(AJ.frase("frases_control_ok"), True)
@@ -335,4 +380,10 @@ def opciones(lista_p, D):
                 tr("Dentro del vehículo con las ventanillas subidas, el tráfico, las voces, los disparos y la lluvia suenan apagados, como desde dentro. Amortiguada es lo de serie. "
                    "Con las ventanillas bajadas, la calle entra tal cual. Tu motor, la radio y los avisos del juego suenan siempre igual."),
                 depende=D("ventanillas", cuando=lambda c: c["ventanillas"] != "no")),
+        lista_p("golpes_vehiculo", tr("Si te atacan a golpes dentro de un vehículo"),
+                {"realista": tr("te protege la chapa"), "suave": tr("te protege más"), "antes": tr("como a pie")},
+                tr("Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, "
+                   "con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, "
+                   "te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. "
+                   "Con «como a pie», te dan igual que si fueras andando.")),
     ]

@@ -6,6 +6,7 @@ import pygame
 from . import acceso_vehiculo, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
 from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI, compra_actor as CA
 from .personal_interiores import Personal
+from .visitas_interiores import Visitas
 from .interior_compra import Compras
 from .caja_clientes import CajaClientes
 from .i18n import tr
@@ -22,13 +23,17 @@ class InterioresFisicos(Subsistema):
         self.personal = Personal(self)
         self.compras = Compras(self)
         self.caja = CajaClientes(self)
+        self.visitas = Visitas(p)
 
     def conectar(self, eventos):
+        eventos.escuchar("tiempo", self.visitas.calle)
+        eventos.escuchar("antes_cambiar_vista_actor", self.visitas.limpiar)
         eventos.escuchar("antes_guardar", self._antes_guardar)
         eventos.escuchar("antes_cambiar_mapa", self._salir_mapa)
         eventos.escuchar("mapa_cargado", self._mapa_cargado)
 
     def _salir_mapa(self):
+        self.visitas.limpiar()
         self.caja.cancelar()
         self.personal.salir_mapa()
 
@@ -126,6 +131,8 @@ class InterioresFisicos(Subsistema):
 
     def antes(self, s):
         if s.plano is None:
+            if self.vigente(s):
+                self.visitas.preparar(s)
             return True
         if PI.es_alias(s.l):
             self.p.sis.premisas_epocas.reconciliar()
@@ -134,9 +141,11 @@ class InterioresFisicos(Subsistema):
         s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
         s.actualizar_actores()
         self.caja.vigilar(s)
+        self.visitas.preparar(s)
         return True
 
     def paso(self, s, dt):
+        self.visitas.paso(s, dt)
         if s.plano is None or dt <= 0:
             return
         p = self.p
@@ -166,7 +175,10 @@ class InterioresFisicos(Subsistema):
                 p._andar_hacia(q, *ruta["puntos"][0], p.sis.servicios_mayores.velocidad_npc(q), dt)
 
     def despues(self, s, dt):
-        if s.plano is None or dt <= 0 or not self.vigente(s):
+        if dt <= 0 or not self.vigente(s):
+            return
+        self.visitas.despues(s, dt)
+        if s.plano is None:
             return
         p = self.p
         self.caja.cobrar(s)
@@ -277,6 +289,7 @@ class InterioresFisicos(Subsistema):
         return self._usar(s, punto)
 
     def cerrado(self, s):
+        self.visitas.cerrar(s)
         self.caja.cancelar(s)
         self.compras.cancelar(s)
         self.personal.guardar()

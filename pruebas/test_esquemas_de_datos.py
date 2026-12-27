@@ -21,7 +21,8 @@ from juego import cifrado, mundo, policia_golpes, robo_vehiculos
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONOCIDOS = os.path.join(RAIZ, "pruebas", "esquemas_errores_conocidos.json")
 MODS_DE_SERIE = ["costa_dorada", "oficios_y_recados", "valdeolmos", "motor_y_asfalto", "penas_altas", "isla_de_los_vientos",
-                 "noches_de_neon", "bahia_del_ocaso", "el_diablo", "rocaviva", "new_calder", "tierra_mansa"]
+                 "noches_de_neon", "bahia_del_ocaso", "el_diablo", "rocaviva", "new_calder", "tierra_mansa",
+                 "san_damian", "nadie_salio_del_muelle"]
 CLAVES_EDITOR = {c for c, _, _ in SECCIONES}
 GRUPOS = sorted(n for n in dir(mundo) if n.startswith("SECCIONES_"))
 

@@ -114,13 +114,13 @@ class CarrerasIlegales:
                 self.decir(AJ.frase("frases_mensaje", lugar=l.nombre, hora=f"{AJ.entero('desde')}:00"))
         if not self.j.veh or self.mision or self.trabajo or not self.ci_noche() or self.app.pila and self.app.pila[-1] is not self:
             return
+        if abs(getattr(self.j.veh, "vel", 0.0)) > 2.0:
+            return
         x, y = self.pos()
         for l in self.lugares.values():
-            if l.mapa != self.mundo.id or math.hypot(l.x - x, l.y - y) > AJ("radio_salida") or not self.ci_sitio_valido(l):
+            if l.mapa != self.mundo.id or not self.ci_sitio_valido(l) or C.ahora(self) < d["preguntado"].get(l.id, -9999):
                 continue
-            if C.ahora(self) < d["preguntado"].get(l.id, -9999):
-                continue
-            if abs(getattr(self.j.veh, "vel", 0.0)) > 2.0:
+            if not self._cerca_lugar(l, x, y, AJ("radio_salida")):   # si la quedada está lejos de la calle, vale pararse en la calzada de enfrente
                 continue
             d["preguntado"][l.id] = C.ahora(self) + AJ("rechazo_min")
             return self.ci_proponer(l)
@@ -184,6 +184,20 @@ class CarrerasIlegales:
         if g is not None and a["idx"] < len(a["pts"]) - 1:
             g["de_paso"] = True
 
+    def _ci_en_punto(self, a):
+        """¿Has pasado por el punto que toca? Si el sitio queda lejos de la calle (una playa, el cementerio), vale la calzada
+        de enfrente, que es adonde te llevan el GPS y su piloto: un coche no puede acercarse más."""
+        x, y = self.pos()
+        px, py, _n = a["pts"][a["idx"]]
+        if math.hypot(px - x, py - y) <= AJ("radio_punto"):
+            return True
+        if self.gps is not None and tuple(self.gps["dest"]) == (px, py) and self._llegado_a(self.gps):
+            return True                                          # el piloto ya se da por llegado
+        if self.j.veh is None or self.mundo.tipo == "mar":
+            return False
+        cx, cy, _ = self.mundo.plaza_en(px, py)
+        return math.hypot(cx - x, cy - y) <= AJ("radio_punto")
+
     def _ci_puesto(self, a):
         """Tu puesto ahora: cuántos rivales han pasado ya por este punto antes que tú."""
         k = a["idx"]
@@ -199,9 +213,7 @@ class CarrerasIlegales:
                 return self.ci_abandonar()
         else:
             a["sin_coche"] = 0.0
-        x, y = self.pos()
-        px, py, _n = a["pts"][a["idx"]]
-        if math.hypot(px - x, py - y) > AJ("radio_punto"):
+        if not self._ci_en_punto(a):
             return
         puesto = self._ci_puesto(a)
         a["marcas"].append(a["t"])

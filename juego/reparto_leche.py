@@ -370,7 +370,7 @@ class RepartoLeche(Subsistema):
             return self._resultado(False, "deposito")
         t = b.get("contrato")
         if (l.id != c["deposito"] or t and t.get("estado") == "activo"
-                or self.p.dia <= b["ultimo_dia"] or self.p.trabajo or self.p.mision or self.j.estrellas):
+                or self.p.dia <= b["ultimo_dia"] or self.p.trabajo or self.p.mision or (self.j.estrellas and not self.p.truco("trabajar_buscado"))):
             return self._resultado(False, "ocupado")
         precio = self.p.precio_producto(l, self.p.producto(c["producto"]))
         salario = int(c["salario"] * self.p.mult_trabajo("leche"))

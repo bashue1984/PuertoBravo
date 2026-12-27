@@ -14,7 +14,8 @@ class SegurosBanco(TestCase):
                    j=D(creditos=[], dinero=250, banco=1000, banda=0, vida_mas=D(seguros=[], deuda=0, cronica='')))
         self.vida = vida_mas.VidaMas(self.p)
         otros = {k: D(opciones_lugar=lambda _: []) for k in ('bano', 'votar', 'esquiva', 'joyas', 'seguridad', 'negocios', 'desgaste', 'mascotas', 'sedes')}
-        self.p.sis = D(salud=D(inmune=lambda: False), vida_mas=self.vida, golpes_red=D(opciones_local=lambda *_: []), **otros)
+        self.p.sis = D(salud=D(inmune=lambda: False), vida_mas=self.vida, golpes_red=D(opciones_local=lambda *_: []),
+                       plazos_fijos=D(opciones_banco=lambda: []), **otros)
         banco_intereses = patch.object(menus_lugares.banco_intereses, "ultimo_txt", return_value="Intereses")
         banco_intereses.start()
         self.addCleanup(banco_intereses.stop)
@@ -68,7 +69,9 @@ class SegurosBanco(TestCase):
         self.p.cfg['credito'] = False
         self.p.dia = 14
         self.p.j.vida_mas.seguros.append('vida')
-        self.vida._al_dia()
+        from juego import enfermedades_cronicas
+        with patch.object(enfermedades_cronicas, "al_dia", lambda *a, **k: None):     # aquí solo se prueba el cobro de los seguros
+            self.vida._al_dia()
         self.assertEqual(self.p.j.banco, 1000 - 20)
 
     def test_activar_por_omision_y_respetar_el_no_del_jugador(self):

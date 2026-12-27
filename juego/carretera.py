@@ -2,8 +2,9 @@
 
 - Las carreteras: al tomar una salida en un vehículo, la carretera se puede conducir de verdad (carretera_viaje.py), con
   sus tramos (autovía de varios carriles, nacional, puertos de montaña, cerros y caminos de terracería), el tráfico, los
-  sucesos y las paradas: áreas de descanso, gasolineras para tráileres, básculas, miradores y ventas. Aquí se arma la ruta
-  de cada carretera a partir de los datos.
+  sucesos y las paradas: áreas de descanso, gasolineras para tráileres, básculas, miradores y ventas. Los puentes, los
+  túneles, los pasos a nivel, los cruces, el tiempo y el tráfico de frente están en carretera_entorno.py. Aquí se arma la
+  ruta de cada carretera a partir de los datos.
 - El tráiler: un vehículo con caja (marca «trailer» en vehiculos.json) que se compra en las centrales de cargas. Motor
   diésel, bocina de aire, freno de aire al soltar el pedal y el pitido de la marcha atrás. Lo que carga pesa: acelera y
   frena peor, y en las subidas y las bajadas se nota.
@@ -31,12 +32,13 @@ AJ = Ajustes("ajuste_carretera", {
     "firme_factor": 0.6, "bache_cada_km": 0.4, "bache_dano": 1.5,
     "calor_sube": 9, "calor_baja": 5, "calor_aviso": 60, "calor_fatiga": 0.35,
     "trafico_poco": 0.4, "trafico_mucho": 1.8, "trafico_vista": 0.25, "trafico_aviso": 0.12, "trafico_choque": 0.015, "carril_libre": 0.04,
-    "dano_choque": 0.6, "dano_frontal": 45, "suceso_cada_km": 10, "suceso_aviso": 0.4,
+    "dano_choque": 0.6, "dano_frontal": 45, "suceso_cada_km": 10, "suceso_aviso": 0.4, "suceso_asfalto_pct": 50,
     "aviso_lejos": 2.0, "aviso_cerca": 0.5, "vel_parada": 35, "ventana_parada": 0.2,
     "autonomia_km": 500, "precio_gasoleo": 1.3, "cafe_precio": 2, "comida_precio": 12, "descanso_horas": 1, "dormir_horas": 7,
     "animo_mirador": 4, "animo_descanso": 2,
     "fm_sobre": 3, "fm_bajo": 8, "piloto_respeta_s": 60, "reductora_vel": 8, "reductora_acel": 1.2, "arcen_vel": 20,
     "vent_aire": 0.3, "vent_rodar": 1.6, "vent_trafico": 1.8, "vent_ambiente": 0.3, "ambiente_cerrado": 0.04,
+    "trayecto_ritmo": 4, "trayecto_aviso_km": 10, "trayecto_cerca_km": 2, "trayecto_reserva_pct": 20,
 }, {
     "frases_empieza": [tr("Tomas {carretera} hacia {destino}: {km}. {tramo}")],
     "frases_tramo": [tr("Empieza {tramo}: {carriles}, a {limite} por hora como mucho.")],
@@ -82,9 +84,22 @@ AJ = Ajustes("ajuste_carretera", {
     "nombres_trafico_camion": [tr("un camión")],
     "frases_fm_respeta": [tr("El piloto deja el freno motor como dices hasta que acabe este tramo.")],
     "frases_fm_piloto": [tr("El piloto vuelve a llevar el freno motor.")],
+    "frases_trayecto_empieza": [tr("Tomas {carretera} hacia {destino} y dejas que el vehículo vaya solo: {km}, unos {tiempo} de viaje. "
+                                   "Pulsa Intro si quieres llegar ya; cualquier otra tecla dice cómo vas.")],
+    "frases_trayecto_km": [tr("Kilómetro {km}: quedan {falta} hasta {destino}, unos {tiempo}.")],
+    "frases_trayecto_cerca": [tr("Ya casi estás: {destino} queda a {falta}.")],
+    "frases_trayecto_parada": [tr("{parada} a quinientos metros. Si quieres parar, pulsa la P.")],
+    "frases_trayecto_entra": [tr("{parada} a quinientos metros. El piloto se pone a la derecha para entrar.")],
+    "frases_trayecto_bascula": [tr("{parada} está abierta y llevas el tráiler cargado: el piloto parará para pasar por ella.")],
+    "frases_trayecto_gasolina": [tr("Queda poco combustible: el piloto parará en {parada}.")],
+    "frases_trayecto_hasta": [tr("El viaje se adelanta hasta {parada}: con el tráiler cargado hay que pasar por ella antes de llegar.")],
+    "frases_trayecto_buscado": [tr("Con la policía buscándote no hay atajos: el viaje sigue a su ritmo. El Tabulador te da el volante.")],
+    "frases_trayecto_volante": [tr("Tomas el volante. El piloto automático sigue puesto: las flechas conducen, el Tabulador lo quita, Intro dice cómo vas "
+                                   "y Escape abre el menú del viaje.")],
+    "frases_trayecto_suelta": [tr("Sueltas el volante y el vehículo sigue solo, como un viaje: quedan unos {tiempo}. Intro llega ya.")],
 }, cero=("pendiente_fuerza", "bache_cada_km", "bache_dano", "dano_choque", "suceso_cada_km", "cafe_precio", "comida_precio", "animo_mirador",
          "animo_descanso", "precio_gasoleo", "trafico_poco", "calor_sube", "piloto_respeta_s", "reductora_acel", "vent_aire", "vent_ambiente",
-         "ambiente_cerrado"))
+         "ambiente_cerrado", "trayecto_aviso_km", "trayecto_cerca_km", "trayecto_reserva_pct"))
 
 AJT = Ajustes("ajuste_trailer", {
     "trailer_precio": 32000, "tara": 16, "peso_max": 40, "empresa_pct": 50, "paga_km": 9, "paga_ton": 0.03,
@@ -112,8 +127,10 @@ AJT = Ajustes("ajuste_trailer", {
 TIPOS_CARGA = ("normal", "fragil", "refrigerada", "peligrosa")
 TIPOS_PARADA = ("descanso", "gasolinera", "bascula", "mirador", "venta")
 TIPOS_SUCESO = ("obras", "animal")
+TIPOS_ELEMENTO = ("puente", "tunel", "paso_nivel", "cruce")      # lo que hay por el camino (carretera_entorno.py)
+LARGO_ELEMENTO = {"puente": 0.8, "tunel": 1.2, "paso_nivel": 0.0, "cruce": 0.0}      # kilómetros, si los datos no los dicen
 FIRMES = ("asfalto", "tierra")
-CONDUCIR = ("preguntar", "siempre", "nunca")
+CONDUCIR = ("preguntar", "siempre", "viaje", "nunca")
 LARGOS = ("normal", "larga", "muy_larga")
 TRAFICOS = ("normal", "poco", "mucho", "sin")
 PESOS = ("realista", "suave", "no")
@@ -163,6 +180,10 @@ def nombre_tipo_carga(tipo):
 def nombre_parada(tipo):
     return {"descanso": tr("área de descanso"), "gasolinera": tr("gasolinera para tráileres"), "bascula": tr("báscula"),
             "mirador": tr("mirador"), "venta": tr("venta de carretera")}.get(tipo, tr("parada"))
+
+
+def nombre_elemento(tipo):
+    return {"puente": tr("el puente"), "tunel": tr("el túnel"), "paso_nivel": tr("el paso a nivel"), "cruce": tr("el cruce")}.get(tipo, "")
 
 
 def carriles_txt(n):
@@ -234,7 +255,20 @@ def _generada(de, a, tipos):
                {"tipo": rng.choice(("descanso", "mirador", "venta")), "en": 0.75}]
     for q in paradas:
         q.setdefault("nombre", rng.choice(AJ.lista("nombres_" + q["tipo"])))
-    return {"id": f"{de}-{a}", "nombre": tr("la carretera"), "de": de, "a": a, "tramos": tramos, "paradas": paradas}
+    elementos = [{"tipo": "puente", "en": 0.15}, {"tipo": "paso_nivel", "en": 0.4}]
+    return {"id": f"{de}-{a}", "nombre": tr("la carretera"), "de": de, "a": a, "tramos": tramos, "paradas": paradas, "elementos": elementos}
+
+
+def _elementos(c, al_reves, km):
+    """Los puentes, los túneles, los pasos a nivel y los cruces de una carretera: dónde empieza cada uno, en km, y lo que mide."""
+    out = []
+    for x in c.get("elementos", []):
+        if not isinstance(x, dict) or x.get("tipo") not in TIPOS_ELEMENTO:
+            continue
+        en = min(0.99, max(0.01, _num(x.get("en"), 0.5)))
+        largo = 0.0 if x["tipo"] in ("paso_nivel", "cruce") else max(0.1, _num(x.get("largo"), LARGO_ELEMENTO[x["tipo"]]))
+        out.append({"tipo": x["tipo"], "km": km * (1.0 - en) - largo if al_reves else km * en, "largo": largo, "nombre": str(x.get("nombre") or nombre_elemento(x["tipo"]))})
+    return sorted(out, key=lambda x: x["km"])
 
 
 def ruta(datos, de, a, km, dia=0):
@@ -271,7 +305,8 @@ def ruta(datos, de, a, km, dia=0):
         abierta = q["tipo"] == "bascula" and random.Random(f"bascula:{nombre}:{dia}").random() * 100 < AJT("bascula_abierta_pct")
         paradas.append({"km": km * en, "tipo": q["tipo"], "nombre": nombre, "desc": str(q.get("desc") or ""), "abierta": abierta})
     paradas.sort(key=lambda q: q["km"])
-    return {"id": str(c.get("id") or ""), "nombre": str(c.get("nombre") or tr("la carretera")), "km": km, "tramos": tramos, "paradas": paradas}
+    return {"id": str(c.get("id") or ""), "nombre": str(c.get("nombre") or tr("la carretera")), "km": km, "tramos": tramos, "paradas": paradas,
+            "elementos": _elementos(c, al_reves, km)}
 
 
 def sucesos(datos):
@@ -632,12 +667,16 @@ def opciones(si_no, lista_p, D):
     """Las opciones, en Movimiento y conducción (menus_opciones.py)."""
     conducir = D("carretera_conducir", cuando=lambda c: c["carretera_conducir"] != "nunca")
     return [lista_p("carretera_conducir", tr("Conducir las carreteras entre localidades"),
-                    {"preguntar": tr("preguntar en cada salida"), "siempre": tr("siempre"), "nunca": tr("nunca, se llega de un salto")},
+                    {"preguntar": tr("preguntar en cada salida"), "siempre": tr("siempre"), "viaje": tr("siempre como un viaje, sin conducir"),
+                     "nunca": tr("nunca, se llega de un salto")},
                     tr("Al tomar una salida de la localidad en un vehículo, la carretera se puede conducir de verdad: autovías de varios carriles, carreteras "
                        "nacionales, puertos de montaña, cerros y caminos de terracería, con tráfico, obras, animales, áreas de descanso, gasolineras para "
                        "tráileres, básculas, miradores y ventas. Arriba acelera, abajo frena, izquierda y derecha cambian de carril, el Tabulador pone el "
-                       "piloto automático y F1 lo explica todo. Con «preguntar en cada salida», que es lo de serie, eliges al salir si la conduces o llegas "
-                       "de un salto; con siempre, se conduce; con nunca, se llega de un salto, como antes. Cámbialo con las flechas izquierda y derecha.")),
+                       "piloto automático y F1 lo explica todo. También se puede hacer como un viaje en autobús o en taxi: el vehículo va solo, se oyen el "
+                       "motor y el camino, se dicen los kilómetros y el tiempo, pasan el tiempo y el combustible del trayecto, e Intro llega ya, con lo que "
+                       "cueste. Con «preguntar en cada salida», que es lo de serie, eliges al salir si la conduces, la haces como un viaje o llegas de un "
+                       "salto; con siempre, se conduce; con siempre como un viaje, va sola; con nunca, se llega de un salto, como antes. "
+                       "Cámbialo con las flechas izquierda y derecha.")),
             lista_p("carretera_largo", tr("Lo largas que son las carreteras"),
                     {"normal": tr("como en el mapa"), "larga": tr("largas, el doble"), "muy_larga": tr("muy largas, el triple")},
                     tr("Los kilómetros de cada carretera que conduces, y con ellos lo que se paga por un encargo de carga. Con «largas, el doble», que es "

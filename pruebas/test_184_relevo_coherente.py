@@ -82,7 +82,7 @@ def test_la_opcion(robot):
 def test_sigue_tu_pareja_con_su_salud_su_edad_y_su_aspecto(robot):
     p = _partida(robot, muerte_permanente_relevo="heredero")
     pers = _con_pareja(p)
-    assert pers is not None and pers["nombre"] == "Lucía"
+    assert pers is not None and pers["nombre"] == "Lucía Ferrer"
     _vida_dura(p)
     p.j.dinero, p.j.banco = 500, 1000
     casas = list(p.j.propiedades)
@@ -164,7 +164,7 @@ def test_preguntar_y_seguir_como_el_heredero(robot):
     m = _menu_muerte(robot, p)
     textos = [o.texto for o in m.opciones]
     edad = p.persona_social("lucia")["edad"]
-    assert textos == [f"Continuar como Lucía, tu pareja, mujer de {edad} años", "Despertar en el hospital con dieciocho años"]
+    assert textos == [f"Continuar como Lucía Ferrer, tu pareja, mujer de {edad} años", "Despertar en el hospital con dieciocho años"]
     assert all(o.ayuda for o in m.opciones)
     assert p.j.nombre == "Dani"                                    # hasta que eliges, nada cambia
     robot.tecla(pygame.K_RETURN)

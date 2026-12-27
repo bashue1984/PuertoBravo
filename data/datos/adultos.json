@@ -3,6 +3,7 @@
   "personas": [
     {
       "id": "lucia",
+      "temperamento": "apasionado",
       "complice": "atrevido",
       "encanta": [
         "rol_bar",
@@ -20,6 +21,7 @@
       "genero": "m",
       "estilo": "fiesta",
       "nombre": "Lucía",
+      "apellido": "Ferrer",
       "edad": 29,
       "lugar": "chiringuito",
       "gustos": [
@@ -28,6 +30,7 @@
       ],
       "regalo": "flores",
       "desc": "Camarera del Chiringuito El Espeto. Risa fácil, lengua afilada y un tatuaje de un ancla en la muñeca. Sueña con tener su propio bar.",
+      "fisico": "Una mujer de estatura mediana y delgada, con el pelo castaño, largo y rizado, casi siempre recogido con una pinza. Tiene los ojos marrones, la piel morena de estar al sol, pecas en los hombros y el tatuaje de un ancla en la muñeca.",
       "suenos": [
         "bar_propio",
         "viaje_japon"
@@ -54,6 +57,7 @@
     },
     {
       "id": "andres",
+      "temperamento": "estable",
       "adiccion": "sustancias",
       "complice": "prudente",
       "encanta": [
@@ -72,6 +76,7 @@
       "genero": "h",
       "estilo": "deporte",
       "nombre": "Andrés",
+      "apellido": "Robledo",
       "edad": 34,
       "lugar": "gimnasio_pb",
       "gustos": [
@@ -81,6 +86,7 @@
       ],
       "regalo": "reloj",
       "desc": "Entrenador del Gimnasio El Yunque. Fue boxeador y lo dejó a tiempo. Tranquilo, protector y pésimo contando chistes.",
+      "fisico": "Un hombre alto y de hombros anchos, con el pelo negro muy corto. Tiene la nariz algo torcida de sus años de boxeo, los ojos marrones y tranquilos, barba de tres días y unas manos enormes.",
       "suenos": [
         "gimnasio_propio",
         "casa_reformada"
@@ -99,6 +105,7 @@
     },
     {
       "id": "noa",
+      "temperamento": "inquieto",
       "complice": "prudente",
       "encanta": [
         "rol_medico",
@@ -116,6 +123,7 @@
       "genero": "m",
       "estilo": "calle",
       "nombre": "Noa",
+      "apellido": "Castell",
       "edad": 27,
       "lugar": "sl_bocateria",
       "gustos": [
@@ -125,6 +133,7 @@
       ],
       "regalo": "libro",
       "desc": "Prepara el doctorado en San Lucero y cena de bocadillo casi todas las noches. Curiosa, irónica y con opiniones sobre todo.",
+      "fisico": "Una mujer menuda, con el pelo negro y muy corto. Lleva unas gafas redondas de pasta, tiene los ojos verdes, la cara fina y una sonrisa torcida cuando algo le hace gracia.",
       "suenos": [
         "doctorado",
         "viaje_familia"
@@ -138,6 +147,7 @@
     },
     {
       "id": "valeria",
+      "temperamento": "independiente",
       "adiccion": "juego",
       "complice": "atrevido",
       "encanta": [
@@ -155,6 +165,7 @@
       "genero": "m",
       "estilo": "elegante",
       "nombre": "Valeria",
+      "apellido": "Duarte",
       "edad": 41,
       "lugar": "boutique",
       "gustos": [
@@ -164,6 +175,7 @@
       ],
       "regalo": "joya",
       "desc": "Dueña de la Boutique Las Torres. Elegante, directa y acostumbrada a mandar. No soporta que la hagan esperar.",
+      "fisico": "Una mujer alta y esbelta, con el pelo rubio por los hombros, siempre perfecto. Tiene los ojos grises, los pómulos marcados, alguna arruga junto a los ojos que no se molesta en esconder y la espalda muy recta.",
       "suenos": [
         "barco_propio",
         "viaje_japon"
@@ -181,6 +193,7 @@
     },
     {
       "id": "ibai",
+      "temperamento": "fiel",
       "complice": "recto",
       "encanta": [
         "masaje",
@@ -198,6 +211,7 @@
       "genero": "h",
       "estilo": "trabajo",
       "nombre": "Ibai",
+      "apellido": "Aranda",
       "edad": 31,
       "lugar": "cb_cofradia",
       "gustos": [
@@ -206,6 +220,7 @@
       ],
       "regalo": "vino",
       "desc": "Pescador de Cala Brava. Manos ásperas, voz suave y la costumbre de mirar el cielo antes de contestar.",
+      "fisico": "Un hombre de estatura mediana y fuerte, con el pelo castaño claro, rizado y revuelto por el viento. Tiene los ojos azules, la piel curtida por el sol y el salitre, una barba rubia poblada y las manos ásperas.",
       "suenos": [
         "barco_propio",
         "coche_propio"
@@ -224,6 +239,7 @@
     },
     {
       "id": "sole",
+      "temperamento": "fiel",
       "complice": "recto",
       "encanta": [
         "esposas",
@@ -240,6 +256,7 @@
       "genero": "m",
       "estilo": "calle",
       "nombre": "Sole",
+      "apellido": "Navas",
       "edad": 36,
       "lugar": "mf_taberna",
       "gustos": [
@@ -249,6 +266,7 @@
       ],
       "regalo": "bombones",
       "desc": "Soldadora y delegada del sindicato en Monteferro. Dura por fuera, leal hasta el final y la mejor bailando en las verbenas.",
+      "fisico": "Una mujer de estatura mediana y fuerte, con el pelo pelirrojo, corto y práctico. Tiene los ojos color miel, pecas por toda la cara, una cicatriz pequeña de una chispa en el antebrazo y una risa que se oye desde lejos.",
       "suenos": [
         "casa_reformada",
         "moto_propia"
@@ -262,6 +280,7 @@
     },
     {
       "id": "ruben",
+      "temperamento": "apasionado",
       "complice": "prudente",
       "encanta": [
         "dar_control",
@@ -278,6 +297,7 @@
       "genero": "h",
       "estilo": "elegante",
       "nombre": "Rubén",
+      "apellido": "Saavedra",
       "edad": 33,
       "lugar": "restaurante",
       "gustos": [
@@ -287,6 +307,7 @@
       ],
       "regalo": "vino",
       "desc": "Jefe de cocina del Restaurante Sibarita. Perfeccionista, canta mientras emplata y prueba todo dos veces. Habla de salsas como otros hablan de amores.",
+      "fisico": "Un hombre alto y delgado, con el pelo negro, ondulado y peinado hacia atrás. Tiene los ojos negros, un bigote bien cuidado, la cara alargada y unas manos finas, con alguna quemadura pequeña de la cocina.",
       "suenos": [
         "restaurante",
         "viaje_japon"
@@ -305,6 +326,7 @@
     },
     {
       "id": "teo",
+      "temperamento": "inquieto",
       "adiccion": "alcohol",
       "complice": "canalla",
       "encanta": [
@@ -322,6 +344,7 @@
       "genero": "h",
       "estilo": "calle",
       "nombre": "Teo",
+      "apellido": "Barrios",
       "edad": 28,
       "lugar": "taberna_puerto",
       "gustos": [
@@ -332,6 +355,7 @@
       ],
       "regalo": "libro",
       "desc": "Toca la guitarra en la Taberna La Sirena los viernes y reparte el correo del puerto el resto de la semana. Tímido hasta que sube al escenario; después, no hay quien lo calle.",
+      "fisico": "Un hombre alto y desgarbado, con el pelo castaño, algo largo y despeinado. Tiene los ojos marrones, la cara fina, hoyuelos al sonreír y las yemas de los dedos endurecidas de la guitarra.",
       "suenos": [
         "disco_grabar",
         "moto_propia"

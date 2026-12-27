@@ -13,6 +13,7 @@ Nada de esto es obligatorio: sin banda, o sin prepararlo, el atraco es el de sie
 
 Los papeles, los números y las frases están en los datos (vida.json, secciones «golpes» y «papeles_golpe»).
 """
+from . import pacifismo, tareas_grupo as TG
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
 import math
@@ -151,9 +152,11 @@ class Golpes:
         genero = genero or random.choice("hm")
         usados = {f.get("n") for f in j.banda_gente if isinstance(f, dict)}
         if not nombre:
-            libres = [n for n in G.nombres(genero) if n not in usados] or list(G.nombres(genero))
-            nombre = random.choice(libres)
-        return {"id": max([int(f.get("id", 0)) for f in j.banda_gente if isinstance(f, dict)] or [0]) + 1, "n": nombre, "g": genero,
+            nombre = random.choice(G.nombres(genero))
+        nombre = G.con_apellido(nombre, usados=usados)          # con apellido, para no confundir a dos que se llaman igual
+        # quien sigue en tu Vida social, aunque la banda ya no exista, conserva su número: nadie nuevo puede quedarse con el suyo
+        suyos = [int(k[6:]) for k in (j.relaciones or {}) if str(k).startswith("banda_") and str(k)[6:].isdigit()]
+        return {"id": max([int(f.get("id", 0)) for f in j.banda_gente if isinstance(f, dict)] + suyos + [0]) + 1, "n": nombre, "g": genero,
                 "punteria": random.randint(a, b), "conduccion": random.randint(a, b),
                 "nervios": int(nervios) if nervios is not None else random.randint(a, b),
                 "lealtad": int(lealtad) if lealtad is not None else random.randint(max(a, 40), max(b, 60)), "exp": 0, "baja": 0, "alta": self.dia,
@@ -179,6 +182,12 @@ class Golpes:
             f.setdefault("rango", "soldado")                     # una partida anterior, sin rangos: eran de la banda de verdad (banda_propia.py)
             f.setdefault("meritos", 0)
             NL.poner(self, f, f["lealtad"])
+        usados = {f["n"] for f in j.banda_gente}
+        for f in j.banda_gente:
+            if G.solo_nombre(f["n"]):                            # de una partida anterior, sin apellido: el suyo, siempre el mismo
+                usados.discard(f["n"])
+                f["n"] = G.con_apellido(f["n"], clave="{}:banda:{}".format(getattr(j, "semilla", 0), f["id"]), usados=usados)
+                usados.add(f["n"])
         n = max(0, int(j.banda))
         while len(j.banda_gente) < n:
             j.banda_gente.append(self._ficha_banda())
@@ -556,7 +565,8 @@ class Golpes:
             else:
                 retraso = AJ("vigilante_retraso") * (0.5 + 0.75 * self.aptitud(r["ficha"], r["papel"]["atributo"]))
                 self._golpe_radio(r, "radio_vigilante_alarma", segundos=int(round(retraso)))
-        g["llegan"] = self.t + retraso + g.get("rec_seg", 0.0)      # el plan de entrada del reconocimiento retrasa a la policía (1.8.3)
+        retraso += g.get("rec_seg", 0.0)                         # el plan de entrada del reconocimiento retrasa a la policía (reconocimiento.py)
+        g["llegan"] = self.t + self.sis.alarma_golpes.golpe(g, retraso, antes)      # y con la opción, lo limpio que haya sido el trabajo (alarma_golpes.py)
         if antes:
             self.son("alarma", vol=0.4)
 
@@ -565,6 +575,8 @@ class Golpes:
         if g["llegado"]:
             return
         g["llegado"] = True
+        if g.get("nadie"):                                       # redondo: nadie ha llamado (alarma_golpes.py)
+            return
         r = self._golpe_de("vigilante")
         if r and g["fallos"].get("vigilante") != "dormido":
             self._golpe_radio(r, "radio_vigilante_llegan")
@@ -982,6 +994,9 @@ def menu_tarea(p, f, al_cambiar=None):
 
     def poner(t, texto):
         def g():
+            if TG.suspendida(p, t):
+                pacifismo.avisar(p)
+                return
             f["tarea"] = t
             app.cerrar(m)
             app.decir(texto, True)
@@ -1014,6 +1029,8 @@ def menu_tarea(p, f, al_cambiar=None):
 def preparar(p, l, empezar, que=tr("el golpe")):
     """El menú «Preparar el golpe»: quién hace qué, tu papel, el vehículo y empezar. `empezar(plan)` lanza el atraco de
     ese sitio con el plan; devuelve True si ha empezado."""
+    if pacifismo.avisar(p):
+        return
     app = p.app
     motivo = p.golpe_bloqueo()
     if motivo:
@@ -1120,6 +1137,8 @@ def preparar(p, l, empezar, que=tr("el golpe")):
         app.decir(frase, True)
 
     def lanzar():
+        if pacifismo.avisar(p):
+            return
         limpiar()
         if not plan["papeles"]:
             app.son("error")

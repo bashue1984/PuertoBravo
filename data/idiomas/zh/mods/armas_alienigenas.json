@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "黎明之矛",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "将星光凝聚成无声的脉冲。每次发射一枚精准而强劲的脉冲，射程最远120米。",
+    "Repetidor de Nébula": "星云连发枪",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "按住射击键可连续发射等离子脉冲，射程最远36米。除非装上消音器，否则别人会听到枪声。",
+    "pulso|pulsos": "发脉冲|发脉冲",
+    "Pulsos en reserva para {nombre}: {n}.": "{nombre}现有备用脉冲{n}发。",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "花{precio}欧元购买{nombre}，附送{n}发备用脉冲",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "花{precio}欧元为{nombre}购买{n}发脉冲。现有备用脉冲{reserva}发。"
+  }
+}

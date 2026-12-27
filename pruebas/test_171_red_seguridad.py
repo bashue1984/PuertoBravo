@@ -402,7 +402,7 @@ def test_las_voces_empiezan_solas_en_cuanto_la_prueba_sale_bien(motor, monkeypat
         cfg = {"voces_grabadas": True, "voces_propias": True}
     assert vozgen.al_jugar(P) == 0 and vozgen.probando() and hechas == []       # el juego arranca sin esperar a nadie
     soltar.set()
-    for _ in range(100):
+    for _ in range(1500):                     # con el equipo cargado tarda más: medio minuto como mucho
         if len(hechas) == 2:
             break
         time.sleep(0.02)

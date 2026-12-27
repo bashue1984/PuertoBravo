@@ -83,6 +83,46 @@ def test_el_taxi_alquilado_con_llaves_se_trabaja_y_se_devuelve(robot):
     assert p.j.veh is None and p.j.dinero == 1000 - 2 * precio
 
 
+def test_el_taxi_electrico_tambien_lleva_fianza_y_se_devuelve(robot):
+    p = partida(robot, dinero=1000)
+    parada = next(l for l in p.mundo.lugares.values() if l.tipo == "taxi" and p.otros_vehiculos_oficio(l, "taxi"))
+    p.j.x, p.j.y = parada.x, parada.y
+    menus_lugar._taxi(p, parada)
+    ops = [texto(o) for o in robot.app.pila[-1].opciones]
+    assert not any("para trabajar de taxista" in o for o in ops)          # ninguno se queda sin fianza
+    assert any("al día" in o for o in ops)
+    elegir(robot, "Alquilar taxi eléctrico con sus llaves")
+    v = p.j.veh
+    precio, fianza = p.precio("alquiler_taxi", 40), p.precio("fianza_taxi", 60)
+    assert v.modelo["id"] == "taxi_electrico" and v.fianza_taxi == fianza and p.j.dinero == 1000 - precio - fianza
+    menus_lugar._taxi(p, parada)
+    elegir(robot, "Devolver el taxi")
+    assert v.muerto and p.j.dinero == 1000 - precio
+
+
+def test_el_taxi_alquilado_se_paga_cada_dia_y_sin_dinero_se_lo_llevan(robot):
+    p = partida(robot, dinero=1000)
+    parada = next(l for l in p.mundo.lugares.values() if l.tipo == "taxi")
+    p.j.x, p.j.y = parada.x, parada.y
+    menus_lugar._taxi(p, parada)
+    elegir(robot, "Alquilar un taxi con sus llaves")
+    v, precio, s = p.j.veh, p.precio("alquiler_taxi", 40), p.sis.alquiler_oficio
+    p.j.dinero, p.j.banco = 10, 100
+    s._al_dia(p.dia + 1)
+    assert p.j.dinero == 0 and p.j.banco == 110 - precio and "Otro día de alquiler del taxi" in robot.dicho()
+    p.cfg["alquiler_oficio_dias"] = False
+    s._al_dia(p.dia + 2)
+    assert p.j.banco == 110 - precio                             # con no, solo se paga una vez
+    p.cfg["alquiler_oficio_dias"] = True
+    p.j.banco = 0
+    s._al_dia(p.dia + 3)
+    s._al_tiempo(1)
+    assert p.j.veh is v and not v.muerto                         # montado en él no te lo quitan
+    p.salir_vehiculo(forzado=True)
+    s._al_tiempo(1)
+    assert v not in p.vehiculos and p.trabajo is None and "se han llevado el taxi" in robot.dicho().lower()
+
+
 # ------------------------------------------------------------------ la grúa lleva tu coche al taller
 def test_la_grua_deja_tu_coche_en_el_taller_y_alli_se_repara(robot):
     p = partida(robot, dinero=5000)

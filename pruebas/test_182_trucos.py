@@ -958,7 +958,7 @@ def test_los_textos_estan_traducidos_a_los_cinco_idiomas(monkeypatch):
     anterior = i18n.actual()
     monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
     try:
-        for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
+        for cod in ("en", "pt", "ru", "vi", "pl", "zh", "de"):
             # The actual loader includes packaged community/component fragments.
             assert i18n.cargar(cod) == cod
             cat = i18n._estado["textos"]

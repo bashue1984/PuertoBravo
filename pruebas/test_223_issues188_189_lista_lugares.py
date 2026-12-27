@@ -12,6 +12,7 @@ Adaptación de Puerto Bravo de Héctor J. Benítez Corredera y colaboradores,
 hxebolax/PuertoBravo, 2550d60e, CC BY-NC 4.0. Edición comunitaria.
 """
 import math
+from types import SimpleNamespace
 
 import pygame
 import pytest
@@ -27,7 +28,7 @@ ANTES = ["Todos los lugares", "Mis casas y negocios", "Sin visitar", "Tiendas y 
          "Monumentos y sitios de interés", "Viajes: carreteras, autobuses, trenes, tranvías, aviones y embarcaderos",
          "Bancos, gimnasios, cines y otros servicios", "Negocios del crimen: nave, almacén y taller", "Obras: parcelas, urbanismo y materiales"]
 NUEVOS = ["Salud: hospitales y farmacias", "Todas las casas y negocios, tuyos o no", "Trabajo, estudios y ayuda: empleo, academias, ONG y protectoras",
-          "Bajos fondos: escondites, trastiendas y bandas"]
+          "Bajos fondos: escondites, trastiendas y bandas", "Concesionarios de vehículos"]
 # Los que solo salían en Todos los lugares (la tabla de la issue 189), y dónde van ahora.
 OCULTOS = {"ong": "trabajo_ayuda", "negocio": "casas", "tranvia": "viajes", "academia": "trabajo_ayuda", "casa": "casas", "feria": "ocio",
            "empleo": "trabajo_ayuda", "club": "ocio", "tren": "viajes", "protectora": "trabajo_ayuda", "aeropuerto": "viajes", "helipuerto": "viajes",
@@ -43,12 +44,16 @@ class _Lugar:
         return self.d.get(k, defecto)
 
 
-class _J:
-    propiedades, visitados = set(), set()
-
-
 class _P:
-    j = _J()
+    en_servidor = False
+
+    def __init__(self):
+        self.j = SimpleNamespace(propiedades=set(), visitados=set(), locales={})
+        self.imperio, self.ocupadas = set(), set()
+        self.sis = SimpleNamespace(casa_hijos=SimpleNamespace(ocupada=lambda l: l.id in self.ocupadas))
+
+    def imp_tuyo(self, l):
+        return l.id in self.imperio
 
 
 class _Mapa:
@@ -73,7 +78,9 @@ def _tipos_de_los_mapas(d):
 def test_cada_tipo_de_lugar_del_juego_sale_en_algun_grupo_de_tipos(datos):
     cats = CL.para(datos)
     todos = set(tipos_lugar.TIPOS_DE_SERIE) | TIPOS_DEL_JUEGO | _tipos_de_los_mapas(datos)
-    sin = sorted(t for t in todos if not _grupos(cats, _Lugar(t)))
+    de_mod = {t["tipo"]: t.get("categoria") for t in datos["tipos_lugar"]}           # un tipo de un mod dice él mismo su grupo
+    assert set(de_mod.values()) <= {c["id"] for c in cats}
+    sin = sorted(t for t in todos if not _grupos(cats, _Lugar(t)) and not de_mod.get(t))
     assert not sin, f"Estos tipos de lugar no salen en ningún grupo de la lista de lugares (data/datos/vida.json, categorias_lugar): {sin}"
 
 
@@ -89,6 +96,7 @@ def test_los_servicios_van_donde_toca(datos):
     assert {"salud", "servicios"} <= _grupos(cats, _Lugar("hospital"))
     assert {"salud", "tiendas"} <= _grupos(cats, _Lugar("farmacia"))
     assert _grupos(cats, _Lugar("comisaria")) == {"servicios"}
+    assert _grupos(cats, _Lugar("concesionario")) == {"concesionarios"}
     for t in ("salida", "estacion", "embarcadero", "muelle", "nautica", "tren", "tranvia", "aeropuerto", "helipuerto"):
         assert "viajes" in _grupos(cats, _Lugar(t)), t
 
@@ -141,6 +149,24 @@ def test_se_avisa_de_un_grupo_que_no_existe(datos):
 
 def _textos(robot):
     return [o.texto if isinstance(o.texto, str) else o.texto() for o in robot.app.pila[-1].opciones]
+
+
+def test_concesionarios_tiene_coches_y_motos_y_se_oculta_si_no_hay(robot):
+    p = robot.nueva_partida()
+    p.cfg["cuenta_lugares"] = True
+    nombre = "Concesionarios de vehículos"
+    lugares = [l for l in p.mundo.lugares.values() if l.tipo == "concesionario"]
+    assert {l.nombre for l in lugares} >= {"Autos Platino", "Motos Relámpago"}
+    menus_juego.lista_lugares(p)
+    robot.app.pila[-1].i = _textos(robot).index(f"{nombre}, {len(lugares)}")
+    robot.tecla(pygame.K_RETURN)
+    assert all(any(l.nombre in t for t in _textos(robot)) for l in lugares)
+    robot.tecla(pygame.K_ESCAPE)
+    robot.tecla(pygame.K_ESCAPE)
+    otro = p.mapas["tierra_mansa"]
+    assert not any(l.tipo == "concesionario" for l in otro.lugares.values())
+    menus_juego.lista_lugares(p, mapa=otro, otras=False)
+    assert not any(t.startswith(nombre) for t in _textos(robot))
 
 
 def test_la_lista_de_lugares_del_juego(robot):
@@ -199,6 +225,18 @@ def test_ambitos_y_servicios_de_la_edicion_comunitaria(datos):
     assert {"tiempo_libre", "monumentos"} <= _grupos(sitio, mapa.lugares["estadio"])
 
 
+def test_filtros_de_local_controlado_imperio_y_casa_ocupada(datos):
+    p = _P()
+    p.j.locales["autos"] = {"modo": "propio"}
+    p.imperio.add("almacen")
+    p.ocupadas.add("hijo")
+    lugares = [_Lugar("concesionario", "autos"), _Lugar("contrabando", "almacen"), _Lugar("casa", "hijo"), _Lugar("casa", "libre")]
+    grupos = CL.agrupar(p, lugares, CL.para(datos))
+    assert [l.id for l in grupos["propios"]] == ["autos", "almacen"]
+    assert [l.id for l in grupos["en_venta"]] == ["libre"]
+    assert [l.id for l in grupos["concesionarios"]] == ["autos"]
+
+
 def test_recuento_en_una_pasada_y_filtros_de_propiedad(datos):
     cats = CL.para(datos)
     leidos = []
@@ -209,7 +247,6 @@ def test_recuento_en_una_pasada_y_filtros_de_propiedad(datos):
             yield _Lugar("casa", str(i))
 
     p = _P()
-    p.j = _J()
     p.j.propiedades, p.j.visitados = {"22"}, {"45"}
     grupos = CL.agrupar(p, puertas(), cats)
     assert leidos == list(range(1000))

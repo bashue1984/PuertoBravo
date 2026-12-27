@@ -47,10 +47,10 @@ def opciones(si_no, lista_p):
                 {"normal": tr("sí, normal"), "exigente": tr("sí, exigente con la calma"), "tranquilo": tr("sí, sin apurarte"), "no": tr("no")},
                 tr("Con el coche fúnebre, la J empieza un turno: recoges el ataúd en la funeraria o en el hospital y lo llevas despacio a la iglesia, "
                    "donde esperas a que acabe el funeral, y al cementerio, con los coches de la familia detrás. Se cobra por llegar a tiempo y por "
-                   "conducir con calma: los frenazos, ir deprisa, el claxon y los golpes bajan la paga, y llegar tarde también. A veces el entierro es "
+                   "conducir con calma: con el ataúd dentro te dicen a qué velocidad no te pierde el cortejo, y el piloto del GPS en modo normal la respeta. Los frenazos, ir deprisa, el claxon y los golpes bajan la paga, y llegar tarde también. A veces el entierro es "
                    "en otro pueblo de la comarca, más largo y mejor pagado, y por el camino puede haber un atasco, una calle cortada por obras, lluvia "
                    "o un familiar que pide pasar por última vez por la casa del difunto. Normal, que es lo de serie; exigente, cada brusquedad "
-                   "cuenta la mitad más; sin apurarte, la mitad. Con no, el coche fúnebre no tiene trabajo. Cámbialo con las flechas izquierda y derecha.")),
+                   "cuenta la mitad más; sin apurarte, la mitad, y con más tiempo para llegar. Con no, el coche fúnebre no tiene trabajo. Cámbialo con las flechas izquierda y derecha.")),
         si_no("sepulturero", tr("Trabajar de sepulturero o sepulturera"),
               tr("Con sí, que es lo de serie, en el cementerio puedes hacer un turno: cavar la fosa antes de un entierro, bajar el ataúd con cuerdas "
                  "entre todos, cubrirlo y dejar las flores, y entre entierro y entierro limpiar lápidas, cortar la hierba, cambiar flores y abrir "

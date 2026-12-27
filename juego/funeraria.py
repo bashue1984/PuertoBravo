@@ -14,6 +14,7 @@ Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y
 from . import contenido
 from .i18n import tr
 from . import nucleo_lealtad as NL
+from . import ciclo_vida as C, identidad_prision as IP
 
 from .ajustes import Ajustes
 
@@ -54,7 +55,15 @@ class Funeraria:
 
     def fun_caido(self, f, avisar=True):
         """Uno de los tuyos ha caído: se apunta para poder despedirle."""
-        if not activo(self) or not isinstance(f, dict) or not f.get("n") or NL.protegido(self, f, mortal=True):
+        if not isinstance(f, dict) or not f.get("n") or NL.protegido(self, f, mortal=True):
+            return
+        if f.get("preso_id"):
+            # Las bajas de encargos pueden producirse sin un actor presente.
+            r = IP.expediente(self, f["preso_id"])
+            if (r and not r.get("muerto") and not r["cuerpo"].get("muerto")
+                    and any(x is f for x in self.j.banda_gente)):
+                C.cerrar_cuerpo(self, r["cuerpo"])
+        if not activo(self):
             return
         if not isinstance(self.j.banda_propia, dict):
             self.j.banda_propia = {}

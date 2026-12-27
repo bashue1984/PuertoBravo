@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "Você paga {pago} da dívida com os estudos. Ainda deve {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Dívida com os estudos na infância, {saldo}",
+    "No llevas dinero para pagar tus estudios.": "Você não tem dinheiro em mãos para pagar a dívida com os estudos.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Se faltar dinheiro para pagar os cursos na infância, você recebe um empréstimo sem juros. O valor é descontado automaticamente dos prêmios, ganhos, salários e até do dinheiro obtido com trapaças. Pressione Enter para pagar agora com o dinheiro em mãos.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "Você ainda não tem prestígio suficiente para os cursos de graduação escolhidos.",
+    "Todas las carreras pendientes: {estado}": "Todos os cursos de graduação pendentes, {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Marque ou desmarque todos os cursos de graduação. A opção Encerrar turno faz sua matrícula em cada curso disponível, salva seu progresso e inicia o próximo curso quando você se forma. Se faltar dinheiro, a instituição empresta a diferença sem juros.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "Ao escolher Encerrar turno, você paga {precio} por disciplina, assiste às aulas, salva as anotações, tira nota dez nas provas e se forma. Se faltar dinheiro, você paga a diferença à medida que recebe mais.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "A opção Encerrar turno alterna entre os cursos marcados até você chegar ao nível dez, mesmo durante outra graduação. Cada aula dura quatro horas e custa {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Escolha um curso de graduação ou marque vários em Atividades automáticas. Você pode solicitar uma bolsa de estudos. Se faltar dinheiro para estudar, você paga a diferença com seus ganhos, sem juros."
+  }
+}

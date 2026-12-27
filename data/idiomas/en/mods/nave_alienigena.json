@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Nave alienígena Aurora": "Aurora alien spacecraft",
+    "Disco de despegue vertical. Pulsa D para despegar y F para aterrizar. Puedes guardarlo en un hangar.": "A disc with vertical takeoff. Press D to take off and F to land. You can store it in a hangar.",
+    "Un disco de metal oscuro sin juntas. Un anillo de luz azul rodea la cabina.": "A seamless disc of dark metal. A ring of blue light surrounds the cockpit.",
+    "Los visitantes aún no confían en ti para entregarte su nave.": "The visitors don’t trust you enough to give you their spacecraft yet.",
+    "Solo puedes recibir la nave en una partida individual mientras puedas actuar.": "You can only receive the spacecraft in a solo game when you can act.",
+    "Sal a pie a un espacio abierto en tierra firme para recibir la nave.": "Go on foot to an open area on dry land to receive the spacecraft.",
+    "Ya tienes una nave alienígena. Puedes localizarla en Mis vehículos.": "You already own an alien spacecraft. You can find it in My vehicles.",
+    "El modelo de nave alienígena no está disponible en esta partida.": "The alien spacecraft model is unavailable in this game.",
+    "La nave no tiene sitio para aterrizar a tu lado. Busca un lugar despejado.": "There’s no room for the spacecraft to land beside you. Find an open space.",
+    "No puedes recibir la nave aquí.": "You can’t receive the spacecraft here.",
+    "Los visitantes te entregan la nave. {sitio}. Pulsa F para subir y D para despegar con el motor en marcha.": "The visitors give you their spacecraft. {sitio}. Press F to board and D to take off once the engine is running."
+  }
+}

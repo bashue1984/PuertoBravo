@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "With the windows up they can't reach you: the bodywork takes the blows.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "With yes, which is the default, at a workshop of yours with the restocking policy on, the manager also refills the parts shelf used to repair cars, with the workshop's till, the common till and the daily cap for stock. With no, you order the parts yourself.",
+ "El encargado de tu taller pide también las piezas": "Your workshop's manager also orders the parts",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "This is for blows with fists and bladed or blunt weapons; gunshots don't change. With «the bodywork protects you», which is the default, with the windows up the blows damage the vehicle a little and don't reach you. With the windows down, or on a motorcycle or in a convertible, they can hit you if you are stopped. On the move they almost always miss. With «it protects you more», they land fewer blows and the vehicle is barely damaged. With «as on foot», they hit you just as if you were walking.",
+ "La primera vez que la chapa para un golpe": "The first time the bodywork stops a blow",
+ "Los golpes a mano contra tu vehículo": "Hand-to-hand blows against your vehicle",
+ "Multiplicador de todo eso con «te protege más»": "Multiplier for all of that with «it protects you more»",
+ "Más despacio, fallan a veces.": "Slower than that, they miss sometimes.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Share of the blow's damage that the vehicle takes, from 0 to 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Chance that they reach you with the window down",
+ "Si te atacan a golpes dentro de un vehículo": "If you are attacked with blows inside a vehicle",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Speed from which hand-to-hand blows always miss, in kilometers per hour",
+ "Y en una moto, una bicicleta o un descapotable": "And on a motorcycle, a bicycle or in a convertible",
+ "como a pie": "as on foot",
+ "te protege la chapa": "the bodywork protects you",
+ "te protege más": "it protects you more"
+}

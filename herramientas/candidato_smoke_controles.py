@@ -71,7 +71,11 @@ def _ingles(app, pygame, recibo, comprobar, nativas, previas):
                        if es.startswith("Con no, que es lo de serie, no hay trucos y el juego es como siempre.")]
         if len(traducciones) != 1:
             raise RuntimeError("No hay una única ayuda inglesa para permitir trucos")
-        esperado = traducciones[0]
+        # Desde 1.8.10 F1 también anuncia el valor de serie y si la opción es nueva.
+        catalogo = i18n.catalogo("en")
+        esperado = traducciones[0] + " " + catalogo["Ahora la tienes como viene de serie."]
+        if "permitir_trucos" in app.cfg["opciones_nuevas"]:
+            esperado += " " + catalogo["Es nueva en esta versión del juego."]
         menu = menus_juego.opciones(app)
         camino = _camino(menu.opciones, "permitir_trucos")
         if not camino:

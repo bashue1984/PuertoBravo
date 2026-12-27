@@ -230,6 +230,54 @@ def test_una_calle_cortada_lleva_por_un_desvio(robot):
     assert s["fase"] == "llevar" and s["lugar"] is destino
 
 
+def test_el_plazo_de_cada_tramo_da_para_ir_despacio_por_las_calles(robot):
+    _sin_sucesos()
+    p, _ = _al_volante(robot)
+    cf, w = p.sis.coche_funebre, p.mundo
+    p.lluvia = False
+    recogidas, iglesias, cementerios = cf._lugares("recogidas"), cf._lugares("iglesias"), cf._lugares("cementerios")
+    tramos = [(a, b) for a in recogidas for b in iglesias] + [(a, b) for a in iglesias for b in cementerios]
+    assert len(tramos) >= 3
+    for a, b in tramos:
+        _ir(p, a)
+        calles = cf._metros(p.pos(), b)
+        assert calles >= abs(a.x - b.x) + abs(a.y - b.y) - 80, (a.id, b.id)      # por las calles, no en línea recta
+        minimo = calles / CF.AJ("vel_calma")
+        assert cf._plazo(b) >= minimo * 1.4 + 45, (a.id, b.id)                     # queda margen para los semáforos
+    normal = cf._plazo(b)
+    p.cfg["coche_funebre"] = "tranquilo"                                          # sin apurarte, más tiempo
+    assert abs(cf._plazo(b) - normal * CF.AJ("tranquilo_plazo_pct") / 100.0) < 0.01
+    p.cfg["coche_funebre"] = "normal"
+    # un rodeo da su margen y lo que alarga el camino
+    lejos = max(w.lugares.values(), key=lambda l: cf._metros(p.pos(), l))
+    assert cf._por_el_rodeo(lejos, b) > CF.AJ("obra_seg") + 30
+
+
+def test_el_piloto_lleva_el_entierro_a_paso_tranquilo_y_llega_a_tiempo(robot):
+    """Foro, 1555: despacio no daba tiempo, y deprisa se cobraba mal."""
+    _sin_sucesos()
+    p, _ = _al_volante(robot, conduccion="asistida", sucesos=False, sucesos_volante="no", piloto_estilo="normal")
+    p.lluvia = False
+    cf, v = p.sis.coche_funebre, p.j.veh
+    assert cf.tope_piloto(v) is None                                              # aún sin el ataúd
+    clinica = p.lug("clinica")
+    cf.s["lugar"] = clinica                                                       # el tramo más largo de la ciudad
+    _ir(p, clinica)
+    robot.frames(3)
+    s = cf.s
+    assert s["fase"] == "llevar" and cf.tope_piloto(v) == CF.AJ("vel_calma")
+    assert f"no pases de {round(CF.AJ('vel_calma') * 3.6)} kilómetros por hora" in robot.dicho()
+    p.cfg["piloto_gps"] = True
+    maxima = 0.0
+    for _ in range(600):
+        robot.frames(10)
+        maxima = max(maxima, v.vel)
+        if s["fase"] != "llevar":
+            break
+    assert s["fase"] == "misa" and not s["tarde"], (s["fase"], s["plazo"])
+    assert 8 < maxima <= CF.AJ("vel_calma") + 0.5 and "rapido" not in s["faltas"]
+
+
 def test_un_entierro_en_otro_pueblo_de_la_comarca(robot):
     _sin_sucesos()
     CF.AJ.n["region_pct"] = 100
@@ -444,6 +492,23 @@ def test_tu_propio_taller_vende_a_la_comarca_y_hace_muebles(robot):
     mesa = CA.pieza("mesa")
     assert p.j.dinero == dinero + int(round(mesa["venta"] * CA.AJ("comarca_pct") / 100.0 * 1.25))
     assert st["vendidos"] == 1
+
+
+def test_por_tu_cuenta_usas_tus_tablones_del_bosque(robot):
+    """Con tablones de roble de tu parcela forestal (bosque.py), el montón lo dice y no pagas la madera."""
+    p, l = _taller(robot)
+    st = p.sis.carpinteria.st()
+    st["buenos"], st["taller"] = CA.AJ.entero("taller_buenos"), True
+    kg = CA.madera("roble")["kg"]
+    p.j.bosque.tablones = {"roble": kg + 10.0}
+    robot.app.pila[-1].refrescar(False)
+    elegir(robot, "Por tu cuenta")
+    elegir(robot, "Mesa de comedor")
+    assert any("tus tablones" in x for x in _textos(robot.app.pila[-1]))
+    dinero = p.j.dinero
+    _coger(robot, "Roble")
+    assert p.j.dinero == dinero and p.j.bosque.tablones == {"roble": 10.0} and "tus tablones de roble" in robot.dicho()
+    assert p.sis.carpinteria.obra.madera["id"] == "roble"
 
 
 # ====================================================================== tu propia funeraria

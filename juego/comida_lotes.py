@@ -20,6 +20,14 @@ def conservar(p, lote):
     return activo(p) and alimento(p, lote)
 
 
-def envenenado(lote):
+def alterada(lote):
     marca = lote.get("comida_alterada")
     return isinstance(marca, dict) and isinstance(marca.get("id"), str) and bool(marca["id"])
+
+
+def maldita(lote):
+    return alterada(lote) and lote["comida_alterada"].get("tipo") == "maldicion_brava"
+
+
+def envenenado(lote):
+    return alterada(lote) and not maldita(lote)

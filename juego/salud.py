@@ -26,7 +26,8 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Opcion
 from .formato import euros
-from . import ocio, cruces
+from . import ocio, cruces, enfermedades_cronicas
+from .opciones_dep import Depende
 
 AJ = Ajustes("salud_vida", {
     "consulta": 40, "seguro_semana": 60, "seguro_hospital_pct": 50, "seguro_dentista_pct": 50, "dentista": 180,
@@ -81,6 +82,17 @@ ENFERMEDADES_SERIE = [
        alergicos=True),
     _e(id="muelas", nombre=tr("el dolor de muelas"), estaciones=[], prob=0.4, dias=10, remedio="", receta=False, dentista=True,
        precio=0, animo=-8, punteria=-0.03, velocidad=1.0, sonido="prot_queja", sintoma=tr("una muela te late. Esto es cosa del dentista.")),
+    # las del trabajo en el campo: no llegan solas, las trae una faena (riesgos_campo.py)
+    _e(id="golpe_calor", nombre=tr("el golpe de calor"), estaciones=[], prob=0.0, dias=1, remedio=tr("un suero oral"), receta=False,
+       precio=6, animo=-8, punteria=-0.05, velocidad=0.85, sonido="prot_queja", sintoma=tr("la cabeza te da vueltas, sudas frío y tienes náuseas: un golpe de calor por trabajar al sol.")),
+    _e(id="fiebre_garrapata", nombre=tr("la fiebre de la garrapata"), estaciones=[], prob=0.0, dias=6, remedio=tr("un antibiótico"), receta=True,
+       precio=15, animo=-8, punteria=-0.04, velocidad=0.9, sonido="tos", sintoma=tr("fiebre, dolor de cabeza y una mancha roja alrededor de una picadura: una garrapata del monte. Mejor ver al médico.")),
+    _e(id="brucelosis", nombre=tr("la brucelosis"), estaciones=[], prob=0.0, dias=14, remedio=tr("un tratamiento antibiótico largo"), receta=True,
+       precio=40, animo=-12, punteria=-0.05, velocidad=0.85, sonido="tos", sintoma=tr("fiebre que va y viene, sudores de noche y dolor en las articulaciones: una brucelosis, que se pega del ganado. Hay que ir al médico.")),
+    _e(id="intoxicacion_fitosanitario", nombre=tr("la intoxicación por fitosanitarios"), estaciones=[], prob=0.0, dias=3, remedio=tr("un tratamiento para la intoxicación"), receta=True,
+       precio=30, animo=-10, punteria=-0.06, velocidad=0.85, sonido="tos", sintoma=tr("te escuecen los ojos, te cuesta respirar y te duele la cabeza: te ha intoxicado el producto de la plaga. Mejor ver al médico.")),
+    _e(id="tetanos", nombre=tr("el tétanos"), estaciones=[], prob=0.0, dias=12, remedio=tr("una antitoxina tetánica"), receta=True,
+       precio=60, animo=-15, punteria=-0.12, velocidad=0.7, sonido="prot_queja", sintoma=tr("la mandíbula agarrotada y espasmos en los músculos: la herida se ha infectado de tétanos. Ve al médico cuanto antes.")),
 ]
 _DATOS = {"enfermedades": [dict(e) for e in ENFERMEDADES_SERIE]}
 
@@ -248,7 +260,7 @@ class Salud(Subsistema):
             return 1.0
         f = 0.7 if int(self.st().muletas or 0) > self.p.dia else 1.0
         e = self.actual()
-        return f * (float(e.get("velocidad", 1.0)) if e else 1.0)
+        return f * (float(e.get("velocidad", 1.0)) if e else 1.0) * self.p.sis.farmacia_clinica.factor_velocidad()      # el sueño de un remedio
 
     def mod_punteria(self):
         e = self.actual()
@@ -290,6 +302,8 @@ class Salud(Subsistema):
         st.copas = int(st.copas) + 1
         if st.copas >= 4:
             st.resaca = True
+        if st.copas == 4:
+            enfermedades_cronicas.al_exceso(self.p)              # las noches de excesos pesan en lo crónico
 
     def al_escayolar(self):
         """En el hospital te escayolan una pierna: muletas unos días."""
@@ -300,6 +314,7 @@ class Salud(Subsistema):
 
     def al_caer(self, azar=_AZAR):
         """Despiertas en urgencias: de una herida grave a veces queda una cicatriz."""
+        enfermedades_cronicas.al_herida(self.p)                 # las heridas graves pesan en lo crónico
         if not self.activo() or azar.random() * 100 >= AJ("cicatriz_pct"):
             return ""
         sitios = [x for x in AJ.lista("cicatrices") if x not in self.st().cicatrices]
@@ -334,12 +349,18 @@ class Salud(Subsistema):
             return ""
         p.pasar_horas(1)
         e = self.actual()
+        cronica = self._cronica()                                # lo crónico lo mira igual que el chequeo (enfermedades_cronicas.py)
         if e is None:
-            return AJ.frase("frases_sano")
+            return cronica or AJ.frase("frases_sano")
         if e.get("dentista"):
-            return tr("El médico te mira la boca: eso es una muela. Te manda al dentista.")
+            return " ".join(x for x in (tr("El médico te mira la boca: eso es una muela. Te manda al dentista."), cronica) if x)
         st.receta = e["id"]
-        return AJ.frase("frases_receta", nombre=e["nombre"], remedio=e.get("remedio", ""))
+        return " ".join(x for x in (AJ.frase("frases_receta", nombre=e["nombre"], remedio=e.get("remedio", "")), cronica) if x)
+
+    def _cronica(self):
+        if self.p.en_servidor or not self.p.sis.vida_mas.si("cronicas"):
+            return ""
+        return enfermedades_cronicas.consulta(self.p)
 
     def dentista(self):
         p = self.p
@@ -365,10 +386,12 @@ class Salud(Subsistema):
             if e["id"] == "quemadura" and self.actual() is None:
                 st.crema = p.dia                                 # la crema protege hoy del sol
                 return p.app.decir(tr("Te das crema. Hoy el sol no te quemará."), True)
+            extra = ""
             if self.actual() is not None and self.actual()["id"] == e["id"]:
                 st.enferma["hasta"] = min(int(st.enferma["hasta"]), p.dia + 1)      # se te pasa mañana
                 st.receta = ""
-            p.app.decir(AJ.frase("frases_remedio", remedio=e.get("remedio", "")), True)
+                extra = p.sis.farmacia_clinica.al_tomar(e)            # el sueño y las mezclas (farmacia_clinica.py)
+            p.app.decir(" ".join(x for x in (AJ.frase("frases_remedio", remedio=e.get("remedio", "")), extra) if x), True)
         return f
 
     def opciones_farmacia(self):
@@ -470,8 +493,15 @@ class Salud(Subsistema):
             self.enfermar("resaca")
 
 
-def opciones(lista_p):
+def opciones(lista_p, si_no):
+    """Las enfermedades comunes y, encima de ellas, el botiquín y las medicinas (farmacia_clinica.py)."""
     return [lista_p("enfermedades", tr("Enfermedades comunes"), {"normales": tr("normales"), "suaves": tr("suaves"), "no": tr("no")},
                     tr("Con normales, que es lo de serie, a veces te pones malo: un resfriado o la gripe en invierno, una intoxicación por algo que te sentó mal, "
-                       "resaca, una quemadura del sol, alergia en primavera o dolor de muelas. Se nota mientras dura y se cura sola, o antes con la farmacia, el "
-                       "médico de cabecera o el dentista; con seguro médico, más barato. Tu familia también enferma. Con suaves, menos a menudo y más cortas. Con no, nada de esto."))]
+                       "resaca, una quemadura del sol, alergia en primavera o dolor de muelas, y lo que traen las faenas del campo, como un golpe de calor o la brucelosis. Se nota mientras dura y se cura sola, o antes con la farmacia, el "
+                       "médico de cabecera o el dentista; con seguro médico, más barato. Tu familia también enferma. Con suaves, menos a menudo y más cortas. Con no, nada de esto.")),
+            si_no("farmacia_clinica", tr("El botiquín y las medicinas"),
+                  tr("Con sí, que es lo de serie, en la farmacia también compras para el botiquín de casa (lo que pide receta, solo con la del médico) y lo "
+                     "tomas desde el inventario del móvil cuando estás malo. Cada caja caduca; se toma una dosis al día y solo si tienes lo que cura; algunos "
+                     "remedios dan sueño ese día, y dos medicinas con lo mismo no se juntan. Son reglas del juego, no consejos médicos. Con no, el remedio se "
+                     "compra y se toma en la farmacia, como siempre. Solo sin conexión, como las enfermedades."),
+                  depende=Depende("enfermedades", cuando=lambda c: c["enfermedades"] != "no"))]

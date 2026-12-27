@@ -21,6 +21,7 @@ mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta all�
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
 from .i18n import tr
+from . import simulacros
 from . import tipos_lugar
 from .formato import euros
 import random
@@ -386,7 +387,7 @@ class Universidad:
         if self.uni_motivo():
             self.app.son("error")
             return self.decir(self.uni_motivo(), True)
-        if self.j.ciudadania < c["prestigio"]:
+        if self.j.ciudadania < c["prestigio"] and not self.truco_admision():
             self.app.son("error")
             return self.decir(tr("No te admiten todavía: piden que los vecinos hablen mejor de ti. Tu prestigio es {p} y hacen falta {n}.").format(p=int(self.j.ciudadania), n=c["prestigio"]), True)
         if c["id"] in self.uni()["graduados"]:
@@ -401,12 +402,12 @@ class Universidad:
     def uni_precio(self, c):
         return 0 if self.uni_prog(c["id"])["beca"] else c["precio"]
 
-    def uni_pagar(self, c):
+    def uni_pagar(self, c, *, pagar=None):
         pr = self.uni_prog(c["id"])
         if pr["pagada"] == pr["asig"]:
             return True
         precio = self.uni_precio(c)
-        if precio and not self.pagar_sin_fiar(precio):
+        if precio and not (pagar or self.pagar_sin_fiar)(precio):
             return False
         pr["pagada"] = pr["asig"]
         self.son("sello_biblioteca", cat="interfaz", vol=0.6)
@@ -480,6 +481,8 @@ class Universidad:
         return True
 
     def uni_nota(self, c, aciertos, total):
+        if simulacros.activo(self) and total > 0 and aciertos == total:
+            return 10.0
         pr = self.uni_prog(c["id"])
         maxp = max(0.0, min(9.0, AJ("prep_max_nota")))
         base = (10.0 - maxp) * aciertos / max(1, total)
@@ -621,6 +624,10 @@ def examen(p, l, c):
 
     def fin():
         p.pasar_horas(AJ("examen_horas"))
+        if simulacros.activo(p) and estado["bien"] < len(preguntas):
+            p.uni()["hoy"].pop("examen", None)
+            e.final = simulacros.repaso(preguntas)
+            return
         nota = p.uni_nota(c, estado["bien"], len(preguntas))
         e.final = p.uni_corregir(c, nota)
     e.al_acabar = fin

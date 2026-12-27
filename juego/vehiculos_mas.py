@@ -200,8 +200,12 @@ class VehiculosMas(Subsistema):
         return tr("La marea sube.") if self.marea_sube() else tr("La marea baja.")
 
     # ------------------------------------------------------------------ lo que se hace con el vehículo
+    def a_mano(self):
+        """El vehículo que llevas o, a pie, el tuyo más cerca: el que se lava en una gasolinera o en un lavadero."""
+        return self.j.veh or self._ultimo()
+
     def lavar(self, a_mano=True):
-        p, v = self.p, self.j.veh or self._ultimo()
+        p, v = self.p, self.a_mano()
         if v is None:
             return tr("No tienes ningún vehículo aquí.")
         if not a_mano:

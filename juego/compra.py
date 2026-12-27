@@ -14,12 +14,14 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import traje_sigilo_estado as TS
 from . import afecto_cotidiano as AC
 from . import premisas_identidad as PI
 from . import negocio_legalidad as NL
 from . import estres_personas as EP
 from . import comida_lotes as CL
 from .i18n import tr
+from . import pacifismo
 import random
 
 import pygame
@@ -135,6 +137,42 @@ PRODUCTOS = [
     _pr("ensalada_envasada", tr("Ensalada envasada"), "preparados", 4, 2, "nevera", hambre=24, sed=10, salud=8, desc=tr("Para comer sin cocinar, en casa o por la calle.")),
     _pr("patatas_fritas", tr("Bolsa de patatas fritas"), "preparados", 2, hambre=14, animo=1, desc=tr("Para picar. Llena poco.")),
     _pr("chocolatina", tr("Chocolatina"), "preparados", 1, hambre=10, animo=2, desc=tr("Un capricho: llena poco y anima.")),
+    _pr("harina", tr("Harina, una bolsa de un kilo"), "despensa", 1, desc=tr("Harina de trigo para pan, masas y guisos. Un básico que dura meses en la despensa.")),
+    _pr("aceite", tr("Aceite de oliva, una botella"), "despensa", 4, desc=tr("Aceite de oliva virgen de la almazara. Se usa para freír, aliñar y conservar.")),
+    _pr("vinagre", tr("Vinagre, una botella"), "despensa", 2, desc=tr("Ácido y aromático. Da vida a ensaladas y gazpachos.")),
+    _pr("azucar", tr("Azúcar, un paquete"), "despensa", 1, desc=tr("Azúcar blanco para postres, bebidas y conservas.")),
+    _pr("pimenton", tr("Pimentón, un bote"), "despensa", 2, desc=tr("Pimentón molido y ahumado. Tiñe y perfuma los guisos.")),
+    _pr("hierbas", tr("Hierbas aromáticas, un manojo"), "despensa", 2, 14, desc=tr("Romero, tomillo y orégano del campo. Un manojo que perfuma la cocina.")),
+    _pr("vino", tr("Vino de la tierra, una botella"), "bebidas", 5, desc=tr("Vino tinto joven de la cooperativa. Para cocinar y para la mesa.")),
+    _pr("mermelada", tr("Mermelada casera, un tarro"), "despensa", 3, 60, hambre=10, desc=tr("Mermelada de fruta del huerto. Dulce, densa y con sabor a temporada.")),
+    _pr("tomate_conserva", tr("Tomate en conserva, un tarro"), "despensa", 2, 90, desc=tr("Tomate triturado y cocido al fuego lento. La base de muchos guisos.")),
+    _pr("mantequilla", tr("Mantequilla, un paquete"), "lacteos", 2, 15, "nevera", desc=tr("Mantequilla de leche de la granja. Para untar, saltear y hornear.")),
+    _pr("fresas", tr("Fresas, una caja"), "fruteria", 3, 3, "nevera", hambre=8, salud=3, desc=tr("Fresas maduras y fragantes. Se comen solas o en postres.")),
+    _pr("cerezas", tr("Cerezas, un kilo"), "fruteria", 4, 4, "nevera", hambre=12, salud=3, desc=tr("Cerezas oscuras y dulces, recién cogidas del cerezo.")),
+    _pr("melocotones", tr("Melocotones, un kilo"), "fruteria", 2, 5, "nevera", hambre=12, sed=6, salud=3, desc=tr("Melocotones jugosos con la piel aterciopelada.")),
+    _pr("higos", tr("Higos, un kilo"), "fruteria", 3, 3, "nevera", hambre=12, salud=3, desc=tr("Higos tiernos y muy dulces, de la higuera del huerto.")),
+    _pr("almendras", tr("Almendras, una bolsa"), "despensa", 4, 120, hambre=8, salud=3, desc=tr("Almendras secas de la granja. Para picar o para postres.")),
+    _pr("habas", tr("Habas, un kilo"), "fruteria", 2, 5, "nevera", hambre=10, salud=4, desc=tr("Habas verdes y bastas. Un guiso de cuchara de toda la vida.")),
+    _pr("judias", tr("Judías verdes, un kilo"), "fruteria", 2, 5, "nevera", hambre=8, salud=4, desc=tr("Judías verdes tiernas para hervir, saltear o guisar.")),
+    _pr("zanahorias", tr("Zanahorias, un kilo"), "fruteria", 1, 8, "nevera", hambre=8, salud=4, desc=tr("Zanahorias dulces y crujientes, recién arrancadas.")),
+    _pr("calabacines", tr("Calabacines, un kilo"), "fruteria", 1, 5, "nevera", hambre=8, salud=3, desc=tr("Calabacines tiernos, de piel fina y carne clara.")),
+    _pr("espinacas", tr("Espinacas, un kilo"), "fruteria", 2, 3, "nevera", hambre=6, salud=5, desc=tr("Espinacas verdes y frescas, llenas de hierro.")),
+    _pr("acelgas", tr("Acelgas, un kilo"), "fruteria", 2, 3, "nevera", hambre=6, salud=5, desc=tr("Acelgas de hoja ancha y penca blanca, para guisar o saltear.")),
+    _pr("rabanos", tr("Rábanos, un manojo"), "fruteria", 1, 5, "nevera", hambre=5, salud=3, desc=tr("Rábanos rojos y picantes, para ensalada.")),
+    _pr("melon", tr("Melón, uno"), "fruteria", 3, 5, "nevera", hambre=8, sed=12, salud=3, desc=tr("Melón de la parcela, dulce y lleno de agua.")),
+    dict(_pr("leche_cabra", tr("Leche de cabra, un litro"), "lacteos", 2, 4, "nevera", hambre=6, sed=30, salud=3, bebida=True, desc=tr("Leche de cabra fresca de la granja. Se bebe o se cuaja en queso.")), solo_granja=True),
+    _pr("azafran", tr("Azafrán, una cajita"), "despensa", 8, desc=tr("Unas hebras dan color y aroma a un arroz entero. Caro, pero dura mucho.")),
+    _pr("mostaza", tr("Mostaza, un tarro"), "despensa", 3, 120, "nevera", desc=tr("Picante y suave a la vez. Para la carne y los bocadillos.")),
+    _pr("mayonesa", tr("Mayonesa, un tarro"), "despensa", 3, 60, "nevera", desc=tr("Para los huevos rellenos, las ensaladas y los bocadillos.")),
+    _pr("pesto", tr("Salsa pesto, un tarro"), "despensa", 4, 45, "nevera", desc=tr("Albahaca, piñones, queso y aceite. Para la pasta.")),
+    _pr("encurtidos", tr("Encurtidos en vinagre, un tarro"), "despensa", 3, 90, "nevera", hambre=4, desc=tr("Pepinillos, cebolletas y guindillas. Se pican tal cual o van en un bocadillo.")),
+    _pr("miel", tr("Miel, un tarro"), "despensa", 5, hambre=8, animo=2, desc=tr("Miel de flores del campo. No caduca nunca.")),
+    _pr("te_hierbas", tr("Infusión de hierbas, una caja"), "bebidas", 2, sed=25, animo=1, bebida=True, desc=tr("Caliente y suave, para después de comer.")),
+    dict(_pr("te_menta", tr("Té de menta, una caja"), "bebidas", 2, sed=25, animo=1, bebida=True, desc=tr("Té verde con menta: quita la sed y despeja un poco.")), cafeina=0.4),
+    _pr("te_manzanilla", tr("Manzanilla, una caja"), "bebidas", 2, sed=25, salud=1, bebida=True, desc=tr("Asienta el estómago y relaja.")),
+    _pr("refresco_sirope", tr("Refresco de sirope"), "bebidas", 3, 30, "nevera", hambre=4, sed=40, animo=1, bebida=True, desc=tr("Agua con gas y sirope de frutas. Muy dulce.")),
+    _pr("cerveza", tr("Cerveza, una botella"), "bebidas", 2, desc=tr("Para cocinar: guisos, rebozados y pollo a la cerveza.")),
+    _pr("sidra", tr("Sidra, una botella"), "bebidas", 3, desc=tr("Sidra de manzana. Para cocinar, como el chorizo a la sidra.")),
 ]
 
 TIPOS_TIENDA = [
@@ -171,6 +209,39 @@ RECETAS = [
         tr("El plato de los domingos. Lleva marisco fresco, que hay que comprar en un mercado o en un supermercado.")),
     _re("potaje", tr("Potaje de garbanzos"), ["garbanzos", "caldo", "patatas", "ajos"], 55, 4, 88, 15, 36, 3, 4, "hervir", tr("Todo sale de la despensa: nada de esto caduca pronto.")),
     _re("lentejas", tr("Lentejas con chorizo"), ["lentejas", "chorizo", "patatas", "cebollas"], 60, 5, 90, 15, 40, 4, 4, "hervir", tr("Una hora de olla, cinco raciones y cuatro días de nevera.")),
+    _re("tostadas_tomate", tr("Tostadas con tomate y aceite"), ["pan", "tomates", "aceite", "ajos"], 10, 2, 58, 8, 8, 3, 2, "no", tr("Pan tostado frotado con ajo, tomate rallado y un hilo de aceite.")),
+    _re("gazpacho", tr("Gazpacho de la huerta"), ["tomates", "pimientos", "cebollas", "aceite", "vinagre"], 20, 4, 58, 45, 15, 3, 3, "no", tr("Sopa fría de verduras batidas. En verano no hay cosa mejor.")),
+    _re("pisto", tr("Pisto de la huerta"), ["tomates", "pimientos", "calabacines", "cebollas", "aceite"], 40, 4, 75, 15, 25, 4, 4, "freir", tr("Verduras lentas en sartén ancha, a fuego bajo y sin prisa.")),
+    _re("menestra", tr("Menestra de verduras"), ["judias", "zanahorias", "patatas", "cebollas", "aceite", "hierbas"], 45, 4, 80, 15, 30, 4, 4, "hervir", tr("Cada verdura en su punto, con hierbas del campo.")),
+    _re("ensalada_granja", tr("Ensalada de la granja"), ["lechuga", "tomates", "pimientos", "aceite"], 10, 2, 58, 25, 25, 3, 2, "no", tr("Lechuga, tomate y pimiento recién cogidos, con aceite y sal.")),
+    _re("revuelto_calabacin", tr("Revuelto de calabacín"), ["calabacines", "huevos", "cebollas", "aceite"], 15, 2, 70, 8, 18, 3, 2, "freir", tr("Huevos cremosos con calabacín pochado en la sartén.")),
+    _re("arroz_verduras", tr("Arroz con verduras"), ["arroz", "zanahorias", "judias", "pimientos", "tomates", "aceite"], 40, 4, 88, 15, 28, 4, 4, "hervir", tr("Arroz de grano suelto con la verdura de temporada.")),
+    _re("pollo_al_ajillo", tr("Pollo al ajillo"), ["pollo", "ajos", "aceite", "vino", "hierbas"], 35, 3, 90, 10, 30, 6, 3, "freir", tr("Pollo dorado con mucho ajo y un chorro de vino de la tierra.")),
+    _re("migas", tr("Migas del pastor"), ["pan", "ajos", "aceite", "pimenton", "chorizo"], 25, 3, 82, 8, 20, 4, 3, "freir", tr("Pan duro desmigado con ajo, pimentón y chorizo. Comida de campo.")),
+    _re("arroz_con_leche", tr("Arroz con leche"), ["arroz", "leche", "azucar", "mantequilla"], 35, 4, 72, 20, 10, 8, 3, "hervir", tr("Arroz cremoso cocido en leche con azúcar y mantequilla.")),
+    _re("natillas", tr("Natillas de la abuela"), ["leche", "huevos", "azucar", "mantequilla"], 25, 4, 62, 15, 8, 8, 3, "hervir", tr("Yemas, leche y azúcar al fuego, sin dejar de remover.")),
+    _re("tarta_fruta", tr("Tarta de fruta de la granja"), ["harina", "mantequilla", "azucar", "huevos", "fresas"], 50, 6, 68, 8, 8, 10, 4, "no", tr("Masa quebrada con crema y fresas del huerto.")),
+    _re("crepes", tr("Crepes de leche y harina"), ["harina", "leche", "huevos", "mantequilla", "azucar"], 25, 4, 72, 10, 10, 6, 2, "freir", tr("Masa fina en sartén, para rellenar con lo que tengas a mano.")),
+    _re("pizza_casera", tr("Pizza casera de tomate y queso"), ["harina", "tomate_conserva", "queso", "hierbas", "aceite"], 40, 4, 95, 12, 30, 6, 3, "no", tr("Masa de harina con tomate en conserva, queso y hierbas.")),
+    _re("mermelada_tostada", tr("Tostadas con mermelada y mantequilla"), ["pan", "mermelada", "mantequilla"], 5, 2, 55, 5, 5, 5, 2, "no", tr("Pan tostado, mantequilla fundida y mermelada casera.")),
+    _re("batido_fresas", tr("Batido de fresas"), ["leche", "fresas", "azucar"], 5, 2, 55, 30, 10, 5, 1, "no", tr("Leche, fresas y azúcar batidas bien frías.")),
+    _re("ensalada_hierbas", tr("Ensalada de huerta con hierbas"), ["lechuga", "tomates", "cebollas", "aceite", "vinagre", "hierbas"], 8, 2, 45, 15, 20, 2, 1, "no", tr("Fresca, aromática y con aliño de la casa.")),
+    _re("sopa_ajo", tr("Sopa de ajo"), ["ajos", "pan", "pimenton", "caldo", "aceite", "huevos"], 20, 3, 65, 20, 18, 3, 2, "hervir", tr("Sopa caliente de pueblo, con pan del día anterior.")),
+    _re("tortilla_patata_cebolla", tr("Tortilla con cebolla y pimentón"), ["patatas", "cebollas", "huevos", "aceite", "pimenton"], 25, 4, 72, 6, 16, 4, 2, "freir", tr("Jugosa y dorada, con un punto de pimentón.")),
+    _re("arroz_azafran", tr("Arroz dorado al azafrán"), ["arroz", "caldo", "azafran", "ajos", "aceite"], 25, 4, 80, 8, 16, 4, 2, "hervir", tr("Arroz aromático con hebras de azafrán.")),
+    _re("pasta_pesto", tr("Macarrones al pesto"), ["macarrones", "pesto", "queso", "aceite"], 15, 3, 75, 6, 14, 4, 2, "hervir", tr("Pasta con salsa verde de albahaca.")),
+    _re("mejillones_vinagre", tr("Mejillones al vapor con vinagre"), ["mejillones", "limones", "vinagre", "hierbas"], 15, 2, 55, 4, 20, 3, 1, "hervir", tr("Sabor a mar con hierbas frescas.")),
+    _re("pollo_mostaza", tr("Pollo a la mostaza y miel"), ["pollo", "mostaza", "miel", "aceite"], 30, 3, 85, 6, 18, 4, 2, "freir", tr("Glaseado dulce y picante, hecho en la sartén.")),
+    _re("huevos_mayonesa", tr("Huevos rellenos con mayonesa"), ["huevos", "atun", "mayonesa", "tomate_frito"], 15, 3, 60, 5, 14, 3, 1, "hervir", tr("Entrante de celebración familiar: los huevos, cocidos y rellenos.")),
+    _re("tabla_quesos_miel", tr("Tabla de queso con miel y pan"), ["queso", "miel", "pan", "manzanas"], 5, 2, 58, 6, 16, 5, 1, "no", tr("Para compartir con visita.")),
+    _re("patatas_pimenton", tr("Patatas al pimentón con ajo"), ["patatas", "ajos", "pimenton", "aceite"], 20, 3, 65, 8, 14, 3, 2, "freir", tr("Guarnición humilde y muy sabrosa.")),
+    _re("bocadillo_encurtidos", tr("Bocadillo de chorizo y encurtidos"), ["pan", "chorizo", "encurtidos", "mostaza"], 5, 2, 60, 4, 10, 3, 1, "no", tr("Contundente, para llevar al campo.")),
+    _re("guiso_garbanzos", tr("Guiso de garbanzos con hierbas"), ["garbanzos", "cebollas", "ajos", "pimenton", "hierbas", "caldo"], 35, 4, 88, 12, 22, 4, 3, "hervir", tr("Olla generosa que alimenta todo el día.")),
+    _re("crema_verduras_caldo", tr("Crema caliente de verduras"), ["patatas", "cebollas", "caldo", "aceite", "hierbas"], 25, 4, 66, 15, 24, 3, 3, "hervir", tr("Cena ligera y nutritiva.")),
+    _re("yogur_miel_fruta", tr("Yogur con miel y fruta"), ["yogur", "miel", "manzanas", "platanos"], 5, 2, 45, 8, 20, 3, 1, "no", tr("Merienda de granja.")),
+    _re("cena_rural_completa", tr("Cena rural de temporada"), ["pan", "queso", "encurtidos", "tomates", "aceite", "hierbas"], 10, 3, 78, 4, 22, 6, 1, "no", tr("Mesa completa con lo mejor de la despensa.")),
+    _re("chorizo_sidra", tr("Chorizo a la sidra"), ["chorizo", "sidra", "pan"], 20, 3, 60, 5, 14, 5, 2, "hervir", tr("El chorizo, cocido despacio en sidra hasta que se reduce. Con pan para mojar.")),
+    _re("pollo_cerveza", tr("Pollo a la cerveza"), ["pollo", "cerveza", "cebollas", "ajos", "aceite"], 45, 4, 85, 10, 30, 5, 3, "hervir", tr("Pollo guisado con cerveza y cebolla pochada: la salsa queda dulce y espesa.")),
 ]
 
 FUEGOS = {"no": (tr("sin fuego"), None), "freir": (tr("a la sartén"), "cocina_freir"), "hervir": (tr("a la olla"), "cocina_hervir")}
@@ -320,7 +391,7 @@ class Compra:
         out = []
         for pid in tipo.get("pasillos") or []:
             pa = por_id.get(pid)
-            genero = [x for x in todos if x.get("pasillo") == pid]
+            genero = [x for x in todos if x.get("pasillo") == pid and not x.get("solo_granja")]
             if pa and genero:
                 out.append((pa, genero))
         return out
@@ -386,7 +457,7 @@ class Compra:
     @staticmethod
     def _meter(lotes, lote):
         """Añade un lote a una lista, juntándolo con otro igual que caduque el mismo día."""
-        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio")
+        claves = ("id", "plato", "cad", "nombre", "hambre", "sed", "salud", "animo", "comida_alterada", "procedencia_negocio", "bebida", "cafeina")
         for x in lotes:
             if all(x.get(k) == lote.get(k) for k in claves):
                 x["n"] = int(x.get("n", 0)) + int(lote["n"])
@@ -401,8 +472,9 @@ class Compra:
     def lote_info(self, lote):
         """Lo que es un lote, de la despensa o de lo que llevas: nombre, dónde se guarda, si se come y lo que hace. None si ya no existe."""
         if lote.get("plato"):
-            return {"nombre": lote.get("nombre") or tr("Un plato cocinado"), "sitio": "nevera", "comestible": True, "bebida": False, "plato": True, "unidad": ("ración", "raciones"),
-                    "hambre": _num(lote, "hambre"), "sed": _num(lote, "sed"), "salud": _num(lote, "salud"), "animo": _num(lote, "animo")}
+            return {"nombre": lote.get("nombre") or tr("Un plato cocinado"), "sitio": "nevera", "comestible": True, "bebida": bool(lote.get("bebida")), "plato": True,
+                    "unidad": ("unidad", "unidades") if lote.get("bebida") else ("ración", "raciones"), "hambre": _num(lote, "hambre"), "sed": _num(lote, "sed"),
+                    "salud": _num(lote, "salud"), "animo": _num(lote, "animo"), "cafeina": _num(lote, "cafeina")}
         prod = self.producto(lote.get("id"))
         if prod is None:
             return None
@@ -424,7 +496,8 @@ class Compra:
         aviso = ""
         if origen.get("generacion", 0) > 0:
             aviso = tr(", procedencia delictiva") if origen.get("modo") == "criminal" else tr(", procedencia legítima")
-        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "") + aviso
+        marca = tr(", maldición brava") if CL.maldita(lote) else tr(", envenenada") if CL.envenenado(lote) else ""
+        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + marca + aviso
 
     def _sanear(self, lotes):
         """Quita lo que ya no existe (un producto de un mod que no está) y lo que se ha quedado a cero."""
@@ -439,6 +512,7 @@ class Compra:
         lotes[:] = [x for x in lotes if x not in malos]
         if malos:
             self.j.stats["comida_tirada"] = self.j.stats.get("comida_tirada", 0) + sum(int(x["n"]) for x in malos)
+            self.sis.despensa_campo.sobras(sum(int(x["n"]) for x in malos))      # al compostador de la granja, si la tienes
         return nombres
 
     def pronto_caduca(self, lotes):
@@ -512,6 +586,8 @@ class Compra:
     def robar_productos(self, l, cosas, rng=random):
         """Sales de la tienda con la cesta sin pasar por caja. Te lo llevas todo; si te ven, es un hurto: cae búsqueda,
         baja tu prestigio y la tienda te recuerda unos días. Devuelve (te_han_visto, frase)."""
+        if pacifismo.activo(self):
+            return False, tr(pacifismo.MOTIVO)
         if not PI.permite_compra(self, l):
             return False, ""
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
@@ -522,7 +598,7 @@ class Compra:
             quedan -= k
             if k:
                 self._meter(self.j.encima, self._lote_de(self.producto(pid), k))
-        visto = rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
+        visto = not TS.activo(self) and rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
         self.j.stats["hurtos"] = self.j.stats.get("hurtos", 0) + 1
         if not visto:
             return False, AJ.frase("frases_robo_limpio", rng)
@@ -590,7 +666,8 @@ class Compra:
         if info["animo"]:
             self.cambiar_animo(info["animo"])
         self.mez.sonar("beber" if info["bebida"] else "comer", cat="interfaz")
-        j.stats["comidas_caseras" if info["plato"] else "tentempies"] = j.stats.get("comidas_caseras" if info["plato"] else "tentempies", 0) + 1
+        cual = "comidas_caseras" if info["plato"] and not lote.get("fuera") else "tentempies"      # «fuera»: lo de una ventanilla
+        j.stats[cual] = j.stats.get(cual, 0) + 1
         from . import cafeina
         cafe = cafeina.tomar(self, info)                         # el café, el té, la bebida energética o la pastilla (1.8.4)
         EP.aliviar_actividad(self, alivio)
@@ -663,7 +740,8 @@ class Compra:
     # ================================================================== cocinar
     def _lotes_buenos(self, casa):
         """Lo que se puede usar para cocinar en una casa: lo guardado en ella y lo que traes, sin lo caducado."""
-        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista if not x.get("plato") and not CL.envenenado(x) and not (int(x.get("cad") or 0) and self.dia > int(x["cad"]))]
+        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista
+                if not x.get("plato") and not CL.alterada(x) and not CL.caducado(self, x)]
 
     def receta_falta(self, casa, r):
         """Los nombres de los ingredientes que faltan para una receta. Lista vacía: se puede hacer."""
@@ -684,9 +762,10 @@ class Compra:
         plato = dict(r)
         return (tr('Lleva {_junta}. {int} minutos, {v}. Salen {_cuantos}, que aguantan {_cuantos2} en la nevera. Cada ración {efecto_txt}. {v2}').format(_junta=(_junta(nombres)), int=(int(_num(r, 'minutos', 20))), v=(FUEGOS.get(r.get('fuego'), FUEGOS['hervir'])[0]), _cuantos=(_cuantos(int(_num(r, 'raciones', 1)), 'ración', 'raciones')), _cuantos2=(_cuantos(int(_num(r, 'caduca', 2)), 'día', 'días')), efecto_txt=(efecto_txt(plato)), v2=(r.get('desc') or ''))).strip()
 
-    def cocinar(self, casa, r, rng=random):
+    def cocinar(self, casa, r, rng=random, mano=None):
         """Cocina una receta en una casa tuya: gasta los ingredientes, pasa el tiempo, decide cómo sale, te sirve una ración
-        y guarda las demás en la nevera. Devuelve la frase con lo que ha pasado, o None si falta algo (y lo dice)."""
+        y guarda las demás en la nevera. Devuelve la frase con lo que ha pasado, o None si falta algo (y lo dice). Con
+        `mano` (1 de categoría, 0 normal, -1 quemado), cómo sale lo deciden tus pasos (cocina_pasos.py) y no el azar."""
         if IP.bloquear(self):
             return None
         j = self.j
@@ -706,11 +785,13 @@ class Compra:
         equipada = "cocina" in sistemas.muebles_de(j, casa)
         practica = max(0.0, min(100.0, float(j.cocina_practica or 0.0)))
         calidad = 0
-        if r.get("fuego", "hervir") != "no":
+        if mano is not None:
+            calidad = mano
+        elif r.get("fuego", "hervir") != "no":
             p_quemado = AJ("prob_quemado") * (1.0 - practica / 100.0 * AJ("practica_quemado") / 100.0) * (1.0 - AJ("equipada_quemado") / 100.0 if equipada else 1.0)
             if rng.random() * 100 < p_quemado:
                 calidad = -1
-        if calidad == 0 and rng.random() * 100 < AJ("prob_especial") + practica / 100.0 * AJ("practica_especial"):
+        if mano is None and calidad == 0 and rng.random() * 100 < AJ("prob_especial") + practica / 100.0 * AJ("practica_especial"):
             calidad = 1
         f = 1.0 + AJ("bono_especial") / 100.0 if calidad > 0 else 1.0 - AJ("merma_quemado") / 100.0 if calidad < 0 else 1.0
         nombre = r["nombre"] + (tr(", que salió de categoría") if calidad > 0 else tr(", algo quemado") if calidad < 0 else "")
@@ -979,6 +1060,8 @@ class Tienda(sistemas.Local):
             app.cerrar(self)
 
         def robar():
+            if pacifismo.avisar(p):
+                return
             visto, frase = p.robar_productos(self.l, self.cesta)
             self.cesta = {}
             while len(app.pila) > 1 and app.pila[-1] is not p:     # a la calle, sin pasar por el menú de la tienda

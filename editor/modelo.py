@@ -14,11 +14,27 @@ from juego import vigia
 from juego import venta_lugares
 from juego.mundo_abierto import FORMATO_MODS
 
-from . import comprobar_ambito
+from . import comprobar_ambito, comprobar_misiones, comprobar_reglas
 from .esquema import ESQUEMAS, SECCIONES
 from .esquema_ambito import todos_los_campos
 
 VACIOS = (None, "", [], {})
+# De qué sección sale lo que ofrece cada tipo de referencia que apunta a un elemento con identificador
+SECCION_DE_REF = {
+    "actividad_infancia": "infancia_actividades", "comercio_historico": "comercios_historicos",
+    "modelo": "vehiculos", "arma": "armas", "mision": "misiones", "tipo_enemigo": "tipos_enemigo", "titulo_estudios": "titulos",
+    "modelo_tren": "trenes", "objeto": "objetos", "producto": "productos", "pasillo": "pasillos", "tipo_tienda": "tipos_tienda",
+    "mostrador": "mostradores", "carta": "cartas", "suceso": "sucesos", "diana": "dianas", "objeto_valor": "objetos_valor", "sustancia": "sustancias",
+    "persona": "personas", "actividad": "actividades", "regalo": "regalos", "tipo_noche": "tipos_noche", "articulo_intimo": "articulos_intimos",
+    "fantasia": "fantasias", "arquetipo_sustancia": "arquetipos_sustancias", "juego_ocio": "juegos_ocio", "presa_caza": "presas_caza",
+    "licencia_ocio": "licencias_ocio", "iglesia": "iglesias", "empleo_fijo": "empleos_fijos", "museo": "museos", "sala_museo": "salas_museo",
+    "pieza_museo": "piezas_museo", "herramienta_taller": "herramientas_taller", "pieza_taller": "piezas_taller",
+    "categoria_truco": "categorias_trucos", "categoria_lugar": "categorias_lugar", "sala_espectaculo": "salas_espectaculo", "personaje": "personajes",
+    "suceso_fases": "sucesos_fases", "entorno_naturaleza": "entornos_naturaleza", "entorno_suceso": "entornos_suceso",
+    "plano_constructor": "planos_constructor", "constructora": "constructoras", "sueno": "suenos", "peinado": "peinados", "barba": "barbas",
+    "tatuaje": "tatuajes", "zona_tatuaje": "zonas_tatuaje",
+}
+ADULTOS = ("personas", "sustancias", "actividades", "regalos")      # las secciones que en los datos del juego van dentro de «adultos»
 
 
 def desempaquetar(nombre_esq, crudo):
@@ -177,6 +193,10 @@ class Mod:
         self.info = {"nombre": tr("Mi mod"), "version": "1.0"}
         self.secciones = {clave: [] for clave, _, _ in SECCIONES}
         self.extra = {}
+        self.archivos = []                      # [(de dónde, adónde)]: sonidos y voces traídos de otro mod, que se copian al guardar
+
+    def sonidos_por_copiar(self):
+        return {os.path.splitext(os.path.basename(d))[0] for _, d in self.archivos if os.path.dirname(d) == rutas.SONIDOS_MODS}
 
     @classmethod
     def desde_crudo(cls, crudo):
@@ -292,7 +312,7 @@ class Catalogo:
         b = self.base
         sec = mod.secciones if mod else {}
         if ref == "sonido":
-            return [(s, s) for s in self.sonidos]
+            return [(s, s) for s in sorted(set(self.sonidos) | (mod.sonidos_por_copiar() if mod else set()))]
         if ref == "agua":
             from juego.extras import AGUAS
             return list(AGUAS)
@@ -354,35 +374,9 @@ class Catalogo:
                 if l.get("id"):
                     out[l["id"]] = tr('{get}, en {get2}, del mod').format(get=(l.get('nombre', l['id'])), get2=(nombres.get(l.get('mapa', 'puerto_bravo'), l.get('mapa', ''))))
             return sorted(out.items(), key=lambda e: e[1].lower())
-        tabla = {"modelo": ("vehiculos", b["vehiculos"]), "arma": ("armas", b["armas"]), "mision": ("misiones", b["misiones"]),
-                 "tipo_enemigo": ("tipos_enemigo", b.get("tipos_enemigo", [])),
-                 "titulo_estudios": ("titulos", b.get("titulos", [])), "modelo_tren": ("trenes", b.get("trenes", [])), "objeto": ("objetos", b.get("objetos", [])),
-                 "producto": ("productos", b.get("productos", [])), "pasillo": ("pasillos", b.get("pasillos", [])), "tipo_tienda": ("tipos_tienda", b.get("tipos_tienda", [])),
-                 "mostrador": ("mostradores", b.get("mostradores", [])),
-                 "carta": ("cartas", b.get("cartas", [])), "suceso": ("sucesos", b.get("sucesos", [])),
-                 "diana": ("dianas", b.get("dianas", [])), "objeto_valor": ("objetos_valor", b.get("objetos_valor", [])),
-                 "sustancia": ("sustancias", b["adultos"].get("sustancias", [])), "persona": ("personas", b["adultos"].get("personas", [])),
-                 "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", [])),
-                 "tipo_noche": ("tipos_noche", b.get("tipos_noche", [])), "articulo_intimo": ("articulos_intimos", b.get("articulos_intimos", [])),
-                 "fantasia": ("fantasias", b.get("fantasias", [])),
-                 "arquetipo_sustancia": ("arquetipos_sustancias", b.get("arquetipos_sustancias", [])),
-                 "juego_ocio": ("juegos_ocio", b.get("juegos_ocio", [])), "presa_caza": ("presas_caza", b.get("presas_caza", [])),
-                 "licencia_ocio": ("licencias_ocio", b.get("licencias_ocio", [])), "iglesia": ("iglesias", b.get("iglesias", [])),
-                 "empleo_fijo": ("empleos_fijos", b.get("empleos_fijos", [])),
-                 "museo": ("museos", b.get("museos", [])), "sala_museo": ("salas_museo", b.get("salas_museo", [])), "pieza_museo": ("piezas_museo", b.get("piezas_museo", [])),
-                 "herramienta_taller": ("herramientas_taller", b.get("herramientas_taller", [])), "pieza_taller": ("piezas_taller", b.get("piezas_taller", [])),
-                 "categoria_lugar": ("categorias_lugar", b.get("categorias_lugar", [])),
-                 "categoria_truco": ("categorias_trucos", b.get("categorias_trucos", [])),
-                 "categoria_lugar": ("categorias_lugar", b.get("categorias_lugar", [])),
-                 "sala_espectaculo": ("salas_espectaculo", b.get("salas_espectaculo", [])), "personaje": ("personajes", b.get("personajes", [])),
-                 "entorno_naturaleza": ("entornos_naturaleza", b.get("entornos_naturaleza", [])),
-                 "plano_constructor": ("planos_constructor", b.get("planos_constructor", [])), "constructora": ("constructoras", b.get("constructoras", [])),
-                 "sueno": ("suenos", b.get("suenos", [])), "peinado": ("peinados", b.get("peinados", [])), "barba": ("barbas", b.get("barbas", [])),
-                 "tatuaje": ("tatuajes", b.get("tatuajes", [])), "zona_tatuaje": ("zonas_tatuaje", b.get("zonas_tatuaje", [])),
-                 "actividad_infancia": ("infancia_actividades", b.get("infancia_actividades", [])),
-                 "comercio_historico": ("comercios_historicos", b.get("comercios_historicos", []))}
-        if ref in tabla:
-            clave, lista = tabla[ref]
+        if ref in SECCION_DE_REF:
+            clave = SECCION_DE_REF[ref]
+            lista = (b["adultos"] if clave in ADULTOS else b).get(clave, [])
             campo = "titulo" if ref == "mision" else "cura" if ref == "iglesia" else "nombre"
             out = {x["id"]: str(x.get(campo, x["id"])) for x in lista}
             for x in sec.get(clave, []):
@@ -402,7 +396,7 @@ class Catalogo:
                     x["mapa"] = m["id"]
                     out.append(x)
             return out
-        if clave in ("personas", "sustancias", "actividades", "regalos"):
+        if clave in ADULTOS:
             return list(b["adultos"].get(clave, []))
         if clave == "capitulos":
             return [{"clave": k, "valor": v} for k, v in b["capitulos"].items()]
@@ -767,7 +761,8 @@ def comprobar(mod, cat):
     for pe in mod.secciones.get("personas", []):
         if isinstance(pe.get("edad"), (int, float)) and pe["edad"] < 18:
             errores.append(tr('Personas, «{get}»: tiene que ser una persona adulta, de 18 años o más.').format(get=(pe.get('id', ''))))
-    _comprobar_reglas(mod, cat, errores, avisos)
+    comprobar_misiones.comprobar(mod, cat, avisos)              # las que se exigen en círculo y los requisitos que no existen (PR 292)
+    comprobar_reglas.comprobar(mod, cat, errores, avisos)       # las reglas, los sucesos por fases y las acciones de los sitios
     comprobar_ambito.campos_sin_uso(mod, SECCIONES, avisos)     # lo que el juego no lee (issue 176)
     comprobar_ambito.choques(mod, SECCIONES, avisos, mod.ruta)  # lo que otro mod también cambia para todo el juego (issue 173)
     comprobar_ambito.pisadas(mod, cat, avisos, mod.ruta)        # lo que sustituye del juego o pone también otro mod (issues 180 y 182)
@@ -812,22 +807,3 @@ def listar_mods():
 def activar_mod(nombre, activo):
     from juego import gestor_mods
     return gestor_mods.activar(nombre, activo)
-
-
-def _comprobar_reglas(mod, cat, errores, avisos):
-    """Las reglas del mundo (1.8.6): que su evento exista (uno del juego o uno que lance otra regla), que lo que miran y lo que
-    hacen sea de la lista, y que los sitios del GPS existan."""
-    todas = list(cat.base.get("reglas", [])) + list(mod.secciones.get("reglas", []))
-    propios = {str(e.get("texto")) for r in todas for e in (r.get("hacer") or []) if e.get("que") == "evento" and e.get("texto")}
-    lugares = {l.get("id") for m in cat.base.get("mapas", []) for l in m.get("lugares", [])} | {l.get("id") for l in mod.secciones.get("lugares", [])}
-    for r in mod.secciones.get("reglas", []):
-        donde = tr('Reglas del mundo, «{i}»').format(i=r.get("id", tr("sin nombre")))
-        if r.get("cuando") not in vigia.EVENTOS and r.get("cuando") not in propios:
-            errores.append(tr('{donde}: el evento «{e}» no existe y ninguna regla lo lanza: no se cumplirá nunca.').format(donde=donde, e=r.get("cuando")))
-        if not r.get("hacer"):
-            avisos.append(tr('{donde}: no hace nada.').format(donde=donde))
-        for e in r.get("hacer") or []:
-            if e.get("que") == "gps" and e.get("valor") and e["valor"] not in lugares:
-                errores.append(tr('{donde}: el sitio «{l}» del GPS no existe.').format(donde=donde, l=e["valor"]))
-            if e.get("que") == "evento" and e.get("texto") == r.get("cuando"):
-                avisos.append(tr('{donde}: se lanza a sí misma; se para a los tres saltos.').format(donde=donde))

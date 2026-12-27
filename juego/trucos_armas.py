@@ -7,6 +7,7 @@ from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
 from .trucos_ajustes import AJ
 from . import posesion_estado as PE
+from . import pacifismo
 
 
 def local(p):
@@ -50,10 +51,17 @@ def con_area(p, jugador, alcance, funcion, *args, **kwargs):
 
 
 def area_vehiculo(p, v):
-    fuente = getattr(v, "_world_fire_owner", None)
-    jugador = (fuente.get("jugador") is True if isinstance(fuente, dict)
-               else fuente == "player" or getattr(v, "_rn_causa_jugador", None) is True)
+    from . import riesgos_persistentes as R
+    jugador = (R.jugador(v._world_fire_owner) if hasattr(v, "_world_fire_owner")
+               else getattr(v, "_rn_causa_jugador", None) is True)
     return jugador, getattr(v, "_tr_alcance_area", False) is True
+
+
+def autor_vehiculo(p, v):
+    """El origen del incendio prevalece sobre un golpe anterior, incluso si ya no está su autor."""
+    from . import riesgos_persistentes as R
+    fuente = getattr(v, "_world_fire_owner", getattr(v, "_rn_autor", None))
+    return fuente if isinstance(fuente, Persona) else R.autor(p, fuente) if not R.jugador(fuente) else None
 
 
 def con_vehiculo(p, v, funcion, *args):
@@ -216,7 +224,9 @@ def paso(p, dt):
             # guardado desde un callback no repite el impacto ni crea otra arma.
             f["estado"] = "suelo"
             o = getattr(p, "_tr_arrojados_objetivos", {}).pop(f["id"], None)
-            if valido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5 and random.random() <= f["precision"]:
+            # Si se activó durante el vuelo, el arma cae y se puede recuperar sin hacer daño.
+            if (not pacifismo.activo(p) and valido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5
+                    and random.random() <= f["precision"]):
                 p.son(f["sonido"], xy=(f["x"], f["y"]), ref=6)
                 if isinstance(o, Vehiculo):
                     p.danar_vehiculo(o, f["dano"] * .55, arma_jugador=True)
@@ -257,6 +267,8 @@ def explosion(p, e):
     """Proyectiles locales: radio horizontal o esfera según su modo capturado."""
     if "tr_alcance" not in e or e.get("jugador", True) is not True:
         return False
+    if pacifismo.explosivo(p, e):
+        return True
     if not local(p):
         return bool(e.get("tr_alcance"))
     return con_area(p, True, e["tr_alcance"], _explosion, p, e)
@@ -298,6 +310,8 @@ def _explosion(p, e):
 
 def llama(p, a):
     """La munición/sonido ya los gestionó _llama; aquí solo el blanco exacto."""
+    if pacifismo.activo(p):
+        return True
     if not activo(p, "alcance_mapa"):
         return False
     o = p.objetivo

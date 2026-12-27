@@ -25,6 +25,39 @@ Con Docker:
 
     docker compose up -d --build
 
+Administrarlo desde otro equipo, sin entrar en esta máquina (desde la versión 1.8.10):
+
+Se puede llevar desde el Panel del servidor de cualquier Windows con el juego, y desde un navegador: ver quién está dentro,
+expulsar, vetar, avisar, cambiar todas las opciones, hacer y restaurar copias, leer el registro, reiniciarlo y pararlo. Está
+apagado de serie, va por su propio puerto (47830), siempre cifrado fuera de esta máquina, y pide una clave que solo sirve
+para esto. Para encenderlo:
+
+1. En servidor.conf escribe estas dos líneas, o cambia las que haya:
+
+    remota = si
+    remota_interfaz = 0.0.0.0
+
+2. Pon la clave, de al menos doce letras. De cualquiera de estas dos maneras:
+
+    python3 -m servidor --clave-administracion      la pide dos veces, sin enseñarla
+    un archivo clave_administracion.txt, con la clave dentro, en la carpeta de datos (datos_servidor): el servidor lo lee,
+    guarda solo un resumen del que no se puede sacar la clave, y borra el archivo
+
+   Con Docker, la carpeta de datos es datos/datos_servidor, y la orden: docker compose exec -w /datos puertobravo python -m
+   servidor servidor.conf --clave-administracion
+
+3. Reinicia el servidor para que lea servidor.conf. En su registro saldrá Administración remota abierta, con la huella de su
+   certificado: 64 letras y números. Apúntala, porque es la que te enseñará el panel la primera vez.
+4. Abre el puerto 47830, TCP, en el cortafuegos de esta máquina; con Docker, quita además la almohadilla de su línea en
+   docker-compose.yml y repite docker compose up -d. En el router ábrelo solo si vas a administrar desde fuera de tu red:
+   mejor aún, usa una red privada virtual o un túnel de SSH.
+5. En el panel de Windows, Control+T, añade el servidor con la dirección de esta máquina. En un navegador, https://, la
+   dirección, dos puntos y 47830. El navegador avisará de que no conoce el certificado, porque lo ha hecho el propio
+   servidor: compara la huella con la del registro antes de seguir.
+
+Con la opción remota_ips se dice desde qué direcciones se admite, con remota_permisos qué se puede hacer desde fuera, y con
+remota = no se cierra. Si se olvida la clave, se pone otra igual que la primera vez.
+
 Órdenes en inglés: desde la versión 1.7.3 cada orden vale en español y en inglés a la vez: ayuda o help, jugadores o
 players, expulsar o kick, vetar o ban, actualizar o update, reiniciar o restart, apagar o shutdown, renombrar o rename,
 y las demás. En inglés, este mismo texto está en README_en.txt.

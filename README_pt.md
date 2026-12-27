@@ -1,6 +1,6 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Idioma deste documento:** [Español](README_es.md) · [English](README_en.md) · [Tiếng Việt](README_vi.md) · Português do Brasil · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt)
+**Idioma deste documento:** [Español](README_es.md) · [English](README_en.md) · [Tiếng Việt](README_vi.md) · Português do Brasil · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt) · [Deutsch](README_de.txt)
 
 > *Este README também está disponível em espanhol, inglês e vietnamita nos links acima.*
 
@@ -27,7 +27,7 @@ No combate adulto local, **I → Armas → Combate desarmado** permite escolher 
 
 A comunitária 1.8.5.3 abre o descanso no parque e a conversa no centro a adultos desde os 18, com recompensas diárias de ânimo separadas, e acrescenta a cafeteria paga do centro. Passeios guiados incluem o playground dos 3 aos 11 e um clube juvenil de memória dos 12 aos 17. Compartilham os limites existentes e respeitam os horários. Sessões infantis avançam o tempo explicitamente; atividades adultas com duração precisam do relógio em funcionamento.
 
-Consulte o [manual do jogo](data/docs/manual_pt.html#community-city-life) para controles, durações, idades e recompensas. O [manual inglês](README.md) continua sendo a referência principal da comunidade, e o [histórico em inglês](data/docs/novedades_en.html) preserva as versões anteriores.
+Consulte o [manual do jogo](data/docs/manual_pt.html#community-city-life) para controles, durações, idades e recompensas. O [manual inglês](README_es.md) continua sendo a referência principal da comunidade, e o [histórico em inglês](data/docs/novedades_en.html) preserva as versões anteriores.
 
 ## Uma nota sobre os sons
 
@@ -125,7 +125,7 @@ Nesta edição, as atualizações do executável e do código principal vêm ape
 
 ## 2. Para desenvolvedores
 
-> **Resumo.** Este capítulo é um resumo para quem joga e para começar. Não está completo nem sempre atualizado: a referência para desenvolver (arquitetura, dados, opções, traduções, servidor, testes) é o capítulo para desenvolvedores em [espanhol](README.md) ou em [inglês](README_en.md), junto com [AGENTS.md](AGENTS.md) e [docs/arquitectura.md](docs/arquitectura.md).
+> **Resumo.** Este capítulo é um resumo para quem joga e para começar. Não está completo nem sempre atualizado: a referência para desenvolver (arquitetura, dados, opções, traduções, servidor, testes) é o capítulo para desenvolvedores em [espanhol](README_es.md) ou em [inglês](README_en.md), junto com [AGENTS.md](AGENTS.md) e [docs/arquitectura.md](docs/arquitectura.md).
 
 ### Requisitos
 
@@ -385,9 +385,9 @@ A proteção utiliza uma chave que fica dentro do próprio programa. Impede a ed
 
 O jogo é atualizado lendo um arquivo `version.json` assinado com Ed25519. Nesta edição, as atualizações do executável e do código principal vêm apenas do repositório comunitário e exigem sua assinatura. Componentes permitidos que não substituem o jogo principal, incluindo pacotes de sons e vozes, também podem vir do GitHub ou do servidor do autor, com a assinatura do autor verificada. As alterações locais são preservadas; os conflitos são salvos para revisão.
 
-1. Insira `VERSION` em `juego/__init__.py` e adicione as notas de versão na parte superior de `data/docs/novedades_es.html` e de `data/docs/novedades_en.html` (as novidades ficam só em espanhol e em inglês).
+1. Insira `VERSION` em `juego/__init__.py` e adicione as notas de versão na parte superior de `data/docs/novedades_es.html`, `data/docs/novedades_en.html`, `data/docs/novedades_zh.html` e `data/docs/novedades_vi.html` (as novidades ficam em espanhol, inglês, chinês e vietnamita).
 2. Execute `compilar.bat`.
-3. Execute `publicar.bat`. Ele cria em `dist\publicar` o arquivo `PuertoBravo_v<versión>.zip` e seu `version.json` assinado, e os copia para a pasta escrita em `publicar_destino.txt`, que é a pasta web do servidor.
+3. Execute `publicar.bat`. Ele cria em `dist\publicar` o arquivo `PuertoBravo_v<versión>.zip` e seu `version.json` assinado, e os copia para a pasta escrita em `publicar_destino.txt`, que é a pasta web do servidor. Também cria, a partir de cada uma das cinco últimas versões (da 1.8.9 em diante) cujo ZIP continue nessa pasta, um pacote só com o que muda, que também vai para a release do GitHub: não apague dali os ZIP recentes.
 4. Para GitHub, crie a versão `v<versión>` e carregue esses mesmos dois arquivos.
 
 A chave é criada apenas uma vez com `.venv\Scripts\python.exe herramientas\publicar.py clave` e é mantida em `herramientas\claves`. Essa pasta e `publicar_destino.txt` estão em `.gitignore`: a chave privada nunca deve estar no repositório ou no servidor. Mantenha uma cópia fora do computador. Se você bifurca o projeto e deseja publicar suas próprias versões, crie sua chave e altere, em `juego/actualizador.py`, a chave pública, o endereço do servidor e o repositório.

@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Mua và mặc bộ đồ tàng hình với giá {precio}",
+    "Quitarte el traje de sigilo": "Cởi bộ đồ tàng hình",
+    "Ponerte el traje de sigilo": "Mặc bộ đồ tàng hình",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Còn {minutos} phút",
+    "Traje de sigilo activado.": "Đã kích hoạt bộ đồ tàng hình.",
+    "Traje de sigilo guardado.": "Đã cất bộ đồ tàng hình.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "Bộ đồ che giấu bạn và ngăn bạn để lại dấu vân tay hay dấu chân. Dùng được trong 24 giờ mặc. Để cởi ra, mở mục Sức khỏe và bảo vệ trong Hành trang. Khi bộ đồ hết tác dụng, hãy mua bộ mới ở cửa hàng quần áo.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "Bộ đồ tàng hình đã hết tác dụng. Mọi người có thể nhìn thấy bạn trở lại.",
+    "traje de sigilo": "bộ đồ tàng hình",
+    "Traje de sigilo sin desgaste": "Bộ đồ tàng hình không hao mòn",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Bộ đồ tàng hình của bạn và các thành viên nòng cốt không bị hao mòn khi mặc. Vẫn phải mua bộ đồ tại cửa hàng quần áo. Đồ của những người khác vẫn hao mòn như thường. Chỉ khi chơi ngoại tuyến."
+  }
+}

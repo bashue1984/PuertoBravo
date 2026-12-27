@@ -57,6 +57,8 @@ class Alquiler:
             return tr("Solo se alquilan las viviendas tuyas.")
         if self.alquilada(l.id):
             return tr("Ya está alquilada.")
+        if self.sis.campo_vida.es_casa_rural(l.id):
+            return tr("Es tu casa rural. Para alquilarla a un inquilino, ciérrala antes como casa rural.")
         if j.convive and j.convive_casa == l.id:
             return tr("Vives allí con tu pareja. Para alquilarla, mudaos antes a otra casa.")
         if j.garajes.get(l.id):
@@ -168,9 +170,12 @@ def opciones_casa(p, l, Menu, Opcion, cerrar):
 
         def si():
             app.cerrar(mm)
+            p.sis.mascotas.antes_de_alquilar(l, firmar)          # si vive aquí un animal tuyo, antes se muda (mascotas_hogar.py)
+
+        def firmar():
             frase = p.alquilar_casa(l)
             cerrar()
-            app.decir(frase, True)
+            app.decir(" ".join([frase] + p.sis.mascotas.revisar(decir=False)), True)
         mm = Menu(app, tr('¿Alquilas {nombre_lugar} por unos {renta_de} euros al día? Mientras dure no podrás dormir, guardar la partida ni usar el garaje aquí').format(nombre_lugar=(p.nombre_lugar(l)), renta_de=(p.renta_de(l))),
                   [Opcion(tr("No, dejarla como está"), lambda: app.cerrar(mm)),
                    Opcion(tr("Sí, alquilarla"), si, ayuda=tr("Entra el inquilino y desde esta medianoche cobras la renta. La recuperas cuando quieras, devolviendo la fianza."))])

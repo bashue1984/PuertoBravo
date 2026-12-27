@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Купить и надеть маскировочный костюм за {precio}",
+    "Quitarte el traje de sigilo": "Снять маскировочный костюм",
+    "Ponerte el traje de sigilo": "Надеть маскировочный костюм",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Осталось минут: {minutos}",
+    "Traje de sigilo activado.": "Маскировочный костюм включён.",
+    "Traje de sigilo guardado.": "Маскировочный костюм убран.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "Скрывает тебя и не даёт оставлять отпечатки пальцев и следы ног. Рассчитан на 24 часа ношения. Снять его можно в разделе «Здоровье и защита» инвентаря. Когда костюм износится, купи новый в магазине одежды.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "Маскировочный костюм износился. Тебя снова видно.",
+    "traje de sigilo": "маскировочный костюм",
+    "Traje de sigilo sin desgaste": "Маскировочные костюмы без износа",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Твой маскировочный костюм и костюмы участников ядра банды не изнашиваются при ношении. Их нужно купить в магазине одежды. У остальных костюмы изнашиваются как обычно. Только без сети."
+  }
+}

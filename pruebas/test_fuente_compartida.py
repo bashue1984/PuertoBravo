@@ -191,12 +191,41 @@ def test_case_alias_and_unsafe_runtime_references_are_rejected(build, tmp_path):
     assert not (source / C.MODEL_MEMBER).exists()
 
 
-def test_one_time_voice_bridge_is_never_used_as_a_shared_source_asset(build):
+@pytest.mark.parametrize("location", ["before", "after", "stale_bridge", "changed"])
+def test_shared_voices_restore_before_and_after_the_first_launch(build, tmp_path, location):
     source_name = "data/voces/demo/npc.ogg"
     bridge_name = "data/datos/voces_puente/demo/npc.ogg"
-    f = build(extra_source={source_name: TONE}, extra_runtime={bridge_name: TONE.encode()})
-    report = package(f)
+    tone = TONE[:9000]
+    helper = Path(S.__file__).read_text(encoding="utf-8")
+    f = build(extra_source={source_name: tone, "herramientas/restaurar_fuente.py": helper},
+              extra_runtime={bridge_name: tone.encode()})
+    report, game = installed(f, tmp_path)
+    with zipfile.ZipFile(f.output / report["assets"]["source"]["file"]) as z:
+        assert z.read(source_name) == tone.encode()
     for kind, prefix in (("windows-x64", ""), ("portable", "PuertoBravo/")):
         with zipfile.ZipFile(f.output / report["assets"][kind]["file"]) as z:
-            assert z.read(prefix + "data/source/" + source_name) == TONE.encode()
-            assert prefix + "data/source/" + S.MANIFEST not in z.namelist()
+            assert prefix + "data/source/" + source_name not in z.namelist()
+            layout = json.loads(z.read(prefix + "data/source/" + S.MANIFEST))
+            assert layout["assets"][source_name]["runtime"] == bridge_name
+            assert z.read(prefix + bridge_name) == tone.encode()
+    source = game / "data/source"
+    if location != "before":
+        (game / source_name).parent.mkdir(parents=True, exist_ok=True)
+        (game / bridge_name).rename(game / source_name)
+    if location == "stale_bridge":
+        (game / bridge_name).write_bytes(b"X" * len(tone))
+    if location == "changed":
+        (game / source_name).write_bytes(b"X" * len(tone))
+        with pytest.raises(ValueError, match="missing or changed"):
+            S.restore(source)
+        assert not (source / source_name).exists()
+        return
+    assert S.restore(source)["restored"] == 1
+    assert (source / source_name).read_bytes() == tone.encode()
+
+
+@pytest.mark.parametrize("name", ["data/voces/propias/demo.ogg", "data/datos/voces_puente/player/demo.ogg",
+                                  "data/datos/voces_puente/demo/file.dll", "data/voces/../demo.ogg"])
+def test_only_bundled_recordings_can_supply_shared_voices(name):
+    with pytest.raises(ValueError):
+        S.runtime_asset(name)

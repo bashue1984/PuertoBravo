@@ -312,14 +312,15 @@ class MezcladorAL(Mezclador):
 
     def _victima(self, c):
         """A quién se le quita la fuente para que suene c, con las mismas prioridades que el tope de sonidos a la vez: una
-        señal de orientación quita lo que sea; un disparo, una sirena o una voz, el ambiente o un efecto corriente; uno
-        corriente, solo lo que ya casi no se oye. Nunca la interfaz, la música ni una señal. Siempre el que menos se oye."""
+        señal de orientación o un sonido tuyo quitan lo que sea; un disparo, una sirena o una voz, el ambiente o un efecto
+        corriente; uno corriente, solo lo que ya casi no se oye. Nunca la interfaz, la música, una señal ni lo tuyo. Siempre
+        el que menos se oye."""
         importante = c.nombre.startswith(IMPORTANTES)
 
         def cede(v):
-            if v is c or v.fin or not getattr(v, "_src", 0) or v.protegido or v.cat in ("interfaz", "musica"):
+            if v is c or v.fin or not getattr(v, "_src", 0) or v.protegido or v.propio or v.cat in ("interfaz", "musica"):
                 return False
-            if c.protegido:
+            if c.protegido or c.propio:
                 return True
             if importante:
                 return v.cat == "ambiente" or not v.nombre.startswith(IMPORTANTES)
@@ -430,10 +431,11 @@ class MezcladorAL(Mezclador):
         c._g = None
         return c
 
-    def actualizar(self):
+    def actualizar(self, dt=1 / 60):
         self.vigilar()
         with self._lock:
             lista = list(self.canales)
+        self.avanzar_fundidos(lista, dt)
         voz_grabada = any(c.nombre == "_voz_escena" and c.activo for c in lista)
         objetivo = .45 if self.atenuar and (voz_grabada or time.time() < self.duck_hasta) else 1.
         self.duck += (objetivo - self.duck) * (0.35 if objetivo < self.duck else 0.08)

@@ -19,7 +19,8 @@ _ENTEROS = {"secreto_prob", "voz_prob_siempre", "momento_cada", "huecos", "quita
             "frenazo_afinidad", "temas_cita", "visible", "comentario_prob", "trato_pct", "policia_prob", "sangre_umbral", "gastada",
             "lavanderia_precio", "edad_inicial", "edad_azar", "despacio_dias", "normal_dias", "madura", "mayor", "anciano", "notario_precio",
             "duelo_dias", "relevo_estres", "relevo_salud_max", "relevo_animo", "seguidores_fans", "seguidores_prensa", "cada_min", "prob", "seguidores_foto", "prensa_prob",
-            "barro_cantidad"}
+            "barro_cantidad", "renovar_desde", "zurcir_desde", "zurcir_casa", "zurcir_minimo", "arreglo_sastre", "arreglo_minimo", "arreglo_pct",
+            "arreglo_precio_min", "donar_animo", "dejar_habito_estres"}
 
 # clave: (etiqueta, ayuda, mínimo, máximo)
 _NUM = {
@@ -88,9 +89,21 @@ _NUM = {
     "olor_metros": (tr("Metros de más a los que huelen los vigilantes"), tr("Con poca higiene y sin perfume."), 0, 50),
     "perfume_horas": (tr("Horas que dura el perfume, si el producto no lo dice"), "", 0.25, 48),
     "perfume_trato": (tr("Confianza de más con perfume"), "", 0, 100),
+    "dejar_habito_estres": (tr("Estrés que sube al dejar un hábito"), "", 0, 100),
+    "renovar_desde": (tr("Desgaste desde el que la tienda te ofrece comprar nueva una prenda tuya"), tr("De 0 a 100. Por debajo, te la pones gratis."), 1, 100),
+    "zurcir_desde": (tr("Desgaste desde el que se puede zurcir en casa"), "", 1, 100),
+    "zurcir_casa": (tr("Desgaste que quita un zurcido en casa"), "", 0, 100),
+    "zurcir_minimo": (tr("Desgaste por debajo del que no baja un zurcido en casa"), tr("Zurcir tapa lo gastado, pero no deja la ropa nueva."), 0, 100),
+    "zurcir_horas": (tr("Horas que se tarda en zurcir"), "", 0, 12),
+    "arreglo_sastre": (tr("Desgaste que quita un arreglo de costura en la tienda"), "", 0, 100),
+    "arreglo_minimo": (tr("Desgaste por debajo del que no baja un arreglo de costura"), "", 0, 100),
+    "arreglo_pct": (tr("Lo que cuesta un arreglo de costura, por ciento del precio de la prenda"), "", 0, 500),
+    "arreglo_precio_min": (tr("Lo menos que cuesta un arreglo de costura"), "", 0, 100000),
+    "donar_animo": (tr("Ánimo que sube al donar ropa, una vez al día"), "", 0, 100),
     # envejecer
     "edad_inicial": (tr("Edad al empezar"), "", 16, 90), "edad_azar": (tr("Años de más o de menos al azar"), "", 0, 20),
-    "despacio_dias": (tr("Días por año, con envejecer despacio"), "", 1, 1000), "normal_dias": (tr("Días por año, con envejecer normal"), "", 1, 1000),
+    "despacio_dias": (tr("Días por año, con envejecer despacio"), tr("El doble que con normal: un año de edad cada dos años del calendario."), 1, 1000),
+    "normal_dias": (tr("Días por año, con envejecer normal"), tr("Lo coherente es lo que dura el año del calendario del juego: cuatro estaciones de siete días, 28."), 1, 1000),
     "madura": (tr("Edad de la primera frase de la madurez"), "", 18, 120), "mayor": (tr("Edad desde la que vas más despacio"), "", 18, 120),
     "anciano": (tr("Edad desde la que vas aún más despacio"), "", 18, 120),
     "velocidad_mayor": (tr("Velocidad a pie desde esa edad"), tr("1 es la normal."), 0.5, 1), "velocidad_anciano": (tr("Velocidad a pie de anciano"), "", 0.5, 1),
@@ -119,13 +132,22 @@ _LISTAS = {
     "lugares_terapia": (tr("Lugares con terapia"), tr("Identificadores de lugares, uno por línea.")),
     "suelos_barro": (tr("Suelos que manchan de barro con lluvia"), tr("Uno por línea: hierba, arena...")),
     "lugares_lavanderia": (tr("Lugares que son lavandería"), tr("Identificadores de lugares, uno por línea.")),
+    "lugares_arreglos": (tr("Tiendas de ropa con arreglos de costura"), tr("Identificadores de lugares, uno por línea.")),
+    "tipos_donar": (tr("Tipos de lugar donde se dona ropa"), tr("Uno por línea: ong (el comedor social, el banco de alimentos), ropa (el contenedor de las tiendas de ropa)...")),
     "lugares_notario": (tr("Lugares que son notaría"), tr("Identificadores de lugares, uno por línea.")),
+}
+_SONIDOS = {
+    "sonidos_zurcir": tr("Cómo suena zurcir la ropa en casa"),
+    "sonidos_arreglo": tr("Cómo suenan los arreglos de costura"),
+    "sonidos_donar": tr("Cómo suena donar ropa"),
 }
 _HUECOS = {"frases_surge": "{nombre}", "frases_empieza": "{nombre}, {dias}", "frases_madura": "{nombre}, {ventaja}, {lastre}", "frases_quitar": "{nombre}",
            "frases_habito": "{nombre}, {ventaja}, {lastre}", "frases_pareja": "{pareja}", "frases_hijos": "{hijo}", "frases_tiros": "{n}",
            "frases_dinero": "{euros}", "frases_cita": "{quien}", "frases_duelo": "{difunto}", "frases_relevo": "{difunto}, {n}",
            "frases_gusta": "{n}, {cosa}", "frases_disgusta": "{n}, {cosa}", "frases_lectura": "{difunto}", "frases_fin": "{difunto}", "frases_fin_elegido": "{difunto}",
-           "frases_duelo_pareja": "{n}, {difunto}", "frases_cumple": "{edad}", "frases_titular": "{tu}, {n}, {plan}"}
+           "frases_duelo_pareja": "{n}, {difunto}", "frases_cumple": "{edad}", "frases_titular": "{tu}, {n}, {plan}",
+           "frases_renovar": "{prenda}", "frases_zurcir": "{prenda}", "frases_arreglo": "{prenda}", "frases_tirar": "{prenda}", "frases_donar": tr("ninguno"),
+           "frases_gastada_aviso": tr("ninguno"), "frases_dejar_habito": "{nombre}"}
 
 
 _NUM_ESTRES = {"suave": (tr("Lo que sube el estrés con la opción suave"), tr("1 es lo que dicen los sucesos."), 0.05, 10)}
@@ -139,6 +161,9 @@ def _campos(aj, extra=None):
         campos.append(c(k, e, "entero" if k in _ENTEROS else "decimal", ayuda, minimo=minimo, maximo=maximo, grupo=tr("Números"),
                         defecto=int(serie) if float(serie).is_integer() else serie))
     for k in aj._l:
+        if k in _SONIDOS:
+            campos.append(c(k, _SONIDOS[k], "refs", tr("Uno o varios sonidos del juego o de tu mod: suena uno al azar."), ref="sonido", grupo=tr("Sonidos")))
+            continue
         if k in _LISTAS:
             e, ayuda = _LISTAS[k]
             campos.append(c(k, e, "textos", ayuda, grupo=tr("Listas")))

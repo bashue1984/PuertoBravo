@@ -45,12 +45,14 @@ def puede(p, pid):
     if getattr(p, "en_servidor", False) or not pid or pid.startswith("c:") or p.persona_social(pid) is None:
         return False
     r = p.j.relaciones.get(pid) or {}
+    if p.sis.agresion_social.le_teme(pid):                     # le atacaste: no vuelve a pasar a buscarte (agresion_social.py)
+        return False
     return p.j.pareja == pid or int(r.get("afinidad", 0)) >= AJ.entero("afinidad")
 
 
 def ofrecer_txt(p, q):
     """La frase que se añade al quedar, si puede pasar a buscarte."""
-    return AJ.frase("frases_ofrece", n=q["nombre"]) if puede(p, q["con"]) else ""
+    return AJ.frase("frases_si" if q.get("recoger") else "frases_ofrece", n=q["nombre"]) if puede(p, q["con"]) else ""
 
 
 def opcion(p, q, m):

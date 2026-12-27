@@ -181,14 +181,13 @@ def test_complementos_y_ropa_con_refuerzos(robot):
 
 
 def test_protecciones_de_la_armeria(robot):
-    from juego import menus_juego as mj
     p = robot.nueva_partida()
+    p.cfg["proteccion_modo"] = "sencilla"                      # por piezas, en test_1810_proteccion.py
     p.j.dinero = 10000
-    pr = p.datos["protecciones"][0]
-    nombre, precio, tope = pr["nombre"], pr["precio"], pr["blindaje"]
-    mj._proteccion(p, nombre, precio, tope)
+    precio, tope = next((x["precio"], x["blindaje"]) for x in p.datos["protecciones"] if x["id"] == "pechera")
+    p.sis.proteccion.comprar("pechera", precio)
     assert p.j.blindaje == tope == 150 and p.j.dinero == 10000 - precio and "Pechera táctica puesta" in robot.dicho()
-    mj._proteccion(p, nombre, precio, tope)
+    p.sis.proteccion.comprar("pechera", precio)
     assert p.j.dinero == 10000 - precio                        # ya la llevas: no se cobra dos veces
 
 
@@ -211,9 +210,9 @@ def test_todo_lo_nuevo_esta_en_los_datos_y_el_editor_lo_edita(robot):
     from juego import mundo
     p = robot.nueva_partida()
     secciones = {s: e for s, _t, e in E.SECCIONES}
-    solo_de_mods = {"tipos_lugar"}                                # los tipos de lugar nuevos los declaran los mods (tipos_lugar.py)
+    solo_de_mods = {"tipos_lugar"}                                # los tipos de lugar nuevos los declaran los mods, como San Damián (tipos_lugar.py)
     for clave in mundo.SECCIONES_VIDA:
-        assert bool(p.datos[clave]) != (clave in solo_de_mods), clave      # el juego trae contenido en cada una
+        assert p.datos[clave] or clave in solo_de_mods, clave     # el juego trae contenido en cada una
         assert clave in secciones, clave                          # y el editor tiene su sección
         campos = {c["k"] for c in E.ESQUEMAS[secciones[clave]]["campos"]}
         for d in p.datos[clave]:

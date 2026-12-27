@@ -136,7 +136,7 @@ def test_de_serie_y_como_componente():
     assert "!data/mods/rocaviva.json" in open(os.path.join(RAIZ, ".gitignore"), encoding="utf-8").read()
     spec = json.load(open(os.path.join(BASE, "componente.json"), encoding="utf-8"))
     assert spec["id"] == "mod-rocaviva" and spec["tipo"] == "mod"
-    for cod in ("en", "pt", "ru", "vi", "pl", "zh"):
+    for cod in ("en", "pt", "ru", "vi", "pl", "zh", "de"):
         assert spec["nombres"][cod] and spec["descripciones"][cod]
         assert {"origen": f"../../traduccion/{cod}/mods/rocaviva.json", "destino": f"data/idiomas/{cod}/mods/rocaviva.json"} in spec["archivos"]
     for cod in ("es", "en"):
@@ -166,7 +166,7 @@ def test_solo_sin_conexion_y_la_huella_no_cambia(robot):
     d = M.cargar_datos(traducir=False)
     assert enlinea.huella_datos(d) == HUELLA
     fuera = M.solo_sin_conexion(d, "mapas")
-    assert fuera == {"rocaviva", "new_calder", "tierra_mansa", "puerto_bravo_1929", "lyons_planta_baja", "lyons_planta_alta", "puerto_campanas"}
+    assert fuera == {"rocaviva", "new_calder", "tierra_mansa", "san_damian", "puerto_bravo_1929", "lyons_planta_baja", "lyons_planta_alta", "puerto_campanas"}
     assert "pb_salida_rocaviva" in M.solo_sin_conexion(d, "lugares")
     out = enlinea.mundo_servidor()
     assert out["huella"] == HUELLA and "rocaviva" not in out["mapas"]
@@ -239,6 +239,30 @@ def test_cada_rama_se_juega_y_llega_a_su_final(robot, bando, leal, carta, final)
     assert p.decisiones["_final"]["mision"] == final
 
 
+def test_la_carrera_opcional_indica_la_mision_pendiente_sin_tocar_la_ruta(robot, monkeypatch):
+    p = robot.nueva_partida()
+    p.completadas.extend(["m01", "rv01", "rv02", "rvs1"])
+    mensajes = []
+    monkeypatch.setattr(p, "decir", mensajes.append)
+    antes = list(p.completadas), p.gps, p.mision
+    p.eventos.emitir("mision_completada", ident="rvs2")
+    assert not mensajes
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert len(mensajes) == 1 and "La inspectora" in mensajes[0] and "Comisaría de Rocaviva" in mensajes[0]
+    assert "Misiones disponibles" in mensajes[0] and (p.completadas, p.gps, p.mision) == antes
+    mensajes.clear()
+    p.completadas.extend(TRONCO[2:])
+    p.decisiones["rv_bando"] = {"opcion": 1}
+    p.completadas.extend(RAMAS[1])
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert len(mensajes) == 1 and _mision(p, "rv09")["titulo"] in mensajes[0]
+    assert p.lugares["bar_gaviota"].nombre in mensajes[0]
+    mensajes.clear()
+    p.completadas.extend(["rv09", "rv10", "rv11", *FINALES])
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert not mensajes
+
+
 def test_las_demas_misiones_se_pueden_empezar(robot):
     p = robot.nueva_partida()
     p.cfg["sucesos"] = False
@@ -272,7 +296,7 @@ def test_cada_frase_tiene_su_voz(idioma):
     assert not faltan, faltan[:20]
 
 
-@pytest.mark.parametrize("idioma", ["en", "pt", "ru", "vi", "pl", "zh"])
+@pytest.mark.parametrize("idioma", ["en", "pt", "ru", "vi", "pl", "zh", "de"])
 def test_esta_traducida_entera(idioma):
     sys.path.insert(0, os.path.join(RAIZ, "herramientas", "i18n"))
     import extraer

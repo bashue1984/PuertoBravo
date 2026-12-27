@@ -14,7 +14,7 @@ from . import familia_peligro as FP
 
 def algo_activo(p):
     return contenido.permite(p, "menus_crimen") and (VG.nivel(p) != "no" or PC.nivel(p) != "no" or RV.nivel(p) != "nunca" or RU.nivel(p) != "nunca"
-                                                     or CS.nivel(p) != "nunca" or GR.activo(p) or FP.activo(p))
+                                                     or CS.nivel(p) != "nunca" or GR.activo(p) or FP.activo(p) or bool(p.j.captura.cosas))
 
 
 def opciones_movil(p, Opcion_):
@@ -66,6 +66,7 @@ def menu(p):
         o = FP.opcion_movil(p, Opcion)                           # tu familia en peligro (familia_peligro.py, issue 83)
         if o is not None:
             lista.append(o)
+        lista += p.sis.captura.opcion_movil()                    # lo que te quitó la banda que te secuestró (captura.py)
         if GR.activo(p):
             lista.append(Opcion(tr("Grupos de la ciudad"), lambda: menu_grupos(p), ayuda=tr("Lo que piensa de ti cada grupo, y hacerles un favor.")))
         lista.append(Opcion(lambda: tr("Los testigos: ") + {"corren": tr("corren a denunciar"), "momento": tr("denuncian al momento"), "no": tr("no denuncian")}[TM.modo(p)],

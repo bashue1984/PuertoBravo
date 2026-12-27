@@ -132,7 +132,7 @@ def test_sesion_completa_sin_nada_personal(con_registro):
     registro.escribir_sistema(registro.datos_del_juego(app))
     sistema = _leer(carpeta, "sistema.txt")
     for dato in ("versión: ", "sistema: Windows", "memoria: ", f"sonidos cargados: {SONIDOS}", "mods: ", "costa_dorada", "packs de sonidos: ", "realista", "conduccion: asistida",
-                 "act_fuente: servidor", "adultos: False", "archivos de radio: ", "nombre propio en la red: sí"):
+                 "act_fuente: ambas", "adultos: False", "archivos de radio: ", "nombre propio en la red: sí"):
         assert dato in sistema, dato
     for no in ("red_nombre", "red_ultima", "act_url", "MiNombreReal", "83.45", "mi.servidor", ".mp3"):
         assert no not in sistema, no
@@ -280,6 +280,8 @@ def test_menu_del_registro(con_registro):
     for k in range(len(m.opciones) - 1):
         m.i = k
         robot.tecla(pygame.K_RETURN)
+        while app.pila[-1] is not m:                                 # la que abre su propio menú (el informe) vuelve a este
+            app.cerrar(app.pila[-1])
     dicho = robot.dicho()
     assert os.path.basename(carpeta) in dicho and "cinco últimas sesiones" in dicho and "Comprímela en un ZIP" in dicho
     assert "GitHub" in dicho and "Mastodon" in dicho and "No contiene nada de lo que escribes" in dicho and "Marca añadida" in dicho

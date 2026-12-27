@@ -194,6 +194,52 @@ def test_los_fletes_de_tu_mensajeria_entran_una_vez(robot, monkeypatch):
     assert p.j.banco == banco
 
 
+def _ultima_empresa(p):
+    return p.j.clientela.repartos[-1]["empresa"]
+
+
+def test_tu_mensajeria_lleva_a_veces_el_genero_que_encargas_y_el_porte_vuelve_a_ti(robot, monkeypatch):
+    from juego import clientela as C
+    p, l, e = _tienda(robot)
+    mensajeria = p.lugares.get("of_mensajeria") or next(x for x in p.lugares.values() if x.tipo == "negocio" and x.id != l.id)
+    p.j.propiedades.append(mensajeria.id)
+    monkeypatch.setattr(A, "mensajeria_propia", lambda p_, mid: mensajeria if mid == l.mapa else None)
+    sid = _sid(p, l, e)
+    C.AJ.n["reparto_propio_pct"] = 100
+    p.sis.clientela._pedir(l, {}, coste=200, sumar={sid: 1})
+    porte = int(200 * C.AJ("reparto_propio_porte_pct") / 100.0)
+    assert _ultima_empresa(p) == mensajeria.nombre and p.j.almacenes.fletes == {mensajeria.id: porte}
+    assert "se queda en casa" in robot.dicho()
+    p.j.cobro_negocios = "banco"
+    banco = p.j.banco
+    p.repartir_ingresos_negocios(0, {})
+    assert p.j.banco == banco + porte and p.j.almacenes.fletes == {}         # vuelve a ti a medianoche, una vez
+    C.AJ.n["reparto_propio_pct"] = 0                          # no siempre: las de fuera siguen trabajando
+    p.sis.clientela._pedir(l, {}, coste=200, sumar={sid: 1})
+    assert _ultima_empresa(p) in C.AJ.lista("repartidores") and p.j.almacenes.fletes == {}
+    C.AJ.n["reparto_propio_pct"] = 35
+
+
+def test_sin_mensajeria_tuya_el_genero_lo_lleva_una_empresa_de_fuera(robot):
+    from juego import clientela as C
+    p, l, e = _tienda(robot)
+    assert A.mensajeria_propia(p, l.mapa) is None
+    C.AJ.n["reparto_propio_pct"] = 100
+    p.sis.clientela._pedir(l, {}, coste=200, sumar={_sid(p, l, e): 1})
+    assert _ultima_empresa(p) in C.AJ.lista("repartidores") and p.j.almacenes.fletes == {}
+    C.AJ.n["reparto_propio_pct"] = 35
+
+
+def test_la_mensajeria_relampago_comprada_es_tu_mensajeria(robot):
+    p, l, e = _tienda(robot)
+    m = p.lugares.get("of_mensajeria")
+    if m is None:
+        import pytest
+        pytest.skip("Sin el mod Oficios y recados no está la Mensajería Relámpago")
+    p.j.propiedades.append(m.id)
+    assert A.mensajeria_propia(p, m.mapa) is m
+
+
 def test_en_un_servidor_no_hay_nada(robot):
     p, l, e = _con_politica(robot)
     p.en_servidor = True
@@ -240,3 +286,71 @@ def test_los_menus_del_movil_se_recorren_con_su_ayuda(robot):
     menu = robot.app.pila[-1]
     assert any(o.texto.startswith("Ocupación") for o in menu.opciones) and all(o.ayuda for o in menu.opciones)
     _abrir(robot, "Reponer lo que falta")
+
+
+# ====================================================================== las piezas de la estantería de un taller tuyo
+def _taller_con_politica(robot):
+    from pruebas.test_180_locales import _empezar
+    p = _empezar(robot)
+    l = p.lug("taller_poligono")                                   # Neumáticos Hierro, comprado
+    p.j.propiedades.append(l.id)
+    p.hon_emp(l)["emp"] = 1                                       # alguien que atienda
+    p.j.almacenes.caja = 5000
+    tope = A.tope_seccion()
+    assert G.guardar_politica(p, [l.id], {**G.politica_serie(), "activa": True, "minimo": 2, "objetivo": tope, "tope_diario": 100000, "reserva": 0}) == 1
+    return p, l
+
+
+def test_la_politica_de_un_taller_tuyo_rellena_tambien_la_estanteria_de_piezas(robot):
+    """Las secciones del mostrador (frenos, motor, ruedas) son género; las reparaciones gastan las piezas de la estantería."""
+    from juego import talleres as T
+    p, l = _taller_con_politica(robot)
+    e = p.tal_mio(l)
+    e["piezas"]["pastillas"] = 0
+    e["piezas"]["aceite"] = T.AJ.entero("piezas_reponer")
+    e["piezas"]["bujias"] = T.AJ.entero("piezas_reponer") + 1           # por encima del mínimo: no se pide
+    caja = p.j.almacenes.caja + A.caja_local(p, l.id)
+    p.sis.almacenes.revisar(l, L.estado_comprado(p, l), A.minuto(p))
+    tope = T.AJ.entero("piezas_tope")
+    assert e["piezas"]["pastillas"] == tope and e["piezas"]["aceite"] == tope and e["piezas"]["bujias"] == T.AJ.entero("piezas_reponer") + 1
+    pagado = caja - p.j.almacenes.caja - A.caja_local(p, l.id)
+    assert pagado >= tope * T.pieza("pastillas")["coste"]               # sale de la caja del taller y de la común, no de tu dinero
+
+
+def test_sin_dinero_en_las_cajas_las_piezas_quedan_como_incidencia(robot):
+    p, l = _taller_con_politica(robot)
+    p.j.almacenes.caja = 0
+    p.j.cajas[l.id] = 0
+    p.tal_mio(l)["piezas"]["pastillas"] = 0
+    dinero = p.j.dinero
+    p.sis.almacenes.revisar(l, L.estado_comprado(p, l), A.minuto(p))
+    assert p.tal_mio(l)["piezas"]["pastillas"] == 0 and p.j.dinero == dinero
+    assert p.j.almacenes.incidencias.get(l.id) == "piezas_caja" and "piezas del taller" in G.motivo_txt("piezas_caja")
+
+
+def test_sin_politica_la_estanteria_sigue_siendo_cosa_tuya(robot):
+    p, l = _taller_con_politica(robot)
+    G.guardar_politica(p, [l.id], {**G.politica_serie(), "activa": False})
+    p.tal_mio(l)["piezas"]["pastillas"] = 0
+    p.sis.almacenes.revisar(l, L.estado_comprado(p, l), A.minuto(p))
+    assert p.tal_mio(l)["piezas"]["pastillas"] == 0
+
+
+def test_con_la_opcion_quitada_las_piezas_las_pides_tu(robot):
+    p, l = _taller_con_politica(robot)
+    assert G.piezas_solas(p, l.id)
+    p.cfg["taller_piezas_solas"] = False
+    p.tal_mio(l)["piezas"]["pastillas"] = 0
+    p.sis.almacenes.revisar(l, L.estado_comprado(p, l), A.minuto(p))
+    assert p.tal_mio(l)["piezas"]["pastillas"] == 0 and not G.piezas_solas(p, l.id)
+
+
+def test_si_no_alcanza_para_todas_pide_las_que_puede(robot):
+    from juego import talleres as T
+    p, l = _taller_con_politica(robot)
+    piezas = p.tal_mio(l)["piezas"]
+    for x in T.PIEZAS:
+        piezas[x["id"]] = T.AJ.entero("piezas_tope")
+    piezas["pastillas"], piezas["aceite"] = 0, 1
+    p.j.cajas[l.id], p.j.almacenes.caja = 0, 2 * T.pieza("pastillas")["coste"]
+    assert G.reponer_piezas(p, l) == "piezas_caja" and piezas["pastillas"] == 2        # primero, la que menos queda

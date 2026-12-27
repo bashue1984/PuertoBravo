@@ -80,10 +80,10 @@ class Pactos:
         if b["id"] not in self.j.territorios:
             banda = banda or self.banda_de_barrio(b)
         mapa = mapa or next((m for m in self.mapas.values() if any(x is b for x in getattr(m, "barrios", []) or [])), None) or self.mundo
-        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None))      # las de la época y la localidad de ese barrio
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None), tomadas=True)      # las de la época y la localidad de ese barrio
         if banda or not bandas:
             return banda or ""
-        return bandas[zlib.crc32(f"trato:{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]
+        return G.de_siempre(bandas, zlib.crc32(f"trato:{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")))
 
     def _azar_trato(self, banda, asunto, extra=""):
         return random.Random(f"trato:{self.j.semilla}:{self.dia}:{banda}:{asunto}:{extra}")

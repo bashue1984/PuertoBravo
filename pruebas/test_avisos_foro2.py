@@ -122,8 +122,10 @@ def test_amueblar_la_casa(robot):
     _opcion(m, "Un sofá grande")
     robot.tecla(pygame.K_RETURN)
     assert j.dinero == 4400 and sistemas.muebles_de(j, casa) == ["sofa"]
-    robot.tecla(pygame.K_RETURN)                                  # no se compra dos veces
-    assert j.dinero == 4400
+    robot.tecla(pygame.K_RETURN)                                  # no se compra dos veces: pregunta si lo quitas, y la primera respuesta es que no
+    assert app.pila[-1] is not m
+    robot.tecla(pygame.K_RETURN)
+    assert app.pila[-1] is m and j.dinero == 4400 and sistemas.muebles_de(j, casa) == ["sofa"]
     for nombre in ("Una cama de las buenas", "Un banco de herramientas", "Plantas, cuadros", "Cocina equipada", "Baño reformado"):
         _opcion(m, nombre)
         robot.tecla(pygame.K_RETURN)

@@ -6,6 +6,7 @@ import pygame
 import pytest
 
 from juego import agua_libre as A, menus_lugares, realismo_vehiculos as RV, trucos_armas, sistemas
+from juego.entidades import Persona
 from juego.menus import Opcion
 from pruebas.test_182_trucos import _partida, _poner
 
@@ -234,3 +235,20 @@ def test_salida_sumergida_conserva_cuerpo_altura_y_reservas_incluso_al_cargar(ro
     assert p.buceando and A.profundidad_jugador(p) == A.PROFUNDIDAD
     assert p.aire == 37. and trucos_armas.posicion(p)[2] == -A.PROFUNDIDAD
 
+
+
+def test_atracar_con_brujula_y_vecino_que_ya_no_tiene_coche_ni_reserva(robot):
+    p = _partida(robot, movimiento_vehiculo="brujula", movimiento_agua="brujula")
+    _poner(p, "navegar_con_cualquiera")
+    l = _puerto(p)
+    v = _vehiculo(p, l)
+    assert A.zarpar(p, l, v)
+    muelle = p.lug(l.get("a_lugar"))
+    _junto(p, muelle)
+    assert A.atracar(p, muelle, v)
+    vecino = Persona("civil", l.x, l.y, "Vecino")
+    registro = {"plaza": {"id": max(p.plazas_activas, default=0) + 1}, "fase": "reclamar"}
+    reservas = dict(p.plazas_activas)
+    p.sis.rutinas_vehiculos._sin_coche(registro, vecino, None)
+    assert registro["fase"] == "sin_coche" and p.plazas_activas == reservas
+    assert p.j.veh is v and p.mundo.id == l.mapa

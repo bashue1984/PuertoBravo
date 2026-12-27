@@ -5,7 +5,7 @@ Además, cualquier archivo de audio que el jugador deje en la carpeta
 radio_usuario se convierte en la emisora «Mi música».
 """
 from .i18n import tr
-from . import registro, musica_personal as MP, rutas
+from . import musica_personal as MP, registro, rutas, rutas_audio, sintesis
 import math
 import os
 import random
@@ -230,13 +230,15 @@ NIVEL_AMBIENTE = 0.11     # y cada pieza de música de ambiente
 
 def baja_prioridad():
     """El hilo que lee música del disco cede el paso al juego: en un ordenador justo, cargar una canción no debe
-    dar tirones al movimiento ni a la voz. Solo en Windows; en otro sistema no hace nada."""
+    dar tirones al movimiento ni a la voz. Un solo escalón por debajo: con la prioridad más baja de todas, si otro programa
+    tenía el ordenador ocupado, Windows no dejaba avanzar al hilo y la radio no llegaba a sonar (1.8.9). La canción que se
+    acaba de sintonizar no lo usa: se está esperando. Solo en Windows; en otro sistema no hace nada."""
     try:
         import ctypes
         k = ctypes.windll.kernel32
         k.GetCurrentThread.restype = ctypes.c_void_p
         k.SetThreadPriority.argtypes = [ctypes.c_void_p, ctypes.c_int]
-        k.SetThreadPriority(k.GetCurrentThread(), -2)            # THREAD_PRIORITY_LOWEST
+        k.SetThreadPriority(k.GetCurrentThread(), -1)            # THREAD_PRIORITY_BELOW_NORMAL
     except Exception:
         pass
 
@@ -423,6 +425,14 @@ def normalizar_musica(d, objetivo, modo=None):
     return limitar(d)
 
 
+def _titulo(ruta):
+    """Cómo se dice una canción del jugador: su archivo sin la terminación. El registro no la guarda, como promete."""
+    nombre = os.path.splitext(os.path.basename(ruta))[0].replace("_", " ")
+    if len(nombre.strip()) >= 4:                     # un nombre más corto taparía trozos de cualquier palabra
+        registro.ocultar(nombre)
+    return nombre
+
+
 class Radio:
     """Gestiona las emisoras. La música vive en data/radio.
 
@@ -455,10 +465,13 @@ class Radio:
         self.pendiente = False
         self._pedido = 0
         self._listo = None
+        self.aviso = ""              # lo que hay que decir al jugador de una canción suya que no se puede leer (app.py)
+        self._ilegibles = set()
         self._larga = None           # la canción larga que suena por tramos: {"ruta", "trozo", "total", "g"}
         self.nivel = 1.0             # 1 en el vehículo; más bajo por los auriculares o como música de fondo de un local
         self.pausa = True            # al apagarse, la canción se queda en pausa; con False, la emisora sigue sonando sin ti
         self._recuerdos = {}         # por emisora: la canción que sonaba y por dónde iba
+        self._ganancias = {}         # por canción larga: [tamaño, fecha, igualar, ganancia], para no medirla otra vez
         self._leer_estado()          # lo de la última vez que jugaste: por dónde iba cada emisora y en qué canción tuya (foro 1088)
         self._prox = None            # el tramo siguiente, ya leído: (pedido, número de tramo, datos)
         self._leyendo = False
@@ -489,7 +502,6 @@ class Radio:
         self._hilo.start()
 
     def _preparar(self):
-        from .sintesis import escribir_wav
         for e in self.emisoras:
             if self.cancelado:
                 return
@@ -499,7 +511,7 @@ class Radio:
                 datos = componer(e["estilo"], e["bpm"], e["semilla"], e["tono"])
                 ruta = os.path.join(self.carpeta, e["id"] + ".wav")
                 try:
-                    escribir_wav(ruta, datos)
+                    sintesis.escribir_wav(ruta, datos)
                     self.pistas[e["id"]].append(MP.sustituir(ruta))
                 except Exception:
                     self.memoria[e["id"]] = datos
@@ -562,6 +574,7 @@ class Radio:
                                if isinstance(v, dict) and v.get("ruta") and float(v.get("dur", 0) or 0) > 0}
             if "usuario" in self._recuerdos:
                 self._recuerdo = self._recuerdos["usuario"]
+            self._ganancias = {str(k): v for k, v in dict(d.get("ganancias") or {}).items() if isinstance(v, list) and len(v) == 4}
         except (OSError, ValueError, TypeError, AttributeError):
             pass
 
@@ -572,7 +585,7 @@ class Radio:
             os.makedirs(os.path.dirname(ruta), exist_ok=True)
             tmp = ruta + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"pista_idx": self.pista_idx, "recuerdos": self._recuerdos}, f, ensure_ascii=False)
+                json.dump({"pista_idx": self.pista_idx, "recuerdos": self._recuerdos, "ganancias": self._ganancias}, f, ensure_ascii=False)
             os.replace(tmp, ruta)
         except (OSError, ValueError, TypeError):
             pass
@@ -619,7 +632,6 @@ class Radio:
         jugador como se oye una radio desde fuera. None si esa emisora no es de las de serie o no está lista. Lee del
         disco: se llama desde un hilo aparte."""
         from .audio import apagar
-        from .sintesis import duracion_audio, leer_audio
         if ident not in self.comunes():
             return None
         ruta = self.pistas[ident][0]
@@ -628,9 +640,9 @@ class Radio:
                 d = np.asarray(self.memoria.get(ruta[8:]), dtype=np.float32)[:int(segundos * SR)]
                 d = d.mean(axis=1) if d.ndim == 2 else d
             else:
-                dur = duracion_audio(ruta)
+                dur = sintesis.duracion_audio(ruta)
                 desde = random.uniform(0.0, dur - segundos - 2.0) if dur > segundos + 8.0 else 0.0
-                d = leer_audio(ruta, mono=True, desde=desde, maximo=segundos)
+                d = sintesis.leer_audio(ruta, mono=True, desde=desde, maximo=segundos)
             if d is None or len(d) < SR:
                 return None
             d = apagar(normalizar_musica(np.array(d, dtype=np.float32), NIVEL_RADIO), 1500.0)
@@ -735,8 +747,6 @@ class Radio:
             return not self.cancelado and pedido == self._pedido
 
     def _cargar_pendientes(self):
-        from .sintesis import leer_audio, duracion_audio
-        baja_prioridad()
         while True:
             with self._carga_lock:
                 tarea = self._por_cargar
@@ -754,42 +764,60 @@ class Radio:
                     # Copia: el compresor y el limitador trabajan en el sitio.
                     datos = normalizar_musica(np.array(datos, dtype=np.float32), NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
                 else:
-                    dur = duracion_audio(ruta)
-                    if not self._vigente(n):
-                        continue
-                    if dur > LARGA:
-                        base = max(0.0, min(float(desde), dur - 5.0)) if desde else 0.0
-                        total = max(1, int(math.ceil((dur - base) / TROZO)))
-                        g = self._ganancia_larga(ruta, dur, pedido=n)
+                    with sintesis.audio_abierto(ruta) as f:       # abierto una sola vez: en un MP3 de horas, cada vez cuesta
+                        dur = f.frames / float(f.samplerate)
                         if not self._vigente(n):
                             continue
-                        larga = {"ruta": ruta, "trozo": 0, "total": total, "g": g, "base": base, "dur": dur}
-                        datos = self._leer_trozo(larga, 0, pedido=n)
-                    else:
-                        datos = leer_audio(ruta, mono=False)
-                        if not self._vigente(n):
-                            continue
-                        datos = normalizar_musica(datos, NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
+                        if dur > LARGA:              # larga: solo el primer tramo, y la ganancia para toda la canción
+                            base = max(0.0, min(float(desde), dur - 5.0)) if desde else 0.0
+                            total = max(1, int(math.ceil((dur - base) / TROZO)))
+                            g = self._ganancia_guardada(ruta, dur, f, lambda: not self._vigente(n))
+                            if not self._vigente(n):
+                                continue
+                            larga = {"ruta": ruta, "trozo": 0, "total": total, "g": g, "base": base, "dur": dur}
+                            datos = self._leer_trozo(larga, 0, f, pedido=n)
+                        else:
+                            datos = sintesis.leer_de(f, mono=False)
+                            if not self._vigente(n):
+                                continue
+                            datos = normalizar_musica(datos, NIVEL_RADIO) if datos is not None and len(datos) > 100 else None
             except Exception:
+                registro.excepcion("sonido", "No se pudo leer una canción de la radio")
                 datos, larga = None, None
             with self._carga_lock:
                 if not self.cancelado and n == self._pedido:
                     self._listo = (n, datos, ruta, larga)
 
     # ------------------------------------------------------------- canciones largas, por tramos
-    def _ganancia_larga(self, ruta, dur, pedido=None):
+    def _ganancia_guardada(self, ruta, dur, f, dejar):
+        """El volumen de una canción larga, sin volver a medirla si ya se midió y el archivo no ha cambiado."""
+        try:
+            s = os.stat(rutas_audio.sistema(ruta))
+        except OSError:
+            # Si el archivo se mueve con el lector abierto, no guardes su nivel.
+            return self._ganancia_larga(dur, f, dejar)
+        ficha = [s.st_size, s.st_mtime_ns, IGUALAR["modo"]]
+        clave = os.path.relpath(ruta, self.carpeta)
+        v = self._ganancias.get(clave)
+        if v and v[:3] == ficha and isinstance(v[3], (int, float)) and v[3] > 0:
+            return float(v[3])
+        g = self._ganancia_larga(dur, f, dejar)
+        if not dejar():
+            self._ganancias = dict(list(self._ganancias.items())[-199:], **{clave: ficha + [g]})      # otra lista: el juego puede estar guardando la de antes
+        return g
+
+    def _ganancia_larga(self, dur, f, dejar):
         """El volumen de una canción larga se decide con ocho muestras de cinco segundos repartidas por toda ella,
-        para que todos los tramos suenen al mismo nivel sin tener que leerla entera."""
-        from .sintesis import leer_audio
+        para que todos los tramos suenen al mismo nivel sin tener que leerla entera. `dejar()` dice si ya no interesa."""
         antes = IGUALAR["modo"] == "no"
         niveles, picos, pico = [], [], 0.0
         for k in range(8):
-            if pedido is not None and not self._vigente(pedido):
-                return None
+            if dejar():
+                return 1.0
             try:
-                m = leer_audio(ruta, mono=False, desde=dur * (k + 0.5) / 8.0, maximo=5.0)
-                if pedido is not None and not self._vigente(pedido):
-                    return None
+                m = sintesis.leer_de(f, mono=False, desde=dur * (k + 0.5) / 8.0, maximo=5.0)
+                if dejar():
+                    return 1.0
             except Exception:
                 continue
             if len(m) > 100:
@@ -804,12 +832,12 @@ class Radio:
         g = NIVEL_RADIO / (sum(niveles) / len(niveles))
         return g * 0.98 / (pico * g) if pico * g > 0.98 else g
 
-    def _leer_trozo(self, larga, k, pedido=None):
-        """Lee del disco solo el tramo k, ya nivelado y con los fundidos de sus extremos."""
-        from .sintesis import leer_audio
+    def _leer_trozo(self, larga, k, f=None, *, pedido=None):
+        """Lee del disco solo el tramo k, ya nivelado y con los fundidos de sus extremos. Con `f`, del archivo ya abierto."""
         if pedido is not None and not self._vigente(pedido):
             return None
-        d = leer_audio(larga["ruta"], mono=False, desde=larga.get("base", 0.0) + k * TROZO, maximo=TROZO + SOLAPE)
+        desde, maximo = larga.get("base", 0.0) + k * TROZO, TROZO + SOLAPE
+        d = sintesis.leer_audio(larga["ruta"], mono=False, desde=desde, maximo=maximo) if f is None else sintesis.leer_de(f, mono=False, maximo=maximo, desde=desde)
         if pedido is not None and not self._vigente(pedido):
             return None
         if d is None or len(d) < 100:
@@ -882,7 +910,7 @@ class Radio:
                 with self._carga_lock:
                     self._larga, self._prox = None, None
                 if datos is None:
-                    self._siguiente()                    # archivo ilegible: se prueba con otro
+                    self._no_se_lee(ruta)                # archivo ilegible: se dice y se prueba con otro
                 else:
                     self._larga = larga
                     self._tocar(datos, bucle=larga is None and not self._rota())
@@ -927,6 +955,20 @@ class Radio:
             if self.t_fin <= 1.0:
                 self._siguiente()
 
+    def _no_se_lee(self, ruta):
+        """Una canción que no se puede leer: se dice una vez y se prueba con la siguiente. Si no se puede leer ninguna de las
+        tuyas, se dice y se para, en vez de buscar sin fin."""
+        ident = self.id_actual()
+        nueva = ruta not in self._ilegibles
+        self._ilegibles.add(ruta)
+        if ident == "usuario" and all(x in self._ilegibles for x in self.pistas_usuario):
+            self.aviso = tr("No se puede leer ninguna canción de Mi música. Comprueba que son archivos MP3, OGG, FLAC o WAV de verdad: cambiar solo el final del nombre no vale, hay que convertirlos.")
+            return
+        if nueva and (ident == "usuario" or ident.startswith("extra_")):
+            nombre = _titulo(ruta)
+            self.aviso = tr("No se puede leer «{nombre}»: está dañado o no es un MP3, OGG, FLAC o WAV de verdad. Conviértelo a uno de ellos y cópialo otra vez.").format(nombre=nombre)
+        self._siguiente()
+
     def _siguiente(self):
         ident = self.id_actual()
         if ident == "usuario" and self.pistas_usuario:
@@ -943,6 +985,7 @@ class Radio:
         e = self.emisoras[self.actual]
         if e["id"] in ("apagada", "noticias"):
             return e["nombre"]
+        self._ilegibles = set()                                  # puede haberlas arreglado: se prueban otra vez
         if e["id"] == "usuario":
             self._buscar_usuario()
             if not self.pistas_usuario:
@@ -955,7 +998,7 @@ class Radio:
                 self._guardar_estado()
             ruta = self.pistas_usuario[self.pista_idx % len(self.pistas_usuario)]
             self._pedir(ruta, desde=self._desde_recuerdo(ruta))     # sigue por donde iría, como una emisora de verdad
-            return tr("Mi música: ") + os.path.splitext(os.path.basename(ruta))[0].replace("_", " ")
+            return tr("Mi música: ") + _titulo(ruta)
         r = self.recuerdo_de(e["id"])
         if "archivo" in e:
             self._pedir(e["archivo"], desde=r[1] if r and r[0] == e["archivo"] else 0.0)
@@ -982,7 +1025,7 @@ class Radio:
                 self.canal.parar()
                 self.canal = None
             self._pedir(ruta)
-            return tr("Mi música: ") + os.path.splitext(os.path.basename(ruta))[0].replace("_", " ")
+            return tr("Mi música: ") + _titulo(ruta)
         return None
 
     def reanudar(self):
@@ -1160,12 +1203,11 @@ class MusicaAmbiente:
 
     def cargar_ahora(self, clave):
         """Lee una pieza y la deja lista para sonar, ya nivelada."""
-        from .sintesis import leer_audio
         ruta = self.rutas.get(clave)
         if clave in self.mez.sonidos or not ruta:
             return clave in self.mez.sonidos
         try:
-            datos = leer_audio(ruta, mono=False, maximo=MAX_PIEZA)       # una pieza de ambiente más larga se corta: no se carga entera
+            datos = sintesis.leer_audio(ruta, mono=False, maximo=MAX_PIEZA)       # una pieza de ambiente más larga se corta: no se carga entera
         except Exception:
             return False
         if len(datos) < 1000 or self.cancelado:

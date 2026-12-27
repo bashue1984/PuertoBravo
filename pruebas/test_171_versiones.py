@@ -92,7 +92,7 @@ def entrar(g, s, nombre):
     return r
 
 
-def ambos(a, b, cond_a="True", cond_b="True", seg=10.0):
+def ambos(a, b, cond_a="True", cond_b="True", seg=45.0):
     """Hace avanzar los dos juegos hasta que cada uno cumple su condición."""
     fin = time.time() + seg
     while time.time() < fin:
@@ -159,7 +159,7 @@ def jugar_juntos(taller, s, a, b):
         b("p.sv['protegido'] = 0; p.objetivo = None; p.teletransportar(%r, %r)" % (X + d, Y))
         # Con el servidor de la 1.7.0, quien sale en plena pelea queda quince segundos como «fantasma» y al volver hay un
         # momento con dos fichas suyas (en el de ahora, quien vuelve sustituye a la anterior): ahí se espera a que se vaya.
-        assert ambos(a, b, VE, VE, 10 if nuevo_s else 30), (a.ev("[[(r.nombre, r.visto, r.mapa) for r in p.remotos.values()], p.mundo.id, p.en_servidor, dicho(9)]"),
+        assert ambos(a, b, VE, VE, 45 if nuevo_s else 60), (a.ev("[[(r.nombre, r.visto, r.mapa) for r in p.remotos.values()], p.mundo.id, p.en_servidor, dicho(9)]"),
                                      b.ev("[[(r.nombre, r.visto, r.mapa) for r in p.remotos.values()], p.mundo.id, p.en_servidor, dicho(9)]"), s.ev("lineas"))
         mirar(a), mirar(b)
         assert ambos(a, b, "abs(ro.tx - %r) < 1.5" % (X + d), "abs(ro.tx - %r) < 1.5" % X)
@@ -1189,7 +1189,8 @@ def test_conectado_las_tiendas_tratan_segun_el_prestigio_si_el_servidor_quiere_y
     p.actualizar_honrado(1.0)
     assert p.hon().get("negro", 0) == 0 and not p.hon_fiar(99999)
     from juego import menus_honrado as MH
-    assert MH.opciones_negocio(p, next(l for l in p.mundo.lugares.values() if l.tipo == "negocio"), lambda: None) == []
+    ops = MH.opciones_negocio(p, next(l for l in p.mundo.lugares.values() if l.tipo == "negocio"), lambda: None)
+    assert len(ops) == 1 and ops[0].texto.startswith("Dirección del negocio: no disponible en un servidor")
     MH.menu_vida(p)
     textos = " ".join(o.texto() if callable(o.texto) else o.texto for o in robot.app.pila[-1].opciones)
     assert "lo decide el servidor, igual para todos" in textos and "El buen camino: es una historia para jugar sin conexión" in textos

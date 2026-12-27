@@ -17,6 +17,7 @@
 Solo jugando en solitario. Los números, las frases y los compañeros están en data/datos/foro_banda.json (policia_bandas).
 El estado, en Jugador.foro_banda["policia_bandas"].
 """
+from . import pacifismo
 from .i18n import tr
 import math
 import random
@@ -247,6 +248,7 @@ class PoliciaBandas:
         self._empezar_repetible({"id": "operacion_" + que, "titulo": titulo, "lugar": pasos[-1]["lugar"], "contador": "operaciones_bandas_" + que,
                                  "banda": n, "operacion_policial": True, "pasos": pasos, "recompensa": {}, "al_completar": hecho})
         self.sis.policia_equipo.escuadron_operacion(que)        # con rango, el escuadrón te acompaña (policia_equipo.py)
+        self.sis.patrulla_operacion.al_empezar(que)             # y, si vas a pie, un coche patrulla (patrulla_operacion.py)
 
     def _pb_paga(self, que, n):
         paga = AJ.entero("paga_" + que)
@@ -357,6 +359,8 @@ class PoliciaBandas:
         return AJ.entero("soborno_base") + AJ.entero("soborno_por_rango") * self.rango_policia()
 
     def pb_aceptar_soborno(self, rng=random):
+        if pacifismo.avisar(self):
+            return ""
         d = self.pb()
         s = d["soborno"]
         if not s:
@@ -462,6 +466,8 @@ class PoliciaBandas:
         return True
 
     def pb_corrupto_callar(self, rng=random):
+        if pacifismo.avisar(self):
+            return ""
         c = self.pb()["corrupto"]
         if not c:
             return ""

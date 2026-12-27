@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_1873.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_18101.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato
@@ -283,8 +283,8 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     import hashlib
     import juego
     contract = _contrato_comunidad()
-    expected = [juego.VERSION, "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
-                "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.6", "1.8.5"]
+    expected = [juego.VERSION, "1.8.7.3", "1.8.7.2", "1.8.7.1", "1.8.6.1", "1.8.5.8", "1.8.5.7", "1.8.5.6", "1.8.5.5",
+                "1.8.5.4", "1.8.5.3", "1.8.5.2", "1.8.5.1", juego.VERSION_BASE, "1.8.9", "1.8.8", "1.8.7", "1.8.6", "1.8.5"]
     counts = {"1.8.6.1": 18, "1.8.5.8": 2, "1.8.5.7": 6, "1.8.5.6": 25, "1.8.5.5": 4,
               "1.8.5.4": 5, "1.8.5.3": 5, "1.8.5.2": 11}
     actual = contract["novedades_comunidad_actual"]
@@ -293,6 +293,8 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
     assert publicada["version"] == "1.8.7.1" and publicada["id"] == "community-next-unreleased"
     publicada_1872 = _leer("pruebas", "datos", "chino_comunidad_1872.json")["novedades_comunidad_actual"]
     assert publicada_1872["version"] == "1.8.7.2" and publicada_1872["id"] == "community-next-unreleased"
+    publicada_1873 = _leer("pruebas", "datos", "chino_comunidad_1873.json")["novedades_comunidad_actual"]
+    assert publicada_1873["version"] == "1.8.7.3" and publicada_1873["id"] == "community-next-unreleased"
     estructura_1872 = None
     estructura_actual = None
     for idioma in ("en", "es", "zh"):
@@ -305,10 +307,15 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert versions == expected
         # Las anclas internas publicadas siguen perteneciendo al bloque de 1.8.7.1.
         assert re.findall(r'\bid="(community-[^"]+)"', text) == [
-            "community-next-unreleased", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
+            "community-next-unreleased", "community-1873", "community-1872", "community-1871", "community-next-core", "community-next-interiors",
             "community-1-8-6-1", "community-1-8-5-8", "community-1-8-5-7", "community-1-8-5-6",
             "community-1-8-5-5", "community-1-8-5-4", "community-1-8-5-3",
         ]
+        entrada_1873 = re.findall(r'<section id="community-1873">.*?</section>', text, re.S)
+        assert len(entrada_1873) == 1 and entrada_1873[0].count("<p>") == publicada_1873["parrafos"] == 2
+        original_1873 = entrada_1873[0].replace(
+            '<section id="community-1873">', '<section id="community-next-unreleased">', 1)
+        assert hashlib.sha256(original_1873.encode("utf-8")).hexdigest() == publicada_1873["bloques_revisados"][idioma]
         # La entrada de 1.8.7.2 conserva su contenido y estructura en los tres idiomas.
         entrada_1872 = re.findall(r'<section id="community-1872">.*?</section>', text, re.S)
         assert len(entrada_1872) == 1
@@ -357,7 +364,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert len(block) == 1
         assert block[0].count("<li>") == actual["cantidad_puntos"]
         assert block[0].count("<h3>") == actual["apartados"] == 0
-        assert block[0].count("<p>") == actual["parrafos"] == 2
+        assert block[0].count("<p>") == actual["parrafos"] == 12
         entrada = _Documento()
         entrada.feed(block[0])
         assert entrada.ids == {actual["id"]}
@@ -365,6 +372,25 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
             estructura_actual = entrada.etiquetas
         assert entrada.etiquetas == estructura_actual, idioma
         assert hashlib.sha256(block[0].encode("utf-8")).hexdigest() == actual["bloques_revisados"][idioma]
+
+
+def test_las_novedades_en_vietnamita_y_en_ingles_van_al_dia():
+    """Desde la 1.8.9 (issue 157) las novedades se escriben también en vietnamita: la última versión, con los mismos puntos."""
+    import juego
+
+    def primeras(cod):
+        entradas = open(os.path.join(RAIZ, "data", "docs", f"novedades_{cod}.html"), encoding="utf-8").read().split("<h2>")[1:]
+        versiones = {}
+        for apartado in entradas:
+            titulo = apartado.split("</h2>", 1)[0]
+            numero = re.search(r"\d+(?:\.\d+){2,3}", titulo)
+            if numero:
+                # El título comunitario también nombra la base. Solo su primera versión identifica la entrada.
+                versiones.setdefault(numero.group(), apartado.count("<li>"))
+        return versiones[juego.VERSION], versiones[juego.VERSION_BASE]
+
+    for cod in ("en", "vi"):
+        assert primeras(cod) == primeras("es"), cod
 
 
 class _Documento(HTMLParser):

@@ -31,6 +31,10 @@
     "Hoy trasladan a {n} de {comisaria} a la Prisión de Monteferro. Si vas a hacer algo con el furgón, es hoy.",
     "Te avisan de que el furgón que lleva a {n} a Monteferro sale hoy de {comisaria}."
    ],
+   "frases_traslado_perdido": [
+    "Has estado fuera y te has perdido el día del traslado de {n}. El furgón sale mañana de {comisaria}: todavía puedes cortarle el paso.",
+    "Vuelves y te enteras de que el traslado de {n} era mientras no estabas. El furgón sale mañana de {comisaria}; aún llegas a tiempo."
+   ],
    "frases_trasladado": [
     "{n} ya está en la Prisión de Monteferro. Desde allí, o un abogado o esperar.",
     "Han trasladado a {n} a Monteferro. Ahora solo un abogado le saca antes de tiempo."
@@ -138,6 +142,9 @@
    "remolque_litros": 20,
    "sonar_peces_pct": 60,
    "obra_horas": 2,
+   "reparar_base": 60,
+   "reparar_pct": 10,
+   "reparar_horas": 1,
    "lugares": [
     "nautica_pb",
     "sl_nautica",
@@ -163,6 +170,9 @@
    "frases_sonar": [
     "La ecosonda pita: hay un banco de peces justo debajo.",
     "La ecosonda marca peces a poca profundidad."
+   ],
+   "frases_reparado": [
+    "Sacan {barco} al varadero, lijan los golpes y le dan resina nueva. A las {hora} está de vuelta en su amarre, como nuevo."
    ]
   }
  ],

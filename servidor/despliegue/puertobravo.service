@@ -8,6 +8,8 @@
 #
 # Ver cómo va:    systemctl status puertobravo        Lo que dice:    journalctl -u puertobravo -f
 # Pararlo:        sudo systemctl stop puertobravo     (avisa a los jugadores y lo guarda todo)
+# Administrarlo desde otro equipo, con el panel de Windows o con un navegador: está apagado de serie. Se enciende en
+# servidor.conf con la opción remota; LEEME.txt dice cómo. No hay que cambiar nada en este archivo.
 # Si usas otra carpeta u otro usuario, cambia WorkingDirectory y User.
 
 [Unit]

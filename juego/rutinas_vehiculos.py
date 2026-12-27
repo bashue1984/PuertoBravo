@@ -321,7 +321,8 @@ class RutinasVehiculos(Subsistema):
 
     def _sin_coche(self, r, q, v):
         plaza = r.get("plaza", {}).get("id")
-        if self.p.plazas_activas.get(plaza) is v and getattr(v, "plaza", None) != plaza:
+        # Al volver al mapa puede reaparecer el dueño sin coche ni reserva.
+        if v is not None and self.p.plazas_activas.get(plaza) is v and getattr(v, "plaza", None) != plaza:
             self.p.plazas_activas.pop(plaza)
         self._bajar(q, v)
         if r.get("encargo") and self._disponible(q):

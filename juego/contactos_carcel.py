@@ -20,6 +20,7 @@ import random
 
 from .ajustes import Ajustes
 from .i18n import tr
+from .menus import Menu, Opcion
 from . import justicia
 from . import justicia as J
 
@@ -97,6 +98,8 @@ class ContactosCarcel:
 
     def cc_llamar(self, x):
         """Le llamas para charlar. Devuelve la frase."""
+        if J.preso_actual(self, x["id"]) is None:
+            return tr("Esa persona no está disponible.")
         d = self.cc()
         if d["llamada"].get(x["id"]) == self.dia:
             return tr("Ya habéis hablado hoy. {apodo} tiene sus cosas.").format(apodo=x["apodo"])
@@ -142,6 +145,8 @@ class ContactosCarcel:
     def cc_quedar(self, x):
         """Quedas con él o con ella en la taberna o el bar más cercano. Devuelve la frase."""
         d = self.cc()
+        if J.preso_actual(self, x["id"]) is None:
+            return tr("Esa persona no está disponible.")
         if self.mundo.tipo in ("mar", "recinto"):
             return tr("Desde aquí no puedes quedar con nadie.")
         px, py = self.pos()
@@ -159,7 +164,7 @@ class ContactosCarcel:
         d = self.cc()
         fv = d["favor"]
         d["favor"] = None
-        x = J.preso_def(fv["id"]) if fv else None
+        x = J.preso_actual(self, fv["id"]) if fv else None
         if x is None:
             return tr("Ya no hace falta.")
         if not si:
@@ -185,7 +190,7 @@ class ContactosCarcel:
         t = ahora(self)
         q = d.get("quedada")
         if q:
-            x = J.preso_def(q["id"])
+            x = J.preso_actual(self, q["id"])
             l = self.lug(q["lugar"])
             if x is None or l is None:
                 d["quedada"] = None
@@ -206,9 +211,9 @@ class ContactosCarcel:
                 self.decir(" ".join(s for s in (frase("frases_quedada", x), self._cc_algo(x)) if s), True)
         s = d.get("soplo")
         if s:
-            x = J.preso_def(s["id"]) or {"apodo": tr("tu contacto"), "genero": "h"}
+            x = J.preso_actual(self, s["id"])
             l = self.lug(s["lugar"])
-            if l is None:
+            if x is None or l is None:
                 d["soplo"] = None
             elif t > s["hasta"]:
                 d["soplo"] = None
@@ -234,10 +239,12 @@ class ContactosCarcel:
             return
         quedan = []
         for x_d in d.get("deudas", []):
+            x = J.preso_actual(self, x_d["id"])
+            if x is None:
+                continue
             if self.dia < int(x_d["vuelve"]):
                 quedan.append(x_d)
                 continue
-            x = J.preso_def(x_d["id"]) or {"id": x_d["id"], "apodo": tr("tu contacto"), "genero": "h"}
             self.son("movil", cat="interfaz", vol=0.5)
             if x_d.get("devuelve"):
                 euros = int(round(x_d["euros"] * (1 + AJ("favor_interes_pct") / 100.0)))
@@ -251,7 +258,8 @@ class ContactosCarcel:
         if d.get("favor") and self.dia - int(d["favor"].get("dia", self.dia)) > 1:
             d["favor"] = None
         if AJ("olvido_confianza"):
-            for ident in self.jus()["contactos"]:
+            for x in self.jus_contactos_vivos():
+                ident = x["id"]
                 ultima = int(d["ultima"].get(ident, self.jus().get("salida", self.dia)))
                 if self.dia - ultima > AJ("olvido_dias"):
                     self.jus_sumar_confianza(ident, -AJ.entero("olvido_confianza"))
@@ -259,7 +267,6 @@ class ContactosCarcel:
 
 def menu_contacto(p, x, lo_de_siempre):
     """El menú de un contacto de la cárcel, fuera: charlar, quedar, el favor que te pidió y lo de siempre."""
-    from .menus import Menu, Opcion
     from .menus_justicia import confianza_txt
     app = p.app
 
@@ -269,6 +276,8 @@ def menu_contacto(p, x, lo_de_siempre):
 
     def ops():
         d = p.cc()
+        if J.preso_actual(p, x["id"]) is None:
+            return [Opcion(tr("Volver"), lambda: app.cerrar(m))]
         n = p.jus_confianza(x["id"])
         lista = [Opcion(tr("{apodo}: {c}").format(apodo=x["apodo"], c=confianza_txt(n)), ayuda=x["desc"] or None),
                  Opcion(tr("Llamarle para charlar"), lambda: decir(p.cc_llamar(x)),

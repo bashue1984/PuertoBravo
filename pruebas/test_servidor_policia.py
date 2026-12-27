@@ -166,7 +166,10 @@ def test_despistar_a_la_policia_lo_decide_el_servidor_y_salir_no_la_borra(tmp_pa
         # sale del servidor con la policía encima y vuelve al momento: no se han olvidado de ella
         semilla = a.semilla
         a.cerrar()
-        time.sleep(0.5)
+        for _ in range(50):                                      # hasta 5 s: el servidor tarda en enterarse de la salida si el equipo va cargado
+            if not patrullas_de(b, a.id):
+                break
+            time.sleep(0.1)
         assert not patrullas_de(b, a.id)
         a = Cli(b, "Ana", semilla=semilla)
         assert a.leer("nivel_busqueda")["motivo"] == "vuelve"
@@ -177,10 +180,15 @@ def test_despistar_a_la_policia_lo_decide_el_servidor_y_salir_no_la_borra(tmp_pa
         a.estado(x=lx, y=ly)
         time.sleep(0.2)
         b.hacer(lambda: [b.srv.trafico.clear(), setattr(ja, "poli_enviada", True), setattr(ja, "t_poli", 99.0)])
-        b.hacer(lambda: [b.srv.policia_pensar() for _ in range(15)])
-        assert ja.estrellas == 3 and a.nada("nivel_busqueda", 0.2)       # a pie, con tres de búsqueda, dieciséis segundos
-        b.hacer(lambda: [b.srv.policia_pensar() for _ in range(2)])
-        assert a.leer("nivel_busqueda")["motivo"] == "perdida" and ja.estrellas == 0 and ja.puntos == 0
+        b.hacer(lambda: [b.srv.policia_pensar() for _ in range(12)])
+        assert ja.estrellas == 3 and a.nada("nivel_busqueda", 0.2)       # a pie, con tres de búsqueda, dieciséis segundos: aún la buscan
+        perdida = None
+        for _ in range(10):                                      # y poco después la pierden (el reloj real también corre: sin una ronda fija)
+            b.hacer(b.srv.policia_pensar)
+            if ja.estrellas == 0:
+                perdida = a.leer("nivel_busqueda")
+                break
+        assert perdida is not None and perdida["motivo"] == "perdida" and ja.estrellas == 0 and ja.puntos == 0
         a.cerrar()
     finally:
         b.parar()

@@ -25,6 +25,37 @@
 
     docker compose up -d --build
 
+从其他电脑管理，无需登录本机（自 1.8.10 版起）：
+
+可以使用任意一台装有游戏的 Windows 电脑上的服务器面板，也可以使用浏览器：查看谁在线、踢出、封禁、发布公告、
+更改所有选项、创建和恢复备份、读取日志、重启和停止服务器。该功能默认关闭，使用自己的端口（47830），
+从本机以外访问时始终加密，并要求输入一个只用于此处的密码。开启方法：
+
+1. 在 servidor.conf 中写上以下两行，如已存在则修改：
+
+    remota = si
+    remota_interfaz = 0.0.0.0
+
+2. 设置密码，至少十二个字符。以下两种方式任选其一：
+
+    python3 -m servidor --clave-administracion      要求输入两次，不会显示
+    在数据文件夹（datos_servidor）中放一个写有密码的 clave_administracion.txt 文件：服务器会读取它，
+    只保存一份无法还原密码的摘要，然后删除该文件
+
+   使用 Docker 时，数据文件夹是 datos/datos_servidor，命令为：docker compose exec -w /datos puertobravo python -m
+   servidor servidor.conf --clave-administracion
+
+3. 重启服务器，让它读取 servidor.conf。日志中会显示远程管理已开启，以及证书指纹：64 个字母和数字。
+   请记下来，面板第一次连接时会显示它。
+4. 在本机防火墙中开放 TCP 47830 端口；使用 Docker 时，还要去掉 docker-compose.yml 中对应那一行的井号，
+   并再次运行 docker compose up -d。只有要从你的网络之外管理时，才在路由器上开放它：
+   更好的做法是使用虚拟专用网络或 SSH 隧道。
+5. 在 Windows 面板中按 Ctrl+T，用本机的地址添加服务器。在浏览器中，输入 https://、地址、冒号和 47830。
+   浏览器会警告说不认识该证书，因为证书是服务器自己生成的：继续之前，请将指纹与日志中的核对。
+
+remota_ips 选项决定接受哪些地址，remota_permisos 决定从外部可以做什么，remota = no 则关闭该功能。
+如果忘记了密码，按第一次的方法重新设置一个即可。
+
 英文命令：自 1.7.3 版起，每条命令都同时支持西班牙语和英语：ayuda 或 help、jugadores 或
 players、expulsar 或 kick、vetar 或 ban、actualizar 或 update、reiniciar 或 restart、
 apagar 或 shutdown、renombrar 或 rename，其余同理。

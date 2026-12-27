@@ -53,6 +53,11 @@ class EstadoIntereses(Estado):
               ("dia", "bi_dia", -1))
 
 
+class EstadoPlazosFijos(Estado):
+    """j.plazos_fijos (plazos_fijos.py): tus plazos fijos del banco."""
+    CAMPOS = (("lista", "pf_lista", []),)             # [{"capital", "anos", "pago", "tasa", "inicio", "cobrado", "vencido"}]
+
+
 class EstadoApagones(Estado):
     """j.apagones (apagones.py): el apagón de hoy, si lo hay."""
     CAMPOS = (("mapa", "apg_mapa", ""),
@@ -85,12 +90,24 @@ class EstadoTalentos(Estado):
 
 
 class EstadoMascotasMas(Estado):
-    """j.mascotas_mas (mascotas_mas.py): tu perro esperando o vigilando, su salud y tu gato."""
+    """j.mascotas_mas (mascotas_mas.py): tu perro esperando o vigilando, su salud, tu gato, dónde vive cada uno, los perros que
+    guardan tus sitios y el vecino que los cuida."""
     CAMPOS = (("espera", "mm_espera", None),          # [x, y] donde le has dicho que espere, o None
               ("vigila", "mm_vigila", False),         # espera vigilando tu coche
               ("enfermo", "mm_enfermo", False),
               ("vacuna", "mm_vacuna", -1),            # hasta qué día está vacunado
-              ("gato", "mm_gato", {}))                # {"nombre", "vinculo", "hambre"}, o vacío
+              ("gato", "mm_gato", {}),                # {"nombre", "vinculo", "hambre", "casa", "sexo"}, o vacío; "casa", la vivienda donde vive
+              ("perro_casa", "mm_perro_casa", ""),    # la vivienda donde espera tu perro cuando está en casa (vacío en las partidas de antes)
+              ("perro_sexo", "mm_perro_sexo", ""),    # "m" si es hembra; vacío o "h", macho
+              ("perros", "mm_perros", []),            # los otros perros, que guardan tus sitios (perros_guardia.py)
+              ("descuido", "mm_descuido", {}),        # {animal: días seguidos con el cariño a cero} (mascotas_escapan.py)
+              ("fugados", "mm_fugados", []),          # [{"que", "datos", "desde", "visitas", "ultima", "aparecido"}]: los que se han escapado
+              ("vecino", "mm_vecino", {}))            # {"nombre", "desde"}: el vecino que cuida de tus animales, o vacío
+
+
+class EstadoCasaHijos(Estado):
+    """j.casa_hijos (casa_hijos.py): las casas que les has dado a tus hijos mayores."""
+    CAMPOS = (("casas", "ch_casas", {}),)             # {id de la casa: {"hijo", "nombre", "genero", "desde", "visita", "enfado", "paces", "muebles", "que"}}
 
 
 class EstadoDesgaste(Estado):
@@ -165,6 +182,7 @@ class EstadoBandaViva(Estado):
               ("llamadas_hoy", "bv_llamadas_hoy", 0),
               ("momento", "bv_momento", -1),         # el último día en que hicisteis algo juntos
               ("opiniones", "bv_opiniones", []),     # lo último que han dicho de tus decisiones: [texto]
+              ("contigo", "bv_contigo", []),         # [{"id", "salud", "arma", "espera"}]: los que iban contigo al guardar (sistemas.py)
               ("chofer", "bv_chofer", {}))           # {"id", "hasta"}: quien conduce por ti hoy
 
 
@@ -299,6 +317,10 @@ class EstadoVidaMas(Estado):
               ("seguros", "vm_seguros", []),         # "coche", "vida", "hogar"
               ("directo", "vm_directo", False), ("seguidores", "vm_seguidores", 0), ("hoy_seguidores", "vm_hoy_seg", 0), ("hoy_donado", "vm_hoy_don", 0),
               ("cronica", "vm_cronica", ""), ("diagnosticada", "vm_diagnosticada", False), ("medicada", "vm_medicada", -1),
+              # la crónica y sus causas (enfermedades_cronicas.py): su id ("" o "azar" si la encontró un chequeo al azar), por qué
+              # empezó y qué día; las noches de pasarte con el alcohol y las heridas graves, que se van olvidando
+              ("cronica_id", "vm_cronica_id", ""), ("cronica_causa", "vm_cronica_causa", ""), ("cronica_dia", "vm_cronica_dia", -1),
+              ("excesos", "vm_excesos", 0.0), ("heridas", "vm_heridas", 0.0),
               ("aficiones", "vm_aficiones", {}))     # {afición: nivel}
 
 

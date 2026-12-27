@@ -77,18 +77,21 @@
   {
    "id": "deportes",
    "n": 5,
-   "nombre": "El deporte y las competiciones del gimnasio",
+   "nombre": "El deporte, las competiciones del gimnasio y la caza del coto",
    "version": "1.8.6",
    "clase": "B",
    "oleada": 1,
    "capacidad": "vida",
    "contrato": "liquidacion",
    "sistemas": [
-    "deportes"
+    "deportes",
+    "encargos_caza",
+    "rastreo_caza",
+    "caza_mayor"
    ],
    "estado": "online",
-   "version_cambio": "",
-   "entrada": "En el gimnasio, las playas y la cuadra",
+   "version_cambio": "1.8.9",
+   "entrada": "En el gimnasio, las playas, la cuadra y la caseta del coto",
    "prueba": "pruebas/test_187_deportes.py",
    "perfil_min": "rol_completo"
   },
@@ -160,7 +163,16 @@
    "sistemas": [
     "vida_mas",
     "mundo_vida",
-    "mente"
+    "mente",
+    "parcela_campo",
+    "agronomia",
+    "sanidad_cultivos",
+    "huerto",
+    "agroindustria",
+    "registro_productos",
+    "certificacion_campo",
+    "agua_campo",
+    "despensa_campo"
    ],
    "estado": "online",
    "version_cambio": "",
@@ -409,7 +421,8 @@
    "capacidad": "pesca",
    "contrato": "liquidacion",
    "sistemas": [
-    "pesca_mas"
+    "pesca_mas",
+    "litoral"
    ],
    "estado": "online",
    "version_cambio": "",
@@ -477,7 +490,7 @@
   {
    "id": "bajos_fondos",
    "n": 26,
-   "nombre": "Los bajos fondos",
+   "nombre": "Los bajos fondos y la caza furtiva",
    "version": "1.8.6",
    "clase": "D",
    "oleada": 2,
@@ -485,11 +498,12 @@
    "contrato": "instancia",
    "sistemas": [
     "bajos_fondos",
-    "disfraces"
+    "disfraces",
+    "caza_furtiva"
    ],
    "estado": "private",
-   "version_cambio": "1.8.7",
-   "entrada": "En el móvil, Bajos fondos",
+   "version_cambio": "1.8.9",
+   "entrada": "En el móvil, Bajos fondos; el mercado negro de la caza, en las casas de empeños, el contrabando, la taberna y la caseta del coto",
    "prueba": "pruebas/test_199_issue154_pendiente.py",
    "perfil_min": "rol_completo"
   },
@@ -619,7 +633,9 @@
    "capacidad": "reglas",
    "contrato": "anfitrion",
    "sistemas": [
-    "reglas"
+    "reglas",
+    "sucesos_fases",
+    "acciones_lugar"
    ],
    "estado": "online",
    "version_cambio": "",
@@ -1072,6 +1088,158 @@
    "entrada": "En el móvil, En línea, La calle",
    "prueba": "pruebas/test_212_issue171_paridad.py",
    "perfil_min": "basico"
+  },
+  {
+   "id": "acuicultura",
+   "n": 58,
+   "nombre": "El estanque de engorde: alevines, pienso, enfermedades y cosecha",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "pesca",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "acuicultura"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la lonja y en la pescadería",
+   "prueba": "pruebas/test_acuicultura.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "conservera",
+   "n": 59,
+   "nombre": "El ahumadero y las conservas de pescado",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "pesca",
+   "contrato": "gasto",
+   "sistemas": [
+    "conservera"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la pescadería, en la lonja y en un local tuyo con cocina",
+   "prueba": "pruebas/test_conservera.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "bosque",
+   "n": 60,
+   "nombre": "El bosque y la madera: la parcela forestal, la tala y la serrería",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "bosque",
+    "silvicultura"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la cooperativa del campo",
+   "prueba": "pruebas/test_bosque.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "criptas",
+   "n": 61,
+   "nombre": "Las criptas del cementerio y lo que se saca de ellas",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "estado",
+   "sistemas": [
+    "criptas"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En el cementerio; lo hallado, en un museo o en una casa de empeños",
+   "prueba": "pruebas/test_criptas.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "ring_calle",
+   "n": 62,
+   "nombre": "Las peleas clandestinas y denunciarlas",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "ring_calle"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "De noche, en las tabernas y los desguaces; la denuncia, en una comisaría",
+   "prueba": "pruebas/test_ring_calle.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "ganaderia",
+   "n": 63,
+   "nombre": "La ganadería de la granja, las colmenas y la vida rural",
+   "version": "1.8.9",
+   "clase": "B",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "liquidacion",
+   "sistemas": [
+    "ganaderia",
+    "ganado_aprovecha",
+    "apicultura",
+    "riesgos_campo",
+    "maquinaria_campo",
+    "campo_vida",
+    "servicios_rurales",
+    "emergencias_campo"
+   ],
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En la cooperativa de Villaseca, Tu granja; la casa rural, en el menú de una casa tuya de un pueblo",
+   "prueba": "pruebas/test_campo_ganaderia.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "campo_delitos",
+   "n": 64,
+   "nombre": "Lo malo del campo: cuatreros, jabalíes y los delitos del campo",
+   "version": "1.8.9",
+   "clase": "D",
+   "oleada": 2,
+   "capacidad": "delitos",
+   "contrato": "instancia",
+   "sistemas": [
+    "campo_conflictos",
+    "campo_crimen"
+   ],
+   "estado": "private",
+   "version_cambio": "",
+   "entrada": "En la cooperativa de Villaseca, Tu granja; la denuncia, en el cuartel",
+   "prueba": "pruebas/test_campo_conflictos_crimen.py",
+   "perfil_min": "rol_completo"
+  },
+  {
+   "id": "ventanilla_comida",
+   "n": 65,
+   "nombre": "La cesta de las tiendas de ropa y la comida desde el coche",
+   "version": "1.8.9",
+   "clase": "A",
+   "oleada": 1,
+   "capacidad": "vida",
+   "contrato": "gasto",
+   "sistemas": [],
+   "ya": true,
+   "estado": "online",
+   "version_cambio": "",
+   "entrada": "En las tiendas de ropa, y en coche junto a un sitio de comida con ventanilla",
+   "prueba": "pruebas/test_ventanilla_comida.py",
+   "perfil_min": "basico"
   }
  ],
  "nunca_en_linea": [
@@ -1156,6 +1324,15 @@
    "version": "1.8.1",
    "entrada": "En el banco",
    "prueba": "pruebas/test_212_issue171_paridad.py"
+  },
+  {
+   "id": "plazos_fijos",
+   "nombre": "Los plazos fijos del banco",
+   "motivo": "el dinero del banco lo lleva el servidor, y no ofrece plazos fijos: allí el banco guarda, ingresa y retira.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "En el banco",
+   "prueba": "pruebas/test_plazos_fijos.py"
   },
   {
    "id": "presente_pausa",
@@ -1267,6 +1444,116 @@
    "version": "1.8.7",
    "entrada": "En el móvil, Tratos sucios; y en el casino, la cita con quien lo manda",
    "prueba": "pruebas/test_232_infiltrado_abogado_casino.py"
+  },
+  {
+   "id": "persecucion_agua",
+   "nombre": "Que la policía te siga a nado",
+   "modulo": "huida_agua",
+   "motivo": "en un servidor con policía común, las patrullas y las lanchas las lleva el servidor. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.10",
+   "entrada": "Al tirarte al agua con la policía detrás, con la opción Que te persigan por el agua",
+   "prueba": "pruebas/test_calle_1556.py"
+  },
+  {
+   "id": "asaltos_locales",
+   "nombre": "Los asaltos a casas y comercios",
+   "modulo": "asaltos",
+   "motivo": "los sucesos de la calle y su premio salen en la partida de cada cual, y en un servidor el dinero lo arbitra él. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.10",
+   "entrada": "Salen solos entre los sucesos callejeros, con la opción Asaltos a casas y comercios",
+   "prueba": "pruebas/test_calle_1556.py"
+  },
+  {
+   "id": "mascaras",
+   "nombre": "Pasamontañas y máscaras",
+   "modulo": "mascaras",
+   "motivo": "los testigos, los rumores y lo que piensa de ti cada barrio son de tu partida. Se juega en ella, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.10",
+   "entrada": "En las tiendas de ropa y el almacén de contrabando, y en el móvil, Encargos y oficios, Disfraces y uniformes",
+   "prueba": "pruebas/test_calle_1556.py"
+  },
+  {
+   "id": "captura_bandas",
+   "nombre": "Que una banda te secuestre",
+   "modulo": "captura",
+   "motivo": "el cautiverio adelanta el reloj, que en un servidor es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.10",
+   "entrada": "Sale solo si una banda te odia; lo que te quitan, en el móvil, La calle y la policía",
+   "prueba": "pruebas/test_calle_1556.py"
+  },
+  {
+   "id": "patio_casa",
+   "nombre": "El patio de tus casas",
+   "modulo": "patio_casa",
+   "motivo": "plantar, regar y coger pasan su rato, y en un servidor el reloj es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.10",
+   "entrada": "En el menú de una casa tuya, con la opción El patio de tus casas",
+   "prueba": "pruebas/test_patio_casa.py"
+  },
+  {
+   "id": "casa_limpia",
+   "nombre": "Limpiar la casa",
+   "modulo": "casa_limpia",
+   "motivo": "cada tarea pasa sus minutos, y en un servidor el reloj es de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "En el menú de una casa tuya, con la opción Limpiar la casa",
+   "prueba": "pruebas/test_cocina_pasos_y_casa.py"
+  },
+  {
+   "id": "puerta_sucio",
+   "nombre": "Los sitios que no te dejan entrar con mala pinta",
+   "modulo": "puerta_sucio",
+   "motivo": "va con la ropa que se mancha y se gasta, que en un servidor no cuenta. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "En la puerta de los restaurantes caros, las joyerías y otros, con su opción",
+   "prueba": "pruebas/test_cocina_pasos_y_casa.py"
+  },
+  {
+   "id": "prision_fuera",
+   "nombre": "Lo tuyo mientras estás en la cárcel",
+   "modulo": "prision_fuera",
+   "motivo": "en un servidor la detención la lleva el servidor y no hay condenas que se cumplan por días. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "Al salir de la cárcel, y en Opciones, Lo tuyo mientras estás en la cárcel",
+   "prueba": "pruebas/test_carcel_fuera.py"
+  },
+  {
+   "id": "descarga_obra",
+   "nombre": "Descargar los materiales en tu obra con la X",
+   "modulo": "descarga_obra",
+   "motivo": "en un servidor no hay modo constructor, porque construir cambia el mapa de todos. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "Al volante, junto a tu obra, con la X",
+   "prueba": "pruebas/test_184_constructor.py"
+  },
+  {
+   "id": "fin_cita",
+   "nombre": "Al acabar una cita: seguir juntos, acompañar o despedirse",
+   "modulo": "fin_cita",
+   "motivo": "en un servidor no hay citas con la gente de tu vida social. Se juega en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "Al terminar una cita",
+   "prueba": "pruebas/test_fin_cita.py"
+  },
+  {
+   "id": "vida_en_casa",
+   "nombre": "La vida en casa: los hermanos, los antojos del embarazo y las invitaciones de tu pareja",
+   "modulo": "vida_en_casa",
+   "motivo": "en un servidor no hay hijos ni convivencia: tu familia está en tu partida, sin conexión.",
+   "estado": "offline_by_design",
+   "version": "1.8.9",
+   "entrada": "En el móvil, Tu familia",
+   "prueba": "pruebas/test_vida_en_casa.py"
   }
  ]
 }

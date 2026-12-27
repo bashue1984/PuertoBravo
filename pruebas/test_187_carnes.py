@@ -57,3 +57,24 @@ def test_la_licencia_de_armas_guarda_las_legales_en_una_detencion_leve(robot):
     finally:
         CA.AJ.n["tiro_base"] = CA.AJ._n["tiro_base"]
     assert ca.tiene("armas") and ca.con_licencia("pistola", p.armas_d)
+
+
+def test_el_juego_dice_que_lo_que_falta_es_el_de_moto(robot):
+    """Foro 1565: con los 12 puntos te perseguían por «conducir sin carné», y era una moto; el buggy es de cuatro ruedas."""
+    p = robot.nueva_partida()
+    ca = p.sis.carnes
+    modelos = {m["id"]: m for m in p.datos["vehiculos"]}
+    moto, buggy, coche = _V(modelos["moto"]), _V(modelos["buggy"]), _V(modelos["sedan"])
+    assert ca.falta(moto) == ca.falta(_V(modelos["quad"])) == "moto" and not ca.falta(buggy) and not ca.falta(coche)
+    assert "una moto sin carné" in ca.frase_delito(moto)
+    ca.avisar(moto)
+    assert "hace falta el carné de moto" in robot.dicho()
+    n = len(robot.app.voz.registro)
+    ca.avisar(moto)                                              # una vez al día
+    ca.avisar(buggy)
+    assert len(robot.app.voz.registro) == n
+    assert not p.recuperar_carne() and "Tienes todos los puntos del carné. Son los del carné de coche. El de moto es aparte" in robot.dicho()
+    p.j.carnes.tiene.append("moto")
+    assert not ca.falta(moto)
+    p.j.carne_puntos = 0                                         # retirado: eso es lo que se dice, vayas en lo que vayas
+    assert "conduces sin carné" in ca.frase_delito(moto)

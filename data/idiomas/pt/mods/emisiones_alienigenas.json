@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "Transmissão da Assembleia da Aurora. As setas para a esquerda e para a direita mudam de programa. Enter ou ponto atualiza o boletim. O mundo continua em movimento. Escape ou Backspace desliga o receptor.",
+    "Televisión Aurora": "Televisão Aurora",
+    "Radio Aurora": "Rádio Aurora",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "Boletim de {lugar}. Dia {dia}, {hora}. Agentes da guarda da Aurora nas ruas, {n}.",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "Frequência de resgate. Resgates, {rescates}. Entregas ao laboratório, {entregas}. Confiança em você, {confianza}.",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "Diário da tripulação. Resgates registrados, {rescates}. Turnos de apoio, {n}.",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "Vozes da Assembleia da Aurora. Seus turnos de trabalho voluntário para a comunidade, {n}.",
+    "La última jornada se dedicó a la salud.": "Seu último turno foi na área da saúde.",
+    "La última jornada se dedicó al taller.": "Seu último turno foi na oficina.",
+    "La última jornada se dedicó al archivo.": "Seu último turno foi no arquivo.",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "Do céu de {lugar}, às {hora}. Naves da Assembleia na área, {total}. Em voo, {vuelo}.",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "No salão da Assembleia da Aurora. Confiança em você, {confianza}. Tripulantes no seu núcleo leal, {miembros}. Em missão de escolta, {escoltas}."
+  }
+}

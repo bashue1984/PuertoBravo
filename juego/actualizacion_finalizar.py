@@ -7,7 +7,7 @@ import sys
 import threading
 import uuid
 
-from . import actualizacion_carpetas as AC, actualizador as A, edicion_comunidad as E, menus_actualizar as MA, registro
+from . import actualizacion_carpetas as AC, actualizador as A, edicion_comunidad as E, menus_actualizar as MA, registro, voces
 from .i18n import tr
 
 RECIBOS = "recibos"
@@ -91,6 +91,57 @@ def _arbol(raiz):
     return datos
 
 
+def _tras_recoger_voces(raiz, arbol, entradas):
+    """Comprueba cada voz del puente en el destino al que la mueve el arranque.
+
+    Si la mudanza se interrumpe, los archivos aún presentes se comparan en el
+    árbol original. Las voces propias y las no incluidas en el inventario no
+    se recorren ni sirven como sustitutas de una grabación de serie.
+    """
+    puente = "voces_puente"
+    prefijo = puente + "/"
+    indice = prefijo + voces.LISTA_PUENTE
+    retirado = puente not in arbol
+    indice_incluido = False
+    historias = {}
+    quedan = []
+    for entrada in entradas:
+        _cancelar()
+        if not isinstance(entrada, str):
+            raise ValueError("Entrada de inventario no válida")
+        partes = entrada.split("|")
+        nombre = partes[1].replace("\\", "/") if len(partes) > 1 else ""
+        if retirado and partes[0] == "D" and len(partes) == 2 and (nombre == puente or nombre.startswith(prefijo)):
+            _ruta(raiz, "data/datos/" + nombre)
+            continue
+        if partes[0] == "F" and len(partes) == 3 and nombre.startswith(prefijo):
+            rel = nombre[len(prefijo):]
+            if nombre == indice:
+                # En un paquete de cambios el índice viaja con el puente.
+                indice_incluido = True
+                if retirado:
+                    continue
+            elif os.path.splitext(rel)[1].lower() in voces.EXT:
+                if any(s.casefold() in (voces.PROPIAS, "player") for s in rel.split("/")):
+                    raise ValueError("El inventario del puente contiene voces personales")
+                if indice in arbol:
+                    carpeta, _, archivo = rel.rpartition("/")
+                    historias.setdefault(carpeta.replace("/", os.sep).lower() or ".", []).append(archivo.lower())
+                if nombre not in arbol:
+                    if _hash(_ruta(raiz, "data/voces/" + rel)) != partes[2]:
+                        raise ValueError("La voz instalada no coincide con su inventario")
+                    continue
+        quedan.append(entrada)
+    if indice in arbol and not indice_incluido:
+        # Si el paquete era completo, recoger_puente genera este único archivo
+        # antes de mover las voces. Su contenido debe derivarse del inventario.
+        esperado = {carpeta: sorted(nombres) for carpeta, nombres in historias.items()}
+        if not esperado or _leer(_ruta(raiz, "data/datos/" + indice)) != esperado:
+            raise ValueError("La lista del puente no coincide con las voces de la actualización")
+        del arbol[indice]
+    return quedan
+
+
 def _verificar(raiz, registros):
     if not isinstance(registros, list) or not registros:
         raise ValueError("Inventario de actualización vacío")
@@ -105,7 +156,10 @@ def _verificar(raiz, registros):
             actual = [_hash(ruta)]
         elif tipo == "carpeta":
             actual = []
-            for nombre, huella in _arbol(ruta).items():
+            arbol = _arbol(ruta)
+            if ficha["rel"].replace("\\", "/").casefold() == "data/datos":
+                entradas = _tras_recoger_voces(raiz, arbol, entradas)
+            for nombre, huella in arbol.items():
                 n = nombre.replace("/", "\\")
                 actual.append("D|" + n if huella == "D" else "F|" + n + "|" + huella)
             actual.sort()

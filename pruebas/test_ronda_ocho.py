@@ -68,7 +68,7 @@ def test_partida_a_ocho_con_un_servidor(ocho):
     assert len({p.j.semilla for p in ps}) == N                     # ocho partidas, ocho ciudades distintas
     anfitrion = ps[0]
     ok, texto = anfitrion.abrir_a_amigos(0, "")
-    assert ok and "sin contraseña" in texto
+    assert ok and "sin contraseña" in texto, texto
     puerto = anfitrion.servidor.puerto
     for p in ps[1:]:
         ok, texto = p.unirse_a_amigo(f"puertobravo://127.0.0.1:{puerto}")

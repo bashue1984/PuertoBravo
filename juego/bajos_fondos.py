@@ -22,6 +22,7 @@ Los números y las frases están en los datos (evolucion.json, ajuste_bajos_fond
 opción (Opciones, La calle: gente, policía y bandas): sí o no. En un servidor, con los delitos por tu cuenta encendidos
 (contenido.py); si no, el móvil dice por qué. Subsistema p.sis.bajos_fondos; el estado en j.bajos_fondos (estado_evolucion.py).
 """
+from . import pacifismo
 import random
 
 from . import contenido
@@ -149,6 +150,8 @@ class BajosFondos(Subsistema):
 
     # ------------------------------------------------------------------ la cara nueva
     def cara_nueva(self):
+        if pacifismo.avisar(self.p):
+            return ""
         p, st, j = self.p, self.st(), self.j
         espera = int(st.cara) + AJ.entero("cara_dias")
         if p.dia < espera:
@@ -175,6 +178,8 @@ class BajosFondos(Subsistema):
 
     # ------------------------------------------------------------------ cumplir condena por otro
     def aceptar_oferta(self):
+        if pacifismo.avisar(self.p):
+            return ""
         p, st, j = self.p, self.st(), self.j
         o = st.oferta
         if not o:
@@ -222,6 +227,8 @@ class BajosFondos(Subsistema):
 
     # ------------------------------------------------------------------ la sociedad de la cárcel
     def sobornar(self):
+        if pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         p, j = self.p, self.j
         preso = p.jus_preso()
         precio = AJ.entero("soborno_precio")
@@ -232,6 +239,8 @@ class BajosFondos(Subsistema):
         return AJ.frase("frases_soborno")
 
     def trapichear(self, azar=_AZAR):
+        if pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         p = self.p
         preso = p.jus_preso()
         hoy = preso.setdefault("hoy", {})
@@ -248,6 +257,8 @@ class BajosFondos(Subsistema):
         return AJ.frase("frases_trapicheo", rng=azar, euros=euros(n))
 
     def motin(self, como, azar=_AZAR):
+        if como == "unirte" and pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         p, j = self.p, self.j
         preso = p.jus_preso()
         preso["motin"] = -1
@@ -318,6 +329,10 @@ class BajosFondos(Subsistema):
         if not self.activo("infiltrados") or not hasattr(p, "banda_fichas"):
             st.infiltrado = {}
             return
+        if p.sis.prision_fuera.congelada():                      # dentro y con lo tuyo como estaba: el infiltrado también espera
+            if st.infiltrado:
+                st.infiltrado["desde"] = int(st.infiltrado.get("desde", p.dia)) + 1
+            return
         fichas = p.banda_fichas() if p.j.banda else []
         inf = st.infiltrado
         if inf:
@@ -383,6 +398,8 @@ class BajosFondos(Subsistema):
     def sotano(self, azar=_AZAR):
         """Bajar al sótano a mover mercancía. Devuelve el texto de por qué no se puede, o cadena vacía si se empieza."""
         p, st = self.p, self.st()
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         if not self.activo("sotano_mercancia"):
             return tr("Mover mercancía en el sótano está apagado en Opciones.")
         if p.mision or getattr(p, "trabajo", None):

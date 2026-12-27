@@ -12,7 +12,8 @@ import pytest
 from juego import mundo, rutas, voces, vozgen
 
 SERIE = ("historia_principal", "bahia_del_ocaso", "costa_dorada", "isla_de_los_vientos", "motor_y_asfalto", "noches_de_neon",
-         "oficios_y_recados", "penas_altas", "valdeolmos", "el_diablo", "rocaviva", "new_calder", "marisma_negra", "tierra_mansa")
+         "oficios_y_recados", "penas_altas", "valdeolmos", "el_diablo", "rocaviva", "new_calder", "marisma_negra", "tierra_mansa",
+         "san_damian", "nadie_salio_del_muelle")
 
 
 def _frases():
@@ -64,9 +65,9 @@ def test_no_hay_voces_sin_frase(serie):
     sobran = sorted(set(serie) - esperadas)
     assert not sobran, f"voces sin frase ({len(sobran)}): {sobran[:30]}"
     raiz = os.path.join(rutas.DATA, "voces")                     # y ninguna carpeta que no sea de una historia del juego o la del jugador
-    otras = {f"persona_esquiva_{c}" for c in ("es", "en")}         # la persona que no se deja conquistar (1.8.5): las mira test_185_esquiva
-    otras |= {f"marli_{c}" for c in ("es", "en")}                  # las frases sueltas de Marli, la curandera (1.8.7): las mira test_227
-    assert {n for n in os.listdir(raiz) if os.path.isdir(os.path.join(raiz, n))} - {voces.PROPIAS} <= {f"{h}_{c}" for h in SERIE for c in ("es", "en", "pl")} | otras
+    otras = {f"persona_esquiva_{c}" for c in ("es", "en", "de")}         # la persona que no se deja conquistar (1.8.5): las mira test_185_esquiva
+    otras |= {f"marli_{c}" for c in ("es", "en", "de")}                  # las frases sueltas de Marli, la curandera (1.8.7): las mira test_227
+    assert {n for n in os.listdir(raiz) if os.path.isdir(os.path.join(raiz, n))} - {voces.PROPIAS} <= {f"{h}_{c}" for h in SERIE for c in ("es", "en", "pl", "de")} | otras
 
 
 def test_las_voces_tienen_todas_el_mismo_formato_y_una_duracion_creible(serie):

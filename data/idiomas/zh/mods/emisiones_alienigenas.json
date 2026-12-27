@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "这里是极光议会的广播。按左右方向键切换节目，按回车键或句号键更新报道。游戏世界会继续运转。按 Esc 键或退格键关闭接收器。",
+    "Televisión Aurora": "极光电视台",
+    "Radio Aurora": "极光广播电台",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "{lugar}快讯。第{dia}天，{hora}。街上有{n}名极光卫兵。",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "救援频道。救援{rescates}次，向实验室运送物资{entregas}次。对你的信任度为{confianza}。",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "船员日志。已记录救援{rescates}次，志愿服务{n}个班次。",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "极光议会之声。你已为社区志愿服务{n}个班次。",
+    "La última jornada se dedicó a la salud.": "你上次在医疗部门值班。",
+    "La última jornada se dedicó al taller.": "你上次在工坊值班。",
+    "La última jornada se dedicó al archivo.": "你上次在档案室值班。",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "{hora}，从{lugar}上空报道。附近有{total}艘议会飞船，其中{vuelo}艘正在飞行。",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "这里是极光议会大厅。对你的信任度为{confianza}。你的帮派核心成员中有{miembros}名船员，正在执行护卫任务的有{escoltas}人。"
+  }
+}

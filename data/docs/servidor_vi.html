@@ -117,6 +117,7 @@ a { color: #9fd0ff; }
 <li>F1: mở cẩm nang hướng dẫn này. Control+H: giải thích về điều khiển bạn đang đứng.</li>
 <li>Alt cùng chữ cái gạch chân: đi tới điều khiển trên thẻ hoặc mở menu.</li>
 <li>Phím Menu ứng dụng, hoặc Shift+F10, trong danh sách người chơi và tài khoản: mở menu thao tác cho mục đã chọn.</li>
+<li>Control+T: kết nối với một máy chủ từ xa.</li>
 </ul>
 <h3>Phần cài đặt</h3>
 <ul>
@@ -126,6 +127,7 @@ a { color: #9fd0ff; }
 <li>Hầu như mọi tùy chọn đều có hiệu lực ngay khi máy chủ đang chạy. Nếu bạn thay đổi điều gì cần khởi động lại máy chủ, chẳng hạn như cổng kết nối hoặc mã hóa, bảng điều khiển sẽ thông báo và đề xuất khởi động lại ngay lúc đó.</li>
 <li>Cấu hình được lưu trong tệp <code>servidor.conf</code>, một tệp văn bản có giải thích chi tiết từng tùy chọn mà bạn cũng có thể chỉnh sửa bằng Notepad.</li>
 </ul>
+<p>Trong menu Máy chủ còn có mật khẩu quản trị từ xa và nhật ký kiểm toán, cho biết ai đã thay đổi điều gì và khi nào.</p>
 <h3>Dừng và đóng máy chủ</h3>
 <ul>
 <li>Shift+F5 dừng máy chủ: máy chủ sẽ cảnh báo người chơi, lưu lại mọi dữ liệu và ngắt kết nối. Nếu đang có người trực tuyến, chương trình sẽ hỏi xác nhận trước.</li>
@@ -257,6 +259,7 @@ a { color: #9fd0ff; }
 <li>Nếu bạn đổi cổng trong <code>servidor.conf</code>, hãy đổi cả hai con số trên dòng <code>ports</code> của tệp <code>docker-compose.yml</code>.</li>
 <li>Với Docker, tất cả kết nối có thể đi tới máy chủ từ cùng một địa chỉ nội bộ. Do đó tùy chọn <code>conexiones_por_ip</code> phải được giữ ở mức 0.</li>
 </ul>
+<p>Để quản trị từ một máy khác: trong <code>datos/servidor.conf</code>, đặt <code>remota = si</code> và <code>remota_interfaz = 0.0.0.0</code>; để mật khẩu vào <code>datos/datos_servidor/clave_administracion.txt</code>; bỏ dấu thăng ở dòng của cổng 47830 trong <code>docker-compose.yml</code>, rồi chạy lại <code>docker compose up -d</code>. Tùy cách mạng của Docker được thiết lập, máy chủ có thể thấy mọi người đều có cùng một địa chỉ: khi đó <code>remota_ips</code> không có tác dụng và một lần khóa vì sai mật khẩu ảnh hưởng đến tất cả.</p>
 
 <h2 id="synology">12. Trên NAS Synology</h2>
 <h3>Với Container Manager</h3>
@@ -420,16 +423,42 @@ a { color: #9fd0ff; }
 <li><code>temporada</code> đọc trạng thái và danh sách sự kiện. <code>temporada lanzar cargamento 30</code> phát động sự kiện đó trong ba mươi phút; không ghi số phút thì dùng số phút trong dữ liệu. <code>temporada programar cerco_puerto 21:30</code> hẹn nó vào giờ đó theo đồng hồ của bạn, và phía sau bạn có thể thêm số phút. <code>temporada parar</code> kết thúc sự kiện đang diễn ra, còn <code>temporada quitar</code> hủy các sự kiện đã lên lịch.</li>
 </ul>
 <h3>Đường phố chung giữa người chơi: ghi chú, tiếng vọng, chợ cá, bản tin và mùa</h3>
-<p>Từ bản 1.8.3, máy chủ quản lý năm thứ mà mọi người chơi cùng chia sẻ. Mỗi thứ được bật hoặc tắt trong cấu hình, ở mục Đường phố, chợ và mùa, và được áp dụng ngay mà không cần khởi động lại.</p>
+<p>Từ bản 1.8.3, máy chủ quản lý năm thứ, và từ bản 1.8.9 là sáu, mà mọi người chơi cùng chia sẻ. Mỗi thứ được bật hoặc tắt trong cấu hình, ở mục Đường phố, chợ và mùa, và được áp dụng ngay mà không cần khởi động lại.</p>
 <ul>
 <li>Ghi chú: người chơi để lại tại chỗ mình đứng một ghi chú gồm một hoặc hai câu chọn từ một danh sách cố định, như Cẩn thận: cảnh sát hoặc Chỗ trốn tốt; không có văn bản tự do. Ai đi ngang qua gần đó sẽ nghe thấy và đánh giá nó. Ghi chú tự hết hạn sau hai ngày, mỗi người chơi chỉ có vài ghi chú, và những ghi chú bị nhiều người đánh giá xấu sẽ biến mất.</li>
 <li>Tiếng vọng: nơi một người chơi gục ngã sẽ còn lại trong vài phút một tiếng vọng cho biết chuyện gì đã xảy ra với họ: một người chơi khác, cảnh sát, nước, một tai nạn hay đường phố.</li>
 <li>Chợ cá nhận đơn đặt hàng: một người chơi đặt mua đồ vật hoặc hàng hóa với một mức giá, và người khác hoàn thành đơn đó dù hai người không cùng lúc trực tuyến.</li>
+<li>Việc nhờ giữa người chơi, từ bản 1.8.9: trong chợ cá, một người chơi nhờ làm một việc trong danh sách và để tiền công làm tiền đặt cọc; người khác nhận và làm, rồi người trả tiền xác nhận.</li>
 <li>Bản tin kinh tế: giá ở chợ đen của mọi người phụ thuộc vào những gì mỗi người bán ra, và mỗi thứ Hai trong game, đài phát thanh lậu đọc bản tin.</li>
 <li>Các sự kiện theo mùa: do bạn phát động, từ bảng điều khiển hoặc bằng lệnh <code>temporada</code>. Các sự kiện có sẵn là một vòng vây ở cảng, một chuyến hàng cần chặn, một lễ hội có tiền thưởng cho các chuyến giao hàng, một cuộc đột kích ban đêm và một cuộc đình công xe buýt. Đài phát thanh lậu thông báo khi chúng bắt đầu và khi kết thúc, và chúng có tác dụng thật: trong một vòng vây, mức truy nã của cảnh sát tăng nhanh hơn; chuyến hàng thuộc về người đầu tiên chặn được nó, ngay bên cạnh nó; trong lễ hội, các công việc trong danh sách được trả thêm tiền thưởng.</li>
 </ul>
 <p>Cần trò chơi bản 1.8.3 trở lên: máy chủ thông báo là mình có những thứ này, và mỗi trò chơi cho biết nó có hiểu chúng không. Trò chơi bản cũ hơn không nhận được gì từ những thứ này, trừ các thông báo của đài phát thanh lậu và bản tin, được gửi tới như một thông báo bình thường. Những gì cần thiết, gồm các câu, các mặt hàng và các sự kiện, nằm trong thế giới của trò chơi ở một mục không tính vào dấu vân tay, nên không làm thay đổi thế giới của máy chủ; nếu thiếu, máy chủ dùng bản có sẵn mà nó mang theo.</p>
 <p>Máy chủ kiểm tra mọi thứ. Ghi chú chỉ được chứa các câu trong danh sách, và mỗi tài khoản chỉ bỏ phiếu một lần. Tiếng vọng chỉ được chứa các nguyên nhân trong danh sách, mỗi người chơi một tiếng vọng mỗi hai mươi giây, và nguyên nhân «một người chơi khác» chỉ máy chủ mới được ghi. Ở chợ cá, máy chủ thu tiền đặt cọc theo sổ sách tiền của chính nó, kiểm tra mặt hàng, số lượng và giá, rồi thực hiện trao đổi một lần duy nhất: tiền lấy từ khoản đặt cọc và không bao giờ được tạo ra từ hư không, còn những gì người hoàn thành đơn giao ra sẽ được trả lại cho họ nếu không hợp lệ. Chuyến hàng chỉ có thể bị chặn khi đứng ngay bên cạnh nó.</p>
+<h4>Việc nhờ giữa người chơi</h4>
+<p>Máy chủ không thể biết ai đó đã giao một gói hàng hay đã canh một cơ sở hay chưa, nên thứ nó giữ là tiền và các thời hạn. Theo mặc định, tính bằng giờ thực:</p>
+<ul>
+<li>Một việc chờ 48 giờ để có người nhận. Nếu không ai nhận, hoặc nếu người đăng rút lại trước đó, tiền đặt cọc được trả lại nguyên vẹn.</li>
+<li>Người nhận có 24 giờ để làm. Trong lúc đó không thể rút việc. Nếu người đó không làm, tiền đặt cọc được trả lại nguyên vẹn.</li>
+<li>Khi người đó báo đã xong, người trả tiền có 72 giờ để xác nhận hoặc từ chối. Bị từ chối một lần, việc được làm tiếp với thời hạn mới; đến lần thứ hai, việc đóng lại và tiền đặt cọc được trả lại.</li>
+<li>Nếu không trả lời, việc được giải quyết theo <code>encargos_sin_respuesta</code>: <code>paga</code>, là mặc định; <code>devuelve</code>, hoặc <code>mitad</code>. Một việc đã được nhận sẽ được giải quyết theo cài đặt lúc nhận.</li>
+<li>Mỗi người chơi có thể đăng ba việc và nhận hai việc, từ 100 đến 50.000 euro. Các con số này, các thời hạn và danh sách những việc có thể nhờ đi kèm với thế giới của trò chơi và được thay đổi bằng trình chỉnh sửa mod.</li>
+</ul>
+<p>Thời gian máy chủ dừng quá mười phút được cộng thêm vào các thời hạn. Với <code>encargos_jugadores = no</code>, không đăng và không nhận thêm được nữa, và những việc đang có sẽ kết thúc theo đúng thời hạn của chúng. Số tiền nhận được tuân theo <code>lonja_tope_hora</code>.</p>
+<p>Tiền không bao giờ tự sinh ra hay được trả hai lần: việc rời khỏi danh sách và khoản thanh toán được ghi trong cùng một lần lưu, và mỗi khoản thanh toán có số riêng, được ghi chờ cho đến khi nhân vật đã nhận tiền được lưu lại. Nếu kết nối bị ngắt giữa chừng, khoản đó được gửi lại và không bị tính tiền lần nữa. Điều này đúng khi máy chủ quản lý tiền, với <code>economia = si</code>; với <code>no</code>, số tiền mỗi người mang theo do trò chơi của người đó báo, như trong mọi thứ khác.</p>
+<p>Trò chơi bản cũ hơn 1.8.9 không nhận được gì từ những thứ này, trừ những việc được giao cho chính người chơi đó: họ thấy nó như một hợp đồng của cộng đồng, đúng như trước đây, và nhận rồi trả tiền như mọi khi. Các hợp đồng đã lưu tự chuyển thành việc nhờ khi khởi động.</p>
+<h3 id="remota">Quản trị máy chủ từ một máy khác</h3>
+<p>Từ phiên bản 1.8.10, có thể điều hành một máy chủ mà không cần ngồi vào máy của nó, theo hai cách: từ Bảng điều khiển máy chủ trên bất kỳ máy Windows nào có trò chơi, và từ một trình duyệt. Cả hai làm được như nhau. Mặc định là tắt.</p>
+<p>Để bật trên máy của máy chủ:</p>
+<ol>
+<li>Đặt mật khẩu quản trị, dài ít nhất mười hai ký tự. Nó không phải mật khẩu của người chơi. Trên Windows: bảng điều khiển, menu Máy chủ, Mật khẩu quản trị từ xa. Trên Linux: <code>python3 -m servidor --clave-administracion</code>. Không cần lệnh: để một tệp <code>clave_administracion.txt</code> chứa mật khẩu vào thư mục dữ liệu; máy chủ nhận lấy rồi xóa tệp.</li>
+<li>Đặt tùy chọn <code>remota</code> thành si và <code>remota_interfaz</code> thành 0.0.0.0. Trong bảng điều khiển, chúng nằm ở Cấu hình, thẻ Quản trị từ xa, và có hiệu lực mà không cần khởi động lại. Nếu bạn sửa <code>servidor.conf</code> bằng tay, hãy khởi động lại máy chủ.</li>
+<li>Xem nhật ký: nó sẽ ghi rằng quản trị từ xa đã mở, cổng (mặc định là 47830) và mã vân tay chứng chỉ. Hãy ghi lại mã vân tay.</li>
+<li>Mở cổng đó, TCP, trong tường lửa của máy.</li>
+</ol>
+<p><strong>Từ bảng điều khiển Windows:</strong> Control+T, Thêm, rồi nhập địa chỉ và cổng của máy chủ. Lần đầu, bảng điều khiển hiện mã vân tay: hãy so với mã bạn đã ghi. Nếu một ngày nào đó mã thay đổi, bảng điều khiển dừng lại trước khi gửi mật khẩu và báo cho bạn. Mật khẩu có thể được lưu, mã hóa bằng tài khoản Windows của bạn, hoặc nhập mỗi lần. Đóng cửa sổ đó không làm dừng máy chủ.</p>
+<p><strong>Từ một trình duyệt:</strong> mở <code>https://</code>, địa chỉ, dấu hai chấm và 47830. Trình duyệt sẽ cảnh báo rằng nó không biết chứng chỉ này, vì chính máy chủ đã tạo ra nó: hãy so mã vân tay SHA-256 với mã trong nhật ký trước khi tiếp tục.</p>
+<p>Với <code>remota_permisos</code>, bạn quyết định từ bên ngoài được làm mọi việc, chỉ điều hành người chơi hay chỉ xem. Với <code>remota_ips</code>, những địa chỉ nào được chấp nhận. Sau năm lần sai mật khẩu liên tiếp, địa chỉ đó phải chờ mười lăm phút. Mọi việc đã làm được ghi trong <code>auditoria.txt</code>, ở thư mục dữ liệu.</p>
+<p>Đừng mở cổng này trên router nếu không cần. Để quản trị từ ngoài nhà, tốt hơn là dùng mạng riêng ảo hoặc đường hầm SSH. Ai có mật khẩu với quyền làm mọi việc thì làm chủ máy chủ: hãy dùng một câu dài mà bạn không dùng ở bất kỳ nơi nào khác.</p>
 
 <h2 id="versiones">17. Chơi cùng các phiên bản khác nhau của trò chơi</h2>
 <p>Những người chơi sử dụng các phiên bản trò chơi khác nhau đều có thể chơi cùng nhau trên máy chủ của bạn. Không ai bị đuổi ra ngoài chỉ vì dùng bản cũ hơn hay mới hơn: một người chơi chỉ bị từ chối do phiên bản nếu bạn chủ động yêu cầu điều đó qua tùy chọn phiên bản tối thiểu. Và từ thời điểm đó, mọi người chơi đều được đồng bộ công bằng nhất có thể.</p>
@@ -698,6 +727,14 @@ a { color: #9fd0ff; }
 <li>Tôi muốn bắt đầu lại từ đầu: dừng máy chủ và xóa hoặc di chuyển thư mục dữ liệu đi nơi khác. Thư mục mới sẽ được tạo khi khởi động lại kèm chứng chỉ mới.</li>
 <li>Để yêu cầu trợ giúp hãy lưu nhật ký: trong bảng điều khiển nhấn Control+G. Nhật ký không chứa thông tin cá nhân nào ngoại trừ tên người chơi, và địa chỉ IP nếu bạn đã bật <code>registro_ip</code>.</li>
 </ul>
+<h3>Tôi không vào được phần quản trị từ xa</h3>
+<ul>
+<li>Nhật ký của máy chủ cho biết vì sao nó không mở: thiếu mật khẩu, cổng đang bị chiếm hoặc không có chứng chỉ.</li>
+<li>Nếu nó mở ở 127.0.0.1, chỉ truy cập được từ chính máy đó: hãy đổi <code>remota_interfaz</code>.</li>
+<li>Nếu bạn quên mật khẩu, hãy đặt mật khẩu khác từ máy của máy chủ, giống như lần đầu. Nó có hiệu lực ngay.</li>
+<li>Nếu báo quá nhiều lần thử, hãy chờ số phút được nêu; khởi động lại máy chủ cũng gỡ bỏ lần khóa.</li>
+<li>Nếu bảng điều khiển báo mã vân tay đã thay đổi, đừng tiếp tục cho đến khi biết vì sao: một chứng chỉ mới hoặc một bản sao lưu được khôi phục làm nó thay đổi.</li>
+</ul>
 
 <h2 id="privacidad">23. Những gì máy chủ lưu giữ</h2>
 <ul>
@@ -706,10 +743,12 @@ a { color: #9fd0ff; }
 <li>Địa chỉ mạng của người kết nối chỉ được ghi vào nhật ký và chỉ hiển thị trong bảng điều khiển nếu bạn đặt <code>registro_ip = si</code>. Mặc định là không.</li>
 <li>Tin nhắn trò chuyện không bao giờ được lưu lại, kể cả tin nhắn trên các kênh nhập vai. Dòng giới thiệu hồ sơ cá nhân của mỗi người chơi được lưu cùng tài khoản của họ và sẽ bị xóa khi tài khoản bị xóa.</li>
 <li>Từ radio trên phương tiện chỉ có tên viết tắt của kênh phát thanh trò chơi truyền qua máy chủ và không được lưu lại.</li>
-<li>Từ bản 1.8.3, đường phố chung giữa người chơi: các ghi chú, các đơn ở chợ cá cùng tiền đặt cọc và hàng chờ giao, giá ở chợ đen và các sự kiện theo mùa được lưu trong dữ liệu của máy chủ, và vẫn còn sau khi khởi động lại hay mất điện. Mỗi ghi chú mang tên người để lại nó, và tự xóa khi hết hạn. Tiếng vọng của những người gục ngã chỉ tồn tại trong bộ nhớ và không được lưu lại.</li>
+<li>Từ bản 1.8.3, đường phố chung giữa người chơi: các ghi chú, các đơn ở chợ cá cùng tiền đặt cọc và hàng chờ giao, từ bản 1.8.9 là việc nhờ giữa người chơi, các khoản tiền chưa nhận và số việc mỗi người đã hoàn thành và đã trả tiền, giá ở chợ đen và các sự kiện theo mùa được lưu trong dữ liệu của máy chủ, và vẫn còn sau khi khởi động lại hay mất điện. Mỗi ghi chú mang tên người để lại nó, và tự xóa khi hết hạn. Tiếng vọng của những người gục ngã chỉ tồn tại trong bộ nhớ và không được lưu lại.</li>
 <li>Từ bản 1.8.6, khi nội dung trực tuyến được bật: bản kiểm toán các lần tất toán của từng người chơi (nguồn, số đã khai, số được chấp nhận, số bị cắt và các bất thường), tự xóa sau số ngày của <code>auditoria_dias</code>; và, trong tài khoản của họ, sổ cái của phần riêng tư: các cơ sở kinh doanh riêng họ đã mua, các nhiệm vụ của Chuyện của thành phố đã nhận thưởng, các bất thường của họ và số tiền bị giữ lại. Các cảnh riêng tư đang diễn ra được lưu để có thể khôi phục sau khi mất kết nối.</li>
 <li>Mật khẩu tham gia nếu bạn sử dụng được ghi trong <code>servidor.conf</code>: đừng chia sẻ tệp đó cho người khác.</li>
 <li>Nếu bạn vận hành máy chủ mở cho người lạ, bạn chịu trách nhiệm về dữ liệu của họ: hãy thông báo cho bạn bè và xóa tài khoản của bất kỳ ai yêu cầu. Thao tác thực hiện bằng nút Xóa tài khoản trên thẻ Tài khoản trong bảng điều khiển hoặc bằng lệnh <code>borrarcuenta</code> kèm tên người chơi.</li>
+<li><code>administracion.json</code>: bản tóm tắt của mật khẩu quản trị từ xa, từ đó không thể suy ra mật khẩu. Nó không nằm trong các bản sao lưu.</li>
+<li><code>auditoria.txt</code>: những việc người quản trị làm, kèm ngày giờ. Không có mật khẩu, và không có địa chỉ mạng trừ khi bạn đặt <code>registro_ip</code> thành si.</li>
 </ul>
 
 <h2 id="contenido">24. Những gì ngoại tuyến mà chơi được trực tuyến: hồ sơ nội dung</h2>
@@ -782,7 +821,7 @@ a { color: #9fd0ff; }
 <li><strong>Điện thoại sống động: danh bạ và ứng dụng</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại: Thông báo, hộp thư thoại và cài đặt điện thoại.</li>
 <li><strong>Các bằng lái và kỳ thi của chúng</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở trường dạy lái xe và câu lạc bộ bắn súng.</li>
 <li><strong>Mười ba nghề có thể chơi</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở mỗi nơi làm việc; việc mờ ám thì từ điện thoại.</li>
-<li><strong>Thể thao và các giải đấu của phòng tập</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở phòng tập, các bãi biển và chuồng ngựa.</li>
+<li><strong>Thể thao, các giải đấu của phòng tập và săn bắn ở khu săn</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở phòng tập, các bãi biển, chuồng ngựa và chòi của khu săn.</li>
 <li><strong>Các mục tiêu cuộc đời</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Mục tiêu sống của bạn.</li>
 <li><strong>Việc thuê nhà</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở các sân bay, nhà ga, Quảng Trường Lớn, Bãi biển Playa Dorada và các bến tàu.</li>
 <li><strong>Gia đình của nhân vật chính</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Gia đình của bạn, và ở các thị trấn nơi họ sống.</li>
@@ -803,7 +842,7 @@ a { color: #9fd0ff; }
 <li><strong>Đời sống thành phố và kinh tế các khu phố</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Khắp thành phố; mua sắm qua mạng thì trên điện thoại.</li>
 <li><strong>Mười ba công việc mờ ám</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại và ở từng nơi.</li>
 <li><strong>Trộm nhà</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Trộm một ngôi nhà.</li>
-<li><strong>Dưới đáy xã hội</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Thế giới ngầm.</li>
+<li><strong>Thế giới ngầm và săn trộm</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6, thay đổi ở bản 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Thế giới ngầm; chợ đen đồ săn ở tiệm cầm đồ, buôn lậu, quán rượu và chòi của khu săn.</li>
 <li><strong>Tám Câu chuyện của thành phố</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Nhiệm vụ hiện có.</li>
 <li><strong>Bảy nhiệm vụ của Chiếc thùng phiếu</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.6. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Trên điện thoại, Nhiệm vụ hiện có.</li>
 <li><strong>Các phi vụ được chuẩn bị, các vụ làm ăn mờ ám và các đơn hàng</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.3. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở những nơi trên đường phố và trên điện thoại.</li>
@@ -835,6 +874,14 @@ a { color: #9fd0ff; }
 <li><strong>Lái tự động GPS trên tàu thuyền và máy bay</strong>: chơi được trực tuyến. Phiên bản: 1.8.6, thay đổi ở bản 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Khi cầm lái hoặc điều khiển, phím Y.</li>
 <li><strong>Cài đặt máy chủ ngay trong trò chơi, dành cho quản trị viên</strong>: chơi được trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trên điện thoại, Trực tuyến, Cài đặt máy chủ.</li>
 <li><strong>Cộng đồng của một máy chủ: liên minh, báo chí, quỹ tương trợ, người đỡ đầu, hợp đồng và đấu giá</strong>: chơi được trực tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Trên điện thoại, Trực tuyến, Đường phố.</li>
+<li><strong>Ao nuôi vỗ béo: cá giống, thức ăn, bệnh tật và thu hoạch</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở chợ cá và quầy hải sản.</li>
+<li><strong>Lò hun khói và cá đóng hộp</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở quầy hải sản, chợ cá và một cơ sở của bạn có bếp.</li>
+<li><strong>Rừng và gỗ: khu đất rừng, đốn cây và xưởng cưa</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở hợp tác xã nông nghiệp.</li>
+<li><strong>Các hầm mộ của nghĩa trang và những gì lấy ra từ đó</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở nghĩa trang; đồ tìm được thì mang đến bảo tàng hoặc tiệm cầm đồ.</li>
+<li><strong>Đấu quyền trái phép và tố giác chúng</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ban đêm, ở quán rượu và bãi rã xe; tố giác thì ở đồn cảnh sát.</li>
+<li><strong>Chăn nuôi ở trang trại, tổ ong và cuộc sống đồng quê</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở hợp tác xã Villaseca, Trang trại của bạn; nhà nghỉ đồng quê thì ở menu của một ngôi nhà của bạn trong làng.</li>
+<li><strong>Mặt trái của nông thôn: kẻ trộm gia súc, lợn rừng và tội phạm ở vùng quê</strong>: trực tuyến, trong một cảnh riêng tư. Phiên bản: 1.8.9. Hồ sơ tối thiểu: nhập vai đầy đủ. Vào từ đâu: Ở hợp tác xã Villaseca, Trang trại của bạn; tố giác thì ở đồn Dân Binh.</li>
+<li><strong>Giỏ hàng ở cửa hàng quần áo và mua đồ ăn từ trong xe</strong>: chơi được trực tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: cơ bản. Vào từ đâu: Ở các cửa hàng quần áo, và khi đi xe đến gần một quán ăn có quầy bán qua cửa xe.</li>
 <li><strong>Chế độ xây dựng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.4. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong chế độ xây dựng. Lý do: việc xây dựng làm thay đổi bản đồ của mọi người; trên máy chủ thì không thể.</li>
 <li><strong>Thời tiết và độ dài của ngày</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.3. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong Tùy chọn, thời tiết và độ dài của ngày. Lý do: thời gian và giờ giấc do đồng hồ chung của máy chủ quyết định.</li>
 <li><strong>Thế giới dần dần mở ra</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi bắt đầu một ván chơi. Lý do: trên máy chủ, thế giới nguyên vẹn dành cho tất cả mọi người.</li>
@@ -842,6 +889,7 @@ a { color: #9fd0ff; }
 <li><strong>Các khu phố của băng nhân vật của bạn</strong>: chỉ ngoại tuyến. Phiên bản: 1.7.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, Các địa bàn. Lý do: các khu phố thuộc về băng của người chơi, và do máy chủ điều hành.</li>
 <li><strong>Xe cứu thương</strong>: chỉ ngoại tuyến. Phiên bản: 1.7.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi bị thương ngã xuống. Lý do: ai gục ngã trên máy chủ thì do máy chủ giải quyết.</li>
 <li><strong>Các khoản vay, thuế và thế chấp</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.1. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở ngân hàng. Lý do: tiền ngân hàng do máy chủ quản lý, và ngân hàng không cho vay.</li>
+<li><strong>Tiền gửi có kỳ hạn của ngân hàng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở ngân hàng. Lý do: tiền trong ngân hàng do máy chủ quản lý, và ở đó không có tiền gửi có kỳ hạn: ngân hàng chỉ giữ tiền, nhận gửi và cho rút.</li>
 <li><strong>Dừng hiện tại trong khi bạn du hành đến thời đại khác</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.5. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi du hành sang thời đại khác. Lý do: đồng hồ của máy chủ không dừng lại vì bất kỳ ai.</li>
 <li><strong>Lái xe trên đường giữa các địa phương</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.6. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở một lối ra khỏi địa phương, khi cầm lái. Lý do: trên máy chủ, chuyến đi giữa các địa phương là như nhau cho mọi người và con đường của mỗi người thì không ai khác thấy: bạn vẫn đi đường như mọi khi, nhưng không lái từng cây số một.</li>
 <li><strong>Xuống xe khám phá trên đường đi</strong>: không áp dụng trực tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên đường lộ, phím F. Lý do: đi kèm với việc lái xe trên đường lộ, vốn không chơi trực tuyến.</li>
@@ -854,6 +902,17 @@ a { color: #9fd0ff; }
 <li><strong>Marli, bà lang ở Fuentefría, và những bùa hộ thân của bà</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong căn chòi của Marli, trên đỉnh núi Fuentefría. Lý do: các bùa hộ thân của bà thay đổi việc người khác nhìn thấy bạn, việc họ bắn trúng bạn và vận may của bạn, mà trên máy chủ thì máy chủ phải phân xử điều đó như nhau cho mọi người. Căn chòi, các buổi xem bói và bùa hộ thân của bà được chơi trong ván của bạn, ngoại tuyến.</li>
 <li><strong>Câu chuyện «Bí mật của những đứa trẻ mất tích»</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong căn chòi của Marli, khi bật tùy chọn Những câu chuyện có chủ đề nhạy cảm. Lý do: là câu chuyện dành cho một nhân vật chính, với những quyết định làm thay đổi Marli và Fuentefría, mà trên máy chủ thì thế giới là của mọi người. Chơi trong ván của bạn, ngoại tuyến.</li>
 <li><strong>Những giao dịch bẩn: kẻ nằm vùng trong đồn cảnh sát, luật sư của băng, chủ sòng bạc và các phi vụ nhắm vào cảnh sát</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.7. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, mục Giao dịch bẩn; và ở sòng bạc, cuộc hẹn với kẻ cầm trịch. Lý do: thay đổi lúc cảnh sát xuất quân, các cuộc đột kích, chứng cứ và phiên tòa, còn trên máy chủ thì cảnh sát và công lý là của tất cả mọi người. Chúng diễn ra trong ván chơi của bạn, không cần kết nối.</li>
+<li><strong>Cảnh sát bơi đuổi theo bạn</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.10. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi nhảy xuống nước lúc cảnh sát đang đuổi, với tùy chọn Bị truy đuổi dưới nước. Lý do: trên máy chủ có cảnh sát chung, các xe tuần tra và xuồng máy do máy chủ điều khiển. Tính năng này chơi trong ván của riêng bạn, ngoại tuyến.</li>
+<li><strong>Các vụ đột nhập nhà và cướp cửa hàng</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.10. Hồ sơ tối thiểu: không có. Vào từ đâu: Tự xuất hiện giữa các biến cố đường phố, với tùy chọn Đột nhập nhà và cướp cửa hàng. Lý do: các sự vụ ngoài phố và phần thưởng diễn ra trong ván của mỗi người, còn trên máy chủ thì tiền do máy chủ phân xử. Tính năng này chơi trong ván của riêng bạn, ngoại tuyến.</li>
+<li><strong>Mũ trùm mặt và mặt nạ</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.10. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở các cửa hàng quần áo và kho buôn lậu, và trên điện thoại, Phi vụ và nghề nghiệp, Hóa trang và đồng phục. Lý do: nhân chứng, tin đồn và cách mỗi khu phố nghĩ về bạn là của riêng ván chơi của bạn. Tính năng này chơi trong ván đó, ngoại tuyến.</li>
+<li><strong>Bị một băng đảng bắt cóc</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.10. Hồ sơ tối thiểu: không có. Vào từ đâu: Chỉ xảy ra nếu một băng đảng căm ghét bạn; đồ bị lấy thì xem trên điện thoại, Đường phố và cảnh sát. Lý do: việc bị giam giữ làm đồng hồ chạy nhanh tới, mà trên máy chủ đồng hồ là của chung. Tính năng này chơi trong ván của riêng bạn, ngoại tuyến.</li>
+<li><strong>Sân sau nhà bạn</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.10. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong menu của một căn nhà bạn sở hữu, với tùy chọn Sân sau nhà bạn. Lý do: trồng, tưới và thu hoạch đều tốn thời gian, mà trên máy chủ đồng hồ là của chung. Tính năng này chơi trong ván của riêng bạn, ngoại tuyến.</li>
+<li><strong>Dọn nhà</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Trong menu của một căn nhà của bạn, với tùy chọn Dọn nhà. Lý do: mỗi việc nhà mất một số phút, mà trên máy chủ thì đồng hồ là của chung mọi người. Chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Những nơi không cho bạn vào khi trông nhếch nhác</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Ở cửa các nhà hàng sang trọng, tiệm kim hoàn và những nơi khác, với tùy chọn riêng. Lý do: nó đi cùng quần áo bị bẩn và mòn dần, thứ không được tính trên máy chủ. Chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Những gì của bạn khi bạn ở trong tù</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi ra tù, và trong Tùy chọn, Những gì của bạn khi bạn ở trong tù. Lý do: trên máy chủ, việc bắt giữ do máy chủ xử lý và không có án tù tính theo ngày. Chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Dỡ vật liệu ở công trình của bạn bằng phím X</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi cầm lái, cạnh công trình của bạn, bằng phím X. Lý do: trên máy chủ không có chế độ xây dựng, vì xây dựng làm thay đổi bản đồ của mọi người. Chế độ này chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Khi kết thúc buổi hẹn: đi tiếp cùng nhau, đưa về hoặc chào tạm biệt</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Khi buổi hẹn kết thúc. Lý do: trên máy chủ không có hẹn hò với những người trong đời sống xã hội của bạn. Chơi trong ván của bạn, ngoại tuyến.</li>
+<li><strong>Cuộc sống trong nhà: anh chị em, cơn thèm ăn khi mang thai và lời rủ của người yêu</strong>: chỉ ngoại tuyến. Phiên bản: 1.8.9. Hồ sơ tối thiểu: không có. Vào từ đâu: Trên điện thoại, Gia đình của bạn. Lý do: trên máy chủ không có con cái và cũng không sống chung: gia đình của bạn ở trong ván của bạn, ngoại tuyến.</li>
 </ul>
 <!-- PARIDAD:FIN -->
 <h3>Chức thị trưởng trực tuyến</h3>
@@ -932,6 +991,7 @@ a { color: #9fd0ff; }
 <li>Các giá trị:<ul>
 <li><code>auto</code>: theo hệ điều hành: nếu là tiếng Tây Ban Nha thì dùng tiếng Tây Ban Nha; nếu không thì dùng tiếng Anh, hoặc ngôn ngữ hệ thống nếu có bản dịch.</li>
 <li><code>es</code>: Español.</li>
+<li><code>de</code>: Deutsch.</li>
 <li><code>en</code>: English.</li>
 <li><code>pl</code>: Polski.</li>
 <li><code>pt</code>: Português do Brasil.</li>
@@ -1145,6 +1205,96 @@ a { color: #9fd0ff; }
 <ul>
 <li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h3>Quản trị từ xa</h3>
+<p>Điều hành máy chủ này từ bảng điều khiển Windows trên máy khác hoặc từ trình duyệt. Mặc định là tắt.</p>
+<h4>Quản trị từ xa: <code>remota</code></h4>
+<p>Khi bật (si), có thể điều hành máy chủ từ bảng điều khiển Windows trên máy khác và từ trình duyệt, qua một cổng riêng. Ngoài ra cần có mật khẩu: đặt từ bảng điều khiển, bằng --clave-administracion, hoặc để vào thư mục dữ liệu một tệp clave_administracion.txt chứa mật khẩu, máy chủ sẽ đọc rồi xóa tệp đó. Không có mật khẩu thì không mở.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>no</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Cổng của quản trị từ xa: <code>remota_puerto</code></h4>
+<p>Đây không phải cổng của trò chơi. Chỉ mở trên router nếu bạn thật sự muốn quản trị từ ngoài mạng của mình. Với 0, hệ thống mỗi lần chọn một cổng trống, chỉ có ích để thử nghiệm.</p>
+<ul>
+<li>Một số nguyên từ 0 đến 65535.</li>
+<li>Mặc định: <code>47830</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Địa chỉ lắng nghe của quản trị từ xa: <code>remota_interfaz</code></h4>
+<p>Với 127.0.0.1, là mặc định, chỉ truy cập được từ chính máy này. Với 0.0.0.0, truy cập được từ mọi máy kết nối tới được máy này, và khi đó luôn được mã hóa, dù trò chơi không mã hóa. Cũng có thể dùng địa chỉ của riêng một trong các kết nối mạng của bạn.</p>
+<ul>
+<li>Một đoạn văn bản tối đa 60 ký tự.</li>
+<li>Mặc định: <code>127.0.0.1</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Trang web quản trị: <code>remota_web</code></h4>
+<p>Khi bật (si), ngoài bảng điều khiển Windows còn dùng được mọi trình duyệt, bằng cách mở https, dấu hai chấm, hai dấu gạch chéo, rồi địa chỉ và cổng của quản trị từ xa. Khi tắt (no), chỉ dùng bảng điều khiển.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Được làm gì từ bên ngoài: <code>remota_permisos</code></h4>
+<p>Những gì người vào bằng mật khẩu có thể làm. Việc kiểm tra diễn ra trên máy chủ, không phải trên trang web hay bảng điều khiển.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>todo</code>: mọi việc làm được từ bảng điều khiển trên chính máy của máy chủ.</li>
+<li><code>moderar</code>: người chơi, lệnh cấm, thông báo, lời mời, đường phố, lưu và sao lưu; không gồm tùy chọn, quản trị viên, xóa tài khoản, lệnh nhập tay, dừng hay khởi động lại.</li>
+<li><code>ver</code>: chỉ xem: trạng thái, người chơi, tài khoản và nhật ký.</li>
+</ul></li>
+<li>Mặc định: <code>todo</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Các địa chỉ được phép quản trị: <code>remota_ips</code></h4>
+<p>Các địa chỉ mạng, hoặc cả mạng như 192.168.1.0/24, phân tách bằng dấu phẩy. Những địa chỉ khác không được trả lời. Từ chính máy này thì lúc nào cũng được. Để trống thì bất kỳ ai có mật khẩu.</p>
+<ul>
+<li>Một đoạn văn bản tối đa 600 ký tự.</li>
+<li>Mặc định: trống.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số lần sai mật khẩu liên tiếp trước khi khóa: <code>remota_intentos</code></h4>
+<p>Được nhập sai mật khẩu bao nhiêu lần từ cùng một địa chỉ trước khi địa chỉ đó bị từ chối trong một lúc.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 50.</li>
+<li>Mặc định: <code>5</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút bị khóa: <code>remota_bloqueo_minutos</code></h4>
+<p>Lần khóa đó kéo dài bao lâu.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 1440.</li>
+<li>Mặc định: <code>15</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số phút không làm gì trước khi đóng phiên: <code>remota_sesion_minutos</code></h4>
+<p>Sau khoảng thời gian này mà không đụng đến gì thì phải nhập lại mật khẩu. Việc tự làm mới không được tính. Trang web báo trước hai phút và cho phép tiếp tục.</p>
+<ul>
+<li>Một số nguyên từ 5 đến 1440.</li>
+<li>Mặc định: <code>30</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giờ tối đa của một phiên: <code>remota_sesion_horas</code></h4>
+<p>Dù đang được sử dụng, đến mức này vẫn phải nhập lại mật khẩu.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 168.</li>
+<li>Mặc định: <code>12</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số yêu cầu mỗi phút từ cùng một địa chỉ: <code>remota_peticiones</code></h4>
+<p>Những yêu cầu vượt mức này không được xử lý. Mở cùng lúc bảng điều khiển và trang web cũng còn xa mới tới mức này.</p>
+<ul>
+<li>Một số nguyên từ 60 đến 6000.</li>
+<li>Mặc định: <code>300</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Số giây giữa hai lần cập nhật những gì đang hiện: <code>remota_refresco</code></h4>
+<p>Bao lâu bảng điều khiển và trang web hỏi tình trạng máy chủ một lần. Số càng lớn thì càng ít dùng đường truyền.</p>
+<ul>
+<li>Một số nguyên từ 1 đến 60.</li>
+<li>Mặc định: <code>5</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h3>Đấu người chơi với người chơi (PvP)</h3>
@@ -1597,6 +1747,24 @@ a { color: #9fd0ff; }
 <ul>
 <li>Các giá trị: si (bật) hoặc no (tắt).</li>
 <li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Việc nhờ giữa người chơi: <code>encargos_jugadores</code></h4>
+<p>Với si, một người chơi có thể nhờ người khác làm một việc trong danh sách: giao một gói hàng, canh một cơ sở, lái xe trong một vụ cướp. Máy chủ thu tiền công ngay và giữ làm tiền đặt cọc; người chơi khác nhận và làm, rồi người nhờ xác nhận để người kia được trả tiền. Nếu không ai nhận, nếu không làm kịp hạn hoặc nếu rút lại trước khi có người nhận, tiền đặt cọc được trả lại nguyên vẹn. Cần phiên bản 1.8.9 của trò chơi trở lên. Với no, không đăng và không nhận thêm được nữa; những việc đang có sẽ kết thúc theo đúng thời hạn của chúng.</p>
+<ul>
+<li>Các giá trị: si (bật) hoặc no (tắt).</li>
+<li>Mặc định: <code>si</code>.</li>
+<li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
+</ul>
+<h4>Việc nhờ: nếu người trả tiền không trả lời: <code>encargos_sin_respuesta</code></h4>
+<p>Làm gì khi một người chơi nói đã làm xong một việc mà người nhờ không xác nhận cũng không từ chối kịp hạn, mặc định là 72 giờ. Với paga, người làm được trả tiền; với devuelve, tiền đặt cọc trở về với người nhờ; với mitad, mỗi người một nửa. Cả hai đều được báo. Một việc đã được nhận sẽ được giải quyết theo cài đặt lúc nhận.</p>
+<ul>
+<li>Các giá trị:<ul>
+<li><code>paga</code>: người làm được trả tiền.</li>
+<li><code>devuelve</code>: trả lại cho người nhờ.</li>
+<li><code>mitad</code>: mỗi người một nửa.</li>
+</ul></li>
+<li>Mặc định: <code>paga</code>.</li>
 <li>Được áp dụng ngay mà không cần khởi động lại máy chủ.</li>
 </ul>
 <h4>Cộng đồng người chơi: <code>comunidad_jugadores</code></h4>

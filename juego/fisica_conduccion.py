@@ -109,7 +109,7 @@ def mover(self, v, dt, t, actor=None, caida=None):
             if imp > 12:
                 herir(self, actor, imp * 0.6 * fg)
             self.app.vibrar(min(1.0, imp / 12.0), 0.6, 350)
-            self.decir(tr("¡Te estrellas contra una pared!") if s == "pared" else tr("Fin de la ciudad."))
+            self.decir(tr("¡Te estrellas contra una pared!") if s == "pared" else tr("Fin de la ciudad."), prioridad="urgente")
         v.vel = -v.vel * 0.25
         return
     v.x, v.y = nx, ny
@@ -183,9 +183,15 @@ def choques(self, v, actor=None, caida=None):
     if abs(v.vel) > 3:
         for p in self.personas:
             if (not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3
+                    and not getattr(p, "_aliado_alienigena", None)
                     and p.dist(v.x, v.y) < 2.3 and abs(posicion(self, v)[2] - posicion(self, p)[2]) <= 2.5):
-                self.son("golpe", xy=(p.x, p.y))
                 pasajero = actor is not None or VD.chofer_npc(self, v)
+                if not pasajero and self.cfg["atropello_escena"]:
+                    # Una sola fuente de daño. La escena añade el desplazamiento y el botín.
+                    impacto = realismo_npc.impacto if self.cfg["atropellos_realistas"] else None
+                    self.vc_atropellar(v, p, impacto=impacto)
+                    continue
+                self.son("golpe", xy=(p.x, p.y))
                 if not realismo_npc.impacto(self, p, v, responsable=not pasajero):
                     if pasajero:
                         self.herir_por_otro(p, abs(v.vel) * 8, actor if actor is not None else VD.conductor(self, v))

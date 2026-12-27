@@ -13,6 +13,7 @@ protagonistas hombres y mujeres. En un servidor en línea no hay uniformes.
 Los números y las frases (sección disfraces_uniformes) y los uniformes, con dónde se compran o se cogen, qué puertas
 abren y quién te cala (uniformes), están en data/datos/golpes_oficios.json.
 """
+from . import pacifismo
 import math
 import random
 
@@ -74,6 +75,8 @@ class Disfraces:
 
     def dis_puesto(self):
         u = uniforme(self.dis()["puesto"]) if activo(self) else None
+        if u and pacifismo.activo(self) and not self.dis_legitimo(u):
+            return None
         if u and u.get("policia") and self.cfg["disfraz_policia"] == "no":
             return None                                          # el disfraz de policía, apagado en Opciones (suplantacion.py, 1.8.4)
         return u if u and u["id"] in self.dis()["tienes"] else None
@@ -92,6 +95,9 @@ class Disfraces:
         d = self.dis()
         u = uniforme(ident)
         if not u or ident not in d["tienes"]:
+            return
+        if pacifismo.activo(self) and not self.dis_legitimo(u):
+            pacifismo.avisar(self)
             return
         d["puesto"] = ident
         d["sospecha"] = 0.0
@@ -220,6 +226,8 @@ class Disfraces:
         d = self.dis()
 
         def entrar():
+            if pacifismo.avisar(self):
+                return
             app.cerrar(m)
             hoy = d.setdefault("almacen", {})
             if hoy.get(l.id) == self.dia:
@@ -275,6 +283,8 @@ def opciones_lugar(p, l):
                                                                        tr("Abre la puerta de servicio de: {t}.").format(t=", ".join(u.get("abre") or [])))))
         if l.tipo in (u.get("robar_en") or []):
             def robar(u=u):
+                if pacifismo.avisar(p):
+                    return
                 if random.random() * 100 < AJ("robar_prob") * p._dis_factor():
                     p.son("go_descubierto", cat="interfaz")
                     p.decir(quien_es(AJ.frase("frases_robar_mal", uniforme=u["nombre"])), True)
@@ -295,6 +305,8 @@ def menu_movil(p):
 
     def ops():
         lista = []
+        if not activo(p):                                        # sin uniformes, solo con qué taparse la cara (mascaras.py)
+            return p.sis.mascaras.opciones_movil(lambda: m.refrescar(False))
         if d["puesto"]:
             lista.append(Opcion(tr("Quitarte {u}").format(u=uniforme(d["puesto"])["nombre"] if uniforme(d["puesto"]) else ""), lambda: (p.dis_quitar(), m.refrescar(False)),
                                  ayuda=tr("Te quitas el uniforme que llevas puesto y vuelves a tu ropa de siempre.")))
@@ -308,6 +320,6 @@ def menu_movil(p):
                                     tr("Abre la puerta de servicio de: {t}. Te puede calar: {q}.").format(t=", ".join(u.get("abre") or []), q=C.lista_txt(C.textos(u.get("calan"))))))
         if not lista:
             lista.append(Opcion(tr("No tienes ningún uniforme"), ayuda=tr("Se compran en las tiendas de ropa o se cogen del vestuario del personal de algunos sitios.")))
-        return lista
+        return lista + p.sis.mascaras.opciones_movil(lambda: m.refrescar(False))
     m = Menu(app, tr("Disfraces y uniformes"), ops)
     app.abrir(m)

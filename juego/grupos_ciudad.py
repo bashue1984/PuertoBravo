@@ -18,6 +18,7 @@ import math
 import random
 
 from .ajustes import Ajustes
+from .gente import saludos_de_la_hora
 from .crimen_memoria import pares, huecos, may, activo_aqui
 
 AJ = Ajustes("grupos_ciudad_ajustes", {
@@ -140,8 +141,9 @@ class GruposCiudad:
     def gr_frase(self, g):
         t = self.gr_tramo(self.gr_opinion(g["id"]))
         frase = huecos(AJ.frase("frases_" + t), "h", grupo=g["nombre"], Grupo=may(g["nombre"]))
-        if t in ("respeto", "aprecio") and g.get("frases_saludo"):
-            frase += " " + random.choice(g["frases_saludo"])
+        saludos = saludos_de_la_hora(g.get("frases_saludo") or (), self.reloj // 60 % 24) if t in ("respeto", "aprecio") else []
+        if saludos:
+            frase += " " + random.choice(saludos)
         return frase
 
     # ------------------------------------------------------------------ cada segundo

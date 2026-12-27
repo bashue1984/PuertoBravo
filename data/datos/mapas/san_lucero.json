@@ -246,7 +246,8 @@
       "nombre": "Mercado de Abastos",
       "tipo": "tienda",
       "vende": [
-        "pienso"
+        "pienso",
+        "semillas"
       ],
       "bloque": [
         1,
@@ -452,6 +453,7 @@
     },
     {
       "id": "sl_bocateria",
+      "ventanilla": true,
       "nombre": "Bocatería Campus",
       "tipo": "comida",
       "carta": "bocateria",
@@ -485,7 +487,9 @@
         "botiquin",
         "pienso",
         "walkman",
-        "escaner"
+        "escaner",
+        "camara_fotos",
+        "pinturas"
       ],
       "bloque": [
         4,

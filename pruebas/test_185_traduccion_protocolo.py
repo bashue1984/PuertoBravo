@@ -15,7 +15,7 @@ PROTOCOLO = ("Bearer", "PB1-", "Authorization", "x-api-key", "x-goog-api-key", "
 # minúsculas (un código, un prefijo, unas siglas técnicas) tiene que quedarse igual en todos los idiomas, o mejor, no pasar
 # por tr(). Si añades una que se dice al jugador, ponla aquí.
 MOSTRADAS = {"  GRABADA", "A {casa}", "A {d}, {que}", "A {l}.", "ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ", "DJ: {nombre}", "GPS: {n}",
-             "{v:.1f} GB", "F1"}
+             "{v:.1f} GB", "{n} KB", "F1"}
 
 
 def _catalogos():

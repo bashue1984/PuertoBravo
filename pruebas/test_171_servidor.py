@@ -68,7 +68,7 @@ def test_el_servidor_se_escribe_con_la_gramatica_de_python_3_8_y_solo_con_la_bib
     carpeta = os.path.dirname(nucleo.__file__)
     de_serie = {"asyncio", "binascii", "hashlib", "hmac", "json", "math", "os", "random", "secrets", "time", "sqlite3", "html", "textwrap", "ssl", "shutil",
                 "subprocess", "base64", "zlib", "sys", "signal", "threading", "datetime", "zipfile", "struct", "socket", "argparse", "tempfile", "glob",
-                "io", "re", "traceback", "logging", "platform", "getpass", "collections", "functools", "itertools", "contextlib", "errno", "stat"}
+                "io", "re", "traceback", "logging", "platform", "getpass", "collections", "functools", "itertools", "contextlib", "errno", "stat", "ipaddress", "unicodedata"}
     archivos = glob.glob(os.path.join(carpeta, "*.py"))
     assert len(archivos) >= 10
     for ruta in archivos:

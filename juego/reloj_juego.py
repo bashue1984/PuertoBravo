@@ -37,19 +37,19 @@ def avanzar(self, dt):
         if self.lluvia and r < 0.4:
             self.lluvia = False
             self.son("pajaro", cat="ambiente")
-            self.decir(tr("Deja de llover."))
-        elif not self.lluvia and r < 0.08:
+            self.decir(tr("Deja de llover."), prioridad="secundario")
+        elif not self.lluvia and r < 0.08 and not self.sis.fases.seco():
             self.lluvia = True
             self.son("trueno", cat="ambiente")
-            self.decir(tr("Empieza a llover. El asfalto mojado alarga las frenadas."))
+            self.sis.avisos_voz.corto(tr("Empieza a llover. El asfalto mojado alarga las frenadas."), prioridad="secundario")
         # las horas del día también se oyen
         h = hora % 24
         if h == 7:
             self.son("gallo" if self.mundo.tipo != "mar" else "gaviota", cat="ambiente", vol=0.6)
-            self.decir(tr("Amanece."))
+            self.decir(tr("Amanece."), prioridad="secundario")
         elif h == 21:
             self.son("buho" if self.mundo.tipo != "mar" else "sirena_barco", cat="ambiente", vol=0.5)
-            self.decir(tr("Anochece."))
+            self.decir(tr("Anochece."), prioridad="secundario")
         elif h == 0 and self.mundo.tipo != "mar":
             self.son("campanadas", cat="ambiente", vol=0.5)
 

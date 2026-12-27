@@ -126,6 +126,8 @@ class Charla:
             return
         if familia_cuidados.protegido(self, q):
             return familia_cuidados.menu_persona(self, q)
+        if self.sis.gente_conocida.hablar(q):                    # alguien que conoces y te has cruzado (gente_conocida.py)
+            return
         f = ficha(q)
         if f["ofendido"]:
             self.son("rechazo", cat="interfaz")

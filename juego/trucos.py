@@ -26,6 +26,8 @@ en mochila.py, la búsqueda en combate.py, el combustible en combustible.py...).
 al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los conocidos, los negocios) está en
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
+from .entidades import Objeto
+from . import credito_estudios
 from .i18n import tr
 from . import ediciones_frente, mejoras_inventario, trucos_armas
 import random
@@ -43,6 +45,7 @@ from . import combustible, baterias_truco
 from . import direccion_negocios as DN
 from . import vehicle_conversion, seleccion_robo, epocas
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
+from . import pacifismo, acompanantes_comunidad
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -77,6 +80,18 @@ TIPOS = {
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
     "inventario_epocas": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
+    "herramientas_indestructibles": (I, "solo"),
+    "armas_limpias": (I, "solo"),
+    "silenciadores_duraderos": (I, "solo"),
+    "proteccion_duradera": (I, "solo"),
+    "ropa_duradera": (I, "solo"),
+    "traje_sigilo_inagotable": (I, "solo"),
+    "disfraces_duraderos": (I, "solo"),
+    "sin_bano": (I, "solo"),
+    "sin_averias_locales": (I, "solo"),
+    "casas_limpias": (I, "solo"),
+    "maquinaria_duradera": (I, "solo"),
+    "material_aficiones": (I, "solo"),
     "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
     "negocios_preferidos": (I, "solo"),
@@ -89,6 +104,11 @@ TIPOS = {
     "dar_chaleco": (A, "amigos"), "mochila_grande": (A, "amigos"), "dar_objeto_valor": (M, "amigos"), "dar_sustancias": (M, "amigos"),
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
+    "excluir_placas": (I, "solo"),
+    "trabajar_buscado": (I, "solo"),
+    "omitir_despiste": (I, "solo"),
+    "teletransporte_acompanantes": (I, "solo"),
+    "laboratorio_ultra": (I, "solo"),
     # salud, cuerpo y habilidades
     "curar": (A, "servidor"), "llenar_necesidades": (A, "servidor"), "invencible": (I, "personaje"), "sin_necesidades": (I, "servidor"), "sin_suciedad": (I, "solo"),
     "concentracion_infinita": (I, "solo"), "espiritu_vampiro": (I, "amigos"), "espiritu_letal": (I, "amigos"), "crecer_con_bajas": (I, "amigos"),
@@ -136,6 +156,18 @@ TRUCOS_MUNDO = frozenset((
     "policias_rebeldes", "guerras_persistentes", "vehiculos_delincuentes",
     "fuego_propagable", "vida_personajes", "negocios_personajes", "noticias_mundo",
     "envejecimiento_instantaneo",
+))
+# Suspende los efectos, incluso si ya estaban elegidos o se comparten con el
+# núcleo. No se modifica la lista guardada ni se bloquean las herramientas.
+TRUCOS_OFENSIVOS = frozenset((
+    "eliminar_al_contacto", "devolver_disparos", "robar_agresores", "robar_objetivo",
+    "espiritu_letal", "espiritu_vampiro", "armas_gimnasio", "armas_arrojadizas",
+    "atropellos_letales", "vehiculos_aliados", "detonar_vehiculo_al_tocar", "choque_explosivo",
+    "minas", "minas_vehiculos", "minas_teletransporte", "obstaculos_jugador",
+    "colocar_pinchos", "colocar_barrera", "explotar_fijado", "eliminar_hostiles",
+    "hacer_mio", "vender_vehiculo", "convertir_vehiculo", "limpiar_robados",
+    "despejar_civiles", "limpiar_trafico", "laboratorio_ultra", "plaga_instantanea", "envejecimiento_instantaneo",
+    "conquistar_barrio", "conquistar_todos", "llamar_banda",
 ))
 DONDE = ("solo", "amigos", "personaje", "servidor")
 # Los niveles de trucos que puede dejar un servidor (su opción permitir_trucos) y los «donde» que valen con cada uno.
@@ -249,6 +281,8 @@ class Trucos:
         """Permiso nativo de la fuente; no cambia según el cuerpo controlado."""
         if not self.cfg["permitir_trucos"]:
             return tr("Los trucos están apagados. Se activan en Opciones, Trucos, Permitir trucos.")
+        if t is not None and t.get("id") in TRUCOS_OFENSIVOS and pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         if getattr(self.app, "enlace", None) is not None:
             return tr("Mientras se entra en un servidor no hay trucos.")
         if getattr(self, "en_servidor", False):
@@ -324,6 +358,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "sin_bano":
+            self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
         if ident in ("progreso_protegido", "fusion_armadura"):
@@ -661,19 +697,27 @@ class Trucos:
             return False
         if self.sis.rutinas_vehiculos.rechazar(o):
             return True
+        # La F a distancia también pide la llave o propone el turno antes de tocar el vehículo.
+        if self.sis.vehiculo_puerta.al_entrar(o):
+            return True
+        pacifico = pacifismo.activo(self)
+        autorizado = self._vehiculo_autorizado(o)
+        if pacifico and not autorizado:
+            return pacifismo.avisar(self)
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
         self.sis.rutinas_vehiculos.desembarcar(o)
-        if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
+        if not pacifico and getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
         o.vel = 0.0
         self.j.x, self.j.y = self.mundo.punto_libre(o.x, o.y)
         self.objetivo = None
         self.son("teletransporte", cat="interfaz")
-        self._subir(o, not self.es_mio(o))
+        self._subir(o, not autorizado and not self.es_mio(o))
         self.trucos_usar()
-        self.decir(tr("Te subes a {nombre}.").format(nombre=o.nombre), True)
+        aviso = acompanantes_comunidad.reunir(self) if self.j.veh is o else ""
+        self.decir(tr("Te subes a {nombre}.").format(nombre=o.nombre) + aviso, True)
         return True
 
     def truco_en_vehiculo_al_sitio(self):
@@ -846,13 +890,14 @@ def _ir_al_objetivo(p):
     p.son("teletransporte", cat="interfaz")
     p.cruce_act = p.mundo.cruce(*p.pos())
     p.lugar_act = p.lugar_cercano(7)
-    return tr("Apareces en {nombre}.").format(nombre=nombre)
+    return tr("Apareces en {nombre}.").format(nombre=nombre) + acompanantes_comunidad.reunir(p)
 
 
 # ====================================================================== las acciones al momento
 def _a_dar_dinero(p, t):
     n = cantidad(t, 10000)
     p.j.dinero += n
+    credito_estudios.amortizar(p, n)
     p.son("dinero", cat="interfaz")
     return tr("Recibes {n} euros. Llevas {d}.").format(n=n, d=p.j.dinero)
 
@@ -860,11 +905,11 @@ def _a_dar_dinero(p, t):
 def _a_dar_banco(p, t):
     n = cantidad(t, 50000)
     p.j.banco += n
+    credito_estudios.amortizar(p, n, banco=True)
     return tr("Entran {n} euros en tu cuenta. Tienes {b} en el banco.").format(n=n, b=p.j.banco)
 
 
 def _a_soltar_maletin(p, t):
-    from .entidades import Objeto
     n = max(1, cantidad(t, 1000))
     x, y = p.pos()
     o = Objeto("dinero", tr("Maletín con {n} euros").format(n=n), *p.mundo.punto_libre(x + 1.5, y))
@@ -932,8 +977,7 @@ def _a_objetos(clave, serie):
 
 
 def _a_dar_chaleco(p, t):
-    p.j.blindaje = 100.0
-    return tr("Te pones un chaleco nuevo: blindaje 100.")
+    return p.sis.proteccion.chaleco_nuevo()
 
 
 def _a_mochila_grande(p, t):
@@ -957,7 +1001,7 @@ def _a_limpiar_robados(p, t):
 def _a_curar(p, t):
     j = p.j
     j.salud = float(j.salud_max)
-    j.blindaje = max(j.blindaje, 100.0)
+    p.sis.proteccion.como_nueva()
     j.foco = 100.0
     j.animo = max(float(j.animo), 80.0)
     p.aguante = 100.0
@@ -1293,7 +1337,7 @@ def _a_cambiar_lluvia(p, t):
 
 
 def _a_todas_las_propiedades(p, t):
-    nuevas = [l.id for l in p.lugares.values() if l.tipo in ("casa", "negocio") and l.id not in p.j.propiedades and not p.sv_dueno(l)]
+    nuevas = [l.id for l in p.lugares.values() if l.tipo in ("casa", "negocio") and l.id not in p.j.propiedades and not p.sv_dueno(l) and not p.sis.casa_hijos.ocupada(l)]
     if not nuevas:
         raise _NoSePuede(tr("Ya son tuyas todas las casas y negocios."))
     p.j.propiedades.extend(nuevas)

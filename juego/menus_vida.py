@@ -1,6 +1,6 @@
 """Menús de la elección de personaje y de la vida honrada: oficina de empleo, academias y voluntariado."""
 from .i18n import tr
-from . import genero, reparto
+from . import genero, perfil_juego, reparto
 from .menus import EntradaTexto, Menu, Opcion
 from .trabajos import NOMBRE_TRABAJO
 from . import universidad, vida_honrada
@@ -9,7 +9,6 @@ from . import personajes_propios as PP
 from . import voces
 from . import menus_honrado as mh
 from . import vozgen
-from . import universidad
 from . import realismo as R
 
 DONDE = {"taxi": tr("un taxi"), "ambulancia": tr("una ambulancia"), "autobus": tr("un autobús"), "vigilante": tr("un coche patrulla"), "camion": tr("un camión"),
@@ -58,8 +57,9 @@ def elegir_personaje(app, infancia=False):
                       ayuda=tr("Le pones nombre y apellido, eliges si te hablan en masculino o en femenino, repartes ocho niveles entre las cuatro habilidades y escoges con qué empiezas.")))
     ops.append(Opcion(tr("Tus personajes guardados"), lambda: personajes_guardados(app, al_elegir=empezar if infancia else None),
                       ayuda=tr("Elige, crea, cambia o borra un personaje propio para futuras partidas. Los personajes que trae el juego no se pueden cambiar ni borrar.")))
+    ops.append(perfil_juego.opcion_al_empezar(app))
     ops.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
-    m = Menu(app, tr("Elige tu personaje"), ops, intro=tr("La historia es la misma para todos; cambian las ventajas con las que empiezas. Puedes crear tu personaje o elegir uno propio que hayas guardado."))
+    m = Menu(app, tr("Elige tu personaje"), ops, intro=tr("Cada personaje puede traer su propia historia y su propio sitio de inicio. Si no los trae, empiezas la historia de siempre. Puedes crear tu personaje o elegir uno propio que hayas guardado."))
     app.abrir(m)
 
 
@@ -442,6 +442,7 @@ def empleo(p, l):
         return f
     ops = [Opcion(tr('{nombre}: ocho horas, unos {int} euros').format(nombre=(nombre), int=(int(paga * p.mult_trabajo('jornada')))), (lambda c=clave, n=nombre, pg=paga, s=salud: p.jornada(c, n, pg, s)),
                   ayuda=tr("Trabajo sin vehículo: pasan ocho horas y cobras. Una jornada al día. Sube tu prestigio entre los vecinos.")) for clave, nombre, paga, salud in ((x["id"], x["nombre"], int(x.get("paga", 0)), float(x.get("salud", 0))) for x in p.datos.get("jornadas", []))]
+    ops += p.sis.turnos.opciones_empleo()                        # el turno de camarero, jugado en un bar (turnos_hosteleria.py)
     ops += [Opcion(tr('{nombre}: ocho horas, unos {int} euros. Para titulados').format(nombre=nombre, int=int(paga * p.mult_trabajo('jornada'))),
                    (lambda c=clave, n=nombre, pg=paga: p.jornada(c, n, pg, 0)),
                    ayuda=tr("Un trabajo que te abre tu título de la universidad. Una jornada al día, como las demás; cuenta como turno en el contrato fijo de tu grado."))

@@ -45,14 +45,14 @@ AJ = Ajustes("talleres", {
     "practica_buena": 2, "practica_mala": 0.5, "pista_mecanica": 60, "pista_aprendiz": 40, "pista_oficial": 75, "prestigio_mayor": 1, "prestigio_engano": 3,
     "pandillero_paga": 45, "pandillero_dano": 8, "desguace_pct": 60, "descuento_pct": 10, "prisa_promesa": 30,
     # tu taller
-    "piezas_pct": 35, "en_persona_pct": 130, "precios_bajos": 15, "precios_altos": 20, "piezas_tope": 6, "pieza_coste": 30,
+    "piezas_pct": 35, "en_persona_pct": 130, "precios_bajos": 15, "precios_altos": 20, "piezas_tope": 6, "piezas_reponer": 2, "pieza_coste": 30,
     "fama_inicial": 50, "fama_contento": 2, "fama_enfado": 3, "fama_mal": 2, "fama_baja": 1, "coches_fama": 70,
     "mecanico_sueldo": 70, "mecanico_rinde": 140, "mecanicos_max": 4, "mecanico_pct": 60,
-    "mejora_piezas_pct": 55, "propio_piezas_pct": 40,
+    "mejora_piezas_pct": 55, "propio_piezas_pct": 40, "tuneo_pct": 30,
     # la grúa
     "grua_averia_pct": 50, "paga_auxilio": 90, "prima_auxilio": 40, "paga_remolque": 120, "remolque_tuyo": 150,
     # restaurar
-    "chatarra_pct": 12, "restaurar_piezas_pct": 10, "restaurado_pct": 115, "concesionario_pct": 100,
+    "chatarra_pct": 38, "restaurar_piezas_pct": 12, "restaurado_pct": 115, "concesionario_pct": 100,
     # el lado oscuro
     "noche_desde": 22, "noche_hasta": 6, "repintar_precio": 400, "repintar_sin_cabina": 700, "calor_repintar": 6, "calor_sin_cabina": 9,
     "despiece_pct": 35, "calor_despiece": 8, "calor_exportar": 5, "exportar_quita": 3, "exportar_precio": 250, "calor_baja": 2,
@@ -125,10 +125,10 @@ AJ = Ajustes("talleres", {
 }, cero=("prima_bien", "prima_contento", "propina_max", "min_motor", "min_carretera", "min_diagnosis", "min_vista", "min_mal_diagnostico", "min_mal_paso",
          "min_herramienta", "min_explicar", "min_tarea", "min_pedir_pieza", "prob_tarea", "nota_mal_diagnostico", "nota_mal_paso", "nota_mala_herramienta",
          "nota_tarea", "practica_buena", "practica_mala", "prestigio_mayor", "prestigio_engano", "pandillero_dano", "descuento_pct", "piezas_pct",
-         "en_persona_pct", "precios_bajos", "precios_altos", "pieza_coste", "fama_contento", "fama_enfado", "fama_mal", "fama_baja", "mecanico_sueldo",
+         "en_persona_pct", "precios_bajos", "precios_altos", "pieza_coste", "piezas_reponer", "fama_contento", "fama_enfado", "fama_mal", "fama_baja", "mecanico_sueldo",
          "grua_averia_pct", "prima_auxilio", "remolque_tuyo", "restaurar_piezas_pct", "calor_repintar", "calor_sin_cabina", "calor_despiece",
          "calor_exportar", "exportar_quita", "exportar_precio", "calor_baja", "redada_calor", "redada_multa", "redada_prestigio", "noche_hasta",
-         "propio_piezas_pct", "mejora_piezas_pct", "pandillero_paga"))
+         "propio_piezas_pct", "mejora_piezas_pct", "pandillero_paga", "tuneo_pct"))
 
 CLASES_AVERIA = ("pequena", "grande", "chapa", "tractor", "tuneo", "propia", "restauracion", "domicilio", "campo")      # las dos últimas, a domicilio (1.8.4, mecanico_mas.py)
 PRUEBAS = ("motor", "carretera", "diagnosis", "vista")
@@ -208,9 +208,10 @@ def configurar(datos):
              "clase": d.get("clase") if d.get("clase") in CLASES_AVERIA else "pequena", "sintomas": _textos(d.get("sintomas")) or [str(d["nombre"])],
              "pruebas": [x for x in _textos(d.get("pruebas")) if x in PRUEBAS], "sonido": str(d.get("sonido") or ""),
              "codigo": str(d.get("codigo") or ""), "codigo_txt": str(d.get("codigo_txt") or ""), "vista": str(d.get("vista") or ""),
+             "sonido_vista": str(d.get("sonido_vista") or ""),
              "herramienta": str(d.get("herramienta") or ""), "pieza": str(d.get("pieza") or ""), "desmontar": desm, "montar": mont,
              "precio": max(0, int(_num(d.get("precio"), 50))), "minutos": max(5, int(_num(d.get("minutos"), 30))),
-             "requiere": str(d.get("requiere") or ""), "mejora": str(d.get("mejora") or "")}
+             "requiere": str(d.get("requiere") or ""), "mejora": str(d.get("mejora") or ""), "niveles": _niveles(d.get("niveles"))}
         AVERIAS.append(a)
         _AVERIA[a["id"]] = a
     HERRAMIENTAS.clear()
@@ -257,6 +258,25 @@ def activo(p):
 
 def averia(ident):
     return _AVERIA.get(ident)
+
+
+def _niveles(v):
+    """Lo que cambia en cada nivel de una mejora de tuneo: su pieza y, si los trae, su herramienta y sus pasos. Sin valor, todos iguales."""
+    out = []
+    for d in v if isinstance(v, list) else []:
+        if isinstance(d, dict):
+            out.append({"pieza": str(d.get("pieza") or ""), "herramienta": str(d.get("herramienta") or ""), "desmontar": [x for x in (_paso(y) for y in d.get("desmontar") or []) if x],
+                        "montar": [x for x in (_paso(y) for y in d.get("montar") or []) if x]})
+    return out
+
+
+def averia_nivel(a, n):
+    """El trabajo de tuneo para montar el nivel n (desde 1): con la pieza y los pasos de ese nivel, si los trae."""
+    niv = a.get("niveles") or []
+    if not niv:
+        return a
+    x = niv[max(0, min(len(niv), int(n)) - 1)]
+    return dict(a, pieza=x["pieza"] or a["pieza"], herramienta=x["herramienta"] or a["herramienta"], desmontar=x["desmontar"] or a["desmontar"], montar=x["montar"] or a["montar"])
 
 
 def herramienta(ident):

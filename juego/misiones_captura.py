@@ -185,6 +185,7 @@ def interactuar(p):
     if activos is None:
         activos = p._capturas_entregadas = {}
     activos[v._rv_id] = {"veh": v, "mapa": p.mundo.id, "lugar": l.id}
+    entrega_buscado(p, ms, v)
     mejorado = completo(v, p)
     humor = mejorado and bool(getattr(p.j, "trucos", {}).get("usos"))
     ms["captura_prima"] = ms.get("captura_prima", 0.) + prima(v, len(c["muertes"]), p)
@@ -225,9 +226,22 @@ def completo(v, p=None):
     return bool(claves) and all(sistemas.nivel(v, k) >= sistemas.niveles(k) for k in claves)
 
 
+def _intacto(v):
+    return (not v.muerto and v.salud >= v.salud_max and v.ardiendo < 0
+            and not any(getattr(v, k, False) for k in RV.BOOLEANOS))
+
+
+def entrega_buscado(p, ms, v):
+    """Se suma al completar el encargo, nunca al abandonarlo o repetirlo."""
+    if (not p.j.estrellas or ms.get("repeticion") or not p.truco("omitir_despiste")
+            or not _intacto(v) or not (ms["def"].get("recompensa") or {}).get("dinero")):
+        return
+    ms["captura_prima"] = ms.get("captura_prima", 0.) + .25
+    p.decir(tr("Entrega sin daños con la policía detrás. Al completar la misión ganarás un 25 % extra de la paga base."))
+
+
 def prima(v, muertos, p=None):
-    intacto = v.salud >= v.salud_max and not any(getattr(v, k, False) for k in RV.BOOLEANOS)
-    return (1. if intacto else .5) + (.5 if completo(v, p) else 0.) + .1 * min(3, muertos)
+    return (1. if _intacto(v) else .5) + (.5 if completo(v, p) else 0.) + .1 * min(3, muertos)
 
 
 def limpiar(p):

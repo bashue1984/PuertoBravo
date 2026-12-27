@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "I abre el inventario, M el teléfono y Mayúsculas M el portátil. Con {tecla} guardas el arma o vuelves a sacarla.": "I opens your inventory, M your phone and Shift M your laptop. Press {tecla} to holster or draw your weapon.",
+    "Invitar al núcleo: {nombre}": "Invite {nombre} to your core gang",
+    "Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.": "At 100 trust, this prisoner can leave their gang and join your core gang. They still serve their sentence and keep their belongings.",
+    "{nombre} se incorpora a tu núcleo leal.": "{nombre} joins your core gang.",
+    "Esa persona todavía no acepta incorporarse al núcleo.": "They are not ready to join your core gang yet.",
+    "Núcleo leal": "Core gang",
+    "Visita a Monteferro. Tabulador anuncia tu posición. Escape o Intro junto a una cancela te devuelve a la calle.": "Visiting Monteferro. Tab announces your position. Press Escape anywhere or Enter at a gate to return to the street.",
+    "Primero fuerza la puerta principal, al norte de las cancelas.": "First open the lock on the main door, north of the gates.",
+    "Forzar la cerradura": "Force the lock",
+    "Caja cerrada": "Locked cash box",
+    "Encuentras dos ganzúas en la taquilla.": "You find two lockpicks in the locker.",
+    "Espera a que termine el aislamiento.": "Wait until solitary confinement ends.",
+    "Si te ve un guardia, pierdes la conducta y se alarga la condena. Una ganzúa reduce el tiempo y el ruido. Flechas o Escape cancelan.": "If a guard spots you, you lose your good behaviour credit and face a longer sentence. A lockpick makes this faster and quieter. Press an arrow or Escape to cancel.",
+    "La taquilla está vacía.": "The locker is empty.",
+    "Entrada por la fuerza": "Forced entry",
+    "La ganzúa acelera la apertura. Sin ella haces más ruido. Flechas o Escape cancelan.": "A lockpick makes this faster and quieter. Press an arrow or Escape to cancel.",
+    "Taquilla de herramientas": "Tool locker",
+    "Comparte las protecciones compatibles que tengas activadas. Sus pertenencias siguen siendo suyas.": "They share any compatible protections you have enabled and keep their belongings.",
+    "Regalos voluntarios con la persona seleccionada": "Exchange gifts with the selected person",
+    "Ofrecer o aceptar un regalo requiere consentimiento y pertenencias reales. No es un robo.": "Both of you must agree to the gift. You can only give something you own.",
+    "La persona decide unirse si su afecto, amor o confianza ha llegado a cien. La familia conserva su relación familiar y las actividades siguen respetando la edad.": "They can join once affection, love or trust reaches 100. Family relationships and age limits still apply.",
+    "lealtad permanente": "permanent loyalty",
+    "Invita a personas que quieran unirse; consulta su lealtad y ofrece regalos voluntarios.": "Invite willing members, check their loyalty and offer gifts.",
+    "capacidades ilimitadas": "unlimited abilities",
+    "La persona acepta incorporarse al núcleo leal.": "They agree to join your core gang.",
+    "Invitar al núcleo a la persona seleccionada": "Invite the selected person to your core gang"
+  }
+}

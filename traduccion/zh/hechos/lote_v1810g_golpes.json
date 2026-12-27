@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "车窗关着，他们打不到你：车身替你挨了这几下。",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "选择是（默认），在你自己开启补货规则的修理厂，店长也会补修车用的零件货架，用修理厂的钱柜和公共钱柜付款，并计入进货的每日上限。选择否，零件由你自己订。",
+ "El encargado de tu taller pide también las piezas": "你修理厂的店长也会订零件",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "只针对徒手和近战武器的攻击，枪击不变。选择“车身保护你”（默认），车窗关着时，攻击会让车辆轻微受损，但打不到你。车窗开着，或者骑摩托车、开敞篷车时，停着不动就可能被打中。行驶中对方几乎总是打空。选择“保护更强”，对方更难打中，车辆也几乎不受损。选择“和步行一样”，你挨打的情况和走路时一样。",
+ "La primera vez que la chapa para un golpe": "车身第一次挡住攻击",
+ "Los golpes a mano contra tu vehículo": "对你车辆的近身攻击",
+ "Multiplicador de todo eso con «te protege más»": "选择“保护更强”时以上各项的倍数",
+ "Más despacio, fallan a veces.": "速度更慢时，有时会打空。",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "攻击伤害中由车辆承受的部分，从 0 到 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "车窗开着时打到你的概率",
+ "Si te atacan a golpes dentro de un vehículo": "在车里遭到近身攻击时",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "近身攻击必定打空的起始速度，单位为公里每小时",
+ "Y en una moto, una bicicleta o un descapotable": "骑摩托车、自行车或开敞篷车时",
+ "como a pie": "和步行一样",
+ "te protege la chapa": "车身保护你",
+ "te protege más": "保护更强"
+}

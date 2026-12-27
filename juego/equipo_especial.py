@@ -2,6 +2,8 @@
 import copy
 import math
 
+from . import traje_sigilo_estado as TS
+from . import armas_alienigenas, pacifismo
 from . import nucleo_estado as NE, nucleo_combate as NC
 import uuid
 
@@ -12,7 +14,7 @@ from . import defensa_propia as D, necesidades_npc as N, trucos_armas as A
 from . import justicia_npc as J
 from . import justicia_npc
 from . import reacciones_derrota as RD
-from . import trucos_robo
+from . import trucos_robo, retransmisiones
 from . import infancia_pertenencias as IP
 
 DATOS = (
@@ -42,6 +44,7 @@ def local(p):
 def registrar(p):
     if not local(p):
         return
+    armas_alienigenas.registrar(p)
     nuevas = [copy.deepcopy(a) for a in ARMAS if a["id"] not in p.armas_d]
     if not nuevas:
         return
@@ -134,6 +137,11 @@ def _autor(p, e):
     return p.j if e.get("jugador") and not e.get("cm_autor_npc") else e.get("autor") or e.get("cm_autor_npc")
 
 
+def responsabilidad_jugador(e):
+    """'jugador' conserva el bando y el alcance. Una orden sí comparte la responsabilidad."""
+    return bool(e.get("jugador", True) and (not e.get("cm_autor_npc") or e.get("orden_jugador") is True))
+
+
 def _amigos(p, e, q):
     if NE.unidos(p, _autor(p, e), q):
         return True
@@ -154,6 +162,12 @@ def _vehiculo_amigo(p, v, e):
 
 def vision(p, origen, destino):
     """Intersección exacta segmento/esfera; no muros ni alcances inventados."""
+    if destino is not None and TS.activo(p, destino):
+        return False
+    if destino is not None and destino is getattr(p.j, "veh", None) and TS.activo(p):
+        return False
+    if destino is p.j and retransmisiones.bajo_techo(p):
+        return False
     if not local(p) or inmune(p, origen):
         return True
     a, b = A.posicion(p, origen), A.posicion(p, destino)
@@ -216,7 +230,7 @@ def _herir(p, q, dano, e):
             if isinstance(e.get("autor"),Persona) and not e.get("jugador"):
                 D.recibir(p,e["autor"])
             p.danar_jugador(dano, (e["x"], e["y"]), atacante=e.get("autor"))
-        elif e.get("jugador"):
+        elif responsabilidad_jugador(e):
             p.danar_persona(q, dano)
         else:
             autor = e.get("autor")
@@ -228,6 +242,8 @@ def _herir(p, q, dano, e):
 
 
 def _afectar(p, e, dt):
+    if pacifismo.explosivo(p, e):
+        return
     if e.get("autor") is None and e.get("autor_id"):
         e["autor"] = resolver_fuente(p,e["autor_id"])
     tipo = e["tipo"]
@@ -254,13 +270,13 @@ def _afectar(p, e, dt):
         if tipo == "aturdidora":
             if not _protegido(p,q,"tapones_oidos"):
                 _denunciar(p, q, e)
-                _ley(p, q, e.get("jugador"))
+                _ley(p, q, responsabilidad_jugador(e))
                 s["aturdido"] = max(_num(s.get("aturdido")), 8.)
         elif not _protegido(p,q,"mascara_gas"):
             if tipo == "somnifero":
                 _denunciar(p, q, e)
                 if _num(s.get("dormido")) <= 0:
-                    _ley(p, q, e.get("jugador"))
+                    _ley(p, q, responsabilidad_jugador(e))
                 s["dormido"] = max(_num(s.get("dormido")), 15.)
             elif tipo in ("gas_doloroso", "gas_indoloro"):
                 _denunciar(p, q, e)
@@ -275,12 +291,14 @@ def _afectar(p, e, dt):
 
 
 def _denunciar(p, victima, e):
-    if not e.get("jugador"):
+    if not responsabilidad_jugador(e):
         justicia_npc.registrar(p, e.get("autor"), victima, tipo="equipo_especial",
                               evento=e.get("jn_evento"), testigo=e.get("jn_testigo", False))
 
 
 def estallar(p, proyectil):
+    if pacifismo.explosivo(p, proyectil):
+        return
     tipo = especial(p, proyectil.get("arma"))
     if tipo is None:
         return False
@@ -296,10 +314,6 @@ def estallar(p, proyectil):
         e["_risa_devuelto_jugador"] = True
     if proyectil.get("_risa_autor_ajeno") is True:
         e["_risa_autor_ajeno"] = True
-    if not e["jugador"]:
-        e["jn_evento"] = proyectil.get("jn_evento") or "equipo:" + uuid.uuid4().hex
-        e["jn_testigo"] = (proyectil.get("jn_testigo") is True if "jn_testigo" in proyectil
-                            else justicia_npc.observado(p, e["autor"], None))
     if isinstance(e["autor"],Persona):
         e["autor_id"] = fuente_id(e["autor"])
     elif isinstance(proyectil.get("autor_id"),str):
@@ -312,6 +326,12 @@ def estallar(p, proyectil):
                 e[clave] = proyectil[clave]
     if e.get("autor_id") and proyectil.get("cm_autor_npc") == e["autor_id"]:
         e["cm_autor_npc"] = e["autor_id"]
+        if proyectil.get("orden_jugador") is True:
+            e["orden_jugador"] = True
+    if not responsabilidad_jugador(e):
+        e["jn_evento"] = proyectil.get("jn_evento") or "equipo:" + uuid.uuid4().hex
+        e["jn_testigo"] = (proyectil.get("jn_testigo") is True if "jn_testigo" in proyectil
+                            else justicia_npc.observado(p, e["autor"], None))
     p.son("explosion" if tipo == "aturdidora" else "espray", xy=xyz[:2], ref=30 if tipo == "aturdidora" else 8, maxd=400 if tipo == "aturdidora" else 80)
     _afectar(p, e, .1)
     if tipo in ("humo", "somnifero", "gas_doloroso", "gas_indoloro"):
@@ -363,12 +383,15 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         # El aliado conserva el reparto de daño nativo, pero no inventa un acto
         # personal del protagonista. Se captura antes de una posible devolución.
         autor_cm = fuente_id(q) if jugador and isinstance(q, Persona) else None
+        orden = autor_cm is not None and (getattr(p, "orden_aliados", "") == "atacar" or
+                 getattr(destino, "tipo", None) == "policia" and
+                 (getattr(p, "orden_policia", False) or p.cfg["aliados_policia"] == "siempre"))
         risa_ajena = (autor_cm is not None or getattr(p, "_cm_autor_npc", None) is not None
                       or getattr(p, "_dano_aliado", None) is not None
                       or getattr(p, "_risa_autor_ajeno", False) is True)
         evento = "equipo:" + uuid.uuid4().hex
         visto = J.observado(p, q, destino)
-        if not jugador and especial(p, a["id"]) != "humo":
+        if (not jugador or autor_cm and not orden) and especial(p, a["id"]) != "humo":
             J.registrar(p, q, destino, tipo="equipo_especial", evento=evento, testigo=visto)
         if destino is p.j:
             with J.con_evento(p, evento, testigo=visto):
@@ -383,7 +406,7 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
         if destino is p.j and p.truco("devolver_disparos") and J.contexto(p, evento, trucos_robo.antes_de_devolver, p, q):
             devuelto_jugador = not jugador and not risa_ajena
             destino, jugador = q, True
-        defensa = D.iniciar(p, destino) if jugador else False
+        defensa = D.iniciar(p, destino) if jugador and (not autor_cm or orden) else False
         x, y, z = A.posicion(p,destino)
         p.explosiones.append({"t": .35+math.dist(A.posicion(p, q),(x,y,z))/45., "x": x,"y": y,"z": z,
                              "arma": a["id"],"radio": 8,"dano": 0,"jugador": bool(jugador),"autor": autor,
@@ -396,11 +419,13 @@ def turno_npc(p, q, dt, objetivo=None, jugador=False):
             p.explosiones[-1].update(autor_nucleo=miembro["id"], cuerpo_nucleo=NE.identidad(p, autor))
         if autor_cm is not None:
             p.explosiones[-1]["cm_autor_npc"] = autor_cm
+            if orden:
+                p.explosiones[-1]["orden_jugador"] = True
         if devuelto_jugador:
             p.explosiones[-1]["_risa_devuelto_jugador"] = True
         if risa_ajena:
             p.explosiones[-1]["_risa_autor_ajeno"] = True
-        if not jugador:
+        if not responsabilidad_jugador(p.explosiones[-1]):
             p.explosiones[-1].update(jn_evento=evento, jn_testigo=visto)
         p.son(a["sonido"], xy=(q.x,q.y), ref=8)
         s["recarga_npc"] = max(1.3,float(a["cadencia"]))
@@ -436,6 +461,8 @@ def cargar(p, d):
                 e["chaff_nucleo"] = bool(e["autor_id"]) and not e["jugador"] and f.get("chaff_nucleo") is True
                 if e["autor_id"] and f.get("cm_autor_npc") == e["autor_id"]:
                     e["cm_autor_npc"] = e["autor_id"]
+                    if f.get("orden_jugador") is True:
+                        e["orden_jugador"] = True
             if not e["jugador"] and e.get("autor_id"):
                 for clave in ("autor_nucleo", "cuerpo_nucleo"):
                     if isinstance(f.get(clave), str) and 0 < len(f[clave]) <= 128:

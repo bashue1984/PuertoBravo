@@ -117,6 +117,7 @@ a { color: #9fd0ff; }
 <li>F1: abra este guia. Control+H: explica o controle em que você está.</li>
 <li>Alt mais a letra sublinhada: acesse um controle na aba ou abra um menu.</li>
 <li>Tecla de aplicativos, ou Shift+F10, nas listas de jogadores e contas: ações no item selecionado.</li>
+<li>Control+T: conectar a um servidor remoto.</li>
 </ul>
 <h3>As configurações</h3>
 <ul>
@@ -126,6 +127,7 @@ a { color: #9fd0ff; }
 <li>Quase tudo é aplicado com o servidor em execução. Se você alterar algo que precisa ser reiniciado, como a porta ou a criptografia, o painel avisa e se oferece para reiniciar imediatamente.</li>
 <li>A configuração é salva em<code>servidor.conf</code>, um arquivo de texto com cada opção explicada, que você também pode alterar com o Bloco de Notas.</li>
 </ul>
+<p>No menu Servidor estão também a senha da administração remota e a auditoria, que diz quem mudou algo e quando.</p>
 <h3>Parando e fechando</h3>
 <ul>
 <li>Shift+F5 para o servidor: avisa os jogadores, salva tudo e os desconecta. Se houver pessoas, ele pergunta primeiro.</li>
@@ -257,6 +259,7 @@ a { color: #9fd0ff; }
 <li>Se você alterar a porta em<code>servidor.conf</code>, altere também os dois números no<code>ports</code>linha de<code>docker-compose.yml</code>.</li>
 <li>Com o Docker, todas as conexões podem chegar ao servidor a partir do mesmo endereço interno. É por isso que<code>conexiones_por_ip</code>opção deve permanecer em 0.</li>
 </ul>
+<p>Para administrá-lo de outro computador: em <code>datos/servidor.conf</code> coloque <code>remota = si</code> e <code>remota_interfaz = 0.0.0.0</code>; deixe a senha em <code>datos/datos_servidor/clave_administracion.txt</code>; tire o sinal # da linha da porta 47830 em <code>docker-compose.yml</code>, e repita <code>docker compose up -d</code>. Conforme estiver montada a rede do Docker, o servidor pode ver todo mundo com o mesmo endereço: então <code>remota_ips</code> não serve e um bloqueio por senhas erradas afeta todos.</p>
 
 <h2 id="synology">12. Em um Synology NAS</h2>
 <h3>Com Gerenciador de Contêineres</h3>
@@ -420,16 +423,42 @@ a { color: #9fd0ff; }
 <li><code>temporada</code> diz o estado e a lista de eventos. <code>temporada lanzar cargamento 30</code> lança esse evento durante trinta minutos; sem os minutos, os dos dados. <code>temporada programar cerco_puerto 21:30</code> deixa para essa hora do seu relógio, e depois você pode pôr os minutos. <code>temporada parar</code> acaba o que está em andamento, e <code>temporada quitar</code> cancela os programados.</li>
 </ul>
 <h3>A rua entre jogadores: notas, ecos, lonja, boletim e temporada</h3>
-<p>Desde a 1.8.3, o servidor cuida de cinco coisas que todos os jogadores compartilham. Cada uma se liga ou se desliga na configuração, em Rua, mercado e temporada, e se aplica sem reiniciar.</p>
+<p>Desde a 1.8.3, o servidor cuida de cinco coisas, e desde a 1.8.9 seis, que todos os jogadores compartilham. Cada uma se liga ou se desliga na configuração, em Rua, mercado e temporada, e se aplica sem reiniciar.</p>
 <ul>
 <li>As notas: um jogador deixa onde está uma nota feita com uma ou duas frases de uma lista fechada, como Cuidado: polícia ou Bom esconderijo; não há texto livre. Quem passa perto a ouve e a avalia. Elas expiram sozinhas em dois dias, cada jogador tem poucas, e as que vários avaliam mal desaparecem.</li>
 <li>Os ecos: onde um jogador cai fica por alguns minutos um eco que diz o que aconteceu com ele: outro jogador, a polícia, a água, um acidente ou a rua.</li>
 <li>A lonja de encomendas: um jogador pede objetos ou mercadorias a um preço, e outro as cumpre mesmo que não estejam conectados ao mesmo tempo.</li>
+<li>As encomendas entre jogadores, desde a 1.8.9: dentro da lonja, um jogador encomenda algo para fazer, de uma lista, e deixa o pagamento em depósito; outro aceita e faz, e quem paga confirma.</li>
 <li>O boletim econômico: os preços do mercado negro de todos dependem do que cada um vende, e toda segunda-feira do jogo a rádio pirata lê o boletim.</li>
 <li>Os eventos de temporada: quem os lança é você, pelo painel ou com o comando <code>temporada</code>. Os de fábrica são um cerco no porto, uma remessa para interceptar, uma festa com bônus nas entregas, uma batida à noite e uma greve de ônibus. A rádio pirata os anuncia ao começar e ao acabar, e eles têm efeito de verdade: num cerco, a busca da polícia sobe mais cedo; uma remessa fica com o primeiro que a intercepta, ao lado dela; numa festa, os trabalhos da lista pagam um bônus.</li>
 </ul>
 <p>É preciso o jogo 1.8.3 ou posterior: o servidor anuncia que tem isso, e cada jogo diz se sabe. A um jogo anterior não se manda nada disso, exceto os anúncios da rádio pirata e o boletim, que chegam a ele como um aviso dos de sempre. O que é necessário, as frases, os artigos e os eventos, vem no mundo do jogo numa seção que não entra na impressão digital, então não muda o mundo do servidor; se não vier, o servidor usa a cópia de fábrica que traz.</p>
 <p>O servidor valida tudo. As notas só levam frases da lista, e cada conta vota uma vez. Os ecos só levam causas da lista, um a cada vinte segundos por jogador, e a causa «outro jogador» só o servidor põe. Na lonja, o servidor cobra o depósito com seu próprio registro do dinheiro, confere o artigo, a quantidade e o preço, e faz a troca de uma só vez: o dinheiro sai do depósito e nunca é criado, e o que entrega quem cumpre é devolvido a ele se não valer. A remessa só é interceptada ao lado dela.</p>
+<h4>As encomendas entre jogadores</h4>
+<p>O servidor não pode saber se alguém levou um pacote ou vigiou um estabelecimento, então o que ele guarda é o dinheiro e os prazos. Por padrão, e em horas de verdade:</p>
+<ul>
+<li>Uma encomenda espera 48 horas até alguém aceitá-la. Se ninguém o fizer, ou se quem a deixou a retirar antes, o depósito volta inteiro.</li>
+<li>Quem a aceita tem 24 horas para fazê-la. Enquanto isso não pode ser retirada. Se não a fizer, o depósito volta inteiro.</li>
+<li>Quando diz que está feita, quem paga tem 72 horas para confirmá-la ou recusá-la. Recusada uma vez, volta para a rua com prazo novo; na segunda se encerra e o depósito volta.</li>
+<li>Se não responder, resolve-se como disser <code>encargos_sin_respuesta</code>: <code>paga</code>, que é o padrão; <code>devuelve</code>, ou <code>mitad</code>. Uma encomenda já aceita se resolve com o que estivesse definido ao aceitá-la.</li>
+<li>Cada jogador pode ter três publicadas e duas aceitas, de 100 a 50.000 euros. Estes números, os prazos e a lista do que se encomenda vêm com o mundo do jogo e se mudam com o editor de mods.</li>
+</ul>
+<p>O tempo em que o servidor estiver parado por mais de dez minutos se soma aos prazos. Com <code>encargos_jugadores = no</code> não se deixam nem se aceitam mais, e as que já existem terminam com seus prazos. O que se recebe respeita <code>lonja_tope_hora</code>.</p>
+<p>O dinheiro nunca é criado nem pago duas vezes: a encomenda sai da lista e o pagamento é anotado no mesmo salvamento, e cada pagamento leva seu número, que espera anotado até chegar o personagem salvo que o recebeu. Se a conexão cair no meio, ele é enviado de novo e não se recebe outra vez. Isto vale quando o servidor cuida do dinheiro, com <code>economia = si</code>; com <code>no</code>, quem diz o que cada um leva é o seu jogo, como em todo o resto.</p>
+<p>A um jogo anterior à 1.8.9 não se envia nada disso, salvo o que se encomenda a ele: ele o vê como um contrato da comunidade, que é o que eram, e o aceita e paga como sempre. Os contratos que estiverem salvos passam sozinhos a encomendas ao iniciar.</p>
+<h3 id="remota">Administrar o servidor de outro computador</h3>
+<p>Desde a versão 1.8.10 um servidor pode ser administrado sem entrar no computador dele, de duas maneiras: pelo Painel do servidor de qualquer Windows com o jogo, e por um navegador. As duas fazem o mesmo. Vem desligado por padrão.</p>
+<p>Para ligar isso no computador do servidor:</p>
+<ol>
+<li>Defina a senha de administração, de pelo menos doze letras. Não é a senha dos jogadores. No Windows: painel, menu Servidor, Senha da administração remota. No Linux: <code>python3 -m servidor --clave-administracion</code>. Sem comandos: deixe um arquivo <code>clave_administracion.txt</code> com a senha dentro, na pasta de dados; o servidor a lê e apaga o arquivo.</li>
+<li>Coloque a opção <code>remota</code> em si e <code>remota_interfaz</code> em 0.0.0.0. No painel estão em Configurações, aba Administração remota, e valem sem reiniciar. Se você mudar <code>servidor.conf</code> à mão, reinicie o servidor.</li>
+<li>Olhe o registro: ele dirá que a administração remota está aberta, a porta (47830 por padrão) e a impressão digital do certificado. Anote a impressão digital.</li>
+<li>Abra essa porta, TCP, no firewall do computador.</li>
+</ol>
+<p><strong>Pelo painel do Windows:</strong> Control+T, Adicionar, e escreva o endereço do servidor e a porta. Na primeira vez ele mostra a impressão digital: compare com a que você anotou. Se um dia ela mudar, o painel para antes de enviar a senha e avisa você. A senha pode ser salva, criptografada com a sua conta do Windows, ou digitada a cada vez. Fechar essa janela não para o servidor.</p>
+<p><strong>Por um navegador:</strong> abra <code>https://</code>, o endereço, dois-pontos e 47830. O navegador avisará que não conhece o certificado, porque foi feito pelo próprio servidor: compare a impressão digital SHA-256 com a do registro antes de continuar.</p>
+<p>Com <code>remota_permisos</code> você decide se de fora se pode fazer tudo, só moderar ou só olhar. Com <code>remota_ips</code>, de quais endereços se admite. Depois de cinco senhas erradas seguidas, esse endereço espera quinze minutos. Tudo o que se faz fica em <code>auditoria.txt</code>, na pasta de dados.</p>
+<p>Não abra esta porta no roteador se não precisar. Para administrar de fora de casa é melhor uma rede privada virtual ou um túnel de SSH. Quem tiver a senha com permissão para tudo manda no servidor: use uma frase longa que você não use em nenhum outro lugar.</p>
 
 <h2 id="versiones">17. Jogando com diferentes versões do jogo</h2>
 <p>Pessoas com diferentes versões do jogo podem jogar juntas no seu servidor. Ninguém leva chute por estar atrasado ou adiantado: alguém só é recusado por causa da sua versão se você pedir, com a versão mínima. E a partir daí, todos ficam o mais equilibrados possível.</p>
@@ -697,6 +726,14 @@ a { color: #9fd0ff; }
 <li>Quero começar do zero: pare o servidor e exclua ou afaste a pasta de dados. Um novo é criado na inicialização, com um novo certificado.</li>
 <li>Para pedir ajuda, salve o log: no painel, Control+G. Não contém nada pessoal, exceto os nomes dos jogadores e os endereços, se você ativou<code>registro_ip</code>.</li>
 </ul>
+<h3>Não consigo entrar na administração remota</h3>
+<ul>
+<li>O registro do servidor diz por que ela não se abre: falta a senha, a porta está ocupada ou não há certificado.</li>
+<li>Se estiver aberta em 127.0.0.1, só se chega do próprio computador: mude <code>remota_interfaz</code>.</li>
+<li>Se você esqueceu a senha, defina outra no computador do servidor, como na primeira vez. Vale na hora.</li>
+<li>Se disser tentativas demais, espere os minutos indicados; reiniciar o servidor também tira o bloqueio.</li>
+<li>Se o painel disser que a impressão digital mudou, não continue até saber por quê: um certificado novo ou um backup restaurado a mudam.</li>
+</ul>
 
 <h2 id="privacidad">23. O que o servidor guarda</h2>
 <ul>
@@ -705,10 +742,12 @@ a { color: #9fd0ff; }
 <li>O endereço de rede de quem se conecta só é gravado no log, e só é mostrado no painel, se você configurar<code>registro_ip = si</code>. Por padrão, não.</li>
 <li>As mensagens de bate-papo não são mantidas, nem mesmo as dos canais de dramatização. A linha de perfil que cada jogador escreve é, com sua conta, e é excluída com ela.</li>
 <li>Nos rádios dos veículos, apenas o nome abreviado de uma estação de jogo passa pelo servidor e não é mantido.</li>
-<li>Desde a 1.8.3, a rua entre jogadores: as notas, as encomendas da lonja com seus depósitos e suas entregas pendentes, os preços do mercado negro e os eventos de temporada são guardados nos dados do servidor, e sobrevivem a reinícios e quedas. Cada nota leva o nome de quem a deixou, e se apaga sozinha ao expirar. Os ecos dos que caem só vivem na memória e não são guardados.</li>
+<li>Desde a 1.8.3, a rua entre jogadores: as notas, as encomendas da lonja com seus depósitos e suas entregas pendentes, desde a 1.8.9 as encomendas entre jogadores, os pagamentos que faltam receber e quantas cada um cumpriu e pagou, os preços do mercado negro e os eventos de temporada são guardados nos dados do servidor, e sobrevivem a reinícios e quedas. Cada nota leva o nome de quem a deixou, e se apaga sozinha ao expirar. Os ecos dos que caem só vivem na memória e não são guardados.</li>
 <li>Desde a 1.8.6, com o conteúdo online ligado: a auditoria das liquidações de cada jogador (a fonte, o declarado, o aceito, o cortado e as anomalias), que se apaga sozinha passados os dias de <code>auditoria_dias</code>; e, na sua conta, o livro do privado: os negócios próprios que comprou, as missões das Histórias já recebidas, as suas anomalias e o retido. As cenas privadas em andamento são guardadas para poderem ser recuperadas após uma queda.</li>
 <li>A senha de entrada, se você usar uma, está escrita em<code>servidor.conf</code>: não compartilhe esse arquivo.</li>
 <li>Se você administra um servidor aberto a estranhos, você é responsável pelos dados deles: informe seu pessoal e exclua a conta de qualquer pessoa que solicitar. Isso é feito com o botão Excluir conta, na aba Contas do painel, ou com o botão<code>borrarcuenta</code>comando e o nome.</li>
+<li><code>administracion.json</code>: o resumo da senha de administração remota, do qual não se pode tirar a senha. Não vai nos backups.</li>
+<li><code>auditoria.txt</code>: o que faz quem administra, com a data. Sem senhas, e sem endereços de rede, salvo se você colocar <code>registro_ip</code> em si.</li>
 </ul>
 
 <h2 id="contenido">24. O que há sem conexão e se joga on-line: o perfil de conteúdo</h2>
@@ -781,7 +820,7 @@ a { color: #9fd0ff; }
 <li><strong>O celular vivo: contatos e aplicativos</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular: Notificações, a caixa postal e as configurações do celular.</li>
 <li><strong>As carteiras de habilitação e seus exames</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Na autoescola e no clube de tiro.</li>
 <li><strong>Os treze ofícios jogáveis</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Em cada lugar de trabalho; os sujos, pelo celular.</li>
-<li><strong>O esporte e as competições da academia</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Na academia, nas praias e na baia.</li>
+<li><strong>O esporte, as competições da academia e a caça na reserva</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.9. Perfil mínimo: role-play completo. Onde se entra: Na academia, nas praias, na baia e na cabana da reserva de caça.</li>
 <li><strong>As metas de vida</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Suas metas de vida.</li>
 <li><strong>Os aluguéis</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Nos aeroportos, nas estações, na Plaza Mayor, na Playa Dorada e nos cais.</li>
 <li><strong>A família do protagonista</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Sua família, e nas cidades onde vivem.</li>
@@ -802,7 +841,7 @@ a { color: #9fd0ff; }
 <li><strong>A vida da cidade e a economia dos bairros</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: Pela cidade; as compras pela internet, no celular.</li>
 <li><strong>Os treze trabalhos sujos</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular e em cada lugar.</li>
 <li><strong>Roubar casas</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Roubar uma casa.</li>
-<li><strong>Os subúrbios do crime</strong>: online, numa cena privada. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: role-play completo. Onde se entra: No celular, Submundo.</li>
+<li><strong>O submundo e a caça ilegal</strong>: online, numa cena privada. Versão: 1.8.6, mudou na 1.8.9. Perfil mínimo: role-play completo. Onde se entra: No celular, Submundo; o mercado negro da caça, nas lojas de penhores, o contrabando, a taverna e a cabana da reserva de caça.</li>
 <li><strong>As oito Histórias da cidade</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Missões disponíveis.</li>
 <li><strong>As sete missões de A urna</strong>: online, numa cena privada. Versão: 1.8.6. Perfil mínimo: role-play completo. Onde se entra: No celular, Missões disponíveis.</li>
 <li><strong>Os golpes planejados, as falcatruas e as encomendas</strong>: online, numa cena privada. Versão: 1.8.3. Perfil mínimo: role-play completo. Onde se entra: Nos lugares da rua e no celular.</li>
@@ -834,6 +873,14 @@ a { color: #9fd0ff; }
 <li><strong>O piloto automático do GPS em barcos e aeronaves</strong>: joga-se online. Versão: 1.8.6, mudou na 1.8.7. Perfil mínimo: básico. Onde se entra: No leme ou nos comandos, o Y.</li>
 <li><strong>As configurações do servidor pelo jogo, para quem o administra</strong>: joga-se online. Versão: 1.8.7. Perfil mínimo: básico. Onde se entra: No celular, On-line, Configurações do servidor.</li>
 <li><strong>A comunidade de um servidor: alianças, imprensa, fundo mútuo, padrinhos, contratos e leilões</strong>: joga-se online. Versão: 1.8.6. Perfil mínimo: básico. Onde se entra: No celular, On-line, A rua.</li>
+<li><strong>O tanque de engorda: alevinos, ração, doenças e colheita</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: No mercado de peixe e na peixaria.</li>
+<li><strong>O defumadouro e as conservas de peixe</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: Na peixaria, no mercado de peixe e num local seu com cozinha.</li>
+<li><strong>O bosque e a madeira: o lote florestal, o corte e a serraria</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: Na cooperativa do campo.</li>
+<li><strong>As criptas do cemitério e o que se tira delas</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: No cemitério; o achado, num museu ou numa loja de penhores.</li>
+<li><strong>As lutas clandestinas e como denunciá-las</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: À noite, nas tavernas e nos ferros-velhos; a denúncia, numa delegacia.</li>
+<li><strong>A pecuária da fazenda, as colmeias e a vida rural</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: Na cooperativa de Villaseca, Sua fazenda; a casa de campo, no menu de uma casa sua num povoado.</li>
+<li><strong>O lado ruim do campo: ladrões de gado, javalis e os crimes do campo</strong>: online, numa cena privada. Versão: 1.8.9. Perfil mínimo: role-play completo. Onde se entra: Na cooperativa de Villaseca, Sua fazenda; a denúncia, no quartel.</li>
+<li><strong>A cesta das lojas de roupas e a comida pelo carro</strong>: joga-se online. Versão: 1.8.9. Perfil mínimo: básico. Onde se entra: Nas lojas de roupas, e de carro junto a um lugar de comida com janela de serviço.</li>
 <li><strong>O modo construtor</strong>: só offline. Versão: 1.8.4. Perfil mínimo: nenhum. Onde se entra: No modo construtor. Por quê: construir muda o mapa de todos; num servidor não é possível.</li>
 <li><strong>O clima e a duração do dia</strong>: só offline. Versão: 1.8.3. Perfil mínimo: nenhum. Onde se entra: Em Opções, o clima e a duração do dia. Por quê: o tempo e a hora são ditados pelo relógio comum do servidor.</li>
 <li><strong>O mundo que se abre aos poucos</strong>: só offline. Versão: 1.8.5. Perfil mínimo: nenhum. Onde se entra: Ao começar uma partida. Por quê: num servidor o mundo está completo para todos.</li>
@@ -841,6 +888,7 @@ a { color: #9fd0ff; }
 <li><strong>Os bairros da sua gangue de personagens</strong>: só offline. Versão: 1.7.1. Perfil mínimo: nenhum. Onde se entra: No celular, Territórios. Por quê: os bairros pertencem às gangues dos jogadores, e o servidor os administra.</li>
 <li><strong>As ambulâncias</strong>: só offline. Versão: 1.7.1. Perfil mínimo: nenhum. Onde se entra: Ao cair ferid[o|a]. Por quê: quem cai num servidor é resolvido pelo servidor.</li>
 <li><strong>Os empréstimos, os impostos e as hipotecas</strong>: só offline. Versão: 1.8.1. Perfil mínimo: nenhum. Onde se entra: No banco. Por quê: o dinheiro do banco é administrado pelo servidor, e ele não empresta.</li>
+<li><strong>Os depósitos a prazo do banco</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: No banco. Por quê: o dinheiro do banco fica com o servidor, e ele não oferece depósitos a prazo: lá o banco guarda, deposita e saca.</li>
 <li><strong>Parar o presente enquanto você viaja a outra época</strong>: só offline. Versão: 1.8.5. Perfil mínimo: nenhum. Onde se entra: Ao viajar para outra época. Por quê: o relógio do servidor não para por ninguém.</li>
 <li><strong>Dirigir a estrada entre cidades</strong>: só offline. Versão: 1.8.6. Perfil mínimo: nenhum. Onde se entra: Numa saída da cidade, ao volante. Por quê: num servidor a viagem entre cidades é a mesma para todos e a estrada de cada um ninguém mais veria: pega-se a estrada como sempre, sem dirigi-la quilômetro a quilômetro.</li>
 <li><strong>Descer para explorar na estrada</strong>: não se aplica online. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na estrada, o F. Por quê: vem junto com dirigir a estrada, que não se joga online.</li>
@@ -853,6 +901,17 @@ a { color: #9fd0ff; }
 <li><strong>Marli, a curandeira de Fuentefría, e suas proteções</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na cabana de Marli, no alto do monte de Fuentefría. Por quê: as proteções dela mudam o quanto te veem, o quanto te acertam e a sua sorte, e num servidor quem arbitra isso é o servidor, para todos por igual. A cabana, as consultas e as proteções dela se jogam no seu jogo, sem conexão.</li>
 <li><strong>A história «O segredo das crianças desaparecidas»</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: Na cabana de Marli, com a opção Histórias com temas delicados. Por quê: é uma história para um só protagonista, com decisões que mudam Marli e Fuentefría, e num servidor o mundo é de todos. Joga-se no seu jogo, sem conexão.</li>
 <li><strong>Os tratos sujos: o infiltrado na delegacia, o advogado da gangue, o dono do cassino e os golpes contra a polícia</strong>: só offline. Versão: 1.8.7. Perfil mínimo: nenhum. Onde se entra: No celular, Tratos sujos; e no cassino, o encontro com quem manda. Por quê: mudam quando a polícia sai, as batidas, as provas e os julgamentos, e num servidor a polícia e a justiça são de todos. Jogam-se na sua partida, sem conexão.</li>
+<li><strong>A polícia seguir você a nado</strong>: só offline. Versão: 1.8.10. Perfil mínimo: nenhum. Onde se entra: Ao se jogar na água com a polícia atrás, com a opção Que persigam você pela água. Por quê: num servidor com polícia compartilhada, as viaturas e as lanchas são controladas pelo servidor. Joga-se na sua partida, offline.</li>
+<li><strong>Os assaltos a casas e comércios</strong>: só offline. Versão: 1.8.10. Perfil mínimo: nenhum. Onde se entra: Acontecem sozinhos entre os eventos de rua, com a opção Assaltos a casas e comércios. Por quê: os eventos de rua e o prêmio deles acontecem na partida de cada um, e num servidor quem controla o dinheiro é ele. Joga-se na sua partida, offline.</li>
+<li><strong>Balaclavas e máscaras</strong>: só offline. Versão: 1.8.10. Perfil mínimo: nenhum. Onde se entra: Nas lojas de roupas e no armazém de contrabando, e no celular, Encomendas e ofícios, Fantasias e uniformes. Por quê: as testemunhas, os boatos e o que cada bairro pensa de você são da sua partida. Joga-se nela, offline.</li>
+<li><strong>Uma gangue sequestrar</strong>: só offline. Versão: 1.8.10. Perfil mínimo: nenhum. Onde se entra: Só acontece se uma gangue odeia você; o que tiram de você, no celular, A rua e a polícia. Por quê: o cativeiro adianta o relógio, que num servidor é de todos. Joga-se na sua partida, offline.</li>
+<li><strong>O quintal das suas casas</strong>: só offline. Versão: 1.8.10. Perfil mínimo: nenhum. Onde se entra: No menu de uma casa sua, com a opção O quintal das suas casas. Por quê: plantar, regar e colher fazem o tempo passar, e num servidor o relógio é de todos. Joga-se na sua partida, offline.</li>
+<li><strong>Limpar a casa</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: No menu de uma casa sua, com a opção Limpar a casa. Por quê: cada tarefa gasta seus minutos, e num servidor o relógio é de todos. Joga-se na sua partida, sem conexão.</li>
+<li><strong>Os lugares que não deixam você entrar com má aparência</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: Na porta dos restaurantes caros, das joalherias e outros, com sua opção. Por quê: tem a ver com a roupa que se suja e se gasta, que num servidor não conta. Joga-se na sua partida, sem conexão.</li>
+<li><strong>Suas coisas enquanto você está na prisão</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: Ao sair da prisão, e em Opções, Suas coisas enquanto você está na prisão. Por quê: num servidor a detenção fica por conta do servidor e não há penas que se cumpram por dias. Joga-se na sua partida, sem conexão.</li>
+<li><strong>Descarregar os materiais na sua obra com a X</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: Ao volante, junto à sua obra, com a X. Por quê: num servidor não há modo construtor, porque construir muda o mapa de todos. Joga-se na sua partida, sem conexão.</li>
+<li><strong>Ao terminar um encontro: continuar juntos, acompanhar ou se despedir</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: Ao terminar um encontro. Por quê: num servidor não há encontros com as pessoas da sua vida social. Joga-se na sua partida, sem conexão.</li>
+<li><strong>A vida em casa: os irmãos, os desejos da gravidez e os convites do seu par</strong>: só offline. Versão: 1.8.9. Perfil mínimo: nenhum. Onde se entra: No celular, Sua família. Por quê: num servidor não há filhos nem convivência: sua família está na sua partida, sem conexão.</li>
 </ul>
 <!-- PARIDAD:FIN -->
 <h3>A prefeitura online</h3>
@@ -931,6 +990,7 @@ a { color: #9fd0ff; }
 <li>Valores:<ul>
 <li><code>auto</code>: o do sistema: espanhol se o sistema estiver em espanhol; caso contrário, inglês ou o idioma do sistema, se houver uma tradução para ele.</li>
 <li><code>es</code>: Español.</li>
+<li><code>de</code>: Deutsch.</li>
 <li><code>en</code>: English.</li>
 <li><code>pl</code>: Polski.</li>
 <li><code>pt</code>: Português do Brasil.</li>
@@ -1144,6 +1204,96 @@ a { color: #9fd0ff; }
 <ul>
 <li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h3>Administração remota</h3>
+<p>Administrar este servidor do painel do Windows de outro computador ou de um navegador. Desligada por padrão.</p>
+<h4>Administração remota: <code>remota</code></h4>
+<p>Com si, o servidor pode ser administrado do painel do Windows de outro computador e de um navegador, por uma porta própria. É preciso também uma senha: define-se no painel, com --clave-administracion, ou deixando na pasta de dados um arquivo clave_administracion.txt com a senha dentro, que o servidor lê e apaga. Sem senha não se abre.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>no</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Porta da administração remota: <code>remota_puerto</code></h4>
+<p>Não é a do jogo. Abra-a no roteador só se você for mesmo administrar de fora da sua rede. Com 0, o sistema escolhe uma livre a cada vez, o que só serve para testes.</p>
+<ul>
+<li>Um número inteiro entre 0 e 65535.</li>
+<li>Padrão: <code>47830</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Endereço em que a administração remota escuta: <code>remota_interfaz</code></h4>
+<p>Com 127.0.0.1, que é o padrão, só se chega deste mesmo computador. Com 0.0.0.0, de qualquer computador que alcance este, e então vai sempre criptografada, mesmo que o jogo não esteja. Também vale o endereço de uma só das suas conexões de rede.</p>
+<ul>
+<li>Um texto de até letras 60.</li>
+<li>Padrão: <code>127.0.0.1</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Página web de administração: <code>remota_web</code></h4>
+<p>Com si, além do painel do Windows vale qualquer navegador, abrindo https, dois-pontos, duas barras, o endereço e a porta da administração remota. Com no, só o painel.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>O que se pode fazer de fora: <code>remota_permisos</code></h4>
+<p>O que pode fazer quem entra com a senha. Verifica-se no servidor, não na página nem no painel.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>todo</code>: tudo o que se pode fazer no painel do próprio computador.</li>
+<li><code>moderar</code>: jogadores, banimentos, avisos, convites, rua, salvar e backups; nem opções, nem administradores, nem excluir contas, nem comandos digitados, nem parar ou reiniciar.</li>
+<li><code>ver</code>: só olhar: o estado, os jogadores, as contas e o registro.</li>
+</ul></li>
+<li>Padrão: <code>todo</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Endereços que podem administrar: <code>remota_ips</code></h4>
+<p>Endereços de rede, ou redes inteiras como 192.168.1.0/24, separados por vírgulas. Os outros não recebem resposta. Deste mesmo computador sempre se pode. Vazio, qualquer um que tenha a senha.</p>
+<ul>
+<li>Um texto de até letras 600.</li>
+<li>Padrão: vazio.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Erros seguidos com a senha antes de bloquear: <code>remota_intentos</code></h4>
+<p>Quantas vezes se pode errar a senha a partir de um mesmo endereço antes de não admitir ninguém dele por um tempo.</p>
+<ul>
+<li>Um número inteiro entre 1 e 50.</li>
+<li>Padrão: <code>5</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Minutos de bloqueio: <code>remota_bloqueo_minutos</code></h4>
+<p>Quanto dura esse bloqueio.</p>
+<ul>
+<li>Um número inteiro entre 1 e 1440.</li>
+<li>Padrão: <code>15</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Minutos sem fazer nada antes de fechar a sessão: <code>remota_sesion_minutos</code></h4>
+<p>Passado este tempo sem mexer em nada, é preciso digitar a senha de novo. O que se atualiza sozinho não conta. A página avisa dois minutos antes e deixa continuar.</p>
+<ul>
+<li>Um número inteiro entre 5 e 1440.</li>
+<li>Padrão: <code>30</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Horas que dura uma sessão, no máximo: <code>remota_sesion_horas</code></h4>
+<p>Mesmo que esteja em uso, ao chegar aqui é preciso digitar a senha de novo.</p>
+<ul>
+<li>Um número inteiro entre 1 e 168.</li>
+<li>Padrão: <code>12</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Pedidos por minuto a partir de um mesmo endereço: <code>remota_peticiones</code></h4>
+<p>O que passar daqui não é atendido. Com o painel e a página abertos ao mesmo tempo não se chega nem perto.</p>
+<ul>
+<li>Um número inteiro entre 60 e 6000.</li>
+<li>Padrão: <code>300</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>De quantos em quantos segundos se atualiza o que se vê: <code>remota_refresco</code></h4>
+<p>De quanto em quanto tempo o painel e a página perguntam como está o servidor. Com um número mais alto se usa menos a conexão.</p>
+<ul>
+<li>Um número inteiro entre 1 e 60.</li>
+<li>Padrão: <code>5</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h3>Combate jogador contra jogador</h3>
@@ -1596,6 +1746,24 @@ a { color: #9fd0ff; }
 <ul>
 <li>Valores: si (ativado) ou no (desativado).</li>
 <li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Encomendas entre jogadores: <code>encargos_jugadores</code></h4>
+<p>Com si, um jogador pode encomendar a outro algo para fazer, de uma lista: levar um pacote, vigiar um estabelecimento, dirigir num golpe. O servidor cobra o pagamento na hora e o guarda em depósito; outro jogador aceita e faz, e quem encomendou confirma para que ele receba. Se ninguém aceitar, se não for feita a tempo ou se for retirada antes de ser aceita, o depósito volta inteiro. É preciso a versão 1.8.9 do jogo ou uma posterior. Com no, não se deixam nem se aceitam mais; as que já existem terminam com seus prazos.</p>
+<ul>
+<li>Valores: si (ativado) ou no (desativado).</li>
+<li>Padrão: <code>si</code>.</li>
+<li>Aplica-se sem reiniciar o servidor.</li>
+</ul>
+<h4>Encomendas: se quem paga não responde: <code>encargos_sin_respuesta</code></h4>
+<p>O que se faz quando um jogador diz que fez uma encomenda e quem a encomendou não a confirma nem a recusa no prazo, que por padrão é de 72 horas. Com paga, recebe quem a fez; com devuelve, o depósito volta para quem a encomendou; com mitad, metade para cada um. Avisa-se aos dois. Uma encomenda já aceita se resolve como estava definido ao aceitá-la.</p>
+<ul>
+<li>Valores:<ul>
+<li><code>paga</code>: recebe quem a fez.</li>
+<li><code>devuelve</code>: volta para quem a encomendou.</li>
+<li><code>mitad</code>: metade para cada um.</li>
+</ul></li>
+<li>Padrão: <code>paga</code>.</li>
 <li>Aplica-se sem reiniciar o servidor.</li>
 </ul>
 <h4>Comunidade de jogadores: <code>comunidad_jugadores</code></h4>

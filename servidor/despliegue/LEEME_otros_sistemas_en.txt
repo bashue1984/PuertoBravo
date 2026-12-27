@@ -25,6 +25,40 @@ With Docker:
 
     docker compose up -d --build
 
+Administering it from another computer, without going into this machine (since version 1.8.10):
+
+It can be run from the Server panel of any Windows computer with the game, and from a browser: see who is inside, kick,
+ban, send announcements, change every option, make and restore backups, read the log, restart it and stop it. It is off
+by default, uses its own port (47830), is always encrypted outside this machine, and asks for a password that is only
+used for this. To turn it on:
+
+1. In servidor.conf write these two lines, or change the ones already there:
+
+    remota = si
+    remota_interfaz = 0.0.0.0
+
+2. Set the password, at least twelve characters long. In either of these two ways:
+
+    python3 -m servidor --clave-administracion      asks for it twice, without showing it
+    a file clave_administracion.txt, with the password inside, in the data folder (datos_servidor): the server reads it,
+    keeps only a digest from which the password can't be obtained, and deletes the file
+
+   With Docker, the data folder is datos/datos_servidor, and the command: docker compose exec -w /datos puertobravo
+   python -m servidor servidor.conf --clave-administracion
+
+3. Restart the server so that it reads servidor.conf. Its log will say Remote administration open, with the fingerprint
+   of its certificate: 64 letters and digits. Write it down, because it is the one the panel will show you the first
+   time.
+4. Open port 47830, TCP, in this machine's firewall; with Docker, also remove the hash sign from its line in
+   docker-compose.yml and run docker compose up -d again. On the router, open it only if you are going to administer from
+   outside your network: better still, use a virtual private network or an SSH tunnel.
+5. In the Windows panel, Control+T, add the server with this machine's address. In a browser, https://, the address, a
+   colon and 47830. The browser will warn you that it doesn't know the certificate, because the server itself made it:
+   compare the fingerprint with the one in the log before going on.
+
+The remota_ips option says which addresses are admitted, remota_permisos what can be done from outside, and
+remota = no closes it. If you forget the password, set another one just like the first time.
+
 Commands in English: since version 1.7.3 every command works in English and in Spanish at the same time: help or
 ayuda, players or jugadores, kick or expulsar, ban or vetar, update or actualizar, restart or reiniciar, shutdown or
 apagar, rename or renombrar, and the rest. Type help to list them.

@@ -220,6 +220,44 @@ def test_comprar_el_periodico_entero(robot):
 
 
 # ====================================================================== la tertulia
+def test_el_presentador_contesta_a_cada_oyente_sobre_su_tema(robot, monkeypatch):
+    p = _partida(robot)
+    p.reloj = 23 * 60
+    p.j.stats["enemigos"] = 3 + (p.mcj().get("stats0") or {}).get("enemigos", 0)
+    p.j.ciudadania = 80
+    monkeypatch.setattr(p, "pe_registro", lambda dia: [{"tipo": "delito_visto", "desc": "alguien"}])
+    monkeypatch.setattr(p, "cl_tiempo", lambda: {"nombre": "lluvia"})
+    monkeypatch.setattr(p, "fi_activo", lambda: True)
+    monkeypatch.setattr(p, "fi_proximo", lambda fiesta, horizonte: 1)
+    monkeypatch.setitem(PE.AJT.l, "oyentes", ["Pepe"])
+    monkeypatch.setitem(PE.AJT.l, "frases_presenta", ["Llama {nombre}."])
+
+    def elegir(lista):
+        if lista[0] == "frases_generico":
+            assert "frases_" + tema in lista
+            return "frases_" + tema
+        return lista[0]
+
+    monkeypatch.setattr(PE.random, "choice", elegir)
+    for tema in ("delitos", "tiroteo", "tiempo", "fiesta", "fama_alta", "fama_baja", "prestigio_alto", "generico"):
+        p.j.reputacion = 0 if tema == "fama_baja" else 90
+        opinion = "Opino de " + tema + "."
+        monkeypatch.setitem(PE.AJT.l, "frases_" + tema, [opinion])
+        respuesta = PE.AJT.lista("frases_respuesta_" + tema)[0].format(nombre="Pepe")
+        linea = p.pe_tertulia_linea()
+        assert linea.endswith(f"Llama Pepe. {opinion} El presentador responde «{respuesta}»")
+        assert linea.count("El presentador responde") == 1 and "Pepe" in respuesta
+    assert not p.pe_llamada_motivo()
+
+
+def test_tertulia_contesta_a_una_llamada_de_mod_sin_respuesta(robot):
+    p = _partida(robot)
+    p.reloj = 23 * 60
+    linea = p.pe_llamar({"texto": "Hola, Puerto Bravo.", "respuesta": []})
+    assert "Hola, Puerto Bravo." in linea and "El presentador responde" in linea and p._pe_tu() in linea
+    assert p.pe_llamada_motivo()
+
+
 def test_la_tertulia_de_noche_y_llamar(robot, monkeypatch):
     p = _partida(robot)
     p.reloj = 23 * 60
@@ -234,6 +272,7 @@ def test_la_tertulia_de_noche_y_llamar(robot, monkeypatch):
     llamada = next(x for x in PE.LLAMADAS if x["fama"] > 0)
     t = p.pe_llamar(llamada)
     assert llamada["texto"] in t and p.j.reputacion > fama
+    assert any(resp in t for resp in llamada["respuesta"]) and t.count("El presentador responde") == 1
     assert p.pe_llamada_motivo()                                 # una vez por noche
     p.reloj = 12 * 60
     assert not p.pe_tertulia_ahora()

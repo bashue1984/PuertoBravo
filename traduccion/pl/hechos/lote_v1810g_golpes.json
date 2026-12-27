@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "Przy zamkniętych szybach cię nie dosięgną: ciosy przyjmuje karoseria.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "Z tak, czyli domyślnie, w twoim własnym warsztacie z włączoną polityką uzupełniania kierownik uzupełnia też regał z częściami, którymi naprawia się samochody, z kasy warsztatu, ze wspólnej kasy i w ramach dziennego limitu na towar. Z nie części zamawiasz samodzielnie.",
+ "El encargado de tu taller pide también las piezas": "Kierownik twojego warsztatu zamawia też części",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "Dotyczy ciosów zadawanych rękami i bronią białą; strzały się nie zmieniają. Z „chroni cię karoseria”, czyli domyślnie, przy zamkniętych szybach ciosy trochę uszkadzają pojazd, a ciebie nie dosięgają. Przy otwartych, a także na motocyklu lub w kabriolecie, mogą cię trafić, gdy stoisz. W czasie jazdy prawie zawsze chybiają. Z „chroni cię bardziej” trafiają rzadziej, a pojazd prawie się nie niszczy. Z „jak pieszo” trafiają cię tak samo jak na piechotę.",
+ "La primera vez que la chapa para un golpe": "Pierwszy raz, gdy karoseria zatrzymuje cios",
+ "Los golpes a mano contra tu vehículo": "Ciosy wręcz w twój pojazd",
+ "Multiplicador de todo eso con «te protege más»": "Mnożnik tego wszystkiego z „chroni cię bardziej”",
+ "Más despacio, fallan a veces.": "Przy mniejszej prędkości chybiają czasami.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Część obrażeń od ciosu, którą przyjmuje pojazd, od 0 do 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Prawdopodobieństwo, że cię dosięgną przy otwartej szybie",
+ "Si te atacan a golpes dentro de un vehículo": "Gdy ktoś atakuje cię wręcz w pojeździe",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Prędkość, od której ciosy wręcz zawsze chybiają, w kilometrach na godzinę",
+ "Y en una moto, una bicicleta o un descapotable": "I na motocyklu, rowerze lub w kabriolecie",
+ "como a pie": "jak pieszo",
+ "te protege la chapa": "chroni cię karoseria",
+ "te protege más": "chroni cię bardziej"
+}

@@ -336,6 +336,14 @@
       "ayuda": "Recoges solo, estés donde estés, el dinero, la munición, las armas, los objetos de valor, los objetos de colección y los de las misiones que haya sueltos en la localidad, a pie o en un vehículo. Con la mochila llena, los objetos de valor se quedan en el suelo."
     },
     {
+      "id": "excluir_placas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Excluir las placas de policía de la recogida automática",
+      "ayuda": "Al recoger todo el mapa, dejas las placas de policía en el suelo. Puedes recogerlas a mano. El resto del botín se recoge como siempre. Solo sin conexión."
+    },
+    {
       "id": "conservar_inventario",
       "categoria": "dinero",
       "tipo": "interruptor",
@@ -1338,6 +1346,14 @@
       "ayuda": "El reloj sigue funcionando y vuelve a empezar al llegar a medianoche, pero la fecha y los sucesos diarios no cambian. También al estudiar, dormir, viajar o hacer pasar horas. La lotería mantiene el mismo sorteo, número y bote; puedes comprar para ese sorteo aunque ya conozcas el resultado. No se repiten cobros, sueldos ni vencimientos diarios. Al quitarlo, la próxima medianoche avanza al día siguiente. Solo sin conexión."
     },
     {
+      "id": "teletransporte_acompanantes",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Teletransportar acompañantes contigo",
+      "ayuda": "Cuando te teletransportas, las personas que ya te acompañan llegan contigo. Los objetivos de seguimiento permanecen donde están. Solo sin conexión."
+    },
+    {
       "id": "practicar_al_perder",
       "categoria": "salud",
       "tipo": "interruptor",
@@ -1352,6 +1368,22 @@
       "donde": "solo",
       "nombre": "Entrar en los recintos de la justicia",
       "ayuda": "Permite entrar y salir de los recintos existentes de comisarías, juzgados y la prisión sin crear una detención ni una condena. No borra causas ni abre zonas nuevas del mapa. Solo sin conexión."
+    },
+    {
+      "id": "trabajar_buscado",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Trabajar y disputar barrios con la policía detrás",
+      "ayuda": "Puedes empezar y continuar trabajos o guerras de barrio aunque te persigan. Siguen vigentes los demás requisitos y la policía puede detenerte. Solo sin conexión."
+    },
+    {
+      "id": "omitir_despiste",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Omitir la huida de la policía en misiones",
+      "ayuda": "Solo omite el paso de despistar a la policía. Conservas tus estrellas y debes cumplir los demás objetivos. Entregar un vehículo de misión intacto durante una persecución añade un 25 % de la paga base. Solo sin conexión."
     },
     {
       "id": "robar_agresores",
@@ -1376,6 +1408,102 @@
       "donde": "solo",
       "nombre": "Compartir inventario entre épocas",
       "ayuda": "Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."
+    },
+    {
+      "id": "herramientas_indestructibles",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Herramientas sin desgaste",
+      "ayuda": "Las herramientas de tu caja conservan sus usos al trabajar en el taller, a domicilio y en chapuzas. Necesitas tener la herramienta. Solo sin conexión."
+    },
+    {
+      "id": "armas_limpias",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Armas siempre limpias",
+      "ayuda": "Tus armas de fuego no se ensucian ni pierden precisión por suciedad. Al quitar el truco recuperan su estado anterior. Solo sin conexión."
+    },
+    {
+      "id": "silenciadores_duraderos",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Silenciadores sin desgaste",
+      "ayuda": "Disparar no gasta los usos del silenciador que tengas instalado. Solo sin conexión."
+    },
+    {
+      "id": "proteccion_duradera",
+      "categoria": "combate",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Armadura sin desgaste",
+      "ayuda": "Tu protección conserva su estado al recibir golpes. Repararla no reduce su resistencia máxima. La parte del daño que no cubre sigue llegando a tu salud. Solo sin conexión."
+    },
+    {
+      "id": "traje_sigilo_inagotable",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Traje de sigilo sin desgaste",
+      "ayuda": "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión."
+    },
+    {
+      "id": "ropa_duradera",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Ropa y calzado sin desgaste",
+      "ayuda": "El paso de los días, caminar y lavar no desgastan tu ropa ni tu calzado. Las manchas se siguen lavando. Solo sin conexión."
+    },
+    {
+      "id": "disfraces_duraderos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Máscaras y guantes sin desgaste",
+      "ayuda": "Tu máscara y tus guantes conservan sus usos. Las máscaras de tu banda se gastan como siempre. Solo sin conexión."
+    },
+    {
+      "id": "sin_bano",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Sin necesidad de ir al baño",
+      "ayuda": "Evita las ganas de ir al baño y los accidentes, incluso después de beber. El hambre, la sed y el sueño conservan sus propios ajustes. Solo sin conexión."
+    },
+    {
+      "id": "sin_averias_locales",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Casas y negocios sin averías",
+      "ayuda": "Tus edificios no sufren averías nuevas. Las que ya tenían dejan de afectar al ánimo y a los ingresos hasta que quites el truco. Solo sin conexión."
+    },
+    {
+      "id": "casas_limpias",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Casas siempre limpias",
+      "ayuda": "Pausa la suciedad y sus consecuencias en tus viviendas. Al quitar el truco vuelven a su estado anterior. Solo sin conexión."
+    },
+    {
+      "id": "maquinaria_duradera",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Maquinaria agrícola sin desgaste",
+      "ayuda": "Tus máquinas no se desgastan al cosechar ni al alquilarlas a otros, y no se averían en alquiler. Siguen gastando gasóleo. Solo sin conexión."
+    },
+    {
+      "id": "material_aficiones",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Material de aficiones ilimitado",
+      "ayuda": "Necesitas el material de cada afición, pero practicarla no consume tus existencias. Solo sin conexión."
     },
     {
       "id": "baterias_infinitas",
@@ -1432,6 +1560,14 @@
       "donde": "solo",
       "nombre": "Tus negocios: precios bajos y horario ampliado",
       "ayuda": "Todos tus negocios, incluidos los que compres después, usan los precios más bajos y el horario más largo mientras esté puesto. Pueden abrir más horas sin contratar empleados nuevos. Se mantienen los sueldos, gastos y demás reglas. Solo sin conexión."
+    },
+    {
+      "id": "laboratorio_ultra",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Laboratorio de calidad ultra",
+      "ayuda": "Las nuevas tandas de tu laboratorio son de calidad ultra y se venden al doble del precio normal. Solo sin conexión."
     },
     {
       "id": "detonar_vehiculo_al_tocar",

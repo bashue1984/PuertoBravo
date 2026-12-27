@@ -44,6 +44,10 @@ EVENTOS = {
     "banda_mengua": (tr("Se va alguien de tu banda, o cae"), "banda"),
     "pareja_nueva": (tr("Empiezas una relación de pareja"), "pareja"),
     "ruptura": (tr("Se acaba tu relación de pareja"), ""),
+    "suceso_empieza": (tr("Empieza un suceso que dura varios días"), "suceso"),
+    "suceso_fase": (tr("Un suceso que dura varios días entra en una fase"), "suceso, fase"),
+    "suceso_acaba": (tr("Acaba un suceso que dura varios días"), "suceso"),
+    "accion_lugar": (tr("Haces una de las acciones de los datos en un sitio"), "accion, lugar, tipo"),
     "gran_ingreso": (tr("Te entran de golpe mil euros o más"), "euros"),
 }
 
@@ -61,6 +65,11 @@ class Vigia(Subsistema):
     def _emitir(self, nombre, **datos):
         self.p.eventos.emitir(nombre, **datos)
         self.p.eventos.emitir("evento", cual=nombre, datos=datos)      # para las reglas, que escuchan todos
+
+    def olvidar(self):
+        """Vuelves a una misión fallida: lo que pasó con el juego parado (te detuvieron, caíste) no se cuenta al reintentarla.
+        La próxima mirada empieza de nuevo."""
+        self._antes = None
 
     def foto(self):
         p, j = self.p, self.p.j

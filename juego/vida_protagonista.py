@@ -41,8 +41,7 @@ import zlib
 
 from .ajustes import Ajustes
 from . import registro
-from . import menus_juego
-from . import menus_juego as mj
+from . import menus_partidas
 from . import vestuario
 from . import gente as G
 from . import genero
@@ -55,6 +54,8 @@ AJ = Ajustes("vida_protagonista", {
     # el aspecto
     "pelo_dura": 21, "pelo_natural_dias": 45, "barba_dura": 10, "afeitado_dura": 2, "barba_natural_dias": 12, "novedad_dias": 4,
     "vello_natural_dias": 14, "cuidado_dura": 10,
+    "peinado_precio": 14, "repaso_precio": 12, "peinado_horas": 0.5, "peinado_salon_horas": 36, "peinarse_minutos": 5,
+    "despeina_dormir_horas": 3, "despeina_lluvia_min": 15, "despeinado_comentario_pct": 25,
     "comentario_pct": 40, "comentario_calle_cada": 300, "comentario_calle_pct": 25, "fama_por_punto": 8, "trato_por_punto": 2,
     "entrevista_rechazo_pct": 20, "entrevista_merito": 1, "pareja_gusta": 3, "pareja_disgusta": 2, "banda_lealtad": 2,
     "laser_factor": 1.5, "dolor_animo": 1, "seg_corto": 3, "seg_medio": 5,
@@ -102,7 +103,18 @@ AJ = Ajustes("vida_protagonista", {
     "frases_entrevista_mal": [tr("Quien te entrevista mira {que} un segundo de más. La primera impresión no ayuda."), tr("Notas que {que} pesa en la entrevista: te tratan con algo de distancia.")],
     "frases_entrevista_rechazo": [tr("La entrevista va regular. Te dan las gracias y te dicen que ya te llamarán. No te llaman: {que} no les ha convencido."),
                                   tr("Te miran de arriba abajo y la entrevista dura tres minutos. Con {que}, para este puesto no te ven. Prueba en unos días.")],
-    "frases_pelo_crece": [tr("Te ha crecido el pelo: el corte ya no es lo que era. Una visita a la peluquería no te vendría mal.")],
+    "frases_pelo_crece": [tr("Te ha crecido el pelo: el corte ya no es lo que era. En una peluquería o una barbería te hacen un corte nuevo o un repaso del de siempre.")],
+    "frases_peinarte": [tr("Te pasas el peine frente al espejo, con calma. El pelo, otra vez en su sitio."), tr("Cepillo, un poco de agua y listo: ya no parece que te acabes de levantar.")],
+    "frases_peinarte_ya": [tr("Te repasas el pelo con el peine. Ya estaba bien, pero así va mejor.")],
+    "frases_despeina_dormir": [tr("Te levantas con el pelo revuelto. Péinate en el baño o al vestirte en casa: es gratis y un momento.")],
+    "frases_despeina_lluvia": [tr("La lluvia te ha dejado el pelo empapado y revuelto. Péinate en casa, en el hotel o en el gimnasio, o pásate por una peluquería.")],
+    "frases_despeina_casco": [tr("Al quitarte el casco, el pelo se te queda aplastado y revuelto. Con un peine en casa, o en una peluquería, se arregla.")],
+    "frases_despeina_mar": [tr("El agua del mar te deja el pelo revuelto y tieso de sal. Una ducha y el peine en casa, o una peluquería, y como nuevo.")],
+    "frases_peinado_salon": [tr("Te dan la vuelta al sillón para que te veas: el pelo limpio, con volumen y bien peinado.")],
+    "frases_calle_despeinado": [tr("{n} te mira el pelo y sonríe: «¿Te acabas de levantar? Pásate un peine, anda»."),
+                                tr("{n}, con confianza: «Llevas el pelo hecho un desastre. Con un peine en casa se arregla en un momento».")],
+    "tipos_espejo": ["hotel", "gimnasio"],
+    "sonidos_peinarse": ["peine_pelo"], "sonidos_secador": ["secador_pelo"],     # peinarte y el secador de la peluquería (peinado.py)
     "frases_barba_crece": [tr("Te ha crecido la barba más de la cuenta: ya parece descuidada. Aféitate en casa o pásate por la barbería.")],
     "frases_afeitarte": [tr("Te afeitas con calma frente al espejo. La cara, como nueva."), tr("Espuma, cuchilla y agua fría. Afeitad[o|a] y list[o|a].")],
     "frases_vello_crece": [tr("Te ha vuelto a salir el vello y las cejas piden un repaso: ya se nota. Depílate en casa o pásate por un centro de estética.")],
@@ -156,7 +168,7 @@ AJ = Ajustes("vida_protagonista", {
 }, cero=("comentario_pct", "comentario_calle_pct", "fama_por_punto", "trato_por_punto", "entrevista_rechazo_pct", "entrevista_merito", "pareja_gusta",
          "pareja_disgusta", "banda_lealtad", "dolor_animo", "forma_baja_dia", "gasto_km_nado", "gasto_gimnasio", "vel_peso", "vel_forma", "golpe_forma",
          "aguante_peso", "concurso_premio", "concurso_llamada", "pareja_tele_afinidad", "policia_pct", "likes_animo", "pedir_pct", "horas_cambio",
-         "forma_km", "seguidores_fama", "afeitado_dura"))
+         "forma_km", "seguidores_fama", "afeitado_dura", "peinado_precio", "repaso_precio", "peinado_horas", "peinarse_minutos", "despeinado_comentario_pct"))
 
 # las listas de los datos (vida_protagonista.json); configurar() las rellena en el sitio, así quien las importa las ve al día
 PEINADOS = []        # {"id", "nombre", "dicho", "precio", "estilo", "calle", "entrevista", "dura", "desc", "largo"}
@@ -389,6 +401,8 @@ class VidaProtagonista:
             partes.append(tr("el pelo: {corte}").format(corte=pe["nombre"].lower()) + (tr(", que ya pide un repaso") if fase == 1 else tr(", ya sin arreglar") if fase == 2 else ""))
         else:
             partes.append(tr("el pelo de siempre") + (tr(", largo y sin arreglar") if fase == 2 else ""))
+        if self.sis.peinado.despeinado():
+            partes.append(tr("el pelo revuelto: péinate"))
         if self.vp_puede_barba():
             ba = self.vp_barba()
             bf = self.vp_barba_fase()
@@ -418,6 +432,8 @@ class VidaProtagonista:
                 partes.append(pe["nombre"].lower())
             elif self.vp_pelo_fase() == 2:
                 partes.append(tr("pelo largo sin arreglar"))
+            if self.sis.peinado.despeinado():
+                partes.append(tr("el pelo revuelto"))
             ba = self.vp_barba()
             if ba and not ba.get("afeitado"):
                 partes.append(ba["nombre"].lower())
@@ -452,6 +468,8 @@ class VidaProtagonista:
             cosas.append((int(_num(pe.get(contexto), 0)), pe.get("dicho") or pe["nombre"].lower()))
         if descuido and self.vp_pelo_fase() == 2:
             cosas.append((-1 if contexto == "entrevista" else 0, tr("el pelo sin arreglar")))
+        if descuido and self.sis.peinado.despeinado():          # recién levantado o con la lluvia: un peine lo arregla (peinado.py)
+            cosas.append((-1 if contexto == "entrevista" else 0, tr("el pelo revuelto")))
         ba = self.vp_barba()
         if ba:
             cosas.append((int(_num(ba.get(contexto), 0)), ba.get("dicho") or ba["nombre"].lower()))
@@ -501,6 +519,7 @@ class VidaProtagonista:
     def vp_cortar_pelo(self, pe):
         d = self.vp()
         d["pelo"], d["pelo_dia"] = pe["id"], self.dia
+        d["despeinado"] = ""
         self.j.stats["cortes_pelo"] = self.j.stats.get("cortes_pelo", 0) + 1
         self.vp_cambiar("pelo", pe["id"], pe.get("dicho") or pe["nombre"].lower())
 
@@ -673,7 +692,11 @@ class VidaProtagonista:
         if v and AJ.entero("trato_por_punto"):
             f["confianza"] = max(-100, min(100, f["confianza"] + v * AJ.entero("trato_por_punto")))
         if random.random() * 100 < AJ("comentario_pct"):
-            return self.vp_comentario("calle", nombre)
+            frase = self.vp_comentario("calle", nombre)
+            if frase:
+                return frase
+        if self.sis.peinado.despeinado() and random.random() * 100 < AJ("despeinado_comentario_pct"):
+            return AJ.frase("frases_calle_despeinado", n=nombre)      # con lo que se arregla: un peine (peinado.py)
         return ""
 
     def vp_factor_fama(self):
@@ -949,6 +972,8 @@ class VidaProtagonista:
             posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
         for t in reversed(self.vs_cotilleos_muro()):             # la prensa del corazón: tus citas (vida_sigue.py)
             posts.insert(0, t)
+        for t in reversed(self.sis.marli.muro_historia()):       # lo que la historia de Marli dice que se ha publicado (marli.py)
+            posts.insert(0, t)
         for t in self.ru_muro(rng):                              # El Muelle también se hace eco de lo que se dice (rumores.py)
             posts.append(tr("{autor}: {texto}").format(autor=self._vp_autor(rng), texto=t))
         for t in self.po_muro(rng):                              # y de la campaña, el pleno y los escándalos (politica.py)
@@ -1211,10 +1236,11 @@ class VidaProtagonista:
                 return self.vp_nombre_otro(o)
         return ""
 
-    def vp_crear(self, ident, genero_elegido=None):
+    def vp_crear(self, ident, genero_elegido=None, ajustar=None):
         """Un protagonista nuevo en esta misma partida: con lo de su personaje, sin historia y con una casa libre si la hay.
         `ident` es el id de uno de la lista o, desde la 1.8.3, el diccionario de un personaje hecho a tu gusto con el creador
-        del principio (vida.personaje_propio), igual que al empezar la partida."""
+        del principio (vida.personaje_propio), igual que al empezar la partida. `ajustar` (1.8.9), si viene, se llama con el
+        protagonista nuevo puesto como el de ahora, para ponerle su edad, su aspecto y su familia (historia_mas.llevar_vida)."""
         motivo = self.vp_crear_motivo()
         if motivo:
             return None, motivo
@@ -1224,7 +1250,7 @@ class VidaProtagonista:
         try:
             self.j = nuevo
             self.aplicar_personaje({"id": ident, "genero": genero_elegido} if genero_elegido else ident)
-            ocupadas = set(viejo.propiedades) | {pid for o in self.vp_otros for pid in ((o.get("jugador") or {}).get("propiedades") or [])}
+            ocupadas = set(viejo.propiedades) | {pid for o in self.vp_otros for pid in ((o.get("jugador") or {}).get("propiedades") or [])} | self.sis.casa_hijos.ocupadas()
             casa = next((self.lug(c) for c in AJ.lista("casas_iniciales") if self.lug(c) is not None and c not in ocupadas), None)
             nuevo.propiedades = [casa.id] if casa is not None else []
             sitio = casa or self.lugares.get("bar_gaviota") or next(iter(self.lugares.values()))
@@ -1235,6 +1261,8 @@ class VidaProtagonista:
             ids = {self.vp_prot_id()} | {o["id"] for o in self.vp_otros}
             nid = next(f"p{k}" for k in range(2, 99) if f"p{k}" not in ids)
             nuevo.vida_prot = {"prot_id": nid}
+            if ajustar is not None:
+                ajustar()
             jd = nuevo.a_dict()
         finally:
             self.j = viejo
@@ -1349,7 +1377,7 @@ class VidaProtagonista:
         texto = AJ.frase("frases_quitar_prot", n=n)
         if guardar:
             r, donde = self.vp_destino_guardado()
-            if menus_juego.escribir_ranura(self, r):
+            if menus_partidas.escribir_ranura(self, r):
                 self.son("guardado", cat="interfaz")
                 return True, texto + " " + tr("Tu partida se ha guardado ya sin esa vida en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
             return True, texto + " " + tr("No se pudo guardar la partida: guárdala tú cuando puedas.")
@@ -1359,9 +1387,9 @@ class VidaProtagonista:
     def vp_ultimo_guardado(self):
         """(dónde, fecha) del último guardado de esta partida en su ranura, o None si aún no está guardada en ninguna."""
         r = getattr(self, "ranura", None)
-        if r not in mj.NUMERADAS:
+        if r not in menus_partidas.NUMERADAS:
             return None
-        d = mj.leer_ranura(r)
+        d = menus_partidas.leer_ranura(r)
         if not d or (d.get("id_partida") and d.get("id_partida") != getattr(self, "id_partida", None)):
             return None
         return tr("la ranura {r}").format(r=r), str(d.get("fecha") or "")
@@ -1377,8 +1405,8 @@ class VidaProtagonista:
 
     def vp_destino_guardado(self):
         """(ranura, nombre) donde iría el guardado de «Guardar y cambiar»: la de esta partida, o la primera libre."""
-        r = mj.ranura_para(self, "auto", callar=True)
-        return r, (tr("la ranura {r}").format(r=r) if r in mj.NUMERADAS else mj.NOMBRE_RANURA.get(r, str(r)))
+        r = menus_partidas.ranura_para(self, "auto", callar=True)
+        return r, (tr("la ranura {r}").format(r=r) if r in menus_partidas.NUMERADAS else menus_partidas.NOMBRE_RANURA.get(r, str(r)))
 
     def vp_cambiar_a(self, o, aqui=False, guardar=False):
         """Pasas a llevar a otro protagonista. Tu vida de ahora se queda tal cual dentro de la partida, donde estás, y él
@@ -1394,14 +1422,14 @@ class VidaProtagonista:
         guardado = ""
         if guardar:
             r, donde = self.vp_destino_guardado()
-            if not menus_juego.escribir_ranura(self, r):
+            if not menus_partidas.escribir_ranura(self, r):
                 return False, tr("No se pudo guardar la partida: no se ha cambiado de protagonista.")
             guardado = tr("Antes del cambio, tu partida se ha guardado en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
         cambio_alma = self.sis.espiritu.preparar_cambio()
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
         self.cr_fin_vida()                                       # la vida que dejas queda en la crónica, con su título (cronica.py)
         d = self.a_dict()
-        d["id_partida"] = menus_juego.id_partida(self)
+        d["id_partida"] = menus_partidas.id_partida(self)
         ranura = getattr(self, "ranura", None)
         actual = {"id": self.vp_prot_id(), "jugador": d["jugador"], "historia": {k: d.get(k) for k in HISTORIA}, "desde": self.dia}
         for k in VEHICULOS:

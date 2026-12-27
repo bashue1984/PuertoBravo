@@ -12,8 +12,8 @@ from pruebas import test_184_mando_idiomas as mando
 from pruebas.idiomas_comunidad import firma
 
 RAIZ = Path(__file__).resolve().parents[1]
-SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_1871.json"
-IDIOMAS = ("pt", "ru", "vi", "pl")
+SALIDA = RAIZ / "pruebas/datos/idiomas_comunidad_18101.json"
+IDIOMAS = ("pt", "ru", "vi", "pl", "de")
 
 
 def leer(ruta):
@@ -36,7 +36,10 @@ def detalle(cod, cat, oficial, origen, mods):
         raise ValueError(f"{cod}: faltan entradas del autor en el catálogo instalado")
     if cat != leer(f"traduccion/{cod}/{cod}.json")["textos"]:
         raise ValueError(f"{cod}: la copia de trabajo no coincide con la instalada")
-    if any(not isinstance(v, str) or not v.strip() for v in cat.values()):
+    # El alemán omite tres artículos con un espacio en el catálogo oficial.
+    def articulo(k, v):
+        return cod == "de" and k in ("a la ", "el ", "la ") and v == oficial.get(k) == " "
+    if any(not isinstance(v, str) or not v.strip() and not articulo(k, v) for k, v in cat.items()):
         raise ValueError(f"{cod}: traducción vacía")
     propios = {k: v for k, v in cat.items() if oficial.get(k) != v}
     original = {k: v for k, v in oficial.items() if k not in propios}
@@ -70,14 +73,14 @@ def medir(muestra_oficial, claves):
     return {"muestra_oficial": muestra_oficial, "firma_muestra_comunidad": firma(muestra),
             "cantidad_muestra_comunidad": len(muestra), "cobertura_comunidad": cobertura,
             "clasificacion_omisiones": clasificacion,
-            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.7.1."}
+            "nota": "Se conserva la muestra fija oficial 1.8.5 y se mide además la muestra completa de la comunidad 1.8.10.1."}
 
 
 def main():
-    previo = leer("pruebas/datos/idiomas_comunidad_1851.json")
+    previo = leer("pruebas/datos/idiomas_comunidad_1873.json")
     base = leer("data/componentes_base_comunidad.json")
     incluidos = leer("herramientas/componentes_incluidos_comunidad.json")
-    if ((VERSION, VERSION_BASE) != ("1.8.7.1", "1.8.7") or base["version_base"] != VERSION_BASE
+    if ((VERSION, VERSION_BASE) != ("1.8.10.1", "1.8.10") or base["version_base"] != VERSION_BASE
             or base["autor_publicado"]["sha256"] != incluidos["manifiesto_sha256"]):
         raise ValueError("No coincide la edición con la base de componentes verificada")
     origen = leer("traduccion/origen.json")
@@ -100,7 +103,7 @@ def main():
     if ausentes:
         raise ValueError("Faltan referencias inglesas históricas: " + repr(ausentes[:10]))
     salida = {"version": VERSION, "version_base": VERSION_BASE,
-              "upstream_commit": "2550d60e2ffb1533e3cc34013c841c692419b203",
+              "upstream_commit": "f10869677dbc31109fc179341f36c6cacc5167ba",
               "manifiesto_sha256": incluidos["manifiesto_sha256"],
               "idiomas": idiomas, "ingles_historico": {k: historico[k] for k in sorted(antiguas)},
               "mando": medir(previo["mando"]["muestra_oficial"], claves)}

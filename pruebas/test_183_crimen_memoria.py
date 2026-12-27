@@ -430,7 +430,11 @@ def test_la_vigilancia_de_fondo(robot, monkeypatch):
     assert p.vg_tramo() == 3 and p.vg_estado_txt()
     p._vg_t_cam = 0.0
     monkeypatch.setattr(random, "random", lambda: 0.0)
-    p.vg_revisar()
+    for _ in range(30):                                          # el sitio se busca al azar: puede no salir una calzada a la primera
+        p._vg_t_cam = 0.0
+        p.vg_revisar()
+        if p.vg_camuflado() is not None:
+            break
     monkeypatch.undo()
     cam = p.vg_camuflado()
     assert cam is not None and cam.tag == "camuflado" and cam in p.vehiculos and "ralentí" in cam.nombre

@@ -61,7 +61,7 @@ def costa_dorada():
     aeronave = primero(VEHICULOS, lambda v: v.get("vuela"))
     furgo = "furgoneta" if "furgoneta" in VEHICULOS else "utilitario"
     mapa = {
-        "id": "costa_dorada", "tipo": "pueblo", "nombre": "Costa Dorada", "trafico": 2, "peatones": 4,
+        "id": "costa_dorada", "tipo": "pueblo", "nombre": "Costa Dorada", "trafico": 2, "peatones": 4, "policia": {"vehiculo": "moto"},
         "avenidas": ["Avenida del Espigón", "Calle de las Redes", "Calle del Azafrán", "Avenida de los Naranjos", "Camino del Faro Viejo"],
         "calles": ["Paseo de la Costa", "Calle de la Lonja", "Calle del Mercado", "Carretera de Puerto Bravo"],
         "barrios": [
@@ -114,10 +114,14 @@ def costa_dorada():
         clon(ARMAS, explosivo, id="cd_bengala", nombre="Bengala de señales", dano=60, precio=180, desc="Se lanza como una granada. Arde, asusta y hace menos daño que una de verdad."),
     ]
     vehiculos = [
-        clon(VEHICULOS, "utilitario", id="cd_buggy", nombre="Buggy de playa", vel_max=30, acel=8.5, freno=15, salud=80, tono=1.4, valor=700, precio=5200, desc="Ligero y nervioso. Acelera como un demonio y se rompe con mirarlo."),
-        clon(VEHICULOS, furgo, id="cd_reparto", nombre="Furgoneta de reparto del pescado", salud=140, valor=600, precio=4200, trabajo="paqueteria", desc="Huele a lonja. Con la tecla J haces el reparto de paquetes."),
-        clon(VEHICULOS, lancha, id="cd_velero", nombre="Velero Tramontana", vel_max=17, acel=3.5, salud=180, precio=16000, trabajo="mensajeria", desc="Un velero de dos palos. Silencioso y marinero."),
-        clon(VEHICULOS, aeronave, id="cd_autogiro", nombre="Autogiro Libélula", vel_max=34, salud=110, precio=52000, desc="Un autogiro de dos plazas. Vuela por encima de todo, como el helicóptero, pero más despacio."),
+        clon(VEHICULOS, "utilitario", id="cd_buggy", nombre="Buggy de playa", vel_max=30, acel=8.5, freno=15, salud=80, tono=1.4, valor=700, precio=5200, desc="Ligero y nervioso. Acelera como un demonio y se rompe con mirarlo.",
+             aspecto="Un cochecito playero sin puertas, de carrocería lisa como una bañera, con un arco de tubo por techo y ruedas anchas. Es amarillo limón, con flores blancas pintadas y toallas en los asientos."),
+        clon(VEHICULOS, furgo, id="cd_reparto", nombre="Furgoneta de reparto del pescado", salud=140, valor=600, precio=4200, trabajo="paqueteria", desc="Huele a lonja. Con la tecla J haces el reparto de paquetes.",
+             aspecto="Una furgoneta blanca y azul, con un pez sonriente pintado en cada costado y la caja frigorífica en el techo. Por la puerta de atrás siempre gotea algo de agua del hielo."),
+        clon(VEHICULOS, lancha, id="cd_velero", nombre="Velero Tramontana", vel_max=17, acel=3.5, salud=180, precio=16000, trabajo="mensajeria", desc="Un velero de dos palos. Silencioso y marinero.",
+             aspecto="Un velero de dos palos y catorce metros, de casco de madera barnizada y cubierta clara. Las velas son de color teja y lleva un mascarón de proa con cara de viento."),
+        clon(VEHICULOS, aeronave, id="cd_autogiro", nombre="Autogiro Libélula", vel_max=34, salud=110, precio=52000, desc="Un autogiro de dos plazas. Vuela por encima de todo, como el helicóptero, pero más despacio.",
+             aspecto="Un aparato pequeño y abierto, con dos asientos en fila, un rotor libre arriba y una hélice detrás. Es azul verdoso y brillante, con la cola fina y dos aletas, como una libélula."),
     ]
     misiones = [
         {"id": "cd01", "titulo": "Bienvenido a Costa Dorada", "capitulo": 20, "contacto": "Amparo", "lugar": "cd_taberna", "requiere": ["m01"],
@@ -148,7 +152,7 @@ def costa_dorada():
                      ("Narrador", "El cuaderno tiene fechas, matrículas y un nombre que se repite: el Bodeguero."))],
          "recompensa": {"dinero": 600, "arma": "cd_arpon", "balas": 6}},
         {"id": "cd04", "titulo": "Sirenas en el paseo", "capitulo": 20, "contacto": "Amparo", "lugar": "cd_taberna", "requiere": ["cd03"],
-         "resumen": "Hay que sacar las cajas del faro antes de que alguien avise a la Guardia Civil.",
+         "resumen": "Hay que sacar las cajas del faro antes de que alguien avise a la Guardia.",
          "pasos": [D(("Amparo", "Si encuentran esas cajas en el faro, cierran el pueblo entero. Hay un buggy cargado junto al helipuerto. Tíralo todo al desguace del Naranjo."),
                      ("Amparo", "Te van a ver, eso seguro. Piérdelos antes de entregar.")),
                    {"tipo": "robar", "lugar": "cd_helipuerto", "modelo": "cd_buggy", "nombre": "el buggy cargado", "busqueda": 2, "texto": "Hazte con el buggy cargado que hay junto al Helipuerto del Faro Viejo."},
@@ -223,7 +227,8 @@ def oficios():
             {"id": "of_piso", "mapa": "puerto_bravo", "nombre": "Piso de la calle de los Herreros", "tipo": "casa", "bloque": [3, 5], "lado": "S", "pos": 50, "precio": 3900, "garaje": 1, "desc": "Un tercero sin ascensor, pequeño y luminoso, con una plaza de garaje."},
         ],
         "vehiculos": [clon(VEHICULOS, "moto" if "moto" in VEHICULOS else "utilitario", id="of_moto", nombre="Moto de mensajería", vel_max=27, salud=75, valor=350, precio=1900, trabajo="paqueteria",
-                           desc="Una moto de reparto con un cajón detrás. Con la tecla J haces de mensajero.")],
+                           desc="Una moto de reparto con un cajón detrás. Con la tecla J haces de mensajero.",
+             aspecto="Una moto ligera y sencilla, con un cajón gris detrás, más alto que quien conduce, y un rayo rojo pintado. La moto también es roja, con el parabrisas lleno de pegatinas.")],
         "personajes": [{"id": "of_noa", "nombre": "Noa", "genero": "m", "apellido": "Santos", "ciudadania": 60, "animo": 80, "resistencia": 3, "dinero": 150, "botiquines": 2,
                         "desc": "Trabajó diez años de mensajera en bicicleta. Empieza con muy buen nombre entre los vecinos, buen ánimo, resistencia al nivel tres y dos botiquines: ideal para una vida honrada."}],
         "misiones": [
@@ -241,6 +246,34 @@ def oficios():
                        D(("Narrador", "Una doctora firma el recibo sin levantar la vista. Trabajo hecho."))],
              "recompensa": {"dinero": 220}},
         ],
+        # una acción en el menú de un sitio, sin programar: sale en el banco de alimentos, se puede cada dos días y paga poco
+        "acciones_lugar": [
+            {"id": "of_clasificar", "texto": "Clasificar cajas de fruta", "lugares": ["of_alimentos"], "ayuda": "Una mañana de almacén: la bolsa de comida que te llevas te la ganas.",
+             "horas": 3, "frecuencia": "dias", "espera_dias": 2, "sonido": "donativo",
+             "mensaje": "Separas la fruta buena de la pasada hasta que las manos te huelen a mandarina. Reme te da una bolsa para casa y algo para el autobús.",
+             "hacer": [{"que": "dinero", "valor": 25}, {"que": "prestigio", "valor": 1}, {"que": "hambre", "valor": -30}, {"que": "confianza_barrio", "valor": 2}]},
+            {"id": "of_padrino", "texto": "Apadrinar una estantería", "lugares": ["of_alimentos"], "ayuda": "Una placa con tu nombre, y un almacén más lleno.",
+             "precio": 300, "frecuencia": "una_vez", "sonido": "prestigio",
+             "mensaje": "Reme atornilla una placa pequeña con tu nombre. La estantería ya está llena de legumbres.",
+             "hacer": [{"que": "prestigio", "valor": 5}, {"que": "marca", "texto": "of_padrino", "valor": "si"}]},
+            {"id": "of_campana", "texto": "Llevar cajas a los barrios de la campaña", "lugares": ["of_alimentos"], "motivo": "Solo durante la campaña de recogida",
+             "si": [{"que": "fase", "dato": "of_recogida", "op": ">=", "valor": 2}], "horas": 2, "frecuencia": "dias", "espera_dias": 1, "sonido": "donativo",
+             "mensaje": "Dejas la última caja en un cuarto sin ascensor. Te abren tres generaciones a la vez.",
+             "hacer": [{"que": "prestigio", "valor": 2}, {"que": "animo", "valor": 3}]},
+        ],
+        # un suceso que dura varios días, con sus fases: la campaña de recogida de alimentos
+        "sucesos_fases": [
+            {"id": "of_recogida", "nombre": "Campaña de recogida de alimentos", "probabilidad": 4, "espera_dias": 30,
+             "si": [{"que": "dia", "op": ">=", "valor": 5}],
+             "fases": [
+                 {"nombre": "la preparan", "dias": 1, "sonido": "notificacion", "texto": "El Banco de Alimentos del Barrio Viejo prepara una gran recogida. Empieza mañana."},
+                 {"nombre": "se recoge comida en todas las tiendas", "dias": 3, "sonido": "lugar_ong",
+                  "texto": "Empieza la recogida de alimentos: hay voluntarios en la puerta de cada tienda, y en el banco de alimentos faltan manos.",
+                  "mientras": [{"que": "peatones", "valor": 15}, {"que": "comida", "valor": 5}]},
+                 {"nombre": "último día", "dias": 1, "sonido": "donativo", "texto": "Último día de la recogida: el almacén no puede más.",
+                  "mientras": [{"que": "peatones", "valor": 25}]}],
+             "texto_fin": "Se acabó la campaña: el Banco de Alimentos tiene despensa para todo el invierno."},
+        ],
     }
 
 
@@ -251,7 +284,7 @@ def valdeolmos():
     tractor = "tractor" if "tractor" in VEHICULOS else "utilitario"
     todo = "todoterreno" if "todoterreno" in VEHICULOS else "utilitario"
     mapa = {
-        "id": "valdeolmos", "tipo": "pueblo", "nombre": "Valdeolmos", "trafico": 1, "peatones": 3,
+        "id": "valdeolmos", "tipo": "pueblo", "nombre": "Valdeolmos", "trafico": 1, "peatones": 3, "policia": {"vehiculo": "cuatrimoto"},
         "avenidas": ["Camino de las Viñas", "Calle del Lagar", "Calle de la Vendimia", "Carretera de la Bodega"],
         "calles": ["Carretera de Puerto Bravo", "Calle de la Plaza", "Calle de los Olmos", "Camino del Río"],
         "barrios": [
@@ -306,11 +339,11 @@ def valdeolmos():
          "recompensa": {"dinero": 700, "arma": "vo_escopeta", "balas": 8}},
         {"id": "vo03", "titulo": "El camión de las garrafas", "capitulo": 24, "contacto": "Aurelio", "lugar": "vo_bodega", "requiere": ["vo02"],
          "resumen": "El último camión de vino falso sale hoy del valle.",
-         "pasos": [D(("Aurelio", "Sale el último camión, por la carretera de Puerto Bravo. Si lo paras, se acabó. La Guardia Civil va a preguntar, así que no te quedes cerca.")),
+         "pasos": [D(("Aurelio", "Sale el último camión, por la carretera de Puerto Bravo. Si lo paras, se acabó. La Guardia va a preguntar, así que no te quedes cerca.")),
                    {"tipo": "dar", "balas_arma": "vo_escopeta", "balas": 12},
                    {"tipo": "perseguir", "lugar": "vo_salida", "modelo": "camion" if "camion" in VEHICULOS else "utilitario", "nombre": "el camión de las garrafas", "salud": 260, "limite": 320,
                     "texto": "Alcanza y destroza el camión de las garrafas antes de que salga del valle."},
-                   {"tipo": "policia", "nivel": 2, "texto": "Han dado el aviso. Despista a la Guardia Civil."},
+                   {"tipo": "policia", "nivel": 2, "texto": "Han dado el aviso. Despista a la Guardia."},
                    {"tipo": "recoger", "aqui": True, "objeto": "el albarán del camión", "texto": "Recoge el albarán que ha quedado en la cuneta."},
                    D(("Aurelio", "El valle es de quien lo trabaja. Toma, y la escopeta te la quedas."),
                      ("Narrador", "En el albarán hay un nombre conocido: Belmonte.")),
@@ -335,8 +368,10 @@ def valdeolmos():
         "misiones": misiones,
         "armas": [clon(ARMAS, escopeta, id="vo_escopeta", nombre="Escopeta de caza paralela", dano=62, alcance=22, cadencia=0.9, precio=950, desc="Dos cañones, largo alcance para ser escopeta y un retroceso que se nota."),
                   clon(ARMAS, cuerpo, id="vo_hoz", nombre="Hoz de vendimia", dano=26, alcance=2.4, cadencia=0.5, precio=30, desc="Corta racimos y lo que haga falta.")],
-        "vehiculos": [clon(VEHICULOS, tractor, id="vo_remolque", nombre="Tractor con remolque", vel_max=13, salud=260, valor=900, precio=6000, desc="Lento como una procesión y duro como una piedra."),
-                      clon(VEHICULOS, todo, id="vo_campero", nombre="Todoterreno campero", vel_max=26, salud=200, valor=1200, precio=7800, desc="Un todoterreno viejo de los que arrancan siempre.")],
+        "vehiculos": [clon(VEHICULOS, tractor, id="vo_remolque", nombre="Tractor con remolque", vel_max=13, salud=260, valor=900, precio=6000, desc="Lento como una procesión y duro como una piedra.",
+             aspecto="Un tractor rojo de los antiguos, sin cabina, con el asiento de hierro y las ruedas de atrás enormes, que arrastra un remolque de madera de dos ejes. En las tablas siempre queda paja."),
+                      clon(VEHICULOS, todo, id="vo_campero", nombre="Todoterreno campero", vel_max=26, salud=200, valor=1200, precio=7800, desc="Un todoterreno viejo de los que arrancan siempre.",
+             aspecto="Un todoterreno corto, de dos puertas y techo de lona, con el parabrisas que se abate y la rueda de repuesto en el capó. Es verde oliva descolorido, atado aquí y allá con alambre.")],
         "carreras": [{"id": "vo_c1", "nombre": "Carrera de las viñas", "mapa": "valdeolmos", "premio": 300, "tiempo": 85, "puntos": [[0, 1], [3, 1], [3, 3], [0, 3], [0, 1]]}],
         "comidas": [{"nombre": "Cordero asado", "precio": 16, "salud": 50}, {"nombre": "Vaso de mosto", "precio": 2, "salud": 6}],
         "peces": [{"nombre": "una trucha del Olmedilla", "valor": 30, "peso": 14, "aguas": ["rio"], "mapas": ["valdeolmos"]}, {"nombre": "un barbo", "valor": 18, "peso": 20, "aguas": ["rio"]}],
@@ -360,10 +395,14 @@ def motor():
             {"id": "ma_autoescuela", "mapa": "puerto_bravo", "nombre": "Escuela de Pilotos Viento Sur", "tipo": "academia", "bloque": [8, 6], "lado": "O", "pos": 36, "cursos": ["conduccion"], "desc": "Cursos de conducción deportiva en circuito cerrado."},
         ],
         "vehiculos": [
-            clon(VEHICULOS, dep, id="ma_gt", nombre="Viento GT", vel_max=46, acel=11.5, freno=20, salud=110, tono=1.3, valor=9000, precio=78000, desc="El coche más rápido de la comarca. Frena tarde y acelera pronto."),
-            clon(VEHICULOS, "utilitario", id="ma_rally", nombre="Brisa Rally", vel_max=34, acel=10.0, freno=19, salud=150, tono=1.35, valor=2500, precio=16500, desc="Un utilitario preparado: no corre tanto, pero sale de las curvas como un tiro."),
-            clon(VEHICULOS, "utilitario", id="ma_clasico", nombre="Clásico Seiscientos Especial", vel_max=22, acel=5.0, freno=11, salud=90, tono=1.5, valor=3000, precio=9000, desc="Pequeño, ruidoso y con más encanto que caballos."),
-            clon(VEHICULOS, moto, id="ma_cafe", nombre="Moto Café Racer", vel_max=40, acel=12.0, salud=65, valor=2200, precio=14000, desc="Una moto ligera y rapidísima. Un golpe y al suelo."),
+            clon(VEHICULOS, dep, id="ma_gt", nombre="Viento GT", vel_max=46, acel=11.5, freno=20, salud=110, tono=1.3, valor=9000, precio=78000, desc="El coche más rápido de la comarca. Frena tarde y acelera pronto.",
+             aspecto="Un dos plazas bajísimo, con el morro en punta, un alerón ancho atrás y aletas que casi rozan el suelo. Es verde oscuro de carreras, con una franja blanca de punta a punta."),
+            clon(VEHICULOS, "utilitario", id="ma_rally", nombre="Brisa Rally", vel_max=34, acel=10.0, freno=19, salud=150, tono=1.35, valor=2500, precio=16500, desc="Un utilitario preparado: no corre tanto, pero sale de las curvas como un tiro.",
+             aspecto="Un coche pequeño de tres puertas con aletas ensanchadas, cuatro faros redondos en el morro y una toma de aire en el techo. Es blanco con franjas rojas y negras, un número en la puerta y barro hasta los cristales."),
+            clon(VEHICULOS, "utilitario", id="ma_clasico", nombre="Clásico Seiscientos Especial", vel_max=22, acel=5.0, freno=11, salud=90, tono=1.5, valor=3000, precio=9000, desc="Pequeño, ruidoso y con más encanto que caballos.",
+             aspecto="Un cochecito redondo de los de antes, de tres metros, con dos puertas, faros saltones y parachoques cromado. Es rojo cereza con el techo a cuadros blancos y negros, y el motor va detrás."),
+            clon(VEHICULOS, moto, id="ma_cafe", nombre="Moto Café Racer", vel_max=40, acel=12.0, salud=65, valor=2200, precio=14000, desc="Una moto ligera y rapidísima. Un golpe y al suelo.",
+             aspecto="Una moto estilizada de las antiguas, con el manillar bajo, el depósito alargado y un asiento de una plaza que acaba en colín. Es verde botella con el metal pulido y cinta marrón en los escapes."),
         ],
         "carreras": [
             {"id": "ma_c1", "nombre": "Gran Premio de la Ronda", "mapa": "puerto_bravo", "premio": 900, "tiempo": 110, "puntos": [[8, 6], [10, 6], [10, 2], [6, 2], [6, 6], [8, 6]]},
@@ -509,9 +548,12 @@ def penas_altas():
         "armas": [clon(ARMAS, carabina, id="pa_carabina", nombre="Carabina de monte", dano=58, alcance=34, precision=0.88, precio=1100, desc="Ligera y precisa a mucha distancia. La de los guardas de la sierra."),
                   clon(ARMAS, cuerpo, id="pa_pico", nombre="Pico de minero", dano=34, alcance=2.6, cadencia=0.9, precio=45, desc="Pesa lo suyo y tarda en volver, pero donde cae, cae."),
                   clon(ARMAS, explosivo, id="pa_dinamita", nombre="Cartucho de dinamita", dano=130, precio=320, desc="De los que sobraron en el polvorín. Más potente que una granada: aléjate después de lanzarlo.")],
-        "vehiculos": [clon(VEHICULOS, quad, id="pa_quad", nombre="Quad de montaña", vel_max=27, acel=8.0, salud=120, valor=900, precio=5600, desc="Sube por donde no sube nada más."),
-                      clon(VEHICULOS, cross, id="pa_trial", nombre="Moto de trial", vel_max=29, acel=9.5, salud=70, valor=800, precio=4300, desc="Ligera como una bicicleta y con un motor que no se cala nunca."),
-                      clon(VEHICULOS, camion, id="pa_volquete", nombre="Volquete de la cantera", vel_max=17, salud=320, valor=1500, precio=11000, trabajo="camion", desc="Un camión volquete lento y durísimo. Con la tecla J haces portes entre localidades.")],
+        "vehiculos": [clon(VEHICULOS, quad, id="pa_quad", nombre="Quad de montaña", vel_max=27, acel=8.0, salud=120, valor=900, precio=5600, desc="Sube por donde no sube nada más.",
+             aspecto="Un quad ancho, de ruedas altas con tacos hondos, defensas de tubo y un cabrestante delante. Es verde bosque, con las parrillas negras y arañazos de ramas por todos lados."),
+                      clon(VEHICULOS, cross, id="pa_trial", nombre="Moto de trial", vel_max=29, acel=9.5, salud=70, valor=800, precio=4300, desc="Ligera como una bicicleta y con un motor que no se cala nunca.",
+             aspecto="Finísima, casi sin asiento, con las ruedas grandes y el motor al aire muy arriba. Es blanca y roja, tan estrecha que parece una bicicleta con motor."),
+                      clon(VEHICULOS, camion, id="pa_volquete", nombre="Volquete de la cantera", vel_max=17, salud=320, valor=1500, precio=11000, trabajo="camion", desc="Un camión volquete lento y durísimo. Con la tecla J haces portes entre localidades.",
+             aspecto="Un camión alto, de ruedas dobles, con una caja de acero que se levanta por delante para vaciar. Fue amarillo; ahora casi todo es polvo de roca, y le falta un faro.")],
         "carreras": [{"id": "pa_c1", "nombre": "Subida al Collado", "mapa": "penas_altas", "premio": 380, "tiempo": 90, "puntos": [[3, 1], [3, 3], [0, 3], [0, 1], [3, 1]]}],
         "comidas": [{"nombre": "Potaje de la sierra", "precio": 11, "salud": 42}, {"nombre": "Vino caliente con miel", "precio": 4, "salud": 9}],
         "objetos": [{"id": "pa_lampara", "nombre": "Lámpara de minero", "precio": 35, "desc": "Una lámpara de carburo restaurada. De recuerdo."}],
@@ -612,8 +654,10 @@ def isla_vientos():
         "misiones": misiones,
         "armas": [clon(ARMAS, ballesta, id="iv_fusil", nombre="Fusil de pesca submarina", dano=70, alcance=20, precio=700, balas=8, precio_balas=45, desc="Dispara varillas de acero. Silencioso y lento de recargar."),
                   clon(ARMAS, cuerpo, id="iv_garfio", nombre="Garfio de estibador", dano=28, alcance=2.2, cadencia=0.55, precio=35, desc="Para mover fardos. Y para lo que haga falta.")],
-        "vehiculos": [clon(VEHICULOS, cat, id="iv_catamaran", nombre="Catamarán Alisio", vel_max=21, salud=170, precio=19000, trabajo="mensajeria", desc="Dos cascos, mucha vela y casi nada de ruido. Con la tecla J haces mensajería entre muelles."),
-                      clon(VEHICULOS, moto_agua, id="iv_moto", nombre="Moto de agua Levante", vel_max=31, salud=60, precio=6800, desc="Rápida, nerviosa y frágil.")],
+        "vehiculos": [clon(VEHICULOS, cat, id="iv_catamaran", nombre="Catamarán Alisio", vel_max=21, salud=170, precio=19000, trabajo="mensajeria", desc="Dos cascos, mucha vela y casi nada de ruido. Con la tecla J haces mensajería entre muelles.",
+             aspecto="Dos cascos estrechos de color rojo con una plataforma de madera entre ellos y una vela grande a rayas rojas y blancas. En la plataforma lleva cajones atados para los paquetes."),
+                      clon(VEHICULOS, moto_agua, id="iv_moto", nombre="Moto de agua Levante", vel_max=31, salud=60, precio=6800, desc="Rápida, nerviosa y frágil.",
+             aspecto="Un casco corto y afilado con asiento de moto, blanco y naranja, con salpicaduras negras. Lleva un cordón de seguridad rojo en el manillar y el asiento cosido con cinta.")],
         "comidas": [{"nombre": "Lubina a la sal", "precio": 15, "salud": 48}, {"nombre": "Ron de caña con limón", "precio": 4, "salud": 8}],
         "objetos": [{"id": "iv_sal", "nombre": "Saquito de flor de sal", "precio": 12, "desc": "Sal de la isla. De regalo queda muy bien."}],
         "peces": [{"nombre": "una lubina de rompiente", "valor": 44, "peso": 10, "aguas": ["mar"], "mapas": ["isla_vientos"]}, {"nombre": "una morena", "valor": 62, "peso": 4, "aguas": ["mar"]}, {"nombre": "un sargo", "valor": 20, "peso": 18, "aguas": ["mar"]}],
@@ -644,9 +688,12 @@ def noches_neon():
             {"id": "nn_trastienda", "mapa": "puerto_bravo", "nombre": "La Trastienda", "tipo": "proveedor", "bloque": [6, 6], "lado": "N", "pos": 36, "adultos": True, "factor": {"hierba": 1.1, "polvo": 0.9, "pastillas": 0.8, "cristal": 1.1, "nn_coctel": 0.8}, "desc": "Detrás de una tienda de discos. Aquí se abastece media noche de Puerto Bravo."},
         ],
         "vehiculos": [
-            clon(VEHICULOS, taxi, id="nn_taxi", nombre="Taxi nocturno", salud=130, valor=900, precio=7200, trabajo="taxi", desc="Un taxi con luz verde y radio de la cooperativa. Con la tecla J llevas pasajeros."),
-            clon(VEHICULOS, limu, id="nn_limusina", nombre="Limusina Medianoche", vel_max=27, salud=190, valor=4000, precio=42000, desc="Larga, negra y con los cristales tintados."),
-            clon(VEHICULOS, scooter, id="nn_vespa", nombre="Scooter de neón", vel_max=24, salud=60, valor=450, precio=2300, desc="Un scooter con luces de colores bajo el chasis."),
+            clon(VEHICULOS, taxi, id="nn_taxi", nombre="Taxi nocturno", salud=130, valor=900, precio=7200, trabajo="taxi", desc="Un taxi con luz verde y radio de la cooperativa. Con la tecla J llevas pasajeros.",
+             aspecto="Una berlina negra de cuatro puertas con los bordes iluminados de verde y un cartel de taxi en forma de luna en el techo. Dentro hay luz tenue y asientos de terciopelo."),
+            clon(VEHICULOS, limu, id="nn_limusina", nombre="Limusina Medianoche", vel_max=27, salud=190, valor=4000, precio=42000, desc="Larga, negra y con los cristales tintados.",
+             aspecto="Una limusina de nueve metros, negra y sin un solo cromado, con todos los cristales tintados. Bajo las puertas corre una línea de luz violeta, y dentro el techo parece un cielo de estrellas."),
+            clon(VEHICULOS, scooter, id="nn_vespa", nombre="Scooter de neón", vel_max=24, salud=60, valor=450, precio=2300, desc="Un scooter con luces de colores bajo el chasis.",
+             aspecto="Un scooter pequeño y redondo, blanco, con tubos de luz rosa y azul bajo el chasis que tiñen el suelo. Lleva dos espejos en forma de corazón y el asiento plateado."),
         ],
         "armas": [clon(ARMAS, cuerpo, id="nn_porra", nombre="Porra extensible", dano=24, alcance=2.3, cadencia=0.45, precio=85, desc="Rápida y discreta. La de los porteros."),
                   clon(ARMAS, corta, id="nn_derringer", nombre="Derringer de bolsillo", dano=48, alcance=12, cargador=2, precio=520, balas=10, precio_balas=40, desc="Dos tiros y a recargar. Cabe en cualquier bolsillo.")],

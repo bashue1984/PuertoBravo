@@ -27,6 +27,39 @@ Com Docker:
 
     docker compose up -d --build
 
+Administrá-lo de outro computador, sem entrar nesta máquina (desde a versão 1.8.10):
+
+Ele pode ser administrado pelo Painel do servidor de qualquer Windows com o jogo, e por um navegador: ver quem está
+dentro, expulsar, banir, avisar, mudar todas as opções, fazer e restaurar backups, ler o registro, reiniciá-lo e pará-lo.
+Vem desligado por padrão, usa uma porta própria (47830), sempre criptografada fora desta máquina, e pede uma senha que só
+serve para isso. Para ligar:
+
+1. Em servidor.conf escreva estas duas linhas, ou mude as que houver:
+
+    remota = si
+    remota_interfaz = 0.0.0.0
+
+2. Defina a senha, de pelo menos doze letras. De qualquer uma destas duas maneiras:
+
+    python3 -m servidor --clave-administracion      pede a senha duas vezes, sem mostrá-la
+    um arquivo clave_administracion.txt, com a senha dentro, na pasta de dados (datos_servidor): o servidor o lê,
+    guarda só um resumo do qual não se pode tirar a senha, e apaga o arquivo
+
+   Com Docker, a pasta de dados é datos/datos_servidor, e o comando: docker compose exec -w /datos puertobravo python -m
+   servidor servidor.conf --clave-administracion
+
+3. Reinicie o servidor para que ele leia servidor.conf. No registro aparecerá Administração remota aberta, com a impressão
+   digital do certificado: 64 letras e números. Anote, porque é a que o painel mostrará na primeira vez.
+4. Abra a porta 47830, TCP, no firewall desta máquina; com Docker, tire também o sinal # da linha dela em
+   docker-compose.yml e repita docker compose up -d. No roteador, abra-a só se for administrar de fora da sua rede:
+   melhor ainda, use uma rede privada virtual ou um túnel de SSH.
+5. No painel do Windows, Ctrl+T, adicione o servidor com o endereço desta máquina. Em um navegador, https://, o
+   endereço, dois-pontos e 47830. O navegador avisará que não conhece o certificado, porque foi feito pelo próprio
+   servidor: compare a impressão digital com a do registro antes de continuar.
+
+Com a opção remota_ips se diz de quais endereços se admite, com remota_permisos o que se pode fazer de fora, e com
+remota = no ela se fecha. Se esquecer a senha, defina outra como na primeira vez.
+
 Atualizar o servidor sem mandar os jogadores para o menu:
 
 Aqui o servidor não é atualizado junto com o jogo: substitua a pasta servidor pela da nova versão e reinicie.

@@ -31,9 +31,11 @@
       {"nombre": "conductor de autobús", "femenino": "conductora de autobús", "edad_max": 66}
     ],
     "frases": [
-      "Buenos días.", "¿Tienes hora? Da igual, voy tarde.", "Dicen que va a llover.", "Con Belmonte esta ciudad ya no es lo que era.",
+      "6-14|Buenos días.", "7-13|Buenos días. A ver si hoy se da mejor que ayer.", "14-21|Buenas tardes.", "14-21|Buenas tardes. ¿Qué, dando una vuelta?",
+      "21-6|Buenas noches.", "21-2|Buenas noches. Ve con cuidado, que a estas horas hay de todo.", "0-6|¿Qué haces por ahí a estas horas? Anda, vete a dormir.",
+      "13-16|Me voy a comer, que se me enfría.", "6-10|Aún no me he tomado el café, no me hables muy alto.", "19-23|Por hoy ya he trabajado bastante. A casa.", "¿Tienes hora? Da igual, voy tarde.", "Dicen que va a llover.", "Con Belmonte esta ciudad ya no es lo que era.",
       "Cuidado por el puerto, que andan Los Calaveras.", "¿Has probado las sardinas del Espeto? Gloria bendita.",
-      "Perdona, llevo prisa.", "Qué calor hace hoy.", "Ayer robaron tres coches en mi calle. Tres.", "Yo no he visto nada, ¿eh?",
+      "Perdona, llevo prisa.", "11-20|Qué calor hace hoy.", "Ayer robaron tres coches en mi calle. Tres.", "Yo no he visto nada, ¿eh?",
       "En La Gaviota ponen las mejores tapas del barrio.", "El periódico El Faro es el único que cuenta la verdad.",
       "A ver si arreglan de una vez el reloj de la plaza.", "Hoy el mar viene revuelto.", "Me han subido el alquiler otra vez."
     ],
@@ -106,9 +108,9 @@
      "frases": ["¡Policía! ¡Tira el arma!", "¡Sospechoso armado! ¡Fuego a discreción!"]},
     {"id": "agente_escopeta", "nombre": "Policía con escopeta", "arma": "escopeta_combate", "salud": 95, "punteria": 0.44, "vehiculo": "patrulla", "ocupantes": 2, "voz": "grave",
      "frases": ["¡Al suelo o disparo!", "¡Última advertencia!"]},
-    {"id": "asalto", "nombre": "Agente de la Unidad Borrasca", "arma": "fusil", "armas": ["fusil", "fusil", "escopeta_combate"], "salud": 140, "punteria": 0.55, "vehiculo": "furgon_asalto", "ocupantes": 3, "voz": "grave",
+    {"id": "asalto", "nombre": "Agente de la Unidad Borrasca", "arma": "fusil", "armas": ["fusil", "fusil", "escopeta_combate"], "salud": 140, "punteria": 0.55, "vehiculo": "furgon_asalto", "ocupantes": 3, "voz": "grave", "casco": true,
      "frases": ["¡Unidad Borrasca! ¡Objetivo a la vista!", "¡Desplegaos! ¡Que no salga de la manzana!", "¡Borrasca en posición!"]},
-    {"id": "especial", "nombre": "Agente de la Unidad Especial", "arma": "fusil", "armas": ["fusil", "fusil", "ametralladora", "escopeta_combate"], "salud": 190, "punteria": 0.6, "vehiculo": "furgon_asalto", "ocupantes": 4, "voz": "grave",
+    {"id": "especial", "nombre": "Agente de la Unidad Especial", "arma": "fusil", "armas": ["fusil", "fusil", "ametralladora", "escopeta_combate"], "salud": 190, "punteria": 0.6, "vehiculo": "furgon_asalto", "ocupantes": 4, "voz": "grave", "casco": true,
      "frases": ["¡Unidad Especial! ¡Al suelo!", "¡Cubridme, entro!", "¡Objetivo localizado, cerrad el cerco!"]}
   ],
   "policia_niveles": [

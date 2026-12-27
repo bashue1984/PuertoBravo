@@ -9,6 +9,8 @@ import pygame
 from . import VERSION, actualizador as A, registro
 from .menus import EntradaTexto, Menu, Opcion
 from . import fuentes_oficiales
+from . import actualizacion_cambios as C
+from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 
 TEXTO_FUENTE = {"servidor": tr("el servidor del juego"), "github": "GitHub", "ambas": tr("las dos, el servidor del juego y GitHub"), "personalizada": tr("una dirección personalizada")}
 
@@ -146,8 +148,18 @@ def buscar(app, al_no_haber=None):
     app.abrir(Tarea(app, tr('Buscando actualizaciones en {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), trabajo, fin))
 
 
+def _problema_descarga(app, info):
+    try:
+        espacio = C.espacio(info) if C.se_usa(info, app.cfg) else None
+    except A.ErrorDisco as error:
+        return str(error)
+    return A.problema_para_descargar(info, libre=getattr(app, "act_libre", None),
+                                     escribible=getattr(app, "act_escribible", None), necesario=espacio)
+
+
 def ofrecer(app, info):
-    megas = max(1, round(info.tamano / (1024 * 1024)))
+    solo_cambios = C.se_usa(info, app.cfg)
+    megas = max(1, round((info.parche if solo_cambios else info).tamano / (1024 * 1024)))
 
     def novedades():
         app.decir(info.novedades or tr("Esta versión no trae notas."), True)
@@ -163,7 +175,7 @@ def ofrecer(app, info):
             app.son("error")
             app.decir(tr("Estás jugando desde el código fuente: la versión nueva solo se instala sola en el juego compilado."), True)
             return
-        falta = "" if app.pruebas and not hasattr(app, "act_libre") else A.problema_para_descargar(info, libre=getattr(app, "act_libre", None), escribible=getattr(app, "act_escribible", None))
+        falta = "" if app.pruebas and not hasattr(app, "act_libre") else _problema_descarga(app, info)
         if falta:                                                # no va a caber, o no se va a poder escribir: mejor saberlo antes de descargar nada
             registro.aviso("actualizar", "No se puede descargar la versión nueva", version=info.version, motivo=falta[:60])
             app.son("error")
@@ -174,7 +186,8 @@ def ofrecer(app, info):
     m = Menu(app, tr('Hay una versión nueva, la {version}. Tienes la {VERSION}').format(version=(info.version), VERSION=(VERSION)), [
         Opcion(tr("Leer las novedades"), novedades, ayuda=tr("Te lee lo que trae la versión nueva antes de decidir si la instalas.")),
         Opcion(tr('Descargar e instalar ahora, {megas} megas').format(megas=(megas)), instalar,
-               ayuda=tr("Descarga la versión nueva, comprueba que es auténtica, cierra el juego, lo actualiza y lo vuelve a abrir. Tus partidas, tus opciones, tu música y tus mods no se tocan.")),
+               ayuda=tr("Descarga la versión nueva, comprueba que es auténtica, cierra el juego, lo actualiza y lo vuelve a abrir. Tus partidas, tus opciones, tu música y tus mods no se tocan.")
+               + (" " + tr("Solo se descarga lo que cambia desde tu versión: el juego entero son {megas} megas.").format(megas=max(1, round(info.tamano / (1024 * 1024)))) if solo_cambios else "")),
         Opcion(tr("Ahora no"), lambda: app.cerrar(m)),
     ])
     app.son("evento")
@@ -271,6 +284,32 @@ class _MenuActualizaciones(Menu):
             self.refrescar(False)
 
 
+def _con_los_cambios(app, info, tarea, progreso, trabajo_dir):
+    """La versión nueva preparada solo con lo que cambia, o None si no ha podido ser y hay que descargarla entera. Una
+    cancelación y un fallo del disco no se arreglan descargando más: siguen su camino."""
+    dicho = [False]
+
+    def estado(hecho, total):
+        if not dicho[0]:
+            dicho[0] = True
+            tarea.decir(tr("Descarga comprobada. Preparando la instalación."))
+        tarea.estado = tr("Descarga comprobada. Preparando la instalación.") + " " + tr('{v} por ciento.').format(v=int(100 * hecho / max(1, total)))
+    try:
+        return C.preparar(info, trabajo_dir, abrir=_abrir(app), progreso=progreso, cancelado=lambda: tarea.cancelada, estado=estado)
+    except (A.Cancelado, A.ErrorDisco):
+        raise
+    except Exception as e:
+        registro.aviso("actualizar", "No ha podido ser solo con lo que cambia: se descarga la versión completa", version=info.version, motivo=f"{type(e).__name__}: {e}")
+    if tarea.cancelada:
+        raise A.Cancelado(tr("Cancelado."))
+    A.limpiar(token=A.token_preparacion(trabajo_dir))
+    falta = "" if app.pruebas and not hasattr(app, "act_libre") else A.problema_para_descargar(info, libre=getattr(app, "act_libre", None), escribible=getattr(app, "act_escribible", None))
+    if falta:
+        raise A.ErrorDisco(falta)
+    tarea.decir(tr("No ha podido ser solo con lo que cambia. Descargo la versión completa: {megas} megas.").format(megas=megas(info.tamano)))
+    return None
+
+
 def descargar(app, info):
     from . import edicion_comunidad as E
     if _aviso_en_curso(app):
@@ -303,16 +342,22 @@ def descargar(app, info):
         trabajo_dir = A.preparar_preparacion()
         estado["token"] = A.token_preparacion(trabajo_dir)
         comprobar_cancelacion()
-        ruta = A.descargar(info, carpeta=trabajo_dir, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
-        comprobar_cancelacion()
-        tarea.estado = tr("Descarga comprobada. Preparando la instalación.")
-        tarea.decir(tarea.estado)
-        nueva = A.extraer(ruta, os.path.join(trabajo_dir, "nueva"))
-        comprobar_cancelacion()
-        try:
-            os.remove(ruta)
-        except OSError:
-            pass
+        nueva = _con_los_cambios(app, info, tarea, progreso, trabajo_dir) if C.se_usa(info, app.cfg) else None
+        if nueva is None:
+            estado["cuarto"] = 0
+            if C.se_usa(info, app.cfg):
+                trabajo_dir = A.preparar_preparacion()
+                estado["token"] = A.token_preparacion(trabajo_dir)
+            ruta = A.descargar(info, carpeta=trabajo_dir, progreso=progreso, cancelado=lambda: tarea.cancelada, abrir=_abrir(app))
+            comprobar_cancelacion()
+            tarea.estado = tr("Descarga comprobada. Preparando la instalación.")
+            tarea.decir(tarea.estado)
+            nueva = A.extraer(ruta, os.path.join(trabajo_dir, "nueva"))
+            comprobar_cancelacion()
+            try:
+                os.remove(ruta)
+            except OSError:
+                pass
         musica = {} if E.activa() else {"conservar_musica": app.cfg["act_musica_radio"] == "mias"}
         bat = A.escribir_instalador(nueva, version=info.version, **musica)
         comprobar_cancelacion()
@@ -457,7 +502,8 @@ def _instalar(app, bat, confirmado=False):
             pygame.time.wait(4500)
             lanzado = False
             try:
-                A.lanzar_instalador(bat)
+                cfg = getattr(app, "cfg", None)
+                A.lanzar_instalador(bat, al_frente=cfg is None or cfg["act_al_reabrir"] != "avisar")
                 lanzado = True
             finally:
                 if not lanzado:                                  # el juego sigue abierto si no pudo arrancar el instalador: la prueba de voz vuelve a poder hacerse
@@ -512,21 +558,32 @@ def opciones(app):
                ayuda=tr("La versión del juego que tienes ahora. Tras actualizar, aquí tiene que salir la nueva.")),
         Opcion(tr("Buscar actualizaciones ahora"), lambda: buscar(app),
                ayuda=tr("Mira en la fuente elegida si hay una versión más nueva. Si la hay, te ofrece leer las novedades e instalarla; si no, te dice que tienes la última. Hace falta conexión.")),
-        Opcion(lambda: tr('Buscar al arrancar el juego: {v}').format(v=(tr('sí') if cfg['act_auto'] else tr('no'))), ajuste=auto,
-               ayuda=tr("Al abrir el juego mira si hay una versión nueva y te avisa. No descarga ni instala nada sin que tú lo pidas, salvo que actives la opción de abajo.")),
-        Opcion(lambda: tr('Si hay una versión nueva al arrancar, instalarla sola: {v}').format(v=(tr('sí') if cfg['act_instalar_solo'] else tr('no'))),
+        serie.marcar(app, Opcion(lambda: tr('Buscar al arrancar el juego: {v}').format(v=(tr('sí') if cfg['act_auto'] else tr('no'))), ajuste=auto,
+               ayuda=tr("Al abrir el juego mira si hay una versión nueva y te avisa. No descarga ni instala nada sin que tú lo pidas, salvo que actives la opción de abajo.")), "act_auto"),
+        serie.marcar(app, Opcion(lambda: tr('Si hay una versión nueva al arrancar, instalarla sola: {v}').format(v=(tr('sí') if cfg['act_instalar_solo'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("act_instalar_solo", not cfg["act_instalar_solo"]),
                ayuda=tr("Con sí, cuando al abrir el juego encuentra una versión nueva, la descarga, la comprueba y la instala sin preguntarte, en cuanto estás en el menú principal. "
-                     "Te lo dice antes de empezar, y Escape lo cancela. Hace falta tener activado Buscar al arrancar. Con no, que es como viene, solo te avisa.")),
-        *([Opcion(lambda: tr('Al actualizar, la música y la radio: {v}').format(v=(tr('las mías, sin tocarlas') if cfg['act_musica_radio'] == 'mias' else tr('las de la versión nueva'))),
+                     "Te lo dice antes de empezar, y Escape lo cancela. Hace falta tener activado Buscar al arrancar. Con no, que es como viene, solo te avisa.")), "act_instalar_solo"),
+        serie.marcar(app, Opcion(lambda: tr('Al reabrirse tras actualizar, el juego: {v}').format(v=(tr('solo avisa, sin quitarte el foco') if cfg['act_al_reabrir'] == 'avisar' else tr('se pone delante'))),
+               ajuste=lambda d: cfg.__setitem__("act_al_reabrir", "delante" if cfg["act_al_reabrir"] == "avisar" else "avisar"),
+               ayuda=tr("Al terminar de instalar, el juego se vuelve a abrir solo. Con «se pone delante», que es como viene, su ventana pasa a primer plano para que puedas seguir "
+                     "jugando sin buscarla. Con «solo avisa», no te quita el foco: si mientras tanto estás escribiendo en otro programa, tus teclas no van a parar al juego. "
+                     "Su botón parpadea en la barra de tareas, suena un aviso y la voz dice que se ha actualizado; vuelves al juego con Alt Tabulador cuando quieras. "
+                     "Vale desde la próxima actualización.")), "act_al_reabrir"),
+        serie.marcar(app, Opcion(lambda: tr('Al actualizar, descargar: {v}').format(v=(tr('la versión completa siempre') if cfg['act_descarga'] == 'completa' else tr('solo lo que cambia'))),
+               ajuste=lambda d: cfg.__setitem__("act_descarga", "cambios" if cfg["act_descarga"] == "completa" else "completa"),
+               ayuda=tr("Con «solo lo que cambia», que es como viene, al actualizar se descargan solo los archivos distintos a los de tu versión: unas decenas de megas en lugar de casi mil. "
+                     "El resto se comprueba en tu carpeta, y si algo falta o está dañado se descarga también. Si no hay paquete para tu versión, porque es de hace tiempo, o algo no cuadra, "
+                     "se descarga el juego entero y te lo dice. Con «la versión completa siempre», se descarga entero cada vez, como antes. El resultado es el mismo.")), "act_descarga"),
+        *([serie.marcar(app, Opcion(lambda: tr('Al actualizar, la música y la radio: {v}').format(v=(tr('las mías, sin tocarlas') if cfg['act_musica_radio'] == 'mias' else tr('las de la versión nueva'))),
                ajuste=lambda d: cfg.__setitem__("act_musica_radio", "nueva" if cfg["act_musica_radio"] == "mias" else "mias"),
                ayuda=tr("Cada versión trae siempre su música y su radio de serie, enteras. Con «las de la versión nueva», que es como viene, al instalarla sustituyen "
                      "a las que tengas. Con «las mías», la música y la radio que ya tienes en la carpeta del juego no se sobrescriben: de la versión nueva solo se añade "
                      "lo que te falte. Sirve si has cambiado alguna pieza por otra con el mismo nombre. Tu música propia, la de la carpeta mi_musica, nunca se toca. "
-                     "Vale a partir de la próxima actualización.")),
-        Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
+                     "Vale a partir de la próxima actualización.")), "act_musica_radio"),
+        serie.marcar(app, Opcion(lambda: tr('Actualizar desde: {v}').format(v=(TEXTO_FUENTE[cfg['act_fuente']])), ajuste=fuente,
                ayuda=tr("Con las flechas izquierda y derecha eliges de dónde se buscan y se descargan las versiones: el servidor del juego, GitHub, las dos o una dirección que escribas tú. "
-                     "Con las dos, se usa la versión más nueva y, si una falla, la otra. Venga de donde venga, solo se instala una versión firmada por quien publica el juego.")),
+                     "Con las dos, que es como viene, se usa la versión más nueva y, si una falla o no contesta, la otra. Venga de donde venga, solo se instala una versión firmada por quien publica el juego.")), "act_fuente"),
         Opcion(lambda: tr("Dirección personalizada: ") + (cfg["act_url"] or "ninguna"), direccion, ayuda=tr("Solo se usa si eliges actualizar desde una dirección personalizada. Intro para escribirla."))] if not E.activa() else [
         Opcion(tr("PuertoBravo cheats: actualizaciones solo de bashue1984/PuertoBravo"),
                ayuda=tr("Canal propio de GitHub, con firma verificada. Nunca recurre al canal del autor. La instalación oficial queda separada; puedes elegir arriba si solo avisa o instala automáticamente."))]),
@@ -538,13 +595,13 @@ def opciones(app):
                ayuda=tr("Qué ha traído cada versión de cada componente publicado, lo tengas o no: un idioma, unas voces, un pack de sonidos o un mod. "
                      "Intro abre uno y lees sus versiones, de la más nueva a la más antigua. Hace falta conexión.")),
         *(__import__("juego.musica_componentes", fromlist=["x"]).opciones(app) if E.activa() else []),
-        Opcion(lambda: tr('Buscar componentes nuevos al arrancar: {v}').format(v=(tr('sí') if cfg['comp_auto'] else tr('no'))),
+        serie.marcar(app, Opcion(lambda: tr('Buscar componentes nuevos al arrancar: {v}').format(v=(tr('sí') if cfg['comp_auto'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("comp_auto", not cfg["comp_auto"]),
-               ayuda=tr("Al abrir el juego mira si hay componentes nuevos o con versión nueva y te avisa. No instala nada sin que tú lo pidas, salvo que actives la opción de abajo.")),
-        Opcion(lambda: tr('Instalar solos los componentes nuevos de las categorías que te interesan: {v}').format(v=(tr('sí') if cfg['comp_instalar_solo'] else tr('no'))),
+               ayuda=tr("Al abrir el juego mira si hay componentes nuevos o con versión nueva y te avisa. No instala nada sin que tú lo pidas, salvo que actives la opción de abajo.")), "comp_auto"),
+        serie.marcar(app, Opcion(lambda: tr('Instalar solos los componentes nuevos de las categorías que te interesan: {v}').format(v=(tr('sí') if cfg['comp_instalar_solo'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("comp_instalar_solo", not cfg["comp_instalar_solo"]),
                ayuda=tr("Con sí, al abrir el juego se instalan solos, sin preguntarte, los componentes nuevos o con versión nueva, pero solo de las categorías que marcaste en Componentes, "
-                     "Categorías que te interesan. Si no quieres mods, no se instala ninguno. Hace falta tener activado Buscar componentes nuevos al arrancar. Con no, que es como viene, solo te avisa.")),
+                     "Categorías que te interesan. Si no quieres mods, no se instala ninguno. Hace falta tener activado Buscar componentes nuevos al arrancar. Con no, que es como viene, solo te avisa.")), "comp_instalar_solo"),
         *([Opcion(lambda: tr("Guardar las fuentes oficiales de cada versión: {v}").format(v=tr("sí") if cfg["fuentes_auto"] else tr("no")),
                ajuste=lambda d: cfg.__setitem__("fuentes_auto", not cfg["fuentes_auto"]),
                ayuda=tr("Viene apagado. Con sí, después de las comprobaciones del juego y sus componentes, descarga la etiqueta v de la versión oficial en la que se basa esta instalación del GitHub de hxebolax/PuertoBravo. "
@@ -614,6 +671,8 @@ def al_arrancar(app):
         if A.puede_instalar():                                   # solo en el juego compilado: quita lo que esta versión ya no usa
             A.borrar_obsoletos()                                 # (por si el instalador de la versión anterior aún no lo sabía hacer)
         registro.info("actualizar", "Primera sesión tras actualizar", version=VERSION)
+        if app.cfg["act_al_reabrir"] == "avisar":
+            app.son("notificacion")                              # sin el foco, un sonido además de la voz (issue 208)
         servidores = A.texto_relanzados(A.leer_registro_instalador())
         app.decir(tr('Juego actualizado a la versión {VERSION}. Las novedades están en el menú principal, en Acerca de, Novedades de esta versión.').format(VERSION=(VERSION)) + (" " + servidores if servidores else ""))
     elif "--actualizacion-fallida" in sys.argv:
@@ -686,7 +745,7 @@ def paso(app):
         return
     app.act_aviso = None
     app.son("evento")
-    if app.cfg["act_instalar_solo"] and A.puede_instalar() and not A.problema_para_descargar(info, libre=getattr(app, "act_libre", None), escribible=getattr(app, "act_escribible", None)):
+    if app.cfg["act_instalar_solo"] and A.puede_instalar() and not _problema_descarga(app, info):
         registro.info("actualizar", "Instalación sola al arrancar", version=info.version)
         app.decir(tr('Hay una versión nueva del juego, la {version}, y la instalas sola, como pediste en Opciones, Actualizaciones. Escape la cancela.').format(version=(info.version)))
         descargar(app, info)

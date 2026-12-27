@@ -7,27 +7,61 @@ import random
 from .estado_loteria import EstadoLoteria
 from .estado_comunidad import EstadoComunidad
 from .estado_posesion import EstadoPosesion
+from .estado_encargos_red import EstadoEncargosRed
 from .estado_deterioro import EstadoDeterioro
 from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
 from .estado_esquiva import EstadoEsquiva
+from .estado_gente_conocida import EstadoGenteConocida
 from .estado_carretera import EstadoCarretera, EstadoContrabando
 from .estado_contenido import EstadoContenido
+from .ficha_partida import EstadoFichaPartida
 from .estado_suenos_noche import EstadoSuenosNoche
 from .estado_funeraria import EstadoFuneraria
 from .estado_marli import EstadoMarli
-from .estado_vida_civica import EstadoEmergencias, EstadoInformante, EstadoJuicios
+from .estado_vida_civica import EstadoEmergencias, EstadoInformante, EstadoJuicios, EstadoPeriodismo
 from .estado_estilos import EstadoEstilos
-from .estado_relaciones import EstadoAdicciones, EstadoComplices, EstadoPadrinos
+from .estado_vida_comun import EstadoPrisionFuera, EstadoVidaEnCasa
+from .estado_relaciones import EstadoAdicciones, EstadoComplices, EstadoPadrinos, EstadoParejaViva
 from .estado_naturaleza import EstadoNaturaleza
+from .estado_ganaderia import EstadoApicultura, EstadoGanaderia, EstadoRiesgosCampo
+from .estado_campo_vida import EstadoCampoVida
+from .estado_campo_crimen import EstadoCampoConflictos, EstadoCampoCrimen
+from .estado_prestigio import EstadoPrestigio
+from .estado_grada import EstadoGrada
 from .estado_asociacion import EstadoAsociacion
+from .estado_banda_ajena import EstadoBandaAjena
 from .estado_almacenes import EstadoAlmacenes
 from .estado_policia_equipo import EstadoPoliciaEquipo
+from .estado_policia_pruebas import EstadoPoliciaPruebas
+from .estado_agresion_social import EstadoAgresionSocial
+from .estado_campo import EstadoAgronomia, EstadoAgroindustria, EstadoAguaCampo, EstadoCertificacionCampo, EstadoHuerto, EstadoRegistroProductos, EstadoSanidadCultivos
+from .estado_despensa_campo import EstadoDespensaCampo
+from .estado_caza import EstadoCazaFurtiva, EstadoCazaMayor, EstadoEncargosCaza, EstadoRastreoCaza
 from .estado_vida_honrada import EstadoCharlaPasajeros, EstadoLicitaciones, EstadoPlantillaOficina, EstadoPuestoMercado
-from .estado_evolucion import (EstadoApagones, EstadoBandaNegocios, EstadoBandaViva, EstadoBandaEncargos, EstadoProteccionVecinos, EstadoSaludVida, EstadoMovilVivo, EstadoFiestasMas, EstadoCarnes, EstadoOficiosJugados, EstadoDeportes, EstadoMetas, EstadoAlquiler, EstadoFamiliaProta, EstadoReglasMundo, EstadoRoboCasas, EstadoBajosFondos, EstadoHeridas, EstadoNegociosVivos, EstadoPescaMas, EstadoCiudadMas, EstadoVidaMas, EstadoMundoVida, EstadoSonidoMas, EstadoHistoriaMas, EstadoAdultosCiudad, EstadoClientela, EstadoNegociosMas, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoIntereses, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado, EstadoLlamarEncargado, EstadoMercadoPrecios,
+from .estado_evolucion import (EstadoApagones, EstadoCasaHijos, EstadoBandaNegocios, EstadoBandaViva, EstadoBandaEncargos, EstadoProteccionVecinos, EstadoSaludVida, EstadoMovilVivo, EstadoFiestasMas, EstadoCarnes, EstadoOficiosJugados, EstadoDeportes, EstadoMetas, EstadoAlquiler, EstadoFamiliaProta, EstadoReglasMundo, EstadoRoboCasas, EstadoBajosFondos, EstadoHeridas, EstadoNegociosVivos, EstadoPescaMas, EstadoCiudadMas, EstadoVidaMas, EstadoMundoVida, EstadoSonidoMas, EstadoHistoriaMas, EstadoAdultosCiudad, EstadoClientela, EstadoNegociosMas, EstadoArsenal, EstadoAscensos, EstadoAvisos, EstadoIntereses, EstadoPlazosFijos, EstadoDesgaste, EstadoJoyas, EstadoMascotasMas, EstadoMercado, EstadoLlamarEncargado, EstadoMercadoPrecios,
                                EstadoMundoAbierto, EstadoNegocios, EstadoSedes, EstadoSeguridad, EstadoTalentos, EstadoTallerArmas, EstadoTratosHampa)
+from .alarma_golpes import EstadoAlarmaGolpes
+from .aspecto_vehiculos import EstadoAspecto
+from .estado_acuicultura import EstadoAcuicultura
+from .estado_conservera import EstadoConservera
+from .estado_litoral import EstadoLitoral
+from .estado_bosque import EstadoBosque
+from .estado_silvicultura import EstadoSilvicultura
+from .estado_maquinaria_campo import EstadoMaquinariaCampo
+from .estado_servicios_rurales import EstadoServiciosRurales
+from .estado_emergencias_campo import EstadoEmergenciasCampo
+from .estado_farmacia_clinica import EstadoFarmaciaClinica
+from .estado_avisos_movil import EstadoContestado, EstadoMovimientos
+from .cuentas import Cuenta
+from .estado_criptas import EstadoCriptas
+from .estado_ring_calle import EstadoRingCalle
+from .estado_reglas import EstadoAccionesLugar, EstadoSucesosFases
+from .estado_calle_cielo import EstadoCaptura, EstadoMascaras
+from .estado_tiendas_casa import EstadoPatioCasa, EstadoTiendasCasa
+from .estado_proteccion import EstadoProteccion
 from .subsistemas import Estado
 from .estado_infancia import EstadoInfancia
 from .estado_cuidados_mayores import EstadoCuidadosMayores
@@ -43,6 +77,18 @@ class Jugador:
     def __getattribute__(self, nombre):
         valor = object.__getattribute__(self, nombre)
         return PP.leer(self, nombre, valor) if nombre in PP.CAMPOS else valor
+
+    dinero = Cuenta("dinero")           # lo que llevas y lo del banco: números normales, pero cada cambio se puede oír (cuentas.py)
+    banco = Cuenta("banco")
+
+    @property
+    def blindaje(self):
+        """Lo que aguanta la protección que llevas puesta, en total (estado_proteccion.py)."""
+        return self.proteccion.total()
+
+    @blindaje.setter
+    def blindaje(self, n):
+        self.proteccion.poner_total(n)
 
     def __init__(self):
         self.x = 0.0
@@ -63,9 +109,12 @@ class Jugador:
         self.barco_actual = None    # barco con el que has zarpado (None si es alquilado o robado)
         self.pescado = []           # [{"nombre", "valor"}]
         self.loteria = EstadoLoteria()   # la lotería: boletos, bote y sorteos (estado_loteria.py; issue 102, 1.8.5)
+        self.encargos_red = EstadoEncargosRed()   # los pagos cobrados de otros jugadores en un servidor (encargos_red.py, 1.8.9)
         self.presente = EstadoPresente()  # el día en que dejaste el presente para ir a otra época (presente_pausa.py, foro 965)
         self.votar = EstadoVotar()       # tu voto y la mesa electoral en las elecciones de ahora (votar.py, issue 114)
         self.bano = EstadoBano()         # las ganas de ir al baño (bano.py, issue 114)
+        self.movimientos = EstadoMovimientos()   # los últimos movimientos de tu dinero (dinero_movimientos.py)
+        self.contestado = EstadoContestado()     # lo que has contestado en «Por contestar» (por_contestar.py)
         self.muelle = EstadoMuelle()     # lo que has dicho hoy en lo que publican los tuyos (muelle_gente.py, foro 979)
         self.esquiva = EstadoEsquiva()   # lo tuyo con la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
         self.joyas = EstadoJoyas()       # las joyas que llevas puestas y las que has regalado (joyas_puestas.py, foro 1012)
@@ -78,8 +127,16 @@ class Jugador:
         self.seguridad = EstadoSeguridad()   # la seguridad contratada y los almacenes ampliados (seguridad_privada.py, 1.8.5)
         self.talentos = EstadoTalentos()     # los talentos de tus habilidades (habilidades_mas.py, 1.8.5)
         self.mascotas_mas = EstadoMascotasMas()   # tu perro que espera o vigila, su salud y tu gato (mascotas_mas.py)
+        self.casa_hijos = EstadoCasaHijos()       # las casas que les has dado a tus hijos mayores (casa_hijos.py)
         self.desgaste = EstadoDesgaste()     # armas sucias y averías de tus locales (desgaste.py)
         self.mercado_vivo = EstadoMercado()  # lo que has vendido estos días (mercado_vivo.py)
+        self.aspecto_vehiculos = EstadoAspecto()   # tus descripciones de los vehículos que tienes en la calle de un servidor (aspecto_vehiculos.py)
+        self.alarma_golpes = EstadoAlarmaGolpes()  # la policía que aún no sabe de tu atraco y lo que cuesta despistarla (alarma_golpes.py)
+        self.patio_casa = EstadoPatioCasa()       # el patio de cada casa tuya (patio_casa.py)
+        self.tiendas_casa = EstadoTiendasCasa()   # el calzado que se gasta y lo sucias que están tus casas (estado_tiendas_casa.py)
+        self.mascaras = EstadoMascaras()          # con qué te tapas la cara (mascaras.py)
+        self.captura = EstadoCaptura()            # si te tiene una banda, y lo que te quitó (captura.py)
+        self.plazos_fijos = EstadoPlazosFijos()   # tus plazos fijos del banco (plazos_fijos.py, issue 258)
         self.banco_intereses = EstadoIntereses()  # lo que te dio el banco la última medianoche (banco_intereses.py, issue 163)
         self.negocios_vida = EstadoNegocios()  # la plantilla, la especialidad y quién falta (negocios_vida.py)
         self.mundo_abierto = EstadoMundoAbierto()  # las localidades que ya se han abierto (mundo_abierto.py)
@@ -88,17 +145,45 @@ class Jugador:
         self.historia_mas = EstadoHistoriaMas()       # origen, relaciones, heredero, casos e historias (historia_mas.py, issue 145)
         self.sonido_mas = EstadoSonidoMas()           # enciclopedia de sonidos, grabadora y oído (sonido_mas.py, issue 144)
         self.mundo_vida = EstadoMundoVida()           # viajes, granja, salidas, sociedad y catástrofes (mundo_vida.py, issue 144)
+        self.agronomia = EstadoAgronomia()            # el silo de grano y los pedidos mayoristas (agronomia.py)
+        self.sanidad_cultivos = EstadoSanidadCultivos()  # el suelo y las plagas de la parcela (sanidad_cultivos.py)
+        self.huerto = EstadoHuerto()                  # el huerto y los frutales de la granja (huerto.py)
+        self.agroindustria = EstadoAgroindustria()    # el obrador de la granja (agroindustria.py)
+        self.registro_productos = EstadoRegistroProductos()    # el cuaderno de campo (registro_productos.py)
+        self.certificacion_campo = EstadoCertificacionCampo()  # la cámara, la inspección y los sellos (certificacion_campo.py)
+        self.agua_campo = EstadoAguaCampo()                    # el agua de riego, el tiempo del campo y el seguro de las cosechas (agua_campo.py)
+        self.despensa_campo = EstadoDespensaCampo()   # la cesta de la granja y el reparto a restaurantes (despensa_campo.py)
+        self.ganaderia = EstadoGanaderia()            # el ganado de la granja: pienso, crías, lo que da, el seguro y la ayuda (ganaderia.py)
+        self.apicultura = EstadoApicultura()          # las colmenas de la granja, la miel y la cera (apicultura.py)
+        self.riesgos_campo = EstadoRiesgosCampo()     # el equipo de protección del campo y la vacuna del tétanos (riesgos_campo.py)
+        self.campo_vida = EstadoCampoVida()           # la casa rural y el prestigio en la cooperativa (campo_vida.py)
+        self.campo_conflictos = EstadoCampoConflictos()      # los cuatreros, los jabalíes y el ganado que robas (campo_conflictos.py)
+        self.campo_crimen = EstadoCampoCrimen()       # los delitos del campo y la inspección pendiente (campo_crimen.py)
         self.vida_mas = EstadoVidaMas()               # sueño, crédito, seguros, directo, crónicas, tu casa y aficiones (vida_mas.py, issue 144)
         self.ciudad_mas = EstadoCiudadMas()           # cruceros, barrio de moda, aire y compras por internet (ciudad_mas.py, issue 144)
         self.pesca_mas = EstadoPescaMas()             # el vivero de peces (pesca_mas.py, issue 144)
+        self.acuicultura = EstadoAcuicultura()        # el estanque de engorde de la lonja (acuicultura.py)
+        self.conservera = EstadoConservera()          # la pesca que se cura en el ahumadero (conservera.py)
+        self.litoral = EstadoLitoral()                # el permiso de marisqueo, lo sacado del litoral y las eras de la salina (litoral.py)
+        self.bosque = EstadoBosque()                  # la parcela forestal, sus árboles y la madera (bosque.py)
+        self.silvicultura = EstadoSilvicultura()    # lo recogido de tu bosque, lo elaborado y cómo cuidas el monte (silvicultura.py)
+        self.maquinaria_campo = EstadoMaquinariaCampo()  # tractor, cosechadora y alquileres de la granja (maquinaria_campo.py)
+        self.servicios_rurales = EstadoServiciosRurales()  # el voluntariado del pueblo (servicios_rurales.py)
+        self.emergencias_campo = EstadoEmergenciasCampo()  # el aviso de emergencia del campo y las veces que has acudido (emergencias_campo.py)
+        self.farmacia_clinica = EstadoFarmaciaClinica()  # el botiquín de casa y lo que has tomado hoy (farmacia_clinica.py)
+        self.criptas = EstadoCriptas()                # las bajadas a las criptas del cementerio (criptas.py)
+        self.ring_calle = EstadoRingCalle()           # los rings clandestinos que conoces y los que has denunciado (ring_calle.py)
         self.negocios_vivos = EstadoNegociosVivos()   # reseñas, limpieza, críticos y premios de tus negocios (negocios_vivos.py, issue 144)
         self.heridas = EstadoHeridas()                 # dónde te dan, hemorragias, pólvora en la ropa (heridas.py, issue 143)
         self.bajos_fondos = EstadoBajosFondos()       # la cara nueva, condenas por otro, recursos, infiltrados (bajos_fondos.py, issue 143)
         self.robo_casas = EstadoRoboCasas()           # robar en casas con sigilo (robo_casas.py, issue 143)
         self.reglas_mundo = EstadoReglasMundo()       # las reglas del mundo de los datos y los mods (reglas.py, issues 146 a 148)
+        self.sucesos_fases = EstadoSucesosFases()     # los sucesos que duran varios días (sucesos_fases.py)
+        self.acciones_lugar = EstadoAccionesLugar()   # las acciones de los sitios que has hecho (acciones_lugar.py)
         self.familia_prota = EstadoFamiliaProta()     # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)
         self.alquiler = EstadoAlquiler()              # lo que tienes alquilado (alquileres.py, issue 141)
         self.metas = EstadoMetas()                    # metas de vida y resúmenes (metas.py, issue 141)
+        self.grada = EstadoGrada()                    # la vuvuzela y el veto del estadio (grada.py)
         self.deportes = EstadoDeportes()              # fútbol, surf y tu caballo (deportes.py, issue 141)
         self.oficios_jugados = EstadoOficiosJugados()   # las jornadas de cada oficio que se juega (oficios_jugados.py, issue 141)
         self.carnes = EstadoCarnes()                  # el carné de moto, el de coche y la licencia de armas (carnes.py, issue 141)
@@ -122,19 +207,33 @@ class Jugador:
         self.tratos_hampa = EstadoTratosHampa()  # tu infiltrado en la comisaría, el abogado de la banda y el casino (tratos_hampa.py)
         self.marli = EstadoMarli()  # Marli, la curandera de Fuentefría, sus protecciones y su historia (marli.py)
         self.plantilla_oficina = EstadoPlantillaOficina()  # tus negocios en la bolsa de la Oficina de Empleo (plantilla_oficina.py)
+        self.ficha_partida = EstadoFichaPartida()  # la nota de la partida guardada (ficha_partida.py)
         self.licitaciones = EstadoLicitaciones()  # los concursos grandes de tu empresa (licitaciones.py)
         self.charla_pasajeros = EstadoCharlaPasajeros()  # lo que oyes trabajando de taxista o de repartidor (charla_pasajeros.py)
         self.puesto_mercado = EstadoPuestoMercado()  # tu puesto en el mercado y tu equipo (puesto_mercado.py)
         self.policia_equipo = EstadoPoliciaEquipo()  # de agente: quién patrulla contigo, la cámara corporal, informes y denuncias (policia_equipo.py)
+        self.policia_pruebas = EstadoPoliciaPruebas()      # de agente: las pruebas que llevas para entregar en la comisaría (policia_pruebas.py)
+        self.gente_conocida = EstadoGenteConocida()        # con quién de los que conoces te has cruzado hoy (gente_conocida.py)
+        self.agresion_social = EstadoAgresionSocial()      # quien de tu vida social murió a tus manos o te tiene miedo (agresion_social.py)
         self.emergencias = EstadoEmergencias()  # las guardias de emergencias y los barrios que te conocen (emergencias.py)
         self.juicios = EstadoJuicios()  # tu carrera en la sala: defensa, fiscal o juez (juicios_orales.py)
         self.informante = EstadoInformante()  # las pruebas que llevas a la redacción y los expedientes (informante.py)
+        self.periodismo = EstadoPeriodismo()  # tu trabajo de periodista: temas, crónicas, demandas (periodismo.py)
         self.estilos = EstadoEstilos()  # el estilo de tu banda, de tu vida honrada y de tu policía, y lo que lleva cada uno (estilos.py)
         self.adicciones = EstadoAdicciones()  # las adicciones de la gente de tu vida social: señales, apoyo, terapia (adicciones_pareja.py)
         self.complices = EstadoComplices()  # lo que has hecho con tu gente al margen de la ley (pareja_complice.py)
         self.padrinos = EstadoPadrinos()  # los padrinos y madrinas de tus ceremonias (padrinos.py)
+        self.pareja_viva = EstadoParejaViva()  # los altibajos de tu pareja, si te es infiel, tu banda y tu oficio (pareja_altibajos.py, pareja_banda.py)
+        self.prision_fuera = EstadoPrisionFuera()  # cómo estaba lo tuyo al entrar en la cárcel (prision_fuera.py)
+        self.vida_en_casa = EstadoVidaEnCasa()    # lo que pasa en casa con tus hijos, los antojos y las invitaciones de tu pareja (vida_en_casa.py)
         self.naturaleza = EstadoNaturaleza()  # tu cuaderno de campo y tus paseos por la naturaleza (naturaleza.py)
+        self.encargos_caza = EstadoEncargosCaza()  # el encargo del coto, su avance y la patrulla contra furtivos (encargos_caza.py)
+        self.rastreo_caza = EstadoRastreoCaza()  # la pieza localizada para hoy y los rastros de sangre (rastreo_caza.py)
+        self.caza_mayor = EstadoCazaMayor()  # los animales jefe, las batidas, los trofeos y los guisos (caza_mayor.py)
+        self.caza_furtiva = EstadoCazaFurtiva()  # el mercado negro de la caza y lo que te ha costado (caza_furtiva.py)
         self.asociacion = EstadoAsociacion()  # tu banda en la asociación de bandas: cuota, acuerdos, fondo y congresos (asociacion_bandas.py)
+        self.banda_ajena = EstadoBandaAjena()  # la banda ajena en la que has entrado: rango, respeto, compañeros y el golpe (banda_ajena.py)
+        self.prestigio = EstadoPrestigio()  # lo que pasa de 100 de prestigio y tu última buena obra (prestigio_vivo.py)
         self.ropa = tr("ropa de calle")
         self.calzado = tr("zapatillas de calle")
         self.vestuario = {}              # lo que tienes: {"prendas", "calzado", "complementos"} (vestuario.py)
@@ -207,7 +306,7 @@ class Jugador:
         self.bolsa_noticias = []     # las últimas noticias de la bolsa
         self.bolsa = {}
         self.gimnasio_dia = 0
-        self.blindaje = 0.0
+        self.proteccion = EstadoProteccion()     # las prendas de protección, puestas y quitadas (proteccion_piezas.py)
         self.dinero = 50
         self.armas = {"punos": {"cargador": 0, "reserva": 0}}
         self.arma = "punos"

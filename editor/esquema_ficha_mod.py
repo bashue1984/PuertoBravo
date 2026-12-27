@@ -2,7 +2,7 @@
 
 - en los datos del mod, su identificador fijo («id»), los mods que necesita y con los que choca («requiere» e
   «incompatible», que valen con ese identificador o con el nombre del archivo) y si cambia a propósito cosas del juego
-  («sustituye_a_proposito»: así no se avisa de ello al cargarlo; juego/choques_mods.py);
+  («sustituye_a_proposito»: así no se avisa de ello al cargarlo; juego/choques_mods.py), y su licencia y sus créditos;
 - en las misiones, dónde se ofrecen («mapas», «epocas» y «perfil», en su pestaña Dónde vale: juego/epocas.vale_aqui);
 - la ayuda del identificador de cada sección dice que el editor propone uno con el prefijo del mod (modelo.proponer_id).
 """
@@ -29,6 +29,11 @@ def campos_info():
             "Al cargar los mods, el juego avisa cuando uno sustituye una misión, un arma, un vehículo, un lugar, un personaje o un "
             "capítulo del juego con su mismo identificador, por si fue sin querer. Con sí, tu mod dice que lo hace a propósito y no "
             "se avisa. Los choques con otros mods se avisan siempre.")),
+        c("licencia", tr("Licencia"), "texto", tr(
+            "En qué condiciones se puede usar y copiar tu mod, por ejemplo: se puede copiar citando al autor, sin vender. Se lee en su ficha y "
+            "en el editor, cuando alguien quiere copiar algo de él.")),
+        c("creditos", tr("Créditos"), "largo", tr(
+            "De quién es lo que no has hecho tú, una línea por cada cosa. Al copiar de otro mod, el editor lo apunta aquí: consérvalo. Se lee en la ficha del mod.")),
     ]
 
 

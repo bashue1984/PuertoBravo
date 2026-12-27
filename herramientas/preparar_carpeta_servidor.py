@@ -45,14 +45,17 @@ OTROS = "otros_sistemas"
 # Lo que tiene que haber en la carpeta del servidor del juego compilado. Lo comprueba también comprobar_limpio.py.
 LANZADORES = ("Panel del servidor.bat", "Servidor por consola.bat", "Parar el servidor.bat",
               "Arrancar con Windows - activar.bat", "Arrancar con Windows - quitar.bat")
+PAGINA_WEB = ("admin.html", "admin.css", "admin.js")          # la administración remota, servidor/web
 GUIONES = ("arrancar.sh", "parar.sh", "reiniciar.sh", "estado.sh", "entrada_docker.sh")
 DE_DOCKER = ("Dockerfile", "docker-compose.yml")
 CONTENIDO = tuple((n,) for n in LANZADORES) + (("LEEME.txt",), ("README_en.txt",), (OTROS, "README_en.txt"), ("servidor.conf.ejemplo",), ("documentacion_es.html",),
                                                 (OTROS, "LEEME.txt"), (OTROS, "servidor.conf.ejemplo"), (OTROS, "puertobravo.service"),
                                                 (OTROS, "servidor", "__main__.py"), (OTROS, "servidor", "nucleo.py"), (OTROS, "servidor", "opciones.py"),
-                                                (OTROS, "servidor", "idioma.py"), (OTROS, "servidor", "mundo.json")) + tuple((OTROS, n) for n in GUIONES + DE_DOCKER)
+                                                (OTROS, "servidor", "idioma.py"), (OTROS, "servidor", "mundo.json")) + tuple(
+                                                    (OTROS, "servidor", "web", n) for n in PAGINA_WEB) + tuple((OTROS, n) for n in GUIONES + DE_DOCKER)
 # Lo que no puede aparecer nunca en la carpeta que se reparte.
-PROHIBIDO = ("servidor.conf", "datos_servidor", "datos", "puertobravo.db", "certificado.pem", "llave.pem", "firma_ed25519.key", "registro.txt")
+PROHIBIDO = ("servidor.conf", "datos_servidor", "datos", "puertobravo.db", "certificado.pem", "llave.pem", "firma_ed25519.key", "registro.txt",
+             "auditoria.txt", "administracion.json", "clave_administracion.txt", "servidores_remotos.json")
 # Lo que se repartía antes y ya no: se quita al preparar, y si sigue ahí, sobra.
 VIEJO = ("documentacion.html",)
 
@@ -214,6 +217,9 @@ def preparar(juego):
                 _copiar_texto(os.path.join(RAIZ, "servidor", nombre), os.path.join(otros, "servidor", nombre), "\n")
             else:
                 shutil.copyfile(os.path.join(RAIZ, "servidor", nombre), os.path.join(otros, "servidor", nombre))
+    os.makedirs(os.path.join(otros, "servidor", "web"))
+    for nombre in PAGINA_WEB:
+        _copiar_texto(os.path.join(RAIZ, "servidor", "web", nombre), os.path.join(otros, "servidor", "web", nombre), "\n")
     reducidos = catalogos_reducidos()
     if reducidos:
         os.makedirs(os.path.join(otros, "servidor", "idiomas"))

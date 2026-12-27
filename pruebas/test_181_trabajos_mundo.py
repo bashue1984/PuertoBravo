@@ -436,10 +436,12 @@ def test_la_parcela_de_la_siembra_a_la_venta(robot):
     p = _partida(robot)
     l = _a_la_cooperativa(robot, p, 15)                           # primavera
     p.j.dinero = 1000
+    p.cfg["sanidad_cultivos"] = "no"                              # sin plagas al azar: el suelo y las plagas, en test_campo_cultivos.py
+    p.cfg["desastres_campo"] = "no"                               # ni heladas ni granizo, que se llevan parte de la cosecha
     _entrar(robot, p, l)
     _elegir(robot, "Tu parcela")
     _elegir(robot, "Alquilar una parcela")
-    assert p.parcela_tiene() and p.j.dinero == 1000 - 90
+    assert p.parcela_tiene() and p.j.dinero == 1000 - _campo()["parcela_precio"]
     _elegir(robot, "Sembrar")
     _elegir(robot, "tomates")
     c = p.parcela_cultivo()

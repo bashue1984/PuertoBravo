@@ -20,6 +20,7 @@ from . import contenido
 from .i18n import tr
 from . import nucleo_lealtad as NL
 from .ajustes import Ajustes
+from .justicia import lista_txt
 from .subsistemas import Subsistema, registrar
 from .menus import Opcion
 from . import laboratorio, noches
@@ -37,6 +38,7 @@ AJ = Ajustes("banda_romance", {"coqueteo_pct": 55, "empieza_lealtad": 70, "empie
               "frases_ruptura": [tr("{n} no se toma nada bien lo vuestro: pierde mucha lealtad.")],
               "frases_ruptura_se_va": [tr("{n} no puede seguir viéndote cada día: se va de la banda.")],
               "frases_pierdes": [tr("Has perdido a {n}. Lo vuestro era más que la banda, y todos lo saben.")],
+              "frases_disuelta": [tr("Lo tuyo con {n} no se acaba con la banda: sigue en tu Vida social.")],
               "frases_detenido": [tr("Han detenido a {n}, y no es solo uno de los tuyos.")]},
              cero=("empieza_pct", "celos_pct", "favoritismo_lealtad"))
 
@@ -103,6 +105,9 @@ class BandaRomance(Subsistema):
     def opciones_ficha(self, f, hablar):
         if not self.activo() or not NL.romance_permitido(self.p, f):
             return []
+        if f.get("pareja_pid"):                                  # tu pareja, que entró en tu banda (pareja_banda.py)
+            return [Opcion(tr("{n} es tu pareja: lo vuestro, en tu Vida social").format(n=f["n"]), lambda: hablar(tr("{n} es tu pareja: lo vuestro lo vivís desde tu Vida social.").format(n=f["n"])),
+                           ayuda=tr("Entró en tu banda siendo tu pareja. Citas, gestos y todo lo vuestro, desde su ficha de Vida social."))]
         if self.es_tuyo(f):
             return [Opcion(tr("Lo vuestro, en tu Vida social"), lambda: hablar(tr("{n} está en tu Vida social: desde allí quedáis, os veis y pasáis la noche.").format(n=f["n"])),
                            ayuda=tr("Citas, gestos, noches y pedirle que sea tu pareja, como con cualquiera de tu Vida social."))]
@@ -141,6 +146,24 @@ class BandaRomance(Subsistema):
         self.j.banda_viva.romance.pop("no_" + str(f["id"]), None)
         self.j.banda_viva.romance["no_" + str(f["id"])] = {"dia": p.dia}
         return AJ.frase("frases_rechaza", n=f["n"])
+
+    def al_disolver(self):
+        """La banda se acaba (banda_propia.bp_disolver), pero lo vuestro no: sigue en tu Vida social, ya sin la banda."""
+        p, st = self.p, self.j.banda_viva
+        siguen = []
+        for k in list(st.romance):
+            r = p.j.relaciones.get(PREFIJO + k)
+            pers = (r or {}).get("contacto")
+            if not k.startswith("no_") and isinstance(pers, dict):
+                pers.pop("banda", None)
+                pers["oficio"] = pers["desc"] = tr("de tu antigua banda")
+                l = p.lugares.get(pers.get("lugar"))
+                if (l is None or l.tipo == "sede_banda") and p.mundo.lugares:      # ya no para por la sede, que deja de ser tuya
+                    pers["lugar"] = random.Random(PREFIJO + k).choice(sorted(i for i, x in p.mundo.lugares.items() if x.tipo != "sede_banda"))
+                if r.get("estado") != "ex":
+                    siguen.append(str(pers.get("nombre") or ""))
+        st.romance.clear()
+        return AJ.frase("frases_disuelta", n=lista_txt(siguen)) if siguen else ""
 
     # ------------------------------------------------------------------ lo que pasa en la banda
     def al_ascender(self, f):

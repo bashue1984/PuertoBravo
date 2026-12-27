@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Confianza de la policía: {n} de 100.": "Zaufanie policji: {n} na 100.",
+    "Devuelve las placas sin esperar a un agente. Cada placa encontrada aumenta en un punto la confianza de la policía, hasta cien. No se anulan delitos.": "Oddaj odznaki, nie czekając na funkcjonariusza. Każda znaleziona odznaka zwiększa zaufanie policji o jeden punkt, maksymalnie do 100. Zarzuty pozostają w mocy.",
+    "Dejar las placas encontradas en el mostrador ({n})": "Zostaw znalezione odznaki na dyżurce ({n})",
+    "{nombre} recoge una placa. Pulsa Intro en una comisaría para dejarla en el mostrador.": "{nombre} podnosi odznakę. Naciśnij Enter na komisariacie, aby zostawić ją na dyżurce.",
+    "{nombre} deja las placas en el mostrador. Placas entregadas: {n}. Confianza de la policía: {valor} de 100.": "{nombre} zostawia odznaki na dyżurce. Liczba oddanych odznak: {n}. Zaufanie policji: {valor} na 100."
+  }
+}

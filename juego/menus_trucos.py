@@ -1,6 +1,7 @@
 """Las pantallas de los trucos (versión 1.8.2): la sección de Opciones, la sección Trucos del móvil, por categorías, y los
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
+from .entidades import Objeto, Persona
 from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
@@ -19,7 +20,7 @@ from . import trucos_tiempo
 from . import tienda_portatil
 from . import guardar_escaso
 from . import mochila
-from . import world_news, epocas
+from . import world_news, epocas, pacifismo, acompanantes_comunidad
 
 
 # ====================================================================== Opciones
@@ -287,6 +288,8 @@ def _estadisticas(p, t):
             PP.poner(p, attr, int(v) if entero else v)
             if attr == "salud_max":
                 j.salud = min(j.salud, j.salud_max)
+            if attr == "ciudadania":
+                j.prestigio.sobre = 0.0                  # lo que se pone es el prestigio entero, sin nada por encima de 100
             p.trucos_usar()
             p.app.decir(texto(), True)
         return Opcion(texto, ajuste=aj, ayuda=tr(
@@ -374,6 +377,8 @@ def _persona(p, q, padre):
         hecho(tr("{n} aparece a tu lado.").format(n=q.nombre))
 
     def hostil():
+        if pacifismo.avisar(p):
+            return
         q.hostil, q.activo, q.estado = True, True, "ataca"
         hecho(tr("{n} va a por ti.").format(n=q.nombre))
 
@@ -382,12 +387,16 @@ def _persona(p, q, padre):
         hecho(tr("{n} se calma.").format(n=q.nombre))
 
     def derribar():
+        if pacifismo.avisar(p):
+            return
         q.muerto, q.salud = True, 0.0
         if p.objetivo is q:
             p.objetivo = None
         hecho(tr("{n} cae al suelo.").format(n=q.nombre))
 
     def quitar():
+        if pacifismo.avisar(p):
+            return
         if p.objetivo is q:
             p.objetivo = None
         if q in p.personas:
@@ -402,11 +411,12 @@ def _persona(p, q, padre):
 
 
 def _hacer_aparecer(p, t):
-    from .entidades import Persona
     estado = {"n": 1}
 
     def crear(modo, en_veh=False):
         def f():
+            if modo in ("enemigo", "pandillero") and pacifismo.avisar(p):
+                return
             if p.mundo.tipo == "mar":
                 p.app.son("error")
                 p.app.decir(tr("En mitad del mar no aparece nadie."), True)
@@ -510,21 +520,30 @@ def _vehiculo(p, v, padre):
     def subir():
         if v is p.j.veh:
             return hecho("")
+        pacifico = pacifismo.activo(p)
+        if pacifico and not p._vehiculo_autorizado(v):
+            pacifismo.avisar(p)
+            return
         if p.j.veh is not None:
             p.salir_vehiculo(forzado=True)
-        if getattr(v, "pasajeros", None):
+        if not pacifico and getattr(v, "pasajeros", None):
             p.bajar_enemigos(v)
         p.j.x, p.j.y = p.mundo.punto_libre(v.x, v.y)
-        p._subir(v, not p.es_mio(v))
+        p._subir(v, not pacifico and not p.es_mio(v))
         hecho(tr("Te subes a {n}.").format(n=v.nombre))
 
     def traer():
+        if pacifismo.activo(p) and not p._vehiculo_autorizado(v):
+            pacifismo.avisar(p)
+            return
         x, y = p.pos()
         v.x, v.y = p.mundo.punto_libre(x + 4.0, y)
         v.vel = 0.0
         hecho(tr("{n} aparece a tu lado.").format(n=v.nombre))
 
     def mio():
+        if pacifismo.avisar(p):
+            return
         if not p.hacer_mio(v, callar=True):
             app.son("error")
             return app.decir(tr("Ese vehículo no puede ser tuyo."), True)
@@ -535,6 +554,8 @@ def _vehiculo(p, v, padre):
         hecho(tr("{n} queda como nuevo.").format(n=v.nombre))
 
     def explotar():
+        if pacifismo.avisar(p):
+            return
         if v is p.j.veh:
             app.son("error")
             return app.decir(tr("Bájate antes."), True)
@@ -544,6 +565,8 @@ def _vehiculo(p, v, padre):
         padre.refrescar(False)
 
     def quitar():
+        if pacifismo.avisar(p):
+            return
         if v is p.j.veh:
             p.salir_vehiculo(forzado=True)
         v.mio = False
@@ -597,7 +620,7 @@ def _ir_a_lugar(p, t):
                 p.teletransportar(l.x, l.y)
         p.son("teletransporte", cat="interfaz")
         p.trucos_usar()
-        p.decir(tr("Apareces en {nombre}.").format(nombre=l.nombre), True)
+        p.decir(tr("Apareces en {nombre}.").format(nombre=l.nombre) + acompanantes_comunidad.reunir(p), True)
     mj.lista_lugares(p, ir, tr("Ir al momento: elige un lugar"))
 
 
@@ -665,7 +688,6 @@ def _ajustar_velocidad(p, t):
 
 
 def _provocar_suceso(p, t):
-    from .entidades import Objeto, Persona
     app = p.app
 
     def cerrar_todo():
@@ -678,6 +700,8 @@ def _provocar_suceso(p, t):
 
     def calle(tipo):
         def f():
+            if tipo != "maletin" and pacifismo.avisar(p):
+                return
             if p.mundo.tipo != "ciudad" and tipo != "maletin":
                 app.son("error")
                 return app.decir(tr("Esto solo pasa en una ciudad."), True)
@@ -720,6 +744,8 @@ def _provocar_suceso(p, t):
         hecho(tr("Un fugitivo sale a toda velocidad: lo tienes en el GPS."))
 
     def guerra():
+        if pacifismo.avisar(p):
+            return
         if p.mundo.tipo != "ciudad":
             app.son("error")
             return app.decir(tr("Esto solo pasa en una ciudad."), True)
@@ -732,6 +758,8 @@ def _provocar_suceso(p, t):
         p.trucos_usar()
 
     def pelea():
+        if pacifismo.avisar(p):
+            return
         bandas = gente.nombres_bandas()
         cerrar_todo()
         if not bandas or not p.buscar_pelea(bandas[0]):
@@ -748,6 +776,8 @@ def _provocar_suceso(p, t):
         hecho(tr("La guerra de barrio se acaba."))
 
     def atraco_local():
+        if pacifismo.avisar(p):
+            return
         px, py = p.pos()
         cand = [l for l in p.mundo.lugares.values() if p.local_atracable(l)]
         if not cand:
@@ -761,10 +791,13 @@ def _provocar_suceso(p, t):
             p.j.arma = "pistola"
         cerrar_todo()
         p.teletransportar(l.x, l.y)
+        acompanantes_comunidad.reunir(p)
         p.trucos_usar()
         p.atracar_local(l)
 
     def atraco_banco():
+        if pacifismo.avisar(p):
+            return
         px, py = p.pos()
         bancos = [l for l in p.mundo.lugares.values() if l.tipo == "banco"]
         if not bancos:
@@ -777,6 +810,7 @@ def _provocar_suceso(p, t):
             p.j.arma = "pistola"
         cerrar_todo()
         p.teletransportar(l.x, l.y)
+        acompanantes_comunidad.reunir(p)
         p.trucos_usar()
         p.empezar_atraco_banco(l)
 
@@ -788,6 +822,8 @@ def _provocar_suceso(p, t):
 
     def encargo(cual):
         def f():
+            if pacifismo.avisar(p):
+                return
             if p.mision or p.trabajo:
                 app.son("error")
                 return app.decir(tr("Termina antes lo que tienes entre manos."), True)

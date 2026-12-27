@@ -64,7 +64,7 @@ def test_aplicar_pone_las_pistas(monkeypatch):
     monkeypatch.setattr(informe_fallo, "ultimo_fallo", lambda: None)
     for k in EC.PISTAS:
         monkeypatch.delenv(k, raising=False)
-    EC.aplicar(Cfg(entrada_compatible="si", entrada_compatible_puesta=False))
+    EC.aplicar(Cfg(entrada_compatible="si", entrada_compatible_puesta=False, mando_ps_completo=True))
     assert all(os.environ.get(k) == v for k, v in EC.PISTAS.items())
 
 
@@ -72,3 +72,25 @@ def test_la_opcion_existe():
     from juego.config import POR_DEFECTO
     assert POR_DEFECTO["entrada_compatible"] == "auto"
     assert EC.aviso()
+
+
+def test_los_mandos_de_playstation_sin_cable_piden_el_modo_completo(monkeypatch):
+    """Por Bluetooth, sin estas pistas el botón del micrófono (el objetivo de la misión) no llega al juego."""
+    from juego import informe_fallo
+    monkeypatch.setattr(informe_fallo, "ultimo_fallo", lambda: None)
+    for puesta, valor in ((True, "1"), (False, "0")):
+        for k in EC.PISTAS_PS:
+            monkeypatch.setenv(k, "x")
+        EC.aplicar(Cfg(entrada_compatible="no", entrada_compatible_puesta=False, mando_ps_completo=puesta))
+        assert [os.environ[k] for k in EC.PISTAS_PS] == [valor, valor]
+
+
+def test_el_modo_completo_viene_puesto_y_se_cambia_en_opciones(robot):
+    from juego import menus_extra
+    app = robot.app
+    assert app.cfg["mando_ps_completo"] is True
+    menus_extra.opciones_mando(app)
+    o = next(o for o in app.pila[-1].opciones if "PlayStation sin cable" in (o.texto() if callable(o.texto) else o.texto))
+    o.ajuste(1)
+    assert app.cfg["mando_ps_completo"] is False
+    app.cerrar()

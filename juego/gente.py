@@ -15,6 +15,7 @@ mod que deja una lista vacía): entonces se usa esto.
 """
 from .i18n import tr
 import random
+import re
 
 SECCIONES = ("gente", "caracteres", "bandas", "tipos_enemigo", "policia_niveles", "cajas_locales")
 LISTAS = ("nombres_h", "nombres_m", "apellidos", "frases", "apodos", "perros", "bandas_propias", "rivales_carrera", "nombres_servidor",
@@ -27,7 +28,7 @@ HABLAS = ("amable", "hablador", "seco", "timido", "chulo")      # los caracteres
 
 _SERIE = {
     "nombres_h": [tr("Antonio"), tr("Manolo"), tr("Paco"), tr("Javi"), tr("Luis"), tr("Rafa")], "nombres_m": [tr("Carmen"), tr("Lola"), tr("Pilar"), tr("Marta"), tr("Lucía"), tr("Rosa")],
-    "apellidos": [tr("Mora"), tr("Salas"), tr("Cano"), tr("Vidal")], "frases": [tr("Buenos días."), tr("Perdona, llevo prisa."), tr("Qué calor hace hoy.")],
+    "apellidos": [tr("Mora"), tr("Salas"), tr("Cano"), tr("Vidal")], "frases": [tr("6-14|Buenos días."), tr("14-21|Buenas tardes."), tr("21-6|Buenas noches."), tr("Perdona, llevo prisa.")],
     "apodos": [tr("el Chato"), tr("la Culebra"), tr("el Rubio"), tr("la Tuerta")], "perros": [tr("Canela"), tr("Trufa"), tr("Rayo"), tr("Luna")],
     "bandas_propias": [tr("Los del Puerto"), tr("La Cuadrilla")], "rivales_carrera": [tr("el coche rojo"), tr("el coche negro"), tr("la furgoneta blanca"), tr("el deportivo amarillo")],
     "nombres_servidor": [],
@@ -141,6 +142,7 @@ def configurar(datos):
     for c in datos.get("cajas_locales", []):
         if isinstance(c, dict) and c.get("id"):
             CAJAS[str(c["id"])] = c
+    completar_apellidos(datos)
 
 
 # ------------------------------------------------------------------ gente de la calle
@@ -150,8 +152,65 @@ def lista(cual):
     return G.get(cual) or list(_SERIE.get(cual, []))
 
 
+def saludos_de_la_hora(frases, hora):
+    """Los saludos que valen a esta hora. Uno que solo valga a unas horas las lleva delante, desde y hasta: «9-13|A la salida de
+    misa...». De noche también: «21-2|...». Sin horas, vale siempre."""
+    out = []
+    for f in frases:
+        m = re.match(r"\s*(\d{1,2})\s*-\s*(\d{1,2})\s*\|\s*", f)
+        if m:
+            a, b = int(m.group(1)) % 24, int(m.group(2)) % 24
+            if a != b and not (a <= hora < b if a < b else hora >= a or hora < b):
+                continue
+            f = f[m.end():]
+        out.append(f)
+    return out
+
+
+def frase_calle(minutos, rng=random):
+    """Lo que te dice alguien de la calle al pulsar Intro a su lado, según la hora: «minutos» son los del reloj del juego."""
+    frases = lista("frases")
+    return rng.choice(saludos_de_la_hora(frases, int(minutos) // 60 % 24) or saludos_de_la_hora(frases, 12) or [""])
+
+
 def nombres(genero):
     return lista("nombres_m" if genero == "m" else "nombres_h")
+
+
+# ------------------------------------------------------------------ los apellidos de quien solo tiene nombre
+# Los de tu banda, tu vida social y Brava Cita llevan nombre y apellido, como la gente de la calle: así se distingue a dos
+# que se llaman igual (foro, mensajes 1294 a 1296). Los apellidos salen de la lista «apellidos» (gente.json). Un nombre de
+# más de una palabra ya trae su apellido o es un apodo («el Gallego»), y se queda como está.
+def solo_nombre(nombre):
+    return len(str(nombre or "").split()) == 1
+
+
+def con_apellido(nombre, apellido="", clave=None, usados=()):
+    """«Nombre Apellido». Con `apellido`, ese; sin él, uno de la lista: siempre el mismo para la misma `clave` (una partida
+    antigua lo recibe al cargarse y no cambia), o al azar sin clave. Nunca uno que dé un nombre de `usados`."""
+    nombre = str(nombre or "").strip()
+    if not solo_nombre(nombre):
+        return nombre
+    if str(apellido or "").strip():
+        return "{} {}".format(nombre, str(apellido).strip())
+    orden = sorted(lista("apellidos"))
+    (random.Random("apellido:" + str(clave)) if clave is not None else random).shuffle(orden)
+    for a in orden:
+        if "{} {}".format(nombre, a) not in usados:
+            return "{} {}".format(nombre, a)
+    return "{} {}".format(nombre, orden[0]) if orden else nombre
+
+
+def completar_apellidos(datos):
+    """Las personas de tu vida social (adultos.personas) y los perfiles de Brava Cita (perfiles_citas), con su apellido:
+    el de su campo «apellido» en los datos o, si un mod no lo trae, uno fijo según su identificador. Se puede repetir:
+    un nombre que ya tiene apellido no se toca."""
+    adultos = datos.get("adultos")
+    personas = adultos.get("personas") if isinstance(adultos, dict) else None
+    for grupo, lista_p in (("persona", personas), ("perfil", datos.get("perfiles_citas"))):
+        for x in lista_p if isinstance(lista_p, list) else ():
+            if isinstance(x, dict) and x.get("nombre") and solo_nombre(x["nombre"]):
+                x["nombre"] = con_apellido(x["nombre"], x.get("apellido"), "{}:{}".format(grupo, x.get("id")))
 
 
 def oficio_para(edad, genero="h", rng=random):
@@ -202,19 +261,37 @@ def activa_en(b, mapa):
     return not m or not mapa or mapa in m
 
 
-def nombres_bandas(epoca=ACTUAL, mapa=ACTUAL):
+FUERA = set()      # las bandas que tu protagonista se ha quedado: ya no andan por ahí como rivales (banda_ajena.py las pone al día)
+
+
+def nombres_bandas(epoca=ACTUAL, mapa=ACTUAL, tomadas=False):
     """Las bandas de una época: por defecto, las de la época donde estás (en 1929, las de 1929; hoy, las de hoy). Con
     TODAS, todas. Si en esa época no hay ninguna, las de hoy, para que nunca venga vacía si hay bandas.
 
     Y de esas, las que operan en una localidad (mapas_banda): por defecto, con la época de donde estás, las de la localidad
-    donde estás; con una época dada, en todas, salvo que se diga la localidad. Si allí no opera ninguna, todas las de la época."""
+    donde estás; con una época dada, en todas, salvo que se diga la localidad. Si allí no opera ninguna, todas las de la época.
+
+    Las que te has quedado (FUERA) no salen, salvo con `tomadas` o si no queda otra."""
     if epoca == TODAS:
         return [b["nombre"] for b in BANDAS]
     e = EPOCA[0] if epoca == ACTUAL else (epoca or None)
     de_epoca = ([b for b in BANDAS if b.get("_epoca") == e] or [b for b in BANDAS if not b.get("_epoca")] or list(BANDAS))
     mid = (MAPA[0] if epoca == ACTUAL else None) if mapa == ACTUAL else mapa
     aqui = [b for b in de_epoca if activa_en(b, mid)] if mid else de_epoca
-    return [b["nombre"] for b in (aqui or de_epoca)]
+    nombres = [b["nombre"] for b in (aqui or de_epoca)]
+    if not FUERA or tomadas:
+        return nombres
+    return ([n for n in nombres if n not in FUERA] or [b["nombre"] for b in de_epoca if b["nombre"] not in FUERA]
+            or [b["nombre"] for b in BANDAS if b["nombre"] not in FUERA and b.get("_epoca") == e] or nombres)
+
+
+def de_siempre(bandas, numero):
+    """La banda que le toca a algo que no cambia en toda la partida (un barrio sin dueño), por su número: si te la has quedado, la siguiente."""
+    for k in range(len(bandas)):
+        n = bandas[(numero + k) % len(bandas)]
+        if n not in FUERA:
+            return n
+    return ""
 
 
 def _mapas_bandas(datos, bandas):
@@ -292,7 +369,7 @@ def enemigo(grupo, rng=random):
     """Lo que vale para un enemigo de un grupo de una misión: lo de su tipo («clase»), y por encima lo que el grupo diga.
 
     Un grupo sin tipo, como los de siempre (nombre, arma y salud), sigue valiendo igual. Devuelve un diccionario con
-    nombre, arma, salud, punteria, vehiculo (vacío, a pie), ocupantes, frases, voz y clase."""
+    nombre, arma, salud, punteria, vehiculo (vacío, a pie), ocupantes, frases, voz, clase y casco."""
     grupo = grupo or {}
     t = TIPOS.get(grupo.get("clase")) or {}
     armas = [a for a in (t.get("armas") or []) if a]
@@ -303,7 +380,8 @@ def enemigo(grupo, rng=random):
             "vehiculo": "" if grupo.get("a_pie") else str(grupo.get("vehiculo") or t.get("vehiculo") or ""),
             "ocupantes": int(_num(grupo.get("ocupantes", t.get("ocupantes")), 4, 1, 8)),
             "frases": _textos(grupo.get("frases")) or _textos(t.get("frases")),
-            "voz": grupo.get("voz") or t.get("voz") or "", "clase": grupo.get("clase") or ""}
+            "voz": grupo.get("voz") or t.get("voz") or "", "clase": grupo.get("clase") or "",
+            "casco": bool(t.get("casco"))}
 
 
 def grupo(clase, n=1, **serie):
@@ -319,6 +397,7 @@ def vestir(p, e, rng=random):
     p.punteria = float(e["punteria"])
     p.frases = list(e["frases"])
     p.clase = e["clase"]
+    p.de_casco = bool(e.get("casco"))                            # este tipo lleva casco (proteccion_piezas.py)
     if e["voz"] == "grave":
         p.tono = rng.uniform(0.78, 0.92)
     elif e["voz"] == "aguda":
@@ -327,9 +406,17 @@ def vestir(p, e, rng=random):
 
 
 # ------------------------------------------------------ policía por nivel de búsqueda
-def agentes_nivel(nivel, rng=random):
+# Con qué sale la patrulla cuando lo dice la policía de la localidad (policia_mapa.VEHICULOS): el modelo del juego, y cuántos
+# van (None, los que diga el tipo de agente). «serie» no está: entonces manda el vehículo del tipo de agente de los datos.
+VEHICULOS_DE_LA_LOCALIDAD = {"patrulla": ("patrulla", None), "moto": ("patrulla_moto", 2), "cuatrimoto": ("patrulla_quad", 2)}
+
+
+def agentes_nivel(nivel, rng=random, perfil=None):
     """El tipo de agente que sale en una patrulla con ese nivel de búsqueda: uno al azar de los que diga la tabla de los datos.
-    Devuelve su ficha, como enemigo(). Sin tabla, lo de siempre: pistola, y subfusil desde el nivel 4."""
+    Devuelve su ficha, como enemigo(). Sin tabla, lo de siempre: pistola, y subfusil desde el nivel 4.
+    Con `perfil` (el de la policía de la localidad, policia_mapa.py), la patrulla sale en lo que diga esa localidad: en el
+    coche patrulla, en moto o en cuatrimoto, y en estas dos van dos agentes. Las unidades que traen su propio vehículo, como
+    el furgón de asalto, salen siempre en el suyo."""
     n = POLICIA.get(max(1, min(5, int(nivel or 1)))) or {}
     tipos = [t for t in (n.get("tipos") or []) if t in TIPOS]
     if tipos:
@@ -337,6 +424,11 @@ def agentes_nivel(nivel, rng=random):
     else:
         e = enemigo({"tipo": tr("Policía"), "arma": "subfusil" if nivel >= 4 else "pistola", "salud": 80, "ocupantes": 2}, rng)
     e["vehiculo"] = e["vehiculo"] or "patrulla"
+    modelo, ocupantes = VEHICULOS_DE_LA_LOCALIDAD.get(str((perfil or {}).get("vehiculo") or "serie"), (None, None))
+    if modelo is not None and e["vehiculo"] == "patrulla":
+        e["vehiculo"] = modelo
+        if ocupantes:
+            e["ocupantes"] = ocupantes
     return e
 
 

@@ -17,6 +17,8 @@ GRUPOS = [
     (tr("Sonidos de los lugares"), tr("Cada tipo de lugar emite su sonido en bucle para reconocerlo al pasar. Deben ser distintos entre sí y no cansar: piensa que se oyen muchas veces."), "lugares"),
     (tr("Moverse a pie y nadar"), tr("Hay dos variantes de los pasos de cada suelo, que se alternan pie izquierdo y pie derecho. Deben durar menos de un cuarto de segundo."), "pie"),
     (tr("Vehículos y conducción"), tr("Los motores se reproducen en bucle y el juego les sube el tono con la velocidad. Graba el motor al ralentí, a régimen constante."), "conducir"),
+    (tr("La carretera, con sus puentes, túneles y pasos a nivel"), tr("Lo que te encuentras al conducir de una localidad a otra. "
+     "El agua bajo el puente, el túnel por dentro, el tren que cruza y el limpiaparabrisas se repiten sin corte: el final debe empalmar con el principio."), "carretera"),
     (tr("Averías, taller, gasolina y robo de vehículos"), tr("Lo que le pasa a un vehículo cuando no lo estás conduciendo sin más."), "taller"),
     (tr("Barcos, helicópteros, tren, tranvía y avión"), tr("El tren, el tranvía y la cabina del avión suenan en bucle, igual que los motores."), "transporte"),
     (tr("Tuneo, saltos, paracaídas y buceo"), tr("Lo que se oye con las piezas del taller de tuneo, en las rampas, al saltar en paracaídas y al bucear junto a los barcos hundidos. "
@@ -191,6 +193,7 @@ SONIDOS = {
         ("motor_coche_electrico", tr("Motor de coche eléctrico"), tr("Un zumbido limpio con un gemido agudo y algo de rodadura, sin explosiones: un coche eléctrico. Sube de tono con la velocidad.")),
         ("motor_autobus_electrico", tr("Motor de autobús eléctrico"), tr("El zumbido de un motor eléctrico, más grave y ancho, con el compresor del aire de fondo: un autobús eléctrico. Sube de tono con la velocidad.")),
         ("motor_tractor", tr("Motor de tractor"), tr("El motor de un tractor, lento y a golpes.")),
+        ("motor_cosechadora", tr("Motor de cosechadora"), tr("El diésel grande de una cosechadora con el rotor de la trilla y la barra de corte que traquetea: tu cosechadora sale a trabajar, la alquilan los vecinos o siegas con ella tu parcela.")),
         ("motor_rv_volquete", tr("Motor de volquete de cantera"), tr("El volquete de las canteras de Rocaviva: un diésel grave y renqueante, con el traqueteo de la caja basculante.")),
         ("motor_nc_berlina", tr("Motor de berlina de 1928"), tr("El coche de New Calder, en 1929: cuatro cilindros lentos y ásperos, más graves que un coche de hoy, con el traqueteo de los taqués y de la chapa. Sube de tono con la velocidad.")),
         ("motor_bici", tr("Bicicleta"), tr("Vas en bicicleta: el clic de la cadena.")),
@@ -220,6 +223,18 @@ SONIDOS = {
         ("intermitente", tr("Intermitente"), tr("Has pedido girar en el próximo cruce. Suena hasta que giras.")),
         ("radio_cambio", tr("Cambio de emisora"), tr("Cambias de emisora en la radio de un vehículo, o la apagas.")),
     ],
+    "carretera": [
+        ("puente_agua", tr("El agua bajo un puente"), tr("El río que corre muy abajo, ancho y sin prisa: vas por encima de un puente. Con las ventanillas bajadas se oye más.")),
+        ("puente_junta", tr("La junta de un puente"), tr("Dos golpes sordos y seguidos, uno por cada eje: las ruedas pasan por la junta de metal al entrar en un puente o al salir de él.")),
+        ("tunel_dentro", tr("Dentro de un túnel"), tr("Un retumbo hueco y grave que te envuelve: el motor y las ruedas rebotan en las paredes de un túnel. Dura hasta que sales.")),
+        ("tunel_boca", tr("La boca de un túnel"), tr("Un golpe de aire sordo: entras en un túnel o sales de él.")),
+        ("barrera_baja", tr("Las barreras bajan"), tr("Un motor que zumba y un brazo que se posa con un golpe: bajan las barreras de un paso a nivel. Para antes de llegar.")),
+        ("barrera_sube", tr("Las barreras suben"), tr("El mismo motor, ahora hacia arriba, y un tope: el tren ya ha pasado y puedes seguir.")),
+        ("barrera_rota", tr("Una barrera rota"), tr("Madera que se parte y trozos que caen al suelo: te has llevado por delante la barrera de un paso a nivel.")),
+        ("tren_cruza", tr("El tren que cruza"), tr("El traqueteo pesado de las ruedas en las juntas de la vía: el tren cruza la carretera delante de ti, de un lado a otro.")),
+        ("coche_pasa", tr("Un coche que cruza"), tr("Un soplo de aire y ruedas que llega y se va: un coche pasa por la otra carretera del cruce. Sal cuando dejes de oírlos.")),
+        ("limpiaparabrisas", tr("Limpiaparabrisas"), tr("La goma que va y vuelve por el cristal mojado, con un golpecito en cada tope: llueve y vas en un vehículo con parabrisas.")),
+    ],
     "taller": [
         ("pinchazo", tr("Pinchazo"), tr("Revienta una rueda y se escapa el aire: el vehículo tira hacia un lado.")),
         ("averia", tr("Avería del motor"), tr("Unas explosiones que fallan y se ahogan: el motor de tu vehículo se ha averiado. Llévalo a un taller.")),
@@ -237,15 +252,21 @@ SONIDOS = {
         ("fuego", tr("Fuego"), tr("Un vehículo o un edificio está ardiendo. Si es un vehículo, va a explotar: aléjate.")),
         ("cadenas_grua", tr("Las cadenas de la grúa"), tr("Eslabones que golpean y el gancho que encaja: enganchas o sueltas un coche con tu grúa.")),
         ("coche_calado", tr("El coche se cala en el agua"), tr("El motor tose cada vez más despacio y se para con un chapoteo: con la gota fría, el agua te ha calado el coche. Arráncalo otra vez.")),
+        ("sifonar_gasoil", tr("Sifonar gasóleo"), tr("Alguien chupa por una goma, escupe, y el gasóleo cae a borbotones en un bidón de plástico: robas el gasóleo de los tractores del pueblo.")),
     ],
     "transporte": [
         ("motor_lancha", tr("Motor de lancha"), tr("El motor de una lancha o de otra embarcación rápida.")),
         ("motor_barco", tr("Motor de barco"), tr("El motor de un barco grande: un pesquero, un velero o un yate.")),
         ("sirena_barco", tr("Sirena de barco"), tr("Un barco zarpa. En el mar, también marca que anochece.")),
+        ("mar_socorro", tr("Llamada de socorro por la radio"), tr("Un chasquido, estática y una alarma de dos tonos por el altavoz de la radio del barco: en el mar, alguien pide auxilio. Escucha dónde y ve.")),
+        ("naufrago_silbato", tr("Silbato de un náufrago"), tr("Tres toques de silbato que trinan, con el agua alrededor: alguien en el agua pide socorro. Suena donde está: guíate por él.")),
+        ("barco_deriva", tr("Barco a la deriva"), tr("Un casco de madera que cruje con cada ola, un cabo que golpea la borda y el agua que chapotea: un barco a la deriva, sin nadie al timón. Suena donde está.")),
+        ("abordaje", tr("Abordaje"), tr("Dos garfios de hierro que caen sobre una borda, cabos que se tensan y alguien que salta a cubierta: unos piratas abordan un barco. Suena donde está.")),
         ("nc_sirena_vapor", tr("Sirena del vapor de pasajeros"), tr("Dos toques largos y muy graves, con su eco en el puerto: un vapor de pasajeros entra en New Calder, en 1929.")),
         ("motor_helicoptero", tr("Helicóptero"), tr("Las palas de un helicóptero en el que vas tú.")),
         ("motor_avioneta", tr("Avioneta"), tr("El zumbido de la hélice de una avioneta.")),
         ("avion", tr("Avión de pasajeros"), tr("Vas de viaje en avión: el zumbido de la cabina en vuelo.")),
+        ("avion_cielo", tr("Un avión que cruza el cielo"), tr("Un rumor grave y ancho que llega de muy arriba, pasa y se aleja: un avión de pasajeros o de carga cruza el cielo. Es ambiente.")),
         ("avion_despegue", tr("Despegue del avión"), tr("El avión acelera por la pista y despega.")),
         ("tren", tr("Tren"), tr("Vas de viaje en tren: el vagón en marcha, con el traqueteo de los raíles.")),
         ("tren_silbato", tr("Silbato del tren"), tr("El tren sale de la estación, o pita para que dejes libre la vía. Conduciendo un tren, es su bocina.")),
@@ -313,6 +334,7 @@ SONIDOS = {
         ("espray", tr("Espray de gas pimienta"), tr("Usas el espray de defensa: el clic del pulsador y el siseo del gas a presión.")),
     ],
     "combate": [
+        ("vacuna", tr("La vacuna"), tr("El tapón de un frasco, el roce de la manga y un pinchazo corto: te ponen una vacuna en el hospital.")),
         ("tono_objetivo", tr("Enemigo fijado, a tiro"), tr("Suena desde donde está el enemigo fijado: está dentro del alcance de tu arma.")),
         ("tono_golpe", tr("Viene un golpe"), tr("Un silbido de aire que sube deprisa, desde el enemigo: te va a dar un golpe cuerpo a cuerpo. Agáchate ya para esquivarlo.")),
         ("tono_te_apuntan", tr("Te apuntan"), tr("Un clic seco y un chirrido agudo que sube, desde el tirador: un enemigo te está encañonando y va a disparar.")),
@@ -329,6 +351,9 @@ SONIDOS = {
         ("a_tiro_sale", tr("Fuera de tiro"), tr("El mismo tono, bajando: ya no le alcanzas con tu arma.")),
         ("sin_balas", tr("Sin balas"), tr("Aprietas el gatillo y el arma está vacía: recarga o cambia de arma.")),
         ("espray_vacio", tr("Espray vacío"), tr("Aprietas el espray de defensa y no sale nada: se ha acabado. En una farmacia o en una tienda venden otro.")),
+        ("proteccion_poner", tr("Ponerte la protección"), tr("El velcro que se despega y se pega, la tela gruesa y el clic de una hebilla: te pones o te quitas un chaleco, un casco u otra protección.")),
+        ("proteccion_rota", tr("Tu protección se rompe"), tr("Un golpe seco, una placa que se parte y trozos que caen: tu chaleco, tu casco u otra prenda ya no para nada. También, cuando le rompes el casco a un enemigo.")),
+        ("casco_rebota", tr("Un golpe contra un casco"), tr("Un toque hueco y duro que resuena un instante: le has dado a un enemigo que lleva casco, y le para una parte.")),
         ("recoger_municion", tr("Munición recogida"), tr("Recoges munición o un arma que ha soltado un enemigo caído: un cargador que entra y el cerrojo.")),
         ("golpe", tr("Golpe que acierta"), tr("Un puñetazo, un batazo o un atropello que da en alguien.")),
         ("golpe_aire", tr("Golpe al aire"), tr("Un golpe que no da en nadie.")),
@@ -364,6 +389,7 @@ SONIDOS = {
         ("coche_quemar", tr("Quemar el coche"), tr("La gasolina que gorgotea al salir del bidón, una cerilla y la llamarada que prende de golpe: el coche arde y va a explotar. Aléjate.")),
         ("motor_ralenti", tr("Coche camuflado al ralentí"), tr("Un runrún grave y regular, en bucle, desde un coche aparcado: un coche camuflado de la policía con el motor encendido. Lo que hagas delante, lo ven.")),
         ("sirena_bomberos", tr("Sirena de bomberos"), tr("Un aullido grave que sube y baja despacio, con su bocina: el camión de bomberos que acude a un fuego, o el tuyo.")),
+        ("aviso_emergencia_campo", tr("La campana de la cooperativa"), tr("Una campana que toca a rebato, oída desde el campo: la cooperativa pide gente para una emergencia de la comarca. Se acude desde la cooperativa del campo.")),
         ("rescate_atrapado", tr("Un hombre atrapado bajo los escombros"), tr("Una voz de hombre, apagada por los cascotes, que pide ayuda y golpea una piedra: en un rescate, un hombre atrapado que aún tiene fuerzas. Suena desde donde está.")),
         ("rescate_atrapada", tr("Una mujer atrapada bajo los escombros"), tr("Una voz de mujer, apagada por los cascotes, que pide ayuda y golpea una piedra: en un rescate, una mujer atrapada que aún tiene fuerzas. Suena desde donde está.")),
         ("quejido_debil", tr("Quejido débil de un hombre"), tr("Un gemido de hombre casi sin voz y una respiración temblona: en un rescate, alguien muy grave que aguanta poco. Sácalo el primero.")),
@@ -410,21 +436,42 @@ SONIDOS = {
         ("tos", tr("Tos"), tr("Alguien tose: quien ha recibido el gas pimienta, desde donde está, o tú, si te ha llegado a ti.")),
         ("escozor", tr("Quejido de escozor"), tr("A quien le has dado con el gas pimienta se queja y se lleva las manos a la cara: durante unos segundos no puede hacerte nada.")),
         ("acecho", tr("Alguien te sigue"), tr("De noche, alguien te sigue a pie: un zumbido grave que crece. Vuelve a sonar cuando aprieta el paso y cuando te corta el paso.")),
-        ("ladrido", tr("Ladrido"), tr("Un perro ladra. Si es el tuyo, avisa de un enemigo cercano o de que ha olfateado algo.")),
+        ("ladrido", tr("Ladrido"), tr("Un perro ladra. Si es el tuyo, avisa de un enemigo cercano, de que ha olfateado algo o de que alguien intenta entrar en un sitio que guarda.")),
         ("vertido", tr("Alguien tira basura"), tr("Un barco o un camión tira basura cerca del agua donde estás: el motor y las bolsas que caen. Suena desde donde ocurre.")),
-        ("perro_olfatea", tr("El perro olfatea"), tr("Tu perro busca por el olfato el objeto más cercano.")),
+        ("perro_olfatea", tr("El perro olfatea"), tr("Tu perro busca por el olfato el objeto más cercano, o rastrea a una persona.")),
         ("mascota_gato", tr("Gato perdido"), tr("Un maullido largo y lastimero, y silencio hasta el siguiente: suena en bucle desde donde está el gato perdido que buscas. Acércate siguiéndolo.")),
+        ("gato_ronronea", tr("El gato ronronea"), tr("Un ronroneo grave y seguido, más fuerte al soltar el aire: tu gato está a gusto con la caricia.")),
+        ("gato_bufa", tr("El gato bufa"), tr("Un bufido entre dientes y un zarpazo rápido: tu gato está muy descuidado y no se deja tocar. Dale de comer y dale tiempo.")),
+        ("gato_juega", tr("El gato juega"), tr("Patitas que corren, un salto y el cascabel de un juguete que rueda: tu gato juega contigo o aprende un truco.")),
         ("mascota_perro", tr("Perro perdido"), tr("Dos ladridos y un gemido, y silencio hasta los siguientes: suena en bucle desde donde está el perro perdido que buscas. Acércate siguiéndolo.")),
         ("mascota_huye", tr("La mascota se escapa"), tr("Patitas que corren sobre la acera y se alejan: se ha asustado y se ha escondido un poco más allá. Escucha dónde vuelve a sonar.")),
         ("mascota_coger", tr("Coger a la mascota"), tr("El roce de la ropa y un ronroneo tranquilo: ya la tienes en brazos.")),
         ("mascota_entregar", tr("Devolver la mascota"), tr("Un gemidito contento y dos notas que suben: se la has devuelto a quien la perdió.")),
-        ("mordisco", tr("Mordisco del perro policía"), tr("Un perro policía te alcanza: un gruñido y un mordisco. Te frena, o te tira al suelo un momento.")),
+        ("mordisco", tr("Mordisco del perro policía"), tr("Un perro policía te alcanza: un gruñido y un mordisco. Te frena, o te tira al suelo un momento. También el de tu perro cuando muerde a quien te agrede o a quien intenta entrar en un sitio que guarda.")),
         ("carterista_tiron", tr("Un carterista"), tr("Un empujón sordo, el roce rápido de la ropa y unas monedas: entre el gentío, un carterista te ha quitado dinero.")),
         ("vaca", tr("Vaca"), tr("Una vaca muge en la granja: lo oyes al hacer las faenas del día.")),
+        ("oveja", tr("Oveja"), tr("Un balido temblón, dos veces: en el campo, una oveja perdida. Suena donde está, para encontrarla de oído.")),
+        ("gallina", tr("Gallinas"), tr("Unos «co, co, co» nerviosos y el cacareo largo: en el campo, gallinas escapadas del gallinero. Suenan donde están.")),
+        ("caballo_relincho", tr("Caballo que relincha"), tr("Un relincho agudo que tiembla y baja, y un resoplido: en el campo, un caballo suelto. Suena donde está.")),
+        ("cerdo", tr("Cerdo"), tr("Tres gruñidos graves por la nariz: en el campo, un cerdo escapado de la pocilga. Suena donde está.")),
         ("tm_mono_aullador", tr("Monos aulladores"), tr("Rugidos graves y huecos de varios monos en las copas, lejos: en La Espesura de Tierra Mansa, una manada de monos aulladores.")),
         ("tm_cencerro", tr("Cencerros"), tr("Unos cencerros de chapa que suenan al paso de cada vaca: en el campo y en las granjas de Tierra Mansa, el rebaño camina cerca.")),
+        ("jabali_grunido", tr("Jabalí"), tr("Gruñidos graves y roncos por la nariz, un resoplido y el hocico que hoza la tierra: un jabalí cerca, en el coto o en el campo. Suena desde donde está.")),
+        ("lobo_aullido", tr("Lobo que aúlla"), tr("Una voz larga que sube, tiembla y cae, lejos en la sierra: un lobo. En el coto, desde donde está; en el campo, ronda el ganado.")),
+        ("caza_oso", tr("Oso pardo"), tr("Un gruñido muy grave y temblón, de una garganta enorme: un oso pardo cerca, en un rececho con el guía. Suena desde donde está.")),
+        ("pato", tr("Pato"), tr("Unos «cua, cua» cortos, nasales y roncos: un pato de tu corral. Suena al comprarlo, cuando nacen las crías y al sacrificarlo.")),
+        ("ganso", tr("Ganso"), tr("Dos graznidos fuertes y metálicos que se oyen en todo el corral: una oca de tu granja. Suena al comprarla, cuando nacen las crías y al sacrificarla.")),
+        ("pavo", tr("Pavo"), tr("Un gluglú rápido que gorgotea y baja de tono: un pavo de tu corral. Suena al comprarlo, cuando nacen las crías y al sacrificarlo.")),
+        ("conejo", tr("Conejo"), tr("Unos dientes que roen deprisa y un golpe de pata en el suelo de la jaula: un conejo de tu conejar. Suena al comprarlo, cuando nacen las crías y al sacrificarlo.")),
+        ("abejas_colmena", tr("La colmena"), tr("El golpe de la tapa de madera y el zumbido de las abejas, que sube al quedar los cuadros al aire: montas una colmena, o la varroa ataca las tuyas.")),
     ],
     "casa": [
+        ("barrer_casa", tr("Barrer"), tr("Escobazos largos y secos sobre el suelo: barres tu casa.")),
+        ("fregar_suelo", tr("Fregar el suelo"), tr("La fregona que se escurre en el cubo y pasa mojada por las baldosas: friegas el suelo de tu casa.")),
+        ("quitar_polvo", tr("Quitar el polvo"), tr("Pasadas cortas de un trapo: quitas el polvo de los muebles.")),
+        ("fregar_platos", tr("Fregar los platos"), tr("Agua del grifo y platos que se rozan en la pila: limpias la cocina.")),
+        ("echar_sal", tr("Un pellizco de sal"), tr("Unos granitos que caen: cada vez que echas sal al cocinar paso a paso. Cuéntalos, que se puede pasar.")),
+        ("altavoz_ventanilla", tr("El altavoz de la ventanilla"), tr("Un chasquido y un zumbido corto: se enciende el altavoz de una ventanilla de comida y te preguntan qué quieres.")),
         ("cisterna", tr("La cisterna"), tr("Has ido al baño: el pulsador, el agua que baja y la cisterna que se vuelve a llenar.")),
         ("comer", tr("Comer"), tr("Comes algo: recuperas fuerzas.")),
         ("lavadora", tr("La lavadora"), tr("El tambor que gira, el agua que chapotea y el centrifugado que sube: tu ropa se lava, en casa o en la lavandería.")),
@@ -475,6 +522,10 @@ SONIDOS = {
         ("suministro_producir", tr("Producir mercancía"), tr("Produces mercancía para un encargo en un sitio tuyo: una máquina que golpea a compás, con su silbido de aire.")),
     ],
     "avisos": [
+        ("suceso_sequia", tr("Sequía"), tr("Un viento seco que arrastra polvo y tierra que cruje: la comarca lleva días sin lluvia, o declaran la sequía.")),
+        ("suceso_marea_roja", tr("Marea roja"), tr("Olas espesas que llegan despacio y burbujean en la orilla, con moscas: hay marea roja, o ayudas a limpiarla.")),
+        ("aviso_urgente", tr("Aviso urgente del móvil"), tr("Tres golpes graves, iguales y rápidos: algo que no puede esperar. Lo que es se dice a continuación. Se elige en Opciones.")),
+        ("aviso_contestar", tr("Aviso que espera tu respuesta"), tr("Dos notas suaves que suben, como una pregunta: alguien espera que contestes. Se elige en Opciones.")),
         ("menu_mover", tr("Menú, pasar de opción"), tr("Pasas de una opción a otra en un menú.")),
         ("menu_ok", tr("Menú, elegir"), tr("Eliges una opción de un menú.")),
         ("menu_atras", tr("Menú, volver atrás"), tr("Vuelves atrás en un menú.")),
@@ -507,16 +558,21 @@ SONIDOS = {
         ("calma_respiro", tr("Calma después del peligro"), tr("Un aire que se suelta y un acorde que se abre despacio: tras la persecución o el tiroteo, un rato sin sucesos callejeros.")),
         ("periodico_diario", tr("El Diario de Puerto Bravo"), tr("El golpe sordo de la rotativa y el papel que se abre: compras el periódico de hoy.")),
         ("rotativa", tr("La rotativa saca tu exclusiva"), tr("Los rodillos de la imprenta que cogen velocidad, el papel que corre y el pliego que cae: las pruebas que diste a tu contacto de la redacción salen hoy en portada.")),
+        ("pr_redaccion", tr("La redacción"), tr("Gente hablando, teclados a ráfagas y un teléfono al fondo: entras en tu mesa de la redacción, o te dan trabajo de periodista.")),
+        ("pr_teclear", tr("Escribes la crónica"), tr("Teclas deprisa, la barra espaciadora más grave y un punto y aparte con fuerza: escribes y entregas tu crónica.")),
+        ("pr_entrevista", tr("Una entrevista con la grabadora"), tr("El clic de la grabadora, el siseo de la cinta y una voz que contesta: entrevistas a alguien para tu crónica.")),
         ("tertulia_sintonia", tr("La tertulia de la radio"), tr("Cuatro notas de metal que suenan como por la radio: empieza la tertulia de la noche en la emisora de noticias.")),
         ("tertulia_llamada", tr("Llamada a la tertulia"), tr("El timbre doble de un teléfono oído por la radio: llama un oyente a la tertulia, o llamas tú.")),
         ("cronica_pluma", tr("La crónica se escribe"), tr("Unos trazos rápidos de pluma sobre el papel: algo de lo que ha pasado entra en la crónica de Puerto Bravo.")),
     ],
     "trabajo": [
         ("mision_ok", tr("Misión completada"), tr("Has completado una misión.")),
+        ("historia_paso", tr("Avanza una historia"), tr("Pasa una página y suenan dos notas suaves: has dado un paso en una de las historias que salen solas, que son aparte de las misiones.")),
         ("mision_fallo", tr("Misión fallida"), tr("Has fallado una misión, o has caído.")),
         ("jornada", tr("Jornada de trabajo"), tr("Haces una jornada de trabajo: la sirena de la fábrica y pasan las horas.")),
         ("cliente_contento", tr("Cliente contento"), tr("Detrás del mostrador, un cliente se va contento: dos notas de marimba que suben.")),
         ("cliente_enfadado", tr("Cliente enfadado"), tr("Detrás del mostrador, un cliente se va enfadado o sin comprar: un gruñido grave que baja.")),
+        ("cliente_impaciente", tr("Cliente impaciente"), tr("Detrás del mostrador, el cliente tamborilea con los dedos en el mostrador y resopla: se está impacientando. La segunda vez, se irá al siguiente paso que des.")),
         ("ascenso", tr("Ascenso"), tr("Subes de rango en un oficio y cobras más, o te ascienden de puesto en tu contrato fijo.")),
         ("ceder_llaves", tr("Ceder un negocio"), tr("Unas llaves que pasan de mano y un aplauso corto: cedes un negocio tuyo y lo dejas como estaba, con su gente.")),
         ("tarea_cancelada", tr("Se cancela lo que tenías en marcha"), tr("Dos notas que bajan y un tachón: al ceder un negocio se cancela lo que tenías en marcha en él, como un encargo suyo o la extorsión de una banda.")),
@@ -534,6 +590,13 @@ SONIDOS = {
         ("fama", tr("Cambia tu fama"), tr("Cambia cómo te ven en la calle.")),
         ("animo_sube", tr("Mejora tu ánimo"), tr("Tu ánimo sube de nivel: apuntas mejor.")),
         ("animo_baja", tr("Empeora tu ánimo"), tr("Tu ánimo baja de nivel: con el ánimo muy bajo apuntas peor y corres menos.")),
+        ("ahumador_colmena", tr("El ahumador"), tr("Tres soplidos del fuelle del ahumador y dos cuadros que salen rozando la madera, con las abejas calmadas: catas tus colmenas.")),
+        ("envasar_miel", tr("Envasar la miel"), tr("El tarro de cristal en la mesa, la miel espesa que cae despacio y lo llena, y la tapa que se enrosca: envasas la miel en el obrador.")),
+        ("cuchillo_carnicero", tr("El despiece"), tr("Cortes del cuchillo sobre la tabla y dos golpes secos del hacha de carnicero que parten el hueso: despiezas un animal de tu granja.")),
+        ("digestor_biogas", tr("El digestor de biogás"), tr("Un burbujeo grave dentro del depósito, el siseo del gas por la tubería y la bomba que mueve el lodo: montas el digestor de biogás de tu granja.")),
+        ("curtir_piel", tr("Curtir una piel"), tr("Un rascador que se pasa por la piel tendida en el banco, en tres pasadas que pegan y sueltan: curtes cuero, zaleas o pieles en el obrador.")),
+        ("molino_pienso", tr("El molino del pienso"), tr("El motor que arranca, el grano que cae por la tolva y los martillos que lo muelen: mueles tu trigo para hacer pienso.")),
+        ("hilar_rueca", tr("La rueca"), tr("El pedal de madera, la rueda que gira con su siseo y el eje que cruje en cada vuelta: hilas la lana o tejes una manta en el obrador.")),
     ],
     "territorios": [
         ("territorio", tr("Territorio conquistado"), tr("Un barrio pasa a ser tuyo.")),
@@ -649,6 +712,9 @@ SONIDOS = {
         ("caza_pasos", tr("Caza, pasos de un animal"), tr("Un animal grande camina entre los matorrales, desde donde está.")),
         ("caza_reclamo", tr("Caza, reclamo"), tr("Usas el reclamo para atraer a los animales que acuden a él.")),
         ("caza_huye", tr("Caza, el animal huye"), tr("El animal sale corriendo: te ha oído o has fallado.")),
+        ("caza_embestida", tr("La embestida"), tr("Un animal pesado que llega a la carrera rompiendo ramas y un bufido: una pieza herida o acorralada se te echa encima.")),
+        ("caza_batida", tr("La batida"), tr("La rehala que late por el monte y los batidores que se llaman a voces, a lo lejos: estás en tu puesto de la batida.")),
+        ("caza_caracola", tr("La caracola de la montería"), tr("Una nota grave y hueca, soplada con fuerza, que devuelve el monte: suena la caracola y empieza la batida.")),
         ("silbato", tr("Silbato de salida"), tr("Empieza una carrera deportiva.")),
         ("bingo_bola", tr("Bingo, sale una bola"), tr("El bombo que gira con las bolas dentro y una bola que cae en la bandeja: sale un número nuevo en el bingo.")),
         ("bingo_tienes", tr("Bingo, lo tienes"), tr("Dos notas suaves y claras, la segunda más aguda: con ese número tienes línea o bingo. Cántalo.")),
@@ -703,8 +769,15 @@ SONIDOS = {
         ("estadio_ocasion", tr("Ocasión fallada"), tr("Un «¡uyyy!» de toda la grada que sube y se apaga de golpe: el balón se ha ido rozando el palo.")),
         ("estadio_pitos", tr("Pitos de la grada"), tr("Silbidos de dedos por toda la grada y un abucheo grave: un gol del rival o una decisión del árbitro que no gusta.")),
         ("balon_poste", tr("Balón al larguero"), tr("Un golpe seco y el metal de la portería que vibra: un disparo al palo.")),
+        ("estadio_ocasion_propia", tr("El Atlético falla una ocasión"), tr("Un «¡uyyy!» largo de pena de toda la grada, que sube con la esperanza y cae despacio, con algún lamento suelto y unas palmas de ánimo: el Atlético Bravo ha estado a punto de marcar.")),
+        ("estadio_ocasion_rival", tr("El rival falla una ocasión"), tr("La grada aguanta la respiración y la suelta de golpe, con unos pitos y algún aplauso al portero: el rival ha estado a punto de marcar y no ha entrado. Alivio.")),
+        ("estadio_gol_rival", tr("Gol del rival"), tr("El estadio se queda callado de golpe, con un murmullo bajo de decepción y, al fondo y lejos, un puñado de visitantes que lo celebran: ha marcado el rival.")),
+        ("estadio_tarjeta_rival", tr("Tarjeta al rival"), tr("La grada jalea a coro «¡fue-ra, fue-ra!» con palmas al compás: el árbitro le ha sacado tarjeta a un jugador del rival.")),
+        ("vuvuzela", tr("Vuvuzela"), tr("Un bocinazo grave y zumbón de plástico que se tambalea con el aliento: tocas la vuvuzela en la grada. Si te pasas, la gente de al lado se queja.")),
+        ("estadio_lanzamiento", tr("Algo lanzado al campo"), tr("El silbido de algo que vuela, el golpe blando en el césped y la grada que murmura y pita: has lanzado algo al campo. Si te ha visto seguridad, te echan.")),
+        ("estadio_altercado", tr("Altercado en la grada"), tr("Gritos encarados, empujones contra los asientos de plástico y la gente de alrededor que protesta: se ha montado una bronca en la grada.")),
         ("megafonia_estadio", tr("Megafonía del estadio"), tr("Dos notas de aviso por los altavoces, con el eco de la grada: la megafonía va a hablar. También en la graduación.")),
-        ("aula_clase", tr("Dentro de un aula"), tr("El murmullo de una clase: sillas, una tos y bolígrafos. Estás en la universidad.")),
+        ("aula_clase", tr("Dentro de un aula"), tr("El murmullo de una clase: sillas, una tos y bolígrafos. Estás en la universidad o en la academia de policía.")),
         ("tiza_pizarra", tr("Tiza en la pizarra"), tr("Trazos ásperos de tiza y el golpe del punto final: el profesor explica en la pizarra.")),
         ("timbre_clase", tr("Timbre de clase"), tr("Una campana eléctrica que repica un segundo: empieza o acaba una clase.")),
         ("examen_aprobado", tr("Aprobado"), tr("Cuatro notas que suben, limpias: has aprobado un examen.")),
@@ -757,8 +830,32 @@ SONIDOS = {
         ("olas_casco", tr("Olas contra el casco"), tr("Golpes de agua lentos y el siseo de la espuma: el mar contra el ferry.")),
         ("cabo_amarre", tr("Cabo de amarre"), tr("Un cabo que vuela, cae y se tensa crujiendo: largas o tomas amarras.")),
         ("rampa_ferry", tr("Rampa del ferry"), tr("Las bisagras que chirrían y el golpe de hierro: la rampa del ferry baja o sube.")),
+        ("arbol_cae", tr("Un árbol que cae"), tr("La motosierra que termina el corte, el tronco que cruje, la copa que barre el aire y el golpe contra el suelo: talas un árbol de tu parcela forestal.")),
+        ("sierra_cinta", tr("La sierra de cinta"), tr("Un motor que zumba, la cinta que silba y el tronco que entra escupiendo serrín: la serrería de la cooperativa convierte tus troncos en tablones.")),
+        ("desbrozadora", tr("La desbrozadora"), tr("Un motor pequeño muy revolucionado y el hilo que zumba y salta los tallos secos: desbrozas tu parcela forestal para que no prenda.")),
+        ("estanque_peces", tr("Pienso en el estanque"), tr("Una lluvia fina de granos sobre el agua y los peces que suben a por ellos: echas el pienso a los peces de tu estanque.")),
+        ("red_cosecha", tr("La red del estanque"), tr("El agua que se levanta, los chorros que caen por las mallas y los peces que coletean: sacas con la red el lote de tu estanque.")),
+        ("ahumadero", tr("El ahumadero"), tr("Leña que arde despacio, brasas que chascan y el humo que sale bajito por la rejilla: dejas pescado para ahumar en la conservera.")),
+        ("lata_cierre", tr("La cerradora de latas"), tr("La tapa que se asienta, el plato que gira enrollando el borde y la lata cerrada que sale por la cinta: dejas pescado para la conserva en lata.")),
+        ("cultivo_fumigar", tr("La mochila pulverizadora"), tr("Dos golpes de palanca que dan presión y el siseo de la boquilla sobre las hojas: tratas la plaga de tu parcela.")),
+        ("cultivo_abonar", tr("Echar abono"), tr("Un saco que se vuelca a chorro sobre la tierra y dos paladas que lo reparten: abonas tu parcela.")),
+        ("frutal_poda", tr("La poda"), tr("La tijera de podar, tres cortes con la rama que cede, y una rama que cae entre las hojas: podas tus frutales en invierno.")),
+        ("obrador_prensa", tr("La prensa y el molino"), tr("La muela de piedra que rueda triturando y el husillo de madera que cruje al apretar: en el obrador mueles el trigo o prensas la aceituna o la uva.")),
+        ("pastor_electrico", tr("El pastor eléctrico"), tr("Un chasquido seco en el alambre y un zumbido corto: la cerca eléctrica que guarda el ganado, o un animal que la ha tocado.")),
+        ("helada_campo", tr("Helada en el campo"), tr("La noche quieta y helada, la escarcha que cruje en las hojas y un soplo de aire frío: cae una helada sobre tus cultivos.")),
+        ("granizo_campo", tr("Granizada en el campo"), tr("Pedrisco que golpea las hojas, la tierra y una chapa, cada vez más seguido, y un trueno lejano: una granizada sobre tus cultivos.")),
+        ("corcho_descorche", tr("El descorche"), tr("El hacha que golpea la corteza del alcornoque, la plancha de corcho que cruje al despegarse y cae hueca al suelo: sacas el corcho de tu bosque.")),
+        ("sal_rastrillo", tr("Rastrillar la sal"), tr("Un rastrillo de madera que arrastra la sal húmeda en la era, en dos pasadas largas: recoges la sal de tu salina.")),
+        ("marisqueo_rastro", tr("El rastro del marisqueo"), tr("Un rastro que se hunde en la arena mojada, el agua que entra en el surco y las conchas en la cesta: mariscas almejas en la playa.")),
+        ("empacadora_heno", tr("La empacadora de heno"), tr("El tractor que tira, la barra de corte que traquetea y el pistón de la empacadora que prensa a golpes: siegas y empacas el heno para tu ganado.")),
+        ("compost_horca", tr("La horca del compost"), tr("Una horca que se clava en la paja y el estiércol húmedo y lo echa blando en la pila, dos veces: haces o echas el compost.")),
     ],
     "museo": [
+        ("cripta_losa", tr("Una losa bajo el bastón"), tr("Un golpe de bastón en la piedra: agudo y seco, la losa está firme; grave y con hueco, debajo no hay nada.")),
+        ("cripta_losa_cae", tr("Una losa que cede"), tr("Piedra que se parte y cae al fondo: has pisado una losa suelta en una cripta.")),
+        ("cripta_gas", tr("El gas de una cripta"), tr("Un silbido flojo que sale de una grieta y burbujea: el aire de esa sala está viciado. Si llevas mascarilla, no te hace daño.")),
+        ("restaurar_frotar", tr("Frotar una pieza"), tr("El pincel que limpia una pieza antigua: suena más agudo cuanto más limpia está. Para a tiempo.")),
+        ("restaurar_rompe", tr("Una pieza que se estropea"), tr("Un crujido y trocitos que saltan: has frotado de más al restaurar una pieza.")),
         ("museo_sala", tr("Dentro de un museo"), tr("Estás dentro de un museo: el aire acondicionado, pasos lejanos con eco y alguien que habla bajito.")),
         ("audioguia", tr("Audioguía"), tr("Un clic y dos tonos suaves que suben: la audioguía empieza a explicar una pieza.")),
         ("planetario", tr("Planetario"), tr("Un acorde grave que respira despacio, con destellos agudos como estrellas: estás bajo la cúpula del planetario.")),
@@ -789,6 +886,7 @@ SONIDOS = {
         ("tunel_fuga", tr("Arrastrarse por un conducto"), tr("Alguien se arrastra rozando la chapa, despacio, y un golpe sordo: un paso de la fuga que ha salido bien.")),
     ],
     "mecanico": [
+        ("intermitente_rapido", tr("Un intermitente que va el doble de rápido"), tr("El tic-tac de siempre, pero con prisa: en ese lado hay una bombilla fundida.")),
         ("ralenti_sano", tr("Un motor sano"), tr("Un ralentí redondo y regular, con el capó abierto: por el motor, no es.")),
         ("averia_bielas", tr("Bielas que golpean"), tr("El motor sube de vueltas y suena un golpe metálico seco a cada vuelta, toc, toc, toc: las bielas, hay que abrir el motor.")),
         ("averia_turbo", tr("Turbo roto"), tr("Al acelerar, un silbido agudo que sube como una tetera, y un soplido al soltar: el turbo está roto.")),
@@ -830,6 +928,10 @@ SONIDOS = {
         ("depilacion_cera", tr("Depilación"), tr("Se alisa la tira y un tirón seco que rasga: te depilas, con cera en un centro de estética o en casa.")),
         ("lima_unas", tr("Lima de uñas"), tr("Pasadas de lima, de ida y vuelta, y el clic del bote de esmalte: te arreglas las uñas.")),
         ("maquillaje_brocha", tr("Maquillaje"), tr("Tres barridos suaves de brocha y una polvera que se cierra: te maquillas.")),
+        ("peine_pelo", tr("El peine"), tr("Las púas de un peine o las cerdas de un cepillo que pasan por el pelo, cuatro veces, y el peine que se deja en el lavabo: te peinas, en casa, en el hotel, en el gimnasio o en la peluquería.")),
+        ("secador_pelo", tr("El secador de pelo"), tr("El zumbido de un secador de mano y su chorro de aire; a mitad, un clic y sopla más fuerte: te secan el pelo en la peluquería.")),
+        ("zurcir_ropa", tr("Zurcir la ropa"), tr("La aguja que atraviesa la tela, el hilo que corre tirante, tres puntadas y dos cortes de tijera: zurces tu ropa en casa o te la arreglan en la sastrería.")),
+        ("ropa_donar", tr("Donar ropa"), tr("Una bolsa de tela llena que cae blanda dentro de un contenedor de chapa y la trampilla que vuelve: donas ropa que ya no usas.")),
         ("tele_encender", tr("La tele se enciende"), tr("El botón, un silbido agudo y el rumor de la tele: enciendes la tele de casa.")),
         ("tele_noticias", tr("Sintonía del informativo"), tr("Timbales y un acorde de metal: empieza el informativo de la tele.")),
         ("tele_concurso", tr("Sintonía del concurso"), tr("Unas notas alegres y aplausos: empieza el concurso de la tele.")),
@@ -859,6 +961,9 @@ SONIDOS = {
         ("fuego_propaga", tr("El fuego salta"), tr("Un soplo que prende y un crepitar: un fuego se extiende a su alrededor.")),
     ],
     "familia": [
+        ("hermanos_pelea", tr("Hermanos que se pelean"), tr("Dos voces de niño que se pisan y se quejan: tus hijos discuten.")),
+        ("hermanos_juegan", tr("Hermanos que juegan"), tr("Dos niños que se ríen por turnos y corretean: tus hijos juegan juntos.")),
+        ("bano_nino", tr("El baño de tu hijo"), tr("Chapoteos en la bañera y una risa pequeña: bañan a tu hijo.")),
         ("bebe_llanto", tr("Bebé que llora"), tr("Tu bebé llora: necesita que le cuides, le des de comer o le duermas.")),
         ("bebe_balbuceo", tr("Bebé contento"), tr("Balbuceos y gorjeos: tu bebé está a gusto contigo.")),
         ("nino_risa", tr("Risa de niño"), tr("Una risa que no para: jugáis, o tu hijo vuelve contento.")),
@@ -925,8 +1030,12 @@ SONIDOS = {
         ("go_abandonado", tr("Sitio abandonado"), tr("Viento que silba entre ruinas y una chapa que golpea: un sitio abandonado que puedes recuperar. Suena en bucle desde su entrada.")),
         ("go_caida_capo", tr("La caída sobre el capó"), tr("Un frenazo, el golpe hueco de la chapa y un cuerpo que rueda: tu caída del fraude al seguro. Llega el perito.")),
         ("go_salida_carrera", tr("Salida de una carrera ilegal"), tr("Motores que suben de vueltas y el grito de la gente: empieza una carrera ilegal.")),
+        ("fb_radial", tr("La radial corta el furgón blindado"), tr("Un motor que chilla, un disco que muerde el acero y chispas: estás abriendo la caja de un furgón blindado. Se oye de lejos.")),
+        ("fb_abrir", tr("La caja del furgón cede"), tr("Un golpe de metal, el cerrojo que salta, unas bisagras que chirrían y una puerta pesada que choca: has abierto la caja fuerte del furgón blindado.")),
+        ("fb_tinta", tr("Revienta la tinta antirrobo"), tr("Un petardo seco, un silbido de humo y gotas sobre el papel: alguna saca del furgón ha reventado con tinta, y esos billetes valen poco.")),
         ("go_abuela", tr("La abuela despistada"), tr("Un tarareo tembloroso y una tos: la abuela que salió a por el pan, en un recado de los vecinos. Suena en bucle desde donde está.")),
         ("go_moneda", tr("La moneda de los rituales"), tr("Una moneda que gira sobre la mesa y cae: la señal en la apuesta del café, el tirón de la caña en el concurso de pesca y el golpe del compás en las asignaturas.")),
+        ("ring_clandestino", tr("El ring clandestino"), tr("Veinte o treinta personas que gritan y jalean bajo un techo bajo: el público de un ring clandestino en un sótano, de fondo mientras peleas. Se repite sin corte.")),
     ],
     "ambientes": [
         ("amb_ciudad", tr("Ambiente de ciudad"), tr("Estás en el centro de la ciudad: tráfico lejano.")),
@@ -1046,12 +1155,35 @@ DESCRIPCIONES = {s: f[2] for s, f in FICHAS.items()}
 _ADULTOS = {"relaciones", "sustancias"}
 
 
+# Los grupos cuyos sonidos suenan como avisos, sin sitio en el mundo: con la opción «Sonidos de los menús y avisos en
+# estéreo» se guardan también en estéreo si su archivo lo es (issue 207, packs.py y audio.py).
+GRUPOS_INTERFAZ = ("avisos", "trabajo", "territorios", "linea")
+# Y los de dentro de un sitio, que te rodean: si suenan sin sitio en el mundo, también en estéreo; si se colocan, en mono.
+SIN_SITIO = frozenset((
+    "taller_ambiente", "carcel_ambiente", "astillero_ambiente", "recreativo_ambiente", "patio_carcel", "comedor_carcel", "taller_carcel",
+    "sala_juicio", "museo_sala", "publico_sala", "biblioteca_sala", "aula_clase", "planetario", "nave_iglesia", "ring_clandestino",
+    "aplausos", "aplausos_teatro", "abucheos", "risas_publico", "concierto_pop", "concierto_rock", "musica_clasica", "opera_aria",
+    "estadio_publico", "estadio_gol", "estadio_gol_rival", "estadio_ocasion", "estadio_pitos", "estadio_canticos", "puerta_entrar"))
+
+
+def es_de_interfaz(nombre):
+    f = FICHAS.get(nombre)
+    return bool(f) and _CLAVES[f[0]] in GRUPOS_INTERFAZ
+
+
+def admite_estereo(nombre):
+    """¿Se guarda también en estéreo, para cuando suena sin sitio en el mundo?"""
+    return nombre in SIN_SITIO or es_de_interfaz(nombre)
+
+
 def es_orientacion(nombre):
     return nombre.startswith(_ORIENTACION) or nombre in _ORIENTACION_SUELTOS
 
 
 def es_del_juego(nombre):
     """Las canciones de la radio y la música de ambiente comparten mezclador con los sonidos, pero no son sonidos del juego."""
+    if nombre.endswith("@estereo"):                    # la copia en estéreo de un aviso (issue 207): es el mismo sonido
+        return False
     return nombre in FICHAS or not nombre.startswith(("radio_", "musica_", "_"))
 
 
@@ -1095,7 +1227,7 @@ def clasificar(nombres):
     for s in nombres:
         if es_del_juego(s):
             grupos.setdefault(grupo_de(s), []).append(s)
-    return [(GRUPOS[k][0] if k < len(GRUPOS) else OTROS, sorted(set(v), key=lambda s: orden(nombre(s)))) for k, v in sorted(grupos.items())]
+    return [(GRUPOS[k][0] if k < len(GRUPOS) else OTROS, sorted(set(v), key=lambda s: (orden(nombre(s)), s))) for k, v in sorted(grupos.items())]
 
 
 def importantes(nombres):

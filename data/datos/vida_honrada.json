@@ -125,11 +125,14 @@
    "entrega_plantilla_coste": 80,
    "aviso_dias": 1,
    "historial_max": 10,
+   "max_candidaturas": 3,
+   "precinto_dias": 15,
    "frases_anuncio": ["Sale a concurso {concurso}, para {cliente}: {euros}. Tienes hasta el día {dia} para presentar tu oferta, en el móvil, Vida honrada, Licitaciones."],
    "frases_presentada": ["Presentas la oferta de {lugar} para {concurso}. El sobre queda sellado; se abre el día {dia}."],
    "frases_ganas": ["¡{concurso} es tuyo! {lugar} se queda el contrato: {entregas} entregas en {plazo} días, por {euros}. El plazo es estricto."],
    "frases_pierdes": ["{concurso} se lo lleva {rival}. {motivo}"],
    "frases_pillado": ["Ha saltado todo: alguien ha tirado del hilo y se sabe lo que hiciste para {concurso}. Te precintan {lugar}, te quedas sin la empresa, te multan con {euros} y no podrás presentarte a nada en {dias} días."],
+   "frases_precinto": ["{lugar} se presentó por las buenas, pero va en el mismo saco: lo precintan {dias} días, sin abrir ni dar dinero hasta el día {dia}, y te multan con {euros}."],
    "frases_rival_cae": ["Escándalo: a {rival} le han pillado haciendo trampas en {concurso}. Queda fuera."],
    "frases_denuncias": ["Llevas lo que sabes a quien corresponde. Investigan a {rival} y queda fuera del concurso. Se habla bien de ti."],
    "frases_afinas": ["Con lo que sabes afinas la oferta: esta vez los rivales juegan limpio, y tú sabes lo que se valora."],
@@ -174,6 +177,7 @@
    "frases_casino_gana": ["Juegas siguiendo lo que oíste: {resumen}. ¡Sale! Ganas {euros}."],
    "frases_casino_pierde": ["Juegas siguiendo lo que oíste, pero hoy no sale. Pierdes {euros}. Quizá ya lo habían arreglado."],
    "frases_policia": ["Cuentas a la policía lo que oíste: {resumen}. Toman nota, te dan las gracias y {euros} de recompensa."],
+   "frases_policia_antecedentes": ["Cuentas a la policía lo que oíste: {resumen}. Toman nota y, como tienes antecedentes, en vez de recompensa te lo apuntan como servicio a la comunidad. {resto}"],
    "frases_reparto": ["Al entregar, quien abre la puerta habla por teléfono sin cortarse: «{linea}»"]
   }
  ],
@@ -260,5 +264,186 @@
    "frases_decide_va": ["{n} lo ha pensado y se va con ellos. Te deja el delantal doblado en el puesto."],
    "frases_ignorado": ["Nadie habló con {n} y se ha ido con los del barrio."]
   }
+ ],
+ "ajuste_turnos_hosteleria": [
+  {
+   "id": "general",
+   "mesas_facil": 3,
+   "mesas_normal": 4,
+   "mesas_dificil": 6,
+   "platos_facil": 1,
+   "platos_normal": 2,
+   "platos_dificil": 3,
+   "personas_facil": 2,
+   "personas_normal": 3,
+   "personas_dificil": 4,
+   "carta_facil": 5,
+   "carta_normal": 8,
+   "carta_dificil": 11,
+   "paciencia_comanda": 45,
+   "paciencia_plato": 45,
+   "paciencia_mesa": 75,
+   "entra_cada": 45,
+   "tarda_cocina": 12,
+   "tardan_comer": 8,
+   "paciencia_facil_pct": 160,
+   "paciencia_dificil_pct": 75,
+   "reloj_mucho_pct": 200,
+   "preguntar_pct": 10,
+   "sin_sal_pct": 30,
+   "nota_plato_normal": 60,
+   "nota_quemado": 20,
+   "nota_error": 15,
+   "nota_aviso": 15,
+   "bien_desde": 80,
+   "regular_desde": 45,
+   "nota_buena": 75,
+   "nota_mala": 40,
+   "propina_pct": 12,
+   "propina_desde": 50,
+   "horas": 8,
+   "tipos_sala": [
+    "comida",
+    "bar",
+    "taberna",
+    "pizzeria"
+   ],
+   "sonidos_comanda": [
+    "timbre"
+   ],
+   "sonidos_mesa": [
+    "campanilla_tienda"
+   ],
+   "sonidos_listo": [
+    "timbre"
+   ],
+   "sonidos_nota": [
+    "cesta"
+   ],
+   "sonidos_cobro": [
+    "dinero"
+   ],
+   "gente_h": [
+    "el hombre de la corbata",
+    "el chico de la gorra",
+    "el señor del bastón",
+    "el hombre de la barba"
+   ],
+   "gente_m": [
+    "la mujer del abrigo rojo",
+    "la chica de las gafas",
+    "la señora del collar",
+    "la mujer de las botas"
+   ],
+   "frases_cocina": [
+    "Te atas el delantal y enciendes los fogones. Por la ventanilla del pase empiezan a llegar comandas."
+   ],
+   "frases_comanda": [
+    "¡Comanda! Mesa {mesa}, {cliente}: {platos}.",
+    "Entra la mesa {mesa}, {cliente}: {platos}."
+   ],
+   "frases_sin_sal": [
+    "Esta mesa lo quiere sin sal."
+   ],
+   "frases_quemado": [
+    "Ese plato no se puede servir: hay que repetirlo."
+   ],
+   "frases_plato": [
+    "Dejas el plato en el pase."
+   ],
+   "frases_sale": [
+    "¡Sale la mesa {mesa}! {opina}"
+   ],
+   "frases_sala": [
+    "Te pones el delantal largo, coges la libreta y sales a la sala de {lugar}."
+   ],
+   "frases_mesa": [
+    "Se sientan en la mesa {mesa}: {cliente}. Quieren pedir.",
+    "Mesa {mesa} ocupada, {cliente}. Te hacen una seña para pedir."
+   ],
+   "frases_lista": [
+    "¡Oído, mesa {mesa}! Sus platos están en el pase.",
+    "Desde la cocina: «¡Mesa {mesa}, a la voz!»."
+   ],
+   "frases_cuenta": [
+    "La mesa {mesa} pide la cuenta."
+   ],
+   "frases_llevas": [
+    "Dejas la comanda de la mesa {mesa} en la cocina."
+   ],
+   "frases_leer_bien": [
+    "«Eso es», asienten."
+   ],
+   "frases_leer_mal": [
+    "«No, no es eso». Te lo repiten: {pide}"
+   ],
+   "frases_servido": [
+    "«Es para mí, gracias»."
+   ],
+   "frases_no_mio": [
+    "«Eso no es mío», dice {quien}."
+   ],
+   "frases_mal_comanda": [
+    "En la mesa {mesa} se miran: «Esto no es lo que hemos pedido». En la cocina lo rehacen."
+   ],
+   "frases_cobras": [
+    "Cobras {euros} a la mesa {mesa}. {opina}"
+   ],
+   "frases_cobras_mas": [
+    "«Está mal sumado», te dicen. Repasas la cuenta."
+   ],
+   "frases_cobras_menos": [
+    "Pagan sin decir nada. Eran {total}: faltan {falta}, que salen de tu paga."
+   ],
+   "frases_aviso": [
+    "La mesa {mesa} se impacienta.",
+    "En la mesa {mesa} miran el reloj."
+   ],
+   "frases_se_van": [
+    "La mesa {mesa} se cansa de esperar y se va."
+   ],
+   "frases_ultima": [
+    "No queda nadie por atender. Ya puedes terminar el turno."
+   ],
+   "frases_fin_sala": [
+    "Acaba tu turno de camarer[o|a]: {bien} mesas contentas de {total}. Son las {hora}."
+   ],
+   "frases_nota_buena": [
+    "«Contigo da gusto», te dice el encargado."
+   ],
+   "frases_nota_mala": [
+    "El encargado suspira: «Mañana, con más calma»."
+   ]
+  }
+ ],
+ "carta_turnos": [
+  {"id": "sopa", "nombre": "sopa del día", "fuego": "hervir", "precio": 7},
+  {"id": "lentejas", "nombre": "lentejas con verduras", "fuego": "hervir", "precio": 9},
+  {"id": "arroz", "nombre": "arroz caldoso", "fuego": "hervir", "precio": 12},
+  {"id": "pasta", "nombre": "pasta con tomate", "fuego": "hervir", "precio": 9},
+  {"id": "pulpo", "nombre": "pulpo cocido", "fuego": "hervir", "precio": 15},
+  {"id": "filete", "nombre": "filete a la plancha", "fuego": "freir", "precio": 13},
+  {"id": "tortilla", "nombre": "tortilla de patatas", "fuego": "freir", "precio": 8},
+  {"id": "croquetas", "nombre": "croquetas caseras", "fuego": "freir", "precio": 8},
+  {"id": "calamares", "nombre": "calamares fritos", "fuego": "freir", "precio": 11},
+  {"id": "lubina", "nombre": "lubina a la espalda", "fuego": "freir", "precio": 16},
+  {"id": "ensalada", "nombre": "ensalada de la casa", "fuego": "no", "precio": 8},
+  {"id": "queso", "nombre": "tabla de quesos", "fuego": "no", "precio": 10},
+  {"id": "gazpacho", "nombre": "sopa fría de tomate", "fuego": "no", "precio": 6},
+  {"id": "agua", "nombre": "agua", "fuego": "", "precio": 2},
+  {"id": "refresco", "nombre": "refresco de limón", "fuego": "", "precio": 3},
+  {"id": "cerveza", "nombre": "cerveza sin alcohol", "fuego": "", "precio": 3},
+  {"id": "cafe", "nombre": "café con leche", "fuego": "", "precio": 2},
+  {"id": "zumo", "nombre": "zumo de naranja", "fuego": "", "precio": 4}
+ ],
+ "clientes_turnos": [
+  {"id": "barrio", "nombre": "gente del barrio", "peso": 10, "paciencia_pct": 110, "propina_pct": 100, "contento": ["«Como en casa», dicen.", "«Muy rico todo», y te guiñan un ojo."], "enfado": ["«Otro día será», dicen al salir."]},
+  {"id": "oficina", "nombre": "compañeros de oficina", "peso": 7, "paciencia_pct": 75, "propina_pct": 90, "contento": ["«Rápido y bueno. Volvemos mañana»."], "enfado": ["Miran el reloj y se van refunfuñando."]},
+  {"id": "viajeros", "nombre": "viajeros con maletas", "peso": 5, "paciencia_pct": 85, "propina_pct": 130, "contento": ["«Esto lo contamos en casa», te dicen encantados."], "enfado": ["Arrastran las maletas hacia la puerta sin despedirse."]},
+  {"id": "familia", "nombre": "una familia con niños", "peso": 6, "paciencia_pct": 90, "propina_pct": 100, "contento": ["Los niños aplauden al plato vacío."], "enfado": ["Los niños protestan y los padres también."]},
+  {"id": "novios", "nombre": "una pareja en su primera cita", "peso": 4, "paciencia_pct": 130, "propina_pct": 140, "contento": ["Ni se enteran del tiempo: están en otro mundo."], "enfado": ["«Qué primera cita», suspira alguien."]},
+  {"id": "critica", "nombre": "una crítica gastronómica", "peso": 2, "paciencia_pct": 90, "propina_pct": 60, "contento": ["Apunta algo en su cuaderno y sonríe."], "enfado": ["Apunta algo en su cuaderno y no sonríe."]},
+  {"id": "marineros", "nombre": "marineros recién llegados", "peso": 5, "paciencia_pct": 100, "propina_pct": 150, "contento": ["«¡Por fin comida de verdad!», brindan."], "enfado": ["«En el barco se come mejor», gruñen."]},
+  {"id": "jubilados", "nombre": "un grupo de jubilados", "peso": 5, "paciencia_pct": 140, "propina_pct": 70, "contento": ["«Así se trabaja», te dice el mayor de todos."], "enfado": ["«Antes esto no pasaba», comentan."]}
  ]
 }

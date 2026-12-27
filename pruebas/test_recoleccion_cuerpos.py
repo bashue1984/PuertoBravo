@@ -2,6 +2,7 @@
 import copy
 import pygame
 from juego import recoleccion_cuerpos as R, equipo_especial as E, menus_juego as MJ
+from juego.entidades import Vehiculo
 from pruebas.test_equipo_especial import preparar, enemigo, estallar
 from pruebas.test_182_trucos import _elegir, _poner
 
@@ -130,4 +131,77 @@ def test_confirmacion_de_cuerpo_no_sobrevive_al_cierre_de_su_recinto(robot):
     CI.antes_transicion(p)
     accion()
     assert not q.muerto and not R.tomado(p,q) and not p.j.objetos.get(R.ORGANOS)
+
+
+def test_mapa_completo_enumera_caidos_y_pasajeros_sin_mover_ni_duplicar(robot):
+    p = preparar(robot)
+    x, y = p.pos()
+    cuerpo = enemigo(p, x + 120, y)
+    cuerpo.muerto, cuerpo.nombre = True, "A distancia"
+    pasajero = enemigo(p, x, y + 240)
+    pasajero.ko, pasajero.nombre = 15., "Pasajero KO"
+    v = Vehiculo(p.modelos["utilitario"], x, y + 240)
+    v.pasajeros = [pasajero]
+    p.vehiculos.append(v)
+    assert not R.valido(p, cuerpo) and not R.valido(p, pasajero)
+    _poner(p, "recoger_todo")
+    robot.tecla(pygame.K_i)
+    _elegir(robot, "Todos los caídos del mapa")
+    lista = p.app.pila[-1]
+    assert sum(o.texto.startswith("Pasajero KO:") for o in lista.opciones) == 1
+    assert not pasajero.muerto and not p.j.objetos.get(R.ORGANOS)
+    _elegir(robot, "A distancia:")
+    _elegir(robot, "Sí, recolectar")
+    assert p.app.pila[-1] is lista and not any(o.texto.startswith("A distancia:") for o in lista.opciones)
+    assert not R.recoger(p, cuerpo)
+    p.personas.remove(pasajero)  # ahora solo existe en el vehículo
+    _elegir(robot, "Pasajero KO:")
+    _elegir(robot, "Sí, recolectar")
+    assert pasajero.muerto and p.j.objetos[R.CARNE] == p.j.objetos[R.ORGANOS] == 2
+    assert p.pos() == (x, y) and p.j.veh is None
+
+
+def test_caidos_del_mapa_excluye_aliados_personas_activas_y_otras_localidades(robot):
+    p = preparar(robot)
+    _poner(p, "recoger_todo")
+    aliado, vivo, ajeno, fuera = [enemigo(p) for _ in range(4)]
+    aliado.muerto, aliado.tipo = True, "aliado"
+    ajeno.muerto, ajeno.mapa = True, "mapa_distinto"
+    v = Vehiculo(p.modelos["utilitario"], *p.pos())
+    v.mapa, v.pasajeros = "mapa_distinto", [fuera]
+    fuera.muerto = True
+    p.personas.remove(fuera)
+    p.vehiculos.append(v)
+    R.menu(p)
+    assert p.app.pila[-1].opciones[0].texto == "No hay cuerpos disponibles en este mapa"
+    for q in (aliado, vivo, ajeno, fuera):
+        assert not R.valido(p, q) and not R.recoger(p, q)
+    assert not vivo.muerto and not p.j.objetos.get(R.ORGANOS)
+
+
+def test_recoger_todo_revalida_distancia_estado_y_pacifismo_al_confirmar(robot):
+    p = preparar(robot)
+    _poner(p, "recoger_todo")
+    q = enemigo(p, p.j.x + 120, p.j.y)
+    q.reducido = True
+    R.confirmar(p, q)
+    p.cfg["permitir_trucos"] = False
+    _elegir(robot, "Sí, recolectar")
+    assert not q.muerto
+    p.cfg["permitir_trucos"] = True
+    R.confirmar(p, q)
+    q.reducido = False
+    _elegir(robot, "Sí, recolectar")
+    assert not q.muerto
+    q.ko = 15.
+    R.confirmar(p, q)
+    p.cfg["pacifismo"] = True
+    _elegir(robot, "Sí, recolectar")
+    assert not q.muerto and not p.j.objetos.get(R.ORGANOS)
+    R.menu(p)
+    lista = p.app.pila[-1]
+    _elegir(robot, "Objetivo real:")
+    assert p.app.pila[-1] is lista and not R.recoger(p, q) and not q.muerto
+    q.muerto = True
+    assert not R.recoger(p, q) and not p.j.objetos.get(R.ORGANOS)
     assert not p.j.objetos.get(R.ORGANOS)

@@ -13,7 +13,7 @@ import os
 import threading
 import time
 
-from servidor import copias, enmarcha, opciones
+from servidor import acciones, copias, enmarcha, opciones
 from servidor.idioma import es           # lo que oyen los jugadores va en español: lo traduce el juego de cada uno
 from servidor.nucleo import ARCHIVO_ORDEN, Servidor
 
@@ -191,7 +191,8 @@ class Motor:
             except Exception:
                 pass
             loop.close()
-            self.causa_parada = getattr(srv, "causa_parada", None)
+            # Lo que se haya pedido desde la administración remota para cuando parase: restaurar una copia y volver a arrancar.
+            self.causa_parada = "reinicio" if acciones.rematar(srv) else getattr(srv, "causa_parada", None)
             self.srv, self.loop, self.foto = None, None, None
             self._linea(tr("Servidor parado. Todo guardado."))
             self._poner_estado(PARADO)
@@ -239,6 +240,19 @@ class Motor:
     def orden(self, texto, al_terminar=None):
         """Una orden de las de la consola: jugadores, aviso, expulsar, vetar, invitar, guardar, copia..."""
         return self.pedir(lambda srv: srv.orden(texto), al_terminar)
+
+    def accion(self, nombre, datos=None, al_terminar=None, sola=False):
+        """Una de las acciones de servidor/acciones.py, las mismas que usa la administración remota. ``al_terminar`` recibe
+        ({"texto", "datos"}, None), o (None, por qué no). ``sola`` solo cuenta con un servidor remoto."""
+        def hacer(srv):
+            try:
+                return acciones.ejecutar(srv, nombre, datos), None
+            except acciones.ErrorAccion as e:
+                return None, str(e)
+
+        def terminar(r, error):
+            al_terminar(*(r if error is None else (None, error)))
+        return self.pedir(hacer, terminar if al_terminar else None)
 
     # ------------------------------------------------- copias, con él parado
     def copia_parado(self):

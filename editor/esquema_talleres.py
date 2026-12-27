@@ -60,6 +60,8 @@ _NUMEROS = {
     "en_persona_pct": (tr("Extra por llevar tu taller en persona, por ciento de lo que da al día"), _G_PROPIO, "", 0, 1000),
     "precios_bajos": (tr("Rebaja de los precios bajos, por ciento"), _G_PROPIO, "", 0, 100), "precios_altos": (tr("Subida de los precios altos, por ciento"), _G_PROPIO, "", 0, 300),
     "piezas_tope": (tr("Piezas de cada clase que caben en la estantería"), _G_PROPIO, "", 1, 100),
+    "piezas_reponer": (tr("Con la política de reposición activa, se piden las piezas que bajen de esto"), _G_PROPIO,
+                       tr("El encargado las rellena hasta las que caben, con la caja del taller y el tope diario del género."), 0, 100),
     "pieza_coste": (tr("Lo que se encarece una pieza pedida con urgencia, por ciento"), _G_PROPIO, "", 0, 300),
     "fama_inicial": (tr("Fama con la que empieza tu taller, de 0 a 100"), _G_PROPIO, "", 0, 100),
     "fama_contento": (tr("Fama que gana con un cliente contento"), _G_PROPIO, "", 0, 100), "fama_enfado": (tr("Fama que pierde con uno enfadado"), _G_PROPIO, "", 0, 100),
@@ -71,12 +73,13 @@ _NUMEROS = {
     "mecanico_pct": (tr("Parte de lo que factura que te queda, por ciento"), _G_PROPIO, "", 0, 100),
     "mejora_piezas_pct": (tr("Lo que cuesta una mejora que montas tú, por ciento de su precio en el taller"), _G_PROPIO, "", 0, 100),
     "propio_piezas_pct": (tr("Lo que cuesta reparar tú tu vehículo, por ciento de lo que te cobran"), _G_PROPIO, "", 0, 100),
+    "tuneo_pct": (tr("De cada cien clientes de tu taller, cuántos vienen a tunear"), _G_PROPIO, tr("Da igual cuántos trabajos de tuneo haya: piden uno cualquiera."), 0, 100),
     "grua_averia_pct": (tr("Probabilidad de que la grúa vaya a un coche averiado, por ciento"), _G_GRUA, tr("Si no, retira uno mal aparcado, como siempre."), 0, 100),
     "paga_auxilio": (tr("Paga por arreglar un coche en la carretera"), _G_GRUA, "", 0, 10000), "prima_auxilio": (tr("Prima por arreglarlo allí"), _G_GRUA, "", 0, 10000),
     "paga_remolque": (tr("Paga por remolcarlo al taller"), _G_GRUA, "", 0, 10000), "remolque_tuyo": (tr("Extra si lo remolcas a tu taller"), _G_GRUA, "", 0, 10000),
-    "chatarra_pct": (tr("Lo que cuesta un coche para restaurar, por ciento de lo que vale"), _G_RESTAURAR, "", 1, 100),
-    "restaurar_piezas_pct": (tr("Piezas de cada fase, por ciento de lo que vale"), _G_RESTAURAR, "", 0, 100),
-    "restaurado_pct": (tr("Lo que pagan por él restaurado, por ciento de lo que vale"), _G_RESTAURAR, "", 1, 1000),
+    "chatarra_pct": (tr("Lo que cuesta un coche para restaurar, por ciento de su precio de nuevo"), _G_RESTAURAR, "", 1, 100),
+    "restaurar_piezas_pct": (tr("Piezas de cada fase, por ciento de su precio de nuevo"), _G_RESTAURAR, tr("Son cuatro fases. Con lo de serie, comprarlo y arreglarlo cuesta el 86 por ciento y se vende por el 115: ganas un tercio de lo que gastas."), 0, 100),
+    "restaurado_pct": (tr("Lo que pagan por él restaurado, por ciento de su precio de nuevo"), _G_RESTAURAR, "", 1, 1000),
     "concesionario_pct": (tr("Por ciento que cuenta como coste en tu concesionario"), _G_RESTAURAR, "", 0, 1000),
     "noche_desde": (tr("Hora desde la que es de noche para el desguace clandestino"), _G_OSCURO, "", 0, 23), "noche_hasta": (tr("Hora hasta la que es de noche"), _G_OSCURO, "", 0, 23),
     "repintar_precio": (tr("Repintar y hacer papeles, con cabina de pintura"), _G_OSCURO, "", 0, 100000), "repintar_sin_cabina": (tr("Y sin cabina"), _G_OSCURO, "", 0, 100000),
@@ -124,7 +127,7 @@ _FRASES = {
     "frases_auxilio_entregado": (tr("Lo dejas en un taller"), "{coche} y {taller}"), "frases_auxilio_tuyo": (tr("Lo dejas en tu taller"), "{coche}"),
     "conductores": (tr("Quién conduce un coche averiado"), ""), "sitios": (tr("Los sitios de las herramientas, para recogerlas"), ""),
 }
-_ENTEROS = ("coches_min", "coches_max", "turno_horas", "sueldo_turno", "prima_bien", "prima_contento", "propina_max", "diagnosticos_max", "piezas_tope",
+_ENTEROS = ("coches_min", "coches_max", "turno_horas", "sueldo_turno", "prima_bien", "prima_contento", "propina_max", "diagnosticos_max", "piezas_tope", "piezas_reponer",
             "mecanicos_max", "noche_desde", "noche_hasta", "repintar_precio", "repintar_sin_cabina", "exportar_precio", "redada_multa", "precinto_dias",
             "paga_auxilio", "prima_auxilio", "paga_remolque", "remolque_tuyo", "mecanico_sueldo", "mecanico_rinde")
 
@@ -172,6 +175,7 @@ ESQUEMAS = {
         c("sonido", tr("Lo que suena al probarlo"), "ref", tr("Al arrancar o en la prueba por la calle."), ref="sonido", grupo=_G_PRUEBAS),
         c("codigo", tr("Código de la máquina de diagnosis"), grupo=_G_PRUEBAS, ayuda=tr("Sin valor, la máquina no da código.")),
         c("codigo_txt", tr("Lo que significa el código"), grupo=_G_PRUEBAS), c("vista", tr("Lo que se ve al mirar y tocar"), "largo", grupo=_G_PRUEBAS),
+        c("sonido_vista", tr("Lo que suena al mirar y tocar"), "ref", tr("Sin valor, mirar no suena. El tic-tac de un intermitente, por ejemplo."), ref="sonido", grupo=_G_PRUEBAS),
         c("herramienta", tr("Herramienta buena"), "ref", ref="herramienta_taller", req=True, grupo=_G_REPARAR),
         c("pieza", tr("Pieza nueva"), "ref", tr("Sin valor, no lleva pieza nueva: un arranque con pinzas, cambiar la rueda."), ref="pieza_taller", grupo=_G_REPARAR),
         c("desmontar", tr("Pasos para desmontar, en orden"), "lista", sub="paso_taller", req=True, grupo=_G_REPARAR),
@@ -179,7 +183,13 @@ ESQUEMAS = {
         c("precio", tr("Precio para el cliente"), "entero", minimo=0, maximo=1000000, defecto=100, grupo=_G_REPARAR),
         c("minutos", tr("Minutos que lleva"), "entero", minimo=5, maximo=2000, defecto=30, grupo=_G_REPARAR),
         c("requiere", tr("Máquina que hace falta"), "opcion", tr("Sin valor, ninguna."), ops=MAQUINAS, grupo=_G_REPARAR),
-        c("mejora", tr("Mejora del taller que monta"), ayuda=tr("Solo en los trabajos de tuneo: el identificador de una mejora, como nitro o turbo."), grupo=_G_REPARAR)]},
+        c("mejora", tr("Mejora del taller que monta"), ayuda=tr("Solo en los trabajos de tuneo: el identificador de una mejora, como nitro o turbo."), grupo=_G_REPARAR),
+        c("niveles", tr("Lo que cambia en cada nivel de la mejora"), "lista", tr("Solo en los trabajos de tuneo, y si quieres: el primero es el nivel 1. Lo que no digas, como arriba."),
+          sub="nivel_tuneo", grupo=_G_REPARAR)]},
+    "nivel_tuneo": {"titulo": tr("Un nivel de una mejora de tuneo"), "resumen": lambda d: str(d.get("pieza") or "?"), "campos": [
+        c("pieza", tr("Pieza nueva"), "ref", ref="pieza_taller"), c("herramienta", tr("Herramienta buena"), "ref", tr("Sin valor, la del trabajo."), ref="herramienta_taller"),
+        c("desmontar", tr("Pasos para desmontar, en orden"), "lista", tr("Sin pasos, los del trabajo."), sub="paso_taller"),
+        c("montar", tr("Pasos para montar, en orden"), "lista", tr("Sin pasos, los del trabajo."), sub="paso_taller")]},
     "paso_taller": {"titulo": tr("Paso de una reparación"), "resumen": lambda d: str(d.get("texto", "?")), "campos": [
         c("texto", tr("Qué se hace"), req=True), c("sonido", tr("Lo que suena"), "ref", tr("Sin valor, la herramienta."), ref="sonido")]},
     "herramienta_taller": {"titulo": tr("Herramienta del taller"), "resumen": lambda d: str(d.get("nombre", "?")), "campos": [

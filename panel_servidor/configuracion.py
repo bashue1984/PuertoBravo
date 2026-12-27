@@ -34,11 +34,17 @@ def ayuda_de(o):
 
 
 class DialogoConfiguracion(wx.Dialog):
-    """Edita todas las opciones del servidor. ``al_aplicar(valores)`` se llama con Aceptar y con Aplicar, y devuelve si ha ido bien."""
+    """Edita todas las opciones del servidor. ``al_aplicar(valores)`` se llama con Aceptar y con Aplicar, y devuelve si ha ido bien.
 
-    def __init__(self, padre, cfg, al_aplicar=None, en_marcha=False):
+    Con un servidor remoto, ``claves`` dice qué opciones tiene ese servidor (puede ser de otra versión), y ``al_aplicar``
+    devuelve None: la respuesta llega luego, por ``aplicado``."""
+
+    def __init__(self, padre, cfg, al_aplicar=None, en_marcha=False, claves=None):
         super().__init__(padre, title=tr("Configuración del servidor"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, name=tr("Configuración del servidor"))
         self.al_aplicar = al_aplicar
+        self.opciones = [o for o in opciones.OPCIONES if claves is None or o.clave in claves]
+        self.secciones = []                      # las que tienen alguna de esas opciones: (id, título)
+        self._cerrar_luego = False               # se ha pulsado Aceptar y falta la respuesta
         self.controles = {}                      # clave -> control
         self.paginas = {}                        # clave -> número de pestaña
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -47,13 +53,17 @@ class DialogoConfiguracion(wx.Dialog):
         aviso.Wrap(680)
         sizer.Add(aviso, 0, wx.ALL, 8)
         self.cuaderno = wx.Notebook(self, name=tr("Grupos de opciones"))
-        for n, (ident, titulo, que) in enumerate(opciones.SECCIONES):
+        for ident, titulo, que in opciones.SECCIONES:
+            suyas = [o for o in self.opciones if o.seccion == ident]
+            if not suyas:
+                continue
+            self.secciones.append((ident, titulo))
             pagina = wx.Panel(self.cuaderno, name=titulo)
             columna = wx.BoxSizer(wx.VERTICAL)
             usadas = set(RESERVADAS)
-            for o in opciones.de_seccion(ident):
+            for o in suyas:
                 self.controles[o.clave] = self._crear(pagina, o, usadas, columna)
-                self.paginas[o.clave] = n
+                self.paginas[o.clave] = len(self.secciones) - 1
             pagina.SetSizer(columna)
             self.cuaderno.AddPage(pagina, titulo)
         sizer.Add(self.cuaderno, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -69,7 +79,7 @@ class DialogoConfiguracion(wx.Dialog):
         self.poner(cfg)
         self.Bind(wx.EVT_BUTTON, self._aceptar, id=wx.ID_OK)
         self.Bind(wx.EVT_BUTTON, self._aplicar, id=wx.ID_APPLY)
-        primero = self.controles[opciones.de_seccion(opciones.SECCIONES[0][0])[0].clave]
+        primero = self.controles[self.opciones[0].clave]
         preparar_dialogo(self, foco_inicial=primero)
         self.CentreOnParent()
 
@@ -96,7 +106,7 @@ class DialogoConfiguracion(wx.Dialog):
 
     def poner(self, cfg, solo=None):
         """Lleva unos valores a los controles. Con ``solo``, únicamente las opciones de esas claves."""
-        for o in opciones.OPCIONES:
+        for o in self.opciones:
             if solo is not None and o.clave not in solo:
                 continue
             control, valor = self.controles[o.clave], cfg.get(o.clave, o.defecto)
@@ -116,7 +126,7 @@ class DialogoConfiguracion(wx.Dialog):
     def crudo(self):
         """Lo que hay ahora en los controles, sin comprobar."""
         out = {}
-        for o in opciones.OPCIONES:
+        for o in self.opciones:
             control = self.controles[o.clave]
             if o.tipo == opciones.SINO:
                 out[o.clave] = "si" if control.GetValue() else "no"
@@ -132,7 +142,7 @@ class DialogoConfiguracion(wx.Dialog):
     def valores(self):
         """Los valores ya comprobados, o None si alguno no vale: entonces lo dice y lleva el foco a ese control."""
         crudo, limpio = self.crudo(), {}
-        for o in opciones.OPCIONES:
+        for o in self.opciones:
             valor, error = opciones.validar_valor(o.clave, crudo[o.clave])
             if error:
                 self.ir_a(o.clave)
@@ -140,7 +150,7 @@ class DialogoConfiguracion(wx.Dialog):
                 self.ir_a(o.clave)
                 return None
             limpio[o.clave] = valor
-        if limpio["entrada"] == "clave" and not limpio["clave"]:
+        if limpio.get("entrada") == "clave" and not limpio.get("clave", "?"):
             self.ir_a("clave")
             mostrar_error(self, tr("Has elegido que para crear un personaje haga falta la contraseña de entrada, pero la contraseña está vacía. "
                                 "Escribe una, o cambia quién puede crear un personaje."), tr("Falta la contraseña de entrada"))
@@ -155,13 +165,13 @@ class DialogoConfiguracion(wx.Dialog):
     # ----------------------------------------------------------------- acciones
     def de_fabrica(self):
         n = self.cuaderno.GetSelection()
-        titulo = opciones.SECCIONES[n][1]
+        ident, titulo = self.secciones[n]
         r = elegir_opcion(self, tr("¿Qué opciones quieres dejar como vienen de serie? No se guarda nada hasta que pulses Aceptar o Aplicar."),
                           tr("Valores de fábrica"), [tr("Solo las de «%s»") % titulo, tr("&Todas las opciones")])
         if r is None:
             return
         serie = opciones.valores_de_serie()
-        self.poner(serie, solo=None if r == 1 else {o.clave for o in opciones.de_seccion(opciones.SECCIONES[n][0])})
+        self.poner(serie, solo=None if r == 1 else {o.clave for o in self.opciones if o.seccion == ident})
 
     def _aplicar(self, evento):
         v = self.valores()
@@ -172,5 +182,21 @@ class DialogoConfiguracion(wx.Dialog):
         v = self.valores()
         if v is None:
             return
-        if self.al_aplicar is None or self.al_aplicar(v) is not False:
+        self._cerrar_luego = True
+        r = True if self.al_aplicar is None else self.al_aplicar(v)
+        if r is None:
+            return                               # lo dirá ``aplicado`` cuando conteste el servidor
+        self._cerrar_luego = False
+        if r is not False:
+            self.EndModal(wx.ID_OK)
+
+    def aplicado(self, errores=None):
+        """La respuesta de un servidor remoto: {clave: por qué no vale}, o nada si ha ido bien."""
+        cerrar, self._cerrar_luego = self._cerrar_luego, False
+        mala = next((c for c in self.controles if errores and c in errores), None)
+        if mala is not None:
+            self.ir_a(mala)
+            mostrar_error(self, "%s: %s." % (opciones.POR_CLAVE[mala].etiqueta, errores[mala]), tr("Hay un valor que no vale"))
+            self.ir_a(mala)
+        elif cerrar and not errores:
             self.EndModal(wx.ID_OK)

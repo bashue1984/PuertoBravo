@@ -22,6 +22,7 @@ contactos_suministro y mercado_barrios).
 """
 from . import contenido
 from .i18n import tr
+from . import pacifismo
 import math
 import random
 
@@ -223,7 +224,7 @@ def radios_policia(p):
 def despiste_total(p, n):
     """Los segundos sin que te vean que hacen falta para perder a la policía con el nivel de búsqueda n."""
     base = (9 + 4 * n) if p.j.veh else (7 + 3 * n)
-    return base * (2.0 if p.t < getattr(p, "t_represalia", -1.0) else 1.0)
+    return base * (2.0 if p.t < getattr(p, "t_represalia", -1.0) else 1.0) * p.sis.alarma_golpes.factor_despiste()      # tras un botín grande, más (alarma_golpes.py)
 
 
 class Tactica:
@@ -375,6 +376,8 @@ class Tactica:
         x, y = self.pos()
         cerca = [v for v in self.vehiculos if not v.muerto and v.ia == "aparcado" and v.dist(x, y) <= AJ("ventanilla_metros")
                  and not v.modelo.get("barco") and not v.modelo.get("vuela") and not __import__("juego.motos", fromlist=["x"]).dos_ruedas(v.modelo)]
+        if not cerca and self.sis.aspecto_vehiculos.sin_ventanilla(AJ("ventanilla_metros")):      # una moto, un barco: cómo son por fuera
+            return
         if not cerca:
             self.decir(tr("No hay ningún coche aparcado a tu lado. Acércate a uno: el radar los encuentra con Tabulador."), True)
             return
@@ -383,6 +386,8 @@ class Tactica:
         if r and r[0] is v and self.t <= r[1]:
             self._tac_rompe = None
             self.romper_ventanilla(v)
+            return
+        if self.sis.aspecto_vehiculos.otra_vez(v):               # mirarlo otra vez, sin nada que coger: cómo es por fuera
             return
         self.son("ventanilla", xy=(v.x, v.y), vol=0.8)
         modelo = v.nombre
@@ -401,10 +406,13 @@ class Tactica:
         texto = AJ.frase("frases_ventanilla", modelo=modelo, color=color, estado=estado, alarma=alarma, puerta=puerta, dentro=dentro)
         if any(q.tipo == "policia" and not q.muerto and q.dist(x, y) < AJ("mirar_policia_metros") for q in self.personas):
             texto += " " + AJ.frase("frases_policia_mira")
+        texto += self.sis.aspecto_vehiculos.al_mirar(v)
         self.decir(" ".join(texto.split()), True)
 
     def romper_ventanilla(self, v):
         """Un codazo a la ventanilla para coger solo lo que se ve: ruido, la alarma si la tiene y un delito si te ven."""
+        if pacifismo.avisar(self):
+            return
         vista = self._vista_de(v)
         if vista is None:
             self.decir(AJ.frase("frases_nada_dentro"), True)
@@ -498,6 +506,8 @@ class Tactica:
     def vender_reventa(self, mid):
         """Vender en la calle, en el barrio donde estás, lo que sobra de una mercancía de los encargos."""
         merc = MERCANCIAS.get(mid)
+        if merc and merc["ilegal"] and pacifismo.avisar(self):
+            return
         d = self.tac()
         tengo = int(d["mercancia"].get(mid, 0))
         if merc is None or tengo <= 0:
@@ -567,6 +577,8 @@ class Tactica:
             self.app.son("error")
             return tr("Ya tienes un encargo de suministro: entrégalo o renuncia antes.")
         merc = MERCANCIAS[o["merc"]]
+        if merc["ilegal"] and pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         l = self.lug(o["lugar"])
         d["suministro"] = {"contacto": o["contacto"], "nombre": o["nombre"], "lugar": o["lugar"], "merc": o["merc"], "cantidad": int(o["cantidad"]),
                            "paga": int(o["paga"]), "desde": self.dia, "hasta": self.dia + int(o["plazo"]), "objetivo": None}
@@ -594,6 +606,8 @@ class Tactica:
         return d["mercancia"][mid]
 
     def investigar_suministro(self):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         s = self.suministro()
         merc = MERCANCIAS.get(s["merc"]) if s else None
         if merc is None or not merc["asalto_en"]:
@@ -618,6 +632,8 @@ class Tactica:
         return texto
 
     def asaltar_almacen(self, l):
+        if pacifismo.avisar(self):
+            return
         s = self.suministro()
         merc = MERCANCIAS.get(s["merc"]) if s else None
         if merc is None:
@@ -637,6 +653,8 @@ class Tactica:
         falta = max(1, int(s["cantidad"]) - tengo)
 
         def hecho():
+            if pacifismo.avisar(self):
+                return
             rng = random.Random()
             cuanto = max(1, int(round(falta * rng.uniform(AJ("asalto_min_pct"), AJ("asalto_max_pct")) / 100.0)))
             total = self._sumar_mercancia(merc["id"], cuanto)
@@ -669,6 +687,8 @@ class Tactica:
     def comprar_suministro(self, l, n):
         s = self.suministro()
         merc = MERCANCIAS.get(s["merc"]) if s else None
+        if merc and merc["ilegal"] and pacifismo.avisar(self):
+            return
         if merc is None or n <= 0:
             return
         euros = self.precio_compra(merc, l) * n
@@ -694,6 +714,8 @@ class Tactica:
     def producir_suministro(self, l, n, prisa=False):
         s = self.suministro()
         merc = MERCANCIAS.get(s["merc"]) if s else None
+        if merc and merc["ilegal"] and pacifismo.avisar(self):
+            return
         if merc is None or n <= 0 or not self.puede_producir(l, merc):
             return
         lote = max(1, AJ.entero("producir_lote"))
@@ -721,6 +743,8 @@ class Tactica:
         d = self.tac()
         s = d["suministro"]
         merc = MERCANCIAS.get(s["merc"]) if s else None
+        if merc and merc["ilegal"] and pacifismo.avisar(self):
+            return
         if merc is None:
             return
         tengo = int(d["mercancia"].get(merc["id"], 0))

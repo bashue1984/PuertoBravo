@@ -3,11 +3,12 @@ from .i18n import tr
 import math
 import random
 
-from . import contenido
+from . import contenido, mascotas_escapan
 from . import combustible as C
 from . import mundo as M
 from .extras2 import HABILIDADES, LOGROS
 from .menus import Menu, Opcion
+from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import ayuda_teclas, mando_funciones          # Teclas y mando: el mando por categorías y por funciones (1.8.5)
 from . import vuelo_pantalla
 from . import perros
@@ -301,12 +302,19 @@ def protectora(p, l):
     j = p.j
 
 
-    def adoptar(nombre, rz=None):
+    def adoptar(nombre, rz=None, sexo="h"):
         def f():
+            if not p.sis.mascotas.cabe_otro_perro():             # los que guardan tus sitios cuentan (perros_guardia.py)
+                app.son("error")
+                if mascotas_escapan.fuera(p, "perro", "guardian"):
+                    p.decir(tr("No te caben más perros: aquí hay uno tuyo que se escapó. Haz antes las paces con él."), True)
+                    return
+                p.decir(tr("Ya tienes todos los perros que deja la opción Cuántos perros puedes tener. En el móvil, Tus animales, te llevas contigo a uno de los que guardan."), True)
+                return
             if p.pagar(p.precio("adoptar_perro", 200)):
                 j.perro = nombre
                 j.perro_hambre, j.perro_confianza = 0.0, 100.0
-                perros.al_adoptar(p, (rz or perros.RAZAS[0])["id"])          # su raza, y sin adiestrar (1.8.4, foro)
+                perros.al_adoptar(p, (rz or perros.RAZAS[0])["id"], sexo)          # su raza y su sexo, y sin adiestrar
                 p.crear_perro()
                 _volver_al_juego(p)
                 p.son("ladrido")
@@ -323,6 +331,7 @@ def protectora(p, l):
         j.perro_en_casa = False
         j.perro_hambre, j.perro_confianza = 0.0, 100.0
         j.perro_raza, j.perro_adiestra = "", {}
+        j.mascotas_mas.perro_casa, j.mascotas_mas.perro_sexo = "", ""
         app.cerrar()
         app.decir(tr('Dejas a {nombre} en la protectora. Aquí lo cuidarán bien.').format(nombre=(nombre)), True)
     pienso = __import__("juego.menus_juego", fromlist=["x"])._comprar_objeto(p, "pienso")
@@ -339,8 +348,9 @@ def protectora(p, l):
     else:
         ops = []
         for n in random.sample(NOMBRES_PERRO, min(4, len(NOMBRES_PERRO))):
-            rz = perros.sortear_raza()
-            ops.append(Opcion(tr('Adoptar a {n}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), precio=p.precio('adoptar_perro', 200)), adoptar(n, rz),
+            rz, sx = perros.sortear_raza(), random.choice("hm")
+            ops.append(Opcion(tr('Adoptar a {n}, {sexo}, {raza}: {precio} euros de donativo').format(n=n, raza=rz.get("nombre", ""), sexo=tr("hembra") if sx == "m" else tr("macho"),
+                                                                                                       precio=p.precio('adoptar_perro', 200)), adoptar(n, rz, sx),
                               ayuda=str(rz.get("desc", "")) + " " + perros.raza_txt(rz) + " " +
                               tr("Un perro te acompaña a todas partes, avisa de los enemigos y encuentra objetos por el olfato. Si es guardián y lo adiestras, te defiende de quien te agrede.")))
     app.abrir(Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), ops + p.sis.mascotas.opciones_protectora(Opcion)))      # el veterinario y el gato (mascotas_mas.py)
@@ -372,6 +382,7 @@ def menu_perro(p):
         if p.perro() is None:
             return [Opcion(tr('{perro} no está aquí ahora mismo: vuelve contigo en cuanto pises tierra').format(perro=(j.perro)),
                            ayuda=tr("Mientras no esté a tu lado no puedes acariciarlo, darle de comer ni mandarlo a buscar."))]
+        from . import botin_companeros
         defensa = []
         if perros.defensa_activa(p):                             # la orden de atacar a quien te agrede (1.8.4, foro)
             if perros.atacando(p):
@@ -390,6 +401,10 @@ def menu_perro(p):
                 Opcion(tr("Acariciar"), lambda: (p.acariciar_perro(), m.refrescar(False)), ayuda=tr("Le sube la confianza poco a poco. Si le has hecho daño, así hacéis las paces.")),
                 Opcion(lambda: tr('Dar de comer: te quedan {get} raciones de pienso').format(get=(j.objetos.get('pienso', 0))), lambda: (p.alimentar_perro(), m.refrescar(False)),
                        ayuda=tr("Una ración le quita el hambre de casi un día y le sube mucho la confianza. El pienso se compra en la protectora de animales y en las tiendas.")),
+                Opcion(tr("Deja de recoger lo que haya por el suelo") if getattr(p, "orden_mascotas_botin", False) else tr("Tráeme lo que haya por el suelo"),
+                       lambda: (botin_companeros.alternar_mascotas(p), m.refrescar(False)),
+                       ayuda=tr("Mientras vais a pie, recoge el dinero, la munición, las armas y los objetos de valor que haya cerca de ti. La munición solo si ya llevas el arma, y las armas solo si no las tenías. "
+                                "No lo hace si está asustado, enfermo o con hambre. En un servidor en línea siguen las reglas del servidor.")),
                 Opcion(tr("Buscar por el olfato el objeto más cercano"), buscar, ayuda=tr("Lo mismo que la tecla Y.")),
                 Opcion(tr("Mandar a casa"), volver_y(p.mandar_perro_a_casa), ayuda=tr("Se va a tu vivienda y te espera allí, con comida y agua. Hace falta tener una casa. Para que vuelva, lo llamas desde este mismo menú."))]
     def renombrar():
@@ -642,7 +657,7 @@ def como_funcionan_territorios(p):
         + tr('Vienen a por ti {oleadas} oleadas de pandilleros, cada una más dura. Si tienes banda, acude a ayudarte. Si caes o te vas, no pierdes nada más que la ocasión: puedes volver a intentarlo. Lleva un arma de fuego, munición de sobra y botiquines. La tecla O dice cómo va la pelea.').format(oleadas=(oleadas)),
         tr("Otra manera, sin pegar un tiro: en Negociar con las bandas puedes comprarles un barrio, devolverles uno tuyo a cambio de dinero o cobrarles un tributo por dejarles estar. Depende de tu fuerza y de cómo te lleves con ellos."),
         tr("Cómo se defiende. De vez en cuando una banda ataca un barrio tuyo: suena un aviso de tambores y te lo dice el juego. Tienes hasta la medianoche: arriba del todo en este menú aparece la opción de defenderlo, "
-        "en persona o enviando a tu banda. Si no haces nada, lo pierdes y deja de pagarte."),
+        "en persona o poniendo a los tuyos a defenderlo desde el móvil. Si no hay nadie que lo defienda, lo pierdes y deja de pagarte."),
         (tr("Reconquista. La tienes activada: cuando tienes muchos barrios, o una ciudad entera, las bandas vencidas se rehacen e intentan recuperarlos, con aviso y con plazo. "
          "En Defensa de tus barrios ves la amenaza, la lealtad y la defensa de cada uno, y pones guardias, refuerzos, informantes y treguas. Dentro, la primera opción lo explica con detalle.")
          if p.rec_nivel() else
@@ -739,7 +754,7 @@ def territorios(p):
                                         "y la amenaza dice si se prepara algo contra él. Todo se maneja más abajo, en Defensa de tus barrios.")))
                 continue
             ops.append(Opcion(tr('{nombre}: es tuyo. Te da {precio} euros al día').format(nombre=(b['nombre']), precio=(p.prot_tributo(b['id']))),
-                              ayuda=tr("Te paga cada medianoche sin hacer nada. Si una banda lo ataca, tienes hasta la medianoche para defenderlo o lo pierdes.")))
+                              ayuda=tr("Te paga cada medianoche sin hacer nada. Si una banda lo ataca, tienes hasta la medianoche para defenderlo; si no vas, lo intentan salvar los que tengas defendiendo el barrio.")))
         elif guerra:
             ops.append(Opcion(lambda b=b: tr('{nombre}: de {banda_de_barrio}. ').format(nombre=(b['nombre']), banda_de_barrio=(p.banda_de_barrio(b))) + (tr("Estás aquí: plantarles cara") if p.mundo.barrio(*p.pos())["id"] == b["id"] else tr("Se conquista en la calle: marcar en el GPS")),
                               en_la_calle(b), ayuda=tr('Tienes activado el modo de guerra de barrios en la calle: los barrios no se conquistan desde el móvil. Ve al barrio y planta cara a la banda allí: vienen a por ti en oleadas, cada una más dura, y tu banda acude a ayudarte. Si ganas, el barrio te paga {precio} euros cada medianoche.').format(precio=(p.precio('tributo_territorio', 300)))))
@@ -756,6 +771,7 @@ def territorios(p):
     ops[0:0] = arriba
     ops += abajo
     ops += proteccion_barrios.opciones_territorios(p, Opcion)           # el precio de la protección en tus barrios (1.8.3)
+    ops += p.sis.banda_ajena.opciones_territorios()                     # entrar en una banda que ya existe, o la que ya tienes (banda_ajena.py)
     from .menus import EntradaTexto
     if not p.en_servidor:
         ops.append(Opcion(lambda: tr("Negociar con las bandas") + (tr(': {len} te {v} tributo').format(len=(len(j.tributos)), v=(tr('paga') if len(j.tributos) == 1 else tr('pagan'))) if j.tributos else ""),
@@ -839,20 +855,25 @@ def opciones_mando(app):
         Opcion(tr("Cambiar los botones por funciones"), lambda: mando_funciones.abrir(app),
                ayuda=tr("Por lo que quieres hacer: entras en una categoría, eliges la acción, dónde (a pie, al volante o con la combinación) y con qué botón. "
                         "Lo que hacía ese botón pasa al que queda libre, para que ninguna acción se pierda. Se guarda al momento.")),
-        Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
+        serie.marcar(app, Opcion(lambda: tr('Nombres de los botones del mando: {v}').format(v=NOMENCLATURAS.get(cfg["mando_nombres"], NOMENCLATURAS["auto"])), ajuste=tipo,
                ayuda=tr("Cómo dice el juego los botones del mando, en lo que cuenta, en las ayudas y en las listas de botones. Automático, el de serie, usa los nombres del mando que se detecta: "
                         "Xbox o PlayStation. Xbox: A, B, X e Y. PlayStation: Equis, Círculo, Cuadrado y Triángulo. Nintendo: las mismas letras que Xbox en otro sitio, la B abajo, la A a la derecha, "
                         "la Y a la izquierda y la X arriba. Por posición, que vale para cualquier mando: botón de acción inferior, derecho, izquierdo y superior; botones superiores izquierdo y derecho; "
                         "gatillos, palancas, cruceta y los botones de menú y de vista o compartir. Solo cambia el nombre: cada botón sigue haciendo lo mismo según dónde está. "
-                        "Izquierda y derecha pasan de una a otra.")),
-        Opcion(lambda: tr('Decir los botones del mando en lugar de las teclas: {v}').format(v=(tr('sí') if cfg['mando_textos'] else tr('no'))),
+                        "Izquierda y derecha pasan de una a otra.")), "mando_nombres"),
+        serie.marcar(app, Opcion(lambda: tr('Decir los botones del mando en lugar de las teclas: {v}').format(v=(tr('sí') if cfg['mando_textos'] else tr('no'))),
                ajuste=lambda d: cfg.__setitem__("mando_textos", not cfg["mando_textos"]),
                ayuda=tr("Con un mando conectado, lo que el juego cuenta mientras juegas y lo que explican los tutoriales y las escenas nombra el botón que hace cada cosa: "
                      "pulsa el gatillo izquierdo, en vez de pulsa Q. Lo que va en una combinación se dice con ella. Lo que no tiene botón se sigue diciendo con su tecla, y está en el menú de acciones. Sin mando conectado no cambia nada. "
-                     "Las frases que cambian las lee tu lector de pantalla, no la voz grabada.")),
-        Opcion(lambda: tr('Vibración: {v}').format(v=(tr('sí') if cfg['mando_vibracion'] else tr('no'))), ajuste=vib, ayuda=tr("El mando vibra con los golpes, los disparos que recibes, las explosiones y cuando pica un pez.")),
-        Opcion(lambda: tr('Fuerza de la vibración: {int} por ciento').format(int=(int(cfg['vibracion_fuerza'] * 100))), ajuste=fuerza,
-               ayuda=tr("Izquierda y derecha la bajan y la suben, del veinte al cien por cien. Cada cambio hace vibrar el mando para que la notes.")),
+                     "Las frases que cambian las lee tu lector de pantalla, no la voz grabada.")), "mando_textos"),
+        serie.marcar(app, Opcion(lambda: tr('Vibración: {v}').format(v=(tr('sí') if cfg['mando_vibracion'] else tr('no'))), ajuste=vib, ayuda=tr("El mando vibra con los golpes, los disparos que recibes, las explosiones y cuando pica un pez.")), "mando_vibracion"),
+        serie.marcar(app, Opcion(lambda: tr('Fuerza de la vibración: {int} por ciento').format(int=(int(cfg['vibracion_fuerza'] * 100))), ajuste=fuerza,
+               ayuda=tr("Izquierda y derecha la bajan y la suben, del veinte al cien por cien. Cada cambio hace vibrar el mando para que la notes.")), "vibracion_fuerza"),
+        serie.marcar(app, Opcion(lambda: tr("Mando de PlayStation sin cable, con todos sus botones: {v}").format(v=tr("sí") if cfg["mando_ps_completo"] else tr("no")),
+               ajuste=lambda d: cfg.__setitem__("mando_ps_completo", not cfg["mando_ps_completo"]),
+               ayuda=tr("Por Bluetooth, los mandos de PlayStation empiezan en un modo reducido, en el que el botón del micrófono no llega al juego y el mando no vibra. Con sí, que es lo de serie, "
+                        "el juego les pide el modo completo y funcionan igual que por cable. Mientras el mando siga encendido, algún otro juego o programa antiguo puede dejar de reconocerlo: "
+                        "se arregla apagándolo y volviéndolo a encender, o poniendo aquí que no. Se nota al volver a abrir el juego y conectar el mando.")), "mando_ps_completo"),
         Opcion(tr("Probar la vibración"), probar, ayuda=tr("El mando vibra un momento para que compruebes que la nota. Hace falta tenerlo conectado.")),
         Opcion(tr("Reasignar los botones a pie"), lambda: reasignar("pie", tr("Botones a pie")),
                ayuda=tr("Eliges qué hace cada botón cuando vas andando. Los cambios se guardan al momento.")),

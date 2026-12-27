@@ -8,7 +8,10 @@ import shutil
 
 MANIFEST = "SOURCE_ASSETS.json"
 INSTRUCTIONS = "SOURCE_RESTORE.txt"
-MINIMUM_BYTES = 64 * 1024
+MINIMUM_BYTES = 8 * 1024
+VOICE_BRIDGE = "data/datos/voces_puente/"
+VOICE_INSTALLED = "data/voces/"
+RUNTIME_DIRS = ("data/sonidos/", "data/phonon/", "lib/", VOICE_BRIDGE, VOICE_INSTALLED)
 ASSET_SUFFIXES = frozenset((".wav", ".ogg", ".flac", ".mp3", ".opus", ".gguf", ".safetensors",
                             ".onnx", ".bin", ".png", ".jpg", ".jpeg", ".dll", ".pyd"))
 MAXIMUM_BYTES = 1024 * 1024 * 1024
@@ -29,9 +32,21 @@ def asset_name(name):
 
 def runtime_asset(name):
     asset_name(name)
-    if not name.startswith(("data/sonidos/", "data/phonon/", "lib/")):
+    if not name.startswith(RUNTIME_DIRS):
         raise ValueError("Shared assets require a stable runtime asset directory")
+    if name.startswith((VOICE_BRIDGE, VOICE_INSTALLED)):
+        if (PurePosixPath(name).suffix.lower() not in (".ogg", ".flac")
+                or {"propias", "player"}.intersection(name.casefold().split("/"))):
+            raise ValueError("Shared voices require bundled game recordings")
     return name
+
+
+def _runtime_names(name):
+    """The first launch moves the bundled recordings out of the update bridge."""
+    yield runtime_asset(name)
+    for old, new in ((VOICE_BRIDGE, VOICE_INSTALLED), (VOICE_INSTALLED, VOICE_BRIDGE)):
+        if name.startswith(old):
+            yield runtime_asset(new + name[len(old):])
 
 
 def digest(path):
@@ -108,11 +123,14 @@ def restore(source_root, runtime_root=None):
         raise ValueError("Runtime files must be separate from the source tree")
     planned = []
     for target, row in missing:
-        original = _ordinary_path(runtime_root, row["runtime"])
-        if original.is_relative_to(source_root):
-            raise ValueError("Shared runtime assets cannot refer back to source")
         size, expected = row["bytes"], row["sha256"]
-        if not original.is_file() or original.stat().st_size != size or digest(original) != expected:
+        for location in _runtime_names(row["runtime"]):
+            original = _ordinary_path(runtime_root, location)
+            if original.is_relative_to(source_root):
+                raise ValueError("Shared runtime assets cannot refer back to source")
+            if original.is_file() and original.stat().st_size == size and digest(original) == expected:
+                break
+        else:
             raise ValueError("The installed asset is missing or changed: " + row["runtime"])
         planned.append((original, target, size, expected))
     restored = 0

@@ -55,6 +55,7 @@ def test_cronica_y_aficiones(robot):
     p = robot.nueva_partida()
     vm = p.sis.vida_mas
     p.j.dinero = 1000
+    p.cfg["cronicas_origen"] = "azar"                     # como antes: el chequeo encuentra algo al azar (las causas, en test_prestigio_y_cronicas.py)
     VM.AJ.n["cronica_pct"] = 100
     try:
         vm.chequeo(random.Random(1))
@@ -68,6 +69,7 @@ def test_cronica_y_aficiones(robot):
     assert p.j.salud < salud
     vm.medicacion()
     assert st.medicada >= p.dia + 6
+    p.cfg["aficiones_material"] = False                           # aquí se prueba vender la obra, no comprar las pinturas (issue 224)
     for _ in range(5):
         vm.practicar("pintura")
     dinero = p.j.dinero

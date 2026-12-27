@@ -20,7 +20,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ])
 def test_la_ronda_en_ingles_no_dice_nada_en_espanol(ronda):
     env = dict(os.environ, PUERTOBRAVO_IDIOMA="en", PYTHONIOENCODING="utf-8")
-    r = subprocess.run([sys.executable, "-m", "pytest", os.path.join("pruebas", "en_ronda.py"), "-q", "-p", "no:cacheprovider", "-k", ronda],
+    r = subprocess.run([sys.executable, "-m", "pytest", os.path.join("pruebas", "en_ronda.py"), "-q", "-p", "no:cacheprovider", "-k", ronda,
+                        "-o", "faulthandler_timeout=1200", "-o", "faulthandler_exit_on_timeout=true"],      # si se atasca, dice en qué línea
                        cwd=RAIZ, env=env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
-    assert r.returncode == 0, r.stdout[-4000:]
+    assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-6000:]
     assert "1 passed" in r.stdout, r.stdout[-4000:]                  # la ronda se ha jugado, no se ha quedado sin recoger

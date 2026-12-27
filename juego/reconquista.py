@@ -19,6 +19,7 @@ tranquilo, normal o duro. Cómo va:
 Todo el estado va en Jugador.reconquista y se guarda con la partida. Los números y las frases salen de los datos
 (data/datos/vida.json, sección reconquista).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 
@@ -240,7 +241,8 @@ class Reconquista:
         st = self.rec_barrio(bid)
         return max(0.0, min(100.0, st["guardia"] * AJ("defensa_guardia") + st["refuerzo"] * AJ("defensa_refuerzo")
                             + st["lealtad"] / 100.0 * AJ("defensa_lealtad") + banda_propia.peso(self.j.banda) * AJ("defensa_banda")
-                            + (self.bp_defensores(bid) * banda_propia.AJ("defensa_por_defensor") if self.j.banda else 0)))
+                            + (self.bp_defensores(bid) * banda_propia.AJ("defensa_por_defensor") if self.j.banda else 0)
+                            + self.sis.mascotas.defensa("barrio", bid, "barrio_por_proteccion")))      # los perros que lo guardan (perros_guardia.py)
 
     def rec_renta(self, b, mapa):
         """Lo que te da un barrio al día: su tributo y lo que ingresan los negocios que tengas en él."""
@@ -576,6 +578,9 @@ class Reconquista:
             texto += " " + (self.sis.coaliciones.aviso(a["bandas"]) or AJ.frase("frases_alianza", banda=a["bandas"][0], aliada=a["bandas"][1]))
         if atraso > 30:
             texto += tr(" Empezó mientras no estabas, y tu gente ha aguantado como ha podido.")
+        ladra = self.sis.mascotas.aviso("barrio", a["barrio"])     # el perro que lo guarda avisa (perros_guardia.py)
+        if ladra:
+            texto += " " + ladra
         texto += (tr(' Tienes {_rato}: ve allí y defiéndelo en persona, la pelea empieza al entrar en el barrio, o abre el móvil, Territorios, y envía a tu gente. ').format(_rato=(_rato(a['quedan'])))
                   + (tr("Si no haces nada, defenderá sola la guardia del barrio.") if self.rec_barrio(a["barrio"])["guardia"] else tr("Si no haces nada, lo pierdes.")))
         self._rec_decir(texto, "amenaza_barrio")
@@ -654,7 +659,7 @@ class Reconquista:
             texto += tr('No has ido ni has enviado a nadie: defiende sola la guardia del barrio, con {int}. ').format(int=(int(round(poder))))
         texto += tr('La suerte: {_suerte} para los tuyos, y {_suerte2} para ellos. Resultado: {int} contra {int2}. ').format(_suerte=(_suerte(sd)), _suerte2=(_suerte(sa)), int=(int(round(td))), int2=(int(round(ta))))
         gana = td >= ta
-        if modo == "gente" and j.banda > 0 and (not gana or td - ta < 10) and azar.random() * 100 < AJ("baja_prob"):
+        if modo == "gente" and j.banda > 0 and (not gana or td - ta < 10) and azar.random() * 100 < AJ("baja_prob") and not self.sis.prision_fuera.congelada():
             fichas = self.banda_fichas() if hasattr(self, "banda_fichas") else []
             if fichas:
                 self.fun_caido(fichas[-1], avisar=False)              # para despedirle en el cementerio (funeraria.py, 1.8.3)
@@ -740,7 +745,7 @@ class Reconquista:
         if self.guerra and self.guerra.get("rec"):
             self.guerra_retirada(callar=True, definitiva=forzar)
         self._rec_cerrar_asalto()
-        if bid in j.territorios and not forzar and self.truco_proteger_barrio():  # con el truco, el barrio aguanta (trucos.py)
+        if bid in j.territorios and not forzar and (self.truco_proteger_barrio() or self.sis.prision_fuera.aguanta_barrio(bid, banda)):  # con el truco, o los tuyos si estás en la cárcel
             return
         if bid in j.territorios:
             j.territorios.remove(bid)
@@ -848,6 +853,8 @@ class Reconquista:
 
     def empezar_golpe(self, banda):
         """Golpe preventivo: una misión corta contra el escondite de una banda que se está rehaciendo. Cada vez, de una manera."""
+        if pacifismo.avisar(self):
+            return False
         if self.golpe_motivo(banda):
             return False
         b = self.rec_banda(banda)

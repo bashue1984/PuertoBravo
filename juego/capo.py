@@ -22,6 +22,7 @@ sitios están en los datos (vida.json, sección capo; el mueble con caja fuerte 
 propios datos).
 """
 from .i18n import tr
+from . import pacifismo, tareas_grupo as TG
 from . import nucleo_lealtad as NL
 from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
@@ -30,8 +31,8 @@ import random
 from .ajustes import Ajustes
 
 AJ = Ajustes("capo", {
-    # tu gente
-    "paga_baja_pct": 50, "paga_alta_pct": 180, "lealtad_baja_resta": 2, "lealtad_alta_suma": 1, "olvido_dias": 5, "olvido_resta": 1,
+    # tu gente. La paga alta suma más que el olvido: quien la cobra no se queda igual aunque no se le hable.
+    "paga_baja_pct": 50, "paga_alta_pct": 180, "lealtad_baja_resta": 2, "lealtad_alta_suma": 2, "olvido_dias": 5, "olvido_resta": 1,
     "impago_resta": 15, "traicion_lealtad": 25, "traicion_prob": 8,
     # tareas
     "camello_min": 6, "camello_max": 14, "camello_comision": 30, "camello_detencion": 6, "camello_baja_dias": 3,
@@ -41,7 +42,7 @@ AJ = Ajustes("capo", {
     "robo_casa_prob": 3, "robo_casa_dinero_pct": 60, "robo_casa_mercancia_pct": 50, "robo_casa_objetos": 2,
     "atraco_calle_prob": 3, "atraco_calle_pct": 70, "atraco_calle_minimo": 150,
     # el dinero negro
-    "deposito_libre": 3000, "cajero_ingreso_max": 500, "casino_maximo": 5000, "casino_comision": 12, "gestor_minimo": 5000, "gestor_comision": 25, "gestor_dias": 3,
+    "deposito_libre": 3000, "cajero_ingreso_max": 500, "tope_alto_pct": 300, "tope_muy_alto_pct": 1000, "casino_maximo": 5000, "casino_comision": 12, "gestor_minimo": 5000, "gestor_comision": 25, "gestor_dias": 3,
     "gestor_estafa": 5, "redada_lab_prob": 50,
 }, {
     "tareas": [tr("vender=vender en la calle tu mercancía"), tr("cocinar=cocinar en uno de tus laboratorios")],
@@ -69,6 +70,24 @@ AJ = Ajustes("capo", {
          "robo_casa_prob", "atraco_calle_prob", "gestor_estafa", "casino_comision", "gestor_comision", "camello_comision", "redada_lab_prob", "deposito_libre", "cajero_ingreso_max"))
 
 PAGAS = ("baja", "normal", "alta")
+TOPES = ("normal", "alto", "muy_alto", "sin_tope")             # la opción «Tope diario de ingresos en el banco»
+
+
+def tope_dia(p, clave):
+    """El tope de hoy para ingresar efectivo (`clave`: cajero_ingreso_max o deposito_libre), con la opción «Tope diario de
+    ingresos en el banco»: lo de los datos, multiplicado en alto y muy alto, o None si no hay tope. Un tope a cero en los
+    datos (el cajero que solo da dinero) sigue a cero con cualquier grado."""
+    base = AJ.entero(clave)
+    try:
+        grado = p.cfg["tope_ingresos"]
+    except (KeyError, TypeError):                                # unas opciones sin la clave: lo de serie
+        grado = "normal"
+    if base <= 0:
+        return 0
+    if grado == "sin_tope":
+        return None
+    pct = AJ("tope_alto_pct") if grado == "alto" else AJ("tope_muy_alto_pct") if grado == "muy_alto" else 100
+    return max(1, int(base * pct / 100.0))
 
 
 def tareas():
@@ -94,14 +113,26 @@ class Capo:
     def banda_paga_txt(self):
         paga = getattr(self.j, "banda_paga", "normal")
         sueldo = int(self.precio("sueldo_banda", 60) * self.banda_paga_factor())
-        return tr('Paga de la banda: {paga}, {sueldo} euros cada uno cada medianoche').format(paga=(paga), sueldo=(sueldo))
+        texto = tr('Paga de la banda: {paga}, {sueldo} euros cada uno cada medianoche').format(paga=(paga), sueldo=(sueldo))
+        if paga == "baja":
+            texto += tr(". La paga baja resta {n} de lealtad al día.").format(n=AJ.entero("lealtad_baja_resta"))
+        elif paga == "alta":
+            from .banda_propia import AJ as BPAJ
+            normal = BPAJ.entero("descontrol_resta")
+            retiene = self.bp_descontrol_resta()
+            if normal:
+                texto += tr(". Cada día +{suma} de lealtad; sin mando, el descontrol resta {retiene} en vez de {normal}.").format(
+                    suma=AJ.entero("lealtad_alta_suma"), retiene=retiene, normal=normal)
+            else:
+                texto += tr(". Cada día +{suma} de lealtad.").format(suma=AJ.entero("lealtad_alta_suma"))
+        return texto
 
     def banda_cambiar_paga(self):
         j = self.j
         actual = getattr(j, "banda_paga", "normal")
         j.banda_paga = PAGAS[(PAGAS.index(actual) + 1) % 3] if actual in PAGAS else "normal"
         efecto = {"baja": tr("Ahorras, pero se te irán enfriando."), "normal": tr("Lo justo: si les haces caso, ni ganan ni pierden lealtad."),
-                  "alta": tr("Cuesta más, pero cada día te son algo más leales.")}[j.banda_paga]
+                  "alta": tr("Cuesta más; la paga alta retiene parte del descontrol.")}[j.banda_paga]
         return self.banda_paga_txt() + ". " + efecto
 
     def estado_animo_banda(self, f):
@@ -346,6 +377,8 @@ class Capo:
                 if not isinstance(f.get("det"), dict):
                     f.pop("detenido", None)                      # ya ha salido (los que hay que sacar, en detenidos.py)
                 t = f.get("tarea", "")
+                if TG.suspendida(self, t):
+                    continue
                 if t == "vender":
                     euros, frase = self._vender_camello(f)
                     traido += euros
@@ -370,7 +403,7 @@ class Capo:
             casas_robo.append(con_baul.id)
         for casa_id in casas_robo:
             prob = AJ("robo_casa_prob") * (1 - self._mueble(casa_id, "contra_robos") / 100.0) * (1 - self.sis.seguridad.reduce_robo(casa_id)) * self.sis.marli.hogar()      # la seguridad contratada; El Guardián del Hogar de Marli
-            if random.random() * 100 < prob:
+            if random.random() * 100 < prob and not self.sis.mascotas.repele("lugar", casa_id):      # un perro que guarda la casa lo puede impedir (perros_guardia.py)
                 t = self._robo_casa(casa_id)
                 if t:
                     avisos.append(t)
@@ -402,9 +435,12 @@ class Capo:
         j = self.j
         if not self.blanqueo_activo() or self.negro() <= 0:
             return cant
+        tope = tope_dia(self, "deposito_libre")                 # la opción «Tope diario de ingresos en el banco»
+        if tope is None:
+            return cant
         dep = getattr(j, "deposito_hoy", None) or {}
         hecho = int(dep.get("n", 0)) if dep.get("dia") == self.dia else 0
-        return max(0, min(cant, AJ.entero("deposito_libre") - hecho))
+        return max(0, min(cant, tope - hecho))
 
     def apuntar_ingreso(self, cant):
         j = self.j
@@ -423,6 +459,8 @@ class Capo:
     def blanquear_casino(self, cant):
         """Compras fichas con dinero negro, juegas poco y cobras como premio: sale limpio, menos lo que se pierde."""
         j = self.j
+        if pacifismo.activo(self):
+            return 0, tr(pacifismo.MOTIVO)
         hoy = (getattr(j, "casino_hoy", None) or {})
         hecho = int(hoy.get("n", 0)) if hoy.get("dia") == self.dia else 0
         cant = min(int(cant), int(self.negro()), AJ.entero("casino_maximo") - hecho, j.dinero)
@@ -438,6 +476,8 @@ class Capo:
         return cant, (tr('Compras {cant} euros en fichas, juegas un poco para que se vea y cobras el resto como premio, con su papel. Has perdido {perdida} por el camino, pero {v} euros ya tienen explicación.').format(cant=(cant), perdida=(perdida), v=(cant - perdida)))
 
     def blanquear_gestor(self, cant):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         j = self.j
         cant = min(int(cant), j.dinero)
         if cant < AJ.entero("gestor_minimo"):

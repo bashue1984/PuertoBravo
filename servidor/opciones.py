@@ -10,6 +10,7 @@ De esta descripción salen cuatro cosas, para que nunca se desajusten entre sí:
 Solo usa la biblioteca de serie: el servidor tiene que poder funcionar con Python y nada más.
 """
 import html
+import ipaddress
 import os
 import shutil
 import textwrap
@@ -26,6 +27,7 @@ SECCIONES = (
     ("acceso", tr("Acceso y administración"), tr("Quién puede entrar, quién manda y a quién no se deja pasar.")),
     ("versiones", tr("Versiones del juego"), tr("Qué versiones del juego pueden jugar juntas en este servidor.")),
     ("datos", tr("Datos y copias de seguridad"), tr("Dónde se guarda todo, cada cuánto y cuántas copias se conservan.")),
+    ("remota", tr("Administración remota"), tr("Llevar este servidor desde el panel de Windows de otro equipo o desde un navegador. Apagada de serie.")),
     ("combate", tr("Combate entre jugadores"), tr("Las reglas de las peleas, los atracos y las recompensas.")),
     ("mundo", tr("Mundo vivo"), tr("El tráfico, la gente de la calle, la policía y los personajes que lleva el servidor.")),
     ("economia", tr("Economía y vehículos"), tr("El dinero que reconoce el servidor y los vehículos que se dejan en la calle.")),
@@ -216,6 +218,43 @@ OPCIONES = (
        "otro nombre no se tocan."), ENTERO, 7, 1, 365),
     _o("registro_archivo", "datos", tr("Guardar el registro en un archivo"),
        tr("Con si, lo que va diciendo el servidor se escribe también en registro.txt, dentro de la carpeta de datos."), SINO, "no"),
+    # -------------------------------------------------- la administración remota (remota.py)
+    _o("remota", "remota", tr("Administración remota"),
+       tr("Con si, el servidor se puede llevar desde el panel de Windows de otro equipo y desde un navegador, por su propio puerto. Hace falta "
+       "además una clave: se pone desde el panel, con --clave-administracion, o dejando en la carpeta de datos un archivo "
+       "clave_administracion.txt con la clave dentro, que el servidor lee y borra. Sin clave no se abre."), SINO, "no"),
+    _o("remota_puerto", "remota", tr("Puerto de la administración remota"),
+       tr("No es el del juego. Ábrelo en el router solo si de verdad vas a administrar desde fuera de tu red. Con 0, el sistema elige uno libre "
+       "cada vez, cosa que solo sirve para pruebas."), ENTERO, 47830, 0, 65535),
+    _o("remota_interfaz", "remota", tr("Dirección en la que escucha la administración remota"),
+       tr("Con 127.0.0.1, que es lo de serie, solo se llega desde este mismo equipo. Con 0.0.0.0, desde cualquier equipo que alcance a este, y "
+       "entonces va siempre cifrada, aunque el juego no lo esté. También vale la dirección de una sola de tus conexiones de red."),
+       TEXTO, "127.0.0.1", largo=60),
+    _o("remota_web", "remota", tr("Página web de administración"),
+       tr("Con si, además del panel de Windows vale cualquier navegador, abriendo https, dos puntos, dos barras, la dirección y el puerto de la "
+       "administración remota. Con no, solo el panel."), SINO, "si"),
+    _o("remota_permisos", "remota", tr("Qué se puede hacer desde fuera"),
+       tr("Lo que puede hacer quien entra con la clave. Se comprueba en el servidor, no en la página ni en el panel."),
+       ELECCION, "todo", valores=(("todo", tr("todo lo que se puede hacer desde el panel del propio equipo")),
+                                  ("moderar", tr("jugadores, vetos, avisos, invitaciones, calle, guardar y copias; ni opciones, ni administradores, ni "
+                                                 "borrar cuentas, ni órdenes escritas, ni parar o reiniciar")),
+                                  ("ver", tr("solo mirar: el estado, los jugadores, las cuentas y el registro")))),
+    _o("remota_ips", "remota", tr("Direcciones que pueden administrar"),
+       tr("Direcciones de red, o redes enteras como 192.168.1.0/24, separadas por comas. A las demás no se les contesta. Desde este mismo equipo "
+       "se puede siempre. Vacío, cualquiera que tenga la clave."), TEXTO, "", largo=600),
+    _o("remota_intentos", "remota", tr("Fallos seguidos con la clave antes de bloquear"),
+       tr("Cuántas veces se puede fallar la clave desde una misma dirección antes de no admitir a nadie desde ella durante un rato."), ENTERO, 5, 1, 50),
+    _o("remota_bloqueo_minutos", "remota", tr("Minutos de bloqueo"),
+       tr("Cuánto dura ese bloqueo."), ENTERO, 15, 1, 1440),
+    _o("remota_sesion_minutos", "remota", tr("Minutos sin hacer nada antes de cerrar la sesión"),
+       tr("Pasado este tiempo sin tocar nada, hay que volver a poner la clave. Lo que se refresca solo no cuenta. La página avisa dos minutos antes "
+       "y deja seguir."), ENTERO, 30, 5, 1440),
+    _o("remota_sesion_horas", "remota", tr("Horas que dura una sesión, como mucho"),
+       tr("Aunque se esté usando, al llegar aquí hay que volver a poner la clave."), ENTERO, 12, 1, 168),
+    _o("remota_peticiones", "remota", tr("Peticiones por minuto desde una misma dirección"),
+       tr("Lo que pasa de aquí no se atiende. Con el panel y la página abiertos a la vez no se llega ni de lejos."), ENTERO, 300, 60, 6000),
+    _o("remota_refresco", "remota", tr("Cada cuántos segundos se pone al día lo que se ve"),
+       tr("Cada cuánto preguntan el panel y la página cómo está el servidor. Con un número más alto se usa menos la conexión."), ENTERO, 5, 1, 60),
     # ------------------------------------------------------------------ combate
     _o("pvp", "combate", tr("Combate entre jugadores"),
        tr("Con no, los jugadores no pueden herirse, atracarse ni robarse entre sí, tampoco los vehículos que dejan aparcados."), SINO, "si"),
@@ -409,6 +448,17 @@ OPCIONES = (
        "momento y lo guarda en depósito; otro jugador lo cumple aunque no estén a la vez, y el servidor hace el cambio de una "
        "vez. Lo que no se cumple a tiempo, o se anula, vuelve a quien lo pidió. Con no, no hay lonja; los encargos que ya hay "
        "siguen guardados y vuelven cuando caducan."), SINO, "si"),
+    _o("encargos_jugadores", "social", tr("Encargos entre jugadores"),
+       tr("Con si, un jugador puede encargar a otro algo que hacer, de una lista: llevar un paquete, vigilar un local, conducir en un "
+       "golpe. El servidor le cobra la paga al momento y la guarda en depósito; otro jugador lo acepta y lo hace, y quien lo encargó lo "
+       "confirma para que cobre. Si nadie lo acepta, si no se hace a tiempo o si se retira antes de que lo acepten, el depósito vuelve "
+       "entero. Hace falta la versión 1.8.9 del juego o una posterior. Con no, no se dejan ni se aceptan más; los que ya hay se acaban "
+       "con sus plazos."), SINO, "si"),
+    _o("encargos_sin_respuesta", "social", tr("Encargos: si quien paga no contesta"),
+       tr("Qué se hace cuando un jugador dice que ha hecho un encargo y quien lo encargó no lo confirma ni lo rechaza en su plazo, que de "
+       "serie es de 72 horas. Con paga, cobra quien lo hizo; con devuelve, el depósito vuelve a quien lo encargó; con mitad, la mitad "
+       "para cada uno. Se dice a los dos. Un encargo ya aceptado se resuelve como estaba puesto al aceptarlo."), ELECCION, "paga",
+       valores=(("paga", tr("cobra quien lo hizo")), ("devuelve", tr("vuelve a quien lo encargó")), ("mitad", tr("la mitad para cada uno")))),
     _o("comunidad_jugadores", "social", tr("Comunidad de jugadores"),
        tr("Con si, desde el menú En línea los jugadores pueden fundar alianzas, publicar titulares en la prensa de los jugadores, aportar "
        "a un fondo mutuo que ayuda a quien cae, pedir u ofrecerse de padrino, hacer contratos con depósito y subastar artículos de la "
@@ -684,6 +734,16 @@ def _version_valida(t):
     return 1 <= len(partes) <= 4 and all(p.isdigit() and len(p) <= 5 for p in partes)
 
 
+def _redes_validas(texto):
+    try:
+        for x in texto.split(","):
+            if x.strip():
+                ipaddress.ip_network(x.strip(), strict=False)
+    except ValueError:
+        return False
+    return True
+
+
 def validar_valor(clave, valor):
     """Comprueba un valor. Devuelve (valor ya en su forma, None) o (None, por qué no vale)."""
     o = POR_CLAVE.get(clave)
@@ -730,6 +790,10 @@ def validar_valor(clave, valor):
         return None, tr("no puede quedar vacía")
     if clave == "version_minima" and texto and not _version_valida(texto):
         return None, tr("tiene que ser un número de versión, como 1.7.0, o quedar vacía")
+    if clave == "remota_interfaz" and ("," in texto or "/" in texto or not texto or not _redes_validas(texto)):
+        return None, tr("tiene que ser una dirección de red, como 127.0.0.1 o 0.0.0.0")
+    if clave == "remota_ips" and not _redes_validas(texto):
+        return None, tr("tienen que ser direcciones o redes separadas por comas, como 192.168.1.0/24")
     return texto, None
 
 
@@ -755,6 +819,8 @@ def validar(cfg, completar=True):
         problemas.append(tr("La entrada es con clave pero la contraseña de entrada está vacía: no podrá crear personaje nadie nuevo."))
     if final.get("cifrado") == "si" and bool(final.get("llave")) and not final.get("certificado"):
         problemas.append(tr("Has puesto la llave de un certificado pero no el certificado."))
+    if final.get("remota") == "si" and final.get("remota_puerto") == final.get("puerto") != 0:
+        problemas.append(tr("La administración remota tiene el mismo puerto que el juego: no se podrá abrir. Ponle otro."))
     for c in CAPACIDADES:                                        # común solo vale donde el servidor tiene algo que alojar
         if final.get("cn_" + c) == "comun" and c not in CON_COMUN:
             limpio["cn_" + c] = "privado"
@@ -846,7 +912,8 @@ def guardar(ruta, cfg):
 # Las opciones con las que quien administra puede quedarse fuera, o dejar fuera a otros: el panel del juego pide
 # confirmación antes de cambiarlas. Lo secreto (la contraseña) también lo es, y nunca se enseña.
 DELICADAS = frozenset(("puerto", "interfaz", "cifrado", "certificado", "llave", "entrada", "clave", "admins", "primer_admin", "vetados", "datos",
-                       "conexiones_por_ip", "version_minima", "versiones", "mundo_distinto"))
+                       "conexiones_por_ip", "version_minima", "versiones", "mundo_distinto", "remota", "remota_puerto", "remota_interfaz",
+                       "remota_web", "remota_permisos", "remota_ips"))
 OCULTO = "********"
 
 

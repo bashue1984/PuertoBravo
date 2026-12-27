@@ -8,6 +8,7 @@ Teclas (las mismas que tiene el mando en cualquier pantalla): flechas arriba y a
 rumbo; Tabulador, piloto automático; Intro, cómo va el vuelo; N, acelerar; Inicio, la torre; D o Escape, el menú de
 vuelo; F1, la ayuda.
 """
+from . import traje_sigilo_estado as TS
 from .i18n import tr
 import math
 import random
@@ -227,7 +228,7 @@ class Crucero:
         if self.rapido:
             t += tr(" Travesía acelerada.") if self.acelerada() else tr(" Travesía acelerada, ahora a su ritmo.")
         if self.p.secuestro and self.p.secuestro["veh"] is self.v:
-            t += tr(" El radar te sigue.") if self.p.secuestro["radar"] else tr(" El radar te ha perdido.")
+            t += tr(" El radar te sigue.") if self.p.secuestro["radar"] and not TS.activo(self.p) else tr(" El radar te ha perdido.")
         return t
 
     def ayuda_txt(self):
@@ -401,6 +402,9 @@ class Crucero:
     def _radar(self, dt):
         s = self.p.secuestro
         if not s or s["veh"] is not self.v:
+            return
+        if TS.activo(self.p):
+            s["radar"], s["bajo"] = False, 0.0
             return
         alta = self.alt >= AJ("alt_alta")
         if s["radar"]:

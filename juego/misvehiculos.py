@@ -19,7 +19,7 @@ import math
 import random
 
 from . import mundo as M
-from . import astillero, registro, vehiculo_ajustado
+from . import astillero, furgon_blindado, registro, vehiculo_ajustado
 from .menus import EntradaTexto, Menu, Opcion
 from . import sistemas
 from . import trucos_servicio_ferro
@@ -50,6 +50,9 @@ _LISTAS = {
 }
 LISTAS = {k: list(v) for k, v in _LISTAS.items()}
 NOMBRE_MAX = 30
+# Lo que se queda en la ficha de un vehículo de otra localidad al llevarlo a un garaje: todo menos dónde estaba.
+FICHA = ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision", "motor_aviso", "motor_roto", "palmares", "ajuste", "aspecto",
+         "robado", "alquilado", "ventanillas", "fb_sacas", "fb_baliza")
 
 
 def configurar(datos):
@@ -137,8 +140,9 @@ class MisVehiculos:
         return v, d
 
     def puede_ser_mio(self, v):
-        """¿Se puede quedar el jugador con este vehículo? No los de una misión o de la banda, ni los barcos (van por su lado)."""
-        return v is not None and not v.muerto and not v.tag and not v.modelo.get("barco") and self.mundo.tipo != "mar"
+        """¿Se puede quedar el jugador con este vehículo? No los de una misión o de la banda, ni uno prestado o alquilado, ni los
+        barcos (van por su lado)."""
+        return v is not None and not v.muerto and not v.tag and not getattr(v, "alquilado", False) and not v.modelo.get("barco") and self.mundo.tipo != "mar"
 
     def hacer_mio(self, v, callar=False):
         """Desde ahora este vehículo es tuyo: no desaparece, se guarda con la partida y sale en Mis vehículos."""
@@ -198,7 +202,7 @@ class MisVehiculos:
         viejo = viejos[0][1]
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
-            ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision", "palmares", "ajuste") if k in viejo}
+            ficha = {k: viejo[k] for k in FICHA if k in viejo}
             trucos_robo.guardar_vehiculo(viejo, ficha)
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
@@ -265,6 +269,7 @@ class MisVehiculos:
             ficha.pop(riesgo, None)        # tampoco hereda el incendio ni las minas del vehículo anterior
         ficha.pop("pinchada", None)
         ficha.pop("pinchos", None)
+        furgon_blindado.vaciar_ficha(ficha)                      # sus sacas se han quedado en el suelo
         mejoras = any((ficha.get("mejoras") or {}).values())
         if mejoras and not AJUSTES["seguro_mejoras"]:
             ficha["mejoras"] = {}                                # la póliza no cubre lo del taller: vuelve de serie
@@ -572,6 +577,7 @@ class MisVehiculos:
             if mapa != self.mundo.id:
                 self.cambiar_mapa(mapa, x, y)
             self.teletransportar(x, y)
+            self._embarcar_al_volver()
             return None
         if mapa != self.mundo.id:                                # a otra localidad: viaja como datos y vuelve a la calle allí
             ficha = dict(self._veh_fuera_dict(v), n=int(getattr(v, "mio_n", 0)))
@@ -591,6 +597,20 @@ class MisVehiculos:
         self.teletransportar(x, y)
         self.decir(tr('{nombre} viene contigo: queda aparcado a tu lado, {direccion_txt}.').format(nombre=(v.nombre), direccion_txt=(self.direccion_txt(v.x, v.y))))
         return v
+
+    def _embarcar_al_volver(self):
+        """Si el juego te devuelve al mar, vuelves a bordo de una lancha, no a nado: nadando se sale a tierra enseguida, y una
+        misión que empieza en el mar se daba por fallada nada más reintentarla (1.8.9)."""
+        if self.mundo.tipo != "mar" or self.j.veh is not None:
+            return
+        modelo = "lancha" if "lancha" in self.modelos else next((i for i in self.mundo.barrios[0]["vehiculos"] if i in self.modelos), None)
+        if modelo is None:
+            return
+        x, y = self.pos()
+        v = self.crear_vehiculo(modelo, x, y, 0.0, None)
+        v.propio = True
+        self._subir(v, False, callar=True)
+        self.decir(tr("Vuelves al mar a bordo de una lancha."))
 
     def ficha_a_la_calle(self, ficha, casa=None):
         """Saca a la calle, a tu nombre, un vehículo guardado como ficha de garaje: delante de esa casa, o junto a ti.
@@ -774,7 +794,7 @@ class MisVehiculos:
             return False
         if es_ficha:
             self.mis_lejos.remove(cosa)
-            g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision", "palmares", "ajuste") if k in cosa}))
+            g.append(trucos_robo.guardar_vehiculo(cosa, {k: cosa[k] for k in FICHA if k in cosa}))
             nombre = cosa.get("nombre") or _modelo_nombre(self, cosa["modelo"])
         else:
             g.append(self._ficha_garaje(cosa))
@@ -1012,11 +1032,26 @@ class MisVehiculos:
             return tr('Subes al coche de {nombre}, de pasajero: te lleva a {lugar}. Con F te bajas.').format(nombre=c["nombre"], lugar=self.nombre_lugar(l) if l else "")
         return (tr('Subes a {nombre} de pasajero: conduce {nombre2}. Marca un destino con la L y te lleva. Con Q fijas y con Control disparas. Con F te bajas, y te espera. Para despedirlo, el móvil, en Servicios.').format(nombre=(v.nombre), nombre2=(c['nombre'])))
 
-    def chofer_tecla(self, k):
-        """Las teclas de conducir, cuando conduce el chófer. True si la tecla era de esas."""
+    def chofer_pide_estilo(self):
+        """Le pides a quien te lleva que vaya sin prisa, deprisa o a toda prisa. Vale mientras te lleve; tu modo del piloto no cambia."""
+        c, orden = self.chofer, ("normal", "prisa", "mucha_prisa")
+        actual = c.get("estilo", "normal")
+        c["estilo"] = orden[(orden.index(actual) + 1) % 3] if actual in orden else "normal"
+        self._piloto_prisa = None
+        self.son("menu_mover", cat="interfaz", vol=0.6)
+        self.decir({"normal": tr("Le pides a {n} que vaya sin prisa: a velocidad de ciudad y parando en rojo."),
+                    "prisa": tr("Le pides a {n} que se dé prisa: corre más, pero para en rojo."),
+                    "mucha_prisa": tr("Le pides a {n} que vaya a toda prisa: corre todo lo que puede y no para en los semáforos.")}[c["estilo"]].format(
+                        n=c["nombre"].split(",")[0]), True)
+
+    def chofer_tecla(self, k, mayus=False):
+        """Las teclas de conducir, cuando conduce el chófer. True si la tecla era de esas. Con Mayúsculas Y le pides que vaya más o menos deprisa."""
         import pygame
         if not self.chofer_conduce() or k not in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_u, pygame.K_y, pygame.K_j, pygame.K_e):
             return False
+        if k == pygame.K_y and mayus:
+            self.chofer_pide_estilo()
+            return True
         self.decir(tr('Conduce {nombre}: tú vas de pasajero. ').format(nombre=(self.chofer['nombre'])) + (tr('Vais a {nombre}.').format(nombre=(self.gps['nombre'])) if self.gps else tr("Marca un destino con la L.")), True)
         return True
 
@@ -1422,6 +1457,7 @@ def menu_mis_vehiculos(p):
                 mejoras = d.get("mejoras") if d is not None else getattr(v, "mejoras", None)
                 ops.append(Opcion(tr("Ficha técnica: ") + ficha_vehiculo.ficha(modelo, mejoras),
                                   ayuda=tr("Las cifras de este vehículo con las mejoras del taller que lleva. En el concesionario, F1 sobre cada modelo dice su ficha y cómo queda frente al tuyo.")))
+                ops += p.sis.aspecto_vehiculos.opciones_de(cosa, f["nombre"], lambda: (app.cerrar(mm), m.refrescar(False)), tuyo=tipo not in ("trabajo", "ultimo"))
                 ops.append(Opcion(p.sis.palmares.ficha_txt(d if d is not None else v),      # issue 158
                                   ayuda=tr("Las carreras legales y los piques que ha ganado este vehículo, y cuáles. Con la opción del palmarés, suben lo que paga el desguace.")))
             if tipo == 'llevas' and v is j.veh:

@@ -9,7 +9,7 @@ Están en los datos, en la sección «categorias_lugar» (vida.json, o un mod), 
 - «orden»: dónde va; los de menos, antes. A igualdad, el orden en que vienen.
 - «tipos»: los tipos de lugar que lleva. Un lugar entra si su tipo, el tipo que declara un mod (tipo_mod, de
   tipos_lugar.py) o su servicio (biblioteca, universidad, estadio) está en la lista. Un tipo puede ir en varios grupos.
-- «filtro»: los grupos que no son de tipos: «todos», «propio» (tus casas y negocios, y la casa de tu pareja), «nuevo»
+- «filtro»: los grupos que no son de tipos: «todos», «propio» (tus casas y negocios, los locales que controlas y la casa de tu pareja), «nuevo»
   (sin visitar), «venta» (casas y negocios que no son tuyos) y «otros» (los lugares que no entran en ningún grupo de
   tipos, para que ninguno se quede solo en Todos los lugares). Con filtro y tipos, tienen que cumplirse los dos.
 - «ocultar_vacia»: el grupo no sale si no tiene ningún lugar (el de Otros lugares). Sin ella, sale siempre, como todos.
@@ -23,7 +23,7 @@ va en ese grupo de tipos y en ningún otro (los de filtro, como Sin visitar, sig
 Adaptación de Puerto Bravo de Héctor J. Benítez Corredera y colaboradores,
 hxebolax/PuertoBravo, 2550d60e, CC BY-NC 4.0. Edición comunitaria.
 """
-from . import ambito, premisas_identidad as PI, tipos_lugar
+from . import ambito, premisas_identidad as PI, tipos_lugar, venta_lugares
 from .i18n import tr
 
 SECCION = "categorias_lugar"
@@ -113,11 +113,11 @@ def _pasa(p, f, l, propias):
     if propias is None:
         propias = j.propiedades
     if f == "propio":
-        return l.id in propias or l.tipo == "casa_pareja" or (PI.es_alias(l) and PI.origen(p, l) is not None)
+        return l.id in propias or venta_lugares.es_tuyo(p, l) or l.tipo == "casa_pareja" or (PI.es_alias(l) and PI.origen(p, l) is not None)
     if f == "nuevo":
         return l.id not in j.visitados
     if f == "venta":
-        return l.tipo in ("casa", "negocio") and l.id not in propias      # lo tuyo ya no está en venta
+        return l.tipo in ("casa", "negocio") and l.id not in propias and not p.sis.casa_hijos.ocupada(l)      # lo tuyo ya no está en venta
     return f == "todos"
 
 

@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "При закрытых окнах до вас не дотянуться: удары принимает кузов.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "Если «да», как по умолчанию, в вашей мастерской с включённым правилом пополнения управляющий пополняет и полку с запчастями, которыми чинят машины: из кассы мастерской, из общей кассы и в пределах дневного лимита на товар. Если «нет», запчасти заказываете вы.",
+ "El encargado de tu taller pide también las piezas": "Управляющий вашей мастерской заказывает и запчасти",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "Это касается ударов руками и холодным оружием; на выстрелы не влияет. С вариантом «вас защищает кузов», как по умолчанию, при закрытых окнах удары немного повреждают транспорт, а до вас не достают. При открытых окнах, на мотоцикле или в кабриолете по вам могут попасть, если вы стоите. На ходу почти всегда промахиваются. С вариантом «защищает сильнее» попадают реже, а транспорт почти не страдает. С вариантом «как пешком» по вам бьют так же, как если бы вы шли пешком.",
+ "La primera vez que la chapa para un golpe": "Первый раз, когда удар принимает кузов",
+ "Los golpes a mano contra tu vehículo": "Удары врукопашную по вашему транспорту",
+ "Multiplicador de todo eso con «te protege más»": "Множитель для всего этого с вариантом «защищает сильнее»",
+ "Más despacio, fallan a veces.": "На меньшей скорости промахиваются иногда.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Доля урона от удара, которую получает транспорт, от 0 до 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Вероятность, что по вам попадут при открытом окне",
+ "Si te atacan a golpes dentro de un vehículo": "Если на вас нападают врукопашную в транспорте",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Скорость, начиная с которой удары врукопашную всегда мимо, в километрах в час",
+ "Y en una moto, una bicicleta o un descapotable": "И на мотоцикле, велосипеде или в кабриолете",
+ "como a pie": "как пешком",
+ "te protege la chapa": "вас защищает кузов",
+ "te protege más": "защищает сильнее"
+}

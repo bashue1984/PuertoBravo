@@ -165,11 +165,11 @@ def source_zip(root, archive, destination, stage, state, bridge, candidate_sha25
 
 
 def shared_source_assets(files, original, source_inventory):
-    """Share only large ordinary asset bytes included in both runtime packages."""
+    """Share matching bundled assets included in both runtime packages."""
     identities = {}
     for name in sorted(files):
         row = original[name]
-        if (name.startswith(("data/sonidos/", "data/phonon/", "lib/")) and V.include_update(name)
+        if (name.startswith(S.RUNTIME_DIRS) and V.include_update(name)
                 and PurePosixPath(name).suffix.lower() in S.ASSET_SUFFIXES
                 and S.MINIMUM_BYTES <= row["bytes"] <= S.MAXIMUM_BYTES):
             S.runtime_asset(name)
@@ -276,7 +276,38 @@ def prepare(root, candidate, output, *, candidate_sha256, source_sha, run_id, ru
     return dict(report, receipt_sha256=receipt_sha256)
 
 
-def sign(directory, *, receipt_sha256):
+def _cambios(directory, report, previous, previous_sha256, stage):
+    """Solo el núcleo de la edición comunitaria sirve de base. Nunca el ZIP portátil."""
+    from herramientas import paquete_cambios as cambios
+    if previous is None and previous_sha256 is None:
+        return []
+    if previous is None or not re.fullmatch(r"[0-9a-f]{64}", previous_sha256 or ""):
+        raise ValueError("Missing previous update archive or SHA-256")
+    version, desde = report["edition"]["version"], report["previous_version"]
+    if A.clave_version(desde) < A.clave_version("1.8.10.1"):
+        return []  # El cliente anterior solo entiende descargas completas.
+    previous = Path(previous).absolute()
+    if (previous.name != f"PuertoBravo-cheats-v{desde}-windows-x64.zip"
+            or previous.is_symlink() or not previous.is_file() or C.digest(previous) != previous_sha256):
+        raise ValueError("Invalid previous community update")
+    with zipfile.ZipFile(previous) as archive:
+        marker = json.loads(archive.read("data/" + E.MARCADOR))
+        if marker != V.marker(desde, desde.rsplit(".", 1)[0]):
+            raise ValueError("Unexpected previous community edition")
+    core = report["assets"]["windows-x64"]
+    name = cambios.nombre(desde, version)
+    path = stage / name
+    _, expanded = cambios.crear(previous, directory / core["file"], str(path), desde, version)
+    if path.stat().st_size >= core["bytes"] * cambios.PARTE_MAXIMA:
+        return []
+    receipt = check_zip(path, update=True)
+    url = f"https://github.com/{E.REPOSITORIO}/releases/download/{report['tag']}/{name}"
+    E.url(url)
+    return [{"desde": desde, "file": name, "sha256": receipt["sha256"], "size": receipt["bytes"],
+             "extraido": expanded, "url": url, "espejos": {"github": url}}]
+
+
+def sign(directory, *, receipt_sha256, previous_core=None, previous_sha256=None):
     """Sign only files already bound to a trusted preparation receipt; never overwrite."""
     directory = Path(directory).absolute()
     receipt_path = directory / "release-receipt.json"
@@ -310,29 +341,33 @@ def sign(directory, *, receipt_sha256):
     notes = report["notes"]
     if not isinstance(notes, str) or not notes.strip() or len(notes) > P.NOVEDADES_MAX:
         raise ValueError("Invalid reviewed release notes")
-    seed = signing_seed()
-    core = report["assets"]["windows-x64"]
-    url = "https://github.com/" + E.REPOSITORIO + "/releases/download/" + tag + "/" + core["file"]
-    manifest = P.firmar({
-        "edicion": E.ID, "version": version, "file": core["file"], "size": core["bytes"],
-        "sha256": core["sha256"], "url": url, "espejos": {"github": url},
-        "fecha": datetime.datetime.now(datetime.UTC).date().isoformat(),
-        "novedades": notes, "novedades_por_idioma": {"en": notes}, "source_sha": report["source_sha"],
-    }, seed)
-    E.manifiesto(manifest)
-    signature = base64.b64decode(manifest[A.CAMPO_FIRMA], validate=True)
-    if not any(ed25519.verificar(bytes.fromhex(key), A.serializar_canonico(manifest), signature)
-               for key in E.CLAVES_PUBLICAS):
-        raise ValueError("The release manifest did not verify")
-    manifest_bytes = V.json_bytes(manifest)
-    signed = {"schema": 1, "published": False, "signed": True, "tag": tag,
-              "source_sha": report["source_sha"], "preparation_sha256": receipt_sha256,
-              "manifest_sha256": V.sha(manifest_bytes), "public_key": ed25519.publica(seed).hex()}
     with tempfile.TemporaryDirectory(prefix="puertobravo-sign-", dir=directory) as temporary:
         stage = Path(temporary)
+        patches = _cambios(directory, report, previous_core, previous_sha256, stage)
+        seed = signing_seed()
+        core = report["assets"]["windows-x64"]
+        url = "https://github.com/" + E.REPOSITORIO + "/releases/download/" + tag + "/" + core["file"]
+        manifest = P.firmar({
+            **({"parches": patches} if patches else {}),
+            "edicion": E.ID, "version": version, "file": core["file"], "size": core["bytes"],
+            "sha256": core["sha256"], "url": url, "espejos": {"github": url},
+            "fecha": datetime.datetime.now(datetime.UTC).date().isoformat(),
+            "novedades": notes, "novedades_por_idioma": {"en": notes}, "source_sha": report["source_sha"],
+        }, seed)
+        E.manifiesto(manifest)
+        signature = base64.b64decode(manifest[A.CAMPO_FIRMA], validate=True)
+        if not any(ed25519.verificar(bytes.fromhex(key), A.serializar_canonico(manifest), signature)
+                   for key in E.CLAVES_PUBLICAS):
+            raise ValueError("The release manifest did not verify")
+        manifest_bytes = V.json_bytes(manifest)
+        signed = {"schema": 1, "published": False, "signed": True, "tag": tag,
+                  "source_sha": report["source_sha"], "preparation_sha256": receipt_sha256,
+                  "manifest_sha256": V.sha(manifest_bytes), "public_key": ed25519.publica(seed).hex()}
+        if patches:
+            signed["parches"] = patches
         (stage / "version.json").write_bytes(manifest_bytes)
         (stage / "signed-receipt.json").write_bytes(V.json_bytes(signed))
-        for name in ("signed-receipt.json", "version.json"):
+        for name in (*(patch["file"] for patch in patches), "signed-receipt.json", "version.json"):
             if (directory / name).exists() or (directory / name).is_symlink():
                 raise FileExistsError("Signing output appeared during signing")
             (stage / name).rename(directory / name)
@@ -354,6 +389,8 @@ def main(argv=None):
     sign_parser = sub.add_parser("sign")
     sign_parser.add_argument("--directory", required=True, type=Path)
     sign_parser.add_argument("--receipt-sha256", required=True)
+    sign_parser.add_argument("--previous-core", type=Path)
+    sign_parser.add_argument("--previous-sha256")
     args = parser.parse_args(argv)
     if (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REPOSITORY") != E.REPOSITORIO
             or os.name != "nt"):
@@ -365,7 +402,8 @@ def main(argv=None):
                              previous_version=args.previous_version,
                              notes=args.notes_file.read_text(encoding="utf-8"))
         else:
-            report = sign(args.directory, receipt_sha256=args.receipt_sha256)
+            report = sign(args.directory, receipt_sha256=args.receipt_sha256,
+                          previous_core=args.previous_core, previous_sha256=args.previous_sha256)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         # Never print environment contents, subprocess output or credential representations.
         print("Release preparation failed (" + type(error).__name__ + "). No release was published.", file=sys.stderr)

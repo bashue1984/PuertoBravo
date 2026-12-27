@@ -252,7 +252,7 @@
    "requiere": [
     "cd03"
    ],
-   "resumen": "Hay que sacar las cajas del faro antes de que alguien avise a la Guardia Civil.",
+   "resumen": "Hay que sacar las cajas del faro antes de que alguien avise a la Guardia.",
    "pasos": [
     {
      "tipo": "dialogo",
@@ -614,7 +614,8 @@
    "tono": 1.4,
    "valor": 700,
    "precio": 5200,
-   "desc": "Ligero y nervioso. Acelera como un demonio y se rompe con mirarlo."
+   "desc": "Ligero y nervioso. Acelera como un demonio y se rompe con mirarlo.",
+   "aspecto": "Un cochecito playero sin puertas, de carrocería lisa como una bañera, con un arco de tubo por techo y ruedas anchas. Es amarillo limón, con flores blancas pintadas y toallas en los asientos."
   },
   {
    "id": "cd_reparto",
@@ -628,7 +629,8 @@
    "valor": 600,
    "precio": 4200,
    "trabajo": "paqueteria",
-   "desc": "Huele a lonja. Con la tecla J haces el reparto de paquetes."
+   "desc": "Huele a lonja. Con la tecla J haces el reparto de paquetes.",
+   "aspecto": "Una furgoneta blanca y azul, con un pez sonriente pintado en cada costado y la caja frigorífica en el techo. Por la puerta de atrás siempre gotea algo de agua del hielo."
   },
   {
    "id": "cd_velero",
@@ -643,7 +645,8 @@
    "precio": 16000,
    "trabajo": "mensajeria",
    "barco": true,
-   "desc": "Un velero de dos palos. Silencioso y marinero."
+   "desc": "Un velero de dos palos. Silencioso y marinero.",
+   "aspecto": "Un velero de dos palos y catorce metros, de casco de madera barnizada y cubierta clara. Las velas son de color teja y lleva un mascarón de proa con cara de viento."
   },
   {
    "id": "cd_autogiro",
@@ -657,7 +660,8 @@
    "valor": 0,
    "precio": 52000,
    "vuela": true,
-   "desc": "Un autogiro de dos plazas. Vuela por encima de todo, como el helicóptero, pero más despacio."
+   "desc": "Un autogiro de dos plazas. Vuela por encima de todo, como el helicóptero, pero más despacio.",
+   "aspecto": "Un aparato pequeño y abierto, con dos asientos en fila, un rotor libre arriba y una hélice detrás. Es azul verdoso y brillante, con la cola fina y dos aletas, como una libélula."
   }
  ],
  "carreras": [
@@ -758,6 +762,10 @@
    },
    "trafico": 2,
    "peatones": 4,
+   "policia": {
+    "vehiculo": "moto",
+    "activa": true
+   },
    "casetes": [
     [
      50,

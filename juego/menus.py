@@ -76,11 +76,12 @@ def _espiritu_proteger(app, funcion, lectura=None):
     return protegida
 
 
-def _dice_menu(app, texto):
-    """Lo que se lee al abrir un menú o al moverse por él: vuelve a oírse al volver, así que no llena el historial."""
+def _dice_menu(app, texto, entero=None):
+    """Lo que se lee al abrir un menú o al moverse por él: vuelve a oírse al volver, así que no llena el historial.
+    `entero` (el nombre de la opción, la ayuda de F1) se dice siempre, también con la voz con poco detalle."""
     f = getattr(app, "decir_menu", None)
     if f is not None:
-        f(texto)
+        f(texto, entero=entero) if entero else f(texto)
     else:
         app.decir(texto, True)
 
@@ -219,15 +220,18 @@ class Menu:
             partes.append(self.intro)
             self.intro = None
         if self.opciones:
-            partes.append(tr('{texto}. {v} de {len}').format(texto=(self.opciones[self.i].texto), v=(self.i + 1), len=(len(self.opciones))))
-        _dice_menu(self.app, ". ".join(partes))
+            nombre = self.opciones[self.i].texto
+            partes.append(tr('{texto}. {v} de {len}').format(texto=nombre, v=(self.i + 1), len=(len(self.opciones))))
+        else:
+            nombre = None
+        _dice_menu(self.app, ". ".join(partes), entero=nombre)
 
     def leer(self):
         if self.opciones:
             pos = tr('. {v} de {len}').format(v=(self.i + 1), len=(len(self.opciones))) if self.app.cfg["menu_posicion"] else ""
             o = self.opciones[self.i]
             extra = f". {o.ayuda}" if self.app.cfg["detalle_voz"] == "mucho" and getattr(o, "ayuda", None) else ""      # con mucho detalle, la explicación va detrás
-            _dice_menu(self.app, o.texto + pos + extra)
+            _dice_menu(self.app, o.texto + pos + extra, entero=o.texto)
 
     def _mover(self, nuevo):
         n = len(self.opciones)
@@ -288,8 +292,8 @@ class Menu:
             elif getattr(self.app, "partida", None) is not None:
                 _dice_menu(self.app, tr("Este menú requiere una decisión. Mayúsculas más Escape ofrece volver al menú principal."))
         elif k == pygame.K_F1:
-            if self.opciones and self.opciones[self.i].ayuda:
-                _dice_menu(self.app, self.opciones[self.i].ayuda)
+            if self.opciones and (ayuda := self.opciones[self.i].ayuda):
+                _dice_menu(self.app, ayuda, entero=ayuda)
             elif self.opciones and self.opciones[self.i].texto.startswith(SALIDAS):
                 _dice_menu(self.app, tr("Sale de este menú y vuelve a donde estabas. También sirve Escape."))
             else:
@@ -456,13 +460,13 @@ class Dialogo:
             if self.canal is not None:
                 self._como = "grabada"
                 if voces.leer_subtitulo(self.app.cfg, grabada):
-                    self.app.decir(frase, True)      # el doblaje y, con la opción, el texto también con tu lector (1.8.4, foro)
+                    self.app.decir(frase, True, entero=frase)      # el doblaje y, con la opción, el texto también con tu lector (1.8.4, foro)
                 else:
                     self.app.voz.mostrar(frase)      # la voz es la grabación; el texto va al braille y al historial
                 return
         self._como = "sapi" if getattr(self.app.voz, "sapi", False) else "lector"
         self._estimada = self.LECTOR_BASE + len(frase) / self.LECTOR_LETRAS
-        self.app.decir(frase, True)
+        self.app.decir(frase, True, entero=dicha)      # la historia se dice entera también con poco detalle: «Recuerda lo que te dije» no es una instrucción
 
     def _sapi_hablando(self):
         f = getattr(self.app.voz, "hablando", None)
