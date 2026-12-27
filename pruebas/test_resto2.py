@@ -283,10 +283,10 @@ def test_tiempo_lento_y_cobertura(robot):
         if v.dist(j.x, j.y) < 6:
             p.quitar_vehiculo(v)
     if libre:
-        robot.tecla(pygame.K_x, mod=pygame.KMOD_LSHIFT)
+        robot.tecla(pygame.K_x, mod=pygame.KMOD_LCTRL)
         assert p.cubierto is None and "no hay nada tras lo que cubrirte" in app.voz.registro[-1]
     p.crear_vehiculo("sedan", j.x + 2, j.y, 0, "aparcado")
-    robot.tecla(pygame.K_x, mod=pygame.KMOD_LSHIFT)
+    robot.tecla(pygame.K_x, mod=pygame.KMOD_LCTRL)
     assert p.cubierto and j.agachado and "A cubierto" in app.voz.registro[-1]
     assert "Estás a cubierto" in (p.estado() or app.voz.registro[-1])
     app.cfg["dificultad"] = "normal"

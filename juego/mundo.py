@@ -805,6 +805,7 @@ def cargar_datos(con_mods=True, traducir=True):
     flota_local.instalar(d)
     comunidades_datos.instalar(d)
     informatica_comunidad.instalar(d)
+    sanatorios_datos.instalar(d)
     for c in d["mapas"]:
         if not isinstance(c, dict):
             continue
@@ -1756,7 +1757,7 @@ from . import constructor
 from . import suplantacion
 from . import inquilinos_trato
 from . import portatil
-from . import informatica_comunidad
+from . import informatica_comunidad, sanatorios_datos
 from . import social_red
 from . import foro_banda, proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia
 from . import mascotas

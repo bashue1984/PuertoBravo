@@ -158,6 +158,7 @@ def _crear(p, denunciante, acusado, hecho=None, falsa=False):
                 d["casos"].remove(viejo)
                 if len(d["casos"]) <= MAX_CASOS:
                     break
+    p.sis.socorro.expediente(c)
     return c
 
 
@@ -236,9 +237,11 @@ def _resolver_caso(p, c, agente):
                 return False
             c["estado"] = "confirmada"
             p.decir(tr("La policía confirma la denuncia contra {nombre} con un testimonio del hecho real.").format(nombre=c["nombre_acusado"]))
+        p.sis.socorro.expediente(c)
         return True
     if c["inventada"] and set(c["declaraciones"]) & set(c["coartadas"]):
         c["estado"] = "falsa_demostrada"
+        p.sis.socorro.expediente(c)
         p.decir(tr("La coartada exculpa a {nombre}. La policía demuestra que la denuncia era inventada.").format(nombre=c["nombre_acusado"]))
         _sancionar(p, c)
         if c.get("detencion"):
@@ -331,6 +334,7 @@ def paso(p, dt):
         desde = detencion["hora"] if detencion else c["hora"]
         if _pendiente(c) and _ahora(p)-desde >= (2880 if detencion else 180):
             c["estado"] = "sin_pruebas"
+            p.sis.socorro.expediente(c)
             if c.get("detencion"):
                 from . import justicia_npc_custodia as C
                 C.revisar_detencion(p, c["id"])

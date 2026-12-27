@@ -73,7 +73,8 @@ def _recordar_sonidos():
 
     def _de_sonidos(ruta):
         r = os.path.normcase(os.path.abspath(ruta))
-        return any(r.startswith(os.path.normcase(os.path.abspath(c)) + os.sep) for c in (rutas.PACKS, rutas.SONIDOS_MODS))
+        carpetas = (rutas.PACKS, rutas.SONIDOS_MODS, os.path.join(rutas.DATOS, "sonidos_frente"))
+        return any(r.startswith(os.path.normcase(os.path.abspath(c)) + os.sep) for c in carpetas)
 
     @functools.wraps(leer_original)
     def leer_audio(ruta, mono=True, maximo=None, desde=0.0):

@@ -161,7 +161,8 @@ class Ventanillas(Subsistema):
         v = p.j.veh
         if v is None or modo(p) == "no" or not con_ventanillas(v) or bajadas(v):
             return True
-        if modo(p) == "sencillo":
+        # El truco de armas al volante también abre la ventanilla al primer disparo.
+        if modo(p) == "sencillo" or p.truco("armas_desde_vehiculo"):
             self.alternar(v)
             return True
         v.ventanillas = True

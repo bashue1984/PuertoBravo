@@ -50,7 +50,7 @@ def es_edificio(l):
                         "mansion", "biblioteca", "museo", "estadio", "bomberos", "deposito", "cb_faro",
                         "ff_ermita", "it_cueva", "it_faro", "mf_prision", "mf_mina", "mf_oficinas",
                         "pl_control", "sl_universidad", "sl_catedral", "sl_museo", "vs_iglesia",
-                        "vs_cooperativa", "vs_molino"}
+                        "vs_cooperativa", "vs_molino", "vo_ermita", "nc_san_rocco"}
     return l.tipo not in {"salida", "fuente", "feria", "tesoro", "pesca", "tranvia", "tren", "taxi",
                           "muelle", "embarcadero", "carrera", "parque", "plaza", "playa", "campo", "camping",
                           "salto", "rampa", "escondite", "pecio", "banco_parque", "arbol", "monumento"}
@@ -255,7 +255,8 @@ def con_menu(p, l, menu):
     def opciones():
         if p.sis.interiores_fisicos.tiene_plano(l):
             return [Opcion(tr("Paseo libre dentro del edificio"), lambda: abrir(p, l),
-                ayuda=tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
+                ayuda=tr("L enumera los puntos del sanatorio. Pulsa Intro junto a cada punto y para salir por la puerta.") if l.get("sanatorio")
+                else tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
         return [Opcion(tr("Combatir dentro del edificio"), lambda: abrir(p, l),
             ayuda=tr("Abre un recinto con las personas que están realmente dentro. Flechas para moverte, Q para apuntar, Espacio para atacar a pie, Control desde el vehículo, I para inventario y E para atracar. Intro recoge botín cercano; Escape vuelve al lugar. Las armas y los daños son reales. El vehículo permanece quieto dentro y conserva su posición y vuelo exterior al salir."))]
     from .menus import ampliar_menu
@@ -638,6 +639,7 @@ class Escena:
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)
             p.sis.rutinas_vehiculos.exterior(mundo)
+            p.sis.socorro.exterior(mundo)
             p.sis.interiores_fisicos.despues(self, mundo)
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)

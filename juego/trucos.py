@@ -29,10 +29,10 @@ trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/t
 from .entidades import Objeto
 from . import credito_estudios
 from .i18n import tr
-from . import ediciones_frente, mejoras_inventario, trucos_armas
+from . import ediciones_frente, equipo_frente, mejoras_inventario, trucos_armas
 import random
 
-from .trucos_ajustes import AJ, ARMAS, _num
+from .trucos_ajustes import AJ, ARMAS, _num, umbral_espiritu
 from .entidades import Vehiculo
 from . import realismo_vehiculos, nucleo_combate as NC
 from types import SimpleNamespace
@@ -115,6 +115,7 @@ TIPOS = {
     "comer_saciado": (I, "amigos"), "max_habilidades": (A, "amigos"), "habilidades": (M, "amigos"), "estadisticas": (M, "amigos"),
     "adoptar_perro": (A, "amigos"), "guardaespaldas": (M, "amigos"),
     # policía
+    "proteger_presos": (I, "solo"),
     "quitar_busqueda": (A, "amigos"), "poner_estrellas": (M, "solo"), "sin_busqueda": (I, "amigos"), "no_detienen": (I, "amigos"),
     "borrar_antecedentes": (A, "amigos"), "antecedentes_comisaria": (I, "amigos"), "llamar_patrulla": (A, "solo"),
     "llamar_helicoptero": (A, "solo"), "quitar_helicoptero": (A, "solo"), "atropellos_letales": (I, "amigos"), "limpiar_vetos": (A, "solo"),
@@ -232,6 +233,11 @@ def cantidad(t, serie):
 
 def categorias_con_trucos():
     return [c for c in CATEGORIAS if any(t["categoria"] == c["id"] for t in TRUCOS)]
+
+
+def _rival_espiritu(q):
+    return (q.tipo not in ("aliado", "perro", "civil", "jugador") and not getattr(q, "inofensivo", False)
+            and (getattr(q, "deportivo", False) or q.hostil or q.tipo in ("enemigo", "banda")))
 
 
 def de_categoria(cat):
@@ -363,6 +369,8 @@ class Trucos:
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
         if ident in ("progreso_protegido", "fusion_armadura"):
+            if ident == "fusion_armadura":
+                self.sis.proteccion.fusionar_puesto()
             PP.sincronizar(self)
         if ident == "estres_seguro":
             TS.estres(self)
@@ -510,36 +518,48 @@ class Trucos:
             self.j.hab[k] = float(self.j.hab.get(k, 0.0)) + practica
         self.truco_crecer_sincronizar()
 
-    def truco_golpe(self, p, dano, atropello=False, crecimiento_aplicado=False):
+    def truco_espiritu_letal(self, o):
+        """Decidir al impactar, antes de descontar la protección o ganar Espíritu."""
+        if (o.muerto or getattr(self, "_cm_autor_npc", None) is not None
+                or not self.truco("espiritu_letal") or self.truco_espiritu() < umbral_espiritu()):
+            return False
+        if isinstance(o, Vehiculo):
+            return o is not self.j.veh and (o.hostil or any(
+                not q.muerto and q.hostil and not getattr(q, "deportivo", False) and _rival_espiritu(q)
+                for q in getattr(o, "pasajeros", ())))
+        return _rival_espiritu(o)
+
+    def truco_golpe(self, p, dano, atropello=False, crecimiento_aplicado=False, *, letal=None):
         """El daño que haces a alguien, cambiado por los trucos: crecer, el Espíritu y los atropellos. Devuelve el daño."""
         d = getattr(self.j, "trucos", None)
         if not d or not d.get("activos") or p.muerto or dano <= 0:
             return dano
-        enemigo = not getattr(p, "inofensivo", False) and (getattr(p, "deportivo", False) or p.hostil or p.tipo in ("enemigo", "banda"))
+        autor = getattr(self, "_cm_autor_npc", None)
+        if autor is not None:
+            return NC.golpe(self, autor, p, dano)
         if atropello and self.truco("atropellos_letales") and p.tipo in ("enemigo", "banda", "policia"):
             return max(dano, p.salud + 1)
-        if not enemigo or p.tipo in ("aliado", "perro", "civil"):
+        if not _rival_espiritu(p):
             return dano
         if dano > 0 and not crecimiento_aplicado:
             dano += self.truco_bonus()[0]
-        if self.truco("espiritu_letal") and self.truco_espiritu() >= AJ("espiritu_max"):
+        if letal is None:
+            letal = self.truco_espiritu_letal(p)
+        if letal:
             dano = max(dano, p.salud + 1)
-        if self.truco("espiritu_vampiro") and dano > 0:
+        if self.truco("espiritu_vampiro") and dano > 0 and self.truco_espiritu() < AJ("espiritu_max"):
             d["espiritu"] = round(min(AJ("espiritu_max"), self.truco_espiritu() + min(dano, max(0.0, p.salud))), 2)
         return dano
 
-    def truco_golpe_vehiculo(self, v, dano, crecimiento_aplicado=False):
+    def truco_golpe_vehiculo(self, v, dano, crecimiento_aplicado=False, *, letal=None):
         """Solo lo llama un impacto real de tu arma, nunca un choque ni un disparo enemigo."""
         if dano <= 0 or v.muerto or v is self.j.veh:
             return dano
         if not crecimiento_aplicado and (self.truco("crecer_con_bajas") or self.truco("comer_saciado")):
             dano += self.truco_bonus()[0]
-        if not self.truco("espiritu_letal") or self.truco_espiritu() < AJ("espiritu_max"):
-            return dano
-        enemigo = v.hostil or any(not q.muerto and q.hostil and q.tipo not in ("civil", "aliado", "perro")
-                                  and not getattr(q, "inofensivo", False) and not getattr(q, "deportivo", False)
-                                  for q in getattr(v, "pasajeros", ()))
-        return max(dano, v.salud + 1) if enemigo else dano
+        if letal is None:
+            letal = self.truco_espiritu_letal(v)
+        return max(dano, v.salud + 1) if letal else dano
 
     def truco_explosion(self, e):
         """Una copia del daño base: crecimiento una vez, antes de atenuar por distancia."""
@@ -565,7 +585,10 @@ class Trucos:
         if not isinstance(d, dict) or not (d.get("espiritu") or self.truco("espiritu_vampiro") or self.truco("espiritu_letal")):
             return ""
         n = self.truco_espiritu()
-        return tr("Espíritu {n} de {max}.").format(n=int(n) if float(n).is_integer() else round(n, 1), max=AJ.entero("espiritu_max"))
+        valor = int(n) if float(n).is_integer() else round(n, 2)
+        if n < umbral_espiritu() <= valor:
+            valor = n
+        return tr("Espíritu {n} de {max}.").format(n=valor, max=AJ.entero("espiritu_max"))
 
     def truco_crecer_txt(self):
         d = self.tru()
@@ -943,6 +966,8 @@ def _a_todas_las_armas(p, t):
             cap = p.capacidad(ident) if "ampliado" in faltan else int(_num(a.get("cargador"), 0))
             mio.update(cargador=cap, reserva=max(n, cap * 4) if a.get("tipo") in ("fuego", "explosivo") else 0)
     ediciones = ediciones_frente.conceder(p) if solitario and p.datos.get("coleccion_frente") else 0
+    if solitario and "fs_fusil" in p.armas_d:
+        ediciones += equipo_frente.todos(p)
     if not (nuevas or mejoras or ediciones):
         raise _NoSePuede(tr("Ya tienes todas las armas y sus mejoras compatibles."))
     texto = tr("Armas nuevas, {n}. Mejoras añadidas, {m}. Abre I y elige Armas.").format(n=nuevas, m=mejoras)

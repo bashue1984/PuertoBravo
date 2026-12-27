@@ -88,8 +88,17 @@ def unidos(p, a, b):
                 and (miembro(p, a) or miembro(p, b)))
 
 
+def protegido_en_prision(p, q):
+    """Solo el cuerpo de un interno presente, nunca una visita, un guardia ni su contacto fuera."""
+    if not getattr(q, "prision_id", None) or getattr(q, "prision_guardia", True) or q.hostil:
+        return False
+    s = getattr(p, "_combate_interior", None)
+    return (s is not None and p.mundo is s.mundo and not s.terminada and s.l.id == "mf_prision"
+            and q in s.gente and q in p.personas and local(p) and p.truco("proteger_presos"))
+
+
 def limitar_dano(p, q, dano, autor=None):
-    if unidos(p, autor, q) or compartido(p, q, "invencible"):
+    if protegido_en_prision(p, q) or unidos(p, autor, q) or compartido(p, q, "invencible"):
         return 0.0
     if compartido(p, q, "inmortal") and isinstance(dano, (int, float)) and dano > 0:
         salud = getattr(q, "salud", 0)

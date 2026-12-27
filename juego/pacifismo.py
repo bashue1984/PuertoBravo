@@ -1,6 +1,6 @@
 """Elecciones de conducta de la partida local. No alteran al resto del mundo."""
 import time
-from . import necesidades_npc
+from .partida_local import local
 from .i18n import tr
 
 MOTIVO = "El modo pacifista solo permite actividades honradas y sin violencia contra las personas."
@@ -10,7 +10,7 @@ def activo(p):
     cfg = getattr(p, "cfg", None)
     if not getattr(cfg, "v", cfg or {}).get("pacifismo"):
         return False
-    return necesidades_npc.local(p)
+    return local(p)
 
 
 def avisar(p):

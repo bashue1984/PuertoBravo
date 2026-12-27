@@ -6,14 +6,14 @@ from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
-from . import ediciones_frente
+from . import ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
-from . import rehabilitacion, combate_interiores
+from . import rehabilitacion, combate_interiores, sanatorios
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import menus_reparto_leche, menus_trapero
 from . import equipo_especial
@@ -188,6 +188,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
          "concesionario": ml.concesionario, "banco": ml.banco, "loteria": ml.loteria, "empenos": ml.empenos,
          "pescaderia": ml.pescaderia, "gimnasio": ml.gimnasio, "ropa": ml.ropa, "cine": ml.cine,
          "hotel": ml.hotel, "taberna": ml.taberna, "tranvia": ml.tranvia, "tren": ml.tren, "aeropuerto": ml.aeropuerto}.get(l.tipo)
+    if not solo_vehiculo and sanatorios.es_centro(l):
+        f = lambda p, l: sanatorios.recepcion(p, l, _menu_lugar)
     if l.tipo == "centro_ocio" or (not solo_vehiculo and comunidades.sede(p, l)):
         f = lambda p, l: _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=l.desc or l.nombre)])
     if l.tipo in ("helipuerto", "protectora", "feria", "tesoro"):
@@ -961,6 +963,7 @@ def _armeria(p, l):
         lista.append(_comprar_objeto(p, "ganzua"))
         lista += equipo_especial.opciones_tienda(p)
         lista += equipo_especial.opciones_armas(p,comprar,factor)
+        lista += menus_equipo_fs.opcion(p, comprar=comprar, factor=factor, precio=precio_arma)
         lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
         if p.datos.get("coleccion_frente"):

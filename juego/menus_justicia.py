@@ -637,6 +637,11 @@ def hablar_preso(p, x):
         if b and not preso.get("banda"):
             lista.append(Opcion(tr("Pedirle entrar en {b}").format(b=b["nombre"]), banda,
                                 ayuda=tr("Hace falta que se fíe de ti. Con banda te cubren en las peleas, pero los rivales te buscan más.") + (" " + b["desc"] if b["desc"] else "")))
+        recinto = getattr(p, "_combate_interior", None)
+        if (hasattr(recinto, "preso_para_fuga") and p.app.pila
+                and recinto.preso_para_fuga(x["id"], p.app.pila[-1]) is not None):
+            lista.append(Opcion(tr("Ayudar a este preso a escapar"), lambda: recinto.ayudar_fuga(x["id"], m),
+                                ayuda=tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
         if x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
             lista.append(Opcion(tr("Hablar del plan para salir de aquí"), fugarse, ayuda=tr("Solo te lo cuenta porque se fía de ti.")))
         if actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):

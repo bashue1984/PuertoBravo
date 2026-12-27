@@ -1,6 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import ediciones_frente
+from . import ediciones_frente, menus_equipo_fs
 import json
 import math
 import os
@@ -418,7 +418,7 @@ def menu_armas(p, al_elegir=None):
         return f
     ops = []
     for ident in p.orden_armas:
-        if ident in j.armas:
+        if ident in j.armas and not p.armas_d[ident].get("origen_fs"):
             a = combate_sin_armas.arma(p, p.armas_d[ident]) if ident == "punos" else p.armas_d[ident]
             t = tr("Combate sin armas") + ": " + a["nombre"] if ident == "punos" else a["nombre"]
             if ident != "punos" and p.datos.get("coleccion_frente"):
@@ -430,10 +430,11 @@ def menu_armas(p, al_elegir=None):
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
             ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
+    ops += menus_equipo_fs.opcion(p, al_elegir=cerrar_menus)
     if p.datos.get("coleccion_frente"):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
-    m.i = next((k for k, i in enumerate([i for i in p.orden_armas if i in j.armas]) if i == j.arma), 0)
+    m.i = next((k for k, i in enumerate([i for i in p.orden_armas if i in j.armas and not p.armas_d[i].get("origen_fs")]) if i == j.arma), 0)
     app.abrir(m)

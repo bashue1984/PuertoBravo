@@ -354,11 +354,34 @@ class Proteccion(Subsistema):
         return dano - para
 
     # ------------------------------------------------------------------ que te las den o te las quiten
+    def fusionar_ropa(self, tipo, ficha):
+        clave = str(ficha.get("id") or ficha["nombre"].casefold())
+        n = ficha.get("blindaje", 0)
+        return PP.aportar(self.p, tipo + ":" + clave, n if PP.numero(n) and n > 0 else 1)
+
+    def fusionar_puesto(self):
+        """Recoge el equipo ya puesto, incluso ropa reforzada debajo del chaleco."""
+        j = self.j
+        anterior = PP.fusion_actual(self.p)
+        if anterior and "prendas" not in anterior:
+            # Un guardado antiguo solo recuerda el mejor total. No volver a sumar lo que lo produjo.
+            anterior["prendas"] = {"armadura:" + x["id"]: x["estado"] for x in self.st().puesta.values()}
+        for x in self.st().puesta.values():
+            if x["id"] != REFUERZOS:
+                PP.aportar(self.p, "armadura:" + x["id"], x["estado"])
+        for tipo, tabla, nombres in (("ropa", "prendas", (j.ropa,)), ("calzado", "calzado", (j.calzado,)),
+                                     ("accesorio", "complementos", j.accesorios.values())):
+            puestos = {n.casefold() for n in nombres if isinstance(n, str)}
+            for f in self.p.datos.get(tabla, ()):
+                if f.get("id") not in ("calle", "zap_calle") and f.get("nombre", "").casefold() in puestos:
+                    self.fusionar_ropa(tipo, f)
+
     def _equipar(self, x):
         """Pone una prenda en su zona. Devuelve la que había, si te la quedas quitada, o None: una igual se cambia por la
         nueva, y los refuerzos de la ropa quedan debajo."""
         st, zona = self.st(), self.zona(x["id"])
         antes = st.puesta.get(zona)
+        PP.aportar(self.p, "armadura:" + x["id"], x["estado"])
         st.puesta[zona] = x
         if antes is None or antes["id"] in (x["id"], REFUERZOS):
             return None
@@ -368,7 +391,11 @@ class Proteccion(Subsistema):
     def dar_chaleco(self):
         """Te dan un chaleco (una misión, un suceso): te lo pones, salvo que el tuyo aguante más. Devuelve la frase."""
         if not self.piezas():
-            self.j.blindaje = max(100.0, self.j.blindaje)
+            PP.aportar(self.p, "armadura:chaleco", 100.)
+            if PP.fusion_actual(self.p):
+                self.st().poner_total(max(100., self.st().total()))
+            else:
+                self.j.blindaje = max(100.0, self.j.blindaje)
             return tr("Te pones un chaleco antibalas.")
         x, mio = self._nueva("chaleco"), self.st().puesta.get("cuerpo")
         if mio is not None and mio["estado"] >= x["max"]:
@@ -383,7 +410,11 @@ class Proteccion(Subsistema):
             self._equipar(self._nueva("chaleco"))
         else:
             self.st().puesta.clear()
-            self.j.blindaje = 100.0
+            PP.aportar(self.p, "armadura:chaleco", 100.)
+            if PP.fusion_actual(self.p):
+                self.st().poner_total(100.)
+            else:
+                self.j.blindaje = 100.0
         return tr("Te pones un chaleco nuevo: blindaje {n}.").format(n=int(self.j.blindaje))
 
     def como_nueva(self):
@@ -397,6 +428,11 @@ class Proteccion(Subsistema):
         """vestuario.poner_prenda: te pones ropa con refuerzos (n, lo que aguantan) o sin ellos (0). ¿Cambia el blindaje?"""
         st = self.st()
         if not self.piezas():
+            if PP.fusion_actual(self.p):
+                if n <= st.total():
+                    return False
+                st.puesta = {"cuerpo": nueva(REFUERZOS, n)}
+                return True
             if n <= self.j.blindaje:
                 return False
             self.j.blindaje = float(n)
@@ -478,14 +514,19 @@ class Proteccion(Subsistema):
         """Un solo número: te deja el blindaje en lo que da, si llevabas menos."""
         p, st = self.p, self.st()
         tope = self.aguanta(f["id"])
-        if self.j.blindaje >= tope:
+        registro = PP.fusion_actual(self.p)
+        clave = "armadura:" + f["id"]
+        prendas = registro.get("prendas") if registro else None
+        pendiente = isinstance(prendas, dict) and PP.numero(prendas.get(clave, 0)) and prendas.get(clave, 0) < tope
+        if self.j.blindaje >= tope and not pendiente:
             p.app.decir(tr("Ya llevas una protección igual o mejor, en perfecto estado."), True)
         elif p.pagar(precio):
+            PP.aportar(p, clave, tope)
             st.encima += [x for z, x in st.puesta.items() if z != "cuerpo"]      # lo comprado por piezas no se pierde
             st.puesta = {"cuerpo": nueva(f["id"], tope)}
             p.son("dinero", cat="interfaz")
             nombre = f.get("nombre") or tr("Protección")
-            p.app.decir(tr('{nombre} puest[o|a]. Blindaje {tope}.').format(nombre=nombre, tope=int(tope)).replace("[o|a]", "a" if nombre.endswith("a") else "o"), True)
+            p.app.decir(tr('{nombre} puest[o|a]. Blindaje {tope}.').format(nombre=nombre, tope=int(self.j.blindaje)).replace("[o|a]", "a" if nombre.endswith("a") else "o"), True)
 
     def _comprar_pieza(self, f, precio):
         p, st = self.p, self.st()

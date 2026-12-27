@@ -405,11 +405,23 @@ def test_banda_con_id_no_ocupa_guardado_del_guardaespaldas(robot):
     guardas = [q for q in p.personas if q.tipo == "aliado" and not getattr(q, "de_banda", False)]
     assert len(guardas) == 1 and guardas[0].necesidades_id == identidad_guarda
     assert guardas[0].salud == 31 and guardas[0].sed == pytest.approx(24 + .1 * 100 / (realismo.aj("sed_horas") * 60))
-    assert sistemas.llamar(p)[0] == 1
-    nuevo = next(q for q in p.personas if getattr(q, "bid", None) == f["id"])
+    # La carga nativa repone a quien ya nos acompañaba. Llamar no debe duplicarlo.
+    nuevo, = sistemas.miembros_presentes(p)
+    assert nuevo.bid == f["id"] and nuevo is not guardas[0]
+    assert sistemas.llamar(p)[0] == 0
+    assert sistemas.miembros_presentes(p) == [nuevo]
     N.enlazar(p, nuevo)
     assert nuevo.necesidades_id == identidad_miembro and nuevo.salud == 23
     assert nuevo.hambre > 91 and nuevo.sed > 81
+    # Si le mandamos a casa, la siguiente llamada sí debe recuperar su propia ficha.
+    sistemas.despedir(p)
+    assert not sistemas.miembros_presentes(p) and guardas[0] in p.personas
+    assert sistemas.llamar(p)[0] == 1
+    vuelve, = sistemas.miembros_presentes(p)
+    N.enlazar(p, vuelve)
+    assert vuelve.bid == f["id"] and vuelve.necesidades_id == identidad_miembro
+    assert (vuelve.hambre, vuelve.sed, vuelve.salud) == (nuevo.hambre, nuevo.sed, 23)
+    assert guardas[0].necesidades_id == identidad_guarda and guardas[0].salud == 31
 
 
 @pytest.mark.parametrize("entrar", [False, True])

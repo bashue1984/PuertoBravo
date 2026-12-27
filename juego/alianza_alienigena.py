@@ -46,7 +46,7 @@ def _cerca(p, clave):
 def _pendientes(p):
     a = estado(p)
     return [k for k in TRIPULACION if k in p.lugares and k not in a.get("rescatados", ())
-            and k not in a.get("entregados", ())]
+            and k not in a.get("entregados", ()) and k not in a.get("civiles", ())]
 
 
 def _unir(p, a):
@@ -86,6 +86,7 @@ def rescatar(p, k):
         return ""
     a = estado(p, True)
     a["rescatados"].append(k)
+    p.sis.socorro.recordar(k)
     if a.get("baliza") == k:
         a.pop("baliza")
     a["confianza"] += 50

@@ -36,7 +36,7 @@ def instalar(d):
         usados.add(f["id"])
         m.setdefault("lugares", []).append({
             "id": f["id"], "nombre": f["nombre"], "desc": f["desc"], "tipo": "monumento",
-            "xy": xy, "sin_conexion": True, "sede_comunitaria": grupos[f["id"]]})
+            "xy": xy, "sin_conexion": True, "edificio": True, "sede_comunitaria": grupos[f["id"]]})
 
 
 def platos(p):

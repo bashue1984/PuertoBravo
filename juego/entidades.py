@@ -71,6 +71,12 @@ from .estado_trapero import EstadoTrapero
 
 
 class Jugador:
+    @property
+    def tumbado(self):
+        # El estado bajo sigue siendo verdadero para agacharse y tumbarse.
+        # Al entrar en un vehículo, caer o reaparecer ya se restablece a False.
+        return self.agachado == 2
+
     def __setattr__(self, nombre, valor):
         PP.asignar(self, nombre, valor)
 

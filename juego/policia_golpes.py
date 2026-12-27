@@ -529,7 +529,7 @@ class PoliciaGolpes:
         p.t_disparo -= dt
         if p.t_disparo > 0:
             return True
-        cubre = 0.45 if j.agachado else 1.0
+        cubre = 0.22 if j.tumbado else 0.45 if j.agachado else 1.0
         if getattr(self, "cubierto", None):
             cubre *= 0.5
         if d <= AJ("espray_alcance") and self.t >= getattr(self, "pd_t_cegado", -99.0):

@@ -974,12 +974,12 @@ class Calle:
                 self._heli_fuera(tr("El helicóptero no te encuentra y se retira."))
         trucos_policia.helicoptero(self, h, dt)
 
-    def heli_danado(self, v, dano):
+    def heli_danado(self, v, dano, *, letal=False):
         """Le das al helicóptero. Las armas ligeras no le hacen nada: hace falta un rifle, una carabina o un explosivo."""
         h = self.heli
         if not h or h["veh"] is not v or h["estado"] == "cae":
             return
-        if dano < aj("helicoptero_dano_minimo") * 0.55:
+        if not letal and dano < aj("helicoptero_dano_minimo") * 0.55:
             if self.t - self.t_heli_aviso > 8:
                 self.t_heli_aviso = self.t
                 self.decir(tr("Las balas rebotan en el helicóptero: hace falta un arma pesada, un rifle o un explosivo."))

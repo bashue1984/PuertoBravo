@@ -129,7 +129,7 @@ def record(p, ident, es, en, key=None):
     del rows[:-max(1, AJ.entero("noticias_max"))]
 
 
-def explosion_mina(p, punto, culpable, defensa=False, crossed=None, alcance=None, carrier=None):
+def explosion_mina(p, punto, culpable, defensa=False, crossed=None, alcance=None, carrier=None, arma=None):
     if pacifismo.activo(p):
         return
     from .trucos_armas import posicion, distancia_area, altura_libre, con_area
@@ -139,7 +139,7 @@ def explosion_mina(p, punto, culpable, defensa=False, crossed=None, alcance=None
     x, y, z = punto
     escena = p.mundo
     carrier_ardiendo = carrier is not None and (carrier.ardiendo >= 0 or carrier.salud <= 0)
-    p.son("explosion", xy=(x, y), ref=30, maxd=400)
+    p.son(p.armas_d.get(arma, {}).get("sonido_explosion", "explosion"), xy=(x, y), ref=30, maxd=400)
 
     def estallar():
         if not defensa:
@@ -291,7 +291,7 @@ def herramienta(p, a, extintor=False):
     elif not T._gastar(p, a, tr("El lanzallamas está vacío. Pulsa R para recargar.")):
         return
     p.j.t_ataque = a.get("cadencia", .6)
-    p.son("extintor" if extintor else "lanzallamas", vol=.8)
+    p.son(a.get("sonido", "extintor" if extintor else "lanzallamas"), vol=.8)
     x, y, z = A.posicion(p)
     rango = AJ("extintor_metros" if extintor else "llama_metros")
     target = p.objetivo

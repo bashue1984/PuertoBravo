@@ -1126,7 +1126,7 @@ class Misiones:
         if o["t_paso"] <= 0:
             o["t_paso"] = 0.55
             misiones_seguimiento.sonar_paso(self, o)
-        limite_cerca = 12.0 if j.veh else 3.5 if j.agachado else 6.0
+        limite_cerca = 12.0 if j.veh else 2.0 if j.tumbado else 3.5 if j.agachado else 6.0
         oculto = TS.activo(self)
         # mientras espera quieto, todavía no mira a su alrededor: solo cuenta que te pegues a él cuando ya anda
         o["cerca"] = o["cerca"] + dt if not oculto and d < limite_cerca and o["espera"] <= 0 else 0.0
@@ -1237,6 +1237,8 @@ class Misiones:
         ms["sig_pos"] = (x, y)
         quieto = antes is not None and math.hypot(x - antes[0], y - antes[1]) < 0.4 * max(dt, 1e-3)
         oido = 22.0 if j.veh else (D.AJ("sigilo_oido_quieto") if quieto else 2.6) if j.agachado else 11.0 if corriendo else 6.0
+        if j.tumbado and not j.veh:
+            oido *= 0.5
         cerca = 999.0
         guardias_sig = ms.get("guardias", [])
         for g in guardias_sig:

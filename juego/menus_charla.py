@@ -7,6 +7,8 @@ from . import aspecto_gente, conocidos_mas
 
 
 def conversar(p, q):
+    if getattr(q, "tag", None) == "ronda_cabildo" and getattr(q, "ronda_cabildo", None):
+        return p.sis.cabildos.rondas.hablar(q)
     if familia_cuidados.protegido(p, q):
         return familia_cuidados.menu_persona(p, q)
     app = p.app

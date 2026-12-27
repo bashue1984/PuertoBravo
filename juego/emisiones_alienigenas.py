@@ -69,7 +69,8 @@ def programa(p, television, indice):
             rescates=_total(a.get("rescatados")), n=jornadas)
     else:
         texto = tr("Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.").format(n=jornadas)
-    return (texto + " " + (_sector(asamblea) if jornadas else "")).strip()
+    parte = p.sis.socorro.ultimo()
+    return " ".join(filter(None, (texto, _sector(asamblea) if jornadas else "", parte)))
 
 
 def _disponible(p, aparato, casa):

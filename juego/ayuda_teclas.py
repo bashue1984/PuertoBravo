@@ -99,6 +99,11 @@ def lineas(cfg, grupos):
                 clave = k
             if k is not None and teclado.tecla_de(cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
+            elif k is None and clave is not None and teclado.tecla_de(cfg, clave) != clave:
+                # Conserva el modificador al cambiar la tecla de una combinación.
+                base = re.escape(teclado.nombre(clave))
+                fisica = teclado.nombre(teclado.tecla_de(cfg, clave))
+                tecla = re.sub(r"(?<!\w)" + base + r"$", lambda m: fisica, tecla, flags=re.IGNORECASE)
             out.append((clave, g, f"{TITULOS[g]}. {tecla}: {que}."))
     return out
 

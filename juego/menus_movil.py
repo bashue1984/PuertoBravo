@@ -423,6 +423,7 @@ def movil(p, aparato="movil", enchufe=None):
                  *p.sis.banda_negocios.opciones_movil(Opcion),
                  *p.sis.banda_viva.opciones_movil(Opcion),
                  *p.sis.nucleo.opciones_movil(Opcion),
+                 *p.sis.socorro.opciones_movil(),
                  *_grupo_movil(visitas_amistad.opciones(p), "gente"),
                  *p.sis.metas.opciones_movil(Opcion),                   # tus metas de vida y los resúmenes (metas.py, issue 141)
                  *p.sis.familia_prota.opciones_movil(Opcion),           # tu madre, tus hermanos y tus primos (familia_prota.py, issue 141)

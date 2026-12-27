@@ -1665,6 +1665,7 @@ class Conduccion:
                     v.canal = None
                 continue
             obj = v.vel_obj
+            lateral = getattr(v, "lat_obj", 0.0)
             decidir = self._decidir_trafico
             if v.ardiendo >= 0:
                 obj = 0.0
@@ -1680,10 +1681,16 @@ class Conduccion:
                 if v.ia != "rutina":
                     continue
             elif v.ia == "trafico":
-                if self._obstaculo(v) or self._semaforo_rojo(v):
+                ayuda = self.sis.socorro.ayuda(v)
+                if ayuda == "desvio":
+                    decidir = self.sis.socorro.desvio
+                if ayuda == "apartarse":
+                    lateral = 2.0
+                    obj = min(4., obj)
+                if ayuda in ("hablar", "distancia") or self._obstaculo(v) or self._semaforo_rojo(v):
                     obj = 0.0
                     v.t_parado += dt
-                    if v.t_parado > 3 and self.t > v.t_claxon and __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 30 and self._obstaculo(v, 9):
+                    if not ayuda and v.t_parado > 3 and self.t > v.t_claxon and __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 30 and self._obstaculo(v, 9):
                         v.t_claxon = self.t + random.uniform(3, 6)
                         self.son(v.modelo.get("claxon", "claxon"), xy=(v.x, v.y), ref=8)
                 else:
@@ -1709,7 +1716,7 @@ class Conduccion:
             v.vel += max(-v.modelo["freno"] * self.factor_averia_frenos(v) * dt, min(v.modelo["acel"] * dt, obj - v.vel))
             antes_obstaculo = (v.x, v.y, v.dir, v.rumbo)
             if v.vel > 0.05:
-                self._mover_via(v, dt, getattr(v, "lat_obj", 0.0), decidir)
+                self._mover_via(v, dt, lateral, decidir)
             if trucos_obstaculos.vehiculo(self, v, antes_obstaculo[:2]):
                 v.dir, v.rumbo = antes_obstaculo[2:]
             RN.trayecto(self, v, *antes_obstaculo[:2], dt)

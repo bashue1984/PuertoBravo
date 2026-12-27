@@ -4,6 +4,7 @@ import math
 from . import combate_interiores as CI, equipo_especial, mundo, necesidades_npc as N
 from . import nucleo_estado as NE, vigilancia_bugs, justicia_npc, posesion_estado, espiritu_estado
 from . import seguimiento_remoto, trucos_armas, trucos_robo, traje_sigilo
+from . import programa_diario as PD
 from .entidades import Persona
 
 
@@ -127,12 +128,12 @@ class Visitas:
         p.personas.append(q)
         return q
 
-    def _invitar(self, l, escena=None):
+    def _invitar(self, l, escena=None, *, acto=False):
         p = self.p
         if not self._abierto(l):
             return
         candidatos = (q for q in p.personas if (escena is None or q not in escena.gente)
-                      and q.dist(l.x, l.y) <= (100 if escena else 5) and self._candidato(q))
+                      and q.dist(l.x, l.y) <= (100 if escena else 30 if acto else 5) and self._candidato(q))
         q = min(candidatos, key=lambda a: a.dist(l.x, l.y), default=None)
         if escena and (q is None or q.dist(l.x, l.y) > 10) and not self.rutas:
             q = self._peaton(l) or q
@@ -239,6 +240,13 @@ class Visitas:
         # Buscar solo las puertas cercanas; nunca inventar un destino en otra planta.
         puertas = [l for l in p.mundo.lugares.values() if math.dist((l.x, l.y), p.pos()) < 48
                    and CI.es_edificio(l)]
+        if p.cfg["vida_comunidades"]:
+            for l in puertas:
+                if PD.en_curso(p, l) and not any(r["lugar"] is l for r in self.rutas.values()):
+                    n = len(self.rutas)
+                    self._invitar(l, acto=True)
+                    if len(self.rutas) > n:
+                        return
         if puertas:
             self._invitar(puertas[self.turno_puerta % len(puertas)])
             self.turno_puerta += 1

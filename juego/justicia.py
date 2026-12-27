@@ -763,7 +763,8 @@ class Justicia:
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
         presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
-        return [actual for x in presos if (actual := IP.ficha(self, x)) is not None]
+        return [actual for x in presos if not IP.expediente(self, x["id"]).get("fuga_ayudada")
+                and (actual := IP.ficha(self, x)) is not None]
 
     def jus_contactos_vivos(self):
         return [x for ident in dict.fromkeys(self.jus()["contactos"])

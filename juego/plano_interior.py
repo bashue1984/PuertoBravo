@@ -4,7 +4,7 @@ import heapq
 import math
 
 from .i18n import tr
-from . import premisas_identidad as PI
+from . import premisas_identidad as PI, sanatorios_datos
 
 
 def _numero(n):
@@ -24,6 +24,8 @@ def cargar(p, l):
     if origen is None:
         return None
     filas = [d for d in filas if isinstance(d, dict) and d.get("lugar") == origen.id and d.get("mapa") == origen.mapa]
+    if not filas and origen is l and sanatorios_datos.es_centro(l):
+        filas = [sanatorios_datos.plano(l)]
     if len(filas) != 1:
         return None
     try:

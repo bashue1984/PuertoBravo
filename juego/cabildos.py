@@ -1,5 +1,6 @@
 """Conflictos locales persistentes. La coalición se elige por asunto, nunca por credo."""
-from . import testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
+from . import choques_cabildo, rondas_cabildo, testamento, conflictos_barrios as CB, espiritu_estado as E, posesion_estado, reloj_epocas as RE
+from . import comunidades, llamadas_comunidad
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
@@ -96,6 +97,8 @@ def _noticia(p, d, texto):
 def _fin(p, d, resultado):
     era, mid = RE.epoca(p), d["mapa"]
     _, _, a, b, acuerdo = causas(era)[d["caso"]]
+    if p.sis.cabildos.rondas.caso is d:
+        p.sis.cabildos.rondas.salir()
     d["activa"] = False
     d["resultado"] = resultado
     d["proxima"] = _marca(p) + 1440
@@ -169,12 +172,17 @@ def resolver(p, sello, accion):
         caso = d["serie"] % len(causas(era))
         d.update(serie=d["serie"] + 1, mapa=localizacion(p)[1], caso=caso, activa=True, guerra=False, tregua=False,
                  escuchados=[], dialogo_lectura=[], revision=d["revision"] + 1, ayuda=False, aviso=ahora + 1440, vence=ahora + 4320)
+        d["rondas"] = {}
+        d.pop("abuso_rondas", None)
         CB.preparar(p, d)
+        p.sis.cabildos.rondas.paso(d, era, 0.)
         return _noticia(p, d, causas(era)[caso][1])
     if isinstance(accion, tuple) and len(accion) == 2 and accion[0] == "ruta":
         return CB.marcar(p, d, accion[1])
     if not d.get("activa"):
         return ""
+    if isinstance(accion, tuple) and len(accion) == 2 and accion[0] == "ronda":
+        return p.sis.cabildos.rondas.marcar(d, era, accion[1])
     _, _, a, b, _ = causas(era)[d["caso"]]
     if accion in ("a", "b"):
         if accion in d["escuchados"]:
@@ -233,12 +241,29 @@ class Cabildos(Subsistema):
     nombre = "cabildos"
 
     def conectar(self, eventos):
+        self.rondas = rondas_cabildo.Rondas(self.p)
+        self.avisos_actos = {}
+        self.llamada = llamadas_comunidad.Llamada(self.p)
+        self.llamada.conectar(eventos)
+        eventos.escuchar("tiempo", self._calle)
+        eventos.escuchar("antes_cambiar_mapa", self.rondas.salir)
+        eventos.escuchar("antes_cambiar_vista_actor", self.rondas.salir)
+        eventos.escuchar("antes_guardar", self.rondas._bajas)
         eventos.escuchar("dia_nuevo", self._dia)
         eventos.escuchar("hora", self._hora)
         eventos.escuchar("pasar_horas", self._salto)
         eventos.escuchar("entra_lugar", self._llegada)
 
+    def _calle(self, minutos, dt):
+        if self.llamada.canal is not None and not self.llamada.vigente():
+            self.llamada.parar()
+        if dt > 0 and (self.rondas.caso or _estado(self.p)):
+            self.rondas.paso(consultar(self.p), RE.epoca(self.p), dt)
+
     def _hora(self, hora):
+        p = self.p
+        if p.cfg["vida_comunidades"] and hora == int(p.reloj // 60) and E.local(p):
+            comunidades.anunciar(self, p.lugar_cercano(12))
         if _estado(self.p):
             actualizar(self.p)
 
@@ -248,6 +273,8 @@ class Cabildos(Subsistema):
 
     def _llegada(self, lugar, tipo):
         p = self.p
+        if p.cfg["vida_comunidades"]:
+            comunidades.anunciar(self, p.lugares.get(lugar))
         if not _estado(p) or not CB.permitido(p):
             return
         d = consultar(p)
@@ -303,6 +330,7 @@ def menu(p):
                 titulo=titulo, estado=estado, h=_horas(d["vence"] - actual), historia=historia), ayuda=tr("Escucha a los grupos antes de decidir. El plazo sigue corriendo.")))
             if _valido(p):
                 libre = not d["guerra"] or d["tregua"]
+                filas.extend(p.sis.cabildos.rondas.rutas(d, era, fila))
                 for clave, grupo in (("a", a), ("b", b)):
                     if clave not in d["escuchados"]:
                         filas.append(fila(tr("Escuchar a {grupo}").format(grupo=grupo), clave,
@@ -338,6 +366,8 @@ def menu(p):
                                   tr("Dispones de un día para evitar una guerra de facciones y de tres para resolver el asunto. Escucha a ambos y ayuda a las familias para mediar.")))
         else:
             filas.append(Opcion(tr("Solo lectura. Para intervenir necesitas poder actuar y tener la política municipal con efectos."), ayuda=tr("Puedes consultar las decisiones aunque no puedas intervenir.")))
+        if E.local(p):
+            filas.append(choques_cabildo.opcion(p))
         filas.extend(CB.rutas(p, d, fila, _valido(p)))
         if d.get("pactos"):
             filas.append(Opcion(tr("Pactos entre barrios, {n}.").format(n=d["pactos"]),

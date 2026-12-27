@@ -66,6 +66,35 @@ class Amenazas:
             self._amen_voz_t = self.t
             self.decir(AJ.frase("frases_apuntan", direccion=self.direccion_txt(p.x, p.y)), canal="combate", prioridad="urgente")
 
+    def tecla_postura(self, ev, mayus, ctrl):
+        if self.j.veh:
+            if mayus:
+                self.alternar_cobertura()
+            else:
+                self.vc_tecla_x()                                # la manguera de los bomberos o el gancho de la grúa (vehiculos_calle.py)
+        elif getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+            if ctrl:
+                self.alternar_cobertura()
+            else:
+                self.alternar_postura(mayus)
+
+    def alternar_postura(self, tumbarse):
+        j = self.j
+        if self.cubierto:
+            self.dejar_cobertura(hablar=False)
+        if tumbarse:
+            j.agachado = False if j.tumbado else 2
+        else:
+            j.agachado = not j.agachado
+        if j.agachado:
+            self.amen_agacharse()
+        if j.tumbado:
+            self.son("agacharse", tono=0.65)
+            self.decir(tr("Cuerpo a tierra. Avanzas a ras del suelo."), True)
+        else:
+            self.son("agacharse" if j.agachado else "levantarse")
+            self.decir(tr("Te agachas.") if j.agachado else tr("Te levantas."), True)
+
     def amen_agacharse(self):
         """Te agachas (la X): si un golpe viene, cuenta como esquivarlo."""
         self._amen_esquiva_t = self.t

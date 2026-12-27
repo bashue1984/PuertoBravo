@@ -204,10 +204,10 @@ def textos(cfg, texto):
         puestas.append(n[:1].upper() + n[1:])
         return x.group(0)[:x.start("tecla") - x.start(0)] + f"\x00{len(puestas) - 1}\x00" + x.group(0)[x.end("tecla") - x.start(0):]
     patrones = (
-        r"\b(?:[Pp]uls(?:a|ar|as|ando|es|ada)|[Cc]on|[Uu]sa|[Mm]antén(?: pulsad[ao])?|[Tt]oca) (?:(?:la|el) )?(?:tecla )?(?:Mayúsculas (?:más |\+ )?(?:la )?)?" + tecla,
+        r"\b(?:[Pp]uls(?:a|ar|as|ando|es|ada)|[Cc]on|[Uu]sa|[Mm]antén(?: pulsad[ao])?|[Tt]oca) (?:(?:la|el) )?(?:tecla )?(?:(?:Mayúsculas|Control|Ctrl) (?:más |\+ )?(?:la )?)?" + tecla,
         r"\b(?:[Ll]a|[Ee]l) tecla " + tecla,
         r"(?<![\wáéíóúñ])(?:y|o|ni) (?:la )?" + tecla.replace(r"(?![\wáéíóúñ])", "") + r" para(?![\wáéíóúñ])",
-        r"\b(?:[Pp]ress(?:ing|es|ed)?|[Ww]ith|[Uu]se|[Hh]old(?:ing)?(?: down)?|[Tt]ap) (?:the )?(?:Shift (?:\+ |plus )?)?" + tecla,
+        r"\b(?:[Pp]ress(?:ing|es|ed)?|[Ww]ith|[Uu]se|[Hh]old(?:ing)?(?: down)?|[Tt]ap) (?:the )?(?:(?:Shift|Control|Ctrl) (?:\+ |plus )?)?" + tecla,
         r"\b[Tt]he " + tecla.replace(r"(?![\wáéíóúñ])", "") + r" key\b",
         r"(?<![\w])(?:and|or|nor) (?:the )?" + tecla.replace(r"(?![\wáéíóúñ])", "") + r"(?: key)? to(?![\w])",
     )

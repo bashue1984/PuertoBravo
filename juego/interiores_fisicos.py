@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import acceso_vehiculo, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros
+from . import acceso_vehiculo, plano_interior, necesidades_npc as N, ciclo_vida as C, encuentros, sanatorios
 from . import espiritu_estado, posesion_estado, nucleo_estado as NE, equipo_especial, premisas_identidad as PI, compra_actor as CA
 from .personal_interiores import Personal
 from .visitas_interiores import Visitas
@@ -207,6 +207,9 @@ class InterioresFisicos(Subsistema):
         # solo el recinto: sus empleados vivos se reconcilian en cada entrada.
         s._dependiente_fisico = self.personal.preparar(s.l, s.plano)
         s.actualizar_actores()
+        if sanatorios.es_centro(s.l):
+            self.p.decir(s.l.nombre + ". " + sanatorios.ayuda(), True)
+            return True
         self.p.decir(tr("Paseo libre en {lugar}. L enumera la puerta, las estanterías y el mostrador. Intro usa el punto cercano. "
                        "Las personas presentes conservan sus cuerpos y pertenencias. F1 explica los controles.").format(lugar=s.l.nombre), True)
         return True
@@ -233,7 +236,8 @@ class InterioresFisicos(Subsistema):
                 self._usar(s, punto)
         if punto is not None:
             opciones.append(Opcion(tr("Usar el punto cercano"), usar,
-                                   ayuda=tr("Usa la puerta, el mostrador o la estantería que está a tu alcance.")))
+                                   ayuda=sanatorios.ayuda() if sanatorios.es_centro(s.l)
+                                   else tr("Usa la puerta, el mostrador o la estantería que está a tu alcance.")))
         pantalla = Menu(p.app, tr("Puntos del interior"), opciones, espiritu=True)
         p.app.abrir(pantalla)
 
@@ -263,6 +267,8 @@ class InterioresFisicos(Subsistema):
         if not (CA.abierto(self.p, s) if poseido else self.abierto(s.l)):
             self.p.decir(tr("La tienda está cerrada. La salida sigue disponible."), True)
             return True
+        if sanatorios.es_centro(s.l):
+            return sanatorios.usar(self, s, punto)
         if punto["tipo"] == "estante":
             return self.compras.estante(s, punto)
         return self.compras.mostrador(s)
@@ -273,6 +279,9 @@ class InterioresFisicos(Subsistema):
         p, k = self.p, ev.key
         if k in (pygame.K_l, pygame.K_ESCAPE):
             self._puntos(s)
+            return True
+        if k == pygame.K_F1 and sanatorios.es_centro(s.l):
+            p.decir(sanatorios.ayuda(), True)
             return True
         if k == pygame.K_F1:
             p.decir(tr("Flechas para caminar con las preferencias de movimiento. L enumera los puntos y su rumbo. "

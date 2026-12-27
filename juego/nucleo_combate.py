@@ -6,7 +6,7 @@ import math
 import random
 
 from . import nucleo_estado as NE
-from .trucos_ajustes import AJ
+from .trucos_ajustes import AJ, umbral_espiritu
 from .entidades import Persona
 from .estado_infancia import activa as infancia_activa
 
@@ -63,7 +63,7 @@ def golpe(p, autor, victima, dano):
         return 0.0 if NE.unidos(p, autor, victima) else dano
     enemigo = hostil(p, autor, victima)
     if (enemigo and NE.compartido(p, autor, "espiritu_letal")
-            and p.truco_espiritu() >= AJ("espiritu_max")):
+            and p.truco_espiritu() >= umbral_espiritu()):
         return max(dano, getattr(victima, "salud", 0) + 1)
     return dano
 
