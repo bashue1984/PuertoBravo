@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Włócznia Świtu",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Skupia światło gwiazdy w bezgłośnym impulsie. Oddaje pojedyncze, celne i silne strzały na odległość do 120 metrów.",
+    "Repetidor de Nébula": "Miotacz Mgławicy",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Przytrzymaj przycisk strzału, by wystrzelić serię impulsów plazmy na odległość do 36 metrów. Bez tłumika strzały są słyszalne.",
+    "pulso|pulsos": "impuls|impulsów",
+    "Pulsos en reserva para {nombre}: {n}.": "{nombre} ma teraz w zapasie {n} impulsów.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "Kup broń {nombre} z zapasem {n} impulsów za {precio} euro",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "Kup {n} impulsów do broni {nombre} za {precio} euro. Obecny zapas wynosi {reserva}."
+  }
+}

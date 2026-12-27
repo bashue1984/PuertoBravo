@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "Chương trình phát sóng của Hội đồng Aurora. Dùng mũi tên trái và phải để chuyển chương trình. Nhấn Enter hoặc dấu chấm để cập nhật bản tin. Thế giới trong trò chơi vẫn tiếp diễn. Nhấn Escape hoặc Backspace để tắt máy thu.",
+    "Televisión Aurora": "Truyền hình Aurora",
+    "Radio Aurora": "Đài phát thanh Aurora",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "Bản tin từ {lugar}. Ngày {dia}, lúc {hora}. Số vệ binh Aurora trên đường phố, {n}.",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "Tần số cứu hộ. Số vụ cứu hộ, {rescates}. Số lần giao hàng cho phòng thí nghiệm, {entregas}. Mức độ tin tưởng bạn, {confianza}.",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "Nhật ký phi hành đoàn. Số vụ cứu hộ đã ghi nhận, {rescates}. Số ca hỗ trợ, {n}.",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "Tiếng nói Hội đồng Aurora. Số ca bạn đã tình nguyện phục vụ cộng đồng, {n}.",
+    "La última jornada se dedicó a la salud.": "Ca gần nhất của bạn là ở bộ phận y tế.",
+    "La última jornada se dedicó al taller.": "Ca gần nhất của bạn là ở xưởng.",
+    "La última jornada se dedicó al archivo.": "Ca gần nhất của bạn là ở kho lưu trữ.",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "Từ bầu trời {lugar}, lúc {hora}. Số tàu của Hội đồng trong khu vực, {total}. Số tàu đang bay, {vuelo}.",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "Trong phòng họp của Hội đồng Aurora. Mức độ tin tưởng bạn, {confianza}. Số thành viên phi hành đoàn trong nhóm nòng cốt của bạn, {miembros}. Số người đang hộ tống, {escoltas}."
+  }
+}

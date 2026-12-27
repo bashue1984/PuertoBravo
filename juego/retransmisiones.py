@@ -247,7 +247,8 @@ def menu(p):
     ayuda = tr("Escucha los sucesos reales del mapa actual mientras el mundo sigue funcionando. No cambia tu posición. Escape apaga; H distingue los informes anteriores del directo.")
     p.app.abrir(Menu(p.app, tr("Televisión y radio en directo"), [
         Opcion(tr("Televisión en directo en el móvil"), lambda: abrir(p, tr("Televisión del móvil")), ayuda=ayuda),
-        Opcion(tr("Radio en directo en el móvil"), lambda: abrir(p, tr("Radio del móvil")), ayuda=ayuda)]))
+        Opcion(tr("Radio en directo en el móvil"), lambda: abrir(p, tr("Radio del móvil")), ayuda=ayuda)]
+        + p.sis.emisoras_locales.opciones_aurora()))
 
 
 def opciones_movil(p, Opcion=Opcion):

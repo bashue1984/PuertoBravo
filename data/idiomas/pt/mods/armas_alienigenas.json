@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Lança da Aurora",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Concentra a luz de uma estrela num pulso silencioso. Dispara um tiro preciso e potente de cada vez, com alcance de até 120 metros.",
+    "Repetidor de Nébula": "Repetidor de Nebulosa",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Mantenha o botão de disparo pressionado para lançar pulsos de plasma a até 36 metros. Sem silenciador, os disparos são audíveis.",
+    "pulso|pulsos": "pulso|pulsos",
+    "Pulsos en reserva para {nombre}: {n}.": "Pulsos na reserva de {nombre}, agora {n}.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "Comprar {nombre} com {n} pulsos de reserva por {precio} euros",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "Comprar {n} pulsos para {nombre} por {precio} euros. Você tem {reserva} na reserva."
+  }
+}

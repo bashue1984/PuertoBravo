@@ -2,10 +2,11 @@
 import json
 
 import pygame
+import pytest
 
-from juego import air_services, nave_alienigena as N, vuelo
+from juego import air_services, alianza_alienigena as A, nave_alienigena as N, vuelo
 from pruebas.test_171_calle import _al_descubierto
-from pruebas.test_182_trucos import _partida
+from pruebas.test_182_trucos import _partida, _elegir
 
 
 def _campo(robot):
@@ -72,3 +73,92 @@ def test_una_sola_nave_entre_calle_hangar_y_otras_localidades(robot):
     q.quitar_vehiculo(w)
     assert any(d["modelo"] == N.ID for d in q.mis_lejos)
     assert N.entregar(q, True)[0] is None
+
+
+def _con_aliados(robot):
+    p = _campo(robot)
+    x, y = p.pos()
+    A.conversion(p)
+    assert not N.opciones_flota(p)
+    assert N.entregar(p, True, N.PLATILLO)[0] is None
+    l = p.lugares["mirador_puerto"]
+    p.teletransportar(l.x, l.y)
+    assert A.rescatar(p, l.id)
+    p.teletransportar(x, y)
+    p.app.pila[:] = [p]
+    assert len(N.opciones_flota(p)) == 3
+    return p
+
+
+@pytest.mark.parametrize("modelo, texto, pista", [
+    (N.PLATILLO, "Pedir el platillo volante Centella", False),
+    (N.LANZADERA, "Pedir la lanzadera Horizonte", True),
+])
+def test_flota_despegue_y_carga_con_perfiles_propios(robot, modelo, texto, pista):
+    p = _con_aliados(robot)
+    A.menu(p)
+    _elegir(robot, texto)
+    v, = p.mis_vivos()
+    assert v.modelo["id"] == modelo and v.modelo is p.modelos[modelo]
+    assert not set(N.FLOTA).intersection(p.modelos.keys())
+    assert not set(N.FLOTA).intersection(m["id"] for m in p.datos["vehiculos"])
+    perfil = vuelo.aeronave(v.modelo)
+    assert perfil["pista"] is pista
+    assert air_services.network_model_id(p, v) == ("avioneta" if pista else "helicoptero")
+    if pista:
+        assert perfil["autonomia"] > 1000 and perfil["techo"] > 3000
+    else:
+        assert perfil["ascenso"] > 20 and perfil["crucero"] > 400
+    robot.tecla(pygame.K_f)
+    assert p.j.veh is v and not v.motor_apagado
+    robot.tecla(pygame.K_d)
+    robot.frames(1)
+    assert v.fase == "despegue" and v.alt > 0
+    robot.app.empezar_partida(json.loads(json.dumps(p.a_dict())))
+    q = robot.p
+    w = q.j.veh
+    assert q.es_mio(w) and w.modelo["id"] == modelo and vuelo.aeronave(w.modelo) == perfil
+    assert q.j.comunidad.nucleo["naves_recibidas"] == [modelo]
+    antes = w.alt
+    robot.frames(1)
+    assert w.alt > antes
+
+
+def test_un_regalo_por_modelo_incluso_despues_de_perderlo_y_recargar(robot, monkeypatch):
+    p = _con_aliados(robot)
+    with monkeypatch.context() as m:
+        m.setattr(p, "hacer_mio", lambda *args, **kw: False)
+        assert N.entregar(p, True, N.PLATILLO)[0] is None
+    assert not p.vehiculos and "naves_recibidas" not in p.j.comunidad.nucleo
+    for modelo in N.FLOTA:
+        v, _ = N.entregar(p, True, modelo)
+        assert v in p.mis_vivos()
+        assert N.entregar(p, True, modelo)[0] is None
+        p.quitar_vehiculo(v)
+        assert N.entregar(p, True, modelo)[0] is None
+    assert not p.vehiculos
+    robot.app.empezar_partida(json.loads(json.dumps(p.a_dict())))
+    q = robot.p
+    assert q.j.comunidad.nucleo["naves_recibidas"] == list(N.FLOTA)
+    for modelo in N.FLOTA:
+        assert N.entregar(q, True, modelo)[0] is None
+    assert not q.mis_vivos()
+
+
+def test_pedido_caducado_o_sin_confianza_no_genera_naves_y_la_aurora_sigue_disponible(robot):
+    p = _con_aliados(robot)
+    a = A.estado(p)
+    A.menu(p)
+    anterior = next(o for o in p.app.pila[-1].opciones if o.texto.startswith("Pedir el platillo volante"))
+    a["confianza"] = 50
+    _elegir(robot, "Pedir el platillo volante")
+    assert not p.mis_vivos()
+    a["confianza"] = 100
+    anterior.accion()
+    assert not p.mis_vivos()
+    a["confianza"] = 50
+    assert [o.texto for o in N.opciones_flota(p)] == ["Pedir la nave Aurora"]
+    assert N.entregar(p, True, N.LANZADERA)[0] is None
+    assert N.entregar(p, True, N.ID)[0] is not None
+    a["miembros"].clear()
+    assert not N.opciones_flota(p)

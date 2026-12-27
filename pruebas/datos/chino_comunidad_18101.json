@@ -5597,12 +5597,12 @@
   "id": "community-next-unreleased",
   "version": "1.8.10.1",
   "apartados": 0,
-  "parrafos": 11,
+  "parrafos": 12,
   "cantidad_puntos": 0,
   "bloques_revisados": {
-   "en": "d72fb795050ae5c65c63f2a8ab728703d16d8ef496123d48d5f944d65586aa15",
-   "es": "c39219ca7067f38ce26fe447a04d568d11724a11e2917ee138c629f222716504",
-   "zh": "a20566329dfce75dcaac4ea24700e05800c4bcec59346020c5858d85d7c028b0"
+   "en": "6b43622f4f0941957325d89ecd2ee3b01358d6291d3ffda12c50070ee3c21e75",
+   "es": "1a597143fa7b96a8ff05fdaab3fe6977c2fbf1ab23e57a66178e304899ca481c",
+   "zh": "71163dd3c132939f4daadde434e28a0788929a36dd19e914f73c904364ccdd01"
   }
  },
  "historial_novedades_1857": {

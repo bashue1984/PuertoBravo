@@ -9,6 +9,7 @@ juegos de la consola tienen sus teclas (ayuda.TECLAS_CONSOLA). La lógica está 
 """
 from .i18n import tr
 from . import alivio_actividades as AA
+from . import emisiones_alienigenas
 from .formato import euros as _euros
 import random
 
@@ -421,7 +422,7 @@ def salon(p, interior):
     l = interior.l
     sofa = "sofa" in interior.muebles
     pers = _companero(p, l)
-    if not V.CANALES and not V.JUEGOS:
+    if not V.CANALES and not V.JUEGOS and not emisiones_alienigenas.opciones(p, "salon", l):
         interior._tele()
         return
 
@@ -430,6 +431,7 @@ def salon(p, interior):
         for cn in V.CANALES:
             lista.append(Opcion(tr("{n}: {d}").format(n=cn["nombre"], d=cn.get("desc", "")).rstrip(": "), (lambda cn=cn: canal(p, l, cn, pers, sofa)),
                                 ayuda=_ayuda_canal(cn)))
+        lista += emisiones_alienigenas.opciones(p, "salon", l)
         d = p.vp()
         if d["consola"]:
             lista.append(Opcion(tr("Jugar a la consola"), lambda: menu_consola(p, l, pers), ayuda=tr("Tus juegos, de oído. Media hora que sube el ánimo.")))

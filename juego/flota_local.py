@@ -129,7 +129,7 @@ class Catalogo(dict):
     def __init__(self, modelos=(), *, nombres=None):
         super().__init__(modelos)
         self.nombres = nombres or {}
-        self._nave = None
+        self._naves = {}
 
     def etiquetas(self, familia):
         """Las etiquetas son ligeras. Solo se crea el modelo al elegirlo o restaurarlo."""
@@ -140,11 +140,11 @@ class Catalogo(dict):
         return sorted(disponibles, key=lambda x: (x[1].casefold(), x[0]))
 
     def _respaldo(self, ident):
-        # La nave se restaura por su ID sin añadirla a tiendas, fábricas o tráfico.
-        if ident == nave_alienigena.ID:
-            if self._nave is None:
-                self._nave = nave_alienigena.modelo()
-            return self._nave
+        # Las naves se restauran por su ID sin añadirlas a tiendas, fábricas o tráfico.
+        if ident in nave_alienigena.FLOTA:
+            if ident not in self._naves:
+                self._naves[ident] = nave_alienigena.modelo(ident)
+            return self._naves[ident]
         if isinstance(ident, str):
             familia, _, slug = ident.partition("__")
             if familia in TIPOS and SLUG.fullmatch(slug):

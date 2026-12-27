@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Emisión de la Asamblea de la Aurora. Las flechas izquierda y derecha cambian de programa. Intro o punto actualizan el informe. El mundo sigue su curso. Escape o retroceso apagan el receptor.": "Передача Собрания «Авроры». Стрелки влево и вправо переключают программы. Enter или точка обновляет сводку. Жизнь в игровом мире продолжается. Escape или Backspace выключает приёмник.",
+    "Televisión Aurora": "Телевидение «Аврора»",
+    "Radio Aurora": "Радио «Аврора»",
+    "Boletín de {lugar}. Día {dia}, {hora}. Efectivos de la guardia de la Aurora en la calle, {n}.": "Местные новости. {lugar}. День {dia}, время {hora}. Стражей «Авроры» на улицах, {n}.",
+    "Frecuencia de rescate. Rescates, {rescates}. Entregas al laboratorio, {entregas}. Confianza en ti, {confianza}.": "Спасательная частота. Спасательных операций, {rescates}. Доставок в лабораторию, {entregas}. Доверие к тебе, {confianza}.",
+    "Crónica de la tripulación. Rescates registrados, {rescates}. Jornadas de apoyo, {n}.": "Журнал экипажа. Зарегистрированных спасательных операций, {rescates}. Добровольных смен, {n}.",
+    "Voces de la Asamblea de la Aurora. Jornadas que has dedicado a la comunidad, {n}.": "Голоса Собрания «Авроры». Твои добровольные смены на благо сообщества, {n}.",
+    "La última jornada se dedicó a la salud.": "Твоя последняя смена прошла в медицинском отделении.",
+    "La última jornada se dedicó al taller.": "Твоя последняя смена прошла в мастерской.",
+    "La última jornada se dedicó al archivo.": "Твоя последняя смена прошла в архиве.",
+    "Desde el cielo de {lugar}, a las {hora}. Naves de la Asamblea en la zona, {total}. En vuelo, {vuelo}.": "Вид с неба. {lugar}, время {hora}. Кораблей Собрания в этом районе, {total}. В полёте, {vuelo}.",
+    "En la sala de la Asamblea de la Aurora. Confianza en ti, {confianza}. Tripulantes en tu núcleo leal, {miembros}. De escolta, {escoltas}.": "В зале Собрания «Авроры». Доверие к тебе, {confianza}. Членов экипажа в ядре твоей банды, {miembros}. В сопровождении, {escoltas}."
+  }
+}

@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import equipo_especial, traje_sigilo
+from . import asamblea_aurora, equipo_especial, traje_sigilo
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones
 from . import menus_trucos, trucos_robo
@@ -147,6 +147,7 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
+        lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
             lista.append(Opcion(tr("Radio y televisión"), lambda: multimedia(p),

@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Thương Bình Minh",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Hội tụ ánh sao thành một xung không tiếng động. Bắn từng phát mạnh và chính xác ở cự ly tối đa 120 mét.",
+    "Repetidor de Nébula": "Súng liên thanh Tinh Vân",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Giữ phím bắn để phóng liên tiếp các xung plasma ở cự ly tối đa 36 mét. Người khác sẽ nghe thấy tiếng súng nếu bạn không lắp bộ giảm thanh.",
+    "pulso|pulsos": "xung|xung",
+    "Pulsos en reserva para {nombre}: {n}.": "{nombre} hiện có {n} xung dự trữ.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "Mua {nombre} kèm {n} xung dự trữ với giá {precio} euro",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "Mua {n} xung cho {nombre} với giá {precio} euro. Hiện còn {reserva} xung dự trữ."
+  }
+}

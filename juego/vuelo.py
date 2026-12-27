@@ -30,7 +30,7 @@ from . import agua_libre
 from . import misvehiculos
 from . import vuelo_libre
 from . import hiperimpulso
-from . import air_services
+from . import air_services, nave_alienigena
 from . import trucos_robo
 from . import calle
 from . import trucos_trabajos
@@ -149,6 +149,8 @@ def configurar(datos):
 def aeronave(modelo):
     """Cómo vuela un modelo: lo que digan los datos o, si no está, algo razonable sacado de su velocidad."""
     a = AERONAVES.get(modelo.get("id"))
+    if not a and modelo.get("familia_local") == modelo.get("id"):
+        a = nave_alienigena.PERFILES.get(modelo.get("id"))
     if not a and modelo.get("familia_local") in AERONAVES:
         a = dict(AERONAVES[modelo["familia_local"]], id=modelo["id"])
     if a:
