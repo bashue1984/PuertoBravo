@@ -44,7 +44,7 @@ from . import combustible, baterias_truco
 from . import direccion_negocios as DN
 from . import vehicle_conversion, seleccion_robo, epocas
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
-from . import pacifismo
+from . import pacifismo, acompanantes_comunidad
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -103,6 +103,10 @@ TIPOS = {
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
     "excluir_placas": (I, "solo"),
+    "trabajar_buscado": (I, "solo"),
+    "omitir_despiste": (I, "solo"),
+    "teletransporte_acompanantes": (I, "solo"),
+    "laboratorio_ultra": (I, "solo"),
     # salud, cuerpo y habilidades
     "curar": (A, "servidor"), "llenar_necesidades": (A, "servidor"), "invencible": (I, "personaje"), "sin_necesidades": (I, "servidor"), "sin_suciedad": (I, "solo"),
     "concentracion_infinita": (I, "solo"), "espiritu_vampiro": (I, "amigos"), "espiritu_letal": (I, "amigos"), "crecer_con_bajas": (I, "amigos"),
@@ -160,7 +164,7 @@ TRUCOS_OFENSIVOS = frozenset((
     "minas", "minas_vehiculos", "minas_teletransporte", "obstaculos_jugador",
     "colocar_pinchos", "colocar_barrera", "explotar_fijado", "eliminar_hostiles",
     "hacer_mio", "vender_vehiculo", "convertir_vehiculo", "limpiar_robados",
-    "despejar_civiles", "limpiar_trafico", "plaga_instantanea", "envejecimiento_instantaneo",
+    "despejar_civiles", "limpiar_trafico", "laboratorio_ultra", "plaga_instantanea", "envejecimiento_instantaneo",
     "conquistar_barrio", "conquistar_todos", "llamar_banda",
 ))
 DONDE = ("solo", "amigos", "personaje", "servidor")
@@ -689,11 +693,15 @@ class Trucos:
             o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
-        pacifico = pacifismo.activo(self)
-        if pacifico and not self._vehiculo_autorizado(o):
-            return pacifismo.avisar(self)
         if self.sis.rutinas_vehiculos.rechazar(o):
             return True
+        # La F a distancia también pide la llave o propone el turno antes de tocar el vehículo.
+        if self.sis.vehiculo_puerta.al_entrar(o):
+            return True
+        pacifico = pacifismo.activo(self)
+        autorizado = self._vehiculo_autorizado(o)
+        if pacifico and not autorizado:
+            return pacifismo.avisar(self)
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
         self.sis.rutinas_vehiculos.desembarcar(o)
@@ -704,9 +712,10 @@ class Trucos:
         self.j.x, self.j.y = self.mundo.punto_libre(o.x, o.y)
         self.objetivo = None
         self.son("teletransporte", cat="interfaz")
-        self._subir(o, not pacifico and not self.es_mio(o))
+        self._subir(o, not autorizado and not self.es_mio(o))
         self.trucos_usar()
-        self.decir(tr("Te subes a {nombre}.").format(nombre=o.nombre), True)
+        aviso = acompanantes_comunidad.reunir(self) if self.j.veh is o else ""
+        self.decir(tr("Te subes a {nombre}.").format(nombre=o.nombre) + aviso, True)
         return True
 
     def truco_en_vehiculo_al_sitio(self):
@@ -879,7 +888,7 @@ def _ir_al_objetivo(p):
     p.son("teletransporte", cat="interfaz")
     p.cruce_act = p.mundo.cruce(*p.pos())
     p.lugar_act = p.lugar_cercano(7)
-    return tr("Apareces en {nombre}.").format(nombre=nombre)
+    return tr("Apareces en {nombre}.").format(nombre=nombre) + acompanantes_comunidad.reunir(p)
 
 
 # ====================================================================== las acciones al momento

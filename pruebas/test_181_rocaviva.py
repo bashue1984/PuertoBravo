@@ -239,6 +239,30 @@ def test_cada_rama_se_juega_y_llega_a_su_final(robot, bando, leal, carta, final)
     assert p.decisiones["_final"]["mision"] == final
 
 
+def test_la_carrera_opcional_indica_la_mision_pendiente_sin_tocar_la_ruta(robot, monkeypatch):
+    p = robot.nueva_partida()
+    p.completadas.extend(["m01", "rv01", "rv02", "rvs1"])
+    mensajes = []
+    monkeypatch.setattr(p, "decir", mensajes.append)
+    antes = list(p.completadas), p.gps, p.mision
+    p.eventos.emitir("mision_completada", ident="rvs2")
+    assert not mensajes
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert len(mensajes) == 1 and "La inspectora" in mensajes[0] and "Comisaría de Rocaviva" in mensajes[0]
+    assert "Misiones disponibles" in mensajes[0] and (p.completadas, p.gps, p.mision) == antes
+    mensajes.clear()
+    p.completadas.extend(TRONCO[2:])
+    p.decisiones["rv_bando"] = {"opcion": 1}
+    p.completadas.extend(RAMAS[1])
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert len(mensajes) == 1 and _mision(p, "rv09")["titulo"] in mensajes[0]
+    assert p.lugares["bar_gaviota"].nombre in mensajes[0]
+    mensajes.clear()
+    p.completadas.extend(["rv09", "rv10", "rv11", *FINALES])
+    p.eventos.emitir("mision_completada", ident="rvs1")
+    assert not mensajes
+
+
 def test_las_demas_misiones_se_pueden_empezar(robot):
     p = robot.nueva_partida()
     p.cfg["sucesos"] = False

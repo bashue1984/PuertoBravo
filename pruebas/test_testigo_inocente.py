@@ -29,6 +29,9 @@ def test_explosion_de_tercero_junto_a_un_testigo_inmovil(robot, monkeypatch, his
     p.personas = [autor, victima, Persona("policia", x + 2, y, "Testigo")]
     avisos = []
     monkeypatch.setattr(caos, "_conciencia", lambda p: avisos.append(True))
+    monkeypatch.setattr(p, "pd_en_golpe", lambda: True)
+    monkeypatch.setattr(p, "_agentes_cerca", lambda radio: True)
+    monkeypatch.setattr(p, "pd_escalar", avisos.append)
     monkeypatch.setattr(J, "observado", lambda *args: True)
     antes = _historial(p)
     p._estallar(dict(x=victima.x, y=victima.y, radio=3., dano=15., jugador=False,

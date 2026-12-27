@@ -184,7 +184,7 @@ class Vida:
             self.app.son("error")
             self.decir(tr("Hoy ya has trabajado una jornada. Vuelve mañana."), True)
             return
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote no te contratan."), True)
             return
@@ -208,7 +208,7 @@ class Vida:
             self.app.son("error")
             self.decir(tr("Hoy ya has trabajado una jornada. Vuelve mañana."), True)
             return
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote no te contratan."), True)
             return

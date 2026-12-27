@@ -43,7 +43,7 @@ def laboratorio(robot, p, minijuego=False):
     p.j.material = 1
     p.cfg["minijuego_laboratorio"] = minijuego
     ops = L.opciones_casa(p, l, Menu, Opcion)
-    assert len(ops) == 1
+    assert [o.texto for o in ops] == ["Entrar en el laboratorio", "Desmontar el laboratorio"]
     ops[0].accion()
     assert isinstance(p.app.pila[-1], Menu)
     _elegir(robot, "Fabricar láudano")

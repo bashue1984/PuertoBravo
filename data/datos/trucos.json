@@ -1346,6 +1346,14 @@
       "ayuda": "El reloj sigue funcionando y vuelve a empezar al llegar a medianoche, pero la fecha y los sucesos diarios no cambian. También al estudiar, dormir, viajar o hacer pasar horas. La lotería mantiene el mismo sorteo, número y bote; puedes comprar para ese sorteo aunque ya conozcas el resultado. No se repiten cobros, sueldos ni vencimientos diarios. Al quitarlo, la próxima medianoche avanza al día siguiente. Solo sin conexión."
     },
     {
+      "id": "teletransporte_acompanantes",
+      "categoria": "mundo",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Teletransportar acompañantes contigo",
+      "ayuda": "Cuando te teletransportas, las personas que ya te acompañan llegan contigo. Los objetivos de seguimiento permanecen donde están. Solo sin conexión."
+    },
+    {
       "id": "practicar_al_perder",
       "categoria": "salud",
       "tipo": "interruptor",
@@ -1360,6 +1368,22 @@
       "donde": "solo",
       "nombre": "Entrar en los recintos de la justicia",
       "ayuda": "Permite entrar y salir de los recintos existentes de comisarías, juzgados y la prisión sin crear una detención ni una condena. No borra causas ni abre zonas nuevas del mapa. Solo sin conexión."
+    },
+    {
+      "id": "trabajar_buscado",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Trabajar y disputar barrios con la policía detrás",
+      "ayuda": "Puedes empezar y continuar trabajos o guerras de barrio aunque te persigan. Siguen vigentes los demás requisitos y la policía puede detenerte. Solo sin conexión."
+    },
+    {
+      "id": "omitir_despiste",
+      "categoria": "policia",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Omitir la huida de la policía en misiones",
+      "ayuda": "Solo omite el paso de despistar a la policía. Conservas tus estrellas y debes cumplir los demás objetivos. Entregar un vehículo de misión intacto durante una persecución añade un 25 % de la paga base. Solo sin conexión."
     },
     {
       "id": "robar_agresores",
@@ -1528,6 +1552,14 @@
       "donde": "solo",
       "nombre": "Tus negocios: precios bajos y horario ampliado",
       "ayuda": "Todos tus negocios, incluidos los que compres después, usan los precios más bajos y el horario más largo mientras esté puesto. Pueden abrir más horas sin contratar empleados nuevos. Se mantienen los sueldos, gastos y demás reglas. Solo sin conexión."
+    },
+    {
+      "id": "laboratorio_ultra",
+      "categoria": "propiedades",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Laboratorio de calidad ultra",
+      "ayuda": "Las nuevas tandas de tu laboratorio son de calidad ultra y se venden al doble del precio normal. Solo sin conexión."
     },
     {
       "id": "detonar_vehiculo_al_tocar",

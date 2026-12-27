@@ -515,6 +515,30 @@
         "Mi vecino del cuarto pone la música a las tantas. ¿Eso es legal?",
         "Un saludo a mi madre, que me está escuchando."
       ],
+      "frases_respuesta_delitos": [
+        "Gracias, {nombre}. ¿Alguien más del barrio vio lo que pasó?"
+      ],
+      "frases_respuesta_tiroteo": [
+        "Te entiendo, {nombre}. Nadie debería acostumbrarse a oír disparos."
+      ],
+      "frases_respuesta_tiempo": [
+        "A ver si aciertan con el próximo parte, {nombre}."
+      ],
+      "frases_respuesta_fiesta": [
+        "La fiesta siempre da que hablar, {nombre}. ¿Quién va este año?"
+      ],
+      "frases_respuesta_fama_alta": [
+        "Corren muchos rumores, {nombre}. ¿Qué sabemos de primera mano?"
+      ],
+      "frases_respuesta_fama_baja": [
+        "Una noche tranquila también es buena noticia, {nombre}."
+      ],
+      "frases_respuesta_prestigio_alto": [
+        "Gracias por contarlo, {nombre}. Da gusto oír que los vecinos se ayudan."
+      ],
+      "frases_respuesta_generico": [
+        "Gracias por llamar, {nombre}. ¿Qué opinan los demás?"
+      ],
       "frases_tu_llamada": [
         "Tenemos otra llamada. Buenas noches, estás en el aire.",
         "Una llamada más antes de la pausa. Adelante, te escuchamos."

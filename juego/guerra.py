@@ -197,7 +197,7 @@ class Guerra:
             return tr("Durante una misión no: termínala o abandónala antes.")
         if self.trabajo or self.de_servicio():
             return tr("Mientras trabajas no: termina el servicio antes.")
-        if self.j.estrellas:
+        if self.j.estrellas and not self.truco("trabajar_buscado"):
             return tr("Con la policía buscándote no acude nadie: despístala antes.")
         if self.t < self.t_guerra_enfria:
             return tr('Acabas de salir de una. Espera {v} segundos y vuelve a intentarlo.').format(v=(int(self.t_guerra_enfria - self.t) + 1))

@@ -4,7 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
-from . import seleccion_robo, pacifismo
+from . import seleccion_robo, pacifismo, acompanantes_comunidad
 from .vehicle_values import FALLBACK_EUROS, REFERENCE_EUROS
 
 
@@ -267,6 +267,7 @@ def _teletransportar_viaje(p, pantalla):
     else:
         p.decir(tr("No tienes nada fijado con la Q ni ningún destino en el GPS."), True)
         return
+    acompanantes_comunidad.reunir(p)
     p.trucos_usar()
 
 

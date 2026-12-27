@@ -7425,7 +7425,6 @@
         "loteria",
         "empenos",
         "joyeria",
-        "concesionario",
         "pesca"
       ]
     },
@@ -7494,6 +7493,15 @@
         "sede_banda",
         "base_rival"
       ]
+    },
+    {
+      "id": "concesionarios",
+      "nombre": "Concesionarios de vehículos",
+      "orden": 200,
+      "tipos": [
+        "concesionario"
+      ],
+      "ocultar_vacia": true
     },
     {
       "id": "otros",

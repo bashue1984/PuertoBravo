@@ -495,7 +495,8 @@ class Compra:
         aviso = ""
         if origen.get("generacion", 0) > 0:
             aviso = tr(", procedencia delictiva") if origen.get("modo") == "criminal" else tr(", procedencia legítima")
-        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + (tr(", envenenada") if CL.envenenado(lote) else "") + aviso
+        marca = tr(", maldición brava") if CL.maldita(lote) else tr(", envenenada") if CL.envenenado(lote) else ""
+        return f"{info['nombre']}, {_cuantos(n, *info['unidad'])}, {self.cad_txt(lote)}" + marca + aviso
 
     def _sanear(self, lotes):
         """Quita lo que ya no existe (un producto de un mod que no está) y lo que se ha quedado a cero."""
@@ -738,7 +739,8 @@ class Compra:
     # ================================================================== cocinar
     def _lotes_buenos(self, casa):
         """Lo que se puede usar para cocinar en una casa: lo guardado en ella y lo que traes, sin lo caducado."""
-        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista if not x.get("plato") and not CL.envenenado(x) and not (int(x.get("cad") or 0) and self.dia > int(x["cad"]))]
+        return [(lista, x) for lista in (self.despensa(casa), self.encima()) for x in lista
+                if not x.get("plato") and not CL.alterada(x) and not CL.caducado(self, x)]
 
     def receta_falta(self, casa, r):
         """Los nombres de los ingredientes que faltan para una receta. Lista vacía: se puede hacer."""

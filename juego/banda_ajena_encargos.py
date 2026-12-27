@@ -28,7 +28,7 @@ def motivo_calle(s):
     p = s.p
     if p.mision or p.trabajo or getattr(p, "guerra", None) or getattr(p, "golpe", None):
         return tr("Termina antes lo que tienes entre manos.")
-    if p.j.estrellas:
+    if p.j.estrellas and not p.truco("trabajar_buscado"):
         return tr("Con la policía detrás no es momento.")
     if p.mundo.tipo in ("mar", "recinto", "isla") or not p.hay_destinos():
         return tr("Aquí no hay encargos: hace falta estar en un pueblo o en una ciudad.")

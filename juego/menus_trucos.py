@@ -20,7 +20,7 @@ from . import trucos_tiempo
 from . import tienda_portatil
 from . import guardar_escaso
 from . import mochila
-from . import world_news, epocas, pacifismo
+from . import world_news, epocas, pacifismo, acompanantes_comunidad
 
 
 # ====================================================================== Opciones
@@ -620,7 +620,7 @@ def _ir_a_lugar(p, t):
                 p.teletransportar(l.x, l.y)
         p.son("teletransporte", cat="interfaz")
         p.trucos_usar()
-        p.decir(tr("Apareces en {nombre}.").format(nombre=l.nombre), True)
+        p.decir(tr("Apareces en {nombre}.").format(nombre=l.nombre) + acompanantes_comunidad.reunir(p), True)
     mj.lista_lugares(p, ir, tr("Ir al momento: elige un lugar"))
 
 
@@ -791,6 +791,7 @@ def _provocar_suceso(p, t):
             p.j.arma = "pistola"
         cerrar_todo()
         p.teletransportar(l.x, l.y)
+        acompanantes_comunidad.reunir(p)
         p.trucos_usar()
         p.atracar_local(l)
 
@@ -809,6 +810,7 @@ def _provocar_suceso(p, t):
             p.j.arma = "pistola"
         cerrar_todo()
         p.teletransportar(l.x, l.y)
+        acompanantes_comunidad.reunir(p)
         p.trucos_usar()
         p.empezar_atraco_banco(l)
 

@@ -10,6 +10,7 @@ protección del campo (riesgos_campo.py), la cesta de lo que te llevas a casa (d
 Así ninguno añade su propia entrada a la cooperativa ni al móvil."""
 from .i18n import tr
 from .menus import Menu, Opcion
+from . import botanica_comunidad
 
 
 def tiene_granja(p):
@@ -23,6 +24,8 @@ def opciones(p, refrescar=lambda: None):
         f = getattr(s, "opciones_granja", None)
         if f is not None:
             ops += list(f(Opcion, refrescar) or [])
+    if tiene_granja(p):
+        ops.extend(botanica_comunidad.opciones(p))
     return ops
 
 

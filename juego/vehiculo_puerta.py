@@ -63,7 +63,7 @@ class VehiculoPuerta(Subsistema):
             p.decir(AJ.frase("frases_llave_negocio", lugar=l.nombre), True)
             return False
         mo = p.vehiculo_oficio_del_lugar(l)
-        if modo != "si" or mo is None or mo["id"] != v.modelo.get("id") or p.mision or p.trabajo or p.j.estrellas:
+        if modo != "si" or mo is None or mo["id"] != v.modelo.get("id") or p.mision or p.trabajo or (p.j.estrellas and not p.truco("trabajar_buscado")):
             return False
         if p.servicios_de(mo["trabajo"]):
             self._prestar(v)

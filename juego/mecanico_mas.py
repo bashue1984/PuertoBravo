@@ -810,7 +810,7 @@ def motivo_suelto(p, l):
     j = p.j
     if j.veh:
         return tr("Bájate antes del vehículo.")
-    if j.estrellas:
+    if j.estrellas and not p.truco("trabajar_buscado"):
         return tr("Con la policía buscándote no te dejan ni ponerte el mono.")
     if p.mision:
         return tr("Ahora estás con una misión.")
@@ -916,7 +916,7 @@ def _cada_hora(p, e, ya):
         p.cancelar_gps()
         p.decir(huecos(AJ.frase("frases_domicilio_caduca" if a["tipo"] == "domicilio" else "frases_chapuza_caduca", cliente=a["quien"]["nombre"],
                                 vecino=a["quien"]["nombre"]), a["quien"]))
-    if p.mision or getattr(p.j, "estrellas", 0):
+    if p.mision or (getattr(p.j, "estrellas", 0) and not p.truco("trabajar_buscado")):
         return
     de_dia = en_franja(p, AJ("domicilio_desde"), AJ("domicilio_hasta"))
     domi = [x for x in e["ofertas"] if x["tipo"] == "domicilio"]

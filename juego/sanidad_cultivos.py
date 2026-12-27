@@ -24,7 +24,7 @@ servidor va con la parcela, en la capacidad «vida». Subsistema p.sis.sanidad_c
 """
 import random
 
-from . import contenido
+from . import contenido, botanica_comunidad
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .cultivo import num
@@ -252,7 +252,7 @@ class SanidadCultivos(Subsistema):
         p.son("hojas_rama", cat="interfaz", vol=0.4)
         if self.plaga() > 0:
             st.plaga_vista = True
-            p.decir(AJ.frase("frases_plaga_vista", cultivo=c["nombre"]) + " " + self.plaga_txt(), True)
+            p.decir(AJ.frase("frases_plaga_vista", cultivo=c["nombre"]) + " " + self.plaga_txt() + botanica_comunidad.ver_cultivo(p), True)
         else:
             p.decir(AJ.frase("frases_sano", cultivo=c["nombre"]), True)
 
@@ -359,6 +359,9 @@ class SanidadCultivos(Subsistema):
             partes.append(self.plaga_txt().rstrip("."))
         return ", ".join(partes) + "."
 
+    def ver_estado(self):
+        self.p.decir(self.estado_txt() + botanica_comunidad.ver_cultivo(self.p), True)
+
     def opciones_parcela(self, refrescar):
         """Lo del suelo y las plagas en el menú de la parcela, en la cooperativa."""
         p = self.p
@@ -367,7 +370,7 @@ class SanidadCultivos(Subsistema):
 
         def hacer(fn):
             return lambda: (fn(), refrescar())
-        out = [Opcion(lambda: self.estado_txt(), ayuda=tr("Cómo está el suelo de tu parcela. Un suelo fértil da plantas más sanas y más kilos; uno pobre, menos y más plagas."))]
+        out = [Opcion(lambda: self.estado_txt(), self.ver_estado, ayuda=tr("Cómo está el suelo de tu parcela. Un suelo fértil da plantas más sanas y más kilos; uno pobre, menos y más plagas."))]
         if p.parcela_cultivo() is not None:
             out.append(Opcion(tr("Inspeccionar el cultivo: {h} hora").format(h=AJ.entero("inspeccion_horas")), hacer(self.inspeccionar), callado=True,
                               ayuda=tr("Una vez al día. Encuentra la plaga cuando todavía es pequeña; si no, solo la notas cuando ya está extendida.")))
@@ -397,14 +400,18 @@ class SanidadCultivos(Subsistema):
             out.append(Opcion(tr("Cobrar la ayuda de buenas prácticas: {e}").format(e=euros(AJ.entero("ayuda_euros"))), hacer(self.cobrar_ayuda), callado=True,
                               ayuda=tr("Una vez por semana, con la parcela sembrada, el suelo con fertilidad de {n} o más, sin plaga, sin químicos en las dos últimas semanas "
                                        "y con un análisis del suelo reciente. Si falta algo, te dice qué.").format(n=int(AJ("ayuda_fert")))))
-        return out
+        return out + botanica_comunidad.opciones(p)
 
     def opciones_campo(self, Opcion_):
         """En el móvil, en El campo: cómo está tu parcela, si tienes una."""
         p = self.p
         if not TM.activo(p) or not p.parcela_tiene():
             return []
-        return [Opcion_(lambda: tr("Tu parcela. ") + p.parcela_estado_txt() + (" " + self.estado_txt() if self.si() else ""),
+
+        def estado():
+            return tr("Tu parcela. ") + p.parcela_estado_txt() + (" " + self.estado_txt() if self.si() else "")
+
+        return [Opcion_(estado, lambda: p.decir(estado() + botanica_comunidad.ver_cultivo(p), True),
                         ayuda=tr("Cómo está tu parcela de la cooperativa. Lo que se hace en ella, se hace allí."))]
 
 

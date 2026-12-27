@@ -1,5 +1,6 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
 from . import pacifismo
+from . import calidad_laboratorio as CL
 from .i18n import tr
 from . import produccion_catalogo as PC
 import random
@@ -819,7 +820,7 @@ def menu_sustancias(p):
 
     def ops():
         lista = []
-        for s in p.dato_adulto("sustancias"):
+        for s in CL.existencias(p):
             n = j.sustancias.get(s["id"], 0)
             if n > 0:
                 lista.append(Opcion(tr('Tomar {lower}: tienes {n}').format(lower=(s['nombre'].lower()), n=(n)), tomar(s["id"]), ayuda=p.ficha_sustancia(s)))
@@ -953,13 +954,17 @@ def club(p, l):
 def proveedor(p, l):
     app = p.app
     j = p.j
-    ilegales = [s for s in p.dato_adulto("sustancias") if not s.get("legal") and (PC.disponible(p, s) or j.sustancias.get(s["id"], 0) > 0)]
+    cuerpo = j.comunidad.ciclo_vida.get("jugador")
+    mundo = p.mundo
+
+    def comerciar():
+        return (app.partida is p and p.j is j and p.mundo is mundo and CL.permitido(p)
+                and j.comunidad.ciclo_vida.get("jugador") is cuerpo and not pacifismo.avisar(p)
+                and not p.proveedor_vetado(l))
 
     def comprar(s, n):
         def f():
-            if pacifismo.avisar(p):
-                return
-            if not PC.disponible(p, s):
+            if not comerciar() or s.get("base_ultra") or not PC.disponible(p, s):
                 return
             precio, _ = p.precio_sustancia(s["id"], l)
             if n > p.hueco_mercancia(n):                         # los límites activos de la mochila
@@ -974,7 +979,7 @@ def proveedor(p, l):
 
     def vender(s, n):
         def f():
-            if pacifismo.avisar(p):
+            if not comerciar():
                 return
             tengo = j.sustancias.get(s["id"], 0)
             k = tengo if n is None else min(n, tengo)
@@ -982,8 +987,7 @@ def proveedor(p, l):
                 app.son("error")
                 app.decir(tr("No llevas de eso."), True)
                 return
-            precio, _ = p.precio_sustancia(s["id"], l)
-            cobro = int(precio * 0.85) * k
+            cobro = CL.precio_proveedor(p, s, l) * k
             j.sustancias[s["id"]] = tengo - k
             j.stats["vendido"] = j.stats.get("vendido", 0) + cobro
             p.son("trato", cat="interfaz")
@@ -993,7 +997,20 @@ def proveedor(p, l):
             app.decir(tr('Vendes {k} de {lower} por {cobro} euros. Te quedan {v}.').format(k=(k), lower=(s['nombre'].lower()), cobro=(cobro), v=(j.sustancias[s['id']])), True)
         return f
 
+    def oferta_ultra(s):
+        return tr("{nombre}. Llevas {n}. Te pagan {precio} euros por unidad.").format(
+            nombre=s["nombre"], n=j.sustancias.get(s["id"], 0), precio=CL.precio_proveedor(p, s, l))
+
+    ayuda_ultra = tr("Solo se vende la mercancía ultra que llevas. Con el truco activo te pagan el doble del precio de venta habitual. Las unidades normales se venden aparte.")
+
     def tratar(s):
+        if s.get("base_ultra"):
+            app.abrir(Menu(app, lambda: oferta_ultra(s), [
+                Opcion(tr("Vender 1"), vender(s, 1), ayuda=ayuda_ultra),
+                Opcion(tr("Vender hasta 10"), vender(s, 10), ayuda=ayuda_ultra),
+                Opcion(tr("Vender todo"), vender(s, None), ayuda=ayuda_ultra),
+                Opcion(tr("Volver"), lambda: app.cerrar())]))
+            return
         def titulo():
             precio, nota = p.precio_sustancia(s["id"], l)
             extra = {"ganga": tr(" Hoy está tirado de precio."), "escasez": tr(" Hoy hay escasez: está carísimo.")}.get(nota, "")
@@ -1016,7 +1033,14 @@ def proveedor(p, l):
         elif p.factor_proveedor(l) > 1.0:
             lista.append(Opcion(tr("Te siguen vendiendo, pero más caro: es lo que tiene haberles asaltado"),
                                 ayuda=tr("Durante unos días este proveedor te cobra más. Los demás te venden a su precio de siempre.")))
-        for s in ilegales if not veto else []:
+        for s in CL.existencias(p) if not veto else ():
+            if s.get("legal"):
+                continue
+            if s.get("base_ultra"):
+                lista.append(Opcion(oferta_ultra(s), lambda s=s: tratar(s), ayuda=ayuda_ultra))
+                continue
+            if not PC.disponible(p, s) and j.sustancias.get(s["id"], 0) <= 0:
+                continue
             precio, nota = p.precio_sustancia(s["id"], l)
             marca = {"ganga": tr(", ganga"), "escasez": tr(", escasez")}.get(nota, "")
             lista.append(Opcion(tr('{nombre}: {precio} euros{marca}. Llevas {get}').format(nombre=(s['nombre']), precio=(precio), marca=(marca), get=(j.sustancias.get(s['id'], 0))), (lambda s=s: tratar(s)), ayuda=s["desc"]))

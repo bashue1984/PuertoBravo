@@ -112,6 +112,19 @@ class HistoriaMas(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("evento", self._al_evento)
         eventos.escuchar("dia_nuevo", self._al_dia)
+        eventos.escuchar("mision_completada", self._tras_carrera)
+
+    def _tras_carrera(self, ident):
+        """La carrera de Lisardo no desbloquea otra misión. Indica la rama que ya está abierta."""
+        if ident != "rvs1":
+            return
+        p = self.p
+        for m in p.misiones_disponibles():
+            if m.get("capitulo") in range(62, 68) and (m["lugar"].startswith("rv_") or m["id"] == "rv09"):
+                p.decir(tr("La carrera de la presa es opcional. Para seguir la historia de Rocaviva, busca «{titulo}» en {lugar}. "
+                           "Pulsa M y elige Misiones disponibles para marcar el destino.").format(
+                    titulo=m["titulo"], lugar=p.nombre_lugar(p.lugares[m["lugar"]])))
+                return
 
     def si(self, k):
         return _cfg(self.p, k) is not False and contenido.permite(self.p, "historia_mas")

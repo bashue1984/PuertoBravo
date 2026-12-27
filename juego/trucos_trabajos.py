@@ -35,7 +35,7 @@ def paso(p):
     if pendiente is None:
         return
     ferroviario = getattr(p, "_tr_ferro_cabina", None)
-    if (not activo(p) or p.j.salud <= 0 or p.j.estrellas or p.mision or p.trabajo
+    if (not activo(p) or p.j.salud <= 0 or (p.j.estrellas and not p.truco("trabajar_buscado")) or p.mision or p.trabajo
             or p.vuelo_trabajo or p.guerra or p.secuestro or getattr(p, "reto", None)
             or (ferroviario is not None and not ferroviario.hecho) or p.mundo.id != pendiente["mapa"]):
         cancelar(p)

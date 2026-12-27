@@ -195,7 +195,7 @@ class Agente:
             n = v - self.dia
             return (tr("Te quitaron la placa. Podrás volver a presentarte a partir del día {v}: hoy es el día {hoy}, así que falta 1 día.") if n == 1 else
                     tr("Te quitaron la placa. Podrás volver a presentarte a partir del día {v}: hoy es el día {hoy}, así que faltan {n} días.")).format(v=v, hoy=self.dia, n=n)
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             return tr("Con la policía buscándote, lo de ingresar en el cuerpo va a ser que no.")
         if j.ciudadania < AJ("ciudadania_minima"):
             return tr("No te admiten: los vecinos no hablan lo bastante bien de ti. Sube tu prestigio con trabajo honrado, cursos, donativos o ayudando en los sucesos.")
@@ -241,7 +241,7 @@ class Agente:
             return suspension
         if self.mision or self.guerra:
             return tr("Termina antes lo que tienes entre manos.")
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             return tr("Con la policía buscándote no puedes entrar de servicio.")
         if self.mundo.tipo in ("mar", "isla") or not self.mundo.policia:
             return tr("Aquí no hay servicio de patrulla.")
@@ -847,8 +847,8 @@ class Agente:
             return
         t = self.trabajo
         j = self.j
-        if j.estrellas or self.mundo.tipo in ("mar", "isla") or not self.mundo.policia:
-            if j.estrellas and j.policia.get("alta"):
+        if (j.estrellas and not self.truco("trabajar_buscado")) or self.mundo.tipo in ("mar", "isla") or not self.mundo.policia:
+            if j.estrellas and not self.truco("trabajar_buscado") and j.policia.get("alta"):
                 self.buscado_de_servicio()
             else:
                 self.terminar_trabajo(tr("Aquí no hay servicio de patrulla. Fin del turno."))

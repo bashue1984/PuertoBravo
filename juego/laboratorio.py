@@ -9,13 +9,14 @@ El laboratorio: un oficio ilegal dentro del juego. Es un minijuego de oído, de 
 No describe ni se parece a ningún proceso real: las sustancias del juego son inventadas, como sus efectos.
 """
 from . import pacifismo
+from . import accesibilidad, calidad_laboratorio as CL
 from .i18n import tr
 from . import venta_casa
 from .formato import euros
 import random
 import uuid
 
-from . import empresa_temporal as ET, produccion_catalogo as PC, espiritu_estado as E
+from . import empresa_temporal as ET, produccion_catalogo as PC
 
 import pygame
 
@@ -197,7 +198,7 @@ def opciones_casa(p, lugar, Menu, Opcion):
         def f():
             if pacifismo.avisar(p):
                 return
-            if (app.partida is not p or p.j is not j or not p.modo_adulto()
+            if (app.partida is not p or p.j is not j or not CL.permitido(p)
                     or j.comunidad.ciclo_vida.get("jugador") is not cuerpo
                     or not app.pila or app.pila[-1] is not menu_laboratorio
                     or lugar.id not in j.propiedades or lugar.id not in j.laboratorios
@@ -207,18 +208,19 @@ def opciones_casa(p, lugar, Menu, Opcion):
                 app.son("error")
                 app.decir(tr("No te queda material. Lo vende cualquier proveedor."), True)
                 return
-            if p.carga() >= 100:
+            if p.carga() >= 100 and p.hueco_mercancia(1) <= 0:
                 app.son("error")
                 app.decir(tr("No te cabe más mercancía encima. Vende antes."), True)
                 return
             j.material -= 1
-            from . import accesibilidad
-            if p.cfg["minijuego_laboratorio"] and not accesibilidad.resuelve_solo(p, "laboratorio"):     # o resuelto solo, como sin el minijuego (1.8.3)
+            if not CL.activo(p) and p.cfg["minijuego_laboratorio"] and not accesibilidad.resuelve_solo(p, "laboratorio"):
                 app.abrir(Coccion(p, lugar, s))
             else:
                 Coccion(p, lugar, s).sin_minijuego()
         return f
-    if p.cfg["minijuego_laboratorio"] and not __import__("juego.accesibilidad", fromlist=["x"]).resuelve_solo(p, "laboratorio"):
+    if CL.activo(p):
+        ayuda_fabricar = tr("Una unidad de material da una tanda completa de calidad ultra al momento. Con el truco activo se paga el doble al venderla. El sobrante se guarda en el armario.")
+    elif p.cfg["minijuego_laboratorio"] and not accesibilidad.resuelve_solo(p, "laboratorio"):
         ayuda_fabricar = tr("Un minijuego de oído. Suenan dos tonos: uno fijo, que es el punto bueno, y otro que se te va. Con flecha arriba y flecha abajo llevas el tuyo "
                             "hasta igualarlo al fijo, y lo mantienes ahí. Cuanto más tiempo estén iguales, mejor sale la tanda y más unidades sacas. "
                             "Si lo dejas irse muy arriba mucho rato, puede arder.")
@@ -280,6 +282,7 @@ class Coccion:
         self.t_tono = 0.0
         self.hecho = False
         self.jugador = p.j
+        self.ultra = CL.activo(p) and not sustancia.get("legal")
         self.recibo_temporal = ET.preparar(p, "sustancia", sustancia["id"], lugar=lugar,
             evento="laboratorio:" + uuid.uuid4().hex, motivo="produccion")
         self.cuerpo = p.j.comunidad.ciclo_vida.get("jugador")
@@ -330,15 +333,16 @@ class Coccion:
         self.hecho = True
         p, j, app = self.p, self.p.j, self.app
         app.cerrar(self)
-        if (app.partida is not p or p.j is not j or j is not self.jugador or not E.puede_actuar(p)
+        if (app.partida is not p or p.j is not j or j is not self.jugador or not CL.permitido(p)
                 or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id
                 or j.comunidad.ciclo_vida.get("jugador") is not self.cuerpo or p.mundo is not self.mundo
                 or self.recibo_temporal is not None and not ET.vigente(p, self.recibo_temporal)):
             return
         if pacifismo.avisar(p):
             return
-        calidad = 0.0 if abandonada else self.bien / DURA
-        if not abandonada and self.alto > 6.0 and self.azar.random() < 0.6:
+        ultra = self.ultra and CL.activo(p)
+        calidad = 1.0 if ultra else self.bien / DURA
+        if not abandonada and not ultra and self.alto > 6.0 and self.azar.random() < 0.6:
             j.laboratorios.remove(self.l.id) if self.l.id in j.laboratorios else None
             p.son("explosion", cat="interfaz", vol=0.8)
             p.danar_jugador(45, None)
@@ -351,17 +355,20 @@ class Coccion:
             app.decir(tr("Lo dejas a medias. La tanda se ha echado a perder."), True)
             return
         unidades = max(1, int(round(4 + 12 * calidad)))
+        ident = CL.clave(self.s["id"]) if ultra else self.s["id"]
         encima = min(unidades, p.hueco_mercancia(unidades))      # lo que cabe en la mochila; el resto, al armario de esta casa
-        j.sustancias[self.s["id"]] = j.sustancias.get(self.s["id"], 0) + encima
+        j.sustancias[ident] = j.sustancias.get(ident, 0) + encima
         resto = unidades - encima
         if resto:
             a = p.almacen(self.l.id)["sust"]
-            a[self.s["id"]] = a.get(self.s["id"], 0) + resto
+            a[ident] = a.get(ident, 0) + resto
         j.stats["fabricado"] = j.stats.get("fabricado", 0) + unidades
         ET.confirmar(p, self.recibo_temporal, cantidad=unidades)
         p.son("trato", cat="interfaz")
         nota = tr("Una tanda limpia") if calidad >= 0.6 else tr("Una tanda normal") if calidad >= 0.3 else tr("Una tanda floja")
-        app.decir(tr('{nota}: {unidades} de {lower}. Llevas {v}.').format(nota=(nota), unidades=(unidades), lower=(self.s['nombre'].lower()), v=(j.sustancias[self.s['id']]))
+        if ultra:
+            nota = tr("Una tanda de calidad ultra")
+        app.decir(tr('{nota}: {unidades} de {lower}. Llevas {v}.').format(nota=(nota), unidades=(unidades), lower=(self.s['nombre'].lower()), v=(j.sustancias[ident]))
                   + (tr(' No te cabe todo en la mochila: {resto} se quedan en el armario de la casa.').format(resto=(resto)) if resto else "") + tr(" Véndelo a un proveedor o por la calle."), True)
         if self.azar.random() < 0.15:
             p.delito(3, tr("olores sospechosos"), siempre=True)

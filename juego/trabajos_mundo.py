@@ -337,7 +337,7 @@ class TrabajosMundo:
             return tr("En un servidor en línea y jugando con amigos no se trabaja en la mina, en el campo ni en el ferry: mientras trabajas el mundo se para, y eso no se puede hacer con más gente.")
         if self.j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate antes del vehículo.")
-        if self.j.estrellas:
+        if self.j.estrellas and not self.truco("trabajar_buscado"):
             return tr("Con la policía buscándote no te dejan ni acercarte.")
         if self.mision:
             return tr("No puedes trabajar durante una misión.")

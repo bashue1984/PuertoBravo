@@ -42,3 +42,11 @@ Local NPCs can enter and leave buildings, including the prison visiting area. Cl
 To replace a sound, put a file with the same name and extension in a **player** subfolder next to the original. For example, a file at `data/sonidos/<pack>/player/<sound>.wav` overrides the matching WAV in that pack. If the replacement is absent or unreadable, the game falls back to the original. Keep the original in place. Your personal folders stay separate from distributed sound packs. Music and radio retain their own update choices.
 
 The first upgrade from 1.8.7.3 needs a complete community download. Later versions can use a smaller signed download when the installed version matches a published patch. A complete package remains available. Game updates come from this community repository. Compatible non-music components can come from the author’s signed catalogue. The Testament of Truth remains optional.
+
+## Missions and callers
+
+In Cheats, enable **Work and fight gang wars while wanted** to keep working or contest a neighbourhood. **Skip losing the police in missions** leaves your wanted level and other objectives in place. Bring back an undamaged mission vehicle while wanted for 25% extra base pay at completion. **Teleport companions with you** takes an escort you have already met along to your destination. Tailing targets stay behind.
+
+Find **Vehicle dealerships** under Places. The talk show host answers each caller. In adult games, the ultra-quality lab cheat doubles the sale price of the new grade while enabled. Ordinary stock keeps its usual price.
+
+Use **Botany and farm journal** to review livestock, crop damage and food actions on your farm or plot.

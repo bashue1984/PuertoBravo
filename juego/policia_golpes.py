@@ -33,6 +33,7 @@ import random
 from . import pacifismo
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
+from .menus import Dialogo, Menu, Opcion
 from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -274,11 +275,12 @@ class PoliciaGolpes:
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
+        from .equipo_especial import responsabilidad_jugador
         if pacifismo.explosivo(self, e):
             return
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
-        if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
+        if (responsabilidad_jugador(e) and not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
                 and getattr(self, "_cm_autor_npc", None) is None
                 and self.pd_en_golpe() and (self.j.estrellas > 0 or self._agentes_cerca(120))):
             self.pd_escalar("explosivos")
@@ -412,7 +414,6 @@ class PoliciaGolpes:
 
     def pd_negociador(self, tuya=False):
         """Te llama el negociador (o le llamas tú): salir, soltar a los rehenes, amenazarlos o negarte."""
-        from .menus import Menu, Opcion
         if not self.pd_puede_negociar():
             if tuya:
                 self.app.son("error")
@@ -678,7 +679,6 @@ class PoliciaGolpes:
             t_sup = self.sup_al_detener().strip()
             if t_sup:
                 previo = (previo + " " + t_sup).strip()
-        from .menus import Dialogo
         j = self.j
         pd = self.pd_estado() or {}
         self.transicion = True

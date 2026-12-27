@@ -1,5 +1,5 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
-from . import pacifismo
+from . import pacifismo, acompanantes_comunidad
 from .i18n import tr
 from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
@@ -416,6 +416,8 @@ class Misiones:
             ms["objeto"] = None
         if tipo in ("dialogo", "dar", "policia") or (tipo == "distraer" and ms.get("distraer")):
             return
+        if tipo == "escoltar" and acompanantes_comunidad.cambiar_mapa(self):
+            return
         ms["pendiente"] = True
         self._materializar()
 
@@ -430,6 +432,8 @@ class Misiones:
             return
         ms["paso"] += 1
         pasos = ms["def"]["pasos"]
+        while ms["paso"] < len(pasos) and pasos[ms["paso"]]["tipo"] == "policia" and self.truco("omitir_despiste"):
+            ms["paso"] += 1
         if ms["paso"] >= len(pasos):
             self._completar_mision()
             return
@@ -452,6 +456,7 @@ class Misiones:
             # Punto de control: si fallas más adelante, puedes volver aquí en lugar de al principio.
             x, y = self.pos()
             ms["control"] = {"paso": ms["paso"], "copia": copy.deepcopy(self.j.a_dict()), "reloj": self.reloj, "dia": self.dia,
+                             "captura_prima": ms.get("captura_prima", 0.),
                              "mapa": self.mundo.id, "x": x, "y": y}
         ms["reanudando"] = False
         if tipo == "dialogo":
@@ -849,6 +854,9 @@ class Misiones:
         j = self.j
         p = ms["def"]["pasos"][ms["paso"]]
         tipo = p["tipo"]
+        if tipo == "policia" and self.truco("omitir_despiste"):
+            ms["policia_en"] = None
+            return self._paso_hecho()
         if tipo in ("dialogo", "dar", "decision") or ms.get("broma_entrega"):
             return
         x, y = self.pos()
@@ -943,6 +951,7 @@ class Misiones:
                 cerca = 32 if v.modelo.get("vuela") else 18
                 if l and l.mapa == self.mundo.id and self._cerca_lugar(l, x, y, cerca) and abs(v.vel) < 2.5:
                     if not ms.get("veh_tuyo"):                   # el de la misión se entrega; el tuyo te lo quedas, y sigues en él
+                        misiones_captura.entrega_buscado(self, ms, v)
                         self.salir_vehiculo(forzado=True)
                         self.j.x, self.j.y = l.x, l.y
                         self.quitar_vehiculo(v)
@@ -1142,35 +1151,7 @@ class Misiones:
             self._paso_hecho()
 
     def _paso_escoltar(self, ms, p, x, y, dt):
-        """Llevar a alguien hasta un sitio: te sigue a pie y sube contigo si coges un vehículo."""
-        e = ms.get("escolta")
-        if e is None:
-            return
-        j = self.j
-        d = math.hypot(e["x"] - x, e["y"] - y)
-        dest = self.lugares.get(p.get("destino", ""))
-        if not e["contigo"]:
-            if d < 6:
-                e["contigo"] = True
-                self.app.son("llegada")
-                self.decir(tr('{capitalize} va contigo. Te sigue a pie y sube al vehículo que cojas.').format(capitalize=(e['nombre'].capitalize())) +
-                           (tr(' Llévale a {nombre_lugar}.').format(nombre_lugar=(self.nombre_lugar(dest))) if dest else ""))
-                if dest:
-                    self.gps_a_lugar(dest, auto=True, callar=True)
-            return
-        if j.veh:
-            e["x"], e["y"] = x, y                             # va de pasajero
-        elif d > 3.0:
-            paso = min(d - 2.5, (6.5 if d > 12 else 4.0) * dt)
-            e["x"] += (x - e["x"]) / d * paso
-            e["y"] += (y - e["y"]) / d * paso
-            e["t_paso"] -= dt
-            if e["t_paso"] <= 0:
-                e["t_paso"] = 0.45
-                self.son("paso_npc", xy=(e["x"], e["y"]), ref=4, maxd=40, vol=0.8)
-        if dest and dest.mapa == self.mundo.id and self._cerca_lugar(dest, x, y, 17 if j.veh else p.get("radio", 9)) \
-                and (not j.veh or abs(j.veh.vel) < 3) and math.hypot(e["x"] - x, e["y"] - y) < 15:
-            self._paso_hecho()
+        acompanantes_comunidad.paso_escoltar(self, ms, p, x, y, dt)
 
     def sigilo_entrada(self, l):
         """Hacia dónde sale, desde el sitio, el paso libre de vigilantes: hacia la calzada si se puede ir andando en línea
@@ -1474,14 +1455,15 @@ class Misiones:
                 self.decir(tr("{capitalize} ya está saliendo. Aguanta {s} segundos más lejos de {lugar}.").format(
                     capitalize=ds["persona"].capitalize(), s=max(1, int(round(ds["total"] - ds["t"]))), lugar=l.nombre))
             if ds["t"] >= ds["total"]:
+                if self.truco("omitir_despiste"):
+                    return self._paso_hecho()
                 ds["fase"] = "despistar"
                 self.app.son("notificacion")
                 self.decir(self.txt(p["resultado"]) if p.get("resultado") else
                            tr("¡{capitalize} ya ha escapado! Ahora despista a la policía.").format(capitalize=ds["persona"].capitalize()))
             return
-        if j.estrellas == 0 and j.puntos_busqueda < 1:
+        if (j.estrellas == 0 and j.puntos_busqueda < 1) or self.truco("omitir_despiste"):
             self._paso_hecho()
-
 
     def _parar_rivales(self, ms):
         for r in (ms.get("carrera") or {}).get("rivales", []):
@@ -1951,6 +1933,7 @@ class Misiones:
             self.cancelar_gps()
             self.mision = {"def": m, "paso": control["paso"] - 1, "veh": None, "enemigos": [], "objeto": None, "limite": None, "repeticion": repeticion,
                            "copia": copia, "reloj": reloj, "dia": dia, "generado": False, "recogido": False, "restos": None,
+                           "captura_prima": control.get("captura_prima", 0.),
                            "avisos": set(), "quedan": None, "control": control, "reanudando": True, "ventaja": ventaja}
             self.app.son("notificacion")
             self.decir(tr('Vuelves al último punto de control de {titulo}.').format(titulo=(m['titulo'])), True)

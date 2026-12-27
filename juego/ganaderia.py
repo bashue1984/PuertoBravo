@@ -39,6 +39,7 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import campo_lances as L
+from . import botanica_comunidad
 
 AJ = Ajustes("ganaderia", {
     # el pienso y el sitio: la granja tiene sus unidades de ganado (una vaca es una; una oveja, 0,15)
@@ -1080,6 +1081,9 @@ class Ganaderia(Subsistema):
         return ". ".join(partes) + "."
 
     # ------------------------------------------------------------------ menús
+    def ver_estado(self):
+        self.p.app.decir(self.estado_txt() + botanica_comunidad.ver_ganado(self.p, ESPECIES), True)
+
     def opciones_granja(self, Opcion_, refrescar=None):
         """En el menú de tu granja (menus_granja.py): la entrada a tu ganado, con todo lo que se hace con él."""
         if not self.activa():
@@ -1092,7 +1096,7 @@ class Ganaderia(Subsistema):
         """En el móvil, El campo: cómo está tu ganado. Lo que se hace con él, en la cooperativa."""
         if not self.activa():
             return []
-        return [Opcion_(tr("Tu ganado"), lambda: self.p.app.decir(self.estado_txt(), True),
+        return [Opcion_(tr("Tu ganado"), self.ver_estado,
                         ayuda=tr("Cómo está tu ganado, el pienso, lo que tienes para vender y tu perro pastor. Lo que se hace con él, en la cooperativa de Villaseca."))]
 
     def menu(self):
@@ -1169,7 +1173,7 @@ class Ganaderia(Subsistema):
 
         def ops():
             st = self.st()
-            lista = [Opcion(lambda: self.estado_txt(), ayuda=tr("Cómo está tu ganado, el pienso, lo que tienes para vender y tu perro pastor."))]
+            lista = [Opcion(lambda: self.estado_txt(), self.ver_estado, ayuda=tr("Cómo está tu ganado, el pienso, lo que tienes para vender y tu perro pastor."))]
             if self.valor_productos() > 0:
                 lista.append(Opcion(lambda: tr("Vender a la cooperativa lo que da el ganado: {euros}").format(euros=euros(int(round(self.valor_productos())))),
                                     decir(self.vender_productos), ayuda=tr("La leche, los huevos y la lana de estos días. Lo de mejor calidad se paga más, y más aún con prestigio en la cooperativa.")))

@@ -21,6 +21,15 @@
     "Devolverlas más tarde": "Return them later",
     "Se acerca un agente para recoger las placas encontradas.": "An officer is approaching to collect the badges you found.",
     "Tirar las placas encontradas ({n})": "Discard found badges ({n})",
-    "Puedes devolverlas sin cargos. Pulsa Intro junto a un agente para entregarlas.": "You can return them without being charged. Press Enter beside an officer to hand them over."
+    "Puedes devolverlas sin cargos. Pulsa Intro junto a un agente para entregarlas.": "You can return them without being charged. Press Enter beside an officer to hand them over.",
+    "Trabajar y disputar barrios con la policía detrás": "Work and fight gang wars while wanted",
+    "Puedes empezar y continuar trabajos o guerras de barrio aunque te persigan. Siguen vigentes los demás requisitos y la policía puede detenerte. Solo sin conexión.": "Start and continue jobs or gang wars while wanted. Other requirements still apply and the police can arrest you. Offline only.",
+    "Omitir la huida de la policía en misiones": "Skip losing the police in missions",
+    "Solo omite el paso de despistar a la policía. Conservas tus estrellas y debes cumplir los demás objetivos. Entregar un vehículo de misión intacto durante una persecución añade un 25 % de la paga base. Solo sin conexión.": "Skip only the step that requires you to lose the police. You keep your stars and must complete the other objectives. Delivering an undamaged mission vehicle while wanted adds 25% of the base pay. Offline only.",
+    "Teletransportar acompañantes contigo": "Teleport companions with you",
+    "Cuando te teletransportas, las personas que ya te acompañan llegan contigo. Los objetivos de seguimiento permanecen donde están. Solo sin conexión.": "When you teleport, people already accompanying you arrive with you. People you are tailing stay where they are. Offline only.",
+    "Laboratorio de calidad ultra": "Ultra-quality lab batches",
+    "Las nuevas tandas de tu laboratorio son de calidad ultra y se venden al doble del precio normal. Solo sin conexión.": "New batches from your lab are ultra quality and sell for twice the regular price. Offline only.",
+    "Entrega sin daños con la policía detrás. Al completar la misión ganarás un 25 % extra de la paga base.": "Undamaged delivery while wanted. Finish the mission for an extra 25% of the base pay."
   }
 }

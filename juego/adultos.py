@@ -7,6 +7,7 @@ a la salud, a la reputación en la calle y a las relaciones.
 El ánimo y la reputación existen siempre, con o sin esta opción, y también dependen del resto del juego.
 """
 from . import pacifismo
+from . import calidad_laboratorio as CL
 from .i18n import tr
 import math
 import random
@@ -85,7 +86,7 @@ class Adultos:
         return datos
 
     def sustancia(self, ident):
-        return next((s for s in self.dato_adulto("sustancias") if s["id"] == ident), None)
+        return CL.buscar(self.dato_adulto("sustancias"), ident)
 
     def arquetipo(self, s):
         """El arquetipo de una sustancia (sustancias.json), o None si no dice ninguno (un mod antiguo)."""
@@ -269,6 +270,7 @@ class Adultos:
                 self.decir(tr('No te queda {lower}.').format(lower=(s['nombre'].lower())), True)
                 return
             j.sustancias[ident] -= 1
+        ident = s.get("base_ultra", ident)  # La calidad de venta no crea efectos ni contadores nuevos.
         activas = sum(1 for e in j.efectos if e["id"] == ident and not e.get("bajon"))
         mezclas = self._mezclas(ident)                           # antes de añadirla: cuenta la toma nueva una vez
         j.efectos.append({"id": ident, "t": float(s["duracion"]), "total": float(s["duracion"]), "fase": "subida",
@@ -580,6 +582,7 @@ class Adultos:
     def precio_sustancia(self, ident, lugar):
         """Precio del día en un proveedor. Cambia cada día y con cada sitio; a veces hay ganga o escasez."""
         s = self.sustancia(ident)
+        ident = s.get("base_ultra", ident)
         rng = random.Random(f"{self.dia}:{lugar.id}:{ident}")
         f = float(lugar.get("factor", {}).get(ident, 1.0)) * rng.uniform(0.75, 1.3)
         suerte = rng.random()
@@ -599,18 +602,19 @@ class Adultos:
         x, y = self.pos()
         b = self.mundo.barrio(x, y)["id"]
         extra = 1.2 if b in self.j.territorios else 1.0
-        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))      # hoy en este barrio (tactica.py) y lo que has vendido (mercado_vivo.py)
+        normal = int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))
+        return CL.precio(self, s, normal)
 
     def ofrecer_mercancia(self):
         """Vender al menudeo al peatón que tienes al lado."""
-        if pacifismo.avisar(self):
+        if pacifismo.avisar(self) or not CL.permitido(self):
             return
         j = self.j
         cerca = [p for p in self.personas if p.tipo == "civil" and not p.muerto and p.dist(j.x, j.y) < 4.5]
         if not cerca:
             self.decir(tr("No hay nadie a tu lado a quien ofrecer."), True)
             return
-        tengo = [s for s, n in j.sustancias.items() if n > 0 and s != "alcohol"]
+        tengo = [s for s, n in j.sustancias.items() if n > 0 and s != "alcohol" and self.sustancia(s)]
         if not tengo:
             self.decir(tr("No llevas mercancía encima."), True)
             return

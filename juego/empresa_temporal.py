@@ -46,7 +46,8 @@ def definicion(p, categoria, ident):
     if categoria == "vehiculo":
         return p.modelos.get(ident)
     if categoria == "sustancia":
-        return next((d for d in p.datos.get("adultos", {}).get("sustancias", []) if d.get("id") == ident), None)
+        producto = next((d for d in p.datos.get("adultos", {}).get("sustancias", []) if d.get("id") == ident), None)
+        return p.sustancia(ident) if producto is None and ident.startswith("ultra:") else producto
     if categoria == "objeto":
         from .mochila import CATALOGO
         return next((d for d in p.datos.get("objetos", []) if d.get("id") == ident), None) or CATALOGO.get(ident)

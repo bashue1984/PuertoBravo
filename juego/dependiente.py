@@ -1012,7 +1012,7 @@ def puede_trabajar(p):
     j = p.j
     if j.jornada_dia == p.dia:
         return tr("Hoy ya has trabajado una jornada. Vuelve mañana.")
-    if j.estrellas:
+    if j.estrellas and not p.truco("trabajar_buscado"):
         return tr("Con la policía buscándote no te contratan.")
     return ""
 

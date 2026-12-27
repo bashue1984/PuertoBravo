@@ -1652,7 +1652,7 @@ def motivo(p, trabajo=True):
         return tr("En un servidor en línea y jugando con amigos no se conducen trenes ni tranvías: mientras vas en la cabina el mundo se para, y eso no se puede hacer con más gente.")
     if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return tr("Bájate antes del vehículo.")
-    if trabajo and p.j.estrellas:
+    if trabajo and p.j.estrellas and not p.truco("trabajar_buscado"):
         return tr("Con la policía buscándote no te dejan ni acercarte a la cabina.")
     if p.mision and trabajo:
         return tr("No puedes trabajar durante una misión.")

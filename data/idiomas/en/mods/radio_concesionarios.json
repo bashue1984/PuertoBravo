@@ -1,0 +1,23 @@
+{
+  "textos": {
+    "Concesionarios de vehículos": "Vehicle dealerships",
+    "El presentador responde «{respuesta}»": "The host replies, “{respuesta}”",
+    "La carrera de la presa es opcional. Para seguir la historia de Rocaviva, busca «{titulo}» en {lugar}. Pulsa M y elige Misiones disponibles para marcar el destino.": "The dam race is optional. To continue Rocaviva’s story, look for “{titulo}” at {lugar}. Press M and choose Available missions to mark the destination.",
+    "Respuesta sobre un delito": "Reply about a crime",
+    "Gracias, {nombre}. ¿Alguien más del barrio vio lo que pasó?": "Thanks, {nombre}. Did anyone else in the neighbourhood see what happened?",
+    "Respuesta sobre los disparos": "Reply about gunfire",
+    "Te entiendo, {nombre}. Nadie debería acostumbrarse a oír disparos.": "I hear you, {nombre}. Nobody should have to get used to gunfire.",
+    "Respuesta sobre el tiempo": "Reply about the weather",
+    "A ver si aciertan con el próximo parte, {nombre}.": "Let’s hope they get the next forecast right, {nombre}.",
+    "Respuesta sobre una fiesta": "Reply about a festival",
+    "La fiesta siempre da que hablar, {nombre}. ¿Quién va este año?": "The festival always gets people talking, {nombre}. Who’s going this year?",
+    "Respuesta sobre tu fama": "Reply about your notoriety",
+    "Corren muchos rumores, {nombre}. ¿Qué sabemos de primera mano?": "There are a lot of rumours, {nombre}. What do we know first-hand?",
+    "Respuesta sobre la tranquilidad": "Reply about a quiet town",
+    "Una noche tranquila también es buena noticia, {nombre}.": "A quiet night is good news too, {nombre}.",
+    "Respuesta a un agradecimiento": "Reply to a thank-you",
+    "Gracias por contarlo, {nombre}. Da gusto oír que los vecinos se ayudan.": "Thanks for sharing that, {nombre}. It’s lovely to hear about neighbours helping each other.",
+    "Respuesta a los demás temas": "Reply to other topics",
+    "Gracias por llamar, {nombre}. ¿Qué opinan los demás?": "Thanks for calling, {nombre}. What do the rest of you think?"
+  }
+}
