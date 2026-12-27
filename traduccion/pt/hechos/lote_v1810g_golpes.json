@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "Com os vidros fechados eles não alcançam você: os golpes ficam na lataria.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "Com sim, que é o padrão, em uma oficina sua com a política de reposição ativa, o encarregado também completa a prateleira de peças com que se consertam os carros, com o caixa da oficina, o caixa comum e o limite diário da mercadoria. Com não, é você quem pede as peças.",
+ "El encargado de tu taller pide también las piezas": "O encarregado da sua oficina também pede as peças",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "Vale para os golpes com as mãos e com armas brancas; os tiros não mudam. Com «a lataria protege você», que é o padrão, com os vidros fechados os golpes danificam um pouco o veículo e não alcançam você. Com os vidros abertos, ou em uma moto ou um conversível, podem acertar você se o veículo estiver parado. Em movimento quase sempre erram. Com «protege você mais», acertam menos e o veículo quase não se danifica. Com «como a pé», acertam você do mesmo jeito que se estivesse andando.",
+ "La primera vez que la chapa para un golpe": "A primeira vez que a lataria segura um golpe",
+ "Los golpes a mano contra tu vehículo": "Os golpes corpo a corpo contra o seu veículo",
+ "Multiplicador de todo eso con «te protege más»": "Multiplicador de tudo isso com «protege você mais»",
+ "Más despacio, fallan a veces.": "Mais devagar, erram às vezes.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Parte do dano do golpe que fica no veículo, de 0 a 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Probabilidade de alcançarem você com o vidro aberto",
+ "Si te atacan a golpes dentro de un vehículo": "Se atacarem você a golpes dentro de um veículo",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Velocidade a partir da qual os golpes corpo a corpo sempre erram, em quilômetros por hora",
+ "Y en una moto, una bicicleta o un descapotable": "E em uma moto, uma bicicleta ou um conversível",
+ "como a pie": "como a pé",
+ "te protege la chapa": "a lataria protege você",
+ "te protege más": "protege você mais"
+}

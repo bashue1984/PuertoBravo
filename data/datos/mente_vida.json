@@ -363,7 +363,7 @@
         "Algo se rompe y algo se templa: de pronto todo está muy claro. Sangre fría."
       ],
       "frases_habito": [
-        "Lo de {nombre} ya es costumbre. {ventaja} Pero {lastre}"
+        "Lo de {nombre} ya es costumbre. {ventaja} Pero {lastre} Si quieres dejarlo, en el móvil, en Dejar un hábito."
       ],
       "frases_terapia": [
         "Una hora hablando con la terapeuta. Sales más liger[o|a], como si hubieras dejado una maleta en la consulta.",
@@ -597,6 +597,27 @@
   "ropa_olor": [
     {
       "id": "general",
+      "renovar_desde": 40,
+      "zurcir_desde": 40,
+      "zurcir_casa": 25,
+      "zurcir_minimo": 45,
+      "zurcir_horas": 1,
+      "arreglo_sastre": 60,
+      "arreglo_minimo": 15,
+      "arreglo_pct": 30,
+      "arreglo_precio_min": 8,
+      "donar_animo": 2,
+      "frases_gastada_aviso": ["La ropa que llevas ya está muy gastada y se nota. Zúrcela en casa, desde Tu ropa, llévala a arreglar a la sastrería o cómprala nueva en una tienda de ropa."],
+      "frases_renovar": ["Estrenas {prenda}. La gastada se queda en el contenedor de ropa usada de la tienda."],
+      "frases_zurcir": ["Aguja, hilo y paciencia: zurces {prenda} donde más se notaba. No queda nueva, pero ya no da pena."],
+      "frases_arreglo": ["Te arreglan {prenda}: costuras nuevas, los bajos y los codos repasados. Queda casi como nueva."],
+      "frases_tirar": ["Metes {prenda} en una bolsa y a la basura. Ya no es tuya."],
+      "frases_donar": ["Lo dejas bien doblado para quien lo necesite. Te dan las gracias, y sales con buen sabor de boca."],
+      "lugares_arreglos": ["sl_ropa", "mf_ropa", "ropa_pb"],
+      "tipos_donar": ["ong", "ropa"],
+      "sonidos_zurcir": ["zurcir_ropa"],
+      "sonidos_arreglo": ["zurcir_ropa"],
+      "sonidos_donar": ["ropa_donar"],
       "barro_cantidad": 4,
       "barro_cada": 5,
       "visible": 30,
@@ -641,6 +662,18 @@
       "frases_policia_sangre": [
         "Un agente se fija en la mancha de sangre de tu ropa y se lleva la mano a la radio.",
         "«¡Eh, tú! ¿Eso es sangre?» Un policía te ha visto la ropa."
+      ],
+      "frases_sangre_propia": [
+        "Un agente se fija en la sangre de tu ropa. Le enseñas el golpe: «Es mía, me han atacado». Asiente: «Que te lo miren».",
+        "«¿Eso es sangre?», te pregunta un agente. Le explicas que es tuya, de una pelea en la que te pegaron, y te deja seguir."
+      ],
+      "frases_sangre_servicio": [
+        "Un agente se fija en la sangre de tu ropa. «De la detención», le dices. Asiente: «Pásate por la lavandería».",
+        "Otro agente ve la sangre de tu ropa y le cuentas el aviso. «Gajes del oficio», dice, y sigue a lo suyo."
+      ],
+      "frases_sangre_defensa": [
+        "Un agente se fija en la sangre de tu ropa. Le cuentas que te atacaron y te defendiste; lo apunta y te deja ir.",
+        "«¿Y esa sangre?» Explicas a un agente que alguien fue a por ti primero. Te mira un momento y asiente."
       ]
     }
   ],
@@ -700,8 +733,8 @@
       "id": "general",
       "edad_inicial": 32,
       "edad_azar": 4,
-      "despacio_dias": 60,
-      "normal_dias": 30,
+      "despacio_dias": 56,
+      "normal_dias": 28,
       "madura": 50,
       "mayor": 65,
       "anciano": 80,

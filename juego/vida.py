@@ -9,7 +9,7 @@ import math
 import random
 import re
 
-from . import genero, registro, reparto
+from . import genero, prestigio_vivo, registro, reparto, vestuario
 
 PROPIO = "propio"            # el id del personaje que se hace el jugador
 MAX_NOMBRE = 20
@@ -92,7 +92,7 @@ class Vida:
             pj["genero"] = fijo
         j.personaje = pj["id"]
         j.nombre = str(pj.get("nombre") or tr("Dani"))[:MAX_NOMBRE]
-        j.apellido = str(pj.get("apellido") or ("" if pj["id"] == PROPIO else tr("Roca")))[:MAX_NOMBRE]
+        j.apellido = str(pj.get("apellido") or (tr("Roca") if pj["id"] == "dani" else ""))[:MAX_NOMBRE]
         j.genero = genero.poner(pj.get("genero"))
         j.voz = pj.get("voz") if pj.get("voz") in ("dani", "alex", "sam", "cris") else "dani"
         j.nombre_dicho = limpiar_nombre(pj.get("dicho", "")) if pj["id"] == PROPIO else ""
@@ -136,12 +136,14 @@ class Vida:
 
     # ------------------------------------------------------ prestigio ciudadano
     def ciudadania_txt(self):
-        c = self.j.ciudadania
+        c = prestigio_vivo.valor(self)                       # con lo que pasa de 100 (prestigio_vivo.py)
+        if c >= prestigio_vivo.AJ("referente"):
+            return tr("eres [un referente|una referente] para todo el barrio")
         return tr("los vecinos te evitan") if c < 10 else tr("eres [un vecino|una vecina] más") if c < 40 else tr("los vecinos te aprecian") if c < 75 else tr("eres [un ciudadano|una ciudadana] ejemplar")
 
     def cambiar_ciudadania(self, n):
         antes = self.ciudadania_txt()
-        self.j.ciudadania = max(0.0, min(100.0, self.j.ciudadania + n))
+        prestigio_vivo.cambiar(self, n)                      # j.ciudadania entre 0 y 100, y lo que pasa, aparte
         if n >= 1:
             self.cm_suceso("buena_accion")                       # los grupos de la ciudad lo notan, y la calle lo cuenta (crimen_memoria.py)
         elif n > 0:
@@ -237,7 +239,7 @@ class Vida:
     def aspecto_txt(self):
         """Lo que llevas puesto: la ropa y los complementos."""
         j = self.j
-        t = tr('Llevas puesto: {ropa}').format(ropa=(j.ropa))
+        t = tr('Llevas puesto: {ropa}').format(ropa=(vestuario.ropa_txt(self)))
         if getattr(j, "calzado", "") and j.calzado != "zapatillas de calle":      # las de serie no se dicen
             t += f", {j.calzado}"
         if j.accesorios:
@@ -245,7 +247,7 @@ class Vida:
             t += tr(", con ") + (", ".join(cosas[:-1]) + tr(" y ") + cosas[-1] if len(cosas) > 1 else cosas[0])
         return t + "." + (self.sis.joyas.aspecto() if hasattr(self, "sis") else "")        # las joyas del joyero que llevas (joyas_puestas.py)
 
-    def curso(self, hab):
+    def curso(self, hab, *, avanzar=None):
         j = self.j
         if j.curso_dia == self.dia and not self.truco_estudiar():
             self.app.son("error")
@@ -257,11 +259,15 @@ class Vida:
         if not self.pagar(self.precio("curso", 250)):
             return
         j.curso_dia = self.dia
-        self.pasar_horas(4)
+        if avanzar is None:
+            self.pasar_horas(4)
+        elif not avanzar(4):
+            return
         self.son("diploma", cat="interfaz")
         self.decir(tr('Cuatro horas de clase de {v}. Son las {hora_txt}.').format(v=(HAB_NOMBRE[hab]), hora_txt=(self.hora_txt())), True)
         self.ganar_xp(hab, 320)
         self.cambiar_ciudadania(1.0)
+        return True
 
     def donar(self, cantidad):
         alivio = AA.preparar(self)
@@ -298,6 +304,8 @@ class Vida:
     # --------------------------------------------------------------- interiores
     def entrar_interior(self, l):
         """Al entrar en un local: la puerta y su ambiente de fondo mientras estés dentro."""
+        if getattr(self, "_local", None) is None:
+            self.sis.interiores_fisicos.visitas.ver_entrada(l)
         self.salir_interior(silencio=True)
         self._local = l                                          # el comercio donde estás: si te aprecian, te fían
         from . import ciudad_viva, iglesias, museos

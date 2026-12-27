@@ -9,6 +9,7 @@ from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
+from . import identidad_prision as IP
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -49,6 +50,8 @@ class Nucleo(Subsistema):
         if q is not None:
             f = getattr(q, "ficha", {}) or {}
             valores.extend(f.get(k, 0) for k in ("confianza", "amistad", "afinidad", "amor"))
+            if getattr(q, "prision_id", None) and not getattr(q, "prision_guardia", False):
+                valores.append(p.jus_confianza(q.prision_id))
             social = social or getattr(q, "_vida_social_id", None) or f.get("contacto_id")
             familiar = familiar or getattr(q, "_familia_id", None)
         if social:
@@ -130,6 +133,8 @@ class Nucleo(Subsistema):
         p = self.p
         if not NE.local(p) or not any(a is q for a in N.actores(p)) or not N.humano(q):
             return False
+        if getattr(q, "prision_id", None) and not getattr(q, "prision_guardia", False):
+            return self.agregar_preso(q.prision_id, q)
         N._preparar(p, q)
         c = C.cuerpo(p, q)
         if any(a is not q and NE.identidad(p, a) == c["id"] for a in N.actores(p)):
@@ -148,6 +153,40 @@ class Nucleo(Subsistema):
         r["necesidades_id"] = q.necesidades_id
         if NL.vincular(p, q):
             NB.guardar_actor(p, q)
+        return True
+
+    def agregar_preso(self, ident, seleccionado=None):
+        """El patio y la selección física invitan a la misma persona, sin darle un segundo puesto."""
+        p = self.p
+        if (not NE.local(p) or not p.jus_preso() or p.jus_aislado() or PE.activa(p)
+                or p.jus_confianza(ident) < 100 or IP.del_nucleo(p, ident)):
+            return False
+        x = next((x for x in p.jus_presos_modulo() if x["id"] == ident), None)
+        if x is None:
+            return False
+        r = IP.registro(p, x)
+        c = r["cuerpo"]
+        escena = getattr(p, "_combate_interior", None)
+        q = next((q for q in getattr(escena, "gente", ()) if getattr(q, "prision_id", None) == ident), None)
+        if seleccionado is not None and seleccionado is not q:
+            return False
+        if q is not None:
+            if (not N.humano(q) or NE.identidad(p, q) != c["id"] or q.hostil or getattr(q, "ko", 0) > 0
+                    or any(getattr(q, k, False) for k in ("reducido", "rehen", "dormido", "inconsciente", "t_gas"))):
+                return False
+            N._preparar(p, q)
+        if not self._registrar(c, x["nombre"]):
+            return False
+        miembro = NE.ficha(p, c)
+        miembro["prision_id"] = ident
+        if q is not None:
+            miembro["necesidades_id"] = q.necesidades_id
+            q.ciclo_vida = c
+            q.ficha = dict(q.ficha, banda="")
+            q.hostil = q.agresor = q.provocado = False
+        if x["oficio"] == "banda":
+            d = p.jus()
+            d["contactos"] = [i for i in d["contactos"] if i != ident]
         return True
 
     def agregar_social(self, pid):

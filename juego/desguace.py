@@ -23,6 +23,7 @@ import random
 
 from .ajustes import Ajustes
 from . import vehiculos_planos
+from . import furgon_blindado
 
 AJ = Ajustes("desguace", {
     "plaza_vacia_prob": 12, "caro_valor": 4000, "caro_peso": 20,
@@ -36,7 +37,7 @@ AJ = Ajustes("desguace", {
     "palmares_reconocer_pct": 3, "palmares_reconocer_tope": 25, "palmares_reconocer_radio": 70, "palmares_reconocer_cada": 20, "palmares_reconocer_busqueda": 2,
 }, {
     "chatarra": ["autobus=1800"],
-    "oficiales": ["patrulla", "ambulancia", "bomberos", "furgon_asalto", "blindado"],
+    "oficiales": ["patrulla", "patrulla_moto", "patrulla_quad", "ambulancia", "bomberos", "furgon_asalto", "blindado"],
     # los modelos que piden los encargos de coche del desguace
     "modelos_encargo": ["sedan", "deportivo", "todoterreno", "furgoneta", "moto", "descapotable", "pickup", "utilitario", "buggy", "limusina"],
     "frases_oficial": [tr("Eso es un vehículo oficial: aquí no lo compra nadie, que se sabe de quién es y lo están buscando."),
@@ -172,6 +173,8 @@ def por_que_no(v):
     """Por qué no lo compran, cuando lo que pagan es cero."""
     if getattr(v, "alquilado", False):
         return AJ.frase("frases_alquilado", modelo=v.modelo["nombre"])
+    if furgon_blindado.frase_desguace(v):                     # el furgón blindado: lo que vale es lo de dentro
+        return furgon_blindado.frase_desguace(v)
     if oficial(v):
         nombre = v.modelo["nombre"]
         return AJ.frase("frases_oficial", modelo=nombre[:1].lower() + nombre[1:])     # «¿Un coche patrulla?», a media frase

@@ -80,7 +80,7 @@ def test_unos_datos_antiguos_sin_gente_usan_lo_de_serie(datos_de_serie):
         assert G.lista(lista) or lista in G.SIN_SERIE, lista     # las del servidor pueden venir vacías: él trae las suyas
     assert G.OFICIOS and set(G.CARACTERES) == set(G.HABLAS) and len(G.nombres_bandas()) == 5
     assert G.enemigo({"n": 2, "tipo": "Matón", "arma": "bate", "salud": 33}) == {"nombre": "Matón", "arma": "bate", "salud": 33.0, "punteria": G.PUNTERIA, "vehiculo": "",
-                                                                                 "ocupantes": 4, "frases": [], "voz": "", "clase": ""}
+                                                                                 "ocupantes": 4, "frases": [], "voz": "", "clase": "", "casco": False}
     assert G.enemigo({"clase": "no_existe"})["nombre"] == "Enemigo" and G.agentes_nivel(4)["arma"] == "subfusil" and G.agentes_nivel(1)["arma"] == "pistola"
     assert G.caja_local("tienda") is None and 150 <= G.botin_local("tienda", random, 150, 500) <= 500
     assert G.grupo("vigilante", 3, tipo="Vigilante", arma="pistola", salud=80) == {"n": 3, "tipo": "Vigilante", "arma": "pistola", "salud": 80}

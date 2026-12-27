@@ -514,6 +514,16 @@ class Orientacion:
         filtro = FILTRO_BOTIN.get(self.cfg["botin_suena"], FILTRO_BOTIN["todo"])
         return SONIDO_BOTIN[tipo] if tipo in filtro else None
 
+    def objetos_sonando(self):
+        """Los objetos del suelo, para el bucle de cada fotograma. Los que ya no están y seguían sonando se callan aquí, los
+        haya recogido quien los haya recogido (tú, tu perro, los tuyos o una misión)."""
+        for o in getattr(self, "_objetos_sonaban", ()):
+            if o.canal is not None and o not in self.objetos:
+                o.canal.parar()
+                o.canal = None
+        self._objetos_sonaban = [o for o in self.objetos if o.canal is not None]
+        return list(self.objetos)
+
     # ------------------------------------------------------------------ 10. varias balizas
     def balizas_puntos(self):
         """Las balizas que suenan además del GPS: [(clave, sonido, nombre, x, y)]."""

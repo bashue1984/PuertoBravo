@@ -18,6 +18,7 @@ import random
 from . import gente as G
 from .ajustes import Ajustes
 from .entidades import Persona
+from . import venta_lugares
 
 AJ = Ajustes("atracos", {
     "recuerdo_min": 2, "recuerdo_max": 4, "hostil_prob": 40, "hostil_busqueda": 1,
@@ -105,9 +106,12 @@ class Atracos:
 
     # ------------------------------------------------------------------ atracar un local
     def local_atracable(self, l):
-        return l is not None and l.tipo not in AJ.lista("no_atracables") and G.caja_local(l.tipo) is not None
+        return (l is not None and l.tipo not in AJ.lista("no_atracables") and G.caja_local(l.tipo) is not None
+                and not venta_lugares.es_tuyo(self, l))               # el tuyo no se atraca, aunque fuera de un rival
 
     def atraco_motivo(self, l, golpe=None):
+        if venta_lugares.es_tuyo(self, l):
+            return tr("Este negocio es tuyo: la caja ya es tuya, no hace falta atracarla.")
         elegido = espiritu.local(self) and self.truco("robar_objetivo") and seleccion_robo.obtener_seleccion(self) is l
         if self.arma()["tipo"] != "fuego" and not elegido:
             return tr("Para atracar tienes que empuñar un arma de fuego.")
@@ -136,6 +140,7 @@ class Atracos:
             return False
         self.atracadas[l.id] = self.dia
         self.recordar_atraco(l)
+        self.sis.alarma_golpes.empezar(l)                        # cuánto costará despistar a la policía con este botín (alarma_golpes.py)
         if not golpe:
             self.cm_suceso("atraco_local", lugar=l)              # pruebas, rumores, grupos y vigilancia (crimen_memoria.py); el golpe preparado, al acabar
         self.bolsa_golpe(l.id, "atraco")                         # si el local es de una empresa de la bolsa, sus acciones caen (bolsa.py)
@@ -153,7 +158,7 @@ class Atracos:
             self.hon_negro(botin)
             self.dar_dinero(botin)
             self.decir(AJ.frase("frases_atraco", quien=quien, botin=botin))
-            self.poner_busqueda(max(1, nivel - self.sis.apagones.menos_busqueda(l)))      # sin luz, sin alarmas (apagones.py)
+            self.sis.alarma_golpes.local_sin_guardia(l, max(1, nivel - self.sis.apagones.menos_busqueda(l)))      # sin luz, sin alarmas (apagones.py)
             return True
         n = int(caja["guardias"] or 0)
         tipo = G.tipo_enemigo(caja["guardia"]) or {}
@@ -341,7 +346,7 @@ def con_atraco(p, lugar, menu, Opcion):
         return
     fuente = menu._fuente
     from .menus import SALIDAS
-    caja = G.caja_local(lugar.tipo) or {}
+    caja = p.caja_de_local(lugar) or {}
     n = int(caja.get("guardias") or 0)
     ayuda = tr("Necesitas un arma de fuego en la mano. ") + (
         tr('La caja tiene guardia: {n} {v}. Hay que acabar con ella, coger la caja y despistar a la policía. ').format(n=(n), v=(tr('personas') if n > 1 else tr('persona')))

@@ -57,6 +57,11 @@ def opciones(lista_p, si_no):
                  "al darle el alto y cada aviso se paga un {paga} por ciento más. Con no, no hay taquilla ni dotación. Solo jugando en solitario.").format(
                   alto=AJ.entero("uniforme_alto"), paga=AJ.entero("uniforme_paga")),
               depende="oficio_policia"),
+        si_no("policia_conductor_marcha", tr("De agente, el conductor se va tras la multa o el aviso"),
+              tr("Con sí, que es lo de serie, cuando pones una multa a un conductor o le dejas en un aviso, arranca y se va con su coche: oyes el motor que se aleja "
+                 "calle abajo. Si el coche ha quedado muy destrozado en la persecución, no puede: se queda donde está, como antes. Si le detienes, el coche se queda. "
+                 "Con no, como antes: el coche se queda parado donde lo paraste. Solo jugando en solitario."),
+              depende="oficio_policia"),
     ]
 
 
@@ -70,7 +75,7 @@ class PoliciaServicio(Subsistema):
     def _al_tiempo(self, minutos, dt=0.0):
         """Una dotación que quedó prestada de un turno que no terminó como tal (se cargó la partida a mitad): se devuelve."""
         pol = self.j.policia or {}
-        if pol.get("dotacion") and not self.p.de_servicio():
+        if (pol.get("dotacion") or pol.get("municion_prestada")) and not self.p.de_servicio():
             self.devolver_dotacion(pol.get("dotacion"))
 
     # ------------------------------------------------------------------ ayudantes
@@ -154,7 +159,7 @@ class PoliciaServicio(Subsistema):
         x, y = p.pos()
         objetivos = self.activos(a)
         if not objetivos:
-            p.decir(tr("Central: la patrulla de refuerzo se vuelve, ya no hace falta."))
+            p.decir(tr("Central: la patrulla de refuerzo se vuelve, ya no hace falta."), canal="policia")
             return
         o = min(objetivos, key=lambda s: s.dist(x, y))
         m = p.mundo
@@ -176,7 +181,7 @@ class PoliciaServicio(Subsistema):
             ag.hostil, ag.estado, ag.tag, ag.acecha, ag.refuerzo = False, "quieto", "refuerzo", True, True      # los mueve este módulo, no la calle
             p.personas.append(ag)
             r["agentes"].append(ag)
-        p.decir(AJ.frase("frases_refuerzos_llegan", n=n, situar=p.situar(cx, cy, tr("Está"))))
+        p.decir(AJ.frase("frases_refuerzos_llegan", n=n, situar=p.situar(cx, cy, tr("Está"))), canal="policia")
 
     def _mover_refuerzos(self, a, dt):
         p = self.p
@@ -225,11 +230,27 @@ class PoliciaServicio(Subsistema):
         if self.refuerzos_activos(a):
             tope *= AJ("refuerzos_perder_mult")
             d = min([d] + [ag.dist(s.x, s.y) for ag in r.get("agentes", []) if not ag.muerto])
+        d = min(d, self.p.sis.patrulla_ordenes.distancia_a(s))      # quien patrulla contigo le persigue por orden tuya
         return d > tope
 
     def sostiene(self, a):
-        """Con los refuerzos en el aviso, alejarte de él no es abandonarlo: ellos siguen."""
-        return self.refuerzos_activos(a)
+        """Con los refuerzos en el aviso, o con quien patrulla contigo detrás de un sospechoso, alejarte de él no es abandonarlo."""
+        return self.refuerzos_activos(a) or self.p.sis.patrulla_ordenes.persigue()
+
+    def conductor_se_va(self, v):
+        """Tras la multa o el aviso, el conductor arranca y se va con su coche, que vuelve al tráfico y se aleja. Devuelve
+        lo que se dice, o cadena vacía si se queda (sin la opción, o con el coche destrozado)."""
+        p = self.p
+        if not p.cfg["policia_conductor_marcha"] or v.muerto or v.ardiendo >= 0 or v not in p.vehiculos \
+                or v.salud < v.salud_max * EQ("conductor_salud_min") / 100.0:
+            return ""
+        v.tag, v.hostil, v.no_embestir = None, False, False
+        v.ia, v.ocupado, v.vel, v.t_parado = "trafico", True, 0.0, 0.0
+        v.vel_obj = EQ.entre("conductor_vel_min", "conductor_vel_max")
+        if p.objetivo is v:
+            p.objetivo = None
+        p.son("arranque", xy=(v.x, v.y), ref=6, maxd=90)
+        return EQ.frase("frases_conductor_marcha")
 
     def limpiar_aviso(self, a):
         """Al cerrarse el aviso: los agentes de refuerzo se suben a su patrulla y se van."""
@@ -422,7 +443,7 @@ class PoliciaServicio(Subsistema):
             e["resta"] -= paso
             if e["resta"] <= 30 and not e["aviso30"]:
                 e["aviso30"] = True
-                p.decir(tr("Central: le quedan treinta segundos para entregar a {nombre} en comisaría.").format(nombre=e["nombre"]))
+                p.decir(tr("Central: le quedan treinta segundos para entregar a {nombre} en comisaría.").format(nombre=e["nombre"]), canal="policia")
             if e["resta"] > 0:
                 continue
             self._quitar(e)
@@ -511,7 +532,7 @@ class PoliciaServicio(Subsistema):
         pol["traslados"] = int(pol.get("traslados", 0)) + n
         p.j.stats["traslados_policia"] = int(p.j.stats.get("traslados_policia", 0)) + n
         extra = int(AJ("traslado_extra") * n * (1.0 + AJ("rango_extra") / 100.0 * p.rango_policia()) * EQ("recogida_paga") / 100.0)
-        p.decir(EQ.frase("frases_recogida_llega", nombres=", ".join(e["nombre"] for e in llegan)))
+        p.decir(EQ.frase("frases_recogida_llega", nombres=", ".join(e["nombre"] for e in llegan)), canal="policia")
         if extra > 0 and t is not None:
             t["ganado"] += extra
             p.dar_dinero(extra, tr("Traslado de detenidos"))
@@ -613,8 +634,10 @@ class PoliciaServicio(Subsistema):
         p = self.p
         j = p.j
         ids = list(ids if ids is not None else (j.policia or {}).get("dotacion", []))
+        prestada = {}
         if isinstance(j.policia, dict):
             j.policia.pop("dotacion", None)
+            prestada = j.policia.pop("municion_prestada", None) or {}
         nombres = []
         for i in ids:
             if i in j.armas:
@@ -622,8 +645,17 @@ class PoliciaServicio(Subsistema):
                 nombres.append(p.armas_d.get(i, {}).get("nombre", i))
                 if j.arma == i:
                     j.arma = "punos"
+        balas = []
+        for i, n in prestada.items():                            # la reserva que te prestaron para un arma tuya: lo que quede de ella
+            if i in j.armas and int(n) > 0:
+                quita = min(int(n), int(j.armas[i].get("reserva", 0)))
+                j.armas[i]["reserva"] = int(j.armas[i].get("reserva", 0)) - quita
+                if quita:
+                    balas.append(tr("{n} de {arma}").format(n=quita, arma=p.armas_d.get(i, {}).get("nombre", i).lower()))
         if nombres:
             p.decir(AJ.frase("frases_dotacion_devuelta", lista=", ".join(nombres)))
+        if balas:
+            p.decir(EQ.frase("frases_municion_devuelta", lista=", ".join(balas)))
 
     def fin_turno(self, t):
         """Al acabar el turno: los detenidos que llevabas se los lleva una unidad, sin extra, y se devuelve la dotación."""
@@ -636,8 +668,9 @@ class PoliciaServicio(Subsistema):
                     p.personas.remove(e["p"])
             c.clear()
             p.decir(AJ.frase("frases_fin_custodia"))
-        if t.get("dotacion") or (p.j.policia or {}).get("dotacion"):
-            self.devolver_dotacion(t.get("dotacion") or (p.j.policia or {}).get("dotacion"))
+        pol = p.j.policia or {}
+        if t.get("dotacion") or pol.get("dotacion") or pol.get("municion_prestada"):
+            self.devolver_dotacion(t.get("dotacion") or pol.get("dotacion") or [])
             t["dotacion"] = []
 
     def placa_num(self):

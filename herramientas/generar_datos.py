@@ -76,7 +76,7 @@ __ESTILO__
 <li>WAV, OGG, FLAC y MP3. Los sonidos que trae el juego están en FLAC. Si hay dos archivos con el mismo nombre y distinta extensión, se usa el que no es FLAC, que es el tuyo. Para volver al sonido del juego, borra el tuyo.</li>
 <li>Por qué FLAC: comprime sin pérdida. Al leerlo salen exactamente las mismas muestras que de un WAV, pero ocupa menos de la mitad. Hasta la versión 1.6.1 los sonidos del juego eran WAV; al actualizar, el juego borra los WAV antiguos que sean idénticos a los nuevos y respeta los que hayas cambiado tú. OGG y MP3 ocupan aún menos, pero pierden algo de calidad: valen para tus grabaciones si no te importa, y el juego solo los usa donde el original ya venía así, que son la música, la radio, las voces y los ambientes largos del pack Envolvente.</li>
 <li>Cualquier frecuencia de muestreo: el juego la convierte a 44100 hercios.</li>
-<li>Mono o estéreo. Los efectos se pasan siempre a mono, porque es el juego quien coloca cada sonido a tu izquierda, a tu derecha, delante o detrás.</li>
+<li>Mono o estéreo. Los ambientes (los que empiezan por <code>amb_</code>), la lluvia, la música, los sonidos de los menús y de los avisos y los de dentro de un sitio, como el público de un concierto, suenan en estéreo si tu archivo lo es. Los demás se pasan a mono, porque es el juego quien coloca cada sonido a tu izquierda, a tu derecha, delante o detrás.</li>
 </ul>
 <h3>Recuperar un sonido original</h3>
 <p>Borra el archivo. La próxima vez que arranque, el juego volverá a crear el sonido original. Para recuperarlos todos, borra la carpeta <code>data\\sonidos\\por_defecto</code> entera.</p>
@@ -301,6 +301,10 @@ def html_teclas(nivel=3):
     if escena:
         partes.append(f"<{h}>" + tr("En un partido del estadio, una clase o un examen de la universidad y un audiolibro de la biblioteca") + f"</{h}>")
         partes.append(_lista(escena))
+    grada = getattr(ayuda, "TECLAS_GRADA", None)
+    if grada:
+        partes.append(f"<{h}>" + tr("En un partido, desde la grada del Estadio Municipal: las mismas teclas y, además") + f"</{h}>")
+        partes.append(_lista(grada[len(escena or []):]))
     faena = getattr(ayuda, "TECLAS_FAENA", None)
     if faena:
         partes.append(f"<{h}>" + tr("En los trabajos de la mina, el campo y el ferry") + f"</{h}>")

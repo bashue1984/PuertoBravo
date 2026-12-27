@@ -74,7 +74,7 @@ def test_cada_opcion_con_su_ayuda_para_cada_valor():
     def si_no(clave, nombre, ayuda_=None, al_cambiar=None, depende=None):
         hechas[clave] = ({True: "sí", False: "no"}, ayuda_)
     GO.opciones(lista_p, si_no, dep.Depende)
-    assert set(hechas) == {k for k, _v, _o in OPCIONES} | {k for k, _v in SI_NO} | {"joyeria", "joyeria_seguridad", "joyeria_investigacion"}      # y las de la joyería (1.8.4, joyeria.py)
+    assert set(hechas) == {k for k, _v, _o in OPCIONES} | {k for k, _v in SI_NO} | {"joyeria", "joyeria_seguridad", "joyeria_investigacion", "furgon_blindado"}      # y las de la joyería (joyeria.py) y el furgón blindado (furgon_blindado.py)
     for k, (propios, ayuda) in hechas.items():
         assert "de serie" in ayuda and "servidor" in ayuda, k
         if k in config.OPCIONES:
@@ -142,7 +142,7 @@ def test_hombres_y_mujeres():
 
 def test_los_sonidos_nuevos():
     nuevos = [s for s, _n, _d in CAT.SONIDOS["golpes_oficios"]]
-    assert len(nuevos) == 22
+    assert len(nuevos) == 26                                # con los tres del furgón blindado (furgon_blindado.py) y el público del ring clandestino (1.8.9)
     for s in nuevos:
         assert os.path.isfile(os.path.join("data", "sonidos", "por_defecto", s + ".flac")), s
         assert CAT.describir(s), s
@@ -465,6 +465,24 @@ def test_una_carrera_ilegal(robot):
         p.ci()["actual"]["sin_coche"] = 0.0
         p.actualizar_carreras_ilegales(0.1)
     assert p.ci()["actual"] is None and p.ci()["ganadas"] == 1 and p.j.dinero == 1200
+
+
+def test_los_puntos_de_una_carrera_valen_desde_la_calzada(robot):
+    """Un sitio que queda lejos de la calle no se puede pisar en coche: el punto cuenta al pasar por la calzada de enfrente."""
+    from types import SimpleNamespace
+    p = _partida(robot)
+    lejos = 0
+    for l in list(p.lugares.values()):
+        m = p.mapas[l.mapa]
+        if m.tipo in ("mar", "recinto") or not getattr(m, "plaza_en", None):
+            continue
+        cx, cy, _r = m.plaza_en(l.x, l.y)
+        lejos += (cx - l.x) ** 2 + (cy - l.y) ** 2 > CI.AJ("radio_punto") ** 2
+        falso = SimpleNamespace(pos=lambda x=cx, y=cy: (x, y), gps=None, mundo=m, j=SimpleNamespace(veh=object()))
+        assert CI.CarrerasIlegales._ci_en_punto(falso, {"pts": [(l.x, l.y, l.nombre)], "idx": 0}), l.id
+        falso.pos = lambda x=cx, y=cy: (x + 300, y + 300)
+        assert not CI.CarrerasIlegales._ci_en_punto(falso, {"pts": [(l.x, l.y, l.nombre)], "idx": 0}), l.id
+    assert lejos                                                 # los hay de verdad: si no, la prueba no probaría nada
 
 
 def test_convocatoria_y_opcion(robot):

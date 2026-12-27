@@ -21,6 +21,7 @@ mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta all�
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
 from .i18n import tr
+from . import simulacros
 from . import tipos_lugar
 from .formato import euros
 import random
@@ -480,6 +481,8 @@ class Universidad:
         return True
 
     def uni_nota(self, c, aciertos, total):
+        if simulacros.activo(self) and total > 0 and aciertos == total:
+            return 10.0
         pr = self.uni_prog(c["id"])
         maxp = max(0.0, min(9.0, AJ("prep_max_nota")))
         base = (10.0 - maxp) * aciertos / max(1, total)
@@ -621,6 +624,10 @@ def examen(p, l, c):
 
     def fin():
         p.pasar_horas(AJ("examen_horas"))
+        if simulacros.activo(p) and estado["bien"] < len(preguntas):
+            p.uni()["hoy"].pop("examen", None)
+            e.final = simulacros.repaso(preguntas)
+            return
         nota = p.uni_nota(c, estado["bien"], len(preguntas))
         e.final = p.uni_corregir(c, nota)
     e.al_acabar = fin

@@ -16,6 +16,7 @@ import time
 
 import numpy as np
 from . import registro
+from .catalogo_sonidos import SIN_SITIO
 
 SR = 44100
 ITD_MAX = 28.0      # muestras de retardo máximo entre oídos
@@ -60,6 +61,10 @@ class Canal:
         self.rate_obj = 1.0
         self.bucle = False
         self.vol = 1.0
+        self.fundido = 1.0      # cuánto lleva del fundido, de 0 a 1: multiplica al volumen
+        self.fundido_a = 1.0
+        self.fundido_ritmo = 0.0   # por segundo; 0, ningún fundido en marcha
+        self.fundido_para = False  # al llegar a cero, el canal se para solo
         self.cat = "efectos"
         self.xy = None          # posición en el mundo o None si es 2D
         self.pan = 0.0
@@ -76,6 +81,7 @@ class Canal:
         self.nuevo = True
         self.senal = False      # es una señal de ayuda (baliza, radar, tono de puntería): tiene su propio volumen
         self.protegido = False  # señal de orientación: sin oclusión, ni oído amortiguado, ni bajadas de la mezcla
+        self.propio = False     # lo tuyo (pasos, disparos, recarga, golpes que recibes): no pierde su sitio por el tope
         self.alto = 0.0         # altura sobre el suelo, en metros
         self.aparente = None
         self.transmision = 1.
@@ -105,6 +111,23 @@ class Canal:
 
     def parar(self):
         self.parando = True
+
+    def fundir(self, segundos, hacia=1.0, parar=False):
+        """Lleva el sonido poco a poco a oírse entero (1) o nada (0), por encima de su volumen. Con parar, al llegar se para."""
+        self.fundido_a, self.fundido_para = float(hacia), parar
+        self.fundido_ritmo = 1.0 / max(0.001, segundos)
+        if segundos <= 0:
+            self.avanzar_fundido(1.0)
+
+    def avanzar_fundido(self, dt):
+        if not self.fundido_ritmo:
+            return
+        paso = self.fundido_ritmo * dt
+        self.fundido = min(self.fundido_a, self.fundido + paso) if self.fundido < self.fundido_a else max(self.fundido_a, self.fundido - paso)
+        if self.fundido == self.fundido_a:
+            self.fundido_ritmo = 0.0
+            if self.fundido_para:
+                self.parar()
 
     @property
     def activo(self):
@@ -171,6 +194,7 @@ class Mezclador:
         self.duck_hasta = 0.0
         self.tono_mundo = 1.0       # multiplica el tono de todos los sonidos del mundo (efectos de sustancias)
         self.limites = LIMITES["normal"]
+        self.prioridad_propios = True  # tus propios sonidos, por delante en el tope de sonidos a la vez (Opciones, Sonido)
         self.stream = None
         self.error = None
         if dispositivo:
@@ -237,6 +261,11 @@ class Mezclador:
     def poner_limite(self, grado):
         """Cuántos sonidos a la vez (Opciones, Sonido): normal, reducido o mínimo, para equipos modestos."""
         self.limites = LIMITES.get(grado, LIMITES["normal"])
+
+    def es_propio(self, xy, bucle, cat, protegido):
+        """¿Es un sonido tuyo? Un efecto corto sin sitio en el mapa: lo que suena en tu cuerpo (tus pasos, tus disparos, la
+        recarga, los golpes que te dan). Lo de los demás siempre suena en su sitio; la interfaz y la música van aparte."""
+        return self.prioridad_propios and xy is None and not bucle and cat == "efectos" and not protegido
 
     def registrar(self, nombre, datos):
         banco = self.datos_tomas if isinstance(nombre, tuple) else self.sonidos
@@ -320,10 +349,10 @@ class Mezclador:
         return c
 
     def sonar(self, nombre, vol=1.0, tono=1.0, bucle=False, xy=None, pan=0.0,
-              ref=5.0, maxd=70.0, cat="efectos", toma=None, reflejo=False):
-        original = nombre.removesuffix("_interior").removesuffix("_lejos")
-        if original in SONIDOS_MUSICALES:
-            cat = "musica"
+              ref=5.0, maxd=70.0, cat="efectos", toma=None, reflejo=False, entrada=0.0):
+        """Hace sonar un sonido y devuelve su canal. Con `entrada`, sube desde el silencio en esos segundos."""
+        if nombre.removesuffix("_interior").removesuffix("_lejos") in SONIDOS_MUSICALES:
+            cat = "musica"                                       # con la música a cero, la del local también calla
         c = Canal()
         # Los bucles conservan la misma toma al reanudarse.
         muestra = nombre
@@ -333,6 +362,8 @@ class Mezclador:
             opciones = self.tomas[nombre]
             muestra = self._azar_tomas.choice([k for k in opciones if k != self.ultima_toma.get(nombre)])
             self.ultima_toma[nombre] = muestra
+        if xy is None and not pan and isinstance(muestra, str) and (cat == "interfaz" or muestra in SIN_SITIO) and muestra + "@estereo" in self.sonidos:
+            muestra += "@estereo"                                # un aviso sin sitio, en estéreo como su archivo (issue 207, packs.py)
         c.muestra = muestra
         d = self.datos_tomas[muestra] if isinstance(muestra, tuple) else self.sonidos.get(muestra)
         if d is None:
@@ -343,7 +374,9 @@ class Mezclador:
         from .acustica import grupo_sonoro, protegido, callar_dentro
         c.senal = nombre.startswith(SENALES)
         c.protegido = c.senal or protegido(nombre)
+        c.propio = self.es_propio(xy, bucle, cat, c.protegido)
         c.reflejo = reflejo
+        prioritario = c.protegido or c.propio
         with self._lock:
             importante = nombre.startswith(IMPORTANTES)
             normal_, importante_, protegido_ = self.limites[:3]
@@ -355,22 +388,24 @@ class Mezclador:
             # La interfaz y la música (la radio, el hilo musical, Mi música) no cuentan para el tope: el tramo siguiente de
             # una canción siempre entra (1.8.5, issue 130).
             if ocupados >= limite and not bucle and cat not in ("interfaz", "musica"):
-                # Sitio por prioridad: una señal de orientación nunca se quita; la señal quita lo que sea, lo importante
-                # (disparos, explosiones, sirenas, voces) quita el ambiente o un efecto corriente, y un sonido corriente
-                # solo quita uno que ya casi no se oye. Siempre el que menos se oye.
+                # Sitio por prioridad: una señal de orientación y lo tuyo nunca se quitan, y quitan lo que sea (si no hay
+                # nada que quitar, entran igual: en un tiroteo grande no dejas de oír tus pasos ni tus disparos); lo
+                # importante (disparos, explosiones, sirenas, voces) quita el ambiente o un efecto corriente, y un sonido
+                # corriente solo quita uno que ya casi no se oye. Siempre el que menos se oye.
                 def cede(v):
-                    if v.fin or v.bucle or v.protegido or v.cat in ("interfaz", "musica"):     # la canción de la radio nunca cede (issue 130)
+                    if v.fin or v.bucle or v.protegido or v.propio or v.cat in ("interfaz", "musica"):     # la canción de la radio nunca cede (issue 130)
                         return False
-                    if c.protegido:
+                    if prioritario:
                         return True
                     if importante:
                         return v.cat == "ambiente" or not v.nombre.startswith(IMPORTANTES)
                     return max(v.gl_obj, v.gr_obj) < .03
                 menor = min((v for v in self.canales if cede(v)), key=lambda v: max(v.gl_obj, v.gr_obj), default=None)
-                if menor is None:
+                if menor is not None:
+                    menor.fin = True
+                elif not prioritario:
                     c.fin = True
                     return c
-                menor.fin = True
             if c.protegido and not bucle and ocupados > 20:
                 self.aviso_hasta = time.monotonic() + .35
         c.nombre = nombre
@@ -392,6 +427,9 @@ class Mezclador:
         c.pan = pan
         c.ref = ref
         c.maxd = maxd
+        if entrada > 0:
+            c.fundido = 0.0
+            c.fundir(entrada)
         self._calcular(c)
         c.gl, c.gr, c.dl, c.dr, c.muf = c.gl_obj, c.gr_obj, c.dl_obj, c.dr_obj, c.muf_obj
         if bucle:
@@ -448,7 +486,7 @@ class Mezclador:
             c.aparente, c.transmision, c.sombra = None, 1., 0.
             c.desvio, c.t_oclusion = (0., 0.), None
             c.revision = -1
-        g = c.transmision
+        g = c.transmision * math.sin(c.fundido * math.pi / 2.0)      # así, al cruzarse dos fondos, no hay un bache en medio
         g *= self.vol_grupos.get(c.grupo, 1.)
         if c.grupo == "ambiente" and c.cat == "interfaz":
             g *= self.vols["ambiente"] * self.duck
@@ -456,11 +494,13 @@ class Mezclador:
         if not c.protegido and c.cat != "interfaz" and c.grupo != "dialogo":
             ahora = time.monotonic()
             oido = min(1., max(0., self.oido_hasta - ahora) / 2.) if self.tinnitus else 0.
+            if c.propio:
+                oido *= .5                                   # con el pitido de oídos, lo tuyo se oye menos, pero se oye
             c.filtro = max(c.filtro, oido * .88)
             g *= 1. - .28 * oido
             if c.grupo in ("ambiente", "vehiculos", "musica"):
                 g *= 1. - min(1., max(0., self.combate_hasta - ahora)) * (.45 if c.grupo == "ambiente" else .23)
-            if c.grupo in ("vehiculos", "combate", "ambiente"):
+            if c.grupo in ("vehiculos", "combate", "ambiente") and not c.propio:
                 g *= 1. - .3 * min(1., max(0., self.aviso_hasta - ahora) / .25)
             if c.grupo == "vehiculos":
                 g *= .7 + .3 * self.duck
@@ -543,12 +583,19 @@ class Mezclador:
         """¿Este sonido no se oye ahora (lejos, o con su volumen a cero)? Lo dice su último cálculo de volumen."""
         return max(c.gl_obj, c.gr_obj) < 1e-4
 
-    def actualizar(self):
+    def avanzar_fundidos(self, lista, dt):
+        """Lo que sube o baja poco a poco. Lo que está en pausa espera: al volver al juego sigue por donde iba."""
+        for c in lista:
+            if not self.pausar_canal(c):
+                c.avanzar_fundido(min(dt, 0.25))
+
+    def actualizar(self, dt=1 / 60):
         """Recalcula la posición relativa de todos los sonidos. Una vez por fotograma."""
         self.vigilar()
         with self._lock:
             self.canales = [c for c in self.canales if not c.fin]
             lista = list(self.canales)
+        self.avanzar_fundidos(lista, dt)
         voz_grabada = any(c.nombre == "_voz_escena" and c.activo for c in lista)
         objetivo = .45 if self.atenuar and (voz_grabada or time.time() < self.duck_hasta) else 1.
         self.duck += (objetivo - self.duck) * (0.35 if objetivo < self.duck else 0.08)      # baja rápido y vuelve despacio
@@ -668,15 +715,15 @@ class Mezclador:
 
     def _sobran(self, lista):
         """Los canales que no se mezclan en este trozo: los que menos se oyen, si hay más de los que deja el grado de
-        Sonidos a la vez. Nunca una señal de orientación, la interfaz, la música ni una voz."""
+        Sonidos a la vez. Nunca una señal de orientación, un sonido tuyo, la interfaz, la música ni una voz."""
         tope = self.limites[3] if len(self.limites) > 3 else 0
         if not tope:
             return ()
         oidos = [c for c in lista if not c.fin and (c.gl_obj > 1e-4 or c.gr_obj > 1e-4 or c.gl > 1e-4 or c.gr > 1e-4)]
         if len(oidos) <= tope:
             return ()
-        fijos = [c for c in oidos if c.protegido or c.cat in ("interfaz", "musica") or c.grupo == "dialogo"]
-        resto = sorted((c for c in oidos if not (c.protegido or c.cat in ("interfaz", "musica") or c.grupo == "dialogo")),
+        fijos = [c for c in oidos if c.protegido or c.propio or c.cat in ("interfaz", "musica") or c.grupo == "dialogo"]
+        resto = sorted((c for c in oidos if not (c.protegido or c.propio or c.cat in ("interfaz", "musica") or c.grupo == "dialogo")),
                        key=lambda c: max(c.gl_obj, c.gr_obj), reverse=True)
         return set(resto[max(0, tope - len(fijos)):])
 

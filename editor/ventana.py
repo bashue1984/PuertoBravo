@@ -9,10 +9,11 @@ import wx
 
 from juego import NOMBRE, VERSION, rutas
 
-from . import modelo
+from . import copiar_mod, modelo
 from .accesibilidad.ayuda import habilitar_ayuda_contextual
 from .accesibilidad.dialogos import confirmar, crear_botonera, mostrar_error, mostrar_mensaje, preparar_dialogo
 from .accesibilidad.nombres import crear_campo
+from .dialogo_copiar_mod import copiar
 from .esquema import ESQUEMAS, SECCIONES
 from .formulario import DialogoFormulario, PanelElementos, con_letra
 
@@ -57,8 +58,10 @@ class VentanaEditor(wx.Frame):
         clave, _, esq = SECCIONES[0]
         self.panel_elementos = PanelElementos(panel, esq, self.mod.secciones[clave], self.cat, self.mod, al_cambiar=self._cambiado, usadas=usadas,
                                               etiqueta=tr("Elementos de la sección"),
-                                              extra=(("original", tr("Copiar del juego original"), tr("Copia al mod un elemento del juego para modificarlo. Con el mismo identificador, sustituye al original.")),))
+                                              extra=(("original", tr("Copiar del juego original"), tr("Copia al mod un elemento del juego para modificarlo. Con el mismo identificador, sustituye al original.")),
+                                                     ("otro_mod", tr("Copiar de otro mod"), tr("Trae misiones, lugares, personajes o lo que quieras de otro mod, con lo que necesite para funcionar."))))
         self.panel_elementos.botones["original"].Bind(wx.EVT_BUTTON, lambda e: self.copiar_original())
+        self.panel_elementos.botones["otro_mod"].Bind(wx.EVT_BUTTON, lambda e: self.copiar_de_otro())
         sizer.Add(self.panel_elementos, 1, wx.EXPAND)
         panel.SetSizer(sizer)
         self.CreateStatusBar()
@@ -82,6 +85,7 @@ class VentanaEditor(wx.Frame):
         barra.Append(archivo, tr("&Archivo"))
         mod = wx.Menu()
         self._item(mod, tr("&Datos del mod...\tCtrl+D"), tr("Nombre, autor, versión y descripción."), self.datos_mod)
+        self._item(mod, tr("C&opiar de otro mod...\tCtrl+Shift+C"), tr("Trae misiones, lugares, personajes o lo que quieras de otro mod, con lo que necesite para funcionar."), self.copiar_de_otro)
         self._item(mod, tr("&Comprobar el mod\tF5"), tr("Busca errores: referencias que no existen, posiciones imposibles, pasos incoherentes."), self.comprobar)
         self._item(mod, tr("&Activar o desactivar mods...\tCtrl+M"), tr("Elige qué mods carga el juego."), self.activar)
         self._item(mod, tr("A&brir la carpeta de mods\tCtrl+B"), tr("Abre la carpeta en el Explorador."), self.carpeta)
@@ -161,8 +165,13 @@ class VentanaEditor(wx.Frame):
         except OSError as e:
             mostrar_error(self, tr('No se pudo guardar.\n{e}').format(e=(e)), tr("Error al guardar"))
             return False
+        sin_copiar = copiar_mod.copiar_archivos(self.mod)        # los sonidos y las voces traídos de otro mod
+        self.cat.refrescar_sonidos()
         self._titulo()
         self.SetStatusText(tr("Mod guardado y protegido en ") + self.mod.ruta)
+        if sin_copiar:
+            mostrar_error(self, tr("El mod se ha guardado, pero no se han podido copiar estos sonidos o voces del otro mod: {lista}. Al guardar otra vez se vuelve a intentar.").format(
+                lista=", ".join(sin_copiar)), tr("Copiar de otro mod"))
         if apartado:
             mostrar_mensaje(self, tr('El mod se ha guardado protegido, con extensión pbm, que es la que usa el juego.\n\nEl archivo escrito a mano se conserva como {basename} y el juego ya no lo carga.').format(basename=(os.path.basename(apartado))), tr("Mod protegido"))
         return True
@@ -297,6 +306,20 @@ class VentanaEditor(wx.Frame):
         self.mod.secciones[clave].append(copy.deepcopy(elegido))
         self._cambiado()
         self.panel_elementos.refrescar(len(self.mod.secciones[clave]) - 1)
+        self.panel_elementos.lista.SetFocus()
+
+    def copiar_de_otro(self):
+        foco = wx.Window.FindFocus()
+        plan = copiar(self)
+        if plan is None:
+            if foco:
+                foco.SetFocus()
+            return
+        self._cambiado()
+        clave = plan.vienen()[0].clave                           # se queda en la sección de lo primero que se pidió
+        self.secciones.SetSelection(next(n for n, s in enumerate(SECCIONES) if s[0] == clave))
+        self._seccion()
+        self.panel_elementos.refrescar(len(self.mod.secciones[clave]) - sum(p.clave == clave for p in plan.vienen()))
         self.panel_elementos.lista.SetFocus()
 
     # ------------------------------------------------------------------ ayuda

@@ -3,8 +3,9 @@
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
 import os
-from . import ayuda, i18n, packs, rutas
+from . import ayuda, i18n, packs, rutas, sucesos_entorno
 from .menus import Menu, Opcion
+from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import ayuda_teclas as _ayuda_teclas
 from . import catalogo_sonidos as cat
 from . import teclado
@@ -106,6 +107,47 @@ MUESTRA_PACK = "_pack_muestra"                # la muestra que suena al elegir p
 
 
 MUESTRA_APRENDER = "_aprender_muestra"        # el nombre con el que suena el sonido de otro pack en Aprender los sonidos
+
+
+def nombre_pack(cfg):
+    actual = cfg["pack_sonidos"]
+    if not actual:
+        return tr("por defecto")
+    for pk in packs.listar():
+        if pk["id"] == actual:
+            return tr('{nombre}, {n} sonidos, {clase}').format(nombre=(pk['nombre']), n=(pk['n']), clase=packs.clase_txt(pk["clase"]))
+    return tr('{actual}, no instalado').format(actual=(actual))
+
+
+def cambiar_pack(app, cfg, d):
+    ids = [""] + [pk["id"] for pk in packs.listar()]
+    actual = cfg["pack_sonidos"] if cfg["pack_sonidos"] in ids else ""
+    cfg["pack_sonidos"] = ids[(ids.index(actual) + d) % len(ids)]
+    cfg.guardar()
+    if len(ids) == 1:
+        app.recargar_sonidos()
+        app.decir(tr("No hay ningún pack instalado. Copia la carpeta de un pack dentro de data, sonidos."), True)
+        return
+    if cfg["pack_cambio"] == "al_momento":
+        app.recargar_sonidos()
+        app.mez.sonar("puerta_coche", cat="interfaz", vol=0.8)      # una muestra, para oír el cambio
+        c = (app.info_sonidos or {}).get("clase")
+    else:
+        # Mientras se recorre la lista suena solo una muestra. El pack entero se carga al pararse en uno.
+        app.recargar_sonidos_luego()
+        p = cfg["pack_sonidos"]
+        muestra = packs.muestra(p, "puerta_coche", cfg)[0] if p else None
+        if muestra is None:
+            muestra = packs.muestra_de_serie("puerta_coche", cfg)
+        if muestra is not None:
+            app.mez.registrar(MUESTRA_PACK, muestra)
+            app.mez.sonar(MUESTRA_PACK, cat="interfaz", vol=0.8)
+            app.mez.sonidos.pop(MUESTRA_PACK, None)                  # suena igual; así no sale en las listas de sonidos
+        else:
+            app.mez.sonar("puerta_coche", cat="interfaz", vol=0.8)
+        c = next((pk["clase"] for pk in packs.listar() if pk["id"] == p), None)
+    if cfg["pack_sonidos"] and c:
+        app.decir(packs.clase_txt(c) + (tr(". Sus opciones están justo debajo") if c["tipo"] == "extendido" else ""), False)
 
 
 def pack_aprender(cfg):
@@ -259,9 +301,9 @@ def opciones_teclado(app):
             cfg.guardar()
         lista = [Opcion(lambda: tr('Teclas cambiadas: {len}').format(len=(len(teclado.cambios(cfg)))),
                         ayuda=tr("Cuántas funciones tienes ahora con una tecla distinta de la original. Debajo, cada función dice con qué tecla va.")),
-                 Opcion(lambda: tr('Usar también las teclas cambiadas en los menús y los diálogos: {v}').format(v=(tr('sí') if cfg['teclas_menus'] else tr('no'))), ajuste=en_menus,
+                 serie.marcar(app, Opcion(lambda: tr('Usar también las teclas cambiadas en los menús y los diálogos: {v}').format(v=(tr('sí') if cfg['teclas_menus'] else tr('no'))), ajuste=en_menus,
                         ayuda=tr("Con sí, si has puesto el movimiento en otras teclas, los menús también se recorren con ellas. Sirve, por ejemplo, si tu lector de pantalla se queda con las flechas. "
-                              "Al escribir un texto las teclas son siempre las normales. Si te lías, Restablecer las teclas originales lo deja todo como estaba."))]
+                              "Al escribir un texto las teclas son siempre las normales. Si te lías, Restablecer las teclas originales lo deja todo como estaba.")), "teclas_menus")]
         for cid, titulo, que, dentro in teclado.por_categorias():         # en bloques (1.8.5, foro 976): nada de una lista infinita
             lista.append(Opcion(tr('{titulo}: {n} teclas').format(titulo=titulo, n=len(dentro)), bloque(titulo, dentro),
                                 ayuda=que + " " + tr("Intro abre el bloque. Dentro, cada función dice con qué tecla va, y F1 la explica.")))
@@ -451,6 +493,7 @@ def menu_sucesos(app):
         ayuda_ = str(s.get("ayuda") or "") or (tr("Con enemigos: hay que pelear.") if s.get("violento") else tr("Sin enemigos."))
         if s.get("mapas"):
             ayuda_ += " " + tr("Solo sale en algunas localidades.")
+        ayuda_ += " " + sucesos_entorno.ayuda_suceso(s)      # dónde sale, y si vale en un servidor
         return Opcion(lambda: f"{s.get('nombre', s['id'])}: {tr('no') if s['id'] in cfg['sucesos_apagados'] else tr('sí')}", ajuste=aj, ayuda=ayuda_)
     ops = [opcion(s) for s in sucesos] or [Opcion(tr("No hay sucesos callejeros en los datos."))]
     m = Menu(app, tr("Qué sucesos callejeros salen"), ops + [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve al menú de opciones. También sirve Escape."))],

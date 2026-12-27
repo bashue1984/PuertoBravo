@@ -180,6 +180,27 @@ def test_sin_mandos_una_banda_grande_se_enfria_y_con_ellos_no(robot):
     assert p.bp_cubiertos() >= 20 and all(f["lealtad"] >= 70 for f in fichas) and not avisos
 
 
+def test_la_paga_alta_compensa_parte_del_descontrol(robot):
+    p = _partida(robot)
+    fichas = _banda(p, 12, barrios=12)
+    for f in fichas:
+        f.update(rango="soldado", lealtad=50, alta=p.dia)
+    p.j.banda_paga = "normal"
+    p._lealtad_del_dia()
+    p._bp_mando([])
+    sueltos = 12 - BP.AJ.entero("jefe_a_cargo")
+    assert sum(1 for f in fichas if f["lealtad"] == 48) == sueltos
+    assert sum(1 for f in fichas if f["lealtad"] == 50) == 12 - sueltos
+    for f in fichas:
+        f["lealtad"] = 50
+    p.j.banda_paga = "alta"
+    p._lealtad_del_dia()
+    p._bp_mando([])
+    assert sum(1 for f in fichas if f["lealtad"] == 51) == sueltos
+    assert sum(1 for f in fichas if f["lealtad"] == 52) == 12 - sueltos
+    assert "descontrol resta 1 en vez de 2" in p.banda_paga_txt()
+
+
 def test_quien_merece_ascender_y_no_asciende_se_queja(robot):
     p = _partida(robot)
     f = _banda(p, 3)[0]
@@ -259,6 +280,34 @@ def test_vigilar_y_defender_frenan_los_ataques(robot):
             return "ataque" if "ataque" in x else x[0]
     sistemas.sucesos_territorio(p, _Azar())
     assert j.amenaza is None and b in j.territorios
+
+
+def test_los_defensores_aguantan_el_barrio_al_vencer_el_plazo(robot):
+    """Si el plazo vence y no has ido, los que defendían el barrio hacen una última resistencia en vez de entregarlo."""
+    p = _partida(robot)
+    j = p.j
+    _banda(p, 2)
+    b = j.territorios[0]
+    j.amenaza = {"territorio": b, "banda": "Los Calaveras", "dia": p.dia}
+    p.dia += 1
+    sistemas.sucesos_territorio(p, _Siempre())
+    assert b not in j.territorios                                      # sin defensores, se pierde
+
+    fichas = _banda(p, 2)
+    fichas[0]["tarea"] = "defender:" + b
+    j.territorios = [b]
+    j.amenaza = {"territorio": b, "banda": "Los Calaveras", "dia": p.dia}
+    p.dia += 1
+
+    class _Azar(_Siempre):
+        def __init__(self):
+            self.valores = [0.0, 50.0]                                 # aguantan, y nadie sale herido
+
+        def random(self):
+            return self.valores.pop(0) if self.valores else 50.0
+
+    sistemas.sucesos_territorio(p, _Azar())
+    assert b in j.territorios and j.amenaza is None
 
 
 def test_con_mucha_gente_la_policia_detiene_a_alguno(robot, monkeypatch):

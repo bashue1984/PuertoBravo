@@ -77,6 +77,17 @@ TIPOS = {
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
     "inventario_epocas": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
+    "herramientas_indestructibles": (I, "solo"),
+    "armas_limpias": (I, "solo"),
+    "silenciadores_duraderos": (I, "solo"),
+    "proteccion_duradera": (I, "solo"),
+    "ropa_duradera": (I, "solo"),
+    "disfraces_duraderos": (I, "solo"),
+    "sin_bano": (I, "solo"),
+    "sin_averias_locales": (I, "solo"),
+    "casas_limpias": (I, "solo"),
+    "maquinaria_duradera": (I, "solo"),
+    "material_aficiones": (I, "solo"),
     "aire_infinito": (I, "solo"), "reservas_fisicas": (I, "solo"), "capacidad_ilimitada": (I, "solo"),
     "recoger_hallazgos": (I, "solo"), "detector_tesoro": (I, "solo"),
     "negocios_preferidos": (I, "solo"),
@@ -324,6 +335,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "sin_bano":
+            self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
         if ident in ("progreso_protegido", "fusion_armadura"):
@@ -932,8 +945,7 @@ def _a_objetos(clave, serie):
 
 
 def _a_dar_chaleco(p, t):
-    p.j.blindaje = 100.0
-    return tr("Te pones un chaleco nuevo: blindaje 100.")
+    return p.sis.proteccion.chaleco_nuevo()
 
 
 def _a_mochila_grande(p, t):
@@ -957,7 +969,7 @@ def _a_limpiar_robados(p, t):
 def _a_curar(p, t):
     j = p.j
     j.salud = float(j.salud_max)
-    j.blindaje = max(j.blindaje, 100.0)
+    p.sis.proteccion.como_nueva()
     j.foco = 100.0
     j.animo = max(float(j.animo), 80.0)
     p.aguante = 100.0
@@ -1293,7 +1305,7 @@ def _a_cambiar_lluvia(p, t):
 
 
 def _a_todas_las_propiedades(p, t):
-    nuevas = [l.id for l in p.lugares.values() if l.tipo in ("casa", "negocio") and l.id not in p.j.propiedades and not p.sv_dueno(l)]
+    nuevas = [l.id for l in p.lugares.values() if l.tipo in ("casa", "negocio") and l.id not in p.j.propiedades and not p.sv_dueno(l) and not p.sis.casa_hijos.ocupada(l)]
     if not nuevas:
         raise _NoSePuede(tr("Ya son tuyas todas las casas y negocios."))
     p.j.propiedades.extend(nuevas)

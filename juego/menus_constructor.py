@@ -295,12 +295,15 @@ def menu_compra(p, l, pid):
             if C.comprar_material(p, pid, pedido, entrega):
                 m.refrescar(False)
         v, cap = C.vehiculo_carga(p)
+        hueco = max(0, cap - C.carga_total(p))
+        parte = C.parte_que_cabe(C.falta_fase(pr) if pr and pr.get("obra") else {}, pedido, hueco)
         opciones = []
         if pr is not None and pr.get("obra"):
             portes = int(round((C.AJ("portes_base") + C.AJ("portes_unidad") * sum(pedido.values())) * C.f_precios(p)))
             opciones.append((tr("Que lo lleve su camión: {e} de portes, llega en {d} días").format(e=C.euros(portes), d=C.AJ.entero("entrega_dias")), "camion",
                              tr("Llega a la obra solo, a medianoche.")))
-        opciones.append((tr("Cargarlo en tu vehículo") + (tr(": caben {n} más").format(n=max(0, cap - C.carga_total(p))) if cap else tr(": no hay un vehículo de carga al lado")),
+        opciones.append((tr("Cargarlo en tu vehículo") + ((tr(": caben {n} más").format(n=hueco) if not parte or parte == pedido
+                          else tr(": solo caben {n}; cargas esa parte por {e} y dejas el resto para otro viaje").format(n=hueco, e=C.euros(C.coste_materiales(p, parte)))) if cap else tr(": no hay un vehículo de carga al lado")),
                          "cargar", tr("Sin portes. Luego lo descargas en la obra.")))
         _elegir(p, tr("{m}: {e}. Cómo te lo llevas").format(m=C.materiales_txt(pedido), e=C.euros(C.coste_materiales(p, pedido))), opciones, elegir)
 
@@ -609,13 +612,23 @@ def opciones_lugar(p, l, menu):
                                ayuda=tr("Con hasta {n} estrellas de búsqueda. Pasan unas horas y dejan de buscarte.").format(n=C.AJ.entero("escondite_estrellas"))))
     from .menus import SALIDAS
     fuente = menu._fuente
+    base = list(fuente() if callable(fuente) else fuente)
+    textos_base = {o.texto for o in base}
+    # Opciones que otros menús del lugar acaban de añadir (lavadora, terapia, agua de la fuente...): al envolver la
+    # fuente para refrescar no se pueden perder.
+    previas = [o for o in menu.opciones if o.texto not in textos_base and not o.texto.startswith(SALIDAS)]
 
     def ops():
         lista = list(fuente() if callable(fuente) else fuente)
         textos = {o.texto for o in lista}
-        nuevas = [o for o in extra if o.texto not in textos]
         pos = len(lista) - 1 if lista and lista[-1].texto.startswith(SALIDAS) else len(lista)
-        return lista[:pos] + nuevas + lista[pos:]
+        din = []
+        for o in previas:
+            if o.texto not in textos:
+                din.append(o)
+                textos.add(o.texto)
+        nuevas = [o for o in extra if o.texto not in textos]
+        return lista[:pos] + din + nuevas + lista[pos:]
     menu._fuente = ops
     menu.refrescar(False)
 

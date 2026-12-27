@@ -890,7 +890,7 @@ class Vuelo:
         if es_ficha:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
-            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision", "palmares", "ajuste") if k in cosa}
+            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision", "palmares", "ajuste", "aspecto") if k in cosa}
             trucos_robo.guardar_vehiculo(cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)

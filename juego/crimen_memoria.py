@@ -187,9 +187,9 @@ class CrimenMemoria:
             for k in [k for k in dd if not str(k).lstrip("-").isdigit() or int(k) < self.dia - 1]:
                 dd.pop(k, None)
         for paso in (lambda: self.pc_dejar(s, x, y, lugar),
-                     lambda: self.ru_nacer(s, b, n, x, y, lugar),
+                     lambda: None if self.sis.mascaras.nombre_callado() and tipo != "buena_accion" else self.ru_nacer(s, b, n, x, y, lugar),
                      lambda: self.gr_suceso(tipo, b),
-                     lambda: self.vg_subir(s["vigilancia"]),
+                     lambda: self.vg_subir(s["vigilancia"] * self.sis.mascaras.factor_vigilancia()),
                      lambda: self.ru_familia(victima, s, x, y) if victima is not None and s["familia"] else None):
             paso()
 

@@ -287,6 +287,8 @@ def _estadisticas(p, t):
             PP.poner(p, attr, int(v) if entero else v)
             if attr == "salud_max":
                 j.salud = min(j.salud, j.salud_max)
+            if attr == "ciudadania":
+                j.prestigio.sobre = 0.0                  # lo que se pone es el prestigio entero, sin nada por encima de 100
             p.trucos_usar()
             p.app.decir(texto(), True)
         return Opcion(texto, ajuste=aj, ayuda=tr(

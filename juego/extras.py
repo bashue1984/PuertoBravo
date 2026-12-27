@@ -2,6 +2,7 @@
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC
 from . import alivio_actividades as AA
+from . import botin_companeros
 import math
 import random
 
@@ -15,6 +16,8 @@ from . import necesidades_npc
 
 # Las aguas donde se pesca (issue 41). Un punto de pesca dice la suya en «agua»; un pez, en «aguas», dónde vive, y en
 # «mapas», si solo vive en unas localidades. Un pez sin ellas pica en cualquier sitio, como antes de la 1.7.6.
+# «mapas_excluidas» quita un pez de localidades concretas, y una localidad con «peces_solo_locales» no deja que se cuelen
+# los peces globales: solo pican los que tienen esa localidad en «mapas».
 AGUAS = (("mar", tr("Mar")), ("rio", tr("Río")), ("lago", tr("Lago o laguna")))
 
 
@@ -29,12 +32,27 @@ def agua_de(lugar, mundo):
     return "rio" if lugar is not None and lugar.get("sonido") == "lugar_rio" else "mar"
 
 
-def peces_de(peces, agua, mapa):
-    """Los peces que pican en esa agua y en esa localidad. Si ninguno, todos, para que siempre pique algo."""
+def peces_de(peces, agua, mapa, solo_locales=False):
+    """Los peces que pican en esa agua y en esa localidad. Si ninguno, todos, para que siempre pique algo.
+    Con solo_locales, solo valen los peces que tienen la localidad en «mapas»; si no hay ninguno de esas aguas,
+    vale cualquiera de la localidad, y si tampoco, ninguno (no se cuelan los peces globales)."""
+    def excluido(p):
+        return mapa in (p.get("mapas_excluidas") or [])
+
     def vale(p):
+        if excluido(p):
+            return False
         aguas, mapas = p.get("aguas") or [], p.get("mapas") or []
+        if solo_locales and not mapas:
+            return False
         return (not aguas or agua in aguas) and (not mapas or mapa in mapas)
-    return [p for p in peces if vale(p)] or list(peces)
+
+    out = [p for p in peces if vale(p)]
+    if out:
+        return out
+    if solo_locales:
+        return [p for p in peces if not excluido(p) and mapa in (p.get("mapas") or [])]
+    return [p for p in peces if not excluido(p)] or list(peces)
 
 
 class Extras:
@@ -89,7 +107,10 @@ class Extras:
             self.decir(tr("Has tirado antes de tiempo y espantas a los peces."), True)
             return
         self.pesca = None
-        peces = peces_de(self.datos.get("peces") or [{"nombre": tr("Sardina"), "valor": 5, "peso": 10}], ps.get("agua", "mar"), ps.get("mapa"))
+        peces = peces_de(self.datos.get("peces") or [{"nombre": tr("Sardina"), "valor": 5, "peso": 10}], ps.get("agua", "mar"),
+                         ps.get("mapa"), solo_locales=self.mundo.peces_solo_locales)
+        if not peces:
+            peces = [{"nombre": tr("Sardina"), "valor": 5, "peso": 10}]
         if ps["muelle"]:
             peces = [p for p in peces if p.get("valor", 0) <= 40] or peces
         pez = random.choices(peces, weights=self.sis.pesca_mas.pesos(peces, self.ast_pesos_peces(peces, self.limpieza_pesos(peces, ps))))[0]      # la marea (pesca_mas.py)      # y con el sonar, mejores      # con el agua limpia, menos basura y más peces buenos (limpieza.py)
@@ -191,12 +212,13 @@ class Extras:
             d = a.dist(px, py)
             if d > 60:
                 a.x, a.y = self.mundo.punto_libre(px - 2, py - 2)
-            elif d > 3.5:
-                self._andar_hacia(a, px, py, 5.6 if d > 10 else 3.0, dt)
-                a.t_paso -= dt
-                if a.t_paso <= 0:
-                    a.t_paso = 0.4
-                    self.son("paso_npc", xy=(a.x, a.y), ref=3, maxd=25, vol=0.6, tono=0.8)
+            else:
+                if not botin_companeros.paso_aliado(self, a, dt) and d > 3.5:
+                    self._andar_hacia(a, px, py, 5.6 if d > 10 else 3.0, dt)
+                    a.t_paso -= dt
+                    if a.t_paso <= 0:
+                        a.t_paso = 0.4
+                        self.son("paso_npc", xy=(a.x, a.y), ref=3, maxd=25, vol=0.6, tono=0.8)
         a.t_disparo -= dt
         if a.t_disparo > 0:
             return

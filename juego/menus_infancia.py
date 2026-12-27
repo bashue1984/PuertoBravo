@@ -172,6 +172,8 @@ class MenuInfancia(Menu):
                 if vigente(self.s, self):
                     self.refrescar(False)
                     if not self.s.avanzando or pendiente.get("pausado"):
+                        if pendiente.get("aviso_estudios"):
+                            self.antes = pendiente["aviso_estudios"]
                         self.al_entrar()
 
     def tecla(self, ev):

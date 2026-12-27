@@ -1061,6 +1061,7 @@
       "camuflado_max": 70,
       "camuflado_ve": 60,
       "camuflado_dura": 300,
+      "camuflado_agentes": 2,
       "niveles": [
         "La policía no se fija en ti.",
         "Hay quien empieza a fijarse en ti.",
@@ -1075,12 +1076,18 @@
         "Coche camuflado de la policía, con el motor al ralentí",
         "Coche aparcado con el motor al ralentí y dos agentes de paisano dentro"
       ],
+      "nombre_paisano": [
+        "Agente de paisano"
+      ],
       "frases_sube": [
         "Notas que te miran más de la cuenta: {nivel}"
       ],
       "frases_camuflado": [
         "Hay un coche aparcado con el motor al ralentí y dos personas dentro que no se bajan. Huele a policía.",
         "Un coche sin distintivos lleva rato parado cerca, con el motor encendido. Te están mirando."
+      ],
+      "frases_camuflado_forcejeo": [
+        "Al tocar la puerta del coche camuflado, los dos ocupantes se bajan con la placa en alto: «¡Policía! Aparta las manos de ese coche.»"
       ],
       "frases_soborno_ok": [
         "El sobre llega a quien tiene que llegar. Durante un tiempo, miran a otro lado."
@@ -1163,7 +1170,7 @@
       "favor_euros": 0,
       "favor_horas": 2,
       "frases_saludo": [
-        "Un pescador te saluda desde su barca.",
+        "6-20|Un pescador te saluda desde su barca.",
         "Desde el muelle te gritan: «¡Buenas, jefe!»"
       ]
     },
@@ -1211,7 +1218,7 @@
       "favor_euros": 200,
       "favor_horas": 1,
       "frases_saludo": [
-        "Un grupo de estudiantes te saluda desde un banco.",
+        "8-22|Un grupo de estudiantes te saluda desde un banco.",
         "Alguien te reconoce y te enseña el pulgar arriba."
       ]
     },
@@ -1237,7 +1244,8 @@
       "favor_euros": 0,
       "favor_horas": 3,
       "frases_saludo": [
-        "Una señora a la salida de misa te da los buenos días.",
+        "9-13|Una señora a la salida de misa te da los buenos días.",
+        "19-21|Una señora a la salida de misa te da las buenas tardes.",
         "Te desean que Dios te bendiga al pasar."
       ]
     },
@@ -1262,8 +1270,9 @@
       "favor_euros": 250,
       "favor_horas": 0,
       "frases_saludo": [
-        "Un tendero te saluda desde la puerta de su tienda.",
-        "Te invitan a pasar: «Para usted, precio de amigo»."
+        "9-21|Un tendero te saluda desde la puerta de su tienda.",
+        "9-21|Te invitan a pasar: «Para usted, precio de amigo».",
+        "21-2|Un tendero que vuelve a casa después de cerrar te da las buenas noches."
       ]
     },
     {

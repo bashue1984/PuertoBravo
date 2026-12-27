@@ -19,11 +19,13 @@ Fixtures (pruebas/conftest.py los da a todas las pruebas):
 
 Lo que se añada aquí tiene que servir a más de un archivo y decir en su docstring qué deja preparado.
 """
+import gc
 import pygame
 import pytest
 
-# Las opciones que apagan lo que mete ruido o azar en una prueba: sucesos, patrullas, ambulancias y la charla de la gente.
-TRANQUILA = {"sucesos": False, "patrullas_calle": False, "ambulancias": False, "charla_peatones": "nada"}
+# Las opciones que apagan lo que mete ruido o azar en una prueba: sucesos, patrullas, ambulancias, la charla de la gente y
+# los altibajos y la infidelidad de tu pareja (que cambian la relación cada día).
+TRANQUILA = {"sucesos": False, "patrullas_calle": False, "ambulancias": False, "charla_peatones": "nada", "pareja_altibajos": "no", "pareja_infiel": "no"}
 
 
 def texto(o):
@@ -118,22 +120,21 @@ def azar_fijo():
 def mas_juegos():
     """Para pruebas que necesitan varios juegos a la vez (o seguidos, cada uno limpio): mas_juegos() abre otro juego
     como el del fixture app y devuelve su Robot. Todos se cierran al acabar la prueba."""
-    from conftest import CARPETA_PARTIDAS, Robot
+    from conftest import CARPETA_PARTIDAS, Robot, cerrar_juego
     from juego import menus_partidas
     from juego.app import App
     abiertos = []
 
     def abrir():
         menus_partidas.CARPETA = CARPETA_PARTIDAS
+        gc.collect()
         a = App(pruebas=True)
         a.ia_abrir = _sin_red
         abiertos.append(a)
         return Robot(a)
     yield abrir
     for a in abiertos:
-        a.radio.cancelar()
-        a.ambiente.cancelar()
-        a.mez.cerrar()
+        cerrar_juego(a)
 
 
 def _sin_red(url):

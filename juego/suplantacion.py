@@ -26,7 +26,7 @@ data/datos/policia_golpes.json, sección suplantacion, editables con el editor d
 import math
 import random
 
-from . import contenido
+from . import contenido, retransmisiones
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -143,6 +143,8 @@ class Suplantacion:
         self._sup_placa(dt)
 
     def _sup_disfraz(self, dt):
+        if retransmisiones.bajo_techo(self):
+            return
         rt = self._sup_rt()
         if not self.sup_disfraz_puesto():
             rt["sospecha"], rt["avisado"] = 0.0, False

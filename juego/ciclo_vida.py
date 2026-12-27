@@ -22,6 +22,7 @@ from . import sucesion_laboral
 from . import mochila
 from . import herencia_personaje
 from . import justicia_npc, contactos_vivos as CV
+from . import identidad_prision
 from . import trucos_robo
 from . import equipo_especial
 
@@ -511,6 +512,8 @@ def cerrar_cuerpo(p, c, causa_jugador=False, causa="violencia"):
         for r in e.get(grupo, {}).values():
             if r.get("cuerpo", {}).get("id") == c["id"]:
                 r["cuerpo"], r["muerto"] = c, True
+                if grupo == "sociales":
+                    identidad_prision.baja(p, r, c)
     herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
     if herencias is not None:
         herencias.fallecimiento(c)
@@ -560,6 +563,7 @@ def _agonia(p, q, c, r, minutos, jugador):
         if q is None:
             sucesion_laboral.baja_guardada(p, r, c, causa_jugador, c.get("enfermedad", {}).get("autor"))
             _guardar_botin(p, c, r=r)
+            identidad_prision.baja(p, r, c, fuera_de_escena=True)
         r["muerto"] = True
     herencias = getattr(getattr(p, "sis", None), "herencias_hogares", None)
     if not jugador:

@@ -20,7 +20,7 @@ def _empezar(robot, adultos=False, **opciones):
         robot.app.cfg["adultos"] = True
         robot.app.aplicar_adultos()
     p = robot.nueva_partida()
-    for k, v in dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", **opciones).items():
+    for k, v in dict(sucesos=False, patrullas_calle=False, ambulancias=False, charla_peatones="nada", pareja_altibajos="no", pareja_infiel="no", **opciones).items():
         p.cfg[k] = v
     p.t_evento = 1e9
     _vaciar(p)
@@ -996,7 +996,7 @@ def test_reclutar_a_alguien_de_la_calle(robot, datos_de_serie):
     assert f"prima de {prima} euros" in _texto(o) and "territorio" in o.ayuda
     _elegir(robot, "Proponerle que se una a tu banda")
     assert robot.app.pila[-1] is p and j.banda == 1 and j.dinero == 5000 - prima and j.banda_nombre
-    assert q.tipo == "aliado" and q.de_banda and q.nombre == f"{f['nombre']}, de {j.banda_nombre}" and q in sistemas.miembros_presentes(p)
+    assert q.tipo == "aliado" and q.de_banda and q.nombre == f"{f['nombre']} {f['apellido']}, de {j.banda_nombre}" and q in sistemas.miembros_presentes(p)
     assert j.stats["reclutados_calle"] == 1
     # con la banda llena, no cabe nadie más
     q3, f3 = _vecino(p, "chulo", confianza=70)
@@ -1285,6 +1285,7 @@ def test_ingresar_en_la_policia_y_empezar_el_turno(robot, datos_de_serie):
     _cerrar_menus(robot)
     assert not p.policia_activa() and not p.es_agente() and "desactivado" in p.ingreso_motivo()
     p.cfg["oficio_policia"] = True
+    p.cfg["policia_academia"] = "directo"                          # el ingreso de antes, sin academia (la academia: test_policia_ordenes_academia.py)
     j.dinero = 1000
     # hace falta que los vecinos te aprecien, y que no te busquen
     j.ciudadania = 5.0

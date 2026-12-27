@@ -24,11 +24,12 @@ Los números, las frases, las clases de masa y las lesiones están en data/datos
 """
 from . import proteccion_jugador as PJ
 from .i18n import tr
+from . import epocas, mochila
 import math
 import random
 
 from .ajustes import Ajustes, quien_es
-from .entidades import Vehiculo
+from .entidades import Vehiculo, Objeto
 from . import incendios_persistentes as F
 from . import mundo as M
 from . import trucos_obstaculos
@@ -37,6 +38,11 @@ from . import desguace
 
 AJ = Ajustes("vehiculos_calle", {
     "vel_minima": 3, "dano_min": 8, "aviso_metros": 1.6, "aviso_cada": 1.2, "obstaculo_vel": 1.0, "holgura": 0.35, "sangra_aviso": 25,
+    # el golpe del coche a un peatón: lo que vuela, lo que queda en el suelo y lo que se le cae del bolsillo
+    "vuelo_min": 0.6, "vuelo_max": 6.0, "vuelo_por_vel": 0.22, "atropello_frena": 0.8,
+    "suelo_min": 2.0, "suelo_max": 9.0, "suelo_por_dano": 0.12, "gemido_metros": 25, "gemido_cada": 2.5, "levanta_metros": 28,
+    "botin_dinero_pct": 70, "botin_dinero_min": 5, "botin_dinero_max": 60, "botin_objeto_pct": 35, "botin_herido_pct": 50,
+    "escena_metros": 220, "escena_seg": 180,
     "hospital_horas": 3, "restos_segundos": 150, "restos_radio": 3, "restos_dano": 6, "incendio_segundos": 240,
     "bomberos_espera_min": 8, "bomberos_espera_max": 20, "bomberos_limite": 75, "bomberos_apagan": 12,
     "manguera_agua": 90, "manguera_alcance": 22, "manguera_potencia": 22, "manguera_coche": 1.5, "manguera_vel": 5,
@@ -49,6 +55,13 @@ AJ = Ajustes("vehiculos_calle", {
     "atasco_normal": 20, "atasco_rapido": 10, "atasco_paciente": 45, "atasco_lejos": 60,
 }, {
     "frases_atropello": [tr("¡Te arrolla {vehiculo}!")],
+    "frases_atropello_muerto": [tr("El impacto lo lanza por los aires: cae tendido a {metros} del vehículo. {botin}"),
+                                tr("Sale despedido y queda inmóvil a {metros} del vehículo. {botin}")],
+    "frases_atropello_herido": [tr("Lo arrolla y lo lanza a {metros} del vehículo: se queda en el suelo, retorciéndose de dolor. {botin}"),
+                                tr("Cae al asfalto a {metros} del vehículo y se queda allí, gimiendo sin fuerzas para levantarse. {botin}")],
+    "frases_botin_suelo": [tr("Junto a él queda {lista}."), tr("Del golpe se le escapan de los bolsillos: {lista}.")],
+    "frases_sin_botin": [tr("No lleva nada encima que valga la pena.")],
+    "frases_herido_se_levanta": [tr("El herido se incorpora a duras penas."), tr("El atropellado se levanta como puede, tambaleándose.")],
     "frases_mortal": [tr("{Vehiculo} te arrolla a toda velocidad. El golpe es brutal y todo se apaga.")],
     "frases_leve": [tr("Te levantas dolorid[o|a], pero sin nada roto.")],
     "frases_curada": [tr("Ya estás bien: {lesion} se ha curado.")],
@@ -110,7 +123,7 @@ CLASES_SERIE = [
      "herida_pct": 40, "sonido": "golpe", "modelos": ["taxi_electrico", "coche_electrico"], "motores": ["motor_coche", "motor_deportivo"]},
     {"id": "moto", "nombre": tr("una moto"), "masa": 220, "largo": 2.2, "ancho": 0.9, "vel_mortal": 0, "mortal_pct": 0, "dano_ms": 2.2, "fractura_vel": 6, "fractura_pct": 55,
      "herida_pct": 50, "sonido": "golpe", "modelos": ["moto", "cross", "scooter", "quad", "buggy", "moto_rayo", "chopper", "trail", "ciclomotor",
-     "moto_electrica"], "motores": ["motor_moto", "motor_chopper", "motor_electrico"]},
+     "moto_electrica", "patrulla_moto", "patrulla_quad"], "motores": ["motor_moto", "motor_chopper", "motor_electrico"]},
     {"id": "bici", "nombre": tr("una bicicleta"), "masa": 90, "largo": 1.8, "ancho": 0.7, "vel_mortal": 0, "mortal_pct": 0, "dano_ms": 1.6, "fractura_vel": 5, "fractura_pct": 30,
      "herida_pct": 45, "sonido": "golpe", "modelos": ["bici"], "motores": ["motor_bici"]},
 ]
@@ -229,6 +242,14 @@ def margen_x(cfg):
     if claves is None:
         return 1.0, 1.0
     return max(1.0, AJ(claves[0])), max(1.0, AJ(claves[1]))
+
+
+def opciones(si_no):
+    """La opción del atropello con escena, junto a los atropellos realistas (menus_opciones.py, PR 226)."""
+    return [si_no("atropello_escena", tr("Cuando atropellas a alguien, queda la escena"),
+                  tr("Con sí, que es lo de serie, el golpe depende del peso de tu vehículo y lanza a la persona unos metros. Si muere, su cuerpo se queda en la calle "
+                     "un rato y sale en lo que hay alrededor como cadáver; si sobrevive, se queda en el suelo gimiendo, herido, hasta que se levanta y huye. Lo que llevaba "
+                     "encima, como la cartera o algo de valor, cae al suelo junto a él. Con no, un atropello solo quita salud y la persona desaparece pronto, como antes."))]
 
 
 class VehiculosCalle:
@@ -699,7 +720,7 @@ class VehiculosCalle:
             v.sirena = self.son("sirena_bomberos", bucle=True, xy=(v.x, v.y), ref=12, maxd=260, vol=0.6)
             self.vehiculos.append(v)
             b.update(estado="viene", veh=v, limite=AJ("bomberos_limite"))
-            self.decir(frase("frases_bomberos_vienen"))
+            self.sis.avisos_voz.entorno(frase("frases_bomberos_vienen"), f["x"], f["y"], breve=tr("Vienen los bomberos."))
         elif b["estado"] == "apaga":
             b["t"] -= dt
             if b["t"] <= 0 or f not in self.vc_fuegos:
@@ -714,7 +735,7 @@ class VehiculosCalle:
                 v.lat_obj = 0.0
                 b.update(estado="se_va", limite=45.0)
                 if v.dist(*self.pos()) < 90:
-                    self.decir(frase("frases_bomberos_se_van"))
+                    self.sis.avisos_voz.entorno(frase("frases_bomberos_se_van"), v.x, v.y, breve=tr("Los bomberos se van."))
         elif b["estado"] == "se_va":
             b["limite"] -= dt
             if b["limite"] <= 0 or v.dist(*self.pos()) > 220:
@@ -749,7 +770,7 @@ class VehiculosCalle:
                     b["canal"] = self.son("manguera", bucle=True, xy=(f["x"], f["y"]), ref=8, maxd=120, vol=0.8)
                     self.son("puerta_coche", xy=(v.x, v.y), tono=0.75)
                     if d < 140:
-                        self.decir(frase("frases_bomberos_apagan", situar=self.situar(v.x, v.y, tr("Está"))))
+                        self.sis.avisos_voz.entorno(frase("frases_bomberos_apagan", situar=self.situar(v.x, v.y, tr("Está"))), v.x, v.y, breve=tr("Llegan los bomberos."))
                 return 0.0, self._decidir_destino
             if self._obstaculo(v, 11):
                 return 0.0, self._decidir_destino
@@ -1109,7 +1130,7 @@ class VehiculosCalle:
                 g.vel = tope
 
     def vc_tecla_x(self):
-        """La X al volante: la manguera en un camión de bomberos, el gancho en una grúa y la camilla en una ambulancia."""
+        """La X al volante: la manguera en un camión de bomberos, el gancho en una grúa, la camilla en una ambulancia y la carga en tu obra."""
         v = self.j.veh
         if es_manguera(v):
             self.vc_alternar_manguera()
@@ -1117,8 +1138,129 @@ class VehiculosCalle:
             self.vc_grua()
         elif v is not None and (v.modelo.get("trabajo") == "ambulancia" or v.modelo.get("id") == "ambulancia"):
             self.camilla_x()                                     # la camilla de la ambulancia (trabajos.py, 1.8.3)
-        else:
-            self.decir(tr("Al volante, la X abre la manguera de un camión de bomberos, engancha o suelta un coche con una grúa y, en una ambulancia, despliega y recoge la camilla."), True)
+        elif not self.sis.descarga_obra.con_la_x(v):             # los materiales, en tu obra (descarga_obra.py, 1.8.9)
+            self.decir(tr("Al volante, la X abre la manguera de un camión de bomberos, engancha o suelta un coche con una grúa, despliega y recoge la camilla de una ambulancia "
+                          "y, con materiales cargados, los descarga junto a tu obra."), True)
+
+    # ================================================================ el coche atropella a un peatón
+    @staticmethod
+    def _vc_metros_txt(recorrido):
+        return tr("{n} metros").format(n=max(1, int(round(recorrido)))) if recorrido >= 0.5 else tr("pocos metros")
+
+    @staticmethod
+    def _vc_lista(nombres):
+        if len(nombres) <= 1:
+            return nombres[0] if nombres else ""
+        return tr("{a} y {b}").format(a=", ".join(nombres[:-1]), b=nombres[-1])
+
+    def _vc_botin_atropello_txt(self, nombres, muerto):
+        if nombres:
+            return AJ.frase("frases_botin_suelo", lista=self._vc_lista(nombres))
+        return AJ.frase("frases_sin_botin") if muerto else ""
+
+    def vc_atropellar(self, v, p, impacto=None):
+        """El vehículo del jugador arrolla a un peatón: daño según su masa, lo lanza y deja en el sitio heridos, muertos y lo que llevaban."""
+        vel = abs(v.vel)
+        if p.muerto or vel <= AJ("vel_minima") or p.tipo in ("aliado", "perro") or self.t < getattr(p, "atrop_t", 0.0):
+            return False
+        cl = clase_de(v.modelo)
+        dano = max(AJ("dano_min"), vel * cl["dano_ms"])
+        if p.tipo == "perro_policia":
+            self.son("golpe", xy=(p.x, p.y))
+            self.danar_persona(p, dano, atropello=True)
+            v.vel *= AJ("atropello_frena")
+            return True
+        p.atrop_t = self.t + 0.8
+        ox, oy = p.x, p.y
+        metros = max(AJ("vuelo_min"), min(AJ("vuelo_max"), AJ("vuelo_min") + vel * AJ("vuelo_por_vel")))
+        rad = math.radians(v.rumbo)
+        if getattr(p, "pe_id", None) is None and getattr(p, "po_id", None) is None:
+            for k in (1.0, 0.5):
+                nx, ny = ox + math.sin(rad) * metros * k, oy + math.cos(rad) * metros * k
+                if self.mundo.transitable(nx, ny):
+                    p.x, p.y = nx, ny
+                    break
+        recorrido = math.hypot(p.x - ox, p.y - oy)
+        self.son("golpe", xy=(p.x, p.y), tono=0.82 if cl["masa"] >= 5000 else 1.0)
+        salud = p.salud
+        if impacto is None or not impacto(self, p, v, responsable=True):
+            self.danar_persona(p, dano, atropello=True)
+        if not p.muerto and p.salud >= salud:
+            p.x, p.y = ox, oy
+            return False
+        if getattr(p, "inofensivo", False) or getattr(p, "deportivo", False):
+            v.vel *= AJ("atropello_frena")
+            return True
+        if p.muerto:
+            p.queda = True
+            botin = self._vc_botin_atropello_txt(getattr(p, "vc_botin", None) or [], muerto=True)
+            self.decir(AJ.frase("frases_atropello_muerto", metros=self._vc_metros_txt(recorrido), botin=botin))
+        elif not (getattr(p, "ko", 0) > 0 or getattr(p, "reducido", False)) and p.estado not in ("rendido", "rinde"):
+            p.atrop_tras = p.estado
+            p.estado = "atropellado"
+            p.atrop_suelo = max(AJ("suelo_min"), min(AJ("suelo_max"), AJ("suelo_min") + dano * AJ("suelo_por_dano")))
+            p.t_gemido = self.t + AJ("gemido_cada")
+            if p.tipo == "civil":
+                p.hostil = False
+            self.aviso_ambulancia(p.x, p.y)
+            self.vc_botin_atropello(p, AJ("botin_herido_pct") / 100.0)
+            botin = self._vc_botin_atropello_txt(getattr(p, "vc_botin", None) or [], muerto=False)
+            self.decir(AJ.frase("frases_atropello_herido", metros=self._vc_metros_txt(recorrido), botin=botin))
+        v.vel *= AJ("atropello_frena")
+        return True
+
+    def vc_botin_atropello(self, p, factor=1.0):
+        """Lo que llevaba encima al darle el coche: la cartera y algún objeto de valor saltan al suelo."""
+        nombres = []
+        if getattr(p, "inofensivo", False) or getattr(p, "deportivo", False):
+            p.vc_botin = nombres
+            return nombres
+        x, y = p.x, p.y
+        if random.random() * 100 < AJ("botin_dinero_pct") * factor:
+            ox, oy = self.mundo.punto_libre(x + random.uniform(-1.2, 1.2), y + random.uniform(-1.2, 1.2))
+            o = Objeto("dinero", tr("Dinero en el suelo"), ox, oy)
+            o.valor = random.randint(AJ.entero("botin_dinero_min"), AJ.entero("botin_dinero_max"))
+            o.tag = "botin"
+            self.objetos.append(o)
+            nombres.append(tr("una cartera con {n} euros").format(n=o.valor))
+        if not getattr(self, "en_servidor", False) and p.tipo != "policia" and random.random() * 100 < AJ("botin_objeto_pct") * factor:
+            cosa = mochila.de("caido", epocas.actual(self))
+            if cosa is not None:
+                ox, oy = self.mundo.punto_libre(x + random.uniform(-1.2, 1.2), y + random.uniform(-1.2, 1.2))
+                if self.moc_soltar(ox, oy, cosa["id"], True) is not None:
+                    nombres.append(cosa["nombre"])
+        p.vc_botin = nombres
+        return nombres
+
+    def vc_atropellado_paso(self, p, dt):
+        """Un atropellado que sigue vivo se queda en el suelo un rato; luego se levanta y huye o vuelve a atacar."""
+        if p.muerto:
+            p.atrop_suelo = 0.0
+            return False
+        t = getattr(p, "atrop_suelo", 0.0)
+        if t <= 0.0:
+            return False
+        p.atrop_suelo = t - dt
+        px, py = self.pos()
+        if p.dist(px, py) <= AJ("gemido_metros") and self.t >= getattr(p, "t_gemido", 0.0):
+            p.t_gemido = self.t + AJ("gemido_cada")
+            self.voz_persona(p, "dolor", vol=0.7)
+        if p.atrop_suelo > 0.0:
+            return True
+        p.atrop_suelo = 0.0
+        p.estado = getattr(p, "atrop_tras", "huye")
+        if p.tipo == "civil":
+            p.estado = "huye"
+            p.t_estado = max(6.0, float(getattr(p, "t_estado", 0.0)))
+        if p.dist(px, py) <= AJ("levanta_metros"):
+            self.decir(AJ.frase("frases_herido_se_levanta"))
+        return False
+
+    def vc_poblar_persona(self, p, d):
+        """Al poblar: ¿toca retirar a esta persona? Los muertos de un atropello reciente se quedan más tiempo y de más lejos."""
+        if p.muerto and getattr(p, "queda", False):
+            return d > AJ("escena_metros") or self.t - p.t_estado > AJ("escena_seg")
+        return d > 110 or (p.muerto and (d > 50 or self.t - p.t_estado > 25))
 
     # ================================================================ cada fotograma
     def actualizar_vehiculos_calle(self, dt, dt_jugador=None):

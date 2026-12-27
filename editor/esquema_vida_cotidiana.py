@@ -90,11 +90,13 @@ _NUM_VENTA = {
     "precio_pct": (tr("Lo que te dan por la casa, por ciento de lo que vale"), _G_PRECIO, tr("Con la opción a buen precio, la de serie."), 1, 200),
     "barata_pct": (tr("Con prisa, más barato"), _G_PRECIO, "", 1, 200),
     "cara_pct": (tr("A precio de mercado"), _G_PRECIO, "", 1, 200),
-    "muebles_pct": (tr("Lo que te dan por los muebles, por ciento de lo que costaron"), _G_PRECIO, "", 0, 100),
+    "muebles_pct": (tr("Lo que te dan por los muebles, por ciento de lo que costaron"), _G_PRECIO, tr("Al vender la casa y al quitar uno."), 0, 100),
+    "laboratorio_pct": (tr("Lo que te dan al desmontar el laboratorio, por ciento de lo que cuesta"), _G_PRECIO, "", 0, 100),
 }
 _FRASES_VENTA = {
     "frases_vendida": (tr("Al venderla"), "{casa} y {euros}"), "frases_hipoteca": (tr("Si tenía hipoteca"), "{deuda}"),
     "frases_mudanza": (tr("Tus cosas se van a la otra casa"), "{otra}"), "frases_mudanza_pareja": (tr("Tu pareja y tú os mudáis"), "{n} y {otra}"),
+    "frases_quitar_mueble": (tr("Al quitar un mueble"), "{mueble} y {euros}"), "frases_quitar_laboratorio": (tr("Al desmontar el laboratorio"), "{euros}"),
 }
 _ENTEROS = ("ver_metros", "olvido_dias", "detective_dias", "freno_minutos")
 

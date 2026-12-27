@@ -459,7 +459,8 @@ def test_cargar_material_en_la_furgoneta_y_descargarlo_en_la_obra(robot, monkeyp
     monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (Furgo(), 40))
     assert C.comprar_material(p, None, {"cemento": 10}, "cargar")
     assert C.estado(p)["carga"]["cemento"] == 10
-    assert not C.comprar_material(p, None, {"ladrillos": 35}, "cargar")      # no cabe
+    C.estado(p)["carga"]["ladrillos"] = 30
+    assert not C.comprar_material(p, None, {"ladrillos": 35}, "cargar")      # no cabe ni una más
     assert C.descargar(p, "par_pb_puerto")
     assert pr["obra"]["material"]["cemento"] == 10 and C.carga_total(p) == 0
 
@@ -518,8 +519,13 @@ def test_entrar_en_la_casa_y_moverse_por_sus_estancias(robot):
     _cerrar(robot)
     from juego import menus_juego
     menus_juego.lugar(p, l)                                      # el menú de la casa, con lo del constructor
-    textos = [o.texto for o in robot.app.pila[-1].opciones]
+    menu = robot.app.pila[-1]
+    textos = [o.texto for o in menu.opciones]
     assert any(t.startswith("Tu obra:") for t in textos) and any(t.startswith("Recorrer la casa") for t in textos)
+    assert "Poner la lavadora" in textos                         # el refresco del constructor no se lleva las opciones de la casa
+    menu.refrescar(False)
+    textos = [o.texto for o in menu.opciones]
+    assert any(t.startswith("Tu obra:") for t in textos) and "Poner la lavadora" in textos
 
 
 def test_el_bloque_alquila_sus_pisos(robot):
@@ -685,3 +691,127 @@ def test_una_partida_vieja_sin_el_modo_carga(robot):
     assert st["proyectos"] == {} and st["habilidad"] == 0.0
     assert "cons_urbanismo_pb" in p.lugares
     _pasar_dia(p)
+
+
+def test_un_pedido_mayor_que_el_camion_se_carga_hasta_donde_cabe(robot, monkeypatch):
+    """Foro (1.8.9): con el camión vacío y un pedido de más de 120 unidades, decía que no cabía y a la vez que cabían 120."""
+    p = _partida(robot)
+    pr = _con_casa(p)
+    C.empezar_obra(p, "par_pb_puerto", "tu")
+
+    class Camion:
+        nombre = "el camión"
+        modelo = {"id": "camion"}
+    monkeypatch.setattr(C, "vehiculo_carga", lambda partida: (Camion(), 120))
+    pedido = {"cemento": 100, "ladrillos": 90}
+    antes = p.j.dinero
+    assert C.comprar_material(p, "par_pb_puerto", pedido, "cargar")
+    carga = dict(C.estado(p)["carga"])
+    assert C.carga_total(p) == 120 and all(carga[m] <= pedido[m] for m in carga)
+    assert p.j.dinero == antes - C.coste_materiales(p, carga)    # solo se paga lo que se carga
+    assert "para otro viaje quedan 70 " in robot.dicho()
+    antes = p.j.dinero
+    assert not C.comprar_material(p, "par_pb_puerto", pedido, "cargar") and p.j.dinero == antes      # lleno de verdad
+    assert C.descargar(p, "par_pb_puerto") and C.carga_total(p) == 0      # al entregar se vacía y vuelve a caber todo
+    assert C.comprar_material(p, "par_pb_puerto", {m: n - carga.get(m, 0) for m, n in pedido.items()}, "cargar")
+    assert C.carga_total(p) == 70 and pr["obra"]["material"] == carga
+
+
+def test_la_parte_que_cabe_empieza_por_la_fase_de_ahora(robot):
+    p = _partida(robot)
+    pr = _con_casa(p)
+    C.empezar_obra(p, "par_pb_puerto", "tu")
+    pr["obra"]["avance"] = pr["obra"]["total"] * (C._fases_tramos()[1][0] + 1e-6)
+    ya, todo = C.falta_fase(pr), C.falta_total(pr)
+    n = sum(ya.values())
+    assert n and C.parte_que_cabe(ya, todo, n) == ya
+    assert C.parte_que_cabe(ya, todo, 10 ** 6) == todo and C.parte_que_cabe({}, todo, 0) == {}
+
+
+# ====================================================================== descargar con la X, desde la cabina (1.8.9, foro): descarga_obra
+def _al_volante_con_carga(robot, modelo="camion", carga=None, **opciones):
+    """En tu obra, al volante de un vehículo de carga parado y con material dentro."""
+    from juego.entidades import Vehiculo
+    p = _partida(robot, **opciones)
+    pr = _con_casa(p)
+    assert C.empezar_obra(p, "par_pb_puerto", "tu")
+    C.colocar(p, forzar=True)
+    l = p.lugares[C.lid_de("par_pb_puerto")]
+    v = Vehiculo(p.modelos[modelo], l.x + 3, l.y)
+    p.vehiculos.append(v)
+    p.j.veh, p.j.x, p.j.y, v.vel = v, v.x, v.y, 0.0
+    C.estado(p)["carga"] = dict({"cemento": 60, "ladrillos": 40} if carga is None else carga)
+    robot.app.voz.registro.clear()
+    return p, pr, v, l
+
+
+def _x(robot):
+    robot.app.voz.registro.clear()
+    robot.p.vc_tecla_x()
+    return robot.dicho()
+
+
+def test_la_x_descarga_en_tu_obra_sin_menu_y_pasan_unos_minutos(robot):
+    p, pr, v, _ = _al_volante_con_carga(robot)
+    antes = p.reloj
+    robot.tecla(pygame.K_x)
+    dicho = robot.dicho()
+    assert C.carga_total(p) == 0 and pr["obra"]["material"] == {"cemento": 60, "ladrillos": 40}
+    assert "60 sacos de cemento" in dicho and "Han pasado 20 minutos." in dicho
+    assert 20 <= p.reloj - antes < 21 and p.j.veh is v
+    assert "Al volante, la X" in _x(robot)                       # ya vacío, la X explica para qué vale
+
+
+def test_con_obreros_descargan_ellos_y_antes_pero_de_noche_no_estan(robot):
+    p, pr, v, _ = _al_volante_con_carga(robot)
+    pr["obra"]["obreros"] = 4
+    antes = p.reloj
+    dicho = _x(robot)
+    assert "Han pasado 5 minutos." in dicho and 5 <= p.reloj - antes < 6
+    assert "cuadrilla" in dicho or "obreros" in dicho
+    C.estado(p)["carga"] = {"cemento": 10}
+    p.reloj = 23 * 60
+    dicho = _x(robot)
+    assert "vuelves a" in dicho or "vuelves al" in dicho
+    assert "Han pasado 2 minutos." in dicho and C.carga_total(p) == 0
+
+
+def test_la_x_pide_parar_y_acercarse_y_no_pierde_la_carga(robot):
+    p, pr, v, l = _al_volante_con_carga(robot)
+    v.vel = 8.0
+    assert "Para el vehículo para descargar." in _x(robot) and C.carga_total(p) == 100
+    v.vel, v.x = 0.0, l.x + 200
+    dicho = _x(robot)
+    assert "para junto a tu obra" in dicho and "La más cercana" in dicho and C.carga_total(p) == 100
+    del C.proyectos(p)["par_pb_puerto"]                          # sin obra, lo dice igual
+    dicho = _x(robot)
+    assert "para junto a tu obra" in dicho and "La más cercana" not in dicho and C.carga_total(p) == 100
+
+
+@pytest.mark.parametrize("modelo", [d["id"] for d in C.CARGA])
+def test_la_x_descarga_de_cualquier_vehiculo_de_carga(robot, modelo):
+    p, pr, v, _ = _al_volante_con_carga(robot, modelo, {"cemento": 4})
+    _x(robot)
+    assert C.carga_total(p) == 0 and pr["obra"]["material"] == {"cemento": 4}
+
+
+def test_la_opcion_de_la_descarga_con_la_x(robot):
+    p, pr, v, _ = _al_volante_con_carga(robot, constructor_descarga="momento")
+    antes = p.reloj
+    dicho = _x(robot)
+    assert C.carga_total(p) == 0 and "minuto" not in dicho and p.reloj - antes < 1
+    C.estado(p)["carga"] = {"cemento": 10}
+    p.cfg["constructor_descarga"] = "no"
+    assert "Al volante, la X" in _x(robot) and C.carga_total(p) == 10
+    p.cfg["constructor_descarga"], p.cfg["constructor"] = "normal", "no"
+    assert "Al volante, la X" in _x(robot) and C.carga_total(p) == 10
+    assert config.POR_DEFECTO["constructor_descarga"] == "normal" and "constructor_descarga" in opciones_dep.FOTO
+    p.cfg["constructor"] = "normal"
+    assert cambiar_opcion(robot, "constructor_descarga").seccion == "Modo constructor: construir lo tuyo"
+
+
+def test_lo_robado_sigue_siendo_robado_al_descargar_con_la_x(robot):
+    p, pr, v, _ = _al_volante_con_carga(robot, carga={"cemento": 10})
+    C.estado(p)["robado_carga"] = 10
+    _x(robot)
+    assert pr["obra"]["robado"] == 10 and C.estado(p)["robado_carga"] == 0

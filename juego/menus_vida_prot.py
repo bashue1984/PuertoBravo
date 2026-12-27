@@ -14,6 +14,7 @@ import random
 
 import pygame
 
+from . import aspecto_gente
 from . import vida_protagonista as V
 from .ciudad_viva import Escena
 from .menus import EntradaTexto, Menu, Opcion
@@ -83,7 +84,7 @@ def opciones_lugar(p, l, menu):
         serv = [s for s in (e.get("servicios") or []) if s in V.TIPOS_SERVICIO]
         nombre = e.get("nombre") or l.nombre
         if "pelo" in serv or "barba" in serv:
-            ops.append(Opcion(tr("{n}: cortarte el pelo{b}").format(n=nombre, b=tr(" o arreglarte la barba") if "barba" in serv and p.vp_puede_barba() else ""),
+            ops.append(Opcion(tr("{n}: cortarte el pelo, peinarte{b}").format(n=nombre, b=tr(" o arreglarte la barba") if "barba" in serv and p.vp_puede_barba() else ""),
                               lambda e=e: menu_peluqueria(p, l, e), ayuda=e.get("desc") or tr("Cortes de pelo y barbas con su precio y su estilo. La gente lo nota.")))
         if "estetica" in serv and tipos_estetica(e):
             ops.append(Opcion(tr("{n}: estética, {que}").format(n=nombre, que=_tipos_txt(tipos_estetica(e))), lambda e=e: menu_estetica(p, l, e),
@@ -120,6 +121,8 @@ def menu_peluqueria(p, l, est):
     ops = []
     if "pelo" in serv and V.PEINADOS:
         ops.append(Opcion(tr("Cortarte el pelo"), elegir(V.PEINADOS, "pelo"), ayuda=tr("Cada corte dura unas semanas; luego el pelo crece y pide un repaso.")))
+    if "pelo" in serv:
+        ops += p.sis.peinado.opciones_peluqueria(Opcion, est, est.get("nombre") or l.nombre)      # lavar y peinar, y un repaso al corte de siempre (peinado.py)
     if "barba" in serv and p.vp_puede_barba() and V.BARBAS:
         ops.append(Opcion(tr("Arreglarte la barba"), elegir(V.BARBAS, "barba"), ayuda=tr("Un afeitado, una barba corta, una perilla... La barba también crece: en casa te afeitas gratis.")))
     ops.append(Opcion(lambda: tr("Cómo vas ahora: ") + p.vp_aspecto_txt(), ayuda=tr("Tu pelo, tu barba, tus tatuajes y, si está activado, tu cuerpo.")))
@@ -388,6 +391,7 @@ def bano(p, interior):
     ops += p.sis.bano.opcion_casa(Opcion)                        # ir al baño, con la vida realista (bano.py, issue 114)
     if p.vp_aspecto_activo() and p.vp_puede_barba():
         ops.append(Opcion(tr("Afeitarte"), lambda: app.decir(p.vp_afeitarse(), True), ayuda=tr("Gratis. La barba deja de estar descuidada; si llevas una barba arreglada, te la recortas.")))
+    ops += p.sis.peinado.opcion_peinarse(Opcion)                 # el pelo revuelto, con un peine (peinado.py)
     if p.vp_aspecto_activo() and any(V.cuidados_de(t, "casa") for t in V.TIPOS_CUIDADO):
         ops.append(Opcion(tr("Depilarte, arreglarte las uñas o maquillarte"), lambda: menu_cuidados_casa(p),
                           ayuda=tr("Gratis, para quien quiera. El vello vuelve con los días, como la barba; las uñas se estropean; el maquillaje dura el día. En un centro de estética dura más y luce más.")))
@@ -1062,7 +1066,9 @@ def deslizar(p, perfiles):
             return [Opcion(tr("Volver"), lambda: app.cerrar(m))]
         return [Opcion(tr("Me gusta"), gusta, ayuda=tr("Si tú también le gustas, podéis escribiros."), callado=True),
                 Opcion(tr("No me interesa"), pasar, ayuda=tr("No vuelve a salir en unos días."), callado=True),
-                Opcion(tr("Leer otra vez su perfil"), lambda: app.decir(titulo(), True), ayuda=tr("Su nombre, su edad, su trabajo y lo que cuenta de sí."))]
+                Opcion(tr("Leer otra vez su perfil"), lambda: app.decir(titulo(), True), ayuda=tr("Su nombre, su edad, su trabajo y lo que cuenta de sí."))] + \
+            ([Opcion(tr("Ver sus fotos"), lambda: app.decir(aspecto_gente.texto(p, dict(actual(), perfil=actual()["id"])), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
+             if aspecto_gente.activo(p) else [])
     m = Menu(app, titulo, ops)
     app.abrir(m)
 

@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "Bei geschlossenen Fenstern kommen sie nicht an dich heran: Die Schläge treffen nur das Blech.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "Mit Ja, der Vorgabe, füllt der Geschäftsführer in einer eigenen Werkstatt mit aktiver Nachbestellregel auch das Teileregal auf, mit dem die Autos repariert werden, aus der Werkstattkasse, der gemeinsamen Kasse und innerhalb der Tagesgrenze für Ware. Mit Nein bestellst du die Teile selbst.",
+ "El encargado de tu taller pide también las piezas": "Der Geschäftsführer deiner Werkstatt bestellt auch die Teile",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "Das gilt für Schläge mit den Händen und mit Nahkampfwaffen; an Schüssen ändert sich nichts. Mit „das Blech schützt dich“, der Vorgabe, beschädigen die Schläge bei geschlossenen Fenstern das Fahrzeug ein wenig und erreichen dich nicht. Bei offenen Fenstern, auf einem Motorrad oder in einem Cabrio können sie dich treffen, wenn du stehst. Während der Fahrt gehen sie fast immer daneben. Mit „es schützt dich stärker“ treffen sie seltener und das Fahrzeug nimmt kaum Schaden. Mit „wie zu Fuß“ treffen sie dich genauso, als wärst du zu Fuß unterwegs.",
+ "La primera vez que la chapa para un golpe": "Das erste Mal, dass das Blech einen Schlag abhält",
+ "Los golpes a mano contra tu vehículo": "Schläge von Hand gegen dein Fahrzeug",
+ "Multiplicador de todo eso con «te protege más»": "Faktor für all das mit „es schützt dich stärker“",
+ "Más despacio, fallan a veces.": "Bei geringerem Tempo gehen sie manchmal daneben.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Anteil des Schadens eines Schlags, den das Fahrzeug abbekommt, von 0 bis 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Wahrscheinlichkeit, dass sie dich bei offenem Fenster treffen",
+ "Si te atacan a golpes dentro de un vehículo": "Wenn du in einem Fahrzeug mit Schlägen angegriffen wirst",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Geschwindigkeit, ab der Schläge von Hand immer danebengehen, in Kilometern pro Stunde",
+ "Y en una moto, una bicicleta o un descapotable": "Und auf einem Motorrad, einem Fahrrad oder in einem Cabrio",
+ "como a pie": "wie zu Fuß",
+ "te protege la chapa": "das Blech schützt dich",
+ "te protege más": "es schützt dich stärker"
+}

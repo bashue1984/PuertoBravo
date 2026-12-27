@@ -23,6 +23,12 @@ Ao iniciar o servidor pela primeira vez, aparecem aqui servidor.conf, com sua co
 datos_servidor, com os personagens, o certificado e os backups. Se mover o jogo para outra pasta ou outro
 computador, leve esses dois itens para que o servidor continue como estava.
 
+Administrar um servidor que está em outro computador, desde a versão 1.8.10: o Painel do servidor também pode administrar
+um servidor de Linux, de Docker, de um NAS ou de outro Windows como se estivesse aqui: menu Servidor, Conectar a um
+servidor remoto, ou Ctrl+T. E esse servidor pode ser administrado também por qualquer navegador. No servidor isso vem
+desligado por padrão: é preciso ligar a opção remota e definir uma senha própria. A seção 16 da guia explica e, para
+Linux e Docker, também otros_sistemas\README_pt.txt.
+
 Atualizar o jogo com o servidor aberto: não é mais preciso encerrá-lo antes. O jogo informa o que fará,
 pede autorização, avisa os jogadores, encerra o servidor corretamente e instala a atualização. Ao terminar,
 o servidor inicia novamente, como estava. Os jogos dos participantes aguardam e se reconectam automaticamente,

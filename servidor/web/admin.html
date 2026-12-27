@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="{{_idioma}}" dir="{{_sentido}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titulo}}</title>
+<link rel="stylesheet" href="/admin.css">
+<script src="/admin.js" defer></script>
+</head>
+<body>
+<a class="salto" href="#contenido">{{saltar}}</a>
+<header>
+<h1 id="titular">{{titulo}}</h1>
+<nav id="apartados" aria-label="{{apartados}}" hidden>
+<ul>
+<li><a href="#estado">{{ap_estado}}</a></li>
+<li><a href="#jugadores">{{ap_jugadores}}</a></li>
+<li><a href="#cuentas">{{ap_cuentas}}</a></li>
+<li><a href="#invitaciones">{{ap_invitaciones}}</a></li>
+<li><a href="#calle">{{ap_calle}}</a></li>
+<li><a href="#registro">{{ap_registro}}</a></li>
+<li data-nivel="moderar"><a href="#copias">{{ap_copias}}</a></li>
+<li data-nivel="todo"><a href="#opciones">{{ap_opciones}}</a></li>
+<li data-nivel="todo"><a href="#auditoria">{{ap_auditoria}}</a></li>
+<li><a href="#sesion">{{ap_sesion}}</a></li>
+</ul>
+</nav>
+</header>
+
+<main id="contenido" tabindex="-1">
+<div id="mensajes">
+<p id="dicho" role="status"></p>
+<p id="fallo" role="alert"></p>
+</div>
+<noscript><p>{{sin_guiones}}</p></noscript>
+<p id="sin-cargar" class="error" role="alert" hidden>{{sin_cargar}}</p>
+
+<section id="entrar" aria-labelledby="h-entrar" hidden>
+<h2 id="h-entrar" tabindex="-1">{{entrar}}</h2>
+<p id="entrar-ayuda">{{entrar_ayuda}}</p>
+<form id="f-entrar" method="post" autocomplete="on">
+<input type="text" value="administracion" autocomplete="username" hidden>
+<div class="campo">
+<label for="clave">{{clave}}</label>
+<input id="clave" type="password" autocomplete="current-password" required maxlength="200" aria-describedby="entrar-ayuda">
+</div>
+<button type="submit">{{b_entrar}}</button>
+</form>
+</section>
+
+<div id="aviso-sesion" class="aviso" hidden>
+<p id="aviso-sesion-texto" role="alert"></p>
+<button type="button" id="b-seguir">{{seguir}}</button>
+</div>
+
+<section id="s-estado" aria-labelledby="h-estado" hidden>
+<h2 id="h-estado" tabindex="-1">{{ap_estado}}</h2>
+<dl id="l-estado"></dl>
+<div class="campo casilla"><input type="checkbox" id="solo" checked aria-describedby="solo-ayuda"><label for="solo">{{solo}}</label></div>
+<p class="ayuda" id="solo-ayuda">{{solo_ayuda}}</p>
+<p><button type="button" id="b-refrescar">{{refrescar}}</button></p>
+<div data-nivel="moderar">
+<h3>{{para_todos}}</h3>
+<p class="botones">
+<button type="button" data-hacer="aviso">{{b_aviso}}</button>
+<button type="button" data-hacer="mensaje_dia">{{b_mensaje}}</button>
+<button type="button" data-hacer="guardar">{{b_guardar}}</button>
+</p>
+</div>
+<div data-nivel="todo">
+<h3>{{en_marcha}}</h3>
+<p id="marcha-ayuda">{{marcha_ayuda}}</p>
+<p class="botones">
+<button type="button" data-hacer="reiniciar">{{b_reiniciar}}</button>
+<button type="button" class="peligro" data-hacer="apagar">{{b_apagar}}</button>
+</p>
+</div>
+</section>
+
+<section id="s-jugadores" aria-labelledby="h-jugadores" hidden>
+<h2 id="h-jugadores" tabindex="-1">{{ap_jugadores}}</h2>
+<p id="v-jugadores">{{nadie}}</p>
+<div class="tabla" role="region" aria-labelledby="c-jugadores" tabindex="0">
+<table id="t-jugadores"><caption id="c-jugadores">{{jugadores_dentro}}</caption>
+<thead><tr><th scope="col">{{nombre}}</th><th scope="col">{{donde}}</th><th scope="col">{{administra}}</th><th scope="col">{{juego}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-cuentas" aria-labelledby="h-cuentas" hidden>
+<h2 id="h-cuentas" tabindex="-1">{{ap_cuentas}}</h2>
+<div class="campo"><label for="buscar-cuenta">{{buscar_cuenta}}</label><input id="buscar-cuenta" type="text" maxlength="40" autocomplete="off"></div>
+<p id="v-cuentas">{{sin_cuentas}}</p>
+<div class="tabla" role="region" aria-labelledby="c-cuentas" tabindex="0">
+<table id="t-cuentas"><caption id="c-cuentas">{{cuentas_todas}}</caption>
+<thead><tr><th scope="col">{{nombre}}</th><th scope="col">{{situacion}}</th><th scope="col">{{vista}}</th><th scope="col">{{juego}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-invitaciones" aria-labelledby="h-invitaciones" hidden>
+<h2 id="h-invitaciones" tabindex="-1">{{ap_invitaciones}}</h2>
+<p>{{invitaciones_ayuda}}</p>
+<p data-nivel="moderar"><button type="button" data-hacer="invitar">{{b_invitar}}</button></p>
+<p id="v-invitaciones">{{sin_invitaciones}}</p>
+<div class="tabla" role="region" aria-labelledby="c-invitaciones" tabindex="0">
+<table id="t-invitaciones"><caption id="c-invitaciones">{{ap_invitaciones}}</caption>
+<thead><tr><th scope="col">{{codigo}}</th><th scope="col">{{situacion}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-calle" aria-labelledby="h-calle" hidden>
+<h2 id="h-calle" tabindex="-1">{{ap_calle}}</h2>
+<ul id="l-calle"></ul>
+<p data-nivel="moderar" class="botones">
+<button type="button" data-hacer="suceso_terminar">{{b_terminar}}</button>
+<button type="button" data-hacer="boletin">{{b_boletin}}</button>
+<button type="button" class="peligro" data-hacer="notas_borrar">{{b_notas}}</button>
+</p>
+<div class="tabla" role="region" aria-labelledby="c-sucesos" tabindex="0">
+<table id="t-sucesos"><caption id="c-sucesos">{{sucesos}}</caption>
+<thead><tr><th scope="col">{{nombre}}</th><th scope="col">{{minutos}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+<p id="v-notas">{{sin_notas}}</p>
+<div class="tabla" role="region" aria-labelledby="c-notas" tabindex="0">
+<table id="t-notas"><caption id="c-notas">{{notas}}</caption>
+<thead><tr><th scope="col">{{de_quien}}</th><th scope="col">{{donde}}</th><th scope="col">{{que_dice}}</th><th scope="col">{{valoracion}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="tabla" role="region" aria-labelledby="c-productos" tabindex="0">
+<table id="t-productos"><caption id="c-productos">{{precios}}</caption>
+<thead><tr><th scope="col">{{nombre}}</th><th scope="col">{{de_lo_normal}}</th><th scope="col">{{ventas}}</th><th scope="col" data-nivel="moderar">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-registro" aria-labelledby="h-registro" hidden>
+<h2 id="h-registro" tabindex="-1">{{ap_registro}}</h2>
+<form id="f-orden" method="post" data-nivel="todo">
+<div class="campo"><label for="orden">{{orden}}</label><input id="orden" type="text" maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="orden-ayuda"></div>
+<p class="ayuda" id="orden-ayuda">{{orden_ayuda}}</p>
+<button type="submit">{{b_orden}}</button>
+</form>
+<h3 id="h-lineas">{{lineas}}</h3>
+<ul id="l-registro" class="lineas"></ul>
+</section>
+
+<section id="s-copias" aria-labelledby="h-copias" hidden>
+<h2 id="h-copias" tabindex="-1">{{ap_copias}}</h2>
+<p>{{copias_ayuda}}</p>
+<p><button type="button" data-hacer="copia">{{b_copia}}</button></p>
+<p id="v-copias">{{sin_copias}}</p>
+<div class="tabla" role="region" aria-labelledby="c-copias" tabindex="0">
+<table id="t-copias"><caption id="c-copias">{{copias_lista}}</caption>
+<thead><tr><th scope="col">{{nombre}}</th><th scope="col">{{fecha}}</th><th scope="col">{{tamano}}</th><th scope="col" data-nivel="todo">{{que_hacer}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-opciones" aria-labelledby="h-opciones" hidden>
+<h2 id="h-opciones" tabindex="-1">{{ap_opciones}}</h2>
+<p>{{opciones_ayuda}}</p>
+<div class="campo"><label for="op-grupo">{{op_grupo}}</label><select id="op-grupo"></select></div>
+<div class="campo"><label for="op-buscar">{{op_buscar}}</label><input id="op-buscar" type="text" maxlength="60" autocomplete="off"></div>
+<form id="f-opciones" method="post" novalidate>
+<h3 id="op-titulo"></h3>
+<p id="op-que"></p>
+<div id="op-campos"></div>
+<p id="op-pendientes"></p>
+<p class="botones">
+<button type="submit">{{b_op_guardar}}</button>
+<button type="button" id="b-op-serie">{{b_op_serie}}</button>
+<button type="button" id="b-op-dejar">{{b_op_dejar}}</button>
+</p>
+</form>
+</section>
+
+<section id="s-auditoria" aria-labelledby="h-auditoria" hidden>
+<h2 id="h-auditoria" tabindex="-1">{{ap_auditoria}}</h2>
+<p>{{auditoria_ayuda}}</p>
+<div class="tabla" role="region" aria-labelledby="c-auditoria" tabindex="0">
+<table id="t-auditoria"><caption id="c-auditoria">{{auditoria_lista}}</caption>
+<thead><tr><th scope="col">{{fecha}}</th><th scope="col">{{quien}}</th><th scope="col">{{que}}</th><th scope="col">{{sobre}}</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="s-sesion" aria-labelledby="h-sesion" hidden>
+<h2 id="h-sesion" tabindex="-1">{{ap_sesion}}</h2>
+<p><button type="button" id="b-salir">{{b_salir}}</button></p>
+<form id="f-clave" method="post" data-nivel="todo">
+<h3>{{cambiar_clave}}</h3>
+<p class="ayuda" id="nueva-ayuda">{{nueva_ayuda}}</p>
+<input type="text" value="administracion" autocomplete="username" hidden>
+<div class="campo"><label for="actual">{{clave_actual}}</label><input id="actual" type="password" autocomplete="current-password" required maxlength="200"></div>
+<div class="campo"><label for="nueva">{{clave_nueva}}</label><input id="nueva" type="password" autocomplete="new-password" required maxlength="200" aria-describedby="nueva-ayuda"></div>
+<div class="campo"><label for="nueva2">{{clave_otra}}</label><input id="nueva2" type="password" autocomplete="new-password" required maxlength="200"></div>
+<button type="submit">{{b_clave}}</button>
+</form>
+</section>
+</main>
+
+<dialog id="pregunta" aria-labelledby="p-titulo" aria-describedby="p-texto">
+<form id="f-pregunta" method="dialog" novalidate>
+<h2 id="p-titulo"></h2>
+<p id="p-texto"></p>
+<div id="p-campos"></div>
+<p id="p-error" class="error" role="alert"></p>
+<p class="botones"><button type="submit" id="p-si"></button> <button type="button" id="p-no">{{cancelar}}</button></p>
+</form>
+</dialog>
+</body>
+</html>

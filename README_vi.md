@@ -1,6 +1,6 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Ngôn ngữ của tài liệu này:** [Español](README_es.md) · [English](README_en.md) · Tiếng Việt · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt)
+**Ngôn ngữ của tài liệu này:** [Español](README_es.md) · [English](README_en.md) · Tiếng Việt · [Português do Brasil](README_pt.md) · [Русский](README_ru.txt) · [Polski](README_pl.txt) · [简体中文](README_zh.txt) · [Deutsch](README_de.txt)
 
 > *Tài liệu này cũng có bản tiếng Tây Ban Nha ([Español](README_es.md)) và tiếng Anh ([English](README_en.md)).*
 
@@ -25,7 +25,7 @@ Trong chiến đấu người lớn cục bộ, trình đơn vũ khí của **I*
 
 Bản cộng đồng 1.8.5.3 mở nghỉ tại công viên và trò chuyện tại trung tâm cho người từ 18 tuổi, với thưởng tâm trạng hằng ngày riêng, đồng thời thêm quán cà phê trả tiền. Chuyến đi có hướng dẫn thêm sân chơi cho tuổi 3–11 và câu lạc bộ nhớ màu cho tuổi 12–17. Chúng dùng chung hạn mức thưởng hiện có và tuân thủ giờ mở cửa. Buổi tuổi thơ chủ động tiến thời gian; hoạt động người lớn có thời lượng cần đồng hồ chạy.
 
-Xem [cẩm nang trong trò chơi](data/docs/manual_vi.html#community-city-life) để biết điều khiển, thời lượng, tuổi và phần thưởng. [Hướng dẫn tiếng Anh](README.md) vẫn là tài liệu chính của cộng đồng; [lịch sử thay đổi tiếng Anh](data/docs/novedades_en.html) giữ các bản trước.
+Xem [cẩm nang trong trò chơi](data/docs/manual_vi.html#community-city-life) để biết điều khiển, thời lượng, tuổi và phần thưởng. [Hướng dẫn tiếng Anh](README_es.md) vẫn là tài liệu chính của cộng đồng; [lịch sử thay đổi tiếng Anh](data/docs/novedades_en.html) giữ các bản trước.
 
 ## Lời ngỏ về âm thanh
 
@@ -119,7 +119,7 @@ Trong bản này, các bản cập nhật tệp thực thi và mã chính của 
 
 ## 2. Dành cho lập trình viên
 
-> **Bản tóm tắt.** Chương này chỉ là bản tóm tắt cho người chơi và để bắt đầu; nó chưa đầy đủ và không phải lúc nào cũng được cập nhật. Tài liệu chuẩn cho lập trình viên (kiến trúc, dữ liệu, tùy chọn, bản dịch, máy chủ, kiểm thử) là chương dành cho lập trình viên bằng [tiếng Tây Ban Nha](README.md) hoặc [tiếng Anh](README_en.md), cùng với [AGENTS.md](AGENTS.md) và [docs/arquitectura.md](docs/arquitectura.md).
+> **Bản tóm tắt.** Chương này chỉ là bản tóm tắt cho người chơi và để bắt đầu; nó chưa đầy đủ và không phải lúc nào cũng được cập nhật. Tài liệu chuẩn cho lập trình viên (kiến trúc, dữ liệu, tùy chọn, bản dịch, máy chủ, kiểm thử) là chương dành cho lập trình viên bằng [tiếng Tây Ban Nha](README_es.md) hoặc [tiếng Anh](README_en.md), cùng với [AGENTS.md](AGENTS.md) và [docs/arquitectura.md](docs/arquitectura.md).
 
 ### Yêu cầu môi trường
 

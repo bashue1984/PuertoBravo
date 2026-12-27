@@ -9,11 +9,14 @@
   hogar (las averías de tus casas y negocios, gratis). Cada uno con su cuota semanal.
 - Emitir en directo: desde el móvil empiezas a emitir. Lo que te pasa atrae seguidores y donaciones; pero si cometes un
   delito en directo, la policía lo ve.
-- Chequeos y enfermedades crónicas: en el hospital te haces un chequeo. A veces descubren algo crónico (tensión alta,
-  asma, azúcar): con su medicación de la farmacia vas bien; sin ella, se nota cada día.
+- Chequeos y enfermedades crónicas: en el hospital te haces un chequeo, que encuentra lo crónico que tengas (tensión alta,
+  azúcar, asma, la espalda): con su medicación de la farmacia vas bien; sin ella, se nota cada día. De dónde salen, de lo
+  que vive tu personaje o al azar en el chequeo, está en enfermedades_cronicas.py.
 - Tu casa: invitar a alguien, dar una fiesta (los vecinos pueden quejarse de noche) y salir a la terraza a despejarte.
 - Aficiones: pintar, tocar la guitarra, la fotografía, la jardinería, la cocina... Cada rato que practicas, mejoras; con
-  nivel, puedes vender lo que haces.
+  nivel, puedes vender lo que haces. Con la opción «Las aficiones piden su material», las que lo necesitan piden su objeto
+  de tienda (la guitarra, la cámara; las pinturas y las semillas se gastan en cada rato): si falta, se dice cuál y en qué
+  tiendas se vende. Qué pide cada afición está en los datos (evolucion.json, aficiones_material) y en el editor.
 
 Los números, las enfermedades, las aficiones y las frases están en los datos (evolucion.json, ajuste_vida_mas) y en el
 editor. Cada parte con su opción (Opciones, Vida, reputación y consecuencias). Solo sin conexión. Subsistema p.sis.vida_mas;
@@ -22,13 +25,14 @@ el estado en j.vida_mas.
 import random
 
 from . import contenido
+from . import i18n
 from .i18n import tr
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import cafeina, cruces
+from . import cafeina, cruces, enfermedades_cronicas as EC
 
 AJ = Ajustes("vida_mas", {
     "sueno_casa": 1.0, "sueno_hotel": 0.95, "sueno_coche": 0.5, "sueno_calle": 0.3, "sueno_carcel": 0.55, "sueno_animo": 6,
@@ -46,6 +50,7 @@ AJ = Ajustes("vida_mas", {
     "frases_cuota": [tr("Se ha cobrado la cuota de tu crédito: {euros}.")],
     "frases_mora": [tr("No había saldo para la cuota de tu crédito. Te ponen un recargo.")],
     "frases_moroso": [tr("Llevas demasiadas cuotas sin pagar: estás en la lista de morosos y te embargan {euros} del banco.")],
+    "frases_seguro_baja": [tr("No había saldo en el banco para la cuota de un seguro: te dan de baja. Se vuelve a contratar en la sucursal del banco.")],
     "frases_seguro_coche": [tr("Tu seguro te paga {euros} por el coche robado.")],
     "frases_seguro_vida": [tr("Tu seguro de vida cubre el hospital.")],
     "frases_directo_empieza": [tr("Empiezas a emitir en directo. Hola a todos.")],
@@ -64,6 +69,14 @@ AJ = Ajustes("vida_mas", {
     "cronicas": [tr("la tensión alta"), tr("asma"), tr("el azúcar alto")],
     "aficiones": [tr("pintura"), tr("guitarra"), tr("fotografía"), tr("jardinería"), tr("cocina"), tr("escritura")],
 }, cero=("cronica_pct", "vecinos_pct", "directo_delito", "embargo_pct"))
+# Lo que pide cada afición, de serie, por si faltan los datos (evolucion.json, aficiones_material). «aficion» es su nombre
+# en la lista de aficiones; «objeto», un objeto de tienda (armas.json, objetos), y «gasta», si se gasta uno en cada rato.
+MATERIAL_SERIE = [
+    {"id": "guitarra", "aficion": tr("guitarra"), "objeto": "guitarra", "gasta": False, "sonido": "flamenco_palmas"},
+    {"id": "fotografia", "aficion": tr("fotografía"), "objeto": "camara_fotos", "gasta": False, "sonido": "camara_foto"},
+    {"id": "pintura", "aficion": tr("pintura"), "objeto": "pinturas", "gasta": True, "sonido": ""},
+    {"id": "jardineria", "aficion": tr("jardinería"), "objeto": "semillas", "gasta": True, "sonido": ""},
+]
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
 INTERESANTES = {"sube_busqueda": 8, "abates": 5, "mision_acaba": 6, "empieza_fiesta": 4, "gran_ingreso": 4, "cambia_localidad": 3, "entra_lugar": 1}
 
@@ -167,7 +180,11 @@ class VidaMas(Subsistema):
                 st.deuda, st.moroso = 0, False
         for k in ("coche", "vida", "hogar"):
             if self.seguro(k):
-                p.j.banco -= self.cuota_seguro(k)
+                if p.j.banco >= self.cuota_seguro(k):
+                    p.j.banco -= self.cuota_seguro(k)
+                else:                                            # sin saldo no se cobra en negativo: te dan de baja, como el seguro médico
+                    st.seguros.remove(k)
+                    self._aviso(AJ.frase("frases_seguro_baja"))
 
     # ------------------------------------------------------------------ los seguros
     def seguro(self, k):
@@ -248,25 +265,18 @@ class VidaMas(Subsistema):
 
     # ------------------------------------------------------------------ chequeos y crónicas
     def restablecer_cuerpo(self):
-        st = self.st()
-        st.cronica, st.diagnosticada, st.medicada = "", False, -1
+        EC.quitar(self.p)
 
     def chequeo(self, azar=_AZAR):
-        p, st = self.p, self.st()
+        p = self.p
         if not p.pagar(AJ.entero("chequeo_precio")):
             return ""
+        p.son("curar", cat="interfaz", vol=0.5)
         if p.sis.salud.inmune():
             self.restablecer_cuerpo()
             return AJ.frase("frases_chequeo_bien")
-        if st.cronica:
-            st.diagnosticada = True
-            return AJ.frase("frases_chequeo_cronica", enf=st.cronica)
-        if azar.random() * 100 < AJ("cronica_pct"):
-            st.cronica = azar.choice(AJ.lista("cronicas"))
-            st.diagnosticada = True
-            st.medicada = p.dia + 3
-            return AJ.frase("frases_chequeo_cronica", enf=st.cronica)
-        return AJ.frase("frases_chequeo_bien")
+        return EC.chequeo(p, azar, lambda: AJ.frase("frases_chequeo_bien"), lambda enf: AJ.frase("frases_chequeo_cronica", enf=enf),
+                          AJ("cronica_pct"), AJ.lista("cronicas"))
 
     def medicacion(self):
         p, st = self.p, self.st()
@@ -282,7 +292,10 @@ class VidaMas(Subsistema):
             self._cobrar_semana()
         if p.sis.salud.inmune():
             self.restablecer_cuerpo()
-        if st.cronica and self.si("cronicas") and int(st.medicada) < p.dia:
+            return
+        if self.si("cronicas") and not getattr(p, "en_servidor", False):
+            EC.al_dia(p, azar)                                   # la crónica que empieza por sus causas, y sus síntomas
+        if self.si("cronicas") and EC.se_nota(p, st) and int(st.medicada) < p.dia:
             if hasattr(p, "cambiar_animo"):
                 p.cambiar_animo(-AJ("cronica_animo"))
             p.j.salud = max(1.0, float(p.j.salud) - AJ("cronica_salud"))
@@ -324,15 +337,63 @@ class VidaMas(Subsistema):
         AA.terminar(p, alivio)
         return AJ.frase("frases_terraza")
 
+    # ------------------------------------------------------------------ el material de las aficiones
+    def material(self, a):
+        """Lo que pide la afición `a` ({"objeto", "gasta", "sonido"}), o None si no pide nada o la opción está quitada."""
+        if not self.si("aficiones_material"):
+            return None
+        lista = [x for x in ((getattr(self.p, "datos", None) or {}).get("aficiones_material") or []) if isinstance(x, dict) and x.get("objeto")] or MATERIAL_SERIE
+        clave = i18n.original(str(a)).strip().lower()             # el nombre se compara en español: los datos y la lista pueden ir traducidos distinto
+        return next((x for x in lista if i18n.original(str(x.get("aficion", ""))).strip().lower() == clave), None)
+
+    def _objeto(self, ident):
+        return next((o for o in (getattr(self.p, "datos", None) or {}).get("objetos", []) if o.get("id") == ident), {"id": ident, "nombre": ident})
+
+    def donde_se_vende(self, ident):
+        """Las tiendas que venden el objeto: las de esta localidad o, si aquí no hay, las de las demás, con su localidad."""
+        p = self.p
+        tiendas = [l for l in (getattr(p, "lugares", None) or {}).values() if isinstance(l.get("vende"), list) and ident in l.get("vende")]
+        aqui = sorted({l.nombre for l in tiendas if l.mapa == p.mundo.id})
+        if aqui:
+            return tr("Se vende en: {tiendas}.").format(tiendas=", ".join(aqui))
+        fuera = sorted({tr("{tienda}, en {localidad}").format(tienda=l.nombre, localidad=p.mapas[l.mapa].nombre if l.mapa in p.mapas else l.mapa) for l in tiendas})
+        if fuera:
+            return tr("En esta localidad no se vende; sí en: {tiendas}.").format(tiendas="; ".join(fuera))
+        return tr("Ahora no lo vende ninguna tienda.")
+
+    def falta(self, a):
+        """Qué te falta para practicar la afición `a`, dicho entero, o cadena vacía si tienes lo que pide."""
+        m = self.material(a)
+        if m is None or int(self.j.objetos.get(m["objeto"], 0) or 0) > 0:
+            return ""
+        o = self._objeto(m["objeto"])
+        return tr("Para practicar {aficion} te hace falta esto: {objeto}. {donde}").format(aficion=a, objeto=o.get("nombre", m["objeto"]), donde=self.donde_se_vende(m["objeto"]))
+
     def practicar(self, a):
         p, st = self.p, self.st()
+        no = self.falta(a)
+        if no:
+            p.son("error", cat="interfaz")
+            return no
+        m = self.material(a)
+        resto = ""
+        if m is not None and m.get("gasta") and not p.truco("material_aficiones"):
+            n = int(p.j.objetos.get(m["objeto"], 0)) - 1
+            if n > 0:
+                p.j.objetos[m["objeto"]] = n
+                resto = " " + tr("Te quedan {n}.").format(n=n)
+            else:
+                p.j.objetos.pop(m["objeto"], None)
+                resto = " " + tr("Se te ha acabado: {objeto}.").format(objeto=self._objeto(m["objeto"]).get("nombre", m["objeto"]))
+        if m is not None and m.get("sonido"):
+            p.son(str(m["sonido"]), vol=0.6)
         alivio = AA.pasar(p, 1)
         n = min(AJ.entero("aficion_nivel"), int(st.aficiones.get(a, 0)) + 1)
         st.aficiones[a] = n
         if hasattr(p, "cambiar_animo"):
             p.cambiar_animo(3)
         AA.terminar(p, alivio)
-        return AJ.frase("frases_aficion", aficion=a, n=n)
+        return AJ.frase("frases_aficion", aficion=a, n=n) + resto
 
     def vender_obra(self, a):
         p, st = self.p, self.st()
@@ -353,7 +414,7 @@ class VidaMas(Subsistema):
         # En el banco no se ofrece nada: la sucursal (menus_lugares.banco) ya tiene los créditos de menus_honrado y los seguros.
         if tipo == "hospital" and self.si("cronicas"):
             out.append(Opcion(tr("Hacerte un chequeo: {euros}").format(euros=euros(AJ.entero("chequeo_precio"))), decir(self.chequeo),
-                              ayuda=tr("Te miran de arriba abajo. A veces encuentran algo que hay que tratar.")))
+                              ayuda=tr("Te miran de arriba abajo y encuentran lo que tengas, aunque todavía no se note; si no tienes nada, sale bien.")))
         if tipo == "farmacia" and st.cronica and st.diagnosticada and self.si("cronicas"):
             out.append(Opcion(tr("Tu medicación de la semana: {euros}").format(euros=euros(AJ.entero("medicacion_precio"))), decir(self.medicacion),
                               ayuda=tr("Para {enf}. Sin ella, te encuentras mal cada día.").format(enf=st.cronica)))
@@ -380,8 +441,13 @@ class VidaMas(Subsistema):
                     lista = []
                     for a in AJ.lista("aficiones"):
                         n = int(st.aficiones.get(a, 0))
-                        lista.append(Opcion(tr("Practicar {a}: nivel {n}").format(a=a, n=n), (lambda a=a: (p.app.decir(self.practicar(a), True), m.refrescar(False))),
-                                            ayuda=tr("Una hora. Sube el ánimo y mejoras.")))
+                        mat = self.material(a)
+                        txt = (lambda a=a, n=n: tr("Practicar {a}: nivel {n}").format(a=a, n=n) + (tr(". Te falta el material") if self.falta(a) else ""))
+                        ayuda = tr("Una hora. Sube el ánimo y mejoras.")
+                        if mat is not None:
+                            ayuda += " " + (tr("Gasta en cada rato: {objeto}.") if mat.get("gasta") and not p.truco("material_aficiones") else tr("Hace falta tener: {objeto}.")).format(
+                                objeto=self._objeto(mat["objeto"]).get("nombre", mat["objeto"])) + " " + self.donde_se_vende(mat["objeto"])
+                        lista.append(Opcion(txt, (lambda a=a: (p.app.decir(self.practicar(a), True), m.refrescar(False))), ayuda=ayuda))
                         if n >= 5:
                             lista.append(Opcion(tr("Vender algo de {a}").format(a=a), (lambda a=a: (p.app.decir(self.vender_obra(a), True), m.refrescar(False))),
                                                 ayuda=tr("Con nivel, lo que haces se vende.")))
@@ -393,7 +459,7 @@ class VidaMas(Subsistema):
         return out
 
 
-def opciones(si_no):
+def opciones(si_no, lista_p):
     return [si_no("sueno_calidad", tr("La calidad del sueño"),
                   tr("Con sí, que es lo de serie, no duermes igual en tu cama que en un coche, la calle o la cárcel; el ánimo y el café también cuentan, y se nota al "
                      "despertar. Con no, dormir es dormir.")),
@@ -408,8 +474,13 @@ def opciones(si_no):
             si_no("cronicas", tr("Chequeos y enfermedades crónicas"),
                   tr("Con sí, que es lo de serie, en el hospital te haces chequeos; si encuentran algo crónico, con su medicación de la farmacia vas bien y sin ella se "
                      "nota cada día. Con no, nada de esto.")),
+            EC.opcion(lista_p),
             si_no("tu_casa", tr("Tu casa: invitados, fiestas y terraza"),
                   tr("Con sí, que es lo de serie, en tus casas puedes invitar a alguien, dar fiestas (de noche los vecinos se quejan) y salir a la terraza. Con no, no.")),
             si_no("aficiones", tr("Aficiones"),
                   tr("Con sí, que es lo de serie, en el móvil practicas aficiones (pintar, la guitarra, la fotografía...): mejoras, sube el ánimo y con nivel vendes lo "
-                     "que haces. Con no, no salen."))]
+                     "que haces. Con no, no salen.")),
+            si_no("aficiones_material", tr("Las aficiones piden su material"),
+                  tr("Con sí, que es lo de serie, las aficiones que lo necesitan piden su material: tocar la guitarra, una guitarra; la fotografía, una cámara; "
+                     "pintar, pinturas, y la jardinería, semillas, que se gastan en cada rato. Se compran en las tiendas, y si te falta algo, el juego te dice qué "
+                     "es y dónde se vende. La cocina y la escritura no piden nada. Con no, como antes: se practica todo sin tener nada."))]

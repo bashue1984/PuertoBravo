@@ -223,7 +223,7 @@ def radios_policia(p):
 def despiste_total(p, n):
     """Los segundos sin que te vean que hacen falta para perder a la policía con el nivel de búsqueda n."""
     base = (9 + 4 * n) if p.j.veh else (7 + 3 * n)
-    return base * (2.0 if p.t < getattr(p, "t_represalia", -1.0) else 1.0)
+    return base * (2.0 if p.t < getattr(p, "t_represalia", -1.0) else 1.0) * p.sis.alarma_golpes.factor_despiste()      # tras un botín grande, más (alarma_golpes.py)
 
 
 class Tactica:
@@ -375,6 +375,8 @@ class Tactica:
         x, y = self.pos()
         cerca = [v for v in self.vehiculos if not v.muerto and v.ia == "aparcado" and v.dist(x, y) <= AJ("ventanilla_metros")
                  and not v.modelo.get("barco") and not v.modelo.get("vuela") and not __import__("juego.motos", fromlist=["x"]).dos_ruedas(v.modelo)]
+        if not cerca and self.sis.aspecto_vehiculos.sin_ventanilla(AJ("ventanilla_metros")):      # una moto, un barco: cómo son por fuera
+            return
         if not cerca:
             self.decir(tr("No hay ningún coche aparcado a tu lado. Acércate a uno: el radar los encuentra con Tabulador."), True)
             return
@@ -383,6 +385,8 @@ class Tactica:
         if r and r[0] is v and self.t <= r[1]:
             self._tac_rompe = None
             self.romper_ventanilla(v)
+            return
+        if self.sis.aspecto_vehiculos.otra_vez(v):               # mirarlo otra vez, sin nada que coger: cómo es por fuera
             return
         self.son("ventanilla", xy=(v.x, v.y), vol=0.8)
         modelo = v.nombre
@@ -401,6 +405,7 @@ class Tactica:
         texto = AJ.frase("frases_ventanilla", modelo=modelo, color=color, estado=estado, alarma=alarma, puerta=puerta, dentro=dentro)
         if any(q.tipo == "policia" and not q.muerto and q.dist(x, y) < AJ("mirar_policia_metros") for q in self.personas):
             texto += " " + AJ.frase("frases_policia_mira")
+        texto += self.sis.aspecto_vehiculos.al_mirar(v)
         self.decir(" ".join(texto.split()), True)
 
     def romper_ventanilla(self, v):

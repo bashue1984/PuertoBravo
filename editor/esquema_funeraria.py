@@ -35,6 +35,7 @@ _NUMEROS = {
         "aviso_seg": (tr("Segundos como poco entre dos quejas de la familia"), _SEG, 0, 120),
         "exigente_pct": (tr("Lo que pesa cada brusquedad con la opción exigente"), _PCT, 0, 500),
         "tranquilo_pct": (tr("Lo que pesa con la opción sin apurarte"), _PCT, 0, 500),
+        "tranquilo_plazo_pct": (tr("Tiempo para llegar con la opción sin apurarte"), _PCT, 100, 500),
         "tarde_pct": (tr("Lo que se descuenta por llegar tarde"), _PCT, 0, 100), "calma_min_pct": (tr("Lo menos que se cobra, por mala que sea la calma"), _PCT, 0, 100),
         "irse_resta": (tr("Calma que quita irse antes de que acabe el funeral"), "", 0, 100),
         "atasco_pct": (tr("Probabilidad de un atasco"), _PCT, 0, 100), "obra_pct": (tr("Probabilidad de una calle cortada por obras"), _PCT, 0, 100),
@@ -115,6 +116,9 @@ ESQUEMAS["tarea_cementerio"] = {"titulo": tr("Tarea del cementerio"), "resumen":
 ESQUEMAS["madera_ataud"] = {"titulo": tr("Madera del taller"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [
     c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("desc", tr("Cómo es"), ayuda=tr("Lo dice la estantería: clara y blanda.")),
     c("coste", tr("Lo que cuesta, trabajando por tu cuenta"), "entero", minimo=0, maximo=1000000, defecto=60),
+    c("kg", tr("Kilos de tablones de cada pieza"), "decimal",
+      tr("Si el identificador es el de un árbol de tu parcela forestal (pino, roble) y tienes esos kilos de tablones, por tu cuenta los usas en "
+         "lugar de pagar la madera. Un ataúd de pino lleva unos 35 kilos."), minimo=0, maximo=1000),
     c("calidad", tr("Lo que vale una pieza de esta madera"), "entero", _PCT, minimo=1, maximo=500, defecto=100),
     c("sonido", tr("Sonido al tocarla"), "texto", tr("Uno de los sonidos del juego."))]}
 ESQUEMAS["paso_carpinteria"] = {"titulo": tr("Paso del taller"), "resumen": lambda d: d.get("nombre", d.get("id", "?")), "campos": [

@@ -7,6 +7,8 @@
   accesibilidad.py («Todas las ayudas», «Equilibrado» o «Sin red»). Escape, en cualquier paso, sale del asistente.
 - «Lo que has cambiado»: las opciones que no están como vienen de serie, con su valor de serie y el tuyo, para devolver una
   a la de serie. Las opciones se recorren sin abrirlas: menus_juego.opciones(app, construir=True).
+- «Opciones nuevas de esta versión»: las que no había en la versión que jugabas antes (opciones_serie.py), cada una para
+  cambiarla allí mismo; las que están en un menú propio (Actualizaciones, Mando...) abren ese menú.
 - Exportar e importar tus opciones a un archivo JSON en data/mis_opciones, para pasarlas a otro equipo o compartirlas. No
   van ni tu idioma, ni tus servidores, ni tu nombre en la red, ni nada tuyo que no sea una preferencia.
 """
@@ -15,15 +17,12 @@ import datetime
 import json
 import os
 
-from . import accesibilidad, rutas
+from . import accesibilidad, opciones_serie, perfil_juego, rutas
+from .config import PRIVADAS      # lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa
 from .menus import Menu, Opcion
 from . import registro
 
-PASOS = 5
-# Lo que no es una preferencia: no sale en «Lo que has cambiado», ni se exporta ni se importa.
-PRIVADAS = ("idioma", "servidores", "red_nombre", "red_ultima", "red_puerto", "act_url", "ia_url_otro", "ia_modelo_otro", "ia_servicio",
-            "tutorial_visto", "asistente_visto", "fallo_avisado", "comp_sin_interes", "emisora", "radar_filtro", "salida_sonido", "salida_extra",
-            "ngplus_preferencias", "fuentes_version", "fuentes_ruta", "edicion_actualizaciones", "aprender_pack", "entrada_compatible_puesta")
+PASOS = 6
 CARPETA = "mis_opciones"
 
 
@@ -281,14 +280,29 @@ class Asistente:
                            ayuda=tr("El de todo el juego. Las flechas izquierda y derecha lo bajan y lo suben; suena una muestra.")),
                     Opcion(lambda: tr("Volumen de las señales de orientación: {n} por ciento").format(n=int(cfg["vol_senales"] * 100)), ajuste=aj("vol_senales", "baliza"),
                            ayuda=tr("La baliza del GPS, el radar, los tonos de puntería y los sonidos de los lugares.")),
-                    self._seguir(self.paso_perfil), self._salir_op()]
+                    self._seguir(self.paso_juego), self._salir_op()]
         self._abrir(MenuPaso(self, self._titulo(4, tr("el volumen")), ops, intro=tr("Cambia cada volumen con las flechas izquierda y derecha")))
 
-    # ------------------------------------------------------------------ 5: el perfil de ayudas
+    # ------------------------------------------------------------------ 5: cómo quieres jugar
+    def paso_juego(self):
+        def poner(ident):
+            def f():
+                self.cfg["perfil_juego"] = ident
+                self.cfg.guardar()
+                self.app.son("menu_ok")
+                self.paso_perfil()
+            return f
+        puesto = self.cfg["perfil_juego"]
+        ops = [Opcion(pf["nombre"][:1].upper() + pf["nombre"][1:] + (tr(", es lo que tienes ahora") if ident == puesto else ""), poner(ident), ayuda=pf["desc"])
+               for ident, pf in perfil_juego.PERFILES.items()] + [self._salir_op()]
+        self._abrir(MenuPaso(self, self._titulo(5, tr("cómo quieres jugar")), ops,
+                             intro=tr("Elige qué quieres en tu partida. F1 dice qué enciende y qué apaga cada uno. Se cambia cuando quieras en Opciones")))
+
+    # ------------------------------------------------------------------ 6: el perfil de ayudas
     def paso_perfil(self):
         ops = [Opcion(pf["nombre"], self._poner(pf), ayuda=str(pf.get("descripcion", ""))) for pf in accesibilidad.PERFILES]
         ops += [Opcion(tr("Dejar las ayudas como están"), self.fin, ayuda=tr("No toca ninguna opción de ayudas.")), self._salir_op()]
-        self._abrir(MenuPaso(self, self._titulo(5, tr("las ayudas")), ops,
+        self._abrir(MenuPaso(self, self._titulo(6, tr("las ayudas")), ops,
                              intro=tr("Elige cuántas ayudas quieres para empezar. F1 dice qué pone cada perfil. Luego todo se retoca a mano en Opciones")))
 
     def _poner(self, pf):
@@ -345,8 +359,8 @@ def menu_perfiles(app):
 NOMBRES_SUELTOS = {
     "teclas": tr("Teclas cambiadas"), "vol_sonidos": tr("Volumen de cada sonido"), "piloto_estilo": tr("Cómo conduce el piloto del GPS"),
     "voces_idioma": tr("Idioma de las voces grabadas"), "pack_sonidos": tr("Pack de sonidos"), "adultos": tr("Contenido para mayores de 18 años"),
-    "sucesos_apagados": tr("Sucesos callejeros que no salen"), "ia_activa": tr("Modo IA al hablar con la gente"), "ia_acciones": tr("Acciones del modo IA"), "ia_local_arranque": tr("El modelo local al abrir el juego"),
-    "mando_vibracion": tr("Vibración del mando"), "mando_textos": tr("Decir los botones del mando"), "mando_nombres": tr("Nombres de los botones del mando"), "vibracion_fuerza": tr("Fuerza de la vibración del mando"),
+    "sucesos_apagados": tr("Sucesos callejeros que no salen"), "nombres_lista": tr("Tus nombres para los peatones"), "ia_activa": tr("Modo IA al hablar con la gente"), "ia_acciones": tr("Acciones del modo IA"), "ia_local_arranque": tr("El modelo local al abrir el juego"),
+    "mando_vibracion": tr("Vibración del mando"), "mando_textos": tr("Decir los botones del mando"), "mando_ps_completo": tr("Mando de PlayStation sin cable, con todos sus botones"), "mando_nombres": tr("Nombres de los botones del mando"), "vibracion_fuerza": tr("Fuerza de la vibración del mando"),
     "teclas_menus": tr("Las teclas cambiadas valen también en los menús"), "act_auto": tr("Buscar una versión nueva al arrancar"),
     "comp_auto": tr("Buscar componentes nuevos al arrancar"), "act_fuente": tr("De dónde se actualiza"), "act_instalar_solo": tr("Instalar las versiones nuevas sin preguntar"), "act_musica_radio": tr("Al actualizar, la música y la radio"),
     "comp_instalar_solo": tr("Instalar los componentes nuevos sin preguntar"), "informe_tras_fallo": tr("Tras un cierre inesperado, ofrecer el informe del fallo"),
@@ -355,7 +369,7 @@ NOMBRES_SUELTOS = {
     "comp_radio_politica": tr("Actualizaciones de radio"),
     "red_upnp": tr("Abrir el puerto del router al abrir tu partida"), "radio_pausa": tr("La canción de la radio se queda en pausa"),
     "motor_sonido": tr("Motor de sonido"), "sonido_marchas": tr("Cómo suena el motor al acelerar"), "sonido_holgado": tr("Búfer de sonido más grande"),
-    "horarios": tr("Horarios"), "fuentes_auto": tr("Guardar las fuentes oficiales de cada versión"),
+    "horarios": tr("Horarios"), "fuentes_auto": tr("Guardar las fuentes oficiales de cada versión"), "act_al_reabrir": tr("Al reabrirse tras actualizar, el juego"), "act_descarga": tr("Al actualizar, descargar"),
 }
 # Las de «Lo que juegas en línea, a tu medida» abren su propio menú: el recorrido de Opciones no las ve (issue 154).
 from . import contenido as _contenido
@@ -367,7 +381,7 @@ VALORES = {"clasico": tr("clásico"), "envolvente": tr("envolvente"), "marchas":
            "normal": tr("normal"), "prisa": tr("con prisa"), "mucha_prisa": tr("con mucha prisa"), "temerario": tr("temerario"), "auto": tr("automático"), "si": tr("sí"),
            "conservar": tr("conservar todo"), "actualizar": tr("actualizar conservando cambios locales"),
            "reemplazar": tr("reemplazar archivos gestionados, con copia anterior"),
-           "nueva": tr("las de la versión nueva"), "mias": tr("las mías, sin tocarlas")}
+           "nueva": tr("las de la versión nueva"), "mias": tr("las mías, sin tocarlas"), "avisar": tr("solo avisa, sin quitarte el foco"), "delante": tr("se pone delante")}
 
 
 def _valor_txt(v):
@@ -482,6 +496,76 @@ def menu_cambiadas(app):
     app.abrir(m)
 
 
+# ====================================================================== las opciones nuevas de esta versión
+def _todas(reg):
+    """Las opciones de Opciones con su sección, sin leer su texto: el de la entrada de las nuevas se calcula con esta lista."""
+    return [(o, None) for o in reg.raiz] + [(o, titulo) for titulo, ops in reg.secciones for o in ops]
+
+
+def lista_nuevas(app, reg):
+    """[(opción para el menú, clave)] de las opciones nuevas, en el orden del menú de Opciones: las de las secciones, con
+    su control; las de un menú propio, con Intro para abrirlo."""
+    cfg = app.cfg
+    nuevas = set(opciones_serie.nuevas(cfg))
+    fuera, vistas = [], set()
+    for o, titulo in _todas(reg):
+        k = getattr(o, "clave", None)
+        if k in nuevas and k not in vistas:
+            vistas.add(k)
+
+            def txt(o=o, titulo=titulo):
+                return o.texto + (tr(". En {s}").format(s=titulo) if titulo else tr(". En Opciones"))
+            fuera.append((Opcion(txt, accion=o.accion, ajuste=o.ajuste, ayuda=lambda o=o: o.ayuda, callado=getattr(o, "callado", False)), k))
+    for o, titulo in _todas(reg):
+        for k in getattr(o, "contiene", ()):
+            if k not in nuevas or k in vistas or k not in NOMBRES_SUELTOS:
+                continue
+            vistas.add(k)
+
+            def txt(o=o, k=k):
+                return tr("{nombre}: {valor}. En {menu}").format(nombre=NOMBRES_SUELTOS[k], valor=_valor_txt(cfg[k]), menu=opciones_serie.nombre(o))
+            fuera.append((Opcion(txt, accion=o.accion,
+                                 ayuda=lambda o=o, titulo=titulo: tr("Esta opción está en su propio menú, «{menu}»{donde}. Intro lo abre; allí la encuentras con la marca de nueva y la cambias con las flechas.").format(
+                                     menu=opciones_serie.nombre(o), donde=tr(", en {s}").format(s=titulo) if titulo else "")), k))
+    return fuera
+
+
+def menu_nuevas(app, reg):
+    """Opciones, Opciones nuevas de esta versión."""
+    cfg = app.cfg
+
+    def olvidar():
+        def si():
+            cfg["opciones_nuevas"] = []
+            cfg.guardar()
+            app.cerrar(c)
+            app.son("guardado")
+            app.cerrar(m)
+            app.decir(tr("Hecho: ya no se marca ninguna opción como nueva hasta la próxima versión."), True)
+        c = Menu(app, tr("¿Dejar de marcar estas opciones como nuevas?"),
+                 [Opcion(tr("No, seguir marcándolas"), lambda: app.cerrar(c), ayuda=tr("No cambia nada.")),
+                  Opcion(tr("Sí, dejar de marcarlas"), si, ayuda=tr("Esta lista se vacía y ninguna opción dice que es nueva hasta que instales otra versión. Las opciones no cambian."))])
+        app.abrir(c)
+
+    def ops():
+        lista = [o for o, _ in lista_nuevas(app, reg)]
+        if not lista:
+            return [Opcion(tr("No hay opciones nuevas desde la versión que jugabas antes"),
+                           ayuda=tr("Al instalar una versión con opciones nuevas, salen aquí hasta la versión siguiente."))]
+        return lista + [Opcion(tr("Dejar de marcarlas como nuevas"), olvidar,
+                               ayuda=tr("Vacía esta lista, después de preguntarte: ninguna opción dice ya que es nueva, hasta la próxima versión."))]
+    m = Menu(app, lambda: titulo_nuevas(app, reg), ops, al_cerrar=cfg.guardar,
+             intro=tr("Cada opción se cambia aquí mismo con las flechas izquierda y derecha, o con Intro, y F1 la explica. Al final de cada una se dice en qué sección está"))
+    app.abrir(m)
+
+
+def titulo_nuevas(app, reg=None):
+    n = len(lista_nuevas(app, reg)) if reg is not None else len(opciones_serie.nuevas(app.cfg))
+    if not n:
+        return tr("Opciones nuevas de esta versión: ninguna")
+    return tr("Opciones nuevas de esta versión: una") if n == 1 else tr("Opciones nuevas de esta versión: {n}").format(n=n)
+
+
 # ====================================================================== exportar e importar
 def carpeta():
     return rutas.data(CARPETA)
@@ -516,7 +600,19 @@ def leer_archivo(ruta):
     if not isinstance(d, dict):
         return None
     ops = d.get("opciones") if "puerto_bravo_opciones" in d else d
-    return ops if isinstance(ops, dict) else None
+    if not isinstance(ops, dict):
+        return None
+    if ops.get("act_fuente") == "servidor" and _de_antes_de_la_189(d.get("version")):
+        ops = {k: v for k, v in ops.items() if k != "act_fuente"}      # era lo de serie: no quita GitHub (config._revisar_fuente)
+    return ops
+
+
+def _de_antes_de_la_189(version):
+    from . import actualizador
+    try:
+        return actualizador.clave_version(str(version or "0")) < actualizador.clave_version("1.8.9")
+    except ValueError:
+        return True
 
 
 def importar(cfg, opciones):
@@ -626,14 +722,21 @@ def menu_exportar_importar(app):
 
 
 # ====================================================================== las entradas de Opciones
-def entradas_opciones(app):
-    return [
+def entradas_opciones(app, reg=None):
+    """Las entradas de tus opciones al principio de Opciones; con el registro de Opciones, también las nuevas de esta versión."""
+    nuevas = [Opcion(lambda: titulo_nuevas(app, reg), lambda: menu_nuevas(app, reg),
+                     ayuda=tr("Las opciones que no había en la versión que jugabas antes, para encontrarlas sin recorrer todas las secciones. "
+                              "Cada una se cambia allí mismo y dice en qué sección está; las que tienen su propio menú, como las del mando o las actualizaciones, lo abren con Intro. "
+                              "Siguen aquí hasta la versión siguiente, o hasta que elijas dejar de marcarlas. En las secciones, cada una dice que es nueva al final, "
+                              "según la opción «Decir en cada opción si es nueva o está cambiada»."))] if reg is not None else []
+    return nuevas + [
         Opcion(tr("Asistente de configuración"), lambda: abrir(app),
                ayuda=tr("Los pasos del primer arranque: la voz, la prueba de auriculares por la izquierda, la derecha, delante y detrás, el volumen y un perfil de ayudas.")),
         Opcion(tr("Aplicar un perfil de ayudas"), lambda: menu_perfiles(app),
                ayuda=tr("Todas las ayudas, Equilibrado o Sin red: cada uno pone de golpe un conjunto de opciones de ayudas. Luego todo se retoca a mano.")),
         Opcion(tr("Lo que has cambiado"), lambda: menu_cambiadas(app),
-               ayuda=tr("Solo las opciones que no están como vienen de serie, con tu valor y el de serie, para devolver una a la de serie.")),
+               ayuda=tr("Solo las opciones que no están como vienen de serie, con tu valor y el de serie, para devolver una a la de serie. "
+                        "Las que no salen aquí las tienes como vienen con el juego.")),
         Opcion(tr("Exportar e importar tus opciones"), lambda: menu_exportar_importar(app),
                ayuda=tr("Guardar tus opciones en un archivo para pasarlas a otro equipo o compartirlas, y poner las de un archivo.")),
     ]

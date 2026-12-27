@@ -20,7 +20,7 @@ from . import world_news
 from . import trucos_obstaculos
 from . import desapariciones_noticias
 from . import trucos_supervivencia as S
-from . import trucos_robo
+from . import trucos_robo, retransmisiones
 from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
@@ -135,7 +135,7 @@ def _recoger(p):
     recogida_automatica.recoger(p)
 
 def _contacto(p):
-    if p.j.veh:
+    if p.j.veh or retransmisiones.bajo_techo(p):
         return
     x, y = p.pos()
     r = AJ("contacto_metros")
@@ -143,7 +143,7 @@ def _contacto(p):
         if (not q.muerto and q.hostil and q.tipo not in ("civil", "aliado", "perro", "policia") and not getattr(q, "inofensivo", False)
                 and not getattr(q, "deportivo", False) and q.dist(x, y) <= r):
             trucos_robo.antes_de_contacto(p, q)
-            p.danar_persona(q, q.salud + 1)
+            p.danar_persona(q, q.salud + 1, contacto_letal=True)
 
 
 # ====================================================================== volar con cualquier vehículo

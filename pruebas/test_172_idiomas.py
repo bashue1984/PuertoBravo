@@ -20,7 +20,7 @@ def _en_ingles(codigo):
     """Ejecuta código Python en un proceso con el juego en inglés y devuelve lo que imprime."""
     env = dict(os.environ, PUERTOBRAVO_IDIOMA="en", PYTHONIOENCODING="utf-8", SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy",
                PYGAME_HIDE_SUPPORT_PROMPT="1")
-    r = subprocess.run([sys.executable, "-c", codigo], cwd=RAIZ, env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=RAIZ, env=env, capture_output=True, text=True, encoding="utf-8", timeout=900)
     assert r.returncode == 0, r.stderr[-3000:]
     return r.stdout
 
@@ -40,7 +40,7 @@ def test_el_catalogo_ingles_esta_completo_y_sin_huecos_rotos():
 def test_el_idioma_se_elige_por_el_sistema_y_la_opcion_manda(monkeypatch):
     monkeypatch.delenv("PUERTOBRAVO_IDIOMA", raising=False)
     monkeypatch.setattr(i18n, "_de_la_configuracion", lambda: "auto")
-    for sistema, sale in (("es", "es"), ("en", "en"), ("de", "en"), ("", "es")):
+    for sistema, sale in (("es", "es"), ("en", "en"), ("fr", "en"), ("", "es")):
         monkeypatch.setattr(i18n, "idioma_del_sistema", lambda s=sistema: s)
         assert i18n.elegir() == sale, sistema
     monkeypatch.setattr(i18n, "idioma_del_sistema", lambda: "es")

@@ -20,6 +20,8 @@ def recoger(self, o):
     if o.tipo == "mision" and getattr(o, "rehen", False):    # tu familiar, en el rescate: le desatas (familia_peligro.py)
         self.fp_liberar(o)
         return
+    if o.tipo == "animal_suelto":                            # un animal extraviado, a tu lado (sucesos_entorno.py)
+        return self.sis.sucesos_entorno.coger()
     if o.tipo == "golpes_oficios":                           # un punto del golpe, una puerta de servicio, un escombro, un recado... (golpes_oficios.py)
         self.go_recoger(o)
         return
@@ -45,7 +47,7 @@ def recoger(self, o):
         self.sup_coger_placa(o)
         return
     self.son("recoger", cat="interfaz")
-    if o.tipo == "dinero":
+    if o.tipo == "dinero" and not self.sis.policia_pruebas.recoger(o):      # de agente, el de un caído es una prueba
         self.dar_dinero(o.valor, tr("Recoges dinero"))
     elif o.tipo == "casete":
         j.casetes.append(o.tag)
@@ -80,7 +82,7 @@ def interactuar(self):
     x, y = self.pos()
     if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
         return
-    if self.tm_intro() or self.sis.combate_mas.intro():      # el testigo que has alcanzado (testigos.py); agarrar o soltar a un rehén (combate_mas.py)
+    if self.tm_intro() or self.sis.combate_mas.intro() or self.sis.furgon.intro():      # un testigo (testigos.py), un rehén (combate_mas.py) o la caja de un furgón blindado
         return
     if self.sup_intro():                                     # con la placa de un agente muerto: requisar, pedir paso o sacar información (suplantacion.py)
         return
@@ -120,6 +122,6 @@ def interactuar(self):
                 self.decir(tr('{nombre} pasa corriendo, muerto de miedo, y no se para.').format(nombre=(p.nombre)), True)
             else:
                 self.son("murmullo", xy=(p.x, p.y))
-                self.decir(f"{p.nombre}: {random.choice(gente.lista('frases'))}", True)
+                self.decir(f"{p.nombre}: {gente.frase_calle(self.reloj)}", True)
             return
     self.decir(tr("Aquí no hay nada con lo que interactuar. Pulsa Tabulador para explorar con el radar."), True)

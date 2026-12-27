@@ -1,5 +1,5 @@
 """Mando (1.8.4): las teclas que nombra el juego se dicen como botones del mando también en inglés, portugués, ruso,
-vietnamita, polaco y chino (motor de idiomas de juego/mando.py con data/idiomas/<código>/mando_teclas.json).
+vietnamita, polaco, chino y alemán (motor de idiomas de juego/mando.py con data/idiomas/<código>/mando_teclas.json).
 
 El idioma se fija al arrancar (los nombres de los botones se traducen al importar mando.py), así que cada idioma va en
 su propio proceso. Dos cosas: ejemplos fijos de cada idioma (lo que tiene que cambiar y lo que no: palabras que se
@@ -15,11 +15,11 @@ import subprocess
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IDIOMAS = ("en", "pt", "ru", "vi", "pl", "zh")
+IDIOMAS = ("en", "pt", "ru", "vi", "pl", "zh", "de")
 # lo que se pide de cobertura (textos que el español cambia y el idioma también, en todos sus contextos), un punto por
 # debajo de lo medido en la 1.8.4, con los nombres de las teclas ya corregidos en los catálogos ruso, portugués y
-# vietnamita: en 96,7 %, pt 97 %, ru 93,9 %, vi 97,9 %, pl 95 %, zh 96,7 %
-COBERTURA = {"en": 0.95, "pt": 0.96, "ru": 0.92, "vi": 0.96, "pl": 0.94, "zh": 0.95}
+# vietnamita: en 96,7 %, pt 97 %, ru 93,9 %, vi 97,9 %, pl 95 %, zh 96,7 %; el alemán, en la 1.8.9, 91,8 %
+COBERTURA = {"en": 0.95, "pt": 0.96, "ru": 0.92, "vi": 0.96, "pl": 0.94, "zh": 0.95, "de": 0.90}
 FALSOS = 0.04                       # textos que cambian y en español no (medido: 2,6 % como mucho; casi todos, traducciones que añaden «pulsa»)
 
 # (texto, contexto, resultado): contexto pie o coche (la partida) o PANTALLA (una pantalla aparte)
@@ -72,6 +72,14 @@ EJEMPLOS = {
            ("每条分支的任务 ID 用空格分隔。", "pie", None),
            ("货真价实的 F1 赛车。", "PANTALLA", None),
            ("A 和二算一。", "PANTALLA", None)],
+    "de": [("Drück Enter, um zu bestätigen.", "pie", "Drück Knopf A, um zu bestätigen."),
+           ("Drück Q zum Erfassen und die Leertaste zum Schießen.", "pie", "Drück Trigger links zum Erfassen und Trigger rechts zum Schießen."),
+           ("Escape bricht ab.", "PANTALLA", "Knopf B bricht ab."),
+           ("Mit den Pfeiltasten gehst du.", "pie", "Mit dem linken Stick gehst du."),
+           ("Mit Pfeil links und rechts änderst du die Menge.", "PANTALLA", "Mit dem Steuerkreuz links und rechts änderst du die Menge."),
+           ("Getrennt durch Komma.", "pie", None),
+           ("Treffpunkt: Hauptstraße 5 am 4. Mai.", "PANTALLA", None),
+           ("A und B zählen zusammen.", "PANTALLA", None)],
 }
 
 # La misma muestra se verifica también tras las mejoras de la edición comunitaria.
@@ -227,22 +235,27 @@ def test_la_cobertura_comunitaria_parcial_es_explicita():
     muestra = _muestra_actual()
     assert len(muestra) == declarado["cantidad_muestra_comunidad"]
     assert firma(muestra) == declarado["firma_muestra_comunidad"]
-    # El contrato de 1.8.7.1 sigue intacto. Verificamos la lista exacta de esta
-    # revisión y rechazamos también cualquier regresión respecto al contrato.
+    # El contrato nuevo incluye el alemán y un catálogo ampliado. La muestra de 1.8.7
+    # solo es comparable con su revisión, no con textos incorporados después.
+    with open(os.path.join(RAIZ, "pruebas", "datos", "idiomas_comunidad_1873.json"), encoding="utf-8") as f:
+        historico = json.load(f)["mando"]
     with open(os.path.join(RAIZ, "pruebas", "datos", "mandos_comunidad_1872.json"), encoding="utf-8") as f:
-        actual = json.load(f)
-    assert actual["firma_muestra_comunidad"] == firma(muestra)
-    assert set(actual["cobertura_comunidad"]) == set(IDIOMAS)
+        revision = json.load(f)
+    assert revision["firma_muestra_comunidad"] == historico["firma_muestra_comunidad"]
+    for cod, anterior in historico["cobertura_comunidad"].items():
+        mejorado = revision["cobertura_comunidad"][cod]
+        assert mejorado["total"] == anterior["total"], cod
+        assert mejorado["correct"] > anterior["correct"], cod
+        for grupo in ("missing", "false_positive"):
+            assert set(mejorado[grupo]) <= set(anterior[grupo]), cod
+    assert set(declarado["cobertura_comunidad"]) == set(IDIOMAS)
     resultados = _recoger_resultados(muestra)
     es = resultados["es"]["cambian"]
     for cod in IDIOMAS:
         xx = resultados[cod]["cambian"]
-        anterior = declarado["cobertura_comunidad"][cod]
-        esperado = actual["cobertura_comunidad"][cod]
-        assert esperado["total"] == anterior["total"], cod
-        assert esperado["correct"] > anterior["correct"], cod
-        for grupo in ("missing", "false_positive"):
-            assert set(esperado[grupo]) <= set(anterior[grupo]), cod
+        esperado = declarado["cobertura_comunidad"][cod]
+        if cod in revision["cobertura_comunidad"]:
+            assert esperado["correct"] >= revision["cobertura_comunidad"][cod]["correct"], cod
         faltan = sorted(k for k, ctx in es.items() if not all(c in xx.get(k, ()) for c in ctx))
         falsos = sorted(k for k in xx if k not in es)
         assert len(es) == esperado["total"]

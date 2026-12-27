@@ -19,6 +19,9 @@ Opciones:
   --url DIRECCION       dirección del version.json. De serie, la de la subcarpeta de pruebas del servidor.
   --codigo ETIQUETA     usa el actualizador de esa etiqueta de git (por ejemplo v1.6.3) en lugar del actual.
   --desde VERSION       la versión que se supone instalada. De serie, la que diga el LEEME del duplicado.
+  --local CARPETA CLAVE sirve la versión desde una carpeta de este equipo, firmada con una clave de prueba (su clave pública).
+  --completa            descarga la versión completa aunque haya un paquete con solo lo que cambia desde la instalada.
+  --por-partes          es un fallo si no se ha usado ese paquete (desde la 1.8.9).
   --conservar           no borra el duplicado al terminar, para mirarlo a mano.
 
 Termina con un resumen y con código de salida 0 solo si todo fue bien. Abre el juego unos segundos: se oirá.
@@ -44,6 +47,41 @@ rutas.base = lambda: copia
 rutas.DATA = os.path.join(copia, "data")
 from juego import actualizador as A
 A.carpeta_programa = lambda: copia
+if os.environ.get("PB_ENSAYO"):          # --local: en vez de internet, una carpeta de este equipo servida con trozos, como el servidor de verdad
+    import threading, urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    class Servidor(BaseHTTPRequestHandler):
+        def do_GET(self):
+            ruta = os.path.join(os.environ["PB_ENSAYO"], os.path.basename(self.path))
+            if not os.path.isfile(ruta):
+                return self.send_error(404)
+            total = os.path.getsize(ruta)
+            rango = self.headers.get("Range")
+            ini, fin = 0, total - 1
+            if rango:
+                a, b = rango.split("=")[1].split("-")
+                ini, fin = int(a), min(int(b or total - 1), total - 1)
+            self.send_response(206 if rango else 200)
+            if rango:
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (ini, fin, total))
+            self.send_header("Content-Length", str(fin - ini + 1))
+            self.end_headers()
+            with open(ruta, "rb") as f:
+                f.seek(ini)
+                quedan = fin - ini + 1
+                while quedan > 0:
+                    trozo = f.read(min(quedan, 1 << 20))
+                    self.wfile.write(trozo)
+                    quedan -= len(trozo)
+        def log_message(self, *a):
+            pass
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), Servidor)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    def abrir_local(direccion, tiempo=30, desde=0, hasta=None):
+        cabeceras = {"Range": "bytes=%d-%s" % (desde, "" if hasta is None else hasta)} if desde or hasta is not None else {}
+        return urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/%s" % (servidor.server_port, direccion.rsplit("/", 1)[1]), headers=cabeceras), timeout=tiempo)
+    A.abrir_red = abrir_local
+    A.CLAVES_PUBLICAS = (os.environ["PB_ENSAYO_CLAVE"],)
 info = A.comprobar("personalizada", url, version_actual=desde)
 if info is None:
     print(json.dumps({"error": "no hay versión más nueva que la " + desde}))
@@ -54,19 +92,25 @@ def progreso(hecho, total):
     c = int(10 * hecho / max(1, total))
     if c not in marcas:
         marcas.append(c)
-ruta = A.descargar(info, progreso=progreso)
-t_descarga = time.time() - t0
-nueva = A.extraer(ruta, os.path.join(A.carpeta_trabajo(), "nueva"))
-try:
-    os.remove(ruta)
-except OSError:
-    pass
+parche = getattr(info, "parche", None) if "--completa" not in sys.argv else None      # desde la 1.8.9, solo lo que cambia
+if parche is not None:
+    from juego import actualizacion_cambios
+    nueva = actualizacion_cambios.preparar(info, A.carpeta_trabajo(), programa=copia, progreso=progreso)
+    t_descarga = time.time() - t0
+else:
+    ruta = A.descargar(info, progreso=progreso)
+    t_descarga = time.time() - t0
+    nueva = A.extraer(ruta, os.path.join(A.carpeta_trabajo(), "nueva"))
+    try:
+        os.remove(ruta)
+    except OSError:
+        pass
 # el instalador espera a que se cierre «el juego»: aquí hace ese papel un proceso que dura unos segundos
 falso = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(4)"])
 bat = A.escribir_instalador(nueva, programa=copia, pid=falso.pid, version=info.version)
 texto = open(bat, encoding="utf-8").read()
 A.lanzar_instalador(bat)
-print(json.dumps({"version": info.version, "megas": info.tamano // 2 ** 20, "segundos_descarga": round(t_descarga, 1), "trabajo": A.carpeta_trabajo(),
+print(json.dumps({"version": info.version, "megas": (parche or info).tamano // 2 ** 20, "por_partes": parche is not None, "segundos_descarga": round(t_descarga, 1), "trabajo": A.carpeta_trabajo(),
                   "progreso": len(marcas), "bat_con_timeout": "timeout /t" in texto, "bat_espera_servidor": "PuertoBravoServidor" in texto}))
 '''
 
@@ -168,7 +212,11 @@ def main():
     with open(conductor, "w", encoding="utf-8") as f:
         f.write(CONDUCTOR)
     t0 = time.time()
-    r = subprocess.run([sys.executable, conductor, arbol, copia, opciones["--url"], desde], capture_output=True, text=True, cwd=temporal)
+    entorno = dict(os.environ)
+    if "--local" in args:
+        k = args.index("--local")
+        entorno["PB_ENSAYO"], entorno["PB_ENSAYO_CLAVE"] = os.path.abspath(args[k + 1]), args[k + 2]
+    r = subprocess.run([sys.executable, conductor, arbol, copia, opciones["--url"], desde] + [a for a in args if a == "--completa"], capture_output=True, text=True, cwd=temporal, env=entorno)
     linea = next((x for x in reversed(r.stdout.splitlines()) if x.startswith("{")), "")
     if r.returncode != 0 or not linea:
         print(r.stdout[-2000:], r.stderr[-3000:])
@@ -178,6 +226,9 @@ def main():
         return 2
     datos = json.loads(linea)
     print("Descargada y comprobada la versión %(version)s: %(megas)s megas en %(segundos_descarga)s segundos. Instalador lanzado." % datos)
+    print("  Se ha descargado", "solo lo que cambia." if datos["por_partes"] else "la versión completa.")
+    if "--por-partes" in args and not datos["por_partes"]:
+        fallos.append("se ha descargado la versión completa, y debía ser solo lo que cambia")
     if datos["progreso"] < 5:
         avisos.append("el progreso de la descarga se avisó pocas veces (%d)" % datos["progreso"])
 
@@ -197,7 +248,12 @@ def main():
     if abierto is None:
         fallos.append("el juego actualizado no se abrió solo en siete minutos")
     else:
-        print("El juego actualizado se ha abierto solo a los %d segundos. Se deja doce segundos en marcha." % t_total)
+        print("El juego actualizado se ha abierto solo a los %d segundos. Se espera a que coloque las voces y se deja doce segundos más." % t_total)
+        puente = os.path.join(copia, "data", "datos", "voces_puente")
+        limite = time.time() + 120                               # colocar las voces, lo primero que hace, tarda más con el disco ocupado
+        while os.path.isdir(puente) and time.time() < limite:
+            time.sleep(0.5)
+        print("Las voces quedaron colocadas a los %d segundos de abrirse." % (time.time() - t0 - t_total))
         time.sleep(12)
         vivo = any(p[0] == abierto for p in procesos_de(copia))
         if not vivo:

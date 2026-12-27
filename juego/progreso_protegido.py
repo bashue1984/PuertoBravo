@@ -38,6 +38,13 @@ def politica(j):
     return object.__getattribute__(j, "__dict__").get(VINCULO)
 
 
+def _atributo(j, nombre):
+    # El blindaje físico lo guarda el conjunto de prendas. Los mínimos pertenecen al cuerpo.
+    if nombre == "blindaje":
+        return object.__getattribute__(j, nombre)
+    return object.__getattribute__(j, "__dict__").get(nombre)
+
+
 def asignar(j, nombre, valor):
     actual = politica(j)
     if actual is not None and nombre in CAMPOS:
@@ -47,9 +54,12 @@ def asignar(j, nombre, valor):
                 anterior.sincronizar()
             valor = Mapa(j, nombre, plano(valor))
         elif nombre in ATRIBUTOS:
-            anterior = object.__getattribute__(j, "__dict__").get(nombre)
+            anterior = _atributo(j, nombre)
             actual.ajustar(j, "atributos", nombre, anterior)
-            valor = actual.ajustar(j, "atributos", nombre, valor)
+            nuevo = actual.ajustar(j, "atributos", nombre, valor)
+            if nombre == "blindaje" and nuevo != valor:
+                return
+            valor = nuevo
     object.__setattr__(j, nombre, valor)
     if actual is not None and nombre in MAPAS and isinstance(valor, Mapa):
         valor.sincronizar()
@@ -61,7 +71,8 @@ def leer(j, nombre, valor):
         return valor
     if nombre in ATRIBUTOS:
         nuevo = actual.ajustar(j, "atributos", nombre, valor)
-        if nuevo != valor:
+        # Leer el mínimo de blindaje no debe crear prendas al quitarse una o guardarla en casa.
+        if nombre != "blindaje" and nuevo != valor:
             object.__setattr__(j, nombre, nuevo)
         return nuevo
     if nombre in MAPAS and isinstance(valor, Mapa):
@@ -354,16 +365,12 @@ class Progreso(Subsistema):
     def sincronizar(self):
         j = self.p.j
         if not (self.permitido(j, "atributos") or self.permitido(j, "hab")):
-            # Sin protección general basta con restaurar la pieza de este cuerpo.
-            valor = object.__getattribute__(j, "__dict__").get("blindaje")
-            registro = self.fusion(j, valor)
-            if registro is not None and registro["blindaje"] != valor:
-                object.__setattr__(j, "blindaje", registro["blindaje"])
+            self.fusion(j, _atributo(j, "blindaje"))
             return
         for nombre in ATRIBUTOS:
-            valor = object.__getattribute__(j, "__dict__").get(nombre)
+            valor = _atributo(j, nombre)
             nuevo = self.ajustar(j, "atributos", nombre, valor)
-            if nuevo != valor:
+            if nombre != "blindaje" and nuevo != valor:
                 object.__setattr__(j, nombre, nuevo)
         for nombre in MAPAS:
             valor = object.__getattribute__(j, "__dict__").get(nombre)

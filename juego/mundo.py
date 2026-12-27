@@ -79,8 +79,8 @@ def _es_dato(nombre):
     return nombre.lower().endswith((".json", rutas.EXT_DATOS))
 
 
-SECCIONES_VIDA = ("recogida_pareja", "sucesos", "prendas", "complementos", "protecciones", "jornadas", "combates", "combustible", "muebles", "mejoras", "realismo", "ambiente", "tarifas", "vehiculos_propios", "calle", "guerra_barrios",
-                  "carta_domicilio", "cartas", "domicilio", "atracos", "pactos", "reconquista", "contratos", "reacciones", "planes_pareja", "convivencia", "alquiler", "desguace", "mochila", "objetos_valor", "encuentros", "horarios_locales", "calzado", "vestuario", "bolsa", "bolsa_empresas", "necesidades", "capo", "policia_oficio", "policia_equipo", "avisos_policia", "policia_persecucion", "cazarrecompensas", "buscados",
+SECCIONES_VIDA = ("recogida_pareja", "sucesos", "ajuste_sucesos_entorno", "ajuste_sucesos_volante", "entornos_suceso", "prendas", "complementos", "protecciones", "proteccion_piezas", "jornadas", "combates", "combustible", "muebles", "mejoras", "realismo", "ambiente", "tarifas", "vehiculos_propios", "calle", "guerra_barrios",
+                  "carta_domicilio", "cartas", "domicilio", "atracos", "pactos", "reconquista", "contratos", "reacciones", "planes_pareja", "convivencia", "alquiler", "desguace", "mochila", "objetos_valor", "encuentros", "horarios_locales", "calzado", "vestuario", "bolsa", "bolsa_empresas", "necesidades", "capo", "policia_oficio", "policia_equipo", "policia_academia", "policia_dureza", "avisos_policia", "policia_persecucion", "cazarrecompensas", "buscados",
                   "pasillos", "productos", "tipos_tienda", "tipos_lugar", "recetas", "cocina", "escolta_misiones", "persecuciones", "golpes", "papeles_golpe", "vuelo", "aeronaves", "mapa_aire", "torre",
                   "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones",
                   "exportacion", "encargos_exportacion", "contrabando", "rutas_contrabando", "taller_armas", "pedidos_armas", "discoteca", "discoteca_opciones",
@@ -105,14 +105,17 @@ SECCIONES_VEHICULOS_CALLE = ("vehiculos_calle", "masas_vehiculo", "lesiones")
 SECCIONES_IGLESIAS = ("vida_iglesia", "iglesias", "sermones", "pecados", "penitencias", "congregaciones")
 # El estadio, la universidad y la biblioteca (estadio_universidad.json, estadio.py, universidad.py y biblioteca.py, 1.8.1): los
 # números y las frases de cada uno, las ligas del Atlético Bravo, las carreras y los libros
-SECCIONES_ESTADIO = ("vida_estadio", "ligas", "vida_universidad", "carreras_universidad", "vida_biblioteca", "libros_biblioteca")
+SECCIONES_ESTADIO = ("vida_estadio", "grada_estadio", "ligas", "vida_universidad", "carreras_universidad", "vida_biblioteca", "libros_biblioteca")
 # Los trabajos de los que el mundo ya habla (trabajos_mundo.json, trabajos_mundo.py, issue 68): los números y las frases, las
 # minas, las cooperativas del campo, sus faenas, lo que se siembra en la parcela y las líneas del ferry
-SECCIONES_TRABAJOS_MUNDO = ("trabajos_mundo", "minas", "campos", "faenas_campo", "cultivos", "lineas_ferry")
+SECCIONES_TRABAJOS_MUNDO = ("trabajos_mundo", "minas", "campos", "faenas_campo", "cultivos", "lineas_ferry",
+                            "agronomia", "sanidad_cultivos", "huerto", "hortalizas", "frutales", "agroindustria", "recetas_obrador",
+                            "registro_productos", "certificacion_campo", "agua_campo",
+                            "despensa_campo", "cesta_granja")
 # Los museos y el cementerio (museos.json, museos.py, 1.8.1): los números y las frases, los museos con sus salas y sus piezas, los grupos de
 # visitantes, las exposiciones, lo que el museo compra, los recuerdos del padre y los cementerios
 SECCIONES_MUSEOS = ("vida_museos", "cementerio", "museos", "salas_museo", "piezas_museo", "grupos_museo", "exposiciones_museo", "hallazgos_museo",
-                    "recuerdos_padre", "cementerios")
+                    "recuerdos_padre", "cementerios", "criptas", "sitios_cripta", "salas_cripta", "trampas_cripta", "criptas_museo", "materiales_cripta", "colecciones_cripta")
 # El juicio y la cárcel (justicia.json, justicia.py, 1.8.1): los números y las frases, los cargos, los abogados, los jueces, los
 # juzgados, los presos de Monteferro, sus bandas, los planes de fuga y las familias que van de visita
 SECCIONES_JUSTICIA = ("justicia", "cargos_justicia", "abogados", "jueces", "juzgados", "presos", "bandas_carcel", "planes_fuga", "familias_carcel")
@@ -142,9 +145,13 @@ SECCIONES_FORO_183 = ("detenidos_banda", "astillero", "mejoras_barco", "espectac
 # Cansarse al correr, caerse de la moto, las puertas de los pasajeros y los eléctricos (aliento_motos.json): aliento.py, motos.py,
 # pasajeros.py y vehiculos_electricos.py
 SECCIONES_ALIENTO_MOTOS = ("aliento", "caidas_moto", "puertas_pasajeros", "vehiculos_electricos")
+# La calle, la policía y el cielo (calle_cielo.json, 1.8.9): los avisos de policía que se quedan a medias, el helicóptero que dispara, los
+# aparatos que cruzan el cielo, los nombres de los peatones y cruzarte con quien conoces
+SECCIONES_CALLE_CIELO = ("aviso_pendientes", "helicoptero_ataque", "cielo_ambiente", "aparatos_cielo", "nombres_gente", "gente_conocida", "ambiente_barrios",
+                         "persecucion_agua", "asaltos_locales", "mascaras", "mascaras_tipos", "captura_bandas")
 # Las ayudas de accesibilidad de la 1.8.3 (accesibilidad.json, accesibilidad.py): los números y las frases de la velocidad del
 # juego, el tiempo de más y los minijuegos de reflejos, y los perfiles de ayudas del asistente del primer arranque
-SECCIONES_ACCESIBILIDAD = ("accesibilidad", "perfiles_ayudas", "orientacion", "exploracion", "bordes", "volante", "copiloto", "amenazas", "mira")
+SECCIONES_ACCESIBILIDAD = ("accesibilidad", "perfiles_ayudas", "orientacion", "exploracion", "bordes", "volante", "copiloto", "amenazas", "mira", "voz_avisos")
 # Lo que contaron los jugadores tras la 1.8.2, tercera tanda (foro_183c.json, foro_183c.py, 1.8.3): la pareja en su coche, las órdenes
 # a quien va contigo, tus aliados y la policía, el laboratorio que arde sin ti, el bombero, la camilla, la boda religiosa y tus dos bandas
 SECCIONES_FORO_183C = ("foro_183c",)
@@ -187,16 +194,16 @@ SECCIONES_MUNDO_CUENTA = ("narrador_sucesos", "narradores", "periodico_diario", 
 SECCIONES_PODER = ("poder", "personas_poder", "caracteres_poder", "favores_poder", "politica", "programas_poder", "ordenanzas_poder")
 # La calle entre jugadores en un servidor (servidor_social.json, 1.8.3): las notas y los ecos, la lonja de encargos, el
 # boletín económico del mercado negro y los sucesos de temporada (social_red.py; los arbitra servidor/social.py)
-SECCIONES_SERVIDOR_SOCIAL = ("notas_servidor", "notas_frases", "notas_causas", "lonja_servidor", "lonja_articulos", "mercado_servidor",
+SECCIONES_SERVIDOR_SOCIAL = ("notas_servidor", "notas_frases", "notas_causas", "lonja_servidor", "lonja_articulos", "encargos_servidor", "encargos_tipos", "mercado_servidor",
                              "mercado_productos", "temporada_servidor", "temporada_sucesos")
 # Golpes, oficios y encargos (golpes_oficios.json, 1.8.3): el reconocimiento antes del golpe, sus puntos, planes y objetivos;
 # los disfraces y uniformes; los duelos a navaja y sus rivales; las grabaciones por capas y los casos del detective; los
 # sitios abandonados y sus materiales; el fraude al seguro; los recados de los vecinos; los rituales del oficio; las
-# asignaturas sueltas; y las carreras ilegales y sus pilotos (golpes_oficios.py y sus módulos)
+# asignaturas sueltas; las carreras ilegales y sus pilotos (golpes_oficios.py y sus módulos); y el furgón blindado robado (furgon_blindado.py)
 SECCIONES_GOLPES_OFICIOS = ("reconocimiento_golpe", "puntos_golpe", "planes_golpe", "objetivos_golpe", "disfraces_uniformes", "uniformes", "duelos_navaja",
                             "rivales_navaja", "investigacion_grabaciones", "grabaciones_capas", "casos_detective", "sitios_recuperar", "sitios_abandonados",
                             "materiales_sitio", "fraude_seguro", "agencia_recados", "encargos_recados", "rituales_turno", "rituales_oficio",
-                            "asignaturas_cortas", "asignaturas_sueltas", "carreras_ilegales", "pilotos_ilegales")
+                            "asignaturas_cortas", "asignaturas_sueltas", "carreras_ilegales", "pilotos_ilegales", "ajuste_furgon_blindado")
 # Mudarte a casa de tu pareja (mudanza.json, 1.8.3, issue 83): los números y las frases, las viviendas de las parejas y las
 # normas de su casa (mudanza.py)
 SECCIONES_MUDANZA = ("mudanza", "viviendas_pareja", "normas_casa")
@@ -208,7 +215,7 @@ SECCIONES_FAMILIA_VIDA = ("familia_vida", "planes_hijos", "sucesos_salida", "cri
                           "consejos_hijo", "contactos_hijo")
 # La vida social del foro (social_foro.json, 1.8.3): que te lleve alguien que conoces, el coche de tu pareja, los sueños de
 # la gente (y su catálogo), dormir en la calle (y los sitios) y tus contactos de la cárcel (social_foro.py y sus módulos)
-SECCIONES_SOCIAL_FORO = ("llevar_conocido", "coche_pareja", "suenos_gente", "suenos", "dormir_calle", "sitios_dormir", "contactos_carcel")
+SECCIONES_SOCIAL_FORO = ("llevar_conocido", "coche_pareja", "suenos_gente", "suenos", "dormir_calle", "sitios_dormir", "contactos_carcel", "agresion_social", "recuperar_regalo")
 # Tu banda y tu placa, lo del foro (foro_banda.json, 1.8.3): el precio de la protección, prestar vehículos, tareas a varios,
 # el antiguo dueño de los locales, la reserva de la policía, los avisos que suben y la duración del día (foro_banda.py)
 SECCIONES_FORO_BANDA = ("proteccion_barrios", "niveles_proteccion", "prestamo_vehiculos", "clases_prestamo", "localidades_prestamo", "tareas_grupo",
@@ -230,7 +237,7 @@ SECCIONES_ALCALDIA = ("alcaldia", "localidades_alcaldia", "grupos_alcaldia", "pr
                       "crisis_alcaldia", "asuntos_alcaldia", "corrupcion_alcaldia", "delitos_alcaldia", "preguntas_alcaldia", "escenarios_alcaldia")
 # La policía en los golpes (policia_golpes.json, 1.8.4, issue 90): el cerco, el negociador, los medios para detenerte, cuándo
 # disparan a matar y el castigo (policia_golpes.py)
-SECCIONES_POLICIA_GOLPES = ("policia_golpes", "suplantacion")    # y el disfraz de policía y la placa de un agente muerto (suplantacion.py, 1.8.4, foro)
+SECCIONES_POLICIA_GOLPES = ("policia_golpes", "suplantacion", "alarma_golpes")    # y el disfraz de policía y la placa de un agente muerto (suplantacion.py, 1.8.4, foro)
 # El arte de crear caos (caos.json, 1.8.4, issue 92): los números y las frases de golpear y destrozar vehículos y atacar a
 # la gente de la calle, con sus consecuencias (caos.py)
 SECCIONES_CAOS = ("caos",)
@@ -240,18 +247,21 @@ SECCIONES_PORTATIL = ("portatil", "modelos_portatil", "tiendas_portatil")
 # La vida de cada día (vida_cotidiana.json, 1.8.4, foro): cómo se entera tu pareja (pareja_se_entera.py), el café contra el
 # sueño (cafeina.py) y vender una casa tuya (venta_casa.py); desde la 1.8.5 (foro 976), las ventanillas (ventanillas.py) y desarmar (desarme.py)
 SECCIONES_VIDA_COTIDIANA = ("pareja_se_entera", "cafeina", "venta_casa", "ventanillas", "desarme", "noqueo", "votar", "bano", "muelle_gente",
-                            "persona_esquiva", "perfiles_esquiva", "escenas_esquiva")   # la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
+                            "persona_esquiva", "perfiles_esquiva", "escenas_esquiva",       # la persona que no se deja conquistar (esquiva.py, foro 999 a 1001)
+                            "aspecto_gente")                                                  # cómo es la gente (aspecto_gente.py, issue 213)
 # Lo que salió del foro (mensajes 1012 y 1013) y del estudio de otros juegos accesibles (evolucion.json, 1.8.5): las joyas
 # que llevas puestas, el armero de tu banda, el taller de armas por modelos, los ascensos que no caben y los intereses del banco
-SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "modelos_taller", "mejoras_taller", "ascensos_banda", "intereses_banco",
+SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "modelos_taller", "mejoras_taller", "ascensos_banda", "intereses_banco", "plazos_fijos",
                        "avisos_juego", "retos_semana", "apagones",      # y los avisos, los retos y los apagones (avisos_juego.py y apagones.py)
                        "sedes_mapa", "seguridad_privada", "niveles_seguridad",      # las sedes, la seguridad
-                       "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio",      # la vida
+                       "habilidades_mas", "talentos", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "especialidades_negocio", "casa_hijos", "juegos_gato", "trucos_gato",      # la vida
                        "mundo_abierto", "aperturas", "novatos", "banda_heridos",
-                       "ninera", "ropa_hijos", "prendas_hijos", "clientela", "afluencia", "tratos_hampa", "afluencia_negocios", "eventos_negocio", "llamar_encargado", "mercado_precios", "eventos_mercado", "distritos_mercado",
+                       "ninera", "instituto", "aficiones_material", "ropa_hijos", "prendas_hijos", "clientela", "afluencia", "tratos_hampa", "afluencia_negocios", "eventos_negocio", "llamar_encargado", "mercado_precios", "eventos_mercado", "distritos_mercado",
                        "negocios_mas", "tipos_negocio_mas", "tragaperras", "maquinas_tragaperras",
-                       "banda_negocios", "banda_viva", "banda_tareas", "banda_romance", "banda_chofer", "salud_vida", "enfermedades", "movil_vivo", "fiestas_mas", "carnes", "oficios_jugados", "oficios_jugados_aj", "deportes", "metas_vida", "metas_aj", "alquileres", "familia_protagonista", "familia_prota_aj", "reglas", "robo_casas", "bajos_fondos", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas", "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "cruces", "perfiles_casa",
+                       "banda_negocios", "banda_viva", "banda_tareas", "banda_romance", "banda_chofer", "salud_vida", "enfermedades", "farmacia_clinica", "movil_vivo", "fiestas_mas", "carnes", "oficios_jugados", "oficios_jugados_aj", "deportes", "metas_vida", "metas_aj", "alquileres", "familia_protagonista", "familia_prota_aj", "reglas", "robo_casas", "bajos_fondos", "ring_calle", "luchas_ring", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas", "acuicultura", "especies_acuicultura", "conservera", "recetas_conservera", "bosque", "especies_bosque", "silvicultura", "productos_silvicultura", "recetas_silvicultura", "litoral", "productos_litoral", "recetas_litoral", "maquinaria_campo", "maquinas_campo", "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "cruces", "perfiles_casa",
                        "calle_ausencia",
+                       "ganaderia", "especies_ganaderia", "enfermedades_ganado", "ganado_aprovecha", "apicultura", "riesgos_campo", "campo_vida", "campo_conflictos", "campo_crimen", "sabotajes_campo", "delitos_campo", "servicios_rurales", "ajuste_servicios_rurales", "emergencias_campo", "ajuste_emergencias_campo",      # la ganadería, la vida rural y lo malo del campo
+                       "prestigio_vivo", "cronicas_causas", "enfermedades_cronicas",      # el prestigio que pasa de 100 y se olvida; las crónicas y sus causas
                        "coaliciones_bandas", "asociacion_bandas",      # las coaliciones de bandas contra ti y la asociación de bandas
                        "coche_funebre", "sepulturero", "tareas_cementerio", "carpinteria", "maderas_ataud", "pasos_carpinteria", "piezas_carpinteria",
                        "funeraria_propia",      # el trabajo en la funeraria (issue 168)      # los negocios nuevos y las tragaperras (issue 135)         # la niñera, la guardería y la ropa de los hijos (issue 114)         # el mundo que se abre (mundo_abierto.py) y las ayudas para novatos (novatos.py) de la banda en el mapa (sedes_banda.py)
@@ -262,21 +272,22 @@ SECCIONES_EVOLUCION = ("joyas_puestas", "arsenal_banda", "taller_modelos", "mode
 SECCIONES_INQUILINOS = ("inquilinos_trato", "personalidades_inquilino", "perfiles_inquilino", "sucesos_inquilino")
 # Las carreteras entre localidades, los tráileres y su contrabando, el parque de rampas y lo que se encuentra a pie junto a la carretera
 # (carreteras.json, issues 156 y 166)
-SECCIONES_CARRETERA = ("ajuste_carretera", "ajuste_trailer", "tramos_carretera", "carreteras", "sucesos_carretera", "cargas_trailer",
+SECCIONES_CARRETERA = ("ajuste_carretera", "ajuste_carretera_vida", "ajuste_trailer", "tramos_carretera", "carreteras", "sucesos_carretera", "cargas_trailer",
                        "ajuste_parque_rampas", "rampas_parque", "ajuste_carretera_pie", "hallazgos_carretera", "ajuste_contrabando_trailer", "alijos", "retenes")
 # Los sueños al dormir, las sustancias que quitan la voluntad y el tiempo real (suenos_noche.json; suenos_noche.py, voluntad.py y tiempo_real.py)
 SECCIONES_SUENOS_NOCHE = ("ajuste_suenos_noche", "suenos_noche", "ruidos_despertar", "giros_sueno", "ajuste_voluntad", "ajuste_tiempo_real")
 # Marli, la curandera de Fuentefría (marli.json; marli.py, marli_menus.py y marli_historia.py): los números y las frases, sus
 # protecciones, lo que le interesa, lo que enseña, lo que dice de tu vida y de tus sueños, los rumores y las escenas de su historia
 SECCIONES_MARLI = ("ajuste_marli", "marli_protecciones", "marli_ingredientes", "marli_recetas", "marli_lecturas", "marli_suenos", "marli_rumores", "marli_escenas")
-# La vida honrada con más recorrido (vida_honrada.json; plantilla_oficina.py, licitaciones.py, charla_pasajeros.py y puesto_mercado.py): la gente
+# La vida honrada con más recorrido (vida_honrada.json; plantilla_oficina.py, licitaciones.py, charla_pasajeros.py, puesto_mercado.py y turnos_base.py): la gente
 # que manda la Oficina de Empleo y sus rasgos, los concursos y las empresas rivales, lo que se oye trabajando y sus datos, y el puesto del mercado
 SECCIONES_VIDA_HONRADA = ("ajuste_plantilla_oficina", "rasgos_empleado", "ajuste_licitaciones", "licitaciones", "empresas_rivales",
-                          "ajuste_charla_pasajeros", "charlas_pasajeros", "pistas_pasajeros", "ajuste_puesto_mercado")
+                          "ajuste_charla_pasajeros", "charlas_pasajeros", "pistas_pasajeros", "ajuste_puesto_mercado",
+                          "ajuste_turnos_hosteleria", "carta_turnos", "clientes_turnos")
 # La vida cívica (vida_civica.json; emergencias.py, juicios_orales.py e informante.py): los rescates graves y los avisos de los
 # vecinos, los juicios orales con sus papeles y sus casos, y los corruptos a los que se investiga para el periódico
 SECCIONES_VIDA_CIVICA = ("ajuste_emergencias", "emergencias", "avisos_vecinos", "ajuste_juicios_orales", "roles_juicio", "juicios_orales",
-                         "ajuste_informante", "corruptos_prensa")
+                         "ajuste_informante", "corruptos_prensa", "ajuste_periodismo", "temas_prensa", "fuentes_prensa", "enfoques_prensa", "medios_prensa")
 # Los estilos de juego (estilos.json; estilos.py y estilos_menus.py): los números y las frases, y cada estilo de cada camino
 # (tu banda, la vida honrada y la policía) con sus textos y sus efectos
 SECCIONES_ESTILOS = ("ajuste_estilos", "estilos")
@@ -286,10 +297,24 @@ SECCIONES_ALMACENES = ("ajuste_almacenes", "produccion_legal")
 # Las relaciones que se tuercen o se estrechan (relaciones.json; adicciones_pareja.py, pareja_complice.py, conocidos_mas.py y
 # padrinos.py): las adicciones, el lado malo con tu pareja, más formas de tratar a tus conocidos y los padrinos de tus ceremonias
 SECCIONES_RELACIONES = ("ajuste_adicciones", "adicciones", "ajuste_complices", "caracteres_complice", "planes_complice", "ajuste_conocidos_mas",
-                        "regalos_conocidos", "apuros_conocidos", "favores_conocidos", "ajuste_padrinos", "ceremonias")
+                        "regalos_conocidos", "apuros_conocidos", "favores_conocidos", "ajuste_amistades", "planes_amigos", "ajuste_padrinos", "ceremonias",
+                        "ajuste_pareja_altibajos", "climas_pareja", "temperamentos_pareja", "sucesos_pareja", "ajuste_pareja_banda", "oficios_riesgo_pareja")
+# El móvil y sus avisos (avisos_movil.json): los movimientos de tu dinero (dinero_movimientos.py), los niveles de los avisos
+# (avisar.py) lo que espera respuesta (por_contestar.py) y los perfiles de juego (perfil_juego.py)
+SECCIONES_AVISOS_MOVIL = ("ajuste_movimientos", "conceptos_dinero", "ajuste_avisos_movil", "clases_aviso", "ajuste_por_contestar", "perfiles_juego")
+# La vida con los tuyos (vida_comun.json, 1.8.9): lo tuyo mientras estás en la cárcel (prision_fuera.py), cómo acaba una cita
+# (fin_cita.py) y la vida en casa, con sus escenas, los antojos y los cuidados del embarazo (vida_en_casa.py)
+SECCIONES_VIDA_COMUN = ("prision_fuera", "fin_cita", "vida_en_casa", "escenas_casa", "antojos_embarazo", "cuidados_embarazo")
+# Entrar en una banda que ya existe (banda_ajena.json, banda_ajena.py): los números y las frases, los rangos, los encargos, los
+# caracteres y los apuros de tus compañeros, lo que se prepara antes del golpe al jefe y cómo es cada banda
+SECCIONES_BANDA_AJENA = ("banda_ajena", "banda_ajena_rangos", "banda_ajena_encargos", "banda_ajena_caracteres", "banda_ajena_apuros",
+                         "banda_ajena_preparativos", "banda_ajena_perfiles")
 # La naturaleza (naturaleza.json, naturaleza.py, issue 203): los números y las frases, los entornos (el campo, la ribera, la
 # espesura, las dunas...) y los animales que se dejan ver
 SECCIONES_NATURALEZA = ("ajuste_naturaleza", "entornos_naturaleza", "animales_naturaleza")
+# Lo que va sobre las reglas del mundo (reglas_mundo.json): los números, los sucesos que duran varios días (sucesos_fases.py) y
+# las acciones de los sitios (acciones_lugar.py)
+SECCIONES_REGLAS_MUNDO = ("ajuste_reglas_mundo", "sucesos_fases", "acciones_lugar")
 # Lo que se juega en línea de lo que hay sin conexión (contenido_en_linea.json, issues 154 y 155): los sistemas con su clase,
 # su oleada y su capacidad (contenido.py los lee para el móvil y la información del servidor), y lo que nunca se juega en línea
 SECCIONES_CONTENIDO_EN_LINEA = ("contenido_en_linea", "nunca_en_linea")
@@ -304,7 +329,7 @@ SECCIONES_MENTE_VIDA = ("mente", "voces_interiores", "pensamientos", "estres", "
 # puede quitar un truco ("disponible": false) o cambiar sus cantidades y textos, pero no añadir código
 SECCIONES_TRUCOS = ("ajustes_trucos", "categorias_trucos", "trucos", "armas_trucos")
 SECCIONES_OCIO = ("ocio", "juegos_ocio", "rivales_ocio", "zonas_dardos", "palos_golf", "hoyos_golf", "mesas_poquer", "caballos", "presas_caza",
-                  "licencias_ocio", "pruebas_deportivas")
+                  "licencias_ocio", "pruebas_deportivas", "caza_encargos", "encargos_caza", "rastreo_caza", "caza_mayor", "caza_furtiva")      # y lo de la caza que va aparte
 # Contenido para adultos de la noche con alguien: cada archivo y sus secciones. Los mods las suman o las sustituyen por id.
 ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_privados", "momentos_privados")),
                      ("relatos_privados.json", ("relatos_privados",)),
@@ -313,8 +338,11 @@ ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_pr
                      # los arquetipos de las sustancias y cómo se pasa cada efecto (issue 51, adultos.py)
                      ("sustancias.json", ("arquetipos_sustancias", "ajustes_sustancias")))
 SECCIONES_PRIVADAS = tuple(clave for _, claves in ARCHIVOS_PRIVADOS for clave in claves)
+# Las tiendas y la casa (tiendas_casa.json): la cesta de la ropa, el calzado que se gasta, cocinar por pasos, limpiar la casa, los sitios
+# que no te dejan entrar con mala pinta y la comida por la ventanilla del coche
+SECCIONES_TIENDAS_CASA = ("cesta_ropa", "calzado_gasto", "cocina_pasos", "casa_limpia", "tareas_casa", "patio_casa", "puerta_sucio", "ventanilla_comida")
 # Conducir el tren y el tranvía (ferrocarril.json): números y frases, los modelos, las líneas con sus paradas y horarios, y los sucesos
-SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren")
+SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren", "ajuste_sucesos_tren")
 
 
 CLAVES_SIN_CONEXION = ("mapas", "lugares", "misiones", "armas", "vehiculos")
@@ -448,6 +476,17 @@ def solo_sin_conexion(datos, clave):
     return set((datos.get("solo_sin_conexion") or {}).get(clave) or ())
 
 
+def _secciones(d, archivo, claves):
+    """Pone en los datos las secciones de un archivo de data/datos. Si falta el archivo o una sección, quedan vacías."""
+    try:
+        leido = _leer_json(os.path.join(rutas.DATOS, archivo))
+    except (OSError, ValueError):
+        leido = {}
+    for clave in claves:
+        v = leido.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+
 def cargar_datos(con_mods=True, traducir=True):
     """Lee datos/*.json y fusiona encima cualquier JSON de la carpeta mods. Con traducir, los textos quedan en el idioma
     del juego (los datos se escriben en español); el editor y lo que se manda al servidor los quieren tal cual."""
@@ -492,108 +531,24 @@ def cargar_datos(con_mods=True, traducir=True):
         vida = {}
     for clave in SECCIONES_VIDA:                               # ropa, complementos, protecciones, jornadas, combates, combustible, muebles, mejoras y tarifas
         d[clave] = list(vida.get(clave, []))
-    try:
-        ferro = _leer_json(os.path.join(rutas.DATOS, "ferrocarril.json"))
-    except (OSError, ValueError):
-        ferro = {}                                             # unos datos antiguos, sin ese archivo: vale lo de serie
-    for clave in SECCIONES_FERROCARRIL:
-        v = ferro.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        ocio = _leer_json(os.path.join(rutas.DATOS, "ocio.json"))
-    except (OSError, ValueError):
-        ocio = {}                                              # unos datos antiguos, sin el archivo: el tiempo libre vale lo de serie
-    for clave in SECCIONES_OCIO:
-        v = ocio.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        acus = _leer_json(os.path.join(rutas.DATOS, "acustica.json"))
-    except (OSError, ValueError):
-        acus = {}                                              # unos datos antiguos, sin el archivo: el sonido del mundo vale lo de serie
-    for clave in SECCIONES_ACUSTICA:
-        v = acus.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        lim = _leer_json(os.path.join(rutas.DATOS, "limpieza.json"))
-    except (OSError, ValueError):
-        lim = {}                                               # unos datos antiguos, sin el archivo: el agua limpia vale lo de serie
-    for clave in SECCIONES_LIMPIEZA:
-        v = lim.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        vca = _leer_json(os.path.join(rutas.DATOS, "vehiculos_calle.json"))
-    except (OSError, ValueError):
-        vca = {}                                               # unos datos antiguos, sin el archivo: los atropellos y la grúa valen lo de serie
-    for clave in SECCIONES_VEHICULOS_CALLE:
-        v = vca.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        igl = _leer_json(os.path.join(rutas.DATOS, "iglesias.json"))
-    except (OSError, ValueError):
-        igl = {}                                               # unos datos antiguos, sin el archivo: las iglesias valen lo de serie
-    for clave in SECCIONES_IGLESIAS:
-        v = igl.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        eu = _leer_json(os.path.join(rutas.DATOS, "estadio_universidad.json"))
-    except (OSError, ValueError):
-        eu = {}                                                # unos datos antiguos, sin el archivo: el estadio, la universidad y la biblioteca, vacíos
-    for clave in SECCIONES_ESTADIO:
-        v = eu.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        tmu = _leer_json(os.path.join(rutas.DATOS, "trabajos_mundo.json"))
-    except (OSError, ValueError):
-        tmu = {}                                               # unos datos antiguos, sin el archivo: la mina, el campo y el ferry valen lo de serie
-    for clave in SECCIONES_TRABAJOS_MUNDO:
-        v = tmu.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mus = _leer_json(os.path.join(rutas.DATOS, "museos.json"))
-    except (OSError, ValueError):
-        mus = {}                                               # unos datos antiguos, sin el archivo: los museos valen lo de serie
-    for clave in SECCIONES_MUSEOS:
-        v = mus.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        jus = _leer_json(os.path.join(rutas.DATOS, "justicia.json"))
-    except (OSError, ValueError):
-        jus = {}                                               # unos datos antiguos, sin el archivo: el juicio y la cárcel valen lo de serie
-    for clave in SECCIONES_JUSTICIA:
-        v = jus.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        tal = _leer_json(os.path.join(rutas.DATOS, "talleres.json"))
-    except (OSError, ValueError):
-        tal = {}                                               # unos datos antiguos, sin el archivo: el oficio de mecánico vale lo de serie
-    for clave in SECCIONES_TALLERES:
-        v = tal.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        tac = _leer_json(os.path.join(rutas.DATOS, "tactica.json"))
-    except (OSError, ValueError):
-        tac = {}                                               # unos datos antiguos, sin el archivo: el mercado negro vale lo de serie
-    for clave in SECCIONES_TACTICA:
-        v = tac.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        bpr = _leer_json(os.path.join(rutas.DATOS, "banda_propia.json"))
-    except (OSError, ValueError):
-        bpr = {}                                               # unos datos antiguos, sin el archivo: la banda vale lo de serie
-    for clave in SECCIONES_BANDA_PROPIA:
-        v = bpr.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    _secciones(d, "ferrocarril.json", SECCIONES_FERROCARRIL)      # unos datos antiguos, sin ese archivo: vale lo de serie
+    _secciones(d, "ocio.json", SECCIONES_OCIO)      # unos datos antiguos, sin el archivo: el tiempo libre vale lo de serie
+    _secciones(d, "acustica.json", SECCIONES_ACUSTICA)      # unos datos antiguos, sin el archivo: el sonido del mundo vale lo de serie
+    _secciones(d, "limpieza.json", SECCIONES_LIMPIEZA)      # unos datos antiguos, sin el archivo: el agua limpia vale lo de serie
+    _secciones(d, "vehiculos_calle.json", SECCIONES_VEHICULOS_CALLE)      # unos datos antiguos, sin el archivo: los atropellos y la grúa valen lo de serie
+    _secciones(d, "iglesias.json", SECCIONES_IGLESIAS)      # unos datos antiguos, sin el archivo: las iglesias valen lo de serie
+    _secciones(d, "estadio_universidad.json", SECCIONES_ESTADIO)      # unos datos antiguos, sin el archivo: el estadio, la universidad y la biblioteca, vacíos
+    _secciones(d, "trabajos_mundo.json", SECCIONES_TRABAJOS_MUNDO)      # unos datos antiguos, sin el archivo: la mina, el campo y el ferry valen lo de serie
+    _secciones(d, "museos.json", SECCIONES_MUSEOS)      # unos datos antiguos, sin el archivo: los museos valen lo de serie
+    _secciones(d, "justicia.json", SECCIONES_JUSTICIA)      # unos datos antiguos, sin el archivo: el juicio y la cárcel valen lo de serie
+    _secciones(d, "talleres.json", SECCIONES_TALLERES)      # unos datos antiguos, sin el archivo: el oficio de mecánico vale lo de serie
+    _secciones(d, "tactica.json", SECCIONES_TACTICA)      # unos datos antiguos, sin el archivo: el mercado negro vale lo de serie
+    _secciones(d, "banda_propia.json", SECCIONES_BANDA_PROPIA)      # unos datos antiguos, sin el archivo: la banda vale lo de serie
     try:
         vpr = _leer_json(os.path.join(rutas.DATOS, "vida_protagonista.json"))
     except (OSError, ValueError):
         vpr = {}                                               # unos datos antiguos, sin el archivo: la vida del protagonista vale lo de serie
-    try:
-        tru = _leer_json(os.path.join(rutas.DATOS, "trucos.json"))
-    except (OSError, ValueError):
-        tru = {}                                               # unos datos antiguos, sin el archivo: no hay trucos
-    for clave in SECCIONES_TRUCOS:
-        v = tru.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    _secciones(d, "trucos.json", SECCIONES_TRUCOS)      # unos datos antiguos, sin el archivo: no hay trucos
     # las armas de los trucos (la mina, el lanzallamas, el extintor) son de la partida sin conexión, como las de Rocaviva:
     # el servidor no las conoce y no entran en la huella del mundo
     apuntar_sin_conexion(d, {"armas": d["armas_trucos"]})
@@ -602,312 +557,95 @@ def cargar_datos(con_mods=True, traducir=True):
     for clave in SECCIONES_VIDA_PROT:
         v = vpr.get(clave, [])
         d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    _secciones(d, "foro_183.json", SECCIONES_FORO_183)      # unos datos antiguos, sin el archivo: valen lo de serie, sin funciones
+    _secciones(d, "agenda_ayudas.json", SECCIONES_AGENDA_AYUDAS)      # unos datos antiguos, sin el archivo: la agenda y las ayudas valen lo de serie
+    _secciones(d, "servidor_social.json", SECCIONES_SERVIDOR_SOCIAL)      # unos datos antiguos, sin el archivo: la calle entre jugadores vale lo de serie
+    _secciones(d, "aliento_motos.json", SECCIONES_ALIENTO_MOTOS)      # unos datos antiguos, sin el archivo: el aliento, las caídas y las puertas valen lo de serie
+    _secciones(d, "calle_cielo.json", SECCIONES_CALLE_CIELO)      # unos datos antiguos, sin el archivo: la calle y el cielo valen lo de serie
+    _secciones(d, "mente_vida.json", SECCIONES_MENTE_VIDA)      # unos datos antiguos, sin el archivo: la mente y la vida que sigue valen lo de serie
+    _secciones(d, "accesibilidad.json", SECCIONES_ACCESIBILIDAD)      # unos datos antiguos, sin el archivo: las ayudas valen lo de serie
+    _secciones(d, "foro_183c.json", SECCIONES_FORO_183C)      # unos datos antiguos, sin el archivo: valen lo de serie
+    _secciones(d, "familia.json", SECCIONES_FAMILIA)      # unos datos antiguos, sin el archivo: los hijos valen lo de serie
+    _secciones(d, "crimen_memoria.json", SECCIONES_CRIMEN_MEMORIA)      # unos datos antiguos, sin el archivo: el crimen con memoria vale lo de serie
+    _secciones(d, "mundo_cuenta.json", SECCIONES_MUNDO_CUENTA)      # unos datos antiguos, sin el archivo: el tiempo, el periódico y las fiestas valen lo de serie
+    _secciones(d, "poder.json", SECCIONES_PODER)      # unos datos antiguos, sin el archivo: los secretos y la política valen lo de serie
+    _secciones(d, "golpes_oficios.json", SECCIONES_GOLPES_OFICIOS)      # unos datos antiguos, sin el archivo: los golpes, oficios y encargos valen lo de serie
+    _secciones(d, "mudanza.json", SECCIONES_MUDANZA)      # unos datos antiguos, sin el archivo: mudarte a casa de tu pareja vale lo de serie
+    _secciones(d, "familia_peligro.json", SECCIONES_FAMILIA_PELIGRO)      # unos datos antiguos, sin el archivo: tu familia en peligro vale lo de serie
+    _secciones(d, "familia_vida.json", SECCIONES_FAMILIA_VIDA)      # unos datos antiguos, sin el archivo: las salidas y los hijos adultos valen lo de serie
+    _secciones(d, "social_foro.json", SECCIONES_SOCIAL_FORO)      # unos datos antiguos, sin el archivo: la vida social del foro vale lo de serie
+    _secciones(d, "foro_banda.json", SECCIONES_FORO_BANDA)      # unos datos antiguos, sin el archivo: tu banda y tu placa valen lo de serie
+    _secciones(d, "joyeria.json", SECCIONES_JOYERIA)      # unos datos antiguos, sin el archivo: la joyería vale lo de serie
+    _secciones(d, "constructor.json", SECCIONES_CONSTRUCTOR)      # unos datos antiguos, sin el archivo: el modo constructor vale lo de serie
+    _secciones(d, "alcaldia.json", SECCIONES_ALCALDIA)      # unos datos antiguos, sin el archivo: la alcaldía vale lo de serie
+    _secciones(d, "policia_golpes.json", SECCIONES_POLICIA_GOLPES)      # unos datos antiguos, sin el archivo: la policía en los golpes vale lo de serie
+    _secciones(d, "caos.json", SECCIONES_CAOS)      # unos datos antiguos, sin el archivo: el caos vale lo de serie
+    _secciones(d, "portatil.json", SECCIONES_PORTATIL)      # unos datos antiguos, sin el archivo: el portátil vale lo de serie
+    _secciones(d, "vida_cotidiana.json", SECCIONES_VIDA_COTIDIANA)      # unos datos antiguos, sin el archivo: la pareja, el café y la venta de casas valen lo de serie
+    _secciones(d, "evolucion.json", SECCIONES_EVOLUCION)      # unos datos antiguos, sin el archivo: todo esto vale lo de serie
+    _secciones(d, "inquilinos.json", SECCIONES_INQUILINOS)      # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
+    _secciones(d, "contenido_en_linea.json", SECCIONES_CONTENIDO_EN_LINEA)      # unos datos antiguos, sin el archivo: nada más se juega en línea
+    _secciones(d, "tiendas_casa.json", SECCIONES_TIENDAS_CASA)      # unos datos antiguos, sin el archivo: vale lo de serie
+    _secciones(d, "clasificaciones.json", SECCIONES_CLASIFICACIONES)      # unos datos antiguos, sin el archivo: no hay tablas ni salones
+    _secciones(d, "carreteras.json", SECCIONES_CARRETERA)      # unos datos antiguos, sin el archivo: las carreteras valen lo de serie
+    _secciones(d, "suenos_noche.json", SECCIONES_SUENOS_NOCHE)      # unos datos antiguos, sin el archivo: sin sueños, y la voluntad y el tiempo real de serie
+    _secciones(d, "marli.json", SECCIONES_MARLI)      # unos datos antiguos, sin el archivo: Marli con lo de serie y sin protecciones
+    _secciones(d, "vida_honrada.json", SECCIONES_VIDA_HONRADA)      # unos datos antiguos, sin el archivo: los números de serie, sin rasgos ni concursos
+    _secciones(d, "vida_civica.json", SECCIONES_VIDA_CIVICA)      # unos datos antiguos, sin el archivo: sin rescates graves, juicios orales ni informante
+    _secciones(d, "estilos.json", SECCIONES_ESTILOS)      # unos datos antiguos, sin el archivo: sin estilos que elegir
+    _secciones(d, "avisos_movil.json", SECCIONES_AVISOS_MOVIL)      # unos datos antiguos, sin el archivo: los números y las frases de serie
+    _secciones(d, "banda_ajena.json", SECCIONES_BANDA_AJENA)      # unos datos antiguos, sin el archivo: todo vale lo de serie
+    _secciones(d, "naturaleza.json", SECCIONES_NATURALEZA)      # unos datos antiguos, sin el archivo: sin entornos ni animales que ver
+    _secciones(d, "reglas_mundo.json", SECCIONES_REGLAS_MUNDO)      # unos datos antiguos, sin el archivo: ni sucesos por fases ni acciones de los sitios
+    _secciones(d, "almacenes.json", SECCIONES_ALMACENES)      # unos datos antiguos, sin el archivo: los números de serie y ninguna planta produce
+    _secciones(d, "relaciones.json", SECCIONES_RELACIONES)      # unos datos antiguos, sin el archivo: nadie tiene adicciones ni hay ceremonias que celebrar
     try:
-        f183 = _leer_json(os.path.join(rutas.DATOS, "foro_183.json"))
+        vco = _leer_json(os.path.join(rutas.DATOS, "vida_comun.json"))
     except (OSError, ValueError):
-        f183 = {}                                              # unos datos antiguos, sin el archivo: valen lo de serie, sin funciones
-    for clave in SECCIONES_FORO_183:
-        v = f183.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        aga = _leer_json(os.path.join(rutas.DATOS, "agenda_ayudas.json"))
-    except (OSError, ValueError):
-        aga = {}                                               # unos datos antiguos, sin el archivo: la agenda y las ayudas valen lo de serie
-    for clave in SECCIONES_AGENDA_AYUDAS:
-        v = aga.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        sso = _leer_json(os.path.join(rutas.DATOS, "servidor_social.json"))
-    except (OSError, ValueError):
-        sso = {}                                               # unos datos antiguos, sin el archivo: la calle entre jugadores vale lo de serie
-    for clave in SECCIONES_SERVIDOR_SOCIAL:
-        v = sso.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        alm = _leer_json(os.path.join(rutas.DATOS, "aliento_motos.json"))
-    except (OSError, ValueError):
-        alm = {}                                               # unos datos antiguos, sin el archivo: el aliento, las caídas y las puertas valen lo de serie
-    for clave in SECCIONES_ALIENTO_MOTOS:
-        v = alm.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mvd = _leer_json(os.path.join(rutas.DATOS, "mente_vida.json"))
-    except (OSError, ValueError):
-        mvd = {}                                               # unos datos antiguos, sin el archivo: la mente y la vida que sigue valen lo de serie
-    for clave in SECCIONES_MENTE_VIDA:
-        v = mvd.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        acc = _leer_json(os.path.join(rutas.DATOS, "accesibilidad.json"))
-    except (OSError, ValueError):
-        acc = {}                                               # unos datos antiguos, sin el archivo: las ayudas valen lo de serie
-    for clave in SECCIONES_ACCESIBILIDAD:
-        v = acc.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        f183c = _leer_json(os.path.join(rutas.DATOS, "foro_183c.json"))
-    except (OSError, ValueError):
-        f183c = {}                                             # unos datos antiguos, sin el archivo: valen lo de serie
-    for clave in SECCIONES_FORO_183C:
-        v = f183c.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    for archivo, clave in (("infancia.json", "infancia_amistad"), ("infancia.json", "infancia_autonomia"), ("infancia.json", "infancia_actividades"), ("infancia_compras.json", "infancia_compras"), ("infancia_familia.json", "infancia_familia"),
-                           ("combate_sin_armas.json", "combate_sin_armas"), ("cuidados_mayores.json", "actividades_mayores"),
-                           ("infancia_pertenencias.json", "infancia_pertenencias"),
-                           ("prision_prologo.json", "prision_prologo"),
-                           ("estres_personas.json", "estres_personas"),
-                           ("comercios_historicos.json", "comercios_historicos"),
-                           ("interiores_fisicos.json", "interiores_fisicos"),
-                           ("operacion_negocio.json", "operacion_negocio"),
-                           ("premisas_epocas.json", "premisas_epocas"), ("rutinas_vehiculos.json", "rutinas_vehiculos"),
-                           ("trapero.json", "traperos"), ("reparto_leche.json", "reparto_leche"),
-                           ("espiritu.json", "espiritu"), ("espiritu_acciones.json", "espiritu_acciones"), ("posesion.json", "posesion"), ("historica.json", "historica"), ("oficios_recursos.json", "oficios_recursos"),
-                           ("produccion_sustancias.json", "produccion_sustancias"), ("comida_peligrosa.json", "comida_peligrosa"),
-                           ("patrimonio_epocas.json", "patrimonio_epocas"),
-                           ("fabricacion_vehiculos.json", "fabricacion_vehiculos"),
-                           ("produccion_objetos.json", "produccion_objetos"),
-                           ("produccion_objetos.json", "recetas_produccion_objetos"),
-                           ("patrimonio.json", "patrimonio_lugares"), ("patrimonio.json", "patrimonio_actividades"),
-                           ("areas_servicio.json", "areas_servicio"), ("areas_servicio.json", "oficios_jugados_carretera"),
-                           ("bienestar.json", "salud_social"), ("bienestar.json", "afecciones_sociales"), ("bienestar.json", "bienestar"),
-                           ("apoyos_movilidad.json", "ayudas_movilidad"), ("movimiento.json", "ajuste_movimiento"), ("cafeterias.json", "cafeterias"),
-                           ("instalaciones_ocio.json", "instalaciones_ocio"), ("servicios_mayores.json", "servicios_mayores"),
-                           ("emisoras_locales.json", "emisoras_locales"),
-                           ("comunidades.json", "comunidades"), ("comunidades.json", "sedes_comunitarias"),
-                           ("comunidades.json", "platos_comunitarios")):
-        try:
-            infancia = _leer_json(os.path.join(rutas.DATOS, archivo))
-        except (OSError, ValueError):
-            infancia = {}
-        d[clave] = [x for x in infancia.get(clave, []) if isinstance(x, dict)]
-    try:
-        fam = _leer_json(os.path.join(rutas.DATOS, "familia.json"))
-    except (OSError, ValueError):
-        fam = {}                                               # unos datos antiguos, sin el archivo: los hijos valen lo de serie
-    for clave in SECCIONES_FAMILIA:
-        v = fam.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        crm = _leer_json(os.path.join(rutas.DATOS, "crimen_memoria.json"))
-    except (OSError, ValueError):
-        crm = {}                                               # unos datos antiguos, sin el archivo: el crimen con memoria vale lo de serie
-    for clave in SECCIONES_CRIMEN_MEMORIA:
-        v = crm.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mcu = _leer_json(os.path.join(rutas.DATOS, "mundo_cuenta.json"))
-    except (OSError, ValueError):
-        mcu = {}                                               # unos datos antiguos, sin el archivo: el tiempo, el periódico y las fiestas valen lo de serie
-    for clave in SECCIONES_MUNDO_CUENTA:
-        v = mcu.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        pod = _leer_json(os.path.join(rutas.DATOS, "poder.json"))
-    except (OSError, ValueError):
-        pod = {}                                               # unos datos antiguos, sin el archivo: los secretos y la política valen lo de serie
-    for clave in SECCIONES_PODER:
-        v = pod.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        gof = _leer_json(os.path.join(rutas.DATOS, "golpes_oficios.json"))
-    except (OSError, ValueError):
-        gof = {}                                               # unos datos antiguos, sin el archivo: los golpes, oficios y encargos valen lo de serie
-    for clave in SECCIONES_GOLPES_OFICIOS:
-        v = gof.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mud = _leer_json(os.path.join(rutas.DATOS, "mudanza.json"))
-    except (OSError, ValueError):
-        mud = {}                                               # unos datos antiguos, sin el archivo: mudarte a casa de tu pareja vale lo de serie
-    for clave in SECCIONES_MUDANZA:
-        v = mud.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        fpe = _leer_json(os.path.join(rutas.DATOS, "familia_peligro.json"))
-    except (OSError, ValueError):
-        fpe = {}                                               # unos datos antiguos, sin el archivo: tu familia en peligro vale lo de serie
-    for clave in SECCIONES_FAMILIA_PELIGRO:
-        v = fpe.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        fvi = _leer_json(os.path.join(rutas.DATOS, "familia_vida.json"))
-    except (OSError, ValueError):
-        fvi = {}                                               # unos datos antiguos, sin el archivo: las salidas y los hijos adultos valen lo de serie
-    for clave in SECCIONES_FAMILIA_VIDA:
-        v = fvi.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        sfo = _leer_json(os.path.join(rutas.DATOS, "social_foro.json"))
-    except (OSError, ValueError):
-        sfo = {}                                               # unos datos antiguos, sin el archivo: la vida social del foro vale lo de serie
-    for clave in SECCIONES_SOCIAL_FORO:
-        v = sfo.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        fba = _leer_json(os.path.join(rutas.DATOS, "foro_banda.json"))
-    except (OSError, ValueError):
-        fba = {}                                               # unos datos antiguos, sin el archivo: tu banda y tu placa valen lo de serie
-    for clave in SECCIONES_FORO_BANDA:
-        v = fba.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        joy = _leer_json(os.path.join(rutas.DATOS, "joyeria.json"))
-    except (OSError, ValueError):
-        joy = {}                                               # unos datos antiguos, sin el archivo: la joyería vale lo de serie
-    for clave in SECCIONES_JOYERIA:
-        v = joy.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        cons = _leer_json(os.path.join(rutas.DATOS, "constructor.json"))
-    except (OSError, ValueError):
-        cons = {}                                              # unos datos antiguos, sin el archivo: el modo constructor vale lo de serie
-    for clave in SECCIONES_CONSTRUCTOR:
-        v = cons.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        alc = _leer_json(os.path.join(rutas.DATOS, "alcaldia.json"))
-    except (OSError, ValueError):
-        alc = {}                                               # unos datos antiguos, sin el archivo: la alcaldía vale lo de serie
-    for clave in SECCIONES_ALCALDIA:
-        v = alc.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        pgo = _leer_json(os.path.join(rutas.DATOS, "policia_golpes.json"))
-    except (OSError, ValueError):
-        pgo = {}                                               # unos datos antiguos, sin el archivo: la policía en los golpes vale lo de serie
-    for clave in SECCIONES_POLICIA_GOLPES:
-        v = pgo.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        cao = _leer_json(os.path.join(rutas.DATOS, "caos.json"))
-    except (OSError, ValueError):
-        cao = {}                                               # unos datos antiguos, sin el archivo: el caos vale lo de serie
-    for clave in SECCIONES_CAOS:
-        v = cao.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        pta = _leer_json(os.path.join(rutas.DATOS, "portatil.json"))
-    except (OSError, ValueError):
-        pta = {}                                               # unos datos antiguos, sin el archivo: el portátil vale lo de serie
-    for clave in SECCIONES_PORTATIL:
-        v = pta.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        vco = _leer_json(os.path.join(rutas.DATOS, "vida_cotidiana.json"))
-    except (OSError, ValueError):
-        vco = {}                                               # unos datos antiguos, sin el archivo: la pareja, el café y la venta de casas valen lo de serie
-    for clave in SECCIONES_VIDA_COTIDIANA:
-        v = vco.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        evo = _leer_json(os.path.join(rutas.DATOS, "evolucion.json"))
-    except (OSError, ValueError):
-        evo = {}                                               # unos datos antiguos, sin el archivo: todo esto vale lo de serie
-    for clave in SECCIONES_EVOLUCION:
-        v = evo.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        inq = _leer_json(os.path.join(rutas.DATOS, "inquilinos.json"))
-    except (OSError, ValueError):
-        inq = {}                                               # unos datos antiguos, sin el archivo: el trato con los inquilinos vale lo de serie
-    for clave in SECCIONES_INQUILINOS:
-        v = inq.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        cel = _leer_json(os.path.join(rutas.DATOS, "contenido_en_linea.json"))
-    except (OSError, ValueError):
-        cel = {}                                               # unos datos antiguos, sin el archivo: nada más se juega en línea
-    for clave in SECCIONES_CONTENIDO_EN_LINEA:
-        v = cel.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        cla = _leer_json(os.path.join(rutas.DATOS, "clasificaciones.json"))
-    except (OSError, ValueError):
-        cla = {}                                               # unos datos antiguos, sin el archivo: no hay tablas ni salones
-    for clave in SECCIONES_CLASIFICACIONES:
-        v = cla.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        car = _leer_json(os.path.join(rutas.DATOS, "carreteras.json"))
-    except (OSError, ValueError):
-        car = {}                                               # unos datos antiguos, sin el archivo: las carreteras valen lo de serie
-    for clave in SECCIONES_CARRETERA:
-        v = car.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        sno = _leer_json(os.path.join(rutas.DATOS, "suenos_noche.json"))
-    except (OSError, ValueError):
-        sno = {}                                               # unos datos antiguos, sin el archivo: sin sueños, y la voluntad y el tiempo real de serie
-    for clave in SECCIONES_SUENOS_NOCHE:
-        v = sno.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mrl = _leer_json(os.path.join(rutas.DATOS, "marli.json"))
-    except (OSError, ValueError):
-        mrl = {}                                               # unos datos antiguos, sin el archivo: Marli con lo de serie y sin protecciones
-    for clave in SECCIONES_MARLI:
-        v = mrl.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        vho = _leer_json(os.path.join(rutas.DATOS, "vida_honrada.json"))
-    except (OSError, ValueError):
-        vho = {}                                               # unos datos antiguos, sin el archivo: los números de serie, sin rasgos ni concursos
-    for clave in SECCIONES_VIDA_HONRADA:
-        v = vho.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        civ = _leer_json(os.path.join(rutas.DATOS, "vida_civica.json"))
-    except (OSError, ValueError):
-        civ = {}                                               # unos datos antiguos, sin el archivo: sin rescates graves, juicios orales ni informante
-    for clave in SECCIONES_VIDA_CIVICA:
-        v = civ.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        est = _leer_json(os.path.join(rutas.DATOS, "estilos.json"))
-    except (OSError, ValueError):
-        est = {}                                               # unos datos antiguos, sin el archivo: sin estilos que elegir
-    for clave in SECCIONES_ESTILOS:
-        v = est.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        nat = _leer_json(os.path.join(rutas.DATOS, "naturaleza.json"))
-    except (OSError, ValueError):
-        nat = {}                                               # unos datos antiguos, sin el archivo: sin entornos ni animales que ver
-    for clave in SECCIONES_NATURALEZA:
-        v = nat.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        stk = _leer_json(os.path.join(rutas.DATOS, "almacenes.json"))
-    except (OSError, ValueError):
-        stk = {}                                               # unos datos antiguos, sin el archivo: los números de serie y ninguna planta produce
-    for clave in SECCIONES_ALMACENES:
-        v = stk.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        rel = _leer_json(os.path.join(rutas.DATOS, "relaciones.json"))
-    except (OSError, ValueError):
-        rel = {}                                               # unos datos antiguos, sin el archivo: nadie tiene adicciones ni hay ceremonias que celebrar
-    for clave in SECCIONES_RELACIONES:
-        v = rel.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+        vco = {}                                               # unos datos antiguos, sin el archivo: los números y las frases de serie
+    for clave in SECCIONES_VIDA_COMUN:
+        d[clave] = [x for x in vco.get(clave, []) if isinstance(x, dict)]
+    _secciones(d, "infancia.json", ("infancia_amistad", "infancia_autonomia", "infancia_actividades"))
+    _secciones(d, "infancia_compras.json", ("infancia_compras",))
+    _secciones(d, "infancia_familia.json", ("infancia_familia",))
+    _secciones(d, "combate_sin_armas.json", ("combate_sin_armas",))
+    _secciones(d, "cuidados_mayores.json", ("actividades_mayores",))
+    _secciones(d, "infancia_pertenencias.json", ("infancia_pertenencias",))
+    _secciones(d, "prision_prologo.json", ("prision_prologo",))
+    _secciones(d, "estres_personas.json", ("estres_personas",))
+    _secciones(d, "comercios_historicos.json", ("comercios_historicos",))
+    _secciones(d, "interiores_fisicos.json", ("interiores_fisicos",))
+    _secciones(d, "operacion_negocio.json", ("operacion_negocio",))
+    _secciones(d, "premisas_epocas.json", ("premisas_epocas",))
+    _secciones(d, "rutinas_vehiculos.json", ("rutinas_vehiculos",))
+    _secciones(d, "trapero.json", ("traperos",))
+    _secciones(d, "reparto_leche.json", ("reparto_leche",))
+    _secciones(d, "espiritu.json", ("espiritu",))
+    _secciones(d, "espiritu_acciones.json", ("espiritu_acciones",))
+    _secciones(d, "posesion.json", ("posesion",))
+    _secciones(d, "historica.json", ("historica",))
+    _secciones(d, "oficios_recursos.json", ("oficios_recursos",))
+    _secciones(d, "produccion_sustancias.json", ("produccion_sustancias",))
+    _secciones(d, "comida_peligrosa.json", ("comida_peligrosa",))
+    _secciones(d, "patrimonio_epocas.json", ("patrimonio_epocas",))
+    _secciones(d, "fabricacion_vehiculos.json", ("fabricacion_vehiculos",))
+    _secciones(d, "produccion_objetos.json", ("produccion_objetos", "recetas_produccion_objetos"))
+    _secciones(d, "patrimonio.json", ("patrimonio_lugares", "patrimonio_actividades"))
+    _secciones(d, "areas_servicio.json", ("areas_servicio", "oficios_jugados_carretera"))
+    _secciones(d, "bienestar.json", ("salud_social", "afecciones_sociales", "bienestar"))
+    _secciones(d, "apoyos_movilidad.json", ("ayudas_movilidad",))
+    _secciones(d, "movimiento.json", ("ajuste_movimiento",))
+    _secciones(d, "cafeterias.json", ("cafeterias",))
+    _secciones(d, "instalaciones_ocio.json", ("instalaciones_ocio",))
+    _secciones(d, "servicios_mayores.json", ("servicios_mayores",))
+    _secciones(d, "emisoras_locales.json", ("emisoras_locales",))
+    _secciones(d, "comunidades.json", ("comunidades", "sedes_comunitarias", "platos_comunitarios"))
     # Las joyerías solo se juegan sin conexión (en un servidor no hay joyería): fuera de la huella del mundo, que no cambia
     # para los jugadores de la 1.8.3, y de lo que se manda al servidor (1.8.4)
     _fuera = d["solo_sin_conexion"].setdefault("lugares", [])
     _fuera += [str(l["id"]) for l in d["ciudad"].get("lugares", []) if isinstance(l, dict) and l.get("tipo") == "joyeria" and l.get("id") and str(l["id"]) not in _fuera]
-    try:
-        mesa =_leer_json(os.path.join(rutas.DATOS, "ocio_mesa.json"))
-    except (OSError, ValueError):
-        mesa = {}                                              # unos datos antiguos, sin el archivo: los juegos de mesa y lo demás valen lo de serie
-    for clave in SECCIONES_OCIO_MESA:
-        v = mesa.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
-    try:
-        mej = _leer_json(os.path.join(rutas.DATOS, "mejoras_foro.json"))
-    except (OSError, ValueError):
-        mej = {}                                               # unos datos antiguos, sin el archivo: ceder, los guardias y el divorcio valen lo de serie
-    for clave in SECCIONES_MEJORAS:
-        v = mej.get(clave, [])
-        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    _secciones(d, "ocio_mesa.json", SECCIONES_OCIO_MESA)      # unos datos antiguos, sin el archivo: los juegos de mesa y lo demás valen lo de serie
+    _secciones(d, "mejoras_foro.json", SECCIONES_MEJORAS)      # unos datos antiguos, sin el archivo: ceder, los guardias y el divorcio valen lo de serie
     try:
         gen = _leer_json(os.path.join(rutas.DATOS, "gente.json"))
     except (OSError, ValueError):
@@ -954,7 +692,10 @@ def cargar_datos(con_mods=True, traducir=True):
     if con_mods and os.path.isdir(rutas.MODS):
         from . import cifrado
         secciones_mod = ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL + SECCIONES_OCIO + SECCIONES_ACUSTICA + SECCIONES_LIMPIEZA + SECCIONES_IGLESIAS + SECCIONES_ESTADIO + SECCIONES_TRABAJOS_MUNDO + SECCIONES_MUSEOS + SECCIONES_JUSTICIA + SECCIONES_TALLERES + SECCIONES_TACTICA + SECCIONES_BANDA_PROPIA + SECCIONES_VEHICULOS_CALLE + SECCIONES_VIDA_PROT + SECCIONES_MEJORAS + SECCIONES_TRUCOS + SECCIONES_FORO_183 + SECCIONES_ALIENTO_MOTOS + SECCIONES_SERVIDOR_SOCIAL + SECCIONES_MENTE_VIDA + SECCIONES_ACCESIBILIDAD + SECCIONES_FORO_183C + SECCIONES_AGENDA_AYUDAS + SECCIONES_FAMILIA + SECCIONES_OCIO_MESA + SECCIONES_CRIMEN_MEMORIA + SECCIONES_MUNDO_CUENTA + SECCIONES_PODER + SECCIONES_GOLPES_OFICIOS + SECCIONES_MUDANZA + SECCIONES_FAMILIA_PELIGRO + SECCIONES_FAMILIA_VIDA + SECCIONES_SOCIAL_FORO + SECCIONES_FORO_BANDA + SECCIONES_JOYERIA + SECCIONES_CONSTRUCTOR + SECCIONES_ALCALDIA +SECCIONES_PORTATIL + SECCIONES_CAOS + SECCIONES_POLICIA_GOLPES + SECCIONES_VIDA_COTIDIANA + SECCIONES_INQUILINOS + SECCIONES_EVOLUCION + SECCIONES_CARRETERA + SECCIONES_CONTENIDO_EN_LINEA
+        secciones_mod += SECCIONES_TIENDAS_CASA + SECCIONES_BANDA_AJENA
         secciones_mod += SECCIONES_CLASIFICACIONES
+        secciones_mod += SECCIONES_SUENOS_NOCHE + SECCIONES_MARLI + SECCIONES_VIDA_HONRADA + SECCIONES_VIDA_CIVICA + SECCIONES_ESTILOS + SECCIONES_ALMACENES + SECCIONES_RELACIONES + SECCIONES_NATURALEZA + SECCIONES_REGLAS_MUNDO + SECCIONES_AVISOS_MOVIL + SECCIONES_VIDA_COMUN
+        secciones_mod += SECCIONES_CLASIFICACIONES + SECCIONES_CALLE_CIELO
         secciones_mod += SECCIONES_SUENOS_NOCHE + SECCIONES_MARLI + SECCIONES_VIDA_HONRADA + SECCIONES_VIDA_CIVICA + SECCIONES_ESTILOS + SECCIONES_ALMACENES + SECCIONES_RELACIONES + SECCIONES_NATURALEZA
         secciones_mod += SECCIONES_INFANCIA + SECCIONES_COMBATE_SIN_ARMAS + SECCIONES_MAYORES + SECCIONES_COMERCIOS + SECCIONES_OFICIOS_BARRIO + SECCIONES_ESTRES_PERSONAS + SECCIONES_ESPIRITU + SECCIONES_PATRIMONIO + SECCIONES_BIENESTAR + SECCIONES_MOVILIDAD_OCIO + SECCIONES_PRODUCCION_OBJETOS
         nombres = sorted(os.listdir(rutas.MODS))
@@ -1018,7 +759,13 @@ def cargar_datos(con_mods=True, traducir=True):
                     else:
                         lista[pos] = nuevo
             for nuevo in mod.get("peces", []):
-                d["peces"].append(nuevo)
+                if not isinstance(nuevo, dict):
+                    continue
+                pos = next((k for k, x in enumerate(d["peces"]) if isinstance(x, dict) and x.get("nombre") == nuevo.get("nombre")), None)
+                if pos is None:
+                    d["peces"].append(nuevo)
+                else:
+                    d["peces"][pos] = nuevo              # mismo nombre: sustituye al pez de serie, como el resto de secciones
             for nuevo in mod.get("mapas", []):
                 if not isinstance(nuevo, dict):
                     continue
@@ -1141,6 +888,7 @@ def configurar_modulos(d):
     escuelas.configurar(d)
     pecios.configurar(d)
     from . import vehiculos_calle                              # noqa: F401  (apunta sus ajustes al cargarse)
+    from . import huerto, agroindustria, despensa_campo, aspecto_gente  # noqa: F401
     from . import taller_red                                   # noqa: F401  (los mecánicos entre jugadores: apunta sus ajustes al cargarse)
     from . import tactica                                      # noqa: F401  (apunta sus ajustes al cargarse)
     from . import vida_protagonista                            # noqa: F401  (apunta sus ajustes al cargarse)
@@ -1154,28 +902,41 @@ def configurar_modulos(d):
     from . import defensa                                      # noqa: F401  (el gas pimienta: apunta sus ajustes al cargarse)
     from . import noqueo                                       # noqa: F401  (noquear, reducir y el 112: apunta sus ajustes al cargarse)
     from . import banco_intereses, joyas_puestas, arsenal_banda, ascensos, apagones, sedes_banda      # noqa: F401  (foro 1012 y 1013, 1.8.5: apuntan sus ajustes al cargarse)
-    from . import taller_modelos, avisos_juego
     formato.configurar(d)                                      # la moneda de donde estás (issue 186)
     venta_lugares.configurar(d)                                # qué les hace falta a los lugares de compra para venderse (issue 178)
     taller_modelos.configurar(d)                               # los modelos y las mejoras del taller de armas (1.8.5, foro 1012)
     avisos_juego.configurar(d)                                 # los retos de la semana (1.8.5)
     seguridad_privada.configurar(d)                            # los escalones de la seguridad contratada (1.8.5)
-    from . import habilidades_mas, negocios_vida, mascotas_mas, desgaste, mercado_vivo, mercado_precios, afluencia, tratos_hampa, coaliciones, asociacion_bandas      # noqa: F401
+    from . import habilidades_mas, negocios_vida, mascotas_mas, desgaste, mercado_vivo, mercado_precios, afluencia, tratos_hampa, coaliciones, asociacion_bandas, banda_ajena_datos      # noqa: F401
+    banda_ajena_datos.configurar(d)                            # los rangos, los encargos y lo demás de la banda en la que entras
     habilidades_mas.configurar(d)                              # los talentos (1.8.5)
     negocios_vida.configurar(d)                                # las especialidades de los negocios (1.8.5)
-    from . import vida_honrada, plantilla_oficina, licitaciones, charla_pasajeros, puesto_mercado      # noqa: F401  (apuntan sus ajustes al cargarse)
+    from . import vida_honrada, plantilla_oficina, licitaciones, charla_pasajeros, puesto_mercado, turnos_base      # noqa: F401  (apuntan sus ajustes al cargarse)
+    turnos_base.configurar(d)                                  # la carta y la clientela de los turnos de cocinero y de camarero
     vida_honrada.configurar(d)                                 # los rasgos, los concursos, las empresas, las charlas y los datos
     from . import mundo_abierto, novatos, calle_ausencia       # noqa: F401  (calle_ausencia apunta sus ajustes al cargarse)
     mundo_abierto.configurar(d)                                # lo que abre cada localidad (1.8.5)
-    from . import banda_heridos, ninera, ropa_hijos, carretera, carretera_a_pie, parque_rampas, suenos_noche, voluntad, tiempo_real, coche_funebre, sepulturero, carpinteria_ataudes, funeraria_propia, marli, vida_civica, estilos, produccion_legal, adicciones_pareja, pareja_complice, conocidos_mas, padrinos, naturaleza, casa_encargo      # noqa: F401  (apuntan sus ajustes al cargarse; vida_civica, los de emergencias, juicios_orales e informante)
-    from . import clientela, negocios_mas, tragaperras, banda_negocios, banda_viva, banda_tareas, banda_romance, banda_chofer, salud, movil_vivo, fiestas_mas, carnes, oficios_jugados, deportes, metas, alquileres, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas      # noqa: F401  (adultos_ciudad y cruces llegan con oficios_jugados)  (1.8.6: issues 134, 135, 139, 140 y 141)
+    from . import casa_hijos, gato_casa
+    gato_casa.configurar(d)                                    # los juegos y los trucos del gato
+    from . import banda_heridos, ninera, ropa_hijos, carretera, carretera_a_pie, parque_rampas, suenos_noche, voluntad, tiempo_real, coche_funebre, sepulturero, carpinteria_ataudes, funeraria_propia, marli, vida_civica, estilos, produccion_legal, adicciones_pareja, pareja_complice, conocidos_mas, padrinos, naturaleza, dinero_movimientos, avisar, perfil_juego, por_contestar, casa_encargo, sucesos_entorno, pareja_altibajos, pareja_banda, encargos_caza, rastreo_caza, caza_mayor, caza_furtiva, vida_en_casa      # noqa: F401  (apuntan sus ajustes al cargarse; vida_civica, los de emergencias, juicios_orales e informante)
+    from . import clientela, negocios_mas, tragaperras, banda_negocios, banda_viva, banda_tareas, banda_romance, banda_chofer, salud, movil_vivo, fiestas_mas, carnes, oficios_jugados, deportes, metas, alquileres, familia_prota, reglas, robo_casas, bajos_fondos, heridas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, acuicultura, conservera, bosque, silvicultura, litoral, maquinaria_campo, criptas, ring_calle, ciudad_mas, vida_mas, mundo_vida, ganaderia, ganado_aprovecha, apicultura, riesgos_campo, campo_vida, campo_conflictos, campo_crimen, servicios_rurales, emergencias_campo, farmacia_clinica, sonido_mas, historia_mas      # noqa: F401  (adultos_ciudad y cruces llegan con oficios_jugados)  (1.8.6: issues 134, 135, 139, 140 y 141)
     salud.configurar(d)                                        # las enfermedades (1.8.6, issue 141)
+    from . import prestigio_vivo, enfermedades_cronicas, grada        # noqa: F401  (prestigio_vivo y grada apuntan sus ajustes al cargarse)
+    enfermedades_cronicas.configurar(d)                        # las enfermedades crónicas y lo que pesa cada causa
     oficios_jugados.configurar(d)                              # los oficios que se juegan (1.8.6, issue 141)
     metas.configurar(d)                                        # las metas de vida (1.8.6, issue 141)
     familia_prota.configurar(d)                                # la familia del protagonista (1.8.6, issue 141)
+    from . import acciones_lugar, sucesos_fases
+    sucesos_fases.configurar(d)                                # los sucesos que duran varios días
+    acciones_lugar.configurar(d)                               # las acciones de los sitios escritas en los datos
     reglas.configurar(d)                                       # las reglas del mundo (1.8.6, issues 146 a 148)
     produccion_legal.configurar(d)                             # las plantas que producen para tus tiendas (produccion_legal.py)
+    dinero_movimientos.configurar(d)                           # de qué parte del juego viene cada movimiento de dinero
+    perfil_juego.configurar(d)                                 # solo acción, vida completa o a mi gusto
+    avisar.configurar(d)                                       # qué avisos son urgentes y cuáles esperan respuesta
     naturaleza.configurar(d)                                   # los entornos y los animales de la naturaleza (issue 203)
+    encargos_caza.configurar(d)                                # los encargos del coto (encargos_caza.py)
+    sucesos_entorno.configurar(d)                              # los entornos de los sucesos callejeros: la ciudad, el campo, el mar
     casa_encargo.configurar(d)                                 # las casas por encargo, llave en mano (issue 203)
     robo_casas.configurar(d)                                   # las casas que se roban (1.8.6, issue 143)
     negocios_mas.configurar(d)                                 # los negocios nuevos (1.8.6, issue 135)
@@ -1186,11 +947,14 @@ def configurar_modulos(d):
     from . import golpes_oficios                               # noqa: F401  (golpes, oficios y encargos, 1.8.3: sus módulos apuntan sus ajustes al cargarse)
     from . import policia_golpes                               # noqa: F401  (la policía en los golpes, 1.8.4, issue 90: apunta sus ajustes al cargarse)
     from . import caos                                         # noqa: F401  (el caos, 1.8.4, issue 92: apunta sus ajustes al cargarse)
-    from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
+    from . import llevar_conocido, coche_pareja, suenos, dormir_calle, contactos_carcel, agresion_social      # noqa: F401  (la vida social del foro, 1.8.3: apuntan sus ajustes al cargarse)
     from . import patrimonio_epocas, fabricacion_vehiculos, produccion_anexos  # noqa: F401
-    from . import foro_banda, proteccion_barrios, prestamo_vehiculos, tareas_grupo, antiguo_dueno, reserva_policia, duracion_dia, policia_equipo      # noqa: F401  (tu banda y tu placa, 1.8.3: apuntan sus ajustes al cargarse)
+    from . import policia_equipo, academia_policia, policia_dureza      # noqa: F401
     from . import contrabando_pesado                           # noqa: F401  (el contrabando en los tráileres: apunta sus ajustes al cargarse)
+    from . import agronomia, sanidad_cultivos, registro_productos, certificacion_campo, agua_campo     # noqa: F401  (el campo: apuntan sus ajustes al cargarse)
+    from . import ambiente_barrios, asaltos, aviso_pendientes, captura, cielo_ambiente, gente_conocida, helicoptero_ataque, huida_agua, mascaras, nombres_gente      # noqa: F401  (la calle y el cielo: apuntan sus ajustes al cargarse)
     ajustes.configurar_todos(d)
+    mascaras.configurar(d)                                     # con qué taparse la cara
     from . import acustica                                       # cómo suena el mundo: grupos, ecos, suelas, lluvia y locales
     acustica.configurar(d)
     limpieza.configurar(d)                                     # las zonas de agua y la basura que se recoge (issue 67)
@@ -1201,6 +965,16 @@ def configurar_modulos(d):
     universidad.configurar(d)                                  # las carreras de la universidad
     biblioteca.configurar(d)                                   # los libros de la biblioteca
     trabajos_mundo.configurar(d)                               # la mina, el campo y el ferry (issue 68)
+    huerto.configurar(d)                                       # las hortalizas y los frutales de la granja
+    agroindustria.configurar(d)                                # las recetas del obrador
+    litoral.configurar(d)                                      # el marisco, las algas y lo que se elabora con ellas
+    despensa_campo.configurar(d)                               # qué producto de la granja entra en la cesta de casa
+    ganaderia.configurar(d)                                    # las especies de ganado de la granja y sus enfermedades
+    silvicultura.configurar(d)                                 # los aprovechamientos del bosque y sus recetas
+    campo_crimen.configurar(d)                                 # los encargos de sabotaje del campo
+    maquinaria_campo.configurar(d)                             # el tractor y la cosechadora de la granja
+    servicios_rurales.configurar(d)                            # las labores del voluntariado del pueblo
+    emergencias_campo.configurar(d)                            # las emergencias del campo
     museos.configurar(d)                                       # los museos, sus salas y piezas, los grupos, las exposiciones y los recuerdos del padre
     justicia.configurar(d)                                     # los cargos, los abogados, los jueces, los juzgados, los presos y la fuga
     talleres.configurar(d)                                     # los talleres, las averías, las herramientas, las piezas y los clientes (issue 72)
@@ -1409,6 +1183,15 @@ def crear_mapas(datos):
     return mapas
 
 
+def ambiente_general(c):
+    """El fondo propio de una localidad, que suena debajo del de sus barrios (ambiente_barrios.py): (sonido o None, volumen de
+    0 a 1 respecto al de los barrios). En los datos el volumen va por ciento; si falta o no vale, el 40."""
+    nombre = c.get("ambiente_general")
+    v = c.get("ambiente_general_volumen", 40)
+    v = v if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 100 else 40
+    return (nombre.strip() or None) if isinstance(nombre, str) else None, v / 100.0
+
+
 class Mundo:
     def __init__(self, c):
         if "ciudad" in c and "avenidas" not in c:
@@ -1430,7 +1213,9 @@ class Mundo:
         self.salida_agua = str(c.get("salida_agua") or "").strip() or None      # el lugar del mar junto al que caes al tirarte al agua (salida_agua.py)
         self.guia_llegada = str(c.get("guia_llegada") or "")      # lo que el diario cuenta al llegar a otra época: qué se puede hacer allí (epocas.py, 1.8.4)
         self.sucesos = [] if c.get("sin_sucesos") else c.get("sucesos") if isinstance(c.get("sucesos"), list) else None    # los sucesos callejeros que admite; None, todos
+        self.peces_solo_locales = bool(c.get("peces_solo_locales"))      # pesca: solo peces con esta localidad en «mapas» (extras.py)
         self.nombre_objeto = c.get("nombre_objeto", tr("Cinta de casete"))
+        self.ambiente_general, self.ambiente_general_volumen = ambiente_general(c)
         self.nombre = c["nombre"]
         self.avenidas = c["avenidas"]
         self.calles = c["calles"]
@@ -1858,6 +1643,7 @@ class Mar(Mundo):
         self.perfil_policia = policia_mapa.perfil(False)
         self.policia = False
         self.nombre_objeto = c.get("nombre_objeto", tr("Botella con mensaje"))
+        self.ambiente_general, self.ambiente_general_volumen = ambiente_general(c)
         self.nombre = c["nombre"]
         self.avenidas = ["mar"]
         self.calles = ["mar"]
@@ -1865,6 +1651,7 @@ class Mar(Mundo):
         self.ancho = float(c["ancho"])
         self.alto = float(c["alto"])
         self.islas = c.get("islas", [])
+        self.peces_solo_locales = bool(c.get("peces_solo_locales"))      # pesca: solo peces con este mar en «mapas» (extras.py)
         self.barrios = [{"id": self.id, "nombre": self.nombre, "ambiente": "amb_mar", "vehiculos": c.get("barcos", ["lancha"]),
                          "descripcion": c.get("descripcion", tr("Mar abierto."))}]
         self.bloques = {}

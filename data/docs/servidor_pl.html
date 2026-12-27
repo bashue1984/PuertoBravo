@@ -117,6 +117,7 @@ a { color: #9fd0ff; }
 <li>F1: otwarcie tego przewodnika. Control+H: wyjaśnia kontrolkę, na której jesteś.</li>
 <li>Alt z podkreśloną literą: przejście do kontrolki na karcie albo otwarcie menu.</li>
 <li>Klawisz kontekstowy albo Shift+F10 na listach graczy i kont: działania na wybranym.</li>
+<li>Control+T: połączenie ze zdalnym serwerem.</li>
 </ul>
 <h3>Konfiguracja</h3>
 <ul>
@@ -126,6 +127,7 @@ a { color: #9fd0ff; }
 <li>Prawie wszystko działa przy włączonym serwerze. Jeśli zmienisz coś, co wymaga ponownego uruchomienia, na przykład port albo szyfrowanie, panel ci to powie i zaproponuje ponowne uruchomienie od razu.</li>
 <li>Konfiguracja jest zapisywana w <code>servidor.conf</code>, pliku tekstowym z objaśnieniem każdej opcji, który można też zmieniać w Notatniku.</li>
 </ul>
+<p>W menu Serwer są też hasło zdalnej administracji i audyt, który mówi, kto i kiedy coś zmienił.</p>
 <h3>Zatrzymywanie i zamykanie</h3>
 <ul>
 <li>Shift+F5 zatrzymuje serwer: ostrzega graczy, zapisuje wszystko i ich rozłącza. Jeśli ktoś jest w środku, najpierw pyta.</li>
@@ -257,6 +259,7 @@ a { color: #9fd0ff; }
 <li>Jeśli zmienisz port w <code>servidor.conf</code>, zmień też obie liczby w wierszu <code>ports</code> w <code>docker-compose.yml</code>.</li>
 <li>W Dockerze wszystkie połączenia mogą docierać do serwera z tego samego adresu wewnętrznego. Dlatego opcja <code>conexiones_por_ip</code> musi zostać ustawiona na 0.</li>
 </ul>
+<p>Żeby administrować nim z innego komputera: w <code>datos/servidor.conf</code> ustaw <code>remota = si</code> i <code>remota_interfaz = 0.0.0.0</code>; umieść hasło w <code>datos/datos_servidor/clave_administracion.txt</code>; usuń znak # z wiersza portu 47830 w <code>docker-compose.yml</code> i powtórz <code>docker compose up -d</code>. Zależnie od tego, jak zbudowana jest sieć Dockera, serwer może widzieć wszystkich pod tym samym adresem: wtedy <code>remota_ips</code> nic nie daje, a blokada za błędne hasła dotyczy wszystkich.</p>
 
 <h2 id="synology">12. Na serwerze NAS Synology</h2>
 <h3>Z Container Managerem</h3>
@@ -420,16 +423,42 @@ a { color: #9fd0ff; }
 <li><code>temporada</code> podaje stan i listę wydarzeń. <code>temporada lanzar cargamento 30</code> uruchamia to wydarzenie na trzydzieści minut; bez minut trwa tyle, ile mówią dane. <code>temporada programar cerco_puerto 21:30</code> planuje je na tę godzinę według twojego zegara, a na końcu możesz dopisać minuty. <code>temporada parar</code> kończy trwające, a <code>temporada quitar</code> unieważnia zaplanowane.</li>
 </ul>
 <h3>Ulica między graczami: notatki, echa, targ zleceń, biuletyn i sezon</h3>
-<p>Od wersji 1.8.3 serwer prowadzi pięć rzeczy wspólnych dla wszystkich graczy. Każdą z nich włącza się albo wyłącza w konfiguracji, w sekcji Ulica, rynek i sezon, i działa to bez ponownego uruchomienia.</p>
+<p>Od wersji 1.8.3 serwer prowadzi pięć rzeczy, a od wersji 1.8.9 sześć, wspólnych dla wszystkich graczy. Każdą z nich włącza się albo wyłącza w konfiguracji, w sekcji Ulica, rynek i sezon, i działa to bez ponownego uruchomienia.</p>
 <ul>
 <li>Notatki: gracz zostawia tam, gdzie stoi, notatkę złożoną z jednego albo dwóch zdań z zamkniętej listy, na przykład Uwaga: policja albo Dobra kryjówka; nie ma wolnego tekstu. Kto przechodzi obok, słyszy ją i ocenia. Wygasają same po dwóch dniach, każdy gracz ma ich tylko kilka, a te, które kilka osób oceni źle, znikają.</li>
 <li>Echa: tam, gdzie pada gracz, przez kilka minut zostaje echo, które mówi, co mu się stało: inny gracz, policja, woda, wypadek albo ulica.</li>
 <li>Targ zleceń: gracz zamawia przedmioty albo towary po jakiejś cenie, a inny realizuje zlecenie, nawet jeśli nie grają w tym samym czasie.</li>
+<li>Zlecenia między graczami, od wersji 1.8.9: wewnątrz targu zleceń gracz zleca zrobienie czegoś, z listy, i zostawia zapłatę w depozycie; inny gracz przyjmuje zlecenie i je wykonuje, a płacący to potwierdza.</li>
 <li>Biuletyn ekonomiczny: ceny na czarnym rynku zależą od tego, co sprzedaje każdy z graczy, a w każdy poniedziałek w grze pirackie radio czyta biuletyn.</li>
 <li>Wydarzenia sezonowe: uruchamiasz je ty, z panelu albo poleceniem <code>temporada</code>. Domyślne to oblężenie portu, ładunek do przechwycenia, święto z premią za dostawy, nocna obława i strajk autobusów. Pirackie radio ogłasza je na początku i na końcu, a ich skutki są prawdziwe: podczas oblężenia poszukiwania policji rosną szybciej; ładunek bierze pierwszy, kto go przechwyci, stojąc przy nim; podczas święta prace z listy dają premię.</li>
 </ul>
 <p>Potrzebna jest gra 1.8.3 lub nowsza: serwer ogłasza, że to ma, a każda gra mówi, czy to obsługuje. Do starszej gry nic z tego nie jest wysyłane, poza ogłoszeniami pirackiego radia i biuletynem, które docierają jako zwykłe powiadomienie. To, czego potrzeba, czyli zdania, artykuły i wydarzenia, przynosi świat gry w sekcji, która nie wchodzi do odcisku, więc nie zmienia świata serwera; jeśli jej nie ma, serwer używa domyślnej kopii, którą ma u siebie.</p>
 <p>Serwer wszystko sprawdza. Notatki zawierają tylko zdania z listy, a każde konto głosuje raz. Echa zawierają tylko przyczyny z listy, jedno na dwadzieścia sekund na gracza, a przyczynę „inny gracz” ustawia tylko serwer. Na targu zleceń serwer pobiera depozyt według własnego zapisu pieniędzy, sprawdza artykuł, ilość i cenę i dokonuje wymiany za jednym razem: pieniądze wychodzą z depozytu i nigdy nie powstają z niczego, a to, co oddaje realizujący, wraca do niego, jeśli się nie nadaje. Ładunek można przechwycić tylko, stojąc przy nim.</p>
+<h4>Zlecenia między graczami</h4>
+<p>Serwer nie może wiedzieć, czy ktoś dostarczył paczkę albo pilnował lokalu, dlatego przechowuje pieniądze i terminy. Domyślnie i w prawdziwych godzinach:</p>
+<ul>
+<li>Zlecenie czeka 48 godzin, aż ktoś je przyjmie. Jeśli nikt tego nie zrobi albo zleceniodawca wycofa je wcześniej, depozyt wraca w całości.</li>
+<li>Kto je przyjmie, ma 24 godziny na wykonanie. W tym czasie nie można go wycofać. Jeśli nie zostanie wykonane, depozyt wraca w całości.</li>
+<li>Gdy wykonawca zgłosi, że jest wykonane, płacący ma 72 godziny, żeby to potwierdzić albo odrzucić. Odrzucone raz wraca do realizacji z nowym terminem; za drugim razem zostaje zamknięte i depozyt wraca.</li>
+<li>Jeśli płacący nie odpowie, sprawę rozstrzyga <code>encargos_sin_respuesta</code>: <code>paga</code>, co jest domyślne; <code>devuelve</code> albo <code>mitad</code>. Już przyjęte zlecenie rozstrzyga się według tego, co było ustawione przy przyjęciu.</li>
+<li>Każdy gracz może mieć trzy wystawione i dwa przyjęte, od 100 do 50 000 euro. Te liczby, terminy i lista tego, co można zlecić, przychodzą razem ze światem gry i zmienia się je w edytorze modów.</li>
+</ul>
+<p>Czas, przez który serwer nie działa dłużej niż dziesięć minut, dolicza się do terminów. Przy <code>encargos_jugadores = no</code> nie można już zostawiać ani przyjmować nowych, a te, które już są, kończą się według swoich terminów. Wypłaty przestrzegają <code>lonja_tope_hora</code>.</p>
+<p>Pieniądze nigdy nie powstają z niczego ani nie są wypłacane dwa razy: zlecenie znika z listy i wypłata zostaje zapisana w tym samym zapisie, a każda wypłata ma swój numer, który czeka zapisany, dopóki nie nadejdzie zapisana postać, która ją dostała. Jeśli połączenie zerwie się w trakcie, wypłata jest wysyłana jeszcze raz, ale nie wypłacana ponownie. Działa to, gdy pieniądze prowadzi serwer, przy <code>economia = si</code>; przy <code>no</code> o tym, ile kto ma, mówi jego gra, jak we wszystkim innym.</p>
+<p>Do gry starszej niż 1.8.9 nic z tego nie jest wysyłane, poza tym, co ktoś zleca właśnie temu graczowi: widzi to jako umowę społeczności, bo tym to było, i przyjmuje ją oraz płaci jak zawsze. Zapisane wcześniej umowy same zamieniają się w zlecenia przy uruchomieniu.</p>
+<h3 id="remota">Administrowanie serwerem z innego komputera</h3>
+<p>Od wersji 1.8.10 serwerem można zarządzać bez siadania do jego komputera, na dwa sposoby: z Panelu serwera na dowolnym Windowsie z grą i z przeglądarki. Oba pozwalają na to samo. Domyślnie jest to wyłączone.</p>
+<p>Żeby włączyć to na komputerze z serwerem:</p>
+<ol>
+<li>Ustaw hasło administracji, co najmniej dwanaście znaków. To nie jest hasło graczy. Na Windowsie: panel, menu Serwer, Hasło zdalnej administracji. Na Linuksie: <code>python3 -m servidor --clave-administracion</code>. Bez poleceń: zostaw w folderze danych plik <code>clave_administracion.txt</code> z hasłem w środku; serwer je odczyta i usunie plik.</li>
+<li>Ustaw opcję <code>remota</code> na si, a <code>remota_interfaz</code> na 0.0.0.0. W panelu są w Konfiguracji, na karcie Zdalna administracja, i działają bez ponownego uruchomienia. Jeśli zmieniasz <code>servidor.conf</code> ręcznie, uruchom serwer ponownie.</li>
+<li>Zajrzyj do dziennika: poda, że zdalna administracja jest otwarta, port (domyślnie 47830) i odcisk certyfikatu. Zapisz ten odcisk.</li>
+<li>Otwórz ten port, TCP, w zaporze komputera.</li>
+</ol>
+<p><strong>Z panelu na Windowsie:</strong> Control+T, Dodaj, i wpisz adres serwera oraz port. Za pierwszym razem panel pokazuje odcisk: porównaj go z zapisanym. Jeśli kiedyś się zmieni, panel zatrzyma się przed wysłaniem hasła i ci to powie. Hasło można zapisać, zaszyfrowane twoim kontem Windows, albo wpisywać za każdym razem. Zamknięcie tego okna nie zatrzymuje serwera.</p>
+<p><strong>Z przeglądarki:</strong> otwórz <code>https://</code>, adres, dwukropek i 47830. Przeglądarka ostrzeże, że nie zna certyfikatu, bo utworzył go sam serwer: zanim przejdziesz dalej, porównaj jego odcisk SHA-256 z tym z dziennika.</p>
+<p>Opcją <code>remota_permisos</code> decydujesz, czy z zewnątrz można robić wszystko, tylko moderować czy tylko patrzeć. Opcją <code>remota_ips</code> ustalasz, z jakich adresów wolno wchodzić. Po pięciu błędnych hasłach z rzędu dany adres czeka piętnaście minut. Wszystko, co zostaje zrobione, trafia do <code>auditoria.txt</code> w folderze danych.</p>
+<p>Nie otwieraj tego portu na routerze, jeśli nie musisz. Do administrowania spoza domu lepsza jest prywatna sieć wirtualna albo tunel SSH. Kto ma hasło z pozwoleniem na wszystko, rządzi serwerem: użyj długiego zdania, którego nie używasz nigdzie indziej.</p>
 
 <h2 id="versiones">17. Gra na różnych wersjach gry</h2>
 <p>Na twoim serwerze mogą grać razem osoby z różnymi wersjami gry. Nikt nie jest wyrzucany za to, że ma starszą albo nowszą wersję: odrzuca się kogoś z powodu wersji tylko wtedy, gdy tego chcesz, ustawiając wersję minimalną. A poza tym wszyscy są możliwie równo traktowani.</p>
@@ -698,6 +727,14 @@ a { color: #9fd0ff; }
 <li>Chcę zacząć od zera: zatrzymaj serwer i usuń albo odłóż folder danych. Przy uruchomieniu powstanie nowy, z nowym certyfikatem.</li>
 <li>Żeby poprosić o pomoc, zapisz dziennik: w panelu Control+G. Nie zawiera niczego osobistego poza nazwami graczy i adresami, jeśli włączyłeś <code>registro_ip</code>.</li>
 </ul>
+<h3>Nie mogę wejść do zdalnej administracji</h3>
+<ul>
+<li>Dziennik serwera mówi, dlaczego się nie otwiera: brakuje hasła, port jest zajęty albo nie ma certyfikatu.</li>
+<li>Jeśli jest otwarta na 127.0.0.1, dostęp jest tylko z komputera serwera: zmień <code>remota_interfaz</code>.</li>
+<li>Jeśli nie pamiętasz hasła, ustaw nowe na komputerze serwera, tak jak za pierwszym razem. Działa od razu.</li>
+<li>Jeśli mówi, że było za dużo prób, poczekaj podaną liczbę minut; ponowne uruchomienie serwera też zdejmuje blokadę.</li>
+<li>Jeśli panel mówi, że odcisk się zmienił, nie idź dalej, dopóki nie wiesz dlaczego: zmienia go nowy certyfikat albo przywrócona kopia.</li>
+</ul>
 
 <h2 id="privacidad">23. Co przechowuje serwer</h2>
 <ul>
@@ -706,10 +743,12 @@ a { color: #9fd0ff; }
 <li>Adres sieciowy łączącej się osoby jest zapisywany w dzienniku i widoczny w panelu tylko wtedy, gdy ustawisz <code>registro_ip = si</code>. Domyślnie nie.</li>
 <li>Wiadomości z czatu nie są przechowywane, także te z kanałów fabularnych. Zdanie z karty, które pisze każdy gracz, jest przechowywane, razem z jego kontem, i usuwane razem z nim.</li>
 <li>Z radia w pojazdach przez serwer przechodzi tylko krótka nazwa stacji z gry, i nie jest przechowywana.</li>
-<li>Od wersji 1.8.3 ulica między graczami: notatki, zlecenia z targu zleceń z ich depozytami i oczekującymi dostawami, ceny na czarnym rynku i wydarzenia sezonowe są zapisywane w danych serwera i przetrwają ponowne uruchomienia i przerwy w zasilaniu. Każda notatka ma nazwę tego, kto ją zostawił, i usuwa się sama, gdy wygaśnie. Echa tych, którzy padają, istnieją tylko w pamięci i nie są zapisywane.</li>
+<li>Od wersji 1.8.3 ulica między graczami: notatki, zlecenia z targu zleceń z ich depozytami i oczekującymi dostawami, od wersji 1.8.9 zlecenia między graczami, wypłaty czekające na odbiór i to, ile zleceń każdy wykonał i opłacił, ceny na czarnym rynku i wydarzenia sezonowe są zapisywane w danych serwera i przetrwają ponowne uruchomienia i przerwy w zasilaniu. Każda notatka ma nazwę tego, kto ją zostawił, i usuwa się sama, gdy wygaśnie. Echa tych, którzy padają, istnieją tylko w pamięci i nie są zapisywane.</li>
 <li>Od wersji 1.8.6, przy włączonych treściach online: audyt rozliczeń każdego gracza (źródło, to, co zadeklarowano, uznano i obcięto, oraz anomalie), który sam się kasuje po upływie dni z <code>auditoria_dias</code>; a na jego koncie księga tego, co prywatne: kupione własne interesy, odebrane już misje Historii, jego anomalie i to, co zatrzymano. Sceny prywatne w toku są zapisywane, żeby można je było odzyskać po przerwie.</li>
 <li>Hasło wejścia, jeśli go używasz, jest zapisane w <code>servidor.conf</code>: nie udostępniaj tego pliku.</li>
 <li>Jeśli prowadzisz serwer otwarty dla obcych, odpowiadasz za ich dane: powiedz o tym swoim ludziom i usuń konto każdego, kto o to poprosi. Robi się to przyciskiem Usuń konto, na karcie Konta w panelu, albo poleceniem <code>borrarcuenta</code> z nazwą.</li>
+<li><code>administracion.json</code>: skrót hasła zdalnej administracji, z którego nie da się odtworzyć hasła. Nie trafia do kopii zapasowych.</li>
+<li><code>auditoria.txt</code>: to, co robi osoba administrująca, z datą. Bez haseł i bez adresów sieciowych, chyba że ustawisz <code>registro_ip</code> na si.</li>
 </ul>
 
 <h2 id="contenido">24. To, co jest bez połączenia, a gra się online: profil treści</h2>
@@ -782,7 +821,7 @@ a { color: #9fd0ff; }
 <li><strong>Żywy telefon: kontakty i aplikacje</strong>: gra się online. Wersja: 1.8.6, zmieniono w 1.8.7. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie: Powiadomienia, poczta głosowa i ustawienia telefonu.</li>
 <li><strong>Prawa jazdy i egzaminy na nie</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W szkole jazdy i w klubie strzeleckim.</li>
 <li><strong>Trzynaście zawodów do gry</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W każdym miejscu pracy; ciemne interesy z telefonu.</li>
-<li><strong>Sport i zawody na siłowni</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: Na siłowni, na plażach i w stajni.</li>
+<li><strong>Sport, zawody na siłowni i polowanie w łowisku</strong>: gra się online. Wersja: 1.8.6, zmieniono w 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: Na siłowni, na plażach, w stajni i w budce łowiska.</li>
 <li><strong>Cele życiowe</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Twoje cele życiowe.</li>
 <li><strong>Wynajem mieszkań</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: Na lotniskach, dworcach, Plaza Mayor, Playa Dorada i przystaniach.</li>
 <li><strong>Rodzina bohatera</strong>: gra się online. Wersja: 1.8.6, zmieniono w 1.8.7. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Twoja rodzina, i w miejscowościach, gdzie mieszkają.</li>
@@ -803,7 +842,7 @@ a { color: #9fd0ff; }
 <li><strong>Życie miasta i gospodarka dzielnic</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: Po mieście; zakupy przez internet w telefonie.</li>
 <li><strong>Trzynaście ciemnych interesów</strong>: online, w scenie prywatnej. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie i w każdym miejscu.</li>
 <li><strong>Włamania do domów</strong>: online, w scenie prywatnej. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Okraść dom.</li>
-<li><strong>Półświatek</strong>: online, w scenie prywatnej. Wersja: 1.8.6, zmieniono w 1.8.7. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Półświatek.</li>
+<li><strong>Półświatek i kłusownictwo</strong>: online, w scenie prywatnej. Wersja: 1.8.6, zmieniono w 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Półświatek; czarny rynek dziczyzny w lombardach, przemyt, tawerna i budka łowiska.</li>
 <li><strong>Osiem Historii miasta</strong>: online, w scenie prywatnej. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Dostępne misje.</li>
 <li><strong>Siedem misji Urny</strong>: online, w scenie prywatnej. Wersja: 1.8.6. Profil minimalny: pełna rola. Gdzie się wchodzi: W telefonie, Dostępne misje.</li>
 <li><strong>Przygotowane skoki, szwindle i zlecenia</strong>: online, w scenie prywatnej. Wersja: 1.8.3. Profil minimalny: pełna rola. Gdzie się wchodzi: W miejscach na ulicy i w telefonie.</li>
@@ -835,6 +874,14 @@ a { color: #9fd0ff; }
 <li><strong>Autopilot GPS w łodziach i statkach powietrznych</strong>: gra się online. Wersja: 1.8.6, zmieniono w 1.8.7. Profil minimalny: podstawowy. Gdzie się wchodzi: Za sterem albo za sterami, klawisz Y.</li>
 <li><strong>Ustawienia serwera z gry, dla tego, kto go administruje</strong>: gra się online. Wersja: 1.8.7. Profil minimalny: podstawowy. Gdzie się wchodzi: W telefonie, Online, Ustawienia serwera.</li>
 <li><strong>Społeczność serwera: sojusze, prasa, fundusz wzajemny, opiekunowie, umowy i aukcje</strong>: gra się online. Wersja: 1.8.6. Profil minimalny: podstawowy. Gdzie się wchodzi: W telefonie, Online, Ulica.</li>
+<li><strong>Staw hodowlany: narybek, pasza, choroby i odłów</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: Na targu rybnym i w sklepie rybnym.</li>
+<li><strong>Wędzarnia i konserwy rybne</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: W sklepie rybnym, na targu rybnym i w twoim lokalu z kuchnią.</li>
+<li><strong>Las i drewno: działka leśna, wycinka i tartak</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: W spółdzielni rolniczej.</li>
+<li><strong>Krypty cmentarne i to, co się z nich wynosi</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: Na cmentarzu; znaleziska w muzeum albo w lombardzie.</li>
+<li><strong>Nielegalne walki i zgłaszanie ich</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: Nocą w tawernach i na złomowiskach; zgłoszenie na komisariacie.</li>
+<li><strong>Hodowla w gospodarstwie, ule i życie na wsi</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: W spółdzielni w Villaseca, Twoje gospodarstwo; agroturystyka w menu twojego domu na wsi.</li>
+<li><strong>Ciemne strony wsi: złodzieje bydła, dziki i przestępstwa na wsi</strong>: online, w scenie prywatnej. Wersja: 1.8.9. Profil minimalny: pełna rola. Gdzie się wchodzi: W spółdzielni w Villaseca, Twoje gospodarstwo; zgłoszenie na posterunku.</li>
+<li><strong>Koszyk w sklepach z ubraniami i jedzenie prosto do auta</strong>: gra się online. Wersja: 1.8.9. Profil minimalny: podstawowy. Gdzie się wchodzi: W sklepach z ubraniami oraz w aucie przy lokalu z okienkiem dla kierowców.</li>
 <li><strong>Tryb budowniczego</strong>: tylko offline. Wersja: 1.8.4. Profil minimalny: żaden. Gdzie się wchodzi: W trybie budowy. Dlaczego: budowanie zmienia mapę wszystkim; na serwerze nie można budować.</li>
 <li><strong>Klimat i długość dnia</strong>: tylko offline. Wersja: 1.8.3. Profil minimalny: żaden. Gdzie się wchodzi: W Opcjach: pogoda i długość dnia. Dlaczego: czas i godzinę wyznacza wspólny zegar serwera.</li>
 <li><strong>Świat, który otwiera się powoli</strong>: tylko offline. Wersja: 1.8.5. Profil minimalny: żaden. Gdzie się wchodzi: Na początku rozgrywki. Dlaczego: na serwerze świat jest cały dla wszystkich.</li>
@@ -842,6 +889,7 @@ a { color: #9fd0ff; }
 <li><strong>Dzielnice twojej bandy postaci</strong>: tylko offline. Wersja: 1.7.1. Profil minimalny: żaden. Gdzie się wchodzi: W telefonie, Terytoria. Dlaczego: dzielnice należą do band graczy, a prowadzi je serwer.</li>
 <li><strong>Karetki</strong>: tylko offline. Wersja: 1.7.1. Profil minimalny: żaden. Gdzie się wchodzi: Gdy zostaniesz ranny[|a]. Dlaczego: to, co spotka kogoś, kto upadnie na serwerze, rozstrzyga serwer.</li>
 <li><strong>Pożyczki, podatki i kredyty hipoteczne</strong>: tylko offline. Wersja: 1.8.1. Profil minimalny: żaden. Gdzie się wchodzi: W banku. Dlaczego: pieniądze z banku prowadzi serwer, a bank nie udziela pożyczek.</li>
+<li><strong>Lokaty terminowe w banku</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: W banku. Dlaczego: pieniądze w banku obsługuje serwer i nie ma lokat terminowych: tam bank przechowuje, wpłaca i wypłaca.</li>
 <li><strong>Zatrzymać teraźniejszość, gdy podróżujesz do innej epoki</strong>: tylko offline. Wersja: 1.8.5. Profil minimalny: żaden. Gdzie się wchodzi: Gdy podróżujesz do innej epoki. Dlaczego: zegar serwera nie zatrzymuje się dla nikogo.</li>
 <li><strong>Jazda drogą między miejscowościami</strong>: tylko offline. Wersja: 1.8.6. Profil minimalny: żaden. Gdzie się wchodzi: Przy wyjeździe z miejscowości, za kierownicą. Dlaczego: na serwerze podróż między miejscowościami jest taka sama dla wszystkich, a twojej drogi nikt inny by nie widział: na drogę wyjeżdża się jak zawsze, bez prowadzenia kilometr po kilometrze.</li>
 <li><strong>Wysiadanie i zwiedzanie przy drodze</strong>: nie dotyczy online. Wersja: 1.8.7. Profil minimalny: żaden. Gdzie się wchodzi: Na drodze, klawisz F. Dlaczego: idzie w parze z jazdą drogą, w którą nie gra się online.</li>
@@ -854,6 +902,17 @@ a { color: #9fd0ff; }
 <li><strong>Marli, uzdrowicielka z Fuentefría, i jej ochrony</strong>: tylko offline. Wersja: 1.8.7. Profil minimalny: żaden. Gdzie się wchodzi: W chacie Marli, wysoko na górze Fuentefría. Dlaczego: jej ochrony zmieniają to, jak cię widzą, jak często cię trafiają, i twoje szczęście, a na serwerze rozstrzyga to serwer, dla wszystkich jednakowo. Jej chata, porady i ochrony działają w twojej rozgrywce, bez połączenia.</li>
 <li><strong>Historia „Tajemnica zaginionych dzieci”</strong>: tylko offline. Wersja: 1.8.7. Profil minimalny: żaden. Gdzie się wchodzi: W chacie Marli, z opcją Historie o trudnych tematach. Dlaczego: to historia dla jednego bohatera, z decyzjami, które zmieniają Marli i Fuentefría, a na serwerze świat należy do wszystkich. Gra się w nią w twojej rozgrywce, bez połączenia.</li>
 <li><strong>Brudne interesy: wtyczka w komisariacie, adwokat bandy, właściciel kasyna i skoki na policję</strong>: tylko offline. Wersja: 1.8.7. Profil minimalny: żaden. Gdzie się wchodzi: W telefonie Brudne interesy; a w kasynie spotkanie z tym, kto tu rządzi. Dlaczego: zmieniają, kiedy wyjeżdża policja, naloty, dowody i procesy, a na serwerze policja i wymiar sprawiedliwości są wspólne dla wszystkich. Gra się w nie w twojej rozgrywce, bez połączenia.</li>
+<li><strong>Czy policja ściga cię wpław</strong>: tylko offline. Wersja: 1.8.10. Profil minimalny: żaden. Gdzie się wchodzi: Przy wskakiwaniu do wody z policją na karku, z opcją Czy ścigają cię w wodzie. Dlaczego: na serwerze ze wspólną policją patrole i motorówki prowadzi serwer. Gra się to w twojej grze, offline.</li>
+<li><strong>Napady na domy i sklepy</strong>: tylko offline. Wersja: 1.8.10. Profil minimalny: żaden. Gdzie się wchodzi: Pojawiają się same wśród zdarzeń ulicznych, z opcją Napady na domy i sklepy. Dlaczego: zdarzenia uliczne i nagroda za nie należą do gry każdego z osobna, a na serwerze pieniędzmi zarządza serwer. Gra się to w twojej grze, offline.</li>
+<li><strong>Kominiarki i maski</strong>: tylko offline. Wersja: 1.8.10. Profil minimalny: żaden. Gdzie się wchodzi: W sklepach odzieżowych i w magazynie z przemytem, a w telefonie: Zlecenia i zawody, Przebrania i mundury. Dlaczego: świadkowie, plotki i to, co o tobie myśli każda dzielnica, należą do twojej gry. Gra się to w niej, offline.</li>
+<li><strong>Porwanie przez bandę</strong>: tylko offline. Wersja: 1.8.10. Profil minimalny: żaden. Gdzie się wchodzi: Zdarza się samo, jeśli banda cię nienawidzi; to, co ci zabiorą, w telefonie, w Ulica i policja. Dlaczego: niewola przesuwa zegar, który na serwerze jest wspólny. Gra się to w twojej grze, offline.</li>
+<li><strong>Podwórko przy twoich domach</strong>: tylko offline. Wersja: 1.8.10. Profil minimalny: żaden. Gdzie się wchodzi: W menu swojego domu, z opcją Podwórko przy twoich domach. Dlaczego: sadzenie, podlewanie i zbieranie zajmują czas, a na serwerze zegar jest wspólny. Gra się to w twojej grze, offline.</li>
+<li><strong>Sprzątanie domu</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: W menu twojego domu, z opcją Sprzątanie domu. Dlaczego: każda czynność zajmuje swoje minuty, a na serwerze zegar jest wspólny. Gra się w to w twojej rozgrywce, bez połączenia.</li>
+<li><strong>Miejsca, do których cię nie wpuszczą, gdy źle wyglądasz</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: Przy drzwiach drogich restauracji, sklepów jubilerskich i innych miejsc, z odpowiednią opcją. Dlaczego: jest związane z ubraniami, które się brudzą i zużywają, a to na serwerze się nie liczy. Gra się w to w twojej rozgrywce, bez połączenia.</li>
+<li><strong>Twoje sprawy, gdy siedzisz w więzieniu</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: Po wyjściu z więzienia oraz w Opcjach, Twoje sprawy, gdy siedzisz w więzieniu. Dlaczego: na serwerze zatrzymaniem zajmuje się serwer i nie ma wyroków odsiadywanych dzień po dniu. Gra się w to w twojej rozgrywce, bez połączenia.</li>
+<li><strong>Rozładunek materiałów na swojej budowie klawiszem X</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: Za kierownicą, obok swojej budowy, klawiszem X. Dlaczego: na serwerze nie ma trybu budowy, bo budowanie zmienia mapę wszystkim. Gra się w nim we własnej grze, bez połączenia.</li>
+<li><strong>Pod koniec randki: zostać razem, odprowadzić albo się pożegnać</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: Na zakończenie randki. Dlaczego: na serwerze nie ma randek z ludźmi z twojego życia towarzyskiego. Gra się w to w twojej rozgrywce, bez połączenia.</li>
+<li><strong>Życie w domu: rodzeństwo, ciążowe zachcianki i zaproszenia od partnera lub partnerki</strong>: tylko offline. Wersja: 1.8.9. Profil minimalny: żaden. Gdzie się wchodzi: W telefonie, Twoja rodzina. Dlaczego: na serwerze nie ma dzieci ani wspólnego mieszkania: twoja rodzina jest w twojej rozgrywce, bez połączenia.</li>
 </ul>
 <!-- PARIDAD:FIN -->
 <h3>Urząd burmistrza online</h3>
@@ -932,6 +991,7 @@ a { color: #9fd0ff; }
 <li>Wartości:<ul>
 <li><code>auto</code>: systemowy: jeśli system jest po hiszpańsku, hiszpański; jeśli nie, angielski albo język systemu, jeśli jest na niego tłumaczenie.</li>
 <li><code>es</code>: Español.</li>
+<li><code>de</code>: Deutsch.</li>
 <li><code>en</code>: English.</li>
 <li><code>pl</code>: Polski.</li>
 <li><code>pt</code>: Português do Brasil.</li>
@@ -1145,6 +1205,96 @@ a { color: #9fd0ff; }
 <ul>
 <li>Wartości: si (tak) albo no (nie).</li>
 <li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h3>Zdalna administracja</h3>
+<p>Zarządzanie tym serwerem z panelu w Windows na innym komputerze albo z przeglądarki. Domyślnie wyłączone.</p>
+<h4>Zdalna administracja: <code>remota</code></h4>
+<p>Przy tak serwerem można zarządzać z panelu w Windows na innym komputerze i z przeglądarki, przez osobny port. Potrzebne jest też hasło: ustawia się je w panelu, przez --clave-administracion albo zostawiając w folderze danych plik clave_administracion.txt z hasłem w środku, który serwer odczytuje i usuwa. Bez hasła się nie otworzy.</p>
+<ul>
+<li>Wartości: si (tak) albo no (nie).</li>
+<li>Domyślnie: <code>no</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Port zdalnej administracji: <code>remota_puerto</code></h4>
+<p>To nie jest port gry. Otwórz go w routerze tylko wtedy, gdy naprawdę będziesz administrować spoza swojej sieci. Przy 0 system za każdym razem wybiera wolny port, co przydaje się tylko do testów.</p>
+<ul>
+<li>Liczba całkowita od 0 do 65535.</li>
+<li>Domyślnie: <code>47830</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Adres, na którym nasłuchuje zdalna administracja: <code>remota_interfaz</code></h4>
+<p>Przy 127.0.0.1, co jest domyślne, dostęp jest tylko z tego samego komputera. Przy 0.0.0.0 z każdego komputera, który może się z nim połączyć, a wtedy administracja jest zawsze szyfrowana, nawet jeśli gra nie jest. Można też podać adres tylko jednego z twoich połączeń sieciowych.</p>
+<ul>
+<li>Tekst do 60 liter.</li>
+<li>Domyślnie: <code>127.0.0.1</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Strona internetowa administracji: <code>remota_web</code></h4>
+<p>Przy tak oprócz panelu w Windows działa dowolna przeglądarka: otwórz https, dwukropek, dwa ukośniki, adres i port zdalnej administracji. Przy nie tylko panel.</p>
+<ul>
+<li>Wartości: si (tak) albo no (nie).</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Co można robić z zewnątrz: <code>remota_permisos</code></h4>
+<p>Co może robić ktoś, kto wejdzie z hasłem. Sprawdza to serwer, a nie strona ani panel.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>todo</code>: wszystko, co można zrobić w panelu na samym komputerze serwera.</li>
+<li><code>moderar</code>: gracze, zakazy, komunikaty, zaproszenia, ulica, zapis i kopie; bez opcji, administratorów, usuwania kont, wpisywanych poleceń, zatrzymywania i ponownego uruchamiania.</li>
+<li><code>ver</code>: tylko podgląd: stan, gracze, konta i dziennik.</li>
+</ul></li>
+<li>Domyślnie: <code>todo</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Adresy, z których można administrować: <code>remota_ips</code></h4>
+<p>Adresy sieciowe albo całe sieci, na przykład 192.168.1.0/24, oddzielone przecinkami. Pozostałe nie dostają odpowiedzi. Z tego samego komputera można zawsze. Puste: każdy, kto ma hasło.</p>
+<ul>
+<li>Tekst do 600 liter.</li>
+<li>Domyślnie: puste.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Błędne hasła z rzędu przed blokadą: <code>remota_intentos</code></h4>
+<p>Ile razy można pomylić hasło z tego samego adresu, zanim przez jakiś czas nikt nie zostanie z niego wpuszczony.</p>
+<ul>
+<li>Liczba całkowita od 1 do 50.</li>
+<li>Domyślnie: <code>5</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Minuty blokady: <code>remota_bloqueo_minutos</code></h4>
+<p>Jak długo trwa ta blokada.</p>
+<ul>
+<li>Liczba całkowita od 1 do 1440.</li>
+<li>Domyślnie: <code>15</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Minuty bezczynności przed zamknięciem sesji: <code>remota_sesion_minutos</code></h4>
+<p>Gdy przez ten czas niczego nie zrobisz, trzeba ponownie wpisać hasło. To, co odświeża się samo, się nie liczy. Strona ostrzega dwie minuty wcześniej i pozwala kontynuować.</p>
+<ul>
+<li>Liczba całkowita od 5 do 1440.</li>
+<li>Domyślnie: <code>30</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Ile godzin trwa sesja, najwyżej: <code>remota_sesion_horas</code></h4>
+<p>Nawet jeśli sesja jest używana, po tym czasie trzeba ponownie wpisać hasło.</p>
+<ul>
+<li>Liczba całkowita od 1 do 168.</li>
+<li>Domyślnie: <code>12</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Żądania na minutę z tego samego adresu: <code>remota_peticiones</code></h4>
+<p>Żądania ponad tę liczbę nie są obsługiwane. Przy panelu i stronie otwartych naraz nawet się do niej nie zbliżysz.</p>
+<ul>
+<li>Liczba całkowita od 60 do 6000.</li>
+<li>Domyślnie: <code>300</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Co ile sekund odświeża się to, co widać: <code>remota_refresco</code></h4>
+<p>Jak często panel i strona pytają o stan serwera. Przy większej liczbie mniej obciąża się połączenie.</p>
+<ul>
+<li>Liczba całkowita od 1 do 60.</li>
+<li>Domyślnie: <code>5</code>.</li>
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h3>Walka między graczami</h3>
@@ -1597,6 +1747,24 @@ a { color: #9fd0ff; }
 <ul>
 <li>Wartości: si (tak) albo no (nie).</li>
 <li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Zlecenia między graczami: <code>encargos_jugadores</code></h4>
+<p>Przy tak gracz może zlecić innemu coś do zrobienia, z listy: zawieźć paczkę, pilnować lokalu, prowadzić przy skoku. Serwer od razu pobiera zapłatę i trzyma ją w depozycie; inny gracz przyjmuje zlecenie i je wykonuje, a zleceniodawca potwierdza, żeby wypłacić pieniądze. Jeśli nikt go nie przyjmie, jeśli nie zostanie wykonane na czas albo jeśli zostanie wycofane przed przyjęciem, depozyt wraca w całości. Wymaga wersji gry 1.8.9 lub nowszej. Przy nie nie zostawia się ani nie przyjmuje kolejnych; trwające kończą się w swoich terminach.</p>
+<ul>
+<li>Wartości: si (tak) albo no (nie).</li>
+<li>Domyślnie: <code>si</code>.</li>
+<li>Działa bez ponownego uruchomienia serwera.</li>
+</ul>
+<h4>Zlecenia: gdy płacący nie odpowiada: <code>encargos_sin_respuesta</code></h4>
+<p>Co się robi, gdy gracz zgłosi wykonanie zlecenia, a zleceniodawca nie potwierdzi go ani nie odrzuci w terminie, który domyślnie wynosi 72 godziny. Przy zapłacie pieniądze dostaje wykonawca; przy zwrocie depozyt wraca do zleceniodawcy; przy połowie każda strona dostaje połowę. Obie strony dostają wiadomość. Zlecenie już przyjęte rozstrzyga się tak, jak było ustawione w chwili przyjęcia.</p>
+<ul>
+<li>Wartości:<ul>
+<li><code>paga</code>: pieniądze dostaje wykonawca.</li>
+<li><code>devuelve</code>: depozyt wraca do zleceniodawcy.</li>
+<li><code>mitad</code>: połowa dla każdej strony.</li>
+</ul></li>
+<li>Domyślnie: <code>paga</code>.</li>
 <li>Działa bez ponownego uruchomienia serwera.</li>
 </ul>
 <h4>Społeczność graczy: <code>comunidad_jugadores</code></h4>

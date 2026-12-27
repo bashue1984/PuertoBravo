@@ -195,7 +195,7 @@ class PoliciaGolpes:
         pd = getattr(self, "_pd", None)
         if pd is None and self._pd_mision_golpe():
             pd = self._pd_empezar(self.lug(self.mision["def"].get("lugar")))
-        if pd is not None and not self._pd_mision_golpe() and self.j.puntos_busqueda <= 0 and self.j.estrellas == 0:
+        if pd is not None and not self._pd_mision_golpe() and self.j.puntos_busqueda <= 0 and self.j.estrellas == 0 and not self.sis.alarma_golpes.esperando():
             self._pd = pd = None
         return pd
 
@@ -259,7 +259,7 @@ class PoliciaGolpes:
         self.j.stats["golpes_letales"] = self.j.stats.get("golpes_letales", 0) + 1
         return True
 
-    def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+    def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False, contacto_letal=False):
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         agente = (p.tipo == "policia" and not p.muerto and dano > 0
@@ -267,7 +267,7 @@ class PoliciaGolpes:
                   and not getattr(self, "_riesgo_sin_testigo", False)
                   and getattr(self, "_cm_autor_npc", None) is None)
         salud = p.salud if agente else None
-        super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado)
+        super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado, contacto_letal=contacto_letal)
         if agente and p.salud < salud and self.pd_en_golpe():
             self.pd_estado()["agente"] = True
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
@@ -706,7 +706,7 @@ class PoliciaGolpes:
         for ident in quitadas:
             del j.armas[ident]
         if not conserva:
-            j.blindaje = 0.0
+            self.sis.proteccion.perder()
         j.arma = "punos"
         veh_txt = "" if conserva else self._pd_requisar_vehiculo(v)
         a_salvo = conserva or self.oculto_esconde()

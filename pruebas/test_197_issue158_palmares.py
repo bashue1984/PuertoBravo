@@ -144,6 +144,7 @@ def test_una_ficha_vieja_sin_palmares_carga_y_vale_lo_de_siempre(robot):
 def test_el_desguace_paga_mas_con_tope_y_repetir_rinde_menos(robot):
     p = partida(robot)
     l = _desguace(p)
+    p.receptadores_hoy = lambda: []                              # que hoy ningún receptador busque ese modelo, que lo paga aparte
     v = _coche(p, "utilitario", x=l.x + 4, y=l.y)               # no figura entre los modelos que pide el receptador
     assert p.prima_receptador(v, l) == 0
     sin = D.precio(p, v, l)
@@ -184,6 +185,7 @@ def test_el_receptador_paga_mas_por_los_piques(robot):
 def test_al_tasar_y_al_vender_se_dice_lo_que_ha_ganado(robot):
     p = partida(robot, dinero=0)
     l = _desguace(p)
+    p.receptadores_hoy = lambda: []                              # que hoy ningún receptador busque ese modelo, que lo paga aparte
     v = _coche(p, "utilitario", x=l.x + 4, y=l.y)               # no figura entre los modelos que pide el receptador
     assert p.prima_receptador(v, l) == 0
     v.palmares = {"legales": {"c1": 3, "c2": 1}, "ilegales": {"t": 7}}

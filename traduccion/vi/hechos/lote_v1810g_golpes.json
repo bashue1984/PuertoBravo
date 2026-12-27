@@ -1,0 +1,18 @@
+{
+ "Con las ventanillas subidas no te alcanzan: los golpes se los lleva la chapa.": "Khi cửa kính đóng, chúng không với tới bạn: vỏ xe hứng hết các cú đánh.",
+ "Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú.": "Với có, là mặc định, ở xưởng của bạn đang bật chính sách nhập hàng, người quản lý cũng bổ sung kệ phụ tùng dùng để sửa xe, bằng két của xưởng, két chung và trong mức chi tối đa mỗi ngày cho hàng hóa. Với không, bạn tự đặt phụ tùng.",
+ "El encargado de tu taller pide también las piezas": "Quản lý xưởng của bạn cũng đặt phụ tùng",
+ "Es para los golpes con las manos y con armas blancas; los disparos no cambian. Con «te protege la chapa», que es lo de serie, con las ventanillas subidas los golpes dañan un poco el vehículo y a ti no te alcanzan. Con ellas bajadas, o en una moto o un descapotable, te pueden dar si vas parado. En marcha casi siempre fallan. Con «te protege más», aciertan menos y el vehículo apenas se daña. Con «como a pie», te dan igual que si fueras andando.": "Dành cho các cú đánh bằng tay và bằng vũ khí cận chiến; đạn bắn không thay đổi. Với «vỏ xe che cho bạn», là mặc định, khi cửa kính đóng, các cú đánh làm xe hư hại một chút và không chạm tới bạn. Khi cửa kính mở, hoặc trên xe máy hay xe mui trần, chúng có thể đánh trúng nếu bạn đang dừng. Khi xe đang chạy, chúng gần như luôn đánh trượt. Với «che cho bạn nhiều hơn», chúng đánh trúng ít hơn và xe hầu như không hư hại. Với «như đi bộ», chúng đánh trúng bạn y như khi bạn đi bộ.",
+ "La primera vez que la chapa para un golpe": "Lần đầu vỏ xe đỡ một cú đánh",
+ "Los golpes a mano contra tu vehículo": "Các cú đánh tay vào xe của bạn",
+ "Multiplicador de todo eso con «te protege más»": "Hệ số nhân cho tất cả những điều đó với «che cho bạn nhiều hơn»",
+ "Más despacio, fallan a veces.": "Chậm hơn thì đôi khi đánh trượt.",
+ "Parte del daño del golpe que se lleva el vehículo, de 0 a 1": "Phần sát thương của cú đánh mà xe phải chịu, từ 0 đến 1",
+ "Probabilidad de que te alcancen con la ventanilla bajada": "Xác suất chúng đánh tới bạn khi cửa kính mở",
+ "Si te atacan a golpes dentro de un vehículo": "Nếu bạn bị đánh khi đang ở trong xe",
+ "Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora": "Tốc độ mà từ đó các cú đánh tay luôn trượt, tính bằng ki-lô-mét trên giờ",
+ "Y en una moto, una bicicleta o un descapotable": "Và trên xe máy, xe đạp hoặc xe mui trần",
+ "como a pie": "như đi bộ",
+ "te protege la chapa": "vỏ xe che cho bạn",
+ "te protege más": "che cho bạn nhiều hơn"
+}

@@ -75,6 +75,11 @@ def _de_kmh(v):
     return None if v is None else round(v / 3.6, 3)
 
 
+def _texto_lista(v):
+    """Un campo de texto que en el archivo viene como lista (requiere_alguna, si_cruce), tal como se escribe a mano: «a b; c d»."""
+    return "; ".join(" ".join(str(y) for y in x) if isinstance(x, list) else str(x) for x in v)
+
+
 def _texto_numero(v):
     if v is None or v == "":
         return ""
@@ -95,7 +100,7 @@ class PanelElementos(wx.Panel):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.etiqueta, self.lista = crear_campo(self, con_letra(etiqueta, usadas) + ":", wx.ListBox, style=wx.LB_SINGLE, size=(520, 200),
                                                 ayuda=tr("Flechas para recorrer la lista. Intro edita el elemento y Suprimir lo borra."), sizer=sizer)
-        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila = wx.WrapSizer(wx.HORIZONTAL)                   # si no caben en una línea, siguen en la de abajo
         self.botones = {}
         for clave, texto, ayuda in (("anadir", tr("Añadir"), tr("Crea un elemento nuevo al final de la lista.")), ("editar", tr("Editar"), tr("Abre el formulario del elemento elegido.")),
                                     ("duplicar", tr("Duplicar"), tr("Crea una copia del elemento elegido.")), ("borrar", tr("Borrar"), tr("Borra el elemento elegido.")),
@@ -104,7 +109,7 @@ class PanelElementos(wx.Panel):
             b.SetHelpText(ayuda)
             self.botones[clave] = b
             fila.Add(b, 0, wx.RIGHT, 6)
-        sizer.Add(fila, 0, wx.ALL, 5)
+        sizer.Add(fila, 0, wx.ALL | wx.EXPAND, 5)
         self.SetSizer(sizer)
         self.botones["anadir"].Bind(wx.EVT_BUTTON, lambda e: self.anadir())
         self.botones["editar"].Bind(wx.EVT_BUTTON, lambda e: self.editar())
@@ -378,7 +383,7 @@ class DialogoFormulario(wx.Dialog):
             elif t in ("entero", "decimal"):
                 valor = _texto_numero(v)
             else:
-                valor = "" if v is None else str(v)
+                valor = "" if v is None else _texto_lista(v) if isinstance(v, list) else str(v)
             estilo = wx.TE_MULTILINE if t in ("largo", "textos") else 0
             _, ctrl = crear_campo(panel, etq + ":", wx.TextCtrl, value=valor, style=estilo, size=(560, 90 if estilo else -1), ayuda=ayuda, sizer=sizer)
             if t == "textos":

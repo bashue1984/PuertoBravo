@@ -74,10 +74,10 @@ class Guerra:
         if not self.guerra_activa() or b["id"] in self.j.territorios:
             return ""
         mapa = next((m for m in self.mapas.values() if any(x is b for x in m.barrios)), None)
-        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None))      # las de la época y la localidad de ese barrio
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None), tomadas=True)      # las de la época y la localidad de ese barrio
         if mapa is None or mapa.tipo != "ciudad" or not bandas:
             return ""
-        return bandas[zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]
+        return G.de_siempre(bandas, zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")))
 
     def miembro_de_barrio(self, b):
         """Quién de una banda anda por la calle en ese barrio: (datos de la banda, tipo de enemigo, probabilidad), o None."""
@@ -179,7 +179,7 @@ class Guerra:
             n = self.banda_de_barrio(b) if b["id"] not in self.j.territorios else ""
             if n and n not in aqui:
                 aqui.append(n)
-        return aqui + [n for n in G.nombres_bandas() if n not in aqui]
+        return [n for n in aqui + [n for n in G.nombres_bandas() if n not in aqui] if not self.sis.banda_ajena.es_mia(n)]      # con la tuya no se pelea por pelear
 
     def pelea_motivo(self):
         """Por qué no se puede buscar pelea ahora mismo, o cadena vacía si se puede."""

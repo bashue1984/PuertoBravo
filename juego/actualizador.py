@@ -9,7 +9,9 @@ Cómo funciona:
    la fuente solo decide de dónde se descarga, no en quién se confía. Sin firma válida no se actualiza.
 3. Si la versión es más nueva que la instalada, se descarga el ZIP, se comprueban su tamaño y su SHA-256
    (que también van firmados), y se extrae en una carpeta aparte, rechazando rutas peligrosas.
-4. Antes de cerrar, el juego comprueba lo que suele estropear una instalación: que hay sitio en el disco (una estimación por archivo y unidad de asignación), que se puede escribir en su carpeta y que no está abierto el editor de mods.
+   Desde la 1.8.9, si hay un paquete con solo lo que cambia desde tu versión, se descarga ese (actualizacion_cambios.py).
+4. Antes de cerrar, el juego comprueba lo que suele estropear una instalación: que hay sitio en el disco (lo que
+   hace falta de verdad, calculado), que se puede escribir en su carpeta y que no está abierto el editor de mods.
    Si algo no está bien, lo dice y no se cierra.
 5. Si hay un servidor en línea abierto (el de consola o el panel), no hace falta cerrarlo a mano: el juego lo dice,
    pide permiso, apunta qué había abierto y con qué argumentos, y le deja al servidor la orden de pararse «para
@@ -191,6 +193,7 @@ class Info:
         self.urls = urls
         self.novedades = novedades
         self.fuente = fuente
+        self.parche = None                                # el paquete con solo lo que cambia desde tu versión, si lo hay (actualizacion_cambios.py)
 
 
 # ------------------------------------------------------------------ versiones
@@ -266,17 +269,17 @@ class _SoloHttps(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def abrir_red(url, tiempo=TIEMPO, desde=0):
+def abrir_red(url, tiempo=TIEMPO, desde=0, hasta=None):
     """Abre una dirección https y devuelve el objeto de lectura. Es lo único que toca la red.
-    Con `desde`, pide el archivo a partir de ese byte, para seguir una descarga que se cortó."""
+    Con `desde`, pide el archivo a partir de ese byte, para seguir una descarga que se cortó; con `hasta`, solo ese trozo."""
     comprobar_url(url)
     if E.activa():
         E.validar()
         E.url(url)
     abridor = urllib.request.build_opener(_SoloHttps)
     cabeceras = {"User-Agent": "PuertoBravo-Actualizador", "Accept": "*/*"}
-    if desde:
-        cabeceras["Range"] = f"bytes={int(desde)}-"
+    if desde or hasta is not None:
+        cabeceras["Range"] = f"bytes={int(desde)}-" + ("" if hasta is None else str(int(hasta)))
     pet = urllib.request.Request(url, headers=cabeceras)
     return abridor.open(pet, timeout=tiempo)
 
@@ -356,19 +359,8 @@ def fuentes_a_consultar(fuente, url_personalizada=""):
     return [("servidor", URL_SERVIDOR)]
 
 
-def _info(m, url_manifiesto, fuente, ambas):
-    version = str(m.get("version", ""))
-    archivo = str(m.get("file", ""))
-    sha = str(m.get("sha256", "")).lower()
-    tamano = m.get("size")
-    if not version_valida(version):                      # solo cifras y puntos: va escrita en el .bat del instalador
-        raise ErrorFirma(tr("El número de la versión anunciada no es válido."))
-    if not archivo or os.path.basename(archivo) != archivo or not archivo.lower().endswith(".zip"):
-        raise ErrorFirma(tr("El nombre del archivo de la versión no es válido."))
-    if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
-        raise ErrorFirma(tr("La huella del archivo de la versión no es válida."))
-    if not isinstance(tamano, int) or isinstance(tamano, bool) or not 0 < tamano <= MAX_DESCARGA:
-        raise ErrorFirma(tr("El tamaño del archivo de la versión no es válido."))
+def _urls(m, archivo, url_manifiesto, fuente, ambas):
+    """De dónde se descarga un archivo de la versión, en el orden de la fuente elegida: solo direcciones https."""
     junto = urllib.parse.urljoin(url_manifiesto, urllib.parse.quote(archivo))
     principal = str(m.get("url") or "")
     espejos = m.get("espejos") if isinstance(m.get("espejos"), dict) else {}
@@ -389,9 +381,29 @@ def _info(m, url_manifiesto, fuente, ambas):
                 urls.append(u)
             except ErrorActualizacion:
                 pass
+    return urls
+
+
+def _info(m, url_manifiesto, fuente, ambas, actual=VERSION):
+    version = str(m.get("version", ""))
+    archivo = str(m.get("file", ""))
+    sha = str(m.get("sha256", "")).lower()
+    tamano = m.get("size")
+    if not version_valida(version):                      # solo cifras y puntos: va escrita en el .bat del instalador
+        raise ErrorFirma(tr("El número de la versión anunciada no es válido."))
+    if not archivo or os.path.basename(archivo) != archivo or not archivo.lower().endswith(".zip"):
+        raise ErrorFirma(tr("El nombre del archivo de la versión no es válido."))
+    if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+        raise ErrorFirma(tr("La huella del archivo de la versión no es válida."))
+    if not isinstance(tamano, int) or isinstance(tamano, bool) or not 0 < tamano <= MAX_DESCARGA:
+        raise ErrorFirma(tr("El tamaño del archivo de la versión no es válido."))
+    urls = _urls(m, archivo, url_manifiesto, fuente, ambas)
     if not urls:
         raise ErrorFirma(tr("La versión no indica de dónde descargarla."))
-    return Info(version, archivo, sha, tamano, urls, notas_en_mi_idioma(m), fuente)
+    from . import actualizacion_cambios
+    info = Info(version, archivo, sha, tamano, urls, notas_en_mi_idioma(m), fuente)
+    info.parche = actualizacion_cambios.de_manifiesto(m, version, actual, lambda p, n: _urls(p, n, url_manifiesto, fuente, ambas))
+    return info
 
 
 def notas_en_mi_idioma(m):
@@ -418,7 +430,7 @@ def comprobar(fuente="servidor", url_personalizada="", abrir=None, claves=None, 
         try:
             m = _leer_manifiesto(url, donde, abrir)
             verificar_firma(m, claves)                 # antes de mirar ningún otro campo
-            encontradas.append(_info(m, url, nombre, ambas))
+            encontradas.append(_info(m, url, nombre, ambas, actual))
         except ErrorActualizacion as e:
             errores.append(e)
         except ValueError as e:
@@ -766,10 +778,13 @@ def plan_mods(nueva, programa):
             nuevo[n] = _huella(os.path.join(origen, n))
         except OSError:
             pass
+    for n in antes:                                       # con solo los cambios, un mod tuyo que no viaja conserva lo apuntado
+        if n not in nombres and any(os.path.isfile(os.path.join(mios, n + s)) for s in ("", gestor_mods.DESACTIVADO)):
+            nuevo.setdefault(n, antes[n])
     ruta = os.path.join(os.path.dirname(nueva), REGISTRO_MODS)
     try:
         with open(ruta, "w", encoding="utf-8") as f:
-            json.dump(nuevo, f, ensure_ascii=False, indent=1)
+            json.dump(nuevo, f, ensure_ascii=False, indent=1, sort_keys=True)
     except OSError:
         registro.excepcion("actualizar", "No se pudo escribir el registro de los mods de serie")
     return respetar, ruta
@@ -917,12 +932,17 @@ def escribir_instalador(nueva, programa=None, pid=None, version="", conservar_mu
     else:
         # Sin una copia entera no se empieza a sustituir la instalación.
         lineas.append("if %RC% geq 8 goto fallo_copia")
-    mias = [f'"%NUEVA%\\data\\{c}"' for c in ("musica", "radio")]
+    mias = [f'"%NUEVA%\\data\\{c}"' for c in ("musica", "radio", "sonidos")]
     mias.append('"%NUEVA%\\data\\mods"')                   # un mod cambiado o desactivado no se pisa
     for c in ("musica", "radio") if not comunitaria else ():   # la edición comunitaria usa sus componentes de música
         modo, preservar = ("anadir", " /xc /xn /xo") if conservar_musica else ("actualizar", "")
         lineas += paso(f"{modo}_{c}", f'{robocopy} "%NUEVA%\\data\\{c}" "%APP%\\data\\{c}" /e /xd player{preservar} /r:3 /w:1 {callado}', si=f"%NUEVA%\\data\\{c}")
     lineas += paso("copiar_nueva", f'{robocopy} "%NUEVA%" "%APP%" /e /xd {" ".join([excluir] + mias)} /xf {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}')
+    # Sin /mir: los efectos del jugador siguen incluso si desaparece el pack.
+    # «player» solo es privado dentro de un pack; también puede ser el nombre de uno.
+    for paso_audio, sub in (("copiar_sonidos", "sonidos"), ("copiar_pack_player", "sonidos\\player")):
+        origen = f"%NUEVA%\\data\\{sub}"
+        lineas += paso(paso_audio, f'{robocopy} "{origen}" "%APP%\\data\\{sub}" /e /xd player {excluir} /xf player {" ".join(ARCHIVOS_VIVOS_SERVIDOR)} /r:3 /w:1 {callado}', si=origen)
     respetar, registro_mods = plan_mods(nueva, programa)
     sin = (" /xf " + " ".join(f'"{n}"' for n in respetar)) if respetar else ""
     lineas += paso("copiar_mods", f'{robocopy} "%NUEVA%\\data\\mods" "%APP%\\data\\mods" /e{sin} /r:3 /w:1 {callado}', si="%NUEVA%\\data\\mods")
@@ -1330,13 +1350,14 @@ def copias_del_juego(tareas=None):
     return max(1, sum(1 for t in tareas if str(t).lower() == EJECUTABLE.lower()))
 
 
-def problema_para_descargar(info, programa=None, libre=None, escribible=None):
-    """Antes de descargar: si no se va a poder escribir o no va a caber, se dice ya. Cadena vacía si todo está bien."""
+def problema_para_descargar(info, programa=None, libre=None, escribible=None, necesario=None):
+    """Antes de descargar: si no se va a poder escribir o no va a caber, se dice ya. Cadena vacía si todo está bien.
+    `necesario` son los bytes que hacen falta, si no es la versión completa (actualizacion_cambios.espacio)."""
     programa = programa or carpeta_programa()
     if not (carpeta_escribible(programa) if escribible is None else escribible):
         return SIN_PERMISO + " " + A_MANO
     try:
-        return _falta_sitio(espacio_para_descargar(info, programa), programa, libre)
+        return _falta_sitio(espacio_para_descargar(info, programa) if necesario is None else necesario, programa, libre)
     except ErrorDisco as e:
         return str(e)
 
@@ -1619,19 +1640,22 @@ def texto_relanzados(r):
     return " ".join(partes)
 
 
-def lanzar_instalador(ruta_bat):
-    """Arranca el instalador en su propia consola, pero escondida: no se ve ninguna ventana mientras se actualiza."""
+def lanzar_instalador(ruta_bat, al_frente=True):
+    """Arranca el instalador en su propia consola, pero escondida: no se ve ninguna ventana mientras se actualiza. Con
+    al_frente=False (la opción «Al reabrirse tras actualizar», issue 208), el juego que se abra al final no recibe permiso
+    para ponerse delante."""
     banderas = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
     info = None
     if hasattr(subprocess, "STARTUPINFO"):
         info = subprocess.STARTUPINFO()
         info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         info.wShowWindow = 0                                      # SW_HIDE
-        try:                                                      # el juego que se abra al final podrá ponerse delante
-            import ctypes
-            ctypes.windll.user32.AllowSetForegroundWindow(-1)     # ASFW_ANY
-        except Exception:
-            pass
+        if al_frente:
+            try:                                                  # el juego que se abra al final podrá ponerse delante
+                import ctypes
+                ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
+            except Exception:
+                pass
     subprocess.Popen([de_windows("cmd.exe"), "/c", ruta_bat], cwd=os.path.dirname(ruta_bat), creationflags=banderas, close_fds=True, startupinfo=info)
 
 

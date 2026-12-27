@@ -268,8 +268,10 @@ def vehiculo(p, v, manual=False):
             p.moc_soltar(v.x, v.y, ident, True)
         objetos += 1
     dinero = 0
-    if v.modelo["id"] == "blindado" and not v.tag and not getattr(v, "tr_sacas_tomadas", False):
+    if (v.modelo["id"] == "blindado" and not v.tag and not getattr(v, "tr_sacas_tomadas", False)
+            and getattr(v, "fb_sacas", None) != 0):
         v.tr_sacas_tomadas = True
+        v.fb_sacas = 0
         dinero = random.randint(3000, 6000)           # las mismas sacas que soltaría al explotar
         p.hon_negro(dinero)
         p.dar_dinero(dinero)

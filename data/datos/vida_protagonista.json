@@ -183,7 +183,7 @@
     "Te miran de arriba abajo y la entrevista dura tres minutos. Con {que}, para este puesto no te ven. Prueba en unos días."
    ],
    "frases_pelo_crece": [
-    "Te ha crecido el pelo: el corte ya no es lo que era. Una visita a la peluquería no te vendría mal."
+    "Te ha crecido el pelo: el corte ya no es lo que era. En una peluquería o una barbería te hacen un corte nuevo o un repaso del de siempre."
    ],
    "frases_barba_crece": [
     "Te ha crecido la barba más de la cuenta: ya parece descuidada. Aféitate en casa o pásate por la barbería."
@@ -366,6 +366,50 @@
     "cb_casa",
     "sl_piso",
     "ff_cabana"
+   ],
+   "peinado_precio": 14,
+   "repaso_precio": 12,
+   "peinado_horas": 0.5,
+   "peinado_salon_horas": 36,
+   "peinarse_minutos": 5,
+   "despeina_dormir_horas": 3,
+   "despeina_lluvia_min": 15,
+   "despeinado_comentario_pct": 25,
+   "frases_peinarte": [
+    "Te pasas el peine frente al espejo, con calma. El pelo, otra vez en su sitio.",
+    "Cepillo, un poco de agua y listo: ya no parece que te acabes de levantar."
+   ],
+   "frases_peinarte_ya": [
+    "Te repasas el pelo con el peine. Ya estaba bien, pero así va mejor."
+   ],
+   "frases_despeina_dormir": [
+    "Te levantas con el pelo revuelto. Péinate en el baño o al vestirte en casa: es gratis y un momento."
+   ],
+   "frases_despeina_lluvia": [
+    "La lluvia te ha dejado el pelo empapado y revuelto. Péinate en casa, en el hotel o en el gimnasio, o pásate por una peluquería."
+   ],
+   "frases_despeina_casco": [
+    "Al quitarte el casco, el pelo se te queda aplastado y revuelto. Con un peine en casa, o en una peluquería, se arregla."
+   ],
+   "frases_despeina_mar": [
+    "El agua del mar te deja el pelo revuelto y tieso de sal. Una ducha y el peine en casa, o una peluquería, y como nuevo."
+   ],
+   "frases_peinado_salon": [
+    "Te dan la vuelta al sillón para que te veas: el pelo limpio, con volumen y bien peinado."
+   ],
+   "frases_calle_despeinado": [
+    "{n} te mira el pelo y sonríe: «¿Te acabas de levantar? Pásate un peine, anda».",
+    "{n}, con confianza: «Llevas el pelo hecho un desastre. Con un peine en casa se arregla en un momento»."
+   ],
+   "tipos_espejo": [
+    "hotel",
+    "gimnasio"
+   ],
+   "sonidos_peinarse": [
+    "peine_pelo"
+   ],
+   "sonidos_secador": [
+    "secador_pelo"
    ]
   }
  ],
@@ -1526,6 +1570,7 @@
   {
    "id": "marina",
    "nombre": "Marina",
+   "apellido": "Esteve",
    "edad": 27,
    "genero": "m",
    "le_gustan": "todos",
@@ -1541,6 +1586,7 @@
   {
    "id": "pablo",
    "nombre": "Pablo",
+   "apellido": "Cuesta",
    "edad": 31,
    "genero": "h",
    "le_gustan": "todos",
@@ -1556,6 +1602,7 @@
   {
    "id": "alba",
    "nombre": "Alba",
+   "apellido": "Rivas",
    "edad": 24,
    "genero": "m",
    "le_gustan": "h",
@@ -1571,6 +1618,7 @@
   {
    "id": "diego",
    "nombre": "Diego",
+   "apellido": "Montero",
    "edad": 35,
    "genero": "h",
    "le_gustan": "m",
@@ -1585,6 +1633,7 @@
   {
    "id": "lucia_c",
    "nombre": "Lucía",
+   "apellido": "Herrera",
    "edad": 29,
    "genero": "m",
    "le_gustan": "todos",
@@ -1601,6 +1650,7 @@
    "adiccion": "alcohol",
    "complice": "canalla",
    "nombre": "Javi",
+   "apellido": "Pastor",
    "edad": 26,
    "genero": "h",
    "le_gustan": "h",
@@ -1617,6 +1667,7 @@
    "id": "ines",
    "complice": "recto",
    "nombre": "Inés",
+   "apellido": "Calvo",
    "edad": 33,
    "genero": "m",
    "le_gustan": "m",
@@ -1632,6 +1683,7 @@
   {
    "id": "ruben",
    "nombre": "Rubén",
+   "apellido": "Galindo",
    "edad": 30,
    "genero": "h",
    "le_gustan": "todos",
@@ -1647,6 +1699,7 @@
   {
    "id": "sara",
    "nombre": "Sara",
+   "apellido": "Lorente",
    "edad": 38,
    "genero": "m",
    "le_gustan": "h",
@@ -1662,6 +1715,7 @@
   {
    "id": "nico",
    "nombre": "Nico",
+   "apellido": "Benítez",
    "edad": 23,
    "genero": "h",
    "le_gustan": "m",
@@ -1679,6 +1733,7 @@
    "adiccion": "juego",
    "complice": "prudente",
    "nombre": "Carla",
+   "apellido": "Soler",
    "edad": 28,
    "genero": "m",
    "le_gustan": "todos",
@@ -1694,6 +1749,7 @@
   {
    "id": "marcos",
    "nombre": "Marcos",
+   "apellido": "Peña",
    "edad": 42,
    "genero": "h",
    "le_gustan": "todos",
@@ -1711,6 +1767,7 @@
    "adiccion": "sustancias",
    "complice": "atrevido",
    "nombre": "Vera",
+   "apellido": "Ortuño",
    "edad": 32,
    "genero": "m",
    "le_gustan": "todos",
@@ -1728,6 +1785,7 @@
    "id": "dario",
    "complice": "canalla",
    "nombre": "Darío",
+   "apellido": "Linares",
    "edad": 34,
    "genero": "h",
    "le_gustan": "todos",
@@ -1744,6 +1802,7 @@
   {
    "id": "noelia",
    "nombre": "Noelia",
+   "apellido": "Campos",
    "edad": 25,
    "genero": "m",
    "le_gustan": "h",
@@ -1758,6 +1817,7 @@
   {
    "id": "rocio",
    "nombre": "Rocío",
+   "apellido": "Valverde",
    "edad": 36,
    "genero": "m",
    "le_gustan": "h",
@@ -1773,6 +1833,7 @@
   {
    "id": "maite",
    "nombre": "Maite",
+   "apellido": "Aguado",
    "edad": 44,
    "genero": "m",
    "le_gustan": "h",
@@ -1788,6 +1849,7 @@
   {
    "id": "laura_c",
    "nombre": "Laura",
+   "apellido": "Medina",
    "edad": 30,
    "genero": "m",
    "le_gustan": "m",
@@ -1803,6 +1865,7 @@
   {
    "id": "paula",
    "nombre": "Paula",
+   "apellido": "Escribano",
    "edad": 27,
    "genero": "m",
    "le_gustan": "m",
@@ -1818,6 +1881,7 @@
   {
    "id": "elena_c",
    "nombre": "Elena",
+   "apellido": "Morales",
    "edad": 41,
    "genero": "m",
    "le_gustan": "todos",
@@ -1833,6 +1897,7 @@
   {
    "id": "triana",
    "nombre": "Triana",
+   "apellido": "Santos",
    "edad": 22,
    "genero": "m",
    "le_gustan": "todos",
@@ -1849,6 +1914,7 @@
    "id": "amparo",
    "complice": "recto",
    "nombre": "Amparo",
+   "apellido": "Ribera",
    "edad": 52,
    "genero": "m",
    "le_gustan": "todos",
@@ -1863,6 +1929,7 @@
   {
    "id": "ivana",
    "nombre": "Ivana",
+   "apellido": "Novak",
    "edad": 29,
    "genero": "m",
    "le_gustan": "todos",
@@ -1879,6 +1946,7 @@
   {
    "id": "yolanda",
    "nombre": "Yolanda",
+   "apellido": "Cabello",
    "edad": 34,
    "genero": "m",
    "le_gustan": "h",
@@ -1894,6 +1962,7 @@
   {
    "id": "hugo",
    "nombre": "Hugo",
+   "apellido": "Ferrán",
    "edad": 26,
    "genero": "h",
    "le_gustan": "m",
@@ -1909,6 +1978,7 @@
   {
    "id": "alvaro",
    "nombre": "Álvaro",
+   "apellido": "Segura",
    "edad": 39,
    "genero": "h",
    "le_gustan": "m",
@@ -1923,6 +1993,7 @@
   {
    "id": "tomas",
    "nombre": "Tomás",
+   "apellido": "Andújar",
    "edad": 48,
    "genero": "h",
    "le_gustan": "m",
@@ -1937,6 +2008,7 @@
   {
    "id": "samuel",
    "nombre": "Samuel",
+   "apellido": "Ortega",
    "edad": 28,
    "genero": "h",
    "le_gustan": "h",
@@ -1952,6 +2024,7 @@
   {
    "id": "andreu",
    "nombre": "Andreu",
+   "apellido": "Ventura",
    "edad": 33,
    "genero": "h",
    "le_gustan": "h",
@@ -1967,6 +2040,7 @@
   {
    "id": "mateo",
    "nombre": "Mateo",
+   "apellido": "Rosales",
    "edad": 21,
    "genero": "h",
    "le_gustan": "todos",
@@ -1982,6 +2056,7 @@
   {
    "id": "joaquin",
    "nombre": "Joaquín",
+   "apellido": "Pineda",
    "edad": 55,
    "genero": "h",
    "le_gustan": "todos",
@@ -1997,6 +2072,7 @@
   {
    "id": "bruno",
    "nombre": "Bruno",
+   "apellido": "Salcedo",
    "edad": 31,
    "genero": "h",
    "le_gustan": "todos",
@@ -2012,6 +2088,7 @@
   {
    "id": "leo_c",
    "nombre": "Leo",
+   "apellido": "Marín",
    "edad": 24,
    "genero": "h",
    "le_gustan": "todos",
@@ -2028,6 +2105,7 @@
   {
    "id": "ernesto",
    "nombre": "Ernesto",
+   "apellido": "Villalba",
    "edad": 45,
    "genero": "h",
    "le_gustan": "m",
@@ -2307,6 +2385,7 @@
    "inteligencia": 6,
    "lealtad": 7,
    "proteccion": 5,
+   "olfato": 6,
    "peso": 4
   },
   {
@@ -2318,6 +2397,7 @@
    "inteligencia": 9,
    "lealtad": 9,
    "proteccion": 9,
+   "olfato": 9,
    "peso": 3
   },
   {
@@ -2329,6 +2409,7 @@
    "inteligencia": 7,
    "lealtad": 8,
    "proteccion": 9,
+   "olfato": 6,
    "peso": 2
   },
   {
@@ -2340,6 +2421,7 @@
    "inteligencia": 8,
    "lealtad": 8,
    "proteccion": 8,
+   "olfato": 7,
    "peso": 2
   },
   {
@@ -2351,6 +2433,7 @@
    "inteligencia": 6,
    "lealtad": 8,
    "proteccion": 7,
+   "olfato": 5,
    "peso": 2
   },
   {
@@ -2362,6 +2445,7 @@
    "inteligencia": 5,
    "lealtad": 8,
    "proteccion": 9,
+   "olfato": 5,
    "peso": 1
   },
   {
@@ -2373,6 +2457,7 @@
    "inteligencia": 8,
    "lealtad": 9,
    "proteccion": 3,
+   "olfato": 9,
    "peso": 3
   },
   {
@@ -2384,6 +2469,7 @@
    "inteligencia": 8,
    "lealtad": 9,
    "proteccion": 2,
+   "olfato": 8,
    "peso": 2
   },
   {
@@ -2395,6 +2481,7 @@
    "inteligencia": 10,
    "lealtad": 8,
    "proteccion": 4,
+   "olfato": 7,
    "peso": 2
   },
   {
@@ -2406,6 +2493,7 @@
    "inteligencia": 5,
    "lealtad": 6,
    "proteccion": 2,
+   "olfato": 5,
    "peso": 2
   },
   {
@@ -2417,6 +2505,7 @@
    "inteligencia": 6,
    "lealtad": 5,
    "proteccion": 3,
+   "olfato": 9,
    "peso": 2
   },
   {
@@ -2428,6 +2517,7 @@
    "inteligencia": 6,
    "lealtad": 6,
    "proteccion": 2,
+   "olfato": 10,
    "peso": 2
   },
   {
@@ -2439,6 +2529,7 @@
    "inteligencia": 5,
    "lealtad": 8,
    "proteccion": 3,
+   "olfato": 4,
    "peso": 2
   },
   {
@@ -2450,6 +2541,7 @@
    "inteligencia": 6,
    "lealtad": 8,
    "proteccion": 4,
+   "olfato": 5,
    "peso": 1
   }
  ]

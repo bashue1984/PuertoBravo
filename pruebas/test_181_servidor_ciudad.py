@@ -172,7 +172,9 @@ def test_quien_no_esta_cuando_acaba_el_partido_cobra_al_volver(tmp_path):
         a.enviar({"t": "apuesta", "k": k, "sel": buena, "n": 40})
         cuota = a.leer("apuesta")["ap"]["cuota"]
         a.cerrar()
-        time.sleep(0.5)
+        fin = time.time() + 30
+        while b.hacer(lambda: len(b.srv.jugadores)) and time.time() < fin:       # hasta que el servidor sepa que se ha ido
+            time.sleep(0.1)
         st = _liga(b)
         _a_la_hora(b, st["inicio"] + 1 + k * 3 + 1, 600)
         a = Cli(b, "Ana", sabe=SABE)

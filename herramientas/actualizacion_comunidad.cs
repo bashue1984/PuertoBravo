@@ -132,6 +132,12 @@ internal static class ActualizacionComunidad
     private static Dictionary<string, object> Inventory(string root, string relative)
     {
         string path = Inside(root, relative), kind = "ausente";
+        // El audio se añade archivo por archivo, nunca se refleja ni se borra
+        // al recuperar una instalación. Un ámbito padre también lo abarcaría.
+        var parts = relative.Replace('\\', '/').Split('/').Select(p => p.TrimEnd(' ', '.')).ToArray();
+        if (String.Equals(parts[0], "data", StringComparison.OrdinalIgnoreCase) &&
+            (parts.Length == 1 || new[] { "sonidos", "musica", "radio" }.Contains(parts[1], StringComparer.OrdinalIgnoreCase)))
+            throw new IOException("Ámbito de audio personal rechazado");
         var entries = new List<string>();
         if (IsFile(path)) { kind = "archivo"; entries.Add(Hash(path)); }
         else if (IsDirectory(path))

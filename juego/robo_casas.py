@@ -175,11 +175,14 @@ class RoboCasas(Subsistema):
         p, c = self.p, self.st().casa
         if not self.cerca():
             return p.app.decir(AJ.frase("frases_lejos"), True)
-        ruido = {"puerta": AJ("ruido_ganzua"), "ventana": AJ("ruido_ventana"), "terraza": AJ("ruido_terraza")}[como]
+        ruido = {"forzada": AJ("ruido_ganzua"), "forzada_ruidosa": AJ("ruido_ventana"), "puerta": AJ("ruido_ganzua"),
+                 "ventana": AJ("ruido_ventana"), "terraza": AJ("ruido_terraza")}[como]
         if como == "puerta":
             if p.j.objetos.get("ganzua", 0) <= 0:
                 return p.app.decir(tr("Sin ganzúas no abres esa cerradura. Se compran en algunas tiendas."), True)
             p.son("ganzua", cat="interfaz")
+        elif como in ("forzada", "forzada_ruidosa"):
+            p.son("puerta", cat="interfaz")
         elif como == "ventana":
             p.son("cristal", vol=0.7)
         else:
@@ -214,6 +217,25 @@ class RoboCasas(Subsistema):
         ops = []
         if d["alarma"]:
             ops.append(Opcion(tr("Buscar el panel de la alarma y cortarla"), lambda: self._cortar(azar), ayuda=tr("Hace algo de ruido, pero si no la cortas, salta.")))
+        from . import necesidades_npc
+        if necesidades_npc.local(p) and not d.get("caja_abierta"):
+            def forzar_caja():
+                from . import cerraduras
+                con = p.j.objetos.get("ganzua", 0) > 0
+
+                def vigente():
+                    return bool(self.st().casa is c and c.get("dentro") is d and m in p.app.pila and not d.get("caja_abierta"))
+
+                def abierta():
+                    d["caja_abierta"] = True
+                    self._cerrar_y()
+                    d["botin"] += int(float(self.perfil().get("botin", 800)) / 8)
+                    d["cosas"].append(tr("una caja con dinero"))
+                    self._ruido(AJ("ruido_ganzua" if con else "ruido_ventana"), azar)
+                    self._casa(azar)
+
+                return cerraduras.ofrecer(p, tr("Caja cerrada"), vigente, abierta)
+            ops.append(Opcion(tr("Caja cerrada"), forzar_caja))
         for hid, nombre, valor in HABITACIONES:
             if hid in d["hechas"]:
                 continue
@@ -369,6 +391,18 @@ class RoboCasas(Subsistema):
 
         def entrar(como):
             def f():
+                if como == "puerta":
+                    from . import cerraduras, necesidades_npc
+                    if necesidades_npc.local(p):
+                        casa = st.casa
+                        con = p.j.objetos.get("ganzua", 0) > 0
+
+                        def vigente():
+                            return bool(st.casa is casa and m in p.app.pila and self.cerca() and not casa.get("dentro"))
+                        def pasar():
+                            p.app.cerrar(m)
+                            self.entrar("forzada" if con else "forzada_ruidosa")
+                        return cerraduras.ofrecer(p, tr("Forzar la cerradura"), vigente, pasar)
                 p.app.cerrar(m)
                 self.entrar(como)
             return f
@@ -381,7 +415,11 @@ class RoboCasas(Subsistema):
                 lista.append(Opcion(lambda: tr("Lo que sabes: {t}").format(t=self.sabido_txt()), ayuda=tr("Lo que has visto vigilándola.")))
                 if self.cerca():
                     lista.append(Opcion(tr("Vigilar la casa una hora"), decir(self.vigilar), ayuda=tr("Cada vez sabes algo más: el horario, el perro, la alarma, la cámara.")))
-                    lista.append(Opcion(tr("Entrar por la puerta, con ganzúa"), entrar("puerta"), ayuda=tr("Lo más callado. Necesitas ganzúas.")))
+                    from . import necesidades_npc
+                    if necesidades_npc.local(p):
+                        lista.append(Opcion(tr("Forzar la cerradura"), entrar("puerta")))
+                    else:
+                        lista.append(Opcion(tr("Entrar por la puerta, con ganzúa"), entrar("puerta"), ayuda=tr("Lo más callado. Necesitas ganzúas.")))
                     lista.append(Opcion(tr("Entrar por una ventana"), entrar("ventana"), ayuda=tr("Un cristal roto: hace bastante ruido.")))
                     lista.append(Opcion(tr("Entrar por la terraza"), entrar("terraza"), ayuda=tr("Hay que trepar: algo de ruido.")))
                 else:

@@ -8,6 +8,7 @@
     python -m servidor --parar              para con orden el servidor que está en marcha con esa configuración
     python -m servidor --actualizar         lo para avisando de que se reinicia para actualizarse: los juegos esperan y vuelven solos
     python -m servidor --reiniciar          lo mismo, diciendo que es por mantenimiento
+    python -m servidor --clave-administracion   pide la clave de la administración remota, la pone y sale
     python -m servidor --puerto=47821       cualquier opción se puede dar también así, sin tocar el archivo
 
 Mientras funciona, se le pueden escribir órdenes: ayuda las dice todas.
@@ -20,7 +21,7 @@ import sys
 import threading
 import time
 
-from . import enmarcha, opciones
+from . import acciones, enmarcha, opciones, remota_acceso
 from .nucleo import ARCHIVO_ORDEN, CONFIG, Servidor, leer_config
 
 # El ejemplo de servidor.conf sale de la descripción de las opciones: no se escribe a mano, y así no se queda atrás.
@@ -60,6 +61,60 @@ def pedir_parada(cfg, espera=20.0, orden="parar"):
         pass
     print(tr("Nadie ha recogido la orden: no parece que haya un servidor en marcha con esa carpeta de datos."))
     return False
+
+
+def poner_clave(datos):
+    """Pide la clave de la administración remota, sin enseñarla, y la guarda. Si no hay nadie al teclado, la lee de la
+    entrada, en una línea."""
+    import getpass
+    try:
+        if sys.stdin is not None and sys.stdin.isatty():
+            print(tr("Al menos %d letras. No se ve lo que escribes.") % remota_acceso.MIN_CLAVE)
+            clave = getpass.getpass(tr("Clave de la administración remota: "))
+            if remota_acceso.problema_de_clave(clave) is None and getpass.getpass(tr("Otra vez, para comprobarla: ")) != clave:
+                print(tr("No son iguales. No se ha cambiado nada."))
+                return 1
+        else:
+            clave = (sys.stdin.readline() if sys.stdin is not None else "").strip()
+        remota_acceso.poner(datos, clave)
+    except (ValueError, OSError) as e:
+        print(str(e))
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print(tr("No se ha cambiado nada."))
+        return 1
+    print(tr("Clave puesta. Si el servidor está en marcha, vale desde ahora y se cierran las sesiones que hubiera abiertas."))
+    return 0
+
+
+_CONSOLA = {"srv": None, "loop": None, "hilo": None}
+
+
+def _escuchar_consola(srv, loop):
+    """Lo que se escribe en la consola va al servidor que esté en marcha: si se reinicia en este mismo programa, al nuevo."""
+    _CONSOLA.update(srv=srv, loop=loop)
+    if _CONSOLA["hilo"] is not None:
+        return
+
+    def consola():
+        try:
+            for linea in sys.stdin:
+                linea = linea.strip()
+                if linea and _CONSOLA["loop"] is not None:
+                    _CONSOLA["loop"].call_soon_threadsafe(lambda t=linea, s=_CONSOLA["srv"]: print(s.orden(t), flush=True))
+        except (OSError, RuntimeError, TypeError, ValueError, AttributeError):       # no hay consola, o se ha cerrado
+            pass
+    _CONSOLA["hilo"] = threading.Thread(target=consola, daemon=True)
+    _CONSOLA["hilo"].start()
+
+
+def _otra_vez(args):
+    """Arranca de nuevo el servidor, con los mismos argumentos. Fuera de Windows se cambia un programa por otro sin dejar
+    de ser el mismo proceso: systemd, Docker y arrancar.sh no notan nada. En Windows, dentro del mismo programa."""
+    print("%s  %s" % (_hora(), tr("El servidor vuelve a arrancar.")), flush=True)
+    if os.name == "posix" and not getattr(sys, "frozen", False):
+        os.execv(sys.executable, [sys.executable, "-m", "servidor"] + args)
+    return main(args)
 
 
 def _vigilar_cierre_de_consola(parar, parado):
@@ -116,6 +171,8 @@ def main(args=None):
     for bandera, orden in (("--actualizar", "actualizar"), ("--reiniciar", "reiniciar")):
         if bandera in args:
             return 0 if pedir_parada(cfg, orden=orden) else 1
+    if "--clave-administracion" in args:
+        return poner_clave(cfg["datos"])
     if "--comprobar" in args:
         if not os.path.exists(ruta):
             print(tr("No hay ningún archivo %s. Con --ejemplo se escribe uno.") % ruta)
@@ -153,15 +210,7 @@ def main(args=None):
         srv.log(tr("Huella del certificado: %s") % srv.huella_cert)
     srv.log(tr("Escribe ayuda para ver las órdenes."))
 
-    def consola():
-        try:
-            for linea in sys.stdin:
-                linea = linea.strip()
-                if linea:
-                    loop.call_soon_threadsafe(lambda t=linea: print(srv.orden(t), flush=True))
-        except Exception:
-            pass
-    threading.Thread(target=consola, daemon=True).start()
+    _escuchar_consola(srv, loop)
 
     # La ficha de servidor en marcha: con ella, la actualización del juego en Windows sabe que está abierto y cómo volver a
     # arrancarlo. Solo se escribe en el juego compilado.
@@ -195,9 +244,10 @@ def main(args=None):
         loop.run_until_complete(esperar())
     except KeyboardInterrupt:
         loop.run_until_complete(srv.detener())
+    otra_vez = acciones.rematar(srv)
     enmarcha.quitar()
     print("%s  %s" % (_hora(), tr("Servidor parado. Todo guardado.")), flush=True)
-    if srv.codigo_salida:
+    if srv.codigo_salida and not otra_vez:
         print("%s  %s" % (_hora(), tr("Se ha parado para volver: el programa termina con el código %d.") % srv.codigo_salida), flush=True)
     parado.set()
     if _vigilancia is not None:                              # ya no hay nada que vigilar: se retira
@@ -206,6 +256,8 @@ def main(args=None):
             ctypes.windll.kernel32.SetConsoleCtrlHandler(_vigilancia, 0)
         except Exception:
             pass
+    if otra_vez:
+        return _otra_vez(args)
     return int(srv.codigo_salida or 0)
 
 

@@ -90,11 +90,11 @@ def test_el_taxi_electrico_en_la_parada(robot):
     p = partida(robot, dinero=500)
     l = _ir(p, "parada_taxi")
     menus_juego.lugar(p, l)
-    elegir(robot, "Alquilar taxi eléctrico para trabajar de taxista")
+    elegir(robot, "Alquilar taxi eléctrico con sus llaves y empezar a trabajar de taxista")
     al_juego(robot)
     taxis = [v for v in p.vehiculos if v.modelo["id"] == "taxi_electrico" and getattr(v, "alquilado", False)]
-    assert len(taxis) == 1 and taxis[0].propio and p.j.dinero == 500 - p.precio("alquiler_taxi", 40)
-    assert "Tu taxi eléctrico de alquiler te espera en la calle" in robot.dicho()
+    assert len(taxis) == 1 and taxis[0].propio and p.j.dinero == 500 - p.precio("alquiler_taxi", 40) - taxis[0].fianza_taxi
+    assert "Te dan las llaves del taxi" in robot.dicho() and p.j.veh is taxis[0] and p.trabajo and p.trabajo["tipo"] == "taxi"
 
 
 def test_la_puerta_suena_en_las_paradas_de_todos_los_autobuses(robot):

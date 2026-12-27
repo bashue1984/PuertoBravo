@@ -60,6 +60,32 @@ def entero(l, clave):
     return int(n) if n is not None else 0
 
 
+LLEVADOS = ("tributo", "propio")          # los modos de un local tomado (locales.MODOS): es tuyo aunque no lo compraras
+
+
+def controlado(p, l):
+    """¿Es un local que has tomado, sin comprarlo: lo controlas, sin ser tuyo con papeles?"""
+    e = (p.j.locales or {}).get(l.id)
+    return isinstance(e, dict) and e.get("modo") in LLEVADOS and l.id not in (p.j.propiedades or ())
+
+
+def es_tuyo(p, l):
+    """¿Es tuyo este lugar: comprado, heredado, tomado a la fuerza, de tu imperio o, en un servidor, a tu nombre?
+    Nadie atraca, sabotea ni destroza su propio negocio, aunque antes fuera de un rival."""
+    if l is None:
+        return False
+    j = p.j
+    if l.id in (j.propiedades or ()):
+        return True
+    if controlado(p, l):
+        return True
+    if p.en_servidor:
+        d = (p.sv.get("props") or {}).get(l.id)          # aún sin la lista del servidor: no hay nada a tu nombre
+        if d is not None and d.get("cuenta") == p.sv.get("cuenta"):
+            return True
+    return p.imp_tuyo(l)
+
+
 def se_compra(l, reglas=None):
     """Si es de los tipos de lugar que se compran."""
     return _tipo(l) in (REGLAS if reglas is None else reglas)

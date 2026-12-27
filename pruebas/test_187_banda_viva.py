@@ -139,6 +139,53 @@ def test_el_romance_pasa_a_la_vida_social_y_tiene_consecuencias(robot):
     assert f["lealtad"] == antes - BR.AJ.entero("ruptura_lealtad") or p.banda_ficha(f["id"]) is None
 
 
+def test_al_disolver_la_banda_lo_vuestro_sigue(robot):
+    p = _p(robot, adultos=True)
+    f = p.banda_fichas()[0]
+    r = p.sis.banda_romance
+    r.contacto(f)
+    pid = r.pid(f)
+    p.j.relaciones[pid]["estado"] = "pareja"
+    p.j.pareja = pid
+    texto = p.bp_disolver()
+    assert f["n"] in texto and "sigue en tu Vida social" in texto
+    r._al_dia(p.dia + 1)
+    assert p.j.pareja == pid and p.persona_social(pid)["oficio"] == "de tu antigua banda"
+    assert p.persona_social(pid)["lugar"] in p.lugares and not p.j.banda_viva.romance
+    p.j.banda = 1                                                 # una banda nueva: nadie se queda con su número
+    p.j.banda_gente = []
+    assert p.banda_fichas()[0]["id"] != f["id"]
+
+
+def test_si_cae_quien_esta_contigo_si_se_pierde(robot):
+    p = _p(robot, adultos=True)
+    f = p.banda_fichas()[0]
+    r = p.sis.banda_romance
+    r.contacto(f)
+    p.banda_echar(f["id"])
+    r._al_dia(p.dia + 1)
+    assert p.persona_social(r.pid(f)) is None
+
+
+def test_los_que_van_contigo_siguen_al_cargar(robot):
+    from juego import sistemas
+    from juego.partida import Partida
+    p = _p(robot)
+    assert sistemas.llamar(p)[0] == 3
+    uno, otro, tercero = sistemas.miembros_presentes(p)
+    uno.salud, uno.arma = 41.0, "bate"
+    x, y = p.pos()
+    otro.espera = otro.x, otro.y = p.mundo.punto_libre(x + 20, y)
+    p.personas.remove(tercero)                                    # este se había ido
+    guardado = p.a_dict()
+    q = Partida(robot.app, guardado=guardado)
+    van = {e.bid: e for e in sistemas.miembros_presentes(q)}
+    assert set(van) == {uno.bid, otro.bid} and len(q.personas) >= 2
+    assert van[uno.bid].salud == 41.0 and van[uno.bid].arma == "bate" and van[uno.bid].nombre == uno.nombre
+    assert van[otro.bid].espera and not getattr(van[uno.bid], "espera", None)
+    assert int(q.j.guardaespaldas) == 0 and q.j.banda == 3
+
+
 def test_quien_conduce_es_de_los_tuyos(robot):
     p = _p(robot)
     f = p.banda_fichas()[0]

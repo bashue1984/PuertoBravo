@@ -213,7 +213,7 @@ def test_cada_ventana_y_dialogo_se_maneja_con_teclado_sin_choques(ventana, wxapp
         for item in barra.GetMenu(n).GetMenuItems():
             if "\t" in item.GetItemLabel():
                 atajos.add(item.GetItemLabel().split("\t")[1].replace("Shift+", "Mayúsculas+").replace("Ctrl+", "Control+"))
-    assert len(atajos) == 17
+    assert len(atajos) == 18
     for a in atajos:
         assert ("\n%s:" % a) in TECLAS, a
     assert [barra.GetMenuLabelText(n) for n in range(barra.GetMenuCount())] == ["Servidor", "Gestión", "Datos", "Ayuda"]
@@ -403,7 +403,7 @@ def test_el_panel_lleva_un_servidor_de_verdad(ventana, tmp_path, monkeypatch, si
     monkeypatch.setattr(V, "pedir_texto", lambda *a, **k: "por pruebas: nada personal")
     v.expulsar()
     fuera = _si_llega(a, "expulsado")
-    assert fuera is None or "Motivo: por pruebas, nada personal" in fuera["motivo"]
+    assert fuera is None or "Motivo: por pruebas: nada personal" in fuera["motivo"]
     assert _bombear(lambda: any("Ana, expulsado." == d for d in dichos), 5)
     assert _bombear(lambda: v.lista_jugadores.GetCount() == 0, 8) and "0 jugadores" in v.GetTitle()
     assert _bombear(lambda: v.lista_cuentas.GetCount() == 1 and "dentro ahora" not in v.lista_cuentas.GetString(0), 6)

@@ -72,6 +72,24 @@ def emitir(p, texto, sonido=None, actores=()):
         cima.emitir(texto, sonido, actores)
 
 
+def bajo_techo(p):
+    """En la simulación de la calle no se ve a quien usa un receptor dentro.
+
+    En un recorrido, la lista de la sala sí puede ver al jugador. En el menú
+    del local cuenta el edificio, aunque no suene su canal de ambiente.
+    """
+    if not getattr(p, "_directo_portatil", False):
+        return False
+    escena = getattr(p, "_combate_interior", None)
+    if escena is not None and not escena.terminada:
+        return p.mundo is not escena.mundo
+    lugar = getattr(p, "_local", None)
+    if lugar is None or lugar.mapa != p.mundo.id:
+        return False
+    from . import combate_interiores
+    return combate_interiores.es_edificio(lugar)
+
+
 def avanzar_mundo(p, dt):
     """Un receptor avanza la simulación una vez, sin entregar sus teclas al cuerpo."""
     teclas = p.app.teclas

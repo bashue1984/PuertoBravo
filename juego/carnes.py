@@ -17,11 +17,12 @@ import random
 
 from . import contenido
 from .i18n import tr
+from . import simulacros
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from .motos import dos_ruedas
+from . import motos
 
 AJ = Ajustes("carnes", {"precio_coche": 450, "precio_moto": 300, "precio_armas": 600, "practico_base": 35, "practico_nivel": 8,
                         "tiro_base": 40, "tiro_nivel": 8, "aciertos": 2, "horas_teorico": 1, "horas_practico": 2},
@@ -39,7 +40,8 @@ AJ = Ajustes("carnes", {"precio_coche": 450, "precio_moto": 300, "precio_armas":
               "frases_licencia": [tr("Pasas el psicotécnico y la prueba de tiro: ya tienes la licencia de armas.")],
               "frases_licencia_no": [tr("Fallas la prueba de tiro. Puedes repetirla mañana.")],
               "frases_licencia_antecedentes": [tr("Con antecedentes graves no te dan la licencia de armas.")],
-              "frases_sin_carne_moto": [tr("Un agente te reconoce: conduces una moto sin carné.")]},
+              "frases_sin_carne_moto": [tr("Un agente te reconoce: conduces una moto sin carné.")],
+              "frases_aviso": [tr("Para esto hace falta {carne}, y no lo tienes: si te ve un agente, es un delito. Se saca en la autoescuela.")]},
              cero=("practico_base", "tiro_base", "horas_teorico", "horas_practico"))
 
 LEGALES = ("pistola", "revolver", "escopeta", "rifle", "carabina", "rifle_palanca", "escopeta_corredera")      # las armas que cubre la licencia
@@ -58,7 +60,7 @@ class Carnes(Subsistema):
     nombre = "carnes"
 
     def conectar(self, eventos):
-        pass
+        self._avisado = {}                                      # {carné: día en que se dijo que te falta}
 
     def modo(self):
         v = _cfg(self.p, "carnes", "realista")
@@ -89,12 +91,30 @@ class Carnes(Subsistema):
     # ------------------------------------------------------------------ lo que cambia
     def sin_carne(self, v):
         """realismo.vigilar_velocidad: ¿conduces sin el carné que pide este vehículo?"""
+        return bool(self.falta(v))
+
+    def falta(self, v):
+        """El carné que pide este vehículo y no tienes: "moto", "coche" o "". El buggy, de cuatro ruedas, es un coche."""
         if not self.activo() or v is None:
-            return False
+            return ""
         modelo = getattr(v, "modelo", {}) or {}
         if modelo.get("motor") == "motor_bici" or modelo.get("vuela") or modelo.get("barco"):
-            return False
-        return not self.tiene("moto") if dos_ruedas(modelo) else not self.tiene("coche")
+            return ""
+        que = "moto" if motos.dos_ruedas(modelo) and modelo.get("id") not in motos.AJ.lista("excluidos") else "coche"
+        return "" if self.tiene(que) else que
+
+    def frase_delito(self, v):
+        """Lo que se dice cuando un agente te ve: si es por el de moto, se nota, que los puntos son del de coche."""
+        if self.p.j.carne_puntos > 0 and self.falta(v) == "moto":
+            return AJ.frase("frases_sin_carne_moto")
+        return tr("Un agente te reconoce: conduces sin carné.")
+
+    def avisar(self, v):
+        """Al arrancar con lo que no puedes llevar, una vez al día por cada carné: qué te falta y dónde se saca."""
+        que = self.falta(v)
+        if que and self._avisado.get(que) != self.p.dia:
+            self._avisado[que] = self.p.dia
+            self.p.decir(AJ.frase("frases_aviso", carne=self.nombre_carne(que)))
 
     def con_licencia(self, ident, armas_d):
         """combate, al detenerte con poca búsqueda: las armas legales con licencia no te las quitan."""
@@ -137,11 +157,22 @@ class Carnes(Subsistema):
         st.intento[que] = p.dia
         preguntas = [x.split("|") for x in AJ.lista("preguntas_conducir") if x.count("|") >= 2]
         _AZAR.shuffle(preguntas)
-        self._preguntar(que, preguntas[:3], 0)
+        self._preguntar(que, preguntas[:3], 0, preguntas[:3])
 
-    def _preguntar(self, que, preguntas, aciertos):
+    def _preguntar(self, que, preguntas, aciertos, serie=None):
         p = self.p
         if not preguntas:
+            if serie and aciertos < len(serie) and simulacros.activo(p):
+                # Se corrige y repite la misma serie sin pagar otra vez ni bloquear el día.
+                self.st().intento.pop(que, None)
+                def repetir():
+                    p.app.cerrar(revision)
+                    self.st().intento[que] = p.dia
+                    self._preguntar(que, serie, 0, serie)
+                revision = Menu(p.app, simulacros.repaso(serie), [
+                    Opcion(tr("Repetir el teórico"), repetir, ayuda=tr("Repite estas preguntas sin volver a pagar. Escape vuelve a la autoescuela."))])
+                p.app.abrir(revision)
+                return
             return self._fin_teorico(que, aciertos)
         texto, buena, *malas = preguntas[0]
         respuestas = [buena] + malas
@@ -150,7 +181,7 @@ class Carnes(Subsistema):
         def responder(r):
             def f():
                 p.app.cerrar(m)
-                self._preguntar(que, preguntas[1:], aciertos + (1 if r == buena else 0))
+                self._preguntar(que, preguntas[1:], aciertos + (1 if r == buena else 0), serie)
             return f
         m = Menu(p.app, texto, [Opcion(r, responder(r), ayuda=tr("Tu respuesta.")) for r in respuestas], escapable=False)
         p.app.abrir(m)

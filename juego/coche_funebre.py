@@ -13,7 +13,9 @@ calle cortada por obras (el GPS te lleva por un desvío), lluvia (hay que ir aú
 por última vez por la casa del difunto (paras un momento y te dan una propina).
 
 La paga depende de llegar a tiempo y de la calma: con el ataúd dentro, cada frenazo, cada segundo por encima de la
-velocidad tranquila, el claxon y cada golpe la bajan; llegar tarde también. Lo que pesa cada cosa depende de la opción
+velocidad tranquila, el claxon y cada golpe la bajan; llegar tarde también. El plazo de cada tramo sale de los metros que
+hay por las calles, con margen para los semáforos, así que se llega a tiempo a la velocidad tranquila, que es también a la
+que va el piloto del GPS en modo normal. Lo que pesa cada cosa depende de la opción
 «Conducir el coche fúnebre» (normal, exigente, sin apurarte o no). Cuenta para el oficio como los demás trabajos con
 vehículo (trabajos.py): los servicios suben de rango y valen para el contrato fijo.
 
@@ -33,7 +35,7 @@ from .trabajos import NOMBRE_TRABAJO
 
 AJ = Ajustes("coche_funebre", {
     "paga": 140, "paga_region": 380, "region_pct": 15, "vel_calma": 12, "vel_lluvia": 9, "radio": 22,
-    "plazo_base": 45, "plazo_metro": 0.12, "misa_seg": 14, "casa_seg": 6,
+    "plazo_base": 60, "plazo_metro": 0.12, "tranquilo_plazo_pct": 150, "misa_seg": 14, "casa_seg": 6,
     "frenazo_resta": 8, "claxon_resta": 6, "golpe_resta": 12, "rapido_resta": 2, "aviso_seg": 6,
     "exigente_pct": 150, "tranquilo_pct": 50, "tarde_pct": 30, "calma_min_pct": 30, "irse_resta": 25,
     "atasco_pct": 20, "obra_pct": 15, "casa_pct": 20, "atasco_seg": 40, "obra_seg": 30, "propina_casa": 40,
@@ -53,6 +55,7 @@ AJ = Ajustes("coche_funebre", {
     "frases_entierro": [tr("Llegáis a {lugar}. Bajan el ataúd de {difunto} entre cuatro y la familia lo sigue a pie, en silencio. Tu parte ha terminado.")],
     "frases_frenazo": [tr("El ataúd se desliza dentro. Detrás, alguien de la familia se lleva la mano a la boca."),
                        tr("Un frenazo con el ataúd dentro. Por el retrovisor ves que la familia se mira.")],
+    "frases_velocidad": [tr("Para que el cortejo no te pierda, no pases de {kmh} kilómetros por hora.")],
     "frases_rapido": [tr("Vas demasiado deprisa: los coches de la familia se quedan atrás. Levanta el pie."),
                       tr("Más despacio: el cortejo te pierde de vista.")],
     "frases_claxon": [tr("¿El claxon, en un entierro? La familia no da crédito."), tr("Suena el claxon del coche fúnebre. Un silencio incómodo detrás.")],
@@ -151,9 +154,41 @@ class CocheFunebre(Subsistema):
 
     def _plazo(self, l):
         p = self.p
-        x, y = p.pos()
-        d = math.hypot(l.x - x, l.y - y) if l.mapa == p.mundo.id else 1500.0 * max(1, p.saltos_por_tierra(p.mundo.id, l.mapa) or 1)
-        return AJ("plazo_base") + d * AJ("plazo_metro") * (AJ("vel_calma") / max(1.0, AJ("vel_lluvia")) if p.lluvia else 1.0)
+        d = self._metros(p.pos(), l) if l.mapa == p.mundo.id else 1500.0 * max(1, p.saltos_por_tierra(p.mundo.id, l.mapa) or 1)
+        return self._holgura() * AJ("plazo_base") + self._segundos(d)
+
+    def _metros(self, desde, l):
+        """Lo que hay por las calles desde un punto hasta delante de ese sitio."""
+        w = self.p.mundo
+        x, y, _ = w.plaza_junto_a(l)
+        puntos = [desde, *[(q[0], q[1]) for q in w.ruta(desde[0], desde[1], x, y)], (x, y)]
+        return sum(math.dist(a, b) for a, b in zip(puntos, puntos[1:]))
+
+    def _holgura(self):
+        """Sin apurarte, los plazos son más largos."""
+        return AJ("tranquilo_plazo_pct") / 100.0 if self.modo() == "tranquilo" else 1.0
+
+    def _segundos(self, metros):
+        """El plazo que dan esos metros, con lluvia más largo, porque hay que ir más despacio."""
+        lluvia = AJ("vel_calma") / max(1.0, AJ("vel_lluvia")) if self.p.lluvia else 1.0
+        return self._holgura() * metros * AJ("plazo_metro") * lluvia
+
+    def _por_el_rodeo(self, w, destino):
+        """Los segundos de más de pasar por w antes de ir al destino: el margen del desvío y lo que alarga el camino."""
+        aqui = self.p.pos()
+        x, y, _ = self.p.mundo.plaza_junto_a(w)
+        return AJ("obra_seg") + self._segundos(max(0.0, self._metros(aqui, w) + self._metros((x, y), destino) - self._metros(aqui, destino)))
+
+    def limite(self):
+        """La velocidad tranquila de ahora: con lluvia, menos."""
+        return AJ("vel_lluvia") if self.p.lluvia else AJ("vel_calma")
+
+    def tope_piloto(self, v):
+        """A lo que va como mucho el piloto del GPS en modo normal con el ataúd dentro, para no bajar la calma; None si da igual."""
+        s = self.s
+        if not self.de_servicio() or s["fase"] == "recoger" or v is not self.p.trabajo.get("veh"):
+            return None
+        return self.limite()
 
     # ------------------------------------------------------------------ empezar y terminar
     def empezar(self, v):
@@ -276,6 +311,7 @@ class CocheFunebre(Subsistema):
         p.decir(AJ.frase("frases_cargado", difunto=s["difunto"], lugar=destino.nombre) + " " + texto)
         if p.lluvia:
             p.decir(AJ.frase("frases_lluvia"))
+        p.decir(AJ.frase("frases_velocidad", kmh=int(round(self.limite() * 3.6))))
         self._quizas_evento()
 
     def _llegar(self):
@@ -385,8 +421,7 @@ class CocheFunebre(Subsistema):
             s["t_golpe"] = s["t"]
             self.falta("golpe")
         s["salud"] = salud
-        limite = AJ("vel_lluvia") if p.lluvia else AJ("vel_calma")
-        if abs(v.vel) > limite + 0.5:
+        if abs(v.vel) > self.limite() + 0.5:
             s["t_rapido"] += dt
             while s["t_rapido"] >= 1.0:
                 s["t_rapido"] -= 1.0
@@ -445,7 +480,7 @@ class CocheFunebre(Subsistema):
         p.son(_son("sonidos_obra") or "lugar_obra", cat="interfaz", vol=0.5)
         s["volver"], s["fase_volver"] = s["lugar"], s["fase"]
         s["fase"], s["lugar"], s["evento"] = "desvio", w, "obra"
-        s["plazo"] += AJ("obra_seg")
+        s["plazo"] += self._por_el_rodeo(w, s["volver"])
         texto = AJ.frase("frases_obra", lugar=w.nombre)
         p.trabajo["texto"] = texto
         p.decir(texto)
@@ -463,7 +498,7 @@ class CocheFunebre(Subsistema):
             hecho[0] = True
             app.cerrar(m)
             s["volver"], s["fase"], s["lugar"], s["evento"] = s["lugar"], "casa", w, "casa"
-            s["plazo"] += AJ("obra_seg")
+            s["plazo"] += self._por_el_rodeo(w, s["volver"])
             p.trabajo["texto"] = AJ.frase("frases_casa_pide", lugar=w.nombre)
             p.gps_a_lugar(w, auto=True, callar=True)
             p.decir(tr("Vamos a la casa, junto a {lugar}.").format(lugar=w.nombre))

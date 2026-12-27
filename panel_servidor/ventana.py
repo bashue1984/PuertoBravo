@@ -8,6 +8,8 @@ Reglas de esta ventana:
   con ``wx.CallAfter``.
 - Las listas y el estado se refrescan solos, pero sin molestar: solo se tocan cuando cambian, se conserva lo elegido y
   no se reescribe el texto que el lector de pantalla está leyendo.
+- Lo que se le hace al servidor en marcha son acciones de ``servidor/acciones.py``, pedidas con ``motor.accion``. Así esta
+  misma ventana vale para un servidor de otro equipo (``ventana_remota``), que solo cambia el motor y poco más.
 - La voz directa se usa solo para lo que el lector no puede saber: que el servidor ha terminado de arrancar o de
   parar y el resultado de una orden que se da con un botón.
 """
@@ -25,7 +27,7 @@ from editor.accesibilidad.dialogos import (confirmar, crear_botonera, elegir_opc
                                            preparar_dialogo)
 from editor.accesibilidad.nombres import crear_campo
 from editor.accesibilidad.teclado import vincular_menu_contextual
-from servidor import copias, enmarcha, opciones
+from servidor import copias, enmarcha, opciones, remota_acceso
 from servidor.idioma import es           # lo que oyen los jugadores va en español: lo traduce el juego de cada uno
 
 from . import CONF, NOMBRE, abierto_sin_activar, carpeta_servidor, ruta_documentacion
@@ -137,7 +139,7 @@ def texto_estado(estado, foto, cfg, local, ultimo_error=""):
 class DialogoCopias(wx.Dialog):
     """Elige qué copia de seguridad restaurar."""
 
-    def __init__(self, padre, lista):
+    def __init__(self, padre, lista, otro_archivo=True):
         super().__init__(padre, title=tr("Restaurar una copia de seguridad"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, name=tr("Restaurar una copia de seguridad"))
         self.lista_copias = list(lista)
         self.otra = None
@@ -151,10 +153,11 @@ class DialogoCopias(wx.Dialog):
         self.con_conf = wx.CheckBox(self, label=tr("Restaurar &también la configuración que va en la copia"), name=tr("Restaurar también la configuración"))
         self.con_conf.SetHelpText(tr("Si lo marcas, servidor.conf se cambia por el que se guardó en la copia. Si no, se queda la configuración de ahora."))
         sizer.Add(self.con_conf, 0, wx.ALL, 6)
-        self.boton_otra = wx.Button(self, label=tr("Elegir &otro archivo..."))
-        self.boton_otra.SetHelpText(tr("Para restaurar una copia que tienes guardada en otra carpeta o en otro disco."))
-        self.boton_otra.Bind(wx.EVT_BUTTON, self._otra)
-        sizer.Add(self.boton_otra, 0, wx.ALL, 6)
+        if otro_archivo:                         # en un servidor remoto solo valen las que tiene él
+            self.boton_otra = wx.Button(self, label=tr("Elegir &otro archivo..."))
+            self.boton_otra.SetHelpText(tr("Para restaurar una copia que tienes guardada en otra carpeta o en otro disco."))
+            self.boton_otra.Bind(wx.EVT_BUTTON, self._otra)
+            sizer.Add(self.boton_otra, 0, wx.ALL, 6)
         sizer.Add(crear_botonera(self, wx.OK | wx.CANCEL, predeterminado=wx.ID_CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
         preparar_dialogo(self, foco_inicial=self.lista)
@@ -173,15 +176,58 @@ class DialogoCopias(wx.Dialog):
         return self.lista_copias[i][0] if i >= 0 else None
 
 
+class DialogoAuditoria(wx.Dialog):
+    """Quién ha hecho qué en el servidor, lo más nuevo primero."""
+
+    def __init__(self, padre, apuntes):
+        titulo = tr("Auditoría del servidor")
+        super().__init__(padre, title=titulo, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, name=titulo)
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        textos = [", ".join(x for x in (a["que"] + ((" " + a["resto"]) if a["resto"] else ""), a["quien"], a["cuando"]) if x) for a in apuntes]
+        _, self.lista = crear_campo(self, tr("&Lo que se ha hecho, lo más nuevo primero:"), wx.ListBox, choices=textos or [tr("Todavía no hay nada apuntado.")],
+                                    style=wx.LB_SINGLE, size=(720, 320), sizer=sizer,
+                                    ayuda=tr("Cada línea dice qué se ha hecho, quién y cuándo. Consola es este mismo equipo; remota web y remota panel, la "
+                                             "administración remota, con el número de su sesión. Nunca lleva claves."))
+        self.lista.SetSelection(0)
+        sizer.Add(crear_botonera(self, wx.CLOSE, predeterminado=wx.ID_CLOSE), 0, wx.ALIGN_RIGHT | wx.ALL, 10)
+        self.SetSizerAndFit(sizer)
+        self.SetEscapeId(wx.ID_CLOSE)
+        self.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
+        preparar_dialogo(self, foco_inicial=self.lista)
+        self.CentreOnParent()
+
+
+def pedir_clave_nueva(padre):
+    """Pide dos veces una clave nueva para la administración remota. None si se cancela o no vale, y entonces ya se ha dicho."""
+    titulo = tr("Clave de la administración remota")
+    clave = pedir_texto(padre, tr("Clave &nueva, de al menos %d letras:") % remota_acceso.MIN_CLAVE, titulo, contrasena=True, max_caracteres=remota_acceso.MAX_CLAVE,
+                        ayuda=tr("Es la que se pide para llevar este servidor desde otro equipo o desde un navegador. Mejor una frase larga que una palabra rara. "
+                                 "No la uses en ningún otro sitio."))
+    if clave is None:
+        return None
+    problema = remota_acceso.problema_de_clave(clave)
+    if problema is None:
+        otra = pedir_texto(padre, tr("Otra &vez la clave, para comprobarla:"), titulo, contrasena=True, max_caracteres=remota_acceso.MAX_CLAVE)
+        if otra is None:
+            return None
+        problema = None if otra == clave else tr("Las dos claves no son iguales.")
+    if problema:
+        mostrar_error(padre, problema + " " + tr("No se ha cambiado nada."), titulo)
+        return None
+    return clave
+
+
 class VentanaPanel(wx.Frame):
+    REMOTA = False                               # VentanaRemota la pone en True: el servidor está en otro equipo
+
     def __init__(self, ruta_conf=None, hablar=True, sin_foco=False):
         super().__init__(None, title=NOMBRE, size=(860, 640), name=NOMBRE)
         self.hablar = hablar
         self._foco_pendiente = bool(sin_foco)    # abierta sin activar: el foco inicial se pone cuando su dueño venga a ella
-        self.motor = Motor(ruta_conf or os.path.join(carpeta_servidor(), CONF), registrar=lambda t: wx.CallAfter(self._linea, t),
-                           avisar=lambda que, dato: wx.CallAfter(self._aviso_motor, que, dato))
+        self.motor = self._crear_motor(ruta_conf, lambda t: wx.CallAfter(self._linea, t), lambda que, dato: wx.CallAfter(self._aviso_motor, que, dato))
         self.cfg, avisos = self.motor.leer_config()
-        self.local = direccion_local()
+        self.local = self._direccion()
+        self.remotas = []                        # las ventanas de servidores remotos abiertas desde esta
         self.jugadores, self.cuentas, self.invitaciones = [], [], []
         self.lineas = []
         self._cerrar_al_parar = False
@@ -201,7 +247,7 @@ class VentanaPanel(wx.Frame):
         self.reloj.Start(1000)
         for a in avisos:
             self._linea(tr("Configuración: ") + a)
-        if not os.path.exists(self.motor.ruta_conf):
+        if self.motor.ruta_conf and not os.path.exists(self.motor.ruta_conf):
             self._linea(tr("Todavía no hay archivo de configuración: se usan los valores de serie. Se crea al guardar la configuración."))
         self.refrescar(todo=True)
         self.Centre()
@@ -213,6 +259,32 @@ class VentanaPanel(wx.Frame):
         else:
             self.estado.SetFocus()
         self.motor.anotar()
+
+    # ------------------------------------------ lo que cambia con un servidor remoto
+    def _crear_motor(self, ruta_conf, registrar, avisar):
+        return Motor(ruta_conf or os.path.join(carpeta_servidor(), CONF), registrar=registrar, avisar=avisar)
+
+    def _direccion(self):
+        return direccion_local()
+
+    def _texto_estado(self):
+        return texto_estado(self.motor.estado, self.motor.foto, self.cfg, self.local, self.motor.ultimo_error)
+
+    def _titulo(self, estado, n):
+        return "%s: %s" % (NOMBRE, {PARADO: "parado", ARRANCANDO: "arrancando", PARANDO: "parando"}.get(estado) or
+                           ("en marcha, %d %s" % (n, "jugador" if n == 1 else "jugadores")))
+
+    def _texto_parado(self):
+        return tr("El servidor está parado: arráncalo con F5 para poder hacer eso.")
+
+    def _irse(self):
+        """Cierra la ventana del todo, y con ella las de los servidores remotos: si no, el programa seguiría abierto."""
+        self.reloj.Stop()
+        for v in self.remotas:
+            if v:
+                v.cerrar()
+        enmarcha.quitar()
+        self.Destroy()
 
     def _al_activar(self, evento):
         evento.Skip()
@@ -229,13 +301,25 @@ class VentanaPanel(wx.Frame):
     def _menus(self):
         barra = wx.MenuBar()
         m = wx.Menu()
-        self.m_arrancar = self._item(m, tr("&Arrancar\tF5"), tr("Pone el servidor en marcha."), self.arrancar)
+        if self.REMOTA:
+            self.m_arrancar = self._item(m, tr("&Conectar\tF5"), tr("Se conecta con el servidor remoto."), self.arrancar)
+        else:
+            self.m_arrancar = self._item(m, tr("&Arrancar\tF5"), tr("Pone el servidor en marcha."), self.arrancar)
         self.m_parar = self._item(m, tr("&Parar\tShift+F5"), tr("Avisa a los jugadores, lo guarda todo y para el servidor."), self.parar)
         self.m_reiniciar = self._item(m, tr("&Reiniciar\tCtrl+F5"), tr("Para el servidor y lo vuelve a arrancar: así valen los cambios que piden reinicio."), self.reiniciar)
         m.AppendSeparator()
-        self._item(m, tr("&Configuración...\tCtrl+P"), tr("Todas las opciones del servidor, por pestañas."), self.configurar)
+        self._item(m, tr("Con&figuración...\tCtrl+P") if self.REMOTA else tr("&Configuración...\tCtrl+P"), tr("Todas las opciones del servidor, por pestañas."), self.configurar)
+        self._item(m, tr("Cla&ve de la administración remota..."), tr("Pone o cambia la clave que se pide para llevar este servidor desde otro equipo o desde un "
+                   "navegador. Se enciende en Configuración, pestaña Administración remota."), self.clave_remota)
+        self._item(m, tr("Ver la a&uditoría..."), tr("Quién ha cambiado algo en el servidor, y cuándo."), self.auditoria)
+        if not self.REMOTA:
+            m.AppendSeparator()
+            self._item(m, tr("Con&ectar con un servidor remoto...\tCtrl+T"), tr("Lleva desde aquí un servidor que está en otro equipo, en otra ventana como esta."), self.conectar_remoto)
         m.AppendSeparator()
-        self._item(m, tr("&Salir\tCtrl+Q"), tr("Cierra el panel. Si el servidor está en marcha, lo para antes."), lambda: self.Close())
+        if self.REMOTA:
+            self._item(m, tr("&Desconectar y cerrar la ventana\tCtrl+Q"), tr("Cierra esta ventana. El servidor sigue en marcha."), lambda: self.Close())
+        else:
+            self._item(m, tr("&Salir\tCtrl+Q"), tr("Cierra el panel. Si el servidor está en marcha, lo para antes."), lambda: self.Close())
         barra.Append(m, tr("&Servidor"))
         m = wx.Menu()
         self.m_anuncio = self._item(m, tr("&Anuncio a todos...\tCtrl+N"), tr("Dice algo a todos los jugadores que están dentro."), self.anuncio)
@@ -243,8 +327,10 @@ class VentanaPanel(wx.Frame):
         self.m_expulsar = self._item(m, tr("&Expulsar al jugador elegido...\tCtrl+E"), tr("Saca del servidor al jugador elegido. Puede volver a entrar."), self.expulsar)
         self.m_invitar = self._item(m, tr("Crear una &invitación\tCtrl+I"), tr("Crea un código de invitación de un solo uso y lo copia al portapapeles."), self.invitar)
         self.m_mensaje = self._item(m, tr("Mensaje del &día...\tCtrl+D"), tr("Cambia el aviso que oye cada jugador al entrar."), self.mensaje_dia)
-        self.m_router = self._item(m, tr("Abrir el puerto en el &router con UPnP"), tr("Pide al router de tu casa que abra el puerto del servidor, para que entren desde fuera. "
-                                   "Se cierra al parar el servidor. No todos los routers lo permiten."), self.abrir_router)
+        self.m_router = None
+        if not self.REMOTA:
+            self.m_router = self._item(m, tr("Abrir el puerto en el &router con UPnP"), tr("Pide al router de tu casa que abra el puerto del servidor, para que entren desde fuera. "
+                                       "Se cierra al parar el servidor. No todos los routers lo permiten."), self.abrir_router)
         self.m_orden = self._item(m, tr("Escribir una &orden...\tCtrl+O"), tr("Lleva el foco al campo de órdenes, en la pestaña Registro."), self.ir_a_orden)
         m.AppendSeparator()
         self._item(m, tr("Ac&tualizar las listas\tF6"), tr("Vuelve a leer el estado, los jugadores, las cuentas y las invitaciones."), lambda: self.refrescar(todo=True, forzar=True))
@@ -254,8 +340,9 @@ class VentanaPanel(wx.Frame):
         self._item(m, tr("&Copia de seguridad ahora\tCtrl+B"), tr("Hace una copia de seguridad de los datos en la carpeta copias."), self.copia)
         self._item(m, tr("&Restaurar una copia...\tCtrl+R"), tr("Deja los datos como estaban en una copia de seguridad. Hay que parar el servidor."), self.restaurar)
         m.AppendSeparator()
-        self._item(m, tr("Abrir la carpeta de &datos"), tr("Abre en el Explorador la carpeta donde se guarda todo."), self.abrir_datos)
-        self._item(m, tr("Abrir la carpeta de las c&opias"), tr("Abre en el Explorador la carpeta de las copias de seguridad."), self.abrir_copias)
+        if not self.REMOTA:
+            self._item(m, tr("Abrir la carpeta de &datos"), tr("Abre en el Explorador la carpeta donde se guarda todo."), self.abrir_datos)
+            self._item(m, tr("Abrir la carpeta de las c&opias"), tr("Abre en el Explorador la carpeta de las copias de seguridad."), self.abrir_copias)
         self._item(m, tr("Guardar el registro en un arc&hivo...\tCtrl+G"), tr("Guarda en un archivo de texto lo que hay en el registro."), self.guardar_registro)
         barra.Append(m, tr("&Datos"))
         m = wx.Menu()
@@ -300,7 +387,10 @@ class VentanaPanel(wx.Frame):
         col.Detach(self.estado)
         col.Add(self.estado, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_arrancar = self._boton(p, fila, tr("&Arrancar"), tr("Pone el servidor en marcha. También con F5."), self.arrancar)
+        if self.REMOTA:
+            self.b_arrancar = self._boton(p, fila, tr("C&onectar"), tr("Se conecta con el servidor remoto. También con F5."), self.arrancar)
+        else:
+            self.b_arrancar = self._boton(p, fila, tr("&Arrancar"), tr("Pone el servidor en marcha. También con F5."), self.arrancar)
         self.b_parar = self._boton(p, fila, tr("&Parar"), tr("Avisa a los jugadores, lo guarda todo y para el servidor. También con Mayúsculas+F5."), self.parar)
         self.b_reiniciar = self._boton(p, fila, tr("&Reiniciar"), tr("Para el servidor y lo vuelve a arrancar. También con Control+F5."), self.reiniciar)
         self.b_copiar = self._boton(p, fila, tr("&Copiar la dirección"), tr("Copia al portapapeles la dirección de este servidor en tu red, para dársela a quien juegue en tu misma casa."), self.copiar_direccion)
@@ -332,6 +422,7 @@ class VentanaPanel(wx.Frame):
         self.b_c_perdonar = self._boton(p, fila, tr("&Perdonar el veto"), tr("La cuenta elegida puede volver a entrar."), self.perdonar)
         self.b_c_admin = self._boton(p, fila, tr("Hacer &administrador"), tr("La cuenta elegida pasa a administrar el servidor."), lambda: self.hacer_admin(de_cuentas=True))
         self.b_c_quitar = self._boton(p, fila, tr("&Quitar la administración"), tr("La cuenta elegida deja de administrar el servidor."), self.quitar_admin)
+        self.b_c_renombrar = self._boton(p, fila, tr("Cambiar el &nombre..."), tr("Le cambia el nombre a la cuenta elegida, sin que pierda nada."), self.renombrar)
         self.b_c_borrar = self._boton(p, fila, tr("&Borrar la cuenta..."), tr("Borra la cuenta elegida con su personaje, sus propiedades y su sitio en la banda. No se puede deshacer."), self.borrar_cuenta)
         self.b_c_actualizar = self._boton(p, fila, tr("Ac&tualizar"), tr("Vuelve a leer la lista de cuentas. También con F6."), lambda: self.refrescar(todo=True, forzar=True))
         col.Add(fila, 0, wx.ALL, 2)
@@ -452,9 +543,7 @@ class VentanaPanel(wx.Frame):
             self._cerrar_router(esperar=self._cerrar_al_parar)     # al cerrar el panel, antes de irse
             despues, self._tras_parar = self._tras_parar, None
             if self._cerrar_al_parar:
-                self.reloj.Stop()
-                enmarcha.quitar()
-                self.Destroy()
+                self._irse()
             elif self._reiniciar_al_parar:
                 self._reiniciar_al_parar = False
                 self.arrancar()
@@ -483,11 +572,9 @@ class VentanaPanel(wx.Frame):
         if estado == PARADO and not self._cerrar_al_parar and self.motor.orden_pendiente() == "actualizar":
             # La actualización del juego pide paso y el servidor está parado: el panel se cierra sin más.
             self._cerrar_al_parar = True
-            self.reloj.Stop()
-            enmarcha.quitar()
-            self.Destroy()
+            self._irse()
             return
-        texto = texto_estado(estado, foto, self.cfg, self.local, self.motor.ultimo_error)
+        texto = self._texto_estado()
         actual = self.estado.GetValue().replace("\r\n", "\n")
         if texto != actual:
             # Mientras se está leyendo el estado no se reescribe solo porque haya pasado otro minuto (la primera línea):
@@ -501,12 +588,12 @@ class VentanaPanel(wx.Frame):
         antes = [g["cuenta"] for g in self.jugadores]
         self.jugadores = gente
         self._poner_lista(self.lista_jugadores, [texto_jugador(g) for g in gente], [g["cuenta"] for g in gente], antes)
-        self.SetTitle("%s: %s" % (NOMBRE, {PARADO: "parado", ARRANCANDO: "arrancando", PARANDO: "parando"}.get(estado) or
-                                  ("en marcha, %d %s" % (len(gente), "jugador" if len(gente) == 1 else "jugadores"))))
+        self.SetTitle(self._titulo(estado, len(gente)))
         for control, vale in ((self.m_arrancar, estado == PARADO), (self.m_parar, en_marcha), (self.m_reiniciar, en_marcha), (self.m_anuncio, en_marcha),
                               (self.m_privado, en_marcha), (self.m_expulsar, en_marcha), (self.m_invitar, en_marcha), (self.m_mensaje, en_marcha),
                               (self.m_guardar, en_marcha), (self.m_router, en_marcha)):
-            control.Enable(vale)
+            if control is not None:                            # el router es el de aquí: con un servidor remoto no está
+                control.Enable(vale)
         for boton, vale in ((self.b_arrancar, estado == PARADO), (self.b_parar, en_marcha), (self.b_reiniciar, en_marcha)):
             if boton.IsEnabled() != vale:
                 if not vale and boton.HasFocus():              # el foco no se queda en un botón apagado
@@ -519,12 +606,12 @@ class VentanaPanel(wx.Frame):
             self._poner_lista(self.lista_cuentas, [], [], [])
             self._poner_lista(self.lista_invitaciones, [], [], [])
         elif todo or antes != [g["cuenta"] for g in gente]:      # ha entrado o salido alguien: puede haber cuentas nuevas
-            self.motor.pedir(lambda srv: (srv.lista_cuentas(), srv.lista_invitaciones()), lambda r, error: wx.CallAfter(self._poner_cuentas, r, error))
+            self.motor.accion("listas", {}, lambda r, error: wx.CallAfter(self._poner_cuentas, r, error), sola=True)
 
     def _poner_cuentas(self, r, error):
         if error or r is None or not self:
             return
-        cuentas, invitaciones = r
+        cuentas, invitaciones = r["datos"]["cuentas"], r["datos"]["invitaciones"]
         antes = [c["id"] for c in self.cuentas]
         self.cuentas = cuentas
         self._poner_lista(self.lista_cuentas, [texto_cuenta(c) for c in cuentas], [c["id"] for c in cuentas], antes)
@@ -537,13 +624,13 @@ class VentanaPanel(wx.Frame):
         if self.motor.estado != EN_MARCHA:
             self._poner_social(None, "parado")
             return
-        self.motor.pedir(lambda srv: srv.social_panel() if hasattr(srv, "social_panel") else None, lambda r, error: wx.CallAfter(self._poner_social, r, error))
+        self.motor.accion("calle", {}, lambda r, error: wx.CallAfter(self._poner_social, r and r["datos"], error), sola=True)
 
     def _poner_social(self, r, error):
         if not self:
             return
         if error or not r:
-            r = {"estado": tr("El servidor está parado.") if error == "parado" else "", "sucesos": [], "notas": [], "productos": []}
+            r = {"estado": (tr("No hay conexión con el servidor.") if self.REMOTA else tr("El servidor está parado.")) if error == "parado" else "", "sucesos": [], "notas": [], "productos": []}
         if self.so_estado.GetValue().replace("\r\n", "\n") != r["estado"] and not self.so_estado.HasFocus():
             self.so_estado.SetValue(r["estado"])
         antes = [x["id"] for x in self.so_sucesos]
@@ -557,14 +644,14 @@ class VentanaPanel(wx.Frame):
                           [x["id"] for x in self.so_notas], antes)
         self.so_productos = r["productos"]
 
-    def _social(self, funcion):
-        """Hace algo de la calle y la temporada en el hilo del servidor; dice el resultado y pone la pestaña al día."""
+    def _social(self, nombre, **datos):
+        """Hace algo de la calle y la temporada; dice el resultado y pone la pestaña al día."""
         if not self._necesita_marcha():
             return
 
         def hecho(r, error):
-            wx.CallAfter(self._social_hecho, r, error)
-        self.motor.pedir(funcion, hecho)
+            wx.CallAfter(self._social_hecho, r and r["texto"], error)
+        self.motor.accion(nombre, {k: v for k, v in datos.items() if v is not None}, hecho)
 
     def _social_hecho(self, r, error):
         if not self:
@@ -597,7 +684,7 @@ class VentanaPanel(wx.Frame):
         minutos = self._minutos(s)
         if minutos is False:
             return
-        self._social(lambda srv: srv.social_lanzar(s["id"], minutos))
+        self._social("suceso_lanzar", suceso=s["id"], minutos=minutos)
 
     def programar_suceso(self):
         s = self._suceso_elegido()
@@ -610,14 +697,14 @@ class VentanaPanel(wx.Frame):
         minutos = self._minutos(s)
         if minutos is False:
             return
-        self._social(lambda srv: srv.social_programar(s["id"], hora.strip(), minutos))
+        self._social("suceso_programar", suceso=s["id"], hora=hora.strip(), minutos=minutos)
 
     def terminar_suceso(self):
         if not self._necesita_marcha():
             return
         if confirmar(self, tr("¿Acabar ya el suceso de temporada que está en marcha? Se anuncia a todos cómo ha ido."), tr("Terminar el suceso")) != wx.ID_YES:
             return
-        self._social(lambda srv: srv.social_terminar())
+        self._social("suceso_terminar")
 
     def borrar_nota(self):
         i = self.lista_notas.GetSelection()
@@ -625,14 +712,14 @@ class VentanaPanel(wx.Frame):
             self.decir(tr("Elige antes una nota en la lista.") if self.so_notas else tr("No hay ninguna nota."))
             return
         ident = self.so_notas[i]["id"]
-        self._social(lambda srv: tr("Notas borradas: %d.") % srv.social_borrar_notas(str(ident)))
+        self._social("nota_borrar", nota=ident)
 
     def borrar_notas(self):
         if not self._necesita_marcha():
             return
         if confirmar(self, tr("¿Borrar todas las notas de los jugadores? No se puede deshacer."), tr("Borrar todas las notas"), peligroso=True) != wx.ID_YES:
             return
-        self._social(lambda srv: tr("Notas borradas: %d.") % srv.social_borrar_notas("todas"))
+        self._social("notas_borrar")
 
     def ajustar_precio(self):
         if not self._necesita_marcha():
@@ -650,12 +737,12 @@ class VentanaPanel(wx.Frame):
         if not t or not t.strip().isdigit():
             return
         pct = int(t.strip())
-        self._social(lambda srv: tr("Precio cambiado.") if srv.social_fijar_precio(x["id"], pct) else tr("No hay ningún producto con ese identificador."))
+        self._social("precio", producto=x["id"], pct=pct)
 
     def leer_boletin(self):
         if not self._necesita_marcha():
             return
-        self._social(lambda srv: srv._so_boletin_texto(srv.social_boletin()) or tr("No hay productos en el mercado."))
+        self._social("boletin")
 
     # --------------------------------------------------------- arrancar y parar
     def arrancar(self):
@@ -685,9 +772,7 @@ class VentanaPanel(wx.Frame):
 
     def _al_cerrar(self, evento):
         if self.motor.estado == PARADO:
-            self.reloj.Stop()
-            enmarcha.quitar()
-            self.Destroy()
+            self._irse()
             return
         if evento.CanVeto() and not self._cerrar_al_parar:
             n = len(self.jugadores)
@@ -704,12 +789,17 @@ class VentanaPanel(wx.Frame):
             evento.Veto()                                      # se cierra sola en cuanto el servidor termina de guardar
         else:                                                  # Windows se apaga: no hay más remedio que esperar aquí
             self.motor.esperar_parado(15)
-            enmarcha.quitar()
-            self.Destroy()
+            self._irse()
 
     # ---------------------------------------------------------------- órdenes
+    def _accion(self, nombre, tras=None, callar=False, **datos):
+        """Pide una acción de servidor/acciones.py. La respuesta llega luego: se dice y, si se pide, se hace algo con ella."""
+        def al_terminar(r, error):
+            wx.CallAfter(self._respuesta, nombre, r, error, tras, callar)
+        self.motor.accion(nombre, datos, al_terminar)
+
     def _orden(self, texto, tras=None, callar=False):
-        """Manda una orden al servidor. La respuesta llega luego: se dice y, si se pide, se hace algo con ella."""
+        """Manda al servidor una orden escrita. La respuesta llega luego: se dice y, si se pide, se hace algo con ella."""
         def al_terminar(r, error):
             wx.CallAfter(self._respuesta, texto, r, error, tras, callar)
         self.motor.orden(texto, al_terminar)                   # si está parado, la respuesta lo dice
@@ -718,21 +808,21 @@ class VentanaPanel(wx.Frame):
         if not self:
             return
         if error == "parado":
-            self.decir(tr("El servidor está parado: arráncalo con F5 para poder hacer eso."))
+            self.decir(self._texto_parado())
             return
         if error:
             self.decir(tr("No se ha podido hacer: ") + error)
             return
         if not callar:
-            self.decir(str(r))
+            self.decir(r["texto"] if isinstance(r, dict) else str(r))
         if tras is not None:
-            tras(str(r))
+            tras(r)
         self.refrescar(todo=True, forzar=True)
 
     def _necesita_marcha(self):
         if self.motor.estado == EN_MARCHA:
             return True
-        self.decir(tr("El servidor está parado: arráncalo con F5 para poder hacer eso."))
+        self.decir(self._texto_parado())
         return False
 
     def _jugador(self):
@@ -758,7 +848,7 @@ class VentanaPanel(wx.Frame):
         t = pedir_texto(self, tr("&Anuncio para todos los jugadores:"), tr("Anuncio a todos"), max_caracteres=300,
                         ayuda=tr("Lo oirán todos los que están dentro ahora mismo, con «Aviso del servidor» delante."))
         if t and t.strip():
-            self._orden(tr("aviso ") + " ".join(t.split()))
+            self._accion("aviso", texto=" ".join(t.split()))
 
     def mensaje_privado(self):
         if not self._necesita_marcha():
@@ -768,7 +858,7 @@ class VentanaPanel(wx.Frame):
             return
         t = pedir_texto(self, tr("&Mensaje para %s:") % g["nombre"], tr("Mensaje a un jugador"), max_caracteres=300, ayuda=tr("Solo lo oirá ese jugador."))
         if t and t.strip():
-            self._orden(tr("decir %s: %s") % (g["nombre"], " ".join(t.split())))
+            self._accion("decir", cuenta=g["cuenta"], texto=" ".join(t.split()))
 
     def expulsar(self):
         if not self._necesita_marcha():
@@ -780,8 +870,7 @@ class VentanaPanel(wx.Frame):
                              ayuda=tr("Se le saca del servidor, pero puede volver a entrar. Deja el motivo vacío si no quieres decirle nada. Cancelar no le expulsa."))
         if motivo is None:
             return
-        motivo = " ".join(motivo.replace(":", ",").split())
-        self._orden(tr("expulsar %s%s") % (g["nombre"], (": " + motivo) if motivo else ""))
+        self._accion("expulsar", cuenta=g["cuenta"], motivo=" ".join(motivo.split()))
 
     def vetar(self, de_cuentas=False):
         if not self._necesita_marcha():
@@ -791,14 +880,14 @@ class VentanaPanel(wx.Frame):
             return
         if elegir_opcion(self, tr("%s no podrá volver a entrar en este servidor hasta que le perdones el veto, en la pestaña Cuentas. Si está dentro, se le saca ahora.") % g["nombre"],
                          tr("Vetar a ") + g["nombre"], [tr("&Vetar"), tr("&No vetar")]) == 0:
-            self._orden(tr("vetar ") + g["nombre"])
+            self._accion("vetar", cuenta=g["id"] if de_cuentas else g["cuenta"])
 
     def perdonar(self):
         if not self._necesita_marcha():
             return
         c = self._cuenta()
         if c is not None:
-            self._orden(tr("perdonar ") + c["nombre"])
+            self._accion("perdonar", cuenta=c["id"])
 
     def hacer_admin(self, de_cuentas=False):
         if not self._necesita_marcha():
@@ -808,14 +897,25 @@ class VentanaPanel(wx.Frame):
             return
         if elegir_opcion(self, tr("%s podrá dar órdenes al servidor desde el chat del juego: expulsar, vetar, avisar, crear invitaciones y apagarlo.") % g["nombre"],
                          tr("Hacer administrador a ") + g["nombre"], [tr("&Hacer administrador"), tr("&No hacerlo")]) == 0:
-            self._orden(tr("admin ") + g["nombre"])
+            self._accion("administrador", cuenta=g["id"] if de_cuentas else g["cuenta"], poner=True)
 
     def quitar_admin(self):
         if not self._necesita_marcha():
             return
         c = self._cuenta()
         if c is not None:
-            self._orden(tr("quitaradmin ") + c["nombre"])
+            self._accion("administrador", cuenta=c["id"], poner=False)
+
+    def renombrar(self):
+        if not self._necesita_marcha():
+            return
+        c = self._cuenta()
+        if c is None:
+            return
+        t = pedir_texto(self, tr("Nombre &nuevo para %s:") % c["nombre"], tr("Cambiar el nombre a ") + c["nombre"], valor=c["nombre"], max_caracteres=24,
+                        ayuda=tr("No pierde nada de lo que tiene. Si está dentro, tiene que volver a entrar. No puede llevar dos puntos."))
+        if t and t.strip() and t.strip() != c["nombre"]:
+            self._accion("renombrar", cuenta=c["id"], nuevo=" ".join(t.split()))
 
     def borrar_cuenta(self):
         if not self._necesita_marcha():
@@ -826,18 +926,18 @@ class VentanaPanel(wx.Frame):
         if elegir_opcion(self, tr("Se va a borrar la cuenta de %s con su personaje, sus casas y negocios y su sitio en la banda. No se puede deshacer.\n\n"
                                "Si esa persona vuelve a entrar, empezará de cero. Para que no vuelva, lo que hay que hacer es vetarla.") % c["nombre"],
                          tr("Borrar la cuenta de ") + c["nombre"], [tr("&Borrar la cuenta"), tr("&No borrarla")]) == 0:
-            self._orden(tr("borrarcuenta ") + c["nombre"])
+            self._accion("borrar_cuenta", cuenta=c["id"])
 
     def invitar(self):
         if not self._necesita_marcha():
             return
 
         def tras(respuesta):
-            codigo = respuesta.rsplit(":", 1)[-1].strip()
+            codigo = respuesta["datos"]["codigo"]
             self._al_portapapeles(codigo)
             mostrar_mensaje(self, tr("Código de invitación, de un solo uso:\n%s\n\nYa está copiado en el portapapeles: pégalo en un mensaje para quien quieras invitar.\n"
                                   "Solo hace falta si la entrada del servidor es por invitación; se elige en Configuración, pestaña Acceso y administración.") % codigo, tr("Invitación creada"))
-        self._orden("invitar", tras=tras)
+        self._accion("invitar", tras=tras)
 
     def _invitacion(self):
         i = self.lista_invitaciones.GetSelection()
@@ -861,10 +961,10 @@ class VentanaPanel(wx.Frame):
         if i["usada"]:
             self.decir(tr("Esa invitación ya la ha usado alguien: no hay nada que anular."))
             return
-        self._orden(tr("anular ") + i["codigo"])
+        self._accion("anular_invitacion", codigo=i["codigo"])
 
     def mensaje_dia(self):
-        actual = str(self.cfg.get("mensaje_dia", ""))
+        actual = str((self.motor.foto or {}).get("mensaje_dia", self.cfg.get("mensaje_dia", "")))
         t = pedir_texto(self, tr("Mensaje del &día, el aviso que oye cada jugador al entrar. Vacío, ninguno:"), tr("Mensaje del día"), valor=actual, max_caracteres=300,
                         ayuda=tr("Se guarda en la configuración y, si el servidor está en marcha, lo oyen también los que están dentro."))
         if t is None:
@@ -874,9 +974,10 @@ class VentanaPanel(wx.Frame):
             mostrar_error(self, tr("El mensaje del día ") + error + ".")
             return
         self.cfg["mensaje_dia"] = valor
-        self._guardar_config(self.cfg, preguntar_reinicio=False)
         if self.motor.estado == EN_MARCHA:
-            self._orden(tr("mensaje ") + valor, callar=True)
+            self._accion("mensaje_dia", texto=valor)           # lo dice a los que están dentro y lo guarda en servidor.conf
+            return
+        self._guardar_config(self.cfg, preguntar_reinicio=False)
         self.decir(tr("Mensaje del día cambiado y guardado.") if valor else tr("Mensaje del día quitado."))
 
     def ir_a_orden(self):
@@ -901,7 +1002,7 @@ class VentanaPanel(wx.Frame):
 
     def guardar_ahora(self):
         if self._necesita_marcha():
-            self._orden("guardar")
+            self._accion("guardar")
 
     # ------------------------------------------------------------ portapapeles
     def _al_portapapeles(self, texto):
@@ -994,7 +1095,40 @@ class VentanaPanel(wx.Frame):
             return None
         return self._menu_de(((tr("&Vetar..."), lambda: self.vetar(de_cuentas=True)), (tr("&Perdonar el veto"), self.perdonar),
                               (tr("Hacer &administrador"), lambda: self.hacer_admin(de_cuentas=True)), (tr("&Quitar la administración"), self.quitar_admin),
+                              (tr("Cambiar el &nombre..."), self.renombrar),
                               (tr("&Borrar la cuenta..."), self.borrar_cuenta)))
+
+    # ------------------------------------------------------ administración remota
+    def clave_remota(self):
+        """Pone la clave con la que se entra en la administración remota de este servidor, esté parado o en marcha."""
+        clave = pedir_clave_nueva(self)
+        if clave is None:
+            return
+        cfg = self.motor.leer_config()[0]
+        encendida = cfg["remota"] == "si"
+
+        def hecho(r, error):
+            if error:
+                mostrar_error(self, tr("No se ha podido guardar la clave.\n%s") % error, tr("Clave de la administración remota"))
+                return
+            self.decir(tr("Clave de la administración remota puesta.") + " " + (
+                tr("Vale desde ahora.") if encendida else tr("La administración remota está apagada: se enciende en Configuración, con Control+P, pestaña Administración remota.")))
+        self._en_segundo_plano(lambda: remota_acceso.poner(self.motor.carpeta_datos(cfg), clave), hecho)
+
+    def auditoria(self):
+        if self._necesita_marcha():
+            self._accion("auditoria", tras=self._ver_auditoria, callar=True, cuantas=500)
+
+    def _ver_auditoria(self, r):
+        dlg = DialogoAuditoria(self, r["datos"])
+        dlg.ShowModal()
+        dlg.Destroy()
+
+    def conectar_remoto(self):
+        from .ventana_remota import conectar                   # aquí, porque esa ventana hereda de esta
+        v = conectar(self)
+        if v is not None:
+            self.remotas = [x for x in self.remotas if x] + [v]
 
     # ----------------------------------------------------------- configuración
     def configurar(self):
@@ -1063,7 +1197,7 @@ class VentanaPanel(wx.Frame):
 
     def copia(self):
         if self.motor.estado == EN_MARCHA:
-            self._orden("copia")
+            self._accion("copia")
         elif self.motor.estado == PARADO:
             if not os.path.exists(os.path.join(self.motor.carpeta_datos(), copias.BASE)):
                 self.decir(tr("Todavía no hay datos que copiar: el servidor no ha arrancado nunca con esta carpeta de datos."))
@@ -1170,6 +1304,7 @@ F5: arrancar el servidor.
 Mayúsculas+F5: parar el servidor.
 Control+F5: reiniciar el servidor.
 Control+P: configuración.
+Control+T: conectar con un servidor remoto.
 Control+Q: salir.
 
 Control+N: anuncio a todos los jugadores.

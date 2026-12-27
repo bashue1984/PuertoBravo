@@ -15,7 +15,7 @@ from . import misiones_seguimiento as S
 from . import trucos_policia as P
 from . import trucos_robo as T
 from . import vehiculos_delincuentes as V
-from . import vigilancia_limpieza as L
+from . import vigilancia_limpieza as L, retransmisiones
 
 MAX_DISPOSITIVOS = 128
 MAX_NPC = 32
@@ -294,6 +294,8 @@ def _despierto(p, q):
 def plantar_npc(p, autor, o):
     if autor is p.j or not _despierto(p, autor) or not _valido(p, o) or autor is o:
         return None
+    if (o is p.j or o is p.j.veh) and retransmisiones.bajo_techo(p):
+        return None
     if not _acceso(p, autor, A.posicion(p, o)):
         return None
     if sum(r['estado'] == 'activo' and r.get('propietario') != 'jugador' for r in _filas(p)) >= MAX_NPC:
@@ -352,8 +354,13 @@ def _automaticos(p):
                 break
 
 
-def _cercanos(p, xyz):
-    return [q for q in [p.j] + list(N.actores(p)) if math.dist(A.posicion(p, q), xyz[:3]) <= RADIO]
+def _cercanos(p, xyz, portador=None):
+    actores = list(N.actores(p))
+    # Un rastreador que ya llevas encima sigue contigo aunque entres en un local.
+    if (not retransmisiones.bajo_techo(p) or portador is p.j
+            or portador is not None and portador is p.j.veh):
+        actores.insert(0, p.j)
+    return [q for q in actores if math.dist(A.posicion(p, q), xyz[:3]) <= RADIO]
 
 
 def _informe(p, r, reloj):
@@ -370,7 +377,7 @@ def _informe(p, r, reloj):
                             reloj=reloj, falso=True, sujeto=r.get('falso_sujeto'))
         return
     servicio = r.get('servicio')
-    cerca = _cercanos(p, xyz)
+    cerca = _cercanos(p, xyz, portador=o)
     elegido = None
     if servicio == 'policia':
         elegido = next((q for q in cerca if _buscado(p, q)), None)

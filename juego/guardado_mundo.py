@@ -1,6 +1,6 @@
 """Orquesta la preparación del mundo antes de serializar una partida."""
 from . import trucos_ferrocarril, trucos_policia, trucos_conflictos, trucos_armas
-from . import posesion_estado as PE
+from . import posesion_estado as PE, sistemas
 from . import riesgos_persistentes, sucesion_laboral, familia_cuidados, guerras_persistentes
 
 
@@ -20,11 +20,12 @@ def preparar(p):
 
 def jugador(p, px, py):
     """La ficha del alma y sus acompañantes se guarda desde su propia localidad."""
+    if not p.sis.posesion.vista_remota():
+        p.j.guardaespaldas = sistemas.aliados_apuntar(p)
     j = p.j.a_dict()
     j["x"], j["y"] = px, py
     j["mapa"] = p.mundo.id
     if p.mundo.tipo == "recinto":
         j["mapa"], j["x"], j["y"] = p.vuelta_arena()
-    j["guardaespaldas"] = sum(1 for q in p.personas if q.tipo == "aliado" and not q.muerto and not getattr(q, "de_banda", False))
     p.sis.posesion.guardar_vista(j)
     return j

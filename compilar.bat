@@ -133,7 +133,15 @@ copy /y "data\phonon\LICENCIA.txt" "%D%\LICENCIA_Phonon_Gradium.txt" >nul
 rem La licencia del juego y la de cada parte de terceros van siempre con el juego (issue 128)
 copy /y "LICENSE" "%D%\LICENSE.txt" >nul
 copy /y "LICENCIAS.md" "%D%\LICENCIAS.txt" >nul
-xcopy /e /i /y /q "data\sonidos" "%D%\data\sonidos" >nul
+rem Las sustituciones de cada pack solo se leen en la copia de quien juega.
+for %%P in (sonidos sonidos\player) do if exist "data\%%P\" (
+    "%SystemRoot%\System32\robocopy.exe" "data\%%P" "%D%\data\%%P" /e /xd player /xf player /r:2 /w:1 >nul
+    if errorlevel 8 (
+        echo ERROR: no se pudieron copiar los sonidos.
+        if not defined PUERTOBRAVO_SIN_PAUSA pause
+        exit /b 1
+    )
+)
 xcopy /e /i /y /q "data\musica" "%D%\data\musica" >nul
 xcopy /i /y /q "data\radio\*.*" "%D%\data\radio" >nul
 if not exist "%D%\data\config" mkdir "%D%\data\config"
@@ -156,6 +164,8 @@ if exist "data\mods\new_calder.json" copy /y "data\mods\new_calder.json" "%D%\da
 if exist "data\mods\tierra_mansa.json" copy /y "data\mods\tierra_mansa.json" "%D%\data\mods" >nul
 if exist "data\mods\new_calder_interiores.json" copy /y "data\mods\new_calder_interiores.json" "%D%\data\mods" >nul
 if exist "data\mods\puerto_de_las_campanas.json" copy /y "data\mods\puerto_de_las_campanas.json" "%D%\data\mods" >nul
+if exist "data\mods\san_damian.json" copy /y "data\mods\san_damian.json" "%D%\data\mods" >nul
+if exist "data\mods\nadie_salio_del_muelle.json" copy /y "data\mods\nadie_salio_del_muelle.json" "%D%\data\mods" >nul
 rem La version de los LEEME sale de juego\__init__.py (VERSION)
 ".venv\Scripts\python.exe" herramientas\poner_version.py
 if exist "LEEME.txt" copy /y "LEEME.txt" "%D%\LEEME.txt" >nul

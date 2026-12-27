@@ -28,7 +28,8 @@ import math
 import random
 
 from . import gente as G
-from .ajustes import Ajustes
+from . import identidad_prision as IP
+from .ajustes import Ajustes, quien_es
 
 AJ = Ajustes("justicia", {
     # la causa y la fianza
@@ -270,7 +271,6 @@ def activo(p):
 
 
 def hueco(texto, **kw):
-    from .ajustes import quien_es
     for k, v in kw.items():
         texto = texto.replace("{" + k + "}", str(v))
     return quien_es(texto)
@@ -294,6 +294,10 @@ def lista_txt(cosas):
 
 def preso_def(ident):
     return next((x for x in PRESOS if x["id"] == ident), None)
+
+
+def preso_actual(p, ident):
+    return IP.ficha(p, preso_def(ident))
 
 
 def banda_def(ident):
@@ -727,6 +731,7 @@ class Justicia:
         d["preso"] = {"desde": self.dia, "dias": int(dias), "preventiva": bool(preventiva), "conducta": AJ("conducta_inicial"), "redimidos": 0.0,
                       "taller_dia": -1, "taller_dias": 0, "celda": celda, "banda": "", "aislado": -1, "peculio": 0, "hoy": {}, "visita": -1, "incidente": -1}
         self._jus_a_la_carcel()
+        self.sis.prision_fuera.entras()
         MJ.ingreso(self)
 
     def _jus_a_la_carcel(self):
@@ -758,12 +763,11 @@ class Justicia:
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
         presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
-        if _prision_prologo(self) or (self.jus_preso() or {}).get("recinto_prision"):
-            registros = getattr(self.j, "ciclo_vida", {}).get("sociales", {})
-            presos = [x for x in presos if not any(
-                registros.get("prision:" + x["id"], {}).get(k)
-                for k in ("muerto", "desaparecido"))]
-        return presos
+        return [actual for x in presos if (actual := IP.ficha(self, x)) is not None]
+
+    def jus_contactos_vivos(self):
+        return [x for ident in dict.fromkeys(self.jus()["contactos"])
+                if (x := preso_actual(self, ident)) is not None and x["oficio"] in ("encargos", "banda")]
 
     def jus_salida_dia(self, preso=None):
         """El día en que sales, con lo redimido. None en prisión provisional."""
@@ -879,6 +883,7 @@ class Justicia:
                 d["contactos"].append(x["id"])
         if int(preso.get("taller_dias", 0)) >= AJ("taller_certificado"):
             d["certificado"] = True
+        self.sis.prision_fuera.sales(fuga)                       # lo que ha pasado fuera, para contarlo (prision_fuera.py)
         d["preso"] = None
         if not fuga:
             d["salida"] = self.dia
@@ -973,8 +978,9 @@ class Justicia:
         if d.get("fugado"):                                     # hoy, a alguna hora, una patrulla puede reconocerte
             d["control"] = [self.dia, random.randint(9 * 60, 22 * 60)] if random.random() * 100 < AJ("fugado_control_pct") else None
         if not d.get("preso") and d["contactos"] and random.random() * 100 < AJ("contacto_llamada_pct"):
-            n = preso_def(random.choice(d["contactos"]))
-            if n:
+            contactos = self.jus_contactos_vivos()
+            if contactos:
+                n = random.choice(contactos)
                 self.son("movil", cat="interfaz")
                 self.decir(AJ.frase("frases_contacto_llama", n=n["apodo"]))
 
@@ -1044,9 +1050,9 @@ class Justicia:
         """Un contacto de la cárcel entra en tu banda, si hay sitio."""
         from . import sistemas
         d, j = self.jus(), self.j
-        x = preso_def(ident)
-        if x is None:
-            return False, ""
+        x = preso_actual(self, ident)
+        if x is None or x["oficio"] != "banda" or ident not in d["contactos"]:
+            return False, tr("Esa persona no está disponible.")
         if not j.territorios:
             return False, tr("Para tener banda necesitas un territorio. Conquista un barrio primero.")
         if j.banda >= sistemas.cupo(j):
@@ -1054,7 +1060,8 @@ class Justicia:
         j.banda += 1
         if not j.banda_nombre:
             j.banda_nombre = random.choice(G.lista("bandas_propias"))
-        self.banda_alta(x["apodo"], x["genero"], nervios=70, lealtad=AJ.entero("contacto_lealtad"))
+        puesto = self.banda_alta(x["apodo"], x["genero"], nervios=70, lealtad=AJ.entero("contacto_lealtad"))
+        IP.alta_banda(self, x, puesto)
         d["contactos"] = [c for c in d["contactos"] if c != ident]
         j.stats["contactos_banda"] = j.stats.get("contactos_banda", 0) + 1
         self.son("pareja", cat="interfaz", vol=0.5)

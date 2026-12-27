@@ -17,7 +17,8 @@ from herramientas import incluir_componentes_comunidad as incluidos
 
 MODS_DE_SERIE = ("costa_dorada.pbm", "oficios_y_recados.pbm", "valdeolmos.pbm", "motor_y_asfalto.pbm",
                  "penas_altas.pbm", "isla_de_los_vientos.pbm", "noches_de_neon.pbm", "bahia_del_ocaso.pbm", "el_diablo.pbm", "rocaviva.pbm",
-                 "new_calder.pbm", "tierra_mansa.pbm", "new_calder_interiores.pbm", "puerto_de_las_campanas.pbm")
+                 "new_calder.pbm", "tierra_mansa.pbm", "new_calder_interiores.pbm", "puerto_de_las_campanas.pbm",
+                 "san_damian.pbm", "nadie_salio_del_muelle.pbm")
 # La documentación que se reparte es para quien juega: nada de programación.
 SOLO_DESARROLLO = (("data", "docs", "crear_mods.html"), ("data", "actualizacion"), ("data", "logs"), ("data", "error.log"), ("data", "comunidad_descargada.json"), ("herramientas",), ("pruebas",))
 
@@ -52,7 +53,8 @@ def servidor_completo_y_limpio(raiz):
         problemas.append("Sobra la carpeta servidor_despliegue: lo del servidor va ahora en la carpeta servidor")
     for base, dirs, archivos in os.walk(raiz):               # en ningún sitio de lo que se reparte
         for nombre in dirs + archivos:
-            if nombre in ("datos_servidor", "servidor.conf", "puertobravo.db", "firma_ed25519.key", "certificado.pem", "llave.pem", "claves"):
+            if nombre in ("datos_servidor", "servidor.conf", "puertobravo.db", "firma_ed25519.key", "certificado.pem", "llave.pem", "claves",
+                          "administracion.json", "clave_administracion.txt", "servidores_remotos.json"):
                 problemas.append("Dato de un servidor o clave que no debe repartirse: " + os.path.relpath(os.path.join(base, nombre), raiz))
     return problemas
 
@@ -104,7 +106,7 @@ def comprobar(raiz):
                       ("data", "docs", "teclas_es.html"), ("data", "docs", "cambiar_sonidos_es.html"), ("data", "docs", "editor_mods_es.html"),
                       ("data", "docs", "novedades_es.html"), ("data", "docs", "servidor_es.html"),
                       ("data", "docs", "manual_en.html"), ("data", "docs", "teclas_en.html"), ("data", "docs", "cambiar_sonidos_en.html"),
-                      ("data", "docs", "editor_mods_en.html"), ("data", "docs", "novedades_en.html"), ("data", "docs", "servidor_en.html"),
+                      ("data", "docs", "editor_mods_en.html"), ("data", "docs", "novedades_en.html"), ("data", "docs", "novedades_vi.html"), ("data", "docs", "servidor_en.html"),
                       ("data", "idiomas", "en", "textos.json"), ("PuertoBravoServidor.exe",), ("PuertoBravoServidorPanel.exe",),
                       ("lib", "servidor", "mundo.json"), ("lib", "servidor", "opciones.pyc"), ("lib", "panel_servidor"), ("data", "sonidos", "por_defecto"), ("data", "sonidos", "realista"), ("data", "sonidos", "alternativo"), ("data", "sonidos", "retro"),
                       ("data", "radio"), ("data", "musica"), ("lib", "numpy"), ("lib_antiguo", "numpy"), ("lib", "soft_oal.dll"), ("LICENCIA_OpenAL_Soft.txt",)) + tuple(("data", "mods", m) for m in MODS_DE_SERIE):
@@ -128,7 +130,8 @@ def comprobar(raiz):
         for f in archivos:
             relativa = os.path.relpath(os.path.join(base, f), raiz)
             if MP.es_personal(relativa):
-                problemas.append("Música personal: " + relativa)
+                sonidos = relativa.replace("\\", "/").casefold().startswith("data/sonidos/")
+                problemas.append(("Sonido personal: " if sonidos else "Música personal: ") + relativa)
             if f.lower().endswith((".log", ".bak", ".tmp")):
                 problemas.append("Sobra " + os.path.relpath(os.path.join(base, f), raiz))
     # sonidos en FLAC (sin pérdida) y voces en data\voces, por historias: nada de los formatos y carpetas anteriores
@@ -147,7 +150,8 @@ def comprobar(raiz):
     if os.path.isdir(os.path.join(data, "voces_generadas")):
         problemas.append("Voces generadas para un personaje propio: " + os.path.join("data", "voces_generadas"))
     # una carpeta por historia y por idioma: historia_principal_es, historia_principal_en...
-    for cod, deben in (("es", ("m01_1_1", "m01_1_1@alex", "m01_1_2@cris_m")), ("en", ("m01_1_1",)), ("pl", ("m01_1_1", "m01_1_1@alex"))):
+    for cod, deben in (("es", ("m01_1_1", "m01_1_1@alex", "m01_1_2@cris_m")), ("en", ("m01_1_1",)), ("pl", ("m01_1_1", "m01_1_1@alex")),
+                      ("de", ("m01_1_1", "m01_1_1@alex"))):
         principal = os.path.join(puente, "historia_principal_" + cod)
         if not os.path.isdir(principal):
             problemas.append("Faltan las voces de la historia principal en " + cod + ": " + principal)
@@ -158,8 +162,8 @@ def comprobar(raiz):
         for hace_falta in deben:
             if hace_falta not in nombres:
                 problemas.append("Falta la voz " + hace_falta + " de la historia principal en " + cod + ": las de esta versión llevan una por personaje y género")
-    if os.path.isdir(puente) and any(not os.path.isdir(os.path.join(puente, d)) or not d.rsplit("_", 1)[-1] in ("es", "en", "pl") for d in os.listdir(puente)):
-        problemas.append("Hay en las voces carpetas sin idioma en el nombre: " + ", ".join(d for d in os.listdir(puente) if d.rsplit("_", 1)[-1] not in ("es", "en", "pl")))
+    if os.path.isdir(puente) and any(not os.path.isdir(os.path.join(puente, d)) or not d.rsplit("_", 1)[-1] in ("es", "en", "pl", "de") for d in os.listdir(puente)):
+        problemas.append("Hay en las voces carpetas sin idioma en el nombre: " + ", ".join(d for d in os.listdir(puente) if d.rsplit("_", 1)[-1] not in ("es", "en", "pl", "de")))
     if not os.path.exists(os.path.join(data, "phonon", "reparto_en.json")) or not os.path.isdir(os.path.join(data, "phonon", "voces_en")):
         problemas.append("Faltan las voces inglesas del generador del personaje propio: data\\phonon\\voces_en y reparto_en.json")
     for n in ("config.json", "tokenizer.json", "model.q8.gguf", "reparto.json", "LICENCIA.txt"):

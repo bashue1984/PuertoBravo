@@ -9,6 +9,8 @@ El laboratorio: un oficio ilegal dentro del juego. Es un minijuego de oído, de 
 No describe ni se parece a ningún proceso real: las sustancias del juego son inventadas, como sus efectos.
 """
 from .i18n import tr
+from . import venta_casa
+from .formato import euros
 import random
 import uuid
 
@@ -226,8 +228,21 @@ def opciones_casa(p, lugar, Menu, Opcion):
         nonlocal menu_laboratorio
         menu_laboratorio = Menu(app, tr("Laboratorio"), ops)
         app.abrir(menu_laboratorio)
+    costo = p.precio("laboratorio", PRECIO_LAB)
+
+    def quitar():
+        texto = venta_casa.desmontar_laboratorio(p, lugar, costo)
+        m = app.pila[-1]
+        if isinstance(m, Menu):                                  # el de la casa: ya no sale entrar, sino montarlo
+            m.refrescar(False)
+        if texto:
+            app.decir(texto, True)
     return [Opcion(tr("Entrar en el laboratorio"), entrar,
-                   ayuda=tr("Fabricar mercancía para venderla después a los proveedores o por la calle."))]
+                   ayuda=tr("Fabricar mercancía para venderla después a los proveedores o por la calle.")),
+            Opcion(tr("Desmontar el laboratorio"), lambda: venta_casa.confirmar_quitar(p, tr("¿Desmontas el laboratorio? Te dan {euros}").format(
+                euros=euros(venta_casa.lo_que_dan(p, costo, "laboratorio_pct"))), quitar),
+                   ayuda=tr("Deja libre el cuarto y recuperas una parte de lo que costó. El material y la mercancía que tengas siguen siendo tuyos, y puedes volver a montarlo. "
+                            "Antes te pide que lo confirmes."))]
 
 
 def opcion_proveedor(p, Opcion):

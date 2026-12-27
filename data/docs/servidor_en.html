@@ -117,6 +117,7 @@ a { color: #9fd0ff; }
 <li>F1: open this guide. Control+H: explains the control you're on.</li>
 <li>Alt plus the underlined letter: go to a control on the tab or open a menu.</li>
 <li>Applications key, or Shift+F10, in the player and account lists: actions on the selected item.</li>
+<li>Control+T: connect to a remote server.</li>
 </ul>
 <h3>The settings</h3>
 <ul>
@@ -126,6 +127,7 @@ a { color: #9fd0ff; }
 <li>Almost everything is applied with the server running. If you change something that needs a restart, like the port or the encryption, the panel tells you and offers to restart right then.</li>
 <li>The configuration is saved in <code>servidor.conf</code>, a text file with each option explained, which you can also change with Notepad.</li>
 </ul>
+<p>The Server menu also has the remote administration password and the audit log, which says who has changed something and when.</p>
 <h3>Stopping and closing</h3>
 <ul>
 <li>Shift+F5 stops the server: it warns the players, saves everything and disconnects them. If there are people on, it asks first.</li>
@@ -257,6 +259,7 @@ a { color: #9fd0ff; }
 <li>If you change the port in <code>servidor.conf</code>, also change both numbers on the <code>ports</code> line of <code>docker-compose.yml</code>.</li>
 <li>With Docker, all connections may reach the server from the same internal address. That's why the <code>conexiones_por_ip</code> option must stay at 0.</li>
 </ul>
+<p>To administer it from another computer: in <code>datos/servidor.conf</code> set <code>remota = si</code> and <code>remota_interfaz = 0.0.0.0</code>; leave the password in <code>datos/datos_servidor/clave_administracion.txt</code>; remove the hash sign from the port 47830 line in <code>docker-compose.yml</code>, and run <code>docker compose up -d</code> again. Depending on how the Docker network is set up, the server may see everyone with the same address: in that case <code>remota_ips</code> is no use, and a block for wrong passwords affects everyone.</p>
 
 <h2 id="synology">12. On a Synology NAS</h2>
 <h3>With Container Manager</h3>
@@ -420,16 +423,42 @@ a { color: #9fd0ff; }
 <li><code>temporada</code> says the status and the list of events. <code>temporada lanzar cargamento 30</code> launches that event for thirty minutes; without the minutes, the ones in the data. <code>temporada programar cerco_puerto 21:30</code> sets it for that time on your clock, and you can add the minutes after it. <code>temporada parar</code> ends the one in progress, and <code>temporada quitar</code> cancels the scheduled ones.</li>
 </ul>
 <h3>The street between players: notes, echoes, job exchange, bulletin and season</h3>
-<p>Since 1.8.3, the server runs five things that all players share. Each one is turned on or off in the settings, in Street, market and season, and applies without restarting.</p>
+<p>Since 1.8.3, the server runs five things, and since 1.8.9 six, that all players share. Each one is turned on or off in the settings, in Street, market and season, and applies without restarting.</p>
 <ul>
 <li>Notes: a player leaves a note where they are, made of one or two phrases from a closed list, like Careful: police or Good hideout; there is no free text. Whoever passes nearby hears it and rates it. They expire by themselves after two days, each player has only a few, and the ones several people rate badly disappear.</li>
 <li>Echoes: where a player falls, an echo stays for a few minutes saying what happened to them: another player, the police, the water, an accident or the street.</li>
 <li>The job exchange: a player asks for items or goods at a price, and another one fulfills it even if they aren't on at the same time.</li>
+<li>Jobs between players, since 1.8.9: inside the job exchange, a player gives out something to do, from a list, and leaves the pay on deposit; another accepts it and does it, and whoever pays confirms it.</li>
 <li>The economic bulletin: everyone's black market prices depend on what each player sells, and every in-game Monday the pirate radio reads the bulletin.</li>
 <li>Seasonal events: you launch them, from the panel or with the <code>temporada</code> command. The built-in ones are a siege at the port, a shipment to intercept, a party with a bonus on deliveries, a night raid and a bus strike. The pirate radio announces them when they start and when they end, and they have a real effect: in a siege, the police search goes up sooner; a shipment goes to the first one who intercepts it, right next to it; at a party, the jobs on the list pay a bonus.</li>
 </ul>
 <p>It needs the 1.8.3 game or later: the server announces that it has it, and each game says whether it knows it. An older game is sent none of this, except the pirate radio announcements and the bulletin, which reach it as one of the usual notices. What it needs, the phrases, the items and the events, comes with the game world in a section that is not part of the fingerprint, so it does not change the server's world; if it is not there, the server uses the built-in copy it carries.</p>
 <p>The server validates everything. Notes only carry phrases from the list, and each account votes once. Echoes only carry causes from the list, one every twenty seconds per player, and the cause "another player" is only set by the server. In the job exchange, the server charges the deposit with its own record of the money, checks the item, the quantity and the price, and makes the exchange in one go: the money comes out of the deposit and is never created, and what the one fulfilling it delivers is given back to them if it is not valid. The shipment can only be intercepted right next to it.</p>
+<h4>Jobs between players</h4>
+<p>The server can't know whether someone has delivered a package or watched over a business, so what it keeps is the money and the deadlines. By default, and in real hours:</p>
+<ul>
+<li>A job waits 48 hours for someone to accept it. If nobody does, or if whoever left it withdraws it before then, the whole deposit is returned.</li>
+<li>Whoever accepts it has 24 hours to do it. Meanwhile it can't be withdrawn. If they don't do it, the whole deposit is returned.</li>
+<li>When they say it's done, whoever pays has 72 hours to confirm it or reject it. Rejected once, it goes back out with a new deadline; the second time it closes and the deposit is returned.</li>
+<li>If they don't answer, it's settled as <code>encargos_sin_respuesta</code> says: <code>paga</code> (pay), which is the default; <code>devuelve</code> (return), or <code>mitad</code> (half). A job already accepted is settled with whatever was set when it was accepted.</li>
+<li>Each player can have three posted and two accepted, from 100 to 50,000 euros. These numbers, the deadlines and the list of what can be asked for come with the game world and are changed with the mod editor.</li>
+</ul>
+<p>Any time the server is down for more than ten minutes is added to the deadlines. With <code>encargos_jugadores = no</code> no more are left or accepted, and the ones already there end within their deadlines. What is paid respects <code>lonja_tope_hora</code>.</p>
+<p>Money is never created or paid twice: the job leaves the list and the payment is recorded in the same save, and each payment carries its number, which stays on record until the saved character that has collected it arrives. If the connection is cut halfway, it's sent again and isn't collected twice. This applies when the server handles the money, with <code>economia = si</code>; with <code>no</code>, what each player carries is stated by their game, as in everything else.</p>
+<p>A game older than 1.8.9 is sent none of this, except what is asked of that player: they see it as a community contract, which is what they used to be, and accept it and pay it as always. Any saved contracts turn into jobs by themselves on startup.</p>
+<h3 id="remota">Administering the server from another computer</h3>
+<p>Since version 1.8.10 a server can be run without going to its computer, in two ways: from the Server panel of any Windows computer with the game, and from a browser. Both do the same things. It's off by default.</p>
+<p>To turn it on, on the server's computer:</p>
+<ol>
+<li>Set the administration password, at least twelve characters long. It isn't the players' password. On Windows: panel, Server menu, Remote administration password. On Linux: <code>python3 -m servidor --clave-administracion</code>. Without commands: leave a file <code>clave_administracion.txt</code> with the password inside, in the data folder; the server picks it up and deletes the file.</li>
+<li>Set the <code>remota</code> option to si and <code>remota_interfaz</code> to 0.0.0.0. In the panel they're in Settings, on the Remote administration tab, and they apply without restarting. If you change <code>servidor.conf</code> by hand, restart the server.</li>
+<li>Check the log: it will say that remote administration is open, the port (47830 by default) and the certificate fingerprint. Write down the fingerprint.</li>
+<li>Open that port, TCP, in the computer's firewall.</li>
+</ol>
+<p><strong>From the Windows panel:</strong> Control+T, Add, and type the server's address and the port. The first time, it shows you the fingerprint: compare it with the one you wrote down. If it changes one day, the panel stops before sending the password and tells you. The password can be saved, encrypted with your Windows account, or typed each time. Closing that window doesn't stop the server.</p>
+<p><strong>From a browser:</strong> open <code>https://</code>, the address, a colon and 47830. The browser will warn you that it doesn't know the certificate, because the server itself made it: compare its SHA-256 fingerprint with the one in the log before going on.</p>
+<p>With <code>remota_permisos</code> you decide whether everything can be done from outside, only moderating or only viewing. With <code>remota_ips</code>, which addresses are admitted. After five wrong passwords in a row, that address has to wait fifteen minutes. Everything that is done is recorded in <code>auditoria.txt</code>, in the data folder.</p>
+<p>Don't open this port on the router if you don't need to. To administer from outside your home, a virtual private network or an SSH tunnel is better. Whoever has the password with permission for everything is in charge of the server: use a long phrase that you don't use anywhere else.</p>
 
 <h2 id="versiones">17. Playing with different versions of the game</h2>
 <p>People with different versions of the game can play together on your server. Nobody is kicked for being behind or ahead: someone is only refused because of their version if you ask for it, with the minimum version. And from there, everyone is kept as even as possible.</p>
@@ -698,6 +727,14 @@ a { color: #9fd0ff; }
 <li>I want to start from scratch: stop the server and delete or move away the data folder. A new one is created on startup, with a new certificate.</li>
 <li>To ask for help, save the log: in the panel, Control+G. It holds nothing personal except player names, and the addresses if you turned on <code>registro_ip</code>.</li>
 </ul>
+<h3>I can't get into remote administration</h3>
+<ul>
+<li>The server log says why it doesn't open: the password is missing, the port is in use or there's no certificate.</li>
+<li>If it's open on 127.0.0.1, it can only be reached from its own computer: change <code>remota_interfaz</code>.</li>
+<li>If you've forgotten the password, set another one from the server's computer, just like the first time. It applies right away.</li>
+<li>If it says too many attempts, wait the minutes it tells you; restarting the server also lifts the block.</li>
+<li>If the panel says the fingerprint has changed, don't go on until you know why: a new certificate or a restored backup changes it.</li>
+</ul>
 
 <h2 id="privacidad">23. What the server keeps</h2>
 <ul>
@@ -706,10 +743,12 @@ a { color: #9fd0ff; }
 <li>The network address of whoever connects is only written to the log, and only shown in the panel, if you set <code>registro_ip = si</code>. By default, no.</li>
 <li>Chat messages are not kept, not even those on the role-play channels. The profile line each player writes is, with their account, and it is deleted with it.</li>
 <li>From vehicle radios only the short name of a game station goes through the server, and it is not kept.</li>
-<li>Since 1.8.3, the street between players: the notes, the job exchange jobs with their deposits and pending deliveries, the black market prices and the seasonal events are kept in the server's data, and they survive restarts and outages. Each note carries the name of whoever left it, and it is deleted by itself when it expires. The echoes of those who fall only live in memory and are not kept.</li>
+<li>Since 1.8.3, the street between players: the notes, the job exchange jobs with their deposits and pending deliveries, since 1.8.9 the jobs between players, the payments still to be collected and how many each one has completed and paid, the black market prices and the seasonal events are kept in the server's data, and they survive restarts and outages. Each note carries the name of whoever left it, and it is deleted by itself when it expires. The echoes of those who fall only live in memory and are not kept.</li>
 <li>Since 1.8.6, with online content turned on: the audit of each player&#x27;s settlements (the source, what was declared, what was accepted, what was trimmed and the anomalies), which is deleted by itself after the days of <code>auditoria_dias</code>; and, in their account, the book of the private: the own businesses they have bought, the Stories missions already paid out, their anomalies and what is held back. The private scenes running are saved so they can be recovered after an outage.</li>
 <li>The entry password, if you use one, is written in <code>servidor.conf</code>: don't share that file.</li>
 <li>If you run a server open to strangers, you are responsible for their data: tell your people and delete the account of anyone who asks you to. It is done with the Delete the account button, in the panel's Accounts tab, or with the <code>borrarcuenta</code> command and the name.</li>
+<li><code>administracion.json</code>: the digest of the remote administration password, from which the password can't be obtained. It isn't included in backups.</li>
+<li><code>auditoria.txt</code>: what whoever administers does, with the date. No passwords, and no network addresses unless you set <code>registro_ip</code> to si.</li>
 </ul>
 
 <h2 id="contenido">24. Offline content played online: the content profile</h2>
@@ -782,7 +821,7 @@ a { color: #9fd0ff; }
 <li><strong>The living phone: contacts and apps</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone: Notifications, voicemail and the phone settings.</li>
 <li><strong>Licenses and their tests</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the driving school and at the shooting club.</li>
 <li><strong>The thirteen playable trades</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At each workplace; the shady ones, from the phone.</li>
-<li><strong>Sports and the gym competitions</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the gym, the beaches and the stable.</li>
+<li><strong>Sport, gym competitions and hunting on the preserve</strong>: played online. Version: 1.8.6, changed in 1.8.9. Minimum profile: full role-play. Where you enter: At the gym, the beaches, the stable and the hunting preserve&#x27;s cabin.</li>
 <li><strong>Life goals</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Your life goals.</li>
 <li><strong>Rentals</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: At the airports, the stations, Plaza Mayor, Playa Dorada and the piers.</li>
 <li><strong>The main character&#x27;s family</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Your family, and in the towns where they live.</li>
@@ -803,7 +842,7 @@ a { color: #9fd0ff; }
 <li><strong>City life and the neighborhood economy</strong>: played online. Version: 1.8.6. Minimum profile: full role-play. Where you enter: Around the city; online shopping, on the phone.</li>
 <li><strong>The thirteen shady jobs</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone and at each place.</li>
 <li><strong>House burglary</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Rob a house.</li>
-<li><strong>The underworld</strong>: online, in a private scene. Version: 1.8.6, changed in 1.8.7. Minimum profile: full role-play. Where you enter: On the phone, Underworld.</li>
+<li><strong>The underworld and poaching</strong>: online, in a private scene. Version: 1.8.6, changed in 1.8.9. Minimum profile: full role-play. Where you enter: On the phone, Underworld; the black market for game, at pawn shops, smuggling spots, the tavern and the hunting preserve&#x27;s cabin.</li>
 <li><strong>The eight City Stories</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Available missions.</li>
 <li><strong>The seven missions of The ballot box</strong>: online, in a private scene. Version: 1.8.6. Minimum profile: full role-play. Where you enter: On the phone, Available missions.</li>
 <li><strong>Prepared heists, scams and jobs</strong>: online, in a private scene. Version: 1.8.3. Minimum profile: full role-play. Where you enter: At the street places and on the phone.</li>
@@ -835,6 +874,14 @@ a { color: #9fd0ff; }
 <li><strong>The GPS autopilot on boats and aircraft</strong>: played online. Version: 1.8.6, changed in 1.8.7. Minimum profile: basic. Where you enter: At the helm or at the controls, Y.</li>
 <li><strong>The server settings from inside the game, for whoever runs it</strong>: played online. Version: 1.8.7. Minimum profile: basic. Where you enter: On the phone, Online, Server settings.</li>
 <li><strong>A server&#x27;s community: alliances, press, mutual fund, mentors, contracts and auctions</strong>: played online. Version: 1.8.6. Minimum profile: basic. Where you enter: On the phone, Online, The street.</li>
+<li><strong>The fattening pond: fingerlings, feed, diseases and harvest</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At the fish market and the fishmonger&#x27;s.</li>
+<li><strong>The smokehouse and fish canning</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At the fishmonger&#x27;s, the fish market and any place of yours with a kitchen.</li>
+<li><strong>The forest and timber: the forest plot, felling and the sawmill</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At the farm cooperative.</li>
+<li><strong>The cemetery crypts and what you can take from them</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: In the cemetery; what you find, at a museum or a pawn shop.</li>
+<li><strong>Underground fights and reporting them</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At night, in taverns and scrapyards; reporting it, at a police station.</li>
+<li><strong>Farm livestock, beehives and rural life</strong>: played online. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At the Villaseca cooperative, Your farm; the rural guesthouse, in the menu of one of your houses in a village.</li>
+<li><strong>The bad side of the countryside: rustlers, wild boars and rural crimes</strong>: online, in a private scene. Version: 1.8.9. Minimum profile: full role-play. Where you enter: At the Villaseca cooperative, Your farm; reporting it, at the Guard barracks.</li>
+<li><strong>The basket at clothing stores and food from the car</strong>: played online. Version: 1.8.9. Minimum profile: basic. Where you enter: At the clothing stores, and in a car next to a food place with a drive-through window.</li>
 <li><strong>Builder mode</strong>: offline only. Version: 1.8.4. Minimum profile: none. Where you enter: In builder mode. Why: building changes everyone&#x27;s map; on a server it can&#x27;t be done.</li>
 <li><strong>The weather and the length of the day</strong>: offline only. Version: 1.8.3. Minimum profile: none. Where you enter: In Options, the weather and the length of the day. Why: time and the hour are set by the server&#x27;s shared clock.</li>
 <li><strong>The world that opens up little by little</strong>: offline only. Version: 1.8.5. Minimum profile: none. Where you enter: When you start a game. Why: on a server the whole world is there for everyone.</li>
@@ -842,6 +889,7 @@ a { color: #9fd0ff; }
 <li><strong>The neighborhoods of your gang of characters</strong>: offline only. Version: 1.7.1. Minimum profile: none. Where you enter: On the phone, Territories. Why: the neighborhoods belong to the players&#x27; gangs, and the server runs them.</li>
 <li><strong>The ambulances</strong>: offline only. Version: 1.7.1. Minimum profile: none. Where you enter: When you go down wounded. Why: whoever falls on a server is handled by the server.</li>
 <li><strong>Loans, taxes and mortgages</strong>: offline only. Version: 1.8.1. Minimum profile: none. Where you enter: At the bank. Why: the bank&#x27;s money is run by the server, and it doesn&#x27;t lend.</li>
+<li><strong>The bank&#x27;s fixed-term deposits</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: At the bank. Why: the bank&#x27;s money is handled by the server, and it doesn&#x27;t offer fixed-term deposits: there the bank just keeps, deposits and withdraws.</li>
 <li><strong>Stopping the present while you travel to another era</strong>: offline only. Version: 1.8.5. Minimum profile: none. Where you enter: When you travel to another era. Why: the server&#x27;s clock doesn&#x27;t stop for anyone.</li>
 <li><strong>Driving the road between towns</strong>: offline only. Version: 1.8.6. Minimum profile: none. Where you enter: At a town exit, at the wheel. Why: on a server the trip between towns is the same for everyone and nobody else would see your own road: you take the road as always, without driving it kilometer by kilometer.</li>
 <li><strong>Get out and explore on the road</strong>: not applicable online. Version: 1.8.7. Minimum profile: none. Where you enter: On the road, F. Why: it goes with driving the road, which isn&#x27;t played online.</li>
@@ -854,6 +902,17 @@ a { color: #9fd0ff; }
 <li><strong>Marli, the healer of Fuentefría, and her protections</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: In Marli&#x27;s cabin, high on the mountain above Fuentefría. Why: her protections change how others see you, how often they hit you and your luck, and on a server that would have to be refereed by the server for everyone alike. Her cabin, her consultations and her protections are played in your own game, offline.</li>
 <li><strong>The story &quot;The secret of the missing children&quot;</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: In Marli&#x27;s cabin, with the Stories with sensitive themes option. Why: it&#x27;s a story for a single protagonist, with decisions that change Marli and Fuentefría, and on a server the world belongs to everyone. It&#x27;s played in your own game, offline.</li>
 <li><strong>Dirty deals: the mole in the police station, the gang&#x27;s lawyer, the casino owner and the hits on the police</strong>: offline only. Version: 1.8.7. Minimum profile: none. Where you enter: On your phone, Dirty Deals; and at the casino, the meeting with whoever runs it. Why: they change when the police come out, the raids, the evidence and the trials, and on a server the police and the courts belong to everyone. They&#x27;re played in your own game, offline.</li>
+<li><strong>The police swimming after you</strong>: offline only. Version: 1.8.10. Minimum profile: none. Where you enter: When you jump into the water with the police after you, with the option Being chased through the water. Why: on a server with shared police, the server runs the patrols and the boats. It&#x27;s played in your own game, offline.</li>
+<li><strong>Break-ins at homes and shops</strong>: offline only. Version: 1.8.10. Minimum profile: none. Where you enter: They come up on their own among the street events, with the option Break-ins at homes and shops. Why: street events and their rewards happen in each player&#x27;s own game, and on a server the server decides about money. It&#x27;s played in your own game, offline.</li>
+<li><strong>Balaclavas and masks</strong>: offline only. Version: 1.8.10. Minimum profile: none. Where you enter: At clothing stores and the smuggling warehouse, and on the phone, Jobs and trades, Disguises and uniforms. Why: witnesses, rumors and what each neighborhood thinks of you belong to your own game. It&#x27;s played there, offline.</li>
+<li><strong>A gang kidnapping you</strong>: offline only. Version: 1.8.10. Minimum profile: none. Where you enter: It only happens if a gang hates you; what they take from you is on the phone, The Street and the Police. Why: captivity moves the clock forward, and on a server the clock belongs to everyone. It&#x27;s played in your own game, offline.</li>
+<li><strong>The yards at your houses</strong>: offline only. Version: 1.8.10. Minimum profile: none. Where you enter: In the menu of a house you own, with the option The yards at your houses. Why: planting, watering and picking take their time, and on a server the clock belongs to everyone. It&#x27;s played in your own game, offline.</li>
+<li><strong>Clean the house</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: In the menu of a house of yours, with the Clean the house option. Why: each chore takes its minutes, and on a server the clock belongs to everyone. It&#x27;s played in your own game, offline.</li>
+<li><strong>The places that won&#x27;t let you in looking a mess</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: At the door of expensive restaurants, jewelry stores and others, with its option. Why: it goes with clothes that get stained and wear out, which don&#x27;t count on a server. It&#x27;s played in your own game, offline.</li>
+<li><strong>What&#x27;s yours while you&#x27;re in prison</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: On leaving prison, and in Options, What&#x27;s yours while you&#x27;re in prison. Why: on a server, arrests are handled by the server and there are no sentences served by the day. It&#x27;s played in your own game, offline.</li>
+<li><strong>Unloading the materials at your site with X</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: At the wheel, next to your site, with X. Why: there is no builder mode on a server, because building changes everyone&#x27;s map. It is played in your own game, offline.</li>
+<li><strong>When a date ends: stay together, walk them home or say goodbye</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: When a date ends. Why: on a server there are no dates with the people in your social life. It&#x27;s played in your own game, offline.</li>
+<li><strong>Life at home: the siblings, the pregnancy cravings and your partner&#x27;s invitations</strong>: offline only. Version: 1.8.9. Minimum profile: none. Where you enter: On the phone, Your family. Why: on a server there are no children and no living together: your family is in your own game, offline.</li>
 </ul>
 <!-- PARIDAD:FIN -->
 <h3>The mayor's office online</h3>
@@ -932,6 +991,7 @@ a { color: #9fd0ff; }
 <li>Values:<ul>
 <li><code>auto</code>: the system&#x27;s: Spanish if the system is in Spanish; otherwise English, or the system&#x27;s language if there is a translation into it.</li>
 <li><code>es</code>: Español.</li>
+<li><code>de</code>: Deutsch.</li>
 <li><code>en</code>: English.</li>
 <li><code>pl</code>: Polski.</li>
 <li><code>pt</code>: Português do Brasil.</li>
@@ -1145,6 +1205,96 @@ a { color: #9fd0ff; }
 <ul>
 <li>Values: si (on) or no (off).</li>
 <li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h3>Remote administration</h3>
+<p>Run this server from the Windows panel on another computer or from a browser. Off by default.</p>
+<h4>Remote administration: <code>remota</code></h4>
+<p>When on, the server can be run from the Windows panel on another computer and from a browser, through its own port. A password is also needed: set it from the panel, with --clave-administracion, or by leaving a file clave_administracion.txt with the password inside in the data folder, which the server reads and deletes. Without a password it doesn&#x27;t open.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>no</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Remote administration port: <code>remota_puerto</code></h4>
+<p>It isn&#x27;t the game&#x27;s port. Open it on the router only if you&#x27;re really going to administer from outside your network. With 0, the system picks a free one each time, which is only useful for testing.</p>
+<ul>
+<li>A whole number between 0 and 65535.</li>
+<li>Default: <code>47830</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Address on which remote administration listens: <code>remota_interfaz</code></h4>
+<p>With 127.0.0.1, the default, it can only be reached from this same computer. With 0.0.0.0, from any computer that can reach this one, and then it&#x27;s always encrypted, even if the game isn&#x27;t. The address of just one of your network connections works too.</p>
+<ul>
+<li>A text of up to 60 letters.</li>
+<li>Default: <code>127.0.0.1</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Administration web page: <code>remota_web</code></h4>
+<p>When on, any browser works as well as the Windows panel, by opening https, colon, slash, slash, the address and the remote administration port. When off, only the panel.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>What can be done from outside: <code>remota_permisos</code></h4>
+<p>What someone who comes in with the password can do. It&#x27;s checked on the server, not on the page or in the panel.</p>
+<ul>
+<li>Values:<ul>
+<li><code>todo</code>: must be addresses or networks separated by commas, such as 192.168.1.0/24.</li>
+<li><code>moderar</code>: players, bans, announcements, invitations, street, saving and backups; no options, no admins, no deleting accounts, no typed commands, no stopping or restarting.</li>
+<li><code>ver</code>: view only: the status, the players, the accounts and the log.</li>
+</ul></li>
+<li>Default: <code>todo</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Addresses that can administer: <code>remota_ips</code></h4>
+<p>Network addresses, or whole networks such as 192.168.1.0/24, separated by commas. The rest get no answer. This same computer is always allowed. Empty, anyone who has the password.</p>
+<ul>
+<li>A text of up to 600 letters.</li>
+<li>Default: empty.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Wrong passwords in a row before blocking: <code>remota_intentos</code></h4>
+<p>How many times the password can be wrong from one address before nobody is admitted from it for a while.</p>
+<ul>
+<li>A whole number between 1 and 50.</li>
+<li>Default: <code>5</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Minutes blocked: <code>remota_bloqueo_minutos</code></h4>
+<p>How long that block lasts.</p>
+<ul>
+<li>A whole number between 1 and 1440.</li>
+<li>Default: <code>15</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Idle minutes before closing the session: <code>remota_sesion_minutos</code></h4>
+<p>After this long without touching anything, the password has to be entered again. What refreshes by itself doesn&#x27;t count. The page warns two minutes ahead and lets you continue.</p>
+<ul>
+<li>A whole number between 5 and 1440.</li>
+<li>Default: <code>30</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Hours a session lasts, at most: <code>remota_sesion_horas</code></h4>
+<p>Even if it&#x27;s in use, once this is reached the password has to be entered again.</p>
+<ul>
+<li>A whole number between 1 and 168.</li>
+<li>Default: <code>12</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Requests per minute from one address: <code>remota_peticiones</code></h4>
+<p>Anything above this isn&#x27;t served. With the panel and the page open at the same time you don&#x27;t get anywhere near it.</p>
+<ul>
+<li>A whole number between 60 and 6000.</li>
+<li>Default: <code>300</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>How many seconds between refreshes of what&#x27;s shown: <code>remota_refresco</code></h4>
+<p>How often the panel and the page ask how the server is doing. With a higher number, the connection is used less.</p>
+<ul>
+<li>A whole number between 1 and 60.</li>
+<li>Default: <code>5</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h3>Player-versus-player combat</h3>
@@ -1597,6 +1747,24 @@ a { color: #9fd0ff; }
 <ul>
 <li>Values: si (on) or no (off).</li>
 <li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Jobs between players: <code>encargos_jugadores</code></h4>
+<p>With si, a player can give another something to do, from a list: deliver a package, watch over a business, drive in a heist. The server charges them the pay right away and holds it as a deposit; another player accepts it and does it, and whoever ordered it confirms it so they get paid. If nobody accepts it, if it isn&#x27;t done in time or if it&#x27;s withdrawn before anyone accepts it, the whole deposit is returned. Version 1.8.9 of the game or a later one is needed. With no, no more are left or accepted; the ones already there end within their deadlines.</p>
+<ul>
+<li>Values: si (on) or no (off).</li>
+<li>Default: <code>si</code>.</li>
+<li>It applies without restarting the server.</li>
+</ul>
+<h4>Jobs: if whoever pays doesn&#x27;t answer: <code>encargos_sin_respuesta</code></h4>
+<p>What&#x27;s done when a player says they&#x27;ve done a job and whoever ordered it neither confirms nor rejects it within the deadline, which is 72 hours by default. With paga, whoever did it gets paid; with devuelve, the deposit goes back to whoever ordered it; with mitad, half for each. Both are told. A job already accepted is settled as it was set when it was accepted.</p>
+<ul>
+<li>Values:<ul>
+<li><code>paga</code>: whoever did it gets paid.</li>
+<li><code>devuelve</code>: it goes back to whoever ordered it.</li>
+<li><code>mitad</code>: half for each.</li>
+</ul></li>
+<li>Default: <code>paga</code>.</li>
 <li>It applies without restarting the server.</li>
 </ul>
 <h4>Player community: <code>comunidad_jugadores</code></h4>

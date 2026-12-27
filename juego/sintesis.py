@@ -4,11 +4,13 @@ No hay ni un archivo de audio: cada sonido se genera al arrancar (y se guarda
 en caché). Para sustituir uno por una grabación propia basta con dejar un WAV
 con el mismo nombre en la carpeta mods/sonidos.
 """
+import contextlib
 import math
 import os
 
 import numpy as np
 
+from . import musica_personal as MP
 from .rutas_audio import abrir as _abrir_audio
 
 # Cada grupo de sonidos está en su módulo y se expone aquí con la misma interfaz.
@@ -22,11 +24,20 @@ from .sintesis_ocio import _ocio  # noqa: F401
 from .sintesis_carretera import _sonidos_carretera  # noqa: F401
 from .sintesis_suenos import _sonidos_suenos  # noqa: F401
 from .sintesis_rescates import _sonidos_rescates  # noqa: F401
+from .sintesis_entorno import _sonidos_entorno  # noqa: F401
 from .sintesis_casino import _sonidos_casino  # noqa: F401
 from .sintesis_campo import _sonidos_campo  # noqa: F401
 from .sintesis_electricos import _sonidos_electricos  # noqa: F401
+from .sintesis_grada import _sonidos_grada  # noqa: F401
+from .sintesis_prensa import _sonidos_prensa  # noqa: F401
+from .sintesis_monte import _sonidos_monte  # noqa: F401
+from .sintesis_cuidados import _sonidos_cuidados  # noqa: F401
+from .sintesis_granja import _sonidos_granja  # noqa: F401
+from .sintesis_viaje_casa import _sonidos_viaje_casa  # noqa: F401
+from .sintesis_proteccion import _sonidos_proteccion  # noqa: F401
+from .sintesis_gato import _sonidos_gato  # noqa: F401
 
-VERSION_CACHE = 72
+VERSION_CACHE = 82
 
 
 def _noqueado():
@@ -1064,9 +1075,18 @@ def generar(semilla=7):
     S.update(_sonidos_carretera())                              # las carreteras y los tráileres (issue 156)
     S.update(_sonidos_suenos())                                 # los sueños al dormir y las sustancias que quitan la voluntad
     S.update(_sonidos_rescates())                               # los rescates graves y la rotativa del informante del periódico
+    S.update(_sonidos_entorno())                                # los sucesos del campo y del mar: animales extraviados, socorro, deriva y abordaje
     S.update(_sonidos_casino())                                 # la guerra, la escoba, el truco, el bingo y la tragaperras con historia
     S.update(_sonidos_campo())                                  # Tierra Mansa: la espesura, las dunas, los monos aulladores y los cencerros
     S.update(_sonidos_electricos())                             # los vehículos eléctricos: la puerta del autobús, los motores y la carga
+    S.update(_sonidos_grada())                                  # la grada del estadio: cada lado, la vuvuzela, lo que se lanza y los altercados
+    S.update(_sonidos_prensa())                                 # el trabajo de periodista y el furgón blindado robado
+    S.update(_sonidos_monte())                                  # el campo, la caza, la pesca y el ring clandestino (1.8.9)
+    S.update(_sonidos_cuidados())                               # el peine, el secador, el zurcido y la ropa que se dona (1.8.9)
+    S.update(_sonidos_granja())                                 # la granja, el monte y el litoral: el corral, las colmenas, el heno... (1.8.9)
+    S.update(_sonidos_viaje_casa())                             # la carretera, las tareas de casa, los hermanos, las criptas y los avisos del móvil
+    S.update(_sonidos_proteccion())                             # ponerse la protección, la que se rompe y el casco
+    S.update(_sonidos_gato())                                   # tu gato: ronronea, bufa y juega
     return S
 
 
@@ -1074,9 +1094,11 @@ def generar(semilla=7):
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
 BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel", "caballos_galope", "viento_caida", "paracaidas_planeo", "propulsor", "lluvia_suelo", "lluvia_charco", "lluvia_cabina", "lluvia_chapa", "musica_local", "charla", "nave_iglesia", "procesion_banda", "estadio_publico", "aula_clase", "biblioteca_sala", "galeria_mina", "perforadora", "alarma_grisu", "surco_tierra", "ferry_motor", "olas_casco", "museo_sala", "planetario", "grupo_visita", "cementerio", "carcel_ambiente", "sala_juicio", "radio_taller", "taller_ambiente", "sirena_bomberos", "manguera", "restos_ardiendo"}
 BUCLES |= {"karaoke_base_1", "karaoke_base_2", "karaoke_base_3"}      # las bases del karaoke (1.8.3): ocho pulsos exactos
+BUCLES |= {"ring_clandestino"}                                       # el público del ring clandestino, de fondo mientras peleas (1.8.9)
 BUCLES |= {"grava_ruedas"}                                           # las ruedas en un camino de terracería (issue 156)
 BUCLES |= {"tiempo_niebla", "tiempo_levante", "tiempo_calor", "tiempo_temporal", "tiempo_gota_fria",      # el tiempo y las fiestas (1.8.3, clima.py y fiestas.py)
            "fiesta_hogueras", "fiesta_barcos", "fiesta_carnaval", "fiesta_feria", "fiesta_verbena"}
+BUCLES |= {"intermitente_rapido", "puente_agua", "tunel_dentro", "tren_cruza", "limpiaparabrisas", "avion_cielo"}      # la carretera, el taller y el cielo
 
 
 def es_bucle(nombre):
@@ -1176,12 +1198,24 @@ def leer_audio(ruta, mono=True, maximo=None, desde=0.0):
     Con `maximo` se leen como mucho esos segundos, y con `desde`, a partir de ese segundo. Del disco solo sale lo que
     se pide: un archivo de una hora no se carga entero para quedarse con un minuto.
     """
+    with audio_abierto(ruta) as f:
+        return leer_de(f, mono, maximo, desde)
+
+
+@contextlib.contextmanager
+def audio_abierto(ruta):
+    """Un archivo de audio abierto, para sacar de él varios trozos (leer_de). En un MP3 de horas, llegar a un sitio obliga a
+    recorrerlo desde el principio la primera vez: con el archivo abierto solo se recorre una."""
     import soundfile as sf
     with _abrir_audio(ruta, "rb") as archivo, sf.SoundFile(archivo) as f:
-        sr = f.samplerate
-        if desde > 0:
-            f.seek(min(int(desde * sr), f.frames))
-        d = f.read(frames=int(maximo * sr) if maximo else -1, dtype="float32", always_2d=True)
+        yield f
+
+
+def leer_de(f, mono=True, maximo=None, desde=0.0):
+    """Lo mismo que leer_audio, de un archivo ya abierto con audio_abierto."""
+    sr = f.samplerate
+    f.seek(min(int(max(0.0, desde) * sr), f.frames))
+    d = f.read(frames=int(maximo * sr) if maximo else -1, dtype="float32", always_2d=True)
     if mono:
         d = a_mono(d)
     elif d.shape[1] == 1:
@@ -1210,6 +1244,23 @@ def escribir_audio(ruta_sin_extension, datos):
     ruta = ruta_sin_extension + FORMATO
     escribir_wav(ruta, datos)
     return ruta
+
+
+def leer_efecto(ruta, *, mono, maximo):
+    """Solo un archivo de player que corresponde a uno del pack puede sustituirlo.
+
+    Conserva la ruta original para volver a ella si la copia privada se ha
+    borrado, no se puede decodificar o no contiene una muestra utilizable.
+    """
+    personal = MP.sustituir(ruta)
+    if personal != ruta:
+        try:
+            d = leer_audio(personal, mono=mono, maximo=maximo)
+            if len(d) > 8 and np.isfinite(d).all():
+                return d
+        except (OSError, RuntimeError, ValueError, ArithmeticError):
+            pass
+    return leer_audio(ruta, mono=mono, maximo=maximo)
 
 
 def archivos_de(carpeta):
@@ -1271,7 +1322,7 @@ def cargar(mezclador, carpeta, saltar=()):
         if nombre in saltar:
             continue
         try:
-            d = leer_audio(ruta, mono=not es_fondo(nombre), maximo=MAX_FONDO if es_fondo(nombre) else MAX_EFECTO)
+            d = leer_efecto(ruta, mono=not es_fondo(nombre), maximo=MAX_FONDO if es_fondo(nombre) else MAX_EFECTO)
             if len(d) > 8:
                 S[nombre] = d
         except Exception:

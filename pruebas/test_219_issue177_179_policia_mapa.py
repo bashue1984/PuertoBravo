@@ -76,8 +76,12 @@ def test_true_y_false_siguen_igual_y_el_perfil_se_lee_con_sus_topes(robot):
         m = M.Mundo(copy.deepcopy(c))
         assert m.policia is activa and PM.actua_en(m) is activa, valor
     # los mapas de serie: igual que siempre, y en el servidor sin «policia_perfil» (la huella no cambia)
+    vehiculo = {"costa_dorada": "moto", "valdeolmos": "cuatrimoto"}       # solo dicen en qué sale su patrulla
     for m in p.mapas.values():
-        assert not m.perfil_policia["declarado"]
+        assert m.perfil_policia["declarado"] == (m.id == "san_damian" or m.id in vehiculo)
+        assert m.perfil_policia["vehiculo"] == vehiculo.get(m.id, "serie")
+        if m.id == "san_damian":
+            continue
         assert "policia_perfil" not in PM.para_servidor(m)
     assert p.mundo.policia and p._pol_ciudad() and p.pol_actua()
 

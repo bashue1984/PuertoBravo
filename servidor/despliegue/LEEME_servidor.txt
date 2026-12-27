@@ -27,6 +27,12 @@ expulsar o kick, vetar o ban, apagar o shutdown, y así todas. Escribe ayuda par
 nombre: nombre nuevo, para cambiarle el nombre a un jugador sin que pierda nada. Y nadie entra por primera vez sin
 nombre de jugador: el juego se lo pide.
 
+Administrar un servidor que está en otro equipo, desde la versión 1.8.10: el Panel del servidor puede llevar también un
+servidor de Linux, de Docker, de un NAS o de otro Windows como si estuviera aquí: menú Servidor, Conectar con un servidor
+remoto, o Control+T. Y ese servidor se puede llevar además desde cualquier navegador. En el servidor está apagado de
+serie: hay que encender la opción remota y ponerle una clave propia. Lo explican el apartado 16 de la guía y, para Linux y
+Docker, otros_sistemas\LEEME.txt.
+
 En inglés, este mismo texto está en README_en.txt.
 
 Actualizar el juego con el servidor abierto: ya no hace falta pararlo antes. El juego lo dice, pide permiso, avisa

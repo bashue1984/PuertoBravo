@@ -272,6 +272,7 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
             n0 = len(app.voz.registro)
             for _ in range(600):
                 robot.frames(10)
+                j.salud = j.salud_max                                         # un tiroteo entre bandas por el camino no acaba en el hospital: aquí se prueba el camino
                 if app.pila[-1] is not p:
                     _al_juego(app)
                 if math.hypot(j.x - l.x, j.y - l.y) < 2.5 or not getattr(p, "paseo_auto", False):
@@ -290,6 +291,7 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
             assert mapa.superficie(j.x, j.y) in ("acera", "plaza", "hierba", "arena", "muelle"), (l.id, mapa.superficie(j.x, j.y))
             # y con Intro se abre lo que toca
             p.parar_paseo()
+            p.objetos, p.personas = [], []                                    # Intro atiende antes a lo que haya en el suelo o a un testigo al lado
             robot.tecla(pygame.K_RETURN)
             menu = app.pila[-1]
             assert isinstance(menu, Menu) and menu is not p and l.nombre in menu.titulo, l.id
@@ -299,7 +301,7 @@ def test_recorrer_a_pie_todas_las_paradas_estaciones_y_aeropuertos(robot):
             # está en la lista de lugares y en el radar
             assert l.id in p.lugares and l in [x for x in p.mundo.lugares.values()]
             visitados[l.tipo] += 1
-    assert visitados == {"tranvia": 68, "tren": 12, "aeropuerto": 12}, visitados          # cinco aeropuertos (con Rocaviva, 1.8.1) y siete aeródromos (con Tierra Mansa, 1.8.7); New Calder (1.8.3), ocho paradas
+    assert visitados == {"tranvia": 78, "tren": 13, "aeropuerto": 14}, visitados          # seis aeropuertos (con Rocaviva, 1.8.1, y San Damián, 1.8.9, que tiene además su aeródromo) y siete aeródromos (con Tierra Mansa, 1.8.7); New Calder (1.8.3), ocho paradas
     assert metros > 6000
 
 
@@ -333,7 +335,7 @@ def test_el_transporte_esta_escrito_en_los_datos_y_se_puede_editar(robot):
             lugares = c.get("lugares", []) + [l for l in d.get("lugares", []) if l.get("mapa") == c["id"]]
             tipos = [l["tipo"] for l in lugares]
             if c.get("tipo", "ciudad") == "ciudad":
-                assert tipos.count("tranvia") >= len(c["barrios"]) and tipos.count("aeropuerto") == (0 if c.get("epoca") else 1) and len(c["vias"]) >= 4, (ruta, c["id"])
+                assert tipos.count("tranvia") >= len(c["barrios"]) and sum(l["tipo"] == "aeropuerto" and not l.get("aerodromo") for l in lugares) == (0 if c.get("epoca") else 1) and len(c["vias"]) >= 4, (ruta, c["id"])
             por_tierra = any(l["tipo"] == "salida" and not l.get("a_pie") for l in lugares)      # el paso a pie de New Calder no cuenta
             assert tipos.count("tren") == (1 if por_tierra else 0), (ruta, c["id"])
     # editar: cambiar el orden, cambiar las vías y quitar paradas se nota en el juego

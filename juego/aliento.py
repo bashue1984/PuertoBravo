@@ -54,7 +54,7 @@ class Aliento:
         gasto = 1.0 / (1.0 + AJ("resistencia_aguante") * nivel)
         recupera = 1.0 + AJ("resistencia_recupera") * nivel
         cuerpo = max(0.3, float(self.vp_factor_aguante()))      # con kilos de más te cansas antes; en forma, después
-        gasto *= cuerpo
+        gasto *= cuerpo * self.sis.proteccion.factor_cansancio()      # una protección pesada cansa (proteccion_piezas.py)
         recupera /= cuerpo
         if self.vc_lesion() is not None:
             gasto *= AJ("lesion_gasto")

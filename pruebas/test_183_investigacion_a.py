@@ -95,9 +95,9 @@ def test_el_asistente_entero_con_la_prueba_de_auriculares(robot):
     app = robot.app
     asistente.abrir(app, primera=True)
     assert app.cfg["asistente_visto"] is True
-    assert "paso 1 de 5" in _cima(robot).titulo and "Unos pocos pasos" in robot.dicho()
+    assert "paso 1 de 6" in _cima(robot).titulo and "Unos pocos pasos" in robot.dicho()
     _elegir(robot, "Empezar")
-    assert "paso 2 de 5" in _cima(robot).titulo
+    assert "paso 2 de 6" in _cima(robot).titulo
     _elegir(robot, "Cuánto explica")
     assert app.cfg["detalle_voz"] == "mucho"
     _elegir(robot, "Siguiente paso")
@@ -120,13 +120,15 @@ def test_el_asistente_entero_con_la_prueba_de_auriculares(robot):
     _elegir(robot, "Delante y detrás")
     assert "envolvente" in robot.dicho()
     _elegir(robot, "Lo oigo todo bien")
-    assert "paso 4 de 5" in _cima(robot).titulo
+    assert "paso 4 de 6" in _cima(robot).titulo
     m = _cima(robot)
     m.i = 0
     robot.tecla(pygame.K_LEFT)
     assert app.cfg["vol_maestro"] == pytest.approx(0.7)
     _elegir(robot, "Siguiente paso")
-    assert "paso 5 de 5" in _cima(robot).titulo
+    assert "paso 5 de 6" in _cima(robot).titulo
+    _elegir(robot, "A mi gusto")
+    assert "paso 6 de 6" in _cima(robot).titulo and app.cfg["perfil_juego"] == "gusto"
     _elegir(robot, "Todas las ayudas")
     assert app.cfg["dificultad"] == "facil" and app.cfg["tiempo_extra"] == 150 and "Perfil Todas las ayudas puesto" in robot.dicho()
     assert "Control F1" in robot.dicho()
@@ -166,7 +168,9 @@ def test_en_opciones_al_principio(robot):
     app = robot.app
     menus_juego.opciones(app)
     textos = [o.texto for o in _cima(robot).opciones]
-    assert textos[3:7] == ["Asistente de configuración", "Aplicar un perfil de ayudas", "Lo que has cambiado", "Exportar e importar tus opciones"]
+    assert textos[3].startswith("Decir en cada opción si es nueva o está cambiada")
+    assert textos[4:9] == ["Opciones nuevas de esta versión: ninguna", "Asistente de configuración", "Aplicar un perfil de ayudas", "Lo que has cambiado",
+                           "Exportar e importar tus opciones"]
     _elegir(robot, "Aplicar un perfil")
     _elegir(robot, "Sin red")
     _elegir(robot, "Sí, ponerlo")
@@ -455,6 +459,12 @@ def _logs(tmp_path, monkeypatch):
     return raiz
 
 
+def _contar(robot):
+    """Desde la 1.8.9, lo primero es contar qué pasó."""
+    _cima(robot).texto = "Entré en el garaje y se cerró"
+    robot.tecla(pygame.K_RETURN)
+
+
 def test_el_informe_comprime_la_sesion_y_no_envia_nada(robot, tmp_path, monkeypatch):
     raiz = _logs(tmp_path, monkeypatch)
     abiertas = []
@@ -469,7 +479,7 @@ def test_el_informe_comprime_la_sesion_y_no_envia_nada(robot, tmp_path, monkeypa
     url = IF.direccion_incidencia()
     assert url.startswith(IF.DONDE_ENVIAR + "/new?") and "title=" in url
     cuerpo = urllib.parse.parse_qs(urllib.parse.urlparse(IF.direccion_incidencia("informe.zip")).query)["body"][0]
-    assert "informe.zip" in cuerpo and "adjuntarlo aquí" in cuerpo                 # dice qué archivo adjuntar y cómo (issue 152)
+    assert "informe.zip" in cuerpo and "adjuntar aquí" in cuerpo                 # dice qué archivo adjuntar y cómo (issue 152)
 
 
 def test_tras_un_cierre_inesperado_lo_ofrece_una_vez(robot, tmp_path, monkeypatch):
@@ -479,7 +489,10 @@ def test_tras_un_cierre_inesperado_lo_ofrece_una_vez(robot, tmp_path, monkeypatc
     m = _cima(robot)
     assert "se cerró por un error" in m.titulo and app.cfg["fallo_avisado"] == "2026-12-01_11-00-00_juego"
     _elegir(robot, "Sí, preparar")
-    assert os.listdir(tmp_path / "informes") and len(app.pila) == 1
+    _contar(robot)
+    assert os.listdir(tmp_path / "informes")
+    _elegir(robot, "Terminar")
+    assert len(app.pila) == 1
     IF.ofrecer_tras_fallo(app)
     assert len(app.pila) == 1                                          # por el mismo fallo, no vuelve a preguntar
     app.cfg["fallo_avisado"] = ""
@@ -507,6 +520,7 @@ def test_el_menu_del_registro_prepara_el_informe(robot, tmp_path, monkeypatch):
     opciones = [o.texto for o in _cima(robot).opciones]
     assert any("se cerró por un fallo" in t for t in opciones) and any("del editor de mods" in t for t in opciones)
     _elegir(robot, "Sesión del 2026-12-01 a las 11:00:00, se cerró")
+    _contar(robot)
     assert os.listdir(tmp_path / "informes")
 
 

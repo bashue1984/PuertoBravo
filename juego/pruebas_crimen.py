@@ -72,7 +72,7 @@ class PruebasCrimen:
         if "huellas" in s["pruebas"]:
             if self.j.objetos.get("guantes", 0) > 0:
                 guantes = AJ.frase("frases_guantes")
-                if AJ("guantes_desgaste") and random.random() * 100 < AJ("guantes_desgaste"):
+                if AJ("guantes_desgaste") and not self.truco("disfraces_duraderos") and random.random() * 100 < AJ("guantes_desgaste"):
                     self.j.objetos["guantes"] -= 1
                     if self.j.objetos["guantes"] <= 0:
                         self.j.objetos.pop("guantes", None)
@@ -156,7 +156,7 @@ class PruebasCrimen:
                     self.objetos.remove(o)
             if self.cfg["radio_policia"] and self.pol_radio_oye():
                 self.son("emisora", cat="interfaz", vol=0.7)
-                self.decir(AJ.frase("radio_" + pr["tipo"], donde=pr.get("donde", ""), vehiculo=pr.get("vehiculo", "")))
+                self.decir(AJ.frase("radio_" + pr["tipo"], donde=pr.get("donde", ""), vehiculo=pr.get("vehiculo", "")), canal="policia")
             from . import justicia
             if not justicia.activo(self) and AJ("vigilancia_hallada"):
                 self.vg_subir(AJ("vigilancia_hallada"))

@@ -29,6 +29,12 @@ players or jugadores, kick or expulsar, ban or vetar, shutdown or apagar, and so
 There is a new one, rename name: new name, to change a player's name without losing anything. And nobody can join
 for the first time without a player name: the game asks for one.
 
+Administering a server that is on another computer, since version 1.8.10: the Server panel can also run a server on
+Linux, Docker, a NAS or another Windows computer as if it were here: Server menu, Connect to a remote server, or
+Control+T. And that server can also be run from any browser. On the server it is off by default: you have to turn on
+the remota option and set a password of its own. Section 16 of the guide explains it and, for Linux and Docker,
+otros_sistemas\README_en.txt.
+
 Updating the game with the server running: you no longer need to stop it first. The game says so, asks for
 permission, warns the players, stops the server cleanly, updates and, when it finishes, the server starts again by
 itself, just as it was. The players' games wait and join again by themselves, each where they were. Section 20 of the

@@ -5,7 +5,7 @@ from .i18n import tr, tr_servidor
 from .menus import Menu, Opcion
 from . import social_red as S
 from . import mundo as M
-from . import comunidad_red
+from . import comunidad_red, encargos_red
 
 
 def _numero(p, titulo, hecho, tope):
@@ -29,6 +29,8 @@ def menu(p):
             out.append(Opcion(tr("Dejar una nota aquí"), lambda: dejar_nota(p),
                               ayuda=tr("Eliges una frase de la lista, y si quieres otra, y la nota se queda donde estás. La oirá quien pase cerca. Caduca sola, "
                                        "y si otros la valoran mal, desaparece. Si dejas demasiadas, la más antigua deja sitio a la nueva.")))
+        if p.sis.encargos_red.activo() and not p.so_info("lonja"):      # si hay lonja, están dentro de ella
+            out.append(encargos_red.opcion(p))
         if p.so_info("lonja"):
             out.append(Opcion(tr("Lonja de encargos entre jugadores"), lambda: pedir_lonja(p), callado=True,
                               ayuda=tr("Pide objetos a otros jugadores dejando el dinero en depósito, o cumple lo que piden ellos y cobra. También en los Servicios del móvil.")))
@@ -167,7 +169,8 @@ def lonja(p):
     d = p.so()
 
     def ops():
-        out = [Opcion(tr("Pedir algo en la lonja"), lambda: pedir_articulo(p),
+        out = [encargos_red.opcion(p),
+               Opcion(tr("Pedir algo en la lonja"), lambda: pedir_articulo(p),
                       ayuda=tr("Eliges qué, cuántos y a qué precio cada uno. El servidor te cobra el total al momento y lo guarda en depósito: si nadie lo cumple a tiempo, o lo anulas, te lo devuelve."))]
         lista = d["lonja"]
         if lista is None:

@@ -113,15 +113,20 @@ def crear(ARMAS, VEHICULOS, SUSTANCIAS, clon):
     ]
     vehiculos = [
         clon(VEHICULOS, "camion", id="oc_cisterna", nombre="Camión cisterna", vel_max=21, acel=4.2, salud=260, valor=900, precio=None, trabajo="camion",
-             desc="Diez mil litros de agua sobre ruedas. Lento, pesado y casi imposible de parar. Con la tecla J haces transportes entre localidades."),
+             desc="Diez mil litros de agua sobre ruedas. Lento, pesado y casi imposible de parar. Con la tecla J haces transportes entre localidades.",
+             aspecto="Un camión de tres ejes con un tanque ovalado de acero detrás, brillante como un espejo abollado, y una escalerilla para subir a las bocas. La cabina es azul cielo, con una gota de agua pintada en la puerta."),
         clon(VEHICULOS, "sedan", id="oc_rebajado", nombre="Cupé rebajado Atardecer", vel_max=24, acel=5.5, freno=12, salud=170, tono=0.8, valor=1400, precio=11000,
-             desc="Un cupé largo, bajo y pintado a mano. No corre mucho, pero aguanta y suena grave."),
+             desc="Un cupé largo, bajo y pintado a mano. No corre mucho, pero aguanta y suena grave.",
+             aspecto="Un cupé largo, casi pegado al suelo, con el techo recortado y llantas de radios dorados. Está pintado a mano, de naranja a violeta, como una puesta de sol, con una palmera en el capó."),
         clon(VEHICULOS, "pickup", id="oc_ranchera", nombre="Ranchera del Cobre", vel_max=26, salud=210, valor=1100, precio=8200,
-             desc="Una ranchera reforzada con chapa de barco. La usan en los muelles para cargar chatarra."),
+             desc="Una ranchera reforzada con chapa de barco. La usan en los muelles para cargar chatarra.",
+             aspecto="Una ranchera ancha, forrada con planchas de barco remachadas que aún conservan pintura gris. El resto es cobre viejo, entre marrón y verde, con una caja abierta llena de cadenas."),
         clon(VEHICULOS, "cross", id="oc_vigia", nombre="Moto de vigía", vel_max=36, acel=10, salud=70, tono=1.3, valor=800, precio=7400,
-             desc="Una moto de monte aligerada. Sube las cuestas de Los Miradores como si fueran llanas, y se rompe con poco."),
+             desc="Una moto de monte aligerada. Sube las cuestas de Los Miradores como si fueran llanas, y se rompe con poco.",
+             aspecto="Una moto de monte alta y desnuda, sin nada que sobre, con ruedas de tacos y un faro atado con correas. Es negra con polvo rojizo, y lleva unos prismáticos pintados en el depósito."),
         clon(VEHICULOS, "remolcador", id="oc_lanchon", nombre="Lanchón chatarrero", vel_max=13, salud=320, precio=17000,
-             desc="Un lanchón de hierro con una grúa en popa. Lento y duro como un yunque."),
+             desc="Un lanchón de hierro con una grúa en popa. Lento y duro como un yunque.",
+             aspecto="Un lanchón plano de hierro, de quince metros, con la borda baja, óxido por todas partes y una grúa con pinza a popa. Lo que queda de pintura es verde. La caseta es apenas un armario con ventanas."),
     ]
     for v in vehiculos:
         if v.get("precio") is None:

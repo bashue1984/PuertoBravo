@@ -24,11 +24,11 @@ def _radar_construir(self):
         lista += [(v.nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else tr(", policía") if v.ia == "policia" else tr(", en marcha") if v.ia else tr(", vehículo parado")), v.x, v.y, v)
                   for v in self.vehiculos if v is not self.j.veh and not v.muerto and v.dist(x, y) <= 70 * k]
     if f in ("todo", "personas"):
-        lista += [(_opis_radar(p) + (tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if not p.muerto and p.dist(x, y) <= 60 * k]
+        lista += [(_opis_radar(p) + (tr(", herido en el suelo") if getattr(p, "atrop_suelo", 0.0) > 0 else tr(", cadáver") if p.muerto else tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if p.dist(x, y) <= self.sis.sucesos_volante.alcance(p, 60 * k) and (not p.muerto or getattr(p, "queda", False))]
         lista += [(tr("{n}, tu amigo, {como}").format(n=r.nombre, como=self.como_va(r)), r.x, r.y, r) for r in getattr(self, "remotos", {}).values()
                   if r.mapa == self.mundo.id and r.visto and r.dist(x, y) <= 200]
     if f in ("todo", "objetos"):
-        lista += [(o.nombre, o.x, o.y, o) for o in self.objetos if o.dist(x, y) <= 90 * k]
+        lista += [(o.nombre, o.x, o.y, o) for o in self.objetos if o.dist(x, y) <= self.sis.sucesos_volante.alcance(o, 90 * k)]      # lo del suceso, más lejos
     lista += self.marc_radar(x, y, f)                        # tus marcadores, con su sonido (marcadores.py)
     lista.sort(key=lambda e: math.hypot(e[1] - x, e[2] - y))
     return lista
@@ -85,7 +85,7 @@ def _volver_del_desvio(self, texto=""):
     antes["clave"] = None
     self.t_gps = 0.0
     self.app.son("notificacion")
-    self.decir(tr('{texto} El GPS vuelve a {nombre}.').format(texto=(texto), nombre=(antes['nombre'])).strip())
+    self.decir(tr('{texto} El GPS vuelve a {nombre}.').format(texto=(texto), nombre=(antes['nombre'])).strip(), canal="gps")
     self._recalcular_gps()
     return True
 
@@ -123,7 +123,7 @@ def _gps_cosa_acabada(self, g):
     else:
         return False
     if g is self.gps and not self._volver_del_desvio(texto):
-        self.decir(texto + tr(" El GPS se queda sin destino."))
+        self.decir(texto + tr(" El GPS se queda sin destino."), canal="gps")
         self.gps = None
     return True
 
@@ -293,7 +293,7 @@ def repetir_gps(self):
         return
     clave, texto = self._instruccion()
     self.gps["clave"] = clave
-    self.decir(texto, True)
+    self.decir(texto, True, canal="gps")
 
 def _recalcular_gps(self):
     g = self.gps
@@ -337,8 +337,8 @@ def _instruccion(self):
     v = self.j.veh
     relativo = bool(v) or self.cfg["movimiento"] == "giro"
     d0 = math.hypot(g["dest"][0] - x, g["dest"][1] - y)
-    if v and d0 <= (g["radio"] or 16) and (g.get("final") or not g["auto"]) and g["sigue"] is None:
-        # al volante y ya en el sitio: nada de «queda al este», que con el coche no se puede acercar más
+    if (v and d0 <= (g["radio"] or 16) and (g.get("final") or not g["auto"]) and g["sigue"] is None) or (not v and g.get("en_etapa") and d0 <= (g["radio"] or 5)):
+        # al volante y ya en el sitio: nada de «queda al este», que con el coche no se puede acercar más; a pie en la parada, qué hay que hacer
         return ("fin", tr("Estás en {nombre}. {pista}").format(nombre=g['nombre'], pista=self.pista_de_llegada(self._lugar_del_gps()) or (tr('Pulsa Intro para continuar el viaje.') if g.get('final') else '')).strip())
     if v and self.volando(v) and self.vuelo_real():
         # en un helicóptero o una avioneta no se va por las calles (foro, 1.7.6: en tierra pedía giros que no se pueden
@@ -434,25 +434,26 @@ def _gps(self, dt):
         radio = g["radio"] or (16 if self.j.veh else 5)
         # a pie no se da por llegado en mitad de la calzada: el aviso llega al pisar la acera, delante de la puerta
         llegado = d <= radio and (self.j.veh is not None or d < 1.5 or self.mundo.tipo == "mar" or self.mundo.superficie(x, y) != "calzada")
-        if llegado and g.get("final"):
+        g["en_etapa"] = bool(llegado and g.get("final"))      # en la parada de un viaje más largo: el aviso basta, la baliza se calla
+        if g["en_etapa"]:
             if g.get("avisado") != bool(self.j.veh):          # se repite si llegas de otra manera: lo que hay que hacer cambia
                 g["avisado"] = bool(self.j.veh)
                 self.app.son("llegada")
-                self.decir(tr('Has llegado a {nombre}. {v}').format(nombre=(g['nombre']), v=(self.pista_de_llegada(self._lugar_del_gps()) or tr('Pulsa Intro para continuar el viaje.'))))
+                self.decir(tr('Has llegado a {nombre}. {v}').format(nombre=(g['nombre']), v=(self.pista_de_llegada(self._lugar_del_gps()) or tr('Pulsa Intro para continuar el viaje.'))), canal="gps")
                 g["clave"] = "fin"
             return
         elif llegado and not g["auto"] and g["sigue"] is None and (d < 1.5 or not isinstance(g.get("cosa"), Objeto)):       # a un objeto se llega al estar encima, o al recogerlo
             self.app.son("llegada")
             self.app.vibrar(0.2, 0.6, 150)
             if not self._volver_del_desvio(tr('Has llegado a {nombre}.').format(nombre=(g['nombre']))):
-                self.decir(tr('Has llegado a {nombre}. {pista_de_llegada}').format(nombre=(g['nombre']), pista_de_llegada=(self.pista_de_llegada(self._lugar_del_gps()))).strip())
+                self.decir(tr('Has llegado a {nombre}. {pista_de_llegada}').format(nombre=(g['nombre']), pista_de_llegada=(self.pista_de_llegada(self._lugar_del_gps()))).strip(), canal="gps")
                 self.gps = None
             return
         if self.cfg["gps_voz"]:
             clave, texto = self._instruccion()
             if clave != g["clave"]:
                 g["clave"] = clave
-                self.decir(texto)
+                self.decir(texto, canal="gps")
                 pre = tr("En ")                       # «En 40 metros...», en el idioma del juego
                 if texto.startswith(pre) or " " + pre in texto:
                     try:
@@ -465,9 +466,9 @@ def _gps(self, dt):
                 if math.hypot(p1[0] - x, p1[1] - y) < (40 if self.j.veh else 10):
                     g["recordado"] = clave
                     corto = g.get("corto")
-                    self.decir(corto[1] if corto and corto[0] == clave else texto)
+                    self.decir(corto[1] if corto and corto[0] == clave else texto, canal="gps")
     # baliza sonora hacia el siguiente punto
-    if not self.cfg["baliza"] or not g["ruta"]:
+    if not self.cfg["baliza"] or not g["ruta"] or g.get("en_etapa"):
         return
     self.t_baliza -= dt
     if self.t_baliza <= 0:
@@ -498,7 +499,8 @@ def alternar_paseo(self):
         self.paseo_auto = True
         self.t_paseo_atasco = 0.0
         self.app.son("menu_ok")
-        self.decir(tr('Caminas solo hacia {nombre}. Mantén Mayúsculas para correr. Cualquier flecha te detiene.').format(nombre=(self.gps['nombre'])), True)
+        self.decir((tr('Caminas solo hacia {nombre}. Pulsa Mayúsculas para correr. Cualquier flecha te detiene.') if self.cfg["correr_alternar"] else
+                    tr('Caminas solo hacia {nombre}. Mantén Mayúsculas para correr. Cualquier flecha te detiene.')).format(nombre=(self.gps['nombre'])), True)
 
 def parar_paseo(self, mensaje=None):
     if getattr(self, "paseo_auto", False):

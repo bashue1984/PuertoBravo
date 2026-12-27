@@ -295,6 +295,8 @@ def menu_movil(p):
 
     def ops():
         lista = []
+        if not activo(p):                                        # sin uniformes, solo con qué taparse la cara (mascaras.py)
+            return p.sis.mascaras.opciones_movil(lambda: m.refrescar(False))
         if d["puesto"]:
             lista.append(Opcion(tr("Quitarte {u}").format(u=uniforme(d["puesto"])["nombre"] if uniforme(d["puesto"]) else ""), lambda: (p.dis_quitar(), m.refrescar(False)),
                                  ayuda=tr("Te quitas el uniforme que llevas puesto y vuelves a tu ropa de siempre.")))
@@ -308,6 +310,6 @@ def menu_movil(p):
                                     tr("Abre la puerta de servicio de: {t}. Te puede calar: {q}.").format(t=", ".join(u.get("abre") or []), q=C.lista_txt(C.textos(u.get("calan"))))))
         if not lista:
             lista.append(Opcion(tr("No tienes ningún uniforme"), ayuda=tr("Se compran en las tiendas de ropa o se cogen del vestuario del personal de algunos sitios.")))
-        return lista
+        return lista + p.sis.mascaras.opciones_movil(lambda: m.refrescar(False))
     m = Menu(app, tr("Disfraces y uniformes"), ops)
     app.abrir(m)

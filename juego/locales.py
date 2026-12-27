@@ -303,6 +303,14 @@ def tomar(p, l, como, elegir=True):
     return e
 
 
+def recuperar_tomado(p, l, nombre):
+    """Vuelve a ser tuyo un local tomado que habías regalado (recuperar_regalo.py): sin rencor, y lo sigue llevando quien lo tenía."""
+    e = _estado_nuevo(p, l, "sin_dueno")
+    e["dueno"], e["modo"] = nombre or e["dueno"], "tributo"
+    p.j.locales[l.id] = e
+    p.son("llaves_local", cat="interfaz")
+
+
 def elegir_modo(p, l, antes=None):
     """Cobrar tributo o quedártelo y llevarlo. Se pregunta al tomarlo y se puede cambiar después."""
     app = p.app
@@ -600,6 +608,8 @@ def _represalia(p, l, e, rng):
         if rng.random() * 100 < AJ("pierde_denuncia"):
             perder(p, l, e, "frases_denuncia_pierdes")
     elif que == "banda":
+        if p.sis.mascotas.repele("lugar", l.id):                 # un perro que guarda el local los espanta (perros_guardia.py)
+            return
         mapa = p.mapas.get(l.mapa)                               # las de la época del local (1.8.4)
         bandas = [b for b in gente.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None)) if b != p.j.banda_nombre] or [tr("una banda")]
         banda = rng.choice(bandas)
@@ -1526,9 +1536,11 @@ def opciones_lugar(p, l, menu):
             extra.insert(0, Opcion(lambda: tr("Tu local: ") + (tr("te paga tributo") if (estado(p, l) or {}).get("modo") == "tributo" else tr("lo llevas tú")), lambda: menu_local(p, l),
                                    ayuda=tr("Lo has tomado. Aquí lo diriges, lo llevas en persona, lo defiendes y lo usas de tapadera.")))
         elif regalado_a(p, l):                                   # se lo regalaste para su sueño: es suyo, no se toca (foro 1047)
+            from . import recuperar_regalo                       # importa este módulo en su cabecera
             if l.tipo != "negocio":                              # un negocio ya lo dice su menú (menus_lugar._negocio)
                 extra.append(Opcion(tr("Este local es de {n}: se lo regalaste para su sueño").format(n=regalado_a(p, l)),
-                                    ayuda=tr("Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar.")))
+                                    ayuda=tr("Lo lleva a su manera y lo que da es suyo. No está en venta ni se le puede quitar a la fuerza.")))
+                extra += recuperar_regalo.opciones_local(p, l)
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
         else:

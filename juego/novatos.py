@@ -30,6 +30,10 @@ from .menus import EntradaTexto, Menu, Opcion
 from . import ayuda, i18n, ia, rutas
 
 AJ = Ajustes("novatos", {"fragmentos": 6, "respuestas_sin_ia": 2, "minimo": 1}, {
+    "frases_llave_negocio": [tr("Es de tu negocio, {lugar}: tienes la llave.")],
+    "frases_llave_servicio": [tr("En {lugar} ya te conocen y te lo dejan para trabajar. Pulsa J para empezar el turno.")],
+    "frases_llave_pregunta": [tr("{vehiculo}, de {lugar}: ¿quieres empezar un turno de {oficio}?")],
+    "frases_llave_dejar": [tr("Lo dejas donde está.")],
     "frases_robo": [tr("{v} no es tuyo. Si te lo llevas, es un delito.")],
     "frases_no_robo": [tr("Lo dejas estar.")],
     "frases_pensando": [tr("Buscando en la ayuda...")],

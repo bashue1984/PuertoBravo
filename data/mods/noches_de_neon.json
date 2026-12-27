@@ -559,7 +559,8 @@
    "valor": 900,
    "precio": 7200,
    "trabajo": "taxi",
-   "desc": "Un taxi con luz verde y radio de la cooperativa. Con la tecla J llevas pasajeros."
+   "desc": "Un taxi con luz verde y radio de la cooperativa. Con la tecla J llevas pasajeros.",
+   "aspecto": "Una berlina negra de cuatro puertas con los bordes iluminados de verde y un cartel de taxi en forma de luna en el techo. Dentro hay luz tenue y asientos de terciopelo."
   },
   {
    "id": "nn_limusina",
@@ -572,7 +573,8 @@
    "tono": 0.8,
    "valor": 4000,
    "precio": 42000,
-   "desc": "Larga, negra y con los cristales tintados."
+   "desc": "Larga, negra y con los cristales tintados.",
+   "aspecto": "Una limusina de nueve metros, negra y sin un solo cromado, con todos los cristales tintados. Bajo las puertas corre una línea de luz violeta, y dentro el techo parece un cielo de estrellas."
   },
   {
    "id": "nn_vespa",
@@ -586,7 +588,8 @@
    "valor": 450,
    "precio": 2300,
    "trabajo": "paqueteria",
-   "desc": "Un scooter con luces de colores bajo el chasis."
+   "desc": "Un scooter con luces de colores bajo el chasis.",
+   "aspecto": "Un scooter pequeño y redondo, blanco, con tubos de luz rosa y azul bajo el chasis que tiñen el suelo. Lleva dos espejos en forma de corazón y el asiento plateado."
   }
  ],
  "carreras": [

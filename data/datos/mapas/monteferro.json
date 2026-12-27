@@ -4,6 +4,8 @@
   "nombre": "Monteferro",
   "trafico": 5,
   "peatones": 6,
+  "ambiente_general": "amb_montana",
+  "ambiente_general_volumen": 40,
   "avenidas": [
     "Avenida de la Mina",
     "Calle del Carbón",
@@ -269,7 +271,9 @@
         "pienso",
         "hacha",
         "escaner",
-        "gas_pimienta"
+        "gas_pimienta",
+        "pinturas",
+        "semillas"
       ],
       "bloque": [
         2,
@@ -506,6 +510,7 @@
     },
     {
       "id": "mf_churreria",
+      "ventanilla": true,
       "nombre": "Churrería La Madrugada",
       "tipo": "comida",
       "carta": "churreria",

@@ -14,7 +14,7 @@ from . import destinos as D
 from .entidades import Objeto, Persona
 from .menus import Dialogo, Menu, Opcion
 from . import misiones_captura, misiones_seguimiento, voces, accesibilidad, menus_juego, guerras_persistentes, vozgen
-from . import registro, reparto, calle, contenido, epocas
+from . import registro, reparto, calle, contenido, epocas, inicio_personaje
 from .misiones_reglas import KARMA_MAX, karma_de, paso_seguro, tiempo_limite, pares_cruce, grupos_alguna  # noqa: F401
 
 
@@ -27,6 +27,7 @@ class Misiones:
                 if m["id"] not in hechas and (self.cfg["adultos"] or not m.get("adultos")) and all(r in hechas for r in m.get("requiere", []))
                 and all(any(r in hechas for r in grupo) for grupo in grupos_alguna(m.get("requiere_alguna")))
                 and m.get("lugar") in self.lugares and self.cumple_decision(m) and self.cumple_vida(m) and epocas.vale_aqui(self, m)
+                and inicio_personaje.vale_mision(self, m)
                 and not (self.en_servidor and m["id"] in M.solo_sin_conexion(self.datos, "misiones") and not contenido.permite_ids(self, m["id"]))]
 
     def cumple_decision(self, cosa):
@@ -169,7 +170,7 @@ class Misiones:
             return self.caza_txt()
         disp =[m for m in self.misiones_disponibles() if not m.get("explicacion")]
         if disp:
-            m = disp[0]
+            m = next((x for x in disp if x["id"] == getattr(self, "mision_marcada", None)), disp[0])
             l = self.lugares[m["lugar"]]
             if sugerir:
                 return tr('Deberías pasarte por: {titulo}, en {nombre_lugar}. Abre el móvil con M para marcarla en el GPS.').format(titulo=(m['titulo']), nombre_lugar=(self.nombre_lugar(l)))
@@ -396,7 +397,8 @@ class Misiones:
             return
         v = ms.get("veh")
         if v is not None and v is not self.j.veh:
-            if tipo != "robar" and not paso_seguro(ms["def"]["pasos"], ms["paso"]):      # ya lo tenías y aún hay que entregarlo
+            if tipo != "robar" and not paso_seguro(ms["def"]["pasos"], ms["paso"]) and next(
+                    (q["tipo"] for q in ms["def"]["pasos"][ms["paso"]:] if q["tipo"] in ("robar", "entregar")), "") == "entregar":      # y aún hay que entregarlo (el que solo sirve para moverse, no; PR 308)
                 self.fallar_mision(tr("Has dejado atrás el vehículo de la misión."))
                 return
             ms["veh"] = None
@@ -604,7 +606,7 @@ class Misiones:
         if tipo == "policia":
             ms["pendiente"] = False
             # la policía puede tardar en llegar: lo que diga el paso, y en un golpe preparado, lo que la entretenga el vigilante
-            espera = self.golpe_retraso_policia(p.get("nivel", 2)) if getattr(self, "golpe", None) else self._num_paso(p, "retraso")
+            espera = self.golpe_retraso_policia(p.get("nivel", 2)) if getattr(self, "golpe", None) else self.sis.alarma_golpes.retraso(ms, self._num_paso(p, "retraso"))
             ventaja = self._ventaja_policia(ms)
             espera = max(espera, ventaja)
             if espera > 0 and self.j.estrellas == 0 and not self.cfg["sin_policia"]:
@@ -1266,7 +1268,7 @@ class Misiones:
                 g["t_paso"] = 0.8
                 self.son("paso_npc", xy=(g["x"], g["y"]), ref=3, maxd=35, vol=1.0)
             cerca = min(cerca, math.hypot(g["x"] - x, g["y"] - y))
-        oido = (oido + (self.vs_olor_sigilo(ms, cerca, oido) if guardias_sig else 0.0)) * self.sis.marli.deteccion()      # oliendo mal, te huelen antes (vida_sigue.py); con el velo de Marli, te oyen más tarde
+        oido = (oido + self.sis.proteccion.ruido() + (self.vs_olor_sigilo(ms, cerca, oido) if guardias_sig else 0.0)) * self.sis.marli.deteccion()      # oliendo mal, te huelen antes (vida_sigue.py); con el velo de Marli, te oyen más tarde; y una protección pesada se oye
         ms["t_aviso"] = ms.get("t_aviso", 0.0) - dt
         ent = ms.get("sig_entrada")
         if ent is not None and not ms.get("sig_dentro") and l is not None and l.mapa == self.mundo.id and                 (math.hypot(ent[0] - x, ent[1] - y) <= 4 or math.hypot(l.x - x, l.y - y) <= 16):
@@ -1808,8 +1810,7 @@ class Misiones:
             if self.persona_social(pid):
                 self.sumar_afinidad(pid, n)
         if r.get("chaleco"):
-            self.j.blindaje = 100.0
-            self.decir(tr("Te pones un chaleco antibalas."))
+            self.decir(self.sis.proteccion.dar_chaleco())
         if karma_de(r):                                          # prestigio entre los vecinos, de -100 a 100 (issue 176)
             self.cambiar_ciudadania(karma_de(r))
         if r.get("barco"):
@@ -1888,6 +1889,7 @@ class Misiones:
         policía, es el propio paso el que la trae, con el nivel que dicen sus datos. Y lo que quedó de la pelea ya no está."""
         self._cuentas_saldadas()
         self.pd_olvidar()
+        self.sis.vigia.olvidar()                                 # ni se cuenta ahora la detención o la caída de antes de volver
         self.despejar_escena()
 
     def fallar_mision(self, motivo):

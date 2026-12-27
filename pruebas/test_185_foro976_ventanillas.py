@@ -252,3 +252,55 @@ def test_las_opciones_del_teclado_abren_por_bloques(robot):
     robot.tecla(pygame.K_RETURN)
     dentro = app.pila[-1]
     assert dentro is not m and all(o.ayuda for o in dentro.opciones)
+
+
+# ---------------------------------------------------------------------- los golpes a mano contra quien va en un vehículo (issue 325)
+def _pandillero_encima(p, v):
+    q = Persona(v.x + 1.5, v.y, "banda", 60)
+    q.arma, q.nombre, q.banda = "navaja", "pandillero", "Los Calaveras"
+    q.activo = q.avisado = q.hostil = q.agresor = q.provocado = True
+    p.personas = [q]
+    return q
+
+
+def _golpes(robot, p, v, n=60, vel=0.0):
+    """Le lanzan n golpes seguidos: lo que baja tu salud y la del vehículo."""
+    q = _pandillero_encima(p, v)
+    tuyo = suyo = 0.0
+    for _ in range(n):
+        p.j.salud, v.salud, v.ardiendo = 1000.0, v.salud_max, -1.0
+        q.x, q.y, q.t_disparo, v.vel = v.x + 1.5, v.y, 0.0, vel
+        p.actualizar_personas(0.01)
+        tuyo += 1000.0 - p.j.salud
+        suyo += v.salud_max - v.salud
+    return tuyo, suyo
+
+
+def test_dentro_del_coche_los_golpes_se_los_lleva_la_chapa(robot, monkeypatch):
+    p = _partida(robot)
+    assert config.POR_DEFECTO["golpes_vehiculo"] == "realista" and config.OPCIONES["golpes_vehiculo"] == list(ventanillas.GOLPES)
+    v = _coche(robot, p)
+    _oir(robot)
+    tuyo, suyo = _golpes(robot, p, v)
+    dicho = _oir(robot)
+    assert tuyo == 0 and suyo > 0 and dicho.count("se los lleva la chapa") == 1      # con las ventanillas subidas, ni uno; y se explica una vez
+    p.cfg["golpes_vehiculo"] = "suave"
+    assert _golpes(robot, p, v)[1] < suyo                                            # el vehículo apenas lo nota
+    p.cfg["golpes_vehiculo"] = "antes"
+    como_a_pie = _golpes(robot, p, v)
+    assert como_a_pie[0] > 0 and como_a_pie[1] == 0
+    p.cfg["golpes_vehiculo"] = "realista"
+    v.ventanillas = True
+    bajada = _golpes(robot, p, v)
+    assert 0 < bajada[0] < como_a_pie[0] and bajada[1] > 0                           # con ellas bajadas, unas veces tú y otras la puerta
+    son = []
+    monkeypatch.setattr(p, "son", lambda n, *a, **k: son.append(n))
+    assert _golpes(robot, p, v, vel=ventanillas.AJ("golpe_kmh") / 3.6 + 1.0)[0] == 0 and "golpe_aire" in son      # en marcha no aciertan
+
+
+def test_en_moto_te_alcanzan_parado_pero_no_en_marcha(robot):
+    p = _partida(robot)
+    v = _coche(robot, p, modelo="moto")
+    tuyo, suyo = _golpes(robot, p, v)
+    assert tuyo > 0 and suyo == 0
+    assert _golpes(robot, p, v, vel=ventanillas.AJ("golpe_kmh") / 3.6 + 1.0)[0] == 0

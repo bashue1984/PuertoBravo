@@ -15,6 +15,7 @@ _G_CARA = tr("La cara tapada y el sonido")
 _G_BANDA = tr("La banda que exige bajarlas")
 _G_CONTROL = tr("El control policial")
 _G_HABLAR = tr("Hablar y escuchar por la ventanilla")
+_G_GOLPES = tr("Los golpes a mano contra tu vehículo")
 _G_PROB = tr("Cuándo sale")
 _G_FALLO = tr("Si falla")
 
@@ -39,6 +40,11 @@ _NUM_VENTANILLAS = {
     "escucha_cada": (tr("Segundos parado entre una cosa que oyes y la siguiente"), _G_HABLAR, "", 5, 3600),
     "escucha_pct": (tr("Probabilidad de oír algo, si hay gente cerca"), _G_HABLAR, _PCT, 0, 100),
     "escucha_metros": (tr("Metros a los que oyes a la gente"), _G_HABLAR, "", 1, 50),
+    "golpe_kmh": (tr("Velocidad a partir de la que los golpes a mano fallan siempre, en kilómetros por hora"), _G_GOLPES, tr("Más despacio, fallan a veces."), 1, 200),
+    "golpe_bajada_pct": (tr("Probabilidad de que te alcancen con la ventanilla bajada"), _G_GOLPES, _PCT, 0, 100),
+    "golpe_abierto_pct": (tr("Y en una moto, una bicicleta o un descapotable"), _G_GOLPES, _PCT, 0, 100),
+    "golpe_chapa": (tr("Parte del daño del golpe que se lleva el vehículo, de 0 a 1"), _G_GOLPES, "", 0, 1),
+    "golpe_suave": (tr("Multiplicador de todo eso con «te protege más»"), _G_GOLPES, "", 0, 1),
 }
 _LISTAS_VENTANILLAS = {"armas_pesadas": (tr("Armas pesadas que puede sacar la banda"), tr("Una por línea, con el identificador del arma."))}
 _FRASES_VENTANILLAS = {
@@ -48,6 +54,7 @@ _FRASES_VENTANILLAS = {
     "frases_control": (tr("Empieza el control policial"), ""), "frases_control_ok": (tr("Todo en orden"), ""),
     "frases_control_sin_carne": (tr("Sin carné"), ""), "frases_control_huye": (tr("Te saltas el control"), ""),
     "frases_escucha": (tr("Lo que oyes por la ventanilla"), "{texto}"), "frases_hablar_lejos": (tr("No hay nadie junto al coche"), ""),
+    "frases_golpe_chapa": (tr("La primera vez que la chapa para un golpe"), ""),
 }
 _NUM_DESARME = {
     "alcance": (tr("Metros a los que puedes quitarle el arma a alguien"), _G_PROB, "", 0.5, 10),
@@ -74,7 +81,7 @@ _FRASES_DESARME = {
     "frases_espera": (tr("Aún recuperando el equilibrio"), ""),
 }
 _ENTEROS = ("banda_ve_tintado", "exige_metros", "exige_kmh", "exige_segundos", "exige_espera", "exige_radio_fuego", "control_cada", "control_segundos",
-            "hablar_kmh", "escucha_cada", "escucha_metros", "combates_max")
+            "hablar_kmh", "escucha_cada", "escucha_metros", "golpe_kmh", "combates_max")
 
 
 def _campos(modulo, numeros, frases, listas=None):

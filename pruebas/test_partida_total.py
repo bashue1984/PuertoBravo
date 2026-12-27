@@ -13,6 +13,7 @@ import pygame
 import ayudas
 from juego import menus_juego, mesa, sistemas
 from juego.menus import Dialogo, Menu, Opcion
+from juego.menus_taller import PantallaTaller
 from test_ronda import BASURA, _coherente
 
 
@@ -36,6 +37,21 @@ class Total:
             assert not BASURA.search(frase), f"frase rara en {donde}: {frase!r}"
         self.leido = len(reg)
 
+    def atras(self):
+        """Sale de lo que haya encima: con Escape; del trabajo de taller, por su menú, que es lo que abre Escape allí; y de un
+        turno en la sala o en la cocina, diciendo que sí a dejarlo a medias."""
+        cima = self.app.pila[-1]
+        deja = next((k for k, o in enumerate(cima.opciones) if o.texto.startswith("Sí, terminar ya")), None) if isinstance(cima, Menu) else None
+        if deja is not None:
+            cima.i = deja
+            self.robot.tecla(pygame.K_RETURN)
+            return
+        self.robot.tecla(pygame.K_ESCAPE)
+        m = self.app.pila[-1]
+        if isinstance(m, Menu) and len(self.app.pila) > 1 and isinstance(self.app.pila[-2], PantallaTaller):
+            m.i = next(k for k, o in enumerate(m.opciones) if o.texto.startswith("Dejarlo aquí"))
+            self.robot.tecla(pygame.K_RETURN)
+
     def al_juego(self, donde):
         """Cierra lo que haya abierto hasta volver a la partida. De todo tiene que poderse salir."""
         app = self.app
@@ -49,7 +65,7 @@ class Total:
             elif isinstance(cima, Dialogo):
                 self.robot.tecla(pygame.K_ESCAPE)
             else:
-                self.robot.tecla(pygame.K_ESCAPE)
+                self.atras()
             self.robot.frames(1)
         assert app.pila and app.pila[-1] is app.partida, f"no se puede volver al juego desde {donde}"
 
@@ -144,6 +160,9 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
                 assert p.trabajo is None, donde
         # el taller: reparar, pintar y las tres mejoras al máximo, y que se noten
         if not barco and not modelo.get("vuela"):
+            if j.veh is not v:                                   # conduciendo una moto o una bici, a veces te caes
+                t.a_pie()
+                p._subir(v, False, callar=True)
             v.vel = 0.0
             v.x, v.y = p.mundo.plaza_junto_a(taller)[:2]
             assert not v.muerto, f"{donde}: el vehículo no llegó vivo al taller"
@@ -168,16 +187,16 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
                     m.i = k
                     accion = m.opciones[k].texto
                     robot.tecla(pygame.K_RETURN)
-                    for _ in range(60):
+                    for _ in range(40):
                         if app.pila[-1] is m or app.pila[-1] is app.partida:
                             break
-                        robot.tecla(pygame.K_ESCAPE)
+                        t.atras()
                         robot.frames(1)
                     assert app.pila[-1] is m or app.pila[-1] is app.partida, (
                         donde, accion, [type(pantalla).__name__ for pantalla in app.pila], robot.dicho()[-300:])
                 if app.pila[-1] is not m:
                     break
-            assert v.salud >= v.salud_max * 0.99, f"{donde}: el taller no repara"
+            assert v.salud >= v.salud_max * 0.99, (f"{donde}: el taller no repara", m.titulo if isinstance(m.titulo, str) else m.titulo(), [o.texto for o in m.opciones], app.voz.registro[-12:])
             assert all(sistemas.nivel(v, cual) == 3 for cual in ("motor", "frenos", "blindaje")), (donde, getattr(v, "mejoras", None))
             assert sistemas.factor_velocidad(v) > 1.0 and sistemas.factor_frenada(v) > 1.0
             t.al_juego(donde + ", taller")
@@ -747,29 +766,30 @@ def test_todo_el_transporte_publico(robot):
     # avión: todos los vuelos entre todos los aeropuertos, y uno con trayecto
     aeropuertos = [l for l in p.lugares.values() if l.tipo == "aeropuerto"]
     for origen in aeropuertos:
-        for k in range(len(aeropuertos) - 1):
+        otros = [d for d in aeropuertos if d.mapa != origen.mapa]                # San Damián tiene aeropuerto y aeródromo: entre ellos no se vuela
+        for k in range(len(otros)):
             p = app.partida
             t.sano()
             t.ir(origen.mapa, origen.x, origen.y)
             menus_juego.lugar(p, origen)
             m = app.pila[-1]
             vuelos = [o for o in m.opciones if o.texto.startswith(("Vuelo a ", "Avioneta de línea a "))]      # avión entre ciudades, avioneta si hay un aeródromo
-            assert len(vuelos) == len(aeropuertos) - 1, origen.id
-            assert all(o.texto.startswith("Avioneta") == bool(origen.get("aerodromo") or "Aeródromo" in o.texto or any(
-                d.get("aerodromo") and p.mapas[d.mapa].nombre in o.texto for d in aeropuertos)) for o in vuelos), origen.id
+            assert sorted((o.texto.startswith("Avioneta"), o.texto.split(" a ", 1)[1].split(":")[0]) for o in vuelos) == sorted(
+                (bool(origen.get("aerodromo") or d.get("aerodromo")), p.mapas[d.mapa].nombre) for d in otros), origen.id
             m.i = m.opciones.index(vuelos[k])
             robot.tecla(pygame.K_RETURN)
             assert app.pila[-1] is app.partida and app.partida.mundo.id != origen.mapa, origen.id
             viajes["avion"] += 1
         t.voz(f"vuelos desde {origen.nombre}")
         _coherente(app.partida, f"vuelos desde {origen.nombre}")
-    # Marisma Negra añade una estación y un aeródromo; se recorren todas las parejas ordenadas.
-    nodos = 13 if "marisma_negra" in p.mapas else 12
-    assert len(estaciones) == len(aeropuertos) == nodos
+    # Diez paradas nuevas de San Damián. Marisma Negra añade una estación y un aeródromo.
+    nodos = 14 if "marisma_negra" in p.mapas else 13
+    assert len(estaciones) == nodos and len(aeropuertos) == nodos + 1
     trayectos = nodos * (nodos - 1)
-    assert viajes["tranvia"] == 68 and viajes["tren"] == trayectos and viajes["avion"] == trayectos, viajes
+    vuelos_totales = (nodos + 1) * nodos - 2  # no hay vuelo entre las dos pistas de San Damián
+    assert viajes["tranvia"] == 78 and viajes["tren"] == trayectos and viajes["avion"] == vuelos_totales, viajes
     j = app.partida.j
-    assert j.stats["tranvias"] >= 65 and j.stats["trenes"] == trayectos and j.stats["vuelos"] == trayectos
+    assert j.stats["tranvias"] >= 65 and j.stats["trenes"] == trayectos and j.stats["vuelos"] == vuelos_totales
 
 
 def test_veinte_minutos_junto_a_las_vias_en_cada_ciudad(robot):
@@ -812,9 +832,14 @@ def test_veinte_minutos_junto_a_las_vias_en_cada_ciudad(robot):
                 for v in [v for v in p.vehiculos if v.ia in ("trafico", "policia", "aparcado") and v is not j.veh and math.hypot(v.x - ax, v.y - ay) < 40]:
                     p.quitar_vehiculo(v)
                 n0 = len(app.voz.registro)
-                robot.frames(200, mantener=(pygame.K_UP if abs(ay - y) > abs(ax - x) and ay < y else pygame.K_DOWN if abs(ay - y) > abs(ax - x) else
-                                            pygame.K_RIGHT if ax < x else pygame.K_LEFT,))
+                tecla = (pygame.K_UP if abs(ay - y) > abs(ax - x) and ay < y else pygame.K_DOWN if abs(ay - y) > abs(ax - x) else
+                         pygame.K_RIGHT if ax < x else pygame.K_LEFT)
+                for _ in range(25):                                       # hasta oírlas, y no más allá: en San Damián la acera de enfrente es el borde del muelle
+                    robot.frames(10, mantener=(tecla,))
+                    if "Vías del tranvía." in app.voz.registro[n0:]:
+                        break
                 assert "Vías del tranvía." in app.voz.registro[n0:], (mapa.id, app.voz.registro[n0:][:6])
+                j.salud = j.salud_max
                 j.x, j.y = mapa.fuera_de_la_via(x, y)
             _coherente(p, f"junto a las vías de {mapa.nombre}")
         assert pasadas >= 3 and oidos >= 2 * pasadas, (mapa.id, pasadas, oidos)         # han pasado tranvías y se han oído
@@ -825,5 +850,10 @@ def test_veinte_minutos_junto_a_las_vias_en_cada_ciudad(robot):
         otro = next(m for m in p.mapas.values() if m.tipo == "pueblo")
         l = next(iter(otro.lugares.values()))
         p.cambiar_mapa(otro.id, l.x, l.y)
-        robot.frames(3)
-        assert p.tranvias == [] and all(c.parando or c.fin for c in canales), mapa.id
+        for _ in range(40):                                               # un aviso al llegar puede parar la partida unos fotogramas
+            robot.frames(3)
+            if p.tranvias == []:
+                break
+            while robot.app.pila and robot.app.pila[-1] is not p:
+                robot.tecla(pygame.K_ESCAPE)
+        assert p.tranvias == [] and all(c.parando or c.fin for c in canales), (mapa.id, type(robot.app.pila[-1]).__name__, p.tranvias)

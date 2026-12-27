@@ -771,7 +771,8 @@ def preparar_atraco(p, l, m):
         return
     s = nivel_seguridad(p, l)
     guardias = AJ.entero("guardias_s%d" % s)
-    busqueda = max(1, min(5, AJ.entero("busqueda_s%d" % s)))
+    alarma = p.sis.alarma_golpes                                 # con más botín, más piezas y más búsqueda (alarma_golpes.py)
+    busqueda = max(1, min(5, AJ.entero("busqueda_s%d" % s) + alarma.nivel_mas(TIPO)))
     for paso in m.get("pasos", []):
         if paso.get("tipo") == "eliminar" and paso.get("enemigos"):
             for g in paso["enemigos"]:
@@ -784,7 +785,7 @@ def preparar_atraco(p, l, m):
     r = m.setdefault("recompensa", {})
     r["dinero"] = int(int(r.get("dinero", 0)) * AJ("atraco_caja_pct") / 100.0)
     antes = m.get("al_completar")
-    n = AJ.entero("piezas_s%d" % s)
+    n = int(round(AJ.entero("piezas_s%d" % s) * alarma.factor_botin(TIPO)))
 
     def hecho():
         if callable(antes):

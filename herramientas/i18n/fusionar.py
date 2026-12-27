@@ -87,7 +87,7 @@ def main(args):
                 textos[es] = en
                 revisar.pop(es, None)
     for es in list(textos):                                       # lo que ya estaba en el catálogo, con los bordes al día
-        if es_orden_windows(es):                                  # una línea de .bat no se traduce nunca: fuera del catálogo
+        if es not in origen or es_orden_windows(es):              # lo que el juego ya no dice, y una línea de .bat, que no se traduce nunca: fuera
             del textos[es]
             continue
         textos[es] = bordes(es, textos[es])

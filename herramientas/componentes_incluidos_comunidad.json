@@ -1,11 +1,11 @@
 {
  "formato": 1,
- "version_base": "1.8.7",
- "manifiesto_sha256": "0ee1735d277e0af21f4e8fe792f715166ec0d0b7843aea32211063a618fb03a6",
+ "version_base": "1.8.10",
+ "manifiesto_sha256": "dc6e8781d038edcbfa42cdec05bc8028ed8026378dc906438e8a5da788a5e5c5",
  "componentes": {
   "mod-marisma_negra": {
    "tipo": "mod",
-   "version": 10,
+   "version": 11,
    "archivos": {
     "data/mods/marisma_negra.pbm": {
      "fuente": "componentes_extra/mod_marisma_negra/_paquete/marisma_negra.pbm",
@@ -34,6 +34,10 @@
     "data/idiomas/zh/mods/marisma_negra.json": {
      "fuente": "traduccion/zh/mods/marisma_negra.json",
      "sha256": "6dc6c339ec6b11db7559f6b2ab97f451ff3c11d577edd71f7ef46022a1173f54"
+    },
+    "data/idiomas/de/mods/marisma_negra.json": {
+     "fuente": "traduccion/de/mods/marisma_negra.json",
+     "sha256": "67bcb07afb615758a41b256711ba04b7c3b66bdc78a3dc049cf12cc12b488973"
     },
     "data/voces/marisma_negra_es/mn01_1_1.ogg": {
      "fuente": "componentes_extra/mod_marisma_negra/voces/marisma_negra_es/mn01_1_1.ogg",
@@ -1639,11 +1643,11 @@
   },
   "sonidos-alquimia": {
    "tipo": "sonidos",
-   "version": 2,
+   "version": 5,
    "archivos": {
     "data/sonidos/alquimia/CREDITOS.txt": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/CREDITOS.txt",
-     "sha256": "668d3a0e554272f540b240add6e3a790bbbe98f23c24d7702b42bcb156a8bf4b"
+     "sha256": "19cecf0c7dc8cdcb595cbfa3954eba6ebc3c8d1e246db9158c84e6270a70730b"
     },
     "data/sonidos/alquimia/a_tiro_entra.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/a_tiro_entra.flac",
@@ -1652,6 +1656,14 @@
     "data/sonidos/alquimia/a_tiro_sale.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/a_tiro_sale.flac",
      "sha256": "2aa6a86a8122478a10d6ed1a877f5599298746aa66a59e60f462ed7007fccbb8"
+    },
+    "data/sonidos/alquimia/abejas_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/abejas_colmena.flac",
+     "sha256": "5320c05190e1eb0286097451004f5f874c64c2bdd754fec1eb636ce7cf44f2ea"
+    },
+    "data/sonidos/alquimia/abordaje.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/abordaje.flac",
+     "sha256": "0736145f38b495b00733d5531c6564d1e69929c5cdab8f2d88f7fd031e51f0e1"
     },
     "data/sonidos/alquimia/abstinencia.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/abstinencia.flac",
@@ -1701,6 +1713,14 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/aguja_tatuaje.flac",
      "sha256": "5e9a9c34a91bd479cc5c0d232bd30f67e88068639324d8725c21608ddc6108a1"
     },
+    "data/sonidos/alquimia/ahumadero.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/ahumadero.flac",
+     "sha256": "cc294311dbdac504c615e96569d32c42afdf1b212089bfbadfaa2affcaaf2a3c"
+    },
+    "data/sonidos/alquimia/ahumador_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/ahumador_colmena.flac",
+     "sha256": "547aac9636c6e821042e0dafb89a5d6294374a2f271e3f8c4b8ec0a47fb223e8"
+    },
     "data/sonidos/alquimia/ajedrez_captura.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/ajedrez_captura.flac",
      "sha256": "3c4f8851d9fafcc2aa1a38628228b417b59c69e091651e35e86ea7340c721fce"
@@ -1736,6 +1756,10 @@
     "data/sonidos/alquimia/alarma_robo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/alarma_robo.flac",
      "sha256": "b47c9cbd61da694bfd7eda70a050af7d0eae55b0817ecaf47d576198b4f64f65"
+    },
+    "data/sonidos/alquimia/altavoz_ventanilla.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/altavoz_ventanilla.flac",
+     "sha256": "8480afadf0c7c7514fdfbf7154b927eb1849a50d25c3fbb543e8306e98405941"
     },
     "data/sonidos/alquimia/amartillar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/amartillar.flac",
@@ -1881,6 +1905,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/aprender_teclas.flac",
      "sha256": "1342ed8ec507ffe07b09152c1adaaab4824fce5e5f0e6f026a084b3c4888deb1"
     },
+    "data/sonidos/alquimia/arbol_cae.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/arbol_cae.flac",
+     "sha256": "06db70736260ab3ecff3e700211f8109496e15fa1031e50b8311d09b4126f250"
+    },
     "data/sonidos/alquimia/arranque.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/arranque.flac",
      "sha256": "390a2aac1fd5449ad42830e54bb0c7f66a984430bf71317d552a9f16f289cc73"
@@ -1961,6 +1989,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/avion.flac",
      "sha256": "43939cabad68ec2185b485c87536908448514987086e1dd0e6ea4f2165b22d20"
     },
+    "data/sonidos/alquimia/avion_cielo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/avion_cielo.flac",
+     "sha256": "7ecd4bd78240ece002a9d3b83f4e28a1940bb8d20c3a87b5523368067ffc0c65"
+    },
     "data/sonidos/alquimia/avion_despegue.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/avion_despegue.flac",
      "sha256": "a35a80668eef2956a3402989ed2457d1f964c3ca17eb031c1290b60c2df310d2"
@@ -1969,9 +2001,21 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/aviso_coche.flac",
      "sha256": "26ad0042ac0e7354a58f164558c3400010ecf83fb089153c0a73d213d4045490"
     },
+    "data/sonidos/alquimia/aviso_contestar.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/aviso_contestar.flac",
+     "sha256": "23ba7b39d4d5f70249c6f90f163b254225ac0d508cc2a45c54b04d2b312e859f"
+    },
+    "data/sonidos/alquimia/aviso_emergencia_campo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/aviso_emergencia_campo.flac",
+     "sha256": "f0729eb1f670ea6b3c16ff1b8f0731b991c96d96ef7aeaabe2d907a772e34217"
+    },
     "data/sonidos/alquimia/aviso_senal.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/aviso_senal.flac",
      "sha256": "a3b2798ca680ae516bf056ac137494b0374f1f3699770ef393ff6d27c9768dce"
+    },
+    "data/sonidos/alquimia/aviso_urgente.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/aviso_urgente.flac",
+     "sha256": "7289557decd8bb76c37c2ae9837b8a116498136803ec0a787b1c5c1b657bc6c3"
     },
     "data/sonidos/alquimia/bajo_agua.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/bajo_agua.flac",
@@ -2044,6 +2088,30 @@
     "data/sonidos/alquimia/banda_sede.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/banda_sede.flac",
      "sha256": "2f3f0a383c358b60b77ea0dd5ecd93e106631caefcbfa20c457af54e19de54e0"
+    },
+    "data/sonidos/alquimia/bano_nino.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/bano_nino.flac",
+     "sha256": "d6d29c59a6fb4168cbd4c558e07a5ac93f3ed8f88df8a67be0527be889bf0da9"
+    },
+    "data/sonidos/alquimia/barco_deriva.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/barco_deriva.flac",
+     "sha256": "06f966efda125ed8fb02f88ff213067d7be286ef1bbc3c069bb3552182886da8"
+    },
+    "data/sonidos/alquimia/barrer_casa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/barrer_casa.flac",
+     "sha256": "9ef45e8e74e27204df8d0650f50345950915cf160c2266f369bc10a89d43b408"
+    },
+    "data/sonidos/alquimia/barrera_baja.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/barrera_baja.flac",
+     "sha256": "ae0e01adf636921f9da55b6278ad988b1b7c43cd61c54cf3bdcad45061c21ffb"
+    },
+    "data/sonidos/alquimia/barrera_rota.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/barrera_rota.flac",
+     "sha256": "c9ca10c82ad37e2103edec543c96c212263e50506d4b9aa1ac39c1f6d390efc2"
+    },
+    "data/sonidos/alquimia/barrera_sube.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/barrera_sube.flac",
+     "sha256": "fe28344fbe9f214e33727c7f085b3687fe9cd17ca7d82ab76db19ba4764d5323"
     },
     "data/sonidos/alquimia/barrio_defendido.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/barrio_defendido.flac",
@@ -2156,6 +2224,10 @@
     "data/sonidos/alquimia/buscando.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/buscando.flac",
      "sha256": "edcaafd7705914748d38599bdecb222610284d8a0fa58e1d0141aaa1bfcbd6dd"
+    },
+    "data/sonidos/alquimia/caballo_relincho.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/caballo_relincho.flac",
+     "sha256": "545cd7d69fdf18b5b8f3a9080c250c6adac69014046c6007a0dbcd542a22ba1c"
     },
     "data/sonidos/alquimia/caballos_galope.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/caballos_galope.flac",
@@ -2293,17 +2365,37 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/casco_moto.flac",
      "sha256": "ec85ccf9aaac61f1ca60dc500d052742a9aa0d18f51f48bbb9e182ba71b3aa00"
     },
+    "data/sonidos/alquimia/casco_rebota.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/casco_rebota.flac",
+     "sha256": "7637863401f7143225eb552ed5eac44e0427b7492d9509bf79c9b6d55c88a28b"
+    },
     "data/sonidos/alquimia/casquillos.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/casquillos.flac",
      "sha256": "280833f96876ca9865dbc46e13cc1c88ffb549c1f78f9bae74d489da4ba60792"
+    },
+    "data/sonidos/alquimia/caza_batida.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/caza_batida.flac",
+     "sha256": "fd5fb98666f7f53f6f76940828e168efac7afea3a3eafe1297d81e4ab1c35180"
+    },
+    "data/sonidos/alquimia/caza_caracola.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/caza_caracola.flac",
+     "sha256": "1ec78e08fb0e78cee81ca97ee0e96cf049cedc7245ae923da2c326ce96ee920c"
     },
     "data/sonidos/alquimia/caza_crujido.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/caza_crujido.flac",
      "sha256": "75b707a15088ad700b6565ac949ddd8b5409772fa7606eb40d05fa8940100856"
     },
+    "data/sonidos/alquimia/caza_embestida.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/caza_embestida.flac",
+     "sha256": "be7be38b549ff9af58326608aec38d2f40a2cb4f907e651e847d2d51b2364b42"
+    },
     "data/sonidos/alquimia/caza_huye.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/caza_huye.flac",
      "sha256": "74f9369110bbd54b3c706c5ed667c43e88601e9fd368ae023d16a48f3c4403a7"
+    },
+    "data/sonidos/alquimia/caza_oso.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/caza_oso.flac",
+     "sha256": "9120faa64dfcb0034e33636fea314f87878520ef45ee74e59965dc57f3df027a"
     },
     "data/sonidos/alquimia/caza_pasos.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/caza_pasos.flac",
@@ -2332,6 +2424,10 @@
     "data/sonidos/alquimia/cepillo_monedas.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cepillo_monedas.flac",
      "sha256": "cdc06e65aa46acf70c6542a53caa5089f2b3d45960e3ab10b03972add312fbe6"
+    },
+    "data/sonidos/alquimia/cerdo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cerdo.flac",
+     "sha256": "04536c16fa0185d4f225e236866f6c58bb0012906681c96c5aa4e41b0c9204cd"
     },
     "data/sonidos/alquimia/cesta.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cesta.flac",
@@ -2505,6 +2601,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/cliente_enfadado.flac",
      "sha256": "343aaac097ad542c85ed5cb9c6f9d03a4ec0f0d6b1d6bbf1ed55159014e3ba2e"
     },
+    "data/sonidos/alquimia/cliente_impaciente.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cliente_impaciente.flac",
+     "sha256": "da4e06372233db04e85c0a2ec03d57c24a735115effc68809a6d1e051a228a1e"
+    },
     "data/sonidos/alquimia/coche_calado.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/coche_calado.flac",
      "sha256": "c17eef48067013f5c0689c36bcac5285c2955213035a1a63962d6037bf5afd0e"
@@ -2516,6 +2616,10 @@
     "data/sonidos/alquimia/coche_funebre.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/coche_funebre.flac",
      "sha256": "b8896a3481e3defd37b565cd6a3de10a6b6017c04c66ff722fb7fa037e06ea62"
+    },
+    "data/sonidos/alquimia/coche_pasa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/coche_pasa.flac",
+     "sha256": "4763ce7f36c5c2ad97acc3ae17193aae64df02c8e01b5f3013d4ade89c283eec"
     },
     "data/sonidos/alquimia/coche_prestado.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/coche_prestado.flac",
@@ -2565,6 +2669,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/compartimento.flac",
      "sha256": "30805172e92991d8f8c10c6e5873a75def4e27dab4b128821650522651877793"
     },
+    "data/sonidos/alquimia/compost_horca.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/compost_horca.flac",
+     "sha256": "a12f5448aa7f9db8c5da0918e98f0e07b1859937f34cbdc14a916e131db79baf"
+    },
     "data/sonidos/alquimia/compresor.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/compresor.flac",
      "sha256": "c3b1776e68b37e8ff1a898a8ee56c60386235bd52532e7a474fd8716e2557a41"
@@ -2584,6 +2692,10 @@
     "data/sonidos/alquimia/concurso_fallo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/concurso_fallo.flac",
      "sha256": "77bf5626f1a316f670eba6e8c6597f2d183cb9c7cf335c74804d8c4da2dea664"
+    },
+    "data/sonidos/alquimia/conejo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/conejo.flac",
+     "sha256": "57f4f8cfb1f3ba1f267c80ed9b11005c9d21e7bbe902e4e3e324553ad0aa0cf2"
     },
     "data/sonidos/alquimia/confesionario.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/confesionario.flac",
@@ -2613,6 +2725,22 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/control_policia.flac",
      "sha256": "c2ea8b10ff7a38bc4a5c4a16331183e994107f04772b2c6ab02ccc29ae22b06a"
     },
+    "data/sonidos/alquimia/corcho_descorche.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/corcho_descorche.flac",
+     "sha256": "299c0b0541efbd7c35dc691e8179f27844ddfca29ef2642a9ed3e23a47f69515"
+    },
+    "data/sonidos/alquimia/cripta_gas.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cripta_gas.flac",
+     "sha256": "d1c785c80b82b5206fd3dc3cdee0c138f5e349d5c36d4829c7bd5fe14d053c86"
+    },
+    "data/sonidos/alquimia/cripta_losa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cripta_losa.flac",
+     "sha256": "14fee4b82b2667afb6f7fc9f8b7a002671f71feec55a18c5a9f3e21973d53b56"
+    },
+    "data/sonidos/alquimia/cripta_losa_cae.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cripta_losa_cae.flac",
+     "sha256": "2f3c91bcdba3ba0cd28725fb6cc39ab8933e11066db637a312c1a3f8db747a03"
+    },
     "data/sonidos/alquimia/cristal.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cristal.flac",
      "sha256": "7a6491b2da1c2958c0788b534bc23be46da7f8fa172148e3ad79652386de9d0e"
@@ -2637,9 +2765,21 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/crujido_entibado.flac",
      "sha256": "dc975a99af9d2cb901d89b9c902daabc95d0fc098c232a99c24a2bc3526fdbd2"
     },
+    "data/sonidos/alquimia/cuchillo_carnicero.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cuchillo_carnicero.flac",
+     "sha256": "0a0a16d75c0e668fcfe9e6ad9d01ef0d1dd4f6498974c1411b7a3941c60af46c"
+    },
     "data/sonidos/alquimia/cuento_pagina.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cuento_pagina.flac",
      "sha256": "99350c5a31bc6ed7ae039b5073e9960cabbe4dc07c92887e60235c76b77a3d32"
+    },
+    "data/sonidos/alquimia/cultivo_abonar.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cultivo_abonar.flac",
+     "sha256": "f1d93411d9dd1bdb1a7d53abd2ca918c09918543f168a045387b3fb33ed5a770"
+    },
+    "data/sonidos/alquimia/cultivo_fumigar.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/cultivo_fumigar.flac",
+     "sha256": "b7fb62e3e7bceeef8c5d90b23949e29af53ef5335f8a416b5de0f5c7d134f994"
     },
     "data/sonidos/alquimia/cumple_aviso.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cumple_aviso.flac",
@@ -2656,6 +2796,10 @@
     "data/sonidos/alquimia/cursor_mapa.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/cursor_mapa.flac",
      "sha256": "034a50c32d3870527394e35ccb63bce4c4fa344615fe884fcc2df26b3cf2df93"
+    },
+    "data/sonidos/alquimia/curtir_piel.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/curtir_piel.flac",
+     "sha256": "14e7355099f6392f44de7cd71ae299251df640d77224e1b8643a40b41df9cb82"
     },
     "data/sonidos/alquimia/dados.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/dados.flac",
@@ -2676,6 +2820,10 @@
     "data/sonidos/alquimia/desarme.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/desarme.flac",
      "sha256": "316c9f36792c4b76452aa7488e6bf17f6d94876014e42bbf69afd6a5d61dd46b"
+    },
+    "data/sonidos/alquimia/desbrozadora.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/desbrozadora.flac",
+     "sha256": "363a4b7d82f580ff054e3aefeb2f3a2f83dd0161307781d8d9e453d9ee22fe8a"
     },
     "data/sonidos/alquimia/despido.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/despido.flac",
@@ -2700,6 +2848,10 @@
     "data/sonidos/alquimia/diana_ok.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/diana_ok.flac",
      "sha256": "e8597331903c90a36a7e04729697094ee143462be3c931faca50a70f432e6dc6"
+    },
+    "data/sonidos/alquimia/digestor_biogas.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/digestor_biogas.flac",
+     "sha256": "bc42f686537e1fcc05eb39a96f6985b56ca3545580cf63a43c5474ef7e2975ac"
     },
     "data/sonidos/alquimia/dinero.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/dinero.flac",
@@ -2873,6 +3025,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/dueno_visita.flac",
      "sha256": "b077b6c9e9317d5efe6e82fb4088b80d42d2eb01a6d48fb836fd60cf83e34d16"
     },
+    "data/sonidos/alquimia/echar_sal.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/echar_sal.flac",
+     "sha256": "13726c044ae5931c5cd28025854ec905adb280a1945f8af7f92c8fc7720662dc"
+    },
     "data/sonidos/alquimia/ecografia_latido.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/ecografia_latido.flac",
      "sha256": "090b53e80cc533320c8fd9a0cffe03d933164d1afc9ce11de0bbb5472435892f"
@@ -2892,6 +3048,14 @@
     "data/sonidos/alquimia/emisora_sintonia.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/emisora_sintonia.flac",
      "sha256": "88373813590447ab2e9128b90c0547c8d957611c96fad331fa63ba6729c0c44c"
+    },
+    "data/sonidos/alquimia/empacadora_heno.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/empacadora_heno.flac",
+     "sha256": "4d6e2705a376c821d9f32e27c0de9c6fad23a7c35e70d2ed7f89027bb16933b8"
+    },
+    "data/sonidos/alquimia/envasar_miel.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/envasar_miel.flac",
+     "sha256": "8eb9c2230684ba7f2633858f06cf498b5a387712c133ee8c1aca0c394fb792d0"
     },
     "data/sonidos/alquimia/error.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/error.flac",
@@ -2929,6 +3093,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/esquiva_aparece.flac",
      "sha256": "f64a540ee320f2e58ed0bac24ce56b0dcbf2ed938e6b7714606bab1fe9b53df7"
     },
+    "data/sonidos/alquimia/estadio_altercado.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_altercado.flac",
+     "sha256": "a66eb4bc5fa1016bed90ad580e86b2cb780fb1d1469faab7707c5f8e81df33c6"
+    },
     "data/sonidos/alquimia/estadio_canticos.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_canticos.flac",
      "sha256": "bf8cf5580622dc01873c7cee474f73ded2a573f517975695805c10f478e76424"
@@ -2937,9 +3105,25 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_gol.flac",
      "sha256": "6e76e0418a922c3f1fcb5a05c8fd865761f27b0cc1bba172b9d3a3f82682d8b7"
     },
+    "data/sonidos/alquimia/estadio_gol_rival.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_gol_rival.flac",
+     "sha256": "728c9cffc3fb4baf4601b63470da6e97e133962d61ab6a180a82429520f1a3fb"
+    },
+    "data/sonidos/alquimia/estadio_lanzamiento.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_lanzamiento.flac",
+     "sha256": "be890c3ae21ba78f851b8db91b0c691afb46b67728ee78756a056752f9747c86"
+    },
     "data/sonidos/alquimia/estadio_ocasion.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_ocasion.flac",
      "sha256": "8ab40be01ac581cbeb1eabb3c37e093f0335432652cdde0a98529af20a77f112"
+    },
+    "data/sonidos/alquimia/estadio_ocasion_propia.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_ocasion_propia.flac",
+     "sha256": "e41e67704adeaf9309d5f4cc6a7e895ed652d8ce53a6e10dd8fe30a0c797cac7"
+    },
+    "data/sonidos/alquimia/estadio_ocasion_rival.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_ocasion_rival.flac",
+     "sha256": "0ebfba5b7214605189415e456f0c32f20eb0ea25a294897dd4ecbd940ca7615d"
     },
     "data/sonidos/alquimia/estadio_pitos.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_pitos.flac",
@@ -2948,6 +3132,14 @@
     "data/sonidos/alquimia/estadio_publico.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_publico.flac",
      "sha256": "28dbdff299621b5d49a2cbe826eeec81650f9db65f7e62c5cfcfc165235ed104"
+    },
+    "data/sonidos/alquimia/estadio_tarjeta_rival.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estadio_tarjeta_rival.flac",
+     "sha256": "1868db0239bb6a6b24033a7101165791737b28ae42a70106b71a9553b5f692ff"
+    },
+    "data/sonidos/alquimia/estanque_peces.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/estanque_peces.flac",
+     "sha256": "7652a4682de6ce4a5389b3071137de47948fd9cc2be8029872d4a9522039ade7"
     },
     "data/sonidos/alquimia/estrella_baja.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/estrella_baja.flac",
@@ -3016,6 +3208,18 @@
     "data/sonidos/alquimia/fama.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/fama.flac",
      "sha256": "28cc82a289937d945539266787380fbdc22f7b36899525af0486b478e5224eb3"
+    },
+    "data/sonidos/alquimia/fb_abrir.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/fb_abrir.flac",
+     "sha256": "29eff1ecaa9615bfd06e7963b465ff669514a414d9569cfe54851a2df13221ea"
+    },
+    "data/sonidos/alquimia/fb_radial.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/fb_radial.flac",
+     "sha256": "d01e4f317175be0842672b15b9cd67a525c9a0c9dc0d447bb0655a93350e0e05"
+    },
+    "data/sonidos/alquimia/fb_tinta.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/fb_tinta.flac",
+     "sha256": "e4a01f5184ebdd62a22ca199e7865219664ddae093261c42c95a6dd2dbc26152"
     },
     "data/sonidos/alquimia/ferry_bocina.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/ferry_bocina.flac",
@@ -3137,6 +3341,14 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/fp_voz.flac",
      "sha256": "4834f0e9145c8cec20c4f6513b90510b9c77e95139ce0a23df8489272d8ed05f"
     },
+    "data/sonidos/alquimia/fregar_platos.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/fregar_platos.flac",
+     "sha256": "9576d037f08a460e4fc9316659394595eb41885c6dafc32d605e017879e779d3"
+    },
+    "data/sonidos/alquimia/fregar_suelo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/fregar_suelo.flac",
+     "sha256": "2ebe84cfb80f1309f7e419173c121d5934dc9959c5c87f85634411623de18313"
+    },
     "data/sonidos/alquimia/frenazo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/frenazo.flac",
      "sha256": "5ce912249ddf15d2dead53fc68dd95bb7c840395f4460a33f9d5ac3760c481a8"
@@ -3148,6 +3360,10 @@
     "data/sonidos/alquimia/freno_tren.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/freno_tren.flac",
      "sha256": "fd32bd3191158da3a13ba543d7cd3138ca40865dd91662bbe1e8f4e33600c858"
+    },
+    "data/sonidos/alquimia/frutal_poda.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/frutal_poda.flac",
+     "sha256": "fa025e52003bb5af1f4b80ed13db503c0c252e82feb8c16679538b2b14a6a29d"
     },
     "data/sonidos/alquimia/fuego.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/fuego.flac",
@@ -3173,9 +3389,17 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/galeria_mina.flac",
      "sha256": "d6a5e3a43af0a92bb57f09e7bba9e67cee8f79bb64952489cd448383d55e1df1"
     },
+    "data/sonidos/alquimia/gallina.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/gallina.flac",
+     "sha256": "12c036745d20a3c5c314806a7bff398cc207c84803269b22f7c9a490bd57d96c"
+    },
     "data/sonidos/alquimia/gallo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/gallo.flac",
      "sha256": "9d0353380853f9fc5c7d817b32765adcdb12d86c548951d08204dc07f4d233d8"
+    },
+    "data/sonidos/alquimia/ganso.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/ganso.flac",
+     "sha256": "d007321c64b7144296611f0b6f341551ca43fc04748e0a1d67a329eb7173401e"
     },
     "data/sonidos/alquimia/ganzua.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/ganzua.flac",
@@ -3185,9 +3409,21 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/gastos_casa.flac",
      "sha256": "bcef6b9ec24749cca9dc5588c60bfdc47bfe832f522ba43128dd13ee625b8c23"
     },
+    "data/sonidos/alquimia/gato_bufa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/gato_bufa.flac",
+     "sha256": "f7758ba549afbcb33868d0b9f1e88e5ce2bc8a44da32b1cf05fa37a92476b7b1"
+    },
     "data/sonidos/alquimia/gato_hidraulico.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/gato_hidraulico.flac",
      "sha256": "58ff3b35ee5971dab140e2f3b4c2aaa0b1d7d26a0d6b9797a42f9e5b0b1a50fa"
+    },
+    "data/sonidos/alquimia/gato_juega.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/gato_juega.flac",
+     "sha256": "519fb75da68d701d34e515ce54d2cf2b4d7efd06bf23816a0194cfcd17f2242e"
+    },
+    "data/sonidos/alquimia/gato_ronronea.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/gato_ronronea.flac",
+     "sha256": "4694a635fff32bc3a34da60e7bd241109e911cebaf5a4c536a52c22fa177a82e"
     },
     "data/sonidos/alquimia/gaviota.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/gaviota.flac",
@@ -3309,6 +3545,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/graduacion.flac",
      "sha256": "7fe8f3f0f7d5043117310984fd63005ea14ffe6239136e39636b4215948ecf6b"
     },
+    "data/sonidos/alquimia/granizo_campo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/granizo_campo.flac",
+     "sha256": "8bd1fd99cd340be6377261285f32a8d5ed163afcb6aeb8b1b9cb014cab25053b"
+    },
     "data/sonidos/alquimia/grava_pasos.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/grava_pasos.flac",
      "sha256": "678294c6a68b49b1c71865e912af23fdeea13ae6ccec575cb08cb4948f5437ea"
@@ -3357,6 +3597,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/hacha.flac",
      "sha256": "1c764b9f7b842fff7b8dede42cf36da634cab1bc510413e202cfd2780383d56c"
     },
+    "data/sonidos/alquimia/helada_campo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/helada_campo.flac",
+     "sha256": "91df716fdc455282b0df824dd7d348c98958a8c658afc06bdde1432696bbadb9"
+    },
     "data/sonidos/alquimia/helice_montar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/helice_montar.flac",
      "sha256": "bad37f0302e6025c9dcd389cbfc5644698f25176d420020d794cbd7cc3e7f2db"
@@ -3364,6 +3608,14 @@
     "data/sonidos/alquimia/helicoptero_policia.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/helicoptero_policia.flac",
      "sha256": "5ba3e4fd22fc666da5186a2b255201202222f90452476573537661284ae70a49"
+    },
+    "data/sonidos/alquimia/hermanos_juegan.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/hermanos_juegan.flac",
+     "sha256": "29bc47765663c61b3f5f03c42eb590e5f41d0d3415c92591abb3000477e4c037"
+    },
+    "data/sonidos/alquimia/hermanos_pelea.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/hermanos_pelea.flac",
+     "sha256": "b675f8c9affe11b0b027bc9471ba5098905aa40512472f55b0c10a8bfe3afa67"
     },
     "data/sonidos/alquimia/herramienta_banco.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/herramienta_banco.flac",
@@ -3381,9 +3633,17 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/higrometro.flac",
      "sha256": "45aea65f39682b3a4850a23e4ed39fd4a13e1e0716a4fabbcfdae9f586ef33e3"
     },
+    "data/sonidos/alquimia/hilar_rueca.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/hilar_rueca.flac",
+     "sha256": "19fce6fe0b296b7a40266c4093ddc5c48e0eef0bc5de782f6dda55cd6b40a78b"
+    },
     "data/sonidos/alquimia/hipodromo_salida.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/hipodromo_salida.flac",
      "sha256": "fd6514f1e76b692e9c33d61c936b67e1d1acea2f1096bad7b51bb209ddb19ef4"
+    },
+    "data/sonidos/alquimia/historia_paso.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/historia_paso.flac",
+     "sha256": "c5e430f2cccdf892ad06a01eb9cf9258894b191e4ad137ff76e3c9b9b5caead3"
     },
     "data/sonidos/alquimia/hojas_rama.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/hojas_rama.flac",
@@ -3428,6 +3688,14 @@
     "data/sonidos/alquimia/intermitente.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/intermitente.flac",
      "sha256": "c92387d68394b1cd7949e094f4c06a2a095f644bd388df4645efc91a32bacc8e"
+    },
+    "data/sonidos/alquimia/intermitente_rapido.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/intermitente_rapido.flac",
+     "sha256": "5f4a32c542e160d78df0dca30996f405c6765133b0f6141a62dc6b11237d5153"
+    },
+    "data/sonidos/alquimia/jabali_grunido.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/jabali_grunido.flac",
+     "sha256": "e61255903115fa3e0efc1bac611ff986e8452fa5132fdf17efc0caf9e7d695d8"
     },
     "data/sonidos/alquimia/jaula_mina.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/jaula_mina.flac",
@@ -3505,6 +3773,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/laser_tatuaje.flac",
      "sha256": "f6f97bcd0e312fb873d90b9bfcd2c91d20e7b2382bdf6f7bc8f958764a608330"
     },
+    "data/sonidos/alquimia/lata_cierre.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/lata_cierre.flac",
+     "sha256": "09ac98e3ba6d8bc8a484c1f6deac5851baa7c9c1db1f0b668cdf791d9880ce34"
+    },
     "data/sonidos/alquimia/latido.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/latido.flac",
      "sha256": "340b68d071223682cc3df130c03fcde99c82e93865f128c2aade3f19c2c2f50d"
@@ -3524,6 +3796,10 @@
     "data/sonidos/alquimia/lima_unas.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/lima_unas.flac",
      "sha256": "7f021d61a9a28e897bb27301c4f82ea1c2675b1c26ae310dcb1d0fcb87d712c9"
+    },
+    "data/sonidos/alquimia/limpiaparabrisas.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/limpiaparabrisas.flac",
+     "sha256": "bafc62e64c0a3dd925154e35b385340051a980d6556fb96e2bb90aefdc7174e7"
     },
     "data/sonidos/alquimia/linde_aviso.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/linde_aviso.flac",
@@ -3564,6 +3840,10 @@
     "data/sonidos/alquimia/lluvia_suelo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/lluvia_suelo.flac",
      "sha256": "b2a73514abbf3a1466baba25d7f6dc8d3000e449c7242b82938f0e9b270ad0f9"
+    },
+    "data/sonidos/alquimia/lobo_aullido.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/lobo_aullido.flac",
+     "sha256": "db2e821c578fbe66b19675b62c506570daf3ff7ea7ec667c3afbfbc7af68a39f"
     },
     "data/sonidos/alquimia/loc_botin_arma.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/loc_botin_arma.flac",
@@ -3769,6 +4049,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/maquinilla_pelo.flac",
      "sha256": "d168a713ee330b19155040b3007c8b1c282ae85f58ac7d48e96b1ef851fbeb43"
     },
+    "data/sonidos/alquimia/mar_socorro.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/mar_socorro.flac",
+     "sha256": "50c1de11cf997943b863aada0fe8f8cef44bf4d9f0beb66f71678f901e9a489d"
+    },
     "data/sonidos/alquimia/marcador_enviar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/marcador_enviar.flac",
      "sha256": "6b57d2da8bab31ebf2f60dde7d416f17f439da0be436935695d8e5871eac45e5"
@@ -3784,6 +4068,10 @@
     "data/sonidos/alquimia/marcha_atras.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/marcha_atras.flac",
      "sha256": "c58412b7e62a772cb8ad47a69332ed976fcd7f72a595f3c93b3e635324346f58"
+    },
+    "data/sonidos/alquimia/marisqueo_rastro.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/marisqueo_rastro.flac",
+     "sha256": "9b2830192f50c60d96a99d9f70be2565f2e77f59bf330487a0da58bfdfdce4c8"
     },
     "data/sonidos/alquimia/martillo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/martillo.flac",
@@ -3897,6 +4185,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/mision_ok.flac",
      "sha256": "bdcadf16a13f1602a90ba76fd3966d84142b24f175437d8a4a689a1e5d278a67"
     },
+    "data/sonidos/alquimia/molino_pienso.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/molino_pienso.flac",
+     "sha256": "acfa7bc65c69309b91986490277c76384f9f64d187cad45576ea0aa995f666ab"
+    },
     "data/sonidos/alquimia/mordisco.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/mordisco.flac",
      "sha256": "23686578c6c864d9902fa03cdc83665caf57d417338f50b8da68ad68499e8604"
@@ -3936,6 +4228,10 @@
     "data/sonidos/alquimia/motor_coche_electrico.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/motor_coche_electrico.flac",
      "sha256": "572ff71e2208caaac915329c8fb2b75013dc145906057768223aaaa570ccebbc"
+    },
+    "data/sonidos/alquimia/motor_cosechadora.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/motor_cosechadora.flac",
+     "sha256": "7f915139fdf9de6cd746f3f23f69c874b350dab4768996d0ac1bd6f9ac4cca6f"
     },
     "data/sonidos/alquimia/motor_deportivo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/motor_deportivo.flac",
@@ -4053,6 +4349,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/narrador_buenos_dias.flac",
      "sha256": "03d225aedb6923b20995065c2d7cb4d51f3113eaced26eda55456e2124ab7b65"
     },
+    "data/sonidos/alquimia/naufrago_silbato.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/naufrago_silbato.flac",
+     "sha256": "a426ec55d2025b8d7c2cf3f2fd3f003b569eee36a8d52ddd55f3542b4743ed08"
+    },
     "data/sonidos/alquimia/navaja.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/navaja.flac",
      "sha256": "03967343160117eae65947c5b11e9394deb80565a7eb578c2efc4377e0a93e80"
@@ -4105,6 +4405,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/notificacion.flac",
      "sha256": "ceceb3db7bb08b6b61c6bc7eb663bb453428428b418943124bfd91a03f73c8d2"
     },
+    "data/sonidos/alquimia/obrador_prensa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/obrador_prensa.flac",
+     "sha256": "9270aa9cd73e316ad86ba8eab5de3ec24b8b7b5a12df894b37021a49730032e1"
+    },
     "data/sonidos/alquimia/olas_casco.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/olas_casco.flac",
      "sha256": "76f2fc94fb5c227b66ed735c6e197e9c00c71d16c252739c4e1569fb74f515bc"
@@ -4125,9 +4429,13 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/organo.flac",
      "sha256": "b8b72c84168b2d7b56b4ca02067189c5fa5c5214ac729dc95c0b9317a0ef6072"
     },
+    "data/sonidos/alquimia/oveja.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/oveja.flac",
+     "sha256": "6441bcb03c52c5389426659a13072e0d7fdf43c4b04ceb12c8dc2dd92ccb9112"
+    },
     "data/sonidos/alquimia/pack.json": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/pack.json",
-     "sha256": "ca7b237fa896f697cefebc39593240ea0c09a9a1f134089591ab8efc3ad8412d"
+     "sha256": "a35c9ad7f0787beae0369ac0279f6d2ff82e2644735cdcf8c712a97fb9b1b66a"
     },
     "data/sonidos/alquimia/paisano.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/paisano.flac",
@@ -4249,9 +4557,21 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/pasos_nave.flac",
      "sha256": "322134eeb2356e284309d696b9aa6af21b2ba037663cbd23b1bab5fa6cfe66b7"
     },
+    "data/sonidos/alquimia/pastor_electrico.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pastor_electrico.flac",
+     "sha256": "b763919f6d3f6ac479f09d906179a3cc1f981cdd9275bdbedce8d8f2a7af56ce"
+    },
     "data/sonidos/alquimia/patio_carcel.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/patio_carcel.flac",
      "sha256": "6e05586a647d7a9436e592b7dc59acc1499563a3cba444c1883abf49ee6d7d56"
+    },
+    "data/sonidos/alquimia/pato.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pato.flac",
+     "sha256": "f61ba10f0a466ad879a3e19243615f24948cec1399dad7f49a5484f17f85fdd3"
+    },
+    "data/sonidos/alquimia/pavo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pavo.flac",
+     "sha256": "da494dd6715c8d31fcb079b4beed85ccd586a1098786659958241f9abd206914"
     },
     "data/sonidos/alquimia/pd_cerco.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/pd_cerco.flac",
@@ -4272,6 +4592,10 @@
     "data/sonidos/alquimia/pecio_sonar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/pecio_sonar.flac",
      "sha256": "a659bf9391b4bc9ee2518fc5191d4b952e05ae2422246d63fcde90892d9c0d1e"
+    },
+    "data/sonidos/alquimia/peine_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/peine_pelo.flac",
+     "sha256": "7e5344946e2ebcb5171b95daceb444d9b9314a50ad169187017d4d3cb4f93c0e"
     },
     "data/sonidos/alquimia/pendulo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/pendulo.flac",
@@ -4417,6 +4741,18 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/portatil_teclear.flac",
      "sha256": "9337840ff8574464ade249ba8a047ce2fb272d736147df36a07767c8507e1ee9"
     },
+    "data/sonidos/alquimia/pr_entrevista.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pr_entrevista.flac",
+     "sha256": "0a0bf06e57fc2fd0a6048e5b2db531b6c9e69e37641ba20e54a4b91443d9dc9e"
+    },
+    "data/sonidos/alquimia/pr_redaccion.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pr_redaccion.flac",
+     "sha256": "c4e2792d0174768d1f843162b009ce626ea1a320ecc702d44e6a56162cffaa88"
+    },
+    "data/sonidos/alquimia/pr_teclear.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/pr_teclear.flac",
+     "sha256": "426f7d88c2d7d15aaff6e271edbfc55602fa56218a0ec954e810f8495cb128e4"
+    },
     "data/sonidos/alquimia/precio_escasez.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/precio_escasez.flac",
      "sha256": "404bbadf50d412d6d07549760990abb4b26717fe659c69a868e16f322ec4f3e0"
@@ -4461,6 +4797,14 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/prot_revuelta.flac",
      "sha256": "4224bf5af9c1ce3f00500489239ea0b4bf0cbec9ee0cde09f65a11c40d5040c2"
     },
+    "data/sonidos/alquimia/proteccion_poner.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/proteccion_poner.flac",
+     "sha256": "af4f3314c1a40f2dd4027e850f53b0356fa65e542b046f1f13ee1608399b98d6"
+    },
+    "data/sonidos/alquimia/proteccion_rota.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/proteccion_rota.flac",
+     "sha256": "bd2d4fac74052ed339fe4f7f4261ab7d9fd68d599902330fa2db15590d1d064d"
+    },
     "data/sonidos/alquimia/proyector_cine.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/proyector_cine.flac",
      "sha256": "ef729ae966d3142c4e91cf5db37b4eacc57025171cfcfa073fab011197bc44f2"
@@ -4469,9 +4813,17 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/publico_sala.flac",
      "sha256": "7aa5ab910e82517479b6c88d2411eb26ea3f4888d3ea358f1224ab09064f8874"
     },
+    "data/sonidos/alquimia/puente_agua.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/puente_agua.flac",
+     "sha256": "eee7b9540769e8129f617d31bb99b2ddb4b82d1f02607667c147400fe61d8169"
+    },
     "data/sonidos/alquimia/puente_eco.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/puente_eco.flac",
      "sha256": "61409e4960372cbb61d2f03f5b3af677c0b9fd59a8fea9c22bec21a1346506cd"
+    },
+    "data/sonidos/alquimia/puente_junta.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/puente_junta.flac",
+     "sha256": "ff587f70d530e676911157170b5b0a61a200c1e30a527d329a394ac38ab5480f"
     },
     "data/sonidos/alquimia/puerta_autobus_abrir.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/puerta_autobus_abrir.flac",
@@ -4528,6 +4880,10 @@
     "data/sonidos/alquimia/quejido_debil_mujer.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/quejido_debil_mujer.flac",
      "sha256": "b0ee5d9784b261a821cfe5eee41076ebe9afc95bb92d28d8c79eb5b068a5bbe1"
+    },
+    "data/sonidos/alquimia/quitar_polvo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/quitar_polvo.flac",
+     "sha256": "0621f0e8be92c3b0a06b1e23661958a99ab0bb1ce2c28a0d47a0cb3050a0fc0d"
     },
     "data/sonidos/alquimia/radar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/radar.flac",
@@ -4589,6 +4945,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/recreativo_ambiente.flac",
      "sha256": "7d8c20e4b68f7b007131c415b0b39d4f91111f245598133f4ed9881439d29149"
     },
+    "data/sonidos/alquimia/red_cosecha.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/red_cosecha.flac",
+     "sha256": "23b7fd807e01a350ef3d424c3c99baba052e63b63fd0e8333da9f0bbc40172ae"
+    },
     "data/sonidos/alquimia/red_notificacion.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/red_notificacion.flac",
      "sha256": "a8887b9b346f90b75de0d54c57ccf79a2a5f8d556fd8e88f921259089ff9a790"
@@ -4645,6 +5005,14 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/respiracion_agitada.flac",
      "sha256": "7757788956fcd9c78576e4499571e679ed7531e38609d83cf3e3a5ae9f927567"
     },
+    "data/sonidos/alquimia/restaurar_frotar.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/restaurar_frotar.flac",
+     "sha256": "aa26bf213a0a69e04bbce96caf1433ad672ed8edc89ddd8b72a3d6c733dace76"
+    },
+    "data/sonidos/alquimia/restaurar_rompe.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/restaurar_rompe.flac",
+     "sha256": "cf7f874108f7dc91fabff95f7f9543562f4fbe42971a5b5e9eacd0919f7e3659"
+    },
     "data/sonidos/alquimia/restos_ardiendo.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/restos_ardiendo.flac",
      "sha256": "46dbc2fe5b882d2c932ca2ff45ca02764c613b379d4c86b17302c87da36e8de2"
@@ -4656,6 +5024,10 @@
     "data/sonidos/alquimia/riego.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/riego.flac",
      "sha256": "98aae1ca260e303910597386aaa907a46bf507a295da5364b442bed1b778c212"
+    },
+    "data/sonidos/alquimia/ring_clandestino.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/ring_clandestino.flac",
+     "sha256": "a0ba45fa35dc06f1082f34c70e4d7e5fffca134e907b9731ba76dbe1417f97c3"
     },
     "data/sonidos/alquimia/risa.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/risa.flac",
@@ -4672,6 +5044,10 @@
     "data/sonidos/alquimia/rodadura.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/rodadura.flac",
      "sha256": "b1c74a516fe078f7ed746f067ef8d4d4c44b692e288dab3d79253cd86e9927fe"
+    },
+    "data/sonidos/alquimia/ropa_donar.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/ropa_donar.flac",
+     "sha256": "dfd9dc89eafc89bb3963b2acb1279c858cdef3b1070b4e6a3da733ebf368c112"
     },
     "data/sonidos/alquimia/rotativa.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/rotativa.flac",
@@ -4697,6 +5073,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/saco_cargar.flac",
      "sha256": "f201c8951a125ce09f20651383cad079266d191e7e77cc4863cd20bd88c7f529"
     },
+    "data/sonidos/alquimia/sal_rastrillo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/sal_rastrillo.flac",
+     "sha256": "d7dbd210ce1773fe974a975c0a208479f11fee423344d810a4abba33de7f96b1"
+    },
     "data/sonidos/alquimia/sala_juicio.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/sala_juicio.flac",
      "sha256": "f2051ac6400512f1a553e90516b5c22b5af3b4c5f18f84ae58db2ec0ab92741f"
@@ -4716,6 +5096,10 @@
     "data/sonidos/alquimia/salto_aterriza.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/salto_aterriza.flac",
      "sha256": "a053a27f5cbc7b1f86b7a411563f7550fc0eafaddac25abc35fe45deeedbffc9"
+    },
+    "data/sonidos/alquimia/secador_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/secador_pelo.flac",
+     "sha256": "03564900a5cadf0e6d49489cd0fa7c3840a363838bae52f9da15cb7647661a58"
     },
     "data/sonidos/alquimia/sede_puerta.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/sede_puerta.flac",
@@ -4748,6 +5132,14 @@
     "data/sonidos/alquimia/separacion_maleta.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/separacion_maleta.flac",
      "sha256": "c758812819e444b06561f00775ff7dc062eac8bf05db5929f173b1add38d7b74"
+    },
+    "data/sonidos/alquimia/sierra_cinta.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/sierra_cinta.flac",
+     "sha256": "727188b37196ed1bbe5ecd7d71cc5c364ac655964339e9644bb010ba7641bd97"
+    },
+    "data/sonidos/alquimia/sifonar_gasoil.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/sifonar_gasoil.flac",
+     "sha256": "75221114f359f888e01aff2a4c8befa30d0285740c5465361fa63b98e164117e"
     },
     "data/sonidos/alquimia/silbato.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/silbato.flac",
@@ -4864,6 +5256,14 @@
     "data/sonidos/alquimia/sonar.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/sonar.flac",
      "sha256": "5a99f96785c5b11cf11dfbc28fe9f57ba9c0c81c0d34d5fa3f76498bc4f47f7d"
+    },
+    "data/sonidos/alquimia/suceso_marea_roja.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/suceso_marea_roja.flac",
+     "sha256": "fe7ab2b418d0d7cfbda37e7e26bde961200236b9b019b12c215a9a1d738434e5"
+    },
+    "data/sonidos/alquimia/suceso_sequia.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/suceso_sequia.flac",
+     "sha256": "74123fac945f657192b1b85a905989428b9468dc4394477e7e53a0ba9097132d"
     },
     "data/sonidos/alquimia/suela_blanda.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/suela_blanda.flac",
@@ -5269,6 +5669,10 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/tren.flac",
      "sha256": "d1a98771b929aa2e443b3a92938080d1b9d87ae6b364cad71aab644addc80ceb"
     },
+    "data/sonidos/alquimia/tren_cruza.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tren_cruza.flac",
+     "sha256": "4b4cc9a8a3ccb2428bfe35b83e698d3c93e13f0bed331028c1eeec9fa39924a1"
+    },
     "data/sonidos/alquimia/tren_silbato.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tren_silbato.flac",
      "sha256": "2d8c2e7b895ddcc4505572ca677b05cbf9536e5485f0620f3f487b5a3dd438e0"
@@ -5301,6 +5705,14 @@
      "fuente": "componentes_extra/sonidos_alquimia/pack/trueno_lejos.flac",
      "sha256": "5e16f630d68cafae61985f81fa2108455a8aec2b5c9205188dc1e18314ee188f"
     },
+    "data/sonidos/alquimia/tunel_boca.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tunel_boca.flac",
+     "sha256": "b17f69c2b3e93d955929015af9fad42d82597a31789cd0d721cc4b86362403de"
+    },
+    "data/sonidos/alquimia/tunel_dentro.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tunel_dentro.flac",
+     "sha256": "7ab94a6ae0c8035e04dde240d7dbb1f5e05bec4b108254742eda6df4405f4046"
+    },
     "data/sonidos/alquimia/tunel_fuga.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tunel_fuga.flac",
      "sha256": "daf497fc8e52e0cb79a6d90b2025fb8ccb6495238825840f5b607c5dfaabcbd8"
@@ -5320,6 +5732,10 @@
     "data/sonidos/alquimia/vaca.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/vaca.flac",
      "sha256": "a6ef03779c690f3a6c8c96b0e44817df01776fc6be960eb3e0587c9ee9b934e0"
+    },
+    "data/sonidos/alquimia/vacuna.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/vacuna.flac",
+     "sha256": "f905fc82e268848d7daa1398056479c6e75fb9a8ab6d11cff9a14bd1a2710bb7"
     },
     "data/sonidos/alquimia/vagoneta.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/vagoneta.flac",
@@ -5388,6 +5804,14 @@
     "data/sonidos/alquimia/voz_pulso.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/voz_pulso.flac",
      "sha256": "dc18ff27d474b1e742fa698c3f8f33e513250768c2aa11301540b36a347737a9"
+    },
+    "data/sonidos/alquimia/vuvuzela.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/vuvuzela.flac",
+     "sha256": "6808775f87d8dbf55c74dcc52a7d5f303feb20e43b2bd6e95a9cabf3b1cfe4fa"
+    },
+    "data/sonidos/alquimia/zurcir_ropa.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/zurcir_ropa.flac",
+     "sha256": "5a5b00182062d801546a1670249b99febdc74f2a83d9cca0cf7d6eb0aa05d362"
     },
     "data/sonidos/alquimia/tomas/bala_impacto/bala_impacto_1.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/bala_impacto/bala_impacto_1.flac",
@@ -5668,6 +6092,38 @@
     "data/sonidos/alquimia/tomas/dolor_npc/dolor_npc_3.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/dolor_npc/dolor_npc_3.flac",
      "sha256": "5c346805e0ebc7116c60a94a0351ff35edbc7adef547d8259139b94f9bc79497"
+    },
+    "data/sonidos/alquimia/tomas/estadio_altercado/estadio_altercado_1.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_altercado/estadio_altercado_1.flac",
+     "sha256": "a45104ad7ec9a3d0dff7d3e4458b4be5f6a455da8d2ae7aac0b4f7d551f1d77d"
+    },
+    "data/sonidos/alquimia/tomas/estadio_altercado/estadio_altercado_2.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_altercado/estadio_altercado_2.flac",
+     "sha256": "29e72b6d761b076387ebdd0fa28fbb92881e7da2421ae23db5e127ccc9f90fb3"
+    },
+    "data/sonidos/alquimia/tomas/estadio_lanzamiento/estadio_lanzamiento_1.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_lanzamiento/estadio_lanzamiento_1.flac",
+     "sha256": "33ed01438487c51d2332dc273db886e816f3918005c4f7d813f0c6a9ee2fb402"
+    },
+    "data/sonidos/alquimia/tomas/estadio_lanzamiento/estadio_lanzamiento_2.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_lanzamiento/estadio_lanzamiento_2.flac",
+     "sha256": "0f414d19e539e87fd9dfb756fd9f5aac0dc0ab01f7969ed542e4fb916a1f7c77"
+    },
+    "data/sonidos/alquimia/tomas/estadio_ocasion_propia/estadio_ocasion_propia_1.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_ocasion_propia/estadio_ocasion_propia_1.flac",
+     "sha256": "84eb0583f3eb1d9971a3f341af56ce61c1f9461e53aa4f4726baed7240a83b1c"
+    },
+    "data/sonidos/alquimia/tomas/estadio_ocasion_propia/estadio_ocasion_propia_2.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_ocasion_propia/estadio_ocasion_propia_2.flac",
+     "sha256": "8512e3a9282cf2cafa2f466f3df63c0c53e7f1903c5cc7f559b090eb0af1e491"
+    },
+    "data/sonidos/alquimia/tomas/estadio_ocasion_rival/estadio_ocasion_rival_1.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_ocasion_rival/estadio_ocasion_rival_1.flac",
+     "sha256": "e826b52b2294fe557e0d647fb21fb601c0c3c96e7808a1847c74e928db21584f"
+    },
+    "data/sonidos/alquimia/tomas/estadio_ocasion_rival/estadio_ocasion_rival_2.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/estadio_ocasion_rival/estadio_ocasion_rival_2.flac",
+     "sha256": "ad6eddfb97c4b53cf0d641c8eb16dce0ddab67ccfb5452c131afce594b2dfb64"
     },
     "data/sonidos/alquimia/tomas/explosion/explosion_1.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/explosion/explosion_1.flac",
@@ -6264,16 +6720,24 @@
     "data/sonidos/alquimia/tomas/trueno/trueno_3.flac": {
      "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/trueno/trueno_3.flac",
      "sha256": "7f83038d635028bc2d80d9c9df6b439ee67b1c38e8fb42338bba91628c50876b"
+    },
+    "data/sonidos/alquimia/tomas/vuvuzela/vuvuzela_1.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/vuvuzela/vuvuzela_1.flac",
+     "sha256": "45bdbb9dcbbddf8848c430152c7c5f43b61b9d7ea626a65dce86884942126cbe"
+    },
+    "data/sonidos/alquimia/tomas/vuvuzela/vuvuzela_2.flac": {
+     "fuente": "componentes_extra/sonidos_alquimia/pack/tomas/vuvuzela/vuvuzela_2.flac",
+     "sha256": "8ea6a3596f3da6bf0360d51505cedab9ace56c03cc4950785352f34d07adf59b"
     }
    }
   },
   "sonidos-genny": {
    "tipo": "sonidos",
-   "version": 10,
+   "version": 13,
    "archivos": {
     "data/sonidos/genny/CREDITOS.txt": {
      "fuente": "componentes_extra/sonidos_genny/pack/CREDITOS.txt",
-     "sha256": "1289f05552fba43a2f9baae1c9f842c9f03747f8abd68e9672d47a262c020ce4"
+     "sha256": "3e71da6671ee3a5364bf53aba6272c2c3b19875cd3b017bcde8aeee109904d2e"
     },
     "data/sonidos/genny/a_tiro_entra.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/a_tiro_entra.flac",
@@ -6282,6 +6746,14 @@
     "data/sonidos/genny/a_tiro_sale.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/a_tiro_sale.flac",
      "sha256": "a1da47c22505d7d4b0c4f5993dc49014cc15d6951f07a2cfd607b5ef9c331749"
+    },
+    "data/sonidos/genny/abejas_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/abejas_colmena.flac",
+     "sha256": "8ec2a06a22171a8c24502a59b50614885ad5ab0eab2a2267509590a5c7ed95d2"
+    },
+    "data/sonidos/genny/abordaje.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/abordaje.flac",
+     "sha256": "9f6839bdaacadfe1fe8c8591d285d089b856da99d047440870b1c42caf72b9e8"
     },
     "data/sonidos/genny/abstinencia.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/abstinencia.flac",
@@ -6331,6 +6803,14 @@
      "fuente": "componentes_extra/sonidos_genny/pack/aguja_tatuaje.flac",
      "sha256": "c5c229df73294c765ca7e20f1ee28b34c82f3d19eb6e1be4acd8b0142a31ad11"
     },
+    "data/sonidos/genny/ahumadero.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/ahumadero.flac",
+     "sha256": "81ec31ff51604016b0395636b1cf8a6920541088fc1b7a624f443eb90450d6dc"
+    },
+    "data/sonidos/genny/ahumador_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/ahumador_colmena.flac",
+     "sha256": "22e418f9912e24240655a752e28906b2063db28d67d90000106a59eaf45657ad"
+    },
     "data/sonidos/genny/ajedrez_captura.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/ajedrez_captura.flac",
      "sha256": "764d3aa4944b1859951750a48077d5c7b049166b46afe4cba1c09e6f18176f77"
@@ -6366,6 +6846,10 @@
     "data/sonidos/genny/alarma_robo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/alarma_robo.flac",
      "sha256": "5aa19d7dd089c790f5bfd0aef82997f97a4262da71c1c4243b988e3052ce92f6"
+    },
+    "data/sonidos/genny/altavoz_ventanilla.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/altavoz_ventanilla.flac",
+     "sha256": "79fa152b4d9bafea431a1385f04035e2cc9ed3b4581767be24435924664636c6"
     },
     "data/sonidos/genny/amartillar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/amartillar.flac",
@@ -6511,6 +6995,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/aprender_teclas.flac",
      "sha256": "07cde50a91b6cac86f2622cf1d7d3d13e06de8a5110f6064f14a0dc3ffc6537c"
     },
+    "data/sonidos/genny/arbol_cae.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/arbol_cae.flac",
+     "sha256": "c32aceb875e2fad7b0971982140f45c2f98c193c1bb1d831f0d8cf7286ce78a3"
+    },
     "data/sonidos/genny/arranque.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/arranque.flac",
      "sha256": "6e754df2d9826621cb6167ba97c9ac5c426becbdd7649fb28c64eb05d1d82134"
@@ -6591,6 +7079,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/avion.flac",
      "sha256": "fe00e01971af3a1e4c054b8b5ec00ec72d36222c7913cdfda67f753f0a7f3b59"
     },
+    "data/sonidos/genny/avion_cielo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/avion_cielo.flac",
+     "sha256": "1080719252b5d5fc699ef19f64203a5eba6b8c59888524da8c1f39d1f2fb5091"
+    },
     "data/sonidos/genny/avion_despegue.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/avion_despegue.flac",
      "sha256": "b40b4b76aee16480070c00b5bd7cdca2e89ef290d91a138c546ae74422ed6f77"
@@ -6599,9 +7091,21 @@
      "fuente": "componentes_extra/sonidos_genny/pack/aviso_coche.flac",
      "sha256": "b733871205171ba0b6f27bfb747a569754eb0bb33f6a6168b2f7984a87a6aca1"
     },
+    "data/sonidos/genny/aviso_contestar.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/aviso_contestar.flac",
+     "sha256": "afdad46fafa3e2e01ede59a99142f262143af0cc86a7c7c5c3328a9214b3b379"
+    },
+    "data/sonidos/genny/aviso_emergencia_campo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/aviso_emergencia_campo.flac",
+     "sha256": "5d6a6e0184494e526120f0dede8a47908547bd75d04007406bde23b60bccd82d"
+    },
     "data/sonidos/genny/aviso_senal.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/aviso_senal.flac",
      "sha256": "02ff5768cdb94d155663c0669fc26951fbf7029f066c710c39b47bd3b2801c5f"
+    },
+    "data/sonidos/genny/aviso_urgente.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/aviso_urgente.flac",
+     "sha256": "cdcc4583b925de18af08893dfbb04f97a6f6ab6300b02160cc7a7f9011a244ff"
     },
     "data/sonidos/genny/bajo_agua.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/bajo_agua.flac",
@@ -6674,6 +7178,30 @@
     "data/sonidos/genny/banda_sede.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/banda_sede.flac",
      "sha256": "958b75d168acb3744165da61c0e92176beec7c17d04cb876a9b0f0a11deb9ca3"
+    },
+    "data/sonidos/genny/bano_nino.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/bano_nino.flac",
+     "sha256": "d0088d5a470421098d6e17a5e03b3274266cdb384acbe1b2902cef8f614f4182"
+    },
+    "data/sonidos/genny/barco_deriva.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/barco_deriva.flac",
+     "sha256": "4a74608131a99a280ee0ed6b435328af91f74cfa45fa0b179b37728f1de1babc"
+    },
+    "data/sonidos/genny/barrer_casa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/barrer_casa.flac",
+     "sha256": "40e55a2a61cd09a17fd81a8a5c8bbbb37984db54994229d1cec06977e598a39a"
+    },
+    "data/sonidos/genny/barrera_baja.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/barrera_baja.flac",
+     "sha256": "f516b665ecc1b4a061ce3228064088e57b61c56e7d61bd19c1ba0e122b4ac933"
+    },
+    "data/sonidos/genny/barrera_rota.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/barrera_rota.flac",
+     "sha256": "433cc5be1901df03b79b9291ab2d324995986714ad662c8435b9643f28617093"
+    },
+    "data/sonidos/genny/barrera_sube.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/barrera_sube.flac",
+     "sha256": "0894262f402a694ec747a7a0a186d85f4dda9019ef5d0305b49a75d14acd8896"
     },
     "data/sonidos/genny/barrio_defendido.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/barrio_defendido.flac",
@@ -6786,6 +7314,10 @@
     "data/sonidos/genny/buscando.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/buscando.flac",
      "sha256": "6f3c8dc94440c346f6e9452909114b13b1d87c7bf0325210f79954917a6a6759"
+    },
+    "data/sonidos/genny/caballo_relincho.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/caballo_relincho.flac",
+     "sha256": "714637b94f0d15f2d456f5d6c241fc74029dfae004654261225a7ec5265c71a2"
     },
     "data/sonidos/genny/caballos_galope.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/caballos_galope.flac",
@@ -6923,17 +7455,37 @@
      "fuente": "componentes_extra/sonidos_genny/pack/casco_moto.flac",
      "sha256": "03892fddff8ec0e68a4784cb878aba53ebe005f817bbddc736764cd902bd6f68"
     },
+    "data/sonidos/genny/casco_rebota.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/casco_rebota.flac",
+     "sha256": "c8015309245f7567361a5151b087aae3d2d2e08b23e256a5e17d83014ceafa05"
+    },
     "data/sonidos/genny/casquillos.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/casquillos.flac",
      "sha256": "c4b23f1944b933979d80d4be489db606f08b5197af949028b6e4613e1f51bc60"
+    },
+    "data/sonidos/genny/caza_batida.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/caza_batida.flac",
+     "sha256": "2851b775610e6490ea43d85bc9d759a0ea41a09096422201c09497c5e76a7eaa"
+    },
+    "data/sonidos/genny/caza_caracola.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/caza_caracola.flac",
+     "sha256": "73c2ffef5addc6c6901463c6757ec1aa795e8e6f84fc1b6191bf4ee08ea04931"
     },
     "data/sonidos/genny/caza_crujido.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/caza_crujido.flac",
      "sha256": "c4d063ec43968ce5eabfbf2bf9428f7e51a148ffa23c754d036166cc0a40f44c"
     },
+    "data/sonidos/genny/caza_embestida.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/caza_embestida.flac",
+     "sha256": "d36d1e8a281214f4451ab98e4f99aa964457fa2cd4e631b7f8013a4673284f40"
+    },
     "data/sonidos/genny/caza_huye.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/caza_huye.flac",
      "sha256": "1bc4738cf9a1212b2cb4ac59f06e946728a93dcb947143ee9a4bd90a53a2063a"
+    },
+    "data/sonidos/genny/caza_oso.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/caza_oso.flac",
+     "sha256": "bc7929d1dc0508f054d6f06642cb19d025a435e38472c85a4b5ac33cf41aaa6c"
     },
     "data/sonidos/genny/caza_pasos.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/caza_pasos.flac",
@@ -6962,6 +7514,10 @@
     "data/sonidos/genny/cepillo_monedas.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cepillo_monedas.flac",
      "sha256": "1422100b47793dc37d75ec7b9d49cd40b826103e09893432d5466d0f63d57de6"
+    },
+    "data/sonidos/genny/cerdo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cerdo.flac",
+     "sha256": "d5962dfee182f243949c71af970f16c026df5792dce244a8e7d3a863d5e4be5f"
     },
     "data/sonidos/genny/cesta.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cesta.flac",
@@ -7071,6 +7627,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/cliente_enfadado.flac",
      "sha256": "b2527e6eb586c6e9dd8fe9339c1d173dcdc598e4576c6322624732c1a8e444bb"
     },
+    "data/sonidos/genny/cliente_impaciente.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cliente_impaciente.flac",
+     "sha256": "23269c343ddfa48941999a8899e34a52891474673676bcb3a5f54520ee92c510"
+    },
     "data/sonidos/genny/coche_calado.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/coche_calado.flac",
      "sha256": "e1aaa6b37208b5594a9a3902e4072535a1a42b7396d4598bcf4dae14cd997015"
@@ -7082,6 +7642,10 @@
     "data/sonidos/genny/coche_funebre.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/coche_funebre.flac",
      "sha256": "d5e127b3bf48765a6889f6590a05beca4ba1611d0fb3d3b45e7ac5d2f217bc3e"
+    },
+    "data/sonidos/genny/coche_pasa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/coche_pasa.flac",
+     "sha256": "67349e58d98e746d6ef59d4a42fd1065bb2fb95066e336bf9e1524250ad2939a"
     },
     "data/sonidos/genny/coche_prestado.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/coche_prestado.flac",
@@ -7123,6 +7687,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/compartimento.flac",
      "sha256": "7e81b4691be4a235876f16982f0001e97797b8a258b520fff19ee8910f9db3d2"
     },
+    "data/sonidos/genny/compost_horca.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/compost_horca.flac",
+     "sha256": "926758400a28bb20d8e437e82068a024845f01f9eb269105727ae58d373f4799"
+    },
     "data/sonidos/genny/compresor.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/compresor.flac",
      "sha256": "265f8df16867c5ed28a79753ac4f56ee963786707bad38ce39381fa66baa212c"
@@ -7142,6 +7710,10 @@
     "data/sonidos/genny/concurso_fallo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/concurso_fallo.flac",
      "sha256": "bdc6eab7a342740b7a20b60cbacad73229586ae40066e54990b020aacacf6bf7"
+    },
+    "data/sonidos/genny/conejo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/conejo.flac",
+     "sha256": "4e76c8e761488b686d6add6e3c72a094100bfe6072f68d81c9f5dcfbb030473a"
     },
     "data/sonidos/genny/confesionario.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/confesionario.flac",
@@ -7171,6 +7743,22 @@
      "fuente": "componentes_extra/sonidos_genny/pack/control_policia.flac",
      "sha256": "10721766e744e8a3af1beeae12ef68c1deb86769ae774541a2b38b5d20c27b0f"
     },
+    "data/sonidos/genny/corcho_descorche.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/corcho_descorche.flac",
+     "sha256": "71d3e57dad272e3b632e9035923bb604a38ff4481e5273c373750a505d0e2afd"
+    },
+    "data/sonidos/genny/cripta_gas.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cripta_gas.flac",
+     "sha256": "2c289fd68992989b3dfdbc9ae5887a76ce2c5e617f379aa8ca9096483c1dbb36"
+    },
+    "data/sonidos/genny/cripta_losa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cripta_losa.flac",
+     "sha256": "49aca164503066d59d33eda6451927719ec58c1a5b7a5f278f0176a3a8f55c14"
+    },
+    "data/sonidos/genny/cripta_losa_cae.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cripta_losa_cae.flac",
+     "sha256": "2c4d0eaeef6385907682f3cc395cdf6b2e9d17f5321f82f64afb310a0616eeb0"
+    },
     "data/sonidos/genny/cristal.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cristal.flac",
      "sha256": "7ac71a2769cde9c968b81174ce8d936810fd3921a71113ff3564aae1a32a60ff"
@@ -7195,9 +7783,21 @@
      "fuente": "componentes_extra/sonidos_genny/pack/crujido_entibado.flac",
      "sha256": "b9692e08172176eaed74a1b3a0dd3fb95fc95470152f72ca37682c1987eda1bc"
     },
+    "data/sonidos/genny/cuchillo_carnicero.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cuchillo_carnicero.flac",
+     "sha256": "90764351210fc03850d9f3a30b620798c53de0235027a84fe469cce804a235f0"
+    },
     "data/sonidos/genny/cuento_pagina.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cuento_pagina.flac",
      "sha256": "9e13ba724b24ecd2c02f876949578dcd6b92b303e13a12b9892e05e7d85a15b9"
+    },
+    "data/sonidos/genny/cultivo_abonar.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cultivo_abonar.flac",
+     "sha256": "e5570a52f81eec05a6e9934912ca977b1e920ba55a61d96590374cad92558705"
+    },
+    "data/sonidos/genny/cultivo_fumigar.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/cultivo_fumigar.flac",
+     "sha256": "8d8807064b08144016c1b471391f2a7a8dd352c29dd6e33df8b9157f3f227f43"
     },
     "data/sonidos/genny/cumple_aviso.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cumple_aviso.flac",
@@ -7214,6 +7814,10 @@
     "data/sonidos/genny/cursor_mapa.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/cursor_mapa.flac",
      "sha256": "0e8120a2a2ae1acfc0035b1a2e7127343ac19f6e2db81a22e181c5fb7f565f21"
+    },
+    "data/sonidos/genny/curtir_piel.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/curtir_piel.flac",
+     "sha256": "e836068b33a2394fbe41312b3065b3b15b15ee59c20ac15d8b296e7714a49266"
     },
     "data/sonidos/genny/dados.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/dados.flac",
@@ -7234,6 +7838,10 @@
     "data/sonidos/genny/desarme.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/desarme.flac",
      "sha256": "b7f641d26fa5ab1672565c1c28b09e868011d09065de7544a698a1cbec9110f8"
+    },
+    "data/sonidos/genny/desbrozadora.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/desbrozadora.flac",
+     "sha256": "41b0434a37ed442a58148e6bb5f2635a5671d4379f4b7978097f6f29a90a0281"
     },
     "data/sonidos/genny/despido.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/despido.flac",
@@ -7258,6 +7866,10 @@
     "data/sonidos/genny/diana_ok.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/diana_ok.flac",
      "sha256": "c8f1818c5f32b26accc1353c48108cf49e4c73b76cd7d9ec9d40953b0a344052"
+    },
+    "data/sonidos/genny/digestor_biogas.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/digestor_biogas.flac",
+     "sha256": "9c36750c53fbd077108a30c84f399c2a512b766ebdddbcb97753c5b3c6b9d21b"
     },
     "data/sonidos/genny/dinero.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/dinero.flac",
@@ -7335,6 +7947,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/dueno_visita.flac",
      "sha256": "b3a8dccc1b5c9577c7787e27ef7e3341eae671bec4640ca52b7803b9ca3365d8"
     },
+    "data/sonidos/genny/echar_sal.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/echar_sal.flac",
+     "sha256": "c580fdb6116dbeef5c33e26a13e783dff429fef2e744b5a7b67887febdedf510"
+    },
     "data/sonidos/genny/ecografia_latido.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/ecografia_latido.flac",
      "sha256": "e37c89d94723963e77e44fae3eb6fe0c739a72a04e2407f7047e86b2f1f44928"
@@ -7354,6 +7970,14 @@
     "data/sonidos/genny/emisora_sintonia.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/emisora_sintonia.flac",
      "sha256": "5b263976e9fe1a6cadd9594c29ff1c336fa0148a7503d6909bcf7eed24872d18"
+    },
+    "data/sonidos/genny/empacadora_heno.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/empacadora_heno.flac",
+     "sha256": "8ca8bfcaae87f350bf412374c032385717f451b18ca254b97638b81bea653909"
+    },
+    "data/sonidos/genny/envasar_miel.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/envasar_miel.flac",
+     "sha256": "83298c6a95898bc212aa8524fd0175799fcf7eeacbe82459d5cd898f544e4bbd"
     },
     "data/sonidos/genny/error.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/error.flac",
@@ -7391,6 +8015,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/esquiva_aparece.flac",
      "sha256": "c464b262651a1adf05fc1098d30e654d11255619af4c9848d8f60cd4bcb5e9bb"
     },
+    "data/sonidos/genny/estadio_altercado.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_altercado.flac",
+     "sha256": "6a4e2e9dd4cafb827b67e37973fb33cb2ed3aa727d06afebed1798f5bf62c4cc"
+    },
     "data/sonidos/genny/estadio_canticos.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/estadio_canticos.flac",
      "sha256": "ee0fb16929665983d79f6fe7ca39b983b9667c5d97d438248044a40c4c01ae41"
@@ -7399,9 +8027,25 @@
      "fuente": "componentes_extra/sonidos_genny/pack/estadio_gol.flac",
      "sha256": "ff53838e23934eedad6720e462831119d3aa524ab63fc4a5471713e01f3d9f3a"
     },
+    "data/sonidos/genny/estadio_gol_rival.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_gol_rival.flac",
+     "sha256": "2a45cf8422e00a851129f13a6ef0711e606d4f029b35abdfe3599187cbad44aa"
+    },
+    "data/sonidos/genny/estadio_lanzamiento.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_lanzamiento.flac",
+     "sha256": "a8a0984e0119091abc5c61bc7a897d003950abf9448a7f5f59f968f57fc6025f"
+    },
     "data/sonidos/genny/estadio_ocasion.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/estadio_ocasion.flac",
      "sha256": "ecfc0c4b53db059c83b3e10567095749292ac1b460a642f870413ffc53d9d537"
+    },
+    "data/sonidos/genny/estadio_ocasion_propia.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_ocasion_propia.flac",
+     "sha256": "5fac17dee28f36213f34b9519a42f5b69ce670f1cf8cf2a068394f998ed9702e"
+    },
+    "data/sonidos/genny/estadio_ocasion_rival.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_ocasion_rival.flac",
+     "sha256": "3474b22937cdfe2240c0c52703b6dce3ea72eeabd55f3668a4d0597348bf5d70"
     },
     "data/sonidos/genny/estadio_pitos.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/estadio_pitos.flac",
@@ -7410,6 +8054,14 @@
     "data/sonidos/genny/estadio_publico.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/estadio_publico.flac",
      "sha256": "41b5dcdc20cf024e0394659420c16fbe8142b9796eb22c12bfbec4bd5d210d79"
+    },
+    "data/sonidos/genny/estadio_tarjeta_rival.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estadio_tarjeta_rival.flac",
+     "sha256": "2428c0afa3bff6381979781bb50c243433eda11cef4453331140dd5397821a93"
+    },
+    "data/sonidos/genny/estanque_peces.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/estanque_peces.flac",
+     "sha256": "b3f2f4c867eb946c44a289d7cc94cb272a6246213fa949cccc6fb00974263e08"
     },
     "data/sonidos/genny/estrella_baja.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/estrella_baja.flac",
@@ -7470,6 +8122,18 @@
     "data/sonidos/genny/fama.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/fama.flac",
      "sha256": "f425e423c7e6e6df9906a4200efa84df6cea91ce5ceb2ff4c427a33b2e0ef27a"
+    },
+    "data/sonidos/genny/fb_abrir.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/fb_abrir.flac",
+     "sha256": "0e1914d47a306e11a059ab8fb146ddb029059d3bfaf467f7a9fb4a1ffb9e861f"
+    },
+    "data/sonidos/genny/fb_radial.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/fb_radial.flac",
+     "sha256": "ccc3886858e2f2727d6c959385ce2061339c2e4d4e8cf7b257c3513cdea933b8"
+    },
+    "data/sonidos/genny/fb_tinta.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/fb_tinta.flac",
+     "sha256": "08bb77cefaeae70008216082ec19b32d6f37f977307e2fe882f632f5b8434a4d"
     },
     "data/sonidos/genny/ferry_bocina.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/ferry_bocina.flac",
@@ -7591,6 +8255,14 @@
      "fuente": "componentes_extra/sonidos_genny/pack/fp_voz.flac",
      "sha256": "c4e84b05b2260b2bdeccf5eb63b9f652f763145ca42e0e49bed6b6264b776aa7"
     },
+    "data/sonidos/genny/fregar_platos.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/fregar_platos.flac",
+     "sha256": "4ab5ec4e57a849b8d5be2ad85a8a7e5f6837013b4c584dca791bc3cf150fefab"
+    },
+    "data/sonidos/genny/fregar_suelo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/fregar_suelo.flac",
+     "sha256": "71ea1fd69116923751ad95dc3113b54e937488e31a8e67a82253921d7fecec54"
+    },
     "data/sonidos/genny/frenazo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/frenazo.flac",
      "sha256": "ecc9c80fe3d7272ae5d28237dca3d37f4c23294baacbb589ed7cf44dd6dcb5f0"
@@ -7602,6 +8274,10 @@
     "data/sonidos/genny/freno_tren.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/freno_tren.flac",
      "sha256": "e47ce9bf03192d5fc9148cc3f8740d6818cffd86a9556f09bdf0daee3ca8f0d4"
+    },
+    "data/sonidos/genny/frutal_poda.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/frutal_poda.flac",
+     "sha256": "1132a111edce08f8bab34772c9341b41ac09dc5f8809b8ae05d5d8a142467739"
     },
     "data/sonidos/genny/fuego.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/fuego.flac",
@@ -7627,9 +8303,17 @@
      "fuente": "componentes_extra/sonidos_genny/pack/galeria_mina.flac",
      "sha256": "88b5f1db88e80a89601a711f8d7258f21f83082c37c81fca4224c76c82dd6cc1"
     },
+    "data/sonidos/genny/gallina.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/gallina.flac",
+     "sha256": "031ffcba927ed4689388f8944dbd017cb33e3f40358d5a7710f1282987ea14d7"
+    },
     "data/sonidos/genny/gallo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/gallo.flac",
      "sha256": "0958a9ecb720b59ac02d80038ef4a6c12d9e3d89e94dd9366de2b232854e3a22"
+    },
+    "data/sonidos/genny/ganso.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/ganso.flac",
+     "sha256": "f36581bd3e4c004fc04e481824bc8c4663399ff1aba31c086cdb377800275cd1"
     },
     "data/sonidos/genny/ganzua.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/ganzua.flac",
@@ -7639,9 +8323,21 @@
      "fuente": "componentes_extra/sonidos_genny/pack/gastos_casa.flac",
      "sha256": "498084b35f8cc5ddeab9efa823ee63ab2e1025a9024017060746230a15133999"
     },
+    "data/sonidos/genny/gato_bufa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/gato_bufa.flac",
+     "sha256": "af1728b6c0ebe5f3f0cf678aec0270f76491f9bef7d30bb0387561a637bd805b"
+    },
     "data/sonidos/genny/gato_hidraulico.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/gato_hidraulico.flac",
      "sha256": "e1f6a318dc4bbad659f3f54d496104a177be60f93d45a2f7e33c876f09a9bb5c"
+    },
+    "data/sonidos/genny/gato_juega.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/gato_juega.flac",
+     "sha256": "fbbd133cb0d7d426b001ce0204f847582d465a4f8dd319e9481253ba3e07f57e"
+    },
+    "data/sonidos/genny/gato_ronronea.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/gato_ronronea.flac",
+     "sha256": "9eab98b9b291aaca060a3b7dcf561fb3329c25537be07a7efdd729f1d140ccae"
     },
     "data/sonidos/genny/gaviota.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/gaviota.flac",
@@ -7763,6 +8459,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/graduacion.flac",
      "sha256": "167c3d92314925f62f0334b5dfda840d0201d87956ca79c5b1f81c5f50921127"
     },
+    "data/sonidos/genny/granizo_campo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/granizo_campo.flac",
+     "sha256": "00476cf4f5c9351c3353772eae4af3ae5e1b3211a699e86994587002bfbf18e3"
+    },
     "data/sonidos/genny/grava_pasos.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/grava_pasos.flac",
      "sha256": "461df7c6efc32e4c3212388f612b1932fa801c416d187dadf74ebb442c1adec4"
@@ -7811,6 +8511,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/hacha.flac",
      "sha256": "bfae4fc1fa4568c4b82b5a9506b7694b3da9d8f753eba3d275fbd2f318dc5e6c"
     },
+    "data/sonidos/genny/helada_campo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/helada_campo.flac",
+     "sha256": "724052c01e31f3f92660ad081b73c0e952c583b72cac5d2dbe940dfa604e3eb0"
+    },
     "data/sonidos/genny/helice_montar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/helice_montar.flac",
      "sha256": "0cb34d9e293a0027601f1f3a927cf482bb5873e7f2ecdf298aee752c9593dbef"
@@ -7818,6 +8522,14 @@
     "data/sonidos/genny/helicoptero_policia.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/helicoptero_policia.flac",
      "sha256": "7fa57e435ee9abfa762fa47db5e56e409ea41f71a7728a54e3a2bb3e6f4e5050"
+    },
+    "data/sonidos/genny/hermanos_juegan.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/hermanos_juegan.flac",
+     "sha256": "87277166f13d52f6c42d57480d548ee72609bd460d425703a50f4084b135de11"
+    },
+    "data/sonidos/genny/hermanos_pelea.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/hermanos_pelea.flac",
+     "sha256": "34d17314781c4dbe612bd0f83cb19d228d62533a095246fc3360f3156c61d977"
     },
     "data/sonidos/genny/herramienta_banco.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/herramienta_banco.flac",
@@ -7835,9 +8547,17 @@
      "fuente": "componentes_extra/sonidos_genny/pack/higrometro.flac",
      "sha256": "a6827ff7489551249b09e77458503b7b683620b4bea84873f90ad91e605e369b"
     },
+    "data/sonidos/genny/hilar_rueca.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/hilar_rueca.flac",
+     "sha256": "8103420ec310195e0b983e800ce1eb8b870a596c0cde62e5b06b3df0f85ff5c5"
+    },
     "data/sonidos/genny/hipodromo_salida.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/hipodromo_salida.flac",
      "sha256": "5818bb65ab1ddb3bb4f2a511845b093bf6e953e4a5fa46bc0041722f0cca5efe"
+    },
+    "data/sonidos/genny/historia_paso.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/historia_paso.flac",
+     "sha256": "ac4d08ca8df3a61192071aaaeea7389c87e8e896c2940e13360aaffb54f29efa"
     },
     "data/sonidos/genny/hojas_rama.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/hojas_rama.flac",
@@ -7882,6 +8602,14 @@
     "data/sonidos/genny/intermitente.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/intermitente.flac",
      "sha256": "acb393cc2ac300cdb3f658026af804cb5e816d752c24186b95e3f4e5a55e7d91"
+    },
+    "data/sonidos/genny/intermitente_rapido.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/intermitente_rapido.flac",
+     "sha256": "61f1e02b0200e60bef7a2f1e4fe57fc8186f05a95cb124a6de9bb1aa115f8129"
+    },
+    "data/sonidos/genny/jabali_grunido.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/jabali_grunido.flac",
+     "sha256": "7327d28a54712b12eb40ccac06e23c90dd1d144813f5eda8951d35f5d55d11e2"
     },
     "data/sonidos/genny/jaula_mina.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/jaula_mina.flac",
@@ -7951,6 +8679,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/laser_tatuaje.flac",
      "sha256": "f5d1bf5ca2e4abdcc7d9e27e2c4dbe8025be73d32f711ff8ba521cb3bfab40e6"
     },
+    "data/sonidos/genny/lata_cierre.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/lata_cierre.flac",
+     "sha256": "a88e4e650faf8be09f225a31fa700d1166f9e038ec5ef90294f048fe0bc48d19"
+    },
     "data/sonidos/genny/latido.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/latido.flac",
      "sha256": "ceef8e0d878db9fca48bcedcbefc694d760b2e0c1052c0cd68452bcdaf0747ff"
@@ -7970,6 +8702,10 @@
     "data/sonidos/genny/lima_unas.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/lima_unas.flac",
      "sha256": "80c0853fb4828f0d01fa7350cf287c25c0bd7bbae2206c8514c09defede85842"
+    },
+    "data/sonidos/genny/limpiaparabrisas.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/limpiaparabrisas.flac",
+     "sha256": "b4b44ddf29d08e49adc5f5333e6aec4239edf0a50e813183ef719277d6807094"
     },
     "data/sonidos/genny/linde_aviso.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/linde_aviso.flac",
@@ -8010,6 +8746,10 @@
     "data/sonidos/genny/lluvia_suelo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/lluvia_suelo.flac",
      "sha256": "286aabafa88af3aed30e64b1961af2e335b99e22f060d0c60fdd14142fe5cdb4"
+    },
+    "data/sonidos/genny/lobo_aullido.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/lobo_aullido.flac",
+     "sha256": "418c9f0f0f9fb28df04f483c37314a9420dc5a68d1249919abbddf99a5e31abc"
     },
     "data/sonidos/genny/loc_botin_arma.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/loc_botin_arma.flac",
@@ -8215,6 +8955,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/maquinilla_pelo.flac",
      "sha256": "7c90dd3297c9ca7b080a60e1fd6c54dc8a3d586dca3be948f6ea1c7169ec5e69"
     },
+    "data/sonidos/genny/mar_socorro.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/mar_socorro.flac",
+     "sha256": "2388e2ec6865f88ec5778a19cf8d2c46bf3c90bdce375b4ff7465187b3515773"
+    },
     "data/sonidos/genny/marcador_enviar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/marcador_enviar.flac",
      "sha256": "c1fc49dc35453c6f6f2745f95f801b243ea984f34eb912cec0e3c411109ce34f"
@@ -8230,6 +8974,10 @@
     "data/sonidos/genny/marcha_atras.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/marcha_atras.flac",
      "sha256": "fe56d58231112ca7b8f84c57ab7aa96bc4fabbbbf1f33e42949dcd2703230594"
+    },
+    "data/sonidos/genny/marisqueo_rastro.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/marisqueo_rastro.flac",
+     "sha256": "9db03d0062689927f358f724541a359b961a600fcef9485089ea0dee9e0c42d6"
     },
     "data/sonidos/genny/martillo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/martillo.flac",
@@ -8343,6 +9091,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/mision_ok.flac",
      "sha256": "f5969e9656bfdd58df3dd6b20020f4c32a845e2ae743d4ecebb1daab7612e689"
     },
+    "data/sonidos/genny/molino_pienso.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/molino_pienso.flac",
+     "sha256": "c5e8822259a458ed00e7f04255c3d0be3cc0b5ae5787bea9a6e5426b200aee8f"
+    },
     "data/sonidos/genny/mordisco.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/mordisco.flac",
      "sha256": "bf84fafa45ef28e39b36a01268cb8c770660f7f3fd9eeec6de919953c355d7b1"
@@ -8382,6 +9134,10 @@
     "data/sonidos/genny/motor_coche_electrico.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/motor_coche_electrico.flac",
      "sha256": "2fc40820228841e99121a0058653fc1557fe0538dfb394734f6b1225a69ca2cc"
+    },
+    "data/sonidos/genny/motor_cosechadora.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/motor_cosechadora.flac",
+     "sha256": "3df3cc5f6cea27be5193cef11f914cb51150c54fac032ab6b47dc2f1020847b9"
     },
     "data/sonidos/genny/motor_deportivo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/motor_deportivo.flac",
@@ -8499,6 +9255,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/narrador_buenos_dias.flac",
      "sha256": "cf6715c9d67500345eb82eef9d63e2c513f0a00594a93c54b36b7d93c9991194"
     },
+    "data/sonidos/genny/naufrago_silbato.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/naufrago_silbato.flac",
+     "sha256": "0498d5d73856850b0a6cdfdfda1b1d7b2925e4ca483d8d3b502cef3e3ce5d673"
+    },
     "data/sonidos/genny/navaja.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/navaja.flac",
      "sha256": "811403609762cad5c9c1b4d2ffd31941853432c11ea69e2ee67a85639d884230"
@@ -8551,6 +9311,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/notificacion.flac",
      "sha256": "7293d04d91f8ec6dd6887ee0caad72144474b5f2c73fb77757aa44ec676e3a8b"
     },
+    "data/sonidos/genny/obrador_prensa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/obrador_prensa.flac",
+     "sha256": "e1e7c7a6e490362d0c1c664451e3d7941eb67cf6bec7c55e52c296e26bd6145b"
+    },
     "data/sonidos/genny/olas_casco.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/olas_casco.flac",
      "sha256": "5ba23dda2a7aaf4ac131dfef0175583bb02ed7ae3b53a66afffaf759486c95f8"
@@ -8571,9 +9335,13 @@
      "fuente": "componentes_extra/sonidos_genny/pack/organo.flac",
      "sha256": "858306b62324aa19c200fa8e0b081a8462bd20581ab117256a957fabd412ea1e"
     },
+    "data/sonidos/genny/oveja.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/oveja.flac",
+     "sha256": "1a32877fc24b2b8e4d250084a55202b89a0917e879146551523453cbdc38b3d8"
+    },
     "data/sonidos/genny/pack.json": {
      "fuente": "componentes_extra/sonidos_genny/pack/pack.json",
-     "sha256": "9be65c7ca1e1ea4b5acb3eaf7e8a4a41e9aa8c0a67065a568ef856b126f40589"
+     "sha256": "7e0a586524df3c72bde943b33e6ccb0b33942451192304940156644432cce0d5"
     },
     "data/sonidos/genny/paisano.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/paisano.flac",
@@ -8695,9 +9463,21 @@
      "fuente": "componentes_extra/sonidos_genny/pack/pasos_nave.flac",
      "sha256": "56e6f81c86d6aefd55ce8598d2d2a845f184402046bc596baeb2b8d72e3052b2"
     },
+    "data/sonidos/genny/pastor_electrico.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pastor_electrico.flac",
+     "sha256": "2dc2465c59dbe0c57d16b45dfd3988541ffc0fbaefcaa5e2b5fa2d00ca953668"
+    },
     "data/sonidos/genny/patio_carcel.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/patio_carcel.flac",
      "sha256": "d0d1fb339755132060c6be20f48616f339960eb04a823acdd0764c17bbd56a46"
+    },
+    "data/sonidos/genny/pato.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pato.flac",
+     "sha256": "4a8dd8dacdcc270a0cc126b888af5a06b2b45248126e81cfc61f97748c05e4a8"
+    },
+    "data/sonidos/genny/pavo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pavo.flac",
+     "sha256": "e75db851980c317e66c03ab13fdf693446447dd66b26daf5f00531f523d44092"
     },
     "data/sonidos/genny/pd_cerco.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/pd_cerco.flac",
@@ -8718,6 +9498,10 @@
     "data/sonidos/genny/pecio_sonar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/pecio_sonar.flac",
      "sha256": "b0d3dbf8fda8f9e7da7b7dd6009b1d9dc30d3e9cea2225e68abe7b4e62f8ebd1"
+    },
+    "data/sonidos/genny/peine_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/peine_pelo.flac",
+     "sha256": "2ae7fcd5dbb22ad6841fe0661fcf1a975de02c37c7fb5f348c284547134f5243"
     },
     "data/sonidos/genny/pendulo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/pendulo.flac",
@@ -8839,6 +9623,18 @@
      "fuente": "componentes_extra/sonidos_genny/pack/portatil_teclear.flac",
      "sha256": "5bcf38e66cce2f635b6739ffd71da4a46edf1e2028ca5f7790a71085e658f97a"
     },
+    "data/sonidos/genny/pr_entrevista.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pr_entrevista.flac",
+     "sha256": "a1cdc839b70a0602d4ef900f387a72133dcc4752073aece857f42f95cce52d7c"
+    },
+    "data/sonidos/genny/pr_redaccion.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pr_redaccion.flac",
+     "sha256": "cd7bc2493ee15a632c4c0f48f9bcf8e6a4e769070823027e46d06227ee55a64c"
+    },
+    "data/sonidos/genny/pr_teclear.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/pr_teclear.flac",
+     "sha256": "ea002a2e8746db96048bf27620f502def9f283fb00cfb60ef5c8bb3064edb878"
+    },
     "data/sonidos/genny/precio_escasez.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/precio_escasez.flac",
      "sha256": "c2577e0ce936c21dc9d90f66caef814e807e9ee68a8f259d706cf3195dc82d61"
@@ -8883,6 +9679,14 @@
      "fuente": "componentes_extra/sonidos_genny/pack/prot_revuelta.flac",
      "sha256": "87828c5877ba5ddcb415981bec5c0e158af33d1bb625424959a7b62dd1e8f1f2"
     },
+    "data/sonidos/genny/proteccion_poner.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/proteccion_poner.flac",
+     "sha256": "d412a578522886c3c8f3448169e86b92a51166d9251b09441deb9f962060c760"
+    },
+    "data/sonidos/genny/proteccion_rota.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/proteccion_rota.flac",
+     "sha256": "7f98e2262ed25a1ca894ed3021dc4ac356e5f6841d6c34d404d42328c5d2a680"
+    },
     "data/sonidos/genny/proyector_cine.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/proyector_cine.flac",
      "sha256": "f6c36b618a858ee9cc4054e61485488df90d39c7d3326525af726240515169e1"
@@ -8891,9 +9695,17 @@
      "fuente": "componentes_extra/sonidos_genny/pack/publico_sala.flac",
      "sha256": "c911cd24bc2d8cc1ee65021bd3c2e7f1b4371a0345842b9eba1c54a7fd0c18d2"
     },
+    "data/sonidos/genny/puente_agua.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/puente_agua.flac",
+     "sha256": "85109be262715db1bf87a691dd4fbab40a9586b603d2e32a0853c1ec0a660e19"
+    },
     "data/sonidos/genny/puente_eco.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/puente_eco.flac",
      "sha256": "0dddbe38be77400a38b40a37be60f8fe2a160cbd7f219c19e6f2f7d3c8b8c7c8"
+    },
+    "data/sonidos/genny/puente_junta.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/puente_junta.flac",
+     "sha256": "ea89ffea35a296f265993979c8493dbc17a2dbf77b78c1a78bfa198d63fc2552"
     },
     "data/sonidos/genny/puerta_autobus_abrir.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/puerta_autobus_abrir.flac",
@@ -8950,6 +9762,10 @@
     "data/sonidos/genny/quejido_debil_mujer.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/quejido_debil_mujer.flac",
      "sha256": "6046d60172ddd73463dfdcca2e23cc717cbeab348c00d2ab23a3ee8d288053ea"
+    },
+    "data/sonidos/genny/quitar_polvo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/quitar_polvo.flac",
+     "sha256": "67e218520d99e76850f79299165a9e46394250b43d32dcfbd7cd52699382b044"
     },
     "data/sonidos/genny/radar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/radar.flac",
@@ -9011,6 +9827,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/recreativo_ambiente.flac",
      "sha256": "b57e9ecbef61848cc0b6e676693df45c20a56b2538ae10881ef48984542691cb"
     },
+    "data/sonidos/genny/red_cosecha.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/red_cosecha.flac",
+     "sha256": "f6df85e68052d404152dbf5c85122ec2af9618a132e2bdc4a427724a6db3bed9"
+    },
     "data/sonidos/genny/red_notificacion.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/red_notificacion.flac",
      "sha256": "6560407238ce01e9fe2b0e6b9124793c8e86863f7584f3379576fa75b2818045"
@@ -9067,6 +9887,14 @@
      "fuente": "componentes_extra/sonidos_genny/pack/respiracion_agitada.flac",
      "sha256": "0b2ad2d3a1cfa38fc9376f3a8ec8fff346005e9ec26d7836beec94a30056013b"
     },
+    "data/sonidos/genny/restaurar_frotar.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/restaurar_frotar.flac",
+     "sha256": "f9d76983969d5834861f89e18bbf4011cae639fdf0d3bb1c2a3a27cd0d91913a"
+    },
+    "data/sonidos/genny/restaurar_rompe.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/restaurar_rompe.flac",
+     "sha256": "3f5570de0fb0802c9ee4d0f4d0ef47c1dbc6d30f0d7c0a19494f906ab1538f9a"
+    },
     "data/sonidos/genny/restos_ardiendo.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/restos_ardiendo.flac",
      "sha256": "88e888308626b18bf9e253fa77f137b12f0a21c8b040f040697f6ef221f828fd"
@@ -9078,6 +9906,10 @@
     "data/sonidos/genny/riego.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/riego.flac",
      "sha256": "2948f711c7524ccce8c0ec50416653f5240eed040a3e01a2a7196a183e7bc860"
+    },
+    "data/sonidos/genny/ring_clandestino.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/ring_clandestino.flac",
+     "sha256": "7606ffd87dc6f9c156fd1f77ba69d3c0f3c4b4f398e5dcd15e7593c2699a2c66"
     },
     "data/sonidos/genny/risa.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/risa.flac",
@@ -9094,6 +9926,10 @@
     "data/sonidos/genny/rodadura.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/rodadura.flac",
      "sha256": "7ac5f37cc4b4c398c0948918f9e8f1ff930ae071520c17d7973dd27aae72bf17"
+    },
+    "data/sonidos/genny/ropa_donar.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/ropa_donar.flac",
+     "sha256": "f5c64b00dfed49ceb8a2eb2c48b5a98a56ef51909b45b2ee137dee48aa74241a"
     },
     "data/sonidos/genny/rotativa.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/rotativa.flac",
@@ -9119,6 +9955,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/saco_cargar.flac",
      "sha256": "e22754a48c2aad3d7b8d7ac4ff486676bfc07da0257732e16c30cd88d67e5359"
     },
+    "data/sonidos/genny/sal_rastrillo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/sal_rastrillo.flac",
+     "sha256": "7c2b2d1ffdba14c79889ee21df04e97463129bc742a9842d9572bf4e89662c23"
+    },
     "data/sonidos/genny/sala_juicio.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/sala_juicio.flac",
      "sha256": "bff3eecd9f86a224f17925a8edcfe3a74f954a6d1d42e35fdb746c976a39aca1"
@@ -9138,6 +9978,10 @@
     "data/sonidos/genny/salto_aterriza.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/salto_aterriza.flac",
      "sha256": "c846482164a85cdd3f7f569a46d0edfd8d76eefc7a186aa9bae77f40d98893f4"
+    },
+    "data/sonidos/genny/secador_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/secador_pelo.flac",
+     "sha256": "3473a997f53ea3cda66cbc7a7d35ebcc6c18a2493f20283cca06a72900c397c1"
     },
     "data/sonidos/genny/sede_puerta.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/sede_puerta.flac",
@@ -9170,6 +10014,14 @@
     "data/sonidos/genny/separacion_maleta.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/separacion_maleta.flac",
      "sha256": "6c808a622f77b6d54003a5368c3de7dfff5fc04418a7663eac665cc605a9b158"
+    },
+    "data/sonidos/genny/sierra_cinta.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/sierra_cinta.flac",
+     "sha256": "a7e393e3c1eedaa95d0c45a28ac9f96beb8e0046a573162f2f9041b5f111b112"
+    },
+    "data/sonidos/genny/sifonar_gasoil.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/sifonar_gasoil.flac",
+     "sha256": "3bd83bd18c195eb4b031f38a6f8882d5b51b0b8dfdd2f519ced12968de45f259"
     },
     "data/sonidos/genny/silbato.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/silbato.flac",
@@ -9246,6 +10098,14 @@
     "data/sonidos/genny/sonar.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/sonar.flac",
      "sha256": "fd4929690ba27ebfbeb9a0a17dd9a615d115afb3bf128b0facaee01c12d429a8"
+    },
+    "data/sonidos/genny/suceso_marea_roja.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/suceso_marea_roja.flac",
+     "sha256": "9f61441791c36476a0e79a1a6840acb7e2e3aca1a640202efb26e2c555f12ddd"
+    },
+    "data/sonidos/genny/suceso_sequia.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/suceso_sequia.flac",
+     "sha256": "de5af434db0f08c44fbc959fae367b722e373c77bce67601b2d631235dba2003"
     },
     "data/sonidos/genny/suela_blanda.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/suela_blanda.flac",
@@ -9643,6 +10503,10 @@
      "fuente": "componentes_extra/sonidos_genny/pack/tren.flac",
      "sha256": "807410e8f88d6073c099978d62fccec582b7ee98f6d7da1745d953ce49b70943"
     },
+    "data/sonidos/genny/tren_cruza.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/tren_cruza.flac",
+     "sha256": "41f521bc719c87ff9a53f44c1b09832e47c0b5e6f2cb112b62e317e57c57ae40"
+    },
     "data/sonidos/genny/tren_silbato.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/tren_silbato.flac",
      "sha256": "d70d63b3ff6a8d43dd24f713ba4519800491a7668b5524f6c23a358161822026"
@@ -9667,6 +10531,14 @@
      "fuente": "componentes_extra/sonidos_genny/pack/trueno.flac",
      "sha256": "74a6936ad557ce1b8dc67a9f2c3574bc8ba7054ff75949d820a722e4f474dbfc"
     },
+    "data/sonidos/genny/tunel_boca.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/tunel_boca.flac",
+     "sha256": "2163ab811a72a8fe76653e3d30323350fb50ffe2a32e8f01a5919d8142d11ed6"
+    },
+    "data/sonidos/genny/tunel_dentro.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/tunel_dentro.flac",
+     "sha256": "218315700e50324c21290610fbc3dccc0937abada8f514d189750fcb3ca64cdb"
+    },
     "data/sonidos/genny/tunel_fuga.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/tunel_fuga.flac",
      "sha256": "b9d77d46a5ce1405e11dbd66cbc10214ee5e4e2af1998c5ffe8e8161aa776024"
@@ -9686,6 +10558,10 @@
     "data/sonidos/genny/vaca.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/vaca.flac",
      "sha256": "adf1f9dc359c1f3ed855d97b2ba93c550c0c84450daa8b57b211884b2922ac0e"
+    },
+    "data/sonidos/genny/vacuna.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/vacuna.flac",
+     "sha256": "83ba66f05cef3a96b4e0e41d2a81198cd96c621b570311363678ae247f87cfe8"
     },
     "data/sonidos/genny/vagoneta.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/vagoneta.flac",
@@ -9754,16 +10630,24 @@
     "data/sonidos/genny/voz_pulso.flac": {
      "fuente": "componentes_extra/sonidos_genny/pack/voz_pulso.flac",
      "sha256": "fe157a54d2cf5f32ee4ac53a94467e810409594a5dc7da681184e2477d65f642"
+    },
+    "data/sonidos/genny/vuvuzela.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/vuvuzela.flac",
+     "sha256": "d53704e476f0f7566e7d28bdd9ebcd93bd5cbea8b255e69ba7b662b18da10f83"
+    },
+    "data/sonidos/genny/zurcir_ropa.flac": {
+     "fuente": "componentes_extra/sonidos_genny/pack/zurcir_ropa.flac",
+     "sha256": "1b86b1db9d7d7c82245246c58d81f927665569cacf4ae1512a5350e7e92ccd17"
     }
    }
   },
   "sonidos-modelado-fisico": {
    "tipo": "sonidos",
-   "version": 5,
+   "version": 8,
    "archivos": {
     "data/sonidos/modelado_fisico/CREDITOS.txt": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/CREDITOS.txt",
-     "sha256": "1f92c45e24f476254a54ee9302f1ced706c6547bae0566405e48b7b3684d3cbe"
+     "sha256": "a27b74fa1b644b65718214a0c316c6fdc687d88191091227b28ae9dbfa21b321"
     },
     "data/sonidos/modelado_fisico/a_tiro_entra.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/a_tiro_entra.flac",
@@ -9772,6 +10656,14 @@
     "data/sonidos/modelado_fisico/a_tiro_sale.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/a_tiro_sale.flac",
      "sha256": "a25d1bdbe6af535637a674a67cfa010330ef4daa68031d4087ad980d76f84bc7"
+    },
+    "data/sonidos/modelado_fisico/abejas_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/abejas_colmena.flac",
+     "sha256": "d4a64ab034856a5f52f9c7dbfee3ba71f79ef74f47679c242a8d0ccb2e94bbd8"
+    },
+    "data/sonidos/modelado_fisico/abordaje.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/abordaje.flac",
+     "sha256": "f1291ff867f7a14305a599d93914e06678703c06519e5acc63a1a81bd23e5eee"
     },
     "data/sonidos/modelado_fisico/abstinencia.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/abstinencia.flac",
@@ -9821,6 +10713,14 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aguja_tatuaje.flac",
      "sha256": "babe97307cb20413977e4458ab5ffcffeeaa8240861d5af9c0019fb97418f1cb"
     },
+    "data/sonidos/modelado_fisico/ahumadero.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ahumadero.flac",
+     "sha256": "2d1af6738146f6a37063a8e582b4e71c857ca4fc23c71d3c291b89cded9593f2"
+    },
+    "data/sonidos/modelado_fisico/ahumador_colmena.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ahumador_colmena.flac",
+     "sha256": "f4218b7dd1d11e81478d2fd511d957930085a5eb192078005c19bacc29878049"
+    },
     "data/sonidos/modelado_fisico/ajedrez_captura.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ajedrez_captura.flac",
      "sha256": "6baf85c084728af7a82647f43b3382562083e22cdc22f5387850b09bfbe91c21"
@@ -9856,6 +10756,10 @@
     "data/sonidos/modelado_fisico/alarma_robo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/alarma_robo.flac",
      "sha256": "8f388445dc9277bb3fe38e0cc5463112e61fb35ed75328696d2e2d5642cad7fe"
+    },
+    "data/sonidos/modelado_fisico/altavoz_ventanilla.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/altavoz_ventanilla.flac",
+     "sha256": "8241690e91da1cbe97dd51196400921db41acea469f3ec2d1580a5f01bda7d29"
     },
     "data/sonidos/modelado_fisico/amartillar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/amartillar.flac",
@@ -10001,6 +10905,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aprender_teclas.flac",
      "sha256": "1f92c865dee79179d49558deaa01b74ff5b4a0f25662e1f08fdf2d89c35df827"
     },
+    "data/sonidos/modelado_fisico/arbol_cae.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/arbol_cae.flac",
+     "sha256": "e08623d2962a773b5c4672e35e073ab15a1983412bfdc9b28b2eddf61217c4c3"
+    },
     "data/sonidos/modelado_fisico/arranque.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/arranque.flac",
      "sha256": "c58a77bd56700e6345ce4b49dc829724c5795f6f8cadda1a35cda1ae0daf3288"
@@ -10081,6 +10989,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/avion.flac",
      "sha256": "b48880f847b83eb568c1a53e72416c3c6a70ea36a6a22f451ab8d8f22d95dab5"
     },
+    "data/sonidos/modelado_fisico/avion_cielo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/avion_cielo.flac",
+     "sha256": "12f5162f15d3c8e934bdfa562500b7365e24ffeab3a1b2fc7b94862aec47a583"
+    },
     "data/sonidos/modelado_fisico/avion_despegue.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/avion_despegue.flac",
      "sha256": "93726e28c49c3725b0524c82d4c6f25019552f8eb6bb7d860572a6277a441721"
@@ -10089,9 +11001,21 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aviso_coche.flac",
      "sha256": "7e0cd5fc4fe1ec0aa01c0254ef8baf7d34453bf0b7fc9ab1a13a3b6cbbc2655b"
     },
+    "data/sonidos/modelado_fisico/aviso_contestar.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aviso_contestar.flac",
+     "sha256": "903b862c233bd236f0292ea9f3014a22f947f148f32f3aad922cbe03ea33c963"
+    },
+    "data/sonidos/modelado_fisico/aviso_emergencia_campo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aviso_emergencia_campo.flac",
+     "sha256": "b8cb619b0f1a9b025f10a5ea6c144b5ead848437945b82767561ba9901a85894"
+    },
     "data/sonidos/modelado_fisico/aviso_senal.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aviso_senal.flac",
      "sha256": "707be56693b49fc4388cd0746a3d1eaabcad81676c8fad672392277363d9ef64"
+    },
+    "data/sonidos/modelado_fisico/aviso_urgente.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/aviso_urgente.flac",
+     "sha256": "229474a30902fd425918244d98534aca248a698591b18193c27896fcfbc3dca3"
     },
     "data/sonidos/modelado_fisico/bajo_agua.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/bajo_agua.flac",
@@ -10164,6 +11088,30 @@
     "data/sonidos/modelado_fisico/banda_sede.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/banda_sede.flac",
      "sha256": "0aadcfa8cc5274f3a95aa9b94973bd1f8d0d87a9271d8272aa52545f7e273f69"
+    },
+    "data/sonidos/modelado_fisico/bano_nino.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/bano_nino.flac",
+     "sha256": "0b9f123e7d5071073e82789d8fb1b7a746dc02b227500bf0c177ca65b9cb3283"
+    },
+    "data/sonidos/modelado_fisico/barco_deriva.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barco_deriva.flac",
+     "sha256": "a024ca2529744640971b906dc1ef541bda48520ca316d07dec1c9c0edf5fe5c2"
+    },
+    "data/sonidos/modelado_fisico/barrer_casa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barrer_casa.flac",
+     "sha256": "f52621826ed592102b8d6be1082c974d3a075722202f9bd1ec151b347b80ce57"
+    },
+    "data/sonidos/modelado_fisico/barrera_baja.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barrera_baja.flac",
+     "sha256": "f9ace63ea36204912ab1b84abf5487783834d724c60eb671a2b7cd54d5f1bb9d"
+    },
+    "data/sonidos/modelado_fisico/barrera_rota.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barrera_rota.flac",
+     "sha256": "64155f0cc500fc2f546057ebf1f20ace1bfffee0f096f96d682f01e1fecfde5e"
+    },
+    "data/sonidos/modelado_fisico/barrera_sube.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barrera_sube.flac",
+     "sha256": "814fd1df51eba54e4e4a37325cf0cd379435b43d992d14dc8f15b47c5671f5b3"
     },
     "data/sonidos/modelado_fisico/barrio_defendido.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/barrio_defendido.flac",
@@ -10276,6 +11224,10 @@
     "data/sonidos/modelado_fisico/buscando.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/buscando.flac",
      "sha256": "77be75f5d218ff486fdde971a966cad60c9bf21fe5edbfaed5544104a3fbf263"
+    },
+    "data/sonidos/modelado_fisico/caballo_relincho.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caballo_relincho.flac",
+     "sha256": "eaff0b080e0668811b98abb0f2700c9e2680323a3eea8d641d99ed8452d7cdf3"
     },
     "data/sonidos/modelado_fisico/caballos_galope.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caballos_galope.flac",
@@ -10413,17 +11365,37 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/casco_moto.flac",
      "sha256": "440376626b979128cb0f16be3beab0ade852df44c53d6f546756688609698c17"
     },
+    "data/sonidos/modelado_fisico/casco_rebota.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/casco_rebota.flac",
+     "sha256": "afbd0fcd98e2b1616e94c064401ea83b9267b4f8293fa96224d2e9c65be11dbd"
+    },
     "data/sonidos/modelado_fisico/casquillos.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/casquillos.flac",
      "sha256": "8d8ec7a2cdf86712e2ca122cec71be7e6f350db2487769deadce23a47bd027ee"
+    },
+    "data/sonidos/modelado_fisico/caza_batida.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_batida.flac",
+     "sha256": "5089363ceff87a09d3821ed8169b751a2c219c0b1bd953f8063d341fb5fa6c43"
+    },
+    "data/sonidos/modelado_fisico/caza_caracola.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_caracola.flac",
+     "sha256": "c782750f7fef075045c58b35616e6f207f9c34a1d47d40baa4beb894303d20d3"
     },
     "data/sonidos/modelado_fisico/caza_crujido.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_crujido.flac",
      "sha256": "9ff349dabb9067389c4d3c19dafb2ef69e48c274335ee3c06623223eddad5f1c"
     },
+    "data/sonidos/modelado_fisico/caza_embestida.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_embestida.flac",
+     "sha256": "e00962179c793b1fd99e59eeabb340d11be51b869969156d624004f6299e868d"
+    },
     "data/sonidos/modelado_fisico/caza_huye.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_huye.flac",
      "sha256": "bc5f85ea86a608d81b3eff9840786a3678375fce0cf149d69c817077513040be"
+    },
+    "data/sonidos/modelado_fisico/caza_oso.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_oso.flac",
+     "sha256": "8e105dcda47c477ac6e816ade7e44727e9cd87a8010a329572033281d6ab3e10"
     },
     "data/sonidos/modelado_fisico/caza_pasos.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/caza_pasos.flac",
@@ -10452,6 +11424,10 @@
     "data/sonidos/modelado_fisico/cepillo_monedas.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cepillo_monedas.flac",
      "sha256": "350e79728be81a351b2af1bb3b6faa9b9880f94ca6618ac426d8b2df5cb04693"
+    },
+    "data/sonidos/modelado_fisico/cerdo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cerdo.flac",
+     "sha256": "4ea076219556cb5880e4b1312bfa9212edf7df98d57dade3633022f48d171ab2"
     },
     "data/sonidos/modelado_fisico/cesta.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cesta.flac",
@@ -10561,6 +11537,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cliente_enfadado.flac",
      "sha256": "8f63af24dab4e57500d9c038812aa9b19cf20db9b8dd8e2fdd1c7c7c9a28adf5"
     },
+    "data/sonidos/modelado_fisico/cliente_impaciente.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cliente_impaciente.flac",
+     "sha256": "112d3d4408f9cac1562bdf373ba2115eb82352834d2b04fa491e7aad94785ceb"
+    },
     "data/sonidos/modelado_fisico/coche_calado.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/coche_calado.flac",
      "sha256": "b54e75b8b221e5db7900bd9e597d94535c2d0251ef7589905ffb4e9b0e491965"
@@ -10572,6 +11552,10 @@
     "data/sonidos/modelado_fisico/coche_funebre.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/coche_funebre.flac",
      "sha256": "ea8d7830ca233f0c4ab3f01711e1bb864d0204e8da918468f4868aaeb80a807b"
+    },
+    "data/sonidos/modelado_fisico/coche_pasa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/coche_pasa.flac",
+     "sha256": "67d19b8227916ce0c6e2f67d112847dc24e6628e5b4baca02674136e23799625"
     },
     "data/sonidos/modelado_fisico/coche_prestado.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/coche_prestado.flac",
@@ -10613,6 +11597,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/compartimento.flac",
      "sha256": "2b31cee07f10ca8932a560e240ddf6693add99faf55d658b9776b84f21e82c55"
     },
+    "data/sonidos/modelado_fisico/compost_horca.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/compost_horca.flac",
+     "sha256": "f8c23877b2999e4b642f456a8afce05fcdd8115bbbcc236376dc54152fadfda9"
+    },
     "data/sonidos/modelado_fisico/compresor.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/compresor.flac",
      "sha256": "773d5b27f4f20980b884eee574bac994cbfaace4fd243ad7140125cb3ccc3017"
@@ -10632,6 +11620,10 @@
     "data/sonidos/modelado_fisico/concurso_fallo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/concurso_fallo.flac",
      "sha256": "d45174fdac18f97e9bed69797e24ac61aeeea4efe2318f950c9300e9e8fde5a1"
+    },
+    "data/sonidos/modelado_fisico/conejo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/conejo.flac",
+     "sha256": "bd0a4f5170bda50e38ed4b2def224cbd02aec4437084b47b60413088368b4557"
     },
     "data/sonidos/modelado_fisico/confesionario.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/confesionario.flac",
@@ -10661,6 +11653,22 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/control_policia.flac",
      "sha256": "23f7dd56ad143911f8a46a37d70de8e9f2abe3e2f1bccd5561c7c42e20de1f0a"
     },
+    "data/sonidos/modelado_fisico/corcho_descorche.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/corcho_descorche.flac",
+     "sha256": "03ebd6954e5ece46f48396f959c8e2631e40db376074f2408707906e3c5e4563"
+    },
+    "data/sonidos/modelado_fisico/cripta_gas.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cripta_gas.flac",
+     "sha256": "89e88581bf6550fd99f3eb815faf2d8fb5e39cbbe9cbada69296ddd38a461621"
+    },
+    "data/sonidos/modelado_fisico/cripta_losa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cripta_losa.flac",
+     "sha256": "54c34dd8d77f40cf981ba23f38e315c58ec4e3b95489fac58be0795b9b9645c2"
+    },
+    "data/sonidos/modelado_fisico/cripta_losa_cae.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cripta_losa_cae.flac",
+     "sha256": "a5f0347617a205301b487e55b92ef824cc362af4a8a2ad72559302f5c69a8b12"
+    },
     "data/sonidos/modelado_fisico/cristal.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cristal.flac",
      "sha256": "7c4b0c0f02d8b9ff3027417552594ee41c3789e117ad5f75144f9404db18ee41"
@@ -10685,9 +11693,21 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/crujido_entibado.flac",
      "sha256": "4af86bf8fe742b2d7b079b99e2fa89533b17ea63911ce01881d5df9a8a031477"
     },
+    "data/sonidos/modelado_fisico/cuchillo_carnicero.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cuchillo_carnicero.flac",
+     "sha256": "3f325c3812715209f7e1886fd7e030fa568e16ec4468a1e9504731304656baa0"
+    },
     "data/sonidos/modelado_fisico/cuento_pagina.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cuento_pagina.flac",
      "sha256": "479cb305850ff239a2f0afe24353a1a9fd2d29f8dd3efcf438bb15315ab04048"
+    },
+    "data/sonidos/modelado_fisico/cultivo_abonar.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cultivo_abonar.flac",
+     "sha256": "ff872abeef50a4b2b834c613f2901be9cf3d59a47dbf92fdda6ef9e86caa7cb4"
+    },
+    "data/sonidos/modelado_fisico/cultivo_fumigar.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cultivo_fumigar.flac",
+     "sha256": "cfc3a0b9d83dcd67e29d58ca3359dc3610ba922c8648de9f85d306310f87731c"
     },
     "data/sonidos/modelado_fisico/cumple_aviso.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cumple_aviso.flac",
@@ -10704,6 +11724,10 @@
     "data/sonidos/modelado_fisico/cursor_mapa.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/cursor_mapa.flac",
      "sha256": "ff9dffcf36e2850216a1fefb2e93e44594ed6ade95812ed7d935d268e24e8e3d"
+    },
+    "data/sonidos/modelado_fisico/curtir_piel.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/curtir_piel.flac",
+     "sha256": "1c58064c5eb2c6c12cb5a9db5ff996f4e20ba974ca519c98ba40205eaea2c282"
     },
     "data/sonidos/modelado_fisico/dados.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/dados.flac",
@@ -10724,6 +11748,10 @@
     "data/sonidos/modelado_fisico/desarme.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/desarme.flac",
      "sha256": "b496a737b9dbd0e5f2ff1c4408bf932cce14419fb6c68c29cc46307a98e7670e"
+    },
+    "data/sonidos/modelado_fisico/desbrozadora.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/desbrozadora.flac",
+     "sha256": "eb12cb1ccd2dc596d5d2b966ce19bd32fcf9213294210c1296d906384339b5e0"
     },
     "data/sonidos/modelado_fisico/despido.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/despido.flac",
@@ -10748,6 +11776,10 @@
     "data/sonidos/modelado_fisico/diana_ok.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/diana_ok.flac",
      "sha256": "09a70d2303675650e9128a85f866f52f6ae3ab4d38b71bc3e8d517ebaab276ff"
+    },
+    "data/sonidos/modelado_fisico/digestor_biogas.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/digestor_biogas.flac",
+     "sha256": "763271ac18b293f16b649a1a3ac7237de3b6770de3c8e9ba9a054d241e43359f"
     },
     "data/sonidos/modelado_fisico/dinero.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/dinero.flac",
@@ -10921,6 +11953,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/dueno_visita.flac",
      "sha256": "21eecd6ea466ccd73a0437a4bde5329f3a8247e358167232ff0fb17939f45a66"
     },
+    "data/sonidos/modelado_fisico/echar_sal.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/echar_sal.flac",
+     "sha256": "f120739797cacf3f3344f432da48342c93b25ec6ba8467745d502ce4abd9c2bd"
+    },
     "data/sonidos/modelado_fisico/ecografia_latido.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ecografia_latido.flac",
      "sha256": "752055240c44b1053dbbc47998a39273c34918d7c9396b0eab76aede859fe80a"
@@ -10940,6 +11976,14 @@
     "data/sonidos/modelado_fisico/emisora_sintonia.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/emisora_sintonia.flac",
      "sha256": "e46402d08a01d26e6c288c1eb8457801009a9ca56af3d95b6e37f6c074aebb0e"
+    },
+    "data/sonidos/modelado_fisico/empacadora_heno.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/empacadora_heno.flac",
+     "sha256": "b999876da38f50b0c2d7a95b4122961b94b5247762182f0bae9e473db3b221cf"
+    },
+    "data/sonidos/modelado_fisico/envasar_miel.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/envasar_miel.flac",
+     "sha256": "071c08958a194110ae144dd7938e0428e1349f9990eb295a6d17e2e6fe9fe4ca"
     },
     "data/sonidos/modelado_fisico/error.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/error.flac",
@@ -10977,6 +12021,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/esquiva_aparece.flac",
      "sha256": "2b02a0e549f578a2bcf078427bceb730f7377e7a48fc21851e86604896ddd8fc"
     },
+    "data/sonidos/modelado_fisico/estadio_altercado.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_altercado.flac",
+     "sha256": "f04ab7bbab24062c910979ea7ae143f6e39c01271a2a065b71c5fd674078cb46"
+    },
     "data/sonidos/modelado_fisico/estadio_canticos.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_canticos.flac",
      "sha256": "d315ca4e240bc372cf61e8c1753f6d310673101d49811c107741421b571e09c2"
@@ -10985,9 +12033,25 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_gol.flac",
      "sha256": "87197d0761889f8e8296ac51365991f3055c1dd5611687d0472e47e7cbc19890"
     },
+    "data/sonidos/modelado_fisico/estadio_gol_rival.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_gol_rival.flac",
+     "sha256": "3a1bec866d2413e13801373567e7d970a8e81e5fff1b376c2f6374ace255c74d"
+    },
+    "data/sonidos/modelado_fisico/estadio_lanzamiento.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_lanzamiento.flac",
+     "sha256": "b80dccdbf8d8b9a225097994499755ba63018b13123e7014b6c6e5f0b3864eb7"
+    },
     "data/sonidos/modelado_fisico/estadio_ocasion.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_ocasion.flac",
      "sha256": "ed69264584d9b9e405becd3f1a6546059bd7bfebc8c14bf681b0839b97add5ab"
+    },
+    "data/sonidos/modelado_fisico/estadio_ocasion_propia.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_ocasion_propia.flac",
+     "sha256": "46aa6e13801371238d610bc650d69f6985244f694b669ca3fc8e2d6979cdd5eb"
+    },
+    "data/sonidos/modelado_fisico/estadio_ocasion_rival.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_ocasion_rival.flac",
+     "sha256": "4635dfdb165acdb8f4db5a95d5635b8f0d19c53ec3c1b0b09b74ca5559abebd3"
     },
     "data/sonidos/modelado_fisico/estadio_pitos.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_pitos.flac",
@@ -10996,6 +12060,14 @@
     "data/sonidos/modelado_fisico/estadio_publico.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_publico.flac",
      "sha256": "09b05bcb5b37149e403c7ec9960ccc81de0fa0cd1da2d68c4b4352321ced0aff"
+    },
+    "data/sonidos/modelado_fisico/estadio_tarjeta_rival.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estadio_tarjeta_rival.flac",
+     "sha256": "56881a83f1f4aa6cff085e1fa64ddc6b5e5cdce2fe129da974c2b0985cbcba93"
+    },
+    "data/sonidos/modelado_fisico/estanque_peces.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estanque_peces.flac",
+     "sha256": "ec887d8748987ed420068868a0c7576fd57f258c3e87caee5121bd6f4b60a14e"
     },
     "data/sonidos/modelado_fisico/estrella_baja.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/estrella_baja.flac",
@@ -11064,6 +12136,18 @@
     "data/sonidos/modelado_fisico/fama.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fama.flac",
      "sha256": "8c27d84127f1b677a6521281a102cd453116fa10a371ffc34051b3e8ad238a33"
+    },
+    "data/sonidos/modelado_fisico/fb_abrir.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fb_abrir.flac",
+     "sha256": "09c030a5edb7a7e433147c27d160a703efe0ec60825a63b2e25c265e6438ddc6"
+    },
+    "data/sonidos/modelado_fisico/fb_radial.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fb_radial.flac",
+     "sha256": "bc698c3a3d9bfec077d954712c41a5749b2068770fa89625ed3da073886913f2"
+    },
+    "data/sonidos/modelado_fisico/fb_tinta.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fb_tinta.flac",
+     "sha256": "e5f4ab42b8537f56678841e6a5096394b09254f6c9356dd745b21fe74855f9fe"
     },
     "data/sonidos/modelado_fisico/ferry_bocina.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ferry_bocina.flac",
@@ -11185,6 +12269,14 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fp_voz.flac",
      "sha256": "5f0adaa564ae1e21a332e02ce798c93086889db25387638fbb74076c17e72a4d"
     },
+    "data/sonidos/modelado_fisico/fregar_platos.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fregar_platos.flac",
+     "sha256": "5c137b6b2990783ec83c7d98ef7e6c90087e64fa90fd415f9fe63931709b7bcb"
+    },
+    "data/sonidos/modelado_fisico/fregar_suelo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fregar_suelo.flac",
+     "sha256": "b40e9f4093d26937c3b5bf544b227811fbcc83a97d933f8d906817f80a02eb59"
+    },
     "data/sonidos/modelado_fisico/frenazo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/frenazo.flac",
      "sha256": "aaac99f420b47ab3e3fdd8a674a970a98d9da6a014fcdd4aa4206ccd47d32cdb"
@@ -11196,6 +12288,10 @@
     "data/sonidos/modelado_fisico/freno_tren.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/freno_tren.flac",
      "sha256": "1b44526ac2b004f429233aee2ef65e7c9d02078d74581880a837dc9bf15d478c"
+    },
+    "data/sonidos/modelado_fisico/frutal_poda.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/frutal_poda.flac",
+     "sha256": "4105665594fbae5af7feecde26b3eef7e6d26d3a8085ed87987afe4c9b47b459"
     },
     "data/sonidos/modelado_fisico/fuego.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/fuego.flac",
@@ -11221,9 +12317,17 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/galeria_mina.flac",
      "sha256": "089c865538ac76fb091a32c6010f5e33288a7765b1bddfa35a3a8624725e1441"
     },
+    "data/sonidos/modelado_fisico/gallina.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gallina.flac",
+     "sha256": "78f03c5776e2b98219c5691892ea24354b130c414bc496cdc2044839c47764c1"
+    },
     "data/sonidos/modelado_fisico/gallo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gallo.flac",
      "sha256": "657860bb08b85706cd440ecd150b60f53d2faed476e041320a430d19c69fdf18"
+    },
+    "data/sonidos/modelado_fisico/ganso.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ganso.flac",
+     "sha256": "9ce3a91e85b108025a93be244bc958bb9a7950d79e2b91e9e5ef6b4445071133"
     },
     "data/sonidos/modelado_fisico/ganzua.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ganzua.flac",
@@ -11233,9 +12337,21 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gastos_casa.flac",
      "sha256": "20d2d281262b3cd254cd20e58fe9fc319c809e2439042e39e316bc44e448f81a"
     },
+    "data/sonidos/modelado_fisico/gato_bufa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gato_bufa.flac",
+     "sha256": "917a9d7ae203676ab02714515cd3b41f194399bc7b35f9381592cc3574f03f05"
+    },
     "data/sonidos/modelado_fisico/gato_hidraulico.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gato_hidraulico.flac",
      "sha256": "dc676e954dadf128b45232e87007128e646f9bd220e19cfe9743364770599983"
+    },
+    "data/sonidos/modelado_fisico/gato_juega.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gato_juega.flac",
+     "sha256": "34e3d56725391cb67c447a4dc7edfa07a57916df5dd4c638aeb9f70a38ebfe95"
+    },
+    "data/sonidos/modelado_fisico/gato_ronronea.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gato_ronronea.flac",
+     "sha256": "2e0684bab3856ce3e3d8e6fad622e55455187011a83478e13b96aa98ca1f9277"
     },
     "data/sonidos/modelado_fisico/gaviota.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/gaviota.flac",
@@ -11357,6 +12473,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/graduacion.flac",
      "sha256": "0ac8b5275d5553e5053b5fedeec47c75a1f891838d6b7845d3ccedad963a4e9e"
     },
+    "data/sonidos/modelado_fisico/granizo_campo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/granizo_campo.flac",
+     "sha256": "0414027aafb9d9686096e0337a78adb08169379122e1cc7517a21fca858b0da3"
+    },
     "data/sonidos/modelado_fisico/grava_pasos.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/grava_pasos.flac",
      "sha256": "4f97bedba1dc2eb5f2506fdaf93f85a4682d39fdef6ac05bff787060d55cff6b"
@@ -11405,6 +12525,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hacha.flac",
      "sha256": "1946f5866adf2c105b8fd80bf88a625baeead051dcd999205ae158a43899b081"
     },
+    "data/sonidos/modelado_fisico/helada_campo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/helada_campo.flac",
+     "sha256": "3d21aa99b640271f6134898a653a7589b3abca3074d9297ef49d7aaee5c5c0c2"
+    },
     "data/sonidos/modelado_fisico/helice_montar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/helice_montar.flac",
      "sha256": "ddd12a82cf8a26f661a7ea86656cd9661857e8745f08b6e7ac7b2e2af5dbd26c"
@@ -11412,6 +12536,14 @@
     "data/sonidos/modelado_fisico/helicoptero_policia.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/helicoptero_policia.flac",
      "sha256": "6e096896884899995105d02e81fa8d5cbfe135e8826dba4e0a5296cfc4ecbbe9"
+    },
+    "data/sonidos/modelado_fisico/hermanos_juegan.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hermanos_juegan.flac",
+     "sha256": "0f4a333ab3d040cbc494bfdb1d87eb66c5fbbf3218061b1ffa177c36f01039d9"
+    },
+    "data/sonidos/modelado_fisico/hermanos_pelea.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hermanos_pelea.flac",
+     "sha256": "ec23cd04f2712400f4fde039738cb153442af17bc37659a3bb75d9f953919154"
     },
     "data/sonidos/modelado_fisico/herramienta_banco.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/herramienta_banco.flac",
@@ -11429,9 +12561,17 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/higrometro.flac",
      "sha256": "3766a60cfc4ccdb3f99840d4a4312d7c2238bf8c3c7cc6b980275a35aaccdd69"
     },
+    "data/sonidos/modelado_fisico/hilar_rueca.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hilar_rueca.flac",
+     "sha256": "935d7904c6716ff8cf3c5d70dfe96e37ac663a68d4a8351c35e71f1dffe58561"
+    },
     "data/sonidos/modelado_fisico/hipodromo_salida.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hipodromo_salida.flac",
      "sha256": "d7754916298273186ab71937a2f18ef4016497ab3bd7b1e002a9b5a9e515b659"
+    },
+    "data/sonidos/modelado_fisico/historia_paso.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/historia_paso.flac",
+     "sha256": "b94667e1c934826309c8ecbe2ac40a136e6cba8f2d4bdeb9a7a0d47829ac197e"
     },
     "data/sonidos/modelado_fisico/hojas_rama.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/hojas_rama.flac",
@@ -11476,6 +12616,14 @@
     "data/sonidos/modelado_fisico/intermitente.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/intermitente.flac",
      "sha256": "283539e4ed36bfd2156c798fe6bdedc397ea1dd728b3ce3e241b5d0812f2a6da"
+    },
+    "data/sonidos/modelado_fisico/intermitente_rapido.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/intermitente_rapido.flac",
+     "sha256": "0b9d2c733b6165e5460d56c689e229dccd1d6baf01743975856fdd4d57db9aa0"
+    },
+    "data/sonidos/modelado_fisico/jabali_grunido.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/jabali_grunido.flac",
+     "sha256": "e83483489a5c8f27aba8885cdbf28997229d1c9acd276cfea26ef31457f2dd20"
     },
     "data/sonidos/modelado_fisico/jaula_mina.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/jaula_mina.flac",
@@ -11545,6 +12693,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/laser_tatuaje.flac",
      "sha256": "778f181df685d0962e8275500037a67c14b6682da0466b99db03edcbd307bad4"
     },
+    "data/sonidos/modelado_fisico/lata_cierre.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/lata_cierre.flac",
+     "sha256": "91aa8e3ef6c88ac956e8e45c47950942abcd79dd351c95a31317b90961448cb6"
+    },
     "data/sonidos/modelado_fisico/latido.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/latido.flac",
      "sha256": "c8cf7ba721d34192604660b17f1413ee008bbc747c1a7745fe9615a6b4e4f289"
@@ -11564,6 +12716,10 @@
     "data/sonidos/modelado_fisico/lima_unas.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/lima_unas.flac",
      "sha256": "a3bf3c9c93b4de65331b28e32d1a2f204b1e2d027f2acf0e93af45f68f5093ed"
+    },
+    "data/sonidos/modelado_fisico/limpiaparabrisas.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/limpiaparabrisas.flac",
+     "sha256": "b3b490cb0ca3901020a0d907436d695e06c3abf981c65a26b53a82ffd4dff0f0"
     },
     "data/sonidos/modelado_fisico/linde_aviso.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/linde_aviso.flac",
@@ -11604,6 +12760,10 @@
     "data/sonidos/modelado_fisico/lluvia_suelo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/lluvia_suelo.flac",
      "sha256": "013c9b5c5a8723e945c7571af281e49699b138f2b756ebb6e0382666ffdb7c03"
+    },
+    "data/sonidos/modelado_fisico/lobo_aullido.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/lobo_aullido.flac",
+     "sha256": "26de0d90d0d72090821f0588046fd86982bcabd61a2f1c5889eef8c9653db165"
     },
     "data/sonidos/modelado_fisico/loc_botin_arma.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/loc_botin_arma.flac",
@@ -11809,6 +12969,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/maquinilla_pelo.flac",
      "sha256": "3b6de6794bc074027544ed4d54f2c1f70513704c07ddf5c138c3dfc74bc6d4a4"
     },
+    "data/sonidos/modelado_fisico/mar_socorro.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/mar_socorro.flac",
+     "sha256": "6ebc0248cf78d53e11ea02fc57119ea957b85d8a8b61cc479bc43a4cdf25b1fd"
+    },
     "data/sonidos/modelado_fisico/marcador_enviar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/marcador_enviar.flac",
      "sha256": "7caef39a68472c1fcd3c5b1170e12378e0d4057736f000497c6181c3561a528d"
@@ -11824,6 +12988,10 @@
     "data/sonidos/modelado_fisico/marcha_atras.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/marcha_atras.flac",
      "sha256": "bdb761a7ef87cab4320a90dabb2e837793f9a10b5c43a978321c987fbc6c19ab"
+    },
+    "data/sonidos/modelado_fisico/marisqueo_rastro.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/marisqueo_rastro.flac",
+     "sha256": "60c6a45dff5f77919e01cfa02342249dae3f97acc10bc334d49cbc06ffecdebb"
     },
     "data/sonidos/modelado_fisico/martillo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/martillo.flac",
@@ -11937,6 +13105,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/mision_ok.flac",
      "sha256": "2a90002fb64ff747db46cd8f9e44cfb22132cdc4b3dae454abac6f42256f14cc"
     },
+    "data/sonidos/modelado_fisico/molino_pienso.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/molino_pienso.flac",
+     "sha256": "d29eea7c077df2ce3d4a4bb21b4a8fc07ac438f50e2cea526d1f28c566a44cf4"
+    },
     "data/sonidos/modelado_fisico/mordisco.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/mordisco.flac",
      "sha256": "6bbdfff7e9da9dec22bbbc6b5189faec42a39568a45c623d7a2e5bd7e00a5845"
@@ -11976,6 +13148,10 @@
     "data/sonidos/modelado_fisico/motor_coche_electrico.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/motor_coche_electrico.flac",
      "sha256": "039554d77abd143d8fbb6035d96c54a01ec0da2d5af8402c18bd0f9a8de73cf6"
+    },
+    "data/sonidos/modelado_fisico/motor_cosechadora.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/motor_cosechadora.flac",
+     "sha256": "74462dca8347898a33d34bdaa5a9f85685f9abe45d415b4b19104860c2038dd8"
     },
     "data/sonidos/modelado_fisico/motor_deportivo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/motor_deportivo.flac",
@@ -12093,6 +13269,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/narrador_buenos_dias.flac",
      "sha256": "3c5085d86358480e9e2209b813a0efdbb8d8e11056710b66a4113c8ff68f8b45"
     },
+    "data/sonidos/modelado_fisico/naufrago_silbato.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/naufrago_silbato.flac",
+     "sha256": "1e7d7e3c8edead62f188569a43d3b06613061eb5329bba36ffacec32316b3e13"
+    },
     "data/sonidos/modelado_fisico/navaja.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/navaja.flac",
      "sha256": "0f91d2a17d9bc517f77299b10311ac9bb3aab17edd3337bc923e1e26d718c637"
@@ -12145,6 +13325,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/notificacion.flac",
      "sha256": "59bdf011ace90b11a8c421b69d3e48166a40c793223f271d571de824d76cf02e"
     },
+    "data/sonidos/modelado_fisico/obrador_prensa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/obrador_prensa.flac",
+     "sha256": "3f6f56db5bdb5012c44de215a1303cb206539c7b7af357b8a5134543c3f3d2e0"
+    },
     "data/sonidos/modelado_fisico/olas_casco.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/olas_casco.flac",
      "sha256": "aa2dc5db92727fa83f6253be2985650526258b70233c7a49df52702bab7b0c00"
@@ -12165,9 +13349,13 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/organo.flac",
      "sha256": "25841c7026e58a4101df6c38ec5b4df0431236209792789baa22bf3ad95e0f55"
     },
+    "data/sonidos/modelado_fisico/oveja.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/oveja.flac",
+     "sha256": "48c44051fbd19a08ac50c76155169f2b80a192f77ae505a2c11d4997dbe2c30c"
+    },
     "data/sonidos/modelado_fisico/pack.json": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pack.json",
-     "sha256": "ef3a8bf621cddc44f6616b026ae944eb8bcaee3df705e48c83aad4985c784d07"
+     "sha256": "4ef83d7b5d3a8d9b25479c4984a6d1813028fc5dc43a4283fe0c6993d2e25b14"
     },
     "data/sonidos/modelado_fisico/paisano.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/paisano.flac",
@@ -12289,9 +13477,21 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pasos_nave.flac",
      "sha256": "24488594b21c1a0b50c947919677fe77a789003212bd239a2181859952a8ebc6"
     },
+    "data/sonidos/modelado_fisico/pastor_electrico.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pastor_electrico.flac",
+     "sha256": "9ff80450fa16b42bc55e025aea7ad84fed07fc03777f2117d7658771f454953f"
+    },
     "data/sonidos/modelado_fisico/patio_carcel.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/patio_carcel.flac",
      "sha256": "cd45c91455664847d401f3729b8003740f2ceec01b591b06ce5c7c0071fae89e"
+    },
+    "data/sonidos/modelado_fisico/pato.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pato.flac",
+     "sha256": "f2636f0de56e34b1c03fd4b83fcb7948f1d09edee6081ae9ebe7ae03bf5681d1"
+    },
+    "data/sonidos/modelado_fisico/pavo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pavo.flac",
+     "sha256": "17390635e195f6ddf2e304641f4685990eb12eae3090435cbf0bf97ec58931c2"
     },
     "data/sonidos/modelado_fisico/pd_cerco.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pd_cerco.flac",
@@ -12312,6 +13512,10 @@
     "data/sonidos/modelado_fisico/pecio_sonar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pecio_sonar.flac",
      "sha256": "15d1f120857868648c3bfa8900f9cfac6c79739f871ee11e7dfe5ee335696c24"
+    },
+    "data/sonidos/modelado_fisico/peine_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/peine_pelo.flac",
+     "sha256": "351449d3de6fbbfe032abb9174f8f5fa1c9dfcfec5368a35deb6f8c76bb083a2"
     },
     "data/sonidos/modelado_fisico/pendulo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pendulo.flac",
@@ -12457,6 +13661,18 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/portatil_teclear.flac",
      "sha256": "412c450c0e4dbaaccfcf94f4b5e948f8f1fb8d178e106db5c16f22f79752a0a5"
     },
+    "data/sonidos/modelado_fisico/pr_entrevista.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pr_entrevista.flac",
+     "sha256": "57f848704e84874335094b566a39dccb28233528e3c59b248d8856282cb36dc3"
+    },
+    "data/sonidos/modelado_fisico/pr_redaccion.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pr_redaccion.flac",
+     "sha256": "48951a5c5fdd99e1b224dc62c1e059df0e8d95fd5f0b010bb311d41f49926133"
+    },
+    "data/sonidos/modelado_fisico/pr_teclear.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/pr_teclear.flac",
+     "sha256": "ce9fd6bf37c0fdd1331fb8fce12851ac6f5e3307634acbe19328a843a62f2a71"
+    },
     "data/sonidos/modelado_fisico/precio_escasez.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/precio_escasez.flac",
      "sha256": "56740b40bb78998d21617181a942990c79c3e45406e8205a92f339f86846f0e8"
@@ -12501,6 +13717,14 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/prot_revuelta.flac",
      "sha256": "380c88f22cdc8da09c6591364a73724da069f10111e5f4e712a431962c7831ac"
     },
+    "data/sonidos/modelado_fisico/proteccion_poner.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/proteccion_poner.flac",
+     "sha256": "b822eb86fa63739bd7f2e09b6ec711922283077c1f131831e546b0f847ca7f43"
+    },
+    "data/sonidos/modelado_fisico/proteccion_rota.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/proteccion_rota.flac",
+     "sha256": "b037faf33d0a6c3fbf91e1059fa62866f95931584f83f86d25115202efd11ebb"
+    },
     "data/sonidos/modelado_fisico/proyector_cine.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/proyector_cine.flac",
      "sha256": "05e7381025c98b01ac2df29bc51f7b73053518c8fd219c269ab92618a1feb900"
@@ -12509,9 +13733,17 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/publico_sala.flac",
      "sha256": "d838697b91d48bda3d4198ece2a32f37b18b87e2f8ea6e2c7d8a5ce1a908e5f3"
     },
+    "data/sonidos/modelado_fisico/puente_agua.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/puente_agua.flac",
+     "sha256": "e4a0a9fee94bb2ee39878bf7ea62ed380d4e253ed46e7669757c960cbcbc056e"
+    },
     "data/sonidos/modelado_fisico/puente_eco.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/puente_eco.flac",
      "sha256": "c3ccd14e19e137bde40ef5f30102976f94d87f90289ee0eea2ecf822b11569b8"
+    },
+    "data/sonidos/modelado_fisico/puente_junta.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/puente_junta.flac",
+     "sha256": "0b85ee1186fe911c659d3a7f79ba842288f1338f60a49259788f2d40c2820d2c"
     },
     "data/sonidos/modelado_fisico/puerta_autobus_abrir.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/puerta_autobus_abrir.flac",
@@ -12568,6 +13800,10 @@
     "data/sonidos/modelado_fisico/quejido_debil_mujer.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/quejido_debil_mujer.flac",
      "sha256": "e85cb9592e43d7f0f0b91ddf2494ce04b6285c8a223bc905592b59f6b914b716"
+    },
+    "data/sonidos/modelado_fisico/quitar_polvo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/quitar_polvo.flac",
+     "sha256": "c7e807f3d89be4526c37a37408a3bd0b7afb748f6f5e6458a472a8f248d6cfc8"
     },
     "data/sonidos/modelado_fisico/radar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/radar.flac",
@@ -12629,6 +13865,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/recreativo_ambiente.flac",
      "sha256": "5f99405e8ebee4b78427354540503deafdb4270d8f5174a66a574ae330582975"
     },
+    "data/sonidos/modelado_fisico/red_cosecha.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/red_cosecha.flac",
+     "sha256": "7f4cea961324d12a7312f38c4b1dabef4f93586a686d6c27f4b1c1fae56fa629"
+    },
     "data/sonidos/modelado_fisico/red_notificacion.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/red_notificacion.flac",
      "sha256": "e24a7dbfcd1978c385833fa4c385f0d2c7975206e4b8c397e834ccaae9638c06"
@@ -12685,6 +13925,14 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/respiracion_agitada.flac",
      "sha256": "623e0d7a28cfaee9435e3643e502c5ea981f50aa9b6f4defb335e55909e64b3d"
     },
+    "data/sonidos/modelado_fisico/restaurar_frotar.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/restaurar_frotar.flac",
+     "sha256": "234ab959c69c049274f0729050a0691587e07e0b6436731a52bb23e7c87566bb"
+    },
+    "data/sonidos/modelado_fisico/restaurar_rompe.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/restaurar_rompe.flac",
+     "sha256": "6c32cdcadea540d234f387e2589b28fcb7fe27563076b1c66013752272af3c0f"
+    },
     "data/sonidos/modelado_fisico/restos_ardiendo.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/restos_ardiendo.flac",
      "sha256": "0764b28e1e1608690269a5971c697e61c48bc7ca654c21b9af6d9153fc08f216"
@@ -12696,6 +13944,10 @@
     "data/sonidos/modelado_fisico/riego.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/riego.flac",
      "sha256": "886500917ebe2045675c2426a06c783cde4acb22fbe2fbf0ce76c4254bcbbe93"
+    },
+    "data/sonidos/modelado_fisico/ring_clandestino.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ring_clandestino.flac",
+     "sha256": "fe7320694c7d5fb7c19ab87aa15c28c638f07d857e8e8d849d9834855b38c038"
     },
     "data/sonidos/modelado_fisico/risa.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/risa.flac",
@@ -12712,6 +13964,10 @@
     "data/sonidos/modelado_fisico/rodadura.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/rodadura.flac",
      "sha256": "aaeaa3dedb12ffe93523aa2cecbf3b47abda54233e252afa0fecaa35b81e57ed"
+    },
+    "data/sonidos/modelado_fisico/ropa_donar.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/ropa_donar.flac",
+     "sha256": "0afec40d4306edab0378cb9cc0db2b0dee2df0551fe97ab805918d9472bce55b"
     },
     "data/sonidos/modelado_fisico/rotativa.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/rotativa.flac",
@@ -12737,6 +13993,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/saco_cargar.flac",
      "sha256": "de9f7a5bdf5c5ea9df2b6cfbc11c4e2b46e2169eed53b0fe5374734df09a120d"
     },
+    "data/sonidos/modelado_fisico/sal_rastrillo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sal_rastrillo.flac",
+     "sha256": "ea8512fc296cf8f5f7d3520bf0b3440724105cfc33ffea2d619af60b61ee2486"
+    },
     "data/sonidos/modelado_fisico/sala_juicio.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sala_juicio.flac",
      "sha256": "9b6ac6dba2ca3add1fd927acaf82b23800c39858146718dbea64b926ead6be0b"
@@ -12756,6 +14016,10 @@
     "data/sonidos/modelado_fisico/salto_aterriza.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/salto_aterriza.flac",
      "sha256": "66ac1abbc493033c053440f5cd6b437acd3db174be6929a1bbc911ff360e2a21"
+    },
+    "data/sonidos/modelado_fisico/secador_pelo.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/secador_pelo.flac",
+     "sha256": "4d585c73791c929268f8032de4d8c7a6ebe9c0c5562b946c08c0145c1513e2c7"
     },
     "data/sonidos/modelado_fisico/sede_puerta.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sede_puerta.flac",
@@ -12788,6 +14052,14 @@
     "data/sonidos/modelado_fisico/separacion_maleta.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/separacion_maleta.flac",
      "sha256": "07a33faa244de77d8fcb6832af401e035939c54432ffd3eded570d4a6188eeeb"
+    },
+    "data/sonidos/modelado_fisico/sierra_cinta.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sierra_cinta.flac",
+     "sha256": "47b4cfb950e5860a941b19da743fa4fd577c8f48f91c5f7093c33bf5bbbafadf"
+    },
+    "data/sonidos/modelado_fisico/sifonar_gasoil.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sifonar_gasoil.flac",
+     "sha256": "495c22692260b0dd8bd834cf896626c3a01b6d8a980f3e2bf3c2abf8a9fbdc82"
     },
     "data/sonidos/modelado_fisico/silbato.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/silbato.flac",
@@ -12864,6 +14136,14 @@
     "data/sonidos/modelado_fisico/sonar.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/sonar.flac",
      "sha256": "1897762609d7bc982f6851c2eb28563eb79ece78abb68d258814fe5fd7565afc"
+    },
+    "data/sonidos/modelado_fisico/suceso_marea_roja.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/suceso_marea_roja.flac",
+     "sha256": "8d574c4f1101ad7289b5764d9a65a9e07ccb995a0825d8abc6c5ccaede1e63f9"
+    },
+    "data/sonidos/modelado_fisico/suceso_sequia.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/suceso_sequia.flac",
+     "sha256": "aca00dd56ad5027714581745e0582e728bc291b0183b890f021d57b46a9bef0c"
     },
     "data/sonidos/modelado_fisico/suela_blanda.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/suela_blanda.flac",
@@ -13261,6 +14541,10 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tren.flac",
      "sha256": "c87eb36282ead1b606175bd792a08ada135fb2e091c54f80b63b004171a69c2f"
     },
+    "data/sonidos/modelado_fisico/tren_cruza.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tren_cruza.flac",
+     "sha256": "9a13f92fd9b5d519eac22006840adf2b2848d1c277b3cd15212744a946b34b42"
+    },
     "data/sonidos/modelado_fisico/tren_silbato.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tren_silbato.flac",
      "sha256": "bc0eaafdfb55edbf7a02441901ea3c4cb93abb7e56e165212ab962b91340613b"
@@ -13285,6 +14569,14 @@
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/trueno.flac",
      "sha256": "0ea8c4412c8128e6adf9db62d5438955faad53f0327ca828f1fd8d6f79804d0f"
     },
+    "data/sonidos/modelado_fisico/tunel_boca.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tunel_boca.flac",
+     "sha256": "0e6faa9af0c7eb694aa3918bf0c4daa4aee16195649c81488e54c9dd04a9c769"
+    },
+    "data/sonidos/modelado_fisico/tunel_dentro.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tunel_dentro.flac",
+     "sha256": "fcc540d0864cf6c49130d51785d1d9e7debffc24d535dee9a0d3f313f470e139"
+    },
     "data/sonidos/modelado_fisico/tunel_fuga.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tunel_fuga.flac",
      "sha256": "1fa8bcbc445fc75ece7bba6e4ac4f88d881f5b5131267fdbfce0ba5de18331e4"
@@ -13304,6 +14596,10 @@
     "data/sonidos/modelado_fisico/vaca.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/vaca.flac",
      "sha256": "9c4cab8cda01d44380f8903928ee770a02ab9cc0bcd5034eccecf9db04815a29"
+    },
+    "data/sonidos/modelado_fisico/vacuna.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/vacuna.flac",
+     "sha256": "be869dc727e317b0ec79da1043c28f6e711d65ba9c33bfafcabf490d51f083ac"
     },
     "data/sonidos/modelado_fisico/vagoneta.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/vagoneta.flac",
@@ -13372,6 +14668,14 @@
     "data/sonidos/modelado_fisico/voz_pulso.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/voz_pulso.flac",
      "sha256": "b4767cebd3fde527a08a45ee249191d3c0f676065514de7a0ee1154d4e34ae72"
+    },
+    "data/sonidos/modelado_fisico/vuvuzela.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/vuvuzela.flac",
+     "sha256": "64b21f26e8ed883f8de09cea2a3f5e9f2c2238cadb3caefd75b1625accfc5ba1"
+    },
+    "data/sonidos/modelado_fisico/zurcir_ropa.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/zurcir_ropa.flac",
+     "sha256": "4f7f50ba8cb926248e58bdcf7b356ad0829ea770f9ea42e532ff1bf33f72d73e"
     },
     "data/sonidos/modelado_fisico/tomas/bala_impacto/bala_impacto_1.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/bala_impacto/bala_impacto_1.flac",
@@ -13628,6 +14932,38 @@
     "data/sonidos/modelado_fisico/tomas/dolor_npc/dolor_npc_3.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/dolor_npc/dolor_npc_3.flac",
      "sha256": "9efea9989f9fb3d507149828c8f624131cd7873db090a205cbf95c5ab3a5997d"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_altercado/estadio_altercado_1.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_altercado/estadio_altercado_1.flac",
+     "sha256": "24def9ca7dc9ee260a9686f606639be8e581e8ab14b62914395d68f632777d73"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_altercado/estadio_altercado_2.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_altercado/estadio_altercado_2.flac",
+     "sha256": "f902ae36f676d643a2445b1b93e75b1080d8e0278646c1a2584bf8b359f8b8bf"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_lanzamiento/estadio_lanzamiento_1.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_lanzamiento/estadio_lanzamiento_1.flac",
+     "sha256": "83468e9a7d4bbcae5bfeab10e2e68e6da0417388bc98ceb00fcedd5d9dc81ad4"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_lanzamiento/estadio_lanzamiento_2.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_lanzamiento/estadio_lanzamiento_2.flac",
+     "sha256": "627b25e4a5db07232ee63d6f935310d931b2ad959c200b8a9818ceb7cab8baee"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_ocasion_propia/estadio_ocasion_propia_1.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_ocasion_propia/estadio_ocasion_propia_1.flac",
+     "sha256": "9cc3cd51934c57a4d1b9127d47979f4be13f5bfbcf9ae24589b3e34a42dc762e"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_ocasion_propia/estadio_ocasion_propia_2.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_ocasion_propia/estadio_ocasion_propia_2.flac",
+     "sha256": "26178f4730a6d82d26075d32f9fd01308be7b1a3f64f043a3fd48f2c50128189"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_ocasion_rival/estadio_ocasion_rival_1.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_ocasion_rival/estadio_ocasion_rival_1.flac",
+     "sha256": "a4e65560cea2844e3f23554a7c63b4c5f3f41033a5f93947db0934188aa56f29"
+    },
+    "data/sonidos/modelado_fisico/tomas/estadio_ocasion_rival/estadio_ocasion_rival_2.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/estadio_ocasion_rival/estadio_ocasion_rival_2.flac",
+     "sha256": "e399fb9c185bb0f5a078481f8282d6b13d1ca8bbe756dbbe483b0c156bc4c9a3"
     },
     "data/sonidos/modelado_fisico/tomas/explosion/explosion_1.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/explosion/explosion_1.flac",
@@ -14100,40 +15436,52 @@
     "data/sonidos/modelado_fisico/tomas/trueno/trueno_3.flac": {
      "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/trueno/trueno_3.flac",
      "sha256": "8821d47363730da14ea8cc1fb716e6348a8884829713ac6707cf54efec791f8e"
+    },
+    "data/sonidos/modelado_fisico/tomas/vuvuzela/vuvuzela_1.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/vuvuzela/vuvuzela_1.flac",
+     "sha256": "17b0ab0c5603e6ea8340cc4659e87a1bbdbf78d1d0ca6794fa576efb490e8c20"
+    },
+    "data/sonidos/modelado_fisico/tomas/vuvuzela/vuvuzela_2.flac": {
+     "fuente": "componentes_extra/sonidos_modelado_fisico/pack/tomas/vuvuzela/vuvuzela_2.flac",
+     "sha256": "c158f47311000a1a8572f9968ecf11e28c450f208edb004478193ee64ee8c19a"
     }
    }
   }
  },
  "versiones_autor": {
-  "idioma-en": 19,
-  "idioma-pl": 13,
-  "idioma-pt": 19,
-  "idioma-ru": 19,
-  "idioma-vi": 20,
-  "idioma-zh": 8,
-  "voces-en": 8,
-  "voces-es": 8,
-  "voces-pl": 3,
-  "docs-es": 17,
-  "sonidos-alternativo": 15,
-  "sonidos-envolvente": 15,
-  "sonidos-realista": 15,
-  "sonidos-retro": 15,
-  "mod-bahia_del_ocaso": 15,
-  "mod-costa_dorada": 15,
-  "mod-el_diablo": 8,
-  "mod-isla_de_los_vientos": 15,
-  "mod-motor_y_asfalto": 15,
-  "mod-new_calder": 6,
-  "mod-noches_de_neon": 15,
-  "mod-oficios_y_recados": 15,
-  "mod-penas_altas": 15,
-  "mod-rocaviva": 7,
-  "mod-tierra_mansa": 2,
-  "mod-valdeolmos": 15,
-  "mod-marisma_negra": 10,
-  "sonidos-alquimia": 2,
-  "sonidos-genny": 10,
-  "sonidos-modelado-fisico": 5
+  "idioma-de": 2,
+  "idioma-en": 22,
+  "idioma-pl": 16,
+  "idioma-pt": 22,
+  "idioma-ru": 22,
+  "idioma-vi": 23,
+  "idioma-zh": 11,
+  "voces-de": 1,
+  "voces-en": 10,
+  "voces-es": 10,
+  "voces-pl": 4,
+  "docs-es": 20,
+  "sonidos-alternativo": 18,
+  "sonidos-envolvente": 18,
+  "sonidos-realista": 18,
+  "sonidos-retro": 18,
+  "mod-bahia_del_ocaso": 18,
+  "mod-costa_dorada": 18,
+  "mod-el_diablo": 11,
+  "mod-isla_de_los_vientos": 18,
+  "mod-motor_y_asfalto": 18,
+  "mod-nadie_salio_del_muelle": 2,
+  "mod-new_calder": 9,
+  "mod-noches_de_neon": 18,
+  "mod-oficios_y_recados": 18,
+  "mod-penas_altas": 18,
+  "mod-rocaviva": 10,
+  "mod-san_damian": 2,
+  "mod-tierra_mansa": 5,
+  "mod-valdeolmos": 18,
+  "mod-marisma_negra": 11,
+  "sonidos-alquimia": 5,
+  "sonidos-genny": 13,
+  "sonidos-modelado-fisico": 8
  }
 }

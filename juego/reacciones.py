@@ -132,7 +132,7 @@ class Reacciones:
             from .charla import ficha
             q.t_comenta = self.t + random.uniform(18, 35)
             self.son("murmullo", xy=(q.x, q.y), vol=0.4)
-            self.decir(AJ.frase("frases_comentario", nombre=ficha(q)["nombre"]))
+            self.decir(AJ.frase("frases_comentario", nombre=ficha(q)["nombre"]), prioridad="secundario")
             self.cambiar_animo(1)
 
     def pegarte(self, q):
@@ -253,11 +253,12 @@ class Reacciones:
         j.stats["reclutados_calle"] = j.stats.get("reclutados_calle", 0) + 1
         # deja de ser un peatón: desde ahora es de los tuyos, con su nombre
         q.tipo, q.estado, q.hostil, q.de_banda = "aliado", "sigue", False, True
-        q.nombre = tr('{n}, de {banda_nombre}').format(n=(n), banda_nombre=(j.banda_nombre))
+        completo = G.con_apellido(n, f.get("apellido"))          # en la banda, con su apellido: hay más de uno con el mismo nombre
+        q.nombre = tr('{n}, de {banda_nombre}').format(n=completo, banda_nombre=(j.banda_nombre))
         q.salud = max(q.salud, 95.0)
         q.arma = random.choice(["pistola", "pistola", "bate", "navaja"])
         q.sigue_hasta = None
-        nuevo = self.banda_alta(n, f.get("genero"), nervios=30 + 60 * G.caracter(f["caracter"])["valor"], lealtad=min(95, 50 + f["confianza"] / 2))
+        nuevo = self.banda_alta(completo, f.get("genero"), nervios=30 + 60 * G.caracter(f["caracter"])["valor"], lealtad=min(95, 50 + f["confianza"] / 2))
         q.bid = nuevo["id"] if nuevo else None
         self.bp_al_crecer()
         self.son("pareja", cat="interfaz", vol=0.5)

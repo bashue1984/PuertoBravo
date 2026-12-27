@@ -73,7 +73,7 @@ def test_eliges_quien_sigue_y_tus_hermanos_son_tus_hermanos(robot):
     textos = [o.texto for o in m.opciones]
     edad_lucia = p.persona_social("lucia")["edad"]
     assert textos[:3] == ["Continuar como Nora, tu hija, mujer de 18 años", "Continuar como Leo, tu hijo, hombre de 18 años",
-                          f"Continuar como Lucía, tu pareja, mujer de {edad_lucia} años"]
+                          f"Continuar como Lucía Ferrer, tu pareja, mujer de {edad_lucia} años"]
     assert textos[3:] == ["Despertar en el hospital con dieciocho años"]
     assert textos[0] in robot.dicho()
     assert p.j.nombre == "Dani"                                   # hasta que eliges, nada cambia
@@ -88,7 +88,7 @@ def test_eliges_quien_sigue_y_tus_hermanos_son_tus_hermanos(robot):
     assert all(h not in p.fam_hijos() for h in (nora, leo, sara, pablo))
     fam = _familia(p)
     assert fam["Nora"]["parentesco"] == "tu hermana" and p.sis.familia_prota.es_adulto(fam["Nora"])
-    assert fam["Sara"]["parentesco"] == "tu hermana" and "Lucía, su madre" in fam["Sara"]["vive_con"]
+    assert fam["Sara"]["parentesco"] == "tu hermana" and "Lucía Ferrer, su madre" in fam["Sara"]["vive_con"]
     assert fam["Pablo"]["parentesco"] == "tu hermano" and fam["Pablo"]["vive_con"] == "Carmen, tu abuela"
     # la familia de tu padre: su madre es tu abuela, su hermano tu tío y su prima una pariente
     assert fam["Carmen"]["parentesco"] == "tu abuela" and fam["Nico"]["parentesco"] == "tu tío"

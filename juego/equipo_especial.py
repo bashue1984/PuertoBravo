@@ -12,7 +12,7 @@ from . import defensa_propia as D, necesidades_npc as N, trucos_armas as A
 from . import justicia_npc as J
 from . import justicia_npc
 from . import reacciones_derrota as RD
-from . import trucos_robo
+from . import trucos_robo, retransmisiones
 from . import infancia_pertenencias as IP
 
 DATOS = (
@@ -154,6 +154,8 @@ def _vehiculo_amigo(p, v, e):
 
 def vision(p, origen, destino):
     """Intersección exacta segmento/esfera; no muros ni alcances inventados."""
+    if destino is p.j and retransmisiones.bajo_techo(p):
+        return False
     if not local(p) or inmune(p, origen):
         return True
     a, b = A.posicion(p, origen), A.posicion(p, destino)

@@ -85,7 +85,7 @@ def _al_paso(robot, p, ident, tipo):
     return m, paso
 
 
-@pytest.mark.parametrize("ident", ["ro1", "rv11", "rv05", "eo3", "n04"])
+@pytest.mark.parametrize("ident", ["ro1", "rv11", "rv05", "eo3", "n04", "nd04", "nd11", "n2b06"])
 def test_sigilo_se_completa_agachado_siguiendo_el_gps(robot, ident):
     """Desde lejos, agachado y siguiendo el GPS a paso de agachado, sin trucos: se llega sin que te oigan."""
     random.seed(3)

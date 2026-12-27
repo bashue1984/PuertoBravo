@@ -304,9 +304,8 @@ class FamiliaProta(Subsistema):
         if not st.favor and azar.random() * 100 < AJ("favor_pct"):
             x = azar.choice(gente)
             st.favor = {"id": x["id"], "euros": azar.randint(*sorted((AJ.entero("favor_min"), AJ.entero("favor_max")))), "uid": "{d}.{i}".format(d=dia, i=x["id"])}
-            p.son("movil", cat="interfaz", vol=0.5)
             texto = AJ.frase("frases_favor", n=x["nombre"], euros=euros(st.favor["euros"]))
-            p.decir(texto)
+            p.sis.avisador.avisar(texto, "contestar", vol=0.5)
             p.sis.movil.peticion(texto, self.nombre, st.favor["uid"])      # Intro en Notificaciones abre Tu familia
             return
         for x in gente:
@@ -325,7 +324,7 @@ class FamiliaProta(Subsistema):
         if isinstance(x.get("hijo"), dict):
             return self.p.vs_anios_hijo(x["hijo"])
         try:
-            return int(x["edad"]) if x.get("edad") not in (None, "") else None
+            return int(x["edad"]) + int(self.p.vs_anios_pasados()) if x.get("edad") not in (None, "") else None
         except (TypeError, ValueError):
             return None
 
@@ -381,7 +380,7 @@ class FamiliaProta(Subsistema):
                 que = parentesco_txt(rol, h.get("genero"))
                 nombre = h.get("nombre") or que
                 if p.fam_es_adulto(h):
-                    nuevos.append(self._de_hijo(h, rol, que))
+                    nuevos.append(dict(self._de_hijo(h, rol, que), lugar=p.sis.casa_hijos.pasa_a_pariente(h, que)))      # sigue en su casa
                     lineas.append(AJ.frase("frases_relevo_adulto", n=nombre, que=que))
                     p.fam()["hijos"].remove(h)
                     continue

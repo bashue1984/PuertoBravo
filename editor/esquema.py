@@ -66,7 +66,8 @@ def _es_clase(*clases):
 ESQUEMAS = {
     "info": {"titulo": tr("Datos del mod"), "campos": [
         c("nombre", tr("Nombre del mod"), req=True, ayuda=tr("El nombre con el que se conoce tu mod.")),
-        c("autor", tr("Autor")),
+        c("autor", tr("Autor"), ayuda=tr("Quién ha hecho el mod. Se lee en su ficha, dentro del juego, en Opciones, Mods.")),
+        c("voces", tr("Voces hechas por"), ayuda=tr("Quién ha grabado o generado las voces del mod, si las trae. Se lee también en su ficha.")),
         c("version", tr("Versión"), defecto="1.0"),
         c("sin_conexion", tr("Solo se juega sin conexión"), "si_no", tr("Con sí, lo que trae el mod (sus localidades, lugares, misiones, armas y vehículos) no se lleva a los servidores en línea "
           "ni cambia la huella del mundo: en un servidor no se puede ir a sus localidades ni empezar sus misiones, y el juego lo dice. Es lo que hace Rocaviva.")),
@@ -116,7 +117,7 @@ ESQUEMAS = {
         c("caro", tr("Precios triples"), "si_no", si=_es("comida")),
         c("carta", tr("Carta: lo que se come y se bebe aquí"), "ref", tr("Una de la sección Cartas de los locales: helados en una heladería, pizzas en una pizzería, tapas en un bar. "
           "Sin carta, un local de comidas sirve la lista general de comidas, y un bar o una taberna, solo la caña con tapa."), ref="carta", si=_es("comida", "pizzeria", "bar", "taberna")),
-        c("vende", tr("Qué vende además de comida"), "refs", tr("Botiquines, ganzúas, el reproductor con auriculares, pienso para tu perro o las armas que se venden en tiendas. "
+        c("vende", tr("Qué vende además de comida"), "refs", tr("Botiquines, ganzúas, el reproductor con auriculares, pienso para tu perro, el material de las aficiones (la guitarra, la cámara, pinturas, semillas), cualquier otro objeto de tienda o las armas que se venden en tiendas. "
           "Sin marcar ninguno, vende de todo, como en versiones anteriores."), ref="vendible", si=_es("tienda")),
         c("musica", tr("Suena la radio de fondo al entrar"), "si_no", tr("En tiendas, bares, restaurantes, gimnasios, talleres y otros locales ya suena sin marcar nada: "
           "cada local tiene su emisora, bajita. Márcalo para ponerla en un lugar de otro tipo.")),
@@ -124,6 +125,8 @@ ESQUEMAS = {
         c("cajero", tr("Tiene un cajero automático"), "si_no", tr("En su menú sale el cajero, para sacar dinero del banco. Lo que se compra se paga con lo que llevas encima.")),
         c("fuente", tr("Tiene una fuente para beber"), "si_no", tr("Con la vida realista, aquí se bebe gratis: en su menú sale Beber agua de la fuente. "
           "Sirve para parques, plazas, paseos o cualquier lugar.")),
+        c("ventanilla", tr("Se puede pedir desde el coche"), "si_no", tr("Con la opción Pedir comida desde el coche, quien llega en coche o en moto para, pulsa Intro y pide de la "
+          "carta sin bajarse. El lugar tiene que tener carta. Mejor en unos pocos sitios."), si=_es("comida", "pizzeria", "bar", "taberna")),
         c("surtidor", tr("Es una gasolinera: tiene surtidor"), "si_no", tr("Con la opción de combustible activada, aquí se reposta sin bajarse del vehículo y se compran bidones. "
           "Pon al menos una en cada localidad con coches."), si=_es("tienda")),
         c("surtido", tr("Qué clase de tienda de comida es"), "ref", tr("Decide qué pasillos tiene al recorrerla por dentro y lo cara que es: supermercado, mercado, ultramarinos... "
@@ -151,6 +154,7 @@ ESQUEMAS = {
         c("id", tr("Identificador"), req=True, ayuda=tr("Único. Otras misiones lo usan para exigir que esta esté completada.")),
         c("titulo", tr("Título"), req=True),
         c("capitulo", tr("Número de capítulo"), "entero", defecto=5),
+        c("historia", tr("Línea argumental"), ayuda=tr("Agrupa esta misión con las de una misma historia. Las misiones sin línea son de todos: tutoriales y encargos sueltos. Un personaje solo ve las misiones de su línea y las que no tienen línea.")),
         c("contacto", tr("Quién la encarga")),
         c("lugar", tr("Lugar donde empieza"), "ref", ref="lugar", req=True),
         c("requiere", tr("Misiones que hay que completar antes"), "refs", ref="mision"),
@@ -301,7 +305,9 @@ ESQUEMAS = {
         c("deposito", tr("Litros que caben en el depósito"), "entero", tr("Solo cuenta con la opción de combustible activada. Vacío, el juego lo pone según el motor: 45 litros un coche, "
           "14 una moto, 70 una furgoneta, 60 un deportivo y 160 un camión. Los barcos y lo que vuela no gastan. En un eléctrico, los kilovatios hora de su batería."), minimo=1, maximo=600),
         c("sin_motor", tr("No gasta combustible"), "si_no", tr("Para bicicletas, patinetes y cualquier cosa que no lleve motor de gasolina.")),
-        c("desc", tr("Descripción"), "largo")]},
+        c("desc", tr("Descripción"), "largo"),
+        c("aspecto", tr("Cómo es por fuera"), "largo", tr("La forma, el tamaño, el color habitual y los detalles, en una o dos frases y hasta trescientas letras, para quien no lo puede ver. Sin marcas de verdad. "
+          "Se oye en Mis vehículos, en las tiendas y al mirar uno aparcado, según la opción Cómo son los vehículos por fuera. Vacío, el juego no dice nada."))]},
     "carrera": {"titulo": tr("Carrera"), "resumen": lambda d: f"{d.get('nombre', '?')} ({d.get('mapa', '?')})", "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True),
         c("mapa", tr("Localidad"), "ref", ref="mapa", req=True, defecto="puerto_bravo"),
@@ -313,15 +319,17 @@ ESQUEMAS = {
     "comida": {"titulo": tr("Comida"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('precio', '?'))), "campos": [
         c("nombre", tr("Nombre"), req=True), c("precio", tr("Precio"), "entero", req=True, defecto=10), c("salud", tr("Salud que recupera"), "entero", req=True, defecto=20)]},
     "objeto": {"titulo": tr("Objeto de tienda"), "resumen": lambda d: f"{d.get('nombre', '?')}", "campos": [
-        c("id", tr("Identificador"), req=True, ayuda=tr("El juego usa botiquin, ganzua, pienso, chaleco y walkman. Aquí puedes cambiarles nombre, precio y descripción.")),
+        c("id", tr("Identificador"), req=True, ayuda=tr("El juego usa botiquin, ganzua, pienso, chaleco y walkman, y para las aficiones guitarra, camara_fotos, pinturas y semillas. Aquí puedes cambiarles nombre, precio y descripción, o añadir otros para venderlos en las tiendas.")),
         c("nombre", tr("Nombre"), req=True), c("precio", tr("Precio"), "entero", req=True), c("desc", tr("Descripción"), "largo")]},
     "pez": {"titulo": tr("Pez"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('valor', '?'))), "campos": [
         c("nombre", tr("Nombre con artículo, por ejemplo: una merluza"), req=True), c("valor", tr("Valor"), "entero", req=True, defecto=20),
         c("peso", tr("Frecuencia"), "entero", tr("Cuanto más alto, más veces pica."), req=True, defecto=10),
         c("aguas", tr("En qué aguas vive"), "refs", tr("Mar, río o lago. Solo pica en los puntos de pesca de esas aguas. Sin marcar ninguna, pica en cualquier sitio."), ref="agua"),
-        c("mapas", tr("Solo en estas localidades"), "refs", tr("Para un pez propio de un sitio, como el de un río de tu pueblo. Sin marcar ninguna, en todas."), ref="mapa")]},
+        c("mapas", tr("Solo en estas localidades"), "refs", tr("Para un pez propio de un sitio, como el de un río de tu pueblo. Sin marcar ninguna, en todas."), ref="mapa"),
+        c("mapas_excluidas", tr("Fuera de estas localidades"), "refs", tr("Localidades donde este pez no pica nunca, aunque no tenga «Solo en estas localidades»."), ref="mapa")]},
     "persona": {"titulo": tr("Persona, contenido para adultos"), "resumen": lambda d: tr('{get}, {get2} años').format(get=(d.get('nombre', '?')), get2=(d.get('edad', '?'))), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True),
+        c("apellido", tr("Apellido"), "texto", tr("Su apellido: se dice junto al nombre, para distinguir a dos que se llaman igual. Si lo dejas vacío, el juego le pone uno de la lista de apellidos de la gente, siempre el mismo. Si escribes el apellido en el nombre, se deja tal cual.")),
         c("genero", tr("Es un hombre o una mujer"), "opcion", tr("El juego lo usa con la opción Me atraen: a quien no te atrae no se le pueden pedir citas románticas. Sin valor, sale para cualquiera."),
           ops=[("h", tr("Hombre")), ("m", tr("Mujer"))]),
         c("edad", tr("Edad"), "entero", tr("Tiene que ser una persona adulta: 18 años o más."), req=True, minimo=18, defecto=30),
@@ -411,10 +419,15 @@ ESQUEMAS = {
         c("perfil_policia", tr("Cómo es la policía de aquí"), "objeto", tr("Opcional. Vacío, la policía de siempre. Con algo puesto, la localidad lleva un perfil de policía: "
           "cuántas patrullas, hasta qué nivel de búsqueda llega, lo que tarda, qué medios tiene, cómo se llama y qué pasa al cruzar a otra localidad con ella detrás. "
           "En el archivo del mod se guarda dentro de «policia», junto con si la hay."), sub="perfil_policia", junto_a="policia", si=lambda d: d.get("tipo") != "mar", grupo=tr("Policía")),
+        c("ambiente_general", tr("Ambiente general de la localidad"), "ref", tr("Opcional. Un sonido en bucle que suena más bajo debajo del de cada barrio: el viento de una sierra, el mar de una isla. "
+          "Calla en los barrios que ya tienen ese mismo sonido. Vacío, solo suena el de cada barrio."), ref="sonido", grupo=tr("Sonido")),
+        c("ambiente_general_volumen", tr("Volumen del ambiente general, por ciento"), "entero", tr("Respecto al del ambiente de los barrios. Vacío, 40."), minimo=1, maximo=100, grupo=tr("Sonido")),
         c("aparcados", tr("Hay coches aparcados"), "si_no", defecto=True, grupo=tr("Vida")),
         c("sucesos", tr("Sucesos callejeros que admite"), "refs", tr("Para un pueblo tranquilo: marca solo los que pegan, como el maletín perdido. Sin marcar ninguno, salen todos. "
           "Cada jugador puede quitar además los que no quiera, en Opciones, La calle."), ref="suceso", si=lambda d: d.get("tipo") != "mar", grupo=tr("Vida")),
         c("sin_sucesos", tr("Aquí no hay sucesos callejeros"), "si_no", tr("Con sí, no sale ninguno en esta localidad, aunque los de arriba estén marcados."), si=lambda d: d.get("tipo") != "mar", grupo=tr("Vida")),
+        c("peces_solo_locales", tr("En la pesca, solo peces de esta localidad"), "si_no", tr("Con sí, no pican los peces que no tengan marcada esta localidad en «Solo en estas localidades»: "
+          "útil si tu mapa tiene sus propios peces y no quieres que se cuelen los de serie. Si no hay ninguno de esas aguas, pica el pescado local que haya."), grupo=tr("Vida")),
         c("nombre_objeto", tr("Nombre de los objetos de colección"), defecto=tr("Cinta de casete"), grupo=tr("Vida")),
         c("casetes", tr("Posiciones de los objetos de colección"), "lista", sub="punto_xy", como_pares=("a", "b"), grupo=tr("Vida")),
         c("vias", tr("Recorrido de las vías del tranvía"), "lista", tr("Los cruces por los que pasan las vías, en orden. Basta con poner los cruces donde giran: entre uno y el siguiente, "
@@ -440,6 +453,10 @@ ESQUEMAS = {
         c("nivel_max", tr("Nivel de búsqueda más alto que alcanza"), "entero", tr("De 1 a 5. Un pueblo con un cuartelillo puede quedarse en el 2: por mucho que hagas, "
           "aquí la búsqueda no pasa de ese nivel."), minimo=1, maximo=5),
         c("retraso", tr("Segundos de más que tarda en llegar la primera patrulla"), "entero", tr("Para un sitio apartado: da tiempo a irse antes de que llegue nadie."), minimo=0, maximo=600),
+        c("vehiculo", tr("Con qué sale la patrulla"), "opcion", tr("Sin valor, con el vehículo de la policía de serie, el coche patrulla. "
+          "En la moto y en el cuatrimoto salen dos agentes. La unidad de asalto va siempre en su furgón, y en un servidor sale el coche."),
+          ops=[("serie", tr("Lo de serie: el coche patrulla")), ("patrulla", tr("El coche patrulla")), ("moto", tr("En moto")),
+               ("cuatrimoto", tr("En cuatrimoto"))]),
         c("controles", tr("Tiene controles de carretera y bandas de pinchos"), "si_no", tr("Vacío o sí, los tiene. También los controles en las salidas de la localidad."), defecto=True),
         c("helicoptero", tr("Tiene helicóptero"), "si_no", defecto=True),
         c("perros", tr("Tiene perros policía"), "si_no", defecto=True),
@@ -472,6 +489,12 @@ ESQUEMAS = {
         c("b", tr("Número de calle, desde el sur, empezando en cero"), "entero", req=True, defecto=0, minimo=0)]},
     "punto_xy": {"titulo": tr("Posición"), "resumen": lambda d: f"{d.get('a', '?')}, {d.get('b', '?')}", "campos": [
         c("a", tr("Metros al este"), "decimal", req=True, defecto=0), c("b", tr("Metros al norte"), "decimal", req=True, defecto=0)]},
+    "inicio_personaje": {"titulo": tr("Dónde empieza el personaje"), "resumen": lambda d: f"{d.get('lugar', '?')}", "campos": [
+        c("lugar", tr("Lugar de inicio"), "ref", ref="lugar", req=True, ayuda=tr("El sitio exacto donde aparece al empezar una partida nueva. Tiene que estar en una localidad del mod o del juego.")),
+        c("mapa", tr("Localidad"), "ref", ref="mapa", ayuda=tr("Vacío, la localidad del lugar de inicio. Solo hace falta si el lugar está en otra localidad.")),
+        c("mision", tr("Primera misión"), "ref", ref="mision", ayuda=tr("La que se marca en el móvil al empezar. Tiene que ser de la misma línea argumental que el personaje, o no tener línea.")),
+        c("intro", tr("Narración de apertura"), "largo", ayuda=tr("Lo que cuenta el narrador al empezar una partida nueva, en lugar de la introducción de serie de Puerto Bravo. Un párrafo por línea. Vacío, la introducción de serie.")),
+    ]},
     "personaje": {"titulo": tr("Personaje para elegir al empezar"), "resumen": lambda d: f"{d.get('nombre', '?')} {d.get('apellido', '')}", "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True, ayuda=tr("En los textos de la historia sustituye a Dani.")),
         c("apellido", tr("Apellido"), req=True),
@@ -479,6 +502,8 @@ ESQUEMAS = {
           "En los textos, lo que cambia se escribe entre corchetes con las dos formas: Bienvenid[o|a], [el sobrino|la sobrina]."),
           ops=[("h", tr("En masculino")), ("m", tr("En femenino"))]),
         c("desc", tr("Descripción"), "largo", tr("Se lee en el menú de elegir personaje. Cuenta sus ventajas."), req=True),
+        c("historia", tr("Historia propia"), ayuda=tr("Agrupa sus misiones con las de la misma línea argumental. Las misiones sin línea son de todos. Vacío, ve todas las misiones, como antes.")),
+        c("inicio", tr("Dónde empieza"), "objeto", sub="inicio_personaje", ayuda=tr("Su sitio de inicio y su primera misión. Vacío, empieza como siempre: a la puerta del bar donde arranca la historia de serie.")),
         c("dinero", tr("Dinero inicial"), "entero"), c("salud_max", tr("Salud máxima"), "entero", minimo=50, maximo=150),
         c("animo", tr("Ánimo inicial, de 0 a 100"), "entero", minimo=0, maximo=100), c("reputacion", tr("Fama inicial en la calle"), "entero"),
         c("ciudadania", tr("Prestigio inicial entre los vecinos, de 0 a 100"), "entero", minimo=0, maximo=100),
@@ -494,6 +519,8 @@ ESQUEMAS = {
         c("blindaje", tr("Blindaje que da"), "entero", tr("Vacío, es ropa corriente. Con un número, al ponértela el blindaje sube hasta ese valor si llevabas menos."), minimo=0, maximo=300),
         c("estilo", tr("Estilo"), "texto", tr("El identificador de uno de los estilos de El vestuario: calle, deporte, elegante, trabajo, fiesta, playa, abrigo, tactica o uno que hayas añadido allí. "
           "La tienda agrupa la ropa por estilos. A cada persona de la vida social le gusta uno: ir así a una cita se nota. Elegante, además, ayuda a vender coches.")),
+        c("aficion", tr("Es del Atlético Bravo"), "si_no", tr("Con sí, va en el apartado del Atlético de la tienda y, puesto, se nota en el estadio y por la calle. Necesita la opción de la ropa del Atlético."), defecto=False),
+        c("tiendas", tr("Tiendas de ropa que lo venden"), "refs", tr("Sin marcar ninguna, todas."), ref="lugar"),
         c("desc", tr("Descripción"), "largo", tr("La dice F1 en la tienda."))]},
     "calzado": {"titulo": tr("Calzado de la tienda de ropa"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('precio', '?'))), "campos": [
         c("id", tr("Identificador"), req=True),
@@ -520,13 +547,10 @@ ESQUEMAS = {
         c("clase", tr("Clase"), req=True, ayuda=tr("De cada clase se lleva uno solo: gafas, cadena, anillo, reloj, gorra, pendiente, bolso, cinturón, pulsera, bufanda, corbata, perfume, piercing o la que tú inventes. "
           "Comprar otro de la misma clase sustituye al que se llevaba, y el anterior sigue siendo tuyo.")),
         c("precio", tr("Precio"), "entero", req=True, minimo=0),
-        c("animo", tr("Ánimo que da estrenarlo"), "entero", minimo=0, maximo=30)]},
-    "proteccion": {"titulo": tr("Protección de la armería"), "resumen": lambda d: tr('{get}: blindaje {get2}').format(get=(d.get('nombre', '?')), get2=(d.get('blindaje', '?'))), "campos": [
-        c("id", tr("Identificador"), req=True),
-        c("nombre", tr("Nombre"), req=True),
-        c("precio", tr("Precio"), "entero", req=True, minimo=0),
-        c("blindaje", tr("Blindaje en el que te deja"), "entero", tr("El chaleco deja 100."), req=True, minimo=1, maximo=400, defecto=150),
-        c("desc", tr("Descripción"), "largo")]},
+        c("animo", tr("Ánimo que da estrenarlo"), "entero", minimo=0, maximo=30),
+        c("aficion", tr("Es del Atlético Bravo"), "si_no", tr("Con sí, va en el apartado del Atlético de la tienda y, puesto, se nota en el estadio y por la calle. Necesita la opción de la ropa del Atlético."), defecto=False),
+        c("tiendas", tr("Tiendas de ropa que lo venden"), "refs", tr("Sin marcar ninguna, todas."), ref="lugar"),
+        c("desc", tr("Descripción"), "largo", tr("La dice F1 en la tienda."))]},
     "jornada": {"titulo": tr("Jornada de trabajo"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('paga', '?'))), "campos": [
         c("id", tr("Identificador"), req=True),
         c("nombre", tr("Nombre"), req=True, ayuda=tr("Por ejemplo: Jornada de panadero. Sale en la oficina de empleo.")),
@@ -795,6 +819,7 @@ ESQUEMAS = {
         c("ocupantes", tr("Cuántos caben en el vehículo"), "entero", tr("Si el grupo es mayor, vienen en varios vehículos. En la policía, cuántos agentes se bajan de cada patrulla."), minimo=1, maximo=8, defecto=2,
           si=lambda d: d.get("vehiculo")),
         c("voz", tr("Voz"), "opcion", tr("El tono de sus gritos. Sin valor, cada uno la suya."), ops=[("grave", tr("Grave")), ("aguda", tr("Aguda"))]),
+        c("casco", tr("Lleva casco"), "si_no", tr("Para la mitad de cada golpe hasta que se le rompe, y se dice al verte. Se quita con la opción Enemigos con casco."), defecto=False),
         c("frases", tr("Frases que grita al verte"), "textos", tr("Una por línea. Las dice el lector, con su nombre delante. Lo que cambie según el protagonista sea él o ella va entre corchetes: A por [él|ella]."))]},
     "policia_nivel": {"titulo": tr("Policía de un nivel de búsqueda"), "resumen": lambda d: tr('Nivel {get}: {v}').format(get=(d.get('nivel', '?')), v=(', '.join(d.get('tipos') or []) or tr('sin tipos'))), "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("El juego usa nivel_1, nivel_2, nivel_3, nivel_4 y nivel_5: con uno de esos cambias ese nivel.")),
@@ -866,6 +891,7 @@ ESQUEMAS = {
         c("bebida", tr("Es una bebida"), "si_no", tr("Suena a beber y se pide con sed, no con hambre."), grupo=tr("Si se come sin cocinar")),
         c("aseo", tr("Higiene que da, si es de aseo, de 0 a 100"), "entero", tr("Para la droguería: desodorante, toallitas... Se usa desde lo que llevas encima y quita esa suciedad, "
           "pero sin ducha nunca se queda del todo limpio. Solo cuenta con la vida realista. Déjalo vacío si es comida."), minimo=0, maximo=100, grupo=tr("Si se come sin cocinar")),
+        c("solo_granja", tr("Solo se consigue en la granja"), "si_no", tr("No aparece en las estanterías de las tiendas: se obtiene en la granja y se lleva a casa en la cesta o se vende a restaurantes."), grupo=tr("Si se come sin cocinar")),
         c("desc", tr("Explicación con F1"), "largo", tr("El juego añade solo en qué recetas entra, dónde se guarda y cuánto aguanta."), grupo=tr("Si se come sin cocinar"))]},
     "tipo_tienda": {"titulo": tr("Tipo de tienda de comida"), "resumen": lambda d: tr('{get}: {len} pasillos, precios al {get2} por ciento').format(get=(d.get('nombre', '?')), len=(len(d.get('pasillos') or [])), get2=(d.get('recargo', 100))), "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("El que se elige en el campo Surtido de un lugar de tipo tienda. Si coincide con uno del juego, lo cambia.")),
@@ -1407,7 +1433,7 @@ ESQUEMAS = {
         c("paga_baja_pct", tr("Paga baja de la banda, por ciento del sueldo"), "entero", minimo=0, maximo=100, defecto=50, grupo=tr("Tu gente")),
         c("paga_alta_pct", tr("Paga alta, por ciento del sueldo"), "entero", minimo=100, maximo=500, defecto=180, grupo=tr("Tu gente")),
         c("lealtad_baja_resta", tr("Lealtad que pierden al día con la paga baja"), "entero", minimo=0, maximo=20, defecto=2, grupo=tr("Tu gente")),
-        c("lealtad_alta_suma", tr("Lealtad que ganan al día con la paga alta"), "entero", minimo=0, maximo=20, defecto=1, grupo=tr("Tu gente")),
+        c("lealtad_alta_suma", tr("Lealtad que ganan al día con la paga alta"), "entero", minimo=0, maximo=20, defecto=2, grupo=tr("Tu gente")),
         c("olvido_dias", tr("Días sin hablarles, invitarles ni darles nada para que se sientan olvidados"), "entero", minimo=1, maximo=60, defecto=5, grupo=tr("Tu gente")),
         c("olvido_resta", tr("Lealtad que pierde cada día alguien olvidado"), "entero", minimo=0, maximo=20, defecto=1, grupo=tr("Tu gente")),
         c("impago_resta", tr("Si un día no les pagas, uno se va, el menos leal, y los demás pierden esta lealtad"), "entero", minimo=0, maximo=100, defecto=15, grupo=tr("Tu gente")),
@@ -1434,6 +1460,8 @@ ESQUEMAS = {
         c("atraco_calle_minimo", tr("Euros encima a partir de los que te pueden atracar"), "entero", minimo=0, maximo=100000, defecto=150, grupo=tr("Robos")),
         c("deposito_libre", tr("Efectivo que admite el banco al día sin preguntar, si tienes dinero negro"), "entero", tr("Por encima, pide explicaciones, no lo admite y avisa a Hacienda."), minimo=0, maximo=1000000, defecto=3000, grupo=tr("Blanqueo")),
         c("cajero_ingreso_max", tr("Efectivo que se puede ingresar al día en los cajeros"), "entero", tr("Los cajeros admiten poco: para más, el banco. Con cero, en los cajeros solo se saca."), minimo=0, maximo=100000, defecto=500),
+        c("tope_alto_pct", tr("Con el tope de ingresos alto, por cuánto se multiplican los topes, por ciento"), "entero", tr("Opciones, Tope diario de ingresos en el banco: el del cajero y el del banco con dinero negro. Con 300, el triple."), minimo=100, maximo=100000, defecto=300),
+        c("tope_muy_alto_pct", tr("Con el tope de ingresos muy alto, por cuánto se multiplican, por ciento"), "entero", tr("Con 1000, diez veces. Con sin tope, no hay tope; un tope a cero sigue a cero."), minimo=100, maximo=100000, defecto=1000),
         c("casino_maximo", tr("Lo que se blanquea al día en fichas del casino"), "entero", minimo=0, maximo=1000000, defecto=5000, grupo=tr("Blanqueo")),
         c("casino_comision", tr("Lo que se pierde blanqueando en el casino, por ciento"), "entero", minimo=0, maximo=100, defecto=12, grupo=tr("Blanqueo")),
         c("gestor_minimo", tr("Lo mínimo que acepta el gestor, en euros"), "entero", minimo=1, maximo=1000000, defecto=5000, grupo=tr("Blanqueo")),
@@ -1775,6 +1803,8 @@ from . import esquema_tren         # noqa: E402  (conducir el tren y el tranvía
 esquema_tren.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ocio         # noqa: E402  (el tiempo libre: juegos, rivales, golf, póquer, caballos, caza, licencias y carreras deportivas)
 esquema_ocio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_caza         # noqa: E402  (la caza aparte: encargos y patrulla, rastreo, caza mayor y caza furtiva)
+esquema_caza.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_vehiculos    # noqa: E402  (más para los vehículos, issue 58: tuneo, claxones, rampas, paracaídas, retos, buceo y pecios)
 esquema_vehiculos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_locales      # noqa: E402  (trabajar detrás del mostrador y los locales que tomas, issue 55)
@@ -1857,6 +1887,8 @@ from . import esquema_policia_golpes  # noqa: E402  (1.8.4, issue 90: la policí
 esquema_policia_golpes.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_suplantacion  # noqa: E402  (1.8.4, foro: el disfraz de policía y la placa de un agente muerto, con la búsqueda especial)
 esquema_suplantacion.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_alarma_golpes  # noqa: E402  (la alarma y el botín de los atracos)
+esquema_alarma_golpes.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_caos  # noqa: E402  (1.8.4, issue 92: el caos: destrozar vehículos y atacar a la gente, con sus consecuencias)
 esquema_caos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_portatil  # noqa: E402  (1.8.4: el ordenador portátil: números, frases, reparto de las aplicaciones, modelos y tiendas)
@@ -1871,8 +1903,12 @@ from . import esquema_vida_185  # noqa: E402  (1.8.5: votar y la mesa, ir al ba�
 esquema_vida_185.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_esquiva  # noqa: E402  (1.8.5, foro 999 a 1001: la persona que no se deja conquistar)
 esquema_esquiva.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_aspecto_gente  # noqa: E402  (1.8.8, issue 213: cómo es la gente)
+esquema_aspecto_gente.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_evolucion  # noqa: E402  (1.8.5, foro 1012 y 1013: joyas puestas, armero de la banda, taller por modelos, ascensos e intereses)
 esquema_evolucion.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_prestigio_cronicas  # noqa: E402  (el prestigio que pasa de 100 y se olvida; las enfermedades crónicas y sus causas)
+esquema_prestigio_cronicas.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_inquilinos  # noqa: E402  (1.8.4, foro: el trato con tus inquilinos: confianza, favores, formas de ser, perfiles y sucesos al llamar)
 esquema_inquilinos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_funeraria  # noqa: E402  (issue 168: el coche fúnebre, el sepulturero y sus tareas, el taller de ataúdes y tu propia funeraria)
@@ -1901,16 +1937,59 @@ from . import esquema_almacenes  # noqa: E402  (la gestión de stock: almacenes,
 esquema_almacenes.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_relaciones  # noqa: E402  (las adicciones, el lado malo con tu pareja, tus conocidos y los padrinos de tus ceremonias)
 esquema_relaciones.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_avisos_movil  # noqa: E402
+esquema_avisos_movil.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_vida_comun  # noqa: E402  (lo tuyo en la cárcel, el final de una cita y la vida en casa)
+esquema_vida_comun.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_banda_ajena  # noqa: E402  (entrar en una banda que ya existe: rangos, encargos, compañeros y el golpe al jefe)
+esquema_banda_ajena.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_naturaleza  # noqa: E402  (issue 203: la naturaleza, sus entornos y animales, y el entorno de los lugares y los barrios)
 esquema_naturaleza.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_sucesos_entorno  # noqa: E402  (dónde sale cada suceso callejero y las situaciones de la calle, y los sucesos del campo y del mar)
+esquema_sucesos_entorno.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_policia_equipo  # noqa: E402  (la policía: rendirse, el compañero de patrulla, la unidad que recoge, el rango y la cámara corporal; antes que el ámbito para que sus secciones también lo reciban)
+esquema_policia_equipo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_proteccion  # noqa: E402  (los chalecos, los cascos y las demás prendas de la armería, por piezas)
+esquema_proteccion.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_calle_cielo  # noqa: E402  (los avisos a medias, el helicóptero que dispara, el cielo, los nombres de los peatones y cruzarte con quien conoces)
+esquema_calle_cielo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_acuicultura  # noqa: E402  (la acuicultura: el estanque de engorde y sus especies)
+esquema_acuicultura.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_conservera  # noqa: E402  (el ahumadero y las conservas: el ajuste y las recetas)
+esquema_conservera.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_bosque  # noqa: E402  (el bosque y la madera: la parcela forestal y las especies de árbol)
+esquema_bosque.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_maquinaria_campo  # noqa: E402  (la maquinaria agrícola: tractor, cosechadora y alquileres)
+esquema_maquinaria_campo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_servicios_rurales  # noqa: E402  (los servicios rurales y el voluntariado del pueblo)
+esquema_servicios_rurales.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_emergencias_campo  # noqa: E402  (las emergencias del campo)
+esquema_emergencias_campo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_farmacia_clinica  # noqa: E402  (el botiquín y las medicinas)
+esquema_farmacia_clinica.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_criptas, esquema_ring_calle  # noqa: E402  (las criptas del cementerio y las peleas clandestinas)
+esquema_criptas.aplicar(ESQUEMAS, SECCIONES)
+esquema_ring_calle.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_cultivos  # noqa: E402  (el silo de grano, el suelo y las plagas, el huerto, los frutales y el obrador)
+esquema_cultivos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_ganaderia  # noqa: E402  (ganaderia.py: el ganado, el pienso y los productos de la granja)
+esquema_ganaderia.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_silvicultura  # noqa: E402  (silvicultura.py: los aprovechamientos del bosque y sus elaborados)
+esquema_silvicultura.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_litoral  # noqa: E402  (litoral.py: el marisqueo con permiso, las algas y la salina)
+esquema_litoral.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_reglas  # noqa: E402  (los sucesos que duran varios días y las acciones de los sitios, sobre las reglas del mundo)
+esquema_reglas.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_tiendas_casa  # noqa: E402  (la cesta de la ropa, el calzado que se gasta, cocinar por pasos, limpiar la casa, ir con mala pinta y la ventanilla)
+esquema_tiendas_casa.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_turnos  # noqa: E402  (los turnos de cocinero y de camarero: la carta, la clientela y los números)
+esquema_turnos.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ambito  # noqa: E402  (issues 173, 174 y 176: dónde vale cada entrada, los tipos de lugar de los mods, el karma y el objeto de un suceso; al final, con todas las secciones)
 esquema_ambito.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
 from . import esquema_categorias_lugar  # noqa: E402  (issues 188 y 189: los grupos de la lista de lugares, y el grupo de un lugar y de un tipo de un mod)
 esquema_categorias_lugar.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ficha_mod  # noqa: E402  (issues 180 a 184: el identificador del mod, lo que necesita y con qué choca, dónde se ofrece una misión y el prefijo de lo nuevo)
 esquema_ficha_mod.aplicar(ESQUEMAS, SECCIONES)
-from . import esquema_policia_equipo  # noqa: E402  (la policía: rendirse, el compañero de patrulla, la unidad que recoge, el rango y la cámara corporal)
-esquema_policia_equipo.aplicar(ESQUEMAS, SECCIONES)
 
 from . import esquema_infancia, esquema_infancia_familia, esquema_combate_sin_armas, esquema_cuidados_mayores, esquema_pertenencias_infancia  # noqa: E402
 esquema_infancia.aplicar(ESQUEMAS, SECCIONES)
