@@ -9,6 +9,7 @@ import math
 import uuid
 
 from .i18n import tr
+from .energia_vehiculos import local
 from . import sistemas, ajustes_vehiculo, vehiculos_vista as VV, vuelo_actor_estado as VE
 
 COMPONENTES = "componentes_vehiculo"
@@ -21,11 +22,6 @@ def _conductor():
     # El arranque importa este módulo desde trucos antes de definir sistemas.Local.
     from . import vehiculo_actor
     return vehiculo_actor
-
-
-def local(p):
-    return (not getattr(p, "en_servidor", False) and not p.online_activo()
-            and not p.es_anfitrion() and getattr(p.app, "enlace", None) is None)
 
 
 def activo(p):

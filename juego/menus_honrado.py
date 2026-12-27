@@ -11,7 +11,7 @@ from . import museos
 from . import talleres
 from . import direccion_negocios as DN
 from . import locales
-from . import venta_lugares
+from . import venta_lugares, credito_estudios
 
 NIVEL_TXT = {"apagado": tr("apagado, como en versiones anteriores"), "suave": "suave", "normal": "normal", "exigente": "exigente"}
 
@@ -332,6 +332,8 @@ def estudios_txt(p):
     tengo = [p.hon_titulo_nombre(k) for k in p.hon_titulos()]
     cursando = [tr('{hon_titulo_nombre}, {get} sesiones').format(hon_titulo_nombre=(p.hon_titulo_nombre(k)), get=(v.get('s', 0))) for k, v in p.j.titulos.items() if isinstance(v, dict) and not v.get("ok") and p.hon_titulo(k)]
     t = (tr("Tienes: ") + ", ".join(tengo)) if tengo else tr("No tienes ningún título")
+    if credito_estudios.saldo(p):
+        t += ". " + credito_estudios.texto(p)
     return t + (tr(". Estás sacando: ") + "; ".join(cursando) if cursando else "")
 
 
@@ -341,6 +343,7 @@ def menu_estudios(p, l):
 
     def ops():
         lista = [Opcion(lambda: estudios_txt(p), ayuda=tr("Los títulos que ya tienes son tuyos para siempre. Los que estás sacando se terminan sesión a sesión, una al día."))]
+        lista += credito_estudios.opciones(p, lambda: m)
         for t in p.datos.get("titulos", []):
             e = j.titulos.get(t["id"], {})
             total = int(_n(t, "sesiones", 4))

@@ -183,6 +183,7 @@ def choques(self, v, actor=None, caida=None):
     if abs(v.vel) > 3:
         for p in self.personas:
             if (not p.muerto and p.tipo not in ("aliado", "perro") and abs(p.x - v.x) < 3 and abs(p.y - v.y) < 3
+                    and not getattr(p, "_aliado_alienigena", None)
                     and p.dist(v.x, v.y) < 2.3 and abs(posicion(self, v)[2] - posicion(self, p)[2]) <= 2.5):
                 pasajero = actor is not None or VD.chofer_npc(self, v)
                 if not pasajero and self.cfg["atropello_escena"]:

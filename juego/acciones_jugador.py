@@ -84,6 +84,8 @@ def interactuar(self):
         return
     if self.tm_intro() or self.sis.combate_mas.intro() or self.sis.furgon.intro():      # un testigo (testigos.py), un rehén (combate_mas.py) o la caja de un furgón blindado
         return
+    if self.sis.nucleo.contacto_alienigena():
+        return
     if self.sup_intro():                                     # con la placa de un agente muerto: requisar, pedir paso o sacar información (suplantacion.py)
         return
     mar = self.mundo.tipo == "mar"

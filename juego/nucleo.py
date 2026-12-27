@@ -10,6 +10,7 @@ from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espi
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
 from . import identidad_prision as IP
+from . import alianza_alienigena as AA, escolta_alienigena
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -20,6 +21,7 @@ class Nucleo(Subsistema):
 
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._tiempo)
+        escolta_alienigena.conectar(self.p, eventos)
 
     def estado(self):
         d = self.j.comunidad.nucleo
@@ -277,13 +279,25 @@ class Nucleo(Subsistema):
     def _tiempo(self, minutos, dt=0.0):
         if not NE.local(self.p):
             return
+        AA.paso(self.p, dt)
         for q in N.actores(self.p):
             if NE.miembro(self.p, q):
                 NE.necesidades(self.p, q)
 
+    def contacto_alienigena(self):
+        return AA.interactuar(self.p)
+
+    def conversion_alienigena(self):
+        return AA.conversion(self.p)
+
     def opciones_movil(self, Opcion):
-        return [Opcion(tr("Núcleo leal"), self.menu,
-            ayuda=tr("Invita a personas que quieran unirse; consulta su lealtad y ofrece regalos voluntarios."))] if NE.local(self.p) else []
+        if not NE.local(self.p):
+            return []
+        ops = [Opcion(tr("Núcleo leal"), self.menu,
+            ayuda=tr("Invita a personas que quieran unirse; consulta su lealtad y ofrece regalos voluntarios."))]
+        if AA.disponible(self.p):
+            ops.append(AA.opcion(self.p))
+        return ops
 
     def menu(self):
         p, jugador, firma = self.p, self.j, PE.firma(self.p)

@@ -306,15 +306,17 @@ def tecla(p, ev, pantalla=None):
     if elegida and (elegido is None or elegido is not p.j.veh) or pantalla is None and p.j.veh is None:
         from . import target_conversion
         # También una elección caducada bloquea la venta del vehículo ocupado.
-        _, texto = target_conversion.convertir(p)
+        vendido, texto = target_conversion.convertir(p)
     elif pantalla is not None and p.j.veh is None:
-        _, texto = _viaje(p, pantalla)
+        vendido, texto = _viaje(p, pantalla)
     else:
         if pantalla is not None:
             # Solo la venta del vehículo ocupado termina su travesía.
             pantalla.hecho = True
             pantalla._callar()
             p.app.cerrar(pantalla)
-        _, texto = convert_occupied(p)
+        vendido, texto = convert_occupied(p)
+    if vendido:
+        texto += p.sis.nucleo.conversion_alienigena()
     p.decir(texto, True)
     return True

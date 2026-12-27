@@ -1,5 +1,5 @@
 """La partida en curso: movimiento a pie, orientación, GPS, radar y ambiente."""
-from . import acceso_vehiculo, flota_local
+from . import acceso_vehiculo, flota_local, credito_estudios
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
@@ -7,7 +7,6 @@ from . import puesto_fijo
 import math
 import random
 import time
-
 import pygame
 
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
@@ -687,6 +686,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if n > 0:
             self.j.stats["dinero_ganado"] += n
             self.son("dinero", cat="interfaz")
+            credito_estudios.amortizar(self, n)
         if motivo:
             self.decir(tr('{motivo}: {v} {abs} euros.').format(motivo=(motivo), v=(tr('más') if n >= 0 else tr('menos')), abs=(abs(n))))
 

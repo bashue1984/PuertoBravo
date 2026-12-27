@@ -63,6 +63,7 @@ MODELOS_SERIE = [
 TIENDAS_SERIE = [{"id": "bazar", "modelos": ["teclea_14"], "externa": True}]
 
 LOS_DOS, MOVIL, PORTATIL = "los_dos", "movil", "portatil"
+SOBREMESA = "sobremesa"
 LUGARES_APP = (LOS_DOS, MOVIL, PORTATIL)
 FLECHAS = None          # las teclas de andar, para saber si vas andando o corriendo (se ponen al usarlas, para no cargar pygame aquí)
 
@@ -249,7 +250,7 @@ def donde_app(p, aid, akey=""):
 
 def _visible(p, aid, aparato, akey=""):
     lugar = donde_app(p, aid, akey)
-    if aparato == PORTATIL:
+    if aparato in (PORTATIL, SOBREMESA):
         return lugar in (LOS_DOS, PORTATIL)
     return lugar in (LOS_DOS, MOVIL) or not tiene(p)          # sin portátil, todo sale en el móvil
 
@@ -274,7 +275,7 @@ def filtrar(p, construir, aparato, menu_de):
     ocultas = 0
     for aid, o in ids_de(lista):
         if _visible(p, aid, aparato, getattr(o, "_akey", "")):
-            if aparato == PORTATIL:
+            if aparato in (PORTATIL, SOBREMESA):
                 _teclear(p, o)
             out.append(o)
         else:

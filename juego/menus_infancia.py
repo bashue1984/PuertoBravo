@@ -10,7 +10,7 @@ from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
-from . import infancia_actualidad, visitas_amistad
+from . import infancia_actualidad, visitas_amistad, credito_estudios
 
 
 def elegir(app):
@@ -301,6 +301,7 @@ class MenuInfancia(Menu):
         vales = max(0, int(self.s.datos.get("vales", 0)))
         self.s.datos["vales"] = 0
         self.s.j.dinero += vales
+        credito_estudios.amortizar(self.s.p, vales)
         self.app.decir(tr("Recibes {cantidad} de dinero de bolsillo.").format(cantidad=euros(vales)), True)
         self.refrescar(False)
 

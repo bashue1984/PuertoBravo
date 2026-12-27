@@ -34,6 +34,7 @@ from . import movilidad_personal
 from . import encuentros
 from . import trucos_justicia
 from . import menus_lugares as ml
+from . import informatica_comunidad, menus_movil, portatil
 from . import menus_vida as mv
 from . import iglesias
 from . import menus_iglesia, comunidades
@@ -785,6 +786,7 @@ def _casa(p, l):
         lista += menus_familia.opciones_casa(p, l)     # tus hijos en casa (familia.py)
         lista += ocio_mesa.opciones_casa(p, l)         # juegos de mesa con tu pareja, tus hijos o un amigo (1.8.3)
         if not ajena:
+            lista += informatica_comunidad.opciones_casa(p, l, menus_movil.movil, lambda: m.refrescar(False))
             lista += epocas.opciones_casa(p, l, Opcion)    # el baúl de la herencia, si te lo has llevado a casa (1.8.4)
         if not p.domicilio_motivo() or j.pedido:
             lista.append(Opcion(lambda: tr("Pedir comida a domicilio") + (": " + p.pedido_txt() if j.pedido else ""), lambda: domicilio.menu_domicilio(p),
@@ -1048,6 +1050,9 @@ def _surtidor(p, l):
 def _tienda(p, l):
     app = p.app
     j = p.j
+    ordenadores = portatil.opciones_tienda(p, l) + informatica_comunidad.opciones_tienda(p, l)
+    if l.get("informatica_comunidad"):
+        return _menu_lugar(p, l, ordenadores)
 
     def atracar():
         p.atracar_local(l)                                       # el mismo atraco que el de cualquier local con caja (atracos.py)
@@ -1073,7 +1078,7 @@ def _tienda(p, l):
         + (gato_casa.opciones_compra(p) if hay("pienso") or hay(gato_casa.COMIDA) else []) \
         + [_comprar_objeto(p, o["id"]) for o in p.datos["objetos"] if isinstance(vende, list) and o["id"] in vende
            and o["id"] not in ("botiquin", "ganzua", "walkman", "escaner", "pienso", gato_casa.COMIDA)] \
-        + __import__("juego.portatil", fromlist=["x"]).opciones_tienda(p, l) \
+        + ordenadores \
         + [loteria.opcion_en_local(p, l), Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
     ops += equipo_especial.opciones_tienda(p)
     m = _menu_lugar(p, l, ops)

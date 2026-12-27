@@ -27,6 +27,7 @@ al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los con
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
 from .entidades import Objeto
+from . import credito_estudios
 from .i18n import tr
 from . import ediciones_frente, mejoras_inventario, trucos_armas
 import random
@@ -895,6 +896,7 @@ def _ir_al_objetivo(p):
 def _a_dar_dinero(p, t):
     n = cantidad(t, 10000)
     p.j.dinero += n
+    credito_estudios.amortizar(p, n)
     p.son("dinero", cat="interfaz")
     return tr("Recibes {n} euros. Llevas {d}.").format(n=n, d=p.j.dinero)
 
@@ -902,6 +904,7 @@ def _a_dar_dinero(p, t):
 def _a_dar_banco(p, t):
     n = cantidad(t, 50000)
     p.j.banco += n
+    credito_estudios.amortizar(p, n, banco=True)
     return tr("Entran {n} euros en tu cuenta. Tienes {b} en el banco.").format(n=n, b=p.j.banco)
 
 

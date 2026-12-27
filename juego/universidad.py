@@ -387,7 +387,7 @@ class Universidad:
         if self.uni_motivo():
             self.app.son("error")
             return self.decir(self.uni_motivo(), True)
-        if self.j.ciudadania < c["prestigio"]:
+        if self.j.ciudadania < c["prestigio"] and not self.truco_admision():
             self.app.son("error")
             return self.decir(tr("No te admiten todavía: piden que los vecinos hablen mejor de ti. Tu prestigio es {p} y hacen falta {n}.").format(p=int(self.j.ciudadania), n=c["prestigio"]), True)
         if c["id"] in self.uni()["graduados"]:
@@ -402,12 +402,12 @@ class Universidad:
     def uni_precio(self, c):
         return 0 if self.uni_prog(c["id"])["beca"] else c["precio"]
 
-    def uni_pagar(self, c):
+    def uni_pagar(self, c, *, pagar=None):
         pr = self.uni_prog(c["id"])
         if pr["pagada"] == pr["asig"]:
             return True
         precio = self.uni_precio(c)
-        if precio and not self.pagar_sin_fiar(precio):
+        if precio and not (pagar or self.pagar_sin_fiar)(precio):
             return False
         pr["pagada"] = pr["asig"]
         self.son("sello_biblioteca", cat="interfaz", vol=0.6)

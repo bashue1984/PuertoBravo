@@ -364,7 +364,7 @@ def test_la_entrada_comunitaria_actual_conserva_paridad_y_el_historial():
         assert len(block) == 1
         assert block[0].count("<li>") == actual["cantidad_puntos"]
         assert block[0].count("<h3>") == actual["apartados"] == 0
-        assert block[0].count("<p>") == actual["parrafos"] == 8
+        assert block[0].count("<p>") == actual["parrafos"] == 10
         entrada = _Documento()
         entrada.feed(block[0])
         assert entrada.ids == {actual["id"]}

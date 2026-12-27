@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "Du zahlst {pago} für deine Ausbildung zurück. Du schuldest noch {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Offene Ausbildungskosten aus der Kindheit, {saldo}",
+    "No llevas dinero para pagar tus estudios.": "Du hast kein Bargeld dabei, um deine Ausbildungsschulden zu begleichen.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Was dir als Kind für Kursgebühren fehlt, bekommst du als zinsloses Darlehen. Es wird automatisch aus Preisgeldern, Einnahmen, Löhnen und Geld aus Cheats zurückgezahlt. Drücke Enter, um jetzt mit deinem Bargeld zu zahlen.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "Dein Ansehen reicht noch nicht für die gewählten Studiengänge aus.",
+    "Todas las carreras pendientes: {estado}": "Alle noch offenen Studiengänge, {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Wähle alle Studiengänge aus oder hebe die Auswahl auf. Mit „Zug beenden“ schreibst du dich für jeden verfügbaren Studiengang ein. Dein Fortschritt bleibt gespeichert und nach jedem Abschluss beginnt der nächste Studiengang. Fehlt dir Geld, leiht dir die Hochschule den Rest zinslos.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "Mit „Zug beenden“ zahlst du {precio} pro Fach, besuchst die Vorlesungen, speicherst die Mitschriften, bestehst die Prüfungen mit voller Punktzahl und machst deinen Abschluss. Was dir an Geld fehlt, zahlst du aus künftigen Einnahmen zurück.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "Mit „Zug beenden“ besuchst du die ausgewählten Kurse abwechselnd bis Stufe zehn, auch wenn du gleichzeitig etwas anderes studierst. Jede Unterrichtseinheit dauert vier Stunden und kostet {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Wähle einen Studiengang oder unter „Automatische Aktivitäten“ gleich mehrere. Du kannst ein Stipendium beantragen. Fehlt dir Geld für das Studium, zahlst du den Rest zinslos aus deinen Einnahmen zurück."
+  }
+}

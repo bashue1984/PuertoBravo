@@ -23,7 +23,7 @@ from . import pensiones
 from . import sucesion_laboral
 from . import genero, retransmisiones
 from . import joyeria
-from . import honrado_cuentas
+from . import honrado_cuentas, credito_estudios
 from . import direccion_negocios as DN
 from .comercio_catalogo import gestionado
 
@@ -533,7 +533,9 @@ class Honrado:
     def hon_titulo_motivo(self, t):
         """Por qué no puedes matricularte o seguir, o vacío."""
         j = self.j
-        if t["id"] in self.hon_titulos():
+        # Una equivalencia universitaria abre empleos, pero no sustituye las clases de la academia.
+        ficha = j.titulos.get(t["id"])
+        if isinstance(ficha, dict) and ficha.get("ok"):
             return tr("Ya tienes ese título.")
         if t.get("requiere") and t["requiere"] not in self.hon_titulos():
             return tr('Antes hay que tener el título de {hon_titulo_nombre}.').format(hon_titulo_nombre=(self.hon_titulo_nombre(t['requiere'])))
@@ -749,6 +751,7 @@ class Honrado:
             return 0
         n -= self._hon_embargar(n)
         j.banco += n
+        credito_estudios.amortizar(self, n, banco=True)
         j.stats["dinero_ganado"] += n
         self.son("dinero", cat="interfaz", vol=0.6)
         if texto:

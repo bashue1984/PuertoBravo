@@ -1,0 +1,22 @@
+{
+  "textos": {
+    "Informática del Puerto": "Harbour Computers",
+    "Informática Lucero": "Lucero Computers",
+    "Informática de la Sierra": "Mountain Computers",
+    "Tienda de informática. Venden ordenadores de sobremesa, portátiles y baterías externas.": "A computer shop selling desktops, laptops and power banks.",
+    "Tiendas de informática": "Computer shops",
+    "Busca una tienda de ordenadores en esta localidad. Intro abre la lista y F1 describe cada tienda.": "Find a computer shop in this town. Press Enter to open the list and F1 to hear about each shop.",
+    "Ordenador de sobremesa Faro. Ya tienes uno": "Faro desktop computer. You already own one",
+    "Ordenador de sobremesa Faro, {euros} euros": "Faro desktop computer, {euros} euros",
+    "Ya tienes este ordenador. Puedes instalarlo en otra casa tuya sin volver a pagar.": "You already own this computer. You can move it to another home you own for free.",
+    "Has comprado un ordenador de sobremesa. En el menú de una casa tuya, elige instalarlo.": "You bought a desktop computer. Select the setup option in the menu at a home you own.",
+    "Incluye pantalla y teclado. Se enchufa en casa y usa las aplicaciones del portátil aunque no tengas uno. No gasta batería.": "Includes a screen and keyboard. Plug it in at home to use laptop apps even if you don’t own a laptop. It runs on mains power.",
+    "Ordenador instalado en {casa}. Pulsa Intro para usarlo.": "Computer set up at {casa}. Press Enter to use it.",
+    "Usar el ordenador de sobremesa": "Use the desktop computer",
+    "Abre aquí las aplicaciones del portátil sin gastar batería. Las llamadas se hacen desde el móvil.": "Open laptop apps here without using battery power. Use your mobile to make calls.",
+    "Traer el ordenador de sobremesa a esta casa": "Move the desktop computer to this home",
+    "Instalar el ordenador de sobremesa en esta casa": "Set up the desktop computer in this home",
+    "Coloca tu único ordenador de sobremesa en esta casa, sin coste. Puedes trasladarlo a otra vivienda tuya desde su menú.": "Set up your one desktop computer here for free. To move it, use the menu at another home you own.",
+    "Ordenador de sobremesa. {hora_txt}. {dinero} euros": "Desktop computer. {hora_txt}. {dinero} euros"
+  }
+}

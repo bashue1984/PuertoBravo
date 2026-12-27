@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "你偿还了{pago}的学费，还欠{saldo}。",
+    "Deuda por estudios de infancia: {saldo}": "童年期间欠下的学费：{saldo}",
+    "No llevas dinero para pagar tus estudios.": "你身上没有现金可以偿还学费。",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "童年期间，学费不足的部分会转为无息贷款。系统会自动从奖金、收入、工资和通过作弊获得的钱中扣款还贷。按回车键可立即用手头的现金还款。",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "你的声望还不够，暂时无法就读所选专业。",
+    "Todas las carreras pendientes: {estado}": "所有尚未完成的专业：{estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "全选或取消全选专业。选择“结束回合”后，系统会依次为你注册符合条件的专业，保留学习进度，并在你毕业后开始下一个专业。如果现金不足，学校会提供无息贷款补足差额。",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "选择“结束回合”后，系统会为每门课支付{precio}，自动上课、保存笔记，以满分通过考试，直至毕业。如果现金不足，差额会从以后的收入中偿还。",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "选择“结束回合”后，系统会轮流安排你选中的课程，直到每门课都达到10级。即使你正在攻读另一个专业，也可以继续学习。每节课持续4小时，费用为{precio}。",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "选择一个专业，或在“自动活动”中勾选多个专业。你可以申请奖学金。如果现金不够支付学费，差额可从以后的收入中偿还，不收利息。"
+  }
+}

@@ -4,7 +4,7 @@ import random
 from . import ciclo_vida as C, infancia_rutina as R, universidad as U
 from .formato import euros
 from .i18n import tr
-from . import infancia_estudios as estudios, simulacros
+from . import infancia_estudios as estudios, simulacros, credito_estudios
 from .vida import HAB_NOMBRE
 from .menus import Menu, Opcion
 
@@ -49,6 +49,15 @@ def ajustes(s, origen):
             R.elegir(s, ident, R.via(ident) not in R.seleccion(s))
         menu.refrescar()
 
+    def todas():
+        if not _vigente(s, menu) or not R.activo(s) or not _apta(s):
+            return
+        claves = ["grado:" + c["id"] for c in estudios.pendientes(s.p)]
+        incluir = not set(claves).issubset(R.seleccion(s))
+        for k in claves:
+            R.elegir(s, k, incluir)
+        menu.refrescar()
+
     def opciones():
         ops = [Opcion(tr("Acciones automáticas: {estado}").format(estado=_si(R.activo(s))), cambiar,
                       ayuda=tr("Activa o pausa este plan. Las actividades gratuitas aptas se añaden al realizarlas. Las carreras y los cursos de pago solo se repiten si los marcas aquí.")),
@@ -66,22 +75,27 @@ def ajustes(s, origen):
                 ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(R.via(ident) in R.seleccion(s))),
                                   lambda ident=ident: cambiar(ident),
                                   ayuda=tr("Terminar turno repite esta actividad cuando esté disponible. Conserva los requisitos de edad y horario. Solo recibe su recompensa una vez por año.")))
+            p = s.p
             if _apta(s):
-                p = s.p
-                c = p.uni_actual()
-                if c and c["id"] not in p.uni()["graduados"]:
+                grados = estudios.pendientes(p)
+                if grados:
+                    marcadas = all("grado:" + c["id"] in R.seleccion(s) for c in grados)
+                    ops.append(Opcion(tr("Todas las carreras pendientes: {estado}").format(estado=_si(marcadas)), todas,
+                        ayuda=tr("Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.")))
+                for c in grados:
                     ident = "grado:" + c["id"]
+                    precio = 0 if p.uni()["progreso"].get(c["id"], {}).get("beca") else c["precio"]
                     ops.append(Opcion(tr("Universidad automática, {carrera}: {estado}").format(
                         carrera=c["nombre"], estado=_si(ident in R.seleccion(s))),
                         lambda k=ident: cambiar(k),
-                        ayuda=tr("Terminar turno paga cada asignatura de esta carrera por {precio}, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Se detiene si falta dinero.").format(precio=euros(p.uni_precio(c)))))
-                if p.uni()["graduados"]:
-                    for hab, nombre in HAB_NOMBRE.items():
-                        ident = "curso:" + hab
-                        ops.append(Opcion(tr("Escuela de {habilidad}: {estado}").format(
-                            habilidad=nombre, estado=_si(ident in R.seleccion(s))),
-                            lambda k=ident: cambiar(k),
-                            ayuda=tr("Terminar turno alterna los cursos marcados hasta el nivel diez. Cada clase dura cuatro horas y cuesta {precio}. La carrera automática tiene prioridad.").format(precio=euros(p.precio("curso", 250)))))
+                        ayuda=tr("Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.").format(precio=euros(precio))))
+            if _escuelas(s):
+                for hab, nombre in HAB_NOMBRE.items():
+                    ident = "curso:" + hab
+                    ops.append(Opcion(tr("Escuela de {habilidad}: {estado}").format(
+                        habilidad=nombre, estado=_si(ident in R.seleccion(s))),
+                        lambda k=ident: cambiar(k),
+                        ayuda=tr("Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.").format(precio=euros(p.precio("curso", 250)))))
         return ops
 
     menu = _abrir(s, tr("Plan de actividades de la infancia"), opciones)
@@ -93,24 +107,29 @@ def opciones(s, origen):
                   ayuda=tr("Elige las clases, los juegos sin prueba y las salidas que quieres repetir. El plan se guarda con este personaje. Sin plan, terminar turno conserva el avance anual."))]
     if R.activo(s):
         ops.append(Opcion(_estado(s), ayuda=tr("El ritmo escolar se mide en el calendario. Los cursos adelantados no desbloquean actividades reservadas a otras edades.")))
+    ops += credito_estudios.opciones(s.p, lambda: origen)
     if R.terminado(s) and U.activo(s.p):
         ops.append(Opcion(tr("Universidad durante la infancia"), lambda: universidad(s, origen),
-                          ayuda=tr("Elige una carrera, paga la matrícula o pide una beca. Tras matricularte, puedes marcar la carrera en Acciones automáticas para que Terminar turno se ocupe también de los exámenes y la graduación.")))
-        if s.p.uni()["graduados"]:
-            ops.append(Opcion(tr("Escuelas de habilidades"), lambda: academia(s, origen),
-                              ayuda=tr("Después de graduarte puedes estudiar conducción, puntería, resistencia y pesca. Elige una clase aquí o marca cursos en Acciones automáticas. Los cursos no conceden licencias.")))
+                          ayuda=tr("Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.")))
+    if _escuelas(s):
+        ops.append(Opcion(tr("Escuelas de habilidades"), lambda: academia(s, origen),
+                          ayuda=tr("Después de graduarte puedes estudiar conducción, puntería, resistencia y pesca. Elige una clase aquí o marca cursos en Acciones automáticas. Los cursos no conceden licencias.")))
     return ops
+
+
+def _escuelas(s):
+    return R.terminado(s) and estudios.apta(s, universidad=False) and bool(s.p.uni()["graduados"])
 
 
 def academia(s, origen):
     p = s.p
-    if not _vigente(s, origen) or not _apta(s) or not p.uni()["graduados"]:
+    if not _vigente(s, origen) or not _escuelas(s):
         return
 
     def clase(hab):
-        if not _vigente(s, menu) or not _apta(s) or not p.uni()["graduados"]:
+        if not _vigente(s, menu) or not _escuelas(s):
             return
-        p.curso(hab, avanzar=lambda horas: estudios.avanzar(s, horas))
+        estudios.curso(s, hab)
         if _vigente(s, menu):
             menu.refrescar(False)
         elif p.app.pila and p.app.pila[-1] is menu:
@@ -121,7 +140,7 @@ def academia(s, origen):
             v=nombre, precio=p.precio("curso", 250), nivel=p.nivel(hab)),
             lambda h=hab: clase(h),
             ayuda=tr("Sube la habilidad mucho más deprisa que la práctica. Un curso al día, salvo con Estudiar sin esperar. Cada curso conserva su precio, sus cuatro horas y el nivel máximo."))
-            for hab, nombre in HAB_NOMBRE.items()]
+            for hab, nombre in HAB_NOMBRE.items()] + credito_estudios.opciones(p, lambda: menu)
 
     menu = _abrir(s, tr("Escuelas de habilidades"), filas)
 
@@ -267,7 +286,7 @@ def universidad(s, origen):
                                       ayuda=tr("Solicita la beca ordinaria de la universidad por notas o prestigio e ingresos.")))
                 if prog["pagada"] != prog["asig"]:
                     def pagar():
-                        if p.uni_pagar(c) and R.activo(s) and R.estado(s).get("asistencia_uni"):
+                        if estudios.matricula(s, c) and R.activo(s) and R.estado(s).get("asistencia_uni"):
                             _clases(s, menu, c)
                     ops.append(Opcion(tr("Pagar la matrícula de {asignatura}: {euros}").format(asignatura=asignatura, euros=euros(p.uni_precio(c))),
                                       accion(pagar), ayuda=tr("Cada asignatura se paga al empezarla. Con asistencia automática, al pagar continúas hasta el examen.")))
@@ -286,6 +305,7 @@ def universidad(s, origen):
             if prog.get("apuntes_infancia"):
                 ops.append(Opcion(tr("Apuntes de esta carrera"), accion(ver_apuntes),
                                   ayuda=tr("Vuelve a escuchar las explicaciones de las clases cursadas. No pasa tiempo ni cambia la nota.")))
+        ops += credito_estudios.opciones(p, lambda: menu)
         resumen = p.uni_resumen()
         if c or p.uni()["graduados"]:
             ops.append(Opcion(resumen, ayuda=tr("Consulta tus estudios, las clases y los títulos que conservas.")))

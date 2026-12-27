@@ -13,6 +13,7 @@ import zlib
 from . import NOMBRE, VERSION, ayuda, categorias_lugar, cifrado, i18n, packs, rutas
 from . import inicio_personaje
 from . import mundo as M
+from . import informatica_comunidad
 from . import enlace_personaje, menus_infancia, combate_sin_armas, menus_pertenencias_infancia
 from .config import OPCIONES
 from .combate import ayuda_arma, ficha_corta, municion_txt
@@ -342,6 +343,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
 
     cats = categorias_lugar.para(p.datos, mundo)
     por_grupo = categorias_lugar.agrupar(p, mundo.lugares.values(), cats)
+    informatica_comunidad.agrupar(p, mundo, cats, por_grupo)
 
     def abrir_grupo(nombre, cat):
         if app.partida is not p or p.mundo is not actual or not app.pila or app.pila[-1] is not mp:

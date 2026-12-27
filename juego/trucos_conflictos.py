@@ -90,6 +90,8 @@ def _dist(a, b):
 
 def objetivo(p, q):
     """Policía percibida, banda rival percibida, o None para la IA normal."""
+    if getattr(q, "tag", None) == "guardia_alienigena":
+        return None  # Ha venido a por el jugador, no a disputar territorio.
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):
         return None
     radio = AJ("conflictos_radio")

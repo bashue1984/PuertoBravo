@@ -247,7 +247,7 @@ class Vida:
             t += tr(", con ") + (", ".join(cosas[:-1]) + tr(" y ") + cosas[-1] if len(cosas) > 1 else cosas[0])
         return t + "." + (self.sis.joyas.aspecto() if hasattr(self, "sis") else "")        # las joyas del joyero que llevas (joyas_puestas.py)
 
-    def curso(self, hab, *, avanzar=None):
+    def curso(self, hab, *, avanzar=None, pagar=None):
         j = self.j
         if j.curso_dia == self.dia and not self.truco_estudiar():
             self.app.son("error")
@@ -256,7 +256,7 @@ class Vida:
         if self.nivel(hab) >= 10:
             self.decir(tr("Ya no pueden enseñarte nada más: tienes el nivel máximo."), True)
             return
-        if not self.pagar(self.precio("curso", 250)):
+        if not (pagar or self.pagar)(self.precio("curso", 250)):
             return
         j.curso_dia = self.dia
         if avanzar is None:

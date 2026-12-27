@@ -560,6 +560,8 @@ def movil(p, aparato="movil", enchufe=None):
         return lista
     if aparato == "movil":
         titulo = lambda: tr('Móvil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero))
+    elif aparato == _pt.SOBREMESA:
+        titulo = lambda: tr('Ordenador de sobremesa. {hora_txt}. {dinero} euros').format(hora_txt=p.hora_txt(), dinero=j.dinero)
     else:
         titulo = lambda: tr('Portátil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero))
     menu = _pt.crear_menu(p, aparato, titulo, ops_y_llamada, enchufe)
