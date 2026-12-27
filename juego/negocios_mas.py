@@ -39,6 +39,7 @@ import random
 from . import contenido
 from . import negocio_legalidad as NL
 from .i18n import tr
+from . import pacifismo
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -283,6 +284,8 @@ class NegociosMas(Subsistema):
 
         def ir(l, clase):
             def f():
+                if clase == "desguace_robados" and pacifismo.avisar(p):
+                    return
                 app.cerrar(m)
                 if l is not des:
                     t.update(lugar=l, destino=clase, dist=p._dist(l), texto=tr("Grúa: lleva el coche enganchado a {nombre}.").format(nombre=l.nombre))
@@ -314,7 +317,7 @@ class NegociosMas(Subsistema):
             p.dar_dinero(n, tr("Tasa del depósito"))
             p.decir(AJ.frase("frases_grua_deposito", coche=coche, local=l.nombre, euros=euros(n)))
             return False
-        if clase != "desguace_robados":
+        if clase != "desguace_robados" or pacifismo.avisar(p):
             return False
         n = int(t.get("despiece", 0))
         t["hechas"] += 1
@@ -437,6 +440,8 @@ class NegociosMas(Subsistema):
         self._al_dia_publicidad(dia)
         p = self.p
         for l in self.mios():
+            if pacifismo.activo(p) and NL.criminal(p, l):
+                continue
             if p.sis.licitaciones.precintado(l):                 # cerrado por la policía: esta noche no pasa nada dentro
                 continue
             t = tipo_de(l)
@@ -452,6 +457,8 @@ class NegociosMas(Subsistema):
                     cobrar_multa(p.j, multa)
                     p.decir(AJ.frase("frases_multa", local=l.nombre, euros=euros(multa), programa=pr.get("nombre", "")))
             prod = _parte(t, "produccion", _PRODUCCION)
+            if prod and pacifismo.activo(p) and not NL.legalizado(p, l):
+                prod = None  # De día continúa el comercio ordinario sin producción clandestina nocturna.
             mat = material(prod) if prod else None
             if prod and e.get("produce") and mat and int(e.get("material", 0) or 0) < mat[1]:
                 p.son("menu_borde", cat="interfaz", vol=0.5)
@@ -660,6 +667,8 @@ class NegociosMas(Subsistema):
         mat = material(prod) if prod else None
         if mat:
             def comprar_material():
+                if not NL.legalizado(p, l) and pacifismo.avisar(p):
+                    return
                 tiene = int(e.get("material", 0) or 0)
                 falta = mat[3] - tiene
                 if falta <= 0:
@@ -685,6 +694,8 @@ class NegociosMas(Subsistema):
                               alternar_legal, ayuda=tr("La producción nocturna genera {euros} de ingresos justificados sin actividad clandestina.").format(euros=euros(int(_n(prod, "por_noche"))))))
         elif prod:
             def alternar():
+                if not e.get("produce") and pacifismo.avisar(p):
+                    return
                 e["produce"] = not e.get("produce")
                 if e["produce"] and prod.get("sonido"):
                     p.son(prod["sonido"], cat="interfaz", vol=0.6)

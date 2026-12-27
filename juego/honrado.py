@@ -11,6 +11,7 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
+from . import pacifismo
 from . import negocio_legalidad as NL, venta_lugares
 from . import alivio_actividades as AA
 import random
@@ -1103,6 +1104,8 @@ class Honrado:
         if NL.legalizado(self, l):
             return
         e = self.hon_emp(l)
+        if not e["tapadera"] and pacifismo.avisar(self):
+            return
         e["tapadera"] = not e["tapadera"]
         cap = int(AJ("tapadera_capacidad") * e["nivel"])
         if e["tapadera"]:
@@ -1146,7 +1149,7 @@ class Honrado:
                 elif e["emp"]:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
-            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l):
+            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l) and not pacifismo.activo(self):
                 lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)

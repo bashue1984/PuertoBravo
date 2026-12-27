@@ -279,7 +279,7 @@ def menu_buscar(app, registro):
 # ====================================================================== las opciones de juego de cada partida
 # Las que cambian las reglas del juego: viajan con la partida al guardarla y, al cargarla, se avisa si las de ahora son
 # otras o se ponen las suyas (Opciones, Partidas guardadas). Las de sonido, voz, orientación y teclas son de cada jugador.
-FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
+FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punteria", "pacifismo", "antichauvinismo", "invulnerable", "sin_policia", "fuego_amigo", "escolta_misiones", "ayuda_persecucion", "guardias_robo",
         "velocidad_edad", "brotes_ficticios", "brotes_delictivos",
         "mod_enemigos", "mod_policia", "mod_dinero", "vida_realista", "ritmo_necesidades", "ir_al_bano", "elecciones_votar", "muelle_gente", "persona_esquiva",
         "joyas_puestas", "arsenal_banda", "arsenal_recarga", "avisos_taller_banda", "golpes_en_linea", "taller_armas_modelos", "ascensos_espera", "intereses_banco", "aviso_intereses", "plazos_fijos", "retos_semana", "negocios_mundo", "apagones", "sedes_mapa", "asaltos_sede", "banda_tope", "sedes_barrio", "coaliciones_bandas", "llamada_excepcional", "asociacion_bandas", "asociacion_fondo", "fiestas_mas", "carnes", "examenes_practica", "oficios_jugados",

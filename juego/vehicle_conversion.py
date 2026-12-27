@@ -4,7 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
-from . import seleccion_robo
+from . import seleccion_robo, pacifismo
 from .vehicle_values import FALLBACK_EUROS, REFERENCE_EUROS
 
 
@@ -278,6 +278,9 @@ def tecla(p, ev, pantalla=None):
     if not local(p):
         return False
     vender = not alias and bool(ev.mod & pygame.KMOD_SHIFT)
+    if vender and pacifismo.activo(p) and p.truco_guardado("convertir_vehiculo"):
+        pacifismo.avisar(p)
+        return True
     if not (enabled(p) if vender else p.truco("teletransporte_u")):
         return False
     if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):

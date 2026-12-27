@@ -25,6 +25,40 @@ def dinero(p, cantidad=55, x=1200, y=1000):
     return o
 
 
+def test_excluir_placas_solo_afecta_a_la_recogida_automatica_local(robot):
+    p = preparar(robot)
+    assert not p.truco_guardado("excluir_placas")
+    _poner(p, "excluir_placas")
+    placas = [Objeto("placa_policia", "Placa", *p.pos()) for _ in range(2)]
+    for n, o in enumerate(placas):
+        o.tag = {"agente": "Agente " + str(n), "g": "m"}
+        p.objetos.append(o)
+    dinero(p)
+    antes = p.j.dinero
+    halladas = p.j.stats.get("placas_encontradas", 0)
+    TM._recoger(p)
+    TM.paso_jugador_parado(p)
+    assert p.j.dinero == antes + 55
+    assert p.j.stats.get("placas_encontradas", 0) == halladas
+    assert all(not getattr(o, "recogido", False) and o in p.objetos for o in placas)
+    p.recoger(placas[0])
+    assert p.sup()["placa"]["agente"] == "Agente 0"
+    assert p.j.stats["placas_encontradas"] == halladas + 1
+    p.truco_alternar("excluir_placas")
+    TM._recoger(p)
+    assert p.sup()["placa"]["agente"] == "Agente 1"
+    assert p.j.stats["placas_encontradas"] == halladas + 2
+    assert not any(o in p.objetos for o in placas)
+
+
+def test_excluir_placas_no_se_comparte_con_amigos(robot, monkeypatch):
+    p = preparar(robot)
+    _poner(p, "excluir_placas")
+    p.cfg["trucos_amigos"] = True
+    monkeypatch.setattr(p, "es_anfitrion", lambda: True)
+    assert p.truco("recoger_todo") and not p.truco("excluir_placas")
+
+
 @pytest.mark.parametrize("modo,altura", [
     ("pie", 0), ("sedan", 600), ("sedan", -200), ("barco", -200), ("vuela", 600), ("ferroviario", 300),
 ])
@@ -46,14 +80,14 @@ def test_cualquier_vehiculo_altura_y_distancia_conserva_posicion(robot, modo, al
     evidencia = p._pc_nueva("casquillos", "lejos", 1700, 1300)
     p.cm()["pruebas"].append(evidencia)
     casquillos = p._pc_objeto(evidencia)
-    saldo, placas = p.j.dinero, p.j.stats.get("placas_robadas", 0)
+    saldo, placas = p.j.dinero, p.j.stats.get("placas_encontradas", 0)
     TM._recoger(p)
     assert p.j.dinero == saldo + 55
     assert p.sup()["placa"]["agente"] == "Agente Lejano"
-    assert p.j.stats["placas_robadas"] == placas + 1 and evidencia["limpia"]
+    assert p.j.stats["placas_encontradas"] == placas + 1 and evidencia["limpia"]
     assert all(x.recogido and x not in p.objetos for x in (o, placa, casquillos))
     TM._recoger(p)
-    assert p.j.dinero == saldo + 55 and p.j.stats["placas_robadas"] == placas + 1
+    assert p.j.dinero == saldo + 55 and p.j.stats["placas_encontradas"] == placas + 1
     assert (p.j.x, p.j.y, p.pos(), p.j.veh, getattr(v, "alt", None)) == pose
 
 

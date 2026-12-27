@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Modo pacifista": "Pacifist mode",
+    "El modo pacifista solo permite actividades honradas y sin violencia contra las personas.": "Pacifist mode allows only honest activities without violence against people.",
+    "Elige la vida honrada. Se bloquean los ataques a personas, los robos y las misiones violentas. Puedes cazar, pescar, trabajar en el campo, despiezar animales y apagar incendios. Solo sin conexión.": "Live honestly. Attacks on people, theft and violent missions are blocked. You can still hunt, fish, farm, butcher animals and put out fires. Offline only.",
+    "Modo antichovinista": "Anti-chauvinist mode",
+    "Atacar sin provocación a tres hombres o a tres mujeres diferentes en dos minutos puede hacer que los testigos intervengan o avisen a la policía. La defensa propia no cuenta. Solo sin conexión.": "If you attack three different men or three different women without provocation within two minutes, witnesses may intervene or call the police. Self-defence does not count. Offline only.",
+    "Has agredido a tres mujeres. Testigos de las agresiones se vuelven contra ti.": "You assaulted three women. Witnesses to the attacks are turning against you.",
+    "Has agredido a tres hombres. Testigos de las agresiones se vuelven contra ti.": "You assaulted three men. Witnesses to the attacks are turning against you.",
+    "agresiones reiteradas por razón de género": "repeated gender-targeted assaults",
+    "Todos los caídos del mapa": "All downed people on the map",
+    "No hay cuerpos disponibles en este mapa": "There are no available bodies on this map",
+    "Con Recoger todo, consulta a las personas fallecidas o incapacitadas en el mapa actual sin desplazarte. La recolección requiere confirmación, es letal si viven y no se puede repetir.": "With “Instantly pick up everything loose on the map” enabled, review dead or incapacitated people anywhere on the current map without moving. Collection requires confirmation, kills anyone still alive and cannot be repeated.",
+    "Excluir las placas de policía de la recogida automática": "Exclude police badges from automatic pickup",
+    "Al recoger todo el mapa, dejas las placas de policía en el suelo. Puedes recogerlas a mano. El resto del botín se recoge como siempre. Solo sin conexión.": "When collecting everything on the map, you leave police badges on the ground. You can pick them up by hand. All other loot is collected as usual. Offline only.",
+    "Has encontrado una placa. Puedes devolverla a la policía sin cargos.": "You found a badge. You can return it to the police without being charged.",
+    "Gracias por devolver las placas. No hay cargos por recogerlas. Placas entregadas: {n}.": "Thank you. You won’t be charged for picking up the badges. Badges returned: {n}.",
+    "Entregar las placas encontradas ({n})": "Hand over found badges ({n})",
+    "Devuelves todas las placas sin que se inicie una búsqueda.": "Return all the badges without triggering a police search.",
+    "Policía. ¿Me entregas las placas que has encontrado?": "Police. Could you hand over the badges you found, please?",
+    "Devolverlas más tarde": "Return them later",
+    "Se acerca un agente para recoger las placas encontradas.": "An officer is approaching to collect the badges you found.",
+    "Tirar las placas encontradas ({n})": "Discard found badges ({n})",
+    "Puedes devolverlas sin cargos. Pulsa Intro junto a un agente para entregarlas.": "You can return them without being charged. Press Enter beside an officer to hand them over."
+  }
+}

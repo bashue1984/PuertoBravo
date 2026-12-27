@@ -5,6 +5,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 (data/datos/vida.json, sección calle), que un mod puede cambiar. En un servidor con policía común, la policía la lleva
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
+from . import placas_recuperadas
 from .i18n import tr
 from . import inventario_npc as IN
 import math
@@ -239,7 +240,7 @@ class Calle:
             return True
         cand = [q for q in self._agresores(p.x, p.y, float("inf") if NC.mapa(self, p) else 45) if not NE.unidos(self, p, q)]
         if not cand:
-            return False
+            return placas_recuperadas.agente(self, p, dt)
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
         de = e.dist(p.x, p.y)
         px, py = self.pos()

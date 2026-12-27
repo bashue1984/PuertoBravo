@@ -21,6 +21,7 @@ En un servidor en línea y jugando con amigos no se conduce: el mundo se para mi
 """
 from . import acceso_vehiculo
 from .i18n import tr
+from . import pacifismo
 import math
 import random
 
@@ -1898,6 +1899,8 @@ def robar_cercano(p, cerca_veh=None):
             candidato = (d, "tren", t)
     if candidato is None or (cerca_veh is not None and cerca_veh < candidato[0]):
         return False
+    if pacifismo.activo(p):
+        return False if cerca_veh is not None else pacifismo.avisar(p)
     d, que, t = candidato
     mot = motivo(p, trabajo=False)
     if mot:

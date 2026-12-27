@@ -1,6 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
-from . import puesto_fijo, retransmisiones
+from . import puesto_fijo, retransmisiones, pacifismo
 from . import espiritu_estado as espiritu
 import math
 import random
@@ -310,6 +310,19 @@ class Conduccion:
         self.intermitente = None
 
     # ---------------------------------------------------- entrar y salir
+    def _vehiculo_autorizado(self, v):
+        """La llave, una cesión o el permiso para reparar no autorizan a expulsar a nadie."""
+        if (v.tag == "camuflado" or (v.ocupado and v.ia in ("enemigos", "policia", "huida"))
+                or any(not getattr(q, "muerto", False) and getattr(q, "hostil", False)
+                       for q in getattr(v, "pasajeros", ()))):
+            return False
+        if RV.consentimiento(self, v):
+            return True
+        if v.ocupado and v.ia in ("trafico", "rutina"):
+            return False
+        return (self.es_mio(v) or v.ia == "chofer" or any(getattr(v, k, False)
+                for k in ("propio", "prestado", "de_trabajo", "alquilado", "traido", "red_dueno")))
+
     def entrar_salir(self, *, asiento=False):
         if espiritu.observador(self):
             return
@@ -388,6 +401,8 @@ class Conduccion:
         if self.sis.rutinas_vehiculos.rechazar(v):
             return
         if RV.consentimiento(self, v):
+            if pacifismo.activo(self) and not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
             v.cerrado = False
             self._subir(v, False)
             return
@@ -395,6 +410,8 @@ class Conduccion:
             self.decir(tr("¡Ese vehículo está ardiendo!"), True)
             return
         if self.sv_pedir_vehiculo(v):                            # lo dejó ahí otro jugador: el servidor dice quién se lo lleva
+            return
+        if v.tag == "camuflado" and pacifismo.avisar(self):
             return
         if self.vg_forcejeo_camuflado(v):                        # el coche camuflado lleva dos ocupantes de verdad (vigilancia.py)
             return
@@ -413,9 +430,17 @@ class Conduccion:
         if getattr(v, "remolcado_por", None) is not None:        # el que lleva enganchado una grúa
             self.decir(tr("Ese coche va enganchado a una grúa."), True)
             return
-        if v.ia == "chofer":                                     # tu chófer, que todavía está llegando: para y te recoge
+        chofer = v.ia == "chofer"
+        if chofer:                                               # tu chófer, que todavía está llegando: para y te recoge
             self._chofer_llega(v)
-        elif self.sis.vehiculo_puerta.al_entrar(v) or self.sis.novatos.preguntar_robo(v, self._entrar_salir):      # si no es tuyo, antes se pregunta (novatos.py, foro 1023)
+        elif self.sis.vehiculo_puerta.al_entrar(v):
+            return
+        if pacifismo.activo(self):
+            if not chofer and not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
+            v.cerrado = False
+            return self._subir(v, False)
+        if not chofer and self.sis.novatos.preguntar_robo(v, self._entrar_salir):
             return
         if v.ia in ("trafico", "huida", "rutina") and v.ocupado:
             if abs(v.vel) > 6:
@@ -475,7 +500,7 @@ class Conduccion:
     def _forzar(self, dt):
         f = self.forzando
         v = f["veh"]
-        if v.muerto or v.dist(self.j.x, self.j.y) > 6 or self.sis.rutinas_vehiculos.protegido(v):
+        if v.muerto or v.dist(self.j.x, self.j.y) > 6 or self.sis.rutinas_vehiculos.protegido(v) or pacifismo.avisar(self):
             f["canal"].parar()
             self.forzando = None
             return
@@ -500,6 +525,10 @@ class Conduccion:
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        if pacifismo.activo(self) and (robado or v.ia == "policia"):
+            if not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
+            robado = False
         if self.sis.rutinas_vehiculos.rechazar(v):
             return
         if espiritu.observador(self):
@@ -537,7 +566,7 @@ class Conduccion:
             self.plazas_usadas.add(v.plaza)
             self.plazas_activas.pop(v.plaza, None)
             v.plaza = None
-        if v.ia == "policia" and not prestado:
+        if v.ia == "policia" and not prestado and not pacifismo.activo(self):
             self.delito(3, tr("robo de un coche patrulla"), siempre=True)
         v.ia = None
         v.ocupado = False

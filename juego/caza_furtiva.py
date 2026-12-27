@@ -20,6 +20,7 @@ Lo ganado y lo perdido se lleva en j.caza_furtiva, y el beneficio es lo cobrado 
 números y las frases, en ocio.json («caza_furtiva») y en el editor. En un servidor en línea va con los delitos por tu
 cuenta, y el dinero se justifica como de los bajos fondos. Subsistema p.sis.caza_furtiva.
 """
+from . import pacifismo
 import random
 
 from . import contenido
@@ -102,6 +103,8 @@ class CazaFurtiva(Subsistema):
         return int(round(piezas + trofeos))
 
     def vender_negro(self, azar=None):
+        if pacifismo.avisar(self.p):
+            return ""
         azar = azar or AZAR
         p = self.p
         if not ocio.furtivas(p) and not self.trofeos():
@@ -120,6 +123,8 @@ class CazaFurtiva(Subsistema):
         return sum(ocio.kg_pieza(self.p, x) for x in ocio.furtivas(self.p))
 
     def vender_carne(self, azar=None):
+        if pacifismo.avisar(self.p):
+            return ""
         azar = azar or AZAR
         p = self.p
         piezas = [x for x in ocio.furtivas(p) if ocio.kg_pieza(p, x) > 0]
@@ -169,6 +174,8 @@ class CazaFurtiva(Subsistema):
         return ""
 
     def medicinas(self, azar=None):
+        if pacifismo.avisar(self.p):
+            return ""
         azar = azar or AZAR
         p, st = self.p, self.st()
         motivo = self.motivo_medicinas()

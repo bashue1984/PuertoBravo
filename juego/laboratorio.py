@@ -8,6 +8,7 @@ quiere, y respetar un «espera», es lo que hace que la noche salga bien. Todas 
 El laboratorio: un oficio ilegal dentro del juego. Es un minijuego de oído, de mantener un tono en su sitio.
 No describe ni se parece a ningún proceso real: las sustancias del juego son inventadas, como sus efectos.
 """
+from . import pacifismo
 from .i18n import tr
 from . import venta_casa
 from .formato import euros
@@ -177,6 +178,8 @@ def opciones_casa(p, lugar, Menu, Opcion):
     app = p.app
     if lugar.id not in j.laboratorios:
         def montar():
+            if pacifismo.avisar(p):
+                return
             if lugar.id in j.laboratorios:                       # el menú sigue abierto: una segunda pulsación no cobra otra vez (issue 113)
                 app.son("error")
                 return app.decir(tr("Ya tienes un laboratorio montado en esta casa."), True)
@@ -192,6 +195,8 @@ def opciones_casa(p, lugar, Menu, Opcion):
 
     def trabajar(s):
         def f():
+            if pacifismo.avisar(p):
+                return
             if (app.partida is not p or p.j is not j or not p.modo_adulto()
                     or j.comunidad.ciclo_vida.get("jugador") is not cuerpo
                     or not app.pila or app.pila[-1] is not menu_laboratorio
@@ -250,6 +255,8 @@ def opcion_proveedor(p, Opcion):
     j = p.j
 
     def comprar():
+        if pacifismo.avisar(p):
+            return
         if p.pagar(p.precio("material_laboratorio", PRECIO_MATERIAL)):
             j.material += 1
             p.son("trato", cat="interfaz")
@@ -327,6 +334,8 @@ class Coccion:
                 or j.salud <= 0 or j.comunidad.ciclo_vida.get("jugador", {}).get("id") != self.cuerpo_id
                 or j.comunidad.ciclo_vida.get("jugador") is not self.cuerpo or p.mundo is not self.mundo
                 or self.recibo_temporal is not None and not ET.vigente(p, self.recibo_temporal)):
+            return
+        if pacifismo.avisar(p):
             return
         calidad = 0.0 if abandonada else self.bien / DURA
         if not abandonada and self.alto > 6.0 and self.azar.random() < 0.6:

@@ -8,6 +8,7 @@ import math
 import uuid
 
 from .i18n import tr
+from . import pacifismo
 
 
 def altitude(p, v=None):
@@ -129,6 +130,8 @@ def record(p, ident, es, en, key=None):
 
 
 def explosion_mina(p, punto, culpable, defensa=False, crossed=None, alcance=None, carrier=None):
+    if pacifismo.activo(p):
+        return
     from .trucos_armas import posicion, distancia_area, altura_libre, con_area
     from .trucos import AJ
     radio, dano = AJ("mina_explosion"), AJ("mina_dano")
@@ -276,6 +279,8 @@ def mapa(p, ident):
 
 def herramienta(p, a, extintor=False):
     from .trucos import AJ
+    if not extintor and pacifismo.avisar(p):
+        return
     if extintor:
         m = p.j.armas[a["id"]]
         if m["cargador"] <= 0:

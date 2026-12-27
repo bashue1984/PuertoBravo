@@ -26,6 +26,7 @@ en mochila.py, la búsqueda en combate.py, el combustible en combustible.py...).
 al contacto, vehículos aliados, minas, fuego, helicópteros, la vida de los conocidos, los negocios) está en
 trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/trucos_para_colaboradores.md.
 """
+from .entidades import Objeto
 from .i18n import tr
 from . import ediciones_frente, mejoras_inventario, trucos_armas
 import random
@@ -43,6 +44,7 @@ from . import combustible, baterias_truco
 from . import direccion_negocios as DN
 from . import vehicle_conversion, seleccion_robo, epocas
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
+from . import pacifismo
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -100,6 +102,7 @@ TIPOS = {
     "dar_chaleco": (A, "amigos"), "mochila_grande": (A, "amigos"), "dar_objeto_valor": (M, "amigos"), "dar_sustancias": (M, "amigos"),
     "limpiar_robados": (A, "amigos"), "municion_infinita": (I, "personaje"), "explosivos_infinitos": (I, "amigos"),
     "municion_a_dinero": (I, "amigos"), "mochila_ilimitada": (I, "personaje"), "recoger_todo": (I, "amigos"), "conservar_inventario": (I, "amigos"),
+    "excluir_placas": (I, "solo"),
     # salud, cuerpo y habilidades
     "curar": (A, "servidor"), "llenar_necesidades": (A, "servidor"), "invencible": (I, "personaje"), "sin_necesidades": (I, "servidor"), "sin_suciedad": (I, "solo"),
     "concentracion_infinita": (I, "solo"), "espiritu_vampiro": (I, "amigos"), "espiritu_letal": (I, "amigos"), "crecer_con_bajas": (I, "amigos"),
@@ -147,6 +150,18 @@ TRUCOS_MUNDO = frozenset((
     "policias_rebeldes", "guerras_persistentes", "vehiculos_delincuentes",
     "fuego_propagable", "vida_personajes", "negocios_personajes", "noticias_mundo",
     "envejecimiento_instantaneo",
+))
+# Suspende los efectos, incluso si ya estaban elegidos o se comparten con el
+# núcleo. No se modifica la lista guardada ni se bloquean las herramientas.
+TRUCOS_OFENSIVOS = frozenset((
+    "eliminar_al_contacto", "devolver_disparos", "robar_agresores", "robar_objetivo",
+    "espiritu_letal", "espiritu_vampiro", "armas_gimnasio", "armas_arrojadizas",
+    "atropellos_letales", "vehiculos_aliados", "detonar_vehiculo_al_tocar", "choque_explosivo",
+    "minas", "minas_vehiculos", "minas_teletransporte", "obstaculos_jugador",
+    "colocar_pinchos", "colocar_barrera", "explotar_fijado", "eliminar_hostiles",
+    "hacer_mio", "vender_vehiculo", "convertir_vehiculo", "limpiar_robados",
+    "despejar_civiles", "limpiar_trafico", "plaga_instantanea", "envejecimiento_instantaneo",
+    "conquistar_barrio", "conquistar_todos", "llamar_banda",
 ))
 DONDE = ("solo", "amigos", "personaje", "servidor")
 # Los niveles de trucos que puede dejar un servidor (su opción permitir_trucos) y los «donde» que valen con cada uno.
@@ -260,6 +275,8 @@ class Trucos:
         """Permiso nativo de la fuente; no cambia según el cuerpo controlado."""
         if not self.cfg["permitir_trucos"]:
             return tr("Los trucos están apagados. Se activan en Opciones, Trucos, Permitir trucos.")
+        if t is not None and t.get("id") in TRUCOS_OFENSIVOS and pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         if getattr(self.app, "enlace", None) is not None:
             return tr("Mientras se entra en un servidor no hay trucos.")
         if getattr(self, "en_servidor", False):
@@ -672,19 +689,22 @@ class Trucos:
             o = gps.get("sigue") or gps.get("cosa")
         if not self.truco("entrar_en_cualquiera") or not isinstance(o, Vehiculo) or o.muerto or o is self.j.veh or o not in self.vehiculos:
             return False
+        pacifico = pacifismo.activo(self)
+        if pacifico and not self._vehiculo_autorizado(o):
+            return pacifismo.avisar(self)
         if self.sis.rutinas_vehiculos.rechazar(o):
             return True
         if self.j.veh is not None:
             self.salir_vehiculo(forzado=True)
         self.sis.rutinas_vehiculos.desembarcar(o)
-        if getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
+        if not pacifico and getattr(o, "pasajeros", None) and not realismo_vehiculos.consentimiento(self, o):
             self.bajar_enemigos(o)
         o.cerrado = False
         o.vel = 0.0
         self.j.x, self.j.y = self.mundo.punto_libre(o.x, o.y)
         self.objetivo = None
         self.son("teletransporte", cat="interfaz")
-        self._subir(o, not self.es_mio(o))
+        self._subir(o, not pacifico and not self.es_mio(o))
         self.trucos_usar()
         self.decir(tr("Te subes a {nombre}.").format(nombre=o.nombre), True)
         return True
@@ -877,7 +897,6 @@ def _a_dar_banco(p, t):
 
 
 def _a_soltar_maletin(p, t):
-    from .entidades import Objeto
     n = max(1, cantidad(t, 1000))
     x, y = p.pos()
     o = Objeto("dinero", tr("Maletín con {n} euros").format(n=n), *p.mundo.punto_libre(x + 1.5, y))

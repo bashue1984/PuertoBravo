@@ -19,7 +19,7 @@ Subsistema p.sis.robo_casas; el estado en j.robo_casas (estado_evolucion.py).
 import math
 import random
 
-from . import contenido
+from . import contenido, pacifismo
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -103,6 +103,8 @@ class RoboCasas(Subsistema):
     # ------------------------------------------------------------------ buscar
     def buscar(self, azar=_AZAR):
         p, st = self.p, self.st()
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         barrios = list(getattr(p.mundo, "barrios", []) or [])
         if not barrios:
             return tr("Aquí no hay casas que robar.")
@@ -140,6 +142,8 @@ class RoboCasas(Subsistema):
     # ------------------------------------------------------------------ vigilar
     def vigilar(self, azar=_AZAR):
         p, c = self.p, self.st().casa
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         if not self.cerca():
             return AJ.frase("frases_lejos")
         pf = self.perfil()
@@ -173,6 +177,8 @@ class RoboCasas(Subsistema):
     # ------------------------------------------------------------------ dentro
     def entrar(self, como, azar=_AZAR):
         p, c = self.p, self.st().casa
+        if pacifismo.avisar(p):
+            return
         if not self.cerca():
             return p.app.decir(AJ.frase("frases_lejos"), True)
         ruido = {"forzada": AJ("ruido_ganzua"), "forzada_ruidosa": AJ("ruido_ventana"), "puerta": AJ("ruido_ganzua"),
@@ -252,6 +258,8 @@ class RoboCasas(Subsistema):
             p.app.cerrar(p.app.pila[-1])
 
     def _cortar(self, azar):
+        if pacifismo.avisar(self.p):
+            return
         self._cerrar_y()
         d = self.st().casa["dentro"]
         d["alarma"] = False
@@ -262,6 +270,8 @@ class RoboCasas(Subsistema):
 
     def _registrar(self, hid, valor, calma, azar):
         p = self.p
+        if pacifismo.avisar(p):
+            return
         self._cerrar_y()
         c = self.st().casa
         d = c["dentro"]
@@ -302,6 +312,8 @@ class RoboCasas(Subsistema):
             self._salir(azar)
 
         def plantarte():
+            if pacifismo.avisar(p):
+                return
             p.app.cerrar(m)
             p.decir(tr("Les plantas cara. Gritan, y tú sales corriendo con lo que llevas; pero te han visto bien."))
             p.delito(3, tr("robo en una casa con los dueños dentro"), siempre=True)
@@ -322,6 +334,11 @@ class RoboCasas(Subsistema):
         p, st = self.p, self.st()
         self._cerrar_y()
         c = st.casa
+        if pacifismo.activo(p):
+            p.sis.contenido.instancia_cerrar(0, 0, "nada")
+            st.casa = {}
+            p.cancelar_gps()
+            return pacifismo.avisar(p)
         d = c.get("dentro") or {}
         botin = int(d.get("botin", 0))
         delito = AJ.entero("pillado_busqueda") if visto else 0
@@ -380,6 +397,8 @@ class RoboCasas(Subsistema):
 
     def menu(self):
         p, st = self.p, self.st()
+        if pacifismo.avisar(p):
+            return
 
         def decir(fn):
             def f():

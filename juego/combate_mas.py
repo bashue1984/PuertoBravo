@@ -10,6 +10,7 @@
 Los números y las frases están en los datos (evolucion.json, ajuste_combate_mas) y en el editor. Cada parte con su
 opción (Opciones, Combate y dificultad). Solo sin conexión. Subsistema p.sis.combate_mas.
 """
+from . import pacifismo
 from . import contenido
 from .i18n import tr
 from .ajustes import Ajustes
@@ -59,6 +60,8 @@ class CombateMas(Subsistema):
         x, y = p.pos()
         cerca = [q for q in p.personas if not q.muerto and q.tipo == "civil" and q.dist(x, y) < AJ("rehen_metros")]
         if not cerca:
+            return False
+        if pacifismo.avisar(p):
             return False
         q = min(cerca, key=lambda q: q.dist(x, y))
         self.rehen, self._desde = q, p.t

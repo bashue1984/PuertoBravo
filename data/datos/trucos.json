@@ -336,6 +336,14 @@
       "ayuda": "Recoges solo, estés donde estés, el dinero, la munición, las armas, los objetos de valor, los objetos de colección y los de las misiones que haya sueltos en la localidad, a pie o en un vehículo. Con la mochila llena, los objetos de valor se quedan en el suelo."
     },
     {
+      "id": "excluir_placas",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Excluir las placas de policía de la recogida automática",
+      "ayuda": "Al recoger todo el mapa, dejas las placas de policía en el suelo. Puedes recogerlas a mano. El resto del botín se recoge como siempre. Solo sin conexión."
+    },
+    {
       "id": "conservar_inventario",
       "categoria": "dinero",
       "tipo": "interruptor",

@@ -2,6 +2,7 @@
 import math
 import pygame
 from .i18n import tr
+from . import pacifismo
 from .menus import Menu, Opcion
 
 
@@ -10,6 +11,8 @@ def tiempo(con_ganzua):
 
 
 def gastar(p, con_ganzua):
+    if pacifismo.avisar(p):
+        return False
     if con_ganzua:
         if p.j.objetos.get("ganzua", 0) <= 0:
             return False
@@ -56,6 +59,9 @@ class Intento(Menu):
             return
         if self.app.partida is not p or p.transicion or p.j.salud <= 0 or not self.vigente():
             return self.cancelar()
+        if pacifismo.activo(p):
+            self.app.cerrar(self)
+            return pacifismo.avisar(p)
         dt = min(.1, max(0., dt))
         if s is not None and not p.truco("sin_busqueda"):
             # Una ronda que se acerca puede descubrir al jugador durante el intento.
@@ -85,10 +91,12 @@ class Intento(Menu):
 def ofrecer(p, nombre, vigente, abrir, recinto=None):
     if not vigente():
         return False
+    if pacifismo.avisar(p):
+        return True
 
     def iniciar():
         p.app.cerrar(m)
-        if vigente():
+        if vigente() and not pacifismo.avisar(p):
             p.app.abrir(Intento(p, nombre, vigente, abrir, recinto))
 
     ayuda = (tr("Si te ve un guardia, pierdes la conducta y se alarga la condena. Una ganzúa reduce el tiempo y el ruido. Flechas o Escape cancelan.")

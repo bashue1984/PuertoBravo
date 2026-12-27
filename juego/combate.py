@@ -1,4 +1,7 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
+from .antichauvinismo import ataque
+from .menus import Menu, Opcion
+from . import pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -331,6 +334,13 @@ class Combate:
         return o
 
     def atacar(self):
+        if pacifismo.activo(self):
+            if not PE.activa(self) and puesto_fijo.perfil(self) is None and self.arma().get("truco") == "extintor":
+                if self.j.t_ataque <= 0 and not self.transicion and not equipo_especial.incapacitado(self, self.j):
+                    self.truco_usar_arma(self.arma())
+                return
+            pacifismo.avisar(self)
+            return
         if PE.activa(self):
             return CA.atacar(self, PE.actor(self))
         if infancia_activa(self) or espiritu.observador(self) or not self.sis.salud_social.puede_combatir():
@@ -542,50 +552,70 @@ class Combate:
         return bool(self.j.veh) and p.tipo in ("aliado", "perro") and getattr(p, "puesto", None) is None and getattr(p, "espera", None) is None
 
     def _estallar(self, e):
+        if pacifismo.explosivo(self, e):
+            return
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if equipo_especial.estallar(self, e):
             return
-        e = self.truco_explosion(e)
-        if trucos_armas.explosion(self, e):
-            return
+        jugador = equipo_especial.responsabilidad_jugador(e)
+        autor = None
+        if jugador:
+            e = self.truco_explosion(e)
+            if trucos_armas.explosion(self, e):
+                return
+        else:
+            autor = e.get("autor") or equipo_especial.resolver_fuente(self, e.get("autor_id"))
+            if not isinstance(autor, Persona):
+                autor = None
+            if e.get("dano", 0) <= 0:
+                return  # Un efecto especial desconocido no se convierte en granada del jugador.
         j = self.j
         x, y, r = e["x"], e["y"], e["radio"]
         blanco = e.get("sigue")
         if blanco is not None and not blanco.muerto:             # iba contra algo que vuela: estalla arriba, junto a él, y abajo no hace nada
             c = self.son("explosion", xy=(blanco.x, blanco.y), ref=30, maxd=400)
             c.alto = 35.0
-            if not defensa_propia.uso(self, e):
+            if jugador and not defensa_propia.uso(self, e):
                 self.delito(3, tr("uso de explosivos"), siempre=self.mundo.policia and random.random() < 0.5)
-            self.danar_vehiculo(blanco, e["dano"] * 1.3, arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+            self.danar_vehiculo(blanco, e["dano"] * 1.3, arma_jugador=jugador, responsable=jugador, autor=autor,
+                                crecimiento_aplicado=e.get("crecimiento_aplicado", False))
             return
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
         self.sis.alarma_golpes.ruido()
-        self.sv_explosion(x, y, e.get("arma"))
-        __import__("juego.trucos_mundo", fromlist=["x"]).explosion(self, x, y)      # con el truco, prende fuego (trucos_mundo.py)
-        if not defensa_propia.uso(self, e):
-            self.delito(3, tr("uso de explosivos"), siempre=self.mundo.policia and random.random() < 0.5)
+        from . import trucos_mundo
+        if jugador:
+            self.sv_explosion(x, y, e.get("arma"))
+            trucos_mundo.explosion(self, x, y)
+            if not defensa_propia.uso(self, e):
+                self.delito(3, tr("uso de explosivos"), siempre=self.mundo.policia and random.random() < 0.5)
+        elif self.truco("fuego_propagable"):
+            trucos_mundo.prender(self, x, y, tr("el fuego de una explosión"), responsable=False, autor=autor)
         for p in list(self.personas):
             if self._va_contigo(p):                              # va de copiloto: el vehículo le protege, como a ti
                 continue
             if not p.muerto and (p.tipo not in ("aliado", "perro") or self.cfg["fuego_amigo"]):
                 d = p.dist(x, y)
                 if d < r:
-                    self.danar_persona(p, e["dano"] * (1 - 0.6 * d / r), crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+                    dano = e["dano"] * (1 - 0.6 * d / r)
+                    if jugador:
+                        self.danar_persona(p, dano, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+                    else:
+                        self.herir_por_otro(p, dano, autor)
                 elif p.tipo == "civil" and d < 50:
                     self.asustar(p, 12)
         for v in list(self.vehiculos):
             d = v.dist(x, y)
             if not v.muerto and d < r + 2 and not getattr(v, "volando", False):
-                self.danar_vehiculo(v, e["dano"] * 1.3 * (1 - 0.5 * d / (r + 2)), arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+                self.danar_vehiculo(v, e["dano"] * 1.3 * (1 - 0.5 * d / (r + 2)), arma_jugador=jugador,
+                                    responsable=jugador, autor=autor, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
         px, py = self.pos()
         d = math.hypot(px - x, py - y)
         if d < r and not j.veh:
-            self.danar_jugador(e["dano"] * 0.5 * (1 - d / r), (x, y))
+            self.danar_jugador(e["dano"] * 0.5 * (1 - d / r), (x, y), atacante=autor)
 
     def _trato_policia(self):
         """Te han cogido por algo menor: pagar la multa, intentar un soborno o dejarte detener."""
-        from .menus import Menu, Opcion
         j = self.j
         app = self.app
         multa = self.coste_multa()
@@ -691,6 +721,8 @@ class Combate:
 
     # ------------------------------------------------------------------ daños
     def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False, contacto_letal=False):
+        if pacifismo.dano_propio(self):
+            return
         autor_nucleo = getattr(self, "_cm_autor_npc", None) or self.j
         dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if dano <= 0:
@@ -744,6 +776,8 @@ class Combate:
         trucos_robo.antes_de_dano(self, p, dano)                 # antes del daño, salvo si acaba de incorporarse al núcleo
         if not getattr(self, "_riesgo_sin_testigo", False):
             p.activo = True                                      # solo un autor identificado provoca una respuesta contra él
+        if dano > 0 and not defensa and self.cfg["antichauvinismo"]:
+            ataque(self, p)
         p.salud -= dano
         if p.salud <= 0:
             p.muerto = True
@@ -777,7 +811,7 @@ class Combate:
                     self.delito(6 * (1.0 if de_aliado is None else de_aliado), tr("atropello de un agente") if atropello else tr("agresión a un agente"), siempre=True, victima=p)
                 self.decir(tr("Has atropellado a un agente.") if atropello else tr("Policía abatido.") if de_aliado is None else tr("Uno de los tuyos abate a un agente."), canal="combate")
                 if de_aliado is None and not getattr(p, "po_id", None):
-                    self.sup_policia_muerto(p)                   # a veces lleva la placa encima (suplantacion.py, 1.8.4)
+                    self.sup_policia_muerto(p, culpa=not defensa)
             elif getattr(p, "inofensivo", False):                # un muñeco o una diana de prácticas: ni delito, ni botín, ni cuenta
                 self.decir(tr('{nombre}: al suelo.').format(nombre=(p.nombre)), canal="combate")
                 return
@@ -866,6 +900,8 @@ class Combate:
                 break
 
     def danar_vehiculo(self, v, dano, *, arma_jugador=False, responsable=None, autor=None, crecimiento_aplicado=False):
+        if (arma_jugador or responsable is True or autor is self.j) and pacifismo.dano_propio(self):
+            return
         if self.sis.rutinas_vehiculos.no_danar(v, self.j if arma_jugador or responsable is True else autor):
             return
         if (infancia_activa(self) or espiritu.observador(self)) and (arma_jugador or responsable is True or responsable is None and autor is None):
@@ -924,7 +960,8 @@ class Combate:
             v.fuego = self.son("fuego", bucle=True, xy=(v.x, v.y), ref=8, maxd=90)
             if v is self.j.veh:
                 self.decir(tr("¡El vehículo está ardiendo! ¡Pulsa F para salir, va a explotar!"), True)
-        self.sis.agresion_social.al_danar_vehiculo(v)            # el coche de alguien de tu vida social, con esa persona dentro (agresion_social.py)
+        if jugador or responsable is None and autor is None:
+            self.sis.agresion_social.al_danar_vehiculo(v)        # no atribuir el ataque de un tercero por mera proximidad
 
     def explotar(self, v):
         if self.truco_veh_intacto(v):
@@ -943,6 +980,7 @@ class Combate:
         riesgo = A.local(self) or getattr(v, "_world_fire_owner", None) is not None
         origen = A.posicion(self, v) if riesgo else None
         jugador, alcance = A.area_vehiculo(self, v)
+        autor = A.autor_vehiculo(self, v) if not jugador else None
         if jugador and getattr(v, "_rn_causa_jugador", None) is True and not getattr(self, "_riesgo_sin_testigo", False):
             caos.al_explotar(self, v)
         self.son("explosion", xy=(x, y), ref=30, maxd=400)
@@ -960,19 +998,19 @@ class Combate:
                  math.hypot(j.x - x, j.y - y) if not j.veh else j.veh.dist(x, y))
             if d < 11:
                 if j.veh:
-                    self.danar_vehiculo(j.veh, 50 * (1 - d / 11), responsable=jugador, autor=getattr(v, "_rn_autor", None))
+                    self.danar_vehiculo(j.veh, 50 * (1 - d / 11), responsable=jugador, autor=autor)
                 else:
                     self.danar_jugador(15 + 60 * (1 - d / 11), (x, y), causa=getattr(v, "_gp_causa", None))
         for p in list(self.personas):
             if not p.muerto and (A.distancia_area(self, origen, A.posicion(self, p), jugador=jugador, alcance=alcance) if riesgo else p.dist(x, y)) < 8:
                 if not jugador:
-                    self.herir_por_otro(p, 300, getattr(v, "_rn_autor", None))
+                    self.herir_por_otro(p, 300, autor)
                 else:
                     self.danar_persona(p, 300)
         for q in list(getattr(v, "pasajeros", [])):              # los supervivientes del núcleo abandonan el vehículo destruido
             if not q.muerto and not trucos_contacto.protegido(self, q):
                 if not jugador:
-                    self.herir_por_otro(q, max(1, q.salud), getattr(v, "_rn_autor", None))
+                    self.herir_por_otro(q, max(1, q.salud), autor)
                     if not q.muerto and NE.miembro(self, q):
                         v.pasajeros.remove(q)
                         q.x, q.y = x, y

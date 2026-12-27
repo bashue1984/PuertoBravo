@@ -23,7 +23,7 @@ los golpes preparados de golpes.py). Esto añade:
 Solo sin conexión: en un servidor la banda es de jugadores y la lleva el servidor. Los números, las frases, los rangos y
 las sedes están en los datos (data/datos/banda_propia.json) y en el editor de mods.
 """
-from . import contenido
+from . import contenido, tareas_grupo as TG
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 import random
@@ -431,6 +431,8 @@ class BandaPropia:
             if que in ("vigilar", "defender", "proteccion") and bid not in j.territorios:
                 f["tarea"] = ""                                  # ese barrio ya no es tuyo: se queda sin tarea
                 avisos.append(tr('{n} se queda sin tarea: {barrio} ya no es vuestro.').format(n=f["n"], barrio=_barrio_nombre(self, bid)))
+                continue
+            if TG.suspendida(self, que):
                 continue
             if que == "proteccion" and self.prot_factor(bid) <= 0:
                 f["tarea"] = "vigilar:" + bid                    # allí ya no se cobra: lo vigila (proteccion_vecinos.py)

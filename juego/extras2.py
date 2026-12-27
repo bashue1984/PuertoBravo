@@ -1,4 +1,6 @@
 """Segunda ampliación: habilidades, logros, eventos callejeros, encargos repetibles y noticias."""
+from .ajustes import quien_es
+from . import pacifismo
 from .i18n import tr
 from .habilidades_catalogo import HABILIDADES as HABILIDADES
 from . import presente_pausa
@@ -476,6 +478,8 @@ class Extras2:
             "recompensa": {"dinero": 600 + 380 * n}})
 
     def empezar_atraco_banco(self, l, golpe=None):
+        if pacifismo.avisar(self):
+            return False
         caja = self.caja_de_local(l) or {"dinero": random.randint(7000, 13000), "guardias": 5, "busqueda": 4}
         self.atracadas["banco:" + l.id] = self.dia
         self.sis.alarma_golpes.empezar(l)                        # cuánto costará despistar a la policía con este botín (alarma_golpes.py)
@@ -631,7 +635,6 @@ class Extras2:
         self.j.stats["victorias_club"] = self.j.stats.get("victorias_club", 0) + 1
         partes = []
         if c.get("frases"):
-            from .ajustes import quien_es
             partes.append(quien_es(random.choice(c["frases"]).replace("{n}", str(self.j.stats.get(c.get("id") or "boxeo", 0)))))
         forma = num(c.get("forma"), 2)
         if forma > 0 and hasattr(self, "vp_cuerpo_activo") and self.vp_cuerpo_activo():

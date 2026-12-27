@@ -12,6 +12,7 @@ capacidad de delitos.
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección vigilancia_fondo).
 """
+from . import pacifismo
 from .i18n import tr
 import math
 import random
@@ -205,6 +206,8 @@ class Vigilancia:
         self.vg_bajar(AJ("baja_quieto") if quieto else AJ("baja_dia"))
 
     def vg_sobornar(self):
+        if pacifismo.avisar(self):
+            return False
         if not self.pagar(AJ.entero("soborno_euros")):
             return False
         if random.random() * 100 < AJ("soborno_ok"):

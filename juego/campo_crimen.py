@@ -23,6 +23,7 @@ En el menú de tu granja (menus_granja.py), y los golpes por tu cuenta en la coo
 (el fraude al seguro, nunca). Los números, las frases, los encargos de sabotaje y los golpes, en evolucion.json (ajuste
 «campo_crimen», «sabotajes_campo» y «delitos_campo»), con el editor. Subsistema p.sis.campo_crimen; el estado en j.campo_crimen (estado_campo_crimen.py).
 """
+from . import pacifismo
 import random
 
 from . import campo_lances as L
@@ -165,6 +166,8 @@ class CampoCrimen(Subsistema):
 
     def sobornar(self, azar=AZAR):
         """Caro, de tarde en tarde y con riesgo: si no lo acepta, además es soborno. Se paga en mano, primero con el dinero negro."""
+        if pacifismo.avisar(self.p):
+            return ""
         i = self.inspeccion()
         if not i:
             return tr("No hay ningún inspector al que sobornar.")
@@ -187,6 +190,8 @@ class CampoCrimen(Subsistema):
 
     # ------------------------------------------------------------------ la protección y los sabotajes
     def proteccion(self, azar=AZAR):
+        if pacifismo.avisar(self.p):
+            return ""
         if not self._listo("proteccion", AJ("proteccion_cada")):
             return tr("Ya has pasado esta semana por los huertos.")
         self._marcar("proteccion")
@@ -206,6 +211,8 @@ class CampoCrimen(Subsistema):
 
     def sabotaje(self, s, azar=AZAR):
         """Un encargo de sabotaje de los datos: lo que paga, lo fuertes que son los que vigilan y lo que te cae si te pillan."""
+        if pacifismo.avisar(self.p):
+            return ""
         if not self._listo("sabotaje", AJ("sabotaje_cada")):
             return tr("Después del último encargo la comarca está revuelta. Espera unos días.")
         self._marcar("sabotaje")
@@ -236,6 +243,8 @@ class CampoCrimen(Subsistema):
 
     def golpe(self, g, azar=AZAR):
         """Un golpe del campo de los datos: si sale bien, dinero negro; si te pillan, la multa del banco, la denuncia y el antecedente."""
+        if pacifismo.avisar(self.p):
+            return ""
         motivo = self.golpe_motivo(g)
         if motivo:
             self.p.app.son("error")
@@ -307,6 +316,8 @@ class CampoCrimen(Subsistema):
         return fraude_seguro.AJ(g + "_pillado") if g in ("suave", "realista") else 1.0
 
     def fraude_seguro(self, azar=AZAR):
+        if pacifismo.avisar(self.p):
+            return ""
         motivo = self.fraude_motivo()
         if motivo:
             return motivo
@@ -328,6 +339,8 @@ class CampoCrimen(Subsistema):
 
     def ayuda_inflada(self, azar=AZAR):
         """La ayuda de la temporada declarando más ganado del que tienes. Puede caer una inspección."""
+        if pacifismo.avisar(self.p):
+            return ""
         g = self.p.sis.ganaderia
         if g.ayuda_pedida():
             return tr("La ayuda de esta temporada ya la has pedido.")
@@ -347,6 +360,8 @@ class CampoCrimen(Subsistema):
 
     # ------------------------------------------------------------------ los anabolizantes
     def engordar(self, ident):
+        if pacifismo.avisar(self.p):
+            return ""
         g = self.p.sis.ganaderia
         sp = G.especie(ident)
         if sp is None or not g.adultos(ident):
@@ -389,6 +404,8 @@ class CampoCrimen(Subsistema):
         return ""
 
     def lavar(self, azar=AZAR):
+        if pacifismo.avisar(self.p):
+            return ""
         motivo = self.lavado_motivo()
         if motivo:
             return motivo

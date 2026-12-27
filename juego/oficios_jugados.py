@@ -11,6 +11,7 @@ Todo lo de cada oficio (sitios, requisitos, paga, casos, respuestas y lo que pas
 sección oficios_jugados, y en el editor. Opción «Oficios que se juegan» (Opciones, Vida, reputación y consecuencias): sí
 o no. Solo sin conexión. Subsistema p.sis.oficios; lo de cada oficio, en j.oficios_jugados (estado_evolucion.py).
 """
+from . import pacifismo
 import random
 
 from . import contenido, areas_servicio
@@ -145,6 +146,8 @@ class OficiosJugados(Subsistema):
         p = self.p
         if areas_servicio.es_oficio(p, o):
             return areas_servicio.jornada(p, o)
+        if o.get("turbio") and pacifismo.avisar(p):
+            return
         motivo = self.motivo(o)
         if motivo:
             p.app.son("error")

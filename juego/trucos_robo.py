@@ -9,7 +9,7 @@ from .i18n import tr
 from .trucos_ajustes import AJ
 from . import mochila, espiritu_estado as espiritu, seleccion_robo
 from . import defensa_propia
-from . import trucos_contacto
+from . import trucos_contacto, pacifismo
 
 
 def local(p):
@@ -105,7 +105,7 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
-    if NE.estate(p, q):
+    if pacifismo.activo(p) or NE.estate(p, q):
         return False
     if not local(p) or espiritu.observador(p):
         return False
@@ -256,6 +256,8 @@ def guantera(p, v):
 
 def vehiculo(p, v, manual=False):
     """No vende ni valora el vehículo; usa su guantera, sacas y personas reales."""
+    if pacifismo.activo(p):
+        return False
     if not local(p) or espiritu.observador(p) or not vehiculo_presente(p, v) or p.sis.rutinas_vehiculos.protegido(v):
         return False
     v.tr_vehiculo_registrado = True

@@ -11,6 +11,7 @@ hospital, el autobús de la estación. Al subir con la F:
 El coche patrulla va aparte, con el oficio de policía (agente.py). Opción «Llaves de los vehículos de tus negocios y de los
 servicios» (Opciones, Movimiento y conducción). Las frases, con las de novatos.py. Subsistema p.sis.vehiculo_puerta."""
 from .i18n import tr
+from . import pacifismo
 from .menus import Menu, Opcion
 from .novatos import AJ
 from .subsistemas import Subsistema, registrar
@@ -83,6 +84,8 @@ class VehiculoPuerta(Subsistema):
             p.coger_vehiculo_oficio(l)
 
         def robar():
+            if pacifismo.avisar(p):
+                return
             app.cerrar(m)
             self._robar = [x for x in self._robar if not x.muerto][-8:] + [v]
             p.entrar_salir()

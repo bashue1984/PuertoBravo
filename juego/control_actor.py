@@ -4,6 +4,7 @@ import random
 
 import pygame
 
+from . import pacifismo
 from . import equipo_especial, necesidades_npc as N, justicia_npc as J, nucleo_combate as NC
 from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE, nucleo_estado as NE
 from .ajustes import Ajustes
@@ -80,6 +81,10 @@ def seleccionar(p, q):
 
 
 def atacar(p, q, objetivo=None, automatico=False):
+    if pacifismo.activo(p) and (not automatico or PE.dirigido(p, q)):
+        if not automatico:
+            pacifismo.avisar(p)
+        return False
     if PE.controlado(p, q) and not PE.dirigido(p, q) and not automatico:
         return False
     e = estado(q)

@@ -26,6 +26,7 @@ rutas, las bandas que piden armas y las opciones de la discoteca están en los d
 encargos_exportacion, contrabando, rutas_contrabando, taller_armas, pedidos_armas, discoteca y discoteca_opciones).
 """
 from .i18n import tr
+from . import pacifismo
 from . import negocio_legalidad as NL
 import math
 import random
@@ -217,6 +218,13 @@ class Imperio:
             return tr("En un servidor en línea no hay negocios del crimen: el dinero lo arbitra el servidor.")
         return ""
 
+    def _imp_motivo_ilegal(self, l):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
+        if NL.legalizado(self, l):
+            return tr("Esta actividad no está disponible en un negocio legítimo.")
+        return ""
+
     def imp_tuyo(self, l):
         return l is not None and (l.id in self.imp()["locales"] or produccion_anexos.anexo_armas(self, l))
 
@@ -273,8 +281,8 @@ class Imperio:
         """Pasar dinero negro por la caja de un negocio tuyo del crimen: facturas de exportación, ventas del almacén, encargos
         del taller o la caja de la discoteca. Sale limpio, menos la comisión, hasta un tope al día, y alguna vez llama la
         atención de Hacienda. Devuelve (euros blanqueados, texto)."""
-        if NL.legalizado(self, l):
-            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return 0, motivo
         if not self.blanqueo_activo():
             return 0, tr("Ahora no hace falta: el dinero negro solo pesa con el nivel de consecuencias y los impuestos activados, en Opciones.")
         j = self.j
@@ -344,8 +352,8 @@ class Imperio:
 
     def exp_meter(self, l, modelo, estado, nombre=None):
         """Guarda un coche en la nave para su pedido. Devuelve (hecho, texto)."""
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         e = self.exp()
         pedido = self.exp_pedido_de(modelo)
         mo = self.modelos.get(modelo) or {"nombre": modelo}
@@ -378,8 +386,8 @@ class Imperio:
 
     def exp_buscar(self, l, pedido):
         """Un encargo para llenar el pedido: el coche aparece aparcado en algún sitio; se roba y se trae a la nave, entero."""
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
         mo = self.modelos.get(pedido["modelo"])
@@ -429,8 +437,8 @@ class Imperio:
 
     def exp_embarcar(self, l, soborno=False):
         """Embarca los coches de la nave en el carguero. Devuelve (hecho, texto)."""
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         e = self.exp()
         if self.imp_precintado(l):
             return False, AJ_EXP.frase("frases_precinto", dias=_dias(self.imp_precintado(l)))
@@ -501,8 +509,8 @@ class Imperio:
 
     def con_empezar(self, l, r):
         """Sale a por la carga de una ruta. Devuelve (hecho, texto)."""
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         c = self.con()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
@@ -540,8 +548,8 @@ class Imperio:
         return True, ""
 
     def con_vender(self, l, n):
-        if NL.legalizado(self, l):
-            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return 0, motivo
         c = self.con()
         k = min(int(n), int(c["cajas"]))
         if k <= 0:
@@ -685,8 +693,8 @@ class Imperio:
         return self.imp()["armas"]
 
     def arm_material(self, n, l=None):
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         a = self.arm()
         n = min(int(n), AJ_ARM.entero("material_tope") - int(a["material"]))
         if n <= 0:
@@ -718,8 +726,8 @@ class Imperio:
 
     def arm_entregar(self, l, pedido):
         """Lleva un pedido a la banda que lo pidió. A veces es una trampa; a veces, la policía estaba avisada."""
-        if NL.legalizado(self, l):
-            return False, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return False, motivo
         a = self.arm()
         if self.mision or self.trabajo:
             return False, tr("Termina antes lo que tienes entre manos.")
@@ -762,8 +770,8 @@ class Imperio:
 
     def arm_vender_suelto(self, l=None):
         """Vender unas pocas a compradores sueltos: menos dinero y más ruido. En un servidor, a otros jugadores se les da en mano."""
-        if NL.legalizado(self, l):
-            return 0, tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return 0, motivo
         if self.en_servidor:
             return 0, tr("En un servidor en línea las armas que vendas a otro jugador se le dan en mano, desde el menú de los jugadores que tienes cerca, y que te pague con dinero.")
         a = self.arm()
@@ -856,8 +864,8 @@ class Imperio:
 
     def disco_sotano(self, l, que, n):
         """Bajar al sótano cajas del almacén o armas del taller (n positivo) o subirlas (n negativo). Devuelve el texto."""
-        if NL.legalizado(self, l):
-            return tr("Esta actividad no está disponible en un negocio legítimo.")
+        if motivo := self._imp_motivo_ilegal(l):
+            return motivo
         d = self.disco(l)
         fuente = self.con() if que == "cajas" else self.arm()
         campo_fuente = "cajas" if que == "cajas" else "armas"
@@ -875,6 +883,8 @@ class Imperio:
 
     def _disco_noche(self, l):
         """Una noche de la discoteca: fama, gente, incidentes y caja. Lo que da de más (o de menos) se suma a lo del negocio."""
+        if pacifismo.activo(self) and NL.criminal(self, l):
+            return []
         d = self.disco(l)
         dj, seg, mus = opcion_disco(d["dj"]), opcion_disco(d["seg"]), opcion_disco(d["musica"])
         promo = opcion_disco(d["promo"]) if int(d.get("promo_hasta", -1)) >= self.dia else None
@@ -964,7 +974,7 @@ class Imperio:
 
     def _arm_noche(self, l):
         """Una noche real de un taller propio; reutilizada al liquidar la ausencia."""
-        if NL.legalizado(self, l) or not produccion_anexos.lugar_armas(self, l):
+        if pacifismo.activo(self) or NL.legalizado(self, l) or not produccion_anexos.lugar_armas(self, l):
             return []
         arm, avisos = self.arm(), []
         if self.imp_precintado(l):
@@ -1007,6 +1017,8 @@ class Imperio:
     def sabotear_camion(self, l, empresa):
         """Sabotear un camión de una empresa de la bolsa: o se le persigue y se le destroza en ruta, o se le cortan los frenos
         aparcado junto a uno de sus locales. Si sale bien, sus acciones caen, y alguien de la competencia te paga algo."""
+        if pacifismo.activo(self):
+            return False, tr(pacifismo.MOTIVO)
         if self.imp_motivo():
             return False, self.imp_motivo()
         if self.mision or self.trabajo or self.guerra:
@@ -1049,6 +1061,8 @@ class Imperio:
 
     def destrozar_local(self, l):
         """Destrozar un local de una empresa de la bolsa: cristales rotos, la alarma, la policía, y sus acciones caen."""
+        if pacifismo.activo(self):
+            return False, tr(pacifismo.MOTIVO)
         if self.imp_motivo():
             return False, self.imp_motivo()
         if self.de_servicio():

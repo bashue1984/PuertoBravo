@@ -2,7 +2,7 @@
 nuevas, cómo funciona y disolverla. Todo sale de Territorios, Tu banda, en el móvil. La mecánica está en banda_propia.py."""
 from .i18n import tr
 
-from . import banda_propia as BP
+from . import banda_propia as BP, tareas_grupo as TG
 
 
 def _decir(p, texto, error=False):
@@ -65,7 +65,7 @@ def opciones_banda(p, Menu, Opcion, refrescar):
 
 def _opciones_foro(p, Opcion, refrescar=None):
     """Tareas a varios a la vez (tareas_grupo.py) y prestar un vehículo a uno de los tuyos (prestamo_vehiculos.py), con sus opciones."""
-    from . import prestamo_vehiculos as PV, tareas_grupo as TG
+    from . import prestamo_vehiculos as PV
     ops = []
     if TG.activo(p):
         ops.append(Opcion(tr("Tareas, a varios a la vez"), lambda: TG.menu_tareas(p, refrescar),
@@ -291,7 +291,7 @@ def opciones_tarea(p, f, Opcion, poner):
         g = base(t, texto)
 
         def h():
-            if t != "acompanar":
+            if t != "acompanar" and not TG.suspendida(p, t):
                 for e in [e for e in p.personas if getattr(e, "de_banda", False) and getattr(e, "bid", None) == f["id"]]:
                     p.personas.remove(e)
             g()

@@ -9,6 +9,7 @@ Las teclas de dentro son las de las demás pantallas del juego, así que con el 
 las flechas, Intro, Escape, Tabulador, la N, la D y F1. Están en la ayuda (ayuda.TECLAS_OCIO) y F1 las dice dentro.
 Los números, las frases y el contenido salen de ocio.py, que los lee de los datos.
 """
+from . import pacifismo
 from . import azar_comun, contenido
 from .i18n import tr
 from . import alivio_actividades as AA
@@ -1320,18 +1321,21 @@ class Caza(JuegoSonoro):
             self.son("sin_balas")
             self.decir(tr("No te quedan disparos."), True)
             return
+        vivos = [a for a in self.animales if abs(self._rel(a)) <= 30]
+        a = min(vivos, key=lambda x: abs(self._rel(x)), default=None)
+        if a and pacifismo.activo(self.p) and self.p.sis.caza_mayor.falta(a["presa"]):
+            pacifismo.avisar(self.p)
+            return
         self._gastar()
         arma = self.p.armas_d.get(self.ctx["arma"]) if hasattr(self.p, "armas_d") else None
         self.son((arma or {}).get("sonido", "disparo_escopeta"), vol=0.8)
-        vivos = [a for a in self.animales if abs(self._rel(a)) <= 30]
-        if not vivos:
+        if a is None:
             for a in list(self.animales):
                 if self.rng.random() < 0.7:
                     self.animales.remove(a)
             self.ultimo = None
             self.decir(tr("Disparas a nada: el estruendo espanta todo lo que había cerca. Te quedan {c}.").format(c=self._cartuchos_txt()), True)
             return
-        a = min(vivos, key=lambda x: abs(self._rel(x)))
         pr = a["presa"]
         alcance = float((arma or {}).get("alcance", 60)) * 2.0
         limpio = ocio.calidad(self._rel(a) / 90.0, self._tol() / 90.0) * max(0.0, 1.0 - a["dist"] / max(20.0, alcance))      # lo centrado y lo cerca del tiro

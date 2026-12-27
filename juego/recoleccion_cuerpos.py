@@ -6,34 +6,72 @@ from . import alivio_actividades as AA, estres_personas as EP
 from .menus import Menu, Opcion
 from .entidades import Persona
 from . import equipo_especial as E, necesidades_npc as N, trucos_armas as A, nucleo_estado as NE
+from . import noqueo, posesion_estado as PE, pacifismo
 
 ORGANOS = "organos_recolectados"
 CARNE = "carne_recolectada"
 PRECIO_ORGANO = 1000
 
 
+def todo_el_mapa(p):
+    return E.local(p) and p.truco("recoger_todo")
+
+
+def titulo(p):
+    return tr("Todos los caídos del mapa") if todo_el_mapa(p) else tr("Cuerpos cercanos")
+
+
+def ayuda_mapa():
+    return tr("Con Recoger todo, consulta a las personas fallecidas o incapacitadas en el mapa actual sin desplazarte. La recolección requiere confirmación, es letal si viven y no se puede repetir.")
+
+
 def actores(p):
-    vistos=set()
-    for q in list(p.personas)+[q for v in p.vehiculos for q in getattr(v,"pasajeros",())]:
-        if isinstance(q,Persona) and id(q) not in vistos and all(getattr(q,k,None) is None for k in ("po_id","pe_id","id_red")):
-            vistos.add(id(q))
-            yield q
+    """Solo cuerpos de la escena activa. Un pasajero también puede estar en personas."""
+    vistos = set()
+    mapa = p.mundo.id
+    personas = list(p.personas)
+    for v in p.vehiculos:
+        pasajeros = getattr(v, "pasajeros", ())
+        if getattr(v, "mapa", mapa) != mapa or getattr(v, "id_red", None) is not None:
+            vistos.update(id(q) for q in pasajeros)
+        elif getattr(p.mundo, "tipo", "") != "interior":
+            personas.extend(pasajeros)
+    for q in personas:
+        if (not isinstance(q, Persona) or id(q) in vistos or getattr(q, "mapa", mapa) != mapa
+                or any(getattr(q, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
+            continue
+        vistos.add(id(q))
+        yield q
+
+
+def _caido(p, q, mapa):
+    if not (q.muerto or noqueo.fuera_de_combate(q) or E.incapacitado(p, q) or getattr(q, "t_gas", 0) > 0):
+        return False
+    # Los interiores son mapas propios. Nunca se trata la puerta como si fuera su ocupante.
+    if (N.oculto(p, q) or getattr(q, "desaparecido", False) or q is p.j or PE.controlado(p, q)
+            or q.tipo in ("jugador", "aliado", "perro", "perro_policia") or getattr(q, "de_banda", False)
+            or (getattr(p.j, "banda_nombre", "") and getattr(q, "banda", "") == p.j.banda_nombre)
+            or getattr(q, "inofensivo", False) or getattr(q, "deportivo", False) or NE.estate(p, q)):
+        return False
+    return mapa or A.distancia(p, q) <= 3.5
 
 
 def valido(p, q):
-    return (E.local(p) and not NE.estate(p, q) and q in actores(p) and not N.oculto(p,q)
-            and q.tipo not in ("perro","perro_policia") and not getattr(q,"inofensivo",False)
-            and not getattr(q,"deportivo",False) and A.distancia(p,q) <= 3.5
-            and (q.muerto or E.incapacitado(p,q) or getattr(q,"t_gas",0)>0))
+    return (E.local(p) and p.app.partida is p and any(q is a for a in actores(p))
+            and _caido(p, q, todo_el_mapa(p)))
 
 
 def tomado(p, q):
-    token = E.estado(q).get("id_cuerpo")
-    cuerpos = E.estado(p.j).get("cuerpos", [])
+    equipo = getattr(q, "equipo_especial", None)
+    registro = getattr(p.j, "equipo_especial", None)
+    token = equipo.get("id_cuerpo") if isinstance(equipo, dict) else None
+    cuerpos = registro.get("cuerpos", []) if isinstance(registro, dict) else []
     return bool(getattr(q,"cuerpo_recolectado",False) or token and isinstance(cuerpos,list) and token in cuerpos)
 
 
 def recoger(p, q):
+    if pacifismo.avisar(p):
+        return False
     if not valido(p,q) or tomado(p,q):
         return False
     alivio = AA.preparar(p)
@@ -44,7 +82,7 @@ def recoger(p, q):
             p.danar_persona(q,max(1.,q.salud))
         finally:
             p._cosechando = previo
-        if not q.muerto:
+        if not q.muerto or tomado(p, q) or NE.estate(p, q):
             return False
     token = E.estado(q).setdefault("id_cuerpo",str(uuid.uuid4()))
     q.cuerpo_recolectado = True
@@ -61,33 +99,50 @@ def recoger(p, q):
     return True
 
 
-def _en_sitio(p, escena, accion):
-    if not E.local(p) or p.app.partida is not p:
+def _sitio(p):
+    escena = getattr(p, "_combate_interior", None)
+    return p.j, PE.firma(p), escena, escena.mundo if escena is not None else p.mundo
+
+
+def _en_sitio(p, sitio, accion):
+    jugador, firma, escena, mundo = sitio
+    if (not E.local(p) or p.app.partida is not p or p.j is not jugador or PE.firma(p) != firma
+            or getattr(p, "_combate_interior", None) is not escena):
         return False
     if escena is not None:
-        if escena is not getattr(p,"_combate_interior",None) or escena.terminada or escena not in p.app.pila:
+        if (escena.mundo is not mundo or escena.terminada or escena not in p.app.pila
+                or not escena.control_valido() or p.mundo not in (mundo, mundo.origen)):
             return False
         with escena.contexto():
             return accion()
-    if getattr(p,"_combate_interior",None) is not None:
+    if p.mundo is not mundo:
         return False
     return accion()
 
 
-def confirmar(p,q):
-    escena=getattr(p,"_combate_interior",None)
-    return _en_sitio(p,escena,lambda:_confirmar(p,q,escena))
+def confirmar(p, q):
+    sitio = _sitio(p)
+    return _en_sitio(p, sitio, lambda: _confirmar(p, q, sitio))
 
 
-def _confirmar(p,q,escena):
+def _confirmar(p, q, sitio, lista=None):
+    if pacifismo.avisar(p):
+        return False
     if not valido(p,q) or tomado(p,q):
         p.app.son("error")
         return
     p.objetivo=q
+
     def si():
-        if m in p.app.pila:
-            p.app.cerrar(m)
-        _en_sitio(p,escena,lambda:recoger(p,q))
+        if not p.app.pila or p.app.pila[-1] is not m:
+            return
+        p.app.cerrar(m)
+        if lista is not None and (not p.app.pila or p.app.pila[-1] is not lista):
+            return
+        _en_sitio(p, sitio, lambda: recoger(p, q))
+        if lista is not None and p.app.pila and p.app.pila[-1] is lista:
+            lista.refrescar(False)
+
     m=Menu(p.app,tr("¿Recolectar de {nombre}? Si sigue vivo, esta acción lo mata.").format(nombre=q.nombre),[
         Opcion(tr("No, volver"),lambda:p.app.cerrar(m),ayuda=tr("No cambias el cuerpo ni recibes objetos.")),
         Opcion(tr("Sí, recolectar una sola vez"),si,ayuda=tr("Acción abstracta e irreversible sobre esta persona real. Si vive, causa su muerte por los mecanismos normales. Entrega una unidad de órganos y una de carne; nunca se repite con el mismo cuerpo."))])
@@ -95,13 +150,29 @@ def _confirmar(p,q,escena):
 
 
 def menu(p):
-    escena=getattr(p,"_combate_interior",None)
+    sitio = _sitio(p)
+
+    def elegir(q):
+        if p.app.pila and p.app.pila[-1] is m:
+            _en_sitio(p, sitio, lambda: _confirmar(p, q, sitio, m))
+
     def opciones():
-        filas=[Opcion(tr("{nombre}: {estado}").format(nombre=q.nombre,estado=tr("fallecido") if q.muerto else tr("incapacitado")),
-                      lambda q=q:_en_sitio(p,escena,lambda:confirmar(p,q)),ayuda=tr("Selecciona a esta persona real, caída y a menos de tres metros y medio. Intro pide confirmación antes de recolectar."))
-               for q in actores(p) if valido(p,q) and not tomado(p,q)]
-        return filas or [Opcion(tr("No hay cuerpos disponibles cerca"),ayuda=tr("Solo aparecen personas reales fallecidas o incapacitadas que todavía no se han recolectado. No se crean víctimas ni objetos al abrir este menú."))]
-    p.app.abrir(Menu(p.app,tr("Cuerpos cercanos"),lambda:_en_sitio(p,escena,opciones) or []))
+        mapa = todo_el_mapa(p)
+        ayuda = ayuda_mapa() if mapa else tr("Selecciona a esta persona real, caída y a menos de tres metros y medio. Intro pide confirmación antes de recolectar.")
+        filas = []
+        for q in actores(p):
+            if not _caido(p, q, mapa) or tomado(p, q):
+                continue
+            texto = tr("{nombre}: {estado}").format(nombre=q.nombre, estado=tr("fallecido") if q.muerto else tr("incapacitado"))
+            if mapa:
+                x, y, _ = A.posicion(p, q)
+                texto = p.situar(x, y, texto)
+            filas.append(Opcion(texto, lambda q=q: elegir(q), ayuda=ayuda))
+        vacio = tr("No hay cuerpos disponibles en este mapa") if mapa else tr("No hay cuerpos disponibles cerca")
+        return filas or [Opcion(vacio, ayuda=tr("Solo aparecen personas reales fallecidas o incapacitadas que todavía no se han recolectado. No se crean víctimas ni objetos al abrir este menú."))]
+
+    m = Menu(p.app, lambda: titulo(p), lambda: _en_sitio(p, sitio, opciones) or [])
+    p.app.abrir(m)
 
 
 def comer(p):
@@ -122,6 +193,8 @@ def opcion_comida(p):
 
 
 def vender(p):
+    if pacifismo.avisar(p):
+        return False
     if not E.local(p) or not p.cfg["mercado_negro"] or p.j.objetos.get(ORGANOS,0)<=0:
         return False
     p.j.objetos[ORGANOS]-=1

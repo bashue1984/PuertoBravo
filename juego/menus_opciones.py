@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos
+from . import pacifismo, esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, proteccion_piezas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, contrabando_pesado, parque_rampas, piloto_vehiculos, palmares, torre      # carreteras, tráileres y su contrabando, piloto en todo, parque de rampas, palmarés y la radio con la torre
 from . import llamar_encargado, banda_encargos, proteccion_vecinos      # llamar a tus encargados; los encargos de tu banda; lo que hacen los vecinos según lo que cobras
@@ -722,6 +722,7 @@ def opciones(app, abrir=True, construir=False):
                        "diciendo desde dónde, además se dice hacia dónde está quien te apunta, como mucho cada pocos segundos; con solo los golpes, solo el silbido; con no, nada y no se puede esquivar. "
                        "Los segundos, en el editor de mods. Al cambiarlo se oye una muestra."),
                     muestra=lambda: cfg["avisos_amenaza"] != "no" and app.mez.sonar("tono_golpe", cat="interfaz", vol=0.7)),
+            *pacifismo.opciones(app, si_no),
             si_no("invulnerable", tr("Asistencia: no recibir daño"), tr("Para explorar sin preocuparte de nada.")),
             si_no("sin_policia", tr("Asistencia: sin policía"), tr("Los delitos no cuentan y nadie te persigue.")),
             si_no("aviso_acierto", tr("Aviso al dar en el blanco"), tr("Cada vez que aciertas a un enemigo o a un vehículo suena un toque agudo y el mando da un golpe corto. Al fijar un objetivo con la Q, el mando también avisa."),

@@ -1,4 +1,5 @@
 """Actividades libres: pesca, atracos a peatones, guardaespaldas, sirenas y lotería."""
+from . import pacifismo
 from .i18n import tr
 from . import nucleo_estado as NE, nucleo_combate as NC
 from . import alivio_actividades as AA
@@ -130,6 +131,8 @@ class Extras:
 
     # ------------------------------------------------------ atracar peatones
     def atracar_peaton(self):
+        if pacifismo.avisar(self):
+            return
         if trucos_robo.objetivo(self):                          # el truco usa exactamente a la persona fijada con Q
             return
         j = self.j
@@ -247,6 +250,12 @@ class Extras:
         self.son(sonido, xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
         factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
         if random.random() < acierto * necesidades_npc.punteria_total(self, a):
+            # Las órdenes de ataque y el reparto específico contra la policía
+            # conservan su tratamiento. El fuego autónomo es de quien dispara.
+            if factor is None and equipo_especial.local(self) and getattr(self, "orden_aliados", "") != "atacar":
+                if not self.se_rinde_con(e, dano):
+                    self.herir_por_otro(e, dano, a)
+                return
             self._dano_aliado = factor
             autor_anterior = getattr(self, "_cm_autor_npc", None)
             self._cm_autor_npc = a

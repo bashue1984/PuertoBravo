@@ -12,6 +12,7 @@ igual que cualquier menú. La tarea de cada uno sigue pudiéndose cambiar desde 
 Las frases están en data/datos/foro_banda.json (tareas_grupo); la mecánica de cada tarea, en banda_propia.py, capo.py y
 prestamo_vehiculos.py.
 """
+from . import pacifismo
 from .i18n import tr
 
 from .ajustes import Ajustes
@@ -27,6 +28,12 @@ ORDENES = ("rango", "nombre", "lealtad", "tarea")
 
 def activo(p):
     return bool(p.cfg["tareas_en_grupo"])
+
+
+def suspendida(p, tarea):
+    """En modo pacifista no se encarga un delito a otro ni se repite una orden anterior."""
+    tipo = str(tarea or "").partition(":")[0]
+    return tipo in ("robar", "cobrar", "proteccion", "venganza", "carteles", "vender", "cocinar", "prestamo") and pacifismo.activo(p)
 
 
 def _filtro_txt(fl):
@@ -86,6 +93,8 @@ def aplicar(p, fichas, tarea):
     """Pone la tarea a todos esos (o se la quita, con tarea vacía). Devuelve la frase."""
     if not fichas:
         return ""
+    if suspendida(p, tarea):
+        return tr(pacifismo.MOTIVO)
     if tarea.startswith("prestamo:"):
         from . import prestamo_vehiculos as PV
         return PV.prestar_varios(p, fichas, tarea.split(":", 1)[1])

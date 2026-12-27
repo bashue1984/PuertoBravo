@@ -20,6 +20,7 @@ from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import negocio_legalidad as NL
 from . import direccion_negocios as DN
 from .i18n import tr
+from . import pacifismo
 from .comercio_catalogo import gestionado
 import random
 
@@ -283,6 +284,8 @@ def _estado_nuevo(p, l, como):
 
 def tomar(p, l, como, elegir=True):
     """El local pasa a ser tuyo. Trae sus consecuencias y te pregunta qué haces con él. Devuelve el estado."""
+    if como != "sin_dueno" and pacifismo.avisar(p):
+        return None
     e = _estado_nuevo(p, l, como)
     p.j.locales[l.id] = e
     p.j.stats["locales_tomados"] = p.j.stats.get("locales_tomados", 0) + 1
@@ -295,7 +298,9 @@ def tomar(p, l, como, elegir=True):
         p.hon_sospechar(AJ("sospecha_fuerza"))
     elif como == "deuda":
         p.cambiar_ciudadania(-AJ("prestigio_deuda"))
-    if elegir:
+    if pacifismo.activo(p):
+        cambiar_modo(p, l, "propio")
+    elif elegir:
         elegir_modo(p, l, antes=frase)                           # se dice delante de la pregunta, sin que la corte
     else:
         p.decir(frase, True)
@@ -318,6 +323,8 @@ def elegir_modo(p, l, antes=None):
 
     def poner(modo):
         def f():
+            if modo == "tributo" and pacifismo.avisar(p):
+                return
             e["modo"] = modo                                     # antes de cerrar: así al cerrar no se pone el tributo
             app.cerrar(m)
             cambiar_modo(p, l, modo)
@@ -334,6 +341,8 @@ def elegir_modo(p, l, antes=None):
 
 
 def cambiar_modo(p, l, modo):
+    if modo == "tributo" and pacifismo.avisar(p):
+        return
     e = estado(p, l)
     if not e or modo not in MODOS or e.get("sucesion") and modo != "propio":
         return
@@ -371,6 +380,8 @@ def prob_amenaza(p):
 
 def amenazar(p, l, rng=random):
     """Le explicas al dueño cómo van a ser las cosas. Si sale mal, llama a la policía y no te deja volver en unos días."""
+    if pacifismo.avisar(p):
+        return None
     if rng.random() * 100 < prob_amenaza(p):
         return tomar(p, l, "amenaza")
     e = p.j.locales.setdefault(l.id, {"modo": ""})
@@ -391,6 +402,8 @@ def coste_deuda(p, l):
 
 def comprar_deuda(p, l):
     """Compras sus deudas y le pones los papeles delante: no puede pagarte. Es lo más limpio."""
+    if pacifismo.avisar(p):
+        return None
     if not p.pagar_sin_fiar(coste_deuda(p, l)):
         return None
     return tomar(p, l, "deuda")
@@ -398,6 +411,8 @@ def comprar_deuda(p, l):
 
 def investigar(p, l, rng=random):
     """Pagas a alguien para que averigüe qué esconde el dueño. Lleva unas horas."""
+    if pacifismo.avisar(p):
+        return
     e = p.j.locales.setdefault(l.id, {"modo": ""})
     if e.get("secreto"):
         p.decir(tr("Ya sabes lo que esconde {dueno}.").format(dueno=dueno_de(p, l)), True)
@@ -420,6 +435,8 @@ def investigar(p, l, rng=random):
 
 
 def chantajear(p, l, rng=random):
+    if pacifismo.avisar(p):
+        return None
     e = p.j.locales.get(l.id) or {}
     if not e.get("secreto"):
         p.app.son("error")
@@ -533,6 +550,8 @@ def dia(p, rng=random):
             e.pop("oferta", None)
             e["dano"] = AJ.entero("sabotaje_dias")
             p.decir(_frase(AJ, "frases_sabotaje", rng, **kw))
+        if pacifismo.activo(p) and (e["modo"] == "tributo" or NL.criminal(p, l)):
+            continue
         n = ingreso(p, l, e)
         if e["modo"] == "propio":
             n = int(n * p.sis.clientela.factor(l))               # lo que se ha vendido de verdad hoy (clientela.py, 1.8.6)
@@ -566,6 +585,8 @@ def dia(p, rng=random):
 
 
 def _blanquear(p, l, e, rng):
+    if pacifismo.activo(p):
+        return
     if not p.hon_nivel():
         return
     h = p.hon()
@@ -691,6 +712,8 @@ def esconderse(p, l, rng=random):
 
 
 def guardar_alijo(p, l):
+    if pacifismo.avisar(p):
+        return
     e = estado(p, l)
     j = p.j
     a = e.setdefault("alijo", {})
@@ -800,6 +823,8 @@ def tapadera(p, l):
     if NL.legalizado(p, l):
         return
     e = estado(p, l)
+    if not e.get("tapadera") and pacifismo.avisar(p):
+        return
     e["tapadera"] = not e.get("tapadera")
     p.decir(tr("{local} hace de tapadera: cada medianoche pasa por su caja hasta {tope} euros de tu dinero sin justificar, con una comisión del {com} por ciento. Hay un riesgo pequeño de que Hacienda lo note.").format(
         local=l.nombre, tope=int(AJ("blanqueo_tope") * int(e.get("nivel", 1))), com=AJ.entero("blanqueo_comision")) if e["tapadera"] else tr("{local} vuelve a ser un local limpio.").format(local=l.nombre), True)
@@ -1016,6 +1041,11 @@ def a_cargo_del_encargado(p, coche):
     return coche.get("venta_encargado") is True and encargado_vende(p)
 
 
+def _venta_bloqueada(p, coche):
+    # También hay coches robados de antes de activar el modo pacifista.
+    return coche.get("robado") and pacifismo.activo(p)
+
+
 def encargado_puede_vender(p, l, e):
     """El encargado vende solo si lo hay y tiene al menos un empleado que atienda a los compradores."""
     plantilla = plantilla_exposicion(p, l, e)
@@ -1032,7 +1062,7 @@ def vender_coches_encargados(p, rng=random):
     for lid, e in list(j.locales.items()):
         if not isinstance(e, dict) or not e.get("coches") or e.get("venta_encargado_dia") == p.dia:
             continue
-        if not any(c.get("venta_encargado") is True for c in e["coches"]):
+        if not any(c.get("venta_encargado") is True and not _venta_bloqueada(p, c) for c in e["coches"]):
             continue
         if e.get("modo") != "propio" and not (e.get("modo") == "comprado" and lid in j.propiedades):
             continue
@@ -1051,7 +1081,8 @@ def vender_coches_encargados(p, rng=random):
             continue
         pesos = [max(0.01, _n(c, "peso", 1)) for c in posibles]
         for _ in range(AJC.entero("encargado_intentos") * int(plantilla_exposicion(p, l, e).get("emp", 0) or 0)):
-            candidatos = [(i, precio_coche(p, c, e)) for i, c in enumerate(e["coches"]) if c.get("venta_encargado") is True and c.get("modelo") in p.modelos]
+            candidatos = [(i, precio_coche(p, c, e)) for i, c in enumerate(e["coches"])
+                          if c.get("venta_encargado") is True and c.get("modelo") in p.modelos and not _venta_bloqueada(p, c)]
             if not candidatos:
                 break
             comprador = rng.choices(posibles, weights=pesos)[0]
@@ -1065,6 +1096,8 @@ def vender_coches_encargados(p, rng=random):
 def pago_exposicion(p, l, coche, precio, rng=random):
     """Lo que te llega de una venta del encargado, ya sin su comisión, por la forma de cobro de tus negocios: al banco; a
     la caja del negocio si vas tú a recogerla y es un negocio comprado (la de «Recoger la caja»); si no, en mano."""
+    if _venta_bloqueada(p, coche):
+        return
     j = p.j
     comision = int(precio * AJC("encargado_comision_pct") / 100.0)
     neto = max(0, precio - comision)
@@ -1091,6 +1124,8 @@ def cambiar_encargado_coche(p, l, e, coche):
         coche["venta_encargado"] = False
         p.app.son("menu_ajuste")
         return p.decir(AJC.frase("frases_encargado_quitar", coche=(p.modelos.get(coche["modelo"]) or {}).get("nombre", coche["modelo"])), True)
+    if coche.get("robado") and pacifismo.avisar(p):
+        return
     if not encargado_puede_vender(p, l, e):
         p.app.son("error")
         return p.decir(AJC.frase("frases_encargado_no_puede", local=l.nombre), True)
@@ -1164,6 +1199,8 @@ def robado_cerca(p, l, motivo=False):
 
 
 def traer_robado(p, l):
+    if pacifismo.avisar(p):
+        return
     e = estado(p, l)
     v, por_que = robado_cerca(p, l, motivo=True)
     if v is None:
@@ -1217,6 +1254,8 @@ class TurnoCoches:
     def ensenar(self, k):
         c = self.cliente
         coche = self.e["coches"][k]
+        if _venta_bloqueada(self.p, coche):
+            return tr(pacifismo.MOTIVO)
         precio = precio_coche(self.p, coche, self.e)
         nombre = (self.p.modelos.get(coche["modelo"]) or {}).get("nombre", coche["modelo"])
         quien = c["tipo"].get("nombre", tr("El cliente"))
@@ -1239,6 +1278,9 @@ class TurnoCoches:
         c = self.cliente
         if not c or not c.get("quiere_prueba"):
             return ""
+        if _venta_bloqueada(self.p, self.e["coches"][c["coche"]]):
+            self._va()
+            return tr(pacifismo.MOTIVO)
         c["quiere_prueba"] = False
         c["probado"] = True
         coche = self.e["coches"][c["coche"]]
@@ -1296,6 +1338,9 @@ class TurnoCoches:
 
     def _vender(self, euros):
         c = self.cliente
+        if _venta_bloqueada(self.p, self.e["coches"][c["coche"]]):
+            self._va()
+            return tr(pacifismo.MOTIVO)
         coche = self.e["coches"].pop(c["coche"])
         nombre = (self.p.modelos.get(coche["modelo"]) or {}).get("nombre", coche["modelo"])
         self.p.son("caja", cat="interfaz")
@@ -1311,6 +1356,8 @@ class TurnoCoches:
 
 def jornada_concesionario(p, l, e):
     app = p.app
+    if e.get("coches") and all(_venta_bloqueada(p, coche) for coche in e["coches"]):
+        return pacifismo.avisar(p)
     if not e.get("coches"):
         app.son("error")
         return p.decir(AJC.frase("frases_sin_coches"), True)
@@ -1321,7 +1368,7 @@ def jornada_concesionario(p, l, e):
     def hacer(f, *a):
         def g():
             frase = f(*a)
-            if not t.cliente and t.atendidos < t.n and e.get("coches"):
+            if not t.cliente and t.atendidos < t.n and any(not _venta_bloqueada(p, coche) for coche in e.get("coches") or []):
                 frase = (frase + " " + t.nuevo()).strip()
             if frase:
                 app.decir(frase, True)
@@ -1358,7 +1405,7 @@ def jornada_concesionario(p, l, e):
                       Opcion(tr("No venderlo por eso"), hacer(t.rechazar), callado=True, ayuda=tr("Se va sin comprar."))]
         else:
             lista += [Opcion(tr("Enseñarle el ") + coche_txt(p, coche, e), hacer(t.ensenar, k), callado=True, ayuda=tr("Si está dentro de su presupuesto, querrá probarlo o hará una oferta."))
-                      for k, coche in enumerate(e.get("coches") or [])]
+                      for k, coche in enumerate(e.get("coches") or []) if not _venta_bloqueada(p, coche)]
             lista.append(Opcion(tr("Despedirle"), hacer(t.rechazar), callado=True, ayuda=tr("Se va sin comprar.")))
         lista.append(Opcion(tr("Cerrar ya por hoy"), fin, callado=True, ayuda=tr("Bajas la persiana con lo vendido hasta ahora.")))
         return lista
@@ -1489,6 +1536,8 @@ def menu_local(p, l):
 
 def menu_presionar(p, l):
     """Presionar al dueño: amenazarle, comprar sus deudas, o averiguar algo y chantajearle."""
+    if pacifismo.avisar(p):
+        return
     app = p.app
     dueno = dueno_de(p, l)
 
@@ -1545,7 +1594,7 @@ def opciones_lugar(p, l, menu):
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))
         else:
             bid = barrio_de(p, l)
-            if bid and bid in j.territorios:
+            if bid and bid in j.territorios and not pacifismo.activo(p):
                 extra.append(Opcion(tr("El barrio es de tu banda: quedarte con el local"), lambda: (_a_la_calle(p), tomar(p, l, "conquista")), callado=True,
                                     ayuda=tr("Su dueño no puede negarse. Baja tu prestigio y sube el interés de la policía, te guardará rencor, y si pierdes el barrio, pierdes el local.")))
             if sin_dueno(p, l):

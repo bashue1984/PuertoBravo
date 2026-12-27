@@ -6,6 +6,7 @@ a la salud, a la reputación en la calle y a las relaciones.
 
 El ánimo y la reputación existen siempre, con o sin esta opción, y también dependen del resto del juego.
 """
+from . import pacifismo
 from .i18n import tr
 import math
 import random
@@ -602,6 +603,8 @@ class Adultos:
 
     def ofrecer_mercancia(self):
         """Vender al menudeo al peatón que tienes al lado."""
+        if pacifismo.avisar(self):
+            return
         j = self.j
         cerca = [p for p in self.personas if p.tipo == "civil" and not p.muerto and p.dist(j.x, j.y) < 4.5]
         if not cerca:

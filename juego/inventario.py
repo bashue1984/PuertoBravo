@@ -156,8 +156,9 @@ def abrir(p):
             lista.append(Opcion(tr("Sustancias"), lambda: menus_adultos.menu_sustancias(p),
                                 ayuda=tr("Abre el menú habitual de las sustancias que llevas y sus efectos.")))
         if equipo_especial.local(p):
-            lista.append(Opcion(tr("Cuerpos cercanos"),lambda:recoleccion_cuerpos.menu(p),
-                                ayuda=tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))
+            lista.append(Opcion(lambda: recoleccion_cuerpos.titulo(p), lambda: recoleccion_cuerpos.menu(p),
+                                ayuda=lambda: recoleccion_cuerpos.ayuda_mapa() if recoleccion_cuerpos.todo_el_mapa(p)
+                                else tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m), ayuda=tr("Vuelve a la pantalla anterior. También sirve Escape.")))
         return lista
     m = Menu(p.app, tr("Inventario"), opciones, intro=tr("Elige una categoría con las flechas y ábrela con Intro. F1 explica cada opción; Escape vuelve"))

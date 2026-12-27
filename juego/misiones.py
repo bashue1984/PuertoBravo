@@ -1,4 +1,5 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
+from . import pacifismo
 from .i18n import tr
 from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
@@ -24,7 +25,7 @@ class Misiones:
             return []
         hechas = set(self.completadas)
         return [m for m in self.datos["misiones"]
-                if m["id"] not in hechas and (self.cfg["adultos"] or not m.get("adultos")) and all(r in hechas for r in m.get("requiere", []))
+                if pacifismo.mision(self, m) and m["id"] not in hechas and (self.cfg["adultos"] or not m.get("adultos")) and all(r in hechas for r in m.get("requiere", []))
                 and all(any(r in hechas for r in grupo) for grupo in grupos_alguna(m.get("requiere_alguna")))
                 and m.get("lugar") in self.lugares and self.cumple_decision(m) and self.cumple_vida(m) and epocas.vale_aqui(self, m)
                 and inicio_personaje.vale_mision(self, m)
@@ -179,6 +180,9 @@ class Misiones:
 
     # ----------------------------------------------------------------- inicio
     def iniciar_mision(self, m, reintento=False, repeticion=False):
+        if not pacifismo.mision(self, m):
+            pacifismo.avisar(self)
+            return False
         if espiritu.observador(self):
             return
         if infancia_activa(self):

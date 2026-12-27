@@ -32,6 +32,8 @@ def recoger(p):
                 continue
             if o.tipo == "mision" and (getattr(p, "mision", None) or {}).get("abriendo"):
                 continue
+            if o.tipo == "placa_policia" and p.truco("excluir_placas"):
+                continue
             p.recoger(o)
     # La habitación y la calle pertenecen al mapa cargado, pero conservan listas
     # separadas. Los callbacks exteriores usan su contexto nativo, nunca la sala.

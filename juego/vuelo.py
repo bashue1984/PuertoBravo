@@ -15,6 +15,7 @@ Hasta ahora volar era ir por encima de todo, y cambiar de localidad, un salto de
 
 Todo lo que es un número o una frase está en los datos (vida.json: vuelo, aeronaves y mapa_aire).
 """
+from . import pacifismo
 from . import acceso_vehiculo
 from .i18n import tr
 import math
@@ -1002,6 +1003,8 @@ class Vuelo:
 
     def secuestrar(self, l, encargo=None):
         """Secuestras el aparato de línea que iba a salir. Devuelve el vehículo, o None."""
+        if pacifismo.avisar(self):
+            return None
         motivo = self.secuestro_motivo(l)
         if motivo:
             self.app.son("error")

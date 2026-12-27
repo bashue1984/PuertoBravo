@@ -9,6 +9,7 @@ avisa antes de descubrirte y se enfría con los días. Las posibilidades se oyen
 Si sale, la banda y sus barrios son tuyos. La regla, que se dice en voz alta antes y después: si no tienes banda propia, pasa
 a serlo con su nombre; si ya tienes una, se une a la tuya, que conserva nombre, sede y caja. Si no sale, estás fuera, te
 buscan unos días y la vida sigue: nunca se bloquea nada."""
+from . import pacifismo
 import random
 
 from . import banda_ajena_encargos as encargos, gente as G, sistemas
@@ -141,6 +142,8 @@ def votar(s, azar=_AZAR):
 
 def pelear(s):
     """A las bravas: la pelea del cuartel, con los tuyos."""
+    if pacifismo.avisar(s.p):
+        return
     por_que = motivo_ahora(s)
     p = s.p
     if por_que:

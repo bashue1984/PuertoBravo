@@ -21,7 +21,7 @@ Subsistema p.sis.banda_tareas; lo que guarda, en j.banda_viva (estado_evolucion.
 """
 import random
 
-from . import contenido
+from . import contenido, tareas_grupo as TG
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB, nucleo_baja as NM
 from .ajustes import Ajustes
@@ -253,6 +253,8 @@ class BandaTareas(Subsistema):
         for f in list(p.banda_fichas()):
             que, arg = self.leer(f)
             if que not in TAREAS or que == "escoltar" or int(f.get("baja", 0) or 0) >= p.dia or f.get("detenido"):
+                continue
+            if TG.suspendida(p, que):
                 continue
             t = self.resolver(f, que, arg, azar)
             if t:

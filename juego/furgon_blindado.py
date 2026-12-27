@@ -20,6 +20,7 @@ a la parte de atrás y, si está guardado, en el menú de la casa.
 Subsistema p.sis.furgon. Los números y las frases
 (ajuste_furgon_blindado) están en data/datos/golpes_oficios.json y en el editor de mods.
 """
+from . import pacifismo
 import math
 import random
 
@@ -258,6 +259,9 @@ class FurgonBlindado(Subsistema):
 
     def _seguir(self, dt):
         p, ta = self.p, self.tarea
+        if pacifismo.avisar(p):
+            self._parar()
+            return
         v = ta["v"]
         x, y = p.pos()
         motivo = ""
@@ -312,6 +316,8 @@ class FurgonBlindado(Subsistema):
         return ""
 
     def abrir(self, v=None):
+        if pacifismo.avisar(self.p):
+            return ""
         p, v = self.p, v or self.cerca()
         mot = self.motivo(v, "abrir")
         if mot:
@@ -323,6 +329,8 @@ class FurgonBlindado(Subsistema):
         return _frase("frases_abrir_" + donde)
 
     def arrancar_baliza(self, v=None):
+        if pacifismo.avisar(self.p):
+            return ""
         p, v = self.p, v or self.cerca()
         mot = self.motivo(v, "baliza")
         if mot:

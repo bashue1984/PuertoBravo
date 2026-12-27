@@ -16,6 +16,7 @@ Sacarlo sube su lealtad y la de toda la banda (más si es a tiros); dejarlo tira
 va. Solo sin conexión: en un servidor la banda la lleva el servidor. Los números y las frases están en los datos
 (foro_183.json, detenidos_banda) y en el editor de mods.
 """
+from . import pacifismo
 from . import contenido, nucleo_lealtad as NL, nucleo_banda as NB
 from .i18n import tr
 import random
@@ -237,6 +238,8 @@ class Detenidos:
 
     def det_asaltar(self, f, cual):
         """Una misión jugada: cortar el paso al furgón del traslado o entrar en la comisaría. Al salir bien, sale."""
+        if pacifismo.avisar(self):
+            return False
         motivo = self.det_puede_asaltar(f, cual)
         if motivo:
             self.app.son("error")

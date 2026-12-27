@@ -12,6 +12,7 @@ import uuid
 from . import nucleo_estado as NE, nucleo_espiritu as NS, edad_velocidad as EV
 
 from . import proteccion_jugador as PJ, espiritu, ciclo_epocas as CE
+from . import pacifismo
 from .i18n import tr
 from .menus import Menu, Opcion, ampliar_menu
 from .estado_infancia import en_curso as _infancia_activa
@@ -706,6 +707,8 @@ def preparar_heredero(p, ident):
 
 
 def provocar_brote(p, autor=None, *, criminal=False, instantanea=False):
+    if autor is None and (criminal or instantanea) and pacifismo.avisar(p):
+        return False
     if not local(p):
         return False
     if criminal:

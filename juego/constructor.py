@@ -29,6 +29,7 @@ son de todos y los arbitra el servidor; los lugares se ponen en los mapas al jug
 que la huella del servidor no cambia. Los números, las frases y los catálogos están en data/datos/constructor.json,
 editables con el editor de mods.
 """
+from . import pacifismo
 import json
 import math
 import random
@@ -1566,9 +1567,9 @@ def descargar(p, pid, texto=""):
     p.decir(texto or tr("Descargas en la obra: {m}.").format(m=txt), True)
     return True
 
-
 def robar_material(p, rng=random):
-    """De noche, en la obra de otro: cargas material en tu vehículo. Puede verte el vigilante."""
+    if pacifismo.avisar(p):
+        return False
     st = estado(p)
     v, cap = vehiculo_carga(p)
     if v is None or cap <= 0:

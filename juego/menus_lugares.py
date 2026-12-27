@@ -1,6 +1,8 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
+from .ajustes import quien_es
 from . import afecto_cotidiano as AC, menus_flota
 from .i18n import tr
+from . import pacifismo
 from . import estres_personas as EP
 from . import alivio_actividades as AA
 import math
@@ -159,12 +161,10 @@ def _salida_a_pie(p, l, dest, mapa, horas):
                 return
             p.cambiar_mapa(mapa.id, dest.x, dest.y)
         p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
-        from .ajustes import quien_es
         llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""
         if not llegada:
             llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
         p.decir(tr('{llegada} Son las {hora_txt}. Estás en {lugar}.').format(llegada=llegada, hora_txt=p.hora_txt(), lugar=dest.nombre))
-    from .ajustes import quien_es
     texto = quien_es(tr(l.get("opcion"))) if l.get("opcion") else tr('Ir a {nombre}').format(nombre=mapa.nombre)
     ayuda = p.desc_localidad(mapa)
     if movilidad_personal.activo(p):
@@ -207,7 +207,6 @@ def _cruzar(p, l, dest, mapa, horas):
             return
         p.cambiar_mapa(mapa.id, dest.x, dest.y)
     p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
-    from .ajustes import quien_es
     llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""     # vuelves a tu casa, si el baúl está allí
     if not llegada:
         llegada = quien_es(tr(l.get("llegada"))) if l.get("llegada") else tr('Llegas a {nombre}.').format(nombre=mapa.nombre)
@@ -520,6 +519,8 @@ def embarcadero(p, l):
             _zarpar(p, l, "lancha", nombre=tr("Lancha de alquiler"))
 
     def robar():
+        if pacifismo.avisar(p):
+            return
         app.cerrar(m)
         p.son("ganzua", cat="interfaz")
         modelo = random.choice(["lancha", "lancha", "pesquero", "lancha_rapida"])

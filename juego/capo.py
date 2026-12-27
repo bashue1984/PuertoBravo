@@ -22,6 +22,7 @@ sitios están en los datos (vida.json, sección capo; el mueble con caja fuerte 
 propios datos).
 """
 from .i18n import tr
+from . import pacifismo, tareas_grupo as TG
 from . import nucleo_lealtad as NL
 from . import empresa_temporal as ET, produccion_catalogo as PC
 import math
@@ -376,6 +377,8 @@ class Capo:
                 if not isinstance(f.get("det"), dict):
                     f.pop("detenido", None)                      # ya ha salido (los que hay que sacar, en detenidos.py)
                 t = f.get("tarea", "")
+                if TG.suspendida(self, t):
+                    continue
                 if t == "vender":
                     euros, frase = self._vender_camello(f)
                     traido += euros
@@ -456,6 +459,8 @@ class Capo:
     def blanquear_casino(self, cant):
         """Compras fichas con dinero negro, juegas poco y cobras como premio: sale limpio, menos lo que se pierde."""
         j = self.j
+        if pacifismo.activo(self):
+            return 0, tr(pacifismo.MOTIVO)
         hoy = (getattr(j, "casino_hoy", None) or {})
         hecho = int(hoy.get("n", 0)) if hoy.get("dia") == self.dia else 0
         cant = min(int(cant), int(self.negro()), AJ.entero("casino_maximo") - hecho, j.dinero)
@@ -471,6 +476,8 @@ class Capo:
         return cant, (tr('Compras {cant} euros en fichas, juegas un poco para que se vea y cobras el resto como premio, con su papel. Has perdido {perdida} por el camino, pero {v} euros ya tienen explicación.').format(cant=(cant), perdida=(perdida), v=(cant - perdida)))
 
     def blanquear_gestor(self, cant):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         j = self.j
         cant = min(int(cant), j.dinero)
         if cant < AJ.entero("gestor_minimo"):

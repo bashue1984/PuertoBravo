@@ -11,6 +11,7 @@ por buena la victoria y paga el premio (contenido_arbitro.py).
 
 Los números y las frases salen de los datos (data/datos/vida.json, sección guerra_barrios).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 import zlib
@@ -144,6 +145,8 @@ class Guerra:
     def empezar_guerra(self, b, defensa=False, banda=None, rec=None):
         """rec: la defensa en persona de un asalto de la reconquista (reconquista.py), con sus oleadas, su tamaño y sus bandas."""
         if not defensa and not rec:
+            if pacifismo.avisar(self):
+                return
             motivo = foro_183c.motivo_barrio(self, b)            # es de tu otra vida y se respetan (1.8.3)
             if motivo:
                 self.app.son("error")
@@ -208,6 +211,8 @@ class Guerra:
     def buscar_pelea(self, banda, larga=False):
         """Retas a una banda donde estás: vienen a por ti, sin barrio en juego. Tu gente acude como en una guerra, la
         relación con esa banda empeora y, si hay tiros, la policía hace lo de siempre."""
+        if pacifismo.avisar(self):
+            return False
         if self.pelea_motivo() or not banda:
             return False
         b = self.mundo.barrio(*self.pos())

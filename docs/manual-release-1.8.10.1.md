@@ -6,6 +6,17 @@ Development notes for the community edition maintained by bashue1984, based on [
 
 Docking no longer assumes that an NPC’s old parking space is still reserved. The fix covers a missing reservation while sailing with cardinal steering. Watching live events or listening to the radio inside a building keeps the street simulation running without treating the listener as a witness or a visible target at the door. A person who actually sees you enter can still follow you.
 
+## Solo play
+
+Options → Combat and difficulty has two independent switches. Both start off.
+
+* **Pacifist mode** blocks attacks on people, robbery and violent missions, including offensive cheats. You can still hunt legally, fish, farm, butcher animals and put out fires.
+* **Anti-chauvinist mode** lets witnesses react if they see you attack three different men or three different women without provocation within two minutes in the same area. Self-defence does not count. Some bystanders intervene and others can report you. Officers respond according to their disposition.
+
+With automatic pickup enabled, open Inventory → All downed people on the map to review the current area. Interiors are separate. To leave police badges on the ground, turn on **Exclude police badges from automatic pickup**. You can still pick them up by hand.
+
+An officer can approach you in the street to collect found badges. Return them together or postpone and press Enter beside an officer later. Finding a badge alone no longer starts a search. Killing an officer unlawfully or impersonating one still has consequences. Returning badges never clears an existing wanted level.
+
 ## Player cheats
 
 Solo players can adjust tool wear, silencers, weapon cleaning, armour, clothes and shoes, masks and gloves, toilet needs, property breakdowns, cleaning, farm machinery and leisure supplies independently of the world settings. Other residents keep their usual costs and needs. All weapons applies compatible upgrades. Armour fusion remembers the best rating for each body.

@@ -15,6 +15,7 @@ Los números, las frases y los tipos de local con cámara están en data/datos/c
 pruebas_crimen); qué pruebas deja cada suceso, en la sección sucesos_crimen. Un lugar puede decir si tiene cámara
 (campo «camara» del lugar).
 """
+from . import pacifismo
 from .i18n import tr
 import math
 import random
@@ -200,6 +201,8 @@ class PruebasCrimen:
         return ""
 
     def pc_quemar(self, pr):
+        if pacifismo.avisar(self):
+            return False
         motivo = self.pc_motivo_quemar(pr)
         if motivo:
             self.app.son("error")
@@ -224,6 +227,8 @@ class PruebasCrimen:
         return ""
 
     def pc_sobornar(self, pr):
+        if pacifismo.avisar(self):
+            return False
         motivo = self.pc_motivo_soborno(pr)
         if motivo:
             self.app.son("error")

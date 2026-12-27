@@ -6,6 +6,7 @@ Las escenas con tiempo son ceremonias (menus_iglesia.Ceremonia): pasan solas, mo
 algunos momentos se elige con un menú pequeño cuya última opción es no hacer nada, como Escape. Intro adelanta, N repite,
 Tabulador dice el momento y F1 las teclas. El contenido sale de museos.py y de los datos (museos.json).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 
@@ -616,6 +617,8 @@ def golpe_posible(p, m):
 
 def golpe(p, m, l):
     """El Tasador quiere la joya del museo y tú sabes las alarmas: lo preparas y lo vives esa noche."""
+    if pacifismo.avisar(p):
+        return
     x = MU.pieza(m["golpe_pieza"])
     st = {"exito": 55, "sospecha": 20, "texto": ""}
 

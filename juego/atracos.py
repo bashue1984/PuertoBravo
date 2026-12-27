@@ -10,6 +10,8 @@ consecuencias: ese proveedor deja de venderte unos días, o te sube los precios,
 
 Los números y las frases están en los datos (vida.json, sección atracos).
 """
+from .menus import SALIDAS
+from . import pacifismo
 from . import premisas_identidad as PI
 from .i18n import tr
 from . import espiritu_estado as espiritu, produccion_catalogo as PC, seleccion_robo
@@ -110,6 +112,8 @@ class Atracos:
                 and not venta_lugares.es_tuyo(self, l))               # el tuyo no se atraca, aunque fuera de un rival
 
     def atraco_motivo(self, l, golpe=None):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         if venta_lugares.es_tuyo(self, l):
             return tr("Este negocio es tuyo: la caja ya es tuya, no hace falta atracarla.")
         elegido = espiritu.local(self) and self.truco("robar_objetivo") and seleccion_robo.obtener_seleccion(self) is l
@@ -226,6 +230,8 @@ class Atracos:
         return 1.0 + AJ("proveedor_caro") / 100.0 if self.dia <= int(e.get("caro", 0)) else 1.0
 
     def asalto_motivo(self, l):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         if not self.modo_adulto():
             return tr("Eso es del contenido para adultos.")
         if self.en_servidor:
@@ -345,7 +351,6 @@ def con_atraco(p, lugar, menu, Opcion):
     if not p.local_atracable(lugar):
         return
     fuente = menu._fuente
-    from .menus import SALIDAS
     caja = p.caja_de_local(lugar) or {}
     n = int(caja.get("guardias") or 0)
     ayuda = tr("Necesitas un arma de fuego en la mano. ") + (

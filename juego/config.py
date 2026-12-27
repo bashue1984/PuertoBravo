@@ -81,6 +81,8 @@ POR_DEFECTO = {
     "mando_ps_completo": True,     # los mandos de PlayStation sin cable, con el botón del micrófono y la vibración (entrada_compatible.py)
     "mando_textos": True,          # con un mando conectado, decir los botones en lugar de las teclas
     "mando_nombres": "auto",       # cómo se llaman los botones del mando: auto | xbox | ps | nintendo | posicion (1.8.4)
+    "pacifismo": False,
+    "antichauvinismo": False,
     "invulnerable": False,
     "sin_policia": False,
     "baliza": True,

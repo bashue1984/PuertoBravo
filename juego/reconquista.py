@@ -19,6 +19,7 @@ tranquilo, normal o duro. Cómo va:
 Todo el estado va en Jugador.reconquista y se guarda con la partida. Los números y las frases salen de los datos
 (data/datos/vida.json, sección reconquista).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 
@@ -852,6 +853,8 @@ class Reconquista:
 
     def empezar_golpe(self, banda):
         """Golpe preventivo: una misión corta contra el escondite de una banda que se está rehaciendo. Cada vez, de una manera."""
+        if pacifismo.avisar(self):
+            return False
         if self.golpe_motivo(banda):
             return False
         b = self.rec_banda(banda)

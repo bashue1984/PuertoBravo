@@ -8,6 +8,7 @@ es no hacer nada, y Escape en ese menú también. Las teclas son las de las dem�
 su botón: Escape sale de la ceremonia antes de que acabe, Intro pasa al momento siguiente, N repite lo último, Tabulador
 dice en qué momento estás y F1 las teclas (ayuda.TECLAS_CEREMONIA). El contenido sale de iglesias.py, de los datos.
 """
+from . import pacifismo
 from .i18n import tr
 from . import alivio_actividades as AA
 import random
@@ -986,6 +987,8 @@ def apuntarte(p, ig, refrescar):
 
 def robar_cepillo(p, ig, l, m):
     """El cepillo de la iglesia: un delito. Si te ven, la policía y el prestigio; y lo que sacas es dinero negro."""
+    if pacifismo.avisar(p):
+        return
     app = p.app
     euros = int(p.igl_cepillo(ig))
     if euros < 5:
@@ -1041,6 +1044,8 @@ def menu_congregacion(p, l):
         app.decir(hueco(random.choice(c["frases"]["presenta"]) if c["frases"]["presenta"] else "", nombre=c["nombre"], fundador=fundador), True)
 
     def blanquear(cant):
+        if pacifismo.avisar(p):
+            return
         n, texto = p.imp_blanquear(l, aj, cant, como=tr("Entregas como donativo a la {nombre}").format(nombre=c["nombre"]))
         if n <= 0:
             app.son("error")

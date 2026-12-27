@@ -20,6 +20,7 @@ from . import negocio_legalidad as NL
 from . import estres_personas as EP
 from . import comida_lotes as CL
 from .i18n import tr
+from . import pacifismo
 import random
 
 import pygame
@@ -583,6 +584,8 @@ class Compra:
     def robar_productos(self, l, cosas, rng=random):
         """Sales de la tienda con la cesta sin pasar por caja. Te lo llevas todo; si te ven, es un hurto: cae búsqueda,
         baja tu prestigio y la tienda te recuerda unos días. Devuelve (te_han_visto, frase)."""
+        if pacifismo.activo(self):
+            return False, tr(pacifismo.MOTIVO)
         if not PI.permite_compra(self, l):
             return False, ""
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
@@ -1054,6 +1057,8 @@ class Tienda(sistemas.Local):
             app.cerrar(self)
 
         def robar():
+            if pacifismo.avisar(p):
+                return
             visto, frase = p.robar_productos(self.l, self.cesta)
             self.cesta = {}
             while len(app.pila) > 1 and app.pila[-1] is not p:     # a la calle, sin pasar por el menú de la tienda

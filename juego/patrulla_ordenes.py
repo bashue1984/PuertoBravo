@@ -445,7 +445,11 @@ class PatrullaOrdenes(Subsistema):
             self.dicho_defiende[id(e)] = p.t
             p.decir(AJ.frase("frases_defiende", nombre=q.nombre, agresor=e.nombre))
         if random.random() * 100 < AJ("defiende_acierto"):
-            p.danar_persona(e, AJ("defiende_dano"))
+            # Dispara por iniciativa propia. Sigue pudiendo reducir al sospechoso,
+            # pero el agente que presencia la intervención no es quien disparó.
+            dano = AJ("defiende_dano")
+            if not p.se_rinde_con(e, dano):
+                p.herir_por_otro(e, dano, q)
 
     def _quien_se_resiste(self):
         """El sospechoso del aviso que se te resiste más cerca, a pocos metros de ti, o None."""

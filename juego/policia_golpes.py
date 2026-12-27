@@ -30,6 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
+from . import pacifismo
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
 from .estado_infancia import activa as infancia_activa
@@ -273,6 +274,8 @@ class PoliciaGolpes:
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
+        if pacifismo.explosivo(self, e):
+            return
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
@@ -291,7 +294,7 @@ class PoliciaGolpes:
                               hecho_denunciado=hecho_denunciado, testigo_denuncia=testigo_denuncia)
 
     def atacar(self):
-        if PE.activa(self):
+        if pacifismo.activo(self) or PE.activa(self):
             return super().atacar()
         if espiritu.observador(self) or infancia_activa(self) or not self.sis.salud_social.puede_combatir():
             return

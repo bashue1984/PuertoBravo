@@ -13,6 +13,7 @@ Nada de esto es obligatorio: sin banda, o sin prepararlo, el atraco es el de sie
 
 Los papeles, los números y las frases están en los datos (vida.json, secciones «golpes» y «papeles_golpe»).
 """
+from . import pacifismo, tareas_grupo as TG
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
 import math
@@ -993,6 +994,9 @@ def menu_tarea(p, f, al_cambiar=None):
 
     def poner(t, texto):
         def g():
+            if TG.suspendida(p, t):
+                pacifismo.avisar(p)
+                return
             f["tarea"] = t
             app.cerrar(m)
             app.decir(texto, True)
@@ -1025,6 +1029,8 @@ def menu_tarea(p, f, al_cambiar=None):
 def preparar(p, l, empezar, que=tr("el golpe")):
     """El menú «Preparar el golpe»: quién hace qué, tu papel, el vehículo y empezar. `empezar(plan)` lanza el atraco de
     ese sitio con el plan; devuelve True si ha empezado."""
+    if pacifismo.avisar(p):
+        return
     app = p.app
     motivo = p.golpe_bloqueo()
     if motivo:
@@ -1131,6 +1137,8 @@ def preparar(p, l, empezar, que=tr("el golpe")):
         app.decir(frase, True)
 
     def lanzar():
+        if pacifismo.avisar(p):
+            return
         limpiar()
         if not plan["papeles"]:
             app.son("error")

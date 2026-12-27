@@ -20,7 +20,7 @@ from . import world_news
 from . import trucos_obstaculos
 from . import desapariciones_noticias
 from . import trucos_supervivencia as S
-from . import trucos_robo, retransmisiones
+from . import trucos_robo, retransmisiones, pacifismo
 from . import agua_libre, vuelo_libre
 from . import trucos_trabajos
 from . import guerras_persistentes
@@ -135,7 +135,7 @@ def _recoger(p):
     recogida_automatica.recoger(p)
 
 def _contacto(p):
-    if p.j.veh or retransmisiones.bajo_techo(p):
+    if p.j.veh or retransmisiones.bajo_techo(p) or pacifismo.activo(p):
         return
     x, y = p.pos()
     r = AJ("contacto_metros")
@@ -321,6 +321,8 @@ def pilotar(p, v, dt, teclas):
 def usar_arma(p, a):
     j = p.j
     tipo = a.get("truco")
+    if tipo in ("mina", "lanzallamas") and pacifismo.avisar(p):
+        return True
     truco = {"mina": "minas", "lanzallamas": "armas_incendio", "extintor": "armas_incendio"}.get(tipo)
     if not p.truco(truco):
         p.app.son("error")

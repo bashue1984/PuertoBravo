@@ -1,4 +1,5 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
+from . import pacifismo
 from .i18n import tr
 from . import produccion_catalogo as PC
 import random
@@ -956,6 +957,8 @@ def proveedor(p, l):
 
     def comprar(s, n):
         def f():
+            if pacifismo.avisar(p):
+                return
             if not PC.disponible(p, s):
                 return
             precio, _ = p.precio_sustancia(s["id"], l)
@@ -971,6 +974,8 @@ def proveedor(p, l):
 
     def vender(s, n):
         def f():
+            if pacifismo.avisar(p):
+                return
             tengo = j.sustancias.get(s["id"], 0)
             k = tengo if n is None else min(n, tengo)
             if k <= 0:

@@ -13,7 +13,7 @@ from .i18n import tr
 from . import comida_lotes as L, ciclo_vida as C, espiritu as S
 from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
 from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
-from . import seleccion_robo as SR, policia_golpes as PG
+from . import seleccion_robo as SR, policia_golpes as PG, pacifismo
 
 AJ = Ajustes("comida_peligrosa", {
     "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
@@ -110,7 +110,7 @@ def observar_comida(p, q):
 
 def robar_comida(p, recibo):
     """Transfiere una custodia real con capacidad nativa y cancela ese consumo."""
-    if not isinstance(recibo, dict) or recibo.get("usado"):
+    if pacifismo.activo(p) or not isinstance(recibo, dict) or recibo.get("usado"):
         return False
     recibo["usado"] = True
     q, comida = recibo.get("objetivo"), recibo.get("comida")
@@ -148,7 +148,7 @@ class ComidaPeligrosa(Subsistema):
     def alterar(self, lote):
         p = self.p
         precio = AJ.entero("precio_alterar")
-        if not permitido(p):
+        if not permitido(p) or pacifismo.avisar(p):
             return False
         if not _tiene(p, lote):
             return _no(p, tr("Esa ración ya no está en tu inventario."))
@@ -174,7 +174,7 @@ class ComidaPeligrosa(Subsistema):
 
     def lanzar(self, lote):
         p, q = self.p, SR.obtener_seleccion(self.p)
-        if not permitido(p):
+        if not permitido(p) or pacifismo.avisar(p):
             return False
         if not puede_lanzar(p):
             return _no(p, tr("Ahora no puedes lanzar comida."))
@@ -224,7 +224,7 @@ class ComidaPeligrosa(Subsistema):
                 continue
             filas.remove(e)
             q = E.resolver_fuente(p, e["objetivo"])
-            if (not _vivo(p, q) or C.cuerpo(p, q).get("id") != e["receptor"]
+            if (pacifismo.activo(p) or not _vivo(p, q) or C.cuerpo(p, q).get("id") != e["receptor"]
                     or math.dist(A.posicion(p, q), e["destino"]) > AJ("radio_impacto")
                     or random.random() > AJ("precision")):
                 p.decir(tr("La ración cae al suelo sin alcanzar a nadie."))
@@ -255,6 +255,8 @@ class ComidaPeligrosa(Subsistema):
     def consumida(self, q, lote, fuente=None):
         p = self.p
         if not L.activo(p) or not (L.envenenado(lote) or L.caducado(p, lote)):
+            return False
+        if q is not p.j and fuente and fuente.get("jugador") and pacifismo.activo(p):
             return False
         if NE.inmune(p, q) or (q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))):
             return False
@@ -340,6 +342,9 @@ class ComidaPeligrosa(Subsistema):
                 if comida["queda"] == 0:
                     N.consumir_racion(p, q, comida)
             for efecto in list(estado.get("efectos", [])):
+                if q is not p.j and efecto.get("fuente", {}).get("jugador") and pacifismo.activo(p):
+                    estado["efectos"].remove(efecto)
+                    continue
                 transcurrido = minutos if any(efecto is x for x in previos) else sobrantes
                 disponible = max(0., transcurrido - _num(efecto.get("espera")))
                 efecto["espera"] = max(0., _num(efecto.get("espera")) - transcurrido)

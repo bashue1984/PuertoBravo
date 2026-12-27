@@ -2,6 +2,8 @@
 from collections import deque
 import math
 
+from . import pacifismo
+
 OPTION = "minas"
 TELEPORT = "minas_teletransporte"
 ATTACH = "minas_vehiculos"
@@ -154,6 +156,8 @@ def _blocked(p, es, en):
 def attack(p, a):
     if a.get("truco") != "mina":
         return False
+    if pacifismo.avisar(p):
+        return True
     if not enabled(p):
         return _blocked(p, "Activa las minas en una partida local.", "Enable mines in a local game.")
     if p.j.veh and not p.truco("armas_desde_vehiculo"):

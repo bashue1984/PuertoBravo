@@ -17,6 +17,7 @@ Lo que se hace en la granja, en su menú (menus_granja.py); la denuncia, en el c
 parcela. En un servidor, con la capacidad «delitos». Números y frases en evolucion.json (ajuste «campo_conflictos»).
 Subsistema p.sis.campo_conflictos; el estado en j.campo_conflictos (estado_campo_crimen.py).
 """
+from . import pacifismo
 import random
 
 from . import campo_lances as L
@@ -127,6 +128,11 @@ class CampoConflictos(Subsistema):
         L.horas(self.p, AJ("guardia_horas"))
         if azar.random() * 100 >= (AJ("guardia_viene_pct") if self.rastro_activo() else 3):
             return AJ.frase("frases_guardia_tranquila", rng=azar)
+        if pacifismo.activo(self.p):
+            # La presencia de un testigo basta para ahuyentarlos sin pelea.
+            self.st().rastro = 0
+            self._stat("cuatreros_ahuyentados")
+            return quien_es(AJ.frase("frases_guardia_gana", rng=azar, con=self._con()))
         perros = self.p.sis.ganaderia.fuerza_perros()
         if L.gana(self.p, AJ("cuatreros_fuerza"), azar, extra=perros):
             self.st().rastro = 0
@@ -207,6 +213,8 @@ class CampoConflictos(Subsistema):
         return h >= 22 or h < 5
 
     def robar(self, azar=AZAR):
+        if pacifismo.avisar(self.p):
+            return ""
         p = self.p
         if not self.es_de_noche():
             return tr("Eso solo se hace de noche, entre las diez y las cinco.")

@@ -17,6 +17,7 @@ En un servidor en línea no hay conspiraciones: los barrios son de las bandas de
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección conspiraciones).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 
@@ -189,6 +190,8 @@ class Conspiraciones:
 
     # ------------------------------------------------------------------ lo que puedes hacer
     def cs_sobornar(self):
+        if pacifismo.avisar(self):
+            return False
         c = self.cs()
         if c is None:
             return False
@@ -229,6 +232,8 @@ class Conspiraciones:
 
     def cs_adelantar(self):
         """Golpeas primero: una misión contra su escondite. Si cae el jefe, guerra de sucesión."""
+        if pacifismo.avisar(self):
+            return False
         motivo = self.cs_motivo_adelantar()
         if motivo:
             self.app.son("error")
