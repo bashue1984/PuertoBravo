@@ -103,8 +103,9 @@ def update(monkeypatch, tmp_path):
     def clean(token=None):
         calls["cleanup"] += 1
         return paths.limpiar(str(root), str(folder), token=token)
-    def launch(path):
+    def launch(path, *, al_frente):
         assert Path(path).is_file()
+        calls["foreground"] = al_frente
         calls["launch"] += 1
     a = module("actualizador", ErrorActualizacion=ErrorActualizacion, Cancelado=Cancelado,
         A_MANO="Manual update instructions.", FUENTES=("github", "servidor"),
@@ -158,6 +159,8 @@ def update(monkeypatch, tmp_path):
         activo = True
         def __init__(self):
             self.cfg = Config(act_auto=True, act_instalar_solo=False, comp_auto=True,
+                              act_al_reabrir="delante", act_descarga="cambios",
+                              opciones_marcas="nuevas", opciones_nuevas=[],
                               comp_instalar_solo=False, act_fuente="github", act_url="", fuentes_auto=False)
             self.pila = [types.SimpleNamespace()]
             self.dicho = []
@@ -203,8 +206,10 @@ def update(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("background", [False, True])
-def test_requested_install_closes_once_in_foreground_or_background(update, background):
+@pytest.mark.parametrize("reopen", ["avisar", "delante"])
+def test_requested_install_closes_once_in_foreground_or_background(update, background, reopen):
     x = update
+    x.app.cfg["act_al_reabrir"] = reopen
     flags = dict(x.app.cfg)
     t = x.start(background)
     x.finish(t)
@@ -217,6 +222,7 @@ def test_requested_install_closes_once_in_foreground_or_background(update, backg
         verify.hilo = True
         x.finish(verify)
     assert x.calls["launch"] == x.calls["close"] == 1
+    assert x.calls["foreground"] is (reopen == "delante")
     assert x.calls["download"] == x.calls["extract"] == x.calls["prepare"] == 1
     assert x.app.cfg == flags
     t.paso_fondo()
