@@ -23,7 +23,7 @@ def publicado(tmp_path):
     destino = raiz / relativa
     destino.parent.mkdir(parents=True)
     shutil.copyfile(fuente, destino)
-    assert componente["version"] == manifiesto["versiones_autor"]["mod-marisma_negra"] == 10
+    assert componente["version"] == manifiesto["versiones_autor"]["mod-marisma_negra"] == 11
     assert hashlib.sha256(destino.read_bytes()).hexdigest() == ficha["sha256"]
     return raiz, destino
 

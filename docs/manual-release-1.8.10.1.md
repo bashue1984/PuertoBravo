@@ -4,13 +4,13 @@ Based on [Héctor J. Benítez Corredera’s Puerto Bravo 1.8.10](https://github.
 
 ## Alien contact
 
-Open **Alien contact** on your phone and follow a distress signal by GPS. Approach on foot within 16 metres, press Enter and choose **Free**. Each rescue earns 50 trust. Converting a target with Shift and the grave accent key earns 100. Trust can exceed 100.
+Open **Alien contact** on your phone. Follow a distress signal by GPS. On foot within 16 metres, press Enter and choose **Free** for 50 trust. Shift + grave accent converts a target for 100 trust. Trust can exceed 100.
 
-After a rescue join the **Aurora Assembly**. Each hour at Vela’s clinic, Tob’s workshop or Umi’s archive earns 10 trust and supplies. The district with the fewest shifts offers double. Use **Inventory → Aurora supplies** to heal, patch your vehicle or ease stress. Help all three districts to share supper.
+After a rescue, join the **Aurora Assembly**. An hour at Vela’s clinic, Tob’s workshop or Umi’s archive earns 10 trust and supplies. The district with the fewest shifts offers double. Use **Inventory → Aurora supplies** to heal, patch your vehicle or ease stress. Help all three districts to share supper.
 
-At 100 trust, rescued crew join your core gang. Ask for escorts by phone or select a nearby member and press Enter. They defend you unless pacifist mode is on. Dismissal preserves their membership and belongings. Helping the captors costs 100 trust, permanently ends that rescue and brings larger, more frequent patrols even at zero stars. Core allies stay loyal.
+At 100 trust, rescued crew join your core gang. Ask for escorts by phone or select a nearby member and press Enter. They defend you outside pacifist mode. Dismissal preserves membership and belongings. Helping the captors costs 100 trust, permanently ends that rescue and brings larger, more frequent patrols even at zero stars. Core allies stay loyal.
 
-Request the **Aurora**, fast **Centella** flying saucer or long-range **Horizonte** shuttle on open ground. Each model is granted once. F boards, then start the engine and press D to fly. With a rescue and 100 trust you can also buy the quiet **Dawn Lance** and automatic **Nebula Repeater** outside pacifist mode.
+On open ground, request the **Aurora**, fast **Centella** saucer or long-range **Horizonte** shuttle. Each model is granted once. F boards, then start the engine and press D to fly. With a rescue and 100 trust you can also buy the quiet **Dawn Lance** and automatic **Nebula Repeater** outside pacifist mode.
 
 Listen to **Radio Aurora** or **Aurora TV** through Alien contact or Local stations. Left and Right change programmes, Enter or period updates, F1 explains controls and Escape or Backspace closes. The world keeps moving.
 
@@ -53,9 +53,11 @@ Prisoners retain their identity and remain mortal. At 100 trust they can join yo
 
 ## Personal audio and updates
 
-Keep originals. Place a sound replacement of the same name and type in its **player** subfolder, for example `data/sonidos/<pack>/player/<sound>.wav`. Unreadable files fall back to originals. Updates preserve player folders. Music and radio have separate settings.
+Keep originals. Place same-name sound replacements in the **player** subfolder, like `data/sonidos/<pack>/player/<sound>.wav`. Unreadable files fall back to originals. Updates preserve player folders. Music and radio have separate settings.
 
-Upgrading from 1.8.7.3 needs the full community download. Later releases can use matching signed patches from this repository. Compatible non-music components can use the author’s signed catalogue. The Testament of Truth remains optional.
+Upgrading from 1.8.7.3 requires a full download. Future updates support signed patches. Components other than music can use the author’s signed catalogue. The Testament of Truth remains optional.
+
+Only the separately verified signed update channel advertises automatic updates. Publishing these manual packages alone does not activate that channel.
 
 ## Missions and callers
 

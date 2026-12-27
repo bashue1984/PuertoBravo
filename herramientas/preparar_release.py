@@ -165,11 +165,11 @@ def source_zip(root, archive, destination, stage, state, bridge, candidate_sha25
 
 
 def shared_source_assets(files, original, source_inventory):
-    """Share only large ordinary asset bytes included in both runtime packages."""
+    """Share matching bundled assets included in both runtime packages."""
     identities = {}
     for name in sorted(files):
         row = original[name]
-        if (name.startswith(("data/sonidos/", "data/phonon/", "lib/")) and V.include_update(name)
+        if (name.startswith(S.RUNTIME_DIRS) and V.include_update(name)
                 and PurePosixPath(name).suffix.lower() in S.ASSET_SUFFIXES
                 and S.MINIMUM_BYTES <= row["bytes"] <= S.MAXIMUM_BYTES):
             S.runtime_asset(name)
