@@ -41,8 +41,7 @@ import zlib
 
 from .ajustes import Ajustes
 from . import registro
-from . import menus_juego
-from . import menus_juego as mj
+from . import menus_partidas
 from . import vestuario
 from . import gente as G
 from . import genero
@@ -1378,7 +1377,7 @@ class VidaProtagonista:
         texto = AJ.frase("frases_quitar_prot", n=n)
         if guardar:
             r, donde = self.vp_destino_guardado()
-            if menus_juego.escribir_ranura(self, r):
+            if menus_partidas.escribir_ranura(self, r):
                 self.son("guardado", cat="interfaz")
                 return True, texto + " " + tr("Tu partida se ha guardado ya sin esa vida en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
             return True, texto + " " + tr("No se pudo guardar la partida: guárdala tú cuando puedas.")
@@ -1388,9 +1387,9 @@ class VidaProtagonista:
     def vp_ultimo_guardado(self):
         """(dónde, fecha) del último guardado de esta partida en su ranura, o None si aún no está guardada en ninguna."""
         r = getattr(self, "ranura", None)
-        if r not in mj.NUMERADAS:
+        if r not in menus_partidas.NUMERADAS:
             return None
-        d = mj.leer_ranura(r)
+        d = menus_partidas.leer_ranura(r)
         if not d or (d.get("id_partida") and d.get("id_partida") != getattr(self, "id_partida", None)):
             return None
         return tr("la ranura {r}").format(r=r), str(d.get("fecha") or "")
@@ -1406,8 +1405,8 @@ class VidaProtagonista:
 
     def vp_destino_guardado(self):
         """(ranura, nombre) donde iría el guardado de «Guardar y cambiar»: la de esta partida, o la primera libre."""
-        r = mj.ranura_para(self, "auto", callar=True)
-        return r, (tr("la ranura {r}").format(r=r) if r in mj.NUMERADAS else mj.NOMBRE_RANURA.get(r, str(r)))
+        r = menus_partidas.ranura_para(self, "auto", callar=True)
+        return r, (tr("la ranura {r}").format(r=r) if r in menus_partidas.NUMERADAS else menus_partidas.NOMBRE_RANURA.get(r, str(r)))
 
     def vp_cambiar_a(self, o, aqui=False, guardar=False):
         """Pasas a llevar a otro protagonista. Tu vida de ahora se queda tal cual dentro de la partida, donde estás, y él
@@ -1423,14 +1422,14 @@ class VidaProtagonista:
         guardado = ""
         if guardar:
             r, donde = self.vp_destino_guardado()
-            if not menus_juego.escribir_ranura(self, r):
+            if not menus_partidas.escribir_ranura(self, r):
                 return False, tr("No se pudo guardar la partida: no se ha cambiado de protagonista.")
             guardado = tr("Antes del cambio, tu partida se ha guardado en {donde}; lo que había queda como copia anterior y se recupera en Cargar partida.").format(donde=donde)
         cambio_alma = self.sis.espiritu.preparar_cambio()
         cambio_doble = self.sis.doble_jugador.preparar_cambio()
         self.cr_fin_vida()                                       # la vida que dejas queda en la crónica, con su título (cronica.py)
         d = self.a_dict()
-        d["id_partida"] = menus_juego.id_partida(self)
+        d["id_partida"] = menus_partidas.id_partida(self)
         ranura = getattr(self, "ranura", None)
         actual = {"id": self.vp_prot_id(), "jugador": d["jugador"], "historia": {k: d.get(k) for k in HISTORIA}, "desde": self.dia}
         for k in VEHICULOS:
