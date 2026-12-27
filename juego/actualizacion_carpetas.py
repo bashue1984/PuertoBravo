@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import stat
+import tempfile
 import threading
 import uuid
 
@@ -180,8 +181,9 @@ def vincular_instalador(raiz, programa, trabajo, copia, version, plan=None):
             datos = json.load(f)
         datos["instalador"] = {"copia": _normal(copia), "version": version,
                               "plan": _sha(plan) if plan else None}
-        temporal = ruta + ".tmp-" + uuid.uuid4().hex
-        with open(temporal, "x", encoding="utf-8") as f:
+        # El temporal no debe superar la longitud del marcador, sobre todo con MAX_PATH.
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=trabajo, prefix=".pb-", delete=False) as f:
+            temporal = f.name
             json.dump(datos, f, ensure_ascii=False)
             f.flush()
             os.fsync(f.fileno())

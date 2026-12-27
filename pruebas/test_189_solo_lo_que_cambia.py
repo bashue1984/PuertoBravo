@@ -1,6 +1,8 @@
 """Actualizar descargando solo lo que cambia (1.8.9): el paquete que crea herramientas/paquete_cambios.py y lo que hace el
 juego con él (juego/actualizacion_cambios.py). La vara de medir es siempre la misma: tras el instalador de verdad, la carpeta
 del juego tiene que quedar igual, archivo a archivo, que si se hubiera descargado la versión completa. Nunca sale a internet."""
+from pathlib import Path
+from juego import actualizacion_preparada as AP, actualizacion_carpetas as AC
 import base64
 import hashlib
 import io
@@ -154,9 +156,9 @@ def _instalado(m, nombre, cambios=None):
     return programa
 
 
-def _instalar(m, programa, nueva, conservar=False):
+def _instalar(m, programa, nueva, conservar=False, preparado=None):
     """El instalador de verdad y, después, lo que hace el juego al abrirse: colocar las voces."""
-    bat = A.escribir_instalador(str(nueva), str(programa), pid=999999, version=V2, conservar_musica=conservar)
+    bat = preparado or A.escribir_instalador(str(nueva), str(programa), pid=999999, version=V2, conservar_musica=conservar)
     _correr_instalador(bat)
     r = A.leer_registro_instalador(A.ruta_registro_instalador(str(programa)))
     assert r["bien"] is True and not r["error"], r
@@ -349,6 +351,12 @@ def menu(mundo, robot):
     mp.setattr(A, "puede_instalar", lambda: True)
     mp.setattr(A, "carpeta_programa", lambda: str(m.programa))
     mp.setattr(A, "lanzar_instalador", lambda *a, **k: pytest.fail("en las pruebas no se lanza nada"))
+    # The real app PID is the test process. Use the stock test sentinel to avoid waiting on it.
+    escribir = A.escribir_instalador
+    def sin_esperar_pruebas(*a, **kw):
+        kw.setdefault("pid", 999999)
+        return escribir(*a, **kw)
+    mp.setattr(A, "escribir_instalador", sin_esperar_pruebas)
     m.app.act_claves = (PUBLICA,)
     m.antes = _foto(m.programa)
 
@@ -363,11 +371,21 @@ def menu(mundo, robot):
 
 def _lista_para_instalar(m, entera):
     """Lo preparado se instala con el instalador de verdad y queda como la versión completa."""
-    assert m.app.activo is False and (m.trabajo / "instalar_actualizacion.bat").is_file()
+    assert m.app.activo is False, m.robot.dicho()[-650:]
+    propia = Path(A.carpeta_preparacion())
+    assert propia.parent == m.trabajo
+    token = A.token_preparacion(str(propia))
+    assert propia.name == "juego-" + token and list(m.trabajo.iterdir()) == [propia]
+    bat = propia / "instalar_actualizacion.bat"
+    assert bat.is_file() and m.app.act_lista == (str(bat), V2)
+    assert AP.comprobar(m.app.act_preparacion, str(m.programa), str(propia)) == str(bat)
+    marca = json.loads((propia / AC.MARCADOR).read_text(encoding="utf-8"))
+    assert marca["token"] == token and marca["instalador"]["version"] == V2
+    assert AC.ARG_PREPARACION + " " + token in bat.read_text(encoding="utf-8")
     assert bool(m.red.bajado(m.completo)) is entera
-    assert not [n for n in os.listdir(m.trabajo) if n.endswith((".zip", ".parcial"))]
+    assert not [f for f in m.trabajo.rglob("*") if f.name.endswith((".zip", ".parcial"))]
     _sin_programas_del_juego()
-    _instalar(m, m.programa, m.trabajo / "nueva")
+    _instalar(m, m.programa, propia / "nueva", preparado=str(bat))
     otro = _instalado(m, "patron")
     m.red.averia, m.red.archivos[m.completo] = None, open(m.zip2, "rb").read()
     _por_entero(m, otro)
@@ -544,7 +562,11 @@ def test_cancelar_no_descarga_la_completa_ni_deja_restos(menu, cuando):
         m.red.averia = averia
     m.descargar()
     assert m.app.activo is True and not m.red.bajado(m.completo)
-    assert not m.trabajo.exists() and _foto(m.programa) == m.antes
+    # A cancelled attempt must release its reservation and leave no children.
+    assert not m.trabajo.exists() or not list(m.trabajo.iterdir())
+    assert Path(A.carpeta_preparacion()) == m.trabajo / AC.NOMBRE
+    assert m.app.act_lista is None and m.app.act_preparacion is None
+    assert _foto(m.programa) == m.antes
 
 
 def test_sin_sitio_en_el_disco_se_dice_antes_de_empezar(menu):
@@ -623,3 +645,31 @@ def test_la_direccion_de_red_pide_trozos(monkeypatch):
     for k in ({}, {"desde": 5}, {"desde": 0, "hasta": 9}, {"desde": 3, "hasta": 7}):
         A.abrir_red(BASE + "x.zip", **k)
     assert pedidas == [None, "bytes=5-", "bytes=0-9", "bytes=3-7"]
+
+
+def test_vincular_usa_temporal_corto_y_atomico(tmp_path, monkeypatch):
+    # La forma anterior, el nombre completo más un segundo UUID, superaba MAX_PATH.
+    sufijo = os.path.join("data", "actualizacion", "juego-" + "0" * 32, AC.MARCADOR + ".tmp-" + "0" * 32)
+    programa = tmp_path / ("j" * max(1, 261 - len(str(tmp_path / sufijo)) - 1))
+    raiz = programa / "data" / "actualizacion"
+    propia = Path(AC.preparar(raiz, programa))
+    marca = propia / AC.MARCADOR
+    assert len(str(marca) + ".tmp-" + "0" * 32) >= 260
+    token = AC.token(raiz, programa, propia)
+    reemplazar, cambios = os.replace, []
+
+    def comprobar(temporal, destino):
+        assert Path(destino) == marca and Path(temporal).parent == propia
+        assert len(temporal) <= len(destino)
+        assert json.loads(marca.read_text(encoding="utf-8"))["token"] == token
+        cambios.append(temporal)
+        reemplazar(temporal, destino)
+
+    try:
+        with monkeypatch.context() as mp:
+            mp.setattr(AC.os, "replace", comprobar)
+            assert AC.vincular_instalador(raiz, programa, propia, programa / "copia", V2)
+        assert len(cambios) == 1 and list(propia.iterdir()) == [marca]
+        assert json.loads(marca.read_text(encoding="utf-8"))["instalador"]["version"] == V2
+    finally:
+        assert AC.limpiar(raiz, programa, token)
