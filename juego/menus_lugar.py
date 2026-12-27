@@ -6,7 +6,7 @@ from . import premisas_identidad as PI, menus_operacion_negocio as MON
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
-from . import ediciones_frente
+from . import ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
 from .combate import ayuda_arma, ficha_corta
@@ -961,6 +961,7 @@ def _armeria(p, l):
         lista.append(_comprar_objeto(p, "ganzua"))
         lista += equipo_especial.opciones_tienda(p)
         lista += equipo_especial.opciones_armas(p,comprar,factor)
+        lista += menus_equipo_fs.opcion(p, comprar=comprar, factor=factor, precio=precio_arma)
         lista += vigilancia_armas.opciones_armas(p, comprar, factor)
         lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
         if p.datos.get("coleccion_frente"):

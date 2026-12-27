@@ -61,6 +61,15 @@ def asignar(j, nombre, valor):
                 return
             valor = nuevo
     object.__setattr__(j, nombre, valor)
+    if actual is not None and nombre == "blindaje":
+        registro = actual.fusion(j)
+        if registro and isinstance(registro.get("prendas"), dict):
+            # Asignar una cifra crea prendas físicas de compatibilidad. No son compras nuevas.
+            for pieza in j.proteccion.puesta.values():
+                clave = "armadura:" + pieza["id"]
+                previo = registro["prendas"].get(clave, 0)
+                if numero(previo):
+                    registro["prendas"][clave] = max(previo, pieza["estado"])
     if actual is not None and nombre in MAPAS and isinstance(valor, Mapa):
         valor.sincronizar()
 
@@ -297,8 +306,8 @@ class Progreso(Subsistema):
         v = (r.get(grupo) or {}).get(clave) if r and isinstance(r.get(grupo), dict) else None
         return v if numero(v) and v >= umbral else None
 
-    def fusion(self, j, valor=None):
-        """El equipo fija un valor absoluto. Se conserva el mejor, sin acumular lecturas ni prendas."""
+    def fusion(self, j, valor=None, aporte=None):
+        """Las lecturas conservan el total. Solo equipar una pieza añade su mejora pendiente."""
         if (self.consultando or self.suspendido or self.p.j is not j
                 or getattr(self.p.app, "partida", None) is not self.p):
             return None
@@ -307,7 +316,7 @@ class Progreso(Subsistema):
             if not self.p.truco(FUSION):
                 return None
             positivo = numero(valor) and valor > 0
-            cuerpo = self.cuerpo(j, crear=positivo)
+            cuerpo = self.cuerpo(j, crear=positivo or aporte is not None)
             if cuerpo is None:
                 return None
             registro = cuerpo.get(FUSION)
@@ -316,14 +325,29 @@ class Progreso(Subsistema):
                         or registro.get("persona") != cuerpo["id"]
                         or not numero(registro.get("blindaje")) or registro["blindaje"] <= 0):
                     return None
-                if not positivo or valor <= registro["blindaje"]:
+                if aporte is None and (not positivo or valor <= registro["blindaje"]):
                     return registro
-            if not positivo:
+            if not positivo and aporte is None:
                 return None
+            if registro is None:
+                registro = {"v": 1, "persona": cuerpo["id"], "blindaje": 0., "prendas": {}}
+            if aporte is not None:
+                clave, puntos = aporte
+                prendas = registro.setdefault("prendas", {})
+                if not isinstance(prendas, dict):
+                    return None
+                previo = prendas.get(clave, 0.)
+                if not numero(previo) or previo < 0:
+                    return None
+                if puntos > previo:
+                    registro["blindaje"] += puntos - previo
+                    prendas[clave] = puntos
             # Nunca se guarda inf: las compras, los menús y la carga necesitan un número finito.
-            cuerpo[FUSION] = {"v": 1, "persona": cuerpo["id"], "blindaje": valor,
-                              "infinito": valor >= TOPE_BLINDAJE}
-            return cuerpo[FUSION]
+            if positivo:
+                registro["blindaje"] = max(valor, registro["blindaje"])
+            registro["infinito"] = registro["blindaje"] >= TOPE_BLINDAJE
+            cuerpo[FUSION] = registro
+            return registro
         finally:
             self.consultando = False
 
@@ -408,6 +432,17 @@ def minimo(p, nombre):
 def fusion_actual(p):
     actual = getattr(p.j, VINCULO, None)
     return actual.fusion(p.j) if actual is not None and actual.p is p else None
+
+
+def aportar(p, clave, puntos):
+    """Una ficha por modelo y cuerpo. Nunca se crea una prenda física con el total acumulado."""
+    actual = politica(p.j)
+    if actual is None or actual.p is not p or not numero(puntos) or not 0 < puntos <= 100000:
+        return False
+    antes = actual.fusion(p.j)
+    total = antes["blindaje"] if antes else 0.
+    registro = actual.fusion(p.j, aporte=(clave, puntos))
+    return bool(registro and registro["blindaje"] > total)
 
 
 def _infinito(registro):

@@ -182,7 +182,7 @@ def lanzar(p, a):
     ficha = dict(defensa_uso=defensa, id=token, mapa=p.mundo.id, arma=ident, datos=copy.deepcopy(p.j.armas.pop(ident)),
                  estado="vuelo", x=origen[0], y=origen[1], z=origen[2], destino=list(destino),
                  quedan=max(.05, d / max(1.0, AJ("lanzamiento_velocidad"))), dano=a["dano"] * p.vp_fuerza(),
-                 precision=prob, sonido=a["sonido"])
+                 precision=prob, sonido=a.get("sonido_acierto", a["sonido"]))
     _lista(p).append(ficha)
     p._tr_arrojados_objetivos = getattr(p, "_tr_arrojados_objetivos", {})
     p._tr_arrojados_objetivos[token] = objetivo
@@ -280,7 +280,8 @@ def _explosion(p, e):
     punto = posicion(p, o) if valido(p, o) else (e["x"], e["y"], e.get("z", 0))
     x, y, z = punto
     r = max(.1, float(e["radio"]))
-    canal = p.son("explosion", xy=(x, y), ref=30, maxd=400)
+    efecto = p.armas_d.get(e.get("arma"), {}).get("sonido_explosion", "explosion")
+    canal = p.son(efecto, xy=(x, y), ref=30, maxd=400)
     canal.alto = z
     from . import defensa_propia
     if not defensa_propia.uso(p, e):
@@ -292,7 +293,7 @@ def _explosion(p, e):
         if q.muerto or p._va_contigo(q) or (q.tipo in ("aliado", "perro") and not p.cfg["fuego_amigo"]):
             continue
         d = distancia_area(p, posicion(p, q), punto, jugador=True, alcance=e["tr_alcance"])
-        if d < r:
+        if d < r and e["dano"] > 0:
             p.danar_persona(q, e["dano"] * (1 - .6 * d / r), crecimiento_aplicado=e.get("crecimiento_aplicado", False))
         elif q.tipo == "civil" and d < 50:
             p.asustar(q, 12)
@@ -301,9 +302,10 @@ def _explosion(p, e):
             continue
         d = distancia_area(p, posicion(p, v), punto, jugador=True, alcance=e["tr_alcance"])
         if d < r + 2:
-            p.danar_vehiculo(v, e["dano"] * 1.3 * (1 - .5 * d / (r + 2)), arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+            impacto = p.armas_d.get(e.get("arma"), {}).get("contra_fs", e["dano"] * 1.3)
+            p.danar_vehiculo(v, impacto * (1 - .5 * d / (r + 2)), arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
     d = distancia_area(p, posicion(p), punto, jugador=True, alcance=e["tr_alcance"])
-    if d < r and not p.j.veh:
+    if d < r and e["dano"] > 0 and not p.j.veh:
         p.danar_jugador(e["dano"] * .5 * (1 - d / r), (x, y))
     return True
 

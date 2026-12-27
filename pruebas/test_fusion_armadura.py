@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from juego import ciclo_vida as C, inventario, menus_lugar, menus_trucos as MT
+from juego import ciclo_vida as C, menus_trucos as MT, vestuario
 from juego import progreso_protegido as PP, trucos as T
-from pruebas.test_182_trucos import _elegir, _partida, _poner, _textos
+from pruebas.test_182_trucos import _elegir, _partida, _poner
 from pruebas.test_espiritu_acciones import preparar
 from pruebas.test_posesion_estado import host
 
@@ -36,30 +36,68 @@ def test_activacion_en_el_menu_y_blindaje_que_ya_llevas(robot):
 
 def test_equipo_posterior_no_suma_lecturas_ni_compras_repetidas(robot):
     p = _partida(robot)
+    p.cfg["proteccion_modo"] = "sencilla"
     p.j.blindaje = 0
     _poner(p, PP.FUSION)
     assert PP.FUSION not in C.cuerpo(p)
     p.j.dinero = 10000
     p.truco_hacer("dar_chaleco")
     assert p.j.blindaje == 100 and PP.blindaje_infinito(p)
-    for proteccion in sorted(p.datos["protecciones"], key=lambda pr: pr["blindaje"]):
-        nombre, precio, valor = (proteccion[k] for k in ("nombre", "precio", "blindaje"))
+    esperado = 100
+    for ident in ("pechera", "chaleco_ligero", "chaleco_pesado", "chaleco_discreto"):
+        proteccion = p.sis.proteccion.ficha(ident)
+        precio, valor = proteccion["precio"], proteccion["blindaje"]
         antes = p.j.dinero
-        menus_lugar._proteccion(p, nombre, precio, valor)
-        menus_lugar._proteccion(p, nombre, precio, valor)
+        p.sis.proteccion.comprar(ident, precio)
+        p.sis.proteccion.comprar(ident, precio)
         assert p.j.dinero == antes - precio
-        assert p.j.blindaje == valor and PP.blindaje_infinito(p)
-    assert p.j.blindaje == 200
+        esperado += valor
+        assert p.j.blindaje == esperado and PP.blindaje_infinito(p)
     p.truco_hacer("dar_chaleco")
-    assert p.j.blindaje == 200
-    inventario.salud(p)
-    assert "Blindaje: 200 [fusionado, infinito]" in _textos(robot)
+    assert p.j.blindaje == esperado
+    assert "fusionado, infinito" in p.sis.proteccion.estado_txt()
     assert PP.sufijo(p, "blindaje") == " [fusionado, infinito]"
+
+
+def test_ropa_y_piezas_acumulan_una_vez_al_cambiar_quitar_guardar_y_recargar(robot):
+    p = _partida(robot)
+    p.cfg["proteccion_modo"] = "piezas"
+    p.j.dinero = 100000
+    prot = p.sis.proteccion
+    prot.comprar("chaleco_ligero", 10)
+    pr = next(x for x in p.datos["prendas"] if x.get("blindaje"))
+    vestuario.poner_prenda(p, pr)
+    assert p.j.blindaje == 55
+    _poner(p, PP.FUSION)
+    total = 55 + pr["blindaje"]
+    assert p.j.blindaje == total
+    for ident in ("casco", "gorra_reforzada", "chaleco"):
+        prot.comprar(ident, 10)
+        total += prot.aguanta(ident)
+        assert p.j.blindaje == total
+    for tabla, poner in (("prendas", vestuario.poner_prenda), ("calzado", vestuario.poner_calzado),
+                         ("complementos", vestuario.poner_complemento)):
+        f = next(x for x in p.datos[tabla] if not x.get("blindaje"))
+        poner(p, f)
+        poner(p, f)
+        total += 1
+        assert p.j.blindaje == total
+    datos = copy.deepcopy(p.a_dict())
+    robot.app.empezar_partida(datos)
+    q = robot.app.partida
+    assert q.j.blindaje == total
+    vestuario.poner_prenda(q, pr)
+    q.sis.proteccion.perder()
+    assert q.j.blindaje == total
+    q.truco_alternar(PP.FUSION)
+    assert q.j.blindaje == 0
+    _poner(q, PP.FUSION)
+    assert q.j.blindaje == total
 
 
 @pytest.mark.parametrize("blindaje,restante", [(40, 340), (100, 460), (200, 460)])
 def test_dano_real_con_tope_o_con_reserva_infinita(robot, monkeypatch, blindaje, restante):
-    p = _partida(robot, invulnerable=False)
+    p = _partida(robot, invulnerable=False, proteccion_modo="sencilla")
     p.j.salud_max = p.j.salud = 500
     p.j.blindaje = blindaje
     p.cubierto = None
@@ -68,7 +106,7 @@ def test_dano_real_con_tope_o_con_reserva_infinita(robot, monkeypatch, blindaje,
     monkeypatch.setattr(p, "nivel", lambda k: 0)
     monkeypatch.setattr(p, "mod_dano", lambda: 1)
     monkeypatch.setattr(p.sis.habilidades, "extra", lambda k: 0)
-    monkeypatch.setattr(p.sis.heridas, "al_herido", lambda dano, origen: 0)
+    monkeypatch.setattr(p.sis.heridas, "al_herido", lambda dano, origen, zona=None: 0)
     _poner(p, PP.FUSION)
     p.danar_jugador(200, None)
     assert p.j.blindaje == blindaje and p.j.salud == pytest.approx(restante)

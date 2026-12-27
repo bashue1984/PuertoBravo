@@ -1,12 +1,24 @@
 # Puerto Bravo: Ley del Asfalto
 
-**Community edition — source version 1.8.10.1, based on official 1.8.10.**
+**Community edition — source version 1.8.10.2, based on official 1.8.10.**
 
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
 
-See the [1.8.10.1 development notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+See the [1.8.10.2 development notes](docs/manual-release-1.8.10.2.md), the [1.8.10.1 release notes](docs/manual-release-1.8.10.1.md), the [1.8.7.3 release notes](docs/manual-release-1.8.7.3.md), the [in-game change log](data/docs/novedades_en.html), the [1.8.6.1 community guide](docs/community-1.8.6.1.md), the [earlier 1.8.4.1 integration](docs/community-1.8.4.1.md), [laughing and shouting controls](docs/VOICE_ACTIONS.md), and [music updates and local tracks](docs/music-updates.md).
+
+Open Neighbourhood assistance on your phone to read traffic reports and corrections, settle a minor collision or finish a stranded driver's three deliveries. Drivers make room for ambulances. Near a farm, call the farmer to clear a crossing. You can silence alerts or pause assistance.
+
+Follow Aurora's three directional pulses or send a scout. A pilot you rescue remembers the favour and may offer a tow or a lift to hospital if your vehicle breaks down. You can ask for directions, wait or decline without losing trust. Radio Aurora carries the latest report.
+
+Shops and Inventory offer local adaptations of the Frente Sonoro 1.4.12 catalogue. There are 282 items including four tools and 227 vehicle models including 53 fixed emplacements. They use Puerto Bravo's offline rules. At 100 Spirit or higher, eligible damaging hits by the player defeat the target in one hit. Protected targets keep their protection. Open Frente Sonoro equipment in gun shops, Cheats or I → Weapons. In Cheats, choose a class or request a vehicle delivery. At a base, press F to enter or leave a fixed emplacement.
+
+In solo play with the armour fusion cheat enabled, each distinct equipped piece adds its positive ratings once per body. An unrated garment, pair of shoes or accessory adds one point. Spawning in the default outfit adds nothing. Improving a piece adds only the increase. Changing clothes, removing gear, equipping it again or loading a save never removes or duplicates the bonus. At 100 the reserve becomes infinite.
+
+On foot, X toggles crouching, Shift + X toggles lying prone and Ctrl + X takes or leaves cover near a wall or stopped vehicle. Use your configured crouch key in place of X. Lying prone makes you slower, quieter, harder to spot and harder to hit.
+
+With the personal flight cheat on, go outside on foot. Shift + D takes off without a jetpack. Shift + W goes straight to 300 metres from the ground or in unaided flight. In the air tap or hold D to climb and A to descend, with or without Shift. W reports height. At 12 metres press A again, with or without Shift, for a safe touchdown. F follows your landing preference. Shift + S starts free fall for this descent only. Press S during free fall to open a parachute you own.
 
 Choose **All weapons** in the phone’s Cheats menu to add missing weapons and apply every compatible upgrade to both new and existing weapons. Your selected weapon and existing ammunition stay the same. Press **I** and choose **Weapons** to review the result.
 
@@ -25,7 +37,7 @@ Simplified Chinese covers the official base; some community-specific text remain
 
 > *Este README también está en español: [léelo en español](README_es.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, German and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.10.1, based on official version 1.8.10.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, German and Simplified Chinese, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. Community source version 1.8.10.2, based on official version 1.8.10.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 

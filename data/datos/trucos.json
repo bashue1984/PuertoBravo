@@ -1159,7 +1159,7 @@
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "Fusión de armadura",
-      "ayuda": "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario."
+      "ayuda": "Cada modelo de armadura, ropa, calzado o complemento que te pongas suma su blindaje una vez por cuerpo. Las prendas sin blindaje suman un punto. Al mejorar una pieza solo sumas la diferencia. Desde 100 tienes una reserva infinita, pero aún puedes perder salud. Al desactivarlo vuelves al equipo normal. Al reactivarlo recuperas el total guardado. Solo en solitario."
     },
     {
       "id": "progreso_protegido",

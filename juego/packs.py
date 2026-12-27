@@ -448,6 +448,20 @@ def cargar(mez, cfg):
             if len(d) > 8:
                 S[nombre] = d
                 info["de_mods"] += 1
+    # La colección local trae sus propias muestras y tomas. Un pack o un mod
+    # puede reemplazar una clave fs_ sin mezclar las tomas de dos orígenes.
+    frente = os.path.join(rutas.DATOS, "sonidos_frente")
+    de_frente = set()
+    for nombre, archivo in _archivos(frente).items():
+        if nombre in S or not nombre.startswith("fs_"):
+            continue
+        try:
+            d = sintesis.leer_efecto(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+        except (OSError, RuntimeError, ValueError, ArithmeticError):
+            continue
+        if len(d) > 8:
+            S[nombre] = d
+            de_frente.add(nombre)
     for nombre, f in cfg["vol_sonidos"].items():
         if nombre in S and isinstance(f, (int, float)):
             S[nombre] = S[nombre] * max(AJUSTE_MIN, min(AJUSTE_MAX, float(f)))
@@ -463,7 +477,7 @@ def cargar(mez, cfg):
     for nombre in S:
         if protegido(nombre):                           # una señal de orientación suena siempre igual: sin tomas alternas
             continue
-        origen = ruta if nombre in archivos_pack else carpeta
+        origen = frente if nombre in de_frente else ruta if nombre in archivos_pack else carpeta
         directorio = os.path.join(origen, "tomas", nombre)
         if not os.path.isdir(directorio):
             continue

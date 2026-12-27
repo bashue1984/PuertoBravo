@@ -1,7 +1,7 @@
 """El helicóptero de la policía que dispara (foro): con la búsqueda al máximo y según lo dura que sea la policía.
 
 Lo llama calle.py mientras el helicóptero te tiene localizado. Nunca dispara sin avisar: primero se oye el altavoz, con una
-cuenta de unos segundos, y entonces suelta una ráfaga. A cubierto (pegado a una fachada, con Mayúsculas X, bajo techo o con
+cuenta de unos segundos, y entonces suelta una ráfaga. A cubierto (pegado a una fachada, con Control X, bajo techo o con
 las manos arriba) no dispara. Con «Lo dura que es la policía» en más suave no lo hace nunca, ni en un servidor con la
 policía del servidor; con dura y con implacable avisa con menos tiempo, dispara más seguido y acierta más.
 
@@ -24,7 +24,7 @@ AJ = Ajustes("helicoptero_ataque", {
     "agachado": 60, "vehiculo_dano": 150, "vehiculo_pasa": 25,
 }, {
     "frases_aviso": [tr("¡Última advertencia! ¡Alto o abrimos fuego!"), tr("¡Deténgase ahora mismo o disparamos!"), tr("¡Tenemos orden de disparar! ¡Al suelo!")],
-    "frases_consejo": [tr("Tienes {s} segundos: pégate a una fachada, ponte a cubierto con Mayúsculas X o entra en un edificio.")],
+    "frases_consejo": [tr("Tienes {s} segundos para pegarte a una fachada, cubrirte con Control X o entrar en un edificio.")],
     "frases_consejo_coche": [tr("Tienes {s} segundos: métete en un garaje, o bájate y pégate a una fachada.")],
     "frases_sin_tiro": [tr("El helicóptero no tiene tiro: estás a cubierto.")],
     "frases_dispara": [tr("¡El helicóptero te dispara!")],
@@ -37,7 +37,7 @@ def opciones(si_no, lista_p, D):
         si_no("helicoptero_dispara", tr("El helicóptero de la policía dispara"),
               tr("Con sí, que es lo de serie, el helicóptero que acude con el nivel de búsqueda más alto también dispara, según lo dura que sea la policía: con más suave, nunca. "
                  "Siempre avisa antes por el altavoz: con la policía normal tienes {n} segundos; con dura, {d}, y con implacable, {i}. Si para entonces estás pegado a una fachada, a cubierto con "
-                 "Mayúsculas X, dentro de un edificio o con las manos arriba, no dispara. Agacharte ayuda, y en un vehículo se lleva casi todo el golpe la chapa. "
+                 "Control X, dentro de un edificio o con las manos arriba, no dispara. Agacharte ayuda y tumbarte aún más. En un vehículo la chapa recibe casi todo el golpe. "
                  "Con no, el helicóptero solo te localiza. Las cifras se cambian en el editor de mods. En un servidor con policía común no sale.").format(
                   n=AJ.entero("aviso_normal"), d=AJ.entero("aviso_dura"), i=AJ.entero("aviso_implacable")),
               depende=D("helicoptero_policia", cuando=lambda c: c["helicoptero_policia"] and c["policia_dureza"] != "suave")),
@@ -116,6 +116,8 @@ class HelicopteroAtaque(Subsistema):
         self.t = AJ("tiro_cada")
         self.tiros -= 1
         prob = AJ("acierto_" + g) / 100.0 * p.sis.marli.esquiva() * (AJ("agachado") / 100.0 if j.agachado and not j.veh else 1.0)
+        if j.tumbado and not j.veh:
+            prob *= 0.5
         if not self.a_salvo() and random.random() < prob:
             self.dados += 1
             dano = AJ("dano_" + g)

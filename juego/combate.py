@@ -243,7 +243,7 @@ class Combate:
             m["cargador"] += n
             m["reserva"] -= n
             j.t_ataque = 0.9
-            self.son("recarga", vol=0.7)
+            self.son(a.get("sonido_recarga", "recarga"), vol=0.7)
 
     # --------------------------------------------------------------- objetivos
     def alcance_avistar(self):
@@ -409,8 +409,10 @@ class Combate:
                 self.sv_ruido("d:" + a["id"])                    # en un servidor, los demás jugadores oyen el disparo
                 if a.get("ruido", 2) > 0:
                     ruido = True
+            if not m["cargador"] and a.get("sonido_vacio"):
+                self.son(a["sonido_vacio"], vol=0.75)
         else:
-            self.son("golpe_aire", vol=0.5)
+            self.son(a["sonido"] if a.get("sonido_acierto") else "golpe_aire", vol=0.5)
         j.t_ataque = a["cadencia"]
         o = self.objetivo
         mapa = trucos_armas.activo(self, "alcance_mapa")
@@ -477,10 +479,10 @@ class Combate:
             pass
         elif isinstance(o, Vehiculo):
             self.son("bala_impacto", xy=(o.x, o.y), ref=10, maxd=150)
-            self.danar_vehiculo(o, a["dano"] * 0.55 * self.sis.heridas.factor_vehiculo(a), arma_jugador=True)
+            self.danar_vehiculo(o, a.get("contra_fs", a["dano"] * 0.55) * self.sis.heridas.factor_vehiculo(a), arma_jugador=True)
         else:
             if not fuego:
-                self.son(a["sonido"], xy=(o.x, o.y), ref=6)
+                self.son(a.get("sonido_acierto", a["sonido"]), xy=(o.x, o.y), ref=6)
             self.ganar_xp("punteria", 4)
             self.sis.noqueo.golpe = None if fuego else a         # con los puños o el bate, el golpe que tumba deja KO (noqueo.py)
             try:
@@ -575,15 +577,16 @@ class Combate:
         j = self.j
         x, y, r = e["x"], e["y"], e["radio"]
         blanco = e.get("sigue")
+        efecto = self.armas_d.get(e.get("arma"), {}).get("sonido_explosion", "explosion")
         if blanco is not None and not blanco.muerto:             # iba contra algo que vuela: estalla arriba, junto a él, y abajo no hace nada
-            c = self.son("explosion", xy=(blanco.x, blanco.y), ref=30, maxd=400)
+            c = self.son(efecto, xy=(blanco.x, blanco.y), ref=30, maxd=400)
             c.alto = 35.0
             if jugador and not defensa_propia.uso(self, e):
                 self.delito(3, tr("uso de explosivos"), siempre=self.mundo.policia and random.random() < 0.5)
             self.danar_vehiculo(blanco, e["dano"] * 1.3, arma_jugador=jugador, responsable=jugador, autor=autor,
                                 crecimiento_aplicado=e.get("crecimiento_aplicado", False))
             return
-        self.son("explosion", xy=(x, y), ref=30, maxd=400)
+        self.son(efecto, xy=(x, y), ref=30, maxd=400)
         self.sis.alarma_golpes.ruido()
         from . import trucos_mundo
         if jugador:
@@ -747,8 +750,10 @@ class Combate:
         if p.tipo in ("aliado", "perro"):                        # los tuyos: solo con fuego amigo, y sin volverse enemigos a la primera
             self.herir_amigo(p, dano)
             return
+        letal = self.truco_espiritu_letal(p)
         if p.tipo == "perro_policia":                            # el perro policía: herirle es delito (persecucion.py)
-            self.danar_perro_policia(p, dano)
+            dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado, letal=letal)
+            self.danar_perro_policia(p, NE.limitar_dano(self, p, dano, autor_nucleo))
             return
         j = self.j
         self.sv_golpe_eco(p, dano)                               # en una misión en grupo, el golpe cuenta para todos
@@ -757,9 +762,9 @@ class Combate:
         self.sv_golpe_agente(p, dano)                            # o un agente de los que lleva el servidor
         # El contacto letal y la recolección confirmada no son golpes de arma.
         directo = contacto_letal or getattr(self, "_cosechando", None) is p
-        if not directo:
+        if not directo and not letal:
             dano = self.sis.proteccion.casco_enemigo(p, dano, atropello)
-        dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado)  # el crecimiento de una explosión ya se aplicó antes de la distancia
+        dano = self.truco_golpe(p, dano, atropello, crecimiento_aplicado, letal=letal)
         dano = NE.limitar_dano(self, p, dano, autor_nucleo)
         if not directo and self.se_rinde_con(p, dano):
             trucos_robo.antes_de_dano(self, p, dano)
@@ -770,7 +775,7 @@ class Combate:
         if (getattr(p, "prision_id", None) and dano > 0 and not defensa and getattr(self, "_cm_autor_npc", None) is None
                 and not getattr(self, "_riesgo_sin_testigo", False) and hasattr(recinto, "infraccion_prision")):
             recinto.infraccion_prision(p)
-        if not directo and self.sis.noqueo.al_golpe(p, dano, atropello):
+        if not directo and not letal and self.sis.noqueo.al_golpe(p, dano, atropello):
             trucos_robo.antes_de_dano(self, p, dano)
             return
         if dano >= p.salud and NC.ultima_decision(self, p):
@@ -920,8 +925,11 @@ class Combate:
         v.__dict__.pop("_tr_alcance_area", None)
         if arma_jugador or responsable is True:
             defensa_propia.iniciar(self, v)
+        letal = arma_jugador and dano > 0 and self.truco_espiritu_letal(v)
+        if not letal and v.modelo.get("blindaje_fs"):
+            dano /= 1. + .25 * v.modelo["blindaje_fs"]
         if arma_jugador:
-            dano = self.truco_golpe_vehiculo(v, dano, crecimiento_aplicado)
+            dano = self.truco_golpe_vehiculo(v, dano, crecimiento_aplicado, letal=letal)
         if arma_jugador or responsable is not None or autor is not None:
             v._rn_causa_jugador = bool(arma_jugador or responsable)
             v._rn_autor = autor
@@ -930,7 +938,7 @@ class Combate:
                        responsable is None and autor is None and contexto and contexto.get("jugador"))
         if getattr(v, "volando", False) and air_services.role(v) not in air_services.OPTIONS:  # policía: armas pesadas
             salud_antes = v.salud
-            resultado = self.heli_danado(v, dano)
+            resultado = self.heli_danado(v, dano, letal=letal)
             if salud_antes > 0 and v.salud <= 0:
                 v._tr_alcance_area = A.alcance_impacto(self, jugador)
                 v._rn_causa_jugador = jugador
@@ -1544,6 +1552,8 @@ class Combate:
                 if self.sis.ventanillas.para_golpe(p, a):        # vas en un vehículo: la chapa, o la marcha, te protegen (ventanillas.py)
                     continue
                 if random.random() < 0.7 * self.sis.marli.esquiva() * NN.punteria_total(self, p):
+                    if a.get("sonido_acierto"):
+                        self.son(a["sonido_acierto"], xy=(p.x, p.y), ref=4)
                     self.danar_jugador(a["dano"] * 0.5, (p.x, p.y), atacante=p)
                 continue
             if j.veh and "disparo_veh" not in j.recordado:       # la primera vez que te disparan yendo en un vehículo
@@ -1556,7 +1566,7 @@ class Combate:
             prob = (NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * dura.punteria(p) * (1.0 - dura.caida(p) * d / alcance) * NN.punteria_total(self, p)
                     * self.sis.heridas.supresion(p) * self.sis.combate_mas.punteria_policia(p) * self.sis.marli.esquiva())
             if j.agachado:
-                prob *= 0.45
+                prob *= 0.22 if j.tumbado else 0.45
             if j.veh:
                 prob *= 0.7
                 if getattr(self, "orden_aliados", "") == "agachados" and any(e.tipo == "aliado" and not e.muerto and getattr(e, "puesto", None) is None

@@ -49,7 +49,7 @@ from .persecucion import Persecucion
 from .recompensas import Recompensas
 from .alquiler import Alquiler
 from . import desguace
-from . import movilidad_personal, equipo_especial, vigilancia_armas, agua_libre, trucos_ferrocarril
+from . import movilidad_personal, equipo_especial, equipo_frente, vigilancia_armas, agua_libre, trucos_ferrocarril
 from . import riesgos_persistentes, misiones_captura, misiones_seguimiento, risa_personaje, air_services
 from . import teclado, sucesion_laboral, trucos_robo, trucos_contacto
 from .mochila import Mochila
@@ -316,6 +316,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.trucos_iniciar()            # los trucos: sus armas y lo que se mueve solo (trucos.py)
         equipo_especial.registrar(self)
         vigilancia_armas.registrar(self)
+        equipo_frente.registrar(self)
         if guardado:
             self.cargar_dict(guardado)
         else:
@@ -1325,18 +1326,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             self.alternar_lento()
         elif k == pygame.K_x and self.nadando:
             self.alternar_buceo()
-        elif k == pygame.K_x and mayus:
-            self.alternar_cobertura()
-        elif k == pygame.K_x and j.veh:
-            self.vc_tecla_x()                                    # la manguera de los bomberos o el gancho de la grúa (vehiculos_calle.py)
         elif k == pygame.K_x:
-            if not j.veh:
-                if self.cubierto:
-                    self.dejar_cobertura()
-                self.amen_agacharse()                            # agacharse al oír que viene un golpe lo esquiva (amenazas.py, 1.8.3)
-                j.agachado = not j.agachado
-                self.son("agacharse" if j.agachado else "levantarse")
-                self.decir(tr("Te agachas.") if j.agachado else tr("Te levantas."), True)
+            self.tecla_postura(ev, mayus, ctrl)
         elif k == pygame.K_0:
             if getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
                 if not j.veh or not puesto_fijo.alternar_techo(self):
@@ -1521,7 +1512,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         j = self.j
         if k == pygame.K_LSHIFT and j.agachado and not self.cubierto and self.t - getattr(self, "t_aviso_agachado", -99) > 15:
             self.t_aviso_agachado = self.t
-            self.decir(tr("Estás agachad[o|a] y por eso vas despacio. Pulsa X para levantarte."))
+            self.decir(tr("Estás en el suelo. Pulsa X para levantarte.") if j.tumbado else
+                       tr("Estás agachad[o|a] y por eso vas despacio. Pulsa X para levantarte."))
         if k == pygame.K_LSHIFT and self.cfg["correr_alternar"]:
             # No se cambia al pulsarla sino al soltarla, y solo si entre medias no se ha pulsado nada más: así Mayúsculas
             # con una letra es una combinación y no te pone a correr ni te para.
@@ -1592,7 +1584,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if j.estrellas:
             t += tr('Nivel de búsqueda {estrellas}. ').format(estrellas=(j.estrellas))
         if j.agachado and not j.veh:
-            t += tr("Estás a cubierto. ") if self.cubierto else tr("Estás agachad[o|a]: caminas despacio. ")
+            t += tr("Estás a cubierto. ") if self.cubierto else tr("Cuerpo a tierra. ") if j.tumbado else tr("Estás agachad[o|a]: caminas despacio. ")
         if j.foco < 99:
             t += tr('Concentración {int} por ciento. ').format(int=(int(j.foco)))
         if self.nadando:
@@ -1762,7 +1754,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return True
 
     def _velocidad_pie(self, correr):
-        return ((1.3 if self.j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia") + self.sis.habilidades.extra("carrera")) if correr else 2.6)
+        return ((0.65 if self.j.tumbado else 1.3 if self.j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia") + self.sis.habilidades.extra("carrera")) if correr else 2.6)
                 * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie() * self.vc_factor_pie())
 
     def caminar(self, dt, manual=False):
@@ -1922,10 +1914,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             from .vestuario import calzado
             tipo = (calzado(self, j.calzado) or {}).get("suela", "blanda")
             pan = (-.15 if self.pie else .15) if self.cfg["pasos_alternos"] else 0.
-            peso = .12 if j.agachado else .32 if correr else .22
+            peso = .06 if j.tumbado else .12 if j.agachado else .32 if correr else .22
             self.son(suela(tipo), vol=peso, pan=pan,
                      tono=(.91 if tipo == "bota" else 1.08 if tipo == "dura" else 1.) * (1.08 if correr else 1.))
-            self.son(nombre, vol=0.35 if j.agachado else 0.6, tono=random.uniform(0.93, 1.07), pan=(-0.15 if self.pie else 0.15) if self.cfg["pasos_alternos"] else 0.0)
+            self.son(nombre, vol=0.18 if j.tumbado else 0.35 if j.agachado else 0.6, tono=random.uniform(0.93, 1.07), pan=(-0.15 if self.pie else 0.15) if self.cfg["pasos_alternos"] else 0.0)
             if self.pie and self.vc_cojea():                     # con una pierna rota, un pie se arrastra (vehiculos_calle.py)
                 self.son("pie_arrastra", vol=0.4, pan=-0.15 if self.cfg["pasos_alternos"] else 0.0)
 

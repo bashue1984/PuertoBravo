@@ -192,7 +192,10 @@ def despegar(p, modo="jetpack"):
     if p in p.app.pila:
         while p.app.pila and p.app.pila[-1] is not p:
             p.app.cerrar(p.app.pila[-1])
-    p.decir(tr("Taking off. Arrows move, D climbs, A descends, F uses your selected descent mode. W reports height and fuel."), True)
+    if modo == "libre":
+        p.decir(tr("Despegas sin equipo.") + " " + ayuda_libre(), True)
+    else:
+        p.decir(tr("Taking off. Arrows move, D climbs, A descends, F uses your selected descent mode. W reports height and fuel."), True)
     return True
 
 
@@ -205,7 +208,7 @@ def aterrizar(p):
     return True
 
 
-def descender(p):
+def descender(p, *, caida_libre=False):
     """F and inventory share the saved descent preference, with real gear."""
     if (not activo(p) or not _local(p) or p.transicion
             or getattr(p.app, "partida", p) is not p):
@@ -213,7 +216,7 @@ def descender(p):
     if equipo_especial.incapacitado(p, p.j):
         return aterrizar(p)
     s = _estado(p)
-    modo = p.cfg["vuelo_descenso"]
+    modo = "caida" if caida_libre else p.cfg["vuelo_descenso"]
     if modo == "caida":
         if s["fase"] != FREEFALL:
             s.update(fase=FREEFALL, vz=0.0)
@@ -414,11 +417,60 @@ def paso(p, dt):
 
 def descripcion(p):
     s = _estado(p)
+    if s["modo"] == "libre":
+        return (tr("Freefall.") + " " if s["fase"] == FREEFALL else "") + tr("Altura {height} metros.").format(height=int(altura(p)))
     return (tr("Freefall.") + " " if s["fase"] == FREEFALL else "") + tr("Height {height} metres. Jetpack fuel {fuel} percent.").format(
         height=int(altura(p)), fuel=int(s["combustible"]))
 
 
+def ayuda_libre():
+    return tr("Mayúsculas D despega sin equipo. En vuelo, pulsa o mantén D para subir y A para bajar, con o sin Mayúsculas. "
+              "En la altura mínima, otra pulsación de A aterriza. Mayúsculas W sube al máximo y Mayúsculas S inicia la caída libre. "
+              "W dice la altura, F usa el descenso elegido y S abre un paracaídas durante la caída.")
+
+
+def _tecla_libre(p, ev):
+    """Una pulsación breve también cuenta si se suelta entre fotogramas."""
+    k = ev.key
+    mod = getattr(ev, "mod", 0)
+    mayus = bool(mod & pygame.KMOD_SHIFT)
+    if (k not in (pygame.K_a, pygame.K_d) and not (mayus and k in (pygame.K_w, pygame.K_s))
+            or mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT)):
+        return False
+    en_vuelo = activo(p)
+    if en_vuelo:
+        if _estado(p)["modo"] != "libre":
+            return False
+    elif (not mayus or k not in (pygame.K_d, pygame.K_w) or p.j.veh or p.nadando
+            or p.caida or p.transicion or _interior(p)):
+        return False
+    if not _local(p) or MM.controlador(p) is not p or not p.truco(CHEAT):
+        return False
+    if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+        return True
+    if not en_vuelo:
+        if not despegar(p, "libre") or k == pygame.K_d:
+            return True
+    s = _estado(p)
+    if s["fase"] == FREEFALL or equipo_especial.incapacitado(p, p.j):
+        return True
+    if k == pygame.K_s:
+        descender(p, caida_libre=True)
+    elif k == pygame.K_w:
+        s.update(fase="vuelo", alt=MAX_ALT, vz=0.0)
+        p.decir(descripcion(p), True)
+    elif k == pygame.K_a and s["alt"] <= CLEARANCE:
+        if s["fase"] != "aterrizando":
+            aterrizar(p)
+    elif s["fase"] == "vuelo":
+        s["alt"] = min(MAX_ALT, max(CLEARANCE, s["alt"] + (1 if k == pygame.K_d else -1)))
+        p.decir(descripcion(p), True)
+    return True
+
+
 def tecla(p, ev):
+    if _tecla_libre(p, ev):
+        return True
     if not activo(p):
         return False
     k = ev.key
@@ -496,7 +548,8 @@ def opciones_inventario(p):
             return True
         nombre = {"caida": tr("Start freefall"), "hiperimpulso": tr("Land with hyperdrive")}.get(p.cfg["vuelo_descenso"], tr("Land safely"))
         ayuda = tr("Uses your selected descent mode. Safe descent is physical; freefall can injure or kill. Hyperdrive needs a jetpack, your portable unit and safe ground or water at your exact position. Missing equipment or blocked ground falls back to safe descent, except an existing freefall continues. S uses one parachute during freefall.")
-        return [Opcion(lambda: descripcion(p), ayuda=tr("Arrows move, D climbs, A descends, W reports height and F uses your selected descent mode. Your weapons remain available.")),
+        controles = ayuda_libre() if estado["modo"] == "libre" else tr("Arrows move, D climbs, A descends, W reports height and F uses your selected descent mode. Your weapons remain available.")
+        return [Opcion(lambda: descripcion(p), ayuda=controles),
                 Opcion(nombre, bajar, ayuda=ayuda)]
     if p.j.objetos.get(JETPACK, 0):
         ops += [Opcion(lambda: tr("Take off with jetpack: {fuel} percent fuel").format(fuel=int(_estado(p)["combustible"])),
@@ -505,7 +558,7 @@ def opciones_inventario(p):
                        ayuda=tr("Consumes one fuel can from your inventory, on the ground. A full tank consumes nothing."))]
     if p.truco(CHEAT):
         ops.append(Opcion(tr("Take off without equipment"), lambda: despegar(p, "libre"),
-                          ayuda=tr("Uses the separate saved personal flight cheat. Turning it off starts a safe descent.")))
+                          ayuda=tr("Uses the separate saved personal flight cheat. Turning it off starts a safe descent.") + " " + ayuda_libre()))
     return ops
 
 

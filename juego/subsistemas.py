@@ -61,7 +61,8 @@ MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano
            "aviso_pendientes", "fijar_filtro", "helicoptero_ataque", "cielo_ambiente", "nombres_gente", "gente_conocida", "ambiente_barrios",      # la calle, la policía y el cielo
            "aspecto_vehiculos",      # cómo son los vehículos por fuera, y tu descripción de los tuyos
            "alarma_golpes",      # cuánto tarda la policía en un atraco y cuánto botín hay
-           "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "posesion", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa", "nucleo", "nucleo_regalos", "interiores_fisicos", "premisas_epocas", "viaje_poseido", "amistad_infancia", "rutinas_vehiculos", "herencias_hogares", "vuelos_npc", "sobrenatural", "cabildos", "veteranos_campanas")
+           "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "posesion", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa", "nucleo", "nucleo_regalos", "interiores_fisicos", "premisas_epocas", "viaje_poseido", "amistad_infancia", "rutinas_vehiculos", "herencias_hogares", "vuelos_npc", "sobrenatural", "cabildos", "veteranos_campanas",
+           "socorro")
 
 _CLASES = []
 

@@ -1,6 +1,6 @@
 """Puestos compartidos en la calle. Cada ocupación pertenece al lugar, nunca al inventario."""
 from . import traje_sigilo_estado as TS
-from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
+from . import equipo_frente, espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
 from .i18n import tr
 from .menus import Opcion
 
@@ -124,7 +124,7 @@ def perfil(p):
     if (infancia_pertenencias.menor(p) or (p.mision and p.mision["def"].get("solo_punos"))
             or (p.j.veh is not None and not _conductor(p))):
         return None
-    modelo = next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
+    modelo = (equipo_frente.perfil(p) if sentado(p) else None) or next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
                    and not (a.get("truco") or a.get("especial") or a.get("opcion")) and a["id"] in p.orden_armas), None)
     if modelo is None:
         return None
@@ -157,6 +157,8 @@ def sentado(p):
 
 
 def nombre(p, x):
+    if equipo_frente.puesto(p):
+        return equipo_frente.nombre(equipo_frente.FS.VEHICULOS[equipo_frente.puesto(p)][0])
     if x.get("tipo") == "monumento":
         return tr("Puesto público")
     if not x.get("militar"):
@@ -198,6 +200,8 @@ def entrar(p):
     p.parar_paseo()
     p._paso_manual_credito = None
     p._puesto_fijo = (p.j, p.mundo, x, l, p.j, p.pos(), None, bool(x.get("militar")))
+    if equipo_frente.puesto(p) == "portaaviones":
+        equipo_frente.abastecer(p)
     t = tr("{nombre}. Estás en el asiento fijo. F para levantarte.").format(nombre=nombre(p, x))
     p.decir(t + " " + estado(p) if ediciones_frente.portatil(p) else t, True)
     return True

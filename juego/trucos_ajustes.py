@@ -17,6 +17,11 @@ def _num(v, serie=0.0):
         return serie
 
 
+def umbral_espiritu():
+    """Un mod puede ampliar el depósito sin aplazar la ventaja de los cien puntos."""
+    return min(100.0, AJ("espiritu_max"))
+
+
 AJ = Ajustes("ajustes_trucos", {
     "obstaculos_max": 12, "obstaculos_radio": 3, "obstaculos_delante": 4, "obstaculos_explosion": 6, "obstaculos_dano": 80,
     "lanzamiento_metros": 25, "lanzamiento_velocidad": 35,

@@ -180,6 +180,7 @@ def _despiste(p, txt):
 
 def poner_prenda(p, pr):
     j = p.j
+    p.sis.proteccion.fusionar_ropa("ropa", pr)
     j.ropa = pr["nombre"].lower()
     v = vestuario(p)
     if j.ropa not in v["prendas"]:
@@ -193,6 +194,7 @@ def poner_prenda(p, pr):
 
 def poner_calzado(p, ca):
     j = p.j
+    p.sis.proteccion.fusionar_ropa("calzado", ca)
     j.calzado = ca["nombre"].lower()
     v = vestuario(p)
     if j.calzado not in v["calzado"]:
@@ -202,6 +204,7 @@ def poner_calzado(p, ca):
 
 def poner_complemento(p, co):
     j = p.j
+    p.sis.proteccion.fusionar_ropa("accesorio", co)
     j.accesorios[co.get("clase", "otros")] = co["nombre"]
     v = vestuario(p)
     if co["nombre"] not in v["complementos"]:

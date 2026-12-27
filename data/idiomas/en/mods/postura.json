@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Cuerpo a tierra. Avanzas a ras del suelo.": "Prone. You now crawl along the ground.",
+    "Estás en el suelo. Pulsa X para levantarte.": "You are prone. Press X to stand up.",
+    "Cuerpo a tierra. ": "You are prone. ",
+    "tumbarte o levantarte. Cuerpo a tierra avanzas más despacio, haces menos ruido y cuesta más verte y acertarte": "go prone or stand up. Crawling is slower and quieter, and makes you harder to see and hit",
+    "Control X": "Control X",
+    "Tumbarte o levantarte": "Go prone or stand up",
+    "Cuerpo a tierra avanzas más despacio, haces menos ruido y cuesta más verte y acertarte.": "Crawling is slower and quieter, and makes you harder to see and hit.",
+    "Tienes {s} segundos para pegarte a una fachada, cubrirte con Control X o entrar en un edificio.": "You have {s} seconds to hug a wall, take cover with Control X or enter a building.",
+    "Con sí, que es lo de serie, el helicóptero que acude con el nivel de búsqueda más alto también dispara, según lo dura que sea la policía: con más suave, nunca. Siempre avisa antes por el altavoz: con la policía normal tienes {n} segundos; con dura, {d}, y con implacable, {i}. Si para entonces estás pegado a una fachada, a cubierto con Control X, dentro de un edificio o con las manos arriba, no dispara. Agacharte ayuda y tumbarte aún más. En un vehículo la chapa recibe casi todo el golpe. Con no, el helicóptero solo te localiza. Las cifras se cambian en el editor de mods. En un servidor con policía común no sale.": "When enabled, as it is by default, the police helicopter at the highest wanted level opens fire according to the police difficulty. It never shoots on the gentlest setting. A loudspeaker warning gives you {n} seconds on normal, {d} on hard and {i} on relentless. The helicopter holds fire if you hug a wall, take cover with Control X, enter a building or raise your hands. Crouching helps and going prone helps even more. In a vehicle, the bodywork absorbs most of the damage. When disabled, the helicopter only tracks you. Adjust the figures in the mod editor. No helicopter appears on a server with shared police."
+  }
+}

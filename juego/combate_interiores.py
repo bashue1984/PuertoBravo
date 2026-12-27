@@ -638,6 +638,7 @@ class Escena:
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)
             p.sis.rutinas_vehiculos.exterior(mundo)
+            p.sis.socorro.exterior(mundo)
             p.sis.interiores_fisicos.despues(self, mundo)
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)

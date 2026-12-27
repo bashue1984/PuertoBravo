@@ -165,6 +165,8 @@ def choques(self, v, actor=None, caida=None):
             # La patrulla frenará al 60 % tras el golpe; se conserva el mismo criterio de culpa.
             culpa_patrulla = o.ia == "policia" and (delante > 0.3 or o.vel * 0.6 < 0.5)
             pasajero = golpe_otro(self, v, o, imp * (2.2 if o.tag == "objetivo" and not getattr(o, "no_embestir", False) else 1.4), culpa_patrulla, actor)
+            if not (pasajero and culpa_patrulla):
+                self.sis.socorro.golpe(v, o, imp, actor)
             if (self.mt_caida(v, imp) if actor is None else caida is not None and caida(v, imp)):
                 pass
             elif imp > 14:

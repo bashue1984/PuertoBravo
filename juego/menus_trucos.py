@@ -2,6 +2,7 @@
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
 from .entidades import Objeto, Persona
+from . import menus_equipo_fs
 from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
@@ -79,6 +80,7 @@ def menu_principal(p):
         for c in T.categorias_con_trucos():
             lista.append(Opcion(lambda c=c: tr("{nombre}: {n} puestos").format(nombre=c["nombre"], n=_puestos_cat(p, c["id"])) if _puestos_cat(p, c["id"]) else c["nombre"],
                                 (lambda c=c: menu_categoria(p, c)), ayuda=c.get("ayuda", "")))
+        lista += menus_equipo_fs.opcion(p, truco=True)
         if _puestos(p):
             lista.append(Opcion(tr("Lo que tienes puesto"), lambda: menu_puestos(p), ayuda=tr("Solo los interruptores que tienes puestos, para quitarlos de uno en uno.")))
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(), ayuda=tr("Vuelve al móvil. También sirve Escape.")))
