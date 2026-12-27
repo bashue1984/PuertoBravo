@@ -2,6 +2,8 @@
 
 **Community edition — source version 1.8.10.2, based on official 1.8.10.**
 
+[Share a religious or other recording](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) · [Suggest an improvement or report a bug](https://github.com/bashue1984/PuertoBravo/issues/new/choose) · [Contribute code or translations](CONTRIBUTING.md)
+
 This is the full English manual for the [bashue1984 community fork](https://github.com/bashue1984/PuertoBravo). Puerto Bravo was created by **Héctor J. Benítez Corredera (hxebolax)**; the [original project](https://github.com/hxebolax/PuertoBravo), its author credit and its license are preserved.
 
 **Community features include:** [vehicle flight, landing anywhere, water travel, jetpacks and hyperdrives](docs/travel-community-1.8.3.3.md), and [romance in your current location](docs/romance-current-location.md). Download the version shown on the published release; source changes may be ahead of that release.
@@ -122,7 +124,7 @@ That is why I am open to any collaboration with sound packs, whether full packs 
 
 - The guide `data\docs\cambiar_sonidos_en.html` (also in Spanish, `cambiar_sonidos_es.html`) explains what each sound is, what hearing it means, how long the original lasts and how to put a pack together. The section [Sound and music packs](#4-sound-and-music-packs) sums it up.
 - The recordings must be shareable with the game: your own, or under a free license (CC0 or similar), stating where each one comes from.
-- To send it to me, open a [GitHub issue](https://github.com/hxebolax/PuertoBravo/issues) with a download link to the pack (or the ZIP attached, if it fits), or write to me on Mastodon at [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX). If you know Git, a pull request with the pack in its own folder under `data\sonidos` is welcome too.
+- For this community edition, [submit a recording or sound pack](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) with the original source, credit and permission to share it. Code and sound-pack pull requests are welcome.
 
 Any help, however small, will be very much appreciated. Thank you in advance.
 
@@ -132,7 +134,7 @@ The English version of the game (its menus, its story, its guides and the voices
 
 Any correction is very welcome, and so is anyone who would like to translate the game into another language. If you would like to help:
 
-- To report a mistake, open a [GitHub issue](https://github.com/hxebolax/PuertoBravo/issues) saying where it appears and how it should read, or write to me on Mastodon at [@HXeBoLaX](https://comunidad.nvda.es/@HXeBoLaX).
+- [Report a translation error](https://github.com/bashue1984/PuertoBravo/issues/new?template=fallo.md) with the language, menu and suggested wording.
 - If you would like to translate the game, the manual explains how translation works in the section "Translating the game into another language" (`data\docs\manual_en.html`). Each language is a folder in `data\idiomas`.
 - If you know Git, a pull request is welcome too.
 

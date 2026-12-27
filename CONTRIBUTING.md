@@ -1,3 +1,30 @@
+# Puerto Bravo community contributions
+
+## Contributing to the community edition
+
+Players can [share a recording](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md), [report a bug](https://github.com/bashue1984/PuertoBravo/issues/new?template=fallo.md) or [suggest a change](https://github.com/bashue1984/PuertoBravo/issues/new?template=sugerencia.md). A GitHub account lets you send feedback without writing code. Everything posted here is public. Remove private names, personal details and tokens from files before uploading.
+
+### Religious and other recordings
+
+Tell us where the sound belongs, what the listener will hear and how to credit the contributors. For a service, give the tradition, occasion and language, plus any times the recording would be inappropriate. For an effect, explain the action or location. Include a short text description for players who turn the audio off.
+
+Attach a short sample in a ZIP or link to an original recording and its permission terms. Include the creator, source and licence or a clear grant of permission for redistribution in this game and its update packages. Say whether it may be trimmed, converted or mixed. Confirm permission from the speakers or performers. Only submit material you are authorised to share. Please leave background music out. A streaming link alone does not confirm permission to redistribute the recording.
+
+For a local audition, put an Ogg Vorbis replacement in `data/sonidos/comunidad/player/`. Use one of the [filenames in the manual](https://github.com/bashue1984/PuertoBravo#worship-and-pilgrimage). That folder is private to your installation. Attach the intended sample explicitly when submitting. We review recordings for attribution, context, volume, intelligibility and an equivalent text notice before inclusion.
+
+### Code, documentation and translations
+
+1. Fork [the community repository](https://github.com/bashue1984/PuertoBravo/fork) and create a branch from `community/cheats-1.8.5.1`, the default branch despite the historical name.
+2. Keep each change focused. Include English text and keyboard or screen-reader behaviour where relevant. Update tests and describe how to reproduce the original behaviour.
+3. Test the affected area. Tell us what you ran, what passed and what still needs a player to check it. A small example is `python -m pytest pruebas/test_peregrinaciones.py` in a configured development environment.
+4. [Open a pull request](https://github.com/bashue1984/PuertoBravo/compare) against **bashue1984/PuertoBravo** and select your fork and branch for comparison. Include credit and permissions for any assets and review the [project licence](LICENSE). Leave saves, local replacements, credentials, compiled binaries and build outputs out of the change.
+
+Contributions are reviewed before merging. Changes here do not go automatically to Héctor’s original repository.
+
+En esta edición comunitaria también aceptamos aportes en español. Puedes [enviar una grabación](https://github.com/bashue1984/PuertoBravo/issues/new?template=sonidos.md) indicando su origen, permisos, uso y créditos, o proponer código mediante una solicitud de incorporación en **bashue1984/PuertoBravo**. El contenido publicado es público. No adjuntes datos privados.
+
+## Original project guidance from Héctor
+
 # Cómo colaborar con Puerto Bravo
 
 ## Sobre las peticiones y el uso de la IA

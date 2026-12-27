@@ -1,19 +1,15 @@
 ---
-name: Avisar de un fallo
-about: Algo no funciona como debería
-title: ""
-labels: fallo
+name: Report a community game bug
+about: Describe a crash, incorrect behaviour, or a keyboard or speech problem
+title: "[Bug] "
 ---
 
-**Qué ha pasado**
+**Game version and language**
 
+**Which menu or location were you in? What steps and keys reproduce the problem?**
 
-**Qué estabas haciendo**
+**What happened? What did you expect?**
 
+**Optional details**
 
-**Versión del juego** (se dice en el menú principal, en Acerca de)
-
-
-**Registro de la sesión**
-
-Comprime la carpeta de la sesión en la que falló, que está en `data\logs`, y arrástrala aquí. No contiene datos personales. Si pulsaste F12 al notar el fallo, mejor.
+This is public. Remove identifying information before sharing a short log extract. Please keep personal files, passwords and saves private. English and Spanish are welcome.
