@@ -1,6 +1,7 @@
 """Señales de auxilio, aliados y naves. Los rumores del Círculo OVNI siguen siendo independientes."""
 import math
 
+from . import traje_sigilo_estado as TS
 from . import espiritu_estado as EE, nucleo_estado as NE, pacifismo
 from . import escolta_alienigena as escolta, nave_alienigena as nave
 from .estado_infancia import en_curso as infancia_activa
@@ -123,7 +124,7 @@ def despedir(p):
 
 def _patrulla(p, a, dt):
     """Se comparte el tiempo entre mapas. Nunca se suman patrullas a una que siga con vida."""
-    if dt <= 0 or EE.en_espiritu(p) or not a.get("entregados"):
+    if dt <= 0 or EE.en_espiritu(p) or TS.activo(p) or not a.get("entregados"):
         return
     a["espera"] = max(0., a.get("espera", 0.) - dt)
     if a["espera"] > 0:

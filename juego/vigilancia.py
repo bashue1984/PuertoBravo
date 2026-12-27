@@ -12,6 +12,7 @@ capacidad de delitos.
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección vigilancia_fondo).
 """
+from . import traje_sigilo_estado as TS
 from . import pacifismo
 from .i18n import tr
 import math
@@ -65,7 +66,7 @@ class Vigilancia:
 
     def vg_subir(self, n):
         nv = nivel(self)
-        if nv == "no" or n <= 0:
+        if nv == "no" or n <= 0 or TS.activo(self):
             return
         f = AJ(nv) if nv in ("suave", "fuerte") else 1.0
         d = self.cm()
@@ -182,7 +183,7 @@ class Vigilancia:
                 cam.canal.mover(cam.x, cam.y)
             if self.t >= getattr(self, "_vg_hasta", 0) or v < AJ("umbral_camuflado") or cam.dist(*self.pos()) > 150:
                 self._vg_quitar()
-        if v < AJ("umbral_patrullas") or self.j.estrellas or self.mision:
+        if v < AJ("umbral_patrullas") or self.j.estrellas or self.mision or TS.activo(self):
             return
         if self.t >= getattr(self, "_vg_t_sirena", 0.0):                # una patrulla que pasa cerca: la sirena, a lo lejos
             self._vg_t_sirena = self.t + random.uniform(*sorted((AJ("sirena_cada_min"), AJ("sirena_cada_max"))))

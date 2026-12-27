@@ -223,7 +223,7 @@ class Realismo:
         return bool(self.cfg["normas_trafico"]) and not getattr(self, "en_servidor", False) and not self.cfg["sin_policia"]
 
     def _policia_mirando(self, radio=85):
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             return False
         x, y = self.pos()
         if any(self.es_patrulla(o) and not o.muerto and o.dist(x, y) < radio for o in self.vehiculos):

@@ -18,6 +18,7 @@ j.contrabando (estado_carretera.py). Solo sin conexión, como los tráileres y l
 """
 import random
 
+from . import traje_sigilo_estado as TS
 from . import carretera as C
 from .ajustes import Ajustes
 from .formato import euros
@@ -287,7 +288,7 @@ class ContrabandoPesado(Subsistema):
 
     def al_control(self, azar=_AZAR):
         """carretera.control_al_llegar: el control de la báscula también puede mirar la caja."""
-        if not self.alijo() or azar.random() * 100 >= AJ("registro_control_pct"):
+        if TS.activo(self.p) or not self.alijo() or azar.random() * 100 >= AJ("registro_control_pct"):
             return False
         self.p.decir(self._pillado(AJ.frase("frases_control") + " " + tr("Multa de {multa}.")))
         return True
@@ -295,7 +296,7 @@ class ContrabandoPesado(Subsistema):
     # ------------------------------------------------------------------ los retenes
     def km_reten(self, total, azar=_AZAR):
         """Dónde hay un retén en este viaje, en kilómetros, o None. Solo con algo escondido."""
-        if not self.alijo() or not C.es_trailer(self.j.veh) or not self.activo("contrabando_trailer") or self.rigor() == "sin" or not retenes(self.p.datos):
+        if TS.activo(self.p) or not self.alijo() or not C.es_trailer(self.j.veh) or not self.activo("contrabando_trailer") or self.rigor() == "sin" or not retenes(self.p.datos):
             return None
         pct = AJ("reten_pct") * {"blandos": AJ("blandos_reten_pct"), "duros": AJ("duros_reten_pct")}.get(self.rigor(), 100.0) / 100.0
         pct *= self.p.sis.estilos.factor_reten()                 # el contrabando como estilo, y la red pagada (estilos.py)

@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{autor} roba {objeto} de un vehículo aparcado.": "{autor} крадёт из припаркованного автомобиля предмет «{objeto}».",
+    "{autor} le quita {euros} euros a {victima}.": "{autor} крадёт {euros} евро. Жертва — {victima}."
+  }
+}

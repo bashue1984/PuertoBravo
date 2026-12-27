@@ -15,6 +15,7 @@ Los números, las frases y los tipos de local con cámara están en data/datos/c
 pruebas_crimen); qué pruebas deja cada suceso, en la sección sucesos_crimen. Un lugar puede decir si tiene cámara
 (campo «camara» del lugar).
 """
+from . import traje_sigilo_estado as TS
 from . import pacifismo
 from .i18n import tr
 import math
@@ -65,7 +66,7 @@ class PruebasCrimen:
     # ------------------------------------------------------------------ las pruebas que dejas
     def pc_dejar(self, s, x, y, lugar=None):
         n = nivel(self)
-        if n == "no" or not s["pruebas"] or (n == "grandes" and not s["grande"]):
+        if n == "no" or TS.activo(self) or not s["pruebas"] or (n == "grandes" and not s["grande"]):
             return []
         nuevas = []
         donde = self.cm_donde(x, y, lugar)

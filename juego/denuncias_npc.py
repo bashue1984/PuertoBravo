@@ -2,6 +2,7 @@
 import math
 import uuid
 
+from . import traje_sigilo_estado as TS
 from . import justicia_npc as J, equipo_especial as E, trucos_armas as A
 from .entidades import Persona
 from .i18n import tr
@@ -56,7 +57,7 @@ def _agente_valido(p, q, c=None):
 
 def observar(p, autor, victima, puntos, tipo, evento=None, testigo=None):
     """Sólo desde el hecho real validado por combate; no mueve ni castiga a nadie."""
-    if (not J.local(p) or not (autor is p.j or isinstance(autor, Persona))
+    if (not J.local(p) or TS.activo(p, autor) or not (autor is p.j or isinstance(autor, Persona))
             or not J._actual(p, autor) or not J._actual(p, victima, muerto=True)):
         return
     token = str(evento if evento is not None else J.evento_actual(p) or uuid.uuid4().hex)

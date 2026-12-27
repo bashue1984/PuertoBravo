@@ -296,7 +296,7 @@ class Heridas(Subsistema):
     def _alto(self, azar=_AZAR):
         p, j = self.p, self.j
         if (E.en_espiritu(p) or not self.si("armas_a_la_vista") or j.veh is not None or j.estrellas > 0
-                or self.companero() or not self.arma_larga() or retransmisiones.bajo_techo(p)):
+                or self.companero() or not self.arma_larga() or retransmisiones.fuera_de_vista(p)):
             return
         x, y = p.pos()
         poli = [e for e in p.personas if getattr(e, "tipo", "") == "policia" and not e.muerto and e.dist(x, y) < AJ("alto_metros")]

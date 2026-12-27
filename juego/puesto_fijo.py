@@ -1,4 +1,5 @@
 """Puestos compartidos en la calle. Cada ocupación pertenece al lugar, nunca al inventario."""
+from . import traje_sigilo_estado as TS
 from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
 from .i18n import tr
 from .menus import Opcion
@@ -177,6 +178,10 @@ def salir(p):
     return True
 
 
+def _ocupado(p, q):
+    return tr("{nombre} ocupa el asiento.").format(nombre=tr("Alguien") if TS.activo(p, q) else q.nombre)
+
+
 def entrar(p):
     if movimiento_modos.controlador(p) is not p:
         return False
@@ -188,7 +193,7 @@ def entrar(p):
     if ocupante is p.j:
         return salir(p)
     if ocupante is not None:
-        p.decir(tr("{nombre} ocupa el asiento.").format(nombre=ocupante.nombre), True)
+        p.decir(_ocupado(p, ocupante), True)
         return True
     p.parar_paseo()
     p._paso_manual_credito = None
@@ -219,7 +224,7 @@ def opcion(p, x, menu, vigente):
         if q is p.j:
             return tr("Levantarte de la torreta")
         if q:
-            return tr("{nombre} ocupa el asiento.").format(nombre=q.nombre)
+            return _ocupado(p, q)
         return tr("Tomar asiento. {nombre}").format(nombre=nombre(p, x))
 
     def elegir():

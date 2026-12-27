@@ -25,6 +25,7 @@ En un servidor en línea no hay nada de esto: el dinero lo arbitra el servidor. 
 rutas, las bandas que piden armas y las opciones de la discoteca están en los datos (vida.json: exportacion,
 encargos_exportacion, contrabando, rutas_contrabando, taller_armas, pedidos_armas, discoteca y discoteca_opciones).
 """
+from . import traje_sigilo_estado as TS
 from .i18n import tr
 from . import pacifismo
 from . import negocio_legalidad as NL
@@ -588,7 +589,8 @@ class Imperio:
     def _con_vigilar(self, dt):
         ms = self._con_paso_carga()
         g = getattr(self, "_gc", None)
-        if ms is None:
+        if ms is None or TS.activo(self):
+            self._t_radar = 0.0
             if g is not None:
                 self._gc_fin()
             self._con_mapa = None

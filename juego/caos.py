@@ -41,6 +41,7 @@ from .ajustes import Ajustes
 from .i18n import tr
 from . import gente as G
 from . import calle
+from . import delitos_peatones
 
 AJ = Ajustes("caos", {
     "factor_punos": 0.35, "factor_cuerpo": 0.8, "factor_bala": 0.55, "margen_coche": 2, "fijar_aparcados_metros": 40,
@@ -542,7 +543,13 @@ def _conductor(p, v, fuego, tirada=None):
         v.ocupado = False
         v.en_marcha = True
     p.son_puerta(v, xy=(x, y))
-    q = _persona(p, x + 2, y + 2, g)
+    q = delitos_peatones.desembarcar(p, v)
+    if q is None:
+        q = _persona(p, x + 2, y + 2, g)
+    else:
+        v.caos_g = g = _g(q)
+        if delitos_peatones.protegido(p, q):
+            que = "conductor_baja"
     if que == "conductor_baja":
         _huir(p, q)
         _decir(p, _frase("frases_conductor_baja", g), cada=False)
@@ -551,7 +558,7 @@ def _conductor(p, v, fuego, tirada=None):
         _atacar_tu(q, arma)
         p.voz_persona(q, "grito", vol=1.0)
         _decir(p, _frase("frases_conductor_ataca", g), cada=False)
-        _identificado(p, v, q.ficha["nombre"], g, x, y)
+        _identificado(p, v, (getattr(q, "ficha", None) or {}).get("nombre") or q.nombre, g, x, y)
 
 
 def _nombre_de(g):

@@ -30,6 +30,7 @@ from . import trucos_contacto
 from . import realismo_npc
 from . import transporte
 from . import vehiculos_delincuentes as VD
+from . import delitos_peatones
 from . import realismo_npc as RN
 from . import vigilancia_bugs
 from . import trucos_obstaculos
@@ -448,10 +449,12 @@ class Conduccion:
                 return
             self.son_puerta(v, xy=(v.x, v.y))
             if not misiones_captura.desembarcar(self, v) and not self.sis.rutinas_vehiculos.desembarcar(v):
-                p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
+                p = delitos_peatones.desembarcar(self, v)
+                if p is None:
+                    p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
+                    self.personas.append(p)
                 p.estado = "huye"
                 p.t_estado = 12
-                self.personas.append(p)
                 self.voz_persona(p, "grito", vol=1.0)
             self.cm_suceso("robo_coche", v.x, v.y)
             self.delito(2, tr("robo de vehículo con violencia"))
@@ -1729,7 +1732,7 @@ class Conduccion:
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j
-        if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.bajo_techo(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
+        if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
             return self.patrulla_sin_busqueda(v, d, dt)
         v.auxilio = None
         if v.sirena is None:
@@ -1810,7 +1813,13 @@ class Conduccion:
         for q in gente:
             q.x, q.y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
             q.t_disparo = random.uniform(1.2, 2.4)
-            self.personas.append(q)
+            if VD.local(self) and not getattr(v, "conductor_npc", None):
+                if getattr(v, "conductor", None) is q:
+                    v.conductor = None
+                if getattr(q, "veh", None) is v:
+                    q.veh = None
+            if not VD.local(self) or q not in self.personas:
+                self.personas.append(q)
         if self.objetivo is v:
             self.objetivo = None
         if not gente:
@@ -1822,7 +1831,7 @@ class Conduccion:
 
     def _ia_enemigos(self, v, d, dt):
         """Un vehículo con enemigos dentro: viene a por ti como una patrulla, sin sirena; al alcanzarte, para y se bajan."""
-        if espiritu.en_espiritu(self) or retransmisiones.bajo_techo(self):
+        if espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):
             return v.vel_obj, self._decidir_trafico
         j = self.j
         vel_j = abs(j.veh.vel) if j.veh else 0.0

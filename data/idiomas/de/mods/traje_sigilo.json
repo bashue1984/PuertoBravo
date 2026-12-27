@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Tarnanzug für {precio} kaufen und anziehen",
+    "Quitarte el traje de sigilo": "Tarnanzug ausziehen",
+    "Ponerte el traje de sigilo": "Tarnanzug anziehen",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Verbleibende Zeit: {minutos} Minuten",
+    "Traje de sigilo activado.": "Tarnanzug aktiviert.",
+    "Traje de sigilo guardado.": "Tarnanzug verstaut.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "Er verbirgt dich und verhindert Fingerabdrücke und Fußspuren. Er hält 24 Stunden Tragezeit. Du kannst ihn im Inventar unter Gesundheit und Schutz ausziehen. Ist er verbraucht, kaufe im Kleidungsgeschäft einen neuen.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "Dein Tarnanzug ist verbraucht. Du bist wieder sichtbar.",
+    "traje de sigilo": "Tarnanzug",
+    "Traje de sigilo sin desgaste": "Tarnanzüge ohne Verschleiß",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Dein Tarnanzug und die deiner Kerngang nutzen sich beim Tragen nicht ab. Ihr müsst sie im Kleidungsgeschäft kaufen. Die Anzüge aller anderen nutzen sich wie gewohnt ab. Nur offline."
+  }
+}

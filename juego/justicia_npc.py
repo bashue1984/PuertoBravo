@@ -1,4 +1,5 @@
 """Búsqueda individual por actos reales denunciados, solo en partidas locales."""
+from . import traje_sigilo_estado as TS
 from . import estres_personas as EP
 from contextlib import contextmanager
 import math
@@ -266,7 +267,7 @@ def registrar(p, autor, victima, puntos=1., tipo='agresion', testigo=None, event
         testigo = testigo_actual(p)
     from . import denuncias_npc
     denuncias_npc.observar(p, autor, victima, puntos, tipo, evento=token, testigo=testigo)
-    if (getattr(p, '_riesgo_sin_testigo', False) or testigo is False
+    if (getattr(p, '_riesgo_sin_testigo', False) or testigo is False or TS.activo(p, autor)
             or (testigo is not True and not (_ve(p, testigo, autor) if testigo is not None else observado(p, autor, victima)))):
         return False
     eventos = record.get('eventos', [])

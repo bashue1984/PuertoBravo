@@ -147,7 +147,7 @@ class Mascaras(Subsistema):
     # ------------------------------------------------------------------ un agente que te ve tapado
     def _al_tiempo(self, minutos=0, dt=0.0):
         p = self.p
-        if not self.puesta() or p.j.veh is not None or p.j.estrellas > 0 or p.cfg["sin_policia"] or p.transicion or retransmisiones.bajo_techo(p):
+        if not self.puesta() or p.j.veh is not None or p.j.estrellas > 0 or p.cfg["sin_policia"] or p.transicion or retransmisiones.fuera_de_vista(p):
             self.t_agente = 0.0
             return
         x, y = p.pos()

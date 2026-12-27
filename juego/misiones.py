@@ -1,4 +1,5 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
+from . import traje_sigilo_estado as TS
 from . import pacifismo, acompanantes_comunidad
 from .i18n import tr
 from . import espiritu_estado as espiritu
@@ -1103,7 +1104,7 @@ class Misiones:
             o["visto"] = True
             self.quitar_gps_auto()
             self.app.son("notificacion")
-            pegado = d < (12.0 if j.veh else 6.0) + 4
+            pegado = not TS.activo(self) and d < (12.0 if j.veh else 6.0) + 4
             if pegado:                                        # la misión empieza donde está él (el inspector del ayuntamiento): tiempo para apartarse
                 o["espera"] = max(o["espera"], 10.0)
             self.decir(tr('Ahí está {nombre}, a {int} metros, {direccion_txt}. Todavía no se ha movido: en unos segundos echa a andar. Síguele de oído, sin pegarte a él y sin perderle.').format(nombre=(o['nombre']), int=(int(d)), direccion_txt=(self.direccion_txt(o['x'], o['y'])))
@@ -1126,8 +1127,9 @@ class Misiones:
             o["t_paso"] = 0.55
             misiones_seguimiento.sonar_paso(self, o)
         limite_cerca = 12.0 if j.veh else 3.5 if j.agachado else 6.0
+        oculto = TS.activo(self)
         # mientras espera quieto, todavía no mira a su alrededor: solo cuenta que te pegues a él cuando ya anda
-        o["cerca"] = o["cerca"] + dt if d < limite_cerca and o["espera"] <= 0 else 0.0
+        o["cerca"] = o["cerca"] + dt if not oculto and d < limite_cerca and o["espera"] <= 0 else 0.0
         tope = self.pers("seguir_lejos")
         o["lejos"] = o["lejos"] + dt if d > tope and not microfono else 0.0
         o["t_aviso"] -= dt
@@ -1140,7 +1142,7 @@ class Misiones:
                     self.decir(tr('{capitalize} tuerce hacia el {rumbo}').format(capitalize=(o['nombre'].capitalize()), rumbo=(rumbo)) + (tr(' por {calle}').format(calle=(calle)) if calle else "") + tr('. Va a {int} metros, {direccion_txt}.').format(int=(int(d)), direccion_txt=(self.direccion_txt(o['x'], o['y']))))
                     o["t_aviso"] = max(o["t_aviso"], 2.5)
                 o["rumbo"] = rumbo
-        if o["t_aviso"] <= 0 and (d < limite_cerca + 4 or not microfono and d > tope - 15):
+        if o["t_aviso"] <= 0 and (not oculto and d < limite_cerca + 4 or not microfono and d > tope - 15):
             o["t_aviso"] = self.pers("seguir_aviso")
             self.decir(tr("Estás demasiado cerca. Quédate atrás.") if d < limite_cerca + 4 else tr('Se te aleja: va a {int} metros, {direccion_txt}.').format(int=(int(d)), direccion_txt=(self.direccion_txt(o['x'], o['y']))))
         if o["cerca"] > 1.5:
@@ -1253,7 +1255,8 @@ class Misiones:
                 g["t_paso"] = 0.8
                 self.son("paso_npc", xy=(g["x"], g["y"]), ref=3, maxd=35, vol=1.0)
             cerca = min(cerca, math.hypot(g["x"] - x, g["y"] - y))
-        oido = (oido + self.sis.proteccion.ruido() + (self.vs_olor_sigilo(ms, cerca, oido) if guardias_sig else 0.0)) * self.sis.marli.deteccion()      # oliendo mal, te huelen antes (vida_sigue.py); con el velo de Marli, te oyen más tarde; y una protección pesada se oye
+        oculto = TS.activo(self)
+        oido = 0. if oculto else (oido + self.sis.proteccion.ruido() + (self.vs_olor_sigilo(ms, cerca, oido) if guardias_sig else 0.0)) * self.sis.marli.deteccion()      # oliendo mal, te huelen antes (vida_sigue.py); con el velo de Marli, te oyen más tarde; y una protección pesada se oye
         ms["t_aviso"] = ms.get("t_aviso", 0.0) - dt
         ent = ms.get("sig_entrada")
         if ent is not None and not ms.get("sig_dentro") and l is not None and l.mapa == self.mundo.id and                 (math.hypot(ent[0] - x, ent[1] - y) <= 4 or math.hypot(l.x - x, l.y - y) <= 16):
@@ -1262,12 +1265,12 @@ class Misiones:
             self.fijar_gps(l.x, l.y, l.nombre, auto=True, radio=2, callar=True)
             self.decir(tr('Estás en la entrada sin vigilantes. {nombre} queda a {metros}, {direccion}: ve recto, agachad[o|a] y despacio, y si te avisan de un vigilante, quédate quiet[o|a].').format(
                 nombre=l.nombre, metros=M.metros(math.hypot(l.x - x, l.y - y)), direccion=self.direccion_txt(l.x, l.y)) +
-                       (tr(" Bájate del vehículo: el motor se oye desde lejos.") if j.veh else ""))
-        if j.veh and l is not None and cerca < 40 and not ms.get("sig_aviso_veh"):
+                       (tr(" Bájate del vehículo: el motor se oye desde lejos.") if j.veh and not oculto else ""))
+        if not oculto and j.veh and l is not None and cerca < 40 and not ms.get("sig_aviso_veh"):
             ms["sig_aviso_veh"] = True
             self.son("buscando", cat="interfaz", vol=0.6)
             self.decir(tr("Los vigilantes oyen un motor a más de veinte metros: bájate aquí y sigue a pie, agachad[o|a]."), True)
-        if cerca <= oido:
+        if not oculto and cerca <= oido:
             # un vigilante que oye algo no da la alarma al momento: se para a escuchar. Agachado da tiempo a quedarse quieto;
             # de pie, muy poco; en un vehículo o corriendo, ninguno
             aguante = 0.0 if j.veh or corriendo else D.AJ("sigilo_sospecha") if j.agachado else D.AJ("sigilo_sospecha_pie")
@@ -1283,7 +1286,7 @@ class Misiones:
             ms["sospecha"] = max(0.0, ms["sospecha"] - dt * 0.5)
             if ms["sospecha"] <= 0:
                 self.decir(tr("El vigilante sigue su ronda."))
-        if cerca < oido + 4 and ms["t_aviso"] <= 0:
+        if not oculto and cerca < oido + 4 and ms["t_aviso"] <= 0:
             ms["t_aviso"] = 4.0
             self.son("buscando", cat="interfaz", vol=0.6)
             self.decir(tr('Tienes un vigilante a {int} metros. ').format(int=(int(cerca))) + (tr("Agáchate con la X.") if not j.agachado else tr("No te muevas hacia él.")))

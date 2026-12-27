@@ -1,4 +1,5 @@
 """Combate, daños, peatones, nivel de búsqueda y policía."""
+from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
 from . import pacifismo
@@ -305,6 +306,7 @@ class Combate:
             lista = self._objetivos(True) if any_ else filtro.sola() if callar else filtro.lista()
         if mision:
             lista = objetivos_mision.combinar(self, lista, mision)
+        lista = [o for o in lista if not TS.activo(self, o)]
         if not lista:
             self.objetivo = None
             if not callar:
@@ -1062,6 +1064,9 @@ class Combate:
         j = self.j
         if getattr(self, "_riesgo_sin_testigo", False):
             return
+        # Ponerse el traje no anula un aviso ya presentado por un testigo.
+        if hecho_denunciado is None and not denuncia and TS.activo(self):
+            return
         if self.cfg["sin_policia"] or self.truco_sin_busqueda():
             return
         if self.mision and self.mision["def"].get("tutorial"):        # en un tutorial no viene la policía
@@ -1140,7 +1145,7 @@ class Combate:
         return any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < metros for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < metros for v in self.vehiculos)
 
     def poner_busqueda(self, nivel):
-        if getattr(self, "_riesgo_sin_testigo", False):
+        if getattr(self, "_riesgo_sin_testigo", False) or TS.activo(self):
             return
         if self.cfg["sin_policia"] or self.truco_sin_busqueda():
             return
@@ -1206,8 +1211,8 @@ class Combate:
         if self.vuelo_alto():                                    # volando alto, las patrullas de tierra no te siguen
             cerca = False
         cerca = cerca or self.heli_te_tiene() or self.radar_te_tiene() or self.pol_contacto(x, y)      # o el perro policía, o una lancha de la policía en el mar      # con el helicóptero encima, o en el radar con un aparato secuestrado, no hay quien despiste a nadie
-        if retransmisiones.bajo_techo(self):
-            cerca = False  # Los agentes de la calle solo ven la puerta.
+        if retransmisiones.fuera_de_vista(self):
+            cerca = False  # Sin contacto directo desde la calle.
         cerca = cerca or vigilancia_bugs.contacto_policia(self)
         if cerca:
             self.t_evasion = 0.0
@@ -1323,7 +1328,7 @@ class Combate:
         j = self.j
         px, py = self.pos()
         vel_j = abs(j.veh.vel) if j.veh else 0.0
-        a_cubierto = retransmisiones.bajo_techo(self)
+        a_cubierto = retransmisiones.fuera_de_vista(self)
         for p in list(self.personas):
             NN.enlazar(self, p)
             if PE.controlado(self, p) and PE.sistema(self).controlar_persona(p, dt):
@@ -1603,7 +1608,7 @@ class Combate:
             mapa = trucos_armas.activo(self, "alcance_mapa")
             de_mision = o in objetivos_mision.actuales(self)
             anterior_mision = getattr(self, "_q_referencia_mision", None) is o
-            if o.muerto or (anterior_mision and not de_mision) or (not de_mision and ((mapa and not trucos_armas.valido(self, o)) or (not mapa and o.dist(x, y) > 260))):
+            if o.muerto or TS.activo(self, o) or (anterior_mision and not de_mision) or (not de_mision and ((mapa and not trucos_armas.valido(self, o)) or (not mapa and o.dist(x, y) > 260))):
                 self.objetivo = None
             else:
                 self.t_objetivo -= dt

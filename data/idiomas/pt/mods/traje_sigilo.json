@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Comprar e vestir o traje furtivo por {precio}",
+    "Quitarte el traje de sigilo": "Tirar o traje furtivo",
+    "Ponerte el traje de sigilo": "Vestir o traje furtivo",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Tempo restante: {minutos} minutos",
+    "Traje de sigilo activado.": "Traje furtivo ativado.",
+    "Traje de sigilo guardado.": "Traje furtivo guardado.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "Oculta você e impede que deixe impressões digitais ou pegadas. Dura 24 horas de uso. Para tirá-lo, abra Saúde e proteção no Inventário. Quando se esgotar, compre outro em uma loja de roupas.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "O traje furtivo se esgotou. Você voltou a ser visível.",
+    "traje de sigilo": "traje furtivo",
+    "Traje de sigilo sin desgaste": "Trajes furtivos sem desgaste",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Os trajes furtivos que você e os membros do núcleo usam não se desgastam. É preciso comprá-los em uma loja de roupas. Os demais continuam gastando os seus. Só no modo offline."
+  }
+}

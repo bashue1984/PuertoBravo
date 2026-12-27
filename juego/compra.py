@@ -14,6 +14,7 @@ Tres cosas que van juntas:
 Todo está en los datos (vida.json: pasillos, productos, tipos_tienda, recetas y cocina) y un mod puede cambiarlo.
 Depende solo del jugador, así que en un servidor en línea funciona igual.
 """
+from . import traje_sigilo_estado as TS
 from . import afecto_cotidiano as AC
 from . import premisas_identidad as PI
 from . import negocio_legalidad as NL
@@ -597,7 +598,7 @@ class Compra:
             quedan -= k
             if k:
                 self._meter(self.j.encima, self._lote_de(self.producto(pid), k))
-        visto = rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
+        visto = not TS.activo(self) and rng.random() * 100 < AJ("robo_visto") + AJ("robo_visto_cosa") * max(0, n - 1)
         self.j.stats["hurtos"] = self.j.stats.get("hurtos", 0) + 1
         if not visto:
             return False, AJ.frase("frases_robo_limpio", rng)

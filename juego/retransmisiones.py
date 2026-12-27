@@ -8,6 +8,7 @@ import json
 
 import pygame
 
+from . import traje_sigilo_estado as TS
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -70,6 +71,11 @@ def emitir(p, texto, sonido=None, actores=()):
     cima = p.app.pila[-1] if p.app.pila else None
     if isinstance(cima, Directo) and cima.p is p and cima.valido() and _corre(p):
         cima.emitir(texto, sonido, actores)
+
+
+def fuera_de_vista(p):
+    """La calle no puede localizarte por un receptor bajo techo ni atravesar el traje."""
+    return TS.activo(p) or bajo_techo(p)
 
 
 def bajo_techo(p):

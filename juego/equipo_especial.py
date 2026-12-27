@@ -2,6 +2,7 @@
 import copy
 import math
 
+from . import traje_sigilo_estado as TS
 from . import pacifismo
 from . import nucleo_estado as NE, nucleo_combate as NC
 import uuid
@@ -160,6 +161,10 @@ def _vehiculo_amigo(p, v, e):
 
 def vision(p, origen, destino):
     """Intersección exacta segmento/esfera; no muros ni alcances inventados."""
+    if destino is not None and TS.activo(p, destino):
+        return False
+    if destino is not None and destino is getattr(p.j, "veh", None) and TS.activo(p):
+        return False
     if destino is p.j and retransmisiones.bajo_techo(p):
         return False
     if not local(p) or inmune(p, origen):

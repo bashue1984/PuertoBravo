@@ -33,6 +33,7 @@ from . import ciclo_vida, familia_cuidados, menus_cuidados_mayores
 from . import movilidad_personal
 from . import encuentros
 from . import trucos_justicia
+from . import placas_recuperadas
 from . import menus_lugares as ml
 from . import informatica_comunidad, menus_movil, portatil
 from . import menus_vida as mv
@@ -1169,6 +1170,7 @@ def _comisaria(p, l):
                                    Opcion(lambda: tr('Tu historial: {detenciones} detenciones').format(detenciones=(j.stats['detenciones'])), ayuda=tr("Cuántas veces te han detenido en toda la partida.")),
                                    Opcion(lambda: tr("Antecedentes penales. ") + p.hon_antecedentes_txt(), lambda: __import__("juego.menus_honrado", fromlist=["x"]).menu_antecedentes(p, l),
                                           ayuda=tr("Lo que consta en tu ficha, cuándo caduca y cómo atenuarlo: servicios a la comunidad o un abogado."))] + agente.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False))
+                    + placas_recuperadas.opciones_comisaria(p, l, lambda: m)
                     + recompensas.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False))
                     + __import__("juego.detenidos", fromlist=["x"]).opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False))
                     + __import__("juego.trucos_mundo", fromlist=["x"]).opciones_comisaria(p, Opcion, lambda: m.refrescar(False))

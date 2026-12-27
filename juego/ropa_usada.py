@@ -21,7 +21,7 @@ from .ajustes import Ajustes, quien_es
 from .formato import euros
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
-from . import vestuario
+from . import vestuario, traje_sigilo
 from . import vida_sigue as VS
 from .vida_sigue import AJR
 
@@ -161,6 +161,7 @@ class RopaUsada(Subsistema):
     def _al_tiempo(self, minutos=0, dt=0):
         """Lo que andas: con lluvia, las suelas sufren más. En un vehículo no se gastan."""
         p = self.p
+        traje_sigilo.paso(p, minutos)
         if self.j.veh or not VS.ropa_activa(p):
             self._pos = None
             return

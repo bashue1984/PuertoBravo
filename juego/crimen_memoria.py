@@ -23,6 +23,7 @@ al momento, como siempre): lo que pasa allí lo arbitra el servidor.
 Todo el contenido (números, frases, sucesos, apodos, patrones, grupos) está en data/datos/crimen_memoria.json, que un
 mod puede cambiar con el editor.
 """
+from . import traje_sigilo_estado as TS
 from . import contenido
 from .i18n import tr
 import random
@@ -173,7 +174,7 @@ class CrimenMemoria:
         if not activo_aqui(self):
             return
         s = SUCESOS.get(tipo)
-        if s is None:
+        if s is None or (tipo != "buena_accion" and TS.activo(self)):
             return
         if x is None:
             if lugar is not None:
@@ -195,14 +196,15 @@ class CrimenMemoria:
 
     def cm_disparo(self, x, y):
         """Has disparado un arma de fuego: los casquillos quedan en el suelo por si el disparo acaba en un suceso."""
-        self._pc_tiro = (self.t, x, y)
+        if not TS.activo(self):
+            self._pc_tiro = (self.t, x, y)
 
     # ------------------------------------------------------------------ cada fotograma y a medianoche
     def actualizar_crimen_memoria(self, dt):
         if not activo_aqui(self):
             return
         self.tm_actualizar(dt)                                   # el testigo que corre a denunciar
-        if self.j.veh is not None:
+        if self.j.veh is not None and not TS.activo(self):
             self._pc_coche = (self.j.veh, self.t)                # el último vehículo que llevaste, por si acaba siendo una prueba
         self._cm_t = getattr(self, "_cm_t", 0.0) - dt
         if self._cm_t > 0:

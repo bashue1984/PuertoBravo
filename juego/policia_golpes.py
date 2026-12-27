@@ -30,6 +30,7 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
+from . import traje_sigilo_estado as TS
 from . import pacifismo
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
@@ -249,7 +250,7 @@ class PoliciaGolpes:
     def pd_escalar(self, motivo, **huecos):
         """Algo ha hecho que la policía dispare a matar: desde ahora, el golpe es como antes."""
         pd = self.pd_estado()
-        if pd is None or pd["letal"]:
+        if pd is None or pd["letal"] or TS.activo(self):
             return False
         pd["letal"] = motivo
         a = pd.get("asedio")
@@ -270,7 +271,7 @@ class PoliciaGolpes:
                   and getattr(self, "_cm_autor_npc", None) is None)
         salud = p.salud if agente else None
         super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado, contacto_letal=contacto_letal)
-        if agente and p.salud < salud and self.pd_en_golpe():
+        if agente and p.salud < salud and self.pd_en_golpe() and not TS.activo(self):
             self.pd_estado()["agente"] = True
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
@@ -329,7 +330,7 @@ class PoliciaGolpes:
 
     def pd_actualizar(self, dt):
         pd = self.pd_estado()
-        if pd is None or not activo(self) or self.transicion:
+        if pd is None or not activo(self) or self.transicion or TS.activo(self):
             return
         j = self.j
         if not pd["letal"] and self.cfg["unidades_especiales"] and j.estrellas >= AJ("nivel_letal"):

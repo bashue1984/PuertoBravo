@@ -1442,6 +1442,14 @@
       "ayuda": "Tu protección conserva su estado al recibir golpes. Repararla no reduce su resistencia máxima. La parte del daño que no cubre sigue llegando a tu salud. Solo sin conexión."
     },
     {
+      "id": "traje_sigilo_inagotable",
+      "categoria": "salud",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Traje de sigilo sin desgaste",
+      "ayuda": "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión."
+    },
+    {
       "id": "ropa_duradera",
       "categoria": "salud",
       "tipo": "interruptor",

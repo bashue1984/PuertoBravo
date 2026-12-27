@@ -85,6 +85,7 @@ TIPOS = {
     "silenciadores_duraderos": (I, "solo"),
     "proteccion_duradera": (I, "solo"),
     "ropa_duradera": (I, "solo"),
+    "traje_sigilo_inagotable": (I, "solo"),
     "disfraces_duraderos": (I, "solo"),
     "sin_bano": (I, "solo"),
     "sin_averias_locales": (I, "solo"),

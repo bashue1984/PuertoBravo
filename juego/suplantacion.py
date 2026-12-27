@@ -26,6 +26,7 @@ data/datos/policia_golpes.json, sección suplantacion, editables con el editor d
 import math
 import random
 
+from . import traje_sigilo_estado as TS
 from .charla import ficha
 from .entidades import Persona
 from .entidades import Objeto
@@ -148,7 +149,7 @@ class Suplantacion:
         self._sup_placa(dt)
 
     def _sup_disfraz(self, dt):
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             return
         rt = self._sup_rt()
         if not self.sup_disfraz_puesto():
@@ -236,6 +237,9 @@ class Suplantacion:
     def sup_tiene_placa(self):
         return placa_activa(self) and bool(self.sup().get("placa"))
 
+    def sup_placa_activa(self):
+        return placa_activa(self)
+
     def sup_policia_muerto(self, p, culpa=None):
         """Desde combate.danar_persona: ha caído un agente. A veces lleva la placa encima."""
         if not placa_activa(self) or random.random() * 100 >= AJ("placa_prob"):
@@ -256,6 +260,9 @@ class Suplantacion:
 
     def sup_coger_placa(self, o):
         """partida.recoger: coges la placa del cuerpo."""
+        if getattr(o, "_placa_recogida", False):
+            return
+        o._placa_recogida = True
         tag = o.tag if isinstance(o.tag, dict) else {}
         st = self.sup()
         ahora = C.ahora(self)
@@ -276,6 +283,7 @@ class Suplantacion:
         self.decir(_huecos(AJ.frase("frases_placa_coger"), st["placa"]["g"], agente=st["placa"]["agente"]), True)
 
     def _sup_placa(self, dt):
+        PR.mostrador_npc(self, dt)
         st = self.sup()
         pl = st.get("placa")
         ahora = C.ahora(self)
@@ -302,7 +310,7 @@ class Suplantacion:
         """Se sabe que el dueño o la dueña de la placa está muerto y que la llevas tú: búsqueda especial."""
         st = self.sup()
         pl = st.get("placa")
-        if not pl or pl.get("descubierta") or PR.encontrada(pl):
+        if not pl or pl.get("descubierta") or PR.encontrada(pl) or TS.activo(self):
             return
         pl["descubierta"] = True
         g = self.sup_busqueda_grado()
@@ -319,7 +327,7 @@ class Suplantacion:
 
     def _sup_caza(self, dt):
         """La búsqueda especial: no baja del nivel que toca, no se deja despistar, y manda unidades de intervención y controles."""
-        if self.cfg["sin_policia"] or not self.pol_local() or not self.mundo.policia:
+        if self.cfg["sin_policia"] or not self.pol_local() or not self.mundo.policia or TS.activo(self):
             return
         from .combate import UMBRAL
         g = self.sup_busqueda_grado()

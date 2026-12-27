@@ -253,7 +253,7 @@ class Persecucion:
             return
         if not self.pol_local():
             return
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             self.pol_bajo_techo()
             self._pol_radio(dt)
             return
@@ -270,6 +270,8 @@ class Persecucion:
 
     def pol_contacto(self, x, y):
         """¿Te tiene a la vista algo de lo de aquí? Mientras sea así, no hay manera de despistar a la policía."""
+        if retransmisiones.fuera_de_vista(self):
+            return False
         d = self.pol_perro
         if d is not None and not d.muerto and d.dist(x, y) < 30 and not getattr(d, "t_come", 0) > 0:
             return True
@@ -1008,7 +1010,7 @@ class Persecucion:
         return v.color
 
     def pol_hay_contacto(self):
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             return False
         x, y = self.pos()
         return any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 70 for p in self.personas) or \
@@ -1022,7 +1024,7 @@ class Persecucion:
         m = self.mundo
         calle = self._pol_calle_de(x, y)
         antes, self.pol_ultimo = self.pol_ultimo, (x, y)
-        if not self.pol_hay_contacto() and (not prioridad or retransmisiones.bajo_techo(self)):
+        if not self.pol_hay_contacto() and (not prioridad or retransmisiones.fuera_de_vista(self)):
             if self.pol_contacto_dicho:
                 return False
             self.pol_contacto_dicho = True

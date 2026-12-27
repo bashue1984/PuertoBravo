@@ -10,6 +10,7 @@
 Las lanchas son las de persecucion.py y el helicóptero, el de calle.py: aquí se decide cuándo, cuántas y si te ven.
 Opción «persecucion_agua»: no, suave (tardan más, no disparan y no hay helicóptero) o normal. En un servidor, la policía
 la lleva el servidor y esto no se usa. Los números y las frases, en calle_cielo.json, sección persecucion_agua."""
+from . import traje_sigilo_estado as TS
 from .ajustes import Ajustes
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
@@ -66,7 +67,7 @@ class HuidaAgua(Subsistema):
 
     def contacto(self):
         """True: te ven aunque aún no haya llegado nadie. False: no te ven aunque estén encima. None: lo que digan las lanchas."""
-        if self.oculto():
+        if TS.activo(self.p) or self.oculto():
             return False
         return True if self.en_curso and self.p.nadando and not self.p.pol_lanchas and not self.dicho & {"lancha"} else None
 
@@ -87,7 +88,7 @@ class HuidaAgua(Subsistema):
     def paso(self, dt):
         """Desde persecucion.actualizar_persecucion, antes de mover las lanchas."""
         p = self.p
-        if p.mundo.tipo != "mar" or p.j.estrellas <= 0 or self.grado() == "no":
+        if p.mundo.tipo != "mar" or p.j.estrellas <= 0 or self.grado() == "no" or TS.activo(p):
             return self.fin()
         if not self.en_curso:
             if not p.nadando or p.j.estrellas < AJ("nivel"):

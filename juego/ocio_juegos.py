@@ -9,6 +9,7 @@ Las teclas de dentro son las de las demás pantallas del juego, así que con el 
 las flechas, Intro, Escape, Tabulador, la N, la D y F1. Están en la ayuda (ayuda.TECLAS_OCIO) y F1 las dice dentro.
 Los números, las frases y el contenido salen de ocio.py, que los lee de los datos.
 """
+from . import traje_sigilo_estado as TS
 from . import pacifismo
 from . import azar_comun, contenido
 from .i18n import tr
@@ -1363,7 +1364,7 @@ class Caza(JuegoSonoro):
         frase = ocio.segun_genero(pr, tr("¡Abates un {n} a {m} metros!"), tr("¡Abates una {n} a {m} metros!")).format(n=pr["nombre"], m=int(a["dist"]))
         motivo = "protegida" if pr.get("protegida") else ("licencia" if ocio.licencia_para(p, pr) else None) or (None if ocio.en_temporada(p, pr) else "veda")
         if motivo:
-            if self.rng.random() * 100 < AJ("caza_guarda_prob"):
+            if not TS.activo(p) and self.rng.random() * 100 < AJ("caza_guarda_prob"):
                 self.decir(frase + " " + ocio.multa_caza(p, pr, motivo), True)
                 return
             frase += " " + AJ.frase("frases_caza_sin_guarda")

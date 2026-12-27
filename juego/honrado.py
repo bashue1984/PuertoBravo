@@ -387,7 +387,7 @@ class Honrado:
     def _hon_control(self):
         """Con mala fama entre los vecinos o con antecedentes, la policía te para de vez en cuando (nivel normal o exigente)."""
         j, h = self.j, self.hon()
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             return
         if self.hon_nivel() < 2 or h.get("control_dia") == self.dia or j.veh or j.estrellas or self.mision or self.trabajo or self.mundo.tipo == "mar":
             return

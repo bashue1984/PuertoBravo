@@ -25,6 +25,7 @@ servidor, como antes. Los números y las frases están en data/datos/vida_cotidi
 import math
 import random
 
+from . import traje_sigilo_estado as TS
 from . import amistades
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
@@ -115,6 +116,8 @@ def _quien_txt(p, con_quien, nombre):
 def _te_ve(p, pers):
     """¿Te ve tu pareja ahora mismo? Va contigo, o está en su sitio o en vuestra casa, cerca de donde estás."""
     from . import encuentros
+    if TS.activo(p):
+        return False
     if p.acompanante and p.acompanante.get("pid") == pers["id"]:
         return True
     x, y = p.pos()

@@ -506,7 +506,7 @@ class VidaSigue:
         e = self.vs_ropa()
         modo = self.cfg["ropa_sangre"]
         if m is None or not m.get("delata") or self.cfg["ropa_olor"] != "realista" or modo == "nunca" or _num(e["m"].get("sangre")) < AJR("sangre_umbral") \
-                or self.j.estrellas or self.j.veh or retransmisiones.bajo_techo(self):
+                or self.j.estrellas or self.j.veh or retransmisiones.fuera_de_vista(self):
             return
         self._vs_t_poli = getattr(self, "_vs_t_poli", 0.0) - dt
         if self._vs_t_poli > 0:

@@ -6,6 +6,7 @@ No se graba el micrófono del ordenador ni se usa ninguna conexión exterior.
 import math
 import uuid
 
+from . import traje_sigilo_estado as TS
 from . import defensa_propia as D, equipo_especial as E, necesidades_npc as N
 from . import trucos_armas as A
 from .entidades import Persona, Vehiculo
@@ -168,9 +169,13 @@ def resolver(p, ident):
     return next((l for l in _lugares(p) if str(l.id) == target), None)
 
 
+def _oculto(p, o):
+    return o is not None and (TS.activo(p, o) or o is p.j.veh and TS.activo(p))
+
+
 def posicion(p, ident):
     r, o = fila(p, ident), resolver(p, ident)
-    if not r or o is None:
+    if not r or o is None or _oculto(p, o):
         return None
     if r['tipo'] == 'seguimiento':
         return float(o.x), float(o.y), 0., 0.
@@ -294,7 +299,7 @@ def _despierto(p, q):
 def plantar_npc(p, autor, o):
     if autor is p.j or not _despierto(p, autor) or not _valido(p, o) or autor is o:
         return None
-    if (o is p.j or o is p.j.veh) and retransmisiones.bajo_techo(p):
+    if _oculto(p, o) or (o is p.j or o is p.j.veh) and retransmisiones.bajo_techo(p):
         return None
     if not _acceso(p, autor, A.posicion(p, o)):
         return None
@@ -360,7 +365,7 @@ def _cercanos(p, xyz, portador=None):
     if (not retransmisiones.bajo_techo(p) or portador is p.j
             or portador is not None and portador is p.j.veh):
         actores.insert(0, p.j)
-    return [q for q in actores if math.dist(A.posicion(p, q), xyz[:3]) <= RADIO]
+    return [q for q in actores if math.dist(A.posicion(p, q), xyz[:3]) <= RADIO and not _oculto(p, q)]
 
 
 def _informe(p, r, reloj):
@@ -398,6 +403,7 @@ def _informe(p, r, reloj):
 def _vigente(p, r):
     i = r.get('informe')
     return bool(r['estado'] == 'activo' and r.get('modo') != 'musica' and isinstance(i, dict)
+                and not (i.get('objetivo') and _oculto(p, _resolver_identidad(p, i['objetivo'])))
                 and i.get('escena') == _escena(p) and posicion(p, r['id']) is not None
                 and 0 <= _estado(p).get('reloj', 0) - i.get('reloj', -100) <= 3.)
 
@@ -571,7 +577,7 @@ def mando_vehiculo(p, v, dt):
 
 
 def contacto_policia(p):
-    if not local(p) or p.j.estrellas <= 0:
+    if not local(p) or p.j.estrellas <= 0 or TS.activo(p):
         return False
     return any(r.get('servicio') == 'policia' and _vigente(p, r) and not r['informe'].get('falso')
                and r['informe'].get('objetivo') in (('jugador', 'jugador'), ['jugador', 'jugador']) for r in _filas(p))

@@ -19,6 +19,7 @@ Subsistema p.sis.robo_casas; el estado en j.robo_casas (estado_evolucion.py).
 import math
 import random
 
+from . import traje_sigilo_estado as TS
 from . import contenido, pacifismo
 from .i18n import tr
 from .ajustes import Ajustes
@@ -193,16 +194,18 @@ class RoboCasas(Subsistema):
             p.son("cristal", vol=0.7)
         else:
             p.son("caza_crujido", vol=0.6)
-        c["dentro"] = {"ruido": ruido, "botin": 0, "cosas": [], "hechas": [], "alarma": c["alarma"], "ladrado": False}
+        c["dentro"] = {"ruido": 0 if TS.activo(p) else ruido, "botin": 0, "cosas": [], "hechas": [], "alarma": c["alarma"], "ladrado": False}
         p.sis.contenido.instancia_abrir("robo_casa", c.get("barrio", ""), self.grupo_cerca())      # en un servidor, una escena privada
         p.decir(AJ.frase("frases_entras"))
-        if c["alarma"]:
+        if c["alarma"] and not TS.activo(p):
             p.son("alarma", vol=0.5)
             p.decir(AJ.frase("frases_alarma"))
         self._casa(azar)
 
     def _ruido(self, n, azar):
         p, d = self.p, self.st().casa["dentro"]
+        if TS.activo(p):
+            return
         d["ruido"] += n
         c = self.st().casa
         if c["perro"] and not d["ladrado"] and d["ruido"] >= AJ("ladrido"):
@@ -214,14 +217,15 @@ class RoboCasas(Subsistema):
     def _casa(self, azar):
         p, c = self.p, self.st().casa
         d = c["dentro"]
-        if d["ruido"] >= AJ("ruido_max"):
+        if not TS.activo(p) and d["ruido"] >= AJ("ruido_max"):
             return self._pillado(tr("los vecinos"), azar)
         hora = int(p.reloj // 60) % 24
         pf = self.perfil()
-        if not _en_hora(hora, pf["ausente"]) and azar.random() * 100 < AJ("vuelven_pct") * 3 or azar.random() * 100 < AJ("vuelven_pct") / 3.0:
+        if not TS.activo(p) and (not _en_hora(hora, pf["ausente"]) and azar.random() * 100 < AJ("vuelven_pct") * 3
+                                 or azar.random() * 100 < AJ("vuelven_pct") / 3.0):
             return self._vuelven(azar)
         ops = []
-        if d["alarma"]:
+        if d["alarma"] and not TS.activo(p):
             ops.append(Opcion(tr("Buscar el panel de la alarma y cortarla"), lambda: self._cortar(azar), ayuda=tr("Hace algo de ruido, pero si no la cortas, salta.")))
         from . import necesidades_npc
         if necesidades_npc.local(p) and not d.get("caja_abierta"):
@@ -278,7 +282,7 @@ class RoboCasas(Subsistema):
         d["hechas"].append(hid)
         p.pasar_horas(0.5 if calma else 0.2)
         p.son("caza_pasos", vol=0.4)
-        if d["alarma"]:
+        if d["alarma"] and not TS.activo(p):
             d["alarma"] = False
             d["ruido"] += AJ("alarma_ruido")
             p.son("alarma_robo", vol=0.9)
@@ -364,7 +368,7 @@ class RoboCasas(Subsistema):
             p.cm_suceso("robo_casa", c.get("x"), c.get("y"))              # la casa lo cuenta: pruebas, rumores y vigilancia (crimen_memoria.py)
         except (AttributeError, TypeError, KeyError):
             pass
-        if c.get("camara") and not visto and azar.random() < 0.5:
+        if not TS.activo(p) and c.get("camara") and not visto and azar.random() < 0.5:
             p.decir(tr("La cámara de la entrada te ha grabado. Ojo con lo que se sabe de ti."))
         st.casa = {}
         if hasattr(p, "cancelar_gps"):

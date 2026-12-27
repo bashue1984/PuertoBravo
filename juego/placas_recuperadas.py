@@ -1,6 +1,7 @@
 """Devolución local de las placas encontradas, sin borrar delitos ni iniciar una persecución."""
 import math
-from . import necesidades_npc, espiritu, posesion_estado
+from . import necesidades_npc, espiritu_estado as espiritu, posesion_estado
+from . import acceso_vehiculo, noqueo, retransmisiones, traje_sigilo_estado
 from . import justicia_entrega
 from . import trucos_armas as A
 from .menus import Menu, Opcion
@@ -9,39 +10,165 @@ from .entidades import Persona
 from .i18n import tr
 
 
+def _cantidad(pl):
+    n = pl.get("cantidad", 1) if isinstance(pl, dict) else 0
+    return n if type(n) is int and n > 0 else 0
+
+
 def encontrada(pl):
     # Las partidas antiguas no distinguían una placa robada de una encontrada.
-    return bool(pl and pl.get("hallada") and not pl.get("descubierta"))
+    return bool(_cantidad(pl) and pl.get("hallada") is True and not pl.get("descubierta") and not pl.get("culpa"))
 
 
-def libre(p, pl):
+def libre(p, pl, local=None):
     if not encontrada(pl) or not p.sup_tiene_placa() or p.sup()["placa"] is not pl:
         return False
-    return (necesidades_npc.local(p) and not p.j.estrellas and p.j.puntos_busqueda <= 0
+    return (necesidades_npc.local(p) and p.app.partida is p and p.j.salud > 0
+            and not p.j.estrellas and p.j.puntos_busqueda <= 0
             and not p.sup_caza_activa() and not p.jus_buscado() and not p.jus_preso()
             and not p.rendido and not p.transicion and not getattr(p, "_directo_portatil", False)
-            and not getattr(p, "_combate_interior", None) and not getattr(p, "_local", None)
+            and not getattr(p, "_combate_interior", None) and getattr(p, "_local", None) is local
             and not espiritu.en_espiritu(p) and not posesion_estado.activa(p))
 
 
-def disponible(p, q):
+def disponible(p, q, *, ofrece=False):
     return (q is not None and not q.hostil and q.activo and not getattr(q, "prision_id", None)
-            and not getattr(q, "tag", None) and justicia_entrega.agente(p, q))
+            and not getattr(q, "tag", None) and not traje_sigilo_estado.activo(p, q)
+            and justicia_entrega.agente(p, q, ofrece=ofrece))
 
 
 def cerca(p, q):
-    return disponible(p, q) and math.dist(A.posicion(p, q), A.posicion(p)) <= 3.0
+    # Con sigilo el jugador aún puede acercarse a un agente visible y hablarle.
+    return (disponible(p, q, ofrece=traje_sigilo_estado.activo(p))
+            and math.dist(A.posicion(p, q), A.posicion(p)) <= 3.0)
+
+
+def _anotar(datos, n):
+    antes = datos.get("confianza_policia", 0)
+    antes = min(100, max(0, antes)) if type(antes) is int else 0
+    datos["confianza_policia"] = min(100, antes + n)
+    datos["placas_devueltas"] = datos.get("placas_devueltas", 0) + n
+    return datos["confianza_policia"] - antes
+
+
+def _entrega(p, pl):
+    # Retirar el lote antes del primer sonido o aviso. Un segundo Intro, o una
+    # conversación pendiente con otro agente, ya no puede cobrarlo de nuevo.
+    p.sup()["placa"] = None
+    p._sup_rt().pop("agente_placas", None)
+    n = _cantidad(pl)
+    subida = _anotar(p.j.stats, n)
+    if subida:
+        p.cambiar_ciudadania(subida)
+    p.son("recoger", cat="interfaz")
+    p.decir(tr("Gracias por devolver las placas. No hay cargos por recogerlas. Placas entregadas: {n}.").format(n=n)
+            + " " + _confianza(p), True)
+    return True
 
 
 def entregar(p, q, pl):
-    if not libre(p, pl) or not cerca(p, q):
+    return libre(p, pl) and cerca(p, q) and _entrega(p, pl)
+
+
+def _confianza(p):
+    return tr("Confianza de la policía: {n} de 100.").format(n=p.j.stats["confianza_policia"])
+
+
+def _mostrador(p, l):
+    if (l.tipo != "comisaria" or getattr(p, "_local", None) is not l or l.mapa != p.mundo.id
+            or p.mundo.lugares.get(l.id) is not l or not p.sis.interiores_fisicos.abierto(l)):
         return False
-    p.sup()["placa"] = None
-    n = pl.get("cantidad", 1)
-    p.j.stats["placas_devueltas"] = p.j.stats.get("placas_devueltas", 0) + n
-    p.son("recoger", cat="interfaz")
-    p.decir(tr("Gracias por devolver las placas. No hay cargos por recogerlas. Placas entregadas: {n}.").format(n=n), True)
+    v = p.j.veh
+    if v and (not p.truco_en_vehiculo_al_sitio() or v.muerto or abs(v.vel) > 3):
+        return False
+    radio = acceso_vehiculo.radio(p, l, 16) if v else 7
+    return math.dist(p.pos(), (l.x, l.y)) <= radio
+
+
+def opciones_comisaria(p, l, menu):
+    """El mostrador real no se ofrece en la consulta remota de edificios."""
+    if not necesidades_npc.local(p) or not p.sup_placa_activa() or not _mostrador(p, l):
+        return []
+    j, pl = p.j, p.sup().get("placa")
+    ayuda = tr("Devuelve las placas sin esperar a un agente. Cada placa encontrada aumenta en un punto la confianza de la policía, hasta cien. No se anulan delitos.")
+    if not libre(p, pl, l):
+        return [Opcion(_confianza(p), ayuda=ayuda)] if j.stats.get("confianza_policia") else []
+
+    def dejar():
+        m = menu()
+        if (p.j is not j or not p.app.pila or p.app.pila[-1] is not m
+                or not libre(p, pl, l) or not _mostrador(p, l)):
+            return False
+        _entrega(p, pl)
+        m.refrescar(False)
+        return True
+
+    return [Opcion(tr("Dejar las placas encontradas en el mostrador ({n})").format(n=_cantidad(pl)), dejar, ayuda=ayuda)]
+
+
+def _portador(p, q):
+    return (necesidades_npc.local(p) and p.app.partida is p and not p.transicion and p.sup_placa_activa()
+            and necesidades_npc.humano(q) and q in p.personas and not getattr(q, "prision_id", None)
+            and not getattr(q, "rehen", False) and not noqueo.indefenso(q)
+            and not justicia_npc.sometido(p, q) and not justicia_npc.denunciado(p, q)
+            and justicia_npc._despierto(p, q) and not necesidades_npc._ocupado(p, q)
+            and not getattr(q, "veh", None))
+
+
+def recoger_npc(p, q, o, bolsillo):
+    """La placa recogida físicamente no es la credencial de servicio de un agente."""
+    if (not _portador(p, q) or bolsillo is not getattr(q, "tr_bolsillo", None)
+            or o.tipo != "placa_policia" or o not in p.objetos or o.dist(q.x, q.y) >= 3
+            or getattr(o, "recogido", False) or getattr(o, "_placa_recogida", False)
+            or not isinstance(o.tag, dict) or o.tag.get("culpa") is not False
+            or getattr(o, "_autor_baja_agente", None) == q.id):
+        return False
+    anterior = bolsillo.get("placas_halladas")
+    if anterior is not None and not encontrada(anterior):
+        return False
+    o._placa_recogida = True
+    bolsillo["placas_halladas"] = {"hallada": True, "cantidad": _cantidad(anterior) + 1}
+    p.decir(tr("{nombre} recoge una placa. Pulsa Intro en una comisaría para dejarla en el mostrador.").format(nombre=q.nombre), True)
     return True
+
+
+def _en_comisaria(p, q):
+    s = getattr(p, "_combate_interior", None)
+    if s is not None and s.mundo is p.mundo:
+        return not s.terminada and s.l.tipo == "comisaria"
+    if abs(A.posicion(p, q)[2]) >= 1.5:
+        return False
+    return any(l.tipo == "comisaria" and l.mapa == p.mundo.id and q.dist(l.x, l.y) <= 3
+               and p.sis.interiores_fisicos.abierto(l) for l in p.mundo.lugares.values())
+
+
+def devolver_npc(p, q):
+    b = getattr(q, "tr_bolsillo", None)
+    pl = b.get("placas_halladas") if isinstance(b, dict) else None
+    if not encontrada(pl) or not _portador(p, q) or not _en_comisaria(p, q):
+        return False
+    del b["placas_halladas"]
+    n = _cantidad(pl)
+    _anotar(b, n)
+    if posesion_estado.controlado(p, q) or q.dist(*p.pos()) <= 20 and not getattr(p, "_local", None):
+        p.son("recoger", xy=(q.x, q.y), ref=3, maxd=20)
+        p.decir(tr("{nombre} deja las placas en el mostrador. Placas entregadas: {n}. Confianza de la policía: {valor} de 100.").format(
+            nombre=q.nombre, n=n, valor=b["confianza_policia"]))
+    return True
+
+
+def mostrador_npc(p, dt):
+    if dt <= 0 or not necesidades_npc.local(p):
+        return
+    rt = p._sup_rt()
+    rt["mostrador"] = rt.get("mostrador", 0.) - dt
+    if rt["mostrador"] > 0:
+        return
+    rt["mostrador"] = 1.
+    for q in p.personas:
+        if (getattr(q, "tr_bolsillo", None) and not posesion_estado.dirigido(p, q)
+                and not traje_sigilo_estado.activo(p, q)):
+            devolver_npc(p, q)
 
 
 def opcion(p, q, pl, cerrar):
@@ -63,7 +190,8 @@ def solicitar(p, q, pl):
 
 
 def preparando(p, pl):
-    if not (p.app.pila and p.app.pila[-1] is p and p.t >= p._sup_rt().get("otra_entrega", 0)
+    if not (p.app.pila and p.app.pila[-1] is p and not retransmisiones.fuera_de_vista(p)
+            and p.t >= p._sup_rt().get("otra_entrega", 0)
             and libre(p, pl) and not p.nadando and not (p.j.veh and abs(p.j.veh.vel) > .5)):
         return False
     return abs(A.posicion(p)[2]) < 1.5

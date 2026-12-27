@@ -1,6 +1,7 @@
 """Radar, destinos del GPS y paseo automático de la partida."""
 import math
 
+from . import traje_sigilo_estado as TS
 from . import mundo as M, seleccion_robo, epocas
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
@@ -24,7 +25,7 @@ def _radar_construir(self):
         lista += [(v.nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else tr(", policía") if v.ia == "policia" else tr(", en marcha") if v.ia else tr(", vehículo parado")), v.x, v.y, v)
                   for v in self.vehiculos if v is not self.j.veh and not v.muerto and v.dist(x, y) <= 70 * k]
     if f in ("todo", "personas"):
-        lista += [(_opis_radar(p) + (tr(", herido en el suelo") if getattr(p, "atrop_suelo", 0.0) > 0 else tr(", cadáver") if p.muerto else tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if p.dist(x, y) <= self.sis.sucesos_volante.alcance(p, 60 * k) and (not p.muerto or getattr(p, "queda", False))]
+        lista += [(_opis_radar(p) + (tr(", herido en el suelo") if getattr(p, "atrop_suelo", 0.0) > 0 else tr(", cadáver") if p.muerto else tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if p.dist(x, y) <= self.sis.sucesos_volante.alcance(p, 60 * k) and not TS.activo(self, p) and (not p.muerto or getattr(p, "queda", False))]
         lista += [(tr("{n}, tu amigo, {como}").format(n=r.nombre, como=self.como_va(r)), r.x, r.y, r) for r in getattr(self, "remotos", {}).values()
                   if r.mapa == self.mundo.id and r.visto and r.dist(x, y) <= 200]
     if f in ("todo", "objetos"):

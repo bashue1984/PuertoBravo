@@ -3,7 +3,7 @@ import random
 
 from .entidades import Objeto
 from .i18n import tr
-from . import defensa_propia, trucos_robo, inventario_npc
+from . import defensa_propia, trucos_robo, inventario_npc, posesion_estado
 
 
 def soltar(p, q, *, atropello=False):
@@ -37,5 +37,9 @@ def ajeno(p, q, autor):
     if (autor is None and not inventario_npc.finito(q)) or not defensa_propia.local(p) or not soltar(p, q):
         return False
     if q.tipo == "policia" and not getattr(q, "po_id", None):
-        p.sup_policia_muerto(q)
+        # El cuerpo que causó la baja no puede devolver su propia prueba.
+        # Si lo dirigía el jugador tampoco es un hallazgo inocente para él.
+        placa = p.sup_policia_muerto(q, culpa=True if posesion_estado.dirigido(p, autor) else None)
+        if placa is not None and autor is not None:
+            placa._autor_baja_agente = getattr(autor, "id", None)
     return True

@@ -289,7 +289,7 @@ class Proteccion(Subsistema):
         """A pie y sin que te busquen: un agente o alguien de la calle se fija en lo que llevas."""
         p, j = self.p, self.j
         modo = self._vista()
-        if modo == "no" or j.veh is not None or j.estrellas > 0 or p.mision or retransmisiones.bajo_techo(p):
+        if modo == "no" or j.veh is not None or j.estrellas > 0 or p.mision or retransmisiones.fuera_de_vista(p):
             return
         vistas = self.visibles()
         if not vistas:

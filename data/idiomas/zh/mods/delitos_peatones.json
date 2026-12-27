@@ -1,0 +1,6 @@
+{
+  "textos": {
+    "{autor} roba {objeto} de un vehículo aparcado.": "{autor}从停放的车辆里偷走了{objeto}。",
+    "{autor} le quita {euros} euros a {victima}.": "{autor}从{victima}身上偷走了{euros}欧元。"
+  }
+}

@@ -15,6 +15,7 @@ from .trucos_ajustes import AJ
 from . import necesidades_npc
 from . import justicia_npc
 from . import equipo_especial, inventario_npc as I, nucleo_combate as NC
+from . import delitos_peatones
 
 
 def local(p):
@@ -293,6 +294,7 @@ def empezar(p, b, atacante=None):
 def paso(p, dt):
     if dt <= 0:
         return
+    delitos_peatones.paso(p, dt)
     p._tr_conflictos_tiradores = {q: ident for q, ident in getattr(p, "_tr_conflictos_tiradores", {}).items()
                                  if _valido(p, q) and p.t - getattr(q, "_tr_conflictos_ultimo_tiro", -99) <= 30}
     habilitado = activo(p, "guerras_entre_bandas")

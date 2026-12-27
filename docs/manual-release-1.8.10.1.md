@@ -31,7 +31,9 @@ Options → Combat and difficulty has two independent switches. Both start off.
 
 With automatic pickup on, Inventory → All downed people on the map covers the current map. Interiors are separate. **Exclude police badges from automatic pickup** still allows manual collection.
 
-Hand found badges to an officer when asked or press Enter beside one later. Finding a badge alone no longer starts a search. Impersonation and unlawful killing still carry consequences. Returning badges keeps existing wanted levels.
+Return found badges at a police station desk, when asked or with Enter beside an officer. Each eligible badge earns one point of police trust up to 100. Finding a badge alone starts no search. Existing charges stand.
+
+Buy a stealth suit at a clothing shop. Toggle it in **Inventory → Health and protection**. It blocks detection and new prints for 24 hours of wear. **Stealth suits never wear out** covers you and your core gang. Pedestrians, including former drivers, can steal from parked cars or other offenders.
 
 ## Player cheats
 

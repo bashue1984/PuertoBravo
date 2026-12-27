@@ -244,7 +244,7 @@ class Calle:
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
         de = e.dist(p.x, p.y)
         px, py = self.pos()
-        if self.j.estrellas > 0 and p.dist(px, py) < de and not retransmisiones.bajo_techo(self):
+        if self.j.estrellas > 0 and p.dist(px, py) < de and not retransmisiones.fuera_de_vista(self):
             return False
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
@@ -824,7 +824,7 @@ class Calle:
     def oculto_del_cielo(self):
         """A pie y pegado a una fachada, bajo el alero, o a cubierto tras una pared: desde arriba no se te ve."""
         j = self.j
-        if retransmisiones.bajo_techo(self):
+        if retransmisiones.fuera_de_vista(self):
             return True
         if j.veh:
             return False

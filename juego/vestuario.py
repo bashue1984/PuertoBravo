@@ -15,7 +15,7 @@ from .i18n import tr
 import random
 
 from .ajustes import Ajustes
-from . import grada, i18n
+from . import grada, i18n, traje_sigilo, traje_sigilo_estado
 
 _ESTILOS = [tr("calle=de calle"), tr("deporte=deportivo"), tr("elegante=elegante"), tr("trabajo=de trabajo"), tr("fiesta=de fiesta"),
             tr("playa=de playa"), tr("abrigo=abrigado"), tr("tactica=táctico")]
@@ -67,6 +67,8 @@ def prenda(p, nombre):
 def ropa_txt(p):
     """La ropa que llevas, para decirla en mitad de una frase: con minúscula al principio y los nombres propios como son
     («camiseta del Atlético Bravo»). El jugador la guarda entera en minúsculas."""
+    if traje_sigilo_estado.activo(p):
+        return tr("traje de sigilo")
     pr = prenda(p, p.j.ropa)
     if pr is None:
         return p.j.ropa or ""
@@ -300,6 +302,7 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
     com = aqui("complementos")
     if com:
         ops.append(Opcion(tr('Complementos: {len}').format(len=(len(com))), lista(com, "complemento"), ayuda=tr("Gafas, cadenas, anillos, relojes, gorras, bolsos, cinturones, pulseras, bufandas, corbatas, perfumes... Uno de cada clase.")))
+    ops += traje_sigilo.opciones(p, l)
     ops.append(Opcion(tr("Quitarte todos los complementos"), lambda: (j.accesorios.clear(), app.decir(tr("Te quitas todos los complementos y los guardas en casa."), True)),
                       ayuda=tr("Siguen siendo tuyos: te los vuelves a poner gratis cuando quieras, aquí o en casa.")))
     return ops
@@ -334,6 +337,7 @@ def menu_vestirte(p, l=None):
     def ops():
         lista = [Opcion(lambda: p.aspecto_txt() + (tr(' Vas {v}.').format(v=(ESTILOS[estilo(p)])) if estilo(p) in ESTILOS else "") + (tr(" Todo conjuntado.") if conjuntado(p) else ""),
                         ayuda=tr("Cómo vas vestido ahora. Si el calzado va con el estilo de la ropa, vas conjuntado, y eso se nota en las citas."))]
+        lista += traje_sigilo.opciones(p)
         for n in v["prendas"]:
             pr = prenda(p, n) or {"nombre": n}
             lista.append(Opcion(tr('Ponerte {lower}').format(lower=(pr['nombre'].lower())) + ru.coma_estado(n) + (tr(", lo llevas puesto") if j.ropa == n else ""), ponerte("prenda", pr),

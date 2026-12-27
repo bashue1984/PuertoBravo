@@ -3,7 +3,7 @@ import math
 
 from . import combate_interiores as CI, equipo_especial, mundo, necesidades_npc as N
 from . import nucleo_estado as NE, vigilancia_bugs, justicia_npc, posesion_estado, espiritu_estado
-from . import seguimiento_remoto, trucos_armas
+from . import seguimiento_remoto, trucos_armas, trucos_robo, traje_sigilo
 from .entidades import Persona
 
 
@@ -75,6 +75,12 @@ class Visitas:
                 or math.dist(trucos_armas.posicion(p), (l.x, l.y, 0)) > 7):
             return
         self.entrada = (l, p.t, p.pos(), self._testigos(l, p.j))
+        # Un aliado que te acompaña no abandona la escolta para hacer una visita autónoma.
+        if l.tipo == "ropa" and self._abierto(l):
+            for q in p.personas:
+                if (q.tipo == "aliado" and N.humano(q) and NE.miembro(p, q) and q.dist(l.x, l.y) <= 2.5
+                        and not q.hostil and not equipo_especial.incapacitado(p, q)):
+                    traje_sigilo.comprar_npc(p, q, l, trucos_robo._bolsillo(p, q))
 
     def cruzar(self, s):
         p, l = self.p, s.l
@@ -211,6 +217,8 @@ class Visitas:
                         for otro in self._testigos(l, q):
                             self._programar(l, otro, q)
                     q._visita_local = "dentro"
+                    if not victima and l.tipo == "ropa" and (r["turno"] % 4 == 1 or NE.miembro(p, q)):
+                        traje_sigilo.comprar_npc(p, q, l, trucos_robo._bolsillo(p, q))
                     if p.objetivo is q:
                         p.objetivo = None
                     if not s:
