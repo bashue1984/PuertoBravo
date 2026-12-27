@@ -16,6 +16,20 @@ In solo play, enable Cheats → Police and criminal record → Protect non-hosti
 
 Shops and Inventory offer local adaptations of the Frente Sonoro 1.4.12 catalogue. There are 282 items including four tools and 227 vehicle models including 53 fixed emplacements. They use Puerto Bravo's offline rules. At 100 Spirit or higher, eligible damaging hits by the player defeat the target in one hit. Protected targets keep their protection. Open Frente Sonoro equipment in gun shops, Cheats or I → Weapons. In Cheats, choose a class or request a vehicle delivery. At a base, press F to enter or leave a fixed emplacement.
 
+### Worship and pilgrimage
+
+On your phone, open **Communities, beliefs and politics**. The timetable uses the fictional city clock in both eras. For sound, visit the venue and open **Daily programme**. A service has an announcement and an on-site cue. Choose Listen or Stop, or press Escape to stop playback. The mosque plays [Andrewler's unmodified adhan](https://commons.wikimedia.org/wiki/File:Azan.ogg), including the closing supplication, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Churches use bells, synagogues use the sound of prayer-book pages, Hindu temples use a small bell and Buddhist centres use a meditation signal. Humanist and cultural gatherings have spoken notices.
+
+To supply an alternative, put an Ogg Vorbis file in `data/sonidos/comunidad/player/` with the appropriate name. The names are `llamada_mezquita.ogg`, `llamada_iglesia.ogg`, `llamada_sinagoga.ogg`, `llamada_hindu.ogg` and `llamada_budista.ogg`. Use up to 10 minutes for the mosque and 15 seconds for each other cue. Remove your file to restore the built-in sound.
+
+Choose **Pilgrimage maps** to walk in Mecca, Lourdes, Jerusalem, Varanasi or Bodh Gaya. These are small, illustrative maps with three stops each. Arrows walk, Enter visits, L lists stops, G turns spoken guidance on or off, period repeats your position and F1 opens help. Escape or Backspace returns to the previous menu. Your street position, time and GPS destination stay intact. The optional Testament of Truth download adds the local texts and recordings. All five routes work without it.
+
+### Sanatoriums and local disputes
+
+Look under Places for Bay Sanatorium in Puerto Bravo, or Calder Sanatorium and Olive Grove Sanatorium in 1929. Press L inside to find the rooms and Enter to interact. Speak to the patient, request an independent review and offer to escort them to safety. Each site has a separate case.
+
+Open **Assembly and local chronicle** to locate the inquisitorial patrol and psychiatric squad during disputes. Use J nearby to speak. **Religious warfare** is off by default and saved per game. With it on, patrols can clash with one another, gangs, offenders and people repeatedly disrupting the assembly. Police can oppose the patrols or take sides. Innocent players can face an attack or detention without evidence. Helping families can open a path to a truce. To meet former soldiers, go to Las Boyas Pier or Lost Boat Fountain in present-day Puerto de las Campanas and press J near the veterans.
+
 In solo play with the armour fusion cheat enabled, each distinct equipped piece adds its positive ratings once per body. An unrated garment, pair of shoes or accessory adds one point. Spawning in the default outfit adds nothing. Improving a piece adds only the increase. Changing clothes, removing gear, equipping it again or loading a save never removes or duplicates the bonus. At 100 the reserve becomes infinite.
 
 On foot, X toggles crouching, Shift + X toggles lying prone and Ctrl + X takes or leaves cover near a wall or stopped vehicle. Use your configured crouch key in place of X. Lying prone makes you slower, quieter, harder to spot and harder to hit.

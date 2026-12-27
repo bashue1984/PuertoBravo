@@ -2733,6 +2733,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
     def silenciar(self):
         """Detiene todos los sonidos del mundo (al salir de la partida)."""
         risa_personaje.cerrar(self)
+        self.sis.cabildos.llamada.parar()
         agua_libre.silenciar(self)
         movilidad_personal.silenciar(self)
         from . import seguimiento_remoto

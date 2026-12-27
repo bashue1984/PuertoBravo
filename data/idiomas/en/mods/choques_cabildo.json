@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Guerra religiosa, activada": "Religious warfare, on",
+    "Guerra religiosa, desactivada": "Religious warfare, off",
+    "Solo en esta partida. En un conflicto, las rondas pueden enfrentarse entre sí, con bandas, infractores y manifestantes. Algunos policías toman partido. Pueden atacarte o detenerte sin pruebas.": "This save only. In a dispute, patrols can fight each other, gangs, offenders and hecklers. Some officers take sides. You can be attacked or detained without evidence.",
+    "{nombre} se opone a las dos rondas.": "{nombre} opposes both patrols.",
+    "{nombre} se une a la ronda inquisitorial.": "{nombre} joins the inquisitorial patrol.",
+    "{nombre} se une a la brigada psiquiátrica.": "{nombre} joins the psychiatric squad.",
+    "{nombre} te ataca sin provocación.": "{nombre} attacks you without provocation.",
+    "{nombre} interrumpe la asamblea a gritos para defender la petición.": "{nombre} shouts over the assembly in support of the petition.",
+    "{nombre} interrumpe la asamblea a gritos para rechazar la petición.": "{nombre} shouts over the assembly in opposition to the petition."
+  }
+}

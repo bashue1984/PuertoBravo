@@ -13,7 +13,7 @@ from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
-from . import rehabilitacion, combate_interiores
+from . import rehabilitacion, combate_interiores, sanatorios
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
 from . import menus_reparto_leche, menus_trapero
 from . import equipo_especial
@@ -188,6 +188,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
          "concesionario": ml.concesionario, "banco": ml.banco, "loteria": ml.loteria, "empenos": ml.empenos,
          "pescaderia": ml.pescaderia, "gimnasio": ml.gimnasio, "ropa": ml.ropa, "cine": ml.cine,
          "hotel": ml.hotel, "taberna": ml.taberna, "tranvia": ml.tranvia, "tren": ml.tren, "aeropuerto": ml.aeropuerto}.get(l.tipo)
+    if not solo_vehiculo and sanatorios.es_centro(l):
+        f = lambda p, l: sanatorios.recepcion(p, l, _menu_lugar)
     if l.tipo == "centro_ocio" or (not solo_vehiculo and comunidades.sede(p, l)):
         f = lambda p, l: _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=l.desc or l.nombre)])
     if l.tipo in ("helipuerto", "protectora", "feria", "tesoro"):

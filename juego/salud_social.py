@@ -5,7 +5,7 @@ import random
 
 from . import ciclo_vida as C, espiritu_estado as E, proteccion_jugador as PJ
 from . import familia_cuidados as F, necesidades_npc as N, trucos_robo
-from . import estres_personas as EP, nucleo_estado as NE
+from . import estres_personas as EP, nucleo_estado as NE, sanatorios_datos
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -161,7 +161,7 @@ class SaludSocial(Subsistema):
     def _en_clinica(self, q=None):
         p = self.p
         lugares = (l for l in p.mundo.lugares.values()
-                   if l.tipo in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico") and p.lugar_abierto(l))
+                   if (l.tipo in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico") or sanatorios_datos.es_centro(l)) and p.lugar_abierto(l))
         if q is None:
             return any(F._aqui(p, l) for l in lugares)
         return q in list(N.actores(p)) and any(q.dist(l.x, l.y) <= 3 for l in lugares)
@@ -296,7 +296,7 @@ class SaludSocial(Subsistema):
                     p.decir(tr("Has fumado.") if ok else tr("No puedes fumar ahora."), True)
             return [Opcion(tr("Comprar tabaco y fumar"), fumar,
                 ayuda=tr("Solo para adultos. Cuesta dinero y acumula exposición al tabaco en este cuerpo."))]
-        if l.tipo not in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico"):
+        if l.tipo not in ("hospital", "farmacia", "consultorio", "clinica", "centro_medico") and not sanatorios_datos.es_centro(l):
             return []
         jugador, ident = p.j, C.cuerpo(p)["id"]
         def abrir():

@@ -33,6 +33,12 @@ In solo play with the armour fusion cheat enabled, each distinct equipped piece 
 
 Find adaptations of the **Frente Sonoro 1.4.12** catalogue in shops and Inventory. Open **Frente Sonoro equipment** in gun shops, Cheats or **I → Weapons**. In Cheats, choose a class or request a vehicle delivery. At a base, press F to enter or leave a fixed emplacement. The catalogue includes 282 items, four of them tools, and 227 vehicle models including 53 fixed emplacements. These use Puerto Bravo’s offline systems and the corresponding sounds. Playing here needs no separate Frente Sonoro save or online session.
 
+## Pilgrimages, worship and patrols
+
+On the phone, open Communities, beliefs and politics for daily service times and Pilgrimage maps. The game clock sets the timetable. Places of worship offer announcements, a recorded adhan at the mosque and local sound cues elsewhere. Walk the compact routes in Mecca, Lourdes, Jerusalem, Varanasi and Bodh Gaya with the arrows. Enter visits a stop, L lists stops, G toggles guidance and Escape returns. Visit Bay Sanatorium in Puerto Bravo or the Calder and Olive Grove sanatoriums in 1929 for therapy and patient advocacy. In Assembly and local chronicle, Religious warfare is off by default. Turn it on to let the inquisitorial and psychiatric patrols fight and police take sides. You may be attacked or detained without evidence. In modern Puerto de las Campanas, press J near veterans at Las Boyas Pier or Lost Boat Fountain. The Testament of Truth library is optional.
+
+The [mosque recording by Andrewler](https://commons.wikimedia.org/wiki/File:Azan.ogg) is distributed unchanged under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Updates
 
 Keep your personal sound replacements in their **player** subfolders. Music and radio have separate controls. The Testament of Truth remains optional.

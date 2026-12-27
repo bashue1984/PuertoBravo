@@ -10,6 +10,7 @@ import math
 import uuid
 
 from . import comercio_catalogo
+from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from .i18n import tr
@@ -35,11 +36,6 @@ def _num(v, defecto=0.0):
         return n if math.isfinite(n) else defecto
     except (ValueError, TypeError, OverflowError):
         return defecto
-
-
-def local(p):
-    return (not getattr(p, "en_servidor", False) and not p.online_activo()
-            and not p.es_anfitrion() and getattr(p.app, "enlace", None) is None)
 
 
 def activo(p):
