@@ -303,6 +303,7 @@ class Escena(CI.Escena):
                     setattr(q, campo, anterior[campo])
             if q.prision_guardia:
                 guardias_prision.equipar(self.p, q, r)
+                self.respetar_lealtad(q)
                 if q.hostil:
                     q.tipo, q.estado = "enemigo", "ataca"
                     q.provocado = q.activo = True
@@ -364,7 +365,9 @@ class Escena(CI.Escena):
                 q.muerto, q.salud = True, 0.
             if q.muerto and not r.get("muerto"):
                 C.cerrar_cuerpo(self.p, q.ciclo_vida)
-            if not q.prision_guardia and NE.miembro(self.p, q):
+            if q.prision_guardia:
+                self.respetar_lealtad(q)
+            elif NE.miembro(self.p, q):
                 q.ficha["banda"] = ""
         self.guardar_fuera_de_turno()
 
@@ -384,13 +387,25 @@ class Escena(CI.Escena):
                 and not any(getattr(q, k, False) for k in ("rehen", "dormido", "inconsciente", "desaparecido"))
                 and not q.ciclo_vida.get("desaparecido") and not q.ciclo_vida.get("muerto"))
 
+    def respetar_lealtad(self, q):
+        """Un parte antiguo no prevalece sobre la decisión de este guardia."""
+        if not NE.miembro(self.p, q):
+            return
+        if self.parte and self.parte.get("guardia") == q.prision_id:
+            self.parte = None
+        if (q.hostil or q.tipo == "enemigo" or q.estado == "ataca" or q.prision_aislamiento
+                or getattr(q, "agresor", False) or getattr(q, "provocado", False)):
+            guardias_prision.calmar(q)
+
     def turno_prision(self, q, dt):
         """Los pasos comparten el reloj, obstáculos y limitaciones de los demás peatones."""
         p = self.p
         if p.mundo is not self.mundo or q not in self.gente:
             return False
-        if q.prision_guardia and q.hostil:
-            return guardias_prision.perseguir(self, q, dt)
+        if q.prision_guardia and (q.hostil or q.tipo == "enemigo" or q.estado == "ataca"):
+            self.respetar_lealtad(q)
+            if q.hostil:
+                return guardias_prision.perseguir(self, q, dt)
         if q.hostil or q.estado in ("huye", "sigue"):
             return False
         ruta = self.ruta_guardias if q.prision_guardia else self.ruta
@@ -562,10 +577,7 @@ class Escena(CI.Escena):
             if not q.prision_guardia or not q.hostil or q.muerto:
                 continue
             aislamiento = aislamiento or q.prision_aislamiento
-            q.tipo, q.estado = "civil", "quieto"
-            q.hostil = q.agresor = q.provocado = q.prision_aislamiento = False
-            q.amartillado = False
-            q._tr_conflictos_objetivo = None
+            guardias_prision.calmar(q)
             if p.objetivo is q:
                 p.objetivo = None
         if self.ingreso is None:
@@ -593,7 +605,8 @@ class Escena(CI.Escena):
                 p.decir(tr("Esa persona no está disponible."), True)
                 return
             if q.prision_guardia:
-                if not q.hostil and (not desde_lista or p.modo_adulto()) and self.guardado(lambda: pactos.conversar(self, q)):
+                dialogo = not desde_lista or p.modo_adulto() or NE.miembro(p, q) or p.sis.nucleo.acepta(q)
+                if not q.hostil and dialogo and self.guardado(lambda: pactos.conversar(self, q)):
                     return
                 if self.visita is not None and not q.hostil:
                     return self.menu_estado(p)

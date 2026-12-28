@@ -1,5 +1,6 @@
 """Una respuesta por intento de fuga, antes de gastar herramientas o mover a los internos."""
 from . import identidad_prision as IP, nucleo_estado as NE, romance_penal, estres_personas as EP
+from . import justicia as J
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -95,6 +96,18 @@ def conversar(s, q):
             if s.vigente_en(s):
                 s.menu_estado(p)
 
+    def invitar():
+        if not vigente():
+            return
+        with s.contexto():
+            acepta = p.sis.nucleo.agregar(q)
+        m.i = 0
+        m.refrescar(False)
+        if acepta:
+            p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=q.nombre), True)
+        else:
+            p.decir(tr("Esa persona todavía no acepta incorporarse al núcleo."), True)
+
     def hablar():
         if not vigente():
             return
@@ -104,9 +117,13 @@ def conversar(s, q):
             r = IP.expediente(p, ident)
             if r.get("charla_guardia") != p.dia:
                 r["charla_guardia"] = p.dia
+                p.jus_sumar_confianza(ident, J.AJ.entero("charla_confianza"))
                 EP.aliviar_actividad(p, EP.preparar_alivio(p))
                 EP.aliviar_actividad(p, EP.preparar_alivio(p, q))
-        if _relacion(p, ident).get("vinculo_penal") == "despecho":
+        m.refrescar(False)
+        if IP.del_nucleo(p, ident):
+            linea = tr("Estoy de tu lado. Aunque suene la alarma, no iré a por ti.")
+        elif _relacion(p, ident).get("vinculo_penal") == "despecho":
             linea = tr("Desde que lo dejamos, prefiero mantener las distancias. Si intentas fugarte daré la alarma.")
         elif amor(p, ident):
             linea = (tr("Confío en ti. Si decides salir, te cubriré. Si quieres que salga también otra pareja, necesitamos llegar a 100 de afinidad los tres.")
@@ -121,13 +138,24 @@ def conversar(s, q):
             linea = tr("Estoy de ronda. ¿Qué tal llevas el día? Si buscas algo que hacer, pregunta por el taller o la biblioteca.")
         else:
             linea = tr("He terminado el turno. Me apetece un rato de tranquilidad. ¿Damos una vuelta por el patio?")
-        p.decir(tr("{nombre} dice: «{texto}»").format(nombre=q.nombre, texto=linea), True)
+        mensaje = tr("{nombre} dice: «{texto}»").format(nombre=q.nombre, texto=linea)
+        if not IP.del_nucleo(p, ident):
+            mensaje += " " + confianza()
+        p.decir(mensaje, True)
+
+    def confianza():
+        return tr("Confianza del guardia, {n} de 100.").format(n=p.jus_confianza(ident))
 
     def opciones():
-        lista = [Opcion(tr("Charlar con {n}").format(n=q.nombre), hablar,
-                        ayuda=tr("Habla del turno y de la vida en el módulo. Una conversación tranquila al día puede aliviar el estrés.")),
+        miembro = IP.del_nucleo(p, ident)
+        detalle = tr("Lealtad permanente.") if miembro else confianza()
+        lista = [Opcion(tr("Charlar con {n}").format(n=q.nombre) + ". " + detalle, hablar,
+                        ayuda=tr("La primera charla del día aumenta la confianza y puede aliviar el estrés. Con 100 de confianza o afinidad puedes invitar a esta persona al núcleo sin iniciar una relación.")),
                  Opcion(tr("Consultar los servicios del módulo") if s.visita is not None else tr("Consultar tu condena y conducta"),
                         estado, ayuda=tr("Accede a las opciones habituales de Monteferro."))]
+        if not miembro and p.sis.nucleo.acepta(q):
+            lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=q.nombre), invitar,
+                                ayuda=tr("Conservará su puesto y sus pertenencias. Si se une a tu núcleo, nunca se volverá contra ti, ni siquiera durante una fuga.")))
         lista.extend(romance_penal.opciones(p, ident, vigente))
         return lista
 
