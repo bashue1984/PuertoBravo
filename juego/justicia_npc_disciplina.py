@@ -1,4 +1,5 @@
 """Responsabilidad del agente identificado tras una detención injusta probada."""
+import math
 import random
 
 from . import justicia_npc as J, equipo_especial as E
@@ -91,7 +92,6 @@ def persona(p, q, dt):
     q.hostil = True
     if objetivo is p.j:
         from . import trucos_armas as A, trucos_robo as R
-        import math
         distancia = math.dist(A.posicion(p, q), A.posicion(p))
         arma = p.armas_d.get(q.arma or 'punos', p.armas_d['punos'])
         alcance = min(30., arma['alcance'])
@@ -107,10 +107,11 @@ def persona(p, q, dt):
         R.al_atacar(p, q)
         if q.muerto:
             return True
+        desgaste = p.sis.desgaste.disparo(arma.get("id"), q)
         p.son(arma['sonido'], xy=(q.x, q.y), ref=8)
         if arma['tipo'] != 'cuerpo' and p.truco_devolver(q, arma):
             return True
-        if random.random() < .65:
+        if random.random() < .65 + desgaste:
             if p.j.veh is not None:
                 p.danar_vehiculo(p.j.veh, arma['dano']*.5, responsable=False, autor=q)
             else:

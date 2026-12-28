@@ -473,6 +473,11 @@ class Talleres:
                 bruto = n * AJ("mecanico_rinde") * (0.5 + float(e["fama"]) / 100.0) * (1.0 + (0.25 if "elevador" in e["maquinas"] else 0.0))
                 bruto *= self.sis.clientela.factor_taller(l, e, n)     # gastan piezas de tu estantería: sin piezas, menos (1.8.6)
                 neto = int(bruto * AJ("mecanico_pct") / 100.0 - n * AJ("mecanico_sueldo"))
+                if bruto > 0:
+                    gasto = min(max(0, neto), mecanico_mas.uso_plantilla(self, e, n))
+                    if gasto:
+                        neto -= gasto
+                        self.decir(tr("En {taller}, la plantilla ha destinado {euros} del beneficio a reponer herramientas.").format(taller=l.nombre, euros=euros(gasto)))
                 if neto > 0:
                     self.j.banco += neto
                     self.j.stats["dinero_ganado"] += neto

@@ -28,6 +28,14 @@ from .subsistemas import Subsistema, registrar
 AJ = Ajustes("maquinaria_campo", {
     "gasoil_centimos": 105, "desgaste_dia": 2, "estado_min": 30, "dias_max": 7, "reparacion_base": 120, "reparacion_punto": 15,
     "averia_pct": 3, "robo_gasoil_pct": 2, "robo_gasoil_l": 40, "reventa_pct": 50, "cosecha_horas_pct": 35,
+    "esparcidor_precio": 450,
+    "pulverizador_precio": 120,
+    "aspersor_recarga": 30,
+    "aspersor_cargas": 12,
+    "aspersor_alcance": 5,
+    "aspersor_salud": 12,
+    "aspersor_hierba": 25,
+    "aspersor_suciedad": 60,
     "horas_alquilar": 0.5, "horas_repostar": 0.25, "horas_reparar": 2,
 }, {
     "frases_comprada": [tr("Te traen {maquina} a la granja: {euros}. Ya está en la nave, con el depósito vacío.")],

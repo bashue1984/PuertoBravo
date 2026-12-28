@@ -1599,8 +1599,9 @@ def opciones(app, abrir=True, construir=False):
             lista_p("taller_desgaste", tr("Desgaste de las herramientas de tu caja"),
                     {"normal": tr("normal"), "rapido": tr("rápido"), "lento": tr("lento"), "no": tr("no se gastan")},
                     tr("Las herramientas que compras para tu caja se gastan con el uso y acaban rompiéndose; las de gama mejor aguantan más y ahorran tiempo. Avisa cuando a "
-                       "una le queda poco. Con normal, que es lo de serie, así; con rápido, duran la mitad; con lento, el doble; con no se gastan, duran siempre."),
-                    depende=D("vida_talleres", cuando=lambda c: c["vida_talleres"] and c["taller_formas"] != "solo_turno")),
+                       "una le queda poco. Con normal, que es lo de serie, así; con rápido, duran la mitad; con lento, el doble; con no se gastan, duran siempre.") + " " +
+                    tr("Sin conexión, los mecánicos contratados gastan sus propias herramientas al mismo ritmo y las reponen con los beneficios del taller."),
+                    depende="vida_talleres"),
             lista_p("taller_pista", tr("En el taller, decir la herramienta de cada paso"),
                     {"aprendiz": tr("mientras aprendes"), "siempre": tr("siempre"), "nunca": tr("nunca")},
                     tr("Al reparar un coche, el juego dice con qué herramienta se hace el trabajo: al empezar, en cada paso (también con Tab), al equivocarte de herramienta, "

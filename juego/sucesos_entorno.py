@@ -32,10 +32,11 @@ import math
 import random
 
 from types import SimpleNamespace
+from uuid import uuid4
 
-from . import charla
+from . import charla, efectos_personales, mundo as M
 from .ajustes import Ajustes
-from .entidades import Objeto
+from .entidades import Objeto, Persona
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -112,7 +113,7 @@ def de_mar(s):
 
 def familia(s):
     """«mar», «campo» o «calle»: qué opción de grados le toca."""
-    if s.get("clase") not in CLASES:
+    if s.get("clase") not in CLASES or s.get("id") == "apuro_bano":
         return "calle"
     return "mar" if de_mar(s) else "campo"
 
@@ -171,8 +172,12 @@ class SucesosEntorno(Subsistema):
 
     def vale(self, s):
         """¿Puede salir este suceso aquí y ahora? Por su entorno, por la opción de sus grados y, los nuevos, sin conexión."""
+        if s.get("id") == "apuro_bano":
+            from . import bano
+            if bano.modo(self.p) == "no" or (self.p.vida_realista() and bano.modo(self.p) != "realista"):
+                return False
         fam = familia(s)
-        if fam != "calle" and (not self.sin_conexion() or self.grado(fam) <= 0):
+        if s.get("clase") in CLASES and (not self.sin_conexion() or self.grado(fam) <= 0):
             return False
         if s.get("en_lugar") and not self.p.sis.asaltos.vale(s):
             return False                                         # el asalto a una casa o a un comercio: con uno cerca (asaltos.py)
@@ -209,7 +214,8 @@ class SucesosEntorno(Subsistema):
             ev["objeto"] = o
             p.objetos.append(o)
         else:
-            pos = self._punto_lejos(s)
+            vecino = Persona("civil", 0, 0) if s.get("id") == "apuro_bano" else None
+            pos = self._punto_lejos(s, vecino)
             if pos is None:
                 return False
             zona = max(0.0, float(s.get("zona", 0) or 0))
@@ -218,8 +224,12 @@ class SucesosEntorno(Subsistema):
             centro = (pos[0] + math.cos(ang) * r, pos[1] + math.sin(ang) * r)
             ev = {"tipo": s.get("id", "auxilio"), "clase": "auxilio", "t": float(s.get("duracion", 600)), "suceso": s,
                   "fase": "ir", "xy": pos, "t_son": 0.0, "personas": []}
+            radio = max(AJ("radio_llegar"), zona)
+            if vecino is not None:
+                ev["vecino"] = vecino
+                radio = min(radio, 4)
             ev["gps"] = p.fijar_gps(centro[0], centro[1], str(s.get("sitio") or s.get("nombre") or tr("El suceso")),
-                                    radio=max(AJ("radio_llegar"), zona), callar=True, desvio=True)
+                                    radio=radio, callar=True, desvio=True)
         p.evento = ev
         p.son(str(s.get("sonido") or "evento"), cat="interfaz")
         if p.cfg["paseo_sucesos"]:
@@ -230,7 +240,7 @@ class SucesosEntorno(Subsistema):
         p.decir(aviso.replace("{situar}", p.situar(x, y, str(s.get("situar") or tr("Está")))) + (" " + AJ.frase("frases_radar") if ev["clase"] == "animal" else ""))
         return True
 
-    def _punto_lejos(self, s):
+    def _punto_lejos(self, s, vecino=None):
         """Un sitio a la distancia del suceso: en el mar, en el agua; en tierra, donde se pueda andar y no sea la calzada."""
         p = self.p
         par = s.get("distancia") if isinstance(s.get("distancia"), list) and len(s.get("distancia")) == 2 else None
@@ -244,6 +254,14 @@ class SucesosEntorno(Subsistema):
             ang = random.uniform(0, 2 * math.pi)
             d = random.uniform(a, b)
             px, py = x + math.cos(ang) * d, y + math.sin(ang) * d
+            if vecino is not None:
+                # La cabina portátil está en la ruta de un peatón, con sitio para acercarse y hablar.
+                vecino.bloque = mundo.bloque(px, py)
+                vecino.u = random.uniform(0, 4 * (M.B - 15))
+                p._pos_perimetro(vecino)
+                if a <= vecino.dist(x, y) <= b and mundo.superficie(vecino.x, vecino.y) == "acera":
+                    return vecino.x, vecino.y
+                continue
             sup = mundo.superficie(px, py)
             if (mundo.tipo == "mar" and sup == "agua") or (mundo.tipo != "mar" and sup not in ("pared", "fuera", "calzada", "agua")):
                 return px, py
@@ -282,8 +300,14 @@ class SucesosEntorno(Subsistema):
                 ev["t_son"] = AJ("son_cada") * random.uniform(0.7, 1.3)
                 p.son(str(s["sonido_lugar"]), xy=(ax, ay), maxd=AJ("son_lejos"))
             radio = AJ("radio_llegar_mar") if p.mundo.tipo == "mar" else AJ("radio_llegar")
+            if ev.get("vecino") is not None:
+                radio = min(radio, 4)
             if math.hypot(ax - x, ay - y) <= radio:
                 self._quitar_gps(ev)
+                if ev["tipo"] == "apuro_bano":
+                    suspiro = efectos_personales.preparar(p.mez, "apuro_suspiro", None)
+                    if suspiro:
+                        p.son(suspiro, xy=ev["xy"], vol=0.4)
                 p.decir(str(s.get("al_llegar") or AJ.frase("frases_llegas")), True)
                 if s.get("opciones"):
                     self.elegir(ev)
@@ -348,6 +372,8 @@ class SucesosEntorno(Subsistema):
 
         def tomar(o):
             def f():
+                if p.evento is not ev or ev["fase"] != "elegir" or not app.pila or app.pila[-1] is not m:
+                    return
                 ev["fase"] = "decidido"                          # antes de cerrar: cerrar el menú con Escape es seguir tu camino
                 app.cerrar(m)
                 self.tomar(ev, o)
@@ -382,7 +408,10 @@ class SucesosEntorno(Subsistema):
             self.elegir(ev)
             return
         if o.get("sonido"):
-            p.son(str(o["sonido"]), xy=ev.get("xy"), maxd=AJ("son_lejos"))
+            sonido = str(o["sonido"])
+            if ev["tipo"] == "apuro_bano":
+                sonido = efectos_personales.preparar(p.mez, "apuro_agua", sonido)
+            p.son(sonido, xy=ev.get("xy"), maxd=AJ("son_lejos"))
         llevar = str(o.get("llevar") or "")
         if not llevar:
             self.resolver(ev, o)
@@ -467,6 +496,15 @@ class SucesosEntorno(Subsistema):
         antes = p.j.dinero
         p.hon_buena_resolver(s, o)
         ganado = p.j.dinero - antes
+        if ev.get("vecino") is not None:
+            # Tras el apuro sigue su camino como cualquier vecino. Hablarle con J es opcional.
+            q = ev["vecino"]
+            q.tono = random.choice((1.30, 0.90))
+            f = charla.ficha(q)
+            edad = random.randint(65, 85)
+            f.update(edad=edad, oficio=charla.oficio_para(edad, genero=f["genero"]), confianza=10, apuro_id=uuid4().hex)
+            q.nombre, q.edad = f["nombre"], edad
+            p.personas.append(q)
         if ev.get("perdido"):
             self._conocer(ev)
         if ganado > 0:
@@ -501,7 +539,7 @@ class SucesosEntorno(Subsistema):
 def ayuda_suceso(s):
     """Lo que se añade a la ayuda de un suceso en Qué sucesos callejeros salen: dónde sale y si vale en un servidor."""
     t = tr("Sale en: {lista}.").format(lista=", ".join(nombre_entorno(e) for e in entornos_de(s)))
-    if familia(s) != "calle":
+    if s.get("clase") in CLASES:
         t += " " + AJ.frase("frases_servidor")
     return t
 

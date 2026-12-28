@@ -12,6 +12,13 @@ def equipar(p, q, registro):
         registro["arma"] = q.arma
 
 
+def calmar(q):
+    q.tipo, q.estado = "civil", "quieto"
+    q.hostil = q.agresor = q.provocado = q.prision_aislamiento = False
+    q.amartillado = False
+    q._tr_conflictos_objetivo = None
+
+
 def perseguir(s, q, dt):
     """Rodea la pared hasta ver al jugador. Con tiro libre sigue la IA normal."""
     p = s.p

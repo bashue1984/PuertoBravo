@@ -1,6 +1,6 @@
 """Menús de los lugares de la ampliación: viajes, barcos, banco, ocio y comercios."""
 from .ajustes import quien_es
-from . import afecto_cotidiano as AC, menus_flota
+from . import afecto_cotidiano as AC, flota_local, menus_flota
 from .i18n import tr
 from . import pacifismo
 from . import estres_personas as EP
@@ -685,9 +685,12 @@ def concesionario(p, l):
         app.cerrar(m)
         p.jornada_vendedor(l)
 
-    def elegir_para_llevarse():
-        """Antes te llevabas siempre el mismo, el de precio medio: ahora eliges cuál pides para «probarlo»."""
-        caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("familia_local") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")), key=lambda mo: mo["precio"])
+    def elegir_para_llevarse(de_obra=False):
+        """Elige cuál pides para probarlo, del escaparate o del patio de maquinaria."""
+        if de_obra:
+            caros = maquinas if flota_local.local(p) else []
+        else:
+            caros = sorted((mo for mo in p.datos["vehiculos"] if mo.get("precio") and not mo.get("familia_local") and not mo.get("barco") and not mo.get("ferroviario") and (not marcas or mo["id"] in marcas) and epocas.se_vende_aqui(p, mo, "vehiculo")), key=lambda mo: mo["precio"])
         if not caros:
             return
         if p.mision:
@@ -730,6 +733,12 @@ def concesionario(p, l):
                       ayuda=tr("Una jornada atendiendo clientes. Cobras un sueldo fijo y una comisión por cada coche que vendas: vendes más cuanto mejor sea tu labia y tu prestigio entre los vecinos. Una jornada al día.")))
     ops.append(Opcion(tr("Pedir las llaves para una prueba y no volver"), elegir_para_llevarse,
                       ayuda=tr("Te llevas un coche de exposición sin pagarlo: eliges cuál. Es un robo a la vista de todos: salta la alarma y la policía sale a por ti con fuerza, más cuanto más caro sea.")))
+    if flota_local.local(p):
+        maquinas = sorted((p.modelos[k] for k in flota_local.OBRA if p.modelos.get(k, {}).get("familia_local") == k
+                           and epocas.se_vende_aqui(p, p.modelos[k], "vehiculo")), key=lambda mo: mo["precio"])
+        if maquinas:
+            ops.append(Opcion(tr("Robar maquinaria de obra del concesionario"), lambda: elegir_para_llevarse(True),
+                              ayuda=tr("Elige una máquina para probarla y llévatela sin pagar. Saltará la alarma.")))
     ops += __import__("juego.trucos_mundo", fromlist=["x"]).opciones_mercado(p, l, Opcion, lambda: app.cerrar(m))      # el mercado de segunda mano (trucos)
     m = _menu(p, l, ops, tr("F1 dice cómo es cada vehículo, su ficha técnica y cómo queda frente al tuyo"))
 

@@ -52,8 +52,22 @@ def celos_grado(p):
 
 
 def sin_celos(p):
-    """¿Tu pareja no se pone celosa por nada? (Opciones, Celos de tu pareja, en nunca)."""
-    return celos_grado(p) == "nunca"
+    """La afinidad que cuenta es la de la pareja actual, no la de la otra persona."""
+    r = p.j.relaciones.get(p.j.pareja)
+    return celos_grado(p) == "nunca" or (isinstance(r, dict) and _n(r.get("afinidad")) >= 100)
+
+
+def descartar_celos(p):
+    """Cierra pistas pendientes de esta pareja sin tocar su historia ni los demás vínculos."""
+    if not sin_celos(p):
+        return False
+    r = p.j.relaciones.get(p.j.pareja)
+    if isinstance(r, dict):
+        if r.get("secretos"):
+            r["secretos"] = []
+        for clave in ("sospecha", "detective_hasta", "detective_hora", "desconfia_hasta"):
+            r.pop(clave, None)
+    return True
 
 
 def planes_activos(p):
@@ -92,10 +106,10 @@ class Amistades(Subsistema):
     def tipo_celos(self, con_quien, tipo):
         """Lo que ve tu pareja en lo que has hecho con otra persona, con la opción Celos de tu pareja: el mismo `tipo`, «cita»
         si una salida de amigos le llega a preocupar, o None si no le da celos."""
-        grado = celos_grado(self.p)
-        if grado == "nunca":
+        if descartar_celos(self.p):
             return None
         if tipo == "cita" and self.es_amistad(con_quien):
+            grado = celos_grado(self.p)
             if grado == "solo_ligue" or random.random() * 100 >= AJ("amistad_celos_pct"):
                 return None
         return tipo
@@ -205,7 +219,8 @@ def opciones(lista_p, si_no, D):
                        "una salida con una amistad casi nunca le preocupa: una de cada {pct} veces cuenta como una cita, y aun así tiene que enterarse, como dice Cómo se "
                        "entera tu pareja; un beso, un baile, una noche o el club, siempre son ligue. Con solo si ligas, las salidas de amigos nunca le dan celos. Con nunca, "
                        "no se pone celosa por nada, tampoco si ligas. Con tus conocidos nunca hay celos. Igual para cualquier protagonista y pareja.").format(
-                        pct=max(1, round(100 / AJ("amistad_celos_pct"))) if AJ("amistad_celos_pct") > 0 else 100),
+                        pct=max(1, round(100 / AJ("amistad_celos_pct"))) if AJ("amistad_celos_pct") > 0 else 100)
+                    + " " + tr("Con 100 de afinidad o más, tu pareja deja de sentir celos y descarta las sospechas pendientes. Si la afinidad baja de 100, se vuelve a aplicar tu elección."),
                     depende=D("adultos", "pareja_familiar", cuando=lambda c: c["adultos"] or c["pareja_familiar"], cadena=False)),
             si_no("planes_amigos", tr("Planes de amigos con tus conocidos"),
                   tr("Con sí, que es lo de serie, en el móvil, en Tus conocidos, cada uno tiene Hacer un plan de amigos: dar un paseo, ir al cine, al gimnasio, comer "

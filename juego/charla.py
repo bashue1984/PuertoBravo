@@ -97,23 +97,21 @@ class Charla:
     """Mixin de Partida."""
 
     def persona_para_hablar(self):
-        j = self.j
-        if j.veh:
-            return None
-        cerca = [q for q in self.personas if q.tipo == "civil"
+        x, y = self.pos()
+        alcance = AL_LADO_HABLAR + (1.5 if self.j.veh else 0)
+        a_bordo = {q for v in self.vehiculos for q in getattr(v, "pasajeros", ())}
+        cerca = [q for q in self.personas if q.tipo == "civil" and getattr(q, "veh", None) is None and q not in a_bordo
                  and (not getattr(q, "_familia_id", None) or not necesidades_npc.oculto(self, q))
-                 and not q.muerto and not q.hostil and q.dist(j.x, j.y) < AL_LADO_HABLAR]
-        return min(cerca, key=lambda q: q.dist(j.x, j.y)) if cerca else None
+                 and not q.muerto and not q.hostil and q.dist(x, y) < alcance]
+        return min(cerca, key=lambda q: q.dist(x, y), default=None)
 
     def hablar(self):
         j = self.j
         if j.veh:
             return
         q = self.persona_para_hablar()
-        if q is not None and getattr(q, "tag", None) == "protagonista":       # otro de tus protagonistas (vida_protagonista.py)
-            from . import menus_vida_prot
-            if menus_vida_prot.hablar_protagonista(self, q):
-                return
+        if self.sis.ventanillas.hablar(q):
+            return
         if q is None and self.sis.arsenal.hablar_tuyo():         # J con uno de tu banda al lado: su menú (arsenal_banda.py, 1.8.5)
             return
         if q is None and self.sv_hablar_cerca():                 # en un servidor: hablarle al jugador que tienes al lado
@@ -124,6 +122,14 @@ class Charla:
                 return
             self.decir(self.motivo_no_hablar() or tr("No tienes a nadie al lado para hablar. Acércate a alguien: el radar, con Tabulador, te dice quién hay cerca."), True)
             return
+        self.hablar_con(q)
+
+    def hablar_con(self, q):
+        """La misma presentación, relación y posibilidad de rechazo en la calle o a bordo."""
+        if getattr(q, "tag", None) == "protagonista":
+            from . import menus_vida_prot
+            if menus_vida_prot.hablar_protagonista(self, q):
+                return
         if familia_cuidados.protegido(self, q):
             return familia_cuidados.menu_persona(self, q)
         if self.sis.gente_conocida.hablar(q):                    # alguien que conoces y te has cruzado (gente_conocida.py)
@@ -265,11 +271,14 @@ class Charla:
                 self._trato(f, 4)
                 AA.terminar(self, alivio)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
-            if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in CV.conocidos(self)):
+            if any((k.get("apuro_id") == f["apuro_id"] if f.get("apuro_id") else self.sis.doble_jugador.mismo_contacto(q, k))
+                   for k in CV.conocidos(self)):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
             nuevo = {"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0}
+            if f.get("apuro_id"):
+                nuevo["apuro_id"] = f["apuro_id"]
             self.sis.doble_jugador.marcar_contacto(q, nuevo)
             cuerpo = getattr(q, "ciclo_vida", None)
             if not nuevo.get("doble_id") and isinstance(cuerpo, dict) and cuerpo.get("id"):

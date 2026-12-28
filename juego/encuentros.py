@@ -25,7 +25,7 @@ from . import contenido, foro_183c, llevar_conocido, nucleo_agenda as NA, nucleo
 from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
-from . import presente_pausa
+from . import amistades, presente_pausa
 import math
 import random
 
@@ -1187,12 +1187,16 @@ def _con_conocido(p, q, l):
 # ====================================================================== confianza
 def desconfianza(p, pid):
     """Días que le quedan a tu pareja para volver a fiarse de ti; 0 si no hay herida."""
+    if pid == p.j.pareja and amistades.descartar_celos(p):
+        return 0
     r = p.j.relaciones.get(pid) or {}
     return max(0, int(r.get("desconfia_hasta", 0)) - p.dia)
 
 
 def herir(p, pid):
     """Se ha enterado. Si ya estaba herida, se acabó. Devuelve True si rompe."""
+    if pid == p.j.pareja and amistades.descartar_celos(p):
+        return False
     r = p.relacion(pid)
     if desconfianza(p, pid) > 0:
         return True

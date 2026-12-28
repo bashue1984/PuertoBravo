@@ -4,6 +4,7 @@ import math
 COMPARTIDOS = frozenset((
     "invencible", "inmortal", "inmunidad_enfermedades", "inmunidad_equipo_especial", "traje_sigilo_inagotable",
     "sin_necesidades", "sin_suciedad", "reservas_fisicas", "municion_infinita",
+    "armas_limpias", "herramientas_indestructibles", "sin_bano",
     "explosivos_infinitos", "espiritu_letal", "sin_estres_peligro", "sin_estres_salud",
     "sin_estres_delitos", "devolver_disparos", "robar_agresores",
     "eliminar_al_contacto", "alcance_mapa", "vehiculo_indestructible", "combustible_infinito", "chaff_permanente",
@@ -81,8 +82,18 @@ def compartido(p, q, ident):
     return bool(callable(fuente) and fuente(ident))
 
 
+def pareja_penal(p, q):
+    if not getattr(q, "prision_id", None) or not local(p):
+        return False
+    r = p.j.relaciones.get("prision:" + str(q.prision_id))
+    return isinstance(r, dict) and r.get("vinculo_penal") == "amor"
+
+
 def unidos(p, a, b):
-    """Ningún daño o despojo entre el jugador y el núcleo, ni entre sus miembros."""
+    """Protege al núcleo y respeta el compromiso con una pareja de Monteferro."""
+    pareja = b if a is p.j else a if b is p.j else None
+    if pareja_penal(p, pareja):
+        return True
     return bool(local(p) and (a is p.j or identidad(p, a) == identidad(p, p.j) and identidad(p, p.j) or miembro(p, a))
                 and (b is p.j or identidad(p, b) == identidad(p, p.j) and identidad(p, p.j) or miembro(p, b))
                 and (miembro(p, a) or miembro(p, b)))
@@ -115,6 +126,8 @@ def necesidades(p, q):
     """Solo los depósitos corporales existentes; no inventa dinero ni posesiones."""
     if compartido(p, q, "sin_necesidades"):
         q.hambre = q.sed = q.sueno = 0.0
+    if compartido(p, q, "sin_bano"):
+        q.ganas_bano = 0.0
     if compartido(p, q, "sin_suciedad"):
         q.suciedad = 0.0
     control = getattr(q, "control_actor", None)

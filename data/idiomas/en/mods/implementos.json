@@ -1,0 +1,8 @@
+{
+  "textos": {
+    " Implemento enganchado. Retira el puesto del techo con 0 para usarlo con Control.": " Implement attached. Press 0 to remove the roof turret, then Control to use the implement.",
+    " Implemento enganchado. Control para golpear. Al bajar lo recuperas.": " Implement attached. Press Control to strike. You take the implement with you when you get out.",
+    " Con los puños seleccionados, Control acciona el implemento de serie.": " With fists selected, press Control to use the machine’s built-in implement.",
+    " Desenganchas el implemento y lo llevas en la mano.": " You detach the implement and carry it in your hand."
+  }
+}

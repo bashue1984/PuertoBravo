@@ -50,7 +50,7 @@ class Heridos(Subsistema):
         return float(getattr(a, "noqueado", 0.0) or 0.0) > 0
 
     # ------------------------------------------------------------------ el tiro
-    def disparo_a_los_tuyos(self, enemigo, arma, d_jugador, alcance):
+    def disparo_a_los_tuyos(self, enemigo, arma, d_jugador, alcance, desgaste=0.0):
         """Un enemigo va a disparar (combate.py): a veces apunta a uno de los tuyos. True si el tiro fue para él."""
         p = self.p
         if getattr(enemigo, "prision_guardia", False) or self.modo() == "no" or p.j.veh or not AJ("blanco_pct"):
@@ -69,7 +69,7 @@ class Heridos(Subsistema):
         J.registrar(p, enemigo, a, tipo="ataque")
         if NC.ataque(p, enemigo, a, arma):
             return True
-        prob = getattr(enemigo, "punteria", 0.5) * (1.0 - 0.6 * d / max(1.0, alcance))
+        prob = getattr(enemigo, "punteria", 0.5) * (1.0 - 0.6 * d / max(1.0, alcance)) + desgaste
         if random.random() < prob:
             p.son("bala_impacto", xy=(a.x, a.y), ref=6, maxd=60, vol=0.7)
             self.herir(a, float(arma.get("dano", 20)) * AJ("dano_pct") / 100.0, autor=enemigo)

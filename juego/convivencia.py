@@ -18,7 +18,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
-from . import encuentros
+from . import amistades, encuentros
 from . import mudanza
 from . import sistemas
 from . import epocas
@@ -371,12 +371,14 @@ class Convivencia:
         return AJ.frase("frases_cocinas_tu" if tu else "frases_cocina", n=pers["nombre"]) + tr(' Salud {int}.{necesidades_txt}').format(int=(int(j.salud)), necesidades_txt=(self.necesidades_txt()))
 
     def aventura_en_casa(self, casa):
-        """Traes a otra persona a la casa donde vive tu pareja. Si está, se acabó. Devuelve True si os ha visto."""
+        """Traes a otra persona a la casa donde vive tu pareja. Si está y le dan celos, se acabó. Devuelve True si hay ruptura."""
         j = self.j
         pers = self.conviviente()
         if pers is None or casa is None or casa.id != j.convive_casa or not self.pareja_en_casa():
             return False
         pid = j.convive
+        if pid != j.pareja or amistades.descartar_celos(self):
+            return False
         r = self.relacion(pid)
         r["afinidad"] = max(0, r["afinidad"] - 45)
         if self.sep_separar(pid, "infidelidad"):                 # casados y con la opción: os separáis (divorcio.py)

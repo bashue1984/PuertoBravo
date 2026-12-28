@@ -1,0 +1,31 @@
+{
+  "textos": {
+    " Fuera de servicio de 18:00 a 06:00.": " Off duty from 18:00 to 06:00.",
+    " Fuera de servicio de 06:00 a 18:00.": " Off duty from 06:00 to 18:00.",
+    "Ahora estoy de servicio.": "I'm on duty right now.",
+    "Acércate para hacer la propuesta en persona.": "Get closer so you can ask in person.",
+    "{nombre} prefiere no quedar. Respetas su decisión.": "{nombre} declines the invitation. You respect their decision.",
+    "{nombre} y tú decidís empezar una relación.": "You and {nombre} decide to start a relationship.",
+    "Ya habéis quedado hoy. Podéis repetir mañana.": "You’ve already spent time together today. You can meet again tomorrow.",
+    "Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros.": "You both agree to spend some time alone together. You keep the memory to yourselves.",
+    "Das un paseo con {nombre}. Habláis de lo que os gustaría hacer al salir.": "You take a walk with {nombre} and talk about what you’d like to do outside the prison.",
+    " Afinidad {n} de 100.": " Affinity {n} out of 100.",
+    "La relación ha terminado. {nombre} necesita distancia.": "Your relationship has ended. {nombre} needs some space.",
+    "¿Quieres terminar tu relación con {nombre}?": "End your relationship with {nombre}?",
+    "Conserva la relación.": "Stay together.",
+    "Sí, terminar la relación": "Yes, end the relationship",
+    "La ruptura es definitiva.": "This breakup is final.",
+    "Invitar a dar un paseo con {nombre}. Afinidad {n} de 100.": "Invite {nombre} for a walk. Affinity {n} out of 100.",
+    "Podéis pasear juntos una vez al día si ambos queréis. No afecta a los favores, la confianza ni la condena.": "You can take a walk together once a day if you both agree. This has no effect on favours, trust or your sentence.",
+    "Proponer una relación": "Ask to start a relationship",
+    "Una relación comienza solo si ambos aceptáis. Rechazar una propuesta no tiene consecuencias.": "A relationship starts only if you both agree. There’s no penalty for declining.",
+    "Proponer un encuentro privado": "Ask for a private encounter",
+    "Acércate a menos de tres metros y medio. Si ambos aceptáis, compartiréis un momento íntimo sin obligación de empezar una relación.": "Get within three and a half metres. If you both agree, you can share a private moment without committing to a relationship.",
+    "Terminar la relación": "End the relationship",
+    "Confirma la ruptura definitiva. Si prefieres no quedar hoy, vuelve atrás sin romper.": "Confirm a permanent breakup. If you’d just prefer not to meet today, go back to stay together.",
+    "{nombre} necesita un día de descanso. Puedes volver a preguntar mañana.": "{nombre} needs a day to rest. You can ask again tomorrow.",
+    " Con 25 de afinidad puedes proponer un encuentro privado.": " At 25 affinity you can suggest a private encounter.",
+    " Con 45 puedes proponer una relación. Con 100 el vínculo es permanente.": " At 45 you can ask to start a relationship. At 100 the bond is permanent.",
+    " Tenéis una relación.": " You’re in a relationship."
+  }
+}

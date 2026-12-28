@@ -52,8 +52,12 @@ class Nucleo(Subsistema):
         if q is not None:
             f = getattr(q, "ficha", {}) or {}
             valores.extend(f.get(k, 0) for k in ("confianza", "amistad", "afinidad", "amor"))
-            if getattr(q, "prision_id", None) and not getattr(q, "prision_guardia", False):
+            if getattr(q, "prision_id", None):
                 valores.append(p.jus_confianza(q.prision_id))
+                if getattr(q, "prision_guardia", False):
+                    social = IP.clave(q.prision_id)
+                    valores.append(f.get("afecto", 0))
+                    valores.append(p.j.relaciones.get(social, {}).get("afecto", 0))
             social = social or getattr(q, "_vida_social_id", None) or f.get("contacto_id")
             familiar = familiar or getattr(q, "_familia_id", None)
         if social:
@@ -135,7 +139,9 @@ class Nucleo(Subsistema):
         p = self.p
         if not NE.local(p) or not any(a is q for a in N.actores(p)) or not N.humano(q):
             return False
-        if getattr(q, "prision_id", None) and not getattr(q, "prision_guardia", False):
+        if getattr(q, "prision_id", None):
+            if getattr(q, "prision_guardia", False):
+                return self._agregar_guardia(q)
             return self.agregar_preso(q.prision_id, q)
         N._preparar(p, q)
         c = C.cuerpo(p, q)
@@ -155,6 +161,22 @@ class Nucleo(Subsistema):
         r["necesidades_id"] = q.necesidades_id
         if NL.vincular(p, q):
             NB.guardar_actor(p, q)
+        return True
+
+    def _agregar_guardia(self, q):
+        """Conserva el puesto y el mismo cuerpo de Monteferro, sin crear un preso ni un escolta."""
+        p, ident = self.p, q.prision_id
+        s = getattr(p, "_combate_interior", None)
+        c = IP.expediente(p, ident).get("cuerpo")
+        if (not c or c is not q.ciclo_vida or not hasattr(s, "internos_moviles") or not p.app.pila
+                or not s.vigente_en(p.app.pila[-1]) or not s.disponible(q) or not IP.disponible(p, ident)
+                or q.hostil or q.estado == "ataca" or IP.del_nucleo(p, ident) or not self.acepta(q)):
+            return False
+        if not self._registrar(c, q.nombre):
+            return False
+        N._preparar(p, q)
+        NE.ficha(p, c).update(prision_id=ident, necesidades_id=q.necesidades_id)
+        s.respetar_lealtad(q)
         return True
 
     def agregar_preso(self, ident, seleccionado=None):

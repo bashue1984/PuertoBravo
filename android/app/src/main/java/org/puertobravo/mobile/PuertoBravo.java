@@ -177,6 +177,7 @@ public final class PuertoBravo extends Activity {
                 accionRapida(lista,"Interact",this::aceptar);
                 accionRapida(lista,"Phone",()->enviar("tecla:m"));
                 accionRapida(lista,"Inventory",()->enviar("tecla:i"));
+                accionRapida(lista,"Talk (J)",()->enviar("tecla:j"));
                 accionRapida(lista,"Read location",()->enviar("tecla:c"));
                 accionRapida(lista,"Quick save",()->enviar("tecla:f5"));
             }
@@ -248,7 +249,7 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 3",13,MENTA,true);
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 4",13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
@@ -274,6 +275,7 @@ public final class PuertoBravo extends Activity {
     private void acerca(){
         String t=ayudaGestos()+" In movement mode swipe north, south, east or west. Double tap to get the controls back. For names choose a letter with Next character or Next group, return to Add and double tap. Choose Submit when done.\n\n"+
             "Play Puerto Bravo opens the original offline menus. Select an option by touch or use the arrows and Select. Use Back to go up one level. Save in the game before closing it. Home returns to the launcher.\n\n"+
+            "Talk or vehicle jobs sends J. Choose Vehicle windows to speak to someone in another vehicle. Find Toilets under Inventory when bathroom needs are on. In prison, choose Select target, then Talk to target or nearest person.\n\n"+
             "Guided city walk has an independent save. Choose Courier jobs for your first delivery. Follow the route one step at a time, or use the compass. East sounds on your right, west on your left.\n\n"+
             "With TalkBack, swipe between controls and double-tap to activate. The game speaks through Android if touch exploration is off. Repeat reads the latest message. Keys includes shortcuts and recent messages. A hardware keyboard also works.\n\n"+
             "This early build does not connect to servers. Desktop updates, external programs, downloaded voices and music are unavailable. Some desktop menus may still refer to them.\n\n"+
@@ -557,6 +559,7 @@ public final class PuertoBravo extends Activity {
         });
         if(modo.equals("original")){
             String[][] rapidas={{"Phone","m"},{"Inventory","i"},{"Interact","enter"},{"Use vehicle","f"},
+                {"Talk or vehicle jobs","j"},{"Vehicle windows","shift+p"},{"Select target","q"},
                 {"Read location","c"},{"Previous message","pageup"},{"Next message","pagedown"},
                 {"Space","space"},{"Backspace","backspace"},{"Tab","tab"},{"Escape","escape"}};
             for(String[] a:rapidas)c.accion(l,a[0],()->{cerrarPanel();enviar("tecla:"+a[1]);});

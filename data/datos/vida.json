@@ -9541,6 +9541,50 @@
       "pierdes": "Alguien ha encontrado el maletín antes que tú."
     },
     {
+      "id": "apuro_bano",
+      "clase": "auxilio",
+      "nombre": "Apuros en el baño",
+      "violento": false,
+      "entornos": [
+        "ciudad",
+        "pueblo",
+        "rural",
+        "isla"
+      ],
+      "ayuda": "Alguien no ha llegado al baño a tiempo. Sigue el GPS y decide si le echas una mano con discreción.",
+      "peso": 1,
+      "duracion": 150,
+      "distancia": [
+        45,
+        80
+      ],
+      "zona": 0,
+      "sitio": "La puerta del baño",
+      "sonido_lugar": "campanilla",
+      "aviso": "Suceso: apuros en el baño. Una persona mayor te hace señas junto a un baño portátil cerrado. {situar}. El GPS te guía.",
+      "situar": "Está",
+      "al_llegar": "«El cartel dice que vuelven en cinco minutos. Mi vejiga no sabe leer. ¿Me echas una mano?»",
+      "pregunta": "No ha llegado a tiempo al baño. ¿Qué haces?",
+      "opciones": [
+        {
+          "texto": "Prestar tu abrigo para que pueda taparse",
+          "ayuda": "Le das tiempo para cambiarse a cubierto. Te devuelve el abrigo.",
+          "prestigio": 2,
+          "animo": 3,
+          "dice": "Le prestas el abrigo y esperas de espaldas. Al devolvértelo, te dice: «Hoy has salvado mi dignidad. Y estos zapatos, por los pelos»."
+        },
+        {
+          "texto": "Pedir que abran el baño del personal",
+          "ayuda": "Pides la llave y una toalla sin dar explicaciones.",
+          "prestigio": 2,
+          "animo": 3,
+          "sonido": "cisterna",
+          "dice": "Te traen una toalla y abren el baño. Al salir, te devuelven la llave. «Gracias. La próxima vez me traigo una ganzúa»."
+        }
+      ],
+      "pierdes": "Ya han abierto el baño y alguien ha venido a ayudar."
+    },
+    {
       "id": "atraco",
       "clase": "atraco",
       "entornos": [

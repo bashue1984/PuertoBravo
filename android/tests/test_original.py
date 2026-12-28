@@ -196,6 +196,94 @@ class Historia(unittest.TestCase):
         self.assertTrue(self.vista["reloj"])
         return p, s
 
+    def test_hablar_entre_vehiculos(self):
+        self.empezar()
+        from juego import seleccion_robo, ventanillas
+        from juego.entidades import Persona
+        p = self.original.app.partida
+        p.personas = []
+        p.vehiculos = []
+        x, y = p.pos()
+        mio = p.crear_vehiculo("sedan", x, y, 0, None)
+        mio.cerrado = False
+        p._subir(mio, False, callar=True)
+        otro = p.crear_vehiculo("sedan", x + 3, y, 0, "trafico")
+        otro.ocupado = True
+        chofer, viajera = [Persona("civil", otro.x, otro.y, n) for n in ("Juan", "Marta")]
+        chofer.veh = viajera.veh = otro
+        otro.conductor = chofer
+        otro.pasajeros = [chofer, viajera]
+        seleccion_robo.anotar(p, viajera, "radar")
+        self.ir("inicio")
+        self.assertIn("Shift+P", self.elegir("Talk")["texto"])
+        self.elegir("Vehicle windows")
+        self.assertTrue(ventanillas.bajadas(mio))
+        self.elegir("Talk")
+        self.assertTrue(viajera.ficha["presentado"])
+        self.assertFalse(getattr(chofer, "ficha", None))
+        self.assertIs(mio, p.j.veh)
+        self.assertIs(otro, viajera.veh)
+
+    def test_inventario_servicios(self):
+        self.empezar("As male")
+        p = self.original.app.partida
+        p.cfg["vida_realista"] = True
+        p.cfg["ir_al_bano"] = "realista"
+        self.elegir("Inventory")
+        self.elegir("Toilets")
+        self.assertEqual(self.vista["titulo"], "Toilets")
+        self.elegir("Mark the portable toilet")
+        self.assertIsNotNone(p.gps)
+        p.cfg["ir_al_bano"] = "no"
+        for _ in range(3):
+            if p.app.pila[-1] is p:
+                break
+            self.ir("atras")
+        self.assertIs(p.app.pila[-1], p)
+        self.elegir("Inventory")
+        self.assertNotIn("Toilets", dict(self.vista["opciones"]).values())
+
+    def test_guardia_invitacion_sin_pareja(self):
+        p, s = self.monteferro()
+        from juego import identidad_prision as IP
+        p.cfg["adultos"] = p.cfg["pareja_familiar"] = False
+        g, otro = [q for q in s.gente if q.prision_guardia][:2]
+        s.objetivo = g
+        p.truco_alternar("velocidad_mundo")
+        p.tru()["velocidad"] = 0
+        inicio = p.dia, p.reloj, p.jus_salida_dia()
+        confianza = p.jus_confianza(g.prision_id)
+        self.elegir("Talk to")
+        self.assertEqual(self.vista["titulo"], g.nombre)
+        invitar = f"Invite {g.nombre} to your core gang"
+        self.assertNotIn(invitar, dict(self.vista["opciones"]).values())
+        for n in range(1, 11):
+            self.elegir(("Eat with " if n % 2 else "Spend time with ") + g.nombre)
+            self.assertEqual(p.j.relaciones[IP.clave(g.prision_id)]["afinidad"], n * 10)
+            self.assertEqual(p.jus_confianza(g.prision_id), min(100, confianza + n * 10))
+            self.assertEqual((p.dia, p.reloj, p.jus_salida_dia()), inicio)
+        self.elegir(invitar)
+        self.assertTrue(IP.del_nucleo(p, g.prision_id))
+        self.assertFalse(IP.del_nucleo(p, otro.prision_id))
+        self.assertNotIn(invitar, dict(self.vista["opciones"]).values())
+        self.ir("atras")
+        self.assertTrue(s.alertar_guardias(otro))
+        self.assertFalse(g.hostil)
+        self.assertTrue(otro.hostil)
+
+    def test_tiempo_con_preso(self):
+        p, s = self.monteferro()
+        from juego import identidad_prision as IP
+        preso = next(q for q in s.gente if not q.prision_guardia)
+        s.objetivo = preso
+        inicio = p.reloj
+        confianza = p.jus_confianza(preso.prision_id)
+        self.elegir("Talk to")
+        self.elegir("Spend time with ")
+        self.assertEqual(p.reloj, inicio + 15)
+        self.assertEqual(p.jus_confianza(preso.prision_id), min(100, confianza + 10))
+        self.assertEqual(p.j.relaciones[IP.clave(preso.prision_id)]["afinidad"], 10)
+
     def test_prision_controles_y_rendicion(self):
         p, s = self.monteferro()
         desde = s.xy

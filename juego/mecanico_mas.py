@@ -27,7 +27,7 @@ import math
 import random
 
 from .i18n import tr
-from . import presente_pausa, taller_pistas as TP
+from . import presente_pausa, taller_pistas as TP, nucleo_estado as NE
 from .ajustes import Ajustes
 
 AJ = Ajustes("mecanico_mas", {
@@ -201,10 +201,29 @@ def f_orden(p):
     return ORDEN.get(_cfg(p, "taller_orden", "normal"), 1.0) if _T().activo(p) else 0.0
 
 
-def f_desgaste(p):
-    if p.truco("herramientas_indestructibles"):
+def f_desgaste(p, *, plantilla=False):
+    if not plantilla and p.truco("herramientas_indestructibles"):
         return 0.0
     return DESGASTE.get(_cfg(p, "taller_desgaste", "normal"), 1.0)
+
+
+def uso_plantilla(p, e, n):
+    """Una tarea diaria por mecánico contratado. La plantilla comparte su propia herramienta."""
+    f = f_desgaste(p, plantilla=True)
+    if not f or n <= 0 or not NE.local(p):
+        return 0
+    v = e.get("herramienta_plantilla")
+    x = entrada_caja(v.get("id")) if isinstance(v, dict) else None
+    if x is None:
+        x = entrada_caja("carraca_sencilla") or next((h for h in CAJA if h["herramienta"]), None)
+        if x is None:
+            return 0
+        v = e["herramienta_plantilla"] = {"id": x["id"]}
+    tope = x["aguante"]
+    usos = min(tope, max(0., _num(v.get("usos"), tope))) - n * f
+    rotas = 1 + int(-usos // tope) if usos <= 0 else 0
+    v["usos"] = usos + rotas * tope
+    return rotas * x["precio"]
 
 
 def es_noche(p):

@@ -272,10 +272,11 @@ class Calle:
         if not IN.gastar(self, p, a):
             return True
         justicia_npc.registrar(self, p, e, tipo="ataque")
+        desgaste = self.sis.desgaste.disparo(a.get("id"), p)
         self.son(a["sonido"], xy=(p.x, p.y), ref=4 if cuerpo else 12, maxd=200, vol=0.8)
         if NC.ataque(self, p, e, a):
             return True
-        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p):
+        if random.random() < NE.punteria(self, p, getattr(p, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * de / alcance) * necesidades_npc.punteria_total(self, p) + desgaste:
             self.herir_por_otro(e, a["dano"] * 0.6, p)
         return True
 

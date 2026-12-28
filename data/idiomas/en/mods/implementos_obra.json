@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Bola de demolición portátil": "Portable wrecking ball",
+    "La bola de acero gira al final de una cadena. Es la más contundente, aunque tarda en volver.": "The steel ball swings on a chain. It hits hardest but takes time to swing back.",
+    "Cazo hidráulico portátil": "Portable hydraulic bucket",
+    "Un brazo hidráulico corto mueve el cazo hacia delante.": "A short hydraulic arm swings the bucket forwards.",
+    "Gancho de grúa portátil": "Portable crane hook",
+    "El gancho al final del cable llega más lejos que los demás implementos.": "The hook on the end of the cable reaches farther than the other implements.",
+    "Horquilla telescópica portátil": "Portable telescopic fork",
+    "El brazo extensible da golpes rápidos con las dos púas.": "An extending arm delivers quick blows with twin prongs.",
+    "Elige el implemento en I, Armas. A pie, Espacio para usarlo y 0 para guardarlo. En un vehículo se monta solo y se usa con Control. Al bajar lo recuperas.": "Press I and choose the implement under Weapons. On foot, press Space to use it and 0 to holster it. It mounts automatically in a vehicle. Press Control to use it. It detaches when you get out.",
+    "Implemento portátil de obra": "Portable construction implement",
+    "Edita obra_bola, obra_cazo, obra_gancho u obra_horquilla. Cada identificador corresponde a una máquina.": "Edit obra_bola, obra_cazo, obra_gancho or obra_horquilla. Each identifier corresponds to a machine.",
+    "Daño por golpe": "Damage per hit",
+    "Segundos entre golpes": "Seconds between strikes",
+    "Sonido al accionar el implemento": "Implement activation sound",
+    "Sonido al acertar": "Hit sound",
+    "Modo constructor: implementos portátiles": "Construction mode: portable implements"
+  }
+}

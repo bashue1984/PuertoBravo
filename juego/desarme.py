@@ -88,7 +88,7 @@ class Desarme(Subsistema):
         q = self.objetivo()
         if q is None:
             return False
-        if NE.estate(p, q):
+        if NE.estate(p, q) or NE.pareja_penal(p, q):
             return True
         if p.t < self.t_listo:
             p.decir(AJ.frase("frases_espera"), True)

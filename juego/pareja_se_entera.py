@@ -152,6 +152,8 @@ def _prensa(p):
 def indiscrecion(p, con_quien=None, tipo="cita", nombre=None):
     """Has hecho algo con otra persona. Se apunta y, si hay forma, tu pareja se entera ya. True si se ha enterado."""
     j = p.j
+    if not j.pareja or amistades.descartar_celos(p):
+        return False
     pers = p.persona_social(j.pareja)
     if pers is None:
         return False
@@ -180,6 +182,8 @@ def indiscrecion(p, con_quien=None, tipo="cita", nombre=None):
 def descubrir(p, asunto, como):
     """Tu pareja se ha enterado: se dice cómo y pasa lo de siempre (adultos.celos_descubre)."""
     j = p.j
+    if not j.pareja or amistades.descartar_celos(p):
+        return False
     pers = p.persona_social(j.pareja)
     if pers is None:
         return False
@@ -213,15 +217,12 @@ def al_muelle(p, asunto):
 def dia(p):
     """A medianoche: lo que tu pareja puede descubrir de los días de antes, la sospecha que baja y el detective."""
     j = p.j
-    if not j.pareja or modo(p) == "al_momento":
+    if not j.pareja or amistades.descartar_celos(p) or modo(p) == "al_momento":
         return
     pers = p.persona_social(j.pareja)
     if pers is None:
         return
     r = p.relacion(j.pareja)
-    if amistades.sin_celos(p):                                   # Celos de tu pareja en nunca: lo pendiente ya no cuenta (amistades.py)
-        r["secretos"] = []
-        return
     r["secretos"] = [a for a in r.get("secretos", []) if isinstance(a, dict) and p.dia - int(a.get("dia", 0)) <= AJ("olvido_dias")]
     r["sospecha"] = max(0.0, float(r.get("sospecha", 0) or 0) - AJ("sospecha_baja_dia"))
     g = _grado(p)
@@ -253,7 +254,7 @@ def actualizar(p, dt):
     if not j.pareja or modo(p) == "al_momento" or p.mision:
         return
     r = j.relaciones.get(j.pareja)
-    if not isinstance(r, dict) or not _detective_activo(p, r):
+    if not isinstance(r, dict) or not _detective_activo(p, r) or amistades.descartar_celos(p):
         return
     hora = int(ahora(p) // 60)
     if r.get("detective_hora") == hora:

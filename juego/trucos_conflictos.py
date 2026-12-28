@@ -142,6 +142,7 @@ def combatir(p, q, e, dt):
     q.t_disparo = (0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)
     if not I.gastar(p, q, a):
         return
+    desgaste = p.sis.desgaste.disparo(a.get("id"), q)
     justicia_npc.registrar(p, q, e, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 14, maxd=220, vol=0.9)
     from . import retransmisiones
@@ -161,7 +162,7 @@ def combatir(p, q, e, dt):
     if NC.ataque(p, q, e, a):
         return
     prob = 0.7 if cuerpo else NE.punteria(p, q, getattr(q, "punteria", G.PUNTERIA)) * (1.0 if mapa else 1.0 - 0.5 * d / max(0.1, alcance))
-    if random.random() < prob * necesidades_npc.punteria_total(p, q):
+    if random.random() < prob * necesidades_npc.punteria_total(p, q) + desgaste:
         p.herir_por_otro(e, a["dano"] * (0.5 if cuerpo else 0.6), q)
     elif not cuerpo:
         p.son("bala_silbido", xy=(e.x, e.y), ref=4, maxd=80, vol=0.5)

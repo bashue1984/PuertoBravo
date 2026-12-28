@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "{nombre} hace sus necesidades en la vía pública.": "{nombre} relieves themselves in public.",
+    "{nombre} intenta ensuciarte la ropa a propósito.": "{nombre} deliberately tries to soil your clothes.",
+    "{nombre} te ha ensuciado la ropa a propósito.": "{nombre} has deliberately soiled your clothes.",
+    "{nombre} acosa a {victima} y le ensucia la ropa.": "{nombre} harasses {victima} by soiling their clothes."
+  }
+}

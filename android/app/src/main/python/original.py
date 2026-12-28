@@ -22,6 +22,7 @@ _ESCRITORIO = (
 _ACCESOS = (
     ("m", "Phone"), ("c", "Where am I?"), ("o", "Current objective"),
     ("l", "Places and GPS"), ("g", "GPS directions"), ("i", "Inventory"),
+    ("j", "Talk or vehicle jobs"), ("q", "Select target"),
     ("tab", "Next radar target"), ("b", "Set radar beacon"), ("f", "Enter or leave vehicle"),
     ("v", "Status"), ("f5", "Quick save"), ("escape", "Pause"),
 )
@@ -55,10 +56,11 @@ class Original:
     def __init__(self, carpeta):
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
-        from juego import menus, prision_prologo, cerraduras
+        from juego import menus, prision_prologo, cerraduras, ventanillas
         self.menus = menus
         self.prision = prision_prologo.Escena
         self.cerradura = cerraduras.Intento
+        self.ventanillas = ventanillas
         self.ultimo = ""
         self.vista = None
         self.serie = 0
@@ -161,7 +163,12 @@ class Original:
         if isinstance(m, self.menus.EntradaTexto):
             return m.titulo, [["tecla:tab", "Suggestion"]] if m.propuestas() else []
         if m is self.app.partida:
-            return "Puerto Bravo", [["tecla:" + k, nombre] for k, nombre in _ACCESOS]
+            botones = []
+            for k, nombre in _ACCESOS:
+                botones.append(["tecla:" + k, nombre])
+                if k == "j" and self.ventanillas.tiene(m):
+                    botones.append(["tecla:shift+p", "Vehicle windows"])
+            return "Puerto Bravo", botones
         return "Puerto Bravo", [["repetir", "Repeat"], ["tecla:space", "Space"]]
 
     def accion(self, clave):

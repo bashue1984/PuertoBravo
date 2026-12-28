@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Apuros en el baño": "Bathroom Shenanigans",
+    "Alguien no ha llegado al baño a tiempo. Sigue el GPS y decide si le echas una mano con discreción.": "Someone didn’t get to the bathroom in time. Follow the GPS and decide whether to lend a discreet hand.",
+    "La puerta del baño": "Bathroom door",
+    "Suceso: apuros en el baño. Una persona mayor te hace señas junto a un baño portátil cerrado. {situar}. El GPS te guía.": "Street event. Bathroom Shenanigans. An older person is waving to you by a locked portable toilet. {situar}. Follow the GPS.",
+    "«El cartel dice que vuelven en cinco minutos. Mi vejiga no sabe leer. ¿Me echas una mano?»": "“The sign says back in five minutes. My bladder can’t read. Could you give me a hand?”",
+    "No ha llegado a tiempo al baño. ¿Qué haces?": "They didn’t make it to the bathroom in time. What do you do?",
+    "Prestar tu abrigo para que pueda taparse": "Lend your coat for privacy",
+    "Le das tiempo para cambiarse a cubierto. Te devuelve el abrigo.": "Give them time to change in private. You get your coat back.",
+    "Le prestas el abrigo y esperas de espaldas. Al devolvértelo, te dice: «Hoy has salvado mi dignidad. Y estos zapatos, por los pelos».": "You lend your coat and turn away. Handing it back, they say, “You saved my dignity today. And my shoes, just barely.”",
+    "Pedir que abran el baño del personal": "Ask to use the staff bathroom",
+    "Pides la llave y una toalla sin dar explicaciones.": "Ask for a key and a towel without drawing attention.",
+    "Te traen una toalla y abren el baño. Al salir, te devuelven la llave. «Gracias. La próxima vez me traigo una ganzúa».": "Someone brings a towel and unlocks the bathroom. Afterwards you get the key back. “Thanks. Next time I’m bringing a lockpick.”",
+    "Ya han abierto el baño y alguien ha venido a ayudar.": "The bathroom is open now. Someone else came to help.",
+    "Enfermería de gala": "The night nurse",
+    "improvisar un turno de enfermería en casa": "play at working the night shift at home",
+    "Un juego en privado entre dos adultos que lo han elegido. Hace falta el baúl de disfraces.": "Private role-play for two consenting adults. Requires the costume trunk.",
+    "«¿Y si estrenamos el uniforme de enfermería? Tú y yo, en casa. Tengo una receta infalible para el aburrimiento».": "“What about trying on that nurse’s uniform? Just us, at home. I know a sure cure for boredom.”",
+    "{n} dibuja un corazón en el parte de guardia. «El pulso se te acelera cada vez que me acerco. Voy a comprobarlo otra vez».": "{n} draws a heart on the chart. “Your pulse races every time I get close. I’d better check it again.”",
+    "Tú preparas el uniforme y {n} trae dos tazas de té. La primera receta de la noche es un beso largo.": "You lay out the uniform and {n} brings two cups of tea. The first prescription of the evening is a long kiss.",
+    "«Fin del turno», anuncia {n}. Guardáis el uniforme y seguís bailando en calcetines.": "“Shift’s over,” says {n}. You put the uniform away and carry on dancing in your socks.",
+    "Vera, 68 años": "Vera, age 68",
+    "Simón, 71 años": "Simón, age 71",
+    "Mar, 34 años": "Mar, age 34",
+    "Pagar por compañía con {persona}: {precio} euros": "Pay for companionship with {persona}. {precio} euros",
+    "Izquierda y derecha eligen acompañante. En Android, desliza hacia arriba para ajustar antes de dar dos toques. Intro confirma una hora en privado entre adultos de mutuo acuerdo. Sube el ánimo. Puede haber redada, robo o celos. Sin preservativos hay riesgo para tu salud.": "Left and Right choose a companion. On Android, swipe up to adjust before double-tapping. Enter confirms a private hour between consenting adults. It lifts your mood. There may be a raid, theft or jealousy. Without protection there is a health risk.",
+    "Tú y {persona} acordáis pasar un rato juntos. Pagas, subís a una habitación y la puerta se cierra. Una hora después estás otra vez en la calle. Son las {hora_txt}.": "You and {persona} agree to spend some time together. You pay, go upstairs and close the door. An hour later you’re back outside. It’s {hora_txt}."
+  }
+}

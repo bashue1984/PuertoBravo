@@ -29,7 +29,7 @@ son de todos y los arbitra el servidor; los lugares se ponen en los mapas al jug
 que la huella del servidor no cambia. Los números, las frases y los catálogos están en data/datos/constructor.json,
 editables con el editor de mods.
 """
-from . import pacifismo
+from . import maquinaria_obra, pacifismo
 import json
 import math
 import random
@@ -1423,19 +1423,19 @@ def jornada(p, pid, ratio, rng=random):
     unidades = AJ("jornada_tu") * (0.6 + 0.8 * ratio) * (0.75 + hab / 200.0) / f_tiempo(p)
     calidad = max(20.0, min(95.0, 30 + hab * 0.5 + ratio * 30))
     antes = avance_pct(pr)
+    unidades, tarea = maquinaria_obra.rendimiento(p, unidades, o, _fases_tramos()[fase_actual(pr)])
     st["jornada_dia"] = int(p.dia)
     p.pasar_horas(AJ("jornada_horas"))
     hecho = avanzar(p, pid, unidades, calidad)
     sube = AJ("habilidad_jornada") * (0.5 + ratio)
-    viejo = int(hab)
     st["habilidad"] = min(100.0, hab + sube)
     p.servicio_hecho("albanil", quien_es(tr("albañil")))
-    if int(st["habilidad"]) // 10 > viejo // 10:
+    if int(st["habilidad"]) // 10 > int(hab) // 10:
         p.decir(tr("Tu mano en la obra sube: {n} de 100.").format(n=int(st["habilidad"])))
     ahora = 100 if not pr.get("obra") else avance_pct(pr)
     if hecho:
-        p.decir(AJ.frase("frases_jornada", tarea=rng.choice(AJ.lista("tareas_jornada")) if AJ.lista("tareas_jornada") else "", avance=max(1, ahora - antes),
-                         hora=p.hora_txt()), True)
+        tarea = tarea or (rng.choice(AJ.lista("tareas_jornada")) if AJ.lista("tareas_jornada") else "")
+        p.decir(AJ.frase("frases_jornada", tarea=tarea, avance=max(1, ahora - antes), hora=p.hora_txt()), True)
     return hecho
 
 
@@ -1461,12 +1461,13 @@ def jornada_peon(p, ratio):
     """Una jornada de peón en la obra de otro: cobras, sube tu mano y cuenta para el oficio."""
     st = estado(p)
     st["peon_dia"] = int(p.dia)
+    extra, aviso = maquinaria_obra.suplemento(p, trabajar=True)
     p.pasar_horas(AJ("peon_horas"))
-    n = int(round(AJ("peon_paga") * (0.8 + 0.4 * ratio) * p.mult_trabajo("albanil")))
+    n = extra + int(round(AJ("peon_paga") * (0.8 + 0.4 * ratio) * p.mult_trabajo("albanil")))
     p.dar_dinero(n)
     st["habilidad"] = min(100.0, float(st.get("habilidad", 0)) + AJ("habilidad_jornada") * 0.5 * (0.5 + ratio))
     p.servicio_hecho("albanil", quien_es(tr("albañil")))
-    p.decir(AJ.frase("frases_peon", euros=n, hora=p.hora_txt()), True)
+    p.decir(aviso + AJ.frase("frases_peon", euros=n, hora=p.hora_txt()), True)
     return n
 
 
@@ -1484,11 +1485,10 @@ def es_de_noche(p):
 # ====================================================================== los materiales y la carga
 def vehiculo_carga(p):
     """(vehículo, capacidad): en el que vas o el tuyo aparcado al lado, si es de carga. (None, 0) si no hay."""
-    v = p.j.veh or p.tu_vehiculo(60)
-    if v is None:
-        return None, 0
-    c = next((int(_num(x.get("carga"), 0)) for x in CARGA if x.get("id") == v.modelo.get("id")), 0)
-    return (v, c) if c > 0 else (v, 0)
+    v = maquinaria_obra.vehiculo(p)
+    m = v.modelo if v else {}
+    c = next((int(_num(x.get("carga"), 0)) for x in CARGA if x.get("id") == m.get("id")), m.get("carga_obra", 0))
+    return v, max(0, c)
 
 
 def carga_total(p):

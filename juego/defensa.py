@@ -17,6 +17,7 @@ alguien te sigue.
 
 Los números y las frases están en los datos (sección «defensa» de vida.json).
 """
+from . import aspersores, equipo_especial, necesidades_npc as NN, trucos_armas
 from .i18n import tr
 import math
 import random
@@ -129,7 +130,7 @@ def frase(a, k, **kw):
 
 
 def es_defensa(a):
-    return (a or {}).get("tipo") == "defensa"
+    return (a or {}).get("tipo") == "defensa" and a.get("especial") != "aspersor"
 
 
 def cargas(a):
@@ -166,6 +167,32 @@ class Defensa:
     def cargas_espray(self, ident=None):
         ident = ident or self.espray()
         return int((self.j.armas.get(ident) or {}).get("cargador", 0)) if ident else 0
+
+    def rociar_campo(self, a, q):
+        """Solo el blanco explícito. Ni dispersión, ni gas pimienta, ni daño por espíritu."""
+        j = self.j
+        if (getattr(self, "_cm_autor_npc", None) is not None or getattr(self, "_dano_aliado", None) is not None
+                or j.arma != a["id"] or self.armas_d.get(j.arma) is not a):
+            return
+        if not aspersores.disponible(self) or j.veh or self.rendido:
+            self.decir(tr("Para rociar necesitas ir a pie, tener las manos libres y activar la maquinaria agrícola."), True)
+            return
+        if (not NN.humano(q) or q not in self.personas or q.tipo == "aliado" or NN.oculto(self, q)
+                or NE.unidos(self, j, q) or NE.espiritual(self, q) or not equipo_especial.vision(self, j, q)
+                or not trucos_armas.fijado(self, q) and trucos_armas.distancia(self, q) > a["alcance"]):
+            self.decir(tr("Elige con Q a una persona visible a menos de {n} metros.").format(n=a["alcance"]), True)
+            return
+        if not aspersores.gastar(self, a):
+            return
+        j.t_ataque = a["cadencia"]
+        self._t_ultimo_ataque = self.t
+        q.suciedad = min(100, (getattr(q, "suciedad", 0) or 0) + aspersores.AJ.entero("aspersor_suciedad"))
+        if not self.gas_legitimo(q):
+            q.provocado = True
+            agente = q.tipo == "policia"
+            self.delito(AJ("delito_agente" if agente else "delito_civil"), tr("rociar a alguien sin motivo"),
+                        siempre=agente, tope=None if agente else AJ("delito_tope"), victima=q)
+        self.decir(tr("{nombre} protesta. ¡Oye, eso es para el campo!").format(nombre=q.nombre), True)
 
     def rociar(self, a):
         """El ataque con el espray en la mano: a quien tengas fijado o al más cercano, a menos de su alcance."""

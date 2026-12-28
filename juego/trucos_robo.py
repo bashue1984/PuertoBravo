@@ -105,7 +105,7 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
-    if pacifismo.activo(p) or NE.estate(p, q):
+    if pacifismo.activo(p) or NE.estate(p, q) or NE.pareja_penal(p, q):
         return False
     if not local(p) or espiritu.observador(p):
         return False

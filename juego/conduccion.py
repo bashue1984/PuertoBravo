@@ -1,6 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
-from . import puesto_fijo, retransmisiones, pacifismo
+from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
 import random
@@ -661,7 +661,7 @@ class Conduccion:
                 txt += tr(' El piloto del GPS te lleva a {nombre}: no toques las flechas.').format(nombre=(self.gps['nombre']))
             else:
                 txt += tr(" El piloto del GPS está puesto: marca un destino y te lleva solo.")
-        self.decir(txt + moto_despues, True)
+        self.decir(txt + moto_despues + implementos_montados.anunciar(self), True)
         if self.app.radio.id_actual() != "apagada":
             self.decir(r)
 
@@ -737,6 +737,7 @@ class Conduccion:
         v = j.veh
         if not v:
             return
+        soltar = implementos_montados.enganchado(self)
         puesto_fijo.limpiar(self)
         j.veh = None
         v._vl_aterrizar_aqui = False
@@ -786,6 +787,8 @@ class Conduccion:
             if v.modelo.get("vuela") and not self.es_mio(v) and self.puede_ser_mio(v) and not getattr(v, "avisado_suyo", False):
                 v.avisado_suyo = True                            # un helicóptero robado se pierde si coges otro (foro, 1.7.6): se avisa una vez
                 aviso = tr(" No es tuyo: si coges otro vehículo o te alejas, se pierde. Para quedártelo, ponlo a tu nombre en el móvil, en Mis vehículos.")
+            if soltar:
+                aviso += tr(" Desenganchas el implemento y lo llevas en la mano.")
             self.decir(tr('Te bajas. {describir}.').format(describir=(self.mundo.describir(j.x, j.y))) + aviso, True)
 
     # ------------------------------------------------------ teclas al volante
@@ -796,6 +799,8 @@ class Conduccion:
             return
         if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
             foro_183c.menu_viaje(self)
+            return
+        if k == pygame.K_j and self.chofer_conduce() and self.sis.ventanillas.hablar():
             return
         if self.chofer_tecla(k, mayus):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return

@@ -45,8 +45,11 @@ def conocido(p, k):
         return disponible(p, f) and f.get("origen") == "infancia"
     if k.get("doble_id"):
         return p.sis.doble_jugador.contacto_vivo(k)
-    if k.get("social_id") and not social(p, k["social_id"]):
-        return False
+    pid = k.get("social_id")
+    if pid:
+        muertos = getattr(getattr(p.j, "agresion_social", None), "muertos", {})
+        if pid in muertos or pid in ((getattr(p.j, "mente", None) or {}).get("relevados") or ()) or not social(p, pid):
+            return False
     return "cuerpo" not in k or disponible(p, k)
 
 

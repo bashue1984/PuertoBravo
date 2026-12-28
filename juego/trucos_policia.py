@@ -290,6 +290,7 @@ def persona(p, q, dt):
     if victima is p.j:
         q.tr_atacante = True
         trucos_robo.al_atacar(p, q)          # conserva el arma de este ataque, pero roba antes del daño o del reflejo
+    desgaste = p.sis.desgaste.disparo(a.get("id"), q)
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 12, maxd=200, vol=.8)
     if victima is not p.j:
         from . import retransmisiones
@@ -299,7 +300,7 @@ def persona(p, q, dt):
         p.susto_por_tiros(q.x, q.y)
     if victima is p.j and not cuerpo and p.truco_devolver(q, a):
         return True
-    if random.random() >= min(1.0, max(0.0, _numero(a.get("precision", .7)))) * necesidades_npc.punteria_total(p, q):
+    if random.random() >= min(1.0, max(0.0, _numero(a.get("precision", .7)))) * necesidades_npc.punteria_total(p, q) + desgaste:
         return True
     dano = max(0.0, a["dano"] * AJ("policia_rebelde_dano_pct") / 100.0)
     if victima is p.j:

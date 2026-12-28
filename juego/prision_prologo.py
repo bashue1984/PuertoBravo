@@ -10,7 +10,7 @@ from . import infancia_familia as F, plano_prision, pacifismo
 from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
 from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP, espiritu_estado, custodia_prision, guardias_prision
-from . import seleccion_robo, vehicle_conversion
+from . import seleccion_robo, vehicle_conversion, pactos_penal as pactos, ronda_social
 from . import menus_infancia_diario as expediente
 from .entidades import Persona
 from .estado_infancia import prision
@@ -303,6 +303,7 @@ class Escena(CI.Escena):
                     setattr(q, campo, anterior[campo])
             if q.prision_guardia:
                 guardias_prision.equipar(self.p, q, r)
+                self.respetar_lealtad(q)
                 if q.hostil:
                     q.tipo, q.estado = "enemigo", "ataca"
                     q.provocado = q.activo = True
@@ -364,7 +365,9 @@ class Escena(CI.Escena):
                 q.muerto, q.salud = True, 0.
             if q.muerto and not r.get("muerto"):
                 C.cerrar_cuerpo(self.p, q.ciclo_vida)
-            if not q.prision_guardia and NE.miembro(self.p, q):
+            if q.prision_guardia:
+                self.respetar_lealtad(q)
+            elif NE.miembro(self.p, q):
                 q.ficha["banda"] = ""
         self.guardar_fuera_de_turno()
 
@@ -384,18 +387,31 @@ class Escena(CI.Escena):
                 and not any(getattr(q, k, False) for k in ("rehen", "dormido", "inconsciente", "desaparecido"))
                 and not q.ciclo_vida.get("desaparecido") and not q.ciclo_vida.get("muerto"))
 
+    def respetar_lealtad(self, q):
+        """Un parte antiguo no prevalece sobre la decisión de este guardia."""
+        if not NE.miembro(self.p, q):
+            return
+        if self.parte and self.parte.get("guardia") == q.prision_id:
+            self.parte = None
+        if (q.hostil or q.tipo == "enemigo" or q.estado == "ataca" or q.prision_aislamiento
+                or getattr(q, "agresor", False) or getattr(q, "provocado", False)):
+            guardias_prision.calmar(q)
+
     def turno_prision(self, q, dt):
         """Los pasos comparten el reloj, obstáculos y limitaciones de los demás peatones."""
         p = self.p
         if p.mundo is not self.mundo or q not in self.gente:
             return False
-        if q.prision_guardia and q.hostil:
-            return guardias_prision.perseguir(self, q, dt)
+        if q.prision_guardia and (q.hostil or q.tipo == "enemigo" or q.estado == "ataca"):
+            self.respetar_lealtad(q)
+            if q.hostil:
+                return guardias_prision.perseguir(self, q, dt)
         if q.hostil or q.estado in ("huye", "sigue"):
             return False
         ruta = self.ruta_guardias if q.prision_guardia else self.ruta
         if not self.ronda or not ruta or not self.disponible(q) or q is self.control.host:
             return True
+        ronda_social.paso(self, q, dt)
         z = ruta[q.prision_ruta % len(ruta)]
         if q.dist(z["x"], z["y"]) < 1.:
             q.prision_ruta = (q.prision_ruta + (1 if q.prision_guardia else -1)) % len(ruta)
@@ -418,7 +434,7 @@ class Escena(CI.Escena):
             return None
         with self.contexto():
             candidatos = (q for q in self.gente if q.prision_guardia and not q.hostil
-                          and self.disponible(q) and not NE.miembro(p, q)
+                          and self.disponible(q) and not NE.miembro(p, q) and not pactos.amor(p, q.prision_id)
                           and p.sis.salud_social.puede_combatir(q) and JN._ve(p, q, p.j))
             return min(candidatos, key=lambda q: q.dist(*p.pos()), default=None)
 
@@ -456,7 +472,7 @@ class Escena(CI.Escena):
         p = self.p
         with self.contexto():
             activos = [q for q in self.gente if q.prision_guardia and self.disponible(q)
-                       and not NE.miembro(p, q) and p.sis.salud_social.puede_combatir(q)]
+                       and not NE.miembro(p, q) and not pactos.amor(p, q.prision_id) and p.sis.salud_social.puede_combatir(q)]
             alarma = not any(q.hostil for q in activos)
             for q in activos:
                 q.tipo, q.estado = "enemigo", "ataca"
@@ -561,10 +577,7 @@ class Escena(CI.Escena):
             if not q.prision_guardia or not q.hostil or q.muerto:
                 continue
             aislamiento = aislamiento or q.prision_aislamiento
-            q.tipo, q.estado = "civil", "quieto"
-            q.hostil = q.agresor = q.provocado = q.prision_aislamiento = False
-            q.amartillado = False
-            q._tr_conflictos_objetivo = None
+            guardias_prision.calmar(q)
             if p.objetivo is q:
                 p.objetivo = None
         if self.ingreso is None:
@@ -583,7 +596,7 @@ class Escena(CI.Escena):
             self.acatar()
         return True
 
-    def conversar(self, q):
+    def conversar(self, q, desde_lista=False):
         p = self.p
         if not self.vigente_en(self):
             return
@@ -592,6 +605,9 @@ class Escena(CI.Escena):
                 p.decir(tr("Esa persona no está disponible."), True)
                 return
             if q.prision_guardia:
+                dialogo = not desde_lista or p.modo_adulto() or NE.miembro(p, q) or p.sis.nucleo.acepta(q)
+                if not q.hostil and dialogo and self.guardado(lambda: pactos.conversar(self, q)):
+                    return
                 if self.visita is not None and not q.hostil:
                     return self.menu_estado(p)
                 if q.hostil:
@@ -603,7 +619,8 @@ class Escena(CI.Escena):
 
     def preso_para_fuga(self, ident, pantalla):
         p = self.p
-        if (not self.vigente_en(pantalla) or not NE.local(p) or not p.truco("proteger_presos")
+        if (not self.vigente_en(pantalla) or not NE.local(p)
+                or not (p.truco("proteger_presos") or pactos.amor(p, ident))
                 or self.parte or IP.expediente(p, ident).get("fuga_ayudada")):
             return None
         return next((q for q in self.gente if q.prision_id == ident and not q.prision_guardia
@@ -656,6 +673,8 @@ class Escena(CI.Escena):
             if not self.disponible(q):
                 return p.decir(tr("Esa persona no está disponible."), True)
             guardia = self.testigo_prision()
+        if pactos.acordar(p, internos=(ident,)) is None:
+            return
         self.salir_del_modulo(q, IP.actividad(p))
         texto = tr("{nombre} ha escapado. Sigues en el módulo.").format(nombre=q.nombre)
         if guardia is not None:
@@ -672,7 +691,7 @@ class Escena(CI.Escena):
         def elegir(q):
             if self.vigente_en(m):
                 self.app.cerrar(m)
-                self.conversar(q)
+                self.conversar(q, desde_lista=True)
 
         opciones = []
         with self.contexto():
@@ -681,8 +700,8 @@ class Escena(CI.Escena):
                     continue
                 if q.prision_guardia:
                     rol = tr("Guardia del módulo")
-                    ayuda = (tr("Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.")
-                             if self.visita is not None else tr("Consulta la condena y la conducta. Para rendirte usa Mayúsculas H."))
+                    ayuda = (tr("Para hablar elige al guardia y pulsa J. Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.")
+                             if self.visita is not None else tr("Pulsa J para hablar con un guardia. Consulta la condena y la conducta. Para rendirte usa Mayúsculas H."))
                 else:
                     rol = tr("Persona presa")
                     ayuda = tr("Habla con esta persona y consulta los favores disponibles.")
