@@ -161,7 +161,7 @@ def menu(p, l):
             app.cerrar(m)
             if not app.pila or app.pila[-1] is not padre or not vigente():
                 return
-            p.cambiar_mapa(mapa.id, d.x, d.y)
+            p.cambiar_mapa(mapa.id, d.x, d.y, salida=l)
             if p.mundo is not mapa or p.j is not jugador or p.j.veh is not v:
                 return
             if v is not None:

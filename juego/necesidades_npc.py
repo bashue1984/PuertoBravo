@@ -772,6 +772,15 @@ def cargar_persona(q, d):
                 a[k] = max(0, _num(a[k]))
 
 
+def fila_peaton(p, q):
+    """Una sola identidad y el mismo inventario al guardar o cruzar a otra localidad."""
+    x, y = posicion_guardada(p, q)
+    fila = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
+    fila.update(x=x, y=y, cuerpo=guardar_persona(q))
+    NB.marcar_retirado(p, q, fila)
+    return fila
+
+
 def guardar(p, actores=None, mapa=None, actor_vista=False):
     actor_vista = actor_vista or p.mundo.id in getattr(p.j.posesion, "mundos", {})
     gente = list(actores) if actores is not None else list(globals()["actores"](p))
@@ -803,11 +812,7 @@ def guardar(p, actores=None, mapa=None, actor_vista=False):
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
         if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q))):
             continue
-        xy = posicion_guardada(p, q)
-        r = {k: copy.deepcopy(getattr(q, k)) for k in _BASE if hasattr(q, k)}
-        r.update(x=xy[0], y=xy[1], cuerpo=guardar_persona(q))
-        NB.marcar_retirado(p, q, r)
-        filas.append(r)
+        filas.append(fila_peaton(p, q))
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id
     filas.extend(NB.pendientes(p, mapa, filas))
     e["mapas"][mapa] = filas

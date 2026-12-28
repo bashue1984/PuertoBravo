@@ -1506,7 +1506,7 @@ def menu_local(p, l):
                              ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Intro cambia entre bajos, normales y altos. Con precios altos ganas más, pero hay clientes que se quejan.")),
                       Opcion(lambda: tr("Horario: {h}").format(h=DN.horario(estado(p, l))), h(horario), callado=True, ayuda=DN.ayuda(e, AJ.entero("horario_ampliado"))),
                       Opcion(lambda: (tr("Mejorar el local: {euros} euros").format(euros=coste_mejora(p, l, estado(p, l))) if int(estado(p, l).get("nivel", 1)) < AJ.entero("niveles")
-                                      else tr("El local ya está en su nivel más alto")), h(mejorar), callado=True, ayuda=tr("Cada nivel hace que dé más."))]
+                                      else tr("El local ya está en su nivel más alto")), DN.oferta_mejora(p, l, e, h(mejorar), local=True), callado=True, ayuda=tr("Cada nivel hace que dé más."))]
             lista += MON.opciones(p, l, lambda: m)
             if p.hon_nivel() and not NL.legalizado(p, l):
                 lista.append(Opcion(lambda: tr("Tapadera: sí") if estado(p, l).get("tapadera") else tr("Tapadera: no"), h(tapadera), callado=True,

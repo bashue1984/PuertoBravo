@@ -9,12 +9,13 @@
   no está en su sitio ni coge el móvil; con un hijo, igual. Al volver, todo como antes (familia_peligro.fp_retenido).
 """
 from juego import calle_ausencia as CA
-from juego import convivencia, encuentros
+from juego import config, convivencia, encuentros
 from juego import familia_peligro as FP
 from juego import menus_familia
 from juego.entidades import Persona, Vehiculo
 from juego.menus import Menu, Opcion
 from ayudas import partida, texto
+from ayudas.menus import opciones_del_menu
 from pruebas.test_183_familia_peligro import _hijo, _pareja, _partida, _secuestro
 
 
@@ -82,6 +83,28 @@ def test_un_rato_corto_no_retira_a_nadie(robot):
     q = _hostil(p, "banda", 8)
     p.sis.calle_ausencia._al_pasar_horas(0.5)
     assert q in p.personas
+
+
+def test_seguir_conserva_perseguidores_y_patrulla_al_pasar_horas(robot, tmp_path):
+    p = partida(robot)
+    opcion = opciones_del_menu(robot)["calle_ausencia"]
+    assert p.cfg["calle_ausencia"] == "acecho"
+    opcion.ajuste(-1)
+    assert p.cfg["calle_ausencia"] == "seguir"
+    assert "Los enemigos entran detrás de ti" in opcion.texto and "prisión" in opcion.ayuda
+    ruta = str(tmp_path / "opciones.json")
+    cfg = config.Config(ruta)
+    cfg["calle_ausencia"] = p.cfg["calle_ausencia"]
+    assert cfg.guardar() and config.Config(ruta)["calle_ausencia"] == "seguir"
+    enemigo = _hostil(p, "enemigo", 5)
+    rival = _hostil(p, "enemigo", 6, tag="rival")
+    patrulla = _patrulla(p, 9, auxilio=True)
+    p.objetivo = enemigo
+    p.pasar_horas(3)
+    assert enemigo in p.personas and rival in p.personas and p.objetivo is enemigo
+    assert p.sis.calle_ausencia.acecha is None and patrulla in p.vehiculos
+    opcion.ajuste(1)
+    assert p.cfg["calle_ausencia"] == "acecho"
 
 
 def test_el_vehiculo_que_traia_enemigos_se_va_con_ellos(robot):

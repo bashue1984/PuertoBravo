@@ -1,10 +1,9 @@
-"""Las misiones al entrar en un sitio (1.8.4, foro): «cuando haya una misión en algún lugar, que te pregunte si quieres
-hacerla o entrar, porque a veces no quiero hacer la misión, pero para entrar a ese edificio tengo que saltarme ese diálogo».
+"""Las misiones al entrar en un sitio y sus accesos directos en el móvil.
 
 Opciones, Combate y dificultad, «Al entrar en un sitio con una misión»:
 - preguntar (de serie): Intro en la puerta abre un menú pequeño: hacer la misión, solo entrar, o entrar y no volver a
-  preguntar en ese sitio en lo que queda de día (hasta medianoche).
-- directa: la misión empieza al pulsar Intro, como antes.
+  preguntar en ese sitio en lo que queda de día (hasta medianoche). Las ofertas aplazadas siguen en el móvil.
+- directa: la misión empieza al pulsar Intro.
 - marcada: al entrar no se ofrece ninguna; solo empieza la que marques en el móvil, en Misiones (Intro en la puerta la
   empieza sin preguntar).
 
@@ -13,6 +12,7 @@ Hay misiones que empiezan siempre: la primera del juego (el primer tutorial) y l
 jugador, con la opción de serie; la que quiera la misión directa pone la opción en «directa».
 """
 from .i18n import tr
+from .menus import Menu, Opcion
 
 MODOS = ("preguntar", "directa", "marcada")
 
@@ -38,8 +38,41 @@ def callado_hoy(p, l):
     return _sin_preguntar(p).get(l.id) == p.dia
 
 
-def callar_hoy(p, l):
+def _oferta(m):
+    return not (obligatoria(m) or m.get("tutorial") or m.get("explicacion"))
+
+
+def aplazadas(p):
+    """Por protagonista, solo identificadores. El móvil vuelve a consultar las misiones disponibles al abrir y al elegir."""
+    d = p.mcj()
+    guardadas = d.get("misiones_aplazadas")
+    if not isinstance(guardadas, dict):
+        guardadas = d["misiones_aplazadas"] = {}
+        # En partidas sin accesos directos aún se conocen los sitios silenciados hoy.
+        if sitios := _sin_preguntar(p):
+            guardadas.update((m["id"], m["lugar"]) for m in p.misiones_disponibles() if m.get("lugar") in sitios and _oferta(m))
+    return guardadas
+
+
+def callar_hoy(p, l, ms):
+    guardadas = aplazadas(p)
     _sin_preguntar(p)[l.id] = p.dia
+    guardadas.update((m["id"], l.id) for m in ms if m.get("lugar") == l.id and _oferta(m))
+
+
+def aplazada(p, m, l):
+    return (l is not None and _oferta(m) and aplazadas(p).get(m["id"]) == l.id
+            and not (p.mision and p.mision["def"]["id"] == m["id"]))
+
+
+def aceptada(p, m):
+    """Solo al empezar de verdad, después de comprobar las condiciones y antes de guardar el punto de reintento."""
+    if p.j.mundo_cuenta.get("mision_sin_preguntar") or p.j.mundo_cuenta.get("misiones_aplazadas"):
+        aplazadas(p).pop(m.get("id"), None)
+
+
+def ayuda_aplazar():
+    return tr("Entras sin más preguntas aquí hasta medianoche. En el móvil, en Misiones disponibles, las ofertas aplazadas siguen a mano incluso otro día.")
 
 
 def decidir(p, l, ms, marcada):
@@ -70,7 +103,6 @@ def decidir(p, l, ms, marcada):
 def preguntar(p, l, m):
     """El menú pequeño: hacer la misión, solo entrar o entrar sin que se vuelva a preguntar hoy aquí."""
     from . import menus_juego as mj
-    from .menus import Menu, Opcion
     app = p.app
 
     def hacer():
@@ -82,7 +114,7 @@ def preguntar(p, l, m):
         mj.lugar(p, l)
 
     def entrar_callado():
-        callar_hoy(p, l)
+        callar_hoy(p, l, [m])
         app.cerrar(menu)
         mj.lugar(p, l)
     resumen = p.txt(m.get("resumen", ""), m) if m.get("resumen") else ""
@@ -91,8 +123,7 @@ def preguntar(p, l, m):
                   ayuda=" ".join(x for x in (resumen, aviso, tr("Intro la empieza ahora.")) if x)),
            Opcion(tr("Solo entrar en {nombre}").format(nombre=l.nombre), entrar,
                   ayuda=tr("Entras como cualquier otro día. La misión sigue esperándote: la próxima vez que pulses Intro aquí, se vuelve a preguntar.")),
-           Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado,
-                  ayuda=tr("Entras, y hasta medianoche Intro en este sitio entra sin preguntar. La misión sigue en el móvil, en Misiones: si la marcas allí, empieza al llegar."))]
+           Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado, ayuda=ayuda_aplazar())]
     menu = Menu(app, tr("Aquí te espera una misión: {titulo}. ¿Qué haces?").format(titulo=m["titulo"]), ops,
                 intro=tr("Escape te deja en la puerta, sin entrar. Esto se cambia en Opciones, Combate y dificultad: al entrar en un sitio con una misión."))
     app.son("notificacion")

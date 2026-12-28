@@ -560,7 +560,7 @@ POR_DEFECTO = {
     "desarmar": "normal",          # con los puños, la E le quita el arma a quien te ataca: normal | facil | dificil | no (desarme.py)
     "noquear": "agresores",        # con los puños, el golpe que tumba deja KO: agresores | todos | no (noqueo.py)
     "noqueo_duracion": "normal",   # cuánto dura el KO: normal | corto | largo (noqueo.py)
-    "calle_ausencia": "acecho",    # al pasar horas dentro, quien te atacaba se va: acecho | retirar | no (calle_ausencia.py)
+    "calle_ausencia": "acecho",    # qué hacen tus perseguidores al entrar: acecho | retirar | no | seguir
     "reducir_agresores": True,     # Intro junto a quien te ha atacado y está KO, cegado o rendido le reduce y llama al 112 (noqueo.py)
     "atracos_noche": "a_veces",    # de noche, los atracadores llevan a veces armas pesadas: no | a_veces | a_menudo (defensa.py)
     "detector_aviso": "todo",      # el detector de radares del taller: todo | pitido | voz | no (1.8.4, foro, tuneo.py)
@@ -991,7 +991,7 @@ OPCIONES = {
     "robo_vehiculos_recuperar": ["mixto", "pacifico", "duro"],
     "policia_golpes": ["detener", "como_antes"],
     "redadas_agencia": ["normal", "frecuentes", "nunca"],
-    "calle_ausencia": ["acecho", "retirar", "no"],
+    "calle_ausencia": ["acecho", "retirar", "no", "seguir"],
     "golpes_condenas": ["normales", "blandas", "duras"],
     "vehiculos_aspecto": ["aparte", "siempre", "no"],
     "golpes_alarma": ["como_ahora", "margen", "sin_margen"],

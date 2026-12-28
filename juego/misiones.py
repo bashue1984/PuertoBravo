@@ -1,6 +1,6 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
 from . import traje_sigilo_estado as TS
-from . import pacifismo, acompanantes_comunidad
+from . import pacifismo, acompanantes_comunidad, mision_al_entrar
 from .i18n import tr
 from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
@@ -198,6 +198,8 @@ class Misiones:
         vozgen.al_jugar(self, m.get("id"))                       # con un personaje propio: las voces de esta misión, lo primero
         if self.en_servidor and contenido.permite_ids(self, m.get("id")):      # una de las historias, en un servidor: su escena privada
             self.sis.contenido.instancia_abrir("historia", str(m.get("id")))
+        if not repeticion:
+            mision_al_entrar.aceptada(self, m)
         self.mision = {"def": m, "paso": -1, "veh": None, "enemigos": [], "objeto": None, "limite": None,
                        "copia": copy.deepcopy(self.j.a_dict()), "reloj": self.reloj, "dia": self.dia,
                        "generado": False, "recogido": False, "restos": None, "avisos": set(), "quedan": None, "repeticion": bool(repeticion),

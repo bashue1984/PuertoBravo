@@ -91,7 +91,7 @@ def salida(p, l):
         else:
             app.decir(texto + tr(' A pie se viaja en autobús, desde {nombre}: márcala con la tecla L, en Viajes.').format(nombre=(estacion_aqui.nombre)), True)
         return
-    if j.estrellas and _policia_cerca(p):
+    if j.estrellas and _policia_cerca(p) and not p.sis.interiores_fisicos.visitas.salida_permitida(l):
         app.son("error")
         app.decir(tr("¡Con la policía pegada no puedes salir a la carretera! Despístalos primero."), True)
         return
@@ -108,7 +108,7 @@ def salida(p, l):
         p.pasar_horas(horas)
         p.son("lugar_salida", cat="interfaz")
         p.cambiar_mapa(mapa.id, x, y, d * 90.0,
-                       tr('Tras {get} kilómetros de carretera llegas a {nombre}. Son las {hora_txt}. Vas hacia el {v} por {describir}.').format(get=(l.get('km', 20)), nombre=(mapa.nombre), hora_txt=(p.hora_txt()), v=(M.NOMBRE_DIR[d]), describir=(mapa.describir(x, y))))
+                       tr('Tras {get} kilómetros de carretera llegas a {nombre}. Son las {hora_txt}. Vas hacia el {v} por {describir}.').format(get=(l.get('km', 20)), nombre=(mapa.nombre), hora_txt=(p.hora_txt()), v=(M.NOMBRE_DIR[d]), describir=(mapa.describir(x, y))), salida=l)
         menus_contrabando.tras_salto(p)                          # con algo escondido en el tráiler, a veces un retén a la entrada
     ops = [Opcion(tr('Tomar la carretera hasta {nombre}, {get} kilómetros').format(nombre=(mapa.nombre), get=(l.get('km', 20))), ir, ayuda=p.desc_localidad(mapa))]
     if carretera.conducible(p, j.veh):                            # conducirla de verdad, kilómetro a kilómetro (issue 156)
@@ -159,7 +159,7 @@ def _salida_a_pie(p, l, dest, mapa, horas):
             p.pasar_horas(horas)
             if not vigente():
                 return
-            p.cambiar_mapa(mapa.id, dest.x, dest.y)
+            p.cambiar_mapa(mapa.id, dest.x, dest.y, salida=l)
         p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
         llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""
         if not llegada:
@@ -177,7 +177,7 @@ def _puede_cruzar_a_pie(p, l):
     if p.j.veh:
         app.decir(tr('{nombre}. Por aquí solo se pasa a pie: bájate del vehículo.').format(nombre=l.nombre), True)
         return False
-    if p.j.estrellas and _policia_cerca(p):
+    if p.j.estrellas and _policia_cerca(p) and not p.sis.interiores_fisicos.visitas.salida_permitida(l):
         app.son("error")
         app.decir(tr("¡Con la policía pegada no puedes irte! Despístalos primero."), True)
         return False
@@ -205,7 +205,7 @@ def _cruzar(p, l, dest, mapa, horas):
         p.pasar_horas(horas)
         if not vigente():
             return
-        p.cambiar_mapa(mapa.id, dest.x, dest.y)
+        p.cambiar_mapa(mapa.id, dest.x, dest.y, salida=l)
     p.son(l.get("sonido_paso") or "lugar_salida", cat="interfaz")
     llegada = epocas.destino_vuelta(p, p.lug(l.get("a_lugar")))[1] if l.get("a_lugar") else ""     # vuelves a tu casa, si el baúl está allí
     if not llegada:

@@ -5,7 +5,7 @@ from .i18n import tr
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
-from . import epocas as _ep, seleccion_robo
+from . import epocas as _ep, seleccion_robo, mision_al_entrar
 from . import portatil as _pt
 from . import inventario as inv
 from . import justicia_entrega, contactos_vivos as CV, autobus_fuga
@@ -70,7 +70,7 @@ def ordenar_movil(lista):
     return [o for _, o in sorted(enumerate(lista), key=clave)]
 
 
-def _por_localidad(p, obtener, fila):
+def _por_localidad(p, obtener, fila, destacar=None):
     """Un solo Intro abre todas las misiones de una localidad, juntas por punto de partida."""
     app = p.app
 
@@ -81,17 +81,21 @@ def _por_localidad(p, obtener, fila):
         return p.mapas[mid].nombre if mid is not None else tr("Localidad no disponible")
 
     def grupos(misiones):
-        sitios = {}
+        sitios, directas = {}, {}
         for m in misiones:
             l = p.lugares.get(m.get("lugar"))
+            if destacar and destacar(p, m, l):
+                directas[m["id"]] = (m, l)
+                continue
             sitios.setdefault(mapa(l), []).append((m, l))
         if sitios:
             sitios.setdefault(p.mundo.id, [])
-        return sitios
+        return sitios, directas
 
     def abrir(mid):
         def opciones():
-            pares = grupos(obtener()[0]).get(mid, ())
+            sitios, _ = grupos(obtener()[0])
+            pares = sitios.get(mid, ())
             orden = sorted(pares, key=lambda par: (par[1].nombre.casefold(), par[1].id) if par[1] else ("", ""))
             lista = []
             for m, l in orden:
@@ -104,13 +108,18 @@ def _por_localidad(p, obtener, fila):
         app.abrir(Menu(app, nombre(mid), opciones, intro=tr("Misiones ordenadas por lugar de inicio. Pulsa F1 para oír qué hace Intro.")))
 
     misiones, otras = obtener()
-    sitios = grupos(misiones)
+    sitios, directas = grupos(misiones)
     lista = []
     for mid in sorted(sitios, key=lambda x: (x != p.mundo.id, nombre(x).casefold(), x or "")):
         etiqueta = tr("{nombre}. Misiones: {n}.").format(nombre=nombre(mid), n=len(sitios[mid]))
         op = Opcion(etiqueta, lambda mid=mid: abrir(mid), ayuda=tr("Intro abre todas las misiones de esta localidad, juntas por lugar de inicio."))
         op.localidad = mid
         lista.append(op)
+    # Tu localidad primero. Luego los accesos directos, sin repetirlos entre las demás ofertas.
+    for i, (m, l) in enumerate(directas.values(), start=1):
+        op = fila(m, l, aplazada=True)
+        op.mision, op.lugar = m, l
+        lista.insert(i, op)
     return lista, otras
 
 
@@ -241,15 +250,30 @@ def movil(p, aparato="movil", enchufe=None):
                 disponibles = [activa] + [m for m in disponibles if m["id"] != activa.get("id")]
             return disponibles, otras
 
-        def fila(m, l):
+        def fila(m, l, aplazada=False):
             if p.mision and p.mision["def"] is m:
                 return en_curso(p.mision)
             donde = p.situar(l.x, l.y, l.nombre) if l.mapa == p.mundo.id else p.nombre_lugar(l)
 
             def elegir():
                 if (not any(x is m for x in obtener()[0]) or p.lugares.get(m["lugar"]) is not l
+                        or (aplazada and (not app.pila or app.pila[-1] is not disponibles_menu or not mision_al_entrar.aplazada(p, m, l)))
                         or (p.mision and p.mision["def"].get("id") == m["id"])):
                     return app.decir(tr("Esta misión ya no está disponible. Vuelve a abrir la lista."), True)
+                if aplazada:
+                    if p.mision:
+                        app.son("error")
+                        return app.decir(tr("Termina o abandona antes la misión que tienes en curso."), True)
+                    if not _ep.comprobar_destino(p, l):
+                        return
+                    if (menu in app.pila and app.pila.index(menu) > 0 and app.pila[app.pila.index(menu)-1] is p
+                            and p.mundo.id == l.mapa and not p.interior and not p.transicion and not p.jus_preso()
+                            and p.lugar_al_alcance() is l):
+                        if j.veh and abs(j.veh.vel) > 2:
+                            return app.decir(tr("Detén el vehículo primero."), True)
+                        if cerrar_misiones():
+                            p.empezar_mision_aqui(m, l)
+                        return
                 if m.get("explicacion"):
                     return p.explicacion(m)
                 if m.get("tutorial") and m["id"] != "tut01":
@@ -271,10 +295,13 @@ def movil(p, aparato="movil", enchufe=None):
             else:
                 texto = f"{m['titulo']}. {p.txt(m['resumen'], m)} {p.mision_vehiculo_txt(m)}".strip()
                 ayuda = tr("Pulsa Intro para marcar el lugar en el GPS.")
+            if aplazada:
+                texto = tr("Aplazada: {texto}").format(texto=texto)
+                ayuda = tr("Intro retoma la misión si estás en la puerta. Desde otro sitio marca la ruta. Al llegar, pulsa Intro para empezarla.")
             return Opcion(f"{texto} {donde}", elegir, ayuda=ayuda)
 
         def ops():
-            lista, otras = _por_localidad(p, obtener, fila)
+            lista, otras = _por_localidad(p, obtener, fila, destacar=mision_al_entrar.aplazada)
             if p.mision:
                 lista.append(en_curso(p.mision))
             if not lista:
@@ -283,7 +310,8 @@ def movil(p, aparato="movil", enchufe=None):
             if otras:
                 lista.append(Opcion(_ep.otras_epocas_txt(p, otras), ayuda=tr("Las misiones de otra época se ven cuando estás en ella. Se cambia en Opciones, Las épocas.")))
             return lista
-        app.abrir(Menu(app, tr("Misiones disponibles"), ops, intro=tr("Tu localidad va primero. Intro abre sus misiones. Si hay una en curso, también puedes volver a su objetivo al final de la lista.")))
+        disponibles_menu = Menu(app, tr("Misiones disponibles"), ops, intro=tr("Tu localidad va primero. Intro abre sus misiones. Si hay una en curso, también puedes volver a su objetivo al final de la lista."))
+        app.abrir(disponibles_menu)
 
     def abandonar():
         app.cerrar(menu)

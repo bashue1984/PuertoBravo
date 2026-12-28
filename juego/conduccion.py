@@ -49,6 +49,18 @@ LOCALES_CON_MUSICA = ("tienda", "comida", "pizzeria", "bar", "taberna", "ropa", 
 ESTILOS_PILOTO = ("normal", "prisa", "mucha_prisa", "temerario")
 
 
+def _junto_al_coche(mundo, x, y):
+    """Si al abrir una puerta hay pared, probar el otro lado sin saltar a otra acera."""
+    dx, dy = random.uniform(-3, 3), random.uniform(-3, 3)
+    if not mundo.transitable(x, y):
+        return mundo.punto_libre(x, y)
+    pasos = max(1, math.ceil(2 * math.hypot(dx, dy)))
+    for a, b in ((dx, dy), (-dx, -dy), (-dy, dx), (dy, -dx)):
+        if all(mundo.transitable(x + a * i / pasos, y + b * i / pasos) for i in range(1, pasos + 1)):
+            return x + a, y + b
+    return x, y
+
+
 def texto_estilo_piloto(estilo):
     """Lo que dice el juego al elegir un estilo del piloto."""
     if estilo == "prisa":
@@ -1742,6 +1754,27 @@ class Conduccion:
         if vehiculos is None:
             atascos.paso(self, dt)                               # la proyección interior no mueve tráfico ajeno
 
+    def agentes_a_pie(self, x, y, v=None):
+        """Una sola dotación, tanto al bajar de la patrulla como al acudir a una puerta."""
+        if v is not None:
+            if v.desplegado:
+                return []
+            v.desplegado, v.ocupado = True, False
+        e = getattr(v, "agentes", None) or G.agentes_nivel(self.j.estrellas)
+        grupo = []
+        for k in range(e["ocupantes"]):
+            tx, ty = _junto_al_coche(self.mundo, x, y)
+            f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
+            q = G.vestir(Persona("policia", tx, ty, f["nombre"]), f)
+            q.hostil, q.estado = True, "ataca"
+            if v is not None:
+                q.coche = v
+            self.personas.append(q)
+            grupo.append(q)
+        if v is not None:
+            self.son("puerta_coche", xy=(v.x, v.y))
+        return grupo
+
     def _ia_patrulla(self, v, d, dt):
         j = self.j
         if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
@@ -1757,18 +1790,7 @@ class Conduccion:
         px, py = self.pos()
         if (d < 14 or (not j.veh and self.no_se_acerca(v, d, 60))) and vel_j < 4:      # dentro de una manzana: se bajan y van a pie
             if v.vel < 1.0:
-                v.desplegado = True
-                v.ocupado = False
-                e = getattr(v, "agentes", None) or G.agentes_nivel(j.estrellas)      # qué agentes trae: lo dice la tabla de la policía de los datos
-                for k in range(e["ocupantes"]):
-                    x, y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
-                    f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e      # cada agente, su arma, si el tipo trae varias
-                    p = G.vestir(Persona("policia", x, y, f["nombre"]), f)
-                    p.hostil = True
-                    p.estado = "ataca"
-                    p.coche = v
-                    self.personas.append(p)
-                self.son("puerta_coche", xy=(v.x, v.y))
+                self.agentes_a_pie(v.x, v.y, v)
             return 0.0, self._decidir_policia
         dx, dy = M.DIRS[v.dir]
         a = (px - v.x) * dx + (py - v.y) * dy
@@ -1823,7 +1845,7 @@ class Conduccion:
             v.canal.parar()
             v.canal = None
         for q in gente:
-            q.x, q.y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
+            q.x, q.y = _junto_al_coche(self.mundo, v.x, v.y)
             q.t_disparo = random.uniform(1.2, 2.4)
             if VD.local(self) and not getattr(v, "conductor_npc", None):
                 if getattr(v, "conductor", None) is q:

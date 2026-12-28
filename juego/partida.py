@@ -992,7 +992,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         # autobús parecía más corto, pero obliga a dejar el vehículo (y con el camión del trabajo, a perder la carga).
         return (buscar("salida") if en_coche and not volando else navegacion_partida.salida_teletransporte(self, mapa_dest)) or buscar()
 
-    def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None):
+    def cambiar_mapa(self, mapa_id, x, y, rumbo=None, texto=None, *, salida=None):
         if mapa_id not in self.mapas:
             self.app.son("error")
             self.decir(tr("Ese destino no está disponible."))
@@ -1007,6 +1007,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.sis.historica.preparar_mapa(mapa_id)
         gps_final, gps_marca, gps_auto, ruta_elegida = navegacion_partida.viaje_actual(self)
         self._puesto_fijo = None
+        cruce = self.sis.interiores_fisicos.visitas.salir_mapa(salida, mapa_id) if salida else None
         self.eventos.emitir("antes_cambiar_mapa")
         combate_interiores.antes_transicion(self)
         misiones_captura.cambiar(self)
@@ -1070,7 +1071,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         antes_mapa = self.mundo.id
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
-        if busqueda:
+        if busqueda and not (cruce and cruce.interior):
             self.pol_al_llegar(busqueda)
         if v:
             v.x, v.y = x, y
@@ -1103,6 +1104,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.mision_cambio_mapa()
         misiones_captura.entrando(self)
         self.sv_poner_vehiculos()
+        if cruce:
+            cruce.llegar(self, busqueda)
         necesidades_npc.restaurar(self)
         realismo_vehiculos.entrando_mapa(self)
         sucesion_laboral.entrando_mapa(self)

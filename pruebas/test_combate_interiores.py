@@ -43,6 +43,7 @@ def test_duracion_183_necesidades_dentro_y_fuera_avanzan_mismos_minutos(robot):
     p, l = preparar(robot)
     p.cfg["vida_realista"] = True
     p.cfg["duracion_dia"] = "muy_largo"
+    p.cfg["ritmo_necesidades"] = "realista"
     dentro = ocupante(p, l, "civil")
     fuera = Persona("civil", l.x+5, l.y, "Persona exterior")
     fuera.arma, fuera.hostil, fuera.activo = None, False, False
@@ -250,6 +251,7 @@ def test_fuego_del_recinto_hiere_dentro_y_fisiologia_exterior_envejece_solo_una_
     p.cfg["vida_realista"] = p.cfg["bomberos_acuden"] = True
     dentro = ocupante(p, l, "civil")
     fuera = Persona("civil", l.x + 25, l.y, "Cliente exterior")
+    fuera.activo = False  # Control exterior sin trayecto autónomo al trabajo.
     p.personas.append(fuera)
     for q in (dentro, fuera):
         q.hambre = q.sed = q.sueno = q.suciedad = 0
@@ -284,6 +286,8 @@ def test_tripulantes_del_vehiculo_en_recinto_envejecen_una_vez_y_cero_pausa(robo
     repetido = Persona("civil", l.x, l.y, "Pasajero también presente")
     solo_tripulante = Persona("civil", l.x, l.y, "Pasajero del vehículo")
     fuera = Persona("civil", l.x + 25, l.y, "Peatón exterior")
+    fuera.activo = False  # Control exterior sin trayecto autónomo al trabajo.
+    p.cfg["ritmo_necesidades"] = "realista"
     p.personas.extend((repetido, fuera))
     v.pasajeros = [repetido, solo_tripulante]
     gente = (dentro, repetido, solo_tripulante, fuera)
@@ -578,7 +582,13 @@ def test_entrada_explicita_respeta_iglesia_cerrada_y_congregacion_precintada(rob
     p.igl()["cerradas"][cg["id"]] = p.dia + 2
     _entrada_movil(robot, p)
     assert p.app.pila[-1] is p and "precintado" in robot.dicho().lower()
-    assert not CI.abrir(p, l) and not getattr(p, "_combate_interior", None)
+    # La puerta precintada ofrece forzar la entrada, pero no da acceso por sí sola.
+    assert CI.abrir(p, l) and not getattr(p, "_combate_interior", None)
+    menu = p.app.pila[-1]
+    assert isinstance(menu, Menu) and "precintado" in menu.titulo.lower()
+    assert [o.texto for o in menu.opciones] == ["Forzar la cerradura", "Cancelar"]
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is p and not getattr(p, "_combate_interior", None)
 
 
 def test_entrada_movil_revalida_distancia_red_y_conserva_vehiculo(robot):

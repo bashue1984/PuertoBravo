@@ -27,6 +27,11 @@ class Jurisdiccion(Subsistema):
         if self.j.estrellas <= 0 or not p.cfg["policia_jurisdiccion"] or not p.pol_local() or p.pol_actua():
             self.t_sin = 0.0
             return
+        if (p.mundo.tipo == "interior" and p.cfg["calle_ausencia"] == "seguir"
+                and any(q.tipo == "policia" and q.hostil and not q.muerto and q.salud > 0 for q in p.personas)):
+            # La planta carece de patrullas propias, pero ha entrado una desde la calle.
+            self.t_sin = 0.
+            return
         self.t_sin += dt
         if self.t_sin < AJ("jurisdiccion_seg"):
             return

@@ -4,6 +4,29 @@ from .i18n import tr
 MANUAL = "direccion_sin_truco"
 
 
+def oferta_mejora(p, l, e, comprar, *, local=False):
+    """Una mejora automática puede cambiar el precio con el menú ya abierto."""
+    j, nivel = p.j, e.get("nivel", 1)
+
+    def confirmar():
+        nonlocal nivel
+        if p.j is not j or p.app.partida is not p:
+            return
+        if local:
+            if j.locales.get(l.id) is not e or e.get("modo") != "propio":
+                return
+        elif j.empresa.get(l.id) is not e or l.id not in j.propiedades:
+            return
+        if e.get("nivel", 1) != nivel:
+            nivel = e.get("nivel", 1)
+            return p.decir(tr("El nivel ha cambiado. Revisa la siguiente mejora antes de pagar."), True)
+        resultado = comprar()
+        nivel = e.get("nivel", 1)
+        return resultado
+
+    return confirmar
+
+
 def plantilla(e):
     return bool(e.get("encargado") or e.get("antiguo_propietario") or int(e.get("emp", 0) or 0) > 0)
 
