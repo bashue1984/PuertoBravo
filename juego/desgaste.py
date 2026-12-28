@@ -15,7 +15,7 @@ Subsistema p.sis.desgaste; el estado en j.desgaste (estado_evolucion.py). Los n�
 """
 import random
 
-from . import contenido
+from . import contenido, combustible
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -26,10 +26,10 @@ AJ = Ajustes("desgaste", {
     "motor_km": 400, "motor_pct": 15, "motor_vel": 0.75,
     "averia_local_pct": 2, "averia_local_ingreso": 80, "averia_local_precio": 250, "averia_local_animo": 2,
 }, {
-    "frases_aviso_arma": [tr("Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar.")],
+    "frases_aviso_arma": [tr("Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar. Se limpia gratis en el armario de casa o pagando en una armería.")],
     "frases_limpia": [tr("Limpias y engrasas {armas}. Como nuevas.")],
-    "frases_motor_aviso": [tr("El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más.")],
-    "frases_motor": [tr("El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller.")],
+    "frases_motor_aviso": [tr("El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más: se arregla al repararlo o al pasar la revisión.")],
+    "frases_motor": [tr("El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller, al repararlo o al pasar la revisión.")],
     "frases_averia_local": [tr("En {lugar} hay {averia}. Se arregla desde el menú del sitio.")],
     "averias_local": [tr("una gotera"), tr("la caldera rota"), tr("un problema con la luz"), tr("una tubería que pierde")],
 }, cero=("por_disparo_suave", "por_disparo_realista", "punteria_sucia", "motor_pct", "averia_local_pct", "averia_local_animo"))
@@ -51,11 +51,13 @@ class Desgaste(Subsistema):
         eventos.escuchar("tiempo", self._al_tiempo)
 
     def _al_tiempo(self, minutos, dt=0.0):
-        if self.j.desgaste.avisar:
+        if self.j.desgaste.avisar and not self.p.truco("armas_limpias"):
             self.aviso_pendiente()
 
     # ------------------------------------------------------------------ las armas
     def modo_armas(self):
+        if self.p.truco("armas_limpias"):
+            return "no"
         v = _cfg(self.p, "desgaste_armas", "suave")
         return v if v in ("suave", "realista", "no") else "suave"
 
@@ -75,9 +77,13 @@ class Desgaste(Subsistema):
         return -AJ("punteria_sucia") if ahora <= 0 else 0.0
 
     def estado_arma(self, ident):
+        if self.p.truco("armas_limpias"):
+            return 100.0
         return float(self.j.desgaste.armas.get(ident, 100.0))
 
     def sucias(self):
+        if self.p.truco("armas_limpias"):
+            return []
         return [i for i, v in self.j.desgaste.armas.items() if float(v) < 100 and i in self.p.j.armas]
 
     def limpiar(self, cobrar=False):
@@ -114,7 +120,7 @@ class Desgaste(Subsistema):
     # ------------------------------------------------------------------ el motor
     def rodar(self, v, metros):
         """realismo.rodar, con las averías: con los kilómetros, el motor puede avisar y fallar."""
-        if getattr(v, "motor_roto", False):
+        if getattr(v, "motor_roto", False) or combustible.deposito(v.modelo) <= 0:      # la bici no tiene motor que falle
             return
         km = float(getattr(v, "km", 0.0))
         tramo = AJ("motor_km")
@@ -138,6 +144,8 @@ class Desgaste(Subsistema):
 
     # ------------------------------------------------------------------ casas y negocios
     def averia_de(self, lid):
+        if self.p.truco("sin_averias_locales"):
+            return ""
         return self.j.desgaste.locales.get(str(lid), "")
 
     def factor_negocio(self, l):
@@ -149,6 +157,8 @@ class Desgaste(Subsistema):
             return
         for lid in [k for k in st.locales if k not in p.j.propiedades]:
             st.locales.pop(lid)
+        if p.truco("sin_averias_locales"):
+            return
         negocios = {l.id for l in p.negocios_tuyos()}
         for lid in p.j.propiedades:
             l = p.lugares.get(lid)
@@ -177,7 +187,8 @@ class Desgaste(Subsistema):
             self.j.desgaste.locales.pop(l.id, None)
             p.son("taller_golpe", cat="interfaz")
             p.app.decir(tr("Arreglado: {a}.").format(a=av), True)
-        return [Opcion(tr("Arreglar {a}: {e} euros").format(a=av, e=AJ.entero("averia_local_precio")), arreglar,
+        seguro = p.sis.vida_mas.seguro("hogar")
+        return [Opcion(tr("Arreglar {a}: gratis, con tu seguro de hogar").format(a=av) if seguro else tr("Arreglar {a}: {e} euros").format(a=av, e=AJ.entero("averia_local_precio")), arreglar,
                        ayuda=tr("Mientras no se arregle, en casa no descansas igual y un negocio da algo menos."))]
 
 

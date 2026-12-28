@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Activa las armas de fuego incendiarias en Trucos.": "Enable incendiary weapons in Cheats.",
+    "Aeronaves": "Aircraft",
+    "Alambrada": "Barbed wire",
+    "Armamento de este vehículo": "Weapons on this vehicle",
+    "Armas de fuego": "Firearms",
+    "Bengala": "Flare",
+    "Búnker": "Bunker",
+    "Clases de soldado": "Soldier classes",
+    "Detector": "Detector",
+    "Embarcaciones": "Watercraft",
+    "Equipo de Frente Sonoro": "Frente Sonoro equipment",
+    "Equipo de Frente Sonoro para partidas sin conexión.": "Frente Sonoro equipment for offline games.",
+    "Equipo de campaña": "Field equipment",
+    "Equipo utilizado.": "Equipment used.",
+    "Explosivos": "Explosives",
+    "Frente Sonoro. Blindaje {n}. Puestos de armas disponibles, {m}.": "Frente Sonoro. Armour {n}. Available weapon stations, {m}.",
+    "Munición": "Ammunition",
+    "Nadie cerca.": "Nobody nearby.",
+    "Nido de ametralladora": "Machine gun nest",
+    "No disponible.": "Unavailable.",
+    "Puesto original": "Original emplacement",
+    "Puestos fijos": "Fixed emplacements",
+    "Sacos de arena": "Sandbags",
+    "Sal al exterior. Los barcos se entregan en el mar y los vehículos terrestres en tierra.": "Go outside. Boats are delivered at sea and ground vehicles on land.",
+    "Se coloca como una mina. Activa las minas en Trucos.": "Place it like a mine. Enable mines in Cheats.",
+    "Usa F en un puesto fijo de la base.": "Use F at a fixed emplacement at the base.",
+    "Vehículos terrestres": "Ground vehicles",
+    "Ya tienes esta arma.": "You already own this weapon.",
+    "proyectil|proyectiles": "projectile|projectiles"
+  }
+}

@@ -11,14 +11,14 @@ def vigente(p):
     return J.local(p) and not p.transicion and p in p.app.pila
 
 
-def agente(p, q):
+def agente(p, q, *, ofrece=False):
     from .trucos_robo import portador
     return (q in p.personas and q.tipo == "policia" and not q.muerto
             and getattr(q, "po_id", None) is None and not TP.rebelde(p, q)
             and J._despierto(p, q) and not J.denunciado(p, q) and not J.sometido(p, q)
             and not E.incapacitado(p, q) and portador(p, q) is None
             and math.dist(A.posicion(p, q), A.posicion(p)) < 70
-            and J.linea_visible(p, q, p.j))
+            and (J.linea_visible(p, p.j, q) if ofrece else J.linea_visible(p, q, p.j)))
 
 
 def solicitar(p, cerrar=None, detenido=False):

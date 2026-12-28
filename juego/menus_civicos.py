@@ -1,5 +1,5 @@
 """Acceso local desde el móvil o el portátil. Las decisiones se revalidan en cada módulo."""
-from . import menus_religiosos, cabildos, comunidades, testamento, espiritu_estado as E, sobrenatural
+from . import menus_religiosos, cabildos, comunidades, testamento, espiritu_estado as E, sobrenatural, sanatorios, peregrinaciones
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -34,6 +34,9 @@ def abrir(p):
     if p.cfg["vida_comunidades"] and not E.observador(p):
         filas.append(Opcion(tr("Lugares de encuentro y lecturas"), abrir_si(comunidades.menu_comunidades),
                             ayuda=tr("Busca las sedes de esta época y sus horarios. Elige si quieres abrir un texto externo.")))
+        filas.append(Opcion(tr("Mapas de peregrinación"), abrir_si(peregrinaciones.abrir),
+                            ayuda=tr("Elige un paseo sin combate. Tu posición y tu GPS se conservan al volver.")))
+    filas.extend(sanatorios.rutas(p, abrir_si))
     if p.cfg["politica_municipal"] != "no":
         filas.append(Opcion(tr("Asamblea y crónica local"), abrir_si(cabildos.menu),
                             ayuda=tr("Consulta las peticiones de esta época, toma partido o media sin represalias.")))

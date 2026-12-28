@@ -13,7 +13,8 @@ from .i18n import tr
 from . import comida_lotes as L, ciclo_vida as C, espiritu as S
 from . import necesidades_npc as N, equipo_especial as E, trucos_armas as A
 from . import defensa_propia as D, riesgos_persistentes as R, justicia_npc as J
-from . import seleccion_robo as SR, policia_golpes as PG
+from . import seleccion_robo as SR, policia_golpes as PG, pacifismo
+from . import botanica_comunidad as BC
 
 AJ = Ajustes("comida_peligrosa", {
     "precio_alterar": 50, "alcance": 20, "velocidad": 20, "cadencia": .6,
@@ -110,7 +111,7 @@ def observar_comida(p, q):
 
 def robar_comida(p, recibo):
     """Transfiere una custodia real con capacidad nativa y cancela ese consumo."""
-    if not isinstance(recibo, dict) or recibo.get("usado"):
+    if pacifismo.activo(p) or not isinstance(recibo, dict) or recibo.get("usado"):
         return False
     recibo["usado"] = True
     q, comida = recibo.get("objetivo"), recibo.get("comida")
@@ -138,6 +139,9 @@ class ComidaPeligrosa(Subsistema):
     def receptor_valido(self, q, estado):
         return estado.get("receptor") == C.cuerpo(self.p, q).get("id")
 
+    def permitido(self):
+        return permitido(self.p)
+
     def libro(self):
         e = self.j.comunidad.comida
         if not isinstance(e, dict) or e.get("v") != 1:
@@ -145,21 +149,49 @@ class ComidaPeligrosa(Subsistema):
             self.j.comunidad.comida = e
         return e
 
-    def alterar(self, lote):
+    def estropear(self, lote):
         p = self.p
-        precio = AJ.entero("precio_alterar")
-        if not permitido(p):
+        if not BC.disponible(p) or pacifismo.avisar(p):
             return False
         if not _tiene(p, lote):
             return _no(p, tr("Esa ración ya no está en tu inventario."))
+        if L.caducado(p, lote):
+            return _no(p, tr("Esa ración ya está podrida."))
+        porcion = _extraer(p, lote)
+        porcion["cad"] = int(p.dia) - 1 or -1  # el cero significa que nunca caduca
+        p._meter(p.j.encima, porcion)
+        p.son("notificacion", cat="interfaz")
+        p.decir(tr("Una ración se ha echado a perder. Sigue en tu bolsa."), True)
+        return True
+
+    def maldecir(self, lote):
+        return self.alterar(lote, maldicion=True)
+
+    def alterar(self, lote, *, maldicion=False):
+        p = self.p
+        precio = 0 if maldicion else AJ.entero("precio_alterar")
+        if not permitido(p) or pacifismo.avisar(p):
+            return False
+        if maldicion and not BC.desbloqueada(p):
+            return _no(p, tr("Aún no has desbloqueado la maldición brava en el diario de la granja."))
+        if not _tiene(p, lote):
+            return _no(p, tr("Esa ración ya no está en tu inventario."))
+        if L.maldita(lote):
+            return _no(p, tr("Esa ración ya tiene la maldición brava."))
         if L.envenenado(lote):
             return _no(p, tr("Esa ración ya está envenenada."))
-        if p.j.dinero < precio:
+        if precio and p.j.dinero < precio:
             return _no(p, tr("Necesitas {precio} euros para envenenar una ración.").format(precio=precio))
         porcion = _extraer(p, lote)
         porcion["comida_alterada"] = {"id": str(uuid.uuid4()), "autor": _cuerpo(p), "nombre": p.j.nombre}
+        if maldicion:
+            porcion["comida_alterada"]["tipo"] = "maldicion_brava"
         p.j.dinero -= precio
         p._meter(p.j.encima, porcion)
+        if maldicion:
+            p.son("notificacion", cat="interfaz")
+            p.decir(tr("Una ración queda bajo la maldición brava. Su fecha de caducidad no cambia."), True)
+            return True
         p.son("dinero", cat="interfaz")
         p.decir(tr("Una ración queda envenenada. Su fecha de caducidad no cambia."), True)
         return True
@@ -174,7 +206,7 @@ class ComidaPeligrosa(Subsistema):
 
     def lanzar(self, lote):
         p, q = self.p, SR.obtener_seleccion(self.p)
-        if not permitido(p):
+        if not permitido(p) or pacifismo.avisar(p):
             return False
         if not puede_lanzar(p):
             return _no(p, tr("Ahora no puedes lanzar comida."))
@@ -224,7 +256,7 @@ class ComidaPeligrosa(Subsistema):
                 continue
             filas.remove(e)
             q = E.resolver_fuente(p, e["objetivo"])
-            if (not _vivo(p, q) or C.cuerpo(p, q).get("id") != e["receptor"]
+            if (pacifismo.activo(p) or not _vivo(p, q) or C.cuerpo(p, q).get("id") != e["receptor"]
                     or math.dist(A.posicion(p, q), e["destino"]) > AJ("radio_impacto")
                     or random.random() > AJ("precision")):
                 p.decir(tr("La ración cae al suelo sin alcanzar a nadie."))
@@ -254,7 +286,9 @@ class ComidaPeligrosa(Subsistema):
 
     def consumida(self, q, lote, fuente=None):
         p = self.p
-        if not L.activo(p) or not (L.envenenado(lote) or L.caducado(p, lote)):
+        if not L.activo(p) or not (L.alterada(lote) or L.caducado(p, lote)):
+            return False
+        if q is not p.j and fuente and fuente.get("jugador") and pacifismo.activo(p):
             return False
         if NE.inmune(p, q) or (q is p.j and (S.en_espiritu(p) or p.truco("inmortal") or p.truco("inmunidad_enfermedades"))):
             return False
@@ -266,6 +300,20 @@ class ComidaPeligrosa(Subsistema):
         autor = p.j if fuente.get("cuerpo") == _cuerpo(p) else fuente.get("cuerpo")
         if NE.unidos(p, autor, q):
             return False
+        if L.maldita(lote):
+            if (not permitido(p) or pacifismo.activo(p)
+                    or (q is not p.j and not _vivo(p, q, visible=False))):
+                return False
+            propio = autor is p.j and fuente.get("jugador") is True
+            if not C.infectar(p, q, origen="maldicion_brava", causa_jugador=propio, autor=fuente.get("cuerpo")):
+                return False
+            if q is not p.j:
+                self.aprender(q)
+                if propio and fuente.get("testigo") and not fuente.get("defensa"):
+                    with J.con_evento(p, fuente.get("evento"), testigo=True):
+                        p.delito(2, tr("usar la maldición brava"), siempre=True, victima=q)
+            p.decir(tr("La maldición brava se activa. Su efecto es la fiebre brava del juego."))
+            return True
         estado = _propio(p, q)
         estado.setdefault("efectos", []).append({
             "id": str(uuid.uuid4()), "tipo": "veneno" if L.envenenado(lote) else "podrida",
@@ -340,6 +388,9 @@ class ComidaPeligrosa(Subsistema):
                 if comida["queda"] == 0:
                     N.consumir_racion(p, q, comida)
             for efecto in list(estado.get("efectos", [])):
+                if q is not p.j and efecto.get("fuente", {}).get("jugador") and pacifismo.activo(p):
+                    estado["efectos"].remove(efecto)
+                    continue
                 transcurrido = minutos if any(efecto is x for x in previos) else sobrantes
                 disponible = max(0., transcurrido - _num(efecto.get("espera")))
                 efecto["espera"] = max(0., _num(efecto.get("espera")) - transcurrido)
@@ -361,7 +412,7 @@ class ComidaPeligrosa(Subsistema):
                        lambda: self.menu(lote),
                        ayuda=tr("Abre las acciones de una ración: lanzarla al objetivo seleccionado con Q, Tabulador o B, envenenarla pagando o tirarla. No se gasta nada al abrir este menú."))]
 
-    def menu(self, lote):
+    def menu(self, lote, *, campo=False):
         p, j = self.p, self.j
         cuerpo, mapa = _cuerpo(p), p.mundo
         def ejecutar(f):
@@ -377,12 +428,20 @@ class ComidaPeligrosa(Subsistema):
             if not _tiene(p, lote):
                 return [Opcion(tr("Esa ración ya no está en tu inventario."),
                                ayuda=tr("Esta ración se ha gastado o movido. No puedes actuar sobre ella desde aquí; pulsa Escape y elige otro lote del inventario."))]
-            return [
+            lista = [
                 Opcion(tr("Lanzar una ración al objetivo seleccionado"), ejecutar(self.lanzar), callado=True,
                        ayuda=tr("Consume una ración al lanzarla al objetivo seleccionado con Q, Tabulador o B. Debe alcanzar a una persona viva: puede comerla como soborno o rechazarla. Una ración rechazada atrae un enjambre. Fallar no causa daño. Se respetan distancia y altura salvo con el alcance de mapa activado.")),
                 Opcion(tr("Envenenar una ración: {precio} euros").format(precio=AJ.entero("precio_alterar")), ejecutar(self.alterar), callado=True,
                        ayuda=tr("Pagas para envenenar exactamente una ración, fresca o podrida. No añade comida ni prolonga su duración. El efecto empieza cuando alguien la consume; los testigos pueden aprender a rechazar otras.")),
                 Opcion(tr("Tirar una ración"), ejecutar(self.tirar), callado=True,
                        ayuda=tr("Elimina una ración de este lote sin atacar a nadie ni atraer insectos."))]
+            if campo and not L.caducado(p, lote):
+                lista.append(Opcion(tr("Echar a perder una ración"), ejecutar(self.estropear), callado=True,
+                                    ayuda=tr("Marca una sola ración como podrida. No se añade comida a la bolsa.")))
+            if BC.desbloqueada(p) and not L.alterada(lote):
+                lista.append(Opcion(tr("Maldición brava"), ejecutar(self.maldecir), callado=True,
+                                    ayuda=tr("Aplica un hechizo a una ración sin coste. Al consumirla, la fiebre brava solo afecta a quien la come y respeta sus inmunidades.")))
+            return lista
         m = Menu(p.app, tr("Acciones de la comida"), filas)
         p.app.abrir(m)
+        return m

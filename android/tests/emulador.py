@@ -205,7 +205,7 @@ def probar_gestos():
     deslizar_dedo(-1, 0)
     buscar(foco="Add lowercase B")
     doble()
-    for _ in range(11):
+    for _ in range(10):
         deslizar_dedo(1, 0)
     buscar(foco="Submit")
     doble()

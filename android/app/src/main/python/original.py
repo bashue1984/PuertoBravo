@@ -16,6 +16,7 @@ _ESCRITORIO = (
     "Mods: activar o desactivar", "Lo que juegas en línea, a tu medida",
     "Sonido y música", "Mi música: poner tus canciones en la radio",
     "Aprender los sonidos", "Aprender los sonidos del juego",
+    "Exportar a un archivo", "Importar una partida desde un archivo", "Abrir la carpeta de partidas exportadas",
     "Exportar e importar tus opciones", "Asistente de configuración",
 )
 _ACCESOS = (

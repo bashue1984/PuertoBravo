@@ -11,7 +11,8 @@
       "tono": 1.1,
       "valor": 400,
       "precio": 2500,
-      "desc": "Pequeño, lento y fácil de aparcar."
+      "desc": "Pequeño, lento y fácil de aparcar.",
+      "aspecto": "Un coche corto y redondeado, de tres puertas y poco más de tres metros y medio, con el morro chato y faros grandes como ojos. Suele ser blanco, rojo o azul claro, con los tapacubos de plástico gris."
     },
     {
       "id": "sedan",
@@ -24,7 +25,8 @@
       "tono": 0.95,
       "valor": 800,
       "precio": 5000,
-      "desc": "Una berlina cómoda y equilibrada."
+      "desc": "Una berlina cómoda y equilibrada.",
+      "aspecto": "Un coche de cuatro puertas y maletero aparte, de unos cuatro metros y medio, de líneas rectas y tranquilas. Casi siempre es gris o azul oscuro, con una moldura cromada alrededor de las ventanillas."
     },
     {
       "id": "furgoneta",
@@ -37,7 +39,8 @@
       "tono": 1.0,
       "valor": 600,
       "precio": 4500,
-      "desc": "Lenta y dura como una piedra."
+      "desc": "Lenta y dura como una piedra.",
+      "aspecto": "Una caja alta con ruedas: morro corto, parabrisas casi vertical, una puerta corredera al costado y dos hojas atrás. Mide unos cinco metros, suele ser blanca y casi todas llevan algún roce en las esquinas."
     },
     {
       "id": "todoterreno",
@@ -50,7 +53,8 @@
       "tono": 1.15,
       "valor": 1500,
       "precio": 9000,
-      "desc": "Aguanta golpes y no se frena fuera del asfalto."
+      "desc": "Aguanta golpes y no se frena fuera del asfalto.",
+      "aspecto": "Un cuatro por cuatro alto y cuadrado, de cinco puertas, con la rueda de repuesto colgada atrás y defensas negras. Suele ser verde oscuro o color arena, con barro en los bajos."
     },
     {
       "id": "deportivo",
@@ -63,7 +67,8 @@
       "tono": 1.0,
       "valor": 4000,
       "precio": 24000,
-      "desc": "Rapidísimo y delicado."
+      "desc": "Rapidísimo y delicado.",
+      "aspecto": "Un dos plazas bajo y ancho, con el morro largo en cuña y la trasera cortada. Apenas te llega a la cintura. Suele ser rojo vivo, con llantas plateadas y dos salidas de escape."
     },
     {
       "id": "lujo",
@@ -76,7 +81,8 @@
       "tono": 0.85,
       "valor": 9000,
       "precio": 55000,
-      "desc": "El gran turismo de siempre: rápido, cómodo y caro."
+      "desc": "El gran turismo de siempre: rápido, cómodo y caro.",
+      "aspecto": "Un cupé grande y elegante, de casi cinco metros, con el capó muy largo y el techo que cae suave hasta la cola. Suele ser gris plata, con parrilla cromada, cuero claro dentro y una P de platino en el morro."
     },
     {
       "id": "zafiro",
@@ -89,7 +95,8 @@
       "tono": 1.1,
       "valor": 14000,
       "precio": 120000,
-      "desc": "Un superdeportivo de motor central, bajo y ancho: acelera como un avión y se pega al asfalto."
+      "desc": "Un superdeportivo de motor central, bajo y ancho: acelera como un avión y se pega al asfalto.",
+      "aspecto": "Muy bajo y muy ancho, con la cabina echada hacia delante y el motor a la vista detrás, bajo un cristal. Siempre va en azul zafiro metalizado, con grandes tomas de aire a los lados y faros finos como cuchillas."
     },
     {
       "id": "quimera",
@@ -102,7 +109,8 @@
       "tono": 0.95,
       "valor": 18000,
       "precio": 175000,
-      "desc": "Doce cilindros que se oyen tres calles más allá. Para quien quiere que lo oigan llegar."
+      "desc": "Doce cilindros que se oyen tres calles más allá. Para quien quiere que lo oigan llegar.",
+      "aspecto": "Un superdeportivo de morro larguísimo y cadera ancha, con aletas abultadas sobre las ruedas. Suele ser amarillo o verde ácido, con una franja negra en el capó y cuatro escapes gruesos en el centro."
     },
     {
       "id": "tormenta",
@@ -115,7 +123,8 @@
       "tono": 0.85,
       "valor": 24000,
       "precio": 240000,
-      "desc": "El superdeportivo más rápido de la comarca, hecho a mano: después de un coche de carreras, lo más rápido que rueda por la calle."
+      "desc": "El superdeportivo más rápido de la comarca, hecho a mano: después de un coche de carreras, lo más rápido que rueda por la calle.",
+      "aspecto": "Una gota de agua negra, pegada al suelo, sin una sola línea recta. Las puertas se abren hacia arriba, el alerón sale solo al correr y todo es negro brillante, con un hilo de luz blanca por faros."
     },
     {
       "id": "moto",
@@ -129,6 +138,7 @@
       "valor": 900,
       "precio": 4000,
       "desc": "Acelera como un rayo, pero no te protege de nada.",
+      "aspecto": "Una moto de tamaño medio y sin carenado, con el motor al aire, el faro redondo y un asiento corto para dos. Suele ser amarilla y negra, a rayas, como el bicho que le da nombre.",
       "trabajo": "paqueteria"
     },
     {
@@ -144,6 +154,7 @@
       "precio": 16000,
       "deposito": 17,
       "desc": "Una deportiva de carenado afilado: acelera más que casi cualquier coche y frena en un palmo, pero al primer error vuelas. Con casco, mejor.",
+      "aspecto": "Una deportiva afilada, cubierta de carenado, con la cola levantada y el manillar muy bajo: se monta echando el cuerpo sobre el depósito. Es negra mate, con un rayo plateado en cada costado.",
       "trabajo": "paqueteria"
     },
     {
@@ -158,7 +169,8 @@
       "valor": 2400,
       "precio": 11000,
       "deposito": 19,
-      "desc": "Una custom de horquilla larga y manillar alto. Va sin prisa, retumbando: su motor de dos cilindros se oye llegar desde lejos."
+      "desc": "Una custom de horquilla larga y manillar alto. Va sin prisa, retumbando: su motor de dos cilindros se oye llegar desde lejos.",
+      "aspecto": "Larga y baja, con la rueda delantera muy adelantada, el manillar alto como unos cuernos y un sillón ancho de cuero. Suele ser granate o negra, con todo lo demás cromado y flecos en las alforjas."
     },
     {
       "id": "trail",
@@ -174,6 +186,7 @@
       "deposito": 22,
       "campo": true,
       "desc": "Una moto de aventura con depósito grande: tan cómoda en la carretera como en la tierra, la hierba o la arena, donde no se frena.",
+      "aspecto": "Una moto alta, de asiento largo y manillar ancho, con parabrisas, guardabarros en pico y ruedas de radios. Suele ser naranja y gris, con defensas de tubo y dos maletas de aluminio atrás.",
       "trabajo": "paqueteria"
     },
     {
@@ -189,6 +202,7 @@
       "precio": 900,
       "deposito": 6,
       "desc": "Un ciclomotor pequeño con su caja de reparto atrás. Lento y barato, gasta casi nada y cabe en cualquier sitio.",
+      "aspecto": "Pequeño y delgado, con ruedas finas, el depósito bajo el asiento y una caja cuadrada de reparto detrás, casi más grande que él. Suele ser rojo, con pegatinas de reparto y el guardabarros abollado.",
       "trabajo": "paqueteria"
     },
     {
@@ -205,6 +219,7 @@
       "deposito": 10,
       "electrico": true,
       "desc": "Una moto eléctrica: no ruge, solo zumba, así que la gente casi no la oye llegar. La batería se carga en los surtidores, como el combustible.",
+      "aspecto": "Lisa y compacta, sin tubo de escape y con un bloque cerrado donde otras llevan el motor. Suele ser blanca con una línea de luz verde que rodea el faro.",
       "trabajo": "paqueteria"
     },
     {
@@ -219,7 +234,8 @@
       "valor": 1200,
       "claxon": "claxon_camion",
       "trabajo": "camion",
-      "desc": "Un mastodonte: lento, pero lo aplasta todo. Con la tecla J haces transportes entre localidades."
+      "desc": "Un mastodonte: lento, pero lo aplasta todo. Con la tecla J haces transportes entre localidades.",
+      "aspecto": "Un camión de tres ejes y más de ocho metros, con la cabina cuadrada y alta, a la que se sube por dos escalones, y una caja de lona detrás. Suele ser azul, con una parrilla enorme y luces naranjas en el techo."
     },
     {
       "id": "trailer",
@@ -235,7 +251,8 @@
       "deposito": 400,
       "trailer": true,
       "solo_sin_conexion": true,
-      "desc": "Una cabeza tractora con litera y una caja de trece metros. Motor diésel, bocina de aire y freno de aire. Cargado, acelera y frena mucho peor: en las cuestas se nota. Se compra en las centrales de cargas, donde te dan encargos."
+      "desc": "Una cabeza tractora con litera y una caja de trece metros. Motor diésel, bocina de aire y freno de aire. Cargado, acelera y frena mucho peor: en las cuestas se nota. Se compra en las centrales de cargas, donde te dan encargos.",
+      "aspecto": "Una cabeza tractora alta, con visera, dos escalones y cortinillas de litera, unida a una caja blanca de trece metros. La cabina suele ser granate, con dos bocinas de aire cromadas en el techo."
     },
     {
       "id": "taxi",
@@ -248,7 +265,8 @@
       "tono": 1.0,
       "valor": 700,
       "trabajo": "taxi",
-      "desc": "Con un taxi puedes hacer carreras de pasajeros pulsando la tecla J."
+      "desc": "Con un taxi puedes hacer carreras de pasajeros pulsando la tecla J.",
+      "aspecto": "Una berlina de cuatro puertas, blanca, con una franja verde en diagonal en las puertas delanteras y un cartel luminoso en el techo: verde si va libre. Dentro, funda de bolitas en el asiento."
     },
     {
       "id": "taxi_electrico",
@@ -264,7 +282,8 @@
       "electrico": true,
       "solo_sin_conexion": true,
       "trabajo": "taxi",
-      "desc": "Un taxi eléctrico: arranca con fuerza y casi no se oye. Como con cualquier taxi, con la tecla J haces carreras de pasajeros. Se alquila en las paradas de taxis."
+      "desc": "Un taxi eléctrico: arranca con fuerza y casi no se oye. Como con cualquier taxi, con la tecla J haces carreras de pasajeros. Se alquila en las paradas de taxis.",
+      "aspecto": "Un taxi redondeado, sin parrilla y sin tubo de escape. Es blanco con la franja verde de los taxis, lleva el cartel luminoso en el techo y un enchufe dibujado en la puerta de atrás."
     },
     {
       "id": "patrulla",
@@ -278,7 +297,8 @@
       "valor": 0,
       "trabajo": "vigilante",
       "sirena": "sirena",
-      "desc": "Un coche de policía. Robarlo no pasa desapercibido. Con J persigues sospechosos."
+      "desc": "Un coche de policía. Robarlo no pasa desapercibido. Con J persigues sospechosos.",
+      "aspecto": "Una berlina robusta, azul oscura con las puertas blancas y la palabra Policía en letras grandes. Lleva un puente de luces azules en el techo, una defensa negra delante y una antena larga atrás."
     },
     {
       "id": "descapotable",
@@ -291,7 +311,8 @@
       "tono": 1.25,
       "valor": 1800,
       "precio": 9500,
-      "desc": "Para pasear por la playa con el viento en la cara."
+      "desc": "Para pasear por la playa con el viento en la cara.",
+      "aspecto": "Un coche pequeño de dos puertas y sin techo, con una capota de lona que se pliega tras los asientos. Suele ser azul turquesa o crema, con la tapicería blanca y mucho cromo redondeado."
     },
     {
       "id": "coche_electrico",
@@ -307,7 +328,8 @@
       "deposito": 75,
       "electrico": true,
       "solo_sin_conexion": true,
-      "desc": "La berlina eléctrica de la casa Voltio, para cinco: arranca con fuerza, no ruge, solo zumba, y la gente casi no la oye llegar. La batería se carga en el punto de carga de las gasolineras o, durmiendo, en el garaje de casa."
+      "desc": "La berlina eléctrica de la casa Voltio, para cinco: arranca con fuerza, no ruge, solo zumba, y la gente casi no la oye llegar. La batería se carga en el punto de carga de las gasolineras o, durmiendo, en el garaje de casa.",
+      "aspecto": "Una berlina lisa como un canto rodado, de cinco plazas, sin parrilla y con los tiradores escondidos en las puertas. Suele ser blanco perla o gris azulado, con una barra de luz de lado a lado."
     },
     {
       "id": "pickup",
@@ -320,7 +342,8 @@
       "tono": 1.1,
       "valor": 900,
       "precio": 6000,
-      "desc": "La camioneta de campo: resistente y sin pretensiones."
+      "desc": "La camioneta de campo: resistente y sin pretensiones.",
+      "aspecto": "Una camioneta de cabina corta y caja abierta detrás, alta, con ruedas gruesas y un gancho de remolque. Suele ser marrón o verde apagado, con arañazos en la caja y alguna brizna de paja."
     },
     {
       "id": "limusina",
@@ -333,7 +356,8 @@
       "tono": 0.8,
       "valor": 5000,
       "precio": 40000,
-      "desc": "Larguísima, pesada y con minibar."
+      "desc": "Larguísima, pesada y con minibar.",
+      "aspecto": "Larguísima, de más de ocho metros y seis ventanillas por lado, con los cristales oscuros. Es negra y brilla como un piano. Lleva dos banderines en el morro y una luz tenue en el suelo de cada puerta."
     },
     {
       "id": "autobus",
@@ -347,7 +371,8 @@
       "valor": 0,
       "claxon": "claxon_camion",
       "trabajo": "autobus",
-      "desc": "Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan."
+      "desc": "Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan.",
+      "aspecto": "Un autobús de doce metros, cuadrado y con grandes cristaleras, dos puertas de fuelle y el número de línea encendido sobre el parabrisas. Es amarillo por abajo y blanco por arriba, con anuncios en los costados."
     },
     {
       "id": "autobus_electrico",
@@ -364,7 +389,8 @@
       "electrico": true,
       "solo_sin_conexion": true,
       "trabajo": "autobus",
-      "desc": "El autobús de la línea, pero eléctrico: suave al arrancar y casi sin ruido. Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan. Se coge en las estaciones de autobuses."
+      "desc": "El autobús de la línea, pero eléctrico: suave al arrancar y casi sin ruido. Con la tecla J haces la línea: cinco paradas, cuanto más puntual, mejor te pagan. Se coge en las estaciones de autobuses.",
+      "aspecto": "Un autobús de doce metros, de esquinas redondeadas, con el suelo bajo y un bulto en el techo para las baterías. Es blanco y verde agua, con el número de línea en luces blancas y un enchufe pintado atrás."
     },
     {
       "id": "ambulancia",
@@ -378,7 +404,8 @@
       "valor": 0,
       "trabajo": "ambulancia",
       "sirena": "sirena_ambulancia",
-      "desc": "Con la tecla J recoges heridos y los llevas al hospital contrarreloj."
+      "desc": "Con la tecla J recoges heridos y los llevas al hospital contrarreloj.",
+      "aspecto": "Una furgoneta de techo alto, blanca, con una franja naranja a cuadros por todo el costado y una cruz en las puertas de atrás. Lleva luces naranjas y azules en las cuatro esquinas del techo."
     },
     {
       "id": "bomberos",
@@ -393,6 +420,7 @@
       "claxon": "claxon_camion",
       "sirena": "sirena_bomberos",
       "desc": "Enorme, rojo y con sirena. Con la tecla J acudes a apagar incendios, y con la X abres la manguera.",
+      "aspecto": "Un camión rojo de casi nueve metros, con doble cabina, persianas metálicas en los costados y una escalera plegada en el techo. Lleva el parachoques blanco, una campana cromada delante y dos luces azules.",
       "trabajo": "bomberos"
     },
     {
@@ -406,7 +434,8 @@
       "tono": 0.8,
       "valor": 700,
       "precio": 3500,
-      "desc": "Cuatro ruedas gordas para la playa y el campo."
+      "desc": "Cuatro ruedas gordas para la playa y el campo.",
+      "aspecto": "Cuatro ruedas gordas de tacos, un asiento como de moto y un manillar ancho, todo al aire. Suele ser rojo, con parrillas negras de carga delante y detrás y los guardabarros muy abiertos, como pinzas."
     },
     {
       "id": "cross",
@@ -420,6 +449,7 @@
       "valor": 1100,
       "precio": 5500,
       "desc": "La moto más rápida. Un golpe serio y se acabó.",
+      "aspecto": "Alta y delgada, con el asiento recto, ruedas de tacos y mucho hueco entre la rueda y el guardabarros. No lleva faro ni matrícula. Suele ser verde y blanca, con un número en una placa delante.",
       "trabajo": "paqueteria"
     },
     {
@@ -433,7 +463,40 @@
       "tono": 1.0,
       "valor": 900,
       "claxon": "claxon_camion",
-      "desc": "Lento como él solo, pero pasa por encima de lo que sea."
+      "desc": "Lento como él solo, pero pasa por encima de lo que sea.",
+      "aspecto": "Dos ruedas enormes detrás, más altas que una persona, y dos pequeñas delante, con un morro estrecho y una cabina de cristal. Suele ser verde, con las llantas amarillas, un tubo de escape vertical y tierra seca por todas partes."
+    },
+    {
+      "id": "patrulla_moto",
+      "nombre": "Moto de la policía",
+      "vel_max": 37,
+      "acel": 12.5,
+      "freno": 17,
+      "salud": 80,
+      "motor": "motor_moto",
+      "tono": 0.95,
+      "valor": 0,
+      "trabajo": "vigilante",
+      "sirena": "sirena",
+      "solo_sin_conexion": true,
+      "desc": "La moto de las patrullas de algunos pueblos, con sirena y dos agentes. Robarla no pasa desapercibido. Con J persigues sospechosos.",
+      "aspecto": "Una moto grande y robusta, azul oscura con franjas blancas y la palabra Policía en el depósito. Lleva una pantalla alta contra el viento, una luz azul en un mástil corto detrás del asiento y un baúl a cada lado."
+    },
+    {
+      "id": "patrulla_quad",
+      "nombre": "Cuatrimoto de la policía",
+      "vel_max": 29,
+      "acel": 9.5,
+      "freno": 14,
+      "salud": 100,
+      "motor": "motor_moto",
+      "tono": 0.75,
+      "valor": 0,
+      "trabajo": "vigilante",
+      "sirena": "sirena",
+      "solo_sin_conexion": true,
+      "desc": "El cuatrimoto de las patrullas del campo, con sirena y dos agentes. Robarlo no pasa desapercibido. Con J persigues sospechosos.",
+      "aspecto": "Un cuatrimoto alto, de ruedas gordas de tacos, azul oscuro con los guardabarros blancos y la palabra Policía en el morro. Lleva una barra con dos luces azules delante del manillar, asiento largo para dos y una parrilla de carga detrás."
     },
     {
       "id": "furgon_asalto",
@@ -447,7 +510,8 @@
       "valor": 0,
       "claxon": "claxon_camion",
       "sirena": "sirena",
-      "desc": "El furgón oscuro de la unidad de asalto de la policía. Solo sale con el nivel de búsqueda más alto, y dentro vienen tres agentes con fusil."
+      "desc": "El furgón oscuro de la unidad de asalto de la policía. Solo sale con el nivel de búsqueda más alto, y dentro vienen tres agentes con fusil.",
+      "aspecto": "Un furgón alto y ancho, de color gris casi negro y sin brillo, con rejas en los cristales y una pala de hierro delante. Solo lleva un rayo blanco pequeño en la puerta y luces azules escondidas en la parrilla."
     },
     {
       "id": "blindado",
@@ -460,7 +524,8 @@
       "tono": 1.2,
       "valor": 0,
       "claxon": "claxon_camion",
-      "desc": "Transporta el dinero de los bancos. Si lo revientas, suelta una fortuna, y toda la policía irá a por ti."
+      "desc": "Transporta el dinero de los bancos. Si lo revientas, suelta una fortuna, y toda la policía irá a por ti.",
+      "aspecto": "Una caja de acero con ruedas dobles, gris y verde, de paredes lisas y ventanillas muy pequeñas de cristal grueso. Lleva troneras redondas en los costados, una puerta trasera sin tirador y una luz giratoria en el techo."
     },
     {
       "id": "lancha",
@@ -475,6 +540,7 @@
       "valor": 0,
       "precio": 3000,
       "desc": "Una lancha sencilla para moverse por la bahía.",
+      "aspecto": "Una lancha de goma de cuatro metros, con dos flotadores gruesos que se juntan en la proa y un motor fueraborda. Suele ser gris, con un cabo blanco alrededor y dos tablas por asiento.",
       "trabajo": "mensajeria"
     },
     {
@@ -490,6 +556,7 @@
       "valor": 0,
       "precio": 6000,
       "desc": "Rápida y muy ágil, pero frágil.",
+      "aspecto": "Un casco corto y puntiagudo, con un asiento de moto y un manillar encima. Suele ser blanca y fucsia, con una alfombrilla de goma atrás para poner los pies.",
       "trabajo": "mensajeria"
     },
     {
@@ -505,6 +572,7 @@
       "valor": 0,
       "precio": 9000,
       "desc": "Lento y robusto. Un barco de trabajo de toda la vida.",
+      "aspecto": "Un barco de madera de doce metros, panzudo, con la proa alta y una caseta blanca a popa. El casco es azul con una raya blanca, y sobre la cubierta hay redes, boyas naranjas y una grúa pequeña.",
       "trabajo": "mensajeria"
     },
     {
@@ -520,6 +588,7 @@
       "valor": 0,
       "precio": 18000,
       "desc": "La embarcación más veloz del Mar de Poniente.",
+      "aspecto": "Larga y estrecha como una flecha, de nueve metros, con la proa levantada, dos motores fuera y un parabrisas bajo. Suele ser blanca con llamas azules y un pez espada pintado en cada costado.",
       "trabajo": "mensajeria"
     },
     {
@@ -535,7 +604,8 @@
       "tono": 0.7,
       "valor": 0,
       "precio": 14000,
-      "desc": "Un velero tranquilo con motor auxiliar. Para pescar sin prisa."
+      "desc": "Un velero tranquilo con motor auxiliar. Para pescar sin prisa.",
+      "aspecto": "Un velero blanco de un solo palo y diez metros, de casco fino, con la cubierta de madera clara y una rueda de timón a popa. Las velas son color crema y la funda, azul marino."
     },
     {
       "id": "yate",
@@ -549,7 +619,8 @@
       "tono": 1.3,
       "valor": 0,
       "precio": 90000,
-      "desc": "Veinte metros de lujo flotante. Solo para quien ya lo tiene todo."
+      "desc": "Veinte metros de lujo flotante. Solo para quien ya lo tiene todo.",
+      "aspecto": "Veinte metros de casco blanco en tres pisos, con cristales negros corridos, una terraza a popa y barandillas de acero. Arriba lleva antenas y una tumbona, y atrás, una pasarela que se despliega sola."
     },
     {
       "id": "helicoptero",
@@ -563,7 +634,8 @@
       "tono": 1.0,
       "valor": 0,
       "precio": 120000,
-      "desc": "Vuela por encima de edificios y tráfico. Se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."
+      "desc": "Vuela por encima de edificios y tráfico. Se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad.",
+      "aspecto": "Una burbuja de cristal con cuatro plazas, una cola larga y fina y tres palas en el techo. Suele ser verde brillante con la panza blanca, y se apoya en dos patines de tubo."
     },
     {
       "id": "avioneta",
@@ -577,7 +649,8 @@
       "tono": 1.0,
       "valor": 0,
       "precio": 95000,
-      "desc": "Más rápida que el helicóptero y más barata. Vuela por encima de edificios y tráfico, se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad."
+      "desc": "Más rápida que el helicóptero y más barata. Vuela por encima de edificios y tráfico, se pilota a mano y solo aterriza en suelo despejado. Con Intro en un helipuerto vuelas a otra localidad.",
+      "aspecto": "Una avioneta de hélice, con las alas por encima de la cabina y tres ruedas fijas con carenas. Mide unos ocho metros, es blanca con una franja azul y tiene las puntas de las alas pintadas de rojo."
     },
     {
       "id": "bici",
@@ -593,6 +666,7 @@
       "precio": 150,
       "claxon": "claxon_bici",
       "desc": "Silenciosa, lenta y ecológica. No necesita llave.",
+      "aspecto": "Una bicicleta de paseo, de cuadro bajo, con cesta de mimbre delante, guardabarros y timbre. Suele ser verde menta o roja, con el sillín de cuero gastado.",
       "trabajo": "paqueteria"
     },
     {
@@ -607,6 +681,7 @@
       "valor": 250,
       "precio": 1200,
       "desc": "El ciclomotor de los repartidores.",
+      "aspecto": "Pequeño y redondo, con el suelo plano para los pies, un escudo delante y ruedas chicas. Suele ser amarillo, con el asiento negro y un baúl de reparto detrás.",
       "trabajo": "paqueteria"
     },
     {
@@ -620,7 +695,8 @@
       "tono": 0.65,
       "valor": 1400,
       "precio": 7000,
-      "desc": "Ligero y rápido, ideal para la playa y el campo."
+      "desc": "Ligero y rápido, ideal para la playa y el campo.",
+      "aspecto": "Una jaula de tubos con cuatro ruedas anchas, dos asientos de cubo y nada de puertas ni cristales. El motor va atrás, al aire. Suele ser naranja, con una banderita en una varilla."
     },
     {
       "id": "carreras",
@@ -633,7 +709,8 @@
       "tono": 1.35,
       "valor": 20000,
       "precio": 150000,
-      "desc": "Un coche de carreras de verdad. Lo más rápido que rueda, y lo más frágil."
+      "desc": "Un coche de carreras de verdad. Lo más rápido que rueda, y lo más frágil.",
+      "aspecto": "Un monoplaza largo y muy bajo, con las ruedas por fuera, un alerón delante y otro detrás y un solo hueco para quien conduce. Es rojo, con el número siete en blanco y un rayo en el morro."
     },
     {
       "id": "monster",
@@ -647,7 +724,8 @@
       "valor": 6000,
       "precio": 30000,
       "claxon": "claxon_camion",
-      "desc": "Ruedas de dos metros. Pasa por encima de casi todo."
+      "desc": "Ruedas de dos metros. Pasa por encima de casi todo.",
+      "aspecto": "Una camioneta subida a cuatro ruedas de dos metros, con los amortiguadores y los tubos a la vista. Hay que trepar para entrar. Es morada, con fauces y colmillos pintados en el morro."
     },
     {
       "id": "caravana",
@@ -660,7 +738,8 @@
       "tono": 0.9,
       "valor": 3000,
       "precio": 22000,
-      "desc": "Una casa con ruedas. Lenta, pero muy resistente."
+      "desc": "Una casa con ruedas. Lenta, pero muy resistente.",
+      "aspecto": "Una casa blanca con ruedas, de siete metros, con un dormitorio que sobresale por encima de la cabina, ventanas con cortinas y un toldo enrollado al costado. Lleva una raya marrón ondulada y dos bicicletas atrás."
     },
     {
       "id": "grua",
@@ -674,6 +753,7 @@
       "valor": 1500,
       "claxon": "claxon_camion",
       "desc": "La grúa que se lleva los coches mal aparcados. Con la tecla J haces el servicio.",
+      "aspecto": "Un camión corto con una plataforma inclinable detrás y un brazo con gancho y cadenas. Es amarillo, con franjas rojas y blancas en la trasera, el escudo de la ciudad en la puerta y dos luces naranjas.",
       "trabajo": "grua"
     },
     {
@@ -687,7 +767,8 @@
       "tono": 0.75,
       "valor": 1200,
       "trabajo": "funebre",
-      "desc": "Nadie tiene prisa cuando va en uno de estos."
+      "desc": "Nadie tiene prisa cuando va en uno de estos.",
+      "aspecto": "Un coche negro, larguísimo y solemne, con la parte de atrás acristalada y cortinas grises recogidas. Lleva rieles cromados en el techo para las coronas y no tiene ni una mota de polvo."
     },
     {
       "id": "heladero",
@@ -701,7 +782,8 @@
       "valor": 800,
       "claxon": "claxon_helados",
       "trabajo": "helados",
-      "desc": "Con la tecla J haces la ruta del heladero. El claxon es una musiquilla."
+      "desc": "Con la tecla J haces la ruta del heladero. El claxon es una musiquilla.",
+      "aspecto": "Una furgoneta rosa y crema, con una ventana grande y un mostrador al costado bajo un toldo a rayas. En el techo lleva un cucurucho gigante de plástico, con dos bolas, y altavoces a los lados."
     },
     {
       "id": "remolcador",
@@ -716,7 +798,8 @@
       "valor": 0,
       "precio": 20000,
       "trabajo": "mensajeria",
-      "desc": "Un tanque flotante. Lento e indestructible."
+      "desc": "Un tanque flotante. Lento e indestructible.",
+      "aspecto": "Un barco corto, ancho y muy alto de proa, rodeado de neumáticos viejos que le sirven de defensas. El casco es negro, la caseta roja y blanca, y detrás tiene un gancho enorme para el cabo."
     },
     {
       "id": "catamaran",
@@ -731,7 +814,8 @@
       "valor": 0,
       "precio": 45000,
       "trabajo": "mensajeria",
-      "desc": "Rápido, estable y elegante."
+      "desc": "Rápido, estable y elegante.",
+      "aspecto": "Dos cascos blancos y finos unidos por una plataforma ancha, con una red tensa en la proa y un palo muy alto. Las velas son blancas con una franja turquesa."
     },
     {
       "id": "ferro_regional",

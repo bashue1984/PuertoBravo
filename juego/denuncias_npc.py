@@ -2,6 +2,7 @@
 import math
 import uuid
 
+from . import traje_sigilo_estado as TS
 from . import justicia_npc as J, equipo_especial as E, trucos_armas as A
 from .entidades import Persona
 from .i18n import tr
@@ -56,7 +57,7 @@ def _agente_valido(p, q, c=None):
 
 def observar(p, autor, victima, puntos, tipo, evento=None, testigo=None):
     """Sólo desde el hecho real validado por combate; no mueve ni castiga a nadie."""
-    if (not J.local(p) or not (autor is p.j or isinstance(autor, Persona))
+    if (not J.local(p) or TS.activo(p, autor) or not (autor is p.j or isinstance(autor, Persona))
             or not J._actual(p, autor) or not J._actual(p, victima, muerto=True)):
         return
     token = str(evento if evento is not None else J.evento_actual(p) or uuid.uuid4().hex)
@@ -157,6 +158,7 @@ def _crear(p, denunciante, acusado, hecho=None, falsa=False):
                 d["casos"].remove(viejo)
                 if len(d["casos"]) <= MAX_CASOS:
                     break
+    p.sis.socorro.expediente(c)
     return c
 
 
@@ -235,9 +237,11 @@ def _resolver_caso(p, c, agente):
                 return False
             c["estado"] = "confirmada"
             p.decir(tr("La policía confirma la denuncia contra {nombre} con un testimonio del hecho real.").format(nombre=c["nombre_acusado"]))
+        p.sis.socorro.expediente(c)
         return True
     if c["inventada"] and set(c["declaraciones"]) & set(c["coartadas"]):
         c["estado"] = "falsa_demostrada"
+        p.sis.socorro.expediente(c)
         p.decir(tr("La coartada exculpa a {nombre}. La policía demuestra que la denuncia era inventada.").format(nombre=c["nombre_acusado"]))
         _sancionar(p, c)
         if c.get("detencion"):
@@ -330,6 +334,7 @@ def paso(p, dt):
         desde = detencion["hora"] if detencion else c["hora"]
         if _pendiente(c) and _ahora(p)-desde >= (2880 if detencion else 180):
             c["estado"] = "sin_pruebas"
+            p.sis.socorro.expediente(c)
             if c.get("detencion"):
                 from . import justicia_npc_custodia as C
                 C.revisar_detencion(p, c["id"])

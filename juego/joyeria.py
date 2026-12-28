@@ -25,6 +25,7 @@ Todo es igual para protagonistas hombres y mujeres: cualquier pieza se regala a 
 En un servidor en línea no hay joyería: el dinero lo arbitra el servidor. Los números, las frases, los materiales y las
 piezas están en data/datos/joyeria.json, editables con el editor de mods.
 """
+from . import pacifismo
 import random
 
 from . import contenido
@@ -771,7 +772,8 @@ def preparar_atraco(p, l, m):
         return
     s = nivel_seguridad(p, l)
     guardias = AJ.entero("guardias_s%d" % s)
-    busqueda = max(1, min(5, AJ.entero("busqueda_s%d" % s)))
+    alarma = p.sis.alarma_golpes                                 # con más botín, más piezas y más búsqueda (alarma_golpes.py)
+    busqueda = max(1, min(5, AJ.entero("busqueda_s%d" % s) + alarma.nivel_mas(TIPO)))
     for paso in m.get("pasos", []):
         if paso.get("tipo") == "eliminar" and paso.get("enemigos"):
             for g in paso["enemigos"]:
@@ -784,7 +786,7 @@ def preparar_atraco(p, l, m):
     r = m.setdefault("recompensa", {})
     r["dinero"] = int(int(r.get("dinero", 0)) * AJ("atraco_caja_pct") / 100.0)
     antes = m.get("al_completar")
-    n = AJ.entero("piezas_s%d" % s)
+    n = int(round(AJ.entero("piezas_s%d" % s) * alarma.factor_botin(TIPO)))
 
     def hecho():
         if callable(antes):
@@ -828,6 +830,8 @@ def precio_perista(p, pz, l=None):
 
 def vender_perista(p, l, uid, rng=random):
     """Vendes una pieza robada en la casa de empeños. Puede acabar en una investigación por receptación."""
+    if pacifismo.avisar(p):
+        return 0
     d = estado(p)
     pz = next((x for x in d["piezas"] if x.get("uid") == uid and x.get("robada")), None)
     if pz is None:

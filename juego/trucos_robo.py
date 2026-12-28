@@ -9,7 +9,7 @@ from .i18n import tr
 from .trucos_ajustes import AJ
 from . import mochila, espiritu_estado as espiritu, seleccion_robo
 from . import defensa_propia
-from . import trucos_contacto
+from . import trucos_contacto, pacifismo
 
 
 def local(p):
@@ -105,7 +105,7 @@ def _bolsillo(p, q):
 
 def _tomar(p, q, manual=False):
     """Se vacía y marca antes de cualquier callback que pueda volver a dañarlo."""
-    if NE.estate(p, q):
+    if pacifismo.activo(p) or NE.estate(p, q):
         return False
     if not local(p) or espiritu.observador(p):
         return False
@@ -256,6 +256,8 @@ def guantera(p, v):
 
 def vehiculo(p, v, manual=False):
     """No vende ni valora el vehículo; usa su guantera, sacas y personas reales."""
+    if pacifismo.activo(p):
+        return False
     if not local(p) or espiritu.observador(p) or not vehiculo_presente(p, v) or p.sis.rutinas_vehiculos.protegido(v):
         return False
     v.tr_vehiculo_registrado = True
@@ -268,8 +270,10 @@ def vehiculo(p, v, manual=False):
             p.moc_soltar(v.x, v.y, ident, True)
         objetos += 1
     dinero = 0
-    if v.modelo["id"] == "blindado" and not v.tag and not getattr(v, "tr_sacas_tomadas", False):
+    if (v.modelo["id"] == "blindado" and not v.tag and not getattr(v, "tr_sacas_tomadas", False)
+            and getattr(v, "fb_sacas", None) != 0):
         v.tr_sacas_tomadas = True
+        v.fb_sacas = 0
         dinero = random.randint(3000, 6000)           # las mismas sacas que soltaría al explotar
         p.hon_negro(dinero)
         p.dar_dinero(dinero)

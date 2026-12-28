@@ -26,7 +26,14 @@ data/datos/policia_golpes.json, sección suplantacion, editables con el editor d
 import math
 import random
 
-from . import contenido
+from . import traje_sigilo_estado as TS
+from .charla import ficha
+from .entidades import Persona
+from .entidades import Objeto
+from .menus import Menu, Opcion
+from .crimen_memoria import huecos
+from . import contenido, retransmisiones
+from . import pacifismo, placas_recuperadas as PR
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -103,7 +110,6 @@ def placa_activa(p):
 
 
 def _huecos(texto, g, **kw):
-    from .crimen_memoria import huecos
     return quien_es(huecos(texto, g, **kw))
 
 
@@ -143,6 +149,8 @@ class Suplantacion:
         self._sup_placa(dt)
 
     def _sup_disfraz(self, dt):
+        if retransmisiones.fuera_de_vista(self):
+            return
         rt = self._sup_rt()
         if not self.sup_disfraz_puesto():
             rt["sospecha"], rt["avisado"] = 0.0, False
@@ -229,17 +237,20 @@ class Suplantacion:
     def sup_tiene_placa(self):
         return placa_activa(self) and bool(self.sup().get("placa"))
 
-    def sup_policia_muerto(self, p):
-        """Desde combate.danar_persona: ha caído un agente por tu mano. A veces lleva la placa encima."""
+    def sup_placa_activa(self):
+        return placa_activa(self)
+
+    def sup_policia_muerto(self, p, culpa=None):
+        """Desde combate.danar_persona: ha caído un agente. A veces lleva la placa encima."""
         if not placa_activa(self) or random.random() * 100 >= AJ("placa_prob"):
             return None
-        from .charla import ficha
-        from .entidades import Objeto
         f = ficha(p)
         g = f.get("genero", "h")
         agente = f"{f.get('nombre', '')} {f.get('apellido', '')}".strip()
         o = Objeto(TIPO_PLACA, _huecos(tr("Placa de {h:el agente|la agente} {agente}"), g, agente=agente), p.x, p.y)
-        o.tag = {"agente": agente, "g": g}
+        if culpa is None:
+            culpa = getattr(p, "_causa_baja_jugador", False)
+        o.tag = {"agente": agente, "g": g, "culpa": bool(culpa)}
         self.objetos.append(o)
         rt = self._sup_rt()
         if not rt["dicho_cuerpo"]:
@@ -249,6 +260,9 @@ class Suplantacion:
 
     def sup_coger_placa(self, o):
         """partida.recoger: coges la placa del cuerpo."""
+        if getattr(o, "_placa_recogida", False):
+            return
+        o._placa_recogida = True
         tag = o.tag if isinstance(o.tag, dict) else {}
         st = self.sup()
         ahora = C.ahora(self)
@@ -258,14 +272,24 @@ class Suplantacion:
             descubre = min(descubre, float(antes.get("descubre", descubre)))
         st["placa"] = {"agente": tag.get("agente", ""), "g": tag.get("g", "h"), "descubre": descubre, "descubierta": bool(antes.get("descubierta"))}
         self.son("recoger", cat="interfaz")
+        pl = st["placa"]
+        pl["cantidad"] = antes.get("cantidad", 1) + 1 if antes else 1
+        pl["hallada"] = not tag.get("culpa") and (not antes or PR.encontrada(antes)) and not st.get("caza")
+        if PR.encontrada(pl):
+            self.j.stats["placas_encontradas"] = self.j.stats.get("placas_encontradas", 0) + 1
+            self.decir(tr("Has encontrado una placa. Puedes devolverla a la policía sin cargos."), True)
+            return
         self.j.stats["placas_robadas"] = self.j.stats.get("placas_robadas", 0) + 1
         self.decir(_huecos(AJ.frase("frases_placa_coger"), st["placa"]["g"], agente=st["placa"]["agente"]), True)
 
     def _sup_placa(self, dt):
+        PR.mostrador_npc(self, dt)
         st = self.sup()
         pl = st.get("placa")
         ahora = C.ahora(self)
-        if pl and placa_activa(self) and not pl.get("descubierta") and ahora >= float(pl.get("descubre", 0)):
+        if PR.encontrada(pl):
+            PR.buscar(self, pl, dt)
+        elif pl and placa_activa(self) and not pl.get("descubierta") and ahora >= float(pl.get("descubre", 0)):
             self.sup_descubrir()
         if st.get("caza"):
             if ahora >= float(st.get("caza_hasta", 0)) or not placa_activa(self):
@@ -286,7 +310,7 @@ class Suplantacion:
         """Se sabe que el dueño o la dueña de la placa está muerto y que la llevas tú: búsqueda especial."""
         st = self.sup()
         pl = st.get("placa")
-        if not pl or pl.get("descubierta"):
+        if not pl or pl.get("descubierta") or PR.encontrada(pl) or TS.activo(self):
             return
         pl["descubierta"] = True
         g = self.sup_busqueda_grado()
@@ -303,7 +327,7 @@ class Suplantacion:
 
     def _sup_caza(self, dt):
         """La búsqueda especial: no baja del nivel que toca, no se deja despistar, y manda unidades de intervención y controles."""
-        if self.cfg["sin_policia"] or not self.pol_local() or not self.mundo.policia:
+        if self.cfg["sin_policia"] or not self.pol_local() or not self.mundo.policia or TS.activo(self):
             return
         from .combate import UMBRAL
         g = self.sup_busqueda_grado()
@@ -375,6 +399,8 @@ class Suplantacion:
     def _sup_usada(self):
         """Cada vez que la usas, alguien puede fijarse: se sabe antes que su dueño está muerto."""
         pl = self.sup().get("placa")
+        if pl:
+            pl["hallada"] = False
         if not pl or pl.get("descubierta") or random.random() * 100 >= AJ("uso_visto"):
             return
         pl["descubre"] = min(float(pl.get("descubre", 0)), C.ahora(self) + AJ("visto_minutos"))
@@ -401,7 +427,6 @@ class Suplantacion:
         agente, civil, coche = self._sup_cerca()
         if agente is None and civil is None and coche is None:
             return False
-        from .menus import Menu, Opcion
         app = self.app
         pl = self.sup()["placa"]
         ops = []
@@ -411,13 +436,18 @@ class Suplantacion:
                 app.cerrar(m)
                 f(*a)
             return g
-        if agente is not None:
+        if PR.libre(self, pl) and PR.cerca(self, agente):
+            ops.append(PR.opcion(self, agente, pl, lambda: app.cerrar(m)))
+        pacifico = pacifismo.activo(self)
+        if pacifico and not ops:
+            return False
+        if agente is not None and not pacifico:
             ops.append(Opcion(tr("Enseñarle la placa a {q}").format(q=agente.nombre), hacer(self.sup_placa_a_policia, agente),
                               ayuda=tr("Un agente de verdad conoce a los suyos: te reconocerá, y es un delito.")))
-        if coche is not None:
+        if coche is not None and not pacifico:
             ops.append(Opcion(tr("Requisar {v}: «Policía, necesito su vehículo»").format(v=coche.nombre), hacer(self.sup_requisar, coche),
                               ayuda=tr("Si se lo cree, se baja y te deja el vehículo sin que sea un robo con violencia. A veces duda, se va y llama a la policía.")))
-        if civil is not None:
+        if civil is not None and not pacifico:
             ops.append(Opcion(tr("Pedirle que te deje pasar"), hacer(self.sup_paso, civil),
                               ayuda=tr("Se aparta, si se lo cree.")))
             ops.append(Opcion(tr("Sacarle información"), hacer(self.sup_info, civil),
@@ -434,7 +464,6 @@ class Suplantacion:
         return True
 
     def _sup_quien(self, persona):
-        from .charla import ficha
         g = ficha(persona).get("genero", "h")
         return g, AJ.frase("quien_m" if g == "m" else "quien_h")
 
@@ -449,10 +478,10 @@ class Suplantacion:
         return ""
 
     def sup_requisar(self, v):
+        if pacifismo.avisar(self):
+            return False
         if v.muerto or not v.ocupado:
             return False
-        from .entidades import Persona
-        from .charla import ficha
         q = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
         g = ficha(q).get("genero", "h")
         if g == "m":
@@ -475,6 +504,8 @@ class Suplantacion:
         return True
 
     def sup_paso(self, civil):
+        if pacifismo.avisar(self):
+            return False
         g, quien = self._sup_quien(civil)
         if self._sup_duda():
             self.son("go_sospecha", cat="interfaz", tono=0.7)
@@ -491,6 +522,8 @@ class Suplantacion:
         self._sup_usada()
 
     def sup_info(self, civil):
+        if pacifismo.avisar(self):
+            return False
         g, quien = self._sup_quien(civil)
         if self._sup_duda():
             self.son("go_sospecha", cat="interfaz", tono=0.7)
@@ -508,9 +541,11 @@ class Suplantacion:
         self._sup_usada()
 
     def sup_placa_a_policia(self, agente):
-        from .charla import ficha
+        if pacifismo.avisar(self):
+            return False
         g = ficha(agente).get("genero", "h")
         pl = self.sup().get("placa") or {}
+        pl["hallada"] = False
         self.son("go_descubierto", cat="interfaz")
         self.decir(_huecos(AJ.frase("frases_policia_reconoce"), g, agente=pl.get("agente", "")), True)
         if AJ("placa_puntos") > 0:
@@ -532,6 +567,9 @@ def opciones_movil(p, Opcion, refrescar=None):
     texto = _huecos(tr("Tirar la placa de {h:el agente|la agente} {agente}"), pl.get("g", "h"), agente=pl.get("agente", ""))
     ayuda = tr("Te deshaces de ella. Si ya te buscan por ella, la búsqueda especial se afloja; la de siempre sigue.") if p.sup_caza_activa() else \
         tr("Te deshaces de ella antes de que se descubra que su dueño o su dueña está muerto.")
+    if PR.encontrada(pl):
+        texto = tr("Tirar las placas encontradas ({n})").format(n=pl["cantidad"])
+        ayuda = tr("Puedes devolverlas sin cargos. Pulsa Intro junto a un agente para entregarlas.")
     return [Opcion(texto, tirar, ayuda=ayuda)]
 
 

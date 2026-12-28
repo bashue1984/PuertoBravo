@@ -150,6 +150,19 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertTrue(self.elegir("Exit")["salir"])
 
+    def test_menu_personal_de_prision(self):
+        from juego import menus_justicia
+        from types import SimpleNamespace
+        self.empezar()
+        eventos = []
+        menu = SimpleNamespace(tecla=eventos.append)
+        acciones = menus_justicia.opciones_personales(self.original.app.partida, lambda: menu)
+        for opcion in acciones[:2]:
+            opcion.accion()
+        self.assertEqual([e.key for e in eventos], [ord("m"), ord("m")])
+        self.assertTrue(eventos[1].mod)
+        self.assertTrue(all(e.nueva_pulsacion for e in eventos))
+
     def test_infancia(self):
         self.elegir("New game from birth")
         self.elegir("Dani Roca")

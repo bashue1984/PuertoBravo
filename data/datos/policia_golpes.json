@@ -377,5 +377,106 @@
         "una chica"
       ]
     }
+  ],
+  "alarma_golpes": [
+    {
+      "id": "general",
+      "margen_local": 60,
+      "margen_guardia": 50,
+      "margen_grande": 40,
+      "margen_minimo": 5,
+      "redondo_desde": 90,
+      "redondo_pct": 45,
+      "redondo_nivel": 2,
+      "tiro": 6,
+      "tiros_tope": 45,
+      "herido": 25,
+      "heridos_tope": 50,
+      "testigo": 7,
+      "testigos_tope": 35,
+      "agente": 60,
+      "alarma_antes": 30,
+      "lento_cada": 3,
+      "lento_tope": 25,
+      "apagon": 30,
+      "noche": 10,
+      "testigos_metros": 25,
+      "agentes_metros": 70,
+      "tiempo_libre": 75,
+      "ruido_segundos": 60,
+      "noche_desde": 0,
+      "noche_hasta": 6,
+      "sin_margen_alarma": 6,
+      "sin_margen_llegan": 12,
+      "sin_margen_patrulla": 1.5,
+      "botin_alto": 160,
+      "botin_muy_alto": 250,
+      "nivel_alto": 0,
+      "nivel_muy_alto": 1,
+      "nivel_grande_alto": 1,
+      "nivel_grande_muy_alto": 1,
+      "despiste_alto": 15,
+      "despiste_muy_alto": 35,
+      "despiste_grande_alto": 40,
+      "despiste_grande_muy_alto": 90,
+      "tipos_grandes": [
+        "banco",
+        "casino",
+        "joyeria"
+      ],
+      "frases_limpio": [
+        "Trabajo limpio: sin ruido, sin testigos y sin entretenerte. Tardarán en dar el aviso.",
+        "Nadie ha oído nada ni ha visto nada. La llamada a la policía tardará."
+      ],
+      "frases_regular": [
+        "Tienes algo de margen, pero podía ser más: {motivos}.",
+        "Alguien acabará llamando antes de lo que te gustaría: {motivos}."
+      ],
+      "frases_ya": [
+        "La policía viene ya, sin margen: {motivos}.",
+        "Ni un minuto de ventaja: {motivos}."
+      ],
+      "frases_nadie": [
+        "Un golpe redondo: ni ruido ni testigos. Nadie ha llamado a la policía.",
+        "Ha salido redondo. Cuando se den cuenta, estarás muy lejos: nadie da el aviso."
+      ],
+      "frases_salta": [
+        "Se acabó el margen: han dado el aviso y la policía viene a por ti.",
+        "Ya han llamado. La policía sale a buscarte."
+      ],
+      "frases_tiro_espera": [
+        "Ese tiro lo ha oído todo el barrio: se acabó la ventaja.",
+        "Con ese disparo te delatas: la policía deja de tardar."
+      ],
+      "frases_sin_margen": [
+        "La alarma salta nada más empezar. La policía está de camino: date prisa.",
+        "Alguien ha pulsado la alarma en cuanto has sacado el arma. No va a haber margen."
+      ],
+      "frases_botin": [
+        "Es mucho dinero, y te buscan con más ganas: te costará más despistarlos.",
+        "Con lo que te llevas, la policía no lo va a dejar correr: tendrás que pasar más tiempo sin que te vean."
+      ],
+      "motivo_tiros": [
+        "se han oído los tiros"
+      ],
+      "motivo_heridos": [
+        "ha salido gente herida"
+      ],
+      "motivo_testigos": [
+        "hay gente mirando"
+      ],
+      "motivo_agentes": [
+        "había policía cerca"
+      ],
+      "motivo_alarma": [
+        "la alarma ha saltado antes de tiempo"
+      ],
+      "motivo_lento": [
+        "te has entretenido demasiado"
+      ],
+      "motivo_buscado": [
+        "ya te estaban buscando"
+      ]
+    }
   ]
 }

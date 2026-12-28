@@ -4,7 +4,7 @@ import math
 import pygame
 
 from .i18n import tr
-from . import seleccion_robo
+from . import seleccion_robo, pacifismo, acompanantes_comunidad
 from .vehicle_values import FALLBACK_EUROS, REFERENCE_EUROS
 
 
@@ -267,6 +267,7 @@ def _teletransportar_viaje(p, pantalla):
     else:
         p.decir(tr("No tienes nada fijado con la Q ni ningún destino en el GPS."), True)
         return
+    acompanantes_comunidad.reunir(p)
     p.trucos_usar()
 
 
@@ -278,6 +279,9 @@ def tecla(p, ev, pantalla=None):
     if not local(p):
         return False
     vender = not alias and bool(ev.mod & pygame.KMOD_SHIFT)
+    if vender and pacifismo.activo(p) and p.truco_guardado("convertir_vehiculo"):
+        pacifismo.avisar(p)
+        return True
     if not (enabled(p) if vender else p.truco("teletransporte_u")):
         return False
     if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
@@ -302,15 +306,17 @@ def tecla(p, ev, pantalla=None):
     if elegida and (elegido is None or elegido is not p.j.veh) or pantalla is None and p.j.veh is None:
         from . import target_conversion
         # También una elección caducada bloquea la venta del vehículo ocupado.
-        _, texto = target_conversion.convertir(p)
+        vendido, texto = target_conversion.convertir(p)
     elif pantalla is not None and p.j.veh is None:
-        _, texto = _viaje(p, pantalla)
+        vendido, texto = _viaje(p, pantalla)
     else:
         if pantalla is not None:
             # Solo la venta del vehículo ocupado termina su travesía.
             pantalla.hecho = True
             pantalla._callar()
             p.app.cerrar(pantalla)
-        _, texto = convert_occupied(p)
+        vendido, texto = convert_occupied(p)
+    if vendido:
+        texto += p.sis.nucleo.conversion_alienigena()
     p.decir(texto, True)
     return True

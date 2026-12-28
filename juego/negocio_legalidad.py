@@ -1,6 +1,7 @@
 """Procedencia comercial por título canónico; las consultas no mueven bienes."""
 from . import premisas_identidad as PI, espiritu_estado as E, posesion_estado as PE
 from .i18n import tr
+from . import pacifismo
 
 TIPOS = ("exportacion", "contrabando", "taller_armas")
 _CLASES = {}
@@ -122,6 +123,8 @@ def cambiar(p, l, modo, antes):
     if (r is None or not disponible(p, r) or firma(p, r) != antes
             or modo not in ("legal", "criminal") or modo == antes[1]):
         return False
+    if modo == "criminal" and pacifismo.avisar(p):
+        return False
     d = datos(p).setdefault("modos", {}).setdefault(r.id, {})
     d.update(modo=modo, generacion=antes[2] + 1)
     if modo == "legal":
@@ -161,6 +164,8 @@ def tramitar(p, l, pedido):
     if not pedido or r is None or not disponible(p, r) or oferta(p, r) != pedido:
         return False
     _, modo, _, dia, accion, nombre, importe = pedido[:7]
+    if modo == "criminal" and pacifismo.avisar(p):
+        return False
     f = ficha(p, r)
     if accion == "comprar":
         if not E.finito(p.j.dinero) or p.j.dinero < importe:
@@ -193,6 +198,8 @@ def retirar(p, lid, saldo, extra=False):
 
 def repartir(p, ingresos):
     """Solo se clasifica el abono real, descontados embargo y límite de cada caja."""
+    if pacifismo.activo(p):
+        ingresos = {lid: n for lid, n in ingresos.items() if not criminal(p, p.lugares.get(lid))}
     total = sum(ingresos.values())
     if total <= 0 or not datos(p).get("modos"):
         return p.repartir_ingresos_negocios(total)

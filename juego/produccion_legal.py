@@ -98,7 +98,7 @@ class Produccion(Subsistema):
             l = p.lugares.get(lid)
             ficha = self.planta(l)
             antes = st.produccion.get(lid) if isinstance(st.produccion.get(lid), dict) else {}
-            if ficha is None or antes.get("dia") == dia:
+            if ficha is None or antes.get("dia") == dia or p.sis.licitaciones.precintado(l):
                 continue
             n, frase = self.producir(l, ficha, dia)
             st.produccion[lid] = {"dia": dia, "ok": n > 0}

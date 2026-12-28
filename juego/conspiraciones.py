@@ -17,6 +17,7 @@ En un servidor en línea no hay conspiraciones: los barrios son de las bandas de
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección conspiraciones).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 
@@ -165,7 +166,7 @@ class Conspiraciones:
             self.j.amenaza = {"territorio": o["id"], "banda": banda, "dia": self.dia}
             self.son("amenaza_barrio", cat="interfaz")
             self.decir(AJ.frase("frases_golpe_barrio", banda=banda, objetivo=o["nombre"]) + " " +
-                       tr("Tienes hasta la próxima medianoche para defenderlo, desde el móvil, en Territorios. Si no vas, lo pierdes."))
+                       tr("Tienes hasta la próxima medianoche para defenderlo, desde el móvil, en Territorios. Si no vas, lo intentan salvar los que tengas defendiendo el barrio."))
             return "barrio"
         if o["tipo"] == "local":
             l = self.lugares.get(o["id"])
@@ -189,6 +190,8 @@ class Conspiraciones:
 
     # ------------------------------------------------------------------ lo que puedes hacer
     def cs_sobornar(self):
+        if pacifismo.avisar(self):
+            return False
         c = self.cs()
         if c is None:
             return False
@@ -229,6 +232,8 @@ class Conspiraciones:
 
     def cs_adelantar(self):
         """Golpeas primero: una misión contra su escondite. Si cae el jefe, guerra de sucesión."""
+        if pacifismo.avisar(self):
+            return False
         motivo = self.cs_motivo_adelantar()
         if motivo:
             self.app.son("error")

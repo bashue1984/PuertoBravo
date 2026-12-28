@@ -1,6 +1,6 @@
 # Puerto Bravo on Android, Preview 2
 
-This is an early, English-language community preview built from the 1.8.7.3 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
+This is an early, English-language community preview built from the 1.8.10.2 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
 ## Before you try it
 
@@ -46,6 +46,10 @@ On the street, use movement mode, or choose an arrow to move. In direct touch yo
 - A hardware keyboard can send the original shortcuts, including Shift, Ctrl and Alt combinations. Android or your keyboard may reserve some keys. Use **Keys** for those combinations.
 - Story and walking progress are independent. This app does not request internet access. The desktop updater, multiplayer, music libraries, desktop voice generation and companion programs are unavailable. Some inherited text and menus still refer to desktop features. Long ambient loops and the full desktop spatial sound engine are still work in progress.
 
+## What is in this preview
+
+Preview 2 uses the 1.8.10.2 story, maps and English game data. The mobile audio system includes 974 default effects and 139 primary Frente Sonoro effects. Desktop audio packs, alternate takes and long community recordings are outside this mobile build. A service may use a spoken announcement instead. This preview is for testing on phones. Report any menu that still depends on a desktop key or does not speak.
+
 ## Feedback for testing
 
 Please include your phone model, Android version, screen reader and speech engine. Mention whether you used touch, a hardware keyboard, wired headphones, Bluetooth or speakers. Tell us which button you chose, what you heard and what you expected. It helps to know if menu speech overlaps, if a control loses focus, or if a sound arrives late or on the wrong side. Please keep personal information and saved games out of public reports.
@@ -65,6 +69,10 @@ python tests/apk.py app/build/outputs/apk/preview/app-preview.apk
 ```
 
 The build copies the game's modules and stock data into an empty generated directory, converts the default effects into short mono Ogg Vorbis samples for stereo placement on Android and includes the licence. The guided walk uses the game's own map geometry and routes. The build excludes personal settings, desktop saves and third-party sound packs. The automated Gradle build uses a temporary test signature. The public APK is separately signed for distribution. The Android build job uses a fresh emulator with test progress only. Never run its device test against a personal device.
+
+## Optional store build for maintainers
+
+The GitHub download is an APK. A separate unsigned bundle can be built with `gradle :app:bundleRelease` inside `android` after preparing the assets. It is in `app/build/outputs/bundle/release/app-release.aab`. It uses the separate application ID `org.puertobravo.mobile.preview2.store` to avoid a signature conflict with either GitHub preview. Progress is independent. Agree on the final store ID and on distribution terms before the first upload. Review content ratings, device compatibility and current Play requirements. The publisher signs the bundle with their own upload key and keeps it private. No store account or signing credentials are included. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 
 ## Credits and licence
 

@@ -5,6 +5,7 @@ import math
 import random
 
 from . import mundo as M
+from . import acompanantes_comunidad
 from . import vehiculos_electricos as EL
 
 NOMBRE_TRABAJO = {"taxi": tr("taxista"), "ambulancia": tr("conductor[|a] de ambulancia"), "autobus": tr("conductor[|a] de autobús"),
@@ -125,7 +126,7 @@ class Trabajos:
         if m is None:
             return False
         j = self.j
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             self.app.son("error")
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return False
@@ -147,6 +148,8 @@ class Trabajos:
         self.salir_interior(silencio=True)
         j.x, j.y = v.x, v.y
         self._subir(v, False)
+        if j.veh is v:
+            acompanantes_comunidad.reunir(self)
         self.alternar_trabajo()
         return True
 
@@ -176,7 +179,7 @@ class Trabajos:
         if self.mision and not self.practica_de("trabajar", "servicio"):
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return
         if tipo == "funebre":                                    # el coche fúnebre lleva su propio turno (coche_funebre.py, issue 168)
@@ -445,7 +448,7 @@ class Trabajos:
             if j.veh is not t["veh"]:
                 self.terminar_trabajo(tr("Has dejado el vehículo de trabajo: se acaba el servicio.") + (tr(" La carga se queda sin entregar. Para volver a empezar, sube al camión y pulsa J.") if tipo == "camion" else ""))
                 return
-            if j.estrellas >= 2:
+            if j.estrellas >= 2 and not self.truco("trabajar_buscado"):
                 self.terminar_trabajo(tr("Con la policía detrás se acabó el trabajo."))
                 return
         if tipo == "taxi":
@@ -596,6 +599,7 @@ class Trabajos:
                     menus_taller.remolque_entregado(self, t)
             elif t["fase"] == "recoger" and self.x_parado_en(l, 16):
                 o = t.get("objetivo")
+                t.update(coche=o.nombre if o is not None else "", destino="", despiece=self.sis.negocios_mas.grua_valor(o))
                 if o is not None and not o.muerto:
                     self.quitar_vehiculo(o)
                 t["objetivo"] = None
@@ -605,9 +609,11 @@ class Trabajos:
                 t.update(fase="llevar", lugar=dest, dist=self._dist(dest), texto=tr('Grúa: lleva el coche enganchado a {nombre}.').format(nombre=(dest.nombre)))
                 self.decir(tr('Coche enganchado. Llévalo a {nombre}.').format(nombre=(dest.nombre)))
                 self.gps_a_lugar(dest, auto=True)
+                self.sis.negocios_mas.grua_elegir(t)            # con un depósito o una chatarrería tuya aquí, eliges adónde
             elif t["fase"] == "llevar" and self._parado_en(l):
                 self.son("reparar", vol=0.6)
-                self._cobrar(int(self.precio("paga_grua", 110) + t["dist"] * 0.18), tr("Coche entregado en el depósito"))
+                if not self.sis.negocios_mas.grua_entregar(t):  # en tu chatarrería no hay paga del servicio: piezas en negro
+                    self._cobrar(int(self.precio("paga_grua", 110) + t["dist"] * 0.18), tr("Coche entregado en el depósito"))
                 self._servicio_nuevo()
         elif tipo == "paqueteria":
             l = t["lugar"]

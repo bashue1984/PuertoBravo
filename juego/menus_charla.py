@@ -2,10 +2,13 @@
 from .i18n import tr
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
-from . import conocidos_mas
+from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
+from . import aspecto_gente, conocidos_mas
 
 
 def conversar(p, q):
+    if getattr(q, "tag", None) == "ronda_cabildo" and getattr(q, "ronda_cabildo", None):
+        return p.sis.cabildos.rondas.hablar(q)
     if familia_cuidados.protegido(p, q):
         return familia_cuidados.menu_persona(p, q)
     app = p.app
@@ -75,6 +78,8 @@ def conversar(p, q):
     def ops():
         lista = [Opcion(lambda: tr('{nombre}, {edad} años, {oficio}. {capitalize}').format(nombre=(f['nombre']), edad=(f['edad']), oficio=(f['oficio']), capitalize=(p.confianza_txt(f).capitalize())),
                         ayuda=tr("Quién es y cuánta confianza te tiene. Con más confianza acepta más cosas: ser amigos, hacerte un favor o unirse a tu banda.")),
+                 *([Opcion(tr("Fijarte en cómo es"), lambda: app.decir(aspecto_gente.texto(p, f), True), ayuda=aspecto_gente.AYUDA)]     # issue 213
+                   if aspecto_gente.activo(p) else []),
                  Opcion(tr("Saludar"), decir("saludar"), ayuda=tr("Al principio de la charla sube la confianza, más o menos según su carácter. Repetirlo ya da poco.")),
                  Opcion(tr("Preguntar por el barrio"), decir("barrio"), ayuda=tr("Te dice en qué barrio estás y cómo es. Sube un poco la confianza.")),
                  Opcion(tr("Preguntar qué se cuenta"), decir("rumor"), ayuda=tr("Lo que te diga sale de lo que de verdad está pasando en tu partida.")),
@@ -147,6 +152,7 @@ def conocidos(p):
             lista.append(Opcion(tr('Quedar con {nombre} para tomar algo').format(nombre=(k['nombre'])), (lambda k=k: encuentros.menu_quedar_conocido(p, k)),
                                 ayuda=tr("Eliges la hora y quedáis en un bar de su localidad. Si vas, invitas tú, os hacéis más amigos, se te sube el ánimo y te cuenta lo que se dice por ahí.")))
             lista += conocidos_mas.opcion(p, k)                  # mensajes, regalos, echarle una mano y favores (conocidos_mas.py)
+            lista += p.sis.amistades.opcion_conocido(k)          # planes de amigos: el cine, el gimnasio, invitarle a casa... (amistades.py)
         if not lista:
             lista = [Opcion(tr("Aún no tienes conocidos. Habla con la gente de la calle con la tecla J y, cuando le caigas bien a alguien, pídele el número"),
                             ayuda=tr("Tus conocidos aparecen aquí: puedes llamarlos y quedar con ellos para tomar algo."))]
@@ -259,9 +265,9 @@ def opciones_ia(app):
 
     def ops():
         lista = [
-            Opcion(lambda: tr('Modo IA al hablar con la gente: {v}').format(v=(tr('sí') if cfg['ia_activa'] else tr('no'))), ajuste=alternar,
+            serie.marcar(app, Opcion(lambda: tr('Modo IA al hablar con la gente: {v}').format(v=(tr('sí') if cfg['ia_activa'] else tr('no'))), ajuste=alternar,
                    ayuda=tr("Con el modo IA, cuando escribes lo que quieres decirle a alguien con la tecla J, contesta una inteligencia artificial interpretando a esa persona, "
-                         "y nunca contesta dos veces igual. Sin modo IA, el juego usa su propio motor de conversación, sin conexión.")),
+                         "y nunca contesta dos veces igual. Sin modo IA, el juego usa su propio motor de conversación, sin conexión.")), "ia_activa"),
             Opcion(lambda: tr('Servicio: {v}').format(v=(ia.NOMBRES[cfg['ia_servicio']])), ajuste=servicio,
                    ayuda=tr("Izquierda y derecha para cambiar. En automático, el juego prueba primero lo gratuito: el modelo local y luego Google AI Studio. "
                          "Después, los demás servicios que tengan clave. Si uno falla, pasa al siguiente. En cada servicio elige solo el modelo más barato.")),
@@ -276,10 +282,10 @@ def opciones_ia(app):
             Opcion(lambda: tr('Modelo del otro servicio: {v}').format(v=(cfg['ia_modelo_otro'] or tr('lo elige el juego'))),
                    texto("ia_modelo_otro", tr("Nombre del modelo. Vacío, lo elige el juego"), tr("Si lo dejas vacío, el juego busca un modelo gratuito y, si no hay, usa el primero de la lista.")),
                    ayuda=tr("Solo para el otro servicio. En los demás, el modelo lo elige siempre el juego.")),
-            Opcion(lambda: tr('La IA puede proponer acciones, y el juego decide: {v}').format(v=(tr('sí') if cfg['ia_acciones'] else tr('no'))), ajuste=lambda d: cfg.__setitem__("ia_acciones", not cfg["ia_acciones"]),
+            serie.marcar(app, Opcion(lambda: tr('La IA puede proponer acciones, y el juego decide: {v}').format(v=(tr('sí') if cfg['ia_acciones'] else tr('no'))), ajuste=lambda d: cfg.__setitem__("ia_acciones", not cfg["ia_acciones"]),
                    ayuda=tr("Solo cuenta con el modo IA activado. Con sí, además de contestar, el modelo puede proponer que el personaje te acompañe un rato, se vaya, se enfade o se una a tu banda. "
                          "Es una lista cerrada y el modelo no decide nada: lo decide el juego, con las mismas reglas que sin IA, así que no sirve de nada escribirle que te obedezca. "
-                         "En esa lista no hay dinero ni objetos: ningún personaje te da nada por lo que escribas. Con no, que es como viene, la IA solo puede irse o enfadarse, como antes. No funciona con el modelo local.")),
+                         "En esa lista no hay dinero ni objetos: ningún personaje te da nada por lo que escribas. Con no, que es como viene, la IA solo puede irse o enfadarse, como antes. No funciona con el modelo local.")), "ia_acciones"),
             Opcion(tr("Probar ahora"), probar, ayuda=tr("Hace una pregunta de prueba y te dice qué servicio y qué modelo han contestado y cuánto han tardado.")),
             Opcion(cual, ayuda=tr("Qué servicio y qué modelo contestaron la última vez en esta sesión, y cuánto tardaron.")),
             Opcion(tr("Volver a buscar el modelo más barato"), lambda: (ia.olvidar_modelos(), app.decir(tr("Hecho. En la próxima conversación se vuelve a preguntar a cada servicio."), True)),
@@ -288,12 +294,12 @@ def opciones_ia(app):
                                                             "No se envían tu partida, tus archivos ni ningún dato tuyo. Con el modelo local no sale nada de tu ordenador. "
                                                             "En el nivel gratuito de Google, lo enviado puede usarse para mejorar sus productos."), True),
                    ayuda=tr("Te cuenta qué datos salen de tu ordenador cuando hablas con la gente usando el modo IA.")),
-            Opcion(lambda: tr('El modelo local al abrir el juego: {v}').format(v=ARRANQUE_LOCAL[cfg["ia_local_arranque"]]()), ajuste=arranque_local,
+            serie.marcar(app, Opcion(lambda: tr('El modelo local al abrir el juego: {v}').format(v=ARRANQUE_LOCAL[cfg["ia_local_arranque"]]()), ajuste=arranque_local,
                    ayuda=tr("Con el modo IA y el modelo local, el juego lo arranca al abrirse para que vaya cargando, y eso pide memoria y procesador. "
                             "Con normal, que es lo de serie, lo arranca, salvo en un ordenador justo: con menos de {t} gigas de memoria, con menos de {l} libres "
                             "o sin las instrucciones AVX. Entonces no lo arranca, te dice por qué y arranca cuando hablas con alguien en modo IA. "
                             "Con siempre, lo arranca al abrir el juego en cualquier ordenador, como antes. Con solo al usarlo, nunca al abrir el juego: "
-                            "solo cuando hablas con alguien en modo IA.").format(t=ia._gigas(ia.MEMORIA_TOTAL_MIN).replace(",0", ""), l=ia._gigas(ia.MEMORIA_LIBRE_MIN).replace(",0", ""))),
+                            "solo cuando hablas con alguien en modo IA.").format(t=ia._gigas(ia.MEMORIA_TOTAL_MIN).replace(",0", ""), l=ia._gigas(ia.MEMORIA_LIBRE_MIN).replace(",0", ""))), "ia_local_arranque"),
             Opcion(tr("Volver"), lambda: app.cerrar(m)),
         ]
         return lista

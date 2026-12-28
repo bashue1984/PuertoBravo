@@ -1,0 +1,708 @@
+{
+ "banda_ajena": [
+  {
+   "id": "general",
+   "fama_invitacion": 15,
+   "fama_presentarte": 5,
+   "pide_robo": 12,
+   "pide_disparo": 25,
+   "pide_escape": 5,
+   "presentarte_pct": 40,
+   "invita_pct": 25,
+   "invita_dias": 6,
+   "invita_cada": 5,
+   "rechazo_dias": 20,
+   "en_persona_pct": 35,
+   "rep_minima": -30,
+   "veto_dias": 15,
+   "prueba_repite_dias": 1,
+   "respeto_inicial": 40,
+   "rep_entrar": 40,
+   "rep_enemigas": -15,
+   "companeros": 6,
+   "lealtad_min": 20,
+   "lealtad_max": 45,
+   "ofertas_dia": 3,
+   "encargos_dia": 2,
+   "fallo_respeto": 6,
+   "fallo_puntos": 2,
+   "acompana_lealtad": 5,
+   "acompana_reparto_pct": 20,
+   "acompana_cae": 6,
+   "prueba_pct": 50,
+   "parte_plazo": 4,
+   "parte_fuera_pct": 50,
+   "parte_minimo": 50,
+   "parte_respeto": 2,
+   "parte_tarde_respeto": 4,
+   "respeto_bajo": 15,
+   "aviso_dias": 4,
+   "inactivo_dias": 8,
+   "inactivo_respeto": 2,
+   "rival_respeto": 1,
+   "rival_tope": 4,
+   "traicion_respeto": 25,
+   "traicion_max": 2,
+   "enemigas_pct": 6,
+   "enemigas_gente": 2,
+   "charla_lealtad": 3,
+   "ronda_euros": 60,
+   "ronda_lealtad": 3,
+   "ronda_respeto": 1,
+   "apuro_pct": 20,
+   "apuro_no": 2,
+   "leal": 60,
+   "refuerzos_espera": 1,
+   "irse_base": 500,
+   "irse_por_rango": 700,
+   "irse_rep": 10,
+   "fuga_rep": 45,
+   "fuga_gente": 3,
+   "expulsion_rep": 30,
+   "represalia_horas": 20,
+   "golpe_rango": 3,
+   "golpe_leales": 2,
+   "golpe_base": 15,
+   "golpe_por_leal": 9,
+   "golpe_por_respeto": 0.2,
+   "golpe_min": 5,
+   "golpe_max": 95,
+   "sospecha_aviso": 50,
+   "sospecha_dia": 4,
+   "guardias_min": 2,
+   "guardias_max": 8,
+   "barrios_max": 3,
+   "caja_tomada": 2500,
+   "fama_golpe": 10,
+   "suave_gana": 1.5,
+   "suave_pierde": 0.5,
+   "exigente_gana": 0.7,
+   "exigente_pierde": 1.5,
+   "historias": 1,
+   "admiten_siempre": [],
+   "admiten_nunca": [],
+   "tipos_cuartel": [
+    "bar",
+    "taberna",
+    "taller",
+    "discoteca"
+   ],
+   "tipos_invita": [
+    "bar",
+    "taberna",
+    "discoteca",
+    "casino"
+   ],
+   "frases_invita_movil": [
+    "Un mensaje de un número que no conoces. «Somos {banda}. Nos han hablado de ti: {motivo}. Hay sitio para gente así. Piénsatelo».",
+    "Te llama {jefe}, de {banda}: «Sé quién eres, y sé que {motivo}. Si quieres trabajar con gente seria, dilo».",
+    "{banda} te manda recado: {motivo}, y eso no pasa sin que se sepa. Te ofrecen entrar."
+   ],
+   "frases_invita_persona": [
+    "Alguien se sienta a tu lado en {lugar} sin pedir permiso. «Vengo de parte de {jefe}, de {banda}. {motivo_m}. Te queremos dentro».",
+    "En {lugar}, una voz a tu espalda: «Tranquil[o|a]. {motivo_m}, y a {banda} eso le gusta. ¿Te interesa?»."
+   ],
+   "frases_motivo_robo": [
+    "lo que tiene ruedas no se te resiste",
+    "robas sin que nadie se entere hasta el día siguiente"
+   ],
+   "frases_motivo_disparo": [
+    "donde pones el ojo pones la bala",
+    "no te tiembla la mano cuando hay tiros"
+   ],
+   "frases_motivo_escape": [
+    "la policía todavía te está buscando",
+    "no hay patrulla que te siga el paso"
+   ],
+   "frases_motivo_fama": [
+    "tu nombre se oye en la calle"
+   ],
+   "frases_aceptas": [
+    "Dices que sí. {banda} no se fía de nadie de palabra: antes hay una prueba. Ve a {lugar} y pregunta por {jefe}.",
+    "«Bien», dicen. «Pasa por {lugar} y te contaremos la prueba. Si la haces, eres de {banda}»."
+   ],
+   "frases_rechazas": [
+    "Dices que no. {banda} no insiste: «Tú sabrás». No te guardan rencor.",
+    "Rechazas la invitación de {banda}. Durante un tiempo no volverán a llamarte."
+   ],
+   "frases_luego": [
+    "Les dices que lo piensas. Esperan respuesta hasta el {dia}; la tienes en el móvil, en Por contestar."
+   ],
+   "frases_caduca": [
+    "{banda} ha dejado de esperar tu respuesta. No pasa nada: puedes presentarte tú cuando quieras."
+   ],
+   "frases_presentas": [
+    "Entras en {lugar} y preguntas por {jefe}. Te miran de arriba abajo. «Así que quieres entrar en {banda}. Demuéstralo».",
+    "{jefe} te escucha sin dejar de barajar. «Todos dicen lo mismo. Haz esto y hablamos»."
+   ],
+   "frases_dentro": [
+    "{jefe} te da la mano delante de todos. Ya eres de {banda}: {rango}. Su barrio es ahora tu casa, y sus enemigos, los tuyos.",
+    "«Bienvenid[o|a]», dice {jefe}. «Eres de {banda}: {rango}. Aquí se cumple, se reparte y no se habla»."
+   ],
+   "frases_dentro_con_banda": [
+    "Entras tú, no los tuyos: tu banda, {mia}, sigue siendo tuya y aparte."
+   ],
+   "frases_barrio_nuevo": [
+    "{banda} no tenía barrio propio: desde hoy se queda con {barrio}."
+   ],
+   "frases_enemigas": [
+    "Ojo con {bandas}: ahora vas contra ellos."
+   ],
+   "frases_prueba_mal": [
+    "La prueba no ha salido. «Vuelve cuando estés list[o|a]», te dicen. Puedes repetirla desde el {dia}."
+   ],
+   "frases_ascenso": [
+    "{jefe} te aparta un momento: «Te lo has ganado». Ahora eres {rango} de {banda}.",
+    "Subes en {banda}: {rango}. Los que ayer te mandaban hoy te saludan primero."
+   ],
+   "frases_cumplido": [
+    "Encargo hecho. {banda} se queda {parte} y a ti te tocan {euros}.",
+    "«Buen trabajo». Tu parte son {euros}; {parte} van a la caja de {banda}."
+   ],
+   "frases_fallado": [
+    "El encargo no ha salido y en {banda} se comenta. Pierdes algo de respeto.",
+    "«Otra vez será», dicen en {banda}, pero lo dicen muy serios."
+   ],
+   "frases_con": [
+    "{n} va contigo.",
+    "{n} se viene: «Vamos allá»."
+   ],
+   "frases_reparto": [
+    "Repartes con {n}: {euros}. No se le olvida."
+   ],
+   "frases_cae": [
+    "{n} ha caído por acompañarte. Se recuperará, pero ya no te mira igual."
+   ],
+   "frases_deuda": [
+    "De lo que has ganado estos días, {euros} son de {banda}. Tienes hasta el {dia} para llevarlos a {lugar} o mandarlos desde el móvil."
+   ],
+   "frases_deuda_tarde": [
+    "{banda} sigue esperando sus {euros}. Cada día que pasa te respetan menos."
+   ],
+   "frases_entregas": [
+    "Entregas {euros}. {jefe} los cuenta delante de ti y asiente.",
+    "Dejas {euros} en la caja de {banda}. Con las cuentas claras se vive mejor."
+   ],
+   "frases_paga": [
+    "{banda} te da tu paga de {rango}: {euros}."
+   ],
+   "frases_respeto_bajo": [
+    "En {banda} hablan de ti, y no bien. Si antes del {dia} no recuperas respeto, te echarán. Un encargo bien hecho o una ronda ayudan."
+   ],
+   "frases_salvado": [
+    "En {banda} vuelven a contar contigo. Ya nadie habla de echarte."
+   ],
+   "frases_inactivo": [
+    "Llevas {dias} días sin hacer nada por {banda}. Tu respeto baja poco a poco hasta que hagas un encargo."
+   ],
+   "frases_expulsado": [
+    "{banda} te echa: «Recoge tus cosas y no vuelvas». Durante un tiempo, mejor no pasar por su barrio."
+   ],
+   "frases_traicion_aviso": [
+    "Era de {banda}, de los tuyos. Te lo pasan por esta vez, pero has perdido mucho respeto. A la próxima, estás fuera y van a por ti."
+   ],
+   "frases_traicion": [
+    "Has vuelto a tumbar a uno de los tuyos. {banda} te da por traidor[|a]: estás fuera y vendrán a buscarte."
+   ],
+   "frases_rival": [
+    "Uno menos de {rival}. En {banda} lo celebran."
+   ],
+   "frases_enemigas_vienen": [
+    "Te avisan los de {banda}: {rival} sabe que eres de los suyos y os busca. En unas horas pueden venir a por ti."
+   ],
+   "frases_barrio_mio": [
+    "{barrio} es de {banda}, la banda en la que estás. No puedes ir a por ellos desde dentro: o te vas, o preparas el golpe al jefe."
+   ],
+   "frases_retira": [
+    "{banda} se retira de tu barrio en cuanto sabe que es tuyo: entre los suyos no se toca."
+   ],
+   "frases_retraso": [
+    "Es el barrio de {banda}: alguien ha entretenido a la patrulla.",
+    "Un silbido de esquina a esquina. En el barrio de {banda}, la policía tarda más."
+   ],
+   "frases_refuerzos": [
+    "Llamas a {banda}. Acuden: {gente}.",
+    "«Voy». Al momento tienes al lado a {gente}."
+   ],
+   "frases_ronda": [
+    "Invitas a una ronda: {euros}. Se brinda por ti.",
+    "Pagas la ronda, {euros}, y durante un rato nadie habla de trabajo."
+   ],
+   "frases_apuro_si": [
+    "Le das {euros} a {n}. «No sabes el favor que me haces»."
+   ],
+   "frases_apuro_no": [
+    "Le dices a {n} que ahora no puede ser. Lo entiende, o eso dice."
+   ],
+   "frases_irse_paz": [
+    "Pagas {euros} y {jefe} te da la mano: «Sin rencores». Ya no eres de {banda}."
+   ],
+   "frases_irse_fuga": [
+    "Te vas de {banda} sin pagar. Saben dónde vives: en menos de un día vendrán a decírtelo."
+   ],
+   "frases_otra_vida": [
+    "{banda} ha pasado a ser de {n}, tu otra vida. Sales de ella sin cuentas pendientes."
+   ],
+   "frases_sospecha": [
+    "{jefe} pregunta demasiado por ti. Alguien se huele algo: si sigues preparándolo, puede descubrirte. Dejar pasar unos días lo enfría."
+   ],
+   "frases_descubierto": [
+    "{jefe} lo sabe. No te da tiempo a más: estás fuera de {banda} y vendrán a por ti."
+   ],
+   "frases_preparativo": [
+    "Hecho: {que}. Ahora tienes {pct} por ciento de posibilidades."
+   ],
+   "frases_golpe_empieza": [
+    "Esta noche se decide quién manda en {banda}. Contigo: {gente}. Dentro, {jefe} y {cuantos} más."
+   ],
+   "frases_voto_bien": [
+    "Se cierran las puertas y se cuentan las manos. {jefe} mira alrededor, deja las llaves en la mesa y se va sin decir nada."
+   ],
+   "frases_voto_mal": [
+    "Se cuentan las manos y no llegan. {jefe} sonríe: «¿Eso era todo?». Estás fuera de {banda}, y no van a olvidarlo."
+   ],
+   "frases_golpe_mal": [
+    "No ha salido. {jefe} sigue al mando y tú estás fuera de {banda}. Van a buscarte unos días, y luego la vida sigue."
+   ],
+   "frases_golpe_bien": [
+    "{banda} es tuya. {jefe} ya no manda aquí."
+   ],
+   "frases_tomada_sola": [
+    "Como no tenías banda, {banda} pasa a ser la tuya, con su nombre: {barrios}. Se quedan contigo {gente}."
+   ],
+   "frases_tomada_unida": [
+    "Como ya tienes banda, {banda} se une a {mia}, que conserva su nombre, su sede y su caja: {barrios}. Entran {gente}."
+   ],
+   "frases_no_caben": [
+    "No caben todos: {n} se van por su cuenta. Con más barrios o una sede mayor cabría más gente."
+   ],
+   "frases_resto_barrios": [
+    "Los otros barrios de {banda} se los reparten las demás bandas."
+   ]
+  }
+ ],
+ "banda_ajena_rangos": [
+  {
+   "id": "recadero",
+   "nombre": "recadero",
+   "nombre_f": "recadera",
+   "puntos": 0,
+   "respeto": 0,
+   "paga": 0,
+   "parte_pct": 40,
+   "apoyo": 0,
+   "retraso": 0,
+   "ayuda": "Encargos pequeños y su barrio te respeta."
+  },
+  {
+   "id": "miembro",
+   "nombre": "miembro",
+   "nombre_f": "miembro",
+   "puntos": 20,
+   "respeto": 45,
+   "paga": 60,
+   "parte_pct": 30,
+   "apoyo": 1,
+   "retraso": 4,
+   "ayuda": "Paga diaria, un compañero que acude si le llamas y la patrulla tarda más en su barrio."
+  },
+  {
+   "id": "veterano",
+   "nombre": "veterano",
+   "nombre_f": "veterana",
+   "puntos": 55,
+   "respeto": 55,
+   "paga": 140,
+   "parte_pct": 25,
+   "apoyo": 2,
+   "retraso": 8,
+   "ayuda": "Encargos grandes, más paga y dos compañeros que acuden."
+  },
+  {
+   "id": "encargado",
+   "nombre": "encargado de barrio",
+   "nombre_f": "encargada de barrio",
+   "puntos": 110,
+   "respeto": 65,
+   "paga": 260,
+   "parte_pct": 18,
+   "apoyo": 3,
+   "retraso": 12,
+   "ayuda": "Mandas en la calle: tres compañeros acuden, la banda se queda menos y puedes empezar a pensar en el golpe al jefe."
+  },
+  {
+   "id": "mano_derecha",
+   "nombre": "mano derecha del jefe",
+   "nombre_f": "mano derecha del jefe",
+   "puntos": 190,
+   "respeto": 75,
+   "paga": 420,
+   "parte_pct": 10,
+   "apoyo": 4,
+   "retraso": 18,
+   "ayuda": "Lo más alto sin ser quien manda: la mejor paga y casi todo lo que ganas es para ti."
+  }
+ ],
+ "banda_ajena_encargos": [
+  {
+   "id": "coche",
+   "nombre": "Un coche para la banda",
+   "tipo": "robo",
+   "rango": "recadero",
+   "euros": 450,
+   "puntos": 6,
+   "respeto": 4,
+   "valora": "robo",
+   "busqueda": 1,
+   "prueba": true,
+   "textos": [
+    "{jefe} quiere un {coche}. Hay uno junto a {lugar}: róbalo."
+   ],
+   "vuelta": "Llévalo a {base} sin destrozarlo."
+  },
+  {
+   "id": "almacen",
+   "nombre": "Entrar sin hacer ruido",
+   "tipo": "sigilo",
+   "rango": "miembro",
+   "euros": 700,
+   "puntos": 8,
+   "respeto": 5,
+   "valora": "robo",
+   "gente": 3,
+   "prueba": true,
+   "objeto": "la caja de documentos",
+   "textos": [
+    "En {lugar} guardan algo que es nuestro, con {n} vigilantes. Entra agachad[o|a], sin que te oigan, y sal con ello."
+   ],
+   "vuelta": "Lo tienes. Llévalo a {base}."
+  },
+  {
+   "id": "cobro",
+   "nombre": "Cobrar una deuda",
+   "tipo": "cobro",
+   "rango": "recadero",
+   "euros": 380,
+   "puntos": 6,
+   "respeto": 4,
+   "valora": "disparo",
+   "gente": 1,
+   "prueba": true,
+   "textos": [
+    "Un moroso nos debe dinero y se esconde en {lugar}. A él no le mates: dale hasta que se rinda y pague."
+   ],
+   "vuelta": "Ha pagado. Lleva el dinero a {base}."
+  },
+  {
+   "id": "reparto",
+   "nombre": "Un reparto por la ciudad",
+   "tipo": "reparto",
+   "rango": "recadero",
+   "euros": 320,
+   "puntos": 5,
+   "respeto": 3,
+   "valora": "escape",
+   "paradas": 3,
+   "limite": 600,
+   "prueba": true,
+   "textos": [
+    "Tres paquetes, tres puertas y ninguna pregunta. El GPS te lleva de una a otra; no te entretengas."
+   ],
+   "vuelta": "Todo entregado. Vuelve a {base}."
+  },
+  {
+   "id": "despiste",
+   "nombre": "Llevarte a la policía detrás",
+   "tipo": "despiste",
+   "rango": "miembro",
+   "euros": 650,
+   "puntos": 8,
+   "respeto": 6,
+   "valora": "escape",
+   "busqueda": 2,
+   "segundos": 40,
+   "prueba": true,
+   "textos": [
+    "{n} está atrapado en {lugar} con la policía en la puerta. Ve, llévatelos detrás lejos de allí y aguanta hasta que salga."
+   ],
+   "vuelta": "Ya ha salido. Despista a la policía y vuelve a {base}."
+  },
+  {
+   "id": "escolta",
+   "nombre": "Acompañar a alguien de la banda",
+   "tipo": "escolta",
+   "rango": "miembro",
+   "euros": 600,
+   "puntos": 8,
+   "respeto": 5,
+   "valora": "disparo",
+   "textos": [
+    "{n} espera en {lugar} y tiene que llegar a {destino} de una pieza. Va contigo a pie y sube a tu vehículo."
+   ],
+   "vuelta": "Ha llegado bien. Vuelve a {base}."
+  },
+  {
+   "id": "vigilancia",
+   "nombre": "Vigilar a la competencia",
+   "tipo": "vigilancia",
+   "rango": "recadero",
+   "euros": 300,
+   "puntos": 5,
+   "respeto": 3,
+   "valora": "escape",
+   "segundos": 45,
+   "textos": [
+    "Quédate cerca de {lugar} sin llamar la atención y cuéntanos quién entra y quién sale."
+   ],
+   "vuelta": "Ya sabes bastante. Cuéntalo en {base}."
+  },
+  {
+   "id": "defensa",
+   "nombre": "Defender el barrio",
+   "tipo": "defensa",
+   "rango": "miembro",
+   "euros": 800,
+   "puntos": 10,
+   "respeto": 8,
+   "valora": "disparo",
+   "gente": 4,
+   "textos": [
+    "{rival} se ha metido en nuestro barrio, por {lugar}. Ve corriendo."
+   ],
+   "vuelta": "Ahí están. ¡Que no pasen!"
+  },
+  {
+   "id": "ajuste",
+   "nombre": "Un aviso a los rivales",
+   "tipo": "ajuste",
+   "rango": "veterano",
+   "euros": 1300,
+   "puntos": 13,
+   "respeto": 8,
+   "valora": "disparo",
+   "gente": 5,
+   "textos": [
+    "{rival} se reúne en {lugar}. Son {n}. Que se enteren de quién manda."
+   ],
+   "vuelta": "No queda nadie. Vuelve a {base}."
+  },
+  {
+   "id": "camion",
+   "nombre": "El cargamento de otros",
+   "tipo": "robo",
+   "rango": "veterano",
+   "euros": 1600,
+   "puntos": 13,
+   "respeto": 7,
+   "valora": "robo",
+   "busqueda": 3,
+   "textos": [
+    "Junto a {lugar} hay un {coche} con algo que vale mucho más que él. En cuanto lo toques saltará la alarma."
+   ],
+   "vuelta": "Quítate a la policía de encima y llévalo a {base}."
+  }
+ ],
+ "banda_ajena_caracteres": [
+  {
+   "id": "fiel",
+   "nombre": "de palabra",
+   "nombre_f": "de palabra",
+   "charla": 1.0,
+   "reparto": 1.0,
+   "encargo": 1.6,
+   "golpe": 1.2,
+   "frases": [
+    "{n}: «Si das tu palabra, yo la doy también».",
+    "{n} te cuenta por qué entró en {banda}. Hacía tiempo que no hablaba de eso."
+   ]
+  },
+  {
+   "id": "interesado",
+   "nombre": "interesado",
+   "nombre_f": "interesada",
+   "charla": 0.4,
+   "reparto": 2.0,
+   "encargo": 0.8,
+   "golpe": 0.8,
+   "frases": [
+    "{n}: «Bonita charla. ¿Y de dinero, cómo andamos?»."
+   ]
+  },
+  {
+   "id": "bromista",
+   "nombre": "bromista",
+   "nombre_f": "bromista",
+   "charla": 1.7,
+   "reparto": 0.8,
+   "encargo": 1.0,
+   "golpe": 0.9,
+   "frases": [
+    "{n} imita a {jefe} con la voz ronca y todo. Os reís los dos y luego mira a la puerta, por si acaso."
+   ]
+  },
+  {
+   "id": "callado",
+   "nombre": "de pocas palabras",
+   "nombre_f": "de pocas palabras",
+   "charla": 0.6,
+   "reparto": 1.0,
+   "encargo": 1.8,
+   "golpe": 1.2,
+   "frases": [
+    "{n} no dice mucho. Se queda, que ya es bastante."
+   ]
+  },
+  {
+   "id": "ambicioso",
+   "nombre": "ambicioso",
+   "nombre_f": "ambiciosa",
+   "charla": 1.0,
+   "reparto": 1.2,
+   "encargo": 1.0,
+   "golpe": 1.4,
+   "frases": [
+    "{n}: «Con otra cabeza al mando, {banda} llegaría mucho más lejos». Y lo deja ahí."
+   ]
+  },
+  {
+   "id": "prudente",
+   "nombre": "prudente",
+   "nombre_f": "prudente",
+   "charla": 1.2,
+   "reparto": 1.0,
+   "encargo": 0.8,
+   "golpe": 0.6,
+   "frases": [
+    "{n} te pregunta por tu gente y te dice que te cuides."
+   ]
+  }
+ ],
+ "banda_ajena_apuros": [
+  {
+   "id": "alquiler",
+   "nombre": "{n} no llega al alquiler de este mes.",
+   "euros": 250,
+   "lealtad": 9
+  },
+  {
+   "id": "madre",
+   "nombre": "{n} tiene a su madre en el hospital y necesita dinero.",
+   "euros": 400,
+   "lealtad": 14
+  },
+  {
+   "id": "apuesta",
+   "nombre": "{n} perdió una apuesta con quien no debía.",
+   "euros": 300,
+   "lealtad": 8
+  },
+  {
+   "id": "moto",
+   "nombre": "A {n} se le ha roto la moto, y sin moto no trabaja.",
+   "euros": 180,
+   "lealtad": 7
+  }
+ ],
+ "banda_ajena_preparativos": [
+  {
+   "id": "rutina",
+   "nombre": "Vigilar la rutina del jefe",
+   "tipo": "vigilar",
+   "segundos": 45,
+   "euros": 0,
+   "horas": 0,
+   "suma": 14,
+   "sospecha": 8,
+   "ayuda": "Se juega: vigilas de lejos, sin que te vean, hasta saber a qué horas está solo."
+  },
+  {
+   "id": "guardias",
+   "nombre": "Comprar a uno de sus guardaespaldas",
+   "euros": 1500,
+   "horas": 1,
+   "suma": 15,
+   "sospecha": 14,
+   "ayuda": "Esa noche habrá uno menos a su lado. Nunca se sabe si se irá de la lengua."
+  },
+  {
+   "id": "armas",
+   "nombre": "Esconder armas cerca",
+   "euros": 900,
+   "horas": 2,
+   "suma": 11,
+   "sospecha": 10,
+   "ayuda": "Los tuyos no llegarán con las manos vacías."
+  },
+  {
+   "id": "promesas",
+   "nombre": "Prometer un reparto mejor",
+   "euros": 0,
+   "horas": 2,
+   "suma": 9,
+   "sospecha": 16,
+   "ayuda": "No cuesta dinero, pero lo oye mucha gente."
+  },
+  {
+   "id": "salida",
+   "nombre": "Tener lista una salida",
+   "euros": 400,
+   "horas": 1,
+   "suma": 6,
+   "sospecha": 3,
+   "ayuda": "Suma poco y casi no levanta sospechas."
+  }
+ ],
+ "banda_ajena_perfiles": [
+  {
+   "id": "calaveras",
+   "valora": [
+    "disparo"
+   ],
+   "enemigas": [
+    "lagartos"
+   ],
+   "lema": "En el puerto mandan los que no se arrugan."
+  },
+  {
+   "id": "lagartos",
+   "valora": [
+    "escape",
+    "robo"
+   ],
+   "enemigas": [
+    "calaveras"
+   ],
+   "lema": "Rápidos, callados y siempre con una salida."
+  },
+  {
+   "id": "barrenos",
+   "valora": [
+    "disparo"
+   ],
+   "enemigas": [
+    "tiburones"
+   ],
+   "lema": "Gente de mina: hacen ruido y lo saben."
+  },
+  {
+   "id": "tiburones",
+   "valora": [
+    "robo"
+   ],
+   "enemigas": [
+    "barrenos"
+   ],
+   "lema": "Donde huelen dinero, muerden."
+  },
+  {
+   "id": "cuervos",
+   "valora": [
+    "escape"
+   ],
+   "enemigas": [
+    "tiburones"
+   ],
+   "lema": "De noche, en moto y sin dejar rastro."
+  }
+ ]
+}

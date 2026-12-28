@@ -11,7 +11,9 @@ Antes, un negocio tuyo era sobre todo lo que llegaba a medianoche, y los estante
   sin lo suyo. Puedes atender tú (lo de siempre, en el mostrador) o solo escuchar.
 - El parte de cada día: clientes, ventas, lo que se ha acabado, quejas y elogios, junto al de la noche, y en el móvil.
 - Los repartidores: el género que encargas ya no aparece al momento; lo trae una empresa de reparto en unas horas, o en
-  menos de una con el pedido urgente, que cuesta más. Si estás allí, oyes la furgoneta y las cajas.
+  menos de una con el pedido urgente, que cuesta más. Si estás allí, oyes la furgoneta y las cajas. Con una mensajería tuya
+  en la localidad (almacenes_locales.mensajeria_propia), a veces la lleva ella (reparto_propio_pct): su porte
+  (reparto_propio_porte_pct del pedido) se apunta con sus fletes y vuelve a ti a medianoche.
 - Las llamadas de tu plantilla, a horas razonables: falta género (¿pido?), un ladrón pillado, un cliente que da guerra, un
   inspector en la puerta, una avería, alguien que se pone malo, un incendio, una banda que viene a por el local, un rival
   que abre cerca, y también las buenas noticias (un día récord, un pedido grande, un cliente famoso). Lo que piden se decide
@@ -32,14 +34,15 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import dependiente, locales, turno_tiempo
+from . import almacenes_locales, dependiente, locales, a_deber, turno_tiempo
 from .encuentros import dia_semana
 
 AJ = Ajustes("clientela", {
     "abre": 9, "cierra": 21, "cierra_ampliado": 23, "clientes_dia": 14, "compra_pct": 75, "finde_pct": 30, "lluvia_pct": -20,
     "precios_bajos_pct": 20, "precios_altos_pct": -20, "ampliado_pct": 10, "suelo_pct": 35, "queja_pct": 40, "elogio_pct": 6,
     "sonido_cada": 9,
-    "reparto_min": 120, "reparto_max": 300, "urgente_min": 30, "urgente_max": 60, "urgente_pct": 40,
+    "reparto_min": 120, "reparto_max": 300, "urgente_min": 30, "urgente_max": 60, "urgente_pct": 40, "reparto_propio_pct": 35,
+    "reparto_propio_porte_pct": 15,
     "llamada_pct": 4, "llamadas_dia": 2, "plazo_horas": 4, "llamada_desde": 9, "llamada_hasta": 22,
     "banda_paga": 800, "banda_exito_pct": 70, "policia_exito_pct": 50, "policia_sospecha": 6,
     "inspector_multa": 300, "inspector_soborno": 150, "inspector_pillado_pct": 25, "averia_precio": 250, "averia_resta": 15,
@@ -55,6 +58,7 @@ AJ = Ajustes("clientela", {
     "frases_sin_genero": [tr("Un cliente pide {seccion} y se va sin nada: no queda."), tr("«¿No os queda {seccion}?». Se va refunfuñando.")],
     "frases_encargo": [tr("Encargas género por {euros}. Lo trae {empresa} en unas {horas} horas.")],
     "frases_encargo_urgente": [tr("Encargas género urgente por {euros}. {empresa} lo trae en menos de una hora.")],
+    "frases_reparto_propio": [tr("Esta vez lo lleva tu {empresa}: el porte, {euros}, se queda en casa y entra a medianoche con lo que dan tus negocios.")],
     "frases_reparto_llega": [tr("Llega la furgoneta de {empresa}: descargan las cajas y los estantes de {local} quedan llenos.")],
     "frases_reparto_lejos": [tr("{empresa} ha dejado el género en {local}: los estantes vuelven a estar llenos.")],
     "frases_repone_solo": [tr("En {local} se acababa {seccion}: tu encargado ha pedido más con el dinero de la caja, {euros}.")],
@@ -87,7 +91,7 @@ AJ = Ajustes("clientela", {
 }, cero=("finde_pct", "precios_bajos_pct", "ampliado_pct", "queja_pct", "elogio_pct", "urgente_pct", "llamada_pct", "llamadas_dia", "banda_paga",
          "inspector_multa", "inspector_soborno", "inspector_pillado_pct", "averia_precio", "averia_resta", "incendio_resta", "bomberos_precio",
          "rival_resta", "rival_publicidad", "record_bono", "pedido_bono", "famoso_prestigio", "ladron_prestigio", "susto_fama", "taller_piezas_mecanico",
-         "policia_sospecha"), negativos=("lluvia_pct", "precios_altos_pct"))
+         "policia_sospecha", "reparto_propio_pct", "reparto_propio_porte_pct"), negativos=("lluvia_pct", "precios_altos_pct"))
 
 MODOS = ("viva", "sencilla", "no")
 REPARTO = ("repartidor", "al_momento")
@@ -164,8 +168,8 @@ class Clientela(Subsistema):
         return self._empresa(l)[3]
 
     def abierto(self, l, hora):
-        if self.cerrado_hoy(l):
-            return False                                       # lo has mandado cerrar hoy (llamar_encargado.py)
+        if self.cerrado_hoy(l) or self.p.sis.licitaciones.precintado(l):
+            return False                                       # lo has mandado cerrar hoy (llamar_encargado.py), o está precintado
         if self.p.sis.afluencia.realista():
             return self.p.sis.afluencia.abierto(l, hora) or self.p.sis.banda_negocios.abierto_noche(l)     # el horario de su clase (afluencia.py)
         _, horario, _, _ = self._empresa(l)
@@ -436,14 +440,33 @@ class Clientela(Subsistema):
         a, b = (AJ.entero("urgente_min"), AJ.entero("urgente_max")) if urgente else (AJ.entero("reparto_min"), AJ.entero("reparto_max"))
         llega = (_minuto(p) if ahora is None else ahora) + random.randint(min(a, b), max(a, b))
         empresa = random.choice(AJ.lista("repartidores") or [tr("una empresa de reparto")])
+        propia = self.reparto_propio(l, coste)                   # a veces lo lleva tu mensajería, y el porte vuelve a ti
+        if propia:
+            empresa = propia[0]
         st.repartos.append({"local": l.id, "llenar": dict(llenar), "llega": llega, "empresa": empresa, **({"sumar": dict(sumar)} if sumar else {})})
         if callado:
             return
         p.son("reponer", cat="interfaz", vol=0.5)
         if urgente:
-            p.decir(AJ.frase("frases_encargo_urgente", euros=euros(coste), empresa=empresa), True)
+            texto = AJ.frase("frases_encargo_urgente", euros=euros(coste), empresa=empresa)
         else:
-            p.decir(AJ.frase("frases_encargo", euros=euros(coste), empresa=empresa, horas=max(1, round((llega - _minuto(p)) / 60.0))), True)
+            texto = AJ.frase("frases_encargo", euros=euros(coste), empresa=empresa, horas=max(1, round((llega - _minuto(p)) / 60.0)))
+        if propia and propia[1]:
+            texto += " " + AJ.frase("frases_reparto_propio", empresa=empresa, euros=euros(propia[1]))
+        p.decir(texto, True)
+
+    def reparto_propio(self, l, coste, rng=random):
+        """¿Lleva este pedido tu mensajería? Solo si tienes una en la localidad del negocio (y la opción la deja repartir), y
+        no siempre: las empresas de fuera siguen trabajando. Su porte se apunta con sus fletes (almacenes_locales.py) y entra a
+        medianoche como ingreso suyo. Devuelve (su nombre, el porte) o None."""
+        m = almacenes_locales.mensajeria_propia(self.p, getattr(l, "mapa", None))
+        if m is None or rng.random() * 100 >= AJ("reparto_propio_pct"):
+            return None
+        porte = int(max(0, coste) * AJ("reparto_propio_porte_pct") / 100.0)
+        if porte:
+            fletes = self.j.almacenes.fletes
+            fletes[m.id] = int(fletes.get(m.id, 0)) + porte
+        return m.nombre, porte
 
     def en_camino(self, l):
         return [r for r in self.j.clientela.repartos if r["local"] == l.id]
@@ -717,12 +740,13 @@ class Clientela(Subsistema):
         p = self.p
         self._quitar(a)
         if como == "multa":
-            return tr("Pagas la multa.") if p.pagar_sin_fiar(AJ.entero("inspector_multa")) else tr("No te llega: el inspector te la manda por correo, con recargo.")
+            if p.pagar_sin_fiar(AJ.entero("inspector_multa")):
+                return tr("Pagas la multa.")
+            return tr("El inspector te la deja puesta.") + a_deber.apuntar(p, p.hon_cobrar_de_cuentas(AJ.entero("inspector_multa")))
         if not p.pagar_sin_fiar(AJ.entero("inspector_soborno")):
             return tr("No te llega para eso.")
         if random.random() * 100 < AJ("inspector_pillado_pct"):
-            p.pagar_sin_fiar(AJ.entero("inspector_multa") * 2)
-            return tr("El inspector se guarda el sobre y además te pone la multa doble. Mal negocio.")
+            return tr("El inspector se guarda el sobre y además te pone la multa doble. Mal negocio.") + a_deber.apuntar(p, p.hon_cobrar_de_cuentas(AJ.entero("inspector_multa") * 2))
         return tr("El inspector se guarda el sobre y se va silbando.")
 
     def _averia(self, a):
@@ -737,7 +761,25 @@ class Clientela(Subsistema):
         self._quitar(a)
         if a["local"] not in self.j.clientela.averias:
             self.j.clientela.averias.append(a["local"])
-        return tr("Se queda así hasta que lo arregles. Mientras, da algo menos.")
+        return tr("Se queda así hasta que lo arregles desde el menú del local. Mientras, da algo menos.")
+
+    def opciones_lugar(self, l):
+        """En el menú de un local tuyo con la avería sin arreglar (la que dejaste para otro día): que la arreglen."""
+        st = self.j.clientela
+        if getattr(l, "id", None) not in st.averias:
+            return []
+        p = self.p
+
+        def arreglar():
+            if l.id not in st.averias:
+                p.app.son("menu_borde")
+                return p.app.decir(tr("Ya está arreglado."), True)
+            if p.pagar_sin_fiar(AJ.entero("averia_precio")):
+                st.averias.remove(l.id)
+                p.son("taller_golpe", cat="interfaz")
+                p.app.decir(tr("Viene un técnico y lo deja como nuevo."), True)
+        return [Opcion(tr("Arreglar la avería del local: {euros}").format(euros=euros(AJ.entero("averia_precio"))), arreglar,
+                       ayuda=tr("Mientras no se arregle, el negocio vende algo menos."))]
 
     def _incendio(self, a, bomberos):
         self._quitar(a)
@@ -758,18 +800,19 @@ class Clientela(Subsistema):
         for a in [a for a in st.avisos if a["hasta"] <= ahora]:
             st.avisos.remove(a)
             l = p.lugares.get(a["local"])
-            que = {"averia": tr("la avería sigue ahí"), "incendio": tr("los daños son mayores"), "rival": tr("el rival se queda con parte de tu clientela"),
+            falta = 0
+            que = {"averia": tr("la avería sigue ahí; se arregla desde el menú del local"), "incendio": tr("los daños son mayores"), "rival": tr("el rival se queda con parte de tu clientela"),
                    "inspector": tr("llega la multa por correo")}.get(a["tipo"], tr("se ha quedado como estaba"))
             if a["tipo"] == "averia" and a["local"] not in st.averias:
                 st.averias.append(a["local"])
             elif a["tipo"] == "incendio" and a["local"] not in st.incendio:
                 st.incendio.append(a["local"])
-                p.j.banco -= AJ.entero("bomberos_precio")
+                falta = p.hon_cobrar_de_cuentas(AJ.entero("bomberos_precio"))      # sin dejar el banco en negativo: lo que falta, a deber (a_deber.py)
             elif a["tipo"] == "rival":
                 st.rival[a["local"]] = p.dia + AJ.entero("rival_dias")
             elif a["tipo"] == "inspector":
-                p.j.banco -= AJ.entero("inspector_multa")
-            p.decir(AJ.frase("frases_caduca", local=l.nombre if l else "", que=que))
+                falta = p.hon_cobrar_de_cuentas(AJ.entero("inspector_multa"))
+            p.decir(AJ.frase("frases_caduca", local=l.nombre if l else "", que=que) + a_deber.apuntar(p, falta))
             if a.get("uid"):
                 p.sis.movil.resuelta(self.nombre, a["uid"], AJ.frase("frases_caduca", local=l.nombre if l else "", que=que))
 

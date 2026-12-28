@@ -38,7 +38,7 @@ MAX_SESIONES = 5
 MAX_BYTES = 4 * 1024 * 1024          # al pasar de aquí, sesion.log se parte en dos y se conserva la mitad reciente
 CADA_ESTADO = 15.0                   # segundos entre fotos del estado de la partida
 # opciones que no se copian a sistema.txt
-OPCIONES_PRIVADAS = ("red_nombre", "red_ultima", "act_url", "vol_sonidos")
+OPCIONES_PRIVADAS = ("red_nombre", "red_ultima", "act_url", "vol_sonidos", "nombres_lista")
 
 _candado = threading.RLock()
 _sesion = None                       # carpeta de la sesión, o None si el registro está apagado
@@ -422,14 +422,16 @@ def _gancho_suelto(args):
 
 
 # ------------------------------------------------------------- lo que se anota
-def voz(texto):
-    """Lo que el juego dice en voz alta: es el relato de la sesión."""
+def voz(texto, canal=None):
+    """Lo que el juego dice en voz alta: es el relato de la sesión. Con canal, lo ha dicho la voz de Windows aparte de
+    ese canal (la radio de la policía, el GPS), no el lector: va como [voz policia] o [voz gps]."""
     if _sesion is None:
         return
+    cat = "voz " + canal if canal else "voz"
     if _privado:
-        _linea("VOZ", "voz", tr("(texto privado, no se registra)"))
+        _linea("VOZ", cat, tr("(texto privado, no se registra)"))
     else:
-        _linea("VOZ", "voz", texto)
+        _linea("VOZ", cat, texto)
 
 
 def tecla(nombre, en_texto=False):
@@ -554,7 +556,9 @@ def datos_del_juego(app):
         motor += f" ({type(primero).__name__})"
     except Exception:
         pass
-    secciones.append((tr("Voz"), {"salida": motor, "voz de Windows forzada": "sí" if app.cfg["voz_sapi"] else "no"}))
+    secciones.append((tr("Voz"), {"salida": motor, "voz de Windows forzada": "sí" if app.cfg["voz_sapi"] else "no",
+                                  "radio de la policía": app.cfg["voz_canal_policia"], "GPS": app.cfg["voz_canal_gps"],
+                                  "cruces, avisos y combate": ", ".join(app.cfg["voz_canal_" + c] for c in ("cruces", "avisos", "combate")), "lo importante primero": app.cfg["voz_prioridad"]}))
     mez = app.mez
     envolvente = bool(getattr(mez, "envolvente", False))
     sonido_ = {"motor": tr("envolvente, OpenAL Soft") + (tr(", binaural") if getattr(mez, "binaural", False) else tr(", sin binaural")) if envolvente else "clásico",
@@ -591,5 +595,6 @@ def datos_del_juego(app):
     opciones = {k: v for k, v in sorted(app.cfg.v.items()) if k not in OPCIONES_PRIVADAS}
     opciones["sonidos con volumen retocado"] = len(app.cfg.v.get("vol_sonidos") or {})
     opciones["nombre propio en la red"] = "sí" if app.cfg.v.get("red_nombre") else "no"
+    opciones["nombres para los peatones"] = len(app.cfg.v.get("nombres_lista") or [])
     secciones.append((tr("Opciones"), opciones))
     return secciones

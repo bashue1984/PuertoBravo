@@ -15,7 +15,7 @@ def geometria():
     lineas = texto.splitlines(keepends=True)
     pendientes = {"B", "CALZADA", "ACERA", "CARRIL", "APARCA", "DIRS", "CARDINAL8", "SUPERFICIE_TXT",
                   "TIPOS_BLOQUE", "SINONIMOS_BLOQUE", "rumbo_a", "cardinal", "dir_de_rumbo",
-                  "normalizar_bloques", "Lugar", "_hueco", "completar_transporte", "Mundo"}
+                  "normalizar_bloques", "Lugar", "_hueco", "completar_transporte", "ambiente_general", "Mundo"}
     partes = ["import heapq\nimport math\nimport random\nfrom . import tipos_lugar, policia_mapa\nfrom .i18n import tr\n"]
     for nodo in ast.parse(texto).body:
         if isinstance(nodo, (ast.FunctionDef, ast.ClassDef)):

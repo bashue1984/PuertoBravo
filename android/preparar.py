@@ -41,6 +41,19 @@ def efectos():
             mono[-2048:] *= np.linspace(1, 0, 2048)
         sf.write(destino / (archivo.stem + ".ogg"), np.clip(mono, -1, 1), hz, subtype="VORBIS")
     print(len(archivos), "original sounds")
+    efectos_frente()
+
+
+def efectos_frente():
+    destino = ASSETS / "sonidos"
+    frente = BASE / "data/datos/sonidos_frente"
+    muestras = sorted(frente.glob("fs_*.ogg"))
+    for f in muestras:
+        if not re.fullmatch(r"fs_[A-Za-z0-9_-]+", f.stem) or f.is_symlink() or (destino / f.name).exists():
+            raise ValueError(f)
+        shutil.copyfile(f, destino / f.name)
+    shutil.copyfile(frente / "CREDITOS.md", ASSETS / "CREDITOS-frente.md")
+    print(len(muestras), "Frente Sonoro effects")
 
 
 if __name__ == "__main__":

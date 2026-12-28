@@ -11,6 +11,7 @@ Todo lo de cada oficio (sitios, requisitos, paga, casos, respuestas y lo que pas
 sección oficios_jugados, y en el editor. Opción «Oficios que se juegan» (Opciones, Vida, reputación y consecuencias): sí
 o no. Solo sin conexión. Subsistema p.sis.oficios; lo de cada oficio, en j.oficios_jugados (estado_evolucion.py).
 """
+from . import pacifismo
 import random
 
 from . import contenido, areas_servicio
@@ -128,7 +129,7 @@ class OficiosJugados(Subsistema):
         return ""
 
     def opciones_lugar(self, l):
-        ops = []
+        p, ops = self.p, []
         for o in self.del_lugar(l):
             reg = self.registro(o)
             motivo = self.motivo(o)
@@ -136,7 +137,7 @@ class OficiosJugados(Subsistema):
             if reg["jornadas"]:
                 texto += tr(". Nivel {n}, {j} jornadas").format(n=reg["categoria"], j=reg["jornadas"])
             ops.append(Opcion(texto + ((". " + motivo) if motivo else ""), (lambda o=o: self.jornada(o)),
-                              ayuda=tr("Unos cuantos casos de este oficio: en cada uno eliges qué haces, y sale bien, regular o mal. Cobras según cómo te vaya, "
+                              ayuda=p.sis.turnos.ayuda_cocina() if p.sis.turnos.de_cocina(o) else tr("Unos cuantos casos de este oficio: en cada uno eliges qué haces, y sale bien, regular o mal. Cobras según cómo te vaya, "
                                        "y con las jornadas bien hechas subes de nivel y cobras más. Una al día.")))
         return ops
 
@@ -145,6 +146,8 @@ class OficiosJugados(Subsistema):
         p = self.p
         if areas_servicio.es_oficio(p, o):
             return areas_servicio.jornada(p, o)
+        if o.get("turbio") and pacifismo.avisar(p):
+            return
         motivo = self.motivo(o)
         if motivo:
             p.app.son("error")
@@ -160,6 +163,8 @@ class OficiosJugados(Subsistema):
         casos = casos[:max(1, int(o.get("casos_jornada", 4)))]
         if o.get("sonido"):
             p.son(o["sonido"], cat="interfaz", vol=0.6)
+        if p.sis.turnos.de_cocina(o):                            # el turno entero, en la cocina (turno_cocina.py)
+            return p.sis.turnos.cocina(o, azar)
         if o.get("intro"):
             p.decir(o["intro"])
         self._caso(o, casos, {"bien": 0, "regular": 0, "mal": 0}, azar)
@@ -167,7 +172,7 @@ class OficiosJugados(Subsistema):
     def _caso(self, o, casos, cuenta, azar):
         p = self.p
         if not casos:
-            return self._fin(o, cuenta)
+            return self.cerrar_jornada(o, cuenta)
         c = casos[0]
         opciones = list(c.get("opciones") or [])
         azar.shuffle(opciones)
@@ -193,7 +198,7 @@ class OficiosJugados(Subsistema):
         f = 1.0 + AJ("categoria_pct") / 100.0 * (int(reg["categoria"]) - 1)
         return int((cuenta["bien"] * base + cuenta["regular"] * base * AJ("regular_pct") / 100.0) * f)
 
-    def _fin(self, o, cuenta):
+    def cerrar_jornada(self, o, cuenta):
         p = self.p
         reg = self.registro(o)
         n = int(self.paga(o, cuenta) * cruces.factor_paga(p))      # con una herida o malo, rindes menos (cruces.py)
@@ -254,11 +259,30 @@ def aplicar_efectos(p, ef):
 
 
 def extras(p, l):
-    """Lo que ponen los subsistemas en el menú de un sitio: los oficios, los deportes, los alquileres, la familia..."""
+    """Lo que ponen los subsistemas en el menú de un sitio: los oficios, los deportes, los alquileres, la familia...
+    Llega también a los menús propios de un sitio (el museo, el hotel, el golf) y, si hay algo, un sitio sin menú abre uno
+    (menus_lugar.lugar): por eso la persona que no se deja conquistar va aquí, para que se llegue a ella en todos sus sitios."""
     if l is None or not hasattr(p, "sis"):
         return []
-    return (p.sis.oficios.opciones_lugar(l) + p.sis.deportes.opciones_lugar(l) + p.sis.alquileres.opciones_lugar(l)
-            + p.sis.familia_prota.opciones_lugar(l) + p.sis.vehiculos_mas.opciones_lugar(l) + p.sis.negocios_vivos.opciones_lugar(l) + p.sis.afluencia.opciones_lugar(l) + p.sis.ciudad_mas.opciones_lugar(l) + p.sis.vida_mas.opciones_lugar(l) + p.sis.mundo_vida.opciones_lugar(l) + p.sis.adultos_ciudad.opciones_lugar(l) + p.sis.clasif.opciones_lugar(l) + p.sis.tratos_hampa.opciones_lugar(l) + p.sis.naturaleza.opciones_lugar(l) + p.sis.asociacion.opciones_lugar(l))
+    return (p.sis.acciones_lugar.opciones_lugar(l)               # las acciones escritas en los datos y en los mods (acciones_lugar.py)
+            + p.sis.oficios.opciones_lugar(l) + p.sis.deportes.opciones_lugar(l) + p.sis.alquileres.opciones_lugar(l)
+            + p.sis.conservera.opciones_lugar(l)                 # el ahumadero, en la pescadería y en tu local con cocina (conservera.py)
+            + p.sis.bosque.opciones_lugar(l)                     # tu parcela forestal, en la cooperativa del campo (bosque.py)
+            + p.sis.agua_campo.opciones_lugar(l) + p.sis.certificacion_campo.opciones_lugar(l)   # el agua, el tiempo y los sellos, en la cooperativa del campo
+            + p.sis.criptas.opciones_lugar(l)                    # bajar a las criptas, en el cementerio; entregar lo hallado, en un museo (criptas.py)
+            + p.sis.ring_calle.opciones_lugar(l)                 # el ring clandestino de noche, y denunciarlo en la comisaría (ring_calle.py)
+            + p.sis.familia_prota.opciones_lugar(l) + p.sis.vehiculos_mas.opciones_lugar(l) + p.sis.negocios_vivos.opciones_lugar(l) + p.sis.afluencia.opciones_lugar(l) + p.sis.ciudad_mas.opciones_lugar(l) + p.sis.vida_mas.opciones_lugar(l) + p.sis.mundo_vida.opciones_lugar(l) + p.sis.adultos_ciudad.opciones_lugar(l) + p.sis.clasif.opciones_lugar(l) + p.sis.tratos_hampa.opciones_lugar(l) + p.sis.naturaleza.opciones_lugar(l) + p.sis.asociacion.opciones_lugar(l)
+            + p.sis.esquiva.opciones_lugar(l)
+            + p.sis.banda_ajena.opciones_lugar(l)                # el cuartel de una banda: presentarte, o ver a los tuyos (banda_ajena.py)
+            + p.sis.turnos.opciones_lugar(l)                     # el turno de camarero, en bares, tabernas, pizzerías y restaurantes (turnos_hosteleria.py)
+            + p.sis.vida_en_casa.opciones_lugar(l)               # el antojo del embarazo, donde se vende (vida_en_casa.py)
+            + p.sis.peinado.opciones_lugar(l) + p.sis.ropa_usada.opciones_lugar(l)      # peinarte en el hotel y el gimnasio; donar o arreglar ropa (peinado.py, ropa_usada.py)
+            + p.sis.clientela.opciones_lugar(l)                  # la avería del local que dejaste para otro día (clientela.py)
+            + p.sis.campo_conflictos.opciones_lugar(l)           # denunciar el robo de tu ganado en el cuartel (campo_conflictos.py)
+            + p.sis.despensa_campo.opciones_lugar(l)            # vender lo de tu granja a bares, mesones y restaurantes (despensa_campo.py)
+            + p.sis.servicios_rurales.opciones_lugar(l)      # el voluntariado del pueblo, en la cooperativa (servicios_rurales.py)
+            + p.sis.campo_crimen.opciones_lugar(l)      # los golpes del campo por tu cuenta, en la cooperativa (campo_crimen.py)
+            + p.sis.emergencias_campo.opciones_lugar(l))      # acudir a la emergencia del campo, en la cooperativa (emergencias_campo.py)
 
 
 def con_lugar(p, l, ops):

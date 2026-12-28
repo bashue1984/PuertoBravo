@@ -1,0 +1,500 @@
+{
+  "aviso_pendientes": [
+    {
+      "id": "general",
+      "plazo_largo": 480,
+      "plazo_normal": 240,
+      "plazo_corto": 120,
+      "plazo_aviso": 30,
+      "paga_cierre": 60,
+      "gps_metros": 14,
+      "frases_cierre_aviso": [
+        "Central: el aviso lleva un rato sin novedades. Si en {s} segundos no hay cambios, se cierra."
+      ],
+      "frases_cierre": [
+        "Central: el aviso se cierra, que hacen falta patrullas en otro sitio."
+      ],
+      "frases_cierre_rendidos": [
+        "Una unidad se lleva a {nombres}."
+      ],
+      "frases_cierre_escapan": [
+        "Sin detener: {nombres}."
+      ]
+    }
+  ],
+  "helicoptero_ataque": [
+    {
+      "id": "general",
+      "nivel": 5,
+      "tiros": 6,
+      "tiro_cada": 0.16,
+      "primera_espera": 10,
+      "espera_normal": 28,
+      "espera_dura": 18,
+      "espera_implacable": 11,
+      "aviso_normal": 6,
+      "aviso_dura": 5,
+      "aviso_implacable": 4,
+      "acierto_normal": 25,
+      "acierto_dura": 35,
+      "acierto_implacable": 50,
+      "dano_normal": 6,
+      "dano_dura": 8,
+      "dano_implacable": 11,
+      "agachado": 60,
+      "vehiculo_dano": 150,
+      "vehiculo_pasa": 25,
+      "frases_aviso": [
+        "¡Última advertencia! ¡Alto o abrimos fuego!",
+        "¡Deténgase ahora mismo o disparamos!",
+        "¡Tenemos orden de disparar! ¡Al suelo!"
+      ],
+      "frases_consejo": [
+        "Tienes {s} segundos: pégate a una fachada, ponte a cubierto con Mayúsculas X o entra en un edificio."
+      ],
+      "frases_consejo_coche": [
+        "Tienes {s} segundos: métete en un garaje, o bájate y pégate a una fachada."
+      ],
+      "frases_sin_tiro": [
+        "El helicóptero no tiene tiro: estás a cubierto."
+      ],
+      "frases_dispara": [
+        "¡El helicóptero te dispara!"
+      ],
+      "frases_falla": [
+        "La ráfaga pasa a tu lado."
+      ]
+    }
+  ],
+  "ambiente_barrios": [
+    {
+      "id": "general",
+      "suave": 3,
+      "muy_suave": 8,
+      "salientes": 2,
+      "retirada": 0.3
+    }
+  ],
+  "cielo_ambiente": [
+    {
+      "id": "general",
+      "pocos_min": 600,
+      "pocos_max": 1200,
+      "normal_min": 240,
+      "normal_max": 540,
+      "muchos_min": 80,
+      "muchos_max": 200,
+      "recorrido": 650,
+      "desvio_max": 160,
+      "dentro_espera": 20
+    }
+  ],
+  "aparatos_cielo": [
+    {
+      "id": "avion_pasajeros",
+      "nombre": "Avión de pasajeros",
+      "sonido": "avion_cielo",
+      "velocidad": 75,
+      "altura": 90,
+      "volumen": 80,
+      "tono": 1.0,
+      "peso": 5,
+      "frase": "Un avión de pasajeros cruza el cielo, muy alto, hacia el {hacia}."
+    },
+    {
+      "id": "avion_carga",
+      "nombre": "Avión de carga",
+      "sonido": "avion_cielo",
+      "velocidad": 60,
+      "altura": 70,
+      "volumen": 95,
+      "tono": 0.82,
+      "peso": 2,
+      "frase": "Un avión de carga pasa pesado y ronco hacia el {hacia}."
+    },
+    {
+      "id": "avioneta",
+      "nombre": "Avioneta",
+      "sonido": "motor_avioneta",
+      "velocidad": 45,
+      "altura": 45,
+      "volumen": 80,
+      "tono": 1.0,
+      "peso": 4,
+      "frase": "Una avioneta pasa zumbando hacia el {hacia}."
+    },
+    {
+      "id": "helicoptero_paseo",
+      "nombre": "Helicóptero de paseo",
+      "sonido": "motor_helicoptero",
+      "velocidad": 40,
+      "altura": 40,
+      "volumen": 75,
+      "tono": 1.05,
+      "peso": 3,
+      "frase": "Un helicóptero de paseo pasa por encima hacia el {hacia}. No es de la policía."
+    }
+  ],
+  "nombres_gente": [
+    {
+      "id": "general",
+      "pocos": 20,
+      "mitad": 50,
+      "todos": 100,
+      "repaso": 1
+    }
+  ],
+  "gente_conocida": [
+    {
+      "id": "general",
+      "espera_pocas": 1200,
+      "espera_normal": 600,
+      "espera_muchas": 240,
+      "prob": 40,
+      "avisa_metros": 28,
+      "al_lado_metros": 9,
+      "desde": 8,
+      "hasta": 23,
+      "afinidad": 2,
+      "amistad": 3,
+      "culpa_segundos": 3,
+      "susto_segundos": 1.5,
+      "frases_cruce": [
+        "Alguien que conoces: {quien}. {donde}. Con la J, a su lado, le saludas."
+      ],
+      "frases_saludo_amable": [
+        "{n}: ¡Qué alegría verte! ¿Cómo te va todo?",
+        "{n}: ¡Hombre, tú por aquí! Dame un abrazo."
+      ],
+      "frases_saludo_hablador": [
+        "{n}: ¡Anda, qué casualidad! Justo me estaba acordando de ti. No veas la semana que llevo.",
+        "{n}: ¡Pero bueno! Ven, que tengo que contarte una cosa."
+      ],
+      "frases_saludo_seco": [
+        "{n}: Hola.",
+        "{n}: Ah, eres tú. Buenas."
+      ],
+      "frases_saludo_timido": [
+        "{n}: Hola... No te había visto. ¿Qué tal?",
+        "{n}: Ay, hola. Qué vergüenza, voy hech{o} un desastre."
+      ],
+      "frases_saludo_chulo": [
+        "{n}: Mira quién anda suelt[o|a] por mi barrio.",
+        "{n}: ¿Qué pasa? Hoy es tu día de suerte: me has encontrado."
+      ],
+      "frases_saludo_pareja": [
+        "{n} te ve, se le ilumina la cara y te da un beso: «Qué bien encontrarte».",
+        "{n} te coge de la mano: «¿Me echabas de menos?»."
+      ],
+      "frases_saludo_otra_vez": [
+        "{n}: Otra vez tú. Anda, que se nos va el día."
+      ],
+      "frases_despedida": [
+        "{n}: Me alegro de verte. Hablamos.",
+        "{n}: Venga, cuídate. Nos vemos."
+      ],
+      "frases_ataque": [
+        "{n} no se lo puede creer: le has hecho daño tú. No quiere volver a saber de ti."
+      ],
+      "frases_ataque_conocido": [
+        "{n} no se lo puede creer: le has hecho daño tú. Borra tu número y ya no está entre tus conocidos."
+      ],
+      "frases_grave": [
+        "{n} queda malherid{o} y se recupera en el hospital. No quiere volver a saber de ti."
+      ],
+      "frases_muere": [
+        "Has matado a {n}, que se había parado a saludarte."
+      ]
+    }
+  ],
+  "persecucion_agua": [
+    {
+      "id": "general",
+      "nivel": 2,
+      "llega_2": 22,
+      "llega_3": 16,
+      "llega_4": 11,
+      "llega_5": 7,
+      "suave_llega": 1.8,
+      "lanchas_2": 1,
+      "lanchas_3": 1,
+      "lanchas_4": 2,
+      "lanchas_5": 3,
+      "disparan_nivel": 4,
+      "heli_nivel": 4,
+      "oculto_segundos": 2,
+      "buceo_ritmo": 2,
+      "propulsor_ritmo": 4,
+      "coger_metros": 7,
+      "coger_segundos": 4,
+      "radio_agua": [
+        "Atención a todas las unidades: se ha tirado al agua y huye a nado. Que salga una lancha.",
+        "El sospechoso está en el agua. Avisen a la patrullera."
+      ],
+      "radio_perdido": [
+        "Hemos perdido de vista al sospechoso. Se ha tirado al mar. Existe la posibilidad de que se haya ahogado.",
+        "Aquí la patrullera: no sale a respirar. O se ha ahogado, o ya no está aquí. Lo dejamos."
+      ],
+      "frases_sigue": [
+        "Desde la orilla no te pierden de vista: vendrán a por ti por el agua. Con la X te sumerges, y ahí abajo no te ven."
+      ],
+      "frases_oculto": [
+        "Bajo el agua no te ven. Aléjate de aquí antes de salir a respirar."
+      ],
+      "frases_perdido": [
+        "Arriba, los motores se alejan: te dan por ahogad[o|a]."
+      ],
+      "frases_coger": [
+        "La lancha está encima de ti y alargan un bichero: sumérgete o te sacan del agua."
+      ],
+      "frases_cogido": [
+        "Dos agentes te agarran de la ropa y te suben a la lancha, chorreando."
+      ]
+    }
+  ],
+  "asaltos_locales": [
+    {
+      "id": "general",
+      "metros_min": 25,
+      "metros_max": 170,
+      "puerta": 6,
+      "pocos": 0.4,
+      "muchos": 2.5,
+      "opinion_barrio": 6,
+      "prestigio": 2,
+      "frases_barrio": [
+        "En el barrio no se habla de otra cosa: ya saben a quién deberle una."
+      ],
+      "frases_tuyo": [
+        "Era lo tuyo lo que asaltaban. Se correrá la voz de que contigo no se juega."
+      ]
+    }
+  ],
+  "mascaras": [
+    {
+      "id": "general",
+      "facil_tapa": 15,
+      "facil_gasta": 0.5,
+      "minimo_puntos": 8,
+      "gasta_cada": 20,
+      "reconocen_pct": 25,
+      "reconocen_cada": 180,
+      "opinion": 3,
+      "prestigio": 2,
+      "sin_banda_pct": 35,
+      "vigilancia_pct": 50,
+      "agente_metros": 12,
+      "agente_segundos": 5,
+      "agente_busqueda": 1,
+      "banda_precio": 90,
+      "banda_usos": 12,
+      "tipos_ropa": [
+        "ropa"
+      ],
+      "tipos_contrabando": [
+        "contrabando",
+        "proveedor"
+      ],
+      "frases_comprar": [
+        "Pagas {euros} y te lo guardas doblado en el bolsillo, sin que nadie pregunte."
+      ],
+      "frases_poner": [
+        "Te tapas la cara con {mascara}. A ver quién te reconoce ahora.",
+        "Te pones {mascara}. Solo se te ven los ojos."
+      ],
+      "frases_quitar": [
+        "Te quitas {mascara} y te la guardas. Vuelves a tener cara."
+      ],
+      "frases_rota": [
+        "{mascara}: ya no da más de sí. Se ha roto y hay que comprar otra."
+      ],
+      "frases_tapado": [
+        "Te han visto, pero con la cara tapada nadie sabe decir quién era.",
+        "«Llevaba la cara tapada», dirán. Con eso no van a ninguna parte."
+      ],
+      "frases_reconocido": [
+        "Alguien del barrio te ha reconocido. Esto se va a comentar.",
+        "«¡Yo esa cara la conozco!», se oye a tu espalda."
+      ],
+      "frases_banda": [
+        "A ti no se te ve la cara, pero a los tuyos sí: a uno le han reconocido."
+      ],
+      "frases_agente": [
+        "Un agente se fija en que vas con la cara tapada. Aléjate o descúbrete."
+      ],
+      "frases_agente_busca": [
+        "«¡A ver, descúbrase la cara!». Al agente no le has gustado nada."
+      ],
+      "frases_banda_poner": [
+        "Los tuyos se tapan la cara también."
+      ]
+    }
+  ],
+  "mascaras_tipos": [
+    {
+      "id": "braga_gorra",
+      "nombre": "una braga de cuello y una gorra",
+      "desc": "Lo que lleva cualquiera en invierno. Tapa a medias, pero nadie te mira raro al comprarla.",
+      "precio": 18,
+      "usos": 8,
+      "tapa": 55,
+      "donde": "ropa"
+    },
+    {
+      "id": "pasamontanas",
+      "nombre": "un pasamontañas",
+      "desc": "De punto, negro, con tres agujeros. Da calor, pero tapa.",
+      "precio": 35,
+      "usos": 10,
+      "tapa": 80,
+      "donde": "todas"
+    },
+    {
+      "id": "media",
+      "nombre": "una media en la cabeza",
+      "desc": "Aplasta la nariz y cambia la cara entera. Se rompe con mirarla.",
+      "precio": 6,
+      "usos": 3,
+      "tapa": 70,
+      "donde": "ropa"
+    },
+    {
+      "id": "careta",
+      "nombre": "una careta de carnaval",
+      "desc": "De plástico, con una sonrisa que da miedo. No se ve nada de quien va detrás.",
+      "precio": 25,
+      "usos": 6,
+      "tapa": 85,
+      "donde": "contrabando"
+    },
+    {
+      "id": "tactico",
+      "nombre": "un pasamontañas ignífugo",
+      "desc": "Del que usan los profesionales: fino, resistente y sin una sola marca.",
+      "precio": 140,
+      "usos": 30,
+      "tapa": 92,
+      "donde": "contrabando"
+    }
+  ],
+  "captura_bandas": [
+    {
+      "id": "general",
+      "odio": -60,
+      "dias_rara": 30,
+      "dias_normal": 14,
+      "dias_a_menudo": 6,
+      "hora_pct": 6,
+      "son": 3,
+      "correr_pct": 45,
+      "dinero_pct": 60,
+      "dinero_tope": 3000,
+      "cosas_dias": 10,
+      "cuerda_min": 20,
+      "cuerda_max": 45,
+      "cuerda_pillan_pct": 20,
+      "escuchar": 15,
+      "pista_tope": 45,
+      "escapar_pct": 50,
+      "cosas_pct": 40,
+      "arma_pct": 35,
+      "golpe": 9,
+      "aguantar_pct": 50,
+      "salud_minima": 15,
+      "pago_minimo": 1500,
+      "pago_por_odio": 60,
+      "pago_calma": 15,
+      "rescate_desde": 3,
+      "rescate_pct": 25,
+      "suelta_horas": 18,
+      "mata_horas": 12,
+      "mata_pct": 25,
+      "guardias": 2,
+      "rescate_rep": 5,
+      "tipos_escondite": [
+        "escondite",
+        "desguace",
+        "proveedor",
+        "contrabando",
+        "exportacion",
+        "muelle"
+      ],
+      "frases_paso": [
+        "Una furgoneta te corta el paso y bajan {n}. Son de {banda}: «Tú te vienes con nosotros».",
+        "Te rodean {n} de {banda} antes de que te des cuenta. «Sube, y calladit[o|a]»."
+      ],
+      "frases_corres": [
+        "Echas a correr entre los coches y les dejas atrás, jurando en la acera."
+      ],
+      "frases_cogido": [
+        "Te alcanzan, te tiran al suelo y te meten en la furgoneta con una bolsa en la cabeza.",
+        "No llegas a la esquina. Una mano te agarra del cuello y todo se vuelve oscuro."
+      ],
+      "frases_vas": [
+        "Levantas las manos y subes. Al menos, no te pegan."
+      ],
+      "frases_encierro": [
+        "Cuando te quitan la bolsa estás atad[o|a] a una silla, en un cuarto sin ventanas que huele a humedad. Es de {banda}. Te han quitado las armas y {euros}."
+      ],
+      "frases_amenaza": [
+        "Uno se agacha a tu altura: «Nos has costado mucho. A ver qué hacemos contigo».",
+        "«¿Dónde guardas el dinero?», pregunta alguien desde la puerta. No contestas.",
+        "Oyes cómo afilan algo en el cuarto de al lado. Lo hacen para que lo oigas."
+      ],
+      "frases_golpe": [
+        "Te cae un puñetazo sin aviso. «Eso, por lo del otro día».",
+        "Te vuelcan la silla de una patada y te dejan un rato en el suelo."
+      ],
+      "frases_cuerda": [
+        "Frotas la muñeca contra el borde de la silla. La cuerda cede un poco."
+      ],
+      "frases_cuerda_pillan": [
+        "Entra uno, ve la cuerda floja y la aprieta otra vez."
+      ],
+      "frases_libre": [
+        "La cuerda cae al suelo. Tienes las manos libres, y ellos no lo saben."
+      ],
+      "frases_escuchar": [
+        "Pegas el oído: cuentas los pasos, las voces y cuándo cambian la guardia. Eso ayuda.",
+        "Oyes por dónde entran y salen. Hay una puerta detrás que chirría."
+      ],
+      "frases_escapas": [
+        "Sales por la puerta de atrás sin respirar, saltas una valla y corres hasta que dejas de oírles."
+      ],
+      "frases_fallas": [
+        "Una tabla cruje. Se te echan encima y vuelves a la silla, con las cuerdas más prietas."
+      ],
+      "frases_cosas": [
+        "Encuentras lo tuyo en una caja, junto a la puerta. Está todo."
+      ],
+      "frases_arma": [
+        "Esperas a que se agache, le quitas el arma y le dejas en el suelo. Coges lo tuyo. Fuera quedan {n}: ya te han oído."
+      ],
+      "frases_pagas": [
+        "Hacen una llamada, comprueban el dinero y te sueltan en una cuneta. «Esta vez has tenido suerte»."
+      ],
+      "frases_no_pagas": [
+        "No tienes tanto en el banco, y se ríen de ti."
+      ],
+      "frases_rescate": [
+        "Se oyen tiros y gritos, y la puerta cae. ¡Son los tuyos! {n} te desata: «No íbamos a dejarte aquí». Recuperas tus cosas."
+      ],
+      "frases_sueltan": [
+        "Te suben a la furgoneta y te tiran en marcha cerca de donde te tenían. «Que te sirva de aviso».",
+        "Se cansan de ti. Te dejan en la calle, sin nada en los bolsillos."
+      ],
+      "frases_mueres": [
+        "Se abre la puerta. Esta vez no viene a hablar."
+      ],
+      "frases_quedan": [
+        "Tus cosas siguen allí. Puedes ir a por ellas desde el móvil, en La calle y la policía, durante {d} días."
+      ],
+      "frases_perdidas": [
+        "Los de {banda} ya se han repartido lo que te quitaron."
+      ],
+      "frases_recuperas": [
+        "Recuperas lo que te quitaron, hasta el último euro."
+      ]
+    }
+  ]
+}

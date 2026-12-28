@@ -1,0 +1,7 @@
+{
+  "textos": {
+    "Mayúsculas D despega sin equipo. En vuelo, pulsa o mantén D para subir y A para bajar, con o sin Mayúsculas. En la altura mínima, otra pulsación de A aterriza. Mayúsculas W sube al máximo y Mayúsculas S inicia la caída libre. W dice la altura, F usa el descenso elegido y S abre un paracaídas durante la caída.": "Shift D takes off without equipment. In flight, tap or hold D to climb and A to descend, with or without Shift. At minimum height, press A again to land. Shift W takes you to maximum height and Shift S starts freefall. W reports height, F uses your selected descent mode and S opens a parachute during freefall.",
+    "Despegas sin equipo.": "Taking off without equipment.",
+    "Altura {height} metros.": "Height {height} metres."
+  }
+}

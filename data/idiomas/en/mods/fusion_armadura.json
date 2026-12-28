@@ -1,7 +1,7 @@
 {
   "textos": {
     "Fusión de armadura": "Armour fusion",
-    "Al activarlo, tu cuerpo conserva el mayor blindaje que lleves o consigas. No se suman piezas repetidas. Desde 100, el blindaje es infinito, pero aún puedes perder salud. Si desactivas el truco, el blindaje se gasta normalmente. Al reactivarlo recuperas el máximo guardado para ese cuerpo. Solo en solitario.": "Your body keeps the highest armour rating you have or gain while this cheat is on. Duplicate items do not stack. At 100, armour becomes infinite, but you can still lose health. Turn the cheat off for normal wear. Turn it back on to restore that body's saved best. Solo play only.",
+    "Cada modelo de armadura, ropa, calzado o complemento que te pongas suma su blindaje una vez por cuerpo. Las prendas sin blindaje suman un punto. Al mejorar una pieza solo sumas la diferencia. Desde 100 tienes una reserva infinita, pero aún puedes perder salud. Al desactivarlo vuelves al equipo normal. Al reactivarlo recuperas el total guardado. Solo en solitario.": "Each distinct piece of armour, clothing, footwear or accessory you wear adds its armour rating once per body. Unrated garments add one point. Improving an item adds only the difference. Your reserve is infinite at 100, but you can still lose health. Turn this cheat off for normal equipment or back on to restore the saved total. Solo play only.",
     " [fusionado]": " [fused]",
     " [fusionado, infinito]": " [fused, infinite]"
   }

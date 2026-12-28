@@ -5,6 +5,7 @@ import webbrowser
 
 from . import acceso_vehiculo, ciclo_vida as C, comunidades_datos as CD, encuentros, epocas
 from . import espiritu_estado as E, estado_infancia, estres_personas as EP, iglesias, posesion_estado, reloj_epocas
+from . import programa_diario as PD, llamadas_comunidad as LC
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -33,17 +34,7 @@ def sede(p, l):
 
 
 def _sedes(p):
-    clave = "pasado" if reloj_epocas.epoca(p) == "1929" else "presente"
-    for grupo in CD.fichas(p.datos):
-        l = p.lugares.get(grupo[clave])
-        if l is None or not epocas.de_aqui(p, l):
-            continue
-        if grupo["id"] == "cristiana":
-            if not iglesias.es_templo(p, l):
-                continue
-        elif l.get("sede_comunitaria") != grupo["id"]:
-            continue
-        yield grupo, l
+    return PD.sedes(p)
 
 
 def _vigencia(p):
@@ -55,14 +46,14 @@ def _vigencia(p):
     return vigente
 
 
-def _aqui(p, l):
+def _aqui(p, l, radio_pie=7):
     if (p.mundo.id != l.mapa or p.lugares.get(l.id) is not l or epocas.motivo_destino(p, l)
             or not encuentros.local_abierto(p, l)[0]):
         return False
     v = p.j.veh
     if v and (not p.truco_en_vehiculo_al_sitio() or v.muerto or abs(v.vel) > 3):
         return False
-    if math.dist(p.pos(), (l.x, l.y)) > acceso_vehiculo.radio(p, l, 16 if v else 7):
+    if math.dist(p.pos(), (l.x, l.y)) > acceso_vehiculo.radio(p, l, 16 if v else radio_pie):
         return False
     ig = iglesias.templo(l)
     return ig is None or p.igl_abierta(ig)
@@ -117,15 +108,7 @@ def _lectura(p, grupo, permiso):
     p.app.abrir(confirmacion)
 
 
-def _participar(p, grupo, fiesta, menu, permiso):
-    if not permiso(menu) or getattr(menu, "_en_actividad", False):
-        return False
-    clave, dia = ("fiesta" if fiesta else "visita"), p.dia
-    registro = _registro(p, grupo)
-    if registro.get(clave) == dia or (fiesta and _faltan(p, grupo)):
-        return False
-    minutos = grupo["minutos_fiesta" if fiesta else "minutos"]
-    alivio = EP.preparar_alivio(p)
+def _transcurrir(p, minutos, menu, permiso):
     completados, valido = 0., True
 
     def tiempo(minutos, dt=0.):
@@ -141,8 +124,20 @@ def _participar(p, grupo, fiesta, menu, permiso):
     finally:
         eventos.dejar("tiempo", tiempo)
         menu._en_actividad = False
-    if (not valido or not permiso(menu) or completados < minutos - 1e-7
-            or registro is not _registro(p, grupo) or registro.get(clave) == dia):
+    return valido and permiso(menu) and completados >= minutos - 1e-7
+
+
+def _participar(p, grupo, fiesta, menu, permiso):
+    if not permiso(menu) or getattr(menu, "_en_actividad", False):
+        return False
+    clave, dia = ("fiesta" if fiesta else "visita"), p.dia
+    registro = _registro(p, grupo)
+    if registro.get(clave) == dia or (fiesta and _faltan(p, grupo)):
+        return False
+    minutos = grupo["minutos_fiesta" if fiesta else "minutos"]
+    alivio = EP.preparar_alivio(p)
+    if (not _transcurrir(p, minutos, menu, permiso) or registro is not _registro(p, grupo)
+            or registro.get(clave) == dia):
         return False
     registro[clave] = dia
     if fiesta and reloj_epocas.epoca(p) == "1929":
@@ -184,6 +179,8 @@ def _programa(p, grupo, l, presencial):
         else:
             filas.append(Opcion(tr("Marcar {lugar} en el GPS").format(lugar=l.nombre), ruta,
                                  ayuda=tr("Ve en persona y pulsa Intro en la puerta para participar.")))
+            if grupo["id"] in LECTURAS:
+                filas.append(_opcion_diaria(p, grupo, l, False, permiso, lambda: m))
         filas.append(Opcion(_anuncio(p, grupo), ayuda=tr("Las jornadas siguen el calendario ficticio del barrio. Las fechas no corresponden al calendario religioso real.")))
         memoria = _archivo(p, grupo)
         if memoria:
@@ -259,9 +256,14 @@ def opciones_lugar(p, l, menu, comprar):
     if not _activo(p):
         return filas
     grupo = next((f for f, lugar in _sedes(p) if lugar is l), None)
+    vigente = _vigencia(p)
+    diaria = grupo or PD.grupo_de(p, l)
+    if diaria and diaria["id"] in LECTURAS:
+        def aqui(m):
+            return vigente(m) and _aqui(p, l)
+        filas.append(_opcion_diaria(p, diaria, l, True, aqui, lambda: menu))
     if grupo is None and not sirve_comida:
         return filas
-    vigente = _vigencia(p)
     if grupo:
         def visitar():
             if vigente(menu) and _aqui(p, l):
@@ -274,3 +276,120 @@ def opciones_lugar(p, l, menu, comprar):
         filas.append(Opcion(tr("Mesa comunitaria"), comer,
                             ayuda=tr("Platos halal, kosher, vegetarianos, veganos y sin cerdo ni alcohol. Elige libremente en cada visita.")))
     return filas
+
+
+def anunciar(sistema, l, menu=None):
+    """Una sola llamada local por acto. La radio y el teléfono no trasladan al oyente."""
+    p = sistema.p
+    if (l is None or not (l.get("sede_comunitaria") or iglesias.templo(l)) or not _activo(p)
+            or not _aqui(p, l, radio_pie=12) or not p.app.pila or p.app.pila[-1] is not (menu or p)):
+        return
+    grupo = PD.grupo_de(p, l)
+    nombre = grupo and PD.en_sesion(p, grupo, l)
+    marca = (id(p.j), p.dia, l.id, int(p.reloj // 60))
+    if not nombre or sistema.avisos_actos.get(l.id) == marca:
+        return
+    sistema.avisos_actos[l.id] = marca
+    if grupo["id"] in LC.SENALES:
+        sistema.llamada.sonar(l, grupo["id"])
+    if menu is not None:
+        return
+    aviso = LC.aviso(grupo["id"])
+    anuncio = tr("{lugar}. En curso, {nombre}. Pulsa Intro para consultar el programa diario.").format(
+        lugar=l.nombre, nombre=nombre)
+    p.decir(" ".join(filter(None, (aviso, anuncio))))
+
+
+def _asistentes(p, l):
+    rutas = p.sis.interiores_fisicos.visitas.rutas
+    return [q.nombre for q, r in rutas.items() if r["lugar"] is l and not r["persigue"] and q in p.personas
+            and q.activo and not q.hostil and getattr(q, "_visita_local", None) == "dentro"]
+
+
+def _opcion_diaria(p, grupo, l, presencial, permiso, origen):
+    def abrir():
+        if permiso(origen()) and PD.grupo_de(p, l) is grupo:
+            _programa_diario(p, grupo, l, presencial, permiso)
+
+    texto = tr("Programa diario")
+    actual = PD.en_sesion(p, grupo, l)
+    if actual:
+        texto += tr(". En curso, {nombre}.").format(nombre=actual)
+    return Opcion(texto, abrir, ayuda=tr("Horarios ficticios de hoy, en hora local. La participación es voluntaria y presencial."))
+
+
+def _programa_diario(p, grupo, l, presencial, permiso):
+    dia = p.dia
+    llamada = p.sis.cabildos.llamada if presencial and grupo["id"] in LC.SENALES else None
+
+    def escuchar():
+        if llamada and valido(m) and not getattr(m, "_en_actividad", False):
+            llamada.alternar(l, grupo["id"])
+
+    def valido(menu):
+        return (permiso(menu) and dia == p.dia and PD.grupo_de(p, l) is grupo
+                and (not presencial or _aqui(p, l)))
+
+    def elegir(h, escena, espera):
+        if not valido(m) or getattr(m, "_en_actividad", False):
+            return
+        if not presencial:
+            p.decir(escena, True)
+            return
+        registro = _registro(p, grupo)
+        clave = "acto_" + str(h)
+        falta = h * 60 - p.reloj
+        if registro.get(clave) == dia:
+            return
+        if espera:
+            if falta > 0 and _transcurrir(p, falta, m, valido):
+                if llamada:
+                    anunciar(p.sis.cabildos, l, m)
+                m.refrescar()
+            return
+        if not -15 < falta <= 0:
+            return
+        alivio = EP.preparar_alivio(p)
+        if (_transcurrir(p, 15, m, valido) and registro is _registro(p, grupo)
+                and registro.get(clave) != dia):
+            registro[clave] = dia
+            p.cambiar_animo(2)
+            EP.aliviar_actividad(p, alivio)
+            m.refrescar(False)
+            p.decir(escena, True)
+
+    def opciones():
+        filas = []
+        visitas = C.cuerpo(p).get("visitas_comunitarias", {})
+        registro = visitas.get(reloj_epocas.epoca(p), {}).get(grupo["id"], {})
+        for h, nombre, escena in PD.actos(p, grupo, l):
+            etiqueta = f"{h:02d}:00. {nombre}. "
+            accion = None
+            if registro.get("acto_" + str(h)) == dia:
+                etiqueta += tr("Ya has asistido.")
+            elif p.reloj >= h * 60 + 15:
+                etiqueta += tr("Inscripción cerrada.")
+            elif p.reloj < h * 60:
+                etiqueta += tr("Esperar hasta el comienzo.") if presencial else tr("Próxima sesión.")
+                accion = lambda h=h, e=escena: elegir(h, e, True)
+            else:
+                etiqueta += tr("Participar durante 15 minutos.") if presencial else tr("En curso.")
+                accion = lambda h=h, e=escena: elegir(h, e, False)
+            if not presencial:
+                accion = lambda h=h, e=escena: elegir(h, e, False)
+            filas.append(Opcion(etiqueta, accion, ayuda=escena))
+        if llamada:
+            filas.append(Opcion(lambda: llamada.opcion(grupo["id"]), escuchar, ayuda=tr(
+                "Pulsa Intro para escuchar o detener el sonido. Al salir del programa se detiene.")))
+        if presencial and PD.en_sesion(p, grupo, l):
+            presentes = _asistentes(p, l)
+            if presentes:
+                filas.append(Opcion(tr("Vecinos presentes. {nombres}.").format(nombres=", ".join(presentes))))
+        return filas
+
+    intro = (tr("Puedes esperar hasta el comienzo o unirte durante los primeros 15 minutos. Cada sesión mejora tu ánimo y alivia el estrés una vez al día.")
+             if presencial else tr("Pulsa Intro para escuchar una descripción. Acude en persona durante los primeros 15 minutos para participar."))
+    m = Menu(p.app, l.nombre, opciones, intro=intro, al_cerrar=llamada.parar if llamada else None)
+    p.app.abrir(m)
+    if llamada and valido(m):
+        anunciar(p.sis.cabildos, l, m)

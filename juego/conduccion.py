@@ -1,6 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
-from . import puesto_fijo
+from . import puesto_fijo, retransmisiones, pacifismo
 from . import espiritu_estado as espiritu
 import math
 import random
@@ -30,6 +30,7 @@ from . import trucos_contacto
 from . import realismo_npc
 from . import transporte
 from . import vehiculos_delincuentes as VD
+from . import delitos_peatones
 from . import realismo_npc as RN
 from . import vigilancia_bugs
 from . import trucos_obstaculos
@@ -296,11 +297,11 @@ class Conduccion:
                 self.son("frenazo", vol=0.6)
                 if abs(v.vel) > 30:
                     self.danar_vehiculo(v, 4)
-                    self.decir(tr("¡Derrapas!"))
+                    self.decir(tr("¡Derrapas!"), prioridad="urgente")
                 v.vel *= 0.6
             via = m.avenidas[i] if cand in (0, 2) else m.calles[j]
             if forzado or not self.piloto_calla("cruces"):           # con el piloto, la calle a la que gira, según Opciones
-                self.decir((tr("Fin de la vía. ") if forzado else "") + tr('{via}, hacia el {v}.').format(via=(via), v=(M.NOMBRE_DIR[cand])))
+                self.decir((tr("Fin de la vía. ") if forzado else "") + tr('{via}, hacia el {v}.').format(via=(via), v=(M.NOMBRE_DIR[cand])), canal="cruces_gps")
         return cand
 
     def _parar_intermitente(self):
@@ -310,6 +311,19 @@ class Conduccion:
         self.intermitente = None
 
     # ---------------------------------------------------- entrar y salir
+    def _vehiculo_autorizado(self, v):
+        """La llave, una cesión o el permiso para reparar no autorizan a expulsar a nadie."""
+        if (v.tag == "camuflado" or (v.ocupado and v.ia in ("enemigos", "policia", "huida"))
+                or any(not getattr(q, "muerto", False) and getattr(q, "hostil", False)
+                       for q in getattr(v, "pasajeros", ()))):
+            return False
+        if RV.consentimiento(self, v):
+            return True
+        if v.ocupado and v.ia in ("trafico", "rutina"):
+            return False
+        return (self.es_mio(v) or v.ia == "chofer" or any(getattr(v, k, False)
+                for k in ("propio", "prestado", "de_trabajo", "alquilado", "traido", "red_dueno")))
+
     def entrar_salir(self, *, asiento=False):
         if espiritu.observador(self):
             return
@@ -377,10 +391,19 @@ class Conduccion:
                 return
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
-        v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
+        # Si con el radar (Tabulador) has dejado elegido un vehículo que está al alcance, la F sube a ese y no a otro;
+        # pero si al lado está el vehículo de la misión, una elección del radar que no es él no le gana.
+        elegido = self.radar_lista[self.radar_idx][3] if 0 <= self.radar_idx < len(self.radar_lista) else None
+        de_mision = [v for v in cerca if v.tag == "mision"]
+        if isinstance(elegido, Vehiculo) and any(v is elegido for v in cerca) and (not de_mision or any(v is elegido for v in de_mision)):
+            v = elegido
+        else:
+            v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
         if self.sis.rutinas_vehiculos.rechazar(v):
             return
         if RV.consentimiento(self, v):
+            if pacifismo.activo(self) and not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
             v.cerrado = False
             self._subir(v, False)
             return
@@ -388,6 +411,10 @@ class Conduccion:
             self.decir(tr("¡Ese vehículo está ardiendo!"), True)
             return
         if self.sv_pedir_vehiculo(v):                            # lo dejó ahí otro jugador: el servidor dice quién se lo lleva
+            return
+        if v.tag == "camuflado" and pacifismo.avisar(self):
+            return
+        if self.vg_forcejeo_camuflado(v):                        # el coche camuflado lleva dos ocupantes de verdad (vigilancia.py)
             return
         if v.ia == "policia" and not v.desplegado and v.ocupado:
             self.decir(tr("Ese coche patrulla está lleno de policías."), True)
@@ -404,9 +431,17 @@ class Conduccion:
         if getattr(v, "remolcado_por", None) is not None:        # el que lleva enganchado una grúa
             self.decir(tr("Ese coche va enganchado a una grúa."), True)
             return
-        if v.ia == "chofer":                                     # tu chófer, que todavía está llegando: para y te recoge
+        chofer = v.ia == "chofer"
+        if chofer:                                               # tu chófer, que todavía está llegando: para y te recoge
             self._chofer_llega(v)
-        elif self.sis.novatos.preguntar_robo(v, self._entrar_salir):      # si no es tuyo, antes se pregunta (novatos.py, foro 1023)
+        elif self.sis.vehiculo_puerta.al_entrar(v):
+            return
+        if pacifismo.activo(self):
+            if not chofer and not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
+            v.cerrado = False
+            return self._subir(v, False)
+        if not chofer and self.sis.novatos.preguntar_robo(v, self._entrar_salir):
             return
         if v.ia in ("trafico", "huida", "rutina") and v.ocupado:
             if abs(v.vel) > 6:
@@ -414,10 +449,12 @@ class Conduccion:
                 return
             self.son_puerta(v, xy=(v.x, v.y))
             if not misiones_captura.desembarcar(self, v) and not self.sis.rutinas_vehiculos.desembarcar(v):
-                p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
+                p = delitos_peatones.desembarcar(self, v)
+                if p is None:
+                    p = Persona("civil", *self.mundo.punto_libre(v.x + 2, v.y + 2), nombre=tr("Conductor"))
+                    self.personas.append(p)
                 p.estado = "huye"
                 p.t_estado = 12
-                self.personas.append(p)
                 self.voz_persona(p, "grito", vol=1.0)
             self.cm_suceso("robo_coche", v.x, v.y)
             self.delito(2, tr("robo de vehículo con violencia"))
@@ -427,7 +464,8 @@ class Conduccion:
             return
         if v.cerrado:
             con_ganzua = j.objetos.get("ganzua", 0) > 0
-            self.forzando = {"veh": v, "t": 1.5 if con_ganzua else 3.5, "ganzua": con_ganzua,
+            from .cerraduras import tiempo
+            self.forzando = {"veh": v, "t": tiempo(con_ganzua), "ganzua": con_ganzua,
                              "canal": self.son("ganzua", bucle=True, vol=0.7)}
             self.decir(tr('Fuerzas la cerradura de {nombre}').format(nombre=(v.nombre)) + (tr(" con la ganzúa.") if con_ganzua else tr(". No te muevas.")), True)
             return
@@ -465,7 +503,7 @@ class Conduccion:
     def _forzar(self, dt):
         f = self.forzando
         v = f["veh"]
-        if v.muerto or v.dist(self.j.x, self.j.y) > 6 or self.sis.rutinas_vehiculos.protegido(v):
+        if v.muerto or v.dist(self.j.x, self.j.y) > 6 or self.sis.rutinas_vehiculos.protegido(v) or pacifismo.avisar(self):
             f["canal"].parar()
             self.forzando = None
             return
@@ -490,6 +528,10 @@ class Conduccion:
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
+        if pacifismo.activo(self) and (robado or v.ia == "policia"):
+            if not self._vehiculo_autorizado(v):
+                return pacifismo.avisar(self)
+            robado = False
         if self.sis.rutinas_vehiculos.rechazar(v):
             return
         if espiritu.observador(self):
@@ -499,6 +541,8 @@ class Conduccion:
         self.sis.rutinas_vehiculos.desembarcar(v)
         air_services.detach(self, v)
         j = self.j
+        if getattr(v, "tag", None) == "camuflado":              # por cualquier otra vía: deja de ser un coche camuflado
+            self._vg_soltar(v)
         prestado = RV.consentimiento(self, v)
         propietario = bool(getattr(v, "propio", False))
         robado_antes = bool(getattr(v, "robado", False))
@@ -525,7 +569,7 @@ class Conduccion:
             self.plazas_usadas.add(v.plaza)
             self.plazas_activas.pop(v.plaza, None)
             v.plaza = None
-        if v.ia == "policia" and not prestado:
+        if v.ia == "policia" and not prestado and not pacifismo.activo(self):
             self.delito(3, tr("robo de un coche patrulla"), siempre=True)
         v.ia = None
         v.ocupado = False
@@ -753,7 +797,7 @@ class Conduccion:
         if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
             foro_183c.menu_viaje(self)
             return
-        if self.chofer_tecla(k):                                 # conduce tu chófer: las teclas de conducir no hacen nada
+        if self.chofer_tecla(k, mayus):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
         if self.crucero_tecla(k, mayus) or self.sis.vehiculos_mas.tecla(k, mayus):      # la velocidad fija (ayudas_juego.py) o el cambio manual (vehiculos_mas.py)
             return
@@ -852,7 +896,10 @@ class Conduccion:
 
     def estilo_piloto(self):
         """Cómo conduce el piloto del GPS: normal, prisa, mucha_prisa o temerario (Opciones, o Mayúsculas Y al volante)."""
-        e = self.cfg["piloto_estilo"]
+        if self.chofer_conduce():                                # quien te lleva conduce a su manera, no con tu modo del piloto (foro, 1.8.9)
+            e = self.chofer.get("estilo", "normal")
+        else:
+            e = self.cfg["piloto_estilo"]
         return e if e in ESTILOS_PILOTO else "normal"
 
     def cambiar_estilo_piloto(self):
@@ -910,7 +957,7 @@ class Conduccion:
             return False
         self.piloto_en_pausa = True
         self.decir(tr('El piloto se para aquí. El siguiente destino es {nombre}: {tecla} sigue con el piloto, o conduce tú.').format(
-            nombre=nombre, tecla=teclado.textos(self.cfg, tr("la Y"))))
+            nombre=nombre, tecla=teclado.textos(self.cfg, tr("la Y"))), canal="gps")
         return True
 
     def piloto_en_carrera(self):
@@ -1007,18 +1054,21 @@ class Conduccion:
             objetivo = tope
         else:
             objetivo = min(mo["vel_max"] * 0.85, 21.0) if prisa else min(mo["vel_max"] * 0.6, 14.0)
+            entierro = None if prisa else self.sis.coche_funebre.tope_piloto(v)     # con el ataúd dentro, al paso del cortejo (coche_funebre.py)
+            if entierro is not None:
+                objetivo = min(objetivo, entierro)
         quien = self.chofer["nombre"].split(",")[0] if self.chofer_conduce() else tr("El piloto")
         el_piloto = tr('el piloto') if quien in ('El piloto', tr('El piloto')) else quien
         estado = (prisa, salta, carrera_sin_parar)
         if prisa and getattr(self, "_piloto_prisa", None) != estado:
             if carrera_sin_parar and estilo not in ("mucha_prisa", "temerario"):
-                self.decir(tr('Carrera: {v} va a toda velocidad y no para en los semáforos, como los rivales. Puedes quitarlo en Opciones, Movimiento y conducción.').format(v=el_piloto))
+                self.decir(tr('Carrera: {v} va a toda velocidad y no para en los semáforos, como los rivales. Puedes quitarlo en Opciones, Movimiento y conducción.').format(v=el_piloto), canal="gps")
             elif self.sirena_propia and estilo not in ("mucha_prisa", "temerario"):
-                self.decir(tr('Con la sirena puesta, {v} corre más y no espera en los semáforos.').format(v=el_piloto))
+                self.decir(tr('Con la sirena puesta, {v} corre más y no espera en los semáforos.').format(v=el_piloto), canal="gps")
             elif self.piloto_huye() and estilo not in ("mucha_prisa", "temerario"):
-                self.decir(tr('Con la policía detrás, {v} corre más y no espera en los semáforos. Puedes cambiarlo en Opciones, Movimiento y conducción.').format(v=el_piloto))
+                self.decir(tr('Con la policía detrás, {v} corre más y no espera en los semáforos. Puedes cambiarlo en Opciones, Movimiento y conducción.').format(v=el_piloto), canal="gps")
             else:
-                self.decir(tr('Vas con prisa: {v} corre más').format(v=el_piloto) + (tr(" y no espera en los semáforos.") if salta else tr(", pero espera en los semáforos.")))
+                self.decir(tr('Vas con prisa: {v} corre más').format(v=el_piloto) + (tr(" y no espera en los semáforos.") if salta else tr(", pero espera en los semáforos.")), canal="gps")
         elif not prisa and getattr(self, "_piloto_reloj", None) is not self.mision and self.mision and self.mision.get("limite") is not None:
             self._piloto_reloj = self.mision                     # una vez por misión: va contra el reloj, pero manda tu estilo
             self.decir(tr('Vas contra el reloj, pero {v} va en modo normal y para en los semáforos. Con {tecla} lo cambias.').format(
@@ -1042,7 +1092,7 @@ class Conduccion:
                 v.aviso_cruce = None
                 if self.t - getattr(self, "t_piloto_vuelta", -99) > 5:
                     self.t_piloto_vuelta = self.t
-                    self.decir(tr('{quien} da media vuelta. Ahora vas hacia el {v}.').format(quien=(quien), v=(M.NOMBRE_DIR[v.dir])))
+                    self.decir(tr('{quien} da media vuelta. Ahora vas hacia el {v}.').format(quien=(quien), v=(M.NOMBRE_DIR[v.dir])), canal="gps")
                 return
         if self.gps.get("sigue") is None and not self.gps.get("de_paso"):      # a un sitio se llega y se para; a quien persigues, o a un punto de control de una carrera, no
             radio = self.gps.get("radio") or 16
@@ -1058,7 +1108,7 @@ class Conduccion:
                         self.son("llegada", cat="interfaz", vol=0.6)
                         self._chofer_dice("chofer_frases_llegada", tr('{nombre}. Con F te bajas, y te espera.').format(nombre=(self.gps['nombre'])))
                     else:
-                        self.decir(tr('El piloto se detiene: has llegado a {nombre}.').format(nombre=(self.gps['nombre'])))
+                        self.decir(tr('El piloto se detiene: has llegado a {nombre}.').format(nombre=(self.gps['nombre'])), canal="gps")
             else:
                 self._piloto_parado = False
         hasta_linea = None if salta else self._piloto_semaforo(v, freno)
@@ -1069,7 +1119,7 @@ class Conduccion:
                 objetivo = 0.0
             if self.t - getattr(self, "t_aviso_rojo", -99) > 20:
                 self.t_aviso_rojo = self.t
-                self.decir(tr('Semáforo en rojo. {quien} espera.').format(quien=(quien)))
+                self.decir(tr('Semáforo en rojo. {quien} espera.').format(quien=(quien)), canal="gps")
         if estilo != "temerario":                                 # el temerario no mira a nadie: por eso choca
             hasta_paso = self._piloto_cede(v, freno)
             gente = self._piloto_gente(v)
@@ -1217,24 +1267,44 @@ class Conduccion:
         """Asistente: frena solo para no embestir al vehículo que va delante en tu carril."""
         dx, dy = M.DIRS[v.dir]
         mejor = None
+        # cuanto más rápido, más lejos mira: con mucha prisa no le daba tiempo a frenar en 40 metros (issue 228)
+        alcance = max(40.0, v.vel * v.vel / max(1.0, 2.0 * freno * 1.6) + 12.0)
+        # ante quién frena (Opciones, issue 228): tu chófer y quien conduce por ti, siempre ante todos
+        ante = "todos" if self.chofer_conduce() else self.cfg["piloto_frena"]
+        if ante == "nadie":
+            self.t_atasco = 0.0
+            return
+        # al que cruza solo se le mira si el piloto se salta el semáforo: si respeta los semáforos, el que cruza para en su
+        # rojo, y frenar por él en verde hacía que el de detrás te embistiera (test_181, rutas largas del piloto)
+        cruces = self.piloto_completo() and self.piloto_ritmo()[1]
         for o in self.vehiculos:
             # las patrullas que te persiguen no cuentan; las que van de ronda son un coche más, y se frena tras ellas
             # una patrulla parada con los agentes fuera sí es un obstáculo, te busquen o no: antes el piloto la embestía una y otra vez
             # el conductor temerario al que das el alto, o el que ya ha parado, sí cuenta: no hay que embestirle (1.8.3)
             if o is v or o.muerto or ((o.tag == "objetivo" or o.ia == "huida") and not getattr(o, "no_embestir", False)) \
-                    or (o.ia == "policia" and self.j.estrellas > 0 and not o.desplegado) or getattr(o, "volando", False):
+                    or (o.ia == "policia" and self.j.estrellas > 0 and not o.desplegado) or getattr(o, "volando", False) \
+                    or (ante == "policia" and o.ia != "policia"):
                 continue
             a = (o.x - v.x) * dx + (o.y - v.y) * dy
             lat = abs((o.x - v.x) * dy - (o.y - v.y) * dx)
-            if 0 < a < 40 and lat < 2.3 and (mejor is None or a < mejor[0]):
+            if 0 < a < alcance and lat < 2.3 and (mejor is None or a < mejor[0]):
                 vel_o = o.vel * (1 if o.ia not in ("aparcado", None) and o.dir == v.dir else 0)
                 mejor = (a, max(0.0, vel_o), o)
+            elif cruces and 0 < a < alcance and o.dir % 2 != v.dir % 2 and abs(o.vel) > 1.0 and v.vel > 1.0:
+                # el que cruza por delante: si va a llegar al cruce cuando llegas tú, se frena como ante uno parado. Con prisa
+                # el piloto se salta los semáforos y antes embestía de lado a quien cruzaba con su verde, policía incluida (issue 228)
+                odx, ody = M.DIRS[o.dir]
+                falta = ((v.x + dx * a) - o.x) * odx + ((v.y + dy * a) - o.y) * ody
+                if -3.0 < falta < 60.0 and abs(falta / abs(o.vel) - a / v.vel) < 1.5 and (mejor is None or a < mejor[0]):
+                    mejor = (a, 0.0, o)
         if mejor is None:
             self.t_atasco = 0.0
             return
         a, vel_o, delante = mejor
         hueco = a - 5.5
-        seguro = vel_o + max(0.0, hueco) * 0.9
+        # lo que da para parar en ese hueco con la frenada del coche (con margen); la regla de antes, 0,9 por metro, dejaba ir
+        # demasiado rápido de lejos: con 64 metros permitía 58 m/s, que necesitan más de cien para parar (issue 228)
+        seguro = vel_o + min(max(0.0, hueco) * 0.9, math.sqrt(2.0 * freno * 1.6 * 0.8 * max(0.0, hueco)))
         if v.vel > seguro:
             v.vel = max(seguro if hueco > 0 else 0.0, v.vel - freno * 1.6 * dt)
         if v.vel < 0.5 and vel_o < 0.5:
@@ -1273,7 +1343,7 @@ class Conduccion:
                 elif not m.dir_valida(i, jj, v.dir):
                     txt += tr(", fin de la vía")
                 self.son("cruce", cat="interfaz", vol=0.5)
-                self.decir(txt + ".")
+                self.decir(txt + ".", canal="cruces_gps")
 
     def _conducir_libre(self, v, dt, t):
         return fisica_conduccion.mover(self, v, dt, t)
@@ -1393,11 +1463,11 @@ class Conduccion:
                 return
             v.aviso_semaforo = (clave, verde)
             self.son("semaforo_verde" if verde else "semaforo_rojo", cat="interfaz", vol=0.6)
-            self.decir(tr("Semáforo en verde.") if verde else tr("Semáforo en rojo."))
+            self.decir(tr("Semáforo en verde.") if verde else tr("Semáforo en rojo."), prioridad="urgente")
         elif previo[1] != verde:                                 # ha cambiado mientras te acercabas o esperabas
             v.aviso_semaforo = (clave, verde)
             self.son("semaforo_verde" if verde else "semaforo_rojo", cat="interfaz", vol=0.6)
-            self.decir(tr("Se pone en verde.") if verde else tr("Se pone en rojo."))
+            self.decir(tr("Se pone en verde.") if verde else tr("Se pone en rojo."), prioridad="urgente")
 
     def _piloto_semaforo(self, v, freno):
         """El piloto ante el próximo cruce: los metros hasta la línea de parada si tiene que parar, o None si puede pasar.
@@ -1595,6 +1665,7 @@ class Conduccion:
                     v.canal = None
                 continue
             obj = v.vel_obj
+            lateral = getattr(v, "lat_obj", 0.0)
             decidir = self._decidir_trafico
             if v.ardiendo >= 0:
                 obj = 0.0
@@ -1610,10 +1681,16 @@ class Conduccion:
                 if v.ia != "rutina":
                     continue
             elif v.ia == "trafico":
-                if self._obstaculo(v) or self._semaforo_rojo(v):
+                ayuda = self.sis.socorro.ayuda(v)
+                if ayuda == "desvio":
+                    decidir = self.sis.socorro.desvio
+                if ayuda == "apartarse":
+                    lateral = 2.0
+                    obj = min(4., obj)
+                if ayuda in ("hablar", "distancia") or self._obstaculo(v) or self._semaforo_rojo(v):
                     obj = 0.0
                     v.t_parado += dt
-                    if v.t_parado > 3 and self.t > v.t_claxon and __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 30 and self._obstaculo(v, 9):
+                    if not ayuda and v.t_parado > 3 and self.t > v.t_claxon and __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 30 and self._obstaculo(v, 9):
                         v.t_claxon = self.t + random.uniform(3, 6)
                         self.son(v.modelo.get("claxon", "claxon"), xy=(v.x, v.y), ref=8)
                 else:
@@ -1639,7 +1716,7 @@ class Conduccion:
             v.vel += max(-v.modelo["freno"] * self.factor_averia_frenos(v) * dt, min(v.modelo["acel"] * dt, obj - v.vel))
             antes_obstaculo = (v.x, v.y, v.dir, v.rumbo)
             if v.vel > 0.05:
-                self._mover_via(v, dt, getattr(v, "lat_obj", 0.0), decidir)
+                self._mover_via(v, dt, lateral, decidir)
             if trucos_obstaculos.vehiculo(self, v, antes_obstaculo[:2]):
                 v.dir, v.rumbo = antes_obstaculo[2:]
             RN.trayecto(self, v, *antes_obstaculo[:2], dt)
@@ -1662,7 +1739,7 @@ class Conduccion:
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j
-        if j.estrellas == 0 or espiritu.en_espiritu(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
+        if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
             return self.patrulla_sin_busqueda(v, d, dt)
         v.auxilio = None
         if v.sirena is None:
@@ -1743,7 +1820,13 @@ class Conduccion:
         for q in gente:
             q.x, q.y = self.mundo.punto_libre(v.x + random.uniform(-3, 3), v.y + random.uniform(-3, 3))
             q.t_disparo = random.uniform(1.2, 2.4)
-            self.personas.append(q)
+            if VD.local(self) and not getattr(v, "conductor_npc", None):
+                if getattr(v, "conductor", None) is q:
+                    v.conductor = None
+                if getattr(q, "veh", None) is v:
+                    q.veh = None
+            if not VD.local(self) or q not in self.personas:
+                self.personas.append(q)
         if self.objetivo is v:
             self.objetivo = None
         if not gente:
@@ -1755,7 +1838,7 @@ class Conduccion:
 
     def _ia_enemigos(self, v, d, dt):
         """Un vehículo con enemigos dentro: viene a por ti como una patrulla, sin sirena; al alcanzarte, para y se bajan."""
-        if espiritu.en_espiritu(self):
+        if espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):
             return v.vel_obj, self._decidir_trafico
         j = self.j
         vel_j = abs(j.veh.vel) if j.veh else 0.0

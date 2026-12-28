@@ -1,7 +1,7 @@
 """Inventario por categorías: las acciones siguen perteneciendo a sus sistemas nativos."""
 from .i18n import tr
 from .menus import Menu, Opcion
-from . import equipo_especial, progreso_protegido as PP
+from . import asamblea_aurora, equipo_especial, traje_sigilo
 from . import menus_cocina, recoleccion_cuerpos
 from . import retransmisiones
 from . import menus_trucos, trucos_robo
@@ -36,8 +36,7 @@ def salud(p):
     def opciones():
         return [Opcion(lambda: _cantidad(p, "botiquin", tr("Botiquines")), _accion(p, lambda: m, p.usar_botiquin), callado=True,
                        ayuda=tr("Intro usa un botiquín con las mismas reglas que Z: te cura, o ayuda a un aliado herido cercano si tú estás bien. No se gasta si nadie lo necesita.")),
-                Opcion(lambda: tr("Blindaje: {int}").format(int=int(p.j.blindaje)) + PP.sufijo_fusion(p),
-                       ayuda=tr("La protección que llevas puesta absorbe daño antes que tu salud. Se repone en la armería."))] + equipo_especial.opciones_proteccion(p) + p.sis.apoyos_movilidad.opciones_inventario()
+                p.sis.proteccion.opcion_inventario()] + traje_sigilo.opciones(p) + equipo_especial.opciones_proteccion(p) + p.sis.apoyos_movilidad.opciones_inventario()
     m = Menu(p.app, tr("Salud y protección"), opciones)
     p.app.abrir(m)
 
@@ -148,6 +147,7 @@ def abrir(p):
                         ayuda=tr("Usar los repuestos y el pienso disponibles, y consultar las ganzúas y el equipo que actúa en su situación habitual.")),
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
+        lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):
             lista.append(Opcion(tr("Radio y televisión"), lambda: multimedia(p),
@@ -157,8 +157,9 @@ def abrir(p):
             lista.append(Opcion(tr("Sustancias"), lambda: menus_adultos.menu_sustancias(p),
                                 ayuda=tr("Abre el menú habitual de las sustancias que llevas y sus efectos.")))
         if equipo_especial.local(p):
-            lista.append(Opcion(tr("Cuerpos cercanos"),lambda:recoleccion_cuerpos.menu(p),
-                                ayuda=tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))
+            lista.append(Opcion(lambda: recoleccion_cuerpos.titulo(p), lambda: recoleccion_cuerpos.menu(p),
+                                ayuda=lambda: recoleccion_cuerpos.ayuda_mapa() if recoleccion_cuerpos.todo_el_mapa(p)
+                                else tr("Selecciona una persona real caída o fallecida cercana. La recolección requiere confirmación, es letal si vive y no se puede repetir.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m), ayuda=tr("Vuelve a la pantalla anterior. También sirve Escape.")))
         return lista
     m = Menu(p.app, tr("Inventario"), opciones, intro=tr("Elige una categoría con las flechas y ábrela con Intro. F1 explica cada opción; Escape vuelve"))

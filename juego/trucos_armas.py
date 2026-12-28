@@ -7,6 +7,7 @@ from .entidades import Persona, Vehiculo, Objeto
 from .i18n import tr
 from .trucos_ajustes import AJ
 from . import posesion_estado as PE
+from . import pacifismo
 
 
 def local(p):
@@ -50,10 +51,17 @@ def con_area(p, jugador, alcance, funcion, *args, **kwargs):
 
 
 def area_vehiculo(p, v):
-    fuente = getattr(v, "_world_fire_owner", None)
-    jugador = (fuente.get("jugador") is True if isinstance(fuente, dict)
-               else fuente == "player" or getattr(v, "_rn_causa_jugador", None) is True)
+    from . import riesgos_persistentes as R
+    jugador = (R.jugador(v._world_fire_owner) if hasattr(v, "_world_fire_owner")
+               else getattr(v, "_rn_causa_jugador", None) is True)
     return jugador, getattr(v, "_tr_alcance_area", False) is True
+
+
+def autor_vehiculo(p, v):
+    """El origen del incendio prevalece sobre un golpe anterior, incluso si ya no está su autor."""
+    from . import riesgos_persistentes as R
+    fuente = getattr(v, "_world_fire_owner", getattr(v, "_rn_autor", None))
+    return fuente if isinstance(fuente, Persona) else R.autor(p, fuente) if not R.jugador(fuente) else None
 
 
 def con_vehiculo(p, v, funcion, *args):
@@ -174,7 +182,7 @@ def lanzar(p, a):
     ficha = dict(defensa_uso=defensa, id=token, mapa=p.mundo.id, arma=ident, datos=copy.deepcopy(p.j.armas.pop(ident)),
                  estado="vuelo", x=origen[0], y=origen[1], z=origen[2], destino=list(destino),
                  quedan=max(.05, d / max(1.0, AJ("lanzamiento_velocidad"))), dano=a["dano"] * p.vp_fuerza(),
-                 precision=prob, sonido=a["sonido"])
+                 precision=prob, sonido=a.get("sonido_acierto", a["sonido"]))
     _lista(p).append(ficha)
     p._tr_arrojados_objetivos = getattr(p, "_tr_arrojados_objetivos", {})
     p._tr_arrojados_objetivos[token] = objetivo
@@ -216,7 +224,9 @@ def paso(p, dt):
             # guardado desde un callback no repite el impacto ni crea otra arma.
             f["estado"] = "suelo"
             o = getattr(p, "_tr_arrojados_objetivos", {}).pop(f["id"], None)
-            if valido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5 and random.random() <= f["precision"]:
+            # Si se activó durante el vuelo, el arma cae y se puede recuperar sin hacer daño.
+            if (not pacifismo.activo(p) and valido(p, o) and math.dist(posicion(p, o), f["destino"]) <= 2.5
+                    and random.random() <= f["precision"]):
                 p.son(f["sonido"], xy=(f["x"], f["y"]), ref=6)
                 if isinstance(o, Vehiculo):
                     p.danar_vehiculo(o, f["dano"] * .55, arma_jugador=True)
@@ -257,6 +267,8 @@ def explosion(p, e):
     """Proyectiles locales: radio horizontal o esfera según su modo capturado."""
     if "tr_alcance" not in e or e.get("jugador", True) is not True:
         return False
+    if pacifismo.explosivo(p, e):
+        return True
     if not local(p):
         return bool(e.get("tr_alcance"))
     return con_area(p, True, e["tr_alcance"], _explosion, p, e)
@@ -268,7 +280,8 @@ def _explosion(p, e):
     punto = posicion(p, o) if valido(p, o) else (e["x"], e["y"], e.get("z", 0))
     x, y, z = punto
     r = max(.1, float(e["radio"]))
-    canal = p.son("explosion", xy=(x, y), ref=30, maxd=400)
+    efecto = p.armas_d.get(e.get("arma"), {}).get("sonido_explosion", "explosion")
+    canal = p.son(efecto, xy=(x, y), ref=30, maxd=400)
     canal.alto = z
     from . import defensa_propia
     if not defensa_propia.uso(p, e):
@@ -280,7 +293,7 @@ def _explosion(p, e):
         if q.muerto or p._va_contigo(q) or (q.tipo in ("aliado", "perro") and not p.cfg["fuego_amigo"]):
             continue
         d = distancia_area(p, posicion(p, q), punto, jugador=True, alcance=e["tr_alcance"])
-        if d < r:
+        if d < r and e["dano"] > 0:
             p.danar_persona(q, e["dano"] * (1 - .6 * d / r), crecimiento_aplicado=e.get("crecimiento_aplicado", False))
         elif q.tipo == "civil" and d < 50:
             p.asustar(q, 12)
@@ -289,15 +302,18 @@ def _explosion(p, e):
             continue
         d = distancia_area(p, posicion(p, v), punto, jugador=True, alcance=e["tr_alcance"])
         if d < r + 2:
-            p.danar_vehiculo(v, e["dano"] * 1.3 * (1 - .5 * d / (r + 2)), arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
+            impacto = p.armas_d.get(e.get("arma"), {}).get("contra_fs", e["dano"] * 1.3)
+            p.danar_vehiculo(v, impacto * (1 - .5 * d / (r + 2)), arma_jugador=True, crecimiento_aplicado=e.get("crecimiento_aplicado", False))
     d = distancia_area(p, posicion(p), punto, jugador=True, alcance=e["tr_alcance"])
-    if d < r and not p.j.veh:
+    if d < r and e["dano"] > 0 and not p.j.veh:
         p.danar_jugador(e["dano"] * .5 * (1 - d / r), (x, y))
     return True
 
 
 def llama(p, a):
     """La munición/sonido ya los gestionó _llama; aquí solo el blanco exacto."""
+    if pacifismo.activo(p):
+        return True
     if not activo(p, "alcance_mapa"):
         return False
     o = p.objetivo

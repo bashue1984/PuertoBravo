@@ -220,6 +220,10 @@ MENU = {"a": K.K_RETURN, "b": K.K_ESCAPE, "start": K.K_ESCAPE, "y": K.K_F1, "x":
 # Pantallas con teclas propias (1.8.4): las de siempre y, en los botones que allí quedan libres, las suyas.
 # Las faenas de la mina, el campo y el ferry (faenas.py): R descansa, H la bocina, A la megafonía, W cómo vas.
 FAENA = dict(PANTALLA, lt=K.K_r, lb=K.K_h, rb=K.K_a, r3=K.K_w)
+# Un partido desde la grada del estadio (menus_grada.py): la V toca la vuvuzela y la G abre el menú de la grada.
+GRADA = dict(PANTALLA, lt=K.K_v, rb=K.K_g)
+# Una casa, un local o una tienda por dentro (sistemas.py): el móvil, el estado, la hora, el cuerpo y el portátil.
+INTERIOR = dict(PANTALLA, lt=K.K_m, lb=K.K_v, rb=K.K_t, l3=(K.K_v, S), r3=(K.K_m, S))
 # La lista de lugares (menus_juego.py): F2, el horario del sitio elegido.
 MENU_LUGARES = dict(MENU, rt=K.K_F2)
 PALANCAS_AYUDA = {
@@ -239,6 +243,10 @@ PALANCAS_AYUDA = {
              tr("En la cabina de un tren o de un tranvía: {rt} o cruceta arriba, más tracción; {lt} o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
              "{x}, la bocina; {y}, las puertas; {rb}, la megafonía; {lb}, el puesto de mando; {a}, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
              "pulsar la palanca derecha, el horario; {b}, el menú de la cabina; y {vista}, la ayuda"),
+             tr("Conduciendo la carretera entre localidades: {rt}, o cruceta o palanca arriba, acelera mientras lo mantienes; {lt}, o cruceta o palanca abajo, frena; "
+             "cruceta izquierda y derecha, cambiar de carril; {x}, el piloto automático; {y}, acelerar el viaje; {lb}, la bocina; {rb}, la emisora siguiente; "
+             "pulsar la palanca izquierda, cómo estás; pulsar la palanca derecha, la hora y el día; el panel táctil o el botón extra, parar en la próxima parada; "
+             "{a}, cómo va el viaje; {b}, el menú, con lo demás; y {vista}, la ayuda"),
              tr("Trabajando de mecánico: {a}, lo que toca; la cruceta, las cuatro pruebas (arriba, el motor; derecha, la calle; abajo, la diagnosis; izquierda, mirar, y ya montado, repasar el vano); "
              "{lb}, las herramientas; {lt}, las piezas; {rt}, el elevador; {rb}, decir la avería; pulsar la palanca izquierda, lo que dijo el cliente; "
              "pulsar la palanca derecha, devolver la herramienta a su sitio; el panel táctil o el botón extra, el banco; {x}, cómo vas; {y}, repetir; "
@@ -281,14 +289,15 @@ MENU_ACCIONES = [
     (tr("Sacar a otro jugador de su vehículo"), K.K_f, S, "pie", "servidor", tr("En un servidor: tiene que ir despacio y estar a tu lado."), False),
     (tr("Atracar al peatón que tienes al lado, o desarmar a quien te ataca"), K.K_e, 0, "pie", None,
      tr("Con un arma en la mano, atracas al peatón de al lado. Con los puños, intentas quitarle el arma a quien te ataca, si está cerca."), False),
-    (tr("Ponerte a cubierto, o salir"), K.K_x, S, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
+    (tr("Tumbarte o levantarte"), K.K_x, S, "pie", None, tr("Cuerpo a tierra avanzas más despacio, haces menos ruido y cuesta más verte y acertarte."), False),
+    (tr("Ponerte a cubierto, o salir"), K.K_x, C, "pie", None, tr("Tras una pared o un vehículo parado. A cubierto te alcanzan mucho menos; si te mueves, sales."), False),
     (tr("Tiempo lento: ponerlo o quitarlo"), K.K_BACKSPACE, 0, "ambos", None, tr("Todo va más despacio mientras te quede concentración."), False),
     (tr("Fijar a cualquiera, no solo a los enemigos"), K.K_q, S, "ambos", "sin_categorias_objetivo", tr("Recorre a todos los que hay cerca, también a quien no te ha atacado."), False),
     (tr("Categoría de la Q"), K.K_q, S, "ambos", "categorias_objetivo", tr("Elige con Intro qué recorre la Q mientras está puesto el truco de elegir qué fija la Q."), False),
     (tr("Guardar el arma, o volver a sacarla"), K.K_0, 0, "ambos", None, tr("Te quedas con los puños sin perderla, para que nadie te pregunte por ella al hablar. Otra vez, la vuelves a sacar."), False),
     (tr("Inventario"), K.K_i, 0, "ambos", None, tr("Abre el inventario por categorías. En Armas eliges qué empuñar; la tienda de campaña tiene su propia entrada."), False),
     (tr("Información táctica: el semáforo y la policía"), K.K_t, S, "ambos", None, tr("El semáforo más cercano hacia donde vas, su color y cuánto le falta para cambiar; y si te buscan, la patrulla más cercana y cuánto te falta para perderla."), False),
-    (tr("Mirar por la ventanilla del coche aparcado"), K.K_i, S, "pie", None, tr("El modelo, el color, cómo está, si tiene alarma o el seguro puesto y si se ve algo de valor dentro. Otra vez enseguida, rompes la ventanilla y coges lo que se ve."), False),
+    (tr("Mirar por la ventanilla del coche aparcado"), K.K_i, S, "pie", None, tr("El modelo, el color, cómo está, si tiene alarma o el seguro puesto y si se ve algo de valor dentro. Otra vez enseguida, rompes la ventanilla y coges lo que se ve o, si no hay nada, oyes cómo es por fuera."), False),
     (tr("Usar un botiquín"), K.K_z, 0, "ambos", None, None, False),
     (tr("Tus sustancias"), K.K_z, S, "ambos", "adultos", None, False),
     (tr("Tu perro: que busque por el olfato"), K.K_y, 0, "pie", "perro", tr("Busca el objeto más cercano y te lo marca en el GPS."), False),
@@ -300,7 +309,7 @@ MENU_ACCIONES = [
     (tr("Paracaídas: saltar del aparato o abrirlo"), K.K_s, S, "ambos", "paracaidas",
      tr("Volando a buena altura en un helicóptero o una avioneta, saltas: hay que pulsarlo dos veces, porque el aparato se pierde. En caída libre, abre el paracaídas; también lo abre el botón de interactuar."), False),
     (tr("Manguera del camión de bomberos, gancho de la grúa o camilla de la ambulancia"), K.K_x, 0, "coche", None,
-     tr("En un camión de bomberos abre o cierra la manguera; en una grúa engancha el coche parado de delante o de detrás, y otra vez lo suelta; en una ambulancia despliega y recoge la camilla."), False),
+     tr("En un camión de bomberos abre o cierra la manguera; en una grúa engancha el coche parado de delante o de detrás, y otra vez lo suelta; en una ambulancia despliega y recoge la camilla; con materiales cargados, los descarga junto a tu obra."), False),
     (tr("Hablar y dar órdenes a quien va contigo en el vehículo"), K.K_j, S, "coche", None,
      tr("Con tu pareja o quien te acompaña, la conversación de siempre; con tu banda y tus guardaespaldas, órdenes: cubrirte, disparar por la ventanilla, no disparar, agacharse, bajarse a esperar o la policía."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
@@ -346,6 +355,7 @@ MENU_ACCIONES = [
     (tr("Volver a la emisora anterior"), K.K_r, pygame.KMOD_ALT, "ambos", "radio", tr("En la radio del vehículo o en el reproductor con auriculares puesto."), True),
     (tr("Mi música: canción siguiente"), K.K_PERIOD, pygame.KMOD_ALT, "ambos", "radio", tr("Cuando suena Mi música en la radio del vehículo o en los auriculares. El menú no se cierra."), True),
     (tr("Mi música: canción anterior"), K.K_COMMA, pygame.KMOD_ALT, "ambos", "radio", None, True),
+    (tr("Cambiar a quién se fija: todos, bandas, policía o peatones"), K.K_q, pygame.KMOD_ALT, "ambos", None, tr("Cada pulsación pasa al siguiente y lo dice. El menú no se cierra."), True),
 ]
 # Lo que sale en la ayuda de teclas y no necesita botón, con el porqué. Lo vigila una prueba: una tecla nueva tiene que
 # tener botón, combinación o sitio en el menú de acciones, o estar aquí con su razón.
@@ -840,6 +850,11 @@ class Mando:
                 if self.t_rep <= 0 and d in (K.K_UP, K.K_DOWN):
                     self.t_rep = 0.14
                     self._tecla(d)
+            pedales = getattr(app.pila[-1], "pedales_mando", None) if app.pila else None
+            if pedales:                                          # conducir la carretera: los pedales se mantienen pisados
+                quiero |= {pedales[b] for b in self.pulsados if b in pedales}
+                if d in (K.K_UP, K.K_DOWN):
+                    quiero.add(d)
         elif ctx == "pie":
             p = app.partida
             mag = math.hypot(lx, ly)

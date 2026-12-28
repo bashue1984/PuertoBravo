@@ -43,7 +43,7 @@ def modo(p):
 
 
 def activo(p):
-    return p.vida_realista() and modo(p) != "no"
+    return p.vida_realista() and modo(p) != "no" and not p.truco("sin_bano")
 
 
 @registrar

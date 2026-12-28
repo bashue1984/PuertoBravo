@@ -11,6 +11,7 @@ por buena la victoria y paga el premio (contenido_arbitro.py).
 
 Los números y las frases salen de los datos (data/datos/vida.json, sección guerra_barrios).
 """
+from . import pacifismo
 from .i18n import tr
 import random
 import zlib
@@ -74,10 +75,10 @@ class Guerra:
         if not self.guerra_activa() or b["id"] in self.j.territorios:
             return ""
         mapa = next((m for m in self.mapas.values() if any(x is b for x in m.barrios)), None)
-        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None))      # las de la época y la localidad de ese barrio
+        bandas = G.nombres_bandas(getattr(mapa, "epoca", None) or None, getattr(mapa, "id", None), tomadas=True)      # las de la época y la localidad de ese barrio
         if mapa is None or mapa.tipo != "ciudad" or not bandas:
             return ""
-        return bandas[zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")) % len(bandas)]
+        return G.de_siempre(bandas, zlib.crc32(f"{self.j.semilla}:{mapa.id}:{b['id']}".encode("utf-8")))
 
     def miembro_de_barrio(self, b):
         """Quién de una banda anda por la calle en ese barrio: (datos de la banda, tipo de enemigo, probabilidad), o None."""
@@ -144,6 +145,8 @@ class Guerra:
     def empezar_guerra(self, b, defensa=False, banda=None, rec=None):
         """rec: la defensa en persona de un asalto de la reconquista (reconquista.py), con sus oleadas, su tamaño y sus bandas."""
         if not defensa and not rec:
+            if pacifismo.avisar(self):
+                return
             motivo = foro_183c.motivo_barrio(self, b)            # es de tu otra vida y se respetan (1.8.3)
             if motivo:
                 self.app.son("error")
@@ -179,7 +182,7 @@ class Guerra:
             n = self.banda_de_barrio(b) if b["id"] not in self.j.territorios else ""
             if n and n not in aqui:
                 aqui.append(n)
-        return aqui + [n for n in G.nombres_bandas() if n not in aqui]
+        return [n for n in aqui + [n for n in G.nombres_bandas() if n not in aqui] if not self.sis.banda_ajena.es_mia(n)]      # con la tuya no se pelea por pelear
 
     def pelea_motivo(self):
         """Por qué no se puede buscar pelea ahora mismo, o cadena vacía si se puede."""
@@ -194,7 +197,7 @@ class Guerra:
             return tr("Durante una misión no: termínala o abandónala antes.")
         if self.trabajo or self.de_servicio():
             return tr("Mientras trabajas no: termina el servicio antes.")
-        if self.j.estrellas:
+        if self.j.estrellas and not self.truco("trabajar_buscado"):
             return tr("Con la policía buscándote no acude nadie: despístala antes.")
         if self.t < self.t_guerra_enfria:
             return tr('Acabas de salir de una. Espera {v} segundos y vuelve a intentarlo.').format(v=(int(self.t_guerra_enfria - self.t) + 1))
@@ -208,6 +211,8 @@ class Guerra:
     def buscar_pelea(self, banda, larga=False):
         """Retas a una banda donde estás: vienen a por ti, sin barrio en juego. Tu gente acude como en una guerra, la
         relación con esa banda empeora y, si hay tiros, la policía hace lo de siempre."""
+        if pacifismo.avisar(self):
+            return False
         if self.pelea_motivo() or not banda:
             return False
         b = self.mundo.barrio(*self.pos())

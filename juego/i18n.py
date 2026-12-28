@@ -343,7 +343,21 @@ def tr_servidor(texto):
 # palabras que el catálogo traduce, así que no se traducen nunca, salvo en los campos que son texto para leer, como el
 # nombre de algo o los rangos de la policía: si no, el código ya no los encontraría («fishing» en vez de «pesca»).
 _IDENTIFICADOR = re.compile(r"[a-z0-9_]+\Z")
-CAMPOS_DE_TEXTO = frozenset(("nombre", "nombres", "nombre_f", "rangos", "texto", "titulo", "descripcion", "frases", "femenino", "desc", "colores", "nombres_perro", "flota_unidad", "flota_unidades"))     # nombre_f: el nombre femenino de los rangos de la banda y de los oficios jugados; femenino y desc: los oficios y caracteres de gente.json; colores y nombres_perro: la radio y los perros de la policía (persecucion.py); flota_unidad y flota_unidades: los negocios nuevos (1.8.6)
+# Campos de los datos que son texto aunque su valor sea una palabra suelta en minúscula, como un identificador: se traducen
+# siempre (y herramientas/i18n/extraer.py los saca para traducir).
+CAMPOS_DE_TEXTO = frozenset((
+    "nombre", "nombres", "rangos", "texto", "titulo", "descripcion", "frases",
+    "nombre_f",                       # el nombre femenino de los rangos de la banda y de los oficios jugados
+    "femenino", "desc",               # los oficios y caracteres de gente.json
+    "colores", "nombres_perro",       # la radio y los perros de la policía (persecucion.py)
+    "flota_unidad", "flota_unidades",  # la flota de los negocios
+    "arboles", "crudo_nombre",        # los frutales y las recetas del obrador (huerto.py, agroindustria.py)
+    "plural",                         # las presas de caza: «2 conejos en 3 días»
+    "madera",                         # la madera de cada árbol del bosque: «40 kilos de pino»
+    "unidad", "unidades",             # la de cada sustancia, explosivo y mercancía: «copa», «cóctel|cócteles», «sacos»
+    "corto",                          # el nombre corto de los edificios del constructor: «chalé»
+    "antecedente",                    # lo que queda apuntado en un caso de un oficio jugado: «receptación»
+))
 
 
 def es_identificador(valor, clave):
@@ -379,12 +393,12 @@ def traducir_datos(obj):
     return obj
 
 
-SOLO_ES_EN = ("novedades",)      # se escriben en español, en inglés y en chino (1.8.5): cada uno en el suyo; en cualquier otro, en inglés
-CON_NOVEDADES = ("es", "en", "zh")
+SOLO_ES_EN = ("novedades",)      # se escriben en español, en inglés, en chino (1.8.5) y en vietnamita (1.8.9): cada uno en el suyo; en cualquier otro, en inglés
+CON_NOVEDADES = ("es", "en", "zh", "vi")
 
 
 def idioma_novedades():
-    """En qué idioma se leen las novedades: español, inglés y, desde la 1.8.5 (PR 104), chino, cada uno con el juego en
+    """En qué idioma se leen las novedades: español, inglés, chino (1.8.5, PR 104) y vietnamita (1.8.9, issue 157), cada uno con el juego en
     ese idioma; con cualquier otro, inglés."""
     a = actual()
     return a if a in CON_NOVEDADES else "en"
@@ -393,7 +407,7 @@ def idioma_novedades():
 def doc(nombre):
     """Ruta de un documento en el idioma del juego: data/docs/<nombre>_<idioma>.html. Un idioma que aún no tiene sus guías
     traducidas abre las inglesas, como el juego cuando no tiene el idioma del sistema; y si tampoco, las españolas.
-    Las novedades solo están en español, en inglés y en chino (SOLO_ES_EN, CON_NOVEDADES)."""
+    Las novedades solo están en español, inglés, chino y vietnamita (SOLO_ES_EN, CON_NOVEDADES)."""
     primero = idioma_novedades() if nombre in SOLO_ES_EN else actual()
     for cod in dict.fromkeys((primero, "en" if primero != ORIGEN else ORIGEN, ORIGEN)):
         r = rutas.data("docs", f"{nombre}_{cod}.html")

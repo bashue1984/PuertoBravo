@@ -3,7 +3,7 @@ import copy
 import math
 import time
 
-from . import ciclo_vida as C
+from . import ciclo_vida as C, infancia_estudios as estudios
 from .infancia_actividades import DIAS_ANIO, anio_calendario
 
 CENTRO = ("preescolar", "colegio", "instituto")
@@ -244,6 +244,12 @@ def paso(s, a):
         if s.p.truco("dia_marmota"):
             a["pausado"] = True
             return False
+        if a["escuela_terminada"] and not _llegada(s, a):
+            aviso = estudios.sesion(s, a, seleccion(s))
+            if aviso or _llegada(s, a) or s.datos.get("fase") != "infancia":
+                a["aviso_estudios"] = aviso
+                s.datos.pop("avance", None)
+                return True
         if not s._avanzar_reloj(1440 - s.p.reloj, cuidado=True, avance=a):
             a["pausado"] = True
             return False

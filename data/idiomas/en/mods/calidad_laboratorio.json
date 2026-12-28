@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "{nombre} de calidad ultra": "Ultra-quality {nombre}",
+    "Una unidad de material da una tanda completa de calidad ultra al momento. Con el truco activo se paga el doble al venderla. El sobrante se guarda en el armario.": "One unit of material instantly produces a full ultra-quality batch. While the cheat is on, it sells for twice the usual price. Any surplus goes into the cupboard.",
+    "Una tanda de calidad ultra": "An ultra-quality batch",
+    "{nombre}. Llevas {n}. Te pagan {precio} euros por unidad.": "{nombre}. You have {n}. They pay you {precio} euros per unit.",
+    "Solo se vende la mercancía ultra que llevas. Con el truco activo te pagan el doble del precio de venta habitual. Las unidades normales se venden aparte.": "Only the ultra-quality stock you carry is sold here. While the cheat is on, you get twice the normal selling price. Regular units are sold separately.",
+    "Vender 1": "Sell 1",
+    "Vender hasta 10": "Sell up to 10"
+  }
+}

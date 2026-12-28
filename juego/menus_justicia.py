@@ -9,6 +9,7 @@ teclas: Intro adelanta, N repite, Tabulador dice el momento, F1 las teclas y Esc
 from . import estres_personas as EP
 from .i18n import tr
 import random
+import pygame
 
 from . import justicia as J
 from .justicia import AJ, dias_txt, euros_txt, hueco, lista_txt
@@ -19,6 +20,7 @@ from . import menus_juego as mj
 from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
+from . import identidad_prision as IP, nucleo_estado as NE
 
 
 class Escena(Ceremonia):
@@ -278,7 +280,7 @@ def ingreso(p):
         e.frase(_seg("medio"), tr("el funcionario"), "frases_ingreso_dani")
     elif int(d.get("ingresos", 1)) > 1:
         e.frase(_seg("medio"), tr("el funcionario"), "frases_ingreso_otra")
-    x = J.preso_def(preso.get("celda"))
+    x = J.preso_actual(p, preso.get("celda"))
     if x:
         e.frase(_seg("medio"), tr("la celda"), "frases_celda", son="cancela_prision", vol=0.4, n=x["nombre"], apodo=x["apodo"], desc=x["desc"])
         if x.get("conoce") and x["conoce"] == j.personaje and x["reencuentro"]:
@@ -318,6 +320,50 @@ def _estado_preso_txt(p):
 
 
 # ====================================================================== la cárcel
+class MenuPrision(Menu):
+    """Los dos menús de condena admiten los atajos personales, sin mover al preso."""
+
+    admite_sueno = True  # El sueño de la celda también puede empezar sobre este menú especializado.
+
+    def __init__(self, p, titulo, opciones, **kw):
+        self.p = p
+        self.jugador = p.j
+        self.ingreso = p.jus_preso()
+        super().__init__(p.app, titulo, opciones, **kw)
+
+    def tecla(self, ev):
+        k = ev.key
+        if (pygame.K_0 <= k <= pygame.K_9 or k in (pygame.K_COMMA, pygame.K_m)
+                or k == pygame.K_i and not getattr(ev, "mod", 0) & pygame.KMOD_SHIFT):
+            p = self.p
+            if (self.app.partida is p and p.j is self.jugador and p.j.salud > 0 and not p.transicion
+                    and self.ingreso is not None and p.jus_preso() is self.ingreso
+                    and self.app.pila and self.app.pila[-1] is self):
+                p.tecla(ev)
+            return
+        super().tecla(ev)
+
+
+def ayuda_personal(p):
+    return tr("I abre el inventario, M el teléfono y Mayúsculas M el portátil. Con {tecla} guardas el arma o vuelves a sacarla.").format(tecla=p.tecla_enfundar_txt())
+
+
+def opciones_personales(p, menu):
+    """Las acciones de Intro siguen las mismas reglas que las teclas, sin cerrar el menú."""
+    def pulsar(k, mod=0):
+        menu().tecla(pygame.event.Event(pygame.KEYDOWN, key=k, mod=mod, unicode="", nueva_pulsacion=True))
+
+    return [
+        Opcion(tr("Teléfono (M)"), lambda: pulsar(pygame.K_m), ayuda=ayuda_personal(p)),
+        Opcion(tr("Abrir el ordenador portátil"), lambda: pulsar(pygame.K_m, pygame.KMOD_SHIFT),
+               ayuda=tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado.")),
+        Opcion(tr("Inventario"), lambda: pulsar(pygame.K_i),
+               ayuda=tr("Abre el inventario por categorías. En Armas eliges qué empuñar; la tienda de campaña tiene su propia entrada.")),
+        Opcion(tr("Guardar el arma, o volver a sacarla"), lambda: pulsar(pygame.K_0),
+               ayuda=tr("Te quedas con los puños sin perderla, para que nadie te pregunte por ella al hablar. Otra vez, la vuelves a sacar.")),
+    ]
+
+
 def menu_prision(p):
     """El menú de la vida dentro: es el mundo mientras estás preso. Escape lleva al menú de pausa, y al cerrarlo vuelves aquí."""
     app = p.app
@@ -358,6 +404,7 @@ def menu_prision(p):
             Opcion(tr("Tus compañeros"), lambda: companeros(p), ayuda=tr("Quién es quién en el módulo y cuánto se fía de ti cada uno.")),
             Opcion(tr("Recorrer la prisión a pie"), lambda: p.jus_preso() is preso_inicial and p.sis.infancia.recorrer_prision(m),
                    ayuda=tr("Camina por el módulo y el patio, habla con la gente y usa las instalaciones. G da indicaciones. Escape vuelve a este menú.")),
+            *opciones_personales(p, lambda: m),
             Opcion(tr("Salir al menú de pausa: guardar, opciones o salir del juego"), lambda: app.cerrar(m),
                    ayuda=tr("Escape también. Al cerrar el menú de pausa vuelves aquí: mientras estés preso, la cárcel es tu mundo.")),
         ]
@@ -368,7 +415,7 @@ def menu_prision(p):
             p._jus_menu = None
         if p.jus_preso():
             mj.pausa(p)
-    m = Menu(app, titulo, ops, al_cerrar=al_cerrar)
+    m = MenuPrision(p, titulo, ops, al_cerrar=al_cerrar)
     p._jus_menu = m
     app.abrir(m)
     return m
@@ -433,7 +480,7 @@ def presentes(p):
     todos = p.jus_presos_modulo()
     rng = random.Random(f"patio:{p.j.semilla}:{p.dia}")
     hoy = rng.sample(todos, min(len(todos), AJ.entero("presos_patio")))
-    x = J.preso_def(preso.get("celda"))
+    x = J.preso_actual(p, preso.get("celda"))
     if x and x in todos and x not in hoy:
         hoy.insert(0, x)
     return hoy
@@ -445,6 +492,8 @@ def confianza_txt(n):
 
 def _ficha(p, x):
     t = tr("{apodo}, {caracter}").format(apodo=x["apodo"], caracter=x["caracter"]) if x["caracter"] else x["apodo"]
+    if IP.del_nucleo(p, x["id"]):
+        return t + ". " + tr("Núcleo leal")
     b = J.banda_def(x["banda"])
     if b:
         t += tr(", de {b}").format(b=b["nombre"])
@@ -465,7 +514,8 @@ def patio(p):
     gente = presentes(p)
 
     def ops():
-        lista = [Opcion(_ficha(p, x), (lambda x=x: hablar_preso(p, x)), ayuda=x["desc"] or None) for x in gente]
+        lista = [Opcion(_ficha(p, x), (lambda x=x: hablar_preso(p, x)), ayuda=x["desc"] or None)
+                 for x in gente if IP.disponible(p, x["id"])]
         lista.append(Opcion(tr("Hacer ejercicio en un rincón"), lambda: _ejercicio(p), ayuda=tr("Flexiones y carreras de muro a muro. Despeja la cabeza.")))
         lista.append(Opcion(tr("Volver a la celda"), lambda: p.app.cerrar(m)))
         return lista
@@ -473,7 +523,8 @@ def patio(p):
     p.app.abrir(m)
     pct = AJ("pelea_pct") + (AJ("pelea_banda_extra") if preso.get("banda") else 0)
     if random.random() * 100 < pct:
-        rivales = [x for x in gente if x["id"] != preso.get("celda") and (not preso.get("banda") or x["banda"] != preso["banda"])]
+        rivales = [x for x in gente if x["id"] != preso.get("celda") and not IP.del_nucleo(p, x["id"])
+                   and (not preso.get("banda") or x["banda"] != preso["banda"])]
         if rivales:
             pelea(p, random.choice(rivales))
 
@@ -493,6 +544,23 @@ def _ejercicio(p, vuelta=False):
 def hablar_preso(p, x):
     preso = p.jus_preso()
     d = p.jus()
+    x = J.preso_actual(p, x["id"])
+    if not preso or not x:
+        return p.decir(tr("Esa persona no está disponible."), True)
+
+    def vigente():
+        return (p.jus_preso() is preso and p.app.pila and p.app.pila[-1] is m
+                and IP.disponible(p, x["id"]))
+
+    def invitar():
+        if not vigente():
+            return p.decir(tr("Esa persona no está disponible."), True)
+        if p.sis.nucleo.agregar_preso(x["id"]):
+            p.son("afinidad_sube", cat="interfaz", vol=0.4)
+            p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=x["nombre"]), True)
+            m.refrescar(False)
+        else:
+            p.decir(tr("Esa persona todavía no acepta incorporarse al núcleo."), True)
 
     def una_vez(que):
         k = f"{que}:{x['id']}"
@@ -502,6 +570,8 @@ def hablar_preso(p, x):
         return True
 
     def charlar():
+        if not vigente():
+            return p.decir(tr("Esa persona no está disponible."), True)
         if not una_vez("charla"):
             return p.decir(tr("Ya habéis hablado hoy. {apodo} tiene sus cosas.").format(apodo=x["apodo"]), True)
         frases = x["charla"] or [tr("{apodo} te cuenta cómo acabó aquí. No te lo crees del todo.")]
@@ -510,9 +580,13 @@ def hablar_preso(p, x):
         p.son("afinidad_sube", cat="interfaz", vol=0.4)
 
     def favor():
-        return favores_prision.ofrecer(p, x, m)
+        if vigente():
+            return favores_prision.ofrecer(p, x, m)
+        p.decir(tr("Esa persona no está disponible."), True)
 
     def banda():
+        if not vigente() or IP.del_nucleo(p, x["id"]):
+            return p.decir(tr("Esa persona no está disponible."), True)
         b = J.banda_def(x["banda"])
         if p.jus_confianza(x["id"]) < AJ("banda_confianza"):
             p.app.son("error")
@@ -524,13 +598,16 @@ def hablar_preso(p, x):
         m.refrescar(False)
 
     def fugarse():
+        if not vigente():
+            return p.decir(tr("Esa persona no está disponible."), True)
         plan = next((pl for pl in J.PLANES if pl["preso"] == x["id"]), None) or (J.PLANES[0] if J.PLANES else None)
         if plan is None:
             return p.decir(tr("{apodo} no tiene ningún plan.").format(apodo=x["apodo"]), True)
 
         def si():
             p.app.cerrar(f)
-            fuga(p, plan, x)
+            if vigente():
+                fuga(p, plan, x)
         f = Menu(p.app, tr("{apodo} baja la voz: {plan}. {desc}").format(apodo=x["apodo"], plan=plan["nombre"], desc=plan["desc"]), [
             Opcion(tr("Intentarlo esta noche"), si, ayuda=tr("Si sale bien, estás fuera, con la búsqueda muy alta y fugad[o|a] hasta que te cojan. Si sale mal, aislamiento, toda la conducta perdida y {d} más de condena.").format(
                 d=dias_txt(AJ.entero("fuga_dias_extra")))),
@@ -538,6 +615,8 @@ def hablar_preso(p, x):
         p.app.abrir(f)
 
     def contacto():
+        if not vigente() or (x["oficio"] == "banda" and IP.del_nucleo(p, x["id"])):
+            return p.decir(tr("Esa persona no está disponible."), True)
         if x["id"] not in d["contactos"]:
             d["contactos"].append(x["id"])
         p.decir(tr("{apodo} te da un número y un nombre de bar: «Cuando salgas, búscame. Habrá trabajo»."
@@ -546,15 +625,26 @@ def hablar_preso(p, x):
 
     def ops():
         n = p.jus_confianza(x["id"])
+        actual = J.preso_actual(p, x["id"])
+        if not actual or p.jus_preso() is not preso:
+            return [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
         lista = [Opcion(tr("Charlar un rato"), charlar, ayuda=tr("Una vez al día. Se va ganando su confianza.")),
                  Opcion(tr("Ofrecerte para un favor"), favor, ayuda=tr("Una vez al día por preso. Los favores peligrosos mantienen su riesgo; las ayudas positivas reconocidas y las donaciones familiares pueden reducir la condena."))]
-        b = J.banda_def(x["banda"])
+        if NE.local(p) and not IP.del_nucleo(p, x["id"]):
+            lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,
+                                ayuda=tr("Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.")))
+        b = J.banda_def(actual["banda"])
         if b and not preso.get("banda"):
             lista.append(Opcion(tr("Pedirle entrar en {b}").format(b=b["nombre"]), banda,
                                 ayuda=tr("Hace falta que se fíe de ti. Con banda te cubren en las peleas, pero los rivales te buscan más.") + (" " + b["desc"] if b["desc"] else "")))
+        recinto = getattr(p, "_combate_interior", None)
+        if (hasattr(recinto, "preso_para_fuga") and p.app.pila
+                and recinto.preso_para_fuga(x["id"], p.app.pila[-1]) is not None):
+            lista.append(Opcion(tr("Ayudar a este preso a escapar"), lambda: recinto.ayudar_fuga(x["id"], m),
+                                ayuda=tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
         if x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
             lista.append(Opcion(tr("Hablar del plan para salir de aquí"), fugarse, ayuda=tr("Solo te lo cuenta porque se fía de ti.")))
-        if x["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
+        if actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
             lista.append(Opcion(tr("Ya tenéis el contacto para cuando salgas") if x["id"] in d["contactos"] else tr("Quedar en buscaros cuando salgas"), contacto,
                                 ayuda=tr("Fuera, te pasará encargos.") if x["oficio"] == "encargos" else tr("Fuera, entraría en tu banda.")))
         lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
@@ -564,22 +654,26 @@ def hablar_preso(p, x):
 
 
 def companeros(p):
-    gente = p.jus_presos_modulo()
     preso = p.jus_preso() or {}
 
     def ops():
         lista = []
-        for x in gente:
+        for x in p.jus_presos_modulo():
             t = _ficha(p, x)
             if x["id"] == preso.get("celda"):
                 t = tr("Tu compañero de celda: ") + t
             lista.append(Opcion(t, ayuda=x["desc"] or None))
+        if not lista:
+            lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
         return lista
-    p.app.abrir(Menu(p.app, tr("Tus compañeros del módulo"), ops, intro=tr("F1 dice cómo es cada uno")))
+    m = Menu(p.app, tr("Tus compañeros del módulo"), ops, intro=tr("F1 dice cómo es cada uno"))
+    p.app.abrir(m)
 
 
 # ---------------------------------------------------------------------- una pelea
 def pelea(p, x):
+    if not IP.disponible(p, x["id"]) or IP.del_nucleo(p, x["id"]):
+        return
     preso = p.jus_preso()
     estado = {"puntos": 0, "hecho": False}
     e = Escena(p, tr("Pelea en el patio"))
@@ -1022,8 +1116,9 @@ def menu_causa(p):
                 lista.append(Opcion(tr("Marcar los juzgados en el GPS"), gps, ayuda=tr("Están en el Ayuntamiento de Puerto Bravo.")))
         if d.get("fugado"):
             lista.append(Opcion(tr("Entregarte a la policía"), entregarte, ayuda=tr("Vuelves a cumplir lo que te quedaba, sin los días de más que trae que te cojan.")))
-        if d["contactos"]:
-            lista.append(Opcion(tr("Tus contactos de la cárcel: {n}").format(n=len(d["contactos"])), lambda: contactos(p), ayuda=tr("Gente que conociste dentro y que te pasa encargos o entraría en tu banda.")))
+        vivos = p.jus_contactos_vivos()
+        if vivos:
+            lista.append(Opcion(tr("Tus contactos de la cárcel: {n}").format(n=len(vivos)), lambda: contactos(p), ayuda=tr("Gente que conociste dentro y que te pasa encargos o entraría en tu banda.")))
         lista.append(Opcion(tr("Tu historial: {j} juicios, {c} condenas, {d} en prisión. Certificado del taller: {s}").format(
             j=p.j.stats.get("juicios", 0), c=d.get("condenas", 0), d=dias_txt(p.j.stats.get("dias_prision", 0)), s=tr("sí") if d.get("certificado") else tr("no")),
             ayuda=tr("Haber salido de la cárcel hace poco pesa en las entrevistas de trabajo; el certificado del taller lo compensa.")))
@@ -1080,14 +1175,9 @@ def testigo(p, t):
 
 
 def contactos(p):
-    d = p.jus()
-
     def ops():
         lista = []
-        for ident in list(d["contactos"]):
-            x = J.preso_def(ident)
-            if not x:
-                continue
+        for x in p.jus_contactos_vivos():
             que = tr("tiene encargos") if x["oficio"] == "encargos" else tr("entraría en tu banda")
             if contactos_carcel.activo(p):
                 lista.append(Opcion(tr("{apodo}, {que}. {c}").format(apodo=x["apodo"], que=que, c=_may(confianza_txt(p.jus_confianza(x["id"])))),
@@ -1103,6 +1193,8 @@ def contactos(p):
 def _contacto(p, x):
     app = p.app
     d = p.jus()
+    if x not in p.jus_contactos_vivos():
+        return p.decir(tr("Esa persona no está disponible."), True)
     if x["oficio"] == "banda":
         ok, texto = p.jus_contacto_banda(x["id"])
         if not ok:
@@ -1118,6 +1210,8 @@ def _contacto(p, x):
         return p.decir(tr("Aquí no hay ninguna taberna donde veros. Busca una en una ciudad."), True)
 
     def aceptar():
+        if x not in p.jus_contactos_vivos():
+            return p.decir(tr("Esa persona no está disponible."), True)
         d["encargo"] = p.dia
         p.j.stats["encargos_carcel"] = p.j.stats.get("encargos_carcel", 0) + 1
         while app.pila and app.pila[-1] is not p:

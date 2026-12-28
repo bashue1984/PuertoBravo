@@ -15,11 +15,19 @@ trae lo suyo, descrito en los datos (evolucion.json, sección tipos_negocio_mas)
   Sin esos campos, como las de serie, da lo que dice cada noche.
 - servicios: lo que se compra como cliente (lavar el coche, ver una película, cenar, una ronda de golf, un vuelo por la
   costa, un helado, papeles nuevos...), gratis si el negocio es tuyo; algunos abren el menú de otro sitio del juego (el
-  desguace, el taxi) o te dan un vehículo de trabajo.
+  desguace, el taxi) o te dan un vehículo de trabajo, y el de «lava» deja limpio el vehículo que llevas o el tuyo de al
+  lado (vehiculos_mas.py), como el túnel de una gasolinera.
 - juegos: las mesas y las máquinas del sitio (tragaperras.py, la ruleta, el blackjack, el póquer).
 - sucesos: lo que pasa algún día (la noche de estreno, un torneo, una crítica en El Muelle), con su premio o su golpe.
 - blanqueo: cuánto lava más este negocio cuando hace de tapadera (honrado.py).
 - verano: lo que da de más en verano (la heladería).
+- anuncia: desde él anuncias tus otros negocios (la emisora): una campaña de anuncio_dias, a anuncio_precio, que sube lo
+  que da el negocio (anuncio_ingreso_pct) y su nombre cada día (anuncio_rep_dia), con anuncio_max a la vez. Opción «La
+  publicidad en tu emisora»: no, normal o fuerte (el doble de efecto).
+
+Con la grúa (trabajos.py), un coche mal aparcado se puede llevar a tu depósito (clase «gruas»: cobras el servicio y la tasa
+que paga su dueño) o a tu chatarrería (clase «desguace_robados»: lo despiezas en negro, y su dueño puede denunciar) en vez
+de al desguace, si son tuyos y están en la misma localidad. Los números y las frases, con los demás (grua_...).
 
 Opción «Los negocios nuevos» (Opciones, Vida, reputación y consecuencias): sí, lo de serie, o no (los sitios siguen en el
 mapa, pero solo se compran y dan lo de cualquier negocio). Solo jugando sin conexión: no entran en la huella del mundo ni
@@ -31,19 +39,31 @@ import random
 from . import contenido
 from . import negocio_legalidad as NL
 from .i18n import tr
+from . import pacifismo
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import menus_extra, menus_lugar, ocio, ocio_poquer, tragaperras
+from .licitaciones import cobrar_multa
+from . import desguace, menus_extra, menus_lugar, ocio, ocio_poquer, taxi_alquilado, tragaperras
 
-AJ = Ajustes("negocios_mas", {"suceso_pct": 6, "redada_multa_pct": 100, "redada_sospecha": 12, "venta_flota_pct": 50}, {
+AJ = Ajustes("negocios_mas", {"suceso_pct": 6, "redada_multa_pct": 100, "redada_sospecha": 12, "venta_flota_pct": 50,
+                              "grua_tasa_deposito": 150, "grua_despiece_pct": 50, "grua_despiece_min": 200, "grua_denuncia_pct": 20,
+                              "grua_denuncia_multa": 1500, "grua_sospecha": 4,
+                              "anuncio_dias": 7, "anuncio_precio": 50, "anuncio_ingreso_pct": 5, "anuncio_rep_dia": 1, "anuncio_max": 3}, {
     "frases_redada": [tr("La policía entra de madrugada en {local}: se lleva lo que había, para la producción y te pone una multa de {euros}.")],
     "frases_produccion": [tr("{local} deja esta noche {euros} en negro.")],
     "frases_multa": [tr("{local}: una multa de {euros} por {programa}.")],
     "frases_sin_material": [tr("{local} no produce esta noche: no queda {material}.")],
     "frases_produccion_perdida": [tr("{local} pierde esta noche {euros}: lo que se saca no llega para pagar lo que cuesta hacerlo.")],
-}, cero=("suceso_pct", "redada_multa_pct", "redada_sospecha", "venta_flota_pct"))
+    "frases_grua_deposito": [tr("Dejas el {coche} en {local}. Su dueño pasa a recogerlo y paga {euros} de tasa del depósito, que son para ti.")],
+    "frases_grua_despiece": [tr("En {local} despiezan el {coche} en un rato, sin preguntas: {euros} en negro por las piezas.")],
+    "frases_grua_denuncia": [tr("El dueño del {coche} ha denunciado que se lo robaron, y la policía ha encontrado los restos en {local}: multa de {euros}.")],
+    "frases_anuncio_radio": [tr("Grabas la cuña de {negocio} en {emisora}: sonará {dias} días. Más gente lo conoce y se nota en la caja.")],
+    "frases_anuncio_fin": [tr("Se acaba la campaña de {negocio} en {emisora}.")],
+}, cero=("suceso_pct", "redada_multa_pct", "redada_sospecha", "venta_flota_pct", "grua_tasa_deposito", "grua_despiece_pct", "grua_despiece_min",
+         "grua_denuncia_pct", "grua_denuncia_multa", "grua_sospecha",
+         "anuncio_precio", "anuncio_ingreso_pct", "anuncio_rep_dia"))
 
 
 def _t(**kw):
@@ -52,7 +72,7 @@ def _t(**kw):
 
 TIPOS_SERIE = [
     _t(id="lavado", nombre=tr("Lavado de coches"), blanqueo=3, desc=tr("Túneles de lavado, mangueras a presión y aspiradoras. Da poco, pero lava muy bien el dinero sucio cuando hace de tapadera."),
-       servicios=[_t(id="lavar", nombre=tr("Lavar tu vehículo"), precio=8, animo=2, prestigio=0.2, sonido="lavado_coches",
+       servicios=[_t(id="lavar", nombre=tr("Lavar tu vehículo"), precio=8, animo=2, prestigio=0.2, sonido="lavado_coches", lava=True,
                      texto=tr("Agua a presión, los cepillos que giran, cera y secado: tu vehículo sale reluciente."))],
        programas=[_t(id="normal", nombre=tr("lavado normal"), desc=tr("Lo de siempre.")),
                   _t(id="mano", nombre=tr("a mano, con cera"), ingreso_pct=15, prestigio_dia=0.1, desc=tr("Da más y gusta a la clientela fina.")),
@@ -112,7 +132,7 @@ TIPOS_SERIE = [
                   _t(id="furgoneta", nombre=tr("Salir con una furgoneta de helados"), precio=0, solo_dueno=True, crea="heladero",
                      texto=tr("Te dan las llaves de una furgoneta. La musiquilla avisa a todo el barrio."))],
        produccion=_t(nombre=tr("venta bajo mano desde las furgonetas"), por_noche=900, riesgo_pct=6, multa=3000)),
-    _t(id="emisora", nombre=tr("Emisora de radio"), desc=tr("Tu propia emisora: oyentes, anunciantes y el poder de hablar de quien quieras."),
+    _t(id="emisora", nombre=tr("Emisora de radio"), anuncia=True, desc=tr("Tu propia emisora: oyentes, anunciantes y el poder de hablar de quien quieras."),
        servicios=[_t(id="programa", nombre=tr("Hacer un programa tú"), precio=0, solo_dueno=True, horas=2, animo=6, prestigio=1, sonido="emisora_sintonia",
                      texto=tr("Te pones los cascos, suena la sintonía y durante dos horas la ciudad te escucha."))],
        programas=[_t(id="musica", nombre=tr("música"), desc=tr("Lo de siempre.")), _t(id="noticias", nombre=tr("noticias"), prestigio_dia=0.3, desc=tr("Da prestigio.")),
@@ -239,13 +259,91 @@ class NegociosMas(Subsistema):
         p = self.p
         return [l for l in (p.lugares.get(i) for i in p.j.propiedades) if l is not None and tipo_de(l)]
 
+    # ------------------------------------------------------------------ la grúa: el coche mal aparcado, a lo tuyo
+    def grua_destinos(self):
+        """Tu depósito de grúas y tu chatarrería en esta localidad, si los tienes: adonde puede ir un coche mal aparcado."""
+        if not self.activa():
+            return []
+        mapa = getattr(self.p.mundo, "id", None)
+        return [l for l in self.mios() if l.get("especial") in ("gruas", "desguace_robados") and getattr(l, "mapa", mapa) == mapa]
+
+    def grua_valor(self, v):
+        """Lo que darían en negro las piezas de este coche en tu chatarrería."""
+        if v is None or not getattr(v, "modelo", None):
+            return AJ.entero("grua_despiece_min")
+        return max(AJ.entero("grua_despiece_min"), int(desguace.valor(v) * AJ("grua_despiece_pct") / 100.0))
+
+    def grua_elegir(self, t):
+        """Al enganchar un coche mal aparcado con un depósito o una chatarrería tuya cerca: adónde lo llevas. Sin elegir,
+        al desguace de siempre, que es adonde ya apunta el GPS."""
+        p, app = self.p, self.p.app
+        mios = self.grua_destinos()
+        if not mios:
+            return None
+        des = t["lugar"]
+
+        def ir(l, clase):
+            def f():
+                if clase == "desguace_robados" and pacifismo.avisar(p):
+                    return
+                app.cerrar(m)
+                if l is not des:
+                    t.update(lugar=l, destino=clase, dist=p._dist(l), texto=tr("Grúa: lleva el coche enganchado a {nombre}.").format(nombre=l.nombre))
+                    p.gps_a_lugar(l, auto=True)
+                p.decir(tr("Llévalo a {nombre}.").format(nombre=l.nombre), True)
+            return f
+        ops = [Opcion(tr("{nombre}: cobras el servicio, como siempre").format(nombre=des.nombre), ir(des, ""), callado=True,
+                      ayuda=tr("El desguace de siempre: la paga del servicio, sin más."))]
+        for l in mios:
+            if l.get("especial") == "gruas":
+                ops.append(Opcion(tr("{nombre}, tu depósito: el servicio y {euros} de tasa").format(nombre=l.nombre, euros=euros(AJ.entero("grua_tasa_deposito"))),
+                                  ir(l, "gruas"), callado=True, ayuda=tr("Cobras el servicio como siempre y, además, la tasa que paga su dueño al recogerlo. Todo legal.")))
+            else:
+                ops.append(Opcion(tr("{nombre}, tu chatarrería: unos {euros} en negro").format(nombre=l.nombre, euros=euros(t.get("despiece", 0))),
+                                  ir(l, "desguace_robados"), callado=True,
+                                  ayuda=tr("No cobras el servicio: lo despiezas y vendes las piezas en negro. Pero su dueño puede denunciar el robo, y entonces hay multa y la policía se fija en ti.")))
+        m = Menu(app, tr("¿Adónde llevas el coche?"), ops)
+        app.abrir(m)
+        return m
+
+    def grua_entregar(self, t, rng=random):
+        """El coche ya está en tu depósito o en tu chatarrería: la tasa, o las piezas en negro con su riesgo. Devuelve
+        True si lo cobra esto (en la chatarrería no hay paga del servicio)."""
+        p, clase = self.p, t.get("destino")
+        l, coche = t.get("lugar"), t.get("coche") or tr("coche")
+        if clase == "gruas":
+            n = AJ.entero("grua_tasa_deposito")
+            t["ganado"] += n
+            p.dar_dinero(n, tr("Tasa del depósito"))
+            p.decir(AJ.frase("frases_grua_deposito", coche=coche, local=l.nombre, euros=euros(n)))
+            return False
+        if clase != "desguace_robados" or pacifismo.avisar(p):
+            return False
+        n = int(t.get("despiece", 0))
+        t["hechas"] += 1
+        t["ganado"] += n
+        p.hon_negro(n)
+        p.j.dinero += n
+        p.j.stats["dinero_ganado"] = p.j.stats.get("dinero_ganado", 0) + n
+        p.j.stats["coches_despiezados"] = p.j.stats.get("coches_despiezados", 0) + 1
+        p.son("chapa_martillo", cat="interfaz", vol=0.6)
+        p.decir(AJ.frase("frases_grua_despiece", coche=coche, local=l.nombre, euros=euros(n)))
+        if rng.random() * 100 < AJ("grua_denuncia_pct"):
+            multa = AJ.entero("grua_denuncia_multa")
+            cobrar_multa(p.j, multa)
+            p.hon_sospechar(AJ("grua_sospecha"))
+            p.son("estrella_sube", cat="interfaz", vol=0.6)
+            p.decir(AJ.frase("frases_grua_denuncia", coche=coche, local=l.nombre, euros=euros(multa)))
+        return True
+
     # ------------------------------------------------------------------ lo que da
     def factor(self, l):
         """Lo que multiplica lo que da un negocio tuyo de estos esta medianoche (partida._cobrar_negocios): su programa, su
         flota y el verano."""
         t = tipo_de(l)
+        pub = 1.0 + AJ("anuncio_ingreso_pct") * self.fuerza_anuncio() / 100.0 if self.anunciado(l) else 1.0      # anunciado en tu emisora, cualquier negocio tuyo
         if not t or not self.activa():
-            return 1.0
+            return pub
         e = self.estado(l)
         f = 1.0 + _n(self.programa(l) or {}, "ingreso_pct") / 100.0
         fl = _parte(t, "flota", _FLOTA)
@@ -254,7 +352,81 @@ class NegociosMas(Subsistema):
         if t.get("verano"):
             if ocio.estacion(self.p)[0] == "verano":
                 f *= 1 + _n(t, "verano") / 100.0
-        return max(0.0, f)
+        return max(0.0, f) * pub
+
+    # ------------------------------------------------------------------ la publicidad en tu emisora
+    def fuerza_anuncio(self):
+        """Por cuánto se multiplica lo que hace una campaña, según la opción; cero, sin publicidad."""
+        return {"no": 0, "fuerte": 2}.get(self.p.cfg["anuncio_radio"], 1)
+
+    def emisoras(self):
+        """Tus negocios desde los que se anuncia (la emisora)."""
+        return [l for l in self.mios() if (tipo_de(l) or {}).get("anuncia")] if self.activa() and self.fuerza_anuncio() else []
+
+    def campanas(self, emisora):
+        return self.estado(emisora).setdefault("campanas", {})      # {negocio: el día en que cobra la última medianoche de la campaña}
+
+    def anunciado(self, l):
+        """La emisora tuya en la que suena ahora la cuña de este negocio, o None."""
+        if l is None or l.id not in self.p.j.propiedades:
+            return None
+        return next((em for em in self.emisoras() if int(self.campanas(em).get(l.id, -1)) >= self.p.dia), None)
+
+    def anunciar(self, emisora, l):
+        p = self.p
+        c = self.campanas(emisora)
+        activas = [k for k, fin in c.items() if int(fin) >= p.dia]
+        if self.anunciado(l) is not None:
+            p.app.son("menu_borde")
+            return p.app.decir(tr("{negocio} ya suena en la radio.").format(negocio=p.nombre_lugar(l)), True)
+        if len(activas) >= AJ.entero("anuncio_max"):
+            p.app.son("error")
+            return p.app.decir(tr("No cabe más publicidad: {emisora} ya emite {n} campañas.").format(emisora=emisora.nombre, n=len(activas)), True)
+        if not p.pagar_sin_fiar(AJ.entero("anuncio_precio")):
+            return None
+        c[l.id] = p.dia + AJ.entero("anuncio_dias")               # hoy ya suena, y cada medianoche paga el día que acaba
+        p.son("emisora_sintonia", cat="interfaz", vol=0.6)
+        return p.app.decir(AJ.frase("frases_anuncio_radio", negocio=p.nombre_lugar(l), emisora=emisora.nombre, dias=AJ.entero("anuncio_dias")), True)
+
+    def menu_anunciar(self, emisora):
+        p, app = self.p, self.p.app
+
+        def ops():
+            out = []
+            for l in [x for x in p.negocios_tuyos() if x.id != emisora.id]:
+                fin = int(self.campanas(emisora).get(l.id, -1))
+                if fin >= p.dia:
+                    out.append(Opcion(tr("{negocio}: en antena hasta el día {dia}").format(negocio=p.nombre_lugar(l), dia=fin), ayuda=tr("Su cuña ya suena.")))
+                else:
+                    out.append(Opcion(tr("{negocio}: {euros}, {dias} días").format(negocio=p.nombre_lugar(l), euros=euros(AJ.entero("anuncio_precio")), dias=AJ.entero("anuncio_dias")),
+                                      (lambda x=l: (self.anunciar(emisora, x), m.refrescar(False))), callado=True,
+                                      ayuda=tr("Mientras suena, el negocio da un {pct} por ciento más cada día y su nombre entre la clientela sube.").format(pct=int(AJ("anuncio_ingreso_pct") * self.fuerza_anuncio()))))
+            if not out:
+                out.append(Opcion(tr("No tienes otros negocios que anunciar"), ayuda=tr("Cuando compres alguno, se anuncia desde aquí.")))
+            return out + [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás. También sirve Escape."))]
+        m = Menu(app, tr("Anunciar tus negocios en {emisora}").format(emisora=emisora.nombre), ops)
+        app.abrir(m)
+        return m
+
+    def _al_dia_publicidad(self, dia):
+        """A medianoche: el nombre de lo anunciado sube; las campañas que acaban, se dicen."""
+        p = self.p
+        for lid, e in self.j.negocios_mas.negocios.items():      # la emisora que ya no es tuya corta lo que emitía
+            if lid not in p.j.propiedades and isinstance(e, dict):
+                e.pop("campanas", None)
+        for em in self.emisoras():
+            c = self.campanas(em)
+            for lid, fin in list(c.items()):
+                l = p.lugares.get(lid)
+                if int(fin) < dia or l is None or lid not in p.j.propiedades:
+                    c.pop(lid, None)
+                    continue
+                if l.tipo == "negocio":
+                    e = p.hon_emp(l)
+                    e["rep"] = min(100.0, float(e["rep"]) + AJ("anuncio_rep_dia") * self.fuerza_anuncio())
+                if int(fin) == dia:
+                    c.pop(lid, None)
+                    p.decir(AJ.frase("frases_anuncio_fin", negocio=p.nombre_lugar(l), emisora=em.nombre))
 
     def blanqueo(self, l):
         """Cuántas veces más lava este negocio cuando hace de tapadera (honrado.py)."""
@@ -265,8 +437,13 @@ class NegociosMas(Subsistema):
     def _al_dia(self, dia):
         if not self.activa():
             return
+        self._al_dia_publicidad(dia)
         p = self.p
         for l in self.mios():
+            if pacifismo.activo(p) and NL.criminal(p, l):
+                continue
+            if p.sis.licitaciones.precintado(l):                 # cerrado por la policía: esta noche no pasa nada dentro
+                continue
             t = tipo_de(l)
             e = self.estado(l)
             pr = self.programa(l)
@@ -277,9 +454,11 @@ class NegociosMas(Subsistema):
                     p.cambiar_reputacion(_n(pr, "fama_dia"))
                 if pr.get("riesgo_pct") and random.random() * 100 < _n(pr, "riesgo_pct"):
                     multa = int(_n(pr, "multa"))
-                    p.j.banco -= multa
+                    cobrar_multa(p.j, multa)
                     p.decir(AJ.frase("frases_multa", local=l.nombre, euros=euros(multa), programa=pr.get("nombre", "")))
             prod = _parte(t, "produccion", _PRODUCCION)
+            if prod and pacifismo.activo(p) and not NL.legalizado(p, l):
+                prod = None  # De día continúa el comercio ordinario sin producción clandestina nocturna.
             mat = material(prod) if prod else None
             if prod and e.get("produce") and mat and int(e.get("material", 0) or 0) < mat[1]:
                 p.son("menu_borde", cat="interfaz", vol=0.5)
@@ -288,7 +467,7 @@ class NegociosMas(Subsistema):
                 legal = NL.legalizado(p, l)
                 if not legal and random.random() * 100 < _n(prod, "riesgo_pct"):
                     multa = int(_n(prod, "multa") * AJ("redada_multa_pct") / 100.0)
-                    p.j.banco -= multa
+                    cobrar_multa(p.j, multa)
                     e["produce"] = False
                     if mat:
                         e["material"] = 0                   # la policía se lleva lo que había
@@ -331,9 +510,15 @@ class NegociosMas(Subsistema):
         def f():
             if s.get("menu") == "desguace":
                 return menus_lugar._desguace(p, l)
+            v = p.sis.vehiculos_mas.a_mano() if s.get("lava") else None      # lava de verdad el que llevas o el tuyo de al lado
+            if s.get("lava") and v is None:
+                p.app.son("error")
+                return app.decir(tr("No tienes ningún vehículo aquí."), True)
             precio = 0 if dueno else int(_n(s, "precio"))
             if precio and not p.pagar(precio):
                 return None
+            if v is not None:
+                v.suciedad = 0.0
             if s.get("sonido"):
                 p.son(s["sonido"], cat="interfaz", vol=0.7)
             if s.get("crea"):
@@ -384,10 +569,48 @@ class NegociosMas(Subsistema):
             return Opcion(tr("Mesas de póquer"), lambda: ocio_poquer.menu_mesas(p, l, None), ayuda=tr("Texas hold'em contra los jugadores del casino."))
         return None
 
+    def _lavados(self, l):
+        """Los servicios que lavan el vehículo que llevas, si este negocio los tiene y está abierto para ti."""
+        t = tipo_de(l)
+        v = self.j.veh
+        if not t or v is None or v.modelo.get("vuela") or v.modelo.get("barco") or not self.activa() or self.p.sis.licitaciones.precintado(l):
+            return []
+        dueno = l.id in self.p.j.propiedades
+        return [s for s in t.get("servicios") or [] if s.get("lava") and (dueno or not s.get("solo_dueno"))]
+
+    def anuncio(self, l):
+        """Lo que se añade al nombre del sitio al llegar en un vehículo que se puede lavar."""
+        return tr(" Se lava sin bajarte: para y pulsa Intro.") if self._lavados(l) else ""
+
+    def abrir_en_vehiculo(self, l):
+        """Entrar en el lavadero sin bajarte: solo el lavado; para lo demás, a pie. True si se ocupa de la llegada."""
+        lavados = self._lavados(l)
+        if not lavados:
+            return False
+        app = self.p.app
+        if abs(self.j.veh.vel) > 3:
+            app.decir(tr("Detén el vehículo primero."), True)
+            return True
+        dueno = l.id in self.p.j.propiedades
+
+        def lavar(s):
+            hacer = self._servicio(l, s, dueno)
+
+            def f():
+                app.cerrar(m)
+                hacer()
+            return f
+        m = Menu(app, tr("{n}. Entras en el lavadero con {v}. Para lo demás, bájate").format(n=l.nombre, v=self.j.veh.nombre),
+                 [Opcion(s["nombre"] + ("" if dueno or not _n(s, "precio") else ": " + euros(int(_n(s, "precio")))), lavar(s), ayuda=s.get("texto") or None) for s in lavados]
+                 + [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Vuelve atrás."))])
+        app.abrir(m)
+        return True
+
     def opciones_cliente(self, l):
         """Lo que se puede hacer como cliente en uno de estos negocios que no es tuyo."""
         t = tipo_de(l)
         extra = self.p.sis.funeraria_propia.opciones_lugar(l, False)     # el taller de ataúdes y el coche fúnebre (funeraria_propia.py)
+        extra = extra + taxi_alquilado.opciones_gruas(self.p, l, lambda: menus_extra._volver_al_juego(self.p))   # alquilar la grúa (issue 224)
         if not t or not self.activa():
             return extra
         ops = [Opcion(s["nombre"] + (": " + euros(int(_n(s, "precio"))) if _n(s, "precio") else ""), self._servicio(l, s, False), ayuda=s.get("texto") or None)
@@ -444,6 +667,8 @@ class NegociosMas(Subsistema):
         mat = material(prod) if prod else None
         if mat:
             def comprar_material():
+                if not NL.legalizado(p, l) and pacifismo.avisar(p):
+                    return
                 tiene = int(e.get("material", 0) or 0)
                 falta = mat[3] - tiene
                 if falta <= 0:
@@ -469,6 +694,8 @@ class NegociosMas(Subsistema):
                               alternar_legal, ayuda=tr("La producción nocturna genera {euros} de ingresos justificados sin actividad clandestina.").format(euros=euros(int(_n(prod, "por_noche"))))))
         elif prod:
             def alternar():
+                if not e.get("produce") and pacifismo.avisar(p):
+                    return
                 e["produce"] = not e.get("produce")
                 if e["produce"] and prod.get("sonido"):
                     p.son(prod["sonido"], cat="interfaz", vol=0.6)
@@ -480,8 +707,20 @@ class NegociosMas(Subsistema):
                                   euros=euros(int(_n(prod, "por_noche"))), r=max(1, int(round(100 / max(1.0, _n(prod, "riesgo_pct"))))), m=euros(int(_n(prod, "multa")))) + self._costes(prod)))
         if not (t.get("ilegal") and NL.legalizado(p, l)):
             ops += [Opcion(s["nombre"], self._servicio(l, s, True), ayuda=s.get("texto") or None) for s in t.get("servicios") or []]
+        if t.get("anuncia") and self.fuerza_anuncio():
+            ops.append(Opcion(lambda: tr("Anunciar tus negocios en la radio: {n} de {m} campañas").format(
+                n=sum(1 for fin in self.campanas(l).values() if int(fin) >= self.p.dia), m=AJ.entero("anuncio_max")), lambda: self.menu_anunciar(l),
+                ayuda=tr("Una cuña de {dias} días para otro negocio tuyo, casi regalada porque la emisora es tuya: da algo más cada día y su nombre sube.").format(
+                    dias=AJ.entero("anuncio_dias"))))
         ops += [o for o in (self._juego(l, g) for g in t.get("juegos") or []) if o is not None]
         return ops + extra
+
+
+def opciones(si_no, lista_p, D):
+    """Las que van aparte de la de los negocios nuevos (opciones_mas.py)."""
+    return [lista_p("anuncio_radio", tr("La publicidad en tu emisora"), {"no": tr("no"), "normal": tr("normal"), "fuerte": tr("fuerte, el doble")},
+                    tr("Si tienes la Emisora Onda Brava, desde su menú anuncias tus otros negocios en la radio durante una semana. Con normal, que es lo de serie, cada negocio anunciado da "
+                       "algo más y su nombre sube cada día. Con fuerte, el doble de las dos cosas. Con no, no hay publicidad. Solo jugando sin conexión."), depende=D("negocios_mas"))]
 
 
 def opcion(si_no):

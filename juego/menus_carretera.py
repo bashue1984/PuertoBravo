@@ -59,6 +59,7 @@ def central(p, l):
         if mo is not None:
             out.append(Opcion(tr("Comprar un {nombre}: {e}").format(nombre=mo["nombre"], e=euros(C.AJT.entero("trailer_precio"))), comprar,
                               ayuda=ficha_vehiculo.ayuda_compra(p, mo)))
+            out += p.sis.aspecto_vehiculos.opcion_tienda([mo])
         out += menus_contrabando.opciones_central(p, l, lambda: m.refrescar(False))      # la mercancía de las bandas, escondida en el tráiler
         out += [Opcion(tr("Cómo funcionan los encargos"), lambda: app.decir(C.AJT.frase("frases_explica"), True),
                        ayuda=tr("Cargar, llevar la carga por carretera y descargar.")),

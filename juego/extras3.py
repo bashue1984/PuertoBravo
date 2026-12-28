@@ -56,7 +56,8 @@ class Extras3:
             return tr("No tienes perro.")
         h = tr("con el hambre saciada") if j.perro_hambre < 35 else tr("con algo de hambre") if j.perro_hambre < HAMBRE_AVISO else tr("con mucha hambre") if j.perro_hambre < 100 else tr("sin fuerzas de hambre")
         c = tr("confía en ti del todo") if j.perro_confianza >= 80 else tr("confía en ti") if j.perro_confianza >= CONFIANZA_MINIMA else tr("te tiene miedo") if j.perro_confianza >= 15 else tr("te tiene mucho miedo")
-        donde = tr("Está en casa") if j.perro_en_casa else tr("Está contigo")
+        casa = self.sis.mascotas.casa_perro() if j.perro_en_casa else None
+        donde = tr("Te espera en {casa}").format(casa=self.nombre_lugar(casa)) if casa is not None else tr("Está en casa") if j.perro_en_casa else tr("Está contigo")
         return tr('{perro}: {donde}, {h}, y {c}.').format(perro=(j.perro), donde=(donde), h=(h), c=(c))
 
     def pasar_perro(self, minutos):
@@ -185,15 +186,16 @@ class Extras3:
         self.decir(tr('{perro} se come la ración con ganas.{paces} Te quedan {pienso} raciones de pienso.').format(perro=(j.perro), paces=(paces), pienso=(j.objetos['pienso'])), True)
 
     def casa_del_perro(self):
-        """La vivienda tuya adonde va el perro: la de esta localidad si la hay, o la primera que tengas."""
-        casas = [l for l in (self.lugares.get(pid) for pid in self.j.propiedades) if l is not None and l.tipo == "casa"]
+        """La vivienda tuya adonde va el perro: la de esta localidad si la hay, o la primera que tengas. Nunca una alquilada."""
+        casas = [l for l in (self.lugares.get(pid) for pid in self.j.propiedades) if l is not None and l.tipo == "casa" and not self.alquilada(l.id)]
         mismas = [l for l in casas if epocas.de_aqui(self, l)]
         return next((l for l in casas if l.mapa == self.mundo.id), mismas[0] if mismas else (casas[0] if casas else None))
 
-    def mandar_perro_a_casa(self, casa=None):
+    def mandar_perro_a_casa(self, casa=None, aqui=None):
+        """Tu perro se va a esa casa (o a la de casa_del_perro) y te espera allí, en esa y no en otra (j.mascotas_mas.perro_casa)."""
         j = self.j
         d = self.perro()
-        aqui = casa is not None
+        aqui = casa is not None if aqui is None else aqui
         casa = casa or self.casa_del_perro()
         if d is None:
             return False
@@ -205,6 +207,7 @@ class Extras3:
         if self.objetivo is d:
             self.objetivo = None
         j.perro_en_casa = True
+        j.mascotas_mas.perro_casa, j.mascotas_mas.espera, j.mascotas_mas.vigila = casa.id, None, False
         self.son("ladrido", xy=(d.x, d.y), ref=4, maxd=40, vol=0.6, tono=1.1)
         self.decir((tr('{perro} se queda en casa. Aquí').format(perro=(j.perro)) if aqui else tr('{perro} se va trotando a {nombre_lugar}. Allí').format(perro=(j.perro), nombre_lugar=(self.nombre_lugar(casa)))) + tr(" tiene comida y agua, y se le pasan los sustos. "
                    "Para que vuelva, llama desde el móvil, en Tu perro, o pulsa Mayúsculas Y."), True)
@@ -225,6 +228,7 @@ class Extras3:
 
     def actualizar_perro(self, d, dt):
         j = self.j
+        from . import botin_companeros
         if perros.actualizar(self, d, dt) or self.sis.mascotas.perro_quieto(d, dt):     # atacar (1.8.4, foro); esperar o vigilar el coche (mascotas_mas.py)
             return
         px, py = self.pos()
@@ -238,6 +242,8 @@ class Extras3:
             elif asustado:                                       # con miedo te sigue de lejos, sin arrimarse
                 if dist > 14:
                     self._andar_hacia(d, px, py, 5.0, dt)
+            elif botin_companeros.paso_mascota(self, d, dt):
+                pass
             elif dist > 2.5:
                 self._andar_hacia(d, px, py, 6.5 if dist > 8 else 3.2, dt)
                 d.t_paso -= dt
@@ -261,12 +267,16 @@ class Extras3:
 
     def perro_busca(self):
         if self.sis.mascotas.enfermo():                          # enfermo no busca (mascotas_mas.py)
-            self.decir(tr("{perro} está enfermo y no tiene fuerzas para buscar. Llévalo al veterinario de la protectora.").format(perro=self.j.perro), True)
+            hembra = getattr(self.j.mascotas_mas, "perro_sexo", "") == "m"           # perro o perra (foro 1327)
+            self.decir(tr("{perro} está enferm{o} y no tiene fuerzas para buscar. Lléval{lo} al veterinario de la protectora.").format(
+                perro=self.j.perro, o="a" if hembra else "o", lo="a" if hembra else "o"), True)
             return
         d = self.perro()
         if d is None:
             if self.j.perro and self.j.perro_en_casa:
-                self.decir(tr('{perro} está en casa. Pulsa Mayúsculas Y para llamarlo.').format(perro=(self.j.perro)), True)
+                casa = self.sis.mascotas.casa_perro()
+                self.decir(tr('{perro} está en casa, en {casa}. Pulsa Mayúsculas Y para llamarl{lo}.').format(lo="a" if getattr(self.j.mascotas_mas, "perro_sexo", "") == "m" else "o", perro=self.j.perro, casa=self.nombre_lugar(casa)) if casa is not None
+                           else tr('{perro} está en casa. Pulsa Mayúsculas Y para llamarl{lo}.').format(lo="a" if getattr(self.j.mascotas_mas, "perro_sexo", "") == "m" else "o", perro=self.j.perro), True)
             else:
                 self.decir(tr("No tienes perro. Puedes adoptar uno en una protectora de animales."), True)
             return

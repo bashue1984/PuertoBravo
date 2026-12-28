@@ -6,6 +6,8 @@ Intro adelanta, N repite, Tabulador dice el momento y Escape sale.
 from .i18n import tr
 import random
 
+from . import aspecto_gente
+from . import embarazo_imprevisto as EI
 from . import familia as F
 from .familia import AJ, huecos
 from .menus import EntradaTexto, Menu, Opcion
@@ -40,7 +42,7 @@ def _custodia_txt(p, h):
 
 def _custodia_sin_huecos(p, h):
     if p.fam_es_adulto(h):
-        return huecos(tr("vive por su cuenta"), h)
+        return p.sis.casa_hijos.donde_vive(h) or huecos(tr("vive por su cuenta"), h)
     if p.fam_retirado(h):
         return tr("está unos días fuera de casa, por los servicios sociales")
     s = p.fp_retenido("hijo", h.get("id"))
@@ -61,17 +63,35 @@ def nombre_de(m, h):
     return huecos(m["nombre"], h)
 
 
+# ====================================================================== Opciones
+def opciones_tiempo(lista_p, D):
+    """«El paso del tiempo en la familia», junto al ritmo de la familia (menus_opciones)."""
+    return [lista_p("familia_tiempo", tr("El paso del tiempo en la familia"),
+                    {"juntos": tr("todos al mismo ritmo"), "hijos_deprisa": tr("los hijos más deprisa que los adultos")},
+                    tr("Tus hijos crecen en pocos días del juego: con el ritmo normal, de bebé a mayor de edad en unos veinte. Con todos al mismo ritmo, que es lo de serie, "
+                       "mientras crece un hijo menor de edad, tú y tu pareja cumplís los mismos años que él: si tu hijo pasa diez años, vosotros también, y lo notas en tu edad, "
+                       "en la de tu pareja y en la de tu familia. Cuando ya no hay hijos que crecer, volvéis a cumplir años al ritmo de la opción Envejecer. Con los hijos más deprisa "
+                       "que los adultos, como antes, ellos crecen a su ritmo y vosotros seguís cumpliendo años despacio, al ritmo de Envejecer. Con Envejecer en no, los adultos "
+                       "no cumplen años con ninguna de las dos. Al cambiarla, nadie cumple de golpe los años de antes: solo cambia lo que viene."),
+                    depende=D("tener_hijos"))]
+
+
 # ====================================================================== pedir un nombre
-def pedir_nombre(p, sexo, al_aceptar, inicial=""):
-    """El nombre lo eliges tú: se escribe, o Tabulador pasa por los nombres de ejemplo de los datos."""
+def entrada_nombre(p, sexo, al_aceptar, inicial=""):
+    """La entrada de texto del nombre, sin abrir: se escribe, o Tabulador pasa por los nombres de ejemplo de los datos."""
     nombres = list(AJ.lista("nombres_nina" if sexo == "m" else "nombres_nino"))
     random.shuffle(nombres)
 
     def aceptar(texto):
         texto = " ".join(str(texto or "").split())[:30]
         al_aceptar(texto or (nombres[0] if nombres else tr("Sol")))
-    ent = EntradaTexto(p.app, tr("Cómo se va a llamar tu hija") if sexo == "m" else tr("Cómo se va a llamar tu hijo"), aceptar, inicial=inicial, maximo=30,
-                       propuestas=nombres, ayuda=tr("Escribe el nombre y pulsa Intro. Tabulador te propone nombres. Con Escape, se queda para luego."))
+    return EntradaTexto(p.app, tr("Cómo se va a llamar tu hija") if sexo == "m" else tr("Cómo se va a llamar tu hijo"), aceptar, inicial=inicial, maximo=30,
+                        propuestas=nombres, ayuda=tr("Escribe el nombre y pulsa Intro. Tabulador te propone nombres. Con Escape, se queda para luego."))
+
+
+def pedir_nombre(p, sexo, al_aceptar, inicial=""):
+    """El nombre lo eliges tú, fuera de una escena (en la ficha del hijo)."""
+    ent = entrada_nombre(p, sexo, al_aceptar, inicial)
     p.app.abrir(ent)
     return ent
 
@@ -83,22 +103,7 @@ def _ceremonia(p, titulo, **kw):
 
 def _nombrar_en(e, p, sexo, al_nombre):
     """Dentro de una escena: pide el nombre y sigue. Con Escape, sigue sin él (se pone luego)."""
-    def f():
-        e.esperando = True
-
-        def ok(nombre):
-            e._pendiente = None
-            e.esperando = False
-            al_nombre(nombre)
-
-        def nada():
-            if ent.aceptado:                                     # se ha aceptado: el nombre llega justo después
-                return
-            e.esperando = False
-            al_nombre("")
-        e._pendiente = nada
-        ent = pedir_nombre(p, sexo, ok)
-    return f
+    return lambda: e.pedir_texto(entrada_nombre(p, sexo, al_nombre), lambda: al_nombre(""))
 
 
 # ====================================================================== en la ficha de tu pareja
@@ -245,14 +250,46 @@ def antes_de_la_noche(p, pid, pers, seguir):
         ops = [Opcion(tr("Proponerle intentar tener un hijo"), proponer,
                       ayuda=tr("Aún no lo habíais hablado. {n} tiene su opinión según su carácter y cómo os va: si dice que sí, decidís buscar un bebé y esta noche lo "
                                "intentáis; si dice que no, se respeta y la noche sigue sin buscarlo.").format(n=n))]
+    riesgo = EI.activo(p)                                    # con la opción, sin protección puede llegar sin buscarlo (embarazo_imprevisto.py)
     if quedan:
         ops.append(Opcion(tr("Con protección"), lambda: empezar("proteccion"),
-                          ayuda=tr("Usáis un preservativo: esta noche no buscáis un hijo. Llevas {n}.").format(n=quedan)))
-    else:
+                          ayuda=(tr("Usáis un preservativo: esta noche no buscáis un hijo. Llevas {n}.").format(n=quedan)
+                                 + (" " + tr("Casi nunca falla: un {pct} por ciento de las veces.").format(pct=_pct(EI.probabilidad(p, "proteccion"))) if riesgo else ""))))
+    if riesgo:
+        def sin_proteccion():
+            if p.fam_disposicion(pers) == "no":              # quien no quiere hijos no se arriesga: se respeta
+                app.son("error")
+                app.decir(tr("{n} prefiere no arriesgarse: no quiere tener hijos. Elige otra cosa.").format(n=n), True)
+                return
+            empezar("sin")
+        ops.append(Opcion(tr("Sin protección"), sin_proteccion,
+                          ayuda=tr("Esta noche no buscáis un hijo, pero sin protección puede llegar igual: un {pct} por ciento de las veces, y la noticia llegaría a medianoche. "
+                                   "Si {n} no quiere tener hijos, prefiere no arriesgarse. Cuánto, en Opciones, en Embarazo sin buscarlo.").format(pct=_pct(EI.probabilidad(p, "sin")), n=n)))
+    elif not quedan:
         ops.append(Opcion(tr("Esta noche no buscar un hijo"), lambda: empezar("sin"),
                           ayuda=tr("No llevas preservativos: os cuidáis de otra manera y esta noche no buscáis un hijo. Los preservativos se compran en la tienda discreta del club.")))
     m = Menu(app, tr("Antes de empezar, {n} y tú habláis de si buscáis un hijo.").format(n=n), ops)
     app.abrir(m)
+
+
+def _pct(x):
+    """Un porcentaje dicho sin decimales de más: 15, 1 o 0,5."""
+    return str(int(x)) if float(x).is_integer() else (f"{x:.1f}").rstrip("0").replace(".", ",")
+
+
+def opciones_imprevisto(lista_p, D):
+    """La opción del embarazo sin buscarlo, junto a la de buscar un hijo en la noche (menus_opciones.py)."""
+    return [lista_p("embarazo_imprevisto", tr("Embarazo sin buscarlo"),
+                    {"normal": tr("normal"), "poco": tr("poco probable"), "mucho": tr("muy probable"), "no": tr("no, solo si lo buscáis")},
+                    tr("Con el contenido para adultos, tener hijos y Buscar un hijo en la noche puesto en «se decide en cada noche». Antes de pasar la noche con tu pareja, además "
+                       "de buscar un hijo o usar protección, se puede elegir sin protección: no lo buscáis, pero puede llegar un embarazo, y la noticia llega a "
+                       "medianoche; desde ahí, todo como un embarazo buscado. Con protección, casi nunca. Vale igual si eres protagonista hombre o mujer: queda "
+                       "embarazada quien puede, tú o tu pareja. Con una pareja del mismo sexo no hay embarazo así: para tener hijos, la adopción o, entre dos mujeres, "
+                       "el tratamiento en el hospital. Si tu pareja no quiere tener hijos, prefiere no arriesgarse. Con normal, que es lo de serie, un {sin} por ciento "
+                       "sin protección y un {con} con ella; con poco probable, la mitad; con muy probable, el doble; con no, solo hay embarazo si lo buscáis, "
+                       "como antes. Los porcentajes están en los datos. En un servidor en línea no hay hijos.").format(sin=_pct(AJ("imprevisto_sin_prob")), con=_pct(AJ("imprevisto_con_prob"))),
+                    depende=D("adultos", "tener_hijos", "hijos_noches",
+                              cuando=lambda c: c["adultos"] and c["tener_hijos"] and c["hijos_noches"] == "noches"))]
 
 
 # ====================================================================== tu familia (desde el móvil, tu casa o la ficha)
@@ -309,6 +346,7 @@ def menu_familia(p, l=None):
                                 ayuda=tr("Hace falta vivir juntos y que los dos queráis.")))
         if F.activo(p):
             lista += __import__("juego.familia_vida", fromlist=["x"]).opciones_familia(p, l, lambda: m.refrescar(False))     # salir en familia (issue 96)
+        lista += p.sis.vida_en_casa.opciones_familia(lambda: m.refrescar(False))      # lo de casa, los hermanos y el embarazo (vida_en_casa.py)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
     m = Menu(app, tr("Tu familia"), ops)
@@ -324,6 +362,8 @@ def menu_hijo(p, h, l=None):
         lista = [Opcion(lambda: tr("{n}, {edad}. {cuidado}; {carino}; {custodia}.").format(n=h.get("nombre") or tr("Tu bebé"), edad=p.fam_edad_txt(h), cuidado=_cuidado_txt(h).capitalize(),
                                                                                          carino=_carino_txt(h), custodia=_custodia_txt(p, h)),
                         ayuda=tr("Cómo está y con quién vive. Cuidarle, jugar y estar a su lado le hacen bien; si pasas de largo, lo nota, y tu pareja también."))]
+        if aspecto_gente.activo(p):                              # cómo es a su edad (issue 213)
+            lista.append(Opcion(lambda: tr("Cómo es: ") + aspecto_gente.texto_hijo(p, h), ayuda=aspecto_gente.AYUDA))
         if not F.activo(p):
             return lista + [Opcion(tr("Volver"), lambda: app.cerrar(mh))]
         if p.fp_retenido("hijo", h.get("id")):                   # secuestrado: solo lo que queda de plazo y cómo traerle
@@ -349,6 +389,8 @@ def menu_hijo(p, h, l=None):
                                 ayuda=tr("En casa salen los momentos de cada día: comer, jugar, el baño, un cuento, el colegio. Recogerle del colegio se hace desde aquí, estés donde estés, "
                                          "y el médico, en el hospital.")))
         lista += p.sis.ninera.opciones_hijo(h, en_casa, lambda: mh.refrescar(False))          # la niñera y la guardería (issue 114)
+        lista += p.sis.casa_hijos.opciones_hijo(h, l, lambda: mh.refrescar(False))            # la casa que le das de mayor (casa_hijos.py)
+        lista += p.sis.instituto.opciones_hijo(h, en_casa, lambda: mh.refrescar(False))       # el instituto y el permiso para salir (issue 224)
         lista += p.sis.ropa_hijos.opciones_hijo(h, en_casa, lambda: mh.refrescar(False))      # vestirle con lo suyo (issue 114)
         lista += p.sis.padrinos.opciones_hijo(h, lambda: mh.refrescar(False))                  # sus padrinos y su bautizo o su fiesta de bienvenida (padrinos.py)
         lista += __import__("juego.familia_vida", fromlist=["x"]).opciones_hijo(p, h, l, lambda: mh.refrescar(False))     # salir juntos y su vida de adulto (issue 96)
@@ -601,6 +643,10 @@ def tratamiento(p):
     plan = f.get("plan") or {}
     if f.get("trat_dia") == p.dia:
         app.decir(tr("Hoy ya lo habéis intentado. Mañana, otra vez."), True)
+        return
+    if not p.fam_puede_gestar(plan.get("quien") or "tu", p.persona_social(plan.get("pareja")) or {}):
+        app.son("error")
+        app.decir(AJ.frase("frases_edad_gestar"), True)
         return
     if not _puede_pagar(p, AJ.entero("tratamiento_coste")):
         return

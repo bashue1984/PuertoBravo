@@ -23,7 +23,7 @@ Subsistema p.sis.heridas; el estado en j.heridas.
 """
 import random
 
-from . import contenido, espiritu_estado as E, proteccion_jugador as PJ
+from . import contenido, espiritu_estado as E, proteccion_jugador as PJ, retransmisiones
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -42,8 +42,8 @@ AJ = Ajustes("heridas", {
     "frases_shock": [tr("Te mareas, todo se aleja: estás entrando en shock.")],
     "frases_cortada": [tr("La herida deja de sangrar.")],
     "frases_curadas": [tr("Tus heridas se han curado.")],
-    "frases_silenciador_aviso": [tr("El silenciador de {arma} está muy gastado: cada vez suena más.")],
-    "frases_silenciador_roto": [tr("El silenciador de {arma} se rompe. Ahora se te oye.")],
+    "frases_silenciador_aviso": [tr("El silenciador de {arma} está muy gastado: cada vez suena más. En una armería te ponen uno nuevo.")],
+    "frases_silenciador_roto": [tr("El silenciador de {arma} se rompe. Ahora se te oye. En una armería te montan otro.")],
     "frases_alto": [tr("¡Eh, tú! ¡Alto! ¿Qué llevas ahí debajo?")],
     "frases_rebote": [tr("La bala rebota y alcanza a alguien que pasaba.")],
     "frases_viento": [tr("El viento desvía la bala.")],
@@ -53,6 +53,7 @@ ZONAS = {"cabeza": tr("la cabeza"), "pecho": tr("el pecho"), "brazo": tr("un bra
 MUNICIONES = [("normal", tr("normal")), ("perforante", tr("perforante")), ("expansiva", tr("expansiva")), ("subsonica", tr("subsónica"))]
 ARMAS_LARGAS = ("escopeta", "rifle", "escopeta_combate", "fusil", "ametralladora", "carabina", "minigun", "escopeta_corredera", "rifle_palanca", "fusil_semi", "lanzacohetes", "lanzagranadas")
 FRANCOTIRADOR = ("rifle", "fusil", "fusil_semi", "rifle_palanca", "carabina")
+SIN_TIRAR = object()                                            # al_herido: la zona no se ha decidido todavía
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
 
 
@@ -81,8 +82,31 @@ class Heridas(Subsistema):
         return self.j.heridas
 
     # ------------------------------------------------------------------ dónde te dan
-    def al_herido(self, dano, origen, azar=_AZAR):
-        """combate.danar_jugador: el golpe ya está restado. Devuelve el daño de más (la cabeza)."""
+    def zona_golpe(self, origen, azar=_AZAR):
+        """combate.danar_jugador, antes de restar nada: dónde cae el golpe (una de ZONAS), o None si no se sabe. De otro
+        jugador, con las heridas en común, lo dice el servidor."""
+        p = self.p
+        if not origen:
+            return None
+        sv = getattr(p, "sv", None) or {}
+        if getattr(p, "en_servidor", False) and sv.get("t_agresor") == p.t:
+            if not contenido.comun(p, "heridas"):
+                return None
+            golpe = sv.get("golpe") or {}
+            if "zona" in golpe:
+                return golpe.get("zona") if golpe.get("zona") in ZONAS else None
+        return self._tirar_zona(azar)
+
+    def _tirar_zona(self, azar):
+        if not self.si("heridas_zonas") or azar.random() * 100 >= AJ("zona_pct"):
+            return None
+        r = azar.random() * 100
+        return "cabeza" if r < AJ("cabeza_pct") else "brazo" if r < AJ("cabeza_pct") + AJ("brazo_pct") else \
+            "pierna" if r < AJ("cabeza_pct") + AJ("brazo_pct") + AJ("pierna_pct") else "pecho"
+
+    def al_herido(self, dano, origen, azar=_AZAR, zona=SIN_TIRAR):
+        """combate.danar_jugador: lo que para la protección ya está restado. Con «zona», dónde ha caído (zona_golpe); sin
+        ella, se tira aquí. Devuelve el daño de más (la cabeza)."""
         p, st = self.p, self.st()
         if PJ.sin_dano(p) or not origen or dano < 4:
             return 0.0
@@ -93,12 +117,7 @@ class Heridas(Subsistema):
             golpe = sv.get("golpe") or {}
             if "zona" in golpe:                                  # dónde cae lo ha decidido el servidor (servidor/arbitro.py)
                 return self._herida(dano, golpe.get("zona") if golpe.get("zona") in ZONAS else None, float(golpe.get("rs", 100) or 100), azar)
-        zona = None
-        if self.si("heridas_zonas") and azar.random() * 100 < AJ("zona_pct"):
-            r = azar.random() * 100
-            zona = "cabeza" if r < AJ("cabeza_pct") else "brazo" if r < AJ("cabeza_pct") + AJ("brazo_pct") else \
-                "pierna" if r < AJ("cabeza_pct") + AJ("brazo_pct") + AJ("pierna_pct") else "pecho"
-        return self._herida(dano, zona, None, azar)
+        return self._herida(dano, self._tirar_zona(azar) if zona is SIN_TIRAR else zona, None, azar)
 
     def _herida(self, dano, zona, tirada, azar):
         """La herida de un golpe: zona (o None, si no cae en ninguna), y la tirada de la hemorragia, de 0 a 100 (o None: se
@@ -107,16 +126,16 @@ class Heridas(Subsistema):
         extra = 0.0
         if self.si("heridas_zonas") and zona:
             if zona == "cabeza":
-                extra = dano * (AJ("cabeza_dano") - 1)
-            if zona in ("brazo", "pierna"):
+                extra = dano * (AJ("cabeza_dano") - 1) * p.sis.proteccion.extra_cabeza()      # el casco quita casi todo (proteccion_piezas.py)
+            if zona in ("brazo", "pierna") and not p.sis.proteccion.evita_herida(zona, azar):
                 st.zonas[zona] = self._ahora()
-            p.decir(AJ.frase("frases_zona", rng=azar, zona=ZONAS[zona]))
+            p.decir(AJ.frase("frases_zona", rng=azar, zona=ZONAS[zona]), canal="combate", prioridad="urgente")
         modo = _cfg(p, "hemorragia", "normal")
         if modo != "no" and contenido.permite(p, "heridas") and st.sangra <= 0:
             pct = AJ("sangra_suave_pct") if modo == "suave" else AJ("sangra_pct")
             if (azar.random() * 100 if tirada is None else tirada) < pct:
                 st.sangra = AJ("sangra_segundos")
-                p.decir(AJ.frase("frases_sangra", rng=azar))
+                p.decir(AJ.frase("frases_sangra", rng=azar), canal="combate", prioridad="urgente")
         return extra
 
     def dada(self, m):
@@ -195,7 +214,7 @@ class Heridas(Subsistema):
             return
         if self.si("polvora_ropa"):
             st.polvora = self._ahora() + AJ("polvora_horas") * 60
-        if m.get("silenciador") and self.si("silenciador_gasta"):
+        if m.get("silenciador") and self.si("silenciador_gasta") and not p.truco("silenciadores_duraderos"):
             usos = int(m.get("silenciador_usos", AJ.entero("silenciador_usos"))) - 1
             m["silenciador_usos"] = usos
             if usos <= 0:
@@ -248,7 +267,7 @@ class Heridas(Subsistema):
         if self.si("rebotes") and azar.random() * 100 < AJ("rebote_pct"):
             cerca = [e for e in p.personas if e is not o and not e.muerto and e.tipo not in ("aliado", "perro", "jugador") and e.dist(o.x, o.y) < 4]
             if cerca:
-                p.decir(AJ.frase("frases_rebote", rng=azar))
+                p.decir(AJ.frase("frases_rebote", rng=azar), canal="combate")
                 p.danar_persona(azar.choice(cerca), AJ("rebote_dano"))
 
     def supresion(self, e):
@@ -276,7 +295,8 @@ class Heridas(Subsistema):
 
     def _alto(self, azar=_AZAR):
         p, j = self.p, self.j
-        if E.en_espiritu(p) or not self.si("armas_a_la_vista") or j.veh is not None or j.estrellas > 0 or self.companero() or not self.arma_larga():
+        if (E.en_espiritu(p) or not self.si("armas_a_la_vista") or j.veh is not None or j.estrellas > 0
+                or self.companero() or not self.arma_larga() or retransmisiones.fuera_de_vista(p)):
             return
         x, y = p.pos()
         poli = [e for e in p.personas if getattr(e, "tipo", "") == "policia" and not e.muerto and e.dist(x, y) < AJ("alto_metros")]

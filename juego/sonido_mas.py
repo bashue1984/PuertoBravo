@@ -22,7 +22,7 @@ from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
-from . import catalogo_sonidos as CS, menus_movil
+from . import catalogo_sonidos as CS, menus_juego
 
 AJ = Ajustes("sonido_mas", {
     "subtitulo_metros": 25, "subtitulo_cada": 3, "grabadora_precio": 120, "grabar_minutos": 10, "radio_paga": 40,
@@ -158,7 +158,7 @@ class SonidoMas(Subsistema):
         if para == "taxi":
             if p.sis.mundo_vida.huelga_transporte() or p.j.estrellas or p.mision:
                 return AJ.frase("frases_silbas_taxi") + " " + tr("Ninguno para.")
-            menus_movil.menu_viaje(p)
+            menus_juego.menu_viaje(p)
             return AJ.frase("frases_silbas_taxi")
         x, y = p.pos()
         for e in p.personas:

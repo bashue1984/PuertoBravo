@@ -70,6 +70,14 @@ AJT = Ajustes("tertulia_radio", {
     "frases_prestigio_alto": [tr("Quiero dar las gracias a {tu}: siempre echa una mano en el barrio. Hace falta más gente así.")],
     "frases_generico": [tr("Yo llamo para quejarme del reloj de la plaza. Otra vez parado."), tr("Lo que hace falta en esta ciudad es más aparcamiento, y menos discursos."),
                         tr("Mi vecino del cuarto pone la música a las tantas. ¿Eso es legal?"), tr("Un saludo a mi madre, que me está escuchando.")],
+    "frases_respuesta_delitos": [tr("Gracias, {nombre}. ¿Alguien más del barrio vio lo que pasó?")],
+    "frases_respuesta_tiroteo": [tr("Te entiendo, {nombre}. Nadie debería acostumbrarse a oír disparos.")],
+    "frases_respuesta_tiempo": [tr("A ver si aciertan con el próximo parte, {nombre}.")],
+    "frases_respuesta_fiesta": [tr("La fiesta siempre da que hablar, {nombre}. ¿Quién va este año?")],
+    "frases_respuesta_fama_alta": [tr("Corren muchos rumores, {nombre}. ¿Qué sabemos de primera mano?")],
+    "frases_respuesta_fama_baja": [tr("Una noche tranquila también es buena noticia, {nombre}.")],
+    "frases_respuesta_prestigio_alto": [tr("Gracias por contarlo, {nombre}. Da gusto oír que los vecinos se ayudan.")],
+    "frases_respuesta_generico": [tr("Gracias por llamar, {nombre}. ¿Qué opinan los demás?")],
     "frases_tu_llamada": [tr("Tenemos otra llamada. Buenas noches, estás en el aire."), tr("Una llamada más antes de la pausa. Adelante, te escuchamos.")],
     "frases_ya_has_llamado": [tr("Esta noche ya has llamado a la tertulia. Prueba mañana.")],
     "frases_fuera_hora": [tr("La tertulia es de noche, de las {desde} a las {hasta}.")],
@@ -566,8 +574,11 @@ class Periodico:
         r = random.choice(delitos) if delitos else {}
         opinion = AJT.frase(tema, barrio=r.get("donde") or b["nombre"], desc=r.get("desc") or AJ.frase("descripcion_sin"), tu=self._pe_tu(),
                             tiempo=t["nombre"] if t else "", fiesta=fiesta["nombre"] if fiesta else "")
-        quien = AJT.frase("frases_presenta", nombre=random.choice(AJT.lista("oyentes")), barrio=b["nombre"])
-        return entrada + AJT.frase("programa") + ". " + quien + " " + _may(opinion)
+        nombre = random.choice(AJT.lista("oyentes"))
+        quien = AJT.frase("frases_presenta", nombre=nombre, barrio=b["nombre"])
+        respuesta = AJT.frase("frases_respuesta_" + tema.removeprefix("frases_"), nombre=nombre)
+        # Una sola locución conserva el turno de palabra incluso con el lector de pantalla.
+        return entrada + AJT.frase("programa") + ". " + quien + " " + _may(opinion) + " " + tr("El presentador responde «{respuesta}»").format(respuesta=respuesta)
 
     def pe_llamada_motivo(self):
         if not self.pe_tertulia_activa():
@@ -590,5 +601,6 @@ class Periodico:
         if x.get("prestigio"):
             self.cambiar_ciudadania(x["prestigio"])
         self.j.stats["llamadas_radio"] = self.j.stats.get("llamadas_radio", 0) + 1
-        resp = random.choice(x["respuesta"]) if x.get("respuesta") else ""
-        return (AJT.frase("frases_tu_llamada") + " " + tr("Dices: «{texto}»").format(texto=x["texto"]) + " " + resp).strip()
+        resp = random.choice(x["respuesta"]) if x.get("respuesta") else AJT.frase("frases_respuesta_generico", nombre=self._pe_tu())
+        return (AJT.frase("frases_tu_llamada") + " " + tr("Dices: «{texto}»").format(texto=x["texto"]) + " "
+                + tr("El presentador responde «{respuesta}»").format(respuesta=resp)).strip()

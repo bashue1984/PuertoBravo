@@ -1,5 +1,6 @@
 """Puestos compartidos en la calle. Cada ocupación pertenece al lugar, nunca al inventario."""
-from . import espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
+from . import traje_sigilo_estado as TS
+from . import equipo_frente, espiritu_estado, posesion_estado, movimiento_modos, ediciones_frente, infancia_pertenencias
 from .i18n import tr
 from .menus import Opcion
 
@@ -123,7 +124,7 @@ def perfil(p):
     if (infancia_pertenencias.menor(p) or (p.mision and p.mision["def"].get("solo_punos"))
             or (p.j.veh is not None and not _conductor(p))):
         return None
-    modelo = next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
+    modelo = (equipo_frente.perfil(p) if sentado(p) else None) or next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
                    and not (a.get("truco") or a.get("especial") or a.get("opcion")) and a["id"] in p.orden_armas), None)
     if modelo is None:
         return None
@@ -156,6 +157,8 @@ def sentado(p):
 
 
 def nombre(p, x):
+    if equipo_frente.puesto(p):
+        return equipo_frente.nombre(equipo_frente.FS.VEHICULOS[equipo_frente.puesto(p)][0])
     if x.get("tipo") == "monumento":
         return tr("Puesto público")
     if not x.get("militar"):
@@ -177,6 +180,10 @@ def salir(p):
     return True
 
 
+def _ocupado(p, q):
+    return tr("{nombre} ocupa el asiento.").format(nombre=tr("Alguien") if TS.activo(p, q) else q.nombre)
+
+
 def entrar(p):
     if movimiento_modos.controlador(p) is not p:
         return False
@@ -188,11 +195,13 @@ def entrar(p):
     if ocupante is p.j:
         return salir(p)
     if ocupante is not None:
-        p.decir(tr("{nombre} ocupa el asiento.").format(nombre=ocupante.nombre), True)
+        p.decir(_ocupado(p, ocupante), True)
         return True
     p.parar_paseo()
     p._paso_manual_credito = None
     p._puesto_fijo = (p.j, p.mundo, x, l, p.j, p.pos(), None, bool(x.get("militar")))
+    if equipo_frente.puesto(p) == "portaaviones":
+        equipo_frente.abastecer(p)
     t = tr("{nombre}. Estás en el asiento fijo. F para levantarte.").format(nombre=nombre(p, x))
     p.decir(t + " " + estado(p) if ediciones_frente.portatil(p) else t, True)
     return True
@@ -219,7 +228,7 @@ def opcion(p, x, menu, vigente):
         if q is p.j:
             return tr("Levantarte de la torreta")
         if q:
-            return tr("{nombre} ocupa el asiento.").format(nombre=q.nombre)
+            return _ocupado(p, q)
         return tr("Tomar asiento. {nombre}").format(nombre=nombre(p, x))
 
     def elegir():

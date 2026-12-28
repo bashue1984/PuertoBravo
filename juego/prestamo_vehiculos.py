@@ -13,6 +13,7 @@ Necesita el contenido para adultos (la mercancía es la de tus armarios) y no ha
 para protagonistas hombres y mujeres. Los números, las frases, las clases de vehículo y lo que paga cada localidad están
 en data/datos/foro_banda.json (prestamo_vehiculos, clases_prestamo y localidades_prestamo), que un mod puede cambiar.
 """
+from . import pacifismo
 from . import contenido, nucleo_banda as NB
 from .i18n import tr
 from . import nucleo_lealtad as NL
@@ -107,6 +108,8 @@ class PrestamoVehiculos:
         return next((x for x in self.pres_lista() if x.get("f") == f.get("id")), None)
 
     def pres_motivo(self):
+        if pacifismo.activo(self):
+            return tr(pacifismo.MOTIVO)
         if not activo(self):
             return tr("Prestar vehículos a tu banda está desactivado. Se activa en Opciones, La calle.") if not self.en_servidor else tr("En un servidor en línea no se prestan vehículos a la banda.")
         if not (self.modo_adulto() and self.capo_activo()):

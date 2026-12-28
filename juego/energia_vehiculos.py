@@ -1,9 +1,14 @@
 """Baterías finitas en el mismo consumo nativo del jugador y de los NPC."""
 import math
 
-from . import espiritu_estado as E, realismo_vehiculos as RV
+from . import espiritu_estado as E
 from .recursos_oficios import AJ
 from .i18n import tr
+
+
+def local(p):
+    return (not getattr(p, "en_servidor", False) and not p.online_activo()
+            and not p.es_anfitrion() and getattr(p.app, "enlace", None) is None)
 
 
 def electrico(v):
@@ -32,7 +37,7 @@ def gastar(p, v, dt, metros=None):
     if not electrico(v):
         return None
     antes = bateria(v, p)
-    if not RV.local(p) or not p.combustible_activo() or p.truco_sin_gasto(v) or infinita(p, v):
+    if not local(p) or not p.combustible_activo() or p.truco_sin_gasto(v) or infinita(p, v):
         v.seco = False
         return True
     if not isinstance(dt, (int, float)) or not math.isfinite(dt) or dt < 0:

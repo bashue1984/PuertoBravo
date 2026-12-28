@@ -10,7 +10,7 @@ from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import espiritu_estado as espiritu, espiritu_guardas as G, posesion_estado as PE
 from . import ciclo_vida as C, estres_personas as E, necesidades_npc as N, nucleo_estado as NE
-from . import iglesias, sucesion_laboral, movimiento_modos as MM
+from . import iglesias, sucesion_laboral, movimiento_modos as MM, pacifismo
 from . import menus_juego as MJ, combate_interiores as CI
 
 AJ = Ajustes("espiritu_acciones", {
@@ -250,6 +250,9 @@ class EspirituAcciones(Subsistema):
             self.exposicion.clear()
             return
         ahora = self.ahora
+        pacifico = pacifismo.activo(p)
+        if pacifico:
+            self.exposicion.clear()
         for i in range(limite):
             q = actores[(self.cursor + i) % len(actores)]
             if not isinstance(q, Persona) or q.muerto or not N.humano(q) or N.oculto(p, q):
@@ -258,7 +261,7 @@ class EspirituAcciones(Subsistema):
             if q.dist(*p.pos()) > _numero("radio") or C.edad(p, q) < 18:
                 self.exposicion.pop(ident, None)
                 continue
-            if NE.miembro(p, q) and (q.tipo == "policia" or q.hostil):
+            if (q.tipo == "policia" or q.hostil) and (pacifico or NE.miembro(p, q)):
                 self.exposicion.pop(ident, None)
                 continue
             if q.tipo == "policia":

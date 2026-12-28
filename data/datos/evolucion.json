@@ -94,6 +94,8 @@
       "cuerpo_cerca": 8,
       "aviso_cada": 6,
       "historial": 30,
+      "cargadores_lleva": 3,
+      "recarga_seg": 1.8,
       "tipos": [
         "fuego",
         "cuerpo"
@@ -119,6 +121,13 @@
       ],
       "frases_perdida": [
         "Has perdido lo que llevaba {n}: {cosas}."
+      ],
+      "frases_dar_balas": [
+        "Se lleva del armero {b} balas de {arma}."
+      ],
+      "frases_recarga_armero": [
+        "{n} recarga del armero de la banda: {b} balas de {arma}. En el armero quedan {q}.",
+        "{n}: «¡Me quedo sin balas, tiro del armero!». Coge {b} de {arma}; quedan {q}."
       ]
     }
   ],
@@ -312,6 +321,48 @@
       "antes_prestigio": 1,
       "frases_cobrados": [
         "El banco te ha dado {euros} de intereses."
+      ]
+    }
+  ],
+  "plazos_fijos": [
+    {
+      "id": "general",
+      "minimo": 1000,
+      "maximo_total": 200000,
+      "maximo_plazos": 5,
+      "anos_min": 1,
+      "anos_max": 5,
+      "tasa_base": 3,
+      "tasa_por_ano": 0.5,
+      "ajuste_mensual": 0.2,
+      "ajuste_trimestral": 0.1,
+      "penalizacion_meses": 6,
+      "retencion_pct": 15,
+      "generosos_pct": 150,
+      "generosos_penalizacion_pct": 50,
+      "frases_contratar": [
+        "Firmas un plazo fijo de {capital} a {anos} al {tasa} por ciento al año. Los intereses irán a tu cuenta {pago}, hasta el día {vence}."
+      ],
+      "frases_intereses": [
+        "Tu plazo fijo de {capital} te ha dado {euros} de intereses, ya descontada la retención."
+      ],
+      "frases_intereses_varios": [
+        "Tus plazos fijos te han dado {euros} de intereses, ya descontada la retención."
+      ],
+      "frases_vence": [
+        "Ha vencido tu plazo fijo de {capital}. Pasa por el banco a cobrarlo o a renovarlo."
+      ],
+      "frases_cobrar": [
+        "Cobras tu plazo fijo: vuelven a tu cuenta {capital}."
+      ],
+      "frases_renovar": [
+        "Renuevas tu plazo fijo de {capital} por {anos} más, al {tasa} por ciento al año."
+      ],
+      "frases_cancelar": [
+        "Rompes tu plazo fijo antes de tiempo. El banco se queda {penalizacion} de penalización y vuelven a tu cuenta {euros}."
+      ],
+      "frases_devueltos": [
+        "El banco ya no ofrece plazos fijos: te devuelve a la cuenta {euros}, sin penalización."
       ]
     }
   ],
@@ -660,6 +711,57 @@
       "gato_animo": 3,
       "gato_vinculo_caricia": 6,
       "gato_vinculo_comida": 4,
+      "gato_raciones_regalo": 2,
+      "gato_ganas_base": 35,
+      "gato_ganas_carino": 0.6,
+      "gato_ganas_hambre": 0.3,
+      "gato_juegos_dia": 2,
+      "gato_vinculo_juego": 5,
+      "gato_animo_juego": 2,
+      "gato_juego_minutos": 10,
+      "gato_lecciones_dia": 2,
+      "gato_vinculo_leccion": 2,
+      "gato_leccion_minutos": 15,
+      "gato_animo_truco": 2,
+      "aranazo_vinculo": 15,
+      "aranazo_pct": 35,
+      "aranazo_salud": 2,
+      "escapa_dias": 3,
+      "escapa_dias_paciente": 7,
+      "escapa_visitas": 3,
+      "escapa_visita_minutos": 30,
+      "escapa_vuelve": 50,
+      "escapa_perro_baja": 25,
+      "escapa_rompe_desde": 2,
+      "escapa_rompe_euros": 20,
+      "escapa_rompe_animo": 2,
+      "traslado_precio": 15,
+      "vecino_precio": 20,
+      "vecino_vinculo": 2,
+      "guarda_base": 30,
+      "guarda_por_proteccion": 5,
+      "guarda_por_adiestra": 0.2,
+      "guarda_por_perro": 10,
+      "guarda_max": 95,
+      "guarda_fiero": 1.3,
+      "guarda_ladra": 0.7,
+      "muerde_fuerza": 4,
+      "hiere_pct": 60,
+      "mata_fuerza": 8,
+      "mata_pct": 8,
+      "mata_fiero_pct": 20,
+      "herida_min": 5,
+      "herida_max": 25,
+      "salud_guarda": 30,
+      "guardian_hambre_dia": 30,
+      "hambre_max": 85,
+      "guardian_confianza": 60,
+      "barrio_por_proteccion": 1.5,
+      "sede_por_proteccion": 3,
+      "rastreo_metros": 150,
+      "rastreo_fino": 1.5,
+      "rastreo_herido_salud": 40,
+      "rastreo_perdido_metros": 40,
       "nombres_gato": [
         "Mishi",
         "Canela",
@@ -688,6 +790,208 @@
       ],
       "frases_gato_esconde": [
         "{gato} no sale a recibirte: lleva días sin que le hagas caso."
+      ],
+      "frases_gato_sin_comida": [
+        "No te queda comida de gato, y {gato} te mira como si fuera culpa tuya. La venden en la protectora y en las tiendas donde hay pienso de perro."
+      ],
+      "frases_gato_sin_hambre": [
+        "{gato} huele el plato, te mira y se va: no tiene hambre."
+      ],
+      "frases_gato_pasa": [
+        "{gato} te mira, bosteza y se va a otro sitio.",
+        "{gato} se tumba de espaldas a ti. Hoy no.",
+        "{gato} se queda sentad{o}, moviendo solo la punta de la cola. Te ha entendido perfectamente."
+      ],
+      "frases_gato_harto": [
+        "{gato} ya ha tenido bastantes lecciones por hoy. Mañana más."
+      ],
+      "frases_gato_aprende": [
+        "¡Se lo sabe! Desde ahora puedes pedirle el truco: {truco}. Si le apetece."
+      ],
+      "frases_gato_arana": [
+        "{gato} te bufa y te suelta un zarpazo. No es más que un arañazo, pero el mensaje está claro: lleva días sin que le hagas caso."
+      ],
+      "frases_gato_bufa": [
+        "{gato} te bufa y se aparta. Dale de comer y dale tiempo."
+      ],
+      "frases_escapa_hambre": [
+        "{animal} lleva mucho sin comer y se va fiando menos de ti. Dale de comer."
+      ],
+      "frases_escapa_aviso": [
+        "{animal} ya no te tiene ningún cariño. Quedan {dias} días para que se escape: dale de comer y hazle caso."
+      ],
+      "frases_escapa_aviso_ultimo": [
+        "{animal} no te quita ojo a la puerta. Es el último día: si hoy no le das de comer y le haces caso, esta noche se escapa."
+      ],
+      "frases_escapa_rompe": [
+        "{animal} ha destrozado un cojín y ha repartido el relleno por todas partes.",
+        "{animal} ha tirado un jarrón y se ha quedado mirando los trozos.",
+        "{animal} ha dejado unas zapatillas tuyas hechas trizas."
+      ],
+      "frases_escapa_se_va": [
+        "{animal} se ha escapado. No está por ninguna parte. Alguien lo encontrará y l{o} llevará a la protectora."
+      ],
+      "frases_escapa_aparece": [
+        "Te llaman de la protectora: han encontrado a {animal}, san{o} y salv{o}. Ve a verl{o} y haced las paces: nadie más se l{o} llevará."
+      ],
+      "frases_escapa_visita_primera": [
+        "{animal} se queda en el fondo, de espaldas. Te sientas en el suelo sin decir nada. Al rato, gira una oreja."
+      ],
+      "frases_escapa_visita": [
+        "{animal} se acerca un poco más que ayer y te huele la mano. Luego se lo piensa y vuelve a su rincón."
+      ],
+      "frases_escapa_manana": [
+        "{animal} ya te ha visto hoy. Dale tiempo y vuelve mañana."
+      ],
+      "frases_escapa_paces": [
+        "{animal} viene derech{o} hacia ti y apoya la cabeza en tu mano. Habéis hecho las paces."
+      ],
+      "nombres_vecino": [
+        "la señora Remedios, tu vecina",
+        "el señor Tomás, tu vecino",
+        "Nuria, la vecina del tercero",
+        "Julián, el vecino del bajo"
+      ],
+      "frases_traslado": [
+        "{animal} se muda a {casa}. Ahora vive allí."
+      ],
+      "frases_traslado_solo": [
+        "{animal} vivía en {antes}, que ya no es para ti: l{o} llevas a {casa}, y ahora vive allí."
+      ],
+      "frases_sin_casa_gato": [
+        "{animal} se queda sin casa tuya donde vivir: l{o} cuidan en la protectora hasta que tengas otra."
+      ],
+      "frases_sin_casa_perro": [
+        "{animal} se queda sin casa donde esperarte: vuelve contigo."
+      ],
+      "frases_sin_sitio": [
+        "{animal} ya no tiene nada que guardar en {antes}: espera en la protectora a que le digas adónde va."
+      ],
+      "frases_guarda": [
+        "{animal} se queda guardando {sitio}."
+      ],
+      "frases_guarda_ladra": [
+        "Alguien ha intentado entrar en {sitio}. {animal} ha ladrado tanto que ha salido corriendo."
+      ],
+      "frases_guarda_muerde": [
+        "Alguien ha intentado entrar en {sitio}. {animal} se le ha echado encima y le ha mordido: se ha ido herido."
+      ],
+      "frases_guarda_mata": [
+        "Alguien ha intentado entrar en {sitio}. {animal} le ha atacado y ya no se ha levantado."
+      ],
+      "frases_guarda_falla": [
+        "{animal} ha ladrado en {sitio}, pero no ha podido impedir que entraran."
+      ],
+      "frases_guarda_herido": [
+        "{animal} ha salido herid{o} de la pelea: lléval{o} al veterinario de la protectora."
+      ],
+      "frases_guarda_muere": [
+        "{animal} no ha sobrevivido a la pelea defendiendo {sitio}."
+      ],
+      "frases_barrio_aviso": [
+        "{animal}, que guarda {sitio}, no para de ladrar: tu gente sabe que vienen."
+      ],
+      "frases_guardian_hambre": [
+        "{animal}, que guarda {sitio}, lleva sin comer: necesita que alguien le dé de comer."
+      ],
+      "frases_rastreo": [
+        "{perro} pega el hocico al suelo y tira de ti: {quien}, {donde}. Te marca el camino."
+      ],
+      "frases_rastreo_nada": [
+        "{perro} olfatea a un lado y a otro, pero no encuentra rastro de nadie a quien buscar."
+      ],
+      "frases_vecino": [
+        "{vecino} se ocupará de tus animales: comida, agua y un paseo cada día, también si estás fuera o en prisión."
+      ],
+      "frases_vecino_deja": [
+        "{vecino} deja de cuidar a tus animales: no le ha llegado el pago de hoy."
+      ],
+      "frases_vecino_enfermo": [
+        "{vecino} te escribe: {animal} está mal. Habría que llevarl{o} al veterinario de la protectora."
+      ]
+    }
+  ],
+  "juegos_gato": [
+    {
+      "id": "cuerda",
+      "nombre": "Con una cuerda",
+      "desc": "La arrastras por el suelo, despacio y a tirones.",
+      "sonido": "gato_juega",
+      "frases": [
+        "Arrastras la cuerda por el suelo. {gato} se agazapa, menea el trasero y salta encima. La cuerda no tenía nada que hacer.",
+        "{gato} persigue la cuerda por toda la casa, derrapa en la esquina y vuelve a por más."
+      ],
+      "frases_pasa": [
+        "Mueves la cuerda un buen rato. {gato} mira la cuerda, te mira a ti y se lame una pata."
+      ]
+    },
+    {
+      "id": "cascabel",
+      "nombre": "Con un ratón de cascabel",
+      "desc": "Lo lanzas y lo busca. Devolvértelo es otra cosa.",
+      "sonido": "gato_juega",
+      "frases": [
+        "Lanzas el ratón de cascabel. {gato} sale disparad{o}, lo caza y lo mete debajo del sofá. Lo sacas tú, claro.",
+        "{gato} se tumba de lado con el ratón entre las patas y lo patea sin piedad."
+      ],
+      "frases_pasa": [
+        "Lanzas el ratón. {gato} lo ve pasar. Si lo quieres, ve tú a por él."
+      ]
+    },
+    {
+      "id": "caja",
+      "nombre": "Con una caja de cartón",
+      "desc": "Una caja vacía. No hace falta más.",
+      "sonido": "gato_juega",
+      "frases": [
+        "Dejas una caja en el suelo. {gato} se mete dentro y ataca todo lo que pasa por delante: hoy, tu mano.",
+        "{gato} da una vuelta alrededor de la caja, entra y ya no es una caja: es su castillo."
+      ],
+      "frases_pasa": [
+        "Dejas la caja abierta. {gato} se sienta al lado, no dentro. Solo para que lo sepas."
+      ]
+    }
+  ],
+  "trucos_gato": [
+    {
+      "id": "sentarse",
+      "nombre": "Sentarse",
+      "desc": "El más fácil: ya sabe sentarse, falta que lo haga cuando se lo pides.",
+      "leccion": 34,
+      "sonido": "mascota_gato",
+      "frases_leccion": [
+        "Le enseñas un trocito de comida por encima de la cabeza. {gato} se sienta para no perderlo de vista."
+      ],
+      "frases_hace": [
+        "{gato} se sienta, muy dign{o}, como si la idea hubiera sido suya.",
+        "{gato} se sienta y espera su premio. Lo del truco era un intercambio."
+      ]
+    },
+    {
+      "id": "chocar",
+      "nombre": "Chocar la pata",
+      "desc": "Le ofreces la palma y te da con la pata.",
+      "leccion": 25,
+      "sonido": "gato_juega",
+      "frases_leccion": [
+        "Le acercas la palma abierta. {gato} la toca con la pata, por si se come."
+      ],
+      "frases_hace": [
+        "Pones la palma. {gato} levanta la pata y te la choca, sin sacar las uñas. Casi."
+      ]
+    },
+    {
+      "id": "venir",
+      "nombre": "Venir cuando le llamas",
+      "desc": "El más difícil para un gato: venir porque se lo pides tú.",
+      "leccion": 20,
+      "sonido": "gato_juega",
+      "frases_leccion": [
+        "Le llamas desde la otra punta de la casa, agitando la comida. Primero asoma la cabeza; luego, todo lo demás."
+      ],
+      "frases_hace": [
+        "Le llamas. Silencio. Y luego, patitas por el pasillo: {gato} llega y se sienta sobre tu pie.",
+        "Le llamas y viene. Un gato. Nadie te va a creer."
       ]
     }
   ],
@@ -707,16 +1011,16 @@
       "averia_local_precio": 250,
       "averia_local_animo": 2,
       "frases_aviso_arma": [
-        "Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar."
+        "Tu {arma} necesita limpieza: se ha ensuciado de tanto disparar. Se limpia gratis en el armario de casa o pagando en una armería."
       ],
       "frases_limpia": [
         "Limpias y engrasas {armas}. Como nuevas."
       ],
       "frases_motor_aviso": [
-        "El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más."
+        "El motor de {coche} hace un ruido raro. Llévalo al taller antes de que vaya a más: se arregla al repararlo o al pasar la revisión."
       ],
       "frases_motor": [
-        "El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller."
+        "El motor de {coche} falla: no pasa de tres cuartos de su velocidad hasta que lo arreglen en un taller, al repararlo o al pasar la revisión."
       ],
       "frases_averia_local": [
         "En {lugar} hay {averia}. Se arregla desde el menú del sitio."
@@ -1080,6 +1384,18 @@
       "frases_no_robo": [
         "Lo dejas estar."
       ],
+      "frases_llave_negocio": [
+        "Es de tu negocio, {lugar}: tienes la llave."
+      ],
+      "frases_llave_servicio": [
+        "En {lugar} ya te conocen y te lo dejan para trabajar. Pulsa J para empezar el turno."
+      ],
+      "frases_llave_pregunta": [
+        "{vehiculo}, de {lugar}: ¿quieres empezar un turno de {oficio}?"
+      ],
+      "frases_llave_dejar": [
+        "Lo dejas donde está."
+      ],
       "frases_pensando": [
         "Buscando en la ayuda..."
       ],
@@ -1231,7 +1547,7 @@
         "Vistes a {n} con {prenda}."
       ],
       "frases_pequena": [
-        "A {n} se le ha quedado pequeña la ropa: toca comprarle ropa nueva, de su edad."
+        "A {n} se le ha quedado pequeña la ropa: toca comprarle ropa nueva, de su edad, en una tienda de ropa, en Ropa para tus hijos. La pequeña se puede donar en el comedor social o en el contenedor de las tiendas de ropa."
       ]
     }
   ],
@@ -1529,6 +1845,8 @@
       "urgente_min": 30,
       "urgente_max": 60,
       "urgente_pct": 40,
+      "reparto_propio_pct": 35,
+      "reparto_propio_porte_pct": 15,
       "llamada_pct": 4,
       "llamadas_dia": 2,
       "plazo_horas": 4,
@@ -1581,6 +1899,9 @@
       ],
       "frases_encargo_urgente": [
         "Encargas género urgente por {euros}. {empresa} lo trae en menos de una hora."
+      ],
+      "frases_reparto_propio": [
+        "Esta vez lo lleva tu {empresa}: el porte, {euros}, se queda en casa y entra a medianoche con lo que dan tus negocios."
       ],
       "frases_reparto_llega": [
         "Llega la furgoneta de {empresa}: descargan las cajas y los estantes de {local} quedan llenos."
@@ -2294,6 +2615,17 @@
       "redada_multa_pct": 100,
       "redada_sospecha": 12,
       "venta_flota_pct": 50,
+      "grua_tasa_deposito": 150,
+      "grua_despiece_pct": 50,
+      "grua_despiece_min": 200,
+      "grua_denuncia_pct": 20,
+      "grua_denuncia_multa": 1500,
+      "grua_sospecha": 4,
+      "anuncio_dias": 7,
+      "anuncio_precio": 50,
+      "anuncio_ingreso_pct": 5,
+      "anuncio_rep_dia": 1,
+      "anuncio_max": 3,
       "frases_redada": [
         "La policía entra de madrugada en {local}: se lleva lo que había, para la producción y te pone una multa de {euros}."
       ],
@@ -2308,6 +2640,21 @@
       ],
       "frases_produccion_perdida": [
         "{local} pierde esta noche {euros}: lo que se saca no llega para pagar lo que cuesta hacerlo."
+      ],
+      "frases_grua_deposito": [
+        "Dejas el {coche} en {local}. Su dueño pasa a recogerlo y paga {euros} de tasa del depósito, que son para ti."
+      ],
+      "frases_grua_despiece": [
+        "En {local} despiezan el {coche} en un rato, sin preguntas: {euros} en negro por las piezas."
+      ],
+      "frases_grua_denuncia": [
+        "El dueño del {coche} ha denunciado que se lo robaron, y la policía ha encontrado los restos en {local}: multa de {euros}."
+      ],
+      "frases_anuncio_radio": [
+        "Grabas la cuña de {negocio} en {emisora}: sonará {dias} días. Más gente lo conoce y se nota en la caja."
+      ],
+      "frases_anuncio_fin": [
+        "Se acaba la campaña de {negocio} en {emisora}."
       ]
     }
   ],
@@ -2334,6 +2681,7 @@
           "animo": 2,
           "prestigio": 0.2,
           "sonido": "lavado_coches",
+          "lava": true,
           "texto": "Agua a presión, los cepillos que giran, cera y secado: tu vehículo sale reluciente."
         }
       ],
@@ -2700,6 +3048,7 @@
     {
       "id": "emisora",
       "nombre": "Emisora de radio",
+      "anuncia": true,
       "desc": "Tu propia emisora: oyentes, anunciantes y el poder de hablar de quien quieras.",
       "servicios": [
         {
@@ -4839,6 +5188,7 @@
       "id": "cocinero",
       "nombre": "cocinero",
       "nombre_f": "cocinera",
+      "turno": "cocina",
       "lugares": [
         "restaurante",
         "pb_restaurante"
@@ -10352,7 +10702,7 @@
       ],
       "hacer": [
         {
-          "que": "notificar",
+          "que": "pedir_fiesta",
           "texto": "Tu pareja: «¿Vamos a la fiesta? Me apetece verte»."
         }
       ],
@@ -10495,7 +10845,7 @@
       "vel_calma": 12,
       "vel_lluvia": 9,
       "radio": 22,
-      "plazo_base": 45,
+      "plazo_base": 60,
       "plazo_metro": 0.12,
       "misa_seg": 14,
       "casa_seg": 6,
@@ -10506,6 +10856,7 @@
       "aviso_seg": 6,
       "exigente_pct": 150,
       "tranquilo_pct": 50,
+      "tranquilo_plazo_pct": 150,
       "tarde_pct": 30,
       "calma_min_pct": 30,
       "irse_resta": 25,
@@ -10562,6 +10913,9 @@
       "frases_frenazo": [
         "El ataúd se desliza dentro. Detrás, alguien de la familia se lleva la mano a la boca.",
         "Un frenazo con el ataúd dentro. Por el retrovisor ves que la familia se mira."
+      ],
+      "frases_velocidad": [
+        "Para que el cortejo no te pierda, no pases de {kmh} kilómetros por hora."
       ],
       "frases_rapido": [
         "Vas demasiado deprisa: los coches de la familia se quedan atrás. Levanta el pie.",
@@ -11365,6 +11719,7 @@
       "nombre": "Pino",
       "desc": "clara, ligera y blanda",
       "coste": 60,
+      "kg": 35,
       "calidad": 100,
       "sonido": "carga_cajas"
     },
@@ -11373,6 +11728,7 @@
       "nombre": "Roble",
       "desc": "dura, pesada y de veta marcada",
       "coste": 180,
+      "kg": 50,
       "calidad": 125,
       "sonido": "golpe"
     },
@@ -11381,6 +11737,7 @@
       "nombre": "Nogal",
       "desc": "oscura, noble y cara",
       "coste": 320,
+      "kg": 45,
       "calidad": 150,
       "sonido": "taller_golpe"
     }
@@ -11869,6 +12226,3272 @@
       ],
       "frases_escandalo": [
         "Sale a la luz el fondo de sobornos de {asociacion}: la policía va a por las bandas que pagaban. Te buscan, te multan con {euros} y tu nombre sale en los periódicos."
+      ]
+    }
+  ],
+  "prestigio_vivo": [
+    {
+      "id": "general",
+      "escala": 50,
+      "gracia_dias": 3,
+      "olvido_dia": 1,
+      "olvido_sobre_pct": 2,
+      "lento": 0.5,
+      "normal": 1,
+      "rapido": 2,
+      "suelo": 20,
+      "referente": 150,
+      "frases_olvido": [
+        "Hace días que no haces nada por los vecinos, y se van olvidando de lo bueno que hiciste. Cualquier buena obra lo para."
+      ],
+      "frases_sobre": [
+        "Has pasado de 100 de prestigio: eres un ejemplo en el barrio. Las buenas obras siguen contando, aunque cada punto más cuesta más."
+      ]
+    }
+  ],
+  "cronicas_causas": [
+    {
+      "id": "general",
+      "riesgo_dia": 0.5,
+      "latencia_dias": 10,
+      "sintoma_cada": 3,
+      "aviso_nivel": 0.4,
+      "edad_desde": 45,
+      "edad_hasta": 80,
+      "peso_alto": 70,
+      "forma_baja": 20,
+      "estres_alto": 60,
+      "excesos_tope": 10,
+      "excesos_olvido_pct": 3,
+      "heridas_tope": 5,
+      "heridas_olvido_pct": 2,
+      "aire_desde": 50,
+      "frases_sintoma": [
+        "{sintoma} Algo no va bien: pásate por el hospital a que te miren, con un chequeo o con el médico de cabecera."
+      ],
+      "frases_medico_cronica": [
+        "El médico te escucha con calma y lo ve claro: {enf}. Necesitas su medicación cada semana; la tienes en la farmacia."
+      ],
+      "frases_medico_sospecha": [
+        "El médico no te ve nada urgente, pero algo no le acaba de cuadrar. Te aconseja un chequeo completo en el hospital."
+      ],
+      "frases_sigue": [
+        "Sigues con {enf}. Con tu medicación de cada semana lo llevas bien; sin ella, se nota."
+      ],
+      "frases_aviso": [
+        "Estás bien, pero hay algo que vigilar: {consejo}"
+      ],
+      "frases_error": [
+        "Repasan tu historial: lo de {enf} de un chequeo anterior fue un error. No tienes nada crónico y ya no necesitas esa medicación."
+      ],
+      "consejo_edad": [
+        "los años no perdonan; un chequeo de vez en cuando."
+      ],
+      "consejo_peso": [
+        "te sobran unos kilos, y eso acaba en la tensión o el azúcar."
+      ],
+      "consejo_sedentario": [
+        "te mueves muy poco: andar, nadar o el gimnasio te vendrían bien."
+      ],
+      "consejo_estres": [
+        "vas muy estresado; descansa, o acabarás con la tensión alta."
+      ],
+      "consejo_alcohol": [
+        "te pasas a menudo con el alcohol."
+      ],
+      "consejo_drogas": [
+        "lo que tomas te está pasando factura."
+      ],
+      "consejo_heridas": [
+        "tantas heridas graves te van a dejar secuelas."
+      ],
+      "consejo_aire": [
+        "el aire de la ciudad está muy sucio y te carga los pulmones."
+      ]
+    }
+  ],
+  "enfermedades_cronicas": [
+    {
+      "id": "tension",
+      "nombre": "la tensión alta",
+      "sintoma": "Te late la cabeza y notas el pulso en las sienes.",
+      "factores": {
+        "edad": 1.0,
+        "peso": 0.8,
+        "estres": 1.0,
+        "alcohol": 0.8,
+        "sedentario": 0.5,
+        "drogas": 0.5
+      }
+    },
+    {
+      "id": "azucar",
+      "nombre": "el azúcar alto",
+      "sintoma": "Tienes sed a todas horas y te notas sin fuerzas.",
+      "factores": {
+        "edad": 0.8,
+        "peso": 1.2,
+        "sedentario": 0.8,
+        "alcohol": 0.4
+      }
+    },
+    {
+      "id": "asma",
+      "nombre": "asma",
+      "sintoma": "Te falta el aire al menor esfuerzo y te silba el pecho al respirar.",
+      "factores": {
+        "aire": 1.2,
+        "drogas": 0.6,
+        "edad": 0.2
+      }
+    },
+    {
+      "id": "espalda",
+      "nombre": "el dolor de espalda crónico",
+      "sintoma": "La espalda te da un latigazo al agacharte y no te deja en paz.",
+      "factores": {
+        "heridas": 1.2,
+        "peso": 0.5,
+        "edad": 0.4,
+        "sedentario": 0.3
+      }
+    }
+  ],
+  "instituto": [
+    {
+      "id": "general",
+      "manana_desde": 7,
+      "entrada": 9,
+      "recoger_desde": 14,
+      "salida": 15,
+      "despertar_minutos": 20,
+      "despertar_cuidado": 12,
+      "despertar_carino": 2,
+      "va_cuidado": 8,
+      "va_solo_pct": 85,
+      "novillos_cuidado": 6,
+      "novillos_carino": 2,
+      "estudios_va": 0.6,
+      "estudios_novillos": 2,
+      "valores_novillos": 0.5,
+      "recoger_minutos": 30,
+      "recoger_carino": 4,
+      "notas_dia": 4,
+      "notas_buenas": 7,
+      "notas_aprobado": 5,
+      "notas_carino": 3,
+      "notas_animo": 3,
+      "notas_azar": 1,
+      "permiso_desde": 17,
+      "permiso_hasta": 21,
+      "permiso_pct": 35,
+      "permiso_finde_pct": 70,
+      "vuelta_min": 21,
+      "vuelta_max": 23,
+      "si_carino": 4,
+      "si_confianza": 2,
+      "pronto_carino": 1,
+      "recoge_carino": 3,
+      "no_carino": 5,
+      "no_confianza": 2,
+      "tarde_pct": 20,
+      "tarde_cuidado": 6,
+      "tarde_carino": 2,
+      "rebelde_pct": 25,
+      "escapa_cuidado": 10,
+      "escapa_carino": 6,
+      "escapa_confianza": 4,
+      "escapa_valores": 2,
+      "olvido_carino": 6,
+      "vuelta_cuidado": 3,
+      "rebeldes_veces": 2,
+      "tranquilos_veces": 0.5,
+      "frases_aviso_manana": [
+        "Son las {hora}: {n} tiene instituto. Despiértal{lo} desde su menú, en casa, o tendrá que ir sol{o}... si le apetece."
+      ],
+      "frases_despertar": [
+        "Llamas tres veces a la puerta de {n}. Sale despeinad{o}, desayuna de pie y se va al instituto con la mochila a medio cerrar.",
+        "Subes la persiana del cuarto de {n}. Un gruñido, cinco minutos más y, al final, sale corriendo hacia el instituto."
+      ],
+      "frases_va_solo": [
+        "{n} se ha ido sol{o} al instituto."
+      ],
+      "frases_novillos": [
+        "Del instituto llaman: {n} no ha ido hoy a clase."
+      ],
+      "frases_vuelve": [
+        "{n} vuelve del instituto, deja la mochila en la entrada y se encierra en su cuarto."
+      ],
+      "frases_recoger": [
+        "Esperas a {n} en la puerta del instituto. Delante de sus amigos hace como que no te conoce, pero por el camino te lo cuenta todo."
+      ],
+      "frases_notas_buenas": [
+        "Llegan las notas de {n}: un {nota}, {nombre}. Te las enseña sin decir nada, pero se le nota orgullos{o}."
+      ],
+      "frases_notas_aprobado": [
+        "Llegan las notas de {n}: un {nota}, {nombre}. Aprueba, sin más."
+      ],
+      "frases_notas_malas": [
+        "Llegan las notas de {n}: un {nota}, {nombre}. Te las da mirando al suelo. Ayudarle con los deberes y que no falte a clase se notará."
+      ],
+      "notas_nombres": [
+        "0=muy deficiente",
+        "3=insuficiente",
+        "5=suficiente",
+        "6=bien",
+        "7=notable",
+        "9=sobresaliente"
+      ],
+      "frases_pide": [
+        "{n} asoma la cabeza: «¿Puedo salir esta noche con mis amigos? Vuelvo a las {hora}, de verdad».",
+        "{n} se te acerca con su mejor cara: «Han quedado todos. ¿Me dejas salir? A las {hora} estoy en casa»."
+      ],
+      "frases_pide_movil": [
+        "{n} te escribe al móvil: «¿Puedo salir esta noche con mis amigos? Vuelvo a las {hora}»."
+      ],
+      "frases_si": [
+        "«¡Gracias!». {n} sale por la puerta antes de que te lo pienses mejor."
+      ],
+      "frases_pronto": [
+        "{n} protesta por la hora, pero acepta: «Vale, a las {hora}»."
+      ],
+      "frases_recoge": [
+        "{n} pone los ojos en blanco: «¿Tienes que venir tú?». Pero acepta: le recoges a las {hora}."
+      ],
+      "frases_no": [
+        "{n} se encierra en su cuarto dando un portazo.",
+        "«¡Nunca me dejas hacer nada!». {n} se va a su cuarto y pone la música muy alta."
+      ],
+      "frases_escapa": [
+        "Vas a su cuarto y está vacío, con la ventana abierta: {n} se ha ido igualmente."
+      ],
+      "frases_vuelve_hora": [
+        "Se abre la puerta a las {hora} en punto: {n} vuelve a casa, cansad{o} y content{o}."
+      ],
+      "frases_vuelve_tarde": [
+        "{n} llega a las {hora}, una hora tarde y con el móvil sin batería. Ni una disculpa."
+      ],
+      "frases_vuelve_escapada": [
+        "A las {hora} oyes la ventana: {n} vuelve a escondidas. Habrá que hablar."
+      ],
+      "frases_recordar_recoge": [
+        "Son las {hora}: tienes que ir a recoger a {n}. Desde su menú, estés donde estés."
+      ],
+      "frases_recogido": [
+        "Recoges a {n} donde quedasteis. Se despide de sus amigos y, de vuelta, te cuenta más de lo que esperabas."
+      ],
+      "frases_recoge_olvido": [
+        "{n} te ha esperado y al final vuelve sol{o} y enfadad{o}: nadie fue a recogerl{lo}."
+      ]
+    }
+  ],
+  "casa_hijos": [
+    {
+      "id": "general",
+      "edad_min": 20,
+      "regalo_carino": 20,
+      "regalo_animo": 6,
+      "pareja_afinidad": 3,
+      "mudanza_dias": 7,
+      "visita_desde": 9,
+      "visita_hasta": 23,
+      "visita_minutos": 60,
+      "visita_carino": 3,
+      "visita_animo": 3,
+      "visita_pareja_afinidad": 2,
+      "echa_dias": 10,
+      "enfado_carino": 15,
+      "paces_carino": 6,
+      "enfado_dias": 14,
+      "enfado_aviso": 5,
+      "problemas_casa": [
+        "piso"
+      ],
+      "frases_casa_regalada": [
+        "Le das a {n} las llaves de {casa}. Se queda mirándolas, sin saber qué decir, y te abraza. Desde hoy es suya.",
+        "{n} recorre {casa} como si no la hubiera visto nunca. «¿De verdad es para mí?» Desde hoy es suya."
+      ],
+      "frases_casa_regalada_dos": [
+        "{pareja} y tú le dais a {n} las llaves de {casa}. Se queda mirándolas, sin saber qué decir, y os abraza a los dos. Desde hoy es suya.",
+        "{pareja} abre la puerta y tú le das las llaves a {n}. «¿De verdad es para mí?» Desde hoy, {casa} es suya."
+      ],
+      "frases_casa_mudanza": [
+        "{n} deja {antes}, que vuelve a ser tuya, y se muda a {casa}."
+      ],
+      "frases_casa_problema": [
+        "Y ya no tiene que buscar piso."
+      ],
+      "frases_casa_abre": [
+        "{n} te abre en zapatillas. «¡Pasa, pasa! No mires el desorden».",
+        "{n} te abre con un trapo en la mano. «Estaba cocinando. ¿Te quedas?»",
+        "Te abre {n}, que te esperaba con la mesa puesta."
+      ],
+      "frases_casa_abre_dos": [
+        "{n} os abre en zapatillas. «¡Los dos! Pasad, no miréis el desorden».",
+        "{n} os abre y {pareja} le da un abrazo antes de cruzar la puerta."
+      ],
+      "frases_casa_dentro": [
+        "Te enseña lo que ha cambiado: una estantería, unas plantas y una lámpara que ha montado sol{o}.",
+        "Os sentáis en la cocina. Huele a café y hay fotos vuestras en la nevera.",
+        "Pone algo de picar y os ponéis al día sin prisa."
+      ],
+      "frases_casa_no_horas": [
+        "Llamas y no contesta nadie. A estas horas no se va de visita: ven entre las {desde} y las {hasta}."
+      ],
+      "frases_casa_no_abre": [
+        "Llamas al timbre. Oyes pasos, la mirilla y nada más: {n} no te abre."
+      ],
+      "frases_casa_paces": [
+        "«No quiero verte», dice {n} por el telefonillo. Pero no cuelga, y le dices lo que venías a decirle."
+      ],
+      "frases_casa_paces_hechas": [
+        "Hay un silencio largo en el telefonillo. Luego suena el portero automático: {n} te abre. Habéis hecho las paces."
+      ],
+      "frases_casa_enfado": [
+        "{n} no quiere saber nada de ti. Mientras siga así, no te abrirá la puerta de su casa. Ve a verl{lo} y haced las paces."
+      ],
+      "frases_casa_aviso": [
+        "{n} lleva días sin querer verte y habla de irse a vivir por su cuenta. Quedan {dias} días: ve a su casa, {casa}, y haced las paces."
+      ],
+      "frases_casa_se_va": [
+        "{n} se ha ido de {casa}. Ha dejado las llaves en tu buzón, con una nota: «No quiero nada tuyo». La casa vuelve a ser tuya; {el} vive por su cuenta."
+      ],
+      "frases_casa_echa": [
+        "{n} te escribe: «Hace mucho que no vienes a verme a casa. ¿Te pasas un día de estos?»"
+      ]
+    }
+  ],
+  "aficiones_material": [
+    {
+      "id": "guitarra",
+      "aficion": "guitarra",
+      "objeto": "guitarra",
+      "gasta": false,
+      "sonido": "flamenco_palmas"
+    },
+    {
+      "id": "fotografia",
+      "aficion": "fotografía",
+      "objeto": "camara_fotos",
+      "gasta": false,
+      "sonido": "camara_foto"
+    },
+    {
+      "id": "pintura",
+      "aficion": "pintura",
+      "objeto": "pinturas",
+      "gasta": true,
+      "sonido": ""
+    },
+    {
+      "id": "jardineria",
+      "aficion": "jardinería",
+      "objeto": "semillas",
+      "gasta": true,
+      "sonido": ""
+    }
+  ],
+  "acuicultura": [
+    {
+      "id": "general",
+      "sonidos_alimentar": [
+        "estanque_peces"
+      ],
+      "sonidos_cosechar": [
+        "red_cosecha"
+      ],
+      "lote": 1000,
+      "supervivencia": 92,
+      "salud_inicial": 100,
+      "hambre_salud": 12,
+      "mejora_salud": 4,
+      "enfermedad_pct": 2,
+      "enfermedad_salud_baja": 10,
+      "enfermedad_muerte_pct": 6,
+      "tratamiento_precio": 180,
+      "tratamiento_salud": 20,
+      "cuidador_dia": 35,
+      "horas_alimentar": 0.5,
+      "horas_tratar": 1,
+      "horas_cosechar": 3,
+      "precio_var": 10,
+      "temporal_pct": 3,
+      "temporal_dano": 15,
+      "enfermedades": [
+        "piojos de mar",
+        "una infección en las branquias",
+        "el agua podrida"
+      ],
+      "estaciones_temporal": [
+        "otoño",
+        "invierno"
+      ],
+      "frases_compra": [
+        "Echas al estanque {n} alevines de {especie}. Te cuestan {euros}."
+      ],
+      "frases_estanque_lleno": [
+        "Tu estanque ya tiene un lote de {especie}, con {n} peces. Cosecha antes de sembrar otro."
+      ],
+      "frases_sin_lote": [
+        "No tienes ningún lote en el estanque."
+      ],
+      "frases_alimentar": [
+        "Echas el pienso al estanque y el agua hierve de bocas. Te cuesta {euros}."
+      ],
+      "frases_ya_alimentado": [
+        "Hoy ya han comido."
+      ],
+      "frases_cuidador": [
+        "Contratas a quien eche el pienso cada mañana: cobra {euros} al día, más el pienso."
+      ],
+      "frases_cuidador_fuera": [
+        "Ya no hay quien eche el pienso por ti: desde mañana tendrás que venir tú."
+      ],
+      "frases_cuidador_sin_dinero": [
+        "No tenías para pagar el pienso y el jornal del estanque: hoy los peces se han quedado sin comer."
+      ],
+      "frases_sin_enfermedad": [
+        "El estanque está sano: no hay nada que tratar."
+      ],
+      "frases_tratado_hoy": [
+        "Hoy ya ha venido el veterinario. Vuelve mañana si hace falta."
+      ],
+      "frases_tratamiento": [
+        "El veterinario trata el agua del estanque y cura {enfermedad}. Te cobra {euros}."
+      ],
+      "frases_espera": [
+        "Todavía tienen que engordar: les faltan {dias} días."
+      ],
+      "frases_cosecha": [
+        "Sacas el lote con la red: {kg} kilos de {especie}. Los vendes en la lonja por {euros}."
+      ],
+      "frases_cosecha_llevar": [
+        "Sacas el lote con la red: {kg} kilos de {especie}, en cajas con hielo. Te los llevas como pesca fresca."
+      ],
+      "frases_enfermedad": [
+        "En tu estanque, el lote de {especie} tiene {enfermedad}. Llama al veterinario desde la lonja."
+      ],
+      "frases_muertes": [
+        "En tu estanque se han muerto {n} peces de {especie}. Quedan {vivos}."
+      ],
+      "frases_pierde_todo": [
+        "Se ha muerto todo el lote de tu estanque. Toca vaciarlo y empezar de nuevo."
+      ],
+      "frases_temporal": [
+        "El temporal ha roto parte de la red de tu estanque: se han escapado {n} peces de {especie} y el agua está revuelta."
+      ],
+      "frases_listo": [
+        "El lote de {especie} de tu estanque ya está para cosechar."
+      ],
+      "suciedad_dia": 3,
+      "suciedad_max": 60,
+      "suciedad_dano": 3,
+      "suciedad_enfermedad": 5,
+      "limpiar_precio": 60,
+      "limpiar_horas": 2,
+      "lodo_kg": 2,
+      "frases_sucia": [
+        "El agua de tu estanque está muy sucia y los peces lo notan: conviene limpiarlo y renovar el agua."
+      ],
+      "frases_limpiar": [
+        "Limpias el estanque y renuevas el agua: {euros}. Del fondo sacas {kg} kilos de lodo, que sirve de abono."
+      ],
+      "frases_limpia": [
+        "El agua del estanque está limpia: no hace falta renovarla."
+      ],
+      "frases_epoca": [
+        "Ahora no hay alevines de {especie} en los criaderos: se siembran {cuando}."
+      ]
+    }
+  ],
+  "especies_acuicultura": [
+    {
+      "id": "dorada",
+      "nombre": "dorada",
+      "precio_alevin": 300,
+      "dias_engorde": 33,
+      "pienso_dia": 30,
+      "peso_racion": 0.4,
+      "precio_kg": 5.5,
+      "estaciones_siembra": [
+        "primavera",
+        "verano"
+      ]
+    },
+    {
+      "id": "lubina",
+      "nombre": "lubina",
+      "precio_alevin": 350,
+      "dias_engorde": 42,
+      "pienso_dia": 32,
+      "peso_racion": 0.45,
+      "precio_kg": 6.5,
+      "estaciones_siembra": [
+        "primavera",
+        "verano"
+      ]
+    },
+    {
+      "id": "trucha",
+      "nombre": "trucha",
+      "precio_alevin": 150,
+      "dias_engorde": 23,
+      "pienso_dia": 18,
+      "peso_racion": 0.3,
+      "precio_kg": 3.8,
+      "estaciones_siembra": [
+        "otoño",
+        "invierno"
+      ]
+    },
+    {
+      "id": "carpa",
+      "nombre": "carpa",
+      "precio_alevin": 120,
+      "dias_engorde": 35,
+      "pienso_dia": 16,
+      "peso_racion": 0.6,
+      "precio_kg": 2.4,
+      "estaciones_siembra": [
+        "primavera"
+      ]
+    },
+    {
+      "id": "anguila",
+      "nombre": "anguila",
+      "precio_alevin": 600,
+      "dias_engorde": 45,
+      "pienso_dia": 22,
+      "peso_racion": 0.2,
+      "precio_kg": 13,
+      "estaciones_siembra": [
+        "invierno",
+        "primavera"
+      ]
+    }
+  ],
+  "conservera": [
+    {
+      "id": "general",
+      "materiales_pct": 40,
+      "tandas": 3,
+      "tipos_local": [
+        "bar",
+        "taberna",
+        "comida",
+        "pizzeria",
+        "hotel",
+        "pescaderia"
+      ],
+      "frases_sin_pesca": [
+        "No traes pesca fresca para curar."
+      ],
+      "frases_veda": [
+        "Lo que traes está en veda: aquí no se cura, sería blanquear una captura ilegal."
+      ],
+      "frases_dejar": [
+        "Dejas {n} piezas para {receta}. Pagas {euros} y estarán listas dentro de {horas}."
+      ],
+      "frases_tandas": [
+        "Ya tienes {n} tandas curándose. Recoge alguna antes de dejar más."
+      ],
+      "frases_no_lista": [
+        "Todavía no está: faltan {horas}."
+      ],
+      "frases_recoger": [
+        "Ya está tu tanda para {receta}: recoges {n} piezas, que ahora valen {euros}."
+      ]
+    }
+  ],
+  "recetas_conservera": [
+    {
+      "id": "salazon",
+      "nombre": "la salazón",
+      "plantilla": "{pez} en salazón",
+      "coste_pct": 15,
+      "horas": 48,
+      "factor": 1.6,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "ahumado",
+      "nombre": "el ahumado",
+      "plantilla": "{pez} al humo",
+      "coste_pct": 25,
+      "horas": 24,
+      "factor": 2.0,
+      "sonido": "ahumadero"
+    },
+    {
+      "id": "conserva",
+      "nombre": "la conserva en lata",
+      "plantilla": "{pez} en lata",
+      "coste_pct": 35,
+      "horas": 6,
+      "factor": 1.8,
+      "sonido": "lata_cierre"
+    }
+  ],
+  "bosque": [
+    {
+      "id": "general",
+      "sonidos_talar": [
+        "arbol_cae"
+      ],
+      "sonidos_desbrozar": [
+        "desbrozadora"
+      ],
+      "sonidos_aserrar": [
+        "sierra_cinta"
+      ],
+      "precio_parcela": 5000,
+      "plazas": 150,
+      "capacidad_madera": 40000,
+      "plantar_horas": 0.05,
+      "talar_horas": 0.25,
+      "talar_dia": 20,
+      "incendio_verano_pct": 1.5,
+      "incendio_pct": 0.2,
+      "incendio_pierde": 30,
+      "desbroce_horas": 8,
+      "desbroce_dias": 28,
+      "desbroce_factor": 0.3,
+      "aserrado_kg": 0.06,
+      "aserrado_merma": 65,
+      "aserrado_horas": 3,
+      "precio_var": 12,
+      "estaciones_plantar": [
+        "otoño",
+        "invierno"
+      ],
+      "estaciones_incendio": [
+        "verano"
+      ],
+      "frases_sin_parcela": [
+        "Primero tienes que comprar una parcela forestal aquí, en la cooperativa: cuesta {euros}."
+      ],
+      "frases_compra_parcela": [
+        "Firmas en la cooperativa: la parcela forestal es tuya. Caben {plazas} árboles, y la tierra está esperando."
+      ],
+      "frases_no_es_tiempo": [
+        "Ahora no es tiempo de plantar: los árboles se plantan en otoño y en invierno, con la tierra húmeda."
+      ],
+      "frases_plantar": [
+        "Plantas {n} {especie}. Estarán para cortar dentro de {dias} días."
+      ],
+      "frases_plantar_uno": [
+        "Plantas {uno}. Estará para cortar dentro de {dias} días."
+      ],
+      "frases_sin_sitio": [
+        "Ya no caben tantos: en tu parcela queda sitio para {libres}."
+      ],
+      "frases_talar": [
+        "Talas {n} {especie} y apilas {kg} kilos de troncos en el patio de la cooperativa."
+      ],
+      "frases_talar_uno": [
+        "Talas {uno} y apilas {kg} kilos de troncos en el patio de la cooperativa."
+      ],
+      "frases_tope_dia": [
+        "Por hoy ya has talado bastante. Mañana puedes seguir."
+      ],
+      "frases_sin_madera": [
+        "En el patio no cabe más madera: caben {n} kilos. Vende o asierra antes."
+      ],
+      "frases_listos": [
+        "En tu parcela forestal ya hay {n} árboles para cortar."
+      ],
+      "frases_incendio": [
+        "¡Fuego en tu parcela forestal! Cuando los bomberos lo apagan, se han quemado {n} árboles."
+      ],
+      "frases_desbrozar": [
+        "Te pasas el día desbrozando la parcela: sin maleza seca, un incendio prende mucho peor."
+      ],
+      "frases_aserrar": [
+        "La serrería convierte tus troncos en {kg} kilos de tablones. Te cobra {euros}."
+      ],
+      "frases_sin_troncos": [
+        "No tienes troncos en el patio."
+      ],
+      "frases_venta_troncos": [
+        "La cooperativa te compra {kg} kilos de troncos por {euros}."
+      ],
+      "frases_venta_tablones": [
+        "La cooperativa te compra {kg} kilos de tablones por {euros}."
+      ],
+      "frases_sin_tablones": [
+        "No tienes tablones que vender."
+      ]
+    }
+  ],
+  "especies_bosque": [
+    {
+      "id": "pino",
+      "nombre": "pinos",
+      "uno": "un pino",
+      "madera": "pino",
+      "precio_planton": 2,
+      "dias": 84,
+      "plazas": 1,
+      "madera_kg": 450,
+      "troncos_precio": 0.05,
+      "tablon_precio": 0.55,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "roble",
+      "nombre": "robles",
+      "uno": "un roble",
+      "madera": "roble",
+      "precio_planton": 4,
+      "dias": 140,
+      "plazas": 3,
+      "madera_kg": 900,
+      "troncos_precio": 0.12,
+      "tablon_precio": 1.4,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "eucalipto",
+      "nombre": "eucaliptos",
+      "uno": "un eucalipto",
+      "madera": "eucalipto",
+      "precio_planton": 1,
+      "dias": 56,
+      "plazas": 1,
+      "madera_kg": 300,
+      "troncos_precio": 0.04,
+      "tablon_precio": 0.45,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "chopo",
+      "nombre": "chopos",
+      "uno": "un chopo",
+      "madera": "chopo",
+      "precio_planton": 2,
+      "dias": 42,
+      "plazas": 1,
+      "madera_kg": 350,
+      "troncos_precio": 0.05,
+      "tablon_precio": 0.4,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "alcornoque",
+      "nombre": "alcornoques",
+      "uno": "un alcornoque",
+      "madera": "alcornoque",
+      "precio_planton": 5,
+      "dias": 120,
+      "plazas": 2,
+      "madera_kg": 500,
+      "troncos_precio": 0.06,
+      "tablon_precio": 0.5,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "nogal",
+      "nombre": "nogales",
+      "uno": "un nogal",
+      "madera": "nogal",
+      "precio_planton": 6,
+      "dias": 150,
+      "plazas": 3,
+      "madera_kg": 800,
+      "troncos_precio": 0.16,
+      "tablon_precio": 1.6,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "castano",
+      "nombre": "castaños",
+      "uno": "un castaño",
+      "madera": "castaño",
+      "precio_planton": 4,
+      "dias": 120,
+      "plazas": 2,
+      "madera_kg": 650,
+      "troncos_precio": 0.09,
+      "tablon_precio": 0.9,
+      "sonido": "tierra_pala"
+    },
+    {
+      "id": "avellano",
+      "nombre": "avellanos",
+      "uno": "un avellano",
+      "madera": "avellano",
+      "precio_planton": 3,
+      "dias": 56,
+      "plazas": 1,
+      "madera_kg": 150,
+      "troncos_precio": 0.05,
+      "tablon_precio": 0.4,
+      "sonido": "tierra_pala"
+    }
+  ],
+  "ring_calle": [
+    {
+      "id": "general",
+      "sonidos_fondo": [
+        "ring_clandestino"
+      ],
+      "abre": 22,
+      "cierra": 4,
+      "redada_pct": 8,
+      "redada_puntos": 2,
+      "cierre_dias": 56,
+      "recompensa_denuncia": 150,
+      "prestigio_denuncia": 3,
+      "represalia_pct": 30,
+      "represalia_dano": 25,
+      "fama_victoria": 1.5,
+      "tipos_lugar": [
+        "taberna",
+        "desguace"
+      ],
+      "frases_cerrado_hora": [
+        "A estas horas no hay nadie abajo. El ring abre de noche, de las {abre} a las {cierra}."
+      ],
+      "frases_hoy": [
+        "Esta noche ya has peleado. Vuelve otra noche."
+      ],
+      "frases_clausurado": [
+        "El ring está precintado por la policía desde tu denuncia. Abrirá otra vez dentro de {dias} días, si es que vuelve."
+      ],
+      "frases_entrada": [
+        "Bajas a la trastienda. Humo, gritos y un círculo de serrín. Pagas tu parte de la bolsa, {euros}, y te quitas la chaqueta."
+      ],
+      "frases_gana": [
+        "Te llevas la bolsa: {euros}. En la calle ya se habla de ti."
+      ],
+      "frases_redada": [
+        "¡La policía! Entran por la puerta de atrás y todo el mundo sale corriendo. La bolsa se queda en la mesa y tú te vas con la policía detrás."
+      ],
+      "frases_denuncia": [
+        "Cuentas en la comisaría lo del ring de {lugar}. Esa misma noche lo precintan. Te dan las gracias y una recompensa de {euros}."
+      ],
+      "frases_ya_denunciado": [
+        "Ese ring ya está precintado."
+      ],
+      "frases_represalia": [
+        "Los del ring de {lugar} se han enterado de quién los denunció. Te esperaban en un portal: te dan una paliza y pierdes {dano} de salud."
+      ]
+    }
+  ],
+  "luchas_ring": [
+    {
+      "id": "callejera",
+      "nombre": "una pelea a puño limpio",
+      "entrada": 50,
+      "premio": 250,
+      "premio_victoria": 40,
+      "victorias_tope": 10,
+      "asaltos": 1,
+      "salud": 55,
+      "salud_asalto": 0,
+      "salud_victoria": 15,
+      "rivales": [
+        "el Toro del muelle",
+        "la Pantera",
+        "el Sastre",
+        "Manos de Piedra",
+        "la Sombra"
+      ]
+    },
+    {
+      "id": "jaula",
+      "nombre": "la jaula del almacén",
+      "entrada": 150,
+      "premio": 700,
+      "premio_victoria": 100,
+      "victorias_tope": 10,
+      "asaltos": 2,
+      "salud": 60,
+      "salud_asalto": 15,
+      "salud_victoria": 15,
+      "rivales": [
+        "el Carbonero",
+        "la Grúa",
+        "el Callado de la lonja",
+        "Cabeza de Yunque",
+        "la Marinera"
+      ]
+    },
+    {
+      "id": "noche_grande",
+      "nombre": "la noche grande del ring",
+      "entrada": 400,
+      "premio": 2000,
+      "premio_victoria": 250,
+      "victorias_tope": 10,
+      "asaltos": 3,
+      "salud": 65,
+      "salud_asalto": 20,
+      "salud_victoria": 18,
+      "rivales": [
+        "el Campeón del barrio",
+        "la Apisonadora Negra",
+        "el Matarife",
+        "la Tormenta",
+        "el Último Turno",
+        "Puño de Ancla"
+      ]
+    }
+  ],
+  "especies_ganaderia": [
+    {
+      "id": "vaca",
+      "nombre": "vacas",
+      "uno": "una vaca",
+      "varios": "{n} vacas",
+      "cria_uno": "un ternero",
+      "crias_varias": "{n} terneros",
+      "prenada": "Una de tus vacas está preñada: parirá dentro de {dias} días.",
+      "parto_uno": "Ha nacido un ternero en tu granja.",
+      "parto_varios": "Han nacido {n} terneros en tu granja.",
+      "precio": 1400,
+      "ugm": 1.0,
+      "pienso": 9,
+      "pasta": true,
+      "producto": "leche",
+      "producto_uno": "1 litro de leche",
+      "producto_varios": "{n} litros de leche",
+      "producto_cada": 1,
+      "producto_cantidad": 22,
+      "producto_precio": 0.42,
+      "producto_temporada": [],
+      "carne": "carne de ternera",
+      "carne_kg": 260,
+      "carne_precio": 4.2,
+      "estiercol": 45,
+      "sonido": "vaca",
+      "cria_pct": 4,
+      "crias_parto": 1,
+      "cria_min": 2,
+      "cria_temporada": [],
+      "gestacion_dias": 283,
+      "madurez_meses": 24,
+      "piel": "piel_vaca",
+      "piel_uno": "una piel de vaca",
+      "piel_varios": "{n} pieles de vaca",
+      "piel_precio": 25,
+      "sebo_pct": 4,
+      "plumas_kg": 0,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": ""
+    },
+    {
+      "id": "oveja",
+      "nombre": "ovejas",
+      "uno": "una oveja",
+      "varios": "{n} ovejas",
+      "cria_uno": "un cordero",
+      "crias_varias": "{n} corderos",
+      "prenada": "Una de tus ovejas está preñada: parirá dentro de {dias} días.",
+      "parto_uno": "Ha nacido un cordero en tu granja.",
+      "parto_varios": "Han nacido {n} corderos en tu granja.",
+      "precio": 150,
+      "ugm": 0.15,
+      "pienso": 0.8,
+      "pasta": true,
+      "producto": "lana",
+      "producto_uno": "1 kilo de lana",
+      "producto_varios": "{n} kilos de lana",
+      "producto_cada": 7,
+      "producto_cantidad": 3,
+      "producto_precio": 0.8,
+      "producto_temporada": [
+        "primavera"
+      ],
+      "carne": "carne de cordero",
+      "carne_kg": 22,
+      "carne_precio": 5.5,
+      "estiercol": 2,
+      "sonido": "oveja",
+      "cria_pct": 6,
+      "crias_parto": 1,
+      "cria_min": 2,
+      "cria_temporada": [
+        "verano",
+        "otoño"
+      ],
+      "gestacion_dias": 150,
+      "madurez_meses": 12,
+      "piel": "piel_oveja",
+      "piel_uno": "una piel de oveja",
+      "piel_varios": "{n} pieles de oveja",
+      "piel_precio": 6,
+      "sebo_pct": 5,
+      "plumas_kg": 0,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": ""
+    },
+    {
+      "id": "cabra",
+      "nombre": "cabras",
+      "uno": "una cabra",
+      "varios": "{n} cabras",
+      "cria_uno": "un cabrito",
+      "crias_varias": "{n} cabritos",
+      "prenada": "Una de tus cabras está preñada: parirá dentro de {dias} días.",
+      "parto_uno": "Ha nacido un cabrito en tu granja.",
+      "parto_varios": "Han nacido {n} cabritos en tu granja.",
+      "precio": 160,
+      "ugm": 0.15,
+      "pienso": 0.9,
+      "pasta": true,
+      "producto": "leche_cabra",
+      "producto_uno": "1 litro de leche de cabra",
+      "producto_varios": "{n} litros de leche de cabra",
+      "producto_cada": 1,
+      "producto_cantidad": 2.2,
+      "producto_precio": 0.75,
+      "producto_temporada": [],
+      "carne": "carne de cabrito",
+      "carne_kg": 15,
+      "carne_precio": 6.0,
+      "estiercol": 2,
+      "sonido": "oveja",
+      "cria_pct": 6,
+      "crias_parto": 2,
+      "cria_min": 2,
+      "cria_temporada": [
+        "otoño",
+        "invierno"
+      ],
+      "gestacion_dias": 150,
+      "madurez_meses": 10,
+      "piel": "piel_cabra",
+      "piel_uno": "una piel de cabra",
+      "piel_varios": "{n} pieles de cabra",
+      "piel_precio": 5,
+      "sebo_pct": 4,
+      "plumas_kg": 0,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": ""
+    },
+    {
+      "id": "cerdo",
+      "nombre": "cerdos",
+      "uno": "un cerdo",
+      "varios": "{n} cerdos",
+      "cria_uno": "un lechón",
+      "crias_varias": "{n} lechones",
+      "prenada": "Una de tus cerdas está preñada: parirá dentro de {dias} días.",
+      "parto_uno": "Ha nacido un lechón en tu granja.",
+      "parto_varios": "Han nacido {n} lechones en tu granja.",
+      "precio": 180,
+      "ugm": 0.3,
+      "pienso": 2.8,
+      "pasta": false,
+      "producto": "",
+      "producto_uno": "",
+      "producto_varios": "",
+      "producto_cada": 1,
+      "producto_cantidad": 0,
+      "producto_precio": 0,
+      "producto_temporada": [],
+      "carne": "carne de cerdo",
+      "carne_kg": 85,
+      "carne_precio": 2.1,
+      "estiercol": 5,
+      "sonido": "cerdo",
+      "cria_pct": 5,
+      "crias_parto": 10,
+      "cria_min": 2,
+      "cria_temporada": [],
+      "gestacion_dias": 114,
+      "madurez_meses": 6,
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0,
+      "pieza": "pernil_cerdo",
+      "pieza_n": 2,
+      "pieza_kg": 11,
+      "pieza_uno": "un pernil de cerdo",
+      "pieza_varios": "{n} perniles de cerdo"
+    },
+    {
+      "id": "gallina",
+      "nombre": "gallinas",
+      "uno": "una gallina",
+      "varios": "{n} gallinas",
+      "cria_uno": "un pollito",
+      "crias_varias": "{n} pollitos",
+      "prenada": "Una de tus gallinas se ha puesto clueca: los pollitos saldrán dentro de {dias} días.",
+      "parto_uno": "Ha salido un pollito del cascarón en tu granja.",
+      "parto_varios": "Han salido {n} pollitos del cascarón en tu granja.",
+      "precio": 9,
+      "ugm": 0.014,
+      "pienso": 0.12,
+      "pasta": false,
+      "producto": "huevos",
+      "producto_uno": "1 huevo",
+      "producto_varios": "{n} huevos",
+      "producto_cada": 1,
+      "producto_cantidad": 0.8,
+      "producto_precio": 0.14,
+      "producto_temporada": [],
+      "carne": "carne de gallina",
+      "carne_kg": 1.6,
+      "carne_precio": 2.8,
+      "estiercol": 0.15,
+      "sonido": "gallina",
+      "cria_pct": 8,
+      "crias_parto": 8,
+      "cria_min": 3,
+      "cria_temporada": [
+        "primavera",
+        "verano"
+      ],
+      "gestacion_dias": 21,
+      "madurez_meses": 5,
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0.12,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": ""
+    },
+    {
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0.15,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": "",
+      "id": "pato",
+      "nombre": "patos",
+      "uno": "un pato",
+      "varios": "{n} patos",
+      "cria_uno": "un patito",
+      "crias_varias": "{n} patitos",
+      "prenada": "Una de tus patas se ha echado sobre los huevos: los patitos saldrán dentro de {dias} días.",
+      "parto_uno": "Ha salido un patito del cascarón en tu granja.",
+      "parto_varios": "Han salido {n} patitos del cascarón en tu granja.",
+      "precio": 12,
+      "ugm": 0.012,
+      "pienso": 0.17,
+      "pasta": false,
+      "producto": "huevos_pato",
+      "producto_uno": "1 huevo de pato",
+      "producto_varios": "{n} huevos de pato",
+      "producto_cada": 1,
+      "producto_cantidad": 0.5,
+      "producto_precio": 0.3,
+      "producto_temporada": [
+        "primavera",
+        "verano",
+        "otoño"
+      ],
+      "carne": "carne de pato",
+      "carne_kg": 2.0,
+      "carne_precio": 6.5,
+      "estiercol": 0.15,
+      "sonido": "pato",
+      "cria_pct": 8,
+      "crias_parto": 9,
+      "cria_min": 2,
+      "cria_temporada": [
+        "primavera",
+        "verano"
+      ],
+      "gestacion_dias": 28,
+      "madurez_meses": 5
+    },
+    {
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0.35,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": "",
+      "id": "ganso",
+      "nombre": "gansos",
+      "uno": "un ganso",
+      "varios": "{n} gansos",
+      "cria_uno": "un ansarón",
+      "crias_varias": "{n} ansarones",
+      "prenada": "Una de tus ocas está incubando: los ansarones saldrán dentro de {dias} días.",
+      "parto_uno": "Ha salido un ansarón del cascarón en tu granja.",
+      "parto_varios": "Han salido {n} ansarones del cascarón en tu granja.",
+      "precio": 30,
+      "ugm": 0.02,
+      "pienso": 0.25,
+      "pasta": true,
+      "producto": "huevos_oca",
+      "producto_uno": "1 huevo de oca",
+      "producto_varios": "{n} huevos de oca",
+      "producto_cada": 1,
+      "producto_cantidad": 0.4,
+      "producto_precio": 1.2,
+      "producto_temporada": [
+        "primavera"
+      ],
+      "carne": "carne de ganso",
+      "carne_kg": 4.5,
+      "carne_precio": 9.0,
+      "estiercol": 0.3,
+      "sonido": "ganso",
+      "cria_pct": 5,
+      "crias_parto": 6,
+      "cria_min": 2,
+      "cria_temporada": [
+        "primavera"
+      ],
+      "gestacion_dias": 30,
+      "madurez_meses": 7
+    },
+    {
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0.6,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": "",
+      "id": "pavo",
+      "nombre": "pavos",
+      "uno": "un pavo",
+      "varios": "{n} pavos",
+      "cria_uno": "un pavipollo",
+      "crias_varias": "{n} pavipollos",
+      "prenada": "Una de tus pavas está incubando: los pavipollos saldrán dentro de {dias} días.",
+      "parto_uno": "Ha salido un pavipollo del cascarón en tu granja.",
+      "parto_varios": "Han salido {n} pavipollos del cascarón en tu granja.",
+      "precio": 40,
+      "ugm": 0.03,
+      "pienso": 0.35,
+      "pasta": false,
+      "producto": "",
+      "producto_uno": "",
+      "producto_varios": "",
+      "producto_cada": 1,
+      "producto_cantidad": 0,
+      "producto_precio": 0,
+      "producto_temporada": [],
+      "carne": "carne de pavo",
+      "carne_kg": 8.0,
+      "carne_precio": 5.5,
+      "estiercol": 0.35,
+      "sonido": "pavo",
+      "cria_pct": 5,
+      "crias_parto": 10,
+      "cria_min": 2,
+      "cria_temporada": [
+        "primavera"
+      ],
+      "gestacion_dias": 28,
+      "madurez_meses": 5
+    },
+    {
+      "piel": "",
+      "piel_uno": "",
+      "piel_varios": "",
+      "piel_precio": 0,
+      "sebo_pct": 0,
+      "plumas_kg": 0,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": "",
+      "id": "codorniz",
+      "nombre": "codornices",
+      "uno": "una codorniz",
+      "varios": "{n} codornices",
+      "cria_uno": "un pollito de codorniz",
+      "crias_varias": "{n} pollitos de codorniz",
+      "prenada": "Has puesto huevos de codorniz en la incubadora: los pollitos saldrán dentro de {dias} días.",
+      "parto_uno": "Ha salido un pollito de codorniz en tu granja.",
+      "parto_varios": "Han salido {n} pollitos de codorniz en tu granja.",
+      "precio": 3,
+      "ugm": 0.002,
+      "pienso": 0.03,
+      "pasta": false,
+      "producto": "huevos_codorniz",
+      "producto_uno": "1 huevo de codorniz",
+      "producto_varios": "{n} huevos de codorniz",
+      "producto_cada": 1,
+      "producto_cantidad": 0.8,
+      "producto_precio": 0.08,
+      "producto_temporada": [],
+      "carne": "carne de codorniz",
+      "carne_kg": 0.18,
+      "carne_precio": 12.0,
+      "estiercol": 0.02,
+      "sonido": "gallina",
+      "cria_pct": 8,
+      "crias_parto": 10,
+      "cria_min": 3,
+      "cria_temporada": [],
+      "gestacion_dias": 17,
+      "madurez_meses": 1.5
+    },
+    {
+      "piel": "piel_conejo",
+      "piel_uno": "una piel de conejo",
+      "piel_varios": "{n} pieles de conejo",
+      "piel_precio": 1.5,
+      "sebo_pct": 0,
+      "plumas_kg": 0,
+      "pieza": "",
+      "pieza_n": 0,
+      "pieza_kg": 0,
+      "pieza_uno": "",
+      "pieza_varios": "",
+      "id": "conejo",
+      "nombre": "conejos",
+      "uno": "un conejo",
+      "varios": "{n} conejos",
+      "cria_uno": "un gazapo",
+      "crias_varias": "{n} gazapos",
+      "prenada": "Una de tus conejas está preñada: parirá dentro de {dias} días.",
+      "parto_uno": "Ha nacido un gazapo en tu granja.",
+      "parto_varios": "Han nacido {n} gazapos en tu granja.",
+      "precio": 18,
+      "ugm": 0.02,
+      "pienso": 0.15,
+      "pasta": false,
+      "producto": "",
+      "producto_uno": "",
+      "producto_varios": "",
+      "producto_cada": 1,
+      "producto_cantidad": 0,
+      "producto_precio": 0,
+      "producto_temporada": [],
+      "carne": "carne de conejo",
+      "carne_kg": 1.2,
+      "carne_precio": 4.5,
+      "estiercol": 0.1,
+      "sonido": "conejo",
+      "cria_pct": 12,
+      "crias_parto": 7,
+      "cria_min": 2,
+      "cria_temporada": [],
+      "gestacion_dias": 31,
+      "madurez_meses": 3
+    }
+  ],
+  "enfermedades_ganado": [
+    {
+      "id": "fiebre_aftosa",
+      "nombre": "fiebre aftosa",
+      "especies": [
+        "vaca",
+        "oveja",
+        "cabra",
+        "cerdo"
+      ],
+      "prod": 0.35,
+      "muerte": 5,
+      "dias": 6,
+      "contagio": 40
+    },
+    {
+      "id": "mastitis",
+      "nombre": "mastitis",
+      "especies": [
+        "vaca",
+        "cabra",
+        "oveja"
+      ],
+      "prod": 0.6,
+      "muerte": 0,
+      "dias": 4,
+      "contagio": 10
+    },
+    {
+      "id": "peste_porcina",
+      "nombre": "peste porcina",
+      "especies": [
+        "cerdo"
+      ],
+      "prod": 0.3,
+      "muerte": 15,
+      "dias": 7,
+      "contagio": 35
+    },
+    {
+      "id": "coriza",
+      "nombre": "coriza infecciosa",
+      "especies": [
+        "gallina",
+        "codorniz"
+      ],
+      "prod": 0.4,
+      "muerte": 3,
+      "dias": 5,
+      "contagio": 35
+    },
+    {
+      "id": "lengua_azul",
+      "nombre": "lengua azul",
+      "especies": [
+        "oveja",
+        "cabra",
+        "vaca"
+      ],
+      "prod": 0.5,
+      "muerte": 4,
+      "dias": 6,
+      "contagio": 20
+    },
+    {
+      "id": "gripe_aviar",
+      "nombre": "gripe aviar",
+      "especies": [
+        "gallina",
+        "pato",
+        "ganso",
+        "pavo",
+        "codorniz"
+      ],
+      "prod": 0.3,
+      "muerte": 12,
+      "dias": 6,
+      "contagio": 45
+    },
+    {
+      "id": "mixomatosis",
+      "nombre": "mixomatosis",
+      "especies": [
+        "conejo"
+      ],
+      "prod": 0.5,
+      "muerte": 20,
+      "dias": 7,
+      "contagio": 40
+    }
+  ],
+  "ganaderia": [
+    {
+      "id": "general",
+      "precio_saco": 14,
+      "kilos_saco": 40,
+      "capacidad_ugm": 20,
+      "hambre_dia": 25,
+      "salud_hambre": 6,
+      "salud_recupera": 4,
+      "salud_min_prod": 35,
+      "cria_salud": 60,
+      "enfermo_pct": 2,
+      "enfermo_dias": 3,
+      "enfermo_salud": 12,
+      "enfermo_prod": 0.5,
+      "vet_precio": 90,
+      "vet_salud": 25,
+      "vacuna_precio": 6,
+      "vacuna_meses": 6,
+      "cuarentena_prod": 0.9,
+      "brote_min": 4,
+      "brotes_pct": 1.5,
+      "brote_contagio": 25,
+      "brote_muerte": 6,
+      "estiercol_lote": 1000,
+      "estiercol_precio": 25,
+      "venta_vivo_pct": 70,
+      "precio_var": 10,
+      "despojos_pct": 12,
+      "despojos_precio_pct": 35,
+      "calidad_buena": 10,
+      "calidad_excelente": 25,
+      "pasto_horas": 3,
+      "pasto_salud": 3,
+      "pasto_primavera": 60,
+      "pasto_verano": 35,
+      "pasto_otono": 45,
+      "pasto_invierno": 10,
+      "lobos_pct": 5,
+      "lobos_invierno_pct": 200,
+      "lobos_noche_pct": 1.5,
+      "lobos_bajas_max": 2,
+      "lobos_fuerza": 6,
+      "perro_precio": 250,
+      "seguro_pct": 0.5,
+      "seguro_cubre": 70,
+      "ayuda_ugm": 25,
+      "frases_sin_pienso": [
+        "A tu ganado se le ha acabado el pienso: esta noche pasa hambre."
+      ],
+      "frases_compra_animal": [
+        "Compras {animales} por {euros}. Ya están en tu granja de Villaseca."
+      ],
+      "frases_venta_animal": [
+        "Vendes {animal} al tratante por {euros}."
+      ],
+      "frases_compra_pienso": [
+        "Compras pienso: {kilos} kilos por {euros}. Ya está en el almacén de la granja."
+      ],
+      "frases_enfermo": [
+        "Hay un animal con fiebre entre tus {animales}. Llama al veterinario desde la granja."
+      ],
+      "frases_curado": [
+        "El veterinario revisa el ganado, cura lo que hay que curar y cobra {euros}."
+      ],
+      "frases_sacrificio": [
+        "Sacrificas {animal} y guardas {carne} en el almacén."
+      ],
+      "frases_venta_productos": [
+        "La cooperativa te compra {lista} por {euros}."
+      ],
+      "frases_venta_carne": [
+        "Vendes {kilos} de carne por {euros}."
+      ],
+      "frases_venta_estiercol": [
+        "Vendes {kilos} de estiércol a un agricultor por {euros}."
+      ],
+      "frases_venta_despojos": [
+        "Vendes {kilos} de despojos por {euros}."
+      ],
+      "frases_muerte": [
+        "Ha muerto un animal de tus {animales}: estaba demasiado débil."
+      ],
+      "frases_sin_granja": [
+        "Primero necesitas una granja: se compra desde el móvil, en Tiempo libre y ciudad."
+      ],
+      "frases_primera_compra": [
+        "El ganado ya vive en tu granja. Cada día come pienso y deja lo que da en el almacén: vuelve a la cooperativa para venderlo."
+      ],
+      "frases_sin_sitio": [
+        "No hay sitio en la granja para lo que ha nacido entre tus {animales}: la cooperativa se queda con las crías por {euros}."
+      ],
+      "frases_brote": [
+        "Un brote de {enfermedad} entre tus {animales}. Llama al veterinario desde la granja."
+      ],
+      "frases_muerte_brote": [
+        "Ha muerto un animal de tus {animales} por {enfermedad}."
+      ],
+      "frases_vacuna": [
+        "Vacunas a todo tu ganado por {euros}: queda protegido {dias} días."
+      ],
+      "frases_cuarentena_on": [
+        "Pones la granja en cuarentena: no entran enfermedades nuevas, pero el ganado da algo menos."
+      ],
+      "frases_cuarentena_off": [
+        "Levantas la cuarentena: el ganado vuelve a dar lo de siempre."
+      ],
+      "frases_pasto": [
+        "Pasas {horas} horas con el ganado en el monte. Hoy comerá un {pct} por ciento menos de pienso."
+      ],
+      "frases_lobos_ahuyentados": [
+        "¡Lobos! Bajan del monte hacia el rebaño, pero {perro} se planta delante, ladra y los ahuyenta."
+      ],
+      "frases_lobos_bajas": [
+        "¡Lobos! Entran en el rebaño y matan a {bajas} antes de que puedas espantarlos."
+      ],
+      "frases_lobos_noche": [
+        "Esta noche los lobos han entrado en el cercado de la granja: has perdido {bajas}."
+      ],
+      "frases_perro_comprado": [
+        "Un pastor de la comarca te vende un cachorro, {nombre}: desde hoy guarda tu ganado."
+      ],
+      "frases_perro_pastor": [
+        "{nombre} se queda en la granja guardando el ganado."
+      ],
+      "frases_seguro_alta": [
+        "Aseguras tu ganado: pagas {euros} cada semana y te cubre el {pct} por ciento de lo que pierdas por enfermedad, lobos o robo."
+      ],
+      "frases_seguro_baja": [
+        "Das de baja el seguro agrario."
+      ],
+      "frases_seguro_paga": [
+        "El seguro agrario te ingresa {euros} por {motivo}."
+      ],
+      "frases_seguro_impago": [
+        "No te llega el dinero del banco para la cuota del seguro agrario: te dan de baja."
+      ],
+      "frases_ayuda": [
+        "La cooperativa tramita tu ayuda de la temporada por el ganado: {euros} por {ugm} unidades de ganado."
+      ],
+      "nombres_perro": [
+        "Lucero",
+        "Canela",
+        "Trueno",
+        "Nube",
+        "Moro",
+        "Chispa",
+        "Linda",
+        "Tizón"
+      ],
+      "retirada_leche_dias": 5,
+      "retirada_carne_dias": 28,
+      "retirada_remedio_leche_dias": 2,
+      "retirada_remedio_carne_dias": 7,
+      "sebo_precio": 0.4,
+      "plumas_precio": 2,
+      "frases_retirada_leche": [
+        "Tiras lo que dan tus {animales}: todavía llevan el medicamento. En {dias} días se podrá vender otra vez."
+      ],
+      "frases_retirada_carne": [
+        "Todavía no puedes sacrificar a tus {animales}: llevan el medicamento y el matadero no los admite hasta dentro de {dias} días."
+      ],
+      "frases_retirada": [
+        "Lo que se ha tratado lleva medicamento: lo que dan esos animales no se vende en {leche} días y no se pueden sacrificar en {carne}."
+      ],
+      "frases_subproductos": [
+        "Guardas también {lista}."
+      ],
+      "remedio_cura_pct": 70,
+      "remedio_salud": 10,
+      "frases_remedio_bien": [
+        "Les das el remedio de hierbas de tu obrador a tus {animales} enfermos: se les baja la fiebre y vuelven a comer."
+      ],
+      "frases_remedio_mal": [
+        "Les das el remedio de hierbas de tu obrador a tus {animales} enfermos, pero no les hace efecto. Habrá que llamar al veterinario."
+      ]
+    }
+  ],
+  "campo_vida": [
+    {
+      "id": "general",
+      "obras_pct": 15,
+      "licencia": 300,
+      "euros_habitacion": 2500,
+      "habitaciones_max": 6,
+      "precio_noche": 35,
+      "gasto_huesped": 8,
+      "gasto_dia": 6,
+      "ocupa_primavera": 45,
+      "ocupa_verano": 70,
+      "ocupa_otono": 35,
+      "ocupa_invierno": 20,
+      "ocupa_fiesta": 25,
+      "ocupa_lluvia": 15,
+      "ocupa_prestigio": 20,
+      "tranquila_pct": 60,
+      "resena_pct": 4,
+      "desperfecto_pct": 3,
+      "desperfecto_min": 40,
+      "desperfecto_max": 160,
+      "concurso_cada": 14,
+      "concurso_horas": 4,
+      "premio_1": 300,
+      "premio_2": 120,
+      "rival_min": 55,
+      "rival_max": 92,
+      "concurso_azar": 25,
+      "concurso_perro": 6,
+      "verbena_cada": 14,
+      "verbena_coste": 600,
+      "verbena_horas": 5,
+      "verbena_gente": 140,
+      "verbena_gasto": 6,
+      "verbena_lluvia_pct": 20,
+      "verbena_fiesta_pct": 150,
+      "rescate_horas": 2,
+      "rescate_pct": 45,
+      "rescate_perro": 15,
+      "rescate_ciudadania": 1.5,
+      "donar_euros": 150,
+      "donar_ciudadania": 3,
+      "prestigio_bono_max": 10,
+      "prestigio_olvido_dias": 7,
+      "tipos_localidad": [
+        "pueblo",
+        "isla"
+      ],
+      "frases_casa_lista": [
+        "Acondicionas {casa} como casa rural: {euros} en obras y licencia. Tiene {n} habitaciones para huéspedes."
+      ],
+      "frases_casa_cierra": [
+        "Cierras la casa rural de {casa}: vuelve a ser solo tu casa."
+      ],
+      "frases_casa_noche": [
+        "Tu casa rural de {casa}: {huespedes} habitaciones ocupadas esta noche. Deja {euros} limpios."
+      ],
+      "frases_casa_vacia": [
+        "Tu casa rural de {casa} no ha tenido huéspedes esta noche. Los gastos de la casa, {euros}, corren de tu cuenta."
+      ],
+      "frases_casa_resena": [
+        "Un huésped de tu casa rural deja una reseña mala: se queja del ruido del gallo. Tu prestigio baja un poco."
+      ],
+      "frases_casa_desperfecto": [
+        "En tu casa rural de {casa} se ha roto la caldera. El arreglo, {euros}, corre de tu cuenta."
+      ],
+      "frases_concurso_1": [
+        "¡Primer premio en el concurso agropecuario! El jurado se queda con {animal}: {euros} y mucho prestigio en la cooperativa."
+      ],
+      "frases_concurso_2": [
+        "Segundo premio en el concurso agropecuario con {animal}: {euros} y algo de prestigio."
+      ],
+      "frases_concurso_3": [
+        "El jurado mira con cariño {animal}, pero hay ganado mejor cuidado. Te llevas un diploma y el aplauso del pueblo."
+      ],
+      "frases_verbena": [
+        "La verbena en la era sale redonda: van unas {gente} personas y la barra deja {euros}. El pueblo no habla de otra cosa."
+      ],
+      "frases_verbena_lluvia": [
+        "Empieza a llover en mitad de la verbena: la gente se va a casa y la barra solo deja {euros}. Los vecinos te lo agradecen igual."
+      ],
+      "frases_rescate": [
+        "Encuentras un erizo atropellado en la cuneta y lo llevas al centro de recuperación de fauna. Se pondrá bien.",
+        "Hay una cigüeña con el ala rota junto al molino. La llevas con cuidado al centro de recuperación de fauna.",
+        "Un búho se ha enredado en una alambrada. Lo sueltas sin que se haga más daño y lo llevas a que lo curen.",
+        "Un corzo joven se ha quedado atrapado en una cerca. Lo liberas y se pierde entre los olivos."
+      ],
+      "frases_rescate_nada": [
+        "Recorres el campo un par de horas, pero hoy no encuentras ningún animal que necesite ayuda."
+      ],
+      "frases_donar_granja": [
+        "Llevas lo que tenías en la granja a los damnificados: {lista}. En la comarca no lo olvidarán."
+      ],
+      "frases_donar_euros": [
+        "Donas {euros} para comida y mantas para los damnificados. En la comarca no lo olvidarán."
+      ]
+    }
+  ],
+  "campo_conflictos": [
+    {
+      "id": "general",
+      "rastro_pct": 2.5,
+      "rastro_ugm": 3,
+      "rastro_dias": 4,
+      "robo_pct": 40,
+      "bajas_max": 3,
+      "cuatreros_fuerza": 3,
+      "guardia_horas": 6,
+      "guardia_viene_pct": 70,
+      "captura_pct": 35,
+      "recompensa": 250,
+      "denuncia_dias": 3,
+      "recupera_pct": 35,
+      "recupera_dias_min": 1,
+      "recupera_dias_max": 4,
+      "herida_min": 10,
+      "herida_max": 25,
+      "jabali_pct": 6,
+      "jabali_granja_pct": 3,
+      "jabali_dano": 25,
+      "cerca_precio": 180,
+      "cerca_pct": 15,
+      "perro_jabali_pct": 60,
+      "robo_horas": 4,
+      "guardas_fuerza": 2.6,
+      "robo_cabezas_min": 1,
+      "robo_cabezas_max": 3,
+      "tratante_pct": 45,
+      "robo_busqueda": 2,
+      "robo_visto_pct": 15,
+      "robo_cada": 3,
+      "pocos_pct": 40,
+      "frases_rastro": [
+        "En la cooperativa te avisan: estas noches se ha visto una furgoneta rondando tu granja con las luces apagadas. Huele a cuatreros."
+      ],
+      "frases_robo": [
+        "Esta noche han entrado cuatreros en tu granja y se han llevado {animales}. Puedes denunciarlo en el cuartel."
+      ],
+      "frases_robo_perros": [
+        "Esta noche alguien ha intentado entrar en tu granja, pero {perro} ha armado tal escándalo que han huido sin llevarse nada."
+      ],
+      "frases_guardia_tranquila": [
+        "Pasas la noche en vela en la granja. No viene nadie: solo se oyen los grillos y algún mugido."
+      ],
+      "frases_guardia_gana": [
+        "A media noche llegan los cuatreros. Les plantas cara{con} y salen corriendo hacia la furgoneta sin llevarse nada."
+      ],
+      "frases_guardia_captura": [
+        "Coges a uno de ellos antes de que suba a la furgoneta. Lo llevas al cuartel y la cooperativa te da {euros} de recompensa."
+      ],
+      "frases_guardia_pierde": [
+        "A media noche llegan los cuatreros, más de los que esperabas. Te dan una paliza y se llevan {animales}."
+      ],
+      "frases_denuncia": [
+        "Pones la denuncia en el cuartel por el robo de {animales}. Te dicen que harán lo que puedan."
+      ],
+      "frases_recuperado": [
+        "Buenas noticias del cuartel: han encontrado {animales} en una nave abandonada. Ya están de vuelta en tu granja."
+      ],
+      "frases_jabali": [
+        "Esta noche han entrado jabalíes en tu parcela: se han comido y pisoteado buena parte de tu cosecha de {cultivo}."
+      ],
+      "frases_jabali_perro": [
+        "Esta noche {perro} ha estado ladrando a unos jabalíes que querían entrar en tu parcela. Se han ido sin hacer daño."
+      ],
+      "frases_jabali_granja": [
+        "Esta noche han entrado jabalíes en tu granja: han hozado y se han comido parte de {lista}."
+      ],
+      "frases_jabali_granja_perro": [
+        "Esta noche {perro} ha estado ladrando a unos jabalíes que querían entrar en el huerto de tu granja. Se han ido sin hacer daño."
+      ],
+      "frases_cerca": [
+        "Pones un pastor eléctrico alrededor de la parcela por {euros}. Los jabalíes se lo pensarán dos veces."
+      ],
+      "frases_robar_bien": [
+        "Saltáis la cerca de una finca de la comarca{con} y os lleváis {animales}. Un tratante sin papeles te los paga a {euros}, en negro."
+      ],
+      "frases_robar_mal": [
+        "Los guardas de la finca os pillan saltando la cerca. Te llevas unos buenos golpes y te denuncian en el cuartel."
+      ],
+      "frases_robar_visto": [
+        "Alguien de la comarca te vio la otra noche cerca de la finca robada: lo ha contado en el cuartel."
+      ]
+    }
+  ],
+  "campo_crimen": [
+    {
+      "id": "general",
+      "proteccion_cada": 7,
+      "proteccion_horas": 3,
+      "proteccion_min": 60,
+      "proteccion_max": 140,
+      "agricultores_min": 2,
+      "agricultores_max": 4,
+      "proteccion_fuerza": 2,
+      "proteccion_denuncia_pct": 10,
+      "proteccion_busqueda": 2,
+      "herida_min": 8,
+      "herida_max": 20,
+      "sabotaje_cada": 3,
+      "sabotaje_denuncia_pct": 15,
+      "fraude_cada": 14,
+      "fraude_cabezas": 2,
+      "fraude_pillado_pct": 30,
+      "fraude_busqueda": 1,
+      "inflar_pct": 50,
+      "ayuda_inspeccion_pct": 25,
+      "ayuda_multa_veces": 3,
+      "ayuda_busqueda": 1,
+      "engorde_precio": 15,
+      "engorde_dias": 7,
+      "engorde_pct": 20,
+      "engorde_pillado_pct": 25,
+      "engorde_multa": 400,
+      "engorde_busqueda": 1,
+      "lavado_ugm": 60,
+      "lavado_comision": 6,
+      "lavado_riesgo_pct": 10,
+      "lavado_multa_pct": 50,
+      "lavado_busqueda": 2,
+      "soborno_veces": 2.5,
+      "soborno_min": 1500,
+      "soborno_cada": 28,
+      "soborno_acepta_pct": 55,
+      "soborno_busqueda": 2,
+      "suave_pct": 50,
+      "realista_pct": 160,
+      "frases_proteccion": [
+        "Pasas por los huertos de la vega{con}. {n} agricultores te pagan la protección de la semana: {euros}, en negro."
+      ],
+      "frases_proteccion_mal": [
+        "Los agricultores te esperan con horcas y no se dejan. Te llevas un buen golpe y alguno ya ha ido al cuartel."
+      ],
+      "frases_proteccion_denuncia": [
+        "Uno de los agricultores a los que cobras ha ido al cuartel a contarlo."
+      ],
+      "frases_sabotaje_denuncia": [
+        "Alguien te vio salir de la finca: lo ha contado en el cuartel."
+      ],
+      "frases_sabotaje_mal": [
+        "Te pillan en plena faena. Sales corriendo con un golpe en la espalda y una denuncia detrás."
+      ],
+      "frases_fraude_bien": [
+        "El perito del seguro agrario se cree lo de {animales} muertos de repente y te ingresan {euros}."
+      ],
+      "frases_fraude_mal": [
+        "El perito cuenta las cabezas, mira los crotales y no le salen las cuentas. No cobras, te dan de baja el seguro y lo denuncia."
+      ],
+      "frases_ayuda_inflada": [
+        "Declaras {ugm} unidades de ganado en vez de las {real} que tienes. La cooperativa tramita la ayuda: {euros}."
+      ],
+      "frases_inspeccion_ayuda": [
+        "Llega una inspección de las ayudas al ganado: cuentan tus animales y no cuadran con lo que declaraste. Multa de {euros}."
+      ],
+      "frases_engorde": [
+        "Mezclas anabolizantes en el pienso de tus {animales}: durante {dias} días darán más carne al sacrificarlos. Está prohibido."
+      ],
+      "frases_decomiso": [
+        "El veterinario del matadero encuentra restos de anabolizantes en {animal}: decomisa la carne y te pone una multa de {euros}."
+      ],
+      "frases_lavado": [
+        "Pasas {euros} de dinero negro por las cuentas de la granja como si fueran ventas de ganado. La gestoría se queda {comision}."
+      ],
+      "frases_lavado_mal": [
+        "Hacienda cruza las cuentas de la granja con lo que da tu ganado y no salen. Inspección: multa de {euros}."
+      ],
+      "frases_multa_pagada": [
+        "Pagas la multa de {euros}. Asunto cerrado."
+      ],
+      "frases_soborno_bien": [
+        "El inspector cuenta los billetes sin mirarte y rompe el acta. Te ha costado {euros}."
+      ],
+      "frases_soborno_mal": [
+        "El inspector se queda mirando el sobre: «Esto también va en el acta». Ahora es soborno, además de lo otro."
+      ],
+      "frases_inspeccion_vence": [
+        "No has pagado la multa de la inspección: el inspector te denuncia y te la cobran del banco, {euros}."
+      ],
+      "golpe_cada": 2,
+      "golpe_ciudadania": 2,
+      "frases_golpe_calma": [
+        "Después del último golpe la guardia rural anda por los caminos. Deja pasar unos días."
+      ],
+      "frases_golpe_multa": [
+        "Te denuncian por {delito} y te ponen una multa de {euros}, que sale del banco."
+      ]
+    }
+  ],
+  "sabotajes_campo": [
+    {
+      "id": "riego",
+      "nombre": "Cortar el riego de una finca rival",
+      "pago": 220,
+      "riesgo": 1.6,
+      "horas": 3,
+      "busqueda": 1,
+      "delito": "daños en una finca",
+      "sonido": "riego",
+      "ayuda": "De noche, cierras las llaves del canal y rompes la goma del goteo. Vigilan poco.",
+      "hecho": "Cortas el riego de la finca rival y destrozas el goteo{con}. El cacique te paga {euros}, en negro."
+    },
+    {
+      "id": "pienso",
+      "nombre": "Echar sal en el pienso de un ganadero",
+      "pago": 320,
+      "riesgo": 2.0,
+      "horas": 3,
+      "busqueda": 2,
+      "delito": "daños al ganado de otro",
+      "sonido": "saco_cargar",
+      "ayuda": "El ganado no lo come y el ganadero pierde días de leche. Hay perros en la nave.",
+      "hecho": "Entras en la nave{con} y echas sal en los sacos de pienso. El cacique te paga {euros}, en negro."
+    },
+    {
+      "id": "pajar",
+      "nombre": "Quemar el pajar de un cortijo",
+      "pago": 650,
+      "riesgo": 2.8,
+      "horas": 4,
+      "busqueda": 3,
+      "delito": "incendio provocado",
+      "sonido": "fuego",
+      "ayuda": "Lo más pagado y lo más vigilado. Un incendio se ve desde lejos y la Guardia lo investiga.",
+      "hecho": "El pajar arde como una antorcha{con}. Cuando llegan los vecinos con los cubos ya estás lejos. El cacique te paga {euros}, en negro."
+    }
+  ],
+  "silvicultura": [
+    {
+      "id": "general",
+      "precio_var": 8,
+      "vender_horas": 0.5,
+      "plaga_pct": 0.6,
+      "plaga_pierde": 10,
+      "tratamiento_horas": 3,
+      "tratamiento_precio": 180,
+      "tratamiento_dias": 56,
+      "mejora_horas": 4,
+      "mejora_precio": 90,
+      "mejora_dias": 28,
+      "mejora_pct": 20,
+      "certificado_horas": 2,
+      "certificado_precio": 400,
+      "certificado_dias": 112,
+      "certificado_pct": 8,
+      "estaciones_plaga": [
+        "primavera",
+        "verano"
+      ],
+      "sonidos_tratar": [
+        "cultivo_fumigar"
+      ],
+      "sonidos_podar": [
+        "frutal_poda"
+      ],
+      "sonidos_elaborar": [
+        "saco_cargar"
+      ],
+      "frases_temporada": [
+        "Ahora no es temporada de {producto}: se recoge {cuando}."
+      ],
+      "frases_sin_arboles": [
+        "En tu parcela no hay árboles hechos que den {producto}."
+      ],
+      "frases_ya_hoy": [
+        "Por hoy ya has recogido {producto}. Mañana puedes seguir."
+      ],
+      "frases_agotado": [
+        "Ya has recogido todo lo que tus árboles dan de {producto} esta temporada."
+      ],
+      "frases_recoger": [
+        "Recoges {kg} kilos de {producto} en tu bosque. Esta temporada quedan unos {quedan} kilos por recoger."
+      ],
+      "frases_recoger_fin": [
+        "Recoges {kg} kilos de {producto} en tu bosque. Con eso ya no queda más esta temporada."
+      ],
+      "frases_sin_entrada": [
+        "Para eso hacen falta {kg} kilos de {entrada}, y tienes {hay}."
+      ],
+      "frases_elaborar": [
+        "Elaboras {sale}: gastas {kg} kilos de {entrada}."
+      ],
+      "frases_venta": [
+        "La cooperativa te compra lo del bosque: {lista}. Te paga {euros}."
+      ],
+      "frases_nada_vender": [
+        "No tienes nada del bosque para vender."
+      ],
+      "frases_tratamiento": [
+        "Tratas el arbolado contra la plaga y los hongos: {euros}. Durante {dias} días la parcela queda protegida."
+      ],
+      "frases_mejora": [
+        "Podas y abonas los árboles: {euros}. Durante {dias} días darán un {pct} por ciento más."
+      ],
+      "frases_certificado": [
+        "El técnico certifica que tu bosque se cuida bien: {euros}. Durante {dias} días lo del bosque y la madera se pagan un {pct} por ciento más."
+      ],
+      "frases_sigue": [
+        "No hace falta todavía: aún le quedan {dias} días."
+      ],
+      "frases_plaga": [
+        "Ha entrado una plaga en tu parcela forestal: se han secado {n} árboles. Tratar el arbolado evita que vuelva durante un tiempo."
+      ],
+      "frases_mantillo": [
+        "Te llevas {kg} kilos de mantillo del bosque a tu parcela de cultivo."
+      ]
+    }
+  ],
+  "productos_silvicultura": [
+    {
+      "id": "corcho",
+      "nombre": "corcho",
+      "temporada": [
+        "verano"
+      ],
+      "especies": [
+        "alcornoque"
+      ],
+      "kg_arbol": 6,
+      "kg_dia": 80,
+      "precio_kg": 1.8,
+      "horas": 6,
+      "coste": 0,
+      "sonido": "corcho_descorche"
+    },
+    {
+      "id": "resina",
+      "nombre": "resina",
+      "temporada": [
+        "verano"
+      ],
+      "especies": [
+        "pino"
+      ],
+      "kg_arbol": 2,
+      "kg_dia": 50,
+      "precio_kg": 1.0,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hacha"
+    },
+    {
+      "id": "nueces",
+      "nombre": "nueces",
+      "temporada": [
+        "otoño"
+      ],
+      "especies": [
+        "nogal"
+      ],
+      "kg_arbol": 8,
+      "kg_dia": 70,
+      "precio_kg": 2.2,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "castanas",
+      "nombre": "castañas",
+      "temporada": [
+        "otoño"
+      ],
+      "especies": [
+        "castano"
+      ],
+      "kg_arbol": 12,
+      "kg_dia": 100,
+      "precio_kg": 1.3,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "avellanas",
+      "nombre": "avellanas",
+      "temporada": [
+        "otoño"
+      ],
+      "especies": [
+        "avellano"
+      ],
+      "kg_arbol": 3,
+      "kg_dia": 60,
+      "precio_kg": 3.0,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "setas",
+      "nombre": "setas",
+      "temporada": [
+        "otoño"
+      ],
+      "especies": [
+        "pino",
+        "roble",
+        "castano",
+        "alcornoque"
+      ],
+      "kg_arbol": 0.3,
+      "kg_dia": 10,
+      "precio_kg": 5.0,
+      "horas": 4,
+      "coste": 0,
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "trufa",
+      "nombre": "trufa",
+      "temporada": [
+        "invierno"
+      ],
+      "especies": [
+        "roble",
+        "avellano"
+      ],
+      "kg_arbol": 0.05,
+      "kg_dia": 0.6,
+      "precio_kg": 250,
+      "horas": 4,
+      "coste": 25,
+      "sonido": "perro_olfatea"
+    },
+    {
+      "id": "pinas",
+      "nombre": "piñas",
+      "temporada": [
+        "invierno"
+      ],
+      "especies": [
+        "pino"
+      ],
+      "kg_arbol": 8,
+      "kg_dia": 250,
+      "precio_kg": 0.3,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hojas_rama"
+    },
+    {
+      "id": "lena",
+      "nombre": "leña",
+      "temporada": [
+        "invierno"
+      ],
+      "especies": [],
+      "kg_arbol": 10,
+      "kg_dia": 400,
+      "precio_kg": 0.12,
+      "horas": 5,
+      "coste": 0,
+      "sonido": "hacha"
+    },
+    {
+      "id": "mantillo",
+      "nombre": "mantillo",
+      "temporada": [
+        "otoño"
+      ],
+      "especies": [],
+      "kg_arbol": 6,
+      "kg_dia": 300,
+      "precio_kg": 0.1,
+      "horas": 4,
+      "coste": 0,
+      "sonido": "tierra_pala",
+      "abono": true
+    }
+  ],
+  "recetas_silvicultura": [
+    {
+      "id": "carbon",
+      "nombre": "Carbón vegetal",
+      "entrada": "lena",
+      "kg": 25,
+      "sale": 1,
+      "una": "un saco de cinco kilos de carbón vegetal",
+      "unidades": "sacos de cinco kilos de carbón vegetal",
+      "horas": 3,
+      "coste": 1,
+      "precio": 9,
+      "sonido": "fuego"
+    },
+    {
+      "id": "pellets",
+      "nombre": "Pellets",
+      "entrada": "lena",
+      "kg": 18,
+      "sale": 1,
+      "una": "un saco de quince kilos de pellets",
+      "unidades": "sacos de quince kilos de pellets",
+      "horas": 1,
+      "coste": 1,
+      "precio": 4.5,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "tapones",
+      "nombre": "Tapones de corcho",
+      "entrada": "corcho",
+      "kg": 5,
+      "sale": 1,
+      "una": "una bolsa de cien tapones de corcho",
+      "unidades": "bolsas de cien tapones de corcho",
+      "horas": 3,
+      "coste": 2,
+      "precio": 22,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "nueces_peladas",
+      "nombre": "Nueces peladas",
+      "entrada": "nueces",
+      "kg": 4,
+      "sale": 3,
+      "una": "una bolsa de medio kilo de nueces peladas",
+      "unidades": "bolsas de medio kilo de nueces peladas",
+      "horas": 2,
+      "coste": 1,
+      "precio": 5,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "castanas_pilongas",
+      "nombre": "Castañas pilongas",
+      "entrada": "castanas",
+      "kg": 5,
+      "sale": 2,
+      "una": "una bolsa de un kilo de castañas pilongas",
+      "unidades": "bolsas de un kilo de castañas pilongas",
+      "horas": 2,
+      "coste": 0,
+      "precio": 5,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "setas_desecadas",
+      "nombre": "Setas desecadas",
+      "entrada": "setas",
+      "kg": 5,
+      "sale": 2,
+      "una": "una bolsa de un cuarto de kilo de setas desecadas",
+      "unidades": "bolsas de un cuarto de kilo de setas desecadas",
+      "horas": 2,
+      "coste": 1,
+      "precio": 14,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "aguarras",
+      "nombre": "Aguarrás",
+      "entrada": "resina",
+      "kg": 5,
+      "sale": 1,
+      "una": "un bote de un litro de aguarrás",
+      "unidades": "botes de un litro de aguarrás",
+      "horas": 2,
+      "coste": 1,
+      "precio": 8,
+      "sonido": "lata_cierre"
+    },
+    {
+      "id": "pinones",
+      "nombre": "Piñones",
+      "entrada": "pinas",
+      "kg": 25,
+      "sale": 1,
+      "una": "una bolsa de un kilo de piñones",
+      "unidades": "bolsas de un kilo de piñones",
+      "horas": 4,
+      "coste": 1,
+      "precio": 30,
+      "sonido": "saco_cargar"
+    },
+    {
+      "id": "barrica",
+      "nombre": "Barrica de roble",
+      "entrada": "tablones:roble",
+      "kg": 50,
+      "sale": 1,
+      "una": "una barrica de roble",
+      "unidades": "barricas de roble",
+      "horas": 16,
+      "coste": 40,
+      "precio": 260,
+      "sonido": "martillo"
+    }
+  ],
+  "litoral": [
+    {
+      "id": "general",
+      "precio_var": 10,
+      "vender_horas": 0.5,
+      "permiso_precio": 60,
+      "permiso_dias": 28,
+      "eras": 4,
+      "era_precio": 6,
+      "era_horas": 2,
+      "dias_sal": 3,
+      "sal_kg": 30,
+      "flor_kg": 1,
+      "rastrillar_horas": 2,
+      "precio_sal": 0.5,
+      "precio_flor": 9,
+      "estaciones_sal": [
+        "primavera",
+        "verano"
+      ],
+      "sonidos_llenar": [
+        "salpicadura"
+      ],
+      "sonidos_rastrillar": [
+        "sal_rastrillo"
+      ],
+      "sonidos_golpe": [
+        "temporal_ola"
+      ],
+      "frases_permiso": [
+        "Sacas el permiso de marisqueo en la lonja: {euros}. Vale para {dias} días."
+      ],
+      "frases_sin_permiso": [
+        "Para sacar {producto} hace falta el permiso de marisqueo. Se saca aquí, en la lonja."
+      ],
+      "frases_veda": [
+        "Ahora {producto} está en veda: se saca {cuando}."
+      ],
+      "frases_cupo": [
+        "Ya has sacado hoy tu cupo de {producto}. Mañana puedes volver."
+      ],
+      "frases_sacar": [
+        "Sacas {kg} kilos de {producto}, el cupo de un día."
+      ],
+      "frases_golpe": [
+        "Un golpe de mar te tira de la roca. Te levantas magullad[o|a] y empapad[o|a], y lo que habías arrancado se lo lleva el agua."
+      ],
+      "frases_sin_entrada": [
+        "Para eso hacen falta {kg} kilos de {entrada}, y tienes {hay}."
+      ],
+      "frases_elaborar": [
+        "Elaboras {sale}: gastas {kg} kilos de {entrada}."
+      ],
+      "frases_era": [
+        "Alquilas una era de la salina por {euros} y la llenas de agua de mar. Si hace sol, en {dias} días podrás rastrillar la sal."
+      ],
+      "frases_sin_eras": [
+        "Ya tienes todas las eras que se pueden alquilar: {n}."
+      ],
+      "frases_no_es_tiempo": [
+        "Ahora no es tiempo de salina: el agua solo se evapora bien en primavera y en verano."
+      ],
+      "frases_rastrillar": [
+        "Rastrillas {n} eras: {sal} kilos de sal y {flor} de flor de sal."
+      ],
+      "frases_lluvia": [
+        "Ha llovido sobre la salina: tus eras tardarán un día más en dar la sal."
+      ],
+      "frases_venta": [
+        "En la lonja te compran lo del litoral: {lista}. Te pagan {euros}."
+      ],
+      "frases_nada_vender": [
+        "No tienes nada del litoral para vender."
+      ]
+    }
+  ],
+  "productos_litoral": [
+    {
+      "id": "almejas",
+      "nombre": "almejas",
+      "temporada": [
+        "otoño",
+        "invierno",
+        "primavera"
+      ],
+      "kg": 3,
+      "precio_kg": 9.0,
+      "horas": 3,
+      "permiso": true,
+      "riesgo_pct": 0,
+      "riesgo_salud": 0,
+      "sonido": "marisqueo_rastro"
+    },
+    {
+      "id": "mejillones",
+      "nombre": "mejillones de roca",
+      "temporada": [
+        "otoño",
+        "invierno",
+        "primavera"
+      ],
+      "kg": 8,
+      "precio_kg": 1.5,
+      "horas": 2,
+      "permiso": true,
+      "riesgo_pct": 0,
+      "riesgo_salud": 0,
+      "sonido": "pico_roca"
+    },
+    {
+      "id": "ostras",
+      "nombre": "ostras",
+      "temporada": [
+        "otoño",
+        "invierno",
+        "primavera"
+      ],
+      "kg": 3,
+      "precio_kg": 8.0,
+      "horas": 3,
+      "permiso": true,
+      "riesgo_pct": 0,
+      "riesgo_salud": 0,
+      "sonido": "pico_roca"
+    },
+    {
+      "id": "percebes",
+      "nombre": "percebes",
+      "temporada": [
+        "otoño",
+        "invierno"
+      ],
+      "kg": 2,
+      "precio_kg": 22.0,
+      "horas": 4,
+      "permiso": true,
+      "riesgo_pct": 6,
+      "riesgo_salud": 15,
+      "sonido": "pico_roca"
+    },
+    {
+      "id": "algas",
+      "nombre": "algas",
+      "temporada": [],
+      "kg": 15,
+      "precio_kg": 0.4,
+      "horas": 2,
+      "permiso": false,
+      "riesgo_pct": 0,
+      "riesgo_salud": 0,
+      "sonido": "salpicadura"
+    }
+  ],
+  "recetas_litoral": [
+    {
+      "id": "alga_seca",
+      "nombre": "Algas secas",
+      "entrada": "algas",
+      "kg": 10,
+      "sale": 1,
+      "una": "una bolsa de un kilo de algas secas",
+      "unidades": "bolsas de un kilo de algas secas",
+      "horas": 2,
+      "coste": 0,
+      "precio": 6,
+      "sonido": "saco_cargar"
+    }
+  ],
+  "ganado_aprovecha": [
+    {
+      "id": "general",
+      "despiece_pct": 30,
+      "despiece_kg_hora": 40,
+      "compost_lote": 1000,
+      "compost_merma": 50,
+      "compost_dias": 75,
+      "compost_horas": 2,
+      "compost_abono": 2,
+      "compost_precio": 0.06,
+      "heno_primavera": 1500,
+      "heno_verano": 800,
+      "heno_otono": 0,
+      "heno_invierno": 0,
+      "heno_equivale": 60,
+      "heno_horas": 6,
+      "heno_coste": 90,
+      "pienso_trigo": 300,
+      "pienso_corrector": 100,
+      "corrector_precio": 0.35,
+      "pienso_horas": 2,
+      "digestor_precio": 6000,
+      "digestor_kwh_kg": 0.06,
+      "kwh_precio": 0.12,
+      "frases_despiece": [
+        "Pasas {horas} horas despiezando {kilos} de carne en cortes: solomillo, lomo, costillas y lo demás, listos para vender. Apartas {sebo}."
+      ],
+      "frases_despiece_sin_sebo": [
+        "Pasas {horas} horas despiezando {kilos} de carne en cortes, listos para vender."
+      ],
+      "frases_compost": [
+        "Apilas {kilos} de estiércol con paja para hacer compost. En {dias} días tendrás unos {compost}."
+      ],
+      "frases_compost_listo": [
+        "El compost de tu granja ya está hecho: {kilos} listos para abonar."
+      ],
+      "frases_venta_compost": [
+        "Vendes {kilos} de compost a un vivero de la comarca por {euros}."
+      ],
+      "frases_heno": [
+        "Pasas {horas} horas segando y empacando el prado con la empacadora alquilada, que te cuesta {euros}: {kilos} de heno, que en el almacén valen por {pienso} de pienso."
+      ],
+      "frases_pienso_propio": [
+        "Mueles {trigo} de tu trigo con {corrector} de corrector, que te cuesta {euros}: {pienso} de pienso para el almacén."
+      ],
+      "frases_digestor": [
+        "Montas un digestor de biogás junto al estercolero por {euros}. Desde mañana, el estiércol de cada día da electricidad que se vende a la red."
+      ],
+      "frases_venta_subproductos": [
+        "Vendes al tratante {lista} por {euros}."
+      ],
+      "sonidos_despiece": [
+        "cuchillo_carnicero"
+      ],
+      "sonidos_compost": [
+        "compost_horca"
+      ],
+      "sonidos_heno": [
+        "empacadora_heno"
+      ],
+      "sonidos_pienso": [
+        "molino_pienso"
+      ],
+      "sonidos_digestor": [
+        "digestor_biogas"
+      ]
+    }
+  ],
+  "apicultura": [
+    {
+      "id": "general",
+      "precio_colmena": 150,
+      "colmenas_max": 20,
+      "miel_dia": 0.4,
+      "cera_dia": 0.02,
+      "flor_primavera": 100,
+      "flor_verano": 70,
+      "flor_otono": 20,
+      "flor_invierno": 0,
+      "colmena_llena": 15,
+      "catar_min": 1,
+      "catar_horas": 0.25,
+      "miel_precio": 6,
+      "cera_precio": 8,
+      "precio_var": 8,
+      "varroa_pct": 1.5,
+      "varroa_prod": 50,
+      "varroa_muerte_pct": 3,
+      "tratar_precio": 8,
+      "tratar_horas": 0.2,
+      "robo_pct": 0.5,
+      "bono_colmena": 5,
+      "bono_max": 25,
+      "frases_montar": [
+        "Montas una colmena con su enjambre junto a los frutales de la granja: ya tienes {n}. Te ha costado {euros}."
+      ],
+      "frases_catar": [
+        "Te pones la careta, ahúmas las piqueras y sacas los cuadros: {miel} de miel y {cera} de cera de {colmenas}."
+      ],
+      "frases_llenas": [
+        "Tus colmenas están llenas de miel: cátalas o las abejas dejarán de hacer más."
+      ],
+      "frases_varroa": [
+        "Ves abejas con las alas torcidas en las piqueras: tus colmenas tienen varroa. Darán menos miel hasta que las trates, y alguna puede perderse."
+      ],
+      "frases_muere": [
+        "La varroa ha acabado con una de tus colmenas. Te quedan {n}."
+      ],
+      "frases_robada": [
+        "Esta noche alguien ha cargado una de tus colmenas en una furgoneta. Te quedan {n}."
+      ],
+      "frases_tratada": [
+        "Tratas tus colmenas contra la varroa: {euros} y {horas} horas de trabajo. Vuelven a estar sanas."
+      ],
+      "frases_venta": [
+        "La cooperativa te compra a granel {lista} por {euros}."
+      ],
+      "sonidos_colmena": [
+        "abejas_colmena"
+      ],
+      "sonidos_catar": [
+        "ahumador_colmena"
+      ],
+      "sonidos_tratar": [
+        "cultivo_fumigar"
+      ]
+    }
+  ],
+  "riesgos_campo": [
+    {
+      "id": "general",
+      "calor_pct": 8,
+      "garrapata_pct": 4,
+      "corte_pct": 3,
+      "coz_pct": 4,
+      "zoonosis_brote_pct": 10,
+      "zoonosis_pct": 0.5,
+      "fitosanitario_pct": 15,
+      "picadura_pct": 40,
+      "alergia_pct": 30,
+      "tetanos_pct": 10,
+      "corte_dano": 10,
+      "coz_dano": 14,
+      "picadura_dano": 2,
+      "epi_precio": 80,
+      "epi_usos": 40,
+      "epi_quita": 80,
+      "vacuna_precio": 25,
+      "vacuna_anios": 10,
+      "pocos_pct": 35,
+      "frases_corte": [
+        "Se te va el cuchillo y te haces un buen corte en la mano."
+      ],
+      "frases_corte_siega": [
+        "La cuchilla de la segadora te alcanza la pierna: un corte feo."
+      ],
+      "frases_coz": [
+        "Mientras lo sujetas, el animal se revuelve y te suelta una coz que te deja sin aire."
+      ],
+      "frases_picaduras": [
+        "Unas cuantas abejas se te cuelan por la ropa y te pican."
+      ],
+      "frases_tetanos_aviso": [
+        "Sin la vacuna del tétanos, una herida así con tierra y estiércol es peligrosa: póntela en el hospital."
+      ],
+      "frases_epi": [
+        "Compras el equipo de protección del campo: guantes, botas, sombrero, mascarilla y careta de apicultor. Te cuesta {euros} y te dura {usos} faenas."
+      ],
+      "frases_epi_gastado": [
+        "Tu equipo de protección del campo está gastado: cómpralo otra vez en tu granja."
+      ],
+      "frases_vacuna": [
+        "Te ponen la vacuna del tétanos por {euros}. Te protege durante {dias} días."
+      ],
+      "sonidos_herida": [
+        "dolor"
+      ],
+      "sonidos_epi": [
+        "cesta"
+      ],
+      "sonidos_vacuna": [
+        "curar"
+      ]
+    }
+  ],
+  "delitos_campo": [
+    {
+      "id": "robo_gasoil",
+      "nombre": "Sifonar gasóleo de los tractores del pueblo",
+      "horas": 2,
+      "cada": 5,
+      "riesgo": 25,
+      "botin_min": 80,
+      "botin_max": 160,
+      "multa": 300,
+      "busqueda": 1,
+      "delito": "robo de gasóleo",
+      "ayuda": "De noche, con una goma y unos bidones, vacías los depósitos de la maquinaria de otros y vendes el gasóleo a mitad de precio.",
+      "hecho": "Con una goma y un bidón vacías los depósitos de dos tractores. El gasóleo se lo queda un transportista sin preguntar: {euros}.",
+      "pillado": "El dueño de un tractor te sorprende con la goma en la mano y llama a la guardia rural.",
+      "sonido": "sifonar_gasoil"
+    },
+    {
+      "id": "robo_cobre",
+      "nombre": "Cortar el cable de cobre del riego",
+      "horas": 3,
+      "cada": 7,
+      "riesgo": 28,
+      "botin_min": 120,
+      "botin_max": 260,
+      "multa": 480,
+      "busqueda": 2,
+      "delito": "robo de cobre",
+      "ayuda": "Cortas el cable de las bombas de riego y lo vendes por peso a un chatarrero que no pide papeles.",
+      "hecho": "Cortas varios tramos de cable de las bombas del regadío y el chatarrero te lo paga por peso: {euros}.",
+      "pillado": "Te encuentran junto a la caseta de la bomba con las tenazas y el cable cortado."
+    },
+    {
+      "id": "robo_tractor",
+      "nombre": "Robar un tractor y venderlo por piezas",
+      "horas": 5,
+      "cada": 14,
+      "riesgo": 35,
+      "botin_min": 700,
+      "botin_max": 1300,
+      "multa": 2500,
+      "busqueda": 3,
+      "delito": "robo de un tractor",
+      "ayuda": "Te llevas un tractor de una nave y lo despiezas en un cobertizo. Lo más pagado y lo más perseguido: los números del motor cantan.",
+      "hecho": "Sacas el tractor de la nave de madrugada y lo despiezas en un cobertizo apartado. Las piezas te dejan {euros}.",
+      "pillado": "El número del motor canta en un desguace y la guardia rural tira del hilo hasta ti.",
+      "sonido": "motor_tractor"
+    },
+    {
+      "id": "semillas_falsas",
+      "nombre": "Vender semilla y fitosanitarios falsos",
+      "horas": 3,
+      "cada": 7,
+      "riesgo": 22,
+      "botin_min": 150,
+      "botin_max": 300,
+      "multa": 560,
+      "busqueda": 1,
+      "delito": "fraude con semillas y fitosanitarios",
+      "ayuda": "Envasas semilla mala y productos rebajados con etiquetas de los buenos y los colocas a los labradores sin factura.",
+      "hecho": "Colocas tus sacos y tus botes falsos entre los labradores de la vega, sin factura: {euros}.",
+      "pillado": "Un labrador al que se le ha perdido la cosecha lleva tu bote a analizar y te denuncia."
+    },
+    {
+      "id": "etiqueta_falsa",
+      "nombre": "Reetiquetar partidas como ecológicas o con denominación",
+      "horas": 2,
+      "cada": 7,
+      "riesgo": 22,
+      "botin_min": 120,
+      "botin_max": 240,
+      "multa": 450,
+      "busqueda": 1,
+      "delito": "fraude en el etiquetado",
+      "ayuda": "Un almacenista te paga por cambiar las etiquetas de sus partidas corrientes por las de producto ecológico o con denominación.",
+      "hecho": "Cambias las etiquetas de toda la partida en una nave del almacenista: ahora pasa por ecológica. Te paga {euros}.",
+      "pillado": "La inspección de etiquetado cruza los lotes, encuentra el cambio y te señala a ti."
+    },
+    {
+      "id": "aceite_cortado",
+      "nombre": "Cortar aceite de oliva con aceite barato",
+      "horas": 3,
+      "cada": 7,
+      "riesgo": 25,
+      "botin_min": 180,
+      "botin_max": 340,
+      "multa": 650,
+      "busqueda": 1,
+      "delito": "fraude con aceite adulterado",
+      "ayuda": "Mezclas aceite barato con aceite de oliva y lo vendes en garrafas como si fuera de la tierra.",
+      "hecho": "Mezclas los bidones y llenas garrafas con etiqueta de aceite de la tierra. Se venden solas: {euros}.",
+      "pillado": "El análisis de un comprador descubre la mezcla y el inspector se presenta con la garrafa."
+    },
+    {
+      "id": "matadero_clandestino",
+      "nombre": "Despiezar de noche reses sin inspección",
+      "horas": 4,
+      "cada": 10,
+      "riesgo": 30,
+      "botin_min": 200,
+      "botin_max": 420,
+      "multa": 780,
+      "busqueda": 2,
+      "delito": "matadero clandestino",
+      "ayuda": "Matas y despiezas en un cobertizo reses que no pasan por el veterinario, y colocas la carne sin precinto.",
+      "hecho": "Pasas la noche despiezando en el cobertizo y colocas la carne sin precinto en dos bares de la comarca: {euros}.",
+      "pillado": "El veterinario de la comarca y la guardia rural entran en el cobertizo: carne sin precinto y ni un papel."
+    },
+    {
+      "id": "tala_ilegal",
+      "nombre": "Talar sin permiso en el monte comunal",
+      "horas": 4,
+      "cada": 7,
+      "riesgo": 26,
+      "botin_min": 160,
+      "botin_max": 360,
+      "multa": 650,
+      "busqueda": 2,
+      "delito": "tala ilegal",
+      "ayuda": "Cortas árboles del monte comunal sin licencia y vendes la madera a un aserradero poco preguntón.",
+      "hecho": "Cortas media docena de árboles del monte comunal y cargas la madera antes del amanecer: {euros}.",
+      "pillado": "Los guardas forestales siguen las rodadas hasta el claro talado y hasta tu puerta.",
+      "sonido": "arbol_cae"
+    },
+    {
+      "id": "verter_rio",
+      "nombre": "Cobrar por tirar residuos ajenos al río",
+      "horas": 2,
+      "cada": 7,
+      "riesgo": 28,
+      "botin_min": 120,
+      "botin_max": 260,
+      "multa": 480,
+      "busqueda": 2,
+      "delito": "vertido al río",
+      "ayuda": "Una granja grande te paga por llevarse sus purines y sus bidones; tú los vacías de noche en el cauce en vez de en la planta.",
+      "hecho": "Vacías la cuba y los bidones en el río a oscuras y te ahorras la planta de tratamiento. La granja te paga {euros}.",
+      "pillado": "Las muestras del río y las rodadas de la cuba llevan a la guardia rural hasta ti."
+    },
+    {
+      "id": "pozo_ilegal",
+      "nombre": "Abrir pozos sin permiso para otros agricultores",
+      "horas": 4,
+      "cada": 10,
+      "riesgo": 20,
+      "botin_min": 200,
+      "botin_max": 380,
+      "multa": 720,
+      "busqueda": 1,
+      "delito": "pozo ilegal",
+      "ayuda": "Con una perforadora alquilada abres pozos sin permiso para quien no quiere pagar el agua del regadío.",
+      "hecho": "Abres un pozo sin permiso en una finca de la vega. El dueño paga en mano: {euros}.",
+      "pillado": "La guardia rural encuentra el pozo sin licencia y el dueño de la finca dice quién lo abrió."
+    },
+    {
+      "id": "peleas_animales",
+      "nombre": "Montar peleas de perros y gallos con apuestas",
+      "horas": 4,
+      "cada": 10,
+      "riesgo": 28,
+      "botin_min": 180,
+      "botin_max": 450,
+      "multa": 790,
+      "busqueda": 2,
+      "delito": "peleas de animales",
+      "ayuda": "Preparas un corral apartado para peleas clandestinas de animales y te quedas con una parte de las apuestas.",
+      "hecho": "El corral se llena de gritos y apuestas. Tu parte de la noche: {euros}.",
+      "pillado": "La guardia rural entra en mitad de la pelea: apuestas, animales heridos y testigos."
+    },
+    {
+      "id": "usura",
+      "nombre": "Prestar con usura a agricultores apurados",
+      "horas": 3,
+      "cada": 14,
+      "riesgo": 18,
+      "botin_min": 250,
+      "botin_max": 450,
+      "multa": 880,
+      "busqueda": 1,
+      "delito": "usura",
+      "ayuda": "Prestas a labradores con el agua al cuello a intereses abusivos, con la tierra como garantía.",
+      "hecho": "Cobras los intereses de un préstamo abusivo a un labrador que no tiene a quién más pedir: {euros}.",
+      "pillado": "El labrador al que ahogabas lo cuenta todo en el juzgado y te denuncian por usura."
+    }
+  ],
+  "maquinaria_campo": [
+    {
+      "id": "general",
+      "gasoil_centimos": 105,
+      "desgaste_dia": 2,
+      "estado_min": 30,
+      "dias_max": 7,
+      "reparacion_base": 120,
+      "reparacion_punto": 15,
+      "averia_pct": 3,
+      "robo_gasoil_pct": 2,
+      "robo_gasoil_l": 40,
+      "reventa_pct": 50,
+      "cosecha_horas_pct": 35,
+      "horas_alquilar": 0.5,
+      "horas_repostar": 0.25,
+      "horas_reparar": 2,
+      "frases_comprada": [
+        "Te traen {maquina} a la granja: {euros}. Ya está en la nave, con el depósito vacío."
+      ],
+      "frases_alquiler": [
+        "Unos vecinos se llevan {maquina} {dias} días para sus labores. Pagarán al devolverla."
+      ],
+      "frases_pago": [
+        "Los vecinos te devuelven {maquina} y pagan los {dias} días de alquiler: {euros}, al banco."
+      ],
+      "frases_averia": [
+        "Se rompe {maquina} en pleno alquiler: los vecinos te la devuelven y no cobras lo que faltaba. Habrá que repararla."
+      ],
+      "frases_repostada": [
+        "Llenas el depósito {del_maquina}: {litros} litros de gasóleo agrícola por {euros}."
+      ],
+      "frases_reparada": [
+        "El mecánico repasa {maquina}: cambia lo gastado y lo deja a punto por {euros}."
+      ],
+      "frases_robo_gasoil": [
+        "Por la noche alguien ha sifonado el depósito {del_maquina}: faltan {litros} litros de gasóleo."
+      ],
+      "frases_vendida": [
+        "Vendes {maquina} a un tratante de maquinaria por {euros}."
+      ],
+      "frases_gastos": [
+        "No te llegaba para el seguro y las revisiones de tu maquinaria: la deuda sale del banco."
+      ],
+      "frases_cosecha": [
+        "Cosechas tu parcela con {maquina}: en un rato está todo segado y en el remolque."
+      ]
+    }
+  ],
+  "maquinas_campo": [
+    {
+      "id": "tractor",
+      "nombre": "el tractor",
+      "del": "del tractor",
+      "precio": 14000,
+      "alquiler_dia": 120,
+      "consumo_dia": 20,
+      "deposito": 150,
+      "gasto_dia": 3,
+      "temporada": [
+        "primavera",
+        "otoño"
+      ],
+      "cosecha": false,
+      "sonido": "motor_tractor"
+    },
+    {
+      "id": "cosechadora",
+      "nombre": "la cosechadora",
+      "del": "de la cosechadora",
+      "precio": 42000,
+      "alquiler_dia": 380,
+      "consumo_dia": 45,
+      "deposito": 400,
+      "gasto_dia": 9,
+      "temporada": [
+        "verano"
+      ],
+      "cosecha": true,
+      "sonido": "motor_cosechadora"
+    }
+  ],
+  "servicios_rurales": [
+    {
+      "id": "clinica_rural",
+      "nombre": "Llevar material al consultorio del pueblo",
+      "horas": 2,
+      "coste": 40,
+      "ciudadania": 1.5,
+      "prestigio": 2,
+      "cada": 3,
+      "ayuda": "Gasas, vendas y medicinas para el consultorio del pueblo.",
+      "hecho": "Llevas gasas, vendas y material de curas al consultorio del pueblo: la enfermera te lo agradece delante de todos."
+    },
+    {
+      "id": "veterinario",
+      "nombre": "Ayudar en la campaña de vacunación del ganado",
+      "horas": 3,
+      "coste": 25,
+      "ciudadania": 1.5,
+      "prestigio": 2,
+      "cada": 4,
+      "ayuda": "Sujetas y registras el ganado mientras el veterinario vacuna.",
+      "hecho": "Pasas la mañana con el veterinario vacunando al ganado del pueblo."
+    },
+    {
+      "id": "comedor_escolar",
+      "nombre": "Donar comida al comedor escolar",
+      "horas": 2,
+      "coste": 60,
+      "ciudadania": 2,
+      "prestigio": 3,
+      "cada": 4,
+      "ayuda": "Compras y llevas comida fresca al colegio del pueblo.",
+      "hecho": "Llevas la compra al comedor escolar: los niños del pueblo comerán caliente esta semana."
+    },
+    {
+      "id": "banco_alimentos",
+      "nombre": "Repartir en el banco de alimentos",
+      "horas": 3,
+      "coste": 0,
+      "ciudadania": 2,
+      "prestigio": 2,
+      "cada": 3,
+      "ayuda": "Clasificas y repartes cajas entre las familias del pueblo.",
+      "hecho": "Pasas la tarde clasificando y repartiendo cajas en el banco de alimentos."
+    },
+    {
+      "id": "bomberos_voluntarios",
+      "nombre": "Hacer guardia con los bomberos voluntarios",
+      "horas": 4,
+      "coste": 0,
+      "ciudadania": 2.5,
+      "prestigio": 3,
+      "cada": 5,
+      "ayuda": "Revisas el camión, las mangueras y el depósito con la cuadrilla del pueblo.",
+      "hecho": "Haces guardia con los bomberos voluntarios: revisáis el camión y las mangueras por si hay un aviso."
+    },
+    {
+      "id": "patrulla_forestal",
+      "nombre": "Salir de patrulla con los guardas forestales",
+      "horas": 4,
+      "coste": 0,
+      "ciudadania": 2,
+      "prestigio": 2,
+      "cada": 5,
+      "ayuda": "Recorres los caminos del monte con los guardas, mirando por el fuego y los furtivos.",
+      "hecho": "Sales de patrulla con los guardas forestales por los caminos del monte."
+    },
+    {
+      "id": "replantar",
+      "nombre": "Replantar árboles en el monte",
+      "horas": 4,
+      "coste": 30,
+      "ciudadania": 2,
+      "prestigio": 3,
+      "cada": 7,
+      "ayuda": "Compras plantones y ayudas a replantar la ladera quemada o talada.",
+      "hecho": "Plantas una fila de árboles jóvenes en la ladera con la cuadrilla del pueblo."
+    },
+    {
+      "id": "invasoras",
+      "nombre": "Quitar plantas invasoras de la ribera",
+      "horas": 3,
+      "coste": 0,
+      "ciudadania": 1.5,
+      "prestigio": 2,
+      "cada": 5,
+      "ayuda": "Arrancas rebrotes y cañaverales invasores para dejar sitio a la vegetación de aquí.",
+      "hecho": "Arrancas plantas invasoras de la ribera y las dejas amontonadas para que se las lleven."
+    },
+    {
+      "id": "escuela_agraria",
+      "nombre": "Dar una clase práctica en la escuela agraria",
+      "horas": 2,
+      "coste": 0,
+      "ciudadania": 1.5,
+      "prestigio": 2,
+      "cada": 6,
+      "ayuda": "Enseñas poda, injerto o cuidado del ganado a los alumnos del pueblo.",
+      "hecho": "Das una clase práctica de poda y cuidado del campo en la escuela agraria."
+    },
+    {
+      "id": "cooperativa_voto",
+      "nombre": "Asistir a la asamblea de la cooperativa",
+      "horas": 2,
+      "coste": 0,
+      "ciudadania": 1,
+      "prestigio": 2,
+      "cada": 7,
+      "ayuda": "Votas las cuentas y los proyectos de riego y almacén de la cooperativa.",
+      "hecho": "Asistes a la asamblea de la cooperativa y votas las cuentas del año."
+    },
+    {
+      "id": "fiesta_cosecha",
+      "nombre": "Ayudar en la fiesta de la cosecha",
+      "horas": 4,
+      "coste": 0,
+      "ciudadania": 2,
+      "prestigio": 3,
+      "cada": 14,
+      "ayuda": "Montas mesas, tiendas y juegos para la fiesta del pueblo.",
+      "hecho": "Ayudas a montar la fiesta de la cosecha: el pueblo entero sale a celebrarlo."
+    },
+    {
+      "id": "biblioteca_movil",
+      "nombre": "Llevar libros en la biblioteca móvil",
+      "horas": 2,
+      "coste": 0,
+      "ciudadania": 1.5,
+      "prestigio": 1,
+      "cada": 7,
+      "ayuda": "Repartes novelas y manuales por las casas y las escuelas del valle.",
+      "hecho": "Repartes libros con la biblioteca móvil por las casas y las escuelas del valle."
+    }
+  ],
+  "ajuste_servicios_rurales": [
+    {
+      "id": "general",
+      "semana_max": 3,
+      "animo": 3,
+      "frases_hoy_ya": [
+        "Hoy ya has echado una mano. Vuelve mañana."
+      ],
+      "frases_semana": [
+        "Esta semana ya has hecho bastante por el pueblo: los vecinos te dicen que descanses, que ya habrá ocasión."
+      ]
+    }
+  ],
+  "emergencias_campo": [
+    {
+      "id": "fuego_monte",
+      "nombre": "un fuego en el monte",
+      "ayuda": "Con la cuadrilla del pueblo y los bomberos, abres cortafuegos con la azada y ayudas a sacar a la gente de las casas de la ladera.",
+      "exito": "Aguantáis la línea del cortafuegos hasta que llegan los bomberos con el camión. Las casas de la ladera se salvan y el pueblo entero lo comenta.",
+      "fallo": "El viento cambia de golpe y el humo os rodea. Sales a la carrera con la garganta abrasada y una quemadura en el brazo.",
+      "estaciones": [
+        "verano"
+      ],
+      "seco": true,
+      "practica": [
+        "bomberos_voluntarios",
+        "patrulla_forestal"
+      ],
+      "sonido": "fuego",
+      "horas": 4,
+      "exito_pct": 55,
+      "ciudadania": 3,
+      "prestigio": 3,
+      "herida": 15
+    },
+    {
+      "id": "crecida",
+      "nombre": "el río que se sale con la lluvia",
+      "ayuda": "El arroyo se ha desbordado: hay que sacar a los vecinos y al ganado de las casas y los corrales de la vega antes de que suba más.",
+      "exito": "Con el agua por las rodillas, ayudas a sacar a una familia y a sus animales de un corral de la vega. Nadie se queda atrás.",
+      "fallo": "La corriente te tira contra una tapia. Te sacan entre dos, magullad[o|a] y empapad[o|a] hasta los huesos.",
+      "lluvia": true,
+      "practica": [
+        "bomberos_voluntarios"
+      ],
+      "sonido": "lluvia",
+      "horas": 3,
+      "exito_pct": 60,
+      "ciudadania": 3,
+      "prestigio": 2,
+      "herida": 12
+    },
+    {
+      "id": "excursionista",
+      "nombre": "un excursionista perdido en la sierra",
+      "ayuda": "Peinas los senderos con los guardas forestales hasta que se haga de noche.",
+      "exito": "Lo encontráis sentado junto a un pino, con un tobillo torcido y mucho frío, y lo bajáis entre todos hasta el pueblo.",
+      "fallo": "Se os echa encima la niebla y hay que volver sin él; lo encuentran al día siguiente. Tú vuelves con un esguince y muy mal cuerpo.",
+      "practica": [
+        "patrulla_forestal"
+      ],
+      "horas": 4,
+      "exito_pct": 55,
+      "ciudadania": 2,
+      "prestigio": 2,
+      "herida": 8
+    },
+    {
+      "id": "fuego_vertedero",
+      "nombre": "un fuego en el vertedero comarcal",
+      "ayuda": "Ayudas a los bomberos con la manguera y a refrescar los alrededores para que no salte al monte.",
+      "exito": "Entre todos ahogáis el fuego del vertedero antes de que llegue a la maleza. Hueles a humo tres días.",
+      "fallo": "Respiras demasiado humo y acabas tosiendo en la ambulancia, con una buena contusión de una caída.",
+      "estaciones": [
+        "verano",
+        "otoño"
+      ],
+      "seco": true,
+      "practica": [
+        "bomberos_voluntarios"
+      ],
+      "sonido": "fuego",
+      "horas": 3,
+      "exito_pct": 65,
+      "ciudadania": 2,
+      "prestigio": 1,
+      "herida": 10
+    },
+    {
+      "id": "arbol_caido",
+      "nombre": "un árbol caído que corta el camino del pueblo",
+      "ayuda": "Tras el viento, un pino grande ha caído sobre el camino. Hay que trocearlo con la motosierra y apartarlo.",
+      "exito": "Troceáis el pino y lo apartáis a la cuneta: el camino del pueblo vuelve a estar abierto antes de la noche.",
+      "fallo": "Un trozo de tronco rueda al cortarlo y te pilla la pierna. Acabas cojeando y con un buen golpe.",
+      "estaciones": [
+        "otoño",
+        "invierno"
+      ],
+      "premio": 60,
+      "sonido": "arbol_cae",
+      "horas": 2,
+      "exito_pct": 75,
+      "ciudadania": 1.5,
+      "prestigio": 1,
+      "herida": 10
+    },
+    {
+      "id": "foco_granja",
+      "nombre": "un foco de enfermedad en una granja vecina",
+      "ayuda": "El veterinario pide manos para cercar la granja, desinfectar y vigilar que no salga ningún animal mientras dura la cuarentena.",
+      "exito": "El foco queda cercado y desinfectado sin llegar a las granjas de alrededor. El veterinario te da las gracias en la cooperativa.",
+      "fallo": "Una vaca asustada rompe la valla y te tira al barro. El cerco queda a medias y tú, con un golpe en las costillas.",
+      "practica": [
+        "veterinario"
+      ],
+      "horas": 3,
+      "exito_pct": 75,
+      "ciudadania": 1.5,
+      "prestigio": 2,
+      "herida": 6
+    }
+  ],
+  "ajuste_emergencias_campo": [
+    {
+      "id": "general",
+      "aviso_pct": 8,
+      "pocas_pct": 40,
+      "practica_pct": 3,
+      "practica_max": 15,
+      "animo_mal": 4,
+      "animo_bien": 4,
+      "frases_aviso": [
+        "La cooperativa del campo pide gente: {emergencia}. Si puedes echar una mano, pásate hoy o mañana."
+      ],
+      "frases_pasado": [
+        "Ya no hace falta: la emergencia del campo se ha resuelto sin ti."
+      ],
+      "sonidos_aviso": [
+        "aviso_emergencia_campo"
+      ]
+    }
+  ],
+  "farmacia_clinica": [
+    {
+      "id": "general",
+      "caduca_dias": 56,
+      "max_cajas": 3,
+      "sueno_velocidad": 0.92,
+      "mezcla_salud": 5,
+      "mezcla_animo": 3,
+      "con_sueno": [
+        "resfriado",
+        "alergia"
+      ],
+      "no_mezclar": [
+        "resfriado+resaca"
+      ],
+      "frases_compra": [
+        "Compras {remedio} para el botiquín por {euros}. Caduca dentro de {dias} días."
+      ],
+      "frases_caducado": [
+        "Se te ha caducado {remedio} del botiquín: lo llevas al punto de recogida de la farmacia."
+      ],
+      "frases_no_hace_falta": [
+        "Ahora no tienes nada que se cure con {remedio}. Las medicinas se toman cuando hacen falta, no por si acaso."
+      ],
+      "frases_ya_hoy": [
+        "Hoy ya has tomado {remedio}. Tomar más no te va a curar antes."
+      ],
+      "frases_sueno": [
+        "Te da un poco de sueño: hoy vas algo más despacio. Mejor no ponerse al volante."
+      ],
+      "frases_mezcla": [
+        "Te sienta mal: {remedio} lleva lo mismo que lo que ya te has tomado hoy. No se deben juntar; mira siempre el prospecto."
       ]
     }
   ]

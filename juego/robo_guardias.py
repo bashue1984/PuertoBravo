@@ -11,6 +11,7 @@ que lo necesite). Funciona también en un servidor en línea: los vigilantes son
 
 Los números y las frases están en los datos (mejoras_foro.json: robo_guardias).
 """
+from . import traje_sigilo_estado as TS
 from .i18n import tr
 import math
 
@@ -37,7 +38,7 @@ class RoboGuardias:
     def robo_reaccionar(self, ms, p):
         """Al coger el objeto de un paso de sigilo: si toca, los vigilantes pasan a ser enemigos que te persiguen. Devuelve
         True si el paso sigue (hay que huir o pelear)."""
-        if not activo(self) or p.get("reaccion") is False or not p.get("objeto") or not ms.get("guardias"):
+        if TS.activo(self) or not activo(self) or p.get("reaccion") is False or not p.get("objeto") or not ms.get("guardias"):
             return False
         from .entidades import Persona          # noqa: F401  (los crea _crear_enemigo)
         clase = p.get("guardias_clase") or (AJ.lista("clase") or ["vigilante"])[0]
@@ -75,7 +76,7 @@ class RoboGuardias:
             self._robo_fin(ms, AJ.frase("frases_ninguno"))
             return
         cerca = min(math.hypot(e.x - x, e.y - y) for e in vivos)
-        if cerca >= AJ("huida_metros"):
+        if TS.activo(self) or cerca >= AJ("huida_metros"):
             for e in vivos:                                      # te han perdido: se vuelven a su puesto, fuera del juego
                 if e in self.personas:
                     self.personas.remove(e)

@@ -2,6 +2,7 @@
 import pygame
 
 from . import ciclo_vida as C, encuentros, espiritu_estado as E, retransmisiones
+from . import emisiones_alienigenas
 from .apoyos_movilidad import numero
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -102,7 +103,9 @@ class EmisorasLocales(Subsistema):
                 for medio in medios:
                     out.append(Opcion(tr("{medio}: {emisora}").format(medio=medio, emisora=self.ficha(e)),
                         lambda ident=e["id"], medio=medio: elegir(ident, medio), ayuda=ayuda()))
-            return out or [Opcion(tr("No hay emisoras de locales en esta época."), ayuda=ayuda())]
+            if not out:
+                out.append(Opcion(tr("No hay emisoras de locales en esta época."), ayuda=ayuda()))
+            return out + self.opciones_aurora(aparato)
         menu = Menu(p.app, tr("Emisoras de locales"), opciones, espiritu=True)
         p.app.abrir(menu)
         return menu
@@ -113,6 +116,9 @@ class EmisorasLocales(Subsistema):
             if self.vigente(contexto, aparato):
                 return self.abrir(aparato)
         return abrir
+
+    def opciones_aurora(self, aparato="movil"):
+        return emisiones_alienigenas.opciones(self.p, aparato)
 
     def opciones_movil(self):
         return [Opcion(tr("Emisoras de locales"), self._abrir_vigente("movil"), ayuda=ayuda())] if self.disponible() else []

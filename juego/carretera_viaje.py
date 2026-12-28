@@ -11,15 +11,19 @@ pide al piloto que pare en la próxima parada; la B pone y quita el freno motor,
 puesto, el piloto lo lleva en las bajadas para no pasarse de velocidad, y si lo cambias tú respeta lo que digas durante ese
 tramo o un rato); la F te aparta al arcén y te bajas a explorar a pie (carretera_a_pie.py; con el piloto, se lo pide);
 Mayúsculas P sube y baja las ventanillas, como en la ciudad (ventanillas.py): bajadas, se oyen más el aire, el camino, el
-tráfico y el campo; la H es la bocina; Intro dice cómo va el viaje; F1 lo explica; Escape abre el menú del viaje (dar la
-vuelta, lo que llevas).
+tráfico y el campo; la H es la bocina; la T, la V y la R, la hora, la salud y la radio
+(carretera_consultas.py); Intro dice cómo va el viaje; F1 lo explica; Escape abre el menú del viaje (dar la vuelta, lo que
+llevas). Lo que hay alrededor, puentes, túneles, pasos a nivel, cruces, lluvia y noche, en carretera_entorno.py.
+
+Como un viaje (carretera_trayecto.py): el mismo camino con el piloto siempre puesto y sin pedales, como en el autobús o el
+taxi; Intro llega ya, con el tiempo y el combustible de lo que falta.
 """
 import math
 import random
 
 import pygame
 
-from . import carretera as C, carretera_a_pie as PIE, combustible, menus_contrabando, mundo as M, tiempo_real, ventanillas as VE
+from . import carretera as C, carretera_a_pie as PIE, carretera_consultas as CON, carretera_entorno as ENT, carretera_trayecto as T, combustible, menus_contrabando, mundo as M, tiempo_real, ventanillas as VE
 from . import vehiculos_electricos as EL
 from .carretera import AJ
 from .formato import euros
@@ -28,11 +32,12 @@ from .i18n import tr
 from .menus import Menu, Opcion
 
 
-def empezar(p, salida, dest, mapa):
-    """Abre el viaje por la carretera de `salida` hasta `dest` (el lugar de llegada en la localidad `mapa`)."""
+def empezar(p, salida, dest, mapa, trayecto=False):
+    """Abre el viaje por la carretera de `salida` hasta `dest` (el lugar de llegada en la localidad `mapa`). Con
+    `trayecto`, como un viaje: el vehículo va solo e Intro llega ya (carretera_trayecto.py)."""
     v = p.j.veh
     km = max(1.0, float(salida.get("km", 20) or 20)) * C.factor_largo(p)
-    viaje = Viaje(p, v, salida, dest, mapa, km)
+    viaje = Viaje(p, v, salida, dest, mapa, km, trayecto=trayecto)
     p.app.abrir(viaje)
     return viaje
 
@@ -40,9 +45,11 @@ def empezar(p, salida, dest, mapa):
 class Viaje:
     """La carretera, kilómetro a kilómetro. Se lleva sola con el piloto automático; tú puedes conducirla entera."""
     pausa_mundo = True
+    botones_mando = CON.BOTONES
+    pedales_mando = CON.PEDALES         # los gatillos y la cruceta, mantenidos (mando.py)
     admite_sueno = True                 # al dormir en un área de descanso, el sueño se cuenta encima (suenos_noche.py)
 
-    def __init__(self, p, v, salida, dest, mapa, km, azar=None):
+    def __init__(self, p, v, salida, dest, mapa, km, azar=None, trayecto=False):
         self.p, self.app, self.v = p, p.app, v
         self.salida, self.dest, self.mapa = salida, dest, mapa
         self.origen = p.mundo
@@ -52,7 +59,11 @@ class Viaje:
         self.km = 0.0
         self.vel = min(30.0, abs(v.vel) * 3.6)
         self.carril = 0
-        self.auto = False
+        self.trayecto = trayecto         # como un viaje: el piloto siempre puesto, sin pedales, e Intro llega ya
+        self.auto = trayecto
+        self.km_aviso = 0.0              # dónde se dijeron por última vez los kilómetros, como un viaje
+        self.cerca_dicho = False
+        self.obligadas = set()           # las paradas en que el piloto ya ha decidido parar solo, como un viaje
         self.rapido = False
         self.freno_motor = False
         self.fm_mano = None              # el freno motor que has puesto o quitado tú con el piloto: {"tramo", "t"}
@@ -79,6 +90,7 @@ class Viaje:
         self.motor = self.rodar = self.ruido = None
         self.aire = self.ambiente = None
         self.amb_de = None
+        self.entorno = ENT.Entorno(self)
         self.km_reten = p.sis.contrabando.km_reten(self.total, self.azar)      # con algo escondido, un retén (contrabando_pesado.py)
 
     # ------------------------------------------------------------------ lo que se dice
@@ -100,10 +112,10 @@ class Viaje:
             return tr("el carril derecho")
         return tr("el carril izquierdo") if c >= n - 1 else tr("el carril central")
 
-    def vel_max(self):
+    def vel_max(self, t=None):
         mo = self.v.modelo
         vmax = float(mo["vel_max"]) * 3.6
-        if self.tramo()["firme"] == "tierra" and not (mo.get("todoterreno") or mo.get("campo") or mo.get("id") == "todoterreno"):
+        if (t or self.tramo())["firme"] == "tierra" and not (mo.get("todoterreno") or mo.get("campo") or mo.get("id") == "todoterreno"):
             vmax *= AJ("firme_factor")
         return max(10.0, vmax)
 
@@ -111,6 +123,8 @@ class Viaje:
         return self.p.sis.carretera.carga_t(self.v)
 
     def estado_txt(self):
+        if self.trayecto:
+            return T.estado_txt(self)
         t = self.tramo()
         partes = [tr("Kilómetro {km} de {total}: faltan {falta} para {destino}.").format(
             km=int(self.km), total=int(round(self.total)), falta=C.km_frase(self.total - self.km), destino=self.mapa.nombre)]
@@ -126,6 +140,7 @@ class Viaje:
         if q is not None:
             partes.append(tr("Próxima parada: {parada}, a {km}.").format(parada=q["nombre"], km=C.km_frase(q["km"] - self.km))
                           + (" " + tr("El piloto parará en ella.") if self.parar_en == self.ruta["paradas"].index(q) else ""))
+        partes.append(self.entorno.estado_txt())
         partes.append(tr("Piloto automático puesto.") if self.auto else tr("Conduces tú."))
         if self.freno_motor:
             partes.append(tr("Freno motor puesto."))
@@ -139,6 +154,8 @@ class Viaje:
         return " ".join(x for x in partes if x)
 
     def ayuda_txt(self):
+        if self.trayecto:
+            return T.ayuda_txt(self)
         return tr("Conduces la carretera hasta {destino}. Flecha arriba acelera y flecha abajo frena; Espacio también frena. Izquierda y derecha cambian de carril: "
                   "el de la derecha es el lento. En las carreteras de un carril, a la izquierda está el contrario: solo para adelantar, y mirando que no venga nadie. "
                   "Un pitido que se acelera avisa de que tienes a alguien delante en tu carril. El Tabulador pone y quita el piloto automático, que lleva la velocidad, "
@@ -147,6 +164,9 @@ class Viaje:
                   "bajadas largas con carga. Con el piloto puesto, él lo lleva en las bajadas; si lo pones o lo quitas tú, respeta lo que digas hasta que acabe "
                   "el tramo. La F te aparta al arcén para bajarte a explorar a pie: por el carril derecho y por debajo de {arcen} por hora, o con el piloto, "
                   "que se aparta solo; Escape te vuelve a subir. Mayúsculas P sube y baja las ventanillas: bajadas, se oyen el aire, el camino y el campo. "
+                  "Si suena la campana de un paso a nivel, para antes de la barrera hasta que pase el tren; en un cruce, para en la línea y sal cuando haya "
+                  "hueco: un pitido grave que se acelera dice lo que queda. La T dice la hora y el día; la V, cómo estás; la R pasa a la emisora siguiente y "
+                  "Mayúsculas R apaga la radio. "
                   "La H es la bocina. Intro dice cómo va el viaje, y Escape abre el menú: seguir, dar la vuelta o lo que llevas.").format(
             destino=self.mapa.nombre, vel=int(AJ("vel_parada")), arcen=int(AJ("arcen_vel")))
 
@@ -165,6 +185,11 @@ class Viaje:
                 c.volumen(0.0)
         self.motor = app.son(v.modelo.get("motor", "motor_coche"), bucle=True, vol=0.4, tono=v.modelo.get("tono", 1.0))
         self.rodar = app.son("rodadura", bucle=True, vol=0.0)
+        if self.trayecto:
+            app.son("crucero_fijar", vol=0.5)
+            self.decir(T.frase_empieza(self), True)
+            self._tramo_nuevo()
+            return
         self.decir(AJ.frase("frases_empieza", carretera=self.ruta["nombre"], destino=self.mapa.nombre, km=C.km_frase(self.total), tramo="")
                    + " " + tr("El Tabulador pone el piloto automático, Intro dice cómo vas y F1 lo explica todo."), True)
         self._tramo_nuevo()
@@ -184,7 +209,7 @@ class Viaje:
 
     def tecla(self, ev):
         k = ev.key
-        if self.hecho:
+        if self.hecho or CON.tecla(self, ev) or (self.trayecto and T.tecla(self, ev)):
             return
         if k == pygame.K_F1:
             self.decir(self.ayuda_txt(), True)
@@ -203,19 +228,22 @@ class Viaje:
         elif k == pygame.K_p:
             self.pedir_parada()
         elif k == pygame.K_b:
-            self.freno_motor = not self.freno_motor
-            self.app.son("marcha", vol=0.4)
-            texto = tr("Freno motor puesto: frena sin calentar los frenos cuando no aceleras.") if self.freno_motor else tr("Freno motor quitado.")
-            if self.auto:
-                self.fm_mano = {"tramo": self.tramo_i, "t": AJ("piloto_respeta_s")}
-                texto += " " + AJ.frase("frases_fm_respeta")
-            self.decir(texto, True)
+            self.cambiar_freno_motor()
         elif k == pygame.K_f:
             self.pedir_arcen()
         elif k == pygame.K_h:
             self.app.son(self.v.modelo.get("claxon") or "claxon", vol=0.7)
         elif k == pygame.K_ESCAPE:
             menu_del_viaje(self)
+
+    def cambiar_freno_motor(self):
+        self.freno_motor = not self.freno_motor
+        self.app.son("marcha", vol=0.4)
+        texto = tr("Freno motor puesto: frena sin calentar los frenos cuando no aceleras.") if self.freno_motor else tr("Freno motor quitado.")
+        if self.auto:
+            self.fm_mano = {"tramo": self.tramo_i, "t": AJ("piloto_respeta_s")}
+            texto += " " + AJ.frase("frases_fm_respeta")
+        self.decir(texto, True)
 
     def alternar_auto(self, forzar=None):
         self.auto = (not self.auto) if forzar is None else forzar
@@ -232,6 +260,11 @@ class Viaje:
         if not PIE.puede(self.p):
             self.app.son("error", vol=0.5)
             self.decir(PIE.AJP.frase("frases_sin"), True)
+            return False
+        sitio = self.entorno.sin_arcen()
+        if sitio is not None and not self.arcen:
+            self.app.son("error", vol=0.5)
+            self.decir(ENT.AJE.frase("frases_sin_arcen", nombre=sitio["nombre"]), True)
             return False
         if self.auto:
             self.arcen = not self.arcen
@@ -336,8 +369,10 @@ class Viaje:
         p, v = self.p, self.v
         t = self.tramo()
         teclas = self.app.teclas
-        sube = pygame.K_UP in teclas
-        frena = pygame.K_DOWN in teclas or pygame.K_SPACE in teclas
+        sube = pygame.K_UP in teclas and not self.trayecto
+        frena = (pygame.K_DOWN in teclas or pygame.K_SPACE in teclas) and not self.trayecto
+        if self.trayecto:
+            self.auto = True
         if self.auto and (sube or frena):
             self.alternar_auto(False)
         if self.auto:
@@ -345,6 +380,8 @@ class Viaje:
         if self.fm_mano is not None:
             self.fm_mano["t"] -= dt
         factor = AJ("acelerado") if self.rapido and self.auto and not self._algo_pasa() else 1.0
+        if self.trayecto:
+            factor *= T.ritmo(self)
         sdt = dt * tiempo_real.compresion(self.app.cfg, AJ("compresion")) * factor      # con los viajes reales, a escala real
         self.t_mundo += sdt
         # ---- la velocidad: el motor, los frenos, la cuesta y lo que pesa
@@ -352,7 +389,7 @@ class Viaje:
         carga = self.carga()
         vmax = self.vel_max()
         acel = AJ("acel_base") * float(v.modelo["acel"]) * 3.6 * fp
-        freno = AJ("freno_base") * float(v.modelo["freno"]) * 3.6 * fp
+        freno = AJ("freno_base") * float(v.modelo["freno"]) * 3.6 * fp * self.entorno.factor_mojado()
         if self.calor >= 100:
             freno *= AJ("calor_fatiga")
         a = 0.0
@@ -386,6 +423,8 @@ class Viaje:
             return
         if self.tramo_i != self.ruta["tramos"].index(self.tramo()):
             self._tramo_nuevo()
+        if self.trayecto:
+            T.al_avanzar(self)
         self._paradas()
         if self.en_parada is None and not self.hecho and self.km_reten is not None and self.km >= self.km_reten:
             self.km_reten = None
@@ -396,12 +435,13 @@ class Viaje:
             self.bajarse()
             return
         self._sonidos(dt, t)
+        self.entorno.actualizar(dt, t)
         if self.km >= self.total:
             self._llegar()
 
     def _algo_pasa(self):
         """Algo cerca que pide ir a su ritmo: un suceso, una parada o tráfico muy cerca."""
-        if self.suceso and self.suceso["km"] - self.km < 0.6:
+        if self.suceso and self.suceso["km"] - self.km < 0.6 or self.entorno.pide_ritmo():
             return True
         q = self.proxima_parada()
         if q is not None and q["km"] - self.km < AJ("aviso_cerca") * 1.2:
@@ -414,7 +454,7 @@ class Viaje:
         delante = self._delante()
         if delante is not None:
             gap = delante["km"] - self.km
-            if gap < 0.15 and delante["vel"] < objetivo - 5:
+            if gap < 0.15 / self.entorno.factor_mojado() and delante["vel"] < objetivo - 5:      # en mojado, con más distancia
                 if t["carriles"] > 1 and self.carril < t["carriles"] - 1 and self.libre(self.carril + 1) and not self.arcen:
                     self.cambiar_carril(1, callar=True)
                 else:
@@ -442,6 +482,7 @@ class Viaje:
             if self.carril > 0:
                 self.cambiar_carril(-1, callar=True)
             objetivo = 0.0
+        objetivo = self.entorno.objetivo(objetivo)               # un paso a nivel cerrado o un cruce
         return self._piloto_freno_motor(t, objetivo)
 
     def _piloto_freno_motor(self, t, objetivo):
@@ -508,7 +549,7 @@ class Viaje:
         for o in self.trafico:
             o["km"] += o["vel"] / 3600.0 * sdt
         self.trafico = [o for o in self.trafico if -0.3 < o["km"] - self.km < 1.5 and o["carril"] < max(1, t["carriles"])]
-        if densidad > 0 and len(self.trafico) < densidad * 1.2 and self.azar.random() < 0.02 * densidad:
+        if densidad > 0 and self.entorno.delante() is None and len(self.trafico) < densidad * 1.2 and self.azar.random() < 0.02 * densidad:
             camion = self.azar.random() * 100 < t["camiones"]
             carril = self.azar.randrange(max(1, t["carriles"]))
             if camion and t["carriles"] > 1:
@@ -536,14 +577,17 @@ class Viaje:
 
     def _contrario(self, sdt, t):
         """En las carreteras de un carril, si vas por el contrario, viene gente de frente."""
-        if t["carriles"] > 1 or t["contrario"] <= 0:
+        factor = ENT.factor_frente(self.p)
+        if t["carriles"] > 1 or t["contrario"] <= 0 or factor <= 0:
             self.frente = None
             return
         f = self.frente
-        if f is None and self.azar.random() < 0.004 * t["contrario"] * max(0.2, C.factor_trafico(self.p)) * (sdt * 10):
+        libre = f is None and self.entorno.delante() is None     # con las barreras bajadas o un cruce delante, nadie viene
+        if libre and self.azar.random() < 0.004 * t["contrario"] * factor * max(0.2, C.factor_trafico(self.p)) * (sdt * 10):
             camion = self.azar.random() * 100 < t["camiones"]
-            self.frente = f = {"km": self.km + self.azar.uniform(0.4, 0.9), "dicho": False, "vel": self.azar.uniform(60, t["limite"]),
-                               "que": self.azar.choice(AJ.lista("nombres_trafico_camion" if camion else "nombres_trafico_coche"))}
+            que, motor, tono = self.entorno.quien_viene(camion)
+            self.frente = f = {"km": self.km + self.azar.uniform(0.4, 0.9), "dicho": False, "vel": self.azar.uniform(60, max(60, t["limite"])),
+                               "que": que, "motor": motor, "tono": tono}
         if f is None:
             return
         f["km"] -= f["vel"] / 3600.0 * sdt
@@ -575,17 +619,22 @@ class Viaje:
 
     def _sucesos(self, t):
         s = self.suceso
-        if s is None and self.km_suceso is not None and self.km >= self.km_suceso - AJ("suceso_aviso") and self.km_suceso < self.total - 0.5:
+        aviso = max(AJ("suceso_aviso"), self.entorno.aviso_km(ENT.AJE("suceso_reaccion_s"), 15.0, 1.2))      # más lejos cuanto más cuesta frenar
+        if (s is None and self.km_suceso is not None and self.km >= self.km_suceso - aviso and self.km_suceso < self.total - 0.5
+                and not self.entorno.pide_ritmo()):
             cand = [x for x in C.sucesos(self.p.datos) if x.get("firme") in ("", None, t["firme"]) and (x["tipo"] != "obras" or t["carriles"] > 1)]
             self.km_suceso = self._siguiente_suceso(self.km + 1.0)
             if cand:
                 x = self.azar.choices(cand, weights=[max(0.01, C._num(c.get("peso"), 1)) for c in cand])[0]
-                km = self.km + AJ("suceso_aviso")
-                s = {"tipo": x["tipo"], "km": km, "hasta": km + 0.5, "dicho": False, "vel": C._num(x.get("velocidad"), 20),
+                km = self.km + aviso
+                vel = C._num(x.get("velocidad"), 20)
+                if x["tipo"] == "animal" and t["firme"] != "tierra":      # en asfalto, frenar hasta una parte del límite: no se pasa de 120 a 30
+                    vel = max(vel, 5 * round(t["limite"] * AJ("suceso_asfalto_pct") / 500.0))
+                s = {"tipo": x["tipo"], "km": km, "hasta": km + 0.5, "dicho": False, "vel": vel,
                      "carril": (t["carriles"] - 1) if x.get("carril") == "izquierdo" else 0}
                 self.suceso = s
                 self.app.son("alarma_cabina" if x["tipo"] == "animal" else "rampa_aviso", vol=0.5)
-                self.decir(str(x.get("texto") or "").replace("{metros}", M.metros(AJ("suceso_aviso") * 1000)).replace("{vel}", str(int(s["vel"]))), True)
+                self.decir(str(x.get("texto") or "").replace("{metros}", M.metros(round(aviso * 100) * 10)).replace("{vel}", str(int(s["vel"]))), True)
         if s is None:
             return
         if self.km >= s["km"] and not s["dicho"]:
@@ -662,7 +711,7 @@ class Viaje:
                 self.decir(AJ.frase("frases_parada_lejos", parada=C.mayus(q["nombre"]), km=C.km_frase(gap)) + extra)
             if gap < AJ("aviso_cerca") and (i, "cerca") not in self.avisos and gap > 0:
                 self.avisos.add((i, "cerca"))
-                self.decir(AJ.frase("frases_parada_cerca", parada=C.mayus(q["nombre"]), vel=int(AJ("vel_parada"))))
+                self.decir(T.parada_cerca(self, i, q) if self.trayecto else AJ.frase("frases_parada_cerca", parada=C.mayus(q["nombre"]), vel=int(AJ("vel_parada"))))
             if abs(gap) <= AJ("ventana_parada") and self.carril == 0 and self.vel <= AJ("vel_parada") and (self.parar_en == i or not self.auto):
                 self.parada_sig = i + 1
                 return self._entrar(i)
@@ -677,13 +726,13 @@ class Viaje:
                 continue
             break
 
-    def _entrar(self, i):
+    def _entrar(self, i, antes=None):
         q = self.ruta["paradas"][i]
         self.en_parada = i
         self.parar_en = None
         self.vel = 0.0
         self.app.son("freno_aire" if C.es_trailer(self.v) else "frenazo", vol=0.5)
-        menu_parada(self, q)
+        return menu_parada(self, q, antes)
 
     def salir_parada(self):
         self.en_parada = None
@@ -737,6 +786,7 @@ class Viaje:
             self.ambiente.volumen(AJ("vent_ambiente") if abiertas else AJ("ambiente_cerrado"))
 
     def callar_fuera(self):
+        self.entorno.callar()
         for c in (self.aire, self.ambiente):
             if c is not None:
                 c.parar()
@@ -798,11 +848,34 @@ def menu_del_viaje(viaje):
         app.cerrar(m)
         viaje.dar_la_vuelta()
 
-    ops = [Opcion(tr("Seguir conduciendo"), cerrar, ayuda=tr("Vuelves a la carretera. También con Escape.")),
-           Opcion(lambda: viaje.estado_txt(), ayuda=tr("Cómo va el viaje. Intro lo vuelve a leer.")),
-           Opcion(tr("Cómo se conduce la carretera"), lambda: app.decir(viaje.ayuda_txt(), True), ayuda=tr("Las teclas del viaje.")),
-           Opcion(tr("Dar la vuelta y volver a {origen}").format(origen=viaje.origen.nombre), vuelta,
-                  ayuda=tr("Cambias de sentido y vuelves al principio de la carretera. El tiempo que llevas se pierde dos veces."))]
+    def volante(soltar):
+        def f():
+            app.cerrar(m)
+            (T.soltar_volante if soltar else T.tomar_volante)(viaje)
+        return f
+
+    def ya():
+        app.cerrar(m)
+        T.llegar_ya(viaje)
+
+    if viaje.trayecto:
+        ops = [Opcion(tr("Seguir el viaje"), cerrar, ayuda=tr("Vuelves a la carretera. También con Escape.")),
+               Opcion(lambda: viaje.estado_txt(), ayuda=tr("Cómo va el viaje: los kilómetros, el tiempo que queda y la próxima parada.")),
+               Opcion(tr("Llegar ya a {destino}").format(destino=viaje.mapa.nombre), ya,
+                      ayuda=tr("Como Intro en el viaje: llegas ya, con el tiempo y el combustible de lo que falta. Con la policía buscándote no se puede, "
+                               "y una báscula abierta con el tráiler cargado o un retén te paran antes.")),
+               Opcion(tr("Tomar el volante y conducir tú"), volante(False),
+                      ayuda=tr("Sigues conduciendo tú desde aquí, con el piloto automático puesto: las flechas conducen y el Tabulador lo quita.")),
+               Opcion(tr("Las teclas del viaje"), lambda: app.decir(viaje.ayuda_txt(), True), ayuda=tr("Lo mismo que F1 en el viaje."))]
+    else:
+        ops = [Opcion(tr("Seguir conduciendo"), cerrar, ayuda=tr("Vuelves a la carretera. También con Escape.")),
+               Opcion(lambda: viaje.estado_txt(), ayuda=tr("Cómo va el viaje. Intro lo vuelve a leer.")),
+               Opcion(tr("Cómo se conduce la carretera"), lambda: app.decir(viaje.ayuda_txt(), True), ayuda=tr("Las teclas del viaje.")),
+               Opcion(tr("Soltar el volante y seguir como un viaje"), volante(True),
+                      ayuda=tr("El vehículo te lleva solo, como en el autobús o el taxi, e Intro llega ya con el tiempo y el combustible de lo que falta."))]
+    ops.append(Opcion(tr("Dar la vuelta y volver a {origen}").format(origen=viaje.origen.nombre), vuelta,
+                      ayuda=tr("Cambias de sentido y vuelves al principio de la carretera. El tiempo que llevas se pierde dos veces.")))
+    ops[-1:-1] = CON.opciones_menu(viaje)
     if p.sis.carretera.encargo():
         ops.insert(2, Opcion(lambda: p.sis.carretera.encargo_txt(), ayuda=tr("Lo que llevas en el tráiler.")))
     if p.sis.contrabando.alijo():
@@ -811,7 +884,7 @@ def menu_del_viaje(viaje):
     app.abrir(m)
 
 
-def menu_parada(viaje, q):
+def menu_parada(viaje, q, antes=None):
     """Lo que se hace en cada parada de la carretera, según su tipo."""
     app, p, v = viaje.app, viaje.p, viaje.v
     car = p.sis.carretera
@@ -902,5 +975,6 @@ def menu_parada(viaje, q):
     ops.append(Opcion(tr("Seguir el viaje"), seguir, ayuda=tr("Vuelves a la carretera por el carril derecho.")))
     m = Menu(app, lambda: tr("{parada}. Tienes {dinero} euros").format(parada=C.mayus(q["nombre"]), dinero=p.j.dinero), ops, al_cerrar=al_salir,
              intro=AJ.frase("frases_parada_entras", parada=q["nombre"]))
+    m.antes = antes
     app.abrir(m)
     return m

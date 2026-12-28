@@ -64,7 +64,7 @@ class JornadaArea:
         p = self.p
         return (not self.cerrada and p.app.partida is p and p.j is self.jugador
                 and N.cuerpo_actual(p) == self.cuerpo and p.mundo is self.mundo
-                and not E.observador(p) and C.edad(p) >= 18 and not p.j.estrellas
+                and not E.observador(p) and C.edad(p) >= 18 and (not p.j.estrellas or p.truco("trabajar_buscado"))
                 and N.presente(p, self.l) and es_oficio(p, self.o)
                 and p.sis.oficios.vale(self.o) and not p.sis.oficios.motivo(self.o)
                 and p.sis.oficios.registro(self.o) is self.registro and self.registro == self.previo)

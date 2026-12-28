@@ -9,6 +9,7 @@ import math
 import uuid
 
 from .i18n import tr
+from . import retransmisiones
 
 
 def local(p):
@@ -89,7 +90,7 @@ def objetivo_remoto(p):
 def en_escena(p):
     a = _actual(p)
     return bool(a and a[1]['seguimiento_mapa'] == p.mundo.id
-                and getattr(p, '_combate_interior', None) is None)
+                and getattr(p, '_combate_interior', None) is None and not retransmisiones.bajo_techo(p))
 
 
 def sonar_paso(p, o):

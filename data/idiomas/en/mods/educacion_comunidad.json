@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "Pagas {pago} de tus estudios. Deuda pendiente: {saldo}.": "You repay {pago} towards your studies. You still owe {saldo}.",
+    "Deuda por estudios de infancia: {saldo}": "Childhood education debt: {saldo}",
+    "No llevas dinero para pagar tus estudios.": "You have no cash on hand to repay your education debt.",
+    "El dinero que te falte para estudiar durante la infancia queda a deber sin intereses. Se descuenta de tus premios, ganancias y nóminas, incluido el dinero de los trucos. Intro paga ahora con el efectivo disponible.": "Any shortfall in childhood course fees becomes an interest-free loan. Prizes, earnings, wages and money cheats repay it automatically. Press Enter to pay now with the cash you have.",
+    "Aún no tienes el prestigio necesario para las carreras seleccionadas.": "You don’t yet have enough standing for your chosen degrees.",
+    "Todas las carreras pendientes: {estado}": "All remaining degrees: {estado}",
+    "Marca o desmarca todas las carreras. Terminar turno te matricula en cada carrera disponible, conserva tus progresos y sigue con otra al graduarte. Si falta dinero, la escuela te presta la diferencia sin intereses.": "Select or clear all degrees. End turn enrols you in each available degree, keeps your progress and starts the next one when you graduate. If you’re short of cash, the school lends you the difference interest-free.",
+    "Terminar turno paga {precio} por asignatura, asiste a clase, guarda los apuntes, aprueba los exámenes con un diez y te gradúa. Si falta dinero, lo pagas al ganar más.": "End turn pays {precio} per subject, attends classes, saves notes, passes exams with full marks and takes you through graduation. If you’re short of cash, you repay the difference as you earn.",
+    "Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.": "End turn alternates your selected courses until you reach level ten, even while you study another degree. Each lesson takes four hours and costs {precio}.",
+    "Elige una carrera o marca varias en Acciones automáticas. Puedes pedir una beca. Si te falta efectivo para estudiar, devuelves la diferencia sin intereses con tus ganancias.": "Choose a degree or select several under Automatic activities. You can apply for a scholarship. If you’re short of cash, you repay the difference from your earnings without interest."
+  }
+}

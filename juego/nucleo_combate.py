@@ -6,7 +6,7 @@ import math
 import random
 
 from . import nucleo_estado as NE
-from .trucos_ajustes import AJ
+from .trucos_ajustes import AJ, umbral_espiritu
 from .entidades import Persona
 from .estado_infancia import activa as infancia_activa
 
@@ -63,7 +63,7 @@ def golpe(p, autor, victima, dano):
         return 0.0 if NE.unidos(p, autor, victima) else dano
     enemigo = hostil(p, autor, victima)
     if (enemigo and NE.compartido(p, autor, "espiritu_letal")
-            and p.truco_espiritu() >= AJ("espiritu_max")):
+            and p.truco_espiritu() >= umbral_espiritu()):
         return max(dano, getattr(victima, "salud", 0) + 1)
     return dano
 
@@ -155,20 +155,30 @@ def antes_dano(p, autor, victima):
         robar(p, autor, victima)
 
 
+def contacto(p, defensor, q):
+    """Un contacto real, con autor, botín y defensas del núcleo."""
+    d = _dependencias()
+    if (q is not defensor and not q.muerto
+            and math.dist(d.A.posicion(p, defensor), d.A.posicion(p, q)) <= AJ("contacto_metros")
+            and hostil(p, defensor, q)):
+        robar(p, defensor, q)
+        p.herir_por_otro(q, max(1., q.salud + 1.), defensor)
+        return True
+    return False
+
+
 def contactos(p, dt):
     d = _dependencias()
     if dt <= 0 or not NE.local(p):
         return
     actores = list(d.N.actores(p))
     for defensor in actores:
-        if not combatiente(p, defensor) or not NE.compartido(p, defensor, "eliminar_al_contacto"):
+        # Estas escoltas solo intervienen por encargo y contra un agresor comprobado.
+        if (getattr(defensor, "_aliado_alienigena", None) or not combatiente(p, defensor)
+                or not NE.compartido(p, defensor, "eliminar_al_contacto")):
             continue
         for q in actores:
-            if (q is not defensor and not q.muerto
-                    and math.dist(d.A.posicion(p, defensor), d.A.posicion(p, q)) <= AJ("contacto_metros")
-                    and hostil(p, defensor, q)):
-                robar(p, defensor, q)
-                p.herir_por_otro(q, max(1., q.salud + 1.), defensor)
+            contacto(p, defensor, q)
 
 
 def vehiculo(p, v, opcion="vehiculo_indestructible"):

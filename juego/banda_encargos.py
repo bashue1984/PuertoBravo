@@ -18,6 +18,7 @@ mandas se sienten desplazados». Solo sin conexión, como el resto de tu banda d
 p.sis.banda_encargos; lo que guarda, en j.banda_encargos (estado_evolucion.py). Los números, las frases y los encargos
 están en data/datos/foro_banda.json (secciones banda_encargos y encargos_banda), en el editor de mods.
 """
+from . import pacifismo
 import random
 
 from . import contenido, gente
@@ -218,6 +219,8 @@ class BandaEncargos(Subsistema):
         p = self.p
         if not self.activo():
             return False, tr("Los encargos están apagados en Opciones, o no tienes banda.")
+        if not e.get("fachada") and pacifismo.activo(p):
+            return False, tr(pacifismo.MOTIVO)
         if len(self.fuera()) >= AJ.entero("fuera_max"):
             return False, tr("Ya tienes a {n} de los tuyos fuera de encargo: espera a que vuelva alguien.").format(n=len(self.fuera()))
         if f not in self.libres():
@@ -276,6 +279,8 @@ class BandaEncargos(Subsistema):
         if f is None or e is None:
             return ""
         self._soltar(x)
+        if not e.get("fachada") and pacifismo.activo(p):
+            return ""
         arg = str(x.get("arg", "") or "")
         kw = {"n": f["n"], "o": _o(f), "encargo": self.nombre_encargo(e, arg), "banda": arg}
         sid = str(f["id"])

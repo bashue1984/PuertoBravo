@@ -2,6 +2,8 @@
 from collections import deque
 import math
 
+from . import pacifismo
+
 OPTION = "minas"
 TELEPORT = "minas_teletransporte"
 ATTACH = "minas_vehiculos"
@@ -154,6 +156,8 @@ def _blocked(p, es, en):
 def attack(p, a):
     if a.get("truco") != "mina":
         return False
+    if pacifismo.avisar(p):
+        return True
     if not enabled(p):
         return _blocked(p, "Activa las minas en una partida local.", "Enable mines in a local game.")
     if p.j.veh and not p.truco("armas_desde_vehiculo"):
@@ -191,12 +195,14 @@ def attack(p, a):
            "blame": bool(mine_observed(p, x, y, alt=z)),
            "carrier": _carrier_token(p, carrier) if carrier else None, "defensa_uso": defensa,
            "alcance": alcance_impacto(p, jugador=True)}
+    if a.get("sonido_explosion"):
+        row["arma"] = a["id"]
     if carrier is not None:
         row["fuse_at"] = state["clock"] + ATTACHED_FUSE_SECONDS
     state["mines"][row["id"]] = row
     _index(state, row)
     p.j.t_ataque = a["cadencia"]
-    p.son("mina_colocar", xy=(x, y), ref=4, maxd=40)
+    p.son(a.get("sonido", "mina_colocar"), xy=(x, y), ref=4, maxd=40)
     if row["blame"] and not defensa:
         p.delito(3, _text("poner una mina", "placing a mine"))
     p.decir(_text("Mina adherida al vehículo. Explotará en cinco segundos de simulación.",
@@ -381,7 +387,7 @@ def _detonate(p, state, ident, target=None, contact=None, crossed=None):
     if target is not None:
         punto = target.x, target.y, altitude(p, target)
     explosion_mina(p, punto, row["blame"], row.get("defensa_uso", False), crossed=crossed,
-                   alcance=row.get("alcance") is True, carrier=carrier)
+                   alcance=row.get("alcance") is True, carrier=carrier, arma=row.get("arma"))
     return True
 
 
@@ -573,6 +579,8 @@ def load(p, saved):
             clean = dict(zip(("x", "y", "z", "placed_at", "land_at", "arm_at"), values))
             clean.update(id=row["id"], blame=row.get("blame") is True, carrier=token,
                          defensa_uso=row.get("defensa_uso") is True, alcance=row.get("alcance") is True)
+            if isinstance(row.get("arma"), str) and p.armas_d.get(row["arma"], {}).get("truco") == "mina":
+                clean["arma"] = row["arma"]
             if token:
                 # Legacy attached mines had contact sensors, not a saved fuse.
                 # Give those saves the full escape interval on first migration.

@@ -31,17 +31,38 @@ y se añade el módulo a MODULOS, aquí abajo, para que la partida lo cargue.
 
 # Los módulos que traen subsistemas: la partida los importa al empezar, y cada uno se apunta con @registrar.
 MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano", "muelle_gente", "esquiva",
-           "joyas_puestas", "arsenal_banda", "taller_modelos", "ascensos", "avisos_juego", "apagones", "sedes_banda", "seguridad_privada",
-           "habilidades_mas", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "mundo_abierto", "novatos", "banda_heridos", "ninera", "ropa_hijos", "clientela", "afluencia", "negocios_mas", "banda_negocios", "banda_viva", "banda_tareas", "banda_encargos", "proteccion_vecinos", "banda_romance", "banda_chofer", "salud", "movil_vivo", "fiestas_mas", "carnes", "oficios_jugados", "deportes", "metas", "alquileres", "familia_prota", "vigia", "reglas", "robo_casas", "bajos_fondos", "tratos_hampa", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas", "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "noqueo",
-           "calle_ausencia", "agente_servicio", "policia_equipo", "carretera", "contrabando_pesado", "parque_rampas", "contenido_red",
+           "joyas_puestas", "arsenal_banda", "taller_modelos", "ascensos", "avisos_juego", "apagones", "sedes_banda", "seguridad_privada", "instituto",
+           "habilidades_mas", "mascotas_mas", "desgaste", "mercado_vivo", "negocios_vida", "mundo_abierto", "novatos", "vehiculo_puerta", "banda_heridos", "ninera", "ropa_hijos", "clientela", "afluencia", "negocios_mas", "banda_negocios", "banda_viva", "banda_tareas", "banda_encargos", "proteccion_vecinos", "banda_romance", "banda_chofer", "salud", "movil_vivo", "fiestas_mas", "carnes", "oficios_jugados", "deportes", "metas", "alquileres", "familia_prota", "vigia", "reglas", "robo_casas", "bajos_fondos", "tratos_hampa", "heridas", "combate_mas", "vehiculos_mas", "negocios_vivos", "pesca_mas", "acuicultura", "conservera", "bosque", "silvicultura", "litoral", "criptas", "ring_calle", "ciudad_mas", "vida_mas", "mundo_vida", "sonido_mas", "historia_mas", "adultos_ciudad", "noqueo",
+           "calle_ausencia", "agente_servicio", "policia_equipo", "patrulla_ordenes", "academia_policia", "policia_dureza", "carretera", "contrabando_pesado", "parque_rampas", "contenido_red",
            "suenos_noche", "voluntad", "tiempo_real", "palmares", "clasif_partida", "llamar_encargado", "torre",
            "coche_funebre", "sepulturero", "carpinteria_ataudes", "funeraria_propia", "mercado_precios", "alcaldia_red",
            "arsenal_red", "golpes_red", "jurisdiccion", "marli",
-           "plantilla_oficina", "licitaciones", "charla_pasajeros", "puesto_mercado",
+           "plantilla_oficina", "licitaciones", "charla_pasajeros", "puesto_mercado", "turnos_hosteleria", "taxi_alquilado",
            "emergencias", "juicios_orales", "informante", "vida_civica", "estilos", "gestion_locales", "produccion_legal",
-           "adicciones_pareja", "pareja_complice", "conocidos_mas", "padrinos",
-           "radio_propia", "naturaleza", "casa_encargo", "coaliciones", "asociacion_bandas",
-           "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "posesion", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa", "nucleo", "nucleo_regalos", "interiores_fisicos", "premisas_epocas", "viaje_poseido", "amistad_infancia", "rutinas_vehiculos", "herencias_hogares", "vuelos_npc", "sobrenatural", "cabildos", "veteranos_campanas")
+           "adicciones_pareja", "pareja_complice", "conocidos_mas", "padrinos", "pareja_altibajos", "pareja_banda",
+           "radio_propia", "naturaleza", "casa_encargo", "coaliciones", "asociacion_bandas", "banda_ajena", "prestigio_vivo", "grada", "sucesos_entorno",
+           "periodismo", "furgon_blindado", "sucesos_volante", "agresion_social", "policia_pruebas", "patrulla_operacion",
+           "embarazo_imprevisto", "amistades", "agronomia", "sanidad_cultivos", "huerto", "agroindustria", "registro_productos", "certificacion_campo", "agua_campo", "despensa_campo", "encargos_caza", "rastreo_caza", "caza_mayor", "caza_furtiva",
+           "ganaderia", "ganado_aprovecha", "apicultura", "riesgos_campo", "campo_vida", "campo_conflictos", "campo_crimen",
+           "maquinaria_campo", "servicios_rurales", "emergencias_campo",      # la maquinaria de la granja; el voluntariado y las emergencias del pueblo
+           "sucesos_fases", "acciones_lugar",      # lo que dura varios días, y las acciones de los sitios escritas en los datos
+           "farmacia_clinica",      # el botiquín y las medicinas, encima de la salud
+           "peinado", "ropa_usada", "plazos_fijos",      # peinarse, y la ropa gastada: renovarla, arreglarla, tirarla o donarla
+           "dinero_movimientos",      # los últimos movimientos de tu dinero
+           "avisar", "por_contestar", "donde_tengo",      # los niveles de los avisos del móvil, lo que espera tu respuesta y dónde tienes cada cosa
+           "encargos_red",      # los encargos con depósito entre jugadores de un servidor
+           "huida_agua", "asaltos", "mascaras", "captura",      # huir a nado, los asaltos a casas y comercios, taparse la cara y que te secuestre una banda
+           "cesta_ropa", "casa_limpia", "patio_casa", "puerta_sucio", "ventanilla_comida",      # la cesta de la ropa, limpiar la casa, su patio, ir con mala pinta y la comida desde el coche
+           "fin_cita", "vida_en_casa", "prision_fuera",      # cómo acaba una cita, la vida en casa con los hijos y lo tuyo mientras estás en la cárcel
+           "casa_hijos",      # la casa que les das a tus hijos mayores
+           "avisos_voz",      # hablar menos y decir antes lo que importa
+           "descarga_obra",      # descargar los materiales en tu obra con la X
+           "proteccion_piezas",      # chalecos, cascos y protecciones de brazos y de piernas: comprarlos, repararlos y llevarlos
+           "aviso_pendientes", "fijar_filtro", "helicoptero_ataque", "cielo_ambiente", "nombres_gente", "gente_conocida", "ambiente_barrios",      # la calle, la policía y el cielo
+           "aspecto_vehiculos",      # cómo son los vehículos por fuera, y tu descripción de los tuyos
+           "alarma_golpes",      # cuánto tarda la policía en un atraco y cuánto botín hay
+           "infancia", "infancia_compras", "cuidados_mayores", "comercio_local", "reparto_leche", "trapero", "progreso_protegido", "doble_jugador", "espiritu", "espiritu_acciones", "posesion", "historica", "patrimonio", "salud_social", "bienestar", "terapia", "apoyos_movilidad", "ocio_instalaciones", "servicios_mayores", "emisoras_locales", "produccion_sustancias", "patrimonio_epocas", "vehiculos_epocas", "comida_peligrosa", "nucleo", "nucleo_regalos", "interiores_fisicos", "premisas_epocas", "viaje_poseido", "amistad_infancia", "rutinas_vehiculos", "herencias_hogares", "vuelos_npc", "sobrenatural", "cabildos", "veteranos_campanas",
+           "socorro")
 
 _CLASES = []
 

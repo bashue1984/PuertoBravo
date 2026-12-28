@@ -21,6 +21,9 @@ from . import registro
 VALORES = ("auto", "si", "no")
 # Las pistas de SDL que apagan las vías nuevas de buscar mandos.
 PISTAS = {"SDL_JOYSTICK_WGI": "0", "SDL_JOYSTICK_RAWINPUT": "0", "SDL_JOYSTICK_HIDAPI": "0"}
+# Sin cable, los mandos de PlayStation se abren en un modo reducido que no manda el botón del micrófono (el «misc» de
+# mando.py) ni deja vibrar. Con estas pistas, SDL les pide el modo completo, el mismo que por cable.
+PISTAS_PS = ("SDL_JOYSTICK_HIDAPI_PS4_RUMBLE", "SDL_JOYSTICK_HIDAPI_PS5_RUMBLE")
 
 
 def fallo_al_leer(ruta_sesion):
@@ -71,7 +74,10 @@ def aplicar(cfg):
     if usar:
         for k, v in PISTAS.items():
             os.environ[k] = v
-    registro.info("arranque", "Teclado y mando", modo_compatible="sí" if usar else "no", puesto_solo=nuevo)
+    completo = bool(cfg["mando_ps_completo"])
+    for k in PISTAS_PS:
+        os.environ[k] = "1" if completo else "0"
+    registro.info("arranque", "Teclado y mando", mando_ps="completo" if completo else "reducido", modo_compatible="sí" if usar else "no", puesto_solo=nuevo)
     return nuevo
 
 

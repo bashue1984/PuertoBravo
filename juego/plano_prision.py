@@ -12,6 +12,7 @@ def _zona(ident, accion, nombre, x, y):
 
 def puntos():
     return [
+        _zona("taquilla", "taquilla", tr("Taquilla de herramientas"), 66, 46),
         _zona("principal", "puerta", tr("Puerta principal, al sur de las celdas"), 50, 36),
         _zona("oeste", "cancela", tr("Cancela exterior oeste"), 40, 32),
         _zona("este", "cancela", tr("Cancela exterior este"), 60, 32),

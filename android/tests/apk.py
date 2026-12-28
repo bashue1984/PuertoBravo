@@ -12,6 +12,8 @@ with ZipFile(apk) as z:
     for abi in ("arm64-v8a", "x86_64"):
         assert "lib/" + abi + "/libpython3.12.so" in archivos, abi
     assert "assets/LICENSE.txt" in archivos
+    assert "assets/CREDITOS-frente.md" in archivos
+    assert "assets/sonidos/fs_disparo_fusil.ogg" in archivos
     assert "assets/sonidos/paso_acera0.ogg" in archivos
     assert len([f for f in archivos if f.startswith("assets/sonidos/")]) >= 800
     assert all(z.getinfo(f).compress_type == 0 for f in archivos if f.endswith(".ogg"))

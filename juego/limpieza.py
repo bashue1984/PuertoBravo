@@ -434,7 +434,7 @@ class Limpieza:
         if self.mision and not inmediata:
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return
-        if j.estrellas:
+        if j.estrellas and not self.truco("trabajar_buscado"):
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return
         if self.trabajo and not inmediata:

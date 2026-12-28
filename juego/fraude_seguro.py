@@ -10,6 +10,7 @@ busca la policía. Igual para protagonistas hombres y mujeres. En un servidor en
 
 Los números y las frases, con las del perito, están en data/datos/golpes_oficios.json (sección fraude_seguro).
 """
+from . import pacifismo
 import random
 
 from . import proteccion_jugador as PJ, contenido
@@ -48,9 +49,11 @@ class FraudeSeguro:
         return C.estado(self, "fraude", hasta=0, hoy=-1, veces=0, total=0)
 
     def fs_buscando(self):
-        return activo(self) and C.ahora(self) < self.fs().get("hasta", 0)
+        return activo(self) and not pacifismo.activo(self) and C.ahora(self) < self.fs().get("hasta", 0)
 
     def fs_empezar(self):
+        if pacifismo.avisar(self):
+            return
         d = self.fs()
         if d["hoy"] == self.dia and d["veces"] >= AJ.entero("dia_max"):
             self.app.son("error")

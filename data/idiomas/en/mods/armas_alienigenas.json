@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Lanza del Alba": "Dawn Lance",
+    "Concentra la luz de una estrella en un pulso silencioso. Un disparo preciso y potente cada vez, hasta 120 metros.": "Focuses starlight into a silent pulse. Fires one precise, powerful shot at a time up to 120 metres.",
+    "Repetidor de Nébula": "Nebula Repeater",
+    "Mantén pulsado el disparo para lanzar pulsos de plasma hasta 36 metros. Se oyen a menos que instales un silenciador.": "Hold fire to send a stream of plasma pulses up to 36 metres. Others can hear the shots unless you fit a suppressor.",
+    "pulso|pulsos": "pulse|pulses",
+    "Pulsos en reserva para {nombre}: {n}.": "{nombre} now has {n} pulses in reserve.",
+    "Comprar {nombre} con {n} pulsos de reserva por {precio} euros": "Buy {nombre} with {n} spare pulses for {precio} euros",
+    "Comprar {n} pulsos para {nombre} por {precio} euros. Reserva actual: {reserva}": "Buy {n} pulses for {nombre} for {precio} euros. You have {reserva} in reserve."
+  }
+}

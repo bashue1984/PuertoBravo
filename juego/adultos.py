@@ -6,11 +6,16 @@ a la salud, a la reputación en la calle y a las relaciones.
 
 El ánimo y la reputación existen siempre, con o sin esta opción, y también dependen del resto del juego.
 """
+from . import pacifismo
+from . import calidad_laboratorio as CL
 from .i18n import tr
 import math
 import random
 
+from . import gente as G
 from . import mundo as M
+from . import suenos
+from . import vida_protagonista as VP
 from .ajustes import Ajustes
 from . import familia_cuidados
 from . import encuentros
@@ -49,7 +54,12 @@ def reparar_contacto(r):
     texto, o un diccionario sin identificador. Los datos rotos se quitan, pero el nombre que se pueda leer se queda en la
     relación, para que se la siga nombrando por su nombre y no por su identificador (Adultos.nombre_social)."""
     c = r.get("contacto")
-    if c is None or (isinstance(c, dict) and c.get("id")):
+    if isinstance(c, dict) and c.get("id"):
+        if c.get("perfil") and G.solo_nombre(c.get("nombre")):          # de Brava Cita, de antes de los apellidos: el de su perfil
+            pf = next((x for x in VP.PERFILES if x.get("id") == c["perfil"]), {})
+            c["nombre"] = G.con_apellido(c["nombre"], pf.get("apellido"), "perfil:{}".format(c["perfil"]))
+        return
+    if c is None:
         return
     nombre = c.get("nombre") if isinstance(c, dict) else c if isinstance(c, str) else ""
     r.pop("contacto")
@@ -69,13 +79,14 @@ class Adultos:
             if contactos:
                 datos = list(datos) + contactos
             m = getattr(self.j, "mente", None)
-            fuera = m.get("relevados") if isinstance(m, dict) else None
-            if fuera:                                             # quien siguió tu historia al morir eres tú: ya no está aparte (vida_sigue.py, 1.8.4)
+            fuera = set(m.get("relevados") or ()) if isinstance(m, dict) else set()      # quien siguió tu historia al morir eres tú (vida_sigue.py)
+            fuera |= set(self.j.agresion_social.muertos)          # y quien murió a tus manos ya no está (agresion_social.py)
+            if fuera:
                 return [x for x in datos if x.get("id") not in fuera]
         return datos
 
     def sustancia(self, ident):
-        return next((s for s in self.dato_adulto("sustancias") if s["id"] == ident), None)
+        return CL.buscar(self.dato_adulto("sustancias"), ident)
 
     def arquetipo(self, s):
         """El arquetipo de una sustancia (sustancias.json), o None si no dice ninguno (un mod antiguo)."""
@@ -222,7 +233,7 @@ class Adultos:
         return m
 
     def mod_velocidad(self):
-        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad() * self.vs_factor_velocidad() * self.sis.salud.factor_velocidad() * self.sis.heridas.factor_velocidad() * self.sis.combate_mas.velocidad() * self.sis.apoyos_movilidad.factor()      # los años, la forma y estar malo
+        m = (0.9 if self.j.animo <= 25 else 1.0) * self.vp_factor_velocidad() * self.vs_factor_velocidad() * self.sis.salud.factor_velocidad() * self.sis.heridas.factor_velocidad() * self.sis.proteccion.factor_velocidad() * self.sis.combate_mas.velocidad() * self.sis.apoyos_movilidad.factor()      # los años, la forma y estar malo
         for e in self.j.efectos:
             m *= e.get("velocidad", 1.0)
         return m
@@ -240,7 +251,10 @@ class Adultos:
 
     # ---------------------------------------------------------------- consumo
     def _abstinencia(self):
+        """El mono: solo con el modo adulto, que es donde se cura (la desintoxicación del hospital) y donde baja con los días."""
         j = self.j
+        if not self.modo_adulto():
+            return False
         return any(nivel >= 40 and self.dia - j.ultima_dosis.get(s, self.dia) >= 1 for s, nivel in j.adiccion.items())
 
     def consumir(self, ident, de_inventario=True):
@@ -256,6 +270,7 @@ class Adultos:
                 self.decir(tr('No te queda {lower}.').format(lower=(s['nombre'].lower())), True)
                 return
             j.sustancias[ident] -= 1
+        ident = s.get("base_ultra", ident)  # La calidad de venta no crea efectos ni contadores nuevos.
         activas = sum(1 for e in j.efectos if e["id"] == ident and not e.get("bajon"))
         mezclas = self._mezclas(ident)                           # antes de añadirla: cuenta la toma nueva una vez
         j.efectos.append({"id": ident, "t": float(s["duracion"]), "total": float(s["duracion"]), "fase": "subida",
@@ -392,17 +407,18 @@ class Adultos:
                 if dias >= 3:
                     r["afinidad"] = max(0, r["afinidad"] - 3)
                     if dias in (3, 6):
-                        self.decir(tr('{nombre} te escribe: hace días que no sabe de ti.').format(nombre=(p['nombre'])))
+                        self.decir(tr('{nombre} te escribe: hace días que no sabe de ti. Llámale o quedad, desde el móvil, en Vida social.').format(nombre=(p['nombre'])))
                 else:
                     j.animo += 3
                     if random.random() < 0.12:
                         self.dar_dinero(random.randint(20, 80), tr('{nombre} te ha dejado un detalle en casa').format(nombre=(p['nombre'])))
-                if r["afinidad"] < 30 and not self.sep_separar(pid, "desgaste"):      # casados: os separáis (divorcio.py)
+                if r["afinidad"] < 30 and not self.sis.prision_fuera.aguanta_pareja(pid) and not self.sep_separar(pid, "desgaste"):      # casados: os separáis (divorcio.py)
                     self.marcar_ruptura(r)
                     r.pop("compromiso", None)
                     j.pareja = ""
                     self.son("ruptura", cat="interfaz")
                     self.cambiar_animo(-25, tr('{nombre} te ha dejado').format(nombre=(p['nombre'])))
+                    self.decir(self.sis.prision_fuera.motivo_ruptura(r))      # y por qué, que antes no se decía (prision_fuera.py)
             elif dias >= 4 and r["estado"] != "ex":
                 r["afinidad"] = max(0, r["afinidad"] - 1)
         j.animo = max(0.0, min(100.0, j.animo))
@@ -456,12 +472,17 @@ class Adultos:
             if hijos != tr("No tenéis hijos."):
                 partes.append(hijos)
             partes.append(tr('Cómo os va ahora: {txt}.').format(txt=self.afinidad_txt(r)))
+            partes.append(self.sis.pareja_altibajos.ia_txt(pid))   # la racha en que estáis (pareja_altibajos.py)
+            partes.append(self.sis.pareja_banda.ia_txt(pid))       # si está en tu banda (pareja_banda.py)
         elif r.get("estado") == "ex":
             partes.append(tr('{yo} fue tu pareja, pero lo dejasteis.').format(yo=yo) +
                           (" " + tr('Rompisteis {hace}.').format(hace=hace(r["ruptura_dia"])) if r.get("ruptura_dia") is not None else ""))
         else:
             partes.append(tr('{yo} es alguien que conoces de tu vida: {txt}.').format(yo=yo, txt=self.afinidad_txt(r)))
-        return " ".join(partes)
+        oficio = suenos.oficio_de(self, self.persona_social(pid))
+        if oficio:                                               # cumplió su sueño: ya no trabaja donde antes
+            partes.append(tr("A qué te dedicas ahora: {oficio}.").format(oficio=oficio))
+        return " ".join(x for x in partes if x)
 
     def hielo_ex(self, r):
         """Cuántos días le quedan a la expareja de resentimiento tras la ruptura (issue 41): mientras tanto corta al
@@ -518,6 +539,9 @@ class Adultos:
         j = self.j
         if not j.pareja or j.pareja == con_quien:
             return False
+        tipo = self.sis.amistades.tipo_celos(con_quien, tipo)   # una salida de amigos no es un ligue, y la opción Celos de tu pareja (amistades.py)
+        if tipo is None:
+            return False
         if pareja_se_entera.modo(self) != "al_momento":
             return pareja_se_entera.indiscrecion(self, con_quien, tipo, nombre)
         if random.random() * 100 < pareja_se_entera.AJ("al_momento_pct"):
@@ -558,6 +582,7 @@ class Adultos:
     def precio_sustancia(self, ident, lugar):
         """Precio del día en un proveedor. Cambia cada día y con cada sitio; a veces hay ganga o escasez."""
         s = self.sustancia(ident)
+        ident = s.get("base_ultra", ident)
         rng = random.Random(f"{self.dia}:{lugar.id}:{ident}")
         f = float(lugar.get("factor", {}).get(ident, 1.0)) * rng.uniform(0.75, 1.3)
         suerte = rng.random()
@@ -577,16 +602,19 @@ class Adultos:
         x, y = self.pos()
         b = self.mundo.barrio(x, y)["id"]
         extra = 1.2 if b in self.j.territorios else 1.0
-        return int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))      # hoy en este barrio (tactica.py) y lo que has vendido (mercado_vivo.py)
+        normal = int(s["precio"] * 1.7 * extra * self.factor_barrio(b) * self.sis.mercado.factor("droga"))
+        return CL.precio(self, s, normal)
 
     def ofrecer_mercancia(self):
         """Vender al menudeo al peatón que tienes al lado."""
+        if pacifismo.avisar(self) or not CL.permitido(self):
+            return
         j = self.j
         cerca = [p for p in self.personas if p.tipo == "civil" and not p.muerto and p.dist(j.x, j.y) < 4.5]
         if not cerca:
             self.decir(tr("No hay nadie a tu lado a quien ofrecer."), True)
             return
-        tengo = [s for s, n in j.sustancias.items() if n > 0 and s != "alcohol"]
+        tengo = [s for s, n in j.sustancias.items() if n > 0 and s != "alcohol" and self.sustancia(s)]
         if not tengo:
             self.decir(tr("No llevas mercancía encima."), True)
             return

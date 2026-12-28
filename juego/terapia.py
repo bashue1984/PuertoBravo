@@ -1,6 +1,6 @@
 """Una misma ayuda emocional en consultas, centros religiosos y por teléfono."""
 from . import ciclo_vida as C, espiritu_estado as E, familia_cuidados as F, mente as M, iglesias as I
-from . import comunidades_datos as CD
+from . import comunidades_datos as CD, sanatorios_datos
 from .ajustes import quien_es
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -24,7 +24,7 @@ class Terapia(Subsistema):
                                   and self.p.cfg["vida_comunidades"])
 
     def lugar(self, l):
-        return l is not None and (l.tipo in MEDICOS or self.religioso(l) or l.id in M.AJE.lista("lugares_terapia"))
+        return l is not None and (l.tipo in MEDICOS or sanatorios_datos.es_centro(l) or self.religioso(l) or l.id in M.AJE.lista("lugares_terapia"))
 
     def contexto(self, l):
         return (self.activo() and l is not None and self.p.lugares.get(l.id) is l
@@ -83,13 +83,13 @@ class Terapia(Subsistema):
         c["terapia_confesion_dia"] = self.p.dia
         return self.aliviar()
 
-    def opcion_lugar(self, l, menu):
+    def opcion_lugar(self, l, menu, presente=None):
         if not self.activo() or not self.lugar(l):
             return None
         p, j, ident = self.p, self.j, C.cuerpo(self.p)["id"]
         def permiso():
             return (p.j is j and C.cuerpo(p)["id"] == ident
-                    and p.app.pila and p.app.pila[-1] is menu)
+                    and p.app.pila and p.app.pila[-1] is menu and (presente is None or presente()))
         def hacer():
             ok, frase = self.sesion(l, permiso=permiso)
             if ok:

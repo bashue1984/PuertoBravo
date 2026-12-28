@@ -74,7 +74,7 @@ def crear(carpeta, sonidos, ocultas):
             self.sincrono = True
 
         def sonar(self, nombre, vol=1., tono=1., bucle=False, xy=None, pan=0., ref=5., maxd=70.,
-                  cat="efectos", toma=None, reflejo=False):
+                  cat="efectos", toma=None, reflejo=False, entrada=0.):
             c = audio.Canal()
             c.nombre, c.cat, c.xy, c.pan, c.vol = nombre, cat, xy, pan, vol
             c.rate = c.rate_obj = tono
@@ -109,10 +109,10 @@ def crear(carpeta, sonidos, ocultas):
                         pantalla._fuente = [o for o in fuente if visible(o)]
             super().abrir(pantalla)
 
-        def decir(self, texto, interrumpir=False, guardar=True):
+        def decir(self, texto, interrumpir=False, guardar=True, entero=None, prioridad="normal"):
             if interrumpir:
                 self.voz.registro.clear()
-            super().decir(texto, interrumpir, guardar)
+            super().decir(texto, interrumpir, guardar, entero=entero, prioridad=prioridad)
 
         def aplicar_volumenes(self):
             if not getattr(self, "_config_movil", False):

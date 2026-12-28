@@ -24,8 +24,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     buildTypes {
+        // Compilar por separado para que una tienda pueda usar su propia firma.
+        release {
+            applicationIdSuffix ".store"
+        }
         preview {
             initWith release
+            applicationIdSuffix ""
             signingConfig signingConfigs.debug
             debuggable false
             minifyEnabled false

@@ -110,6 +110,8 @@ def impacto(p, v, q, antes, autor=None, *, tipo="atropello"):
                    "z": A.posicion(p, q)[2], "tiempo": p.t, "mapa": p.mundo.id}
     from . import vehiculos_delincuentes_policia as P
     P.registrar(p, v, q, autor, tipo=tipo)
+    if isinstance(q, Vehiculo):
+        p.sis.socorro.golpe(v, q, abs(v.vel), autor)
     return True
 
 

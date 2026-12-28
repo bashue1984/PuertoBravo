@@ -15,6 +15,7 @@ from .trucos_ajustes import AJ
 from . import necesidades_npc
 from . import justicia_npc
 from . import equipo_especial, inventario_npc as I, nucleo_combate as NC
+from . import delitos_peatones
 
 
 def local(p):
@@ -90,6 +91,11 @@ def _dist(a, b):
 
 def objetivo(p, q):
     """Policía percibida, banda rival percibida, o None para la IA normal."""
+    if (getattr(q, "prision_guardia", False) and q.hostil and p.truco("proteger_presos")
+            and NE.local(p) and p.mundo is getattr(getattr(p, "_combate_interior", None), "mundo", None)):
+        return None  # El guardia confronta al jugador por la vía normal, sin desviarse a otros bandos.
+    if getattr(q, "tag", None) == "guardia_alienigena":
+        return None  # Ha venido a por el jugador, no a disputar territorio.
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):
         return None
     radio = AJ("conflictos_radio")
@@ -291,6 +297,7 @@ def empezar(p, b, atacante=None):
 def paso(p, dt):
     if dt <= 0:
         return
+    delitos_peatones.paso(p, dt)
     p._tr_conflictos_tiradores = {q: ident for q, ident in getattr(p, "_tr_conflictos_tiradores", {}).items()
                                  if _valido(p, q) and p.t - getattr(q, "_tr_conflictos_ultimo_tiro", -99) <= 30}
     habilitado = activo(p, "guerras_entre_bandas")

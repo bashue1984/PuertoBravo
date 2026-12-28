@@ -1,4 +1,5 @@
 """La última elección expresa de Q, Tabulador o B, ligada a su cuerpo y mapa."""
+from . import traje_sigilo_estado as TS
 from . import espiritu_estado as E, misiones_seguimiento as seguimiento
 from .entidades import Objeto, Persona, Vehiculo
 
@@ -58,7 +59,7 @@ def anotar(p, objetivo, origen):
 def registrada(p, objetivo):
     """Una referencia real de esta escena; los marcadores no se vuelven botín."""
     if isinstance(objetivo, Persona):
-        return (not objetivo.muerto and objetivo.tipo != "jugador"
+        return (not objetivo.muerto and objetivo.tipo != "jugador" and not TS.activo(p, objetivo)
             and getattr(objetivo, "mapa", p.mundo.id) == p.mundo.id
             and (objetivo in p.personas or any(not v.muerto and objetivo in getattr(v, "pasajeros", ())
                                              for v in p.vehiculos)))

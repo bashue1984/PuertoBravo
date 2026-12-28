@@ -36,7 +36,8 @@ import os
 
 import numpy as np
 
-from . import cifrado, rutas, sintesis
+from . import cifrado, musica_personal as MP, registro, rutas, sintesis
+from .catalogo_sonidos import admite_estereo
 from .i18n import tr
 
 SR = sintesis.SR
@@ -219,7 +220,7 @@ def muestra(pack, nombre, cfg):
         return None, False
     fondo = sintesis.es_fondo(nombre)
     try:
-        d = sintesis.leer_audio(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
+        d = sintesis.leer_efecto(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
     except Exception:
         return None, False
     if len(d) <= 8:
@@ -250,7 +251,7 @@ def muestra_de_serie(nombre, cfg):
         return None
     fondo = sintesis.es_fondo(nombre)
     try:
-        d = sintesis.leer_audio(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
+        d = sintesis.leer_efecto(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
     except Exception:
         return None
     if len(d) <= 8:
@@ -290,7 +291,7 @@ def extendidos_de(pack):
 def _lector(archivo, ref, vol_pack, vol_jugador):
     """La función que lee un ambiente largo cuando hace falta, con los mismos ajustes que si se cargara al arrancar."""
     def leer():
-        d = sintesis.leer_audio(archivo, mono=False, maximo=sintesis.MAX_FONDO)
+        d = sintesis.leer_efecto(archivo, mono=False, maximo=sintesis.MAX_FONDO)
         if ref is not None:
             d = igualar(d, ref)
         try:
@@ -306,9 +307,40 @@ def _lector(archivo, ref, vol_pack, vol_jugador):
 def _diferible(nombre, archivo):
     """¿Es un ambiente largo, de los que se cargan cuando suenan?"""
     try:
-        return sintesis.es_fondo(nombre) and os.path.getsize(archivo) > 200000
+        return sintesis.es_fondo(nombre) and os.path.getsize(MP.sustituir(archivo)) > 200000
     except OSError:
         return False
+
+
+ESTEREO = "@estereo"           # la copia en estéreo de un sonido de los menús o de un aviso: nombre + ESTEREO (issue 207)
+
+
+def _cargar_estereo(mez, cfg, S, archivos_pack, de_serie):
+    """Los sonidos de los menús, de los avisos y de dentro de un sitio no se colocan en el mundo: si su archivo es estéreo, se guarda también así,
+    al mismo nivel que la copia en mono, y suena en estéreo cuando se pide sin sitio (audio.sonar). Los que se colocan
+    siguen en mono, que es lo que necesita el juego para ponerlos a la izquierda o a la derecha. Devuelve cuántos."""
+    for k in [k for k in mez.sonidos if isinstance(k, str) and k.endswith(ESTEREO)]:
+        mez.sonidos.pop(k, None)
+    if not cfg["sonido_interfaz_estereo"]:
+        return 0
+    n = 0
+    for nombre, mono in S.items():
+        archivo = archivos_pack.get(nombre) or de_serie.get(nombre)
+        if not archivo or not admite_estereo(nombre):
+            continue
+        try:
+            d = sintesis.leer_efecto(archivo, mono=False, maximo=sintesis.MAX_EFECTO)
+        except Exception as e:
+            registro.aviso("sonido", "No se pudo leer en estéreo " + nombre + ": " + str(e))
+            continue
+        if d.ndim != 2 or len(d) <= 8:
+            continue
+        a, b = nivel(mono), nivel(d)
+        if b > 1e-6:
+            d = d * (a / b)                                  # al nivel de la copia en mono, con el pack y tus ajustes
+        mez.registrar(nombre + ESTEREO, d.astype(np.float32))
+        n += 1
+    return n
 
 
 def cargar(mez, cfg):
@@ -357,7 +389,7 @@ def cargar(mez, cfg):
                 continue                                    # un sonido del juego, o uno nuevo para un mod: como siempre
             archivos_pack.pop(nombre)
             try:
-                d = sintesis.leer_audio(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+                d = sintesis.leer_efecto(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
             except Exception:
                 continue
             if len(d) <= 8:
@@ -389,7 +421,7 @@ def cargar(mez, cfg):
                 info["del_pack"] += 1
                 continue
             try:
-                d = sintesis.leer_audio(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
+                d = sintesis.leer_efecto(archivo, mono=not fondo, maximo=sintesis.MAX_FONDO if fondo else sintesis.MAX_EFECTO)
             except Exception:
                 continue
             if len(d) <= 8:
@@ -416,11 +448,26 @@ def cargar(mez, cfg):
             if len(d) > 8:
                 S[nombre] = d
                 info["de_mods"] += 1
+    # La colección local trae sus propias muestras y tomas. Un pack o un mod
+    # puede reemplazar una clave fs_ sin mezclar las tomas de dos orígenes.
+    frente = os.path.join(rutas.DATOS, "sonidos_frente")
+    de_frente = set()
+    for nombre, archivo in _archivos(frente).items():
+        if nombre in S or not nombre.startswith("fs_"):
+            continue
+        try:
+            d = sintesis.leer_efecto(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+        except (OSError, RuntimeError, ValueError, ArithmeticError):
+            continue
+        if len(d) > 8:
+            S[nombre] = d
+            de_frente.add(nombre)
     for nombre, f in cfg["vol_sonidos"].items():
         if nombre in S and isinstance(f, (int, float)):
             S[nombre] = S[nombre] * max(AJUSTE_MIN, min(AJUSTE_MAX, float(f)))
     for k, v in S.items():
         mez.registrar(k, v)
+    info["estereo"] = _cargar_estereo(mez, cfg, S, archivos_pack if con_pack else {}, de_serie)
     for key in [key for key in mez._var if key[0] in mez.datos_tomas]:
         mez._var.pop(key)
     mez.datos_tomas.clear()
@@ -430,14 +477,14 @@ def cargar(mez, cfg):
     for nombre in S:
         if protegido(nombre):                           # una señal de orientación suena siempre igual: sin tomas alternas
             continue
-        origen = ruta if nombre in archivos_pack else carpeta
+        origen = frente if nombre in de_frente else ruta if nombre in archivos_pack else carpeta
         directorio = os.path.join(origen, "tomas", nombre)
         if not os.path.isdir(directorio):
             continue
         opciones = [nombre]
         for toma, archivo in sorted(_archivos(directorio).items()):
             try:
-                d = sintesis.leer_audio(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
+                d = sintesis.leer_efecto(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
             except Exception:
                 continue
             if len(d) > 8:
@@ -460,6 +507,8 @@ def ajustar(mez, cfg, nombre, delta):
     nuevo = round(max(AJUSTE_MIN, min(AJUSTE_MAX, viejo + 0.1 * delta)), 1)
     if nuevo != viejo and nombre in mez.sonidos:
         mez.registrar(nombre, mez.sonidos[nombre] * (nuevo / viejo))
+        if nombre + ESTEREO in mez.sonidos:                  # su copia en estéreo, igual (issue 207)
+            mez.registrar(nombre + ESTEREO, mez.sonidos[nombre + ESTEREO] * (nuevo / viejo))
         for clave in mez.tomas.get(nombre, [])[1:]:
             mez.registrar(clave, mez.datos_tomas[clave] * (nuevo / viejo))
         if abs(nuevo - 1.0) < 0.01:
@@ -494,6 +543,8 @@ def restablecer(mez, cfg, nombres):
             recargar = True
         else:
             mez.registrar(nombre, mez.sonidos[nombre] / f)
+            if nombre + ESTEREO in mez.sonidos:
+                mez.registrar(nombre + ESTEREO, mez.sonidos[nombre + ESTEREO] / f)
             for clave in mez.tomas.get(nombre, [])[1:]:
                 mez.registrar(clave, mez.datos_tomas[clave] / f)
     return n, recargar

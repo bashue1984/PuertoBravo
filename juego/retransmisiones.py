@@ -8,6 +8,7 @@ import json
 
 import pygame
 
+from . import traje_sigilo_estado as TS
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -70,6 +71,29 @@ def emitir(p, texto, sonido=None, actores=()):
     cima = p.app.pila[-1] if p.app.pila else None
     if isinstance(cima, Directo) and cima.p is p and cima.valido() and _corre(p):
         cima.emitir(texto, sonido, actores)
+
+
+def fuera_de_vista(p):
+    """La calle no puede localizarte por un receptor bajo techo ni atravesar el traje."""
+    return TS.activo(p) or bajo_techo(p)
+
+
+def bajo_techo(p):
+    """En la simulación de la calle no se ve a quien usa un receptor dentro.
+
+    En un recorrido, la lista de la sala sí puede ver al jugador. En el menú
+    del local cuenta el edificio, aunque no suene su canal de ambiente.
+    """
+    if not getattr(p, "_directo_portatil", False):
+        return False
+    escena = getattr(p, "_combate_interior", None)
+    if escena is not None and not escena.terminada:
+        return p.mundo is not escena.mundo
+    lugar = getattr(p, "_local", None)
+    if lugar is None or lugar.mapa != p.mundo.id:
+        return False
+    from . import combate_interiores
+    return combate_interiores.es_edificio(lugar)
 
 
 def avanzar_mundo(p, dt):
@@ -223,7 +247,8 @@ def menu(p):
     ayuda = tr("Escucha los sucesos reales del mapa actual mientras el mundo sigue funcionando. No cambia tu posición. Escape apaga; H distingue los informes anteriores del directo.")
     p.app.abrir(Menu(p.app, tr("Televisión y radio en directo"), [
         Opcion(tr("Televisión en directo en el móvil"), lambda: abrir(p, tr("Televisión del móvil")), ayuda=ayuda),
-        Opcion(tr("Radio en directo en el móvil"), lambda: abrir(p, tr("Radio del móvil")), ayuda=ayuda)]))
+        Opcion(tr("Radio en directo en el móvil"), lambda: abrir(p, tr("Radio del móvil")), ayuda=ayuda)]
+        + p.sis.emisoras_locales.opciones_aurora()))
 
 
 def opciones_movil(p, Opcion=Opcion):

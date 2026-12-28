@@ -37,6 +37,7 @@ def aplicar():
         setattr(pg, "KMOD_" + k.upper(), v)
     pg.KMOD_MODE, pg.KMOD_LSHIFT = 0x4000, 1
     pg.KEYDOWN, pg.KEYUP = 768, 769
+    pg.event = SimpleNamespace(Event=lambda tipo, **campos: SimpleNamespace(type=tipo, **campos))
     pg.error = RuntimeError
     pg.init = pg.quit = lambda: None
     pg.time = SimpleNamespace(Clock=lambda: None)

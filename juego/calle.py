@@ -5,6 +5,7 @@ Casi todo se enciende y se apaga en Opciones, La calle. Los números y las frase
 (data/datos/vida.json, sección calle), que un mod puede cambiar. En un servidor con policía común, la policía la lleva
 el servidor: aquí no se ponen patrullas, ni helicóptero, ni rendición.
 """
+from . import placas_recuperadas
 from .i18n import tr
 from . import inventario_npc as IN
 import math
@@ -12,7 +13,7 @@ import random
 
 from . import gente as G
 from . import mundo as M
-from . import noqueo
+from . import noqueo, retransmisiones
 from . import policia_mapa as PM
 from .entidades import Objeto, Persona, Vehiculo
 from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
@@ -86,7 +87,7 @@ def voz_tono(p):
 
 def quien(p, minuscula=False):
     f = getattr(p, "ficha", None)
-    if f and f.get("presentado") and f.get("nombre"):
+    if f and (f.get("presentado") or getattr(p, "nombre_tuyo", False)) and f.get("nombre"):
         return f["nombre"]
     t = tr("Una mujer") if genero_de(p) == "m" else tr("Un hombre")
     return t.lower() if minuscula else t
@@ -208,7 +209,7 @@ class Calle:
         pos = self._punto_llegada(x, y)
         if pos is None or any(o.dist(pos[0], pos[1]) < 25 for o in self.vehiculos):
             return None
-        e = G.agentes_nivel(1)
+        e = G.agentes_nivel(1, perfil=PM.en_la_calle(self))      # en lo que salga la policía de esta localidad (policia_mapa.py)
         v = Vehiculo(self.modelos.get(e["vehiculo"]) or self.modelos["patrulla"], pos[0], pos[1], pos[2], "policia")
         v.agentes = e
         v.ocupado = True
@@ -239,11 +240,11 @@ class Calle:
             return True
         cand = [q for q in self._agresores(p.x, p.y, float("inf") if NC.mapa(self, p) else 45) if not NE.unidos(self, p, q)]
         if not cand:
-            return False
+            return placas_recuperadas.agente(self, p, dt)
         e = min(cand, key=lambda q: q.dist(p.x, p.y))
         de = e.dist(p.x, p.y)
         px, py = self.pos()
-        if self.j.estrellas > 0 and p.dist(px, py) < de:
+        if self.j.estrellas > 0 and p.dist(px, py) < de and not retransmisiones.fuera_de_vista(self):
             return False
         if equipo_especial.incapacitado(self,p) or not equipo_especial.vision(self,p,e) or equipo_especial.turno_npc(self,p,dt,e):
             return True
@@ -309,9 +310,9 @@ class Calle:
         trucos_conflictos.baja(self, e, autor)
         self.son("muerte_npc", xy=(e.x, e.y), ref=6, tono=e.tono)
         if autor is None:
-            self.decir(tr('{nombre} cae al suelo.').format(nombre=e.nombre))
+            self.decir(tr('{nombre} cae al suelo.').format(nombre=e.nombre), canal="combate", prioridad="secundario")
         else:
-            self.decir(tr('{nombre} abate a {nombre2}.').format(nombre=autor.nombre, nombre2=e.nombre))
+            self.decir(tr('{nombre} abate a {nombre2}.').format(nombre=autor.nombre, nombre2=e.nombre), canal="combate", prioridad="secundario")
         if self.objetivo is e:
             self.objetivo = None
             if self.cfg["punteria"] == "completa" and not trucos_armas.activo(self, "alcance_mapa"):
@@ -414,7 +415,7 @@ class Calle:
             v.sirena = None
         self.son("puerta_coche", xy=(v.x, v.y))
         if v.dist(*self.pos()) < 60:
-            self.decir(tr("Los agentes vuelven al coche patrulla y siguen su ronda."))
+            self.decir(tr("Los agentes vuelven al coche patrulla y siguen su ronda."), prioridad="secundario")
 
     # ------------------------------------------------------------------ 2. la gente reacciona
     def voz_persona(self, p, cual, vol=0.6):
@@ -471,11 +472,14 @@ class Calle:
             frase = random.choice(LISTAS["frases_aparta" if que == "aparta" else "frases_huye"]).format(quien=quien(p))
         else:
             frase = random.choice(LISTAS["frases_huyen"]).format(n=len(cerca))
-        self.decir(f"{frase.rstrip('.')}, {self.direccion_txt(p.x, p.y)}.")
+        self.decir(f"{frase.rstrip('.')}, {self.direccion_txt(p.x, p.y)}.", prioridad="secundario")
 
     # ------------------------------------------------------------------ 3. peatones que hablan entre ellos
     def pareja_de_paseo(self, p):
         """A veces la gente pasea de dos en dos: quien acaba de salir a la calle lleva a alguien al lado."""
+        if self.sis.gente_conocida.al_salir(p):                  # es alguien que conoces (gente_conocida.py): va a lo suyo
+            return None
+        self.sis.nombres_gente.al_salir(p)                       # o lleva uno de los nombres de tu lista (nombres_gente.py)
         if random.random() >= aj("parejas") / 100.0:
             return None
         q = Persona("civil", 0, 0)
@@ -483,6 +487,7 @@ class Calle:
         q.u = p.u - 1.4 * p.sentido
         self._pos_perimetro(q)
         self.personas.append(q)
+        self.sis.nombres_gente.al_salir(q)
         return q
 
     def _charla_peatones(self, dt):
@@ -508,7 +513,7 @@ class Calle:
             a, b = b, a
         a.t_charla = b.t_charla = self.t
         self.t_charla = aj(cada) * random.uniform(0.7, 1.4)
-        self.decir(self.frase_de_paso(a, b))
+        self.decir(self.frase_de_paso(a, b), prioridad="secundario")
 
     def frase_de_paso(self, a, b):
         """Lo que se oye al pasar junto a dos personas que hablan: una frase de la base de conversación, y a veces la respuesta."""
@@ -553,6 +558,8 @@ class Calle:
 
     def recoger_botin(self, o):
         j = self.j
+        if self.sis.policia_pruebas.recoger(o):                  # de agente, el arma de un caído es una prueba (policia_pruebas.py)
+            return
         a = self.armas_d.get(getattr(o, "arma", ""))
         if not a:
             return
@@ -634,7 +641,7 @@ class Calle:
             v.sirena = self.son("sirena_ambulancia", bucle=True, xy=(v.x, v.y), ref=12, maxd=240, vol=0.6)
             self.vehiculos.append(v)
             a.update(estado="viene", veh=v, limite=55.0)
-            self.decir(tr("Se oye una ambulancia: viene a atender a los heridos."))
+            self.sis.avisos_voz.entorno(tr("Se oye una ambulancia: viene a atender a los heridos."), a["x"], a["y"], breve=tr("Viene una ambulancia."))
         elif a["estado"] == "atiende":
             a["t"] -= dt
             if a["t"] <= 0:
@@ -646,7 +653,7 @@ class Calle:
                 v.lat_obj = 0.0
                 a.update(estado="se_va", limite=45.0)
                 if v.dist(*self.pos()) < 70:
-                    self.decir(tr("Los sanitarios terminan y la ambulancia se va."))
+                    self.sis.avisos_voz.entorno(tr("Los sanitarios terminan y la ambulancia se va."), v.x, v.y, breve=tr("La ambulancia se va."))
         elif a["estado"] == "se_va":
             a["limite"] -= dt
             if a["limite"] <= 0 or v.dist(*self.pos()) > 220:
@@ -679,8 +686,9 @@ class Calle:
                     a.update(estado="atiende", t=aj("ambulancia_atiende") + (8.0 if dd >= 20 else 0.0))      # los heridos siguen donde cayeron
                     self.son("puerta_coche", xy=(v.x, v.y), tono=0.82)
                     if d < 120:
-                        self.decir((tr('Llega la ambulancia y los sanitarios atienden a los heridos. {situar}.') if dd < 20 else
-                                    tr('La ambulancia no puede acercarse más: los sanitarios bajan y van a pie hasta los heridos. {situar}.')).format(situar=(self.situar(v.x, v.y, tr('Está')))))
+                        self.sis.avisos_voz.entorno((tr('Llega la ambulancia y los sanitarios atienden a los heridos. {situar}.') if dd < 20 else
+                                    tr('La ambulancia no puede acercarse más: los sanitarios bajan y van a pie hasta los heridos. {situar}.')).format(situar=(self.situar(v.x, v.y, tr('Está')))),
+                                                    v.x, v.y, breve=tr("Llega la ambulancia."))
                 return 0.0, self._decidir_destino
             if self._obstaculo(v, 11):
                 return 0.0, self._decidir_destino
@@ -800,7 +808,7 @@ class Calle:
 
     # ------------------------------------------------------------------ 8. helicóptero de la policía
     def heli_activo(self):
-        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and PM.actua_en(self.mundo, "helicoptero") \
+        return (bool(self.cfg["helicoptero_policia"]) or trucos_policia.habilitado(self, trucos_policia.HELICOPTEROS)) and not self.cfg["sin_policia"] and (PM.actua_en(self.mundo, "helicoptero") or self.sis.huida_agua.heli()) \
             and not self.sv_policia_comun() and "helicoptero" in self.modelos
 
     def heli_te_tiene(self):
@@ -816,8 +824,12 @@ class Calle:
     def oculto_del_cielo(self):
         """A pie y pegado a una fachada, bajo el alero, o a cubierto tras una pared: desde arriba no se te ve."""
         j = self.j
+        if retransmisiones.fuera_de_vista(self):
+            return True
         if j.veh:
             return False
+        if self.nadando:
+            return self.buceando                                 # en el agua, sumergirse
         return any(self.mundo.superficie(j.x + dx, j.y + dy) == "pared" for dx, dy in ((1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2)))
 
     def entrar_bajo_techo(self, l):
@@ -850,7 +862,7 @@ class Calle:
                      "t_megafono": 0.0, "centro": (x, y), "vistos": set(), "pista": False}
         self.son("notificacion", cat="interfaz")
         self.pol_radio("radio_helicoptero", prioridad=True, calle=self._pol_calle_de(x, y))
-        self.decir(tr('Se oye un helicóptero: la policía te busca también desde el aire. {situar}. Mientras te tenga localizado no podrás despistar a nadie: pégate a una fachada, entra en un edificio o cambia de vehículo sin que te vea.').format(situar=(self.situar(v.x, v.y, tr('Viene')))))
+        self.sis.avisos_voz.corto(tr('Se oye un helicóptero: la policía te busca también desde el aire. {situar}. Mientras te tenga localizado no podrás despistar a nadie: pégate a una fachada, entra en un edificio o cambia de vehículo sin que te vea.').format(situar=(self.situar(v.x, v.y, tr('Viene')))))
 
     def _heli_fuera(self, texto=None, volver=None):
         h = self.heli
@@ -866,12 +878,12 @@ class Calle:
         x, y = self.pos()
         h.update(estado="busca", centro=(x, y), t_busca=float(aj("helicoptero_busca")), t_visto=0.0, t_oculto=0.0)
         self.son("policia_perdida", cat="interfaz", vol=0.5)
-        self.decir(texto + tr(" Da vueltas buscándote: ya puedes despistar a la policía. Si sales al descubierto tal como te vio, te encuentra; con otro vehículo no te reconoce."))
+        self.sis.avisos_voz.corto(texto + tr(" Da vueltas buscándote: ya puedes despistar a la policía. Si sales al descubierto tal como te vio, te encuentra; con otro vehículo no te reconoce."), texto)
 
     def _helicoptero(self, dt):
         j = self.j
         h = self.heli
-        nivel = aj("helicoptero_nivel")
+        nivel = 1 if self.sis.huida_agua.heli() else aj("helicoptero_nivel")      # huyendo a nado, antes (huida_agua.py)
         if h is None:
             if not self.heli_activo() or j.estrellas < nivel or self.transicion:
                 self.t_heli = None
@@ -933,7 +945,7 @@ class Calle:
                 if h["t_tic"] <= 0:                              # mientras no te ve, el latido de «te buscan y no te ven», más agudo
                     h["t_tic"] = 1.0
                     self.son("buscando", vol=0.5, cat="interfaz", tono=1.3)
-                if not h["pista"] and h["t_oculto"] > 1.0:      # se explica una vez por helicóptero
+                if not h["pista"] and h["t_oculto"] > 1.0 and not self.nadando:      # se explica una vez por helicóptero
                     h["pista"] = True
                     self.decir(tr("Pegad[o|a] a la fachada, el helicóptero no te ve. Aguanta así unos segundos."))
                 if h["t_oculto"] >= aj("helicoptero_pierde"):
@@ -944,6 +956,7 @@ class Calle:
                 if h["t_megafono"] <= 0:
                     h["t_megafono"] = random.uniform(22, 38)
                     self._heli_voz(tr("Helicóptero de la policía: ") + random.choice(LISTAS["megafono"]))
+            self.sis.helicoptero_ataque.actualizar(h, dt)        # y con la búsqueda al máximo, dispara (helicoptero_ataque.py)
         elif h["estado"] == "busca":
             h["t_busca"] -= dt
             a_la_vista = not oculto and math.hypot(x - h["centro"][0], y - h["centro"][1]) < radio * 2
@@ -961,12 +974,12 @@ class Calle:
                 self._heli_fuera(tr("El helicóptero no te encuentra y se retira."))
         trucos_policia.helicoptero(self, h, dt)
 
-    def heli_danado(self, v, dano):
+    def heli_danado(self, v, dano, *, letal=False):
         """Le das al helicóptero. Las armas ligeras no le hacen nada: hace falta un rifle, una carabina o un explosivo."""
         h = self.heli
         if not h or h["veh"] is not v or h["estado"] == "cae":
             return
-        if dano < aj("helicoptero_dano_minimo") * 0.55:
+        if not letal and dano < aj("helicoptero_dano_minimo") * 0.55:
             if self.t - self.t_heli_aviso > 8:
                 self.t_heli_aviso = self.t
                 self.decir(tr("Las balas rebotan en el helicóptero: hace falta un arma pesada, un rifle o un explosivo."))
@@ -975,7 +988,7 @@ class Calle:
         v.salud -= dano
         self.son("bala_impacto", xy=(v.x, v.y), ref=30, maxd=300)
         if antes > 0.5 >= v.salud / v.salud_max > 0:
-            self.decir(tr("El helicóptero echa humo."))
+            self.decir(tr("El helicóptero echa humo."), prioridad="secundario")
         if v.salud > 0:
             return
         j = self.j

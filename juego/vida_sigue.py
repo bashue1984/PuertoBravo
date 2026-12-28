@@ -29,7 +29,7 @@ import zlib
 
 from .ajustes import Ajustes, quien_es
 from .mente import huecos, _num, _textos
-from . import registro, ciclo_vida, continuacion_vida, espiritu, contactos_vivos as CV
+from . import registro, ciclo_vida, continuacion_vida, espiritu, contactos_vivos as CV, retransmisiones
 
 AJG = Ajustes("gustos", {
     "n_gustos": 3, "n_disgustos": 2, "descubrir_prob": 40, "anio_dias": 60, "cumple_mult": 3, "gusto_mult": 2, "disgusto_afinidad": 4,
@@ -49,19 +49,35 @@ AJR = Ajustes("ropa_olor", {
     "barro_cantidad": 4, "barro_cada": 5, "visible": 30, "comentario_prob": 30, "trato_pct": 30, "policia_prob": 20, "policia_metros": 14,
     "policia_cada": 30, "sangre_umbral": 40, "desgaste_dia": 2, "desgaste_lavado": 3, "gastada": 80, "lavanderia_precio": 8, "lavado_horas": 1,
     "suave": 0.5, "realista": 1.0, "olor_metros": 4, "perfume_horas": 6, "perfume_trato": 3,
+    "renovar_desde": 40, "zurcir_desde": 40, "zurcir_casa": 25, "zurcir_minimo": 45, "zurcir_horas": 1, "arreglo_sastre": 60, "arreglo_minimo": 15,
+    "arreglo_pct": 30, "arreglo_precio_min": 8, "donar_animo": 2,
 }, {
     "suelos_barro": ["hierba", "arena"], "lugares_lavanderia": ["lavanderia"],
     "frases_lavar": [tr("Pones la lavadora con todo lo tuyo. Una hora después, la ropa huele a limpio.")],
     "frases_lavanderia": [tr("Echas las monedas, esperas con una revista vieja y sacas la ropa limpia y caliente.")],
     "frases_gastada": [tr("Esa ropa ya está muy gastada: se le notan los años. Quizás toca otra.")],
+    "frases_gastada_aviso": [tr("La ropa que llevas ya está muy gastada y se nota. Zúrcela en casa, desde Tu ropa, llévala a arreglar a la sastrería o cómprala nueva en una tienda de ropa.")],
+    "frases_renovar": [tr("Estrenas {prenda}. La gastada se queda en el contenedor de ropa usada de la tienda.")],
+    "frases_zurcir": [tr("Aguja, hilo y paciencia: zurces {prenda} donde más se notaba. No queda nueva, pero ya no da pena.")],
+    "frases_arreglo": [tr("Te arreglan {prenda}: costuras nuevas, los bajos y los codos repasados. Queda casi como nueva.")],
+    "frases_tirar": [tr("Metes {prenda} en una bolsa y a la basura. Ya no es tuya.")],
+    "frases_donar": [tr("Lo dejas bien doblado para quien lo necesite. Te dan las gracias, y sales con buen sabor de boca.")],
+    "lugares_arreglos": ["sl_ropa", "mf_ropa", "ropa_pb"], "tipos_donar": ["ong", "ropa"],
+    "sonidos_zurcir": ["zurcir_ropa"], "sonidos_arreglo": ["zurcir_ropa"], "sonidos_donar": ["ropa_donar"],      # ropa_usada.py
     "frases_olisquea": [tr("Un vigilante olisquea el aire y se vuelve hacia donde estás. Te ha olido antes de verte.")],
     "frases_perfume": [tr("Unas gotas de perfume. Te sientes otra persona: la gente lo notará un rato.")],
     "frases_policia_sangre": [tr("Un agente se fija en la mancha de sangre de tu ropa y se lleva la mano a la radio.")],
+    "frases_sangre_propia": [tr("Un agente se fija en la sangre de tu ropa. Le enseñas el golpe: «Es mía, me han atacado». Asiente: «Que te lo miren»."),
+                             tr("«¿Eso es sangre?», te pregunta un agente. Le explicas que es tuya, de una pelea en la que te pegaron, y te deja seguir.")],
+    "frases_sangre_servicio": [tr("Un agente se fija en la sangre de tu ropa. «De la detención», le dices. Asiente: «Pásate por la lavandería»."),
+                               tr("Otro agente ve la sangre de tu ropa y le cuentas el aviso. «Gajes del oficio», dice, y sigue a lo suyo.")],
+    "frases_sangre_defensa": [tr("Un agente se fija en la sangre de tu ropa. Le cuentas que te atacaron y te defendiste; lo apunta y te deja ir."),
+                              tr("«¿Y esa sangre?» Explicas a un agente que alguien fue a por ti primero. Te mira un momento y asiente.")],
 }, cero=("comentario_prob", "trato_pct", "policia_prob", "desgaste_dia", "desgaste_lavado", "lavanderia_precio", "lavado_horas", "olor_metros",
-         "perfume_trato", "barro_cantidad"))
+         "perfume_trato", "barro_cantidad", "zurcir_minimo", "zurcir_horas", "arreglo_minimo", "arreglo_precio_min", "donar_animo"))
 
 AJV = Ajustes("envejecer", {
-    "edad_inicial": 32, "edad_azar": 4, "despacio_dias": 60, "normal_dias": 30, "madura": 50, "mayor": 65, "anciano": 80,
+    "edad_inicial": 32, "edad_azar": 4, "despacio_dias": 56, "normal_dias": 28, "madura": 50, "mayor": 65, "anciano": 80,
     "velocidad_mayor": 0.95, "velocidad_anciano": 0.9, "notario_precio": 300, "herencia_habilidad": 0.5, "duelo_dias": 4, "duelo_animo": 6,
     "relevo_estres": 50, "relevo_salud_max": 100, "relevo_animo": 55, "relevo_peso": 45, "relevo_peso_anio": 0.3, "relevo_forma": 50,
     "relevo_forma_anio": 0.5, "relevo_cuerpo_azar": 6, "herencia_afinidad": 0.4, "herencia_afinidad_max": 30,
@@ -102,6 +118,8 @@ MANCHAS_SERIE = [
     {"id": "barro", "nombre": tr("barro"), "lluvia": True, "cantidad": 4, "trato": 3, "frases": [tr("«Vienes perdid[o|a] de barro», te dice {n}.")]},
 ]
 TEMAS, MANCHAS = [], []
+# De dónde puede venir la sangre que se explica a la policía (vs_manchar); son claves de la partida, no se traducen.
+ORIGENES_SANGRE = ("propia", "servicio", "defensa")
 
 
 def configurar(datos):
@@ -126,6 +144,19 @@ def mancha(ident):
 
 def gustos_activo(p):
     return bool(p.cfg["gustos_cumples"]) and not p.en_servidor
+
+
+def opciones(lista_p, Depende):
+    """La opción de la sangre de la ropa ante la policía, en Opciones, junto a Ropa sucia y olor."""
+    return [lista_p("ropa_sangre", tr("La sangre de tu ropa ante la policía"),
+                    {"explica": tr("se explica si es tuya o de servicio"), "siempre": tr("cualquier mancha te delata"), "nunca": tr("no te delata")},
+                    tr("Con la ropa sucia en realista, una mancha grande de sangre puede delatarte ante un policía cercano. Con se explica, que es lo de serie, "
+                       "el juego recuerda de dónde viene: la de tus propias heridas cuando te pegan o te disparan, la de un aviso estando de servicio como agente "
+                       "(una detención, un sospechoso abatido) y la de quien te atacó primero, en defensa propia, se explica al agente que te para, que te deja "
+                       "seguir sin delito ni apercibimiento; solo cuenta la sangre de otra gente que no sabrías explicar. Con cualquier mancha te delata, lo de "
+                       "antes: de agente de servicio te cuesta un apercibimiento, y si no, un delito. Con no te delata, la policía no se fija en la sangre. "
+                       "La sangre se quita lavando la ropa. En un servidor en línea no cuenta."),
+                    depende=Depende("ropa_olor", cuando=lambda c: c["ropa_olor"] == "realista"))]
 
 
 def ropa_activa(p):
@@ -324,7 +355,10 @@ class VidaSigue:
     def _vs_factor(self):
         return AJR("realista") if self.cfg["ropa_olor"] == "realista" else AJR("suave")
 
-    def vs_manchar(self, ident, cantidad=None):
+    def vs_manchar(self, ident, cantidad=None, origen=None):
+        """Mancha la ropa que llevas. En una mancha que delata (la sangre), `origen` dice de quién es lo que se añade, para
+        poder explicarlo a la policía: "propia" (tus heridas), "servicio" (de agente, en un aviso), "defensa" (de quien te
+        atacó primero) o None (de otra persona: eso no se explica)."""
         if not ropa_activa(self):
             return
         m = mancha(ident)
@@ -332,7 +366,22 @@ class VidaSigue:
             return
         e = self.vs_ropa()
         n = _num(m.get("cantidad"), 10) if cantidad is None else cantidad
-        e["m"][ident] = min(100.0, _num(e["m"].get(ident), 0) + n * self._vs_factor())
+        antes = _num(e["m"].get(ident), 0)
+        e["m"][ident] = min(100.0, antes + n * self._vs_factor())
+        if m.get("delata") and origen in ORIGENES_SANGRE:
+            sg = e.setdefault("sg", {})
+            sg[origen] = _num(sg.get(origen), 0) + (e["m"][ident] - antes)
+
+    def _vs_origen_sangre(self, nombre, xy):
+        """De quién es la sangre que salpica al oír `nombre` en `xy`: la tuya (tu propio quejido, que suena sin sitio), la
+        de un aviso estando de servicio, la de quien te atacó primero, o None si es de otra persona."""
+        if xy is None:
+            return "propia"
+        if hasattr(self, "de_servicio") and self.de_servicio():
+            return "servicio"
+        if any(q.x == xy[0] and q.y == xy[1] and getattr(q, "agresor", False) and not getattr(q, "provocado", False) for q in self.personas):
+            return "defensa"
+        return None
 
     def vs_manchar_por_sonido(self, nombre, xy=None):
         if not ropa_activa(self) or self.j.veh:
@@ -345,7 +394,16 @@ class VidaSigue:
                     if math.hypot(xy[0] - x, xy[1] - y) > metros:
                         continue
                 if random.random() * 100 < _num(m.get("prob"), 100):
-                    self.vs_manchar(m["id"])
+                    self.vs_manchar(m["id"], origen=self._vs_origen_sangre(nombre, xy) if m.get("delata") else None)
+
+    def vs_sangre_explicable(self, e=None):
+        """La sangre de tu ropa: (la que no sabrías explicar, de dónde viene sobre todo la que sí). La que se manchó antes de
+        llevar la cuenta, o de otra persona, no se explica."""
+        e = self.vs_ropa() if e is None else e
+        total = _num(e["m"].get("sangre"), 0)
+        sg = {k: _num(v, 0) for k, v in (e.get("sg") or {}).items() if k in ORIGENES_SANGRE}
+        explica = min(total, sum(sg.values()))
+        return total - explica, (max(sg, key=sg.get) if explica > 0 else None)
 
     def vs_mancha_visible(self):
         """La mancha que más se ve, o None."""
@@ -364,7 +422,7 @@ class VidaSigue:
         if manchas:
             partes.append(tr("Llevas la ropa manchada de {l}.").format(l=", ".join(manchas)))
         if _num(e.get("g")) >= AJR("gastada"):
-            partes.append(tr("La ropa está muy gastada."))
+            partes.append(tr("La ropa está muy gastada: se zurce en casa, se arregla en la sastrería o se compra nueva."))
         if self.vs_perfumado():
             partes.append(tr("Llevas perfume."))
         return " ".join(partes)
@@ -396,8 +454,10 @@ class VidaSigue:
             return False, ""
         for e in self.mv()["ropa"].values():
             if isinstance(e, dict):
-                e["m"] = {}
-                e["g"] = min(100.0, _num(e.get("g")) + AJR("desgaste_lavado"))
+                e["m"], e["sg"] = {}, {}
+                e.pop("sg_dicho", None)
+                if not self.truco("ropa_duradera"):
+                    e["g"] = min(100.0, _num(e.get("g")) + AJR("desgaste_lavado"))
         self.son("lavadora", cat="interfaz", vol=0.6)
         if AJR("lavado_horas"):
             self.pasar_horas(AJR("lavado_horas"))
@@ -444,17 +504,27 @@ class VidaSigue:
                         self.vs_manchar(m["id"], _num(m.get("cantidad"), AJR("barro_cantidad")))
         m = mancha("sangre")
         e = self.vs_ropa()
-        if m is None or not m.get("delata") or self.cfg["ropa_olor"] != "realista" or _num(e["m"].get("sangre")) < AJR("sangre_umbral") or self.j.estrellas or self.j.veh:
+        modo = self.cfg["ropa_sangre"]
+        if m is None or not m.get("delata") or self.cfg["ropa_olor"] != "realista" or modo == "nunca" or _num(e["m"].get("sangre")) < AJR("sangre_umbral") \
+                or self.j.estrellas or self.j.veh or retransmisiones.fuera_de_vista(self):
             return
         self._vs_t_poli = getattr(self, "_vs_t_poli", 0.0) - dt
         if self._vs_t_poli > 0:
             return
         self._vs_t_poli = AJR("policia_cada")
         x, y = self.pos()
-        poli = [q for q in self.personas if q.tipo == "policia" and not q.muerto and q.dist(x, y) <= AJR("policia_metros")]
-        if poli and random.random() * 100 < AJR("policia_prob"):
-            self.decir(quien_es(AJR.frase("frases_policia_sangre")), True)
-            self.delito(1, tr("ropa manchada de sangre"))
+        poli = [q for q in self.personas if q.tipo == "policia" and not q.muerto and not getattr(q, "companero", False) and q.dist(x, y) <= AJR("policia_metros")]
+        if not poli or random.random() * 100 >= AJR("policia_prob"):
+            return
+        ajena, origen = self.vs_sangre_explicable(e)
+        if modo == "explica" and ajena < AJR("sangre_umbral"):
+            total = _num(e["m"].get("sangre"))
+            if total > _num(e.get("sg_dicho"), -1):              # se explica una vez; se vuelve a preguntar si se mancha más
+                e["sg_dicho"] = total
+                self.decir(quien_es(AJR.frase("frases_sangre_" + (origen or "propia"))), True)
+            return
+        self.decir(quien_es(AJR.frase("frases_policia_sangre")), True)
+        self.delito(1, tr("ropa manchada de sangre"))
 
     # ================================================================== envejecer
     def vs_edad(self):
@@ -470,27 +540,95 @@ class VidaSigue:
     def _vs_dias_anio(self):
         return max(1, AJV.entero("normal_dias") if self.cfg["envejecer"] == "normal" else AJV.entero("despacio_dias"))
 
-    def _vs_dia_edad(self):
-        if not envejecer_activo(self):
+    def vs_anios_pasados(self):
+        """Los años que han pasado para los adultos desde que el juego lleva la cuenta: los que cumplen tu pareja y la
+        gente de tu vida. Una partida de antes empieza en cero: nadie cumple de golpe los años que no se contaron."""
+        return _num(self.mv().get("anios"), 0.0)
+
+    def vs_edad_de(self, pers):
+        """Los años de una persona de tu vida (tu pareja, alguien que conoces): los de sus datos y los que han pasado. Si ya
+        ha celebrado el cumpleaños de este año, el que cumplió ese día ya cuenta (_vs_cumplen_hoy)."""
+        cumplidos = (self.mv().get("cumplidos") or {}).get(str(pers.get("id")), 0)
+        return int(_num(pers.get("edad"), AJV("edad_inicial"))) + max(int(self.vs_anios_pasados()), int(_num(cumplidos)))
+
+    def _vs_cumplen_hoy(self):
+        """Quien celebra hoy su cumpleaños tiene desde hoy un año más: antes la edad subía otro día cualquiera, cuando se
+        completaba el año de los adultos (foro, 1.8.9). Nunca va más de un año por delante de esa cuenta."""
+        if not gustos_activo(self) or not envejecer_activo(self):
             return
+        for clave, _nombre, pers, social in self.vs_gente():
+            if social and pers.get("id") and self.vs_cumple_en(clave) == 0:
+                self.mv().setdefault("cumplidos", {})[str(pers["id"])] = int(self.vs_anios_pasados()) + 1
+
+    def _vs_crecido(self, dias):
+        """Los años que ha crecido en esos días el hijo que más ha crecido, con lo que de verdad ha crecido cada uno (también
+        el día en que nace o en que cumple los dieciocho). Deja apuntado en cada hijo lo crecido, para la próxima vez."""
+        ritmo = max(0.01, self.fam_ritmo())
+        mas = 0.0
+        for h in self.fam_hijos():
+            ahora = self.fam_edad_dias(h)
+            antes = min(ahora, _num(h.get("dias_vistos"), max(0.0, ahora - dias / ritmo)))
+            h["dias_vistos"] = ahora
+            mas = max(mas, self.fam_anios_exactos(h, ahora) - self.fam_anios_exactos(h, antes))
+        return mas
+
+    def _vs_anios_en(self, dias):
+        """Los años que pasan para los adultos en esos días. Con la opción «El paso del tiempo en la familia» en todos al
+        mismo ritmo (de serie), mientras crece un hijo menor de edad, los que crece él: si cumple diez años, tú y tu pareja
+        también. Si no, o con los hijos más deprisa, al ritmo de Envejecer."""
+        normal = dias / self._vs_dias_anio()
+        crecido = self._vs_crecido(dias)
+        if self.cfg["familia_tiempo"] == "juntos" and self.fam_activa():
+            return max(normal, crecido)
+        return normal
+
+    def _vs_dia_edad(self):
         d = self.mv()
+        if not envejecer_activo(self):
+            d["edad_visto"] = self.dia                           # sin envejecer no se acumula nada para luego
+            self._vs_crecido(0)                                  # ni lo que crecen los hijos
+            return
         edad = self.vs_edad()
+        if "edad_visto" not in d:                                # una partida de antes: lo que llevaba desde su último cumpleaños, al ritmo de Envejecer
+            d["edad_frac"] = max(0.0, self.dia - int(_num(d.get("edad_dia"), self.dia))) / self._vs_dias_anio()
+            d["edad_visto"] = self.dia
+        dias = max(0, self.dia - int(_num(d.get("edad_visto"), self.dia)))
+        d["edad_visto"] = self.dia
+        anios = self._vs_anios_en(dias)                          # con cero días, solo apunta lo crecido por los hijos
+        d["anios"] = self.vs_anios_pasados() + anios
+        self._vs_hijos_mayores()                                 # quien cumple hoy los dieciocho, con los años de hoy ya contados
+        # El calendario y las protecciones rigen el cuerpo del protagonista, no el de sus parientes.
         if (espiritu.en_espiritu(self) or getattr(self, "_continuacion_hospital_tiempo", False)
                 or self.truco("inmortal") and edad >= 18 or ciclo_vida.calendario_activo(self)):
-            d.update(edad=edad, edad_dia=self.dia)
+            d.update(edad=edad, edad_dia=self.dia, edad_frac=0.0)
             return
-        if self.dia - int(d.get("edad_dia", self.dia)) >= self._vs_dias_anio():
-            d["edad"] = edad = edad + 1
-            if getattr(self.j, "ciclo_vida", {}).get("jugador"):
-                ciclo_vida.cuerpo(self)["edad_dias"] = edad * ciclo_vida.ANIO
-            d["edad_dia"] = self.dia
-            self.son("cumple_aviso", cat="interfaz", vol=0.5)
-            t = AJV.frase("frases_cumple", edad=edad)
-            for umbral, clave in ((AJV("anciano"), "frases_anciano"), (AJV("mayor"), "frases_mayor"), (AJV("madura"), "frases_madura")):
-                if edad == int(umbral):
-                    t += " " + AJV.frase(clave)
-                    break
-            self.decir(quien_es(t))
+        frac = _num(d.get("edad_frac"), 0.0) + anios
+        n = int(frac + 1e-9)                                     # un año que llega por sumas de decimales no se queda en 0,9999
+        d["edad_frac"] = frac - n
+        if n <= 0:
+            return
+        if self.truco("inmortal"):
+            n = min(n, 18 - edad)
+        d["edad"] = edad + n
+        if getattr(self.j, "ciclo_vida", {}).get("jugador"):
+            ciclo_vida.cuerpo(self)["edad_dias"] = (edad + n) * ciclo_vida.ANIO
+        d["edad_dia"] = self.dia
+        self.son("cumple_aviso", cat="interfaz", vol=0.5)
+        t = AJV.frase("frases_cumple", edad=edad + n)
+        for umbral, clave in ((AJV("anciano"), "frases_anciano"), (AJV("mayor"), "frases_mayor"), (AJV("madura"), "frases_madura")):
+            if edad < int(umbral) <= edad + n:
+                t += " " + AJV.frase(clave)
+                break
+        self.decir(quien_es(t))
+
+    def _vs_hijos_mayores(self):
+        """Apunta, a cada hijo que ya es mayor de edad, en qué punto de los años de los adultos cumplió la mayoría: desde
+        ahí cumple años con los adultos (vs_anios_hijo). Al de una partida de antes, con los años que ya llevaba."""
+        for h in self.fam_hijos():
+            if "anios_18" not in h and self.fam_es_adulto(h):
+                a = self.fam_anios(h)
+                extra = int(max(0.0, self.fam_edad_dias(h) - self.fam_dias_para(a)) / self._vs_dias_anio())
+                h["anios_18"] = self.vs_anios_pasados() - extra
 
     def vs_factor_velocidad(self):
         """Con los años, algo más despacio a pie. Nunca impide jugar."""
@@ -524,10 +662,13 @@ class VidaSigue:
         return out
 
     def vs_anios_hijo(self, h):
-        edad = self.fam_anios(h)
-        if envejecer_activo(self) and self.fam_es_adulto(h):
-            edad += int(max(0, self.fam_edad_dias(h) - self.fam_dias_para(edad)) / self._vs_dias_anio())
-        return edad
+        """Los años de un hijo: los de su etapa y, ya mayor de edad, los que cumple después con los adultos si se envejece."""
+        a = self.fam_anios(h)
+        if self.fam_es_adulto(h) and envejecer_activo(self):
+            if "anios_18" in h:
+                return a + int(max(0.0, self.vs_anios_pasados() - _num(h.get("anios_18"), 0.0)) + 1e-9)
+            a += int(max(0.0, self.fam_edad_dias(h) - self.fam_dias_para(a)) / self._vs_dias_anio())
+        return a
 
     def vs_candidatos(self):
         """Las fichas de hijos, la pareja y a falta de hijos adultos los hermanos disponibles."""
@@ -542,7 +683,7 @@ class VidaSigue:
         pers = self.persona_social(pid) if pid else None
         if pers and HI.pareja_disponible(self, pid):
             r = self.j.ciclo_vida.get("sociales", {}).get("social:" + pid)
-            edad = ciclo_vida.edad(self, r) if r else _num(pers.get("edad"), AJV("edad_inicial"))
+            edad = ciclo_vida.edad(self, r) if r else self.vs_edad_de(pers)
             if edad >= 18:
                 out.append(dict(clave="p:" + pid, nombre=pers["nombre"], genero=pers.get("genero", "h"),
                                 edad=int(edad), que=tr("tu pareja")))
@@ -634,7 +775,7 @@ class VidaSigue:
 
     # lo que es de la persona, no de la herencia: quien sigue empieza con lo suyo, que es lo de una partida nueva
     PERSONAL = ("hambre", "sueno", "sed", "suciedad", "its", "efectos", "adiccion", "ultima_dosis", "lesion", "foco", "gimnasio_dia", "cafeina",
-                "blindaje", "agachado", "estrellas", "puntos_busqueda", "antecedentes", "justicia", "carne_puntos", "cargos_helicoptero", "alias",
+                "proteccion", "agachado", "estrellas", "puntos_busqueda", "antecedentes", "justicia", "carne_puntos", "cargos_helicoptero", "alias",
                 "titulos", "universidad", "biblioteca", "contrato", "policia", "iglesia", "quedadas", "peticion_pareja", "mudanza", "convive_hoy",
                 "ropa", "calzado", "accesorios", "arma_guardada", "heridas", "salud_vida")
 
@@ -721,8 +862,12 @@ class VidaSigue:
             pid = relevo[2:]
             pers = self.persona_social(pid) or {}
             parentesco = "pareja"
-            nuevo = {"nombre": pers.get("nombre", tr("tu pareja")), "genero": pers.get("genero", "h")}
-            edad = int(_num(pers.get("edad"), edad))
+            nombre_pila = str(pers.get("nombre", tr("tu pareja")))
+            apellido = str(pers.get("apellido") or "")
+            if apellido and nombre_pila.endswith(" " + apellido):          # «Lucía Ferrer» lleva ya el apellido: el nombre es «Lucía»
+                nombre_pila = nombre_pila[:-len(apellido) - 1]
+            nuevo = {"nombre": nombre_pila, "genero": pers.get("genero", "h")}
+            edad = self.vs_edad_de(pers) if pers.get("edad") not in (None, "") else edad
             aspecto = pers.get("aspecto") if isinstance(pers.get("aspecto"), dict) else {}
             j.relaciones.pop(pid, None)
             j.pareja = ""
@@ -753,6 +898,8 @@ class VidaSigue:
         # lo que no le toca a quien sigue, se va con quien lo hereda
         if (t.get("casas") or relevo) != relevo:
             j.propiedades = [i for i in j.propiedades if not (self.lug(i) and self.lug(i).tipo == "casa")]
+        if relevo.startswith("h:"):
+            self.sis.casa_hijos.heredar(relevo[2:])              # la casa que le habían dado es suya, diga lo que diga el testamento
         if (t.get("negocios") or relevo) != relevo:
             j.propiedades = [i for i in j.propiedades if not (self.lug(i) and self.lug(i).tipo == "negocio")]
         if (t.get("dinero") or relevo) != relevo:
@@ -774,6 +921,7 @@ class VidaSigue:
         for k in self.PERSONAL:                                  # su propio cuerpo, su ropa, su historial y su vida
             if hasattr(base, k):
                 setattr(j, k, getattr(base, k))
+        j.tiendas_casa.calzado, j.tiendas_casa.roto_dicho = {}, []      # y su calzado, sin gastar (ropa_usada.py)
         j.salud_max = float(AJV("relevo_salud_max"))
         j.salud = j.salud_max
         j.animo = float(AJV("relevo_animo"))
@@ -783,7 +931,7 @@ class VidaSigue:
         j.nivel_aviso = 0
         j.stats["generacion"] = int(j.stats.get("generacion", 0)) + 1
         antepasados = d.get("antepasados") if isinstance(d.get("antepasados"), list) else []
-        d.update(edad=edad, edad_dia=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[], snap={},
+        d.update(edad=edad, edad_dia=self.dia, edad_frac=0.0, edad_visto=self.dia, pens={}, habitos={}, afronta={}, secuelas={}, ofrecidos=[], snap={},
                  estres=AJV("relevo_estres"), actitud_delito="rechaza", testamento=None, ropa={}, cotilleos=[], hoy_citas=[], crisis_n=0, crisis_dia=-99,
                  antepasados=antepasados + [{"nombre": difunto, "genero": antes["genero"], "edad": antes["edad"], "dia": self.dia,
                                           "parentesco": parentesco, "vida_anterior": anterior}],
@@ -984,13 +1132,14 @@ class VidaSigue:
             return
         self._vs_dia_cumples()
         self._vs_dia_edad()
+        self._vs_cumplen_hoy()
         self._vs_dia_duelo()
-        if ropa_activa(self):
+        if ropa_activa(self) and not self.truco("ropa_duradera"):
             e = self.vs_ropa()
             antes = _num(e.get("g"))
             e["g"] = min(100.0, antes + AJR("desgaste_dia") * self._vs_factor())
             if antes < AJR("gastada") <= e["g"]:
-                self.decir(quien_es(AJR.frase("frases_gastada")))
+                self.decir(quien_es(AJR.frase("frases_gastada_aviso")))      # con dónde se arregla (ropa_usada.py)
 
 
 def AJD_frase(clave, **kw):

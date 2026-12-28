@@ -1,6 +1,7 @@
 """Familias de transporte de Puerto Bravo, solo para partidas sin conexión."""
 import re
 
+from . import nave_alienigena
 from .i18n import es
 
 
@@ -128,6 +129,7 @@ class Catalogo(dict):
     def __init__(self, modelos=(), *, nombres=None):
         super().__init__(modelos)
         self.nombres = nombres or {}
+        self._naves = {}
 
     def etiquetas(self, familia):
         """Las etiquetas son ligeras. Solo se crea el modelo al elegirlo o restaurarlo."""
@@ -138,6 +140,11 @@ class Catalogo(dict):
         return sorted(disponibles, key=lambda x: (x[1].casefold(), x[0]))
 
     def _respaldo(self, ident):
+        # Las naves se restauran por su ID sin añadirlas a tiendas, fábricas o tráfico.
+        if ident in nave_alienigena.FLOTA:
+            if ident not in self._naves:
+                self._naves[ident] = nave_alienigena.modelo(ident)
+            return self._naves[ident]
         if isinstance(ident, str):
             familia, _, slug = ident.partition("__")
             if familia in TIPOS and SLUG.fullmatch(slug):

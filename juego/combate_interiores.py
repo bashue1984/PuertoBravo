@@ -50,7 +50,7 @@ def es_edificio(l):
                         "mansion", "biblioteca", "museo", "estadio", "bomberos", "deposito", "cb_faro",
                         "ff_ermita", "it_cueva", "it_faro", "mf_prision", "mf_mina", "mf_oficinas",
                         "pl_control", "sl_universidad", "sl_catedral", "sl_museo", "vs_iglesia",
-                        "vs_cooperativa", "vs_molino"}
+                        "vs_cooperativa", "vs_molino", "vo_ermita", "nc_san_rocco"}
     return l.tipo not in {"salida", "fuente", "feria", "tesoro", "pesca", "tranvia", "tren", "taxi",
                           "muelle", "embarcadero", "carrera", "parque", "plaza", "playa", "campo", "camping",
                           "salto", "rampa", "escondite", "pecio", "banco_parque", "arbol", "monumento"}
@@ -174,7 +174,7 @@ def antes_transicion(p):
         p.app.cerrar(p.app.pila[-1])
 
 
-def abrir(p, l, *, continuacion=None):
+def abrir(p, l, *, continuacion=None, forzada=False):
     if not espiritu.en_espiritu(p) and movilidad_personal.requiere_aterrizar(p):
         return False
     if not permitido(p, l):
@@ -182,7 +182,7 @@ def abrir(p, l, *, continuacion=None):
         return False
     if continuacion is None and not epocas.comprobar_destino(p, l, entrada=True):
         return False
-    if continuacion is None and not p.sis.interiores_fisicos.permite_entrada(l):
+    if continuacion is None and not forzada and not p.sis.interiores_fisicos.permite_entrada(l):
         return False
     host = PE.actor(p)
     if host is not None and (CR.sin_paso(p, host) or host.dist(l.x, l.y) > 7):
@@ -193,7 +193,10 @@ def abrir(p, l, *, continuacion=None):
     motivo = "" if (espiritu.en_espiritu(p) and host is None) or continuacion is not None else motivo_puerta(p, l)
     if host is not None and continuacion is None and not N._abierto(p, l):
         motivo = tr("La puerta está cerrada para este cuerpo.")
-    if motivo:
+    if motivo and not forzada:
+        from . import cerraduras
+        if cerraduras.puerta(p, l, motivo):
+            return True
         p.decir(motivo, True)
         return False
     anterior = getattr(p, "_combate_interior", None)
@@ -201,7 +204,17 @@ def abrir(p, l, *, continuacion=None):
         return False
     clave = _clave(l)
     estado = _cache(p).get(clave)
-    s = estado if isinstance(estado, Escena) else Escena(p, l, estado)
+    if l.id == "mf_prision" and host is None and p.j.veh is None:
+        from .prision_prologo import Visita
+        if p.jus_preso() or p.mundo.lugares.get(l.id) is not l or math.dist(p.pos(), (l.x, l.y)) > 7:
+            return False
+        # El mismo plano y los mismos expedientes, sin crear otra condena ni reabrir la anterior.
+        estado = estado.a_dict() if isinstance(estado, Escena) else estado
+        s = Visita(p, l, estado)
+    elif l.id == "mf_prision":
+        s = Escena(p, l, estado.a_dict() if isinstance(estado, Escena) else estado)
+    else:
+        s = estado if isinstance(estado, Escena) else Escena(p, l, estado)
     s.terminada = False
     s.control = CR.Control(s)
     s.vehiculo_visita = s.control.vehiculo()
@@ -212,7 +225,9 @@ def abrir(p, l, *, continuacion=None):
         s.xy = (continuacion["x"], continuacion["y"]) if continuacion else (50., 44.)
         s.rumbo = continuacion["rumbo"] % 360 if continuacion else CA.numero(CA.estado(host).get("rumbo"))
         MM.limpiar(p.app)
-    s.actualizar_actores()
+    if l.id != "mf_prision" or host is not None or p.j.veh is not None:
+        s.actualizar_actores()
+    p.sis.interiores_fisicos.visitas.cruzar(s)
     _cache(p)[clave] = s
     p._combate_interior = s
     p.app.abrir(s)
@@ -240,7 +255,8 @@ def con_menu(p, l, menu):
     def opciones():
         if p.sis.interiores_fisicos.tiene_plano(l):
             return [Opcion(tr("Paseo libre dentro del edificio"), lambda: abrir(p, l),
-                ayuda=tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
+                ayuda=tr("L enumera los puntos del sanatorio. Pulsa Intro junto a cada punto y para salir por la puerta.") if l.get("sanatorio")
+                else tr("Entra por la puerta real. Camina entre estanterías, prepara un pedido y págalo en el mostrador. L describe los puntos; Intro usa el cercano. El personal y los clientes conservan su identidad. La salida física vuelve a la calle; los delitos conservan sus consecuencias."))]
         return [Opcion(tr("Combatir dentro del edificio"), lambda: abrir(p, l),
             ayuda=tr("Abre un recinto con las personas que están realmente dentro. Flechas para moverte, Q para apuntar, Espacio para atacar a pie, Control desde el vehículo, I para inventario y E para atracar. Intro recoge botín cercano; Escape vuelve al lugar. Las armas y los daños son reales. El vehículo permanece quieto dentro y conserva su posición y vuelo exterior al salir."))]
     from .menus import ampliar_menu
@@ -304,6 +320,7 @@ class Escena:
         self.mundo = Recinto(p.mundo, lugar)
         self.posiciones = {}
         self.gente = []
+        self.visitantes = []  # Separados del personal, los presos y los guardias.
         self.objetos, self.explosiones, self.fuegos = [], [], []
         self.objetivo = None
         self.proyectiles = {}
@@ -375,7 +392,7 @@ class Escena:
         if espiritu.observador(self.p) and not PE.activa(self.p):
             self.app.decir(tr("Observas el interior de {lugar}. Las flechas permiten viajar; Q selecciona y Escape vuelve afuera.").format(lugar=self.l.nombre), True)
             return
-        self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente)), True)
+        self.app.decir(tr("Combate en {lugar}. {n} personas presentes. Q apunta; Espacio ataca a pie y Control desde el vehículo. I abre el inventario. Escape vuelve al menú del edificio.").format(lugar=self.l.nombre, n=sum(not q.muerto for q in self.gente + self.visitantes)), True)
 
     def a_dict(self):
         return {"objetos": [_plano(o.__dict__, _OBJETO) for o in self.objetos if not getattr(o, "recogido", False)],
@@ -411,12 +428,13 @@ class Escena:
         campos = ("mundo", "personas", "vehiculos", "oy_rumbo", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
                   "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
         anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
+        presentes = self.gente + [q for q in self.visitantes if q not in self.gente]
         cuerpos = {q: {k: getattr(q, k, _AUSENTE) for k in ("x", "y", "bloque", "mapa", "_interior_pos_original")}
-                   for q in self.gente}
+                   for q in presentes}
         v = self.control.vehiculo()
         self._contexto = (anterior, cuerpos, self.pose_control(), v,
                           {k: getattr(v, k, _AUSENTE) for k in _POSE} if v else {})
-        p.mundo, p.personas, p.vehiculos = self.mundo, list(self.gente), [v] if v else []
+        p.mundo, p.personas, p.vehiculos = self.mundo, presentes, [v] if v else []
         p.objetos, p.explosiones, p.vc_fuegos = self.objetos, self.explosiones, self.fuegos
         p.objetivo, p.vc_bomberos, p.cubierto = self.objetivo, None, None
         p.gps, p.paseo_auto, p.forzando = None, False, None
@@ -531,7 +549,11 @@ class Escena:
                       pygame.K_RSHIFT, pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_q,
                       pygame.K_e, pygame.K_i, pygame.K_j, pygame.K_m, pygame.K_r, pygame.K_v, pygame.K_t, pygame.K_c,
                       pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_h, pygame.K_p, pygame.K_BACKSPACE, pygame.K_TAB,
+                      pygame.K_COMMA, pygame.K_HOME, pygame.K_F3, pygame.K_F7, pygame.K_F8,
+                      pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD,
                       pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_RETURN, pygame.K_KP_ENTER}
+        if pygame.K_0 <= k <= pygame.K_9:
+            permitidas.add(k)  # enfundar, volver a sacar y elegir un arma, igual que en la calle
         if k == pygame.K_BACKQUOTE and ev.mod & pygame.KMOD_SHIFT and p.j.veh is None:
             permitidas.add(k)  # solo la conversión del objetivo de esta sala
         if k not in permitidas:
@@ -562,7 +584,7 @@ class Escena:
         if self.plano is not None and self.control.vehiculo() is not None:
             AV.mover(self, max(0., min(float(dt), .05)))
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
-        exteriores = [q for q in N.actores(p) if q not in self.gente and q not in tripulantes]
+        exteriores = [q for q in N.actores(p) if q not in self.gente and q not in self.visitantes and q not in tripulantes]
         with self.contexto():
             dt = max(0., min(float(dt), .05))
             riesgos_persistentes.antes(p)
@@ -617,6 +639,7 @@ class Escena:
             justicia_npc.avanzar(p, mundo * p.ritmo_reloj(), actores=exteriores)
             realismo_npc.paso(p, mundo, personas=exteriores)
             p.sis.rutinas_vehiculos.exterior(mundo)
+            p.sis.socorro.exterior(mundo)
             p.sis.interiores_fisicos.despues(self, mundo)
         if getattr(p.j, "ciclo_vida", {}).get("muerte_pendiente"):
             antes_transicion(p)

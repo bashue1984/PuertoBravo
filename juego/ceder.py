@@ -221,7 +221,7 @@ class Ceder:
             return ""
         if tipo == "comprado" and any(c.get("tipo") == "hipoteca" and c.get("lugar") == l.id for c in self.j.creditos):
             return tr("Antes tienes que terminar de pagar su hipoteca: hasta entonces es del banco tanto como tuyo.")
-        if tipo == "crimen" and self.imp_precintado(l):
+        if (tipo == "crimen" and self.imp_precintado(l)) or (tipo == "comprado" and self.sis.licitaciones.precintado(l)):
             return tr("La policía lo tiene precintado: hasta que lo abran no se puede traspasar.")
         if tipo in ("comprado", "tomado") and self._ced_taller(l) and self.tal_precintado(l):
             return tr("La policía tiene precintado tu taller: hasta que lo abran, dentro de {n} días, no se puede traspasar.").format(n=self.tal_precintado(l))

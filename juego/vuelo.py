@@ -15,6 +15,8 @@ Hasta ahora volar era ir por encima de todo, y cambiar de localidad, un salto de
 
 Todo lo que es un número o una frase está en los datos (vida.json: vuelo, aeronaves y mapa_aire).
 """
+from . import traje_sigilo_estado as TS
+from . import pacifismo
 from . import acceso_vehiculo
 from .i18n import tr
 import math
@@ -28,7 +30,7 @@ from . import agua_libre
 from . import misvehiculos
 from . import vuelo_libre
 from . import hiperimpulso
-from . import air_services
+from . import air_services, nave_alienigena
 from . import trucos_robo
 from . import calle
 from . import trucos_trabajos
@@ -147,6 +149,8 @@ def configurar(datos):
 def aeronave(modelo):
     """Cómo vuela un modelo: lo que digan los datos o, si no está, algo razonable sacado de su velocidad."""
     a = AERONAVES.get(modelo.get("id"))
+    if not a and modelo.get("familia_local") == modelo.get("id"):
+        a = nave_alienigena.PERFILES.get(modelo.get("id"))
     if not a and modelo.get("familia_local") in AERONAVES:
         a = dict(AERONAVES[modelo["familia_local"]], id=modelo["id"])
     if a:
@@ -405,7 +409,7 @@ class Vuelo:
                     self.decir(tr('{m} metros.').format(m=(m)), True)
             alta = AJ("alt_alta")
             if antes < alta <= v.alt:
-                self.decir(tr("Vuelo alto: desde el suelo ya no te siguen.") + (tr(" Pero el radar te ve.") if self.secuestro else ""))
+                self.decir(tr("Vuelo alto: desde el suelo ya no te siguen.") + (tr(" Pero el radar te ve.") if self.secuestro and not TS.activo(self) else ""))
             elif v.alt < alta <= antes:
                 self.decir(tr("Vuelo bajo."))
             if v.alt >= a["techo"] and antes < a["techo"]:
@@ -659,7 +663,7 @@ class Vuelo:
         v.fase = "vuelo"
         v.vel = v.modelo["vel_max"] * 0.4
         s = self.secuestro
-        if s and s["veh"] is v and s["radar"] and AJ("secuestro_llegada") >= 1:
+        if s and s["veh"] is v and s["radar"] and not TS.activo(self) and AJ("secuestro_llegada") >= 1:
             self.poner_busqueda(AJ.entero("secuestro_llegada"))
         self.decir(AJ.frase("frases_sobrevuelo", destino=m.nombre) + tr(' Vas a {int} metros, hacia el {cardinal}. Son las {hora_txt}.').format(int=(int(v.alt)), cardinal=(M.cardinal(rumbo)), hora_txt=(self.hora_txt())))
 
@@ -890,7 +894,7 @@ class Vuelo:
         if es_ficha:
             if cosa in self.mis_lejos:
                 self.mis_lejos.remove(cosa)
-            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision", "palmares", "ajuste") if k in cosa}
+            d = {k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "queroseno", "km", "pinchada", "revision", "palmares", "ajuste", "aspecto") if k in cosa}
             trucos_robo.guardar_vehiculo(cosa, d)
             d.setdefault("queroseno", 100.0)
             h["naves"].append(d)
@@ -948,7 +952,7 @@ class Vuelo:
     def radar_te_tiene(self):
         """Has secuestrado un aparato y el radar te sigue: mientras sea así, no hay quien despiste a la policía."""
         s = self.secuestro
-        return bool(s and s["radar"] and self.j.veh is s["veh"] and getattr(s["veh"], "fase", "tierra") != "tierra")
+        return bool(s and s["radar"] and not TS.activo(self) and self.j.veh is s["veh"] and getattr(s["veh"], "fase", "tierra") != "tierra")
 
     def secuestro_motivo(self, l):
         if self.en_servidor or self.online_activo():
@@ -1002,6 +1006,8 @@ class Vuelo:
 
     def secuestrar(self, l, encargo=None):
         """Secuestras el aparato de línea que iba a salir. Devuelve el vehículo, o None."""
+        if pacifismo.avisar(self):
+            return None
         motivo = self.secuestro_motivo(l)
         if motivo:
             self.app.son("error")
@@ -1026,15 +1032,17 @@ class Vuelo:
         nivel = AJ.entero("secuestro_busqueda")
         if self.heli_activo():                                   # con el helicóptero de la policía encendido, viene a por ti
             nivel = max(nivel, int(calle.aj("helicoptero_nivel")))
-        self.secuestro = {"veh": v, "radar": True, "bajo": 0.0, "encargo": dict(encargo) if encargo else None, "origen": l.id}
+        self.secuestro = {"veh": v, "radar": not TS.activo(self), "bajo": 0.0, "encargo": dict(encargo) if encargo else None, "origen": l.id}
         j.stats["secuestros"] = j.stats.get("secuestros", 0) + 1
         j.stats["secuestro_dia"], j.stats["secuestro_en"] = self.dia, l.id
         self.cambiar_reputacion(4)
-        self.hon_antecedente(AJ.entero("secuestro_gravedad"), tr('secuestro de una aeronave en {nombre}').format(nombre=(l.nombre)))
+        if not TS.activo(self):
+            self.hon_antecedente(AJ.entero("secuestro_gravedad"), tr('secuestro de una aeronave en {nombre}').format(nombre=(l.nombre)))
         self.decir(AJ.frase("frases_secuestro") + " " + self.vuelo_texto_subir(v).strip(), True)
         self.poner_busqueda(min(5, nivel))
-        self.son("alarma", xy=(l.x, l.y), ref=10, maxd=160, vol=0.5)
-        self.decir(AJ.frase("frases_radar", alt=AJ.entero("alt_alta")) + tr(" Si aterrizas en un helipuerto o en un aeropuerto mientras te siga, te estarán esperando."))
+        if self.secuestro["radar"]:
+            self.son("alarma", xy=(l.x, l.y), ref=10, maxd=160, vol=0.5)
+            self.decir(AJ.frase("frases_radar", alt=AJ.entero("alt_alta")) + tr(" Si aterrizas en un helipuerto o en un aeropuerto mientras te siga, te estarán esperando."))
         if encargo:
             dest = self.lug(encargo["lugar"])
             self.decir(tr('El encargo: déjalo junto a {nombre}, en {nombre2}, sin el radar encima. Pagan {paga} euros. La tecla O te lo recuerda.').format(nombre=(dest.nombre), nombre2=(self.mapas[encargo['mapa']].nombre), paga=(encargo['paga'])))
@@ -1044,7 +1052,7 @@ class Vuelo:
         s = self.secuestro
         if not s:
             return ""
-        t = tr("Llevas un aparato secuestrado. ") + (tr("El radar te sigue: vuela por debajo de ") + str(AJ.entero("alt_alta")) + tr(" metros un rato para que te pierda. ") if s["radar"] else tr("El radar te ha perdido. "))
+        t = tr("Llevas un aparato secuestrado. ") + (tr("El radar te sigue: vuela por debajo de ") + str(AJ.entero("alt_alta")) + tr(" metros un rato para que te pierda. ") if s["radar"] and not TS.activo(self) else tr("El radar te ha perdido. "))
         e = s.get("encargo")
         if e:
             dest = self.lug(e["lugar"])
@@ -1073,6 +1081,9 @@ class Vuelo:
             return
         if getattr(v, "fase", "tierra") in ("tierra",):
             return
+        if TS.activo(self):
+            s["radar"], s["bajo"] = False, 0.0
+            return
         alta = v.alt >= AJ("alt_alta")
         if s["radar"]:
             s["bajo"] = 0.0 if alta else s["bajo"] + dt
@@ -1093,7 +1104,9 @@ class Vuelo:
     def _secuestro_al_posarse(self, v, campo):
         s = self.secuestro
         e = s.get("encargo")
-        if campo is not None:                                    # en un campo oficial: con el radar encima te esperan; sin él, reconocen el aparato
+        if TS.activo(self):
+            s["radar"], s["bajo"] = False, 0.0
+        elif campo is not None:                                  # en un campo oficial: con el radar encima te esperan; sin él, reconocen el aparato
             if s["radar"]:
                 self.son("sirena", xy=(campo.x, campo.y), ref=12, maxd=200, vol=0.6)
                 self.decir(AJ.frase("frases_te_esperan", campo=campo.nombre))

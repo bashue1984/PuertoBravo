@@ -11,18 +11,19 @@ estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible 
 no cuenta nada de lo que mueve dinero.
 """
 from .i18n import tr, tr_servidor
+from . import pacifismo
 from . import negocio_legalidad as NL, venta_lugares
 from . import alivio_actividades as AA
 import random
 
-from . import gente as G
+from . import gente as G, prestigio_vivo
 from .ajustes import Ajustes
 from . import universidad
 from . import pensiones
 from . import sucesion_laboral
-from . import genero
+from . import genero, retransmisiones
 from . import joyeria
-from . import honrado_cuentas
+from . import honrado_cuentas, credito_estudios
 from . import direccion_negocios as DN
 from .comercio_catalogo import gestionado
 
@@ -97,7 +98,7 @@ AJ = Ajustes("vida_honrada", {
     "frases_turno": [tr("Turno apuntado en tu contrato: llevas {hechos} de {cupo} este periodo."), tr("{jefe} anota tu turno: {hechos} de {cupo}.")],
     "frases_falta_turnos": [tr("{jefe} te escribe: «Quedan {dias} días y te faltan {faltan} turnos. No me falles».")],
     "frases_eval_buena": [tr("{jefe}: «Así da gusto. Buen trabajo». Evaluación buena: cobras la nómina, {sueldo} euros, con una prima de {prima}."),
-                          tr("Evaluación de {jefe}: buena. «Sigue así y hablaremos de un ascenso». Nómina de {sueldo} euros y {prima} de prima.")],
+                          tr("Evaluación de {jefe}: buena. «Sigue así y hablaremos de un ascenso». Nómina de {sueldo} euros y {prima} de prima.")], "frases_eval_buena_tope": [tr("{jefe}: «Así da gusto. Buen trabajo». Evaluación buena: cobras la nómina, {sueldo} euros, con una prima de {prima}."), tr("Evaluación de {jefe}: buena. «Más arriba no hay sitio, pero mientras sigas así, el puesto es tuyo». Nómina de {sueldo} euros y {prima} de prima.")],
     "frases_eval_correcta": [tr("Evaluación de {jefe}: correcta. Cobras la nómina, {sueldo} euros."), tr("{jefe}: «Cumples. Ni más ni menos». Nómina de {sueldo} euros.")],
     "frases_eval_floja": [tr("Evaluación de {jefe}: floja. «Esto no es lo que firmamos». Te llevas un aviso, el {avisos} de {tope}, y solo {sueldo} euros de nómina."),
                           tr("{jefe} te llama al despacho: «Has faltado o lo has hecho a medias». Aviso número {avisos} de {tope}. Nómina recortada: {sueldo} euros.")],
@@ -386,6 +387,8 @@ class Honrado:
     def _hon_control(self):
         """Con mala fama entre los vecinos o con antecedentes, la policía te para de vez en cuando (nivel normal o exigente)."""
         j, h = self.j, self.hon()
+        if retransmisiones.fuera_de_vista(self):
+            return
         if self.hon_nivel() < 2 or h.get("control_dia") == self.dia or j.veh or j.estrellas or self.mision or self.trabajo or self.mundo.tipo == "mar":
             return
         if self.hon_tramo() != 0 and self.hon_peso() < 2:
@@ -530,7 +533,9 @@ class Honrado:
     def hon_titulo_motivo(self, t):
         """Por qué no puedes matricularte o seguir, o vacío."""
         j = self.j
-        if t["id"] in self.hon_titulos():
+        # Una equivalencia universitaria abre empleos, pero no sustituye las clases de la academia.
+        ficha = j.titulos.get(t["id"])
+        if isinstance(ficha, dict) and ficha.get("ok"):
             return tr("Ya tienes ese título.")
         if t.get("requiere") and t["requiere"] not in self.hon_titulos():
             return tr('Antes hay que tener el título de {hon_titulo_nombre}.').format(hon_titulo_nombre=(self.hon_titulo_nombre(t['requiere'])))
@@ -746,6 +751,7 @@ class Honrado:
             return 0
         n -= self._hon_embargar(n)
         j.banco += n
+        credito_estudios.amortizar(self, n, banco=True)
         j.stats["dinero_ganado"] += n
         self.son("dinero", cat="interfaz", vol=0.6)
         if texto:
@@ -853,7 +859,7 @@ class Honrado:
             ct["meritos"] += 1
             ct["avisos"] = max(0, ct["avisos"] - 1)
             j.stats["evaluaciones_buenas"] = j.stats.get("evaluaciones_buenas", 0) + 1
-            self._hon_nomina(sueldo + prima, AJ.frase("frases_eval_buena", sueldo=sueldo, prima=prima, **kw), buena=True)
+            self._hon_nomina(sueldo + prima, AJ.frase("frases_eval_buena" if int(ct["puesto"]) + 1 < len(c["puestos"]) else "frases_eval_buena_tope", sueldo=sueldo, prima=prima, **kw), buena=True)     # en el puesto más alto, sin prometer ascensos
             self.cambiar_ciudadania(AJ("prestigio_periodo"))
         elif nota >= AJ("nota_correcta") + duro:
             self._hon_nomina(sueldo, AJ.frase("frases_eval_correcta", sueldo=sueldo, **kw))
@@ -971,7 +977,7 @@ class Honrado:
         from .rehabilitacion import dato_negocio
         if gestionado(self, l):
             return (0, 0) if detalle else 0
-        base = int(dato_negocio(self, l, "ingresos", 0))
+        base = 0 if self.sis.licitaciones.precintado(l) else int(dato_negocio(self, l, "ingresos", 0))
         if self.en_servidor or (l.id not in self.j.empresa and not (l.id in self.j.propiedades and self.truco("negocios_preferidos"))):
             return (base, 0) if detalle else base
         e = self.hon_emp(l)
@@ -1101,6 +1107,8 @@ class Honrado:
         if NL.legalizado(self, l):
             return
         e = self.hon_emp(l)
+        if not e["tapadera"] and pacifismo.avisar(self):
+            return
         e["tapadera"] = not e["tapadera"]
         cap = int(AJ("tapadera_capacidad") * e["nivel"])
         if e["tapadera"]:
@@ -1144,7 +1152,7 @@ class Honrado:
                 elif e["emp"]:
                     d += 0.5
                 e["rep"] = max(0.0, min(100.0, e["rep"] + d))
-            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l):
+            if e["tapadera"] and h["negro"] > 0 and not NL.legalizado(self, l) and not pacifismo.activo(self):
                 lava = min(h["negro"], AJ("tapadera_capacidad") * e["nivel"] * self.sis.negocios_mas.blanqueo(l))      # el lavado de coches lava más (1.8.6)
                 comision = min(j.dinero + j.banco, int(lava * AJ("tapadera_comision") / 100.0))
                 quita = min(j.dinero, comision)
@@ -1463,9 +1471,9 @@ class Honrado:
         return random.Random(f"{self.j.semilla}-extorsion").choice(nombres) if nombres else tr("una banda")
 
     def _hon_extorsion_dano(self, negocios, banda, frase="frases_extorsion_dano"):
-        if not negocios:
+        l = random.choice(negocios) if negocios else None
+        if l is None or self.sis.mascotas.repele("lugar", l.id):      # un perro que guarda el negocio los espanta (perros_guardia.py)
             return
-        l = random.choice(negocios)
         e = self.hon_emp(l)
         e["dano"] = AJ.entero("extorsion_dano_dias")
         e["rep"] = max(0.0, e["rep"] - 8)
@@ -1609,7 +1617,7 @@ class Honrado:
 
     # ------------------------------------------------------------------ hacer el bien (y las tentaciones)
     def hon_buenas(self):
-        return [b for b in self.datos.get("buenas_acciones", []) if isinstance(b, dict) and b.get("opciones")]
+        return [b for b in self.datos.get("buenas_acciones", []) if isinstance(b, dict) and b.get("opciones") and self.sis.sucesos_entorno.vale_buena(b)]      # solo en sus entornos
 
     def _hon_buena_toca(self):
         """¿Toca cruzarse con algo? A pie, en la calle, sin nada entre manos, y solo de tarde en tarde."""
@@ -1635,7 +1643,7 @@ class Honrado:
         def elegir(o):
             def f():
                 self.app.cerrar(m)
-                self.hon_buena_resolver(b, o)
+                self.sis.sucesos_entorno.decidir_buena(b, o)     # devolver algo en persona, con el GPS, o resolverlo aquí
             return f
         self.app.son("notificacion")
         m = Menu(self.app, str(b["texto"]), [Opcion(str(o["texto"]), elegir(o), ayuda=o.get("ayuda")) for o in b["opciones"]]
@@ -1822,7 +1830,7 @@ class Honrado:
     # ------------------------------------------------------------------ pareja apta para todos: compromiso y boda
     def vida_sentimental(self):
         """¿Hay relaciones sentimentales? Con el contenido para adultos, o con la opción apta para todos."""
-        return self.modo_adulto() or bool(self.cfg["pareja_familiar"])
+        return bool(self.cfg["pareja_familiar"]) or (self.modo_adulto() and self.cfg["perfil_juego"] != "accion")
 
     def hon_estado_pareja(self):
         """«», «prometidos» o «casados», de tu pareja actual."""
@@ -1930,7 +1938,7 @@ class Honrado:
         j = self.j
         t = self.hon_tramo()
         nivel = self.hon_nivel()
-        partes = [tr('Cómo te ve la ciudad: {ciudadania_txt}. Prestigio, {int} de 100').format(ciudadania_txt=(self.ciudadania_txt()), int=(int(j.ciudadania)))]
+        partes = [tr('Cómo te ve la ciudad: {ciudadania_txt}. Prestigio, {cifra}').format(ciudadania_txt=self.ciudadania_txt(), cifra=prestigio_vivo.cifra(self))]
         paga = tr("cobras un veinte por ciento más en los trabajos honrados") if t == 3 else tr("cobras un diez por ciento más en los trabajos honrados") if t == 2 else ""
         if paga:
             partes.append(tr("Ganas: ") + paga + (tr(", el banco te da el doble de interés") if t == 3 else ""))

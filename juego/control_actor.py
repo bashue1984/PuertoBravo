@@ -4,6 +4,7 @@ import random
 
 import pygame
 
+from . import pacifismo, placas_recuperadas
 from . import equipo_especial, necesidades_npc as N, justicia_npc as J, nucleo_combate as NC
 from . import inventario_npc as I, movimiento_modos as MM, trucos_armas as TA, posesion_estado as PE, nucleo_estado as NE
 from .ajustes import Ajustes
@@ -80,6 +81,10 @@ def seleccionar(p, q):
 
 
 def atacar(p, q, objetivo=None, automatico=False):
+    if pacifismo.activo(p) and (not automatico or PE.dirigido(p, q)):
+        if not automatico:
+            pacifismo.avisar(p)
+        return False
     if PE.controlado(p, q) and not PE.dirigido(p, q) and not automatico:
         return False
     e = estado(q)
@@ -133,6 +138,8 @@ def atacar(p, q, objetivo=None, automatico=False):
 def recoger(p, q):
     if PE.controlado(p, q) and not PE.dirigido(p, q):
         return False
+    if placas_recuperadas.devolver_npc(p, q):
+        return True
     cerca = [o for o in p.objetos if not getattr(o, "recogido", False) and o.dist(q.x, q.y) < 3]
     if not cerca or inmovil(p, q):
         return False
@@ -146,7 +153,7 @@ def recoger(p, q):
     elif o.tipo == "arma" and not q.arma:
         q.arma = o.arma
         b["municion"] = I.entero(getattr(o, "valor", 0))
-    else:
+    elif o.tipo != "placa_policia" or not placas_recuperadas.recoger_npc(p, q, o, b):
         p.decir(tr("Ese objeto requiere un inventario que este cuerpo todavía no puede usar."), True)
         return False
     o.recogido = True

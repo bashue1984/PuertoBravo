@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Comprar y ponerte el traje de sigilo por {precio}": "Buy and put on the stealth suit for {precio}",
+    "Quitarte el traje de sigilo": "Take off the stealth suit",
+    "Ponerte el traje de sigilo": "Put on the stealth suit",
+    "{accion}. Autonomía: {minutos} minutos": "{accion}. Time remaining: {minutos} minutes",
+    "Traje de sigilo activado.": "Stealth suit activated.",
+    "Traje de sigilo guardado.": "Stealth suit put away.",
+    "Te oculta y evita que dejes huellas dactilares o pisadas. Dura 24 horas de uso. Puedes quitártelo en Inventario, Salud y protección. Cuando se agote, compra otro en una tienda de ropa.": "It hides you and prevents you from leaving fingerprints or footprints. It lasts for 24 hours of wear. To take it off, open Health and protection in Inventory. When it wears out, buy another at a clothing store.",
+    "El traje de sigilo se ha agotado. Vuelves a ser visible.": "Your stealth suit has worn out. You are visible again.",
+    "traje de sigilo": "stealth suit",
+    "Traje de sigilo sin desgaste": "Stealth suits never wear out",
+    "Tu traje y los del núcleo no se gastan mientras los lleváis puestos. Hace falta comprarlos en una tienda de ropa. Los demás siguen gastando los suyos. Solo sin conexión.": "Stealth suits never wear out for you or your core gang. You still need to buy them at a clothing store. Everyone else’s suits wear out as usual. Offline only."
+  }
+}

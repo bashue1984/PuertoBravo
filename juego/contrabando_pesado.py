@@ -18,10 +18,12 @@ j.contrabando (estado_carretera.py). Solo sin conexión, como los tráileres y l
 """
 import random
 
+from . import traje_sigilo_estado as TS
 from . import carretera as C
 from .ajustes import Ajustes
 from .formato import euros
 from .i18n import tr
+from . import pacifismo
 from .subsistemas import Subsistema, registrar
 
 AJ = Ajustes("ajuste_contrabando_trailer", {
@@ -208,6 +210,8 @@ class ContrabandoPesado(Subsistema):
         return self._ofertas("trailer", l.id, AJ.entero("ofertas"))
 
     def motivo_esconder(self, o):
+        if pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         car = self.p.sis.carretera
         if not self.activo("contrabando_trailer"):
             return tr("Con la mercancía de las bandas quitada en Opciones, aquí nadie te ofrece nada.")
@@ -244,6 +248,8 @@ class ContrabandoPesado(Subsistema):
         a = self.alijo()
         if not a:
             return
+        if pacifismo.activo(self.p):
+            return self.al_anular()  # Se devuelve el alijo. El porte legítimo sigue su curso.
         p, st = self.p, self.st
         st.alijo = {}
         st.entregas = int(st.entregas) + 1
@@ -282,7 +288,7 @@ class ContrabandoPesado(Subsistema):
 
     def al_control(self, azar=_AZAR):
         """carretera.control_al_llegar: el control de la báscula también puede mirar la caja."""
-        if not self.alijo() or azar.random() * 100 >= AJ("registro_control_pct"):
+        if TS.activo(self.p) or not self.alijo() or azar.random() * 100 >= AJ("registro_control_pct"):
             return False
         self.p.decir(self._pillado(AJ.frase("frases_control") + " " + tr("Multa de {multa}.")))
         return True
@@ -290,7 +296,7 @@ class ContrabandoPesado(Subsistema):
     # ------------------------------------------------------------------ los retenes
     def km_reten(self, total, azar=_AZAR):
         """Dónde hay un retén en este viaje, en kilómetros, o None. Solo con algo escondido."""
-        if not self.alijo() or not C.es_trailer(self.j.veh) or not self.activo("contrabando_trailer") or self.rigor() == "sin" or not retenes(self.p.datos):
+        if TS.activo(self.p) or not self.alijo() or not C.es_trailer(self.j.veh) or not self.activo("contrabando_trailer") or self.rigor() == "sin" or not retenes(self.p.datos):
             return None
         pct = AJ("reten_pct") * {"blandos": AJ("blandos_reten_pct"), "duros": AJ("duros_reten_pct")}.get(self.rigor(), 100.0) / 100.0
         pct *= self.p.sis.estilos.factor_reten()                 # el contrabando como estilo, y la red pagada (estilos.py)
@@ -318,6 +324,8 @@ class ContrabandoPesado(Subsistema):
 
     def sobornar(self, n):
         """Pagar al agente y seguir. Devuelve (hecho, texto)."""
+        if pacifismo.activo(self.p):
+            return False, tr(pacifismo.MOTIVO)
         if not self.p.pagar(n):
             return False, ""
         self.p.son("dinero", cat="interfaz", vol=0.5)
@@ -326,6 +334,8 @@ class ContrabandoPesado(Subsistema):
 
     def regatear(self, r, azar=_AZAR):
         """Ofrecer lo de siempre al que pide más: a veces lo coge. Devuelve (hecho, texto); sin hecho, quiere abrir la caja."""
+        if pacifismo.activo(self.p):
+            return False, tr(pacifismo.MOTIVO)
         if azar.random() * 100 < AJ("regateo_pct"):
             return self.sobornar(r["soborno"])
         self.p.son("error")
@@ -340,6 +350,8 @@ class ContrabandoPesado(Subsistema):
 
     def saltar(self, azar=_AZAR):
         """Saltarse el retén acelerando. Devuelve (pasa, texto)."""
+        if pacifismo.activo(self.p):
+            return False, tr(pacifismo.MOTIVO)
         p, v = self.p, self.j.veh
         p.son("sirena", cat="interfaz", vol=0.7)
         if v is not None and AJ("saltar_dano"):
@@ -369,6 +381,8 @@ class ContrabandoPesado(Subsistema):
 
     # ------------------------------------------------------------------ los cargamentos por avión
     def motivo_avion(self):
+        if pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         if not self.activo("contrabando_avion"):
             return tr("Con los cargamentos por avión quitados en Opciones, no hay vuelos.")
         if int(self.st.entregas) < AJ.entero("avion_entregas"):
@@ -424,6 +438,8 @@ class ContrabandoPesado(Subsistema):
     def agente_nuevo(self, o, pago, que, azar=_AZAR):
         """El agente que no conoces: «pagar», «no» (el riesgo sube) o «volver» (el avión da la vuelta). Devuelve el texto."""
         p = self.p
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         if que == "volver":
             p.cambiar_rep_banda(o["banda"], -AJ("rep_aborta"))
             return AJ.frase("frases_avion_aborta", banda=o["banda"])
@@ -437,6 +453,8 @@ class ContrabandoPesado(Subsistema):
 
     def aterrizar(self, o, riesgo, azar=_AZAR):
         p, st = self.p, self.st
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         p.pasar_horas(AJ("avion_horas"))
         if azar.random() * 100 < riesgo:
             multa = AJ.entero("avion_multa")
@@ -472,6 +490,8 @@ class ContrabandoPesado(Subsistema):
         return None if n is None else int(_num(n, 0))
 
     def construir(self, l):
+        if pacifismo.activo(self.p):
+            return tr(pacifismo.MOTIVO)
         if self.trastienda(l) is not None:
             return tr("Ya tiene su trastienda.")
         if not self.p.pagar(AJ.entero("trastienda_precio")):
@@ -483,6 +503,8 @@ class ContrabandoPesado(Subsistema):
     def mover(self, l, n):
         """Bajar cajas del almacén a la trastienda (n positivo) o subirlas al almacén (n negativo). Devuelve el texto."""
         p = self.p
+        if pacifismo.activo(p):
+            return tr(pacifismo.MOTIVO)
         hay = self.trastienda(l)
         if hay is None:
             return tr("Este negocio no tiene trastienda.")

@@ -30,8 +30,11 @@ en solitario. Los números y las frases están en data/datos/policia_golpes.json
 import math
 import random
 
+from . import traje_sigilo_estado as TS
+from . import pacifismo
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
+from .menus import Dialogo, Menu, Opcion
 from .estado_infancia import activa as infancia_activa
 from .ajustes import Ajustes, quien_es
 from . import golpes_comun as C
@@ -195,7 +198,7 @@ class PoliciaGolpes:
         pd = getattr(self, "_pd", None)
         if pd is None and self._pd_mision_golpe():
             pd = self._pd_empezar(self.lug(self.mision["def"].get("lugar")))
-        if pd is not None and not self._pd_mision_golpe() and self.j.puntos_busqueda <= 0 and self.j.estrellas == 0:
+        if pd is not None and not self._pd_mision_golpe() and self.j.puntos_busqueda <= 0 and self.j.estrellas == 0 and not self.sis.alarma_golpes.esperando():
             self._pd = pd = None
         return pd
 
@@ -247,7 +250,7 @@ class PoliciaGolpes:
     def pd_escalar(self, motivo, **huecos):
         """Algo ha hecho que la policía dispare a matar: desde ahora, el golpe es como antes."""
         pd = self.pd_estado()
-        if pd is None or pd["letal"]:
+        if pd is None or pd["letal"] or TS.activo(self):
             return False
         pd["letal"] = motivo
         a = pd.get("asedio")
@@ -259,7 +262,7 @@ class PoliciaGolpes:
         self.j.stats["golpes_letales"] = self.j.stats.get("golpes_letales", 0) + 1
         return True
 
-    def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False):
+    def danar_persona(self, p, dano, atropello=False, *, crecimiento_aplicado=False, contacto_letal=False):
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
         agente = (p.tipo == "policia" and not p.muerto and dano > 0
@@ -267,15 +270,18 @@ class PoliciaGolpes:
                   and not getattr(self, "_riesgo_sin_testigo", False)
                   and getattr(self, "_cm_autor_npc", None) is None)
         salud = p.salud if agente else None
-        super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado)
-        if agente and p.salud < salud and self.pd_en_golpe():
+        super().danar_persona(p, dano, atropello, crecimiento_aplicado=crecimiento_aplicado, contacto_letal=contacto_letal)
+        if agente and p.salud < salud and self.pd_en_golpe() and not TS.activo(self):
             self.pd_estado()["agente"] = True
             self.pd_escalar("atropello" if atropello else "muerto" if p.muerto else "herido")
 
     def _estallar(self, e):
+        from .equipo_especial import responsabilidad_jugador
+        if pacifismo.explosivo(self, e):
+            return
         if infancia_activa(self) and getattr(self, "_cm_autor_npc", None) is None:
             return
-        if (not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
+        if (responsabilidad_jugador(e) and not defensa_propia.uso(self, e) and not getattr(self, "_riesgo_sin_testigo", False)
                 and getattr(self, "_cm_autor_npc", None) is None
                 and self.pd_en_golpe() and (self.j.estrellas > 0 or self._agentes_cerca(120))):
             self.pd_escalar("explosivos")
@@ -291,7 +297,7 @@ class PoliciaGolpes:
                               hecho_denunciado=hecho_denunciado, testigo_denuncia=testigo_denuncia)
 
     def atacar(self):
-        if PE.activa(self):
+        if pacifismo.activo(self) or PE.activa(self):
             return super().atacar()
         if espiritu.observador(self) or infancia_activa(self) or not self.sis.salud_social.puede_combatir():
             return
@@ -324,7 +330,7 @@ class PoliciaGolpes:
 
     def pd_actualizar(self, dt):
         pd = self.pd_estado()
-        if pd is None or not activo(self) or self.transicion:
+        if pd is None or not activo(self) or self.transicion or TS.activo(self):
             return
         j = self.j
         if not pd["letal"] and self.cfg["unidades_especiales"] and j.estrellas >= AJ("nivel_letal"):
@@ -409,7 +415,6 @@ class PoliciaGolpes:
 
     def pd_negociador(self, tuya=False):
         """Te llama el negociador (o le llamas tú): salir, soltar a los rehenes, amenazarlos o negarte."""
-        from .menus import Menu, Opcion
         if not self.pd_puede_negociar():
             if tuya:
                 self.app.son("error")
@@ -524,7 +529,7 @@ class PoliciaGolpes:
         p.t_disparo -= dt
         if p.t_disparo > 0:
             return True
-        cubre = 0.45 if j.agachado else 1.0
+        cubre = 0.22 if j.tumbado else 0.45 if j.agachado else 1.0
         if getattr(self, "cubierto", None):
             cubre *= 0.5
         if d <= AJ("espray_alcance") and self.t >= getattr(self, "pd_t_cegado", -99.0):
@@ -675,7 +680,6 @@ class PoliciaGolpes:
             t_sup = self.sup_al_detener().strip()
             if t_sup:
                 previo = (previo + " " + t_sup).strip()
-        from .menus import Dialogo
         j = self.j
         pd = self.pd_estado() or {}
         self.transicion = True
@@ -706,7 +710,7 @@ class PoliciaGolpes:
         for ident in quitadas:
             del j.armas[ident]
         if not conserva:
-            j.blindaje = 0.0
+            self.sis.proteccion.perder()
         j.arma = "punos"
         veh_txt = "" if conserva else self._pd_requisar_vehiculo(v)
         a_salvo = conserva or self.oculto_esconde()

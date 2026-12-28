@@ -10,6 +10,7 @@ import math
 import uuid
 
 from . import comercio_catalogo
+from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
 from .i18n import tr
@@ -35,11 +36,6 @@ def _num(v, defecto=0.0):
         return n if math.isfinite(n) else defecto
     except (ValueError, TypeError, OverflowError):
         return defecto
-
-
-def local(p):
-    return (not getattr(p, "en_servidor", False) and not p.online_activo()
-            and not p.es_anfitrion() and getattr(p.app, "enlace", None) is None)
 
 
 def activo(p):
@@ -163,7 +159,7 @@ def dentro(p, q):
 
 def oculto(p, q):
     """La puerta no es el cuerpo: solo la escena interior expone a su ocupante."""
-    return dentro(p, q) is not None and not hasattr(q, "_interior_pos_original")
+    return (getattr(q, "_visita_local", "") == "dentro" or dentro(p, q) is not None) and not hasattr(q, "_interior_pos_original")
 
 
 def descripcion(p, q):
@@ -224,7 +220,8 @@ def _libre(p, q):
 def disponible_para_servicio(p, q):
     """Otro servicio no toma el control de una misión, combate o cuidado en curso."""
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
-    return (humano(q) and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
+    return (humano(q) and not getattr(q, "_visita_local", None)
+            and _libre(p, q) and not getattr(q, "necesidades_npc", {}).get("fase")
             and not (rutinas is not None and rutinas.reserva_trayecto(q)))
 
 
@@ -245,7 +242,7 @@ def conservar(p, q):
                   and getattr(q, "ciclo_vida", None) is r["vida"]
                   and not r["vida"].get("muerto") and not r["vida"].get("desaparecido"))
     rutinas = getattr(getattr(p, "sis", None), "rutinas_vehiculos", None)
-    return nucleo or rutinas is not None and rutinas.conserva(q) or justicia_npc.sometido(p, q) or (
+    return bool(getattr(q, "_visita_local", None)) or nucleo or rutinas is not None and rutinas.conserva(q) or justicia_npc.sometido(p, q) or (
         activo(p) and bool(getattr(q, "necesidades_npc", {}).get("fase")))
 
 
@@ -596,6 +593,11 @@ def avanzar_fisiologia(p, minutos, personas):
 
 
 def persona(p, q, dt, salto=False, *, sin_ofertas=None):
+    # La visita ya tiene una ruta propia, salvo que el combate tome el control.
+    if getattr(q, "_visita_local", None):
+        if not q.hostil and q.estado == "huye" and hasattr(q, "_interior_pos_original"):
+            return True  # Dentro se huye hacia la puerta, no contra la pared opuesta.
+        return not q.hostil and q.estado not in ("huye", "ataca", "sigue") and _libre(p, q)
     if not activo(p) or not humano(q) or dt <= 0:
         return False
     _preparar(p, q)

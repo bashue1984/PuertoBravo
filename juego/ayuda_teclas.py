@@ -56,13 +56,13 @@ def _solo():
 
 
 _FIJAS = {"f1": _K.K_F1, "f12": _K.K_F12, "escape": _K.K_ESCAPE, "esc": _K.K_ESCAPE, "intro": _K.K_RETURN, "enter": _K.K_RETURN,
-          "control": _K.K_LCTRL, "ctrl": _K.K_LCTRL, "home": _K.K_HOME, "end": _K.K_END, "space": _K.K_SPACE, "tab": _K.K_TAB,
+          "control": _K.K_LCTRL, "ctrl": _K.K_LCTRL, "strg": _K.K_LCTRL, "home": _K.K_HOME, "end": _K.K_END, "space": _K.K_SPACE, "tab": _K.K_TAB,
           "backspace": _K.K_BACKSPACE}
 
 
 def _codigo(etiqueta):
     """La tecla que nombra una etiqueta, también las que no se pueden cambiar (F1, F12, Escape, Intro, Control) y los
-    nombres en inglés que usan algunas traducciones («Home 键»)."""
+    nombres en inglés que usan algunas traducciones («Home 键») y el «Strg» de los teclados alemanes."""
     e = etiqueta.strip().lower()
     for fin in ("键", "鍵", " key"):
         e = e[:-len(fin)].strip() if e.endswith(fin) else e
@@ -76,7 +76,7 @@ def _clave(etiqueta):
     if k is not None:
         return k
     trozos = [t for t in re.split(r"[\s,+/]+", etiqueta.strip()) if t]
-    if any(t.lower().startswith(("flecha", "arrow", "strzał", "seta", "mũi", "стрел")) for t in trozos) or "方向" in etiqueta:
+    if any(t.lower().startswith(("flecha", "arrow", "strzał", "seta", "mũi", "стрел", "pfeil")) for t in trozos) or "方向" in etiqueta:
         return pygame.K_UP
     for t in reversed(trozos):
         k = _codigo(t)
@@ -99,6 +99,11 @@ def lineas(cfg, grupos):
                 clave = k
             if k is not None and teclado.tecla_de(cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
+            elif k is None and clave is not None and teclado.tecla_de(cfg, clave) != clave:
+                # Conserva el modificador al cambiar la tecla de una combinación.
+                base = re.escape(teclado.nombre(clave))
+                fisica = teclado.nombre(teclado.tecla_de(cfg, clave))
+                tecla = re.sub(r"(?<!\w)" + base + r"$", lambda m: fisica, tecla, flags=re.IGNORECASE)
             out.append((clave, g, f"{TITULOS[g]}. {tecla}: {que}."))
     return out
 
@@ -144,6 +149,8 @@ def otras_pantallas():
          f(ayuda.TECLAS_CEREMONIA)),
         (tr("En un partido, una clase, un examen o un audiolibro"), tr("El fútbol en el estadio o por la radio, las clases y los exámenes de la universidad y los libros de la biblioteca. Dentro, F1 dice estas teclas."),
          f(ayuda.TECLAS_ESCENA)),
+        (tr("En un partido desde la grada del estadio"), tr("Además de las de un partido: la vuvuzela y el menú de la grada. Con el mando, {lt} toca la vuvuzela y {rb} abre el menú de la grada.").format(lt=mando_.boton_txt("lt"), rb=mando_.boton_txt("rb")),
+         f(ayuda.TECLAS_GRADA[len(ayuda.TECLAS_ESCENA):])),
         (tr("En la mina, el campo y el ferry"), tr("Los turnos de la mina, las faenas del campo y los trabajos del ferry. Dentro, F1 dice las teclas de cada uno."), f(ayuda.TECLAS_FAENA)),
         (tr("En un turno en el taller"), tr("El oficio de mecánico, tu propio taller, las mejoras que montas tú y las restauraciones. Dentro, F1 dice estas teclas."), f(ayuda.TECLAS_TALLER)),
     ]

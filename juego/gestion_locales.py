@@ -14,13 +14,18 @@ caja común de los negocios, que llenas y vacías tú desde el banco o el efecti
 encima. Un local sin política activa sigue con lo de siempre: la opción «Cuando se acaba el género», las llamadas de la
 plantilla y el pedido por teléfono al encargado (llamar_encargado.py), que pagas tú o la caja del local.
 
+En un taller tuyo (talleres.py), el encargado rellena además la estantería de piezas con la que se reparan los coches:
+las secciones del mostrador (frenos, motor, ruedas) son género para vender, pero las reparaciones gastan las piezas de la
+estantería. Cada hora, la pieza que baje de piezas_reponer se pide hasta piezas_tope, con
+el mismo dinero y el mismo tope diario que el género.
+
 Aquí también la limpieza automática (el encargado limpia al cierre si la limpieza baja del umbral que pongas, con el mismo
 dinero y el mismo tope; negocios_vivos.py la llama) y, a medianoche, la caja de un negocio que ya no es tuyo vuelve a ti.
 
 Subsistema p.sis.almacenes; lo que guarda, en j.almacenes (estado_almacenes.py). Los números, en almacenes.json. Con la
 opción «Gestión de stock y almacenes» en no, o en un servidor, nada de esto: todo como antes.
 """
-from . import almacenes_locales as alm, locales
+from . import almacenes_locales as alm, clientela, locales, talleres as T
 from .formato import euros
 from .i18n import tr
 from .logistica_locales import Politica, dividir_ingreso, faltan_para_pedir
@@ -37,6 +42,8 @@ def _motivos():
             "limpieza_caja": tr("limpieza aplazada: no alcanzan la caja del local y la caja común"),
             "limpieza_encargado": tr("limpieza aplazada: no hay quien la haga"),
             "limpieza_coste": tr("limpieza aplazada: precio no válido"),
+            "piezas_tope": tr("piezas del taller aplazadas: se alcanzó el tope diario"),
+            "piezas_caja": tr("piezas del taller aplazadas: no alcanzan la caja del local y la caja común"),
             "almacen": tr("el almacén de la localidad no tiene ese género: llénalo"),
             "almacen_parcial": tr("se envió solo lo que tenía el almacén: llénalo"),
             "excepcion_almacen": tr("con almacén en la localidad, el género sale de allí: no hay pedidos excepcionales al proveedor"),
@@ -211,6 +218,39 @@ def revisar(p, local, estado, ahora):
         problema = pedir(p, local, estado, s["id"], ahora, oferta)
         if problema:
             st.incidencias[local.id] = problema
+    problema = reponer_piezas(p, local)
+    if problema:
+        st.incidencias[local.id] = problema
+
+
+def piezas_solas(p, lid):
+    """¿Pide el encargado las piezas de la estantería de ese taller? Con la política del local activa y la opción puesta."""
+    return bool(p.cfg["taller_piezas_solas"]) and p.sis.almacenes.gestionado(lid)
+
+
+def reponer_piezas(p, local):
+    """En un taller tuyo: las piezas de la estantería que bajen de piezas_reponer, hasta piezas_tope, pagadas como el
+    género (caja del local, luego la común, con el tope diario). Primero, las que menos quedan; si no alcanza para todas,
+    las que se puedan. Devuelve el motivo si alguna se quedó sin pedir, o ""."""
+    if not T.es_mio(p, local) or not p.cfg["taller_piezas_solas"]:
+        return ""
+    piezas = p.tal_mio(local)["piezas"]
+    tope, minimo = T.AJ.entero("piezas_tope"), T.AJ.entero("piezas_reponer")
+    quedan = {x["id"]: int(piezas.get(x["id"], 0)) for x in T.PIEZAS if x["coste"] > 0}
+    problema, pedidas = "", 0
+    for k in sorted((k for k, n in quedan.items() if n <= minimo and n < tope), key=quedan.get):
+        for n in range(tope - quedan[k], 0, -1):
+            coste = n * T.pieza(k)["coste"]
+            motivo = alm.puede_pagar(p, local.id, coste, p.dia)
+            if not motivo:
+                alm.cobrar(p, local.id, coste, p.dia)
+                piezas[k] = quedan[k] + n
+                pedidas += n
+                break
+            problema = motivo
+    if pedidas and getattr(p, "_local", None) is local:
+        p.son("carga_cajas", cat="ambiente", vol=0.4)
+    return "piezas_" + problema if "piezas_" + problema in _motivos() else problema
 
 
 # ---------------------------------------------------------------------- la caja común
@@ -322,13 +362,14 @@ class Almacenes(Subsistema):
         return limpiar_al_cierre(self.p, l, limpieza, dia, coste)
 
     def cobrar_fletes(self):
-        """A medianoche (extras3.repartir_ingresos_negocios): lo que tu mensajería ha cobrado de fletes, una sola vez, por negocio."""
+        """A medianoche (extras3.repartir_ingresos_negocios): lo que tu mensajería ha cobrado de fletes (desde tus almacenes y el
+        género que encargas, clientela.reparto_propio), una sola vez, por negocio."""
         p, st = self.p, self.j.almacenes
         fletes = {lid: int(n) for lid, n in st.fletes.items() if lid in p.j.propiedades and int(n) > 0}
         st.fletes.clear()
         for lid, n in fletes.items():
             l = p.lugares.get(lid)
-            p.decir(tr("{mensajeria} factura {euros} por los repartos desde tus almacenes: va con lo que dan tus negocios.").format(
+            p.decir(tr("{mensajeria} factura {euros} por los repartos que ha hecho para tus negocios: va con lo que dan.").format(
                 mensajeria=l.nombre if l is not None else lid, euros=euros(n)))
         return fletes
 
@@ -364,7 +405,13 @@ def opciones(si_no, D):
         si_no("mensajeria_propia", tr("Tu mensajería hace los repartos de tus almacenes"),
               tr("Con sí, que es lo de serie, si tienes una empresa de mensajería en una localidad con almacén, ella lleva el género a tus locales cuando no va "
                  "una furgoneta tuya: el flete se paga una vez, de la caja del local o de la caja común, y a medianoche entra como lo que da tu mensajería, "
-                 "con sus impuestos. Con no, lo lleva un reparto contratado y el flete se va."), depende=madre),
+                 "con sus impuestos. También trae a veces, un {pct} por ciento de ellas, el género que encargas a los mayoristas para tus negocios de esa localidad: "
+                 "su porte, el {porte} por ciento del pedido, vuelve a ti a medianoche. Con no, lo lleva un reparto contratado y el flete se va.").format(
+                     pct=clientela.AJ.entero("reparto_propio_pct"), porte=clientela.AJ.entero("reparto_propio_porte_pct")), depende=madre),
+        si_no("taller_piezas_solas", tr("El encargado de tu taller pide también las piezas"),
+              tr("Con sí, que es lo de serie, en un taller tuyo con la política de reposición activa el encargado rellena también la estantería de piezas "
+                 "con la que se reparan los coches, con la caja del taller, la caja común y el tope diario del género. Con no, las piezas las pides tú."),
+              depende=madre),
         si_no("limpieza_automatica", tr("Limpieza automática de tus negocios"),
               tr("Con sí, que es lo de serie, en la gestión de stock de cada local puedes poner por debajo de cuánta limpieza la hace el encargado al cierre, "
                  "pagada como el género: de la caja del local y de la caja común, dentro del tope diario, y después del género. Si ese día ya se limpió, en "
