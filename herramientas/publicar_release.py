@@ -13,9 +13,9 @@ import sys
 from herramientas.github_publicacion import ApiError, Github, PREFIX, REPOSITORY
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.8.10.2"
+VERSION = "1.8.10.3"
 BASE_VERSION = "1.8.10"
-PREVIOUS_VERSION = "1.8.10.1"
+PREVIOUS_VERSION = "1.8.10.2"
 TAG = "cheats-v" + VERSION
 NOTES_FILE = ROOT / "docs" / ("manual-release-" + VERSION + ".md")
 BRANCH = "community/next-update"

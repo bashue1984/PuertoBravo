@@ -876,6 +876,12 @@ class Justicia:
             if int(preso["redimidos"]) > antes:
                 self.decir(AJ.frase("frases_redencion", dias=dias_txt(int(preso["redimidos"]))))
 
+    def jus_contacto_salida(self, x):
+        contactos = self.jus()["contactos"]
+        if (x["oficio"] in ("encargos", "banda") and self.jus_confianza(x["id"]) >= AJ("contacto_confianza")
+                and x["id"] not in contactos):
+            contactos.append(x["id"])
+
     def jus_liberar(self, silencio=False, fuga=False):
         """Sales de la cárcel: el peculio, los contactos y la puerta de Monteferro."""
         d, j = self.jus(), self.j
@@ -887,8 +893,7 @@ class Justicia:
         if fuga or d.get("visita_monteferro"):
             IP.recordar_modulo(self, preso)
         for x in self.jus_presos_modulo():
-            if x["oficio"] in ("encargos", "banda") and self.jus_confianza(x["id"]) >= AJ("contacto_confianza") and x["id"] not in d["contactos"]:
-                d["contactos"].append(x["id"])
+            self.jus_contacto_salida(x)
         if int(preso.get("taller_dias", 0)) >= AJ("taller_certificado"):
             d["certificado"] = True
         self.sis.prision_fuera.sales(fuga)                       # lo que ha pasado fuera, para contarlo (prision_fuera.py)

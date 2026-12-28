@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Las partidas han cambiado. Vuelve a comprobar la lista.": "Các bản lưu đã thay đổi. Hãy kiểm tra lại danh sách.",
+    "La partida actual sigue abierta. Guarda a mano antes de salir o perderás tu progreso. El guardado automático se pausa hasta que guardes. La recuperación de emergencia va aparte.": "Trò chơi hiện tại vẫn tiếp tục. Hãy lưu thủ công trước khi thoát để không mất tiến trình. Tự động lưu sẽ tạm dừng cho đến khi bạn lưu. Bản khôi phục khẩn cấp được lưu riêng.",
+    "También se borran las copias de recuperación de esta instalación.": "Các bản khôi phục trong bản cài đặt này cũng sẽ bị xóa.",
+    "Pide confirmación antes de borrar las partidas, las copias de recuperación y las vidas anteriores de esta instalación. Conserva las opciones, los personajes del servidor y las demás instalaciones. No se puede deshacer.": "Yêu cầu xác nhận trước khi xóa các bản lưu, bản khôi phục và các kiếp trước của bản cài đặt này. Các tùy chọn, nhân vật trên máy chủ và bản cài đặt khác sẽ được giữ nguyên. Không thể hoàn tác."
+  }
+}

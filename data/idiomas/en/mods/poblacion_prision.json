@@ -8,15 +8,12 @@
     "Acatar la orden": "Comply with the order",
     "Pones fin al incidente y aceptas la medida disciplinaria. No se vuelve a descontar conducta. También sirve Escape.": "End the incident and accept the disciplinary action. You will not lose conduct points again. Escape also works.",
     "Plantar cara en el recinto": "Fight on the wing",
-    "Vuelves al mismo lugar y te enfrentas a la persona que te ha visto. Usa los controles habituales. J permite rendirte.": "Return to the same spot to face the guard who saw you. Use your usual controls. Press J to stand down.",
     "El incidente ha terminado.": "The incident is over.",
     "Esa persona no está disponible.": "This person is unavailable.",
-    "Consulta la condena y la conducta. Si te enfrentas a este guardia, te rindes.": "Check your sentence and conduct. If you are fighting this guard, you will stand down.",
     "Habla con esta persona y consulta los favores disponibles.": "Speak to this inmate and check available favours.",
     "{rol}, {nombre}": "{rol}, {nombre}",
     "Personas del módulo, por distancia": "People on the wing, nearest first",
     "No hay nadie disponible en el módulo.": "Nobody is available on the wing.",
-    "En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J permite rendirte durante un enfrentamiento con un guardia.": "This wing has {presos} inmates and {guardias} guards. Press L to list people by distance and talk to them. Press J to stand down during a confrontation with a guard.",
     "Desactivar las rondas del módulo": "Stop prison patrols",
     "Activar las rondas del módulo": "Start prison patrols",
     "Activa o detiene los paseos y las rondas en esta prisión. La vigilancia y los enfrentamientos siguen funcionando.": "Start or stop inmates walking and guards patrolling here. Guards can still see you and respond to incidents.",
@@ -24,8 +21,15 @@
     "Persona presa": "Inmate",
     "Rondas del módulo activadas.": "Patrols on.",
     "Rondas del módulo desactivadas.": "Patrols off.",
-    "Vuelves al recinto. Flechas para moverte, Espacio para luchar y J para rendirte.": "Back on the wing. Move with the arrows, fight with Space or press J to stand down.",
     "Iris Costa": "Iris Costa",
-    "Raúl Soler": "Raúl Soler"
+    "Raúl Soler": "Raúl Soler",
+    "Te enfrentas a los guardias del módulo. J sirve para hablar. Mayúsculas H pone fin al enfrentamiento.": "Fight the guards on the wing. Press J to talk or Shift+H to end the confrontation.",
+    "Consulta la condena y la conducta. Para rendirte usa Mayúsculas H.": "Check your sentence and conduct. To surrender, press Shift+H.",
+    "En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J habla con una persona. Mayúsculas H pone fin al enfrentamiento con los guardias.": "This wing has {presos} inmates and {guardias} guards. Press L to list people by distance, J to talk or Shift+H to end a confrontation with the guards.",
+    "Los guardias van a por ti. Mayúsculas H pone fin al enfrentamiento.": "The guards are coming after you. Press Shift+H to end the confrontation.",
+    "{nombre} te ordena que levantes las manos. Pulsa Mayúsculas H para rendirte.": "{nombre} orders you to put your hands up. Press Shift+H to surrender.",
+    "{nombre} grita: «¡Qué locura! ¡Pero sabemos que nos proteges del fuego!»": "{nombre} shouts, “You’re crazy! But we know you’re keeping us safe from the fire!”",
+    "{nombre} grita: «¡Ahora la cancela!»": "{nombre} shouts, “Now the gate!”",
+    "Personas que han escapado contigo: {n}.": "Inmates who escaped with you: {n}."
   }
 }

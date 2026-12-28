@@ -53,7 +53,7 @@ class Heridos(Subsistema):
     def disparo_a_los_tuyos(self, enemigo, arma, d_jugador, alcance):
         """Un enemigo va a disparar (combate.py): a veces apunta a uno de los tuyos. True si el tiro fue para él."""
         p = self.p
-        if self.modo() == "no" or p.j.veh or not AJ("blanco_pct"):
+        if getattr(enemigo, "prision_guardia", False) or self.modo() == "no" or p.j.veh or not AJ("blanco_pct"):
             return False
         cerca = [a for a in p.personas if a.tipo == "aliado" and not a.muerto and a.dist(enemigo.x, enemigo.y) <= alcance
                  and not NE.unidos(p, enemigo, a) and (not self.noqueado(a) or self.modo() == "realista")]

@@ -150,8 +150,11 @@ def test_guardar_pelea_y_rendirse_despues_de_cargar(robot, monkeypatch):
     otro = next(g for g in guardias(sala) if g.prision_id == q.prision_id)
     assert otro.hostil and sala.posiciones[otro] == pos
     assert otro.ciclo_vida is PP.registro(nuevo, otro.ficha)["cuerpo"]
+    sala.objetivo = otro
     robot.tecla(pygame.K_j)
-    assert not otro.hostil and nuevo.app.pila[-1] is sala
+    assert all(g.hostil for g in guardias(sala))
+    robot.tecla(pygame.K_h, pygame.KMOD_SHIFT)
+    assert not any(g.hostil for g in guardias(sala)) and nuevo.app.pila[-1] is sala
     assert nuevo.jus_preso()["conducta"] == conducta and nuevo.jus_salida_dia() == salida
 
 

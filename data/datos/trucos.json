@@ -486,7 +486,7 @@
       "tipo": "interruptor",
       "donde": "solo",
       "nombre": "Proteger a los presos no hostiles",
-      "ayuda": "En la prisión, los presos que no sean hostiles no sufren daños de combate ni de incendios. Tras forzar la puerta principal, pulsa L y habla con un preso para ayudarle a escapar. Si un guardia te ve, irá primero a por ti. Solo en solitario."
+      "ayuda": "Los presos no hostiles están protegidos del combate y de los incendios. Con la puerta principal abierta, pulsa L para ayudar a alguien a escapar. Abrir una cancela deja salir a todos los que puedan moverse, incluso sin este truco. Si te descubren, Mayúsculas H pone fin al enfrentamiento. Solo en solitario."
     },
     {
       "id": "sin_busqueda",

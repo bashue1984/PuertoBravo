@@ -44,7 +44,7 @@ def plazas(p, titulares, *, admitir=False):
 
 def recordar_modulo(p, preso):
     """Las actividades sobreviven a la fuga. El peculio anterior ya se paga al salir."""
-    campos = ("hoy", "taller_dia", "taller_dias", "visita", "celda", "banda", "taquilla_abierta")
+    campos = ("hoy", "taller_dia", "taller_dias", "visita", "celda", "banda", "taquilla_abierta", "favores_reintentar")
     visita = {k: preso[k] for k in campos if k in preso}
     visita.setdefault("hoy", {})
     visita["peculio"] = 0

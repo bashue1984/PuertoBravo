@@ -105,6 +105,12 @@ def _add(state, index, damage, owner, persistent, duration, direct=False, culpab
     return True
 
 
+def avisar_recinto(p):
+    s = getattr(p, "_combate_interior", None)
+    if hasattr(s, "incendio_propio") and p.mundo is s.mundo:
+        s.incendio_propio()
+
+
 def ignite(p, x, y, radius=6.0, damage=12.0, owner="player", duration=10.0, culpable=True):
     """Ignite a real local area; damage is per second, overlap never stacks."""
     if not enabled(p):
@@ -134,6 +140,8 @@ def ignite(p, x, y, radius=6.0, damage=12.0, owner="player", duration=10.0, culp
         from .riesgos_persistentes import record
         record(p, "fire_started", "Ha comenzado un incendio en la localidad.",
                "A fire has started in the town.", key="fire:%s:%s" % (p.mundo.id, state["incident"]))
+    if cause["jugador"] and (added or old is None):
+        avisar_recinto(p)
     return added or old is None
 
 

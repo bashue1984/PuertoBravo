@@ -1,0 +1,15 @@
+{
+  "textos": {
+    "Las partidas han cambiado. Vuelve a comprobar la lista.": "存档已更改，请重新查看列表。",
+    "La partida actual sigue abierta. Guarda a mano antes de salir o perderás tu progreso. El guardado automático se pausa hasta que guardes. La recuperación de emergencia va aparte.": "当前游戏仍会继续。退出前请手动保存，否则会失去进度。在你保存前，自动保存将暂停。紧急恢复文件会单独保存。",
+    "También se borran las copias de recuperación de esta instalación.": "还会删除本次安装的恢复副本。",
+    "Pide confirmación antes de borrar las partidas, las copias de recuperación y las vidas anteriores de esta instalación. Conserva las opciones, los personajes del servidor y las demás instalaciones. No se puede deshacer.": "删除本次安装的存档、恢复副本和前世记录前会要求确认。保留设置、服务器角色和其他安装中的存档。此操作无法撤销。",
+    "Borrar todas las partidas guardadas": "删除所有存档",
+    "¿Borrar todas las partidas guardadas? No se puede deshacer.": "要删除所有存档吗？此操作无法撤销。",
+    "No, conservar las partidas": "否，保留存档",
+    "Sí, borrar estas partidas y sus copias": "是，删除这些存档及其副本",
+    "Borrados {n} archivos de partidas guardadas.": "已删除 {n} 个存档文件。",
+    "{slots} ranuras: {current} archivos actuales, {backups} copias anteriores y {lives} vidas anteriores. Incluye guardados automáticos y rápidos.": "共 {slots} 个存档位，含 {current} 个当前文件、{backups} 个旧副本和 {lives} 个前世记录。包括自动存档和快速存档。",
+    "Solo afecta a las partidas locales de esta instalación; conserva las opciones, los personajes del servidor y las partidas de otras instalaciones.": "仅删除本次安装的本地存档。设置、服务器角色和其他安装中的存档都会保留。"
+  }
+}

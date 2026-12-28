@@ -49,6 +49,10 @@ class Intento(Menu):
         self.p.decir(tr("Dejas de forzar la cerradura."), True)
 
     def tecla(self, ev):
+        if (ev.key == pygame.K_h and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT
+                and self.recinto is not None and self.vigente() and self.recinto.rendirse()):
+            self.app.cerrar(self)
+            return
         if ev.key in (pygame.K_ESCAPE, pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
             return self.cancelar()
         super().tecla(ev)
@@ -63,13 +67,24 @@ class Intento(Menu):
             self.app.cerrar(self)
             return pacifismo.avisar(p)
         dt = min(.1, max(0., dt))
-        if s is not None and not p.truco("sin_busqueda"):
-            # Una ronda que se acerca puede descubrir al jugador durante el intento.
-            with s.contexto():
-                for q in s.gente:
-                    if q.prision_guardia and not q.muerto:
-                        s.turno_prision(q, dt)
-            guardia = s.testigo_prision()
+        if s is not None:
+            # El intento no congela a los guardias que ya están luchando.
+            if any(q.prision_guardia and q.hostil and not q.muerto for q in s.gente):
+                with s.contexto():
+                    mundo = p._paso_lento(dt)
+                    if mundo > 0:
+                        p.t += mundo
+                        p.actualizar_personas(mundo, entorno=False)
+                if not self.app.pila or self.app.pila[-1] is not self:
+                    return
+                if p.transicion or p.j.salud <= 0 or not self.vigente():
+                    return self.cancelar()
+            elif not p.truco("sin_busqueda"):
+                with s.contexto():
+                    for q in s.gente:
+                        if q.prision_guardia and not q.muerto:
+                            s.turno_prision(q, dt)
+            guardia = None if p.truco("sin_busqueda") else s.testigo_prision()
             if guardia and math.dist(s.posiciones[guardia], s.xy) <= (4 if self.con else 7):
                 self.app.cerrar(self)
                 if s.vigente_en(s):
@@ -149,11 +164,15 @@ def prision(s, z):
             p.decir(tr("Encuentras dos ganzúas en la taquilla."), True)
         elif clave == "principal":
             ingreso["puerta_forzada"] = True
-            p.decir(tr("Cruza al sur para llegar a las dos cancelas exteriores. Al norte vuelves al módulo."), True)
+            s.abrir_principal()
         else:
+            salen = s.fuga_colectiva()
             p.jus_fuga_hecha()
             CI.antes_transicion(p)
-            p.decir(J.AJ.frase("frases_fuga_exito"), True)
+            aviso = J.AJ.frase("frases_fuga_exito")
+            if salen:
+                aviso += " " + tr("Personas que han escapado contigo: {n}.").format(n=salen)
+            p.decir(aviso, True)
             return
         s.guardar_fuera_de_turno()
 

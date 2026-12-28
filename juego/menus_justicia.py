@@ -635,8 +635,8 @@ def hablar_preso(p, x):
             return [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
         lista = [Opcion(tr("Charlar un rato"), charlar, ayuda=tr("Una vez al día. Se va ganando su confianza.")),
                  Opcion(tr("Ofrecerte para un favor"), favor,
-                        ayuda=tr("Un favor al día por preso. Puedes ganar confianza sin reanudar la condena.") if visita
-                        else tr("Una vez al día por preso. Los favores peligrosos mantienen su riesgo; las ayudas positivas reconocidas y las donaciones familiares pueden reducir la condena."))]
+                        ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
+                        else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,
                                 ayuda=tr("Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.")))

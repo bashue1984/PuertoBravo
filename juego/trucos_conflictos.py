@@ -91,9 +91,8 @@ def _dist(a, b):
 
 def objetivo(p, q):
     """Policía percibida, banda rival percibida, o None para la IA normal."""
-    if (getattr(q, "prision_guardia", False) and q.hostil and p.truco("proteger_presos")
-            and NE.local(p) and p.mundo is getattr(getattr(p, "_combate_interior", None), "mundo", None)):
-        return None  # El guardia confronta al jugador por la vía normal, sin desviarse a otros bandos.
+    if getattr(q, "prision_guardia", False):
+        return None  # La vigilancia del módulo no participa en guerras de bandas.
     if getattr(q, "tag", None) == "guardia_alienigena":
         return None  # Ha venido a por el jugador, no a disputar territorio.
     if not _valido(p, q) or _propio(p, q) or q.tipo not in ("enemigo", "banda"):

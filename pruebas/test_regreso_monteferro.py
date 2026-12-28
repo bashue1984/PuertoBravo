@@ -170,6 +170,8 @@ def test_no_es_una_segunda_fuga_y_el_guardia_va_a_por_ti(robot):
     _elegir(robot, "Ayudar a este preso")
     assert q not in s.gente and g.hostil and s.objetivo is g
     robot.tecla(pygame.K_j)
+    assert g.hostil
+    robot.tecla(pygame.K_h, pygame.KMOD_SHIFT)
     assert not g.hostil and not p.jus_preso() and p.j.stats["fugas"] == 1
     robot.tecla(pygame.K_ESCAPE)
     assert s.terminada
@@ -250,6 +252,7 @@ def test_puerta_y_cancela_reales_bus_aplazado_y_servicios(robot):
     p.cfg["pacifismo"] = False
     p.truco_alternar("sin_busqueda")
     p.truco_alternar("proteger_presos")
+    originales = [q.prision_id for q in s.gente if not q.prision_guardia]
     for zona in ("principal", "oeste"):
         z = s.mundo.plano.por_id[zona]
         s.xy = z["x"], z["y"]
@@ -259,11 +262,14 @@ def test_puerta_y_cancela_reales_bus_aplazado_y_servicios(robot):
     assert s.terminada and not p.jus_preso() and p.jus()["fugado"]
     assert "Autobús a La Gaviota" in p.app.pila[-1].titulo
     robot.tecla(pygame.K_ESCAPE)
+    assert originales and all(IP.expediente(p, ident).get("fuga_ayudada") for ident in originales)
+    assert not p.jus_presos_modulo()
+    p.dia += 1
     l = p.lugares[J.PRISION]
     p.teletransportar(l.x, l.y)
     s = visitar(robot, p, l)
     q = next(q for q in s.gente if not q.prision_guardia)
-    assert q.genero == "m"
+    assert q.genero == "m" and q.prision_id not in originales
     hablar(robot, q)
     _elegir(robot, "Ayudar a este preso")
     assert q not in s.gente and p.jus_confianza(q.prision_id) > 0
