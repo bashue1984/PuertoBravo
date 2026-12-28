@@ -64,6 +64,7 @@ final class Controles {
         b.setSingleLine(false);
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},fondo(color==BOTON?0xff285767:0xffe4f5df, TEXTO));
+        states.addState(new int[]{android.R.attr.state_selected},fondo(color==BOTON?0xff23566b:color,color==BOTON?SOL:TEXTO));
         states.addState(new int[]{android.R.attr.state_focused},fondo(color,color==BOTON?SOL:TEXTO));
         states.addState(new int[0],fondo(color,0));
         b.setBackgroundTintList(null);

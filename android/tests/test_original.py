@@ -48,6 +48,21 @@ class Historia(unittest.TestCase):
         self.assertTrue(self.vista["calle"])
         self.assertIn("Calle Mayor", self.vista["texto"])
 
+    def test_foco_hablado_sin_activar_y_seleccion_sincronizada(self):
+        primera, segunda = self.vista["opciones"][:2]
+        self.assertEqual(primera[1], "New game")
+        self.assertEqual(segunda[1], "New game from birth")
+        self.assertEqual(primera[0], self.vista["seleccion"])
+        mover = segunda[0].replace("fila:", "foco:")
+        self.ir(mover)
+        self.assertEqual(self.ir("inicio")["seleccion"], segunda[0])
+        self.assertEqual(self.ir("arriba")["seleccion"], primera[0])
+        self.ir("aceptar")
+        self.assertIn("Choose your character", self.vista["titulo"])
+        original = self.vista["seleccion"]
+        self.ir(mover)
+        self.assertEqual(self.ir("inicio")["seleccion"], original)
+
     def test_recorrido_original_y_continuar(self):
         self.empezar()
         p = self.original.app.partida

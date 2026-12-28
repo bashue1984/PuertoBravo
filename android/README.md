@@ -1,16 +1,29 @@
-# Puerto Bravo on Android
+# Puerto Bravo on Android, Preview 2
 
-This is an early, English-language community preview of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
+This is an early, English-language community preview built from the 1.8.7.3 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
 ## Before you try it
 
-Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. An English speech engine on the device or a screen reader is recommended.
+Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline English voice in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-The automated build produces **PuertoBravo-Android-preview.apk**. This is a test build. The signing certificate may change between test builds. Do not remove an existing installation containing progress you want to keep. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+The download is **PuertoBravo-Android-preview-2.apk**. Look for **Puerto Bravo Preview 2** on your phone. It installs alongside Preview 1 and starts with separate progress. Keep your older installation to keep its saves. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+
+## Playing by ear
+
+With touch exploration off, the game starts with its own spoken controls. Wait for the welcome message. **Play Puerto Bravo** is already selected. The gestures work anywhere inside the game. Start away from the very edges, where Android may handle the gesture.
+
+- Swipe right or left to hear the next or previous control. Lists wrap. A single tap repeats the selection. Double-tap anywhere to choose it.
+- Swipe down to go back or close a dialog. On the home screen this repeats the instructions. Android Back exits from there.
+- Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel.
+- On the street or in the guided walk, hold one finger still until you hear **Movement**. Now swipe in the direction you want to move. Swipe and keep your finger down to continue moving. Lift it to stop. A single tap repeats the last message. Double-tap to return to controls.
+- In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
+- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold a home screen button. This preference survives a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
+
+In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 
 ## First five minutes
 
-1. Choose **Guided city walk**. You start by La Gaviota Bar. The phone tells you the next turn and distance.
+1. From the starting selection swipe right once and double-tap to choose **Guided city walk**. You start by La Gaviota Bar. The phone tells you the next turn and distance.
 2. Tap **West**. The next turn should now be three metres closer. Tap **East** to go back.
 3. Choose **Courier jobs**, then **Grandma's Apartment for 14 euros**.
 4. Press **Follow route one step** until you reach Grandma's apartment. You can also walk using the four directions. A sound on the left indicates west and one on the right indicates east.
@@ -23,7 +36,7 @@ The automated build produces **PuertoBravo-Android-preview.apk**. This is a test
 
 Choose **Play Puerto Bravo**, then **New game** or **New game from birth**. The story uses the community game's menus, characters and simulation. You can choose an item directly or move through the list with Up and Down and press **Select**. Select **Next page** for more entries in long menus. At a story scene choose **Next line**, **Repeat line** or **Skip scene**.
 
-On the street, tap an arrow to move or hold it to keep moving. Open **Phone** or **Inventory** from the action list. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. **Back** opens Pause during play. **Home** returns to the launcher and keeps the current session while the app stays in memory. It does not create a story save.
+On the street, use movement mode, or choose an arrow to move. In direct touch you can hold an arrow to keep moving. Open **Phone** or **Inventory** from the action list. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. **Back** opens Pause during play. **Home** returns to the launcher and keeps the current session while the app stays in memory. It does not create a story save.
 
 ## Speech and controls
 
@@ -51,7 +64,7 @@ gradle :app:assemblePreview
 python tests/apk.py app/build/outputs/apk/preview/app-preview.apk
 ```
 
-The build copies the game's modules and stock data into an empty generated directory, converts the default effects into short mono Ogg Vorbis samples for stereo placement on Android and includes the licence. The guided walk uses the game's own map geometry and routes. The build excludes personal settings, desktop saves and third-party sound packs. The Android build job uses a fresh emulator with test progress only. Never run its device test against a personal device.
+The build copies the game's modules and stock data into an empty generated directory, converts the default effects into short mono Ogg Vorbis samples for stereo placement on Android and includes the licence. The guided walk uses the game's own map geometry and routes. The build excludes personal settings, desktop saves and third-party sound packs. The automated Gradle build uses a temporary test signature. The public APK is separately signed for distribution. The Android build job uses a fresh emulator with test progress only. Never run its device test against a personal device.
 
 ## Credits and licence
 

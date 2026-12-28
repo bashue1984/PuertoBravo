@@ -10,6 +10,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -51,6 +53,20 @@ public final class Sonido {
     private final ArrayDeque<String> mensajes = new ArrayDeque<>();
     private TextToSpeech voz;
     private boolean lista;
+    private final Runnable sinVoz;
+    private boolean avisado;
+
+    private void avisarFallo() {
+        if (!cerrado && !avisado) {
+            avisado = true;
+            sinVoz.run();
+        }
+    }
+
+    void callar() {
+        mensajes.clear();
+        if (lista) voz.stop();
+    }
     private long secuencia;
     private boolean pausa;
     private volatile boolean cerrado;
@@ -65,7 +81,8 @@ public final class Sonido {
     private final Set<String> pedidos = new HashSet<>();
     private final Map<String, IntConsumer> pendientes = new HashMap<>();
 
-    public Sonido(Activity activity) {
+    public Sonido(Activity activity, Runnable sinVoz) {
+        this.sinVoz = sinVoz;
         Context contexto = activity.getApplicationContext();
         recursos = contexto.getAssets();
         sonidos = new SoundPool.Builder().setMaxStreams(CANALES)
@@ -82,13 +99,43 @@ public final class Sonido {
     private void iniciarVoz(int estado) {
         if (cerrado) return;
         lista = estado == TextToSpeech.SUCCESS && voz.setLanguage(Locale.ENGLISH) >= 0;
+        if (lista) {
+            // Preferir la voz elegida por la persona si puede funcionar sin conexión.
+            Voice actual = voz.getVoice();
+            if (actual == null || actual.isNetworkConnectionRequired()) {
+                Set<Voice> opciones = voz.getVoices();
+                lista = false;
+                if (opciones != null) for (Voice v : opciones) {
+                    if (!v.isNetworkConnectionRequired() && "en".equals(v.getLocale().getLanguage())
+                            && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+                            && voz.setVoice(v) == TextToSpeech.SUCCESS) {
+                        lista = true;
+                        break;
+                    }
+                }
+            }
+        }
         Log.i(TAG, lista ? "English TTS initialized" : "English TTS unavailable");
         if (!lista) {
             mensajes.clear();
             voz.shutdown();
             voz = null;
+            avisarFallo();
             return;
         }
+        voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            private boolean primero = true;
+            @Override public synchronized void onStart(String id) {
+                if (primero) {
+                    primero = false;
+                    Log.i(TAG, "Speech synthesis started");
+                }
+            }
+            @Override public void onDone(String id) {}
+            @Override public void onError(String id) {
+                principal.post(Sonido.this::avisarFallo);
+            }
+        });
         voz.setAudioAttributes(new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
@@ -116,7 +163,8 @@ public final class Sonido {
                 if (espacio > inicio + limite / 2) fin = espacio + 1;
                 if (Character.isHighSurrogate(texto.charAt(fin - 1))) fin--;
             }
-            voz.speak(texto.substring(inicio, fin), modo, null, Long.toString(++secuencia));
+            if (voz.speak(texto.substring(inicio, fin), modo, null, Long.toString(++secuencia))
+                    == TextToSpeech.ERROR) avisarFallo();
             inicio = fin;
             modo = TextToSpeech.QUEUE_ADD;
         }

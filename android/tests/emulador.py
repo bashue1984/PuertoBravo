@@ -4,7 +4,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-PAQUETE = "org.puertobravo.mobile.preview"
+PAQUETE = "org.puertobravo.mobile.preview2"
 ACTIVIDAD = PAQUETE + "/org.puertobravo.mobile.PuertoBravo"
 ADB = ["adb", "-s", "emulator-5554"]
 FALLOS = (
@@ -66,10 +66,11 @@ def deslizar(nodos, bajar):
     return False
 
 
-def buscar(*frases, boton=None, segundos=25):
+def buscar(*frases, boton=None, segundos=25, gestos=False, foco=None):
     """Busca en la jerarquía visible. No repite una pulsación si la respuesta tarda."""
     final = time.monotonic() + segundos
     abajo, limite, ultimo, visible = bool(boton), 0, None, ""
+    seleccion = []
     while time.monotonic() < final:
         try:
             raiz = ET.fromstring(adb("shell", VOLCAR))
@@ -80,9 +81,10 @@ def buscar(*frases, boton=None, segundos=25):
         todos = list(raiz.iter("node"))
         nodos = [n for n in todos if n.get("package") == PAQUETE]
         visible = " | ".join(texto(n) for n in nodos if texto(n))
+        seleccion = [texto(n) for n in nodos if n.get("selected") == "true" and n.get("clickable") == "true"]
         if any(f in texto(n) for n in todos for f in FALLOS):
             raise RuntimeError("Android error dialog or app failure: " + visible[:460])
-        if nodos and all(normal(f) in visible for f in frases):
+        if nodos and all(normal(f) in visible for f in frases) and (foco is None or seleccion == [normal(foco)]):
             if boton is None:
                 return
             for n in nodos:
@@ -94,7 +96,8 @@ def buscar(*frases, boton=None, segundos=25):
                 x, y, derecha, fondo = limites(n)
                 if derecha > x and fondo - y >= 20:
                     return (x + derecha) // 2, (y + fondo) // 2
-        if limite < 6 and visible != ultimo and deslizar(nodos, abajo):
+        # Con los gestos del juego, deslizar para buscar cambiaría de pantalla.
+        if not gestos and foco is None and limite < 6 and visible != ultimo and deslizar(nodos, abajo):
             ultimo = visible
             limite += 1
             continue
@@ -104,7 +107,7 @@ def buscar(*frases, boton=None, segundos=25):
             limite += 1
         comprobar_proceso()
         time.sleep(.35)
-    raise AssertionError(f"Missing {boton or frases}. Visible: {visible[:1200]}")
+    raise AssertionError(f"Missing {boton or frases}. Expected focus {foco}, got {seleccion}. Visible: {visible[:1200]}")
 
 
 def tocar(boton, segundos=25):
@@ -120,11 +123,80 @@ def paso(texto):
     print("PASS " + texto, flush=True)
 
 
-def lanzar():
+def lanzar(gestos=False):
     salida = adb("shell", "am", "start", "-W", "-n", ACTIVIDAD, espera=60)
     if "Error" in salida or "Status: ok" not in salida:
         raise RuntimeError(salida)
-    buscar(boton="Play Puerto Bravo", segundos=50)
+    buscar(boton="Play Puerto Bravo", segundos=50, foco="Play Puerto Bravo" if gestos else None)
+
+
+def probar_gestos():
+    """Recorre los dos modos sin lector, sin teclado y sin pulsar botones por posición."""
+    ancho, alto = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    x, y = ancho // 2, alto // 2
+    largo = min(ancho, alto) // 4
+
+    def deslizar_dedo(dx, dy):
+        adb("shell", "input", "swipe", x, y, x + dx * largo, y + dy * largo, 145)
+
+    def doble():
+        # Evita dos viajes al host entre los dos toques.
+        tap = f"cmd input tap {x} {y}"
+        adb("shell", f"{tap} && sleep 0.075 && {tap}")
+
+    def mantener():
+        adb("shell", "input", "swipe", x, y, x, y, 1050)
+
+    # El primer gesto pasa al último control. Un toque aislado sólo repite.
+    deslizar_dedo(-1, 0)
+    buscar(foco="Help and credits")
+    adb("shell", "input", "tap", x, y)
+    buscar(foco="Help and credits")
+    deslizar_dedo(1, 0)
+    buscar(foco="Play Puerto Bravo")
+    deslizar_dedo(1, 0)
+    buscar(foco="Guided city walk")
+    registro = adb("logcat", "-d", "-s", "PuertoBravo:I")
+    if "Spoken gesture focus" not in registro or "Speech route: Android TTS" not in registro:
+        raise AssertionError("Missing spoken focus or Android TTS route without touch exploration")
+    paso("Gesture focus wraps both ways, single tap keeps selection, Android speech route requested")
+    doble()
+    buscar("Go west for 10 metres", segundos=60, gestos=True)
+    mantener()
+    deslizar_dedo(-1, 0)
+    buscar("Go west for 7 metres", gestos=True)
+    deslizar_dedo(1, 0)
+    buscar("Go west for 10 metres", gestos=True)
+    doble()
+    buscar("Go west for 10 metres", gestos=True)
+    deslizar_dedo(0, 1)
+    buscar(foco="Play Puerto Bravo")
+    paso("Gesture walk moves west and east, exits movement and returns home")
+
+    doble()
+    buscar("Main menu", foco="New game", segundos=90)
+    deslizar_dedo(1, 0)
+    buscar(foco="New game from birth")
+    deslizar_dedo(-1, 0)
+    buscar(foco="New game")
+    doble()
+    buscar("Choose your character", gestos=True)
+    deslizar_dedo(0, -1)
+    buscar("Quick actions", foco="Repeat message")
+    deslizar_dedo(1, 0)
+    buscar("Quick actions", foco="Keys")
+    doble()
+    buscar("Keys and messages", gestos=True)
+    deslizar_dedo(0, 1)
+    buscar("Choose your character", gestos=True)
+    deslizar_dedo(0, 1)
+    buscar("Main menu", gestos=True)
+    deslizar_dedo(0, 1)
+    buscar(foco="Play Puerto Bravo")
+    paso("Gesture story menu, character selection, Quick actions, Keys and Back")
+
+    # Los recorridos siguientes usan el modo de toque directo incluso al reiniciar.
+    mantener()
 
 
 def paseo():
@@ -205,7 +277,12 @@ def original():
 
 
 if __name__ == "__main__":
-    lanzar()
+    if adb("shell", "getprop", "ro.kernel.qemu") != "1":
+        raise RuntimeError("Run this test only on a disposable Android emulator")
+    if adb("shell", "settings", "get", "secure", "touch_exploration_enabled") == "1":
+        raise RuntimeError("Start with touch exploration disabled for the self-voicing tests")
+    lanzar(gestos=True)
+    probar_gestos()
     tocar("Help and credits")
     buscar("Touch", "Help and credits")
     tocar("Close")

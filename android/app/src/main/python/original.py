@@ -63,6 +63,8 @@ class Original:
             self.app.decir("This menu has changed. Choose again.", True)
             return
         m.i = i
+        if partes[0] == "foco":
+            return
         if partes[0] == "pagina":
             m.leer()
         else:
@@ -70,6 +72,9 @@ class Original:
 
     def _entrada(self, m, clave):
         a = self.app
+        if clave.startswith("foco:"):
+            self._elegir(m, clave)
+            return
         if clave.startswith(("fila:", "pagina:")):
             self._elegir(m, clave)
             return
@@ -154,7 +159,7 @@ class Original:
         self.sonidos.clear()
         # Evitar reconstruir el árbol de accesibilidad doce veces por segundo.
         # Cuando sólo suena un efecto se conserva el foco y el texto de la vista.
-        if (clave == "tick" or clave.startswith("soltar:")) and m is self.vista and not mensajes:
+        if (clave == "tick" or clave.startswith(("soltar:", "foco:"))) and m is self.vista and not mensajes:
             return {"sonidos": sonidos} if sonidos else {}
         titulo, opciones = self._pantalla(m)
         entrada = isinstance(m, self.menus.EntradaTexto)
@@ -172,6 +177,8 @@ class Original:
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
                      calle=m is a.partida, escribir=entrada, reloj=not (menu or entrada))
+        if menu and m.opciones:
+            datos["seleccion"] = f"fila:{self.serie}:{m.i}"
         if entrada:
-            datos.update(campo=self.campo, valor="" if m.secreto else m.texto, secreto=m.secreto)
+            datos.update(maximo=m.maximo, campo=self.campo, valor="" if m.secreto else m.texto, secreto=m.secreto)
         return datos
