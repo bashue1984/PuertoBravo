@@ -6,7 +6,7 @@ truco del jugador. Una causa ambiental nunca pasa por el daño del jugador.
 import math
 import random
 
-from . import estres_personas as EP
+from . import estres_personas as EP, nucleo_estado as NE
 from .entidades import Persona
 from . import vehiculos_calle as VC
 
@@ -218,6 +218,9 @@ def fuego(p, f, dt):
         if any(q in getattr(v, "pasajeros", []) for v in p.vehiculos if not v.muerto):
             continue  # igual que el jugador dentro del vehículo, la cabina lo resguarda
         if math.dist(posicion(p, q), (f["x"], f["y"], 0.0)) >= VC.AJ("restos_radio"):
+            continue
+        if (getattr(q, "prision_id", None) and not getattr(q, "prision_guardia", True)
+                and (NE.protegido_en_prision(p, q) or NE.compartido(p, q, "invencible"))):
             continue
         if q.tipo == "civil":
             p.asustar(q, 12)

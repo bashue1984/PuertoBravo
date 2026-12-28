@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "El favor ha quedado sin hacer. Puedes volver a intentarlo hoy.": "The favour is unfinished. You can try again today.",
+    "Reintentar el favor. {favor}": "Retry the favour. {favor}",
+    "El intento anterior no cuenta como un favor terminado. El guardia puede volver a pillarte.": "Your previous attempt did not count as a completed favour. The guard could catch you again.",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.": "You can complete one favour per inmate each day. If you fail, try again. You earn trust without restarting your sentence.",
+    "Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena.": "You can complete one favour per inmate each day. If you fail, try again. Risky favours can lower your conduct score. Good deeds and family donations can shorten your sentence."
+  }
+}

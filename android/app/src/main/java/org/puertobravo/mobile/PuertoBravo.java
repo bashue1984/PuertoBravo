@@ -88,7 +88,7 @@ public final class PuertoBravo extends Activity {
         }
         if(enPortada()){
             actualizarGuia();
-            ultimo="Puerto Bravo. Android preview two. "+indicaciones();
+            ultimo="Puerto Bravo. Android preview three. "+indicaciones();
         }
         gestos.pantalla(raiz,enPortada()?null:acciones,null);
         if(ventana!=null && ventana.isShowing())gestos.abrir(ventana.getWindow().getDecorView());
@@ -248,7 +248,7 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 2",13,MENTA,true);
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 3",13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
@@ -268,7 +268,7 @@ public final class PuertoBravo extends Activity {
         c.accion(zona,"Help and credits",this::acerca);
         c.poner(zona,c.texto("Community edition  /  Offline  ·  English",14,SUAVE,false),15);
         gestos.pantalla(raiz,null,null);
-        ultimo="Puerto Bravo. Android preview two. "+indicaciones();
+        ultimo="Puerto Bravo. Android preview three. "+indicaciones();
         if(activo) hablar(ultimo);
     }
     private void acerca(){

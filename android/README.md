@@ -1,12 +1,12 @@
-# Puerto Bravo on Android, Preview 2
+# Puerto Bravo on Android, Preview 3
 
-This is an early, English-language community preview built from the 1.8.10.2 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
+This is an early, English-language community preview built from the 1.8.10.3 community codebase of **Puerto Bravo, Law of the Asphalt**. It runs offline, uses the community game's Python code and stores its own progress on the phone. The Windows release and its updates are independent.
 
 ## Before you try it
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline English voice in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-The download is **PuertoBravo-Android-preview-2.apk**. Look for **Puerto Bravo Preview 2** on your phone. It installs alongside Preview 1 and starts with separate progress. Keep your older installation to keep its saves. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+The download is **PuertoBravo-Android-preview-3.apk**. Look for **Puerto Bravo Preview 3** on your phone. If you have the signed GitHub Preview 2, install Preview 3 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
 ## Playing by ear
 
@@ -38,6 +38,15 @@ Choose **Play Puerto Bravo**, then **New game** or **New game from birth**. The 
 
 On the street, use movement mode, or choose an arrow to move. In direct touch you can hold an arrow to keep moving. Open **Phone** or **Inventory** from the action list. Use **Quick save** before leaving the app. To resume a saved story after a restart, choose **Play Puerto Bravo** and **Continue**. **Back** opens Pause during play. **Home** returns to the launcher and keeps the current session while the app stays in memory. It does not create a story save.
 
+## Monteferro Prison
+
+In the story, hold one finger still to start **Movement** in prison. Swipe to move and double-tap to return to controls. The arrow buttons also work. Try **Where am I?**, **Prison directions**, **People on the wing** and **Talk to target or nearest person**.
+
+- Choose **Interact** at the main door, then **Force the lock**. Stay still while the lock opens. **Cancel** stops the attempt. When you hear “Now the gate!”, move south and repeat at either outer gate. Inmates who can get out escape with you. Take the bus now or call it later from **Phone** while you are still a fugitive.
+- Fighting one guard alerts the others. Their attacks use your police setting. **Talk** is for conversation. **Surrender to guards** ends the fight and remains available during a lock attempt. With a keyboard, press Shift+H to surrender.
+- Choose **Select target** to pick someone on the prison map. **Teleport to target** moves you there with the teleport cheat. **Convert target to money** cashes in the selection with the conversion cheat. Each button appears when its cheat is on. On a keyboard these are backquote and Shift+backquote, respectively.
+- To return after escaping, use **Fight inside the building** at the prison. Choose **Interact** at the entrance for services. You can talk to inmates and retry an unfinished favour. **Leave prison** takes you outside again.
+
 ## Speech and controls
 
 - With TalkBack touch exploration enabled, swipe between the native controls and double-tap to activate the focused item. The app sends messages to the screen reader and suppresses its own speech.
@@ -48,7 +57,7 @@ On the street, use movement mode, or choose an arrow to move. In direct touch yo
 
 ## What is in this preview
 
-Preview 2 uses the 1.8.10.2 story, maps and English game data. The mobile audio system includes 974 default effects and 139 primary Frente Sonoro effects. Desktop audio packs, alternate takes and long community recordings are outside this mobile build. A service may use a spoken announcement instead. This preview is for testing on phones. Report any menu that still depends on a desktop key or does not speak.
+Preview 3 uses the 1.8.10.3 story, maps and English game data, including the community translations. The mobile audio system includes 974 default effects and 139 primary Frente Sonoro effects. Desktop audio packs, alternate takes and long community recordings are outside this mobile build. A service may use a spoken announcement instead. This preview is for testing on phones. Report any menu that still depends on a desktop key or does not speak.
 
 ## Feedback for testing
 

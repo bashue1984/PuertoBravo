@@ -62,7 +62,7 @@ if __name__ == "__main__":
     copiar("enlace_frente", "__init__.py")
     copiar("enlace_frente", "pasaporte.py")
     copiar("data/datos", "**/*.json")
-    copiar("data/idiomas/en", "*.json")
+    copiar("data/idiomas/en", "**/*.json")
     (PY / "data/__init__.py").write_text("", encoding="utf-8")
     preparar(PY)
     ASSETS.mkdir()

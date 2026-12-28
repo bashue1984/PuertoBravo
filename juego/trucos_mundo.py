@@ -447,6 +447,8 @@ def prender(p, x, y, nombre, proteccion=None, *, responsable=True, autor=None):
         f = {"x": x, "y": y, "nombre": nombre, "t": float(VC("incendio_segundos")), "fuerza": 100.0, "t_quema": 0.0,
              "canal": p.son("restos_ardiendo", bucle=True, xy=(x, y), ref=8, maxd=120, vol=0.8), "d": math.hypot(x - p.pos()[0], y - p.pos()[1])}
         p.vc_fuegos.append(f)
+        if responsable and not F.enabled(p):
+            F.avisar_recinto(p)
     f["rn_jugador"], f["rn_autor"] = bool(responsable), autor
     f["persistente"] = F.enabled(p)
     if f["persistente"] and f.get("canal") is not None:

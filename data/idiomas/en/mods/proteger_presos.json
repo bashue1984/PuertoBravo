@@ -1,10 +1,10 @@
 {
   "textos": {
     "Proteger a los presos no hostiles": "Protect non-hostile prisoners",
-    "En la prisión, los presos que no sean hostiles no sufren daños de combate ni de incendios. Tras forzar la puerta principal, pulsa L y habla con un preso para ayudarle a escapar. Si un guardia te ve, irá primero a por ti. Solo en solitario.": "In prison, friendly and neutral prisoners take no combat or fire damage. After forcing the main door, press L and speak to an inmate to help them escape. If a guard sees you, they will target you first. Solo play only.",
     "Ayudar a este preso a escapar": "Help this prisoner escape",
     "Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.": "Force the main door first. You stay in prison. If a guard sees you, they will come after you.",
     "{nombre} ha escapado. Sigues en el módulo.": "{nombre} escaped. You remain in the prison block.",
-    "{nombre} te ha visto y va a por ti. Pulsa J para rendirte.": "{nombre} saw you and is coming after you. Press J to surrender."
+    "Los presos no hostiles están protegidos del combate y de los incendios. Con la puerta principal abierta, pulsa L para ayudar a alguien a escapar. Abrir una cancela deja salir a todos los que puedan moverse, incluso sin este truco. Si te descubren, Mayúsculas H pone fin al enfrentamiento. Solo en solitario.": "Non-hostile inmates are safe from combat and fires. With the main door open, press L to help an individual escape. Opening an outer gate lets everyone who can move escape, even without this cheat. If caught, press Shift+H to end the confrontation. Solo play only.",
+    "{nombre} te ha visto. Los guardias van a por ti. Pulsa Mayúsculas H para rendirte.": "{nombre} saw you. The guards are coming after you. Press Shift+H to surrender."
   }
 }

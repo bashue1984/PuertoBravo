@@ -12,7 +12,7 @@ import pygame
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
 from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
-from . import inicio_personaje, sistemas
+from . import inicio_personaje, sistemas, autobus_fuga
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -1995,7 +1995,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if getattr(self, "_captura_pendiente", None):
             misiones_captura.entrando(self)
         from . import ciclo_vida
-        if ciclo_vida.procesar_muerte(self):
+        if ciclo_vida.procesar_muerte(self) or autobus_fuga.ofrecer(self):
             return
         dt = min(dt, 0.05)
         j = self.j

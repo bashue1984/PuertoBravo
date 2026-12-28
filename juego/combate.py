@@ -12,7 +12,7 @@ import random
 
 import pygame
 
-from . import caos, combate_sin_armas, infancia_pertenencias
+from . import caos, combate_sin_armas, infancia_pertenencias, custodia_prision
 from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
@@ -772,8 +772,9 @@ class Combate:
         self.sis.alarma_golpes.al_herir(p)
         self.sis.gente_conocida.al_golpe(p, atropello)           # alguien que conoces y te has cruzado por la calle (gente_conocida.py)
         recinto = getattr(self, "_combate_interior", None)
-        if (getattr(p, "prision_id", None) and dano > 0 and not defensa and getattr(self, "_cm_autor_npc", None) is None
-                and not getattr(self, "_riesgo_sin_testigo", False) and hasattr(recinto, "infraccion_prision")):
+        if (getattr(p, "prision_id", None) and dano > 0 and (not defensa or getattr(p, "prision_guardia", False))
+                and getattr(self, "_cm_autor_npc", None) is None and not getattr(self, "_riesgo_sin_testigo", False)
+                and hasattr(recinto, "infraccion_prision")):
             recinto.infraccion_prision(p)
         if not directo and not letal and self.sis.noqueo.al_golpe(p, dano, atropello):
             trucos_robo.antes_de_dano(self, p, dano)
@@ -1506,7 +1507,7 @@ class Combate:
             cuerpo = a["tipo"] == "cuerpo"
             alcance = a["alcance"] if cuerpo else min(a["alcance"], 30.0)
             arresto = p.tipo == "policia" and j.estrellas == 1
-            dist_obj = 1.8 if (cuerpo or arresto) else alcance * 0.6
+            dist_obj = 1.8 if (cuerpo or arresto or getattr(p, "prision_guardia", False)) else alcance * 0.6
             if d > dist_obj:
                 self._andar_hacia(p, px, py, 3.7 if p.tipo == "policia" else 3.3, dt)
                 p.t_paso -= dt
@@ -1800,10 +1801,7 @@ class Combate:
         conserva = self.truco_conserva()                          # con el truco, no te quitan nada (trucos.py)
         quitadas = [] if conserva else [a for a in j.armas if a in self.armas_d and (self.armas_d[a]["tipo"] in ("fuego", "explosivo") or (todas and a != "punos" and self.armas_d[a]["tipo"] != "defensa"))
                                         and not (nivel <= 2 and self.sis.carnes.con_licencia(a, self.armas_d))]      # con licencia, las legales se quedan (carnes.py)
-        for ident in quitadas:
-            del j.armas[ident]
-        if todas and not conserva:
-            self.sis.proteccion.perder()
+        quitadas = custodia_prision.retirar(self, quitadas, juicio=juez, proteccion=todas and not conserva)
         j.arma = "punos"
         j.animo = max(0.0, j.animo - 15)
         j.reputacion = max(0.0, j.reputacion - 3)

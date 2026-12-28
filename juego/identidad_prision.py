@@ -1,5 +1,72 @@
 """El expediente de Monteferro sigue a cada persona aunque cambie de apodo o de banda."""
-from . import nucleo_estado as NE
+import random
+
+from . import gente as G, nucleo_estado as NE
+
+
+def ficha_ingreso(p, ident):
+    """La nueva persona ocupa la plaza, sin quedarse con la historia de quien salió."""
+    r = expediente(p, ident)
+    if not r.get("ingreso_modulo"):
+        return None
+    return dict(id=ident, nombre=r["nombre"], apodo=r["nombre"], genero=r["genero"],
+                caracter="", banda="", oficio="", desc="", charla=[], favores=[], conoce="", reencuentro=[])
+
+
+def plazas(p, titulares, *, admitir=False):
+    """Una vacante por rescate. No se repone hasta otra visita en un día posterior."""
+    d = p.jus()
+    ocupantes = d.get("plazas_monteferro", {})
+    usados = None
+    for base in titulares:
+        plaza = base["id"]
+        x = ficha_ingreso(p, ocupantes[plaza]) if plaza in ocupantes else base
+        if not x:
+            continue
+        r = expediente(p, x["id"])
+        if not r.get("fuga_ayudada"):
+            yield x
+            continue
+        if not admitir or p.dia <= r.get("dia_rescate", -1):
+            continue
+        if usados is None:
+            usados = {x["nombre"] for x in titulares}
+            usados.update(f.get("nombre") for f in (p.j.ciclo_vida or {}).get("sociales", {}).values()
+                          if isinstance(f, dict) and f.get("ingreso_modulo"))
+        ident = f"ingreso_{plaza}_{p.dia}"
+        rng = random.Random(f"monteferro:{p.j.semilla}:{ident}")
+        nombre = G.con_apellido(rng.choice(G.nombres(base["genero"])), clave=ident, usados=usados)
+        usados.add(nombre)
+        registro(p, dict(id=ident, nombre=nombre, genero=base["genero"]))["ingreso_modulo"] = True
+        d.setdefault("plazas_monteferro", {})[plaza] = ident
+        yield ficha_ingreso(p, ident)
+
+
+def recordar_modulo(p, preso):
+    """Las actividades sobreviven a la fuga. El peculio anterior ya se paga al salir."""
+    campos = ("hoy", "taller_dia", "taller_dias", "visita", "celda", "banda", "taquilla_abierta", "favores_reintentar")
+    visita = {k: preso[k] for k in campos if k in preso}
+    visita.setdefault("hoy", {})
+    visita["peculio"] = 0
+    p.jus()["visita_monteferro"] = visita
+    return visita
+
+
+def regreso(p):
+    d = p.jus()
+    return (not d.get("preso") and bool(d.get("fugado") or d.get("visita_monteferro")
+                                       or p.j.stats.get("fugas")))
+
+
+def actividad(p):
+    """Solo dentro de la visita vigente. No sustituye a jus_preso en el sistema judicial."""
+    preso = p.jus_preso()
+    if preso is not None:
+        return preso
+    s = getattr(p, "_combate_interior", None)
+    if getattr(s, "visita", None) is not None and p.app.pila and s.vigente_en(p.app.pila[-1]):
+        return s.visita
+    return None
 
 
 def clave(ident):

@@ -611,6 +611,8 @@ class VehiculosCalle:
         if causa and causa.get("proteger_jugador"):
             f["tr_contacto_proteccion"] = dict(causa, origen=(x, y, 0.), radio=2.5)
         self.vc_fuegos.append(f)
+        if responsable and not f.get("persistente"):
+            F.avisar_recinto(self)
         self._vc_avisar_bomberos(f)
         return f
 

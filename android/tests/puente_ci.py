@@ -14,4 +14,10 @@ with tempfile.TemporaryDirectory() as carpeta:
         assert info["titulo"] and info["opciones"] and info["texto"], info
         print(modo, info["titulo"], len(info["opciones"]), "actions")
     assert "juego" in sys.modules and "paseo_pb" in sys.modules
+    from juego import guardias_prision, custodia_prision
+    from juego.i18n import tr
+    assert tr("Autobús a La Gaviota") == "Bus to La Gaviota"
+    assert tr("Forzar la cerradura") == "Force the lock"
+    assert tr("Reintentar el favor. {favor}") == "Retry the favour. {favor}"
+    print("Prison, bus and English community translations available")
     assert Path(sys.modules["juego"].__file__).resolve().is_relative_to(base / "generated/python")

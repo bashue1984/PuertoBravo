@@ -1,0 +1,8 @@
+{
+  "textos": {
+    "Las partidas han cambiado. Vuelve a comprobar la lista.": "The saves changed. Please review the list again.",
+    "La partida actual sigue abierta. Guarda a mano antes de salir o perderás tu progreso. El guardado automático se pausa hasta que guardes. La recuperación de emergencia va aparte.": "Your current game stays open. Save manually before leaving or you will lose your progress. Autosaving pauses until you save. Emergency recovery stays separate.",
+    "También se borran las copias de recuperación de esta instalación.": "This also erases recovery copies in this installation.",
+    "Pide confirmación antes de borrar las partidas, las copias de recuperación y las vidas anteriores de esta instalación. Conserva las opciones, los personajes del servidor y las demás instalaciones. No se puede deshacer.": "Asks before erasing this installation’s saves, recovery copies and previous lives. Keeps settings, server characters and other installations. This cannot be undone."
+  }
+}

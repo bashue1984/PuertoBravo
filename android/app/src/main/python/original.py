@@ -27,12 +27,38 @@ _ACCESOS = (
 )
 
 
+def _monteferro(m):
+    # Se usan las mismas teclas y permisos que con el teclado físico.
+    en_modulo = m.ingreso is not None or m.visita is not None
+    if en_modulo:
+        yield "return", "Interact"
+        yield "l", "People on the wing"
+        yield "j", "Talk to target or nearest person"
+        if m.control.vehiculo() is None:
+            yield "g", "Prison directions"
+    yield "tab", "Where am I?"
+    yield "shift+h", "Surrender to guards"
+    yield "q", "Select target"
+    if en_modulo and m.p.truco("teletransporte_u"):
+        yield "backquote", "Teleport to target"
+    if en_modulo and m.p.truco("convertir_vehiculo"):
+        yield "shift+backquote", "Convert target to money"
+    yield ("space", "Attack") if m.control.vehiculo() is None else ("lctrl", "Fire from vehicle")
+    yield "0", "Holster or draw weapon"
+    yield "i", "Inventory"
+    yield "m", "Phone"
+    yield "f5", "Quick save"
+    yield "escape", "Prison menu" if m.ingreso is not None else "Leave prison"
+
+
 class Original:
     def __init__(self, carpeta):
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
-        from juego import menus
+        from juego import menus, prision_prologo, cerraduras
         self.menus = menus
+        self.prision = prision_prologo.Escena
+        self.cerradura = cerraduras.Intento
         self.ultimo = ""
         self.vista = None
         self.serie = 0
@@ -113,7 +139,7 @@ class Original:
             return
         if tipo != "pulsar" or k not in a.teclas:
             flecha = k in (CODIGO["left"], CODIGO["up"], CODIGO["right"], CODIGO["down"])
-            movimiento = flecha and m is a.partida
+            movimiento = flecha and (m is a.partida or isinstance(m, self.prision))
             a.inyectar(k, mod, texto, soltar=tipo != "pulsar" and not movimiento)
             if movimiento and a.pila[-1] is m:
                 # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
@@ -124,7 +150,12 @@ class Original:
 
     def _pantalla(self, m):
         if isinstance(m, self.menus.Menu):
-            return m.titulo, list(self._menu(m))
+            botones = list(self._menu(m))
+            if isinstance(m, self.cerradura) and m.recinto is not None:
+                botones.append(["tecla:shift+h", "Surrender to guards"])
+            return m.titulo, botones
+        if isinstance(m, self.prision):
+            return "Monteferro Prison", [["tecla:" + k, nombre] for k, nombre in _monteferro(m)]
         if isinstance(m, self.menus.Dialogo):
             return "Story", [["aceptar", "Next line"], ["repetir", "Repeat line"], ["atras", "Skip scene"]]
         if isinstance(m, self.menus.EntradaTexto):
@@ -177,7 +208,8 @@ class Original:
         menu = isinstance(m, self.menus.Menu)
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
-                     calle=m is a.partida, escribir=entrada, reloj=not (menu or entrada))
+                     calle=m is a.partida or isinstance(m, self.prision), escribir=entrada,
+                     reloj=isinstance(m, self.cerradura) or not (menu or entrada))
         if menu and m.opciones:
             datos["seleccion"] = f"fila:{self.serie}:{m.i}"
         if entrada:

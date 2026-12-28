@@ -476,7 +476,7 @@ def _tras(p):
 # ---------------------------------------------------------------------- el patio y los presos
 def presentes(p):
     """Los presos que hay hoy en el patio: unos cuantos al azar (siempre los mismos en el día) y tu compañero de celda."""
-    preso = p.jus_preso() or {}
+    preso = IP.actividad(p) or {}
     todos = p.jus_presos_modulo()
     rng = random.Random(f"patio:{p.j.semilla}:{p.dia}")
     hoy = rng.sample(todos, min(len(todos), AJ.entero("presos_patio")))
@@ -510,19 +510,21 @@ def patio(p):
     p.j.stats["patio_carcel"] = p.j.stats.get("patio_carcel", 0) + 1
     if _tras(p):
         return
-    preso = p.jus_preso()
+    preso = IP.actividad(p)
+    if not preso:
+        return
     gente = presentes(p)
 
     def ops():
         lista = [Opcion(_ficha(p, x), (lambda x=x: hablar_preso(p, x)), ayuda=x["desc"] or None)
-                 for x in gente if IP.disponible(p, x["id"])]
+                 for x in gente if IP.disponible(p, x["id"]) and not IP.expediente(p, x["id"]).get("fuga_ayudada")]
         lista.append(Opcion(tr("Hacer ejercicio en un rincón"), lambda: _ejercicio(p), ayuda=tr("Flexiones y carreras de muro a muro. Despeja la cabeza.")))
         lista.append(Opcion(tr("Volver a la celda"), lambda: p.app.cerrar(m)))
         return lista
     m = Menu(p.app, tr("El patio. Hay {n} presos cerca").format(n=len(gente)), ops)
     p.app.abrir(m)
     pct = AJ("pelea_pct") + (AJ("pelea_banda_extra") if preso.get("banda") else 0)
-    if random.random() * 100 < pct:
+    if p.jus_preso() and random.random() * 100 < pct:
         rivales = [x for x in gente if x["id"] != preso.get("celda") and not IP.del_nucleo(p, x["id"])
                    and (not preso.get("banda") or x["banda"] != preso["banda"])]
         if rivales:
@@ -530,7 +532,9 @@ def patio(p):
 
 
 def _ejercicio(p, vuelta=False):
-    preso = p.jus_preso()
+    preso = IP.actividad(p)
+    if not preso:
+        return
     if preso["hoy"].get("ejercicio") == p.dia:
         return p.decir(tr("Hoy ya has hecho ejercicio."), True)
     preso["hoy"]["ejercicio"] = p.dia
@@ -542,15 +546,16 @@ def _ejercicio(p, vuelta=False):
 
 
 def hablar_preso(p, x):
-    preso = p.jus_preso()
+    preso = IP.actividad(p)
+    visita = p.jus_preso() is None
     d = p.jus()
     x = J.preso_actual(p, x["id"])
-    if not preso or not x:
+    if not preso or not x or IP.expediente(p, x["id"]).get("fuga_ayudada"):
         return p.decir(tr("Esa persona no está disponible."), True)
 
     def vigente():
-        return (p.jus_preso() is preso and p.app.pila and p.app.pila[-1] is m
-                and IP.disponible(p, x["id"]))
+        return (IP.actividad(p) is preso and p.app.pila and p.app.pila[-1] is m
+                and IP.disponible(p, x["id"]) and not IP.expediente(p, x["id"]).get("fuga_ayudada"))
 
     def invitar():
         if not vigente():
@@ -626,10 +631,12 @@ def hablar_preso(p, x):
     def ops():
         n = p.jus_confianza(x["id"])
         actual = J.preso_actual(p, x["id"])
-        if not actual or p.jus_preso() is not preso:
+        if not actual or IP.actividad(p) is not preso or IP.expediente(p, x["id"]).get("fuga_ayudada"):
             return [Opcion(tr("Volver"), lambda: p.app.cerrar(m))]
         lista = [Opcion(tr("Charlar un rato"), charlar, ayuda=tr("Una vez al día. Se va ganando su confianza.")),
-                 Opcion(tr("Ofrecerte para un favor"), favor, ayuda=tr("Una vez al día por preso. Los favores peligrosos mantienen su riesgo; las ayudas positivas reconocidas y las donaciones familiares pueden reducir la condena."))]
+                 Opcion(tr("Ofrecerte para un favor"), favor,
+                        ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
+                        else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,
                                 ayuda=tr("Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.")))
@@ -641,8 +648,9 @@ def hablar_preso(p, x):
         if (hasattr(recinto, "preso_para_fuga") and p.app.pila
                 and recinto.preso_para_fuga(x["id"], p.app.pila[-1]) is not None):
             lista.append(Opcion(tr("Ayudar a este preso a escapar"), lambda: recinto.ayudar_fuga(x["id"], m),
-                                ayuda=tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
-        if x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
+                                ayuda=tr("La puerta está abierta. El preso gana confianza en ti. Si te ve un guardia, irá a por ti.") if visita
+                                else tr("Fuerza primero la puerta principal. Tú sigues en prisión. Si te ve un guardia, irá a por ti.")))
+        if not visita and x["oficio"] == "fuga" and n >= AJ("fuga_confianza") and J.PLANES:
             lista.append(Opcion(tr("Hablar del plan para salir de aquí"), fugarse, ayuda=tr("Solo te lo cuenta porque se fía de ti.")))
         if actual["oficio"] in ("encargos", "banda") and n >= AJ("contacto_confianza"):
             lista.append(Opcion(tr("Ya tenéis el contacto para cuando salgas") if x["id"] in d["contactos"] else tr("Quedar en buscaros cuando salgas"), contacto,
@@ -772,7 +780,9 @@ def comedor(p):
     p.ha_comido(60.0)
     p.ha_bebido(60.0)
     EP.aliviar_actividad(p, alivio)
-    preso = p.jus_preso()
+    preso = IP.actividad(p)
+    if not preso:
+        return
     hoy = f"comedor:{p.jus_hora()}"
     if preso["hoy"].get(hoy) != p.dia:
         preso["hoy"][hoy] = p.dia
@@ -806,7 +816,9 @@ def comedor(p):
 def taller(p):
     if _aislado(p):
         return
-    preso = p.jus_preso()
+    preso = IP.actividad(p)
+    if not preso:
+        return
     if int(preso.get("taller_dia", -1)) == p.dia:
         return p.decir(tr("Hoy ya has trabajado en el taller. Vuelve mañana."), True)
     if not _esperar(p, "taller", tr("El taller")):
@@ -859,8 +871,8 @@ def quien_visita(p, rng=random):
 def visitas(p):
     if _aislado(p):
         return
-    preso = p.jus_preso()
-    if not _esperar(p, "visitas", tr("El locutorio")):
+    preso = IP.actividad(p)
+    if not preso or not _esperar(p, "visitas", tr("El locutorio")):
         return
     if int(preso.get("visita", -1)) == p.dia:
         return p.decir(tr("Hoy ya has bajado al locutorio. Las visitas, el próximo día de visita."), True)

@@ -12,11 +12,7 @@ import zlib
 from . import cifrado, ficha_mod, formato, guardar_escaso, opciones_dep, recuperado, rutas
 from . import ficha_partida as FP, partidas_exportar as PE
 from .menus import EntradaTexto, Menu, Opcion
-from . import registro
-from . import guardar_escaso
-from . import opciones_dep
-from . import recuperado
-from . import herencia_personaje
+from . import registro, herencia_personaje, saved_games
 
 
 NUMERADAS = [str(n) for n in range(1, 11)]                # las ranuras de las partidas, una por partida: diez de serie (poner_ranuras)
@@ -149,6 +145,12 @@ def id_partida(p):
     return p.id_partida
 
 
+def _espera_guardado(p):
+    """La misma partida puede cambiar de protagonista o pasar a un sueño en otra instancia."""
+    ident = getattr(p.app, "_sin_autoguardado", None)
+    return bool(ident and ident == getattr(p, "id_partida", None))
+
+
 def escribir_ranura(p, ranura):
     if getattr(p, "en_servidor", False):                 # en un servidor, el personaje se guarda en el servidor
         return p.sv_guardar(ya=True)
@@ -169,6 +171,8 @@ def escribir_ranura(p, ranura):
     if ranura in NUMERADAS:
         p.ranura = ranura                                # desde ahora, esta partida es la de esta ranura
     p.opciones_guardadas = dict(d["opciones_juego"])     # lo guardado ya lleva las opciones de ahora (1.8.3)
+    if _espera_guardado(p):
+        p.app._sin_autoguardado = None
     return True
 
 
@@ -205,10 +209,9 @@ def ranura_para(p, compartida, callar=False):
 
 
 def guardar_por_si_acaso(p, motivo="fallo"):
-    """El guardado de un cierre inesperado y el de antes de actualizar. Desde la 1.8.3, de serie, va aparte («Recuperado tras
-    un cierre», recuperado.py) y no pisa la ranura: devuelve "aparte". Con esa opción apagada, o en un servidor, como antes:
-    a la ranura de la partida, con su copia anterior."""
-    if recuperado.activo(p.app) and not getattr(p, "en_servidor", False):
+    """Tras un fallo o al actualizar, la recuperación va aparte si así se eligió o si se acaban de borrar
+    las partidas. Con la opción apagada y una partida normal, se usa la ranura habitual."""
+    if (recuperado.activo(p.app) or _espera_guardado(p)) and not getattr(p, "en_servidor", False):
         return "aparte" if recuperado.guardar(p, motivo) else False
     return escribir_ranura(p, ranura_para(p, "auto", callar=True))
 
@@ -401,8 +404,8 @@ def cargar(app, ranura, anterior=False):
 
 
 def autoguardar(p):
-    if p.sis.suenos_noche.sonando():
-        return                                                   # soñando no se guarda solo: lo de verdad ya se guardó al dormir
+    if _espera_guardado(p) or p.sis.suenos_noche.sonando():
+        return
     if not guardar_escaso.permitido(p)[0]:                   # con el modo exigente, solo se guarda durmiendo (1.8.3)
         return
     if escribir_ranura(p, ranura_para(p, "auto")):
@@ -418,16 +421,23 @@ def guardado_rapido(p):
     if p.mision:
         p.app.son("error")
         p.decir(tr("No se puede guardar durante una misión."), True)
-    elif p.sis.suenos_noche.mundo_activo() is not None:
-        if escribir_ranura(p, ranura_para(p, "rapido")):         # la partida de verdad, no el sueño
-            p.app.son("guardado")
-            p.decir(p.sis.suenos_noche.aviso_guardar(), True)
-    elif p.j.estrellas:
+        return
+    sueno = p.sis.suenos_noche.mundo_activo() is not None
+    if p.j.estrellas and not sueno:
         p.app.son("error")
         p.decir(tr("No se puede guardar mientras te busca la policía."), True)
-    elif escribir_ranura(p, ranura_para(p, "rapido")):
-        p.app.son("guardado")
-        p.decir(tr("Guardado rápido hecho."), True)
+        return
+    pendiente = _espera_guardado(p)
+    ranura = ranura_para(p, "rapido", callar=pendiente)
+    if not escribir_ranura(p, ranura):
+        p.app.son("error")
+        p.decir(tr("No se pudo guardar la partida."), True)
+        return
+    p.app.son("guardado")
+    if pendiente and ranura in NUMERADAS:
+        p.decir(tr("Partida guardada en la ranura {r}.").format(r=ranura) + p.sis.suenos_noche.aviso_guardar(" "), True)
+    else:
+        p.decir(p.sis.suenos_noche.aviso_guardar() if sueno else tr("Guardado rápido hecho."), True)
 
 
 def archivos_de(ranura):
@@ -656,6 +666,8 @@ def menu_guardar(p):
 
     def ops():
         lista = [Opcion(texto_ranura(r, p), elegir(r), ayuda=ayuda_vacia if estado_ranura(r)[0] == VACIA else ayuda_llena) for r in NUMERADAS]
+        if saved_games.local(app, p):
+            lista.append(saved_games.menu_option(app, ranuras=lambda: m))
         if _hay_algo():
             lista.append(Opcion(tr("Borrar una partida guardada"), lambda: menu_borrar(app),
                                 ayuda=tr("Eliges una partida y, tras confirmarlo, se borra para siempre con su copia anterior. Sirve para hacer sitio.")))

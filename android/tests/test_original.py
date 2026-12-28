@@ -173,6 +173,102 @@ class Historia(unittest.TestCase):
         self.ir("atras")
         self.assertIn("Your childhood", self.vista["titulo"])
 
+    def monteferro(self):
+        from juego import ciclo_vida as C, prision_prologo as PP
+        self.elegir("New game from birth")
+        self.elegir("Dani Roca")
+        self.elegir("As male")
+        a = self.original.app
+        p = a.partida
+        C.cuerpo(p)["edad_dias"] = 18 * C.ANIO
+        p.j.infancia.datos["fase"] = "transicion"
+        p.cfg["justicia_carcel"] = p.cfg["vida_realista"] = p.cfg["pacifismo"] = False
+        p.cfg["permitir_trucos"] = True
+        p.truco_alternar("sin_busqueda")
+        a.pila[-1].refrescar(False)
+        self.assertTrue(PP.ingresar(p.sis.infancia))
+        self.ir("atras")
+        p.sis.infancia.bloquear()
+        self.ir("inicio")
+        s = a.pila[-1]
+        self.assertIsInstance(s, PP.Escena)
+        self.assertTrue(self.vista["calle"])
+        self.assertTrue(self.vista["reloj"])
+        return p, s
+
+    def test_prision_controles_y_rendicion(self):
+        p, s = self.monteferro()
+        desde = s.xy
+        self.ir("arriba")
+        self.assertNotEqual(desde, s.xy)
+        self.assertFalse(p.app.teclas)
+        self.elegir("People on the wing")
+        self.assertIn("People on the wing", self.vista["titulo"])
+        self.ir("atras")
+        self.elegir("Prison directions")
+        self.assertFalse(self.vista["calle"])
+        self.ir("atras")
+        guardias = [q for q in s.gente if q.prision_guardia]
+        with s.contexto():
+            p.danar_persona(guardias[0], 1.)
+        self.assertTrue(all(q.hostil for q in guardias))
+        self.elegir("Talk to")
+        self.assertTrue(all(q.hostil for q in guardias))
+        self.elegir("Surrender")
+        self.assertFalse(any(q.hostil for q in guardias))
+
+    def test_atajos_de_objetivo_en_prision(self):
+        p, s = self.monteferro()
+        for nombre in ("Teleport to target", "Convert target to money"):
+            self.assertNotIn(nombre, dict(self.vista["opciones"]).values())
+        s.ronda = False
+        s.xy = (50., 44.)
+        guardias = [q for q in s.gente if q.prision_guardia]
+        for i, q in enumerate(guardias):
+            s.posiciones[q] = (52. + i, 47.)
+        self.assertTrue(s.alertar_guardias(guardias[0]))
+        p.truco_alternar("teletransporte_u")
+        p.truco_alternar("convertir_vehiculo")
+        self.elegir("Select target")
+        q = s.objetivo
+        self.assertIn(q, guardias)
+        calle, saldo = p.pos(), p.j.dinero
+        self.elegir("Teleport to target")
+        self.assertEqual(s.xy, s.posiciones[q])
+        self.assertEqual((p.pos(), p.j.dinero), (calle, saldo))
+        self.elegir("Convert target to money")
+        self.assertNotIn(q, s.gente)
+        self.assertGreater(p.j.dinero, saldo)
+        self.assertEqual(calle, p.pos())
+
+    def test_dos_cerraduras_y_autobus_sin_teclado(self):
+        p, s = self.monteferro()
+        p.j.objetos["ganzua"] = 2
+        for zona in ("principal", "oeste"):
+            punto = s.mundo.plano.por_id[zona]
+            s.xy = punto["x"], punto["y"]
+            self.elegir("Interact")
+            self.elegir("Force the lock")
+            self.assertTrue(self.vista["reloj"])
+            self.assertFalse(self.vista["calle"])
+            self.assertIn("Surrender to guards", dict(self.vista["opciones"]).values())
+            intento = p.app.pila[-1]
+            for _ in range(48):
+                self.ir("tick")
+                if p.app.pila[-1] is not intento:
+                    break
+            self.assertNotIn(intento, p.app.pila)
+            if zona == "principal":
+                self.assertIn("Now the gate!", self.vista["texto"])
+        for _ in range(10):
+            if self.vista["titulo"] == "Bus to La Gaviota":
+                break
+            self.ir("tick")
+        self.assertEqual("Bus to La Gaviota", self.vista["titulo"])
+        self.assertTrue(p.jus()["fugado"])
+        self.assertEqual(0, p.j.objetos["ganzua"])
+        self.assertFalse(p.jus_presos_modulo())
+
     def test_primer_destino_de_la_historia(self):
         self.empezar("As male")
         p = self.original.app.partida

@@ -61,8 +61,12 @@ class PoliciaDureza(Subsistema):
             return "normal"
         return g
 
+    def _agente(self, e):
+        # El guardia en combate conserva su identidad del recinto, incluso sin estrellas.
+        return getattr(e, "tipo", "") == "policia" or getattr(e, "prision_guardia", False)
+
     def _cuenta(self, e):
-        return getattr(e, "tipo", "") == "policia" and self.grado() != "normal"
+        return self._agente(e) and self.grado() != "normal"
 
     def _por_nivel(self, clave):
         """Lo que suma cada nivel de búsqueda desde el nivel de partida, por uno (0,1 es un 10 por ciento)."""
@@ -98,6 +102,6 @@ class PoliciaDureza(Subsistema):
 
     def caida(self, e):
         """Lo que pierde de puntería a su máximo alcance, de 0 a 1 (lo de siempre, 0,6)."""
-        if getattr(e, "tipo", "") != "policia":
+        if not self._agente(e):
             return 0.6
         return max(0.0, min(1.0, AJ("caida_" + self.grado()) / 100.0))

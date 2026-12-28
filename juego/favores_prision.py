@@ -5,7 +5,7 @@ import random
 import uuid
 from fractions import Fraction
 
-from . import ciclo_vida as C, posesion_estado as PE, justicia as J
+from . import ciclo_vida as C, posesion_estado as PE, justicia as J, identidad_prision as IP
 from .menus import Menu, Opcion, pedir_numero
 from .i18n import tr
 
@@ -33,11 +33,31 @@ def catalogo(p, x):
 
 
 def registro(preso):
-    d = preso.setdefault("favores_registro", {})
+    if not isinstance(preso.get("favores_registro"), dict):
+        preso["favores_registro"] = {}
+    d = preso["favores_registro"]
     d.setdefault("ingreso", uuid.uuid4().hex)
-    d.setdefault("recibos", {})
+    if not isinstance(d.get("recibos"), dict):
+        d["recibos"] = {}
     d.setdefault("credito", [0, 1])
     d.setdefault("pendiente", None)
+    if not isinstance(preso.get("favores_reintentar"), dict):
+        # Solo un recibo antiguo inequívoco permite levantar el bloqueo diario de ese interno.
+        preso["favores_reintentar"] = {}
+        hoy = preso.get("hoy", {})
+        for ident, r in d["recibos"].items():
+            if (not isinstance(r, dict) or "completado" in r or r.get("id") != ident
+                    or r.get("ingreso") != d["ingreso"] or not isinstance(r.get("preso"), str)
+                    or not isinstance(r.get("favor"), str) or not isinstance(r.get("dia"), int)
+                    or not isinstance(r.get("aceptado"), bool) or not isinstance(r.get("pillado"), bool)
+                    or r.get("tipo") not in ("riesgo", "trabajo", "donacion")):
+                continue
+            r["completado"] = r["aceptado"] and not (r["tipo"] == "riesgo" and r["pillado"])
+            clave = "favor:" + r["preso"]
+            if not r["completado"] and hoy.get(clave) == r["dia"]:
+                del hoy[clave]
+                if r["aceptado"]:
+                    preso["favores_reintentar"][r["preso"]] = {"dia": r["dia"], "favor": r["favor"]}
     return d
 
 
@@ -51,13 +71,14 @@ def credito(d):
 
 
 def restantes(p, preso):
-    salida = p.jus_salida_dia(preso)
+    salida = p.jus_salida_dia(preso) if p.jus_preso() is preso else None
     return max(0, salida - p.dia) if salida is not None else 0
 
 
 class Contexto:
     def __init__(self, p, x):
-        self.p, self.j, self.preso = p, p.j, p.jus_preso()
+        self.p, self.j, self.preso = p, p.j, IP.actividad(p)
+        self.visita = getattr(p, "_combate_interior", None) if p.jus_preso() is None else None
         self.x = x
         self.mapa, self.dia = p.mundo, p.dia
         self.cuerpo, self.firma = C.cuerpo(p)["id"], PE.firma(p)
@@ -66,10 +87,11 @@ class Contexto:
     def vigente(self, pantalla):
         p = self.p
         return (C.local(p) and p.app.partida is p and p.j is self.j
-                and p.jus_preso() is self.preso and p.mundo is self.mapa and p.dia == self.dia
+                and IP.actividad(p) is self.preso and p.mundo is self.mapa and p.dia == self.dia
                 and C.cuerpo(p)["id"] == self.cuerpo and not C.cuerpo(p).get("muerto")
                 and p.j.salud > 0 and not PE.activa(p) and PE.firma(p) == self.firma
-                and not p.transicion and not p.jus_aislado() and J.activo(p)
+                and not p.transicion and not p.jus_aislado()
+                and (self.visita is getattr(p, "_combate_interior", None) if self.visita else J.activo(p))
                 and registro(self.preso)["ingreso"] == self.ingreso
                 and any(x["id"] == self.x["id"] for x in p.jus_presos_modulo())
                 and p.app.pila and p.app.pila[-1] is pantalla)
@@ -127,12 +149,17 @@ class Contexto:
         r = {"id": solicitud["id"], "ingreso": self.ingreso, "cuerpo": self.cuerpo,
              "preso": self.x["id"], "favor": f["id"], "tipo": f["tipo"],
              "dia": self.dia, "aceptado": aceptar, "pillado": pillado,
+             "completado": aceptar and not (f["tipo"] == "riesgo" and pillado),
              "euros": pagado, "dias": dias}
         # La liquidación es síncrona: se registra antes de sonido, cierre o salida.
         d["recibos"][r["id"]] = r
         d["pendiente"] = None
         d["credito"] = [resto.numerator, resto.denominator]
-        preso["hoy"]["favor:" + self.x["id"]] = p.dia
+        if r["completado"]:
+            preso["hoy"]["favor:" + self.x["id"]] = p.dia
+            preso["favores_reintentar"].pop(self.x["id"], None)
+        elif aceptar:
+            preso["favores_reintentar"][self.x["id"]] = {"dia": self.dia, "favor": f["id"]}
         if pagado:
             p.j.dinero -= pagado
             familia = p.jus().setdefault("ayudas_familias", {}).setdefault(
@@ -172,19 +199,21 @@ def confirmar(contexto, anterior, favor, euros=0):
             p.app.cerrar(anterior)
         if not aceptar:
             p.decir(tr("Has rechazado el favor. No se ha movido dinero ni se han redimido días."), True)
-        elif r["tipo"] == "riesgo" and r["pillado"]:
+        elif not r["completado"]:
             p.son("timbre_carcel", cat="interfaz", vol=.6)
-            p.decir(J.AJ.frase("frases_favor_pillado"), True)
-        elif r["tipo"] == "trabajo" and r["pillado"]:
+            aviso = (tr("Te ha visto un guardia. Vuelve al módulo para hacerle frente.") if contexto.visita is not None
+                     else J.AJ.frase("frases_favor_pillado"))
+            p.decir(aviso + " " + tr("El favor ha quedado sin hacer. Puedes volver a intentarlo hoy."), True)
+        elif contexto.visita is None and r["tipo"] == "trabajo" and r["pillado"]:
             p.son("afinidad_sube", cat="interfaz", vol=.4)
             p.decir(tr("El funcionario reconoce la ayuda y te deja terminar. Tu conducta mejora y se descuentan {dias} días de condena.").format(dias=r["dias"]), True)
-        elif r["tipo"] == "donacion":
+        elif contexto.visita is None and r["tipo"] == "donacion":
             p.son("dinero", cat="interfaz")
             p.decir(tr("La familia recibe {euros} euros de tu efectivo. Se descuentan {dias} días; la fracción restante queda guardada.").format(euros=r["euros"], dias=r["dias"]), True)
         else:
             p.son("afinidad_sube", cat="interfaz", vol=.4)
             p.decir(tr("Has terminado el favor. {apodo} te lo agradece y confía más en ti.").format(apodo=contexto.x["apodo"]), True)
-        if not p.jus_revisar() and r["tipo"] == "riesgo" and r["pillado"]:
+        if not p.jus_revisar() and aceptar and not r["completado"]:
             recinto = getattr(p, "_combate_interior", None)
             if hasattr(recinto, "mostrar_parte"):
                 recinto.mostrar_parte(desde_favor=True)
@@ -201,7 +230,7 @@ def confirmar(contexto, anterior, favor, euros=0):
 
 
 def ofrecer(p, x, anterior):
-    if not p.jus_preso():
+    if not IP.actividad(p):
         return False
     c = Contexto(p, x)
     if not c.vigente(anterior):
@@ -217,7 +246,16 @@ def ofrecer(p, x, anterior):
                          lambda n: confirmar(c, m, f, n), tope=10 ** 7)
         else:
             confirmar(c, m, f)
-    opciones = [Opcion(J.hueco(tr(f["texto"]), apodo=x["apodo"]), lambda f=f: elegir(f), ayuda=tr("Consulta el favor que solicita este recluso antes de aceptarlo.")) for f in catalogo(p, x)]
+    intento = c.preso["favores_reintentar"].get(x["id"])
+    opciones = []
+    for f in catalogo(p, x):
+        nombre = J.hueco(tr(f["texto"]), apodo=x["apodo"])
+        if f["tipo"] == "riesgo" and intento == {"dia": c.dia, "favor": f["id"]}:
+            opciones.insert(0, Opcion(tr("Reintentar el favor. {favor}").format(favor=nombre), lambda f=f: elegir(f),
+                                      ayuda=tr("El intento anterior no cuenta como un favor terminado. El guardia puede volver a pillarte.")))
+        else:
+            opciones.append(Opcion(nombre, lambda f=f: elegir(f),
+                                   ayuda=tr("Consulta el favor que solicita este recluso antes de aceptarlo.")))
     opciones.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
     m = Menu(p.app, tr("Favores para {apodo}").format(apodo=x["apodo"]), opciones)
     p.app.abrir(m)
