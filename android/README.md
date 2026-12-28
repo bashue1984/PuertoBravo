@@ -72,7 +72,7 @@ The build copies the game's modules and stock data into an empty generated direc
 
 ## Optional store build for maintainers
 
-The GitHub download is an APK. A separate unsigned bundle can be built with `gradle :app:bundleRelease` inside `android` after preparing the assets. It is in `app/build/outputs/bundle/release/app-release.aab`. It uses the separate application ID `org.puertobravo.mobile.preview2.store` to avoid a signature conflict with either GitHub preview. Progress is independent. Agree on the final store ID and on distribution terms before the first upload. Review content ratings, device compatibility and current Play requirements. The publisher signs the bundle with their own upload key and keeps it private. No store account or signing credentials are included. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
+The GitHub download is an APK. A separate unsigned bundle can be built with Android SDK Platform 36 and `gradle -PpuertoStore=true :app:bundleRelease` inside `android` after preparing the assets. It is in `app/build/outputs/bundle/release/app-release.aab`. It uses the separate application ID `org.puertobravo.mobile.preview2.store` to avoid a signature conflict with either GitHub preview. Progress is independent. Agree on the final store ID and on distribution terms before the first upload. Review content ratings, device compatibility and current Play requirements. The publisher signs the bundle with their own upload key and keeps it private. No store account or signing credentials are included. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 
 ## Credits and licence
 

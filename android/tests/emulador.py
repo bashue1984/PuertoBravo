@@ -212,7 +212,8 @@ def probar_gestos():
     buscar(foco="First name: ab")
     paso("Spoken character wheel entered and submitted a name without the system keyboard")
     deslizar_dedo(0, 1)
-    buscar("Choose your character", gestos=True)
+    # Al recuperar el foco del creador, el encabezado puede quedar fuera de la pantalla.
+    buscar(foco="Create your own character")
     deslizar_dedo(0, 1)
     buscar("Main menu", gestos=True)
     deslizar_dedo(0, 1)
