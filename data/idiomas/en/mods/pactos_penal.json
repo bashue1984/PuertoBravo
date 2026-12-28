@@ -1,5 +1,10 @@
 {
   "textos": {
+    "Comer con {nombre}": "Eat with {nombre}",
+    "Pasar tiempo con {nombre}": "Spend time with {nombre}",
+    "Compartes una comida con {nombre}.": "You share a meal with {nombre}.",
+    "Pasas un rato con {nombre}.": "You spend some time with {nombre}.",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "You can repeat this to build affinity. In Monteferro it also builds trust. It takes fifteen minutes unless the clock is stopped.",
     "Se bloquea la fuga tras la ruptura.": "The escape is blocked after the breakup.",
     "{n} te pide que no ayudes a tu otra pareja a escapar. Habladlo los tres al llegar a 100 de afinidad en ambas relaciones. Nadie ha salido.": "{n} asks you to hold off on helping your other partner escape. The three of you can agree once both relationships reach 100 affinity. Everyone is still here.",
     "«Quédate, por favor. Tengo miedo de lo que pueda pasar». Haces caso a {n}. Podéis volver a hablarlo al llegar a 100 de afinidad.": "“Stay, please. I’m afraid of what might happen.” You listen to {n}. You can discuss it again at 100 affinity.",

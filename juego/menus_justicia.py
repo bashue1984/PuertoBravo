@@ -20,7 +20,7 @@ from . import menus_juego as mj
 from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
-from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal
+from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos
 
 
 class Escena(Ceremonia):
@@ -637,6 +637,7 @@ def hablar_preso(p, x):
                  Opcion(tr("Ofrecerte para un favor"), favor,
                         ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
                         else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
+        lista.extend(tiempo_juntos.opciones(p, lambda: m, x["nombre"], ident=x["id"]))
         lista.extend(romance_penal.opciones(p, x["id"], vigente))
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,

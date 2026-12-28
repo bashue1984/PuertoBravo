@@ -1,6 +1,6 @@
 """Una respuesta por intento de fuga, antes de gastar herramientas o mover a los internos."""
 from . import identidad_prision as IP, nucleo_estado as NE, romance_penal, estres_personas as EP
-from . import justicia as J
+from . import justicia as J, tiempo_juntos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -153,6 +153,7 @@ def conversar(s, q):
                         ayuda=tr("La primera charla del día aumenta la confianza y puede aliviar el estrés. Con 100 de confianza o afinidad puedes invitar a esta persona al núcleo sin iniciar una relación.")),
                  Opcion(tr("Consultar los servicios del módulo") if s.visita is not None else tr("Consultar tu condena y conducta"),
                         estado, ayuda=tr("Accede a las opciones habituales de Monteferro."))]
+        lista.extend(tiempo_juntos.opciones(p, lambda: m, q.nombre, ident=ident))
         if not miembro and p.sis.nucleo.acepta(q):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=q.nombre), invitar,
                                 ayuda=tr("Conservará su puesto y sus pertenencias. Si se une a tu núcleo, nunca se volverá contra ti, ni siquiera durante una fuga.")))

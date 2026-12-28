@@ -6,7 +6,7 @@ from . import produccion_catalogo as PC
 import random
 
 from . import aspecto_gente
-from . import encuentros, suenos
+from . import encuentros, suenos, tiempo_juntos
 from .adultos import FASES
 from .menus import Dialogo, Menu, Opcion
 from . import encuentros
@@ -520,6 +520,7 @@ def vida_social(p, directo=None):
                                    "Si llegas a tiempo, el plan se vive allí; si no apareces, plantón, y le sienta mal.")),
                       Opcion(tr("Hacerle un regalo") if cara else tr("Mandarle un regalo a domicilio"), menu_regalo,
                              ayuda=tr("En mano, como siempre. A domicilio cuesta el envío y se agradece algo menos."))]
+            lista.extend(tiempo_juntos.opciones(p, lambda: mf, pers["nombre"], pers=pers))
             lista += __import__("juego.menus_mente_vida", fromlist=["x"]).opciones_ficha_social(p, pid, pers)      # hablarle de algo y sus gustos (vida_sigue.py)
             lista += __import__("juego.social_foro", fromlist=["x"]).opciones_ficha(p, pid, pers, lambda: mf.refrescar(False))      # que te lleve, su coche y su sueño (1.8.3)
             lista += p.sis.esquiva.opciones_ficha(pid, pers)       # lo que sabes de la persona que no se deja conquistar (esquiva.py)
