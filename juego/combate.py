@@ -12,7 +12,7 @@ import random
 
 import pygame
 
-from . import caos, combate_sin_armas, infancia_pertenencias
+from . import caos, combate_sin_armas, infancia_pertenencias, custodia_prision
 from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
@@ -1800,10 +1800,7 @@ class Combate:
         conserva = self.truco_conserva()                          # con el truco, no te quitan nada (trucos.py)
         quitadas = [] if conserva else [a for a in j.armas if a in self.armas_d and (self.armas_d[a]["tipo"] in ("fuego", "explosivo") or (todas and a != "punos" and self.armas_d[a]["tipo"] != "defensa"))
                                         and not (nivel <= 2 and self.sis.carnes.con_licencia(a, self.armas_d))]      # con licencia, las legales se quedan (carnes.py)
-        for ident in quitadas:
-            del j.armas[ident]
-        if todas and not conserva:
-            self.sis.proteccion.perder()
+        quitadas = custodia_prision.retirar(self, quitadas, juicio=juez, proteccion=todas and not conserva)
         j.arma = "punos"
         j.animo = max(0.0, j.animo - 15)
         j.reputacion = max(0.0, j.reputacion - 3)

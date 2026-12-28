@@ -63,9 +63,11 @@ def test_ronda_opcional_no_desactiva_la_vigilancia_y_respeta_incapacidad(robot):
     p, s = entrar(robot)
     robot.tecla(pygame.K_ESCAPE)
     _elegir(robot, "Desactivar las rondas")
-    posiciones = s.posiciones.copy()
+    posiciones = {q: s.posiciones[q] for q in s.gente}
     robot.frames(5)
-    assert not s.ronda and s.posiciones == posiciones
+    # La ronda controla a presos y guardias. Los visitantes pueden seguir entrando y saliendo.
+    assert not s.ronda and {q: s.posiciones[q] for q in s.gente} == posiciones
+    assert set(s.posiciones) - set(s.gente) == set(s.visitantes)
     primero, otro = guardias(s)
     assert s.testigo_prision() is primero
     primero.ko = 30

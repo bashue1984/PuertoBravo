@@ -13,7 +13,7 @@ from .entidades import Objeto, Persona
 from .i18n import tr
 from .menus import Menu, Opcion
 from . import necesidades_npc as N
-from . import movilidad_personal, epocas
+from . import movilidad_personal, epocas, identidad_prision
 from . import ciclo_vida, espiritu_estado as espiritu
 from . import iglesias, biblioteca, universidad, museos
 from . import riesgos_persistentes
@@ -204,9 +204,14 @@ def abrir(p, l, *, continuacion=None, forzada=False):
         return False
     clave = _clave(l)
     estado = _cache(p).get(clave)
-    if l.id == "mf_prision" and host is None and p.j.veh is None:
+    visita_prision = (l.id == "mf_prision" and host is None
+                      and (p.j.veh is None or identidad_prision.regreso(p)))
+    if visita_prision:
         from .prision_prologo import Visita
-        if p.jus_preso() or p.mundo.lugares.get(l.id) is not l or math.dist(p.pos(), (l.x, l.y)) > 7:
+        radio = 16 if p.j.veh is not None else 7
+        if (p.jus_preso() or p.mundo.lugares.get(l.id) is not l
+                or math.dist(p.pos(), (l.x, l.y)) > radio and AV.puerta_gps(p) is not l):
+            p.decir(tr("No estás junto a la puerta de un edificio. Acércate y vuelve a elegir esta opción."), True)
             return False
         # El mismo plano y los mismos expedientes, sin crear otra condena ni reabrir la anterior.
         estado = estado.a_dict() if isinstance(estado, Escena) else estado
@@ -225,7 +230,7 @@ def abrir(p, l, *, continuacion=None, forzada=False):
         s.xy = (continuacion["x"], continuacion["y"]) if continuacion else (50., 44.)
         s.rumbo = continuacion["rumbo"] % 360 if continuacion else CA.numero(CA.estado(host).get("rumbo"))
         MM.limpiar(p.app)
-    if l.id != "mf_prision" or host is not None or p.j.veh is not None:
+    if not visita_prision:
         s.actualizar_actores()
     p.sis.interiores_fisicos.visitas.cruzar(s)
     _cache(p)[clave] = s

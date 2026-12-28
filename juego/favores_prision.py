@@ -5,7 +5,7 @@ import random
 import uuid
 from fractions import Fraction
 
-from . import ciclo_vida as C, posesion_estado as PE, justicia as J
+from . import ciclo_vida as C, posesion_estado as PE, justicia as J, identidad_prision as IP
 from .menus import Menu, Opcion, pedir_numero
 from .i18n import tr
 
@@ -51,13 +51,14 @@ def credito(d):
 
 
 def restantes(p, preso):
-    salida = p.jus_salida_dia(preso)
+    salida = p.jus_salida_dia(preso) if p.jus_preso() is preso else None
     return max(0, salida - p.dia) if salida is not None else 0
 
 
 class Contexto:
     def __init__(self, p, x):
-        self.p, self.j, self.preso = p, p.j, p.jus_preso()
+        self.p, self.j, self.preso = p, p.j, IP.actividad(p)
+        self.visita = getattr(p, "_combate_interior", None) if p.jus_preso() is None else None
         self.x = x
         self.mapa, self.dia = p.mundo, p.dia
         self.cuerpo, self.firma = C.cuerpo(p)["id"], PE.firma(p)
@@ -66,10 +67,11 @@ class Contexto:
     def vigente(self, pantalla):
         p = self.p
         return (C.local(p) and p.app.partida is p and p.j is self.j
-                and p.jus_preso() is self.preso and p.mundo is self.mapa and p.dia == self.dia
+                and IP.actividad(p) is self.preso and p.mundo is self.mapa and p.dia == self.dia
                 and C.cuerpo(p)["id"] == self.cuerpo and not C.cuerpo(p).get("muerto")
                 and p.j.salud > 0 and not PE.activa(p) and PE.firma(p) == self.firma
-                and not p.transicion and not p.jus_aislado() and J.activo(p)
+                and not p.transicion and not p.jus_aislado()
+                and (self.visita is getattr(p, "_combate_interior", None) if self.visita else J.activo(p))
                 and registro(self.preso)["ingreso"] == self.ingreso
                 and any(x["id"] == self.x["id"] for x in p.jus_presos_modulo())
                 and p.app.pila and p.app.pila[-1] is pantalla)
@@ -172,6 +174,13 @@ def confirmar(contexto, anterior, favor, euros=0):
             p.app.cerrar(anterior)
         if not aceptar:
             p.decir(tr("Has rechazado el favor. No se ha movido dinero ni se han redimido días."), True)
+        elif contexto.visita is not None:
+            if r["tipo"] == "riesgo" and r["pillado"]:
+                p.son("timbre_carcel", cat="interfaz", vol=.6)
+                p.decir(tr("Te ha visto un guardia. Vuelve al módulo para hacerle frente."), True)
+            else:
+                p.son("afinidad_sube", cat="interfaz", vol=.4)
+                p.decir(tr("Has terminado el favor. {apodo} te lo agradece y confía más en ti.").format(apodo=contexto.x["apodo"]), True)
         elif r["tipo"] == "riesgo" and r["pillado"]:
             p.son("timbre_carcel", cat="interfaz", vol=.6)
             p.decir(J.AJ.frase("frases_favor_pillado"), True)
@@ -201,7 +210,7 @@ def confirmar(contexto, anterior, favor, euros=0):
 
 
 def ofrecer(p, x, anterior):
-    if not p.jus_preso():
+    if not IP.actividad(p):
         return False
     c = Contexto(p, x)
     if not c.vigente(anterior):

@@ -29,6 +29,7 @@ import random
 
 from . import gente as G
 from . import identidad_prision as IP
+from . import custodia_prision
 from .ajustes import Ajustes, quien_es
 
 AJ = Ajustes("justicia", {
@@ -297,7 +298,7 @@ def preso_def(ident):
 
 
 def preso_actual(p, ident):
-    return IP.ficha(p, preso_def(ident))
+    return IP.ficha(p, preso_def(ident) or IP.ficha_ingreso(p, ident))
 
 
 def banda_def(ident):
@@ -362,6 +363,8 @@ class Justicia:
         pagada después de la copia se da por devuelta, porque el dinero ya vuelve con la copia: si no, se cobraría dos
         veces al acabar el juicio."""
         self.j.justicia = actual
+        if isinstance(actual, dict) and isinstance(copia, dict):
+            custodia_prision.rebobinar(self, copia)
         c = actual.get("causa") if isinstance(actual, dict) else None
         if c and c.get("pagada"):
             antes = ((copia.get("justicia") or {}).get("causa") or {}) if isinstance(copia, dict) else {}
@@ -685,6 +688,8 @@ class Justicia:
         principal = c["cargos"][0]["t"] if c.get("cargos") else tr("lo que pasó")
         j.stats["juicios"] = j.stats.get("juicios", 0) + 1
         preso = d.get("preso")
+        if not preso and veredicto in ("absuelto", "multa"):
+            custodia_prision.devolver(self, salida=True)
         if veredicto == "absuelto":
             j.stats["absoluciones"] = j.stats.get("absoluciones", 0) + 1
             d["causa"] = None
@@ -759,12 +764,12 @@ class Justicia:
         else:
             self.teletransportar(l.x, l.y)
 
-    def jus_presos_modulo(self):
+    def jus_presos_modulo(self, *, admitir=False):
         """Los presos de tu módulo: el de hombres o el de mujeres, según tu personaje."""
         g = self.j.genero if self.j.genero in ("h", "m") else "h"
         presos = [x for x in PRESOS if x["genero"] == g] or list(PRESOS)
-        return [actual for x in presos if not IP.expediente(self, x["id"]).get("fuga_ayudada")
-                and (actual := IP.ficha(self, x)) is not None]
+        return [actual for x in IP.plazas(self, presos, admitir=admitir)
+                if (actual := IP.ficha(self, x)) is not None]
 
     def jus_contactos_vivos(self):
         return [x for ident in dict.fromkeys(self.jus()["contactos"])
@@ -879,6 +884,8 @@ class Justicia:
             return
         peculio = int(preso.get("peculio", 0))
         j.dinero += peculio
+        if fuga or d.get("visita_monteferro"):
+            IP.recordar_modulo(self, preso)
         for x in self.jus_presos_modulo():
             if x["oficio"] in ("encargos", "banda") and self.jus_confianza(x["id"]) >= AJ("contacto_confianza") and x["id"] not in d["contactos"]:
                 d["contactos"].append(x["id"])
@@ -887,6 +894,7 @@ class Justicia:
         self.sis.prision_fuera.sales(fuga)                       # lo que ha pasado fuera, para contarlo (prision_fuera.py)
         d["preso"] = None
         if not fuga:
+            custodia_prision.devolver(self, salida=True)
             d["salida"] = self.dia
             j.stats["dias_prision"] = j.stats.get("dias_prision", 0) + max(0, self.dia - int(preso.get("desde", self.dia)))
         self._jus_parar_bucle()
@@ -935,6 +943,7 @@ class Justicia:
         salida = self.jus_salida_dia(preso)
         quedan = (salida - self.dia) if salida is not None else int(round(self.jus_pide(d["causa"])[1])) if d.get("causa") else 0
         d["fugado"] = {"dias": max(1, quedan), "dia": self.dia}
+        d["autobus_fuga"] = "ofrecer"
         d["causa"] = None
         self.j.stats["fugas"] = self.j.stats.get("fugas", 0) + 1
         self.jus_liberar(silencio=True, fuga=True)

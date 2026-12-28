@@ -8,7 +8,7 @@ from .menus import Menu, Opcion
 from . import epocas as _ep, seleccion_robo
 from . import portatil as _pt
 from . import inventario as inv
-from . import justicia_entrega, contactos_vivos as CV
+from . import justicia_entrega, contactos_vivos as CV, autobus_fuga
 from . import menus_extra as mx
 from . import encuentros
 from . import menus_infancia_diario as expediente
@@ -558,6 +558,7 @@ def movil(p, aparato="movil", enchufe=None):
         lista[0:0] = __import__("juego.foro_banda", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # un robo sin denunciar y, de agente, un soborno (1.8.4)
         lista[0:0] = __import__("juego.policia_golpes", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # en un cerco, llamar al negociador (1.8.4, issue 90)
         lista[0:0] = __import__("juego.suplantacion", fromlist=["x"]).opciones_movil(p, Opcion, lambda: menu.refrescar(False))      # tirar la placa robada (1.8.4, foro)
+        lista[0:0] = autobus_fuga.opciones_movil(p, lambda: menu, cerrar_misiones)
         return lista
     if aparato == "movil":
         titulo = lambda: tr('Móvil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero))

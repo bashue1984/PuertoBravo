@@ -14,7 +14,7 @@ from pruebas.test_prision_prologo import entrar
 def test_se_puede_llegar_a_pie_a_cada_puerta_y_servicio(robot):
     p, s = entrar(robot)
     plano = s.mundo.plano
-    assert len(plano.puntos) == 13
+    assert len(plano.puntos) == 14 and plano.por_id["taquilla"]["accion"] == "taquilla"
     for z in plano.puntos:
         ruta = s.mundo.ruta(*s.xy, z["x"], z["y"])
         assert ruta[-1] == (z["x"], z["y"])
@@ -79,7 +79,12 @@ def test_guia_a_pie_cancelable_y_lista_de_lugares_no_atrapa(robot):
 def test_cancelas_vallas_y_puertas_no_abren_una_salida_anticipada(robot):
     p, s = entrar(robot)
     dia = p.jus_salida_dia()
-    for nombre, texto in (("principal", "dos cancelas"), ("oeste", "cerrada"), ("este", "cerrada"),
+    s.xy = (50., 36.)
+    robot.tecla(pygame.K_RETURN)
+    assert p.app.pila[-1].opciones[0].texto == "Forzar la cerradura"
+    robot.tecla(pygame.K_ESCAPE)
+    assert p.app.pila[-1] is s and not s.ingreso.get("puerta_forzada") and p.jus_salida_dia() == dia
+    for nombre, texto in (("oeste", "Primero fuerza la puerta"), ("este", "Primero fuerza la puerta"),
                           ("entrada_patio", "entrar al patio"), ("valla_norte", "valla cierra")):
         z = s.mundo.plano.por_id[nombre]
         s.xy = (z["x"], z["y"])

@@ -160,7 +160,7 @@ class Nucleo(Subsistema):
     def agregar_preso(self, ident, seleccionado=None):
         """El patio y la selección física invitan a la misma persona, sin darle un segundo puesto."""
         p = self.p
-        if (not NE.local(p) or not p.jus_preso() or p.jus_aislado() or PE.activa(p)
+        if (not NE.local(p) or not IP.actividad(p) or p.jus_aislado() or PE.activa(p)
                 or p.jus_confianza(ident) < 100 or IP.del_nucleo(p, ident)):
             return False
         x = next((x for x in p.jus_presos_modulo() if x["id"] == ident), None)

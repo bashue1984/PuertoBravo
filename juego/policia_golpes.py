@@ -31,7 +31,7 @@ import math
 import random
 
 from . import traje_sigilo_estado as TS
-from . import pacifismo
+from . import pacifismo, custodia_prision
 from . import proteccion_jugador as PJ, espiritu_estado as espiritu, posesion_estado as PE
 from .i18n import tr
 from .menus import Dialogo, Menu, Opcion
@@ -707,16 +707,13 @@ class PoliciaGolpes:
         botin = 0 if conserva else min(j.dinero, int(pd.get("botin_mano", 0)))
         j.dinero -= botin
         quitadas = [] if conserva else [a for a in j.armas if a in self.armas_d and a != "punos" and self.armas_d[a]["tipo"] != "defensa"]
-        for ident in quitadas:
-            del j.armas[ident]
-        if not conserva:
-            self.sis.proteccion.perder()
+        juez = self.jus_aplica(99)                                # con El juicio y la cárcel, un robo a mano armada va siempre al juez
+        quitadas = custodia_prision.retirar(self, quitadas, juicio=juez, proteccion=not conserva)
         j.arma = "punos"
         veh_txt = "" if conserva else self._pd_requisar_vehiculo(v)
         a_salvo = conserva or self.oculto_esconde()
         requisado = 0 if a_salvo else self.perder_mercancia()
         robados = 0 if a_salvo else self.moc_requisar()
-        juez = self.jus_aplica(99)                                # con El juicio y la cárcel, un robo a mano armada va siempre al juez
         cargos_heli = int(getattr(j, "cargos_helicoptero", 0) or 0)
         multa = 0
         if not juez:

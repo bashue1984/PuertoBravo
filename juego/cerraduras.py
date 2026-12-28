@@ -124,7 +124,7 @@ def puerta(p, l, motivo):
 
 def prision(s, z):
     from . import justicia as J, combate_interiores as CI
-    p, ingreso, clave = s.p, s.ingreso, z["id"]
+    p, ingreso, clave = s.p, s.ingreso if s.ingreso is not None else s.visita, z["id"]
     caja = z["accion"] == "taquilla"
     if caja and ingreso.get("taquilla_abierta"):
         return p.decir(tr("La taquilla está vacía."), True)
@@ -157,4 +157,4 @@ def prision(s, z):
             return
         s.guardar_fuera_de_turno()
 
-    ofrecer(p, tr(z["nombre"]), vigente, abrir, s)
+    ofrecer(p, tr(z["nombre"]), vigente, abrir, s if s.ingreso is not None else None)

@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Consulta los servicios del módulo. Si te enfrentas a este guardia, te rindes.": "Open the wing services menu. If you are fighting this guard, you stand down.",
+    "De vuelta en Monteferro, sin reanudar la condena. L enumera a los presos y J habla con el elegido o el más cercano. G guía a las zonas. Intro en la entrada abre los servicios. Escape sale.": "Back at Monteferro. Your sentence stays suspended. L lists inmates. J talks to your target or someone nearby. G gives directions. Press Enter at the front door for services or Escape to leave.",
+    "El personal te devuelve tus pertenencias.": "The guards have returned your belongings.",
+    "Usa este servicio sin reanudar la condena. Se respetan los horarios del módulo.": "Use this service without restarting your sentence. Normal prison hours apply.",
+    "La puerta está abierta. El preso gana confianza en ti. Si te ve un guardia, irá a por ti.": "The door is open. Helping the prisoner escape earns their trust. Any guard who sees you will target you.",
+    "Un favor al día por preso. Puedes ganar confianza sin reanudar la condena.": "One favour per inmate per day. You can earn trust without restarting your sentence.",
+    "Te ha visto un guardia. Vuelve al módulo para hacerle frente.": "A guard has spotted you. Return to the wing to face them."
+  }
+}
