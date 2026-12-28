@@ -71,7 +71,7 @@ def quieto(p):
     return (ediciones_frente.portatil(p) and movimiento_modos.controlador(p) is p and _a_pie(p))
 
 
-def _conductor(p):
+def conductor(p):
     j = p.j
     return (j.veh is not None and not j.veh.muerto and j.salud > 0 and not p.transicion
             and getattr(p, "pasajero", None) is None and movimiento_modos.controlador(p) is p
@@ -96,7 +96,7 @@ def limpiar(p):
 
 
 def alternar_techo(p):
-    if not _conductor(p):
+    if not conductor(p):
         return False
     if techo(p):
         p._puesto_techo = None
@@ -122,7 +122,7 @@ def perfil(p):
     if not (techo(p) or quieto(p)) or movimiento_modos.controlador(p) is not p:
         return None
     if (infancia_pertenencias.menor(p) or (p.mision and p.mision["def"].get("solo_punos"))
-            or (p.j.veh is not None and not _conductor(p))):
+            or (p.j.veh is not None and not conductor(p))):
         return None
     modelo = (equipo_frente.perfil(p) if sentado(p) else None) or next((a for a in p.datos["armas"] if a.get("tipo") == "fuego" and a.get("automatica")
                    and not (a.get("truco") or a.get("especial") or a.get("opcion")) and a["id"] in p.orden_armas), None)

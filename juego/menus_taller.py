@@ -1750,6 +1750,9 @@ def menu_negocio(p, l):
 def estado_txt(p, l):
     e = p.tal_mio(l)
     partes = [tr("Fama: {fama}").format(fama=p.tal_fama_txt(l)), tr("{n} mecánicos contratados").format(n=e["mecanicos"]), tr("precios {pre}").format(pre=PRECIOS_TXT.get(e["precios"], ""))]
+    v = e.get("herramienta_plantilla")
+    if e["mecanicos"] and isinstance(v, dict) and MM.f_desgaste(p, plantilla=True):
+        partes.append(tr("Herramienta de la plantilla: {n} usos restantes").format(n=v.get("usos", 0)))
     if e["cola"]:
         partes.append(tr("{n} coches remolcados esperando").format(n=len(e["cola"])))
     if e["restauraciones"]:

@@ -228,7 +228,7 @@ SECCIONES_JOYERIA = ("joyeria", "materiales_joyeria", "piezas_joyeria")
 # las obras, los edificios, las estancias, las fases de la obra, los materiales, las constructoras, las averías, los vehículos
 # de carga y los planos hechos (constructor.py). Sus lugares se ponen en los mapas al jugar: fuera de la huella del servidor
 SECCIONES_CONSTRUCTOR = ("constructor", "parcelas_constructor", "lugares_constructor", "edificios_constructor", "estancias_constructor", "fases_obra",
-                         "materiales_constructor", "constructoras", "averias_constructor", "vehiculos_carga", "planos_constructor",
+                         "materiales_constructor", "constructoras", "averias_constructor", "vehiculos_carga", "implementos_obra", "planos_constructor",
                          "ajuste_casas_encargo", "casas_encargo")      # y las casas por encargo, llave en mano (casa_encargo.py, issue 203)
 # Ser alcalde o alcaldesa (alcaldia.json, 1.8.4, issue 87): los números y las frases, las localidades, los grupos de vecinos,
 # las promesas, el presupuesto, las ordenanzas, las obras, las crisis, los asuntos, la corrupción, los delitos, las preguntas

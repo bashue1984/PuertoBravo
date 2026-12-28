@@ -118,13 +118,14 @@ def atacar(p, q, objetivo=None, automatico=False):
             p.son("amartillar", xy=(q.x, q.y), ref=2)
         return False
     e["ataque"] = max(.05, numero(a.get("cadencia"), 1))
+    desgaste = p.sis.desgaste.disparo(a.get("id"), q)
     J.registrar(p, q, o, tipo="ataque")
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if a["tipo"] == "cuerpo" else 14)
     if NC.ataque(p, q, o, a):
         return True
     if a["tipo"] == "fuego":
         p.susto_por_tiros(q.x, q.y)
-    punteria = max(0., min(1., numero(getattr(q, "punteria", 1), 1) * N.punteria_total(p, q)))
+    punteria = max(0., min(1., numero(getattr(q, "punteria", 1), 1) * N.punteria_total(p, q) + desgaste))
     if a["tipo"] == "fuego" and random.random() > punteria:
         return True
     dano = max(0., numero(a.get("dano")))

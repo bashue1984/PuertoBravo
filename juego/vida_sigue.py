@@ -960,7 +960,7 @@ class VidaSigue:
         return frase, self.vs_quien_eres(difunto, parentesco, antes, donde) + familia
 
     # lo de una relación que era de quien murió y no pasa a quien sigue: el romance, las citas y la historia juntos
-    ROMANCE = ("compromiso", "compromiso_dia", "boda_dia", "pareja_dia", "ruptura_dia", "desconfia_hasta", "hoy", "citas", "contrato_boda", "sep")
+    ROMANCE = ("vinculo_penal", "compromiso", "compromiso_dia", "boda_dia", "pareja_dia", "ruptura_dia", "desconfia_hasta", "hoy", "citas", "contrato_boda", "sep")
 
     def _vs_relaciones_heredadas(self, difunto):
         """La gente que conocía quien murió no es gente tuya (foro 1142): sus exparejas no son las tuyas y su confianza con

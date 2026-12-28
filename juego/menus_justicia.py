@@ -20,7 +20,7 @@ from . import menus_juego as mj
 from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
-from . import identidad_prision as IP, nucleo_estado as NE
+from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal
 
 
 class Escena(Ceremonia):
@@ -637,6 +637,7 @@ def hablar_preso(p, x):
                  Opcion(tr("Ofrecerte para un favor"), favor,
                         ayuda=tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Ganas confianza sin reanudar la condena.") if visita
                         else tr("Puedes completar un favor al día por preso. Si fallas, vuelve a intentarlo. Los favores arriesgados pueden costarte conducta. Las buenas obras y las donaciones familiares pueden reducir la condena."))]
+        lista.extend(romance_penal.opciones(p, x["id"], vigente))
         if NE.local(p) and not IP.del_nucleo(p, x["id"]):
             lista.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=x["nombre"]), invitar,
                                 ayuda=tr("Con 100 de confianza, esta persona puede dejar su banda y unirse a tu núcleo leal. Cumple su condena y conserva sus pertenencias.")))
@@ -989,6 +990,13 @@ def _pasar(p, n):
 
 # ---------------------------------------------------------------------- la fuga
 def fuga(p, plan, x):
+    apoyo = pactos_penal.acordar(p, internos=(x["id"],))
+    if apoyo is None:
+        return
+
+    def riesgo(o):
+        return o["riesgo"] * (.5 if apoyo else 1.)
+
     estado = {"ok": True, "atras": False}
     e = Escena(p, tr("La fuga: {plan}").format(plan=plan["nombre"]))
     e.dice(0.5, tr("la noche"), tr("Esa noche no duermes. {apodo} da tres golpes en la pared: es la hora.").format(apodo=x["apodo"]), son="cancela_prision", vol=0.3)
@@ -996,7 +1004,7 @@ def fuga(p, plan, x):
         def momento(paso=paso, k=k):
             def opcion(o):
                 def f():
-                    if random.random() * 100 < o["riesgo"]:
+                    if random.random() * 100 < riesgo(o):
                         estado["ok"] = False
                         e.son("alarma_fuga", vol=0.9)
                         e.decir(hueco(o["mal"]) if o["mal"] else AJ.frase("frases_fuga_alarma"))
@@ -1012,7 +1020,7 @@ def fuga(p, plan, x):
                 e.pasos.clear()
                 p.jus_sumar_confianza(x["id"], -5)
                 e.decir(tr("Te echas atrás y vuelves a la celda sin hacer ruido. {apodo} no te lo perdonará fácil.").format(apodo=x["apodo"]))
-            ops = [(hueco(o["texto"]), tr("Riesgo: {r} por ciento.").format(r=int(o["riesgo"])), opcion(o)) for o in paso["opciones"]]
+            ops = [(hueco(o["texto"]), tr("Riesgo: {r} por ciento.").format(r=riesgo(o) if apoyo else int(o["riesgo"])), opcion(o)) for o in paso["opciones"]]
             ops.append((tr("Echarte atrás"), tr("Vuelves a la celda. No pasa nada, pero se fía menos de ti."), atras))
             e.elegir(hueco(paso["texto"], apodo=x["apodo"]), ops)
         e.paso(_seg("medio") if k else _seg("corto"), tr("paso {k} de {n}").format(k=k + 1, n=len(plan["pasos"])), momento)

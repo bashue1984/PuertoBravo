@@ -222,15 +222,20 @@ class Arsenal(Subsistema):
         return t
 
     # ------------------------------------------------------------------ en la pelea
+    def asignacion(self, a):
+        """Arma y equipo de este aliado. Sin asignación, dispara la pistola de siempre."""
+        fid = getattr(a, "bid", None)
+        if fid is None or not activo(self.p):
+            return None, None
+        eq = self.equipo(fid)
+        ident = a.arma if a.arma in (eq.get("pri"), eq.get("sec")) else None
+        return ident, eq
+
     def ataque(self, a, e, dt):
         """Lo que hace uno de los tuyos al atacar a `e` (extras.actualizar_aliado): (daño, sonido, espera). Sin un arma del
         armero, lo de siempre; con sonido None, este turno no ataca."""
         legado = (22, "disparo_pistola", random.uniform(0.9, 1.5))
-        fid = getattr(a, "bid", None)
-        if not activo(self.p) or fid is None:
-            return legado
-        eq = self.equipo(fid)
-        ident = a.arma if a.arma in (eq.get("pri"), eq.get("sec")) else None
+        ident, eq = self.asignacion(a)
         if ident is None:
             return legado
         d = self._arma(ident)

@@ -72,7 +72,8 @@ class Necesidades:
         j = self.j
         if self.truco("sin_necesidades"):                       # con el truco, ni hambre, ni sed, ni sueño (trucos.py)
             j.hambre = j.sed = j.sueno = 0.0
-            j.bano.ganas = 0.0
+            minutos *= self.ritmo_cuerpo()
+            self.sis.bano.pasar(minutos, durmiendo)
             if not TS.higiene(self):
                 j.suciedad = min(100.0, j.suciedad + minutos * 100.0 / (realismo.aj("higiene_horas") * 60))
             return

@@ -235,7 +235,9 @@ def _sanar(actor, p):
     actor.lesion_npc = {}
     actor.t_gas = actor.ko = 0.0
     actor.reducido = False
-    actor.hambre = actor.sed = actor.sueno = actor.suciedad = 0.0
+    for k in N.CAMPOS_NPC:
+        setattr(actor, k, 0.)
+    actor.__dict__.pop('cafeina', None)
     equipo = getattr(actor, "equipo_especial", None)
     if isinstance(equipo, dict):
         for k in ("aturdido", "dormido"):
@@ -254,7 +256,8 @@ def _sanar_fila(fila):
     for k in ("t_gas", "ko"):
         f.pop(k, None)
     f.pop("reducido", None)
-    for k in N.CAMPOS:
+    f.pop("cafeina", None)
+    for k in N.CAMPOS_NPC:
         f[k] = 0.0
     if isinstance(equipo, dict):
         for k in ("aturdido", "dormido"):

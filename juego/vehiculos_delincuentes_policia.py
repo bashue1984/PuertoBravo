@@ -220,8 +220,9 @@ def agente(p, q, dt):
     if distancia > alcance or q.t_disparo > 0:
         return True
     q.t_disparo = max(.9, a.get("cadencia", 1.))
+    desgaste = p.sis.desgaste.disparo(a.get("id"), q)
     p.son(a["sonido"], xy=(q.x, q.y), ref=4 if cuerpo else 12, maxd=200, vol=.8)
-    if random.random() < getattr(q, "punteria", G.PUNTERIA)*(1.-.5*distancia/alcance)*N.punteria_total(p, q):
+    if random.random() < getattr(q, "punteria", G.PUNTERIA)*(1.-.5*distancia/alcance)*N.punteria_total(p, q) + desgaste:
         p.danar_vehiculo(v, a["dano"]*.6, responsable=False, autor=q)
     if v.salud <= v.salud_max*.25 or v.ardiendo >= 0:
         _neutralizar(p, v)

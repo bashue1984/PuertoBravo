@@ -15,7 +15,9 @@ Los números, las frases y los tipos de sitio están en los datos (vida_cotidian
 """
 import random
 
+from . import aspersores, trucos_supervivencia as TS
 from .i18n import tr
+from .menus import Opcion
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 
@@ -84,16 +86,18 @@ class Bano(Subsistema):
     def _accidente(self):
         p, j = self.p, self.j
         j.bano.ganas = 0.0
-        j.suciedad = 100.0
+        limpio = TS.higiene(p)
+        if not limpio:
+            j.suciedad = 100.0
         if AJ.entero("accidente_animo"):
             p.cambiar_animo(-AJ.entero("accidente_animo"))
         p.son("error")
-        p.decir(AJ.frase("frases_accidente"))
+        p.decir(tr("No llegas a tiempo, pero sigues limpio.") if limpio else AJ.frase("frases_accidente"))
 
     # ------------------------------------------------------------------ ir
-    def precio(self, l):
+    def precio(self, l, *, jugador=True):
         """Lo que cuesta el servicio de este sitio: nada en los de tipos_gratis y en lo tuyo; en los de pago, siempre lo mismo en cada sitio."""
-        if l is None or l.id in self.j.propiedades or l.tipo in AJ.lista("tipos_gratis"):
+        if l is None or (jugador and l.id in self.j.propiedades) or l.tipo in AJ.lista("tipos_gratis"):
             return 0
         a, b = sorted((AJ.entero("precio_min"), AJ.entero("precio_max")))
         return random.Random(f"bano-{l.id}").randint(a, b)
@@ -109,6 +113,7 @@ class Bano(Subsistema):
         if euros and not p.pagar(euros):
             return ""
         alivio = st.ganas >= AJ("urge")
+        st.ganas = 0.0  # Ya has llegado. No puede ocurrir un accidente mientras usas el baño.
         if AJ("minutos"):
             p.pasar_horas(AJ("minutos") / 60.0)
         st.ganas = 0.0
@@ -128,39 +133,63 @@ class Bano(Subsistema):
             return tr(" Tienes ganas de ir al baño.")
         return ""
 
+    def opciones_recarga(self, l=None, *, vigente=None):
+        """También para servicios portátiles. Un uso permite elegir un único depósito."""
+        p = self.p
+        minimo = max(1, AJ("muestra"))
+        if not activo(p) or self.j.bano.ganas < minimo or (l is not None and not self.tiene(l)):
+            return []
+        euros = self.precio(l)
+
+        def consumir():
+            if (not activo(p) or self.j.bano.ganas < minimo or self.precio(l) != euros
+                    or (l is not None and not self.tiene(l)) or (vigente is not None and not vigente())):
+                return None
+            return self.ir(l) or None
+
+        filas = []
+        for ident in (aspersores.ABONO, aspersores.HIERBA):
+            if not aspersores.admite_recarga(p, ident):
+                continue
+            nombre = p.armas_d[ident]["nombre"]
+            texto = (tr("Recargar {nombre} al ir al baño, {euros} euros").format(nombre=nombre, euros=euros)
+                     if euros else tr("Recargar {nombre} al ir al baño, gratis").format(nombre=nombre))
+            ayuda = tr("Vas al baño y recuperas una carga para el depósito elegido. Tardas lo mismo y pagas la tarifa habitual. Si prefieres no recargar, usa la opción normal.")
+            filas.append(aspersores.opcion_recarga(p, ident, texto, ayuda, consumir))
+        return filas
+
+    def _ir_desde_menu(self, l):
+        p = self.p
+        menu = p.app.pila[-1] if p.app.pila else None
+        texto = self.ir(l)
+        if texto:
+            if menu is not None and menu in p.app.pila and hasattr(menu, "refrescar"):
+                menu.refrescar(False)
+            p.decir(texto, True)
+
     def opciones_lugar(self, l):
         """«Ir al baño» en el menú de un sitio con servicio, cuando hay ganas."""
-        p = self.p
-        if not activo(p) or not self.tiene(l) or self.j.bano.ganas < AJ("muestra"):
+        if not activo(self.p) or not self.tiene(l) or self.j.bano.ganas < AJ("muestra"):
             return []
-        from .menus import Opcion
         euros = self.precio(l)
         texto = tr("Ir al baño: {euros} euros").format(euros=euros) if euros else tr("Ir al baño")
-
-        def ir():
-            t = self.ir(l)
-            if t:
-                p.decir(t, True)
-        return [Opcion(texto, ir, ayuda=tr("Unos minutos. En los bares y los locales el servicio cuesta algo; en casa, en el hotel y en los sitios públicos, nada."))]
+        normal = Opcion(texto, lambda: self._ir_desde_menu(l), ayuda=tr("Unos minutos. En los bares y los locales el servicio cuesta algo; en casa, en el hotel y en los sitios públicos, nada."))
+        return [normal] + self.opciones_recarga(l)
 
     def opcion_casa(self, Opcion):
         """«Usar el váter», en el baño de casa."""
-        p = self.p
-        if not activo(p):
+        if not activo(self.p):
             return []
-
-        def ir():
-            p.decir(self.ir(None), True)
-        return [Opcion(tr("Usar el váter"), ir, ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Vida realista."))]
+        normal = Opcion(tr("Usar el váter"), lambda: self._ir_desde_menu(None), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Vida realista."))
+        return [normal] + self.opciones_recarga()
 
 
 def opciones(lista_p, D):
     """La opción, con la vida realista (menus_opciones.py)."""
     return [lista_p("ir_al_bano", tr("Ir al baño"),
                     {"sin_apuros": tr("sí, sin apuros"), "realista": tr("realista"), "no": tr("no")},
-                    tr("Con la vida realista, las ganas de ir al baño suben poco a poco, y más deprisa después de beber, al mismo ritmo que el hambre y la sed. "
-                       "El juego avisa cuando tienes ganas y cuando tienes muchas. Con ganas, «Ir al baño» sale en el menú de los sitios con servicio: en casa, en el "
-                       "baño, y en el hotel, el hospital, las estaciones y los sitios públicos, gratis; en los bares, restaurantes y locales, de dos a cinco euros. "
-                       "Con sí, sin apuros, que es lo de serie, solo los avisos: nunca se te escapa. Con realista, si llegas al límite se te escapa: te quedas "
-                       "sucio, de mal humor, y la gente lo nota hasta que te duchas. Con no, nada de esto."),
+                    tr("Con la vida realista, el ritmo del cuerpo regula las ganas de ir al baño de todos. Beber las aumenta. "
+                       "El juego te avisa y ofrece Ir al baño en los sitios con servicio. En casa y en edificios públicos es gratis. En bares y otros locales pagas de dos a cinco euros. "
+                       "Si tienes un aspersor agrícola puedes recargarlo al ir al baño. Sin apuros solo da avisos. Con realista, un accidente puede ensuciarte y bajarte el ánimo. "
+                       "Nadie tiene la culpa de un accidente. Con no, se desactiva esta necesidad."),
                     depende=D("vida_realista"))]

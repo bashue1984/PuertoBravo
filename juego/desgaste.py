@@ -15,7 +15,7 @@ Subsistema p.sis.desgaste; el estado en j.desgaste (estado_evolucion.py). Los n�
 """
 import random
 
-from . import contenido, combustible
+from . import contenido, combustible, nucleo_estado as NE
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -55,25 +55,37 @@ class Desgaste(Subsistema):
             self.aviso_pendiente()
 
     # ------------------------------------------------------------------ las armas
-    def modo_armas(self):
-        if self.p.truco("armas_limpias"):
+    def modo_armas(self, actor=None):
+        if actor is None:
+            if self.p.truco("armas_limpias"):
+                return "no"
+        elif not NE.local(self.p) or NE.compartido(self.p, actor, "armas_limpias"):
             return "no"
         v = _cfg(self.p, "desgaste_armas", "suave")
         return v if v in ("suave", "realista", "no") else "suave"
 
-    def disparo(self, ident):
-        """Al disparar (combate.py): se ensucia y devuelve lo que resta a la puntería (cero o negativo)."""
+    def disparo(self, ident, actor=None):
+        """Una vez por disparo, aunque falle. Cada tirador conserva sus propias armas."""
         p = self.p
-        m = self.modo_armas()
-        d = p.armas_d.get(ident) or {}
-        if m == "no" or not contenido.permite(p, "desgaste") or d.get("tipo") != "fuego":
+        if (p.armas_d.get(ident) or {}).get("tipo") != "fuego":
             return 0.0
-        st = self.j.desgaste
-        antes = float(st.armas.get(ident, 100.0))
+        m = self.modo_armas(actor)
+        if m == "no" or not contenido.permite(p, "desgaste"):
+            return 0.0
+        if actor is None:
+            armas = self.j.desgaste.armas
+        else:
+            armas = getattr(actor, "desgaste_armas", None)
+            if not isinstance(armas, dict):
+                armas = actor.desgaste_armas = {}
+        try:
+            antes = min(100.0, max(0.0, float(armas.get(ident, 100.0))))
+        except (TypeError, ValueError, OverflowError):
+            antes = 100.0
         ahora = max(0.0, antes - AJ("por_disparo_" + m))
-        st.armas[ident] = round(ahora, 2)
-        if antes > AJ("aviso") >= ahora:
-            st.avisar = ident                                     # se dice al acabar la pelea, no en medio
+        armas[ident] = round(ahora, 2)
+        if actor is None and antes > AJ("aviso") >= ahora:
+            self.j.desgaste.avisar = ident                                     # se dice al acabar la pelea, no en medio
         return -AJ("punteria_sucia") if ahora <= 0 else 0.0
 
     def estado_arma(self, ident):
@@ -198,7 +210,8 @@ def opciones(lista_p, si_no):
                 {"suave": tr("suave"), "realista": tr("realista"), "no": tr("no")},
                 tr("Las armas de fuego se ensucian con los disparos. Antes de que dé problemas se avisa, siempre al acabar la pelea; sucias del todo apuntan algo peor, pero "
                    "nunca se encasquillan en mitad de un tiroteo. Se limpian gratis en el armario de casa o pagando en una armería. Con suave, que es lo de serie, se "
-                   "ensucian despacio; con realista, mucho antes; con no, nunca.")),
+                   "ensucian despacio; con realista, mucho antes; con no, nunca.") + " " +
+                tr("Sin conexión se aplica a todo el mundo. El truco de armas limpias te protege a ti y a tu núcleo.")),
         si_no("averias_locales", tr("Averías en tus casas y negocios"),
               tr("Con sí, que es lo de serie, de tarde en tarde hay una gotera, la caldera rota o un problema con la luz en una casa o un negocio tuyo. Mientras no lo "
                  "arregles desde el menú del sitio, en casa no descansas igual y el negocio da algo menos. Con no, nunca. En un servidor en línea no hay.")),

@@ -9,7 +9,7 @@ import copy
 import math
 import uuid
 
-from . import comercio_catalogo
+from . import comercio_catalogo, bano, cafeina, servicios_calle as SC
 from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
@@ -24,7 +24,8 @@ from . import reacciones_derrota
 from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as NB
 
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
-_EXTRAS = ("desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
+CAMPOS_NPC = CAMPOS + ("ganas_bano",)
+_EXTRAS = ("cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
            "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
@@ -89,7 +90,7 @@ def _estado(p):
 
 def _preparar(p, q):
     enlazar(p, q)
-    for k in CAMPOS:
+    for k in CAMPOS_NPC:
         setattr(q, k, min(100.0, max(0.0, _num(getattr(q, k, 0)))))
     NE.necesidades(p, q)
     if not _num(getattr(q, "necesidades_id", None)) > 0:
@@ -137,7 +138,10 @@ def factor_paso(p, q):
 
 
 def factor_punteria(p, q):
-    return .88 if activo(p) and humano(q) and _num(getattr(q, "sueno", 0)) >= 85 else 1.0
+    if not activo(p) or not humano(q):
+        return 1.0
+    base = .88 if _num(getattr(q, "sueno", 0)) >= 85 else 1.0
+    return max(0., base + cafeina.temblor(p, q)) if getattr(q, "cafeina", None) else base
 
 
 def paso_total(p, q):
@@ -169,8 +173,10 @@ def descripcion(p, q):
     estres = " ".join(x for x in (EP.descripcion(p, q), p.sis.apoyos_movilidad.descripcion(q)) if x)
     if not activo(p):
         return " " + estres if estres else ""
-    numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS}
+    numeros = {k: int(min(100, max(0, _num(getattr(q, k, 0))))) for k in CAMPOS_NPC}
     texto = tr("Hambre {hambre} de 100; sed {sed} de 100; sueño {sueno} de 100; suciedad {suciedad} de 100.").format(**numeros)
+    if bano.modo(p) != "no":
+        texto += " " + tr("Ganas de ir al baño, {n} de 100.").format(n=numeros["ganas_bano"])
     if numeros["suciedad"] >= AJ("apesta_umbral"):
         texto += " " + tr("Se nota la mugre y el mal olor: necesita una ducha.")
     elif numeros["suciedad"] >= AJ("sucio_umbral"):
@@ -260,6 +266,12 @@ def _abierto(p, l):
     return ds not in dias and encuentros._en_franja(p.reloj, abre, cierra)
 
 
+def _abierto_para(p, l, necesidad):
+    if necesidad == "ganas_bano":
+        return SC.cabina(l) or (SC.publico(l) and _abierto(p, l))
+    return _abierto(p, l)
+
+
 def _ofertas(p, l, necesidad):
     """El mismo género y precio nativos. Nunca se llama a pagar/tomar del jugador."""
     comercio = getattr(p.sis, "comercio_local", None)
@@ -280,14 +292,18 @@ def _ofertas(p, l, necesidad):
             if _num(c.get(necesidad)) > 0:
                 yield {"accion": "comer", "precio": max(0, int(_num(c.get("precio")) * p.mercado("comida", l.id))),
                        "hambre": max(0, _num(c.get("hambre"))), "sed": max(0, _num(c.get("sed"))),
-                       "nombre": c["nombre"], "carta_indice": indice, "minutos": 4 if c.get("tipo") == "bebida" else 12}
+                       "nombre": c["nombre"], "cafeina": cafeina.unidades(c), "carta_indice": indice, "minutos": 4 if c.get("tipo") == "bebida" else 12}
         if p.tipo_tienda(l):
             for _, productos in p.surtido(l):
                 for c in productos:
                     if _num(c.get(necesidad)) > 0 and not p.agotado(l, c):
                         yield {"accion": "comer", "precio": p.precio_producto(l, c), "producto": c["id"],
-                               "nombre": c["nombre"], "hambre": max(0, _num(c.get("hambre"))),
+                               "nombre": c["nombre"], "cafeina": cafeina.unidades(c), "hambre": max(0, _num(c.get("hambre"))),
                                "sed": max(0, _num(c.get("sed"))), "minutos": 4 if c.get("bebida") else 8}
+    elif necesidad == "ganas_bano":
+        if bano.modo(p) != "no" and SC.publico(l):
+            coste = 0 if SC.cabina(l) else p.sis.bano.precio(l, jugador=False)
+            yield {"accion": "bano", "precio": coste, "minutos": bano.AJ("minutos")}
     elif necesidad == "suciedad":
         if l.tipo == "gimnasio":
             yield {"accion": "ducha", "precio": max(0, AJ.entero("ducha_gimnasio_precio")), "limpia": 100, "minutos": 10}
@@ -342,11 +358,11 @@ def _propuestas(p, necesidad, destino, busqueda):
         if destino is not None and l.id != destino:
             continue
         if compartidas is None:
-            if _abierto(p, l):
+            if _abierto_para(p, l, necesidad):
                 yield l, _ofertas(p, l, necesidad)
             continue
         if l.id not in compartidas:
-            compartidas[l.id] = tuple(_ofertas(p, l, necesidad)) if _abierto(p, l) else ()
+            compartidas[l.id] = tuple(_ofertas(p, l, necesidad)) if _abierto_para(p, l, necesidad) else ()
         if compartidas[l.id]:
             yield l, compartidas[l.id]
 
@@ -356,7 +372,13 @@ def _planear(p, q, destino=None, *, sin_ofertas=None):
     if centro is not None and hasattr(q, "_interior_pos_original"):
         return False                 # no abandonar una proyección interior todavía activa
     necesidad = max(CAMPOS, key=lambda k: getattr(q, k))
-    if getattr(q, necesidad) < (70 if necesidad == "suciedad" else 60):
+    ganas = getattr(q, "ganas_bano", 0)
+    if ganas >= bano.AJ("aviso") and ganas >= getattr(q, necesidad) and SC.activo_npc(p, q):
+        necesidad = "ganas_bano"
+    elif necesidad == "suciedad" and (getattr(q, "ciclo_vida", None) or {}).get("aseo_cuidadoso"):
+        if q.suciedad < 45:
+            return False
+    elif getattr(q, necesidad) < (70 if necesidad == "suciedad" else 60):
         return False
     bolsillo = trucos_robo._bolsillo(p, q)
     dinero = max(0, int(_num(bolsillo.get("dinero"))))
@@ -421,7 +443,7 @@ def _entrar(p, q):
     if a.get("recibo_comercio") and a.get("fase") != "camino":
         return False
     l = p.mundo.lugares.get(a.get("lugar"))
-    if not l or not _abierto(p, l) or q.dist(l.x, l.y) > 2.5:
+    if not l or not _abierto_para(p, l, a.get("necesidad")) or q.dist(l.x, l.y) > 2.5:
         interrumpir(p, q)
         return False
     oferta = a["oferta"]
@@ -434,7 +456,7 @@ def _entrar(p, q):
         interrumpir(p, q)
         return False
     oferta = a["oferta"] = fresca
-    if p.sis.interiores_fisicos.caja.admitir(q, l):
+    if oferta["accion"] != "bano" and p.sis.interiores_fisicos.caja.admitir(q, l):
         return True
     bolsillo = trucos_robo._bolsillo(p, q)
     precio = oferta["precio"]
@@ -479,7 +501,11 @@ def consumir_racion(p, q, comida):
     _preparar(p, q)
     alivio = EP.preparar_alivio(p, q)
     q.hambre = max(0., q.hambre - _num(info.get("hambre")))
+    sed_antes = q.sed
     q.sed = max(0., q.sed - _num(info.get("sed")))
+    SC.beber_npc(p, q, sed_antes - q.sed)
+    if info.get("cafeina"):
+        cafeina.tomar(p, info, q)
     p.mez.sonar("beber" if info.get("bebida") else "comer", xy=(q.x, q.y), vol=.4, ref=3, maxd=25)
     EP.aliviar_actividad(p, alivio)
     lote["n"] = 0
@@ -493,11 +519,18 @@ def _terminar(p, q):
     oferta = a.get("oferta", {})
     alivio = EP.preparar_alivio(p, q) if a.get("fase") == "cuidado" else None
     q.hambre = max(0, q.hambre - _num(oferta.get("hambre")))
+    sed_antes = q.sed
     q.sed = max(0, q.sed - _num(oferta.get("sed")))
+    SC.beber_npc(p, q, sed_antes - q.sed)
+    if oferta.get("cafeina"):
+        cafeina.tomar(p, oferta, q)
     if oferta.get("limpia"):
         q.suciedad = max(min(q.suciedad, _num(oferta.get("suelo_aseo"))), q.suciedad - _num(oferta.get("limpia")))
     accion = oferta.get("accion")
-    if accion in ("comer", "fuente", "ducha", "lavarse"):
+    if accion == "bano":
+        q.ganas_bano = 0.0
+        p.mez.sonar("cisterna", xy=(q.x, q.y), vol=.3, ref=3, maxd=25)
+    elif accion in ("comer", "fuente", "ducha", "lavarse"):
         sonido = "comer" if accion == "comer" and oferta.get("hambre", 0) else "beber" if accion in ("comer", "fuente") else "salpicadura"
         p.mez.sonar(sonido, xy=(q.x, q.y), vol=.35, ref=3, maxd=25)
     if oferta.get("accion") in ("comer", "fuente") and (_num(oferta.get("hambre")) > 0 or _num(oferta.get("sed")) > 0):
@@ -532,10 +565,22 @@ def _cuerpo(p, q, minutos):
     dormido = accion in ("dormir", "descansar")
     NE.necesidades(p, q)
     libre_necesidades = NE.compartido(p, q, "sin_necesidades")
-    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + minutos * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
-    q.sed = 0.0 if libre_necesidades else min(100.0, q.sed + minutos * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1))
-    q.suciedad = 0.0 if NE.compartido(p, q, "sin_suciedad") else min(100.0, q.suciedad + minutos * 100 / (realismo.aj("higiene_horas") * 60))
-    q.sueno = max(0.0, q.sueno - minutos * 100 / ((14 if accion == "descansar" else 7) * 60)) if dormido else min(100.0, q.sueno + minutos * SUENO_POR_MINUTO)
+    ritmo = minutos * p.ritmo_cuerpo()
+    q.hambre = 0.0 if libre_necesidades else min(100.0, q.hambre + ritmo * HAMBRE_POR_MINUTO * (.5 if dormido else 1))
+    q.sed = 0.0 if libre_necesidades else min(100.0, q.sed + ritmo * 100 / (realismo.aj("sed_horas") * 60) * (.4 if dormido else 1) * p.cl_sed())
+    q.suciedad = 0.0 if NE.compartido(p, q, "sin_suciedad") else min(100.0, q.suciedad + ritmo * 100 / (realismo.aj("higiene_horas") * 60))
+    con_cafe = getattr(q, "cafeina", None)
+    if dormido:
+        descanso = cafeina.factor_descanso(p, q) if con_cafe else 1.
+        q.sueno = max(0., q.sueno - minutos * 100 * descanso / ((14 if accion == "descansar" else 7) * 60))
+    else:
+        sueno = cafeina.factor_sueno(p, q) if con_cafe else 1.
+        q.sueno = min(100., q.sueno + ritmo * SUENO_POR_MINUTO * sueno)
+    if con_cafe:
+        cafeina.pasar(p, minutos, q)
+    SC.avanzar_npc(p, q, ritmo, dormido, accion)
+    if a.get("fase") == "camino" and a.get("necesidad") == "ganas_bano" and (not q.ganas_bano or not SC.activo_npc(p, q)):
+        interrumpir(p, q)
     if libre_necesidades:
         q.sueno = 0.0
     dano = minutos * ((.05 if q.hambre >= 100 or q.sueno >= 100 else 0) + (.08 if q.sed >= 100 else 0))
@@ -676,7 +721,7 @@ def guardar_persona(q, actualizar_alias=True):
     ficha = getattr(q, "ficha", None)
     if actualizar_alias and isinstance(ficha, dict) and ficha.get("contacto_id"):
         q._vida_social_id = ficha["contacto_id"]
-    campos = CAMPOS + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
+    campos = CAMPOS_NPC + ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS
     d = {k: copy.deepcopy(getattr(q, k)) for k in campos if hasattr(q, k)}
     if isinstance(ficha, dict) and ficha.get("contacto_id"):
         d["_vida_social_id"] = ficha["contacto_id"]
@@ -688,10 +733,10 @@ def cargar_persona(q, d):
     reacciones_derrota.cargar_persona(q, d)
     if not isinstance(d, dict):
         return
-    for k in ("desaparecido", "equipo_especial", "cuerpo_recolectado"):
+    for k in ("cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado"):
         if k not in d:
             q.__dict__.pop(k, None)
-    for k in CAMPOS:
+    for k in CAMPOS_NPC:
         setattr(q, k, min(100.0, max(0.0, _num(d.get(k)))))
     for k in ("necesidades_id", "necesidades_npc", "necesidades_lugar", "necesidades_mapa", "necesidades_compras", "necesidades_ayuda_dia") + _EXTRAS:
         if k in d:
@@ -779,9 +824,9 @@ def cargar(p, d):
         rutinas.invalidar()
     p.__dict__.pop("_necesidades_npc", None)
     for q in actores(p):
-        for k in CAMPOS:
+        for k in CAMPOS_NPC:
             setattr(q, k, 0.0)
-        for k in ("necesidades_id", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
+        for k in ("necesidades_id", "cafeina", "desgaste_armas", "_invitacion_calle", "necesidades_ayuda_dia", "necesidades_compras", "lesion_npc", "_necesidades_banda_cargada", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "equipo_especial", "cuerpo_recolectado", "_risa_derrota_consumida", "t_gas", "control_actor"):
             q.__dict__.pop(k, None)
         q.necesidades_npc = {}
         q.necesidades_lugar = q.necesidades_mapa = None

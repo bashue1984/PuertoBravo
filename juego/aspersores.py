@@ -1,5 +1,5 @@
 """Útiles agrícolas locales. Los menús de cultivo nunca apuntan a una persona."""
-from . import defensa_propia, efectos_personales, espiritu_estado, estado_infancia, posesion_estado
+from . import comida_lotes, defensa_propia, efectos_personales, espiritu_estado, estado_infancia, posesion_estado
 from .formato import euros
 from .i18n import tr
 from .maquinaria_campo import AJ
@@ -33,6 +33,7 @@ def registrar(p):
 def ficha(a):
     return tr(
         "Úsalo en Tu parcela o en el huerto de tu granja. La cooperativa rellena el depósito de {n} cargas. "
+        "Puedes recuperar una carga al ir al baño o desde la compra caducada. La comida sirve para el esparcidor y las bebidas para el pulverizador. "
         "A pie, elige a alguien con Q y pulsa Espacio para salpicarle a {m} metros. No hace daño. "
         "Si lo haces sin motivo, pueden denunciarte."
     ).format(n=a["cargador"], m=a["alcance"])
@@ -57,6 +58,86 @@ def gastar(p, a):
         return False
     p.son(efectos_personales.preparar(p.mez, "aspersor_agua", a["sonido"]), vol=0.8)
     return True
+
+
+def admite_recarga(p, ident):
+    """Con munición infinita se puede usar incluso en vacío, sin gastar recursos."""
+    a, deposito = p.armas_d.get(ident), p.j.armas.get(ident)
+    return (a is not None and a.get("especial") == "aspersor" and deposito is not None
+            and 0 <= deposito.get("cargador", 0) < a["cargador"] and disponible(p) and not p.truco("municion_infinita"))
+
+
+def opcion_recarga(p, ident, texto, ayuda, consumir, *, cerrar=False):
+    """La fila pertenece a un único depósito y solo vale en su menú original."""
+    j, mapa = p.j, p.mundo
+    deposito = j.armas[ident]
+    a = p.armas_d[ident]
+
+    def vigente():
+        return (j is p.j and mapa is p.mundo and j.armas.get(ident) is deposito
+                and p.armas_d.get(ident) is a and admite_recarga(p, ident))
+
+    def hacer():
+        menu = p.app.pila[-1] if p.app.pila else None
+        if fila not in getattr(menu, "opciones", ()) or not vigente():
+            return
+        # El baño puede avanzar el reloj o fallar por falta de dinero.
+        mensaje = consumir()
+        if mensaje is None or not vigente():
+            return
+        deposito["cargador"] = deposito.get("cargador", 0) + 1
+        if cerrar:
+            p.app.cerrar(menu)
+        elif menu in p.app.pila:
+            menu.refrescar(False)
+        p.son("recarga", cat="interfaz", vol=0.5)
+        aviso = tr("{nombre} gana una carga. Depósito, {n} de {maximo}.").format(
+            nombre=a["nombre"], n=deposito["cargador"], maximo=a["cargador"])
+        p.decir(" ".join(t for t in (mensaje, aviso) if t), True)
+
+    fila = Opcion(texto, hacer, ayuda=ayuda, callado=True)
+    return fila
+
+
+def _destino(p, lote):
+    if (not comida_lotes.caducado(p, lote) or comida_lotes.alterada(lote) or not comida_lotes.conservar(p, lote)
+            or int(lote.get("n", 0)) < 1):
+        return None
+    return HIERBA if p.lote_info(lote)["bebida"] else ABONO
+
+
+def opciones_lote(p, lote, casa=None, *, numero=None):
+    """Una sola unidad del lote real, sin ingerirla ni activar los efectos de otra acción."""
+    ident = _destino(p, lote)
+    if not ident or not admite_recarga(p, ident):
+        return []
+    j = p.j
+    lotes = j.encima if casa is None else j.despensa.get(casa.id)
+    if not lotes:
+        return []
+
+    def consumir():
+        if casa is None:
+            if lotes is not j.encima:
+                return None
+        elif (lotes is not j.despensa.get(casa.id) or casa.id not in j.propiedades
+              and not (j.convive and casa.id == j.convive_casa)):
+            return None
+        pos = next((i for i, actual in enumerate(lotes) if actual is lote), None)
+        if pos is None or _destino(p, lote) != ident:
+            return None
+        lote["n"] = int(lote["n"]) - 1
+        if not lote["n"]:
+            lotes.pop(pos)
+        return tr("Unidades restantes del lote, {n}.").format(n=lote["n"])
+
+    nombre, detalle = p.armas_d[ident]["nombre"], p.lote_txt(lote)
+    if numero is None:
+        texto = tr("Recargar {nombre} con una unidad de este lote. {lote}").format(nombre=nombre, lote=detalle)
+    else:
+        texto = tr("Recargar {nombre} con una unidad del lote {n}. {lote}").format(nombre=nombre, n=numero, lote=detalle)
+    ayuda = tr("Canjeas una unidad caducada por una carga. El resto del lote se conserva. No comes ni bebes nada.")
+    return [opcion_recarga(p, ident, texto, ayuda, consumir, cerrar=casa is not None)]
 
 
 def _atender(p, a):

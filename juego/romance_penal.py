@@ -1,0 +1,171 @@
+"""Vínculos voluntarios en Monteferro. El expediente sigue siendo el único cuerpo de cada persona."""
+import math
+
+from . import ciclo_vida, equipo_especial, espiritu_estado, familia_cuidados, identidad_prision as IP
+from . import higiene_citas, noches, nucleo_estado
+from .i18n import tr
+from .menus import Menu, Opcion
+
+
+def _turno(p, ident):
+    guardias = (f["id"] for f in p.datos.get("prision_prologo", ())
+                if f.get("guardia") in ("h", "m") and f.get("nombre") and not f.get("accion"))
+    return next((i % 2 for i, clave in enumerate(guardias) if clave == ident), None)
+
+
+def en_servicio(p, ident):
+    """Los dos turnos se relevan a las seis de la mañana y de la tarde."""
+    turno = _turno(p, ident)
+    return turno is not None and (6 * 60 <= p.reloj % 1440 < 18 * 60) == (turno == 0)
+
+
+def _disponible(p, escena, ident):
+    if (not nucleo_estado.local(p) or not p.vida_sentimental() or not p.app.pila
+            or not hasattr(escena, "internos_moviles") or not escena.vigente_en(p.app.pila[-1])
+            or escena.parte or not IP.actividad(p) or not IP.disponible(p, ident)
+            or not ciclo_vida.adulto(p) or espiritu_estado.en_espiritu(p) or equipo_especial.incapacitado(p, p.j)):
+        return None
+    r = IP.expediente(p, ident)
+    q = next((a for a in escena.gente if a.prision_id == ident), None)
+    if (not q or q.hostil or q.muerto or q.salud <= 0 or q.estado in ("huye", "ataca")
+            or r.get("fuga_ayudada") or r.get("cuerpo") is not q.ciclo_vida
+            or not ciclo_vida.adulto(p, q.ciclo_vida) or not familia_cuidados.romance_permitido(p, q)
+            or q.prision_guardia and _turno(p, ident) is None):
+        return None
+    edad = q.ficha.get("edad", 18)
+    if not isinstance(edad, (int, float)) or not math.isfinite(edad) or edad < 18:
+        return None
+    with escena.contexto():
+        return q if escena.disponible(q) else None
+
+
+def _acepta(p, q):
+    """La orientación y los límites expresos prevalecen. Cada cual puede pedir un día a solas."""
+    f = q.ficha
+    perfil = dict(f, edad=int(ciclo_vida.edad(p, q.ciclo_vida)), genero=q.genero,
+                  disponible=f.get("disponible", True), le_atraen=f.get("le_atraen", "hm"),
+                  interes=f.get("interes", True))
+    return isinstance(perfil["le_atraen"], (str, list, tuple)) and bool(perfil["le_atraen"]) and p._interes_mutuo(perfil)
+
+
+def _descansa(p, q):
+    libre = sum(i * ord(c) for i, c in enumerate(q.prision_id, 1)) % 7
+    return p.dia % 7 == libre
+
+
+def opciones(p, ident, vigente):
+    escena = getattr(p, "_combate_interior", None)
+    q = _disponible(p, escena, ident)
+    if q is None:
+        return []
+    pid = IP.clave(ident)
+    r = p.j.relaciones.get(pid, {})
+    afinidad = r.get("afinidad", 0)
+    estado = r.get("vinculo_penal")
+    if estado == "despecho":
+        return []
+    turno = ""
+    if q.prision_guardia:
+        turno = (tr(" Fuera de servicio de 18:00 a 06:00.") if _turno(p, ident) == 0
+                 else tr(" Fuera de servicio de 06:00 a 18:00."))
+
+    def actual():
+        return (vigente() and q is _disponible(p, escena, ident)
+                and p.j.relaciones.get(pid, {}).get("vinculo_penal") == estado)
+
+    def decir(texto):
+        p.decir(texto, True)
+
+    def actualizar(texto):
+        p.app.pila[-1].refrescar(False)
+        decir(texto)
+
+    def invitar(accion):
+        if not actual():
+            return decir(tr("Esa persona no está disponible."))
+        if q.prision_guardia and en_servicio(p, ident):
+            return decir(tr("Ahora estoy de servicio.") + turno)
+        vinculo = p.j.relaciones.get(pid, {})
+        puntos = vinculo.get("afinidad", 0)
+        if accion == "privado":
+            if not noches.activo(p) or puntos < 25:
+                return decir(tr("Esa persona no está disponible."))
+            if math.dist(escena.xy, escena.posiciones[q]) > 3.5:
+                return decir(tr("Acércate para hacer la propuesta en persona."))
+        if accion == "amor" and (estado != "cortejo" or puntos < 45):
+            return decir(tr("Esa persona no está disponible."))
+        if accion in ("amor", "privado") and p.sin_consentimiento(q.nombre):
+            return
+        if not _acepta(p, q):
+            return decir(tr("{nombre} prefiere no quedar. Respetas su decisión.").format(nombre=q.nombre))
+        if _descansa(p, q):
+            return decir(tr("{nombre} necesita un día de descanso. Puedes volver a preguntar mañana.").format(nombre=q.nombre))
+        if accion == "amor":
+            vinculo["vinculo_penal"] = "amor"
+            return actualizar(tr("{nombre} y tú decidís empezar una relación.").format(nombre=q.nombre))
+        clave = "penal_" + accion
+        if vinculo.get("hoy", {}).get(clave) == p.dia:
+            return decir(tr("Ya habéis quedado hoy. Podéis repetir mañana."))
+        privado = accion == "privado"
+        dia = p.dia
+
+        def valido():
+            return (actual() and p.dia == dia and _acepta(p, q) and not _descansa(p, q)
+                    and not (q.prision_guardia and en_servicio(p, ident))
+                    and vinculo.get("hoy", {}).get(clave) != p.dia
+                    and (not privado or (noches.activo(p) and p.nivel_deterioro() < 3
+                                         and p.j.relaciones.get(pid) is vinculo
+                                         and vinculo.get("afinidad", 0) >= 25
+                                         and math.dist(escena.xy, escena.posiciones[q]) <= 3.5)))
+
+        def continuar():
+            if not valido():
+                return False
+            relacion = p.sumar_afinidad(pid, 10 if privado else 20)
+            relacion.setdefault("vinculo_penal", "cortejo")
+            relacion.setdefault("hoy", {})[clave] = p.dia
+            p.celos(pid, "noche" if privado else "cita", nombre=q.nombre)
+            texto = (tr("Ambos aceptáis pasar un rato en privado. Guardáis el recuerdo para vosotros.") if privado
+                     else tr("Das un paseo con {nombre}. Habláis de lo que os gustaría hacer al salir.").format(nombre=q.nombre))
+            actualizar(texto + tr(" Afinidad {n} de 100.").format(n=relacion["afinidad"]))
+            return True
+
+        if privado and higiene_citas.ofrecer(p, q, q.nombre, valido, continuar):
+            return
+        continuar()
+
+    def terminar():
+        def confirmar():
+            if not p.app.pila or p.app.pila[-1] is not aviso:
+                return
+            p.app.cerrar(aviso)
+            if not actual() or estado != "amor" or p.j.relaciones[pid]["afinidad"] >= 100:
+                return decir(tr("Esa persona no está disponible."))
+            p.j.relaciones[pid]["vinculo_penal"] = "despecho"
+            actualizar(tr("La relación ha terminado. {nombre} necesita distancia.").format(nombre=q.nombre))
+
+        if not actual() or estado != "amor" or p.j.relaciones[pid]["afinidad"] >= 100:
+            return decir(tr("Esa persona no está disponible."))
+        aviso = Menu(p.app, tr("¿Quieres terminar tu relación con {nombre}?").format(nombre=q.nombre), [
+            Opcion(tr("No, volver"), lambda: p.app.cerrar(aviso), ayuda=tr("Conserva la relación.")),
+            Opcion(tr("Sí, terminar la relación"), confirmar, ayuda=tr("La ruptura es definitiva."))])
+        p.app.abrir(aviso)
+
+    ayuda = tr("Podéis pasear juntos una vez al día si ambos queréis. No afecta a los favores, la confianza ni la condena.")
+    if noches.activo(p):
+        ayuda += tr(" Con 25 de afinidad puedes proponer un encuentro privado.")
+    ayuda += tr(" Con 45 puedes proponer una relación. Con 100 el vínculo es permanente.")
+    texto = tr("Invitar a dar un paseo con {nombre}. Afinidad {n} de 100.").format(nombre=q.nombre, n=afinidad)
+    if estado == "amor":
+        texto += tr(" Tenéis una relación.")
+    filas = [Opcion(texto, lambda: invitar("paseo"), ayuda=ayuda + turno)]
+    if estado == "cortejo" and afinidad >= 45:
+        filas.append(Opcion(tr("Proponer una relación"), lambda: invitar("amor"),
+                            ayuda=tr("Una relación comienza solo si ambos aceptáis. Rechazar una propuesta no tiene consecuencias.") + turno))
+    if noches.activo(p) and afinidad >= 25:
+        filas.append(Opcion(tr("Proponer un encuentro privado"), lambda: invitar("privado"),
+                            ayuda=tr("Acércate a menos de tres metros y medio. Si ambos aceptáis, compartiréis un momento íntimo sin obligación de empezar una relación.") + turno))
+    if estado == "amor" and afinidad < 100:
+        filas.append(Opcion(tr("Terminar la relación"), terminar,
+                            ayuda=tr("Confirma la ruptura definitiva. Si prefieres no quedar hoy, vuelve atrás sin romper.")))
+    return filas

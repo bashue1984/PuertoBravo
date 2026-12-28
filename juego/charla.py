@@ -271,11 +271,14 @@ class Charla:
                 self._trato(f, 4)
                 AA.terminar(self, alivio)
                 return tr('{nombre}: Cuando quieras, ya sabes dónde encontrarme: por aquí, en el barrio.').format(nombre=(nombre))
-            if any(self.sis.doble_jugador.mismo_contacto(q, k) for k in CV.conocidos(self)):
+            if any((k.get("apuro_id") == f["apuro_id"] if f.get("apuro_id") else self.sis.doble_jugador.mismo_contacto(q, k))
+                   for k in CV.conocidos(self)):
                 return tr('{nombre}: Si ya tienes mi número. Llámame cuando quieras.').format(nombre=(nombre))
             if f["confianza"] < 30:
                 return tr('{nombre}: Bueno, ya nos iremos viendo. Aún no te conozco tanto.').format(nombre=(nombre))
             nuevo = {"nombre": nombre, "genero": f["genero"], "edad": f["edad"], "oficio": f["oficio"], "caracter": f["caracter"], "mapa": self.mundo.id, "dia": self.dia, "ultimo": 0}
+            if f.get("apuro_id"):
+                nuevo["apuro_id"] = f["apuro_id"]
             self.sis.doble_jugador.marcar_contacto(q, nuevo)
             cuerpo = getattr(q, "ciclo_vida", None)
             if not nuevo.get("doble_id") and isinstance(cuerpo, dict) and cuerpo.get("id"):

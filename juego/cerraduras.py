@@ -2,7 +2,7 @@
 import math
 import pygame
 from .i18n import tr
-from . import pacifismo
+from . import pacifismo, pactos_penal
 from .menus import Menu, Opcion
 
 
@@ -103,7 +103,7 @@ class Intento(Menu):
                 self.abrir()
 
 
-def ofrecer(p, nombre, vigente, abrir, recinto=None):
+def ofrecer(p, nombre, vigente, abrir, recinto=None, *, fuga=False, grupo=False):
     if not vigente():
         return False
     if pacifismo.avisar(p):
@@ -112,7 +112,13 @@ def ofrecer(p, nombre, vigente, abrir, recinto=None):
     def iniciar():
         p.app.cerrar(m)
         if vigente() and not pacifismo.avisar(p):
-            p.app.abrir(Intento(p, nombre, vigente, abrir, recinto))
+            apoyo = pactos_penal.acordar(p, grupo=grupo) if fuga else False
+            if apoyo is None or not vigente():
+                return
+            intento = Intento(p, nombre, vigente, abrir, recinto)
+            if apoyo:
+                intento.restante *= .5
+            p.app.abrir(intento)
 
     ayuda = (tr("Si te ve un guardia, pierdes la conducta y se alarga la condena. Una ganzúa reduce el tiempo y el ruido. Flechas o Escape cancelan.")
              if recinto else tr("La ganzúa acelera la apertura. Sin ella haces más ruido. Flechas o Escape cancelan."))
@@ -176,4 +182,5 @@ def prision(s, z):
             return
         s.guardar_fuera_de_turno()
 
-    ofrecer(p, tr(z["nombre"]), vigente, abrir, s if s.ingreso is not None else None)
+    ofrecer(p, tr(z["nombre"]), vigente, abrir, s if s.ingreso is not None else None,
+            fuga=not caja and s.ingreso is not None, grupo=z["accion"] == "cancela")

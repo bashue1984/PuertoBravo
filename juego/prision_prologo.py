@@ -10,7 +10,7 @@ from . import infancia_familia as F, plano_prision, pacifismo
 from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
 from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP, espiritu_estado, custodia_prision, guardias_prision
-from . import seleccion_robo, vehicle_conversion
+from . import seleccion_robo, vehicle_conversion, pactos_penal as pactos, ronda_social
 from . import menus_infancia_diario as expediente
 from .entidades import Persona
 from .estado_infancia import prision
@@ -396,6 +396,7 @@ class Escena(CI.Escena):
         ruta = self.ruta_guardias if q.prision_guardia else self.ruta
         if not self.ronda or not ruta or not self.disponible(q) or q is self.control.host:
             return True
+        ronda_social.paso(self, q, dt)
         z = ruta[q.prision_ruta % len(ruta)]
         if q.dist(z["x"], z["y"]) < 1.:
             q.prision_ruta = (q.prision_ruta + (1 if q.prision_guardia else -1)) % len(ruta)
@@ -418,7 +419,7 @@ class Escena(CI.Escena):
             return None
         with self.contexto():
             candidatos = (q for q in self.gente if q.prision_guardia and not q.hostil
-                          and self.disponible(q) and not NE.miembro(p, q)
+                          and self.disponible(q) and not NE.miembro(p, q) and not pactos.amor(p, q.prision_id)
                           and p.sis.salud_social.puede_combatir(q) and JN._ve(p, q, p.j))
             return min(candidatos, key=lambda q: q.dist(*p.pos()), default=None)
 
@@ -456,7 +457,7 @@ class Escena(CI.Escena):
         p = self.p
         with self.contexto():
             activos = [q for q in self.gente if q.prision_guardia and self.disponible(q)
-                       and not NE.miembro(p, q) and p.sis.salud_social.puede_combatir(q)]
+                       and not NE.miembro(p, q) and not pactos.amor(p, q.prision_id) and p.sis.salud_social.puede_combatir(q)]
             alarma = not any(q.hostil for q in activos)
             for q in activos:
                 q.tipo, q.estado = "enemigo", "ataca"
@@ -583,7 +584,7 @@ class Escena(CI.Escena):
             self.acatar()
         return True
 
-    def conversar(self, q):
+    def conversar(self, q, desde_lista=False):
         p = self.p
         if not self.vigente_en(self):
             return
@@ -592,6 +593,8 @@ class Escena(CI.Escena):
                 p.decir(tr("Esa persona no está disponible."), True)
                 return
             if q.prision_guardia:
+                if not q.hostil and (not desde_lista or p.modo_adulto()) and self.guardado(lambda: pactos.conversar(self, q)):
+                    return
                 if self.visita is not None and not q.hostil:
                     return self.menu_estado(p)
                 if q.hostil:
@@ -603,7 +606,8 @@ class Escena(CI.Escena):
 
     def preso_para_fuga(self, ident, pantalla):
         p = self.p
-        if (not self.vigente_en(pantalla) or not NE.local(p) or not p.truco("proteger_presos")
+        if (not self.vigente_en(pantalla) or not NE.local(p)
+                or not (p.truco("proteger_presos") or pactos.amor(p, ident))
                 or self.parte or IP.expediente(p, ident).get("fuga_ayudada")):
             return None
         return next((q for q in self.gente if q.prision_id == ident and not q.prision_guardia
@@ -656,6 +660,8 @@ class Escena(CI.Escena):
             if not self.disponible(q):
                 return p.decir(tr("Esa persona no está disponible."), True)
             guardia = self.testigo_prision()
+        if pactos.acordar(p, internos=(ident,)) is None:
+            return
         self.salir_del_modulo(q, IP.actividad(p))
         texto = tr("{nombre} ha escapado. Sigues en el módulo.").format(nombre=q.nombre)
         if guardia is not None:
@@ -672,7 +678,7 @@ class Escena(CI.Escena):
         def elegir(q):
             if self.vigente_en(m):
                 self.app.cerrar(m)
-                self.conversar(q)
+                self.conversar(q, desde_lista=True)
 
         opciones = []
         with self.contexto():
@@ -681,8 +687,8 @@ class Escena(CI.Escena):
                     continue
                 if q.prision_guardia:
                     rol = tr("Guardia del módulo")
-                    ayuda = (tr("Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.")
-                             if self.visita is not None else tr("Consulta la condena y la conducta. Para rendirte usa Mayúsculas H."))
+                    ayuda = (tr("Para hablar elige al guardia y pulsa J. Consulta los servicios del módulo. Para rendirte usa Mayúsculas H.")
+                             if self.visita is not None else tr("Pulsa J para hablar con un guardia. Consulta la condena y la conducta. Para rendirte usa Mayúsculas H."))
                 else:
                     rol = tr("Persona presa")
                     ayuda = tr("Habla con esta persona y consulta los favores disponibles.")

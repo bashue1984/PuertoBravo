@@ -389,7 +389,6 @@ def bano(p, interior):
     """El baño: la ducha de siempre, afeitarte, depilarte, las uñas y el maquillaje, mirarte al espejo y la báscula."""
     app = p.app
     ops = [Opcion(tr("Ducharte"), lambda: (app.cerrar(m), interior._ducha()), ayuda=tr("Te deja limpio, como siempre. Con bañera, sube más el ánimo."))]
-    ops += p.sis.bano.opcion_casa(Opcion)                        # ir al baño, con la vida realista (bano.py, issue 114)
     if p.vp_aspecto_activo() and p.vp_puede_barba():
         ops.append(Opcion(tr("Afeitarte"), lambda: app.decir(p.vp_afeitarse(), True), ayuda=tr("Gratis. La barba deja de estar descuidada; si llevas una barba arreglada, te la recortas.")))
     ops += p.sis.peinado.opcion_peinarse(Opcion)                 # el pelo revuelto, con un peine (peinado.py)
@@ -405,10 +404,10 @@ def bano(p, interior):
             d = p.vp()
             app.decir(tr("La báscula marca {k} kilos. Forma física: {f} sobre cien. {c}").format(k=p.vp_peso_kilos(), f=int(d["forma"]), c=_con_mayuscula(p.vp_cuerpo_txt())) + ".", True)
         ops.append(Opcion(tr("Pesarte en la báscula"), pesarse, ayuda=tr("Tu peso y tu forma física. Comer mucho sin moverte engorda; andar, nadar y el gimnasio ponen en forma.")))
-    if len(ops) == 1:
+    if len(ops) == 1 and not p.sis.bano.opcion_casa(Opcion):
         interior._ducha()
         return
-    m = Menu(app, tr("El baño"), ops)
+    m = Menu(app, tr("El baño"), lambda: ops[:1] + p.sis.bano.opcion_casa(Opcion) + ops[1:])
     app.abrir(m)
 
 

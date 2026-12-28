@@ -32,6 +32,7 @@ import math
 import random
 
 from types import SimpleNamespace
+from uuid import uuid4
 
 from . import charla, efectos_personales, mundo as M
 from .ajustes import Ajustes
@@ -171,6 +172,10 @@ class SucesosEntorno(Subsistema):
 
     def vale(self, s):
         """¿Puede salir este suceso aquí y ahora? Por su entorno, por la opción de sus grados y, los nuevos, sin conexión."""
+        if s.get("id") == "apuro_bano":
+            from . import bano
+            if bano.modo(self.p) == "no" or (self.p.vida_realista() and bano.modo(self.p) != "realista"):
+                return False
         fam = familia(s)
         if s.get("clase") in CLASES and (not self.sin_conexion() or self.grado(fam) <= 0):
             return False
@@ -497,7 +502,7 @@ class SucesosEntorno(Subsistema):
             q.tono = random.choice((1.30, 0.90))
             f = charla.ficha(q)
             edad = random.randint(65, 85)
-            f.update(edad=edad, oficio=charla.oficio_para(edad, genero=f["genero"]), confianza=10)
+            f.update(edad=edad, oficio=charla.oficio_para(edad, genero=f["genero"]), confianza=10, apuro_id=uuid4().hex)
             q.nombre, q.edad = f["nombre"], edad
             p.personas.append(q)
         if ev.get("perdido"):

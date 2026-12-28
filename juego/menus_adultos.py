@@ -1,5 +1,5 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
-from . import efectos_personales, pacifismo
+from . import efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
 from . import calidad_laboratorio as CL
 from .i18n import tr
 from . import produccion_catalogo as PC
@@ -262,9 +262,11 @@ def vida_social(p, directo=None):
                 r["ultimo"] = r["pareja_dia"] = p.dia
                 p.son("pareja", cat="interfaz")
                 p.cambiar_animo(20)
-                app.decir(tr('{nombre} dice que sí. Desde hoy sois pareja. Cuida la relación: si pasas días sin dar señales, o si se entera de que hay alguien más, lo vuestro se resentirá.').format(nombre=(pers['nombre'])), True)
+                respuesta = tr('{nombre} dice que sí. Desde hoy sois pareja. Cuida la relación: si pasas días sin dar señales, o si se entera de que hay alguien más, lo vuestro se resentirá.').format(nombre=(pers['nombre']))
+                cambio = VE.formar_pareja(p, pid)
+                app.decir(respuesta + (" " + cambio if cambio else ""), True)
 
-        def noche(actual=False):
+        def noche(actual=False, aseo_resuelto=False):
             if p.j is not j or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p) or not familia_cuidados.social_vivo(p, pid):
                 return
             r = p.relacion(pid)
@@ -280,10 +282,6 @@ def vida_social(p, directo=None):
             if p.mision:
                 app.son("error")
                 app.decir(tr("Estás en mitad de una misión. Mejor cuando acabes."), True)
-                return
-            if p.apesta():                                       # primero, una ducha (necesidades.py)
-                from .necesidades import AJ as NEC
-                app.decir(NEC.frase("frases_gesto_sucio", n=pers["nombre"]), True)
                 return
             if p.sin_consentimiento(pers["nombre"]):              # muy afectado, nada íntimo (issue 51)
                 return
@@ -309,10 +307,25 @@ def vida_social(p, directo=None):
                 sitio, donde, coste = det["sitio"], det["donde"], det["coste"]
                 if encuentros.en_persona_activo(p) and not det["aqui"]:
                     return noches.ir_juntos(p, pers, det)            # sin saltos: id juntos al sitio y la noche empieza allí (foro 1075)
-            if coste and r.get("hoy", {}).get("habitacion") != p.dia:      # la habitación ya pagada hoy no se paga otra vez
-                if not p.pagar(coste):
+            if not aseo_resuelto:
+                q = next((a for a in p.personas if getattr(a, "_vida_social_id", None) == pid and not a.muerto), None)
+
+                def pueden_quedar():
+                    return (p.j is j and not j.estrellas and not p.mision and familia_cuidados.social_vivo(p, pid)
+                            and (not actual or noches.presencia_actual(p, pers=pers))
+                            and (q is None or q in p.personas and not q.muerto and not q.hostil)
+                            and (r["afinidad"] >= 55 or j.pareja == pid) and r.get("hoy", {}).get("noche") != p.dia)
+
+                def reservar():
+                    if coste and r.get("hoy", {}).get("habitacion") != p.dia:
+                        if not p.pagar(coste):
+                            return False
+                        p._hecho_hoy(r, "habitacion")
+                    return True
+
+                if higiene_citas.ofrecer(p, q, pers["nombre"], pueden_quedar, lambda: noche(actual, True),
+                                         pid=pid, reservar=reservar) or not reservar():
                     return
-                p._hecho_hoy(r, "habitacion")
             p._noche_hijo = None                                # lo que elijáis de buscar un hijo, para esta noche (menus_familia.antes_de_la_noche)
             from .intimidad import ENCUENTROS
             contexto = noches.contexto_actual(p)
@@ -874,15 +887,23 @@ def club(p, l):
             p.cambiar_animo(5)
             app.decir(tr('Ves el espectáculo desde la barra. Sales una hora después, a las {hora_txt}.').format(hora_txt=(p.hora_txt())), True)
 
-    acompanantes = (tr("Vera, 68 años"), tr("Simón, 71 años"), tr("Mar, 34 años"))
+    acompanantes = [a for a in VE.plantilla() if VE.en_turno(p, a)]
     elegida = 0
 
     def cambiar_compania(delta):
         nonlocal elegida
         elegida = (elegida + delta) % len(acompanantes)
 
-    def compania():
-        if not app.pila or app.pila[-1] is not m or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p):
+    def disponible():
+        return (app.pila and app.pila[-1] is m and p.j is j and p.modo_adulto() and j.salud > 0
+                and familia_cuidados.jugador_adulto(p) and acompanantes and VE.en_turno(p, acompanantes[elegida]))
+
+    def invitar():
+        if disponible():
+            VE.invitar(p, acompanantes[elegida], l)
+
+    def compania(aseo_resuelto=False):
+        if not disponible():
             return
         if j.estrellas:
             app.son("error")
@@ -890,8 +911,13 @@ def club(p, l):
             return
         if p.sin_consentimiento():                               # muy afectado, nada íntimo (issue 51)
             return
-        if not p.pagar(p.precio("club_compania", 150)):
-            return
+        if not aseo_resuelto:
+            def reservar():
+                return p.pagar(p.precio("club_compania", 150))
+
+            if higiene_citas.ofrecer(p, None, acompanantes[elegida].nombre, disponible, lambda: compania(True),
+                                     reservar=reservar) or not reservar():
+                return
         p.pasar_horas(1)
         if p.j is not j or j.salud <= 0 or p.transicion or not app.pila or app.pila[-1] is not m:
             return
@@ -901,7 +927,7 @@ def club(p, l):
         risa = efectos_personales.preparar(p.mez, "cita_risa", "cita")
         p.son(risa, cat="interfaz", vol=0.35)
         relato = tr("Tú y {persona} acordáis pasar un rato juntos. Pagas, subís a una habitación y la puerta se cierra. Una hora después estás otra vez en la calle. Son las {hora_txt}.")
-        app.abrir(Dialogo(app, [(tr("Narrador"), relato.format(persona=acompanantes[elegida], hora_txt=p.hora_txt()))]))
+        app.abrir(Dialogo(app, [(tr("Narrador"), relato.format(persona=acompanantes[elegida].etiqueta, hora_txt=p.hora_txt()))]))
         p.cambiar_animo(14)
         if j.intimos.get("preservativos", 0) > 0:
             j.intimos["preservativos"] -= 1
@@ -959,8 +985,11 @@ def club(p, l):
         Opcion(tr('Ver el espectáculo: {precio} euros').format(precio=(p.precio('club_espectaculo', 20))), espectaculo, ayuda=tr("Lo ves desde la barra: pasa una hora y te sube un poco el ánimo.")),
         Opcion(tr('Pase privado: {precio} euros').format(precio=(p.precio('club_privado', 60))), privado, ayuda=tr("Un baile sensual solo para ti. Sube el ánimo.")),
         Opcion(tr("Tienda discreta: preservativos, lencería y más"), tienda, ayuda=tr("Lo que compres aquí mejora tus noches y sirve de regalo. La venda, las esposas forradas, los disfraces, el aceite y el juguete abren fantasías nuevas para una noche en pareja.")),
-        Opcion(lambda: tr("Pagar por compañía con {persona}: {precio} euros").format(persona=acompanantes[elegida], precio=p.precio("club_compania", 150)),
-               compania, ajuste=cambiar_compania, ayuda=tr("Izquierda y derecha eligen acompañante. En Android, desliza hacia arriba para ajustar antes de dar dos toques. Intro confirma una hora en privado entre adultos de mutuo acuerdo. Sube el ánimo. Puede haber redada, robo o celos. Sin preservativos hay riesgo para tu salud.")),
+        *([Opcion(lambda: tr("Pagar por compañía con {persona}: {precio} euros").format(persona=acompanantes[elegida].etiqueta, precio=p.precio("club_compania", 150)),
+               compania, ajuste=cambiar_compania, ayuda=tr("Izquierda y derecha eligen acompañante. En Android, desliza hacia arriba para ajustar antes de dar dos toques. Intro confirma una hora en privado entre adultos de mutuo acuerdo. Sube el ánimo. Puede haber redada, robo o celos. Sin preservativos hay riesgo para tu salud."))] if acompanantes else []),
+        *([Opcion(lambda: tr("Invitar a {n} a quedar fuera del trabajo").format(n=acompanantes[elegida].nombre), invitar,
+                  ajuste=cambiar_compania, ayuda=tr("Izquierda y derecha eligen a quién invitar. No cuesta dinero. Si acepta, os dais el número. Podéis conoceros y decidir si queréis ser pareja."))]
+          if acompanantes and familia_cuidados.local(p) and p.vida_sentimental() else []),
         Opcion(tr("Volver"), lambda: app.cerrar())])
     app.abrir(m)
 

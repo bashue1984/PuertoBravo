@@ -1,11 +1,11 @@
 {
   "textos": {
     "Topadora Roca": "Roca bulldozer",
-    "Cuchilla y orugas. Carga 30 unidades. Duplica el ritmo al preparar el terreno de tu obra.": "Tracked bulldozer with a grading blade. Carries 30 units. Doubles your speed during site preparation.",
+    "Cuchilla y orugas. Carga 30 unidades. Duplica el ritmo al preparar el terreno de tu obra. Selecciona los puños y pulsa Control para usar la bola de demolición con cadena.": "Tracked bulldozer with a grading blade. Carries 30 units. Doubles your speed during site preparation. Select fists and press Control to use the wrecking ball on its chain.",
     "Excavadora Zanja": "Zanja excavator",
-    "Brazo hidráulico y cazo. Carga 45 unidades. Duplica el ritmo en cimientos e instalaciones.": "Hydraulic arm and bucket. Carries 45 units. Doubles your speed when digging foundations and laying utilities.",
+    "Brazo hidráulico y cazo. Carga 45 unidades. Duplica el ritmo en cimientos e instalaciones. Selecciona los puños y pulsa Control para usar el cazo hidráulico.": "Hydraulic arm and bucket. Carries 45 units. Doubles your speed when digging foundations and laying utilities. Select fists and press Control to use the hydraulic bucket.",
     "Grúa móvil Puntal": "Puntal mobile crane",
-    "Grúa de obra con pluma telescópica. Carga 80 unidades. Duplica el ritmo al levantar la estructura, las paredes y el tejado.": "Construction crane with a telescopic boom. Carries 80 units. Doubles your speed when raising the frame, walls and roof.",
+    "Grúa de obra con pluma telescópica. Carga 80 unidades. Duplica el ritmo al levantar la estructura, las paredes y el tejado. Selecciona los puños y pulsa Control para usar el gancho de la grúa.": "Construction crane with a telescopic boom. Carries 80 units. Doubles your speed when raising the frame, walls and roof. Select fists and press Control to use the crane hook.",
     "Como peón, si llevas la máquina te pagan también su tarifa diaria.": "Bring the machine to a labouring job to earn its daily rate on top of your pay.",
     "nivelar el terreno con {nombre}": "level the ground with the {nombre}",
     "excavar con {nombre}": "dig with the {nombre}",
@@ -15,7 +15,7 @@
     "Robar maquinaria de obra del concesionario": "Steal construction machinery from the dealership",
     "Elige una máquina para probarla y llévatela sin pagar. Saltará la alarma.": "Take a machine for a test drive and keep it without paying. The alarm will go off.",
     "Cargadora telescópica Faro": "Faro telescopic loader",
-    "Horquillas y brazo extensible. Carga 60 unidades. Duplica el ritmo en los acabados de tu obra.": "Forks and an extendable boom. Carries 60 units. Doubles your speed during finishing work.",
+    "Horquillas y brazo extensible. Carga 60 unidades. Duplica el ritmo en los acabados de tu obra. Selecciona los puños y pulsa Control para usar la horquilla telescópica.": "Forks and an extendable boom. Carries 60 units. Doubles your speed during finishing work. Select fists and press Control to use the telescopic fork.",
     "acercar las puertas y ventanas con {nombre}": "bring doors and windows into position with the {nombre}"
   }
 }

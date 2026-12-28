@@ -204,11 +204,12 @@ def aliado(p, q, objetivo, acierto):
     q.t_disparo = max(.2, float(arma.get("cadencia", 1)) * 2.5)
     if not d.I.gastar(p, q, arma):
         return
+    desgaste = p.sis.desgaste.disparo(arma.get("id"), q)
     d.J.registrar(p, q, objetivo, tipo="ataque")
     p.son(arma["sonido"], xy=(q.x, q.y), ref=4 if arma["tipo"] == "cuerpo" else 14)
     if ataque(p, q, objetivo, arma):
         return
     if arma["tipo"] == "fuego":
         p.susto_por_tiros(q.x, q.y)
-    if random.random() < NE.punteria(p, q, acierto) * d.N.punteria_total(p, q):
+    if random.random() < NE.punteria(p, q, acierto) * d.N.punteria_total(p, q) + desgaste:
         p.herir_por_otro(objetivo, max(0., float(arma.get("dano", 0))), q)

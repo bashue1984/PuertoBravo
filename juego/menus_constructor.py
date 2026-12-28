@@ -6,7 +6,7 @@ import pygame
 from .i18n import tr
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
-from . import constructor as C, maquinaria_obra
+from . import constructor as C, implementos_obra, maquinaria_obra
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -282,6 +282,7 @@ def menu_materiales(p, l):
                             ayuda=tr("Para llevarlo tú en un vehículo de carga. Sin obra no hay camión.")))
         lista.append(Opcion(tr("Precios"), lambda: p.decir("; ".join(tr("{m}, {e}").format(m=m.get("un", m["id"]), e=C.euros(C.precio_material(p, m["id"]))) for m in C.MATERIALES) + ".", True),
                             callado=True, ayuda=tr("Lo que cuesta cada unidad.")))
+        lista.extend(implementos_obra.opciones(p))
         return lista
     _menu_lugar(p, l, ops, intro=C.AJ.frase("frases_entrar_materiales"))
 

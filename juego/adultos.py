@@ -19,7 +19,7 @@ from . import vida_protagonista as VP
 from .ajustes import Ajustes
 from . import familia_cuidados
 from . import encuentros
-from . import pareja_se_entera
+from . import amistades, pareja_se_entera
 from . import infancia_pertenencias as IP
 from . import estres_personas as EP
 
@@ -405,6 +405,8 @@ class Adultos:
             dias = self.dia - r.get("ultimo", self.dia)
             if r["estado"] == "pareja":
                 if dias >= 3:
+                    if pid == j.pareja:
+                        amistades.descartar_celos(self)  # Una partida antigua puede traer pistas ya superadas.
                     r["afinidad"] = max(0, r["afinidad"] - 3)
                     if dias in (3, 6):
                         self.decir(tr('{nombre} te escribe: hace días que no sabe de ti. Llámale o quedad, desde el móvil, en Vida social.').format(nombre=(p['nombre'])))
@@ -520,9 +522,14 @@ class Adultos:
         sis = getattr(self, "sis", None)
         if sis is not None:
             n = sis.esquiva.afinidad(pid, n)                     # con la persona que no se deja conquistar, todo cuesta más (esquiva.py)
-        if n > 0 and self.j.pareja == pid and int(r.get("desconfia_hasta", 0)) > self.dia:
-            n = max(1, n // 2)                                   # mientras no se fía de ti, lo que hacéis juntos acerca la mitad (encuentros.py)
+        if pid == self.j.pareja:
+            if n > 0 and encuentros.desconfianza(self, pid):
+                n = max(1, n // 2)                               # mientras no se fía de ti, lo que hacéis juntos acerca la mitad
+            elif n < 0:
+                amistades.descartar_celos(self)                  # tampoco reactivar pistas antiguas al bajar de cien
         r["afinidad"] = max(0, min(100, r["afinidad"] + n))
+        if pid == self.j.pareja and r["afinidad"] >= 100:
+            amistades.descartar_celos(self)
         r["ultimo"] = self.dia
         j = self.j
         if n > 0 and pid and pid == j.convive and hasattr(self, "visto_con_pareja"):     # lo que hacéis juntos, cara a cara, cuenta como pasar por casa (1.8.4, foro)
@@ -552,7 +559,7 @@ class Adultos:
         """Tu pareja se ha enterado: se aleja y desconfía unos días; si vuelve a pasar, o ya no queda afinidad, se acabó.
         `previo`: cómo se ha enterado, dicho antes (pareja_se_entera.py)."""
         j = self.j
-        if not j.pareja:
+        if not j.pareja or amistades.descartar_celos(self):
             return False
         if previo:
             self.decir(previo)

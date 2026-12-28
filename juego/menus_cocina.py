@@ -6,7 +6,7 @@ import random
 
 import pygame
 
-from . import cocina_pasos, compra as C
+from . import aspersores, cocina_pasos, compra as C
 from . import trucos_supervivencia as TS
 from .compra import AJ, _cuantos, _junta
 from .menus import Menu, Opcion
@@ -78,13 +78,14 @@ def menu_encima(p):
 
     def ops():
         lista = []
-        for lote in p.encima():
+        for numero, lote in enumerate(p.encima(), 1):
             info = p.lote_info(lote)
             lista.append(Opcion(lambda lote=lote, info=info: p.lote_txt(lote) + (tr(". Intro para ") + C.verbo_txt(info) if info["comestible"] else tr(". Para cocinar")),
                                 usar(lote), ayuda=((tr("Se usa para asearte, no se come. ") if C.de_aseo(info) else tr('Una unidad {efecto_txt}. ').format(efecto_txt=(C.efecto_txt(info))) if info["comestible"] else tr("No se come tal cual: es un ingrediente. "))
                                                    + tr("El hambre y la sed solo cuentan con la vida realista activada; la salud y el ánimo, siempre.")),
                                 callado=True))
             lista.extend(p.sis.comida_peligrosa.opciones(lote))
+            lista.extend(aspersores.opciones_lote(p, lote, numero=numero))
         return lista or [Opcion(tr("No llevas comida ni compra encima"), ayuda=tr("Lo que compras en una tienda de comida lo llevas encima hasta que lo guardas en la cocina de una casa tuya."))]
     m = Menu(app, lambda: tr('Comida y compra que llevas: {_total} cosas de {entero}').format(_total=(p._total(p.encima())), entero=(p.encima_tope_txt())), ops, intro=aviso or None)
     app.abrir(m)
@@ -278,6 +279,7 @@ def menu_sitio(p, casa, sitio):
             else:
                 ops.append(Opcion(tr("Es para cocinar: se usa en las recetas"), ayuda=p.producto_ayuda(p.producto(lote["id"]))))
                 ops.append(Opcion(tr("Llevarte una unidad encima"), llevar, callado=True, ayuda=tr("Para llevarla a la cocina de otra casa tuya.")))
+            ops.extend(aspersores.opciones_lote(p, lote, casa))
             ops.append(Opcion(tr("Tirarlo todo a la basura"), tirar, callado=True, ayuda=tr("Tiras todo lo que queda de esto, de una vez y sin preguntar. No se puede deshacer.")))
             sub = Menu(app, lambda: p.lote_txt(lote) if lote in lotes else info["nombre"], ops)
             app.abrir(sub)

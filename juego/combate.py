@@ -2,7 +2,7 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import aspersores, pacifismo
+from . import aspersores, implementos_montados, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -192,6 +192,10 @@ class Combate:
             self.parar_paseo()
             self._paso_manual_credito = None
             t += ". " + (puesto_fijo.estado(self) or ediciones_frente.aviso(self))
+        if j.veh and (j.arma == "punos" or a.get("especial") == "implemento"):
+            aviso = implementos_montados.anunciar(self)
+            if aviso:
+                t += "." + aviso
         self.decir(t, True)
 
     def tecla_enfundar_txt(self):
@@ -363,14 +367,17 @@ class Combate:
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if puesto is None and self.arma().get("especial") == "aspersor":
             return self.rociar_campo(self.arma(), seleccion_robo.obtener_seleccion(self))
+        a = puesto or implementos_montados.resolver(self, self.arma())
+        if a is None:
+            return
+        implemento = a.get("especial") == "implemento"
         if self.rendido:
             self._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
         self._t_ultimo_ataque = self.t                   # quien te ve, sabe que la acabas de usar (ia.arma_a_la_vista)
-        a = puesto or self.arma()
         if a.get("especial") and not equipo_especial.local(self):
             return
         x, y = self.pos()
-        if puesto is None and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
+        if puesto is None and not (j.veh and implemento) and (trucos_armas.pendiente(self) or trucos_armas.lanzar(self, a)):
             return
         fuego = a["tipo"] == "fuego"
         if a.get("truco") and self.truco_usar_arma(a):            # la mina, el lanzallamas y el extintor (trucos_mundo.py)
@@ -381,11 +388,12 @@ class Combate:
         if a["tipo"] == "defensa":                               # el espray de gas pimienta (defensa.py)
             self.rociar(a)
             return
-        if j.veh and not fuego and not self.truco_puede_arma_veh(a):
+        if j.veh and not fuego and not implemento and not self.truco_puede_arma_veh(a):
             self.decir(tr("Desde el vehículo solo puedes usar armas de fuego: pulsa I para elegir una, Q para fijar a quien tengas cerca y Control para disparar."), True)
             j.t_ataque = 0.5
             return
         ruido = False
+        desgaste = 0.0
         if puesto is not None:
             self.son(a["sonido"])
             ruido = True
@@ -403,6 +411,7 @@ class Combate:
                 return
             if not self.truco_municion(a):
                 m["cargador"] -= 1
+            desgaste = self.sis.desgaste.disparo(j.arma)
             self.cm_disparo(x, y)                                # los casquillos quedan en el suelo (pruebas_crimen.py)
             self.sis.heridas.al_disparar(m, a)                   # el silenciador que se gasta, la munición y la pólvora (heridas.py)
             self.app.vibrar(0.35, 0.1, 70)                       # el retroceso en el mando, se acierte o no
@@ -420,6 +429,10 @@ class Combate:
         j.t_ataque = a["cadencia"]
         o = self.objetivo
         mapa = trucos_armas.activo(self, "alcance_mapa")
+        if implemento:
+            o = implementos_montados.blanco(self, a, mapa)
+            if o is None:
+                return
         if mapa and not trucos_armas.valido(self, o):
             if ruido:
                 self._ruido_disparo(x, y, defensa=False)
@@ -464,11 +477,11 @@ class Combate:
             self.sv_atacar(o, a)
             return
         prob = a["precision"] * (1.0 - 0.5 * d / a["alcance"]) if fuego and not mapa else a["precision"]
-        if j.veh:
+        if j.veh and not implemento:
             prob *= 0.75
         if self.cfg["dificultad"] == "facil":
             prob = min(1.0, prob + 0.12)
-        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria() + self.mira_bonus() + self.sis.habilidades.extra("acierto") + self.sis.desgaste.disparo(j.arma) + self.sis.heridas.punteria_tiro(a, d)))
+        prob = max(0.05, min(1.0, prob + 0.012 * self.nivel("punteria") + self.mod_punteria() + self.vc_punteria() + self.mira_bonus() + self.sis.habilidades.extra("acierto") + desgaste + self.sis.heridas.punteria_tiro(a, d)))
         if getattr(self, "cubierto", None):
             prob *= 0.85                                         # desde detrás de algo se apunta peor
         if random.random() > prob:
@@ -1542,10 +1555,11 @@ class Combate:
                 p.t_disparo = max(.6, float(a.get("cadencia", 1)))
                 continue
             p.t_disparo = ((0.45 if a.get("automatica") else max(1.2, a["cadencia"] * 2.5)) + random.uniform(0, 0.6)) * self.sis.policia_dureza.cadencia(p)      # lo dura que es la policía (policia_dureza.py)
+            desgaste = self.sis.desgaste.disparo(a.get("id"), p)
             if not cuerpo:
                 self.son(a["sonido"], xy=(p.x, p.y), ref=14, maxd=220, vol=0.9)
                 self.susto_por_tiros(p.x, p.y)
-                if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance):
+                if self.sis.heridos.disparo_a_los_tuyos(p, a, d, alcance, desgaste):
                     continue
             self.marcar_agresor(p)                               # te ataca sin que tú le hayas tocado: lo tuyo ya es defensa propia
             trucos_robo.al_atacar(self, p)                        # antes de golpes, disparos fallidos y disparos devueltos
@@ -1578,7 +1592,7 @@ class Combate:
                                                                             and getattr(e, "espera", None) is None for e in self.personas):
                     from .foro_183c import AJ as F                # los tuyos, agachados: el vehículo es peor blanco (1.8.3)
                     prob *= F("agachados_punteria") / 100.0
-            if random.random() < dura.tope(prob, p):
+            if random.random() < dura.tope(prob + desgaste, p):
                 fd = dura.dano(p)
                 if j.veh:
                     self.son("bala_impacto", vol=0.6)

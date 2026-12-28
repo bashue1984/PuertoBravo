@@ -436,7 +436,8 @@ class ComercioLocal(Subsistema):
                         minutos += s["minutos"]
                     out.append(dict(accion="comer", comercio=s["id"], producto=o["id"], precio=o["precio"],
                                     procedencia_negocio=NL.procedencia(self.p, l),
-                                    nombre=o["nombre"], hambre=o["info"]["hambre"], sed=o["info"]["sed"], minutos=minutos))
+                                    nombre=o["nombre"], hambre=o["info"]["hambre"], sed=o["info"]["sed"],
+                                    cafeina=o["info"].get("cafeina", 0.), minutos=minutos))
         return out
 
     def comprar_npc(self, q, l, oferta):

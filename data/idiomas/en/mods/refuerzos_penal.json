@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Transporte militar de Monteferro": "Monteferro military transport",
+    "Soldado de Monteferro": "Monteferro soldier",
+    "No se pudo activar el cerco de Monteferro.": "The Monteferro lockdown could not be activated.",
+    "{nombre} da la alarma. La policía y una unidad militar cercan la prisión de Monteferro.": "{nombre} raises the alarm. Police and a military unit surround Monteferro Prison.",
+    "{nombre} da la alarma. La policía de Monteferro moviliza todas las patrullas disponibles.": "{nombre} raises the alarm. Monteferro police dispatch every available patrol.",
+    "No se activan refuerzos en el exterior de la prisión.": "No reinforcements are sent to the prison perimeter.",
+    "Ese guardia no puede dar la alarma.": "That guard cannot raise the alarm."
+  }
+}

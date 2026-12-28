@@ -1,0 +1,14 @@
+{
+  "textos": {
+    "{n} te saluda. «Estoy de ronda. Si necesitas algo, dímelo». Pulsa J para hablar.": "{n} greets you. “I’m on patrol. Let me know if you need anything.” Press J to talk.",
+    "{n} te saluda. «El cambio de turno es a las seis. Ahora tengo un momento». Pulsa J para hablar.": "{n} greets you. “Shifts change at six. I have a minute now.” Press J to talk.",
+    "{n} se acerca. «¿Qué se cuenta ahí fuera?» Pulsa J para hablar.": "{n} steps closer. “Any news from outside?” Press J to talk.",
+    "{n} te hace una seña. «Si quieres compañía en el patio, cuenta conmigo». Pulsa J para hablar.": "{n} waves you over. “If you want some company in the yard, count me in.” Press J to talk.",
+    "{a} y {b} repasan las novedades del turno y se reparten la ronda.": "{a} and {b} go over the shift notes and divide up the rounds.",
+    "{a} pregunta a {b} cómo lleva el encierro. «Me ayuda que alguien me escuche. Gracias».": "{a} asks {b} how prison life is going. “It helps to have someone listen. Thanks.”",
+    "{a} comprueba que {b} tenga ropa limpia. «Sí, gracias. Hoy toca lavandería».": "{a} checks that {b} has clean clothes. “Yes, thanks. Today’s laundry day.”",
+    "{a} pregunta a {b} si pueden hablar un momento. «Claro, te escucho».": "{a} asks {b} for a moment to talk. “Of course. I’m listening.”",
+    "{a} y {b} hablan de lo mucho que echan de menos su casa. «Aquí nos tenemos el uno al otro».": "{a} and {b} talk about how much they miss home. “We have each other here.”",
+    "{a} le recomienda un libro a {b}. «Cuando lo termines, lo comentamos en el patio».": "{a} recommends a book to {b}. “When you finish it, let’s talk about it in the yard.”"
+  }
+}

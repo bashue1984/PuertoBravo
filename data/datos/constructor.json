@@ -1246,6 +1246,52 @@
       "desc": "El agua no baja y huele mal."
     }
   ],
+  "implementos_obra": [
+    {
+      "id": "obra_bola",
+      "nombre": "Bola de demolición portátil",
+      "precio": 2400,
+      "dano": 95,
+      "alcance": 6,
+      "cadencia": 1.6,
+      "sonido": "cadenas_grua",
+      "sonido_acierto": "choque_pared",
+      "desc": "La bola de acero gira al final de una cadena. Es la más contundente, aunque tarda en volver."
+    },
+    {
+      "id": "obra_cazo",
+      "nombre": "Cazo hidráulico portátil",
+      "precio": 1850,
+      "dano": 75,
+      "alcance": 4.5,
+      "cadencia": 1.2,
+      "sonido": "palada_mineral",
+      "sonido_acierto": "golpe_chapa",
+      "desc": "Un brazo hidráulico corto mueve el cazo hacia delante."
+    },
+    {
+      "id": "obra_gancho",
+      "nombre": "Gancho de grúa portátil",
+      "precio": 1500,
+      "dano": 55,
+      "alcance": 7,
+      "cadencia": 1.3,
+      "sonido": "grua_cabrestante",
+      "sonido_acierto": "chapa_martillo",
+      "desc": "El gancho al final del cable llega más lejos que los demás implementos."
+    },
+    {
+      "id": "obra_horquilla",
+      "nombre": "Horquilla telescópica portátil",
+      "precio": 1950,
+      "dano": 65,
+      "alcance": 5,
+      "cadencia": 0.9,
+      "sonido": "camion_descarga",
+      "sonido_acierto": "taller_golpe",
+      "desc": "El brazo extensible da golpes rápidos con las dos púas."
+    }
+  ],
   "vehiculos_carga": [
     {
       "id": "furgoneta",

@@ -12,7 +12,7 @@ from pruebas.test_182_trucos import _partida, _poner
 
 
 def _base(robot):
-    p = _partida(robot, vida_realista=True, horarios="nada", patrullas_calle=False,
+    p = _partida(robot, vida_realista=True, ritmo_necesidades="realista", horarios="nada", patrullas_calle=False,
                  atropellos_realistas=False, sucesos=False)
     p.personas = []
     p.t_evento = p.t_poblar = p.t_policia = 1e9

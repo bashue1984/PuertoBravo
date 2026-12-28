@@ -158,7 +158,7 @@ class Extras:
             self.decir(tr("El espray de defensa es para defenderte, no para atracar a nadie."), True)
             return
         p = min(cerca, key=lambda p: p.dist(j.x, j.y))
-        if NE.estate(self, p):
+        if NE.estate(self, p) or NE.pareja_penal(self, p):
             self.decir(tr("Las pertenencias del núcleo solo cambian de dueño mediante un regalo voluntario."), True)
             return
         if getattr(p, "atracado", False):
@@ -247,9 +247,11 @@ class Extras:
             if sonido:
                 self.son(sonido, xy=(a.x, a.y), ref=4, maxd=40, vol=0.6)
             return
+        ident, _ = self.sis.arsenal.asignacion(a)
+        desgaste = self.sis.desgaste.disparo(ident or "pistola", a)
         self.son(sonido, xy=(a.x, a.y), ref=10, maxd=150, vol=0.7)
         factor = F.aliado_a_policia(self, a, e) if e.tipo == "policia" else None
-        if random.random() < acierto * necesidades_npc.punteria_total(self, a):
+        if random.random() < acierto * necesidades_npc.punteria_total(self, a) + desgaste:
             # Las órdenes de ataque y el reparto específico contra la policía
             # conservan su tratamiento. El fuego autónomo es de quien dispara.
             if factor is None and equipo_especial.local(self) and getattr(self, "orden_aliados", "") != "atacar":

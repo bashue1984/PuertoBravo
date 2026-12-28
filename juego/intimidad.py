@@ -12,7 +12,7 @@ from . import embarazo_imprevisto, gente
 from .charla import ficha
 from . import familia_cuidados
 from . import noches
-from . import ciclo_vida
+from . import ciclo_vida, vinculos_encuentros, higiene_citas
 
 # Los tipos de noche y la tienda íntima están en los datos (data/datos/noches.json; noches.configurar los pone aquí al
 # cargar). Esto es solo la copia de serie por si faltan: una frase por tipo y los preservativos.
@@ -156,29 +156,16 @@ class Intimidad:
         if not self._interes_mutuo(f) or f["confianza"] < AJ.entero("numero_confianza"):
             self.decir(AJ.frase("frases_numero_no", n=f["nombre"]), True)
             return False
-        lugares = [l for l in self.mundo.lugares.values() if not l.d.get("adultos") and l.id not in self.j.propiedades]
-        publicos = [l for l in lugares if l.tipo in ("bar", "taberna", "comida", "pizzeria", "tienda", "ropa", "cine", "gimnasio", "farmacia", "feria", "loteria", "plaza")]
-        lugares = publicos or lugares
-        if not lugares:
-            return False
-        lugar = min(lugares, key=lambda l: (l.x - q.x) ** 2 + (l.y - q.y) ** 2)
-        acts = [a["id"] for a in self.dato_adulto("actividades")]
-        regalos = [g["id"] for g in self.dato_adulto("regalos")]
-        from .laboratorio import RITMOS
         pid = "contacto_" + uuid4().hex
-        pers = {"id": pid, "nombre": f["nombre"] + " " + f["apellido"], "edad": f["edad"], "genero": f["genero"], "oficio": f["oficio"],
-                "caracter": f["caracter"], "lugar": lugar.id, "desc": f["oficio"],
-                "gustos": random.sample(acts, min(2, len(acts))), "ritmo": random.choice(RITMOS)}
-        if regalos:
-            pers["regalo"] = random.choice(regalos)
-        from .noches import gustos_contacto
-        pers.update(gustos_contacto(self))                      # lo que le encanta, le da curiosidad o no quiere (issue 53)
-        r = self.relacion(pid)
-        r.update(contacto=pers, afinidad=min(AJ.entero("numero_afinidad"), max(5, int(f["confianza"]))))
+        pers = vinculos_encuentros.crear_ficha(self, pid, f, q.x, q.y)
+        if not pers:
+            return False
         f["contacto_id"] = pid
         q._vida_social_id = pid
         if familia_cuidados.local(self) and (getattr(self.j, "ciclo_vida", None) or ciclo_vida.activo(self)):
             ciclo_vida.cuerpo(self, q)
+        if f.get("apuro_id"):
+            vinculos_encuentros.anotar(self, pers, f["apuro_id"])
         self.son("movil", cat="interfaz", vol=0.5)
         self.decir(AJ.frase("frases_numero_si", n=pers["nombre"]), True)
         return True
@@ -189,7 +176,7 @@ class Intimidad:
         f = ficha(q)
         return bool(f.get("interes")) and f["confianza"] >= 35 and not f.get("calabazas")
 
-    def proponer_aventura(self, q, en_hotel=False, *, aqui=False):
+    def proponer_aventura(self, q, en_hotel=False, *, aqui=False, al_aceptar=None):
         """Proponerle a alguien que acaba de conocer pasar la noche juntos. Devuelve True si acepta."""
         if not self.modo_adulto() or not familia_cuidados.romance_permitido(self, q):
             return False
@@ -220,31 +207,44 @@ class Intimidad:
         if aqui:
             sitio, donde, _ = noches.sitio_actual(self)
         elif casa is None or en_hotel:
-            if not self.pagar(self.precio("hotel_cita", 70)):
-                return False
             donde, sitio = tr("un hotel"), "hotel"
         else:
             donde, sitio = casa.nombre, "casa"
-            if self.aventura_en_casa(casa):                      # tu pareja vive ahí, y estaba en casa
-                return False
         contexto = noches.contexto_actual(self)
+
         def valido():
             return (self.j is j and noches.contexto_actual(self) == contexto
                     and noches.presencia_actual(self, q=q) and self.puede_proponer(q)
                     and not self.sin_consentimiento(n))
-        if not aqui:
-            self.personas = [x for x in self.personas if x is not q]
-        tipos = [t for t in ENCUENTROS if TIPOS.get(t, {}).get("aventura")] or list(ENCUENTROS)      # los tipos de una aventura, en los datos
 
-        def despues():                                          # por la mañana, tras contar la noche
-            self.cambiar_reputacion(1)
-            if j.pareja:
-                self.celos(tipo="aventura", nombre=n)
-        if not self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio, al_terminar=despues,
-                             validar=valido if aqui else None,
-                             vigente=(lambda: noches.presencia_actual(self, q=q, solo_estado=True)) if aqui else None):
-            return False
-        return True
+        def reservar():
+            if aqui:
+                return True
+            if sitio == "hotel":
+                return self.pagar(self.precio("hotel_cita", 70))
+            return not self.aventura_en_casa(casa)
+
+        def continuar():
+            if al_aceptar:
+                al_aceptar()
+            if not aqui:
+                self.personas = [x for x in self.personas if x is not q]
+            tipos = [t for t in ENCUENTROS if TIPOS.get(t, {}).get("aventura")] or list(ENCUENTROS)      # los tipos de una aventura, en los datos
+
+            def despues():                                          # por la mañana, tras contar la noche
+                self.cambiar_reputacion(1)
+                if j.pareja:
+                    self.celos(tipo="aventura", nombre=n)
+                vinculos_encuentros.despedida(self, q, f)
+            if not self.encuentro(n, random.choice(tipos), donde, desconocido=True, perfil=f, sitio=sitio, al_terminar=despues,
+                                 validar=valido if aqui else None,
+                                 vigente=(lambda: noches.presencia_actual(self, q=q, solo_estado=True)) if aqui else None):
+                return False
+            return True
+
+        if higiene_citas.ofrecer(self, q, n, valido, continuar, reservar=reservar):
+            return True
+        return reservar() and continuar()
 
     # --------------------------------------------------------- encuentros
     def _proteccion(self, desconocido):

@@ -17,7 +17,7 @@ def _personas(p):
 
 
 def valido(p, o):
-    if (o is None or NE.estate(p, o) or getattr(o, "desaparecido", False) or getattr(o, "_convertido", False)
+    if (o is None or NE.estate(p, o) or NE.pareja_penal(p, o) or getattr(o, "desaparecido", False) or getattr(o, "_convertido", False)
             or getattr(o, "_convirtiendo", False)
             or any(getattr(o, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
         return False

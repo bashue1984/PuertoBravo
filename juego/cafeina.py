@@ -14,7 +14,10 @@ abusa, el cuerpo se acostumbra (tolerancia) y cada taza hace menos; baja sola un
 La opción «Café y bebidas energéticas contra el sueño» (apagado | suave | normal | fuerte) dice cuánto hacen. Los números y
 las frases están en data/datos/vida_cotidiana.json (sección cafeina).
 """
-import random
+import math
+
+from . import nucleo_estado
+from .partida_local import local
 
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
@@ -52,12 +55,16 @@ def activo(p):
         return False
 
 
-def estado(p):
+def estado(p, q=None):
     """Lo que se guarda: {"cuerpo" (cafeína que llevas), "freno" (minuto hasta el que el sueño vuelve despacio),
     "tolerancia" (0 a 100), "nervios" y "aviso_tol" (ya dicho)}."""
-    e = getattr(p.j, "cafeina", None)
+    actor = p.j if q is None else q
+    e = getattr(actor, "cafeina", None)
     if not isinstance(e, dict):
-        e = p.j.cafeina = {}
+        e = actor.cafeina = {}
+    if actor is not p.j:
+        # En los saltos, el reloj global se actualiza después de varios tramos del cuerpo.
+        e.setdefault("minuto", ahora(p))
     e.setdefault("cuerpo", 0.0)
     e.setdefault("freno", 0)
     e.setdefault("tolerancia", 0.0)
@@ -72,8 +79,9 @@ def ahora(p):
 
 def unidades(d):
     try:
-        return max(0.0, float((d or {}).get("cafeina", 0) or 0))
-    except (TypeError, ValueError):
+        dosis = float((d or {}).get("cafeina", 0) or 0)
+        return max(0.0, dosis) if math.isfinite(dosis) else 0.0
+    except (TypeError, ValueError, OverflowError):
         return 0.0
 
 
@@ -83,69 +91,94 @@ def es_pastilla(d):
 
 
 # ====================================================================== tomarla
-def tomar(p, d):
+def tomar(p, d, q=None):
     """Te tomas algo con cafeína (un plato de una carta o un producto). Devuelve lo que se dice, con un espacio delante, o
     cadena vacía si no lleva o la opción está apagada."""
     u = unidades(d)
     if u <= 0 or not activo(p):
         return ""
-    j = p.j
-    e = estado(p)
+    j = p.j if q is None else q
+    jugador = j is p.j
+    if not jugador and (not local(p) or j.salud <= 0 or j.muerto or getattr(j, "desaparecido", False)
+                        or any(getattr(j, k, None) is not None for k in ("po_id", "pe_id", "id_red"))):
+        return ""
+    e = estado(p, j)
     g = grado(p)
     tol = max(0.0, min(100.0, float(e["tolerancia"])))
     eficacia = g * (1.0 - tol / 100.0)
     partes = []
     if j.sueno > AJ("suelo") and eficacia > 0:
         j.sueno = max(AJ("suelo"), j.sueno - AJ("quita_sueno") * u * eficacia)
-        partes.append(AJ.frase("frases_despeja"))
-    else:
+        if jugador:
+            partes.append(AJ.frase("frases_despeja"))
+    elif jugador:
         partes.append(AJ.frase("frases_poco"))
-    e["freno"] = int(max(float(e["freno"]), ahora(p)) + AJ("freno_minutos") * u * eficacia)
+    e["freno"] = int(max(float(e["freno"]), e.get("minuto", ahora(p))) + AJ("freno_minutos") * u * eficacia)
     e["cuerpo"] = float(e["cuerpo"]) + u
     e["tolerancia"] = min(AJ("tolerancia_max"), tol + AJ("tolerancia_dosis") * u)
     if e["tolerancia"] >= AJ("tolerancia_aviso") and not e["aviso_tol"]:
         e["aviso_tol"] = True
-        partes.append(AJ.frase("frases_tolerancia"))
+        if jugador:
+            partes.append(AJ.frase("frases_tolerancia"))
     if e["cuerpo"] >= AJ("corazon"):
-        j.salud = max(1.0, j.salud - AJ("corazon_salud") * g)
-        p.cambiar_animo(-int(round(AJ("corazon_animo"))))
-        p.son("latido", cat="interfaz", vol=0.8)
-        partes.append(AJ.frase("frases_corazon"))
+        dano = AJ("corazon_salud") * g
+        if jugador:
+            j.salud = max(1.0, j.salud - dano)
+            p.cambiar_animo(-int(round(AJ("corazon_animo"))))
+            p.son("latido", cat="interfaz", vol=0.8)
+            partes.append(AJ.frase("frases_corazon"))
+        else:
+            j.salud -= min(max(0., j.salud - 1.), nucleo_estado.limitar_dano(p, j, dano))
         e["nervios"] = True
     elif e["cuerpo"] >= AJ("nervios") and not e["nervios"]:
         e["nervios"] = True
-        p.son("latido", cat="interfaz", vol=0.5)
-        partes.append(AJ.frase("frases_nervios"))
+        if jugador:
+            p.son("latido", cat="interfaz", vol=0.5)
+            partes.append(AJ.frase("frases_nervios"))
+    if not jugador:
+        return ""
     j.stats["cafes"] = j.stats.get("cafes", 0) + 1
     return " " + quien_es(" ".join(x for x in partes if x))
 
 
 # ====================================================================== con el paso del tiempo
-def factor_sueno(p):
+def factor_sueno(p, q=None):
     """Cuánto sube el sueño despierto: menos mientras dura el efecto."""
     if not activo(p):
         return 1.0
-    e = estado(p)
-    if ahora(p) < float(e["freno"]):
+    e = getattr(p.j if q is None else q, "cafeina", None)
+    if isinstance(e, dict) and e.get("minuto", ahora(p)) < float(e.get("freno", 0)):
         return max(0.0, 1.0 - AJ("freno_pct") / 100.0 * min(1.0, grado(p)))
     return 1.0
 
 
-def factor_descanso(p):
+def factor_descanso(p, q=None):
     """Cuánto descansa el sueño de verdad: menos con la cafeína todavía en el cuerpo. Lo dice al dormir."""
     if not activo(p):
         return 1.0
-    e = estado(p)
-    if float(e["cuerpo"]) >= AJ("insomnio"):
-        p.decir(quien_es(AJ.frase("frases_insomnio")))
+    e = getattr(p.j if q is None else q, "cafeina", None)
+    if isinstance(e, dict) and float(e.get("cuerpo", 0)) >= AJ("insomnio"):
+        if q is None or q is p.j:
+            p.decir(quien_es(AJ.frase("frases_insomnio")))
         return max(0.05, 1.0 - AJ("insomnio_pct") / 100.0)
     return 1.0
 
 
-def pasar(p, minutos):
+def pasar(p, minutos, q=None):
     """La cafeína se va del cuerpo poco a poco."""
-    e = getattr(p.j, "cafeina", None)
-    if not isinstance(e, dict) or not float(e.get("cuerpo", 0) or 0):
+    actor = p.j if q is None else q
+    e = getattr(actor, "cafeina", None)
+    if not isinstance(e, dict):
+        return
+    if actor is not p.j:
+        if not local(p):
+            return
+        antes = e.get("minuto", ahora(p))
+        e["minuto"] = antes + max(0., minutos)
+        dias = int(e["minuto"] // 1440 - antes // 1440)
+        if dias:
+            dia(p, actor, dias)
+    if not float(e.get("cuerpo", 0) or 0):
         return
     e["cuerpo"] = float(e["cuerpo"]) * 0.5 ** (max(0.0, minutos) / max(1.0, AJ("vida_media_horas") * 60.0))
     if e["cuerpo"] < 0.05:
@@ -154,22 +187,22 @@ def pasar(p, minutos):
         e["nervios"] = False
 
 
-def temblor(p):
+def temblor(p, q=None):
     """Lo que resta a la puntería el pulso que tiembla (negativo), o 0."""
     if not activo(p):
         return 0.0
-    e = getattr(p.j, "cafeina", None)
+    e = getattr(p.j if q is None else q, "cafeina", None)
     if isinstance(e, dict) and float(e.get("cuerpo", 0) or 0) >= AJ("nervios"):
         return -AJ("temblor")
     return 0.0
 
 
-def dia(p):
+def dia(p, q=None, dias=1):
     """A medianoche, la tolerancia baja si no abusas."""
-    e = getattr(p.j, "cafeina", None)
+    e = getattr(p.j if q is None else q, "cafeina", None)
     if not isinstance(e, dict):
         return
-    e["tolerancia"] = max(0.0, float(e.get("tolerancia", 0) or 0) - AJ("tolerancia_baja_dia"))
+    e["tolerancia"] = max(0.0, float(e.get("tolerancia", 0) or 0) - dias * AJ("tolerancia_baja_dia"))
     if e["tolerancia"] < AJ("tolerancia_aviso") / 2.0:
         e["aviso_tol"] = False
 

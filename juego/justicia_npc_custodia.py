@@ -196,7 +196,7 @@ def atendido(p, q):
 
 
 def _cuidar(cuerpo, minutos):
-    for campo, ritmo in (('hambre', 100/60), ('sed', 100/60), ('sueno', 100/480), ('suciedad', 100/60)):
+    for campo, ritmo in (('hambre', 100/60), ('sed', 100/60), ('sueno', 100/480), ('suciedad', 100/60), ('ganas_bano', 100/5)):
         cuerpo[campo] = max(0., J._numero(cuerpo.get(campo)) - ritmo*minutos)
 
 
@@ -344,7 +344,7 @@ def avanzar(p, minutos, actores=None):
                     N.avanzar_fisiologia(p, minutos, [q])
             elif c.get('fase') == 'retenido':
                 servido = min(minutos, max(0., 8*60-J._numero(c.get('tiempo'))))
-                cuerpo = {k: getattr(q, k, 0) for k in N.CAMPOS}
+                cuerpo = {k: getattr(q, k, 0) for k in N.CAMPOS_NPC}
                 if cuidados:
                     _cuidar(cuerpo, servido)
                 c['tiempo'] = J._numero(c.get('tiempo')) + servido
@@ -360,7 +360,7 @@ def avanzar(p, minutos, actores=None):
         if c.get('fase') == 'custodia':
             if not atendido(p, q):
                 continue
-            cuerpo = {k: getattr(q, k, 0) for k in N.CAMPOS}
+            cuerpo = {k: getattr(q, k, 0) for k in N.CAMPOS_NPC}
             servido = _cumplir(p, r, cuerpo, minutos, lambda q=q: p.decir(tr('{nombre} cumple su custodia y su programa de reinserción; queda en libertad.').format(nombre=q.nombre)))
             for k, v in cuerpo.items():
                 setattr(q, k, v)
