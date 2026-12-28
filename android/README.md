@@ -14,10 +14,10 @@ With touch exploration off, the game starts with its own spoken controls. Wait f
 
 - Swipe right or left to hear the next or previous control. Lists wrap. A single tap repeats the selection. Double-tap anywhere to choose it.
 - Swipe down to go back or close a dialog. On the home screen this repeats the instructions. Android Back exits from there.
-- Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel.
+- Swipe up for **Quick actions**, including **Repeat message**, **Keys** in a game, and **Gesture help**. The **Keys** panel includes recent messages and, in story mode, extra commands and keyboard shortcuts. Select a modifier such as Shift, then select a key. A swipe down closes the panel. For adjustable items, select the row by swiping to it, then swipe up and choose **Adjust left** or **Adjust right**.
 - On the street or in the guided walk, hold one finger still until you hear **Movement**. Now swipe in the direction you want to move. Swipe and keep your finger down to continue moving. Lift it to stop. A single tap repeats the last message. Double-tap to return to controls.
 - In a text field, choose **Next character**, **Previous character** or **Next group** and double-tap as often as needed. Return to **Add** to enter the selected character. You can add a space, delete, clear, review or **Submit**. For example, the first Add button inserts a lowercase A. Secret fields give a count when reviewed.
-- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold a home screen button. This preference survives a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
+- To use ordinary taps, hold one finger still on the home screen until you hear **Direct touch**. To restore spoken gestures, hold anywhere on the home screen. This preference survives a restart. With TalkBack touch exploration running, use TalkBack gestures instead. The game automatically yields touch control and speech to the screen reader.
 
 In the steps below, **tap** means find the named control and double-tap in spoken mode, or touch it directly in direct mode.
 

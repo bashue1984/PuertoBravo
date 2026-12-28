@@ -189,14 +189,44 @@ def probar_gestos():
     buscar("Keys and messages", gestos=True)
     deslizar_dedo(0, 1)
     buscar("Choose your character", gestos=True)
+
+    # Crear el nombre ab sin teclado del sistema. Aún no se guarda el personaje.
+    for _ in range(4):
+        deslizar_dedo(1, 0)
+    buscar(foco="Create your own character")
+    doble()
+    buscar(foco="First name: not set")
+    doble()
+    buscar(foco="Add lowercase A")
+    doble()
+    deslizar_dedo(1, 0)
+    buscar(foco="Next character")
+    doble()
+    deslizar_dedo(-1, 0)
+    buscar(foco="Add lowercase B")
+    doble()
+    for _ in range(11):
+        deslizar_dedo(1, 0)
+    buscar(foco="Submit")
+    doble()
+    buscar(foco="First name: ab")
+    paso("Spoken character wheel entered and submitted a name without the system keyboard")
+    deslizar_dedo(0, 1)
+    buscar("Choose your character", gestos=True)
     deslizar_dedo(0, 1)
     buscar("Main menu", gestos=True)
     deslizar_dedo(0, 1)
     buscar(foco="Play Puerto Bravo")
     paso("Gesture story menu, character selection, Quick actions, Keys and Back")
 
+    mantener()
+    buscar("Direct touch. Hold anywhere", gestos=True)
+    mantener()
+    buscar(foco="Play Puerto Bravo")
+    paso("Long press restores spoken gestures from direct touch")
     # Los recorridos siguientes usan el modo de toque directo incluso al reiniciar.
     mantener()
+    buscar("Direct touch. Hold anywhere", gestos=True)
 
 
 def paseo():

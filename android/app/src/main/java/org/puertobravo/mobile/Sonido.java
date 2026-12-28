@@ -96,19 +96,20 @@ public final class Sonido {
         voz = new TextToSpeech(contexto, estado -> principal.post(() -> iniciarVoz(estado)));
     }
 
+    private boolean vozLocal(Voice v) {
+        return v != null && !v.isNetworkConnectionRequired() && "en".equals(v.getLocale().getLanguage())
+            && (v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
+    }
+
     private void iniciarVoz(int estado) {
         if (cerrado) return;
-        lista = estado == TextToSpeech.SUCCESS && voz.setLanguage(Locale.ENGLISH) >= 0;
-        if (lista) {
-            // Preferir la voz elegida por la persona si puede funcionar sin conexión.
-            Voice actual = voz.getVoice();
-            if (actual == null || actual.isNetworkConnectionRequired()) {
+        if (estado == TextToSpeech.SUCCESS) {
+            // Puede faltar la voz por defecto aunque otra variante local ya esté instalada.
+            lista = voz.setLanguage(Locale.ENGLISH) >= 0 && vozLocal(voz.getVoice());
+            if (!lista) {
                 Set<Voice> opciones = voz.getVoices();
-                lista = false;
                 if (opciones != null) for (Voice v : opciones) {
-                    if (!v.isNetworkConnectionRequired() && "en".equals(v.getLocale().getLanguage())
-                            && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-                            && voz.setVoice(v) == TextToSpeech.SUCCESS) {
+                    if (vozLocal(v) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
                         lista = true;
                         break;
                     }

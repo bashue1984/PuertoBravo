@@ -54,7 +54,7 @@ public final class PuertoBravo extends Activity {
     }
     private String indicaciones(){
         if(explora())return "Use your screen reader to select controls.";
-        if(directo)return "Direct touch. On this home screen, hold a button for spoken gestures.";
+        if(directo)return "Direct touch. Hold anywhere on this home screen for spoken gestures.";
         return "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. " +
             "Swipe up for quick actions. Hold for direct touch.";
     }
@@ -79,6 +79,7 @@ public final class PuertoBravo extends Activity {
         cambiarRuta();
     }
     private void cambiarRuta(){
+        ui.removeCallbacks(restaurar);
         sonido.callar();
         gestos.suspender();
         if(entrada!=null){
@@ -121,8 +122,26 @@ public final class PuertoBravo extends Activity {
         ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
             .hideSoftInputFromWindow(entrada.getWindowToken(),0);
     }
+    private float toqueX,toqueY;
+    private final Runnable restaurar=()->{
+        if(!activo || !directo || explora() || !enPortada() || panel)return;
+        // Cancelar el toque normal para que levantar el dedo no abra un botón.
+        long ahora=SystemClock.uptimeMillis();
+        MotionEvent cancelar=MotionEvent.obtain(ahora,ahora,MotionEvent.ACTION_CANCEL,toqueX,toqueY,0);
+        super.dispatchTouchEvent(cancelar);
+        cancelar.recycle();
+        cambiarToque();
+    };
     @Override public boolean dispatchTouchEvent(MotionEvent e){
         if(gestos!=null && usaGestos())return gestos.procesar(e);
+        if(directo && enPortada() && !explora()){
+            if(e.getActionMasked()==MotionEvent.ACTION_DOWN){
+                toqueX=e.getX();toqueY=e.getY();
+                ui.removeCallbacks(restaurar);
+                ui.postDelayed(restaurar,620);
+            }else if(e.getActionMasked()!=MotionEvent.ACTION_MOVE ||
+                Math.hypot(e.getX()-toqueX,e.getY()-toqueY)>c.dp(15))ui.removeCallbacks(restaurar);
+        }
         return super.dispatchTouchEvent(e);
     }
     // Las ventanas de diálogo reciben sus propios eventos antes de la actividad.
@@ -147,6 +166,10 @@ public final class PuertoBravo extends Activity {
         LinearLayout lista=c.caja(false);
         accionRapida(lista,"Repeat message",this::repetirMensaje);
         if(!enPortada())accionRapida(lista,"Keys",this::atajos);
+        if(vista!=null && vista.has("seleccion")){
+            accionRapida(lista,"Adjust left",()->enviar("tecla:left"));
+            accionRapida(lista,"Adjust right",()->enviar("tecla:right"));
+        }
         if(puedeCaminar())accionRapida(lista,"Movement",gestos::alternarMovimiento);
         if(!enPortada()){
             accionRapida(lista,"Status",()->enviar("estado"));
@@ -244,14 +267,6 @@ public final class PuertoBravo extends Activity {
         c.poner(zona,c.texto("Follow street directions, deliver parcels and explore eight maps. Saves automatically.",16,SUAVE,false),7);
         c.accion(zona,"Help and credits",this::acerca);
         c.poner(zona,c.texto("Community edition  /  Offline  ·  English",14,SUAVE,false),15);
-        for(int i=0;i<zona.getChildCount();i++){
-            View v=zona.getChildAt(i);
-            if(v instanceof Button)v.setOnLongClickListener(b->{
-                if(!directo || explora())return false;
-                cambiarToque();
-                return true;
-            });
-        }
         gestos.pantalla(raiz,null,null);
         ultimo="Puerto Bravo. Android preview two. "+indicaciones();
         if(activo) hablar(ultimo);
@@ -393,6 +408,13 @@ public final class PuertoBravo extends Activity {
             }
         }
         String t=v.optString("titulo",pantalla), texto=v.optString("texto","");
+        if(usaGestos()){
+            texto=texto.replace("Use the up and down arrow keys to move and press Enter to choose.",
+                    "Swipe right or left, then double tap to choose.")
+                .replace("Up and down to go through the details. Enter to type the name; left and right to change the rest.",
+                    "Swipe between details. Double tap for a name. Swipe up to adjust other settings.")
+                .replace("Type and press Enter. Escape cancels.","Choose letters, then Submit. Swipe down to cancel.");
+        }
         boolean nueva=!pantalla.equals(t);
         if(nueva){pantalla=t;titulo.setText(t);}
         if(!texto.isEmpty()){
@@ -466,7 +488,10 @@ public final class PuertoBravo extends Activity {
             String encabezado=(nueva && !texto.startsWith(t)?t+". ":"")+(anunciar?texto+" ":"");
             String pista=escribir?" Choose a character, then Add. Find Submit to finish.":"";
             if(caminar && (cambioTipo || nueva))pista=" Hold still for movement. Swipe up for quick actions.";
-            leerControl(encabezado+gestos.etiqueta()+pista);
+            Button actual=gestos.actual();
+            boolean yaLeido=anunciar && v.has("seleccion") && actual!=null &&
+                texto.contains(actual.getText()) && texto.matches("(?s).* [0-9]+ of [0-9]+[.]?$");
+            leerControl(encabezado+(yaLeido?"":gestos.etiqueta())+pista);
         }else if(anunciar)hablar(texto);
     }
     private void aceptar(){
@@ -603,6 +628,7 @@ public final class PuertoBravo extends Activity {
         pulsadas.clear();
     }
     @Override protected void onPause(){
+        ui.removeCallbacks(restaurar);
         activo=false;gestos.suspender();ui.removeCallbacks(pulso);soltar();
         if(modo.equals("original"))enviar("pausa");
         sonido.pausar();
