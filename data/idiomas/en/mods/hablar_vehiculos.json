@@ -1,0 +1,11 @@
+{
+  "textos": {
+    "Esa persona ya no está disponible para hablar.": "That person is no longer available to talk.",
+    "Hablar con {n}, al volante": "Talk to {n}, driving",
+    "Hablar con {n}, asiento {puesto}": "Talk to {n}, seat {puesto}",
+    "Habla con esta persona sin que tenga que bajarse.": "Talk to this person without making them get out.",
+    "Usa la función habitual de J para el trabajo de tu vehículo.": "Use the usual J command for vehicle jobs.",
+    "No hay nadie disponible en ese vehículo. Para hablar, acercaos y reducid la velocidad.": "Nobody in that vehicle can talk right now. Get close and slow down to talk.",
+    "Baja la ventanilla con Mayúsculas P para hablar con otro vehículo.": "Lower your window with Shift+P to talk to someone in another vehicle."
+  }
+}

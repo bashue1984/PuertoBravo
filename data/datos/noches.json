@@ -188,6 +188,20 @@
       ]
     },
     {
+      "id": "rol_enfermeria",
+      "nombre": "Enfermería de gala",
+      "propuesta": "improvisar un turno de enfermería en casa",
+      "tipo": "jugueton",
+      "articulo": "disfraces",
+      "desc": "Un juego en privado entre dos adultos que lo han elegido. Hace falta el baúl de disfraces.",
+      "cuenta": "«¿Y si estrenamos el uniforme de enfermería? Tú y yo, en casa. Tengo una receta infalible para el aburrimiento».",
+      "frases": [
+        "{n} dibuja un corazón en el parte de guardia. «El pulso se te acelera cada vez que me acerco. Voy a comprobarlo otra vez».",
+        "Tú preparas el uniforme y {n} trae dos tazas de té. La primera receta de la noche es un beso largo.",
+        "«Fin del turno», anuncia {n}. Guardáis el uniforme y seguís bailando en calcetines."
+      ]
+    },
+    {
       "id": "rol_medico",
       "nombre": "Médico y paciente",
       "propuesta": "jugar a la consulta del médico",

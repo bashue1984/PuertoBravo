@@ -222,8 +222,8 @@ def test_celos_y_club(robot):
     assert descubierto and j.stats["pagos"] >= 1 and "puerta se cierra" in " ".join(robot.app.voz.registro)
 
 
-def test_sustancias_adiccion_y_sobredosis(robot):
-    p = robot.nueva_partida()
+def test_sustancias_adiccion_y_sobredosis(robot, partida_tranquila):
+    p = partida_tranquila  # sin peleas aleatorias ni pérdidas de inventario al pasar 220 segundos
     _activar(robot)
     j = p.j
     j.dinero = 5000
@@ -240,6 +240,7 @@ def test_sustancias_adiccion_y_sobredosis(robot):
     assert p.deriva() > 0
     j.efectos = []
     # adicción y abstinencia
+    assert j.sustancias["polvo"] == 9
     for _ in range(6):
         j.efectos = []
         p.consumir("polvo")

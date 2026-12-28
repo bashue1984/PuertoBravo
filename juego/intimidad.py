@@ -402,6 +402,8 @@ class Intimidad:
             self.sis.embarazo_imprevisto.apuntar(hijo)
         j.salud = j.salud_max
         j.stats["noches"] = j.stats.get("noches", 0) + 1
+        if desconocido:
+            j.stats["aventuras"] = j.stats.get("aventuras", 0) + 1
         self.son("puerta_entrar", cat="interfaz", vol=0.6)
         self.son("noche_juntos", cat="interfaz")
         self._a_la_partida(conservar_escena=validar is not None)

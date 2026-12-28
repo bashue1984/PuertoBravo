@@ -13,7 +13,7 @@ quedan.
 Opción «Alquileres» (Opciones, Vida, reputación y consecuencias): sí o no. Subsistema p.sis.alquileres; el estado en
 j.alquiler (estado_evolucion.py).
 """
-from . import contenido
+from . import constructor, contenido, epocas, flota_local
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -61,17 +61,42 @@ class Alquileres(Subsistema):
     def que_hay(self, l):
         if l is None:
             return ()
+        if getattr(l, "tipo", "") in ("materiales", "obra_ajena"):
+            return tuple(k for k in flota_local.OBRA if self._maquina_disponible(k))
         return LUGARES_ID.get(l.id) or LUGARES.get(getattr(l, "tipo", ""), ())
+
+    def maquina_obra(self, radio):
+        v = self._v
+        if (v and v.modelo.get("familia_local") in flota_local.OBRA and v in self.p.vehiculos
+                and not v.muerto and v.ardiendo < 0 and v.dist(*self.p.pos()) <= radio):
+            return v
+        return None
+
+    def _maquina_disponible(self, que):
+        return (self.activo() and flota_local.local(self.p) and constructor.activo(self.p)
+                and self.p.modelos.get(que, {}).get("familia_local") == que
+                and epocas.se_vende_aqui(self.p, self.p.modelos[que], "vehiculo"))
+
+    def _modelo(self, que):
+        if que in flota_local.OBRA:
+            return que, self.p.modelos[que]["nombre"]
+        return TIERRA[que]
+
+    def _precio(self, que):
+        tarifa = self.p.modelos[que]["alquiler_obra"] if que in flota_local.OBRA else AJ.entero(que)
+        return int(tarifa * cruces.factor_alquiler(self.p))
 
     def opciones_lugar(self, l):
         if not self.activo():
             return []
         ops = []
         for que in self.que_hay(l):
-            modelo, nombre = TIERRA[que]
-            ops.append(Opcion(tr("Alquilar {n}: {e} el día, más {f} de fianza").format(n=nombre, e=euros(AJ.entero(que)), f=euros(AJ.entero("fianza"))),
-                              (lambda que=que: self.alquilar(que)),
-                              ayuda=tr("Te lo dejan en la calle de al lado. A medianoche lo recogen y te devuelven la fianza, si no lo has destrozado.")))
+            modelo, nombre = self._modelo(que)
+            ayuda = tr("Te lo dejan en la calle de al lado. A medianoche lo recogen y te devuelven la fianza, si no lo has destrozado.")
+            if que in flota_local.OBRA:
+                ayuda = self.p.modelos[modelo]["desc"] + " " + ayuda + " " + tr("Como peón, si llevas la máquina te pagan también su tarifa diaria.")
+            ops.append(Opcion(tr("Alquilar {n}: {e} el día, más {f} de fianza").format(n=nombre, e=euros(self._precio(que)), f=euros(AJ.entero("fianza"))),
+                              (lambda que=que: self.alquilar(que)), ayuda=ayuda))
         return ops
 
     def _cobrar(self, que):
@@ -80,24 +105,26 @@ class Alquileres(Subsistema):
         if st.que:
             p.app.decir(AJ.frase("frases_ya", que=st.nombre), True)
             return False
-        return p.pagar(int(AJ.entero(que) * cruces.factor_alquiler(p)) + AJ.entero("fianza"))      # la huelga y los alquileres (cruces.py)
+        return p.pagar(self._precio(que) + AJ.entero("fianza"))      # la huelga y los alquileres (cruces.py)
 
     def alquilar(self, que):
         p, st = self.p, self.st()
         if st.que:
             return p.app.decir(AJ.frase("frases_ya", que=st.nombre), True)
+        if que in flota_local.OBRA and not self._maquina_disponible(que):
+            return None
         if que == "scooter" and hasattr(p.sis, "carnes") and not p.sis.carnes.tiene("moto"):
             p.decir(tr("Para el scooter hace falta el carné de moto: si te para un agente, es un delito."))
         if not self._cobrar(que):
             return None
-        modelo, nombre = TIERRA[que]
+        modelo, nombre = self._modelo(que)
         x, y, di = p.plaza_cercana()
-        v = p.crear_vehiculo(modelo, x, y, di, None, nombre.capitalize(), "alquiler")
+        v = p.crear_vehiculo(modelo, x, y, di, None, nombre if que in flota_local.OBRA else nombre.capitalize(), "alquiler")
         v.propio = True
         self._v = v
         st.que, st.nombre, st.dia = que, nombre, p.dia
         p.son("puerta_coche", cat="interfaz")
-        return p.app.decir(AJ.frase("frases_alquila", que=nombre, euros=euros(AJ.entero(que)), fianza=euros(AJ.entero("fianza")), donde=p.situar(x, y, tr("Está"))), True)
+        return p.app.decir(AJ.frase("frases_alquila", que=nombre, euros=euros(self._precio(que)), fianza=euros(AJ.entero("fianza")), donde=p.situar(x, y, tr("Está"))), True)
 
     def moto_agua(self, l, zarpar):
         """En el embarcadero l (menus_lugares.embarcadero): alquilar una moto de agua o, si ya la tienes amarrada aquí, volver

@@ -2,7 +2,7 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import pacifismo
+from . import aspersores, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -57,6 +57,8 @@ def ficha_arma(a):
     tipo = a.get("tipo")
     if a.get("truco") == "extintor":                            # el extintor de los trucos: no hace daño
         return tr('Daño: ninguno. Apaga los fuegos y los vehículos que arden a {n} metros. Trae {c} descargas; cuando se acaba, se compra otro.').format(n=_num(alcance), c=int(a.get('cargador', 20)))
+    if a.get("especial") == "aspersor":
+        return aspersores.ficha(a)
     if tipo == "defensa":
         from .defensa import aturde, cargas
         return " ".join((tr('Daño: ninguno, es un espray de defensa. A quien le da en la cara le deja tosiendo, sin ver y sin poder atacar unos {n} segundos.').format(n=_num(aturde(a))),
@@ -359,6 +361,8 @@ class Combate:
             return
         if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
+        if puesto is None and self.arma().get("especial") == "aspersor":
+            return self.rociar_campo(self.arma(), seleccion_robo.obtener_seleccion(self))
         if self.rendido:
             self._romper_rendicion(tr("Atacas con las manos arriba: se acabó la rendición."))
         self._t_ultimo_ataque = self.t                   # quien te ve, sabe que la acabas de usar (ia.arma_a_la_vista)

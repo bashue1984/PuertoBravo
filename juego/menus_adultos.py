@@ -1,5 +1,5 @@
 """Menús del contenido para adultos: activación, vida social, sustancias, clubes y proveedores."""
-from . import pacifismo
+from . import efectos_personales, pacifismo
 from . import calidad_laboratorio as CL
 from .i18n import tr
 from . import produccion_catalogo as PC
@@ -874,7 +874,16 @@ def club(p, l):
             p.cambiar_animo(5)
             app.decir(tr('Ves el espectáculo desde la barra. Sales una hora después, a las {hora_txt}.').format(hora_txt=(p.hora_txt())), True)
 
+    acompanantes = (tr("Vera, 68 años"), tr("Simón, 71 años"), tr("Mar, 34 años"))
+    elegida = 0
+
+    def cambiar_compania(delta):
+        nonlocal elegida
+        elegida = (elegida + delta) % len(acompanantes)
+
     def compania():
+        if not app.pila or app.pila[-1] is not m or not p.modo_adulto() or not familia_cuidados.jugador_adulto(p):
+            return
         if j.estrellas:
             app.son("error")
             app.decir(tr("El portero te ha reconocido de las noticias y no te deja pasar al reservado."), True)
@@ -884,10 +893,15 @@ def club(p, l):
         if not p.pagar(p.precio("club_compania", 150)):
             return
         p.pasar_horas(1)
+        if p.j is not j or j.salud <= 0 or p.transicion or not app.pila or app.pila[-1] is not m:
+            return
         j.stats["pagos"] = j.stats.get("pagos", 0) + 1
         p.son("pasan_horas", cat="interfaz")
         _volver_al_juego(p)
-        app.abrir(Dialogo(app, [(tr("Narrador"), tr('Pagas, subís a una habitación y la puerta se cierra. Una hora después estás otra vez en la calle. Son las {hora_txt}.').format(hora_txt=(p.hora_txt())))]))
+        risa = efectos_personales.preparar(p.mez, "cita_risa", "cita")
+        p.son(risa, cat="interfaz", vol=0.35)
+        relato = tr("Tú y {persona} acordáis pasar un rato juntos. Pagas, subís a una habitación y la puerta se cierra. Una hora después estás otra vez en la calle. Son las {hora_txt}.")
+        app.abrir(Dialogo(app, [(tr("Narrador"), relato.format(persona=acompanantes[elegida], hora_txt=p.hora_txt()))]))
         p.cambiar_animo(14)
         if j.intimos.get("preservativos", 0) > 0:
             j.intimos["preservativos"] -= 1
@@ -945,7 +959,8 @@ def club(p, l):
         Opcion(tr('Ver el espectáculo: {precio} euros').format(precio=(p.precio('club_espectaculo', 20))), espectaculo, ayuda=tr("Lo ves desde la barra: pasa una hora y te sube un poco el ánimo.")),
         Opcion(tr('Pase privado: {precio} euros').format(precio=(p.precio('club_privado', 60))), privado, ayuda=tr("Un baile sensual solo para ti. Sube el ánimo.")),
         Opcion(tr("Tienda discreta: preservativos, lencería y más"), tienda, ayuda=tr("Lo que compres aquí mejora tus noches y sirve de regalo. La venda, las esposas forradas, los disfraces, el aceite y el juguete abren fantasías nuevas para una noche en pareja.")),
-        Opcion(tr('Pagar por compañía: {precio} euros').format(precio=(p.precio('club_compania', 150))), compania, ayuda=tr("Sube el ánimo. Puede haber redada, pueden robarte y, si tienes pareja, puede enterarse. Sin preservativos hay riesgo para tu salud.")),
+        Opcion(lambda: tr("Pagar por compañía con {persona}: {precio} euros").format(persona=acompanantes[elegida], precio=p.precio("club_compania", 150)),
+               compania, ajuste=cambiar_compania, ayuda=tr("Izquierda y derecha eligen acompañante. En Android, desliza hacia arriba para ajustar antes de dar dos toques. Intro confirma una hora en privado entre adultos de mutuo acuerdo. Sube el ánimo. Puede haber redada, robo o celos. Sin preservativos hay riesgo para tu salud.")),
         Opcion(tr("Volver"), lambda: app.cerrar())])
     app.abrir(m)
 

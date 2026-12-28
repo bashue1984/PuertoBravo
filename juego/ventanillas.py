@@ -204,20 +204,23 @@ class Ventanillas(Subsistema):
         return True
 
     # ------------------------------------------------------------------ hablar por la ventanilla
-    def hablar(self):
-        """La J al volante: con la ventanilla bajada y casi parado, hablar con quien está junto al coche. True si lo ha hecho."""
+    def hablar(self, peaton=None):
+        """La J a pie o al volante. Si no hay conversación, conserva las demás acciones de J."""
+        from . import hablar_vehiculos
         p = self.p
         v = p.j.veh
-        if (modo(p) == "no" or not con_ventanillas(v) or not bajadas(v) or v.modelo.get("trabajo") or p.trabajo
-                or _kmh(v) > AJ("hablar_kmh") or p.de_servicio()):
-            return False
-        from .charla import AL_LADO_HABLAR
-        cerca = [q for q in p.personas if q.tipo == "civil" and not q.muerto and not q.hostil and q.dist(v.x, v.y) < AL_LADO_HABLAR + 1.5]
-        if not cerca:
-            p.decir(AJ.frase("frases_hablar_lejos"), True)
+        trabajo = bool(v and (v.modelo.get("trabajo") or p.trabajo or p.de_servicio()))
+        abierta = v and tiene(p) and bajadas(v) and _kmh(v) <= AJ("hablar_kmh")
+        if abierta and not trabajo:
+            peaton = p.persona_para_hablar()
+        if hablar_vehiculos.hablar(p, peaton, trabajo):
             return True
-        from . import menus_charla
-        menus_charla.conversar(p, min(cerca, key=lambda q: q.dist(v.x, v.y)))
+        if not abierta or trabajo:
+            return False
+        if peaton is None:
+            p.decir(AJ.frase("frases_hablar_lejos"), True)
+        else:
+            p.hablar_con(peaton)
         return True
 
     # La cabina responde al jugador aunque el mundo esté parado.

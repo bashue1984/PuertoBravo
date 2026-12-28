@@ -797,6 +797,8 @@ class Conduccion:
         if k == pygame.K_j and mayus:                            # hablar con quien va contigo y dar órdenes a los tuyos (foro_183c.py, 1.8.3)
             foro_183c.menu_viaje(self)
             return
+        if k == pygame.K_j and self.chofer_conduce() and self.sis.ventanillas.hablar():
+            return
         if self.chofer_tecla(k, mayus):                                 # conduce tu chófer: las teclas de conducir no hacen nada
             return
         if self.crucero_tecla(k, mayus) or self.sis.vehiculos_mas.tecla(k, mayus):      # la velocidad fija (ayudas_juego.py) o el cambio manual (vehiculos_mas.py)

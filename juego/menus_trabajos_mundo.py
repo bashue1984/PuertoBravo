@@ -9,7 +9,7 @@ from . import estres_personas as EP
 from .i18n import tr
 import random
 
-from . import contenido, faenas, menus_granja, menus_iglesia, trabajos_mundo as TM
+from . import aspersores, contenido, faenas, menus_granja, menus_iglesia, trabajos_mundo as TM
 from .menus import Menu, Opcion
 from .trabajos_mundo import AJ, euros_txt, hora_txt
 
@@ -166,6 +166,7 @@ def menu_campo(p, l, campo):
                                 ayuda=ayuda_faena(f, motivo), callado=True))
         lista.append(Opcion(lambda: tr("Tu parcela. ") + p.parcela_estado_txt(), parcela,
                             ayuda=tr("Alquila una parcela pequeña, siembra lo que toque en la estación, riégala, escárdala, cosecha y vende aquí tu cosecha.")))
+        lista += aspersores.opciones(p, "tienda")
         lista += menus_granja.opciones_lugar(p)          # tu granja de Villaseca: el huerto, los frutales, el obrador
         lista += _opciones_contrato(p, campo.get("empleo"), lambda: m.refrescar(False))
         return lista
@@ -234,6 +235,7 @@ def menu_parcela(p, l, campo):
                                     ayuda=tr("La tierra se seca cada día, más en verano. La lluvia riega sola.")))
                 lista.append(Opcion(tr("Escardar las malas hierbas: {h} horas").format(h=int(AJ("parcela_escardar_horas"))), lambda: (p.parcela_escardar(), m.refrescar(False)),
                                     ayuda=tr("Las malas hierbas crecen cada día y le quitan fuerza al cultivo.")))
+                lista += aspersores.opciones(p, "parcela")
             lista += p.sis.campo_conflictos.opciones_parcela(lambda: m.refrescar(False))      # el pastor eléctrico contra los jabalíes (campo_conflictos.py)
         kg = int(p.parcela().get("kg", 0) or 0)
         if kg:

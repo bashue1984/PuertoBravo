@@ -24,7 +24,7 @@ p.sis.huerto; el estado en j.huerto (estado_campo.py). Su menú sale en el de tu
 """
 import random
 
-from . import contenido, cultivo, ocio
+from . import aspersores, contenido, cultivo, ocio
 from . import trabajos_mundo as TM
 from .ajustes import Ajustes
 from .formato import euros
@@ -511,6 +511,7 @@ class Huerto(Subsistema):
                      for i in range(len(self.bancales()))]
             lista.append(Opcion(tr("Regar y escardar el huerto: {h} hora").format(h=AJ.entero("cuidar_horas")), hacer(self.cuidar), callado=True,
                                 ayuda=tr("Todos los bancales a la vez. La tierra se seca cada día, más en verano y menos bajo el invernadero; las malas hierbas le quitan fuerza.")))
+            lista += aspersores.opciones(p, "huerto")
             if len(self.bancales()) < AJ.entero("bancales_max"):
                 lista.append(Opcion(tr("Hacer un bancal más: {e}").format(e=euros(AJ.entero("bancal_precio"))), hacer(self.comprar_bancal), callado=True,
                                     ayuda=tr("Un bancal más para sembrar otra hortaliza a la vez.")))

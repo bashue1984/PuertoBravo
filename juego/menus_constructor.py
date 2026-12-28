@@ -6,7 +6,7 @@ import pygame
 from .i18n import tr
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
-from . import constructor as C
+from . import constructor as C, maquinaria_obra
 
 
 def _elegir(p, titulo, opciones, al_elegir, intro=None):
@@ -365,9 +365,10 @@ def menu_obra_ajena(p, l):
         m.refrescar(False)
 
     def ops():
+        extra, aviso = maquinaria_obra.suplemento(p)
         return [_descripcion(l),
-                Opcion(tr("Trabajar una jornada de peón, al compás: unos {e}").format(e=C.euros(C.AJ("peon_paga") * p.mult_trabajo("albanil"))), peon, callado=True,
-                       ayuda=tr("De día. Sacos, carretillas y andamio, con un juego de oído al compás: cuanto mejor, más cobras. Sube tu mano en la obra y el oficio de albañil. "
+                Opcion(tr("Trabajar una jornada de peón, al compás: unos {e}").format(e=C.euros(extra + C.AJ("peon_paga") * p.mult_trabajo("albanil"))), peon, callado=True,
+                       ayuda=aviso + tr("De día. Sacos, carretillas y andamio, con un juego de oído al compás: cuanto mejor, más cobras. Sube tu mano en la obra y el oficio de albañil. "
                                 "Una jornada al día.")),
                 Opcion(tr("Saltar la valla y llevarte material"), robar, callado=True,
                        ayuda=tr("De noche, con un vehículo de carga al lado. Lo que te llevas va a tu carga, y de ahí a tu obra. El vigilante te ve un {r} por ciento de las veces y llama a "
@@ -557,7 +558,8 @@ def menu_proyecto(p, pid, l=None):
                     lista.append(Opcion(lambda: quien_es(tr("Trabajar una jornada en tu obra, al compás. Tu mano: {n} de 100")).format(n=int(C.estado(p).get("habilidad", 0))),
                                         trabajar, callado=True,
                                         ayuda=tr("Seis horas de ladrillo, cemento y andamio, con un juego de oído al compás: cuanto mejor y más mano, más avanza y mejor queda. "
-                                                 "Una jornada al día. Sube el oficio de albañil.")))
+                                                 "Una jornada al día. Sube el oficio de albañil.") + " " +
+                                              tr("Aparca la máquina adecuada a 60 metros o menos para trabajar al doble de ritmo en su fase.")))
                 lista.append(Opcion(lambda: tr("Obreros a jornal: {n}. Contratar uno más, {e} al día").format(n=(pr_().get("obra") or {}).get("obreros", 0),
                                                                                                              e=C.euros(C.AJ("obrero_jornal") * C.f_precios(p))),
                                     lambda: (C.contratar_obreros(p, pid, 1), m.refrescar(False)),

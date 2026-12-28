@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Precio del esparcidor de estiércol": "Manure spreader price",
+    "Precio del pulverizador de orina": "Urine sprayer price",
+    "Precio de llenar un depósito en la cooperativa": "Price of refilling a tank at the cooperative",
+    "Cargas por depósito": "Uses per tank",
+    "Alcance de los aspersores, en metros": "Sprayer range in metres",
+    "Salud del cultivo que recupera el esparcidor": "Crop health restored by the spreader",
+    "Malas hierbas que quita el pulverizador": "Weeds removed by the sprayer",
+    "Suciedad por descarga contra una persona": "Dirt per spray directed at a person",
+    "Esparcidor de estiércol": "Manure spreader",
+    "Una carga recupera hasta {n} puntos de salud de cada cultivo dañado.": "One charge restores up to {n} health points to each damaged crop.",
+    "Pulverizador de orina": "Urine sprayer",
+    "Una carga quita hasta {n} puntos de malas hierbas de cada cultivo.": "One charge removes up to {n} points of weeds from each planted bed.",
+    "carga de aspersor|cargas de aspersor": "charge|charges",
+    "Úsalo en Tu parcela o en el huerto de tu granja. La cooperativa rellena el depósito de {n} cargas. A pie, elige a alguien con Q y pulsa Espacio para salpicarle a {m} metros. No hace daño. Si lo haces sin motivo, pueden denunciarte.": "Use it in Your plot or in your vegetable garden. The cooperative can refill the tank, which holds {n} charges. On foot, select someone within {m} metres with Q and press Space to spray them. They take no damage, but they may report you if you start it.",
+    "Depósito vacío. Puedes rellenarlo en la cooperativa.": "Tank empty. You can refill it at the cooperative.",
+    "{nombre} listo. Depósito lleno, {n} cargas.": "{nombre} ready. Tank full, {n} charges.",
+    "Ningún cultivo lo necesita. No gastas ninguna carga.": "No crops need treatment. No charge used.",
+    "Has abonado los cultivos dañados.": "You fertilised the damaged crops.",
+    "Has reducido las malas hierbas.": "You cleared some weeds.",
+    "Cargas restantes, {n}.": "Charges left, {n}.",
+    "Usar {nombre}, {n} cargas": "Use {nombre}, {n} charges",
+    "Comprar {nombre}, {precio}": "Buy {nombre}, {precio}",
+    "Recargar {nombre}, {precio}": "Refill {nombre}, {precio}",
+    "{nombre}, depósito lleno": "{nombre}, tank full",
+    "Para rociar necesitas ir a pie, tener las manos libres y activar la maquinaria agrícola.": "To spray someone, go on foot with your hands free and enable farm machinery.",
+    "Elige con Q a una persona visible a menos de {n} metros.": "Use Q to select someone you can see within {n} metres.",
+    "rociar a alguien sin motivo": "spraying someone without provocation",
+    "{nombre} protesta. ¡Oye, eso es para el campo!": "{nombre} protests. Hey! That belongs in the fields!"
+  }
+}

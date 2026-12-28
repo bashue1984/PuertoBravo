@@ -122,6 +122,8 @@ def test_rato_actual_con_persona_real_dentro_conserva_sala_y_no_hace_desaparecer
         assert q in sala.gente and not q.muerto and p.j.dinero == dinero
         assert p.j.stats["aventuras"] == 1 and p.j.stats["noches"] == 1
         robot.tecla(pygame.K_ESCAPE)
+        assert p.app.pila[-1].titulo == "Puntos del interior"
+        _elegir(robot, "Usar el punto cercano")              # en la puerta de la tienda
         assert p.app.pila[-1] is p and p._combate_interior is None
 
 
@@ -146,6 +148,8 @@ def test_rato_actual_no_aplica_resultados_a_contexto_reemplazado_durante_horas(r
 
         monkeypatch.setattr(p, "pasar_horas", avanzar)
         _elegir(robot, "noche romántica")
+        assert isinstance(p.app.pila[-1], Dialogo) and not despues
+        robot.saltar_dialogos()                              # las horas pasan cuando termina la narración
         assert len(despues) == 1
         assert (p.j, p.mundo, p.pos(), p.j.salud, p.j.animo,
                 dict(p.j.stats), r["afinidad"], tuple(p.app.pila)) == despues[0]

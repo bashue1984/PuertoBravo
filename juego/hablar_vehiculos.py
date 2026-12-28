@@ -1,0 +1,133 @@
+"""J conversa con el conductor o un pasajero sin bajar a nadie de su vehículo."""
+from . import equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado
+from . import seleccion_robo, traje_sigilo_estado, trucos_armas, trucos_trabajos, ventanillas
+from .charla import AL_LADO_HABLAR
+from .entidades import Persona, Vehiculo
+from .i18n import tr
+from .menus import Menu, Opcion
+
+
+def _ocupantes(v):
+    conductor = getattr(v, "conductor", None)
+    if isinstance(conductor, Persona):
+        yield conductor
+    for q in getattr(v, "pasajeros", ()):
+        if q is not conductor and isinstance(q, Persona):
+            yield q
+
+
+def _disponible(p, q, v):
+    return (necesidades_npc.humano(q) and q.tipo == "civil" and not q.hostil and q.estado != "ataca"
+            and getattr(q, "veh", None) in (None, v) and getattr(q, "mapa", p.mundo.id) == p.mundo.id
+            and not posesion_estado.controlado(p, q) and not necesidades_npc.oculto(p, q)
+            and not traje_sigilo_estado.activo(p, q) and not equipo_especial.incapacitado(p, q))
+
+
+def _trafico(p, v):
+    # El tráfico ambiental solo trae la marca ocupado. No inventar pasajeros de una misión,
+    # patrulla, vehículo vacío o vehículo cuyo conductor esté muerto o no pueda responder.
+    return (v is not p.j.veh and v.ocupado and v.ia in ("trafico", "barco") and not v.tag
+            and not v.desplegado and not getattr(v, "conductor_npc", None)
+            and not getattr(v, "pasajeros", ()) and not getattr(v, "conductor", None)
+            and not p.es_patrulla(v))
+
+
+def _alcance(p, v):
+    if (v.muerto or v.hostil or v.salud <= 0 or v.ardiendo >= 0 or getattr(v, "mapa", p.mundo.id) != p.mundo.id
+            or any(getattr(v, k, None) is not None for k in ("id_red", "sv_id", "po_id"))):
+        return None
+    if v is p.j.veh:
+        return 0
+    limite = ventanillas.AJ("hablar_kmh")
+    if ventanillas._kmh(v) > limite or (p.j.veh and ventanillas._kmh(p.j.veh) > limite):
+        return None
+    d = trucos_armas.distancia(p, v)
+    return d if d < AL_LADO_HABLAR + (1.5 if p.j.veh else 0) else None
+
+
+def _cerrada(p, v):
+    return v is not p.j.veh and ventanillas.tiene(p) and not ventanillas.bajadas(p.j.veh)
+
+
+def _elegir(p, v, personas, trabajo):
+    app, mio, mapa = p.app, p.j.veh, p.mundo
+
+    def vigente():
+        return espiritu_estado.local(p) and p.j.veh is mio and p.mundo is mapa and p.j.salud > 0
+
+    def conversar(q):
+        app.cerrar(menu)
+        if (vigente() and v in p.vehiculos and _alcance(p, v) is not None and not _cerrada(p, v)
+                and q in _ocupantes(v) and _disponible(p, q, v)):
+            p.hablar_con(q)
+        else:
+            p.decir(tr("Esa persona ya no está disponible para hablar."), True)
+
+    def trabajar():
+        app.cerrar(menu)
+        if vigente() and not trucos_trabajos.menu_j(p):
+            p.alternar_trabajo()
+
+    ops = []
+    for puesto, q in enumerate(_ocupantes(v), 1):
+        if q not in personas:
+            continue
+        if getattr(v, "conductor", None) is q:
+            texto = tr("Hablar con {n}, al volante").format(n=q.nombre)
+        else:
+            texto = tr("Hablar con {n}, asiento {puesto}").format(n=q.nombre, puesto=puesto)
+        ops.append(Opcion(texto, lambda q=q: conversar(q),
+                          ayuda=tr("Habla con esta persona sin que tenga que bajarse.")))
+    if trabajo:
+        ops.append(Opcion(tr("Trabajo del vehículo"), trabajar,
+                          ayuda=tr("Usa la función habitual de J para el trabajo de tu vehículo.")))
+    menu = Menu(app, v.nombre, ops + [Opcion(tr("Volver"), lambda: app.cerrar(menu))])
+    app.abrir(menu)
+
+
+def hablar(p, peaton, trabajo):
+    """Devuelve False para que sigan disponibles los demás usos de J."""
+    if not espiritu_estado.local(p) or getattr(p, "_combate_interior", None) is not None:
+        return False
+    objetivo = seleccion_robo.obtener_seleccion(p)
+    elegido = objetivo if isinstance(objetivo, Vehiculo) else None
+    if isinstance(objetivo, Persona):
+        elegido = next((v for v in p.vehiculos if objetivo in _ocupantes(v)), None)
+        if elegido is None:
+            return False
+    mio = p.j.veh
+    trabajo = bool(mio and not p.chofer_conduce()
+                   and (trabajo or p.vuelo_trabajo or mio.modelo.get("vuela") or trucos_trabajos.activo(p)))
+    if trabajo and elegido is None:
+        return False
+    distancia = peaton.dist(*p.pos()) if peaton and elegido is None else float("inf")
+    destino = None
+    for v in ([elegido] if elegido else p.vehiculos):
+        d = _alcance(p, v)
+        if d is None or d >= distancia:
+            continue
+        personas = [q for q in _ocupantes(v) if _disponible(p, q, v)
+                    and (not isinstance(objetivo, Persona) or q is objetivo)]
+        if personas or _trafico(p, v):
+            destino, distancia = (v, personas), d
+    if destino is None:
+        if elegido and not trabajo:
+            p.decir(tr("No hay nadie disponible en ese vehículo. Para hablar, acercaos y reducid la velocidad."), True)
+            return True
+        if mio and not elegido and not peaton and foro_183c._con_quien(p)[0]:
+            foro_183c.menu_viaje(p)
+            return True
+        return False
+    v, personas = destino
+    if _cerrada(p, v):
+        p.decir(tr("Baja la ventanilla con Mayúsculas P para hablar con otro vehículo."), True)
+        return True
+    if not personas:
+        q = Persona("civil", v.x, v.y, tr("Conductor"))
+        v.conductor, v.pasajeros, q.veh = q, [q], v
+        personas = [q]
+    if len(personas) == 1 and not trabajo:
+        p.hablar_con(personas[0])
+    else:
+        _elegir(p, v, personas, trabajo)
+    return True

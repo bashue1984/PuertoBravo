@@ -38,6 +38,25 @@ SERIE = (
             es("Carroza de orugas para las fiestas del puerto. Mantiene el paso en hierba y arena. J inicia los portes."),
             "motor_tractor", .86, 15, 3.8, 11, 360, 160, 52500, 189000,
             campo=True, todoterreno=True, orugas=True, trabajo="camion", claxon="claxon_trompeta"),
+    _modelo("fl_topadora", es("Topadora Roca"),
+            es("Cuchilla y orugas. Carga 30 unidades. Duplica el ritmo al preparar el terreno de tu obra."),
+            "motor_tractor", .74, 8, 2.6, 8, 415, 270, 41500, 168000, claxon="claxon_camion",
+            campo=True, todoterreno=True, orugas=True, carga_obra=30, alquiler_obra=120,
+            fases_obra=("terreno",), sonido_obra="motor_tractor"),
+    _modelo("fl_excavadora", es("Excavadora Zanja"),
+            es("Brazo hidráulico y cazo. Carga 45 unidades. Duplica el ritmo en cimientos e instalaciones."),
+            "motor_tractor", .97, 7, 2.2, 9, 385, 235, 54000, 214000, claxon="claxon_camion",
+            campo=True, todoterreno=True, orugas=True, carga_obra=45, alquiler_obra=160,
+            fases_obra=("cimientos", "instalaciones"), sonido_obra="palada_mineral"),
+    _modelo("fl_grua_obra", es("Grúa móvil Puntal"),
+            es("Grúa de obra con pluma telescópica. Carga 80 unidades. Duplica el ritmo al levantar la estructura, las paredes y el tejado."),
+            "motor_camion", .68, 14, 2.9, 10, 445, 340, 82000, 396000, claxon="claxon_camion",
+            carga_obra=80, alquiler_obra=240, fases_obra=("estructura", "cerramientos"), sonido_obra="camion_descarga"),
+    _modelo("fl_cargadora", es("Cargadora telescópica Faro"),
+            es("Horquillas y brazo extensible. Carga 60 unidades. Duplica el ritmo en los acabados de tu obra."),
+            "motor_tractor", .89, 11, 3.2, 9, 330, 190, 63000, 139000, claxon="claxon_camion",
+            campo=True, todoterreno=True, carga_obra=60, alquiler_obra=190,
+            fases_obra=("acabados",), sonido_obra="camion_descarga"),
     _modelo("fl_estela", es("Lancha correo Estela"),
             es("Una lancha ligera para encargos urgentes. J acepta repartos en el mar."),
             "motor_lancha", 1.19, 26, 7.2, 8, 94, 86, 9700, 44000, barco=True, trabajo="mensajeria"),
@@ -67,6 +86,7 @@ VUELO = {
 REFERENCIAS = {"moto": "fl_chispa", "taxi": "fl_alba", "autobus": "fl_noria",
                "camion": "fl_cumbre", "grua": "fl_rueda", "furgoneta": "fl_timon",
                "lancha": "fl_estela", "pesquero": "fl_junco", "yate": "fl_ria"}
+OBRA = tuple(m["id"] for m in SERIE if m.get("alquiler_obra"))
 CLASES = ("tierra", "agua", "aire")
 TIPOS = {m["id"]: "aire" if m.get("vuela") else "agua" if m.get("barco") else "tierra" for m in SERIE}
 SLUG = re.compile(r"[a-z0-9_]{1,32}")
@@ -189,6 +209,10 @@ def trafico(p, ids, medio):
         if disponibles:
             extras.append(disponibles[(p.dia // 2) % len(disponibles)])
         return ids + extras
+    if medio == "tierra" and "camion" in ids and "grua" in ids:
+        maquina = OBRA[(p.dia // 2) % len(OBRA)]
+        if p.modelos.get(maquina, {}).get("familia_local") == maquina:
+            return ids + [maquina] + disponibles[:1]
     if not disponibles:
         return ids
     inicio = p.dia % len(disponibles)

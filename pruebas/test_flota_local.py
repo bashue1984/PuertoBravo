@@ -19,7 +19,7 @@ def _datos():
 def test_serie_variantes_y_huella_sin_conexion():
     d = _datos()
     F.instalar(d)
-    assert len(d["vehiculos"]) == 13
+    assert len(d["vehiculos"]) == 17
     cantidades = {"tierra": 76, "agua": 21, "aire": 50, "fijo": 50}
     filas = [(f"{clase}_{i}", f"Prueba {clase} {i}", clase)
              for clase, n in cantidades.items() for i in range(n)]
@@ -28,7 +28,7 @@ def test_serie_variantes_y_huella_sin_conexion():
     assert not any(F.instalar_variantes(d, filas).values())
     assert not any(F.instalar_variantes(d, [("bad/slug", "A", "tierra"), ("a", "\n\r", "aire"),
                                           ("b", "B", "otra"), None, ("c",)]).values())
-    assert len(d["vehiculos"]) == 13 and len(d["aeronaves"]) == 3
+    assert len(d["vehiculos"]) == 17 and len(d["aeronaves"]) == 3
     fuera = set(d["solo_sin_conexion"]["vehiculos"])
     assert enlinea.huella_datos(d) == enlinea.huella_datos({})
     modelos = F.Catalogo(((m["id"], m) for m in d["vehiculos"]), nombres=d["nombres_flota_local"])
@@ -43,7 +43,7 @@ def test_serie_variantes_y_huella_sin_conexion():
             assert F.red(variante) == F.red(base)
             assert ident in limpio and limpio[ident] is limpio[familia]
             assert limpio.get(ident) is limpio[ident]
-    assert len(modelos) == 13
+    assert len(modelos) == 17
     assert "fl_mirlo__../" not in limpio and limpio.get("otro__prueba") is None
 
 
