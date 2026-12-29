@@ -59,7 +59,7 @@ def _edicion_comunitaria():
 
 def _contrato_comunidad():
     import juego
-    contrato = _leer("pruebas", "datos", "chino_comunidad_18106.json")
+    contrato = _leer("pruebas", "datos", "chino_comunidad_18107.json")
     assert contrato["version"] == juego.VERSION
     assert contrato["version_base"] == juego.VERSION_BASE
     return contrato

@@ -69,6 +69,14 @@ class Total:
             self.robot.frames(1)
         assert app.pila and app.pila[-1] is app.partida, f"no se puede volver al juego desde {donde}"
 
+    def acelerar(self, donde, pasos=75):
+        """Un aviso puede abrirse en plena marcha. Sus fotogramas no son de conducción."""
+        for _ in range(pasos):
+            if self.app.pila[-1] is not self.p:
+                self.al_juego(donde)
+            self.robot.frames(1, mantener=(pygame.K_UP,))
+        self.al_juego(donde)
+
     def sano(self):
         p = self.p
         j = p.j
@@ -103,6 +111,26 @@ def _mapa_de_mar(p):
     return next(m for m in p.mapas.values() if m.tipo == "mar")
 
 
+def test_reanudar_la_marcha_del_pzl_tras_un_aviso(robot):
+    p = robot.nueva_partida()
+    p.cfg["sucesos"] = False
+    t = Total(robot)
+    taller = next(l for l in p.mapas["puerto_bravo"].lugares.values() if l.tipo == "taller")
+    t.ir("puerto_bravo", taller.x, taller.y)
+    x, y, d = p.mundo.plaza_junto_a(taller)
+    v = p.crear_vehiculo("fs_pzl_p11c", x, y, d, None)
+    p._subir(v, False, callar=True)
+    p.j.mochila.append({"id": "reloj"})
+    robot.frames(3)
+    x0, y0 = v.x, v.y
+    robot.frames(1, mantener=(pygame.K_UP,))
+    robot.tecla(pygame.K_F1)
+    assert p.app.pila[-1] is not p
+    t.acelerar("PZL P.11c", 74)
+    assert p.app.pila[-1] is p and p.j.veh is v
+    assert math.hypot(v.x - x0, v.y - y0) > 1.0 or abs(v.vel) > 0.5
+
+
 def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
     p = robot.nueva_partida()
     t = Total(robot)
@@ -132,7 +160,7 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
         assert j.veh is v and v.canal is not None, donde
         # conducir: acelerar, girar, frenar, y todas las teclas del volante
         x0, y0 = v.x, v.y
-        robot.frames(75, mantener=(pygame.K_UP,))
+        t.acelerar(donde)
         assert math.hypot(v.x - x0, v.y - y0) > 1.0 or abs(v.vel) > 0.5, f"{donde}: no se mueve"
         robot.frames(15, mantener=(pygame.K_LEFT,))
         robot.frames(15, mantener=(pygame.K_RIGHT,))

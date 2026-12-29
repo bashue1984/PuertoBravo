@@ -1,8 +1,10 @@
 PUERTO BRAVO: GESETZ DES ASPHALTS
-Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.6 auf Grundlage der offiziellen Version 1.8.10.
+Ein Audiospiel mit offener Welt, auf Deutsch, Spanisch, Englisch, Vietnamesisch, brasilianischem Portugiesisch, Russisch, Polnisch und vereinfachtem Chinesisch, und vollständig barrierefrei. Community-Version 1.8.10.7 auf Grundlage der offiziellen Version 1.8.10.
 Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStation-Controller.
 
-In Entwicklung
+1.8.10.7
+
+Gespeicherte Figuren behalten Sams Stimme beim Spielstart, beim Laden und nach der Entlassung aus dem Gefängnis. Wenn du versehentlich Dani gehört hast, lade das Spiel und speichere erneut.
 Wähle im Tagebuch der Titanic „Die Jahre 1913 bis 1928 durchspielen“. Jedes Jahr erhältst du einen Transportauftrag. Mit L findest du die Aufgabe, mit Eingabe erledigst du sie und mit F kehrst du zum Tagebuch zurück. Zwei Aufgaben bringen dir den Lohn, eine dritte zusätzlich 50 %. Du kannst zwischendurch speichern oder ohne den ausstehenden Lohn ins Jahr 1929 springen. Auf dem Handy findest du unter „Leben und Familie im Jahr 1929“ die Zeitungsausschnitte. Wer die Nachrichten verfolgt hat, erkennt dich vielleicht.
 
 Nach allen sechzehn Aufträgen kannst du die Ciudad de Brava nach New Calder führen. Mit L findest du die Brücke. Gib dort mit Eingabe jeden der drei Befehle. Den Kredit von Remedios über 300 Euro kannst du zurückzahlen. Wer mit genügend Geld ankommt, hat nur einen Schuldschein aus einem anderen Leben und zahlt freiwillig. Zahlst du bei der Rückgabe von Chemas Koffer, steigt ihr Vertrauen um 50 Punkte. Später in der Pension oder per Handy unter „Leben und Familie im Jahr 1929“ sind es 25 Punkte. Die Belohnung für den Koffer bleibt separat.

@@ -1,8 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.6, dựa trên phiên bản chính thức 1.8.10.
+Trò chơi âm thanh thế giới mở, bằng tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha Brasil, tiếng Nga, tiếng Ba Lan và tiếng Trung giản thể, hoàn toàn tiếp cận. Bản cộng đồng 1.8.10.7, dựa trên phiên bản chính thức 1.8.10.
 Trải nghiệm hoàn toàn bằng thính giác, sử dụng bàn phím hoặc tay cầm Xbox / PlayStation.
 
-Đang phát triển
+1.8.10.7
+
+Nhân vật đã lưu giữ giọng của Sam khi bắt đầu hoặc tải trò chơi và khi ra tù. Nếu bạn nghe nhầm giọng Dani, hãy tải trò chơi rồi lưu lại.
 Trong nhật ký trên tàu Titanic, chọn Trải qua những năm từ 1913 đến 1928. Mỗi năm có một hợp đồng vận tải. Nhấn L để tìm nhiệm vụ, Enter để thực hiện và F để trở về nhật ký. Làm hai nhiệm vụ để nhận tiền công. Làm thêm nhiệm vụ thứ ba để nhận thêm 50%. Bạn có thể lưu giữa các nhiệm vụ hoặc chuyển đến năm 1929 mà không nhận phần tiền còn lại. Trên điện thoại, mở Cuộc sống và gia đình năm 1929 rồi chọn Các mẩu báo. Những người theo dõi tin tức có thể nhận ra bạn.
 
 Sau khi hoàn thành cả 16 hợp đồng, bạn có thể chỉ huy tàu Ciudad de Brava tiến vào New Calder. Nhấn L để tìm buồng lái và nhấn Enter để lần lượt ra ba mệnh lệnh. Nếu Remedios cho bạn vay 300 euro, bạn có thể trả lại. Nếu bạn đã có đủ tiền, kỳ phiếu thuộc về một kiếp khác và bạn có thể tự nguyện thanh toán. Trả ngay khi giao lại va li của Chema giúp tăng 50 điểm tin cậy. Trả sau tại nhà trọ hoặc qua mục Cuộc sống và gia đình năm 1929 trên điện thoại giúp tăng 25 điểm. Tiền thưởng tìm va li được tính riêng.

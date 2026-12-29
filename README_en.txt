@@ -1,8 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.6, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.7, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
-Transport and custody in the development build
+Transport and custody in 1.8.10.7
+
+Saved characters keep Sam’s voice when starting or loading a game and after leaving prison. If you heard Dani by mistake, load your game and save again.
 
 Press F beside a vehicle, then choose Drive or Board as a passenger. Escape cancels. The driving choice uses the usual keys, ownership and lock rules. A passenger can sit beside the driver of a small vehicle. You can ride with a driver in moving street traffic. Press F to get out. To use F for direct driving again, turn off Vehicle interiors in Options.
 
