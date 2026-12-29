@@ -176,7 +176,7 @@ final class Gestos {
     private void mantener() {
         if (!recibido || deslizado || explorando) return;
         sostenido = true;
-        if (ventana == null && juego.enPortada()) juego.cambiarToque();
+        if (ventana == null && juego.enPortada()) juego.recuperarGestos();
         else if (ventana == null && juego.puedeCaminar()) {
             alternarMovimiento();
             // Se puede arrancar sin levantar el dedo después del aviso.

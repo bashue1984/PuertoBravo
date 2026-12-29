@@ -9,9 +9,6 @@ import android.media.SoundPool;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
-import android.speech.tts.Voice;
 import android.util.Log;
 import android.util.SparseArray;
 
@@ -24,11 +21,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -52,24 +47,7 @@ public final class Sonido {
     };
 
     private final Handler principal = new Handler(Looper.getMainLooper());
-    private final ArrayDeque<String> mensajes = new ArrayDeque<>();
-    private TextToSpeech voz;
-    private boolean lista, motorListo;
-    private final Runnable sinVoz;
-    private boolean avisado;
-
-    private void avisarFallo() {
-        if (!cerrado && !avisado) {
-            avisado = true;
-            sinVoz.run();
-        }
-    }
-
-    void callar() {
-        mensajes.clear();
-        if (lista) voz.stop();
-    }
-    private long secuencia;
+    private final Locucion voz;
     private boolean pausa;
     private volatile boolean cerrado;
 
@@ -151,9 +129,9 @@ public final class Sonido {
     private final Set<String> pedidos = new HashSet<>();
     private final Map<String, IntConsumer> pendientes = new HashMap<>();
 
-    public Sonido(Activity activity, Runnable sinVoz) {
-        this.sinVoz = sinVoz;
+    public Sonido(Activity activity, Runnable sinVoz, Runnable recuperada) {
         Context contexto = activity.getApplicationContext();
+        voz = new VozAndroid(contexto, principal, sinVoz, recuperada);
         recursos = contexto.getAssets();
         largos = new Canales(recursos, () -> principal.post(() -> {
             if (!subtitulo.isEmpty()) decir(subtitulo, true);
@@ -176,102 +154,21 @@ public final class Sonido {
         });
         sonidos.setOnLoadCompleteListener((pool, id, estado) -> cargado(id, estado));
         generador.execute(() -> preparar(contexto.getCacheDir()));
-        // Un motor ausente puede devolver el error desde el propio constructor.
-        voz = new TextToSpeech(contexto, estado -> principal.post(() -> iniciarVoz(estado)));
     }
 
-    void cambiarIdioma() {
-        callar();
-        avisado = false;
-        if (motorListo) iniciarVoz(TextToSpeech.SUCCESS);
+    void callar() { voz.callar(); }
+
+    void cambiarIdioma() { voz.cambiarIdioma(); }
+
+    void reintentarVoz() {
+        if (!cerrado && !pausa) voz.reintentar();
     }
 
-    private boolean vozLocal(Voice v) {
-        return v != null && !v.isNetworkConnectionRequired()
-            && (v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
-    }
-
-    private void iniciarVoz(int estado) {
-        if (cerrado) return;
-        motorListo = estado == TextToSpeech.SUCCESS;
-        if (motorListo) {
-            // Puede faltar la voz por defecto aunque otra variante local ya esté instalada.
-            Voice anterior = voz.getVoice();
-            lista = voz.setLanguage(Idioma.locale()) >= 0 && vozLocal(voz.getVoice())
-                && Idioma.codigo().equals(voz.getVoice().getLocale().getLanguage());
-            if (!lista) {
-                Set<Voice> opciones = voz.getVoices();
-                if (opciones != null) for (Voice v : opciones) {
-                    if (vozLocal(v) && Idioma.codigo().equals(v.getLocale().getLanguage()) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
-                        lista = true;
-                        break;
-                    }
-                }
-                // Conservar una voz local para que se pueda volver al selector.
-                if (!lista) {
-                    lista = vozLocal(anterior) && voz.setVoice(anterior) == TextToSpeech.SUCCESS;
-                    if (!lista && opciones != null) for (Voice v : opciones) {
-                        if (vozLocal(v) && voz.setVoice(v) == TextToSpeech.SUCCESS) {
-                            lista = true;
-                            break;
-                        }
-                    }
-                    avisarFallo();
-                }
-            }
-        }
-        Log.i(TAG, Idioma.locale().getDisplayLanguage(Locale.ENGLISH)
-            + (lista ? " TTS initialized" : " TTS unavailable"));
-        if (!lista) {
-            mensajes.clear();
-            avisarFallo();
-            return;
-        }
-        voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            private boolean primero = true;
-            @Override public synchronized void onStart(String id) {
-                if (primero) {
-                    primero = false;
-                    Log.i(TAG, "Speech synthesis started");
-                }
-            }
-            @Override public void onDone(String id) {}
-            @Override public void onError(String id) {
-                principal.post(Sonido.this::avisarFallo);
-            }
-        });
-        voz.setAudioAttributes(new AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-        while (!mensajes.isEmpty()) decir(mensajes.removeFirst(), false);
-    }
-
-    public boolean disponibles() {
-        return lista;
-    }
+    public boolean disponibles() { return voz.disponible(); }
 
     public void decir(String texto, boolean interrumpir) {
-        if (cerrado || pausa || voz == null || texto == null || texto.trim().isEmpty()) return;
-        if (!lista) {
-            if (interrumpir) mensajes.clear();
-            if (mensajes.size() >= 8) mensajes.removeFirst();
-            mensajes.addLast(texto);
-            return;
-        }
-        int modo = interrumpir ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
-        int limite = TextToSpeech.getMaxSpeechInputLength();
-        for (int inicio = 0; inicio < texto.length();) {
-            int fin = Math.min(inicio + limite, texto.length());
-            if (fin < texto.length()) {
-                int espacio = texto.lastIndexOf(' ', fin - 1);
-                if (espacio > inicio + limite / 2) fin = espacio + 1;
-                if (Character.isHighSurrogate(texto.charAt(fin - 1))) fin--;
-            }
-            if (voz.speak(texto.substring(inicio, fin), modo, null, Long.toString(++secuencia))
-                    == TextToSpeech.ERROR) avisarFallo();
-            inicio = fin;
-            modo = TextToSpeech.QUEUE_ADD;
-        }
+        if (!cerrado && !pausa && texto != null && !texto.trim().isEmpty())
+            voz.decir(texto, interrumpir);
     }
 
     private void preparar(File directorio) {
@@ -408,9 +305,8 @@ public final class Sonido {
         if (cerrado) return;
         pausa = true;
         detenerJuego();
-        mensajes.clear();
+        voz.cerrar();
         pendientes.clear();
-        if (lista) voz.stop();
         // Al volver se oyen sólo las señales nuevas. No reanudar sonidos anteriores.
         sonidos.autoPause();
     }
@@ -424,10 +320,7 @@ public final class Sonido {
         pausar();
         cerrado = true;
         largos.cerrar();
-        lista = false;
         generador.shutdownNow();
-        if (voz != null) voz.shutdown();
-        voz = null;
         synchronized (cargando) {
             sonidos.setOnLoadCompleteListener(null);
             sonidos.release();

@@ -7,7 +7,7 @@
         </intent>
     </queries>
     <application
-        android:label="Puerto Bravo Preview 7"
+        android:label="Puerto Bravo Preview 8"
         android:icon="@drawable/faro"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"

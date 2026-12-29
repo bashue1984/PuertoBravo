@@ -1,0 +1,177 @@
+package org.puertobravo.mobile;
+
+import java.util.List;
+
+/** Reloj y motores controlados para probar fallos sin Android ni altavoces. */
+public final class PruebaLocucion {
+    private static void comprobar(boolean valor) {
+        if (!valor) throw new AssertionError();
+    }
+
+    private static final class Servicio implements Locucion.Motor {
+        String texto, turno, paquete;
+        boolean cerrado, parado, reintento;
+        public void decir(String texto, String turno) {
+            comprobar(!cerrado);
+            this.texto = texto;
+            this.turno = turno;
+        }
+        public void parar() { parado = true; }
+        public void cerrar() { cerrado = true; }
+    }
+
+    private static final class Voz extends Locucion {
+        Servicio actual;
+        Runnable plazo;
+        int intentos;
+        Voz(int[] avisos) { super(10, () -> avisos[0]++, () -> avisos[1]++); }
+        Servicio abrir(String paquete, boolean reintento) {
+            intentos++;
+            actual = new Servicio();
+            actual.paquete = paquete;
+            actual.reintento = reintento;
+            return actual;
+        }
+        void programar(Runnable tarea, long ms) {
+            comprobar(plazo == null && ms > 0 && ms < 20000);
+            plazo = tarea;
+        }
+        void cancelar(Runnable tarea) {
+            comprobar(tarea == plazo);
+            plazo = null;
+        }
+        void vencer() { plazo.run(); }
+    }
+
+    private static void inicioLento() {
+        int[] avisos = {0, 0};
+        Voz voz = new Voz(avisos);
+        voz.decir("inicio", true);
+        Servicio frio = voz.actual;
+        voz.vencer();
+        comprobar(frio.cerrado);
+        voz.decir("opción", true);
+        voz.vencer();
+        voz.conectado(frio, true, false);
+        comprobar(!voz.disponible() && frio.texto == null);
+        voz.conectado(voz.actual, true, false);
+        comprobar(voz.actual.reintento && "opción".equals(voz.actual.texto));
+        voz.reintentar();
+        comprobar(voz.intentos == 2);
+        String viejo = voz.actual.turno;
+        Runnable plazo = voz.plazo;
+        voz.decir("siguiente", true);
+        voz.error(viejo);
+        voz.inicio(viejo);
+        voz.fin(viejo);
+        comprobar(voz.plazo == plazo && "siguiente".equals(voz.actual.texto));
+        voz.callar();
+        voz.error(voz.actual.turno);
+        comprobar(voz.actual.parado && voz.plazo == null && avisos[0] == 0);
+    }
+
+    private static void agotamientoYReintento() {
+        int[] avisos = {0, 0};
+        Voz voz = new Voz(avisos);
+        voz.decir("ayuda", true);
+        voz.conectado(voz.actual, true, false);
+        voz.vencer(); // speak aceptado sin onStart.
+        voz.vencer();
+        voz.conectado(voz.actual, true, false);
+        comprobar("ayuda".equals(voz.actual.texto));
+        voz.inicio(voz.actual.turno);
+        voz.error(voz.actual.turno);
+        voz.error(voz.actual.turno);
+        voz.decir("volver", true);
+        comprobar(!voz.disponible() && voz.plazo == null && avisos[0] == 1 && voz.intentos == 2);
+        voz.reintentar();
+        voz.conectado(voz.actual, true, false);
+        comprobar("volver".equals(voz.actual.texto) && avisos[1] == 0);
+        voz.inicio(voz.actual.turno);
+        voz.fin(voz.actual.turno);
+        comprobar(avisos[1] == 1 && voz.plazo == null);
+        voz.decir("guardado", true);
+        voz.error(voz.actual.turno);
+        voz.cerrar();
+        comprobar(voz.plazo == null && !voz.disponible());
+    }
+
+    private static void idioma() {
+        int[] avisos = {0, 0};
+        Voz voz = new Voz(avisos);
+        voz.decir("menú", true);
+        voz.motores(voz.actual, "a", List.of("a", "b"));
+        voz.conectado(voz.actual, true, true);
+        voz.vencer();
+        comprobar("b".equals(voz.actual.paquete));
+        voz.conectado(voz.actual, false, false);
+        voz.vencer();
+        comprobar("a".equals(voz.actual.paquete));
+        voz.conectado(voz.actual, true, true);
+        voz.inicio(voz.actual.turno);
+        comprobar(avisos[0] == 1 && voz.disponible());
+        String viejo = voz.actual.turno;
+        voz.cerrar();
+        voz.decir("idioma", true);
+        voz.conectado(voz.actual, true, false);
+        voz.error(viejo);
+        voz.inicio(voz.actual.turno);
+        comprobar(avisos[1] == 1 && voz.disponible());
+    }
+
+    private static void fragmentos() {
+        Voz voz = new Voz(new int[2]);
+        voz.decir("123456789🔔", true);
+        voz.decir("fin", false);
+        voz.conectado(voz.actual, true, false);
+        comprobar("123456789".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar("🔔".equals(voz.actual.texto));
+        voz.inicio(voz.actual.turno);
+        voz.vencer(); // onStart sin onDone.
+        voz.vencer();
+        voz.conectado(voz.actual, true, false);
+        comprobar("🔔".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar("fin".equals(voz.actual.texto));
+        voz.fin(voz.actual.turno);
+        comprobar(voz.plazo == null);
+    }
+
+    private static void sinMotor() {
+        int[] avisos = {0, 0};
+        Voz voz = new Voz(avisos);
+        voz.decir("menú", true);
+        voz.conectado(voz.actual, false, false);
+        voz.vencer();
+        voz.conectado(voz.actual, false, false);
+        comprobar(avisos[0] == 1 && voz.plazo == null && !voz.disponible());
+        voz.cerrar();
+        voz.decir("volver", true);
+        Servicio anterior = voz.actual;
+        voz.cerrar();
+        voz.conectado(anterior, true, false);
+        comprobar(voz.plazo == null && anterior.texto == null && avisos[1] == 0);
+        voz.decir("menú", true);
+        voz.motores(voz.actual, "a", List.of("b", "a", "b"));
+        voz.conectado(voz.actual, true, true);
+        voz.vencer();
+        voz.conectado(voz.actual, true, false);
+        voz.inicio(voz.actual.turno);
+        comprobar("b".equals(voz.actual.paquete) && avisos[1] == 1);
+        voz.cambiarIdioma();
+        voz.decir("idioma", true);
+        voz.conectado(voz.actual, true, true);
+        voz.inicio(voz.actual.turno);
+        comprobar(avisos[0] == 2);
+    }
+
+    public static void main(String[] args) {
+        inicioLento();
+        agotamientoYReintento();
+        idioma();
+        fragmentos();
+        sinMotor();
+        System.out.println("Voz local, esperas, recuperación y descarte de respuestas tardías correctos");
+    }
+}

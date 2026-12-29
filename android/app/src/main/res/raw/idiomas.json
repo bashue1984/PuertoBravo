@@ -1,5 +1,8 @@
 {
   "es": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Seleccionado Jugar a Puerto Bravo. Desliza a la derecha o a la izquierda. Toca dos veces para elegir. Desliza hacia arriba para abrir las acciones rápidas.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "En la pantalla de inicio, mantén pulsado para recuperar los gestos con voz. Para el toque directo, abre las acciones rápidas.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "No hay voz para el juego. Instala una voz sin conexión en los ajustes de síntesis de voz de Android o usa tu lector de pantalla. Mantén pulsada la pantalla de inicio para reintentar.",
     "Language": "Idioma",
     "English": "Inglés",
     "Spanish": "Español",
@@ -22,8 +25,6 @@
     "Direct touch": "Toque directo",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Toque directo. Mantén pulsado cualquier punto de esta pantalla inicial para activar los gestos con voz.",
     "Use your screen reader to select controls.": "Usa tu lector de pantalla para elegir los controles.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Seleccionado Jugar a Puerto Bravo. Desliza a derecha o izquierda. Toca dos veces para elegir. Desliza arriba para acciones rápidas. Arrastra despacio para explorar. Mantén pulsado para toque directo.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Voz no disponible. Instala una voz sin conexión para este idioma o usa un lector de pantalla.",
     "Help and credits": "Ayuda y créditos",
     "Quick actions": "Acciones rápidas",
     "Close": "Cerrar",
@@ -121,7 +122,6 @@
     "Follow route one step": "Avanzar un paso en la ruta",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Desliza a derecha o izquierda. Toca dos veces para elegir y una para repetir. Arrastra despacio para oír una opción, levanta el dedo y toca dos veces para elegirla.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Desliza arriba para las acciones rápidas y abajo para volver. En la calle, mantén pulsado para moverte.",
-    "On the home screen, hold still for direct touch.": "En la pantalla de inicio, mantén pulsado para el toque directo.",
     "This action could not run in the Android preview. Try Back or Home.": "No se pudo ejecutar la acción. Prueba Volver o Inicio.",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Desliza para recorrer los datos. Toca dos veces para el nombre. Desliza arriba para ajustar otros datos.",
     "Choose letters, then Submit. Swipe down to cancel.": "Elige letras y pulsa Enviar. Desliza abajo para cancelar.",
@@ -244,9 +244,13 @@
     "That action is unavailable here.": "Esta acción no está disponible aquí.",
     "Unable to save. Your last action was undone. Check free space.": "No se pudo guardar. Se deshizo la última acción. Comprueba el espacio libre.",
     "The walking save could not be read. Starting at La Gaviota.": "No se pudo leer el paseo guardado. Empezamos en La Gaviota.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Elige Lugares para fijar el destino. Seguir ruta avanza un paso. La baliza suena a la izquierda para el oeste y a la derecha para el este. Visita el lugar al llegar. Gana dinero repartiendo y alquila una bicicleta en Cartera y transporte. Guardado automático."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Elige Lugares para fijar el destino. Seguir ruta avanza un paso. La baliza suena a la izquierda para el oeste y a la derecha para el este. Visita el lugar al llegar. Gana dinero repartiendo y alquila una bicicleta en Cartera y transporte. Guardado automático.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Se usa otra voz sin conexión. Instala una voz para tu idioma en los ajustes de Android."
   },
   "pt": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "Na tela inicial, mantenha pressionado para recuperar os gestos com voz. Para toque direto, abra as ações rápidas.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "A voz do jogo está indisponível. Instale uma voz offline nas configurações de síntese de voz do Android ou use o leitor de tela. Mantenha o dedo na tela inicial para tentar novamente.",
     "Language": "Idioma",
     "English": "Inglês",
     "Spanish": "Espanhol",
@@ -269,8 +273,6 @@
     "Direct touch": "Toque direto",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Toque direto. Mantenha o dedo na tela inicial para ativar gestos com voz.",
     "Use your screen reader to select controls.": "Selecione os controles com o leitor de tela.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Jogar Puerto Bravo selecionado. Deslize à direita ou à esquerda. Toque duas vezes para escolher. Deslize para cima para ações rápidas. Arraste devagar para explorar. Mantenha pressionado para toque direto.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Sem voz disponível. Instale uma voz offline para o idioma selecionado ou use um leitor de tela.",
     "Help and credits": "Ajuda e créditos",
     "Quick actions": "Ações rápidas",
     "Close": "Fechar",
@@ -368,7 +370,6 @@
     "Follow route one step": "Avançar um passo na rota",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Deslize para a direita ou esquerda. Dois toques escolhem, um repete. Arraste devagar para ouvir uma opção, levante o dedo e toque duas vezes para escolher.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Deslize para cima para ações rápidas e para baixo para voltar. Na rua, mantenha pressionado para andar.",
-    "On the home screen, hold still for direct touch.": "Na tela inicial, mantenha pressionado para toque direto.",
     "This action could not run in the Android preview. Try Back or Home.": "Não foi possível executar a ação. Tente Voltar ou Início.",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Deslize pelos dados. Toque duas vezes para o nome. Deslize para cima para outros ajustes.",
     "Choose letters, then Submit. Swipe down to cancel.": "Escolha letras e Enviar. Deslize para baixo para cancelar.",
@@ -491,9 +492,13 @@
     "That action is unavailable here.": "Ação indisponível aqui.",
     "Unable to save. Your last action was undone. Check free space.": "Erro ao salvar. A última ação foi desfeita. Verifique o espaço livre.",
     "The walking save could not be read. Starting at La Gaviota.": "Não foi possível ler o passeio salvo. Começando em La Gaviota.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Escolha Lugares para o destino. Siga a rota passo a passo. O sinal toca à esquerda para oeste e à direita para leste. Visite o local ao chegar. Ganhe dinheiro com entregas e alugue uma bicicleta em Carteira e transporte. Salvamento automático."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Escolha Lugares para o destino. Siga a rota passo a passo. O sinal toca à esquerda para oeste e à direita para leste. Visite o local ao chegar. Ganhe dinheiro com entregas e alugue uma bicicleta em Carteira e transporte. Salvamento automático.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Outra voz offline está em uso. Instale uma voz para seu idioma nas configurações do Android."
   },
   "de": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "Halte den Finger auf dem Startbildschirm, um die Gesten mit Sprachausgabe wiederherzustellen. Öffne für direkte Berührung die Schnellaktionen.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "Die Sprachausgabe des Spiels ist nicht verfügbar. Installiere in den Android-Einstellungen für die Sprachausgabe eine Offline-Stimme oder nutze deinen Bildschirmleser. Halte den Finger auf dem Startbildschirm, um es erneut zu versuchen.",
     "Language": "Sprache",
     "English": "Englisch",
     "Spanish": "Spanisch",
@@ -516,8 +521,6 @@
     "Direct touch": "Direkte Berührung",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Direkte Berührung. Halte den Finger auf dem Startbildschirm für Gesten mit Sprachausgabe.",
     "Use your screen reader to select controls.": "Wähle die Steuerelemente mit dem Screenreader aus.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Doppeltippen wählt aus. Wische nach oben für Schnellaktionen. Ziehe langsam zum Erkunden. Halte für direkte Berührung.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Keine Sprachausgabe. Installiere eine Offline-Stimme in deiner Sprache oder nutze einen Screenreader.",
     "Help and credits": "Hilfe und Mitwirkende",
     "Quick actions": "Schnellaktionen",
     "Close": "Schließen",
@@ -615,7 +618,6 @@
     "Follow route one step": "Einen Schritt der Route folgen",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Nach rechts oder links wischen. Doppeltippen zum Auswählen, einmal tippen zum Wiederholen. Langsam ziehen zum Anhören, Finger heben und doppeltippen zum Wählen.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Nach oben wischen für Schnellaktionen, nach unten für Zurück. Auf der Straße gedrückt halten zum Bewegen.",
-    "On the home screen, hold still for direct touch.": "Auf dem Startbildschirm gedrückt halten für direkte Berührung.",
     "This action could not run in the Android preview. Try Back or Home.": "Aktion fehlgeschlagen. Zurück oder Start wählen.",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Durch Angaben wischen. Doppeltippen für Namen. Nach oben wischen für Einstellungen.",
     "Choose letters, then Submit. Swipe down to cancel.": "Buchstaben wählen und Absenden drücken. Zum Abbrechen nach unten wischen.",
@@ -738,9 +740,13 @@
     "That action is unavailable here.": "Hier nicht möglich.",
     "Unable to save. Your last action was undone. Check free space.": "Speichern fehlgeschlagen. Letzte Aktion rückgängig gemacht. Speicherplatz prüfen.",
     "The walking save could not be read. Starting at La Gaviota.": "Spaziergang nicht lesbar. Start in La Gaviota.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Wähle unter Orte ein Ziel. Folge der Route schrittweise. Links ertönt das Signal für Westen, rechts für Osten. Besuche den Ort bei Ankunft. Verdiene Geld mit Kurieraufträgen und miete ein Fahrrad unter Geld und Verkehr. Automatisches Speichern."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Wähle unter Orte ein Ziel. Folge der Route schrittweise. Links ertönt das Signal für Westen, rechts für Osten. Besuche den Ort bei Ankunft. Verdiene Geld mit Kurieraufträgen und miete ein Fahrrad unter Geld und Verkehr. Automatisches Speichern.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Eine andere Offline-Stimme ist aktiv. Installiere in den Android-Einstellungen eine Stimme für deine Sprache."
   },
   "pl": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "Przytrzymaj palec na ekranie startowym, aby przywrócić gesty z mową. Tryb dotyku bezpośredniego znajdziesz w szybkich akcjach.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "Głos gry jest niedostępny. Zainstaluj głos offline w ustawieniach syntezy mowy systemu Android lub użyj czytnika ekranu. Przytrzymaj palec na ekranie startowym, aby spróbować ponownie.",
     "Language": "Język",
     "English": "Angielski",
     "Spanish": "Hiszpański",
@@ -763,8 +769,6 @@
     "Direct touch": "Dotyk bezpośredni",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Dotyk bezpośredni. Przytrzymaj palec na ekranie startowym, by włączyć gesty z mową.",
     "Use your screen reader to select controls.": "Wybierz elementy czytnikiem ekranu.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Wybrano Graj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę do szybkich akcji. Powoli przeciągnij, aby zbadać ekran. Przytrzymaj, aby włączyć dotyk bezpośredni.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Mowa niedostępna. Zainstaluj głos offline w wybranym języku lub użyj czytnika ekranu.",
     "Help and credits": "Pomoc i twórcy",
     "Quick actions": "Szybkie akcje",
     "Close": "Zamknij",
@@ -862,7 +866,6 @@
     "Follow route one step": "Zrób krok wzdłuż trasy",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać, raz, aby powtórzyć. Przeciągaj powoli, aby usłyszeć opcję. Unieś palec i stuknij dwa razy, aby ją wybrać.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Przesuń w górę do szybkich akcji lub w dół, aby wrócić. Na ulicy przytrzymaj palec, aby się ruszyć.",
-    "On the home screen, hold still for direct touch.": "Na ekranie głównym przytrzymaj, aby włączyć dotyk bezpośredni.",
     "This action could not run in the Android preview. Try Back or Home.": "Nie udało się wykonać akcji. Wybierz Wstecz lub ekran główny.",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Przesuwaj między polami. Stuknij dwa razy, aby wpisać imię. Przesuń w górę do innych ustawień.",
     "Choose letters, then Submit. Swipe down to cancel.": "Wybierz litery i Wyślij. Przesuń w dół, aby anulować.",
@@ -985,9 +988,13 @@
     "That action is unavailable here.": "Ta akcja jest tu niedostępna.",
     "Unable to save. Your last action was undone. Check free space.": "Błąd zapisu. Cofnięto ostatnią akcję. Sprawdź wolne miejsce.",
     "The walking save could not be read. Starting at La Gaviota.": "Nie udało się wczytać spaceru. Start w La Gaviota.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Wybierz cel w Miejscach. Idź trasą krok po kroku. Sygnał po lewej oznacza zachód, po prawej wschód. Odwiedź miejsce po dotarciu. Zarabiaj na dostawach i wypożycz rower w Portfel i transport. Zapis automatyczny."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Wybierz cel w Miejscach. Idź trasą krok po kroku. Sygnał po lewej oznacza zachód, po prawej wschód. Odwiedź miejsce po dotarciu. Zarabiaj na dostawach i wypożycz rower w Portfel i transport. Zapis automatyczny.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Używany jest inny głos offline. Zainstaluj głos dla swojego języka w ustawieniach Androida."
   },
   "ru": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "Удерживайте палец на главном экране, чтобы вернуть жесты с озвучиванием. Прямое касание доступно в быстрых действиях.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "Голос игры недоступен. Установите автономный голос в настройках синтеза речи Андроид или включите программу чтения с экрана. Удерживайте палец на главном экране, чтобы повторить попытку.",
     "Language": "Язык",
     "English": "Английский",
     "Spanish": "Испанский",
@@ -1010,8 +1017,6 @@
     "Direct touch": "Прямое касание",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Прямое касание. Удерживайте палец на главном экране, чтобы включить жесты с озвучкой.",
     "Use your screen reader to select controls.": "Выбирайте элементы с помощью экранного диктора.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Выбрано «Играть в Puerto Bravo». Смахните вправо или влево, дважды коснитесь для выбора. Смахните вверх для быстрых действий. Медленно ведите пальцем для обзора. Удерживайте для прямого касания.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Нет озвучки. Установите автономный голос для выбранного языка или включите экранный диктор.",
     "Help and credits": "Справка и авторы",
     "Quick actions": "Быстрые действия",
     "Close": "Закрыть",
@@ -1109,7 +1114,6 @@
     "Follow route one step": "Шаг по маршруту",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Проведите вправо или влево. Два касания выбирают, одно повторяет. Медленно ведите пальцем для прослушивания. Поднимите палец и коснитесь дважды для выбора.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Смахните вверх для быстрых действий, вниз для возврата. На улице удерживайте для передвижения.",
-    "On the home screen, hold still for direct touch.": "На главном экране удерживайте для прямого касания.",
     "This action could not run in the Android preview. Try Back or Home.": "Не удалось выполнить действие. Нажмите «Назад» или «Домой».",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Листайте поля. Дважды коснитесь для ввода имени. Смахните вверх для других настроек.",
     "Choose letters, then Submit. Swipe down to cancel.": "Выберите буквы и «Отправить». Смахните вниз для отмены.",
@@ -1232,9 +1236,13 @@
     "That action is unavailable here.": "Здесь это недоступно.",
     "Unable to save. Your last action was undone. Check free space.": "Не удалось сохранить. Последнее действие отменено. Проверьте свободное место.",
     "The walking save could not be read. Starting at La Gaviota.": "Не удалось прочитать прогулку. Старт в Ла Гавиота.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Выберите цель в разделе «Места». Следуйте по маршруту шаг за шагом. Маяк слева указывает на запад, справа на восток. Посетите место по прибытии. Заработайте доставкой и возьмите велосипед в разделе «Кошелёк и транспорт». Сохранение автоматическое."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Выберите цель в разделе «Места». Следуйте по маршруту шаг за шагом. Маяк слева указывает на запад, справа на восток. Посетите место по прибытии. Заработайте доставкой и возьмите велосипед в разделе «Кошелёк и транспорт». Сохранение автоматическое.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Используется другой автономный голос. Установите голос для вашего языка в настройках Android."
   },
   "vi": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "Trên màn hình chính, chạm và giữ để khôi phục cử chỉ có giọng nói. Để chạm trực tiếp, mở tác vụ nhanh.",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "Giọng nói của trò chơi không khả dụng. Hãy cài giọng ngoại tuyến trong phần cài đặt chuyển văn bản thành giọng nói của Android hoặc dùng trình đọc màn hình. Chạm và giữ trên màn hình chính để thử lại.",
     "Language": "Ngôn ngữ",
     "English": "Tiếng Anh",
     "Spanish": "Tiếng Tây Ban Nha",
@@ -1257,8 +1265,6 @@
     "Direct touch": "Chạm trực tiếp",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "Chạm trực tiếp. Nhấn giữ trên màn hình chính để bật cử chỉ có giọng nói.",
     "Use your screen reader to select controls.": "Dùng trình đọc màn hình để chọn nút.",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "Đã chọn Chơi Puerto Bravo. Vuốt phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở thao tác nhanh. Kéo chậm để khám phá. Nhấn giữ để chạm trực tiếp.",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "Không có giọng đọc. Cài giọng ngoại tuyến cho ngôn ngữ đã chọn hoặc dùng trình đọc màn hình.",
     "Help and credits": "Trợ giúp và tác giả",
     "Quick actions": "Thao tác nhanh",
     "Close": "Đóng",
@@ -1356,7 +1362,6 @@
     "Follow route one step": "Đi một bước theo lộ trình",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "Vuốt phải hoặc trái. Chạm hai lần để chọn, một lần để nhắc lại. Kéo chậm để nghe mục, nhấc tay rồi chạm hai lần để chọn.",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "Vuốt lên để mở thao tác nhanh, xuống để quay lại. Ngoài phố, nhấn giữ để di chuyển.",
-    "On the home screen, hold still for direct touch.": "Ở màn hình chính, nhấn giữ để chạm trực tiếp.",
     "This action could not run in the Android preview. Try Back or Home.": "Không thể thực hiện thao tác. Hãy thử Quay lại hoặc Trang chủ.",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "Vuốt để chuyển mục. Chạm hai lần để nhập tên. Vuốt lên để chỉnh mục khác.",
     "Choose letters, then Submit. Swipe down to cancel.": "Chọn chữ rồi Gửi. Vuốt xuống để hủy.",
@@ -1479,9 +1484,13 @@
     "That action is unavailable here.": "Không thể làm vậy tại đây.",
     "Unable to save. Your last action was undone. Check free space.": "Không thể lưu. Đã hoàn tác bước cuối. Kiểm tra dung lượng trống.",
     "The walking save could not be read. Starting at La Gaviota.": "Không đọc được chuyến đi đã lưu. Bắt đầu tại La Gaviota.",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Chọn Địa điểm để đặt đích. Đi theo lộ trình từng bước. Tín hiệu bên trái chỉ tây, bên phải chỉ đông. Ghé thăm khi đến. Kiếm tiền từ giao hàng và thuê xe trong Ví và phương tiện. Tự động lưu."
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "Chọn Địa điểm để đặt đích. Đi theo lộ trình từng bước. Tín hiệu bên trái chỉ tây, bên phải chỉ đông. Ghé thăm khi đến. Kiếm tiền từ giao hàng và thuê xe trong Ví và phương tiện. Tự động lưu.",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "Đang dùng giọng ngoại tuyến khác. Hãy cài giọng cho ngôn ngữ của bạn trong phần cài đặt Android."
   },
   "zh": {
+    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
+    "On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.": "在主屏幕上长按可恢复语音手势。如需直接触摸，请打开快捷操作。",
+    "Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.": "游戏语音不可用。请在安卓系统的文字转语音设置中安装离线语音包，或使用屏幕阅读器。长按游戏主屏幕即可重试。",
     "Language": "语言",
     "English": "英语",
     "Spanish": "西班牙语",
@@ -1504,8 +1513,6 @@
     "Direct touch": "直接触摸",
     "Direct touch. Hold anywhere on this home screen for spoken gestures.": "直接触摸。在主页任意位置长按即可启用语音手势。",
     "Use your screen reader to select controls.": "请使用屏幕阅读器选择控件。",
-    "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.": "已选择游玩波多布拉沃。左右轻扫浏览，双击选择。上扫打开快捷操作，缓慢拖动探索，长按切换为直接触摸。",
-    "Speech unavailable. Install an offline voice for the selected language, or use a screen reader.": "语音不可用。请安装所选语言的离线语音包，或使用屏幕阅读器。",
     "Help and credits": "帮助与鸣谢",
     "Quick actions": "快捷操作",
     "Close": "关闭",
@@ -1603,7 +1610,6 @@
     "Follow route one step": "沿路线前进一步",
     "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.": "左右滑动浏览。轻点两下选择，轻点一下重复。慢慢拖动以听取选项，抬起手指后轻点两下选择。",
     "Swipe up for quick actions and down to go back. On the street, hold still for movement.": "上滑打开快捷操作，下滑返回。在街上长按进入移动模式。",
-    "On the home screen, hold still for direct touch.": "在主屏幕上长按启用直接触摸。",
     "This action could not run in the Android preview. Try Back or Home.": "无法执行此操作。请尝试返回或主页。",
     "Swipe between details. Double tap for a name. Swipe up to adjust other settings.": "滑动浏览详情，轻点两下输入姓名，上滑调整其他设置。",
     "Choose letters, then Submit. Swipe down to cancel.": "选择字母后提交。下滑取消。",
@@ -1726,6 +1732,7 @@
     "That action is unavailable here.": "这里无法执行此操作。",
     "Unable to save. Your last action was undone. Check free space.": "保存失败。已撤销上一步。请检查可用空间。",
     "The walking save could not be read. Starting at La Gaviota.": "无法读取步行存档。从 La Gaviota 开始。",
-    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "在地点中选择目的地。逐步沿路线前进。信标左声道表示西，右声道表示东。抵达后可访问该地。通过快递工作赚钱，在钱包与交通中租车。自动保存。"
+    "Choose Places for a destination. Follow route walks one step. The beacon sounds left for west and right for east. Visit a place on arrival. Earn money with Courier jobs and hire a bicycle in Wallet and transport. The walk saves automatically.": "在地点中选择目的地。逐步沿路线前进。信标左声道表示西，右声道表示东。抵达后可访问该地。通过快递工作赚钱，在钱包与交通中租车。自动保存。",
+    "Using a different offline voice. Install a voice for your language in Android settings.": "正在使用其他离线语音。请在安卓设置中安装对应语言的语音包。"
   }
 }

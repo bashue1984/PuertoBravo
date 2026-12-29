@@ -41,12 +41,19 @@ public final class PuertoBravo extends Activity {
     private AlertDialog ventana;
     private Gestos gestos;
     private boolean directo, falloVoz;
+    private final AyudaVoz ayudaVoz=new AyudaVoz();
     private static boolean historiaAbierta;
     private TextView guia;
     private Button usarGestos;
     private final TecladoFisico tecladoFisico = new TecladoFisico(this::presentarControles, this::soltar);
     private long protegerHasta;
-    private final AccessibilityManager.TouchExplorationStateChangeListener ruta = valor -> cambiarRuta();
+    private final AccessibilityManager.TouchExplorationStateChangeListener ruta = valor -> {
+        if(!valor && directo){
+            directo=false;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("directo8",false).apply();
+        }
+        cambiarRuta();
+    };
 
     boolean enPortada(){return modo.isEmpty();}
     boolean usaGestos(){return !directo && !explora();}
@@ -76,37 +83,52 @@ public final class PuertoBravo extends Activity {
     private String ayudaGestos(){
         return Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.")+" " +
             Idioma.t("Swipe up for quick actions and down to go back. On the street, hold still for movement.")+" " +
-            Idioma.t("On the home screen, hold still for direct touch.") + " " + Idioma.t("Two fingers: swipe to move, tap to interact.") +
+            Idioma.t("On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.") + " " + Idioma.t("Two fingers: swipe to move, tap to interact.") +
             " " + Idioma.t("Drag to steer. Lift to stop pressing the controls.");
     }
     private String indicaciones(){
         if(explora())return Idioma.t("Use your screen reader to select controls.");
         if(directo)return Idioma.t("Direct touch. Hold anywhere on this home screen for spoken gestures.");
-        return Idioma.t("Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.");
+        return Idioma.t("Spoken gestures.")+" "+Idioma.t("Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.");
     }
     private void sinVoz(){
         falloVoz=true;
-        if(!explora()){
-            sonido.efecto("error",.6f,0,1);
+        if(activo && !explora()){
+            if(!sonido.disponibles())ayudaVoz.reproducir(this);
             if(guia!=null)guia.setText(avisoVoz());
             Toast.makeText(this,avisoVoz(),Toast.LENGTH_LONG).show();
         }
     }
+    private void vozRecuperada(){
+        ayudaVoz.parar();
+        falloVoz=false;
+        actualizarGuia();
+    }
     private String avisoVoz(){
-        return Idioma.t("Speech unavailable. Install an offline voice for the selected language, or use a screen reader.");
+        if(sonido.disponibles())return Idioma.t("Using a different offline voice. Install a voice for your language in Android settings.");
+        return Idioma.t("Game speech is unavailable. Install an offline voice in Android text to speech settings, or use your screen reader. Hold one finger on the home screen to retry.");
     }
     private void actualizarGuia(){
         if(guia!=null)guia.setText(falloVoz && !explora()?avisoVoz():indicaciones());
     }
-    void cambiarToque(){
+    // Mantener pulsado siempre recupera la voz, aunque ya se estuviera en este modo.
+    void recuperarGestos(){
+        if(explora() || !enPortada() || panel)return;
+        sonido.efecto("aceptar",.45f,0,1);
+        elegirToque(false);
+    }
+    private void elegirToque(boolean botones){
         if(explora() || !enPortada())return;
-        directo=!directo;
-        getPreferences(MODE_PRIVATE).edit().putBoolean("directo5",directo).apply();
+        directo=botones;
+        getPreferences(MODE_PRIVATE).edit().putBoolean("directo8",directo).apply();
         cambiarRuta();
     }
     private void cambiarRuta(){
         ui.removeCallbacks(restaurar);
-        sonido.callar();
+        ayudaVoz.parar();
+        // No cortar el arranque del sintetizador si se repite el gesto.
+        if(explora())sonido.callar();
+        else sonido.reintentarVoz();
         gestos.suspender();
         if(entrada!=null){
             entrada.setShowSoftInputOnFocus(!usaGestos());
@@ -160,7 +182,7 @@ public final class PuertoBravo extends Activity {
         MotionEvent cancelar=MotionEvent.obtain(ahora,ahora,MotionEvent.ACTION_CANCEL,toqueX,toqueY,0);
         super.dispatchTouchEvent(cancelar);
         cancelar.recycle();
-        cambiarToque();
+        recuperarGestos();
     };
     @Override public boolean dispatchTouchEvent(MotionEvent e){
         if(gestos!=null && usaGestos())return gestos.procesar(e);
@@ -215,7 +237,7 @@ public final class PuertoBravo extends Activity {
             accionRapida(lista,Idioma.t("Home"),this::inicio);
         }
         accionRapida(lista,Idioma.t("Gesture help"),this::instrucciones);
-        if(enPortada())accionRapida(lista,Idioma.t("Direct touch"),this::cambiarToque);
+        if(enPortada())accionRapida(lista,Idioma.t("Direct touch"),()->elegirToque(true));
         ScrollView scroll=new ScrollView(this);
         scroll.addView(lista);
         mostrarPanel(Idioma.t("Quick actions"),scroll);
@@ -241,9 +263,9 @@ public final class PuertoBravo extends Activity {
         lector=(AccessibilityManager)getSystemService(ACCESSIBILITY_SERVICE);
         c=new Controles(this);
         // Una selección de toque directo en las vistas previas antiguas no debe silenciar los gestos al actualizar.
-        directo=getPreferences(MODE_PRIVATE).getBoolean("directo5",false);
+        directo=getPreferences(MODE_PRIVATE).getBoolean("directo8",false);
         gestos=new Gestos(this,c);
-        sonido=new Sonido(this,this::sinVoz);
+        sonido=new Sonido(this,this::sinVoz,this::vozRecuperada);
         raiz=c.caja(false);
         raiz.setGravity(Gravity.TOP);
         raiz.setBackgroundColor(FONDO);
@@ -284,7 +306,7 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 7",13,MENTA,true);
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 8",13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
@@ -297,7 +319,7 @@ public final class PuertoBravo extends Activity {
         guia=c.texto("",16,MENTA,false);
         actualizarGuia();
         c.poner(zona,guia,8);
-        usarGestos=c.accion(zona,Idioma.t("Use spoken gestures"),this::cambiarToque);
+        usarGestos=c.accion(zona,Idioma.t("Use spoken gestures"),this::recuperarGestos);
         c.poner(zona,c.boton(Idioma.t("Play Puerto Bravo"),SOL,()->abrir("original")),20);
         c.poner(zona,c.texto(Idioma.t("Start or load the original offline story. Experimental."),16,SUAVE,false),7);
         c.poner(zona,c.boton(Idioma.t("Guided city walk"),MENTA,()->abrir("paseo")),18);
@@ -336,6 +358,7 @@ public final class PuertoBravo extends Activity {
         getPreferences(MODE_PRIVATE).edit().putString("idioma",Idioma.codigo()).apply();
         historiaAbierta=false;
         falloVoz=false;
+        ayudaVoz.parar();
         sonido.cambiarIdioma();
         inicio();
     }
@@ -715,6 +738,7 @@ public final class PuertoBravo extends Activity {
     }
     @Override protected void onPause(){
         ui.removeCallbacks(restaurar);
+        ayudaVoz.parar();
         tecladoFisico.detener();
         activo=false;gestos.suspender();ui.removeCallbacks(pulso);soltar();
         if(modo.equals("original"))enviar("pausa");
@@ -737,6 +761,7 @@ public final class PuertoBravo extends Activity {
         gestos.suspender();
         ui.removeCallbacksAndMessages(null);
         if(ventana!=null)cerrarPanel();
+        ayudaVoz.parar();
         sonido.cerrar();
         super.onDestroy();
     }

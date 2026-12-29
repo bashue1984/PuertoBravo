@@ -235,24 +235,71 @@ def probar_gestos():
     buscar(foco="Play Puerto Bravo")
     paso("Gesture story menu, character selection, Quick actions, Keys and Back")
 
-    mantener()
-    buscar("Direct touch. Hold anywhere", gestos=True)
-    mantener()
+    def botones():
+        # El toque directo solo se elige de forma explícita.
+        deslizar_dedo(0, -1)
+        buscar("Quick actions", foco="Repeat message", compacto=True)
+        deslizar_dedo(1, 0)
+        buscar(foco="Gesture help")
+        deslizar_dedo(1, 0)
+        buscar(foco="Direct touch")
+        doble()
+        buscar("Direct touch. Hold anywhere", gestos=True)
+
+    # En un emulador sin sintetizador también se comprueba el modo de gestos.
+    voz = "Speech synthesis started"
+    def arranques():
+        return adb("logcat", "-d", "-s", "PuertoBravo:I").count(voz)
+
+    def comprobar_voz(antes):
+        if not antes:
+            return
+        fin = time.monotonic() + 10
+        while arranques() <= antes:
+            if time.monotonic() > fin:
+                raise AssertionError("No speech start after gesture")
+            time.sleep(.25)
+
+    botones()
+    for _ in range(2):
+        antes = arranques()
+        mantener()
+        buscar(foco="Play Puerto Bravo", compacto=True)
+        comprobar_voz(antes)
+        antes = arranques()
+        deslizar_dedo(1, 0)
+        buscar(foco="Guided city walk")
+        comprobar_voz(antes)
+    paso("Holding restores spoken gestures and repeated holds keep them enabled")
+    botones()
+    tocar("Use spoken gestures")
     buscar(foco="Play Puerto Bravo")
-    paso("Long press restores spoken gestures from direct touch")
+    paso("Direct touch remains available by choice and the shortcut restores gestures")
     # Los recorridos siguientes usan el modo de toque directo incluso al reiniciar.
-    mantener()
-    buscar("Direct touch. Hold anywhere", gestos=True)
+    botones()
 
 
 def paseo():
     tocar("Guided city walk")
     buscar("Go west for 10 metres", segundos=60)
-    tocar("West")
+    # Un teclado alfabético conectado sustituye la cruceta incluso en algunos emuladores.
+    try:
+        posicion = buscar(boton="West", segundos=7)
+    except AssertionError as fallo:
+        if "Missing West." not in str(fallo):
+            raise
+        posicion = None
+    if posicion:
+        adb("shell", "input", "tap", *posicion)
+    else:
+        tecla("DPAD_LEFT")
     buscar("Go west for 7 metres")
     tocar("Status")
     buscar("Go west for 7 metres", "Deliveries completed, 0")
-    tocar("East")
+    if posicion:
+        tocar("East")
+    else:
+        tecla("DPAD_RIGHT")
     buscar("Go west for 10 metres")
     paso("Guided walk moved west and east with matching spoken status text")
     tocar("Courier jobs")
