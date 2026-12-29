@@ -128,6 +128,9 @@ def _leche(app, pygame, recibo, comprobar, elegir, nativas):
     sin_transferir = (p.j.dinero, p.j.encima, p.j.reparto_leche.datos) == cuentas
     nativas["_al_juego"](app, pygame)
     app.inyectar(pygame.K_f)
+    if p.cfg["menu_bajar_vehiculo"]:
+        # La furgoneta debe quedar en la calle con el reparto todavía activo.
+        elegir(app, pygame, "No")
     _comprobar(recibo, comprobar, "milk_native_vehicle_cargo", {
         "subida_con_f": subio,
         "movimiento_nativo": movio,
