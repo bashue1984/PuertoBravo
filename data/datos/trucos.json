@@ -228,6 +228,14 @@
       "ayuda": "Recibes las armas que te falten, cargadas y con munición. Se añaden todas las mejoras compatibles a las nuevas y a las que ya tienes, sin cambiar su munición ni tu selección. En solitario también se incluye el equipo especial registrado, sin activar otros trucos. Abre I y elige Armas."
     },
     {
+      "id": "todos_hechizos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Todos los hechizos",
+      "ayuda": "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión."
+    },
+    {
       "id": "llenar_municion",
       "categoria": "dinero",
       "tipo": "accion",

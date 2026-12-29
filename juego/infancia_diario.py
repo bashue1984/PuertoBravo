@@ -2,6 +2,8 @@
 import copy
 import math
 
+from . import espiritu_estado as E
+
 
 CLAVE = "diario_elecciones"
 CONTADORES = ("asistencias", "tareas", "faltas", "avisos")
@@ -98,3 +100,39 @@ def entradas(datos, persona):
     claves = sorted((k for k in dias if isinstance(k, str) and k.isdecimal()), key=int)
     return [dict(copy.deepcopy(fila), persona=persona) for k in claves
             if isinstance(dias[k], list) for fila in dias[k] if isinstance(fila, dict)]
+
+
+def personal(datos, persona):
+    """El diario y los contadores conservan al titular que los obtuvo."""
+    titular = datos.get("expediente_persona", persona)
+    return {"persona": persona, "filas": entradas(datos, persona),
+            "totales": {k: datos[k] for k in CONTADORES if k in datos and titular == persona}}
+
+
+def compartida(p):
+    """Una vista de la infancia de la partida, sin copiar el estado del prólogo a otro cuerpo."""
+    cuerpo = (p.j.ciclo_vida or {}).get("jugador") or {}
+    ident = cuerpo.get("id", "")
+    actual = personal(p.j.infancia.datos, ident)
+    vidas = E.datos(p).get("vidas") if E.local(p) else None
+    if not isinstance(vidas, dict):
+        return actual
+    # El primer relevo archiva la infancia. Los siguientes no la sustituyen
+    # ni suman otra vez sus contadores, aunque el jugador vuelva al protagonista.
+    for titular, vida in vidas.items():
+        if not isinstance(vida, dict) or not isinstance(vida.get("cuerpo"), dict):
+            continue
+        ficha = vida.get("expediente")
+        if (not titular or vida["cuerpo"].get("id") != titular or not isinstance(ficha, dict)
+                or ficha.get("persona") != titular):
+            continue
+        if titular == ident and (actual["filas"] or actual["totales"]):
+            return actual
+        filas, totales = ficha.get("filas", []), ficha.get("totales", {})
+        if not isinstance(filas, list) or not isinstance(totales, dict):
+            continue
+        propias = [f for f in filas if isinstance(f, dict) and f.get("persona") == titular]
+        cuentas = {k: totales[k] for k in CONTADORES if type(totales.get(k)) is int}
+        if propias or cuentas:
+            return {"persona": titular, "filas": copy.deepcopy(propias), "totales": cuentas}
+    return actual

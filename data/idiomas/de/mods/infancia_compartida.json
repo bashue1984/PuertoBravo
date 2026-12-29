@@ -1,0 +1,33 @@
+{
+  "textos": {
+    "Infancia compartida": "Gemeinsame Kindheit",
+    "Expediente personal": "Persönliche Bilanz",
+    "Lees la infancia compartida de esta partida. Consultarla no repite actividades ni concede premios.": "Hier liest du die gemeinsame Kindheitsgeschichte dieses Spielstands. Beim Lesen werden keine Aktivitäten wiederholt oder Belohnungen vergeben.",
+    "Expediente de tu infancia": "Deine Kindheitsakte",
+    "Consulta tu escolaridad, resultados reales y vivencias infantiles. Es un registro personal de solo lectura, separado de los logros del juego. Si quedan deberes correctivos, una opción aparte permite resolverlos sin cambiar calificaciones, conceder premios ni adelantar el reloj.": "Hier kannst du deine Schulzeit, deine tatsächlichen Ergebnisse und deine Kindheitserlebnisse nachlesen. Diese persönliche Akte ist schreibgeschützt und von den Spielerfolgen getrennt. Noch offene Korrekturaufgaben kannst du über eine eigene Option erledigen. Dabei bleiben deine Noten gleich, du bekommst keine Belohnung und die Zeit läuft nicht weiter.",
+    "Actividad: {id}": "Aktivität: {id}",
+    "actividad completada": "Aktivität abgeschlossen",
+    "práctica tras una respuesta incorrecta": "Übung nach einer falschen Antwort",
+    "práctica repetida sin otro premio": "Übung ohne weitere Belohnung wiederholt",
+    "Resultado no registrado": "Kein Ergebnis erfasst",
+    "Evaluación real: respuestas correctas, {n} de {n}.": "Tatsächliches Ergebnis: {n} von {n} Antworten richtig.",
+    "Evaluación real: ninguna respuesta correcta de {n}; cuenta como práctica.": "Tatsächliches Ergebnis: Keine der {n} Antworten war richtig. Das zählt als Übung.",
+    "No se registró una calificación.": "Es wurde keine Note erfasst.",
+    "Día {dia}, edad {edad}: {actividad}. {resultado}; {n} veces, {minutos} minutos en total.": "Tag {dia}, Alter {edad}: {actividad}. {resultado}. Anzahl: {n}, insgesamt {minutos} Minuten.",
+    "Asistencias registradas: {asistencias}; tareas: {tareas}; faltas: {faltas}; avisos: {avisos}.": "Anwesenheitstage: {asistencias}, Hausaufgaben: {tareas}, Fehltage: {faltas}, Verwarnungen: {avisos}.",
+    "No se guardó un desglose de asistencia para esta entrada.": "Für diesen Eintrag wurden keine Einzelheiten zur Anwesenheit gespeichert.",
+    "Última finalización: día {dia}, edad {edad}. Leer esta entrada no repite la actividad.": "Zuletzt abgeschlossen an Tag {dia}, Alter {edad}. Beim Lesen dieses Eintrags wird die Aktivität nicht wiederholt.",
+    "Totales guardados: {asistencias} días de asistencia, {tareas} tareas, {faltas} faltas y {avisos} avisos.": "Insgesamt gespeichert: {asistencias} Anwesenheitstage, {tareas} Hausaufgaben, {faltas} Fehltage und {avisos} Verwarnungen.",
+    "No hay entradas registradas para este apartado.": "In diesem Abschnitt gibt es keine Einträge.",
+    "Las partidas antiguas pueden conservar totales, pero no notas ni elecciones diarias. No se reconstruyen hechos que no se guardaron.": "In älteren Spielständen sind manchmal nur die Gesamtzahlen gespeichert. Noten und tägliche Entscheidungen können fehlen. Was nicht gespeichert wurde, wird nicht nachträglich ergänzt.",
+    "Escolaridad y resultados": "Schulzeit und Ergebnisse",
+    "Cuenta de tu infancia": "Erlebnisse aus deiner Kindheit",
+    "Solo lectura. Flechas para recorrer las entradas, Intro para volver a oírlas y F1 para sus resultados y asistencia.": "Nur zum Lesen. Mit den Pfeiltasten blätterst du durch die Einträge. Mit der Eingabetaste hörst du den Eintrag erneut, mit F1 die Ergebnisse und Angaben zur Anwesenheit.",
+    "Estos son los totales nativos, que pueden incluir años anteriores al diario. No equivalen a calificaciones ni reconstruyen entradas antiguas.": "Diese Gesamtzahlen stammen aus dem Spiel und können auch Jahre vor Beginn des Tagebuchs umfassen. Sie geben keine Noten an und stellen keine früheren Einträge wieder her.",
+    "Lee las clases en el centro o en casa, los deberes, las ausencias y los avisos. Las lecciones nativas no asignan notas numéricas; solo se muestra una evaluación si hubo una pregunta real.": "Hier kannst du Unterricht in der Schule oder zu Hause, Hausaufgaben, Fehlzeiten und Verwarnungen nachlesen. Im regulären Unterricht gibt es keine Zahlennoten. Eine Auswertung erscheint nur, wenn tatsächlich eine Frage gestellt wurde.",
+    "Lee las elecciones registradas de escuela, casa, parques, juegos y amistades. La alimentación rutinaria, el descanso y los avances automáticos no llenan el diario.": "Hier findest du deine Entscheidungen in der Schule, zu Hause, im Park, beim Spielen und im Umgang mit Freunden. Gewöhnliche Mahlzeiten, Ruhepausen und automatische Zeitsprünge werden nicht im Tagebuch erfasst.",
+    "Expediente anterior: {nombre}, día {dia}": "Frühere Akte: {nombre}, Tag {dia}",
+    "Hechos guardados de un cuerpo anterior, atribuidos a quien los vivió. No se inventan notas ni actividades.": "Die gespeicherten Erlebnisse aus einem früheren Körper bleiben der Person zugeordnet, die sie erlebt hat. Es werden keine Noten oder Aktivitäten erfunden.",
+    "Sin paso.": "Der Weg ist versperrt."
+  }
+}

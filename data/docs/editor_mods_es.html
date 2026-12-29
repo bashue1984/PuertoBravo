@@ -19,6 +19,7 @@ li { margin-bottom: .3em; }
 <section id="community-next-movement-data">
 <h2>En desarrollo. Grimorio</h2>
 <p>En <code>data/datos/historica.json</code>, edita <code>hechizos</code>. Conserva los identificadores <code>magia_sutura</code>, <code>magia_paso</code> y <code>magia_rayo</code>. Su <code>fuerza</code> determina la salud recuperada, los metros recorridos o el daño, respectivamente. Indica <code>coste</code> en puntos de concentración, <code>cadencia</code> en segundos y <code>alcance</code> del rayo en metros. Usa enteros entre 1 y 100. Mantén los sitios de las inscripciones en <code>lugares</code>. El aprendizaje se hace en el grimorio.</p>
+<p>En <code>data/datos/trucos.json</code>, <code>todos_hechizos</code> es un interruptor sin conexión. Da acceso temporal a los hechizos y a las prácticas con la maestra. La demostración consume el <code>coste</code> de cada hechizo salvo con la concentración infinita.</p>
 
 <h2>En desarrollo: ritmos del movimiento</h2>
 <p>La sección <code>ajuste_movimiento</code> de <code>data/datos/movimiento.json</code> contiene un registro <code>general</code>. La natación usa <code>nado_aceleracion</code>, <code>nado_freno</code> y <code>nado_inercia</code>; el vuelo personal usa <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> y <code>vuelo_inercia</code>. Son aceleración, frenada al pulsar la dirección opuesta y desaceleración al soltar, en metros por segundo al cuadrado. Los vehículos conservan los valores del modelo y de sus mejoras.</p>

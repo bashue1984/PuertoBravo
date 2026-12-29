@@ -1,9 +1,12 @@
 """Menú de conversación con una persona de la calle, conocidos y opciones del modo IA."""
+import math
+
 from .i18n import tr
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
-from . import aspecto_gente, conocidos_mas, encuentros_viaje, prensa_trayectoria, tiempo_juntos
+from . import aspecto_gente, conocidos_mas, encuentros_viaje, equipo_especial, espiritu_estado, justicia_npc
+from . import hablar_vehiculos as HV, prensa_trayectoria, tiempo_juntos, ventanillas
 
 
 def conversar(p, q):
@@ -58,18 +61,55 @@ def conversar(p, q):
                                ayuda=tr("Escribe con tus palabras: saludar, preguntar por un sitio, contar algo, hacer un cumplido. ") +
                                      (tr("Con el modo IA, contesta con libertad.") if p.ia_disponible() else tr("El juego entiende la intención de lo que escribes."))))
 
-    def ligar():
-        app.decir(p.ligar(q), True)
+    # J también se abre por la ventanilla o desde un recinto que devuelve a
+    # los ocupantes a sus posiciones exteriores mientras se lee el menú.
+    jugador, mundo, mio = p.j, p.mundo, p.j.veh
+    escena = getattr(p, "_combate_interior", None)
+    veh = next((v for v in p.vehiculos if q in HV._ocupantes(v)), None) if not escena else None
 
-    def interes():
-        app.decir(p.mostrar_interes(q), True)
+    def adultos():
+        return (familia_cuidados.romance_permitido(p, q)
+                and all(isinstance(n, (int, float)) and math.isfinite(n) and n >= 18
+                        for n in (f.get("edad"), getattr(q, "edad", 18))))
+
+    def vigente():
+        if (not app.pila or app.pila[-1] is not menu or not espiritu_estado.local(p) or p.j is not jugador
+                or p.transicion or jugador.salud <= 0 or equipo_especial.incapacitado(p, jugador)
+                or getattr(p, "_combate_interior", None) is not escena or getattr(q, "ficha", None) is not f
+                or not adultos() or f.get("ofendido") or q.estado in ("huye", "ataca") or justicia_npc.sometido(p, q)
+                or any(getattr(q, k, None) for k in ("rehen", "reducido", "dormido", "inconsciente", "ko", "t_gas"))):
+            return False
+        if escena:
+            if (escena.terminada or escena not in app.pila or not escena.control_valido()
+                    or q not in escena.posiciones or q not in escena.gente and q not in escena.visitantes):
+                return False
+            with escena.contexto():
+                return HV._disponible(p, q, getattr(escena, "vehiculo", None)) and q.dist(*p.pos()) < HV.AL_LADO_HABLAR
+        if p.mundo is not mundo or jugador.veh is not mio or not HV._disponible(p, q, veh):
+            return False
+        if veh:
+            return (veh in p.vehiculos and q in HV._ocupantes(veh) and HV._alcance(p, veh) is not None
+                    and not HV._cerrada(p, veh))
+        if mio and (not ventanillas.bajadas(mio) or ventanillas._kmh(mio) > ventanillas.AJ("hablar_kmh")):
+            return False
+        return (q in p.personas and q.dist(*p.pos()) < HV.AL_LADO_HABLAR + (1.5 if mio else 0)
+                and all(q not in HV._ocupantes(v) for v in p.vehiculos))
+
+    def interes(adulto):
+        if vigente() and p.modo_adulto() == adulto and (adulto or p.vida_sentimental()):
+            respuesta = p.ligar(q) if adulto else p.mostrar_interes(q)
+            if vigente():
+                menu.refrescar(False)
+            app.decir(respuesta, True)
 
     def numero():
-        if p.intercambiar_numero(q):
+        if vigente() and p.intercambiar_numero(q):
             menu.refrescar(False)
 
     def proponer(hotel, actual=False):
         def hacer():
+            if not vigente() or not p.modo_adulto() or not p._interes_mutuo(f):
+                return
             if not p.proponer_aventura(q, en_hotel=hotel, aqui=actual):
                 if q.estado == "huye":
                     app.cerrar(menu)
@@ -105,15 +145,16 @@ def conversar(p, q):
                                 ayuda=tr("Necesitas un territorio y hueco en la banda. Además, que te tenga confianza, que tu nombre suene en la calle y que tenga carácter para ello: "
                                       "la gente mayor no se une nunca, ni quien te habla así: {lista}. El carácter se nota en cómo te habla al saludar. Si acepta, cobra la prima, se queda contigo con su nombre y pelea a tu lado como los demás de tu banda.").format(
                                     lista=(", ".join(p.nunca_reclutan()) or tr("nadie")))))
-        if p.modo_adulto():
-            lista.append(Opcion(tr("Coquetear"), ligar, ayuda=tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
-        elif p.vida_sentimental() and not p.en_servidor and f["edad"] >= 18:     # la vida sentimental apta para todos
-            lista.append(Opcion(tr("Mostrar interés en una cita"), interes,
+        disponibles = espiritu_estado.local(p) and adultos()
+        if disponibles and p.modo_adulto():
+            lista.append(Opcion(tr("Coquetear"), lambda: interes(True), ayuda=tr("Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
+        elif disponibles and p.vida_sentimental():     # la vida sentimental apta para todos
+            lista.append(Opcion(tr("Mostrar interés en una cita"), lambda: interes(False),
                                 ayuda=tr("Le dices que te gustaría quedar algún día. Puede salir bien o mal, según la confianza, tu ánimo y lo que busque la otra persona. Un no es un no.")))
-        if p.vida_sentimental() and not p.en_servidor and f["edad"] >= 18 and f.get("interes") and not f.get("calabazas") and f.get("contacto_id") not in p.j.relaciones:
+        if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
             lista.append(Opcion(tr("Intercambiar números para una cita"), numero,
                                 ayuda=tr("Si le interesas y te tiene algo de confianza, pasa a tu Vida social: desde ahí podéis quedar, y a veces te llamará para proponerte un plan.")))
-        if p.modo_adulto():
+        if disponibles and p.modo_adulto():
             a_bordo = encuentros_viaje.en_charla(p, q)
             if a_bordo is not None:
                 lista.extend(a_bordo)

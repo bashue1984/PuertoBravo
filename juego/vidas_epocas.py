@@ -69,7 +69,7 @@ def crear_linea(p):
     ident = str(uuid.uuid4())
     linea = {"id": ident, "origen": c["id"], "identidades": [c["id"]],
              "perfiles": {PRESENTE: capturar(p)}, "familia_activa": True,
-             "diario": D.entradas(p.j.infancia.datos, c["id"]),
+             "diario": D.compartida(p)["filas"],
              "padres_presentes": _padres(p), "familia": {}, "resumenes": []}
     e["lineas"][ident] = linea
     e["actual"] = {"linea": ident, "epoca": PRESENTE}

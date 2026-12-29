@@ -42,9 +42,9 @@ def lanzar(p):
             pacifismo.avisar(p)
         return
     a = magia.ficha(p, k)
-    coste = 0 if p.truco("concentracion_infinita") else a["coste"]
-    if j.foco < coste:
-        return p.decir(tr("Te falta concentración: {int} por ciento. Se recupera sola.").format(int=int(j.foco)), True)
+    coste = magia.coste(p, a)
+    if coste is None:
+        return
     if k == magia.SUTURA:
         if j.salud >= j.salud_max:
             return p.decir(tr("Ya tienes la salud al máximo."), True)

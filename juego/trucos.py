@@ -48,7 +48,7 @@ from . import direccion_negocios as DN, mejoras_automaticas
 from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, servicios_calle
 from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
-from . import pacifismo, acompanantes_comunidad
+from . import pacifismo, acompanantes_comunidad, magia
 
 # El código que hay en el juego para cada truco: (clase, hasta dónde puede llegar). La clase la decide el código y no los
 # datos. «donde» va de menos a más: solo (sin conexión), amigos (también en una partida con amigos si quien la abre lo
@@ -83,6 +83,7 @@ TIPOS = {
     "robar_agresores": (I, "solo"), "robar_objetivo": (I, "solo"),
     "inventario_epocas": (I, "solo"),
     "legado_epocas": (I, "solo"),
+    "todos_hechizos": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
     "alimentos_infinitos": (I, "solo"),
     "herramientas_indestructibles": (I, "solo"),
@@ -249,6 +250,15 @@ def de_categoria(cat):
     return [t for t in TRUCOS if t["categoria"] == cat]
 
 
+def _retirar_hechizos_prestados(p):
+    """No se descarta un arma real ni un hechizo aprendido mientras estaba puesto el truco."""
+    j = p.j
+    if j.arma in magia.IDS and not magia.guardado(p, j.arma):
+        j.arma = "punos"
+    if j.arma_guardada in magia.IDS and not magia.guardado(p, j.arma_guardada):
+        j.arma_guardada = ""
+
+
 class Trucos:
     """Mixin de Partida."""
 
@@ -407,6 +417,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident in ("todos_hechizos", "legado_epocas"):
+            _retirar_hechizos_prestados(self)
         if ident == alimentos_infinitos.TRUCO:
             self.tru().pop("alimentos_dia", None)
         if ident == "recoger_todo":
@@ -853,6 +865,8 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not d:
             return
+        if "todos_hechizos" in d.get("activos", ()) and not self.truco("todos_hechizos"):
+            _retirar_hechizos_prestados(self)
         from . import trucos_mundo
         trucos_mundo.paso(self, dt)
 

@@ -19,6 +19,7 @@ li { margin-bottom: .3em; }
 <section id="community-next-movement-data">
 <h2>开发中。魔法书</h2>
 <p>在 <code>data/datos/historica.json</code> 中编辑 <code>hechizos</code>。保留 <code>magia_sutura</code>、<code>magia_paso</code> 和 <code>magia_rayo</code> 这三个标识符。它们的 <code>fuerza</code> 分别设置恢复的生命值、移动距离（米）和伤害值。<code>coste</code> 设置消耗的专注点数，<code>cadencia</code> 设置施法间隔（秒），<code>alcance</code> 设置闪电射程（米）。请使用 1 到 100 之间的整数。铭文地点保存在 <code>lugares</code> 中。玩家通过魔法书学习这些法术。</p>
+<p>在 <code>data/datos/trucos.json</code> 中，<code>todos_hechizos</code> 是仅供离线使用的开关。开启后可暂时使用全部法术并跟导师练习。除非开启无限专注，演示会按该法术的 <code>coste</code> 消耗专注值。</p>
 
 <h2>开发中：移动速率</h2>
 <p><code>data/datos/movimiento.json</code> 中的 <code>ajuste_movimiento</code> 分类包含一个 <code>general</code> 记录。游泳使用 <code>nado_aceleracion</code>、<code>nado_freno</code> 和 <code>nado_inercia</code>；个人飞行使用 <code>vuelo_aceleracion</code>、<code>vuelo_freno</code> 和 <code>vuelo_inercia</code>。它们分别表示加速度、按下反方向时的制动减速度，以及松开方向后的滑行减速度，单位均为米每平方秒。车辆继续使用原生车型和改装参数。</p>

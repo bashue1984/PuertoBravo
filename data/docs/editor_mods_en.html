@@ -19,6 +19,7 @@ li { margin-bottom: .3em; }
 <section id="community-next-movement-data">
 <h2>In development. Grimoire</h2>
 <p>In <code>data/datos/historica.json</code>, edit <code>hechizos</code>. Keep the IDs <code>magia_sutura</code>, <code>magia_paso</code> and <code>magia_rayo</code>. Their <code>fuerza</code> sets health restored, metres travelled or damage respectively. Set <code>coste</code> in focus points, <code>cadencia</code> in seconds and the bolt’s <code>alcance</code> in metres. Use whole numbers from 1 to 100. Keep inscription locations in <code>lugares</code>. Players learn these spells through the grimoire.</p>
+<p>In <code>data/datos/trucos.json</code>, <code>todos_hechizos</code> is an offline switch. It grants temporary access to spells and practice with the teacher. Practice uses each spell’s <code>coste</code> unless infinite focus is on.</p>
 
 <h2>In development: movement rates</h2>
 <p>The <code>ajuste_movimiento</code> section in <code>data/datos/movimiento.json</code> contains one <code>general</code> record. Swimming uses <code>nado_aceleracion</code>, <code>nado_freno</code> and <code>nado_inercia</code>; personal flight uses <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> and <code>vuelo_inercia</code>. These are acceleration, opposite-input braking and coasting deceleration in metres per second squared. Vehicle rates continue to use the native model and tuning.</p>

@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "Todos os feitiços",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "Em I, Armas, escolha qualquer feitiço disponível sem precisar aprendê-lo. Ao desativar o truque, você mantém só os que aprendeu. Ainda valem os limites de idade, época e modo pacifista. Apenas offline.",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "Escolha uma aula para demonstrar o feitiço. Você só gasta concentração e não aprende o feitiço em definitivo.",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "Então já sabe? Mostre como se faz.",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "Pressione Espaço para lançar {nombre} na sala de prática.",
+    "Sí, he hecho trampa.": "Sim, eu trapaceei.",
+    "No, no he hecho trampa.": "Não, eu não trapaceei.",
+    "Escuchar de nuevo a la maestra": "Ouvir a professora de novo",
+    "La grieta del cuenco se cierra.": "A rachadura na tigela se fecha.",
+    "Apareces al otro lado del círculo de tiza.": "Você aparece do outro lado do círculo de giz.",
+    "El rayo enciende las tres lámparas.": "O raio acende as três lamparinas.",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "Impressionante! Nem eu faria melhor. Diga, você trapaceou?",
+    "Aprecio tu sinceridad.": "Agradeço a sinceridade.",
+    "En ese caso, recuerda esto para otra ocasión.": "Nesse caso, lembre-se disso para a próxima vez.",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "Tudo bem trapacear, mas lembre-se de que a magia sempre tem um preço. Desta vez, quem vai pagar não é você. Alguém ou alguma coisa vai pagar em seu lugar. O universo não gosta de dívidas. Se exigir a vida de um ser imortal, uma vida mortal tomará seu lugar para saldar a dívida."
+  }
+}

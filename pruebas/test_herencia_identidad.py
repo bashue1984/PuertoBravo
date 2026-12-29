@@ -145,7 +145,8 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot, 
     assert p.vs_firmar_testamento({"relevo": "p:" + pid})[0]
     p.j.salud = 0
     p.morir()
-    assert robot.p is p and p.j.nombre == persona["nombre"]
+    assert robot.p is p and p.j.apellido == persona["apellido"]
+    assert f"{p.j.nombre} {p.j.apellido}".strip() == persona["nombre"]
     assert C.cuerpo(p) is cuerpo_pareja and C.edad(p) == 37.5
     assert p.mv()["estres"] == 23 and p.mv()["actitud_delito"] == "indiferente"
     assert registro["jugador"] and pid in p.mv()["relevados"]
@@ -160,6 +161,7 @@ def test_pareja_nativa_reutiliza_cuerpo_canonico_y_retira_su_contraparte(robot, 
     p.app.empezar_partida(copy.deepcopy(p.a_dict()))
     q = robot.p
     assert C.cuerpo(q)["id"] == ident_pareja
+    assert (q.j.nombre, q.j.apellido) == (p.j.nombre, p.j.apellido)
     assert C.estado(q)["sociales"]["social:" + pid]["cuerpo"]["id"] == ident_pareja
     assert q.persona_social(pid) is None
     siguiente = _hijo_adulto(q, "Otra generación")

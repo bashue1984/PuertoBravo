@@ -1,7 +1,7 @@
 """El grimorio es conocimiento de una persona, fuera del comercio y de los lotes de armas."""
 import math
 
-from . import ciclo_vida as C, espiritu_estado as E, pacifismo, reloj_epocas, senderos
+from . import amistad_maestra, ciclo_vida as C, espiritu_estado as E, pacifismo, reloj_epocas, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -51,6 +51,14 @@ def ayuda(a):
         n=a["coste"], s=a["cadencia"])
 
 
+def coste(p, a):
+    n = 0 if p.truco("concentracion_infinita") else a["coste"]
+    if p.j.foco >= n:
+        return n
+    p.decir(tr("Te falta concentración: {int} por ciento. Se recupera sola.").format(int=int(p.j.foco)), True)
+    return None
+
+
 def _libre(p):
     return senderos.permiso(p, "epoca_magia")() and C.adulto(p) and not (
         p.mision and p.mision.get("def", {}).get("solo_punos"))
@@ -61,19 +69,22 @@ def _pasado(p):
 
 
 def guardado(p, k):
-    """Al leer la partida, app.partida aún señala a la anterior. Solo se valida el conocimiento."""
-    if k not in IDS:
+    """Al cargar, app.partida aún señala a la anterior. El préstamo requiere un truco vigente."""
+    if k not in IDS or not ficha(p, k):
         return False
     d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
-    return k in d.get("hechizos", ()) and ficha(p, k) is not None
+    return k in d.get("hechizos", ()) or (
+        p.truco("todos_hechizos") and p.cfg["epoca_magia"] and C.adulto(p)
+        and (_pasado(p) or p.truco("legado_epocas")) and (k != RAYO or not pacifismo.activo(p)))
 
 
 def aprendidos(p):
     """El selector usa ranuras virtuales. Ninguna entrega de objetos puede crear una fórmula."""
     d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
-    if not d or not E.local(p) or not _libre(p) or not (_pasado(p) or p.truco("legado_epocas")):
+    disponibles = IDS if p.truco("todos_hechizos") else d.get("hechizos", ())
+    if not disponibles or not E.local(p) or not _libre(p) or not (_pasado(p) or p.truco("legado_epocas")):
         return []
-    return [k for k in IDS if (k != RAYO or not pacifismo.activo(p)) and guardado(p, k)]
+    return [k for k in IDS if k in disponibles and (k != RAYO or not pacifismo.activo(p)) and ficha(p, k)]
 
 
 def _sitio(p, a):
@@ -96,6 +107,80 @@ def guia_paso():
     return tr("Coma prepara o guarda Paso de niebla. Espacio salta a la parada, Intro la visita.")
 
 
+def _instrucciones():
+    return tr("Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.")
+
+
+def _demostrable(p, a):
+    return (p.truco("todos_hechizos") and (a["id"] != RAYO or not pacifismo.activo(p))
+            and ficha(p, a["id"]) == a)
+
+
+class Demostracion(Menu):
+    """La maestra prepara un blanco de práctica. No se cambia el arma ni el objetivo del mundo."""
+    def __init__(self, p, a, vigente):
+        self.p, self.a, self.vigente = p, a, vigente
+        self.fase = 0
+        self.frase = tr("¿Conque ya lo sabes? A ver, enséñame cómo se hace.")
+        super().__init__(p.app, lambda: self.frase, self.filas)
+
+    def al_entrar(self):
+        self.i = 0
+        self.refrescar(False)
+        # Con poco detalle también deben oírse la pregunta y el precio de la magia completos.
+        voz = self.frase + " " + self.opciones[0].texto
+        self.app.decir(voz, True, entero=voz)
+
+    def filas(self):
+        if self.fase == 0:
+            orden = tr("Pulsa Espacio para lanzar {nombre} en la sala de práctica.").format(nombre=self.a["nombre"])
+            yield Opcion(orden, self.lanzar, ayuda=self.frase + " " + ayuda(self.a), callado=True)
+        elif self.fase == 1:
+            yield Opcion(tr("Sí, he hecho trampa."), lambda: self.responder(True), ayuda=self.frase)
+            yield Opcion(tr("No, no he hecho trampa."), lambda: self.responder(False), ayuda=self.frase)
+        else:
+            yield Opcion(tr("Escuchar de nuevo a la maestra"), self.repetir, ayuda=self.frase)
+
+    def valida(self, fase):
+        return self.fase == fase and self.vigente(self) and _demostrable(self.p, self.a)
+
+    def lanzar(self):
+        if not self.valida(0):
+            return
+        p, a = self.p, self.a
+        gasto = coste(p, a)
+        if gasto is None:
+            return
+        self.fase = 1
+        p.j.foco -= gasto
+        if a["id"] == SUTURA:
+            efecto = tr("La grieta del cuenco se cierra.")
+            p.son("curar")
+        elif a["id"] == PASO:
+            efecto = tr("Apareces al otro lado del círculo de tiza.")
+            p.son("teletransporte")
+        else:
+            efecto = tr("El rayo enciende las tres lámparas.")
+            p.son("trueno")
+        self.frase = efecto + " " + tr("¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?")
+        self.al_entrar()
+
+    def responder(self, si):
+        if not self.valida(1):
+            return
+        self.fase = 2
+        respuesta = tr("Aprecio tu sinceridad.") if si else tr("En ese caso, recuerda esto para otra ocasión.")
+        self.frase = respuesta + " " + tr(
+            "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. "
+            "Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. "
+            "Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.")
+        self.al_entrar()
+
+    def repetir(self):
+        if self.valida(2):
+            self.app.decir(self.frase, True, entero=self.frase)
+
+
 def opciones(p, anio=None, vigente=None, completado=None):
     """Una lección con la maestra. Los otros conjuros se investigan en el lugar o al concluir la página."""
     if not p.cfg["epoca_magia"] or anio is None and not _pasado(p) or not _libre(p):
@@ -105,9 +190,10 @@ def opciones(p, anio=None, vigente=None, completado=None):
     titulo = tr("Grimorio")
     intro = tr("Elige tu práctica y estudia con la maestra o descifra inscripciones. Los testigos pueden denunciar tu magia.")
 
-    def valido():
+    def valido(clase=None):
+        camino = [origen, menu] if clase is None else [origen, menu, clase]
         return (permiso() and _libre(p) and (vigente() if vigente else _pasado(p))
-                and app.pila[-2:] == [origen, menu] and entrada in origen.opciones)
+                and app.pila[-len(camino):] == camino and entrada in origen.opciones)
 
     def opcion(texto, ayuda_fila, accion):
         def elegir():
@@ -118,14 +204,14 @@ def opciones(p, anio=None, vigente=None, completado=None):
         return fila
 
     def iniciar(oficio):
-        if not _practica(cuerpo):
+        if not p.truco("todos_hechizos") and not _practica(cuerpo):
             cuerpo["magia"] = dict(v=1, oficio=oficio, hechizos=[])
             menu.i = 0
             menu.al_entrar()
 
     def aprender(a, d, l):
         k = a["id"]
-        if _practica(cuerpo) is not d or k in d["hechizos"] or ficha(p, k) != a:
+        if p.truco("todos_hechizos") or _practica(cuerpo) is not d or k in d["hechizos"] or ficha(p, k) != a:
             return
         if k == RAYO and pacifismo.activo(p):
             return
@@ -140,7 +226,22 @@ def opciones(p, anio=None, vigente=None, completado=None):
         app.son("menu_ok")
         app.decir(tr("Aprendes {nombre}.").format(nombre=a["nombre"]) + " " + ayuda(a) + " " + controles(), True)
 
+    def practicar(a):
+        if _demostrable(p, a):
+            app.abrir(Demostracion(p, a, valido))
+
     def filas():
+        yield from lecciones()
+        yield from amistad_maestra.opciones(p, valido, opcion)
+
+    def lecciones():
+        if p.truco("todos_hechizos"):
+            for k in IDS:
+                a = ficha(p, k)
+                if a and _demostrable(p, a):
+                    texto = tr("Aprender {nombre} con la maestra").format(nombre=a["nombre"])
+                    yield opcion(texto, ayuda(a) + " " + controles(), lambda a=a: practicar(a))
+            return
         d = _practica(cuerpo)
         if not d:
             yield opcion(tr("Practicar como bruja"), intro, lambda: iniciar("bruja"))
@@ -187,13 +288,14 @@ def opciones(p, anio=None, vigente=None, completado=None):
         if (permiso() and _libre(p) and app.pila and isinstance(app.pila[-1], Menu)
                 and entrada in app.pila[-1].opciones and (vigente() if vigente else _pasado(p))):
             origen = app.pila[-1]
-            menu = Menu(app, portada, filas, intro=intro)
+            menu = Menu(app, portada, filas, intro=_instrucciones() if p.truco("todos_hechizos") else intro)
             app.abrir(menu)
 
     app, menu, origen = p.app, None, None
-    entrada = Opcion(titulo, abrir, ayuda=intro + " " + controles())
+    entrada = Opcion(titulo, abrir, ayuda=(_instrucciones() if p.truco("todos_hechizos") else intro) + " " + controles())
     return [entrada]
 
 
 def paso_en_relato(p):
-    return (PASO in _practica(C.cuerpo(p)).get("hechizos", ()) and _libre(p) and ficha(p, PASO))
+    return ((p.truco("todos_hechizos") or PASO in _practica(C.cuerpo(p)).get("hechizos", ()))
+            and _libre(p) and ficha(p, PASO))

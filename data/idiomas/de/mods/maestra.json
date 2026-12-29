@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "Alle Zauber",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "Unter I, Waffen kannst du alle verfügbaren Zauber wählen, ohne sie zu lernen. Beim Ausschalten behältst du nur die erlernten Zauber. Die Einschränkungen für Alter, Epoche und Pazifismus gelten weiter. Nur offline.",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "Wähle eine Lektion, um den Zauber vorzuführen. Das kostet nur Konzentration. Du lernst den Zauber dabei nicht dauerhaft.",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "Du kannst das also schon? Dann zeig mir mal, wie es geht.",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "Drücke die Leertaste, um im Übungsraum {nombre} zu wirken.",
+    "Sí, he hecho trampa.": "Ja, ich habe geschummelt.",
+    "No, no he hecho trampa.": "Nein, ich habe nicht geschummelt.",
+    "Escuchar de nuevo a la maestra": "Der Lehrerin noch einmal zuhören",
+    "La grieta del cuenco se cierra.": "Der Riss in der Schale schließt sich.",
+    "Apareces al otro lado del círculo de tiza.": "Du erscheinst auf der anderen Seite des Kreidekreises.",
+    "El rayo enciende las tres lámparas.": "Der Blitz entzündet alle drei Lampen.",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "Beeindruckend! Besser hätte ich es selbst nicht gekonnt. Sag, hast du geschummelt?",
+    "Aprecio tu sinceridad.": "Danke für deine Ehrlichkeit.",
+    "En ese caso, recuerda esto para otra ocasión.": "Dann merke dir das für ein anderes Mal.",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "Schummeln ist in Ordnung. Aber vergiss nicht, Magie hat immer ihren Preis. Diesmal zahlst ihn nicht du. Jemand oder etwas anderes wird ihn zahlen. Das Universum duldet keine offenen Rechnungen. Fordert es das Leben eines unsterblichen Wesens, tritt ein sterbliches Leben an dessen Stelle, um die Schuld zu begleichen."
+  }
+}

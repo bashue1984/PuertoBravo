@@ -1,0 +1,19 @@
+{
+  "textos": {
+    "Todos los hechizos": "Tất cả phép thuật",
+    "En I, Armas, puedes elegir todos los hechizos disponibles sin aprenderlos. Al apagar el truco solo conservas los que aprendiste. Se mantienen los límites de edad, época y modo pacifista. Solo sin conexión.": "Vào I, Vũ khí để chọn bất kỳ phép nào khả dụng mà không cần học. Tắt mã này thì chỉ giữ lại những phép đã học. Vẫn áp dụng giới hạn độ tuổi, thời đại và chế độ hòa bình. Chỉ dùng khi ngoại tuyến.",
+    "Elige una lección para demostrar el hechizo. Solo gastarás concentración. No se aprende de forma permanente.": "Chọn một bài học để biểu diễn phép thuật. Bạn chỉ tốn điểm tập trung và không học được phép đó vĩnh viễn.",
+    "¿Conque ya lo sabes? A ver, enséñame cómo se hace.": "Biết rồi sao? Vậy thì làm cho ta xem nào.",
+    "Pulsa Espacio para lanzar {nombre} en la sala de práctica.": "Nhấn phím cách để thi triển {nombre} trong phòng tập.",
+    "Sí, he hecho trampa.": "Vâng, tôi đã gian lận.",
+    "No, no he hecho trampa.": "Không, tôi không gian lận.",
+    "Escuchar de nuevo a la maestra": "Nghe lại lời cô giáo",
+    "La grieta del cuenco se cierra.": "Vết nứt trên chiếc bát liền lại.",
+    "Apareces al otro lado del círculo de tiza.": "Bạn xuất hiện ở phía bên kia vòng phấn.",
+    "El rayo enciende las tres lámparas.": "Tia sét thắp sáng cả ba ngọn đèn.",
+    "¡Impresionante! Ni yo lo habría hecho mejor. Dime, ¿has hecho trampa?": "Ấn tượng lắm! Cả ta cũng không làm tốt hơn được. Nói đi, có gian lận không đấy?",
+    "Aprecio tu sinceridad.": "Ta quý sự thật thà của con.",
+    "En ese caso, recuerda esto para otra ocasión.": "Vậy thì nhớ lấy điều này cho lần sau.",
+    "Hacer trampa está bien, pero recuerda que la magia siempre tiene un precio. Esta vez no lo pagarás tú. Lo pagará alguien o algo más. El universo no tolera las deudas. Si exige la vida de un ser inmortal, otra vida mortal ocupará su lugar para saldar la cuenta.": "Gian lận cũng được, nhưng hãy nhớ rằng phép thuật luôn có cái giá của nó. Lần này người trả giá sẽ là ai đó hay thứ gì đó thay cho con. Vũ trụ không thích những món nợ. Nếu vũ trụ đòi mạng một sinh vật bất tử thì một sinh mạng hữu hạn sẽ phải thế chỗ để trả món nợ ấy."
+  }
+}
