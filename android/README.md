@@ -6,7 +6,7 @@ This is an eight-language development preview based on the community codebase of
 
 Use a 64-bit ARM phone running Android 8.0 or newer. The test package also includes x86-64 for the Android emulator. It does not need a Windows installation. Use headphones at a comfortable volume for the direction cues. For self-voicing, install an offline voice for your chosen language in Android’s text-to-speech settings before playing. No screen reader or keyboard is required in this mode. TalkBack is still supported.
 
-The planned download is **PuertoBravo-Android-preview-7.apk**. Look for **Puerto Bravo Preview 7** on your phone. If you have the signed GitHub Preview 2 through 6, save your story and install Preview 7 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
+Download [PuertoBravo-Android-preview-7.apk](https://github.com/bashue1984/PuertoBravo/releases/download/android-preview-7/PuertoBravo-Android-preview-7.apk). Look for **Puerto Bravo Preview 7** on your phone. If you have the signed GitHub Preview 2 through 6, save your story and install Preview 7 over it to keep your progress. Preview 1 remains separate. Uninstalling or clearing the app's storage removes its saves. There is no supported way to transfer saves between this preview and Windows.
 
 ## What to try in Preview 7
 
@@ -14,8 +14,8 @@ The planned download is **PuertoBravo-Android-preview-7.apk**. Look for **Puerto
 - With TalkBack touch exploration off, choose **Use spoken gestures** in direct touch mode or hold still on the home screen. A swipe moves between choices and a double tap selects one. On the street in spoken gestures mode, swipe with two fingers to walk or steer, or tap with two fingers to interact. The direction can change without lifting. With touch exploration off, a physical alphabetic keyboard hides the on-screen direction pad until disconnected.
 - In **Game audio**, switch on **Background music** to hear the main menu theme. Radio music has its own switch. Both start off. Try starting the engine, accelerating and easing off. Engine pitch changes continuously and ticketed journeys have their own engine audio.
 - Use the vehicle control to **Drive** or **Board as a passenger**. Small vehicles have a passenger seat. On a bus, airliner or ship, choose **On board** for places to visit. Use the interaction command to sit or stand, or try a facility. **Return to controls or leave** exits. On supported ticketed trips choose **Walk around on board**. While in custody, open **Prison menu** from Pause to revisit prison activities.
-- After all sixteen contracts, choose **Command the Ciudad de Brava into New Calder**. Open **On board** and choose the bridge order. Use **Interact** three times to bring your fleet into harbour. Remedios will remember your career. If you arrived with money, honouring the old note is voluntary. Paying 300 euros when you return the suitcase earns 50 trust points. Paying later earns 25. Find the note at the boarding house or under **Life and family in 1929** on the game phone.
 - The story now includes all 16 bundled Windows expansions. The first inheritance diary visit starts aboard RMS Titanic in 1912. Work on deck, stand watch and run a drill to challenge the fictional captain. Choose **Play through 1913 to 1928** for sixteen annual transport contracts. Open the list of rooms to find the assignment. Use **Interact** to do each task and return to the diary to collect your pay. Two tasks pay the full rate and a third earns another 50%. You can save between tasks. **Continue in 1929** skips unpaid work. Look for **Press clippings** under **Life and family in 1929** on the game phone. Existing historical characters skip the prologue. At a seaport or airport, visit a historic vehicle without buying it. In the on-board list, choose **Iceberg ahead** or **Engine failure**. You can avoid the danger, coordinate repairs or lead an evacuation. The emergencies are fictional scenarios.
+- After all sixteen contracts, choose **Command the Ciudad de Brava into New Calder**. Open **On board** and choose the bridge order. Use **Interact** three times to bring your fleet into harbour. Remedios will remember your career. If you arrived with money, honouring the old note is voluntary. Paying 300 euros when you return the suitcase earns 50 trust points. Paying later earns 25. Find the note at the boarding house or under **Life and family in 1929** on the game phone.
 
 ## Getting around, talking and waiting
 
@@ -123,6 +123,7 @@ python android/preparar.py --media-local
 python android/medios.py ../media ../media.json
 python -S android/tests/puente_ci.py
 python -S android/tests/medios_ci.py
+python -S android/tests/idiomas_ci.py
 gradle -p android --offline -PmediaLocal=true :app:assemblePreview
 python android/medios.py ../media ../media.json --apk android/app/build/outputs/apk/preview/app-preview-unsigned.apk --output ../payload.apk
 zipalign -P 16 4 ../payload.apk ../aligned.apk
