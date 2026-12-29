@@ -45,6 +45,11 @@ def test_todos_los_grados_con_deuda_exacta_y_ahorro_al_recargar(robot):
     assert all("grado:" + c["id"] in R.seleccion(s) for c in U.CARRERAS)
     robot.tecla(pygame.K_ESCAPE)
     terminar(p)
+    # El primer título desbloquea las escuelas. El resto sigue programado.
+    assert len(p.uni()["graduados"]) == 1
+    assert set(R.nuevas(s)) == {"curso:" + h for h in ("conduccion", "punteria", "resistencia", "pesca")}
+    assert all("grado:" + c["id"] in R.seleccion(s) for c in U.CARRERAS)
+    terminar(p)
     deudas = sum(c["precio"] * len(c["asignaturas"]) for c in U.CARRERAS) - 73
     assert set(p.uni()["graduados"]) == {c["id"] for c in U.CARRERAS}
     assert p.j.stats["grados"] == len(U.CARRERAS) and not p.uni_actual()

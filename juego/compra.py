@@ -3,7 +3,7 @@
 Tres cosas que van juntas:
 
 - La tienda se recorre por dentro, pasillo a pasillo. Cada pasillo tiene su clase de producto; lo que coges va a una
-  cesta y se paga en la caja. El menú rápido de la tienda vende lo mismo, de uno en uno y pagando al momento.
+  cesta y se paga en la caja. El menú rápido admite un producto o una cesta entera.
 - Lo comprado lo llevas encima, en la bolsa, hasta que lo guardas en la cocina de una casa tuya: lo fresco va a la
   nevera y lo demás a la despensa, cada casa la suya, con sitio limitado. Lo fresco caduca a los días del juego: lo
   caducado se conserva en partidas locales con comida_peligrosa activada; en los demás casos se tira al abrir,
@@ -22,6 +22,7 @@ from . import estres_personas as EP
 from . import comida_lotes as CL, alimentos_infinitos as AI
 from .i18n import tr
 from . import pacifismo
+from itertools import zip_longest
 import random
 
 import pygame
@@ -31,6 +32,7 @@ from . import infancia_pertenencias as IP
 from .ajustes import Ajustes
 from .formato import euros
 from .menus import Menu, MenuCesta, Opcion
+from .cesta_compras import CestaCompras, MAXIMO_UNIDADES, repartir
 
 AJ = Ajustes("cocina", {"capacidad_despensa": 30, "capacidad_nevera": 14, "nevera_grande": 10, "capacidad_encima": 20, "falta_prob": 10, "oferta_descuento": 25,
                         "prob_especial": 12, "prob_quemado": 14, "practica_plato": 5, "practica_especial": 15, "practica_quemado": 75, "bono_especial": 30,
@@ -258,6 +260,35 @@ def pasillos(p):
 
 def productos(p):
     return [x for x in _lista(p, "productos", PRODUCTOS) if x.get("nombre")]
+
+
+def cesta_tienda(p, l, vigente, al_pagar=None):
+    """Misma compra del surtido en la caja, el estante o la lista de comida para llevar."""
+    def cobrar(pedido):
+        for pid in pedido:
+            producto = p.producto(pid)
+            if producto is None or p.agotado(l, producto) or p.precio_producto(l, producto) != cesta.precios[pid]:
+                p.app.son("error")
+                p.decir(tr("El precio o la disponibilidad ha cambiado. Revisa el pedido en el mostrador."), True)
+                return False
+        if not p.comprar_productos(l, pedido):
+            return False
+        if al_pagar:
+            al_pagar()
+        nombre = p.producto(next(iter(pedido)))["nombre"] if len(pedido) == 1 else cesta.resumen(pedido)
+        p.decir(tr('{nombre}, comprado. Llevas encima {_cuantos} de {entero}. Te quedan {dinero} euros.').format(
+            nombre=nombre, _cuantos=_cuantos(p._total(p.encima()), 'cosa', 'cosas'),
+            entero=p.encima_tope_txt(), dinero=p.j.dinero), True)
+        return True
+
+    cesta = CestaCompras(p.app, cobrar, vigente, ajustar_todo=lambda d: repartir(d, p.encima_cabe(sum(d.values()))))
+    # Si no cabe una unidad de cada referencia, da turno a todos los pasillos.
+    pasillos = [[prod for prod in genero if not p.agotado(l, prod)] for _, genero in p.surtido(l)]
+    for fila in zip_longest(*pasillos):
+        for prod in fila:
+            if prod is not None:
+                cesta.agregar(prod["id"], p.precio_producto(l, prod), MAXIMO_UNIDADES, prod["nombre"])
+    return cesta
 
 
 def tipos_tienda(p):
@@ -560,10 +591,7 @@ class Compra:
             return False
         comercio = getattr(self.sis, "comercio_local", None)
         if comercio is not None and comercio.negocio(l) is not None:
-            if not isinstance(cosas, dict) or len(cosas) != 1:
-                return False
-            pid, cantidad = next(iter(cosas.items()))
-            return comercio.comprar(l, servicio, pid, cantidad, permiso=permiso, solicitud=solicitud)["ok"]
+            return comercio.comprar_cesta(l, servicio, cosas, permiso=permiso, solicitud=solicitud)["ok"]
         cosas = {pid: int(n) for pid, n in cosas.items() if int(n) > 0 and self.producto(pid) is not None}
         if not cosas:
             return False
@@ -999,8 +1027,10 @@ class Tienda(sistemas.Local):
                      for prod in genero]
             lista.append(Opcion(lambda: tr("La cesta: ") + (f"{_cuantos(self.n_cesta(), 'producto', 'productos')}, {euros(self.total())}" if self.cesta else tr("vacía")),
                                 lambda: app.decir(self.cesta_txt(), True), ayuda=tr("Dice lo que llevas en la cesta y lo que suma. Se paga en la caja.")))
+            lista.append(cesta_tienda(p, self.l, lambda: app.pila and app.pila[-1] is menu, self.cesta.clear).todo())
             return lista
-        app.abrir(MenuCesta(app, lambda: tr('{capitalize}. Tienes {dinero} euros').format(capitalize=(pa['nombre'].capitalize()), dinero=(p.j.dinero)), ops, intro=tr("Intro echa un producto a la cesta; flecha izquierda lo devuelve")))
+        menu = MenuCesta(app, lambda: tr('{capitalize}. Tienes {dinero} euros').format(capitalize=(pa['nombre'].capitalize()), dinero=(p.j.dinero)), ops, intro=tr("Intro echa un producto a la cesta; flecha izquierda lo devuelve"))
+        app.abrir(menu)
 
     def _caja(self):
         p, app = self.p, self.app
@@ -1037,6 +1067,10 @@ class Tienda(sistemas.Local):
                             ayuda=tr("Intro o flecha izquierda devuelve uno al estante; flecha derecha coge otro. ") + p.producto_ayuda(p.producto(pid))) for pid in list(self.cesta)]
             lista.insert(0, Opcion(lambda: tr('Pagar {_euros} por {_cuantos}').format(_euros=(euros(self.total())), _cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos'))), pagar, callado=True,
                                    ayuda=tr("Pagas la cesta entera y te lo llevas encima. Si no te llega el dinero, te dicen cuánto falta y puedes devolver algo aquí mismo.")))
+            def comprado():
+                self.cesta.clear()
+                app.cerrar(m)
+            lista.append(cesta_tienda(p, self.l, lambda: app.pila and app.pila[-1] is m, comprado).todo())
             return lista
         m = MenuCesta(app, lambda: tr('La caja. Cesta: {_cuantos}, {_euros}. Tienes {_euros2}').format(_cuantos=(_cuantos(self.n_cesta(), 'producto', 'productos')), _euros=(euros(self.total())), _euros2=(euros(p.j.dinero))), ops)
         app.abrir(m)

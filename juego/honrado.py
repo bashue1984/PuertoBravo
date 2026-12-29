@@ -10,6 +10,7 @@ incidencias_trabajo y buenas_acciones). La opción «Nivel de consecuencias» de
 estaba; lo que se elige (un contrato, un título, un crédito) sigue disponible con cualquier nivel. En un servidor en línea
 no cuenta nada de lo que mueve dinero.
 """
+from . import acceso_propietarios, espiritu_estado
 from .i18n import tr, tr_servidor
 from . import pacifismo
 from . import negocio_legalidad as NL, venta_lugares
@@ -342,6 +343,8 @@ class Honrado:
     def hon_negativa(self, l):
         """Con el nivel exigente, donde te evitan, algún comercio se niega a atenderte ese día. Devuelve si te echan.
         También, el familiar de alguien a quien heriste, en el local donde trabaja (rumores.py)."""
+        if acceso_propietarios.permite(self, l):
+            return False
         if self.ru_familiar_niega(l):
             return True
         if self.hon_nivel() < 3 or l.tipo not in COMERCIOS or self.hon_tramo() != 0:
@@ -543,7 +546,7 @@ class Honrado:
             return tr('No te admiten todavía: piden que los vecinos hablen mejor de ti. Tu prestigio es {int} y hacen falta {int2}.').format(int=(int(j.ciudadania)), int2=(int(_n(t, 'prestigio'))))
         if self.hon().get("estudio_dia") == self.dia and not self.truco_estudiar():
             return tr("Hoy ya has ido a clase del título. Una sesión al día.")
-        if j.estrellas and not self.truco_admision():
+        if j.estrellas and not self.truco_admision() and not acceso_propietarios.actual(self):
             return tr("Con la policía buscándote no puedes sentarte en clase.")
         return ""
 
@@ -617,7 +620,7 @@ class Honrado:
             return self.hon_bloqueo("contrato")
         if j.contrato:
             return tr("Ya tienes un contrato fijo. Para firmar otro, deja antes el que tienes.")
-        if j.estrellas:
+        if j.estrellas and not acceso_propietarios.actual(self):
             return tr("Con la policía buscándote no te contratan.")
         if j.policia.get("alta"):
             return tr("Eres agente de policía: no puedes firmar otro contrato mientras lleves la placa.")
@@ -1754,6 +1757,8 @@ class Honrado:
         if isinstance(final, dict):
             return tr('El buen camino: terminado. {get}').format(get=(final.get('texto', '')))
         if m is None:
+            if not n and espiritu_estado.retorno(self):
+                return tr("El buen camino: empieza cuando hayas visto a Encarna en el Bar La Gaviota.")
             return tr("El buen camino: empieza cuando hayas visto a tu tía Encarna en el Bar La Gaviota.") if not n else tr('El buen camino: {n} capítulos hechos.').format(n=(n))
         l = self.lugares[m["lugar"]]
         if faltas:
@@ -1825,7 +1830,7 @@ class Honrado:
         if "dos_caminos" in self.j.recordado or "m01" not in self.completadas or not any(m.get("honrada") for m in self.datos["misiones"]):
             return
         self.j.recordado.append("dos_caminos")
-        self.decir(AJ.frase("frases_dos_caminos"))
+        self.decir(tr("Los encargos de Encarna te llevan al Chispas. Para buscar trabajo y estudiar sin cometer delitos, habla con Aurora en la Oficina de empleo. Puedes seguir ambos caminos.") if espiritu_estado.retorno(self) else AJ.frase("frases_dos_caminos"))
 
     # ------------------------------------------------------------------ pareja apta para todos: compromiso y boda
     def vida_sentimental(self):
@@ -1885,6 +1890,8 @@ class Honrado:
         self.son("pareja", cat="interfaz")
         self.cambiar_animo(25)
         self.cambiar_ciudadania(AJ("boda_prestigio") + prestigio)
+        if not frase and espiritu_estado.retorno(self):
+            frase = tr("Encarna se emociona en primera fila. {n} y tú ya estáis casados.").format(n=pers["nombre"])
         self.decir((frase or AJ.frase("frases_boda", n=pers["nombre"])) + tr(' Son las {hora_txt}.').format(hora_txt=(self.hora_txt())), True)
         joyeria.al_casarse(self, pers)      # las alianzas, si las llevas (1.8.4)
 

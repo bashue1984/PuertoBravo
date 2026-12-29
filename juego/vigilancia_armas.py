@@ -98,11 +98,12 @@ def atacar(p):
     return True
 
 
-def opciones_armas(p, comprar, factor):
+def opciones_armas(p, comprar, factor, caja=None, cotizar=None):
     if not local(p) or ID not in p.armas_d:
         return []
     from .combate import ayuda_arma
     a = p.armas_d[ID]
     precio = int(a["precio_balas" if ID in p.j.armas else "precio"] * factor)
-    return [Opcion(tr("{nombre}: {precio} euros").format(nombre=a["nombre"], precio=precio),
-                   comprar(a), ayuda=ayuda_arma(a))]
+    op = Opcion(tr("{nombre}: {precio} euros").format(nombre=a["nombre"], precio=precio),
+                   comprar(a), ayuda=ayuda_arma(a))
+    return [caja.arma(op, a, factor, cotizar, permiso=lambda: local(p)) if caja else op]

@@ -15,6 +15,16 @@ def _escolta(p):
     return None
 
 
+def al_cambiar_asiento(p):
+    """No hay que esperar un fotograma para que quien ya te sigue suba o baje."""
+    x, y = p.pos()
+    e = _escolta(p)
+    if e:
+        e.update(x=x, y=y)
+    if p.acompanante:
+        p.acompanante.update(x=x, y=y, px=x, py=y)
+
+
 def cambiar_mapa(p):
     """Conserva la escolta y su destino en lugar de crear otra en el punto de recogida."""
     e = _escolta(p)

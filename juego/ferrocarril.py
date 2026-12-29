@@ -21,6 +21,7 @@ En un servidor en línea y jugando con amigos no se conduce: el mundo se para mi
 """
 from . import acceso_vehiculo
 from .i18n import tr
+from . import acceso_propietarios
 from . import pasaje
 from . import pacifismo
 import math
@@ -1648,13 +1649,13 @@ def menu_cabina(c, confirmar=False):
     app.abrir(m)
 
 
-def motivo(p, trabajo=True):
+def motivo(p, trabajo=True, *, lugar=None):
     """Por qué no se puede conducir ahora, o vacío."""
     if getattr(p, "en_servidor", False) or p.online_activo():
         return tr("En un servidor en línea y jugando con amigos no se conducen trenes ni tranvías: mientras vas en la cabina el mundo se para, y eso no se puede hacer con más gente.")
     if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         return tr("Bájate antes del vehículo.")
-    if trabajo and p.j.estrellas and not p.truco("trabajar_buscado"):
+    if trabajo and p.j.estrellas and not p.truco("trabajar_buscado") and not acceso_propietarios.permite(p, lugar):
         return tr("Con la policía buscándote no te dejan ni acercarte a la cabina.")
     if p.mision and trabajo:
         return tr("No puedes trabajar durante una misión.")
@@ -1723,7 +1724,7 @@ def empezar_oferta(p, o, l):
     """Acepta una salida: esperas en el andén hasta la hora, si hace falta, y entras en la cabina."""
     x = o["linea"]
     lic = licencia_motivo(p, x)
-    mot = motivo(p) or lic
+    mot = motivo(p, lugar=l) or lic
     if mot:
         return _no(p, mot)
     espera = o["hora"] - p.reloj
@@ -1746,7 +1747,7 @@ def empezar_oferta(p, o, l):
 
 
 def empezar_deposito(p, linea, ruta, l):
-    mot = motivo(p) or licencia_motivo(p, linea)
+    mot = motivo(p, lugar=l) or licencia_motivo(p, linea)
     if mot:
         return _no(p, mot)
     rng = random.Random()
@@ -1764,7 +1765,7 @@ def opciones_estacion(p, l):
     """Lo que se añade al menú de una estación de tren: trabajar de maquinista, mercancías y el depósito."""
     def lista(tipo):
         def f():
-            mot = motivo(p)
+            mot = motivo(p, lugar=l)
             if mot:
                 return _no(p, mot)
             os_ = ofertas(p, tipo)
@@ -1779,7 +1780,7 @@ def opciones_estacion(p, l):
         return f
 
     def deposito():
-        mot = motivo(p)
+        mot = motivo(p, lugar=l)
         if mot:
             return _no(p, mot)
         destinos = []
@@ -1809,7 +1810,7 @@ def opciones_estacion(p, l):
 def opciones_parada(p, l):
     """Lo que se añade al menú de una parada de tranvía: trabajar de conductor y las cocheras."""
     def trabajo():
-        mot = motivo(p)
+        mot = motivo(p, lugar=l)
         if mot:
             return _no(p, mot)
         os_ = ofertas(p, "tranvia")
@@ -1821,7 +1822,7 @@ def opciones_parada(p, l):
         p.app.abrir(m2)
 
     def cocheras():
-        mot = motivo(p)
+        mot = motivo(p, lugar=l)
         if mot:
             return _no(p, mot)
         ls = lineas(p, "tranvia", p.mundo.id)

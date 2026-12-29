@@ -19,6 +19,8 @@ from . import traje_sigilo_estado as TS
 from . import pacifismo
 from . import acceso_vehiculo
 from .i18n import tr
+from . import acceso_propietarios
+from . import vehiculos_inventario
 import math
 import random
 
@@ -538,7 +540,8 @@ class Vuelo:
         self.vuelo_al_posarse(v, campo, actor=actor)
         if getattr(v, "bajar_al_tocar", False) and self.j.veh is v:
             v.bajar_al_tocar = False
-            self.salir_vehiculo()
+            if not vehiculos_inventario.preguntar(self, v, self.salir_vehiculo):
+                self.salir_vehiculo()
 
     def _vuelo_caida(self, v, *, actor=None):
         """Sin motor y sin altura: te posas como puedas o te estrellas, según lo que haya debajo."""
@@ -731,6 +734,8 @@ class Vuelo:
 
     def hangar_motivo(self, l, v=None):
         """Por qué no cabe una aeronave más en ese hangar, o vacío."""
+        if getattr(v, "vehiculo_inventario", None):
+            return self.motivo_ajeno(v)
         h = self.hangar(l)
         if h is None:
             return tr("Aquí no tienes plaza de hangar: alquílala o cómprala en este mismo campo.")
@@ -1142,7 +1147,7 @@ class Vuelo:
             return tr("Los vuelos comerciales necesitan el vuelo real, que tienes apagado en Opciones, Movimiento y conducción.")
         if "piloto" not in self.hon_titulos() and self.hon_titulo("piloto") is not None:
             return tr('Para volar con pasaje o con carga hace falta la {lower}. Se saca en una academia, sesión a sesión.').format(lower=(self.hon_titulo_nombre('piloto').lower()))
-        if self.j.estrellas:
+        if self.j.estrellas and not acceso_propietarios.permite(self, l):
             return tr("Con la policía buscándote, la compañía no te deja ni acercarte a la pista.")
         if self.mision or self.trabajo or self.guerra or self.secuestro:
             return tr("Termina antes lo que tienes entre manos.")
@@ -1278,7 +1283,7 @@ class Vuelo:
             self.son("mision_fallo", cat="interfaz")
             self.decir(tr("Te has quedado sin aparato: el vuelo comercial se cancela."))
             return
-        if self.j.estrellas >= 2:
+        if self.j.estrellas >= 2 and not acceso_propietarios.permite(self, trab.get("origen")):
             self.piloto_dejar(tr("Con la policía detrás, la compañía te quita el vuelo."))
 
     # ------------------------------------------------------------------ cada fotograma y cada día

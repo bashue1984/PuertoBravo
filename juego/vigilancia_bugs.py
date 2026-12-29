@@ -13,7 +13,7 @@ from .entidades import Persona, Vehiculo
 from .i18n import tr
 from . import justicia_npc as J
 from . import misiones_seguimiento as S
-from . import trucos_policia as P
+from . import trucos_policia as P, policia_personal
 from . import trucos_robo as T
 from . import vehiculos_delincuentes as V
 from . import vigilancia_limpieza as L, retransmisiones
@@ -275,7 +275,7 @@ def contramedida(p, ident, modo):
 def _servicio(p, q):
     if isinstance(q, Persona):
         if q.tipo == 'policia':
-            return 'npc' if P.rebelde(p, q) else 'policia'
+            return 'npc' if P.rebelde(p, q) or policia_personal.leal(p, q) else 'policia'
         return {'medico': 'medico', 'sanitario': 'medico', 'bombero': 'bomberos'}.get(q.tipo, 'npc')
     modelo = q.modelo
     if p.es_patrulla(q) or getattr(q, 'ia', None) == 'heli_policia':

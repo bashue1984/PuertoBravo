@@ -19,7 +19,7 @@ cada uno y la familia que se trae de quien murió, en j.familia_prota (estado_ev
 """
 import random
 
-from . import contenido, ciclo_vida, epocas, contactos_vivos as CV
+from . import contenido, ciclo_vida, epocas, contactos_vivos as CV, familia_origen as FO
 from .i18n import tr
 from . import alivio_actividades as AA
 from .ajustes import Ajustes
@@ -142,6 +142,8 @@ class FamiliaProta(Subsistema):
         e = ciclo_vida.estado(p)
         padres = [e["familia"].get(k, {}) for k in e["jugador"].get("padres", [])]
         parentescos = {r.get("parentesco") for r in padres}
+        if FO.sin_parentesco(p):
+            parentescos.update(r.get("parentesco") for r in FO.registros(p))
         todos = [x for x in _DATOS["familia"] if x.get("personaje") == p.j.personaje and epocas.actual(p) is None
                  and not (x.get("id") in ("madre", "padre") and x["id"] in parentescos)]
         for x in self.st().extra or []:
@@ -152,7 +154,7 @@ class FamiliaProta(Subsistema):
                 if not CV.disponible(p, r) or r.get("jugador") or r["cuerpo"]["id"] == e["jugador"]["id"]:
                     continue
             todos.append(dict(x, parentesco=parentesco_txt(rol_de(x), x.get("genero"))))
-        return todos
+        return [dict(x, parentesco="") if FO.sin_parentesco(p, x) else x for x in todos]
 
     def miembro(self, ident):
         return next((x for x in self.miembros() if x["id"] == ident), None)
@@ -165,12 +167,14 @@ class FamiliaProta(Subsistema):
                 or r.get("visita", -1) >= 0)
 
     def es_madre(self, x):
-        return rol_de(x) == "progenitor" and x.get("genero") == "m"
+        return rol_de(x) == "progenitor" and x.get("genero") == "m" and not FO.sin_parentesco(self.p, x)
 
     def reg(self, x):
         return self.st().gente.setdefault(x["id"], {"carino": 60, "llamada": -1, "visita": -1, "ultimo": self.p.dia})
 
     def quien(self, x):
+        if not x.get("parentesco") or FO.sin_parentesco(self.p, x):
+            return x["nombre"]
         return tr("{n}, {p}").format(n=x["nombre"], p=x["parentesco"])
 
     # ------------------------------------------------------------------ llamar y visitar
@@ -217,6 +221,9 @@ class FamiliaProta(Subsistema):
     def opciones_movil(self, Opcion_):
         if not self.miembros():
             return []
+        if FO.sin_parentesco(self.p):
+            return [Opcion_(tr("Personas cercanas"), self.menu,
+                            ayuda=tr("Llama o visita a las personas que conoces desde hace tiempo."))]
         return [Opcion_(tr("Tu familia"), self.menu,
             ayuda=tr("Llama o visita a tu familia. Si no dejas hijos adultos, con muerte permanente y la opción de preguntar, podrás continuar como un hermano adulto que conozcas."))]
 
@@ -282,7 +289,7 @@ class FamiliaProta(Subsistema):
                 lista.append(Opcion(tr("Llamar a {q}. Estáis {c}").format(q=self.quien(x), c=como), llamar(x), ayuda=ayuda))
             lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
             return lista
-        m = Menu(p.app, tr("Tu familia"), ops)
+        m = Menu(p.app, tr("Personas cercanas") if FO.sin_parentesco(p) else tr("Tu familia"), ops)
         p.app.abrir(m)
 
     # ------------------------------------------------------------------ cada día
@@ -290,7 +297,7 @@ class FamiliaProta(Subsistema):
         p, st = self.p, self.st()
         if epocas.actual(p) is None:
             self._mayores_a_cargo()
-        gente = self.miembros()
+        gente = [x for x in self.miembros() if not FO.sin_parentesco(p, x)]
         if not gente:
             return
         malo = bool(p.j.estrellas) or (p.hon_antecedentes() if hasattr(p, "hon_antecedentes") else False)
@@ -336,7 +343,8 @@ class FamiliaProta(Subsistema):
 
     def hermanos_adultos(self):
         """Tus hermanos mayores de edad, los que pueden seguir tu historia si no dejas hijos mayores: del mayor al menor."""
-        out = [x for x in self.miembros() if rol_de(x) == "hermano" and self.es_adulto(x)]
+        out = [x for x in self.miembros() if rol_de(x) == "hermano" and self.es_adulto(x)
+               and not FO.sin_parentesco(self.p, x)]
         return sorted(out, key=lambda x: -(self.edad(x) or 0))
 
     def _nuevo_id(self, base):

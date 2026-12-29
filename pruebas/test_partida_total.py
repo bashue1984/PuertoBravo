@@ -232,6 +232,7 @@ def test_todos_los_vehiculos_y_todo_lo_que_se_hace_con_ellos(robot):
         # bajarse y volver a subir con la tecla
         if j.veh is v and not barco and not modelo.get("vuela"):
             v.vel = 0.0
+            robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
             robot.tecla(pygame.K_f)
             robot.frames(2)
             assert j.veh is None, f"{donde}: no deja bajar"

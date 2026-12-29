@@ -1,7 +1,7 @@
 """Paseantes locales que cruzan puertas sin duplicar personas ni sustituir al personal."""
 import math
 
-from . import combate_interiores as CI, equipo_especial, necesidades_npc as N
+from . import combate_interiores as CI, equipo_especial, necesidades_npc as N, policia_personal
 from . import nucleo_estado as NE, vigilancia_bugs, justicia_npc, posesion_estado, espiritu_estado
 from . import seguimiento_remoto, trucos_robo, traje_sigilo, traje_sigilo_estado
 from . import programa_diario as PD, persecucion_puertas as PP, viajeros_peatones, turnos_peatones as T
@@ -56,7 +56,7 @@ class Visitas:
             patrulla = (not q.hostil and q.estado in ("quieto", "pasea") and PP.activa(p)
                         and not getattr(getattr(q, "coche", None), "auxilio", None)
                         and not getattr(q, "_tr_rebelde_id", None) and not NE.miembro(p, q))
-            return PP.busca(p) and (patrulla or q.hostil and q.estado == "ataca")
+            return PP.busca(p) and policia_personal.interviene(p, q) and (patrulla or q.hostil and q.estado == "ataca")
         if not q.hostil:
             return False
         if q.tipo == "banda":
@@ -306,6 +306,8 @@ class Visitas:
         if self.p.mundo is not s.mundo.origen or not N.local(self.p):
             return
         for q in list(s.visitantes):
+            if getattr(q, "_locutorio", None):
+                continue
             if q not in self.rutas or q not in self.p.personas or q in s.gente or getattr(q, "desaparecido", False):
                 self._retirar(s, q)
                 self._soltar(q)

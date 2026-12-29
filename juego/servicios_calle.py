@@ -87,9 +87,14 @@ def cerca(p):
                key=lambda l: math.dist(xy, (l.x, l.y)), default=None)
 
 
-def _disponible(p):
-    return (local(p) and bano.activo(p) and not p.transicion and p.j.salud > 0
+def menu_disponible(p):
+    """Los avisos y el consumo son opcionales. El menú y la agenda son independientes."""
+    return (local(p) and not p.transicion and p.j.salud > 0
             and not espiritu_estado.en_espiritu(p) and not estado_infancia.activa(p))
+
+
+def _disponible(p):
+    return menu_disponible(p) and bano.activo(p)
 
 
 def instalacion(p):
@@ -118,6 +123,12 @@ def instalacion(p):
     return None
 
 
+def _usar(p, lugar=None):
+    if bano.activo(p):
+        return p.sis.bano._ir_desde_menu(lugar)
+    p.decir(bano.AJ.frase("frases_sin_ganas"), True)
+
+
 def _opciones_instalacion(p, sitio, vigente):
     tipo, objeto, lugar = sitio
     servicio = p.sis.bano
@@ -136,7 +147,7 @@ def _opciones_instalacion(p, sitio, vigente):
 
     def usar():
         if presente():
-            servicio._ir_desde_menu(lugar)
+            _usar(p, lugar)
 
     return [Opcion(texto, usar)] + servicio.opciones_recarga(lugar, vigente=presente)
 
@@ -167,7 +178,7 @@ def _publico(p):
 
 
 def _aqui(p, q, *, automatico=False):
-    if p.j.bano.ganas < 1:
+    if not bano.activo(p) or p.j.bano.ganas < 1:
         p.decir(bano.AJ.frase("frases_sin_ganas"), True)
         return
     if q is not None:
@@ -194,15 +205,18 @@ def _aqui(p, q, *, automatico=False):
 
 def _abrir(p, cerrar_inventario):
     inventario = p.app.pila[-1]
-    from . import trato_privado
+    from . import trato_privado, encuentros_bano, contactos_bano
     j, mapa = p.j, p.mundo
+    escena, vehiculo = getattr(p, "_combate_interior", None), p.j.veh
 
     def vigente():
-        return p.j is j and p.mundo is mapa and _disponible(p) and p.app.pila and p.app.pila[-1] is m
+        return (p.j is j and p.mundo is mapa and menu_disponible(p) and p.app.pila and p.app.pila[-1] is m
+                and escena is getattr(p, "_combate_interior", None) and p.j.veh is vehiculo
+                and (escena is None or escena in p.app.pila and not escena.terminada and escena.control_valido()))
 
     def usar(l):
         if vigente() and not instalacion(p) and _alcance(p, l):
-            p.sis.bano._ir_desde_menu(None)
+            _usar(p)
 
     def dirigir(q=None):
         if vigente():
@@ -216,7 +230,7 @@ def _abrir(p, cerrar_inventario):
         p.app.cerrar(m)
         if cerrar_inventario and p.app.pila and p.app.pila[-1] is inventario:
             cerrar_inventario()
-        if p.j is j and p.mundo is mapa and _disponible(p):
+        if p.j is j and p.mundo is mapa and menu_disponible(p):
             g = p.fijar_gps(l.x, l.y, tr("Baño portátil junto a {n}").format(n=l.nombre), radio=_RADIO)
             if g is not None and g is p.gps:
                 g["cabina"] = l.id
@@ -234,8 +248,12 @@ def _abrir(p, cerrar_inventario):
                               lambda: marcar(l), ayuda=tr("El GPS te guía a la cabina gratuita más cercana. Úsala a cinco metros o menos.")))
         ops.append(Opcion(tr("Hacer tus necesidades aquí"), dirigir,
                           ayuda=tr("Si alguien te ve en público es una falta leve. Un accidente nunca es delito.")))
-        ops.extend(trato_privado.opciones(p, lambda: _elegido(p), vigente, lambda: p.app.cerrar(m)))
-        q = _elegido(p)
+        en_calle = bano.activo(p) and not escena and not sitio and not p.interior and not getattr(p, "_local", None)
+        if en_calle:
+            ops.extend(trato_privado.opciones(p, lambda: _elegido(p), vigente, lambda: p.app.cerrar(m)))
+        ops.extend(encuentros_bano.opciones(p, vigente))
+        ops.extend(contactos_bano.opciones(p, vigente))
+        q = _elegido(p) if en_calle else None
         if q is not None and not pacifismo.activo(p):
             ops.append(Opcion(tr("Dirigir la acción hacia {n} (acoso)").format(n=q.nombre), lambda: dirigir(q),
                               ayuda=tr("Ensuciar a alguien sin permiso se considera acoso. Elige con Q, Tab o B a tres metros o menos.")))
@@ -246,11 +264,13 @@ def _abrir(p, cerrar_inventario):
 
 
 def opciones(p, cerrar_inventario=None):
-    if not _disponible(p):
+    if not menu_disponible(p):
         return []
 
     def ayuda():
         texto = tr("Hay baños en todos los edificios, incluida la prisión. En los vehículos hay un baño o un kit portátil. En la calle puedes marcar una cabina en el GPS.")
+        if not bano.activo(p):
+            return texto + " " + tr("La necesidad está desactivada. Puedes usar el menú sin volver a activarla.")
         recarga = tr("Ganas de ir al baño, {actual} de 100. A partir de {minimo}, elige Recargar en el baño o en tu vehículo. En la calle, acércate a cinco metros o menos de una cabina. "
                      "Necesitas el esparcidor o el pulverizador, espacio en el depósito y la maquinaria de campo activa. Con munición infinita no hace falta recargar. "
                      "También puedes recargar en la cooperativa o con comida caducada para el esparcidor y bebidas caducadas para el pulverizador.")

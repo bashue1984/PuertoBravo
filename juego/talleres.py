@@ -28,6 +28,7 @@ servidor en línea el turno de mecánico funciona (la nómina del contrato la ll
 reconoce con su tope y en mitad del turno quedas a salvo); tu propio taller, como cualquier local que llevas, es solo sin
 conexión. Los números, las frases y las listas están en talleres.json.
 """
+from . import acceso_propietarios
 from .i18n import tr
 from .formato import euros
 import random
@@ -441,7 +442,7 @@ class Talleres:
         j = self.j
         if j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate antes del vehículo.")
-        if j.estrellas:
+        if j.estrellas and not acceso_propietarios.permite(self, l):
             return tr("Con la policía buscándote no te dejan ni ponerte el mono.")
         if self.mision:
             return tr("Ahora estás con una misión.")

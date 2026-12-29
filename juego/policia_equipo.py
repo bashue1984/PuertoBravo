@@ -26,7 +26,7 @@ Los números y las frases, en vida.json, sección policia_equipo. Lo que se guar
 import random
 
 from .i18n import tr
-from . import gente as G
+from . import gente as G, policia_personal
 from .agente import AJ as AG
 from .ajustes import Ajustes
 from .entidades import Persona
@@ -253,7 +253,7 @@ class PoliciaEquipo(Subsistema):
         if r["t"] < espera or p.transicion:
             return False
         x, y = p.pos()
-        cerca = any(q.tipo == "policia" and not q.muerto and getattr(q, "po_id", None) is None and q.dist(x, y) < AJ("rendicion_metros")
+        cerca = any(policia_personal.en_servicio(p, q) and getattr(q, "po_id", None) is None and q.dist(x, y) < AJ("rendicion_metros")
                     for q in p.personas)
         if not cerca and not (r["t"] >= espera * 2 and p._agentes_cerca(AJ("rendicion_metros") * 4)):
             return False

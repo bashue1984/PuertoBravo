@@ -26,6 +26,7 @@ caja_mecanico); las averías de fuera del taller, en averias_taller, con las cla
 import math
 import random
 
+from . import acceso_propietarios
 from .i18n import tr
 from . import presente_pausa, taller_pistas as TP, nucleo_estado as NE
 from .ajustes import Ajustes
@@ -829,7 +830,7 @@ def motivo_suelto(p, l):
     j = p.j
     if j.veh:
         return tr("Bájate antes del vehículo.")
-    if j.estrellas and not p.truco("trabajar_buscado"):
+    if j.estrellas and not p.truco("trabajar_buscado") and not acceso_propietarios.permite(p, l):
         return tr("Con la policía buscándote no te dejan ni ponerte el mono.")
     if p.mision:
         return tr("Ahora estás con una misión.")

@@ -81,11 +81,12 @@ class ComercioLocal(Subsistema):
         return bool(n and (n.id in self.j.propiedades
                            or self.j.locales.get(n.id, {}).get("modo") == "propio"))
 
-    def _abierto(self, l):
+    def _abierto(self, l, *, partida=None):
+        p = self.p if partida is None else partida
         n = self.negocio(l)
-        edificio = navegacion_interiores.edificio(self.p, l)
+        edificio = navegacion_interiores.edificio(p, l)
         return bool(n and edificio is not None and self.negocio(edificio) is n
-                    and all(self.p.lugar_abierto(x) and encuentros.local_abierto(self.p, x)[0]
+                    and all(p.lugar_abierto(x) and encuentros.local_abierto(p, x)[0]
                               for x in (l, n)))
 
     def _aqui(self, l):
@@ -245,10 +246,15 @@ class ComercioLocal(Subsistema):
         return copy.deepcopy(r["resultado"]) if r.get("firma") == firma else _resultado("pedido")
 
     def _anotar(self, ident, firma, servicio, item, cantidad, total, datos=None):
+        return self._anotar_cesta(ident, firma, servicio, {item: cantidad}, total, datos)
+
+    def _anotar_cesta(self, ident, firma, servicio, pedido, total, datos=None):
         # Todas las estructuras se preparan antes de modificar el estado visible.
         d = copy.deepcopy(self.datos if datos is None else datos)
         almacen = self._almacen(servicio, d)
-        almacen["stock"][item] -= cantidad
+        cantidad = sum(pedido.values())
+        for item, unidades in pedido.items():
+            almacen["stock"][item] -= unidades
         caja = copy.deepcopy(d.get("cajas", {}).get(servicio["negocio"], dict(saldo=0, ventas=0, cobrado=0)))
         caja["saldo"] += total
         caja["ventas"] += total
@@ -268,49 +274,70 @@ class ComercioLocal(Subsistema):
         return d, r
 
     def comprar(self, l, servicio_id, item_id, cantidad=1, modo="llevar", permiso=None, solicitud=None):
+        if not isinstance(item_id, str):
+            return _resultado("pedido")
+        return self.comprar_cesta(l, servicio_id, {item_id: cantidad}, modo, permiso, solicitud)
+
+    def comprar_cesta(self, l, servicio_id, pedido, modo="llevar", permiso=None, solicitud=None):
+        """Prepara todos los lotes y un recibo. La caja, el stock y las entregas se comprometen juntos."""
         s = solicitud
         if not self._contexto(l, s) or (permiso is not None and permiso is not s.permiso):
             return _resultado("contexto")
-        if s.servicio != servicio_id or s.modo != modo or not _entero(cantidad, 1) or modo == "comer" and cantidad != 1:
+        if (s.servicio != servicio_id or s.modo != modo or not isinstance(pedido, dict) or not pedido
+                or any(not isinstance(pid, str) or not _entero(n, 1) for pid, n in pedido.items())
+                or modo == "comer" and sum(pedido.values()) != 1):
             return _resultado("pedido")
-        if not self._aqui(l) and not self.p.sis.infancia_compras.autoriza(l, s, servicio_id, item_id, cantidad, modo):
+        pedido = dict(pedido)
+        infancia = self.p.sis.infancia_compras
+        if not self._aqui(l) and not infancia.autoriza(l, s, servicio_id, pedido, modo):
             return _resultado("pedido")
-        firma = [s.cuerpo, l.id, servicio_id, item_id, cantidad, modo]
+        firma = [s.cuerpo, l.id, servicio_id, pedido, modo]
+        if len(pedido) == 1:
+            item_id, cantidad = next(iter(pedido.items()))
+            firma = [s.cuerpo, l.id, servicio_id, item_id, cantidad, modo]
         previo = self._repetido(s.ident, firma)
         if previo is not None:
             return previo
         servicio = self._servicio(l, servicio_id, modo)
-        o = next((o for o in self.ofertas(l, servicio_id, modo) if o["id"] == item_id), None)
-        if servicio is None or o is None or item_id not in s.precios:
+        ofertas = {o["id"]: o for o in self.ofertas(l, servicio_id, modo)}
+        if servicio is None or any(pid not in ofertas or pid not in s.precios for pid in pedido):
             return _resultado("pedido")
-        if o["precio"] != s.precios[item_id]:
+        if any(ofertas[pid]["precio"] != s.precios[pid] for pid in pedido):
             return _resultado("precio_cambiado")
         if not self._servido(s, servicio):
             return _resultado("servicio")
-        if servicio.get("estilo") == "automat" and cantidad != 1:
+        if servicio.get("estilo") == "automat" and any(n != 1 for n in pedido.values()):
             return _resultado("pedido")
-        if cantidad > o["disponibles"]:
+        if any(n > ofertas[pid]["disponibles"] for pid, n in pedido.items()):
             return _resultado("agotado")
-        total = o["precio"] * cantidad
-        if not _finito(self.j.dinero) or self.j.dinero < total:
+        total = sum(ofertas[pid]["precio"] * n for pid, n in pedido.items())
+        familiar = infancia.familiar(s)
+        if not _finito(self.j.dinero) or self.j.dinero < 0 or not familiar and self.j.dinero < total:
             return _resultado("dinero")
-        producto = copy.deepcopy(self.p.producto(item_id))
-        lote = self.p._lote_de(producto, cantidad)
-        if NL.convertido(self.p, s.edificio):
-            lote["procedencia_negocio"] = NL.procedencia(self.p, s.edificio)
-        casa = self.p.sis.infancia_compras.entrega(s)
-        destino = self.p.despensa(casa) if casa is not None else self.j.encima
-        previa_bolsa = copy.deepcopy(destino)
-        bolsa = copy.deepcopy(previa_bolsa)
-        if modo == "llevar":
-            usado = self.p._total(bolsa)
-            if casa is not None:
-                if self.p.sitio_cabe(casa, o["info"]["sitio"], cantidad) < cantidad:
-                    return _resultado("capacidad")
-            elif usado + cantidad > capacidad(self.p, COCINA.entero("capacidad_encima"), usado, cantidad):
-                return _resultado("capacidad")
-            self.p._meter(bolsa, lote)
-        d, r = self._anotar(s.ident, firma, servicio, item_id, cantidad, total)
+        productos = {pid: copy.deepcopy(self.p.producto(pid)) for pid in pedido}
+        bolsas, necesidades = {}, {}
+        for pid, cantidad in pedido.items():
+            lote = self.p._lote_de(productos[pid], cantidad)
+            if NL.convertido(self.p, s.edificio):
+                lote["procedencia_negocio"] = NL.procedencia(self.p, s.edificio)
+            if modo == "llevar":
+                casa = infancia.entrega(s, pid)
+                clave = casa.id if casa is not None else None
+                if clave not in bolsas:
+                    destino = self.p.despensa(casa) if casa is not None else self.j.encima
+                    bolsas[clave] = destino, copy.deepcopy(destino), copy.deepcopy(destino)
+                sitio = ofertas[pid]["info"]["sitio"] if casa is not None else None
+                necesidades[sitio] = necesidades.get(sitio, 0) + cantidad
+                if casa is not None:
+                    # La entrega familiar incluye el espacio para el pedido completo.
+                    if not familiar and self.p.sitio_cabe(casa, sitio, necesidades[sitio]) < necesidades[sitio]:
+                        return _resultado("capacidad")
+                else:
+                    usado = self.p._total(self.j.encima)
+                    if usado + necesidades[None] > capacidad(self.p, COCINA.entero("capacidad_encima"), usado, necesidades[None]):
+                        return _resultado("capacidad")
+                self.p._meter(bolsas[clave][2], lote)
+        d, r = self._anotar_cesta(s.ident, firma, servicio, pedido, total)
         stats = dict(self.j.stats)
         stats["compras"] = stats.get("compras", 0) + 1
         stats["gastado_comida"] = stats.get("gastado_comida", 0) + total
@@ -318,19 +345,29 @@ class ComercioLocal(Subsistema):
         def confirmar():
             if (not self._contexto(l, s) or self.datos is not anterior or self.j.dinero != dinero
                     or self._servicio(l, servicio_id, modo) != servicio or not self._servido(s, servicio)
-                    or self.p.producto(item_id) != producto
-                    or (self.j.despensa.get(casa.id) if casa is not None else self.j.encima) is not destino
-                    or destino != previa_bolsa
-                    or self.p.precio_producto(l, self.p.producto(item_id)) != o["precio"]
-                    or self._almacen(servicio)["stock"].get(item_id, 0) != o["disponibles"]):
+                    or any((self.j.despensa.get(k) if k is not None else self.j.encima) is not destino
+                           or destino != previa for k, (destino, previa, _) in bolsas.items())):
                 return False
-            self.j.dinero = dinero - total
+            stock = self._almacen(servicio)["stock"]
+            if any(self.p.producto(pid) != productos[pid]
+                   or self.p.precio_producto(l, productos[pid]) != ofertas[pid]["precio"]
+                   or stock.get(pid, 0) != ofertas[pid]["disponibles"] for pid in pedido):
+                return False
+            if familiar and dinero < total:
+                h = self.p.hon()
+                if not h["fiado"]:
+                    h["fiado_dia"] = self.p.dia
+                r["fiado"] = total - dinero
+                h["fiado"] += r["fiado"]
+                self.j.dinero = 0
+            else:
+                self.j.dinero = dinero - total
             self.j.stats = stats
             self.j.comercio_local.datos = d
             s.datos = d
             if s in self._servicios:
                 self._servicios[s]["estado"] = "consumido"
-            if modo == "llevar":
+            for destino, _, bolsa in bolsas.values():
                 destino[:] = bolsa
             return True
         if modo == "comer":
@@ -385,7 +422,10 @@ class ComercioLocal(Subsistema):
                 or self.datos is not anterior or self.j.dinero != dinero or self.j.propiedades != propiedades):
             return _resultado("contexto")
         self.j.dinero = dinero - total
-        self.j.propiedades.append(n.id)
+        if n.tipo == "negocio":
+            NL.registrar(self.p, n)
+        else:
+            self.j.propiedades.append(n.id)
         self.j.comercio_local.datos = d
         s.datos = d
         self.p.son("mision_ok")

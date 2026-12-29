@@ -127,6 +127,7 @@ def test_mando_y_relevo_no_mueven_el_vehiculo(robot, modelo):
 
 def test_tomar_mandos_y_omitir_pregunta(robot):
     p, v = preparar(robot, "sedan")
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     elegir(robot, "Conducir")
     assert p.j.veh is v

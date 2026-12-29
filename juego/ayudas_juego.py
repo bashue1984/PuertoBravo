@@ -206,7 +206,8 @@ class AyudasJuego:
         x, y = self.pos()
         partes.append(tr("a {m}").format(m=M.metros(o.dist(x, y))))
         t = ", ".join(partes)
-        return t if corto else f"{o.nombre}: {t}."
+        from . import policia_personal
+        return t if corto else f"{policia_personal.nombre(o, o.nombre)}: {t}."
 
     def fijado_extra(self, o):
         """Lo que se añade al fijar con la Q."""

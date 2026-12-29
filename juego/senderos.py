@@ -55,6 +55,7 @@ class Senda(peregrinaciones.Camino):
     def __init__(self, p, ruta, vigente, suelo="acera", animal=None):
         self.vigente, self.suelo, self.animal = vigente, suelo, animal
         self.pasos, self.demora = deque(), 0.
+        self._parada_radar = None
         self.primera = True
         self.viajeros = None
         self.prision = None
@@ -62,7 +63,8 @@ class Senda(peregrinaciones.Camino):
 
     def ayuda_recorrido(self):
         prision = " " + self.prision.ayuda if self.prision else ""
-        return ayuda() + (self.viajeros.ayuda() if self.viajeros else "") + prision
+        radar = tr("Tabulador y Mayúsculas Tabulador recorren las paradas.")
+        return ayuda() + " " + radar + (self.viajeros.ayuda() if self.viajeros else "") + prision
 
     def al_entrar(self):
         if not self.vigente():
@@ -113,8 +115,18 @@ class Senda(peregrinaciones.Camino):
             return self.mover(k)
         if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
             return
-        if k in (pygame.K_TAB, pygame.K_c):
+        if k == pygame.K_c:
             return self.leer()
+        if k == pygame.K_TAB and self.paradas:
+            self.pasos.clear()
+            paso = -1 if mod & pygame.KMOD_SHIFT else 1
+            if self._parada_radar is None:
+                self._parada_radar = 1 if paso > 0 else len(self.paradas)
+            else:
+                self._parada_radar = 1 + (self._parada_radar - 1 + paso) % len(self.paradas)
+            self.destino, self.guia = self._parada_radar, True
+            self.app.son("menu_mover")
+            return self.app.decir(self.indicacion(self.destino), True)
         if k == pygame.K_F1:
             return self.app.decir(self.ayuda_recorrido(), True)
         if k in (pygame.K_j, pygame.K_n) and self.viajeros:

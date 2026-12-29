@@ -957,7 +957,7 @@ class VehiculosCalle:
         ni el de una misión o un servicio, ni uno de la policía, de los bomberos, de la ambulancia o de tu chófer."""
         if o is g or o is self.j.veh or o.muerto or o.ardiendo >= 0 or getattr(o, "volando", False) or o.modelo.get("barco") or o.modelo.get("vuela"):
             return False
-        if o.ia not in GRUA_IA or o.tag or abs(o.vel) > 0.5 or es_grua(o) or getattr(o, "remolcado_por", None) is not None:
+        if o.ia not in GRUA_IA or o.tag or abs(o.vel) > 0.5 or es_grua(o) or getattr(o, "remolcado_por", None) is not None or getattr(o, "vehiculo_inventario", None):
             return False
         return clase_de(o.modelo)["id"] not in ("pesado", "tren", "tranvia")
 
@@ -1038,6 +1038,8 @@ class VehiculosCalle:
 
     def vc_enganchar(self, o):
         """Engancha o a la grúa en la que vas. Si va alguien dentro, se baja y protesta."""
+        if getattr(o, "vehiculo_inventario", None):
+            return self.decir(self.motivo_ajeno(o), True)
         g = self.j.veh
         antes = ""
         if getattr(o, "ocupado", False):

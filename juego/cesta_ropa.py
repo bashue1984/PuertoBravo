@@ -1,7 +1,7 @@
 """La cesta de las tiendas de ropa: eliges varias prendas, pares de calzado y complementos (también lo táctico) y lo pagas
 todo de una vez. Opción «cesta_ropa» (Opciones, Vida, reputación y consecuencias):
 
-- «flechas», de serie: Intro compra y te pone la cosa al momento, como siempre, y la flecha derecha la echa a la cesta.
+- «flechas», de serie: Intro cobra la cesta, o compra y te pone la prenda si la cesta está vacía.
 - «siempre»: Intro también la echa a la cesta.
 - «no»: sin cesta.
 
@@ -12,6 +12,7 @@ import pygame
 
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
+from .cesta_compras import CestaCompras
 from .compra import MenuCesta
 from .formato import euros
 from .menus import Menu, Opcion
@@ -146,6 +147,44 @@ class CestaRopa(Subsistema):
         return [Opcion(self.resumen, lambda: self.abrir(refrescar),
                        ayuda=tr("Lo que has echado a la cesta, para pagarlo todo de una vez. En cada lista de la tienda, la flecha derecha echa una cosa a la cesta y la "
                                 "izquierda la devuelve."))]
+
+    def comprar_todo(self, catalogo):
+        p, app, j = self.p, self.p.app, self.j
+
+        def disponibles():
+            return {(t, c["nombre"]): (t, c) for t, c in catalogo
+                    if not vestuario.es_tuyo(p, t, c["nombre"]) or p.sis.ropa_usada.para_renovar(c["nombre"], vestuario.CLASE[t])}
+
+        def revisar():
+            menu = app.pila[-1]
+            ropa = disponibles()
+
+            def vigente():
+                return app.partida is p and p.j is j and app.pila and app.pila[-1] is menu and p.j.salud > 0
+
+            def comprar(pedido):
+                nuevas = disponibles()
+                if any(k not in nuevas or int(nuevas[k][1].get("precio", 0)) != cesta.precios[k] for k in pedido):
+                    app.son("error")
+                    app.decir(tr("El precio o la disponibilidad ha cambiado. Revisa el pedido en el mostrador."), True)
+                    return False
+                anterior = self.cosas
+                self.cosas = [nuevas[k] for k in pedido]
+                texto = self.pagar()
+                if not texto:
+                    self.cosas = anterior
+                    return False
+                menu.refrescar(False)
+                app.decir(texto, True)
+                return True
+
+            cesta = CestaCompras(app, comprar, vigente)
+            for k, (_, c) in ropa.items():
+                cesta.agregar(k, int(c.get("precio", 0)), 1, c["nombre"])
+            cesta.todo().accion()
+
+        return Opcion(tr("Comprar todo"), revisar, ayuda=tr(
+            "Compra y guarda en el vestuario todas las prendas, pares y complementos de esta tienda, salvo los que ya tienes en buen estado."))
 
     def abrir(self, refrescar=None):
         app = self.p.app

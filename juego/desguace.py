@@ -156,7 +156,7 @@ def gastado_en_mejoras(v):
 def precio(p, v, l=None):
     """Lo que paga el desguace `l` por este vehículo, ahora. Las carreras que ha ganado lo suben (palmares.py); los piques,
     más ante el receptador que hoy busca ese modelo en ese desguace."""
-    if getattr(v, "alquilado", False):
+    if getattr(v, "alquilado", False) or getattr(v, "vehiculo_inventario", None):
         return 0
     estado = 0.3 + 0.7 * max(0.0, v.salud) / v.salud_max
     base = (valor(v) + gastado_en_mejoras(v) * AJ("mejoras_pct") / 100.0) * estado
@@ -171,6 +171,8 @@ def precio(p, v, l=None):
 
 def por_que_no(v):
     """Por qué no lo compran, cuando lo que pagan es cero."""
+    if getattr(v, "vehiculo_inventario", None):
+        return tr("No se compran vehículos del inventario.")
     if getattr(v, "alquilado", False):
         return AJ.frase("frases_alquilado", modelo=v.modelo["nombre"])
     if furgon_blindado.frase_desguace(v):                     # el furgón blindado: lo que vale es lo de dentro

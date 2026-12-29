@@ -397,7 +397,8 @@ class Clima:
         if v is None or not v.modelo.get("barco") or self.mundo.tipo != "mar":
             return
         self.son("temporal_ola", cat="efectos", vol=0.9)
-        v.salud = max(1.0, v.salud - AJ("ola_dano"))
+        if not getattr(v, "vehiculo_inventario", None):
+            v.salud = max(1.0, v.salud - AJ("ola_dano"))
         self.app.vibrar(0.6, 0.6, 300)
         if not getattr(self, "_cl_avisado_mar", False):
             self._cl_avisado_mar = True

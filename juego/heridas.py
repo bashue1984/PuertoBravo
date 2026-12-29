@@ -320,7 +320,7 @@ class Heridas(Subsistema):
         self.st().polvora = 0
 
     # ------------------------------------------------------------------ la armería y el inventario
-    def opciones_armeria(self, Opcion_, factor, refrescar):
+    def opciones_armeria(self, Opcion_, factor, refrescar, caja=None):
         p = self.p
         if not self.si("municion_especial"):
             return []
@@ -337,6 +337,8 @@ class Heridas(Subsistema):
             out.append(Opcion_(tr("Munición {tipo}, {n} balas: {precio} euros. Tienes {t}").format(tipo=nombre, n=n, precio=precio, t=int(p.j.objetos.get("mun_" + k, 0) or 0)), comprar,
                                ayuda={"perforante": tr("Atraviesa la chapa: más daño a los vehículos."), "expansiva": tr("Más daño a la gente, pero alcanza menos."),
                                       "subsonica": tr("Más callada: los disparos se oyen menos lejos.")}[k] + " " + tr("Se elige para cada arma en el inventario.")))
+            if caja:
+                out[-1] = caja.objeto(out[-1], "mun_" + k, precio, unidades=n, permiso=lambda: self.si("municion_especial"))
         return out
 
     def opciones_inventario(self, Opcion_, refrescar):

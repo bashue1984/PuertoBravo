@@ -1,5 +1,6 @@
 """Trabajos secundarios: taxi, ambulancia, autobús, vigilante, transporte, pizzas y carreras."""
 from .i18n import tr
+from . import acceso_propietarios, acceso_transporte
 from . import alivio_actividades as AA
 import math
 import random
@@ -22,6 +23,14 @@ def _agotado(t):
 def _resto(t):
     """Segundos que quedan, para calcular la propina. Sin límite, o ya pasado, cero."""
     return max(0, t.get("limite") or 0)
+
+
+def _usa_inventario(v, l, modelo):
+    """Usa la opción del vehículo exacto o la de la puerta si es una variante del mismo oficio."""
+    ident = getattr(v, "vehiculo_inventario", None)
+    return bool(ident and v.modelo.get("trabajo") == modelo["trabajo"] and (
+        ident == modelo["id"] or modelo["id"] == l.get("vehiculo") and ident not in (l.get("vehiculos_oficio") or ())))
+
 
 MIN_DESTINO = 60.0          # metros, como poco, entre donde estás y el sitio de un encargo
 
@@ -110,13 +119,19 @@ class Trabajos:
         m = self.vehiculo_oficio_del_lugar(l) if puerta else None
         ops = []
         for mo in ([m] if m is not None else []) + (self.otros_vehiculos_oficio(l) if otros else []):
-            texto = (l.get("vehiculo_texto") if mo is m else None) or tr('Coger {nombre} y empezar a trabajar').format(nombre=mo["nombre"].lower())
-
-            def f(mo=mo):
+            def f(mo=mo, veh=self.j.veh):
+                if self.j.veh is not veh:
+                    return
                 cerrar()
                 self.coger_vehiculo_oficio(l, None if mo is m else mo["id"])
-            ops.append(Opcion(texto, f, ayuda=tr('Sales a la puerta, te subes a {nombre}, que te prestan para el oficio (no es robarlo), y empiezas a trabajar de {oficio}. '
-                                                 'La J, ya dentro, termina el servicio.').format(nombre=mo["nombre"].lower(), oficio=NOMBRE_TRABAJO[mo["trabajo"]])))
+            if _usa_inventario(self.j.veh, l, mo):
+                texto = tr("Empezar a trabajar con {nombre}").format(nombre=self.j.veh.nombre)
+                ayuda = tr("Usas el vehículo de tu inventario para este oficio. Pulsa J para terminar el servicio.")
+            else:
+                texto = (l.get("vehiculo_texto") if mo is m else None) or tr('Coger {nombre} y empezar a trabajar').format(nombre=mo["nombre"].lower())
+                ayuda = tr('Sales a la puerta, te subes a {nombre}, que te prestan para el oficio (no es robarlo), y empiezas a trabajar de {oficio}. '
+                           'La J, ya dentro, termina el servicio.').format(nombre=mo["nombre"].lower(), oficio=NOMBRE_TRABAJO[mo["trabajo"]])
+            ops.append(Opcion(texto, f, ayuda=ayuda))
         return ops
 
     def coger_vehiculo_oficio(self, l, mod=None):
@@ -126,7 +141,7 @@ class Trabajos:
         if m is None:
             return False
         j = self.j
-        if j.estrellas and not self.truco("trabajar_buscado"):
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, l):
             self.app.son("error")
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return False
@@ -134,6 +149,11 @@ class Trabajos:
             self.app.son("error")
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return False
+        if _usa_inventario(j.veh, l, m):
+            self.salir_interior(silencio=True)
+            if not self.trabajo or self.trabajo.get("veh") is not j.veh:
+                self.alternar_trabajo(sede=l)
+            return bool(self.trabajo and self.trabajo.get("veh") is j.veh)
         if j.veh:
             self.salir_vehiculo(forzado=True)
         clave = "L:" + l.id
@@ -150,11 +170,11 @@ class Trabajos:
         self._subir(v, False)
         if j.veh is v:
             acompanantes_comunidad.reunir(self)
-        self.alternar_trabajo()
+        self.alternar_trabajo(sede=l)
         return True
 
     # ----------------------------------------------- trabajos con vehículo (J)
-    def alternar_trabajo(self):
+    def alternar_trabajo(self, *, sede=None):
         j = self.j
         v = j.veh
         if air_services.role(v) == air_services.MEDICAL and air_services._networked(self):
@@ -179,7 +199,9 @@ class Trabajos:
         if self.mision and not self.practica_de("trabajar", "servicio"):
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return
-        if j.estrellas and not self.truco("trabajar_buscado"):
+        if sede is None:
+            sede = acceso_transporte.sede_local(self, tipo)
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, sede):
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return
         if tipo == "funebre":                                    # el coche fúnebre lleva su propio turno (coche_funebre.py, issue 168)
@@ -196,6 +218,8 @@ class Trabajos:
         if self.trabajo:
             self.terminar_trabajo(None)
         self.trabajo = {"tipo": tipo, "veh": v, "hechas": 0, "ganado": 0, "limite": None}
+        if sede is not None:
+            self.trabajo["sede_oficio"] = sede.id
         self.decir(tr('Empiezas a trabajar de {v}. Pulsa J otra vez para terminar.').format(v=(NOMBRE_TRABAJO[tipo])))
         self._servicio_nuevo()
 
@@ -448,7 +472,7 @@ class Trabajos:
             if j.veh is not t["veh"]:
                 self.terminar_trabajo(tr("Has dejado el vehículo de trabajo: se acaba el servicio.") + (tr(" La carga se queda sin entregar. Para volver a empezar, sube al camión y pulsa J.") if tipo == "camion" else ""))
                 return
-            if j.estrellas >= 2 and not self.truco("trabajar_buscado"):
+            if j.estrellas >= 2 and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, t.get("sede_oficio")):
                 self.terminar_trabajo(tr("Con la policía detrás se acabó el trabajo."))
                 return
         if tipo == "taxi":

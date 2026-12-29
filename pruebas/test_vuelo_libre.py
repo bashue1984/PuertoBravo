@@ -87,6 +87,7 @@ def test_vuelo_sencillo_empieza_en_tierra_y_se_posa_de_verdad(robot):
     assert p.vuelo_alt() == 35 and p.en_el_aire()
     p.cfg["vuelo_descenso"] = "seguro"
     salud = v.salud
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert v.fase == "aterrizando" and p.j.veh is v
     _hasta(robot, lambda: p.j.veh is None)
@@ -121,6 +122,7 @@ def test_caida_protegida_solo_afecta_contactos_reales_incluso_con_alcance_mapa(r
     alto = p.crear_vehiculo("helicoptero", v.x, v.y, 0, None)
     alto.alt, alto.fase = 200.0, "vuelo"
     salud = v.salud
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     _hasta(robot, lambda: v.fase == "tierra")
     assert p.j.veh is v and not v.muerto and v.salud == salud and v.alt == 0

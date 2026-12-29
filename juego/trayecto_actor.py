@@ -2,7 +2,7 @@
 import math
 from typing import NamedTuple
 
-from . import control_actor as A, posesion_estado as PE, nucleo_estado as NE
+from . import acceso_propietarios, control_actor as A, posesion_estado as PE, nucleo_estado as NE
 from . import inventario_npc as I, justicia_npc as J, necesidades_npc as N
 from . import vehiculo_actor as VA, vuelo as V, vuelo_libre as VL, vuelo_actor_estado as VE
 from .i18n import tr
@@ -33,10 +33,12 @@ def rutas(p, q, v):
         return []
     disponibles = []
     if v is None:
-        if J.denunciado(p, q) or p.sis.mundo_vida.huelga_transporte():
+        if p.sis.mundo_vida.huelga_transporte():
             return []
+        buscado = J.denunciado(p, q)
         estaciones = [l for l in p.mundo.lugares.values() if l.tipo == "tren"
-                      and l.mapa == p.mundo.id and q.dist(l.x, l.y) <= 7 and N._abierto(p, l)]
+                      and l.mapa == p.mundo.id and q.dist(l.x, l.y) <= 7 and N._abierto(p, l)
+                      and (not buscado or acceso_propietarios.permite(p, l, q))]
         if not estaciones:
             return []
         salida = min(estaciones, key=lambda l: q.dist(l.x, l.y))

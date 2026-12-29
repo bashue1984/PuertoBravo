@@ -57,9 +57,7 @@ class Posesion(Subsistema):
 
     def autorizada(self):
         p = self.p
-        return (E.local(p) and E.en_espiritu(p) and p.cfg["permitir_trucos"]
-                and "espiritu_poderes" in p.j.trucos.get("activos", ())
-                and not infancia_activa(p) and C.edad(p) >= 18)
+        return E.poderes(p) and not infancia_activa(p) and C.edad(p) >= 18
 
     def motivo(self, q, *, restaurando=False):
         p = self.p
@@ -186,6 +184,9 @@ class Posesion(Subsistema):
         self._cerrar_menus()
         if ancla_aerea is not None:
             p.sis.viaje_poseido.volver_ancla(ancla_aerea)
+        if not E.en_espiritu(p) and not nucleo:
+            p.decir(tr("La posesión termina. Vuelves a tu propio cuerpo."), True)
+            return True
         p.decir(tr("El cuerpo ha muerto. Vuelves al espíritu sin perder tu vida.") if motivo == "muerte"
                 else tr("Te retiras del miembro del núcleo. Conserva sus pertenencias, su voluntad y su bendición.") if nucleo
                 else tr("Liberas el cuerpo y vuelves al espíritu. Sus consecuencias permanecen."), True)
@@ -336,7 +337,8 @@ class Posesion(Subsistema):
                 or (d.get("modo", "control") == "supervision") != NE.miembro(self.p, candidatos[0])
                 or self.motivo(candidatos[0], restaurando=True)):
             self.p.j.posesion.datos = {}
-            self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu."), True)
+            self.p.decir(tr("El cuerpo guardado ya no está disponible. Continúas como espíritu.") if E.en_espiritu(self.p)
+                         else tr("La posesión termina. Vuelves a tu propio cuerpo."), True)
             return False
         interior = d.get("interior")
         if not self.entrar(candidatos[0], restaurando=True):
@@ -409,7 +411,8 @@ class Posesion(Subsistema):
                 CI.entrar_poseido(p)
         opciones = [
             Opcion(resumen, ayuda=tr("Son los recursos del NPC, separados de tus pertenencias espirituales.")),
-            Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Deja a la persona con su estado real y toma sus pertenencias. A pie vuelves al espíritu en su posición; tras pilotar una aeronave vuelves a tu ancla y el aparato sigue físicamente, sin mandos prestados.")),
+            Opcion(tr("Liberar el cuerpo"), liberar, ayuda=tr("Termina la posesión y recupera el control de tu propio cuerpo.") if not E.en_espiritu(p)
+                   else tr("Deja a la persona con su estado real y toma sus pertenencias. A pie vuelves al espíritu en su posición; tras pilotar una aeronave vuelves a tu ancla y el aparato sigue físicamente, sin mandos prestados.")),
             Opcion(tr("Desactivar poderes y liberar"), apagar, ayuda=tr("Conserva los demás ajustes de trucos y termina la posesión.")),
             Opcion(tr("Alternar puños y arma del cuerpo"), arma, ayuda=tr("Solo utiliza el arma y la munición reales de esta persona.")),
             Opcion(tr("Compra que lleva este cuerpo"), compra, ayuda=tr("Consulta caducidades. Pulsa Intro sobre un alimento o bebida aptos para tomar una unidad con este cuerpo.")),
@@ -463,6 +466,8 @@ class Posesion(Subsistema):
             opciones = [Opcion(resumen, ayuda=tr("El miembro del núcleo decide y actúa por sí mismo. No cede sus pertenencias ni su voluntad.")),
                         Opcion(tr("Retirarse del miembro del núcleo"), liberar, ayuda=tr("La persona conserva sus bienes y su bendición. Volver a acompañarla refuerza sus capacidades beneficiosas.")),
                         opciones[2]]
+        if E.forma(p).get("poderes"):
+            opciones = [o for o in opciones if o.accion is not apagar]
         menu = Menu(p.app, tr("Cuerpo poseído"), opciones, espiritu=True)
         p.app.abrir(menu)
 

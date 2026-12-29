@@ -26,6 +26,7 @@ import random
 from .ajustes import Ajustes
 from .i18n import tr
 from . import nucleo_combate as NC
+from .menus import Menu, Opcion
 from . import nucleo_estado as NE
 
 AJ = Ajustes("foro_183c", {
@@ -275,16 +276,17 @@ def _con_quien(p):
     a = getattr(p, "acompanante", None)
     if a:
         return a["pid"], a["nombre"]
-    c = _pareja(p)
-    if c is not None and c["estado"] == "contigo" and p.j.veh is c.get("veh"):
-        return c["pareja"], c["nombre"]
+    c = getattr(p, "chofer", None)
+    if c and c.get("estado") == "contigo" and p.j.veh is not None and p.j.veh is c.get("veh"):
+        pid = c.get("pareja") or c.get("conocido")
+        if pid:
+            return pid, c["nombre"]
     return None, ""
 
 
 def menu_viaje(p):
     """Mayúsculas J: hablar con quien va contigo y dar órdenes a los tuyos. En el vehículo y, desde la 1.8.4, también a pie,
     por la calle (foro): antes a pie la misma tecla solo miraba la ropa de otro jugador."""
-    from .menus import Menu, Opcion
     app = p.app
     a_pie = p.j.veh is None
     if getattr(p, "en_servidor", False) and not aliados_contigo(p) and not aliados_esperando(p) and not a_pie:
@@ -307,12 +309,26 @@ def menu_viaje(p):
                                          "sin parar en los semáforos; o sin prisa otra vez. También con Mayúsculas Y. Vale para este viaje, y no toca cómo conduce el piloto del GPS.")))
         pid, nombre = _con_quien(p)
         if pid:
-            from . import menus_adultos, tiempo_juntos
-            lista.append(Opcion(tr("Hablar con {n}").format(n=nombre), cerrar_y(lambda: menus_adultos.vida_social(p, directo=pid)),
+            from . import encuentros_viaje, menus_adultos, tiempo_juntos
+            j, mundo, v = p.j, p.mundo, p.j.veh
+            chofer = getattr(p, "chofer", None)
+
+            def vigente():
+                return (p.j is j and p.mundo is mundo and j.veh is v and not p.transicion
+                        and _con_quien(p)[0] == pid and (v is None or v in p.vehiculos and not v.muerto
+                        and v.salud > 0 and v.ardiendo < 0 and getattr(p, "chofer", None) is chofer))
+
+            def hablar():
+                if app.pila and app.pila[-1] is m and vigente():
+                    app.cerrar(m)
+                    menus_adultos.vida_social(p, directo=pid)
+
+            lista.append(Opcion(tr("Hablar con {n}").format(n=nombre), hablar,
                                 ayuda=tr("La conversación de siempre, como en su ficha de Vida social: charlar un rato, decirle lo que quieras con tus palabras o proponer un plan.")))
             pers = p.persona_social(pid)
             if pers:
-                lista.extend(tiempo_juntos.opciones(p, lambda: m, nombre, pers=pers, vigente=lambda: _con_quien(p)[0] == pid))
+                lista.extend(tiempo_juntos.opciones(p, lambda: m, nombre, pers=pers, vigente=vigente))
+                lista.extend(encuentros_viaje.chofer(p, pers, vigente))
         va = aliados_contigo(p)
         if va:
             actual = {"": tr("como siempre"), "cubrir": tr("cubriéndote"), "atacar": tr("disparando a los enemigos") if a_pie else tr("disparando por la ventanilla"),

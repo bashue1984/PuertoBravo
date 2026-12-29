@@ -132,6 +132,7 @@ def test_estres_combates_contacto_fuego_pausa_y_recogida_en_vehiculos(robot):
         if abs(h.vel) <= 3:
             break
         robot.frames(1, mantener=(pygame.K_DOWN,), dt=.05)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     for _ in range(300):
         if p.j.veh is None:

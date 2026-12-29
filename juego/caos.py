@@ -36,7 +36,7 @@ data/datos/caos.json, editables con el editor de mods.
 import random
 
 from . import estres_personas as EP
-from . import contenido
+from . import contenido, policia_personal
 from .ajustes import Ajustes
 from .i18n import tr
 from . import gente as G
@@ -189,7 +189,7 @@ def _reacciones(p):
 
 def _testigos(p, x, y, sin=None):
     vista = p.cl_vista() if hasattr(p, "cl_vista") else 1.0
-    return any(q is not sin and not q.muerto and ((q.tipo == "civil" and q.dist(x, y) < 35 * vista) or (q.tipo == "policia" and q.dist(x, y) < 80 * vista))
+    return any(q is not sin and not q.muerto and ((q.tipo == "civil" and q.dist(x, y) < 35 * vista) or (policia_personal.en_servicio(p, q) and q.dist(x, y) < 80 * vista))
                for q in p.personas)
 
 

@@ -3,20 +3,20 @@ import random
 
 import pygame
 
-from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos
+from . import ciclo_vida, infancia_familia, menus_pertenencias_infancia, menus_trucos, familia_origen
 from . import infancia_rutina as R, menus_plan_infancia as plan
 from . import menus_infancia_diario as expediente, infancia_autonomia as autonomia, notas_infancia, retos_deberes
 from .i18n import tr
 from .infancia_actividades import Reglas, anio_calendario
 from .menus import Menu, Opcion
 from .formato import euros
-from . import infancia_actualidad, visitas_amistad, credito_estudios
+from . import infancia_actualidad, visitas_amistad, plan_prision
 
 
-def elegir(app):
+def elegir(app, *, prision=False):
     # menus_vida también abre este menú: importar aquí evita el ciclo.
     from . import menus_vida
-    menus_vida.elegir_personaje(app, infancia=True)
+    menus_vida.elegir_personaje(app, infancia="prision" if prision else True)
 
 
 def vigente(s, menu=None):
@@ -175,6 +175,8 @@ class MenuInfancia(Menu):
                 if vigente(self.s, self):
                     self.refrescar(False)
                     if not self.s.avanzando or pendiente.get("pausado"):
+                        if not self.s.avanzando:
+                            self.i = 0
                         if pendiente.get("aviso_estudios"):
                             self.antes = pendiente["aviso_estudios"]
                         self.al_entrar()
@@ -222,6 +224,7 @@ class MenuInfancia(Menu):
             ops.append(Opcion(tr("Continuar con la historia de adulto"), self.historia,
                               ayuda=tr("Después de la escuela llega la detención injusta y la condena de tres años. Conservas lo aprendido.")))
         else:
+            ops[:0] = plan.novedades(s, self)
             ops.extend(plan.opciones(s, self))
             ops.extend(visitas_amistad.opciones(s.p))
             reglas = Reglas(s.p.datos.get("infancia_actividades", []))
@@ -242,13 +245,16 @@ class MenuInfancia(Menu):
                 ops.append(Opcion(tr(ficha["nombre"]), lambda f=ficha: actividad(s, f, self),
                                   ayuda=tr(ficha["ayuda"]) + " " + estado))
             ops.append(Opcion(tr("Terminar turno"), self.anio,
-                              ayuda=tr("El plan realiza las actividades elegidas y se detiene cuando aparece una nueva etapa, se abre otra actividad o terminas la escuela. Puedes pausar y guardar. El día de la marmota impide avanzar.") if R.activo(s) else
+                              ayuda=tr("Terminar turno simula la infancia hasta los 18 años y entra en prisión. El día de la marmota y el envejecimiento instantáneo se reanudan después.") if s.datos.get("inicio_prision") else
+                              tr("El plan realiza las actividades elegidas y se detiene cuando aparece una nueva etapa, se abre otra actividad o terminas la escuela. Puedes pausar y guardar. El día de la marmota impide avanzar.") if R.activo(s) else
                               tr("Avanza el tiempo restante hasta el siguiente año del calendario de 365 días. Cada actividad tiene su propia recompensa anual. No concede premios ni asistencia gratis. Respeta la velocidad de envejecimiento y se detiene al llegar a los 18 años o al morir. Puedes pausar y guardar; el día de la marmota impide avanzar.")))
         ops += [
             Opcion(tr("Tus pertenencias (I)"), self.pertenencias,
                    ayuda=tr("Consulta tus pertenencias sin entregarlas a un tutor. Los objetos para adultos siguen bloqueados hasta los 18 años.")),
             Opcion(tr("Cambiar vales por dinero de bolsillo"), self.premios,
                    ayuda=tr("Cada vale se cambia por un euro. Los vales usados se retiran.")),
+            Opcion(tr("Edad escolar y calendario avanzan juntos hasta los 18 años."),
+                   ayuda=tr("Terminar turno simula la infancia hasta los 18 años y entra en prisión. El día de la marmota y el envejecimiento instantáneo se reanudan después.")) if s.datos.get("inicio_prision") else
             Opcion(lambda: tr("Velocidad de envejecimiento: {n}").format(n=ciclo_vida.velocidad(s.p)), ajuste=self.velocidad,
                    ayuda=tr("Izquierda o derecha cambia los años vividos por año de calendario. Afecta también a los demás habitantes.")),
             Opcion(tr("Guardar partida"), self.guardar, ayuda=tr("Guarda tu edad, familia, escuela y amistades para seguir después.")),
@@ -298,15 +304,14 @@ class MenuInfancia(Menu):
             opciones = [Opcion(infancia_familia.resumen(self.s),
                                ayuda=tr("Lee los nombres, edades, estado de vida y pertenencias pendientes de tu familia, además de quién te cuida. Consultarlo no adelanta el reloj."))]
             opciones += infancia_familia.opciones_afecto(self.s)
-            self.app.abrir(Menu(self.app, tr("Tu familia y sus edades"), opciones))
+            opciones.append(familia_origen.opcion_arbol(self.s.p, lambda: vigente(self.s, menu)))
+            menu = Menu(self.app, tr("Tu familia y sus edades"), opciones)
+            self.app.abrir(menu)
 
     def premios(self):
         if not vigente(self.s, self) or ciclo_vida.cuerpo(self.s.p).get("muerto"):
             return
-        vales = max(0, int(self.s.datos.get("vales", 0)))
-        self.s.datos["vales"] = 0
-        self.s.j.dinero += vales
-        credito_estudios.amortizar(self.s.p, vales)
+        vales = plan_prision.canjear(self.s)
         self.app.decir(tr("Recibes {cantidad} de dinero de bolsillo.").format(cantidad=euros(vales)), True)
         self.refrescar(False)
 

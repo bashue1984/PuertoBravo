@@ -223,6 +223,12 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
 
     def comprar(cosa, tipo, refrescar):
         def f():
+            if cesta.cosas and cesta.modo() == "flechas":
+                resumen = cesta.pagar()
+                if resumen:
+                    refrescar()
+                    app.decir(resumen, True)
+                return
             nombre = cosa["nombre"]
             tuya = es_tuyo(p, tipo, nombre)
             if tuya and ru.para_renovar(nombre, CLASE[tipo]):
@@ -269,6 +275,8 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
             partes.append(tr("Se lleva además de la ropa: uno de cada clase. Estrenarlo sube el ánimo."))
         if cesta.modo() != "no":
             partes.append(tr("Flecha derecha lo echa a la cesta, para pagar varias cosas de una vez; flecha izquierda lo quita."))
+        if cesta.modo() == "flechas":
+            partes.append(tr("Con artículos en la cesta, Intro paga todo y lo guarda en el vestuario."))
         return " ".join(x for x in partes if x)
 
     def lista(cosas, tipo):
@@ -276,7 +284,8 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
             def ops():
                 return [Opcion(lambda c=c, t=tipo or c["_tipo"]: texto(c, t), comprar(c, tipo or c["_tipo"], lambda: m.refrescar(False)), ayuda=ayuda(c, tipo or c["_tipo"]),
                                ajuste=cesta.ajuste(tipo or c["_tipo"], c, lambda: m.refrescar(False)))
-                        for c in cosas] + cesta.opcion(lambda: m.refrescar(False), vacia=False) + [Opcion(lambda: p.aspecto_txt(), ayuda=tr("Cómo vas vestido ahora mismo."))]
+                        for c in cosas] + cesta.opcion(lambda: m.refrescar(False), vacia=False) + [
+                            cesta.comprar_todo(catalogo), Opcion(lambda: p.aspecto_txt(), ayuda=tr("Cómo vas vestido ahora mismo."))]
             m = menu_lugar(p, l, ops, clase=cesta.lista)
         return abrir
 
@@ -307,6 +316,10 @@ def menu_tienda(p, l, Menu, Opcion, menu_lugar):
     com = aqui("complementos")
     if com:
         ops.append(Opcion(tr('Complementos: {len}').format(len=(len(com))), lista(com, "complemento"), ayuda=tr("Gafas, cadenas, anillos, relojes, gorras, bolsos, cinturones, pulseras, bufandas, corbatas, perfumes... Uno de cada clase.")))
+    catalogo = ([(c["_tipo"], c) for c in del_equipo] + [("prenda", c) for c in prendas]
+                + [("calzado", c) for c in cal] + [("complemento", c) for c in com])
+    if catalogo:
+        ops.append(cesta.comprar_todo(catalogo))
     ops += traje_sigilo.opciones(p, l)
     ops.append(Opcion(tr("Quitarte todos los complementos"), lambda: (j.accesorios.clear(), app.decir(tr("Te quitas todos los complementos y los guardas en casa."), True)),
                       ayuda=tr("Siguen siendo tuyos: te los vuelves a poner gratis cuando quieras, aquí o en casa.")))

@@ -47,6 +47,7 @@ def test_montar_con_f_avanzar_y_bajar_sin_combustible(robot, tipo, nombre):
     xy = p.pos()
     robot.frames(10, mantener=[pygame.K_UP])
     assert p.pos() != xy and v.vel > 0
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert not p.j.veh and not v.muerto
 

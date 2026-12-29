@@ -22,8 +22,7 @@ def _hogar(s):
 
 
 def _registros(s):
-    familia = (getattr(s.j, "ciclo_vida", None) or {}).get("familia", {})
-    return [familia[k] for k in s.datos.get("familia_ids", []) if isinstance(familia.get(k), dict)]
+    return afecto_cotidiano.familia_infancia(s.p)
 
 
 def _nombre(r):
@@ -48,21 +47,37 @@ def presentes(s, casa):
 
 
 def aportar(s, unidades):
-    """La confianza refleja las raciones aportadas, aparte del progreso anual de la salida."""
+    """Un punto por actividad confirmada o ración adicional para la familia."""
+    casa = _hogar(s)
+    if casa is None or unidades <= 0:
+        return 0
     cambios = 0
-    for r in presentes(s, _hogar(s)):
-        antes = _numero(r.get("confianza"))
+    participantes = list(presentes(s, casa))
+    for r in participantes:
+        antes = max(0, _numero(r.get("confianza")))
         if antes < 100:
             r["confianza"] = min(100, antes + unidades)
             cambios += 1
+    afecto_cotidiano.incorporar(s.p, participantes)
     return cambios
 
 
+def actividad_confirmada(s, ficha, cambios):
+    """Cuenta la asistencia anotada y los deberes resueltos, sin premios por intentos."""
+    if (ficha.get("tipo") == "escuela" and "asistencias" in cambios
+            or ficha.get("tipo") == "tarea" and "tareas" in cambios):
+        aportar(s, 1)
+
+
 def comer(s):
-    """Usa lo que haya en casa. Los cuidados de la infancia siguen cubriendo las raciones que falten."""
+    """Los cuidados infantiles cubren la comida aunque no haya raciones en la despensa."""
     p, j, casa = s.p, s.j, _hogar(s)
-    if (casa is None or not j.despensa.get(casa.id) or s.datos.get("fase") != "infancia"
+    if (casa is None or s.datos.get("fase") != "infancia"
             or s._muerto() or j.salud <= 0 or not s._vigente()):
+        return 0
+    if afecto_cotidiano.plan_familiar(s.p):
+        aportar(s, 1)
+    if not j.despensa.get(casa.id):
         return 0
     info = nevera_familiar.servir(p, casa.id)
     if info:
@@ -309,8 +324,11 @@ def resumen(s):
             lineas[-1] += " " + tr("Confianza: {n} de 100.").format(n=int(_numero(r.get("confianza"))))
     edad_tia = edad_encarna(s)
     if edad_tia is not None:
-        lineas.append(tr("Encarna, tu tía: {edad} años (personaje de la historia).").format(edad=int(edad_tia)))
-    lineas.append(tr("Te cuida {nombre}.").format(nombre=s.datos.get("guardian", tr("tu familia"))))
+        texto = (tr("Encarna: {edad} años (personaje de la historia).") if familia_origen.sin_titulo_encarna(s.p)
+                 else tr("Encarna, tu tía: {edad} años (personaje de la historia)."))
+        lineas.append(texto.format(edad=int(edad_tia)))
+    if not familia_origen.sin_parentesco(s.p):
+        lineas.append(tr("Te cuida {nombre}.").format(nombre=s.datos.get("guardian", tr("tu familia"))))
     n = sum(1 for f in _pertenencias(s) if not f.get("recogido") and not f.get("transferida"))
     lineas.append(tr("Pertenencias familiares pendientes: {n}.").format(n=n))
     return " ".join(lineas)

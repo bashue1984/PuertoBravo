@@ -15,7 +15,7 @@ del calendario. Subsistema p.sis.fiestas_mas; el estado en j.fiestas_mas (estado
 """
 import random
 
-from . import contenido
+from . import contenido, familia_origen as FO
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -121,7 +121,7 @@ class FiestasMas(Subsistema):
         for h in self._hijos():
             quien.append(h["nombre"])
             self._carino(h, AJ.entero("cena_carino"))
-        quien.append(tr("la tía Encarna"))                       # la familia de siempre
+        quien.append("Encarna" if FO.sin_titulo_encarna(p) else tr("la tía Encarna"))
         quien += p.sis.familia_prota.para_la_cena()              # y la tuya, si estáis bien (familia_prota.py)
         p.pasar_horas(3)
         p.son("comer", cat="interfaz")
@@ -240,9 +240,11 @@ class FiestasMas(Subsistema):
             return g
         hora = int(p.reloj // 60) % 24
         if self.es_hoy("navidad") and hora >= 18:
-            ops.append(Opcion_(tr("Nochebuena: cenar con los tuyos"), hacer(self.cena), ayuda=tr("Tu pareja, tus hijos y la tía Encarna. Sube el ánimo y os acerca. Pasan tres horas.")))
+            ayuda = (tr("Cenas con Encarna y las personas cercanas. Pasan tres horas.") if FO.sin_titulo_encarna(p)
+                     else tr("Tu pareja, tus hijos y la tía Encarna. Sube el ánimo y os acerca. Pasan tres horas."))
+            ops.append(Opcion_(tr("Nochebuena: cenar con los tuyos"), hacer(self.cena), ayuda=ayuda))
             ops.append(Opcion_(tr("Nochebuena: dar los regalos, {e} por persona").format(e=euros(AJ.entero("regalo_precio"))), hacer(self.regalos),
-                               ayuda=tr("A tu pareja y a tus hijos. Os acerca.")))
+                               ayuda=tr("Personas cercanas") if FO.sin_parentesco(p) else tr("A tu pareja y a tus hijos. Os acerca.")))
         d = self.dias_hasta("navidad", AJ.entero("venta_dias"))
         if d is not None and 0 <= d <= AJ.entero("venta_dias") and not (d == 0 and hora >= 12):
             ops.append(Opcion_(lambda: tr("Comprar un décimo del sorteo de Navidad: {e}. Tienes {n}").format(e=euros(AJ.entero("decimo")), n=len(self.st().decimos)),
@@ -250,7 +252,7 @@ class FiestasMas(Subsistema):
         if self.es_hoy("san_valentin") and self._pareja()[1]:
             ops.append(Opcion_(tr("El día de los enamorados: una cena con {n}, {e}").format(n=self._pareja()[1]["nombre"], e=euros(AJ.entero("enamorados_precio"))),
                                hacer(self.enamorados), ayuda=tr("Os acerca mucho. Si lo dejas pasar, se nota.")))
-        if self.es_hoy("todos_santos") and self._en_cementerio():
+        if self.es_hoy("todos_santos") and self._en_cementerio() and not FO.sin_parentesco(p):
             ops.append(Opcion_(tr("Llevar flores a la tumba de tu padre: {e}").format(e=euros(AJ.entero("flores_precio"))), hacer(self.flores),
                                ayuda=tr("Un rato con él. Te hace bien.")))
         return ops
@@ -297,7 +299,7 @@ class FiestasMas(Subsistema):
         p, st = self.p, self.st()
         madre = p.j.genero == "m"
         if self.es_hoy("dia_madre" if madre else "dia_padre", dia):
-            hijos = [h for h in self._hijos() if h.get("etapa") != "bebe"]
+            hijos = [h for h in self._hijos() if h.get("etapa") != "bebe" and not FO.sin_parentesco(p, h)]
             if hijos:
                 h = _AZAR.choice(hijos)
                 self._carino(h, 2)

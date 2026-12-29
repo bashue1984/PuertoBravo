@@ -657,7 +657,7 @@ class PoliciaGolpes:
 
     def _pd_requisar_vehiculo(self, v):
         """El vehículo del golpe: el tuyo va al depósito; uno robado o de la banda, se lo quedan."""
-        if v is None or v.muerto or v not in self.vehiculos:
+        if v is None or v.muerto or v not in self.vehiculos or getattr(v, "vehiculo_inventario", None):
             return ""
         nombre = v.nombre
         if getattr(self, "ultimo_veh", None) is v:

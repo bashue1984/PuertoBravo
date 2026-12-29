@@ -373,7 +373,7 @@ class Imperio:
 
     def exp_meter_vehiculo(self, l, v):
         """Has llegado a la nave montado en un coche: si está pedido, se queda dentro."""
-        if getattr(v, "alquilado", False) or desguace.oficial(v) or v.tag:
+        if getattr(v, "alquilado", False) or desguace.oficial(v) or v.tag or getattr(v, "vehiculo_inventario", None):
             return False, desguace.por_que_no(v) if not v.tag else self.motivo_ajeno(v)
         ok, texto = self.exp_meter(l, v.modelo["id"], 100.0 * max(0.0, v.salud) / v.salud_max, v.nombre)
         if ok:

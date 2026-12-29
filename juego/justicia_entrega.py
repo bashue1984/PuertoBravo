@@ -4,7 +4,7 @@ import math
 from .i18n import tr
 from . import justicia_npc as J
 from . import equipo_especial as E, trucos_armas as A, trucos_policia as TP
-from . import denuncias_npc as D
+from . import denuncias_npc as D, policia_personal
 
 
 def vigente(p):
@@ -13,7 +13,7 @@ def vigente(p):
 
 def agente(p, q, *, ofrece=False):
     from .trucos_robo import portador
-    return (q in p.personas and q.tipo == "policia" and not q.muerto
+    return (q in p.personas and policia_personal.en_servicio(p, q)
             and getattr(q, "po_id", None) is None and not TP.rebelde(p, q)
             and J._despierto(p, q) and not J.denunciado(p, q) and not J.sometido(p, q)
             and not E.incapacitado(p, q) and portador(p, q) is None

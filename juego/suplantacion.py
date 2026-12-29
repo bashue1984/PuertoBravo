@@ -32,7 +32,7 @@ from .entidades import Persona
 from .entidades import Objeto
 from .menus import Menu, Opcion
 from .crimen_memoria import huecos
-from . import contenido, retransmisiones
+from . import contenido, retransmisiones, policia_personal
 from . import pacifismo, placas_recuperadas as PR
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
@@ -172,7 +172,7 @@ class Suplantacion:
                                                    for l in self.mundo.lugares.values()):
             self.sup_calado(AJ.frase("frases_comisaria"))
             return
-        agentes = [p for p in self.personas if p.tipo == "policia" and not p.muerto and p.dist(x, y) <= r]
+        agentes = [p for p in self.personas if policia_personal.en_servicio(self, p) and p.dist(x, y) <= r]
         patrulla = [v for v in self.vehiculos if not v.muerto and self.es_patrulla(v) and v.dist(x, y) <= r]
         s = float(rt["sospecha"])
         if agentes or patrulla:
@@ -220,7 +220,7 @@ class Suplantacion:
         cerca, o alguien de la calle muy cerca, sí se da cuenta."""
         if not self.sup_disfraz_puesto() or self.j.veh:
             return False
-        if any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 80 for p in self.personas) or \
+        if any(policia_personal.en_servicio(self, p) and p.dist(x, y) < 80 for p in self.personas) or \
            any(self.es_patrulla(v) and not v.muerto and v.dist(x, y) < 80 for v in self.vehiculos):
             return False
         if any(p.tipo == "civil" and not p.muerto and p.dist(x, y) < AJ("testigo_metros") for p in self.personas):

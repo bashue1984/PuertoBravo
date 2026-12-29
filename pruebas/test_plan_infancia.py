@@ -108,7 +108,9 @@ def test_actividad_anual_individual_pausa_y_recarga_sin_compras_ni_respuestas(ro
     elegir(p.app, "Acciones automáticas de la infancia")
     elegir(p.app, "Ir al Parque")
     elegir(p.app, "Jugar en la zona infantil")
-    assert not any("láser" in o.texto or "deberes" in o.texto for o in p.app.pila[-1].opciones)
+    for nombre in ("láser", "deberes"):
+        assert any(nombre in o.texto and o.texto.endswith(": No") for o in p.app.pila[-1].opciones)
+    assert set(R.seleccion(s)) == {"parque", "parque_infantil"}
     assert not any(R.elegible(s, a) for a in s.opciones() if a.get("grupo") == "compras_acompanadas")
     p.app.cerrar(p.app.pila[-1])
     dinero = p.j.dinero

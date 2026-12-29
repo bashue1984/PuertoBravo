@@ -494,6 +494,7 @@ def test_chofer_viene_te_recoge_y_te_lleva(robot):
     p.j.x, p.j.y = p.mundo.punto_libre(v.x + 2.5, v.y)
     p.cancelar_gps()
     p.cfg["motor_al_subir"] = False    # como pasajero no puedes arrancar con Mayúsculas E
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert not v.motor_apagado and p.cfg["motor_al_subir"] is False
     assert p.j.veh is v and p.chofer["estado"] == "contigo" and p.chofer_conduce() and "de pasajero" in robot.dicho() and v.sirena is None

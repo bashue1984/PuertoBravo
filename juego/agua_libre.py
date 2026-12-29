@@ -11,6 +11,8 @@ import pygame
 
 from . import mundo as M, movimiento_modos as MM, equipo_especial
 from .i18n import tr
+from .menus import Menu, Opcion
+from . import vehiculos_inventario
 from . import espiritu_estado as espiritu
 from . import alivio_actividades as AA, pecios, mochila, trucos_supervivencia as TS
 
@@ -97,9 +99,47 @@ def en_agua(p, v=None):
                 and (getattr(v, "_agua_libre", False) or modelo(v).get("barco")))
 
 
+def _navega_de_serie(v):
+    # Un sumergible anfibio no pertenece al inventario de barcos del puerto.
+    ficha = modelo(v)
+    return ficha.get("barco") or ficha.get("submarino")
+
+
+def en_seco(p, v):
+    """Los anfibios y las aeronaves en vuelo no arrastran el casco por el suelo."""
+    ficha = modelo(v)
+    return bool(ficha.get("barco") and not ficha.get("anfibio") and ficha.get("origen_fs") != "lvt_amtrac"
+                and p.mundo.tipo != "mar" and local(p) and _numero(getattr(v, "alt", 0)) <= 0
+                and not getattr(v, "volando", False) and getattr(v, "fase", None) != "despegue")
+
+
+def limitar_en_seco(v):
+    """Tres metros por segundo en ambos sentidos. Con el casco al límite queda varado."""
+    v.vel = max(-3., min(3., v.vel)) if v.salud > 1 else 0.
+
+
+def desgastar_casco(v, metros):
+    if getattr(v, "vehiculo_inventario", None):
+        return
+    if metros > 0 and v.salud > 1:
+        v.salud = max(1., v.salud - metros)
+    if v.salud <= 1:
+        v.vel = 0.
+
+
+def rozar_suelo(p, v, metros):
+    if p.truco_veh_intacto(v):
+        return
+    antes = v.salud
+    desgastar_casco(v, metros)
+    if antes > 1 >= v.salud:
+        p.son("choque_leve", vol=.5)
+        p.decir(tr("Has encallado. Pulsa F para desembarcar."), True)
+
+
 def puede_navegar(p, v):
     return bool(local(p) and v is p.j.veh and v in p.vehiculos and not v.muerto
-                and (modelo(v).get("barco") or p.truco("navegar_con_cualquiera")))
+                and (_navega_de_serie(v) or p.truco("navegar_con_cualquiera")))
 
 
 def puede_sumergir(p, v):
@@ -225,11 +265,13 @@ def zarpar(p, l, v=None):
         return False
     v._agua_libre = True
     _altura(v, 0)
+    v.vel = v.vel_obj = 0.
+    _situar_pasajeros(v)
     v.rumbo = M.rumbo_a(mar.ancho / 2 - x, mar.alto / 2 - y)
     v.dir = M.dir_de_rumbo(v.rumbo)
     p._fin_agua()
     p.preparar_conduccion()
-    if not modelo(v).get("barco"):
+    if not _navega_de_serie(v):
         p.trucos_usar()
     p.son("salpicadura", vol=.7)
     p.decir(tr("Zarpas con {nombre}. La X permite sumergirlo si tiene esa capacidad.").format(nombre=v.nombre), True)
@@ -282,23 +324,101 @@ def opciones_embarcadero(p, l, Opcion):
                    ayuda=tr("El mismo vehículo entra al mar con sus daños, carga y propietario. Debe estar parado."))]
 
 
+def _situar_pasajeros(v):
+    for q in getattr(v, "pasajeros", ()):
+        if getattr(q, "veh", None) is v:
+            q.x, q.y = v.x, v.y
+
+
+def amarrar_al_bajar(p, v):
+    """Al dejar el timón en tierra solo se registra un barco, en el amarre más cercano."""
+    if (not local(p) or p.mundo.tipo == "mar" or not modelo(v).get("barco")
+            or v.muerto or v.ardiendo >= 0 or v.salud <= 0
+            or v not in p.vehiculos or p.j.veh is not None):
+        return ""
+    puertos = [l for l in p.mundo.lugares.values() if l.tipo == "embarcadero"]
+    dest = (min(puertos, key=lambda l: v.dist(l.x, l.y)) if puertos else
+            next((l for l in p.lugares.values() if l.tipo == "embarcadero"), None))
+    if dest is None:
+        return ""
+    b = p.j.barco_actual
+    if b and b.get("modelo") == modelo(v)["id"] and getattr(v, "propio", False):
+        from . import astillero
+        ficha = p.averias_a_dict(v, astillero.guardar(b, v, dest.id))
+        p.j.barcos.append(ficha)
+        p.j.barco_actual = None
+        extra = tr(' Tu barco queda amarrado en {nombre}.').format(nombre=dest.nombre)
+    else:
+        extra = p.sis.alquileres.al_atracar(v, dest)
+        if not extra and not getattr(v, "barco_de_puerto", False):
+            return ""
+    if p.ultimo_veh is v:
+        p.ultimo_veh = None
+    p.quitar_vehiculo(v)
+    return extra
+
+
 def atracar(p, l, v=None):
     v = p.j.veh if v is None else v
     dest = _destino(p, l, False)
     if (not _aqui(p, l) or dest is None or v is not p.j.veh or not en_agua(p, v)
             or v not in p.vehiculos or profundidad(v) > 0 or abs(v.vel) > 3):
         return False
-    p.cambiar_mapa(dest.mapa, dest.x, dest.y)
+    # Las partidas antiguas aún no marcaban el alquiler. Una embarcación física
+    # que vino de tierra por su cuenta conserva el indicador de agua libre.
+    del_puerto = (modelo(v).get("barco") and getattr(v, "propio", False)
+                  and not getattr(v, "_agua_libre", False) and not p.j.barco_actual)
+    x, y = p.mapas[dest.mapa].punto_libre(dest.x, dest.y)
+    p.cambiar_mapa(dest.mapa, x, y)
     if p.mundo.id != dest.mapa or p.j.veh is not v:
         return False
+    p.sis.mundo_abierto.llegar(dest.mapa)
+    if del_puerto:
+        v.barco_de_puerto = True
     v._agua_libre = False
     _altura(v, 0)
+    v.vel = v.vel_obj = v.vz = v._vl_vel_caida = 0.
+    v.volando = v._vl_despegue_directo = v._vl_aterrizar_aqui = v.bajar_al_tocar = False
+    v.giro = 0
+    p._fin_agua()
     _sonido(p, False)
+    _situar_pasajeros(v)
     p.preparar_conduccion()
     p.son("lugar_embarcadero", cat="interfaz")
-    p.decir(tr("Sales del agua con {nombre} en {lugar}.").format(nombre=v.nombre, lugar=dest.nombre), True)
+    aviso = tr("Sales del agua con {nombre} en {lugar}.").format(nombre=v.nombre, lugar=dest.nombre)
+    if en_seco(p, v) and not p.truco("barcos_en_tierra") and not p.truco_veh_intacto(v):
+        aviso += " " + tr("En tierra, el casco pierde un punto por metro. A un punto queda varado. Con F desembarcas.")
+    p.decir(aviso, True)
     p.practica_evento("atracar")
     return True
+
+
+def quedarse(p, l, v, menu):
+    """A diferencia del desembarco, la ficha activa no vuelve al inventario."""
+
+    def aceptar():
+        m = menu()
+        if not p.app.pila or p.app.pila[-1] is not m:
+            return
+        if atracar(p, l, v):
+            p.app.cerrar(m)
+        else:
+            p.decir(tr("Detente junto al muelle para salir del agua."), True)
+
+    return Opcion(tr("Atracar y seguir a bordo de {nombre}").format(nombre=v.nombre), aceptar,
+                  ayuda=tr("Sigues al mando en el embarcadero. Pulsa F para bajar o Intro para volver a zarpar. En tierra puedes conducir los vehículos compatibles."))
+
+
+def desembarco(p, l, v, menu, salida):
+    """La misma decisión que con F, pero primero lleva el vehículo a tierra."""
+    def llevar():
+        if p.app.pila and p.app.pila[-1] is menu and atracar(p, l, v):
+            p.app.cerrar(menu)
+            return True
+        return False
+
+    if not vehiculos_inventario.preguntar(p, v, salida, llevar):
+        salida()
 
 
 def muelle(p, l):
@@ -309,17 +429,25 @@ def muelle(p, l):
     if profundidad(v) > 0:
         p.decir(tr("Sube a la superficie con X antes de atracar."), True)
         return True
-    if (not getattr(v, "_agua_libre", False)
+    if (not getattr(v, "_agua_libre", False) or getattr(v, "barco_de_puerto", False)
             or modelo(v).get("barco") and bool(p.j.barco_actual)):
         return False
-    from .menus import Menu, Opcion
-    def salir():
-        if atracar(p, l, v):
+    dest = _destino(p, l, False)
+    if dest is None:
+        return False
+
+    def bajar():
+        if p.app.pila and p.app.pila[-1] is menu and atracar(p, l, v):
             p.app.cerrar(menu)
+            p.salir_vehiculo()
         else:
             p.decir(tr("Detente junto al muelle para salir del agua."), True)
-    menu = Menu(p.app, l.nombre, [Opcion(tr("Salir del agua con el vehículo"), salir,
-                ayuda=tr("Conservas este vehículo y lo llevas a tierra sin venderlo ni sustituirlo."))])
+
+    seguir = quedarse(p, l, v, lambda: menu)
+    menu = Menu(p.app, l.nombre, [
+        Opcion(tr("Salir del agua con el vehículo"), seguir.accion, ayuda=seguir.ayuda),
+        Opcion(tr('Atracar y desembarcar en {nombre}').format(nombre=p.mapas[dest.mapa].nombre), lambda: desembarco(p, l, v, menu, bajar),
+               ayuda=tr("Bájate del vehículo con F y pulsa Intro."))])
     p.app.abrir(menu)
     return True
 
@@ -395,6 +523,8 @@ def paso(p, dt):
 
 
 def guardar_vehiculo(v, d):
+    if getattr(v, "barco_de_puerto", False):
+        d["barco_de_puerto"] = True
     if getattr(v, "_agua_libre", False) or profundidad(v):
         d["agua_libre"] = {"v": 1, "activo": bool(getattr(v, "_agua_libre", False)),
                            "profundidad": profundidad(v)}
@@ -402,6 +532,8 @@ def guardar_vehiculo(v, d):
 
 
 def cargar_vehiculo(v, d):
+    if d.get("barco_de_puerto") is True and modelo(v).get("barco"):
+        v.barco_de_puerto = True
     e = d.get("agua_libre")
     if isinstance(e, dict) and e.get("v") == 1:
         v._agua_libre = e.get("activo") is True

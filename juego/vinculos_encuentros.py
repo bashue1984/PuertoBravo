@@ -2,7 +2,7 @@
 import random
 from typing import NamedTuple
 
-from . import ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, noches
+from . import ciclo_vida, contactos_vivos, encuentros, familia_cuidados, familia_origen, locales, noches
 from .i18n import tr
 from .laboratorio import RITMOS
 from .menus import Menu, Opcion
@@ -10,8 +10,13 @@ from .menus import Menu, Opcion
 
 def crear_ficha(p, pid, f, x, y):
     """Una ficha por persona, con el sitio público más cercano para quedar."""
-    lugares = [l for l in p.mundo.lugares.values() if not l.d.get("adultos") and l.id not in p.j.propiedades]
-    publicos = [l for l in lugares if l.tipo in ("bar", "taberna", "comida", "pizzeria", "tienda", "ropa", "cine", "gimnasio", "farmacia", "feria", "loteria", "plaza")]
+    # Un negocio sigue siendo un sitio público aunque cambie su titular. Una vivienda privada, no.
+    sitios = {"bar", "taberna", "comida", "pizzeria", "tienda", "ropa", "cine", "gimnasio", "farmacia", "feria", "loteria", "plaza"}
+    lugares = [l for l in p.mundo.lugares.values() if not l.d.get("adultos")]
+    publicos = [l for l in lugares if l.tipo in sitios or (l.tipo == "negocio"
+                and (locales.clase_de(p, l) or {}).get("mostrador") in sitios)]
+    if not publicos:
+        lugares = [l for l in lugares if l.id not in p.j.propiedades]
     if not lugares:
         return None
     lugar = min(publicos or lugares, key=lambda l: (l.x - x) ** 2 + (l.y - y) ** 2)

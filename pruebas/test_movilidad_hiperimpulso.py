@@ -146,6 +146,7 @@ def test_hiperimpulso_rechazado_no_borra_dano_de_aterrizaje_forzoso_en_curso(rob
     xy = _patio(p, v)
     v.x, v.y = p.mundo.punto_libre(*xy)
     assert p._campo_cerca(v, pista=True) is None
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     robot.tecla(pygame.K_f)
     assert v.fase == "aterrizando" and v.forzoso

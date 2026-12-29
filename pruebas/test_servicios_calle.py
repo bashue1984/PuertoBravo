@@ -60,7 +60,9 @@ def test_sin_apuros_no_hay_accidente_y_no_apaga_para_todos(robot):
     p.cfg["ir_al_bano"] = "no"
     assert not N._planear(p, q)
     inventario.abrir(p)
-    assert not any("Baños" in o.texto for o in p.app.pila[-1].opciones)
+    elegir(robot, "Baños")
+    elegir(robot, "Hacer tus necesidades aquí")
+    assert p.j.bano.ganas == 100 and not p.j.stats.get("banos") and not p.j.puntos_busqueda
     assert not any(s["id"] == "apuro_bano" for s in p.sucesos_posibles())
 
 

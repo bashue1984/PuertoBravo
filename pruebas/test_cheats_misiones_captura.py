@@ -435,6 +435,7 @@ def test_entrega_a_pie_tras_bajar_del_vehiculo_de_mision(robot):
     p, ms, v, q = _inicio(robot)
     _f(robot, p, v)
     l = _puerta(p, v)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert p.j.veh is None and getattr(p, "ultimo_veh", None) is not v
     p.teletransportar(l.x, l.y)

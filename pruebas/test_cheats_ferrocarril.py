@@ -81,6 +81,7 @@ def test_cabina_real_conserva_servicio_guarda_vehiculo_y_pilota_hasta_aterrizar(
     assert math.hypot(v.x - destino[0], v.y - destino[1]) <= 2 and v.alt == alt
     robot.frames(3)                       # el piloto reconoce la llegada y frena antes de pedir aterrizaje
     assert abs(v.vel) < .01
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     for _ in range(600):
         robot.frames(1)

@@ -13,6 +13,7 @@ from juego.entidades import Jugador, Objeto, Persona
 from juego.calle import Calle
 from juego.partida import Partida
 from juego.nucleo import Nucleo
+from juego.policia_pruebas import PoliciaPruebas
 
 
 class PartidaFamilia(mochila.Mochila):
@@ -25,10 +26,11 @@ class PartidaFamilia(mochila.Mochila):
         if j is None:
             self.j.infancia.datos.update(fase="infancia", hogar="casa_abuela")
         self.app = SimpleNamespace(enlace=None, partida=self)
-        self.sis = SimpleNamespace(nucleo=Nucleo(self))
+        self.sis = SimpleNamespace(nucleo=Nucleo(self), policia_pruebas=PoliciaPruebas(self))
         self.en_servidor = False
         self.dia, self.t = 1, 0
         self.cfg = {"epoca_presente": "pausa", "vida_realista": True, "velocidad_edad": 1,
+                    "policia_pruebas": "no",
                     "brotes_ficticios": False, "brotes_delictivos": False}
         self.trucos, self.mensajes, self.sonidos = set(), [], []
         self.personas, self.vehiculos, self.objetos = [], [], []

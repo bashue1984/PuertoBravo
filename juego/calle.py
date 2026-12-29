@@ -14,7 +14,7 @@ import random
 from . import gente as G
 from . import mundo as M
 from . import noqueo, retransmisiones
-from . import policia_mapa as PM
+from . import policia_mapa as PM, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
 from . import botin_caidos, nucleo_estado as NE, nucleo_combate as NC
 
@@ -214,6 +214,8 @@ class Calle:
         v.agentes = e
         v.ocupado = True
         v.ronda = ronda
+        if ronda:
+            policia_personal.asignar(self, v)
         v.vel = v.vel_obj = random.uniform(8.0, 11.0)
         self.vehiculos.append(v)
         return v
@@ -231,6 +233,8 @@ class Calle:
         """Un agente con un agresor a la vista va a por él. Si además te buscan a ti, va a por quien tenga más cerca.
         Devuelve True si en este fotograma se ha ocupado del agresor."""
         if getattr(p, "po_id", None) is not None or getattr(self, "rendido", None):
+            return False
+        if policia_personal.leal(self, p):
             return False
         if justicia_npc.agente_rendicion(self, p, dt):
             return True
@@ -387,6 +391,8 @@ class Calle:
             p.hostil = False
             p.estado = "quieto"
             p.coche = v
+            if policia_personal.pacifico(self, v):
+                policia_personal.marcar(self, p)
             p.t_disparo = random.uniform(0.4, 1.0)
             self.personas.append(p)
         self.son("puerta_coche", xy=(v.x, v.y))
@@ -397,9 +403,14 @@ class Calle:
 
     def _recoger_agentes(self, v):
         for p in [p for p in self.personas if p.tipo == "policia" and getattr(p, "coche", None) is v]:
+            if policia_personal.leal(self, p):
+                policia_personal.desligar(self, p)
+                continue
             self.personas.remove(p)
             if self.objetivo is p:
                 self.objetivo = None
+        if v.ia != "policia":
+            return
         v.desplegado = False
         v.ocupado = True
         v.auxilio = None
@@ -723,7 +734,7 @@ class Calle:
 
     def _agentes_cerca(self, radio=70):
         x, y = self.pos()
-        return any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < radio for p in self.personas) or \
+        return any(policia_personal.en_servicio(self, p) and p.dist(x, y) < radio for p in self.personas) or \
             any(v.ia == "policia" and not v.muerto and v.dist(x, y) < radio for v in self.vehiculos)
 
     def rendirse(self):
@@ -786,6 +797,8 @@ class Calle:
 
     def agente_detiene(self, p, d, dt):
         """Con las manos arriba, el agente no dispara: se acerca y te esposa. Devuelve True si te ha detenido."""
+        if policia_personal.leal(self, p):
+            return False
         r = self.rendido
         if r.get("rehabilitacion"):
             if not justicia_entrega.agente(self, p):

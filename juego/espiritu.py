@@ -3,7 +3,7 @@ import copy
 import uuid
 
 from . import ciclo_vida as C, doble_recompensa as R, espiritu_estado as E, infancia_diario as D
-from . import progreso_protegido as PP, mundo_compartido as MC, posesion_estado as PE
+from . import progreso_protegido as PP, mundo_compartido as MC, posesion_estado as PE, familia_origen
 from .ajustes import Ajustes
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
@@ -73,7 +73,7 @@ class Espiritu(Subsistema):
 
     def entrar(self, motivo="voluntario", truco=False):
         p = self.p
-        if (not E.local(p) or en_espiritu(p) or infancia_activa(p) or C.edad(p) < 18
+        if (not E.local(p) or en_espiritu(p) or PE.activa(p) or infancia_activa(p) or C.edad(p) < 18
                 or motivo not in ("voluntario", "muerte", "vejez")):
             return False
         if motivo == "voluntario":
@@ -83,7 +83,8 @@ class Espiritu(Subsistema):
             return False
         p.eventos.emitir("espiritu_entrando", motivo=motivo)
         a = estado(p)
-        a["formas"][a["cuerpo"]]["modo"] = "espiritu"
+        a["formas"][a["cuerpo"]].update(modo="espiritu", retorno=True)
+        familia_origen.actualizar_trato(p)
         c = C.cuerpo(p)
         c["muerto"] = False
         C.estado(p).pop("muerte_pendiente", None)
@@ -91,7 +92,10 @@ class Espiritu(Subsistema):
             c.pop(clave, None)
         p.j.salud = max(1.0, p.j.salud)
         p._herencia_iniciada = p._herencia_consumida = False
-        _frase(p, "frases_entrada")
+        if E.forma(p).get("poderes"):
+            p.decir(tr("Vuelves al espíritu y conservas tus poderes."), True)
+        else:
+            _frase(p, "frases_entrada")
         if not a.get("revelada"):
             a["revelada"], a["recuerdo"] = True, "vidas_paralelas"
             _frase(p, "frases_revelacion")
@@ -150,6 +154,7 @@ class Espiritu(Subsistema):
                         for clave, n in valores.items():
                             if E.finito(n):
                                 m[clave] = max(m.get(clave, 0), n)
+        familia_origen.actualizar_trato(p)
         if isinstance(cuerpo_anterior, dict):
             from . import carga_epocas
             carga_epocas.relevar(p, cuerpo_anterior.get("id"))
@@ -166,6 +171,13 @@ class Espiritu(Subsistema):
         a = self._archivar()
         viejo = a["cuerpo"]
         forma_anterior = copy.deepcopy(a["formas"][viejo])
+        if antes == "espiritu":
+            forma_anterior.update(retorno=True, poderes=E.poderes(p))
+        if forma_anterior.get("retorno"):
+            # Solo las claves que ya estaban en el árbol. No se reescribe la filiación.
+            archivo = forma_anterior.setdefault("personas_arbol", [])
+            archivo.extend(k for k, f in C.estado(p)["familia"].items() if isinstance(f, dict)
+                           and viejo in f.get("padres", ()) and k not in archivo)
         puntos = R.capturar(p)
         cuerpo_viejo = C.cuerpo(p)
         cuerpo_viejo["muerto"] = True

@@ -143,7 +143,8 @@ class MisVehiculos:
     def puede_ser_mio(self, v):
         """¿Se puede quedar el jugador con este vehículo? No los de una misión o de la banda, ni uno prestado o alquilado, ni los
         barcos (van por su lado)."""
-        return v is not None and not v.muerto and not v.tag and not getattr(v, "alquilado", False) and not v.modelo.get("barco") and self.mundo.tipo != "mar"
+        return (v is not None and not v.muerto and not v.tag and not getattr(v, "alquilado", False)
+                and not getattr(v, "vehiculo_inventario", None) and not v.modelo.get("barco") and self.mundo.tipo != "mar")
 
     def hacer_mio(self, v, callar=False):
         """Desde ahora este vehículo es tuyo: no desaparece, se guarda con la partida y sale en Mis vehículos."""
@@ -252,7 +253,7 @@ class MisVehiculos:
         """Un vehículo tuyo ha explotado (o se ha quemado mientras no estabas). Con seguro, la grúa se lo lleva y te lo
         devuelven en los días que digan los datos, con sus mejoras si la póliza las cubre; sin él, se pierde y se dice
         claro. Vale una sola vez por vehículo: si al explotar te llevan al hospital de otra localidad, no se cuenta dos veces."""
-        if getattr(self, "en_servidor", False) or v.modelo.get("vuela") or getattr(v, "siniestro", False):
+        if getattr(self, "en_servidor", False) or v.modelo.get("vuela") or getattr(v, "siniestro", False) or getattr(v, "vehiculo_inventario", None):
             return False
         v.siniestro = True
         if not self.seguro_cubre():
@@ -493,7 +494,7 @@ class MisVehiculos:
         al lado, si es de calle (ni de una misión ni de la banda, ni un barco, ni algo que vuela, ni con chófer)."""
         v = self.j.veh or self.tu_vehiculo(120)
         if v is None or v.muerto or v.tag or v.ardiendo >= 0 or v.modelo.get("barco") or v.modelo.get("vuela") or self.mundo.tipo == "mar" \
-                or getattr(v, "con_chofer", False) or getattr(self, "en_servidor", False):
+                or getattr(v, "con_chofer", False) or getattr(v, "vehiculo_inventario", None) or getattr(self, "en_servidor", False):
             return None
         return v
 
@@ -785,6 +786,10 @@ class MisVehiculos:
 
     def mandar_al_garaje(self, cosa, casa, cobrar=True):
         """Tu mecánico se lleva a un garaje tuyo un vehículo de la calle. True si se lo ha llevado."""
+        if getattr(cosa, "vehiculo_inventario", None):
+            self.app.son("error")
+            self.decir(self.motivo_ajeno(cosa), True)
+            return False
         g = self.j.garajes.setdefault(casa.id, [])
         if len(g) >= int(casa.get("garaje", 0)):
             self.app.son("error")
@@ -824,6 +829,8 @@ class MisVehiculos:
 
     def motivo_ajeno(self, v):
         """Por qué no se puede guardar, vender ni mejorar un vehículo que no puede ser tuyo."""
+        if getattr(v, "vehiculo_inventario", None):
+            return tr("Este vehículo está protegido. Solo se puede guardar en el inventario.")
         if v.tag == "banda":
             return tr("Ese vehículo es de tu banda, y lo lleva tu chófer: no se puede guardar, vender ni mejorar.")
         if v.tag == "secuestro":

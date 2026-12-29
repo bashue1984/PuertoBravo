@@ -7,6 +7,7 @@ from juego import calle, ciclo_vida, combate, misiones, policia_golpes
 from juego.comida_peligrosa import ComidaPeligrosa
 from juego.entidades import Jugador
 from juego.heridas import Heridas
+from juego.proteccion_piezas import Proteccion
 from juego.salud_social import SaludSocial
 from juego.suenos_noche import SuenosNoche
 from juego.rutinas_vehiculos import RutinasVehiculos
@@ -17,10 +18,10 @@ def _contexto_local(p):
     p.online_activo = lambda: False
     p.es_anfitrion = lambda: False
     p.truco = lambda _: False
-    p.cfg = {"invulnerable": False, "vida_realista": False,
+    p.cfg = {"invulnerable": False, "vida_realista": False, "proteccion_modo": "sencilla",
              "heridas_zonas": False, "hemorragia": "no"}
     p.sis = SimpleNamespace(rutinas_vehiculos=RutinasVehiculos(p), salud_social=SaludSocial(p), heridas=Heridas(p),
-                            suenos_noche=SuenosNoche(p), comida_peligrosa=ComidaPeligrosa(p))
+                            suenos_noche=SuenosNoche(p), comida_peligrosa=ComidaPeligrosa(p), proteccion=Proteccion(p))
     return p
 
 
@@ -37,8 +38,8 @@ def _partida(fase):
 ACCIONES = [
     (policia_golpes.PoliciaGolpes.atacar, ()),
     (combate.Combate.atacar, ()),
-    (policia_golpes.PoliciaGolpes._estallar, (object(),)),
-    (combate.Combate._estallar, (object(),)),
+    (policia_golpes.PoliciaGolpes._estallar, ({"jugador": True, "x": 0, "y": 0, "radio": 8, "dano": 50},)),
+    (combate.Combate._estallar, ({"jugador": True, "x": 0, "y": 0, "radio": 8, "dano": 50},)),
     (policia_golpes.PoliciaGolpes.danar_persona, (object(), 50)),
     (combate.Combate.danar_persona, (object(), 50)),
     (combate.Combate.danar_jugador, (50, "disparo")),

@@ -26,6 +26,7 @@ import time
 import unicodedata
 
 from .i18n import tr
+from .cesta_compras import MAXIMO_UNIDADES
 from . import baterias_truco as BI
 from .ajustes import Ajustes, quien_es
 from . import i18n
@@ -647,7 +648,7 @@ def precio(p, mod, l=None):
     return max(1, int(round(float(mod.get("precio", 300)) * f)))
 
 
-def opciones_tienda(p, l):
+def opciones_tienda(p, l, caja=None):
     """En las tiendas de portatil.json: los modelos que venden y la batería externa. En un servidor no se vende."""
     t = next((x for x in tiendas(p) if x["id"] == getattr(l, "id", None)), None)
     if t is None:
@@ -695,6 +696,14 @@ def opciones_tienda(p, l):
         out.append(Opcion(lambda: tr("Batería externa para el portátil: {euros} euros, {n} cargas. Llevas {v}").format(
             euros=int(round(AJ("externa_precio") * p.mercado("electronica", l.id))), n=AJ.entero("externa_cargas"), v=st.get("externa", 0)), externa, callado=True,
             ayuda=tr("Para cargar el portátil en cualquier parte, desde el propio portátil. Cada carga sube bastante la batería.")))
+        if caja and not en_servidor(p):
+            def cotizar():
+                coste = int(round(AJ("externa_precio") * p.mercado("electronica", l.id)))
+                return coste, 0 if en_servidor(p) else MAXIMO_UNIDADES
+
+            def entregar(n):
+                st["externa"] = int(st.get("externa", 0)) + n * AJ.entero("externa_cargas")
+            out[-1] = caja.linea(out[-1], "bateria_externa", cotizar, entregar)
     return out
 
 

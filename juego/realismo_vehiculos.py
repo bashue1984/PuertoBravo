@@ -86,8 +86,15 @@ def _auxilio(p, v):
         menus_taller.auxilio_reparado(p, t, retener=v)
 
 
+def _reparacion_gratis(p, v):
+    # La protección del inventario evita daños nuevos y conserva los anteriores.
+    if getattr(v, "vehiculo_inventario", None):
+        return p.truco("vehiculo_indestructible")
+    return p.truco_veh_intacto(v)
+
+
 def al_subir(p, v):
-    if not actor(p, v) or v is not p.j.veh or not p.truco_veh_intacto(v):
+    if not actor(p, v) or v is not p.j.veh or not _reparacion_gratis(p, v):
         return False
     estaba = danado(p, v)
     if estaba:
@@ -105,7 +112,7 @@ def reparar_con_componentes(p, v, cantidad=None):
     n = componentes_necesarios(p, v)
     if not n:
         return {"ok": False, "usados": 0, "texto": tr("El vehículo no necesita reparación.")}
-    gratis = p.truco_veh_intacto(v) or RI.piezas(p)
+    gratis = _reparacion_gratis(p, v) or RI.piezas(p)
     if not gratis and (cantidad is not None and cantidad < n or not RI.gastar(p, piezas=n)):
         return {"ok": False, "usados": 0, "necesarios": n,
                 "texto": tr("La reparación necesita {n} componentes de vehículo.").format(n=n)}
@@ -546,10 +553,15 @@ def cabina_despues(c, dt, metros):
 def cabina_a_vehiculo(c,v):
     if isinstance(c.sv.get("realismo_vehiculo"),dict):
         cargar_vehiculo(v,{"realismo_vehiculo":c.sv["realismo_vehiculo"]})
+    if c.sv.get("vehiculo_inventario") == v.modelo["id"]:
+        v.vehiculo_inventario = v.modelo["id"]
+        v.mio, v.propio = False, True
 
 
 def vehiculo_a_cabina(c,v):
     d = guardar_vehiculo(v,{})
+    if getattr(v, "vehiculo_inventario", None):
+        c.sv["vehiculo_inventario"] = v.vehiculo_inventario
     if d.get("realismo_vehiculo"):
         r = d["realismo_vehiculo"]
         for k,valor in (("km",0.),("km_revision",0.),("litros",160.),("rv_asistencia",0.)):

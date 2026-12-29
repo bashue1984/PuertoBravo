@@ -9,6 +9,7 @@ from juego import agua_libre as A, menus_lugares, realismo_vehiculos as RV, truc
 from juego.entidades import Persona
 from juego.menus import Opcion
 from pruebas.test_182_trucos import _partida, _poner
+from pruebas.ayudas import elegir
 
 
 def _puerto(p):
@@ -218,6 +219,7 @@ def test_salida_sumergida_conserva_cuerpo_altura_y_reservas_incluso_al_cargar(ro
         assert v.muerto and v not in p.vehiculos
     else:
         robot.tecla(pygame.K_f)
+        elegir(robot, "No")
         assert not v.muerto and v in p.vehiculos and v.profundidad == 9 and v.alt == -9
     assert p.j.veh is None and p.mundo.id == mapa and p.pos() == posicion
     assert p.nadando and p.buceando and A.profundidad_jugador(p) == 9
@@ -252,3 +254,16 @@ def test_atracar_con_brujula_y_vecino_que_ya_no_tiene_coche_ni_reserva(robot):
     p.sis.rutinas_vehiculos._sin_coche(registro, vecino, None)
     assert registro["fase"] == "sin_coche" and p.plazas_activas == reservas
     assert p.j.veh is v and p.mundo.id == l.mapa
+
+
+def test_conducir_barcos_en_tierra_se_guarda_como_permiso_independiente(robot):
+    from juego import trucos
+    p = _partida(robot)
+    assert not p.truco("barcos_en_tierra")
+    _poner(p, "barcos_en_tierra")
+    assert not p.truco("navegar_con_cualquiera") and not p.truco("sumergir_vehiculos")
+    assert sum(t["id"] == "barcos_en_tierra" for t in trucos.de_categoria("vehiculos")) == 1
+    p.app.empezar_partida(json.loads(json.dumps(p.a_dict())))
+    assert robot.p.truco("barcos_en_tierra")
+    robot.p.cfg["permitir_trucos"] = False
+    assert not robot.p.truco("barcos_en_tierra")

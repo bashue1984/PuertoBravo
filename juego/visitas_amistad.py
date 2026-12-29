@@ -4,7 +4,7 @@ from .i18n import tr
 from .menus import Menu, Opcion
 
 
-def _amistad(p):
+def _amistad(p, avance=None):
     d = p.j.infancia.datos
     if not d or not d.get("amistad_persona"):
         return None
@@ -17,7 +17,7 @@ def _amistad(p):
             or not AC._actual(p)):
         return None
     if d.get("fase") == "infancia":
-        if p.sis.infancia.avanzando or C.edad(p) < 6:
+        if C.edad(p) < 6 or (p.sis.infancia.avanzando and avance is not d.get("avance")):
             return None
     elif (d.get("fase") != "adulta" or not d.get("amistad_liberada")
           or d["amistad_persona"]["id"] not in p.j.relaciones):
@@ -41,6 +41,19 @@ def _dormir(p, infancia):
     if infancia:
         return p.sis.infancia._avanzar_reloj(480) >= 480 - 1e-7
     return AC.dormir_medido(p, 8)[1]
+
+
+def visita_plan(p, avance, en_casa):
+    s = p.sis.infancia
+    if (not s.avanzando or s.datos["avance"] is not avance
+            or avance.get("pausado") or p.reloj + 480 >= 1440 or en_casa and not _casa(p)):
+        return False
+    f = _amistad(p, avance)
+    if f is None or s._avanzar_reloj(480, avance=avance) < 480 or _amistad(p, avance) is not f:
+        return False
+    p.j.sueno = 0.
+    AC.premiar(p, personas=[f])
+    return True
 
 
 def opciones(p):

@@ -120,6 +120,7 @@ def test_despegar_subir_bajar_y_aterrizar_con_un_helicoptero(robot, datos_de_ser
     son_real = p.son
     monkeypatch.setattr(p, "son", lambda nombre, *a, **k: (son.append(nombre), son_real(nombre, *a, **k))[1])
     n = len(robot.app.voz.registro)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert j.veh is v and v.fase == "tierra" and v.alt == 0 and v.queroseno == 100
     dicho = _desde(robot, n)
@@ -199,6 +200,7 @@ def test_la_avioneta_necesita_pista_o_es_un_aterrizaje_forzoso(robot, datos_de_s
     v.x, v.y = p.mundo.punto_libre(libre.x, libre.y)
     v.vel = 0.0
     n = len(robot.app.voz.registro)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert v.fase == "vuelo" and "Aquí no hay pista" in _desde(robot, n) and "Pulsa F otra vez" in _desde(robot, n)
     robot.tecla(pygame.K_f)
@@ -248,6 +250,7 @@ def test_vuelo_sencillo_despega_antes_de_volar_y_conserva_los_viajes(robot, dato
     _elegir(robot, "Volar a Helipuerto de Monteferro")
     assert p.mundo.id == "monteferro" and j.veh is v            # el salto de siempre
     v.vel = 0.0
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert _hasta(robot, lambda: j.veh is None, 20)              # también se posa físicamente antes de salir
     # y sin pedirlo en las pruebas, también: las pruebas de antes siguen comprobando lo de antes
@@ -896,6 +899,7 @@ def test_hangares_alquilar_comprar_guardar_sacar_revisar_y_repostar(robot, datos
     assert h == {"propia": False, "naves": [], "pagado": p.dia, "debe": 0} and j.dinero == 100000 - alquiler
     # guardar la que llevas: te baja y la mete
     _elegir(robot, "Guardar Libélula en el hangar")
+    _elegir(robot, "No")
     assert j.veh is None and v not in p.vehiculos and len(h["naves"]) == 1
     d = h["naves"][0]
     assert d["nombre"] == "Libélula" and d["modelo"] == "helicoptero" and d["queroseno"] == 40.0 and d["salud"] == pytest.approx(v.salud_max * 0.6)
@@ -1080,6 +1084,7 @@ def test_secuestrar_un_aparato_la_busqueda_y_el_radar(robot, datos_de_serie):
     # aterrizar en un campo con el radar encima: te esperan
     v.x, v.y, v.vel = campo.x, campo.y, 0.0
     n = len(robot.app.voz.registro)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert _hasta(robot, lambda: j.veh is None, 20)
     robot.frames(3)
@@ -1179,6 +1184,7 @@ def test_el_encargo_de_un_secuestro_se_cobra_solo_sin_el_radar_encima(robot, dat
     v.vel = 0.0
     dinero = j.dinero
     n = len(robot.app.voz.registro)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert _hasta(robot, lambda: p.secuestro is None, 20), robot.dicho()
     assert j.dinero == dinero + e["paga"] and j.veh is None and v not in p.vehiculos and j.stats["secuestros_entregados"] == 1

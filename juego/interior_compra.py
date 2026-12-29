@@ -4,6 +4,9 @@ import math
 
 from . import ciclo_vida as C, espiritu_estado, posesion_estado, compra_actor as CA
 from .i18n import tr
+from .compra import AJ as COCINA, cesta_tienda
+from .cesta_compras import CestaCompras, repartir
+from . import inventario_lotes as L
 from .menus import Menu, Opcion
 
 
@@ -39,6 +42,31 @@ class Compras:
     def cancelar(self, s):
         self.pedidos.pop(s, None)
 
+    def _todo(self, s, vigente, al_pagar):
+        p = self.p
+        if not posesion_estado.activa(p):
+            return cesta_tienda(p, s.l, vigente, al_pagar).todo()
+
+        def cobrar(pedido):
+            presupuesto = CA.cotizar(p, s, pedido)
+            if not presupuesto or any(o["precio"] != cesta.precios[o["id"]] for o in presupuesto["lineas"]):
+                p.decir(tr("El precio o la disponibilidad ha cambiado. Revisa el pedido en el mostrador."), True)
+                return False
+            if not CA.pagar(p, s, presupuesto, vigente):
+                return False
+            al_pagar()
+            return True
+
+        def ajustar(pedido):
+            usadas = L.cantidad(L.guardados(CA.actor(p, s)))
+            return repartir(pedido, max(0, COCINA.entero("capacidad_encima") - usadas)) if usadas is not None else {}
+
+        cesta = CestaCompras(p.app, cobrar, vigente, ajustar_todo=ajustar)
+        for pid, o in CA.ofertas(p, s.l).items():
+            limite = COCINA.entero("capacidad_encima") if o["disponibles"] is None else o["disponibles"]
+            cesta.agregar(pid, o["precio"], limite, o["producto"]["nombre"])
+        return cesta.todo()
+
     def estante(self, s, punto):
         p, firma = self.p, self._firma(s)
         if not self.vigente(s, firma, punto):
@@ -63,10 +91,16 @@ class Compras:
             pedido[prod["id"]] = pedido.get(prod["id"], 0) + 1
             p.decir(tr("{nombre}: {cantidad} en el pedido. Aún no se ha comprado; paga en el mostrador.").format(
                 nombre=prod["nombre"], cantidad=pedido[prod["id"]]), True)
+        def vigente():
+            return (p.app.pila and p.app.pila[-1] is pantalla and self.vigente(s, firma, punto)
+                    and self.sistema.dependiente(s) is not None)
+
         def opciones():
-            return [Opcion(tr("{nombre}: {precio} euros").format(nombre=prod["nombre"], precio=p.precio_producto(s.l, prod)),
-                           lambda prod=copy.deepcopy(prod): elegir(prod),
-                           ayuda=p.producto_ayuda(prod)) for prod in productos()]
+            lista = [Opcion(tr("{nombre}: {precio} euros").format(nombre=prod["nombre"], precio=p.precio_producto(s.l, prod)),
+                            lambda prod=copy.deepcopy(prod): elegir(prod),
+                            ayuda=p.producto_ayuda(prod)) for prod in productos()]
+            lista.append(self._todo(s, vigente, lambda: self._pedido(s).clear()))
+            return lista
         pantalla = Menu(p.app, tr(punto["nombre"]), opciones,
                         intro=tr("Intro añade una unidad al pedido pendiente. Camina hasta el mostrador para pagar."),
                         espiritu=posesion_estado.activa(p))
@@ -117,17 +151,21 @@ class Compras:
                 self._pedido(s).clear()
                 p.decir(tr("Pedido pagado. Los productos están en tus pertenencias."), True)
             p.app.cerrar(pantalla)
-        def vaciar():
+        def cerrar():
             nonlocal consumido
+            consumido = True
+            self._pedido(s).clear()
+            p.app.cerrar(pantalla)
+
+        def vaciar():
             if valido():
-                consumido = True
-                self._pedido(s).clear()
+                cerrar()
                 p.decir(tr("Pedido cancelado sin cobrar ni retirar productos."), True)
-                p.app.cerrar(pantalla)
         pantalla = Menu(p.app, tr("Pedido del mostrador: {precio} euros").format(precio=precio), [
             Opcion(tr("Pagar el pedido"), pagar,
                    ayuda=tr("Compra una vez el pedido mediante la caja nativa. Conserva precios, disponibilidad, capacidad y caducidad.")),
             Opcion(tr("Vaciar el pedido"), vaciar, ayuda=tr("Descarta el pedido pendiente sin mover dinero ni objetos.")),
+            self._todo(s, valido, cerrar),
         ], espiritu=posesion_estado.activa(p))
         p.app.abrir(pantalla)
         return True

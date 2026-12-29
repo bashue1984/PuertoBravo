@@ -1,5 +1,5 @@
 """Identidades y contactos de la familia de origen, sin duplicar sus cuerpos."""
-from . import acceso_vehiculo, contactos_vivos as CV
+from . import acceso_vehiculo, contactos_vivos as CV, espiritu_estado as E, nucleo_estado as NE
 import math
 import random
 
@@ -7,7 +7,7 @@ from . import gente
 from .i18n import tr
 from . import alivio_actividades as AA
 from .infancia_actividades import DIAS_ANIO
-from .menus import Opcion
+from .menus import Menu, Opcion
 
 
 def registros(p):
@@ -18,6 +18,95 @@ def registros(p):
 
 def nombre(f):
     return " ".join(str(x) for x in (f.get("nombre", ""), f.get("apellido", "")) if x)
+
+
+def sin_parentesco(p, f=None):
+    """El retorno cambia el trato y los derechos, sin borrar filiaciones ni protecciones."""
+    if E.retorno(p):
+        return True
+    if not f or not NE.miembros(p):
+        return False
+    if f.get("familia_id"):
+        f = p.j.ciclo_vida.get("familia", {}).get(f["familia_id"])
+    if not f:
+        return False
+    if "cuerpo" not in f and f.get("id") is not None:
+        # En las visitas sin actor, la clave original no cambia al reencarnarse.
+        return NE.recuerda(NE.miembros(p).get("hogar:hijo:" + str(f["id"])))
+    return NE.recuerda(NE.por_cuerpo(p, NE.identidad(p, f)))
+
+
+def sin_titulo_encarna(p):
+    visita = (getattr(p.j, "justicia", None) or {}).get("familia_locutorio", {}).get("locutorio:encarna")
+    return sin_parentesco(p, visita) or NE.recuerda(NE.miembros(p).get("locutorio:encarna"))
+
+
+def actualizar_trato(p):
+    if sin_titulo_encarna(p):
+        encarna = NE.miembros(p).get("locutorio:encarna")
+        if isinstance(encarna, dict):
+            encarna["nombre"] = "Encarna"
+        preso = (getattr(p.j, "justicia", None) or {}).get("preso") or {}
+        for fila in (preso.get("locutorio") or {}).get("presentes", ()):
+            if fila.get("pariente") == "locutorio:encarna":
+                fila["nombre"] = "Encarna"
+    for k in p.j.conocidos:
+        if k.get("familia_id"):
+            f = resolver(p, k)
+            if f:
+                k["oficio"] = tr("Persona cercana") if sin_parentesco(p, f) else tr("Familia")
+
+
+def arbol_origen(p):
+    """La ficha de origen sigue en el archivo. Al leerla cuenta el vínculo actual."""
+    lineas = []
+    if sin_parentesco(p):
+        lineas.extend((tr("Madre: Diosa Madre"), tr("Padre: Dios Padre")))
+    origen = registros(p)
+    for f in origen:
+        titulo = "" if sin_parentesco(p, f) else ficha(p, f).get("nombre")
+        lineas.append(tr("{n}: {p}").format(n=nombre(f), p=titulo) if titulo else nombre(f))
+    e = getattr(p.j, "ciclo_vida", None) or {}
+    titular = e.get("jugador", {}).get("id")
+    antes = E.forma(p).get("personas_arbol", ())
+    vistos = {r["id"] for r in origen}
+    for k, f in e.get("familia", {}).items():
+        if not isinstance(f, dict) or k in vistos or f.get("jugador") or not f.get("nombre"):
+            continue
+        if k in antes or titular and titular in f.get("padres", ()):
+            titulo = tr("tu hija") if f.get("genero") == "m" else tr("tu hijo")
+            lineas.append(nombre(f) if sin_parentesco(p, f) else tr("{n}: {p}").format(n=nombre(f), p=titulo))
+    if p.j.infancia.datos.get("encarna_historia") or p.j.personaje == "dani":
+        lineas.append("Encarna" if sin_titulo_encarna(p) else tr("Encarna, tu tía"))
+    return lineas
+
+
+def titulo_pareja(p):
+    pid = p.j.pareja
+    nombre_pareja = p.nombre_social(pid, tr("Sin nombre"))
+    r = p.j.relaciones.get(pid, {})
+    if r.get("compromiso") != "casados":
+        return tr("{n}: tu pareja").format(n=nombre_pareja)
+    ficha_pareja = r.get("contacto") or next((x for x in p.datos.get("adultos", {}).get("personas", [])
+                                             if x.get("id") == pid), {})
+    genero = ficha_pareja.get("genero")
+    if genero in ("m", "f"):
+        return tr("{n}: tu esposa").format(n=nombre_pareja)
+    if genero == "h":
+        return tr("{n}: tu esposo").format(n=nombre_pareja)
+    return tr("{n}: tu cónyuge").format(n=nombre_pareja)
+
+
+def opcion_arbol(p, vigente):
+    """Vista de lectura, sin las acciones de sucesión del menú de historia."""
+    titulo = tr("Tu árbol de familia")
+    def abrir():
+        if vigente():
+            lineas = p.sis.historia_mas.arbol()
+            if not lineas:
+                lineas = [tr("No tienes familiares registrados todavía")]
+            p.app.abrir(Menu(p.app, titulo, [Opcion(x) for x in lineas], espiritu=True))
+    return Opcion(titulo, abrir, ayuda=tr("Consulta el árbol de familia sin avanzar el tiempo."))
 
 
 def vivo(f):
@@ -64,7 +153,8 @@ def preparar(p):
             if k is None:
                 k = {"familia_id": f["id"], "dia": p.dia, "ultimo": -1}
                 p.j.conocidos.append(k)
-            k.update(nombre=nombre(f), genero=f.get("genero", "h"), oficio=tr("Familia"),
+            k.update(nombre=nombre(f), genero=f.get("genero", "h"),
+                     oficio=tr("Persona cercana") if sin_parentesco(p, f) else tr("Familia"),
                      edad=int(float(f["cuerpo"]["edad_dias"]) / DIAS_ANIO),
                      caracter="amable", mapa=f.get("mapa", p.mundo.id))
 
@@ -147,7 +237,8 @@ def opciones_contacto(p, k, menu):
         return []
     return proteger_opciones(p, [
         Opcion(lambda: estado(p, k), lambda: p.app.decir(p.llamar_conocido(k), True),
-               ayuda=tr("Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.")),
+               ayuda=tr("Llama o visita a las personas que conoces desde hace tiempo.") if sin_parentesco(p, k)
+               else tr("Llama a este mismo familiar y consulta su edad y estado. Un familiar fallecido o desaparecido no contesta.")),
         Opcion(tr("Visitar a {nombre}: marcar su ubicación en el GPS").format(nombre=k["nombre"]),
                lambda: localizar(p, k),
                ayuda=tr("Marca el hogar o centro donde vive ahora. Debes viajar hasta allí; no crea otra persona ni cambia sus cuidados.")),
@@ -192,9 +283,11 @@ def opciones_hogar(p, l, conversar):
         q = next((q for q, r in getattr(p, "_familia_actores", {}).items() if r is f), None)
         if q is not None and p.sis.herencias_hogares.visita(q, l):
             ops.append(Opcion(tr("Regalos y legados voluntarios con {nombre}").format(nombre=nombre(f)), regalos,
-                ayuda=tr("Habla con este mismo familiar en su casa. Puede ofrecerte pertenencias o su parte de una vivienda; tú confirmas o rechazas. No fuerza una mudanza ni la entrega de otro cotitular.")))
+                ayuda=tr("Esta persona puede ofrecerte sus bienes. Tú decides si aceptas.") if sin_parentesco(p, f)
+                else tr("Habla con este mismo familiar en su casa. Puede ofrecerte pertenencias o su parte de una vivienda; tú confirmas o rechazas. No fuerza una mudanza ni la entrega de otro cotitular.")))
         ops.append(Opcion(lambda k=contacto: estado(p, k), saludar,
-                          ayuda=tr("Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.")))
+                          ayuda=tr("Saluda a la persona que está en casa.") if sin_parentesco(p, f)
+                          else tr("Saluda al familiar que está realmente en casa. Conserva su cuerpo, sus pertenencias y sus relaciones familiares.")))
     if not ops:
         ops.append(Opcion(tr("No tienes familiares de origen registrados en esta vivienda."),
                           ayuda=tr("La visita no crea familiares ni cambia por sí sola la propiedad de la vivienda.")))

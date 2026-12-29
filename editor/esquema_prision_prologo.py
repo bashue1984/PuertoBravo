@@ -12,6 +12,8 @@ def aplicar(esquemas, secciones):
             c("nombre", tr("Nombre")),
             c("dias", tr("Días de condena"), "entero", minimo=1, maximo=36500),
             c("edad_presos", tr("Edad inicial de los presos"), "decimal", minimo=18, maximo=120),
+            c("economato", tr("Productos del economato, identificadores separados por comas")),
+            c("maximo_economato", tr("Máximo de cada producto del economato por compra"), "entero", minimo=1, maximo=100000),
             c("juicio", tr("Texto del juicio"), "largo"),
             c("veredicto", tr("Texto del veredicto"), "largo"),
             c("ayuda", tr("Ayuda del recinto"), "largo"),

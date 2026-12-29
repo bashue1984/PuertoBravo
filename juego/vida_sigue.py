@@ -21,7 +21,7 @@ el testamento, la herencia y el relevo, y los fans y la prensa del corazón.
 Igual para protagonistas hombres y mujeres. En un servidor en línea no hay nada de esto. Todo el contenido está en
 data/datos/mente_vida.json (secciones gustos, temas_gustos, ropa_olor, manchas, envejecer y fans).
 """
-from . import proteccion_jugador as PJ, herencia_identidad as HI, nucleo_estado as NE
+from . import proteccion_jugador as PJ, herencia_identidad as HI, nucleo_estado as NE, familia_origen as FO
 from .i18n import tr
 import math
 import random
@@ -650,7 +650,7 @@ class VidaSigue:
         out = []
         if hasattr(self, "fam_hijos"):
             for h in self.fam_hijos():
-                if not h.get("tutela"):
+                if not h.get("tutela") and not FO.sin_parentesco(self, h):
                     out.append(("h:" + str(h.get("id")), h.get("nombre") or tr("tu hijo")))
         if self.j.pareja:
             pers = self.persona_social(self.j.pareja)
@@ -673,6 +673,7 @@ class VidaSigue:
     def vs_candidatos(self):
         """Las fichas de hijos, la pareja y a falta de hijos adultos los hermanos disponibles."""
         hijos = [h for h in self.fam_hijos() if self.fam_es_adulto(h) and not h.get("tutela")
+                 and not FO.sin_parentesco(self, h)
                  and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente"))]
         out = []
         for h in sorted(hijos, key=self.fam_edad_dias, reverse=True):

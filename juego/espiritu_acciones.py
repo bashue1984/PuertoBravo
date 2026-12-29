@@ -226,7 +226,7 @@ class EspirituAcciones(Subsistema):
 
     def actualizar(self, dt):
         p = self.p
-        if PE.activa(p) or not espiritu.en_espiritu(p) or not espiritu.puede_actuar(p):
+        if PE.activa(p) or not espiritu.poderes(p):
             self.exposicion.clear()
             self.recarga.clear()
             self.dueno = None

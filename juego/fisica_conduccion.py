@@ -5,7 +5,7 @@ import pygame
 
 from .i18n import tr
 from . import mundo as M, agua_libre, conduccion_cardinal, trucos_contacto
-from . import vehiculos_delincuentes as VD, realismo_npc
+from . import vehiculos_delincuentes as VD, realismo_npc, policia_personal
 from .trucos_armas import posicion
 
 
@@ -180,6 +180,8 @@ def choques(self, v, actor=None, caida=None):
             if o.ia == "trafico":
                 self.son(o.modelo.get("claxon", "claxon"), xy=(o.x, o.y))
             if o.ia == "policia" and (delante > 0.3 or o.vel < 0.5) and not pasajero:  # quien conduce responde del golpe
+                if policia_personal.pacifico(self, o):
+                    policia_personal.provocar(self, o)
                 self.delito(1, tr("chocar contra un coche patrulla"), siempre=True)
             return
     if abs(v.vel) > 3:

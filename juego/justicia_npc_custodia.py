@@ -8,7 +8,7 @@ from .entidades import Persona
 from .i18n import tr
 from . import denuncias_npc as D
 from . import justicia_npc_disciplina as S
-from . import justicia_entrega
+from . import justicia_entrega, policia_personal
 from . import trucos_policia
 from . import justicia_npc_disciplina
 
@@ -163,7 +163,7 @@ def revisar_detencion(p, caso_id, injusta=False):
 
 
 def _leal(p, q):
-    return (_disponible(p, q) and q.tipo == 'policia' and not trucos_policia.rebelde(p, q)
+    return (_disponible(p, q) and policia_personal.en_servicio(p, q) and not trucos_policia.rebelde(p, q)
             and not J.denunciado(p, q) and not sometido(p, q))
 
 

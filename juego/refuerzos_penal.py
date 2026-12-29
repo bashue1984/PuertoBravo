@@ -64,7 +64,7 @@ def _cerco(p, ident, nombre):
     for _ in range(tope - presentes):
         antes = len(p.vehiculos)
         for intento in range(4):
-            p._llegar_patrulla(penal.x, penal.y)
+            p._llegar_patrulla(penal.x, penal.y, operativo=True)
             if len(p.vehiculos) > antes:
                 break
         else:

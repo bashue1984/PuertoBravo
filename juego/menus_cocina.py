@@ -23,35 +23,35 @@ def opcion_rapida(p, l):
         return []
     nombres = _junta(pa["nombre"] for pa, _ in p.surtido(l))
     return [Opcion(tr("Comprar comida para llevar a casa"), lambda: menu_rapido(p, l),
-                   ayuda=tr('Lo mismo que hay en los pasillos, sin pasear: {nombres}. Cada cosa se paga al cogerla y te la llevas encima; después se guarda en la cocina de una casa tuya, y lo que es para cocinar se cocina allí. Lo que se come tal cual puedes comértelo por la calle, desde el móvil, en Inventario. Si prefieres pasear por la tienda con una cesta y pagar al final en la caja, elige Recorrer el local por dentro.').format(nombres=(nombres)))]
+                   ayuda=tr('Lo mismo que hay en los pasillos, sin pasear: {nombres}. Ajusta cada cantidad y paga toda la cesta con Intro; después se guarda en la cocina de una casa tuya, y lo que es para cocinar se cocina allí. Lo que se come tal cual puedes comértelo por la calle, desde el móvil, en Inventario. Si prefieres pasear por la tienda con una cesta y pagar al final en la caja, elige Recorrer el local por dentro.').format(nombres=(nombres)))]
 
 
 def menu_rapido(p, l):
-    app = p.app
+    app, jugador, mundo = p.app, p.j, p.mundo
 
-    def comprar(prod):
-        def f():
-            if p.agotado(l, prod):
-                app.son("error")
-                app.decir(tr('{nombre}: hoy no queda.').format(nombre=(prod['nombre'])), True)
-            elif p.comprar_productos(l, {prod["id"]: 1}):
-                app.decir(tr('{nombre}, comprado. Llevas encima {_cuantos} de {entero}. Te quedan {dinero} euros.').format(nombre=(prod['nombre']), _cuantos=(_cuantos(p._total(p.encima()), 'cosa', 'cosas')), entero=(p.encima_tope_txt()), dinero=(p.j.dinero)), True)
-        return f
+    def vigente():
+        return app.partida is p and p.j is jugador and p.mundo is mundo and app.pila and app.pila[-1] is menu
 
     def ops():
         oferta = p.oferta_de(l)
         lista = []
+        cesta = C.cesta_tienda(p, l, vigente)
         for pa, genero in p.surtido(l):
             for prod in genero:
-                def texto(prod=prod, pa=pa):
-                    if p.agotado(l, prod):
-                        return tr('{nombre}: hoy no queda').format(nombre=(prod['nombre']))
-                    return (f"{prod['nombre']}: {C.euros(p.precio_producto(l, prod))}" + (tr(", de oferta") if prod["id"] == oferta else "") + tr('. De {nombre}, ').format(nombre=(pa['nombre']))
-                            + C.uso_txt(prod))
-                lista.append(Opcion(texto, comprar(prod), ayuda=p.producto_ayuda(prod), callado=True))
-        return lista
-    app.abrir(Menu(app, lambda: tr('Comida para llevar a casa, en {nombre}. Tienes {dinero} euros. Llevas encima {_total} cosas de {entero}').format(nombre=(l.nombre), dinero=(p.j.dinero), _total=(p._total(p.encima())), entero=(p.encima_tope_txt())),
-                   ops, intro=tr("Intro compra una unidad y te la llevas encima")))
+                pid = prod["id"]
+                if pid not in cesta.maximos:
+                    texto = tr('{nombre}: hoy no queda').format(nombre=prod["nombre"])
+                    lista.append(cesta.opcion(pid, prod["nombre"], 0, 0, p.producto_ayuda(prod), etiqueta=lambda n, t=texto: t))
+                    continue
+                precio = cesta.precios[pid]
+                texto = (f"{prod['nombre']}: {C.euros(precio)}" + (tr(", de oferta") if pid == oferta else "")
+                         + tr('. De {nombre}, ').format(nombre=pa['nombre']) + C.uso_txt(prod))
+                lista.append(cesta.opcion(pid, prod["nombre"], precio, cesta.maximos[pid],
+                                          p.producto_ayuda(prod), etiqueta=lambda n, t=texto: t))
+        return lista + [cesta.todo()]
+    menu = Menu(app, lambda: tr('Comida para llevar a casa, en {nombre}. Tienes {dinero} euros. Llevas encima {_total} cosas de {entero}').format(nombre=(l.nombre), dinero=(p.j.dinero), _total=(p._total(p.encima())), entero=(p.encima_tope_txt())),
+                ops, intro=tr("Ajusta las cantidades con las flechas. Intro paga la cesta o compra una unidad si está vacía."))
+    app.abrir(menu)
 
 
 # ============================================================================ lo que llevas encima

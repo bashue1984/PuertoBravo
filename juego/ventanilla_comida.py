@@ -9,6 +9,7 @@ from .i18n import tr
 from .ajustes import Ajustes, quien_es
 from .compra import AJ as AJ_COCINA, MenuCesta
 from .formato import euros
+from .cesta_compras import CestaCompras, MAXIMO_UNIDADES, repartir
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 from . import menus_lugar as ML
@@ -93,15 +94,34 @@ class VentanillaComida(Subsistema):
                 return t + (tr(". Pides {n}").format(n=pedido[i]) if pedido.get(i) else "")
             return f
 
-        def pagar():
-            if not p.pagar(total()):
-                return
-            lotes = [self.lote(l, carta[i], n) for i, n in pedido.items()]
+        coche = self.j.veh
+        precios = [self.precio(l, plato) for plato in carta]
+
+        def vigente():
+            return (app.partida is p and app.pila and app.pila[-1] is m and self.j.veh is coche
+                    and abs(coche.vel) <= 3 and self.atiende(l))
+
+        def cobrar(compra):
+            if not vigente():
+                return False
+            if (ML.carta_de(p, l) != carta or any(self.precio(l, carta[i]) != precios[i] for i in compra)
+                    or sum(compra.values()) > p.encima_cabe(sum(compra.values()))):
+                app.son("error")
+                app.decir(tr("Revisa las cantidades y las existencias. No se ha comprado nada."), True)
+                return False
+            lotes = [self.lote(l, carta[i], n) for i, n in compra.items()]
+            if not p.pagar(sum(precios[i] * n for i, n in compra.items())):
+                return False
             pedido.clear()
             suyos = [p._meter(self.j.encima, x) for x in lotes]
             app.son(AJ.sonido("sonidos_dar"))
             app.pila.remove(m)                                   # se cambia un menú por otro, sin volver a leer lo de debajo
             self._bolsa(suyos)
+            return True
+
+        cesta = CestaCompras(app, cobrar, vigente, ajustar_todo=lambda d: repartir(d, p.encima_cabe(sum(d.values()))))
+        for i, plato in enumerate(carta):
+            cesta.agregar(i, precios[i], MAXIMO_UNIDADES, plato["nombre"])
 
         def vaciar():
             pedido.clear()
@@ -113,10 +133,10 @@ class VentanillaComida(Subsistema):
             lista = [Opcion(texto(i), mover(i), ajuste=mover(i), callado=True,
                             ayuda=ML._que_quita(p, c) + " " + tr("Intro o flecha derecha pide una; flecha izquierda la quita.")) for i, c in enumerate(carta)]
             if pedido:
-                lista.append(Opcion(tr("Pagar el pedido: {e}").format(e=euros(total())), pagar, callado=True,
+                lista.append(Opcion(tr("Pagar el pedido: {e}").format(e=euros(total())), lambda: cobrar(pedido), callado=True,
                                     ayuda=tr("Pagas y te lo dan en una bolsa por la ventanilla. Te lo comes ahora o te lo guardas.")))
                 lista.append(Opcion(tr("Empezar el pedido de nuevo"), vaciar, callado=True, ayuda=tr("Quita todo lo que has pedido.")))
-            return lista + [Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Sigues tu camino. También sirve Escape."))]
+            return lista + [cesta.todo(), Opcion(tr("Volver"), lambda: app.cerrar(m), ayuda=tr("Sigues tu camino. También sirve Escape."))]
 
         m = _Ventanilla(app, lambda: tr("La ventanilla de {n}. {r}").format(n=l.nombre, r=resumen()), ops, intro=quien_es(AJ.frase("frases_saludo")))
         app.abrir(m)

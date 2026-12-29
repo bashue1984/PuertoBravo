@@ -151,6 +151,7 @@ def test_nadar_y_bucear(robot):
     v = p.crear_vehiculo("lancha", j.x, j.y, 0, None)
     p._subir(v, False, callar=True)
     robot.frames(3)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert j.veh is None and p.nadando and v in p.vehiculos and "Estás en el agua" in robot.dicho()
     # nadar: se avanza despacio, se oyen las brazadas y se gastan fuerzas

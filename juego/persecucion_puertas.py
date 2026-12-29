@@ -3,7 +3,7 @@ import math
 
 from . import acceso_vehiculo, espiritu_estado, justicia_npc, necesidades_npc as N
 from . import policia_mapa as PM, posesion_estado, seguimiento_remoto, traje_sigilo_estado, trucos_armas
-from . import viajeros_peatones, vigilancia_bugs
+from . import viajeros_peatones, vigilancia_bugs, policia_personal
 from .calle_ausencia import TE_BUSCAN
 
 
@@ -37,7 +37,7 @@ def desplegar(visitas, vehiculos, policia):
         if (v not in p.vehiculos or v is p.j.veh or v.muerto or v.desplegado or not v.ocupado
                 or v.salud <= 0 or getattr(v, "auxilio", None)):
             continue
-        if v.ia == "policia" and policia:
+        if v.ia == "policia" and policia and policia_personal.interviene(p, v):
             v.vel = v.vel_obj = 0.
             grupo.extend(p.agentes_a_pie(v.x, v.y, v))
         elif v.ia == "enemigos" and v.hostil:

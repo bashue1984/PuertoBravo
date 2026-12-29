@@ -11,6 +11,7 @@ from .recursos_oficios import AJ as RECURSOS
 from .compra import AJ as COCINA
 from .trucos_supervivencia import capacidad
 from .estado_infancia import activa as infancia_activa
+from . import acceso_propietarios
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -370,7 +371,7 @@ class RepartoLeche(Subsistema):
             return self._resultado(False, "deposito")
         t = b.get("contrato")
         if (l.id != c["deposito"] or t and t.get("estado") == "activo"
-                or self.p.dia <= b["ultimo_dia"] or self.p.trabajo or self.p.mision or (self.j.estrellas and not self.p.truco("trabajar_buscado"))):
+                or self.p.dia <= b["ultimo_dia"] or self.p.trabajo or self.p.mision or (self.j.estrellas and not self.p.truco("trabajar_buscado") and not acceso_propietarios.permite(self.p, l))):
             return self._resultado(False, "ocupado")
         precio = self.p.precio_producto(l, self.p.producto(c["producto"]))
         salario = int(c["salario"] * self.p.mult_trabajo("leche"))

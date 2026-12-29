@@ -36,6 +36,8 @@ def propio(p, v):
 
 
 def motivo(p, v):
+    if getattr(v, "vehiculo_inventario", None):
+        return p.motivo_ajeno(v)
     if not E.local(p) or not E.puede_actuar(p) or C.edad(p) < 18 or p.j.salud <= 0:
         return tr("El transporte entre épocas requiere una persona adulta que pueda actuar en una partida local.")
     if v is None or v not in p.vehiculos or v.muerto or v.salud <= 0:

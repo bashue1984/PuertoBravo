@@ -3,6 +3,7 @@ from . import ciclo_vida as C, espiritu_estado as E, estado_infancia, pacifismo,
 from . import arsenal_epocas as AR
 from .i18n import tr
 from .menus import Menu, Opcion
+from .caja_articulos import CajaArticulos
 
 ARCO, BALISTA, CATAPULTA, TRABUQUETE = ASEDIO = ("hist_arco", "hist_balista", "hist_catapulta", "hist_trabuquete")
 LOTES = {
@@ -116,7 +117,7 @@ def opcion(p, comprar, factor, precio):
     def activa():
         return j is p.j and mundo is p.mundo and disponible(p) and cuerpo is C.cuerpo(p)
 
-    def venta(a):
+    def venta(a, caja):
         k = a["id"]
         actual = j.armas.get(k)
 
@@ -135,10 +136,12 @@ def opcion(p, comprar, factor, precio):
             importe = int(a["precio_balas"] * factor)
             nombre = tr("Munición para {nombre}").format(nombre=a["nombre"])
         texto = tr("{nombre}. Precio: {precio}.").format(nombre=nombre, precio=importe)
-        fila = Opcion(texto, elegir, ayuda=a["desc"])
+        fila = caja.arma(Opcion(texto, elegir, ayuda=a["desc"]), a, factor, precio,
+                          permiso=lambda: activa() and _vigente(p, k) and p.armas_d[k] is a and j.armas.get(k) is actual)
         return fila
 
     def filas():
+        caja = CajaArticulos(p, lambda: menu)
         for k in (*IDS, *AR.IDS):
             if not _vigente(p, k) or k == "hist_mas36" and getattr(mundo, "epoca", None) == 1929:
                 continue
@@ -146,7 +149,8 @@ def opcion(p, comprar, factor, precio):
             if k in AR.IDS and not a.get("reliquia"):
                 continue
             if k not in j.armas or a["tipo"] == "fuego":
-                yield venta(a)
+                yield venta(a, caja)
+        yield from caja.cierre()
 
     def abrir():
         nonlocal menu

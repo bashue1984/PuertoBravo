@@ -217,7 +217,8 @@ def _aliados(p, dt):
     if len(usados) < 3:
         libres = [v for v in p.vehiculos if v.id not in p.tr_aliados and v is not p.j.veh and not v.muerto and v.ardiendo < 0 and not v.tag
                   and not v.ocupado and v.ia in (None, "aparcado") and not getattr(v, "pasajeros", None) and not getattr(v, "volando", False)
-                  and not v.modelo.get("barco") and not v.modelo.get("vuela") and not p.es_mio(v) and v.dist(x, y) < radio]
+                  and not v.modelo.get("barco") and not v.modelo.get("vuela") and not p.es_mio(v)
+                  and not getattr(v, "vehiculo_inventario", None) and v.dist(x, y) < radio]
         libres.sort(key=lambda v: v.dist(x, y))
         for v in libres[:3 - len(usados)]:
             p.tr_aliados.add(v.id)
@@ -396,7 +397,7 @@ def _extintor(p, a):
     return herramienta(p, a, extintor=True)
 
 
-def armeria(p, Opcion, comprar, factor, refrescar):
+def armeria(p, Opcion, comprar, factor, refrescar, caja=None, cotizar=None):
     """Lo que se vende en la armería con los trucos de las minas y de las armas de fuego."""
     from .combate import ayuda_arma, ficha_corta
     from .combate import unidad
@@ -423,6 +424,8 @@ def armeria(p, Opcion, comprar, factor, refrescar):
             ops.append(Opcion(tr('Munición para {nombre}, {balas} {unidad}: {int} euros. Tienes {reserva} de reserva').format(
                 nombre=a['nombre'], balas=a['balas'], unidad=unidad(a, a['balas']), int=int(a['precio_balas'] * factor), reserva=j.armas[a['id']]['reserva']),
                 comprar(a), ayuda=ayuda_arma(a)))
+        if caja:
+            ops[-1] = caja.arma(ops[-1], a, factor, cotizar, permiso=lambda clave=truco: p.truco(clave))
     return ops
 
 
@@ -605,12 +608,12 @@ def opciones_mercado(p, l, Opcion, cerrar):
     j = p.j
     ops = []
     v = j.veh
-    if v is not None and not v.tag and not v.modelo.get("sirena"):
+    if v is not None and not v.tag and not v.modelo.get("sirena") and not getattr(v, "vehiculo_inventario", None):
         precio = max(50, int(_num(v.modelo.get("precio"), 0) * AJ("mercado_venta_pct") / 100.0 * max(0.2, v.salud / max(1.0, v.salud_max))))
 
         def vender():
             if (p.j is not j or j.veh is not v or v.muerto or v not in p.vehiculos
-                    or not p.truco("mercado_vehiculos") or getattr(v, "_convertido", False)):
+                    or not p.truco("mercado_vehiculos") or getattr(v, "_convertido", False) or getattr(v, "vehiculo_inventario", None)):
                 return
             nombre = v.nombre
             p.salir_vehiculo(forzado=True)
@@ -684,6 +687,7 @@ def _vida_conocidos(p):
             l = p.lug(st["negocio"])
             if l is None or l.id in p.j.propiedades:
                 st["negocio"] = ""                               # se lo has comprado tú, o ya no existe
+                st.pop("titular_negocio", None)
             else:
                 st["dinero"] += int(_num(l.get("ingresos"), 0))
         if vida_on:
@@ -705,6 +709,8 @@ def _vida_conocidos(p):
                 l = min(libres, key=lambda q: _num(q.get("precio"), 0))
                 st["dinero"] -= int(_num(l.get("precio"), 0) * AJ("npc_negocio_pct") / 100.0)
                 st["negocio"] = l.id
+                # El libro se consulta por nombre, pero un homónimo no hereda el título al cambiar la agenda.
+                st["titular_negocio"] = {k: c[k] for k in ("vida_id", "social_id", "familia_id", "doble_id", "apuro_id") if c.get(k)}
                 ocupados.add(l.id)
                 noticia(p, "noticias_negocio", nombre=c["nombre"], negocio=l.nombre)
 

@@ -20,7 +20,7 @@ import math
 import random
 
 from . import afecto_cotidiano as AC
-from . import contenido
+from . import contenido, policia_personal
 from .ajustes import Ajustes
 from .i18n import tr
 
@@ -176,6 +176,9 @@ class DormirCalle:
         frio = self.dc_frio() and random.random() >= s["abrigo"]
         manta = random.random() * 100 < AJ("amable_pct")
         policia = (j.estrellas > 0 and random.random() * 100 < AJ("busqueda_policia")) or random.random() * 100 < AJ("policia_pct") * riesgo
+        if policia and not self._agentes_cerca() and any(policia_personal.leal(self, q) and not q.muerto
+                                                        and q.dist(*self.pos()) < 70 for q in self.personas):
+            policia = False
         robo = not policia and random.random() * 100 < AJ("robo_pct") * riesgo and j.dinero > 0
         descanso = s["descanso"] * AJ("descanso")
         if lluvia:

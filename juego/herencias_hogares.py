@@ -4,7 +4,7 @@ import copy
 import math
 import uuid
 
-from . import ciclo_vida as C, nucleo_estado as NE, mudanza
+from . import ciclo_vida as C, nucleo_estado as NE, mudanza, familia_origen as FO
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -44,11 +44,13 @@ class HerenciasHogares(Subsistema):
 
     def familiar(self, grupo, ident, r):
         if grupo == "familia":
-            return not r.get("jugador")
+            return not r.get("jugador") and not FO.sin_parentesco(self.p, r)
         pid = ident.removeprefix("social:")
         if self.j.relaciones.get(pid, {}).get("compromiso") == "casados":
             return True
-        return any(ident in f.get("padres", ()) for g, _, f in self.registros() if g == "familia")
+        return not FO.sin_parentesco(self.p, r) and any(
+            ident in f.get("padres", ()) and not FO.sin_parentesco(self.p, f)
+            for g, _, f in self.registros() if g == "familia")
 
     def _registro(self, d):
         if not isinstance(d, dict) or d.get("grupo") not in ("familia", "sociales") or not all(isinstance(d.get(k), str) for k in ("persona", "cuerpo")):

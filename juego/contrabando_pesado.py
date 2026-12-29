@@ -354,7 +354,7 @@ class ContrabandoPesado(Subsistema):
             return False, tr(pacifismo.MOTIVO)
         p, v = self.p, self.j.veh
         p.son("sirena", cat="interfaz", vol=0.7)
-        if v is not None and AJ("saltar_dano"):
+        if v is not None and AJ("saltar_dano") and not getattr(v, "vehiculo_inventario", None):
             v.salud = max(1.0, float(v.salud) - AJ("saltar_dano"))
         if azar.random() * 100 < AJ("saltar_pct"):
             if AJ.entero("saltar_busqueda"):

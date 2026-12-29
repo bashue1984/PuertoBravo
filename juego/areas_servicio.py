@@ -5,6 +5,7 @@ import math
 from . import ciclo_vida as C, espiritu_estado as E, navegacion_interiores as N, pensiones, cruces
 from .areas_catalogo import filas as filas, area as area, negocio as negocio, es_oficio as es_oficio
 from .formato import euros
+from . import acceso_propietarios
 from .i18n import tr
 from . import alivio_actividades as AA
 from .menus import Menu, Opcion
@@ -64,7 +65,7 @@ class JornadaArea:
         p = self.p
         return (not self.cerrada and p.app.partida is p and p.j is self.jugador
                 and N.cuerpo_actual(p) == self.cuerpo and p.mundo is self.mundo
-                and not E.observador(p) and C.edad(p) >= 18 and (not p.j.estrellas or p.truco("trabajar_buscado"))
+                and not E.observador(p) and C.edad(p) >= 18 and (not p.j.estrellas or p.truco("trabajar_buscado") or acceso_propietarios.permite(p, self.l))
                 and N.presente(p, self.l) and es_oficio(p, self.o)
                 and p.sis.oficios.vale(self.o) and not p.sis.oficios.motivo(self.o)
                 and p.sis.oficios.registro(self.o) is self.registro and self.registro == self.previo)

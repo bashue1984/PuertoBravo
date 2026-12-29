@@ -14,6 +14,7 @@
 Los números y las frases están en los datos (vida.json: escuelas y retos; las carreras, en vehiculos.json).
 """
 from . import acceso_vehiculo
+from . import acceso_propietarios
 from .i18n import tr
 import math
 
@@ -85,7 +86,7 @@ def retos_de(p, l, escuela):
 def motivo_reto(p, r):
     if p.mision or p.trabajo or getattr(p, "reto", None) or p.guerra:
         return tr("Termina antes lo que tienes entre manos.")
-    if p.j.estrellas:
+    if p.j.estrellas and not acceso_propietarios.permite(p, r.get("salida") or getattr(p, "_local", None)):
         return tr("Con la policía buscándote, la escuela no te presta nada.")
     if r["escuela"] == "vuelo" and not p.vuelo_real():
         return tr("Los retos de vuelo necesitan el vuelo real, que tienes apagado en Opciones, Movimiento y conducción.")

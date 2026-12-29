@@ -86,7 +86,7 @@ def _con_aliados(robot):
     assert A.rescatar(p, l.id)
     p.teletransportar(x, y)
     p.app.pila[:] = [p]
-    assert len(N.opciones_flota(p)) == 3
+    assert len(N.opciones_flota(p)) == len(N.FLOTA)
     return p
 
 

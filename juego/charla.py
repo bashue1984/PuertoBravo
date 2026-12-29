@@ -15,7 +15,7 @@ import math
 import random
 
 from . import gente as G
-from . import familia_origen, contactos_vivos as CV
+from . import familia_origen, contactos_vivos as CV, policia_personal, espiritu_estado, posesion_estado, nucleo_estado, seleccion_robo
 from . import mundo as M
 
 # Los nombres, los apellidos, los oficios y los caracteres de la gente salen de los datos (data/datos/gente.json): los lleva gente.py.
@@ -44,13 +44,33 @@ def oficio_para(edad, rng=random, genero="h"):
     return G.oficio_para(edad, genero, rng)
 
 
+def _completar_ficha(persona, f):
+    """Los registros de empleo o de un recinto pueden traer solo parte de la identidad."""
+    cuerpo = getattr(persona, "ciclo_vida", None) or {}
+    f.setdefault("nombre", getattr(persona, "nombre", ""))
+    f.setdefault("apellido", getattr(persona, "apellido", ""))
+    f.setdefault("genero", getattr(persona, "genero", "h"))
+    if "edad" not in f:
+        f["edad"] = int(cuerpo["edad_dias"] / 365) if "edad_dias" in cuerpo else getattr(persona, "edad", 0)
+    if "oficio" not in f:
+        f["oficio"] = tr("Personal del establecimiento") if "empleo" in f else tr("Visitante")
+    f.setdefault("caracter", "amable")
+    f.setdefault("confianza", 0)
+    f.setdefault("frases", 0)
+    f.setdefault("disponible", False)
+    f.setdefault("le_atraen", "")
+    for campo in ("invitado", "limosna", "presentado", "ofendido"):
+        f.setdefault(campo, False)
+    return f
+
+
 def ficha(persona, rng=random):
     """Da a una persona de la calle su identidad, la primera vez que hace falta."""
     if getattr(persona, "_familia_id", None):
         anterior = getattr(persona, "ficha", None)
         if isinstance(anterior, dict) and anterior.get("oficio") == tr("Familia y cuidados"):
             anterior.update(disponible=False, le_atraen="", edad=int(persona.ciclo_vida["edad_dias"] / 365))
-            return anterior
+            return _completar_ficha(persona, anterior)
         # Identidad ya existente: jamás sortear una edad adulta ni una
         # disponibilidad romántica para un familiar o profesional de cuidados.
         persona.ficha = {"nombre": persona.nombre, "apellido": getattr(persona, "apellido", ""),
@@ -59,8 +79,8 @@ def ficha(persona, rng=random):
             "disponible": False, "le_atraen": "", "invitado": False, "limosna": False,
             "presentado": True, "ofendido": False}
         return persona.ficha
-    if getattr(persona, "ficha", None):
-        return persona.ficha
+    if isinstance(getattr(persona, "ficha", None), dict) and persona.ficha:
+        return _completar_ficha(persona, persona.ficha)
     g = rng.choice("hm")
     if hasattr(persona, "tono"):                                 # su voz ya se ha oído: que el nombre vaya con ella
         g = "m" if persona.tono > 1.1 else "h"
@@ -68,6 +88,15 @@ def ficha(persona, rng=random):
     f = {"nombre": rng.choice(G.nombres(g)), "apellido": rng.choice(G.lista("apellidos")), "genero": g, "edad": edad, "oficio": oficio_para(edad, rng, g),
          "caracter": rng.choice(list(CARACTERES)), "confianza": 0, "frases": 0, "disponible": rng.random() < 0.55,
          "le_atraen": rng.choice(["h", "m", "hm"]), "invitado": False, "limosna": False, "presentado": False, "ofendido": False}
+    if getattr(persona, "tipo", None) in ("policia", "banda"):
+        if persona.nombre and persona.nombre not in (tr("Policía"), tr("Calavera")):
+            f.update(nombre=persona.nombre, apellido="")
+        if persona.tipo == "policia":
+            f["oficio"] = tr("Policía")
+        if getattr(persona, "genero", "") in ("h", "m"):
+            f["genero"] = persona.genero
+        vida = getattr(persona, "ciclo_vida", None) or {}
+        f["edad"] = int(vida["edad_dias"] / 365) if "edad_dias" in vida else getattr(persona, "edad", edad)
     persona.ficha = f
     return f
 
@@ -93,6 +122,18 @@ AL_LADO_HABLAR = 5.0               # metros a los que alguien está a tu lado pa
 AL_LADO_TUYOS = 6.0                # y los tuyos, que te siguen a unos pasos (1.8.4, foro)
 
 
+def conversable(p, q):
+    """En local la profesión o la banda no hacen hostil a una persona."""
+    if q.tipo == "civil":
+        return True
+    return (q.tipo in ("policia", "banda") and espiritu_estado.local(p)
+            and (q.tipo != "policia" or not p.j.estrellas or policia_personal.pacifico(p, q)
+                 or nucleo_estado.unidos(p, p.j, q))
+            and not q.hostil and q.estado not in ("ataca", "huye")
+            and not getattr(q, "prision_id", None) and necesidades_npc.humano(q)
+            and not necesidades_npc.oculto(p, q) and not policia_personal.provocado(p, q))
+
+
 class Charla:
     """Mixin de Partida."""
 
@@ -100,9 +141,27 @@ class Charla:
         x, y = self.pos()
         alcance = AL_LADO_HABLAR + (1.5 if self.j.veh else 0)
         a_bordo = {q for v in self.vehiculos for q in getattr(v, "pasajeros", ())}
-        cerca = [q for q in self.personas if q.tipo == "civil" and getattr(q, "veh", None) is None and q not in a_bordo
-                 and (not getattr(q, "_familia_id", None) or not necesidades_npc.oculto(self, q))
+        escena = getattr(self, "_combate_interior", None)
+        cabina = getattr(escena, "vehiculo", None) if escena and escena._contexto is not None else None
+        cerca = [q for q in self.personas if conversable(self, q)
+                 and (getattr(q, "veh", None) is None and q not in a_bordo
+                      or cabina is not None and q in escena.gente and getattr(q, "veh", None) in (None, cabina))
+                 and not getattr(q, "prision_id", None)
+                 and not necesidades_npc.oculto(self, q) and not posesion_estado.controlado(self, q)
+                 and (not escena or escena._contexto is None or q in escena.gente or q in escena.visitantes)
                  and not q.muerto and not q.hostil and q.dist(x, y) < alcance]
+        if escena and escena._contexto is not None:
+            elegido, q = escena.objetivo_radar()
+            if elegido:
+                return q if q in cerca else None
+        if espiritu_estado.local(self):
+            elegido = seleccion_robo.obtener_seleccion(self)
+            if elegido in cerca:
+                return elegido
+        if self.j.estrellas and espiritu_estado.local(self):
+            agentes = [q for q in cerca if q.tipo == "policia" and policia_personal.pendiente(self, q)]
+            if agentes:
+                cerca = agentes
         return min(cerca, key=lambda q: q.dist(x, y), default=None)
 
     def hablar(self):
@@ -132,9 +191,9 @@ class Charla:
                 return
         if familia_cuidados.protegido(self, q):
             return familia_cuidados.menu_persona(self, q)
-        if self.sis.gente_conocida.hablar(q):                    # alguien que conoces y te has cruzado (gente_conocida.py)
-            return
         f = ficha(q)
+        if self.sis.gente_conocida.hablar(q):
+            return
         if f["ofendido"]:
             self.son("rechazo", cat="interfaz")
             extra = self.insistir(q)                             # si insistes, según su carácter, puede acabar mal
@@ -191,6 +250,16 @@ class Charla:
         """Lo que contesta una persona a una intención. Devuelve el texto y aplica las consecuencias."""
         if familia_cuidados.protegido(self, q):
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
+        if q.tipo == "policia" and intencion in ("insultar", "amenazar") and espiritu_estado.local(self):
+            policia_personal.provocar(self, q)
+            if policia_personal.provocado(self, q):
+                f = ficha(q)
+                f["ofendido"] = True
+                self._trato(f, -60 if intencion == "amenazar" else -3)
+                self.cambiar_ciudadania(-2.0 if intencion == "amenazar" else -1.0)
+                if intencion == "amenazar":
+                    self.delito(1, "amenazas")
+            return tr("No tengo por qué aguantar esto.")
         j = self.j
         f = ficha(q)
         c = G.caracter(f["caracter"])
@@ -373,6 +442,8 @@ class Charla:
             return tr("Puedes saludar y ocuparte de sus cuidados desde Familia y cuidados.")
         f = ficha(q)
         if self.ia_disponible():
+            if q.tipo == "policia" and interpretar(texto)[0] in ("insultar", "amenazar"):
+                return self.responder(q, *interpretar(texto))
             r = ia.responder(self, q, texto)
             if r is not None:
                 self.son("murmullo", xy=(q.x, q.y), vol=0.5)

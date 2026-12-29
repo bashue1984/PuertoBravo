@@ -18,6 +18,7 @@ Los números y las frases están en los datos (evolucion.json, ajuste_sonido_mas
 import random
 
 from .i18n import tr
+from . import acceso_transporte
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -156,7 +157,7 @@ class SonidoMas(Subsistema):
             hecho = p.llamar_perro() if hasattr(p, "llamar_perro") else False
             return AJ.frase("frases_silbas_perro") + ("" if hecho else " " + tr("Nadie viene."))
         if para == "taxi":
-            if p.sis.mundo_vida.huelga_transporte() or p.j.estrellas or p.mision:
+            if p.sis.mundo_vida.huelga_transporte() or p.mision or (p.j.estrellas and not acceso_transporte.sede_local(p, "taxi")):
                 return AJ.frase("frases_silbas_taxi") + " " + tr("Ninguno para.")
             menus_juego.menu_viaje(p)
             return AJ.frase("frases_silbas_taxi")

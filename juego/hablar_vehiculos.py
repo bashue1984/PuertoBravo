@@ -1,7 +1,7 @@
 """J conversa con el conductor o un pasajero sin bajar a nadie de su vehículo."""
-from . import equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado
+from . import equipo_especial, espiritu_estado, foro_183c, necesidades_npc, posesion_estado, policia_personal
 from . import seleccion_robo, traje_sigilo_estado, trucos_armas, trucos_trabajos, ventanillas
-from .charla import AL_LADO_HABLAR
+from .charla import AL_LADO_HABLAR, conversable
 from .entidades import Persona, Vehiculo
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -17,7 +17,7 @@ def _ocupantes(v):
 
 
 def _disponible(p, q, v):
-    return (necesidades_npc.humano(q) and q.tipo == "civil" and not q.hostil and q.estado != "ataca"
+    return (necesidades_npc.humano(q) and conversable(p, q) and not q.hostil and q.estado != "ataca"
             and getattr(q, "veh", None) in (None, v) and getattr(q, "mapa", p.mundo.id) == p.mundo.id
             and not posesion_estado.controlado(p, q) and not necesidades_npc.oculto(p, q)
             and not traje_sigilo_estado.activo(p, q) and not equipo_especial.incapacitado(p, q))
@@ -32,9 +32,14 @@ def _trafico(p, v):
             and not p.es_patrulla(v))
 
 
+def _seguro(v, mundo):
+    return (not v.muerto and not v.hostil and v.salud > 0 and v.ardiendo < 0
+            and getattr(v, "mapa", mundo.id) == mundo.id
+            and all(getattr(v, k, None) is None for k in ("id_red", "sv_id", "po_id")))
+
+
 def _alcance(p, v):
-    if (v.muerto or v.hostil or v.salud <= 0 or v.ardiendo >= 0 or getattr(v, "mapa", p.mundo.id) != p.mundo.id
-            or any(getattr(v, k, None) is not None for k in ("id_red", "sv_id", "po_id"))):
+    if not _seguro(v, p.mundo):
         return None
     if v is p.j.veh:
         return 0
@@ -49,16 +54,69 @@ def _cerrada(p, v):
     return v is not p.j.veh and ventanillas.tiene(p) and not ventanillas.bajadas(p.j.veh)
 
 
+def vehiculo(p, q):
+    return next((v for v in p.vehiculos if q in _ocupantes(v)), None)
+
+
+def _en_cabina(p, s, v, q):
+    if (s.terminada or s not in p.app.pila or not s.control_valido() or s.vehiculo is not v
+            or q not in s.gente or q not in s.posiciones or s.viaje and s.viaje not in p.app.pila):
+        return False
+    if v and (not _seguro(v, s.control.mundo) or q not in s.estado["equipo"].values() and q not in _ocupantes(v)):
+        return False
+    # En J el mapa y las coordenadas son los de la cubierta. Los menús se leen
+    # en el mapa exterior, donde el diario de 1912 también valida su propio barco.
+    if s._contexto is None:
+        if p.mundo is not s.control.mundo:
+            return False
+        if v and v not in p.vehiculos and not (s.travesia_vigente and s.travesia_vigente()):
+            return False
+    with s.contexto():
+        return _disponible(p, q, v) and q.dist(*p.pos()) < AL_LADO_HABLAR
+
+
+def contexto(p, q):
+    """Devuelve una comprobación ligada a la plaza original, o None si no viaja."""
+    s = getattr(p, "_combate_interior", None)
+    if s is not None:
+        if not getattr(s, "a_bordo", False) or s.terminal:
+            return None
+        v = s.vehiculo
+    else:
+        v = vehiculo(p, q)
+        if not v:
+            return None
+    j, mio, mundo = p.j, p.j.veh, p.mundo
+    cuerpo = j.comunidad.ciclo_vida.get("jugador", {}).get("id")
+    firma = posesion_estado.firma(p)
+    identidad = getattr(q, "ciclo_vida", None)
+
+    def vigente():
+        if (not espiritu_estado.local(p) or p.transicion or p.j is not j or j.salud <= 0
+                or getattr(p, "_combate_interior", None) is not s or posesion_estado.firma(p) != firma
+                or cuerpo and j.comunidad.ciclo_vida.get("jugador", {}).get("id") != cuerpo
+                or identidad is not None and getattr(q, "ciclo_vida", None) is not identidad):
+            return False
+        if s:
+            return _en_cabina(p, s, v, q)
+        return (p.mundo is mundo and j.veh is mio and v in p.vehiculos and q in _ocupantes(v)
+                and _disponible(p, q, v) and _alcance(p, v) is not None and not _cerrada(p, v)
+                and (mio is None or mio in p.vehiculos and _seguro(mio, mundo)))
+
+    return vigente
+
+
 def _elegir(p, v, personas, trabajo):
     app, mio, mapa = p.app, p.j.veh, p.mundo
 
     def vigente():
         return espiritu_estado.local(p) and p.j.veh is mio and p.mundo is mapa and p.j.salud > 0
 
-    def conversar(q):
+    def conversar(q, disponible):
+        if not app.pila or app.pila[-1] is not menu:
+            return
         app.cerrar(menu)
-        if (vigente() and v in p.vehiculos and _alcance(p, v) is not None and not _cerrada(p, v)
-                and q in _ocupantes(v) and _disponible(p, q, v)):
+        if disponible and disponible():
             p.hablar_con(q)
         else:
             p.decir(tr("Esa persona ya no está disponible para hablar."), True)
@@ -73,10 +131,10 @@ def _elegir(p, v, personas, trabajo):
         if q not in personas:
             continue
         if getattr(v, "conductor", None) is q:
-            texto = tr("Hablar con {n}, al volante").format(n=q.nombre)
+            texto = tr("Hablar con {n}, al volante").format(n=policia_personal.nombre(q, q.nombre))
         else:
-            texto = tr("Hablar con {n}, asiento {puesto}").format(n=q.nombre, puesto=puesto)
-        ops.append(Opcion(texto, lambda q=q: conversar(q),
+            texto = tr("Hablar con {n}, asiento {puesto}").format(n=policia_personal.nombre(q, q.nombre), puesto=puesto)
+        ops.append(Opcion(texto, lambda q=q, disponible=contexto(p, q): conversar(q, disponible),
                           ayuda=tr("Habla con esta persona sin que tenga que bajarse.")))
     if trabajo:
         ops.append(Opcion(tr("Trabajo del vehículo"), trabajar,
@@ -95,8 +153,9 @@ def hablar(p, peaton, trabajo):
         if not getattr(s, "a_bordo", False) or s.terminal or s._contexto is None or not s.control_valido():
             return False
         xy = p.pos()
-        cerca = [q for q in s.gente if q in p.personas and q.dist(*xy) < AL_LADO_HABLAR
-                 and _disponible(p, q, s.vehiculo)]
+        marcada, persona = s.objetivo_radar()
+        cerca = [q for q in s.gente if (not marcada or q is persona) and q in p.personas
+                 and q.dist(*xy) < AL_LADO_HABLAR and _disponible(p, q, s.vehiculo)]
         if cerca:
             p.hablar_con(p.objetivo if p.objetivo in cerca else min(cerca, key=lambda q: q.dist(*xy)))
             return True
@@ -107,14 +166,15 @@ def hablar(p, peaton, trabajo):
     objetivo = seleccion_robo.obtener_seleccion(p)
     elegido = objetivo if isinstance(objetivo, Vehiculo) else None
     if isinstance(objetivo, Persona):
-        elegido = next((v for v in p.vehiculos if objetivo in _ocupantes(v)), None)
+        elegido = vehiculo(p, objetivo)
         if elegido is None:
             return False
     mio = p.j.veh
     trabajo = bool(mio and not p.chofer_conduce()
                    and (trabajo or p.vuelo_trabajo or mio.modelo.get("vuela") or trucos_trabajos.activo(p)))
     if trabajo and elegido is None:
-        return False
+        # J sigue dando acceso al trabajo, también cuando hay alguien sentado al lado.
+        elegido = mio
     distancia = peaton.dist(*p.pos()) if peaton and elegido is None else float("inf")
     destino = None
     for v in ([elegido] if elegido else p.vehiculos):

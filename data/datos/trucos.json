@@ -1210,6 +1210,14 @@
       "ayuda": "Zarpa desde un embarcadero con el vehículo que ocupas y atraca con él. No convierte los vehículos de otros conductores ni cambia su modelo compartido."
     },
     {
+      "id": "barcos_en_tierra",
+      "categoria": "vehiculos",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Conducir barcos en tierra",
+      "ayuda": "Conduce barcos en tierra sin límite especial de velocidad ni desgaste del casco. Tu núcleo leal comparte esta ventaja. Sin este truco, los barcos se arrastran y el casco se desgasta."
+    },
+    {
       "id": "sumergir_vehiculos",
       "categoria": "vehiculos",
       "tipo": "interruptor",

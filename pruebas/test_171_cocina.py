@@ -255,7 +255,8 @@ def test_recorrer_la_tienda_coger_devolver_y_pagar_en_la_caja(robot, datos_de_se
     # el pasillo: cada producto con su precio y para qué es; Intro lo echa a la cesta, con su sonido
     robot.tecla(pygame.K_RETURN)
     pasillo = robot.app.pila[-1]
-    assert pasillo.titulo.startswith("La frutería") and len(pasillo.opciones) == fruteria + 2     # los productos, la cesta y volver
+    assert pasillo.titulo.startswith("La frutería") and len(pasillo.opciones) == fruteria + 3
+    assert [_texto(o) for o in pasillo.opciones[-2:]] == ["Comprar todo", "Volver"]
     tomates = p.producto("tomates")
     precio_t = p.precio_producto(l, tomates)
     assert _texto(pasillo.opciones[0]) == f"Tomates, un kilo: {C.euros(precio_t)}. Para cocinar"
@@ -464,7 +465,8 @@ def test_el_menu_rapido_de_la_tienda_sigue_y_vende_lo_mismo(robot, datos_de_seri
     _elegir(robot, "Comprar comida para llevar a casa")
     rapido = robot.app.pila[-1]
     genero = [x for _, lista in p.surtido(l) for x in lista]
-    assert len(rapido.opciones) == len(genero) + 1                 # lo mismo que hay en los pasillos, y volver
+    assert len(rapido.opciones) == len(genero) + 2
+    assert [_texto(o) for o in rapido.opciones[-2:]] == ["Comprar todo", "Volver"]
     assert all(_texto(o).startswith(x["nombre"]) for o, x in zip(rapido.opciones, genero))
     son = _oir(robot)
     _elegir(robot, "Patatas")

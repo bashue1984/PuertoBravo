@@ -7,7 +7,7 @@ from . import ciclo_vida as C
 from . import infancia_diario as D, infancia_autonomia as A, notas_infancia as NI
 from . import infancia_familia as F, afecto_cotidiano as AC
 from . import infancia_pertenencias as P, alimentos_infinitos as AI
-from . import menus_infancia, prision_prologo
+from . import menus_infancia, prision_prologo, plan_prision
 from .encuentros import dia_semana, local_abierto
 from .infancia_actividades import Reglas, DIAS_ANIO
 from .subsistemas import Subsistema, registrar
@@ -58,7 +58,7 @@ class Infancia(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("dia_nuevo", self._al_dia)
 
-    def iniciar(self):
+    def iniciar(self, *, prision=False):
         if self.datos or not C.local(self.p):
             return False
         p = self.p
@@ -70,6 +70,9 @@ class Infancia(Subsistema):
                                     asistencias=0, tareas=0, faltas=0, avisos=0,
                                     vales=0, amistad=0, voz_futura_avisada=False)
         c = C.cuerpo(p)
+        if prision:
+            self.datos.update(inicio_prision=True, plan_escolar={
+                "persona": c["id"], "activo": True, "acciones": ["alimentacion"]})
         c.update(edad_dias=0.0, muerto=False, enfermedad={})
         c.pop("agonia", None)
         C.estado(p).pop("muerte_pendiente", None)
@@ -164,11 +167,16 @@ class Infancia(Subsistema):
         d["dias_cuidados"] = max(0, int(_numero(d.get("dias_cuidados")))) + 1
         self.j.hambre = self.j.sed = self.j.sueno = 0.0
         F.comer(self)
-        AC.infancia(self.p, puntos=2)  # Una comida y un descanso por día ya transcurrido.
+        plan = d.get("inicio_prision")
+        AC.infancia(self.p, puntos=2 if not plan or "descanso" in R.seleccion(self) else 1)
+        if plan:
+            asistencia = plan_prision.asistencia(self)
         if (asistencia and 6 <= self.edad < 18 and dia_semana(self.p) < 5
                 and d.get("asistencia_ultimo_dia") != self.p.dia):
             d["asistencias"] = max(0, int(_numero(d.get("asistencias")))) + 1
             d["asistencia_ultimo_dia"] = self.p.dia
+            if d.get("inicio_prision") or R.activo(self):
+                F.aportar(self, 1)
 
     def _avanzar_reloj(self, minutos, *, rutina=False, cuidado=False, condena=False, avance=None):
         p = self.p
@@ -239,6 +247,8 @@ class Infancia(Subsistema):
         if (not self.activa() or not self._vigente() or self._muerto() or self.avanzando
                 or self.datos.get("fase") != "infancia" or self.p.truco("dia_marmota")):
             return False
+        if self.datos.get("inicio_prision"):
+            return plan_prision.programar(self)
         if R.activo(self):
             return R.programar(self)
         dias = DIAS_ANIO - (max(1, int(self.p.dia)) - 1) % DIAS_ANIO
@@ -281,8 +291,10 @@ class Infancia(Subsistema):
         if fase != ("transicion" if condena else "infancia"):
             avance["pausado"] = True
             return False
+        if "hasta_prision" in avance and self.datos.get("inicio_prision"):
+            return plan_prision.paso(self, avance)
         if "plan" in avance:
-            return R.paso(self, avance)
+            return R.paso(self, avance, plan_prision.actividades)
         restante = _numero(avance["restante"])
         transcurrido = self._avanzar_reloj(min(1440.0, restante), rutina=bool(avance.get("rutina")),
                                          cuidado=bool(avance.get("cuidado")), condena=condena, avance=avance)
@@ -450,6 +462,8 @@ class Infancia(Subsistema):
         if ocio and acierto:
             EP.aliviar_actividad(self.p, alivio_comida)
         NI.confirmar(self, nota)
+        if acierto and (datos.get("inicio_prision") or R.activo(self)):
+            F.actividad_confirmada(self, ficha, cambios)
         D.registrar(datos, eleccion, cuerpo, self.p.dia, self.p.reloj)
         if acierto and avance is None and self.datos.get("fase") == "infancia":
             R.registrar(self, ficha)

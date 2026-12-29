@@ -89,6 +89,7 @@ def test_apagado_de_serie_conserva_edificio_prohibido_y_avioneta_forzosa(robot):
     p, v = _aire(robot, "avioneta")
     assert not p.truco_guardado(VL.ATERRIZAJE) and not p.truco(VL.ATERRIZAJE)
     _patio(p, v)
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert v.fase == "vuelo" and "debajo hay un edificio" in robot.dicho()
     v.x, v.y = p.mundo.punto_libre(v.x, v.y)
@@ -133,6 +134,7 @@ def test_arena_de_isla_es_tierra_no_flotacion_ni_buceo(robot, modelo):
     v.x, v.y = p.j.x, p.j.y = xy
     v.fase, v.alt, v.vel = "vuelo", 30.0, 0.0
     assert p.mundo.superficie(*xy) == "arena"
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     _hasta(robot, lambda: v.fase == "tierra")
     assert p.j.veh is v and p.pos() == xy and not A.en_agua(p, v)
@@ -154,6 +156,7 @@ def test_f_cambia_de_convertido_y_d_despega_sin_fotograma_intermedio(robot):
     from pruebas.test_vuelo_libre import _preparar
     p, anterior = _preparar(robot, "sedan")
     assert p.tr_volador is anterior and anterior.modelo is not p.modelos["sedan"]
+    robot.p.cfg["menu_bajar_vehiculo"] = False  # salida directa, sin la pregunta del inventario
     robot.tecla(pygame.K_f)
     assert p.j.veh is None and p.tr_volador is anterior
     siguiente = p.crear_vehiculo("autobus", p.j.x, p.j.y, 0, None)

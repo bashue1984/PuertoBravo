@@ -1,7 +1,7 @@
 """Señales de auxilio, aliados y naves. Los rumores del Círculo OVNI siguen siendo independientes."""
 import math
 
-from . import asamblea_aurora, armas_alienigenas, emisiones_alienigenas, orbita
+from . import asamblea_aurora, armas_alienigenas, ayuda_alienigena, emisiones_alienigenas, flota_visitantes, orbita
 from . import traje_sigilo_estado as TS
 from . import espiritu_estado as EE, nucleo_estado as NE, pacifismo
 from . import escolta_alienigena as escolta, nave_alienigena as nave
@@ -85,6 +85,7 @@ def rescatar(p, k):
     if not _cerca(p, k) or k not in _pendientes(p):
         return ""
     a = estado(p, True)
+    ayuda_alienigena.decidir(p, a, "ayuda")
     a["rescatados"].append(k)
     p.sis.socorro.recordar(k)
     if a.get("baliza") == k:
@@ -148,6 +149,7 @@ def _entregar(p, k):
     if not _cerca(p, k) or k not in _pendientes(p) or pacifismo.activo(p):
         return ""
     a = estado(p, True)
+    ayuda_alienigena.decidir(p, a, "captura")
     a.setdefault("entregados", []).append(k)
     if a.get("baliza") == k:
         a.pop("baliza")
@@ -157,6 +159,9 @@ def _entregar(p, k):
 
 
 def paso(p, dt):
+    if getattr(p, "_vuelos_visitantes", None) and dt > 0 and _calle(p):
+        flota_visitantes.paso(p, dt)
+    ayuda_alienigena.paso(p, dt)
     a = estado(p)
     if not a or not (a.get("baliza") or a.get("entregados") or a["escoltas"]
                      or len(a["miembros"]) < len(a["rescatados"])) or not _calle(p):
@@ -172,7 +177,7 @@ def paso(p, dt):
     if k and _cerca(p, k) and getattr(p, "_senal_alienigena", None) != k:
         p._senal_alienigena = k
         p.son("notificacion", cat="interfaz")
-        p.decir(tr("Señal de auxilio de {nombre}. Pulsa Intro para abrir la celda.").format(nombre=TRIPULACION[k]))
+        p.decir(tr("Señal de auxilio de {nombre}. Pulsa Intro para decidir qué hacer.").format(nombre=TRIPULACION[k]))
 
 
 def _contacto(p):

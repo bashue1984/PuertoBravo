@@ -46,20 +46,25 @@ def pendientes(p):
     return [c for c in U.CARRERAS if c["id"] not in p.uni()["graduados"]]
 
 
-def _universidad(s, avance, c):
+def _universidad(s, avance, c, *, prision=False):
     """Una sesión por día. Una matrícula cubre todas las clases de la asignatura."""
     p = s.p
     pr = p.uni_prog(c["id"])
     graduar = p.uni_acabada(c)
     clase = not graduar and pr["clases"] < c["clases"]
     horas = U.AJ("graduacion_horas" if graduar else "clase_horas" if clase else "examen_horas")
-    if horas * 60 > avance["restante"]:
+    if horas * 60 > avance["restante"] or prision and p.reloj + horas * 60 >= 1440:
         return ""
+    if prision and p.uni_actual() is not c:
+        # La admisión anticipada solo rige para esta matrícula. El grado original
+        # conserva sus requisitos para las demás partidas y para la vida adulta.
+        if not p.uni_matricular(dict(c, prestigio=0)):
+            return ""
     if not graduar and pr["pagada"] != pr["asig"] and not matricula(s, c):
         return tr("La sesión de estudios se ha interrumpido.")
     if not graduar and not clase and not c["preguntas"]:
         return tr("Esta asignatura no tiene preguntas disponibles.")
-    if not avanzar(s, horas, avance) or p.uni_actual() is not c:
+    if not avanzar(s, horas, avance, universidad=not prision) or p.uni_actual() is not c:
         return tr("La sesión de estudios se ha interrumpido.")
     if graduar:
         return p.uni_graduar(c, tiempo_contado=True)
@@ -72,6 +77,35 @@ def _universidad(s, avance, c):
 
 def _habilidades(p, acciones):
     return [h for h in HAB_NOMBRE if "curso:" + h in acciones and p.nivel(h) < 10]
+
+
+def _alternar_curso(s, avance, cursos):
+    indice = avance.get("proximo_curso", 0) % len(cursos)
+    if not curso(s, cursos[indice], avance):
+        return False
+    avance["proximo_curso"] = indice + 1
+    return True
+
+
+def sesion_prision(s, avance, acciones):
+    """El prólogo reserva los estudios desde el nacimiento. A los nueve años,
+    primera edad posible al adelantar cursos, se cursan los dos planes por separado.
+    El cambio de día corresponde siempre a la rutina, también al graduarse."""
+    p = s.p
+    if (not s.datos.get("inicio_prision") or not acciones or avance.get("pausado")
+            or avance.get("dia_estudios") == p.dia or s.edad < 9 or not apta(s, universidad=False)):
+        return
+    avance["dia_estudios"] = p.dia
+    grados = [c for c in pendientes(p) if "grado:" + c["id"] in acciones and c["preguntas"]]
+    if grados and not p.uni_motivo():
+        actual = p.uni_actual()
+        _universidad(s, avance, actual if actual in grados else grados[0], prision=True)
+    if (p.reloj + 240 >= 1440 or avance["restante"] < 240 or p.j.curso_dia == p.dia
+            or avance.get("pausado") or not apta(s, universidad=False)):
+        return
+    cursos = _habilidades(p, acciones)
+    if cursos:
+        _alternar_curso(s, avance, cursos)
 
 
 def sesion(s, avance, acciones):
@@ -103,10 +137,8 @@ def sesion(s, avance, acciones):
     cursos = _habilidades(p, acciones)
     if not cursos or p.j.curso_dia == p.dia and not p.truco_estudiar():
         return ""
-    indice = avance.get("proximo_curso", 0) % len(cursos)
-    if not curso(s, cursos[indice], avance):
+    if not _alternar_curso(s, avance, cursos):
         return tr("La sesión de estudios se ha interrumpido.")
-    avance["proximo_curso"] = indice + 1
     if not grados and all(p.nivel(h) >= 10 for h in cursos):
         return tr("Has alcanzado el nivel máximo en todos los cursos seleccionados.")
     return ""

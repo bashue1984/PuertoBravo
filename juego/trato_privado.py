@@ -20,10 +20,21 @@ def _perfil(f):
             and isinstance(f["le_atraen"], str) and f["genero"] in ("h", "m", "x"))
 
 
+def contacto_disponible(p, q, f):
+    """El número guardado y la persona presente comparten los mismos límites."""
+    pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
+    if not pid:
+        return True
+    if f.get("contacto_id") and f["contacto_id"] != pid:
+        return False
+    return (not p.sis.amistades.solo_amigos(pid) and not p.sis.agresion_social.le_teme(pid)
+            and p.fp_retenido("pareja", pid) is None and p.persona_social(pid) is not None)
+
+
 def _mutuo(p, q):
     return (p.vida_sentimental() and noches.activo(p) and _libre(p, q)
             and _perfil(getattr(q, "ficha", None)) and p._interes_mutuo(q.ficha)
-            and p.puede_proponer(q) and noches.presencia_actual(p, q=q))
+            and p.puede_proponer(q) and contacto_disponible(p, q, q.ficha) and noches.presencia_actual(p, q=q))
 
 
 def aplazamiento(nombre):

@@ -16,7 +16,7 @@ import random
 import pygame
 
 from . import mundo as M
-from . import vuelo as V
+from . import vuelo as V, vehiculos_inventario
 from .menus import Menu, Opcion
 from . import misvehiculos as MV
 from . import misvehiculos
@@ -928,6 +928,19 @@ def _hangar_txt(p, l):
 def menu_hangar(p, l):
     app, j = p.app, p.j
 
+    def guardar(v):
+        def al_hangar():
+            if v in cerca():
+                p.hangar_guardar(l, v)
+                m.refrescar(False)
+
+        if v not in cerca() or app.pila[-1] is not m:
+            return
+        if (v is j.veh and getattr(v, "fase", "tierra") == "tierra" and abs(v.vel) <= 3
+                and vehiculos_inventario.preguntar(p, v, al_hangar, despues=lambda: m.refrescar(False))):
+            return
+        al_hangar()
+
     def cerca():
         """Tus aeronaves que están en este campo, fuera del hangar: la que llevas y las aparcadas al lado."""
         return [v for v in p.vehiculos if v.modelo.get("vuela") and not v.muerto and (v is j.veh or (v.dist(l.x, l.y) <= 90 and v.ia in (None, "aparcado")))
@@ -965,7 +978,7 @@ def menu_hangar(p, l):
             lista.append(Opcion(tr('{nombre_completo}. Estado {int} por ciento, combustible {int2} por ciento').format(nombre_completo=(MV.nombre_completo(p, d.get('nombre'), d['modelo'])), int=(int(100 * float(d.get('salud', smax)) / smax)), int2=(int(float(d.get('queroseno', 100))))),
                                 nave(d), ayuda=tr("Intro: sacarla, repostarla, revisarla o cambiarle el nombre.")))
         for v in cerca():
-            lista.append(Opcion(tr('Guardar {nombre} en el hangar').format(nombre=(v.nombre)), (lambda v=v: (p.hangar_guardar(l, v), m.refrescar(False))),
+            lista.append(Opcion(tr('Guardar {nombre} en el hangar').format(nombre=(v.nombre)), lambda v=v: guardar(v),
                                 ayuda=tr("Queda a salvo, a tu nombre. La sacas cuando quieras desde este mismo menú.")))
         if not h["naves"] and not cerca():
             lista.append(Opcion(tr("El hangar está vacío. Trae una aeronave hasta este campo para guardarla"),

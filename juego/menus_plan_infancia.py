@@ -36,7 +36,21 @@ def _estado(s):
         cursos=round(R.cursos(s) / R.DIAS_ANIO, 2), ritmo=R.ritmo(s))
 
 
-def ajustes(s, origen):
+def _ayuda_plan():
+    return tr("Las actividades nuevas aparecen primero. Al terminar el turno, las marcadas se repiten sin volver a preguntarte. Puedes revisar el plan completo cuando quieras.")
+
+
+def novedades(s, origen):
+    if s.datos.get("inicio_prision") or not R.activo(s):
+        return []
+    cantidad = len(R.nuevas(s))
+    if not cantidad:
+        return []
+    return [Opcion(tr("Nuevas actividades automáticas ({n})").format(n=cantidad),
+                   lambda: ajustes(s, origen), ayuda=_ayuda_plan())]
+
+
+def ajustes(s, origen, *, revisar=False):
     if not _vigente(s, origen):
         return
 
@@ -49,24 +63,38 @@ def ajustes(s, origen):
             R.elegir(s, ident, R.via(ident) not in R.seleccion(s))
         menu.refrescar()
 
+    def grupo(incluir):
+        if not _vigente(s, menu) or not R.activo(s):
+            return
+        for clave in R.nuevas(s):
+            R.elegir(s, clave, incluir)
+        menu.refrescar()
+
     def todas():
         if not _vigente(s, menu) or not R.activo(s) or not _apta(s):
             return
-        claves = ["grado:" + c["id"] for c in estudios.pendientes(s.p)]
+        claves = [k for k in (R.disponibles(s) if revisar else R.nuevas(s)) if k.startswith("grado:")]
         incluir = not set(claves).issubset(R.seleccion(s))
         for k in claves:
             R.elegir(s, k, incluir)
         menu.refrescar()
 
     def opciones():
-        ops = [Opcion(tr("Acciones automáticas: {estado}").format(estado=_si(R.activo(s))), cambiar,
+        controles = [Opcion(tr("Acciones automáticas: {estado}").format(estado=_si(R.activo(s))), cambiar,
                       ayuda=tr("Activa o pausa este plan. Las actividades gratuitas aptas se añaden al realizarlas. Las carreras y los cursos de pago solo se repiten si los marcas aquí.")),
                Opcion(_estado(s), ayuda=tr("Con clases en el centro y en casa estudias a doble ritmo. Tras completar ambas modalidades, elige saltar cursos para cuadruplicar el ritmo. La edad y los permisos personales no cambian."))]
-        if R.activo(s):
+        if not R.activo(s):
+            return controles
+        ops = []
+        claves = set(R.disponibles(s) if revisar else R.nuevas(s))
+        if not revisar and claves:
+            ops.extend([Opcion(tr("Marcar todas las actividades nuevas"), lambda: grupo(True), ayuda=_ayuda_plan()),
+                        Opcion(tr("Desmarcar todas las actividades nuevas"), lambda: grupo(False), ayuda=_ayuda_plan())])
+        if claves:
             for ficha in s.opciones():
-                if not R.elegible(s, ficha):
-                    continue
                 ident = ficha["id"]
+                if R.via(ident) not in claves:
+                    continue
                 nombre = tr(ficha["nombre"])
                 if ident in R.CENTRO:
                     nombre = tr("Asistir al centro desde preescolar hasta secundaria")
@@ -74,10 +102,16 @@ def ajustes(s, origen):
                     nombre = tr("Estudiar en casa durante primaria y secundaria")
                 ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(R.via(ident) in R.seleccion(s))),
                                   lambda ident=ident: cambiar(ident),
-                                  ayuda=tr("Terminar turno repite esta actividad cuando esté disponible. Conserva los requisitos de edad y horario. Solo recibe su recompensa una vez por año.")))
+                                  ayuda=tr("La compra automática lleva a casa todos los productos aptos. Si falta dinero, la tienda te apunta la diferencia.") if s.p.sis.infancia_compras.ficha(ident) else
+                                  tr("Terminar turno repite esta actividad cuando esté disponible. Conserva los requisitos de edad y horario. Solo recibe su recompensa una vez por año.")))
+            for k, nombre in _extras().items():
+                if k in claves:
+                    ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(k in R.seleccion(s))),
+                                      lambda k=k: cambiar(k),
+                                      ayuda=tr("Las visitas requieren haber conocido a tu amistad. Los vales se canjean después de jugar.")))
             p = s.p
             if _apta(s):
-                grados = estudios.pendientes(p)
+                grados = [c for c in estudios.pendientes(p) if "grado:" + c["id"] in claves]
                 if grados:
                     marcadas = all("grado:" + c["id"] in R.seleccion(s) for c in grados)
                     ops.append(Opcion(tr("Todas las carreras pendientes: {estado}").format(estado=_si(marcadas)), todas,
@@ -92,19 +126,99 @@ def ajustes(s, origen):
             if _escuelas(s):
                 for hab, nombre in HAB_NOMBRE.items():
                     ident = "curso:" + hab
+                    if ident not in claves:
+                        continue
                     ops.append(Opcion(tr("Escuela de {habilidad}: {estado}").format(
                         habilidad=nombre, estado=_si(ident in R.seleccion(s))),
                         lambda k=ident: cambiar(k),
                         ayuda=tr("Terminar turno alterna los cursos marcados hasta el nivel diez, incluso mientras estudias otra carrera. Cada clase dura cuatro horas y cuesta {precio}.").format(precio=euros(p.precio("curso", 250)))))
+        if not revisar:
+            ops.append(Opcion(tr("Revisar todas las actividades automáticas"), lambda: ajustes(s, menu, revisar=True),
+                              ayuda=_ayuda_plan()))
+        return ops + controles
+
+    menu = _abrir(s, tr("Plan de actividades de la infancia"), opciones)
+
+
+def _extras():
+    return {"invitar_amigo": tr("Invitar a tu amistad a pasar la noche en casa"),
+               "visitar_amigo": tr("Pasar la noche en casa de tu amistad"),
+               "vales": tr("Cambiar vales por dinero de bolsillo")}
+
+
+def plan_prision(s, origen):
+    """Programar a cualquier edad no da acceso manual a una actividad futura."""
+    if not _vigente(s, origen):
+        return
+    p = s.p
+    fichas = s.p.datos.get("infancia_actividades", [])
+    tiendas = [f["id"] for f in fichas if p.sis.infancia_compras.ficha(f["id"]) is not None]
+    grados = ["grado:" + c["id"] for c in estudios.pendientes(p)]
+    cursos = ["curso:" + h for h in HAB_NOMBRE]
+    visitas = _extras()
+    claves = [f["id"] for f in fichas] + list(visitas) + grados + cursos
+    ayuda = tr("Cada día comes con tu familia. Las actividades elegidas se realizan a la edad adecuada. Con cero euros puedes seguir estudiando y comprando a crédito.")
+    comidas = tr("Las comidas familiares diarias se mantienen siempre. También puedes comer con tu familia antes de terminar el turno.")
+    todo = tr("Incluye las tiendas, todos los productos aptos, los juegos, los estudios y el canje de vales. La asistencia escolar tiene prioridad sobre faltar a clase.")
+
+    def marcar(grupo, incluir=None):
+        if not _vigente(s, menu) or not R.estado(s):
+            return
+        elegidas = set(R.seleccion(s))
+        if incluir is None:
+            incluir = not set(grupo).issubset(elegidas)
+        if incluir:
+            elegidas.update(grupo)
+        else:
+            elegidas.difference_update(grupo)
+        elegidas.add("alimentacion")
+        R.estado(s)["acciones"] = [k for k in claves if k in elegidas]
+        menu.refrescar()
+
+    def opciones():
+        elegidas = set(R.seleccion(s))
+        ops = [Opcion(tr("Seleccionar todas las actividades"), lambda: marcar(claves, True), ayuda=todo),
+               Opcion(tr("Desmarcar todas las actividades"), lambda: marcar(claves, False), ayuda=comidas)]
+        if tiendas:
+            ops.append(Opcion(tr("Visitar todas las tiendas y comprar de todo: {estado}").format(
+                estado=_si(set(tiendas).issubset(elegidas))), lambda: marcar(tiendas),
+                ayuda=tr("La compra familiar llega a casa. Si te falta dinero, la tienda te apunta la diferencia.")))
+
+        def fila(k, nombre, detalle):
+            ops.append(Opcion(tr("{actividad}: {estado}").format(actividad=nombre, estado=_si(k in elegidas)),
+                              (lambda: p.decir(comidas, True)) if k == "alimentacion" else lambda: marcar([k]),
+                              ayuda=detalle))
+
+        for ficha in fichas:
+            k = ficha["id"]
+            detalle = comidas if k == "alimentacion" else todo if k == "faltar_clase" else ayuda
+            fila(k, tr(ficha["nombre"]), tr(ficha["ayuda"]) + " " + detalle)
+        for k, nombre in visitas.items():
+            fila(k, nombre, ayuda)
+        if grados:
+            ops.append(Opcion(tr("Todas las carreras pendientes: {estado}").format(
+                estado=_si(set(grados).issubset(elegidas))), lambda: marcar(grados), ayuda=ayuda))
+        for c in estudios.pendientes(p):
+            k = "grado:" + c["id"]
+            ops.append(Opcion(tr("Universidad automática, {carrera}: {estado}").format(
+                carrera=c["nombre"], estado=_si(k in elegidas)), lambda k=k: marcar([k]), ayuda=ayuda))
+        for hab, nombre in HAB_NOMBRE.items():
+            k = "curso:" + hab
+            ops.append(Opcion(tr("Escuela de {habilidad}: {estado}").format(habilidad=nombre, estado=_si(k in elegidas)),
+                              lambda k=k: marcar([k]), ayuda=ayuda))
         return ops
 
     menu = _abrir(s, tr("Plan de actividades de la infancia"), opciones)
 
 
 def opciones(s, origen):
+    if s.datos.get("inicio_prision"):
+        return [Opcion(tr("Actividades automáticas de la infancia ({n})").format(n=len(R.seleccion(s))),
+                       lambda: plan_prision(s, origen),
+                       ayuda=tr("Cada día comes con tu familia. Las actividades elegidas se realizan a la edad adecuada. Con cero euros puedes seguir estudiando y comprando a crédito."))] + credito_estudios.opciones(s.p, lambda: origen)
     ops = [Opcion(tr("Acciones automáticas de la infancia: {estado}").format(estado=_si(R.activo(s))),
                   lambda: ajustes(s, origen),
-                  ayuda=tr("Elige las clases, los juegos sin prueba y las salidas que quieres repetir. El plan se guarda con este personaje. Sin plan, terminar turno conserva el avance anual."))]
+                  ayuda=_ayuda_plan())]
     if R.activo(s):
         ops.append(Opcion(_estado(s), ayuda=tr("El ritmo escolar se mide en el calendario. Los cursos adelantados no desbloquean actividades reservadas a otras edades.")))
     ops += credito_estudios.opciones(s.p, lambda: origen)

@@ -17,7 +17,7 @@ from . import ciclo_vida as C
 from . import necesidades_npc
 from . import necesidades_npc as N
 from . import equipo_especial as E
-from . import trucos_robo, equipo_especial
+from . import trucos_robo, equipo_especial, policia_personal
 from . import sucesion_laboral, familia_origen, tiempo_juntos
 
 
@@ -442,14 +442,15 @@ def social_vivo(p, ident):
 
 def resumen(p, f):
     nombre = familia_origen.nombre(f)
-    if f.get("parentesco"):
+    if f.get("parentesco") and not familia_origen.sin_parentesco(p, f):
         ficha = familia_origen.ficha(p, f)
         if ficha.get("nombre_rol") and ficha.get("nombre"):
             nombre = f"{nombre} ({ficha['nombre']})"
     texto = tr("{nombre}, {edad} años. Bienestar {bienestar}; educación {educacion}.").format(
         nombre=nombre, edad=int(_edad(p, f)), bienestar=int(f.get("bienestar", 50)), educacion=int(f.get("educacion", 0)))
     if "confianza" in f:
-        texto += " " + tr("Confianza familiar: {n} de 100.").format(n=int(f["confianza"]))
+        linea = tr("Confianza: {n} de 100.") if familia_origen.sin_parentesco(p, f) else tr("Confianza familiar: {n} de 100.")
+        texto += " " + linea.format(n=int(f["confianza"]))
     return texto
 
 
@@ -466,7 +467,7 @@ def disponible(p, q):
             or getattr(q, "dormido", False) or getattr(q, "inconsciente", False)
             or equipo_especial.incapacitado(p, q) or equipo_especial.incapacitado(p, p.j)
             or getattr(q, "deportivo", False) or getattr(q, "acecha", False)
-            or getattr(q, "puesto", None) is not None or q.tipo == "policia" and p.j.estrellas
+            or getattr(q, "puesto", None) is not None or policia_personal.en_servicio(p, q) and p.j.estrellas
             or getattr(q, "_tr_conflictos_objetivo", None) is not None
             or a.get("fase") == "cuidado" and a.get("oferta", {}).get("accion") in ("dormir", "descansar")
             or (getattr(q, "ciclo_vida", None) or {}).get("muerto")):
@@ -714,7 +715,7 @@ def _pareja_familiar_presente(p):
         return None
     familia = e.get("familia", {})
     padres = [familia.get(ident) for ident in ids]
-    if not all(_vivo(f) and C.adulto(p, f["cuerpo"]) for f in padres):
+    if not all(_vivo(f) and C.adulto(p, f["cuerpo"]) and not familia_origen.sin_parentesco(p, f) for f in padres):
         return None
     a, b = padres
     for f, otro in ((a, b), (b, a)):
@@ -778,9 +779,11 @@ def menu_persona(p, q, visita=None):
         p.decir(tr("Esta persona ha fallecido."), True)
         return
     texto = resumen(p, f) if f else tr("Esta persona necesita una conversación apropiada para su edad.")
+    sin_titulo = familia_origen.sin_parentesco(p, f)
     m = Menu(p.app, texto, [Opcion(tr("Saludar y preguntar cómo se encuentra"), lambda: p.decir(texto, True),
-        ayuda=tr("Una conversación familiar de cuidados, sin citas, escenas íntimas ni diálogo adulto con IA.")),
-        Opcion(tr("Ver familia y cuidados"), lambda: menu(p), ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados."))]
+        ayuda=tr("Persona cercana") if sin_titulo else tr("Una conversación familiar de cuidados, sin citas, escenas íntimas ni diálogo adulto con IA.")),
+        Opcion(tr("Personas cercanas") if sin_titulo else tr("Ver familia y cuidados"), lambda: menu(p),
+               ayuda=tr("Consulta su ubicación y sus cuidados.") if sin_titulo else tr("Revisa los familiares reales, dónde están y sus cuidados."))]
         + tiempo_juntos.con_persona(p, lambda: m, q, visita=visita) + opciones_afecto(p) + opciones_persona(p, q))
     p.app.abrir(m)
 
@@ -790,7 +793,8 @@ def texto_hijos(p, pid):
         return tr("No tenéis hijos.")
     otro = ciclo_vida.social(p, pid)
     ids = {_vida(p)["jugador"]["id"], otro["id"] if otro else ""}
-    hijos = [f for f in registros(p).values() if ids <= set(f.get("padres", []))]
+    hijos = [f for f in registros(p).values() if ids <= set(f.get("padres", []))
+             and not familia_origen.sin_parentesco(p, f)]
     return tr("Vuestros hijos registrados son: {nombres}.").format(nombres=", ".join(f["nombre"] for f in hijos)) if hijos else tr("No tenéis hijos.")
 
 
@@ -816,7 +820,7 @@ def menu(p):
     if not ops:
         ops.append(Opcion(tr("No tienes familiares registrados todavía"),
             ayuda=tr("En un hospital puedes acordar un nacimiento futuro con tu pareja adulta que acepte, o tramitar la adopción de una nueva persona menor. No requiere escenas íntimas.")))
-    p.app.abrir(Menu(p.app, tr("Familia y cuidados"), ops))
+    p.app.abrir(Menu(p.app, tr("Personas cercanas") if familia_origen.sin_parentesco(p) else tr("Familia y cuidados"), ops))
 
 
 def _nombre(p, l, adopcion):

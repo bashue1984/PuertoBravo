@@ -5,6 +5,7 @@ from .i18n import tr
 from . import negocio_legalidad as NL
 from . import menus_operacion_negocio as MON
 from .formato import euros
+from .cesta_compras import CestaCompras, repartir
 from .ciclo_vida import ANIO
 from .menus import Menu, Opcion
 from . import navegacion_interiores as N
@@ -214,15 +215,40 @@ class MenuProductos(_MenuComercio):
 
     def opciones_productos(self):
         opciones = []
-        for oferta in self.ofertas():
+        ofertas = {o["id"]: o for o in self.ofertas()}
+        servicio = copy.deepcopy(self.servicio(self.ident))
+        operacion = NL.firma(self.p, self.l)
+
+        def vigente():
+            return (not self.ocupado and self.vigente() and self.servicio(self.ident) == servicio
+                    and NL.firma(self.p, self.l) == operacion)
+
+        def pagar(pedido):
+            token = self.s.solicitud(self.l, self.ident, self.modo, vigente)
+            if token is None or any(token.precios.get(k) != ofertas[k]["precio"] for k in pedido):
+                self.resultado({"texto": tr("El precio o la oferta ha cambiado. Revisa el pedido antes de comprar.")})
+                return False
+            resultado = self.s.comprar_cesta(self.l, self.ident, pedido, permiso=vigente, solicitud=token)
+            self.resultado(resultado)
+            return resultado["ok"]
+
+        cesta = CestaCompras(self.app, pagar, vigente, ajustar_todo=lambda d: repartir(d, self.p.encima_cabe(sum(d.values()))))
+        for oferta in ofertas.values():
             producto = self.p.producto(oferta["id"])
             if producto is None:
                 continue
             def abrir(ident=oferta["id"]):
                 self.app.abrir(MenuPedido(self.p, self.l, self.ident, self.modo, ident))
-            opciones.append(Opcion(tr("{nombre}: {precio}. Disponibles: {cantidad}.").format(
-                nombre=oferta["nombre"], precio=euros(oferta["precio"]), cantidad=oferta["disponibles"]),
-                self.accion(abrir), ayuda=_ayuda_modo(self.modo, self.minutos()) + " " + self.p.producto_ayuda(producto)))
+            nombre = tr("{nombre}: {precio}. Disponibles: {cantidad}.").format(
+                nombre=oferta["nombre"], precio=euros(oferta["precio"]), cantidad=oferta["disponibles"])
+            ayuda = _ayuda_modo(self.modo, self.minutos()) + " " + self.p.producto_ayuda(producto)
+            if self.modo == "llevar":
+                opciones.append(cesta.opcion(oferta["id"], oferta["nombre"], oferta["precio"], oferta["maximo"],
+                                             ayuda, etiqueta=lambda n, nombre=nombre: nombre, individual=self.accion(abrir)))
+            else:
+                opciones.append(Opcion(nombre, self.accion(abrir), ayuda=ayuda))
+        if opciones and self.modo == "llevar":
+            opciones.append(cesta.todo())
         return opciones or [Opcion(tr("No hay productos disponibles"),
                                    ayuda=tr("No puedes comprar desde esta lista vacía. Vuelve al mostrador para consultar sus servicios."))]
 

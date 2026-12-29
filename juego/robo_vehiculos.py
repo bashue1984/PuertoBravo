@@ -224,7 +224,7 @@ class RoboVehiculos:
         chofer = (getattr(self, "chofer", None) or {}).get("veh")
         for v in self.mis_vivos():
             if (v is self.j.veh or v is chofer or v is ms.get("veh") or v.modelo.get("vuela") or v.modelo.get("barco") or getattr(v, "con_chofer", False)
-                    or v.ardiendo >= 0 or v.muerto):
+                    or v.ardiendo >= 0 or v.muerto or getattr(v, "vehiculo_inventario", None)):
                 continue
             if v.dist(x0, y0) < AJ("cerca_metros"):
                 continue
@@ -260,6 +260,8 @@ class RoboVehiculos:
 
     def rb_riesgo(self, cosa, mapa, x, y, hora=None):
         """Por ciento, por hora, de que intenten llevarse ese vehículo aparcado ahí."""
+        if getattr(cosa, "vehiculo_inventario", None):
+            return 0.0
         if self.rb_vigilado(mapa, x, y) is not None or self.sis.mascotas.vigila(cosa if hasattr(cosa, "x") else None):      # o tu perro lo vigila (mascotas_mas.py)
             return 0.0
         n = nivel(self)
@@ -399,6 +401,8 @@ class RoboVehiculos:
 
     def rb_intento(self, cosa, mapa, x, y, forzar=None, rng=random):
         """Alguien intenta llevarse un vehículo tuyo. La alarma y el inmovilizador lo pueden parar. Devuelve el robo, o None."""
+        if getattr(cosa, "vehiculo_inventario", None):
+            return None
         seg = seguridad(cosa)
         nombre = _nombre(self, cosa)
         quien = self._rb_quien(mapa, x, y, rng, forzar)

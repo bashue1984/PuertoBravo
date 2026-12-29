@@ -22,6 +22,7 @@ negocio de grúas es solo sin conexión. Los precios están en los datos (vida.j
 alquiler_grua y fianza_grua). La fianza de los dos se guarda con el vehículo en fianza_taxi, como siempre.
 """
 from .i18n import tr
+from . import acceso_propietarios
 from .formato import euros
 from .menus import Opcion
 from .subsistemas import Subsistema, registrar
@@ -134,7 +135,7 @@ def alquilar(p, l, cerrar, modelo="taxi"):
     if taxis_alquilados(p):
         p.app.son("error")
         return p.decir(tr("Ya tienes un taxi alquilado: devuélvelo antes de alquilar otro."), True)
-    if j.estrellas or p.mision:
+    if p.mision or (j.estrellas and not acceso_propietarios.permite(p, l)):
         p.app.son("error")
         return p.decir(tr("Con la policía buscándote o en plena misión, en la parada no te alquilan ningún taxi."), True)
     precio, f = p.precio("alquiler_taxi", 40), fianza(p)
@@ -156,7 +157,7 @@ def alquilar(p, l, cerrar, modelo="taxi"):
     p.salir_interior(silencio=True)
     j.x, j.y = v.x, v.y
     p._subir(v, False)
-    p.alternar_trabajo()
+    p.alternar_trabajo(sede=l)
     return v
 
 
@@ -228,7 +229,7 @@ def alquilar_grua(p, l, cerrar):
     if alquilados(p, "grua"):
         p.app.son("error")
         return p.decir(tr("Ya tienes una grúa alquilada: devuélvela antes de alquilar otra."), True)
-    if j.estrellas or p.mision:
+    if p.mision or (j.estrellas and not acceso_propietarios.permite(p, l)):
         p.app.son("error")
         return p.decir(tr("Con la policía buscándote o en plena misión, no te alquilan ninguna grúa."), True)
     precio, f = p.precio("alquiler_grua", 60), fianza_grua(p)
@@ -251,7 +252,7 @@ def alquilar_grua(p, l, cerrar):
     p.salir_interior(silencio=True)
     j.x, j.y = v.x, v.y
     p._subir(v, False)
-    p.alternar_trabajo()
+    p.alternar_trabajo(sede=l)
     return v
 
 

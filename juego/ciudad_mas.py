@@ -24,6 +24,7 @@ from .menus import Menu, Opcion
 from .formato import euros
 from . import locales
 from .mochila import CATALOGO
+from .cesta_compras import CestaCompras, MAXIMO_UNIDADES
 
 AJ = Ajustes("ciudad_mas", {
     "crucero_pct": 10, "feria_pct": 5, "gente_extra": 0.25, "moda_extra": 0.15, "decae_resta": 0.1,
@@ -124,7 +125,7 @@ class CiudadMas(Subsistema):
                 p.son("notificacion", cat="interfaz")
                 p.decir(AJ.frase("frases_robado", rng=azar, cosa=x["nombre"]))
             else:
-                p.j.objetos[x["id"]] = int(p.j.objetos.get(x["id"], 0) or 0) + 1
+                p.j.objetos[x["id"]] = int(p.j.objetos.get(x["id"], 0) or 0) + int(x.get("cantidad", 1))
                 p.son("timbre", vol=0.5)
                 p.decir(AJ.frase("frases_llega", rng=azar, cosa=x["nombre"]))
         if self.si("contaminacion") and st.aire >= AJ("contaminacion_mala") and p.j.veh is None and p.corriendo_ahora():
@@ -176,18 +177,42 @@ class CiudadMas(Subsistema):
     def catalogo(self):
         return [o for o in self.p.datos.get("objetos", []) if o.get("id") not in ("chaleco",) and int(o.get("precio", 0) or 0) > 0]
 
-    def pedir(self, o):
+    def _ofertas(self):
+        # Un paquete por referencia. Los aparatos de uso individual solo se encargan una vez.
+        encargados = {x["id"] for x in self.st().pedidos}
+        unicos = {"walkman", "escaner", "hiperimpulsor", "jetpack", "casco_moto", "guitarra", "camara_fotos"}
+        return {o["id"]: (o["nombre"], int(o["precio"]) + AJ.entero("envio"),
+                          int(not self.j.objetos.get(o["id"]) and o["id"] not in encargados)
+                          if o["id"] in unicos else MAXIMO_UNIDADES)
+                for o in self.catalogo()}
+
+    def _pedido(self, ofertas, cantidades):
         p, st = self.p, self.st()
-        precio = int(o["precio"]) + AJ.entero("envio")
-        if not p.pagar(precio):
+        actuales = self._ofertas()
+        paquetes = []
+        for ident, n in cantidades.items():
+            ficha = ofertas.get(ident)
+            if not ficha or ficha != actuales.get(ident) or type(n) is not int or not 1 <= n <= ficha[2]:
+                p.app.son("error")
+                p.app.decir(tr("Revisa las cantidades y las existencias. No se ha comprado nada."), True)
+                return ""
+            nombre, precio, _ = ficha
+            paquetes.append(dict(id=ident, cantidad=n, nombre=nombre if n == 1 else
+                                 tr("{nombre}, {n} unidades").format(nombre=nombre, n=n),
+                                 precio=precio * n, llega=p.dia * 1440 + p.reloj + AJ.entero("envio_horas") * 60))
+        if not paquetes or not p.pagar(sum(x["precio"] for x in paquetes)):
             return ""
-        st.pedidos.append({"id": o["id"], "nombre": o["nombre"], "precio": precio, "llega": p.dia * 1440 + p.reloj + AJ("envio_horas") * 60})
-        return AJ.frase("frases_pedido", cosa=o["nombre"], h=AJ.entero("envio_horas"))
+        st.pedidos.extend(paquetes)
+        return AJ.frase("frases_pedido", cosa=", ".join(x["nombre"] for x in paquetes), h=AJ.entero("envio_horas"))
+
+    def pedir(self, o):
+        return self._pedido(self._ofertas(), {o["id"]: 1})
 
     def reclamar(self, x):
         p, st = self.p, self.st()
-        if x in st.robados:
-            st.robados.remove(x)
+        if not any(paquete is x for paquete in st.robados):
+            return ""
+        st.robados[:] = [paquete for paquete in st.robados if paquete is not x]
         n = int(x["precio"] * AJ("reclamar_pct") / 100)
         contenido.ingreso(p, "ciudad", n)      # en un servidor que lo tiene en privado, se justifica (contenido.py)
         p.j.banco += n
@@ -199,9 +224,32 @@ class CiudadMas(Subsistema):
             return []
 
         def menu():
+            jugador = self.j
+
+            def vigente():
+                return (p.app.partida is p and p.j is jugador and self.st() is st and self.si("compras_internet")
+                        and p.app.pila and p.app.pila[-1] is m)
+
             def ops():
-                out = [Opcion(tr("{nombre}: {euros} con el envío").format(nombre=o["nombre"], euros=euros(int(o["precio"]) + AJ.entero("envio"))),
-                              (lambda o=o: p.app.decir(self.pedir(o) or "", True)), ayuda=o.get("desc") or None) for o in self.catalogo()]
+                ofertas = self._ofertas()
+
+                def comprar(cantidades):
+                    txt = self._pedido(ofertas, cantidades)
+                    if txt:
+                        m.refrescar(False)
+                        p.app.decir(txt, True)
+                    return bool(txt)
+
+                cesta = CestaCompras(p.app, comprar, vigente)
+                out = []
+                for o in self.catalogo():
+                    ident = o["id"]
+                    nombre, precio, maximo = ofertas[ident]
+                    etiqueta = tr("{nombre}: {euros} con el envío").format(nombre=nombre, euros=euros(precio))
+                    out.append(cesta.opcion(ident, nombre, precio, maximo, o.get("desc", ""),
+                                             etiqueta=lambda n, texto=etiqueta: texto))
+                if out:
+                    out.append(cesta.todo())
                 for x in list(st.robados):
                     out.append(Opcion(tr("Reclamar el paquete robado: {cosa}").format(cosa=x["nombre"]), (lambda x=x: (p.app.decir(self.reclamar(x), True), m.refrescar(False))),
                                       ayuda=tr("Te devuelven una parte de lo que pagaste.")))

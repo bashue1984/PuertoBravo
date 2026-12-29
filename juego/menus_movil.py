@@ -2,6 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
+from . import acceso_transporte
 import math
 from .combate import ayuda_arma, ficha_corta
 from .menus import Menu, Opcion
@@ -321,7 +322,7 @@ def movil(p, aparato="movil", enchufe=None):
         if p.sis.mundo_vida.huelga_transporte():                 # huelga de transporte (mundo_vida.py, 1.8.6)
             app.son("error")
             return app.decir(tr("Hoy hay huelga de transporte: no hay taxis."), True)
-        if j.estrellas:
+        if j.estrellas and not acceso_transporte.sede_local(p, "taxi"):
             app.son("error")
             app.decir(tr("Ningún taxista te recoge mientras te busca la policía."), True)
             return
@@ -342,6 +343,9 @@ def movil(p, aparato="movil", enchufe=None):
                 ops.append(Opcion(tr('{nombre_lugar}: negocio, {get} euros al día').format(nombre_lugar=(p.nombre_lugar(l)), get=(l.get('ingresos', 0))),
                                   lambda l=l: antiguo_dueno.ir_con_gps(p, l),
                                   ayuda=tr("Lo que te da este negocio cada medianoche, según cómo lo cobres. Para gestionarlo, ve al negocio: Intro lo marca en el GPS.")))
+            elif l.tipo != "casa":
+                ops.append(Opcion(p.nombre_lugar(l), lambda l=l: antiguo_dueno.ir_con_gps(p, l),
+                                  ayuda=tr("Tienes el título de este lugar. Pulsa Intro para marcarlo en el GPS.")))
             else:
                 g = j.garajes.get(pid, [])
                 ops.append(Opcion(tr('{nombre_lugar}: casa, {len} de {get} vehículos en el garaje').format(nombre_lugar=(p.nombre_lugar(l)), len=(len(g)), get=(l.get('garaje', 0))),

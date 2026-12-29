@@ -7,9 +7,11 @@ from .menus import Opcion
 ID = "nave_alienigena"
 PLATILLO = "platillo_centella"
 LANZADERA = "lanzadera_horizonte"
-FLOTA = (ID, PLATILLO, LANZADERA)
+INODORO = "inodoro_orbital"
+FLOTA = (ID, PLATILLO, LANZADERA, INODORO)
 # La Aurora conserva su comportamiento y sus partidas anteriores.
 PERFILES = {
+    INODORO: dict(id=INODORO, crucero=216, alt_crucero=500, techo=1050, autonomia=370, ascenso=17, pista=False),
     PLATILLO: dict(id=PLATILLO, crucero=450, alt_crucero=880, techo=1700, autonomia=220, ascenso=30, pista=False),
     LANZADERA: dict(id=LANZADERA, crucero=310, alt_crucero=2300, techo=3800, autonomia=1600, ascenso=14, pista=True),
 }
@@ -17,6 +19,13 @@ PERFILES = {
 
 def modelo(ident=ID):
     """Modelo privado del catálogo de la partida."""
+    if ident == INODORO:
+        return dict(id=ident, familia_local=ident, solo_sin_conexion=True, vuela=True, submarino=True,
+                    nombre=tr("Inodoro orbital"),
+                    desc=tr("Inodoro volador y sumergible. Pulsa D para despegar y F para aterrizar o amerizar. En el mar, X para sumergirte o salir a la superficie. Usa el baño de a bordo desde el inventario."),
+                    aspecto=tr("Un trono de porcelana bajo una burbuja transparente. Dos aletas plateadas se despliegan al tocar el agua."),
+                    motor="motor_helicoptero", tono=1.55, vel_max=60, acel=12, freno=15,
+                    salud=190, deposito=250, precio=195000, valor=0)
     if ident == PLATILLO:
         return dict(id=ident, familia_local=ident, solo_sin_conexion=True, vuela=True,
                     nombre=tr("Platillo volante Centella"),
@@ -93,7 +102,9 @@ def entregar(p, amistad, ident=ID):
     if (p.j.veh or p.nadando or p.caida or p.vuelo_alt() or p.interior or getattr(p, "_local", None)
             or getattr(p, "_combate_interior", None) or p.mundo.tipo in ("mar", "recinto")):
         return None, tr("Sal a pie a un espacio abierto en tierra firme para recibir la nave.")
-    if _ya_entregada(p, ident):
+    # El inodoro también se lo regalan a civiles. Solo el recibo personal agota esa entrega,
+    # aunque se robe otro, se guarde en un hangar o se cargue una partida con él.
+    if ident != INODORO and _ya_entregada(p, ident):
         return None, tr("Ya tienes una nave alienígena. Puedes localizarla en Mis vehículos.")
     if ident in p.j.comunidad.nucleo.get("naves_recibidas", ()):
         return None, tr("La tripulación ya te entregó este modelo. No lo repone si lo vendes o lo pierdes.")
@@ -142,4 +153,5 @@ def opciones_flota(p, ejecutar=None):
     if a.get("confianza", 0) >= 100:
         ops.append(crear(PLATILLO, tr("Pedir el platillo volante Centella")))
         ops.append(crear(LANZADERA, tr("Pedir la lanzadera Horizonte")))
+        ops.append(crear(INODORO, tr("Aceptar el inodoro orbital de regalo")))
     return ops

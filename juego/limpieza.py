@@ -21,6 +21,7 @@ que se limpia o se ensucia, los ríos y los lagos, y la gente que tira basura.
 
 Los números, las frases, las zonas y la basura están en los datos (limpieza.json: limpieza, aguas_limpieza y basuras).
 """
+from . import acceso_propietarios
 from .i18n import tr
 import math
 import random
@@ -434,7 +435,7 @@ class Limpieza:
         if self.mision and not inmediata:
             self.decir(tr("No puedes trabajar durante una misión."), True)
             return
-        if j.estrellas and not self.truco("trabajar_buscado"):
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, l):
             self.decir(tr("No puedes trabajar mientras te busca la policía."), True)
             return
         if self.trabajo and not inmediata:

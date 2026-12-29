@@ -1,7 +1,7 @@
 """El antiguo titular conserva su identidad y un puesto remunerado nativo."""
 import copy
 
-from . import vidas_epocas as V, locales as LO, rehabilitacion as RH
+from . import vidas_epocas as V, locales as LO, rehabilitacion as RH, oferta_propietario, recompra_encargado
 from . import sucesion_laboral as SL, reloj_epocas as RE
 from .honrado import AJ as HON
 from .ajustes import Ajustes
@@ -20,18 +20,25 @@ def origen(p, l):
     return era, actual
 
 
-def contratar(p, l, precio):
+def contratar(p, l, precio, vendedor=None):
     """Se llama después del único pago; no crea actores ni busca por nombre."""
     era, anterior = origen(p, l)
     e = p.hon_emp(l)
-    if e.get("antiguo_propietario"):
+    if e.get("antiguo_propietario") and not vendedor:
         return
+    if vendedor and vendedor[0] != "jefe":
+        anterior = None
+        oferta_propietario.pagar_vendedor(p, l, vendedor, precio)
+    nombre = vendedor[3] if vendedor else None
     puesto = {"id": anterior.get("id") if anterior else None,
-        "nombre": anterior["nombre"] if anterior else LO.dueno_de(p, l),
+        "nombre": nombre or (anterior["nombre"] if anterior else LO.dueno_de(p, l)),
         "lugar": l.id, "era": era, "rol": "encargado", "desde": p.dia,
         "ultimo": p.dia, "cobrado": 0, "recibos": [],
         "dias_epoca": {RE.epoca(p): p.dia} if RE.activo(p) else {}}
     puesto["ultimo_minuto"] = RE.transcurrido(p)
+    if vendedor:
+        puesto.update(tipo_titular=vendedor[0], clave_titular=vendedor[2])
+    puesto["precio_venta"] = precio
     e["antiguo_propietario"] = puesto
     e["encargado"] = True
     local = p.j.locales.get(l.id)
@@ -76,7 +83,9 @@ def abonar(p, l, dias, recibo):
     n = sueldo(p, l) * dias
     puesto["cobrado"] += n
     _, anterior = origen(p, l)
-    if anterior and anterior.get("id") == puesto.get("id"):
+    if puesto.get("tipo_titular") in ("conocido", "regalo", "residente"):
+        oferta_propietario.abonar_sueldo(p, puesto, n)
+    elif anterior and anterior.get("id") == puesto.get("id"):
         anterior["dinero"] = anterior.get("dinero", 0) + n
         anterior["empleo_temporal"] = copy.deepcopy(puesto)
         for q, registro in getattr(p, "_sucesion_actores", {}).items():
@@ -114,3 +123,4 @@ def dia(p):
             recibo = "dia:" + str(p.dia)
         if dias:
             abonar(p, l, dias, recibo)
+            recompra_encargado.dia(p, l, puesto)
