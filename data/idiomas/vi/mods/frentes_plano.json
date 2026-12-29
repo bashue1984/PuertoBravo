@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Lối vào cảng",
+    "Acceso a la vía": "Lối vào đường ray",
+    "Tinglado del puerto": "Nhà kho ở bến tàu",
+    "Estación de campaña": "Ga dã chiến",
+    "Embarcadero": "Cầu tàu",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "Năm {anio}. {titular} Dùng phím mũi tên để đi bộ hoặc nhấn U để đi đến mục tiêu. Nhấn F1 để nghe hướng dẫn phím.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Dùng phím mũi tên để đi bộ. Nhấn G hoặc L để chọn điểm đến. Nhấn U để bắt đầu hoặc dừng đi bộ tự động. Khi bật tùy chọn gian lận dịch chuyển, nhấn phím dấu huyền hoặc Shift+U để dịch chuyển tới đó. Nhấn Tab hoặc C để nghe vị trí của bạn. Nhấn Enter để làm nhiệm vụ tại mỗi điểm. Nhấn F hoặc Escape để trở về nhật ký và giữ nguyên tiến độ.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "Tại điểm thứ hai, nhấn Z để nấp và phím cách để bắn. Lặp lại mỗi khi bị tấn công. Nếu trúng đạn hai lần, bạn phải lùi lại.",
+    "{nombre}, aquí.": "{nombre}, ngay đây.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Còn {n} bước. Đi về hướng {rumbo}.",
+    "Columna {x}, fila {y}.": "Cột {x}, hàng {y}.",
+    "A cubierto. Espacio para disparar.": "Đã vào chỗ nấp. Nhấn phím cách để bắn.",
+    "¡Te disparan! Z para cubrirte.": "Bạn đang bị bắn! Nhấn Z để nấp.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Nhấn Enter.",
+    "Plano del diario. Intro fija el destino.": "Bản đồ nhật ký. Nhấn Enter để chọn điểm đến.",
+    "Paso cerrado.": "Lối đi bị chặn.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "Bạn cần bật tùy chọn gian lận dịch chuyển. Nhấn U để đi bộ.",
+    "Se retiran. Paso libre.": "Họ đang rút lui. Đường đã thông.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "Bạn đẩy lùi đợt tấn công đầu tiên. Họ đang vòng lại từ phía bên kia.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "Bạn đã trúng đạn. Trúng thêm một lần nữa, bạn sẽ phải lùi lại. Nhấn Z để nấp.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Đồng đội đưa bạn đến chỗ an toàn. Hãy thử bảo vệ vị trí lần nữa.",
+    "Primer objetivo cumplido.": "Đã hoàn thành mục tiêu đầu tiên."
+  }
+}

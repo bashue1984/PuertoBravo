@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "港口入口",
+    "Acceso a la vía": "铁道入口",
+    "Tinglado del puerto": "码头货棚",
+    "Estación de campaña": "野战车站",
+    "Embarcadero": "栈桥",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio}年。{titular}用方向键行走，按 U 走向目标。按 F1 听取按键说明。",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "用方向键行走。按 G 或 L 选择目的地。按 U 开始或停止自动行走。开启传送作弊后，按反引号键或 Shift+U 即可传送到目的地。按 Tab 或 C 听取当前位置。到达各个地点后按 Enter 执行任务。按 F 或 Escape 返回日记，当前进度会保留。",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "在第二个地点，按 Z 隐蔽，按空格键开火。每次遇袭都要重复这两个动作。中弹两次就得后撤。",
+    "{nombre}, aquí.": "你已到达{nombre}。",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}。还需走{n}步。向{rumbo}走。",
+    "Columna {x}, fila {y}.": "第{x}列，第{y}行。",
+    "A cubierto. Espacio para disparar.": "已隐蔽。按空格键开火。",
+    "¡Te disparan! Z para cubrirte.": "有人向你开火！按 Z 隐蔽。",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}。{accion}按 Enter。",
+    "Plano del diario. Intro fija el destino.": "日记地图。按 Enter 选定目的地。",
+    "Paso cerrado.": "此路不通。",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "需要开启传送作弊。按 U 可以走过去。",
+    "Se retiran. Paso libre.": "敌人撤退了。可以通行了。",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "你击退了第一波进攻。他们又从另一侧攻过来了。",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "你中弹了。再中一枪就得后撤。按 Z 隐蔽。",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "队友把你带到了安全的地方。请再试一次，守住阵地。",
+    "Primer objetivo cumplido.": "第一个目标已完成。"
+  }
+}

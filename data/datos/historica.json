@@ -387,6 +387,224 @@
           ],
           "titular": "El Sentinel dedica su portada a la red de transporte de la bahía."
         }
+      ],
+      "guerras": [
+        {
+          "anio": 1914,
+          "mapa": "puerto",
+          "titular": "Estalla la guerra. Las familias llenan el muelle de New Calder.",
+          "civil": [
+            "Recoge la lista de pasajeros de Inés.",
+            "Ayuda a los recién llegados a encontrar a sus familias.",
+            "Entre cientos de voces, el pequeño Tomás reconoce el silbido de su padre."
+          ],
+          "combatiente": [
+            "Recoge la campana de guardia de Lidia.",
+            "Defiende el embarcadero hasta que zarpe el último bote.",
+            "Dos campanadas. Desde el bote, un niño llamado Tomás te contesta con dos silbidos."
+          ],
+          "paga": 18,
+          "cupos": 0,
+          "alimento": "harina"
+        },
+        {
+          "anio": 1915,
+          "mapa": "via",
+          "titular": "El tren hospital llega antes que las ambulancias.",
+          "civil": [
+            "Recoge las mantas que ha cosido Ada, la guardabarrera.",
+            "Arropa a quienes esperan en las camillas.",
+            "Un marinero palpa una costura y se ríe. Es su vieja chaqueta."
+          ],
+          "combatiente": [
+            "Reúne a la escolta del tren hospital.",
+            "Protege el paso a nivel mientras cruzan las camillas.",
+            "Ada levanta la barrera. El último camillero le da las gracias por su nombre."
+          ],
+          "paga": 20,
+          "cupos": 0,
+          "alimento": "avena"
+        },
+        {
+          "anio": 1916,
+          "mapa": "puerto",
+          "titular": "Escasea el carbón. Las familias del puerto comparten una sola cocina.",
+          "civil": [
+            "Busca el plano de la cocina de a bordo que dibujó Lidia.",
+            "Monta una cocina de leña para las familias del muelle.",
+            "Tomás trae un cuenco para su padre y otro para ti. Hoy hay sopa de pescado."
+          ],
+          "combatiente": [
+            "Recoge el parte del remolcador que escolta al carbonero.",
+            "Defiende la descarga de carbón para el hospital.",
+            "Por fin arranca la caldera. Una enfermera se quita los guantes para escribir a casa."
+          ],
+          "paga": 22,
+          "cupos": 0,
+          "alimento": "patatas"
+        },
+        {
+          "anio": 1917,
+          "mapa": "via",
+          "titular": "Los barcos de víveres se retrasan. El Sentinel pide ayuda a las granjas.",
+          "civil": [
+            "Pesa los sacos de judías que han enviado las granjas.",
+            "Reparte los sacos entre los carros de los comedores.",
+            "Ada encuentra una receta en el último saco. Mañana va a probarla."
+          ],
+          "combatiente": [
+            "Recibe a la nueva guardia del tren de víveres.",
+            "Defiende el cruce hasta que pase el vagón de alimentos.",
+            "El maquinista frena un instante. Le han guardado a Ada un saco para el barrio."
+          ],
+          "paga": 24,
+          "cupos": 0,
+          "alimento": "judías"
+        },
+        {
+          "anio": 1918,
+          "mapa": "puerto",
+          "titular": "New Calder estrena las cartillas de racionamiento. Se habla de un armisticio.",
+          "civil": [
+            "Recoge las cartillas de los marineros que siguen en alta mar.",
+            "Entrega las cartillas a sus familias en el embarcadero.",
+            "Llega la noticia del armisticio. Ada reparte un pastel hecho con el azúcar de todo el barrio."
+          ],
+          "combatiente": [
+            "Busca la orden de regreso de las patrullas.",
+            "Defiende el embarcadero hasta que vuelva la última patrulla.",
+            "El armisticio entra en vigor. Por primera vez en años, la campana llama a comer."
+          ],
+          "paga": 26,
+          "cupos": 3,
+          "alimento": "azúcar"
+        },
+        {
+          "anio": 1939,
+          "mapa": "via",
+          "titular": "Comienza otra guerra. Los primeros trenes de evacuación salen de New Calder.",
+          "civil": [
+            "Busca las etiquetas de equipaje de los hermanos Cruz.",
+            "Reúne a los dos hermanos antes de que suban al autobús.",
+            "Tomás, ahora conductor, silba dos veces. Los pequeños le contestan desde el asiento de atrás."
+          ],
+          "combatiente": [
+            "Recoge el horario de los trenes de evacuación.",
+            "Defiende el paso a nivel mientras salen los autobuses.",
+            "Reconoces dos silbidos. Tomás ha crecido y conduce el último autobús."
+          ],
+          "paga": 30,
+          "cupos": 0,
+          "alimento": "leche"
+        },
+        {
+          "anio": 1940,
+          "mapa": "puerto",
+          "titular": "Vuelven las cartillas. Un apagón deja a oscuras el puerto.",
+          "civil": [
+            "Recoge los termos del comedor del puerto.",
+            "Sirve caldo a las tripulaciones que vuelven del rescate.",
+            "Una voz pide otro vaso. Es para la cocinera, que lleva toda la noche de pie."
+          ],
+          "combatiente": [
+            "Reúne a la guardia de los botes de rescate.",
+            "Protege el desembarco de los supervivientes durante el apagón.",
+            "El último en bajar es el panadero. Pregunta si alguien se ha acordado de apagar su horno."
+          ],
+          "paga": 32,
+          "cupos": 2,
+          "alimento": "mantequilla"
+        },
+        {
+          "anio": 1941,
+          "mapa": "via",
+          "titular": "Un bombardeo deja sin techo a las familias del barrio de la estación.",
+          "civil": [
+            "Recoge las llaves de las casas que ofrecen alojamiento.",
+            "Entrega a cada familia su llave y su nueva dirección.",
+            "Ada abre su casa a los hermanos Cruz. Ya han encontrado dónde duerme el gato."
+          ],
+          "combatiente": [
+            "Atiende la llamada de socorro de la guardabarrera.",
+            "Defiende el cruce para que los bomberos lleguen al barrio.",
+            "Ada reconoce a su hija al frente de la primera dotación. Se abrazan al amanecer."
+          ],
+          "paga": 34,
+          "cupos": 2,
+          "alimento": "queso"
+        },
+        {
+          "anio": 1942,
+          "mapa": "puerto",
+          "titular": "El temporal dispersa un convoy. Solo tres pesqueros han vuelto a puerto.",
+          "civil": [
+            "Busca el cuaderno de mareas de la escuela flotante.",
+            "Indica a las familias a qué hora podrán entrar los barcos.",
+            "Con la pleamar llega una sirena tras otra. Tomás pierde la cuenta y empieza a aplaudir."
+          ],
+          "combatiente": [
+            "Recoge la lista de barcos del convoy que aún no han llegado.",
+            "Defiende el muelle mientras atracan los barcos rezagados.",
+            "Tachas el último nombre. En el reverso del papel, alguien ha escrito quién hace el mejor café del puerto."
+          ],
+          "paga": 36,
+          "cupos": 3,
+          "alimento": "té"
+        },
+        {
+          "anio": 1943,
+          "mapa": "via",
+          "titular": "La ciudad abre huertos en los solares junto a la vía.",
+          "civil": [
+            "Recoge las semillas y las herramientas del primer turno.",
+            "Entrega las parcelas a las familias del ferrocarril.",
+            "Ada planta guisantes. Los hermanos Cruz ponen un cartel con el nombre del gato."
+          ],
+          "combatiente": [
+            "Acude a la llamada de la cuadrilla de vías.",
+            "Protege el cruce hasta que la cuadrilla repare los raíles.",
+            "Vuelve a pasar el tren de la leche. Ada espera con dos tazas de té."
+          ],
+          "paga": 38,
+          "cupos": 3,
+          "alimento": "huevos"
+        },
+        {
+          "anio": 1944,
+          "mapa": "puerto",
+          "titular": "Los remolcadores vuelven a salir de noche. El hospital prepara más camas.",
+          "civil": [
+            "Recoge los discos que dejó Bruno, el músico del Titanic.",
+            "Lleva los discos al barco hospital y pon uno en el gramófono.",
+            "Se atasca la aguja. Un paciente sigue cantando y toda la sala le hace los coros."
+          ],
+          "combatiente": [
+            "Recoge la lista de tripulantes de los remolcadores.",
+            "Protege el muelle mientras los remolcadores sacan al barco hospital.",
+            "Desde la cubierta te saludan con la vieja melodía de Bruno, el músico del Titanic."
+          ],
+          "paga": 40,
+          "cupos": 2,
+          "alimento": "tocino"
+        },
+        {
+          "anio": 1945,
+          "mapa": "via",
+          "titular": "Se acerca el fin de la guerra. Las cartillas seguirán en vigor.",
+          "civil": [
+            "Recoge el registro de quienes vuelven a casa.",
+            "Lee los nombres a las familias que esperan junto a la vía.",
+            "Ya hay paz. Tomás silba dos veces y su padre le contesta entre la gente."
+          ],
+          "combatiente": [
+            "Recoge la orden de retirada de tu unidad.",
+            "Defiende el cruce hasta que pase el último tren de tu unidad.",
+            "Llega la paz. Ada te entrega la campana de guardia para que anuncies la llegada del primer tren de pasajeros."
+          ],
+          "paga": 42,
+          "cupos": 4,
+          "alimento": "carne"
+        }
       ]
     }
   ]

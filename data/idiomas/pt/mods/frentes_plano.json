@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Acceso al puerto": "Entrada do porto",
+    "Acceso a la vía": "Acesso à ferrovia",
+    "Tinglado del puerto": "Galpão do porto",
+    "Estación de campaña": "Estação de campanha",
+    "Embarcadero": "Embarcadouro",
+    "{anio}. {titular} Flechas para andar, U para ir al objetivo. F1 para las teclas.": "{anio}. {titular} Use as setas para andar ou U para ir ao objetivo. Pressione F1 para ouvir as teclas.",
+    "Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.": "Use as setas para andar. G ou L seleciona um destino. U inicia ou interrompe a caminhada até lá. Com o truque ativado, pressione acento grave ou Shift mais U para se teletransportar. Tab ou C anuncia a posição. Enter executa a tarefa em cada parada. F ou Escape volta ao diário sem perder o progresso.",
+    "En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.": "Na segunda parada, pressione Z para se proteger e Espaço para disparar. Repita a cada ataque. Dois acertos obrigam você a recuar.",
+    "{nombre}, aquí.": "{nombre}, aqui.",
+    "{nombre}. Pasos: {n}. Sigue al {rumbo}.": "{nombre}. Passos restantes: {n}. Siga para {rumbo}.",
+    "Columna {x}, fila {y}.": "Coluna {x}, linha {y}.",
+    "A cubierto. Espacio para disparar.": "Em cobertura. Pressione Espaço para disparar.",
+    "¡Te disparan! Z para cubrirte.": "Estão atirando em você! Pressione Z para se proteger.",
+    "{nombre}. {accion} Pulsa Intro.": "{nombre}. {accion} Pressione Enter.",
+    "Plano del diario. Intro fija el destino.": "Mapa do diário. Pressione Enter para definir o destino.",
+    "Paso cerrado.": "Passagem bloqueada.",
+    "Necesitas el truco de teletransporte. Pulsa U para caminar.": "Você precisa do truque de teletransporte. Pressione U para caminhar.",
+    "Se retiran. Paso libre.": "Eles estão recuando. Caminho livre.",
+    "Rechazas el primer ataque. Vuelven por el otro lado.": "Você repeliu o primeiro ataque. Eles estão voltando pelo outro lado.",
+    "Te alcanzan. Otro impacto y tendrás que retroceder. Z para cubrirte.": "Acertaram você. Mais um acerto e terá que recuar. Pressione Z para se proteger.",
+    "Tu gente te pone a salvo. Vuelve a intentar la defensa.": "Sua equipe leva você a um local seguro. Tente defender a posição novamente.",
+    "Primer objetivo cumplido.": "Primeiro objetivo concluído."
+  }
+}

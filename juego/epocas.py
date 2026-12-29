@@ -827,6 +827,8 @@ def opciones(lista_p, si_no, D):
                    "un arma de hoy les asusta y les asombra; en el presente, una antigualla de 1929 les hace gracia o les recuerda a su bisabuelo. "
                    "Con a veces, que es lo de serie, de vez en cuando; con a menudo, más; con no, nadie dice nada. Al cruzar a otra época llevando cosas así, "
                    "la voz te avisa. Solo jugando en solitario.")),
+        si_no("epoca_guerras", tr("Diario de guerra en las dos guerras mundiales"),
+              tr("Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.")),
         si_no("epoca_coleccion", tr("Las piezas de otra época valen más en el presente"),
               tr("Con sí, que es lo de serie, en el presente la casa de empeños paga bastante más por un arma o un objeto de otra época, por ejemplo un reloj de "
                  "bolsillo o un revólver de 1929: el prestamista llama a un coleccionista. Al venderlo, la opción lo dice. Los objetos de 1929 salen en 1929, al "

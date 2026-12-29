@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "Nhật ký chiến tranh",
+    "Diario de guerra en las dos guerras mundiales": "Nhật ký của hai cuộc thế chiến",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Mở các trang về nhiệm vụ dân sự và quân sự trong nhật ký lịch sử. Tắt tùy chọn này sẽ ẩn các trang đó và giữ nguyên tiến độ của bạn. Mặc định bật.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Mỗi năm, chọn nhiệm vụ dân sự hoặc chiến đấu. Nhật ký lưu tiến độ mà không làm thay đổi ngày tháng hay tuổi của bạn.",
+    "Primera Guerra Mundial, de 1914 a 1918": "Thế chiến thứ nhất, từ năm 1914 đến năm 1918",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Thế chiến thứ hai, từ năm 1939 đến năm 1945",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "Năm 1929, Inés mở lại nhà ăn ở bến tàu. Xen giữa các công thức nấu ăn là những trang nhật ký ghi ngày tháng đến tận năm 1945. Bạn có thể đọc rồi quay lại đây.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Đã hoàn thành {hechos} trên {total} ca. Suất ăn ở nhà: {casa}. Suất ăn đã chia sẻ: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Bạn có thể mở bất kỳ năm nào, kể cả những năm đã hoàn thành để xem lại.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Đã hoàn thành nhiệm vụ. {rol}. {final} Tiền công đã nhận: {paga}.",
+    "Vida civil": "Cuộc sống thường dân",
+    "Servicio combatiente": "Nhiệm vụ chiến đấu",
+    "Cumple los dos encargos sin disparar.": "Hoàn thành cả hai nhiệm vụ mà không bắn phát nào.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Hoàn thành nhiệm vụ đầu tiên rồi tận dụng chỗ nấp để bảo vệ chốt thứ hai.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Sổ tem phiếu. {alimento}. Số phiếu còn lại: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Chợ không cần sổ tem phiếu. {alimento}. Còn {n} suất.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Trước khi đi, hãy giữ lại hoặc chia sẻ ít nhất một suất ăn. Việc phân chia khẩu phần năm nay kết thúc khi bạn hoàn thành nhiệm vụ.",
+    "Reservar una porción para casa": "Để dành một suất ăn cho gia đình",
+    "Compartir una porción con el vecindario": "Chia sẻ một suất ăn với hàng xóm",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Ăn ở nhà giúp bạn bớt đói. Khi áp dụng chế độ tem phiếu, mỗi suất tốn một phiếu.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Mang thức ăn đến nhà ăn giúp bạn vui hơn. Khi áp dụng chế độ tem phiếu, mỗi suất tốn một phiếu.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Suất ăn ở nhà: {casa}. Suất ăn đã chia sẻ: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Lên đường làm nhiệm vụ. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Dùng các phím mũi tên hoặc phím U để di chuyển trên bản đồ. Nhấn Enter để hoàn thành nhiệm vụ. Nhấn F hoặc Escape để quay lại đây và giữ nguyên tiến độ.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Lưu năm hiện tại, cách chia khẩu phần và vị trí của bạn trong ca. Để tiếp tục, hãy mở lại đúng trang đó trong nhật ký.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "Bạn đã hoàn thành nhiệm vụ này. Bạn chỉ được nhận tiền công một lần.",
+    "Cambiar a {rol}": "Chuyển sang {rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "Bạn có thể đổi vai trò trước khi hoàn thành mục tiêu đầu tiên. Khẩu phần đã phân chia vẫn được giữ nguyên."
+  }
+}

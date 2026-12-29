@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "战争日记",
+    "Diario de guerra en las dos guerras mundiales": "两次世界大战的战争日记",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "开放历史日记中的平民和军人任务。关闭后，这些篇章会隐藏，你的进度会保留。默认开启。",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "每年选择平民任务或战斗任务。日记会记录你的进度，游戏日期和你的年龄保持不变。",
+    "Primera Guerra Mundial, de 1914 a 1918": "第一次世界大战，1914年至1918年",
+    "Segunda Guerra Mundial, de 1939 a 1945": "第二次世界大战，1939年至1945年",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "1929年，伊内斯重新开办了码头食堂。食谱之间夹着一些日记，最晚的日期竟是1945年。你可以读完再回到这里。",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "已完成{hechos}次任务，共{total}次。留给家里{casa}份。与邻居分享{vecinos}份。",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "可以打开任意年份，也可以回顾已完成的年份。",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "任务完成。{rol}。{final}已领取报酬{paga}。",
+    "Vida civil": "平民生活",
+    "Servicio combatiente": "战斗任务",
+    "Cumple los dos encargos sin disparar.": "一枪不发，完成两项任务。",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "完成第一项任务，然后利用掩护守住第二个据点。",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "配给簿。{alimento}。还剩{n}张配给券。",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "市场无需配给簿。{alimento}。还剩{n}份。",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "出发前，至少为家里留一份食物，或分一份给邻居。任务结束后，本年度的食物分配也随之结束。",
+    "Reservar una porción para casa": "给家里留一份",
+    "Compartir una porción con el vecindario": "和邻居分享一份",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "在家吃饭可以缓解饥饿。实行配给制时需要一张配给券。",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "给食堂送食物能让你心情好转。实行配给制时需要一张配给券。",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "留给家里{casa}份。与邻居分享{vecinos}份。",
+    "Ir al puesto. {rol}. {accion}": "出发执行任务。{rol}。{accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "用方向键或 U 在地图上移动。按 Enter 完成任务。按 F 或 Escape 回到这里，进度会保留。",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "保存当前年份、食物分配情况和任务中的位置。重新打开日记的同一页即可继续。",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "你已经完成了这次任务。报酬只能领取一次。",
+    "Cambiar a {rol}": "改选{rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "完成第一个目标前可以更换身份，已分配的食物会保留。"
+  }
+}

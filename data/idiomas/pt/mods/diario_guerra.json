@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "Diário de guerra",
+    "Diario de guerra en las dos guerras mundiales": "Diário das duas guerras mundiais",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Abre as páginas do diário histórico sobre o serviço civil e militar. Desativar a opção oculta as páginas e mantém o seu progresso. Ativada por padrão.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Escolha uma tarefa civil ou de combate a cada ano. O diário salva seu progresso sem mudar a data nem a sua idade.",
+    "Primera Guerra Mundial, de 1914 a 1918": "Primeira Guerra Mundial, de 1914 a 1918",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Segunda Guerra Mundial, de 1939 a 1945",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "Em 1929, Inés reabriu a cantina do cais. Entre as receitas há páginas com datas que vão até 1945. Você pode ler e voltar aqui.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Turnos concluídos: {hechos} de {total}. Refeições em casa: {casa}. Refeições compartilhadas: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Escolha qualquer ano. Você também pode rever os que já concluiu.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Serviço concluído. {rol}. {final} Pagamento recebido: {paga}.",
+    "Vida civil": "Vida civil",
+    "Servicio combatiente": "Serviço de combate",
+    "Cumple los dos encargos sin disparar.": "Conclua as duas tarefas sem disparar um tiro.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Conclua a primeira tarefa e use a cobertura para defender o segundo posto.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Caderneta de racionamento. {alimento}. Cupons disponíveis: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Mercado sem caderneta. {alimento}. Porções disponíveis: {n}.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Reserve ou compartilhe pelo menos uma porção antes de sair. A distribuição deste ano termina quando você concluir o serviço.",
+    "Reservar una porción para casa": "Reservar uma porção para casa",
+    "Compartir una porción con el vecindario": "Compartilhar uma porção com a vizinhança",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Comer em casa reduz a fome. Com a caderneta, você gasta um cupom.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Levar comida à cantina melhora seu ânimo. Com a caderneta, você gasta um cupom.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Refeições em casa: {casa}. Refeições compartilhadas: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Sair para o serviço. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Use as setas ou U para andar pelo mapa. Enter realiza a tarefa. F ou Escape volta aqui sem perder o progresso.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Salve o ano, a distribuição de alimentos e sua posição no turno. Para retomar, abra a mesma página do diário.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "Você já concluiu este serviço. Só pode receber o pagamento uma vez.",
+    "Cambiar a {rol}": "Mudar para {rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "Até cumprir o primeiro objetivo, você pode mudar de função sem perder a distribuição dos alimentos."
+  }
+}

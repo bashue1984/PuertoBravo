@@ -2952,7 +2952,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 11540,
     "firma_etiquetas_oficial": "83bd8df7eabe333e7854427d65050e10f34fbf061d14688c38183424844817b6",
-    "firma_etiquetas_ingles_comunidad": "0f57e2c3dc8b4cb3655d4664de917b73346ebf377f4d1844da702b0d46f9971f",
+    "firma_etiquetas_ingles_comunidad": "e0a73a1405f6459dadefb4e820323296c0d27f1ebf59c041914a3beb9c862463",
     "ids_oficiales": [
       "entrar-en-una-banda"
     ],
@@ -5248,9 +5248,14 @@
       "community-roadside-services",
       "community-romance",
       "community-travel",
+      "diario-guerras",
       "navegacion-interior"
     ],
     "titulos_comunitarios_ingles": [
+      [
+        "h2",
+        "In development. War diary"
+      ],
       [
         "h2",
         "In development. Getting around indoors"
@@ -5553,6 +5558,11 @@
       ]
     ],
     "bloques_chinos_comunidad_revisados": [
+      {
+        "id": "diario-guerras",
+        "html_exacto": "<section id=\"diario-guerras\">\n<h2>开发中。战争日记</h2>\n<p>你可以自由选择是否体验战争日记。你仍然可以登上1912年的泰坦尼克号，接下全部16份运输合同，体验1929年的家庭故事。</p>\n<p>在1914年至1918年间，打开当年的合同菜单即可体验第一次世界大战。航程结束后，在新卡尔德按 <kbd>M</kbd>，打开“1929年的生活与家庭”，再选“战争日记”，即可体验两次世界大战。第二次世界大战的故事记在日记后面的篇章中，时间为1939年至1945年。你可以回到1929年继续生活。</p>\n<p>每年都可以选择当平民或战斗人员。和平主义模式下只有平民任务。留意食物和配给簿。回到日记，选择“保存游戏”。重新打开同一年即可继续。每年的报酬只能领取一次。</p>\n<p>出发前，至少要给自己或邻居分配一份口粮。体验日记不会改变你的年龄或游戏日期。</p>\n<p>你可以步行探索新卡尔德港口和野战铁路。用方向键移动，按 <kbd>G</kbd> 或 <kbd>L</kbd> 选择地点，再按 <kbd>U</kbd> 自动走到那里。按 <kbd>Enter</kbd> 互动，按 <kbd>F</kbd> 返回。只有战斗人员可以按 <kbd>空格键</kbd> 开火。</p>\n<p>系统已选好第一个目的地。按 <kbd>U</kbd> 出发，到达后按 <kbd>Enter</kbd>。再按 <kbd>U</kbd> 前往第二个目的地。平民到达后按 Enter 即可。战斗人员要按 <kbd>Z</kbd> 隐蔽，再按 <kbd>空格键</kbd> 开火。第二波攻击来临时，再按一次 <kbd>Z</kbd> 和 <kbd>空格键</kbd>，最后按 <kbd>Enter</kbd> 完成任务。</p>\n</section>",
+        "revision": "En desarrollo. Acceso al diario de las dos guerras, raciones, tareas civiles y defensa, controles y continuidad de la historia familiar."
+      },
       {
         "id": "navegacion-interior",
         "html_exacto": "<section id=\"navegacion-interior\">\n<h2>开发中。室内导航</h2>\n<p>在监狱内按 <kbd>G</kbd>，在其他有室内地图的建筑内按 <kbd>L</kbd>。按 <kbd>Enter</kbd> 选择地点，再按 <kbd>U</kbd> 自动步行前往。再按一次 U 或按任意方向键即可停止自动步行。</p>\n<p>开启传送作弊后，按数字 1 旁边的反引号键或 <kbd>Shift+U</kbd> 即可传送。所选地点优先，直到你到达该处或用 <kbd>Q</kbd> 选择新目标。上锁的门仍会挡住去路。到达后按 <kbd>Enter</kbd> 互动。</p>\n</section>",

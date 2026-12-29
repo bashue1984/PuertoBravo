@@ -1,0 +1,32 @@
+{
+  "textos": {
+    "Diario de guerra": "Kriegstagebuch",
+    "Diario de guerra en las dos guerras mundiales": "Kriegstagebuch für beide Weltkriege",
+    "Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.": "Zeigt im historischen Tagebuch die Seiten zu zivilen und militärischen Einsätzen. Wenn du die Option ausschaltest, werden die Seiten ausgeblendet. Dein Fortschritt bleibt erhalten. Standardmäßig an.",
+    "Elige una tarea civil o de combate cada año. El diario guarda tu avance sin cambiar la fecha ni tu edad.": "Wähle für jedes Jahr einen zivilen Einsatz oder einen Kampfeinsatz. Das Tagebuch speichert deinen Fortschritt, ohne das Datum oder dein Alter zu ändern.",
+    "Primera Guerra Mundial, de 1914 a 1918": "Erster Weltkrieg, 1914 bis 1918",
+    "Segunda Guerra Mundial, de 1939 a 1945": "Zweiter Weltkrieg, 1939 bis 1945",
+    "En 1929, Inés volvió a abrir la cantina del muelle. Entre las recetas hay hojas fechadas hasta 1945. Puedes leerlas y volver aquí.": "1929 öffnete Inés die Kantine am Kai wieder. Zwischen den Rezepten findest du Einträge bis ins Jahr 1945. Du kannst sie lesen und hierher zurückkehren.",
+    "Turnos cumplidos: {hechos} de {total}. Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Abgeschlossene Schichten: {hechos} von {total}. Mahlzeiten zu Hause: {casa}. Geteilte Mahlzeiten: {vecinos}.",
+    "Abre cualquier año. También puedes repasar los que ya has completado.": "Öffne ein beliebiges Jahr. Auch abgeschlossene Jahre kannst du noch einmal nachlesen.",
+    "Servicio cumplido. {rol}. {final} Paga recibida: {paga}.": "Einsatz abgeschlossen. {rol}. {final} Erhaltene Vergütung: {paga}.",
+    "Vida civil": "Zivilleben",
+    "Servicio combatiente": "Kampfeinsatz",
+    "Cumple los dos encargos sin disparar.": "Erledige beide Aufgaben, ohne einen Schuss abzufeuern.",
+    "Cumple el primer encargo y defiende el segundo puesto usando la cobertura.": "Erledige die erste Aufgabe und verteidige den zweiten Posten aus der Deckung.",
+    "Cartilla de racionamiento. {alimento}. Cupones disponibles: {n}.": "Lebensmittelkarte. {alimento}. Übrige Marken: {n}.",
+    "Mercado sin cartilla. {alimento}. Porciones disponibles: {n}.": "Freier Markt. {alimento}. Übrige Portionen: {n}.",
+    "Reserva o comparte al menos una porción antes de salir. El reparto de este año se cierra al terminar el servicio.": "Leg mindestens eine Portion für zu Hause zurück oder teile sie, bevor du losgehst. Mit dem Ende des Einsatzes endet die Verteilung für dieses Jahr.",
+    "Reservar una porción para casa": "Eine Portion für zu Hause zurücklegen",
+    "Compartir una porción con el vecindario": "Eine Portion mit der Nachbarschaft teilen",
+    "Comer en casa reduce el hambre. Con cartilla se gasta un cupón.": "Zu Hause zu essen lindert deinen Hunger. Bei Rationierung kostet das eine Marke.",
+    "Llevar comida a la cantina mejora tu ánimo. Con cartilla se gasta un cupón.": "Essen in die Kantine zu bringen hebt deine Stimmung. Bei Rationierung kostet das eine Marke.",
+    "Comidas en casa: {casa}. Comidas compartidas: {vecinos}.": "Mahlzeiten zu Hause: {casa}. Geteilte Mahlzeiten: {vecinos}.",
+    "Ir al puesto. {rol}. {accion}": "Zum Einsatz aufbrechen. {rol}. {accion}",
+    "Recorre el plano con flechas o con U. Intro cumple el encargo. F o Escape vuelve aquí sin perder el avance.": "Mit den Pfeiltasten oder U gehst du über die Karte. Mit Eingabe erledigst du die Aufgabe. F oder Escape führt hierher zurück. Dein Fortschritt bleibt erhalten.",
+    "Guarda el año, el reparto y la posición del turno. Para retomarlo, abre la misma página del diario.": "Speichere das Jahr, die Essensverteilung und deine Position im Einsatz. Öffne zum Fortsetzen dieselbe Seite im Tagebuch.",
+    "Ya has cumplido este servicio. La paga solo se cobra una vez.": "Du hast diesen Einsatz abgeschlossen. Die Vergütung wird nur einmal ausgezahlt.",
+    "Cambiar a {rol}": "Wechseln zu {rol}",
+    "Hasta completar el primer objetivo puedes cambiar de servicio sin perder el reparto.": "Bis du das erste Ziel erfüllst, kannst du wechseln. Deine Lebensmittel bleiben wie verteilt."
+  }
+}

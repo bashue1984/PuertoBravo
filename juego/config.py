@@ -868,6 +868,7 @@ POR_DEFECTO = {
     "policia_represalias": "normal",  # de agente, represalias contra ti y los tuyos: normal | pocas | muchas | nunca
     "epoca_equipo": "todo",        # al cruzar a otra época (New Calder, 1929): todo | armas | epoca, lo que no es de allí se queda en el baúl (1.8.4, epocas.py)
     "epoca_reacciones": "a_veces",  # la gente comenta lo que llevas y no es de su época: a_veces | a_menudo | no
+    "epoca_guerras": True,         # turnos opcionales del diario de guerra de New Calder
     "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época
     "epoca_guia": "primera",       # al llegar a otra época, el diario dice qué se puede hacer: primera | siempre | no
     "epoca_baul_casa": True,       # el baúl de la herencia se puede llevar de la notaría a una de tus casas (1.8.4, foro, epocas.py)
