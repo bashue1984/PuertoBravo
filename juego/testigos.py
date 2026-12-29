@@ -11,7 +11,7 @@ En un servidor en línea es siempre al momento: la búsqueda la lleva el servido
 
 Los números y las frases están en data/datos/crimen_memoria.json (sección testigos_corren).
 """
-from . import contenido
+from . import contenido, policia_personal
 from .i18n import tr
 import math
 import random
@@ -67,7 +67,7 @@ class Testigos:
         from .trucos_robo import portador
         if (getattr(q, "muerto", False) or getattr(q, "desaparecido", False)
                 or getattr(q, "dormido", False) or getattr(q, "inconsciente", False)
-                or getattr(q, "t_gas", 0) or E.incapacitado(self, q)):
+                or getattr(q, "t_gas", 0) or E.incapacitado(self, q) or policia_personal.leal(self, q)):
             return False
         if isinstance(q, Persona) and (N.oculto(self, q) or J.sometido(self, q) or portador(self, q) is not None):
             return False

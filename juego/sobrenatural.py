@@ -187,7 +187,7 @@ class Sobrenatural(Subsistema):
         """Un testigo real intenta cerrar el paso antes de que cambie el control."""
         e = self.datos()
         if (not e.get("activa") or not self.puede() or destino is not None
-                and (not E.en_espiritu(self.p) or NE.miembro(self.p, destino))):
+                and (not (E.en_espiritu(self.p) or E.poderes(self.p)) or NE.miembro(self.p, destino))):
             return False
         q = self._testigo(e, destino)
         if q is None:
@@ -213,7 +213,7 @@ class Sobrenatural(Subsistema):
 
     def saludar(self, q):
         p = self.p
-        if (not self.datos().get("activa") or not self.puede() or not E.en_espiritu(p)
+        if (not self.datos().get("activa") or not self.puede() or not (E.en_espiritu(p) or E.poderes(p))
                 or not self._cerca(q, p.pos()) or NE.miembro(p, q)):
             return False
         f = self.perfil(q)
@@ -371,7 +371,7 @@ def menu_sobrenatural(p):
                             salida.append(Opcion(tr("Elegir alianza: {grupo}").format(grupo=nombre),
                                 lambda k=oficio: actuar(s.aliar, k),
                                 ayuda=tr("La primera vez que uses su especialidad te darán un punto de apoyo. Elige un solo grupo por misterio.")))
-                if E.en_espiritu(p):
+                if E.en_espiritu(p) or E.poderes(p):
                     q = _seleccion(p)
                     if s._cerca(q, p.pos()) and not NE.miembro(p, q):
                         ident = NE.identidad(p, q)

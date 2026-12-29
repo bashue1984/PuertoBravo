@@ -20,7 +20,7 @@ from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
-from . import foro_183c, retransmisiones
+from . import foro_183c, retransmisiones, policia_personal
 
 GRADOS = ("no", "facil", "normal")
 
@@ -151,7 +151,7 @@ class Mascaras(Subsistema):
             self.t_agente = 0.0
             return
         x, y = p.pos()
-        if not any(q.tipo == "policia" and not q.muerto and q.dist(x, y) <= AJ("agente_metros") for q in p.personas):
+        if not any(policia_personal.en_servicio(p, q) and q.dist(x, y) <= AJ("agente_metros") for q in p.personas):
             self.t_agente = 0.0
             return
         if self.t_agente == 0.0:

@@ -1155,8 +1155,9 @@ def comprar_coche(p, l, mo):
 
 
 def _motivo_robado(p, v):
-    """Por qué este vehículo no puede ir a la exposición, o None si puede. (Issue 77: antes se miraba `propio`, que el
-    juego pone en todo vehículo al que te subes, también al robado: el coche que traías no valía nunca.)"""
+    """Por qué este vehículo no puede ir a la exposición, o None si puede."""
+    if getattr(v, "vehiculo_inventario", None):
+        return p.motivo_ajeno(v)
     mo = v.modelo
     if p.es_mio(v):
         return tr("El {coche} es tuyo, con papeles: aquí solo se exponen los coches que compras para la exposición y los robados. El tuyo se vende en el desguace.").format(coche=v.nombre)

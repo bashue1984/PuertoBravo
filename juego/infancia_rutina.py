@@ -1,10 +1,10 @@
 """Plan optativo de la infancia. Los días de curso nunca sustituyen a la edad del cuerpo."""
-import copy
 import math
 import time
 
 from . import ciclo_vida as C, infancia_estudios as estudios
-from .infancia_actividades import DIAS_ANIO, anio_calendario
+from .infancia_actividades import DIAS_ANIO
+from .vida import HAB_NOMBRE
 
 CENTRO = ("preescolar", "colegio", "instituto")
 CASA = ("primaria_casa", "secundaria_casa")
@@ -96,10 +96,12 @@ def opciones(s):
 
 
 def registrar(s, ficha):
-    if not activo(s) or not elegible(s, ficha):
+    if s.datos.get("inicio_prision") or not activo(s) or not elegible(s, ficha):
         return
     ident = ficha["id"]
-    elegir(s, ident, True)
+    # Una elección desmarcada a mano no se reactiva por repetirse en el calendario.
+    if via(ident) not in estado(s).get("vistas", []):
+        elegir(s, ident, True)
     d = estado(s)
     if ident in FORMAL and "dias" not in d:
         # Al activar el plan tarde, se empieza en el curso de la edad actual.
@@ -154,74 +156,44 @@ def _duracion(s, edad):
     return dias * 1440 - s.p.reloj
 
 
+def disponibles(s):
+    """Cada opción conserva su clave aunque cambie de nombre o de etapa escolar."""
+    claves = [via(f["id"]) for f in s.opciones() if not f.get("cuidado")]
+    if s.edad >= 6:
+        claves += ["invitar_amigo", "visitar_amigo", "vales"]
+    if terminado(s):
+        if estudios.apta(s):
+            claves += ["grado:" + c["id"] for c in estudios.pendientes(s.p)]
+        if estudios.apta(s, universidad=False) and s.p.uni()["graduados"]:
+            claves += ["curso:" + h for h in HAB_NOMBRE]
+    return list(dict.fromkeys(claves))
+
+
+def nuevas(s):
+    vistas = set(estado(s).get("vistas", []))
+    return [k for k in disponibles(s) if k not in vistas]
+
+
 def programar(s):
+    plan = estado(s)
+    plan["vistas"] = sorted(set(plan.get("vistas", [])) | set(disponibles(s)))
     destino = s.reglas.siguiente_edad(s.edad)
     s._programar(_duracion(s, destino), cuidado=True)
     a = s.datos["avance"]
     a.update(plan=estado(s)["persona"], edad_objetivo=destino, velocidad=C.velocidad(s.p),
              curso_objetivo=PRIMARIA if s.edad < 12 and cursos(s) < PRIMARIA else FINAL,
-             escuela_terminada=terminado(s), salto_ofrecido=acelerable(s))
+             escuela_terminada=terminado(s), salto_ofrecido=acelerable(s),
+             primer_titulo=terminado(s) and not s.p.uni()["graduados"])
     return True
 
 
 def _llegada(s, a):
     return (s.edad + 1e-9 >= a["edad_objetivo"]
+            or a.get("primer_titulo") and bool(s.p.uni()["graduados"])
             or not a["escuela_terminada"] and cursos(s) >= a["curso_objetivo"])
 
 
-def _pendientes(s, a):
-    anio = anio_calendario(s.p.dia)
-    if a.get("anio_programado") != anio:
-        acciones = seleccion(s)
-        filas = [f for f in s.opciones() if elegible(s, f) and via(f["id"]) in acciones
-                 and not s.reglas.completada(s.datos, f["id"], s.p.dia)]
-        a["pendientes"] = [f["id"] for f in sorted(filas, key=lambda f: f["tipo"] != "escuela")]
-        a["anio_programado"] = anio
-    return a["pendientes"]
-
-
-def _sesiones(s, a):
-    pendientes = _pendientes(s, a)
-    if not pendientes:
-        return
-    p = s.p
-    opciones_dia = {f["id"]: f for f in s.opciones()}
-    for ident in list(pendientes):
-        ficha = opciones_dia.get(ident)
-        if (ficha is None or not elegible(s, ficha) or via(ident) not in seleccion(s)
-                or s.reglas.completada(s.datos, ident, p.dia)):
-            pendientes.remove(ident)
-            continue
-        if ficha["tipo"] == "escuela" and s.edad >= 6 and (p.dia - 1) % 7 >= 5:
-            continue
-        if ficha.get("salida") and s.datos.get("sin_salidas_dia") == p.dia:
-            continue
-        inicio = p.reloj
-        if ficha.get("lugar"):
-            if ficha["lugar"] not in p.lugares:
-                pendientes.remove(ident)
-                continue
-            consulta = copy.copy(p)
-            while inicio + ficha["minutos"] < 1440:
-                consulta.reloj = inicio
-                if not s.motivo_lugar(ident, partida=consulta):
-                    break
-                inicio = (int(inicio // 60) + 1) * 60
-        if inicio + ficha["minutos"] >= 1440:
-            continue
-        if inicio > p.reloj:
-            s._avanzar_reloj(inicio - p.reloj, cuidado=True, avance=a)
-        if s._muerto() or not s._vigente() or s.datos.get("fase") != "infancia":
-            return
-        resultado = s._realizar(ident, avance=a)
-        if resultado["ok"]:
-            pendientes.remove(ident)
-        elif resultado["motivo"] == "interrumpida":
-            a["pausado"] = True
-            return
-
-
-def paso(s, a):
+def paso(s, a, actividades):
     """Mantiene las pausas y los plazos de salud incluso al envejecer a 0,01."""
     if not activo(s) or a.get("plan") != estado(s).get("persona"):
         s.datos.pop("avance", None)
@@ -235,7 +207,7 @@ def paso(s, a):
         if _llegada(s, a) or s.datos.get("fase") != "infancia":
             s.datos.pop("avance", None)
             return True
-        _sesiones(s, a)
+        actividades(s, a, set(seleccion(s)))
         if s._muerto() or not s._vigente() or a.get("pausado"):
             return False
         if not a.get("salto_ofrecido") and acelerable(s):

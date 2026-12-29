@@ -493,14 +493,18 @@ def comprar_equipo(p, ident):
     return True
 
 
-def opciones_tienda(p):
+def opciones_tienda(p, caja=None):
     if not local(p):
         return []
-    return [Opcion(lambda k=k,n=n,precio=precio: tr("{nombre}: {precio} euros; tienes {cantidad}").format(nombre=n,precio=precio,cantidad=p.j.objetos.get(k,0)),
-                   lambda k=k: comprar_equipo(p,k),ayuda=desc) for k,(n,precio,desc) in EQUIPO.items()]
+    ops = []
+    for k, (nombre, precio, desc) in EQUIPO.items():
+        op = Opcion(lambda k=k, n=nombre, precio=precio: tr("{nombre}: {precio} euros; tienes {cantidad}").format(
+            nombre=n, precio=precio, cantidad=p.j.objetos.get(k, 0)), lambda k=k: comprar_equipo(p, k), ayuda=desc)
+        ops.append(caja.objeto(op, k, precio, unico=True, permiso=lambda: local(p)) if caja else op)
+    return ops
 
 
-def opciones_armas(p, comprar, factor):
+def opciones_armas(p, comprar, factor, caja=None, cotizar=None):
     if not local(p):
         return []
     from .combate import ayuda_arma
@@ -511,6 +515,8 @@ def opciones_armas(p, comprar, factor):
             continue
         precio=int((a["precio_balas"] if a["id"] in p.j.armas else a["precio"])*factor)
         ops.append(Opcion(tr("{nombre}: {precio} euros").format(nombre=a["nombre"],precio=precio),comprar(a),ayuda=ayuda_arma(a)))
+        if caja:
+            ops[-1] = caja.arma(ops[-1], a, factor, cotizar, permiso=lambda: local(p))
     return ops
 
 

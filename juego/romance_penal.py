@@ -53,7 +53,7 @@ def _descansa(p, q):
     return p.dia % 7 == libre
 
 
-def opciones(p, ident, vigente):
+def opciones(p, ident, vigente, *, solo_privado=False):
     escena = getattr(p, "_combate_interior", None)
     q = _disponible(p, escena, ident)
     if q is None:
@@ -88,9 +88,11 @@ def opciones(p, ident, vigente):
         vinculo = p.j.relaciones.get(pid, {})
         puntos = vinculo.get("afinidad", 0)
         if accion == "privado":
-            if not noches.activo(p) or puntos < 25:
+            if not noches.activo(p):
                 return decir(tr("Esa persona no está disponible."))
-            if math.dist(escena.xy, escena.posiciones[q]) > 3.5:
+            if puntos < 25:
+                return decir(tr("Necesitáis 25 de afinidad. Podéis comer o pasar tiempo juntos."))
+            if q not in escena.posiciones or math.dist(escena.xy, escena.posiciones[q]) > 3.5:
                 return decir(tr("Acércate para hacer la propuesta en persona."))
         if accion == "amor" and (estado != "cortejo" or puntos < 45):
             return decir(tr("Esa persona no está disponible."))
@@ -116,7 +118,7 @@ def opciones(p, ident, vigente):
                     and (not privado or (noches.activo(p) and p.nivel_deterioro() < 3
                                          and p.j.relaciones.get(pid) is vinculo
                                          and vinculo.get("afinidad", 0) >= 25
-                                         and math.dist(escena.xy, escena.posiciones[q]) <= 3.5)))
+                                         and q in escena.posiciones and math.dist(escena.xy, escena.posiciones[q]) <= 3.5)))
 
         def continuar():
             if not valido():
@@ -133,6 +135,17 @@ def opciones(p, ident, vigente):
         if privado and higiene_citas.ofrecer(p, q, q.nombre, valido, continuar):
             return
         continuar()
+
+    if solo_privado:
+        if not noches.activo(p) or q not in escena.posiciones:
+            return []
+        rol = tr("Guardia del módulo") if q.prision_guardia else tr("Persona presa")
+        texto = tr("{nombre}, {rol}, a {m} metros. Afinidad {n} de 100.").format(
+            nombre=q.nombre, rol=rol, m=round(math.dist(escena.xy, escena.posiciones[q]), 1), n=afinidad)
+        if nucleo_estado.miembro(p, q):
+            texto += " " + tr("Núcleo leal")
+        ayuda = tr("Acércate a menos de tres metros y medio. Necesitáis 25 de afinidad y el acuerdo de ambos.")
+        return [Opcion(texto + turno, lambda: invitar("privado"), ayuda=ayuda + turno)]
 
     def terminar():
         def confirmar():

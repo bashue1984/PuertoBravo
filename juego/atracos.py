@@ -13,6 +13,7 @@ Los números y las frases están en los datos (vida.json, sección atracos).
 from .menus import SALIDAS
 from . import pacifismo
 from . import premisas_identidad as PI
+from . import acceso_propietarios
 from .i18n import tr
 from . import espiritu_estado as espiritu, produccion_catalogo as PC, seleccion_robo
 import random
@@ -202,7 +203,7 @@ class Atracos:
     def entrada_vetada(self, l):
         """Al ir a entrar en un local: si lo has atracado hace poco, no te atienden. Devuelve True si no entras."""
         r = self.local_te_recuerda(l)
-        if not r:
+        if not r or acceso_propietarios.permite(self, l):
             return False
         dias = _dias(int(r["hasta"]) - self.dia + 1)
         quien = encargado(l.tipo)

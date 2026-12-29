@@ -38,7 +38,7 @@ def elegir_genero(app, al_elegir, quien=""):
 def elegir_personaje(app, infancia=False):
     def empezar(personaje):
         if infancia:
-            app.empezar_partida(None, personaje=personaje, infancia=True)
+            app.empezar_partida(None, personaje=personaje, infancia=infancia)
         else:
             app.empezar_partida(None, personaje=personaje)
 

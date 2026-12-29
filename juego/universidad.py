@@ -20,6 +20,7 @@ igual: la matrícula sale de tu bolsillo, el progreso y los títulos van con tu 
 mientras dura una clase o un examen quedas a salvo. Lo único que no cuenta allí es el plus de la nómina: la paga el
 servidor, con sus cifras. En un servidor anterior no hay matrícula ni clases.
 """
+from . import acceso_propietarios
 from .i18n import tr
 from . import simulacros
 from . import tipos_lugar
@@ -359,7 +360,7 @@ class Universidad:
             return self.uni_horario_txt()
         if self.uni_hecho_hoy("clase"):
             return tr("Hoy ya has ido a clase. Una al día.")
-        if self.j.estrellas:
+        if self.j.estrellas and not acceso_propietarios.actual(self):
             return tr("Con la policía buscándote no puedes sentarte en clase.")
         return ""
 
@@ -377,7 +378,7 @@ class Universidad:
             return tr("Has suspendido hace poco: puedes volver a presentarte el {dia}.").format(dia=self.fecha_txt(pr["suspenso"] + AJ.entero("recuperar_dias")))
         if self.uni_hecho_hoy("examen"):
             return tr("Hoy ya te has presentado a un examen.")
-        if self.j.estrellas:
+        if self.j.estrellas and not acceso_propietarios.actual(self):
             return tr("Con la policía buscándote no puedes sentarte en un examen.")
         return ""
 

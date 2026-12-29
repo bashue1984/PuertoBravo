@@ -100,7 +100,7 @@ def permite(p, n, categoria):
 def sumar_npc(p, q, n, *, fuente=None):
     if not activo(p) or q is p.j or not isinstance(q, Persona) or not _npc(p, q):
         return
-    if n > 0 and (NE.ilimitado(p, q) or NE.espiritual(p, q) or fuente and NE.compartido(p, q, "sin_estres_" + fuente)):
+    if n > 0 and (NE.ilimitado(p, q) or NE.retorno(p, q) or fuente and NE.compartido(p, q, "sin_estres_" + fuente)):
         return
     d = estado(p, q)
     if n > 0:

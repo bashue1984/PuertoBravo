@@ -18,7 +18,7 @@ import random
 from . import aspecto_vehiculos, furgon_blindado, palmares, vehiculo_ajustado, ventanillas, a_deber
 from . import realismo_vehiculos
 from . import realismo_vehiculos as RV
-from . import persecucion, retransmisiones
+from . import persecucion, retransmisiones, policia_personal
 from . import sistemas
 from . import trucos_robo
 
@@ -228,7 +228,7 @@ class Realismo:
         x, y = self.pos()
         if any(self.es_patrulla(o) and not o.muerto and o.dist(x, y) < radio for o in self.vehiculos):
             return True
-        return any(e.tipo == "policia" and not e.muerto and e.dist(x, y) < radio * 0.6 for e in self.personas)
+        return any(policia_personal.en_servicio(self, e) and e.dist(x, y) < radio * 0.6 for e in self.personas)
 
     def _exento(self, v):
         """Con sirena, en un vehículo de misión, con la policía ya detrás o en un tutorial, no hay multa que valga. Tampoco

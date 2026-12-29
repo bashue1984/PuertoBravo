@@ -7,7 +7,7 @@ COMPARTIDOS = frozenset((
     "armas_limpias", "herramientas_indestructibles", "sin_bano", "bano_recarga_auto",
     "explosivos_infinitos", "espiritu_letal", "sin_estres_peligro", "sin_estres_salud",
     "sin_estres_delitos", "devolver_disparos", "robar_agresores",
-    "eliminar_al_contacto", "alcance_mapa", "vehiculo_indestructible", "combustible_infinito", "chaff_permanente",
+    "eliminar_al_contacto", "alcance_mapa", "vehiculo_indestructible", "barcos_en_tierra", "combustible_infinito", "chaff_permanente",
 ))
 _ILIMITADOS = frozenset(("invencible", "sin_necesidades", "sin_suciedad", "reservas_fisicas"))
 
@@ -41,7 +41,11 @@ def identidad(p, q):
 def ficha(p, q):
     if not local(p):
         return None
-    ident = identidad(p, q)
+    return por_cuerpo(p, identidad(p, q))
+
+
+def por_cuerpo(p, ident):
+    """Consulta por clave también durante la reconstrucción del teléfono al cargar."""
     if not ident:
         return None
     return next((r for k, r in miembros(p).items() if isinstance(r, dict) and r.get("id") == k
@@ -71,10 +75,21 @@ def espiritual(p, q):
     return bool(e.get("forma") == "espiritu" and e.get("cuerpo") == r.get("cuerpo", r.get("id")))
 
 
+def retorno(p, q):
+    """Cada miembro conserva sus dones al volver a un cuerpo físico."""
+    return recuerda(ficha(p, q))
+
+
+def recuerda(r):
+    e = r.get("espiritual", {}) if isinstance(r, dict) else {}
+    return bool(isinstance(e, dict) and e.get("recibo") and e.get("forma") in ("espiritu", "fisica")
+                and e.get("cuerpo") == r.get("cuerpo", r.get("id")))
+
+
 def compartido(p, q, ident):
     if ident not in COMPARTIDOS or not miembro(p, q):
         return False
-    if espiritual(p, q) and ident in _ILIMITADOS | {"inmunidad_enfermedades", "inmunidad_equipo_especial"}:
+    if ident in _ILIMITADOS | {"inmunidad_enfermedades", "inmunidad_equipo_especial"} and retorno(p, q):
         return True
     if ident in _ILIMITADOS and ilimitado(p, q):
         return True

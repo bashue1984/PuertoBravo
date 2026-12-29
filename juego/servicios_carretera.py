@@ -3,6 +3,7 @@ import math
 
 from . import afecto_cotidiano as AC
 from . import areas_servicio, ciclo_vida, combustible as C, menus_lugares, navegacion_interiores as N, sistemas
+from . import acceso_propietarios
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -164,7 +165,7 @@ class ServicioCarretera(Menu):
         p, j = self.p, self.jugador
         if not self.ocupado or not self.vigente(generacion):
             return False
-        if j.estrellas:
+        if j.estrellas and not acceso_propietarios.permite(p, self.l):
             self.app.son("error")
             self.app.decir(tr("El recepcionista no admite huéspedes con la policía detrás."), True)
             return False

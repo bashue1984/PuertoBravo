@@ -28,6 +28,7 @@ privada, y el dinero de la cosecha se justifica con contenido.ingreso; labrarla 
 """
 from . import acceso_vehiculo
 from .i18n import tr
+from . import acceso_propietarios
 import random
 
 from . import contenido, cultivo
@@ -331,13 +332,13 @@ class TrabajosMundo:
         return es_suyo(self, l)
 
     # ------------------------------------------------------------------ por qué no
-    def tm_motivo(self, que="trabajar"):
+    def tm_motivo(self, que="trabajar", *, lugar=None):
         """Por qué no se puede trabajar ahora, o cadena vacía."""
         if self.en_servidor or self.online_activo():
             return tr("En un servidor en línea y jugando con amigos no se trabaja en la mina, en el campo ni en el ferry: mientras trabajas el mundo se para, y eso no se puede hacer con más gente.")
         if self.j.veh and not self.truco_en_vehiculo_al_sitio():
             return tr("Bájate antes del vehículo.")
-        if self.j.estrellas and not self.truco("trabajar_buscado"):
+        if self.j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.permite(self, lugar):
             return tr("Con la policía buscándote no te dejan ni acercarte.")
         if self.mision:
             return tr("No puedes trabajar durante una misión.")
@@ -377,7 +378,7 @@ class TrabajosMundo:
 
     def mina_turno_motivo(self, mina, turno):
         """Por qué no puedes coger ese turno, o vacío. turno es (id, nombre, minuto de entrada)."""
-        mot = self.tm_motivo()
+        mot = self.tm_motivo(lugar=mina.get("lugar"))
         if mot:
             return mot
         if self.tm_hoy("mina"):
@@ -482,7 +483,7 @@ class TrabajosMundo:
         return out
 
     def campo_motivo(self, campo, faena):
-        mot = self.tm_motivo()
+        mot = self.tm_motivo(lugar=campo.get("lugar"))
         if mot:
             return mot
         if self.tm_hoy("campo"):

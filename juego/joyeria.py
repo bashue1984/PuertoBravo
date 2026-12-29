@@ -29,6 +29,7 @@ from . import pacifismo
 import random
 
 from . import contenido
+from . import acceso_propietarios
 from .i18n import tr
 from .ajustes import Ajustes, quien_es
 
@@ -554,7 +555,7 @@ def hacer_pieza(p, l, pieza_id, metal, piedra_uid, ratio, grabado=""):
 def motivo_taller(p):
     if p.online_activo():
         return tr("Jugando con amigos no se trabaja en el taller: el mundo se para mientras trabajas.")
-    if p.j.estrellas:
+    if p.j.estrellas and not acceso_propietarios.actual(p):
         return tr("Con la policía buscándote, aquí no te dejan ni pasar al taller.")
     if p.mision:
         return tr("No puedes trabajar durante una misión.")

@@ -62,7 +62,7 @@ def equipo(p):
     return dato if isinstance(dato, dict) and dato.get("modelo") == SOBREMESA["id"] else None
 
 
-def opciones_tienda(p, l):
+def opciones_tienda(p, l, caja=None):
     j = p.j
     if not _vigente(p, j, l) or not any(t["id"] == l.id for t in portatil.tiendas(p)):
         return []
@@ -83,7 +83,14 @@ def opciones_tienda(p, l):
             p.son("dinero", cat="interfaz")
             p.decir(tr("Has comprado un ordenador de sobremesa. En el menú de una casa tuya, elige instalarlo."), True)
 
-    return [Opcion(texto, comprar, ayuda=tr("Incluye pantalla y teclado. Se enchufa en casa y usa las aplicaciones del portátil aunque no tengas uno. No gasta batería."))]
+    def cotizar():
+        return portatil.precio(p, SOBREMESA, l), int(_vigente(p, j, l) and not equipo(p))
+
+    def entregar(n):
+        portatil.estado(p)["sobremesa"] = {"modelo": SOBREMESA["id"], "casa": ""}
+
+    op = Opcion(texto, comprar, ayuda=tr("Incluye pantalla y teclado. Se enchufa en casa y usa las aplicaciones del portátil aunque no tengas uno. No gasta batería."))
+    return [caja.linea(op, "sobremesa", cotizar, entregar) if caja else op]
 
 
 def opciones_casa(p, l, abrir, refrescar):

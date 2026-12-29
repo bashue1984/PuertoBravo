@@ -33,8 +33,14 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert len(bib.fichas) >= 20000
     app = juego.app
     ir("inicio")
+    elegir("Options")
+    assert vista["opciones"][0][1] == "Game audio"
     elegir("Game audio")
-    assert dict(vista["opciones"]).values()
+    assert "Background music, off" in dict(vista["opciones"]).values()
+    ir("atras")
+    assert vista["opciones"][0][1] == "Game audio"
+    ir("atras")
+    elegir("Game audio")
     for etiqueta in ("Background music, off", "Music on the radio, off"):
         assert etiqueta in dict(vista["opciones"]).values()
     portada = elegir("Background music, off")["entorno"]

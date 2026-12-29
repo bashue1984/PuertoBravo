@@ -2,6 +2,7 @@
 from .ajustes import quien_es
 from . import afecto_cotidiano as AC, flota_local, menus_flota
 from .i18n import tr
+from . import acceso_propietarios
 from . import pasaje, travesia_1912
 from . import pacifismo
 from . import estres_personas as EP
@@ -12,13 +13,14 @@ import random
 from . import banco_intereses, contenido, contratos, epocas, ficha_vehiculo, mundo as M, cruces, carretera, carretera_viaje, menus_contrabando, oficios_jugados
 from .extras import agua_de
 from .formato import euros
+from .caja_articulos import CajaArticulos
 from .menus import Menu, Opcion, pedir_numero
 from . import limpieza
 from . import astillero
 from . import agua_libre
 from . import movilidad_personal
 from . import ferrocarril
-from . import trucos_robo
+from . import trucos_robo, policia_personal
 from . import loteria as lot
 from . import espectaculos
 from . import transporte
@@ -56,7 +58,7 @@ def _menu(p, l, ops, intro=None, clase=Menu):
 
 def _policia_cerca(p, radio=60):
     x, y = p.pos()
-    return any(e.tipo == "policia" and not e.muerto and e.dist(x, y) < radio for e in p.personas) or \
+    return any(policia_personal.en_servicio(p, e) and e.dist(x, y) < radio for e in p.personas) or \
         any(p.es_patrulla(o) and o.dist(x, y) < radio for o in p.vehiculos)
 
 
@@ -255,7 +257,7 @@ def estacion(p, l):
     if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el autobús.').format(nombre=(l.nombre)), True)
         return
-    if p.j.estrellas:
+    if p.j.estrellas and not acceso_propietarios.permite(p, l):
         app.son("error")
         app.decir(tr("El conductor te mira, mira el cartel de se busca y cierra la puerta."), True)
         return
@@ -308,7 +310,7 @@ def tranvia(p, l):
     if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el tranvía.').format(nombre=(l.nombre)), True)
         return
-    if p.j.estrellas:
+    if p.j.estrellas and not acceso_propietarios.permite(p, l):
         app.son("error")
         app.decir(tr("El conductor del tranvía te reconoce y no abre las puertas."), True)
         return
@@ -353,7 +355,7 @@ def tren(p, l):
     if p.j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para coger el tren.').format(nombre=(l.nombre)), True)
         return
-    if p.j.estrellas:
+    if p.j.estrellas and not acceso_propietarios.permite(p, l):
         app.son("error")
         app.decir(tr("En la taquilla hay un cartel con tu cara. Mejor no."), True)
         return
@@ -402,7 +404,7 @@ def aeropuerto(p, l, *, pasajero=False):
     if j.veh and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo para entrar en la terminal.').format(nombre=(l.nombre)), True)
         return
-    if j.estrellas:
+    if j.estrellas and not acceso_propietarios.permite(p, l):
         app.son("error")
         app.decir(tr("En el control de seguridad hay dos agentes mirando una foto tuya. Vuelve cuando no te busquen."), True)
         return
@@ -492,6 +494,7 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
     v.propio = True
     trucos_robo.cargar_vehiculo(v, propio or {})
     j.barco_actual = propio
+    v.barco_de_puerto = True
     astillero.al_zarpar(p, v, propio, salud)                     # las mejoras del astillero y el gasóleo que le quedaba (1.8.3)
     p._subir(v, False, callar=True)
     p.son("sirena_barco", cat="interfaz", vol=0.5)
@@ -501,7 +504,7 @@ def _zarpar(p, l, modelo, salud=None, nombre=None, propio=None):
 def embarcadero(p, l):
     app = p.app
     j = p.j
-    if j.veh and not p.truco_en_vehiculo_al_sitio():
+    if j.veh and (not p.truco_en_vehiculo_al_sitio() or agua_libre.en_seco(p, j.veh)):
         opciones = agua_libre.opciones_embarcadero(p, l, Opcion)
         if opciones:
             _menu(p, l, opciones)
@@ -610,7 +613,8 @@ def muelle(p, l):
         p.practica_evento("atracar")                             # el tutorial de navegar comprueba que has atracado de verdad
     repostar = [Opcion(lambda: tr("Repostar gasóleo.") + p.combustible_txt(v), p.ast_repostar_mar, callado=True,
                        ayuda=tr("Llenas el depósito de tu barco en el surtidor del muelle. Con el combustible activado, tu barco gasta en el mar."))] if p.gasta(v) and p.ast_mio(v) else []
-    m = _menu(p, l, lambda: [Opcion(tr('Atracar y desembarcar en {nombre}').format(nombre=(p.mapas[dest.mapa].nombre)), atracar, ayuda=l.desc)] + repostar
+    seguir = [agua_libre.quedarse(p, l, v, lambda: m)] if agua_libre.local(p) and agua_libre.en_agua(p, v) else []
+    m = _menu(p, l, lambda: [Opcion(tr('Atracar y desembarcar en {nombre}').format(nombre=(p.mapas[dest.mapa].nombre)), lambda: agua_libre.desembarco(p, l, v, m, atracar), ayuda=l.desc)] + seguir + repostar
               + limpieza.opciones_lugar(p, l, lambda: m.refrescar(False)))      # el contenedor del puerto y la limpieza de la bahía (issue 67)
 
 
@@ -858,7 +862,8 @@ def empenos(p, l):
                         + epocas.coleccion_txt(p, a, "arma"), vender(a),
                         ayuda=tr("Te paga el 40 por ciento de lo que cuesta nueva. El arma deja de ser tuya y, si la llevabas en la mano, te quedas con los puños."))
                  for a in p.datos["armas"] if a["id"] in j.armas and a["precio"] > 0]
-        venta = armas_en_venta(p, l)                              # lo que el prestamista tiene de segunda mano
+        caja = CajaArticulos(p, lambda: m)
+        venta = [caja.arma(o, a, 1.) for a, o in armas_en_venta(p, l, con_arma=True)] + caja.cierre()
         lista += mochila.opciones_empenos(p, l, lambda: m.refrescar(False))      # y lo que llevas en la mochila
         lista += __import__("juego.menus_joyeria", fromlist=["x"]).opciones_empenos(p, l, lambda: m.refrescar(False))      # y las joyas robadas, al perista (1.8.4)
         return venta + (lista or [Opcion(tr("No tienes nada que le interese al prestamista"),
@@ -929,7 +934,7 @@ def gimnasio(p, l):
             if p.mision or p.trabajo:
                 p.app.son("error")
                 p.app.decir(tr("Termina antes lo que tienes entre manos."), True)
-            elif j.estrellas and p.hay_arena() and c.get("deportivo", True):     # al pabellón no se entra para despistar a la policía
+            elif j.estrellas and p.hay_arena() and c.get("deportivo", True) and not acceso_propietarios.permite(p, l):     # al pabellón no se entra para despistar a la policía
                 p.app.son("error")
                 p.app.decir(tr("Con la policía buscándote, en el gimnasio no te dejan subir al ring. Despístalos antes."), True)
             elif p.pagar(int(c.get("inscripcion", 0))):
@@ -992,7 +997,7 @@ def hotel(p, l):
     j = p.j
 
     def dormir():
-        if j.estrellas:
+        if j.estrellas and not acceso_propietarios.permite(p, l):
             p.app.son("error")
             p.app.decir(tr("El recepcionista no admite huéspedes con la policía detrás."), True)
         elif p.pagar(int(l.get("precio_noche", p.precio("hotel_noche", 70)))):

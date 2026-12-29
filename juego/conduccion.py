@@ -1,6 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
-from . import equitacion, pasaje
+from . import equitacion, pasaje, barcos_calle
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -10,7 +10,7 @@ import pygame
 
 from . import gente as G
 from . import mundo as M
-from . import piloto_vehiculos
+from . import piloto_vehiculos, policia_personal as PP
 from . import vehiculos_electricos as EL
 from .entidades import Persona, Vehiculo
 from . import sistemas, fisica_conduccion, vehiculo_actor
@@ -18,7 +18,7 @@ from . import equipo_especial
 from . import teclado
 from . import vuelo_libre
 from . import conduccion_cardinal, movimiento_modos
-from . import agua_libre
+from . import agua_libre, botin_vehiculos, vehiculos_inventario, acompanantes_comunidad
 from . import realismo_vehiculos as RV
 from . import misiones_captura
 from . import foro_183c
@@ -365,6 +365,8 @@ class Conduccion:
                 if abs(j.veh.vel) > 3:
                     self.decir(tr("Frena antes de bajarte."), True)
                     return
+                if eleccion and vehiculos_inventario.preguntar(self, j.veh, self._entrar_salir):
+                    return
                 x, y = j.veh.x, j.veh.y
                 self.salir_vehiculo()
                 agua_libre.caer_al_agua(self, x, y)  # dry island footing preserves the exact exit point
@@ -374,6 +376,8 @@ class Conduccion:
                 return
             if abs(j.veh.vel) > 3:
                 self.decir(tr("Frena antes de tirarte al agua."), True)
+                return
+            if eleccion and vehiculos_inventario.preguntar(self, j.veh, self._entrar_salir):
                 return
             v = j.veh
             profundidad = agua_libre.profundidad(v)
@@ -390,6 +394,8 @@ class Conduccion:
                 return
             if j.veh.modelo.get("vuela") and not self.mundo.transitable(j.veh.x, j.veh.y):
                 self.decir(tr("No puedes aterrizar aquí: debajo hay un edificio. Busca una calle o un espacio abierto; la tecla C te dice sobre qué estás."), True)
+                return
+            if eleccion and vehiculos_inventario.preguntar(self, j.veh, self._entrar_salir):
                 return
             self.salir_vehiculo()
             return
@@ -605,6 +611,8 @@ class Conduccion:
             v.robado = robado_antes
         puesto_fijo.limpiar(self)
         j.veh = v
+        if getattr(v, "vehiculo_inventario", None):
+            acompanantes_comunidad.al_cambiar_asiento(self)
         misiones_captura.subir(self, v)
         RV.al_subir(self, v)
         if v.modelo.get("vuela"):
@@ -807,9 +815,13 @@ class Conduccion:
             self.ultimo_veh_trabajo = v
         self.sv_bajado(v)
         self.mt_al_bajar(v)                                      # te quitas el casco (motos.py)
+        if getattr(v, "vehiculo_inventario", None) or getattr(v, "_recogiendo", False):
+            acompanantes_comunidad.al_cambiar_asiento(self)
+        if vehiculos_inventario.al_salir(self, v):
+            return
         if not forzado:
             self.son_puerta(v)
-            aviso = ""
+            aviso = agua_libre.amarrar_al_bajar(self, v) if v.modelo.get("barco") else ""
             if v.modelo.get("vuela") and not self.es_mio(v) and self.puede_ser_mio(v) and not getattr(v, "avisado_suyo", False):
                 v.avisado_suyo = True                            # un helicóptero robado se pierde si coges otro (foro, 1.7.6): se avisa una vez
                 aviso = tr(" No es tuyo: si coges otro vehículo o te alejas, se pierde. Para quedártelo, ponlo a tu nombre en el móvil, en Mis vehículos.")
@@ -1193,7 +1205,8 @@ class Conduccion:
             t = self.vuelo_controles(v, dt, t)
             if self.j.veh is not v:                              # el aterrizaje puede dejar al jugador a pie
                 return
-        if not equipo_especial.electronica(self,v) and self.truco_pilotar(v, dt, t):  # interferencias no paran la física
+        casco = agua_libre.en_seco(self, v)
+        if not casco and not equipo_especial.electronica(self,v) and self.truco_pilotar(v, dt, t):  # interferencias no paran la física
             return
         if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
             return
@@ -1240,8 +1253,11 @@ class Conduccion:
             v.vel -= math.copysign(min(abs(v.vel), freno * 1.7 * dt), v.vel)
         self.tuneo_paso(v, dt, t)                       # nitro, turbo, escape deportivo y detector (tuneo.py)
         v.vel = min(v.vel, self.velocidad_maxima(v))
+        arrastra = casco and not self.truco("barcos_en_tierra")
+        if arrastra:
+            agua_libre.limitar_en_seco(v)
         x0, y0 = v.x, v.y
-        if self.modo_asistido():
+        if self.modo_asistido() and not (casco and not v.vel):
             lat = -6.0 if pygame.K_a in t else 2.2 if pygame.K_d in t else 0.0
             if (self.cfg["frenada_auto"] or self.piloto_completo()) and v.vel > 0 and not temerario:
                 self._frenada_auto(v, dt, freno)
@@ -1254,6 +1270,13 @@ class Conduccion:
         else:
             self._conducir_libre(v, dt, t)
             self._aviso_semaforo(v)
+        if arrastra:
+            metros = math.hypot(v.x - x0, v.y - y0)
+            if metros > 3 * dt:  # incluso el centrado de carril respeta el arrastre del casco
+                factor = 3 * dt / metros
+                v.x, v.y = x0 + (v.x - x0) * factor, y0 + (v.y - y0) * factor
+                metros = 3 * dt
+            agua_libre.rozar_suelo(self, v, metros)
         self.saltos_paso(v, x0, y0, dt)                 # las rampas escondidas (acrobacias.py)
         if vuelo_libre.aterrizado_aqui(self, v) and (v.x != x0 or v.y != y0):
             v._vl_aterrizar_aqui = False  # explicit ground movement resumes ordinary driving
@@ -1319,7 +1342,7 @@ class Conduccion:
             # una patrulla parada con los agentes fuera sí es un obstáculo, te busquen o no: antes el piloto la embestía una y otra vez
             # el conductor temerario al que das el alto, o el que ya ha parado, sí cuenta: no hay que embestirle (1.8.3)
             if o is v or o.muerto or ((o.tag == "objetivo" or o.ia == "huida") and not getattr(o, "no_embestir", False)) \
-                    or (o.ia == "policia" and self.j.estrellas > 0 and not o.desplegado) or getattr(o, "volando", False) \
+                    or (o.ia == "policia" and self.j.estrellas > 0 and o.hostil and not o.desplegado) or getattr(o, "volando", False) \
                     or (ante == "policia" and o.ia != "policia"):
                 continue
             a = (o.x - v.x) * dx + (o.y - v.y) * dy
@@ -1636,6 +1659,7 @@ class Conduccion:
         j = self.j
         px, py = self.pos()
         if vehiculos is None:
+            barcos_calle.llegada(self, dt)
             VD.preparar(self, dt)
         for v in list(self.vehiculos if vehiculos is None else vehiculos):
             if v.muerto:
@@ -1741,6 +1765,8 @@ class Conduccion:
                 obj, decidir = self._ia_patrulla(v, d, dt)
             elif v.ia == "enemigos":
                 obj, decidir = self._ia_enemigos(v, d, dt)
+                if v.muerto:
+                    continue
             elif v.ia == "chofer":
                 obj, decidir = self._ia_chofer(v, d, dt)
                 if v.ia != "chofer":                             # acaba de llegar: ya está parado a tu lado
@@ -1751,11 +1777,14 @@ class Conduccion:
                 obj, decidir = self._ia_bomberos(v, d, dt)
             obj *= self.factor_averia_velocidad(v)
             v.vel += max(-v.modelo["freno"] * self.factor_averia_frenos(v) * dt, min(v.modelo["acel"] * dt, obj - v.vel))
+            desgaste_casco = barcos_calle.limitar(self, v)
             antes_obstaculo = (v.x, v.y, v.dir, v.rumbo)
             if v.vel > 0.05:
                 self._mover_via(v, dt, lateral, decidir)
             if trucos_obstaculos.vehiculo(self, v, antes_obstaculo[:2]):
                 v.dir, v.rumbo = antes_obstaculo[2:]
+            if desgaste_casco:
+                agua_libre.desgastar_casco(v, v.dist(*antes_obstaculo[:2]))
             RN.trayecto(self, v, *antes_obstaculo[:2], dt)
             self.sis.rutinas_vehiculos.movido(v)
             if __import__("juego.seguimiento_remoto", fromlist=["x"]).distancia_audio(self, v.x, v.y) < 100:
@@ -1786,7 +1815,7 @@ class Conduccion:
             tx, ty = _junto_al_coche(self.mundo, x, y)
             f = G.enemigo({"clase": e["clase"]}) if k and e["clase"] else e
             q = G.vestir(Persona("policia", tx, ty, f["nombre"]), f)
-            q.hostil, q.estado = True, "ataca"
+            PP.desplegar(self, q, v)
             if v is not None:
                 q.coche = v
             self.personas.append(q)
@@ -1797,7 +1826,11 @@ class Conduccion:
 
     def _ia_patrulla(self, v, d, dt):
         j = self.j
-        if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):        # no te buscan: hace su ronda, o acude a una pelea (calle.py)
+        if j.estrellas == 0 or espiritu.en_espiritu(self) or retransmisiones.fuera_de_vista(self):
+            return self.patrulla_sin_busqueda(v, d, dt)
+        v.hostil = PP.interviene(self, v)
+        # Una dotación enviada puede bajar a pie. Sin una agresión no corta el paso ni embiste.
+        if not v.hostil and (getattr(v, "auxilio", None) or v.desplegado or j.veh and abs(j.veh.vel) >= 4):
             return self.patrulla_sin_busqueda(v, d, dt)
         v.auxilio = None
         if v.sirena is None:
@@ -1818,7 +1851,7 @@ class Conduccion:
         if a < -15 and lat < 20 and self.t > v.t_giro:
             v.t_giro = self.t + 3
             v.dir = (v.dir + 2) % 4
-        if j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela") and not self.rendido:      # rendido, no te embiste
+        if v.hostil and j.veh and d < 4.6 and self.t > v.t_choque and not j.veh.modelo.get("vuela") and not self.rendido:
             v.t_choque = self.t + 2.5
             self.son("choque_leve")
             trucos_robo.al_atacar_vehiculo(self, v)
@@ -1826,6 +1859,10 @@ class Conduccion:
             j.veh.vel *= 0.75
             v.vel *= 0.5
         lim = v.modelo["vel_max"] * (0.62 + 0.06 * j.estrellas)
+        if not v.hostil:
+            # Reservar espacio para bajar sin alcanzar al peatón o al coche parado.
+            freno = v.modelo["freno"] * self.factor_averia_frenos(v)
+            lim = min(lim, math.sqrt(2. * freno * max(0., d - 10.)))
         if d < 30:
             lim = min(lim, max(8.0, vel_j + 3))
         return lim, self._decidir_policia
@@ -1891,7 +1928,9 @@ class Conduccion:
         vel_j = abs(j.veh.vel) if j.veh else 0.0
         if (d < 16 and vel_j < 4) or self.t > getattr(v, "t_llegada", 1e18):
             if v.vel < 1.0:
+                conductor = VD.conductor(self, v)
                 self.bajar_enemigos(v)
+                botin_vehiculos.al_bajar(self, v, conductor)
             return 0.0, self._decidir_policia
         px, py = self.pos()
         dx, dy = M.DIRS[v.dir]

@@ -44,8 +44,14 @@ public final class PruebaCombateTactil extends CombateTactil {
         esperar(28);
         mover(1, 2, ahora, true);
     }
-    private void dos(float dx, float dy) {
-        iniciar(0, 0, ahora);
+    private void tocar(float y) {
+        iniciar(40, y, ahora, 100);
+        esperar(28);
+        mover(40, y, ahora, true);
+    }
+    private void dos(float dx, float dy) { dos(dx, dy, 0); }
+    private void dos(float dx, float dy, float limite) {
+        iniciar(0, 0, ahora, limite);
         esperar(25);
         dosDedos(60, 40);
         mover(60 + dx, 40 + dy, ahora, false);
@@ -142,6 +148,46 @@ public final class PruebaCombateTactil extends CombateTactil {
         esperar(700);
         comprobar();
 
+        // El radar usa la altura inicial del centro de los dos dedos.
+        dos(-80, 10, 100);
+        dos(80, 10, 100);
+        dos(80, 10, 40);
+        dos(0, -80, 100);
+        dos(0, 0, 100);
+        comprobar("RADAR_ANTERIOR", "RADAR_SIGUIENTE", "OBJETIVO", "RAPIDAS", "INTERACTUAR");
+        tocar(30);
+        tocar(35);
+        esperar(439);
+        comprobar();
+        esperar(1);
+        comprobar("BALIZA");
+        tocar(40);
+        iniciar(40, 40, ahora, 100);
+        esperar(160);
+        mover(40, 40, ahora, true);
+        esperar(410);
+        tocar(55);
+        esperar(500);
+        comprobar("AUTOMATICO"); // Ni disparo anticipado ni baliza residual.
+        tocar(30);
+        tocar(40);
+        cancelar();
+        esperar(500);
+        comprobar();
+        tocar(99);
+        tocar(100);
+        esperar(500);
+        comprobar("REPETIR");
+        tocar(100);
+        iniciar(40, 120, ahora, 100);
+        esperar(80);
+        comprobar("+space");
+        mover(40, 120, ahora, true);
+        comprobar("-space");
+        iniciar(40, 50, ahora, 100);
+        mover(100, 50, ahora, true);
+        comprobar("+right", "-right");
+
         // El paseo se mueve por pasos y no tiene disparador.
         arma = null;
         iniciar(0, 0, ahora);
@@ -161,6 +207,6 @@ public final class PruebaCombateTactil extends CombateTactil {
 
     public static void main(String[] args) {
         new PruebaCombateTactil().probar();
-        System.out.println("Movimiento, combate, acordes de dos dedos, pausa y paseo verificados.");
+        System.out.println("Movimiento, combate, radar, acordes de dos dedos, pausa y paseo verificados.");
     }
 }

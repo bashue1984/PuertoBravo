@@ -2,7 +2,7 @@
 import math
 import uuid
 
-from . import traje_sigilo_estado as TS
+from . import traje_sigilo_estado as TS, policia_personal
 from . import justicia_npc as J, equipo_especial as E, trucos_armas as A
 from .entidades import Persona
 from .i18n import tr
@@ -49,7 +49,7 @@ def _ve(p, q, a):
 def _agente_valido(p, q, c=None):
     from . import trucos_policia as P
     from .trucos_robo import portador
-    return (isinstance(q, Persona) and q.tipo == "policia" and J._despierto(p, q)
+    return (isinstance(q, Persona) and policia_personal.en_servicio(p, q) and J._despierto(p, q)
             and not P.rebelde(p, q) and not J.denunciado(p, q) and not J.sometido(p, q)
             and portador(p, q) is None
             and (c is None or (c.get("detencion") or {}).get("agente") != _id(p, q)))
@@ -78,7 +78,7 @@ def observar(p, autor, victima, puntos, tipo, evento=None, testigo=None):
         for q in candidatos:
             if q is autor or q is propio or not (q is p.j or isinstance(q, Persona)):
                 continue
-            if _ve(p, q, autor):
+            if not (autor is p.j and policia_personal.leal(p, q)) and _ve(p, q, autor):
                 ident = _id(p, q)
                 if ident not in testigos:
                     testigos.append(ident)

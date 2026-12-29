@@ -20,7 +20,7 @@ pierde la policía lo decide el servidor); el mercado negro no, porque el dinero
 dice. Los números, las frases y las listas están en los datos (tactica.json: tactica, a_la_vista, mercancias,
 contactos_suministro y mercado_barrios).
 """
-from . import contenido
+from . import contenido, policia_personal
 from .i18n import tr
 from . import pacifismo
 import math
@@ -314,13 +314,17 @@ class Tactica:
         x, y = self.pos()
         out = [tr("Nivel de búsqueda {n}.").format(n=j.estrellas)]
         patrullas = [v for v in self.vehiculos if self.es_patrulla(v) and not v.muerto and v is not j.veh]
-        agentes = [q for q in self.personas if q.tipo == "policia" and not q.muerto]
+        agentes = [q for q in self.personas if policia_personal.en_servicio(self, q)]
         pv = min(patrullas, key=lambda v: v.dist(x, y), default=None)
         pa = min(agentes, key=lambda q: q.dist(x, y), default=None)
         lejos = AJ("patrulla_metros")
         if pv is not None and pv.dist(x, y) <= lejos:
+            if policia_personal.con_agentes(pv):
+                out.append(policia_personal.nombre(pv, pv.nombre) + ".")
             out.append(AJ.frase("frases_patrulla", metros=M.metros(pv.dist(x, y)), direccion=self.direccion_txt(pv.x, pv.y), movimiento=self._tac_movimiento(pv)))
         if pa is not None and pa.dist(x, y) <= lejos and (pv is None or pa.dist(x, y) < pv.dist(x, y)):
+            if policia_personal.pacifico(self, pa):
+                out.append(policia_personal.nombre(pa, pa.nombre) + ".")
             out.append(AJ.frase("frases_agente", metros=M.metros(pa.dist(x, y)), direccion=self.direccion_txt(pa.x, pa.y)))
         if len(out) == 1:
             out.append(AJ.frase("frases_nadie_cerca", metros=M.metros(lejos)))
@@ -390,7 +394,7 @@ class Tactica:
         if self.sis.aspecto_vehiculos.otra_vez(v):               # mirarlo otra vez, sin nada que coger: cómo es por fuera
             return
         self.son("ventanilla", xy=(v.x, v.y), vol=0.8)
-        modelo = v.nombre
+        modelo = policia_personal.nombre(v, v.nombre)
         color = getattr(v, "color", None) or self.color_vehiculo(v)
         pct = max(0.0, v.salud) / max(1.0, v.salud_max)
         estado = tr("Está como nuevo.") if pct > 0.92 else tr("Tiene algún golpe.") if pct > 0.7 else tr("Está bastante abollado.")
@@ -404,7 +408,7 @@ class Tactica:
             dentro = AJ.frase("frases_nada_dentro")
             self._tac_rompe = None
         texto = AJ.frase("frases_ventanilla", modelo=modelo, color=color, estado=estado, alarma=alarma, puerta=puerta, dentro=dentro)
-        if any(q.tipo == "policia" and not q.muerto and q.dist(x, y) < AJ("mirar_policia_metros") for q in self.personas):
+        if any(policia_personal.en_servicio(self, q) and q.dist(x, y) < AJ("mirar_policia_metros") for q in self.personas):
             texto += " " + AJ.frase("frases_policia_mira")
         texto += self.sis.aspecto_vehiculos.al_mirar(v)
         self.decir(" ".join(texto.split()), True)

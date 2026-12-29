@@ -31,7 +31,7 @@ import random
 
 from . import gente as G
 from . import mundo as M
-from . import policia_mapa as PM
+from . import policia_mapa as PM, policia_personal
 from . import vestuario
 from .ajustes import Ajustes
 from .entidades import Persona, Vehiculo
@@ -691,7 +691,7 @@ class Persecucion:
         """La policía suelta un perro: sale de donde estén sus agentes, o a unos cincuenta metros."""
         x, y = self.pos()
         tope = max(5.0, min(AJ("perro_distancia") * 1.5, AJ("perro_pierde") - 5))      # que no salga ya tan lejos que te haya perdido
-        agentes = [p for p in self.personas if p.tipo == "policia" and not p.muerto and 15 < p.dist(x, y) < tope]
+        agentes = [p for p in self.personas if policia_personal.en_servicio(self, p) and 15 < p.dist(x, y) < tope]
         ox = oy = None
         if agentes:
             a = min(agentes, key=lambda p: p.dist(x, y))
@@ -1013,7 +1013,7 @@ class Persecucion:
         if retransmisiones.fuera_de_vista(self):
             return False
         x, y = self.pos()
-        return any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 70 for p in self.personas) or \
+        return any(policia_personal.en_servicio(self, p) and p.dist(x, y) < 70 for p in self.personas) or \
             any(self.es_patrulla(v) and not v.muerto and v.dist(x, y) < 90 for v in self.vehiculos) or \
             self.heli_te_tiene() or self.pol_contacto(x, y)
 

@@ -73,6 +73,17 @@ def confirmar(s, plan):
     historia["incidentes"].append(copy.deepcopy(plan))
 
 
+def corregir_plan(s):
+    incidente = pendiente(s)
+    if not incidente or not s.avanzando:
+        return
+    pregunta = incidente.get("pregunta")
+    if R.valido(pregunta):
+        incidente["intentos"] = incidente.get("intentos", 0) + 1
+        incidente.update(estado="resuelto", resuelto_dia=s.p.dia, respuesta=pregunta["a"] + pregunta["b"])
+        incidente.pop("explicacion", None)
+
+
 def abrir(s, origen):
     p = s.p
     incidente = pendiente(s)

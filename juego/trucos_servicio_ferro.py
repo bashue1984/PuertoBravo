@@ -214,6 +214,8 @@ def cargar(p):
         if candidato is None:
             candidato = p.crear_vehiculo(ficha["modelo"], mo["x"], mo["y"], 0, None, ficha["nombre"])
             candidato.tr_ferro_token = _token(c)
+            if c.sv.get("vehiculo_inventario") == ficha["modelo"]:
+                realismo_vehiculos.cabina_a_vehiculo(c, candidato)
             if ficha.get("a_bordo") and p.j.veh is None:
                 p._subir(candidato, False, callar=True)
             elif getattr(p, "ultimo_veh", None) is None:

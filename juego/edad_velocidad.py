@@ -16,6 +16,9 @@ def numero(valor, defecto=1.0):
 
 
 def velocidad(p):
+    d = getattr(getattr(getattr(p, "j", None), "infancia", None), "datos", {})
+    if d.get("inicio_prision") and d.get("fase") == "infancia":
+        return 1.0
     return min(3650., max(.01, numero(p.cfg["velocidad_edad"])))
 
 

@@ -1541,7 +1541,7 @@ def opciones_vehiculo(p, l, v):
     if not v.tag and not v.modelo.get("vuela"):
         ops.append(Opcion(tr("Montar tú una mejora: nitro, turbo, escape, ruedas antibalas o doble fondo"), lambda: menu_montar_mejora(p, l, v),
                           ayuda=tr("Las mejoras del taller de tuneo, montadas por ti: pagas solo las piezas.")))
-    if p.tal_es_noche() and not v.tag and not p.es_mio(v) and not getattr(v, "alquilado", False):
+    if p.tal_es_noche() and not v.tag and not p.es_mio(v) and not getattr(v, "alquilado", False) and not getattr(v, "vehiculo_inventario", None):
         ops += opciones_clandestino(p, l, v)
     return ops
 
@@ -1672,6 +1672,8 @@ def repintar(p, l, v, precio):
 
 
 def despiezar(p, l, v):
+    if getattr(v, "vehiculo_inventario", None):
+        return p.decir(p.motivo_ajeno(v), True)
     n = valor_despiece(v)
     p.son("llave_impacto", cat="interfaz", vol=0.8)
     if p.chofer and p.chofer.get("veh") is v:

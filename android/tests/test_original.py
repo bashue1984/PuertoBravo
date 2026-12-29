@@ -49,6 +49,34 @@ class Historia(unittest.TestCase):
         self.assertIn("Calle Mayor", self.vista["texto"])
         self.assertIn(["tecla:space", "Attack"], self.vista["opciones"])
 
+    def test_opciones_audio_movil_y_atajo_comparten_ajustes(self):
+        from movil_medios import Biblioteca
+        indice = self.carpeta / "medios.json"
+        indice.write_text(json.dumps({"sonidos/por_defecto/paso_acera0.flac": [.32, 4400]}))
+        with patch("movil_motor.Biblioteca", lambda _, ajustes: Biblioteca(indice, ajustes)):
+            self.iniciar()
+            self.elegir("Options")
+            def comprobar_inicio():
+                filas = [v for k, v in self.vista["opciones"]]
+                self.assertEqual(filas[0], "Game audio", filas)
+                self.assertEqual(filas.count("Game audio"), 1)
+            comprobar_inicio()
+            self.ir("aceptar")
+            self.elegir("Street ambience, on")
+            self.ir("atras")
+            comprobar_inicio()
+            self.ir("atras")
+            self.elegir("Game audio")
+            self.assertIn("Street ambience, off", dict(self.vista["opciones"]).values())
+            self.iniciar()
+            self.assertFalse(self.original.medios.ajustes["ambiente"])
+            self.empezar()
+            self.ir("tecla:escape")
+            self.elegir("Options")
+            comprobar_inicio()
+            self.elegir("Game audio")
+            self.assertIn("Street ambience, off", dict(self.vista["opciones"]).values())
+
     def test_foco_hablado_sin_activar_y_seleccion_sincronizada(self):
         primera, segunda = self.vista["opciones"][:2]
         self.assertEqual(primera[1], "New game")
@@ -266,6 +294,54 @@ class Historia(unittest.TestCase):
         self.assertFalse(getattr(chofer, "ficha", None))
         self.assertIs(mio, p.j.veh)
         self.assertIs(otro, viajera.veh)
+
+    def test_gestos_navegacion(self):
+        from juego.entidades import Persona
+        p = self._calle()
+        self.assertTrue(self.vista["radar"])
+        x, y = p.pos()
+        p.cfg["radar_filtro"] = "personas"
+        p.personas = [Persona("civil", x + d, y, n) for d, n in [(8, "Paco"), (12, "Marta")]]
+        self.ir("calle:tecla:tab")
+        self.assertEqual(p.radar_idx, 0)
+        self.ir("calle:tecla:shift+tab")
+        self.assertEqual(p.radar_idx, 1)
+        self.ir("calle:tecla:b")
+        self.assertIs(p.gps["cosa"], p.personas[1])
+        self.ir("calle:tecla:u")
+        self.assertTrue(p.paseo_auto)
+        self.ir("calle:tecla:u")
+        self.assertFalse(p.paseo_auto)
+        v = p.crear_vehiculo("sedan", x, y, 0, None)
+        v.cerrado = False
+        p._subir(v, False, callar=True)
+        p.cfg["piloto_gps"] = False
+        rumbo = v.rumbo
+        self.ir("calle:tecla:u")
+        self.assertTrue(p.cfg["piloto_gps"])
+        self.assertEqual(v.rumbo, rumbo)
+        self.ir("tecla:m")
+        for tecla in ("tab", "shift+tab", "b", "u"):
+            self.assertFalse(self.ir("calle:tecla:" + tecla))
+        self.assertTrue(p.cfg["piloto_gps"])
+
+    def test_gestos_navegacion_prision(self):
+        p, s = self.monteferro()
+        self.assertTrue(self.vista["radar"])
+        self.ir("calle:tecla:tab")
+        indice = s._indice
+        self.ir("calle:tecla:shift+tab")
+        self.assertNotEqual(indice, s._indice)
+        for _ in s._radar:
+            if s.destino and s.destino["id"] == "patio":
+                break
+            self.ir("calle:tecla:tab")
+        self.assertIs(s.destino, s.mundo.plano.por_id["patio"])
+        self.assertTrue(self.ir("calle:tecla:b")["texto"])
+        self.ir("calle:tecla:u")
+        self.assertTrue(s.paseo.activo)
+        self.ir("calle:tecla:u")
+        self.assertFalse(s.paseo.activo)
 
     def test_gestos_de_calle_y_disparo_no_aceptan_menus(self):
         from movil_entrada import CODIGO

@@ -5,12 +5,12 @@ import random
 
 from .estado_infancia import activa as infancia_activa
 
-from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE
+from . import ciclo_vida as C, necesidades_npc as N, nucleo_estado as NE, espiritu_estado as E
 from . import posesion_estado as PE, seleccion_robo, nucleo_regalos, nucleo_espiritu
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
-from . import identidad_prision as IP
-from . import alianza_alienigena as AA, escolta_alienigena
+from . import identidad_prision as IP, policia_personal
+from . import alianza_alienigena as AA, escolta_alienigena, ayuda_alienigena
 from .menus import Menu, Opcion
 from .subsistemas import Subsistema, registrar
 
@@ -31,6 +31,34 @@ class Nucleo(Subsistema):
             d["miembros"] = {}
         return d
 
+    def acuerdo_alienigena(self, cuerpo):
+        """Sin postura propia se aplican los requisitos habituales de afecto."""
+        lado = (cuerpo or {}).get("bando_alienigena")
+        if lado not in ("ayuda", "captura"):
+            return None
+        return lado == ayuda_alienigena.bando(self.p)
+
+    def coincidencia_alienigena(self, q=None):
+        """Una decisión en común basta para unirse. Cambiar de opinión no rompe juramentos."""
+        p = self.p
+        if not AA._calle(p) or not ayuda_alienigena.bando(p):
+            return False
+        altas = []
+        for actor in ([q] if q is not None else N.actores(p)):
+            if (not N.humano(actor) or not self.acuerdo_alienigena(getattr(actor, "ciclo_vida", None))
+                    or NE.miembro(p, actor) or actor.hostil or actor.estado in ("ataca", "huye")
+                    or getattr(actor, "mapa", None) not in (None, p.mundo.id)
+                    or any(getattr(actor, k, False) for k in ("agresor", "provocado", "rehen", "reducido",
+                                                              "dormido", "inconsciente", "ko", "t_gas"))
+                    or not self.agregar(actor)):
+                continue
+            altas.append(actor.nombre)
+        if altas:
+            p.son("notificacion", cat="interfaz")
+            p.decir(tr("Por vuestra decisión sobre los alienígenas, se unen a tu núcleo leal: {nombres}.").format(
+                nombres=", ".join(altas)), True)
+        return bool(altas)
+
     def _registrar(self, c, nombre, social=None):
         if (not NE.local(self.p) or not c.get("id") or c.get("id") == C.cuerpo(self.p)["id"] or c.get("muerto")
                 or c.get("desaparecido") or NE.historica(self.p, c) is not None):
@@ -38,6 +66,8 @@ class Nucleo(Subsistema):
         miembros = self.estado()["miembros"]
         r = NE.ficha(self.p, c)
         if r is None:
+            if self.acuerdo_alienigena(c) is False:
+                return False
             r = miembros.setdefault(c["id"], {"id": c["id"], "cuerpo": c["id"], "cuerpos": [], "vinculos": [], "vida": c, "nombre": nombre,
             "desde": self.p.dia, "lealtad": 100, "bendicion": False,
                 "visitas_espiritu": 0, "ilimitado": False})
@@ -49,9 +79,26 @@ class Nucleo(Subsistema):
         """Afecto, amor o confianza existentes; nunca crea romance familiar."""
         p = self.p
         valores = []
+        e = getattr(p.j, "ciclo_vida", None) or {}
+        ficha = (e.get("familia", {}).get(familiar) if familiar else
+                 e.get("sociales", {}).get("social:" + str(social)) if social else None)
+        cuerpo = getattr(q, "ciclo_vida", None) or (ficha or {}).get("cuerpo")
+        acuerdo = self.acuerdo_alienigena(cuerpo)
+        if acuerdo is not None and not NE.miembro(p, cuerpo):
+            return acuerdo
         if q is not None:
             f = getattr(q, "ficha", {}) or {}
-            valores.extend(f.get(k, 0) for k in ("confianza", "amistad", "afinidad", "amor"))
+            valores.extend(f.get(k, 0) for k in ("confianza", "amistad", "afinidad", "amor", "afecto"))
+            valores.append((getattr(q, "ciclo_vida", None) or {}).get("confianza", 0))
+            if getattr(q, "de_banda", False):
+                valores.append((p.sis.arsenal._ficha(q) or {}).get("lealtad", 0))
+            if getattr(q, "tag", None) == "protagonista":
+                valores.append((p.vp_otro_de(q) or {}).get("confianza", 0))
+            conocido = getattr(q, "conocido", None)
+            if conocido and conocido["tipo"] == "social":
+                social = conocido["datos"]["id"]
+            elif conocido:
+                valores.append(conocido["datos"].get("amistad", 0))
             if getattr(q, "prision_id", None):
                 valores.append(p.jus_confianza(q.prision_id))
                 if getattr(q, "prision_guardia", False):
@@ -93,7 +140,7 @@ class Nucleo(Subsistema):
         r = r if isinstance(r, dict) else {}
         if r.get("muerto") or r.get("desaparecido") or r.get("pendiente") or r.get("jugador"):
             return False
-        familiar = ident if grupo == "familia" else None
+        familiar = ident if grupo == "familia" and not E.retorno(p) else None
         social = ident.removeprefix("social:") if grupo == "sociales" else None
         amistad = r.get("origen") == "amistad_infancia" and p.sis.amistad_infancia.registro_actual() is r
         if not (familiar or amistad or infancia_activa(p)
@@ -150,6 +197,8 @@ class Nucleo(Subsistema):
         social = getattr(q, "_vida_social_id", None)
         f = getattr(q, "ficha", {})
         social = social or (f.get("contacto_id") if isinstance(f, dict) else None)
+        if self.acuerdo_alienigena(c) and (q.hostil or q.estado in ("ataca", "huye")):
+            return False
         if not self.acepta(q) or not self._registrar(c, q.nombre, social):
             return False
         q.hostil = q.agresor = q.provocado = False
@@ -159,6 +208,8 @@ class Nucleo(Subsistema):
         if getattr(q, "_familia_id", None):
             r["familia"] = q._familia_id
         r["necesidades_id"] = q.necesidades_id
+        if policia_personal.leal(p, q):
+            policia_personal.desligar(p, q)
         if NL.vincular(p, q):
             NB.guardar_actor(p, q)
         return True
@@ -213,6 +264,22 @@ class Nucleo(Subsistema):
             d["contactos"] = [i for i in d["contactos"] if i != ident]
         return True
 
+    def agregar_anfitrion(self, ident, nombre, hijo):
+        """Los anfitriones sin actor físico conservan una identidad estable al guardar."""
+        p = self.p
+        if not NE.local(p) or NE.miembro(p, ident):
+            return False
+        if hijo is not None:
+            if (not any(x is hijo for x in p.fam_hijos()) or hijo.get("muerto") or hijo.get("desaparecido")
+                    or hijo.get("carino", 0) < 100 or ident != "hogar:hijo:" + str(hijo["id"])):
+                return False
+            edad = p.fam_anios(hijo)
+        elif ident == "visita:marli" and p.j.marli.conocida and p.j.marli.amistad >= 100:
+            edad = 30
+        else:
+            return False
+        return self._registrar(C.nuevo_cuerpo(p, edad, ident), nombre)
+
     def agregar_social(self, pid):
         """Entrada explícita para futuras incorporaciones sociales o religiosas."""
         p = self.p
@@ -264,7 +331,7 @@ class Nucleo(Subsistema):
     def bendecir(self, q):
         """Una visita aceptada, no una restauración de partida o de menú."""
         r = NE.ficha(self.p, q)
-        if r is None or not self.p.truco_fuente("espiritu_poderes"):
+        if r is None or not (self.p.truco_fuente("espiritu_poderes") or E.poderes(self.p)):
             return False
         r["visitas_espiritu"] = max(0, int(r.get("visitas_espiritu", 0))) + 1
         r["bendicion"] = True
@@ -305,6 +372,8 @@ class Nucleo(Subsistema):
         for q in N.actores(self.p):
             if NE.miembro(self.p, q):
                 NE.necesidades(self.p, q)
+            elif (getattr(q, "ciclo_vida", None) or {}).get("bando_alienigena"):
+                self.coincidencia_alienigena(q)
 
     def contacto_alienigena(self):
         return AA.interactuar(self.p)
@@ -335,6 +404,8 @@ class Nucleo(Subsistema):
                 p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=q.nombre), True)
                 menu.refrescar(False)
             else:
+                if self.acuerdo_alienigena(getattr(q, "ciclo_vida", None)) is False:
+                    return p.decir(tr("No compartís la misma postura sobre los alienígenas."), True)
                 p.decir(tr("Esa persona todavía no acepta incorporarse al núcleo."), True)
         def regalos():
             if vigente() and cuerpo and NE.miembro(p, q) and C.cuerpo(p, q).get("id") == cuerpo:

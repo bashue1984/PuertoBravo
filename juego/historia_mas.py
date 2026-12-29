@@ -24,7 +24,7 @@ estado en j.historia_mas.
 import random
 import re
 
-from . import contenido
+from . import contenido, familia_origen as FO
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -180,16 +180,19 @@ class HistoriaMas(Subsistema):
     # ------------------------------------------------------------------ el árbol y el heredero
     def arbol(self):
         p = self.p
-        lineas = []
+        lineas = FO.arbol_origen(p)
         try:
             for x in p.sis.familia_prota.miembros():
-                lineas.append(tr("{n}: {p}").format(n=x["nombre"], p=x.get("parentesco", "")))
+                lineas.append(tr("{n}: {p}").format(n=x["nombre"], p=x["parentesco"]) if x.get("parentesco") else x["nombre"])
         except AttributeError:
             pass
         if p.j.pareja:
-            lineas.append(tr("{n}: tu pareja").format(n=p.nombre_social(p.j.pareja, tr("Sin nombre"))))
+            lineas.append(FO.titulo_pareja(p))
         for h in (p.j.familia or {}).get("hijos", []) if isinstance(p.j.familia, dict) else []:
             if isinstance(h, dict) and h.get("nombre"):
+                if FO.sin_parentesco(p, h):
+                    lineas.append(h["nombre"])
+                    continue
                 que = tr("tu hija") if h.get("genero") in ("m", "f") else tr("tu hijo")
                 if h.get("tutela"):
                     que = parentesco_txt(h["tutela"], h.get("genero"))
@@ -214,7 +217,7 @@ class HistoriaMas(Subsistema):
         """Quien puede tomar el testigo: tus hijas e hijos mayores de edad."""
         p = self.p
         return [{"nombre": h["nombre"], "genero": "m" if h.get("genero") in ("m", "f") else "h", "id": h.get("id")}
-                for h in p.fam_hijos() if h.get("nombre") and not h.get("tutela")
+                for h in p.fam_hijos() if h.get("nombre") and not h.get("tutela") and not FO.sin_parentesco(p, h)
                 and not any(h.get(k) for k in ("muerto", "desaparecido", "pendiente"))
                 and p.fam_es_adulto(h) and not self._vida_de(h)]
 
@@ -230,7 +233,7 @@ class HistoriaMas(Subsistema):
         p, j = self.p, self.p.j
         motivo = self.vida_motivo()
         h = next((h for h in p.fam_hijos() if h.get("id") == c.get("id")), None)
-        if motivo or h is None:
+        if motivo or h is None or FO.sin_parentesco(p, h):
             return None, motivo or tr("Esa persona ya no está en tu familia.")
         edad = p.fam_anios(h)
         aspecto = h.get("aspecto") if isinstance(h.get("aspecto"), dict) else {}
@@ -516,13 +519,13 @@ class HistoriaMas(Subsistema):
                            ayuda=tr("Solo se elige una vez.")) for o in origenes()]), ayuda=tr("Solo los primeros días. Cada origen da lo suyo.")))
             if self.si("relaciones"):
                 lista.append(Opcion(tr("Tus relaciones"), lista_menu(tr("Tus relaciones"), lambda: [
-                    Opcion(tr("{n}, {q}: ").format(n=n, q=q) + ", ".join(tr("{e} {v}").format(e=nom, v=nivel_txt(e.get(k, 0))) for k, nom in EJES),
+                    Opcion((tr("{n}, {q}: ").format(n=n, q=q) if q else n + ": ") + ", ".join(tr("{e} {v}").format(e=nom, v=nivel_txt(e.get(k, 0))) for k, nom in EJES),
                            ayuda=tr("Confianza, cariño, respeto, miedo y deuda.")) for n, q, e in self.gente()] or [Opcion(tr("Aún no hay nadie importante en tu vida."), ayuda=tr("Tu pareja, tu familia y los tuyos aparecerán aquí."))]),
                                     ayuda=tr("Cada persona importante en cinco ejes.")))
-                lista.append(Opcion(tr("Tu árbol de familia"), lista_menu(tr("Tu árbol de familia"), lambda: [Opcion(t, ayuda=tr("Alguien de tu familia.")) for t in self.arbol()] + [
+                lista.append(Opcion(tr("Tu árbol de familia"), lista_menu(tr("Tu árbol de familia"), lambda: [Opcion(t) for t in self.arbol()] + [
                     Opcion(tr("Seguir con {n}").format(n=c["nombre"]), (lambda c=c: self.menu_testigo(c)),
                            ayuda=tr("Llevar también su vida, que se puede deshacer, o pasarle el testigo y retirarte, que no.")) for c in self.candidatos()]),
-                                    ayuda=tr("Tus padres y hermanos, tu pareja y tus hijos. Con hijos mayores de edad, puedes llevar también su vida o seguir con tu heredero.")))
+                                    ayuda=tr("Consulta el árbol de familia sin avanzar el tiempo.") if FO.sin_parentesco(p) else tr("Tus padres y hermanos, tu pareja y tus hijos. Con hijos mayores de edad, puedes llevar también su vida o seguir con tu heredero.")))
             if self.si("casos_investigacion"):
                 if not st.caso:
                     lista.append(Opcion(tr("Pedir un caso al detective"), decir(self.nuevo_caso), ayuda=tr("Tres testigos, tres versiones, un culpable.")))

@@ -3,7 +3,7 @@ from . import acceso_vehiculo, flota_local, credito_estudios
 from .eventos import Eventos
 from .subsistemas import Sistemas
 from .i18n import tr, polaco as _pl
-from . import magia, puesto_fijo
+from . import magia, puesto_fijo, vehiculos_inventario
 import math
 import random
 import time
@@ -12,7 +12,7 @@ import pygame
 from . import genero, gente, registro, navegacion_partida, salud_inventario, transiciones_mapa
 from . import acciones_jugador, espiritu_estado as espiritu, movimiento_modos
 from . import guardado_idiomas, reloj_juego, posesion_estado, premisas_identidad, negocio_legalidad as NL
-from . import inicio_personaje, sistemas, autobus_fuga
+from . import inicio_personaje, sistemas, autobus_fuga, titulos_comerciales
 from . import mundo as M
 from .combate import Combate
 from .conduccion import Conduccion
@@ -329,7 +329,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if self.veh_guardado:
             d = self.veh_guardado
             v = self.veh_guardado_de_dict(d)
-            if d.get("mio"):
+            if d.get("vehiculo_inventario"):
+                vehiculos_inventario.restaurar(self, v, d["vehiculo_inventario"])
+            elif d.get("mio"):
                 v.mio, v.mio_n = True, int(d["mio"]) if isinstance(d["mio"], (int, float)) else 1
             elif any((d.get("mejoras") or {}).values()):         # el de una partida anterior, si lo habías mejorado, es tuyo
                 self.hacer_mio(v, callar=True)
@@ -673,6 +675,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if l.tipo in ("estacion", "tren", "tranvia", "aeropuerto"):
             return tr("Bájate del vehículo con F y pulsa Intro para sacar el billete.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para sacar el billete.")
         if l.tipo == "embarcadero":
+            if v and agua_libre.puede_navegar(self, v):
+                return tr("Pulsa Intro.") + " " + tr("Zarpar con {nombre}").format(nombre=v.nombre) + "."
             return tr("Bájate del vehículo con F y pulsa Intro para elegir barco.") if v and not self.truco_en_vehiculo_al_sitio() else tr("Pulsa Intro para elegir barco y zarpar.")
         if l.tipo == "muelle":
             return tr('Pulsa Intro para atracar{v}.').format(v=(tr(' en') + a[2:] if a else ''))
@@ -732,6 +736,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             if getattr(v, "litros", None) is not None:
                 d["veh"]["litros"] = round(v.litros, 1)
             self.averias_a_dict(v, d["veh"])
+            vehiculos_inventario.guardar(self, v, d["veh"])
             if self.es_mio(v):
                 d["veh"]["mio"] = int(getattr(v, "mio_n", 0)) or 1
             if getattr(self, "en_servidor", False) and isinstance(getattr(v, "id_red", None), int):
@@ -792,6 +797,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.j.ciclo_vida = {}
         self.j.herencia_personaje = {}
         self.j.equipo_especial = {}
+        self.j.flota_portatil.unidades = {}
         self.j.de_dict(d.get("jugador", {}))
         for r in (self.j.relaciones.values() if isinstance(self.j.relaciones, dict) else ()):
             if isinstance(r, dict):                              # una partida de antes de la 1.7.7: sin invitaciones ni contactos
@@ -861,6 +867,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         riesgos_persistentes.cargar_estado(self)
         self.mud_colocar()                                       # si vives en casa de tu pareja, su casa vuelve a estar en el mapa (mudanza.py)
         __import__("juego.constructor", fromlist=["x"]).colocar(self, forzar=True)     # tus parcelas, tus obras y tus edificios, en el mapa (constructor.py, issue 91)
+        titulos_comerciales.completar(self)
 
     def saltos_por_tierra(self, origen, destino):
         """Cuántas localidades hay que cruzar por carretera para ir de una a otra: 1 si son vecinas. None si hay mar por medio."""
@@ -2457,6 +2464,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
                     if nuevo.id in marcas and (m := self.mision_en_lugar(nuevo.id)) is not None:     # foro 960: sin misión, como un sitio más
                         aviso = self.mision_vehiculo_txt(m)      # antes de aceptarla: si te dan vehículo, si hay que traerlo o si puedes elegir
                         extra = __import__("juego.mision_al_entrar", fromlist=["x"]).anuncio_txt(self, m, aviso)     # según la opción: empezarla o elegir (1.8.4, foro)
+                    elif j.veh and nuevo.tipo == "embarcadero" and agua_libre.puede_navegar(self, j.veh):
+                        extra = " " + self.pista_de_llegada(nuevo)
                     elif j.veh and not self.truco_en_vehiculo_al_sitio() and nuevo.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle"):
                         extra = self.sis.ventanilla_comida.anuncio(nuevo) or self.sis.negocios_mas.anuncio(nuevo)
                     elif nuevo.tipo == "salida":

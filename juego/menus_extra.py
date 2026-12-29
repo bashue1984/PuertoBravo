@@ -1,5 +1,6 @@
 """Menús de la segunda ampliación: helipuertos, ruleta, marcadores, servicios, habilidades y logros."""
 from .i18n import tr
+from . import acceso_propietarios, acceso_transporte
 import math
 import random
 
@@ -43,7 +44,7 @@ def helipuerto(p, l, *, pasajero=False):
     if j.veh and not volando and not p.truco_en_vehiculo_al_sitio():
         app.decir(tr('{nombre}. Bájate del vehículo: aquí solo despegan helicópteros.').format(nombre=(l.nombre)), True)
         return
-    if j.estrellas and not volando:
+    if j.estrellas and not volando and not acceso_propietarios.permite(p, l):
         app.son("error")
         app.decir(tr("El piloto no despega con la policía buscándote."), True)
         return
@@ -155,6 +156,10 @@ def servicios(p):
             app.son("error")
             app.decir(tr("No tienes ningún vehículo aquí. Tiene que ser el que llevas o el que acabas de dejar aparcado cerca."), True)
             return
+        if getattr(v, "vehiculo_inventario", None):
+            app.son("error")
+            app.decir(p.motivo_ajeno(v), True)
+            return
         if v.tag or v.modelo.get("barco") or v.modelo.get("vuela") or p.mundo.tipo == "mar":
             app.son("error")
             app.decir(p.motivo_ajeno(v) if v.tag else tr("Una aeronave no cabe en el garaje de una casa: se guarda en un hangar, en un helipuerto, un aeropuerto o un aeródromo. Desde el móvil, en Mis vehículos, puedes mandarla a uno.") if v.modelo.get("vuela") else tr("Ese vehículo no se puede guardar en un garaje."), True)
@@ -215,7 +220,7 @@ def servicios(p):
         v = j.veh or p.tu_vehiculo(30)
         if v is None or not getattr(v, "pinchada", False):
             app.decir(tr("No tienes ninguna rueda pinchada."), True)
-        elif j.estrellas:
+        elif j.estrellas and not acceso_transporte.sede_local(p, "grua"):
             app.son("error")
             app.decir(tr("Con la policía buscándote, la grúa no se acerca."), True)
         elif p.pagar(int(R.aj("precio_cambio_rueda")) * 2):
@@ -225,7 +230,7 @@ def servicios(p):
 
     def taxi():
         from . import menus_juego
-        if j.estrellas or p.mision:
+        if p.mision or (j.estrellas and not acceso_transporte.sede_local(p, "taxi")):
             app.son("error")
             app.decir(tr("Ahora mismo ningún taxista quiere llevarte."), True)
         else:

@@ -108,9 +108,13 @@ public final class PuertoBravo extends Activity {
     private String ayudaBotones(){
         return Idioma.t("Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.");
     }
+    private String guiaRadar(){
+        return Idioma.t("Top third. Swipe left or right with two fingers for radar. Double tap to mark. Triple tap for auto-walk or autopilot.")+" "+
+            Idioma.t("Below the top third, double tap to attack. Hold the second tap to keep firing.");
+    }
     private String guiaMovimiento(){
         return Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
-            (enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
+            (admiteRadar()?guiaRadar():enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
              Idioma.t("Double tap for controls."))+" "+Idioma.t("Hold still for Quick actions.");
     }
     void avisoMovimiento(){leerControl(guiaMovimiento());}
@@ -120,8 +124,8 @@ public final class PuertoBravo extends Activity {
             Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.");
         return botones+" "+Idioma.t("In menus, swipe up for Quick actions and down for Back.")+" "+portada+" "+
             Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
-            Idioma.t("Double tap to attack. Hold the second tap to keep firing.")+" "+
-            Idioma.t("With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.")+" "+
+            guiaRadar()+" "+
+            Idioma.t("With two fingers, tap to interact, swipe up for Quick actions or down for Back. Below the top third, swipe left or right with two fingers to target.")+" "+
             Idioma.t("Hold still for Quick actions.")+" "+Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
     }
     private String indicaciones(){
@@ -206,6 +210,12 @@ public final class PuertoBravo extends Activity {
     }
     boolean confirmarMenu(){return teclaMenu("return");}
     String teclaAtaque(){return vista!=null && vista.optBoolean("enVehiculo")?"lctrl":"space";}
+    boolean admiteRadar(){return enHistoria() && vista!=null && vista.optBoolean("radar");}
+    void navegar(String tecla){
+        if(!puedeCaminar() || !admiteRadar())return;
+        Log.d("PuertoBravo","Navigation gesture "+tecla);
+        enviar("calle:tecla:"+tecla);
+    }
     void objetivo(){if(puedeCaminar() && enHistoria())enviar("calle:tecla:q");}
     boolean paso(String tecla, boolean mantener){
         if(!puedeCaminar())return false;
@@ -455,10 +465,10 @@ public final class PuertoBravo extends Activity {
             "For a postponed mission choose Phone, then Available missions. Select the postponed offer to get directions, or to accept at the door. Inside a shop use Indoor landmarks, Interact and movement mode.\n\n"+
             "Guided city walk has an independent save. Choose Courier jobs for your first delivery. Follow the route one step at a time, or use the compass. East sounds on your right, west on your left.\n\n"+
             "With TalkBack, swipe between controls and double-tap to activate. The game speaks through Android if touch exploration is off. Repeat reads the latest message. Keys includes shortcuts and recent messages. A hardware keyboard also works.\n\n"+
-            "Open Game audio in the story to select a sound pack, story voices, street ambience, music and radio. This offline build has no multiplayer, desktop updater or voice generator.\n\n";
+            "In the story, open Options, then Game audio to select a sound pack, story voices, street ambience, music and radio. This offline build has no multiplayer, desktop updater or voice generator.\n\n";
         if(!"en".equals(Idioma.codigo())){
             t=ayudaGestos()+"\n\n"+Idioma.t("Choose a character, then Add. Find Submit to finish.")+"\n\n"+
-                Idioma.t("Save your story before closing. The guided walk saves independently. Choose Game audio for music, sound packs and recorded voices.")+"\n\n";
+                Idioma.t("Save your story before closing. The guided walk saves independently. Open Options, then Game audio for music, sound packs and recorded voices.")+"\n\n";
         }
         mostrar(Idioma.t("Help and credits"),t+creditos);
     }

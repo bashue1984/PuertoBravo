@@ -21,6 +21,7 @@ Todo lo que se dice, los clientes, las secciones de cada mostrador y los número
 dependiente, clientes_tienda y mostradores). La jornada rápida de siempre (vida.py) sigue estando para quien no quiera
 jugarla.
 """
+from . import acceso_propietarios
 from .i18n import tr
 import random
 
@@ -1012,7 +1013,7 @@ def puede_trabajar(p):
     j = p.j
     if j.jornada_dia == p.dia:
         return tr("Hoy ya has trabajado una jornada. Vuelve mañana.")
-    if j.estrellas and not p.truco("trabajar_buscado"):
+    if j.estrellas and not p.truco("trabajar_buscado") and not acceso_propietarios.actual(p):
         return tr("Con la policía buscándote no te contratan.")
     return ""
 

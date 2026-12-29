@@ -3,7 +3,7 @@ import copy
 import math
 
 from . import ciclo_vida as C, empresa_temporal as ET, espiritu_estado as E, epocas as EP
-from . import negocio_legalidad as NL
+from . import negocio_legalidad as NL, oferta_propietario as OP, recompra_encargado
 from . import vidas_epocas as V, rehabilitacion as RH, locales as LO, menus_operacion_negocio as MON
 from . import viajes_temporales as VT, sistemas, propietarios_contratados as PC, premisas_identidad as PI
 from .imperio import TIPOS as TIPOS_IMPERIO
@@ -177,7 +177,7 @@ def _cajas(p, ingresos):
         NL.reservar(p, lid, n - quita)
 
 
-def comprar(p, l, oferta=None):
+def comprar(p, l, oferta=None, *, presencial=False):
     if not permitido(p) or not edificio(p, l) or propio(p, l.id):
         return False
     coste = precio(p, l)
@@ -189,23 +189,43 @@ def comprar(p, l, oferta=None):
         return True
     if p.sis.herencias_hogares.ajena(l.id):
         return False
+    vendedor = OP.titular(p, l) if OP.comercial(p, l) else None
+    if vendedor and vendedor[0] == "regalo":
+        coste = OP.recuperar_regalo.precio(p, l)
+        ok, frase = OP.recuperar_regalo.comprar(p, l, coste)
+        if not ok:
+            return False
+        PC.contratar(p, l, coste, vendedor)
+        recordar(p, l.id)
+        p.decir(frase, True)
+        return True
     if not p.pagar_sin_fiar(coste):
         return False
-    p.j.propiedades.append(l.id)
+    inscribir(p, l, coste, vendedor)
+    noticia = (tr("¡{nombre} es tuyo!") if presencial else
+               tr("Compras el título de {nombre}. La gestión permanece abierta; no has viajado físicamente al edificio."))
+    p.decir(noticia.format(nombre=l.nombre), True)
+    return True
+
+
+def inscribir(p, l, coste, vendedor):
+    """Una sola inscripción por compraventa o por cesión aceptada de un titular."""
+    if l.tipo == "negocio":
+        NL.registrar(p, l)
+    else:
+        p.j.propiedades.append(l.id)
     if l.tipo in TIPOS_IMPERIO:
         p.imp()["locales"].append(l.id)
     elif l.tipo != "negocio" and not RH.ficha(l) and LO.clase_de(p, l):
         local = LO._estado_nuevo(p, l, "sin_dueno")
         local.update(modo="propio", como="compraventa", rencor=0., barrio_tuyo=False)
         p.j.locales[l.id] = local
-    PC.contratar(p, l, coste)
+    PC.contratar(p, l, coste, vendedor)
     if RH.ficha(l):
         RH.estados(p).setdefault(l.id, {"restaurado": False, "comprado": p.dia})
     recordar(p, l.id)
     p.j.stats["inmuebles_temporales"] = p.j.stats.get("inmuebles_temporales", 0) + 1
     p.son("llaves_local", cat="interfaz")
-    p.decir(tr("Compras el título de {nombre}. La gestión permanece abierta; no has viajado físicamente al edificio.").format(nombre=l.nombre), True)
-    return True
 
 
 def restaurar_remoto(p, l):
@@ -251,6 +271,9 @@ class PatrimonioEpocas(Subsistema):
 
     def paso(self, dt):
         PP.dia(self.p)
+
+    def retirados(self):
+        return cartera(self.p, crear=False).get("retirados", ())
 
     def guardar(self):
         if E.local(self.p) and not self.p.sis.historica.cambiando:
@@ -419,8 +442,11 @@ def menu_inmueble(p, l):
             if len(ops) == 1:
                 ops.append(Opcion(tr("Esta vivienda conserva sus titulares familiares."), ayuda=tr("Ni el viaje temporal ni la compraventa eliminan a sus titulares. La herencia espera al último cotitular; el núcleo solo cede su parte por decisión propia.")))
         elif not propio(p, l.id):
-            ops.append(Opcion(tr("Comprar el inmueble: {euros} euros").format(euros=precio(p, l)),
-                hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))
+            if OP.comercial(p, l) and OP.titular(p, l):
+                ops.extend(OP.opciones(p, l, lambda: m, remoto=True))
+            else:
+                ops.append(Opcion(tr("Comprar el inmueble: {euros} euros").format(euros=precio(p, l)),
+                    hacer(comprar, p, l), ayuda=tr("Paga el precio anunciado una sola vez y conserva el título. Permaneces en este menú y en tu ubicación actual.")))
         else:
             ops.append(Opcion(tr("Este inmueble es tuyo"), ayuda=tr("El título persiste entre épocas. Una vivienda vacía o un monumento no generan un alquiler ficticio.")))
             ops.extend(MON.opciones(p, l, lambda: m, actual))
@@ -468,6 +494,7 @@ def menu_inmueble(p, l):
                     Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Alterna los precios nativos del local.")),
                     Opcion(tr("Cambiar horario"), hacer(LO.horario, p, l), ayuda=DN.ayuda(e, LO.AJ.entero("horario_ampliado"))),
                 ])
+            ops.extend(recompra_encargado.opciones(p, l, lambda: m, remoto=True))
             ops.extend(PO.opciones_gestion(p, l, envolver=hacer))
         ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m),
             ayuda=tr("Cierra únicamente esta gestión y vuelve a la lista de inmuebles.")))

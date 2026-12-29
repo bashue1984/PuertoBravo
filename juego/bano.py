@@ -174,20 +174,26 @@ class Bano(Subsistema):
             p.decir(texto, True)
 
     def opciones_lugar(self, l):
-        """«Ir al baño» en el menú de un sitio con servicio, cuando hay ganas."""
-        if not activo(self.p) or not self.tiene(l) or self.j.bano.ganas < 1:
+        """El acceso durante una visita no depende del nivel de necesidad."""
+        from . import servicios_calle
+        if not self.tiene(l):
             return []
+        menu = servicios_calle.opciones(self.p) if getattr(self.p, "_local", None) is l else []
+        if not activo(self.p) or self.j.bano.ganas < 1:
+            return menu
         euros = self.precio(l)
         texto = tr("Ir al baño: {euros} euros").format(euros=euros) if euros else tr("Ir al baño")
         normal = Opcion(texto, lambda: self._ir_desde_menu(l), ayuda=tr("Unos minutos. En los bares y los locales el servicio cuesta algo; en casa, en el hotel y en los sitios públicos, nada."))
-        return [normal] + self.opciones_recarga(l)
+        return [normal] + self.opciones_recarga(l) + menu
 
     def opcion_casa(self, Opcion):
         """«Usar el váter», en el baño de casa."""
+        from . import servicios_calle
+        menu = servicios_calle.opciones(self.p)
         if not activo(self.p):
-            return []
+            return menu
         normal = Opcion(tr("Usar el váter"), lambda: self._ir_desde_menu(None), ayuda=tr("Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños."))
-        return [normal] + self.opciones_recarga()
+        return [normal] + self.opciones_recarga() + menu
 
 
 def opciones(lista_p, si_no):

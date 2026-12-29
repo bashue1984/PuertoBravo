@@ -558,6 +558,8 @@ def _vehiculo(p, v, padre):
     def explotar():
         if pacifismo.avisar(p):
             return
+        if getattr(v, "vehiculo_inventario", None):
+            return app.decir(p.motivo_ajeno(v), True)
         if v is p.j.veh:
             app.son("error")
             return app.decir(tr("Bájate antes."), True)
@@ -569,6 +571,8 @@ def _vehiculo(p, v, padre):
     def quitar():
         if pacifismo.avisar(p):
             return
+        if getattr(v, "vehiculo_inventario", None):
+            return app.decir(p.motivo_ajeno(v), True)
         if v is p.j.veh:
             p.salir_vehiculo(forzado=True)
         v.mio = False

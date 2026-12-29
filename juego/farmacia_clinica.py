@@ -52,6 +52,19 @@ class FarmaciaClinica(Subsistema):
         return len((self.st().botiquin or {}).get(ident) or [])
 
     # ------------------------------------------------------------------ comprar para el botiquín
+    def _guardar(self, e, n):
+        if e.get("receta"):
+            self.p.sis.salud.st().receta = ""
+        st = self.st()
+        fechas = list((st.botiquin or {}).get(e["id"]) or []) + [int(self.p.dia) + AJ.entero("caduca_dias")] * n
+        st.botiquin = {**(st.botiquin or {}), e["id"]: sorted(fechas)}
+
+    def _oferta(self, e):
+        disponibles = max(0, AJ.entero("max_cajas") - self.cajas(e["id"])) if self.si() else 0
+        if e.get("receta"):
+            disponibles = min(disponibles, int(self.p.sis.salud.st().receta == e["id"]))
+        return int(e.get("precio", 0)), disponibles
+
     def comprar(self, e):
         p, salud = self.p, self.p.sis.salud
         if self.cajas(e["id"]) >= AJ.entero("max_cajas"):
@@ -62,10 +75,7 @@ class FarmaciaClinica(Subsistema):
         precio = int(e.get("precio", 0))
         if not p.pagar(precio):
             return ""
-        if e.get("receta"):
-            salud.st().receta = ""                               # la receta se queda en la farmacia
-        st = self.st()
-        st.botiquin = dict(st.botiquin or {}, **{e["id"]: sorted(list((st.botiquin or {}).get(e["id"]) or []) + [int(p.dia) + AJ.entero("caduca_dias")])})
+        self._guardar(e, 1)
         p.son("caja", cat="interfaz")
         return AJ.frase("frases_compra", remedio=e["remedio"], euros=euros(precio), dias=AJ.entero("caduca_dias"))
 
@@ -131,7 +141,7 @@ class FarmaciaClinica(Subsistema):
                 self.p.decir(AJ.frase("frases_caducado", remedio=e["remedio"]))
 
     # ------------------------------------------------------------------ dónde sale
-    def opciones_farmacia(self):
+    def opciones_farmacia(self, caja=None):
         """En la farmacia: comprar para el botiquín."""
         if not self.si():
             return []
@@ -144,6 +154,9 @@ class FarmaciaClinica(Subsistema):
             out.append(Opcion(texto, lambda e=e: self.p.app.decir(self.comprar(e) or "", True), callado=True,
                               ayuda=tr("Para {enfermedad}. Se guarda en casa y se toma desde el inventario del móvil cuando haga falta. Caduca a los {dias} días; "
                                        "como mucho, {n} cajas.").format(enfermedad=e["nombre"], dias=AJ.entero("caduca_dias"), n=AJ.entero("max_cajas"))))
+            if caja:
+                out[-1] = caja.linea(out[-1], ("remedio", e["id"]), lambda e=e: self._oferta(e),
+                                     lambda n, e=e: self._guardar(e, n))
         return out
 
     def opciones_inventario(self, Opcion_, refrescar):

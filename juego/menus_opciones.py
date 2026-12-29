@@ -2,7 +2,7 @@
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
 from .i18n import tr
-from . import pacifismo, esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos
+from . import pacifismo, esquiva, muelle_gente, packs, contratos, conduccion_cardinal, movimiento_modos, vehiculos_inventario
 from . import banda_chofer, banda_negocios, banda_romance, banda_viva, alquileres, carnes, clientela, deportes, familia_prota, reglas, robo_casas, bajos_fondos, heridas, proteccion_piezas, combate_mas, vehiculos_mas, negocios_vivos, pesca_mas, ciudad_mas, vida_mas, mundo_vida, sonido_mas, historia_mas, adultos_ciudad, cruces, fiestas_mas, metas, oficios_jugados, salud, movil_vivo, negocios_mas, noqueo, tragaperras, calle_ausencia      # las opciones de la 1.8.6
 from . import carretera, contrabando_pesado, parque_rampas, piloto_vehiculos, palmares, torre      # carreteras, tráileres y su contrabando, piloto en todo, parque de rampas, palmarés y la radio con la torre
 from . import llamar_encargado, banda_encargos, proteccion_vecinos      # llamar a tus encargados; los encargos de tu banda; lo que hacen los vecinos según lo que cobras
@@ -465,6 +465,7 @@ def opciones(app, abrir=True, construir=False):
                   tr("En conducción asistida, la tecla Fin deja el coche a la velocidad que llevas, sin mantener la flecha arriba, y otra pulsación la suelta. "
                      "Mayúsculas Fin la fija al límite de la ciudad, y con la velocidad fija, Mayúsculas flecha arriba y Mayúsculas flecha abajo la suben y la bajan de diez en diez. "
                      "Frenar la suelta; acelerar no: al soltar la flecha arriba se queda fija la nueva. La frenada automática sigue frenando por el que va delante. Con no, la tecla Fin no hace nada.")),
+            *vehiculos_inventario.preferencias(si_no),
             si_no("motor_al_subir", tr("Arrancar el motor al subir"), tr("Con sí, como viene, el motor arranca solo al subir. Con no, subes con el motor apagado y lo arrancas tú con Mayúsculas E; un coche forzado, sin llave, tarda un momento en arrancar porque hay que hacerle el puente. Un vehículo que dejaste apagado sigue apagado al volver, con sí o con no, y uno que le quitas a su conductor sigue en marcha.")),
             si_no("sonar", tr("Sensor de proximidad al volante"), tr("Al volante, pita cuando tienes un obstáculo cerca: más agudo cuanto más cerca, y por el lado en que está. Al activarlo se oye una muestra."),
                   al_cambiar=lambda: cfg["sonar"] and app.mez.sonar("sonar", cat="interfaz", vol=0.6)),

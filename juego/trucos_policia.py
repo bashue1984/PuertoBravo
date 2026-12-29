@@ -204,6 +204,7 @@ def paso(p, dt):
         return
     armas = [a for a in AJ.lista("policia_rebelde_armas") if a in p.armas_d and p.armas_d[a].get("tipo") == "fuego"]
     candidatos = [q for q in p.personas if q.tipo == "policia" and not q.muerto and not getattr(q, "_tr_rebelde_id", None)
+                  and not getattr(q, "policia_pacifico", False)
                   and getattr(q, "po_id", None) is None and q.tag is None and not getattr(q, "deportivo", False)
                   and not getattr(q, "inofensivo", False)]
     if not armas or not candidatos:

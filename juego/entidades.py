@@ -13,6 +13,7 @@ from .presente_pausa import EstadoPresente
 from .estado_votar import EstadoVotar
 from .estado_bano import EstadoBano
 from .estado_muelle import EstadoMuelle
+from .estado_flota import EstadoFlota
 from .estado_esquiva import EstadoEsquiva
 from .estado_gente_conocida import EstadoGenteConocida
 from .estado_carretera import EstadoCarretera, EstadoContrabando
@@ -324,6 +325,7 @@ class Jugador:
         self.t_ataque = 0.0
         self.propiedades = ["casa_abuela"]
         self.garajes = {}
+        self.flota_portatil = EstadoFlota()
         self.casetes = []
         self.visitados = []
         self.barrios_vistos = []

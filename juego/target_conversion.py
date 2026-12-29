@@ -25,7 +25,7 @@ def valido(p, o):
         return o in _personas(p) and o.tipo != "jugador" and not o.muerto and o.salud > 0 and not N.oculto(p, o)
     if isinstance(o, Vehiculo):
         return (o in p.vehiculos and not o.muerto and o.salud > 0 and o is not p.j.veh
-                and not p.sis.rutinas_vehiculos.protegido(o))
+                and not getattr(o, "vehiculo_inventario", None) and not p.sis.rutinas_vehiculos.protegido(o))
     if isinstance(o, Objeto):
         return o in p.objetos and not getattr(o, "recogido", False)
     return S.valido(p, o)
@@ -184,8 +184,10 @@ def _retirar_objeto_guardado(p, o):
 def convertir(p):
     if not VC.enabled(p) or p.transicion:
         return False, tr("Activa la conversión de vehículos en tu partida local.")
-    o = seleccionado(p)
-    if o is None:
+    o = solicitado(p)
+    if getattr(o, "vehiculo_inventario", None):
+        return False, p.motivo_ajeno(o)
+    if not valido(p, o):
         return False, tr("No tienes un objetivo real disponible elegido con Q, Tabulador o B.")
     if isinstance(o, Vehiculo):
         return VC.convert_target(p, o)

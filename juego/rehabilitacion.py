@@ -118,6 +118,8 @@ def candidato(p):
 
 
 def motivo_reciclaje(p, l, v):
+    if getattr(v, "vehiculo_inventario", None):
+        return p.motivo_ajeno(v)
     if not restaurado(p, l) or not ficha(l)["reciclaje"] or not _aqui(p, l):
         return tr("Lleva el vehículo a tu fábrica restaurada.")
     if v is None or v not in p.vehiculos or v.muerto or getattr(v, "reciclado", False):

@@ -22,6 +22,7 @@ secciones encuentros y horarios_locales; adultos.json, las actividades).
 """
 from . import premisas_identidad as PI
 from . import contenido, foro_183c, llevar_conocido, nucleo_agenda as NA, nucleo_estado as NE
+from . import acceso_propietarios
 from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
@@ -217,7 +218,7 @@ def local_abierto(p, l, *, cliente=False):
     origen = PI.origen(p, l)
     if origen is None:
         return False, tr("Esta puerta ya no está disponible.")
-    if modo(p) != "todo" or (not cliente and (origen.id in p.j.propiedades or p.mision or p.trabajo)):
+    if modo(p) != "todo" or (not cliente and (origen.id in p.j.propiedades or p.mision or p.trabajo or acceso_propietarios.permite(p, l))):
         return True, ""
     h = horario_local(p, l)
     if h is None:

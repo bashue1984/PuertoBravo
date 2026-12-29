@@ -12,6 +12,7 @@ import pygame
 from .edificios import es_edificio
 from .entidades import Objeto, Persona
 from .i18n import tr
+from .iglesias import hora_dicha
 from .menus import Menu, Opcion
 from . import necesidades_npc as N
 from . import movilidad_personal, epocas, identidad_prision
@@ -24,7 +25,7 @@ from . import denuncias_npc
 from . import vigilancia_bugs
 from . import misiones_seguimiento
 from . import justicia_npc, posesion_estado as PE, control_recinto as CR, control_actor as CA
-from . import movimiento_modos as MM, acceso_vehiculo as AV, paseo_recinto as PR
+from . import movimiento_modos as MM, acceso_vehiculo as AV, paseo_recinto as PR, radar_recinto as RR
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
@@ -49,7 +50,6 @@ def permitido(p, l):
 def motivo_puerta(p, l):
     """Horarios y precintos nativos que se comprueban dentro de sus propios menús."""
     from .encuentros import dia_semana
-    from .iglesias import hora_dicha
     if iglesias.es_suyo(p, l):
         ig, cg = iglesias.templo(l), iglesias.congregacion(l)
         if ig is not None and not p.igl_abierta(ig):
@@ -314,6 +314,7 @@ class Escena:
         self.rodeos_perseguidores = {}
         self.objetos, self.explosiones, self.fuegos = [], [], []
         self.objetivo = self.destino = None
+        self._eleccion, self._radar, self._indice = None, [], -1
         self.paseo = PR.Paseo(self)
         self.proyectiles = {}
         self.reflejos = []
@@ -437,7 +438,8 @@ class Escena:
             return False
         p, j = self.p, self.p.j
         campos = ("mundo", "personas", "vehiculos", "oy_rumbo", "objetos", "explosiones", "vc_fuegos", "vc_bomberos",
-                  "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
+                  "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior",
+                  "_seleccion_explicita", "radar_lista", "radar_idx", "gps_cancelado")
         anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
         presentes = self.gente + [q for q in self.visitantes if q not in self.gente]
         presentes.extend(q for q in self.perseguidores if not getattr(q, "desaparecido", False))
@@ -449,7 +451,8 @@ class Escena:
         p.mundo, p.personas, p.vehiculos = self.mundo, presentes, [v] if v else []
         p.objetos, p.explosiones, p.vc_fuegos = self.objetos, self.explosiones, self.fuegos
         p.objetivo, p.vc_bomberos, p.cubierto = self.objetivo, None, None
-        p.gps, p.paseo_auto, p.forzando = None, False, None
+        p.gps, p.paseo_auto, p.forzando, p.gps_cancelado = None, False, None, None
+        p._seleccion_explicita, p.radar_lista, p.radar_idx = self._eleccion, self._radar, self._indice
         p._tr_arrojados_objetivos = self.proyectiles
         p.reflejos = self.reflejos
         p._necesidades_mapa_exterior = self.l.mapa
@@ -488,6 +491,8 @@ class Escena:
         self.objetos, self.explosiones, self.fuegos = p.objetos, p.explosiones, p.vc_fuegos
         self.objetivo, self.proyectiles = p.objetivo, p._tr_arrojados_objetivos
         self.reflejos = p.reflejos
+        self._eleccion = getattr(p, "_seleccion_explicita", None)
+        self._radar, self._indice = p.radar_lista, p.radar_idx
         for q, campos in cuerpos.items():
             self.posiciones[q] = q.x, q.y
             for k, valor in campos.items():
@@ -518,6 +523,7 @@ class Escena:
             self.destino = None
         stop_audio(self.p)
         self.restaurar()
+        self._eleccion, self._radar, self._indice = None, [], -1
         self.p.sis.interiores_fisicos.cerrado(self)
         # La escena puede reutilizarse. Los caídos no viajan con la siguiente oleada.
         self._situar_perseguidores([])
@@ -540,6 +546,17 @@ class Escena:
 
     def paso_permitido(self, y):
         return True
+
+    def objetivo_radar(self):
+        return RR.objetivo(self)
+
+    def elegir_punto(self, z):
+        """Una elección en la guía tiene prioridad sobre el cursor del radar."""
+        self.paseo.detener()
+        self.destino = z
+        self._radar, self._indice = [], -1
+        if (self._eleccion or {}).get("origen") == "tab":
+            self._eleccion = self.objetivo = None
 
     def cancelar_destino(self):
         self.paseo.detener()
@@ -568,6 +585,9 @@ class Escena:
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
             return
+        if k == pygame.K_TAB:
+            with self.contexto():
+                return RR.recorrer(self, -1 if getattr(ev, "mod", 0) & pygame.KMOD_SHIFT else 1)
         if PR.tecla(self, ev):
             return
         if self.control.vehiculo() is not None:
@@ -580,25 +600,26 @@ class Escena:
                 return
             if k == pygame.K_F1 and self.plano is not None:
                 AV.ayuda(self)
-                self.app.decir(PR.ayuda())
+                self.app.decir(RR.ayuda() + " " + PR.ayuda())
                 return
             if k in (pygame.K_a, pygame.K_d, pygame.K_x, pygame.K_s):
                 return  # La visita nunca pone en marcha el motor ni cambia el modo de vuelo.
         if p.sis.interiores_fisicos.tecla(self, ev):
-            if k == pygame.K_F1 and PR.vigente(self):
-                self.app.decir(PR.ayuda())
+            if k == pygame.K_F1:
+                self.app.decir(RR.ayuda() + (" " + PR.ayuda() if PR.vigente(self) else ""))
             return
         if k == pygame.K_ESCAPE:
             self.app.cerrar(self)
             return
         if k == pygame.K_F1:
             self.app.decir(tr("Las flechas mueven a pie dentro de las paredes. Q fija un objetivo; Mayúsculas Q abre las categorías con su truco local activo y, si no, incluye civiles. Espacio ataca a pie y Control desde el vehículo. I abre todas tus pertenencias; M abre el móvil y los micrófonos de esta escena; J permite conversar con las personas presentes; E conserva las reglas normales del atraco. Intro recoge un objeto cercano. El tiempo del mundo afecta a los NPC; tus armas mantienen su tiempo. Escape vuelve al edificio. La calle y sus proyectiles esperan fuera."), True)
+            self.app.decir(RR.ayuda())
             self.app.decir(tr("H ríe y P grita a pie. Mayúsculas H conserva la rendición. En un vehículo, usa las acciones de voz de Mis vehículos."))
             return
         permitidas = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_LSHIFT,
                       pygame.K_RSHIFT, pygame.K_SPACE, pygame.K_LCTRL, pygame.K_RCTRL, pygame.K_q,
                       pygame.K_e, pygame.K_i, pygame.K_j, pygame.K_m, pygame.K_r, pygame.K_v, pygame.K_t, pygame.K_c,
-                      pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_h, pygame.K_p, pygame.K_BACKSPACE, pygame.K_TAB,
+                      pygame.K_o, pygame.K_x, pygame.K_z, pygame.K_h, pygame.K_p, pygame.K_BACKSPACE,
                       pygame.K_COMMA, pygame.K_HOME, pygame.K_F3, pygame.K_F7, pygame.K_F8,
                       pygame.K_PAGEUP, pygame.K_PAGEDOWN, pygame.K_PERIOD,
                       pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_RETURN, pygame.K_KP_ENTER}
@@ -609,6 +630,12 @@ class Escena:
         if k not in permitidas:
             return
         with self.contexto():
+            if k == pygame.K_j and not ev.mod & pygame.KMOD_SHIFT and not p.j.veh:
+                elegido, q = self.objetivo_radar()
+                if elegido and q is None:
+                    return p.decir(tr("Para hablar, elige una persona con Tabulador."), True)
+                if elegido and p.persona_para_hablar() is not q:
+                    return p.decir(tr("Acércate a la persona elegida para hablar."), True)
             if k in (pygame.K_RETURN, pygame.K_KP_ENTER) and PE.activa(p):
                 p.sis.posesion.tecla(ev)
             elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):

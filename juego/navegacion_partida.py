@@ -2,11 +2,19 @@
 import math
 
 from . import traje_sigilo_estado as TS
-from . import mundo as M, seleccion_robo, epocas, mision_al_entrar
+from . import mundo as M, seleccion_robo, epocas, mision_al_entrar, policia_personal
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
 
 PASEO_MARGEN_VIA = M.CALZADA - 1.6 + 0.2       # toda la calzada por la que va la vía: se espera en la acera
+
+
+def _vehiculo_radar(v):
+    nombre = policia_personal.nombre(v, v.nombre)
+    if v.ia == "policia":
+        return nombre if nombre != v.nombre else nombre + tr(", policía")
+    return nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else
+                     tr(", en marcha") if v.ia or v.tag == "vuelo_visitante" else tr(", vehículo parado"))
 
 
 def _radar_construir(self):
@@ -22,7 +30,7 @@ def _radar_construir(self):
     if f in ("todo", "lugares"):
         lista += [(l.nombre, l.x, l.y, l) for l in self.mundo.lugares.values() if math.hypot(l.x - x, l.y - y) <= 110]
     if f in ("todo", "vehiculos"):
-        lista += [(v.nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else tr(", policía") if v.ia == "policia" else tr(", en marcha") if v.ia else tr(", vehículo parado")), v.x, v.y, v)
+        lista += [(_vehiculo_radar(v), v.x, v.y, v)
                   for v in self.vehiculos if v is not self.j.veh and not v.muerto and v.dist(x, y) <= 70 * k]
     if f in ("todo", "personas"):
         lista += [(_opis_radar(p) + (tr(", herido en el suelo") if getattr(p, "atrop_suelo", 0.0) > 0 else tr(", cadáver") if p.muerto else tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if p.dist(x, y) <= self.sis.sucesos_volante.alcance(p, 60 * k) and not TS.activo(self, p) and (not p.muerto or getattr(p, "queda", False))]
@@ -35,11 +43,16 @@ def _radar_construir(self):
     return lista
 
 def radar(self, delta):
-    x, y = self.pos()
     if self.mision:
         self.mision["radar_usado"] = True                    # hay ejercicios de tutorial que piden haberlo usado
+    recorrer_radar(self, delta, self._radar_construir())
+
+
+def recorrer_radar(self, delta, filas, inicial=None):
+    """La calle y los recintos comparten cursor, selección explícita, sonido y anuncio."""
+    x, y = self.pos()
     actual = self.radar_lista[self.radar_idx][3] if 0 <= self.radar_idx < len(self.radar_lista) else None
-    self.radar_lista = self._radar_construir()
+    self.radar_lista = filas
     if not self.radar_lista:
         seleccion_robo.anotar(self, None, "tab")
         self.radar_idx = -1
@@ -48,7 +61,8 @@ def radar(self, delta):
         return
     idx = next((k for k, e in enumerate(self.radar_lista) if e[3] is actual), None)
     if idx is None:
-        idx = 0 if delta > 0 else len(self.radar_lista) - 1
+        extremo = 0 if delta > 0 else len(self.radar_lista) - 1
+        idx = next((k for k, e in enumerate(filas) if e[3] is inicial), extremo) if inicial is not None else extremo
     else:
         idx = (idx + delta) % len(self.radar_lista)
     self.radar_idx = idx
@@ -59,6 +73,8 @@ def radar(self, delta):
         f = min(d, 18) / d
         self.son(getattr(cosa, "sonido_radar", "radar"), xy=(x + (ex - x) * f, y + (ey - y) * f), ref=6, maxd=60, cat="interfaz")
     self.decir(tr('{situar}. {v} de {len}.').format(situar=(self.situar(ex, ey, nom)), v=(idx + 1), len=(len(self.radar_lista))), True)
+    return cosa
+
 
 def baliza_radar(self):
     if not (0 <= self.radar_idx < len(self.radar_lista)):
@@ -66,11 +82,18 @@ def baliza_radar(self):
         self.decir(tr("Primero elige algo con el radar, pulsando Tabulador."), True)
         return
     nom, ex, ey, obj = self.radar_lista[self.radar_idx]
+    if isinstance(obj, Vehiculo):
+        # La dotación pudo bajar o embarcar entre Tab y B.
+        nom, ex, ey = _vehiculo_radar(obj), obj.x, obj.y
     seleccion_robo.anotar(self, obj, "b")
     sigue = obj if isinstance(obj, (Vehiculo, Persona)) else None
     # Si ya ibas a algún sitio, esto es un desvío: el destino de antes se guarda y vuelve solo al acabar con esto.
-    self.fijar_gps(ex, ey, nom, sigue=sigue, desvio=True, cosa=obj)
+    marca = self.fijar_gps(ex, ey, nom, sigue=sigue, desvio=True, cosa=obj)
+    if marca and isinstance(obj, Vehiculo):
+        marca["vehiculo_radar"] = True
     antes = (self.gps or {}).get("anterior")
+    if antes is None and isinstance(obj, Vehiculo) and policia_personal.con_agentes(obj):
+        self.decir(nom, True)
     if antes is not None:
         como = tr("Al subir a él") if isinstance(obj, Vehiculo) else tr("Al llegar a su lado") if isinstance(obj, Persona) else tr("Al llegar")
         self.decir(tr('Desvío a {nom}. {como}, el GPS vuelve a {nombre}. Con Mayúsculas G cancelas el desvío y vuelves a lo que llevabas.').format(nom=(nom), como=(como), nombre=(antes['nombre'])))
@@ -339,6 +362,8 @@ def _linea_libre(self, x0, y0, x1, y1):
 
 def _instruccion(self):
     g = self.gps
+    if g.get("vehiculo_radar") and isinstance(g.get("sigue"), Vehiculo):
+        g["nombre"] = _vehiculo_radar(g["sigue"])
     ruta = g["ruta"]
     x, y = self.pos()
     v = self.j.veh
@@ -608,7 +633,7 @@ def paseo_espera_trafico(self, nx, ny):
 def _opis_radar(p):
     """Jak radar nazywa osobę: przechodnia opisuje płcią, wiekiem i zawodem; resztę zostawia jak była."""
     if not _pl() or p.tipo != "civil" or p.hostil or getattr(p, "tag", None) or p.nombre not in ("Peatón", "Przechodzień"):
-        return p.nombre
+        return policia_personal.nombre(p, p.nombre)
     try:
         from .charla import ficha
         f = ficha(p)

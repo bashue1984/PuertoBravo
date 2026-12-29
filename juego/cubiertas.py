@@ -43,6 +43,7 @@ class Plano:
 
     def __init__(self, zonas):
         self.zonas = zonas
+        self.puntos = [dict(id=k, nombre=n, x=x, y=y) for k, (n, x, y) in zonas.items()]
         self.limite = 12 if len(zonas) > 4 else 9
 
     def transitable(self, x, y):
@@ -253,7 +254,7 @@ class Cubierta(CI.Escena):
                 self.app.cerrar(self)
             return
         if k == pygame.K_F1:
-            return self.app.decir(self.ayuda(), True)
+            return self.app.decir(self.ayuda() + " " + CI.RR.ayuda(), True)
         if k == pygame.K_l:
             return self.lista()
         if k in MM.FLECHAS and self.sentado:
@@ -277,11 +278,13 @@ class Cubierta(CI.Escena):
                 return
             nombre, x, y = self.zonas[clave]
             self.sentado = self.tipo == "asiento"
+            self.elegir_punto(None)
             self.xy, self._zona = (x, y), clave
             self.app.decir(nombre + ". " + self.descripcion(clave), True)
 
         ops = [Opcion(tr("{zona}, a {m} metros").format(zona=z[0], m=round(math.dist(self.xy, z[1:]))),
                       lambda k=k: ir(k), ayuda=self.descripcion(k)) for k, z in self.zonas.items()]
+        elegida = next((op for z, op in zip(self.mundo.plano.puntos, ops) if z is self.destino), None)
         if self.encargo and (k := self.encargo.zona()) in self.zonas:
             ops.insert(0, Opcion(self.encargo.aviso(), lambda: ir(k), ayuda=self.descripcion(k)))
         if not self.terminal:
@@ -289,6 +292,8 @@ class Cubierta(CI.Escena):
         if self.salvamento:
             ops += self.salvamento.opciones(self, lambda: menu)
         menu = Menu(self.app, self.l.nombre, ops)
+        if elegida is not None:
+            menu.i = ops.index(elegida)
         self.app.abrir(menu)
 
     def descripcion(self, k):

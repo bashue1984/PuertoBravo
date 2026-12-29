@@ -13,15 +13,16 @@ import pygame
 
 from . import justicia as J
 from .justicia import AJ, dias_txt, euros_txt, hueco, lista_txt
-from .menus import Dialogo, Menu, Opcion
+from .menus import Dialogo, Menu, Opcion, ampliar_menu
 from .menus_iglesia import Ceremonia
+from .iglesias import hora_dicha
 from . import ayuda as A
 from . import menus_juego as mj
 from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
-from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos
-from . import espera_prision, servicios_calle
+from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos, trato_universal
+from . import espera_prision, servicios_calle, economato, locutorio
 
 
 class Escena(Ceremonia):
@@ -295,6 +296,11 @@ def ingreso(p):
     if incidente:
         e.dice(_seg("medio"), tr("el ingreso"), incidente)
     e.final = lambda: _estado_preso_txt(p)
+    if getattr(p, "_prision_ingresando", False) and j.infancia.datos.get("inicio_prision"):
+        # Se ha tramitado el ingreso y el reencuentro. El plan abre directamente el recinto.
+        p.son("cancela_prision")
+        p.decir(tr("Ingreso en la Prisión de Monteferro"), True)
+        return
     p.app.abrir(e)
 
 
@@ -361,7 +367,9 @@ def opciones_personales(p, menu):
     def pulsar(k, mod=0):
         menu().tecla(pygame.event.Event(pygame.KEYDOWN, key=k, mod=mod, unicode="", nueva_pulsacion=True))
 
+    ingreso = p.jus_preso()
     return [
+        economato.opcion(p, ingreso, lambda: ingreso is p.jus_preso() and menu() in p.app.pila),
         Opcion(tr("Teléfono (M)"), lambda: pulsar(pygame.K_m), ayuda=ayuda_personal(p)),
         Opcion(tr("Abrir el ordenador portátil"), lambda: pulsar(pygame.K_m, pygame.KMOD_SHIFT),
                ayuda=tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado.")),
@@ -451,7 +459,6 @@ def _abre_txt(p, que):
     a = p.jus_abierto(que)
     if a is None:
         return tr(": ahora")
-    from .iglesias import hora_dicha
     minuto, dias = a
     return tr(": abre a las {hora}").format(hora=hora_dicha(minuto)) + (tr(", mañana") if dias == 1 else tr(", el {dia}").format(dia=p.fecha_txt(p.dia + dias)) if dias > 1 else "")
 
@@ -477,7 +484,6 @@ def _esperar(p, que, nombre, accion):
     a = p.jus_abierto(que)
     if a is None:
         return True
-    from .iglesias import hora_dicha
     minuto, dias = a
     p.decir(tr("{que} está cerrado.").format(que=nombre) + " " + AJ.frase("frases_esperar", hora=hora_dicha(minuto)))
     if espera_prision.disponible(p):
@@ -901,12 +907,13 @@ def visitas(p):
     if _aislado(p):
         return
     preso = IP.actividad(p)
-    if not preso or not _esperar(p, "visitas", tr("El locutorio"), visitas):
+    if not preso or locutorio.abrir(p) or not _esperar(p, "visitas", tr("El locutorio"), visitas):
         return
     if int(preso.get("visita", -1)) == p.dia:
         return p.decir(tr("Hoy ya has bajado al locutorio. Las visitas, el próximo día de visita."), True)
     preso["visita"] = p.dia
-    vienen = quien_visita(p)
+    vienen = locutorio.preparar(p, quien_visita(p))
+    presentes = []
     e = Escena(p, tr("El locutorio"))
     e.frase(0.5, tr("el locutorio"), "frases_visita_entrada", son="locutorio")
     if not vienen:
@@ -914,6 +921,10 @@ def visitas(p):
         e.al_acabar = lambda: p.cambiar_animo(-3)
     for tipo, nombre, ref in vienen:
         def visita(tipo=tipo, nombre=nombre, ref=ref):
+            if IP.actividad(p) is not preso:
+                return
+            presentes.append((tipo, nombre, ref))
+            p.j.stats["visitas_carcel"] = p.j.stats.get("visitas_carcel", 0) + 1
             if tipo == "familia":
                 e.decir(hueco(random.choice(ref["frases"])) if ref["frases"] else AJ.frase("frases_visita_familia", n=nombre))
             else:
@@ -936,11 +947,14 @@ def visitas(p):
         e.paso(_seg("medio"), tr("la visita"), visita)
         if tipo == "familia" and AJ.entero("visita_dinero"):
             e.frase(_seg("corto"), tr("la visita"), "frases_visita_dinero", euros=euros_txt(AJ.entero("visita_dinero")))
-    if vienen:
-        p.j.stats["visitas_carcel"] = p.j.stats.get("visitas_carcel", 0) + len(vienen)
 
     def fin():
-        p.pasar_horas(1)
+        if IP.actividad(p) is not preso:
+            return
+        if presentes and p.dia == preso["visita"] and locutorio.empezar(p, preso, presentes):
+            return
+        if not presentes:
+            p.pasar_horas(1)
         _tras(p)
     e.al_acabar = (lambda f=e.al_acabar: ((f() if f else None), fin()))
     e.al_salir = fin
@@ -1139,6 +1153,7 @@ def menu_juzgado(p, l):
         return lista
     m = Menu(app, tr("{nombre}: los juzgados").format(nombre=l.nombre), ops)
     app.abrir(m)
+    ampliar_menu(m, "trato_universal", lambda: trato_universal.opciones_lugar(p, l, m, juzgado=True))
     return m
 
 

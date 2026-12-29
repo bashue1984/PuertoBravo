@@ -7,6 +7,7 @@ se juegan están en faenas.py.
 """
 from . import estres_personas as EP
 from .i18n import tr
+from . import acceso_propietarios
 from . import pasaje
 import pygame
 import random
@@ -200,7 +201,7 @@ def menu_parcela(p, l, campo):
         app.abrir(ms)
 
     def labrar():
-        mot = p.tm_motivo()
+        mot = p.tm_motivo(lugar=l)
         if mot:
             return _no(p, mot)
         if p.lluvia:
@@ -277,7 +278,7 @@ def opciones_ferry(p, l, refrescar=None):
 
         def billete(linea=linea, sentido=sentido, h=None, falta=0.0):
             def f():
-                if p.j.estrellas:
+                if p.j.estrellas and not acceso_propietarios.permite(p, l):
                     return _no(p, tr("En el control de embarque hay un agente mirando una foto tuya. Hoy no viajas."))
                 if p.j.veh and not p.truco_en_vehiculo_al_sitio():
                     return _no(p, tr("Bájate del vehículo: el ferry de las islas solo lleva pasaje."))
@@ -295,7 +296,7 @@ def opciones_ferry(p, l, refrescar=None):
 
         def trabajar(linea=linea, sentido=sentido, h=None, falta=0.0, patron=False):
             def f():
-                mot = p.tm_motivo() or (p.ferry_licencia_motivo(linea) if patron else "")
+                mot = p.tm_motivo(lugar=l) or (p.ferry_licencia_motivo(linea) if patron else "")
                 if mot:
                     return _no(p, mot)
                 if falta > AJ("ferry_espera_max") * 60:

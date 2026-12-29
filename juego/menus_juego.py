@@ -41,6 +41,8 @@ def principal(app):
             *enlace_personaje.opcion_inicio(app),
             Opcion(tr("Nueva partida desde el nacimiento"), lambda: menus_infancia.elegir(app),
                    ayuda=tr("Empieza con una familia que te cuida, vive la escuela y llega después a la historia de adulto.")),
+            Opcion(tr("Nueva partida en prisión"), lambda: menus_infancia.elegir(app, prision=True),
+                   ayuda=tr("Planifica tu infancia desde el nacimiento. Terminar turno te lleva a la prisión a los 18 años, con la condena completa por jugar.")),
             Opcion(tr("Cargar partida"), lambda: menu_cargar(app), ayuda=tr("Elige una de tus partidas guardadas: cada ranura es una partida, y debajo están las copias anteriores de cada una. Intro en una partida la carga o le pone una nota, la copia, la exporta o la borra; al final, importar una partida de un archivo.")),
             Opcion(tr("Nueva partida conservando lo ganado"), lambda: partida_mas(app),
                    ayuda=tr("Empiezas la historia desde el principio, pero con el dinero, las armas, las habilidades, las casas, los vehículos y los barcos de una partida guardada. "

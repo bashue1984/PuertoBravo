@@ -5,7 +5,7 @@ import uuid
 
 from . import nucleo_estado as NE, ciclo_vida as C, ciclo_epocas as CE
 from . import necesidades_npc as N, espiritu as E, posesion_estado as PE
-from . import sucesion_laboral as SL
+from . import sucesion_laboral as SL, familia_origen
 from .i18n import tr
 from .menus import Opcion
 
@@ -177,6 +177,8 @@ def _resolver(p, q):
 
 
 def _cambio(p, r, recibo, forma):
+    if r.get("familia") or r["id"] == "locutorio:encarna":
+        familia_origen.actualizar_trato(p)
     r["generacion_forma"] = max(0, int(_num(r.get("generacion_forma")))) + 1
     p.eventos.emitir("nucleo_espiritu_cambia", miembro=r["id"], cuerpo=r["cuerpo"],
                      recibo=recibo, forma=forma)
@@ -328,6 +330,6 @@ def opciones(p, q, valida=lambda: True):
         return reencarnar(p, q) if vigente() else False
     if NE.espiritual(p, q):
         return [Opcion(tr("Pedir al miembro que se reencarne"), reencarnar_ahora,
-                       ayuda=tr("Conserva su identidad, lealtad y pertenencias en un cuerpo adulto nuevo, sin crear un doble."))]
+                       ayuda=tr("Conserva sus poderes, recuerdos, afecto y matrimonio en el cuerpo nuevo. Sus padres siguen siendo la Diosa Madre y Dios Padre."))]
     return [Opcion(tr("Pedir al miembro que vuelva al espíritu"), entrar_ahora,
                    ayuda=tr("Continúa actuando por sí mismo, con sus pertenencias y sin sufrir una muerte física."))]

@@ -71,7 +71,7 @@ def crear(carpeta, sonidos, ocultas):
     with sin_dispositivos():
         from juego import app, audio, audio_al, menus_actualizar, acustica, testamento_archivo
     from juego.config import Config
-    from juego.menus import Menu
+    from juego.menus import Menu, Opcion
     from juego.i18n import tr
     escritorio = {tr(t) for t in ocultas}
     prefijo_idioma = tr("Idioma: {nombre}").partition("{nombre}")[0]
@@ -119,6 +119,12 @@ def crear(carpeta, sonidos, ocultas):
                         pantalla._fuente = lambda: [o for o in fuente() if visible(o)]
                     else:
                         pantalla._fuente = [o for o in fuente if visible(o)]
+                # El menú principal de Opciones expone su registro. Reutilizar
+                # la biblioteca del acceso rápido y conservar la fuente al refrescar.
+                if biblioteca.fichas and getattr(pantalla, "registro", None) is not None:
+                    sonido = Opcion(movil_idioma.t("Game audio"), lambda: biblioteca.menu(self))
+                    secciones = pantalla._fuente
+                    pantalla._fuente = lambda: [sonido, *(secciones() if callable(secciones) else secciones)]
             super().abrir(pantalla)
 
         def decir(self, texto, interrumpir=False, guardar=True, entero=None, prioridad="normal"):

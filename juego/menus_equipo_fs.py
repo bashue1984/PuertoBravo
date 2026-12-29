@@ -3,6 +3,7 @@ from . import equipo_frente as E, infancia_pertenencias, trucos_armas
 from .datos_equipo_fs import ARMAS, CLASES, VEHICULOS
 from .i18n import tr
 from .menus import Menu, Opcion
+from .caja_articulos import CajaArticulos
 
 
 def opcion(p, **opciones):
@@ -115,6 +116,26 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
             filas = paginas
         app.abrir(Menu(app, titulo, filas))
 
+    def catalogo(titulo, claves):
+        if not vigente():
+            return
+
+        def filas():
+            caja = CajaArticulos(p, lambda: menu)
+            ops = [caja.arma(Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k), ayuda=armas[k]["desc"]),
+                             armas[k], factor, precio, permiso=vigente) for k in claves]
+            if len(ops) > 28:
+                grupos = []
+                for i in range(0, len(ops), 24):
+                    parte = claves[i:i + 24]
+                    nombre = str(i + 1) + " – " + str(i + len(parte)) + ". " + ops[i].texto
+                    grupos.append(Opcion(nombre, lambda parte=parte: catalogo(titulo, parte)))
+                ops = grupos
+            return ops + caja.cierre()
+
+        menu = Menu(app, titulo, filas)
+        app.abrir(menu)
+
     def grupo(titulo, filas):
         if filas:
             ops.append(Opcion(titulo, lambda: lista(titulo, filas)))
@@ -137,6 +158,10 @@ def abrir(p, al_elegir=None, comprar=None, factor=1., precio=None, truco=False):
         grupo(tr("Armamento de este vehículo"), [Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k))
               for k in j.veh.modelo.get("armas_fs", ()) if k in armas])
     for tipo, titulo in (("fuego", tr("Armas de fuego")), ("explosivo", tr("Explosivos")), ("cuerpo", tr("Cuerpo a cuerpo"))):
-        grupo(titulo, [Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k), ayuda=a["desc"])
-                       for k, a in armas.items() if a["tipo"] == tipo])
+        claves = [k for k, a in armas.items() if a["tipo"] == tipo]
+        if comprar and claves:
+            ops.append(Opcion(titulo, lambda titulo=titulo, claves=claves: catalogo(titulo, claves)))
+        else:
+            grupo(titulo, [Opcion(lambda k=k: etiqueta(k), lambda k=k: elegir(k), ayuda=armas[k]["desc"])
+                           for k in claves])
     lista(tr("Equipo de Frente Sonoro"), ops)

@@ -30,7 +30,7 @@ def _subir(f, campo):
     return n
 
 
-def en_visita(p, obtener_menu, l, nombre, vigente, subir):
+def en_visita(p, obtener_menu, l, nombre, vigente, subir, *, hijo=None):
     """Un anfitrión con ficha propia en su edificio, sin crear un peatón ficticio."""
     jugador, mundo = p.j, p.mundo
 
@@ -40,7 +40,13 @@ def en_visita(p, obtener_menu, l, nombre, vigente, subir):
                 and p.lugares.get(l.id) is l and l.mapa == mundo.id
                 and math.dist(p.pos(), (l.x, l.y)) <= acceso_vehiculo.radio(p, l, 16) and vigente())
 
-    return _opciones(p, obtener_menu, nombre, disponible, lambda comer: subir())
+    ident = "hogar:hijo:" + str(hijo["id"]) if hijo is not None else "visita:marli"
+
+    def invitar():
+        return p.sis.nucleo.agregar_anfitrion(ident, nombre, hijo)
+
+    return _opciones(p, obtener_menu, nombre, disponible, lambda comer: subir(),
+                     invitar, lambda: nucleo_estado.miembro(p, ident))
 
 
 def presentes(p):
@@ -77,7 +83,7 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
     jugador, mio = p.j, p.j.veh
     escena = getattr(p, "_combate_interior", None)
     mundo = escena.mundo if escena else p.mundo
-    veh = next((v for v in p.vehiculos if q in HV._ocupantes(v)), None) if not escena else None
+    en_vehiculo = HV.contexto(p, q)
     viaja = mio and not escena and q.tipo == "aliado" and q in foro_183c.aliados_contigo(p)
     familiar = getattr(p, "_familia_actores", {}).get(q)
     cuerpo = getattr(q, "ciclo_vida", None)
@@ -122,12 +128,11 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
             return False
         if visita:
             return visita()
+        if en_vehiculo is not None:
+            return True  # La plaza, la ventanilla y el alcance se comprobaron antes de entrar al recinto.
         if viaja:
-            return (q in foro_183c.aliados_contigo(p) and veh in (None, mio) and mio in p.vehiculos
+            return (q in foro_183c.aliados_contigo(p) and mio in p.vehiculos
                     and HV._alcance(p, mio) is not None and not necesidades_npc.oculto(p, q))
-        if veh:
-            return (veh in p.vehiculos and q in HV._ocupantes(veh) and HV._disponible(p, q, veh)
-                    and HV._alcance(p, veh) is not None and not HV._cerrada(p, veh))
         if mio and not escena and (not ventanillas.bajadas(mio) or ventanillas._kmh(mio) > ventanillas.AJ("hablar_kmh")):
             return False
         return (q in p.personas and not necesidades_npc.oculto(p, q) and not getattr(q, "veh", None)
@@ -135,8 +140,10 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
                 and all(q not in HV._ocupantes(v) for v in p.vehiculos))
 
     def disponible():
-        if (p.j is not jugador or p.j.veh is not mio or not nucleo_estado.local(p) or p.transicion
+        if (p.j is not jugador or not escena and p.j.veh is not mio or not nucleo_estado.local(p) or p.transicion
                 or p.j.salud <= 0 or getattr(p, "_combate_interior", None) is not escena):
+            return False
+        if en_vehiculo is not None and not en_vehiculo():
             return False
         if escena is None:
             return cerca()
@@ -171,7 +178,17 @@ def con_persona(p, obtener_menu, q, *, nombre=None, visita=None, vigente=None, c
         # No se fabrica una ficha adulta para un menor ni para un actor especial.
         return _subir(ciclo_vida.cuerpo(p, q), "confianza")
 
-    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar)
+    def invitar():
+        # La comprobación y el alta ven a la persona de esta sala, no a un homónimo de la calle.
+        if escena:
+            with escena.contexto():
+                return p.sis.nucleo.agregar(q)
+        return p.sis.nucleo.agregar(q)
+
+    def miembro():
+        return nucleo_estado.miembro(p, q) or (pid and nucleo_estado.contacto(p, pid))
+
+    return _opciones(p, obtener_menu, nombre or q.nombre, disponible, mejorar, invitar, miembro)
 
 
 def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
@@ -212,10 +229,14 @@ def opciones(p, obtener_menu, nombre, *, ident=None, pers=None, vigente=None):
                 _aliviar(p, q, comer)
         return _afinidad(p, pid)
 
-    return _opciones(p, obtener_menu, nombre, disponible, mejorar)
+    if ident is not None:
+        # Los menús del módulo gestionan el cambio de banda y las obligaciones del puesto.
+        return _opciones(p, obtener_menu, nombre, disponible, mejorar)
+    return _opciones(p, obtener_menu, nombre, disponible, mejorar,
+                     lambda: p.sis.nucleo.agregar_social(pid), lambda: nucleo_estado.contacto(p, pid))
 
 
-def _opciones(p, obtener_menu, nombre, disponible, mejorar):
+def _opciones(p, obtener_menu, nombre, disponible, mejorar, invitar=None, miembro=None, *, hasta=None):
     jugador = p.j
 
     def compartir(comer):
@@ -230,7 +251,7 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar):
         texto = tr("Compartes una comida con {nombre}.") if comer else tr("Pasas un rato con {nombre}.")
         texto = texto.format(nombre=nombre) + tr(" Afinidad {n} de 100.").format(n=afinidad)
         if not (p.truco("velocidad_mundo") and trucos_tiempo.porcentaje(p) == 0):
-            p.pasar_horas(.25)
+            p.pasar_horas(.25 if hasta is None else min(.25, max(0., hasta - p.reloj) / 60.))
         if p.j is jugador and p.app.pila and p.app.pila[-1] is menu:
             menu.refrescar(False)
             p.decir(texto, True)
@@ -238,5 +259,20 @@ def _opciones(p, obtener_menu, nombre, disponible, mejorar):
     if not disponible():
         return []
     ayuda = tr("Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.")
-    return [Opcion(tr("Comer con {nombre}").format(nombre=nombre), lambda: compartir(True), ayuda=ayuda),
-            Opcion(tr("Pasar tiempo con {nombre}").format(nombre=nombre), lambda: compartir(False), ayuda=ayuda)]
+    ops = [Opcion(tr("Comer con {nombre}").format(nombre=nombre), lambda: compartir(True), ayuda=ayuda),
+           Opcion(tr("Pasar tiempo con {nombre}").format(nombre=nombre), lambda: compartir(False), ayuda=ayuda)]
+
+    def solicitar():
+        menu = obtener_menu()
+        if not p.app.pila or p.app.pila[-1] is not menu or not disponible() or miembro():
+            return p.decir(tr("Esa persona no está disponible."), True)
+        if not invitar():
+            return p.decir(ayuda_nucleo, True)
+        p.son("afinidad_sube", cat="interfaz", vol=0.4)
+        menu.refrescar(False)
+        p.decir(tr("{nombre} se incorpora a tu núcleo leal.").format(nombre=nombre), True)
+
+    if invitar and not miembro():
+        ayuda_nucleo = tr("Invita a esta persona a tu núcleo leal al llegar a 100 de afinidad, cariño, amistad, confianza o lealtad. Conserva sus pertenencias.")
+        ops.append(Opcion(tr("Invitar al núcleo: {nombre}").format(nombre=nombre), solicitar, ayuda=ayuda_nucleo))
+    return ops

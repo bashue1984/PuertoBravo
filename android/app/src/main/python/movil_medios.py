@@ -285,5 +285,5 @@ class Biblioteca:
             for k in ("efectos", "nivel", "dialogo", "musica"):
                 ops.append(Opcion(t[k], lambda k=k: lista(k, t[k], [(n, str(n) + " " + texto("percent")) for n in range(0, 101, 10)])))
             return ops
-        principal = Menu(app, texto("Game audio"), filas, intro=texto("Changes save automatically. Back returns to the game."))
+        principal = Menu(app, texto("Game audio"), filas, intro=texto("Changes save automatically. Back returns to the previous screen."))
         app.abrir(principal)

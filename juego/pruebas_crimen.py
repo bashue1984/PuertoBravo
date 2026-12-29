@@ -189,6 +189,8 @@ class PruebasCrimen:
 
     def pc_motivo_quemar(self, pr):
         v = self.pc_coche(pr)
+        if getattr(v, "vehiculo_inventario", None):
+            return tr("el vehículo está protegido en tu inventario")
         if pr.get("hallada"):
             return tr("la policía ya se lo ha llevado")
         if v is None or self.mundo.id != pr.get("mapa"):

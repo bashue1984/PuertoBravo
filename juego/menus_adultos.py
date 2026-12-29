@@ -2,6 +2,7 @@
 from . import efectos_personales, pacifismo, vinculos_encuentros as VE, higiene_citas
 from . import calidad_laboratorio as CL
 from .i18n import tr
+from .caja_articulos import CajaArticulos
 from . import produccion_catalogo as PC
 import random
 
@@ -982,9 +983,17 @@ def club(p, l):
             app.decir(tr("Pase privado. Luces bajas, música lenta y un baile solo para ti, a un palmo y sin tocar. Sales con el pulso acelerado."), True)
 
     def tienda():
-        mt = Menu(app, lambda: tr('Tienda discreta del club. Tienes {dinero} euros').format(dinero=(j.dinero)),
-                  [Opcion((lambda a=a: tr('{nombre}: {precio} euros. Tienes {get}').format(nombre=(a['nombre']), precio=(a['precio']), get=(j.intimos.get(a['id'], 0)))), (lambda a=a: p.comprar_articulo(a)), ayuda=a["desc"]) for a in p.articulos_intimos()]
-                  + [Opcion(tr("Volver"), lambda: app.cerrar(mt))])
+        def opciones():
+            caja = CajaArticulos(p, lambda: mt)
+            ops = []
+            for a in p.articulos_intimos():
+                op = Opcion(lambda a=a: tr('{nombre}: {precio} euros. Tienes {get}').format(
+                    nombre=a['nombre'], precio=a['precio'], get=j.intimos.get(a['id'], 0)),
+                    lambda a=a: p.comprar_articulo(a), ayuda=a["desc"])
+                ops.append(caja.articulo(op, a))
+            return ops + caja.cierre()
+
+        mt = Menu(app, lambda: tr('Tienda discreta del club. Tienes {dinero} euros').format(dinero=j.dinero), opciones)
         app.abrir(mt)
     m = Menu(app, lambda: tr('{nombre}. Tienes {dinero} euros').format(nombre=(l.nombre), dinero=(j.dinero)), [
         Opcion(tr('Tomar una copa: {precio} euros').format(precio=(p.precio('club_copa', 15))), copa, ayuda=tr("Es alcohol: sube el ánimo, pero cada copa te hace caminar más torcido y apuntar peor.")),

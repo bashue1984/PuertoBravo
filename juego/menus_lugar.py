@@ -1,11 +1,12 @@
 """Entrar en un lugar: casas, tiendas, armerías, surtidores, comida, hospital, comisaría, talleres, desguaces, negocios, bares y casino.
 
 Sale de juego/menus_juego.py (issue 102, 1.8.5). menus_juego lo vuelve a importar: todo se llama como antes."""
-from . import afecto_cotidiano as AC
-from . import premisas_identidad as PI, menus_operacion_negocio as MON
+from . import afecto_cotidiano as AC, trato_universal
+from . import premisas_identidad as PI, menus_operacion_negocio as MON, negocio_legalidad as NL
 from . import contenido
 from . import estres_personas as EP
 from .i18n import tr
+from . import acceso_propietarios, oferta_propietario, recompra_encargado, citas_propietario
 from . import armas_epocas, ediciones_frente, menus_equipo_fs
 import random
 from . import mundo as M
@@ -32,7 +33,7 @@ from . import menus_taller
 from . import ciclo_vida, familia_cuidados, menus_cuidados_mayores
 from . import movilidad_personal
 from . import encuentros
-from . import trucos_justicia
+from . import trucos_justicia, policia_personal
 from . import placas_recuperadas
 from . import menus_lugares as ml
 from . import informatica_comunidad, menus_movil, portatil
@@ -80,6 +81,7 @@ from . import taxi_alquilado
 from . import gato_casa, heridas
 from . import vehiculos_electricos as EL
 from .formato import euros
+from .caja_articulos import CajaArticulos
 from . import bingo, menus_contrabando, venta_lugares, taxi_alquilado
 
 
@@ -102,7 +104,14 @@ def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
         ampliar_menu(menu, "bano", lambda: p.sis.bano.opciones_lugar(l))
     ampliar_menu(menu, "cuidados_mayores", lambda: menus_cuidados_mayores.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "patrimonio", lambda: p.sis.patrimonio.opciones_lugar(l, menu))
+    sede = NL.origen(p, l)
+    if sede is not None and menu.escapable and oferta_propietario.comercial(p, sede):
+        if sede.tipo != "negocio" or sede is not l:
+            ampliar_menu(menu, "comprar_titular", lambda: oferta_propietario.opciones(p, sede, menu))
+        ampliar_menu(menu, "citas_propietario", lambda: citas_propietario.opciones(p, sede, menu))
+        ampliar_menu(menu, "recompra_encargado", lambda: recompra_encargado.opciones(p, sede, menu))
     # Los turnos de las áreas ya los aporta oficios_jugados.extras, incluso al refrescar el menú.
+    ampliar_menu(menu, "trato_universal", lambda: trato_universal.opciones_lugar(p, l, menu))
     ampliar_menu(menu, "salud_social", lambda: p.sis.salud_social.opciones_lugar(l))
     ampliar_menu(menu, "produccion_sustancias", lambda: p.sis.produccion_sustancias.opciones_lugar(l))
     ampliar_menu(menu, "apoyos_movilidad", lambda: p.sis.apoyos_movilidad.opciones_lugar(l))
@@ -589,7 +598,7 @@ def _comprar_escaner(p):
     return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])) + (tr(". Ya lo tienes") if p.j.objetos.get("escaner") else ""), f, ayuda=o.get("desc", ""))
 
 
-def _comprar_objeto(p, ident):
+def _comprar_objeto(p, ident, caja=None):
     if ident == "chaleco":                                       # se lleva puesto (proteccion_piezas.py)
         return p.sis.proteccion.opcion_chaleco()
     o = next(x for x in p.datos["objetos"] if x["id"] == ident)
@@ -605,8 +614,9 @@ def _comprar_objeto(p, ident):
             p.j.objetos[ident] = p.j.objetos.get(ident, 0) + n
             p.son("dinero", cat="interfaz")
             p.app.decir(tr('Compras {n}: {nombre}. Tienes {v}.').format(n=n, nombre=o['nombre'], v=p.j.objetos[ident]), True)
-    return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])), f,
+    op = Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])), f,
                   ayuda=o["desc"] + " " + tr("Mayúsculas Intro compra varios de una vez: dices cuántos."), varios=varios)
+    return caja.objeto(op, ident, lambda: o["precio"]) if caja else op
 
 
 def _casa(p, l):
@@ -711,7 +721,7 @@ def _casa(p, l):
         v = v or j.veh
         if v is None or v.muerto:
             return
-        if v.tag:
+        if v.tag or getattr(v, "vehiculo_inventario", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return
@@ -942,7 +952,24 @@ def _armeria(p, l):
                 m.refrescar(False)
         return f
 
+    def oferta_mejora(caja, opcion, a, cual, importe):
+        ident = a["id"]
+        arma = j.armas[ident]
+        anterior = (arma.get(cual), arma.get("silenciador_usos"))
+
+        def cotizar():
+            vigente = j.armas.get(ident) is arma and anterior == (arma.get(cual), arma.get("silenciador_usos"))
+            return int(importe * factor), int(vigente)
+
+        def entregar(n):
+            arma[cual] = True
+            if cual == "silenciador":
+                arma.pop("silenciador_usos", None)
+
+        return caja.linea(opcion, (cual, ident), cotizar, entregar)
+
     def ops():
+        caja = CajaArticulos(p, lambda: m)
         lista = []
         for a in p.datos["armas"]:
             if a["precio"] <= 0:
@@ -959,6 +986,11 @@ def _armeria(p, l):
             elif a["tipo"] in ("fuego", "explosivo"):
                 from .combate import unidad
                 lista.append(Opcion(tr('Munición para {nombre}, {balas} {unidad}: {int} euros. Tienes {reserva} de reserva').format(nombre=(a['nombre']), balas=(a['balas']), unidad=(unidad(a, a['balas'])), int=(int(a['precio_balas'] * factor)), reserva=(j.armas[a['id']]['reserva'])), comprar(a), ayuda=ayuda_arma(a)))
+            else:
+                continue
+            lista[-1] = caja.arma(lista[-1], a, factor, precio_arma,
+                                  permiso=lambda a=a: (not (a.get("especial") or a.get("vigilancia"))
+                                                       or equipo_especial.local(p)))
         for a in p.datos["armas"]:                              # mejoras para las armas de fuego que ya tienes
             if a["id"] in j.armas and a["tipo"] == "fuego":
                 mio = j.armas[a["id"]]
@@ -966,24 +998,28 @@ def _armeria(p, l):
                 if gastado:                                      # el tuyo está muy gastado: uno nuevo, sin esperar a que se rompa
                     lista.append(Opcion(tr('Silenciador nuevo para {nombre}, que el tuyo está gastado: {int} euros').format(nombre=(a['nombre']), int=(int(p.precio('silenciador', 900) * factor))), mejorar(a, "silenciador", p.precio("silenciador", 900)),
                                         ayuda=tr("Cambia el silenciador gastado por uno nuevo, que vuelve a aguantar todos sus disparos.")))
+                    lista[-1] = oferta_mejora(caja, lista[-1], a, "silenciador", p.precio("silenciador", 900))
                 pendientes = mejoras_inventario.pendientes(a, mio)
                 if "silenciador" in pendientes:
                     lista.append(Opcion(tr('Silenciador para {nombre}: {int} euros').format(nombre=(a['nombre']), int=(int(p.precio('silenciador', 900) * factor))), mejorar(a, "silenciador", p.precio("silenciador", 900)),
                                         ayuda=tr("Los disparos dejan de oírse desde lejos: la gente no huye y nadie llama a la policía por el ruido. Lo que hagas a la vista de alguien se sigue viendo. Se pierde con el arma si te detienen.")))
+                    lista[-1] = oferta_mejora(caja, lista[-1], a, "silenciador", p.precio("silenciador", 900))
                 if "ampliado" in pendientes:
                     lista.append(Opcion(tr('Cargador ampliado para {nombre}, de {cargador} a {int} balas: {int2} euros').format(nombre=(a['nombre']), cargador=(a['cargador']), int=(int(a['cargador'] * 1.5)), int2=(int(p.precio('cargador_ampliado', 600) * factor))), mejorar(a, "ampliado", p.precio("cargador_ampliado", 600)),
                                         ayuda=tr("Caben la mitad más de balas, así que recargas menos veces. Se pierde con el arma si te detienen.")))
+                    lista[-1] = oferta_mejora(caja, lista[-1], a, "ampliado", p.precio("cargador_ampliado", 600))
         lista += p.sis.proteccion.opciones_armeria(factor, lambda: m.refrescar(False))      # chalecos, cascos y reparaciones (proteccion_piezas.py)
-        lista.append(_comprar_objeto(p, "ganzua"))
-        lista += equipo_especial.opciones_tienda(p)
-        lista += equipo_especial.opciones_armas(p,comprar,factor)
+        lista.append(_comprar_objeto(p, "ganzua", caja))
+        lista += equipo_especial.opciones_tienda(p, caja)
+        lista += equipo_especial.opciones_armas(p, comprar, factor, caja, precio_arma)
         lista += menus_equipo_fs.opcion(p, comprar=comprar, factor=factor, precio=precio_arma)
         lista += armas_epocas.opcion(p, comprar, factor, precio_arma)
-        lista += vigilancia_armas.opciones_armas(p, comprar, factor)
-        lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False))      # las minas, el lanzallamas y el extintor (trucos)
+        lista += vigilancia_armas.opciones_armas(p, comprar, factor, caja, precio_arma)
+        lista += __import__("juego.trucos_mundo", fromlist=["x"]).armeria(p, Opcion, comprar, factor, lambda: m.refrescar(False), caja, precio_arma)      # las minas, el lanzallamas y el extintor (trucos)
         if p.datos.get("coleccion_frente"):
             lista += ediciones_frente.opcion(p, factor=factor)
-        lista += p.sis.heridas.opciones_armeria(Opcion, factor, lambda: m.refrescar(False))      # munición especial (heridas.py, issue 143)
+        lista += p.sis.heridas.opciones_armeria(Opcion, factor, lambda: m.refrescar(False), caja)      # munición especial (heridas.py, issue 143)
+        lista += caja.cierre()
         lista.append(Opcion(tr('Galería de tiro: {precio} euros la tanda').format(precio=(p.precio('galeria_tiro', 20))), tiro, ayuda=tr("Diez dianas que suenan a la izquierda, al centro o a la derecha. Mejora tu puntería y da premio con siete aciertos.")))
         return lista
 
@@ -1067,16 +1103,27 @@ def _surtidor(p, l):
 
 
 def _tienda(p, l):
-    app = p.app
-    j = p.j
-    ordenadores = portatil.opciones_tienda(p, l) + informatica_comunidad.opciones_tienda(p, l)
-    if l.get("informatica_comunidad"):
-        return _menu_lugar(p, l, ordenadores)
+    def opciones():
+        caja = CajaArticulos(p, lambda: m)
+        ordenadores = portatil.opciones_tienda(p, l, caja) + informatica_comunidad.opciones_tienda(p, l, caja)
+        if l.get("informatica_comunidad"):
+            return ordenadores + caja.cierre()
+        return _articulos_tienda(p, l, ordenadores, caja) + caja.cierre()
+
+    m = _menu_lugar(p, l, opciones)
+    return m
+
+
+def _articulos_tienda(p, l, ordenadores, caja):
+    app, j = p.app, p.j
 
     def atracar():
         p.atracar_local(l)                                       # el mismo atraco que el de cualquier local con caja (atracos.py)
     factor = p.mercado("comida", l.id)
-    ops = _surtidor(p, l) + _agua(p)
+    ops = _surtidor(p, l)
+    if ops:
+        ops[-1] = caja.objeto(ops[-1], "bidon", lambda: C.PRECIO_BIDON)
+    ops += _agua(p)
     if tiene_surtidor_rueda(p, l):
 
         def repuesto():
@@ -1086,35 +1133,53 @@ def _tienda(p, l):
                 app.decir(tr('Rueda de repuesto comprada. Llevas {rueda}.').format(rueda=(j.objetos['rueda'])), True)
         ops.append(Opcion(lambda: tr('Rueda de repuesto: {int} euros. Llevas {get}').format(int=(int(R.aj('precio_rueda'))), get=(j.objetos.get('rueda', 0))), repuesto,
                           ayuda=tr("Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado.")))
+        ops[-1] = caja.objeto(ops[-1], "rueda", lambda: int(R.aj("precio_rueda")))
     ops += [Opcion(lambda c=c: tr('{nombre}, recupera {salud} de salud: {int} euros').format(nombre=(c['nombre']), salud=(c['salud']), int=(int(c['precio'] * factor))), _comprar_comida(p, c, factor),
                   ayuda=tr("Comes al momento, incluso sin hambre en una partida local. Conserva su precio y sus efectos; una comida consumida alivia el estrés como una sesión de terapia.")) for c in p.datos["comidas"][:3:2]]
     ops += menus_cocina.opcion_rapida(p, l)                      # la comida para casa: lo mismo que en los pasillos, sin pasear
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
-    ops += ([_comprar_objeto(p, "botiquin")] if hay("botiquin") else []) + ([_comprar_objeto(p, "ganzua")] if hay("ganzua") else []) \
-        + ([_comprar_walkman(p)] if hay("walkman") else []) + ([_comprar_escaner(p)] if hay("escaner") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
-        + ([_comprar_objeto(p, "pienso")] if p.j.perro and hay("pienso") else []) \
-        + (gato_casa.opciones_compra(p) if hay("pienso") or hay(gato_casa.COMIDA) else []) \
-        + [_comprar_objeto(p, o["id"]) for o in p.datos["objetos"] if isinstance(vende, list) and o["id"] in vende
-           and o["id"] not in ("botiquin", "ganzua", "walkman", "escaner", "pienso", gato_casa.COMIDA)] \
-        + ordenadores \
-        + [loteria.opcion_en_local(p, l), Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
-    ops += equipo_especial.opciones_tienda(p)
-    m = _menu_lugar(p, l, ops)
+    objetos = {o["id"]: o for o in p.datos["objetos"]}
+    for ident in ("botiquin", "ganzua"):
+        if hay(ident):
+            ops.append(_comprar_objeto(p, ident, caja))
+    for ident, crear in (("walkman", _comprar_walkman), ("escaner", _comprar_escaner)):
+        if hay(ident):
+            op = crear(p)
+            ops.append(caja.objeto(op, ident, lambda k=ident: objetos[k]["precio"], unico=True) if ident in objetos else op)
+    ops += [caja.arma(o, a, 1.) for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])]
+    if p.j.perro and hay("pienso"):
+        ops.append(_comprar_objeto(p, "pienso", caja))
+    if hay("pienso") or hay(gato_casa.COMIDA):
+        ops += [caja.objeto(o, gato_casa.COMIDA, lambda: objetos[gato_casa.COMIDA]["precio"])
+                for o in gato_casa.opciones_compra(p)]
+    if isinstance(vende, list):
+        ops += [_comprar_objeto(p, ident, caja) for ident in objetos if ident in vende
+                and ident not in ("botiquin", "ganzua", "walkman", "escaner", "pienso", gato_casa.COMIDA)]
+    ops += ordenadores + [loteria.opcion_en_local(p, l),
+                          Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
+    return ops + equipo_especial.opciones_tienda(p, caja)
 
 
-def _salud_intima(p):
+def _salud_intima(p, caja=None):
     """Opciones de farmacias y hospitales del contenido para adultos."""
     if not p.modo_adulto():
         return []
     art = p.articulo_intimo("preservativos") or p.articulos_intimos()[0]       # la tienda íntima está en los datos (noches.json)
-    return [Opcion(lambda: tr('{nombre}: {precio} euros. Llevas {get}').format(nombre=(art['nombre']), precio=(art['precio']), get=(p.j.intimos.get('preservativos', 0))), lambda: p.comprar_articulo(art), ayuda=art["desc"]),
+    op = Opcion(lambda: tr('{nombre}: {precio} euros. Llevas {get}').format(nombre=(art['nombre']), precio=(art['precio']), get=(p.j.intimos.get('preservativos', 0))), lambda: p.comprar_articulo(art), ayuda=art["desc"])
+    return [caja.articulo(op, art) if caja else op,
             Opcion(tr('Prueba de salud sexual, gratis. El tratamiento, si hace falta, {precio} euros').format(precio=(p.precio('tratamiento_its', 120))), p.prueba_y_tratamiento,
                    ayuda=tr("La prueba es gratis. Si da positivo, pagas el tratamiento en el acto y te curas en unos días."))]
 
 
 def _farmacia(p, l):
-    _menu_lugar(p, l, [_comprar_objeto(p, "botiquin")] + p.sis.salud.opciones_farmacia() + p.sis.farmacia_clinica.opciones_farmacia() + armas_en_venta(p, l) + _salud_intima(p))      # y el espray, lo de cada enfermedad y el botiquín (salud.py, farmacia_clinica.py)
+    def opciones():
+        caja = CajaArticulos(p, lambda: m)
+        ops = [_comprar_objeto(p, "botiquin", caja)] + p.sis.salud.opciones_farmacia()
+        ops += p.sis.farmacia_clinica.opciones_farmacia(caja)
+        ops += [caja.arma(o, a, 1.) for a, o in armas_en_venta(p, l, con_arma=True)]
+        return ops + _salud_intima(p, caja) + caja.cierre()
+    m = _menu_lugar(p, l, opciones)
 
 
 def _agua(p):
@@ -1155,6 +1220,7 @@ def _comida(p, l):
 
 def _hospital(p, l):
     j = p.j
+    caja = CajaArticulos(p, lambda: m)
 
     def curar():
         falta = int(j.salud_max - j.salud)
@@ -1165,12 +1231,12 @@ def _hospital(p, l):
             p.son("curar", cat="interfaz")
             p.app.decir(tr("Te curan. Salud al máximo."), True)
     ops = [Opcion(lambda: tr('Que te curen: {v} euros. Salud actual {int}').format(v=int(max(0, int(j.salud_max - j.salud)) * p.precio('cura_punto', 2) * p.sis.salud.factor_hospital()), int=(int(j.salud))), curar,
-                  ayuda=tr("Te dejan la salud al máximo. Pagas por cada punto que te falta; si no te falta ninguno, no pagas nada.")), _comprar_objeto(p, "botiquin")]
+                  ayuda=tr("Te dejan la salud al máximo. Pagas por cada punto que te falta; si no te falta ninguno, no pagas nada.")), _comprar_objeto(p, "botiquin", caja)] + caja.cierre()
     ops[1:1] = p.vc_opciones_hospital(Opcion) + p.sis.salud.opciones_hospital() + p.sis.riesgos_campo.opciones_hospital()      # un hueso roto, el médico de cabecera, el dentista, el seguro y la vacuna del tétanos
     if p.modo_adulto():
         ops.append(Opcion(tr('Desintoxicación: {precio} euros y dos días en la clínica').format(precio=(p.precio('desintoxicacion', 800))), lambda: ma.desintoxicar(p), ayuda=tr("Elimina todas tus dependencias.")))
-        ops += _salud_intima(p)
-    _menu_lugar(p, l, ops)
+        ops += _salud_intima(p, caja)
+    m = _menu_lugar(p, l, ops)
 
 
 def _comisaria(p, l):
@@ -1238,7 +1304,7 @@ def _taller(p, l):
 
     def pintar():
         x, y = p.pos()
-        if any(e.tipo == "policia" and not e.muerto and e.dist(x, y) < 45 for e in p.personas) or any(p.es_patrulla(o) and o.dist(x, y) < 45 for o in p.vehiculos):
+        if any(policia_personal.en_servicio(p, e) and e.dist(x, y) < 45 for e in p.personas) or any(p.es_patrulla(o) and o.dist(x, y) < 45 for o in p.vehiculos):
             app.son("error")
             app.decir(tr("¡Tienes a la policía encima! Despístalos un poco antes de pintar."), True)
             return
@@ -1339,7 +1405,7 @@ def _desguace(p, l):
         if v not in p.vehiculos or v.muerto or p.mundo.id != l.mapa or (j.veh is not v and v.dist(l.x, l.y) > radio):
             app.son("error")
             return
-        if v.tag:
+        if v.tag or getattr(v, "vehiculo_inventario", None):
             app.son("error")
             app.decir(p.motivo_ajeno(v), True)
             return
@@ -1414,6 +1480,12 @@ def _negocio(p, l):
             + MON.opciones(p, l, lambda: mm))      # lo que produce si es una planta (produccion_legal.py)
         return
 
+    if not p.en_servidor and oferta_propietario.cotizar(p, l):
+        m = _menu_lugar(p, l, p.sis.negocios_mas.opciones_cliente(l)
+                        + [Opcion(tr("Descripción"), lambda: app.decir(l.desc, True), ayuda=l.desc)]
+                        + recuperar_regalo.opciones_local(p, l))
+        ampliar_menu(m, "comprar_titular", lambda: oferta_propietario.opciones(p, l, m))
+        return
     suyo = regalado_a(p, l)
     if suyo:                                                 # se lo regalaste para su sueño: es suyo, no está en venta (foro 1047)
         _menu_lugar(p, l, [Opcion(tr("Este negocio es de {n}: se lo regalaste para su sueño. No está en venta").format(n=suyo),
@@ -1450,7 +1522,7 @@ def _negocio(p, l):
         n, cual = p.sis.mercado_precios.precio_compra("negocio", l, l.id, venta_lugares.precio_valido(l))      # el de ahora: si ha cambiado, se dice antes
         if p.sis.mercado_precios.confirmar(cual, n) and p.pagar(n):
             p.sis.mercado_precios.pagado(l, n)
-            j.propiedades.append(l.id)
+            NL.registrar(p, l)
             p.sv_comprado(l)
             app.cerrar(m)
             app.son("mision_ok")
@@ -1484,7 +1556,7 @@ def _taxi(p, l):
              for mo in p.otros_vehiculos_oficio(l, "taxi")] if not taxi_alquilado.con_llaves(p) else []      # con las llaves, los da opciones_parada
 
     def viajar():
-        if p.j.estrellas or p.mision:
+        if p.mision or (p.j.estrellas and not acceso_propietarios.permite(p, l)):
             app.son("error")
             app.decir(tr("Ahora mismo ningún taxista quiere llevarte."), True)
             return

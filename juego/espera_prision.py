@@ -35,7 +35,8 @@ def tramo(p, minutos):
 
 def atajo(p, pantalla, ev):
     if (ev.key == pygame.K_i and not getattr(ev, "mod", 0) & pygame.KMOD_SHIFT
-            and p.app.pila and p.app.pila[-1] is pantalla and p.app.partida is p and disponible(p)):
+            and p.app.pila and p.app.pila[-1] is pantalla and p.app.partida is p
+            and identidad_prision.actividad(p) is not None and servicios_calle.menu_disponible(p)):
         servicios_calle._abrir(p, None)
         return True
     return False

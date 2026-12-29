@@ -1,5 +1,6 @@
 """Continuación del alma y móvil de observación, con callbacks ligados al cuerpo."""
 from .i18n import tr
+from . import familia_origen
 from .menus import Menu, Opcion
 from . import memorias_vidas, menus_civicos, ciclo_vida as C, espiritu_estado as E, posesion_estado as PE
 
@@ -27,6 +28,10 @@ def resumen(p):
     recuerdo = tr("Recuerdas tus vidas paralelas.") if memorias_vidas.recuerda(p) else tr("Todavía no conservas recuerdos de otra vida.")
     texto = tr("Forma: {forma}. Reencarnaciones: {n}. {recuerdo}").format(
         forma=forma, n=alma.get("reencarnaciones", 0), recuerdo=recuerdo)
+    if E.retorno(p):
+        texto += " " + tr("Tus padres son la Diosa Madre y Dios Padre. Conservas el afecto, la confianza y el matrimonio.")
+    if E.forma(p).get("poderes"):
+        texto += " " + tr("Conservas tus poderes incluso en un cuerpo físico.")
     if E.forma(p).get("ilimitados"):
         texto += " " + tr("Tus estadísticas beneficiosas y habilidades tienen progreso ilimitado.")
     return texto
@@ -71,8 +76,9 @@ def abrir(p):
 
     def opciones():
         lista = [Opcion(lambda: resumen(p), ayuda=tr("El alma conserva sus recuerdos aunque cambie el cuerpo."))]
-        if E.en_espiritu(p):
+        if E.en_espiritu(p) or p.sis.posesion.autorizada():
             lista.append(p.sis.posesion.opcion_entrada(valido))
+        if E.en_espiritu(p):
             lista.append(Opcion(tr("Reencarnar"), confirmar, ayuda=tr("Vuelve a vivir como adulto en el mundo actual.")))
         elif E.local(p) and C.edad(p) >= 18:
             if E.datos(p).get("fin_1929") or p.truco_vale_aqui("volver_espiritu"):
@@ -81,10 +87,11 @@ def abrir(p):
             else:
                 lista.append(Opcion(tr("Termina la historia de 1929 para volver a ser espíritu sin trucos."),
                     ayuda=tr("Este acceso se desbloquea al completar un desenlace de 1929. Los trucos permiten volver a ser espíritu antes.")))
-        if p.truco_vale_aqui("espiritu_poderes"):
+        if not E.forma(p).get("poderes") and p.truco_vale_aqui("espiritu_poderes"):
             lista.append(Opcion(lambda: tr("Poderes del espíritu: {estado}").format(
                 estado=tr("activados") if p.truco("espiritu_poderes") else tr("desactivados")),
                 poderes, ayuda=tr("Sin poderes, solo observas y viajas. Con este truco puedes actuar sobre el mundo.")))
+        lista.append(familia_origen.opcion_arbol(p, valido))
         lista.extend(memorias_vidas.opciones(p, valido))
         return lista
     menu = Menu(app, tr("Espíritu y reencarnación"), opciones, espiritu=True)
@@ -113,6 +120,7 @@ def movil_observador(p):
             ayuda=tr("Escucha tu posición y lo que hay a tu alrededor sin cambiar de lugar.")),
         Opcion(tr("Objetivo actual"), hacer(lambda: app.decir(p.objetivo_txt(), True)),
             ayuda=tr("Escucha la información de la persona, el vehículo u otro objetivo que tengas seleccionado.")),
+        familia_origen.opcion_arbol(p, lambda: _vivo(p, jugador, cuerpo, modo, menu) and E.observador(p)),
         menus_civicos.opcion(p),
         *p.sis.emisoras_locales.opciones_movil(),
     ], espiritu=True)

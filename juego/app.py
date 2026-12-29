@@ -374,7 +374,7 @@ class App:
             if aviso:
                 self.decir(aviso)
         if infancia and not guardado and enlace is None:
-            self.partida.sis.infancia.iniciar()
+            self.partida.sis.infancia.iniciar(prision=infancia == "prision")
         self.partida.al_entrar()
 
     def volver_al_menu(self):

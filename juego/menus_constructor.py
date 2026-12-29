@@ -3,6 +3,7 @@ parcelas, los trámites del permiso, el almacén de materiales, la obra de otros
 y el plano de oído (la pantalla Plano: una cuadrícula de la parcela que se recorre con las flechas). Todo con su ayuda F1."""
 import pygame
 
+from . import acceso_propietarios
 from .i18n import tr
 from .ajustes import quien_es
 from .menus import Menu, Opcion, EntradaTexto
@@ -346,7 +347,7 @@ def menu_obra_ajena(p, l):
             p.app.son("error")
             p.decir(tr("Hoy ya has echado tu jornada de peón. Vuelve mañana."), True)
             return
-        if p.j.estrellas:
+        if p.j.estrellas and not acceso_propietarios.permite(p, l):
             p.app.son("error")
             p.decir(tr("Con la policía buscándote no te contratan."), True)
             return

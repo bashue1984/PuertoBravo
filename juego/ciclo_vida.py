@@ -21,7 +21,7 @@ from .entidades import Objeto
 from . import necesidades_npc as N
 from . import sucesion_laboral
 from . import mochila
-from . import herencia_personaje
+from . import herencia_personaje, familia_origen
 from . import justicia_npc, contactos_vivos as CV
 from . import identidad_prision
 from . import trucos_robo
@@ -664,6 +664,7 @@ def hijos(p):
     salida = []
     for r in e["familia"].values():
         if (isinstance(r, dict) and ident in r.get("padres", []) and not r.get("muerto")
+                and not familia_origen.sin_parentesco(p, r)
                 and not r.get("pendiente") and not r.get("desaparecido")
                 and not cuerpo(p, r).get("muerto") and not cuerpo(p, r).get("desaparecido")):
             salida.append(dict(r, edad=edad(p, r), etapa=etapa(p, r)))

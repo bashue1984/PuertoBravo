@@ -6,7 +6,7 @@ from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
 from . import aspecto_gente, conocidos_mas, encuentros_viaje, equipo_especial, espiritu_estado, justicia_npc
-from . import hablar_vehiculos as HV, prensa_trayectoria, tiempo_juntos, ventanillas
+from . import hablar_vehiculos as HV, prensa_trayectoria, tiempo_juntos, ventanillas, trato_privado, policia_personal
 
 
 def conversar(p, q):
@@ -23,7 +23,7 @@ def conversar(p, q):
         def hacer():
             antes = f["confianza"]
             texto = p.responder(q, intencion, dato)
-            extra = p.reaccion_tras(q, intencion, antes)         # a veces, además de contestar, hace algo
+            extra = p.reaccion_tras(q, intencion, antes) if not q.hostil else ""         # a veces, además de contestar, hace algo
             app.decir(texto + (" " + extra if extra else ""), True)
             if q.estado in ("huye", "ataca", "sigue") or q.hostil:
                 app.cerrar(menu)
@@ -65,10 +65,10 @@ def conversar(p, q):
     # los ocupantes a sus posiciones exteriores mientras se lee el menú.
     jugador, mundo, mio = p.j, p.mundo, p.j.veh
     escena = getattr(p, "_combate_interior", None)
-    veh = next((v for v in p.vehiculos if q in HV._ocupantes(v)), None) if not escena else None
+    en_vehiculo = HV.contexto(p, q)
 
     def adultos():
-        return (familia_cuidados.romance_permitido(p, q)
+        return (familia_cuidados.romance_permitido(p, q) and trato_privado.contacto_disponible(p, q, f)
                 and all(isinstance(n, (int, float)) and math.isfinite(n) and n >= 18
                         for n in (f.get("edad"), getattr(q, "edad", 18))))
 
@@ -79,17 +79,16 @@ def conversar(p, q):
                 or not adultos() or f.get("ofendido") or q.estado in ("huye", "ataca") or justicia_npc.sometido(p, q)
                 or any(getattr(q, k, None) for k in ("rehen", "reducido", "dormido", "inconsciente", "ko", "t_gas"))):
             return False
+        if en_vehiculo is not None:
+            return en_vehiculo()
         if escena:
             if (escena.terminada or escena not in app.pila or not escena.control_valido()
                     or q not in escena.posiciones or q not in escena.gente and q not in escena.visitantes):
                 return False
             with escena.contexto():
                 return HV._disponible(p, q, getattr(escena, "vehiculo", None)) and q.dist(*p.pos()) < HV.AL_LADO_HABLAR
-        if p.mundo is not mundo or jugador.veh is not mio or not HV._disponible(p, q, veh):
+        if p.mundo is not mundo or jugador.veh is not mio or not HV._disponible(p, q, None):
             return False
-        if veh:
-            return (veh in p.vehiculos and q in HV._ocupantes(veh) and HV._alcance(p, veh) is not None
-                    and not HV._cerrada(p, veh))
         if mio and (not ventanillas.bajadas(mio) or ventanillas._kmh(mio) > ventanillas.AJ("hablar_kmh")):
             return False
         return (q in p.personas and q.dist(*p.pos()) < HV.AL_LADO_HABLAR + (1.5 if mio else 0)
@@ -154,6 +153,10 @@ def conversar(p, q):
         if disponibles and p.vida_sentimental() and p._interes_mutuo(f) and f.get("contacto_id") not in p.j.relaciones:
             lista.append(Opcion(tr("Intercambiar números para una cita"), numero,
                                 ayuda=tr("Si le interesas y te tiene algo de confianza, pasa a tu Vida social: desde ahí podéis quedar, y a veces te llamará para proponerte un plan.")))
+        if disponibles and p.vida_sentimental() and f.get("contacto_id") in p.j.relaciones:
+            lista.append(Opcion(tr("Abrir su ficha de Vida social"),
+                                lambda: vigente() and p.sis.gente_conocida.abrir_ficha(f["contacto_id"]),
+                                ayuda=tr("Citas, gestos, noches y pedirle que sea tu pareja, como con cualquiera de tu Vida social.")))
         if disponibles and p.modo_adulto():
             a_bordo = encuentros_viaje.en_charla(p, q)
             if a_bordo is not None:
@@ -177,7 +180,16 @@ def conversar(p, q):
     ropa = p.vs_comentario_ropa(f) if f["frases"] <= 1 else ""   # y lo que dice de tu ropa manchada (vida_sigue.py)
     saludo = prensa_trayectoria.saludo(p, f)
     intro = " ".join(x for x in ((intro if primera else None), saludo, ropa, aviso, voz) if x) or None
-    menu = Menu(app, tr('Hablas con {nombre}').format(nombre=(f['nombre'])), ops, intro=intro)
+    titulo = tr("Hablas con {nombre}").format(nombre=policia_personal.nombre(q, f["nombre"]))
+    if q.tipo == "policia" and policia_personal.pacifico(p, q):
+        respuesta = policia_personal.hablar(p, q)
+        if respuesta:
+            intro = " ".join(filter(None, (respuesta, intro)))
+    if p.jus_preso():
+        titulo = tr("Visita en prisión: {nombre}").format(nombre=policia_personal.nombre(q, f["nombre"]))
+        visita = tr("{nombre} viene a visitarte mientras cumples condena.").format(nombre=f["nombre"])
+        intro = " ".join(filter(None, (visita, intro)))
+    menu = Menu(app, titulo, ops, intro=intro)
     app.abrir(menu)
 
 

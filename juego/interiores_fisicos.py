@@ -232,8 +232,7 @@ class InterioresFisicos(Subsistema):
                 return p.decir(texto, True)
             p.app.cerrar(pantalla)
             if paseo_recinto.vigente(s):
-                s.paseo.detener()
-                s.destino = z
+                s.elegir_punto(z)
                 p.decir(texto + " " + paseo_recinto.ayuda(), True)
 
         for punto in s.plano.puntos:

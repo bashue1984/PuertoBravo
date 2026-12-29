@@ -24,9 +24,23 @@ _ACCESOS = (
     ("m", "Phone"), ("c", "Where am I?"), ("o", "Current objective"),
     ("l", "Places and GPS"), ("g", "GPS directions"), ("i", "Inventory"),
     ("j", "Talk or vehicle jobs"), ("q", "Select target"),
-    ("tab", "Next radar target"), ("b", "Set radar beacon"), ("f", "Enter or leave vehicle"),
+    ("shift+tab", "Previous radar target"), ("tab", "Next radar target"),
+    ("b", "Set radar beacon"), ("f", "Enter or leave vehicle"),
     ("v", "Status"), ("f5", "Quick save"), ("escape", "Pause"),
 )
+
+
+def _paseo_interior(m):
+    return (m.mundo.plano is not None and not getattr(m, "a_bordo", False)
+            and m.control.host is None and m.control.vehiculo() is None)
+
+
+def _radar_interior(m):
+    yield "shift+tab", "Previous radar target"
+    yield "tab", "Next radar target"
+    if _paseo_interior(m):
+        yield "b", "Set radar beacon"
+        yield "u", "Start or stop walking"
 
 
 def _interior(m):
@@ -37,12 +51,11 @@ def _interior(m):
         yield "f", "Return to controls or leave"
     elif m.plano is not None:
         yield "l", "Indoor landmarks"
-        yield "u", "Start or stop walking"
         if m.p.truco("teletransporte_u"):
             yield "backquote", "Teleport to target"
     yield "j", "Talk"
     yield "q", "Select target"
-    yield "tab", "Next radar target"
+    yield from _radar_interior(m)
     yield "i", "Inventory"
     yield "m", "Phone"
     yield "c", "Where am I?"
@@ -63,8 +76,8 @@ def _monteferro(m):
         yield "j", "Talk to target or nearest person"
         if m.control.vehiculo() is None:
             yield "g", "Prison directions"
-            yield "u", "Start or stop walking"
-    yield "tab", "Where am I?"
+    yield from _radar_interior(m)
+    yield "c", "Where am I?"
     yield "shift+h", "Surrender to guards"
     yield "q", "Select target"
     if en_modulo and m.p.truco("teletransporte_u"):
@@ -167,11 +180,22 @@ class Original:
             return m.control.vehiculo() is not None
         return None
 
+    def _radar(self, m):
+        return m is self.app.partida or (isinstance(m, (self.prision, self.interior)) and _paseo_interior(m))
+
     def _entrada(self, m, clave):
         a = self.app
         if clave == "audio":
             if self.medios.fichas and (m is a.pila[0] or m is a.partida):
                 self.medios.menu(a)
+            return
+        if clave == "tecla:b" and isinstance(m, (self.prision, self.interior)) and _paseo_interior(m):
+            # Tab ya marca el punto de la sala. Confirmarlo sin modificar el GPS exterior.
+            if m.destino:
+                from juego.i18n import tr
+                m.p.decir(tr(m.destino["nombre"]), True)
+            else:
+                m.guia()
             return
         if clave.startswith("foco:"):
             self._elegir(m, clave)
@@ -289,6 +313,8 @@ class Original:
             botones = []
             for k, nombre in _ACCESOS:
                 botones.append(["tecla:" + k, nombre])
+                if k == "b":
+                    botones.append(["tecla:y", "GPS autopilot"] if m.j.veh else ["tecla:u", "Start or stop walking"])
                 if k == "j" and self.ventanillas.tiene(m):
                     botones.append(["tecla:shift+p", "Vehicle windows"])
             if m.truco("teletransporte_u"):
@@ -317,6 +343,12 @@ class Original:
             if not clave.startswith("soltar:") and (not clave.startswith(("tecla:", "pulsar:"))
                     or not self._movimiento(antes)):
                 return {}
+            if clave in ("tecla:tab", "tecla:shift+tab", "tecla:b", "tecla:u"):
+                if not self._radar(antes):
+                    return {}
+                # Al volante U daría media vuelta. Y activa o reanuda el piloto del GPS.
+                if clave == "tecla:u" and antes is a.partida and antes.j.veh:
+                    clave = "tecla:y"
         if clave.startswith("barrido:"):
             # Un doble toque rápido puede llegar antes de que Android pinte la nueva fila.
             # Usar el cursor del juego, nunca el índice viejo ni otro menú que ya lo sustituyó.
@@ -404,6 +436,7 @@ class Original:
                      reloj=isinstance(m, (self.cerradura, self.espera)) or not (menu or entrada))
         if en_vehiculo is not None:
             datos["enVehiculo"] = en_vehiculo
+            datos["radar"] = self._radar(m)
         datos.update(entorno)
         if texto and isinstance(m, (self.menus.Menu, self.menus.EntradaTexto)):
             tactil = _indicaciones(texto)

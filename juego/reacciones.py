@@ -15,7 +15,7 @@ from .i18n import tr
 import random
 
 from . import gente as G
-from . import sistemas
+from . import sistemas, policia_personal
 from .ajustes import Ajustes
 
 AJ = Ajustes("reacciones", {
@@ -119,8 +119,9 @@ class Reacciones:
         j = self.j
         x, y = self.pos()
         d = q.dist(x, y)
-        if j.veh or j.estrellas or d > 45 or self.t > (getattr(q, "sigue_hasta", None) or 0) or self.mundo.tipo == "mar":
-            self.dejar_de_seguir(q, "frases_sigue_susto" if j.estrellas else "frases_sigue_fin", callar=d > 45)
+        asustado = j.estrellas and not policia_personal.leal(self, q)
+        if j.veh or asustado or d > 45 or self.t > (getattr(q, "sigue_hasta", None) or 0) or self.mundo.tipo == "mar":
+            self.dejar_de_seguir(q, "frases_sigue_susto" if asustado else "frases_sigue_fin", callar=d > 45)
             return
         if d > 3.0:
             self._andar_hacia(q, x, y, 4.6 if d > 9 else 2.6, dt)
@@ -136,6 +137,8 @@ class Reacciones:
             self.cambiar_animo(1)
 
     def pegarte(self, q):
+        if policia_personal.leal(self, q):
+            return ""
         from .charla import ficha
         f = ficha(q)
         valor = G.caracter(f["caracter"])["valor"]
@@ -153,6 +156,8 @@ class Reacciones:
         return AJ.frase("frases_pega", nombre=f["nombre"]) + tr(" Y se marcha.")
 
     def denunciar(self, q):
+        if policia_personal.leal(self, q):
+            return ""
         from .charla import ficha
         f = ficha(q)
         self.j.stats["denuncias"] = self.j.stats.get("denuncias", 0) + 1
@@ -176,7 +181,7 @@ class Reacciones:
         f["favor_dia"] = self.dia
         j.stats["favores"] = j.stats.get("favores", 0) + 1
         x, y = self.pos()
-        cerca_poli = any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < 40 for p in self.personas)
+        cerca_poli = any(policia_personal.en_servicio(self, p) and p.dist(x, y) < 40 for p in self.personas)
         if 1 <= j.estrellas <= 2 and not cerca_poli and not self.sv_policia_comun():
             self.pasar_horas(0.5)
             self._fin_persecucion()

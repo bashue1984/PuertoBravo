@@ -1,7 +1,8 @@
-"""Tiempo compartido. Solo cambia el afecto de las personas que participaron."""
+"""Tiempo compartido y vínculos con las personas que participaron."""
 import math
 
-from . import contactos_vivos as CV, espiritu_estado as E, nevera_familiar, posesion_estado as PE
+from . import contactos_vivos as CV, espiritu_estado as E, nevera_familiar, nucleo_estado as NE, posesion_estado as PE
+from .i18n import tr
 
 
 def _numero(n):
@@ -128,17 +129,64 @@ def visita_infancia(p):
         return f
 
 
+def plan_familiar(p):
+    d = _datos(p)
+    plan = d.get("plan_escolar") or {}
+    return d.get("inicio_prision") or (plan.get("activo") and plan.get("persona") == _vida(p).get("jugador", {}).get("id"))
+
+
+def familia_infancia(p):
+    """Incluye a los familiares que se incorporan a la casa después del nacimiento."""
+    d = _datos(p)
+    familia = _vida(p).get("familia", {})
+    ids = d.get("familia_ids", ())
+    if plan_familiar(p) and d.get("fase") == "infancia":
+        ids = list(ids)
+        hogar = p.lugares.get(d.get("hogar"))
+        for k, f in familia.items():
+            if (k not in ids and isinstance(f, dict) and f.get("id") == k and not f.get("jugador")
+                    and (k == d.get("guardian_id") or hogar and f.get("lugar") == hogar.id
+                         and f.get("mapa") == hogar.mapa and not f.get("traslado") and not f.get("cuidado"))):
+                ids.append(k)
+    return [familia[k] for k in ids if isinstance(familia.get(k), dict)]
+
+
+def incorporar(p, participantes):
+    """El mismo cuerpo puede alcanzar cien por confianza o afecto. Solo se incorpora una vez."""
+    d = _datos(p)
+    if not plan_familiar(p) or d.get("fase") != "infancia" or not _actual(p):
+        return
+    altas = []
+    for f in participantes:
+        if (not f or not f.get("id") or max(_numero(f.get("afecto")), _numero(f.get("confianza"))) < 100
+                or f.get("jugador") or f.get("muerto") or NE.miembro(p, f) or not CV.disponible(p, f)
+                or f["cuerpo"].get("agonia") or _numero(f.get("salud", 100)) <= 0):
+            continue
+        nombre = (f.get("nombre", "") + " " + f.get("apellido", "")).strip()
+        if _vida(p).get("familia", {}).get(f["id"]) is f:
+            unido = p.sis.nucleo.agregar_familiar(f["id"])
+        elif f is visita_infancia(p):
+            # La amistad tiene cuerpo propio. Su ficha de contacto solo se abre en la etapa adulta.
+            unido = p.sis.nucleo._registrar(f["cuerpo"], nombre, d["amistad_persona"]["id"])
+        else:
+            continue
+        if unido:
+            altas.append(nombre)
+    if altas:
+        p.son("notificacion", cat="interfaz")
+        p.decir(tr("Se incorporan a tu núcleo leal: {nombres}.").format(nombres=", ".join(altas)), True)
+
+
 def infancia(p, puntos=1):
     d = _datos(p)
-    if not d.get("familia_ids") and not d.get("amistad_persona"):
-        return 0
-    familia = _vida(p).get("familia", {})
     hogar = p.lugares.get(d.get("hogar"))
-    presentes = [f for k in d.get("familia_ids", ()) if (f := familia.get(k))
-                 and hogar and f.get("lugar") == hogar.id and f.get("mapa") == hogar.mapa
-                 and not f.get("traslado") and not f.get("cuidado")]
+    presentes = [f for f in familia_infancia(p)
+                 if hogar and f.get("lugar") == hogar.id and f.get("mapa") == hogar.mapa
+                 and not f.get("traslado") and not f.get("cuidado") and not f.get("cuerpo", {}).get("agonia")]
     presentes.append(visita_infancia(p))
-    return premiar(p, presentes, puntos=puntos)
+    cambios = premiar(p, presentes, puntos=puntos)
+    incorporar(p, presentes)
+    return cambios
 
 
 def comida(p, recibo, *, lugar=None):

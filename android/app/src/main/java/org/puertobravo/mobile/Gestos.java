@@ -54,6 +54,10 @@ final class Gestos {
                     case RAPIDAS: juego.rapidas(); break;
                     case INTERACTUAR: juego.interactuar(); break;
                     case OBJETIVO: if (juego.enHistoria()) juego.objetivo(); break;
+                    case RADAR_ANTERIOR: juego.navegar("shift+tab"); break;
+                    case RADAR_SIGUIENTE: juego.navegar("tab"); break;
+                    case BALIZA: juego.navegar("b"); break;
+                    case AUTOMATICO: juego.navegar("u"); break;
                     case ATRAS: juego.retroceder(); break;
                     case CONTROLES: alternarMovimiento(); break;
                 }
@@ -304,7 +308,8 @@ final class Gestos {
         if (!juego.puedeCaminar() || dedos > 2 || tipo == MotionEvent.ACTION_CANCEL) {
             calle.cancelar();
         } else if (tipo == MotionEvent.ACTION_DOWN) {
-            calle.iniciar(e.getX(), e.getY(), e.getEventTime());
+            float limite = juego.admiteRadar() ? juego.getWindow().getDecorView().getHeight() / 3f : 0;
+            calle.iniciar(e.getX(), e.getY(), e.getEventTime(), limite);
         } else {
             float px = dedos == 2 ? (e.getX(0) + e.getX(1)) / 2 : e.getX();
             float py = dedos == 2 ? (e.getY(0) + e.getY(1)) / 2 : e.getY();

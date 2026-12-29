@@ -45,7 +45,7 @@ from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil, bano_reaccion
 from . import combustible, baterias_truco, alimentos_infinitos
-from . import direccion_negocios as DN, mejoras_automaticas
+from . import direccion_negocios as DN, mejoras_automaticas, titulos_comerciales
 from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, servicios_calle
 from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
@@ -144,6 +144,7 @@ TIPOS = {
     "explotar_fijado": (A, "solo"), "limpiar_trafico": (A, "solo"), "vender_vehiculo": (A, "solo"), "convertir_vehiculo": (I, "solo"), "vehiculo_indestructible": (I, "personaje"),
     "combustible_infinito": (I, "servidor"), "volar_con_cualquiera": (I, "solo"), "entrar_en_cualquiera": (I, "solo"),
     "aterrizar_donde_sea": (I, "solo"),
+    "barcos_en_tierra": (I, "solo"),
     "navegar_con_cualquiera": (I, "solo"), "sumergir_vehiculos": (I, "solo"), "vuelo_personal": (I, "solo"),
     "edificios_desde_vehiculo": (I, "servidor"), "piloto_barcos": (I, "servidor"), "piloto_aviones": (I, "servidor"), "mercado_vehiculos": (I, "solo"),
     # mundo y tiempo
@@ -335,6 +336,10 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not d or ident not in d.get("activos", ()):
             return False
+        if ident in ("dia_marmota", "envejecimiento_instantaneo"):
+            infancia = getattr(getattr(self.j, "infancia", None), "datos", {})
+            if infancia.get("inicio_prision") and infancia.get("fase") == "infancia":
+                return False  # Se conservan ambos ajustes para la vida adulta.
         t = POR_ID.get(ident)
         return t is not None and not self.trucos_motivo(t)
 
@@ -736,7 +741,8 @@ class Trucos:
 
     # ------------------------------------------------------------------ enganches: vehículos
     def truco_veh_intacto(self, v):
-        return (v is not None and v is self.j.veh and self.truco("vehiculo_indestructible")) or NC.vehiculo(self, v)
+        return (bool(getattr(v, "vehiculo_inventario", None))
+                or v is not None and v is self.j.veh and self.truco("vehiculo_indestructible") or NC.vehiculo(self, v))
 
     def truco_sin_gasto(self, v):
         return (v is not None and v is self.j.veh and self.truco("combustible_infinito")) or NC.vehiculo(self, v, "combustible_infinito")
@@ -1435,6 +1441,8 @@ def _a_hacer_mio(p, t):
     v = p.j.veh or (p.objetivo if isinstance(p.objetivo, Vehiculo) and not p.objetivo.muerto else None)
     if v is None:
         raise _NoSePuede(tr("Súbete a un vehículo o fíjalo con la Q."))
+    if getattr(v, "vehiculo_inventario", None):
+        raise _NoSePuede(p.motivo_ajeno(v))
     if p.sis.rutinas_vehiculos.protegido(v):
         raise _NoSePuede(tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias."))
     if p.es_mio(v):
@@ -1445,6 +1453,8 @@ def _a_hacer_mio(p, t):
 
 def _a_explotar_fijado(p, t):
     o = p.objetivo
+    if getattr(o, "vehiculo_inventario", None):
+        raise _NoSePuede(p.motivo_ajeno(o))
     if not isinstance(o, Vehiculo) or o.muerto or o is p.j.veh:
         raise _NoSePuede(tr("Fija antes con la Q un vehículo que no sea el tuyo."))
     if p.sis.rutinas_vehiculos.protegido(o):
@@ -1456,7 +1466,8 @@ def _a_explotar_fijado(p, t):
 def _a_limpiar_trafico(p, t):
     n = 0
     for v in list(p.vehiculos):
-        if v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False) and not p.sis.rutinas_vehiculos.protegido(v):
+        if (v is not p.j.veh and not p.es_mio(v) and not v.tag and not getattr(v, "volando", False)
+                and not getattr(v, "vehiculo_inventario", None) and not p.sis.rutinas_vehiculos.protegido(v)):
             p.quitar_vehiculo(v)
             n += 1
     if not n:
@@ -1486,11 +1497,10 @@ def _a_cambiar_lluvia(p, t):
 
 
 def _a_todas_las_propiedades(p, t):
-    nuevas = [l.id for l in p.lugares.values() if l.tipo in ("casa", "negocio") and l.id not in p.j.propiedades and not p.sv_dueno(l) and not p.sis.casa_hijos.ocupada(l)]
+    nuevas = titulos_comerciales.completar(p, todas=True)
     if not nuevas:
         raise _NoSePuede(tr("Ya son tuyas todas las casas y negocios."))
-    p.j.propiedades.extend(nuevas)
-    return tr("{n} casas y negocios más son tuyos.").format(n=len(nuevas))
+    return tr("{n} casas y negocios más son tuyos.").format(n=nuevas)
 
 
 def _conquistar(p, b):

@@ -18,7 +18,7 @@ from .necesidades import HAMBRE_POR_MINUTO, SUENO_POR_MINUTO, AJ
 from . import realismo
 from . import sucesion_laboral
 from . import realismo_npc
-from . import justicia_npc
+from . import justicia_npc, policia_personal
 from . import trucos_robo
 from . import reacciones_derrota
 from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as NB
@@ -26,7 +26,7 @@ from . import sistemas, posesion_estado as PE, inventario_npc, nucleo_banda as N
 CAMPOS = ("hambre", "sed", "sueno", "suciedad")
 CAMPOS_NPC = CAMPOS + ("ganas_bano",)
 _EXTRAS = ("cafeina", "desgaste_armas", "desaparecido", "equipo_especial", "cuerpo_recolectado", "lesion_npc", "tr_bolsillo", "tr_robo_tomado", "tr_atacante", "agresor", "provocado", "dinero",
-           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha")
+           "atracado", "_atraco_pagado", "_atraco_rechazado", "ciclo_vida", "_vida_social_id", "plaga_criminal", "plaga_denunciada", "control_actor", "ficha", "policia_pacifico")
 _BASE = ("tipo", "nombre", "arma", "salud", "hostil", "estado", "tag", "bloque", "u", "sentido",
          "vel", "activo", "avisado", "banda", "punteria", "provocado", "inofensivo", "tono")
 
@@ -145,13 +145,13 @@ def factor_punteria(p, q):
 
 
 def paso_total(p, q):
-    if NE.ilimitado(p, q) or NE.espiritual(p, q):
+    if NE.ilimitado(p, q) or NE.retorno(p, q):
         return 1.0
     return factor_paso(p, q) * realismo_npc.factor_paso(p, q) * p.sis.apoyos_movilidad.factor(q)
 
 
 def punteria_total(p, q):
-    if NE.ilimitado(p, q) or NE.espiritual(p, q):
+    if NE.ilimitado(p, q) or NE.retorno(p, q):
         return 1.0
     return factor_punteria(p, q) * realismo_npc.factor_punteria(p, q)
 
@@ -218,7 +218,7 @@ def _libre(p, q):
     # Una banda aún patrullando puede comer; una que ya combate no se distrae.
     if q.hostil and (q.tipo != "banda" or q.avisado or (not oculto(p, q) and q.dist(*p.pos()) < 35)):
         return False
-    if q.tipo == "policia" and p.j.estrellas:
+    if p.j.estrellas and policia_personal.en_servicio(p, q):
         return False
     return True
 
@@ -812,7 +812,10 @@ def guardar(p, actores=None, mapa=None, actor_vista=False):
             continue
         # Los módulos de misión/guerra/policía guardan su actor y estos campos
         # juntos. Aquí se reponen solo peatones autónomos, nunca sus dobles.
-        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q))):
+        cuerpo = getattr(q, "ciclo_vida", None)
+        con_vehiculos = isinstance(cuerpo, dict) and cuerpo.get("vehiculos_inventario")
+        if q.tag is not None or _ocupado(p, q) or q.tipo not in ("civil", "banda", "policia", "aliado") and not (
+                q.tipo == "enemigo" and (actor_vista or inventario_npc.finito(q) or NE.miembro(p, q) or con_vehiculos)):
             continue
         filas.append(fila_peaton(p, q))
     mapa = mapa or getattr(p, "_necesidades_mapa_exterior", None) or p.mundo.id

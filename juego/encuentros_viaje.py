@@ -3,7 +3,7 @@ import math
 import random
 
 from . import encuentros, espiritu_estado, higiene_citas, justicia_npc, necesidades_npc, noches
-from . import piloto_vehiculos, posesion_estado, trato_privado
+from . import hablar_vehiculos as HV, piloto_vehiculos, posesion_estado, trato_privado
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -15,23 +15,19 @@ def _cabina(p):
 
 
 def _juntos(p, s, v, q):
-    if v and (v.muerto or v.salud <= 0 or v.ardiendo >= 0 or v.hostil):
-        return False
     if s is not None:
-        if s is not _cabina(p) or s.terminada or s not in p.app.pila or s.vehiculo is not v or not s.control_valido():
-            return False
         # J puede abrir la charla dentro del contexto temporal, L desde el exterior.
         dentro = s._contexto is not None
-        if not dentro:
-            if p.mundo is not s.control.mundo:
-                return False
-            if v and v not in p.vehiculos and not (s.travesia_vigente and s.travesia_vigente()):
-                return False
-        xy = (q.x, q.y) if dentro else s.posiciones.get(q)
-        return q in s.gente and xy is not None and math.dist(p.pos() if dentro else s.xy, xy) <= 3.5
-    return (v is not None and p.j.veh is v and v in p.vehiculos and not getattr(p, "_combate_interior", None)
-            and (q in getattr(v, "pasajeros", ()) or getattr(v, "conductor", None) is q)
-            and getattr(q, "veh", None) in (None, v))
+        xy = (q.x, q.y) if dentro else s.posiciones[q]
+        return s.vehiculo is v and math.dist(p.pos() if dentro else s.xy, xy) <= 3.5
+    if v is None or q not in HV._ocupantes(v):
+        return False
+    if v is p.j.veh:
+        return True
+    # Por la ventanilla cabe conversar despacio. Para aceptar desde fuera,
+    # los dos vehículos deben estar parados y a nivel de la calle o del muelle.
+    return all(not a.vel and not getattr(a, "alt", 0) and not getattr(a, "profundidad", 0)
+               for a in (v, p.j.veh) if a)
 
 
 def _pueden(p, q, f, pid):
@@ -50,8 +46,10 @@ def _pueden(p, q, f, pid):
         return False
     if (getattr(q, "_vida_social_id", None) or f.get("contacto_id")) != pid:
         return False
-    if not pid:
-        return True
+    return not pid or _relacion(p, pid)
+
+
+def _relacion(p, pid):
     r = p.j.relaciones.get(pid)
     return bool(r and not p.mision and not r.get("sep") and not p.hielo_ex(r)
                 and (r.get("afinidad", 0) >= 55 or p.j.pareja == pid)
@@ -86,16 +84,17 @@ def _parar(p, v):
 def _invitar(p, v, q, f, pid, mando, valido):
     if not valido():
         return
-    if trato_privado.buscados(p, q):
+    if q is not None and trato_privado.buscados(p, q):
         trato_privado.aplazar(p, q)
         return
     nombre = f["nombre"]
-    if f["confianza"] + random.uniform(-10, 20) < 45:
+    confianza = f["confianza"] if q is not None else p.j.relaciones[pid]["afinidad"]
+    if confianza + random.uniform(-10, 20) < 45:
         p.decir(tr("{nombre} prefiere seguir charlando.").format(nombre=nombre), True)
         return
 
     def vigentes():
-        return valido() and not trato_privado.buscados(p, q)
+        return valido() and (q is None or not trato_privado.buscados(p, q))
 
     def cancelar():
         if p.app.pila and p.app.pila[-1] is menu:
@@ -118,8 +117,9 @@ def _invitar(p, v, q, f, pid, mando, valido):
                     return
             elif mando in ("parar", "riesgo"):
                 _parar(p, v)
-            f["encuentro_viaje"] = p.dia
-            p._trato(f, 4)
+            if q is not None:
+                f["encuentro_viaje"] = p.dia
+                p._trato(f, 4)
             if pid:
                 p._hecho_hoy(p.relacion(pid), "noche")
                 p.sumar_afinidad(pid, 4)
@@ -146,10 +146,35 @@ def _invitar(p, v, q, f, pid, mando, valido):
     p.app.abrir(menu)
 
 
+def _propuesta(p, v, q, f, pid, mando, valido):
+    return Opcion(tr("Proponer un encuentro a bordo con {nombre}").format(nombre=f["nombre"]),
+                  lambda: _invitar(p, v, q, f, pid, mando, valido),
+                  ayuda=tr("Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no."))
+
+
+def chofer(p, pers, vigente):
+    """El conductor social tiene su propia relación. No se duplica en el pasaje."""
+    j, v, pid = p.j, p.j.veh, pers["id"]
+    if not v or not encuentros.en_su_coche(p, pers):
+        return []
+    r = j.relaciones.get(pid)
+
+    def valido():
+        if (not vigente() or p.j is not j or j.veh is not v or not encuentros.en_su_coche(p, pers)
+                or not espiritu_estado.local(p) or not p.vida_sentimental() or not p.modo_adulto()
+                or espiritu_estado.en_espiritu(p) or posesion_estado.activa(p) or p.nivel_deterioro() >= 3
+                or j.estrellas or v.vel or getattr(v, "alt", 0) or getattr(v, "profundidad", 0)
+                or v not in p.vehiculos or not HV._seguro(v, p.mundo)
+                or not noches.presencia_actual(p, pers=pers, solo_estado=True)
+                or j.relaciones.get(pid) is not r or not _relacion(p, pid)):
+            return False
+        return j.pareja == pid or pers.get("genero") not in ("h", "m") or p.me_atrae(pers["genero"])
+
+    return [_propuesta(p, v, None, pers, pid, "parado", valido)] if valido() else []
+
+
 def opciones(p, personas, vehiculo=None, *, conduciendo=False):
     s = _cabina(p)
-    j = p.j
-    mapa = p.mundo
     v = vehiculo
     lista = []
     for q in dict.fromkeys(personas):
@@ -159,15 +184,13 @@ def opciones(p, personas, vehiculo=None, *, conduciendo=False):
         pid = getattr(q, "_vida_social_id", None) or f.get("contacto_id")
         mando = _mando(s, v, q, conduciendo)
 
-        def valido(q=q, f=f, pid=pid, mando=mando):
-            return (p.j is j and (s is not None or p.mundo is mapa) and _juntos(p, s, v, q) and _pueden(p, q, f, pid)
+        def valido(q=q, f=f, pid=pid, mando=mando, presente=HV.contexto(p, q)):
+            return (presente is not None and presente() and _juntos(p, s, v, q) and _pueden(p, q, f, pid)
                     and _mando(s, v, q, conduciendo) == mando)
 
         if mando == "ocupado" or not valido():
             continue
-        lista.append(Opcion(tr("Proponer un encuentro a bordo con {nombre}").format(nombre=f["nombre"]),
-                            lambda q=q, f=f, pid=pid, mando=mando, valido=valido: _invitar(p, v, q, f, pid, mando, valido),
-                            ayuda=tr("Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.")))
+        lista.append(_propuesta(p, v, q, f, pid, mando, valido))
     return lista
 
 
@@ -175,6 +198,10 @@ def en_charla(p, q):
     s = _cabina(p)
     if s:
         return opciones(p, [q], s.vehiculo)
-    if p.j.veh and not getattr(p, "_combate_interior", None):
-        return opciones(p, [q], p.j.veh, conduciendo=not p.chofer_conduce())
+    if not getattr(p, "_combate_interior", None):
+        v = HV.vehiculo(p, q)
+        if v is not None:
+            return opciones(p, [q], v, conduciendo=v is p.j.veh and not p.chofer_conduce())
+        if p.j.veh:
+            return []
     return None

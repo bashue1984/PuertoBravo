@@ -6,7 +6,7 @@ Intro adelanta, N repite, Tabulador dice el momento y Escape sale.
 from .i18n import tr
 import random
 
-from . import aspecto_gente, tiempo_juntos
+from . import aspecto_gente, tiempo_juntos, familia_origen as FO
 from . import embarazo_imprevisto as EI
 from . import familia as F
 from .familia import AJ, huecos
@@ -297,6 +297,9 @@ def opcion_social(p):
     """La línea de Tu familia en Vida social."""
     if p.en_servidor or (not F.activo(p) and not p.fam_hijos()):
         return []
+    if FO.sin_parentesco(p):
+        return [Opcion(tr("Personas cercanas"), lambda: menu_familia(p),
+                       ayuda=tr("Consulta su ubicación y sus cuidados."))]
     return [Opcion(lambda: tr("Tu familia: {txt}").format(txt=p.fam_resumen_txt()), lambda: menu_familia(p),
                    ayuda=tr("Tus hijos, cómo están y lo que podéis hacer; el embarazo o la adopción, si estáis esperando uno. Para cuidarlos, en vuestra casa."))]
 
@@ -349,7 +352,7 @@ def menu_familia(p, l=None):
         lista += p.sis.vida_en_casa.opciones_familia(lambda: m.refrescar(False))      # lo de casa, los hermanos y el embarazo (vida_en_casa.py)
         lista.append(Opcion(tr("Volver"), lambda: app.cerrar(m)))
         return lista
-    m = Menu(app, tr("Tu familia"), ops)
+    m = Menu(app, tr("Personas cercanas") if FO.sin_parentesco(p) else tr("Tu familia"), ops)
     app.abrir(m)
 
 
@@ -383,7 +386,7 @@ def menu_hijo(p, h, l=None):
                     h["carino"] = min(100, h["carino"] + 10)
                 return h["carino"]
 
-            lista.extend(tiempo_juntos.en_visita(p, lambda: mh, l, h.get("nombre") or tr("Tu bebé"), presente, acercar))
+            lista.extend(tiempo_juntos.en_visita(p, lambda: mh, l, h.get("nombre") or tr("Tu bebé"), presente, acercar, hijo=h))
         for m, motivo in p.fam_momentos(h, en_casa=en_casa, en_hospital=en_hospital):
             lista.append(Opcion(nombre_de(m, h) + (": " + motivo if motivo else "") + (tr(", {e} euros").format(e=m["coste"]) if m["coste"] and not motivo else ""),
                                 (lambda m=m, motivo=motivo: app.decir(motivo.capitalize(), True) if motivo else momento(p, h, m, al_acabar=lambda: mh.refrescar(False))),

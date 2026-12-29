@@ -3,7 +3,7 @@ from .i18n import tr
 from .menus import Menu, Opcion
 from . import asamblea_aurora, equipo_especial, traje_sigilo, servicios_calle
 from . import menus_cocina, recoleccion_cuerpos
-from . import retransmisiones
+from . import retransmisiones, vehiculos_inventario, vehicle_conversion
 from . import menus_trucos, trucos_robo
 from . import menus_joyeria, recursos_infinitos as RI
 from . import infancia_pertenencias as P
@@ -159,6 +159,9 @@ def abrir(p):
                  Opcion(tr("Objetos de valor y mercancía"), lambda: mochila.menu_mochila(p),
                         ayuda=tr("Abre la mochila real. Puedes consultar su espacio y dejar un objeto en el suelo; el armario se usa desde una casa o tu tienda."))]
         lista.extend(servicios_calle.opciones(p, lambda: p.app.cerrar(m)))
+        if vehicle_conversion.local(p):
+            lista.append(Opcion(tr("Vehículos"), lambda: vehiculos_inventario.abrir(p, m),
+                                ayuda=tr("Elige un vehículo para conducirlo o prestárselo a tu pareja.")))
         lista.extend(asamblea_aurora.suministros(p))
         lista.extend(menus_joyeria.opciones_inventario(p))
         if p.j.objetos.get("walkman", 0) or p.j.objetos.get(retransmisiones.TELEVISOR, 0):

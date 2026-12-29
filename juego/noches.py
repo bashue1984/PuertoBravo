@@ -188,7 +188,7 @@ def presencia_actual(p, *, pers=None, q=None, solo_estado=False):
         return True
     escena = getattr(p, "_combate_interior", None)
     if escena and escena in p.app.pila and not escena.terminada:
-        if q not in escena.gente:
+        if q not in escena.gente and q not in getattr(escena, "visitantes", ()):
             return False
         xy = p.pos() if escena._contexto is not None else escena.xy
         qxy = (q.x, q.y) if escena._contexto is not None else escena.posiciones.get(q)

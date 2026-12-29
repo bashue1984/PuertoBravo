@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Nueva partida en prisión": "New game in prison",
+    "Planifica tu infancia desde el nacimiento. Terminar turno te lleva a la prisión a los 18 años, con la condena completa por jugar.": "Plan your childhood from birth. Choose End turn to enter prison at 18 with your full sentence still to play through.",
+    "Seleccionar todas las actividades": "Select all activities",
+    "Desmarcar todas las actividades": "Deselect all activities",
+    "Incluye las tiendas, todos los productos aptos, los juegos, los estudios y el canje de vales. La asistencia escolar tiene prioridad sobre faltar a clase.": "Includes shops, all age-appropriate items, games, studies and redeeming prize tickets. Attending school takes priority over skipping class.",
+    "Las comidas familiares diarias se mantienen siempre. También puedes comer con tu familia antes de terminar el turno.": "You always eat with your family each day. You can also join them for a meal before ending your turn.",
+    "Pasar la noche en casa de tu amistad": "Stay overnight at your friend’s house",
+    "Invitar a tu amistad a pasar la noche en casa": "Invite your friend to stay overnight at your house",
+    "Cada día comes con tu familia. Las actividades elegidas se realizan a la edad adecuada. Con cero euros puedes seguir estudiando y comprando a crédito.": "You eat with your family every day. Each selected activity takes place when you reach the right age. Even with no money, you can keep studying and buy on credit.",
+    "Terminar turno simula la infancia hasta los 18 años y entra en prisión. El día de la marmota y el envejecimiento instantáneo se reanudan después.": "End turn simulates your childhood until you turn 18 and takes you to prison. Groundhog Day and instant aging resume afterwards.",
+    "La compra familiar llega a casa. Si te falta dinero, la tienda te apunta la diferencia.": "Your family’s shopping arrives at home. If you’re short of money, the shop puts the difference on your tab.",
+    "Se incorporan a tu núcleo leal: {nombres}.": "{nombres} joined your core gang.",
+    "Actividades automáticas de la infancia ({n})": "Automatic childhood activities ({n})",
+    "Edad escolar y calendario avanzan juntos hasta los 18 años.": "School years and calendar years advance together until you turn 18.",
+    "Visitar todas las tiendas y comprar de todo: {estado}": "Visit all shops and buy everything: {estado}",
+    "Nuevas actividades automáticas ({n})": "New automatic activities ({n})",
+    "Revisar todas las actividades automáticas": "Review all automatic activities",
+    "Las actividades nuevas aparecen primero. Al terminar el turno, las marcadas se repiten sin volver a preguntarte. Puedes revisar el plan completo cuando quieras.": "New activities appear first. When you end your turn, the selected activities repeat without asking you again. You can review the full plan at any time.",
+    "Marcar todas las actividades nuevas": "Select all new activities",
+    "Desmarcar todas las actividades nuevas": "Deselect all new activities",
+    "La compra automática lleva a casa todos los productos aptos. Si falta dinero, la tienda te apunta la diferencia.": "Automatic shopping brings home all age-appropriate items. If you’re short of money, the shop puts the difference on your tab.",
+    "Las visitas requieren haber conocido a tu amistad. Los vales se canjean después de jugar.": "You must meet your friend before you can visit each other. Prize tickets are redeemed after you play."
+  }
+}

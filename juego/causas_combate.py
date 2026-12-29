@@ -1,7 +1,7 @@
 """Notifica la causa del golpe letal, nunca una etiqueta de daño histórico."""
 from . import estres_personas as EP
 from . import defensa_propia, sucesion_laboral
-from . import reacciones_derrota
+from . import reacciones_derrota, botin_vehiculos
 from . import misiones_captura
 from . import familia_cuidados
 from . import ciclo_vida, posesion_estado as PE
@@ -17,6 +17,7 @@ def baja(p, q, causa_jugador, autor=None):
     if getattr(q, "_causa_baja_notificada", False):
         return
     q._causa_baja_notificada = True
+    botin_vehiculos.baja(p, q, causa_jugador, autor)
     p.sis.caidos.baja(q)
     if PE.controlado(p, q):
         PE.sistema(p).al_baja(q)

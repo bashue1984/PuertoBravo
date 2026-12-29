@@ -5,15 +5,16 @@ import math
 import pygame
 
 from . import ciclo_vida as C, combate_interiores as CI, edad_velocidad as EV
-from . import justicia as J, menus_justicia as MJ, menus_juego
+from . import justicia as J, menus_justicia as MJ, menus_juego, economato
 from . import infancia_familia as F, plano_prision, pacifismo
 from . import control_actor as A, justicia_npc as JN, necesidades_npc as N
 from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP, espiritu_estado, custodia_prision, guardias_prision
 from . import seleccion_robo, vehicle_conversion, pactos_penal as pactos, ronda_social
 from . import menus_infancia_diario as expediente
-from . import espera_prision, paseo_recinto as PR
+from . import espera_prision, paseo_recinto as PR, locutorio
 from .entidades import Persona
+from .charla import AL_LADO_HABLAR
 from .estado_infancia import prision
 from . import estres_personas as EP
 from .i18n import tr
@@ -85,6 +86,8 @@ def ingresar(s):
         p.jus_ingresar(int(reglas(p).get("dias", 3 * C.ANIO)))
     finally:
         p._prision_ingresando = False
+    if d.get("inicio_prision"):
+        return bloquear(s)
     return True
 
 
@@ -393,20 +396,7 @@ class Escena(CI.Escena):
                  destino=self.destino.get("id") if self.destino else None, dia_circuito=self._dia_circuito)
         return d
 
-    def activar(self):
-        if not super().activar():
-            return False
-        # Q y la conversión no deben sustituir la selección ni borrar el radar de la calle.
-        exterior = self._contexto[0]
-        for k, valor in (("_seleccion_explicita", getattr(self, "_eleccion", None)),
-                         ("radar_lista", []), ("radar_idx", -1), ("gps_cancelado", None)):
-            exterior[k] = getattr(self.p, k, CI._AUSENTE)
-            setattr(self.p, k, valor)
-        return True
-
     def restaurar(self):
-        if self._contexto is not None:
-            self._eleccion = getattr(self.p, "_seleccion_explicita", None)
         super().restaurar()
         for q in self.gente:
             r = registro(self.p, q.ficha)
@@ -776,8 +766,8 @@ class Escena(CI.Escena):
         ayuda = tr("En el módulo hay {presos} personas presas y {guardias} de vigilancia. L las enumera por distancia y permite hablar. J habla con una persona. Mayúsculas H pone fin al enfrentamiento con los guardias.").format(
             presos=len(vivos) - guardias, guardias=guardias)
         texto = (tr(reglas(self.p).get("ayuda", "")) if self.prologo else
-                 tr("Monteferro. Muévete con las flechas. Tabulador o C anuncia dónde estás. Intro usa la zona. Escape vuelve al menú de prisión."))
-        self.app.decir(texto + " " + ayuda + " " + tr("G guía a cada zona. Al norte está el patio. La puerta principal da al recinto de las cancelas, al sur.") + " " + MJ.ayuda_personal(self.p), True)
+                 tr("Monteferro. Muévete con las flechas. C anuncia dónde estás. Intro usa la zona. Escape vuelve al menú de prisión."))
+        self.app.decir(texto + " " + CI.RR.ayuda() + " " + ayuda + " " + tr("G guía a cada zona. Al norte está el patio. La puerta principal da al recinto de las cancelas, al sur.") + " " + MJ.ayuda_personal(self.p), True)
 
     def zona(self):
         return min(self.mundo.plano.puntos, key=lambda z: math.dist(self.xy, (z["x"], z["y"])), default=None)
@@ -810,15 +800,14 @@ class Escena(CI.Escena):
                 return
             if vuelta and not self._puede_correr():
                 return
-            self.paseo.detener()
+            self.elegir_punto(z)
             self._dia_circuito = self.p.dia if vuelta else None
-            self.destino = z
             self._tramo = None
             self.guardar_fuera_de_turno()
             self.situacion()
 
         ops = [Opcion(tr("{nombre}, a {metros} metros").format(nombre=tr(z["nombre"]), metros=round(math.dist(self.xy, (z["x"], z["y"])))),
-                      lambda z=z: elegir(z), ayuda=tr("Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. Tabulador repite la indicación.")
+                      lambda z=z: elegir(z), ayuda=tr("Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. C repite la indicación.")
                       + " " + PR.ayuda())
                for z in plano.puntos]
         if self.vigente_en(self) and math.dist(self.xy, (50, 60)) <= 3 and "patio" in plano.por_id:
@@ -868,7 +857,7 @@ class Escena(CI.Escena):
     def interactuar(self):
         z = self.zona()
         if z is None or math.hypot(self.xy[0] - z["x"], self.xy[1] - z["y"]) > 3:
-            self.p.decir(tr("Acércate a una zona de la prisión y pulsa Intro. Tabulador anuncia la más cercana."), True)
+            self.p.decir(tr("Acércate a una zona de la prisión y pulsa Intro. C anuncia la más cercana."), True)
             return
         if not self.vigente_en(self) or self.p.jus_revisar():
             return
@@ -982,7 +971,7 @@ class Escena(CI.Escena):
         if ev.key == pygame.K_F1:
             self.al_entrar()
             return self.app.decir(PR.ayuda())
-        if ev.key in (pygame.K_TAB, pygame.K_c):
+        if ev.key == pygame.K_c:
             return self.situacion()
         if ev.key == pygame.K_g:
             return self.guia()
@@ -1003,13 +992,27 @@ class Escena(CI.Escena):
             return
         if ev.key == pygame.K_j and self.vigente_en(self):
             with self.contexto():
-                activos = [q for q in self.gente if self.disponible(q)]
-                objetivo = self.objetivo
-                if objetivo not in activos:
-                    cerca = (q for q in activos if q.dist(*self.p.pos()) <= 3)
+                elegido, objetivo = self.objetivo_radar()
+                if elegido and objetivo is None:
+                    return self.p.decir(tr("Para hablar, elige una persona con Tabulador."), True)
+                if not elegido:
+                    objetivo = self.objetivo
+                if objetivo is None:
+                    visita = self.p.persona_para_hablar()
+                    cerca = [q for q in self.gente if self.disponible(q) and q.dist(*self.p.pos()) < AL_LADO_HABLAR]
+                    if visita is not None:
+                        cerca.insert(0, visita)
                     objetivo = min(cerca, key=lambda q: q.dist(*self.p.pos()), default=None)
-            if objetivo:
-                return self.conversar(objetivo)
+                if getattr(objetivo, "_locutorio", None):
+                    if objetivo.dist(*self.p.pos()) >= AL_LADO_HABLAR:
+                        return self.p.decir(tr("Acércate al locutorio para hablar con tu visita."), True)
+                    if not locutorio.abrir(self.p, objetivo._locutorio):
+                        self.p.decir(tr("Ha terminado el horario de tu visita."), True)
+                    return
+                if objetivo in self.gente:
+                    return self.conversar(objetivo)
+                if objetivo is None:
+                    return self.p.decir(tr("Para hablar, elige una persona con Tabulador."), True)
         super().tecla(ev)
 
     def actualizar(self, dt):
@@ -1022,6 +1025,7 @@ class Escena(CI.Escena):
             if self.app.pila and self.app.pila[-1] is self:
                 self.guardado(lambda: paso_rapido(self.p))
             return
+        locutorio.situar(self)
         antes_y = self.xy[1]
         super().actualizar(dt)
         if (not self.terminada and self.ingreso and not self.ingreso.get("puerta_forzada")
@@ -1057,12 +1061,12 @@ class Visita(Escena):
             texto = tr("De vuelta en Monteferro, sin reanudar la condena. L enumera a los presos y J habla con el elegido o el más cercano. G guía a las zonas. Intro en la entrada abre los servicios. Mayúsculas H pone fin al enfrentamiento con los guardias. Escape sale.")
             if custodia_prision.devolver(self.p):
                 texto += " " + tr("El personal te devuelve tus pertenencias.")
-            self.p.decir(texto, True)
+            self.p.decir(texto + " " + CI.RR.ayuda(), True)
             return
-        self.p.decir(tr("Visita a Monteferro. Tabulador anuncia tu posición. Escape o Intro junto a una cancela te devuelve a la calle."), True)
+        self.p.decir(tr("Visita a Monteferro. C anuncia tu posición. Escape o Intro junto a una cancela te devuelve a la calle.") + " " + CI.RR.ayuda(), True)
 
     def tecla(self, ev):
-        if ev.key == pygame.K_TAB:
+        if ev.key == pygame.K_c:
             return self.situacion()
         if ev.key == pygame.K_F1 and self.visita is None:
             self.al_entrar()
@@ -1093,6 +1097,8 @@ class Visita(Escena):
         ops = [Opcion(tr(z["nombre"]), lambda z=z: elegir(z),
                       ayuda=tr("Usa este servicio sin reanudar la condena. Se respetan los horarios del módulo."))
                for z in zonas(p) if z["accion"] in ("taller", "comedor", "visitas", "patio", "celda")]
+        if self.visita is not None:
+            ops.append(economato.opcion(p, self.visita, lambda: m in self.app.pila and self.vigente_en(self.app.pila[-1])))
         ops.extend([Opcion(tr("Tus compañeros del módulo"), elegir,
                            ayuda=tr("Habla con esta persona y consulta los favores disponibles.")),
                     Opcion(tr("Volver"), lambda: self.app.cerrar(m))])

@@ -153,6 +153,8 @@ def convert_occupied(p, *, action=False):
     if not local(p) or not (enabled(p) or action and not p.trucos_motivo(POR_ID["vender_vehiculo"])):
         return False, tr("Activa la conversión de vehículos en tu partida local.")
     v = p.j.veh
+    if getattr(v, "vehiculo_inventario", None):
+        return False, p.motivo_ajeno(v)
     if p.sis.rutinas_vehiculos.protegido(v):
         return False, tr("Ese vehículo pertenece a alguien de tu núcleo. No puedes tomar sus pertenencias.")
     if (p.transicion or v is None or v not in p.vehiculos or v.muerto
@@ -212,6 +214,8 @@ def _viaje(p, pantalla):
             if t in p.tranvias:
                 p.tranvias.remove(t)
     elif isinstance(pantalla, Cabina):
+        if pantalla.sv.get("vehiculo_inventario"):
+            return False, tr("Este vehículo está protegido. Solo se puede guardar en el inventario.")
         ident = "tranvia" if pantalla.tranvia else "tren"
         t = pantalla.sv.get("tranvia_mundo")
         reutilizado = getattr(pantalla, "_tr_reutilizar", None)
@@ -310,7 +314,7 @@ def tecla(p, ev, pantalla=None):
     elif pantalla is not None and p.j.veh is None:
         vendido, texto = _viaje(p, pantalla)
     else:
-        if pantalla is not None:
+        if pantalla is not None and not getattr(p.j.veh, "vehiculo_inventario", None):
             # Solo la venta del vehículo ocupado termina su travesía.
             pantalla.hecho = True
             pantalla._callar()

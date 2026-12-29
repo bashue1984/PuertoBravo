@@ -1,7 +1,7 @@
 """Procedencia comercial por título canónico; las consultas no mueven bienes."""
 from . import premisas_identidad as PI, espiritu_estado as E, posesion_estado as PE
 from .i18n import tr
-from . import pacifismo
+from . import pacifismo, titulos_comerciales
 
 TIPOS = ("exportacion", "contrabando", "taller_armas")
 _CLASES = {}
@@ -110,6 +110,8 @@ def registrar(p, l):
         p.j.stats["locales_crimen"] = p.j.stats.get("locales_crimen", 0) + 1
     else:
         p.j.propiedades.append(l.id)
+        if l.tipo == "negocio":
+            titulos_comerciales.completar(p)
 
 
 def disponible(p, l):

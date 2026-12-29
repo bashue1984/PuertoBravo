@@ -17,7 +17,7 @@ p.sis.mundo_vida; el estado en j.mundo_vida.
 import random
 import re
 
-from . import contenido
+from . import acceso_transporte, contenido
 from .i18n import tr
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
@@ -175,7 +175,7 @@ class MundoVida(Subsistema):
     def viajar(self, destino, dias, azar=_AZAR):
         p, j = self.p, self.j
         coste = AJ.entero("viaje_dia") * dias
-        if j.estrellas:
+        if j.estrellas and not acceso_transporte.sede_local(p, "viajes"):
             return tr("Con la policía detrás no te dejan embarcar.")
         if not p.pagar(coste):
             return ""

@@ -3,6 +3,7 @@
 El juego se puede jugar como una persona de bien o como un delincuente. El prestigio entre los
 vecinos sube con el trabajo honrado y baja con los delitos; la fama en la calle va por otro lado.
 """
+from . import acceso_propietarios
 from .i18n import tr
 from . import alivio_actividades as AA
 import math
@@ -185,7 +186,7 @@ class Vida:
             self.app.son("error")
             self.decir(tr("Hoy ya has trabajado una jornada. Vuelve mañana."), True)
             return
-        if j.estrellas and not self.truco("trabajar_buscado"):
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.actual(self):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote no te contratan."), True)
             return
@@ -209,7 +210,7 @@ class Vida:
             self.app.son("error")
             self.decir(tr("Hoy ya has trabajado una jornada. Vuelve mañana."), True)
             return
-        if j.estrellas and not self.truco("trabajar_buscado"):
+        if j.estrellas and not self.truco("trabajar_buscado") and not acceso_propietarios.actual(self):
             self.app.son("error")
             self.decir(tr("Con la policía buscándote no te contratan."), True)
             return

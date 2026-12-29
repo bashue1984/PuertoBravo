@@ -3,7 +3,8 @@ package org.puertobravo.mobile;
 /** Gestos de la partida, independientes del cursor de menús y del reloj del mundo.
  * Todos los eventos y temporizadores se ejecutan en el mismo hilo. */
 abstract class CombateTactil {
-    enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES }
+    enum Accion { REPETIR, RAPIDAS, INTERACTUAR, OBJETIVO, ATRAS, CONTROLES,
+        RADAR_ANTERIOR, RADAR_SIGUIENTE, BALIZA, AUTOMATICO }
 
     abstract void programar(Runnable tarea, long ms);
     abstract void quitar(Runnable tarea);
@@ -14,7 +15,8 @@ abstract class CombateTactil {
 
     private static final int DOBLE = 440;
     private final int distancia, margen, radio;
-    private float x, y;
+    private float x, y, limiteRadar;
+    private boolean arriba, balizaPendiente, tercero;
     private long inicio, anterior = -1;
     private boolean activo, segundo, dos, arrastre, disparando;
     private String tecla;
@@ -27,19 +29,26 @@ abstract class CombateTactil {
         this.radio = radio;
     }
 
-    void iniciar(float px, float py, long t) {
+    void iniciar(float px, float py, long t) { iniciar(px, py, t, 0); }
+
+    void iniciar(float px, float py, long t, float limite) {
+        boolean radar = py < limite;
         boolean doble = anterior >= 0 && t >= anterior && t - anterior <= DOBLE
-            && Math.hypot(px - x, py - y) <= radio;
+            && arriba == radar && Math.hypot(px - x, py - y) <= radio;
+        boolean triple = doble && balizaPendiente;
         cancelar();
+        limiteRadar = limite;
+        arriba = radar;
         activo = true;
         segundo = doble;
+        tercero = triple;
         x = px;
         y = py;
         inicio = t;
         // Dar margen a que caiga el otro dedo o empiece un barrido. Si el segundo
         // toque ya se levantó antes de ese plazo, el disparo se hace al levantar.
         if (!segundo) programar(largo, 620);
-        else if (ataque() != null) programar(disparar, 80);
+        else if (!arriba && ataque() != null) programar(disparar, 80);
     }
 
     void dosDedos(float centroX, float centroY) {
@@ -51,6 +60,7 @@ abstract class CombateTactil {
         quitar(largo);
         segundo = false;
         dos = true;
+        arriba = centroY < limiteRadar;
         x = centroX;
         y = centroY;
     }
@@ -58,7 +68,9 @@ abstract class CombateTactil {
     private void leer() {
         if (anterior < 0) return;
         anterior = -1;
-        ejecutar(Accion.REPETIR);
+        boolean baliza = balizaPendiente;
+        balizaPendiente = false;
+        ejecutar(baliza ? Accion.BALIZA : Accion.REPETIR);
     }
 
     private void abrir() {
@@ -98,6 +110,7 @@ abstract class CombateTactil {
         quitar(disparar);
         anterior = -1;
         activo = dos = segundo = arrastre = disparando = false;
+        tercero = balizaPendiente = false;
     }
 
     /** Con dos dedos las coordenadas son las del centro, incluso al levantar el primero. */
@@ -119,8 +132,11 @@ abstract class CombateTactil {
                 boolean toque = !arrastre && t - inicio <= DOBLE;
                 cancelar();
                 if (toque) ejecutar(Accion.INTERACTUAR);
-                else if (recorrido >= distancia)
-                    ejecutar(Math.abs(dx) > Math.abs(dy) ? Accion.OBJETIVO : dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
+                else if (recorrido >= distancia) {
+                    if (Math.abs(dx) <= Math.abs(dy)) ejecutar(dy < 0 ? Accion.RAPIDAS : Accion.ATRAS);
+                    else if (arriba) ejecutar(dx < 0 ? Accion.RADAR_ANTERIOR : Accion.RADAR_SIGUIENTE);
+                    else ejecutar(Accion.OBJETIVO);
+                }
             }
             return;
         }
@@ -131,13 +147,19 @@ abstract class CombateTactil {
             if (tecla != null) seguir();
         }
         if (!fin) return;
-        if (segundo && !arrastre) {
+        if (segundo && !arrastre && !arriba) {
             disparar();
             cancelar();
         } else if (arrastre || t - inicio > DOBLE) {
             cancelar();
-        } else {
+        } else if (tercero) {
             cancelar();
+            ejecutar(Accion.AUTOMATICO);
+        } else {
+            // En el tercio superior B espera al tercer toque para no preceder a U.
+            boolean baliza = segundo;
+            cancelar();
+            balizaPendiente = baliza;
             anterior = t;
             programar(simple, DOBLE);
         }

@@ -18,7 +18,7 @@ from . import gente as G
 from . import mundo as M
 from . import necesidades_npc as NN, nucleo_estado as NE, nucleo_combate as NC
 from . import ventanillas, seleccion_robo
-from . import policia_mapa as PM
+from . import policia_mapa as PM, policia_personal as PP
 from .entidades import Objeto, Persona, Vehiculo
 from .menus import Dialogo
 
@@ -351,7 +351,7 @@ class Combate:
         self.t_objetivo = 0.0
         if not callar:
             self.app.vibrar(0.0, 0.5, 60)                   # objetivo fijado
-            self.decir(tr("Fijado: ") + self.situar(o.x, o.y, o.nombre) + tr('. {len} en total.').format(len=(len(lista))) + self.fijado_extra(o) + NN.descripcion(self, o) + justicia_npc.descripcion(self, o), True)
+            self.decir(tr("Fijado: ") + self.situar(o.x, o.y, PP.nombre(o, o.nombre)) + tr('. {len} en total.').format(len=(len(lista))) + self.fijado_extra(o) + NN.descripcion(self, o) + justicia_npc.descripcion(self, o), True)
         return o
 
     def atacar(self):
@@ -712,6 +712,7 @@ class Combate:
                 self.decir(tr("El agente que te detenía ya no está a tu alcance."), True)
                 return
             app.cerrar(menu)
+            PP.provocar(self, agente_arresto)
             self._resistir_detencion()
         self.son("esposas", cat="interfaz", vol=0.5)
         lleva = self.oculto_cacheo(self.moc_comprometido())      # te cachea: con mercancía o algo robado encima no hay multa (mochila.py); el compartimento oculto lo puede salvar (tuneo.py)
@@ -743,7 +744,7 @@ class Combate:
         for agente in self.personas:
             if agente.tipo == "policia" and not agente.muerto:
                 agente.t_arresto = 0.0
-                agente.hostil, agente.estado = True, "ataca"
+                PP.actualizar(self, agente, True)
         self.decir(tr("Rechazas la detención. Los agentes te persiguen; puedes moverte y luchar con los controles habituales."), True)
 
     def _ruido_disparo(self, x, y, defensa=None):
@@ -785,7 +786,9 @@ class Combate:
             return
         if dano > 0:
             NN.salud_referencia(self, p)
-        defensa = defensa_propia.iniciar(self, p) if dano > 0 else defensa_propia.legitima(self, p)
+        ajeno = (p.tipo == "policia" and PP.pacifico(self, p) and
+                 (autor_nucleo is not self.j or getattr(self, "_dano_aliado", None) is not None))
+        defensa = defensa_propia.iniciar(self, p) if dano > 0 and not ajeno else defensa_propia.legitima(self, p)
         if not defensa_propia.local(self):
             defensa = bool(self.es_agresor(p) and not getattr(p, "provocado", False)
                            and p.tag in (None, "evento") and p.tipo not in ("civil", "policia"))
@@ -899,7 +902,7 @@ class Combate:
         else:
             if getattr(self, "_ee_sin_dolor", None) is not p:
                 self.voz_persona(p, "dolor")                     # el gas indoloro no añade gritos; la muerte conserva su sonido
-            if not getattr(p, "agresor", False) and not getattr(self, "_riesgo_sin_testigo", False):
+            if not ajeno and not getattr(p, "agresor", False) and not getattr(self, "_riesgo_sin_testigo", False):
                 p.provocado = True
             if p.tipo == "civil":
                 if (defensa or getattr(self, "_riesgo_sin_testigo", False)
@@ -913,7 +916,7 @@ class Combate:
                     if (not atropello and not getattr(self, "_riesgo_sin_testigo", False)
                             and getattr(self, "_cm_autor_npc", None) is None):
                         self.sis.estilos.al_civil()
-            elif not getattr(self, "_riesgo_sin_testigo", False):
+            elif not ajeno and not getattr(self, "_riesgo_sin_testigo", False):
                 self.rv_herido(p, atropello)
                 if not p.hostil:
                     p.hostil = True
@@ -968,7 +971,7 @@ class Combate:
         if v.muerto or v.ardiendo >= 0 or self.truco_veh_intacto(v):      # tu vehículo no se rompe con el truco (trucos.py)
             return
         v.__dict__.pop("_tr_alcance_area", None)
-        if arma_jugador or responsable is True:
+        if arma_jugador or responsable is True or autor is self.j and PP.pacifico(self, v):
             defensa_propia.iniciar(self, v)
         letal = arma_jugador and dano > 0 and self.truco_espiritu_letal(v)
         if not letal and v.modelo.get("blindaje_fs"):
@@ -1201,7 +1204,7 @@ class Combate:
         self.jus_apuntar(texto, puntos)                          # por si te detienen estos días, va a la causa (justicia.py)
 
     def _agente_cerca(self, x, y, metros):
-        return any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < metros for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < metros for v in self.vehiculos)
+        return any(PP.en_servicio(self, p) and p.dist(x, y) < metros for p in self.personas) or any(self.es_patrulla(v) and v.dist(x, y) < metros for v in self.vehiculos)
 
     def poner_busqueda(self, nivel):
         if getattr(self, "_riesgo_sin_testigo", False) or TS.activo(self):
@@ -1223,11 +1226,13 @@ class Combate:
         self.t_evasion = 0.0
         self.sv_busqueda(0)
         for p in self.personas:
-            if p.tipo == "policia":
+            if p.tipo == "policia" and not PP.leal(self, p):
+                PP.olvidar(self, p)
                 p.hostil = False
                 p.estado = "quieto"
         for v in self.vehiculos:
             if v.ia == "policia":
+                PP.olvidar(self, v)
                 v.hostil = False
         if isinstance(self.objetivo, Persona) and self.objetivo.tipo == "policia":
             self.objetivo = None
@@ -1265,7 +1270,7 @@ class Combate:
         # A pie se te ve menos que en un coche: basta con alejarse media manzana para que te pierdan. Con el escape
         # silenciado te oyen de menos lejos. La información táctica (Mayúsculas T) usa las mismas cuentas.
         r_p, r_v = tactica.radios_policia(self)
-        cerca = any(p.tipo == "policia" and not p.muerto and p.dist(x, y) < r_p for p in self.personas) or \
+        cerca = any(PP.en_servicio(self, p) and p.dist(x, y) < r_p for p in self.personas) or \
             any(v.ia == "policia" and not v.muerto and v.dist(x, y) < r_v for v in self.vehiculos)
         if self.vuelo_alto():                                    # volando alto, las patrullas de tierra no te siguen
             cerca = False
@@ -1296,7 +1301,7 @@ class Combate:
             self.patrulla_enviada = True
         for v in self.vehiculos:
             if v.ia == "policia":
-                v.hostil = True
+                v.hostil = PP.interviene(self, v)
 
     def _punto_llegada(self, x, y):
         """Un punto de la calzada a unos doscientos metros, y el sentido para venir desde él: (x, y, sentido). None si no lo hay."""
@@ -1322,7 +1327,7 @@ class Combate:
             return pos[0], pos[1], d
         return None
 
-    def _llegar_patrulla(self, x, y):
+    def _llegar_patrulla(self, x, y, *, operativo=False):
         """Sale una patrulla a por ti. Qué agentes trae y en qué vehículo lo dice la tabla de la policía de los datos, según el nivel de búsqueda."""
         pos = self._punto_llegada(x, y)
         if pos is None:
@@ -1331,7 +1336,9 @@ class Combate:
         v = Vehiculo(self.modelos.get(e["vehiculo"]) or self.modelos["patrulla"], pos[0], pos[1], pos[2], "policia")
         v.agentes = e
         v.ocupado = True
-        v.hostil = True
+        if not operativo:
+            PP.asignar(self, v)
+        v.hostil = PP.interviene(self, v)
         v.vel = 12.0
         self.vehiculos.append(v)
         self.pol_radio("radio_refuerzos", calle=self._pol_calle_de(x, y))      # la radio de la policía lo cuenta, si la oyes
@@ -1420,7 +1427,7 @@ class Combate:
                 continue
             if getattr(p, "acecha", False) or getattr(p, "t_gas", 0) > 0 or getattr(p, "rehen", False):     # el rehén va contigo (combate_mas.py); quien te sigue lo mueve el suceso; con el gas en la cara, nadie ataca ni persigue (defensa.py)
                 continue
-            if p.estado == "sigue" and p.tipo == "civil":            # alguien que se ha venido contigo un rato
+            if p.estado == "sigue" and (p.tipo == "civil" or PP.leal(self, p)):
                 self.paso_seguidor(p, dt)
                 continue
             d = p.dist(px, py)
@@ -1437,8 +1444,8 @@ class Combate:
                 if NN.conservar(self, p):
                     NN.interrumpir(self, p)
                 continue
-            if not a_cubierto and p.tipo == "policia" and j.estrellas > 0 and not p.hostil and not espiritu.en_espiritu(self) and not NE.miembro(self, p):   # un agente que estaba a otra cosa: ahora te buscan a ti
-                p.hostil, p.estado = True, "ataca"
+            if p.tipo == "policia" and not getattr(p, "prision_id", None):
+                PP.actualizar(self, p, not a_cubierto and not espiritu.en_espiritu(self))
             if getattr(p, "prision_id", None):
                 recinto = getattr(self, "_combate_interior", None)
                 if hasattr(recinto, "turno_prision") and recinto.turno_prision(p, dt):
@@ -1446,11 +1453,16 @@ class Combate:
             if NN.persona(self, p, dt):
                 continue
             if p.tipo == "policia" and j.estrellas == 0:
+                PP.olvidar(self, p)
                 p.hostil = False
-                if d > 45 and not vigilancia_bugs.conservar(self, p):
+                if d > 45 and not PP.leal(self, p) and not vigilancia_bugs.conservar(self, p):
                     self.personas.remove(p)
                 continue
             if not p.hostil:
+                if p.tipo == "policia" and PP.pacifico(self, p):
+                    if not a_cubierto and not espiritu.en_espiritu(self) and PP.paso(self, p, d, dt):
+                        return
+                    continue
                 if p.estado == "huye" and p.tag is None and p.bloque is not None:
                     p.bloque = None                              # quien huye deja su manzana y corre lejos de ti de verdad
                 if p.estado == "quieto" or p.bloque is None:
@@ -1697,7 +1709,7 @@ class Combate:
         self.rendido = None
         self.sv_busqueda(0, fin=True)                            # en un servidor, los que iban a por ti se retiran ya
         self.limpiar_busqueda(False)
-        for p in [p for p in self.personas if p.tipo == "policia"]:
+        for p in [p for p in self.personas if p.tipo == "policia" and not PP.leal(self, p)]:
             self.personas.remove(p)
         for v in [v for v in self.vehiculos if v.ia == "policia"]:
             self.quitar_vehiculo(v)

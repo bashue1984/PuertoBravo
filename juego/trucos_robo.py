@@ -8,7 +8,7 @@ from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr
 from .trucos_ajustes import AJ
 from . import mochila, espiritu_estado as espiritu, seleccion_robo
-from . import defensa_propia
+from . import defensa_propia, policia_personal
 from . import trucos_contacto, pacifismo
 
 
@@ -27,7 +27,7 @@ def agente_detencion(p):
         return None
     x, y = p.pos()
     z = p.vuelo_alt()
-    agentes = [q for q in p.personas if q.tipo == "policia" and q.activo and presente(p, q)
+    agentes = [q for q in p.personas if policia_personal.en_servicio(p, q) and q.activo and presente(p, q)
                and portador(p, q) is None and math.hypot(q.x - x, q.y - y, z) < 3.1]
     return max(agentes, key=lambda q: (q.t_arresto, -q.dist(x, y))) if agentes else None
 
@@ -235,6 +235,7 @@ def cargar_vehiculo(v, d):
 
 def vehiculo_presente(p, v):
     return (isinstance(v, Vehiculo) and v is not p.j.veh and not v.muerto
+            and not getattr(v, "vehiculo_inventario", None)
             and v in p.vehiculos and getattr(v, "mapa", p.mundo.id) == p.mundo.id
             and getattr(v, "id_red", None) is None)
 

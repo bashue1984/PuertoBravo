@@ -103,7 +103,7 @@ def mine_observed(p, x, y, alt=None):
         if vehicle:
             if not p.es_patrulla(q) or not (q.ocupado or getattr(q, "pasajeros", ())):
                 continue
-        elif q.tipo in ("perro", "perro_policia") or necesidades_npc.oculto(p, q):
+        elif q.tipo in ("perro", "perro_policia") or necesidades_npc.oculto(p, q) or policia_personal.leal(p, q):
             continue
         limit = 80 if vehicle or q.tipo == "policia" else 35
         a = posicion(p, q)
@@ -335,7 +335,7 @@ def herramienta(p, a, extintor=False):
 from .i18n import tr
 from . import minas_persistentes as M, incendios_persistentes as F
 from . import justicia_npc
-from . import necesidades_npc, trucos_robo
+from . import necesidades_npc, trucos_robo, policia_personal
 from . import air_services
 from . import equipo_especial as E
 from . import defensa_propia

@@ -1,4 +1,4 @@
-"""El coche de tu pareja (1.8.3, foro). Opcional: Opciones, Vida, reputación y consecuencias, «Tu pareja te presta su
+"""El coche de tu pareja. Opcional: Opciones, Vida, reputación y consecuencias, «Tu pareja te presta su
 coche», con el plazo, cuánto se enfada y si te pide el tuyo como subopciones.
 
 Cuando la relación va muy en serio (mucha afinidad y unas cuantas citas), en la ficha de tu pareja, en persona, le
@@ -8,7 +8,7 @@ en Mis vehículos ni se guarda en tus garajes). Se lo devuelves en su ficha, con
 tiene golpes, si está sin gasolina, si llegas tarde o con la policía detrás: cada cosa la enfada, y la relación baja;
 si está como lo dejó, os acerca. Si te lo roban o lo destrozas, se enfada mucho y le pagas buena parte de lo que vale.
 
-Y al revés: a veces te pide unos días uno de tus coches, de un garaje o de los que tienes aparcados en la calle
+Y al revés: a veces te pide unos días uno de tus vehículos, del inventario, del garaje o de los que tienes aparcados en la calle
 («Qué coches te puede pedir»). Si se lo dejas, os acerca; si no, le sienta algo mal. Te lo devuelve donde estaba, casi
 siempre bien. Si vuelve con un golpe o sin gasolina, durante unos días le puedes reclamar, dejarlo pasar o pedir que pague
 el arreglo («Reclamar si te devuelve mal el coche»): pagarlo deja el coche como se lo diste, no te da dinero.
@@ -20,7 +20,7 @@ import random
 
 from types import SimpleNamespace
 
-from . import combustible, contenido
+from . import astillero, combustible, contenido, energia_vehiculos, vehiculos_inventario
 from .ajustes import Ajustes
 from .i18n import tr
 from .menus import Opcion
@@ -99,6 +99,103 @@ def plazo_horas(p):
 def hora_txt(minuto):
     m = int(minuto) % 1440
     return "%d:%02d" % (m // 60, m % 60)
+
+
+def _pareja(p):
+    pid = p.j.pareja
+    r = p.j.relaciones.get(pid) or {}
+    if pid and r.get("estado") == "pareja" and not r.get("sep") and energia_vehiculos.local(p) and activo(p):
+        return p.persona_social(pid)
+
+
+def _disponible(p, f):
+    datos = f.get("datos") or {}
+    return (not f.get("prestamo") and f["modelo"] in p.modelos and f["salud"] > 0
+            and not datos.get("motor_roto") and not datos.get("alquilado") and not vehiculos_inventario.activo(p, f["modelo"])
+            and not any(getattr(v, "vehiculo_inventario", None) == f["modelo"] and not v.muerto for v in p.vehiculos))
+
+
+def _plazo(p):
+    a, b = sorted((AJ.entero("pide_dias_min"), AJ.entero("pide_dias_max")))
+    return p.dia + random.randint(max(1, a), max(1, b))
+
+
+def _prestar(p, modelo, pid, solicitado=False):
+    """La ficha del vehículo no sale del inventario. Vida social solo guarda una referencia y su nombre."""
+    d = p.cp()
+    pers = _pareja(p)
+    f = vehiculos_inventario.registros(p).get(modelo)
+    if not pers or pers["id"] != pid or d["suyo"] or d["prestamo"] or not f or not _disponible(p, f):
+        return tr("Ya no hace falta: se ha apañado.")
+    f["prestamo"] = {"pid": pid, "nombre": pers["nombre"], "vuelve": _plazo(p)}
+    d["peticion"] = None
+    d["suyo"] = dict(f["prestamo"], inventario=modelo, ficha={"modelo": modelo, "nombre": f["nombre"]})
+    if solicitado and AJ("pide_afinidad_si"):
+        p.sumar_afinidad(pid, AJ.entero("pide_afinidad_si"))
+    p.son("coche_prestado", cat="interfaz")
+    return frase("frases_prestas", pers, coche=f["nombre"])
+
+
+def actualizar_inventario(p):
+    """Al vencer el plazo, romper la relación o desactivar los préstamos se recupera el vehículo."""
+    s = (p.sf().get("coche") or {}).get("suyo")
+    if not s or not s.get("inventario") or not energia_vehiculos.local(p):
+        return
+    if s["pid"] != p.j.pareja or not _pareja(p):
+        p._cp_vuelve_tuyo(s, anticipada=True)
+    elif p.dia >= s["vuelve"]:
+        p._cp_vuelve_tuyo(s)
+
+
+def opciones_inventario(p, modelo, refrescar):
+    """Préstamo voluntario o devolución anticipada de esta unidad concreta."""
+    pers = _pareja(p)
+    if not pers:
+        return []
+    f = vehiculos_inventario.registros(p).get(modelo)
+    if not f:
+        return []
+    d = p.cp()
+    s = d["suyo"]
+    pid = pers["id"]
+
+    def recuperar():
+        if p.cp()["suyo"] is s and energia_vehiculos.local(p):
+            p._cp_vuelve_tuyo(s, anticipada=True)
+        refrescar()
+
+    def prestar():
+        p.app.decir(_prestar(p, modelo, pid), True)
+        refrescar()
+
+    if s and s.get("inventario") == modelo and s["pid"] == pid:
+        return [Opcion(tr("Recuperar {vehiculo} de {n}").format(vehiculo=f["nombre"], n=pers["nombre"]), recuperar,
+                       ayuda=tr("Vuelve ahora al inventario sin esperar hasta el día {dia}.").format(dia=s["vuelve"]))]
+    if s or d["prestamo"] or not _disponible(p, f):
+        return []
+    return [Opcion(tr("Prestar {vehiculo} a {n}").format(vehiculo=f["nombre"], n=pers["nombre"]), prestar,
+                   ayuda=tr("Tu pareja lo usará unos días. Puedes recuperarlo antes desde el inventario."))]
+
+
+def _sincronizar(f):
+    """El astillero lee la ficha de amarre, además de los datos comunes del vehículo."""
+    datos = f["datos"]
+    f["salud"] = datos["salud"]
+    if isinstance(datos.get("barco"), dict):
+        datos["barco"]["salud"] = f["salud"]
+        if "litros" in datos:
+            datos["barco"]["litros"] = datos["litros"]
+
+
+def _recuperar_restos(p, f):
+    """Conservar mejoras y kilometraje sin reactivar el incendio al sacarlo."""
+    datos = f["datos"]
+    datos["salud"] = float(f.get("salud_max") or p.modelos.get(f["modelo"], {}).get("salud", 100))
+    _sincronizar(f)
+    for estado in (datos, datos.get("realismo_vehiculo") or {}):
+        for k in ("ardiendo", "world_burn", "world_fire", "motor_roto", "motor_aviso", "pinchada", "pinchos",
+                  "reventada", "rv_averiado", "rv_asistencia", "_rv_servicio", "revision_debida", "tumbada"):
+            estado.pop(k, None)
 
 
 class CochePareja:
@@ -203,8 +300,7 @@ class CochePareja:
         if v.salud < pr["salud0"] * (1 - AJ("dano_pct") / 100.0):
             enfado += AJ("enfado_dano")
             partes.append(frase("frases_danado", pers))
-        from .combustible import capacidad
-        cap = capacidad(v)
+        cap = combustible.capacidad(v)
         if self.gasta(v) and cap > 0 and self.litros(v) < min(pr["litros0"], cap) * AJ("gasolina_pct") / 100.0:
             enfado += AJ("enfado_gasolina")
             partes.append(frase("frases_gasolina", pers))
@@ -257,6 +353,7 @@ class CochePareja:
 
     # ------------------------------------------------------------------ cada segundo y cada día
     def cp_actualizar(self):
+        actualizar_inventario(self)
         d = self.sf().get("coche")
         pr = (d or {}).get("prestamo")
         if not pr:
@@ -287,11 +384,12 @@ class CochePareja:
 
     def cp_dia(self):
         """A medianoche: te devuelve el tuyo, o a veces te pide uno."""
+        actualizar_inventario(self)
         if not activo(self):
             return
         d = self.cp()
         s = d["suyo"]
-        if s and self.dia >= int(s.get("vuelve", 0)):
+        if s and not s.get("inventario") and self.dia >= int(s.get("vuelve", 0)):
             self._cp_vuelve_tuyo(s)
         d["peticion"] = None
         if d["suyo"] or d["prestamo"] or not self.j.pareja or self.cfg["prestar_coche_pide"] == "nunca":
@@ -312,16 +410,17 @@ class CochePareja:
         self.decir(frase("frases_pide", pers, coche=self.cp_nombre_ficha(f)) + " " + tr("Contéstale en su ficha, en Vida social."))
 
     def cp_tus_coches(self):
-        """[(garaje, índice, ficha)] de tus coches que se pueden prestar: ni barcos ni lo que vuela. Los de la calle van con
-        garaje None y su número de vehículo tuyo en vez del índice."""
+        """[(garaje, índice, ficha)]. Sin garaje, un número identifica un coche de la calle y una cadena un modelo del inventario."""
         out = []
         for g, fichas in self.j.garajes.items():
             for i, f in enumerate(fichas):
                 m = self.modelos.get(f.get("modelo"))
-                if m and not m.get("barco") and not m.get("vuela"):
+                if m and not m.get("barco") and not m.get("vuela") and not f.get("vehiculo_inventario"):
                     out.append((g, i, f))
         if self.cfg["prestar_coche_cuales"] == "todos":
             out += [(None, n, f) for n, _cosa, f in self._cp_de_la_calle()]
+            if _pareja(self):
+                out += [(None, modelo, f) for modelo, f in vehiculos_inventario.registros(self).items() if _disponible(self, f)]
         return out
 
     def _cp_de_la_calle(self):
@@ -329,8 +428,8 @@ class CochePareja:
         podrías dejar: no el que conduces, ni uno con chófer, de alquiler, de una misión o que no puede circular."""
         chofer = (self.chofer or {}).get("veh")
         cosas = [(int(getattr(v, "mio_n", 0) or 0), v, self._veh_fuera_dict(v)) for v in self.mis_vivos()
-                 if v is not self.j.veh and v is not chofer and not v.tag and v.ardiendo < 0]
-        cosas += [(int(f.get("n", 0) or 0), f, f) for f in self.mis_lejos if not f.get("ardiendo")]
+                 if v is not self.j.veh and v is not chofer and not v.tag and v.ardiendo < 0 and not getattr(v, "vehiculo_inventario", None)]
+        cosas += [(int(f.get("n", 0) or 0), f, f) for f in self.mis_lejos if not f.get("ardiendo") and not f.get("vehiculo_inventario")]
         out = []
         for n, cosa, f in cosas:
             m = self.modelos.get(f.get("modelo")) or {}
@@ -347,11 +446,16 @@ class CochePareja:
         pe = d["peticion"]
         if not pe or pe.get("dia") != self.dia or pe["pid"] != self.j.pareja:
             return None
+        if pe["garaje"] is None and isinstance(pe["i"], str):
+            if d["suyo"] or d["prestamo"] or not _pareja(self) or self.cfg["prestar_coche_cuales"] != "todos":
+                return None
+            f = vehiculos_inventario.registros(self).get(pe["i"])
+            return (pe, f) if f and _disponible(self, f) else None
         if pe["garaje"] is None:                                 # de la calle: que siga ahí y se pueda prestar
             f = next((f for n, _cosa, f in self._cp_de_la_calle() if n == pe["i"]), None)
             return (pe, f) if f is not None else None
         fichas = self.j.garajes.get(pe["garaje"], [])
-        if pe["i"] >= len(fichas):
+        if pe["i"] >= len(fichas) or fichas[pe["i"]].get("vehiculo_inventario"):
             return None
         return pe, fichas[pe["i"]]
 
@@ -360,7 +464,7 @@ class CochePareja:
         x = self.cp_peticion()
         d = self.cp()
         d["peticion"] = None
-        if x is None:
+        if x is None or x[0]["pid"] != pers["id"]:
             return tr("Ya no hace falta: se ha apañado.")
         pe, f = x
         nombre = self.cp_nombre_ficha(f)
@@ -368,6 +472,8 @@ class CochePareja:
             if AJ("pide_afinidad_no"):
                 self.sumar_afinidad(pers["id"], -AJ.entero("pide_afinidad_no"))
             return frase("frases_no_prestas", pers, coche=nombre)
+        if pe["garaje"] is None and isinstance(pe["i"], str):
+            return _prestar(self, pe["i"], pers["id"], solicitado=True)
         if pe["garaje"] is None:
             cosa = next(c for n, c, _f in self._cp_de_la_calle() if n == pe["i"])
             f = dict(f, n=pe["i"])
@@ -380,29 +486,52 @@ class CochePareja:
                 self.quitar_vehiculo(cosa)
         else:
             self.j.garajes[pe["garaje"]].remove(f)
-        a, b = sorted((AJ.entero("pide_dias_min"), AJ.entero("pide_dias_max")))
-        d["suyo"] = {"pid": pers["id"], "nombre": pers["nombre"], "garaje": pe["garaje"], "ficha": f, "vuelve": self.dia + random.randint(max(1, a), max(1, b))}
+        d["suyo"] = {"pid": pers["id"], "nombre": pers["nombre"], "garaje": pe["garaje"], "ficha": f, "vuelve": _plazo(self)}
         if AJ("pide_afinidad_si"):
             self.sumar_afinidad(pers["id"], AJ.entero("pide_afinidad_si"))
         self.son("coche_prestado", cat="interfaz")
         return frase("frases_prestas", pers, coche=nombre)
 
-    def _cp_vuelve_tuyo(self, s):
+    def _cp_vuelve_tuyo(self, s, anticipada=False):
         d = self.cp()
         d["suyo"] = None
-        f, garaje = s["ficha"], s["garaje"]
+        f, garaje = s["ficha"], s.get("garaje")
+        registro = None
+        if s.get("inventario"):
+            registro = vehiculos_inventario.registros(self).get(s["inventario"])
+            if not registro:
+                return
+            registro.pop("prestamo", None)
+            f = registro["datos"]
+            f.update(modelo=registro["modelo"], salud=registro["salud"])
+            vuelve = tr("{vehiculo} vuelve al inventario.").format(vehiculo=registro["nombre"])
+            if anticipada and f["salud"] > 0:
+                self.son("coche_devuelto", cat="interfaz")
+                self.decir(vuelve)
+                return
         m = self.modelos.get(f.get("modelo"), {})
         cuida = AJ("reclamo_cuidado") if d["cuidado"].pop(s["pid"], False) else 1.0
         dano = random.random() * 100 < AJ("vuelve_dano_pct") * cuida
         antes = float(f.get("salud", m.get("salud", 100)))
+        if registro and antes <= (AJ("vuelve_dano") if dano else 0):
+            _recuperar_restos(self, registro)
+            d["reclamo"] = None
+            self.son("reparar", cat="interfaz")
+            self.decir(tr("Se han recuperado los restos de {vehiculo}. Vuelve al inventario tras la reparación.").format(vehiculo=registro["nombre"]))
+            return
         if dano:
             f["salud"] = max(1.0, antes - AJ("vuelve_dano"))
-        lleno = combustible.capacidad(SimpleNamespace(modelo=m, mejoras=dict(f.get("mejoras") or {}))) if m else 0.0
-        habia = float(f.get("litros", lleno))
+        barco = f.get("barco") or {}
+        vehiculo = SimpleNamespace(modelo=m, mejoras=dict(f.get("mejoras") or {}), mejoras_barco=barco.get("astillero"),
+                                   deposito_barco=astillero.deposito(m) if barco else 0.)
+        lleno = combustible.capacidad(vehiculo) if m else 0.0
+        habia = float(f.get("litros", barco.get("litros", lleno)))
         seco = lleno > 0 and random.random() * 100 < AJ("vuelve_gasolina_pct") * cuida
         if lleno > 0 and (seco or not dano):                     # bien devuelto, con el depósito lleno: es lo que dice
             f["litros"] = round(min(habia, lleno * AJ("vuelve_gasolina") / 100.0) if seco else lleno, 1)
-        if garaje is None:                                       # vuelve a su sitio de la calle, aquí o en la otra localidad
+        if registro:
+            _sincronizar(registro)
+        elif garaje is None:                                     # vuelve a su sitio de la calle, aquí o en la otra localidad
             self.mis_lejos.append(f)
             if self.mundo.id == f.get("mapa"):
                 self._despejar_plaza(float(f.get("x", 0)), float(f.get("y", 0)))
@@ -413,12 +542,16 @@ class CochePareja:
         if (dano or seco) and self.cfg["prestar_coche_reclamar"]:
             d["reclamo"] = {"pid": s["pid"], "garaje": garaje, "modelo": f["modelo"], "coche": f.get("nombre") or "", "hasta": self.dia + AJ.entero("reclamo_dias"),
                             "dano": round(antes - float(f["salud"]), 1) if dano else 0, "litros": habia if seco else 0}
+            if registro:
+                d["reclamo"]["inventario"] = s["inventario"]
         pers = self.persona_social(s["pid"]) or {"nombre": s["nombre"], "genero": "m"}
         l = self.lug(garaje) if garaje is not None else None
         self.son("coche_devuelto", cat="interfaz")
         k = ("frases_vuelve_dano" if dano else "frases_vuelve_gasolina" if seco else "frases_vuelve") + ("_calle" if garaje is None else "")
-        t = frase(k, pers, coche=self.cp_nombre_ficha(f), casa=self.nombre_lugar(l) if l else tr("tu casa"))
-        if dano and seco:
+        t = vuelve if registro else frase(k, pers, coche=self.cp_nombre_ficha(f), casa=self.nombre_lugar(l) if l else tr("tu casa"))
+        if registro and dano:
+            t += " " + tr("Ha sufrido daños.")
+        if seco and (dano or registro):
             t += " " + frase("frases_vuelve_y_gasolina", pers)
         if d["reclamo"]:
             t += " " + tr("En su ficha, en Vida social, le puedes reclamar o dejarlo pasar.")
@@ -432,6 +565,17 @@ class CochePareja:
 
     def _cp_arreglar(self, r):
         """Deja el coche como se lo prestaste: le quita su golpe y le repone su gasolina. False si ya no lo tienes."""
+        if r.get("inventario"):
+            modelo = r["inventario"]
+            f = vehiculos_inventario.registros(self).get(modelo)
+            if not f or f.get("prestamo") or vehiculos_inventario.activo(self, modelo):
+                return False
+            datos = f["datos"]
+            datos["salud"] = min(f["salud_max"], f["salud"] + r["dano"])
+            if r["litros"]:
+                datos["litros"] = max(datos.get("litros", 0.), r["litros"])
+            _sincronizar(f)
+            return True
         def es(modelo, nombre):
             return modelo == r["modelo"] and (nombre or "") == r["coche"]
         v = next((v for v in self.mis_vivos() if es(v.modelo["id"], v.nombre) or (not r["coche"] and v.modelo["id"] == r["modelo"])), None)
