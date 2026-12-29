@@ -27,7 +27,9 @@ final class Gestos {
     private View ventana;
     private boolean movimiento, recibido, sostenido, deslizado;
     private float x, y;
+    private static final int PLAZO_DOBLE = 440;
     private long anterior = -1;
+    private final Runnable repetirToque = this::leerToqueSimple;
     private String rumbo;
     private final Runnable mantener = () -> mantener();
     private final Runnable seguir = () -> seguir();
@@ -184,6 +186,7 @@ final class Gestos {
 
     private void mantener() {
         if (!recibido || deslizado || explorando) return;
+        anterior = -1;
         sostenido = true;
         if (ventana == null && juego.enPortada()) juego.recuperarGestos();
         else if (ventana == null && juego.puedeCaminar()) {
@@ -214,6 +217,7 @@ final class Gestos {
 
     void cancelar() {
         soltar();
+        ui.removeCallbacks(repetirToque);
         anterior = -1;
     }
 
@@ -225,11 +229,18 @@ final class Gestos {
         }
     }
 
+    private void leerToqueSimple() {
+        if (anterior < 0) return;
+        anterior = -1;
+        if (movimiento) juego.repetirMensaje();
+        else foco();
+    }
+
     private void toque(long t) {
-        if (anterior < 0 || t-anterior > 440) {
+        if (anterior < 0 || t-anterior > PLAZO_DOBLE) {
+            // Un doble toque solo debe anunciar el resultado, sin repetir primero el botón.
             anterior = t;
-            if (movimiento) juego.repetirMensaje();
-            else foco();
+            ui.postAtTime(repetirToque, t + PLAZO_DOBLE);
             return;
         }
         anterior = -1;
@@ -250,6 +261,7 @@ final class Gestos {
     boolean procesar(MotionEvent e) {
         int tipo = e.getActionMasked();
         if (tipo == MotionEvent.ACTION_DOWN) {
+            ui.removeCallbacks(repetirToque);
             soltar();
             recibido = true;
             deslizado = false;
