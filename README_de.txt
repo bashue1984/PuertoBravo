@@ -5,6 +5,8 @@ Gespielt wird nach Gehör, mit der Tastatur oder mit einem Xbox- oder PlayStatio
 In Entwicklung
 Wähle im Tagebuch der Titanic „Die Jahre 1913 bis 1928 durchspielen“. Jedes Jahr erhältst du einen Transportauftrag. Mit L findest du die Aufgabe, mit Eingabe erledigst du sie und mit F kehrst du zum Tagebuch zurück. Zwei Aufgaben bringen dir den Lohn, eine dritte zusätzlich 50 %. Du kannst zwischendurch speichern oder ohne den ausstehenden Lohn ins Jahr 1929 springen. Auf dem Handy findest du unter „Leben und Familie im Jahr 1929“ die Zeitungsausschnitte. Wer die Nachrichten verfolgt hat, erkennt dich vielleicht.
 
+Nach allen sechzehn Aufträgen kannst du die Ciudad de Brava nach New Calder führen. Mit L findest du die Brücke. Gib dort mit Eingabe jeden der drei Befehle. Den Kredit von Remedios über 300 Euro kannst du zurückzahlen. Wer mit genügend Geld ankommt, hat nur einen Schuldschein aus einem anderen Leben und zahlt freiwillig. Zahlst du bei der Rückgabe von Chemas Koffer, steigt ihr Vertrauen um 50 Punkte. Später in der Pension oder per Handy unter „Leben und Familie im Jahr 1929“ sind es 25 Punkte. Die Belohnung für den Koffer bleibt separat.
+
 SPIELEN
   Starte PuertoBravo.exe. Es muss nichts installiert werden.
   Benutze Kopfhörer und lass deinen Screenreader laufen (NVDA oder JAWS).

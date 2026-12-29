@@ -5,6 +5,8 @@ Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
 W przygotowaniu
 W dzienniku Titanica wybierz „Rozegraj lata od 1913 do 1928”. Co rok czeka cię zlecenie transportowe. Klawisz L wskazuje zadanie, Enter je wykonuje, a F pozwala wrócić do dziennika. Dwa zadania wystarczą do wypłaty. Trzecie zwiększa ją o 50%. Możesz zapisać grę między zadaniami lub przejść do 1929 roku bez odbierania zaległych wypłat. W telefonie otwórz „Życie i rodzina w 1929 roku” i wybierz „Wycinki prasowe”. Osoby śledzące wiadomości mogą cię rozpoznać.
 
+Po wykonaniu szesnastu zleceń możesz wprowadzić Ciudad de Brava do portu w New Calder. Naciśnij L, aby znaleźć mostek, i Enter, aby wydać kolejno trzy rozkazy. Możesz zwrócić Remedios pożyczone 300 euro. Jeśli masz już środki, weksel pochodzi z innego życia i spłata jest dobrowolna. Zapłać przy zwrocie walizki Chemy, a zaufanie Remedios wzrośnie o 50 punktów. Późniejsza wpłata w pensjonacie lub przez telefon w menu „Życie i rodzina w 1929 roku” daje 25 punktów. Nagroda za walizkę jest oddzielna.
+
 JAK GRAĆ
   Uruchom PuertoBravo.exe. Niczego nie trzeba instalować.
   Używaj słuchawek i miej włączony czytnik ekranu (NVDA lub JAWS).

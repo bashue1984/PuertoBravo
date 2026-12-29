@@ -1,6 +1,6 @@
 """Consulta accesible y decisiones consentidas de la vida de 1929."""
 from . import ciclo_vida as C, espiritu_estado as E, familia_historica as F, vidas_epocas as V
-from . import prensa_trayectoria, trayectoria
+from . import prensa_trayectoria, trayectoria, menus_ugarte
 from .historia_ajustes import AJ, numero
 from .i18n import tr
 from .menus import Menu, Opcion, EntradaTexto
@@ -50,6 +50,7 @@ def abrir(s):
                 ayuda=tr("Las pertenencias y la familia pertenecen a cada persona. Los recuerdos del alma se revelan al experimentar la forma de espíritu."))]
         if p.truco("inventario_epocas"):
             ops[1] = Opcion(tr("Compartes el inventario con tu otra vida. Tu edad y tus contactos siguen siendo tuyos."), ayuda=tr("Al cambiar entre 1929 y el presente, ambas vidas usan lo que llevas sin tener que empaquetarlo. Si lo desactivas, los objetos se quedan con quien los lleva. El dinero, las casas y las relaciones siguen separados. Solo sin conexión."))
+        ops.extend(menus_ugarte.opciones(p))
         if prensa_trayectoria.fama(p):
             ops.append(Opcion(tr("Recortes de prensa") + ". " + trayectoria.balance(l["titanic"]["trayectoria"]),
                               lambda: trayectoria.recortes(p) if vigente() else None,

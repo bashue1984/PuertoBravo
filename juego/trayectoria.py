@@ -1,7 +1,7 @@
 """El trabajo entre ambas páginas del diario. Cada año pertenece a una sola vida."""
 import pygame
 
-from . import ciclo_vida as C, menus_partidas, pasaje, prensa_trayectoria as prensa
+from . import ciclo_vida as C, flotilla, menus_partidas, pasaje, prensa_trayectoria as prensa
 from .entidades import Vehiculo
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -117,6 +117,7 @@ class Anuario(Menu):
         elif anio < 1929:
             opciones.append(Opcion(tr("No hay vehículo disponible para este encargo."), None, ayuda=salir()))
         if anio == 1929:
+            opciones.extend(flotilla.opciones(self))
             opciones.append(Opcion(tr("Continuar en 1929"), self.saltar, ayuda=salir()))
         opciones.append(Opcion(tr("Recortes de prensa"), self.leer_prensa,
                                ayuda=tr("Repasa tus contratos y su repercusión en las noticias.")))

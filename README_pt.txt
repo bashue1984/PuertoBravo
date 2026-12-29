@@ -5,6 +5,8 @@ Você joga só pelo som, com o teclado ou com um controle Xbox ou PlayStation.
 Em desenvolvimento
 No diário do Titanic, escolha Jogar de 1913 a 1928. Cada ano traz um contrato de transporte. Use L para localizar a tarefa, Enter para realizá-la e F para voltar ao diário. Faça duas tarefas para receber e uma terceira para ganhar mais 50%. Você pode salvar entre as tarefas ou avançar até 1929 sem receber os pagamentos pendentes. No celular, abra Vida e família em 1929 e escolha Recortes de jornal. Quem acompanhou as notícias pode reconhecer você.
 
+Após cumprir os dezesseis contratos, você pode comandar o Ciudad de Brava até New Calder. Use L para localizar a ponte de comando e Enter para dar cada uma das três ordens. Você pode devolver os 300 euros emprestados por Remedios. Se já tinha recursos, a nota promissória veio de outra vida e o pagamento é voluntário. Pague ao devolver a mala de Chema para ganhar 50 pontos de confiança. Pague mais tarde na pensão ou em Vida e família em 1929 no celular para ganhar 25. A recompensa pela mala é separada.
+
 PARA JOGAR
   Execute PuertoBravo.exe. Não há nada para instalar.
   Use fones de ouvido e deixe o leitor de tela aberto (NVDA ou JAWS).

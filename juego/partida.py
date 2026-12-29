@@ -937,11 +937,11 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         else:
             u = hechas[-1]
             t = (tr("Llevas 1 misión de la historia. La última fue {titulo}: {resumen}") if len(hechas) == 1 else
-                 tr("Llevas {n} misiones de la historia. La última fue {titulo}: {resumen}")).format(n=len(hechas), titulo=u['titulo'], resumen=self.txt(u.get('resumen', ''))).rstrip()
+                 tr("Llevas {n} misiones de la historia. La última fue {titulo}: {resumen}")).format(n=len(hechas), titulo=u['titulo'], resumen=self.txt(u.get('resumen', ''), u)).rstrip()
         disp = [m for m in self.misiones_disponibles() if not m.get("tutorial")]
         if disp:
             m = disp[0]
-            t += tr(" Lo siguiente: {titulo}, en {lugar}. {resumen}").format(titulo=m['titulo'], lugar=self.nombre_lugar(self.lugares[m['lugar']]), resumen=self.txt(m.get('resumen', ''))).rstrip()
+            t += tr(" Lo siguiente: {titulo}, en {lugar}. {resumen}").format(titulo=m['titulo'], lugar=self.nombre_lugar(self.lugares[m['lugar']]), resumen=self.txt(m.get('resumen', ''), m)).rstrip()
         elif hechas:
             t += tr(" No te queda ninguna misión pendiente.")
         return t

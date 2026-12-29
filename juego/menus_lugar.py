@@ -15,7 +15,7 @@ from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
 from . import rehabilitacion, combate_interiores, sanatorios
 from . import navegacion_interiores, menus_comercio_local, servicios_carretera
-from . import menus_reparto_leche, menus_trapero
+from . import menus_reparto_leche, menus_trapero, menus_ugarte
 from . import equipo_especial
 from . import trucos_juegos, trucos_supervivencia as TS
 from . import menus_extra as mx
@@ -90,6 +90,8 @@ cerrado_hasta = epocas.cerrado_hasta
 def _ampliar_edificio(p, l, menu, *, ocio_abierto=False):
     if not isinstance(menu, Menu):
         return
+    if l.id == "nc_casa_ugarte":
+        ampliar_menu(menu, "ugarte", lambda: menus_ugarte.opciones(p))
     rehabilitacion.opciones_lugar(p, l, menu)
     combate_interiores.con_menu(p, l, menu)
     ciclo_vida.opciones_lugar(p, l, menu)
@@ -259,6 +261,10 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
             if app.pila:
                 oficios_jugados.en_menu(p, l, app.pila[-1])
                 _ampliar_edificio(p, l, app.pila[-1], ocio_abierto=True)
+            return
+        if l.id == "nc_casa_ugarte" and not solo_vehiculo and menus_ugarte.opciones(p):
+            m = _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer."))])
+            _ampliar_edificio(p, l, m)
             return
         if ((ampliar_sin_menu or j.veh and not solo_vehiculo) and rehabilitacion.local(p)
                 and (rehabilitacion.ficha(l) or combate_interiores.es_edificio(l))

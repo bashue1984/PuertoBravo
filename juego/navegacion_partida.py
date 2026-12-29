@@ -196,7 +196,7 @@ def elegir_mision_aqui(self, l, ms):
     def entrar():
         app.cerrar(menu)
         mj.lugar(self, l)
-    ops = [Opcion(tr('{titulo}. {resumen}').format(titulo=m["titulo"], resumen=self.txt(m.get("resumen", ""))), empezar(m),
+    ops = [Opcion(tr('{titulo}. {resumen}').format(titulo=m["titulo"], resumen=self.txt(m.get("resumen", ""), m)), empezar(m),
                   ayuda=self.mision_vehiculo_txt(m) or tr("Intro la empieza.")) for m in ms]
     ops.append(Opcion(tr('Entrar en {nombre} sin empezar ninguna').format(nombre=l.nombre), entrar, ayuda=tr("Abre el menú del sitio, como cualquier otro día.")))
 
