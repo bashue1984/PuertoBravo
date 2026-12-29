@@ -177,7 +177,6 @@ def probar_gestos():
     paso("Gesture focus wraps both ways, single tap keeps selection, Android speech route requested")
     doble()
     buscar("Go west for 10 metres", segundos=60, gestos=True)
-    mantener()
     deslizar_dedo(-1, 0)
     buscar("Go west for 7 metres", gestos=True)
     deslizar_dedo(1, 0)
@@ -293,9 +292,21 @@ def probar_gestos():
     botones()
 
 
+def controles():
+    """En modo directo, abrir los botones cuando el juego activa el movimiento."""
+    ancho, alto = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    x, y = ancho // 2, alto // 2
+    buscar("Swipe to move", gestos=True, segundos=100)
+    adb("shell", "input", "swipe", x, y, x, y, 960)
+    buscar("Quick actions", boton="Controls", gestos=True)
+    tocar("Controls")
+    buscar(boton="Keys", gestos=True)
+
+
 def paseo():
     tocar("Guided city walk")
     buscar("Go west for 10 metres", segundos=60)
+    controles()
     # Un teclado alfabético conectado sustituye la cruceta incluso en algunos emuladores.
     try:
         posicion = buscar(boton="West", segundos=7)
@@ -319,24 +330,28 @@ def paseo():
     tocar("Courier jobs")
     tocar("Grandma's Apartment for 14 euros")
     buscar("Parcel collected for Grandma")
+    controles()
     for rumbo in ("west for 7 metres", "west for 4 metres", "west for 1 metre", "north for 15 metres",
                   "north for 12 metres", "north for 9 metres", "north for 6 metres", "north for 3 metres",
                   "At Grandma's Apartment"):
         tocar("Follow route one step")
         buscar(rumbo)
     tocar("Deliver parcel and collect 14 euros")
-    buscar("You earned 14 euros", "Balance, 14 euros")
+    buscar("You earned 14 euros", "Balance, 14 euros", gestos=True)
     paso("Nine route steps, arrival and 14 euro payment")
     adb("shell", "am", "force-stop", PAQUETE)
     lanzar()
     tocar("Guided city walk")
     buscar("At Grandma's Apartment", segundos=60)
+    controles()
     tocar("Wallet and transport")
     buscar("14 euros. Deliveries completed, 1")
     tecla("BACK")
     buscar("At Grandma's Apartment")
+    controles()
     tocar("Home")
     tocar("Guided city walk")
+    controles()
     tocar("Status")
     buscar("At Grandma's Apartment", "14 euros. Deliveries completed, 1")
     tocar("Home")
@@ -361,6 +376,7 @@ def original():
     tocar("As male")
     tocar("Skip scene")
     tocar("No, I know how to play")
+    controles()
     buscar(boton="Phone", segundos=60)
     buscar(boton="Talk or vehicle jobs")
     buscar(boton="Select target")
@@ -374,16 +390,19 @@ def original():
     paso("Original menu, Escape, character selection and live game actions")
     tecla("BACK")
     tocar("Resume")
+    controles()
     buscar(boton="Phone")
     tocar("Phone")
     buscar("Notifications")
     tecla("BACK")
+    controles()
     tocar("Quick save", segundos=45)
     buscar("Quick save")
     adb("shell", "am", "force-stop", PAQUETE)
     lanzar()
     tocar("Play Puerto Bravo")
     tocar("Continue", segundos=90)
+    controles()
     buscar(boton="Phone", segundos=60)
     paso("Original story quick save and Continue after force-stop")
     tocar("Home")

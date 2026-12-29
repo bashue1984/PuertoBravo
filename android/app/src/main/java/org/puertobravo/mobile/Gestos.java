@@ -24,7 +24,10 @@ final class Gestos {
     private Button bajoDedo;
     private final List<Button> base = new ArrayList<>(), modal = new ArrayList<>();
     private Button principal, dialogo;
-    private View ventana;
+    private View ventana, raizActual, opcionesActuales;
+    private Button elegidaPendiente;
+    private boolean controles, reconstruir;
+    private final CombateTactil calle;
     private boolean movimiento, recibido, sostenido, deslizado;
     private float x, y;
     private static final int PLAZO_DOBLE = 440;
@@ -38,6 +41,24 @@ final class Gestos {
         this.juego = juego;
         distancia = c.dp(32);
         tolerancia = c.dp(15);
+        calle = new CombateTactil(distancia, tolerancia, c.dp(96)) {
+            @Override void programar(Runnable tarea, long ms) { ui.postDelayed(tarea, ms); }
+            @Override void quitar(Runnable tarea) { ui.removeCallbacks(tarea); }
+            @Override String ataque() { return juego.enHistoria() ? juego.teclaAtaque() : null; }
+            @Override boolean pulsar(String tecla) { return juego.paso(tecla, true); }
+            @Override void soltar(String tecla) { juego.finPaso(tecla); }
+            @Override void ejecutar(Accion accion) {
+                if (!moviendo() || !juego.puedeCaminar()) return;
+                switch (accion) {
+                    case REPETIR: juego.repetirMensaje(); break;
+                    case RAPIDAS: juego.rapidas(); break;
+                    case INTERACTUAR: juego.interactuar(); break;
+                    case OBJETIVO: if (juego.enHistoria()) juego.objetivo(); break;
+                    case ATRAS: juego.retroceder(); break;
+                    case CONTROLES: alternarMovimiento(); break;
+                }
+            }
+        };
     }
 
     private void recoger(View v, List<Button> botones) {
@@ -54,12 +75,30 @@ final class Gestos {
     }
 
     void pantalla(View raiz, View acciones, Button elegida) {
-        if (!movimiento || !juego.puedeCaminar()) suspender();
+        raizActual = raiz;
+        opcionesActuales = acciones;
+        // Un resultado que llega bajo un diálogo no debe cambiar sus controles.
+        reconstruir = ventana != null;
+        if (reconstruir) {
+            elegidaPendiente = elegida;
+            return;
+        }
+        elegidaPendiente = null;
+        if (!juego.puedeCaminar() || !juego.navegacionHablada()) suspender();
+        else if (!movimiento) {
+            cancelar();
+            movimiento = !controles;
+        }
         if (principal != null) principal.setSelected(false);
         // Volver a recoger toda la lista, incluidas las páginas que no están a la vista.
         mostrarTodos(base);
         base.clear();
         juego.presentarControles();
+        if (movimiento) {
+            principal = null;
+            juego.indicador(-1, 0, true);
+            return;
+        }
         // Primero las elecciones de la partida, después la cruceta y los controles permanentes.
         recoger(acciones, base);
         List<Button> todos = new ArrayList<>();
@@ -88,12 +127,17 @@ final class Gestos {
         modal.clear();
         ventana = null;
         dialogo = null;
-        marcar();
+        if (reconstruir) pantalla(raizActual, opcionesActuales, elegidaPendiente);
+        else {
+            juego.presentarControles();
+            if (movimiento) juego.indicador(-1, 0, true);
+            else marcar();
+        }
     }
 
     private List<Button> botones() { return ventana == null ? base : modal; }
     Button actual() { return ventana == null ? principal : dialogo; }
-    boolean moviendo() { return movimiento; }
+    boolean moviendo() { return movimiento && ventana == null; }
 
     private void marcar() {
         Button b = actual();
@@ -107,7 +151,7 @@ final class Gestos {
                 Button opcion = lista.get(i);
                 opcion.setVisibility(i >= inicio && i < inicio + POR_PAGINA ? View.VISIBLE : View.GONE);
             }
-            if (ventana == null) juego.indicador(indice, lista.size(), movimiento);
+            if (ventana == null) juego.indicador(indice, lista.size(), false);
         }
         b.setSelected(juego.navegacionHablada());
         if (b.isSelected()) b.post(() -> {
@@ -124,11 +168,16 @@ final class Gestos {
     }
 
     void foco() {
+        if (moviendo()) {
+            juego.avisoMovimiento();
+            return;
+        }
         Log.i("PuertoBravo", "Spoken gesture focus");
         juego.leerControl(etiqueta());
     }
 
     private void avanzar(int paso) {
+        if (ventana == null && juego.navegarMenu(paso)) return;
         List<Button> lista = botones();
         if (lista.isEmpty()) return;
         elegir(Math.floorMod(lista.indexOf(actual())+paso, lista.size()));
@@ -175,13 +224,13 @@ final class Gestos {
     }
 
     void alternarMovimiento() {
+        if (!juego.puedeCaminar() || !juego.navegacionHablada() || ventana != null) return;
         cancelar();
-        movimiento = !movimiento && juego.puedeCaminar();
-        juego.indicador(base.indexOf(principal), base.size(), movimiento);
-        juego.leerControl(movimiento
-            ? Idioma.t("Movement. Swipe in a direction to move. Swipe and hold to keep moving. Double tap for controls.")
-                + " " + Idioma.t("Drag to steer. Lift to stop pressing the controls.")
-            : Idioma.t("Controls.")+" " + etiqueta());
+        controles = movimiento;
+        movimiento = !controles;
+        pantalla(raizActual, opcionesActuales, null);
+        if (movimiento) juego.avisoMovimiento();
+        else juego.leerControl(Idioma.t("Controls.") + " " + etiqueta());
     }
 
     private void mantener() {
@@ -189,16 +238,12 @@ final class Gestos {
         anterior = -1;
         sostenido = true;
         if (ventana == null && juego.enPortada()) juego.recuperarGestos();
-        else if (ventana == null && juego.puedeCaminar()) {
-            alternarMovimiento();
-            // Se puede arrancar sin levantar el dedo después del aviso.
-            recibido = sostenido = movimiento;
-        }
+        else if (ventana == null && juego.puedeCaminar()) alternarMovimiento();
         else juego.instrucciones();
     }
 
     private void seguir() {
-        if (!recibido || rumbo == null || (!movimiento && !dosDedos) || !juego.puedeCaminar()) return;
+        if (!recibido || rumbo == null || !dosDedos || !juego.puedeCaminar()) return;
         sostenido = true;
         if (juego.paso(rumbo, true)) ui.postDelayed(seguir, 285);
     }
@@ -216,6 +261,7 @@ final class Gestos {
     }
 
     void cancelar() {
+        calle.cancelar();
         soltar();
         ui.removeCallbacks(repetirToque);
         anterior = -1;
@@ -223,17 +269,13 @@ final class Gestos {
 
     void suspender() {
         cancelar();
-        if (movimiento) {
-            movimiento = false;
-            juego.indicador(base.indexOf(principal), base.size(), false);
-        }
+        controles = movimiento = false;
     }
 
     private void leerToqueSimple() {
         if (anterior < 0) return;
         anterior = -1;
-        if (movimiento) juego.repetirMensaje();
-        else foco();
+        foco();
     }
 
     private void toque(long t) {
@@ -244,21 +286,38 @@ final class Gestos {
             return;
         }
         anterior = -1;
-        if (movimiento) {
-            alternarMovimiento();
-            return;
-        }
         activar();
     }
 
     void activar() {
         Button b = actual();
         if (b == null || !b.isAttachedToWindow() || !b.isEnabled() || !b.isShown()) return;
+        if (ventana == null && b.getTag() instanceof String && ((String)b.getTag()).startsWith("fila:")
+                && juego.confirmarMenu()) return;
         b.performClick();
         if (b instanceof CompoundButton && b == actual()) foco();
     }
 
+    private boolean partida(MotionEvent e) {
+        int tipo = e.getActionMasked();
+        int dedos = e.getPointerCount();
+        if (!juego.puedeCaminar() || dedos > 2 || tipo == MotionEvent.ACTION_CANCEL) {
+            calle.cancelar();
+        } else if (tipo == MotionEvent.ACTION_DOWN) {
+            calle.iniciar(e.getX(), e.getY(), e.getEventTime());
+        } else {
+            float px = dedos == 2 ? (e.getX(0) + e.getX(1)) / 2 : e.getX();
+            float py = dedos == 2 ? (e.getY(0) + e.getY(1)) / 2 : e.getY();
+            if (tipo == MotionEvent.ACTION_POINTER_DOWN) calle.dosDedos(px, py);
+            else if (tipo == MotionEvent.ACTION_MOVE || tipo == MotionEvent.ACTION_POINTER_UP
+                    || tipo == MotionEvent.ACTION_UP)
+                calle.mover(px, py, e.getEventTime(), tipo != MotionEvent.ACTION_MOVE);
+        }
+        return true;
+    }
+
     boolean procesar(MotionEvent e) {
+        if (moviendo()) return partida(e);
         int tipo = e.getActionMasked();
         if (tipo == MotionEvent.ACTION_DOWN) {
             ui.removeCallbacks(repetirToque);
@@ -285,7 +344,7 @@ final class Gestos {
             }
             float largo = Math.max(Math.abs(dx), Math.abs(dy));
             if (largo > tolerancia) ui.removeCallbacks(mantener);
-            if (dosDedos || movimiento) {
+            if (dosDedos) {
                 if (!juego.puedeCaminar()) {
                     suspender();
                     return true;
@@ -302,16 +361,14 @@ final class Gestos {
                     }
                 }
                 if (tipo == MotionEvent.ACTION_POINTER_UP || tipo == MotionEvent.ACTION_UP) {
-                    boolean doble = dosDedos;
                     boolean simple = !sostenido && !deslizado && largo <= tolerancia;
                     soltar();
-                    if (simple && doble && e.getEventTime()-e.getDownTime() < 440) juego.interactuar();
-                    else if (simple && !doble) toque(e.getEventTime());
+                    if (simple && e.getEventTime()-e.getDownTime() < PLAZO_DOBLE) juego.interactuar();
                 }
                 return true;
             }
             // Un barrido rápido siempre navega. Un arrastre pausado explora, sin activar al levantar.
-            if (!movimiento && !sostenido && !deslizado && tipo == MotionEvent.ACTION_MOVE &&
+            if (!sostenido && !deslizado && tipo == MotionEvent.ACTION_MOVE &&
                     largo > tolerancia && e.getEventTime()-e.getDownTime() >= 230) {
                 explorando = true;
                 anterior = -1;

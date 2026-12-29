@@ -64,6 +64,47 @@ class Historia(unittest.TestCase):
         self.ir(mover)
         self.assertEqual(self.ir("inicio")["seleccion"], original)
 
+    def test_barrido_usa_voz_y_sonido_del_menu(self):
+        _, serie, _ = self.vista["seleccion"].split(":")
+        gesto = "barrido:" + serie + ":"
+        self.original.app.cfg["menu_posicion"] = False
+        d = self.ir(gesto + "down")
+        self.assertEqual(d["texto"], "New game from birth")
+        self.assertEqual([a[0] for a in d["sonidos"]], ["menu_mover"])
+        self.ir("norte")
+        normal = self.ir("sur")
+        for key in ("seleccion", "texto", "sonidos"):
+            self.assertEqual(normal[key], d[key])
+        self.ir(gesto + "up")
+        borde = self.ir(gesto + "up")
+        self.assertEqual(borde["texto"], "Exit")
+        self.assertEqual([a[0] for a in borde["sonidos"]], ["menu_borde"])
+        self.ir(gesto + "down")
+        elegido = self.ir(gesto + "return")
+        self.assertEqual(elegido["titulo"], "Choose your character")
+        self.assertEqual([a[0] for a in elegido["sonidos"]], ["menu_ok"])
+        for sufijo in ("return", "up", "down", "escape", "space", "up:down"):
+            self.assertFalse(self.ir(gesto + sufijo))
+        self.assertEqual(self.ir("inicio")["seleccion"], elegido["seleccion"])
+
+    def test_barrido_entre_paginas_y_fila_caducada(self):
+        from juego.menus import Menu, Opcion
+        a = self.original.app
+        elegidos = []
+        menu = Menu(a, "Rows", [Opcion(str(i), lambda i=i: elegidos.append(i)) for i in range(24)])
+        a.abrir(menu)
+        serie = self.ir("inicio")["seleccion"].split(":")[1]
+        gesto = "barrido:" + serie + ":"
+        for _ in range(20):
+            self.ir(gesto + "down")
+        self.assertEqual(self.vista["seleccion"], "fila:" + serie + ":20")
+        self.assertIn([self.vista["seleccion"], "20"], self.vista["opciones"])
+        self.ir(gesto + "return")
+        self.assertEqual(elegidos, [20])
+        menu.opciones[20] = Opcion("Other", lambda: elegidos.append("other"))
+        self.assertIn("changed", self.ir(gesto + "return")["texto"])
+        self.assertEqual(elegidos, [20])
+
     def test_recorrido_original_y_continuar(self):
         self.empezar()
         p = self.original.app.partida
@@ -225,6 +266,32 @@ class Historia(unittest.TestCase):
         self.assertFalse(getattr(chofer, "ficha", None))
         self.assertIs(mio, p.j.veh)
         self.assertIs(otro, viajera.veh)
+
+    def test_gestos_de_calle_y_disparo_no_aceptan_menus(self):
+        from movil_entrada import CODIGO
+        p = self._calle()
+        self.assertFalse(self.vista["enVehiculo"])
+        y = p.j.y
+        self.ir("calle:tecla:up")
+        self.assertGreater(p.j.y, y)
+        with patch("juego.trucos_mandos.ataque") as ataque:
+            self.ir("calle:tecla:space")
+            self.assertEqual(ataque.call_args.args[1].key, CODIGO["space"])
+            vehiculo = p.crear_vehiculo("sedan", *p.pos(), 0, None)
+            vehiculo.cerrado = False
+            p._subir(vehiculo, False, callar=True)
+            self.assertTrue(self.ir("soltar:up")["enVehiculo"])
+            self.ir("calle:pulsar:lctrl")
+            self.assertEqual(ataque.call_args.args[1].key, CODIGO["lctrl"])
+            self.assertEqual(ataque.call_count, 2)
+            self.assertIn(CODIGO["lctrl"], p.app.teclas)
+            seleccion = self.ir("tecla:m")["seleccion"]
+            for clave in ("calle:tecla:down", "calle:pulsar:space", "calle:tecla:return"):
+                self.assertFalse(self.ir(clave))
+            self.ir("soltar:lctrl")
+            self.assertFalse(p.app.teclas)
+            self.assertEqual(self.ir("inicio")["seleccion"], seleccion)
+            self.assertEqual(ataque.call_count, 2)
 
     def test_inventario_servicios(self):
         self.empezar("As male")

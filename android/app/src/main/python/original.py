@@ -118,6 +118,7 @@ class Original:
         self.ventanillas = ventanillas
         self.ultimo = ""
         self.vista = None
+        self.en_vehiculo = None
         self.serie = 0
         self.campo = 0
         self.filas = ()
@@ -158,6 +159,13 @@ class Original:
         if isinstance(m, self.interior):
             return not (getattr(m, "a_bordo", False) and getattr(m, "tipo", "") == "asiento")
         return m is self.app.partida or isinstance(m, (self.prision, *self.conduccion, *self.mapas))
+
+    def _en_vehiculo(self, m):
+        if m is self.app.partida:
+            return bool(m.j.veh)
+        if isinstance(m, (self.prision, self.interior)):
+            return m.control.vehiculo() is not None
+        return None
 
     def _entrada(self, m, clave):
         a = self.app
@@ -302,6 +310,28 @@ class Original:
     def accion(self, clave):
         a = self.app
         antes = a.pila[-1]
+        if clave.startswith("calle:"):
+            # Un gesto iniciado en la calle no debe mover el cursor ni aceptar una
+            # pregunta que se abrió mientras esperaba su turno en el hilo del juego.
+            clave = clave.removeprefix("calle:")
+            if not clave.startswith("soltar:") and (not clave.startswith(("tecla:", "pulsar:"))
+                    or not self._movimiento(antes)):
+                return {}
+        if clave.startswith("barrido:"):
+            # Un doble toque rápido puede llegar antes de que Android pinte la nueva fila.
+            # Usar el cursor del juego, nunca el índice viejo ni otro menú que ya lo sustituyó.
+            serie, _, tecla = clave.removeprefix("barrido:").partition(":")
+            if (serie != str(self.serie) or tecla not in ("up", "down", "return")
+                    or antes is not self.vista or not isinstance(antes, self.menus.Menu)
+                    or isinstance(antes, self.mapas) or not antes.opciones):
+                return {}
+            if tecla == "return" and (not 0 <= antes.i < min(len(antes.opciones), len(self.filas))
+                                      or antes.opciones[antes.i].texto != self.filas[antes.i]):
+                a.decir(t("This menu has changed. Choose again."), True)
+                clave = "inicio"
+            else:
+                # Misma voz, efectos de borde y navegación que las flechas y la tecla Intro.
+                clave = "tecla:" + tecla
         if clave == "pausa":
             self.medios.anterior = None
             a.teclas.clear()
@@ -342,9 +372,11 @@ class Original:
         mensajes = a.voz.registro
         sonidos = self.sonidos[:12]
         self.sonidos.clear()
+        en_vehiculo = self._en_vehiculo(m)
         # Evitar reconstruir el árbol de accesibilidad doce veces por segundo.
-        # Cuando sólo suena un efecto se conserva el foco y el texto de la vista.
-        if (clave == "tick" or clave.startswith(("soltar:", "foco:"))) and m is self.vista and not mensajes:
+        # Si cambia el vehículo, actualizar también el disparador aunque no haya locución.
+        if ((clave == "tick" or clave.startswith(("soltar:", "foco:"))) and m is self.vista
+                and en_vehiculo == self.en_vehiculo and not mensajes):
             if sonidos:
                 entorno["sonidos"] = sonidos
             return entorno
@@ -356,6 +388,7 @@ class Original:
         if entrada and m is not self.vista:
             self.campo += 1
         self.vista = m
+        self.en_vehiculo = en_vehiculo
         texto = ""
         if mensajes:
             self.ultimo = " ".join(mensajes[-5:])
@@ -369,10 +402,8 @@ class Original:
                      calle=self._movimiento(m), escribir=entrada,
                      # La espera avanza en primer plano. Su menú ya ofrece Baños como fila hablada.
                      reloj=isinstance(m, (self.cerradura, self.espera)) or not (menu or entrada))
-        if m is a.partida:
-            datos["enVehiculo"] = bool(m.j.veh)
-        elif isinstance(m, (self.prision, self.interior)):
-            datos["enVehiculo"] = m.control.vehiculo() is not None
+        if en_vehiculo is not None:
+            datos["enVehiculo"] = en_vehiculo
         datos.update(entorno)
         if texto and isinstance(m, (self.menus.Menu, self.menus.EntradaTexto)):
             tactil = _indicaciones(texto)

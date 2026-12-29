@@ -1,0 +1,166 @@
+package org.puertobravo.mobile;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Simula el reloj de la pantalla incluso con el reloj del juego parado. */
+public final class PruebaCombateTactil extends CombateTactil {
+    private final Map<Runnable, Long> pendientes = new HashMap<>();
+    private final List<String> salida = new ArrayList<>();
+    private long ahora;
+    private String arma = "space";
+
+    PruebaCombateTactil() { super(32, 15, 96); }
+
+    @Override void programar(Runnable tarea, long ms) {
+        if (pendientes.put(tarea, ahora + ms) != null) throw new AssertionError("Doble temporizador");
+    }
+    @Override void quitar(Runnable tarea) { pendientes.remove(tarea); }
+    @Override void ejecutar(Accion accion) { salida.add(accion.name()); }
+    @Override boolean pulsar(String tecla) { salida.add("+" + tecla); return arma == null; }
+    @Override void soltar(String tecla) { salida.add("-" + tecla); }
+    @Override String ataque() { return arma; }
+
+    private void esperar(long ms) {
+        long fin = ahora + ms;
+        while (!pendientes.isEmpty()) {
+            Map.Entry<Runnable, Long> proxima = pendientes.entrySet().stream().min(Map.Entry.comparingByValue()).get();
+            if (proxima.getValue() > fin) break;
+            ahora = proxima.getValue();
+            Runnable tarea = proxima.getKey();
+            pendientes.remove(tarea);
+            tarea.run();
+        }
+        ahora = fin;
+    }
+    private void comprobar(String... eventos) {
+        if (!salida.equals(List.of(eventos))) throw new AssertionError(salida + " en lugar de " + List.of(eventos));
+        salida.clear();
+    }
+    private void toque() {
+        iniciar(0, 0, ahora);
+        esperar(28);
+        mover(1, 2, ahora, true);
+    }
+    private void dos(float dx, float dy) {
+        iniciar(0, 0, ahora);
+        esperar(25);
+        dosDedos(60, 40);
+        mover(60 + dx, 40 + dy, ahora, false);
+        esperar(60);
+        mover(60 + dx, 40 + dy, ahora, true);
+        mover(120, 80, ahora, true); // Levantar el dedo que queda no activa nada.
+    }
+    private void probar() {
+        // Un barrido tan corto que llega directamente el evento de levantar.
+        iniciar(0, 0, ahora);
+        mover(0, -80, ahora, true);
+        comprobar("+up", "-up");
+        iniciar(0, 0, ahora);
+        mover(0, 55, ahora, false);
+        comprobar("+down");
+        esperar(2000);
+        comprobar();
+        mover(75, 5, ahora, false);
+        mover(65, 68, ahora, false); // Histéresis para una diagonal inestable.
+        mover(0, 0, ahora, false);
+        comprobar("-down", "+right", "-right");
+        mover(-48, 0, ahora, false);
+        cancelar();
+        mover(-48, 0, ahora, true);
+        comprobar("+left", "-left");
+
+        // Toque, doble toque y modo automático con el disparador correcto al levantar.
+        toque();
+        esperar(450);
+        comprobar("REPETIR");
+        toque();
+        esperar(90);
+        toque();
+        esperar(500);
+        comprobar("+space", "-space");
+        arma = "lctrl";
+        toque();
+        esperar(120);
+        iniciar(0, 0, ahora);
+        esperar(85);
+        comprobar("+lctrl");
+        esperar(2200);
+        mover(64, 0, ahora, false);
+        comprobar();
+        arma = "space";
+        mover(64, 0, ahora, true);
+        comprobar("-lctrl");
+        toque();
+        iniciar(0, 0, ahora);
+        esperar(80);
+        cancelar();
+        esperar(500);
+        comprobar("+space", "-space");
+
+        // El gesto siguiente a un toque debe poder anularlo sin atacar.
+        toque();
+        iniciar(0, 0, ahora);
+        mover(0, 70, ahora, true);
+        comprobar("+down", "-down");
+        toque();
+        iniciar(150, 150, ahora);
+        esperar(700);
+        mover(150, 150, ahora, true);
+        comprobar("RAPIDAS");
+        toque();
+        dos(0, 0);
+        dos(0, -70);
+        dos(0, 70);
+        dos(-85, 0);
+        dos(85, 0);
+        comprobar("INTERACTUAR", "RAPIDAS", "ATRAS", "OBJETIVO", "OBJETIVO");
+        iniciar(0, 0, ahora);
+        mover(0, 40, ahora, false);
+        dosDedos(30, 30);
+        mover(30, 30, ahora, true);
+        comprobar("+down", "-down");
+        iniciar(0, 0, ahora);
+        dosDedos(50, 50);
+        mover(85, 70, ahora, false);
+        mover(50, 50, ahora, true);
+        esperar(700);
+        comprobar();
+
+        // Un cambio de pantalla impide que quede vivo ningún toque ni temporizador.
+        toque();
+        cancelar();
+        esperar(500);
+        toque();
+        iniciar(0, 0, ahora);
+        cancelar();
+        esperar(700);
+        iniciar(0, 0, ahora);
+        cancelar();
+        esperar(700);
+        comprobar();
+
+        // El paseo se mueve por pasos y no tiene disparador.
+        arma = null;
+        iniciar(0, 0, ahora);
+        mover(-110, 0, ahora, false);
+        esperar(580);
+        mover(-110, 0, ahora, true);
+        esperar(400);
+        comprobar("+left", "+left", "+left", "-left");
+        toque();
+        iniciar(0, 0, ahora);
+        esperar(140);
+        comprobar();
+        mover(0, 0, ahora, true);
+        comprobar("CONTROLES");
+        if (!pendientes.isEmpty()) throw new AssertionError();
+    }
+
+    public static void main(String[] args) {
+        new PruebaCombateTactil().probar();
+        System.out.println("Movimiento, combate, acordes de dos dedos, pausa y paseo verificados.");
+    }
+}

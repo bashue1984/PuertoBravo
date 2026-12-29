@@ -261,7 +261,15 @@
     "Cast Mist Step": "Lanzar Paso de niebla",
     "Next weapon or spell": "Siguiente arma o hechizo",
     "Reload": "Recargar",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Toca un botón o desliza a la izquierda o a la derecha y toca dos veces en cualquier parte para elegir. Arrastra despacio para desplazarte."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Toca un botón o desliza a la izquierda o a la derecha y toca dos veces en cualquier parte para elegir. Arrastra despacio para desplazarte.",
+    "Controls": "Controles",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Desliza para moverte. Mantén el dedo en la pantalla para continuar y levántalo para parar.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Toca dos veces para atacar. Mantén el segundo toque para seguir disparando.",
+    "Double tap for controls.": "Toca dos veces para ver los controles.",
+    "Hold still for Quick actions.": "Mantén pulsado sin mover el dedo para abrir las acciones rápidas.",
+    "In menus, swipe up for Quick actions and down for Back.": "En los menús, desliza hacia arriba para las acciones rápidas y hacia abajo para volver.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Con dos dedos, toca para interactuar, desliza a izquierda o derecha para elegir objetivo, arriba para las acciones rápidas o abajo para volver.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Elige Controles para ver los botones. En acciones rápidas, elige Movimiento para volver."
   },
   "pt": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Jogar Puerto Bravo selecionado. Deslize para a direita ou para a esquerda. Toque duas vezes para escolher. Deslize para cima para abrir ações rápidas.",
@@ -525,7 +533,15 @@
     "Cast Mist Step": "Lançar Passo de névoa",
     "Next weapon or spell": "Próxima arma ou feitiço",
     "Reload": "Recarregar",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Toque em um botão ou deslize para a esquerda ou direita e dê dois toques em qualquer lugar para escolher. Arraste devagar para rolar."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Toque em um botão ou deslize para a esquerda ou direita e dê dois toques em qualquer lugar para escolher. Arraste devagar para rolar.",
+    "Controls": "Controles",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Deslize para andar. Mantenha o dedo na tela para continuar e levante para parar.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Toque duas vezes para atacar. Mantenha o segundo toque para continuar atirando.",
+    "Double tap for controls.": "Toque duas vezes para ver os controles.",
+    "Hold still for Quick actions.": "Toque e segure sem mover o dedo para abrir as ações rápidas.",
+    "In menus, swipe up for Quick actions and down for Back.": "Nos menus, deslize para cima para ações rápidas e para baixo para voltar.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Com dois dedos, toque para interagir, deslize para a esquerda ou direita para escolher o alvo, para cima para ações rápidas ou para baixo para voltar.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Escolha Controles para ver os botões. Em ações rápidas, escolha Movimento para voltar."
   },
   "de": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Puerto Bravo spielen ausgewählt. Wische nach rechts oder links. Tippe zweimal zum Auswählen. Wische nach oben für Schnellaktionen.",
@@ -789,7 +805,15 @@
     "Cast Mist Step": "Nebelschritt wirken",
     "Next weapon or spell": "Nächste Waffe oder nächster Zauber",
     "Reload": "Nachladen",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Tippe auf eine Taste oder wische nach links oder rechts und tippe zur Auswahl zweimal an einer beliebigen Stelle. Ziehe langsam zum Scrollen."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Tippe auf eine Taste oder wische nach links oder rechts und tippe zur Auswahl zweimal an einer beliebigen Stelle. Ziehe langsam zum Scrollen.",
+    "Controls": "Steuerung",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Wische zum Bewegen. Lass den Finger auf dem Display, um weiterzugehen. Hebe ihn an, um anzuhalten.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Doppeltippen zum Angreifen. Halte die zweite Berührung zum Weiterfeuern.",
+    "Double tap for controls.": "Doppeltippen für die Steuerung.",
+    "Hold still for Quick actions.": "Finger ruhig auflegen für Schnellaktionen.",
+    "In menus, swipe up for Quick actions and down for Back.": "Im Menü nach oben wischen für Schnellaktionen oder nach unten zum Zurückgehen.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Mit zwei Fingern tippen zum Interagieren. Mit zwei Fingern nach links oder rechts wischen für die Zielwahl, nach oben für Schnellaktionen oder nach unten zum Zurückgehen.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wähle Steuerung für die Tasten. Zurück mit Bewegung in den Schnellaktionen."
   },
   "pl": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Wybrano Zagraj w Puerto Bravo. Przesuń w prawo lub w lewo. Stuknij dwa razy, aby wybrać. Przesuń w górę, aby otworzyć szybkie akcje.",
@@ -1053,7 +1077,15 @@
     "Cast Mist Step": "Rzuć zaklęcie Mglisty krok",
     "Next weapon or spell": "Następna broń lub zaklęcie",
     "Reload": "Przeładuj",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Dotknij przycisku albo przesuń palcem w lewo lub w prawo i stuknij dwukrotnie w dowolnym miejscu, aby wybrać. Przeciągnij powoli, aby przewinąć."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Dotknij przycisku albo przesuń palcem w lewo lub w prawo i stuknij dwukrotnie w dowolnym miejscu, aby wybrać. Przeciągnij powoli, aby przewinąć.",
+    "Controls": "Sterowanie",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Przesuń palcem, aby ruszyć. Przytrzymaj, aby iść dalej. Unieś palec, aby się zatrzymać.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Stuknij dwa razy, aby zaatakować. Przytrzymaj drugie stuknięcie, aby dalej strzelać.",
+    "Double tap for controls.": "Stuknij dwa razy, aby wyświetlić sterowanie.",
+    "Hold still for Quick actions.": "Przytrzymaj palec nieruchomo, aby otworzyć szybkie akcje.",
+    "In menus, swipe up for Quick actions and down for Back.": "W menu przesuń palcem w górę, aby otworzyć szybkie akcje, lub w dół, aby wrócić.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Stuknij dwoma palcami, aby wejść w interakcję. Przesuń dwoma palcami w lewo lub prawo, aby wybrać cel, w górę dla szybkich akcji lub w dół, aby wrócić.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Wybierz Sterowanie, aby wyświetlić przyciski. Aby wrócić, wybierz Ruch w szybkich akcjach."
   },
   "ru": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Выбрано «Играть в Puerto Bravo». Проведите вправо или влево. Дважды коснитесь экрана для выбора. Проведите вверх для быстрых действий.",
@@ -1317,7 +1349,15 @@
     "Cast Mist Step": "Применить заклинание «Шаг сквозь туман»",
     "Next weapon or spell": "Следующее оружие или заклинание",
     "Reload": "Перезарядить",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Коснитесь кнопки или смахните влево или вправо и дважды коснитесь экрана в любом месте для выбора. Для прокрутки медленно ведите пальцем."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Коснитесь кнопки или смахните влево или вправо и дважды коснитесь экрана в любом месте для выбора. Для прокрутки медленно ведите пальцем.",
+    "Controls": "Управление",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Проведите пальцем, чтобы двигаться. Удерживайте его на экране, чтобы продолжать движение. Отпустите, чтобы остановиться.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Дважды коснитесь, чтобы атаковать. Задержите второе касание для непрерывной стрельбы.",
+    "Double tap for controls.": "Дважды коснитесь, чтобы открыть управление.",
+    "Hold still for Quick actions.": "Удерживайте палец на месте для вызова быстрых действий.",
+    "In menus, swipe up for Quick actions and down for Back.": "В меню смахните вверх для быстрых действий или вниз для возврата.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Коснитесь двумя пальцами для взаимодействия. Проведите двумя пальцами влево или вправо для выбора цели, вверх для быстрых действий или вниз для возврата.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Выберите «Управление» для показа кнопок. Для возврата выберите «Движение» в быстрых действиях."
   },
   "vi": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "Đã chọn Chơi Puerto Bravo. Vuốt sang phải hoặc trái. Chạm hai lần để chọn. Vuốt lên để mở tác vụ nhanh.",
@@ -1581,7 +1621,15 @@
     "Cast Mist Step": "Thi triển Bước xuyên sương",
     "Next weapon or spell": "Vũ khí hoặc phép thuật tiếp theo",
     "Reload": "Nạp lại đạn",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Chạm vào nút hoặc vuốt sang trái hoặc phải rồi chạm hai lần vào vị trí bất kỳ để chọn. Kéo chậm để cuộn."
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "Chạm vào nút hoặc vuốt sang trái hoặc phải rồi chạm hai lần vào vị trí bất kỳ để chọn. Kéo chậm để cuộn.",
+    "Controls": "Điều khiển",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "Vuốt để di chuyển. Giữ ngón tay trên màn hình để đi tiếp. Nhấc tay để dừng.",
+    "Double tap to attack. Hold the second tap to keep firing.": "Chạm hai lần để tấn công. Giữ lần chạm thứ hai để tiếp tục bắn.",
+    "Double tap for controls.": "Chạm hai lần để hiện các nút điều khiển.",
+    "Hold still for Quick actions.": "Giữ yên ngón tay để mở tác vụ nhanh.",
+    "In menus, swipe up for Quick actions and down for Back.": "Trong trình đơn, vuốt lên để mở tác vụ nhanh, vuốt xuống để quay lại.",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "Dùng hai ngón tay chạm để tương tác, vuốt trái hoặc phải để chọn mục tiêu, vuốt lên để mở tác vụ nhanh hoặc vuốt xuống để quay lại.",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "Chọn Điều khiển để hiện các nút. Trong tác vụ nhanh, chọn Di chuyển để quay lại."
   },
   "zh": {
     "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. Swipe up for quick actions.": "已选中开始游戏。向右或向左轻扫来浏览。轻点两次来选择。向上轻扫可打开快捷操作。",
@@ -1845,6 +1893,14 @@
     "Cast Mist Step": "施放雾行",
     "Next weapon or spell": "下一件武器或法术",
     "Reload": "装填弹药",
-    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "轻点按钮，或向左或向右轻扫，然后在任意位置轻点两下以选择。缓慢拖动可滚动列表。"
+    "Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.": "轻点按钮，或向左或向右轻扫，然后在任意位置轻点两下以选择。缓慢拖动可滚动列表。",
+    "Controls": "控制",
+    "Swipe to move. Keep your finger down to keep moving. Lift to stop.": "滑动即可移动。手指按住屏幕可持续移动，抬起即停止。",
+    "Double tap to attack. Hold the second tap to keep firing.": "轻点两下进行攻击，第二下按住可持续开火。",
+    "Double tap for controls.": "轻点两下显示控制按钮。",
+    "Hold still for Quick actions.": "按住不动打开快捷操作。",
+    "In menus, swipe up for Quick actions and down for Back.": "在菜单中向上滑动打开快捷操作，向下滑动返回。",
+    "With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.": "双指轻点互动，双指左右滑动选择目标，向上滑动打开快捷操作，向下滑动返回。",
+    "Choose Controls for buttons. In Quick actions choose Movement to return.": "选择控制显示按钮。要返回，请在快捷操作中选择移动。"
   }
 }

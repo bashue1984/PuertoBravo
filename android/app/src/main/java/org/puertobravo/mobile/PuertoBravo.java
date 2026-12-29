@@ -86,16 +86,19 @@ public final class PuertoBravo extends Activity {
             if(usarGestos!=null)usarGestos.setVisibility(directo && !explora()?View.VISIBLE:View.GONE);
             return;
         }
-        int visibilidad=usaGestos()?View.GONE:View.VISIBLE;
+        boolean libre=gestos.moviendo() && navegacionHablada();
+        int visibilidad=usaGestos() || libre?View.GONE:View.VISIBLE;
+        acciones.setVisibility(libre?View.GONE:View.VISIBLE);
         barra.setVisibility(visibilidad);
         pie.setVisibility(visibilidad);
         cruceta.setVisibility(tecladoFisico.presente() && !explora()?View.GONE:visibilidad);
-        pistaGestos.setVisibility(usaGestos()?View.VISIBLE:View.GONE);
+        pistaGestos.setVisibility(usaGestos() || libre?View.VISIBLE:View.GONE);
+        if(libre)pistaGestos.setText(guiaMovimiento());
     }
     void indicador(int indice,int cantidad,boolean movimiento){
         if(enPortada() || !usaGestos() || pistaGestos==null)return;
         if(movimiento){
-            pistaGestos.setText(Idioma.t("Movement  ·  Swipe to move. Double tap for controls."));
+            pistaGestos.setText(guiaMovimiento());
             return;
         }
         String numero=cantidad>0?(indice+1)+" "+Idioma.t("of")+" "+cantidad+"  ·  ":"";
@@ -105,13 +108,21 @@ public final class PuertoBravo extends Activity {
     private String ayudaBotones(){
         return Idioma.t("Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.");
     }
+    private String guiaMovimiento(){
+        return Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
+            (enHistoria()?Idioma.t("Double tap to attack. Hold the second tap to keep firing."):
+             Idioma.t("Double tap for controls."))+" "+Idioma.t("Hold still for Quick actions.");
+    }
+    void avisoMovimiento(){leerControl(guiaMovimiento());}
     private String ayudaGestos(){
         String portada=Idioma.t("On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.");
-        if(directo && !explora())return ayudaBotones()+" "+portada+" "+Idioma.t("Two fingers: swipe to move, tap to interact.");
-        return Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.")+" " +
-            Idioma.t("Swipe up for quick actions and down to go back. On the street, hold still for movement.")+" " +
-            portada + " " + Idioma.t("Two fingers: swipe to move, tap to interact.") +
-            " " + Idioma.t("Drag to steer. Lift to stop pressing the controls.");
+        String botones=directo && !explora()?ayudaBotones():
+            Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.");
+        return botones+" "+Idioma.t("In menus, swipe up for Quick actions and down for Back.")+" "+portada+" "+
+            Idioma.t("Swipe to move. Keep your finger down to keep moving. Lift to stop.")+" "+
+            Idioma.t("Double tap to attack. Hold the second tap to keep firing.")+" "+
+            Idioma.t("With two fingers, tap to interact, swipe left or right to target, up for Quick actions or down for Back.")+" "+
+            Idioma.t("Hold still for Quick actions.")+" "+Idioma.t("Choose Controls for buttons. In Quick actions choose Movement to return.");
     }
     private String indicaciones(){
         if(explora())return Idioma.t("Use your screen reader to select controls.");
@@ -177,21 +188,44 @@ public final class PuertoBravo extends Activity {
     void repetirMensaje(){leerControl(ultimo);}
     void instrucciones(){leerControl(ayudaGestos());}
     void seleccionar(String clave){enviar("foco:"+clave.substring(5));}
+    // En el menú real, el motor lleva el cursor, la locución y el efecto de las flechas.
+    // Los gestos de portada y de los cuadros Android usan su propio cursor.
+    private boolean teclaMenu(String tecla){
+        if(panel || !enHistoria() || inicializando || entrada!=null || vista==null || caminar)return false;
+        String fila=vista.optString("seleccion");
+        if(!fila.startsWith("fila:"))return false;
+        int limite=fila.lastIndexOf(':');
+        if(limite<=5)return false;
+        enviar("barrido:"+fila.substring(5,limite)+":"+tecla);
+        return true;
+    }
+    boolean navegarMenu(int paso){
+        if(teclaMenu(paso>0?"down":"up"))return true;
+        sonido.efecto("menu",.55f,0,1);
+        return false;
+    }
+    boolean confirmarMenu(){return teclaMenu("return");}
+    String teclaAtaque(){return vista!=null && vista.optBoolean("enVehiculo")?"lctrl":"space";}
+    void objetivo(){if(puedeCaminar() && enHistoria())enviar("calle:tecla:q");}
     boolean paso(String tecla, boolean mantener){
         if(!puedeCaminar())return false;
         if(modo.equals("original")){
-            enviar((mantener?"pulsar:":"tecla:")+tecla);
+            Log.d("PuertoBravo","Movement gesture down "+tecla);
+            enviar((mantener?"calle:pulsar:":"calle:tecla:")+tecla);
             return false;
         }
         enviar(Teclas.rumbo(tecla));
         return mantener;
     }
     void interactuar(){
-        if(puedeCaminar() && modo.equals("original"))aceptar();
+        if(puedeCaminar() && modo.equals("original"))enviar("calle:tecla:return");
     }
     boolean enHistoria(){return modo.equals("original");}
     void finPaso(String tecla){
-        if(modo.equals("original"))enviar("soltar:"+tecla);
+        if(modo.equals("original")){
+            Log.d("PuertoBravo","Movement gesture up "+tecla);
+            enviar("soltar:"+tecla);
+        }
     }
     void retroceder(){
         if(ventana!=null){cerrarPanel();gestos.foco();}
@@ -252,7 +286,20 @@ public final class PuertoBravo extends Activity {
             accionRapida(lista,Idioma.t("Adjust left"),()->enviar("tecla:left"));
             accionRapida(lista,Idioma.t("Adjust right"),()->enviar("tecla:right"));
         }
-        if(puedeCaminar())accionRapida(lista,Idioma.t("Movement"),gestos::alternarMovimiento);
+        if(puedeCaminar() && !explora())
+            accionRapida(lista,Idioma.t(gestos.moviendo()?"Controls":"Movement"),gestos::alternarMovimiento);
+        // Las acciones de Android no son filas del menú original. Seguir ofreciéndolas
+        // aunque las flechas nativas envuelvan la selección de la primera a la última.
+        if(vista!=null && vista.has("seleccion")){
+            JSONArray opciones=vista.optJSONArray("opciones");
+            if(opciones!=null)for(int i=0;i<opciones.length();i++){
+                JSONArray par=opciones.optJSONArray(i);
+                if(par==null)continue;
+                String k=par.optString(0);
+                if(k.equals("audio") || k.equals("tecla:shift+h"))
+                    accionRapida(lista,par.optString(1),()->enviar(k));
+            }
+        }
         if(!enPortada()){
             accionRapida(lista,Idioma.t("Status"),()->enviar("estado"));
             if(modo.equals("original") && caminar){
@@ -340,7 +387,7 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 9",13,MENTA,true);
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 10",13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
@@ -402,7 +449,7 @@ public final class PuertoBravo extends Activity {
         creditos+="\n\nMeridiano, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\n"+
             "Robot Blip and Robot Blip 2 by Marianne Gagnon, https://soundbible.com/1682-Robot-Blip.html and https://soundbible.com/1669-Robot-Blip-2.html\n"+
             "Power Failure by Mike Koenig, https://soundbible.com/1610-fower-failure.html";
-        String t=ayudaGestos()+" In movement mode swipe north, south, east or west. Double tap to get the controls back. For names choose a letter with Next character or Next group, return to Add and double tap. Choose Submit when done.\n\n"+
+        String t=ayudaGestos()+" In the guided walk, double tap to get the controls back. For names choose a letter with Next character or Next group, return to Add and double tap. Choose Submit when done.\n\n"+
             "Play Puerto Bravo opens the original offline menus. Select an option by touch or use the arrows and Select. Use Back to go up one level. Save in the game before closing it. Home returns to the launcher.\n\n"+
             "Talk or vehicle jobs sends J. Choose Vehicle windows to speak to someone in another vehicle. Find Toilets under Inventory when bathroom needs are on. During prison waits choose Toilets directly, or press I. To reach a marked destination with the teleport cheat, choose Teleport to target. In prison, choose Select target, then Talk to target or nearest person.\n\n"+
             "For a postponed mission choose Phone, then Available missions. Select the postponed offer to get directions, or to accept at the door. Inside a shop use Indoor landmarks, Interact and movement mode.\n\n"+
@@ -423,7 +470,7 @@ public final class PuertoBravo extends Activity {
     }
     private void abrirVentana(AlertDialog d) {
         mixto.cancelar();
-        gestos.suspender();
+        gestos.cancelar();
         soltar();
         panel=true;
         ventana=d;
@@ -548,6 +595,8 @@ public final class PuertoBravo extends Activity {
         if(activo && !panel){
             if(v.has("efecto"))sonido.efecto(v.optString("efecto"),.86f,(float)v.optDouble("balance",0),1);
             JSONArray sonidos=v.optJSONArray("sonidos");
+            if(clave.startsWith("barrido:") || clave.equals("norte") || clave.equals("sur"))
+                Log.d("PuertoBravo","Game menu effects "+(sonidos==null?0:sonidos.length()));
             if(sonidos!=null)for(int j=0;j<sonidos.length();j++){
                 JSONArray a=sonidos.optJSONArray(j);
                 if(a!=null)sonido.efecto("pb/"+a.optString(0),(float)a.optDouble(1,1),
@@ -617,7 +666,8 @@ public final class PuertoBravo extends Activity {
             }
             if(escribir)entrada.requestFocus();
         }
-        boolean tecla=clave.startsWith("tecla:") || clave.startsWith("pagina:") ||
+        boolean barrido=clave.startsWith("barrido:");
+        boolean tecla=barrido || clave.startsWith("tecla:") || clave.startsWith("pagina:") ||
             clave.equals("norte") || clave.equals("sur") || clave.equals("este") || clave.equals("oeste");
         boolean leerFoco=reconstruir || nueva || (tecla && v.has("seleccion"));
         if(leerFoco){
@@ -626,16 +676,15 @@ public final class PuertoBravo extends Activity {
             gestos.pantalla(raiz,acciones,elegida);
         }
         if(nueva && !escribir && explora())pagina.post(()->pagina.scrollTo(0,0));
-        if(!panel && !v.optBoolean("grabada") && navegacionHablada() && leerFoco && !gestos.moviendo()){
+        if(!panel && navegacionHablada() && !v.optBoolean("grabada") && gestos.moviendo() && (cambioTipo || nueva)){
+            leerControl((anunciar?texto+" ":"")+guiaMovimiento());
+        }else if(!panel && !v.optBoolean("grabada") && navegacionHablada() && leerFoco && !gestos.moviendo()){
             String encabezado=(nueva && !texto.startsWith(t)?t+". ":"")+(anunciar?texto+" ":"");
             String pista=escribir?" "+Idioma.t("Choose a character, then Add. Find Submit to finish."):"";
-            if(caminar && (cambioTipo || nueva)){
-                pista=directo?"":" "+Idioma.t("Hold still for movement. Swipe up for quick actions.");
-                if(enHistoria())pista+=" "+Idioma.t("Two fingers: swipe to move, tap to interact.");
-            }
+            if(caminar && usaGestos() && (cambioTipo || nueva))pista=" "+Idioma.t("Hold still for movement.");
             Button actual=gestos.actual();
-            boolean yaLeido=anunciar && v.has("seleccion") && actual!=null &&
-                texto.contains(actual.getText()) && texto.matches("(?s).* [0-9]+ "+Idioma.t("of")+" [0-9]+[.]?$");
+            boolean yaLeido=anunciar && v.has("seleccion") && (tecla || (actual!=null &&
+                texto.contains(actual.getText()) && texto.matches("(?s).* [0-9]+ "+Idioma.t("of")+" [0-9]+[.]?$")));
             leerControl(encabezado+(yaLeido?"":gestos.etiqueta())+pista);
         }else if(anunciar)hablar(texto);
     }
@@ -735,7 +784,7 @@ public final class PuertoBravo extends Activity {
         mostrarPanel(Idioma.t("Keyboard shortcuts"),scroll);
     }
     private void volver(){
-        gestos.suspender();
+        gestos.cancelar();
         if(modo.isEmpty())finish();
         else if(inicializando)inicio();
         else enviar("atras");
@@ -783,7 +832,7 @@ public final class PuertoBravo extends Activity {
         ui.removeCallbacks(restaurar);
         ayudaVoz.parar();
         tecladoFisico.detener();
-        activo=false;gestos.suspender();ui.removeCallbacks(pulso);soltar();
+        activo=false;gestos.cancelar();ui.removeCallbacks(pulso);soltar();
         if(modo.equals("original"))enviar("pausa");
         sonido.pausar();
         super.onPause();
