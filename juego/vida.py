@@ -9,7 +9,7 @@ import math
 import random
 import re
 
-from . import genero, prestigio_vivo, registro, reparto, vestuario
+from . import genero, prestigio_vivo, registro, reparto, ugarte, vestuario
 
 PROPIO = "propio"            # el id del personaje que se hace el jugador
 MAX_NOMBRE = 20
@@ -120,6 +120,7 @@ class Vida:
         ms = getattr(self, "mision", None)
         en_curso = ms.get("def") if isinstance(ms, dict) else None
         m = en_curso if m is None else m
+        texto = ugarte.resumen(self, m, texto)
         if m is not None and reparto.declara(m):
             pasos = m.get("pasos") or []
             paso = pasos[ms["paso"]] if m is en_curso and 0 <= ms.get("paso", -1) < len(pasos) else None

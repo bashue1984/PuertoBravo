@@ -54,6 +54,8 @@ def abrir(p):
         llegada = p.sis.historica.llegada_diario()
         aviso = (p.mundo.nombre + ", 1929. " + trayectoria.balance(d["trayectoria"]) if "trayectoria" in d
                  else tr("Diecisiete años después. New Calder, 1929. Conservas tu paga."))
+        if len(d.get("trayectoria", {}).get("prensa", [])) == 16:
+            aviso = tr("A tu señal, el Ciudad de Brava entra en New Calder. Tras la popa desfilan los barcos de tu imperio. Desde tierra, los trenes y camiones de la cooperativa contestan a tu sirena.") + " " + aviso
         app.decir(aviso + " " + llegada, True)
 
     def abrir_anuario():

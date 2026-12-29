@@ -26,7 +26,7 @@ protagonista fijo esos textos llevan su nombre. Una misión sin reparto ni prota
 import re
 
 from .i18n import tr
-from . import genero, i18n, voces
+from . import genero, i18n, voces, ugarte
 
 CLAVES_REPARTO = ("reparto", "elenco")
 CLAVES_PROTA = ("protagonista", "punto_de_vista")
@@ -252,6 +252,19 @@ def de_partida(p, m, paso=None):
 
 def dialogo(p, m, k, paso):
     """Las frases de un paso de diálogo tal como se leen [(quien, texto)] y sus grabaciones (None si no hay ninguna)."""
+    frases, grabadas = _dialogo_base(p, m, k, paso)
+    cambios = ugarte.cambios(p, m, k)
+    if cambios:
+        # Las grabaciones de serie se buscan por índice y dirían la versión de la otra vida.
+        frases = [(q, cambios.get(i, t)) for i, (q, t) in enumerate(frases)]
+        if grabadas:
+            grabadas = [None if i in cambios else voz for i, voz in enumerate(grabadas)]
+            if not any(grabadas):
+                grabadas = None
+    return frases, grabadas
+
+
+def _dialogo_base(p, m, k, paso):
     lineas = paso["lineas"]
     if not declara(m, paso):
         return [(p.txt(q), p.txt(tx)) for q, tx in lineas], (voces.de_dialogo(m["id"], k, lineas, p.j, p=p) if p.voces_activas() else None)

@@ -2,7 +2,7 @@
 import copy
 
 from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
-from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT
+from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT, menus_ugarte
 from .historia_ajustes import AJ
 from . import reloj_epocas as RE, inventario_epocas as IE, travesia_1912, epocas
 from .i18n import tr
@@ -152,6 +152,8 @@ class Historica(Subsistema):
         return bool(hechas.intersection(AJ.lista("finales")))
 
     def mision_completada(self, ident):
+        if ident == "nc01":
+            menus_ugarte.ofrecer(self.p, ahora=True)
         if ident in AJ.lista("finales") and self.completada() and E.local(self.p):
             self.p.sis.espiritu.desbloquear_1929()
 

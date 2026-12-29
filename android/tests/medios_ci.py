@@ -188,10 +188,33 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert p.j.dinero == inicial + 1680000
     assert trayectoria["fama"] == 100 and len(trayectoria["prensa"]) == 16
     print("Los dieciséis contratos, turnos extra y fama se completan desde el móvil")
-    elegir("Continue in 1929")
+    elegir("Command the Ciudad de Brava")
+    ir("tecla:l")
+    elegir("Bridge. Ask the tug")
+    for orden in range(1, 4):
+        ir("tecla:return")
+        assert trayectoria["ordenes"] == orden
     travesia = vidas_epocas.actual(p)["titanic"]
     assert travesia["salvado"] and travesia["mando"] and travesia["terminada"]
-    print("Diario de 1912, votación, salvamento y llegada a New Calder")
+    print("Diario de 1912, votación, salvamento y maniobra en el puente del Ciudad de Brava")
+    from juego import reparto
+    m = next(m for m in p.datos["misiones"] if m["id"] == "nc01")
+    saludo, voces = reparto.dialogo(p, m, 0, m["pasos"][0])
+    assert "your last order" in saludo[0][1] and "another trunk" in saludo[2][1], saludo
+    assert not voces or not any(voces[:3])
+    antes = p.j.dinero
+    p.cfg["mod_dinero"] = False
+    p.iniciar_mision(m)
+    ir("tecla:escape")
+    ir("tecla:escape")
+    assert p.mision["paso"] == 3
+    p.mision["paso"] = 5
+    p._siguiente_paso()
+    ir("tecla:escape")
+    assert p.mision is None and p.j.dinero == antes + 400
+    elegir("Honour the old note")
+    assert vidas_epocas.actual(p)["pagare_ugarte"]["confianza"] == 50 and p.j.dinero == antes + 100
+    print("Saludo de Remedios, pagaré voluntario y confianza en el móvil")
     ir("pausa")
     juego = Original(carpeta)
     assert juego.medios.ajustes["pack"] == "alquimia"

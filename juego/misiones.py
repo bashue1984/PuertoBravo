@@ -1,6 +1,6 @@
 """Motor de misiones. Las misiones se definen en datos/misiones.json (y en mods)."""
 from . import traje_sigilo_estado as TS
-from . import pacifismo, acompanantes_comunidad, mision_al_entrar
+from . import pacifismo, acompanantes_comunidad, mision_al_entrar, ugarte
 from .i18n import tr
 from . import espiritu_estado as espiritu
 from .estado_infancia import activa as infancia_activa
@@ -482,7 +482,7 @@ class Misiones:
             if "balas_arma" in p and p["balas_arma"] in self.j.armas:
                 self.j.armas[p["balas_arma"]]["reserva"] += p.get("balas", 0)
                 self.decir(tr('Recibes {get} balas.').format(get=(p.get('balas', 0))))
-            if "dinero" in p:
+            if "dinero" in p and not ugarte.entregar(self, ms, p):
                 self.dar_dinero(p["dinero"], tr("Recibes"))
             if "sustancia" in p and self.sustancia(p["sustancia"]):
                 self.j.sustancias[p["sustancia"]] = self.j.sustancias.get(p["sustancia"], 0) + int(p.get("cantidad", 1))
