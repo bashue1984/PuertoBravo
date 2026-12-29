@@ -291,7 +291,7 @@ FOTO = ("dificultad", "velocidad_juego", "tiempo_extra", "reflejos_solos", "punt
         "banda_ajena", "banda_ajena_ritmo", "banda_encargos", "encargos_riesgo", "encargos_celos", "proteccion_ayuda", "proteccion_prensa",
         "ritmo_experiencia", "mascotas_mas", "desgaste_armas", "banda_heridos", "ninera", "ropa_hijos", "averias_locales", "mercado_vivo", "bolsa_ritmo", "mercado_precios", "negocios_vida", "negocios_mas", "tragaperras", "clientela_negocios", "clientela_escala", "eventos_negocios", "paciencia_clientes", "reparto_negocios", "llamadas_plantilla", "clientela_repone", "gestion_stock", "mensajeria_propia", "limpieza_automatica", "taller_piezas_solas", "produccion_legal", "llamar_encargados", "mundo_se_abre", "mientras_no_estabas",
         "aguante_correr", "motor_al_subir", "combustible", "carga_en_casa", "averias", "normas_trafico", "motos_calle", "electricos_calle", "caidas_moto", "astillero",
-        "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
+        "interiores_transporte", "viajes_trayecto", "vuelo_real", "vuelo_asistido", "vuelo_combustible",
         "coche_funebre", "sepulturero", "sepulturero_noche", "carpinteria_ataudes", "funeraria_negocio", "funeraria_turbia",
         "carretera_conducir", "carretera_largo", "carretera_trafico", "carretera_vida", "carretera_esperas", "carretera_tiempo", "carretera_frente", "tren_sucesos", "tren_sucesos_graves", "trailers", "trailer_peso", "basculas", "contrabando_trailer", "retenes", "contrabando_avion", "trastiendas", "banda_confianza", "carretera_bajarse", "carretera_bajarse_multa", "carretera_ventanillas", "piloto_todos", "parque_rampas", "palmares_valor", "palmares_policia", "clasificaciones",
            "vuelo_descenso",

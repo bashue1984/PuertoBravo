@@ -38,6 +38,9 @@ def local(p):
 
 
 def permitido(p, l):
+    s = getattr(p, "_combate_interior", None)
+    if getattr(s, "a_bordo", False) and s.l is l:
+        return local(p) and not p.transicion and s.control_valido()
     return (local(p) and not p.transicion and es_edificio(l)
             and (espiritu.en_espiritu(p) or not movilidad_personal.activo(p))
             and (p.j.veh is None or not p.j.veh.muerto and p.j.veh.salud > 0 and p.truco("edificios_desde_vehiculo")))
@@ -615,7 +618,7 @@ class Escena:
             p.mayus_soltada()
             if PE.activa(p):
                 p.sis.posesion.mover(mundo)
-            elif p.j.veh is None:
+            elif p.j.veh is None and not getattr(self, "sentado", False):
                 if not p.sis.espiritu_acciones.mover(propio):
                     p.caminar(propio)
             p.actualizar_combate(mundo if PE.activa(p) else propio)

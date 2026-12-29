@@ -1,6 +1,20 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.10.6, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.6, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+Transport and custody in the development build
+
+Press F beside a vehicle, then choose Drive or Board as a passenger. Escape cancels. The driving choice uses the usual keys, ownership and lock rules. A passenger can sit beside the driver of a small vehicle. You can ride with a driver in moving street traffic. Press F to get out. To use F for direct driving again, turn off Vehicle interiors in Options.
+
+On a larger vehicle use the arrows to walk along the central aisle and into the side rooms. Press L for a list of places and their distances. Choose a place to move there, then press Enter to use it. Enter at Seats sits you down or stands you up. J talks to someone nearby, Q selects a target, Space attacks, and I opens inventory. Press F or Escape to leave. A paid flight, rail or bus journey continues while you explore. A ferry resumes the same passage when you return. On large vehicles you drive, choose Explore the interior under My vehicles. Returning puts you back at the controls. Your own craft holds position during a visit.
+
+Use Explore the terminal at airports and ports. Facilities vary by vehicle. A large liner has a restaurant, shop, games room, swimming pool, cabins and toilets. Crew members serve the passenger areas. When the adult relationship options are enabled, adults who have shown mutual interest can invite one another to a private moment. Either can decline. A driver can pull over. A driver who chooses to keep going risks a sudden stop.
+
+Use Visit at a modern port or airport to try RMS Titanic, RMS Olympic, Concorde and the De Havilland Comet for free. You can also buy them from the local marine or aviation fleet. These are fictional scenarios with original crew and game-scale performance. Press L and select Iceberg ahead or Engine failure. Change course or divert before damage occurs. If you sound the alarm instead, organise repairs to save the vessel or aircraft, or open the exits and help each traveller. With the indestructible vehicle cheat, Instant rescue resolves the emergency. The same vehicle remembers your choices during the current session.
+
+The first time you read the inheritance diary at the notary or at home, the ancestor's story opens in 1912 aboard RMS Titanic. The childhood record and skills carry over. There is no childhood replay. You begin without money or a home. Work on deck to earn a berth, stand watch, run a drill for everyone and call a vote to take command. Explore the Titanic at any rank. Choose Continue in 1929 or press Escape in the diary menu to finish the passage. The ancestor keeps the wages and ages 17 years unless immortality is active. Returning to New Calder later does not repeat the crossing.
+
+While in custody choose Prison menu from Pause, including the Escape screen during your first sentence. Explore the prison on foot returns to the same place. Opening the menu does not reset your sentence.
 
 COMMUNITY 1.8.5.6
   Study without waiting includes repeated driving, aiming, endurance and fishing lessons. A separate physical-reserves cheat keeps running and swimming stamina and fitness full.

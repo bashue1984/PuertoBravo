@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Siebzehn Jahre später. New Calder, 1929. Du behältst deinen Lohn.",
+    "RMS Titanic, 1912": "RMS Titanic, 1912",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "Du hast weder ein Zuhause noch Geld. Was du in der Kindheit gelernt hast, ist dir geblieben. Tagebucheinträge: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Matrose. Du hast dir eine Koje verdient. Man bietet dir die Nachtwache an.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Ausguck. Lidia hat Eis gesichtet. Die Besatzung braucht eine Übung.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Offizier. Kapitän Vidal verbietet Lidia, die Maschinen zu bedienen. Du kannst eine Abstimmung über seine Ablösung beantragen.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "Du hast das Kommando. Die Besatzung hat Lidia wegen ihrer Erfahrung gewählt. Inés übernimmt die Brücke, wenn du gehst.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "RMS Titanic, 1912. {nombre}. {paso} Lohn: {n}.",
+    "Trabajar en cubierta": "An Deck arbeiten",
+    "Cubrir la guardia": "Wache halten",
+    "Hacer un simulacro para todos": "Eine Übung für alle abhalten",
+    "Reclamar el mando mediante una votación": "Die Übernahme des Kommandos zur Abstimmung stellen",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "Du kannst diese Schicht nur einmal abschließen. Deinen Lohn nimmst du in die nächste Etappe mit.",
+    "Recorrer el Titanic": "Die Titanic erkunden",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Drücke L, um die Räume zu besuchen oder auf die Eiswarnung zu reagieren. Mit F kehrst du zum Tagebuch zurück.",
+    "Continuar en 1929": "1929 weitermachen",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "Beende die Überfahrt mit deinem jetzigen Rang. Auch Escape bringt dich ins Jahr 1929."
+  }
+}

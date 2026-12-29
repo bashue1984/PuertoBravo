@@ -596,6 +596,8 @@ def opciones(app, abrir=True, construir=False):
                   "sonido, va con el barco y sale en su ficha técnica. Si además juegas con combustible, tu barco gasta gasóleo en el mar: se llena en el astillero, se reposta en "
                   "los muelles y, si te quedas seco, Salvamento te remolca desde el móvil, en Servicios, la asistencia. Con no, los barcos van de serie, como antes, y no gastan. "
                   "En un servidor en línea no hay astillero.")),
+            si_no("interiores_transporte", tr("Interiores de transporte"),
+                  tr("F ofrece conducir o subir. L enumera los servicios a bordo. Con no, F vuelve a conducir directamente.")),
             si_no("viajes_trayecto", tr("Viajes en taxi y en autobús con trayecto"),
                   tr("Con sí, al coger un taxi o un autobús se oye el viaje durante un rato: el motor, la calzada y la radio. Dura entre doce segundos y un minuto según la distancia, y con Intro llegas ya. Con no, llegas al momento.")),
             si_no("vuelo_real", tr("Vuelo real: altura, y travesías de verdad entre localidades"),

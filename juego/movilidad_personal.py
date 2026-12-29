@@ -596,7 +596,7 @@ def _contexto_viaje(p, jugador, origen):
 
 
 def viajar(p, mapa, x, y, rumbo=None, *, horas=0.0, jugador=None, origen=None,
-           modo=None, alt=None):
+           modo=None, alt=None, salida=None):
     """A timed road/air connection, charged only to its original live actor."""
     jugador = p.j if jugador is None else jugador
     origen = p.mundo if origen is None else origen
@@ -641,7 +641,7 @@ def viajar(p, mapa, x, y, rumbo=None, *, horas=0.0, jugador=None, origen=None,
     if p in p.app.pila:
         while p.app.pila and p.app.pila[-1] is not p:
             p.app.cerrar(p.app.pila[-1])
-    p.cambiar_mapa(mapa, x, y, rumbo)
+    p.cambiar_mapa(mapa, x, y, rumbo, salida=salida)
     if (p.j is not jugador or p.j.salud <= 0 or p.mundo is not destino
             or p.j.veh or getattr(p.app, "partida", p) is not p):
         return False

@@ -7,6 +7,7 @@ from .i18n import tr
 _A_BORDO = {
     "caravana", "autocaravana", "autobus", "autocar", "fl_noria",
     "velero", "yate", "catamaran", "pesquero", "remolcador", "fl_junco", "fl_ria",
+    "fl_titanic", "fl_olympic", "fl_concorde", "fl_comet",
     "fl_nacar", "fl_azahar", "avion_pasajeros", "avion_carga", "lanzadera_horizonte",
     "fs_bombardero", "fs_b25_mitchell", "fs_dakota", "fs_he111", "fs_ju88",
     "fs_pzl_37_los", "fs_sm79", "fs_g3m", "fs_martin_139", "fs_do17",
@@ -20,9 +21,13 @@ def nombre(p, veh):
         modelo = p.modelos.get(modelo, {})
     if not isinstance(modelo, dict):
         modelo = {}
-    ficha = VEHICULOS.get(modelo.get("origen_fs"))
-    if (modelo.get("id") in _A_BORDO or modelo.get("familia_local") in _A_BORDO
-            or modelo.get("ferroviario") or modelo.get("tipo") in ("tren", "tranvia", "mercancias")
-            or modelo.get("trabajo") == "autobus" or (ficha and ficha[2] in ("agua_profunda", "submarino"))):
+    if fijo(modelo):
         return tr("Usar el baño de a bordo")
     return tr("Usar el kit de baño portátil")
+
+
+def fijo(modelo):
+    ficha = VEHICULOS.get(modelo.get("origen_fs"))
+    return (modelo.get("id") in _A_BORDO or modelo.get("familia_local") in _A_BORDO
+            or modelo.get("ferroviario") or modelo.get("tipo") in ("tren", "tranvia", "mercancias")
+            or modelo.get("trabajo") == "autobus" or (ficha and ficha[2] in ("agua_profunda", "submarino")))

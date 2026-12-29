@@ -1,5 +1,6 @@
 """Vehículos: conducción del jugador (asistida o libre), tráfico, policía motorizada."""
 from .i18n import tr
+from . import pasaje
 from . import puesto_fijo, retransmisiones, pacifismo, implementos_montados
 from . import espiritu_estado as espiritu
 import math
@@ -336,7 +337,7 @@ class Conduccion:
         return (self.es_mio(v) or v.ia == "chofer" or any(getattr(v, k, False)
                 for k in ("propio", "prestado", "de_trabajo", "alquilado", "traido", "red_dueno")))
 
-    def entrar_salir(self, *, asiento=False):
+    def entrar_salir(self, *, asiento=False, eleccion=False):
         if espiritu.observador(self):
             return
         if getattr(self, "pasajero", None) is not None:
@@ -344,11 +345,11 @@ class Conduccion:
             return
         if not self.j.veh and self.subir_con_amigo():
             return
-        self._entrar_salir(asiento=asiento)
+        self._entrar_salir(asiento=asiento, eleccion=eleccion)
 
-    def _entrar_salir(self, *, asiento=False):
+    def _entrar_salir(self, *, asiento=False, eleccion=False):
         j = self.j
-        if self.truco_entrar():                                  # la F te sube al vehículo fijado, esté donde esté (trucos.py)
+        if self.truco_entrar(eleccion=eleccion):                                  # la F te sube al vehículo fijado, esté donde esté (trucos.py)
             return
         if j.veh and j.veh.modelo.get("vuela") and self.vuelo_aterrizar(j.veh):
             return                                               # también en vuelo sencillo o al soltar sobre el mar
@@ -396,7 +397,7 @@ class Conduccion:
             self.decir(tr("Dejas de forzar la cerradura."), True)
             return
         cerca = [v for v in self.vehiculos if not v.muerto and v.dist(j.x, j.y) <= 5.5 and not getattr(v, "volando", False)]
-        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None)):
+        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None), eleccion=eleccion):
             return
         if not cerca:
             if asiento and puesto_fijo.entrar(self):
@@ -411,6 +412,11 @@ class Conduccion:
             v = elegido
         else:
             v = min(cerca, key=lambda v: (v.tag != "mision", not self._tuyo_para_subir(v), v.dist(j.x, j.y)))
+        if not eleccion or not pasaje.elegir(self, v, lambda: self._tomar_mandos(v)):
+            self._tomar_mandos(v)
+
+    def _tomar_mandos(self, v):
+        j = self.j
         if self.sis.rutinas_vehiculos.rechazar(v):
             return
         if RV.consentimiento(self, v):

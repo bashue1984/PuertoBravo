@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre} muốn tiếp tục trò chuyện.",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "Cú phanh gấp khiến cả hai giật mình. Hai người quyết định để hôm khác.",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "Bạn và {nombre} tận hưởng phút giây riêng tư trên chuyến đi. Chuyện còn lại chỉ hai người biết.",
+    "Parar primero y aceptar": "Dừng lại trước rồi đồng ý",
+    "Aceptar la invitación": "Nhận lời mời",
+    "Compartir un momento en privado sin saltar el viaje.": "Dành chút thời gian riêng tư bên nhau mà không bỏ qua chuyến đi.",
+    "Seguir en marcha y aceptar": "Nhận lời và tiếp tục di chuyển",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "Nếu mất tập trung, hai người có thể phải phanh gấp và hủy cuộc hẹn.",
+    "Cancelar sin perder afinidad.": "Hủy mà không mất thiện cảm.",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre} đồng ý. Bạn có muốn tiếp tục không?",
+    "Proponer un encuentro a bordo con {nombre}": "Mời {nombre} dành chút thời gian riêng tư bên nhau trên chuyến đi",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "Chỉ dành cho người lớn có tình cảm với nhau. Người lái có thể dừng lại và một trong hai người đều có thể từ chối."
+  }
+}

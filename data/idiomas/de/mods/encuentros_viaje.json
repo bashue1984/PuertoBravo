@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre} möchte lieber weiterplaudern.",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "Eine Vollbremsung erschreckt euch beide. Ihr verschiebt das Treffen auf einen anderen Tag.",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "Du und {nombre} genießen einen intimen Moment an Bord. Der Rest bleibt unter euch.",
+    "Parar primero y aceptar": "Erst anhalten und dann zusagen",
+    "Aceptar la invitación": "Die Einladung annehmen",
+    "Compartir un momento en privado sin saltar el viaje.": "Einen Moment zu zweit verbringen, ohne die Reise zu überspringen.",
+    "Seguir en marcha y aceptar": "Zusagen und weiterfahren",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "Eine Ablenkung kann euch zum Bremsen zwingen und das Treffen beenden.",
+    "Cancelar sin perder afinidad.": "Abbrechen, ohne Zuneigung zu verlieren.",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre} sagt ja. Möchtest du weitermachen?",
+    "Proponer un encuentro a bordo con {nombre}": "{nombre} zu einem Moment zu zweit an Bord einladen",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "Nur für Erwachsene bei gegenseitigem Interesse. Wer fährt, kann anhalten. Beide können Nein sagen."
+  }
+}

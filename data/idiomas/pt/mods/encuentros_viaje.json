@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "{nombre} prefiere seguir charlando.": "{nombre} prefere continuar a conversar.",
+    "Un frenazo os da un susto. Decidís dejarlo para otro día.": "Uma travagem brusca assusta os dois. Decidem deixar o encontro para outro dia.",
+    "Tú y {nombre} compartís un momento de intimidad a bordo. El resto queda entre vosotros.": "Tu e {nombre} partilham um momento de intimidade a bordo. O resto fica entre vocês.",
+    "Parar primero y aceptar": "Parar primeiro e aceitar",
+    "Aceptar la invitación": "Aceitar o convite",
+    "Compartir un momento en privado sin saltar el viaje.": "Partilhar um momento a dois sem saltar a viagem.",
+    "Seguir en marcha y aceptar": "Aceitar sem parar",
+    "Una distracción puede obligaros a frenar y cancelar el encuentro.": "Uma distração pode obrigar a travar e cancelar o encontro.",
+    "Cancelar sin perder afinidad.": "Cancelar sem perder afinidade.",
+    "{nombre} acepta. ¿Quieres seguir?": "{nombre} aceita. Queres continuar?",
+    "Proponer un encuentro a bordo con {nombre}": "Convidar {nombre} para um momento a dois a bordo",
+    "Solo entre adultos con interés mutuo. Quien conduce puede parar y cualquiera puede decir que no.": "Apenas entre adultos com interesse mútuo. Quem conduz pode parar e qualquer um pode dizer que não."
+  }
+}

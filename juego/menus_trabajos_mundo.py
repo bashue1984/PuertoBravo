@@ -7,6 +7,8 @@ se juegan están en faenas.py.
 """
 from . import estres_personas as EP
 from .i18n import tr
+from . import pasaje
+import pygame
 import random
 
 from . import aspersores, contenido, faenas, menus_granja, menus_iglesia, trabajos_mundo as TM
@@ -336,6 +338,7 @@ def menu_terminal(p, l):
         return app.decir(tr("{nombre}. Bájate del vehículo con F para entrar.").format(nombre=l.nombre), True)
     m = Menu(app, lambda: tr("{nombre}. Son las {hora}. Tienes {dinero} euros").format(nombre=l.nombre, hora=p.hora_txt(), dinero=p.j.dinero),
              lambda: opciones_ferry(p, l, lambda: m.refrescar(False)))
+    pasaje.terminal(p, l, m, ferry=True)
     app.abrir(m)
     return m
 
@@ -447,11 +450,21 @@ def travesia(p, linea, sentido):
 class Travesia(menus_iglesia.Ceremonia):
     """La travesía de pasajero: como una ceremonia por partes, pero Escape llega ya y F1 dice las teclas del ferry."""
 
+    @property
+    def permite_paseo(self):
+        return pasaje.habilitado(self.p)
+
+    def tecla(self, ev):
+        if ev.key == pygame.K_f and self.permite_paseo:
+            return pasaje.viaje(self.p, self, "ferry")
+        return super().tecla(ev)
+
     def al_entrar(self):
         if not self.empezado:
             self.empezado = True
             self.t = self.pasos[0][0] if self.pasos else 0.0
-            self.app.decir(self.titulo + ". " + tr("Intro, al momento siguiente; Escape, llegar ya; F1, las teclas."), True)
+            self.app.decir(self.titulo + ". " + tr("Intro, al momento siguiente; Escape, llegar ya; F1, las teclas.") +
+                           (" " + pasaje.aviso() if self.permite_paseo else ""), True)
             return
         super().al_entrar()
 

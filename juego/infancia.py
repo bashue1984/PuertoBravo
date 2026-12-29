@@ -131,6 +131,9 @@ class Infancia(Subsistema):
         C.estado(self.p)["muerte_pendiente"] = True
         return C.procesar_muerte(self.p)
 
+    def opciones_prision(self, menu):
+        return prision_prologo.opciones_pausa(self.p, menu)
+
     def recorrer_prision(self, menu):
         return prision_prologo.abrir(self.p, menu_adulto=menu)
 

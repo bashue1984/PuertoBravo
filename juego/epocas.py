@@ -378,7 +378,8 @@ def al_cambiar_mapa(p, antes_id):
     textos = []
     if not p.sis.historica.cambiar_epoca(antes, despues, textos):
         textos.append(cruzar(p, antes, despues))
-    textos.append(guia_llegada(p, p.mundo))
+    if not p.sis.historica.diario_pendiente():
+        textos.append(guia_llegada(p, p.mundo))
     if getattr(p, "eventos", None) is not None:
         p.eventos.emitir("epoca_cambia", antes=antes, despues=despues, textos=textos)     # el presente en pausa (presente_pausa.py)
     textos = [t for t in textos if t]

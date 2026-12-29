@@ -200,6 +200,47 @@ def registro(p, ficha):
     return IP.registro(p, ficha)
 
 
+def opciones_pausa(p, menu):
+    """El mismo menú de actividades desde la pausa general y la ficha de la primera condena."""
+    app, jugador = p.app, p.j
+    ingreso = p.jus_preso() if jugador.justicia else None
+    if not ingreso or p._jus_menu is not None or not app.pila:
+        return []
+    origen = tuple(app.pila)
+    sala = getattr(p, "_combate_interior", None) if prision(p) else None
+    if prision(p):
+        if not isinstance(sala, Escena) or not sala.vigente_en(origen[-1]):
+            return []
+        # Al pausar desde la ficha de la condena, la ficha queda debajo de Pausa.
+        if origen[-1] is not sala and not (isinstance(origen[-1], MJ.MenuPrision) and origen[-2] is sala):
+            return []
+    elif origen[-1] is not p:
+        return []
+
+    def actividades():
+        actual = menu()
+        if (app.partida is not p or p.j is not jugador or jugador.salud <= 0 or p.transicion
+                or p.jus_preso() is not ingreso or tuple(app.pila) != origen + (actual,)):
+            return
+        if sala is not None:
+            if not sala.vigente_en(actual):
+                return
+            datos(p)["prision_rapida"] = False
+            sala.guardar_fuera_de_turno()
+            if origen[-1] is not sala:
+                app.cerrar(origen[-1])
+        app.cerrar(actual)
+        if app.partida is not p or p.j is not jugador or p.jus_preso() is not ingreso:
+            return
+        if sala is None:
+            p.jus_actualizar(0.)
+        elif sala.vigente_en(sala) and not p.jus_revisar():
+            MJ.menu_prision(p, recinto=sala)
+
+    return [Opcion(tr("Menú de prisión"), actividades,
+                   ayuda=tr("Abre el patio, el comedor, el taller y las demás actividades de la prisión. Puedes volver a caminar sin perder tu posición."))]
+
+
 def abrir(p, menu_adulto=None):
     adulto = menu_adulto is not None
     if adulto and (menu_adulto is not p._jus_menu or not p.app.pila or p.app.pila[-1] is not menu_adulto):
@@ -852,6 +893,7 @@ class Escena(CI.Escena):
         preso = p.jus_preso()
         m = MJ.MenuPrision(p, lambda: tr("Tu condena. Edad actual: {edad}. Edad prevista al salir: {salida}.").format(
             edad=round(C.edad(p), 2), salida=round(edad_salida(p), 2)), [
+            *opciones_pausa(p, lambda: m),
             Opcion(tr("Consultar la condena y la conducta"), lambda: p.decir(MJ._estado_preso_txt(p) + " " + MJ.condena_txt(p), True),
                    ayuda=tr("Lee el tiempo de condena pendiente, tu conducta y tu situación en prisión. Esta consulta no adelanta el calendario.")),
             EV.opcion(p, lambda: m, lambda: p.jus_preso() is preso and not self.terminada and self.control_valido()),

@@ -1,0 +1,21 @@
+{
+  "textos": {
+    "Diecisiete años después. New Calder, 1929. Conservas tu paga.": "Mười bảy năm sau. New Calder, 1929. Bạn giữ lại tiền công của mình.",
+    "RMS Titanic, 1912": "RMS Titanic, 1912",
+    "No tienes casa ni dinero. Conservas lo aprendido en tu infancia. Entradas del diario: {n}.": "Bạn không có nhà hay tiền bạc. Bạn vẫn nhớ những gì đã học thời thơ ấu. Số mục nhật ký: {n}.",
+    "Marinería. Has ganado una litera. Te ofrecen la guardia nocturna.": "Thủy thủ. Bạn đã kiếm được một chỗ ngủ. Bạn được mời trực ca đêm.",
+    "Vigía. Lidia ha visto hielo. La tripulación necesita un simulacro.": "Người quan sát. Lidia đã phát hiện băng. Thủy thủ đoàn cần diễn tập.",
+    "Oficial. El capitán Vidal prohíbe a Lidia manejar las máquinas. Puedes pedir una votación para relevarlo.": "Sĩ quan. Thuyền trưởng Vidal cấm Lidia vận hành máy tàu. Bạn có thể đề nghị bỏ phiếu bãi nhiệm ông ấy.",
+    "Estás al mando. La tripulación ha elegido a Lidia por su experiencia. Inés cubre el puente cuando sales.": "Bạn nắm quyền chỉ huy. Thủy thủ đoàn chọn Lidia vì kinh nghiệm của cô ấy. Inés trông coi buồng chỉ huy khi bạn rời đi.",
+    "RMS Titanic, 1912. {nombre}. {paso} Paga: {n}.": "RMS Titanic, 1912. {nombre}. {paso} Tiền công: {n}.",
+    "Trabajar en cubierta": "Làm việc trên boong",
+    "Cubrir la guardia": "Trực ca",
+    "Hacer un simulacro para todos": "Tổ chức diễn tập cho mọi người",
+    "Reclamar el mando mediante una votación": "Đề nghị bỏ phiếu để nắm quyền chỉ huy",
+    "Completa este turno una sola vez. Tu paga pasa a la siguiente etapa.": "Bạn chỉ có thể hoàn thành ca này một lần. Tiền công sẽ được giữ lại cho giai đoạn tiếp theo.",
+    "Recorrer el Titanic": "Khám phá tàu Titanic",
+    "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Nhấn L để vào các phòng hoặc ứng phó với cảnh báo băng. Nhấn F để trở về nhật ký.",
+    "Continuar en 1929": "Tiếp tục vào năm 1929",
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "Kết thúc chuyến đi với cấp bậc hiện tại. Phím Escape cũng đưa bạn đến năm 1929."
+  }
+}

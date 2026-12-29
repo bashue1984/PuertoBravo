@@ -4,7 +4,7 @@ import copy
 from . import ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
 from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT
 from .historia_ajustes import AJ
-from . import reloj_epocas as RE, inventario_epocas as IE
+from . import reloj_epocas as RE, inventario_epocas as IE, travesia_1912, epocas
 from .i18n import tr
 from .subsistemas import Subsistema, registrar
 
@@ -35,10 +35,19 @@ class Historica(Subsistema):
 
     def guardar(self):
         if not self.cambiando and E.local(self.p):
+            guardar = getattr(getattr(self.p, "_combate_interior", None), "guardar_travesia", None)
+            if guardar:
+                guardar()
             RE.guardar(self.p)
             V.guardar_actual(self.p)
 
-    def preparar_mapa(self, mapa_id):
+    def diario_pendiente(self):
+        return travesia_1912.pendiente(self.p) is not None
+
+    def llegada_diario(self):
+        return epocas.guia_llegada(self.p, self.p.mundo) or ""
+
+    def preparar_mapa(self, mapa_id, salida=None):
         p = self.p
         if not E.local(p) or mapa_id not in p.mapas or V.epoca(p) == V.epoca(p, mapa_id):
             return False
@@ -63,7 +72,9 @@ class Historica(Subsistema):
                 or p.mundo is not mundo or V.actual(p) is not linea
                 or viaje is not None and not VT.salida_vigente(p, viaje)):
             return False
-        self.pendiente = {"linea": linea["id"], "origen": origen, "destino": destino, "viaje": viaje,
+        diario = (getattr(salida, "id", "") == "pb_baul_new_calder" and destino == V.PASADO
+                  and destino not in linea["perfiles"] and "fl_titanic" in p.modelos)
+        self.pendiente = {"linea": linea["id"], "origen": origen, "destino": destino, "viaje": viaje, "diario": diario,
             "alma": alma, "doble": doble, "jugador": jugador, "cuerpo_id": cuerpo["id"]}
         return True
 
@@ -108,6 +119,8 @@ class Historica(Subsistema):
             F.aplicar_casa(self)
             if cambio.get("viaje") is not None:
                 VT.llegar(p, cambio["viaje"])
+            if cambio.get("diario") and not E.observador(p):
+                travesia_1912.comenzar(p)
             V.guardar_actual(p)
         finally:
             if (not aplicado and p.app.partida is p and p.j is jugador
@@ -158,6 +171,8 @@ class Historica(Subsistema):
     def actualizar(self, dt):
         p = self.p
         if self.cambiando or not E.local(p):
+            return
+        if dt > 0 and p.mundo.id == "new_calder" and travesia_1912.abrir(p):
             return
         if self.completada():
             p.sis.espiritu.desbloquear_1929()

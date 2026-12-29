@@ -194,6 +194,8 @@ def app():
     def sin_red(url):                    # en las pruebas no se descarga nada: la ronda en inglés entraba en «instalar el modelo local» y bajaba gigas
         raise OSError("sin red en las pruebas")
     a.ia_abrir = sin_red
+    # Las pruebas de conducción directa esperan F sin elegir asiento. Las de pasaje usan el valor de fábrica.
+    a.cfg["interiores_transporte"] = False
     a.cfg["confirmar_robo"] = "no"       # la F roba sin preguntar, como antes de la 1.8.5: la pregunta la prueba test_185_novatos
     a.cfg["contrato_boda"] = "no"        # las bodas de las pruebas, sin el contrato prematrimonial al azar (1.8.6): lo prueba test_187_contrato_boda
     yield a

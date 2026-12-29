@@ -66,6 +66,18 @@ SERIE = (
     _modelo("fl_ria", es("Crucero costero Ría"),
             es("Embarcación de recreo de dos cascos, con buena autonomía para explorar la costa."),
             "motor_barco", 1.09, 20, 4.5, 6, 235, 240, 51400, 490000, barco=True),
+    _modelo("fl_titanic", "RMS Titanic",
+            es("Trasatlántico histórico. Recorre los camarotes y responde a la alerta de hielo con L."),
+            "motor_barco", .61, 13, 1.2, 2.7, 1300, 1850, 410000, 170000000, barco=True),
+    _modelo("fl_olympic", "RMS Olympic",
+            es("Trasatlántico histórico con piscina y restaurante. Necesita espacio para frenar."),
+            "motor_barco", .65, 14, 1.4, 2.9, 1370, 1920, 395000, 155000000, barco=True),
+    _modelo("fl_concorde", "Concorde",
+            es("Avión supersónico histórico. Requiere pista y responde rápido al acelerador."),
+            "motor_avioneta", 1.3, 174, 14, 12, 196, 780, 465000, 78000000, vuela=True),
+    _modelo("fl_comet", "De Havilland Comet",
+            es("Reactor de pasajeros histórico con cabina y servicio a bordo."),
+            "motor_avioneta", .95, 104, 10, 9, 212, 810, 226000, 4300000, vuela=True),
     _modelo("fl_mirlo", es("Helicóptero Mirlo"),
             es("Helicóptero civil que asciende deprisa y puede usar helipuertos. También lo emplea la prensa."),
             "motor_helicoptero", .91, 52, 8.5, 11, 170, 340, 145000, 880000, vuela=True),
@@ -78,6 +90,8 @@ SERIE = (
 )
 
 VUELO = {
+    "fl_concorde": dict(crucero=620, alt_crucero=2680, techo=3600, autonomia=1060, ascenso=25, pista=True),
+    "fl_comet": dict(crucero=360, alt_crucero=2080, techo=3200, autonomia=920, ascenso=19, pista=True),
     "fl_mirlo": dict(crucero=190, alt_crucero=560, techo=1190, autonomia=315, ascenso=15, pista=False),
     "fl_nacar": dict(crucero=305, alt_crucero=1840, techo=3000, autonomia=890, ascenso=17, pista=True),
     "fl_azahar": dict(crucero=225, alt_crucero=1520, techo=2550, autonomia=710, ascenso=11, pista=True),

@@ -145,6 +145,8 @@ class InterioresFisicos(Subsistema):
         return True
 
     def paso(self, s, dt):
+        if getattr(s, "a_bordo", False):
+            return s.paso_pasaje(dt)
         self.visitas.paso(s, dt)
         if s.plano is None or dt <= 0:
             return
