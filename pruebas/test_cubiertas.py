@@ -278,3 +278,68 @@ def test_f_en_travesia_no_consume_llegada_y_reanuda_el_mismo_paso(robot):
     s.actualizar(.05)
     robot.tecla(pygame.K_f)
     assert p.app.pila[-1] is c and c.t == antes
+
+
+@pytest.mark.parametrize("modelo", ["fs_pzl_p11c", "fl_titanic", "fl_olympic", "fl_concorde", "fl_comet"])
+def test_marcha_desde_el_puesto_de_mando(robot, modelo):
+    """La opción Conducir debe devolver los mandos al juego, incluso con las cubiertas activas."""
+    import math
+    p = robot.nueva_partida()
+    p.cfg["sucesos"] = False
+    if p.modelos[modelo].get("barco"):
+        mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+        p.cambiar_mapa(mar.id, mar.ancho / 2, mar.alto / 2 + 100)
+        x, y = p.pos()
+        d = 0
+    else:
+        taller = next(l for l in p.mundo.lugares.values() if l.tipo == "taller")
+        x, y, d = p.mundo.plaza_junto_a(taller)
+    p.vehiculos.clear()
+    p.j.x, p.j.y = x, y
+    v = p.crear_vehiculo(modelo, x, y, d, None)
+    v.cerrado = False
+    robot.tecla(pygame.K_f)
+    elegir(robot, "Conducir")
+    robot.frames(3)
+    assert p.j.veh is v and v.canal is not None
+    x0, y0 = v.x, v.y
+    robot.frames(75, mantener=(pygame.K_UP,))
+    assert p.app.pila[-1] is p
+    assert math.hypot(v.x - x0, v.y - y0) > 1 or abs(v.vel) > .5
+
+
+def test_elegir_conducir_entrega_el_mando_en_toda_la_flota(robot):
+    """Aísla los 75 pasos del volante de los sucesos y menús aleatorios de una partida larga."""
+    import math
+    p = robot.nueva_partida()
+    p.cfg["sucesos"] = False
+    mar = next(m for m in p.mapas.values() if m.tipo == "mar")
+    taller = next(l for l in p.mundo.lugares.values() if l.tipo == "taller")
+    usados = set()
+    for mo in sorted(p.modelos.values(), key=lambda m: bool(m.get("barco"))):
+        ident = mo["id"]
+        if mo.get("barco"):
+            x, y, d = mar.ancho / 2, mar.alto / 2 + 100, 0
+            if p.mundo.id != mar.id:
+                p.cambiar_mapa(mar.id, x, y)
+        else:
+            x, y, d = p.mundo.plaza_junto_a(taller)
+        p.vehiculos.clear()
+        p.j.x, p.j.y = x, y
+        v = p.crear_vehiculo(ident, x, y, d, None)
+        v.cerrado = False
+        robot.tecla(pygame.K_f)
+        elegir(robot, "Conducir")
+        assert p.j.veh is v and p.app.pila[-1] is p and v.canal is not None, ident
+        p.app.teclas.add(pygame.K_UP)
+        try:
+            for _ in range(75):
+                p.conducir(1 / 30)
+        finally:
+            p.app.teclas.discard(pygame.K_UP)
+        assert math.hypot(v.x - x, v.y - y) > 1 or abs(v.vel) > .5, ident
+        v.vel = 0.
+        p.salir_vehiculo(forzado=True)
+        p.quitar_vehiculo(v)
+        usados.add(ident)
+    assert usados == set(p.modelos) and "fs_pzl_p11c" in usados

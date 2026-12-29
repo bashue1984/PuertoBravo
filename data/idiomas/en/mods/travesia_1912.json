@@ -16,6 +16,8 @@
     "Recorrer el Titanic": "Explore the Titanic",
     "Usa L para visitar las salas o responder a la alerta de hielo. F vuelve al diario.": "Press L to visit the rooms or respond to the ice warning. F returns to the diary.",
     "Continuar en 1929": "Continue in 1929",
-    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "End the voyage at your current rank. Escape also takes you to 1929."
+    "Termina la travesía con tu cargo actual. Escape también pasa a 1929.": "End the voyage at your current rank. Escape also takes you to 1929.",
+    "Aún no tienes litera. Pulsa F para volver al diario y elige Trabajar en cubierta.": "You haven’t earned a berth yet. Press F to return to the diary and choose Work on deck.",
+    "primera oficial": "first officer"
   }
 }

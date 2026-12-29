@@ -159,10 +159,13 @@ def test_edificio_desde_intro_movil_y_entrada_directa_exige_aterrizar(robot):
     p.j.x, p.j.y = tienda.x, tienda.y
     robot.tecla(pygame.K_RETURN)
     assert isinstance(p.app.pila[-1], Menu) and p.interior
-    _elegir(robot, "Combatir dentro del edificio")
+    _elegir(robot, "Paseo libre dentro del edificio")
     assert isinstance(p.app.pila[-1], CI.Escena)
     robot.frames(2, dt=.05)
-    robot.tecla(pygame.K_ESCAPE)
+    # En un local con plano, Intro en la puerta sale y Escape abre la lista de puntos.
+    sala = p.app.pila[-1]
+    assert sala.xy == sala.plano.entrada
+    robot.tecla(pygame.K_RETURN)
     _cerrar(robot)
     assert not p.interior and not MP.activo(p)
     guardado = json.loads(json.dumps(p.a_dict()))

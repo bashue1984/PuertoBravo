@@ -61,13 +61,17 @@ def abrir(p):
         if not vigente():
             return
         s = viaje[0] = pasaje.abrir(p, "crucero", tr("RMS Titanic, 1912"), vehiculo=barco, mando=d["mando"])
+        # Este barco solo pertenece al diario, nunca forma parte del tráfico de New Calder.
+        s.travesia_vigente = lambda: (viaje[0] is s and s.vehiculo is barco and menu in app.pila
+                                      and p.j is j and pendiente(p) is d)
+        s.litera_disponible = d["litera"]
         personal = s.estado["equipo"]
         if d["mando"]:
             s.conductor = personal["oficial"]
             s.posiciones[s.conductor] = (49., 60.)
             s.rondas.pop(s.conductor, None)
         elif s.conductor:
-            s.conductor.nombre = "Vidal"
+            s.identificar(s.conductor, "Vidal", "h", 64, tr("Capitán"))
         if s.salvamento and "fase" in d:
             e = s.salvamento
             e.salvado, e.finalizado, e.salud = d["salvado"], d["rescate_terminado"], d["salud_inicial"]

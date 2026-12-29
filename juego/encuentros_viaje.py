@@ -22,8 +22,11 @@ def _juntos(p, s, v, q):
             return False
         # J puede abrir la charla dentro del contexto temporal, L desde el exterior.
         dentro = s._contexto is not None
-        if not dentro and (p.mundo is not s.control.mundo or v and v not in p.vehiculos):
-            return False
+        if not dentro:
+            if p.mundo is not s.control.mundo:
+                return False
+            if v and v not in p.vehiculos and not (s.travesia_vigente and s.travesia_vigente()):
+                return False
         xy = (q.x, q.y) if dentro else s.posiciones.get(q)
         return q in s.gente and xy is not None and math.dist(p.pos() if dentro else s.xy, xy) <= 3.5
     return (v is not None and p.j.veh is v and v in p.vehiculos and not getattr(p, "_combate_interior", None)

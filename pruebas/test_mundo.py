@@ -603,7 +603,10 @@ def test_encargos_repetibles_sucesos_y_logros(robot):
             p.salir_vehiculo(forzado=True)
             p.quitar_vehiculo(v)
         p._fin_persecucion()
-    # sucesos callejeros
+    # Probar aquí los tres sucesos clásicos. Los de auxilio (test_apuros_bano)
+    # se resuelven con una conversación, no combatiendo ni recogiendo un maletín.
+    clasicos = {"atraco", "banda", "maletin"}
+    p.cfg["sucesos_apagados"] = [s["id"] for s in p.datos["sucesos"] if s["id"] not in clasicos]
     vistos = set()
     for _ in range(40):
         p.t_evento = 0.0

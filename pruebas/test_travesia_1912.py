@@ -2,7 +2,7 @@
 import pygame
 
 from juego import ciclo_vida as C, menus_lugares, vidas_epocas as V
-from pruebas.test_comunidades import elegir
+from pruebas.test_comunidades import elegir, fila
 from pruebas.test_historica import partida, fuente
 
 
@@ -104,3 +104,66 @@ def test_diario_en_casa_y_edad_con_inmortalidad(robot):
     assert "1912" in p.app.pila[-1].titulo
     elegir(robot, "Continuar en 1929")
     assert C.edad(p) == 18 and V.actual(p)["titanic"]["terminada"]
+
+
+def test_litera_solo_tras_ganarla_en_cubierta(robot):
+    p = partida(robot)
+    abrir(robot, p)
+    for entrar in (False, True):
+        if entrar:
+            elegir(robot, "Trabajar en cubierta")
+        elegir(robot, "Recorrer el Titanic")
+        p.j.sueno = 60
+        robot.tecla(pygame.K_l)
+        assert ("Trabajar en cubierta" in fila(p, "Camarotes").ayuda) == (not entrar)
+        elegir(robot, "Camarotes")
+        robot.tecla(pygame.K_RETURN)
+        assert p.j.sueno == (35 if entrar else 60)
+        robot.tecla(pygame.K_f)
+
+
+def test_j_conserva_identidades_y_oficios_del_relato(robot):
+    p = partida(robot)
+    abrir(robot, p)
+    elegir(robot, "Recorrer el Titanic")
+    s = p.app.pila[-1]
+    for clave, nombre, oficio in (("guia", "Vidal", "Capitán"), ("tecnica", "Lidia", "mecánica"),
+                                  ("musico", "Bruno", "músico"), ("oficial", "Inés", "primera oficial")):
+        q = s.estado["equipo"][clave]
+        s.xy = s.posiciones[q]
+        robot.tecla(pygame.K_j)
+        assert p.app.pila[-1] is not s and q.ficha["presentado"]
+        assert q.nombre == q.ficha["nombre"] == nombre and q.ficha["oficio"] == oficio
+        assert q.ficha["edad"] >= 18
+        p.app.cerrar()
+    q.ficha["confianza"] = 68
+    robot.tecla(pygame.K_f)
+    elegir(robot, "Recorrer el Titanic")
+    assert p.app.pila[-1].estado["equipo"]["oficial"] is q and q.ficha["confianza"] == 68
+
+
+def test_encuentro_solo_en_el_barco_del_diario_vigente(robot):
+    from pruebas.test_180_noches import _adultos
+    with _adultos(robot, atraccion="todos", mundo_se_abre=False, vida_realista=False) as p:
+        p.app.pila[:] = [p]
+        abrir(robot, p)
+        elegir(robot, "Recorrer el Titanic")
+        s = p.app.pila[-1]
+        assert s.vehiculo not in p.vehiculos
+        q = s.estado["equipo"]["tecnica"]
+        s.xy = s.posiciones[q]
+        q.ficha.update(confianza=90, interes=True, disponible=True, le_atraen="hm")
+        p.j.intimos["preservativos"] = 1
+        robot.tecla(pygame.K_l)
+        elegir(robot, "Proponer un encuentro a bordo con Lidia")
+        d = V.actual(p)["titanic"]
+        d["terminada"] = True
+        elegir(robot, "Aceptar la invitación")
+        assert p.j.intimos["preservativos"] == 1
+        p.app.cerrar()
+        d["terminada"] = False
+        s.xy = s.posiciones[q]
+        robot.tecla(pygame.K_j)
+        elegir(robot, "Proponer un encuentro a bordo con Lidia")
+        elegir(robot, "Aceptar la invitación")
+        assert p.j.intimos["preservativos"] == 0 and s.vehiculo not in p.vehiculos
