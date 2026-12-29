@@ -1,4 +1,5 @@
-# Puerto Bravo community edition 1.8.10.9 for Windows
+# PuertoBravo cheats 1.8.10.9
+
 
 Install the portable ZIP in a fresh folder or use the community updater. Back up your saves first. This release was tested with a copy of a prison save from 1.8.10.8.
 
@@ -25,3 +26,5 @@ New game in prison lets you plan childhood from birth and reach prison at 18 wit
 Store vehicles in your inventory, drive them again or lend them to a partner. Configure exit prompts and duplicate payments separately. Dock without leaving the boat. Look for alien distress calls and the Orbital Toilet. Business ownership now includes public transport sites, owner access and buyout offers.
 
 Created by Héctor J. Benítez Corredera. Community changes by bashue1984 with OpenAI Codex.
+
+Only the separately verified signed update channel advertises automatic updates. Publishing these manual packages alone does not activate that channel.
