@@ -2,6 +2,7 @@ plugins {
     id "com.android.application"
     id "com.chaquo.python"
 }
+def mediaLocal = providers.gradleProperty("mediaLocal").orNull == "true"
 def storeBuild = providers.gradleProperty("puertoStore").orNull == "true"
 android {
     namespace "org.puertobravo.mobile"
@@ -10,13 +11,13 @@ android {
         applicationId "org.puertobravo.mobile.preview2"
         minSdk 26
         targetSdk (storeBuild ? 36 : 35)
-        versionCode 4
-        versionName "0.4-preview"
+        versionCode 5
+        versionName "0.5-preview"
         ndk {
             abiFilters "arm64-v8a", "x86_64"
         }
     }
-    sourceSets.main.assets.srcDir("../generated/assets")
+    sourceSets.main.assets.srcDir(mediaLocal ? "../generated/licencias" : "../generated/assets")
     androidResources {
         noCompress += ["ogg"]
     }
@@ -32,7 +33,7 @@ android {
         preview {
             initWith release
             applicationIdSuffix ""
-            signingConfig signingConfigs.debug
+            signingConfig (mediaLocal ? null : signingConfigs.debug)
             debuggable false
             minifyEnabled false
         }
@@ -51,6 +52,9 @@ chaquopy {
 }
 tasks.named('preBuild').configure {
     doFirst {
+        if (mediaLocal && (storeBuild || !file('../generated/python/data/medios.json').exists())) {
+            throw new GradleException("Run python android/medios.py for the local APK first")
+        }
         if (!file('../generated/python/juego/mundo.py').exists() ||
                 !file('../generated/assets/LICENSE.txt').exists()) {
             throw new GradleException("Run python android/preparar.py first")

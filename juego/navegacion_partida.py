@@ -2,7 +2,7 @@
 import math
 
 from . import traje_sigilo_estado as TS
-from . import mundo as M, seleccion_robo, epocas
+from . import mundo as M, seleccion_robo, epocas, mision_al_entrar
 from .entidades import Objeto, Persona, Vehiculo
 from .i18n import tr, polaco as _pl
 
@@ -194,10 +194,9 @@ def elegir_mision_aqui(self, l, ms):
     ops.append(Opcion(tr('Entrar en {nombre} sin empezar ninguna').format(nombre=l.nombre), entrar, ayuda=tr("Abre el menú del sitio, como cualquier otro día.")))
 
     def entrar_callado():
-        __import__("juego.mision_al_entrar", fromlist=["x"]).callar_hoy(self, l)
+        mision_al_entrar.callar_hoy(self, l, ms)
         entrar()
-    ops.append(Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado,
-                      ayuda=tr("Entras, y hasta medianoche Intro en este sitio entra sin preguntar. Las misiones siguen en el móvil, en Misiones: si marcas una allí, empieza al llegar.")))
+    ops.append(Opcion(tr("Entrar y no volver a preguntar aquí hoy"), entrar_callado, ayuda=mision_al_entrar.ayuda_aplazar()))
     menu = Menu(app, tr('Aquí empiezan {n} misiones. ¿Cuál quieres hacer?').format(n=len(ms)), ops,
                 intro=tr("Si marcas una en el móvil, en Misiones, la próxima vez empieza esa sin preguntar."))
     app.abrir(menu)

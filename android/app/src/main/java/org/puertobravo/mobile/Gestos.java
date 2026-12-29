@@ -17,6 +17,11 @@ final class Gestos {
     private final PuertoBravo juego;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final int distancia, tolerancia;
+    private static final int POR_PAGINA = 3;
+    private final Rect visible = new Rect();
+    private final int[] posicion = new int[2];
+    private boolean explorando;
+    private Button bajoDedo;
     private final List<Button> base = new ArrayList<>(), modal = new ArrayList<>();
     private Button principal, dialogo;
     private View ventana;
@@ -42,10 +47,17 @@ final class Gestos {
         }
     }
 
+    private static void mostrarTodos(List<Button> lista) {
+        for (Button b : lista) b.setVisibility(View.VISIBLE);
+    }
+
     void pantalla(View raiz, View acciones, Button elegida) {
         if (!movimiento || !juego.puedeCaminar()) suspender();
         if (principal != null) principal.setSelected(false);
+        // Volver a recoger toda la lista, incluidas las páginas que no están a la vista.
+        mostrarTodos(base);
         base.clear();
+        juego.presentarControles();
         // Primero las elecciones de la partida, después la cruceta y los controles permanentes.
         recoger(acciones, base);
         List<Button> todos = new ArrayList<>();
@@ -59,6 +71,7 @@ final class Gestos {
         cancelar();
         if (principal != null) principal.setSelected(false);
         ventana = raiz;
+        mostrarTodos(modal);
         modal.clear();
         recoger(raiz, modal);
         dialogo = modal.isEmpty() ? null : modal.get(0);
@@ -81,6 +94,17 @@ final class Gestos {
     private void marcar() {
         Button b = actual();
         if (b == null) return;
+        if (juego.usaGestos()) {
+            List<Button> lista = botones();
+            int indice = lista.indexOf(b);
+            // Mantener tres opciones estables bajo el dedo hasta pasar de página.
+            int inicio = indice / POR_PAGINA * POR_PAGINA;
+            for (int i = 0; i < lista.size(); i++) {
+                Button opcion = lista.get(i);
+                opcion.setVisibility(i >= inicio && i < inicio + POR_PAGINA ? View.VISIBLE : View.GONE);
+            }
+            if (ventana == null) juego.indicador(indice, lista.size(), movimiento);
+        }
         b.setSelected(juego.usaGestos());
         if (b.isSelected()) b.post(() -> {
             if (b == actual() && b.isAttachedToWindow() && b.isSelected())
@@ -103,8 +127,12 @@ final class Gestos {
     private void avanzar(int paso) {
         List<Button> lista = botones();
         if (lista.isEmpty()) return;
+        elegir(Math.floorMod(lista.indexOf(actual())+paso, lista.size()));
+    }
+
+    private void elegir(int i) {
+        List<Button> lista = botones();
         Button b = actual();
-        int i = Math.floorMod(lista.indexOf(b)+paso, lista.size());
         if (b != null) b.setSelected(false);
         if (ventana == null) principal = lista.get(i);
         else dialogo = lista.get(i);
@@ -116,16 +144,36 @@ final class Gestos {
         foco();
     }
 
+    private void explorar(MotionEvent e) {
+        // Los cuadros de diálogo tienen su propio origen de ventana. Usar coordenadas de pantalla.
+        List<Button> lista = botones();
+        for (int i = 0; i < lista.size(); i++) {
+            Button b = lista.get(i);
+            if (!b.isShown() || !b.getLocalVisibleRect(visible)) continue;
+            b.getLocationOnScreen(posicion);
+            if (visible.contains((int)e.getRawX()-posicion[0], (int)e.getRawY()-posicion[1])) {
+                if (b != bajoDedo) {
+                    bajoDedo = b;
+                    if (b == actual()) foco();
+                    else elegir(i);
+                }
+                return;
+            }
+        }
+        bajoDedo = null;
+    }
+
     void alternarMovimiento() {
         cancelar();
         movimiento = !movimiento && juego.puedeCaminar();
+        juego.indicador(base.indexOf(principal), base.size(), movimiento);
         juego.leerControl(movimiento
             ? "Movement. Swipe in a direction to move. Swipe and hold to keep moving. Double tap for controls."
             : "Controls. " + etiqueta());
     }
 
     private void mantener() {
-        if (!recibido || deslizado) return;
+        if (!recibido || deslizado || explorando) return;
         sostenido = true;
         if (ventana == null && juego.enPortada()) juego.cambiarToque();
         else if (ventana == null && juego.puedeCaminar()) alternarMovimiento();
@@ -143,6 +191,8 @@ final class Gestos {
         ui.removeCallbacks(mantener);
         if (sostenido && rumbo != null) juego.finPaso(rumbo);
         sostenido = false;
+        explorando = false;
+        bajoDedo = null;
         rumbo = null;
         recibido = false;
     }
@@ -154,7 +204,10 @@ final class Gestos {
 
     void suspender() {
         cancelar();
-        movimiento = false;
+        if (movimiento) {
+            movimiento = false;
+            juego.indicador(base.indexOf(principal), base.size(), false);
+        }
     }
 
     private void toque(long t) {
@@ -190,6 +243,17 @@ final class Gestos {
             float dx = e.getX()-x, dy = e.getY()-y;
             float largo = Math.max(Math.abs(dx), Math.abs(dy));
             if (largo > tolerancia) ui.removeCallbacks(mantener);
+            // Un barrido rápido siempre navega. Un arrastre pausado explora, sin activar al levantar.
+            if (!movimiento && !sostenido && !deslizado && tipo == MotionEvent.ACTION_MOVE &&
+                    largo > tolerancia && e.getEventTime()-e.getDownTime() >= 230) {
+                explorando = true;
+                anterior = -1;
+            }
+            if (explorando) {
+                if (tipo == MotionEvent.ACTION_UP) soltar();
+                else explorar(e);
+                return true;
+            }
             if (!deslizado && largo >= distancia && !sostenido) {
                 deslizado = true;
                 anterior = -1;

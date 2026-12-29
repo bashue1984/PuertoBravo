@@ -15,6 +15,7 @@ import android.speech.tts.Voice;
 import android.util.Log;
 import android.util.SparseArray;
 
+import org.json.JSONObject;
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileInputStream;
@@ -72,6 +73,26 @@ public final class Sonido {
     private volatile boolean cerrado;
 
     private final SoundPool sonidos;
+    private final Canales largos;
+    private String subtitulo = "";
+    private boolean escuchaCorta;
+
+    public void entorno(JSONObject vista) {
+        if (cerrado || pausa) return;
+        if (vista.optBoolean("grabada")) {
+            callar();
+            subtitulo = vista.optString("texto");
+        } else if (vista.has("opciones")) {
+            subtitulo = "";
+        }
+        largos.actualizar(vista.optJSONArray("entorno"));
+    }
+
+    public void detenerJuego() {
+        subtitulo = "";
+        if (!cerrado) largos.detener();
+    }
+
     private final AssetManager recursos;
     private final ExecutorService generador = Executors.newSingleThreadExecutor(
         tarea -> new Thread(tarea, "PuertoBravo-audio"));
@@ -85,6 +106,9 @@ public final class Sonido {
         this.sinVoz = sinVoz;
         Context contexto = activity.getApplicationContext();
         recursos = contexto.getAssets();
+        largos = new Canales(recursos, () -> principal.post(() -> {
+            if (!subtitulo.isEmpty()) decir(subtitulo, true);
+        }));
         sonidos = new SoundPool.Builder().setMaxStreams(CANALES)
             .setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -193,7 +217,8 @@ public final class Sonido {
 
     private void cargarOriginal(String nombre) {
         if (cerrado) return;
-        String ruta = "sonidos/" + nombre.substring(3) + ".ogg";
+        String ruta = nombre.startsWith("pb/media/") ? nombre.substring(3)
+                : "sonidos/" + nombre.substring(3) + ".ogg";
         try (AssetFileDescriptor f = recursos.openFd(ruta)) {
             cargar(nombre, f.getFileDescriptor(), f.getStartOffset(), f.getLength());
         } catch (IOException e) {
@@ -246,9 +271,15 @@ public final class Sonido {
                 || !Float.isFinite(balance) || !Float.isFinite(velocidad)) return;
         Integer id;
         if (nombre.startsWith("pb/")) {
-            Matcher coincidencia = ORIGINAL.matcher(nombre);
-            if (!coincidencia.matches()) return;
-            String clave = "pb/" + coincidencia.group(1);
+            String clave;
+            if (nombre.startsWith("pb/media/")) {
+                if (!Canales.valida(nombre.substring(3))) return;
+                clave = nombre;
+            } else {
+                Matcher coincidencia = ORIGINAL.matcher(nombre);
+                if (!coincidencia.matches()) return;
+                clave = "pb/" + coincidencia.group(1);
+            }
             id = originales.get(clave);
             if (id == null && !pedidos.contains(clave)) {
                 if (pedidos.size() >= MAX_CARGAS) return;
@@ -277,12 +308,17 @@ public final class Sonido {
         float nivel = Math.min(1, volumen);
         float izquierda = nivel * (float) Math.cos(angulo);
         float derecha = nivel * (float) Math.sin(angulo);
-        sonidos.play(id, izquierda, derecha, 1, 0, Math.max(0.5f, Math.min(2, velocidad)));
+        int canal = sonidos.play(id, izquierda, derecha, 1, 0, Math.max(0.5f, Math.min(2, velocidad)));
+        if (canal != 0 && !escuchaCorta) {
+            escuchaCorta = true;
+            Log.i(TAG, "SoundPool playback started");
+        }
     }
 
     public void pausar() {
         if (cerrado) return;
         pausa = true;
+        detenerJuego();
         mensajes.clear();
         pendientes.clear();
         if (lista) voz.stop();
@@ -298,6 +334,7 @@ public final class Sonido {
         if (cerrado) return;
         pausar();
         cerrado = true;
+        largos.cerrar();
         lista = false;
         generador.shutdownNow();
         if (voz != null) voz.shutdown();

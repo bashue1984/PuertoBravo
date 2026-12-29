@@ -9,7 +9,7 @@ combate.py, las noticias se suman a las de la radio (extras2.py) y del informati
 la guerra de barrio es la de guerra.py. Los números y las frases están en trucos.json (ajustes_trucos).
 """
 from .i18n import tr
-from . import negocio_legalidad as NL
+from . import negocio_legalidad as NL, mejoras_automaticas
 import math
 import random
 
@@ -121,8 +121,7 @@ def paso_jugador_parado(p):
 
 def dia(p):
     _plazos(p)
-    if p.truco("mejoras_automaticas"):
-        _mejoras(p)
+    mejoras_automaticas.actualizar(p, forzar=True)
     if p.truco("personal_automatico"):
         _personal(p)
     if p.truco("vida_personajes") or p.truco("negocios_personajes"):
@@ -523,7 +522,7 @@ def opciones_negocio(p, l, Opcion, cerrar):
 
 
 def deuda_total(p):
-    return sum(int(_num(v, 0)) for v in ((getattr(p.j, "trucos", None) or {}).get("deudas") or {}).values())
+    return mejoras_automaticas.deuda_total(p)
 
 
 def _plazos(p):
@@ -563,20 +562,6 @@ def _personal(p):
             e["emp"] = tope
     if n:
         p.decir(tr("Contratas solo a {n} personas para tus negocios.").format(n=n))
-
-
-def _mejoras(p):
-    for l in _negocios(p):
-        e = p.hon_emp(l)
-        m = p.hon_mejora(int(e["nivel"]) + 1)
-        if not m or p.hon_mejora_motivo(l):
-            continue
-        coste = p.hon_mejora_coste(l, m)
-        if deuda_total(p) or p.j.dinero < coste:
-            continue
-        p.j.dinero -= coste
-        e["nivel"] = int(e["nivel"]) + 1
-        p.decir(tr("Con lo ganado, {nombre} sube al nivel {nivel}.").format(nombre=l.nombre, nivel=e["nivel"]))
 
 
 # ====================================================================== el mercado de segunda mano

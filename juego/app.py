@@ -5,7 +5,7 @@ import sys
 
 import pygame
 
-from . import NOMBRE, VERSION, rutas
+from . import NOMBRE, VERSION, rutas, mejoras_automaticas
 from . import menus_juego, mundo, opciones_dep, opciones_propias, packs, registro, sintesis, movimiento_modos, turno_tiempo
 from .audio import Mezclador
 from .config import Config
@@ -494,6 +494,7 @@ class App:
             turno_tiempo.actualizar_turno(self, dt)
             if self.partida is not None:
                 self.partida.red_paso(dt)          # los amigos conectados siguen oyéndote aunque tengas un menú abierto
+                mejoras_automaticas.actualizar(self.partida)
             self._musica(dt)
             if (getattr(self, "act_aviso", None) is not None or getattr(self, "comp_aviso", 0)
                     or getattr(self, "fuentes_pendientes", False)):

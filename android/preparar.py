@@ -1,6 +1,7 @@
 """Prepara en un directorio vacío los datos de serie, sin perfiles ni descargas."""
 from pathlib import Path
 import re
+import sys
 import shutil
 from preparar_mundo import preparar
 
@@ -67,4 +68,10 @@ if __name__ == "__main__":
     preparar(PY)
     ASSETS.mkdir()
     shutil.copyfile(BASE / "LICENSE", ASSETS / "LICENSE.txt")
-    efectos()
+    if "--media-local" in sys.argv:
+        licencias = SALIDA / "licencias"
+        licencias.mkdir()
+        shutil.copyfile(ASSETS / "LICENSE.txt", licencias / "LICENSE.txt")
+        shutil.copyfile(BASE / "data/datos/sonidos_frente/CREDITOS.md", licencias / "CREDITOS-frente.md")
+    else:
+        efectos()

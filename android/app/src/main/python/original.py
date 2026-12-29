@@ -28,6 +28,25 @@ _ACCESOS = (
 )
 
 
+def _interior(m):
+    """Ofrecer las acciones de la sala sin salir al mapa ni abrir un teclado."""
+    yield "return", "Interact"
+    if m.plano is not None:
+        yield "l", "Indoor landmarks"
+    yield "j", "Talk"
+    yield "q", "Select target"
+    yield "tab", "Next radar target"
+    yield "i", "Inventory"
+    yield "m", "Phone"
+    yield "c", "Where am I?"
+    yield "v", "Status"
+    yield "0", "Holster or draw weapon"
+    yield ("space", "Attack") if m.control.vehiculo() is None else ("lctrl", "Fire from vehicle")
+    yield "f1", "Indoor help"
+    if m.plano is None:
+        yield "escape", "Return to building menu"
+
+
 def _monteferro(m):
     # Se usan las mismas teclas y permisos que con el teclado físico.
     en_modulo = m.ingreso is not None or m.visita is not None
@@ -56,8 +75,11 @@ class Original:
     def __init__(self, carpeta):
         self.sonidos = []
         self.app = crear(carpeta, self.sonidos, _ESCRITORIO)
-        from juego import menus, prision_prologo, cerraduras, ventanillas
+        from juego import menus, prision_prologo, cerraduras, ventanillas, combate_interiores, mejoras_automaticas
+        self.interior = combate_interiores.Escena
+        self.revisar_mejoras = mejoras_automaticas.actualizar
         self.menus = menus
+        self.medios = self.app.mez.biblioteca
         self.prision = prision_prologo.Escena
         self.cerradura = cerraduras.Intento
         self.ventanillas = ventanillas
@@ -101,6 +123,10 @@ class Original:
 
     def _entrada(self, m, clave):
         a = self.app
+        if clave == "audio":
+            if self.medios.fichas and (m is a.pila[0] or m is a.partida):
+                self.medios.menu(a)
+            return
         if clave.startswith("foco:"):
             self._elegir(m, clave)
             return
@@ -141,7 +167,7 @@ class Original:
             return
         if tipo != "pulsar" or k not in a.teclas:
             flecha = k in (CODIGO["left"], CODIGO["up"], CODIGO["right"], CODIGO["down"])
-            movimiento = flecha and (m is a.partida or isinstance(m, self.prision))
+            movimiento = flecha and (m is a.partida or isinstance(m, (self.prision, self.interior)))
             a.inyectar(k, mod, texto, soltar=tipo != "pulsar" and not movimiento)
             if movimiento and a.pila[-1] is m:
                 # Una pulsación táctil muy breve puede terminar entre dos fotogramas.
@@ -155,9 +181,13 @@ class Original:
             botones = list(self._menu(m))
             if isinstance(m, self.cerradura) and m.recinto is not None:
                 botones.append(["tecla:shift+h", "Surrender to guards"])
+            if self.medios.fichas and m is self.app.pila[0]:
+                botones.append(["audio", "Game audio"])
             return m.titulo, botones
         if isinstance(m, self.prision):
             return "Monteferro Prison", [["tecla:" + k, nombre] for k, nombre in _monteferro(m)]
+        if isinstance(m, self.interior):
+            return m.l.nombre, [["tecla:" + k, nombre] for k, nombre in _interior(m)]
         if isinstance(m, self.menus.Dialogo):
             return "Story", [["aceptar", "Next line"], ["repetir", "Repeat line"], ["atras", "Skip scene"]]
         if isinstance(m, self.menus.EntradaTexto):
@@ -168,6 +198,10 @@ class Original:
                 botones.append(["tecla:" + k, nombre])
                 if k == "j" and self.ventanillas.tiene(m):
                     botones.append(["tecla:shift+p", "Vehicle windows"])
+            botones.append(["tecla:lctrl", "Fire from vehicle"] if m.j.veh else ["tecla:space", "Attack"])
+            botones.append(["tecla:0", "Holster or draw weapon"])
+            if self.medios.fichas:
+                botones.append(["audio", "Game audio"])
             return "Puerto Bravo", botones
         return "Puerto Bravo", [["repetir", "Repeat"], ["tecla:space", "Space"]]
 
@@ -175,6 +209,7 @@ class Original:
         a = self.app
         antes = a.pila[-1]
         if clave == "pausa":
+            self.medios.anterior = None
             a.teclas.clear()
             a._saliendo_menus = False
             a.cfg.guardar()
@@ -191,15 +226,23 @@ class Original:
             a.cfg.guardar()
             return {"salir": True, "reloj": False}
         m = a.pila[-1]
+        # Android suspende los pulsos mientras el menú está abierto. Una operación de caja
+        # debe aplicar las mejoras antes de presentar de nuevo los importes, sin avanzar el reloj.
+        if (isinstance(m, self.menus.Menu) and a.partida and clave not in ("inicio", "tick", "repetir")
+                and not clave.startswith(("soltar:", "foco:"))):
+            self.revisar_mejoras(a.partida)
         if m is a.partida and m is not antes and not a.voz.registro:
             a.partida.donde(False)
+        entorno = self.medios.entorno(a, m)
         mensajes = a.voz.registro
         sonidos = self.sonidos[:12]
         self.sonidos.clear()
         # Evitar reconstruir el árbol de accesibilidad doce veces por segundo.
         # Cuando sólo suena un efecto se conserva el foco y el texto de la vista.
         if (clave == "tick" or clave.startswith(("soltar:", "foco:"))) and m is self.vista and not mensajes:
-            return {"sonidos": sonidos} if sonidos else {}
+            if sonidos:
+                entorno["sonidos"] = sonidos
+            return entorno
         titulo, opciones = self._pantalla(m)
         entrada = isinstance(m, self.menus.EntradaTexto)
         if entrada and m is not self.vista:
@@ -215,8 +258,12 @@ class Original:
         menu = isinstance(m, self.menus.Menu)
         datos = dict(titulo=titulo, texto=texto, opciones=opciones, sonidos=sonidos,
                      caminar=not (entrada or isinstance(m, self.menus.Dialogo)),
-                     calle=m is a.partida or isinstance(m, self.prision), escribir=entrada,
+                     calle=m is a.partida or isinstance(m, (self.prision, self.interior)), escribir=entrada,
                      reloj=isinstance(m, self.cerradura) or not (menu or entrada))
+        datos.update(entorno)
+        if (isinstance(m, self.menus.Dialogo) and getattr(m, "canal", None) and m.canal.activo
+                and self.medios.ajustes["dialogo"] and self.medios.fichas and clave != "repetir"):
+            datos["grabada"] = True
         if menu and m.opciones:
             datos["seleccion"] = f"fila:{self.serie}:{m.i}"
         if entrada:

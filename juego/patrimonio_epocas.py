@@ -444,8 +444,8 @@ def menu_inmueble(p, l):
                         ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")))
                 ops.extend([
                     Opcion(lambda: DN.resumen(p.hon_emp(l)), ayuda=DN.ayuda(e, PC.HON.entero("horario_ingreso"))),
-                    Opcion(tr("Mejorar el negocio"), hacer(p.hon_mejorar, l),
-                        ayuda=tr("Aplica el siguiente nivel nativo con su precio, títulos y prestigio requeridos.")),
+                    Opcion(tr("Mejorar el negocio"), DN.oferta_mejora(p, l, e, hacer(p.hon_mejorar, l)),
+                        ayuda=lambda: p.hon_mejora_motivo(l) or tr("Aplica el siguiente nivel nativo con su precio, títulos y prestigio requeridos.")),
                     Opcion(tr("Contratar personal"), hacer(p.hon_empleado, l, 1),
                         ayuda=tr("Añade un empleado dentro del límite nativo; conserva su sueldo y productividad.")),
                     Opcion(tr("Despedir personal"), hacer(p.hon_empleado, l, -1),
@@ -462,7 +462,7 @@ def menu_inmueble(p, l):
                         ayuda=tr("El antiguo propietario sigue contratado. Su sueldo nativo se descuenta de los ingresos; no puedes retirarlo mediante esta compra.")))
                 ops.extend([
                     Opcion(lambda: DN.resumen(LO.estado(p, l) or {}), ayuda=DN.ayuda(e, LO.AJ.entero("horario_ampliado"))),
-                    Opcion(tr("Mejorar el negocio"), hacer(LO.mejorar, p, l), ayuda=tr("Aplica la mejora nativa del local con su precio y límite.")),
+                    Opcion(tr("Mejorar el negocio"), DN.oferta_mejora(p, l, e, hacer(LO.mejorar, p, l), local=True), ayuda=tr("Aplica la mejora nativa del local con su precio y límite.")),
                     Opcion(tr("Contratar personal"), hacer(LO.empleado, p, l, 1), ayuda=tr("Contrata un empleado adicional y paga su sueldo nativo.")),
                     Opcion(tr("Despedir personal"), hacer(LO.empleado, p, l, -1), ayuda=tr("Retira un empleado adicional; el antiguo propietario sigue como encargado.")),
                     Opcion(tr("Cambiar precios"), hacer(LO.precios, p, l), ayuda=DN.resumen(e) if DN.MANUAL in e else tr("Alterna los precios nativos del local.")),

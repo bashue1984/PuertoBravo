@@ -8,6 +8,7 @@ import sys
 from types import SimpleNamespace
 
 import movil_entrada
+from movil_medios import Biblioteca
 
 
 def preparar(carpeta):
@@ -31,6 +32,7 @@ def preparar(carpeta):
             setattr(rutas, clave, str(datos / os.path.relpath(valor, anterior)))
     rutas.DATA = str(datos)
     movil_entrada.aplicar()
+    return Biblioteca(base / "medios.json", Path(carpeta) / "audio-movil.json")
 
 
 @contextmanager
@@ -57,7 +59,7 @@ def sin_dispositivos():
 
 
 def crear(carpeta, sonidos, ocultas):
-    preparar(carpeta)
+    biblioteca = preparar(carpeta)
     with sin_dispositivos():
         from juego import app, audio, audio_al, menus_actualizar, acustica, testamento_archivo
     from juego.config import Config
@@ -72,9 +74,12 @@ def crear(carpeta, sonidos, ocultas):
         def __init__(self):
             super().__init__(dispositivo=False)
             self.sincrono = True
+            self.biblioteca = biblioteca
 
         def sonar(self, nombre, vol=1., tono=1., bucle=False, xy=None, pan=0., ref=5., maxd=70.,
-                  cat="efectos", toma=None, reflejo=False, entrada=0.):
+                  cat="efectos", toma=None, reflejo=False, entrada=0., archivo=None):
+            if nombre.removesuffix("_interior").removesuffix("_lejos") in audio.SONIDOS_MUSICALES:
+                cat = "musica"
             c = audio.Canal()
             c.nombre, c.cat, c.xy, c.pan, c.vol = nombre, cat, xy, pan, vol
             c.rate = c.rate_obj = tono
@@ -86,14 +91,12 @@ def crear(carpeta, sonidos, ocultas):
             # El filtro de muestras sólo se aplica en el mezclador de escritorio.
             c.apag = ()
             self._calcular(c)
-            mayor = max(c.gl_obj, c.gr_obj)
-            if mayor > .001 and cat != "musica":
-                balance = 0. if self.mono else (c.gr_obj - c.gl_obj) / mayor
-                volumen = min(1., mayor * self.vols["maestro"])
-                if volumen > .001 and (not bucle or cat == "interfaz"):
-                    sonidos.append([nombre, volumen, balance, max(.5, min(2., tono))])
-            c.fin = True
-            return c
+            c.propio = self.es_propio(xy, bucle, cat, c.protegido)
+            c.callar_dentro = acustica.callar_dentro(nombre) if bucle else False
+            if entrada > 0:
+                c.fundido = 0.
+                c.fundir(entrada)
+            return biblioteca.enviar(self, c, sonidos, toma, archivo)
 
     class Juego(app.App):
         def abrir(self, pantalla):
@@ -125,6 +128,7 @@ def crear(carpeta, sonidos, ocultas):
                               voces_seguidas=False, musica_ambiente=False, ia_activa=False,
                               red_upnp=False, teclas={}, teclas_menus=False, cuadro_windows="no")
             super().aplicar_volumenes()
+            biblioteca.aplicar(self)
 
     # El constructor sin ventana es el del banco de pruebas del juego. Cambiar
     # sólo los puntos de inicio. Nada de generar música, buscar actualizaciones
@@ -142,7 +146,9 @@ def crear(carpeta, sonidos, ocultas):
     try:
         for obj, nombre, valor in cambios:
             setattr(obj, nombre, valor)
-        return Juego(pruebas=True)
+        juego = Juego(pruebas=True)
+        biblioteca.instalar(juego)
+        return juego
     finally:
         for obj, nombre, valor in anteriores:
             setattr(obj, nombre, valor)

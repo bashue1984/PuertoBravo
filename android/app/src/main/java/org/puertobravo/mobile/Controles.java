@@ -48,6 +48,13 @@ final class Controles {
         t.setLineSpacing(0,1.08f);
         return t;
     }
+    TextView pista() {
+        TextView t=texto("",15,SUAVE,false);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(8),dp(8),dp(8),dp(8));
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return t;
+    }
     Button boton(String s, int color, Runnable accion) {
         Button b = new Button(actividad);
         b.setId(View.generateViewId());

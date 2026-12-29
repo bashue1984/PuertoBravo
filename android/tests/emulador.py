@@ -66,7 +66,7 @@ def deslizar(nodos, bajar):
     return False
 
 
-def buscar(*frases, boton=None, segundos=25, gestos=False, foco=None):
+def buscar(*frases, boton=None, segundos=25, gestos=False, foco=None, compacto=False):
     """Busca en la jerarquía visible. No repite una pulsación si la respuesta tarda."""
     final = time.monotonic() + segundos
     abajo, limite, ultimo, visible = bool(boton), 0, None, ""
@@ -85,6 +85,11 @@ def buscar(*frases, boton=None, segundos=25, gestos=False, foco=None):
         if any(f in texto(n) for n in todos for f in FALLOS):
             raise RuntimeError("Android error dialog or app failure: " + visible[:460])
         if nodos and all(normal(f) in visible for f in frases) and (foco is None or seleccion == [normal(foco)]):
+            if compacto:
+                controles = [texto(n) for n in nodos if n.get("clickable") == "true" and n.get("enabled") == "true"
+                             and n.get("class") == "android.widget.Button"]
+                if not 1 <= len(controles) <= 3:
+                    raise AssertionError(f"Expected at most three gesture buttons. Visible: {controles}")
             if boton is None:
                 return
             for n in nodos:
@@ -147,7 +152,17 @@ def probar_gestos():
     def mantener():
         adb("shell", "input", "swipe", x, y, x, y, 1050)
 
-    # El primer gesto pasa al último control. Un toque aislado sólo repite.
+    # Una exploración lenta cambia de selección sin pulsar el botón. Un barrido rápido
+    # a la derecha desde Guided city walk daría otro resultado (Help and credits).
+    deslizar_dedo(1, 0)
+    px, py = buscar(boton="Play Puerto Bravo", foco="Guided city walk", gestos=True, compacto=True)
+    densidad = int(re.findall(r"(\d+)", adb("shell", "wm", "density"))[-1]) / 160
+    margen = round(25 * densidad)
+    adb("shell", "input", "swipe", px - margen, py, px + margen, py, 850)
+    buscar(foco="Play Puerto Bravo", compacto=True)
+    paso("Slow drag explores a visible control without activating it")
+
+    # Desde el primer control se pasa al último. Un toque aislado sólo repite.
     deslizar_dedo(-1, 0)
     buscar(foco="Help and credits")
     adb("shell", "input", "tap", x, y)
@@ -174,7 +189,7 @@ def probar_gestos():
     paso("Gesture walk moves west and east, exits movement and returns home")
 
     doble()
-    buscar("Main menu", foco="New game", segundos=90)
+    buscar("Main menu", foco="New game", segundos=90, compacto=True)
     deslizar_dedo(1, 0)
     buscar(foco="New game from birth")
     deslizar_dedo(-1, 0)
@@ -182,7 +197,7 @@ def probar_gestos():
     doble()
     buscar("Choose your character", gestos=True)
     deslizar_dedo(0, -1)
-    buscar("Quick actions", foco="Repeat message")
+    buscar("Quick actions", foco="Repeat message", compacto=True)
     deslizar_dedo(1, 0)
     buscar("Quick actions", foco="Keys")
     doble()
@@ -207,7 +222,7 @@ def probar_gestos():
     doble()
     for _ in range(10):
         deslizar_dedo(1, 0)
-    buscar(foco="Submit")
+    buscar(foco="Submit", compacto=True)
     doble()
     buscar(foco="First name: ab")
     paso("Spoken character wheel entered and submitted a name without the system keyboard")

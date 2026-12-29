@@ -808,7 +808,7 @@ class Viaje:
         p.j.carretera.km = float(p.j.carretera.km) + self.km
         self.v.vel = min(self.v.vel, 5.0)
         p.cambiar_mapa(mapa.id, x, y, d * 90.0, AJ.frase("frases_llegas", km=C.km_frase(self.km), destino=mapa.nombre, hora=p.hora_txt())
-                       + " " + tr('Vas hacia el {v} por {describir}.').format(v=M.NOMBRE_DIR[d], describir=mapa.describir(x, y)))
+                       + " " + tr('Vas hacia el {v} por {describir}.').format(v=M.NOMBRE_DIR[d], describir=mapa.describir(x, y)), salida=self.salida)
         p.sis.carretera.control_al_llegar()
 
     def parar_aqui(self):

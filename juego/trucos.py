@@ -42,7 +42,7 @@ from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil
 from . import combustible, baterias_truco
-from . import direccion_negocios as DN
+from . import direccion_negocios as DN, mejoras_automaticas
 from . import vehicle_conversion, seleccion_robo, epocas
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 from . import pacifismo, acompanantes_comunidad
@@ -364,6 +364,8 @@ class Trucos:
         return tr("{nombre}: puesto.").format(nombre=t["nombre"])
 
     def _truco_al_poner(self, ident):
+        if ident == "mejoras_automaticas":
+            mejoras_automaticas.actualizar(self, forzar=True)
         if ident == "sin_bano":
             self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":

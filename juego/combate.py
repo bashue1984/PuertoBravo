@@ -1504,6 +1504,8 @@ class Combate:
                     self.t_frase_enemigo = self.t
                     self.son("grito", xy=(p.x, p.y), vol=0.4, tono=p.tono)
                     self.decir(f"{p.nombre}: {random.choice(p.frases)}", canal="combate", prioridad="secundario")
+            if getattr(p, "_visita_local", None) and self.sis.interiores_fisicos.visitas.rodear(p, dt):
+                continue
             if p.tipo == "policia" and self.rendido:              # te has rendido: no dispara, viene a esposarte
                 if self.agente_detiene(p, d, dt):
                     return

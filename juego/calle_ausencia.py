@@ -1,8 +1,7 @@
 """La calle mientras pasan horas sin ti: dormir, esperar, comer o un rato largo en una casa, una oficina o cualquier sala.
 
-Con un menú abierto la calle está en pausa (Partida.actualizar no corre), y pasar horas de golpe (Partida.pasar_horas)
-no la mueve: al salir, quien te atacaba seguía ahí quieto, esperando para seguir, y la patrulla que acudía a la pelea
-seguía con la sirena en el mismo sitio. Al pasar horas (una o más, de serie):
+Con un menú abierto la calle está en pausa (Partida.actualizar no corre). Al pasar horas de golpe (Partida.pasar_horas)
+los modos «no» y «seguir» conservan a los perseguidores. Con la opción de serie, al pasar una hora o más:
 
 - se van los que te atacaban en la calle (bandas, matones, gente que se te ha encarado), salvo la policía, tu gente y tu
   perro, y los de una misión, una guerra, un golpe o un suceso (los que llevan su etiqueta), que siguen a lo suyo;
@@ -55,7 +54,7 @@ class CalleAusencia(Subsistema):
 
     def _al_pasar_horas(self, horas, dormir=False):
         modo = self.p.cfg["calle_ausencia"]
-        if modo != "no" and horas >= AJ("horas_min"):
+        if modo in ("acecho", "retirar") and horas >= AJ("horas_min"):
             self.retirar(acechar=modo == "acecho")
 
     def retirar(self, acechar=True):
@@ -115,9 +114,13 @@ class CalleAusencia(Subsistema):
 def opciones(lista_p):
     """La opción, en La calle: gente, policía y bandas (menus_opciones.py)."""
     return [lista_p("calle_ausencia", tr("Al pasar horas dentro, la calle sigue"),
-                    {"acecho": tr("sí, y quien te buscaba te espera fuera"), "retirar": tr("sí, y nadie te espera"), "no": tr("no, la calle sigue como la dejaste")},
+                    {"acecho": tr("sí, y quien te buscaba te espera fuera"), "retirar": tr("sí, y nadie te espera"),
+                     "no": tr("no, la calle sigue como la dejaste"), "seguir": tr("Los enemigos entran detrás de ti")},
                     tr("Qué pasa en la calle mientras duermes, esperas o pasas un buen rato dentro de una casa, una oficina o cualquier sala. Con «sí, y quien te buscaba "
                        "te espera fuera», que es lo de serie, se van los que te estaban atacando y las patrullas que acudían a la pelea, pero si alguien venía a por ti "
                        "de verdad (una represalia, un rival o el familiar de alguien a quien heriste) se queda junto a la puerta: al salir le oyes gritar y te da un "
                        "momento antes de atacar. Con «sí, y nadie te espera», se van todos. Con no, al salir todo sigue donde estaba. La policía que te busca, tu gente, "
-                       "tu perro y los enemigos de una misión, una guerra o un golpe no se van nunca. Cámbialo con las flechas izquierda y derecha."))]
+                       "tu perro y los enemigos de una misión, una guerra o un golpe no se van nunca. Cámbialo con las flechas izquierda y derecha.") + " " +
+                    tr("Con «Los enemigos entran detrás de ti», los enemigos y policías cercanos que te persiguen pueden seguirte por las puertas, incluso al volver a prisión, "
+                       "y por las salidas que conectan los mapas. Observar a distancia no revela dónde estás.") + " " +
+                    tr("Con cualquier opción, los peatones pueden entrar y salir por su cuenta. Con Vida realista, los adultos disponibles también pueden trabajar por turnos."))]

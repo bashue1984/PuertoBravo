@@ -47,6 +47,7 @@ class Historia(unittest.TestCase):
         self.assertTrue(self.vista["caminar"])
         self.assertTrue(self.vista["calle"])
         self.assertIn("Calle Mayor", self.vista["texto"])
+        self.assertIn(["tecla:space", "Attack"], self.vista["opciones"])
 
     def test_foco_hablado_sin_activar_y_seleccion_sincronizada(self):
         primera, segunda = self.vista["opciones"][:2]
@@ -215,6 +216,7 @@ class Historia(unittest.TestCase):
         otro.pasajeros = [chofer, viajera]
         seleccion_robo.anotar(p, viajera, "radar")
         self.ir("inicio")
+        self.assertIn(["tecla:lctrl", "Fire from vehicle"], self.vista["opciones"])
         self.assertIn("Shift+P", self.elegir("Talk")["texto"])
         self.elegir("Vehicle windows")
         self.assertTrue(ventanillas.bajadas(mio))
@@ -356,6 +358,120 @@ class Historia(unittest.TestCase):
         self.assertTrue(p.jus()["fugado"])
         self.assertEqual(0, p.j.objetos["ganzua"])
         self.assertFalse(p.jus_presos_modulo())
+
+    def _calle(self):
+        self.empezar()
+        p = self.original.app.partida
+        p.cfg["permitir_trucos"] = p.cfg["invulnerable"] = True
+        p.cfg["vida_realista"] = p.cfg["patrullas_calle"] = p.cfg["sucesos"] = False
+        p.cfg["movimiento"], p.cfg["horarios"] = "brujula", "nada"
+        p.t_evento = p.t_poblar = p.t_policia = 1e9
+        p.reloj = 720
+        p.personas, p.vehiculos, p.objetos = [], [], []
+        p.mision = p.trabajo = None
+        return p
+
+    def test_local_a_pie_y_persecucion(self):
+        p = self._calle()
+        from juego import combate_interiores, calle_ausencia
+        from juego.entidades import Persona
+        _, titulo, opciones, ayuda = calle_ausencia.opciones(lambda *args: args)[0]
+        self.assertEqual(opciones["seguir"], "Enemies enter after you")
+        self.assertIn("Realistic Life", ayuda)
+        p.cfg["calle_ausencia"] = "seguir"
+        l = p.lugares["tienda_paco"]
+        p.teletransportar(l.x, l.y)
+        q = Persona("enemigo", l.x, l.y)
+        q.hostil, q.estado, q.arma = True, "ataca", "pistola"
+        p.personas.append(q)
+        self.assertTrue(combate_interiores.abrir(p, l))
+        s = p.app.pila[-1]
+        self.ir("inicio")
+        self.assertTrue(self.vista["calle"])
+        self.assertIn(l.nombre, self.vista["titulo"])
+        self.elegir("Indoor landmarks")
+        self.assertEqual(self.vista["titulo"], "Indoor landmarks")
+        self.ir("atras")
+        self.assertIs(s, p.app.pila[-1])
+        antes = s.xy
+        self.ir("arriba")
+        self.assertNotEqual(s.xy, antes)
+        for _ in range(3):
+            self.ir("tick")
+        self.assertEqual(s.visitantes.count(q), 1)
+        self.elegir("Select target")
+        self.assertIs(s.objetivo, q)
+        self.elegir("Phone")
+        self.assertIn("Phone", self.vista["titulo"])
+        self.ir("atras")
+        self.assertIs(s, p.app.pila[-1])
+
+    def test_empleo_independiente_de_persecucion(self):
+        p = self._calle()
+        from juego import combate_interiores
+        from juego.entidades import Persona
+        p.cfg["vida_realista"], p.cfg["calle_ausencia"] = True, "no"
+        l = p.lugares["tienda_paco"]
+        p.teletransportar(l.x, l.y)
+        q = Persona("civil", l.x, l.y)
+        q.tr_bolsillo, q.dinero = {"dinero": 0, "objetos": []}, 0
+        p.personas.append(q)
+        self.assertTrue(combate_interiores.abrir(p, l))
+        s = p.app.pila[-1]
+        self.ir("inicio")
+        for _ in range(6):
+            self.ir("tick")
+        self.assertEqual(s.visitantes.count(q), 1)
+        p.reloj += 60
+        for _ in range(240):
+            self.ir("tick")
+            if q.dinero > 0:
+                break
+        self.assertGreater(q.dinero, 0)
+        self.assertEqual(q.dinero, q.tr_bolsillo["dinero"])
+        self.assertEqual(q.ciclo_vida["turno_peaton"]["oficio"], "reponedor")
+
+    def test_mision_aplazada_sin_teclado(self):
+        p = self._calle()
+        from juego import menus_juego
+        l = p.lugares["periodico"]
+        p.cfg["mision_al_entrar"] = "preguntar"
+        p.teletransportar(l.x, l.y)
+        m = dict(id="prueba", titulo="City courier", lugar=l.id, resumen="Visit the bank.",
+                 pasos=[{"tipo": "ir", "lugar": "banco", "texto": "Go to the bank."}])
+        with patch.object(p, "misiones_disponibles", return_value=[m]), patch.object(menus_juego, "lugar") as entrar:
+            self.ir("aceptar")
+            self.elegir("Go in and don't ask")
+            entrar.assert_called_once_with(p, l)
+            self.assertIsNone(p.mision)
+            self.elegir("Phone")
+            self.elegir("Available missions")
+            self.elegir("Postponed: City courier")
+            self.assertIs(p.mision["def"], m)
+            self.assertIs(p.app.pila[-1], p)
+
+    def test_mejora_automaticamente_en_menu_sin_reloj(self):
+        p = self._calle()
+        from juego.menus import Menu, Opcion
+        l = p.lugares["mf_ferreteria"]
+        p.j.propiedades, p.j.empresa = [l.id], {}
+        p.j.ciudadania, p.j.dinero, p.j.cajas = 100, 0, {}
+        p.truco_alternar("mejoras_automaticas")
+        self.assertTrue(p.truco("mejoras_automaticas"))
+        coste = p.hon_mejora_coste(l, p.hon_mejora(2))
+
+        def cobrar():
+            p.j.dinero = coste - 10
+            p.j.cajas[l.id] = 10
+
+        p.app.abrir(Menu(p.app, "Shop", [Opcion("Accept payment", cobrar)]))
+        self.ir("inicio")
+        self.assertFalse(self.vista["reloj"])
+        reloj = p.reloj
+        self.elegir("Accept payment")
+        self.assertEqual(p.hon_emp(l)["nivel"], 2)
+        self.assertEqual((p.j.dinero, p.j.cajas[l.id]), (0, 0))
+        self.assertEqual(p.reloj, reloj)
 
     def test_primer_destino_de_la_historia(self):
         self.empezar("As male")

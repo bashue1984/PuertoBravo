@@ -28,7 +28,8 @@ public final class PuertoBravo extends Activity {
     private Controles c;
     private Sonido sonido;
     private AccessibilityManager lector;
-    private LinearLayout raiz, zona, acciones, cruceta;
+    private LinearLayout raiz, zona, acciones, cruceta, barra, pie;
+    private TextView pistaGestos;
     private ScrollView pagina;
     private TextView titulo, mensaje;
     private EditText entrada;
@@ -47,8 +48,27 @@ public final class PuertoBravo extends Activity {
     boolean enPortada(){return modo.isEmpty();}
     boolean usaGestos(){return !directo && !explora();}
     boolean puedeCaminar(){return !enPortada() && !inicializando && caminar && !panel;}
+    // Solo el toque directo y el lector de pantalla requieren la cruceta y las dos barras.
+    void presentarControles(){
+        if(enPortada())return;
+        int visibilidad=usaGestos()?View.GONE:View.VISIBLE;
+        barra.setVisibility(visibilidad);
+        pie.setVisibility(visibilidad);
+        cruceta.setVisibility(visibilidad);
+        pistaGestos.setVisibility(usaGestos()?View.VISIBLE:View.GONE);
+    }
+    void indicador(int indice,int cantidad,boolean movimiento){
+        if(enPortada() || !usaGestos() || pistaGestos==null)return;
+        if(movimiento){
+            pistaGestos.setText("Movement  ·  Swipe to move. Double tap for controls.");
+            return;
+        }
+        String numero=cantidad>0?(indice+1)+" of "+cantidad+"  ·  ":"";
+        pistaGestos.setText(numero+"Swipe left or right. Double tap to choose. Swipe up for actions, down for back."+
+            (caminar?" Hold still for movement.":""));
+    }
     private String ayudaGestos(){
-        return "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat the control. " +
+        return "Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose. " +
             "Swipe up for quick actions and down to go back. On the street, hold still for movement. " +
             "On the home screen, hold still for direct touch.";
     }
@@ -56,7 +76,7 @@ public final class PuertoBravo extends Activity {
         if(explora())return "Use your screen reader to select controls.";
         if(directo)return "Direct touch. Hold anywhere on this home screen for spoken gestures.";
         return "Play Puerto Bravo selected. Swipe right or left. Double tap anywhere to choose. " +
-            "Swipe up for quick actions. Hold for direct touch.";
+            "Swipe up for quick actions. Drag slowly to explore. Hold still for direct touch.";
     }
     private void sinVoz(){
         falloVoz=true;
@@ -75,7 +95,7 @@ public final class PuertoBravo extends Activity {
     void cambiarToque(){
         if(explora() || !enPortada())return;
         directo=!directo;
-        getPreferences(MODE_PRIVATE).edit().putBoolean("directo",directo).apply();
+        getPreferences(MODE_PRIVATE).edit().putBoolean("directo5",directo).apply();
         cambiarRuta();
     }
     private void cambiarRuta(){
@@ -88,7 +108,7 @@ public final class PuertoBravo extends Activity {
         }
         if(enPortada()){
             actualizarGuia();
-            ultimo="Puerto Bravo. Android preview three. "+indicaciones();
+            ultimo="Puerto Bravo. Android preview five. "+indicaciones();
         }
         gestos.pantalla(raiz,enPortada()?null:acciones,null);
         if(ventana!=null && ventana.isShowing())gestos.abrir(ventana.getWindow().getDecorView());
@@ -209,7 +229,8 @@ public final class PuertoBravo extends Activity {
         super.onCreate(guardado);
         lector=(AccessibilityManager)getSystemService(ACCESSIBILITY_SERVICE);
         c=new Controles(this);
-        directo=getPreferences(MODE_PRIVATE).getBoolean("directo",false);
+        // Una selección de toque directo en las vistas previas antiguas no debe silenciar los gestos al actualizar.
+        directo=getPreferences(MODE_PRIVATE).getBoolean("directo5",false);
         gestos=new Gestos(this,c);
         sonido=new Sonido(this,this::sinVoz);
         raiz=c.caja(false);
@@ -243,13 +264,16 @@ public final class PuertoBravo extends Activity {
         soltar();
         if(modo.equals("original")) enviar("pausa");
         generacion++;
+        sonido.detenerJuego();
         acciones=null; caminar=false;
+        barra=pie=cruceta=null;
+        pistaGestos=null;
         modo=""; reloj=false; pantalla=""; panel=false; inicializando=false;
         pendiente=false; enCurso=0; firma=""; vista=null; entrada=null;
         ui.removeCallbacks(pulso);
         raiz.removeAllViews();
         nuevaPagina();
-        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 4",13,MENTA,true);
+        TextView marca=c.texto("LEY DEL ASFALTO     /     ANDROID PREVIEW 5",13,MENTA,true);
         marca.setLetterSpacing(.08f);
         c.poner(zona,marca,15);
         TextView principal=c.texto("Puerto Bravo",40,TEXTO,true);
@@ -269,16 +293,17 @@ public final class PuertoBravo extends Activity {
         c.accion(zona,"Help and credits",this::acerca);
         c.poner(zona,c.texto("Community edition  /  Offline  ·  English",14,SUAVE,false),15);
         gestos.pantalla(raiz,null,null);
-        ultimo="Puerto Bravo. Android preview three. "+indicaciones();
+        ultimo="Puerto Bravo. Android preview five. "+indicaciones();
         if(activo) hablar(ultimo);
     }
     private void acerca(){
         String t=ayudaGestos()+" In movement mode swipe north, south, east or west. Double tap to get the controls back. For names choose a letter with Next character or Next group, return to Add and double tap. Choose Submit when done.\n\n"+
             "Play Puerto Bravo opens the original offline menus. Select an option by touch or use the arrows and Select. Use Back to go up one level. Save in the game before closing it. Home returns to the launcher.\n\n"+
             "Talk or vehicle jobs sends J. Choose Vehicle windows to speak to someone in another vehicle. Find Toilets under Inventory when bathroom needs are on. In prison, choose Select target, then Talk to target or nearest person.\n\n"+
+            "For a postponed mission choose Phone, then Available missions. Select the postponed offer to get directions, or to accept at the door. Inside a shop use Indoor landmarks, Interact and movement mode.\n\n"+
             "Guided city walk has an independent save. Choose Courier jobs for your first delivery. Follow the route one step at a time, or use the compass. East sounds on your right, west on your left.\n\n"+
             "With TalkBack, swipe between controls and double-tap to activate. The game speaks through Android if touch exploration is off. Repeat reads the latest message. Keys includes shortcuts and recent messages. A hardware keyboard also works.\n\n"+
-            "This early build does not connect to servers. Desktop updates, external programs, downloaded voices and music are unavailable. Some desktop menus may still refer to them.\n\n"+
+            "Open Game audio in the story to select a sound pack, story voices, street ambience, music and radio. This offline build has no multiplayer, desktop updater or voice generator.\n\n"+
             "Puerto Bravo by Héctor J. Benítez Corredera and contributors. https://github.com/hxebolax/PuertoBravo\n\n"+
             "Adapted for Android by the Puerto Bravo community with OpenAI Codex. Original maps, sounds and game code used under Creative Commons Attribution-NonCommercial 4.0 International. https://creativecommons.org/licenses/by-nc/4.0/";
         mostrar("Help and credits",t);
@@ -310,7 +335,7 @@ public final class PuertoBravo extends Activity {
         generacion++; modo=tipo; inicializando=true;
         raiz.removeAllViews();
         historial.clear();
-        LinearLayout barra=c.caja(true);
+        barra=c.caja(true);
         barra.setPadding(c.dp(12),c.dp(6),c.dp(12),c.dp(4));
         c.accion(barra,"Home",this::inicio);
         c.accion(barra,"Repeat",()->hablar(ultimo));
@@ -328,7 +353,9 @@ public final class PuertoBravo extends Activity {
         c.poner(zona,cruceta,5);
         acciones=c.caja(false);
         c.poner(zona,acciones,3);
-        LinearLayout pie=c.caja(true);
+        pistaGestos=c.pista();
+        c.poner(zona,pistaGestos,14);
+        pie=c.caja(true);
         pie.setPadding(c.dp(12),0,c.dp(12),c.dp(6));
         c.accion(pie,"Back",this::volver);
         c.accion(pie,"Status",()->enviar("estado"));
@@ -401,6 +428,7 @@ public final class PuertoBravo extends Activity {
             if(reloj && activo)ui.postDelayed(pulso,75);
         }
         if(activo && !panel){
+            sonido.entorno(v);
             if(v.has("efecto"))sonido.efecto(v.optString("efecto"),.86f,(float)v.optDouble("balance",0),1);
             JSONArray sonidos=v.optJSONArray("sonidos");
             if(sonidos!=null)for(int j=0;j<sonidos.length();j++){
@@ -427,7 +455,7 @@ public final class PuertoBravo extends Activity {
                 historial.add(texto);
             }
         }
-        boolean anunciar=!panel && !texto.isEmpty() && (!clave.equals("tick") || nueva ||
+        boolean anunciar=!panel && !v.optBoolean("grabada") && !texto.isEmpty() && (!clave.equals("tick") || nueva ||
             !usaGestos() || SystemClock.uptimeMillis()>=protegerHasta);
         if(!v.has("opciones")){
             if(anunciar)hablar(texto);
@@ -486,7 +514,7 @@ public final class PuertoBravo extends Activity {
             gestos.pantalla(raiz,acciones,elegida);
         }
         if(nueva && !escribir && !usaGestos())pagina.post(()->pagina.scrollTo(0,0));
-        if(!panel && usaGestos() && leerFoco && !gestos.moviendo()){
+        if(!panel && !v.optBoolean("grabada") && usaGestos() && leerFoco && !gestos.moviendo()){
             String encabezado=(nueva && !texto.startsWith(t)?t+". ":"")+(anunciar?texto+" ":"");
             String pista=escribir?" Choose a character, then Add. Find Submit to finish.":"";
             if(caminar && (cambioTipo || nueva))pista=" Hold still for movement. Swipe up for quick actions.";

@@ -1039,7 +1039,7 @@
       "tipo": "interruptor",
       "donde": "amigos",
       "nombre": "Mejorar solos tus negocios con lo que ganan",
-      "ayuda": "Cada medianoche, después de las deudas, el dinero que llevas paga la siguiente mejora que se pueda hacer en tus negocios, hasta tenerlos todos al máximo."
+      "ayuda": "Una vez saldadas las compras a plazos, tus negocios y locales propios suben tantos niveles como permitan el dinero, los títulos y el prestigio. Se paga primero con la caja de cada negocio y el resto con tu efectivo. Se respetan las reservas y los topes diarios. Funciona también con el tiempo parado. En el negocio, la opción Mejorar indica si te falta algún título o prestigio."
     },
     {
       "id": "ultima_casa_y_tienda",

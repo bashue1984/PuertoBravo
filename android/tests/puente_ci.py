@@ -24,5 +24,10 @@ with tempfile.TemporaryDirectory() as carpeta:
     assert tr("Pasar tiempo con {nombre}") == "Spend time with {nombre}"
     assert tr("Confianza del guardia, {n} de 100.") == "Guard trust, {n} out of 100."
     assert tr("Hablar con {n}, asiento {puesto}") == "Talk to {n}, seat {puesto}"
-    print("Prison, bus and English community translations available")
+    from juego import calle_ausencia, mejoras_automaticas, viajeros_peatones, turnos_peatones
+    assert tr("Aplazada: {texto}") == "Postponed: {texto}"
+    assert tr("Puntos del interior") == "Indoor landmarks"
+    assert "Realistic Life" in calle_ausencia.opciones(lambda *args: args)[0][3]
+    assert tr("Los enemigos entran detrás de ti") == "Enemies enter after you"
+    print("English prison, bus, street, indoor and mission controls available")
     assert Path(sys.modules["juego"].__file__).resolve().is_relative_to(base / "generated/python")
