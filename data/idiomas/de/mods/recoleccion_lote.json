@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recolectar de todos ({n})": "Bei allen entnehmen ({n})",
+    "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "Fragt nach, bevor du jeder Person auf der Liste einmal Fleisch und Organe entnimmst. Wer noch lebt, stirbt dabei.",
+    "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "Bei allen entnehmen? Insgesamt auf der Liste, {n}. Davon noch am Leben, {vivas}. Wer noch lebt, stirbt dabei.",
+    "Sí, recolectar de todos": "Ja, bei allen entnehmen",
+    "Solo de los fallecidos": "Nur bei Verstorbenen",
+    "Respeta a quienes siguen vivos. No incluye a nadie que aparezca después de abrir la lista.": "Verschont alle, die noch leben. Wer nach dem Öffnen der Liste hinzukommt, bleibt unberücksichtigt.",
+    "Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.": "Entnahme bei {n} Personen abgeschlossen. Fleisch im Inventar, {carne}. Organe, {organos}.",
+    "Vender carne recolectada: {cantidad} unidades, {precio} euros cada una": "Entnommenes Fleisch verkaufen, {cantidad} Einheiten zu je {precio} Euro",
+    "Intro vende una unidad en el mercado negro. Mayúsculas e Intro permiten elegir cuántas vender.": "Drücke Eingabe, um eine Einheit auf dem Schwarzmarkt zu verkaufen. Mit Umschalt und Eingabe wählst du die Menge.",
+    "Has vendido {n} unidades por {precio} euros.": "Du hast {n} Einheiten für {precio} Euro verkauft.",
+    "Activa el mercado negro en las opciones para vender carne u órganos.": "Aktiviere in den Optionen den Schwarzmarkt, um Fleisch oder Organe zu verkaufen.",
+    "La comida y las ventas también están disponibles en esta lista cuando tienes existencias.": "Wenn du Vorräte hast, kannst du über diese Liste auch essen und verkaufen."
+  }
+}

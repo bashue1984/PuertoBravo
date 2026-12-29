@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recolectar de todos ({n})": "Pozyskaj ze wszystkich ciał ({n})",
+    "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "Wymaga potwierdzenia przed jednorazowym pozyskaniem mięsa i organów od każdej osoby z listy. Osoby, które jeszcze żyją, zginą.",
+    "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "Pozyskać ze wszystkich ciał? Na liście jest {n} osób. Zginą wszyscy, którzy jeszcze żyją. Liczba żywych, {vivas}.",
+    "Sí, recolectar de todos": "Tak, pozyskaj ze wszystkich ciał",
+    "Solo de los fallecidos": "Tylko od zmarłych",
+    "Respeta a quienes siguen vivos. No incluye a nadie que aparezca después de abrir la lista.": "Oszczędza żywych. Pomija osoby, które pojawią się po otwarciu listy.",
+    "Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.": "Liczba osób, od których pozyskano mięso i organy, {n}. Mięso w ekwipunku, {carne}. Organy, {organos}.",
+    "Vender carne recolectada: {cantidad} unidades, {precio} euros cada una": "Sprzedaj pozyskane mięso, {cantidad} jednostek po {precio} euro",
+    "Intro vende una unidad en el mercado negro. Mayúsculas e Intro permiten elegir cuántas vender.": "Naciśnij Enter, aby sprzedać jedną jednostkę na czarnym rynku. Naciśnij Shift i Enter, aby wybrać ilość.",
+    "Has vendido {n} unidades por {precio} euros.": "Sprzedano {n} jednostek za {precio} euro.",
+    "Activa el mercado negro en las opciones para vender carne u órganos.": "Włącz czarny rynek w opcjach, aby sprzedawać mięso lub organy.",
+    "La comida y las ventas también están disponibles en esta lista cuando tienes existencias.": "Jeśli masz zapasy, z tej listy możesz też jeść i sprzedawać."
+  }
+}

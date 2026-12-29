@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Baños": "厕所",
+    "Cómo funcionan las necesidades de ir al baño y las recargas en Vida realista.": "真实生活中的如厕需求和补充方式。",
+    "Recargar el esparcidor o el pulverizador antes de un accidente": "发生意外前自动补充撒肥机或喷雾器",
+    "Activa Vida realista y elige realista en Ir al baño. Antes de un accidente, tanto el jugador como los NPC pueden recuperar una carga. Se recarga primero la herramienta equipada si tiene espacio. Si no, se usa el depósito menos lleno. Sin herramienta disponible, con los depósitos llenos o con munición infinita, ocurre lo habitual. De serie, no.": "开启真实生活，并将上厕所设为写实。在发生意外前，玩家和其他角色都能补充一次用量。优先补充已装备且有余量的工具，否则补充存量较少的储罐。如果没有工具、储罐都已装满或弹药无限，则照常处理。默认关闭。",
+    "Gratis, cuando tengas ganas. Con la opción Ir al baño, en Baños.": "有需要时免费使用。请在厕所中启用上厕所。",
+    "Qué hacer cuando urge ir al baño": "急需上厕所时的做法",
+    "Por defecto": "默认",
+    "Ir siempre aquí": "总是就地解决",
+    "Buscar siempre un baño": "总是寻找厕所",
+    "Apuntar siempre a alguien": "总是瞄准他人",
+    "Activa Vida realista y elige realista en Ir al baño. Todos reaccionan al aviso urgente. Por defecto se mantiene la conducta habitual. Buscar marca un baño gratuito en el GPS y debes ir hasta allí. Apuntar espera a que tengas seleccionada a una persona válida y cercana. Los NPC eligen según sus reglas habituales. Si llegas a 100 sin aliviarte, se aplica la recarga automática o el resultado normal.": "开启真实生活，并将上厕所设为写实。所有人都会在收到紧急提醒时作出反应。默认设置保留原有行为。选择寻找厕所后，GPS 会标记免费厕所，你需要自行前往。选择瞄准他人后，游戏会等到你选中附近的有效目标。其他角色照常选择目标。如果需求达到 100，就会自动补充或按原有规则处理。",
+    "Con la vida realista, el ritmo del cuerpo regula las ganas de ir al baño de todos. Beber las aumenta. El juego te avisa y ofrece Ir al baño en los sitios con servicio. En casa y en edificios públicos es gratis. En bares y otros locales pagas de dos a cinco euros. Si tienes un aspersor agrícola puedes recargarlo al ir al baño. Sin apuros solo da avisos. Con realista, un accidente puede ensuciarte y bajarte el ánimo. Nadie tiene la culpa de un accidente. Con no, se desactiva esta necesidad.": "在真实生活模式下，每个人的如厕需求都由生理节奏调节，喝东西会增加需求。游戏会发出提醒，并在有厕所的地方提供上厕所选项。在家和公共建筑里免费，在酒吧和其他营业场所则要支付二到五欧元。如有农用喷雾器，可以在上厕所时补充。选择不出糗时只会收到提醒。选择写实时，意外可能让你弄脏身体，心情变差。意外不会让任何人担责。选择否可关闭这项需求。"
+  }
+}

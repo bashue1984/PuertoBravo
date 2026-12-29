@@ -3,7 +3,7 @@ from .i18n import tr
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
-from . import aspecto_gente, conocidos_mas
+from . import aspecto_gente, conocidos_mas, tiempo_juntos
 
 
 def conversar(p, q):
@@ -98,6 +98,7 @@ def conversar(p, q):
                  Opcion(tr("Escribir lo que quieras decirle"), libre, ayuda=tr("Con el modo IA activado en Opciones, la persona contesta con total libertad a lo que escribas."))]
         lista += p.sis.veteranos_campanas.opciones(q)
         lista += familia_cuidados.opciones_persona(p, q)
+        lista += tiempo_juntos.con_persona(p, lambda: menu, q, nombre=f["nombre"])
         lista += menus_mente_vida.opciones_charla(p, q, lambda: app.cerrar(menu))
         if not p.en_servidor:
             lista.append(Opcion(lambda: tr('Proponerle que se una a tu banda: prima de {prima_recluta} euros').format(prima_recluta=(p.prima_recluta())), reclutar,
@@ -141,9 +142,11 @@ def conocidos(p):
     def ops():
         familia_origen.preparar(p)
         lista = []
+        presentes = tiempo_juntos.presentes(p)
         for k in reversed(CV.conocidos(p)):
             if k.get("familia_id"):
                 lista += familia_origen.opciones_contacto(p, k, lambda: m)
+                lista += tiempo_juntos.con_contacto(p, lambda: m, k, presentes)
                 continue
             amistad = int(k.get("amistad", 0))
             lista.append(Opcion(tr('{nombre}, {oficio}, de {v}. Os conocisteis el día {dia}').format(nombre=(k['nombre']), oficio=(k['oficio']), v=(p.mapas[k['mapa']].nombre if k['mapa'] in p.mapas else tr('por ahí')), dia=(k['dia']))
@@ -152,6 +155,7 @@ def conocidos(p):
             lista.append(Opcion(tr('Quedar con {nombre} para tomar algo').format(nombre=(k['nombre'])), (lambda k=k: encuentros.menu_quedar_conocido(p, k)),
                                 ayuda=tr("Eliges la hora y quedáis en un bar de su localidad. Si vas, invitas tú, os hacéis más amigos, se te sube el ánimo y te cuenta lo que se dice por ahí.")))
             lista += conocidos_mas.opcion(p, k)                  # mensajes, regalos, echarle una mano y favores (conocidos_mas.py)
+            lista += tiempo_juntos.con_contacto(p, lambda: m, k, presentes)
             lista += p.sis.amistades.opcion_conocido(k)          # planes de amigos: el cine, el gimnasio, invitarle a casa... (amistades.py)
         if not lista:
             lista = [Opcion(tr("Aún no tienes conocidos. Habla con la gente de la calle con la tecla J y, cuando le caigas bien a alguien, pídele el número"),

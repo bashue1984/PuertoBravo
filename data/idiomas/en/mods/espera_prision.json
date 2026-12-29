@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Espera en pausa. Pulsa I para ir al baño. Al volver, la espera continúa.": "Waiting paused. Press I to use the toilet. Waiting resumes when you return.",
+    "Esperando en prisión. I abre los baños. Escape interrumpe la espera.": "Waiting in prison. I opens Toilets. Escape stops waiting.",
+    "Usar el baño cuando haga falta durante esta espera": "Use the toilet whenever needed during this wait",
+    "Solo durante esta espera. No cambia tus opciones de baño.": "Applies only to this wait. Your toilet settings stay the same.",
+    "Seguir esperando sin más pausas": "Keep waiting without further pauses",
+    "I sigue abriendo los baños. Si no vas a tiempo, puedes sufrir un accidente.": "I still opens Toilets. If you don’t go in time, you could have an accident."
+  }
+}

@@ -64,7 +64,7 @@ def test_opcion_perdida_no_cierra_ni_marca_otro_encargo(robot, monkeypatch):
     assert "ya no está disponible" in robot.dicho()
 
 
-def test_misiones_otra_localidad_intro_y_teletransporte_por_carretera(robot, monkeypatch):
+def test_misiones_otra_localidad_teletransporte_directo(robot, monkeypatch):
     p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
     anterior = p.lugares["banco"]
     seleccion_robo.anotar(p, anterior, "b")
@@ -75,15 +75,23 @@ def test_misiones_otra_localidad_intro_y_teletransporte_por_carretera(robot, mon
     assert p._lugar_del_gps() is salida and p.gps["final"] == final.id
     assert seleccion_robo.obtener_seleccion(p) is anterior
     robot.tecla(pygame.K_BACKQUOTE)
+    assert p.mundo is destino and p.j.veh is None
+    assert seleccion_robo.obtener_seleccion(p) is None
+    assert p.pos() == destino.punto_libre(final.x, final.y)
+    assert _localidades(_abrir(robot))[0] == destino.id
+
+
+def test_el_viaje_manual_conserva_la_carretera_y_la_llegada(robot, monkeypatch):
+    p, salida, destino, final, encargos = _preparar(robot, monkeypatch)
+    p.gps_a_lugar(final, elegido=True)
+    p.teletransportar(salida.x, salida.y)
     assert p.lugar_al_alcance() is salida and p.j.veh is None
     assert "a pie" in p.pista_de_llegada(salida)
     robot.tecla(pygame.K_RETURN)
     elegir(robot, "Ir a " + destino.nombre)
     assert p.mundo is destino and p._lugar_del_gps() is final
-    assert seleccion_robo.obtener_seleccion(p) is None
     robot.tecla(pygame.K_BACKQUOTE)
     assert p.pos() == destino.punto_libre(final.x, final.y)
-    assert _localidades(_abrir(robot))[0] == destino.id
 
 
 @pytest.mark.parametrize("otra_eleccion", [False, True])

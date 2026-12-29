@@ -26,7 +26,7 @@ from . import estadio
 from . import menus_estadio
 from . import ayuda as A
 from . import mascotas as M
-from . import encuentros
+from . import encuentros, tiempo_juntos
 from . import genero
 
 INTRO = (pygame.K_RETURN, pygame.K_KP_ENTER)
@@ -1358,6 +1358,7 @@ def hablar_protagonista(p, q):
         cambiar_a(p, o, aqui=True)
     m = Menu(app, tr("Con {n}").format(n=n), [
         Opcion(tr("Charlar"), charlar, ayuda=tr("Os contáis cómo os va.")),
+        *tiempo_juntos.con_persona(p, lambda: m, q, nombre=n),
         Opcion(tr("Darle 50 euros"), dar(50), ayuda=tr("Lo que le des, lo tendrá cuando lleves su vida.")),
         Opcion(tr("Darle 500 euros"), dar(500), ayuda=tr("Lo que le des, lo tendrá cuando lleves su vida.")),
         Opcion(tr("Pedirle dinero"), pedir, ayuda=tr("Una vez al día te deja una parte de lo que lleva.")),

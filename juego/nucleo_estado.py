@@ -4,7 +4,7 @@ import math
 COMPARTIDOS = frozenset((
     "invencible", "inmortal", "inmunidad_enfermedades", "inmunidad_equipo_especial", "traje_sigilo_inagotable",
     "sin_necesidades", "sin_suciedad", "reservas_fisicas", "municion_infinita",
-    "armas_limpias", "herramientas_indestructibles", "sin_bano",
+    "armas_limpias", "herramientas_indestructibles", "sin_bano", "bano_recarga_auto",
     "explosivos_infinitos", "espiritu_letal", "sin_estres_peligro", "sin_estres_salud",
     "sin_estres_delitos", "devolver_disparos", "robar_agresores",
     "eliminar_al_contacto", "alcance_mapa", "vehiculo_indestructible", "combustible_infinito", "chaff_permanente",

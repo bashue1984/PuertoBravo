@@ -489,17 +489,17 @@ class BajosFondos(Subsistema):
         p.decir(AJ.frase("frases_sotano_cobras", rng=azar, euros=euros(neto)))
 
     # ------------------------------------------------------------------ el móvil
-    def opciones_movil(self, Opcion_):
+    def opciones_movil(self, Opcion_, bases=None):
         p = self.p
         if not contenido.permite(p, "bajos_fondos"):
             return contenido.opciones_fuera(p, "bajos_fondos", Opcion_, tr("Bajos fondos"))
         partes = [k for k in ("cara_nueva", "condena_por_otro", "infiltrados", "sotano_mercancia") if self.activo(k)]
-        if not partes:
+        if not partes and not (bases and p.sis.sedes.activo()):
             return []
-        return [Opcion_(tr("Bajos fondos"), self.menu, ayuda=tr("La clínica clandestina, quien paga por que cumplas su condena, buscar al infiltrado en tu banda "
+        return [Opcion_(tr("Bajos fondos"), lambda: self.menu(bases), ayuda=tr("La clínica clandestina, quien paga por que cumplas su condena, buscar al infiltrado en tu banda "
                                                                 "y mover mercancía en el sótano."))]
 
-    def menu(self):
+    def menu(self, bases=None):
         p, st = self.p, self.st()
 
         def decir(fn):
@@ -547,6 +547,9 @@ class BajosFondos(Subsistema):
                 lista.append(Opcion(tr("Pagar a alguien para que investigue a los tuyos: {euros}").format(euros=euros(AJ.entero("investigar_precio"))), decir(self.investigar),
                                     ayuda=tr("Te trae una pista. No siempre es buena.")))
                 lista.append(Opcion(tr("Señalar al infiltrado"), senalar, ayuda=tr("Eliges a uno de los tuyos. Piénsalo bien.")))
+            if bases and p.sis.sedes.activo():
+                lista.append(Opcion(tr("Bases de las bandas"), bases,
+                                    ayuda=tr("Marca una sede tuya o una base rival en el GPS. Primero oirás las de tu localidad.")))
             lista.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
             return lista
         m = Menu(p.app, tr("Bajos fondos"), ops)

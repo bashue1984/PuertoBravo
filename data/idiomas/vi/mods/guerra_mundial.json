@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Guerra mundial": "Chiến tranh thế giới",
+    "Si atacas varias veces a la misma banda rival, te perseguirá por distintos mapas en oleadas sucesivas hasta que mueras o se quede sin combatientes. Solo funciona sin conexión y sin pacifismo. No necesitas trucos ni activar la guerra de barrios. De serie, no.": "Nếu bạn tấn công cùng một băng đối thủ nhiều lần, chúng sẽ truy đuổi bạn hết đợt này đến đợt khác trên nhiều bản đồ cho đến khi bạn chết hoặc chúng hết người chiến đấu. Chỉ hoạt động khi chơi ngoại tuyến và tắt chế độ hòa bình. Không cần bật mã gian lận hay chiến tranh băng đảng trên đường phố. Mặc định tắt.",
+    "Guerra mundial. {banda} irá a por ti hasta que caigas o no le quede nadie.": "Chiến tranh thế giới. {banda} sẽ truy đuổi bạn cho đến khi bạn gục ngã hoặc chúng hết người chiến đấu.",
+    "{banda} envía refuerzos. Quedan {n} combatientes.": "{banda} gửi quân tiếp viện. Còn {n} người chiến đấu.",
+    "Guerra mundial. A {banda} no le quedan combatientes.": "Chiến tranh thế giới. {banda} không còn ai để chiến đấu."
+  }
+}

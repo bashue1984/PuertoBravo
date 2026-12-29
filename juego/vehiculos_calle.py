@@ -1261,6 +1261,8 @@ class VehiculosCalle:
 
     def vc_poblar_persona(self, p, d):
         """Al poblar: ¿toca retirar a esta persona? Los muertos de un atropello reciente se quedan más tiempo y de más lejos."""
+        if d > 110 and self.sis.caidos.conservar(p):
+            return False
         if p.muerto and getattr(p, "queda", False):
             return d > AJ("escena_metros") or self.t - p.t_estado > AJ("escena_seg")
         return d > 110 or (p.muerto and (d > 50 or self.t - p.t_estado > 25))

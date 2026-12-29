@@ -803,6 +803,8 @@ class Combate:
             p.activo = True                                      # solo un autor identificado provoca una respuesta contra él
         if dano > 0 and not defensa and self.cfg["antichauvinismo"]:
             ataque(self, p)
+        if dano > 0 and self.cfg["guerra_mundial"]:
+            self.sis.guerra_mundial.golpe(p)
         p.salud -= dano
         if p.salud <= 0:
             p.muerto = True
@@ -1349,6 +1351,7 @@ class Combate:
 
     def actualizar_personas(self, dt, entorno=True):
         if entorno:
+            self.sis.guerra_mundial.paso(dt)
             trucos_policia.paso(self, dt)
             trucos_conflictos.paso(self, dt)
         j = self.j
@@ -1504,7 +1507,8 @@ class Combate:
                     self.t_frase_enemigo = self.t
                     self.son("grito", xy=(p.x, p.y), vol=0.4, tono=p.tono)
                     self.decir(f"{p.nombre}: {random.choice(p.frases)}", canal="combate", prioridad="secundario")
-            if getattr(p, "_visita_local", None) and self.sis.interiores_fisicos.visitas.rodear(p, dt):
+            if ((getattr(p, "_visita_local", None) or (not entorno and p.tag == "guerra_mundial"))
+                    and self.sis.interiores_fisicos.visitas.rodear(p, dt)):
                 continue
             if p.tipo == "policia" and self.rendido:              # te has rendido: no dispara, viene a esposarte
                 if self.agente_detiene(p, d, dt):
@@ -1690,6 +1694,7 @@ class Combate:
         self.transicion = True
         j = self.j
         self.sv_al_morir()
+        self.sis.guerra_mundial.terminar()
         guerras_persistentes.muerte_jugador(self, causa)
         self.sis.captura.al_caer()                               # si te tenía una banda, ya no (captura.py)
         self.sis.arsenal_red.al_caer("muerte")                  # el arma del armero de tu banda de jugadores vuelve al armero

@@ -323,9 +323,18 @@ class Visitas:
     def rodear(self, q, dt):
         """Si la víctima dobla una esquina, buscar un paso sin disparar a través de la pared."""
         p, r = self.p, self.rutas.get(q)
-        if (not r or r["persigue"] is not p.j or not hasattr(q, "_interior_pos_original")
-                or not p.mundo.plano or p.cfg["calle_ausencia"] != "seguir" or p.rendido
-                or justicia_npc.linea_visible(p, q, p.j)):
+        if q.tag == "guerra_mundial":
+            # La oleada pertenece al recinto y no depende de las visitas de la calle.
+            s = getattr(p, "_combate_interior", None)
+            if not s or p.mundo is not s.mundo or not s.mundo.plano or q not in s.perseguidores:
+                return False
+            if justicia_npc.linea_visible(p, q, p.j):
+                s.rodeos_perseguidores.pop(q, None)
+                return False
+            r = s.rodeos_perseguidores.setdefault(q, {"persigue": p.j, "ruta": []})
+        elif (not r or r["persigue"] is not p.j or not hasattr(q, "_interior_pos_original")
+              or not p.mundo.plano or p.cfg["calle_ausencia"] != "seguir" or p.rendido
+              or justicia_npc.linea_visible(p, q, p.j)):
             return False
         if not equipo_especial.vision(p, q, p.j):
             return True

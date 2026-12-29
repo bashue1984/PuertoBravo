@@ -13,7 +13,7 @@ Nada de esto es obligatorio: sin banda, o sin prepararlo, el atraco es el de sie
 
 Los papeles, los números y las frases están en los datos (vida.json, secciones «golpes» y «papeles_golpe»).
 """
-from . import pacifismo, tareas_grupo as TG
+from . import pacifismo, tareas_grupo as TG, tiempo_juntos
 from .i18n import tr
 from . import nucleo_lealtad as NL, nucleo_banda as NB
 import math
@@ -967,7 +967,9 @@ def menu_miembro(p, f, al_cambiar=None):
                 al_cambiar()
         conf = Menu(app, tr('¿Echas a {n} de la banda? No vuelve').format(n=(n)), [Opcion(tr("No, que se quede"), lambda: app.cerrar(conf)), Opcion(tr('Sí, echar a {n}').format(n=(n)), si, ayuda=tr("Se va de la banda para siempre y deja de cobrar su paga."))])
         app.abrir(conf)
+    actor = next((q for q in p.personas if getattr(q, "de_banda", False) and p.sis.arsenal._ficha(q) is f), None)
     ops = [Opcion(lambda: p.ficha_banda_txt(f), ayuda=tr("Puntería, para disparar; conducción, para la huida; nervios, para no fallar cuando aprieta; lealtad, para no delatarte si lo detienen. Lo que le das aquí le hace más leal.")),
+           *tiempo_juntos.con_persona(p, lambda: mm, actor, nombre=n),
            Opcion(tr('Hablar un rato con {n}').format(n=(n)), hablar, ayuda=tr("Media hora de charla: te cuenta cosas suyas y gana algo de lealtad. Una vez al día.")),
            Opcion(tr('Invitar a {n} a algo: {entero} euros').format(n=(n), entero=(AJ.entero('invitar_precio'))), invitar, ayuda=tr("Una cerveza, un café, un bocadillo. Gana más lealtad que hablando. Una vez al día.")),
            Opcion(tr('Darle una paga extra a {n}: {entero} euros').format(n=(n), entero=(AJ.entero('paga_precio'))), paga,

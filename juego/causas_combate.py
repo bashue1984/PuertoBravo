@@ -17,6 +17,7 @@ def baja(p, q, causa_jugador, autor=None):
     if getattr(q, "_causa_baja_notificada", False):
         return
     q._causa_baja_notificada = True
+    p.sis.caidos.baja(q)
     if PE.controlado(p, q):
         PE.sistema(p).al_baja(q)
     q._causa_baja_jugador = causa_jugador

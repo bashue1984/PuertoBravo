@@ -402,7 +402,9 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if u is None:
             d = self.veh_fuera or next((x for x in self.mis_lejos if x.get("ultimo")), None)
             if d and d.get("mapa") in self.mapas and d.get("mapa") != self.mundo.id:
+                marcado = self.gps_vehiculo_lejos(d)
                 self.decir(tr('Dejaste {v} en {nombre}, {v2}. Te espera allí.').format(v=(d.get('nombre') or tr('tu vehículo')), nombre=(self.mapas[d['mapa']].nombre), v2=(d.get('donde') or tr('en la calle'))) + self.mas_vehiculos_txt(d), True)
+                return marcado
             else:
                 self.app.son("error")
                 self.decir(tr("No has dejado ningún vehículo aparcado, o ya no está donde lo dejaste.") + self.mas_vehiculos_txt(), True)
@@ -755,6 +757,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         misiones_captura.guardar(self, d)
         misiones_seguimiento.guardar(self, d)
         d["movilidad_personal"] = movilidad_personal.guardar(self)
+        if guerra := self.sis.guerra_mundial.guardar():
+            d["guerra_mundial"] = guerra
         agua_libre.guardar(self, d)
         from . import vuelo_libre
         vuelo_libre.guardar(self, d)
@@ -853,6 +857,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         movilidad_personal.cargar(self, d.get("movilidad_personal"), original_jugador=d.get("jugador"))
         from . import guerras_persistentes
         guerras_persistentes.cargar(self)
+        self.sis.guerra_mundial.cargar(d.get("guerra_mundial"))
         riesgos_persistentes.cargar_estado(self)
         self.mud_colocar()                                       # si vives en casa de tu pareja, su casa vuelve a estar en el mapa (mudanza.py)
         __import__("juego.constructor", fromlist=["x"]).colocar(self, forzar=True)     # tus parcelas, tus obras y tus edificios, en el mapa (constructor.py, issue 91)
@@ -1230,22 +1235,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             else:
                 mj.lista_lugares(self)
         elif k == pygame.K_g:
-            if ctrl:
-                self.recuperar_gps()
-            elif mayus:
-                self.quitar_gps_jugador()
-            elif not self.gps and self.mision and self.gps_mision(hablar=False):
-                self.app.son("notificacion")
-                self.repetir_gps()
-            elif not self.gps and self.trabajo and self.trabajo_volver_gps():      # el destino del trabajo (o la limpieza), si se había quitado
-                self.app.son("notificacion")
-            elif not self.gps and not self.trabajo and self.caza_gps(callar=True):      # la zona de quien buscas por una recompensa (1.8.3)
-                self.app.son("notificacion")
-                self.repetir_gps()
-            elif not self.gps and getattr(self, "gps_cancelado", None):
-                self.recuperar_gps()                             # sin destino y sin misión: la G recupera el último que quitaste
-            else:
-                self.repetir_gps()
+            self.tecla_gps(ctrl, mayus)
         elif k == pygame.K_TAB:
             self.radar(-1 if mayus else 1)
         elif k == pygame.K_b:
@@ -2573,7 +2563,8 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         m = self.mundo
         noche = self.es_noche()
         for v in list(self.vehiculos):
-            if vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v) or self.sis.vuelos_npc.conserva(v):
+            if (vigilancia_bugs.conservar(self, v) or self.sis.rutinas_vehiculos.conserva_coche(v)
+                    or self.sis.vuelos_npc.conserva(v) or self.sis.caidos.conservar_vehiculo(v)):
                 continue
             if v is getattr(getattr(self, "_tr_ferro_cabina", None), "_tr_vehiculo_vuelo", None):
                 continue

@@ -57,6 +57,7 @@ class Crucero:
 
     def __init__(self, p, v, destino, modo="campo", campo_origen=None):
         self.p, self.app, self.v = p, p.app, v
+        self.sanitario_a_bordo = v
         from .mando import PANTALLA
         self.botones_mando = dict(PANTALLA, r3=pygame.K_i)
         self.a = V.aeronave(v.modelo)

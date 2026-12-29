@@ -2,7 +2,7 @@
 pequeños menús para elegir (un arma, una hora, un vehículo, un lugar, la gente de alrededor...). La lógica está en
 trucos.py y trucos_mundo.py; los textos de cada truco, en trucos.json."""
 from .entidades import Objeto, Persona
-from . import menus_equipo_fs
+from . import menus_equipo_fs, seleccion_robo
 from . import afecto_cotidiano as AC
 from .i18n import tr
 import math
@@ -742,7 +742,8 @@ def _provocar_suceso(p, t):
         v = p.crear_vehiculo(modelo, pos[0], pos[1], pos[2], ia="huida", nombre=tr("Fugitivo"), tag="persecucion")
         v.hostil = v.ocupado = True
         v.vel_obj, v.vel = 24.0, 10.0
-        p.fijar_gps(v.x, v.y, v.nombre, sigue=v, auto=False, callar=True)
+        g = p.fijar_gps(v.x, v.y, v.nombre, sigue=v, auto=False, callar=True)
+        seleccion_robo.marcar_ruta(p, g)
         hecho(tr("Un fugitivo sale a toda velocidad: lo tienes en el GPS."))
 
     def guerra():

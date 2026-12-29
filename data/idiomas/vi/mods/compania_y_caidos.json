@@ -1,0 +1,12 @@
+{
+  "textos": {
+    "Esa persona no está disponible.": "Hiện bạn không thể tương tác với người này.",
+    "Compartes una comida con {nombre}.": "Bạn ăn cùng {nombre}.",
+    "Pasas un rato con {nombre}.": "Bạn dành chút thời gian bên {nombre}.",
+    " Afinidad {n} de 100.": " Độ thân mật {n} trên 100.",
+    "Podéis repetirlo para ganar afinidad. En Monteferro también aumenta la confianza. Pasan quince minutos, salvo con el reloj detenido.": "Bạn có thể lặp lại hoạt động này để tăng độ thân mật. Ở Monteferro, độ tin cậy cũng tăng. Mỗi lần mất mười lăm phút, trừ khi đồng hồ đang dừng.",
+    "Comer con {nombre}": "Ăn cùng {nombre}",
+    "Pasar tiempo con {nombre}": "Dành thời gian bên {nombre}",
+    "Consume una unidad real. Recupera diez puntos de salud y cuenta como comida normal. Puedes consumirla aunque no tengas hambre.": "Bạn dùng một đơn vị trong hành trang và hồi mười điểm sức khỏe. Việc này được tính như một bữa ăn bình thường. Bạn có thể ăn ngay cả khi không đói."
+  }
+}

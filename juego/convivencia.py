@@ -18,7 +18,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
-from . import amistades, encuentros
+from . import amistades, encuentros, tiempo_juntos
 from . import mudanza
 from . import sistemas
 from . import epocas
@@ -577,6 +577,7 @@ def opciones_casa(p, casa, Menu, Opcion):
                Opcion(tr('Darle dinero a {n} para que se compre algo').format(n=(n)), dinero,
                       ayuda=tr("Le das algo de dinero, a tu elección. Os acerca más cuanto más le das, una vez al día, y al día siguiente te cuenta qué se compró.")),
                Opcion(tr("Mudaros a otra casa tuya"), mudarse, ayuda=tr("Elige otra de tus casas, de esta localidad o de otra, y os vais a vivir allí los dos."))]
+        ops += tiempo_juntos.opciones(p, lambda: m, n, pers=pers, vigente=lambda: p.pareja_en_casa() and p.j.convive_casa == casa.id)
         ops += mudanza.opciones_ficha(p, pers, lambda: m.refrescar(False))
         if not mudanza.es_suya(casa.id):
             ops.append(Opcion(tr("Pedirle que se vaya de casa"), irse, ayuda=tr("Deja de vivir contigo. No rompe la relación, pero la enfría mucho.")))

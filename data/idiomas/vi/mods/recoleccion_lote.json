@@ -1,0 +1,16 @@
+{
+  "textos": {
+    "Recolectar de todos ({n})": "Thu hoạch từ tất cả ({n})",
+    "Pide confirmación antes de recolectar una vez de cada persona de la lista. Esta acción mata a quienes aún viven.": "Yêu cầu xác nhận trước khi thu hoạch một lần từ mỗi người trong danh sách. Việc này sẽ giết những người còn sống.",
+    "¿Recolectar de todos? Total en la lista, {n}. Con vida, {vivas}. Quienes sigan con vida morirán.": "Thu hoạch từ tất cả? Danh sách có {n} người. Cả {vivas} người còn sống sẽ chết.",
+    "Sí, recolectar de todos": "Có, thu hoạch từ tất cả",
+    "Solo de los fallecidos": "Chỉ từ người đã chết",
+    "Respeta a quienes siguen vivos. No incluye a nadie que aparezca después de abrir la lista.": "Không làm hại người còn sống. Không tính những người xuất hiện sau khi bạn mở danh sách.",
+    "Has recolectado de {n} personas. Carne en el inventario, {carne}. Órganos, {organos}.": "Đã thu hoạch từ {n} người. Trong túi có {carne} phần thịt và {organos} nội tạng.",
+    "Vender carne recolectada: {cantidad} unidades, {precio} euros cada una": "Bán thịt đã thu hoạch, {cantidad} đơn vị, mỗi đơn vị {precio} euro",
+    "Intro vende una unidad en el mercado negro. Mayúsculas e Intro permiten elegir cuántas vender.": "Nhấn Enter để bán một đơn vị ở chợ đen. Nhấn Shift và Enter để chọn số lượng cần bán.",
+    "Has vendido {n} unidades por {precio} euros.": "Bạn đã bán {n} đơn vị và nhận được {precio} euro.",
+    "Activa el mercado negro en las opciones para vender carne u órganos.": "Bật chợ đen trong phần tùy chọn để bán thịt hoặc nội tạng.",
+    "La comida y las ventas también están disponibles en esta lista cuando tienes existencias.": "Khi có sẵn vật phẩm, bạn cũng có thể ăn hoặc bán ngay trong danh sách này."
+  }
+}

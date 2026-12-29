@@ -18,7 +18,7 @@ from . import necesidades_npc
 from . import necesidades_npc as N
 from . import equipo_especial as E
 from . import trucos_robo, equipo_especial
-from . import sucesion_laboral, familia_origen
+from . import sucesion_laboral, familia_origen, tiempo_juntos
 
 
 TAG = "familia_cuidados"
@@ -770,7 +770,7 @@ def opciones_afecto(p):
         ayuda=tr("Comparte un momento tranquilo en casa con tus padres. Solo si ambos viven, son adultos, siguen siendo pareja y están presentes y dispuestos. Mejora un poco tu ánimo una vez por día de calendario."))]
 
 
-def menu_persona(p, q):
+def menu_persona(p, q, visita=None):
     f = getattr(p, "_familia_actores", {}).get(q)
     if q.muerto or (f is not None and not _vivo(f)):
         p.decir(tr("Esta persona ha fallecido."), True)
@@ -778,7 +778,8 @@ def menu_persona(p, q):
     texto = resumen(p, f) if f else tr("Esta persona necesita una conversación apropiada para su edad.")
     m = Menu(p.app, texto, [Opcion(tr("Saludar y preguntar cómo se encuentra"), lambda: p.decir(texto, True),
         ayuda=tr("Una conversación familiar de cuidados, sin citas, escenas íntimas ni diálogo adulto con IA.")),
-        Opcion(tr("Ver familia y cuidados"), lambda: menu(p), ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados."))] + opciones_afecto(p) + opciones_persona(p, q))
+        Opcion(tr("Ver familia y cuidados"), lambda: menu(p), ayuda=tr("Revisa los familiares reales, dónde están y sus cuidados."))]
+        + tiempo_juntos.con_persona(p, lambda: m, q, visita=visita) + opciones_afecto(p) + opciones_persona(p, q))
     p.app.abrir(m)
 
 

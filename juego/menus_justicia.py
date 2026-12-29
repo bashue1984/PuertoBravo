@@ -21,10 +21,15 @@ from . import duelos
 from . import encuentros
 from . import contactos_carcel, favores_prision, edad_velocidad as EV
 from . import identidad_prision as IP, nucleo_estado as NE, pactos_penal, romance_penal, tiempo_juntos
+from . import espera_prision, servicios_calle
 
 
 class Escena(Ceremonia):
     """Una escena de oído con tiempo, como la misa: el juicio, el ingreso, la salida, una pelea, una visita o la fuga."""
+
+    def tecla(self, ev):
+        if not self.acabado and not espera_prision.atajo(self.p, self, ev):
+            super().tecla(ev)
 
     def frase(self, seg, parte, clave, son=None, vol=0.8, **kw):
         def f():
@@ -359,6 +364,7 @@ def opciones_personales(p, menu):
                ayuda=tr("Si tienes uno: las mismas aplicaciones que el móvil, cada una en el aparato que elijas. Al volante, solo con el vehículo parado.")),
         Opcion(tr("Inventario"), lambda: pulsar(pygame.K_i),
                ayuda=tr("Abre el inventario por categorías. En Armas eliges qué empuñar; la tienda de campaña tiene su propia entrada.")),
+        *servicios_calle.opciones(p),
         Opcion(tr("Guardar el arma, o volver a sacarla"), lambda: pulsar(pygame.K_0),
                ayuda=tr("Te quedas con los puños sin perderla, para que nadie te pregunte por ella al hablar. Otra vez, la vuelves a sacar.")),
     ]
@@ -448,7 +454,7 @@ def condena_txt(p):
     return ". ".join(partes) + "."
 
 
-def _esperar(p, que, nombre):
+def _esperar(p, que, nombre, accion):
     """Si está cerrado, esperas en la celda hasta que abra. True si se puede seguir (no ha llegado el juicio ni la salida)."""
     a = p.jus_abierto(que)
     if a is None:
@@ -456,6 +462,9 @@ def _esperar(p, que, nombre):
     from .iglesias import hora_dicha
     minuto, dias = a
     p.decir(tr("{que} está cerrado.").format(que=nombre) + " " + AJ.frase("frases_esperar", hora=hora_dicha(minuto)))
+    if espera_prision.disponible(p):
+        espera_prision.hasta_apertura(p, que, minuto, dias, accion)
+        return False
     p.jus_esperar_a(minuto, dias)
     return not p.jus_revisar()
 
@@ -501,7 +510,7 @@ def _ficha(p, x):
 
 
 def patio(p):
-    if _aislado(p) or not _esperar(p, "patio", tr("El patio")):
+    if _aislado(p) or not _esperar(p, "patio", tr("El patio"), patio):
         return
     p.son("patio_carcel", cat="interfaz", vol=0.6)
     p.decir(AJ.frase("frases_patio"))
@@ -775,7 +784,7 @@ def pelea(p, x):
 
 # ---------------------------------------------------------------------- el comedor, el taller, las visitas y la celda
 def comedor(p):
-    if not _esperar(p, "comedor", tr("El comedor")):
+    if not _esperar(p, "comedor", tr("El comedor"), comedor):
         return
     alivio = EP.preparar_alivio(p)
     p.son("comedor_carcel", cat="interfaz", vol=0.6)
@@ -823,7 +832,7 @@ def taller(p):
         return
     if int(preso.get("taller_dia", -1)) == p.dia:
         return p.decir(tr("Hoy ya has trabajado en el taller. Vuelve mañana."), True)
-    if not _esperar(p, "taller", tr("El taller")):
+    if not _esperar(p, "taller", tr("El taller"), taller):
         return
     p.son("taller_carcel", cat="interfaz", vol=0.6)
     texto = AJ.frase("frases_taller")
@@ -874,7 +883,7 @@ def visitas(p):
     if _aislado(p):
         return
     preso = IP.actividad(p)
-    if not preso or not _esperar(p, "visitas", tr("El locutorio")):
+    if not preso or not _esperar(p, "visitas", tr("El locutorio"), visitas):
         return
     if int(preso.get("visita", -1)) == p.dia:
         return p.decir(tr("Hoy ya has bajado al locutorio. Las visitas, el próximo día de visita."), True)
@@ -937,14 +946,16 @@ def dormir(p):
 
 def _hasta_lo_de_hoy(p):
     """Si hoy es el juicio o la salida, el reloj llega hasta su hora: así no se pasa de largo al dejar pasar los días."""
-    preso = p.jus_preso()
-    if not preso:
+    hora = espera_prision.hora_hoy(p)
+    if hora is None or p.reloj >= hora:
         return
-    c = p.jus_causa()
-    if preso.get("preventiva") and c and p.dia == c["juicio"]:
-        p.jus_esperar_a(AJ.entero("juicio_hora") * 60)
-    elif not preso.get("preventiva") and p.jus_salida_dia(preso) == p.dia:
-        p.jus_esperar_a(AJ.entero("salida_hora") * 60)
+    if espera_prision.disponible(p):
+        def avanzar():
+            espera_prision.tramo(p, hora - p.reloj)
+            return p.reloj < hora
+        p.app.abrir(espera_prision.Espera(p, avanzar))
+    else:
+        p.jus_esperar_a(hora)
 
 
 def pasar_dias(p):
@@ -956,7 +967,7 @@ def pasar_dias(p):
             p.app.cerrar(m)
             _pasar(p, n)
         return f
-    m = Menu(p.app, tr("¿Cuánto tiempo dejas pasar?"), [
+    m = MenuPrision(p, tr("¿Cuánto tiempo dejas pasar?"), [
         Opcion(tr("Un día"), pasar(1), ayuda=tr("Hasta mañana a las ocho.")),
         Opcion(tr("Una semana"), pasar(7), ayuda=tr("Siete días seguidos de rutina. Se para antes si pasa algo.")),
         Opcion(limite, pasar(400), ayuda=tr("Se para antes si pasa algo.")),
@@ -968,10 +979,17 @@ def _pasar(p, n):
     """Días tranquilos: el taller los de diario, el comedor a sus horas y nada más. Se para en cuanto pasa algo."""
     hechos, ganado = 0, 0
     p.son("pasan_horas", cat="interfaz")
-    for _ in range(n):
+    interactivo = espera_prision.disponible(p)
+
+    def jornada():
+        nonlocal hechos, ganado
         preso = p.jus_preso()
         if not preso:
             return
+        hora = espera_prision.hora_hoy(p)
+        if interactivo and hora is not None:
+            espera_prision.tramo(p, hora - p.reloj)
+            return p.reloj < hora
         if not p.jus_aislado() and encuentros.dia_semana(p) + 1 not in (AJ.entero("visita_dia_a"), AJ.entero("visita_dia_b")) and int(preso.get("taller_dia", -1)) != p.dia:
             _trabajar(p, preso)
             ganado += AJ.entero("taller_paga")
@@ -982,11 +1000,24 @@ def _pasar(p, n):
         minuto = AJ.entero("despertar") * 60
         p.pasar_horas((1440 + minuto - p.reloj) / 60.0 if p.reloj >= minuto else (minuto - p.reloj) / 60.0, dormir=True)
         hechos += 1
+        if interactivo:
+            return hechos < n or espera_prision.hora_hoy(p) is not None
         _hasta_lo_de_hoy(p)
+        return hechos < n
+
+    def resumen():
+        p.decir(tr("Pasan {dias} sin nada que contar: el taller, el comedor, el patio y la celda. Has ganado {euros} en el taller. ").format(dias=dias_txt(hechos), euros=euros_txt(ganado))
+                + _estado_preso_txt(p), True)
+
+    if interactivo:
+        p.app.abrir(espera_prision.Espera(p, jornada, resumen, con_comidas=True))
+        return
+    while p.jus_preso() and hechos < n:
+        jornada()
         if p.jus_revisar():
             return
-    p.decir(tr("Pasan {dias} sin nada que contar: el taller, el comedor, el patio y la celda. Has ganado {euros} en el taller. ").format(dias=dias_txt(hechos), euros=euros_txt(ganado))
-            + _estado_preso_txt(p), True)
+    if p.jus_preso():
+        resumen()
 
 
 # ---------------------------------------------------------------------- la fuga

@@ -13,7 +13,7 @@ La persona es un peatón de la calle más (`q.conocido` dice quién es), así qu
 frases, en calle_cielo.json, sección gente_conocida. Solo jugando en solitario."""
 import random
 
-from . import agresion_social, conocidos_mas, encuentros, epocas
+from . import agresion_social, conocidos_mas, encuentros, epocas, tiempo_juntos
 from . import mundo as M
 from . import pareja_altibajos
 from .ajustes import Ajustes
@@ -288,6 +288,7 @@ class GenteConocida(Subsistema):
             Opcion(tr("Abrir su ficha de Vida social") if c["tipo"] == "social" else tr("Quedar para tomar algo"), ficha,
                    ayuda=tr("Todo lo que podéis hacer: quedar, darle un regalo, salir a dar una vuelta. Estáis juntos, así que vale también lo que pide hacerse en persona.")
                    if c["tipo"] == "social" else tr("Eliges la hora y quedáis en un bar de su localidad.")),
+            *tiempo_juntos.con_persona(p, lambda: m, q),
             Opcion(tr("Despedirte"), adios, ayuda=tr("Sigue su camino."))])
         app.abrir(m)
 

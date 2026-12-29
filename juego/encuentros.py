@@ -26,6 +26,7 @@ from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
 from . import amistades, presente_pausa
+from . import justicia_npc, noches, trato_privado
 import math
 import random
 
@@ -1141,14 +1142,59 @@ def rechaza_por_planton(p, nombre, ficha):
     return True
 
 
+def aplazar_pareja(p, pers, *, noche=False, llegada=None):
+    """Afecto solo entre pareja presente. No reserva una cita ni la da por hecha."""
+    pid = pers["id"]
+    r = p.j.relaciones.get(pid) or {}
+    if p.j.pareja != pid or r.get("estado") != "pareja" or r.get("sep"):
+        return False
+    actor = next((q for q in p.personas if getattr(q, "_vida_social_id", None) == pid), None)
+    if actor is None and p.sis.gente_conocida.al_lado(pid):
+        actor = p.sis.gente_conocida.q
+    if not p.j.estrellas and (actor is None or not justicia_npc.denunciado(p, actor)):
+        return False
+    actual = p.persona_social(pid)
+    if (not actual or not p.vida_sentimental() or p.sis.amistades.solo_amigos(pid)
+            or r.get("hoy", {}).get("noche" if noche else "cita") == p.dia
+            or not noche and r.get("afinidad", 0) < 10
+            or p.nivel_deterioro() >= 3 or p.sis.agresion_social.le_teme(pid)
+            or retenida(p, pers) or dias_de_planton(p, r)
+            or not noches.presencia_actual(p, pers=pers, solo_estado=True)):
+        return False
+    if actual.get("genero") in ("h", "m") and not p.me_atrae(actual["genero"]):
+        return False
+    if actor is not None:
+        ficha = getattr(actor, "ficha", None) or {}
+        if (not isinstance(ficha, dict) or ficha.get("calabazas") or ficha.get("ofendido")
+                or ("interes" in ficha and not (trato_privado._perfil(ficha) and p._interes_mutuo(ficha)))
+                or not trato_privado._libre(p, actor) or not noches.presencia_actual(p, q=actor, solo_estado=True)):
+            return False
+        presente = noches.presencia_actual(p, q=actor) and justicia_npc.linea_visible(p, p.j, actor)
+    elif llegada is not None:
+        # actualizar acaba de retirar la quedada de la lista al reuniros en el sitio acordado.
+        presente = p.lugar_cercano(16) is llegada and not p.j.veh and p.vuelo_alt() <= 2
+    else:
+        presente = noches.presencia_actual(p, pers=pers)
+    if presente:
+        p.decir(trato_privado.aplazamiento(actual["nombre"]), True)
+    elif llegada is None and not en_persona_activo(p):
+        p.decir(tr("{n} dice por teléfono: «Ahora no. Primero hay que despistar a la policía. Luego jugamos».").format(n=actual["nombre"]), True)
+    else:
+        return False
+    return True
+
+
 def _encuentro(p, q, l):
     if q["con"].startswith("c:"):
         return _con_conocido(p, q, l)
     pers = p.persona_social(q["con"])
     if pers is None:
         return
-    p.decir(AJ.frase("frases_llega", n=pers["nombre"], lugar=l.nombre))
     act = next((a for a in p.dato_adulto("actividades") if a["id"] == q.get("act")), None)
+    if (act and act["id"] != "paseo" and q.get("estado") == "juntos"
+            and q.get("lugar") == l.id and aplazar_pareja(p, pers, llegada=l)):
+        return
+    p.decir(AJ.frase("frases_llega", n=pers["nombre"], lugar=l.nombre))
     if act is None or act["id"] == "paseo":
         if p.acompanante and p.acompanante.get("pid") == pers["id"]:
             return                                               # ya ibais juntos: seguís el paseo

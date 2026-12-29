@@ -51,6 +51,13 @@ def test_rondas_locales_y_conversaciones_desde_la_lista(robot, genero):
         assert sum(q.nombre in o.texto for o in m.opciones) == 1
     m.i = next(i for i, o in enumerate(m.opciones) if guardias(s)[0].nombre in o.texto)
     robot.tecla(pygame.K_RETURN)
+    guardia = guardias(s)[0]
+    assert p.app.pila[-1].titulo == guardia.nombre
+    opciones = [o.texto for o in p.app.pila[-1].opciones]
+    assert opciones.count("Comer con " + guardia.nombre) == 1
+    assert opciones.count("Pasar tiempo con " + guardia.nombre) == 1
+    assert "Consultar tu condena y conducta" in opciones
+    robot.tecla(pygame.K_ESCAPE)
     assert p.app.pila[-1] is s
     robot.tecla(pygame.K_l)
     m = p.app.pila[-1]

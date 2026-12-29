@@ -115,6 +115,7 @@ class Sedes(Subsistema):
     def conectar(self, eventos):
         eventos.escuchar("tiempo", self._al_tiempo)
         eventos.escuchar("dia_nuevo", self._al_dia)
+        eventos.escuchar("mapa_cargado", self.colocar)
 
     def activo(self):
         p = self.p
@@ -190,7 +191,12 @@ class Sedes(Subsistema):
             if x.get("militar"):
                 dl = out[PREFIJO + str(x["uid"])][1]
                 dl["nombre"] = tr("Base militar. {nombre}").format(nombre=dl["nombre"])
-        m = p.mundo
+        out.update(self._rivales(p.mundo))
+        return out
+
+    def _rivales(self, m):
+        """La misma titularidad y el mismo barrio para el directorio y la calle."""
+        p, out = self.p, {}
         if getattr(m, "tipo", "") == "ciudad":
             libres = [x for x in getattr(m, "barrios", []) if x["id"] not in p.j.territorios]
             ocupadas = {x.get("base_rival") for x in self.lista() if x.get("mapa") == m.id}
@@ -245,29 +251,95 @@ class Sedes(Subsistema):
                     lugar.nombre = lugar.d["nombre"] = dl["nombre"]
                     p.lugares[lid] = lugar
                     continue
-            todos = getattr(m, "lugares_todos", m.lugares)
-            ancla = next((l for l in todos.values() if not str(l.id).startswith((PREFIJO, PREFIJO_BASE, "cons_")) and l.tipo not in ("salida", "embarcadero")
-                          and _barrio(m, l) == barrio), None) or next((l for l in todos.values() if l.tipo not in ("salida", "embarcadero")), None)
-            if ancla is None and not xy:
+            lugar = self._puerta(m, dl, barrio, xy, ganada)
+            if lugar is None:
                 continue
-            d = dict(dl)
-            d["xy"] = list(xy or [ancla.x, ancla.y])
-            lugar = Lugar(d, m)
-            if not ganada and ancla is not None and xy_guardado.get(clave) and barrio and _barrio(m, lugar) != barrio:      # trasladada, o una base que estaba donde su banda no manda
-                xy_guardado.pop(clave, None)
-                d["xy"] = [ancla.x, ancla.y]
-                lugar = Lugar(d, m)
-                xy = None
-            if not xy:
-                mudanza._situar(lugar, ancla, m)
+            if not ganada:
                 xy_guardado[clave] = [lugar.x, lugar.y]
-                for k in ("bloque", "lado", "pos"):
-                    lugar.d.pop(k, None)
-            lugar.d["xy"] = [lugar.x, lugar.y]
             m.lugares[lid] = lugar
             if hasattr(m, "lugares_todos"):
                 m.lugares_todos[lid] = lugar
             p.lugares[lid] = lugar
+
+    @staticmethod
+    def _puerta(m, dl, barrio, xy, ganada):
+        """Resuelve la dirección sin registrar un lugar ni cambiar la partida."""
+        todos = getattr(m, "lugares_todos", m.lugares)
+        ancla = next((l for l in todos.values() if not str(l.id).startswith((PREFIJO, PREFIJO_BASE, "cons_")) and l.tipo not in ("salida", "embarcadero")
+                      and _barrio(m, l) == barrio), None) or next((l for l in todos.values() if l.tipo not in ("salida", "embarcadero")), None)
+        if ancla is None and not xy:
+            return None
+        d = dict(dl)
+        d["xy"] = list(xy or [ancla.x, ancla.y])
+        lugar = Lugar(d, m)
+        if not ganada and ancla is not None and xy and barrio and _barrio(m, lugar) != barrio:      # trasladada, o una base que estaba donde su banda no manda
+            d["xy"] = [ancla.x, ancla.y]
+            lugar = Lugar(d, m)
+            xy = None
+        if not xy:
+            mudanza._situar(lugar, ancla, m)
+            for k in ("bloque", "lado", "pos"):
+                lugar.d.pop(k, None)
+        lugar.d["xy"] = [lugar.x, lugar.y]
+        return lugar
+
+    def _lejana(self, m, dl, barrio):
+        clave = self._clave(m.id, dl["id"])
+        ganada = self._pendientes().get(clave)
+        xy = ganada["xy"] if ganada else self.j.sedes.xy.get(clave)
+        return self._puerta(m, dl, barrio, xy, ganada)
+
+    def _accesible(self, m):
+        p = self.p
+        return (m and epocas.epoca_mapa(p, m) == epocas.actual(p) and p.mapa_jugable(m.id)
+                and not p.sis.mundo_abierto.cerrada(m.id))
+
+    def directorio(self, ciudad=None):
+        """Las sedes propias y las bases rivales, sin cargar las bandas de otra localidad."""
+        p = self.p
+        if not self.activo():
+            return []
+        lugares = []
+        for x in self.lista():
+            if (ciudad and x["mapa"] != ciudad.id) or (x.get("lugar") and x["lugar"] not in p.j.propiedades):
+                continue
+            l = p.lugares.get(x.get("lugar") or PREFIJO + str(x["uid"]))
+            if l and l.mapa == x["mapa"] and self._accesible(p.mapas.get(l.mapa)) and not epocas.motivo_destino(p, l):
+                lugares.append(l)
+        for m in ([ciudad] if ciudad else p.mapas.values()):
+            if m.tipo != "ciudad" or not self._accesible(m):
+                continue
+            for lid, (_, dl, barrio) in self._rivales(m).items():
+                if m is p.mundo:
+                    l = m.lugares.get(lid)
+                    if l is not None and not epocas.motivo_destino(p, l):
+                        lugares.append(l)
+                else:
+                    l = self._lejana(m, dl, barrio)
+                    if l is not None:
+                        lugares.append(l)
+        return lugares
+
+    def marca_vigente(self, marca):
+        """Una base identificada por localidad y banda puede haberse trasladado o rendido."""
+        m = self.p.mapas.get(marca.get("mapa"))
+        if not self.activo() or not self._accesible(m):
+            return False
+        ficha = self._rivales(m).get(marca.get("base_rival"))
+        if not ficha:
+            return False
+        l = m.lugares.get(marca["base_rival"]) if m is self.p.mundo else self._lejana(m, ficha[1], ficha[2])
+        return l is not None and l.tipo == "base_rival" and (l.x, l.y) == (marca.get("x"), marca.get("y"))
+
+    @staticmethod
+    def marca_base(l):
+        """El id de una banda puede repetirse. El marcador lleva la localidad y la puerta exactas."""
+        return dict(mapa=l.mapa, nombre=l.nombre, x=l.x, y=l.y, base_rival=l.id)
+
+    def marcar_base(self, l):
+        marca = self.marca_base(l)
+        if self.p.gps_a_marcador(marca):
+            self.j.sedes.xy[self._clave(l.mapa, l.id)] = [l.x, l.y]
 
     @staticmethod
     def _clave(mid, lid):

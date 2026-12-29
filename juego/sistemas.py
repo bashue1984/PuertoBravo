@@ -686,6 +686,8 @@ class Interior:
                 self.app.voz.repasar_mensajes(-1 if k == pygame.K_PAGEUP else 1)
             else:
                 self.app.voz.repasar(-1 if k == pygame.K_PAGEUP else 1)
+        elif k == pygame.K_i and not getattr(ev, "mod", 0) & (pygame.KMOD_SHIFT | pygame.KMOD_ALT | pygame.KMOD_CTRL):
+            self.p.tecla(ev)
         elif k == pygame.K_m and getattr(ev, "mod", 0) & pygame.KMOD_SHIFT:      # el portátil, enchufado en casa (portatil.py, 1.8.4)
             __import__("juego.portatil", fromlist=["x"]).abrir(self.p, casa=self.l)
         elif k == pygame.K_m:                           # sin salir de casa: el móvil, cómo estás y la hora (issue 29)

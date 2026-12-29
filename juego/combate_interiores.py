@@ -9,6 +9,7 @@ from contextlib import contextmanager
 
 import pygame
 
+from .edificios import es_edificio
 from .entidades import Objeto, Persona
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -34,26 +35,6 @@ _POSE = ("x", "y", "rumbo", "vel", "alt", "vz", "fase", "volando", "mapa", "vel_
 
 def local(p):
     return N.local(p)
-
-
-def es_edificio(l):
-    if l is None:
-        return False
-    if l.get("edificio") is not None:
-        return bool(l.get("edificio"))
-    if l.get("interior") is not None:
-        return bool(l.get("interior"))
-    if l.tipo == "monumento":
-        # Los datos usan «monumento» tanto para edificios como para fuentes.
-        # No se decide por la descripción traducida ni por tener un menú.
-        return l.id in {"iglesia", "ayuntamiento", "torre", "guarida", "faro", "hotel", "fabrica", "ferry",
-                        "mansion", "biblioteca", "museo", "estadio", "bomberos", "deposito", "cb_faro",
-                        "ff_ermita", "it_cueva", "it_faro", "mf_prision", "mf_mina", "mf_oficinas",
-                        "pl_control", "sl_universidad", "sl_catedral", "sl_museo", "vs_iglesia",
-                        "vs_cooperativa", "vs_molino", "vo_ermita", "nc_san_rocco"}
-    return l.tipo not in {"salida", "fuente", "feria", "tesoro", "pesca", "tranvia", "tren", "taxi",
-                          "muelle", "embarcadero", "carrera", "parque", "plaza", "playa", "campo", "camping",
-                          "salto", "rampa", "escondite", "pecio", "banco_parque", "arbol", "monumento"}
 
 
 def permitido(p, l):
@@ -326,6 +307,8 @@ class Escena:
         self.posiciones = {}
         self.gente = []
         self.visitantes = []  # Separados del personal, los presos y los guardias.
+        self.perseguidores = []  # La banda conserva a los supervivientes, no la plantilla del local.
+        self.rodeos_perseguidores = {}
         self.objetos, self.explosiones, self.fuegos = [], [], []
         self.objetivo = None
         self.proyectiles = {}
@@ -372,6 +355,25 @@ class Escena:
         for i, q in enumerate(self.gente):
             self.posiciones.setdefault(q, (44. + (i % 5) * 3, 50. + ((i // 5) % 4) * 3))
         self.p.sis.interiores_fisicos.posiciones(self)
+
+    def _situar_perseguidores(self, presentes):
+        """Un mismo actor no puede combatir aquí y seguir simulándose en la calle."""
+        if self.perseguidores == presentes:
+            return
+        actores = set(presentes)
+        for q in self.perseguidores:
+            if q.muerto or q not in actores:
+                self.rodeos_perseguidores.pop(q, None)
+            if q not in actores:
+                self.posiciones.pop(q, None)
+                if self.objetivo is q:
+                    self.objetivo = None
+        self.perseguidores = presentes
+        if not presentes:
+            return
+        for q in presentes:
+            self.posiciones.setdefault(q, (q.x, q.y))
+        self.p.personas[:] = [q for q in self.p.personas if q not in actores]
 
     def controlador(self):
         return self.control.actor()
@@ -434,6 +436,7 @@ class Escena:
                   "objetivo", "cubierto", "gps", "paseo_auto", "forzando", "reflejos", "_tr_arrojados_objetivos", "_necesidades_mapa_exterior")
         anterior = {k: getattr(p, k, _AUSENTE) for k in campos}
         presentes = self.gente + [q for q in self.visitantes if q not in self.gente]
+        presentes.extend(q for q in self.perseguidores if not getattr(q, "desaparecido", False))
         cuerpos = {q: {k: getattr(q, k, _AUSENTE) for k in ("x", "y", "bloque", "mapa", "_interior_pos_original")}
                    for q in presentes}
         v = self.control.vehiculo()
@@ -509,6 +512,8 @@ class Escena:
         stop_audio(self.p)
         self.restaurar()
         self.p.sis.interiores_fisicos.cerrado(self)
+        # La escena puede reutilizarse. Los caídos no viajan con la siguiente oleada.
+        self._situar_perseguidores([])
         self.terminada = True
         if self.control.host is not None:
             self.p.j.posesion.datos.pop("interior", None)
@@ -586,6 +591,8 @@ class Escena:
             return
         if not p.sis.interiores_fisicos.antes(self):
             return
+        vivos = p.sis.guerra_mundial.perseguidores(self)
+        self._situar_perseguidores(vivos + [q for q in self.perseguidores if q.muerto])
         if self.plano is not None and self.control.vehiculo() is not None:
             AV.mover(self, max(0., min(float(dt), .05)))
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()

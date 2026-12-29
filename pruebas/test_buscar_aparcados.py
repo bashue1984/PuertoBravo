@@ -23,7 +23,7 @@ def partida(actual):
               vehiculos=[], plazas_activas={}, plazas_usadas=set(), mis_lejos=[], modelos={"sedan": MODELO, "moto": {}},
               mt_en_calle=lambda ident: ident != "moto", pos=lambda: (0, 0), mapa_jugable=lambda ident: True,
               sis=Datos(mundo_abierto=Datos(cerrada=lambda ident: "")), prima_receptador=Mock(return_value=40),
-              situar=Mock(return_value="Sedán a 5 metros"), fijar_gps=Mock(), decir=Mock(), app=Mock(),
+              situar=Mock(return_value="Sedán a 5 metros"), fijar_gps=Mock(return_value={}), decir=Mock(), app=Mock(),
               conexion_hacia=Mock(return_value=None), saltos_por_tierra=Mock(return_value=None))
     p.app.pila = [p, object()]
     p.app.cerrar.side_effect = p.app.pila.remove
@@ -76,7 +76,7 @@ class PruebasBuscarAparcados(TestCase):
         p.fijar_gps.assert_not_called()
 
     def test_tren_prefiere_menos_saltos_y_desempata_desde_la_estacion(self):
-        tren = Datos(tipo="tren", x=0, y=0, nombre="Estación de tren")
+        tren = Datos(id="ferrocarril", tipo="tren", x=0, y=0, nombre="Estación de tren")
         p = partida(mapa("origen", tren=tren))
         p.mapas.update(lejos=mapa("lejos", [plaza("a", 3)], tren), cerca=mapa("cerca", [plaza("b", 30)], tren),
                        segunda=mapa("segunda", [plaza("c", 50)], tren))
@@ -84,10 +84,12 @@ class PruebasBuscarAparcados(TestCase):
         with patch.object(desguace, "modelo_aparcado", return_value="sedan"):
             buscar.marcar(p, Datos(), MODELO)
         p.fijar_gps.assert_called_once_with(0, 0, "Estación de tren", radio=6)
+        self.assertEqual(p.fijar_gps.return_value["final"], "ferrocarril")
+        self.assertEqual(p.fijar_gps.return_value["final_marca"], dict(mapa="cerca", x=30, y=0, nombre="Sedán"))
         self.assertIn("en cerca hay aparcado", p.decir.call_args.args[0])
 
     def test_autobus_es_alternativa_por_tierra_si_no_hay_tren(self):
-        bus = Datos(tipo="estacion", x=10, y=0, nombre="Estación de autobuses")
+        bus = Datos(id="terminal", tipo="estacion", x=10, y=0, nombre="Estación de autobuses")
         p = partida(mapa("origen"))
         p.mundo.lugares["bus"] = bus
         p.mapas["Valle"] = mapa("Valle", [plaza("a", 1)])
@@ -96,6 +98,8 @@ class PruebasBuscarAparcados(TestCase):
         with patch.object(desguace, "modelo_aparcado", return_value="sedan"):
             buscar.marcar(p, Datos(), MODELO)
         p.fijar_gps.assert_called_once_with(10, 0, "Estación de autobuses", radio=6)
+        self.assertEqual(p.fijar_gps.return_value["final"], "terminal")
+        self.assertEqual(p.fijar_gps.return_value["final_marca"], dict(mapa="Valle", x=1, y=0, nombre="Sedán"))
         self.assertIn("autobús", p.decir.call_args.args[0])
 
     def test_por_mar_anuncia_sin_tocar_el_gps(self):

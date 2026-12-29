@@ -21,9 +21,30 @@ def _perfil(f):
 
 
 def _mutuo(p, q):
-    return (p.vida_sentimental() and noches.activo(p) and not p.j.estrellas and _libre(p, q)
+    return (p.vida_sentimental() and noches.activo(p) and _libre(p, q)
             and _perfil(getattr(q, "ficha", None)) and p._interes_mutuo(q.ficha)
             and p.puede_proponer(q) and noches.presencia_actual(p, q=q))
+
+
+def aplazamiento(nombre):
+    return tr('{n} dice: «Ahora no. Primero despistamos a la policía y luego jugamos». Os dais un beso y un abrazo. Una breve caricia en la espalda deja la promesa de algo más.').format(n=nombre)
+
+
+def buscados(p, q):
+    return bool(p.j.estrellas or justicia_npc.denunciado(p, q))
+
+
+def aplazar(p, q):
+    """Un aplazamiento no reserva hotel, consume la necesidad ni acepta un encuentro futuro."""
+    if not _mutuo(p, q) or not justicia_npc.linea_visible(p, p.j, q):
+        p.decir(tr("Con la policía detrás no es momento."), True)
+        return
+    q._cita_aplazada = (id(p.j), id(p.mundo))
+    p.decir(aplazamiento(q.ficha["nombre"]), True)
+
+
+def pendiente_de_retomar(p, q):
+    return getattr(q, "_cita_aplazada", None) == (id(p.j), id(p.mundo))
 
 
 def iniciativa_npc(p, q, otro):
@@ -50,6 +71,10 @@ def iniciativa_npc(p, q, otro):
         return False
     q.ganas_bano = 0.
     if random.random() < .5:
+        if justicia_npc.denunciado(p, q) or justicia_npc.denunciado(p, otro):
+            if justicia_npc._ve(p, p.j, q) and justicia_npc._ve(p, p.j, otro):
+                p.decir(tr("{a} y {b} se dan un beso, se abrazan y se acarician la espalda. Quedan en volver a verse cuando despisten a la policía.").format(a=q.nombre, b=otro.nombre))
+            return True
         higiene_citas.entre_vecinos(p, q, otro)
         for persona in (q, otro):
             estres_personas.aliviar_actividad(p, estres_personas.preparar_alivio(p, persona))
@@ -70,10 +95,11 @@ def opciones(p, elegido, actual, terminar):
             return
         q.__dict__.pop("_invitacion_calle", None)
         if not aceptar:
+            q.__dict__.pop("_cita_aplazada", None)
             p.app.pila[-1].refrescar(False)
             p.decir(tr("Declinas la invitación. Cada cual sigue su camino."), True)
             return
-        if not pendiente and p.j.bano.ganas < 1:
+        if not pendiente and not pendiente_de_retomar(p, q) and p.j.bano.ganas < 1:
             return
         terminar()
         def aceptar_cita():
@@ -92,8 +118,10 @@ def opciones(p, elegido, actual, terminar):
             lista.append(Opcion(tr("Rechazar la invitación de {n}").format(n=q.ficha["nombre"]),
                                 lambda q=q: responder(q, True, False), ayuda=tr("Sin coste ni consecuencias.")))
     q = elegido()
-    if q is not None and _mutuo(p, q) and not _vigente(p, q) and p.j.bano.ganas >= 1:
-        lista.append(Opcion(tr("Proponer una cita en privado a {n}").format(n=q.ficha["nombre"]),
+    if q is not None and _mutuo(p, q) and not _vigente(p, q) and (p.j.bano.ganas >= 1 or pendiente_de_retomar(p, q)):
+        texto = (tr("Retomar la invitación a {n}") if pendiente_de_retomar(p, q)
+                 else tr("Proponer una cita en privado a {n}"))
+        lista.append(Opcion(texto.format(n=q.ficha["nombre"]),
                             lambda: responder(q, False, True), ayuda=_ayuda()))
     return lista
 

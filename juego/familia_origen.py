@@ -165,7 +165,7 @@ def opciones_hogar(p, l, conversar):
     ops = []
     for f in familiares:
         contacto = {"familia_id": f["id"]}
-        def saludar(ident=f["id"]):
+        def residente(ident):
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()
                       if r is actual and CV.disponible(p, r) and r.get("lugar") == l.id
@@ -173,10 +173,15 @@ def opciones_hogar(p, l, conversar):
                       and q.necesidades_lugar == l.id and q.necesidades_mapa == l.mapa), None)
             x, y = p.pos()
             radio = acceso_vehiculo.radio(p, l, 16) if p.j.veh and p.truco_en_vehiculo_al_sitio() else 7
-            if p.app.partida is not p or p.mundo.id != l.mapa or math.hypot(x - l.x, y - l.y) > radio or q is None:
+            if p.app.partida is not p or p.lugares.get(l.id) is not l or p.mundo.id != l.mapa or math.hypot(x - l.x, y - l.y) > radio:
+                return None
+            return q
+        def saludar(ident=f["id"]):
+            q = residente(ident)
+            if q is None:
                 p.decir(estado(p, {"familia_id": ident}), True)
                 return
-            conversar(p, q)
+            conversar(p, q, visita=lambda: residente(ident) is q)
         def regalos(ident=f["id"]):
             actual = resolver(p, {"familia_id": ident})
             q = next((q for q, r in getattr(p, "_familia_actores", {}).items()

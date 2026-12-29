@@ -648,6 +648,7 @@ class Calle:
             if a["t"] <= 0:
                 for p in [p for p in self.personas if p.muerto and not p.tag and p.dist(a["x"], a["y"]) < 30]:
                     self.personas.remove(p)                      # se los llevan
+                self.sis.caidos.atendidos(a["x"], a["y"])
                 self.son("curar", xy=(v.x, v.y), ref=8, maxd=60)
                 vigilancia_bugs.servicio_completado(self, v, 'medico', str(a['x']) + ':' + str(a['y']) + ':' + str(self.dia))
                 self.son("puerta_coche", xy=(v.x, v.y), tono=0.82)

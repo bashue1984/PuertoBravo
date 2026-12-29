@@ -307,9 +307,12 @@ def menu_viaje(p):
                                          "sin parar en los semáforos; o sin prisa otra vez. También con Mayúsculas Y. Vale para este viaje, y no toca cómo conduce el piloto del GPS.")))
         pid, nombre = _con_quien(p)
         if pid:
-            from . import menus_adultos
+            from . import menus_adultos, tiempo_juntos
             lista.append(Opcion(tr("Hablar con {n}").format(n=nombre), cerrar_y(lambda: menus_adultos.vida_social(p, directo=pid)),
                                 ayuda=tr("La conversación de siempre, como en su ficha de Vida social: charlar un rato, decirle lo que quieras con tus palabras o proponer un plan.")))
+            pers = p.persona_social(pid)
+            if pers:
+                lista.extend(tiempo_juntos.opciones(p, lambda: m, nombre, pers=pers, vigente=lambda: _con_quien(p)[0] == pid))
         va = aliados_contigo(p)
         if va:
             actual = {"": tr("como siempre"), "cubrir": tr("cubriéndote"), "atacar": tr("disparando a los enemigos") if a_pie else tr("disparando por la ventanilla"),

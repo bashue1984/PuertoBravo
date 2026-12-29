@@ -30,6 +30,7 @@ from .entidades import Objeto
 from . import credito_estudios
 from .i18n import tr
 from . import ediciones_frente, equipo_frente, mejoras_inventario, trucos_armas
+import math
 import random
 
 from .trucos_ajustes import AJ, ARMAS, _num, umbral_espiritu
@@ -40,10 +41,11 @@ from . import sistemas, astillero, vehiculo_ajustado, ajustes_vehiculo
 from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
-from . import world_news, tienda_portatil
+from . import world_news, tienda_portatil, bano_reaccion
 from . import combustible, baterias_truco
 from . import direccion_negocios as DN, mejoras_automaticas
-from . import vehicle_conversion, seleccion_robo, epocas
+from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, servicios_calle
+from .partida_local import local as partida_local
 from . import espiritu_estado as espiritu, espiritu_guardas, posesion_estado
 from . import pacifismo, acompanantes_comunidad
 
@@ -87,7 +89,7 @@ TIPOS = {
     "ropa_duradera": (I, "solo"),
     "traje_sigilo_inagotable": (I, "solo"),
     "disfraces_duraderos": (I, "solo"),
-    "sin_bano": (I, "solo"),
+    "sin_bano": (I, "solo"), "bano_recarga_auto": (I, "solo"),
     "sin_averias_locales": (I, "solo"),
     "casas_limpias": (I, "solo"),
     "maquinaria_duradera": (I, "solo"),
@@ -367,6 +369,7 @@ class Trucos:
         if ident == "mejoras_automaticas":
             mejoras_automaticas.actualizar(self, forzar=True)
         if ident == "sin_bano":
+            bano_reaccion.fin_busqueda(self)
             self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
@@ -399,6 +402,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == "recoger_todo":
+            self.sis.caidos.limpiar()
         if ident == "negocios_preferidos":
             DN.sincronizar(self)
         if ident == "espiritu_poderes" and posesion_estado.activa(self):
@@ -859,8 +864,99 @@ def _veh_cerca(p):
     return v
 
 
+def _admite_salto(mapa, v, xy):
+    """Un punto navegable para el mismo vehículo, sin abandonarlo en la orilla."""
+    if v is None and mapa.tipo == "mar":
+        return mapa.superficie(*xy) in ("agua", "arena")
+    if v is not None and v.modelo.get("vuela"):
+        return True
+    if v is not None and v.modelo.get("barco"):
+        return mapa.transitable(*xy) if mapa.tipo == "mar" else mapa.superficie(*xy) == "agua"
+    return mapa.transitable(*xy)
+
+
+def _salto_entre_mapas(p, mapa, xy):
+    """Cruzar una localidad usa la transición normal. Los portales tienen su propia entrada."""
+    if (not partida_local(p) or p.interior or p.transicion or p.jus_preso()
+            or p.mundo.tipo not in ("ciudad", "pueblo") or mapa.tipo not in ("ciudad", "pueblo")
+            or epocas.epoca_mapa(p, mapa) != epocas.actual(p)
+            or not _admite_salto(mapa, p.j.veh, xy)):
+        return False
+    jugador = p.j
+    if movilidad_personal.activo(p):
+        if not movilidad_personal.viajar(p, mapa.id, *xy):
+            raise _NoSePuede(tr("Ese destino no está disponible."))
+    else:
+        p.cambiar_mapa(mapa.id, *xy)
+    if p.mundo is not mapa or p.j is not jugador:
+        raise _NoSePuede(tr("Ese destino no está disponible."))
+    return True
+
+
+def _paso_util(mapa, v, origen, destino, ruta):
+    """No repetir un cruce ni perder terreno aunque el GPS conserve una ruta antigua."""
+    distancia = math.dist(origen, destino)
+    pasos = (xy for xy in ruta if math.dist(xy, destino) < distancia and _admite_salto(mapa, v, xy))
+    return min(pasos, key=lambda xy: math.dist(xy, destino), default=None)
+
+
+def _destino_gps(p, g):
+    """El destino final puede ser un marcador, no el lugar vecino que sirve para trazar la ruta."""
+    if g.get("mapa", p.mundo.id) != p.mundo.id:
+        raise _NoSePuede(tr("Ese destino no está disponible."))
+    marca = g.get("final_marca")
+    if marca and marca.get("base_rival") and not p.sis.sedes.marca_vigente(marca):
+        raise _NoSePuede(tr("Ese destino no está disponible."))
+    final = g.get("final")
+    lugar = p.lug(final) if final else p._lugar_del_gps()
+    if final and lugar is None:
+        raise _NoSePuede(tr("Ese destino no está disponible."))
+    # La cabina es exterior, incluso si el establecimiento contiguo no abre.
+    cabina = not final and lugar and g.get("cabina") == lugar.id and servicios_calle.cabina(lugar)
+    if lugar is not None and not cabina:
+        motivo = epocas.motivo_destino(p, lugar)
+        if motivo:
+            raise _NoSePuede(motivo)
+    if final:
+        mapa = p.mapas[lugar.mapa]
+        if marca and marca.get("mapa") == mapa.id:
+            xy, nombre = (marca["x"], marca["y"]), marca["nombre"]
+        else:
+            xy, nombre = (lugar.x, lugar.y), lugar.nombre
+        if mapa is p.mundo or _salto_entre_mapas(p, mapa, xy):
+            return xy, nombre
+        # Si la propia puerta está obstruida, desde la salida de carretera se puede
+        # avanzar hasta un cruce útil al otro lado. No se saltan ferris ni portales.
+        salida = p._lugar_del_gps()
+        if (salida and salida.tipo == "salida" and math.dist(p.pos(), g["dest"]) < 0.5
+                and mapa.tipo in ("ciudad", "pueblo")):
+            entrada = p.lug(salida.get("a_lugar"))
+            if entrada and entrada.mapa == mapa.id:
+                origen = (entrada.x, entrada.y)
+                paso = _paso_util(mapa, p.j.veh, origen, xy, mapa.ruta(*origen, *xy))
+                if paso is not None and _salto_entre_mapas(p, mapa, paso):
+                    return paso, mapa.describir(*paso)
+    destino = tuple(g["dest"])
+    if _admite_salto(p.mundo, p.j.veh, destino):
+        if final and math.dist(p.pos(), destino) < 0.5:
+            raise _NoSePuede(p.pista_de_llegada(p._lugar_del_gps()) or tr("Pulsa Intro para continuar el viaje."))
+        return destino, g.get("nombre") or tr("el destino")
+    # Solo se usa un punto de la ruta si acerca al jugador. El GPS conserva su
+    # destino para volver a probarlo aunque el reloj esté detenido.
+    distancia = math.dist(p.pos(), destino)
+    paso = _paso_util(p.mundo, p.j.veh, p.pos(), destino, g.get("ruta", ()))
+    if paso is not None:
+        return paso, p.mundo.describir(*paso)
+    if p.j.veh is None:
+        libre = p.mundo.punto_libre(*destino)
+        if math.dist(libre, destino) < distancia and _admite_salto(p.mundo, None, libre):
+            return libre, p.mundo.describir(*libre)
+        raise _NoSePuede(tr("Ese destino no está disponible."))
+    return destino, g.get("nombre") or tr("el destino")
+
+
 def _ir_al_objetivo(p):
-    """Te lleva a la elección expresa o, si no hay ninguna, al destino del GPS."""
+    """La última elección explícita prevalece sobre el GPS automático."""
     elegida, o = seleccion_robo.estado(p)
     if elegida and not seleccion_robo.ruta_elegida(p):
         if o is None:
@@ -868,33 +964,20 @@ def _ir_al_objetivo(p):
         x, y, nombre = o.x, o.y, o.nombre
     elif p.gps:
         sigue = p.gps.get("sigue") or p.gps.get("cosa")
-        if sigue is None:
-            # También se revalida una ruta guardada antes de cambiar las reglas del mundo.
-            final = p.gps.get("final")
-            lugar = p.lug(final) if final else p._lugar_del_gps()
-            if final and lugar is None:
-                raise _NoSePuede(tr("Ese destino no está disponible."))
-            if lugar is not None:
-                motivo = epocas.motivo_destino(p, lugar)
-                if motivo:
-                    raise _NoSePuede(motivo)
-        x, y = (sigue.x, sigue.y) if sigue is not None and hasattr(sigue, "x") else p.gps["dest"]
-        nombre = p.gps.get("nombre") or tr("el destino")
+        if sigue is not None and hasattr(sigue, "x"):
+            x, y = sigue.x, sigue.y
+            nombre = p.gps.get("nombre") or tr("el destino")
+        else:
+            (x, y), nombre = _destino_gps(p, p.gps)
     else:
         raise _NoSePuede(tr("No tienes nada fijado con la Q ni ningún destino en el GPS."))
     v = p.j.veh
     if v is not None:
-        if v.modelo.get("vuela"):
-            destino = (x, y)                                   # conserva la fase y la altura de vuelo
-        elif v.modelo.get("barco"):
-            agua = p.mundo.transitable(x, y) if p.mundo.tipo == "mar" else p.mundo.superficie(x, y) == "agua"
-            if not agua:
+        if not _admite_salto(p.mundo, v, (x, y)):
+            if v.modelo.get("barco"):
                 raise _NoSePuede(tr("Ese destino no está en el agua. El barco se queda contigo donde está."))
-            destino = (x, y)
-        elif p.mundo.transitable(x, y):
-            destino = p.mundo.punto_libre(x, y)
-        else:
             raise _NoSePuede(tr("No hay sitio para el vehículo en ese destino. Sigues dentro, en el mismo lugar."))
+        destino = (x, y) if v.modelo.get("vuela") or v.modelo.get("barco") else p.mundo.punto_libre(x, y)
         v.x, v.y = destino
         p.j.x, p.j.y = destino
         v.vel = 0.0
@@ -908,6 +991,10 @@ def _ir_al_objetivo(p):
             p._vc_poner_detras(v, remolque)
         if v.canal is not None:
             v.canal.mover(*destino)
+    elif p.mundo.tipo == "mar" and _admite_salto(p.mundo, None, (x, y)):
+        p.j.x, p.j.y = x, y
+        if p.mundo.superficie(x, y) == "arena":
+            p._fin_agua()
     else:
         p.teletransportar(x, y)
     if hasattr(p, "parar_paseo"):
@@ -1160,7 +1247,8 @@ def _a_pacificar(p, t):
 
 
 def _a_quitar_caidos(p, t):
-    n = _quitar_personas(p, lambda q: q.muerto)
+    n = p.sis.caidos.limpiar()
+    n += _quitar_personas(p, lambda q: q.muerto)
     if not n:
         raise _NoSePuede(tr("No hay nadie caído."))
     return tr("Se retiran {n} caídos.").format(n=n)

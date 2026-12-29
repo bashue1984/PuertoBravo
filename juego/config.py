@@ -262,6 +262,8 @@ POR_DEFECTO = {
     "ventanillas": "realista",     # las ventanillas con Mayúsculas P: realista | sencillo | no (1.8.5, foro 976, ventanillas.py)
     "elecciones_votar": "todo",    # votar y ser miembro de mesa en las elecciones: todo | votar | no (1.8.5, issue 114, votar.py)
     "ir_al_bano": "sin_apuros",    # con la vida realista, las ganas de ir al baño: sin_apuros | realista | no (bano.py)
+    "bano_reaccion": "normal",    # reacción al aviso urgente: normal | aqui | buscar | dirigir
+    "bano_recarga_auto": False,   # recuperar una carga antes de un accidente
     "muelle_gente": True,          # tu pareja y tus conocidos también publican en El Muelle (1.8.5, foro 979, muelle_gente.py)
     "aspecto_gente": "completo",   # cómo es la gente: completo | breve | no (1.8.8, issue 213, aspecto_gente.py)
     "social_por_ciudad": "localidad",   # Vida social: gente por conocer de tu localidad | todas (1.8.8, PR 223, menus_adultos.py)
@@ -604,6 +606,7 @@ POR_DEFECTO = {
     "radio_policia": True,         # con un escáner o en una patrulla robada, se oye la radio de la policía cuando te buscan
     "policia_jurisdiccion": True,  # buscado donde no hay policía, la búsqueda se pierde enseguida: te has ido de su jurisdicción (jurisdiccion.py)
     "guerra_calle": False,         # modo: las bandas se ven por la calle y los barrios se conquistan peleando allí
+    "guerra_mundial": False,       # las represalias de una banda siguen en otras localidades
     "gente_actua": True,           # la gente con la que hablas puede seguirte un rato, pegarte tras una discusión, denunciarte o hacerte un favor
     "ia_acciones": False,          # con el modo IA: el modelo puede proponer una acción de una lista cerrada, y el juego decide si pasa
     "pareja_convive": False,       # contenido para adultos: poder pedirle a tu pareja que se venga a vivir contigo
@@ -1196,6 +1199,7 @@ OPCIONES = {
     "golpes_vehiculo": ["realista", "suave", "antes"],
     "elecciones_votar": ["todo", "votar", "no"],
     "ir_al_bano": ["sin_apuros", "realista", "no"],
+    "bano_reaccion": ["normal", "aqui", "buscar", "dirigir"],
     "ritmo_necesidades": ["suave", "muy_suave", "realista"],
     "persona_esquiva": ["dificil", "muy_dificil", "normal", "no"],
     "aspecto_gente": ["completo", "breve", "no"],

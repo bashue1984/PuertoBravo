@@ -11,7 +11,7 @@ import random
 from . import embarazo_imprevisto, gente
 from .charla import ficha
 from . import familia_cuidados
-from . import noches
+from . import noches, trato_privado
 from . import ciclo_vida, vinculos_encuentros, higiene_citas
 
 # Los tipos de noche y la tienda íntima están en los datos (data/datos/noches.json; noches.configurar los pone aquí al
@@ -185,12 +185,12 @@ class Intimidad:
         j = self.j
         f = ficha(q)
         n = f["nombre"]
-        if j.estrellas:
-            self.app.son("error")
-            self.decir(tr("Con la policía detrás no es momento."), True)
-            return False
         if self.sin_consentimiento(n):                           # muy afectado, nada íntimo (issue 51)
             return False
+        if trato_privado.buscados(self, q):
+            trato_privado.aplazar(self, q)
+            return False
+        q.__dict__.pop("_cita_aplazada", None)
         if not self.puede_proponer(q):
             self.decir(f"{n}: " + random.choice([tr("Para, para. Todavía no."), tr("No tan rápido. Conóceme un poco más."), tr("Me caes bien, pero no.")]), True)
             self._trato(f, -4)
@@ -213,9 +213,14 @@ class Intimidad:
         contexto = noches.contexto_actual(self)
 
         def valido():
-            return (self.j is j and noches.contexto_actual(self) == contexto
+            if not (self.j is j and noches.contexto_actual(self) == contexto
                     and noches.presencia_actual(self, q=q) and self.puede_proponer(q)
-                    and not self.sin_consentimiento(n))
+                    and not self.sin_consentimiento(n)):
+                return False
+            if trato_privado.buscados(self, q):
+                trato_privado.aplazar(self, q)
+                return False
+            return True
 
         def reservar():
             if aqui:

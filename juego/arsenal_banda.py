@@ -24,6 +24,7 @@ Subsistema p.sis.arsenal; el estado en j.arsenal (estado_evolucion.py). Los núm
 import random
 
 from .i18n import tr
+from . import tiempo_juntos
 from .ajustes import Ajustes
 from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
@@ -538,6 +539,7 @@ class Arsenal(Subsistema):
             ops.append(Opcion(tr("Espérame aquí"), y_cierra(esperar), ayuda=tr("Se queda donde está mientras los demás siguen contigo.")))
         else:
             ops.append(Opcion(tr("Ven conmigo"), y_cierra(venir), ayuda=tr("Deja de esperar y vuelve a tu lado.")))
+        ops.extend(tiempo_juntos.con_persona(p, lambda: m, a, nombre=n))
         ops.append(Opcion(tr("Vete a casa"), y_cierra(a_casa), ayuda=tr("Deja de acompañarte. Sigue en tu banda.")))
         if f is not None:
             ops.append(Opcion(tr("Su ficha: hablar, invitarle, su tarea y su rango"), y_cierra(lambda: menu_miembro(p, f)), ayuda=tr("Lo mismo que desde el móvil, en Tu banda.")))

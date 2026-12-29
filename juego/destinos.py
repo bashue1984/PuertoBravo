@@ -10,7 +10,7 @@
 
 El modelo de destinos del GPS (un destino y, debajo, el que espera) está en `Partida.fijar_gps`.
 """
-from . import contenido
+from . import contenido, seleccion_robo
 from .i18n import tr
 import math
 import time
@@ -277,6 +277,7 @@ class Destinos:
                 self.gps_mision(hablar=False)
         elif self.gps is None and self.trabajo.get("lugar") is not None:
             self.gps_a_lugar(self.trabajo["lugar"], auto=True, callar=True)
+        seleccion_robo.marcar_ruta(self, self.gps)
         d = self.objetivo_donde()
         self.app.son("notificacion")
         if d is None:
@@ -291,6 +292,28 @@ class Destinos:
         return True
 
     # ------------------------------------------------------------------ quitar y recuperar
+    def tecla_gps(self, ctrl, mayus):
+        """Solo elegir o recuperar un destino nuevo cambia la prioridad del salto."""
+        anterior = self.gps
+        if ctrl:
+            self.recuperar_gps()
+        elif mayus:
+            self.quitar_gps_jugador()
+        elif not self.gps and self.mision and self.gps_mision(hablar=False):
+            self.app.son("notificacion")
+            self.repetir_gps()
+        elif not self.gps and self.trabajo and self.trabajo_volver_gps():      # el destino del trabajo (o la limpieza), si se había quitado
+            self.app.son("notificacion")
+        elif not self.gps and not self.trabajo and self.caza_gps(callar=True):      # la zona de quien buscas por una recompensa (1.8.3)
+            self.app.son("notificacion")
+            self.repetir_gps()
+        elif not self.gps and getattr(self, "gps_cancelado", None):
+            self.recuperar_gps()                             # sin destino y sin misión: la G recupera el último que quitaste
+        else:
+            self.repetir_gps()
+        if not anterior and self.gps:
+            seleccion_robo.marcar_ruta(self, self.gps)
+
     def trabajo_volver_gps(self):
         """La G sin GPS y con un trabajo: vuelve a marcar su destino y lo dice. La limpieza del agua lleva a la pieza más
         cercana o a la zona (limpieza.py). False si el trabajo no tiene a dónde llevarte."""
@@ -305,7 +328,8 @@ class Destinos:
         return True
 
     def _recordar_cancelado(self, g):
-        c = {k: g.get(k) for k in ("dest", "nombre", "sigue", "auto", "radio", "cosa", "final", "mapa")}
+        c = {k: g.get(k) for k in ("dest", "nombre", "sigue", "auto", "radio", "cosa", "final", "mapa",
+                                    "final_marca", "cabina", "para")}
         l = self._lugar_del_gps() if g is self.gps else None
         c["lugar"] = g.get("final") or (l.id if l is not None else None)
         self.gps_cancelado = c
@@ -359,7 +383,9 @@ class Destinos:
             self.decir(tr('{nombre} era de una misión o de un trabajo que ya no tienes en curso.').format(nombre=(c['nombre'])), True)
             return False
         lugar = self.lug(c["lugar"]) if c.get("lugar") else None
-        if lugar is not None:
+        if c.get("final_marca"):
+            self.gps_a_marcador(c["final_marca"], desvio=True)
+        elif lugar is not None and not c.get("cabina"):
             self.gps_a_lugar(lugar, auto=bool(c.get("auto")), callar=True, desvio=not c.get("auto"))
         elif c.get("mapa") != self.mundo.id:
             self.app.son("error")
@@ -371,6 +397,10 @@ class Destinos:
             self.app.son("error")
             self.decir(tr('No se ha podido recuperar {nombre}.').format(nombre=(c['nombre'])), True)
             return False
+        for clave in ("cabina", "para"):
+            if c.get(clave) is not None:
+                self.gps[clave] = c[clave]
+        seleccion_robo.marcar_ruta(self, self.gps)
         self.gps_cancelado = None
         self.app.son("notificacion")
         base = self.gps.get("anterior")

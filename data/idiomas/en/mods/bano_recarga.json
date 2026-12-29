@@ -1,0 +1,9 @@
+{
+  "textos": {
+    "Ganas de ir al baño, {actual} de 100. A partir de {minimo}, elige Recargar en el baño o en tu vehículo. En la calle, acércate a cinco metros o menos de una cabina. Necesitas el esparcidor o el pulverizador, espacio en el depósito y la maquinaria de campo activa. Con munición infinita no hace falta recargar. También puedes recargar en la cooperativa o con comida caducada para el esparcidor y bebidas caducadas para el pulverizador.": "Toilet need, {actual} out of 100. At {minimo} or more, choose Refill at a toilet or in your vehicle. Outdoors, get within five metres of a portable toilet. You need a spreader or sprayer with room in the tank and farm machinery enabled. Infinite ammunition removes the need to refill. You can also refill at the cooperative, or use expired food for the spreader and expired drinks for the sprayer.",
+    "Evitas un accidente.": "You avoid an accident.",
+    "Usar el baño de la prisión": "Use the prison toilet",
+    "Hay baños en todos los edificios, incluida la prisión. En los vehículos hay un baño o un kit portátil. En la calle puedes marcar una cabina en el GPS.": "Every building has a toilet, including the prison. Vehicles have a toilet or a portable kit. Outdoors you can mark a portable toilet on the GPS.",
+    "{n} no ha llegado al baño a tiempo.": "{n} didn’t reach a toilet in time."
+  }
+}
