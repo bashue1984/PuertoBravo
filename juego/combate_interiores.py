@@ -24,7 +24,7 @@ from . import denuncias_npc
 from . import vigilancia_bugs
 from . import misiones_seguimiento
 from . import justicia_npc, posesion_estado as PE, control_recinto as CR, control_actor as CA
-from . import movimiento_modos as MM, acceso_vehiculo as AV
+from . import movimiento_modos as MM, acceso_vehiculo as AV, paseo_recinto as PR
 
 _AUSENTE = object()
 _OBJETO = ("tipo", "nombre", "x", "y", "sonido", "tag", "valor", "arma", "item", "alt", "_tr_arrojada")
@@ -313,7 +313,8 @@ class Escena:
         self.perseguidores = []  # La banda conserva a los supervivientes, no la plantilla del local.
         self.rodeos_perseguidores = {}
         self.objetos, self.explosiones, self.fuegos = [], [], []
-        self.objetivo = None
+        self.objetivo = self.destino = None
+        self.paseo = PR.Paseo(self)
         self.proyectiles = {}
         self.reflejos = []
         self.xy = (50., 44.)
@@ -512,6 +513,9 @@ class Escena:
 
     def cerrado(self):
         from .incendios_persistentes import stop_audio
+        self.paseo.detener()
+        if self.plano is not None:
+            self.destino = None
         stop_audio(self.p)
         self.restaurar()
         self.p.sis.interiores_fisicos.cerrado(self)
@@ -530,26 +534,59 @@ class Escena:
                 f["canal"].parar()
                 f["canal"] = None
 
+    def guia(self):
+        if self.plano is not None:
+            self.p.sis.interiores_fisicos._puntos(self)
+
+    def paso_permitido(self, y):
+        return True
+
+    def cancelar_destino(self):
+        self.paseo.detener()
+        self.destino = None
+
+    def llegar(self, salto=False):
+        PR.llegada(self, self.destino)
+        self.cancelar_destino()
+
+    def atajo_objetivo(self, ev):
+        if self.objetivo is None:
+            return self.guia()
+        with self.contexto():
+            q = self.objetivo
+            if (q not in self.p.personas or CA.inmovil(self.p, q) or getattr(q, "desaparecido", False)
+                    or not self.mundo.transitable(q.x, q.y)):
+                return self.p.decir(tr("No tienes un objetivo real disponible fijado con la Q."), True)
+            self.poner_pose_control(q.x, q.y, self.rumbo)
+            self.p.trucos_usar()
+            self.p.son("teletransporte", cat="interfaz")
+            self.p.decir(tr("Apareces en {nombre}.").format(nombre=q.nombre), True)
+
     def tecla(self, ev):
         p, k = self.p, ev.key
         if self.terminada or not self.control_valido() or not permitido(p, self.l):
             if getattr(p, "_combate_interior", None) is self:
                 antes_transicion(p)
             return
+        if PR.tecla(self, ev):
+            return
         if self.control.vehiculo() is not None:
             if k == pygame.K_ESCAPE:
                 self.app.cerrar(self)
                 return
             if k in MM.FLECHAS:
-                if self.plano is not None and getattr(ev, "nueva_pulsacion", True):
+                if self.mundo.plano is not None and getattr(ev, "nueva_pulsacion", True):
                     AV.mover(self, .05, k)
                 return
             if k == pygame.K_F1 and self.plano is not None:
                 AV.ayuda(self)
+                self.app.decir(PR.ayuda())
                 return
             if k in (pygame.K_a, pygame.K_d, pygame.K_x, pygame.K_s):
                 return  # La visita nunca pone en marcha el motor ni cambia el modo de vuelo.
         if p.sis.interiores_fisicos.tecla(self, ev):
+            if k == pygame.K_F1 and PR.vigente(self):
+                self.app.decir(PR.ayuda())
             return
         if k == pygame.K_ESCAPE:
             self.app.cerrar(self)
@@ -583,7 +620,11 @@ class Escena:
             elif k == pygame.K_SPACE and p.j.veh is not None:
                 return  # no vender ni abandonar el vehículo aparcado fuera
             else:
+                eleccion = getattr(p, "_seleccion_explicita", None)
                 p.tecla(ev)
+                if (k == pygame.K_q and self.destino and p.objetivo is not None
+                        and getattr(p, "_seleccion_explicita", None) is not eleccion):
+                    self.cancelar_destino()
 
     def actualizar(self, dt):
         p = self.p
@@ -596,8 +637,9 @@ class Escena:
             return
         vivos = p.sis.guerra_mundial.perseguidores(self)
         self._situar_perseguidores(vivos + [q for q in self.perseguidores if q.muerto])
-        if self.plano is not None and self.control.vehiculo() is not None:
-            AV.mover(self, max(0., min(float(dt), .05)))
+        hacia = self.paseo.siguiente() if self.paseo.activo else None
+        if self.mundo.plano is not None and self.control.vehiculo() is not None:
+            AV.mover(self, max(0., min(float(dt), .05)), hacia=hacia)
         tripulantes = set(getattr(p.j.veh, "pasajeros", ())) if p.j.veh else set()
         exteriores = [q for q in N.actores(p) if q not in self.gente and q not in self.visitantes and q not in tripulantes]
         with self.contexto():
@@ -620,7 +662,7 @@ class Escena:
                 p.sis.posesion.mover(mundo)
             elif p.j.veh is None and not getattr(self, "sentado", False):
                 if not p.sis.espiritu_acciones.mover(propio):
-                    p.caminar(propio)
+                    p.caminar(propio, hacia=hacia)
             p.actualizar_combate(mundo if PE.activa(p) else propio)
             p.sis.espiritu_acciones.actualizar(propio)
             if self.terminada or p.transicion:
@@ -648,6 +690,8 @@ class Escena:
             if self.terminada:
                 return
             p.mez.situar_oyente(*p.pos(), p.frente())
+        if hacia is not None:
+            self.paseo.comprobar(dt)
         if mundo > 0 and not self.terminada:
             misiones_seguimiento.desde_interior(p, mundo)
             N.avanzar_fisiologia(p, mundo * p.ritmo_reloj(), exteriores)

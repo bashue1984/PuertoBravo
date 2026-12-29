@@ -1750,7 +1750,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         return ((0.65 if self.j.tumbado else 1.3 if self.j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia") + self.sis.habilidades.extra("carrera")) if correr else 2.6)
                 * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie() * self.vc_factor_pie())
 
-    def caminar(self, dt, manual=False):
+    def caminar(self, dt, manual=False, hacia=None):
         if puesto_fijo.quieto(self):
             return
         if equipo_especial.incapacitado(self, self.j):
@@ -1787,25 +1787,20 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             rad = math.radians(j.rumbo)
             dx, dy = math.sin(rad) * av, math.cos(rad) * av
         solo = False
-        if getattr(self, "paseo_auto", False) and (not self.app.pila or self.app.pila[-1] is self):      # con un menú abierto, no se camina (foro 1023)
+        if hacia is not None:
+            dx, dy = hacia[0] - j.x, hacia[1] - j.y
+            distancia = math.hypot(dx, dy)
+            if distancia < 1e-8:
+                return
+            dx, dy = dx / distancia, dy / distancia
+            j.rumbo = M.rumbo_a(dx, dy)
+        elif getattr(self, "paseo_auto", False) and (not self.app.pila or self.app.pila[-1] is self):
             if dx or dy:
                 self.parar_paseo(tr("Dejas de caminar solo."))
             elif not self.gps:
                 self.paseo_auto = False             # ha llegado: el GPS ya lo ha dicho
             else:
-                ruta = self.gps["ruta"]
-                bx, by = ruta[0]
-                if len(ruta) > 1:                   # en los cruces intermedios va por la esquina de la acera, no por el centro
-                    # La esquina se elige una vez por cruce: si estabas justo en el eje de la calle (al bajar de un coche, o
-                    # sobre la vía del tren, que va por el centro), antes la esquina cambiaba de lado a cada paso y te
-                    # quedabas temblando en medio, encima de la vía (foro, 1.8.2).
-                    lado = getattr(self, "paseo_esquina", None)
-                    if not lado or lado[0] != (bx, by):
-                        sx = (1 if j.x >= bx else -1) if abs(j.x - bx) > 1.0 else (1 if ruta[1][0] >= bx else -1)
-                        sy = (1 if j.y >= by else -1) if abs(j.y - by) > 1.0 else (1 if ruta[1][1] >= by else -1)
-                        lado = self.paseo_esquina = ((bx, by), sx, sy)
-                    bx += 7.5 * lado[1]
-                    by += 7.5 * lado[2]
+                bx, by = navegacion_partida.tramo_calle(self)
                 ddx, ddy = bx - j.x, by - j.y
                 n = math.hypot(ddx, ddy)
                 if n > 0.3:
@@ -1828,7 +1823,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         if tambaleo:
             ang = math.sin(self.t * 1.3) * tambaleo * 1.3
             dx, dy = dx * math.cos(ang) - dy * math.sin(ang), dx * math.sin(ang) + dy * math.cos(ang)
-        paso = vel * dt
+        paso = vel * dt if hacia is None else min(vel * dt, distancia)
         nx, ny = j.x + dx * paso, j.y + dy * paso
         movido = 0.0
         ox, oy = j.x, j.y

@@ -495,6 +495,21 @@ def _gps(self, dt):
         self.t_baliza = max(0.3, min(1.6, d / 45.0))
 
 # ----------------------------------------------------------------- a pie
+def tramo_calle(self):
+    """En un cruce, mantén la esquina elegida hasta dejarlo atrás para no oscilar entre aceras."""
+    j, ruta = self.j, self.gps["ruta"]
+    bx, by = ruta[0]
+    if len(ruta) > 1:
+        lado = getattr(self, "paseo_esquina", None)
+        if not lado or lado[0] != (bx, by):
+            sx = (1 if j.x >= bx else -1) if abs(j.x - bx) > 1.0 else (1 if ruta[1][0] >= bx else -1)
+            sy = (1 if j.y >= by else -1) if abs(j.y - by) > 1.0 else (1 if ruta[1][1] >= by else -1)
+            lado = self.paseo_esquina = ((bx, by), sx, sy)
+        bx += 7.5 * lado[1]
+        by += 7.5 * lado[2]
+    return bx, by
+
+
 def alternar_paseo(self):
     """Caminar solo: el personaje sigue a pie la ruta del GPS sin que haya que llevarlo."""
     if getattr(self, "paseo_auto", False):

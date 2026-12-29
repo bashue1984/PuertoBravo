@@ -12,7 +12,7 @@ from . import posesion_estado as PE, nucleo_estado as NE
 from . import identidad_prision as IP, espiritu_estado, custodia_prision, guardias_prision
 from . import seleccion_robo, vehicle_conversion, pactos_penal as pactos, ronda_social
 from . import menus_infancia_diario as expediente
-from . import espera_prision
+from . import espera_prision, paseo_recinto as PR
 from .entidades import Persona
 from .estado_infancia import prision
 from . import estres_personas as EP
@@ -790,19 +790,27 @@ class Escena(CI.Escena):
                 texto += " " + self.mundo.plano.indicacion(self.xy, self.destino)
             self.p.decir(texto, True)
 
+    def puede_guiar(self, pantalla):
+        if self.ingreso is not None or self.visita is not None:
+            return self.vigente_en(pantalla)
+        # Las visitas ordinarias solo reciben indicaciones, nunca acceso a gestiones de una condena.
+        return (self.p.jus_preso() is None and self.p.sis.interiores_fisicos.vigente(self)
+                and self.app.pila[-1] is pantalla and vigente(self.p))
+
     def guia(self):
-        if not self.vigente_en(self):
+        if not self.puede_guiar(self):
             return
         plano = self.mundo.plano
 
         def elegir(z, vuelta=False):
-            if not self.vigente_en(m):
+            if not self.puede_guiar(m):
                 return
             self.app.cerrar(m)
-            if not self.vigente_en(self):
+            if not self.puede_guiar(self):
                 return
             if vuelta and not self._puede_correr():
                 return
+            self.paseo.detener()
             self._dia_circuito = self.p.dia if vuelta else None
             self.destino = z
             self._tramo = None
@@ -810,9 +818,10 @@ class Escena(CI.Escena):
             self.situacion()
 
         ops = [Opcion(tr("{nombre}, a {metros} metros").format(nombre=tr(z["nombre"]), metros=round(math.dist(self.xy, (z["x"], z["y"])))),
-                      lambda z=z: elegir(z), ayuda=tr("Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. Tabulador repite la indicación."))
+                      lambda z=z: elegir(z), ayuda=tr("Intro te indica por dónde caminar. En cada giro oirás el tramo siguiente. Tabulador repite la indicación.")
+                      + " " + PR.ayuda())
                for z in plano.puntos]
-        if math.dist(self.xy, (50, 60)) <= 3 and "patio" in plano.por_id:
+        if self.vigente_en(self) and math.dist(self.xy, (50, 60)) <= 3 and "patio" in plano.por_id:
             ops.append(Opcion(tr("Hacer el circuito del patio a pie"), lambda: elegir(plano.por_id["valla_oeste"], True),
                               ayuda=tr("Con el patio abierto, llega a la valla oeste, después a la este y vuelve al centro. Cuenta como el ejercicio diario.")))
         ops.append(Opcion(tr("Dejar de seguir las indicaciones"), lambda: elegir(None), ayuda=tr("Vuelves a caminar sin seguir una ruta.")))
@@ -834,7 +843,7 @@ class Escena(CI.Escena):
             self._dia_circuito = self.destino = None
             self.guardar_fuera_de_turno()
             return
-        if math.dist(self.xy, (z["x"], z["y"])) <= 1.5:
+        if math.dist(self.xy, (z["x"], z["y"])) <= (.005 if self.paseo.activo else 1.5):
             self.destino = None
             self._tramo = None
             if self._dia_circuito is not None:
@@ -914,6 +923,22 @@ class Escena(CI.Escena):
             Opcion(tr("Volver a caminar por la prisión"), lambda: self.app.cerrar(m))])
         self.app.abrir(m)
 
+    def paso_permitido(self, y):
+        if self.ingreso and not self.ingreso.get("puerta_forzada") and y < 35.5:
+            self.p.decir(tr("Primero fuerza la puerta principal, al norte de las cancelas."), True)
+            return False
+        return True
+
+    def cancelar_destino(self):
+        super().cancelar_destino()
+        self._tramo = self._dia_circuito = None
+
+    def llegar(self, salto=False):
+        if salto:
+            self._dia_circuito = None  # Un salto no cuenta como una vuelta a pie.
+        self._zona = self.destino["id"]
+        self.orientar()
+
     def atajo_objetivo(self, ev):
         """El recinto tiene su propio plano. No se mueve el GPS ni el vehículo de la calle."""
         p = self.p
@@ -922,7 +947,7 @@ class Escena(CI.Escena):
                 or not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False))):
             return
         with self.contexto():
-            if ev.mod & pygame.KMOD_SHIFT:
+            if ev.key == pygame.K_BACKQUOTE and ev.mod & pygame.KMOD_SHIFT:
                 # Sin una elección expresa, el atajo de la calle vendería el vehículo ocupado.
                 if p.j.veh is not None and seleccion_robo.obtener_seleccion(p) not in self.gente + self.perseguidores:
                     if vehicle_conversion.enabled(p):
@@ -937,13 +962,12 @@ class Escena(CI.Escena):
                 p.app.son("error")
                 p.decir(tr("No tienes un objetivo real disponible fijado con la Q."), True)
                 return
-            if self.ingreso and not self.ingreso.get("puerta_forzada") and q.y < 35.5:
-                p.decir(tr("Primero fuerza la puerta principal, al norte de las cancelas."), True)
+            if not self.paso_permitido(q.y):
                 return
             self.poner_pose_control(q.x, q.y, self.rumbo)
             if p.j.veh is not None:
                 p.j.veh.x, p.j.veh.y = q.x, q.y
-            self.destino = self._tramo = self._dia_circuito = None
+            self.cancelar_destino()
             p.trucos_usar()
             p.son("teletransporte", cat="interfaz")
             p.decir(tr("Apareces en {nombre}.").format(nombre=q.nombre), True)
@@ -951,12 +975,13 @@ class Escena(CI.Escena):
     def tecla(self, ev):
         if self.ingreso is not self.p.jus_preso() or self.prologo != prision(self.p) or not vigente(self.p):
             return
-        if ev.key == pygame.K_BACKQUOTE:
+        if ev.key == pygame.K_BACKQUOTE and ev.mod & pygame.KMOD_SHIFT:
             return self.atajo_objetivo(ev)
         if ev.key == pygame.K_F5 or (ev.key == pygame.K_F1 and getattr(ev, "mod", 0) & (pygame.KMOD_CTRL | pygame.KMOD_SHIFT)):
             return self.guardado(lambda: self.p.tecla(ev))
         if ev.key == pygame.K_F1:
-            return self.al_entrar()
+            self.al_entrar()
+            return self.app.decir(PR.ayuda())
         if ev.key in (pygame.K_TAB, pygame.K_c):
             return self.situacion()
         if ev.key == pygame.K_g:
@@ -1039,6 +1064,11 @@ class Visita(Escena):
     def tecla(self, ev):
         if ev.key == pygame.K_TAB:
             return self.situacion()
+        if ev.key == pygame.K_F1 and self.visita is None:
+            self.al_entrar()
+            return self.app.decir(PR.ayuda())
+        if ev.key == pygame.K_g:
+            return self.guia()
         if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             z = self.zona()
             if z and z["accion"] == "cancela" and math.dist(self.xy, (z["x"], z["y"])) <= 3:
@@ -1083,3 +1113,5 @@ class Visita(Escena):
         if self.visita is not None:
             return super().actualizar(dt)
         CI.Escena.actualizar(self, dt)
+        if self.destino and self.puede_guiar(self):
+            self.orientar()

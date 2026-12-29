@@ -60,7 +60,7 @@ def ayuda(s):
                  "L enumera los puntos. Intro usa el cercano. Escape vuelve al menú del edificio."), True)
 
 
-def mover(s, dt, tecla=None):
+def mover(s, dt, tecla=None, hacia=None):
     """Desplazamiento lento en coordenadas del recinto, nunca en la calle."""
     p = s.p
     if (MM.controlador(p) is not s or not s.control_valido() or p.transicion
@@ -68,6 +68,16 @@ def mover(s, dt, tecla=None):
         return
     from . import equipo_especial
     if equipo_especial.incapacitado(p, p.j):
+        return
+    if hacia is not None:
+        dx, dy = hacia[0] - s.xy[0], hacia[1] - s.xy[1]
+        distancia = math.hypot(dx, dy)
+        if distancia > 0 and dt > 0:
+            s.rumbo = math.degrees(math.atan2(dx, dy)) % 360
+            fraccion = min(1., 4 * dt / distancia)
+            punto = s.xy[0] + dx * fraccion, s.xy[1] + dy * fraccion
+            if s.mundo.transitable(*punto):
+                s.xy = punto
         return
     if tecla is None:
         tecla = MM.direccion(p, p.app.teclas)
