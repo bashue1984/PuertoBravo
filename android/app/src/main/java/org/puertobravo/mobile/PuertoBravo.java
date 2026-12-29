@@ -106,10 +106,11 @@ public final class PuertoBravo extends Activity {
         return Idioma.t("Tap a button, or swipe left or right and double tap anywhere to choose. Drag slowly to scroll.");
     }
     private String ayudaGestos(){
-        if(directo && !explora())return ayudaBotones()+" "+Idioma.t("On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.")+" "+Idioma.t("Two fingers: swipe to move, tap to interact.");
+        String portada=Idioma.t("On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.");
+        if(directo && !explora())return ayudaBotones()+" "+portada+" "+Idioma.t("Two fingers: swipe to move, tap to interact.");
         return Idioma.t("Swipe right or left through controls. Double tap anywhere to choose. Tap once to repeat. Drag slowly over a choice to hear it. Lift, then double tap to choose.")+" " +
             Idioma.t("Swipe up for quick actions and down to go back. On the street, hold still for movement.")+" " +
-            Idioma.t("On the home screen, hold still to restore spoken gestures. For direct touch, open quick actions.") + " " + Idioma.t("Two fingers: swipe to move, tap to interact.") +
+            portada + " " + Idioma.t("Two fingers: swipe to move, tap to interact.") +
             " " + Idioma.t("Drag to steer. Lift to stop pressing the controls.");
     }
     private String indicaciones(){

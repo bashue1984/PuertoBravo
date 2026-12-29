@@ -33,8 +33,9 @@ class Avisos(unittest.TestCase):
         fuente = (JAVA / "PuertoBravo.java").read_text("utf-8")
         avisos = [t for t in re.findall(r'Idioma[.]t[(]"([^"]+)"[)]', fuente)
                   if t.startswith(("On the home screen, hold", "Play Puerto Bravo selected.",
-                                   "Using a different offline voice.", "Game speech is unavailable."))]
-        self.assertEqual(len(avisos), 4)
+                                   "Using a different offline voice.", "Game speech is unavailable.",
+                                   "Tap a button, or swipe"))]
+        self.assertEqual(len(avisos), 5)
         for codigo, catalogo in textos.items():
             with self.subTest(idioma=codigo):
                 for texto in avisos:
