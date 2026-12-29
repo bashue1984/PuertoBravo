@@ -261,6 +261,13 @@ def dialogo(p, m, k, paso):
             grabadas = [None if i in cambios else voz for i, voz in enumerate(grabadas)]
             if not any(grabadas):
                 grabadas = None
+    # Se intercala después de resolver las voces originales para que Pilar conserve la suya.
+    if m.get("id") == "nc00" and k == 5 and len(frases) == 3 and paso["lineas"][1][0] == "Encarna":
+        aviso = ugarte.aviso_encarna(p)
+        if aviso:
+            frases.insert(2, (frases[1][0], aviso))
+            if grabadas:
+                grabadas = [*grabadas[:2], None, *grabadas[2:]]
     return frases, grabadas
 
 

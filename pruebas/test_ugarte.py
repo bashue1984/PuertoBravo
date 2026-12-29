@@ -154,3 +154,22 @@ def test_sin_pagar_el_prestamo_se_perdona_y_no_se_cobra_en_el_epilogo(robot):
     for k in range(1, 7):
         paso = m["pasos"][k]
         assert reparto.dialogo(p, m, k, paso)[0][2][1] == paso["lineas"][2][1]
+
+
+def test_encarna_sopesa_otra_linea_antes_de_abrir_el_diario(robot, monkeypatch):
+    p = partida(robot)
+    m = ficha(p, "nc00")
+    paso = m["pasos"][5]
+    original = copy.deepcopy(paso)
+    monkeypatch.setattr(p, "voces_activas", lambda: True)
+    monkeypatch.setattr(reparto.voces, "de_dialogo", lambda *a, **kw: ["pilar1", "encarna", "pilar2"])
+    for _ in range(2):
+        frases, voces = reparto.dialogo(p, m, 5, paso)
+        assert [q for q, _ in frases] == ["Pilar", "Encarna", "Encarna", "Pilar"]
+        assert "otra línea temporal" in frases[2][1] and frases[2][1].endswith("Solo el tiempo lo dirá.")
+        assert voces == ["pilar1", "encarna", None, "pilar2"]
+    monkeypatch.setattr(p, "voces_activas", lambda: False)
+    assert reparto.dialogo(p, m, 5, paso) == (frases, None)
+    monkeypatch.setattr(reparto.ugarte, "linea", lambda *a, **kw: {"pagare_ugarte": {"pagado": True}})
+    assert reparto.dialogo(p, m, 5, paso) == (frases[:2] + frases[3:], None)
+    assert paso == original
