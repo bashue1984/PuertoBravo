@@ -247,7 +247,12 @@ def test_agua_en_los_bares_y_curso_del_carne(robot):
     from juego import menus_juego as mj
     from juego import menus_vida as mv
     p = robot.nueva_partida()
-    assert mj._agua(p) == []
+    # En la edición comunitaria se puede comprar agua incluso sin sed simulada.
+    p.cfg["vida_realista"] = False
+    p.j.dinero, p.j.sed = 100, 0.
+    botella, = mj._agua(p)
+    botella.accion()
+    assert p.j.dinero == 99 and p.j.sed == 0.
     p.cfg["vida_realista"] = True
     p.cfg["normas_trafico"] = True
     try:
