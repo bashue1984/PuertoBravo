@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "Reisende der Epoche",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "Kennung des Weges, Jahreszahl des Kapitels, frente oder refugio.",
+    "Número de parada": "Nummer des Haltepunkts",
+    "Lugar de espera": "Warteort",
+    "Dentro del edificio": "Im Gebäude",
+    "Segundos en la parada": "Sekunden am Haltepunkt",
+    "Viajeros de época": "Reisende der jeweiligen Epoche",
+    "J o N indica quién está aquí y adónde va.": "J oder N sagt dir, wer hier ist und wohin die Person geht.",
+    "{nombre} está dentro de {lugar}.": "{nombre} ist drinnen. Ort: {lugar}.",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} ruht sich im Freien aus. Ort: {lugar}.",
+    "{nombre} va hacia {destino}.": "{nombre} ist unterwegs in Richtung {destino}.",
+    "Ahora no pasa nadie por aquí.": "Im Moment kommt hier niemand vorbei.",
+    "Estáis en la misma casilla.": "Ihr steht auf demselben Feld.",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "Schritte bis dorthin: {n}. Geh nach {rumbo}."
+  }
+}

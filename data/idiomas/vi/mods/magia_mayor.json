@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "Đại họa pha lê",
+    "Cosecha de estrellas": "Mùa gặt sao trời",
+    "Círculo de vida": "Vòng tròn sự sống",
+    "Guardia de las sombras": "Đội hộ vệ bóng tối",
+    "Estudiar {nombre} con Mara": "Học {nombre} cùng Mara",
+    "Los cristales de práctica estallan al unísono.": "Các tinh thể luyện tập đồng loạt vỡ tan.",
+    "Las cestas vacías se llenan de frutos de luz.": "Những chiếc giỏ trống đầy ắp trái cây phát sáng.",
+    "Los rosales marchitos vuelven a florecer.": "Những bụi hồng héo úa lại nở hoa.",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "Ba bóng người vẽ bằng phấn chào Mara rồi biến mất.",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "Nhấn Q để khóa mục tiêu là kẻ địch trong phạm vi {m} mét. Gây {n} sát thương cho tối đa {b} kẻ địch nhìn thấy được trong bán kính {r} mét quanh mục tiêu.",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "Thêm {n} đơn vị mỗi loại vào kho, gồm nước, vật liệu xây dựng và phụ tùng xe.",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "Bạn và mỗi đồng minh trong bán kính {r} mét hồi tối đa {n} điểm máu.",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "Triệu hồi tối đa {b} bóng của kẻ địch đã ngã xuống trong phạm vi {r} mét. Chúng bảo vệ bạn trong {s} giây. Mỗi bóng gây {n} sát thương sau mỗi {t} giây.",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}. Số kẻ địch trúng đòn, {n}.",
+    "No se han podido añadir suministros a tus reservas.": "Không thể bổ sung vật tư vào kho.",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}. Bạn nhận được {n} đơn vị nước, {n} vật liệu và {n} linh kiện.",
+    "Nadie necesita curación en el círculo.": "Không ai trong vòng tròn cần được chữa trị.",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}. Số người được chữa trị, {n}. Máu, {s}.",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "Không có bóng nào để triệu hồi. Mỗi kẻ địch đã ngã xuống chỉ có thể được triệu hồi một lần.",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}. Triệu hồi {n} bóng trong {s} giây.",
+    "La guardia de las sombras se disipa.": "Đội hộ vệ bóng tối tan biến.",
+    "La sombra de {nombre} ataca a {enemigo}.": "Bóng của {nombre} tấn công {enemigo}.",
+    "Alcance del rayo o del cataclismo en metros": "Tầm của tia sét hoặc đại họa tính bằng mét",
+    "Radio del hechizo en metros": "Bán kính phép thuật tính bằng mét",
+    "Máximo de blancos o sombras": "Số mục tiêu hoặc bóng tối đa",
+    "Segundos entre ataques de las sombras": "Số giây giữa các đòn tấn công của bóng",
+    "Segundos que dura la guardia": "Thời gian hộ vệ tính bằng giây"
+  }
+}

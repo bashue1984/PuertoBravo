@@ -2025,6 +2025,10 @@ from . import esquema_comida_peligrosa  # noqa: E402
 esquema_comida_peligrosa.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_historica  # noqa: E402
 esquema_historica.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_arsenal_epocas, esquema_laboratorio_orbital, esquema_prisiones_epocas  # noqa: E402
+esquema_prisiones_epocas.aplicar(ESQUEMAS, SECCIONES)
+esquema_arsenal_epocas.aplicar(ESQUEMAS, SECCIONES)
+esquema_laboratorio_orbital.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_poderes_orbita  # noqa: E402
 esquema_poderes_orbita.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_orbita  # noqa: E402

@@ -6,6 +6,7 @@ from . import armas_epocas, aspersores, equitacion, implementos_montados, magia,
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
+from . import reliquias
 from .estado_infancia import activa as infancia_activa
 import math
 import random
@@ -379,6 +380,8 @@ class Combate:
             return
         if puesto is None and self.arma().get("proyectil_historico") and not armas_epocas.disponible(self):
             return
+        if puesto is None and self.arma().get("reliquia"):
+            return reliquias.disparar(self)
         if puesto is None and j.veh is not None and self.arma()["tipo"] == "fuego" and not self.sis.ventanillas.antes_de_disparar():
             return                                               # con la ventanilla subida, no a través del cristal (1.8.6, foro 1073)
         if puesto is None and self.arma().get("especial") == "aspersor":

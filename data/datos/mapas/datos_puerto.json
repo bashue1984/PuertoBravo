@@ -1,0 +1,51 @@
+{
+  "id": "datos_puerto",
+  "nombre": "Centro de datos del Puerto",
+  "tipo": "interior",
+  "localidad": "puerto_bravo",
+  "edificio_id": "pb_datos_puerto",
+  "sin_conexion": true,
+  "trafico": 0,
+  "peatones": 3,
+  "policia": false,
+  "aparcados": false,
+  "sin_sucesos": true,
+  "transporte": false,
+  "avenidas": ["Pasillo oeste", "Pasillo este"],
+  "calles": ["Pasillo sur", "Pasillo norte"],
+  "bloques": {"0,0": "plaza"},
+  "casetes": [],
+  "barrios": [
+    {
+      "id": "datos_puerto",
+      "nombre": "Sala de servidores",
+      "i": [0, 0], "j": [0, 0],
+      "ambiente": "amb_pabellon",
+      "vehiculos": [],
+      "descripcion": "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur."
+    }
+  ],
+  "lugares": [
+    {
+      "id": "datos_puerto_salida",
+      "nombre": "Salida del centro de datos",
+      "tipo": "salida",
+      "bloque": [0, 0], "xy": [36, 3],
+      "puerta_interior": true,
+      "edificio_id": "pb_datos_puerto",
+      "a_pie": true,
+      "a_lugar": "pb_datos_puerto",
+      "horas": 0,
+      "opcion": "Salir a la calle",
+      "desc": "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta."
+    },
+    {
+      "id": "datos_puerto_terminal",
+      "nombre": "Terminal de recarga",
+      "tipo": "monumento",
+      "bloque": [0, 0], "xy": [36, 25],
+      "edificio_id": "pb_datos_puerto",
+      "desc": "Una toma para el traje de Meridiano. La salida está al sur."
+    }
+  ]
+}

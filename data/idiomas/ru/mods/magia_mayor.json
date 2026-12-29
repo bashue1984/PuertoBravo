@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "Кристальный катаклизм",
+    "Cosecha de estrellas": "Звёздная жатва",
+    "Círculo de vida": "Круг жизни",
+    "Guardia de las sombras": "Стража теней",
+    "Estudiar {nombre} con Mara": "Изучить «{nombre}» с Марой",
+    "Los cristales de práctica estallan al unísono.": "Все учебные кристаллы разом разлетаются на осколки.",
+    "Las cestas vacías se llenan de frutos de luz.": "Пустые корзины наполняются светящимися плодами.",
+    "Los rosales marchitos vuelven a florecer.": "Увядшие розовые кусты снова расцветают.",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "Три нарисованные мелом тени приветствуют Мару и исчезают.",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "Клавишей Q выберите врага на расстоянии до {m} метров. В радиусе {r} метров от цели до {b} видимых врагов получат по {n} единиц урона.",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "Пополните запасы на {n} единиц каждого ресурса. Вы получите воду, стройматериалы и детали транспорта.",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "Вы и ваши союзники в радиусе {r} метров восстанавливаете до {n} единиц здоровья каждый.",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "Призовите до {b} теней павших врагов в радиусе {r} метров. Они защищают вас {s} секунд. Каждая наносит {n} единиц урона раз в {t} секунд.",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}. Поражено врагов, {n}.",
+    "No se han podido añadir suministros a tus reservas.": "Не удалось пополнить запасы.",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}. Получено воды, {n}. Материалов, {n}. Деталей, {n}.",
+    "Nadie necesita curación en el círculo.": "В круге никто не нуждается в исцелении.",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}. Исцелено людей, {n}. Здоровье, {s}.",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "Нет доступных теней. Каждого павшего врага можно призвать лишь раз.",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}. Призвано теней, {n}. Длительность, {s} секунд.",
+    "La guardia de las sombras se disipa.": "Стража теней рассеивается.",
+    "La sombra de {nombre} ataca a {enemigo}.": "Тень персонажа {nombre} атакует цель «{enemigo}».",
+    "Alcance del rayo o del cataclismo en metros": "Дальность молнии или катаклизма в метрах",
+    "Radio del hechizo en metros": "Радиус заклинания в метрах",
+    "Máximo de blancos o sombras": "Предельное число целей или теней",
+    "Segundos entre ataques de las sombras": "Интервал между атаками теней в секундах",
+    "Segundos que dura la guardia": "Длительность действия стражи в секундах"
+  }
+}

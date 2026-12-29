@@ -29,7 +29,7 @@ import random
 
 from . import gente as G
 from . import identidad_prision as IP
-from . import custodia_prision
+from . import custodia_prision, tribunal_penal
 from .ajustes import Ajustes, quien_es
 
 AJ = Ajustes("justicia", {
@@ -477,12 +477,13 @@ class Justicia:
             f = d["fugado"]
             d["fugado"] = None
             dias = int(f.get("dias", 0)) + AJ.entero("fuga_dias_extra") + int(round(sum(c["d"] for c in cargos)))
-            texto += " " + tr("Al tomarte las huellas salta la alarma: eres una persona fugada. No habrá juicio: vuelves a Monteferro a cumplir lo que te quedaba, con {dias} más por la fuga.").format(
-                dias=dias_txt(AJ.entero("fuga_dias_extra")))
+            ejecucion = tribunal_penal.recaptura(self, f)
+            texto += " " + (tribunal_penal.fallo() if ejecucion else tr("Al tomarte las huellas salta la alarma: eres una persona fugada. No habrá juicio: vuelves a Monteferro a cumplir lo que te quedaba, con {dias} más por la fuga.").format(
+                dias=dias_txt(AJ.entero("fuga_dias_extra"))))
 
             def a_la_carcel():
                 fin()
-                self.jus_ingresar(dias, preventiva=False)
+                self.jus_ingresar(dias, preventiva=False, ejecucion=ejecucion)
             return self.app.abrir(MJ.dialogo(self, texto, a_la_carcel))
         c = d.get("causa")
         if c and c.get("situacion") in ("rebelde", "libertad"):     # ya había una causa: los cargos nuevos se suman y no hay fianza
@@ -722,7 +723,7 @@ class Justicia:
         return " ".join(partes)
 
     # ------------------------------------------------------------------ la cárcel
-    def jus_ingresar(self, dias, preventiva=False):
+    def jus_ingresar(self, dias, preventiva=False, *, ejecucion=False):
         """Entras en Monteferro: con una condena de tantos días o en prisión provisional hasta el juicio."""
         from . import menus_justicia as MJ
         d, j = self.jus(), self.j
@@ -735,6 +736,8 @@ class Justicia:
             celda = dani["id"]
         d["preso"] = {"desde": self.dia, "dias": int(dias), "preventiva": bool(preventiva), "conducta": AJ("conducta_inicial"), "redimidos": 0.0,
                       "taller_dia": -1, "taller_dias": 0, "celda": celda, "banda": "", "aislado": -1, "peculio": 0, "hoy": {}, "visita": -1, "incidente": -1}
+        if ejecucion and not preventiva:
+            d["preso"]["ejecucion"] = True
         self._jus_a_la_carcel()
         self.sis.prision_fuera.entras()
         MJ.ingreso(self)
@@ -947,7 +950,7 @@ class Justicia:
             return
         salida = self.jus_salida_dia(preso)
         quedan = (salida - self.dia) if salida is not None else int(round(self.jus_pide(d["causa"])[1])) if d.get("causa") else 0
-        d["fugado"] = {"dias": max(1, quedan), "dia": self.dia}
+        d["fugado"] = {"dias": max(1, quedan), "dia": self.dia, "condena": salida is not None and quedan > 0}
         d["autobus_fuga"] = "ofrecer"
         d["causa"] = None
         self.j.stats["fugas"] = self.j.stats.get("fugas", 0) + 1

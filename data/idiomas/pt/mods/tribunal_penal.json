@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "Você fugiu antes de cumprir toda a pena e foi capturado de novo. O tribunal ordenou sua execução. Você pode revisar a sentença antes que ela seja cumprida.",
+    "Revisar la sentencia de ejecución": "Revisar a sentença de execução",
+    "Solicitar audiencia de ejecución": "Solicitar uma audiência sobre a execução",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "Você pode cancelar e voltar à prisão. A execução exige sua confirmação.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Sem proteção, seu personagem pode morrer de forma permanente.",
+    "Tribunal de Monteferro": "Tribunal de Monteferro",
+    "Cancelar y volver a la prisión": "Cancelar e voltar à prisão",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "O interrogador tenta torturar você. O dano volta contra ele, que fica ferido e é afastado do serviço. Você está em segurança.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "A fiscalização interrompe os abusos e afasta o interrogador. Ninguém se machuca.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "Você sofre maus-tratos e perde concentração. A fiscalização afasta o interrogador.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "Um interrogador ameaça torturar {nombre}. Você pode pedir proteção.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "O agressor morre ao tentar atacar {nombre}. Seu núcleo leal permanece ileso.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} está em segurança e recebe atendimento médico.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "A fiscalização interrompe o interrogatório. {nombre} vai para a enfermaria sob proteção.",
+    "Denuncia de malos tratos": "Denúncia de maus-tratos",
+    "Avisar a la inspección y pedir atención médica": "Avisar a fiscalização e pedir atendimento médico",
+    "Protección de {nombre}": "Proteção de {nombre}",
+    "Protección de los presos": "Proteção dos presos",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Ouça o relato de um preso e intervenha para protegê-lo.",
+    "Ejecución por reincidencia tras una fuga": "Execução após recaptura",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "Se você for preso de novo após fugir sem cumprir toda a pena, o tribunal ordenará sua execução.",
+    "Denuncias de malos tratos en prisión": "Denúncias de maus-tratos na prisão"
+  }
+}

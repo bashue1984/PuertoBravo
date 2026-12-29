@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "You were recaptured after escaping with time left to serve. The court has ordered your execution. You can review the sentence before it is carried out.",
+    "Revisar la sentencia de ejecución": "Review the execution order",
+    "Solicitar audiencia de ejecución": "Request an execution hearing",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "You can cancel and return to prison. The execution requires your confirmation.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Without protection, your character could die permanently.",
+    "Tribunal de Monteferro": "Monteferro court",
+    "Cancelar y volver a la prisión": "Cancel and return to prison",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "An interrogator tries to torture you. The harm rebounds on the interrogator, who is injured and suspended from duty. You are safe.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "An inspector stops the abuse and suspends the interrogator. Nobody is hurt.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "You suffer abuse and lose concentration. An inspector suspends the interrogator.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "An interrogator threatens to torture {nombre}. You can request protection.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "The assailant dies trying to attack {nombre}. Your core gang is unharmed.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} is safe and receiving medical attention.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "An inspector stops the interrogation. {nombre} is taken to the infirmary under protection.",
+    "Denuncia de malos tratos": "Report of abuse",
+    "Avisar a la inspección y pedir atención médica": "Alert the inspector and request medical attention",
+    "Protección de {nombre}": "Protection for {nombre}",
+    "Protección de los presos": "Prisoner protection",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Hear a prisoner's account and intervene to protect them.",
+    "Ejecución por reincidencia tras una fuga": "Execution after recapture",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "If you are arrested after escaping with time left to serve, the court orders your execution.",
+    "Denuncias de malos tratos en prisión": "Prison abuse reports"
+  }
+}

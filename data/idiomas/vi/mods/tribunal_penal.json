@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "Bạn đã trốn thoát khi chưa thụ án xong và nay bị bắt lại. Tòa án tuyên án tử hình. Bạn có thể xem lại bản án trước khi thi hành.",
+    "Revisar la sentencia de ejecución": "Xem lại án tử hình",
+    "Solicitar audiencia de ejecución": "Yêu cầu phiên xét xử án tử hình",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "Bạn có thể hủy và trở về nhà tù. Bản án chỉ được thi hành khi bạn xác nhận.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Nếu không được bảo vệ, nhân vật của bạn có thể chết vĩnh viễn.",
+    "Tribunal de Monteferro": "Tòa án Monteferro",
+    "Cancelar y volver a la prisión": "Hủy và trở về nhà tù",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "Người thẩm vấn định tra tấn bạn. Tổn hại dội ngược lại khiến người đó bị thương và bị đình chỉ công tác. Bạn đã an toàn.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "Thanh tra ngăn hành vi ngược đãi và đình chỉ công tác người thẩm vấn. Không ai bị thương.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "Bạn bị ngược đãi và mất tập trung. Thanh tra đình chỉ công tác người thẩm vấn.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "Người thẩm vấn dọa tra tấn {nombre}. Bạn có thể yêu cầu bảo vệ.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "Kẻ tấn công chết khi định ra tay với {nombre}. Nhóm nòng cốt trong băng của bạn vẫn an toàn.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} đã an toàn và đang được chăm sóc y tế.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "Thanh tra dừng cuộc thẩm vấn. {nombre} được đưa đến bệnh xá và được bảo vệ.",
+    "Denuncia de malos tratos": "Tố cáo hành vi ngược đãi",
+    "Avisar a la inspección y pedir atención médica": "Báo cho thanh tra và yêu cầu chăm sóc y tế",
+    "Protección de {nombre}": "Bảo vệ {nombre}",
+    "Protección de los presos": "Bảo vệ tù nhân",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Lắng nghe lời kể của một tù nhân và can thiệp để bảo vệ họ.",
+    "Ejecución por reincidencia tras una fuga": "Hành quyết khi bị bắt lại sau khi trốn tù",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "Nếu bạn trốn tù khi chưa thụ án xong rồi bị bắt lại, tòa án sẽ tuyên án tử hình.",
+    "Denuncias de malos tratos en prisión": "Tố cáo hành vi ngược đãi trong tù"
+  }
+}

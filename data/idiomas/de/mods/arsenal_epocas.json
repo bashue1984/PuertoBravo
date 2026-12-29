@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Relikte der Epochen",
+    "Eco del origen": "Echo des Ursprungs",
+    "Tambor del lago": "Trommel des Sees",
+    "Sol de bronce": "Bronzene Sonne",
+    "Águila de Jano": "Adler des Janus",
+    "Campana del dragón": "Drachenglocke",
+    "Espejo de obsidiana": "Obsidianspiegel",
+    "Coro de trincheras": "Chor der Schützengräben",
+    "Aurora del convoy": "Morgenrot des Konvois",
+    "Prisma de 1929": "Prisma von 1929",
+    "Pulso de Puerto Bravo": "Puls von Puerto Bravo",
+    "Alcance de la reliquia": "Reichweite des Relikts",
+    "Radio del efecto": "Wirkungsradius",
+    "Daño por enemigo": "Schaden pro Gegner",
+    "Máximo de enemigos": "Maximale Gegnerzahl",
+    "Segundos entre usos": "Sekunden zwischen Einsätzen",
+    "Cargas por lote": "Ladungen pro Paket",
+    "Precio de las cargas": "Preis der Ladungen",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Fiktives Relikt. Erfasse zu Fuß mit Q einen sichtbaren Gegner. Mit der Leertaste triffst du bis zu {n} Gegner im Umkreis von {r} Metern.",
+    "carga de reliquia|cargas de reliquia": "Reliktladung|Reliktladungen",
+    "Reclamar reliquia de época": "Relikt der Epoche abholen",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "Drücke bei der Verteidigung des zweiten Postens V, um die Angriffe mit einer Ladung von {nombre} abzuwehren.",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Drücke V, um mit einer Ladung von {nombre} den Weg zum nächsten Ziel freizumachen. Drücke dort die Eingabetaste.",
+    "Reclama primero la reliquia de esta época.": "Hol zuerst das Relikt dieser Epoche ab.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Getroffene Gegner: {n}."
+  }
+}

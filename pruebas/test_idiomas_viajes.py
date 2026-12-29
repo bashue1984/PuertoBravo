@@ -8,7 +8,8 @@ FRAGMENTOS = ("anillo_tiempo", "archivo_epocas", "armas_epocas", "corona_vidas",
               "cronicas_mundo", "equitacion", "fondo_corona", "moda_historica", "senderos", "viajes_epoca",
               "alimentos_infinitos", "cesta_familiar", "magia", "mesa_y_magia", "maestra",
               "amistad_maestra", "infancia_compartida", "orbita", "asedio", "poderes_orbita",
-              "recursos_infinitos")
+              "recursos_infinitos", "arsenal_epocas", "magia_mayor", "viajeros_epocas",
+              "laboratorio_orbital", "cerraduras_codigo", "prisiones_epocas", "tribunal_penal")
 
 
 @pytest.mark.parametrize("idioma", ("en", "de", "pl", "pt", "ru", "vi", "zh"))

@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Era relics",
+    "Eco del origen": "Echo of Origins",
+    "Tambor del lago": "Lake Drum",
+    "Sol de bronce": "Bronze Sun",
+    "Águila de Jano": "Janus Eagle",
+    "Campana del dragón": "Dragon Bell",
+    "Espejo de obsidiana": "Obsidian Mirror",
+    "Coro de trincheras": "Trench Choir",
+    "Aurora del convoy": "Convoy Aurora",
+    "Prisma de 1929": "1929 Prism",
+    "Pulso de Puerto Bravo": "Puerto Bravo Pulse",
+    "Alcance de la reliquia": "Relic range",
+    "Radio del efecto": "Effect radius",
+    "Daño por enemigo": "Damage per enemy",
+    "Máximo de enemigos": "Maximum enemies",
+    "Segundos entre usos": "Seconds between uses",
+    "Cargas por lote": "Charges per bundle",
+    "Precio de las cargas": "Charge price",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Fictional relic. On foot, use Q to lock onto a visible enemy. Press Space to hit up to {n} enemies within a radius of {r} meters.",
+    "carga de reliquia|cargas de reliquia": "relic charge|relic charges",
+    "Reclamar reliquia de época": "Claim era relic",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "Press V while defending the second post to repel the attacks with one charge of {nombre}.",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Press V to use one charge of {nombre} to clear a path to the next objective. Press Enter when you arrive.",
+    "Reclama primero la reliquia de esta época.": "Claim the relic for this era first.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Enemies hit: {n}."
+  }
+}

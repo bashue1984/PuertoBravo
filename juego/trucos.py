@@ -28,6 +28,7 @@ trucos_mundo.py. El documento para quien quiera añadir un truco está en docs/t
 """
 from .entidades import Objeto
 from . import credito_estudios
+from . import armas_epocas
 from .i18n import tr
 from . import pasaje
 from . import ediciones_frente, equipo_frente, mejoras_inventario, trucos_armas
@@ -1073,6 +1074,8 @@ def _a_todas_las_armas(p, t):
     armas = p.armas_d.values() if solitario else _armas_de_verdad(p)
     for a in armas:
         ident = a["id"]
+        if a.get("reliquia") and not armas_epocas.disponible(p):
+            continue
         if ident == "punos" or trucos_armas.pendiente(p, ident):
             continue
         nueva = ident not in p.j.armas

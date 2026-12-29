@@ -2952,7 +2952,7 @@
     "aviso_chino_exacto": "<p><strong>社区版说明：</strong>本中文手册涵盖官方基础内容。部分社区版专用文本尚未翻译；社区版的专用功能和按键差异请参阅<a href=\"manual_en.html\" hreflang=\"en\">英文手册</a>以及游戏文件夹中的完整英文主手册 README.md。</p>",
     "cantidad_etiquetas_oficial": 11540,
     "firma_etiquetas_oficial": "83bd8df7eabe333e7854427d65050e10f34fbf061d14688c38183424844817b6",
-    "firma_etiquetas_ingles_comunidad": "afd5db6a2cbf0828b382434c03d413f1779b71bf3c8582d79880d1f3f997b916",
+    "firma_etiquetas_ingles_comunidad": "7867bbcba6643728e54e428e0c4737337329b41d8d809c73c3c4ff76c87b8592",
     "ids_oficiales": [
       "entrar-en-una-banda"
     ],
@@ -5250,11 +5250,16 @@
       "community-travel",
       "diario-guerras",
       "estacion-meridiano",
+      "laboratorio-orbital",
       "mesa-grimorio",
       "navegacion-interior",
       "vida-epocas"
     ],
     "titulos_comunitarios_ingles": [
+      [
+        "h2",
+        "Relics, laboratories and travellers"
+      ],
       [
         "h2",
         "Meridian Station, 2186"
@@ -5573,6 +5578,11 @@
       ]
     ],
     "bloques_chinos_comunidad_revisados": [
+      {
+        "id": "laboratorio-orbital",
+        "html_exacto": "<section id=\"laboratorio-orbital\">\n<h2>遗物、实验室与旅人</h2>\n<p>你可以在历史章节、战争日记或“其他时代的生活”中领取时代遗物。武器店和“所有武器”作弊码也能提供全部十件遗物。步行时，按 Q 选中视野内的敌人，按空格键射击，按 R 重新装填，按 0 收起。旅行地图与街道共用遗物的剩余使用次数。按 V 前往下一个未完成的停靠点，再按回车键互动。执行战时战斗任务时，在 B 岗按 V 可以击退两轮进攻。</p>\n<p>学会“光之缝合”后，可以再向玛拉学习四种法术，也可以试用“全部法术”作弊码。“水晶浩劫”打击用 Q 选中的目标及其周围的敌人。“星辰丰收”生成补给。“生命之环”治疗你和盟友。“暗影卫队”可将倒下的敌人召为临时护卫。像装备武器一样装备法术，再按空格键施放。</p>\n<p>在布拉沃港的两座数据中心和轨道实验室里，选中密码键盘菜单的第一项，按 F1 听取访客码。你可以输入数字、消耗一个开锁器，或用两个零件安装可重复使用的钥匙程序。工坊也能安装该程序。数据中心的终端可以为探险防护服充电。</p>\n<p>在子午线空间站按 <kbd>X</kbd> 打开控制台。“虚空新星”可以击中整支巡逻队。你还可以生成补给、修复防护服、把被击败的海盗重构为盟友，或冻结巡逻队四回合。按 L 选择“低温实验室”。每个区域可休眠一次，使防护服耐久度和能量恢复到上限。休眠期间巡逻队仍会前进两回合。</p>\n<p>在历史或轨道地图上按 J 或 N 定位旅人。子午线空间站的船员会在各个房间和区域之间移动。按句点键等待一回合。在历史、战时或轨道地图上按 P 可以前往当地监狱。与狱警交谈可以服刑，向囚犯打听可以得知逃生路线。你可以在监狱法庭选择是否对自己的角色执行死刑。如果没有保护，角色可能会永久死亡。开启无敌后，行刑者会代你死亡。请在确认前听清后果。</p>\n<p>将自己的 MP3、OGG、WAV 或 FLAC 音乐文件放入 <code>data/musica/meridiano/player</code>，然后重启游戏。电台优先播放。音乐开关和音量设置依然有效。</p>\n<p>如果在刑期未满时越狱，再次被捕后法庭会判处你死刑。在蒙特费罗，你仍可主动投案，服完剩余刑期。在其他时代的监狱，越狱后向狱警报到就会再次被捕。允许使用作弊码时，入狱时受到的虐待会反弹给审讯员。你可以在“保护囚犯”中帮助其他囚犯。袭击帮派核心成员的人会在伤及对方之前死亡。</p>\n</section>",
+        "revision": "Se revisaron las reliquias, el combate y los hechizos, las alternativas de acceso, la consola orbital, la suspensión, los viajeros, las prisiones y los controles de música."
+      },
       {
         "id": "estacion-meridiano",
         "html_exacto": "<section id=\"estacion-meridiano\">\n<h2>子午线空间站，2186年</h2>\n<p>离线操控成年角色时，按 <kbd>M</kbd>，选择<strong>其他时代的生活</strong>或<strong>联络外星人</strong>，再进入<strong>子午线空间站，2186年</strong>。依次找到求救电台、救出飞行员、给温室里的作物浇水并修复靠泊信标。每个区域都有一项目标、一处补给点、一间工坊和一个出口。完成目标后即可解锁出口。</p>\n<p>用方向键移动。装备了大步移动能力后，按住 Shift 再按方向键可跨大步。按 L 或 G 选择停靠点，按 U 自动走到那里。开启传送作弊码后，还可按反引号键直接传送。到达后按回车键互动。按 C 听取当前位置，按 F1 重听操作说明，按 Escape 暂停探险。保存游戏即可保留当前位置。</p>\n<p>按 Q 循环选择敌人，按空格键用发射器射击，按 T 谈判停火。你移动或射击时，巡逻队也会移动。防护服损坏后，救援队会把你送回本区域的入口。你击败人类海盗或黑貂舰队的外星海盗时，曾经获救的外星人会感谢你打败了他们的敌人。你也可以谈判停火，全程无需杀人。</p>\n<p>在地图上按 <kbd>I</kbd> 打开仿生改造、灵能与星辰魔法菜单。安装植入物需要零件，施展主动技能需要能量。切换专精后会保留已学会的能力。在<strong>作弊码、金钱与物品</strong>中开启“能力兼容”，即可同时使用三种专精。“无限用水”“无限建筑材料”和“无限机械与科技零件”各自独立生效，免去相应的资源消耗。你仍然可以收集实际物资。</p>\n<p>在1929年和现代，也能通过手机打开<strong>跨时代工坊</strong>。你可以购买补给、扩大雷达探测范围和发射器射程，或制造配有箭矢的猎弓、弩炮、投石机或配重投石机。还可以在武器店的“历史武器”中购买这些武器，或通过“所有武器”作弊码获得。按 Q 选择目标，按空格键射击，按 R 重新装填，按 0 收起武器。</p>\n</section>",

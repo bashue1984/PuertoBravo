@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Nhà tù của thời đại",
+    "Pulsa P para visitar la prisión de este mapa.": "Nhấn P để đến nhà tù trên bản đồ này.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Hãy nói chuyện với lính canh để bắt đầu hoặc tiếp tục thụ án. Nhấn Escape để tạm dừng chuyến thăm.",
+    "Esperar un turno": "Chờ một lượt",
+    "Cumplir condena local": "Thụ án tại đây",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Trình diện lính canh sau khi trốn thoát. Bạn sẽ bị bắt lại.",
+    "La invencibilidad hará que muera solo el verdugo.": "Với khả năng bất khả chiến bại, chỉ có đao phủ chết.",
+    "Pasadizo de fuga": "Lối thoát bí mật",
+    "Tribunal de la prisión": "Tòa án trong tù",
+    "Estás de visita. El guardia te recibe en la primera parada.": "Bạn đang là khách đến thăm. Lính canh chờ ở điểm dừng đầu tiên.",
+    "Escapas por el pasadizo.": "Bạn trốn thoát qua lối bí mật.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "Sẽ không có cuộc hành quyết nào. Bạn có thể thụ án hoặc trốn thoát.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "Sự bất tử bảo vệ bạn và đao phủ vẫn sống.",
+    "No tienes protección contra la ejecución.": "Bạn không được bảo vệ khi bị hành quyết.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Hủy. Nếu không được bảo vệ, nhân vật của bạn có thể chết vĩnh viễn.",
+    "Tras la fuga te quedan {n} turnos.": "Sau khi trốn thoát, bạn vẫn còn {n} lượt phải thụ án.",
+    "Turnos de condena: {n}.": "Số lượt thụ án còn lại: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Lối đi đã đóng. Hãy nói chuyện với tù nhân.",
+    "Preguntar por el pasadizo": "Hỏi về lối đi bí mật",
+    "El guardia te deja en libertad.": "Lính canh trả tự do cho bạn.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "Bạn sống sót và đao phủ chết. Nhà tù trả tự do cho bạn.",
+    "Confirmar la ejecución de mi personaje": "Xác nhận hành quyết nhân vật của tôi",
+    "Guardia de la prisión": "Lính canh nhà tù",
+    "Persona encarcelada": "Tù nhân",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} chỉ bạn cách mở lối đi bí mật.",
+    "Turnos de condena": "Số lượt thụ án"
+  }
+}

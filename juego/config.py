@@ -873,6 +873,12 @@ POR_DEFECTO = {
     "epoca_moda": True,            # prendas y cosméticos de época
     "epoca_refugios": True,        # visitas y expedientes históricos
     "epoca_senderos": True,        # mapas de excursión
+    "llaves_electronicas": True,   # acceso con código, ganzúa o programa de llaves
+    "ejecucion_fuga": True,        # nueva detención tras una fuga con condena pendiente
+    "maltrato_prision": True,      # avisos e intervención para proteger a presos
+    "prisiones_epocas": True,      # prisiones de los mapas de viaje
+    "viajeros_epocas": True,       # desplazamientos de viajeros y tripulaciones
+    "tecnologia_orbital": True,    # consola de operaciones de Meridiano
     "epoca_orbita": True,          # expedición y taller entre épocas
     "epoca_magia": True,           # aprendizaje y uso de hechizos históricos
     "epoca_cronicas": True,        # viajes narrativos a otras épocas

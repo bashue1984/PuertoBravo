@@ -1,5 +1,6 @@
 """Material histórico para la partida local. Las réplicas son armas normales del inventario."""
 from . import ciclo_vida as C, espiritu_estado as E, estado_infancia, pacifismo, posesion_estado, senderos, trucos_armas
+from . import arsenal_epocas as AR
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -57,6 +58,7 @@ def _fichas(p):
                    dano=dano, alcance=85, cadencia=1.2, precio=precio, precio_balas=95, balas=20, cargador=cap,
                    precision=.95, ruido=3, epoca="siempre" if ident == "hist_smle" else None)
     yield from _asedio(p)
+    yield from AR.fichas(p)
 
 
 def registrar(p):
@@ -137,10 +139,12 @@ def opcion(p, comprar, factor, precio):
         return fila
 
     def filas():
-        for k in IDS:
+        for k in (*IDS, *AR.IDS):
             if not _vigente(p, k) or k == "hist_mas36" and getattr(mundo, "epoca", None) == 1929:
                 continue
             a = p.armas_d[k]
+            if k in AR.IDS and not a.get("reliquia"):
+                continue
             if k not in j.armas or a["tipo"] == "fuego":
                 yield venta(a)
 

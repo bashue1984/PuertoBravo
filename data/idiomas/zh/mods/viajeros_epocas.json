@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "时代旅人",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "输入小径标识符、章节年份、frente 或 refugio。",
+    "Número de parada": "停靠点编号",
+    "Lugar de espera": "等候地点",
+    "Dentro del edificio": "建筑内",
+    "Segundos en la parada": "停留秒数",
+    "Viajeros de época": "各时代的旅人",
+    "J o N indica quién está aquí y adónde va.": "按 J 或 N 可听到这里有谁以及他们要去哪儿。",
+    "{nombre} está dentro de {lugar}.": "{nombre} 在{lugar}里。",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} 正在{lugar}的露天处休息。",
+    "{nombre} va hacia {destino}.": "{nombre} 正前往{destino}。",
+    "Ahora no pasa nadie por aquí.": "现在没人经过这里。",
+    "Estáis en la misma casilla.": "你们在同一格。",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "还要走 {n} 步。向{rumbo}走。"
+  }
+}

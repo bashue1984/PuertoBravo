@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Relikty epok",
+    "Eco del origen": "Echo początku",
+    "Tambor del lago": "Bęben jeziora",
+    "Sol de bronce": "Słońce z brązu",
+    "Águila de Jano": "Orzeł Janusa",
+    "Campana del dragón": "Dzwon smoka",
+    "Espejo de obsidiana": "Obsydianowe lustro",
+    "Coro de trincheras": "Chór okopów",
+    "Aurora del convoy": "Zorza konwoju",
+    "Prisma de 1929": "Pryzmat z 1929 roku",
+    "Pulso de Puerto Bravo": "Puls Puerto Bravo",
+    "Alcance de la reliquia": "Zasięg reliktu",
+    "Radio del efecto": "Promień działania",
+    "Daño por enemigo": "Obrażenia na przeciwnika",
+    "Máximo de enemigos": "Maksymalna liczba przeciwników",
+    "Segundos entre usos": "Sekundy między użyciami",
+    "Cargas por lote": "Liczba ładunków w pakiecie",
+    "Precio de las cargas": "Cena ładunków",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Fikcyjny relikt. Gdy idziesz pieszo, namierz widocznego wroga klawiszem Q. Spacja pozwala trafić do {n} wrogów w promieniu {r} metrów.",
+    "carga de reliquia|cargas de reliquia": "ładunek reliktu|ładunki reliktu",
+    "Reclamar reliquia de época": "Odbierz relikt epoki",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "Podczas obrony drugiego posterunku naciśnij V, aby odeprzeć ataki jednym ładunkiem reliktu {nombre}.",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Naciśnij V, aby zużyć jeden ładunek reliktu {nombre} i otworzyć drogę do następnego celu. Na miejscu naciśnij Enter.",
+    "Reclama primero la reliquia de esta época.": "Najpierw odbierz relikt tej epoki.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Liczba trafionych wrogów: {n}."
+  }
+}

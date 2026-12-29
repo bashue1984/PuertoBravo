@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Visitor code: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Incorrect code. Press F1 to hear all four digits.",
+    "Código de visita": "Visitor code",
+    "Introducir el código": "Enter the code",
+    "Usar una ganzúa": "Use a lockpick",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Opens the door and uses one lockpick from your inventory.",
+    "Usar el programa de llaves": "Use the key program",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Opens the door without spending a lockpick or reinstalling the program.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Keypad door. Press F1 on the first option to hear the visitor code.",
+    "Recargar el traje de Meridiano": "Recharge the Meridian suit",
+    "Repara el traje y recupera toda la energía gratis.": "Repair the suit and restore all energy for free.",
+    "Código de la puerta exterior": "Exterior door code",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Four in-game digits. Press F1 at the entrance keypad to hear them. Leave this blank for a normal door. The exit always stays open.",
+    "Centro de datos del Puerto": "Port Data Centre",
+    "Centro de datos de Las Torres": "Las Torres Data Centre",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "By the docks, a keypad door leads to the server room.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Beneath the offices, a keypad door leads to the server room.",
+    "Sala de servidores": "Server room",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Fans hum between the rows of servers. The terminal is north and the exit is south.",
+    "Salida del centro de datos": "Data centre exit",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "The charging terminal is north. Press Enter beside this door to leave.",
+    "Terminal de recarga": "Charging terminal",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "A charging port for the Meridian suit. The exit is south."
+  }
+}

@@ -8,15 +8,18 @@
         ".##.###..",
         "..#...#..",
         "#...#..3.",
-        "4...#...."
+        "45..#...."
       ],
       "paradas": [
         "Radio de socorro",
         "Muelle de chatarra",
         "Taller entre épocas",
-        "Salida al remolcador"
+        "Salida al remolcador",
+        "Laboratorio de criogénesis"
       ],
-      "enemigos": 0
+      "enemigos": 0,
+      "codigo": "2803",
+      "tripulante": "Nara Vale"
     },
     {
       "id": "remolcador",
@@ -26,15 +29,18 @@
         ".##..#.##",
         "..1..#...",
         ".###...#.",
-        "3....#..4"
+        "3.5..#..4"
       ],
       "paradas": [
         "Cabina de rescate",
         "Depósito orbital",
         "Taller entre épocas",
-        "Salida al refugio"
+        "Salida al refugio",
+        "Laboratorio de criogénesis"
       ],
-      "enemigos": 1
+      "enemigos": 1,
+      "codigo": "4159",
+      "tripulante": "Tomás Luz"
     },
     {
       "id": "refugio",
@@ -42,7 +48,7 @@
       "filas": [
         "0..#....2",
         ".#.#.##..",
-        "1#...#.#.",
+        "1#5..#.#.",
         "...#...#.",
         "3#...#..4"
       ],
@@ -50,9 +56,12 @@
         "Invernadero",
         "Depósito orbital",
         "Taller entre épocas",
-        "Salida al puerto"
+        "Salida al puerto",
+        "Laboratorio de criogénesis"
       ],
-      "enemigos": 2
+      "enemigos": 2,
+      "codigo": "0938",
+      "tripulante": "Tali Rho"
     },
     {
       "id": "puerto",
@@ -62,15 +71,18 @@
         ".##...#..",
         "..#2#.#..",
         "#...#...#",
-        "3.#...#.4"
+        "3.#...#54"
       ],
       "paradas": [
         "Faro de atraque",
         "Depósito orbital",
         "Taller entre épocas",
-        "Embarque del convoy"
+        "Embarque del convoy",
+        "Laboratorio de criogénesis"
       ],
-      "enemigos": 3
+      "enemigos": 3,
+      "codigo": "7261",
+      "tripulante": "Eloy Mar"
     }
   ],
   "equipo_orbital": [

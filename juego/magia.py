@@ -5,7 +5,10 @@ from . import amistad_maestra, ciclo_vida as C, espiritu_estado as E, pacifismo,
 from .i18n import tr
 from .menus import Menu, Opcion
 
-SUTURA, PASO, RAYO = IDS = ("magia_sutura", "magia_paso", "magia_rayo")
+SUTURA, PASO, RAYO = ("magia_sutura", "magia_paso", "magia_rayo")
+CATACLISMO, COSECHA, CIRCULO, GUARDIA = MAYORES = ("magia_cataclismo", "magia_cosecha", "magia_circulo", "magia_guardia")
+IDS = (SUTURA, PASO, RAYO, *MAYORES)
+VIOLENTOS = (RAYO, CATACLISMO, GUARDIA)
 
 
 def _practica(cuerpo):
@@ -31,7 +34,15 @@ def ficha(p, ident):
     if ident not in IDS or not isinstance(filas, list) or ident in p.armas_d:
         return None
     f = next((r for r in filas if isinstance(r, dict) and r.get("id") == ident), {})
-    claves = ["fuerza", "coste", "cadencia"] + (["alcance"] if ident == RAYO else [])
+    claves = ["fuerza", "coste", "cadencia"]
+    if ident in (RAYO, CATACLISMO):
+        claves.append("alcance")
+    if ident in (CATACLISMO, CIRCULO, GUARDIA):
+        claves.append("radio")
+    if ident in (CATACLISMO, GUARDIA):
+        claves.append("maximo")
+    if ident == GUARDIA:
+        claves.extend(("intervalo", "duracion"))
     if (not isinstance(f.get("nombre"), str) or not f["nombre"].strip()
             or not all(type(f.get(k)) is int and 1 <= f[k] <= 100 for k in claves)):
         return None
@@ -40,10 +51,22 @@ def ficha(p, ident):
         texto = tr("Avanza hasta {n} metros a pie. En el mapa de un capítulo salta a la parada elegida.").format(n=n)
     elif ident == RAYO:
         texto = tr("Fija a un enemigo con Q. Causa {n} de daño a {m} metros.").format(n=n, m=f["alcance"])
+    elif ident == CATACLISMO:
+        texto = tr("Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.").format(
+            n=n, m=f["alcance"], b=f["maximo"], r=f["radio"])
+    elif ident == COSECHA:
+        texto = tr("Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.").format(n=n)
+    elif ident == CIRCULO:
+        texto = tr("Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.").format(n=n, r=f["radio"])
+    elif ident == GUARDIA:
+        if f["duracion"] <= f["intervalo"]:
+            return None
+        texto = tr("Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.").format(
+            b=f["maximo"], r=f["radio"], s=f["duracion"], n=n, t=f["intervalo"])
     else:
         texto = tr("Recupera hasta {n} de salud.").format(n=n)
-    return dict(f, tipo="hechizo", nombre=tr(f["nombre"]), desc=texto, dano=n if ident == RAYO else 0,
-                alcance=f["alcance"] if ident == RAYO else 0, precision=1., ruido=0)
+    return dict(f, tipo="hechizo", nombre=tr(f["nombre"]), desc=texto, dano=n if ident in VIOLENTOS else 0,
+                alcance=f["alcance"] if ident in (RAYO, CATACLISMO) else 0, precision=1., ruido=0)
 
 
 def ayuda(a):
@@ -75,7 +98,7 @@ def guardado(p, k):
     d = _practica(p.j.comunidad.ciclo_vida.get("jugador", {}))
     return k in d.get("hechizos", ()) or (
         p.truco("todos_hechizos") and p.cfg["epoca_magia"] and C.adulto(p)
-        and (_pasado(p) or p.truco("legado_epocas")) and (k != RAYO or not pacifismo.activo(p)))
+        and (_pasado(p) or p.truco("legado_epocas")) and (k not in VIOLENTOS or not pacifismo.activo(p)))
 
 
 def aprendidos(p):
@@ -84,7 +107,7 @@ def aprendidos(p):
     disponibles = IDS if p.truco("todos_hechizos") else d.get("hechizos", ())
     if not disponibles or not E.local(p) or not _libre(p) or not (_pasado(p) or p.truco("legado_epocas")):
         return []
-    return [k for k in IDS if k in disponibles and (k != RAYO or not pacifismo.activo(p)) and ficha(p, k)]
+    return [k for k in IDS if k in disponibles and (k not in VIOLENTOS or not pacifismo.activo(p)) and ficha(p, k)]
 
 
 def _sitio(p, a):
@@ -112,7 +135,7 @@ def _instrucciones():
 
 
 def _demostrable(p, a):
-    return (p.truco("todos_hechizos") and (a["id"] != RAYO or not pacifismo.activo(p))
+    return (p.truco("todos_hechizos") and (a["id"] not in VIOLENTOS or not pacifismo.activo(p))
             and ficha(p, a["id"]) == a)
 
 
@@ -159,6 +182,18 @@ class Demostracion(Menu):
         elif a["id"] == PASO:
             efecto = tr("Apareces al otro lado del círculo de tiza.")
             p.son("teletransporte")
+        elif a["id"] == CATACLISMO:
+            efecto = tr("Los cristales de práctica estallan al unísono.")
+            p.son("trueno")
+        elif a["id"] == COSECHA:
+            efecto = tr("Las cestas vacías se llenan de frutos de luz.")
+            p.son("teletransporte")
+        elif a["id"] == CIRCULO:
+            efecto = tr("Los rosales marchitos vuelven a florecer.")
+            p.son("curar")
+        elif a["id"] == GUARDIA:
+            efecto = tr("Tres sombras de tiza saludan a Mara y desaparecen.")
+            p.son("teletransporte")
         else:
             efecto = tr("El rayo enciende las tres lámparas.")
             p.son("trueno")
@@ -182,7 +217,7 @@ class Demostracion(Menu):
 
 
 def opciones(p, anio=None, vigente=None, completado=None):
-    """Una lección con la maestra. Los otros conjuros se investigan en el lugar o al concluir la página."""
+    """Mara enseña las lecciones avanzadas tras Sutura. El paso y el rayo se descubren en las inscripciones."""
     if not p.cfg["epoca_magia"] or anio is None and not _pasado(p) or not _libre(p):
         return []
     permiso = senderos.permiso(p, "epoca_magia")
@@ -213,9 +248,12 @@ def opciones(p, anio=None, vigente=None, completado=None):
         k = a["id"]
         if p.truco("todos_hechizos") or _practica(cuerpo) is not d or k in d["hechizos"] or ficha(p, k) != a:
             return
-        if k == RAYO and pacifismo.activo(p):
+        if k in VIOLENTOS and pacifismo.activo(p):
             return
-        if k != SUTURA:
+        if k in MAYORES:
+            if SUTURA not in d["hechizos"]:
+                return
+        elif k != SUTURA:
             if anio is not None:
                 if not completado():
                     return
@@ -249,7 +287,7 @@ def opciones(p, anio=None, vigente=None, completado=None):
             return
         descubrir = PASO if anio in (-300000, 1250, 1521) or anio and 1914 <= anio <= 1918 else RAYO
         for k in IDS:
-            if (k == RAYO and pacifismo.activo(p)) or not (a := ficha(p, k)):
+            if (k in VIOLENTOS and pacifismo.activo(p)) or not (a := ficha(p, k)):
                 continue
             if k in d["hechizos"]:
                 extra = " " + guia_paso() if k == PASO else ""
@@ -258,6 +296,10 @@ def opciones(p, anio=None, vigente=None, completado=None):
             l = None
             if k == SUTURA:
                 texto = tr("Aprender {nombre} con la maestra")
+            elif k in MAYORES:
+                if SUTURA not in d["hechizos"]:
+                    continue
+                texto = tr("Estudiar {nombre} con Mara")
             else:
                 if anio is not None:
                     if k != descubrir:

@@ -81,7 +81,7 @@ def test_se_respetan_edad_epoca_red_y_pacifismo(robot):
     _poner(p, "legado_epocas")
     assert magia.aprendidos(p) == list(magia.IDS)
     p.cfg["pacifismo"] = True
-    assert magia.aprendidos(p) == [magia.SUTURA, magia.PASO]
+    assert magia.aprendidos(p) == [magia.SUTURA, magia.PASO, magia.COSECHA, magia.CIRCULO]
     c = C.cuerpo(p)
     c["edad_dias"] = 15 * C.ANIO
     assert not magia.aprendidos(p) and not magia.paso_en_relato(p)

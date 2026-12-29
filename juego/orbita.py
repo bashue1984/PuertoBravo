@@ -1,8 +1,8 @@
 """Meridiano, 2186. La partida de la calle se suspende durante la expedición por turnos."""
 import pygame
 
-from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, pacifismo
-from . import poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas
+from . import ciclo_vida as C, equipo_especial, espiritu, espiritu_estado as E, laboratorio_orbital as LO, pacifismo
+from . import prisiones_epocas, poderes_orbita as PO, recursos_infinitos as RI, senderos, taller_epocas, tripulacion_orbita
 from .i18n import tr
 from .menus import Opcion
 from .trucos_ajustes import umbral_espiritu
@@ -25,11 +25,17 @@ def _datos(p):
         if not isinstance(m, dict) or m.get("id") not in SECTORES or m["id"] in mapas:
             return
         paradas = m.get("paradas")
-        if not (isinstance(paradas, list) and len(paradas) == 4
+        if not (isinstance(paradas, list) and len(paradas) in (4, 5)
                 and all(isinstance(s, str) and s.strip() for s in [m.get("nombre"), *paradas])
                 and type(m.get("enemigos")) is int and 0 <= m["enemigos"] <= 3
-                and senderos.plano_valido(m.get("filas"), 4)):
+                and senderos.plano_valido(m.get("filas"), len(paradas))):
             return
+        if len(paradas) == 5:
+            codigo = m.get("codigo")
+            if not p.cfg["tecnologia_orbital"] or not (isinstance(codigo, str) and len(codigo) == 4
+                                                       and codigo.isascii() and codigo.isdigit()):
+                # El resto del mapa debe seguir funcionando con un laboratorio mal configurado.
+                m = dict(m, filas=[fila.replace("5", ".") for fila in m["filas"]], paradas=paradas[:4])
         mapas[m["id"]] = m
     if len(mapas) == len(SECTORES):
         return mapas, reglas
@@ -41,9 +47,8 @@ def _adulto(p):
 
 def opciones(p, agradecer):
     permiso = senderos.permiso(p, "epoca_orbita")
-    if not permiso() or not _adulto(p) or not (datos := _datos(p)):
+    if not permiso() or not _adulto(p) or not _datos(p):
         return []
-    mapas, reglas = datos
 
     def vigente():
         return permiso() and _adulto(p)
@@ -52,6 +57,10 @@ def opciones(p, agradecer):
         origen = p.app.pila[-1] if p.app.pila else None
         if not vigente() or (banco if taller else visita) not in getattr(origen, "opciones", ()):
             return
+        actuales = _datos(p)
+        if not actuales:
+            return
+        mapas, reglas = actuales
         d = espiritu.estado(p).setdefault("meridiano", {"v": 1, "salud": 100, "energia": 100, "sector": 0})
         if not isinstance(d, dict) or d.get("v") != 1:
             return
@@ -59,13 +68,18 @@ def opciones(p, agradecer):
             return taller_epocas.abrir(p, d, reglas, vigente)
         p.app.abrir(Expedicion(p, d, mapas, reglas, vigente, agradecer))
 
-    visita = Opcion(tr("Estación Meridiano, 2186"), lambda: abrir(False), ayuda=_ayuda())
+    visita = Opcion(tr("Estación Meridiano, 2186"), lambda: abrir(False), ayuda=_ayuda(p))
     banco = Opcion(taller_epocas.titulo(), lambda: abrir(True))
     return [visita, banco]
 
 
-def _ayuda():
-    return senderos.ayuda() + " " + tr("Mayús y flecha para usar la zancada. Q elige enemigo. Espacio dispara. T pacta una tregua. I abre los poderes.")
+def _ayuda(p):
+    texto = senderos.ayuda() + " " + tr("Mayús y flecha para usar la zancada. Q elige enemigo. Espacio dispara. T pacta una tregua. I abre los poderes.")
+    if p.cfg["prisiones_epocas"]:
+        texto += " " + prisiones_epocas.ayuda()
+    if p.cfg["viajeros_epocas"]:
+        texto += " " + tripulacion_orbita.ayuda()
+    return texto + " " + LO.ayuda() if p.cfg["tecnologia_orbital"] else texto
 
 
 def _casilla(xy, mapa, inicio):
@@ -75,9 +89,12 @@ def _casilla(xy, mapa, inicio):
 
 
 class Expedicion(senderos.Senda):
+    ambiente_meridiano = True
+
     def __init__(self, p, d, mapas, reglas, vigente, agradecer):
         self.d, self.mapas, self.reglas, self.agradecer = d, mapas, reglas, agradecer
         self.p, self.vigente = p, vigente
+        self.tripulacion = tripulacion_orbita.Tripulacion(self, SECTORES)
         for k, minimo in (("salud", 1), ("energia", 0)):
             if type(d.get(k)) is not int or not minimo <= d[k] <= 100:
                 d[k] = 100
@@ -98,6 +115,8 @@ class Expedicion(senderos.Senda):
         paradas = d.get("paradas")
         self.visitados = {n for n in (1, 2) if n in paradas} if isinstance(paradas, list) else set()
         self.destino = 4 if 1 in self.visitados else 1
+        if d.get("laboratorio") and 5 in self.puntos:
+            self.visitados.add(5)
         patrulla = d.get("patrulla")
         if not isinstance(patrulla, dict):
             patrulla = d["patrulla"] = {}
@@ -118,7 +137,7 @@ class Expedicion(senderos.Senda):
             return self.app.cerrar(self)
         if self.primera:
             self.primera = False
-            self.leer(self.titulo + ". " + self.introduccion + " " + _ayuda())
+            self.leer(self.titulo + ". " + self.introduccion + " " + _ayuda(self.p))
         else:
             self.leer()
 
@@ -136,7 +155,12 @@ class Expedicion(senderos.Senda):
             cercano = min(self.patrulla, key=lambda k: len(self.ruta(k)))
             if len(self.ruta(cercano)) <= self.alcance("alcance"):
                 resumen += " " + self.contacto(cercano)
-        return resumen
+        return (resumen + " " + LO.informe(self)).strip()
+
+    def actualizar(self, dt):
+        if self.app.pila and self.app.pila[-1] is self and self.vigente():
+            self.tripulacion.avanzar(dt)
+        super().actualizar(dt)
 
     def tecla(self, ev):
         if not self.app.pila or self.app.pila[-1] is not self:
@@ -149,13 +173,24 @@ class Expedicion(senderos.Senda):
         if k in self.direcciones and mod & pygame.KMOD_SHIFT:
             self.pasos.clear()
             return self.mover(k, True)
-        if k not in (pygame.K_q, pygame.K_SPACE, pygame.K_t, pygame.K_i, pygame.K_F1):
+        if k not in (pygame.K_q, pygame.K_SPACE, pygame.K_t, pygame.K_i, pygame.K_F1, pygame.K_x,
+                     pygame.K_j, pygame.K_n, pygame.K_PERIOD, pygame.K_p):
             return super().tecla(ev)
         if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
             return
         self.pasos.clear()
         if k == pygame.K_F1:
-            return self.anunciar(self.introduccion + " " + _ayuda())
+            return self.anunciar(self.introduccion + " " + _ayuda(self.p))
+        if k == pygame.K_p:
+            sector = self.clave
+            return prisiones_epocas.abrir(self.p, sector, lambda: self.vigente() and self.clave == sector)
+        if k in (pygame.K_n, pygame.K_j):
+            return self.tripulacion.localizar()
+        if k == pygame.K_PERIOD:
+            self.tripulacion.avanzar(1)
+            return self.turno("")
+        if k == pygame.K_x:
+            return LO.abrir(self)
         if k == pygame.K_i:
             return PO.abrir(self.p, self.d, lambda: self.vigente() and self in self.app.pila, self.anunciar)
         if not self.patrulla:
@@ -164,6 +199,7 @@ class Expedicion(senderos.Senda):
             for enemigo in self.patrulla.values():
                 enemigo["salud"] = 0
             self.patrulla.clear()
+            self.d.pop("hielo", None)
             self.blanco = None
             return self.anunciar(tr("Compartes la frecuencia de rescate. La patrulla acepta la tregua y se retira."))
         if k == pygame.K_q:
@@ -211,21 +247,32 @@ class Expedicion(senderos.Senda):
         if len(self.ruta(k)) > self.alcance("distancia"):
             return self.anunciar(tr("Fuera del alcance del emisor.") + " " + self.contacto(k))
         enemigo = self.patrulla[k]
-        dano = self.reglas["ataque"] + PO.ataque(p, self.d)
+        dano = self.reglas["ataque"] + PO.ataque(p, self.d) + LO.apoyo(self)
         if p.truco("espiritu_letal") and p.truco_espiritu() >= umbral_espiritu():
             dano = enemigo["salud"]
         self.app.son("disparo_fusil", vol=.5)
         enemigo["salud"] = max(0, enemigo["salud"] - dano)
         if enemigo["salud"]:
             return self.turno(self.contacto(k))
-        del self.patrulla[k]
-        self.blanco = None
-        self.turno(tr("Corsario abatido.") + " " + self.agradecer(p, k, self.reglas["confianza"]))
+        self.turno(tr("Corsario abatido.") + " " + self.abatir(k))
 
-    def turno(self, texto):
+    def abatir(self, k):
+        self.patrulla.pop(k)["salud"] = 0
+        self.blanco = None
+        self.d["baja"] = True
+        if not self.patrulla:
+            self.d.pop("hielo", None)
+        return self.agradecer(self.p, k, self.reglas["confianza"])
+
+    def turno(self, texto, suspendido=False):
         d, p = self.d, self.p
         avisos = [texto] if texto else []
+        helada = LO.congelada(self)
+        if helada:
+            d["hielo"] -= 1
         for clave, enemigo in self.patrulla.items():
+            if helada:
+                continue
             pasos = self.ruta(clave)
             if len(pasos) > self.reglas["alcance"]:
                 continue
@@ -235,11 +282,13 @@ class Expedicion(senderos.Senda):
                 enemigo["pos"] = [x - dx, y - dy]
                 if len(pasos) == 2:
                     avisos.append(self.contacto(clave))
-            elif not (p.truco("invencible") or PO.evadir(p, d)):
+            elif not (suspendido or p.truco("invencible") or PO.evadir(p, d)):
                 dano = max(0, self.reglas["dano"] - PO.blindaje(p, d))
                 d["salud"] = max(0, d["salud"] - dano)
                 avisos.append(tr("Impacto, {d}.").format(d=dano))
         PO.gastar_turno(d)
+        if suspendido:
+            return
         if not d["salud"]:
             self.pos = self.puntos[0]
             d.update(salud=100, energia=100)
@@ -256,6 +305,8 @@ class Expedicion(senderos.Senda):
             return self.leer()
         n = int(n)
         p, d = self.p, self.d
+        if n == 5:
+            return LO.puerta(self)
         if n == 3:
             return taller_epocas.abrir(p, d, self.reglas, lambda: self.vigente() and self in self.app.pila)
         if n in self.visitados:
@@ -292,7 +343,7 @@ class Expedicion(senderos.Senda):
                 return
             n = d.get("convoyes")
             d["convoyes"] = n + 1 if type(n) is int and n > 0 else 1
-        for k in ("paradas", "pos", "patrulla"):
+        for k in ("paradas", "pos", "patrulla", "hielo", "baja", "eco_aliado", "laboratorio", "reposo", "lote_creado"):
             d.pop(k, None)
         d.update(salud=100, energia=100, sector=sector % len(SECTORES))
         if sector == len(SECTORES):

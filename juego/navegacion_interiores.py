@@ -2,6 +2,7 @@
 import math
 
 from . import acceso_vehiculo, combustible, encuentros, equipo_especial, movilidad_personal, necesidades_npc, cafeterias
+from . import cerraduras_codigo, ciclo_vida
 from .estado_infancia import activa as infancia_activa
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -85,6 +86,10 @@ def destino(p, l):
     """Solo enlaces recíprocos del mismo edificio y la misma localidad."""
     if l.tipo != "salida" or l.get("puerta_interior") is not True or l.get("a_pie") is not True:
         return None
+    # El visitante usa el código de cortesía por su cuenta. Al salir nunca se necesita.
+    codigo = l.get("codigo_puerta")
+    if p.mundo.tipo != "interior" and codigo not in (None, "") and not cerraduras_codigo.habilitado(p, codigo):
+        return None
     d = p.lugares.get(l.get("a_lugar"))
     m = p.mapas.get(d.mapa) if d is not None else None
     e = edificio(p, l)
@@ -136,29 +141,37 @@ def menu(p, l):
     if entrada and not _entrada(p, l):
         return None
     app, jugador, origen, v = p.app, p.j, p.mundo, p.j.veh
-    cuerpo, edificio_inicial = cuerpo_actual(p), edificio(p, l)
     d, mapa, horas = enlace
     padre = app.pila[-1]
+    codigo = l.get("codigo_puerta") if entrada else None
+    con_teclado = codigo not in (None, "")
+    cuerpo = ciclo_vida.cuerpo(p)["id"] if con_teclado else cuerpo_actual(p)
+    edificio_inicial = edificio(p, l)
 
     def vigente():
         return (presente(p, l, jugador=jugador, cuerpo=cuerpo, origen=origen, vehiculo=v, horario=entrada)
-                and edificio(p, l) is edificio_inicial and destino(p, l) == (d, mapa, horas))
+                and edificio(p, l) is edificio_inicial and destino(p, l) == (d, mapa, horas)
+                and (not entrada or l.get("codigo_puerta") == codigo))
 
     def accion(generacion):
         usado = False
 
+        def en_puerta():
+            return (app.pila and (app.pila[-1] is padre if con_teclado else
+                    app.pila[-1] is m and m.generacion == generacion)
+                    and vigente() and (not entrada or _entrada(p, l)))
+
         def ir():
             nonlocal usado
-            if (usado or not app.pila or app.pila[-1] is not m or m.generacion != generacion
-                    or not vigente() or entrada and not _entrada(p, l)):
+            if usado or not en_puerta():
                 return
             usado = True
             pose = {k: getattr(v, k, _AUSENTE) for k in _VUELO} if v is not None else {}
             p.pasar_horas(horas)
-            if (not app.pila or app.pila[-1] is not m or m.generacion != generacion or not vigente()
-                    or entrada and not _entrada(p, l)):
+            if not en_puerta():
                 return
-            app.cerrar(m)
+            if not con_teclado:
+                app.cerrar(m)
             if not app.pila or app.pila[-1] is not padre or not vigente():
                 return
             p.cambiar_mapa(mapa.id, d.x, d.y, salida=l)
@@ -176,6 +189,12 @@ def menu(p, l):
             p.decir(tr("Llegas a {lugar}. Son las {hora}.").format(lugar=d.nombre, hora=p.hora_txt()), True)
 
         return ir
+
+    if con_teclado:
+        teclado = cerraduras_codigo.abrir(p, l.nombre, codigo, lambda: vigente() and _entrada(p, l), accion(None))
+        if teclado is None:
+            p.decir(tr("No puedes cruzar esta puerta ahora."), True)
+        return teclado
 
     texto = tr(l.get("opcion") or "Cruzar la puerta")
     ayuda = tr("Cruza al otro lado sin cambiar de vehículo. Los servicios pueden cerrar; siempre puedes volver a la calle.")

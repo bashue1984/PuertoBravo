@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Код для посетителей: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Неверный код. Нажмите F1, чтобы услышать четыре цифры.",
+    "Código de visita": "Код для посетителей",
+    "Introducir el código": "Ввести код",
+    "Usar una ganzúa": "Использовать отмычку",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Открывает дверь и расходует одну отмычку из инвентаря.",
+    "Usar el programa de llaves": "Использовать программу ключей",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Открывает дверь без отмычки и повторной установки программы.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Дверь с кодовой панелью. Нажмите F1 на первом пункте, чтобы услышать код для посетителей.",
+    "Recargar el traje de Meridiano": "Зарядить скафандр станции «Меридиан»",
+    "Repara el traje y recupera toda la energía gratis.": "Бесплатно починить скафандр и полностью восстановить энергию.",
+    "Código de la puerta exterior": "Код наружной двери",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Четыре игровые цифры. Нажмите F1 на панели у входа, чтобы услышать их. Для обычной двери оставьте поле пустым. Выход всегда свободен.",
+    "Centro de datos del Puerto": "Центр обработки данных в порту",
+    "Centro de datos de Las Torres": "Центр обработки данных Лас-Торрес",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "У причалов в серверную ведёт дверь с кодовой панелью.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Под офисами в серверную ведёт дверь с кодовой панелью.",
+    "Sala de servidores": "Серверная",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Между рядами серверов гудят вентиляторы. Терминал на севере, выход на юге.",
+    "Salida del centro de datos": "Выход из центра обработки данных",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "Терминал зарядки находится на севере. Чтобы выйти, нажмите Enter у этой двери.",
+    "Terminal de recarga": "Терминал зарядки",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "Разъём для скафандра станции «Меридиан». Выход находится на юге."
+  }
+}

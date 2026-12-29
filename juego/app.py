@@ -276,7 +276,10 @@ class App:
             if p is None or p not in self.pila:
                 deseada = "menu"
             elif not self.radio.sonando_ahora():                # con la radio puesta, en el vehículo, por los auriculares o en un local, calla
-                deseada = p.estado_musica()
+                if "meridiano" in self.ambiente.listas and any(getattr(m, "ambiente_meridiano", False) for m in self.pila):
+                    deseada = "meridiano"
+                else:
+                    deseada = p.estado_musica()
         self.ambiente.actualizar(dt, deseada, self.cfg["vol_ambiente_musical"] * 0.7)
         self.radio.actualizar(dt)
         if self.radio.aviso:

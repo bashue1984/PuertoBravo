@@ -14,7 +14,7 @@ from .menus import Menu, Opcion, ampliar_menu
 from .suenos import regalado_a
 from . import sistemas, espiritu_estado as espiritu
 from . import rehabilitacion, combate_interiores, sanatorios
-from . import navegacion_interiores, menus_comercio_local, servicios_carretera
+from . import navegacion_interiores, menus_comercio_local, servicios_carretera, cerraduras_codigo
 from . import menus_reparto_leche, menus_trapero, menus_ugarte
 from . import equipo_especial
 from . import trucos_juegos, trucos_supervivencia as TS
@@ -180,6 +180,8 @@ def lugar(p, l, *, ampliar_sin_menu=False, pasajero=False):
             app.son("error")
             app.decir(motivo, True)
             return
+    if l.id in ("datos_puerto_terminal", "datos_torres_terminal") and l.mapa + "_terminal" == l.id:
+        return cerraduras_codigo.terminal(p, l, lambda: navegacion_interiores.presente(p, l, jugador=j))
     if trucos_justicia.abrir(p, l):
         if app.pila:
             _ampliar_edificio(p, l, app.pila[-1])

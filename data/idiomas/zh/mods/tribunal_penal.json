@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "你在刑期未满时越狱，如今又被捕了。法庭判处你死刑。执行前你可以查看判决。",
+    "Revisar la sentencia de ejecución": "查看死刑判决",
+    "Solicitar audiencia de ejecución": "申请死刑听证",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "你可以取消并返回监狱。只有在你确认后才会执行死刑。",
+    "Sin protección, tu personaje puede morir de forma permanente.": "如果没有保护，你的角色可能会永久死亡。",
+    "Tribunal de Monteferro": "蒙特费罗法庭",
+    "Cancelar y volver a la prisión": "取消并返回监狱",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "审讯员企图对你用刑。伤害反弹，审讯员受伤并被停职。你安全了。",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "督察制止了虐待行为，并将审讯员停职。无人受伤。",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "你受到虐待，损失了一些专注力。督察将审讯员停职。",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "审讯员威胁要对{nombre}用刑。你可以申请保护。",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "袭击者在试图攻击{nombre}时死亡。你的帮派核心成员安然无恙。",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre}已经安全，正在接受治疗。",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "督察制止了审讯。{nombre}被送往医务室并受到保护。",
+    "Denuncia de malos tratos": "举报虐待行为",
+    "Avisar a la inspección y pedir atención médica": "通知督察并请求医疗救助",
+    "Protección de {nombre}": "保护{nombre}",
+    "Protección de los presos": "保护囚犯",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "听取囚犯的讲述，出面保护对方。",
+    "Ejecución por reincidencia tras una fuga": "越狱后再次被捕时执行死刑",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "如果在刑期未满时越狱，重新被捕后法庭会判处你死刑。",
+    "Denuncias de malos tratos en prisión": "举报狱中虐待行为"
+  }
+}

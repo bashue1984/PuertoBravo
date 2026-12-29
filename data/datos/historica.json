@@ -108,6 +108,42 @@
           "coste": 30,
           "cadencia": 2,
           "lugares": ["pb1929_hospital", "nc_plaza"]
+        },
+        {
+          "id": "magia_cataclismo",
+          "nombre": "Cataclismo de cristal",
+          "fuerza": 90,
+          "alcance": 45,
+          "radio": 18,
+          "maximo": 12,
+          "coste": 60,
+          "cadencia": 8
+        },
+        {
+          "id": "magia_cosecha",
+          "nombre": "Cosecha de estrellas",
+          "fuerza": 3,
+          "coste": 35,
+          "cadencia": 10
+        },
+        {
+          "id": "magia_circulo",
+          "nombre": "Círculo de vida",
+          "fuerza": 35,
+          "radio": 16,
+          "coste": 40,
+          "cadencia": 6
+        },
+        {
+          "id": "magia_guardia",
+          "nombre": "Guardia de las sombras",
+          "fuerza": 12,
+          "radio": 18,
+          "maximo": 3,
+          "intervalo": 3,
+          "duracion": 24,
+          "coste": 50,
+          "cadencia": 8
         }
       ],
       "trayectos": [
@@ -664,6 +700,99 @@
           "paga": 42,
           "cupos": 4,
           "alimento": "carne"
+        }
+      ],
+      "viajeros_epocas": [
+        {
+          "id": "desierto",
+          "nombre": "Nur",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "tropical",
+          "nombre": "Iara",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "subtropical",
+          "nombre": "Sol",
+          "parada": 3,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "templado",
+          "nombre": "Gael",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "nieve",
+          "nombre": "Iria",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "-4400000",
+          "nombre": "Sira",
+          "parada": 2,
+          "lugar": "aire",
+          "espera": 3
+        },
+        {
+          "id": "-300000",
+          "nombre": "Nara",
+          "parada": 3,
+          "lugar": "aire",
+          "espera": 3
+        },
+        {
+          "id": "-1200",
+          "nombre": "Tora",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "410",
+          "nombre": "Livia",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "1250",
+          "nombre": "Alys",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "1521",
+          "nombre": "Xóchitl",
+          "parada": 2,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "frente",
+          "nombre": "Vera",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
+        },
+        {
+          "id": "refugio",
+          "nombre": "Estela",
+          "parada": 1,
+          "lugar": "interior",
+          "espera": 3
         }
       ],
       "paisajes": [

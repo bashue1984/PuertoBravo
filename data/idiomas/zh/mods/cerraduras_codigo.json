@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "访客码：{cifras}。",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "代码有误。按 F1 收听四位数字。",
+    "Código de visita": "访客码",
+    "Introducir el código": "输入代码",
+    "Usar una ganzúa": "使用开锁器",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "打开门并消耗物品栏中的一个开锁器。",
+    "Usar el programa de llaves": "使用钥匙程序",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "无需消耗开锁器或重新安装程序就能开门。",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "带键盘的门。在第一个选项上按 F1 收听访客码。",
+    "Recargar el traje de Meridiano": "为子午线站的太空服充电",
+    "Repara el traje y recupera toda la energía gratis.": "免费修复太空服并充满能量。",
+    "Código de la puerta exterior": "外门代码",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "输入四位游戏内数字。在入口键盘上按 F1 即可收听。普通门留空，出口始终畅通。",
+    "Centro de datos del Puerto": "港口数据中心",
+    "Centro de datos de Las Torres": "拉斯托雷斯数据中心",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "码头旁有一扇带键盘的门，通往服务器机房。",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "办公室下方有一扇带键盘的门，通往服务器机房。",
+    "Sala de servidores": "服务器机房",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "服务器机架之间传来风扇的嗡嗡声。终端在北边，出口在南边。",
+    "Salida del centro de datos": "数据中心出口",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "充电终端在北边。在这扇门旁按回车键即可离开。",
+    "Terminal de recarga": "充电终端",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "子午线站太空服的充电接口。出口在南边。"
+  }
+}

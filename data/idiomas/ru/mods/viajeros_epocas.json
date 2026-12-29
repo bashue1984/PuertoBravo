@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "Путник эпохи",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "Укажите идентификатор тропы, год главы, frente или refugio.",
+    "Número de parada": "Номер остановки",
+    "Lugar de espera": "Место ожидания",
+    "Dentro del edificio": "В здании",
+    "Segundos en la parada": "Время на остановке в секундах",
+    "Viajeros de época": "Путники эпохи",
+    "J o N indica quién está aquí y adónde va.": "Нажмите J или N, чтобы узнать, кто здесь и куда идёт.",
+    "{nombre} está dentro de {lugar}.": "{nombre} внутри. Место — {lugar}.",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} отдыхает на свежем воздухе. Место — {lugar}.",
+    "{nombre} va hacia {destino}.": "{nombre} в пути. Цель — {destino}.",
+    "Ahora no pasa nadie por aquí.": "Сейчас здесь никто не проходит.",
+    "Estáis en la misma casilla.": "Вы на одной клетке.",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "Шагов до цели: {n}. Направление — {rumbo}."
+  }
+}

@@ -3,6 +3,8 @@ import pygame
 
 from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, magia, moda_historica, pacifismo, senderos
 from .i18n import tr
+from . import viajeros_epocas
+from . import prisiones_epocas, reliquias
 from .menus import Menu, Opcion
 
 
@@ -68,20 +70,36 @@ class Recorrido(senderos.Senda):
         paradas = [(tr(n), tr(s)) for n, s in zip(f["paradas"], f["relatos"])]
         ruta = (str(f["anio"]), tr(f["nombre"]), tr(f["descripcion"]), f["filas"], paradas)
         super().__init__(pagina.p, ruta, pagina.vigente, "acera" if f["anio"] > 0 else "hierba")
+        self.prision = prisiones_epocas.acceso(self.p, self.clave, self, self.vigente)
+        self.viajeros = viajeros_epocas.Ronda(self.p, "cronica_" + self.clave, self.clave,
+                                             senderos.reglas(self.p).get("viajeros_epocas"), [ruta])
         paso = pagina.d["paso"]
         self.visitados.update(range(1, paso + 1))
         self.destino = paso + 1 if paso < 3 else 1
         self.niebla = False
 
     def tecla(self, ev):
-        if (self.app.pila and self.app.pila[-1] is self and self.vigente() and self.pagina.f["anio"] >= -300000
-                and ev.key in (pygame.K_COMMA, pygame.K_SPACE, pygame.K_F1)
-                and not getattr(ev, "mod", 0) & (pygame.KMOD_ALT | pygame.KMOD_CTRL)
-                and (a := magia.paso_en_relato(self.p))):
-            if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
-                return
-            if ev.key == pygame.K_F1:
-                return self.app.decir(senderos.ayuda() + " " + magia.guia_paso(), True)
+        if (ev.key not in (pygame.K_v, pygame.K_F1, pygame.K_COMMA, pygame.K_SPACE)
+                or not self.app.pila or self.app.pila[-1] is not self or not self.vigente()
+                or getattr(ev, "mod", 0) & (pygame.KMOD_ALT | pygame.KMOD_CTRL)):
+            return super().tecla(ev)
+        if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+            return
+        anio = self.pagina.f["anio"]
+        if ev.key == pygame.K_v:
+            n = self.pagina.d["paso"] + 1
+            if n <= 3 and self.pos != self.puntos[n]:
+                if not reliquias.activar(self.p, anio):
+                    return
+                self.pasos.clear()
+                self.destino = n
+                self.pos = self.puntos[n]
+            return self.leer()
+        a = magia.paso_en_relato(self.p) if anio >= -300000 else None
+        if ev.key == pygame.K_F1:
+            paso = " " + magia.guia_paso() if a else ""
+            return self.app.decir(self.ayuda_recorrido() + paso + reliquias.ayuda(self.p, anio), True)
+        if a:
             if ev.key == pygame.K_COMMA:
                 self.niebla = not self.niebla
                 return self.app.decir(a["nombre"] if self.niebla else tr("Guardas el hechizo."), True)
@@ -140,6 +158,8 @@ class Capitulo(Menu):
                      self.pasear, ayuda=senderos.ayuda())
         if f["anio"] == 410 and d["paso"] == 3:
             yield from self.roma()
+        yield from reliquias.opcion(self.p, f["anio"], self.vigente)
+        yield from prisiones_epocas.opciones(self.p, f["anio"], self, self.vigente)
         if f["anio"] >= -300000:
             yield from moda_historica.opciones(self.p, f["anio"])
             yield from equipo(self.p, f["anio"], self, self.vigente)

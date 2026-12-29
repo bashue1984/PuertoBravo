@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "Вас снова задержали после побега до окончания срока. Суд приговорил вас к смертной казни. Вы сможете ознакомиться с приговором до его исполнения.",
+    "Revisar la sentencia de ejecución": "Ознакомиться со смертным приговором",
+    "Solicitar audiencia de ejecución": "Запросить слушание об исполнении приговора",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "Можно отменить действие и вернуться в тюрьму. Приговор приведут в исполнение только с вашего подтверждения.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Без защиты ваш персонаж может погибнуть навсегда.",
+    "Tribunal de Monteferro": "Суд Монтеферро",
+    "Cancelar y volver a la prisión": "Отменить и вернуться в тюрьму",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "Следователь пытается применить к вам пытки. Урон возвращается следователю. Он получает травму, и его отстраняют от службы. Вы в безопасности.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "Инспектор пресекает жестокое обращение и отстраняет следователя от службы. Никто не пострадал.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "Вы подвергаетесь жестокому обращению и теряете концентрацию. Инспектор отстраняет следователя от службы.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "{nombre} под угрозой пыток со стороны следователя. Вы можете запросить защиту.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "{nombre} в безопасности. Нападавший погиб. Никто из ядра вашей банды не пострадал.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} в безопасности и получает медицинскую помощь.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "Инспектор останавливает допрос. {nombre} под охраной отправляется в лазарет.",
+    "Denuncia de malos tratos": "Жалоба на жестокое обращение",
+    "Avisar a la inspección y pedir atención médica": "Сообщить инспектору и запросить медицинскую помощь",
+    "Protección de {nombre}": "Под защитой — {nombre}",
+    "Protección de los presos": "Защита заключённых",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Выслушайте показания заключённого и вмешайтесь, чтобы его защитить.",
+    "Ejecución por reincidencia tras una fuga": "Смертная казнь при задержании после побега",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "Если после побега вас задержат до окончания срока, суд приговорит вас к смертной казни.",
+    "Denuncias de malos tratos en prisión": "Жалобы на жестокое обращение в тюрьме"
+  }
+}

@@ -11,6 +11,8 @@ def aplicar(esquemas, secciones):
         dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
         dict(k="filas", e=tr("Mapa"), t="textos", req=True),
         dict(k="paradas", e=tr("Paradas"), t="textos", req=True),
+        dict(k="tripulante", e=tr("Tripulante de guardia"), t="texto"),
+        dict(k="codigo", e=tr("Código del laboratorio"), t="texto"),
         dict(k="enemigos", e=tr("Patrulla"), t="opcion", req=True,
              ops=[(0, tr("Nadie")), (1, tr("Corsario humano")), (2, tr("Corsario de la Flota Sable")), (3, tr("Ambos"))]),
     ])

@@ -1,0 +1,26 @@
+{
+  "textos": {
+    "Has vuelto a caer tras fugarte con una condena pendiente. El tribunal dicta la ejecución. Podrás revisar la sentencia antes de que se cumpla.": "Po ucieczce przed końcem kary znów trafiasz do więzienia. Sąd orzeka karę śmierci. Przed egzekucją możesz zapoznać się z wyrokiem.",
+    "Revisar la sentencia de ejecución": "Zapoznaj się z wyrokiem śmierci",
+    "Solicitar audiencia de ejecución": "Poproś o posiedzenie w sprawie egzekucji",
+    "Puedes cancelar y volver a la prisión. No se ejecuta ninguna sentencia sin tu confirmación.": "Możesz anulować i wrócić do więzienia. Egzekucja wymaga twojego potwierdzenia.",
+    "Sin protección, tu personaje puede morir de forma permanente.": "Bez ochrony twoja postać może zginąć na zawsze.",
+    "Tribunal de Monteferro": "Sąd w Monteferro",
+    "Cancelar y volver a la prisión": "Anuluj i wróć do więzienia",
+    "Intentan torturarte. El daño se vuelve contra el interrogador, que queda herido y apartado del servicio. Estás a salvo.": "Przesłuchujący próbuje cię torturować. Obrażenia wracają do niego. Zostaje ranny i odsunięty od służby. Nic ci nie grozi.",
+    "La inspección frena el abuso y aparta al interrogador. Nadie resulta herido.": "Inspektor powstrzymuje przemoc i odsuwa przesłuchującego od służby. Nikt nie odnosi obrażeń.",
+    "Sufres malos tratos y pierdes concentración. La inspección aparta al interrogador.": "Doświadczasz przemocy i tracisz koncentrację. Inspektor odsuwa przesłuchującego od służby.",
+    "Un interrogador amenaza con torturar a {nombre}. Puedes pedir protección.": "Przesłuchujący grozi torturami. Zagrożona osoba to {nombre}. Możesz poprosić o ochronę.",
+    "El agresor muere al intentar atacar a {nombre}. Tu núcleo leal permanece ileso.": "Napastnik ginie podczas próby ataku. Cel ataku to {nombre}. Nikt z twojego najbliższego grona nie odnosi obrażeń.",
+    "{nombre} está a salvo y recibe atención médica.": "{nombre} jest już pod ochroną i otrzymuje pomoc medyczną.",
+    "La inspección detiene el interrogatorio. {nombre} pasa a la enfermería bajo protección.": "Inspektor przerywa przesłuchanie. {nombre} trafia pod ochroną do izby chorych.",
+    "Denuncia de malos tratos": "Zgłoszenie przemocy",
+    "Avisar a la inspección y pedir atención médica": "Powiadom inspektora i poproś o pomoc medyczną",
+    "Protección de {nombre}": "Chroń postać {nombre}",
+    "Protección de los presos": "Ochrona więźniów",
+    "Escucha el testimonio de un preso e intervén para protegerlo.": "Wysłuchaj relacji osoby osadzonej i zareaguj, by zapewnić jej ochronę.",
+    "Ejecución por reincidencia tras una fuga": "Egzekucja po ponownym zatrzymaniu",
+    "Si vuelven a detenerte con una condena pendiente tras escapar, el tribunal dicta una sentencia de ejecución.": "Jeśli po ucieczce ponownie cię zatrzymają, a część kary pozostaje do odbycia, sąd orzeknie karę śmierci.",
+    "Denuncias de malos tratos en prisión": "Zgłoszenia przemocy w więzieniu"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "textos": {
+    "Código de visita: {cifras}.": "Besuchercode: {cifras}.",
+    "Código incorrecto. Pulsa F1 para oír las cuatro cifras.": "Falscher Code. Drücke F1, um die vier Ziffern zu hören.",
+    "Código de visita": "Besuchercode",
+    "Introducir el código": "Code eingeben",
+    "Usar una ganzúa": "Einen Dietrich benutzen",
+    "Abre la puerta y gasta una ganzúa de tu inventario.": "Öffnet die Tür und verbraucht einen Dietrich aus deinem Inventar.",
+    "Usar el programa de llaves": "Schlüsselprogramm benutzen",
+    "Abre la puerta sin gastar una ganzúa ni volver a instalar el programa.": "Öffnet die Tür, ohne einen Dietrich zu verbrauchen oder das Programm erneut zu installieren.",
+    "Puerta con teclado. Pulsa F1 en la primera opción para oír el código de visita.": "Tür mit Tastenfeld. Drücke bei der ersten Option F1, um den Besuchercode zu hören.",
+    "Recargar el traje de Meridiano": "Meridian-Anzug aufladen",
+    "Repara el traje y recupera toda la energía gratis.": "Repariere den Anzug und lade die Energie kostenlos vollständig auf.",
+    "Código de la puerta exterior": "Code der Außentür",
+    "Cuatro cifras de juego. F1 las lee en el teclado de la entrada. Deja el campo vacío para una puerta normal. La salida siempre queda libre.": "Vier Ziffern im Spiel. F1 liest sie am Tastenfeld am Eingang vor. Lass das Feld für eine normale Tür leer. Der Ausgang bleibt immer frei.",
+    "Centro de datos del Puerto": "Rechenzentrum am Hafen",
+    "Centro de datos de Las Torres": "Rechenzentrum Las Torres",
+    "Junto a los muelles, una puerta con teclado da acceso a la sala de servidores.": "An den Docks führt eine Tür mit Tastenfeld zum Serverraum.",
+    "Bajo las oficinas, una puerta con teclado da acceso a la sala de servidores.": "Unter den Büros führt eine Tür mit Tastenfeld zum Serverraum.",
+    "Sala de servidores": "Serverraum",
+    "Los ventiladores zumban entre las filas de servidores. La terminal queda al norte y la salida al sur.": "Zwischen den Serverreihen summen die Lüfter. Das Terminal ist im Norden, der Ausgang im Süden.",
+    "Salida del centro de datos": "Ausgang des Rechenzentrums",
+    "Al norte está la terminal de recarga. Para salir, pulsa Intro junto a esta puerta.": "Das Ladeterminal ist im Norden. Drücke an dieser Tür die Eingabetaste, um hinauszugehen.",
+    "Terminal de recarga": "Ladeterminal",
+    "Una toma para el traje de Meridiano. La salida está al sur.": "Ein Ladeanschluss für den Meridian-Anzug. Der Ausgang ist im Süden."
+  }
+}

@@ -5,6 +5,7 @@ import pygame
 
 from . import equitacion, espiritu_estado as E, peregrinaciones, posesion_estado
 from . import ciclo_vida as C, estado_infancia, estres_personas as EP
+from . import reloj_epocas as RE, viajeros_epocas
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -55,14 +56,20 @@ class Senda(peregrinaciones.Camino):
         self.vigente, self.suelo, self.animal = vigente, suelo, animal
         self.pasos, self.demora = deque(), 0.
         self.primera = True
+        self.viajeros = None
+        self.prision = None
         super().__init__(p, ruta, lambda m: vigente() and p.app.pila and p.app.pila[-1] is m)
+
+    def ayuda_recorrido(self):
+        prision = " " + self.prision.ayuda if self.prision else ""
+        return ayuda() + (self.viajeros.ayuda() if self.viajeros else "") + prision
 
     def al_entrar(self):
         if not self.vigente():
             return self.app.cerrar(self)
         if self.primera:
             self.primera = False
-            self.app.decir(" ".join((self.titulo, self.introduccion, ayuda(), self.posicion())), True)
+            self.app.decir(" ".join((self.titulo, self.introduccion, self.ayuda_recorrido(), self.posicion())), True)
         else:
             self.leer()
 
@@ -80,10 +87,14 @@ class Senda(peregrinaciones.Camino):
             self.leer()
 
     def actualizar(self, dt):
-        if not self.pasos or self.app.pila[-1] is not self:
+        if not self.app.pila or self.app.pila[-1] is not self or not (self.pasos or self.viajeros):
             return
         if not self.vigente():
             return self.app.cerrar(self)
+        if self.viajeros:
+            self.viajeros.actualizar(dt, self.pos)
+        if not self.pasos:
+            return
         self.demora -= dt
         if self.demora <= 0:
             self.demora = .18 if not self.animal else (.24 if equitacion.limite(self.p, self.animal) <= 2.5 else .10)
@@ -105,11 +116,15 @@ class Senda(peregrinaciones.Camino):
         if k in (pygame.K_TAB, pygame.K_c):
             return self.leer()
         if k == pygame.K_F1:
-            return self.app.decir(ayuda(), True)
+            return self.app.decir(self.ayuda_recorrido(), True)
+        if k in (pygame.K_j, pygame.K_n) and self.viajeros:
+            return self.viajeros.localizar(self.pos)
         if k == pygame.K_BACKQUOTE and mod & pygame.KMOD_SHIFT:
             return
         andando = bool(self.pasos)
         self.pasos.clear()
+        if k == pygame.K_p and self.prision:
+            return self.prision.accion()
         if k in (pygame.K_g, pygame.K_l):
             return self.orientar()
         if k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
@@ -176,7 +191,7 @@ def paisajes(p):
         yield (f["id"], tr(f["nombre"]), tr(f["descripcion"]), f["filas"], paradas), f
 
 
-def opciones(p):
+def opciones(p, acceso_prision=None):
     libre = permiso(p, "epoca_senderos")
     if not libre():
         return []
@@ -192,7 +207,12 @@ def opciones(p):
         def viajar(ruta, datos):
             if vigente() and p.app.pila[-1] is menu:
                 p.app.son(datos["ambiente"], vol=.25)
-                p.app.abrir(Senda(p, ruta, lambda: vigente() and menu in p.app.pila, datos["suelo"], v))
+                senda = Senda(p, ruta, lambda: vigente() and menu in p.app.pila, datos["suelo"], v)
+                if acceso_prision:
+                    senda.prision = acceso_prision(p, RE.epoca(p), senda, senda.vigente)
+                senda.viajeros = viajeros_epocas.Ronda(p, "senderos_" + RE.epoca(p), senda.clave,
+                                                       reglas(p).get("viajeros_epocas"), (r for r, _ in paisajes(p)))
+                p.app.abrir(senda)
 
         filas = [Opcion(r[1], lambda r=r, f=f: viajar(r, f), ayuda=r[2]) for r, f in paisajes(p)]
         menu = Menu(p.app, tr("Senderos y climas"), filas,

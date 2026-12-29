@@ -1,0 +1,29 @@
+{
+  "textos": {
+    "Reliquias de época": "Реликвии эпох",
+    "Eco del origen": "Эхо истоков",
+    "Tambor del lago": "Барабан озера",
+    "Sol de bronce": "Бронзовое солнце",
+    "Águila de Jano": "Орёл Януса",
+    "Campana del dragón": "Колокол дракона",
+    "Espejo de obsidiana": "Обсидиановое зеркало",
+    "Coro de trincheras": "Хор окопов",
+    "Aurora del convoy": "Заря конвоя",
+    "Prisma de 1929": "Призма 1929 года",
+    "Pulso de Puerto Bravo": "Пульс Пуэрто-Браво",
+    "Alcance de la reliquia": "Дальность действия реликвии",
+    "Radio del efecto": "Радиус действия",
+    "Daño por enemigo": "Урон каждому противнику",
+    "Máximo de enemigos": "Максимум противников",
+    "Segundos entre usos": "Секунды между применениями",
+    "Cargas por lote": "Заряды в наборе",
+    "Precio de las cargas": "Цена зарядов",
+    "Reliquia ficticia. A pie, fija con Q a un enemigo visible. Al disparar con Espacio alcanza hasta {n} enemigos en un radio de {r} metros.": "Вымышленная реликвия. Идя пешком, выберите видимого врага клавишей Q. Нажмите пробел, чтобы поразить до {n} противников в радиусе {r} метров.",
+    "carga de reliquia|cargas de reliquia": "заряд реликвии|заряды реликвии",
+    "Reclamar reliquia de época": "Получить реликвию эпохи",
+    "Pulsa V durante la defensa del segundo puesto para repeler los ataques con una carga de {nombre}.": "При обороне второго поста нажмите V, чтобы отбить атаки, потратив один заряд реликвии «{nombre}».",
+    "Pulsa V para abrir paso hasta el siguiente objetivo con una carga de {nombre}. Pulsa Intro al llegar.": "Нажмите V, чтобы открыть путь к следующей цели, потратив один заряд реликвии «{nombre}». По прибытии нажмите Enter.",
+    "Reclama primero la reliquia de esta época.": "Сначала получите реликвию этой эпохи.",
+    "{nombre}. Enemigos alcanzados: {n}.": "{nombre}. Поражено противников: {n}."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "时代监狱",
+    "Pulsa P para visitar la prisión de este mapa.": "按 P 前往本地图的监狱。",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "与狱警交谈，开始或继续服刑。按 Escape 暂停探访。",
+    "Esperar un turno": "等待一回合",
+    "Cumplir condena local": "在这里服刑",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "越狱后向狱警报到。你将再次被捕。",
+    "La invencibilidad hará que muera solo el verdugo.": "开启无敌后，只有行刑者会死。",
+    "Pasadizo de fuga": "逃生通道",
+    "Tribunal de la prisión": "监狱法庭",
+    "Estás de visita. El guardia te recibe en la primera parada.": "你目前是访客。狱警在第一站等你。",
+    "Escapas por el pasadizo.": "你通过密道逃走了。",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "不会执行死刑。你可以继续服刑或越狱。",
+    "La inmortalidad te protege y el verdugo sobrevive.": "不死能力会保护你，行刑者也会活下来。",
+    "No tienes protección contra la ejecución.": "你没有抵御死刑的保护。",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "取消。如果没有保护，你的角色可能会永久死亡。",
+    "Tras la fuga te quedan {n} turnos.": "越狱后，你仍有 {n} 回合的刑期。",
+    "Turnos de condena: {n}.": "剩余刑期为 {n} 回合。",
+    "Paso cerrado. Habla con la persona encarcelada.": "通道已关闭。先与囚犯交谈。",
+    "Preguntar por el pasadizo": "询问密道",
+    "El guardia te deja en libertad.": "狱警释放了你。",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "你活了下来，行刑者死亡。监狱释放了你。",
+    "Confirmar la ejecución de mi personaje": "确认对我的角色执行死刑",
+    "Guardia de la prisión": "狱警",
+    "Persona encarcelada": "囚犯",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre}告诉你如何打开通道。",
+    "Turnos de condena": "刑期回合数"
+  }
+}

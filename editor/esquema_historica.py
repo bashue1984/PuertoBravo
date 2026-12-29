@@ -44,6 +44,18 @@ def aplicar(esquemas, secciones):
             dict(k="alimento", e=tr("Alimento disponible"), t="texto", req=True),
         ],
     }
+    esquemas["viajero_epoca"] = {
+        "titulo": tr("Viajero de época"), "resumen": lambda d: d.get("nombre", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="texto", req=True,
+                 ayuda=tr("Identificador del sendero, año del capítulo, frente o refugio.")),
+            dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
+            dict(k="parada", e=tr("Número de parada"), t="entero", minimo=1, maximo=9, req=True),
+            dict(k="lugar", e=tr("Lugar de espera"), t="opcion", req=True,
+                 ops=[("interior", tr("Dentro del edificio")), ("aire", tr("Al aire libre"))]),
+            dict(k="espera", e=tr("Segundos en la parada"), t="entero", minimo=1, maximo=60, req=True),
+        ],
+    }
     esquemas["paisaje_epoca"] = {
         "titulo": tr("Sendero climático"), "resumen": lambda d: d.get("nombre", ""),
         "campos": [
@@ -107,10 +119,16 @@ def aplicar(esquemas, secciones):
         "campos": [
             dict(k="id", e=tr("Identificador"), t="opcion", req=True,
                  ops=[("magia_sutura", tr("Sutura de luz")), ("magia_paso", tr("Paso de niebla")),
-                      ("magia_rayo", tr("Rayo de tormenta"))]),
+                      ("magia_rayo", tr("Rayo de tormenta")), ("magia_cataclismo", tr("Cataclismo de cristal")),
+                      ("magia_cosecha", tr("Cosecha de estrellas")), ("magia_circulo", tr("Círculo de vida")),
+                      ("magia_guardia", tr("Guardia de las sombras"))]),
             dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
             dict(k="fuerza", e=tr("Salud, metros de salto o daño"), t="entero", minimo=1, maximo=100, req=True),
-            dict(k="alcance", e=tr("Alcance del rayo en metros"), t="entero", minimo=1, maximo=100),
+            dict(k="alcance", e=tr("Alcance del rayo o del cataclismo en metros"), t="entero", minimo=1, maximo=100),
+            dict(k="radio", e=tr("Radio del hechizo en metros"), t="entero", minimo=1, maximo=100),
+            dict(k="maximo", e=tr("Máximo de blancos o sombras"), t="entero", minimo=1, maximo=100),
+            dict(k="intervalo", e=tr("Segundos entre ataques de las sombras"), t="entero", minimo=1, maximo=100),
+            dict(k="duracion", e=tr("Segundos que dura la guardia"), t="entero", minimo=1, maximo=100),
             dict(k="coste", e=tr("Coste en concentración"), t="entero", minimo=1, maximo=100, req=True),
             dict(k="cadencia", e=tr("Segundos entre hechizos"), t="entero", minimo=1, maximo=100, req=True),
             dict(k="lugares", e=tr("Lugares de descubrimiento"), t="textos"),
@@ -144,6 +162,7 @@ def aplicar(esquemas, secciones):
             dict(k="asedio", e=tr("Arco y armas de asedio"), t="lista", sub="arma_asedio"),
             dict(k="hechizos", e=tr("Grimorio"), t="lista", sub="hechizo_historico"),
             dict(k="viajes", e=tr("Rutas de otras épocas"), t="lista", sub="viaje_historico"),
+            dict(k="viajeros_epocas", e=tr("Viajeros de época"), t="lista", sub="viajero_epoca"),
             dict(k="paisajes", e=tr("Senderos y climas"), t="lista", sub="paisaje_epoca"),
             dict(k="cuidados", e=tr("Cuidados y refugios"), t="lista", sub="cuidados_epoca"),
             dict(k="trayectos", e=tr("Contratos de transporte de 1913 a 1928"), t="lista", sub="trayecto_historico"),

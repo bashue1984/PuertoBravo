@@ -1,0 +1,18 @@
+{
+  "textos": {
+    "Viajero de época": "Historical traveller",
+    "Identificador del sendero, año del capítulo, frente o refugio.": "Enter the trail ID, the chapter year, frente or refugio.",
+    "Número de parada": "Stop number",
+    "Lugar de espera": "Waiting place",
+    "Dentro del edificio": "Inside the building",
+    "Segundos en la parada": "Seconds at the stop",
+    "Viajeros de época": "Historical travellers",
+    "J o N indica quién está aquí y adónde va.": "Press J or N to hear who’s here and where they’re going.",
+    "{nombre} está dentro de {lugar}.": "{nombre} is inside {lugar}.",
+    "{nombre} descansa al aire libre en {lugar}.": "{nombre} is resting outdoors at {lugar}.",
+    "{nombre} va hacia {destino}.": "{nombre} is heading for {destino}.",
+    "Ahora no pasa nadie por aquí.": "Nobody is passing through here right now.",
+    "Estáis en la misma casilla.": "You’re on the same square.",
+    "Pasos hasta allí: {n}. Sigue al {rumbo}.": "Steps to get there: {n}. Go {rumbo}."
+  }
+}

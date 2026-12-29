@@ -1,0 +1,30 @@
+{
+  "textos": {
+    "Prisión de época": "Era prison",
+    "Pulsa P para visitar la prisión de este mapa.": "Press P to visit the prison on this map.",
+    "Habla con el guardia para empezar o cumplir la condena. Escape suspende la visita.": "Talk to the guard to start or serve your sentence. Escape suspends the visit.",
+    "Esperar un turno": "Wait one turn",
+    "Cumplir condena local": "Serve a local sentence",
+    "Presentarte al guardia tras la fuga. Vuelven a detenerte.": "Report to the guard after escaping. You will be detained again.",
+    "La invencibilidad hará que muera solo el verdugo.": "With invincibility, only the executioner will die.",
+    "Pasadizo de fuga": "Escape passage",
+    "Tribunal de la prisión": "Prison court",
+    "Estás de visita. El guardia te recibe en la primera parada.": "You are here as a visitor. Meet the guard at the first stop.",
+    "Escapas por el pasadizo.": "You escape through the passage.",
+    "No habrá ejecución. Puedes cumplir la condena o escapar.": "There will be no execution. You can serve your sentence or escape.",
+    "La inmortalidad te protege y el verdugo sobrevive.": "Immortality protects you and the executioner survives.",
+    "No tienes protección contra la ejecución.": "You have no protection against execution.",
+    "Cancelar. Sin protección, tu personaje puede morir de forma permanente.": "Cancel. Without protection, your character may die permanently.",
+    "Tras la fuga te quedan {n} turnos.": "You still owe {n} turns after your escape.",
+    "Turnos de condena: {n}.": "Sentence turns remaining: {n}.",
+    "Paso cerrado. Habla con la persona encarcelada.": "Passage closed. Talk to the prisoner.",
+    "Preguntar por el pasadizo": "Ask about the passage",
+    "El guardia te deja en libertad.": "The guard sets you free.",
+    "Sobrevives y muere el verdugo. La prisión te deja en libertad.": "You survive and the executioner dies. You are released from prison.",
+    "Confirmar la ejecución de mi personaje": "Confirm my character’s execution",
+    "Guardia de la prisión": "Prison guard",
+    "Persona encarcelada": "Prisoner",
+    "{nombre} te muestra cómo abrir el pasadizo.": "{nombre} shows you how to open the passage.",
+    "Turnos de condena": "Sentence length in turns"
+  }
+}

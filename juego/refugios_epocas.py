@@ -1,17 +1,12 @@
 """Asistencia elegida y expedientes de las facciones ficticias del puerto."""
 from . import archivo_epocas, choques_cabildo, estres_personas as EP, pacifismo, reloj_epocas as RE, senderos
 from .i18n import tr
+from . import frentes_plano, prisiones_epocas
 from .menus import Menu, Opcion
 
 
 def _datos(p, anio):
     return p.sis.bienestar.estado().setdefault("refugios", {}).setdefault(str(anio), {})
-
-
-def _ficha(p, anio):
-    inicio = 1914 if anio <= 1918 else 1939 if anio >= 1939 else 1929
-    return next((d for d in senderos.reglas(p).get("cuidados", ()) if isinstance(d, dict) and d.get("anio") == inicio
-                 and all(isinstance(d.get(k), str) and d[k] for k in ("acto", "culto", "visita", "sala", "paciente", "testigo"))), None)
 
 
 def _incidente(clave, nivel):
@@ -99,11 +94,12 @@ def _lugares(f):
 class Pasajes(senderos.Senda):
     def __init__(self, p, f, d, anio, vigente):
         self.d, self.anio, self.lugares = d, anio, _lugares(f)
-        plano = ["1..#..2", ".#...#.", "...0...", ".##.##.", "3.....4"] if len(self.lugares) == 4 else [
-            "1..#..2", ".#...#.", "...0..."]
+        plano = frentes_plano.plano_refugio(anio)
         ruta = ("refugio", tr("Pasadizos y refugios"), tr("Escenario de ficción. Las facciones actúan contra la voluntad de los residentes."),
                 plano, [(nombre, persona) for _, nombre, persona in self.lugares])
         super().__init__(p, ruta, vigente)
+        self.prision = prisiones_epocas.acceso(p, anio, self, vigente)
+        self.viajeros = frentes_plano.ronda(p, anio, "refugio")
 
     def visitar(self):
         n = self.parada()
@@ -172,7 +168,7 @@ def opciones(p, anio=1929, permiso=None):
     libre = senderos.permiso(p, "epoca_refugios", libre=False)
     if not libre() or RE.epoca(p) != "1929":
         return []
-    ficha = _ficha(p, anio)
+    ficha = frentes_plano.ficha_refugio(p, anio)
     if not ficha:
         return []
 

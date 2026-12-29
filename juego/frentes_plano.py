@@ -4,6 +4,8 @@ from collections import deque
 import pygame
 
 from .i18n import tr
+from . import senderos, viajeros_epocas
+from . import prisiones_epocas, reliquias
 from .menus import Menu, Opcion
 
 # Norte arriba. S es el acceso, A y B son los dos puntos de servicio, # no se pisa.
@@ -25,6 +27,41 @@ PLANOS = {
     ),
 }
 FLECHAS = {pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1), pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0)}
+
+
+def ficha_refugio(p, anio):
+    inicio = 1914 if anio <= 1918 else 1939 if anio >= 1939 else 1929
+    return next((d for d in senderos.reglas(p).get("cuidados", ()) if isinstance(d, dict) and d.get("anio") == inicio
+                 and all(isinstance(d.get(k), str) and d[k] for k in ("acto", "culto", "visita", "sala", "paciente", "testigo"))), None)
+
+
+def plano_refugio(anio):
+    plano = ["1..#..2", ".#...#.", "...0..."]
+    if anio >= 1939:
+        plano += [".##.##.", "3.....4"]
+    return plano
+
+
+def _nombres(puerto):
+    return {"S": tr("Acceso al puerto") if puerto else tr("Acceso a la vía"),
+            "A": tr("Tinglado del puerto") if puerto else tr("Estación de campaña"),
+            "B": tr("Embarcadero") if puerto else tr("Paso a nivel")}
+
+
+def ronda(p, anio, mapa):
+    """El frente y el refugio de un año comparten itinerario y reloj."""
+    reglas = senderos.reglas(p)
+    rutas = []
+    if p.cfg["epoca_guerras"]:
+        terreno = next((d.get("mapa") for d in reglas.get("guerras", ()) if isinstance(d, dict) and d.get("anio") == anio), None)
+        if terreno in ("via", "puerto"):
+            nombres = _nombres(terreno == "puerto")
+            filas = [fila.translate(str.maketrans("SAB", "012")) for fila in PLANOS[terreno]]
+            rutas.append(("frente", nombres["S"], "", filas, [(nombres["A"], ""), (nombres["B"], "")]))
+    if p.cfg["epoca_refugios"] and ficha_refugio(p, anio):
+        paradas = [(tr("Sala cerrada del sanatorio"), ""), (tr("Celda bajo el templo"), "")]
+        rutas.append(("refugio", tr("Pasadizos y refugios"), "", plano_refugio(anio), paradas))
+    return viajeros_epocas.Ronda(p, "diario_" + str(anio), mapa, reglas.get("viajeros_epocas"), rutas)
 
 
 def _ruta(casillas, salida, meta):
@@ -59,9 +96,8 @@ class Plano:
         plano = PLANOS[ficha["mapa"]]
         self.casillas = {(x, y): c for y, fila in enumerate(plano) for x, c in enumerate(fila) if c != "#"}
         self.puntos = {c: xy for xy, c in self.casillas.items() if c != "."}
-        self.nombres = {"S": tr("Acceso al puerto") if self.puerto else tr("Acceso a la vía"),
-                        "A": tr("Tinglado del puerto") if self.puerto else tr("Estación de campaña"),
-                        "B": tr("Embarcadero") if self.puerto else tr("Paso a nivel")}
+        self.nombres = _nombres(self.puerto)
+        self.viajeros = ronda(p, ficha["anio"], "frente")
         self.paseo = deque()
         self.demora = 0.
         self.inicio = True
@@ -103,9 +139,12 @@ class Plano:
     def ayuda(self):
         texto = tr("Flechas para andar. G o L elige destino. U inicia o detiene el paseo. Con el truco, acento grave o Mayúsculas U te lleva allí. "
                    "Tab o C dice la posición. Intro actúa en cada punto. F o Escape vuelve al diario sin perder el progreso.")
+        if self.p.cfg["prisiones_epocas"]:
+            texto += " " + prisiones_epocas.ayuda()
         if self.combate:
             texto += " " + tr("En el segundo punto, Z para cubrirte y Espacio para disparar. Repite con cada ataque. Dos impactos te obligan a retroceder.")
-        return texto
+            texto += reliquias.ayuda(self.p, self.ficha["anio"], guerra=True)
+        return texto + self.viajeros.ayuda()
 
     def guia(self, punto):
         nombre = self.nombres[punto]
@@ -232,6 +271,11 @@ class Plano:
             return
         if k == pygame.K_F1:
             self.decir(self.ayuda())
+        elif k in (pygame.K_j, pygame.K_n):
+            self.viajeros.localizar(self.xy())
+        elif k == pygame.K_p:
+            self.paseo.clear()
+            prisiones_epocas.abrir(self.p, self.ficha["anio"], self.vigente)
         elif k in (pygame.K_TAB, pygame.K_c):
             self.decir(self.informe())
         elif k in (pygame.K_g, pygame.K_l):
@@ -241,6 +285,11 @@ class Plano:
         elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self.paseo.clear()
             self.actuar()
+        elif k == pygame.K_v and self.en_defensa():
+            if reliquias.activar(self.p, self.ficha["anio"]):
+                self.paseo.clear()
+                self.t.update(defendidos=2, cubierto=False)
+                self.decir(tr("Se retiran. Paso libre.") + " " + self.orden())
         elif k in (pygame.K_z, pygame.K_SPACE):
             self.paseo.clear()
             self.defender(k == pygame.K_z)
@@ -250,6 +299,7 @@ class Plano:
             return
         if not self.vigente():
             return self.app.cerrar(self)
+        self.viajeros.actualizar(dt, self.xy())
         self.demora -= dt
         if self.paseo and self.demora <= 0:
             self.demora = .18

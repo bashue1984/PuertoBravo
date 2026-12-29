@@ -1,5 +1,5 @@
 """Mismo taller en la ciudad, en el pasado y a bordo de Meridiano."""
-from . import armas_epocas as armas, recursos_infinitos as RI
+from . import armas_epocas as armas, programa_llaves, recursos_infinitos as RI
 from .formato import euros
 from .i18n import tr
 from .menus import Menu, Opcion
@@ -59,6 +59,9 @@ def abrir(p, d, reglas, vigente):
         ops = [Opcion(reservas(p), lambda: informar(titulo())),
                Opcion(tr("Comprar tres unidades de cada recurso por {precio}").format(precio=euros(reglas["precio"])),
                       lambda: comprar(turno))]
+        programa = programa_llaves.opcion(p, lambda: valido(turno), informar)
+        if programa:
+            ops.append(programa)
         proyectos = []
         if not d.get("radar"):
             proyectos.append(("radar", tr("Radar de Meridiano"), 2))

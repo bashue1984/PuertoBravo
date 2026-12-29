@@ -6,7 +6,7 @@ La radio de la aduana conduce al piloto del Sol de Sal. Después de rescatarlo, 
 
 ## Posibles ampliaciones del rescate
 
-Las siguientes rutas alternativas y las grabaciones propuestas al final quedan pendientes de estudio.
+Las siguientes rutas alternativas quedan pendientes de estudio.
 
 1. En la aduana del asteroide se oyen dos peticiones de ayuda a la vez. La radio permite repetir cada una por separado. El jugador puede intervenir, pedir mediación o seguir de viaje.
 2. En el remolcador civil, el piloto ofrece llevar a los pasajeros al refugio orbital o a un puerto neutral. Los pasajeros tienen voz y voto. Se puede negociar una tercera ruta y terminar el rescate sin disparar.
@@ -18,6 +18,6 @@ El teléfono debe anunciar el destino, la ruta de vuelta y cualquier elección i
 
 La idea de separar el primer contacto de la decisión definitiva se inspira en [la explicación de RAGE Productions sobre las decisiones entre facciones](https://rage-productions.com/2016/09/gamedev-on-branching-narratives/). El estudio también [anunció una misión opcional en una nave de pasajeros](https://rage-productions.com/2016/10/scaffold-22-crusader/). Ese anuncio describe sus planes.
 
-En [Scaffold 22, versión 1.4](https://rage-productions.com/), la pantalla de créditos menciona SoundBible y a Marianne Gagnon entre los autores de efectos. Dos candidatos para las señales de navegación, con ficha propia del proveedor, son [Robot Blip](https://soundbible.com/1682-Robot-Blip.html) y [Robot Blip 2](https://soundbible.com/1669-Robot-Blip-2.html), ambos de Marianne Gagnon, con licencia [Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Para la avería eléctrica del remolcador, [Power Failure](https://soundbible.com/1610-fower-failure.html) de Mike Koenig figura con la misma licencia. No se ha cotejado el audio con los archivos del juego.
+Los créditos de [Scaffold 22](https://rage-productions.com/) citan a Marianne Gagnon y a Mike Koenig. Puerto Bravo incluye tres grabaciones obtenidas de sus fichas en SoundBible. [Robot Blip](https://soundbible.com/1682-Robot-Blip.html) y [Robot Blip 2](https://soundbible.com/1669-Robot-Blip-2.html) de Marianne Gagnon anuncian el enlace y el rechazo de una acción. [Power Failure](https://soundbible.com/1610-fower-failure.html) de Mike Koenig acompaña la suspensión. Las grabaciones tienen licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se conservan los MP3 originales bajo otros nombres. Los [créditos](../data/datos/sonidos_meridiano/CREDITOS.txt) viajan con los archivos. No se ha comprobado que coincidan exactamente con las tomas que usa Scaffold 22.
 
-Si se usan, obtenerlos de sus fichas y conservar nombre, autora, fuente, licencia y cualquier cambio en los créditos del paquete. Comprobar que las señales se distinguen en mono y que el lector de pantalla anuncia siempre la misma información. Ninguna ruta debe depender solo del tono.
+La carpeta privada `data/musica/meridiano/player` admite pistas locales del jugador. La estación las reproduce con los ajustes de música del juego y cede la prioridad a la radio. Las URL que aparecen en el HTML de Scaffold 22 no se consultan en la partida ni se incluye su música en el paquete.

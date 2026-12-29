@@ -1,0 +1,31 @@
+{
+  "textos": {
+    "Cataclismo de cristal": "Kristallkataklysmus",
+    "Cosecha de estrellas": "Sternenernte",
+    "Círculo de vida": "Kreis des Lebens",
+    "Guardia de las sombras": "Schattenwache",
+    "Estudiar {nombre} con Mara": "{nombre} bei Mara studieren",
+    "Los cristales de práctica estallan al unísono.": "Die Übungskristalle zerspringen gleichzeitig.",
+    "Las cestas vacías se llenan de frutos de luz.": "Die leeren Körbe füllen sich mit leuchtenden Früchten.",
+    "Los rosales marchitos vuelven a florecer.": "Die verwelkten Rosensträucher blühen wieder auf.",
+    "Tres sombras de tiza saludan a Mara y desaparecen.": "Drei mit Kreide gezeichnete Schatten grüßen Mara und verschwinden.",
+    "Fija con Q un enemigo a {m} metros. Inflige {n} de daño a un máximo de {b} enemigos visibles en un radio de {r} metros.": "Erfasse mit Q einen Gegner in bis zu {m} Metern Entfernung. Bis zu {b} sichtbare Gegner im Umkreis von {r} Metern um das Ziel erleiden je {n} Schaden.",
+    "Crea {n} unidades de agua, materiales y piezas de vehículo para tus reservas.": "Füge deinen Vorräten je {n} Einheiten Wasser, Baumaterial und Fahrzeugteile hinzu.",
+    "Recuperáis hasta {n} de salud tú y tus aliados en un radio de {r} metros.": "Du und deine Verbündeten im Umkreis von {r} Metern erhalten jeweils bis zu {n} Gesundheitspunkte zurück.",
+    "Invoca hasta {b} sombras de enemigos caídos a {r} metros. Durante {s} segundos defienden tu posición. Cada una inflige {n} de daño cada {t} segundos.": "Beschwöre bis zu {b} Schatten gefallener Gegner im Umkreis von {r} Metern. Sie schützen dich {s} Sekunden lang. Jeder verursacht alle {t} Sekunden {n} Schaden.",
+    "{hechizo}. Enemigos alcanzados, {n}.": "{hechizo}. Getroffene Gegner, {n}.",
+    "No se han podido añadir suministros a tus reservas.": "Die Vorräte konnten nicht aufgefüllt werden.",
+    "{hechizo}. Recibes {n} de agua, {n} materiales y {n} piezas.": "{hechizo}. Du erhältst {n} Einheiten Wasser, {n} Einheiten Baumaterial und {n} Teile.",
+    "Nadie necesita curación en el círculo.": "Im Kreis braucht niemand Heilung.",
+    "{hechizo}. Personas curadas, {n}. Salud, {s}.": "{hechizo}. Geheilte Personen, {n}. Gesundheit, {s}.",
+    "No hay sombras disponibles. Cada enemigo caído solo puede acudir una vez.": "Keine Schatten verfügbar. Jeder gefallene Gegner kann nur einmal gerufen werden.",
+    "{hechizo}. Acuden {n} sombras durante {s} segundos.": "{hechizo}. Gerufene Schatten, {n}. Dauer, {s} Sekunden.",
+    "La guardia de las sombras se disipa.": "Die Schattenwache löst sich auf.",
+    "La sombra de {nombre} ataca a {enemigo}.": "Der Schatten von {nombre} greift {enemigo} an.",
+    "Alcance del rayo o del cataclismo en metros": "Reichweite von Blitz oder Kataklysmus in Metern",
+    "Radio del hechizo en metros": "Zauberradius in Metern",
+    "Máximo de blancos o sombras": "Höchstzahl der Ziele oder Schatten",
+    "Segundos entre ataques de las sombras": "Sekunden zwischen den Angriffen der Schatten",
+    "Segundos que dura la guardia": "Dauer der Wache in Sekunden"
+  }
+}
