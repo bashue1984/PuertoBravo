@@ -77,6 +77,18 @@ def test_dos_ranuras_con_sus_opciones_y_sus_trucos(robot):
     cfg["voz_volumen"] = voz
 
 
+def test_compartir_nevera_y_magia_se_recuerdan_por_separado(robot):
+    app, cfg = robot.app, robot.app.cfg
+    cfg["opciones_propias"] = True
+    _partida_con(robot, "1", compartir_nevera=True, epoca_magia=False)
+    _al_menu(robot)
+    _partida_con(robot, "2", compartir_nevera=False, epoca_magia=True)
+    assert menus_juego.cargar(app, "1")
+    assert cfg["compartir_nevera"] and not cfg["epoca_magia"]
+    assert menus_juego.cargar(app, "2")
+    assert not cfg["compartir_nevera"] and cfg["epoca_magia"]
+
+
 def test_cambiar_jugando_vale_solo_para_esa_partida(robot):
     app = robot.app
     cfg = app.cfg

@@ -17,6 +17,9 @@ li { margin-bottom: .3em; }
 <p>El editor de mods es un programa aparte, con ventanas y controles normales de Windows, pensado para usarse con lector de pantalla y teclado. Con él se crea todo lo que admite un mod sin escribir ni una línea a mano. Este manual está organizado por encabezados.</p>
 
 <section id="community-next-movement-data">
+<h2>En desarrollo. Grimorio</h2>
+<p>En <code>data/datos/historica.json</code>, edita <code>hechizos</code>. Conserva los identificadores <code>magia_sutura</code>, <code>magia_paso</code> y <code>magia_rayo</code>. Su <code>fuerza</code> determina la salud recuperada, los metros recorridos o el daño, respectivamente. Indica <code>coste</code> en puntos de concentración, <code>cadencia</code> en segundos y <code>alcance</code> del rayo en metros. Usa enteros entre 1 y 100. Mantén los sitios de las inscripciones en <code>lugares</code>. El aprendizaje se hace en el grimorio.</p>
+
 <h2>En desarrollo: ritmos del movimiento</h2>
 <p>La sección <code>ajuste_movimiento</code> de <code>data/datos/movimiento.json</code> contiene un registro <code>general</code>. La natación usa <code>nado_aceleracion</code>, <code>nado_freno</code> y <code>nado_inercia</code>; el vuelo personal usa <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> y <code>vuelo_inercia</code>. Son aceleración, frenada al pulsar la dirección opuesta y desaceleración al soltar, en metros por segundo al cuadrado. Los vehículos conservan los valores del modelo y de sus mejoras.</p>
 <p>Los valores de serie para nadar son 1.7, 3.4 y 0.85; para el vuelo personal, 6, 12 y 3. El editor acepta ritmos de 0.001 a 1000. <code>pulso_segundos</code> fija el adelanto de tiempo de una pulsación manual real: 0.05 segundos de serie, con un intervalo permitido de 0.001 a 0.1. El movimiento mantenido descuenta ese adelanto antes de continuar, para no cobrar el mismo tiempo y coste dos veces.</p>

@@ -2,7 +2,7 @@
 from . import traje_sigilo_estado as TS
 from .antichauvinismo import ataque
 from .menus import Menu, Opcion
-from . import aspersores, equitacion, implementos_montados, pacifismo
+from . import aspersores, equitacion, implementos_montados, magia, magia_combate, pacifismo
 from . import proteccion_jugador as PJ, continuacion_vida, espiritu, posesion_estado as PE, inventario_npc as IN, control_actor as CA
 from .i18n import tr
 from . import ediciones_frente, puesto_fijo, retransmisiones
@@ -140,6 +140,8 @@ class Combate:
     def arma(self):
         if PE.activa(self):
             return IN.arma(self, PE.actor(self))
+        if self.j.arma in magia.IDS:
+            return magia.ficha(self, self.j.arma) or self.armas_d["punos"]
         return combate_sin_armas.arma(self, self.armas_d.get(self.j.arma, self.armas_d["punos"]))
 
     def dar_arma(self, ident, balas=0):
@@ -168,10 +170,12 @@ class Combate:
             self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
             return
         if isinstance(idx, str):
+            if idx in magia.IDS and idx not in magia.aprendidos(self):
+                return
             j.arma = idx
         elif idx is None:
-            mias = [a for a in self.orden_armas if a in j.armas]
-            j.arma = mias[(mias.index(j.arma) + paso) % len(mias)]
+            mias = [a for a in self.orden_armas if a in j.armas] + magia.aprendidos(self)
+            j.arma = mias[(mias.index(j.arma) + paso) % len(mias)] if j.arma in mias else "punos"
         else:
             if idx >= len(self.orden_armas):
                 return
@@ -216,7 +220,7 @@ class Combate:
                 return self.decir(nombre + ". " + puesto_fijo.estado(self), True)
             return self.decir(tr('Guardas {nombre}. Vas sin armas: nadie ve que vas armad[o|a]. El {tecla} la vuelve a sacar.').format(nombre=nombre, tecla=self.tecla_enfundar_txt()), True)
         guardada = getattr(j, "arma_guardada", "") or ""
-        if guardada in j.armas and guardada != "punos":
+        if (guardada in j.armas or guardada in magia.aprendidos(self)) and guardada != "punos":
             if self.mision and self.mision["def"].get("solo_punos") and not self.truco_gimnasio():
                 self.app.son("error")
                 return self.decir(tr("En un combate del gimnasio solo valen los puños."), True)
@@ -342,6 +346,8 @@ class Combate:
         return o
 
     def atacar(self):
+        if self.j.arma in magia.IDS and not PE.activa(self) and puesto_fijo.perfil(self) is None:
+            return magia_combate.lanzar(self)
         if pacifismo.activo(self):
             if not PE.activa(self) and puesto_fijo.perfil(self) is None and self.arma().get("truco") == "extintor":
                 if self.j.t_ataque <= 0 and not self.transicion and not equipo_especial.incapacitado(self, self.j):

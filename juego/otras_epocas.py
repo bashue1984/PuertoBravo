@@ -1,5 +1,5 @@
 """Visitas desde la aplicación de viajes y desde el diario."""
-from . import archivo_epocas, cronicas_mundo, equitacion, espiritu_estado as E, moda_historica, refugios_epocas, senderos
+from . import archivo_epocas, cronicas_mundo, equitacion, espiritu_estado as E, magia, moda_historica, refugios_epocas, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -18,6 +18,7 @@ def opcion(p):
                 ops.extend(moda_historica.opciones(p))
                 ops.extend(senderos.opciones(p))
                 ops.extend(cronicas_mundo.opciones(p))
+                ops.extend(magia.opciones(p))
                 ops.extend(refugios_epocas.opciones(p))
             return ops + archivo_epocas.opciones(p)
 

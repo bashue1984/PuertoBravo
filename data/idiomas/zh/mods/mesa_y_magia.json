@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Compartir la nevera": "共用冰箱",
+    "En casa, la familia y las visitas pueden tomar raciones de tu cocina. También en la infancia. No se sirve comida caducada ni alterada.": "家人和访客可以吃你家厨房里的食物，童年时期也一样。他们不会吃变质或被下毒的食物。",
+    "Magia histórica": "历史时期的魔法",
+    "Permite aprender y usar hechizos. Las patrullas que te vean pueden pedir explicaciones. Al desactivarla conservas lo aprendido.": "可以学习和施放法术。巡逻队看见后可能会要求你解释。关闭此选项后仍会保留已学的法术。",
+    "{grupo} se opone al uso de magia. Acércate y pulsa J para hablar.": "{grupo}反对使用魔法。靠近后按 J 交谈。",
+    "Confianza familiar: {n} de 100.": "家人的信任度为 {n}，满分 100。"
+  }
+}

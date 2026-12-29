@@ -7,6 +7,7 @@ import random
 import pygame
 
 from . import aspersores, cocina_pasos, compra as C
+from . import alimentos_infinitos as AI, comida_lotes as CL
 from . import trucos_supervivencia as TS
 from .compra import AJ, _cuantos, _junta
 from .menus import Menu, Opcion
@@ -53,6 +54,50 @@ def menu_rapido(p, l):
 
 
 # ============================================================================ lo que llevas encima
+def _reserva(p, bolsa):
+    app, j, mundo = p.app, p.j, p.mundo
+    nombres = {"fresca": tr("Fresca"), "podrida": tr("Podrida"), "envenenada": tr("Envenenada"),
+               "ambas": tr("Podrida y envenenada")}
+
+    def vigente(menu):
+        return (app.partida is p and p.j is j and p.mundo is mundo and app.pila
+                and app.pila[-1] is menu and bolsa in app.pila)
+
+    def elegir(estado):
+        if not vigente(estados) or estado not in AI.estados(p):
+            return
+
+        def guardar(producto):
+            if not vigente(catalogo):
+                return
+            lote = AI.lote(p, producto, estado)
+            if lote is None:
+                return
+            if not p.encima_cabe():
+                app.son("error")
+                p.decir(tr("No cabe otra ración en tu bolsa."), True)
+                return
+            guardado = p._meter(j.encima, lote)
+            app.cerrar(catalogo)
+            app.cerrar(estados)
+            app.son("cesta")
+            p.decir(tr("En tu bolsa: {lote}.").format(lote=p.lote_txt(guardado)), True)
+
+        ayuda = tr("Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.")
+        opciones = [Opcion(prod["nombre"], lambda prod=prod: guardar(prod), ayuda=ayuda, callado=True)
+                    for prod in C.productos(p) if CL.alimento(p, prod)]
+        catalogo = Menu(app, nombres[estado], opciones)
+        app.abrir(catalogo)
+
+    if not vigente(bolsa) or not AI.estados(p):
+        return
+    estados = Menu(app, tr("Alimentos infinitos"),
+                   [Opcion(nombres[e], lambda e=e: elegir(e),
+                           ayuda=tr("Elige un producto de la reserva en este estado. No cambia lo que ya llevas."))
+                    for e in AI.estados(p)])
+    app.abrir(estados)
+
+
 def menu_encima(p):
     """La comida y la compra que llevas: lo que se come tal cual, te lo comes aquí; lo de cocinar espera a que llegues a casa."""
     if desviar(p):
@@ -78,6 +123,9 @@ def menu_encima(p):
 
     def ops():
         lista = []
+        if AI.estados(p):
+            lista.append(Opcion(tr("Alimentos infinitos"), lambda: _reserva(p, m),
+                                ayuda=tr("Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.")))
         for numero, lote in enumerate(p.encima(), 1):
             info = p.lote_info(lote)
             lista.append(Opcion(lambda lote=lote, info=info: p.lote_txt(lote) + (tr(". Intro para ") + C.verbo_txt(info) if info["comestible"] else tr(". Para cocinar")),

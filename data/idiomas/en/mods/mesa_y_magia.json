@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Compartir la nevera": "Share the fridge",
+    "En casa, la familia y las visitas pueden tomar raciones de tu cocina. También en la infancia. No se sirve comida caducada ni alterada.": "Family and guests can help themselves to food from your kitchen, including during childhood. They leave spoiled and tampered food alone.",
+    "Magia histórica": "Historical magic",
+    "Permite aprender y usar hechizos. Las patrullas que te vean pueden pedir explicaciones. Al desactivarla conservas lo aprendido.": "Learn and cast spells. Patrols that see you may ask for an explanation. Turning this off keeps what you have learned.",
+    "{grupo} se opone al uso de magia. Acércate y pulsa J para hablar.": "{grupo} objects to magic. Move closer and press J to talk.",
+    "Confianza familiar: {n} de 100.": "Family trust: {n} out of 100."
+  }
+}

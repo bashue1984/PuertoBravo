@@ -1,9 +1,9 @@
 """Familia inicial persistente y pertenencias del prólogo infantil."""
 import math
 
-from . import ciclo_vida as C, infancia_salud
+from . import afecto_cotidiano, ciclo_vida as C, infancia_salud
 from . import familia_cuidados as F
-from . import mochila, recogida_automatica, familia_origen
+from . import mochila, recogida_automatica, familia_origen, contactos_vivos, nevera_familiar
 from .entidades import Objeto
 from .estado_infancia import activa
 from .i18n import tr
@@ -33,6 +33,46 @@ def _nombre(r):
 def _vivo(r):
     c = r.get("cuerpo", {})
     return not (r.get("muerto") or r.get("desaparecido") or c.get("muerto") or c.get("desaparecido"))
+
+
+def presentes(s, casa):
+    """La persona a cargo también puede ser uno de los padres. Cada cuerpo cuenta una vez."""
+    vistos = {C.cuerpo(s.p)["id"]}
+    for r in _registros(s):
+        if (not contactos_vivos.disponible(s.p, r) or not _vivo(r) or r.get("jugador")
+                or r["cuerpo"].get("agonia") or r["cuerpo"]["id"] in vistos or _numero(r.get("salud", 100)) <= 0
+                or r.get("lugar") != casa.id or r.get("mapa") != casa.mapa or r.get("traslado") or r.get("cuidado")):
+            continue
+        vistos.add(r["cuerpo"]["id"])
+        yield r
+
+
+def aportar(s, unidades):
+    """La confianza refleja las raciones aportadas, aparte del progreso anual de la salida."""
+    cambios = 0
+    for r in presentes(s, _hogar(s)):
+        antes = _numero(r.get("confianza"))
+        if antes < 100:
+            r["confianza"] = min(100, antes + unidades)
+            cambios += 1
+    return cambios
+
+
+def comer(s):
+    """Usa lo que haya en casa. Los cuidados de la infancia siguen cubriendo las raciones que falten."""
+    p, j, casa = s.p, s.j, _hogar(s)
+    if (casa is None or not j.despensa.get(casa.id) or s.datos.get("fase") != "infancia"
+            or s._muerto() or j.salud <= 0 or not s._vigente()):
+        return 0
+    info = nevera_familiar.servir(p, casa.id)
+    if info:
+        j.salud = min(j.salud_max, j.salud + info["salud"])
+        if info["animo"]:
+            p.cambiar_animo(info["animo"])
+        clave = "comidas_caseras" if info["plato"] else "tentempies"
+        j.stats[clave] = j.stats.get(clave, 0) + 1
+    mesa = [*presentes(s, casa), afecto_cotidiano.visita_infancia(p)]
+    return int(bool(info)) + nevera_familiar.compartir(p, casa.id, mesa, comida=True)
 
 
 def _tutela(s):
@@ -266,6 +306,7 @@ def resumen(s):
         lineas.append(tr("{nombre}: {edad} años; {estado}.").format(nombre=_nombre(r), edad=anos, estado=estado))
         if _vivo(r):
             lineas[-1] += " " + tr("Afecto: {n} de 100.").format(n=int(_numero(r.get("afecto"))))
+            lineas[-1] += " " + tr("Confianza: {n} de 100.").format(n=int(_numero(r.get("confianza"))))
     edad_tia = edad_encarna(s)
     if edad_tia is not None:
         lineas.append(tr("Encarna, tu tía: {edad} años (personaje de la historia).").format(edad=int(edad_tia)))

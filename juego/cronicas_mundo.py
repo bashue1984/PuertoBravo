@@ -1,5 +1,7 @@
 """Los capítulos del tomo tienen mapas propios. Roma admite un desenlace alternativo."""
-from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, moda_historica, pacifismo, senderos
+import pygame
+
+from . import archivo_epocas, armas_epocas, ciclo_vida as C, corona, magia, moda_historica, pacifismo, senderos
 from .i18n import tr
 from .menus import Menu, Opcion
 
@@ -69,6 +71,28 @@ class Recorrido(senderos.Senda):
         paso = pagina.d["paso"]
         self.visitados.update(range(1, paso + 1))
         self.destino = paso + 1 if paso < 3 else 1
+        self.niebla = False
+
+    def tecla(self, ev):
+        if (self.app.pila and self.app.pila[-1] is self and self.vigente() and self.pagina.f["anio"] >= -300000
+                and ev.key in (pygame.K_COMMA, pygame.K_SPACE, pygame.K_F1)
+                and not getattr(ev, "mod", 0) & (pygame.KMOD_ALT | pygame.KMOD_CTRL)
+                and (a := magia.paso_en_relato(self.p))):
+            if not getattr(ev, "nueva_pulsacion", not getattr(ev, "repeat", False)):
+                return
+            if ev.key == pygame.K_F1:
+                return self.app.decir(senderos.ayuda() + " " + magia.guia_paso(), True)
+            if ev.key == pygame.K_COMMA:
+                self.niebla = not self.niebla
+                return self.app.decir(a["nombre"] if self.niebla else tr("Guardas el hechizo."), True)
+            if self.niebla:
+                if self.destino is None:
+                    return self.orientar()
+                self.pasos.clear()
+                self.pos = self.puntos[self.destino]
+                self.app.son("teletransporte")
+                return self.leer()
+        return super().tecla(ev)
 
     def visitar(self):
         c = self.mapa[self.pos]
@@ -119,6 +143,7 @@ class Capitulo(Menu):
         if f["anio"] >= -300000:
             yield from moda_historica.opciones(self.p, f["anio"])
             yield from equipo(self.p, f["anio"], self, self.vigente)
+            yield from magia.opciones(self.p, f["anio"], self.vigente, lambda: d["paso"] == 3)
         yield from archivo_epocas.opciones(self.p)
 
     def roma(self):

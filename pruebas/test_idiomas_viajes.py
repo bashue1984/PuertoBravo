@@ -5,7 +5,8 @@ from juego import i18n
 from pruebas.test_idiomas_familia_diario import _fragmento, _huecos
 
 FRAGMENTOS = ("anillo_tiempo", "archivo_epocas", "armas_epocas", "corona_vidas", "corte_real",
-              "cronicas_mundo", "equitacion", "fondo_corona", "moda_historica", "senderos", "viajes_epoca")
+              "cronicas_mundo", "equitacion", "fondo_corona", "moda_historica", "senderos", "viajes_epoca",
+              "alimentos_infinitos", "cesta_familiar", "magia", "mesa_y_magia")
 
 
 @pytest.mark.parametrize("idioma", ("en", "de", "pl", "pt", "ru", "vi", "zh"))

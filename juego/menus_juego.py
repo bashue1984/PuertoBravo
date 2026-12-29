@@ -1,6 +1,6 @@
 """Menús del juego: principal, pausa, opciones, móvil, lugares, tiendas, casino y guardado."""
 from .i18n import tr
-from . import ediciones_frente, menus_equipo_fs
+from . import ediciones_frente, magia, menus_equipo_fs
 import json
 import math
 import os
@@ -433,6 +433,7 @@ def menu_armas(p, al_elegir=None):
         return
     app = p.app
     j = p.j
+    mundo, cuerpo = p.mundo, j.comunidad.ciclo_vida.get("jugador")
     combate_sin_armas.garantizar(j)
 
     def vigente():
@@ -448,6 +449,9 @@ def menu_armas(p, al_elegir=None):
             return lambda: combate_sin_armas.menu(p, al_elegir=cerrar_menus) if vigente() else None
         def f():
             if not vigente():
+                return
+            if ident in magia.IDS and (mundo is not p.mundo or cuerpo is not j.comunidad.ciclo_vida.get("jugador")
+                                       or ident not in magia.aprendidos(p)):
                 return
             cerrar_menus()
             if app.partida is p and p.j is j:
@@ -467,11 +471,17 @@ def menu_armas(p, al_elegir=None):
             elif a["tipo"] == "defensa":
                 t += ", " + municion_txt(a, j.armas[ident])
             ops.append(Opcion(t + ", " + ficha_corta(a) + (tr(", en la mano") if ident == j.arma else ""), elegir(ident), ayuda=ayuda_arma(a)))
+    fisicas = [i for i in p.orden_armas if i in j.armas and not p.armas_d[i].get("origen_fs")]
+    hechizos = magia.aprendidos(p)
+    for ident in hechizos:
+        a = magia.ficha(p, ident)
+        texto = a["nombre"] + (tr(", en la mano") if ident == j.arma else "")
+        ops.append(Opcion(texto, elegir(ident), ayuda=magia.ayuda(a) + " " + magia.controles()))
     ops += menus_equipo_fs.opcion(p, al_elegir=cerrar_menus)
     if p.datos.get("coleccion_frente"):
         ops += ediciones_frente.opcion(p)
     ops += ediciones_frente.opcion_portatil(p, vigente, cerrar_menus)
     ops += p.sis.heridas.opciones_inventario(Opcion, lambda: m.refrescar(False))
     m = Menu(app, tr("Tus armas"), ops, intro=tr("Intro para empuñar. F1 describe el arma: daño, alcance, cadencia y precisión"))
-    m.i = next((k for k, i in enumerate([i for i in p.orden_armas if i in j.armas and not p.armas_d[i].get("origen_fs")]) if i == j.arma), 0)
+    m.i = next((k for k, i in enumerate(fisicas + hechizos) if i == j.arma), 0)
     app.abrir(m)

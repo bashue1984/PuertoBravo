@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Tu familiar te acompaña durante quince minutos. Pagas con tu dinero. Una unidad va a tu bolsa. Si compras varias, se guardan en casa para compartir y ganas confianza. Solo la primera compra del año cuenta para el progreso anual.": "Um familiar acompanha você durante quinze minutos. Você paga com seu dinheiro. Uma unidade vai para a sua bolsa. Se comprar várias, você as guarda em casa para compartilhar e ganha a confiança da família. Só a primeira compra de cada ano conta para o progresso anual.",
+    "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.": "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Restam {n}.",
+    "Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.": "Use as setas para a esquerda e para a direita para mudar a quantidade. Pressione Enter para comprar ou Shift+Enter para digitar a quantidade. Uma unidade vai para a sua bolsa. Duas ou mais vão para a cozinha da família. Cada unidade extra aumenta a confiança de quem mora com você, mesmo se comprar doces.",
+    "Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada.": "Confira a quantidade, o preço, o dinheiro, o estoque e o espaço em casa ou na bolsa. Você não comprou nada.",
+    "Guardas la compra en la cocina para toda la familia.": "Você guarda as compras na cozinha para toda a família.",
+    "Tu familia confía más en ti.": "Sua família confia mais em você.",
+    "Confianza: {n} de 100.": "Confiança: {n} de 100.",
+    "Raciones de la cocina familiar consumidas: {n}.": "Porções consumidas da cozinha da família: {n}.",
+    "Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.": "Se houver comida em casa, cada pessoa presente pode pegar uma porção da geladeira ou da despensa. Os doces também podem ser compartilhados."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "textos": {
+    "Compartir la nevera": "Общий холодильник",
+    "En casa, la familia y las visitas pueden tomar raciones de tu cocina. También en la infancia. No se sirve comida caducada ni alterada.": "Родные и гости могут брать еду из вашей кухни, в том числе в детстве. Они не трогают испорченные и отравленные продукты.",
+    "Magia histórica": "Магия в прошлом",
+    "Permite aprender y usar hechizos. Las patrullas que te vean pueden pedir explicaciones. Al desactivarla conservas lo aprendido.": "Изучайте и применяйте заклинания. Если патрули это увидят, они могут потребовать объяснений. При отключении настройки знания сохранятся.",
+    "{grupo} se opone al uso de magia. Acércate y pulsa J para hablar.": "{grupo} против использования магии. Подойдите ближе и нажмите J, чтобы поговорить.",
+    "Confianza familiar: {n} de 100.": "Доверие семьи: {n} из 100."
+  }
+}

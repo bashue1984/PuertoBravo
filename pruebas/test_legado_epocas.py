@@ -136,3 +136,28 @@ def test_reencarnacion_no_vuelve_a_sumar_la_misma_prenda_y_viaja_el_limite(robot
     assert p.vp_cambiar_a(otro)[0]
     assert E.forma(robot.p)["ilimitados"] and PP.blindaje_infinito(robot.p)
     json.dumps(robot.p.a_dict(), allow_nan=False)
+
+
+def test_el_grimorio_pasa_a_la_nueva_vida_solo_con_legado_y_se_guarda(robot):
+    from juego import magia
+    from pruebas.test_magia import escuela
+
+    p = escuela(robot)
+    elegir(robot, "Practicar como mago")
+    elegir(robot, "Aprender")
+    p.app.pila[:] = [p]
+    _poner(p, "legado_epocas", "alimentos_infinitos")
+    ir(p, "casa_abuela")
+    assert p.sis.espiritu.desbloquear_1929()
+    antes = C.cuerpo(p)["id"]
+    assert p.sis.espiritu.entrar()
+    assert p.sis.espiritu.reencarnar()
+    assert antes != C.cuerpo(p)["id"]
+    p.app.empezar_partida(json.loads(json.dumps(p.a_dict(), allow_nan=False)))
+    q = robot.p
+    assert magia.aprendidos(q) == [magia.SUTURA]
+    assert q.truco("alimentos_infinitos") and q.j.trucos["alimentos_dia"] == q.dia
+    q.truco_alternar("legado_epocas")
+    assert not magia.aprendidos(q)
+    assert q.sis.espiritu.entrar() and q.sis.espiritu.reencarnar()
+    assert "magia" not in C.cuerpo(q)

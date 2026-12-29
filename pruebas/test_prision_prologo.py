@@ -175,6 +175,7 @@ def reloj_aislado(monkeypatch, *, realista=False, velocidad=1., inmortal=False):
     dia_inicial = p.dia
     salida = p.dia + 1095
     p.jus_preso = lambda: {"desde": dia_inicial, "dias": 1095}
+    p.jus = MethodType(Partida.jus, p)
     p.jus_salida_dia = lambda: salida
     liberaciones = []
     p.jus_revisar = lambda: liberaciones.append((p.dia, p.reloj))

@@ -175,6 +175,8 @@ class Espiritu(Subsistema):
                     familiar.update(cuerpo=cuerpo_viejo, muerto=True, jugador=False)
         a["vidas"][viejo]["cuerpo"] = copy.deepcopy(cuerpo_viejo)
         nuevo = C.nuevo_cuerpo(p, edad_nueva())
+        if p.truco("legado_epocas") and isinstance(cuerpo_viejo.get("magia"), dict):
+            nuevo["magia"] = copy.deepcopy(cuerpo_viejo["magia"])
         fusion = cuerpo_viejo.get(PP.FUSION)
         if (p.truco("legado_epocas") and isinstance(fusion, dict)
                 and fusion.get("persona") == viejo and fusion.get("v") == 1):

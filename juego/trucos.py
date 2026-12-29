@@ -43,7 +43,7 @@ from . import foro_183c
 from . import tuneo
 from . import trucos_supervivencia as TS, progreso_protegido as PP
 from . import world_news, tienda_portatil, bano_reaccion
-from . import combustible, baterias_truco
+from . import combustible, baterias_truco, alimentos_infinitos
 from . import direccion_negocios as DN, mejoras_automaticas
 from . import vehicle_conversion, seleccion_robo, epocas, movilidad_personal, servicios_calle
 from .partida_local import local as partida_local
@@ -84,6 +84,7 @@ TIPOS = {
     "inventario_epocas": (I, "solo"),
     "legado_epocas": (I, "solo"),
     "baterias_infinitas": (I, "solo"),
+    "alimentos_infinitos": (I, "solo"),
     "herramientas_indestructibles": (I, "solo"),
     "armas_limpias": (I, "solo"),
     "silenciadores_duraderos": (I, "solo"),
@@ -375,6 +376,8 @@ class Trucos:
             self.j.bano.ganas = 0.0
         if ident == "baterias_infinitas":
             baterias_truco.sincronizar(self)
+        if ident == alimentos_infinitos.TRUCO:
+            alimentos_infinitos.reiniciar_dia(self)
         if ident in ("progreso_protegido", "fusion_armadura"):
             if ident == "fusion_armadura":
                 self.sis.proteccion.fusionar_puesto()
@@ -404,6 +407,8 @@ class Trucos:
             self.truco_crecer_sincronizar()
 
     def _truco_al_quitar(self, ident):
+        if ident == alimentos_infinitos.TRUCO:
+            self.tru().pop("alimentos_dia", None)
         if ident == "recoger_todo":
             self.sis.caidos.limpiar()
         if ident == "negocios_preferidos":
@@ -855,6 +860,7 @@ class Trucos:
         d = getattr(self.j, "trucos", None)
         if not d:
             return
+        alimentos_infinitos.dia(self)
         from . import trucos_mundo
         trucos_mundo.dia(self)
 

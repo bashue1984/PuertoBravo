@@ -1,7 +1,7 @@
 """Vidas del presente y de 1929, con perfiles y genealogía independientes."""
 import copy
 
-from . import anillo_tiempo, ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
+from . import alimentos_infinitos, anillo_tiempo, ciclo_vida as C, espiritu_estado as E, vidas_epocas as V
 from . import familia_historica as F, menus_historica as UI, viajes_temporales as VT, menus_ugarte
 from .historia_ajustes import AJ
 from . import reloj_epocas as RE, inventario_epocas as IE, travesia_1912, epocas
@@ -118,6 +118,7 @@ class Historica(Subsistema):
             if not isinstance(cuerpo, dict) or cuerpo.get("id") == identidad:
                 return False
             aplicado = True
+            alimentos_infinitos.reiniciar_dia(p)
             if clave == V.PASADO:
                 F.iniciar(self)
             F.aplicar_casa(self)

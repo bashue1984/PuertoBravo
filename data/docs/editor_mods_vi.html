@@ -16,6 +16,11 @@ li { margin-bottom: .3em; }
 <h1>Cẩm nang trình chỉnh sửa mod Puerto Bravo</h1>
 <p>Trình chỉnh sửa mod là một chương trình riêng biệt, có các cửa sổ và điều khiển thông thường của Windows, được thiết kế để sử dụng với trình đọc màn hình và bàn phím. Với chương trình này, bạn có thể tạo mọi thứ mà một bản mod hỗ trợ mà không cần phải viết thủ công một dòng mã nào. Cẩm nang này được sắp xếp theo các đề mục.</p>
 
+<section id="community-next-movement-data">
+<h2>Đang phát triển. Sách phép</h2>
+<p>Trong <code>data/datos/historica.json</code>, chỉnh sửa mục <code>hechizos</code>. Giữ nguyên ba mã <code>magia_sutura</code>, <code>magia_paso</code> và <code>magia_rayo</code>. Giá trị <code>fuerza</code> của từng phép lần lượt quy định lượng máu hồi phục, quãng đường di chuyển tính bằng mét và sát thương. Đặt <code>coste</code> theo số điểm tập trung tiêu hao, <code>cadencia</code> theo số giây giữa hai lần thi triển và <code>alcance</code> theo tầm sét tính bằng mét. Dùng số nguyên từ 1 đến 100. Giữ vị trí các dòng chữ khắc trong <code>lugares</code>. Người chơi học những phép này qua Sách phép.</p>
+</section>
+
 <section id="community-neighbourhood-data">
 <h2>Cộng đồng 1.8.5.6: dữ liệu buôn bán và giao hàng khu phố</h2>
 <p>Mục <code>traperos</code> định nghĩa <code>lugar</code>, <code>efectivo</code> ban đầu, <code>capacidad</code>, <code>componentes</code> thật, giá mua bán linh kiện, biên bán lại, <code>valores</code> được nhận và hàng <code>iniciales</code>. Mỗi vật dùng mã đồ quý di động hiện có. Địa điểm dùng <code>tipo: trapero</code>, <code>edificio_id</code> riêng và <code>sin_conexion: true</code>. Tiền và hàng ban đầu chỉ được tạo một lần; trao đổi thay đổi sổ sách đã lưu.</p>

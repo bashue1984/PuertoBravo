@@ -17,6 +17,9 @@ li { margin-bottom: .3em; }
 <p>The mod editor is a separate program, with normal Windows windows and controls, designed to be used with a screen reader and a keyboard. With it you create everything a mod supports without writing a single line by hand. This manual is organized by headings.</p>
 
 <section id="community-next-movement-data">
+<h2>In development. Grimoire</h2>
+<p>In <code>data/datos/historica.json</code>, edit <code>hechizos</code>. Keep the IDs <code>magia_sutura</code>, <code>magia_paso</code> and <code>magia_rayo</code>. Their <code>fuerza</code> sets health restored, metres travelled or damage respectively. Set <code>coste</code> in focus points, <code>cadencia</code> in seconds and the bolt’s <code>alcance</code> in metres. Use whole numbers from 1 to 100. Keep inscription locations in <code>lugares</code>. Players learn these spells through the grimoire.</p>
+
 <h2>In development: movement rates</h2>
 <p>The <code>ajuste_movimiento</code> section in <code>data/datos/movimiento.json</code> contains one <code>general</code> record. Swimming uses <code>nado_aceleracion</code>, <code>nado_freno</code> and <code>nado_inercia</code>; personal flight uses <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> and <code>vuelo_inercia</code>. These are acceleration, opposite-input braking and coasting deceleration in metres per second squared. Vehicle rates continue to use the native model and tuning.</p>
 <p>Defaults for swimming are 1.7, 3.4 and 0.85; personal flight uses 6, 12 and 3. The editor accepts rates from 0.001 to 1000. <code>pulso_segundos</code> sets a genuine manual press's time advance, default 0.05 seconds and allowed range 0.001 to 0.1. Held movement repays that advance before continuing, so the same time and costs are not charged twice.</p>

@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "无限食物",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "在物品栏中依次打开“食物和饮料”和“随身携带的食物与食材”，选择新鲜、腐坏、有毒或腐坏且有毒的食物。背包和厨房里的食物不会用完，新鲜食物不会变质。背包容量限制和危险食物规则仍然有效。仅限离线使用。",
+    "Fresca": "新鲜",
+    "Podrida": "腐坏",
+    "Envenenada": "有毒",
+    "Podrida y envenenada": "腐坏且有毒",
+    ", reserva infinita": "，无限供应",
+    "No cabe otra ración en tu bolsa.": "背包里放不下另一份食物了。",
+    "En tu bolsa: {lote}.": "背包里有：{lote}。",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "按回车键免费添加一件所选状态的物品。它会占用一个背包空位。",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "从储备中选择一件处于此状态的物品。已携带的物品不会改变。",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "从储备中免费选取一份食物。新鲜食物不会变质。你仍可转移或丢弃随身物品。",
+    "Comida arrojadiza y envenenamiento": "投掷食物与下毒",
+    ", envenenada": "，有毒",
+    "Lanzar o envenenar: {nombre}": "投掷或下毒：{nombre}",
+    "caducado": "已腐坏"
+  }
+}

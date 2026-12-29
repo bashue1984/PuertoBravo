@@ -1,7 +1,7 @@
 """Un inventario de mano para las dos vidas de una misma línea temporal."""
 import copy
 
-from . import carga_epocas, ciclo_vida as C, doble_recompensa as R, legado_equipo
+from . import carga_epocas, ciclo_vida as C, doble_recompensa as R, legado_equipo, magia
 
 
 def compartir(p, origen, destino, dia):
@@ -132,6 +132,7 @@ def legado(p, origen, destino, dia, nuevo=False):
     if nuevo:
         # La ficha recién creada trae dinero y un botiquín de cortesía.
         destino.update(dinero=0, banco=0, objetos={})
+    magia.heredar(origen, destino)
     legado_equipo.mover(origen, destino)
     compartir(p, origen, destino, dia)
     _bienes(origen, destino)

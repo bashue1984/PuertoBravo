@@ -9,7 +9,7 @@ import copy
 import math
 import uuid
 
-from . import comercio_catalogo, bano, cafeina, servicios_calle as SC
+from . import comercio_catalogo, bano, cafeina, nevera_familiar, servicios_calle as SC
 from .partida_local import local
 from . import estres_personas as EP, nucleo_estado as NE, nucleo_espiritu as NS
 from .entidades import Persona
@@ -578,6 +578,8 @@ def _cuerpo(p, q, minutos):
         q.sueno = min(100., q.sueno + ritmo * SUENO_POR_MINUTO * sueno)
     if con_cafe:
         cafeina.pasar(p, minutos, q)
+    if ritmo > 0 and not accion and (q.hambre >= 45 or q.sed >= 45) and q.necesidades_lugar:
+        nevera_familiar.residente(p, q)
     SC.avanzar_npc(p, q, ritmo, dormido, accion)
     if a.get("fase") == "camino" and a.get("necesidad") == "ganas_bano" and (not q.ganas_bano or not SC.activo_npc(p, q)):
         interrumpir(p, q)

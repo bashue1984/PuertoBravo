@@ -251,6 +251,7 @@ POR_DEFECTO = {
     "emisoras_locales": True,
     "instalaciones_ocio": True,
     "comida_peligrosa": True,
+    "compartir_nevera": True,      # la familia y las visitas pueden comer de la despensa
     "vida_realista": False,        # hambre y sueño
     "velocidad_edad": 1.0,         # días de edad por día del calendario local
     "brotes_ficticios": False,     # enfermedades inventadas de la simulación
@@ -872,6 +873,7 @@ POR_DEFECTO = {
     "epoca_moda": True,            # prendas y cosméticos de época
     "epoca_refugios": True,        # visitas y expedientes históricos
     "epoca_senderos": True,        # mapas de excursión
+    "epoca_magia": True,           # aprendizaje y uso de hechizos históricos
     "epoca_cronicas": True,        # viajes narrativos a otras épocas
     "epoca_guerras": True,         # turnos opcionales del diario de guerra de New Calder
     "epoca_coleccion": True,       # en el presente, el empeño paga más por las piezas de otra época

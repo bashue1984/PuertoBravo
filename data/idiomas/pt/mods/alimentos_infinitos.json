@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Alimentos infinitos",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "Em Inventário, Comida e bebida, Alimentos e mantimentos que você carrega, escolha comida fresca, estragada, envenenada ou estragada e envenenada. Os alimentos na bolsa e nas cozinhas nunca acabam, e os frescos continuam frescos. A capacidade da bolsa e as regras de comida perigosa continuam valendo. Só offline.",
+    "Fresca": "Fresca",
+    "Podrida": "Estragada",
+    "Envenenada": "Envenenada",
+    "Podrida y envenenada": "Estragada e envenenada",
+    ", reserva infinita": ", reserva ilimitada",
+    "No cabe otra ración en tu bolsa.": "Não cabe mais uma porção na bolsa.",
+    "En tu bolsa: {lote}.": "Na sua bolsa: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Pressione Enter para adicionar uma unidade grátis no estado escolhido. Ela ocupa um espaço na bolsa.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Escolha um produto da reserva neste estado. O que você já carrega não muda.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Escolha uma porção grátis da reserva. Os alimentos frescos continuam frescos. Você ainda pode mover ou descartar o que carrega.",
+    "Comida arrojadiza y envenenamiento": "Arremesso de comida e envenenamento",
+    ", envenenada": ", envenenada",
+    "Lanzar o envenenar: {nombre}": "Arremessar ou envenenar: {nombre}",
+    "caducado": "estragado"
+  }
+}

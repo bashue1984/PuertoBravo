@@ -50,6 +50,32 @@
       "hospitales": [
         "pb1929_hospital"
       ],
+      "hechizos": [
+        {
+          "id": "magia_sutura",
+          "nombre": "Sutura de luz",
+          "fuerza": 25,
+          "coste": 20,
+          "cadencia": 3
+        },
+        {
+          "id": "magia_paso",
+          "nombre": "Paso de niebla",
+          "fuerza": 8,
+          "coste": 15,
+          "cadencia": 2,
+          "lugares": ["pb1929_casa_familiar", "nc_muelle_vapor"]
+        },
+        {
+          "id": "magia_rayo",
+          "nombre": "Rayo de tormenta",
+          "fuerza": 40,
+          "alcance": 35,
+          "coste": 30,
+          "cadencia": 2,
+          "lugares": ["pb1929_hospital", "nc_plaza"]
+        }
+      ],
       "trayectos": [
         {
           "anio": 1913,

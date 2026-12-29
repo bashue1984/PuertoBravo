@@ -1,6 +1,6 @@
 """Útiles agrícolas locales. Los menús de cultivo nunca apuntan a una persona."""
 from . import comida_lotes, defensa_propia, efectos_personales, espiritu_estado, estado_infancia, posesion_estado
-from . import nucleo_estado as NE
+from . import nucleo_estado as NE, alimentos_infinitos as AI
 from .formato import euros
 from .i18n import tr
 from .maquinaria_campo import AJ
@@ -164,9 +164,7 @@ def opciones_lote(p, lote, casa=None, *, numero=None):
         pos = next((i for i, actual in enumerate(lotes) if actual is lote), None)
         if pos is None or _destino(p, lote) != ident:
             return None
-        lote["n"] = int(lote["n"]) - 1
-        if not lote["n"]:
-            lotes.pop(pos)
+        AI.gastar(p, lotes, lote)
         return tr("Unidades restantes del lote, {n}.").format(n=lote["n"])
 
     nombre, detalle = p.armas_d[ident]["nombre"], p.lote_txt(lote)

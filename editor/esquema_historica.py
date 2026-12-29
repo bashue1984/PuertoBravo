@@ -82,6 +82,20 @@ def aplicar(esquemas, secciones):
             dict(k="testigo", e=tr("Testigo"), t="texto", req=True),
         ],
     }
+    esquemas["hechizo_historico"] = {
+        "titulo": tr("Hechizo"), "resumen": lambda d: d.get("nombre", ""),
+        "campos": [
+            dict(k="id", e=tr("Identificador"), t="opcion", req=True,
+                 ops=[("magia_sutura", tr("Sutura de luz")), ("magia_paso", tr("Paso de niebla")),
+                      ("magia_rayo", tr("Rayo de tormenta"))]),
+            dict(k="nombre", e=tr("Nombre"), t="texto", req=True),
+            dict(k="fuerza", e=tr("Salud, metros de salto o daño"), t="entero", minimo=1, maximo=100, req=True),
+            dict(k="alcance", e=tr("Alcance del rayo en metros"), t="entero", minimo=1, maximo=100),
+            dict(k="coste", e=tr("Coste en concentración"), t="entero", minimo=1, maximo=100, req=True),
+            dict(k="cadencia", e=tr("Segundos entre hechizos"), t="entero", minimo=1, maximo=100, req=True),
+            dict(k="lugares", e=tr("Lugares de descubrimiento"), t="textos"),
+        ],
+    }
     esquemas["historica"] = {
         "titulo": tr("Vidas y familia de 1929"),
         "resumen": lambda d: d.get("id", ""),
@@ -107,6 +121,7 @@ def aplicar(esquemas, secciones):
             dict(k="lugares_hogar", e=tr("Solares familiares históricos"), t="textos"),
             dict(k="lugares_vecinos", e=tr("Casas de la otra familia"), t="textos"),
             dict(k="hospitales", e=tr("Hospitales históricos"), t="textos"),
+            dict(k="hechizos", e=tr("Grimorio"), t="lista", sub="hechizo_historico"),
             dict(k="viajes", e=tr("Rutas de otras épocas"), t="lista", sub="viaje_historico"),
             dict(k="paisajes", e=tr("Senderos y climas"), t="lista", sub="paisaje_epoca"),
             dict(k="cuidados", e=tr("Cuidados y refugios"), t="lista", sub="cuidados_epoca"),

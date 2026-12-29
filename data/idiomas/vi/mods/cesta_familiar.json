@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Tu familiar te acompaña durante quince minutos. Pagas con tu dinero. Una unidad va a tu bolsa. Si compras varias, se guardan en casa para compartir y ganas confianza. Solo la primera compra del año cuenta para el progreso anual.": "Người thân đi cùng bạn trong mười lăm phút. Bạn trả bằng tiền của mình. Nếu mua một món, bạn sẽ bỏ vào túi. Nếu mua nhiều, bạn sẽ cất trong bếp để cả nhà dùng chung và được gia đình tin tưởng hơn. Chỉ lần mua đầu tiên mỗi năm mới được tính vào tiến độ năm.",
+    "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.": "Mua {nombre} cho gia đình. Số lượng: {cantidad}. Tổng giá: {precio}. Còn {n}.",
+    "Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.": "Nhấn mũi tên trái hoặc phải để đổi số lượng. Nhấn Enter để mua hoặc Shift+Enter để nhập số lượng. Mua một món thì bỏ vào túi. Mua từ hai món trở lên thì cất trong bếp gia đình. Mỗi món mua thêm đều giúp bạn được cả nhà tin tưởng hơn, kể cả bánh kẹo.",
+    "Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada.": "Hãy kiểm tra số lượng, giá, tiền, hàng còn lại và chỗ trống ở nhà hoặc trong túi. Bạn chưa mua gì cả.",
+    "Guardas la compra en la cocina para toda la familia.": "Bạn cất đồ vừa mua vào bếp cho cả nhà.",
+    "Tu familia confía más en ti.": "Gia đình tin tưởng bạn hơn.",
+    "Confianza: {n} de 100.": "Độ tin tưởng: {n} trên 100.",
+    "Raciones de la cocina familiar consumidas: {n}.": "Số phần ăn đã dùng từ bếp gia đình: {n}.",
+    "Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.": "Nếu trong nhà có thức ăn, mỗi người có mặt có thể lấy một phần từ tủ lạnh hoặc tủ thức ăn. Cả nhà cũng có thể chia nhau bánh kẹo."
+  }
+}

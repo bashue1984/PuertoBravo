@@ -16,6 +16,9 @@ li { margin-bottom: .3em; }
 <h1>Podręcznik edytora modów Puerto Bravo</h1>
 <p>Edytor modów to osobny program, ze zwykłymi oknami i kontrolkami Windows, przygotowany do pracy z czytnikiem ekranu i klawiaturą. Tworzy się w nim wszystko, co może zawierać mod, bez pisania ręcznie ani jednej linijki. Ten podręcznik jest podzielony nagłówkami.</p>
 
+<h2>W przygotowaniu. Grymuar</h2>
+<p>W pliku <code>data/datos/historica.json</code> edytuj listę <code>hechizos</code>. Zachowaj identyfikatory <code>magia_sutura</code>, <code>magia_paso</code> i <code>magia_rayo</code>. Wartość <code>fuerza</code> określa odpowiednio liczbę przywracanych punktów zdrowia, odległość skoku w metrach lub zadawane obrażenia. Podaj <code>coste</code> w punktach koncentracji, <code>cadencia</code> w sekundach, a zasięg pioruna <code>alcance</code> w metrach. Używaj liczb całkowitych od 1 do 100. W polu <code>lugares</code> zachowaj miejsca, w których można znaleźć inskrypcje. Postać uczy się zaklęć z grymuaru.</p>
+
 <section id="community-neighbourhood-data">
 <h2>Społeczność 1.8.5.6: dane handlu i dostaw w dzielnicy</h2>
 <p>Sekcja <code>traperos</code> określa <code>lugar</code>, początkowe <code>efectivo</code>, <code>capacidad</code>, prawdziwe <code>componentes</code>, ceny skupu i sprzedaży, marżę, akceptowane <code>valores</code> oraz zapasy <code>iniciales</code>. Każdy przedmiot wskazuje istniejący identyfikator przenośnej kosztowności. Miejsce ma <code>tipo: trapero</code>, własne <code>edificio_id</code> i <code>sin_conexion: true</code>. Początkowa gotówka i towar powstają raz; wymiany zmieniają zapisane rachunki.</p>

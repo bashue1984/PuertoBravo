@@ -1530,6 +1530,14 @@
       "ayuda": "Necesitas el material de cada afición, pero practicarla no consume tus existencias. Solo sin conexión."
     },
     {
+      "id": "alimentos_infinitos",
+      "categoria": "dinero",
+      "tipo": "interruptor",
+      "donde": "solo",
+      "nombre": "Alimentos infinitos",
+      "ayuda": "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión."
+    },
+    {
       "id": "baterias_infinitas",
       "categoria": "dinero",
       "tipo": "interruptor",

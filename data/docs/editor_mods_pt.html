@@ -17,6 +17,9 @@ li { margin-bottom: .3em; }
 <p>O editor de mod é um programa separado, com janelas e controles normais do Windows, projetado para ser usado com um leitor de tela e um teclado. Com ele você cria tudo que um mod suporta sem escrever uma única linha à mão. Este manual está organizado por títulos.</p>
 
 <section id="community-next-movement-data">
+<h2>Em desenvolvimento. Grimório</h2>
+<p>Em <code>data/datos/historica.json</code>, edite a seção <code>hechizos</code>. Mantenha os identificadores <code>magia_sutura</code>, <code>magia_paso</code> e <code>magia_rayo</code>. O campo <code>fuerza</code> define, respectivamente, os pontos de saúde recuperados, a distância percorrida em metros ou o dano causado. Defina <code>coste</code> em pontos de concentração, <code>cadencia</code> em segundos e <code>alcance</code> do raio em metros. Use números inteiros de 1 a 100. Mantenha os locais das inscrições em <code>lugares</code>. Os jogadores aprendem esses feitiços pelo grimório.</p>
+
 <h2>Taxas de movimento em desenvolvimento</h2>
 <p>A seção <code>ajuste_movimiento</code> de <code>data/datos/movimiento.json</code> contém um registro <code>general</code>. A natação usa <code>nado_aceleracion</code>, <code>nado_freno</code> e <code>nado_inercia</code>. O voo pessoal usa <code>vuelo_aceleracion</code>, <code>vuelo_freno</code> e <code>vuelo_inercia</code>. Representam aceleração, frenagem na direção oposta e desaceleração ao soltar a tecla, em metros por segundo ao quadrado. Os veículos continuam usando o modelo e os ajustes próprios.</p>
 <p>Os valores iniciais da natação são 1,7, 3,4 e 0,85. No voo pessoal são 6, 12 e 3. O editor aceita valores de 0,001 a 1.000. <code>pulso_segundos</code> define o avanço de tempo de um toque manual novo, de 0,001 a 0,1 segundo, com padrão de 0,05. O movimento contínuo desconta esse avanço antes de prosseguir para evitar cobrar o mesmo tempo e os mesmos custos duas vezes.</p>

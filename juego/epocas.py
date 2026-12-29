@@ -839,6 +839,8 @@ def opciones(lista_p, si_no, D):
               tr("Explora cinco mapas a pie o con tu montura. Tu posición en la ciudad se conserva.")),
         si_no("epoca_cronicas", tr("Viajes por la historia"),
               tr("Permite visitar otras épocas y decidir el destino de Roma sin alterar la historia principal.")),
+        si_no("epoca_magia", tr("Magia histórica"),
+              tr("Permite aprender y usar hechizos. Las patrullas que te vean pueden pedir explicaciones. Al desactivarla conservas lo aprendido.")),
         si_no("epoca_guerras", tr("Diario de guerra en las dos guerras mundiales"),
               tr("Abre las páginas de servicio civil y militar del diario histórico. Si lo desactivas, se ocultan sin borrar tus avances. De serie, sí.")),
         si_no("epoca_coleccion", tr("Las piezas de otra época valen más en el presente"),

@@ -41,7 +41,7 @@ import random
 import zlib
 
 from .ajustes import Ajustes
-from . import registro, inventario_epocas
+from . import registro, inventario_epocas, alimentos_infinitos
 from . import menus_partidas
 from . import vestuario
 from . import gente as G
@@ -1470,6 +1470,7 @@ class VidaProtagonista:
         if np_ is None or np_ is self:
             return False, tr("No se ha podido cambiar de protagonista.")
         np_.sis.espiritu.cambiar(cambio_alma)
+        alimentos_infinitos.reiniciar_dia(np_)
         np_.ranura = ranura                                       # con guardar=True, ya es la ranura donde se acaba de guardar
         if guardar:
             np_.son("guardado", cat="interfaz")

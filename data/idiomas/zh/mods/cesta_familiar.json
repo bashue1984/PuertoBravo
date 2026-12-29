@@ -1,0 +1,13 @@
+{
+  "textos": {
+    "Tu familiar te acompaña durante quince minutos. Pagas con tu dinero. Una unidad va a tu bolsa. Si compras varias, se guardan en casa para compartir y ganas confianza. Solo la primera compra del año cuenta para el progreso anual.": "家人陪你购物十五分钟。你用自己的钱付款。只买一件时放进随身包，买多件时存进厨房供全家分享，还能赢得家人的信任。每年只有第一次购物计入年度进度。",
+    "Comprar {nombre}: {cantidad} unidades para casa por {precio}. Quedan {n}.": "为家里购买{nombre}，共{cantidad}件，总价{precio}。还剩{n}件。",
+    "Izquierda y derecha cambian la cantidad. Intro compra. Mayúsculas más Intro permite escribir la cantidad. Una unidad va a tu bolsa. Dos o más van a la cocina familiar. Cada unidad adicional aumenta la confianza de quienes viven contigo, incluso si compras dulces.": "按左右方向键调整数量。按回车键购买，或按 Shift 加回车键输入数量。买一件放进随身包，买两件或更多就存进家里的厨房。每多买一件，家人对你的信任就会增加，糖果也算。",
+    "Revisa la cantidad, el precio, el dinero, las existencias y el espacio en casa o en tu bolsa. No se ha comprado nada.": "请检查购买数量、价格、现金、库存以及家里或随身包的剩余空间。没有买到任何东西。",
+    "Guardas la compra en la cocina para toda la familia.": "你把买来的东西放进厨房，供全家分享。",
+    "Tu familia confía más en ti.": "家人更信任你了。",
+    "Confianza: {n} de 100.": "信任度为{n}，满分100。",
+    "Raciones de la cocina familiar consumidas: {n}.": "从家里的厨房取用了{n}份食物。",
+    "Si hay comida en casa, cada persona presente puede tomar una ración de la nevera o la despensa. También se comparten los dulces.": "如果家里有食物，在场的每个人都可以从冰箱或储藏柜里取一份。糖果也可以分享。"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Thức ăn vô hạn",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "Trong Hành trang, Đồ ăn và thức uống, Thực phẩm và đồ mua sắm đang mang theo, hãy chọn thức ăn tươi, ôi thiu, có độc hoặc vừa ôi thiu vừa có độc. Thức ăn trong túi và bếp của bạn không bao giờ hết. Đồ tươi luôn giữ được độ tươi. Giới hạn sức chứa của túi và các quy tắc về thức ăn nguy hiểm vẫn áp dụng. Chỉ dùng khi ngoại tuyến.",
+    "Fresca": "Tươi",
+    "Podrida": "Ôi thiu",
+    "Envenenada": "Có độc",
+    "Podrida y envenenada": "Vừa ôi thiu vừa có độc",
+    ", reserva infinita": ", nguồn cung vô hạn",
+    "No cabe otra ración en tu bolsa.": "Túi của bạn không còn chỗ cho một khẩu phần nữa.",
+    "En tu bolsa: {lote}.": "Trong túi của bạn: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Nhấn Enter để thêm miễn phí một đơn vị ở trạng thái đã chọn. Món này chiếm một chỗ trong túi.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Chọn một sản phẩm ở trạng thái này từ kho dự trữ. Những gì bạn đang mang sẽ không thay đổi.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Chọn một khẩu phần miễn phí từ kho dự trữ. Đồ tươi luôn giữ được độ tươi. Bạn vẫn có thể chuyển hoặc bỏ những gì đang mang.",
+    "Comida arrojadiza y envenenamiento": "Ném thức ăn và đầu độc",
+    ", envenenada": ", có độc",
+    "Lanzar o envenenar: {nombre}": "Ném hoặc tẩm độc: {nombre}",
+    "caducado": "ôi thiu"
+  }
+}

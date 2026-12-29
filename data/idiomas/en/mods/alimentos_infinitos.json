@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Unlimited food",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "Under Inventory, Food and drink, Food and groceries you are carrying, choose fresh, spoiled, poisoned or spoiled and poisoned food. Your bag and kitchens never run out of food, and fresh food stays fresh. Bag capacity and dangerous food rules still apply. Offline only.",
+    "Fresca": "Fresh",
+    "Podrida": "Spoiled",
+    "Envenenada": "Poisoned",
+    "Podrida y envenenada": "Spoiled and poisoned",
+    ", reserva infinita": ", unlimited supply",
+    "No cabe otra ración en tu bolsa.": "There’s no room for another portion in your bag.",
+    "En tu bolsa: {lote}.": "In your bag: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Press Enter to add one free item in the chosen condition. It takes up one space in your bag.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Choose an item in this condition from your supply. What you already carry stays the same.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Choose a free portion from your supply. Fresh food stays fresh. You can still move or discard items.",
+    "Comida arrojadiza y envenenamiento": "Throwable food and poisoning",
+    ", envenenada": ", poisoned",
+    "Lanzar o envenenar: {nombre}": "Throw or poison: {nombre}",
+    "caducado": "expired"
+  }
+}

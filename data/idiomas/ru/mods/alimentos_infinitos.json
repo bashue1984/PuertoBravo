@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Бесконечная еда",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "В меню «Инвентарь», «Еда и напитки», «Еда и покупки, которые вы несете» выберите свежую, испорченную, отравленную или испорченную и отравленную еду. Еда в сумке и на кухнях не заканчивается, а свежие продукты не портятся. Вместимость сумки и правила опасной еды остаются в силе. Только без подключения к сети.",
+    "Fresca": "Свежая",
+    "Podrida": "Испорченная",
+    "Envenenada": "Отравленная",
+    "Podrida y envenenada": "Испорченная и отравленная",
+    ", reserva infinita": ", бесконечный запас",
+    "No cabe otra ración en tu bolsa.": "В сумке нет места для ещё одной порции.",
+    "En tu bolsa: {lote}.": "В вашей сумке: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Нажмите Enter, чтобы бесплатно добавить одну единицу в выбранном состоянии. Она займёт одно место в сумке.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Выберите продукт в этом состоянии из запаса. То, что вы уже несёте, не изменится.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Выберите бесплатную порцию из запаса. Свежая еда не портится. Еду по-прежнему можно перекладывать и выбрасывать.",
+    "Comida arrojadiza y envenenamiento": "Броски едой и отравление",
+    ", envenenada": ", отравлено",
+    "Lanzar o envenenar: {nombre}": "Бросить или отравить: {nombre}",
+    "caducado": "испорчено"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "textos": {
+    "Alimentos infinitos": "Nieskończone zapasy jedzenia",
+    "En Inventario, Comida y bebida, Comida y compra que llevas, elige comida fresca, podrida, envenenada o podrida y envenenada. Tu bolsa y tus cocinas no se quedan sin comida y lo fresco no caduca. Se mantienen los límites de la bolsa y las reglas de comida peligrosa. Solo sin conexión.": "W menu Ekwipunek, Jedzenie i napoje, Jedzenie i zakupy przy tobie wybierz jedzenie świeże, zepsute, zatrute lub zepsute i zatrute. Zapasy w torbie i kuchniach nigdy się nie kończą, a świeże jedzenie się nie psuje. Nadal obowiązują limit pojemności torby i zasady niebezpiecznego jedzenia. Tylko offline.",
+    "Fresca": "Świeże",
+    "Podrida": "Zepsute",
+    "Envenenada": "Zatrute",
+    "Podrida y envenenada": "Zepsute i zatrute",
+    ", reserva infinita": ", nieskończony zapas",
+    "No cabe otra ración en tu bolsa.": "W torbie nie ma miejsca na kolejną porcję.",
+    "En tu bolsa: {lote}.": "W torbie: {lote}.",
+    "Intro añade una unidad gratis en el estado elegido. Ocupa un sitio en la bolsa.": "Enter dodaje bezpłatnie jedną sztukę w wybranym stanie. Zajmuje ona jedno miejsce w torbie.",
+    "Elige un producto de la reserva en este estado. No cambia lo que ya llevas.": "Wybierz z zapasów produkt w tym stanie. To, co już masz przy sobie, pozostanie bez zmian.",
+    "Elige una ración gratis de la reserva. Lo fresco no caduca. Puedes mover o tirar lo que llevas.": "Wybierz darmową porcję z zapasów. Świeże jedzenie się nie psuje. Możesz nadal przenosić lub wyrzucać produkty.",
+    "Comida arrojadiza y envenenamiento": "Rzucanie jedzeniem i zatruwanie",
+    ", envenenada": ", zatrute",
+    "Lanzar o envenenar: {nombre}": "Rzuć lub zatruj: {nombre}",
+    "caducado": "zepsute"
+  }
+}
