@@ -76,6 +76,7 @@ def _conducir(robot, destino, segundos=240):
 def test_gps_al_volante_con_piloto(robot):
     p = robot.nueva_partida()
     p.cfg["piloto_gps"] = True
+    p.cfg["sucesos"] = False  # Un aviso cercano puede desviar el GPS y dejar el piloto esperando a la Y.
     rng = random.Random(9)
     for mapa, viajes in (("puerto_bravo", 6), ("san_lucero", 3), ("villaseca", 2), ("monteferro", 3)):
         m = p.mapas[mapa]
@@ -103,6 +104,8 @@ def test_gps_al_volante_con_piloto(robot):
 
 def test_gps_en_el_mar(robot):
     p = robot.nueva_partida()
+    p.cfg["movimiento_agua"] = "giro"  # La prueba corrige el ángulo con el timón mientras mantiene el avance.
+    p.cfg["sucesos_mar"] = "nunca"    # Una petición de auxilio cambia el destino de la ruta.
     a = p.lugares["mar_cala"]
     p.cambiar_mapa("mar", a.x, a.y - 20)
     v = p.crear_vehiculo("lancha_rapida", a.x, a.y - 20, 2, None)
