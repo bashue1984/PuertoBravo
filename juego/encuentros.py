@@ -825,7 +825,6 @@ def plan_para_invitar(p, pid, rng=random, vale=lambda act: True):
         return None
     otros = [a for a in suyos if a["id"] != p.relacion(pid).get("ultimo_plan_propuesto")] or suyos
     act = rng.choice(otros)
-    from . import estadio
     if estadio.es_plan(act):                                     # el fútbol, solo a la hora de un partido en casa (estadio.py)
         futbol = [m for _, m in huecos_plan(p, pers, act) if primero <= m <= ultimo]
         if futbol:
@@ -1200,7 +1199,6 @@ def _encuentro(p, q, l):
     if act is None or act["id"] == "paseo":
         if p.acompanante and p.acompanante.get("pid") == pers["id"]:
             return                                               # ya ibais juntos: seguís el paseo
-        from . import sistemas
         sistemas.empezar_paseo(p, pers)
         return
     if p.j.estrellas:
