@@ -173,6 +173,21 @@ with tempfile.TemporaryDirectory() as carpeta:
     elegir("Iceberg ahead")
     elegir("Change course")
     ir("tecla:f")
+    elegir("Play through 1913")
+    trayectoria = vidas_epocas.actual(p)["titanic"]["trayectoria"]
+    inicial = p.j.dinero
+    for anio in range(1913, 1929):
+        assert trayectoria["anio"] == anio and str(anio) in vista["titulo"], vista
+        elegir("Work on the vehicle")
+        for objetivo in ("Assignment.", "Assignment.", "Extra shift."):
+            ir("tecla:l")
+            elegir(objetivo)
+            ir("tecla:return")
+        ir("tecla:f")
+        elegir("Collect ")
+    assert p.j.dinero == inicial + 1680000
+    assert trayectoria["fama"] == 100 and len(trayectoria["prensa"]) == 16
+    print("Los dieciséis contratos, turnos extra y fama se completan desde el móvil")
     elegir("Continue in 1929")
     travesia = vidas_epocas.actual(p)["titanic"]
     assert travesia["salvado"] and travesia["mando"] and travesia["terminada"]

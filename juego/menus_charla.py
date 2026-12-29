@@ -3,7 +3,7 @@ from .i18n import tr
 from .charla import SITIOS, ficha
 from .menus import EntradaTexto, Menu, Opcion
 from . import opciones_serie as serie      # si cada opción es nueva, está cambiada o de serie
-from . import aspecto_gente, conocidos_mas, encuentros_viaje, tiempo_juntos
+from . import aspecto_gente, conocidos_mas, encuentros_viaje, prensa_trayectoria, tiempo_juntos
 
 
 def conversar(p, q):
@@ -134,7 +134,8 @@ def conversar(p, q):
         aviso = tr('Llevas un arma en la mano y se ve. Si no quieres que te pregunten por ella, guárdala con el {tecla} y vas con los puños; la misma tecla la vuelve a sacar.').format(tecla=p.tecla_enfundar_txt())
     voz = p.mv_voz_charla(q)                                    # una voz interior nota lo que esconde (mente.py)
     ropa = p.vs_comentario_ropa(f) if f["frases"] <= 1 else ""   # y lo que dice de tu ropa manchada (vida_sigue.py)
-    intro = " ".join(x for x in ((intro if primera else None), ropa, aviso, voz) if x) or None
+    saludo = prensa_trayectoria.saludo(p, f)
+    intro = " ".join(x for x in ((intro if primera else None), saludo, ropa, aviso, voz) if x) or None
     menu = Menu(app, tr('Hablas con {nombre}').format(nombre=(f['nombre'])), ops, intro=intro)
     app.abrir(menu)
 

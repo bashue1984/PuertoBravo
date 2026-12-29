@@ -17,6 +17,9 @@ def estancias(tipo):
     if tipo == "asiento":
         return {"asientos": (tr("Asiento del pasajero"), 50, 44)}
     zonas = {"asientos": (tr("Asientos"), 50, 44), "aseos": (tr("Aseos"), 42, 41)}
+    if tipo == "cochera":
+        zonas.update(mando=(tr("Oficina de la cooperativa"), 50, 60), camas=(tr("Almacén"), 58, 41))
+        return zonas
     if tipo in ("puerto", "aeropuerto"):
         zonas["mando"] = (tr("Información de salidas"), 50, 60)
     elif tipo in ("avion", "carga"):
@@ -92,6 +95,7 @@ class Cubierta(CI.Escena):
         self.terminal = lugar is not None
         self.litera_disponible = True
         self.travesia_vigente = None
+        self.encargo = None
         self.zonas = estancias(tipo)
         self.sentado = tipo == "asiento"
         self.exterior, self._apartado = p.j.veh, False
@@ -278,6 +282,8 @@ class Cubierta(CI.Escena):
 
         ops = [Opcion(tr("{zona}, a {m} metros").format(zona=z[0], m=round(math.dist(self.xy, z[1:]))),
                       lambda k=k: ir(k), ayuda=self.descripcion(k)) for k, z in self.zonas.items()]
+        if self.encargo and (k := self.encargo.zona()) in self.zonas:
+            ops.insert(0, Opcion(self.encargo.aviso(), lambda: ir(k), ayuda=self.descripcion(k)))
         if not self.terminal:
             ops += encuentros_viaje.opciones(self.p, self.gente, self.vehiculo, conduciendo=self.mando)
         if self.salvamento:
@@ -286,6 +292,10 @@ class Cubierta(CI.Escena):
         self.app.abrir(menu)
 
     def descripcion(self, k):
+        if self.encargo and k == self.encargo.zona():
+            return self.encargo.aviso() + " " + tr("Pulsa Intro para usar este servicio.")
+        if self.tipo == "cochera" and k == "camas":
+            return tr("Almacén")
         if k == "camas" and not self.litera_disponible:
             return tr("Aún no tienes litera. Pulsa F para volver al diario y elige Trabajar en cubierta.")
         if k == "asientos":
@@ -302,6 +312,10 @@ class Cubierta(CI.Escena):
         p, j = self.p, self.p.j
         if self.tipo == "asiento":
             return self.lista()
+        if self.encargo and not self.sentado and self.encargo.usar(k):
+            return
+        if self.tipo == "cochera" and k == "camas":
+            return self.app.decir(tr("Almacén"), True)
         if self.sentado or k == "asientos":
             self.sentado = not self.sentado
             return self.app.decir(tr("Te sientas.") if self.sentado else tr("Te levantas."), True)

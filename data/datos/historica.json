@@ -49,6 +49,344 @@
       ],
       "hospitales": [
         "pb1929_hospital"
+      ],
+      "trayectos": [
+        {
+          "anio": 1913,
+          "modelo": "fl_olympic",
+          "tipo": "crucero",
+          "paga": 10000,
+          "pasos": [
+            [
+              "camas",
+              "Reunir a las familias del entrepuente"
+            ],
+            [
+              "mando",
+              "Entregar el recuento al puente"
+            ],
+            [
+              "comer",
+              "Llevar la cena al turno de noche"
+            ]
+          ],
+          "titular": "El Olympic completa un simulacro sin dejar a nadie atrás."
+        },
+        {
+          "anio": 1914,
+          "modelo": "remolcador",
+          "tipo": "barco",
+          "paga": 18000,
+          "pasos": [
+            [
+              "mando",
+              "Localizar el vapor encallado"
+            ],
+            [
+              "asientos",
+              "Recibir a su tripulación"
+            ],
+            [
+              "camas",
+              "Preparar camas para la tripulación de relevo"
+            ]
+          ],
+          "titular": "Un remolcador despeja el canal de New Calder."
+        },
+        {
+          "anio": 1915,
+          "modelo": "pesquero",
+          "tipo": "barco",
+          "paga": 26000,
+          "pasos": [
+            [
+              "asientos",
+              "Recoger las cestas de la lonja"
+            ],
+            [
+              "mando",
+              "Poner rumbo al barrio aislado"
+            ],
+            [
+              "camas",
+              "Preparar camas para la tripulación de relevo"
+            ]
+          ],
+          "titular": "El pescado de la lonja llega a las familias del canal."
+        },
+        {
+          "anio": 1916,
+          "modelo": "ferro_mercancias",
+          "tipo": "tren",
+          "paga": 34000,
+          "pasos": [
+            [
+              "tienda",
+              "Cargar raíles para el nuevo muelle"
+            ],
+            [
+              "mando",
+              "Confirmar vía libre"
+            ],
+            [
+              "comer",
+              "Llevar la cena al turno de noche"
+            ]
+          ],
+          "titular": "La primera vía une el almacén nueve con el puerto."
+        },
+        {
+          "anio": 1917,
+          "modelo": "nc_sidecar",
+          "tipo": "cochera",
+          "paga": 42000,
+          "pasos": [
+            [
+              "mando",
+              "Recoger los primeros telegramas"
+            ],
+            [
+              "asientos",
+              "Llevarlos al periódico"
+            ],
+            [
+              "camas",
+              "Ordenar los repuestos del taller"
+            ]
+          ],
+          "titular": "El Sentinel publica los horarios del puerto por primera vez."
+        },
+        {
+          "anio": 1918,
+          "modelo": "nc_reparto",
+          "tipo": "cochera",
+          "paga": 50000,
+          "pasos": [
+            [
+              "camas",
+              "Contar las botellas de leche"
+            ],
+            [
+              "asientos",
+              "Hacer el reparto del hospital"
+            ],
+            [
+              "mando",
+              "Llevar la correspondencia a la oficina"
+            ]
+          ],
+          "titular": "La cooperativa estrena una ruta diaria de leche."
+        },
+        {
+          "anio": 1919,
+          "modelo": "fl_junco",
+          "tipo": "barco",
+          "paga": 58000,
+          "pasos": [
+            [
+              "mando",
+              "Atracar junto al almacén nueve"
+            ],
+            [
+              "camas",
+              "Dar alojamiento a los aprendices"
+            ],
+            [
+              "asientos",
+              "Reservar plazas para los aprendices"
+            ]
+          ],
+          "titular": "Una barcaza se convierte en la primera escuela flotante."
+        },
+        {
+          "anio": 1920,
+          "modelo": "velero",
+          "tipo": "barco",
+          "paga": 66000,
+          "pasos": [
+            [
+              "camas",
+              "Buscar el cuaderno de mareas"
+            ],
+            [
+              "mando",
+              "Trazar una ruta hasta el faro"
+            ],
+            [
+              "asientos",
+              "Reservar plazas para los aprendices"
+            ]
+          ],
+          "titular": "Los aprendices cartografían los bajos de la bahía."
+        },
+        {
+          "anio": 1921,
+          "modelo": "nc_hielo",
+          "tipo": "cochera",
+          "paga": 74000,
+          "pasos": [
+            [
+              "camas",
+              "Cargar los bloques de hielo"
+            ],
+            [
+              "asientos",
+              "Repartir el hielo en la lonja"
+            ],
+            [
+              "mando",
+              "Llevar la correspondencia a la oficina"
+            ]
+          ],
+          "titular": "La lonja mantiene abierta la venta durante la ola de calor."
+        },
+        {
+          "anio": 1922,
+          "modelo": "avioneta",
+          "tipo": "carga",
+          "paga": 82000,
+          "pasos": [
+            [
+              "asientos",
+              "Asegurar las sacas de correo"
+            ],
+            [
+              "mando",
+              "Seguir la costa hasta la pista de hierba"
+            ],
+            [
+              "camas",
+              "Guardar la carga de regreso"
+            ]
+          ],
+          "titular": "El primer correo aéreo conecta la bahía con Puerto Bravo."
+        },
+        {
+          "anio": 1923,
+          "modelo": "ferro_mercancias",
+          "tipo": "tren",
+          "paga": 90000,
+          "pasos": [
+            [
+              "mando",
+              "Desviar el tren por el puente viejo"
+            ],
+            [
+              "tienda",
+              "Descargar las piezas del hangar"
+            ],
+            [
+              "comer",
+              "Llevar la cena al turno de noche"
+            ]
+          ],
+          "titular": "La cooperativa inaugura su propio hangar."
+        },
+        {
+          "anio": 1924,
+          "modelo": "nc_limusina",
+          "tipo": "cochera",
+          "paga": 98000,
+          "pasos": [
+            [
+              "asientos",
+              "Recoger a los representantes del puerto"
+            ],
+            [
+              "mando",
+              "Presentar el contrato de los aprendices"
+            ],
+            [
+              "camas",
+              "Ordenar los repuestos del taller"
+            ]
+          ],
+          "titular": "Los primeros aprendices pasan a ser socios."
+        },
+        {
+          "anio": 1925,
+          "modelo": "fl_olympic",
+          "tipo": "crucero",
+          "paga": 106000,
+          "pasos": [
+            [
+              "ocio",
+              "Ensayar el concierto benéfico"
+            ],
+            [
+              "comer",
+              "Recoger las donaciones de la cena"
+            ],
+            [
+              "mando",
+              "Entregar los partes de navegación"
+            ]
+          ],
+          "titular": "El concierto del Olympic financia una sala infantil."
+        },
+        {
+          "anio": 1926,
+          "modelo": "avioneta",
+          "tipo": "carga",
+          "paga": 114000,
+          "pasos": [
+            [
+              "mando",
+              "Buscar el pesquero desde el aire"
+            ],
+            [
+              "asientos",
+              "Pasar las coordenadas al radiotelegrafista"
+            ],
+            [
+              "camas",
+              "Guardar la carga de regreso"
+            ]
+          ],
+          "titular": "El remolcador encuentra al pesquero antes del anochecer."
+        },
+        {
+          "anio": 1927,
+          "modelo": "remolcador",
+          "tipo": "barco",
+          "paga": 122000,
+          "pasos": [
+            [
+              "asientos",
+              "Embarcar a los nuevos prácticos"
+            ],
+            [
+              "mando",
+              "Guiar la primera entrada nocturna"
+            ],
+            [
+              "camas",
+              "Preparar camas para la tripulación de relevo"
+            ]
+          ],
+          "titular": "El puerto abre de noche bajo la dirección de sus antiguos aprendices."
+        },
+        {
+          "anio": 1928,
+          "modelo": "nc_berlina",
+          "tipo": "cochera",
+          "paga": 130000,
+          "pasos": [
+            [
+              "mando",
+              "Firmar el último contrato de la línea"
+            ],
+            [
+              "asientos",
+              "Llevar la primera edición a la estación"
+            ],
+            [
+              "camas",
+              "Ordenar los repuestos del taller"
+            ]
+          ],
+          "titular": "El Sentinel dedica su portada a la red de transporte de la bahía."
+        }
       ]
     }
   ]

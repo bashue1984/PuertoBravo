@@ -3,7 +3,7 @@ from .ajustes import quien_es
 from . import pacifismo
 from .i18n import tr
 from .habilidades_catalogo import HABILIDADES as HABILIDADES
-from . import presente_pausa
+from . import presente_pausa, prensa_trayectoria
 import math
 import random
 
@@ -220,23 +220,31 @@ class Extras2:
     def _noticias(self, dt):
         """El Faro Noticias: en el vehículo, con los auriculares y, a pie, por el móvil si la opción lo dice (radio_propia.py)."""
         por = self.sis.radio_propia.noticias_por()
-        if por is None or presente_pausa.pausado(self):
-            return                                               # en otra época, ni una noticia de hoy (foro 965)
+        if por is None:
+            return
+        pausa = presente_pausa.pausado(self)
+        carrera = prensa_trayectoria.retrospectiva(self) if pausa else None
+        if pausa and not carrera:
+            return
         self.t_noticia -= dt
         if self.t_noticia > 0:
             return
+        titular = prensa_trayectoria.emitir(carrera) if carrera else ""
         if por == "movil":
             self.t_noticia = self.sis.radio_propia.espera_movil()
-            self.sis.radio_propia.noticia_al_movil(self.noticia())
+            self.sis.radio_propia.noticia_al_movil(titular or self.noticia())
             return
         self.t_noticia = random.uniform(18, 28)
-        if self.pe_tertulia_ahora():                             # de noche, la tertulia: llaman los oyentes (periodico.py)
+        if not pausa and self.pe_tertulia_ahora():                             # de noche, la tertulia: llaman los oyentes (periodico.py)
             self.son("tertulia_llamada", cat="interfaz", vol=0.4)
             self.decir(self.pe_tertulia_linea())
             return
-        self.decir(tr("El Faro Noticias. ") + self.noticia())
+        self.decir(tr("El Faro Noticias. ") + (titular or self.noticia()))
 
     def noticia(self):
+        historica = prensa_trayectoria.en_antena(self)
+        if historica and presente_pausa.pausado(self):
+            return historica
         j = self.j
         s = j.stats
         ops = [
@@ -247,6 +255,8 @@ class Extras2:
             tr("El balneario de Fuentefría cuelga el cartel de completo."),
             tr("La Universidad de San Lucero investiga por qué los estudiantes duermen tan poco."),
         ]
+        if historica:
+            ops.append(historica)
         if s["vehiculos_robados"] > 5:
             ops.append(tr('Ola de robos de vehículos: ya van {vehiculos_robados} denuncias. La policía busca a un único sospechoso.').format(vehiculos_robados=(s['vehiculos_robados'])))
         if s.get("atracos", 0):
