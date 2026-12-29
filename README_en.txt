@@ -1,5 +1,5 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.10.5, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, Russian, Polish and Simplified Chinese, and fully accessible. Community edition 1.8.10.6, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
 
 COMMUNITY 1.8.5.6

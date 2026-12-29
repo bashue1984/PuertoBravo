@@ -6,13 +6,14 @@ from pruebas.test_fuentes_oficiales import instalacion, servidor
 
 def test_revision_local_y_siguiente_version_oficial_se_ordenan():
     assert VERSION_BASE == '1.8.10'
-    assert VERSION == '1.8.10.5'
+    assert VERSION == '1.8.10.6'
     partes = VERSION.split('.')
     assert len(partes) == 4 and partes[:3] == VERSION_BASE.split('.')
     assert partes[3].isdigit() and int(partes[3]) > 0
     assert A.es_mas_nueva(VERSION, VERSION_BASE)
     assert A.es_mas_nueva(VERSION, '1.8.10.3')
     assert A.es_mas_nueva(VERSION, '1.8.10.4')
+    assert A.es_mas_nueva(VERSION, '1.8.10.5')
     assert A.es_mas_nueva('1.8.11', VERSION)
     assert not A.es_mas_nueva(VERSION_BASE, VERSION)
 

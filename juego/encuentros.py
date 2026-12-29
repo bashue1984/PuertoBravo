@@ -26,7 +26,7 @@ from .i18n import tr
 from . import alivio_actividades as AA
 from . import familia_origen, contactos_vivos as CV
 from . import amistades, presente_pausa
-from . import justicia_npc, noches, trato_privado
+from . import justicia_npc, noches
 import math
 import random
 
@@ -1144,6 +1144,8 @@ def rechaza_por_planton(p, nombre, ficha):
 
 def aplazar_pareja(p, pers, *, noche=False, llegada=None):
     """Afecto solo entre pareja presente. No reserva una cita ni la da por hecha."""
+    from . import trato_privado
+
     pid = pers["id"]
     r = p.j.relaciones.get(pid) or {}
     if p.j.pareja != pid or r.get("estado") != "pareja" or r.get("sep"):
