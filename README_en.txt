@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.7, based on official version 1.8.10.
+An open-world audio game, in English, Spanish, Vietnamese, Brazilian Portuguese, German, Russian, Polish and Simplified Chinese. Community edition 1.8.10.8, based on official version 1.8.10.
 You play it by ear, with the keyboard or with an Xbox or PlayStation controller.
+
+1.8.10.8
+
+Use M to find the runic time ring and Meridian Station. Press P on historical, wartime and orbital maps to visit local prisons.
 
 Transport and custody in 1.8.10.7
 

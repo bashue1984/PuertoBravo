@@ -1,6 +1,10 @@
 PUERTO BRAVO: LEY DEL ASFALTO
-Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.7, oparta na oficjalnej wersji 1.8.10.
+Gra audio z otwartym światem, po polsku, po hiszpańsku, po angielsku, po wietnamsku, po portugalsku (Brazylia), po rosyjsku i po chińsku (uproszczonym), w pełni dostępna. Wersja społecznościowa 1.8.10.8, oparta na oficjalnej wersji 1.8.10.
 Gra się słuchem, na klawiaturze albo padzie Xbox lub PlayStation.
+
+1.8.10.8
+
+Naciśnij M, aby znaleźć runiczny pierścień i stację Meridiano. Naciśnij P na mapach historycznych, wojennych i orbitalnych, aby odwiedzić miejscowe więzienia.
 
 1.8.10.7
 
